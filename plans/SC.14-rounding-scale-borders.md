@@ -2,7 +2,7 @@
 
 - **Spec:** #1208
 - **Requirement IDs:** [NFR-06](../docs/requirements.md#nfr-06)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -22,7 +22,7 @@ The Spec table gives `bar` "full (999)". The token can hold the value or refer t
 - **B.** A literal `999px`, the same as `radius.full`. One line. The two values can drift apart.
 - **Other:** your own.
 
-Recommended: A, because full rounding then has one source.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

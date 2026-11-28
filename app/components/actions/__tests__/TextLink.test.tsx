@@ -10,6 +10,9 @@ const css = readFileSync(
   'utf8'
 );
 
+// The formatter wraps a long declaration, so the tests compare the text without white space.
+const squash = (text: string) => text.replace(/\s+/g, '');
+
 // NFR-06
 it('gives the button form a touch-size minimum height', () => {
   const button = /\.textLink:where\(button\) \{[^}]*\}/.exec(css)![0];
@@ -38,11 +41,15 @@ it('gives an enabled link a centred touch-size hit area, and the disabled text n
 
 // NFR-05, NFR-06
 it('gives each line of an anchor a touch-size hit area, and the button and disabled text none', () => {
-  const anchor = /\.anchor \{[^}]*\}/.exec(css)![0];
+  const anchor = squash(/\.anchor \{[^}]*\}/.exec(css)![0]);
 
   // A whole pixel: half a pixel of padding moves the text of a small link by 1px.
+  expect(anchor).toContain(squash('--line-box: 1em; /* local: shape */'));
+  expect(anchor).toContain(squash('--pad-step: 1px; /* local: shape */'));
   expect(anchor).toContain(
-    'padding-block: round(up, (var(--size-touch) - 1em) / 2, 1px)'
+    squash(
+      'padding-block: round(up, (var(--size-touch) - var(--line-box)) / 2, var(--pad-step))'
+    )
   );
   expect(css).toContain(
     "composes: ringInner from '@ks/app/components/foundation/focus.module.css'"
@@ -52,10 +59,12 @@ it('gives each line of an anchor a touch-size hit area, and the button and disab
 
 // NFR-05: a link that is a flex item is a block, and its padding adds height to the row.
 it('cancels the padding of an anchor with a negative margin, so a link that is a block keeps its height', () => {
-  const anchor = /\.anchor \{[^}]*\}/.exec(css)![0];
+  const anchor = squash(/\.anchor \{[^}]*\}/.exec(css)![0]);
 
   expect(anchor).toContain(
-    'margin-block: calc(-1 * round(up, (var(--size-touch) - 1em) / 2, 1px))'
+    squash(
+      'margin-block: calc(-1 * round(up, (var(--size-touch) - var(--line-box)) / 2, var(--pad-step)))'
+    )
   );
 });
 

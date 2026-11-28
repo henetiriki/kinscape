@@ -170,6 +170,38 @@ test('the tick shows on a checked checkbox and not on an unchecked one', async (
   expect(mark.y + mark.height).toBeLessThanOrEqual(input.y + input.height);
 });
 
+// NFR-06 (SC.14): a nested part is its outer rounding (12px) minus the 4px gap.
+test.describe('a nested part rounds at 8px', () => {
+  const corner = (locator: Locator) =>
+    locator
+      .first()
+      .evaluate(node => getComputedStyle(node).borderTopLeftRadius);
+
+  test('the Segmented item', async ({ page }) => {
+    await open(page, 'Segmented');
+
+    expect(
+      await corner(state(page, 'Segmented · default').locator('label'))
+    ).toBe('8px');
+  });
+
+  test('the Menu item', async ({ page }) => {
+    await open(page, 'MenuPanel');
+
+    expect(
+      await corner(state(page, 'MenuPanel · open').getByRole('menuitem'))
+    ).toBe('8px');
+  });
+
+  test('the Panel tab', async ({ page }) => {
+    await open(page, 'Panel');
+
+    expect(
+      await corner(state(page, 'Panel · Filters tab').getByRole('tab'))
+    ).toBe('8px');
+  });
+});
+
 test.describe('on a phone', () => {
   // Reduced motion keeps the toast still while the test measures its box.
   test.use({ reducedMotion: 'reduce', viewport: { height: 844, width: 390 } });

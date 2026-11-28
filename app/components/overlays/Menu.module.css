@@ -71,7 +71,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: calc(var(--radius-panel) - var(--space-inset-2xs));
   box-sizing: border-box;
   color: var(--ink);
   cursor: pointer;

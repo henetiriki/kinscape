@@ -185,7 +185,7 @@ export const systemTokens = (
     layout: valued('layout'),
     motion: { tokens: list('motion') },
     name: 'KinScape',
-    radius: { tokens: list('radius') },
+    radius: valued('radius'),
     shadow: { tokens: list('shadow') },
     size: valued('size'),
     spacing: { tokens: list('space') },

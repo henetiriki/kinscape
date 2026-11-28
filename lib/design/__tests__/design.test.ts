@@ -74,6 +74,49 @@ it('has each step of design/kinscape.tokens.json as its settings give it', () =>
   expect(scaleProblems(source), 'run `npm run tokens`').toEqual([]);
 });
 
+// NFR-06 (SC.14)
+describe('the rounding scale', () => {
+  it('uses grid mode with the steps 4, 8, 12 and 16px', () => {
+    const scale = source.scale.radius as Record<string, unknown>;
+
+    expect((scale.$extensions as { kinscape: unknown }).kinscape).toMatchObject(
+      { grid: 4, mode: 'grid', steps: 4 }
+    );
+    expect(
+      Object.keys(scale)
+        .filter(key => !key.startsWith('$'))
+        .map(key => resolvedText(source, `scale.radius.${key}`))
+    ).toEqual(['4px', '8px', '12px', '16px']);
+  });
+
+  it.each([
+    ['link', '4px'],
+    ['bar', '999px'],
+    ['small', '4px'],
+    ['control', '8px'],
+    ['panel', '12px'],
+    ['segment', '12px'],
+    ['sheet', '16px'],
+    ['full', '999px'],
+  ])('gives radius.%s the value %s', (name, value) => {
+    expect(resolvedText(source, `radius.${name}`)).toBe(value);
+  });
+
+  it('refers radius.bar to radius.full and holds no other token', () => {
+    expect(source.radius.bar.$value).toBe('{radius.full}');
+    expect(Object.keys(source.radius).toSorted()).toEqual([
+      'bar',
+      'control',
+      'full',
+      'link',
+      'panel',
+      'segment',
+      'sheet',
+      'small',
+    ]);
+  });
+});
+
 // NFR-05, NFR-06 (SC.13)
 describe('the spacing and control sizes', () => {
   const rem = (path: string) => Number.parseFloat(resolvedText(source, path));

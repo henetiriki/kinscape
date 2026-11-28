@@ -86,3 +86,5 @@ The Spec table gives `bar` "full (999)". The token can hold the value or refer t
 - The map drawing widths and the key rule value (#1188 › Out of scope).
 
 ## Deviations
+
+- `lib/design/system.mts` changed: `radius` takes resolved values (`valued`), because the format rules allow an alias only in `color` and `radius.bar` now refers to `radius.full`.

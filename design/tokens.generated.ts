@@ -233,26 +233,24 @@ export const space = {
 } as const;
 
 export const radius = {
-  "link": "2px",
-  "bar": "2px",
+  "link": "4px",
+  "bar": "999px",
   "small": "4px",
-  "segment-item": "7px",
-  "segment": "9px",
+  "segment": "12px",
   "control": "8px",
   "panel": "12px",
-  "sheet": "18px",
+  "sheet": "16px",
   "full": "999px"
 } as const;
 
 export const radiusPx = {
-  "link": 2,
-  "bar": 2,
+  "link": 4,
+  "bar": 999,
   "small": 4,
-  "segment-item": 7,
-  "segment": 9,
+  "segment": 12,
   "control": 8,
   "panel": 12,
-  "sheet": 18,
+  "sheet": 16,
   "full": 999
 } as const;
 

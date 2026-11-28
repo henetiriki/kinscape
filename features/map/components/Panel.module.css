@@ -16,6 +16,7 @@
 
 /* The snapshots draw these tabs 30 tall; the hit area stays 44. */
 .panel .head [role='tab'] {
+  border-radius: calc(var(--radius-panel) - var(--space-inset-2xs));
   height: var(--size-control-s);
 }
 

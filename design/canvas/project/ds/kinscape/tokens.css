@@ -114,14 +114,13 @@
   --space-gap-3xl: 2.75rem;
   --space-stack-2xs: 0.25rem;
   --space-stack-xs: 0.5rem;
-  --radius-link: 2px;
-  --radius-bar: 2px;
+  --radius-link: 4px;
+  --radius-bar: 999px;
   --radius-small: 4px;
-  --radius-segment-item: 7px;
-  --radius-segment: 9px;
+  --radius-segment: 12px;
   --radius-control: 8px;
   --radius-panel: 12px;
-  --radius-sheet: 18px;
+  --radius-sheet: 16px;
   --radius-full: 999px;
   --size-touch: 44px;
   --size-control-small: 30px;

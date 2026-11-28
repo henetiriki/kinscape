@@ -313,66 +313,43 @@
     },
     "radius": {
       "100": {
-        "$description": "Explicit list, value 1.",
-        "$type": "dimension",
-        "$value": {
-          "unit": "px",
-          "value": 2
-        }
-      },
-      "200": {
-        "$description": "Explicit list, value 2.",
+        "$description": "Grid of 4px, step 1.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 4
         }
       },
-      "300": {
-        "$description": "Explicit list, value 3.",
-        "$type": "dimension",
-        "$value": {
-          "unit": "px",
-          "value": 7
-        }
-      },
-      "400": {
-        "$description": "Explicit list, value 4.",
+      "200": {
+        "$description": "Grid of 4px, step 2.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 8
         }
       },
-      "500": {
-        "$description": "Explicit list, value 5.",
-        "$type": "dimension",
-        "$value": {
-          "unit": "px",
-          "value": 9
-        }
-      },
-      "600": {
-        "$description": "Explicit list, value 6.",
+      "300": {
+        "$description": "Grid of 4px, step 3.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
           "value": 12
         }
       },
-      "700": {
-        "$description": "Explicit list, value 7.",
+      "400": {
+        "$description": "Grid of 4px, step 4.",
         "$type": "dimension",
         "$value": {
           "unit": "px",
-          "value": 18
+          "value": 16
         }
       },
       "$extensions": {
         "kinscape": {
-          "mode": "explicit",
-          "unit": "px",
-          "values": [2, 4, 7, 8, 9, 12, 18]
+          "grid": 4,
+          "mode": "grid",
+          "steps": 4,
+          "unit": "px"
         }
       }
     },
@@ -1653,37 +1630,32 @@
     },
     "bar": {
       "$type": "dimension",
-      "$value": "{scale.radius.100}",
-      "$description": "Round ends of a 4px bar: a sheet handle and the date slider track."
+      "$value": "{radius.full}",
+      "$description": "Full round ends of a bar: a sheet handle, the date slider track and a progress bar."
     },
     "small": {
       "$type": "dimension",
-      "$value": "{scale.radius.200}",
+      "$value": "{scale.radius.100}",
       "$description": "Checkboxes, key hints and small tags."
-    },
-    "segment-item": {
-      "$type": "dimension",
-      "$value": "{scale.radius.300}",
-      "$description": "Selected segment inside a segmented control."
     },
     "segment": {
       "$type": "dimension",
-      "$value": "{scale.radius.500}",
+      "$value": "{scale.radius.300}",
       "$description": "Segmented control track."
     },
     "control": {
       "$type": "dimension",
-      "$value": "{scale.radius.400}",
-      "$description": "Buttons, fields, alerts, toasts and menu rows."
+      "$value": "{scale.radius.200}",
+      "$description": "Buttons, fields, alerts and toasts."
     },
     "panel": {
       "$type": "dimension",
-      "$value": "{scale.radius.600}",
+      "$value": "{scale.radius.300}",
       "$description": "Panels, dock, popup and desktop dialogs."
     },
     "sheet": {
       "$type": "dimension",
-      "$value": "{scale.radius.700}",
+      "$value": "{scale.radius.400}",
       "$description": "Top corners of a phone sheet and dialog."
     },
     "full": {

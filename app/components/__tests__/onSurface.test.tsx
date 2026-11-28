@@ -26,6 +26,27 @@ it.each([
   }
 );
 
+// NFR-06 (SC.14): a nested part takes the outer rounding minus the gap.
+it.each([
+  ['app/components/actions/Segmented.module.css', '.segItem', 'segment'],
+  ['app/components/overlays/Menu.module.css', '.item', 'panel'],
+  [
+    'features/map/components/Panel.module.css',
+    ".panel .head [role='tab']",
+    'panel',
+  ],
+])('%s rounds %s as %s minus the inset gap', (file, selector, outer) => {
+  expect(rule(file, selector)).toContain(
+    `border-radius: calc(var(--radius-${outer}) - var(--space-inset-2xs));`
+  );
+});
+
+it('draws the Checkbox border at the hairline width', () => {
+  expect(
+    rule('app/components/forms/Checkbox.module.css', '.checkbox')
+  ).toContain('border: var(--border-hairline) solid');
+});
+
 it('keeps the shared Toast shape free of its own radius', () => {
   expect(
     rule('app/components/feedback/Toast.module.css', '.shape')

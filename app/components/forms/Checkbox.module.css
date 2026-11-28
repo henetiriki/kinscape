@@ -10,10 +10,9 @@
 .checkbox {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
   composes: hitArea from '@ks/app/components/foundation/hit-area.module.css';
-  --box-border: 1.5px; /* local: shape */
   appearance: none;
   background: var(--surface);
-  border: var(--box-border) solid var(--field-border);
+  border: var(--border-hairline) solid var(--field-border);
   border-radius: var(--radius-small);
   box-sizing: border-box;
   cursor: pointer;

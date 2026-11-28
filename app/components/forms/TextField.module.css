@@ -195,7 +195,7 @@ label.box::before {
   align-items: center;
   background: transparent;
   border: 0;
-  border-radius: var(--radius-segment-item);
+  border-radius: var(--radius-control);
   color: var(--ink-3);
   cursor: pointer;
   display: flex;

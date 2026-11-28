@@ -1646,7 +1646,7 @@
     "control": {
       "$type": "dimension",
       "$value": "{scale.radius.200}",
-      "$description": "Buttons, fields, alerts, toasts and menu rows."
+      "$description": "Buttons, fields, alerts and toasts."
     },
     "panel": {
       "$type": "dimension",

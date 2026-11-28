@@ -19,10 +19,15 @@ A local session that the tech lead starts then deletes the Shapes board and its 
 The Spec table gives `bar` "full (999)". The token can hold the value or refer to `radius.full`. `layout.sign-in.pane-y` shows that a token can refer to a purpose name.
 
 - **A.** `"$value": "{radius.full}"`. One line. A later change to full rounding moves both tokens.
-- **B.** A literal `999px`, the same as `radius.full`. One line. The two values can drift apart.
+- **B.** A literal `999px`, the same as `radius.full`. One line. The two values can become different.
 - **Other:** your own.
 
 **Answer: A** (@henetiriki)
+
+**Reversals of earlier plans**
+
+- [DM.4 D3](DM.4-design-kit.md) added `radius.segment`, `radius.segment-item` and `radius.link` for the board values 9px, 7px and 2px. Spec #1208 D2 and D3 replace them: `segment-item` goes, `segment` is 12px and `link` is 4px.
+- [SC.9.1](SC.9.1-local-size-values.md) kept the Checkbox `--box-border: 1.5px` as a local value. Spec #1208 D4 replaces it with `border.hairline`.
 
 ## Files that change
 
@@ -53,7 +58,7 @@ The Spec table gives `bar` "full (999)". The token can hold the value or refer t
 3. Edit the CSS modules, `off-token-sizes.json` and `foundations.md`. Change the token count.
 4. Step 2: run `npm run design-system`.
 5. Run the checks in AGENTS.md › Commands.
-6. The local session with a signed-in account deletes the Shapes board and its records. It runs step 2 again, because the `DESIGN.md` row is an input. Then it runs steps 3 to 5 and step 7, and publishes the deleted board as `null`. It then runs the workflow Design: Render snapshots once.
+6. The local session with a signed-in account deletes the Shapes board and its records. It runs step 2 again, because the `DESIGN.md` row is an input. Then it runs steps 3 to 5 and step 7. It publishes the deleted board as `null`. It then runs the workflow Design: Render snapshots once.
 7. Run `npm run design:check` on the new snapshots.
 
 ## Risks

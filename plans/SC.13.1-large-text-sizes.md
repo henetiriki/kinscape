@@ -8,6 +8,27 @@
 
 The 200% check skips 390px for a set of desktop-only states (D2). Two layout fixes then clear the five other entries, so `lib/design/large-text.json` becomes `[]` (D3). Each SC.2 entry outside _Stays_ moves to a token, a `calc()` of tokens or a local value, by the kind table (D4 to D14). `npm run tokens` writes the 20 new tokens to `app/tokens.css` and `design/tokens.generated.ts`. `lib/design/sizes.test.ts` and `literals.test.ts` prove that no literal is left, and `npm run sizes` rewrites the list. The design system steps and Design: Render snapshots then refresh the cards, the boards and the snapshots.
 
+## Decisions
+
+**D1 · The `TextLink` anchor entries** · Decides: Tech lead
+
+`TextLink.test.tsx` asserts the exact `padding-block` and `margin-block` text of `.anchor`, and the plan did not list it.
+
+- **A.** Add `app/components/actions/__tests__/TextLink.test.tsx` to Files that change. `.anchor` takes the local values `--line-box: 1em` and `--pad-step: 1px`, each with the reason `shape`. The test reads the new text. `off-token-sizes.json` then holds only _Stays_.
+- **B.** Keep the 2 entries on the list. The list holds 8 entries, not only _Stays_.
+
+**Answer: A** (Tech lead)
+
+**D2 · The owner of the `MapPinCountScreen.tsx` entries** · Decides: Tech lead
+
+#1202 (SC.9.1) is closed. It left the five inline sizes of `app/screens/map-pin-count/MapPinCountScreen.tsx` on the SC.2 list, and no open issue named them.
+
+- **A.** SC.16 (#1210) takes them as a candidate. This Spec changes no code for them.
+- **B.** This Spec moves them to local values. The diff grows by about 10 lines, and the _Stays_ list changes.
+- **C.** A new Chore takes them.
+
+**Answer: A** (Tech lead). The build added the candidate to #1210 and the `ProgressBar` line to #1208 (D13).
+
 ## Alternatives considered
 
 - A `Set<keyof typeof states>` type for the desktop-only set: `states` is a `Record<string, …>`, so the type checks nothing. A Playwright test checks the names.
@@ -33,6 +54,7 @@ The 200% check skips 390px for a set of desktop-only states (D2). Two layout fix
 | `app/components/forms/TextField.module.css`                                                                   | changed       | `11px`: `calc(var(--space-inset-s) - var(--border-emphasis) + var(--border-hairline))`. `9px`: `calc(var(--space-inset-s) - var(--border-emphasis) - var(--border-hairline))`. `-10px`: `calc(var(--border-emphasis) - var(--space-inset-s))`. `-1px`, `-2px`: `calc(-1 * var(--border-hairline))`, `calc(-1 * var(--border-emphasis))`. Autofill: `var(--motion-autofill-hold)`.                        |
 | `app/components/forms/TextAreaField.module.css`                                                               | changed       | `--mark-size: 18px; /* local: shape */` beside `--mark-top`. `right` takes the 11px `calc()`. Gutter: `calc(<the 11px calc> + var(--mark-size) + var(--space-gap-xs))`.                                                                                                                                                                                                                                  |
 | `DateText`, `DateSlider`, `ProgressBar`, `TextLink` `.module.css`                                             | changed       | Local values with the reason `shape`. `ProgressBar` `border-radius` stays.                                                                                                                                                                                                                                                                                                                               |
+| `app/components/actions/__tests__/TextLink.test.tsx`                                                          | changed       | The anchor rules read `--line-box` and `--pad-step` with the reason `shape`. The test compares the text without white space, because the formatter wraps the declarations (D1).                                                                                                                                                                                                                          |
 | `features/map/components/Panel.tsx`, `Panel.module.css`                                                       | changed       | `gap?: 'm' \| 'l'`, default `'l'`. `.body[data-gap='m']` takes `var(--space-gap-m)`.                                                                                                                                                                                                                                                                                                                     |
 | `features/map/components/MapShell.tsx`, `app/screens/map-frame.tsx`                                           | changed       | The Layers tab passes `gap='m'`.                                                                                                                                                                                                                                                                                                                                                                         |
 | `lib/design/states.mts`                                                                                       | changed       | Layers case `gap: 'm'`, Filters case `'l'`. `SHEET_BOX` is `layout['phone-sample']` from `design/tokens.generated.ts`. `SOURCES_BOX` is `'696px'`: 760px less the 32px `Dialog` padding on each side (D4).                                                                                                                                                                                               |
@@ -104,11 +126,10 @@ The 200% check skips 390px for a set of desktop-only states (D2). Two layout fix
 
 - The 200% list file, the code that reads it, and the SC.2 list file: SC.16 (#1210).
 - The `ProgressBar` rounding: SC.14 (#1208).
-- The five inline sizes of `MapPinCountScreen.tsx` (#1202).
+- The five inline sizes of `MapPinCountScreen.tsx`: SC.16 (#1210) takes them (D2).
 
 ## Deviations
 
-- Big: `TextLink` `.anchor` keeps `1em` and `1px`. `TextLink.test.tsx` asserts that exact text and is not in Files that change. Its 2 entries stay in `off-token-sizes.json`, so the list holds 8 entries, not only _Stays_.
 - A local session built the four `design/canvas/project/Map*.dc.html` board rows and ran design system steps 3 to 7 and Design: Render snapshots. That session has no browser, so it did not run `npm run design:check`. The CI `design` job runs it when the PR leaves the draft state.
 - `lib/design/states.mts` reads `design/kinscape.tokens.json`, not `design/tokens.generated.ts`: lint bars a `.ts` import in a `.mts` file.
 - `features/people/components/PersonForm.module.css`: `.dialogActions` wraps. The 32px `Dialog` padding left the "Leave without saving" button 23px too wide at 200% text.

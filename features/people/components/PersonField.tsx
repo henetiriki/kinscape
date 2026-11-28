@@ -163,8 +163,9 @@ type PersonFieldArgs = {
 
 type Place = { left: number; top: number };
 
-// The list sits 4px under the field box, on its left edge, and follows the box on resize. A scroll
-// outside the field and the list closes it (the input scrolls its own text to the caret), so it never floats away from a field that scrolled out of its panel.
+// The list sits 4px under the field box, on its left edge, and follows the box on resize.
+// A scroll outside the field and the list closes it, so it never floats from a field that left its panel.
+// The input scrolls its own text to the caret, so a scroll inside the field keeps the list open.
 // It is placed before the first paint, so it never shows in the flow.
 const usePlace = (
   wrap: RefObject<HTMLDivElement | null>,

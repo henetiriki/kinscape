@@ -88,8 +88,8 @@
   gap: var(--space-gap-xs);
 }
 
-/* A label can wrap. At the default size, one line keeps the control height. */
-.actions > :is(button, a) {
+/* A label can wrap. At the default size, one line keeps the control height. The `.card` prefix wins over `.btn[data-size='s']` of Button. */
+.card .actions > :is(button, a) {
   height: auto;
   min-height: var(--size-control-s);
   padding-block: var(--space-inset-2xs);

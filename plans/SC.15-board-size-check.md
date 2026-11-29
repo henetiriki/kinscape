@@ -132,7 +132,16 @@ The three focus rules take `--focus-width` and `--focus-offset`. Each kept shado
 
 ## Deviations
 
-- Big: The build does not do steps 3 to 5 and 7. They need a local session with the canvas. Each board still has literal sizes, so `npm run design:export` fails on the boards until that session edits them. Acceptance checks 10 and 14 to 16 are open.
+- A local session ran steps 3 to 5 and 7. The local export passed. The workflow then rendered the snapshots, and no JPG changed.
+- The close button, the chips and the play button take `--radius-full` for 18px and 22px, as the table says. The snapshot writes `999px`.
+- The 15 `th` weights of `Fuzzy-date-readings` are removed. The `Text` component sets its own weight.
+- A board shadow takes its `--shadow-*` token. The snapshot writes the same colour as `rgb(… / a)`.
+- The table did not name these sizes:
+  - The `Map-style` header row (`grid-template-columns`) takes `shape`.
+  - The `Sign-in-proposed` pane `flex: 1 1 440px` takes `--layout-sign-in-pane`.
+  - The `Person-relationships` row border takes `--border-hairline`.
+  - The `People-list` header grid (`200px`, `72px`) takes `shape`. It may want a token.
+- The snapshots now hold `data-own` attributes. The size compare against `main` found only these other differences: `minmax(0px, 1fr)`, `rgb(…)` for a hex colour, and the radius and `th` changes above.
 - `BoardStyle` has no `selector`. `boardSizeProblems` reads the selector of each rule in a `<style>` block.
 - `boardOwns` in `lib/design/sizes.mts` makes the `data-own` log lines.
 - `exportSnapshots` loads `sizes.mts` with `import()`, and the e2e spec with `createRequire`. A static import makes the other Playwright specs fail to load `css.mts`.

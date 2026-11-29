@@ -107,3 +107,6 @@ The CI build stops after step 6 and keeps the PR a draft. It asks the tech lead 
 - The Spec's Out of scope list.
 
 ## Deviations
+
+- `lengthsIn` reads `N * 1<unit>` for each unit, not only `px` and `rem`. This removes a branch that no input reaches.
+- `tokens.md` also drops three duplicate lines (a control-size line, a scales test line and the design-system section) to stay within its budget.

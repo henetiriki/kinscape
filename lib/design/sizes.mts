@@ -107,7 +107,7 @@ const translations = (text: string): string => {
   return out.join('');
 };
 
-/** The factor of `N * 1px` or `N * 1rem` before the `1`, if the text before it ends in `N *`. */
+/** The factor of `N * 1px`, `N * 1rem` or another unit before the `1`, if the text before it ends in `N *`. */
 const FACTOR = /(?<![\w.%*-])(?<factor>\d*\.\d+|\d+)\s*\*\s*$/;
 
 /** Each size of a value that is not a pass form: `0`, a share, a keyword, `100vw`, `* 1px`. */
@@ -139,7 +139,7 @@ const lengthsIn = (property: string, value: string): Found[] => {
       // `N * 1px` is the size `Npx`.
       const factor = FACTOR.exec(before);
 
-      return factor && /^(px|rem)$/.test(unit)
+      return factor
         ? [
             {
               at: factor.index,

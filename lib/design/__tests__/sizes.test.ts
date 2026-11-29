@@ -207,6 +207,12 @@ describe('a property with no group', () => {
     ]);
   });
 
+  it('reads the length before a unit multiplier that has no number', () => {
+    expect(off('a.module.css', css('  gap: calc(2em * 1px);'))).toMatchObject([
+      { value: '2em' },
+    ]);
+  });
+
   it('reads the second value of a nested translate', () => {
     expect(
       off('a.module.css', css('  transform: translate(calc(100% - 50%), 7px);'))
@@ -257,6 +263,33 @@ describe('a JSX size prop', () => {
       [1, '168px'],
       [1, '140px'],
     ]);
+  });
+
+  it('names one size once when two props read the same const', () => {
+    expect(
+      off(
+        'a.tsx',
+        'const W = [168];\nexport const A = () => (<><X widths={W} /><X widths={W} /></>);\n'
+      )
+    ).toHaveLength(1);
+  });
+
+  it('reads a mapped const through a skipped element', () => {
+    expect(
+      off(
+        'a.tsx',
+        'const F = [["a", [168]]];\nexport const A = () => F.map(([, widths]) => <X widths={widths} />);\n'
+      ).map(size => size.value)
+    ).toEqual(['168px']);
+  });
+
+  it('passes a const that a pattern or no value declares, and an empty prop', () => {
+    expect(
+      off(
+        'a.tsx',
+        'declare const D: number[];\nconst { E } = { E: [20] };\nexport const A = () => (<><X size={D} /><X size={E} /><X size={} /></>);\n'
+      )
+    ).toEqual([]);
   });
 
   it('passes a step name, a share, an inner svg and a lower-case tag', () => {

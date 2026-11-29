@@ -48,8 +48,6 @@ The settings of a group are in `$extensions.kinscape`: `mode`, `unit` and these 
 - **explicit:** `values`.
 - **derived:** `from` (a step group), `ratio`, `round`.
 
-`npm run tokens` writes the steps.
-
 A step name is a 100-based number. Grid, hybrid and explicit mode start at 100. In ratio mode, the base is 400. A name below 100 fails. A hybrid ratio part starts at the last grid step.
 
 A role takes a breakpoint step in `$extensions.kinscape.breakpoints.<name>`. `npm run tokens` writes a marked `@media` block.
@@ -72,7 +70,7 @@ If no name fits, make the size a [local value](#the-size-check). Only a `layout`
 
 ## Units
 
-Text, line heights and spacing use rem. Other kinds use px. A rem group keeps px inputs. The checks compare px: `16px` equals `1rem`.
+Text, line heights and spacing use rem. So do the `size` tokens `icon-*`, `wordmark-*` and `hatch-period-s`. Other kinds use px. A rem group keeps px inputs. The checks compare px: `16px` equals `1rem`.
 
 `e2e/large-text.spec.ts` opens each screen at 200% text. `lib/design/large-text.json` lists the failures. A new failure fails. So does a passing entry.
 
@@ -90,7 +88,7 @@ Text, line heights and spacing use rem. Other kinds use px. A rem group keeps px
 
 Each module outside tests that imports `design/tokens.generated.ts` or reads `design/kinscape.tokens.json`. `tokens-page.test.ts` names a missing reader of either file.
 
-- **MapLibre paint and the drawings that copy the map.**
+- **MapLibre paint and the drawings that copy the map.** MapLibre takes values, not `var()`.
   - `features/map/style.ts`
   - `features/map/layers/pins.ts`
   - `features/map/layers/polities.ts`
@@ -111,7 +109,7 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
   - `scripts/design-system.mts`
   - `scripts/sizes.mts`
   - `lib/design/states.mts`
-- `scripts/workflows-diagram.mts` colours the workflow diagram.
+- `scripts/workflows-diagram.mts`
 - **Tool settings that skip the generated file.**
   - `eslint.config.mjs`
   - `knip.ts`
@@ -123,7 +121,7 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 
 ## The size check
 
-`lib/design/sizes.mts` reads each size of every property in each `.module.css` file and in `app/globals.css`, in each `style` literal of a `.tsx` file outside tests and in each JSX size prop. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`. It is also a length in `@media` or in a custom property.
+`lib/design/sizes.mts` reads each size of every property in each `.module.css` file and in `app/globals.css`. It also reads each `style` literal and each JSX size prop of a `.tsx` file outside tests. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`. It is also a length in `@media` or in a custom property.
 A size passes in these cases:
 
 - It is `0`, a percentage, an `fr`, a keyword, `100vw`, `100vh`, `100dvh` or a `* 1px` multiplier.

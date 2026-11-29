@@ -2,7 +2,7 @@
 
 - **Spec:** #1263
 - **Requirement IDs:** [NFR-05](../docs/requirements.md#nfr-05), [NFR-06](../docs/requirements.md#nfr-06)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -21,7 +21,7 @@ The control form of `lib/design/control-sizes.mts` becomes a general sum form (D
 - **C.** `MapView` takes the overlay ref and measures the box itself. Cost: `MapView` then depends on the markup of `MapLayout`, as D10 B does for `MapShell`.
 - **Other:** your own.
 
-Recommended: A, because the map then opens once, with the right view. The server and the first client render both draw no map, so hydration does not change.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

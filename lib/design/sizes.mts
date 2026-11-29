@@ -5,6 +5,7 @@ import ts from 'typescript';
 import type {
   BoardStyle,
   DtcgTree,
+  NumberLiteral,
   Size,
   SizeEntry,
 } from '#ks/lib/design/types.ts';
@@ -19,6 +20,7 @@ import {
   withoutVars,
 } from '#ks/lib/design/groups.mts';
 import { isListed, listedReasons, localValues } from '#ks/lib/design/local.mts';
+import { moduleConsts, numberLiterals } from '#ks/lib/design/ts-literals.mts';
 
 type Found = { at: number; key: string; text: string };
 
@@ -107,8 +109,11 @@ const translations = (text: string): string => {
   return out.join('');
 };
 
-/** The factor of `N * 1px`, `N * 1rem` or another unit before the `1`, if the text before it ends in `N *`. */
-const FACTOR = /(?<![\w.%*-])(?<factor>\d*\.\d+|\d+)\s*\*\s*$/;
+/** The factor of `N * 1px`, `N * 1rem` or another unit before the `1`, if the text before it ends in `N *`. A sign before `N` does not change the size. */
+const FACTOR = /(?<![\w.%*])-?(?<factor>\d*\.\d+|\d+)\s*\*\s*$/;
+
+/** The factor of `1px * N` after the `1px`. */
+const AFTER = /^\s*\*\s*-?(?<factor>\d*\.\d+|\d+)(?![\w.%])/;
 
 /** Each size of a value that is not a pass form: `0`, a share, a keyword, `100vw`, `* 1px`. */
 const lengthsIn = (property: string, value: string): Found[] => {
@@ -133,7 +138,21 @@ const lengthsIn = (property: string, value: string): Found[] => {
       const before = scanned.slice(0, match.index);
 
       if (Number(digits) !== 1 || !/\*\s*$/.test(before)) {
-        return [{ at: match.index, key: keyOf(digits, unit), text: match[0] }];
+        // `1px * N` is the size `Npx`.
+        const after =
+          Number(digits) === 1
+            ? AFTER.exec(scanned.slice(match.index + match[0].length))
+            : null;
+
+        return [
+          after
+            ? {
+                at: match.index,
+                key: keyOf(after.groups!.factor, unit),
+                text: `${after.groups!.factor}${unit}`,
+              }
+            : { at: match.index, key: keyOf(digits, unit), text: match[0] },
+        ];
       }
 
       // `N * 1px` is the size `Npx`.
@@ -354,46 +373,6 @@ const styleSizes = (
 
 /** The JSX props that set a rendered size. */
 const SIZE_PROPS = new Set(['height', 'iconSize', 'size', 'width', 'widths']);
-const NUMBER_TEXT = /^(\d*\.\d+|\d+)(px)?$/;
-
-type Literal = { node: ts.Node; text: string };
-
-/** Each number literal in `node`, a string that holds only a number included. */
-const numberLiterals = (node: ts.Node): Literal[] => {
-  const found: Literal[] = [];
-  const visit = (child: ts.Node) => {
-    if (ts.isNumericLiteral(child)) {
-      found.push({ node: child, text: child.text });
-    } else if (
-      (ts.isStringLiteral(child) ||
-        ts.isNoSubstitutionTemplateLiteral(child)) &&
-      NUMBER_TEXT.test(child.text)
-    ) {
-      found.push({ node: child, text: child.text.replace(/px$/, '') });
-    }
-
-    ts.forEachChild(child, visit);
-  };
-
-  visit(node);
-
-  return found;
-};
-
-/** The initialiser of each `const` at the top of the file, by name. */
-const moduleConsts = (source: ts.SourceFile): Map<string, ts.Expression> =>
-  new Map(
-    source.statements
-      .filter(ts.isVariableStatement)
-      .flatMap(statement =>
-        statement.declarationList.declarations.flatMap(declaration =>
-          ts.isIdentifier(declaration.name) && declaration.initializer
-            ? [[declaration.name.text, declaration.initializer] as const]
-            : []
-        )
-      )
-  );
-
 const bindingNames = (name: ts.BindingName): string[] =>
   ts.isIdentifier(name)
     ? [name.text]
@@ -425,7 +404,7 @@ const mappedConst = (node: ts.Node, name: string): string | undefined => {
 const valueLiterals = (
   value: ts.Expression,
   consts: Map<string, ts.Expression>
-): Literal[] => {
+): NumberLiteral[] => {
   const node = unwrap(value);
 
   if (ts.isConditionalExpression(node)) {
@@ -437,24 +416,26 @@ const valueLiterals = (
 
   const name = ts.isIdentifier(node)
     ? node.text
-    : ts.isElementAccessExpression(node) && ts.isIdentifier(node.expression)
+    : (ts.isElementAccessExpression(node) ||
+          ts.isPropertyAccessExpression(node)) &&
+        ts.isIdentifier(node.expression)
       ? node.expression.text
       : undefined;
 
   if (name !== undefined) {
     const own = consts.get(name) ?? consts.get(mappedConst(node, name) ?? '');
 
-    return own ? numberLiterals(own) : [];
+    return own ? numberLiterals(own, true) : [];
   }
 
-  return numberLiterals(node).filter(literal => literal.node === node);
+  return numberLiterals(node, true).filter(literal => literal.node === node);
 };
 
 /** The number literals of a JSX attribute, if it is a size prop. */
 const attributeLiterals = (
   attribute: ts.JsxAttributeLike,
   consts: Map<string, ts.Expression>
-): Literal[] => {
+): NumberLiteral[] => {
   if (
     !ts.isJsxAttribute(attribute) ||
     !ts.isIdentifier(attribute.name) ||
@@ -467,7 +448,7 @@ const attributeLiterals = (
   const initial = attribute.initializer;
 
   return ts.isStringLiteral(initial)
-    ? numberLiterals(initial)
+    ? numberLiterals(initial, true)
     : ts.isJsxExpression(initial) && initial.expression
       ? valueLiterals(initial.expression, consts)
       : [];
@@ -507,7 +488,8 @@ const propSizes = (
                 .line + 1,
             local: false,
             property: part.property,
-            token: part.token,
+            // A JSX literal cannot read a `var()`, so a value that equals a token still fails.
+            token: false,
             value: part.value,
           }))
         );
@@ -519,6 +501,9 @@ const propSizes = (
       read(node, insideSvg);
     } else if (ts.isJsxElement(node)) {
       read(node.openingElement, insideSvg);
+      ts.forEachChild(node.openingElement.attributes, child =>
+        visit(child, insideSvg)
+      );
       node.children.forEach(child =>
         visit(
           child,

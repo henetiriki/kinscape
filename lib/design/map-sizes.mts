@@ -2,6 +2,8 @@
 
 import ts from 'typescript';
 
+import { moduleConsts, numberLiterals } from '#ks/lib/design/ts-literals.mts';
+
 /** A paint or layout key that holds a size: it ends in one of these. */
 const SIZE_KEY =
   /-(width|size|radius|opacity|offset|padding|blur|spacing|dasharray|translate)$/;
@@ -11,19 +13,6 @@ export const isMapFile = (path: string): boolean =>
   /^features\/map\/.+\.ts$/.test(path) &&
   !/(^|\/)__tests__\//.test(path) &&
   !/\.(test|spec)\.ts$/.test(path);
-
-const numberLiterals = (node: ts.Node): ts.NumericLiteral[] => {
-  const found: ts.NumericLiteral[] = [];
-  const visit = (child: ts.Node) => {
-    if (ts.isNumericLiteral(child)) found.push(child);
-
-    ts.forEachChild(child, visit);
-  };
-
-  visit(node);
-
-  return found;
-};
 
 const isFunction = (node: ts.Node): boolean =>
   ts.isArrowFunction(node) || ts.isFunctionExpression(node);
@@ -59,19 +48,7 @@ export const mapSizeProblems = (file: string, text: string): string[] => {
     true,
     ts.ScriptKind.TS
   );
-  const consts = new Map<string, ts.Expression>(
-    source.statements
-      .filter(ts.isVariableStatement)
-      .flatMap(statement =>
-        statement.declarationList.declarations.flatMap(declaration =>
-          ts.isIdentifier(declaration.name) &&
-          declaration.initializer &&
-          !isFunction(declaration.initializer)
-            ? [[declaration.name.text, declaration.initializer] as const]
-            : []
-        )
-      )
-  );
+  const consts = moduleConsts(source, init => !isFunction(init));
   const lineOf = (node: ts.Node) =>
     source.getLineAndCharacterOfPosition(node.getStart()).line + 1;
   const problems = new Map<number, string>();
@@ -89,10 +66,10 @@ export const mapSizeProblems = (file: string, text: string): string[] => {
         ),
       ];
 
-      for (const literal of literals) {
+      for (const { node: literal, text } of literals) {
         problems.set(
           literal.getStart(),
-          `${file}:${lineOf(literal)}: ${literal.text} in "${key}" is a hand-typed map size: read a map token`
+          `${file}:${lineOf(literal)}: ${text} in "${key}" is a hand-typed map size: read a map token`
         );
       }
     }

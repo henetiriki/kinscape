@@ -207,6 +207,18 @@ describe('a property with no group', () => {
     ]);
   });
 
+  it('fails on a calc with a negative factor, or a factor after the unit', () => {
+    expect(off('a.module.css', css('  gap: calc(-7 * 1px);'))).toMatchObject([
+      { value: '7px' },
+    ]);
+    expect(off('a.module.css', css('  gap: calc(1px * 7);'))).toMatchObject([
+      { value: '7px' },
+    ]);
+    expect(
+      off('a.module.css', css('  border-width: calc(1px * 7);'))
+    ).toMatchObject([{ value: '7px' }]);
+  });
+
   it('reads the length before a unit multiplier that has no number', () => {
     expect(off('a.module.css', css('  gap: calc(2em * 1px);'))).toMatchObject([
       { value: '2em' },
@@ -263,6 +275,30 @@ describe('a JSX size prop', () => {
       [1, '168px'],
       [1, '140px'],
     ]);
+  });
+
+  it('fails a literal that equals a size token, because a prop cannot read a var()', () => {
+    expect(off('a.tsx', jsx("<svg width='36' />"))).toMatchObject([
+      { property: 'width', token: false, value: '36px' },
+    ]);
+  });
+
+  it('reads an element in another attribute of an element with children', () => {
+    expect(
+      off(
+        'a.tsx',
+        'export const A = () => (<Panel icon={<Icon size={20} />}>Text</Panel>);\n'
+      ).map(size => size.value)
+    ).toEqual(['20px']);
+  });
+
+  it('reads a const through a property access', () => {
+    expect(
+      off(
+        'a.tsx',
+        'const SIZES = { m: 20 };\nexport const A = () => <Icon size={SIZES.m} />;\n'
+      ).map(size => size.value)
+    ).toEqual(['20px']);
   });
 
   it('names one size once when two props read the same const', () => {

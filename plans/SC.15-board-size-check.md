@@ -2,7 +2,7 @@
 
 - **Spec:** #1209
 - **Requirement IDs:** none (tooling, boards and docs)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -17,7 +17,7 @@ Behaviour gives a new purpose token to a part that more than one board draws. Th
 - **A.** A new token `layout.legend-swatch` (14px) for the swatch. The count in `system.test.ts` goes from 220 to 221. Steps 3 to 5 publish one token.
 - **B.** `data-own="shape"` on each swatch. No token changes. Steps 3 to 5 find no difference.
 
-Recommended: A, because Behaviour asks for a token for a part on two boards.
+**Answer: A** (@henetiriki)
 
 **D13 · Repeats of one part on one board** · Decides: Tech lead
 
@@ -26,7 +26,7 @@ The 12 rows (`height: 48px`) and 9 `<strong>` weights of `Fuzzy-date-readings`, 
 - **A.** Each repeat takes `data-own="shape"`. No token.
 - **B.** Each repeated part gets a new purpose token: about 8 tokens.
 
-Recommended: A, because a row of one board table is one part, and no app part draws it. B gives the design system 8 names that no component uses.
+**Answer: A** (@henetiriki)
 
 **D14 · The count-marker looks panel of `Map-pin-count`** · Decides: Tech lead
 
@@ -35,7 +35,7 @@ Recommended: A, because a row of one board table is one part, and no app part dr
 - **A.** The board takes `data-own="shape"`. #1210 keeps its candidate.
 - **B.** New `layout` tokens for the panel. The board uses them now. #1210 then gives the screen the same tokens.
 
-Recommended: A, because #1210 decides the screen frames (#1211 plan D2).
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

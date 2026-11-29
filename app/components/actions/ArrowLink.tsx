@@ -33,7 +33,7 @@ export const ArrowLink = (props: ArrowLinkForm) => {
     return (
       <span className={styles.arrowLink}>
         {props.children}
-        <Icon name='forward' size={16} />
+        <Icon name='forward' size='s' />
       </span>
     );
   }
@@ -43,7 +43,7 @@ export const ArrowLink = (props: ArrowLinkForm) => {
   return (
     <KitLink className={styles.link} data-state={state} href={href} {...rest}>
       {children}
-      <Icon name='forward' size={16} />
+      <Icon name='forward' size='s' />
     </KitLink>
   );
 };

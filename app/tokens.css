@@ -207,6 +207,14 @@
   --size-panel: 320px;
   --size-gutter: 24px;
   --size-gutter-phone: 16px;
+  --size-icon-s: 1rem;
+  --size-icon-m: 1.25rem;
+  --size-icon-l: 1.5rem;
+  --size-wordmark-s: 2rem;
+  --size-wordmark-m: 2.25rem;
+  --size-wordmark-l: 2.75rem;
+  --size-hatch-stripe-s: var(--border-emphasis);
+  --size-hatch-period-s: 0.25rem;
   --border-hairline: 1px;
   --border-emphasis: 2px;
   --focus-width: 2px;
@@ -286,6 +294,10 @@
   --z-popup: 20;
   --z-menu: 30;
   --z-modal: 40;
+  --map-hatch-stripe: 3;
+  --map-hatch-period: 9;
+  --map-place-label-size: 12;
+  --map-pin-size: 22;
   --map-pin-halo-colour: var(--pin);
   --map-pin-halo-opacity: 0.24;
   --map-selected-colour: var(--brand);
@@ -298,7 +310,9 @@
   --map-hero-shade-opacity: 0.28;
   --map-hero-border-opacity: 0.42;
   --map-fan-line-opacity: 0.5;
+  --map-fan-line-width: 2;
   --map-fan-ring-opacity: 0.25;
+  --map-fan-ring-width: 1.5;
 }
 @media (max-width: 639.98px), (max-height: 499.98px) /* breakpoint: phone */ {
   :root {

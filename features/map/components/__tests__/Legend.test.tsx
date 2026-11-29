@@ -62,7 +62,12 @@ it('hides every swatch from assistive tech', () => {
 
 // MAP-05, NFR-05, BND-04
 it('builds the hatch colour from map.hatch as an rgba() value, which the design export can read', () => {
-  expect(map.hatch).toEqual({ colour: '#8b4a1c', opacity: 0.34 });
+  expect(map.hatch).toEqual({
+    colour: '#8b4a1c',
+    opacity: 0.34,
+    period: 9,
+    stripe: 3,
+  });
   expect(HATCH_LINE).toBe('rgba(139, 74, 28, 0.34)');
 });
 

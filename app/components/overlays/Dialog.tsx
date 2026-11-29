@@ -43,7 +43,7 @@ export const DialogPanel = ({
         </Text>
         {subtitle && <Text variant='body'>{subtitle}</Text>}
       </div>
-      <ModalClose iconSize={form === 'sheet' ? 20 : 18} onClick={onClose} />
+      <ModalClose onClick={onClose} />
     </div>
     <div className={styles.body}>
       {children}

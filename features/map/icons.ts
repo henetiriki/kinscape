@@ -2,10 +2,10 @@ import type { IconImage } from '@ks/features/map/types';
 
 import { alphaToSdf } from '@ks/lib/domain/map/sdf.mts';
 
-/** A path is drawn in a 24 × 24 box. */
-const GLYPH = 24;
+/** A path is drawn in a 24 × 24 box. It is the size of the SDF image, not a rendered size: `map.pin.size` sets that. */
+export const GLYPH = 24;
 
-/** The margin around the glyph, in CSS pixels. A halo of up to this width has room. */
+/** The margin around the glyph, in CSS pixels, of the SDF image. A halo of up to this width has room. */
 const MARGIN = 4;
 
 /**

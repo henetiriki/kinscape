@@ -172,8 +172,8 @@
 .link {
   color: var(--brand);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration-thickness: var(--border-hairline);
+  text-underline-offset: var(--space-gap-2xs);
   font-family: var(--type-link-font);
   font-size: var(--type-link-size);
   font-weight: var(--type-link-weight);
@@ -185,8 +185,8 @@
 .linkSmall {
   color: var(--brand);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration-thickness: var(--border-hairline);
+  text-underline-offset: var(--space-gap-2xs);
   font-family: var(--type-link-small-font);
   font-size: var(--type-link-small-size);
   font-weight: var(--type-link-small-weight);

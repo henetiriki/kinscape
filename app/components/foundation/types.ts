@@ -10,7 +10,8 @@ export type FilledIconName = keyof typeof MARKS;
 export type Heading = 'display' | 'h1' | 'h2' | 'h3';
 export type IconName = keyof typeof PATHS;
 
-export type IconSize = 14 | 16 | 18 | 20 | 24 | 28;
+/** An icon step: `size.icon-s`, `-m` and `-l`, the line heights of 16, 20 and 24px at a 16px root. */
+export type IconSize = 'l' | 'm' | 's';
 
 /** What a kit link renders: a plain anchor, or a component that takes the anchor props. */
 export type LinkComponent =
@@ -36,3 +37,6 @@ export type Other =
 export type SurfaceLevel = 'floating' | 'modal' | 'raised' | 'sheet';
 
 export type Tone = 'error' | 'info' | 'warning';
+
+/** A Wordmark step: `size.wordmark-s`, `-m` and `-l`. */
+export type WordmarkSize = 'l' | 'm' | 's';

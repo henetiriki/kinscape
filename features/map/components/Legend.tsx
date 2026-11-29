@@ -51,7 +51,7 @@ export const Legend = ({
       </Text>
       {has('border') && (
         <span className={styles.row}>
-          <svg aria-hidden='true' height='12' role='img' width='32'>
+          <svg aria-hidden='true' className={styles.stroke} role='img'>
             <path className={styles.line} d='M1 6h30' />
           </svg>
           Border as recorded
@@ -59,7 +59,7 @@ export const Legend = ({
       )}
       {has('approximate') && (
         <span className={styles.row}>
-          <svg aria-hidden='true' height='12' role='img' width='32'>
+          <svg aria-hidden='true' className={styles.stroke} role='img'>
             <path className={`${styles.line} ${styles.dashed}`} d='M1 6h30' />
           </svg>
           Approximate border
@@ -73,7 +73,7 @@ export const Legend = ({
       )}
       {has('uncertain') && (
         <span className={styles.row}>
-          <svg aria-hidden='true' height='24' role='img' width='32'>
+          <svg aria-hidden='true' className={styles.pinBox} role='img'>
             <circle className={styles.halo} cx='16' cy='12' r='11' />
             <circle className={styles.pin} cx='16' cy='12' r='5' />
           </svg>

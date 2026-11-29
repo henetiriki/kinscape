@@ -282,7 +282,15 @@ export const size = {
   "messages-action": "176px",
   "panel": "320px",
   "gutter": "24px",
-  "gutter-phone": "16px"
+  "gutter-phone": "16px",
+  "icon-s": "1rem",
+  "icon-m": "1.25rem",
+  "icon-l": "1.5rem",
+  "wordmark-s": "2rem",
+  "wordmark-m": "2.25rem",
+  "wordmark-l": "2.75rem",
+  "hatch-stripe-s": "2px",
+  "hatch-period-s": "0.25rem"
 } as const;
 
 export const sizePx = {
@@ -313,7 +321,8 @@ export const sizePx = {
   "messages-action": 176,
   "panel": 320,
   "gutter": 24,
-  "gutter-phone": 16
+  "gutter-phone": 16,
+  "hatch-stripe-s": 2
 } as const;
 
 export const border = {
@@ -533,7 +542,9 @@ export const map = {
   },
   "hatch": {
     "colour": "#8b4a1c",
-    "opacity": 0.34
+    "opacity": 0.34,
+    "stripe": 3,
+    "period": 9
   },
   "hillshade": {
     "shadow": "#5b6355",
@@ -602,7 +613,8 @@ export const map = {
     "colour": "#9a3b12",
     "halo": "#ffffff",
     "halo-width": 2,
-    "fuzzy-opacity": 0.6
+    "fuzzy-opacity": 0.6,
+    "size": 22
   },
   "pin-halo": {
     "colour": "#9a3b12",
@@ -627,10 +639,12 @@ export const map = {
     "opacity": 0.42
   },
   "fan-line": {
-    "opacity": 0.5
+    "opacity": 0.5,
+    "width": 2
   },
   "fan-ring": {
-    "opacity": 0.25
+    "opacity": 0.25,
+    "width": 1.5
   }
 } as const;
 

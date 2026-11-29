@@ -39,7 +39,7 @@ type ElementProps =
 
 type Omitted = 'aria-label' | 'children' | 'className';
 
-const ICON_SIZE = { l: 20, m: 16, s: 16, xs: 14 } as const;
+const ICON_SIZE = { l: 'm', m: 's', s: 's', xs: 's' } as const;
 
 /**
  * An action: primary for the one main action in a view, secondary for the rest.

@@ -76,7 +76,7 @@ export const NoticeCard = ({
       <div className={styles.head}>
         {icon && (
           <span className={styles.icon}>
-            <Icon name={icon} size={size === 'large' ? 28 : 20} />
+            <Icon name={icon} size={size === 'large' ? 'l' : 'm'} />
           </span>
         )}
         <div className={styles.text}>

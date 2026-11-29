@@ -82,6 +82,19 @@ describe('stepsOf', () => {
     });
   });
 
+  it('starts the ratio part of a hybrid at the last grid step when limit is no multiple of grid', () => {
+    expect(
+      valuesOf({
+        above: 1,
+        grid: 4,
+        limit: 14,
+        mode: 'hybrid',
+        ratio: 1.5,
+        unit: 'px',
+      })
+    ).toEqual({ '100': 4, '200': 8, '300': 12, '400': 16, '500': 24 });
+  });
+
   it('copies an explicit list, from step 100', () => {
     expect(
       valuesOf({ mode: 'explicit', unit: 'px', values: [11, 12.5, 13] })
@@ -349,6 +362,21 @@ describe('scaleProblems', () => {
 
   it('is empty for a tree with no scale group', () => {
     expect(scaleProblems({ space: {} })).toEqual([]);
+  });
+
+  it.each([
+    [[4, 8, 4], 'scale.space: the explicit values 8 and 4 do not go up'],
+    [[16, 12], 'scale.space: the explicit values 16 and 12 do not go up'],
+  ])('names an explicit list that goes down: %j', (values, message) => {
+    expect(
+      scaleProblems(built({ mode: 'explicit', unit: 'px', values }))
+    ).toEqual([message]);
+  });
+
+  it('passes an explicit list that goes up', () => {
+    expect(
+      scaleProblems(built({ mode: 'explicit', unit: 'px', values: [4, 8, 12] }))
+    ).toEqual([]);
   });
 
   it('names a step whose value differs', () => {

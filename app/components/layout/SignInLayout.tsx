@@ -22,13 +22,13 @@ export const SignInLayout = ({
     <div className={styles.hero} data-slot='hero'>
       {hero}
       <div className={styles.phoneMark}>
-        <Wordmark size={36} />
+        <Wordmark size='m' />
       </div>
     </div>
     <div className={styles.pane} data-slot='form'>
       <div className={styles.form}>
         <div className={styles.deskMark}>
-          <Wordmark size={44} />
+          <Wordmark size='l' />
         </div>
         {children}
       </div>

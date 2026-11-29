@@ -4,6 +4,6 @@
   display: inline-block;
   flex: none;
   height: var(--glyph);
-  vertical-align: -0.125em;
+  vertical-align: middle;
   width: var(--glyph);
 }

@@ -3,9 +3,11 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
+  isQueryFile,
   isStyleFile,
   mediaProblems,
   queriesOf,
+  queryStringProblems,
   withQueries,
 } from '@ks/lib/design/breakpoints.mts';
 import { withSteps } from '@ks/lib/design/scales.mts';
@@ -154,6 +156,58 @@ describe('isStyleFile', () => {
     expect(isStyleFile('app/globals.css')).toBe(true);
     expect(isStyleFile('app/tokens.css')).toBe(false);
     expect(isStyleFile('lib/globals.css')).toBe(false);
+  });
+});
+
+describe('isQueryFile', () => {
+  it('accepts a .ts or .tsx file outside tests, e2e and the generated tokens', () => {
+    expect(isQueryFile('lib/a.ts')).toBe(true);
+    expect(isQueryFile('app/A.tsx')).toBe(true);
+    expect(isQueryFile('lib/__tests__/a.test.ts')).toBe(false);
+    expect(isQueryFile('app/A.test.tsx')).toBe(false);
+    expect(isQueryFile('e2e/a.spec.ts')).toBe(false);
+    expect(isQueryFile('design/tokens.generated.ts')).toBe(false);
+    expect(isQueryFile('app/a.css')).toBe(false);
+  });
+});
+
+describe('queryStringProblems', () => {
+  const problems = (text: string) => queryStringProblems('a.ts', text);
+
+  it.each([
+    "window.matchMedia('(max-width: 639.98px)');",
+    'window.matchMedia(`(min-height: 40rem)`);',
+    'const q = `(max-width: ${w}px) and (min-width: 700px)`;',
+    "const q = '(400px <= width <= 700px)';",
+  ])('names the file and the line of %s', text => {
+    expect(problems(`\n${text}`)).toEqual([
+      expect.stringMatching(/^a\.ts:2: .*hand-typed/),
+    ]);
+  });
+
+  it.each([
+    'window.matchMedia(PHONE);',
+    "const q = '(prefers-reduced-motion: reduce)';",
+    'const q = `(max-width: ${PHONE_WIDTH}px)`;',
+    "const label = 'width: 700px';",
+  ])('passes %s', text => {
+    expect(problems(text)).toEqual([]);
+  });
+});
+
+// NFR-05
+describe('the tracked TS', () => {
+  it('has no hand-typed width or height in a media query string', () => {
+    const found = trackedFiles()
+      .filter(isQueryFile)
+      .flatMap(file =>
+        queryStringProblems(
+          file,
+          readFileSync(join(process.cwd(), file), 'utf8')
+        )
+      );
+
+    expect(found).toEqual([]);
   });
 });
 

@@ -40,15 +40,14 @@ const SPEEDS = ['1', '5', '10'].map(speed => ({ label: speed, value: speed }));
 const Chevron = ({ path }: { path: string }) => (
   <svg
     aria-hidden='true'
+    className={styles.chevron}
     fill='none'
-    height='16'
     role='img'
     stroke='currentColor'
     strokeLinecap='round'
     strokeLinejoin='round'
     strokeWidth='2.2'
-    viewBox='0 0 24 24'
-    width='16'>
+    viewBox='0 0 24 24'>
     <path d={path} />
   </svg>
 );

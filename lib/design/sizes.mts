@@ -32,7 +32,7 @@ const NO_SIZE = /^(%|fr|deg|grad|rad|turn|x|dppx|dpi|dpcm)$/;
 const VIEWPORT = /^(vw|vh|dvh)$/;
 const TIME = /^m?s$/;
 /** The properties that make a unitless number a size. */
-const UNITLESS = /^(opacity|z-index|font-weight|line-height)$/;
+const UNITLESS = /^(opacity|z-index|font-weight|line-height|stroke-width)$/;
 
 /** The properties whose number React writes without `px`, in a `.tsx` file and in a board's `h()` style. */
 const REACT_UNITLESS = new RegExp(
@@ -86,29 +86,29 @@ const REACT_UNITLESS = new RegExp(
 const TIMED = /^(transition|animation)/;
 const SHADOW = /^(box|text)-shadow$/;
 
-const OFFSET = /translate(?:[XYZ]|3d)?\(([^)]*)\)/g;
+const TRANSLATE = /translate(?:[XYZ]|3d)?\(/g;
 
-/** A property with a size and no group: a text shadow and a custom property. */
-const GROUPLESS = /^(text-shadow|--.*)$/;
-
-const isRead = (property: string) =>
-  GROUPLESS.test(property) ||
-  rulesFor(property).some(rule => rule.kind !== 'colour');
-
-/** The text that holds only the arguments of `translate*()`. */
+/** The text that holds only the arguments of `translate*()`, to the bracket that closes each. */
 const translations = (text: string): string => {
   const out = [...blank(text)];
 
-  for (const match of text.matchAll(OFFSET)) {
-    const start = match.index + match[0].indexOf('(') + 1;
+  for (const match of text.matchAll(TRANSLATE)) {
+    const start = match.index + match[0].length;
+    let depth = 1;
+    let end = start;
 
-    [...match[1]].forEach((char, index) => {
-      out[start + index] = char;
-    });
+    for (; end < text.length && depth > 0; end++) {
+      depth += text[end] === '(' ? 1 : text[end] === ')' ? -1 : 0;
+    }
+
+    for (let at = start; at < end - 1; at++) out[at] = text[at];
   }
 
   return out.join('');
 };
+
+/** The factor of `N * 1px` or `N * 1rem` before the `1`, if the text before it ends in `N *`. */
+const FACTOR = /(?<![\w.%*-])(?<factor>\d*\.\d+|\d+)\s*\*\s*$/;
 
 /** Each size of a value that is not a pass form: `0`, a share, a keyword, `100vw`, `* 1px`. */
 const lengthsIn = (property: string, value: string): Found[] => {
@@ -128,18 +128,27 @@ const lengthsIn = (property: string, value: string): Found[] => {
         !(VIEWPORT.test(unit ?? '') && Number(digits) === 100)
       );
     })
-    .filter(
-      match =>
-        !(
-          Number(match.groups!.digits) === 1 &&
-          /\*\s*$/.test(scanned.slice(0, match.index))
-        )
-    )
-    .map(match => ({
-      at: match.index,
-      key: keyOf(match.groups!.digits, match.groups!.unit),
-      text: match[0],
-    }));
+    .flatMap((match): Found[] => {
+      const { digits, unit = '' } = match.groups!;
+      const before = scanned.slice(0, match.index);
+
+      if (Number(digits) !== 1 || !/\*\s*$/.test(before)) {
+        return [{ at: match.index, key: keyOf(digits, unit), text: match[0] }];
+      }
+
+      // `N * 1px` is the size `Npx`.
+      const factor = FACTOR.exec(before);
+
+      return factor && /^(px|rem)$/.test(unit)
+        ? [
+            {
+              at: factor.index,
+              key: keyOf(factor.groups!.factor, unit),
+              text: `${factor.groups!.factor}${unit}`,
+            },
+          ]
+        : [];
+    });
 };
 
 /** The keys of the tokens of a property's groups. */
@@ -169,7 +178,7 @@ type Part = { at: number; property: string; token: boolean; value: string };
 
 /** The sizes of one value with their offset in it. `token`: the size equals a token of its group. */
 const partsOf = (property: string, value: string, tokens: DtcgTree): Part[] => {
-  if (!isRead(property)) return [];
+  if (property === 'font') return fontParts(value, tokens);
 
   const keys = tokenKeys(property, tokens);
   const whole = isShadowToken(property, value, tokens);
@@ -180,6 +189,33 @@ const partsOf = (property: string, value: string, tokens: DtcgTree): Part[] => {
     token: whole || keys.has(found.key),
     value: found.text,
   }));
+};
+
+const FONT_SIZE =
+  /(?<![\w.#-])(?<size>\d*\.\d+[a-z]+|\d+[a-z]+)(?:\s*\/\s*(?<line>\d*\.\d+[a-z%]*|\d+[a-z%]*))?(?![\w.])/d;
+const FONT_WEIGHT = /(?<![\w.#-])(?<weight>\d{3,4})(?![\w.%])/d;
+
+/** The weight, size and `/line` of a `font` shorthand, each read as its own property. */
+const fontParts = (value: string, tokens: DtcgTree): Part[] => {
+  const text = withoutVars(value);
+  const size = FONT_SIZE.exec(text);
+  const weight = FONT_WEIGHT.exec(text.slice(0, size?.index ?? text.length));
+  const pieces: [string, string, number][] = [
+    ...(weight ? [['font-weight', weight.groups!.weight, weight.index]] : []),
+    ...(size
+      ? [['font-size', size.groups!.size, size.indices!.groups!.size[0]]]
+      : []),
+    ...(size?.groups!.line
+      ? [['line-height', size.groups.line, size.indices!.groups!.line[0]]]
+      : []),
+  ] as [string, string, number][];
+
+  return pieces.flatMap(([property, piece, base]) =>
+    partsOf(property, piece, tokens).map(part => ({
+      ...part,
+      at: base + part.at,
+    }))
+  );
 };
 
 const lineAt = (text: string, offset: number) =>
@@ -276,18 +312,12 @@ const styleObjects = (root: ts.Node): ts.ObjectLiteralExpression[] => {
   return found;
 };
 
-const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
-  if (!text.includes('style=')) return [];
-
-  const source = ts.createSourceFile(
-    file,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TSX
-  );
-
-  return styleObjects(source)
+const styleSizes = (
+  source: ts.SourceFile,
+  file: string,
+  tokens: DtcgTree
+): Size[] =>
+  styleObjects(source)
     .flatMap(object => object.properties)
     .flatMap(member => {
       if (
@@ -321,6 +351,207 @@ const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
         value: part.value,
       }));
     });
+
+/** The JSX props that set a rendered size. */
+const SIZE_PROPS = new Set(['height', 'iconSize', 'size', 'width', 'widths']);
+const NUMBER_TEXT = /^(\d*\.\d+|\d+)(px)?$/;
+
+type Literal = { node: ts.Node; text: string };
+
+/** Each number literal in `node`, a string that holds only a number included. */
+const numberLiterals = (node: ts.Node): Literal[] => {
+  const found: Literal[] = [];
+  const visit = (child: ts.Node) => {
+    if (ts.isNumericLiteral(child)) {
+      found.push({ node: child, text: child.text });
+    } else if (
+      (ts.isStringLiteral(child) ||
+        ts.isNoSubstitutionTemplateLiteral(child)) &&
+      NUMBER_TEXT.test(child.text)
+    ) {
+      found.push({ node: child, text: child.text.replace(/px$/, '') });
+    }
+
+    ts.forEachChild(child, visit);
+  };
+
+  visit(node);
+
+  return found;
+};
+
+/** The initialiser of each `const` at the top of the file, by name. */
+const moduleConsts = (source: ts.SourceFile): Map<string, ts.Expression> =>
+  new Map(
+    source.statements
+      .filter(ts.isVariableStatement)
+      .flatMap(statement =>
+        statement.declarationList.declarations.flatMap(declaration =>
+          ts.isIdentifier(declaration.name) && declaration.initializer
+            ? [[declaration.name.text, declaration.initializer] as const]
+            : []
+        )
+      )
+  );
+
+const bindingNames = (name: ts.BindingName): string[] =>
+  ts.isIdentifier(name)
+    ? [name.text]
+    : name.elements.flatMap(element =>
+        ts.isOmittedExpression(element) ? [] : bindingNames(element.name)
+      );
+
+/** The `const` that a `.map()` callback around `node` reads, if it binds `name`. */
+const mappedConst = (node: ts.Node, name: string): string | undefined => {
+  for (let up = node.parent; up; up = up.parent) {
+    if (
+      (ts.isArrowFunction(up) || ts.isFunctionExpression(up)) &&
+      ts.isCallExpression(up.parent) &&
+      ts.isPropertyAccessExpression(up.parent.expression) &&
+      up.parent.expression.name.text === 'map' &&
+      ts.isIdentifier(up.parent.expression.expression) &&
+      up.parameters.some(parameter =>
+        bindingNames(parameter.name).includes(name)
+      )
+    ) {
+      return up.parent.expression.expression.text;
+    }
+  }
+
+  return undefined;
+};
+
+/** The number literals that the value of a size prop reads. */
+const valueLiterals = (
+  value: ts.Expression,
+  consts: Map<string, ts.Expression>
+): Literal[] => {
+  const node = unwrap(value);
+
+  if (ts.isConditionalExpression(node)) {
+    return [
+      ...valueLiterals(node.whenTrue, consts),
+      ...valueLiterals(node.whenFalse, consts),
+    ];
+  }
+
+  const name = ts.isIdentifier(node)
+    ? node.text
+    : ts.isElementAccessExpression(node) && ts.isIdentifier(node.expression)
+      ? node.expression.text
+      : undefined;
+
+  if (name !== undefined) {
+    const own = consts.get(name) ?? consts.get(mappedConst(node, name) ?? '');
+
+    return own ? numberLiterals(own) : [];
+  }
+
+  return numberLiterals(node).filter(literal => literal.node === node);
+};
+
+/** The number literals of a JSX attribute, if it is a size prop. */
+const attributeLiterals = (
+  attribute: ts.JsxAttributeLike,
+  consts: Map<string, ts.Expression>
+): Literal[] => {
+  if (
+    !ts.isJsxAttribute(attribute) ||
+    !ts.isIdentifier(attribute.name) ||
+    !SIZE_PROPS.has(attribute.name.text) ||
+    !attribute.initializer
+  ) {
+    return [];
+  }
+
+  const initial = attribute.initializer;
+
+  return ts.isStringLiteral(initial)
+    ? numberLiterals(initial)
+    : ts.isJsxExpression(initial) && initial.expression
+      ? valueLiterals(initial.expression, consts)
+      : [];
+};
+
+/** The size props of a component or an outer `<svg>`. */
+const propSizes = (
+  source: ts.SourceFile,
+  file: string,
+  tokens: DtcgTree
+): Size[] => {
+  const consts = moduleConsts(source);
+  const seen = new Set<string>();
+  const found: Size[] = [];
+  const read = (opening: ts.JsxOpeningLikeElement, insideSvg: boolean) => {
+    const tag = opening.tagName.getText(source);
+
+    if (!(/^[A-Z]/.test(tag) || (tag === 'svg' && !insideSvg))) return;
+
+    for (const attribute of opening.attributes.properties) {
+      const property = ts.isJsxAttribute(attribute)
+        ? attribute.name.getText(source)
+        : '';
+
+      for (const literal of attributeLiterals(attribute, consts)) {
+        const key = `${property}:${literal.node.getStart()}`;
+
+        if (seen.has(key)) continue;
+
+        seen.add(key);
+
+        found.push(
+          ...partsOf(property, `${literal.text}px`, tokens).map(part => ({
+            file,
+            line:
+              source.getLineAndCharacterOfPosition(literal.node.getStart())
+                .line + 1,
+            local: false,
+            property: part.property,
+            token: part.token,
+            value: part.value,
+          }))
+        );
+      }
+    }
+  };
+  const visit = (node: ts.Node, insideSvg: boolean) => {
+    if (ts.isJsxSelfClosingElement(node)) {
+      read(node, insideSvg);
+    } else if (ts.isJsxElement(node)) {
+      read(node.openingElement, insideSvg);
+      node.children.forEach(child =>
+        visit(
+          child,
+          insideSvg || node.openingElement.tagName.getText(source) === 'svg'
+        )
+      );
+
+      return;
+    }
+
+    ts.forEachChild(node, child => visit(child, insideSvg));
+  };
+
+  visit(source, false);
+
+  return found;
+};
+
+const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
+  if (!/\b(style|size|iconSize|width|height|widths)=/.test(text)) return [];
+
+  const source = ts.createSourceFile(
+    file,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX
+  );
+
+  return [
+    ...styleSizes(source, file, tokens),
+    ...propSizes(source, file, tokens),
+  ];
 };
 
 const SPLIT_DECLARATIONS = /;(?![^(]*\))/;

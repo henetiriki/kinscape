@@ -9,8 +9,8 @@
   line-height: var(--type-link-line);
   position: relative;
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration-thickness: var(--border-hairline);
+  text-underline-offset: var(--space-gap-2xs);
 }
 
 /* The button keeps the ring on itself. */
@@ -66,18 +66,18 @@
 @media (hover: hover) {
   .textLink:hover {
     color: var(--brand-hover);
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: var(--border-emphasis);
   }
 }
 
 .textLink[data-state='hover'] {
   color: var(--brand-hover);
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: var(--border-emphasis);
 }
 
 .textLink:is(:active, [data-state='active']) {
   color: var(--brand-pressed);
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: var(--border-emphasis);
 }
 
 .textLink[aria-disabled='true'] {

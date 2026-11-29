@@ -47,10 +47,8 @@ export const Modal = ({ children, onClose, open, ...rest }: ModalArgs) => {
 
 /** The round 44 × 44 Close button that ends every Dialog and Sheet head. */
 export const ModalClose = ({
-  iconSize,
   onClick,
 }: {
-  iconSize: 18 | 20;
   /** No board passes it: a board only draws the head. */
   onClick?: () => void;
 }) => (
@@ -59,6 +57,6 @@ export const ModalClose = ({
     className={styles.close}
     onClick={onClick}
     type='button'>
-    <Icon name='close' size={iconSize} />
+    <Icon name='close' size='m' />
   </button>
 );

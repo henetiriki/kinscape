@@ -5,7 +5,20 @@
   gap: var(--space-gap-s);
 }
 
+/* The size comes from the step in `data-size`. */
 .icon {
   display: block;
   flex: none;
+  height: var(--size-wordmark-l);
+  width: var(--size-wordmark-l);
+}
+
+.icon[data-size='s'] {
+  height: var(--size-wordmark-s);
+  width: var(--size-wordmark-s);
+}
+
+.icon[data-size='m'] {
+  height: var(--size-wordmark-m);
+  width: var(--size-wordmark-m);
 }

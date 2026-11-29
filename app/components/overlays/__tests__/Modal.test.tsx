@@ -53,12 +53,12 @@ it('asks to close when the browser closes the dialog (Esc)', () => {
 
 it('has a Close button that clicks through, and one that only draws', () => {
   const onClick = vi.fn();
-  const { rerender } = render(<ModalClose iconSize={20} onClick={onClick} />);
+  const { rerender } = render(<ModalClose onClick={onClick} />);
 
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(onClick).toHaveBeenCalledTimes(1);
 
-  rerender(<ModalClose iconSize={18} />);
+  rerender(<ModalClose />);
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(onClick).toHaveBeenCalledTimes(1);
 });

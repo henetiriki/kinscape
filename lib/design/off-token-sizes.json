@@ -1,6 +1,54 @@
 [
   {
     "count": 1,
+    "file": "app/components/actions/PickerRow.module.css",
+    "property": "grid-template-columns",
+    "value": "200px"
+  },
+  {
+    "count": 1,
+    "file": "app/components/actions/RelationshipRow.module.css",
+    "property": "grid-template-columns",
+    "value": "240px"
+  },
+  {
+    "count": 1,
+    "file": "app/components/actions/RelationshipRow.module.css",
+    "property": "grid-template-columns",
+    "value": "72px"
+  },
+  {
+    "count": 1,
+    "file": "app/components/forms/TextField.module.css",
+    "property": "flex",
+    "value": "100px"
+  },
+  {
+    "count": 1,
+    "file": "app/components/overlays/PinPopup.tsx",
+    "property": "width",
+    "value": "168px"
+  },
+  {
+    "count": 1,
+    "file": "app/components/overlays/PinPopup.tsx",
+    "property": "width",
+    "value": "220px"
+  },
+  {
+    "count": 1,
+    "file": "app/components/overlays/Popup.module.css",
+    "property": "grid-template-columns",
+    "value": "72px"
+  },
+  {
+    "count": 1,
+    "file": "app/components/overlays/Popup.module.css",
+    "property": "grid-template-columns",
+    "value": "76px"
+  },
+  {
+    "count": 1,
     "file": "app/screens/map-pin-count/MapPinCountScreen.tsx",
     "property": "height",
     "value": "64px"
@@ -28,5 +76,47 @@
     "file": "app/screens/map-pin-count/MapPinCountScreen.tsx",
     "property": "width",
     "value": "64px"
+  },
+  {
+    "count": 1,
+    "file": "features/people/components/PinForm.tsx",
+    "property": "widths",
+    "value": "120px"
+  },
+  {
+    "count": 1,
+    "file": "features/people/components/PinForm.tsx",
+    "property": "widths",
+    "value": "140px"
+  },
+  {
+    "count": 1,
+    "file": "features/people/components/PinForm.tsx",
+    "property": "widths",
+    "value": "150px"
+  },
+  {
+    "count": 2,
+    "file": "features/people/components/PinForm.tsx",
+    "property": "widths",
+    "value": "160px"
+  },
+  {
+    "count": 1,
+    "file": "features/people/components/PinForm.tsx",
+    "property": "widths",
+    "value": "168px"
+  },
+  {
+    "count": 1,
+    "file": "features/people/components/PinForm.tsx",
+    "property": "widths",
+    "value": "190px"
+  },
+  {
+    "count": 3,
+    "file": "features/people/components/PinForm.tsx",
+    "property": "widths",
+    "value": "220px"
   }
 ]

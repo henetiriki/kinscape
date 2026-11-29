@@ -182,7 +182,7 @@ export const Popup = ({
           className={styles.close}
           onClick={onClose}
           type='button'>
-          <Icon name='close' size={16} />
+          <Icon name='close' size='s' />
         </button>
       </div>
       {list}

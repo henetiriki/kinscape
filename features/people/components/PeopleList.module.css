@@ -41,7 +41,9 @@
   color: var(--ink-3);
   display: grid;
   gap: var(--space-gap-m);
-  grid-template-columns: minmax(0, 1fr) 200px 72px max-content;
+  grid-template-columns:
+    minmax(0, 1fr) var(--size-people-dates) var(--size-people-edit)
+    max-content;
   padding: var(--space-inset-s) var(--space-inset-l);
   text-transform: uppercase;
 }

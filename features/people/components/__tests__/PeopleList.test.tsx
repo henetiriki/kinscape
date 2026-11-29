@@ -175,7 +175,9 @@ describe('PeopleList', () => {
         join(process.cwd(), 'features/people/components/PeopleList.module.css'),
         'utf8'
       )
-    ).toContain('grid-template-columns: minmax(0, 1fr) 200px 72px');
+    ).toMatch(
+      /grid-template-columns:\s+minmax\(0, 1fr\) var\(--size-people-dates\) var\(--size-people-edit\)/
+    );
   });
 
   it('shows the maiden name as a note', () => {

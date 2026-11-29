@@ -152,6 +152,122 @@ describe('an off-token size in a .module.css file', () => {
   });
 });
 
+describe('a property with no group', () => {
+  it('fails on any length', () => {
+    expect(off('a.module.css', css('  text-indent: 7px;'))).toMatchObject([
+      { line: 2, property: 'text-indent', value: '7px' },
+    ]);
+  });
+
+  it('reads the weight, size and line of a font shorthand', () => {
+    expect(
+      off('a.module.css', css('  font: 650 14px/1.2 sans-serif;')).map(size => [
+        size.property,
+        size.value,
+      ])
+    ).toEqual([
+      ['font-weight', '650'],
+      ['font-size', '14px'],
+      ['line-height', '1.2'],
+    ]);
+  });
+
+  it('passes a font shorthand with a keyword, a var and a token weight', () => {
+    expect(off('a.module.css', css('  font: inherit;'))).toEqual([]);
+    expect(
+      off('a.module.css', css('  font: 600 var(--a) var(--font-body);'))
+    ).toEqual([]);
+  });
+
+  it('reads stroke-width as a unitless number', () => {
+    expect(off('a.module.css', css('  stroke-width: 7;'))).toMatchObject([
+      { property: 'stroke-width', value: '7' },
+    ]);
+    expect(off('a.module.css', css('  stroke-width: 6;'))).toHaveLength(1);
+  });
+
+  it('reads text-decoration-thickness and text-underline-offset', () => {
+    expect(
+      off(
+        'a.module.css',
+        css(
+          '  text-decoration-thickness: 5px;',
+          '  text-underline-offset: 3px;'
+        )
+      ).map(size => size.property)
+    ).toEqual(['text-decoration-thickness', 'text-underline-offset']);
+  });
+
+  it('fails on a calc that multiplies a number by a unit', () => {
+    expect(off('a.module.css', css('  gap: calc(7 * 1px);'))).toMatchObject([
+      { value: '7px' },
+    ]);
+    expect(off('a.module.css', css('  gap: calc(7 * 1rem);'))).toMatchObject([
+      { value: '7rem' },
+    ]);
+  });
+
+  it('reads the second value of a nested translate', () => {
+    expect(
+      off('a.module.css', css('  transform: translate(calc(100% - 50%), 7px);'))
+    ).toMatchObject([{ value: '7px' }]);
+  });
+
+  it('reads a calc multiplication in a board', () => {
+    expect(
+      boardSizeProblems('b.html', [
+        { style: 'gap: calc(7 * 1px)', tag: 'div' },
+      ] as never)
+    ).toHaveLength(1);
+  });
+});
+
+describe('a JSX size prop', () => {
+  const jsx = (body: string) =>
+    `const N = [20, 24];\nexport const A = () => (\n  ${body}\n);\n`;
+
+  it.each([
+    ['a number', '<Icon size={20} />', 'size', '20px'],
+    ['a string', "<Icon size='20' />", 'size', '20px'],
+    ['a px string', "<svg width='20px' />", 'width', '20px'],
+    ['a conditional', '<Icon size={wide ? 28 : 20} />', 'size', '28px'],
+    ['iconSize', '<Modal iconSize={18} />', 'iconSize', '18px'],
+  ])('fails for %s', (_name, body, property, value) => {
+    expect(off('a.tsx', jsx(body))[0]).toMatchObject({
+      line: 3,
+      property,
+      value,
+    });
+  });
+
+  it('names the line of the const literal that an element access reads', () => {
+    expect(off('a.tsx', jsx('<Icon size={N[0]} />')).map(s => s.line)).toEqual([
+      1, 1,
+    ]);
+  });
+
+  it('reads each literal of a conditional and of a mapped const', () => {
+    expect(off('a.tsx', jsx('<Icon size={wide ? 28 : 20} />'))).toHaveLength(2);
+    expect(
+      off(
+        'a.tsx',
+        'const F = [["a", [168, 140]]];\nexport const A = () => F.map(([l, widths]) => <X widths={widths} />);\n'
+      ).map(size => [size.line, size.value])
+    ).toEqual([
+      [1, '168px'],
+      [1, '140px'],
+    ]);
+  });
+
+  it('passes a step name, a share, an inner svg and a lower-case tag', () => {
+    expect(off('a.tsx', jsx("<Icon size='m' />"))).toEqual([]);
+    expect(off('a.tsx', jsx("<Icon width='50%' />"))).toEqual([]);
+    expect(off('a.tsx', jsx('<svg><rect width={20} /></svg>'))).toEqual([]);
+    expect(off('a.tsx', jsx('<img width={20} />'))).toEqual([]);
+    expect(off('a.tsx', jsx('<svg strokeWidth={2} />'))).toEqual([]);
+  });
+});
+
 describe('a size that passes', () => {
   it.each([
     ['zero', 'margin: 0;'],
@@ -163,7 +279,6 @@ describe('a size that passes', () => {
     ['100vh', 'height: 100vh;'],
     ['100dvh', 'height: 100dvh;'],
     ['a unit multiplier', 'width: calc(var(--n) * 1px);'],
-    ['a unit multiplier with no var', 'width: calc(2 * 1px);'],
     ['a var', 'gap: var(--space-gap-xs);'],
     ['a calc with a var', 'width: calc(100% - var(--a) - 37px);'],
     ['a space token', 'gap: 8px;'],
@@ -354,7 +469,7 @@ describe('an inline style prop', () => {
     expect(
       off(
         'A.tsx',
-        'export const A = () => <svg width={24} height={24}><circle r={4} strokeWidth={1.5} cx={7} /></svg>;\n'
+        'export const A = () => <svg viewBox="0 0 24 24"><circle r={4} strokeWidth={1.5} cx={7} /></svg>;\n'
       )
     ).toEqual([]);
   });
@@ -554,11 +669,11 @@ describe('boardSizeProblems', () => {
           aspectRatio: 1.5,
           gridColumn: 2,
           scale: 2,
-          strokeWidth: 3,
         },
         tag: 'svg',
       })
     ).toEqual([]);
+    expect(board({ style: { strokeWidth: 3 }, tag: 'svg' })).toHaveLength(1);
     expect(
       sizesIn('A.tsx', tsx('{ gridColumn: 2, scale: 2 }'), tokens)
     ).toEqual([]);

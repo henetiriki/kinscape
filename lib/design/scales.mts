@@ -101,15 +101,13 @@ export const stepsOf = (
       return named(scale, FIRST, gridSteps(settings.grid, settings.steps, px));
     case 'hybrid': {
       const count = Math.round(settings.limit / settings.grid);
+      const last = count * settings.grid;
 
       return named(scale, FIRST, [
         ...gridSteps(settings.grid, count, px),
         ...Array.from({ length: settings.above }, (_, at) => ({
-          note: `Ratio ${settings.ratio} from ${settings.limit}${px}, rounded to ${settings.grid}${px}, step ${at + 1}.`,
-          value: roundTo(
-            settings.limit * settings.ratio ** (at + 1),
-            settings.grid
-          ),
+          note: `Ratio ${settings.ratio} from ${last}${px}, rounded to ${settings.grid}${px}, step ${at + 1}.`,
+          value: roundTo(last * settings.ratio ** (at + 1), settings.grid),
         })),
       ]);
     }
@@ -233,5 +231,16 @@ export const scaleProblems = (tree: DtcgTree): string[] =>
         : []
     );
 
-    return [...problems, ...equal];
+    const down =
+      settings.mode === 'explicit'
+        ? settings.values.flatMap((value, at) =>
+            at > 0 && value < settings.values[at - 1]
+              ? [
+                  `scale.${name}: the explicit values ${settings.values[at - 1]} and ${value} do not go up`,
+                ]
+              : []
+          )
+        : [];
+
+    return [...problems, ...equal, ...down];
   });

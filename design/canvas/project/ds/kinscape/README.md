@@ -243,7 +243,7 @@ Every map visual is something MapLibre GL can draw: flat fills, solid or dashed 
 
 Avoid what MapLibre can't do: shadows, glows or gradients on polygons, dashed circle outlines, and boxes behind labels. Anything you click or type into is HTML over the map.
 
-Each paint and layout size in `features/map/` reads a `map` token. `lib/design/map-sizes.mts` fails a number literal in a size key (`-width`, `-size`, `-radius` and the like), a zoom stop included. A test file passes.
+Each paint and layout size in `features/map/` reads a `map` token. `lib/design/map-sizes.mts` fails a number literal in a key that `SIZE_KEY` matches. It also fails a literal in a zoom stop. A test file passes.
 
 ## Copy
 

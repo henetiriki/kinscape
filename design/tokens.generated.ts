@@ -276,6 +276,10 @@ export const size = {
   "handle-height": "4px",
   "halo-hover": "52px",
   "date-field": "188px",
+  "people-dates": "200px",
+  "people-edit": "72px",
+  "messages-reason": "200px",
+  "messages-action": "176px",
   "panel": "320px",
   "gutter": "24px",
   "gutter-phone": "16px"
@@ -303,6 +307,10 @@ export const sizePx = {
   "handle-height": 4,
   "halo-hover": 52,
   "date-field": 188,
+  "people-dates": 200,
+  "people-edit": 72,
+  "messages-reason": 200,
+  "messages-action": 176,
   "panel": 320,
   "gutter": 24,
   "gutter-phone": 16

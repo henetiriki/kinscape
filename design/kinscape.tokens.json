@@ -1836,6 +1836,38 @@
       },
       "$description": "Width of the map date field."
     },
+    "people-dates": {
+      "$type": "dimension",
+      "$value": {
+        "value": 200,
+        "unit": "px"
+      },
+      "$description": "Width of the Dates column of a People list row and its header."
+    },
+    "people-edit": {
+      "$type": "dimension",
+      "$value": {
+        "value": 72,
+        "unit": "px"
+      },
+      "$description": "Width of the Edit column of a People list row and its header."
+    },
+    "messages-reason": {
+      "$type": "dimension",
+      "$value": {
+        "value": 200,
+        "unit": "px"
+      },
+      "$description": "Width of the Reason column of the relationship messages table."
+    },
+    "messages-action": {
+      "$type": "dimension",
+      "$value": {
+        "value": 176,
+        "unit": "px"
+      },
+      "$description": "Width of the Action column of the relationship messages table."
+    },
     "panel": {
       "$type": "dimension",
       "$value": {

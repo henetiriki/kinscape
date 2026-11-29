@@ -37,6 +37,15 @@ The 12 rows (`height: 48px`) and 9 `<strong>` weights of `Fuzzy-date-readings`, 
 
 **Answer: A** (@henetiriki)
 
+**D15 · Column widths of two boards** · Decides: Tech lead
+
+`PersonRow` draws the `200px` and `72px` columns of the People list. The messages table has `200px` and `176px` columns.
+
+- **A.** Each row takes `data-own="shape"`.
+- **B.** Four new purpose tokens, in `size` (`layout` is at its cap of 60).
+
+**Answer: B** (@henetiriki)
+
 ## Files that change
 
 | File                                                                                                                 | New / changed | What                                                                                                                                                                                                                                                                   |
@@ -91,7 +100,7 @@ In `CANVAS.md`, do these:
 | `People-list`                                              | 480 `--layout-people-filter`, 420 `--layout-people-no-match`, 560 `--layout-people-failed`.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `Person-new`                                               | 640 (2) `--layout-person-alert`; toast `bottom 88` `calc(--layout-action-bar + --space-inset-m)`.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `Person-relationships`                                     | Hidden text 1px and −1px (2): N; bar `60`: S.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `Relationship-messages`                                    | `1136`, rows `200px` and `176px` (8): S.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `Relationship-messages`                                    | `1136`: S. Rows `--size-messages-reason` and `--size-messages-action` (D15).                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `Sign-in`, `Sign-in-unavailable`, `Sign-in-proposed`       | 520 `--layout-sign-in-copy`, 380 `--layout-sign-in-tagline`, 360 `--layout-sign-in-form`, `min-height 420` `--layout-sign-in-hero-min`, `flex` 560 `--layout-sign-in-hero`. Key rule 22 and 1.5px: D. Logo box 20: S.                                                                                                                                                                                                                                                                                                                         |
 | `Sign-in-phone-proposed`, `Sign-in-phone-default-proposed` | 188 `--layout-sign-in-hero-phone`; logo box 20: S.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
@@ -132,16 +141,15 @@ The three focus rules take `--focus-width` and `--focus-offset`. Each kept shado
 
 ## Deviations
 
-- A local session ran steps 3 to 5 and 7. The local export passed. The workflow then rendered the snapshots, and no JPG changed.
-- The close button, the chips and the play button take `--radius-full` for 18px and 22px, as the table says. The snapshot writes `999px`.
-- The 15 `th` weights of `Fuzzy-date-readings` are removed. The `Text` component sets its own weight.
-- A board shadow takes its `--shadow-*` token. The snapshot writes the same colour as `rgb(… / a)`.
+- A local session ran steps 3 to 5 and 7. No JPG changed.
+- `--radius-full` replaces the radii 18px and 22px, as the table says. The snapshots write `999px`.
+- 15 `th` weights are removed from `Fuzzy-date-readings`.
+- A board shadow takes its `--shadow-*` token. The snapshots write `rgb(… / a)`.
 - The table did not name these sizes:
-  - The `Map-style` header row (`grid-template-columns`) takes `shape`.
-  - The `Sign-in-proposed` pane `flex: 1 1 440px` takes `--layout-sign-in-pane`.
+  - The `Map-style` header row takes `shape`.
+  - The `Sign-in-proposed` pane takes `--layout-sign-in-pane`.
   - The `Person-relationships` row border takes `--border-hairline`.
-  - The `People-list` header grid (`200px`, `72px`) takes `shape`. It may want a token.
-- The snapshots now hold `data-own` attributes. The size compare against `main` found only these other differences: `minmax(0px, 1fr)`, `rgb(…)` for a hex colour, and the radius and `th` changes above.
+  - The `People-list` header and the `Relationship-messages` columns take four `size` tokens (D15).
 - `BoardStyle` has no `selector`. `boardSizeProblems` reads the selector of each rule in a `<style>` block.
 - `boardOwns` in `lib/design/sizes.mts` makes the `data-own` log lines.
 - `exportSnapshots` loads `sizes.mts` with `import()`, and the e2e spec with `createRequire`. A static import makes the other Playwright specs fail to load `css.mts`.

@@ -143,6 +143,10 @@
   --size-handle-height: 4px;
   --size-halo-hover: 52px;
   --size-date-field: 188px;
+  --size-people-dates: 200px;
+  --size-people-edit: 72px;
+  --size-messages-reason: 200px;
+  --size-messages-action: 176px;
   --size-panel: 320px;
   --size-gutter: 24px;
   --size-gutter-phone: 16px;

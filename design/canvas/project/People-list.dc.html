@@ -34,7 +34,7 @@
 
       <sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
         <section aria-label="People, by surname" style="background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius-panel); overflow: hidden">
-          <div aria-hidden="true" data-own="shape" style="display: grid; grid-template-columns: minmax(0, 1fr) 200px 72px max-content; gap: var(--space-gap-m); padding: var(--space-inset-s) var(--space-inset-l); text-transform: uppercase; color: var(--ink-3)">
+          <div aria-hidden="true" style="display: grid; grid-template-columns: minmax(0, 1fr) var(--size-people-dates) var(--size-people-edit) max-content; gap: var(--space-gap-m); padding: var(--space-inset-s) var(--space-inset-l); text-transform: uppercase; color: var(--ink-3)">
             <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Name</x-import>
             <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Dates</x-import>
             <span></span>

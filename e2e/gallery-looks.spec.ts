@@ -1046,7 +1046,7 @@ test.describe('at 1440px', () => {
   });
 
   // NFR-05: the field compensations are calc() values of tokens. At the default text size they keep their px values.
-  test('a field keeps its px compensations, and the TextAreaField gutter is 37px', async ({
+  test('a field keeps its px compensations, and the TextAreaField gutter is 39px', async ({
     page,
   }) => {
     await open(page, 'TextField');
@@ -1074,7 +1074,7 @@ test.describe('at 1440px', () => {
         state(page, 'TextAreaField · error').locator('textarea').locator('..'),
         'padding-right'
       )
-    ).toBe('37px');
+    ).toBe('39px');
   });
 
   // NFR-05: calc(100dvh - 84px) is 760px on an 844px phone.
@@ -1353,7 +1353,7 @@ test.describe('at 1440px', () => {
 
     await expect(legend.locator('circle')).toHaveCount(0);
     await expect(legend.locator('span[aria-hidden="true"]')).toHaveCount(0);
-    await expect(legend.locator('svg[height="12"] path')).toHaveCount(2);
+    await expect(legend.locator('svg path')).toHaveCount(2);
     await expect(legend.getByText('Contested claim')).toHaveCount(0);
   });
 

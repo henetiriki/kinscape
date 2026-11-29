@@ -1353,7 +1353,19 @@ test.describe('at 1440px', () => {
 
     await expect(legend.locator('circle')).toHaveCount(0);
     await expect(legend.locator('span[aria-hidden="true"]')).toHaveCount(0);
-    await expect(legend.locator('svg path')).toHaveCount(2);
+    // The two line swatches are 32 × 12px. The event glyphs are 1em square.
+    await expect
+      .poll(() =>
+        legend.locator('svg:has(path)').evaluateAll(
+          svgs =>
+            svgs.filter(svg => {
+              const { height, width } = svg.getBoundingClientRect();
+
+              return width === 32 && height === 12;
+            }).length
+        )
+      )
+      .toBe(2);
     await expect(legend.getByText('Contested claim')).toHaveCount(0);
   });
 

@@ -93,3 +93,6 @@ The change edits design system inputs, and boards show it. So the steps are 2 to
 - A step for the MAP-11 border flash.
 
 ## Deviations
+
+- `DateDock.test.tsx` does not change: it already pins 3999ms and 4000ms.
+- `foundations.md` › Motion names each wait in its table row, because `system.test.ts` allows one mention of each motion token.

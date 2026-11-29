@@ -547,6 +547,23 @@ describe('boardSizeProblems', () => {
     ]);
   });
 
+  it('reads a React unitless number of a style object as a number, as a .tsx file does', () => {
+    expect(
+      board({
+        style: {
+          aspectRatio: 1.5,
+          gridColumn: 2,
+          scale: 2,
+          strokeWidth: 3,
+        },
+        tag: 'svg',
+      })
+    ).toEqual([]);
+    expect(
+      sizesIn('A.tsx', tsx('{ gridColumn: 2, scale: 2 }'), tokens)
+    ).toEqual([]);
+  });
+
   it.each([
     'padding: 0',
     'width: 50%',
@@ -585,8 +602,28 @@ describe('boardSizeProblems', () => {
         tag: 'style',
       })
     ).toEqual([
+      'A.dc.html: <style> @media: min-width 600px is not a token',
       'A.dc.html: <style> a:focus-visible: outline-offset 2px is not a token',
       'A.dc.html: <style> .b, .c: font-size 13px is not a token',
+    ]);
+  });
+
+  it('reads a length in an @media condition, and passes one with none', () => {
+    expect(
+      board({
+        style: '@media (hover: hover) { a:hover { color: red } }',
+        tag: 'style',
+      })
+    ).toEqual([]);
+    expect(
+      board({
+        style:
+          '@media (max-width: 639.98px) and (min-height: 1px) { a { color: red } }',
+        tag: 'style',
+      })
+    ).toEqual([
+      'A.dc.html: <style> @media: max-width 639.98px is not a token',
+      'A.dc.html: <style> @media: min-height 1px is not a token',
     ]);
   });
 

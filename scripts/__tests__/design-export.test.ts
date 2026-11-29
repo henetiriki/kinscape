@@ -1277,6 +1277,19 @@ describe('pageHtml', () => {
     );
   });
 
+  it('writes var(--name, fallback) as the root value, or as the fallback if :root has none', () => {
+    document.head.innerHTML =
+      '<title>T</title><style>a{margin:var(--set, 1px) var(--unset, calc(1px + 1px))}</style>';
+    document.body.innerHTML = '<x-dc><a>A</a></x-dc>';
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      getPropertyValue: (name: string) => (name === '--set' ? ' 8px ' : ''),
+    } as unknown as CSSStyleDeclaration);
+
+    expect(pageHtml()).toContain(
+      '<style>a{margin:8px calc(1px + 1px)}</style>'
+    );
+  });
+
   it('throws on a var() with no value on :root', () => {
     document.head.innerHTML = '<title>T</title>';
     document.body.innerHTML =

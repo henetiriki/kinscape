@@ -545,9 +545,9 @@ document.currentScript.component = typeof Component === 'undefined' ? undefined 
 type Recorded = { records: BoardStyle[]; restore: () => void };
 
 /**
- * Runs in the page, before `fillTemplate`: records the style of each `React.createElement` call
- * that the board's `renderVals()` makes, and each `[style]` element and `<style>` block in the
- * HTML of a `drawn()` string. `boardStyles` puts `createElement` back. A board with no React
+ * Runs in the page, before `fillTemplate`. It records the style of each `React.createElement` call
+ * that the board's `renderVals()` makes. It also records each `[style]` element and `<style>` block
+ * in the HTML of a `drawn()` string. `boardStyles` puts `createElement` back. A board with no React
  * records nothing. Uses nothing from the module, as `fillTemplate`.
  */
 export const recordBoardStyles = (): void => {
@@ -633,21 +633,29 @@ export const boardStyles = (): BoardStyle[] => {
 
 /**
  * Runs in the page, before `pageHtml`: puts `kinscapeValues` on `window`. Its `substitute` writes
- * each `var(--name)` of a text as the value that `:root` holds. Uses nothing from the module.
+ * each `var(--name)` of a text as the value that `:root` holds, or as its fallback if `:root` has none.
+ * Uses nothing from the module.
  */
 export const defineValueHelpers = (): void => {
   const substitute: ValueHelpers['substitute'] = text =>
-    text.replace(/var\((--[\w-]+)\)/g, (_match, name: string) => {
-      const value = getComputedStyle(document.documentElement)
-        .getPropertyValue(name)
-        .trim();
+    text.replace(
+      /var\((--[\w-]+)(?:,\s*((?:[^()]|\([^()]*\))*))?\)/g,
+      (_match, name: string, fallback: string | undefined) => {
+        const value = getComputedStyle(document.documentElement)
+          .getPropertyValue(name)
+          .trim();
 
-      if (value === '') {
-        throw new Error(`${name} has no value on :root`);
+        if (value !== '') {
+          return value;
+        }
+
+        if (fallback === undefined) {
+          throw new Error(`${name} has no value on :root`);
+        }
+
+        return fallback.trim();
       }
-
-      return value;
-    });
+    );
 
   Object.assign(window, { kinscapeValues: { substitute } });
 };

@@ -18,7 +18,7 @@ import {
   uncommented,
   withoutVars,
 } from '#ks/lib/design/groups.mts';
-import { isListed, localValues, REASONS } from '#ks/lib/design/local.mts';
+import { isListed, listedReasons, localValues } from '#ks/lib/design/local.mts';
 
 type Found = { at: number; key: string; text: string };
 
@@ -31,7 +31,58 @@ const NO_SIZE = /^(%|fr|deg|grad|rad|turn|x|dppx|dpi|dpcm)$/;
 
 const VIEWPORT = /^(vw|vh|dvh)$/;
 const TIME = /^m?s$/;
+/** The properties that make a unitless number a size. */
 const UNITLESS = /^(opacity|z-index|font-weight|line-height)$/;
+
+/** The properties whose number React writes without `px`, in a `.tsx` file and in a board's `h()` style. */
+const REACT_UNITLESS = new RegExp(
+  `^(${[
+    'animation-iteration-count',
+    'aspect-ratio',
+    'border-image-outset',
+    'border-image-slice',
+    'border-image-width',
+    'box-flex',
+    'box-flex-group',
+    'box-ordinal-group',
+    'column-count',
+    'columns',
+    'fill-opacity',
+    'flex',
+    'flex-grow',
+    'flex-negative',
+    'flex-order',
+    'flex-positive',
+    'flex-shrink',
+    'flood-opacity',
+    'font-weight',
+    'grid-area',
+    'grid-column',
+    'grid-column-end',
+    'grid-column-span',
+    'grid-column-start',
+    'grid-row',
+    'grid-row-end',
+    'grid-row-span',
+    'grid-row-start',
+    'line-clamp',
+    'line-height',
+    'opacity',
+    'order',
+    'orphans',
+    'scale',
+    'stop-opacity',
+    'stroke-dasharray',
+    'stroke-dashoffset',
+    'stroke-miterlimit',
+    'stroke-opacity',
+    'stroke-width',
+    'tab-size',
+    'widows',
+    'z-index',
+    'zoom',
+  ].join('|')})$`
+);
 const TIMED = /^(transition|animation)/;
 const SHADOW = /^(box|text)-shadow$/;
 
@@ -256,7 +307,7 @@ const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
       const number =
         !ts.isStringLiteral(init) && !ts.isNoSubstitutionTemplateLiteral(init);
       const value =
-        number && !UNITLESS.test(property) ? `${literal}px` : literal;
+        number && !REACT_UNITLESS.test(property) ? `${literal}px` : literal;
       const first =
         source.getLineAndCharacterOfPosition(member.initializer.getStart())
           .line + 1;
@@ -272,12 +323,10 @@ const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
     });
 };
 
-/** The properties whose number React writes without `px`. */
-const REACT_UNITLESS =
-  /^(flex|flex-grow|flex-shrink|font-weight|line-height|opacity|order|z-index|zoom)$/;
-
 const SPLIT_DECLARATIONS = /;(?![^(]*\))/;
 const RULE = /([^{}]+)\{([^{}]*)\}/g;
+const AT_MEDIA = /@media([^{]*)\{/g;
+const FEATURE = /\(\s*([\w-]+)\s*:\s*([^)]*)\)/g;
 
 /** The `property: value` pairs of a style, as CSS text or as an object of `h()`. */
 const pairsOf = (style: BoardStyle['style']): [string, string][] =>
@@ -337,15 +386,25 @@ export const boardSizeProblems = (
       own === undefined
         ? []
         : [
-            `${file}: ${tag} data-own="${own}" is not a listed reason: use ${REASONS.slice(0, -1).join(', ')} or ${REASONS.at(-1)}`,
+            `${file}: ${tag} data-own="${own}" is not a listed reason: use ${listedReasons()}`,
           ];
 
     if (tag === 'style') {
+      const clean = uncommented(String(style));
+
       return [
         ...reason,
-        ...[...uncommented(String(style)).matchAll(RULE)].flatMap(
-          ([, selector, body]) =>
-            notTokens(`${file}: <style> ${selector.trim()}`, pairsOf(body))
+        ...[...clean.matchAll(AT_MEDIA)].flatMap(([, condition]) =>
+          notTokens(
+            `${file}: <style> @media`,
+            [...condition.matchAll(FEATURE)].map(([, name, value]) => [
+              name,
+              value.trim(),
+            ])
+          )
+        ),
+        ...[...clean.matchAll(RULE)].flatMap(([, selector, body]) =>
+          notTokens(`${file}: <style> ${selector.trim()}`, pairsOf(body))
         ),
       ];
     }

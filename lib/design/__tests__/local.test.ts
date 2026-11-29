@@ -1,12 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-import { localProblems, localValues, REASONS } from '@ks/lib/design/local.mts';
+import {
+  listedReasons,
+  localProblems,
+  localValues,
+  REASONS,
+} from '@ks/lib/design/local.mts';
 
 const lines = (...rows: string[]) => `.a {\n${rows.join('\n')}\n}\n`;
 
 describe('REASONS', () => {
   it('lists shape, nudge, drawing and frame', () => {
     expect(REASONS).toEqual(['shape', 'nudge', 'drawing', 'frame']);
+  });
+});
+
+describe('listedReasons', () => {
+  it('joins the reasons for a message', () => {
+    expect(listedReasons()).toBe('shape, nudge, drawing or frame');
   });
 });
 

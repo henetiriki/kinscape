@@ -259,8 +259,8 @@ label.box::before {
 /* A token field sits in the panel: its helper is 12.5 / 18, and 13 / 20 on a phone. */
 .panelHelper {
   color: var(--ink-3);
-  font-size: var(--type-caption-size);
-  line-height: var(--type-caption-line);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
 }
 
 @media (max-width: 639.98px), (max-height: 499.98px) /* breakpoint: phone */ {

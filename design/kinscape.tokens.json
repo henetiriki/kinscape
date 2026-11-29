@@ -2,11 +2,11 @@
   "scale": {
     "text": {
       "200": {
-        "$description": "Base 16px, ratio 1.25 to the power -2, rounded to 1px.",
+        "$description": "Base 16px, ratio 1.25 to the power -2, rounded to 1px, raised to the minimum 11px.",
         "$type": "dimension",
         "$value": {
           "unit": "rem",
-          "value": 0.625
+          "value": 0.6875
         }
       },
       "300": {
@@ -70,6 +70,7 @@
           "above": 5,
           "base": 16,
           "below": 2,
+          "min": 11,
           "mode": "ratio",
           "ratio": 1.25,
           "round": 1,
@@ -354,51 +355,39 @@
       }
     },
     "duration": {
-      "100": {
-        "$description": "Explicit list, value 1.",
+      "400": {
+        "$description": "Base 120ms, ratio 1.414 to the power 0, rounded to 10ms.",
         "$type": "duration",
         "$value": {
           "unit": "ms",
           "value": 120
         }
       },
-      "200": {
-        "$description": "Explicit list, value 2.",
+      "500": {
+        "$description": "Base 120ms, ratio 1.414 to the power 1, rounded to 10ms.",
         "$type": "duration",
         "$value": {
           "unit": "ms",
-          "value": 160
+          "value": 170
         }
       },
-      "300": {
-        "$description": "Explicit list, value 3.",
+      "600": {
+        "$description": "Base 120ms, ratio 1.414 to the power 2, rounded to 10ms.",
         "$type": "duration",
         "$value": {
           "unit": "ms",
           "value": 240
         }
       },
-      "400": {
-        "$description": "Explicit list, value 4.",
-        "$type": "duration",
-        "$value": {
-          "unit": "ms",
-          "value": 600
-        }
-      },
-      "500": {
-        "$description": "Explicit list, value 5.",
-        "$type": "duration",
-        "$value": {
-          "unit": "ms",
-          "value": 4000
-        }
-      },
       "$extensions": {
         "kinscape": {
-          "mode": "explicit",
-          "unit": "ms",
-          "values": [120, 160, 240, 600, 4000]
+          "above": 2,
+          "base": 120,
+          "below": 0,
+          "mode": "ratio",
+          "ratio": 1.414,
+          "round": 10,
+          "unit": "ms"
         }
       }
     }
@@ -1215,7 +1204,7 @@
       }
     },
     "small": {
-      "$description": "Helper text.",
+      "$description": "Helper text and footnotes.",
       "font": {
         "$type": "fontFamily",
         "$value": "{font.body}"
@@ -1227,29 +1216,6 @@
       "line": {
         "$type": "dimension",
         "$value": "{scale.line.300}"
-      },
-      "weight": {
-        "$type": "fontWeight",
-        "$value": 400
-      },
-      "tracking": {
-        "$type": "number",
-        "$value": 0
-      }
-    },
-    "caption": {
-      "$description": "Credits and footnotes.",
-      "font": {
-        "$type": "fontFamily",
-        "$value": "{font.body}"
-      },
-      "size": {
-        "$type": "dimension",
-        "$value": "{scale.text.200}"
-      },
-      "line": {
-        "$type": "dimension",
-        "$value": "{scale.line.200}"
       },
       "weight": {
         "$type": "fontWeight",
@@ -1498,11 +1464,11 @@
       },
       "size": {
         "$type": "dimension",
-        "$value": "{scale.text.200}"
+        "$value": "{scale.text.300}"
       },
       "line": {
         "$type": "dimension",
-        "$value": "{scale.line.200}"
+        "$value": "{scale.line.300}"
       },
       "weight": {
         "$type": "fontWeight",
@@ -1895,7 +1861,7 @@
     "icon-s": {
       "$type": "dimension",
       "$value": "{scale.line.200}",
-      "$description": "Small icon: the line of caption text."
+      "$description": "Small icon: the line of credits and overline text."
     },
     "icon-m": {
       "$type": "dimension",
@@ -1977,28 +1943,26 @@
     },
     "press": {
       "$type": "duration",
-      "$value": "{scale.duration.100}",
+      "$value": "{scale.duration.400}",
       "$description": "Colour change when a control is pressed or hovered."
     },
     "popup": {
       "$type": "duration",
-      "$value": "{scale.duration.200}",
+      "$value": "{scale.duration.500}",
       "$description": "A popup, a loading bar and a Toast appear."
     },
     "sheet": {
       "$type": "duration",
-      "$value": "{scale.duration.300}",
+      "$value": "{scale.duration.600}",
       "$description": "A Dialog or a Sheet rises into view."
     },
-    "changed-border": {
+    "read": {
       "$type": "duration",
-      "$value": "{scale.duration.400}",
-      "$description": "A border that changed on the Map date fades in."
-    },
-    "toast": {
-      "$type": "duration",
-      "$value": "{scale.duration.500}",
-      "$description": "How long a success Toast stays on screen."
+      "$value": {
+        "value": 4000,
+        "unit": "ms"
+      },
+      "$description": "How long a success Toast or a Map date notice stays on screen. A reading time: no step fits, because the steps are motions of 120 to 240ms."
     },
     "press-offset": {
       "$type": "dimension",
@@ -2006,14 +1970,11 @@
         "value": 1,
         "unit": "px"
       },
-      "$description": "How far a pressed Button moves down."
+      "$description": "How far a pressed Button moves down. A nudge: no space step is under 4px."
     },
     "rise-offset": {
       "$type": "dimension",
-      "$value": {
-        "value": 4,
-        "unit": "px"
-      },
+      "$value": "{scale.space.100}",
       "$description": "How far a Toast starts below its place and rises."
     },
     "autofill-hold": {
@@ -2022,7 +1983,7 @@
         "value": 600000,
         "unit": "s"
       },
-      "$description": "Hold of the field colour while the browser autofills it. Not a UI motion."
+      "$description": "Hold of the field colour while the browser autofills it. A hold that must never end, so no step fits. Not a UI motion."
     }
   },
   "layout": {

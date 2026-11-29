@@ -84,7 +84,7 @@ const Chain = ({ chain }: { chain: ChainLevel[] }) => (
         <Text variant='overline'>{level}</Text>
         <span className={styles.name}>
           <span className={styles.value}>{name}</span>
-          {detail && <Text variant='caption'>{detail}</Text>}
+          {detail && <Text variant='small'>{detail}</Text>}
         </span>
       </li>
     ))}

@@ -39,11 +39,11 @@ A value can refer to another with `{group.name}`. A `$description` holds the usa
 
 ## Scales
 
-The `scale` group holds the step groups `text`, `line`, `space`, `radius` and `duration`. A token can refer to a step: `{scale.space.400}`.
+The `scale` group holds the step groups `text`, `line`, `space`, `radius` and `duration`.
 The settings of a group are in `$extensions.kinscape`: `mode`, `unit` and these inputs:
 
 - **grid:** `grid`, `steps`.
-- **ratio:** `base`, `ratio`, `below`, `above`, `round`.
+- **ratio:** `base`, `ratio`, `below`, `above`, `round`, optional `min`.
 - **hybrid:** `grid`, `limit`, `ratio`, `above`.
 - **explicit:** `values`.
 - **derived:** `from` (a step group), `ratio`, `round`.
@@ -52,7 +52,7 @@ A step name is a 100-based number. Grid, hybrid and explicit mode start at 100. 
 
 A role takes a breakpoint step in `$extensions.kinscape.breakpoints.<name>`. `npm run tokens` writes a marked `@media` block.
 
-Step n is base × ratioⁿ, rounded to the nearest multiple of the rounding unit. A halfway value rounds to the larger multiple.
+Step n is base × ratioⁿ, rounded to the nearest multiple of the rounding unit, and at least `min`. A halfway value rounds to the larger multiple.
 
 ## Names
 
@@ -103,6 +103,7 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
   - `app/components/foundation/usePhone.ts`
   - `app/components/layout/MapLayout.tsx`
   - `app/components/feedback/Toast.tsx`
+  - `features/map/components/DateDock.tsx`
 - **Scripts that build files.**
   - `scripts/tokens.mts` writes the file ([The CSS](#the-css)).
   - `scripts/design-export.mts`
@@ -121,7 +122,7 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 
 ## The size check
 
-`lib/design/sizes.mts` reads each size of every property in each `.module.css` file and in `app/globals.css`. It also reads each `style` literal and each JSX size prop of a `.tsx` file outside tests. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`. It is also a length in `@media` or in a custom property.
+`lib/design/sizes.mts` reads each size of every property in each `.module.css` file and in `app/globals.css`. It also reads each `style` literal and each JSX size prop and timer delay of a `.tsx` file outside tests. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`. It is also a length in `@media` or in a custom property.
 A size passes in these cases:
 
 - It is `0`, a percentage, an `fr`, a keyword, `100vw`, `100vh`, `100dvh` or a `* 1px` multiplier.

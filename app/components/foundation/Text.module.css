@@ -73,16 +73,6 @@
   margin: 0;
 }
 
-.caption {
-  color: var(--ink-3);
-  font-family: var(--type-caption-font);
-  font-size: var(--type-caption-size);
-  font-weight: var(--type-caption-weight);
-  letter-spacing: var(--type-caption-tracking);
-  line-height: var(--type-caption-line);
-  margin: 0;
-}
-
 .overline {
   font-family: var(--type-overline-font);
   font-size: var(--type-overline-size);

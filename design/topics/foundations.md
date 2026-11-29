@@ -37,10 +37,9 @@ All three are OFL fonts. The app and the snapshots load the same `@fontsource` f
 | Title (`title`)                 | Public Sans 16 / 24 · 600                  | Notice titles, row titles          |
 | Body (`body`)                   | Public Sans 16 / 24 · 400                  | Panels, popups, sign-in, fields    |
 | Label (`label`)                 | Public Sans 13 / 20 · 600                  | Field labels, layer rows           |
-| Small (`small`)                 | Public Sans 13 / 20 · 400, `--ink-3`       | Helper text                        |
-| Caption (`caption`)             | Public Sans 10 / 16 · 400, `--ink-3`       | Credits, footnotes                 |
-| Credits (`credits`)             | Public Sans 10 / 16 · 400, `--credits`     | Credits line and scale bar         |
-| Overline (`overline`)           | Public Sans 10 / 16 · 600, caps, 0.1em     | Section headings, layer groups     |
+| Small (`small`)                 | Public Sans 13 / 20 · 400, `--ink-3`       | Helper text, footnotes             |
+| Credits (`credits`)             | Public Sans 11 / 16 · 400, `--credits`     | Credits line and scale bar         |
+| Overline (`overline`)           | Public Sans 11 / 16 · 600, caps, 0.1em     | Section headings, layer groups     |
 | Control (`control`)             | Public Sans 16 / 24 · 600                  | 50px and 42px buttons, controls    |
 | Control small (`control-small`) | Public Sans 13 / 20 · 600                  | 30px buttons                       |
 | Chip (`chip`)                   | Public Sans 13 / 20 · 600                  | Chip that is on                    |
@@ -49,9 +48,9 @@ All three are OFL fonts. The app and the snapshots load the same `@fontsource` f
 | Link small (`link-small`)       | Public Sans 13 / 20 · 500                  | Links in helper text and footnotes |
 | Mono title (`mono-title`)       | JetBrains Mono 20 / 32 · 500               | Map date field                     |
 | Mono (`mono`)                   | JetBrains Mono 16 / 24 · 400               | Fuzzy date field                   |
-| Mono caption (`mono-caption`)   | JetBrains Mono 10 / 16 · 400               | Dates and coordinates in lists     |
+| Mono caption (`mono-caption`)   | JetBrains Mono 13 / 20 · 400               | Dates and coordinates in lists     |
 
-A size is 16px × 1.25ⁿ, rounded to a pixel. A line height is the size × 1.25 for a heading role and × 1.5 for each other role, rounded to the nearest multiple of 4px. A halfway value takes the larger multiple. Keep running text under 68 characters a line.
+A size is 16px × 1.25ⁿ, rounded to a pixel, and at least 11px. A line height is the size × 1.25 for a heading role and × 1.5 for each other role, rounded to the nearest multiple of 4px. A halfway value takes the larger multiple. Keep running text under 68 characters a line.
 
 ## Colours
 
@@ -75,17 +74,16 @@ The `$description` of each `radius` and `shadow` token says where it goes.
 
 `design/kinscape.tokens.json` holds the durations. Each token is a `motion` token.
 
-| Token            | Use                                                        |
-| ---------------- | ---------------------------------------------------------- |
-| `press`          | Hover, press: colour and border only                       |
-| `popup`          | Popups, menus: fade and 4px rise                           |
-| `sheet`          | Phone sheet: slides; follows the finger while dragged      |
-| `changed-border` | Changed border: MAP-11 highlight, then gone                |
-| `toast`          | Toast: a success toast leaves after 4 seconds; errors stay |
-| `easing`         | The curve of each motion: write it after the duration      |
-| `press-offset`   | Button press: 1px down                                     |
-| `rise-offset`    | Toast: starts 4px low and rises                            |
-| `autofill-hold`  | Field autofill: holds the field colour. Not a UI motion    |
+| Token           | Use                                                       |
+| --------------- | --------------------------------------------------------- |
+| `press`         | Hover, press: colour and border only                      |
+| `popup`         | Popups, menus: fade and 4px rise                          |
+| `sheet`         | Phone sheet: slides; follows the finger while dragged     |
+| `read`          | A wait, not a step: Toast and date notice leave after 4 s |
+| `easing`        | The curve of each motion: write it after the duration     |
+| `press-offset`  | Button press: 1px down                                    |
+| `rise-offset`   | Toast: starts 4px low and rises                           |
+| `autofill-hold` | Field autofill: holds the field colour. Not a UI motion   |
 
 A map date change redraws at once. Do not animate it. Do not show a loader (NFR-01).
 

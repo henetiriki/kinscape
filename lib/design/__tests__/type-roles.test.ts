@@ -8,10 +8,9 @@ const root = join(import.meta.dirname, '../../..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const source = JSON.parse(read('design/kinscape.tokens.json'));
 
-/** The 20 type roles (SC.12, NFR-06). To add or rename a role, start here. */
+/** The 19 type roles (SC.12, SC.15.2, NFR-06). To add or rename a role, start here. */
 const ROLES = [
   'body',
-  'caption',
   'chip',
   'chip-off',
   'control',
@@ -70,7 +69,7 @@ const unknown = (names: string[], allowed: string[]) => [
 
 // NFR-06
 describe('the type roles', () => {
-  it('holds the 20 names in the type group, and no other', () => {
+  it('holds the 19 names in the type group, and no other', () => {
     expect(Object.keys(source.type).toSorted()).toEqual(ROLES);
   });
 

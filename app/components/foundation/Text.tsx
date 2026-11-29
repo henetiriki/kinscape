@@ -10,7 +10,6 @@ type Tag =
 // Body text is a paragraph; every other style that isn't a heading is inline.
 export const DEFAULT_TAG: Record<Other, Tag> = {
   body: 'p',
-  caption: 'span',
   chip: 'span',
   chipOff: 'span',
   control: 'span',

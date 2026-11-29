@@ -11,6 +11,7 @@ import type { ContestedYears, Epoch } from '@ks/lib/ui/types';
 import { IconButton } from '@ks/app/components/actions/IconButton';
 import { Segmented } from '@ks/app/components/actions/Segmented';
 import { BottomSheet } from '@ks/app/components/overlays/BottomSheet';
+import { motionMs } from '@ks/design/tokens.generated.ts';
 import { ContestedNote } from '@ks/features/map/components/ContestedNote';
 import { DateField } from '@ks/features/map/components/DateField';
 import { DateKeyHints } from '@ks/features/map/components/DateKeyHints';
@@ -32,8 +33,6 @@ const OPTIONS = PRECISIONS.map(precision => ({
   label: precision[0].toUpperCase() + precision.slice(1),
   value: precision,
 }));
-
-const NOTICE_MS = 4000;
 
 const SPEEDS = ['1', '5', '10'].map(speed => ({ label: speed, value: speed }));
 
@@ -64,7 +63,7 @@ const useNote = (day: Day) => {
   useEffect(() => {
     if (!note) return;
 
-    const timer = setTimeout(() => setNote(undefined), NOTICE_MS);
+    const timer = setTimeout(() => setNote(undefined), motionMs.read);
 
     return () => clearTimeout(timer);
   }, [note]);

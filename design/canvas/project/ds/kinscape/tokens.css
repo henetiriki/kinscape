@@ -164,12 +164,11 @@
   --focus-offset: 2px;
   --motion-easing: ease-out;
   --motion-press: 120ms;
-  --motion-popup: 160ms;
+  --motion-popup: 170ms;
   --motion-sheet: 240ms;
-  --motion-changed-border: 600ms;
-  --motion-toast: 4000ms;
+  --motion-read: 4000ms;
   --motion-press-offset: 1px;
-  --motion-rise-offset: 4px;
+  --motion-rise-offset: 0.25rem;
   --motion-autofill-hold: 600000s;
   --layout-popup-width: 304px;
   --layout-legend-swatch: 14px;
@@ -314,18 +313,9 @@
   font-style: normal;
 }
 
-.caption {
-  font-family: var(--font-body);
-  font-size: 0.625rem;
-  line-height: 1rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  font-style: normal;
-}
-
 .credits {
   font-family: var(--font-body);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   line-height: 1rem;
   font-weight: 400;
   letter-spacing: 0;
@@ -334,7 +324,7 @@
 
 .overline {
   font-family: var(--font-body);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   line-height: 1rem;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -415,8 +405,8 @@
 
 .mono-caption {
   font-family: var(--font-mono);
-  font-size: 0.625rem;
-  line-height: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
   font-weight: 400;
   letter-spacing: 0;
   font-style: normal;

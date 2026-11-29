@@ -117,14 +117,19 @@ export const stepsOf = (
         BASE_STEP - settings.below * FIRST,
         Array.from({ length: settings.below + 1 + settings.above }, (_, at) => {
           const power = at - settings.below;
+          const value = roundTo(
+            settings.base * settings.ratio ** power,
+            settings.round
+          );
+          const floored = settings.min !== undefined && value < settings.min;
+          const note = `Base ${settings.base}${px}, ratio ${settings.ratio} to the power ${power}, rounded to ${settings.round}${px}`;
 
-          return {
-            note: `Base ${settings.base}${px}, ratio ${settings.ratio} to the power ${power}, rounded to ${settings.round}${px}.`,
-            value: roundTo(
-              settings.base * settings.ratio ** power,
-              settings.round
-            ),
-          };
+          return floored
+            ? {
+                note: `${note}, raised to the minimum ${settings.min}${px}.`,
+                value: settings.min!,
+              }
+            : { note: `${note}.`, value };
         })
       );
     default:

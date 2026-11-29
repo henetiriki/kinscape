@@ -22,6 +22,20 @@
   gap: var(--space-gap-s);
 }
 
+.stroke {
+  --box-height: 12px; /* local: drawing */
+  --box-width: 32px; /* local: drawing */
+  height: var(--box-height);
+  width: var(--box-width);
+}
+
+.pinBox {
+  --box-height: 24px; /* local: drawing */
+  --box-width: 32px; /* local: drawing */
+  height: var(--box-height);
+  width: var(--box-width);
+}
+
 .line {
   stroke: var(--legend-border);
   stroke-width: var(--legend-border-width);
@@ -36,8 +50,9 @@
   --swatch-width: 32px; /* local: shape */
   background: repeating-linear-gradient(
     45deg,
-    var(--legend-hatch) 0 3px,
-    var(--legend-fill) 3px 9px
+    var(--legend-hatch) 0 calc(var(--map-hatch-stripe) * 1px),
+    var(--legend-fill) calc(var(--map-hatch-stripe) * 1px)
+      calc(var(--map-hatch-period) * 1px)
   );
   border: var(--border-hairline) solid var(--legend-border);
   border-radius: var(--radius-small);

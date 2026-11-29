@@ -66,20 +66,22 @@
 
 .place,
 .dates {
+  --label-halo: 3.5px; /* local: drawing */
   fill: var(--hero-ink);
   paint-order: stroke;
   stroke: var(--hero-label-halo);
   stroke-linejoin: round;
-  stroke-width: 3.5px;
+  stroke-width: var(--label-halo);
 }
 
 .place {
-  font: 600 14px var(--font-body);
+  --place-size: 14px; /* local: drawing */
+  font: var(--type-label-weight) var(--place-size) var(--font-body);
 }
 
 .dates {
   fill: var(--hero-muted);
-  font: 12px var(--font-mono);
+  font: calc(var(--map-place-label-size) * 1px) var(--font-mono);
 }
 
 .copy {

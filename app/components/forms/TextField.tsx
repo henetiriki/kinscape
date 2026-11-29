@@ -121,7 +121,7 @@ const FieldBox = ({
           disabled={rest.disabled}
           onClick={() => setShown(!shown)}
           type='button'>
-          <Icon name={shown ? 'eyeOff' : 'eye'} size={20} />
+          <Icon name={shown ? 'eyeOff' : 'eye'} size='m' />
         </button>
       )}
     </label>

@@ -1353,7 +1353,7 @@ export const CARDS: Card[] = [
     pad: 0,
     states: [
       ...ICONS.map(name => one(`Icon · ${name}`, { name })),
-      ...[14, 16, 20, 24, 28].map(size =>
+      ...['s', 'm', 'l'].map(size =>
         one(`Icon · search · ${size}`, { name: 'search', size })
       ),
     ],
@@ -1399,7 +1399,7 @@ export const CARDS: Card[] = [
     name: 'Wordmark',
     pad: 0,
     states: [
-      ...[32, 36, 44].map(size => one(`Wordmark · ${size}`, { size })),
+      ...['s', 'm', 'l'].map(size => one(`Wordmark · ${size}`, { size })),
       one('Wordmark · icon only', { iconOnly: true }),
     ],
   },

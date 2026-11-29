@@ -48,8 +48,9 @@ export const fontStack = (stack: string): string => {
 /**
  * The `map` tokens that HTML markers on the map draw with too: the halo of a Pin and the ring of
  * the open Pin. The map layers read them as values, and the count marker and the fan of Pins read
- * them as CSS variables. Thus each value lives in one place. The two opacities of the sign-in hero
- * and the two opacities of the fan lines and rings are CSS variables too.
+ * them as CSS variables. Thus each value lives in one place. These are CSS variables too: the two
+ * opacities of the sign-in hero, the opacity and width of the fan lines and rings, the Pin glyph
+ * size, the hatch stripe and period, and the place label size that the sign-in hero copies.
  */
 export const MAP_SHARED = [
   'pin-halo.colour',
@@ -59,6 +60,12 @@ export const MAP_SHARED = [
   'hero-border.opacity',
   'fan-line.opacity',
   'fan-ring.opacity',
+  'fan-line.width',
+  'fan-ring.width',
+  'pin.size',
+  'place-label.size',
+  'hatch.stripe',
+  'hatch.period',
 ];
 
 const HEX =

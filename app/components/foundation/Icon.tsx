@@ -4,6 +4,8 @@ import type {
   IconSize,
 } from '@ks/app/components/foundation/types';
 
+import styles from '@ks/app/components/foundation/Icon.module.css';
+
 export const PATHS = {
   alert: (
     <>
@@ -111,26 +113,26 @@ export const MARKS = {
   warning: 'M12 6.5v6.5M12 16.5v.01',
 };
 
-/** A decorative icon (18px unless sized) in the current colour; the words beside it carry the meaning. */
+/** A decorative icon (20px unless sized) in the current colour; the words beside it carry the meaning. */
 export const Icon = ({
   name,
-  size = 18,
+  size = 'm',
 }: {
   name: IconName;
   size?: IconSize;
 }) => (
   <svg
     aria-hidden='true'
+    className={styles.icon}
     data-icon={name}
+    data-size={size}
     fill='none'
-    height={size}
     role='img'
     stroke='currentColor'
     strokeLinecap='round'
     strokeLinejoin='round'
     strokeWidth='2'
-    viewBox='0 0 24 24'
-    width={size}>
+    viewBox='0 0 24 24'>
     {PATHS[name]}
   </svg>
 );
@@ -139,12 +141,12 @@ export const Icon = ({
 export const FilledIcon = ({ name }: { name: FilledIconName }) => (
   <svg
     aria-hidden='true'
+    className={styles.icon}
     data-icon={name}
+    data-size='m'
     fill='none'
-    height='20'
     role='img'
-    viewBox='0 0 24 24'
-    width='20'>
+    viewBox='0 0 24 24'>
     <circle cx='12' cy='12' fill='currentColor' r='12' />
     <path
       d={MARKS[name]}

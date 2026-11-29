@@ -1891,6 +1891,46 @@
         "unit": "px"
       },
       "$description": "Edge gap around floating elements on a phone."
+    },
+    "icon-s": {
+      "$type": "dimension",
+      "$value": "{scale.line.200}",
+      "$description": "Small icon: the line of caption text."
+    },
+    "icon-m": {
+      "$type": "dimension",
+      "$value": "{scale.line.300}",
+      "$description": "Icon beside body text, and the default."
+    },
+    "icon-l": {
+      "$type": "dimension",
+      "$value": "{scale.line.400}",
+      "$description": "Large icon beside a title."
+    },
+    "wordmark-s": {
+      "$type": "dimension",
+      "$value": "{scale.line.500}",
+      "$description": "Small Wordmark icon."
+    },
+    "wordmark-m": {
+      "$type": "dimension",
+      "$value": "{scale.line.600}",
+      "$description": "Medium Wordmark icon."
+    },
+    "wordmark-l": {
+      "$type": "dimension",
+      "$value": "{scale.space.700}",
+      "$description": "Large Wordmark icon, the default."
+    },
+    "hatch-stripe-s": {
+      "$type": "dimension",
+      "$value": "{border.emphasis}",
+      "$description": "Stripe of a hatch on a 4px track."
+    },
+    "hatch-period-s": {
+      "$type": "dimension",
+      "$value": "{scale.space.100}",
+      "$description": "Period of a hatch on a 4px track."
     }
   },
   "border": {
@@ -2629,6 +2669,14 @@
       "opacity": {
         "$type": "number",
         "$value": 0.34
+      },
+      "stripe": {
+        "$type": "number",
+        "$value": 3
+      },
+      "period": {
+        "$type": "number",
+        "$value": 9
       }
     },
     "hillshade": {
@@ -2966,6 +3014,10 @@
       "fuzzy-opacity": {
         "$type": "number",
         "$value": 0.6
+      },
+      "size": {
+        "$type": "number",
+        "$value": 22
       }
     },
     "pin-halo": {
@@ -3033,12 +3085,20 @@
       "opacity": {
         "$type": "number",
         "$value": 0.5
+      },
+      "width": {
+        "$type": "number",
+        "$value": 2
       }
     },
     "fan-ring": {
       "opacity": {
         "$type": "number",
         "$value": 0.25
+      },
+      "width": {
+        "$type": "number",
+        "$value": 1.5
       }
     }
   }

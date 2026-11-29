@@ -1,3 +1,5 @@
+import type ts from 'typescript';
+
 /** One style that a board writes: an element's `style` (text, or an object of `h()`), or a `<style>` block (text). `own` is its `data-own` reason. */
 export type BoardStyle = {
   own?: string;
@@ -110,6 +112,9 @@ export type LocalValue = {
   reason: string;
   value: string;
 };
+
+/** A number literal in TypeScript source. `text` is its value without a `px` suffix. */
+export type NumberLiteral = { node: ts.Node; text: string };
 
 export type Outcome = 'blocked' | 'matches';
 

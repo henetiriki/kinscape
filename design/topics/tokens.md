@@ -48,11 +48,7 @@ The settings of a group are in `$extensions.kinscape`: `mode`, `unit` and these 
 - **explicit:** `values`.
 - **derived:** `from` (a step group), `ratio`, `round`.
 
-`npm run tokens` writes the steps. To change a scale, edit its settings. `design.test.ts` fails on a step that differs.
-
-A step name is a 100-based number. Grid, hybrid and explicit mode start at 100. In ratio mode, the base is 400. A name below 100 fails.
-
-A control size refers to a line, an inset step and a border.
+A step name is a 100-based number. Grid, hybrid and explicit mode start at 100. In ratio mode, the base is 400. A name below 100 fails. A hybrid ratio part starts at the last grid step.
 
 A role takes a breakpoint step in `$extensions.kinscape.breakpoints.<name>`. `npm run tokens` writes a marked `@media` block.
 
@@ -68,13 +64,13 @@ The property sets the spacing role:
 - `gap`: gap properties and inline margins.
 - `stack`: block margins.
 
-The suffix names the step: `2xs` (4px) to `5xl` (64px). A role has only the suffixes that it uses.
+The suffix names the step: `2xs` (4px) to `5xl` (64px).
 
 If no name fits, make the size a [local value](#the-size-check). Only a `layout` token can hold a size of one use.
 
 ## Units
 
-Text, line heights and spacing use rem. Other kinds use px. A rem group keeps px inputs. The checks compare px: `16px` equals `1rem`.
+Text, line heights and spacing use rem. So do the `size` tokens `icon-*`, `wordmark-*` and `hatch-period-s`. Other kinds use px. A rem group keeps px inputs. The checks compare px: `16px` equals `1rem`.
 
 `e2e/large-text.spec.ts` opens each screen at 200% text. `lib/design/large-text.json` lists the failures. A new failure fails. So does a passing entry.
 
@@ -86,7 +82,7 @@ Text, line heights and spacing use rem. Other kinds use px. A rem group keeps px
 - **Change a width.** Edit the token. Then run `npm run tokens`.
 - **Add a query.** Add it to `queries`.
 
-`breakpoints.test.ts` fails on an unmarked width or height `@media`, an unknown marker or a stale condition.
+`breakpoints.test.ts` fails on an unmarked width or height `@media`, an unknown marker or a stale condition. It also fails a width or height in a media query string of a `.ts` or `.tsx` file outside tests.
 
 ## Direct readers
 
@@ -104,32 +100,28 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
   - `app/screens/map-account-menu/page.tsx`
   - `app/screens/map-pin-count/MapPinCountScreen.tsx`
 - **JavaScript that needs a number.**
-  - `app/components/foundation/usePhone.ts`: the phone query.
-  - `app/components/layout/MapLayout.tsx`: the map padding.
-  - `app/components/feedback/Toast.tsx`: the toast time.
+  - `app/components/foundation/usePhone.ts`
+  - `app/components/layout/MapLayout.tsx`
+  - `app/components/feedback/Toast.tsx`
 - **Scripts that build files.**
   - `scripts/tokens.mts` writes the file ([The CSS](#the-css)).
   - `scripts/design-export.mts`
   - `scripts/design-system.mts`
   - `scripts/sizes.mts`
   - `lib/design/states.mts`
-- `scripts/workflows-diagram.mts` colours the workflow diagram.
+- `scripts/workflows-diagram.mts`
 - **Tool settings that skip the generated file.**
   - `eslint.config.mjs`
   - `knip.ts`
 
-## The design system and the canvas
-
-`npm run design-system` reads `design/kinscape.tokens.json`. See [Changing the design system](../CANVAS.md#changing-the-design-system).
-
 ## The checks
 
-- `lib/design/__tests__/literals.test.ts` fails on a `.module.css` literal that equals a token of its group, a bad local value or an `own:` comment.
-- `lib/design/__tests__/sizes.test.ts` fails on a size that is off the tokens ([The size check](#the-size-check)).
+- `literals.test.ts` fails on a `.module.css` literal that equals a token of its group, a bad local value or an `own:` comment.
+- `sizes.test.ts` fails on an off-token size ([The size check](#the-size-check)).
 
 ## The size check
 
-`lib/design/sizes.mts` reads each size in each `.module.css` file, in `app/globals.css` and in each inline `style` prop of a `.tsx` file outside tests. A size is a length, a duration, a z-index, an opacity or a font weight. It is also a length in `@media` or in a custom property.
+`lib/design/sizes.mts` reads each size of every property in each `.module.css` file and in `app/globals.css`. It also reads each `style` literal and each JSX size prop of a `.tsx` file outside tests. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`. It is also a length in `@media` or in a custom property.
 A size passes in these cases:
 
 - It is `0`, a percentage, an `fr`, a keyword, `100vw`, `100vh`, `100dvh` or a `* 1px` multiplier.
@@ -137,13 +129,13 @@ A size passes in these cases:
 - Its line is a local value with a listed reason.
 - It is on `lib/design/off-token-sizes.json`.
 
-Other sizes fail the test. A custom property or a text shadow needs a local value or an entry.
+Any other size fails the test.
+
+A JSX size prop is `size`, `iconSize`, `width`, `height` or `widths`, on a component or an outer `<svg>`. It fails on a number, or on a `const` of numbers that its name refers to. A caller names a step: `size='m'`. A drawing size is a CSS `drawing` local value.
 
 A local value is a custom property with `/* local: <reason> */`. The reason is `shape`, `nudge` (1px), `drawing` or `frame` (the viewport of a board). Any other reason fails, and so does `own:`. `npm run sizes` prints each local value.
 
 An entry holds a file, a property, a value and a `count`. The test fails if a count differs from the code. After a change, run `npm run sizes`.
-
-In a `style` prop, the check reads only literals.
 
 ## Boards
 

@@ -36,8 +36,8 @@
 .contested {
   background: repeating-linear-gradient(
     45deg,
-    var(--hatch-line) 0 2px,
-    transparent 2px 4px
+    var(--hatch-line) 0 var(--size-hatch-stripe-s),
+    transparent var(--size-hatch-stripe-s) var(--size-hatch-period-s)
   );
   border-radius: var(--band-radius);
   height: var(--mark-height);

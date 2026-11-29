@@ -72,7 +72,7 @@ export const Credits = ({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         type='button'>
-        <Icon name='info' size={14} />
+        <Icon name='info' size='s' />
         Credits
       </button>
       <span aria-hidden='true'>·</span>

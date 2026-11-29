@@ -77,8 +77,8 @@ it('draws the plain, phone and large forms', () => {
   );
   expect(card().getAttribute('data-size')).toBe('large');
   expect(
-    within(card()).getByRole('img', { hidden: true }).getAttribute('width')
-  ).toBe('28');
+    within(card()).getByRole('img', { hidden: true }).getAttribute('data-size')
+  ).toBe('l');
 });
 
 it('announces politely in its loading form and follows the value', () => {

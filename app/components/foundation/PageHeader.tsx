@@ -19,7 +19,7 @@ export const BackLink = ({
   state?: ControlState;
 }) => (
   <KitLink className={styles.back} data-state={state} href={href}>
-    <Icon name='back' size={16} />
+    <Icon name='back' size='s' />
     <span className={styles.label}>{label}</span>
   </KitLink>
 );
@@ -39,10 +39,10 @@ export const PageHeader = ({
 }) => (
   <header className={styles.header}>
     <span className={styles.full}>
-      <Wordmark size={32} />
+      <Wordmark size='s' />
     </span>
     <span className={styles.icon}>
-      <Wordmark iconOnly size={32} />
+      <Wordmark iconOnly size='s' />
     </span>
     <span aria-hidden='true' className={styles.divider} />
     <BackLink href={backHref} label={backLabel} />

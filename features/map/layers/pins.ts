@@ -14,6 +14,7 @@ import type { Validity } from '@ks/lib/domain/validity/types.ts';
 import { map } from '@ks/design/tokens.generated.ts';
 import { PlaceMarker } from '@ks/features/map/components/PlaceMarker';
 import { spanFilter } from '@ks/features/map/filter';
+import { GLYPH } from '@ks/features/map/icons';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import {
   aloneParts,
@@ -24,8 +25,8 @@ import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 import { EVENT_ORDER, EVENT_PATHS } from '@ks/lib/ui/EventGlyph';
 
 // Every colour and width comes from the `map` export of design/tokens.generated.ts.
-/** A Pin draws at 22 px, as the glyphs of `map-pin-fan`; an icon image is 24 px wide. */
-const ICON_SIZE = 22 / 24;
+/** A Pin draws at `map.pin.size`, as the glyphs of `map-pin-fan`; an icon image is `GLYPH` wide. */
+const ICON_SIZE = map.pin.size / GLYPH;
 
 /**
  * A token's `radius` is the centre line of its ring, as an svg circle takes it. MapLibre draws a

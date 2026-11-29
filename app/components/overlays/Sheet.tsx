@@ -56,7 +56,7 @@ export const SheetPanel = ({
           {subtitle && <Text variant='body'>{subtitle}</Text>}
         </div>
       )}
-      <ModalClose iconSize={20} onClick={onClose} />
+      <ModalClose onClick={onClose} />
     </div>
     {children}
   </div>

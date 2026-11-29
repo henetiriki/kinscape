@@ -52,7 +52,7 @@ export const SearchBar = ({
     role='search'>
     {form === 'bar' ? (
       <>
-        <Wordmark size={32} />
+        <Wordmark size='s' />
         <span
           aria-hidden='true'
           className={styles.divider}
@@ -72,7 +72,7 @@ export const SearchBar = ({
       </>
     ) : (
       <>
-        <Wordmark iconOnly size={32} />
+        <Wordmark iconOnly size='s' />
         <input
           aria-label={NAME}
           className={styles.input}

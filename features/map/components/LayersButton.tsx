@@ -20,6 +20,6 @@ export const LayersButton = ({
     state={state}
     variant='raised'
     {...rest}>
-    <Icon name='layers' size={24} />
+    <Icon name='layers' size='l' />
   </IconButton>
 );

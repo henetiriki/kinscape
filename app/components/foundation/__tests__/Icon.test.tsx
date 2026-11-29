@@ -10,22 +10,20 @@ const NAMES = Object.keys(PATHS) as IconName[];
 const svgOf = () => screen.getByRole('img', { hidden: true });
 
 // NFR-06
-it.each([14, 16, 18, 20, 24] as IconSize[])('draws at size %i', size => {
+it.each(['s', 'm', 'l'] as IconSize[])('names the %s step', size => {
   render(<Icon name='search' size={size} />);
 
   const svg = svgOf();
 
-  expect(svg.getAttribute('width')).toBe(String(size));
-  expect(svg.getAttribute('height')).toBe(String(size));
+  expect(svg.getAttribute('data-size')).toBe(size);
+  expect(svg.getAttribute('width')).toBeNull();
+  expect(svg.getAttribute('height')).toBeNull();
 });
 
-it('defaults to 18', () => {
+it('defaults to the m step', () => {
   render(<Icon name='search' />);
 
-  const svg = svgOf();
-
-  expect(svg.getAttribute('width')).toBe('18');
-  expect(svg.getAttribute('height')).toBe('18');
+  expect(svgOf().getAttribute('data-size')).toBe('m');
 });
 
 it.each(NAMES)('%s is decorative and draws in currentColor', name => {
@@ -58,7 +56,7 @@ it('draws a decorative icon in both forms', () => {
 
   expect(success.getAttribute('data-icon')).toBe('success');
   expect(info.getAttribute('data-icon')).toBe('info');
-  expect(filled.getAttribute('height')).toBe('20');
+  expect(filled.getAttribute('data-size')).toBe('m');
   expect(filled.getAttribute('aria-hidden')).toBe('true');
 });
 

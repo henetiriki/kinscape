@@ -37,7 +37,29 @@ const mapOpacities = (tokens: DtcgTree) =>
 const motionOffsets = (tokens: DtcgTree) =>
   texts(tokens, 'motion', path => path.at(-1)!.endsWith('-offset'));
 
+/** The `map` tokens that hold a line width: a last key `width` or `*-width`, not `max-width`. */
+const mapWidths = (tokens: DtcgTree) =>
+  texts(
+    tokens,
+    'map',
+    path =>
+      path.at(-1) !== 'max-width' &&
+      (path.at(-1) === 'width' || path.at(-1)!.endsWith('-width'))
+  );
+
 const RULES: [RegExp, Rule][] = [
+  [
+    /^text-decoration-thickness$/,
+    { kind: 'number', pick: tokens => texts(tokens, 'border') },
+  ],
+  [/^text-underline-offset$/, { kind: 'number', pick: whole('space') }],
+  [
+    /^stroke-width$/,
+    {
+      kind: 'number',
+      pick: tokens => [...texts(tokens, 'border'), ...mapWidths(tokens)],
+    },
+  ],
   [/^border(-[a-z]+)*-radius$/, { kind: 'number', pick: whole('radius') }],
   [/^(box|text)-shadow$/, { kind: 'shadow', pick: whole('shadow') }],
   [/^z-index$/, { kind: 'number', pick: whole('z') }],

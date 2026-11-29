@@ -13,8 +13,9 @@
   --swatch-width: 18px; /* local: shape */
   background: repeating-linear-gradient(
     45deg,
-    var(--hatch-line) 0 3px,
-    var(--hatch-fill) 3px 8px
+    var(--hatch-line) 0 calc(var(--map-hatch-stripe) * 1px),
+    var(--hatch-fill) calc(var(--map-hatch-stripe) * 1px)
+      calc(var(--map-hatch-period) * 1px)
   );
   border: var(--border-hairline) solid var(--ink-2);
   border-radius: var(--swatch-radius);

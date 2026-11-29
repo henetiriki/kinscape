@@ -51,7 +51,7 @@ export const PopupTop = ({
     <div className={styles.header}>{children}</div>
     <span className={styles.close}>
       <IconButton label='Close' onClick={onClose}>
-        <Icon name='close' size={20} />
+        <Icon name='close' size='m' />
       </IconButton>
     </span>
   </div>

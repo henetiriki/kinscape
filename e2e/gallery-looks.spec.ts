@@ -209,21 +209,25 @@ test.describe('on a phone', () => {
   const fontSize = (field: Locator) =>
     field.evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize));
 
-  test('a focused text field and date field have text of at least 16px', async ({
-    page,
-  }) => {
-    await open(page, 'TextField');
-    await state(page, 'TextField · focus').getByRole('textbox').focus();
-    expect(
-      await fontSize(state(page, 'TextField · focus').getByRole('textbox'))
-    ).toBeGreaterThanOrEqual(16);
+  // A phone browser zooms the page when the text of a focused field is under 16px (NFR-05).
+  // The floor is that browser rule, so it is a fixed 16px and not a token.
+  test('each field has text of at least 16px', async ({ page }) => {
+    for (const [file, label, role] of [
+      ['TextField', 'TextField · focus', 'textbox'],
+      ['DateField', 'DateField · default', 'textbox'],
+      ['TextAreaField', 'TextAreaField · default', 'textbox'],
+      ['FuzzyDateField', 'FuzzyDateField · empty', 'textbox'],
+      ['SelectField', 'SelectField · error', 'combobox'],
+      ['TokenField', 'TokenField · empty', 'textbox'],
+      ['SearchBar', 'SearchBar · bar', 'searchbox'],
+    ] as const) {
+      await open(page, file);
 
-    await open(page, 'DateField');
+      const field = state(page, label).getByRole(role);
 
-    const date = state(page, 'DateField · default').getByRole('textbox');
-
-    await date.focus();
-    expect(await fontSize(date)).toBeGreaterThanOrEqual(16);
+      await field.focus();
+      expect(await fontSize(field), label).toBeGreaterThanOrEqual(16);
+    }
   });
 
   // MAP-03: the app's sheet has no Play, so the card measures the row.
@@ -814,21 +818,25 @@ test.describe('at 1440px', () => {
     }
   });
 
-  test('the Wordmark icons are 44, 36 and 32 square, with a quarter radius', async ({
+  test('the Wordmark icons are 44, 36 and 32px square on the l, m and s steps', async ({
     page,
   }) => {
     await open(page, 'Wordmark');
 
-    for (const size of [44, 36, 32]) {
-      const icon = state(page, `Wordmark · ${size}`).locator('img');
+    for (const [step, size] of [
+      ['l', 44],
+      ['m', 36],
+      ['s', 32],
+    ] as const) {
+      const icon = state(page, `Wordmark · ${step}`).locator('img');
 
       expect(
         await icon.evaluate(node => [
           node.getBoundingClientRect().width,
-          getComputedStyle(node).borderTopLeftRadius,
+          node.getBoundingClientRect().height,
         ]),
-        `Wordmark · ${size}`
-      ).toEqual([size, `${size / 4}px`]);
+        `Wordmark · ${step}`
+      ).toEqual([size, size]);
     }
   });
 
@@ -1038,7 +1046,7 @@ test.describe('at 1440px', () => {
   });
 
   // NFR-05: the field compensations are calc() values of tokens. At the default text size they keep their px values.
-  test('a field keeps its px compensations, and the TextAreaField gutter is 37px', async ({
+  test('a field keeps its px compensations, and the TextAreaField gutter is 39px', async ({
     page,
   }) => {
     await open(page, 'TextField');
@@ -1066,7 +1074,7 @@ test.describe('at 1440px', () => {
         state(page, 'TextAreaField · error').locator('textarea').locator('..'),
         'padding-right'
       )
-    ).toBe('37px');
+    ).toBe('39px');
   });
 
   // NFR-05: calc(100dvh - 84px) is 760px on an 844px phone.
@@ -1149,7 +1157,7 @@ test.describe('at 1440px', () => {
   });
 
   // NFR-06
-  test('the icon of a button is 14px wide on the xs size and 20px on a round button', async ({
+  test('the icon of a button is 16px wide on the xs size and 20px on a round button', async ({
     page,
   }) => {
     await open(page, 'Button');
@@ -1158,9 +1166,48 @@ test.describe('at 1440px', () => {
       state(page, label).getByRole('button', { name }).locator('svg');
 
     expect((await round(icon('Button · size xs', 'Copy chain'))).width).toBe(
-      14
+      16
     );
     expect((await round(icon('Button · round', 'Play'))).width).toBe(20);
+  });
+
+  // NFR-06
+  test('an icon is 16, 20 or 24px wide on the s, m or l step', async ({
+    page,
+  }) => {
+    await open(page, 'Icon');
+
+    for (const [step, size] of [
+      ['s', 16],
+      ['m', 20],
+      ['l', 24],
+    ] as const) {
+      expect(
+        (await round(state(page, `Icon · search · ${step}`).locator('svg')))
+          .width,
+        `Icon · search · ${step}`
+      ).toBe(size);
+    }
+  });
+
+  // NFR-05: the steps are rem, so they follow the reader's text size.
+  test('at 200% text an icon and the Wordmark are twice their size', async ({
+    page,
+  }) => {
+    const wide = async (label: string, tag: 'img' | 'svg') =>
+      (await round(state(page, label).locator(tag))).width;
+
+    await open(page, 'Icon');
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '32px';
+    });
+    expect(await wide('Icon · search · m', 'svg')).toBe(40);
+
+    await open(page, 'Wordmark');
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '32px';
+    });
+    expect(await wide('Wordmark · l', 'img')).toBe(88);
   });
 
   // NFR-06
@@ -1306,7 +1353,19 @@ test.describe('at 1440px', () => {
 
     await expect(legend.locator('circle')).toHaveCount(0);
     await expect(legend.locator('span[aria-hidden="true"]')).toHaveCount(0);
-    await expect(legend.locator('svg[height="12"] path')).toHaveCount(2);
+    // The two line swatches are 32 × 12px. The event glyphs are 1em square.
+    await expect
+      .poll(() =>
+        legend.locator('svg:has(path)').evaluateAll(
+          svgs =>
+            svgs.filter(svg => {
+              const { height, width } = svg.getBoundingClientRect();
+
+              return width === 32 && height === 12;
+            }).length
+        )
+      )
+      .toBe(2);
     await expect(legend.getByText('Contested claim')).toHaveCount(0);
   });
 

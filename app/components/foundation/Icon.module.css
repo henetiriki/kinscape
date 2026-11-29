@@ -1,0 +1,16 @@
+/* The size comes from the step in `data-size`; a rem step grows with the reader's text size. */
+.icon {
+  flex: none;
+  height: var(--size-icon-m);
+  width: var(--size-icon-m);
+}
+
+.icon[data-size='s'] {
+  height: var(--size-icon-s);
+  width: var(--size-icon-s);
+}
+
+.icon[data-size='l'] {
+  height: var(--size-icon-l);
+  width: var(--size-icon-l);
+}

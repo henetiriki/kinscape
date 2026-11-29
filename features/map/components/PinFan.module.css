@@ -33,14 +33,14 @@
   stroke: var(--pin);
   stroke-linecap: round;
   stroke-opacity: var(--map-fan-line-opacity);
-  stroke-width: 2;
+  stroke-width: calc(var(--map-fan-line-width) * 1px);
 }
 
 .ring {
   fill: none;
   stroke: var(--pin);
   stroke-opacity: var(--map-fan-ring-opacity);
-  stroke-width: 1.5;
+  stroke-width: calc(var(--map-fan-ring-width) * 1px);
 }
 
 /* A fan Pin: a 44px target. The margin puts its centre on the Place, and `left` and `top` move it to its spot. */
@@ -48,7 +48,7 @@
   --disc: 36px; /* local: shape */
   --disc-hover: 40px; /* local: shape */
   --disc-pressed: 32px; /* local: shape */
-  --glyph: 22px; /* local: shape */
+  --glyph: calc(var(--map-pin-size) * 1px);
   --halo-pressed: 44px; /* local: shape */
   align-items: center;
   background: transparent;

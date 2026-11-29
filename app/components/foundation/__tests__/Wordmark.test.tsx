@@ -16,27 +16,33 @@ it('shows the icon as decoration beside the name', () => {
 });
 
 it('names the icon "KinScape" when it stands alone', () => {
-  const { container } = render(<Wordmark iconOnly size={32} />);
+  const { container } = render(<Wordmark iconOnly size='s' />);
 
   screen.getByRole('img', { name: 'KinScape' });
   expect(container.textContent).toBe('');
 });
 
-it('sets the name in H3 below 44px', () => {
-  render(<Wordmark size={36} />);
+it('sets the name in H3 below the large step', () => {
+  render(<Wordmark size='m' />);
 
   expect(screen.getByText('KinScape').className).toBe('h3');
 });
 
 // NFR-05
-it.each([
-  [44, 11],
-  [36, 9],
-  [32, 8],
-] as const)('draws the %ipx icon with a radius of %ipx', (size, radius) => {
-  render(<Wordmark size={size} />);
-  const icon = screen.getByRole('presentation');
+it.each(['l', 'm', 's'] as const)(
+  'names the %s step, and sets no size or corner of its own',
+  size => {
+    render(<Wordmark size={size} />);
+    const icon = screen.getByRole('presentation');
 
-  expect(icon.getAttribute('width')).toBe(String(size));
-  expect(icon.style.borderRadius).toBe(`${radius}px`);
+    expect(icon.getAttribute('data-size')).toBe(size);
+    expect(icon.getAttribute('width')).toBeNull();
+    expect(icon.getAttribute('style')).toBeNull();
+  }
+);
+
+it('defaults to the large step', () => {
+  render(<Wordmark />);
+
+  expect(screen.getByRole('presentation').getAttribute('data-size')).toBe('l');
 });

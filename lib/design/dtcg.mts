@@ -154,7 +154,15 @@ export const tokenText = (token: DtcgToken): string => {
 };
 
 /** The CSS text of the token at `path` (`colour.brand`), after each reference it names. */
-export const resolvedText = (tree: DtcgTree, path: string): string => {
+export const resolvedText = (
+  tree: DtcgTree,
+  path: string,
+  seen: string[] = []
+): string => {
+  if (seen.includes(path)) {
+    throw new Error(`Token reference cycle: ${[...seen, path].join(' → ')}`);
+  }
+
   const keys = path.split('.');
   const node = keys.reduce<unknown>(
     (at, key) => (isTree(at) ? at[key] : undefined),
@@ -169,7 +177,7 @@ export const resolvedText = (tree: DtcgTree, path: string): string => {
 
   return reference === undefined
     ? cssText({ ...node, path: keys } as DtcgToken)
-    : resolvedText(tree, reference);
+    : resolvedText(tree, reference, [...seen, path]);
 };
 
 /** `tokenText`, except that a reference to a `scale` step gives the CSS text of the step: no reader outside the token file knows a step (#1197). */

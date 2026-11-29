@@ -29,10 +29,10 @@
     calc(var(--space-inset-s) - var(--border-emphasis) + var(--border-hairline));
 }
 
-/* In error the text takes the focus padding. The box keeps a 37px gutter on the right: 11px, the icon and an 8px gap.
+/* In error the text takes the focus padding. The box keeps a 39px gutter on the right: 11px, the icon and an 8px gap.
    The textarea, and so its scrollbar, ends before the gutter. */
 .field > .box[data-mark] {
-  --mark-size: 18px; /* local: shape */
+  --mark-size: var(--size-icon-m);
   --mark-top: 8px; /* local: shape */
   padding: 0
     calc(

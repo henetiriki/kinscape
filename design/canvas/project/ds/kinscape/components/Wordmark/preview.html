@@ -20,7 +20,7 @@ body { margin: 0; padding: 16px; font-family: var(--font-body); }
   var noop = function () {};
   var Control = window.KinScape["Wordmark"];
   var handlers = [];
-  var states = [{"label":"Wordmark · 32","props":{"size":32}},{"label":"Wordmark · 36","props":{"size":36}},{"label":"Wordmark · 44","props":{"size":44}},{"label":"Wordmark · icon only","props":{"iconOnly":true}}];
+  var states = [{"label":"Wordmark · s","props":{"size":"s"}},{"label":"Wordmark · m","props":{"size":"m"}},{"label":"Wordmark · l","props":{"size":"l"}},{"label":"Wordmark · icon only","props":{"iconOnly":true}}];
   var give = function (props, names) {
     names.forEach(function (name) {
       var at = name.indexOf('.');

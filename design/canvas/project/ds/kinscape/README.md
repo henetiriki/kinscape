@@ -65,13 +65,13 @@ Text colours pass 4.5:1 on `--surface` and `--surface-2`. Each system text colou
 
 The `$description` of each `radius` and `shadow` token says where it goes.
 
-| Token    | Value                                                                                                                                                     |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rounding | Steps of 4, 8, 12 and 16px, plus full for pills and circles. A part inside another takes the outer rounding minus the gap, as a `calc()`                  |
-| Spacing  | Steps of 4, 8, 12 and 16px, then ×√2 on the 4px grid: 24, 32, 44, 64, 92. 16–24 inside panels, 24 between floating elements on desktop                    |
-| Touch    | Targets at least 44px. Controls are 30, 42 and 50px tall (small, medium, large). Each under 44px has a 44px hit area                                      |
-| Focus    | 2px `--focus-ring` outline, 2px offset, on `:focus-visible` only. Fields: see Text field                                                                  |
-| Icons    | 24px grid, 2px stroke, round caps and joins, `currentColor`. Draw at 16, 18 or 20px (24 on the phone layers button). An icon-only button carries the name |
+| Token    | Value                                                                                                                                                   |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rounding | Steps of 4, 8, 12 and 16px, plus full for pills and circles. A part inside another takes the outer rounding minus the gap, as a `calc()`                |
+| Spacing  | Steps of 4, 8, 12 and 16px, then ×√2 on the 4px grid: 24, 32, 44, 64, 92. 16–24 inside panels, 24 between floating elements on desktop                  |
+| Touch    | Targets at least 44px. Controls are 30, 42 and 50px tall (small, medium, large). Each under 44px has a 44px hit area                                    |
+| Focus    | 2px `--focus-ring` outline, 2px offset, on `:focus-visible` only. Fields: see Text field                                                                |
+| Icons    | 24px grid, 2px stroke, round caps and joins, `currentColor`. Draw at 16, 20 or 24px: `size.icon-s`, `-m` and `-l`. An icon-only button carries the name |
 
 ## Motion
 
@@ -242,6 +242,8 @@ Every map visual is something MapLibre GL can draw: flat fills, solid or dashed 
 | Selected point          | `map.selected` (`--brand`)                                                                          |
 
 Avoid what MapLibre can't do: shadows, glows or gradients on polygons, dashed circle outlines, and boxes behind labels. Anything you click or type into is HTML over the map.
+
+Each paint and layout size in `features/map/` reads a `map` token. `lib/design/map-sizes.mts` fails a number literal in a key that `SIZE_KEY` matches. It also fails a literal in a zoom stop. A test file passes.
 
 ## Copy
 

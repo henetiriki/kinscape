@@ -9,6 +9,7 @@ import type { PlaceMarker } from '@ks/features/map/components/PlaceMarker';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
+import { map } from '@ks/design/tokens.generated.ts';
 import { dateFilter } from '@ks/features/map/filter';
 import { pinsLayer } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
@@ -142,7 +143,7 @@ describe('pinsLayer', () => {
         'icon-allow-overlap': true,
         'icon-ignore-placement': true,
         'icon-image': ['concat', 'pin-', ['get', 'eventType']],
-        'icon-size': 22 / 24,
+        'icon-size': map.pin.size / 24,
       },
       paint: {
         'icon-color': '#9a3b12',

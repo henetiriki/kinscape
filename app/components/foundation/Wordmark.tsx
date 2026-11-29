@@ -1,29 +1,32 @@
+import type { WordmarkSize } from '@ks/app/components/foundation/types';
+
 import { Text } from '@ks/app/components/foundation/Text';
 
 import styles from '@ks/app/components/foundation/Wordmark.module.css';
 
-const NAME = { 32: 'h3', 36: 'h3', 44: 'h2' } as const;
+const NAME = { l: 'h2', m: 'h3', s: 'h3' } as const satisfies Record<
+  WordmarkSize,
+  'h2' | 'h3'
+>;
 
 /**
  * The icon and "KinScape" in Bricolage 700; `iconOnly` drops the name and names the icon instead.
- * Beside the name the icon is decoration. It is not a link.
+ * Beside the name the icon is decoration. It is not a link. `app/icon0.svg` clips its own corner.
  */
 export const Wordmark = ({
   iconOnly,
-  size = 44,
+  size = 'l',
 }: {
   iconOnly?: boolean;
-  size?: keyof typeof NAME;
+  size?: WordmarkSize;
 }) => (
   <span className={styles.wordmark}>
-    {/* eslint-disable-next-line @next/next/no-img-element -- a 32 to 44px SVG: nothing for next/image to resize */}
+    {/* eslint-disable-next-line @next/next/no-img-element -- an SVG: nothing for next/image to resize */}
     <img
       alt={iconOnly ? 'KinScape' : ''}
       className={styles.icon}
-      height={size}
+      data-size={size}
       src='/icon0.svg'
-      style={{ borderRadius: size / 4 }}
-      width={size}
     />
     {!iconOnly && (
       <Text as='span' variant={NAME[size]}>

@@ -150,6 +150,14 @@
   --size-panel: 320px;
   --size-gutter: 24px;
   --size-gutter-phone: 16px;
+  --size-icon-s: 1rem;
+  --size-icon-m: 1.25rem;
+  --size-icon-l: 1.5rem;
+  --size-wordmark-s: 2rem;
+  --size-wordmark-m: 2.25rem;
+  --size-wordmark-l: 2.75rem;
+  --size-hatch-stripe-s: 2px;
+  --size-hatch-period-s: 0.25rem;
   --border-hairline: 1px;
   --border-emphasis: 2px;
   --focus-width: 2px;

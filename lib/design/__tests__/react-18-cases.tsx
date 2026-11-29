@@ -1201,7 +1201,7 @@ export const CASES: [string, ReactElement][] = [
       <Icon key={name} name={name} />,
     ]
   ),
-  ...([14, 16, 20, 24, 28] as const).map((size): [string, ReactElement] => [
+  ...(['s', 'm', 'l'] as const).map((size): [string, ReactElement] => [
     `Icon · search · ${size}`,
     <Icon key={size} name='search' size={size} />,
   ]),
@@ -1233,7 +1233,7 @@ export const CASES: [string, ReactElement][] = [
       </Text>,
     ]
   ),
-  ...([32, 36, 44] as const).map((size): [string, ReactElement] => [
+  ...(['s', 'm', 'l'] as const).map((size): [string, ReactElement] => [
     `Wordmark · ${size}`,
     <Wordmark key={size} size={size} />,
   ]),

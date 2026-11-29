@@ -350,6 +350,19 @@ describe('resolvedText', () => {
       'Unknown token reference {colour}'
     );
   });
+
+  it('names a reference cycle', () => {
+    const cycle = {
+      colour: {
+        a: { $type: 'color', $value: '{colour.b}' },
+        b: { $type: 'color', $value: '{colour.a}' },
+      },
+    };
+
+    expect(() => resolvedText(cycle, 'colour.a')).toThrow(
+      'Token reference cycle: colour.a → colour.b → colour.a'
+    );
+  });
 });
 
 describe('stepText', () => {

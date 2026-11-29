@@ -252,7 +252,14 @@ describe('the units of app/tokens.css', () => {
     );
 
     expect(rows.length).toBeGreaterThan(10);
-    expect(rows.filter(({ value }) => !value.endsWith('px'))).toEqual([]);
+    // An icon, a Wordmark and a small hatch refer to a rem step, so they grow with the reader's text.
+    expect(
+      rows.filter(
+        ({ key, value }) =>
+          !value.endsWith('px') &&
+          !/^--size-(icon|wordmark|hatch-period)-/.test(key)
+      )
+    ).toEqual([]);
   });
 
   it('writes each layout token in px, or as a space token', () => {

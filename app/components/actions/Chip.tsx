@@ -54,7 +54,7 @@ export const RemovableChip = ({
       disabled={disabled}
       onClick={onRemove}
       type='button'>
-      <Icon name='close' size={14} />
+      <Icon name='close' size='s' />
     </button>
   </span>
 );

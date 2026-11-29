@@ -522,9 +522,56 @@ const propSizes = (
   return found;
 };
 
-/** The typed delay of each `setTimeout` and `setInterval` call. `0` passes. A delay that reads `motionMs` holds no literal. */
+/** The initialiser of the nearest declaration of `name` in a block around `node`. */
+const nearestInitialiser = (
+  node: ts.Node,
+  name: string
+): ts.Expression | undefined => {
+  for (let up = node.parent; up; up = up.parent) {
+    if (!ts.isBlock(up) && !ts.isSourceFile(up)) continue;
+
+    for (const statement of up.statements.filter(ts.isVariableStatement)) {
+      for (const declaration of statement.declarationList.declarations) {
+        if (
+          ts.isIdentifier(declaration.name) &&
+          declaration.name.text === name &&
+          declaration.initializer
+        ) {
+          return declaration.initializer;
+        }
+      }
+    }
+  }
+
+  return undefined;
+};
+
+/** Each number literal that a timer delay holds, with the declarations of the names it reads. */
+const delayLiterals = (
+  node: ts.Node,
+  seen: ReadonlySet<string> = new Set()
+): NumberLiteral[] => {
+  if (ts.isNumericLiteral(node)) return [{ node, text: node.text }];
+
+  if (ts.isPropertyAccessExpression(node)) {
+    return delayLiterals(node.expression, seen);
+  }
+
+  if (ts.isIdentifier(node)) {
+    const initialiser = seen.has(node.text)
+      ? undefined
+      : nearestInitialiser(node, node.text);
+
+    return initialiser
+      ? delayLiterals(initialiser, new Set(seen).add(node.text))
+      : [];
+  }
+
+  return node.getChildren().flatMap(child => delayLiterals(child, seen));
+};
+
+/** The typed delay of each `setTimeout` and `setInterval` call. `0` passes. A delay that reads `motionMs` passes. */
 const timerSizes = (source: ts.SourceFile, file: string): Size[] => {
-  const consts = moduleConsts(source);
   const found: Size[] = [];
   const visit = (node: ts.Node) => {
     if (
@@ -534,7 +581,12 @@ const timerSizes = (source: ts.SourceFile, file: string): Size[] => {
         node.expression.text === 'setInterval') &&
       node.arguments.length > 1
     ) {
-      for (const literal of valueLiterals(node.arguments[1], consts)) {
+      const delay = node.arguments[1];
+      const literals = /\bmotionMs\b/.test(delay.getText())
+        ? []
+        : delayLiterals(delay);
+
+      for (const literal of literals) {
         if (Number(literal.text) === 0) continue;
 
         found.push({

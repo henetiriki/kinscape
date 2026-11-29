@@ -7,7 +7,9 @@
   cursor: pointer;
   display: grid;
   gap: var(--space-gap-m);
-  grid-template-columns: minmax(0, 1fr) 200px 72px;
+  grid-template-columns:
+    minmax(0, 1fr) var(--size-people-dates)
+    var(--size-people-edit);
   min-height: var(--size-row-l);
   padding: var(--space-inset-xs) var(--space-inset-l);
   /* The anchor of the hidden labels: they stay inside the row. */

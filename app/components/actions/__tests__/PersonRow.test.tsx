@@ -211,7 +211,9 @@ it('shows Edit as an ArrowLink label, with no rule of its own', () => {
 // PPL-01
 it('is at least 52px tall on the People-list grid, and tints hover and pressed', () => {
   expect(css).toContain('min-height: var(--size-row-l)');
-  expect(css).toContain('grid-template-columns: minmax(0, 1fr) 200px 72px');
+  expect(css.replaceAll(/\s+/g, ' ')).toContain(
+    'grid-template-columns: minmax(0, 1fr) var(--size-people-dates) var(--size-people-edit);'
+  );
   expect(css).toMatch(/hover[\s\S]*?background: var\(--surface-2\)/);
   expect(css).toMatch(/active[\s\S]*?background: var\(--segment\)/);
   expect(css).toContain(

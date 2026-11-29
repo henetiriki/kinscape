@@ -2,7 +2,12 @@
 
 import ts from 'typescript';
 
-import type { DtcgTree, Size, SizeEntry } from '#ks/lib/design/types.ts';
+import type {
+  BoardStyle,
+  DtcgTree,
+  Size,
+  SizeEntry,
+} from '#ks/lib/design/types.ts';
 
 import {
   blank,
@@ -13,7 +18,7 @@ import {
   uncommented,
   withoutVars,
 } from '#ks/lib/design/groups.mts';
-import { isListed, localValues } from '#ks/lib/design/local.mts';
+import { isListed, listedReasons, localValues } from '#ks/lib/design/local.mts';
 
 type Found = { at: number; key: string; text: string };
 
@@ -26,7 +31,58 @@ const NO_SIZE = /^(%|fr|deg|grad|rad|turn|x|dppx|dpi|dpcm)$/;
 
 const VIEWPORT = /^(vw|vh|dvh)$/;
 const TIME = /^m?s$/;
+/** The properties that make a unitless number a size. */
 const UNITLESS = /^(opacity|z-index|font-weight|line-height)$/;
+
+/** The properties whose number React writes without `px`, in a `.tsx` file and in a board's `h()` style. */
+const REACT_UNITLESS = new RegExp(
+  `^(${[
+    'animation-iteration-count',
+    'aspect-ratio',
+    'border-image-outset',
+    'border-image-slice',
+    'border-image-width',
+    'box-flex',
+    'box-flex-group',
+    'box-ordinal-group',
+    'column-count',
+    'columns',
+    'fill-opacity',
+    'flex',
+    'flex-grow',
+    'flex-negative',
+    'flex-order',
+    'flex-positive',
+    'flex-shrink',
+    'flood-opacity',
+    'font-weight',
+    'grid-area',
+    'grid-column',
+    'grid-column-end',
+    'grid-column-span',
+    'grid-column-start',
+    'grid-row',
+    'grid-row-end',
+    'grid-row-span',
+    'grid-row-start',
+    'line-clamp',
+    'line-height',
+    'opacity',
+    'order',
+    'orphans',
+    'scale',
+    'stop-opacity',
+    'stroke-dasharray',
+    'stroke-dashoffset',
+    'stroke-miterlimit',
+    'stroke-opacity',
+    'stroke-width',
+    'tab-size',
+    'widows',
+    'z-index',
+    'zoom',
+  ].join('|')})$`
+);
 const TIMED = /^(transition|animation)/;
 const SHADOW = /^(box|text)-shadow$/;
 
@@ -251,7 +307,7 @@ const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
       const number =
         !ts.isStringLiteral(init) && !ts.isNoSubstitutionTemplateLiteral(init);
       const value =
-        number && !UNITLESS.test(property) ? `${literal}px` : literal;
+        number && !REACT_UNITLESS.test(property) ? `${literal}px` : literal;
       const first =
         source.getLineAndCharacterOfPosition(member.initializer.getStart())
           .line + 1;
@@ -266,6 +322,101 @@ const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
       }));
     });
 };
+
+const SPLIT_DECLARATIONS = /;(?![^(]*\))/;
+const RULE = /([^{}]+)\{([^{}]*)\}/g;
+const AT_MEDIA = /@media([^{]*)\{/g;
+const FEATURE = /\(\s*([\w-]+)\s*:\s*([^)]*)\)/g;
+
+/** The `property: value` pairs of a style, as CSS text or as an object of `h()`. */
+const pairsOf = (style: BoardStyle['style']): [string, string][] =>
+  typeof style === 'string'
+    ? style.split(SPLIT_DECLARATIONS).flatMap(part => {
+        const at = part.indexOf(':');
+
+        return at < 0
+          ? []
+          : [[part.slice(0, at).trim(), part.slice(at + 1).trim()]];
+      })
+    : Object.entries(style).map(([name, value]) => {
+        const property = kebab(name);
+
+        return [
+          property,
+          typeof value === 'number' && !REACT_UNITLESS.test(property)
+            ? `${value}px`
+            : String(value),
+        ];
+      });
+
+const notTokens = (label: string, pairs: [string, string][]): string[] =>
+  pairs.flatMap(([property, value]) =>
+    lengthsIn(property, value).map(
+      found => `${label}: ${property} ${found.text} is not a token`
+    )
+  );
+
+/** The first 60 characters of a style as CSS text. */
+const styleText = (style: BoardStyle['style']): string =>
+  pairsOf(style)
+    .map(([property, value]) => `${property}: ${value}`)
+    .join('; ')
+    .slice(0, 60);
+
+/** One line for each element that has a listed `data-own`, with its board and reason. */
+export const boardOwns = (file: string, styles: BoardStyle[]): string[] =>
+  styles.flatMap(({ own, style, tag }) =>
+    own !== undefined && isListed(own)
+      ? [`${file}: ${tag} style="${styleText(style)}": data-own="${own}"`]
+      : []
+  );
+
+/**
+ * The sizes of the styles that a board writes that are no pass form and no `var()`. An element
+ * with a listed `data-own` reason passes each size of its own `style`.
+ */
+export const boardSizeProblems = (
+  file: string,
+  styles: BoardStyle[]
+): string[] =>
+  styles.flatMap(({ own, style, tag }) => {
+    if (own !== undefined && isListed(own)) return [];
+
+    const reason =
+      own === undefined
+        ? []
+        : [
+            `${file}: ${tag} data-own="${own}" is not a listed reason: use ${listedReasons()}`,
+          ];
+
+    if (tag === 'style') {
+      const clean = uncommented(String(style));
+
+      return [
+        ...reason,
+        ...[...clean.matchAll(AT_MEDIA)].flatMap(([, condition]) =>
+          notTokens(
+            `${file}: <style> @media`,
+            [...condition.matchAll(FEATURE)].map(([, name, value]) => [
+              name,
+              value.trim(),
+            ])
+          )
+        ),
+        ...[...clean.matchAll(RULE)].flatMap(([, selector, body]) =>
+          notTokens(`${file}: <style> ${selector.trim()}`, pairsOf(body))
+        ),
+      ];
+    }
+
+    return [
+      ...reason,
+      ...notTokens(
+        `${file}: ${tag} style="${styleText(style)}"`,
+        pairsOf(style)
+      ),
+    ];
+  });
 
 /** A tracked file that the size check reads. */
 export const isSizeFile = (path: string): boolean =>

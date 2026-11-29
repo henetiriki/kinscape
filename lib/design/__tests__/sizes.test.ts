@@ -15,6 +15,7 @@ import {
 } from '@ks/lib/design/__tests__/dtcg-fixtures';
 import { localProblems } from '@ks/lib/design/local.mts';
 import {
+  boardSizeProblems,
   isSizeFile,
   listOf,
   listProblems,
@@ -502,5 +503,131 @@ describe('the repo', () => {
           entry.value === '1px'
       )
     ).toEqual([]);
+  });
+});
+
+describe('boardSizeProblems', () => {
+  const board = (...styles: Parameters<typeof boardSizeProblems>[1]) =>
+    boardSizeProblems('A.dc.html', styles);
+
+  it('names the board, tag, style, property and value of a literal size', () => {
+    expect(board({ style: 'padding: 13px; color: red', tag: 'div' })).toEqual([
+      'A.dc.html: div style="padding: 13px; color: red": padding 13px is not a token',
+    ]);
+  });
+
+  it('cuts the style text at 60 characters', () => {
+    const [problem] = board({
+      style: `margin: 0; ${'color: red; '.repeat(8)}gap: 6px`,
+      tag: 'p',
+    });
+
+    expect(problem).toBe(
+      `A.dc.html: p style="${`margin: 0; ${'color: red; '.repeat(8)}`.slice(0, 60)}": gap 6px is not a token`
+    );
+  });
+
+  it('reads a size in each property, including the font shorthand', () => {
+    expect(
+      board({ style: 'font: 600 13px/1.4 serif; gap: 0', tag: 'p' })
+    ).toEqual([
+      'A.dc.html: p style="font: 600 13px/1.4 serif; gap: 0": font 13px is not a token',
+    ]);
+  });
+
+  it('reads a number of a style object as px, except a unitless property', () => {
+    expect(
+      board({
+        style: { flex: 1, fontWeight: 600, paddingTop: 6, width: '50%' },
+        tag: 'div',
+      })
+    ).toEqual([
+      'A.dc.html: div style="flex: 1; font-weight: 600; padding-top: 6px; width: 50%": font-weight 600 is not a token',
+      'A.dc.html: div style="flex: 1; font-weight: 600; padding-top: 6px; width: 50%": padding-top 6px is not a token',
+    ]);
+  });
+
+  it('reads a React unitless number of a style object as a number, as a .tsx file does', () => {
+    expect(
+      board({
+        style: {
+          aspectRatio: 1.5,
+          gridColumn: 2,
+          scale: 2,
+          strokeWidth: 3,
+        },
+        tag: 'svg',
+      })
+    ).toEqual([]);
+    expect(
+      sizesIn('A.tsx', tsx('{ gridColumn: 2, scale: 2 }'), tokens)
+    ).toEqual([]);
+  });
+
+  it.each([
+    'padding: 0',
+    'width: 50%',
+    'width: 100vw',
+    'height: 100dvh',
+    'grid-template-columns: 1fr 2fr',
+    'flex: 1',
+    'width: calc(var(--a) * 1px)',
+    'padding: var(--space-inset-m)',
+    'width: calc(100% - var(--layout-menu-width))',
+  ])('passes %s', style => {
+    expect(board({ style, tag: 'div' })).toEqual([]);
+  });
+
+  it.each(['shape', 'nudge', 'drawing', 'frame'])(
+    'passes each size of an element with data-own="%s"',
+    own => {
+      expect(
+        board({ own, style: 'width: 1440px; height: 900px', tag: 'div' })
+      ).toEqual([]);
+    }
+  );
+
+  it('names a reason that is not listed, and still reads the sizes', () => {
+    expect(board({ own: 'misc', style: 'width: 9px', tag: 'div' })).toEqual([
+      'A.dc.html: div data-own="misc" is not a listed reason: use shape, nudge, drawing or frame',
+      'A.dc.html: div style="width: 9px": width 9px is not a token',
+    ]);
+  });
+
+  it('reads each rule of a <style> block, with its selector', () => {
+    expect(
+      board({
+        style:
+          '/* c */ a:focus-visible { outline: var(--focus-width) solid red; outline-offset: 2px }\n@media (min-width: 600px) { .b, .c { font-size: 13px; gap: 0 } }',
+        tag: 'style',
+      })
+    ).toEqual([
+      'A.dc.html: <style> @media: min-width 600px is not a token',
+      'A.dc.html: <style> a:focus-visible: outline-offset 2px is not a token',
+      'A.dc.html: <style> .b, .c: font-size 13px is not a token',
+    ]);
+  });
+
+  it('reads a length in an @media condition, and passes one with none', () => {
+    expect(
+      board({
+        style: '@media (hover: hover) { a:hover { color: red } }',
+        tag: 'style',
+      })
+    ).toEqual([]);
+    expect(
+      board({
+        style:
+          '@media (max-width: 639.98px) and (min-height: 1px) { a { color: red } }',
+        tag: 'style',
+      })
+    ).toEqual([
+      'A.dc.html: <style> @media: max-width 639.98px is not a token',
+      'A.dc.html: <style> @media: min-height 1px is not a token',
+    ]);
+  });
+
+  it('skips an empty declaration and a part with no colon', () => {
+    expect(board({ style: ';; width', tag: 'div' })).toEqual([]);
   });
 });

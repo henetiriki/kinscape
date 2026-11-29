@@ -36,5 +36,6 @@ For each board, swap it only if npm run design:export passes.
 If a swap fails the export, keep the old board.
 Do not compare pixels. The tech lead compares the JPGs after the workflow run.
 Leave the other boards alone.
+Write each size as var(--token). Mark a one-off size with data-own="<reason>".
 Report each error with its board name.
 ```

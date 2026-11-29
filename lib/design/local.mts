@@ -2,7 +2,11 @@
 
 import type { LiteralProblem, LocalValue } from '#ks/lib/design/types.ts';
 
-export const REASONS = ['shape', 'nudge', 'drawing'] as const;
+export const REASONS = ['shape', 'nudge', 'drawing', 'frame'] as const;
+
+/** The reasons as a message lists them: `shape, nudge, drawing or frame`. */
+export const listedReasons = (): string =>
+  `${REASONS.slice(0, -1).join(', ')} or ${REASONS.at(-1)}`;
 
 /** True if `reason` is on the list. */
 export const isListed = (reason: string): boolean =>
@@ -59,7 +63,7 @@ export const localProblems = (css: string): LiteralProblem[] =>
       : [
           {
             line,
-            text: `The local: reason "${reason}" is not listed: use ${REASONS.slice(0, -1).join(', ')} or ${REASONS.at(-1)}`,
+            text: `The local: reason "${reason}" is not listed: use ${listedReasons()}`,
           },
         ];
   });

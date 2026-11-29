@@ -12,9 +12,11 @@ import { pathToFileURL } from 'node:url';
 import { format } from 'prettier';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { BoardStyle } from '@ks/lib/design/types.ts';
 import type { CanvasSnapshot } from '@ks/scripts/types.ts';
 
 import {
+  boardStyles,
   clipPage,
   defineBuilder,
   defineRootHelpers,
@@ -22,6 +24,7 @@ import {
   defineTemplateFillers,
   defineTemplateHelpers,
   defineTemplateWalk,
+  defineValueHelpers,
   exportSnapshots,
   fillTemplate,
   finish,
@@ -33,6 +36,7 @@ import {
   pageHtml,
   prepare,
   readCanvasExport,
+  recordBoardStyles,
   snapshotProblems,
   tokenColours,
   usesDesignSystem,
@@ -1123,7 +1127,123 @@ describe('measureTranslates', () => {
   });
 });
 
+describe('recordBoardStyles and boardStyles', () => {
+  const create = vi.fn<(type: unknown, props?: unknown) => unknown>(type => ({
+    type,
+  }));
+
+  beforeEach(() => {
+    create.mockClear();
+    document.head.innerHTML = '';
+    document.body.innerHTML = '';
+    Object.assign(window, { React: { createElement: create } });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(window, 'React');
+    Reflect.deleteProperty(window, 'kinscapeRecorded');
+    document.head.innerHTML = '';
+    document.body.innerHTML = '';
+  });
+
+  const react = () =>
+    (window as unknown as { React: { createElement: typeof create } }).React;
+
+  it('records the style object of each element that React creates, and passes the call on', () => {
+    recordBoardStyles();
+
+    const made = react().createElement('div', {
+      'data-own': 'frame',
+      style: { width: 1440 },
+    });
+    const bare = react().createElement('p', null);
+
+    expect(made).toEqual({ type: 'div' });
+    expect(bare).toEqual({ type: 'p' });
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(boardStyles()).toEqual([
+      { own: 'frame', style: { width: 1440 }, tag: 'div' },
+    ]);
+  });
+
+  it('names a component that has a style object', () => {
+    recordBoardStyles();
+    react().createElement(() => null, { style: { gap: 6 } });
+
+    expect(boardStyles()).toEqual([
+      { own: undefined, style: { gap: 6 }, tag: 'component' },
+    ]);
+  });
+
+  it('records each [style] element and <style> block of drawn HTML', () => {
+    recordBoardStyles();
+    react().createElement('div', {
+      dangerouslySetInnerHTML: {
+        __html:
+          '<i data-own="drawing" style="top: 3px">A</i><b style="left: 2px">B</b><style>a{gap:5px}</style><u>C</u>',
+      },
+    });
+
+    expect(boardStyles()).toEqual([
+      { own: 'drawing', style: 'top: 3px', tag: 'i' },
+      { own: undefined, style: 'left: 2px', tag: 'b' },
+      { style: 'a{gap:5px}', tag: 'style' },
+    ]);
+  });
+
+  it('ignores a props value that holds no HTML text', () => {
+    recordBoardStyles();
+    react().createElement('div', { dangerouslySetInnerHTML: {} });
+    react().createElement('div', { style: 'width: 5px' });
+
+    expect(boardStyles()).toEqual([]);
+  });
+
+  it('puts createElement back and reads the elements and blocks of the page', () => {
+    const original = react().createElement;
+
+    recordBoardStyles();
+
+    expect(react().createElement).not.toBe(original);
+
+    document.head.innerHTML =
+      '<style data-bundle>.a{width:1px}</style><style>.b{gap:2px}</style>';
+    document.body.innerHTML =
+      '<p style="margin: 3px" data-own="shape">A</p><i>B</i>';
+
+    expect(boardStyles()).toEqual([
+      { own: 'shape', style: 'margin: 3px', tag: 'p' },
+      { style: '.b{gap:2px}', tag: 'style' },
+    ]);
+    expect(react().createElement).toBe(original);
+  });
+
+  it('reads only the page when React is not loaded', () => {
+    Reflect.deleteProperty(window, 'React');
+    recordBoardStyles();
+    document.body.innerHTML = '<p style="margin: 3px">A</p>';
+
+    expect(boardStyles()).toEqual([
+      { own: undefined, style: 'margin: 3px', tag: 'p' },
+    ]);
+  });
+});
+
 describe('pageHtml', () => {
+  beforeEach(() => {
+    defineValueHelpers();
+  });
+
+  it('writes var() in a <style> block out as the root values', () => {
+    document.head.innerHTML =
+      '<title>T</title><style>a:focus-visible{outline:var(--focus-width) solid;outline-offset:var(--focus-offset)}</style><style data-root>:root{--focus-width:2px;--focus-offset:2px}</style>';
+    document.body.innerHTML = '<x-dc><a>A</a></x-dc>';
+
+    expect(pageHtml()).toBe(
+      '<!doctype html>\n<html><head><title>T</title><link rel="stylesheet" href="fonts.css"><style>a:focus-visible{outline:2px solid;outline-offset:2px}</style></head><body><a>A</a></body></html>\n'
+    );
+  });
+
   it("writes var() in style attributes out as the root's values, then resolves calc()", () => {
     document.head.innerHTML = '<title>T</title>';
     document.body.innerHTML =
@@ -1154,6 +1274,19 @@ describe('pageHtml', () => {
 
     expect(pageHtml()).toBe(
       '<!doctype html>\n<html><head><title>T</title><link rel="stylesheet" href="fonts.css"></head><body><p data-root="">A</p></body></html>\n'
+    );
+  });
+
+  it('writes var(--name, fallback) as the root value, or as the fallback if :root has none', () => {
+    document.head.innerHTML =
+      '<title>T</title><style>a{margin:var(--set, 1px) var(--unset, calc(1px + 1px))}</style>';
+    document.body.innerHTML = '<x-dc><a>A</a></x-dc>';
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      getPropertyValue: (name: string) => (name === '--set' ? ' 8px ' : ''),
+    } as unknown as CSSStyleDeclaration);
+
+    expect(pageHtml()).toContain(
+      '<style>a{margin:8px calc(1px + 1px)}</style>'
     );
   });
 
@@ -1275,14 +1408,22 @@ describe('exportSnapshots', () => {
   const expected = async (body: string) =>
     format(page(body), { filepath: 'x.html', useTabs: true });
 
-  const render = vi.fn(async (html: string) => page(html));
+  const drawn = (html: string, styles: BoardStyle[] = []) => ({
+    html: page(html),
+    styles,
+  });
+  const render = vi.fn(async (html: string) => drawn(html));
+  const log = vi.fn();
 
   it('writes each snapshot, formatted with the root Prettier config', async () => {
     setup();
 
     const icon = pathToFileURL(resolve(root, 'app/icon0.svg')).href;
 
-    expect(await exportSnapshots(root, [], { render })).toEqual(['a', 'b']);
+    expect(await exportSnapshots(root, [], { log, render })).toEqual([
+      'a',
+      'b',
+    ]);
     expect(render).toHaveBeenCalledWith(
       `<img src="${icon}"><p style="color: #18211b">A</p>`,
       snapshots[0],
@@ -1302,33 +1443,105 @@ describe('exportSnapshots', () => {
     setup();
     put('design/source/b.html', await expected('<a href="a.html">A</a>'));
 
-    expect(await exportSnapshots(root, [], { render })).toEqual(['a']);
+    expect(await exportSnapshots(root, [], { log, render })).toEqual(['a']);
   });
 
   it('exports only the named snapshots', async () => {
     setup();
 
-    const only = vi.fn(async (html: string) => page(html));
+    const only = vi.fn(async (html: string) => drawn(html));
 
-    expect(await exportSnapshots(root, ['b'], { render: only })).toEqual(['b']);
+    expect(await exportSnapshots(root, ['b'], { log, render: only })).toEqual([
+      'b',
+    ]);
     expect(only).toHaveBeenCalledOnce();
   });
 
   it('rejects a name with no snapshot', async () => {
     setup();
 
-    await expect(exportSnapshots(root, ['c', 'a'], { render })).rejects.toThrow(
-      'No snapshot named: c'
-    );
+    await expect(
+      exportSnapshots(root, ['c', 'a'], { log, render })
+    ).rejects.toThrow('No snapshot named: c');
   });
 
   it('writes nothing and names the board and colour when a colour is not a token', async () => {
     setup('<p style="color: #123456">A</p>');
 
-    await expect(exportSnapshots(root, [], { render })).rejects.toThrow(
+    await expect(exportSnapshots(root, [], { log, render })).rejects.toThrow(
       'A.dc.html → a.html: #123456 is not in design/kinscape.tokens.json'
     );
     expect(existsSync(join(root, 'design/source'))).toBe(false);
+  });
+
+  describe('the sizes that a board writes', () => {
+    const styled = (styles: BoardStyle[]) =>
+      vi.fn(async (html: string) => drawn(html, styles));
+
+    it('writes nothing and names the board and element when a size is not a token', async () => {
+      setup();
+
+      await expect(
+        exportSnapshots(root, [], {
+          log,
+          render: styled([{ style: 'padding: 13px', tag: 'div' }]),
+        })
+      ).rejects.toThrow(
+        'A.dc.html: div style="padding: 13px": padding 13px is not a token'
+      );
+      expect(existsSync(join(root, 'design/source'))).toBe(false);
+    });
+
+    it('names a problem once for a board that two snapshots draw', async () => {
+      setup();
+      put(
+        'design/canvas/export.json',
+        JSON.stringify({
+          icon: '/_blob/i',
+          links: {},
+          snapshots: [
+            { file: 'A.dc.html', name: 'a', viewport: DESKTOP },
+            { file: 'A.dc.html', name: 'b', viewport: DESKTOP },
+          ],
+        })
+      );
+
+      const error = await exportSnapshots(root, [], {
+        log,
+        render: styled([{ style: 'gap: 6px', tag: 'div' }]),
+      }).catch((caught: Error) => caught.message);
+
+      expect(String(error).match(/gap 6px/g)).toHaveLength(1);
+    });
+
+    it('logs each data-own element once, with its board and reason', async () => {
+      setup();
+
+      const own = styled([
+        { own: 'frame', style: 'width: 1440px', tag: 'div' },
+        { own: 'frame', style: { width: 1440 }, tag: 'div' },
+      ]);
+      const lines = vi.fn();
+
+      await exportSnapshots(root, ['a'], { log: lines, render: own });
+
+      expect(lines.mock.calls).toEqual([
+        ['A.dc.html: div style="width: 1440px": data-own="frame"'],
+      ]);
+    });
+
+    it('passes a size that is var(--token)', async () => {
+      setup();
+
+      expect(
+        await exportSnapshots(root, ['a'], {
+          log,
+          render: styled([
+            { style: 'padding: var(--space-inset-m)', tag: 'p' },
+          ]),
+        })
+      ).toEqual(['a']);
+    });
   });
 
   describe('a clip', () => {
@@ -1349,10 +1562,10 @@ describe('exportSnapshots', () => {
 
     it('reaches render in the snapshot', async () => {
       const clip = { height: 120, width: 1440, x: 0, y: 780 };
-      const seen = vi.fn(async (html: string) => page(html));
+      const seen = vi.fn(async (html: string) => drawn(html));
 
       clipped(clip);
-      await exportSnapshots(root, ['a'], { render: seen });
+      await exportSnapshots(root, ['a'], { log, render: seen });
 
       expect(seen).toHaveBeenCalledWith(
         expect.any(String),
@@ -1364,7 +1577,9 @@ describe('exportSnapshots', () => {
     it('is the same as no clip when it covers the viewport', async () => {
       clipped({ ...DESKTOP, x: 0, y: 0 });
 
-      expect(await exportSnapshots(root, ['a'], { render })).toEqual(['a']);
+      expect(await exportSnapshots(root, ['a'], { log, render })).toEqual([
+        'a',
+      ]);
     });
 
     it.each([
@@ -1377,12 +1592,12 @@ describe('exportSnapshots', () => {
     ])(
       'writes nothing and names the snapshot when its clip is not inside the viewport: %s',
       async (_name, clip) => {
-        const only = vi.fn(async (html: string) => page(html));
+        const only = vi.fn(async (html: string) => drawn(html));
 
         clipped(clip);
 
         await expect(
-          exportSnapshots(root, [], { render: only })
+          exportSnapshots(root, [], { log, render: only })
         ).rejects.toThrow('a: the clip is not inside the viewport');
         expect(only).not.toHaveBeenCalled();
         expect(existsSync(join(root, 'design/source'))).toBe(false);
@@ -1392,7 +1607,9 @@ describe('exportSnapshots', () => {
     it('is not read for a snapshot that is not named', async () => {
       clipped({ height: 0, width: 0, x: 0, y: 0 });
 
-      expect(await exportSnapshots(root, ['b'], { render })).toEqual(['b']);
+      expect(await exportSnapshots(root, ['b'], { log, render })).toEqual([
+        'b',
+      ]);
     });
   });
 
@@ -1412,10 +1629,11 @@ describe('exportSnapshots', () => {
     const url = (path: string) => pathToFileURL(resolve(root, path)).href;
 
     await exportSnapshots(root, ['a'], {
+      log,
       render: async html => {
         seen(html);
 
-        return page('<p style="color: #18211b">A</p>');
+        return drawn('<p style="color: #18211b">A</p>');
       },
     });
 

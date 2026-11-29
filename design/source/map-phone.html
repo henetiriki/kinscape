@@ -21,6 +21,7 @@
   </head>
   <body>
     <div
+      data-own="frame"
       style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #C9D5D2; font-family: 'Public Sans', system-ui, sans-serif; color: #18211B">
       <div
         class="_layout_qtcy6_2"
@@ -159,6 +160,7 @@
                 fill="#2E2C22"
                 font-weight="600"
                 font-size="8.6"
+                data-own="drawing"
                 style="letter-spacing: 1.2px">
                 <text x="742" y="452" text-anchor="middle">
                   ORANGE FREE STATE
@@ -307,10 +309,12 @@
           style="z-index: 1; position: absolute; bottom: 0px; left: 0px; right: 0px; flex-direction: column; display: flex;">
           <section
             aria-label="Map date and lookup"
-            style="position: absolute; left: 0px; right: 0px; bottom: 0px; height: 432px; box-sizing: border-box; padding: 0.5rem 1rem 1.5rem; background: rgb(255, 255, 255); border-radius: 16px 16px 0 0; box-shadow: rgba(24, 33, 27, 0.16) 0px -6px 24px; display: flex; flex-direction: column; gap: 0.75rem;">
+            style="position: absolute; left: 0px; right: 0px; bottom: 0px; height: 432px; box-sizing: border-box; padding: 0.5rem 1rem 1.5rem; background: rgb(255, 255, 255); border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgb(24 33 27 / 0.16); display: flex; flex-direction: column; gap: 0.75rem;">
             <span
               style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: rgb(201, 207, 197);"></span>
-            <div style="display: flex; align-items: center; gap: 6px;">
+            <div
+              data-own="shape"
+              style="display: flex; align-items: center; gap: 6px;">
               <button
                 type="button"
                 aria-label="Back one year"
@@ -357,7 +361,7 @@
               <button
                 type="button"
                 aria-label="Play through time"
-                style="width: 42px; height: 42px; border: 0px; border-radius: 22px; background: rgb(38, 79, 41); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; margin-left: 0.25rem;">
+                style="width: 42px; height: 42px; border: 0px; border-radius: 999px; background: rgb(38, 79, 41); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; margin-left: 0.25rem;">
                 <svg
                   aria-hidden="true"
                   data-icon="play"
@@ -377,24 +381,29 @@
                 </svg>
               </button>
             </div>
-            <div style="position: relative; height: 34px;">
+            <div data-own="shape" style="position: relative; height: 34px;">
               <span
                 style="position: absolute; left: 0px; right: 0px; top: 0.75rem; height: 4px; border-radius: 999px; background: rgb(214, 218, 210);"></span>
               <button
                 type="button"
                 aria-label="Map date slider, 1901"
+                data-own="shape"
                 style="position: absolute; left: 224.703px; top: 1px; width: 26px; height: 26px; padding: 0px; border-radius: 13px; border: 4px solid rgb(255, 255, 255); background: rgb(38, 79, 41); box-shadow: rgb(38, 79, 41) 0px 0px 0px 1px, rgba(24, 33, 27, 0.3) 0px 2px 6px;"></button>
               <span
+                data-own="shape"
                 style='position: absolute; left: 0px; top: 22px; font-size: 0.625rem; font-family: "JetBrains Mono", monospace; color: rgb(74, 84, 76);'>
                 1652
               </span>
               <span
+                data-own="shape"
                 style='position: absolute; right: 0px; top: 22px; font-size: 0.625rem; font-family: "JetBrains Mono", monospace; color: rgb(74, 84, 76);'>
                 Today
               </span>
             </div>
             <div style="height: 1px; background: rgb(226, 229, 221);"></div>
-            <div style="display: flex; flex-direction: column; gap: 2px;">
+            <div
+              data-own="shape"
+              style="display: flex; flex-direction: column; gap: 2px;">
               <span
                 style="font-size: 0.625rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(74, 84, 76);">
                 On this spot in 1901
@@ -415,6 +424,7 @@
             <ol
               style="list-style: none; margin: 0px; padding: 0px; display: flex; flex-direction: column;">
               <li
+                data-own="shape"
                 style="display: grid; grid-template-columns: 72px 1fr; gap: 0.5rem; align-items: center; padding: 0.5rem 0; border-top: 1px solid #E2E5DD;">
                 <span
                   style="font-size: 0.625rem; line-height: 1rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(74, 84, 76);">
@@ -427,6 +437,7 @@
                 </span>
               </li>
               <li
+                data-own="shape"
                 style="display: grid; grid-template-columns: 72px 1fr; gap: 0.5rem; align-items: center; padding: 0.5rem 0; border-top: 1px solid #E2E5DD; border-bottom: 1px solid #E2E5DD;">
                 <span
                   style="font-size: 0.625rem; line-height: 1rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(74, 84, 76);">
@@ -454,6 +465,7 @@
                   viewBox="0 0 24 24"
                   fill="currentColor"
                   aria-hidden="true"
+                  data-own="shape"
                   style="display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em;">
                   <path
                     d="M6.84 18.64Q4.63 18.64 3.31 17.24Q2 15.84 2 13.44V10.56Q2 8.16 3.38 6.76Q4.76 5.36 7.07 5.36Q9.03 5.36 10.27 6.44Q11.5 7.53 12.16 9.38H12.27Q12.51 8.49 13.12 7.57Q13.73 6.65 14.75 6Q15.77 5.36 17.16 5.36Q19.37 5.36 20.69 6.76Q22 8.16 22 10.56V13.44Q22 15.84 20.63 17.24Q19.26 18.64 16.93 18.64Q14.97 18.64 13.78 17.56Q12.6 16.47 11.95 14.62H11.83Q11.59 15.47 10.94 16.41Q10.29 17.35 9.28 18Q8.26 18.64 6.84 18.64ZM7.19 16.75Q8.12 16.75 8.82 16.37Q9.52 15.99 10.01 15.37Q10.5 14.76 10.81 14.06Q11.13 13.36 11.25 12.7L10.08 9.67Q9.07 7.25 7.19 7.25Q5.85 7.25 5.01 8.15Q4.18 9.06 4.18 10.56V13.44Q4.18 14.94 5.01 15.85Q5.85 16.75 7.19 16.75ZM16.81 16.75Q18.17 16.75 19 15.85Q19.82 14.94 19.82 13.44V10.56Q19.82 9.06 19 8.15Q18.17 7.25 16.81 7.25Q15.9 7.25 15.19 7.63Q14.48 8.01 13.99 8.63Q13.5 9.24 13.19 9.94Q12.87 10.64 12.75 11.3L13.92 14.33Q14.41 15.52 15.14 16.13Q15.88 16.75 16.81 16.75Z"></path>

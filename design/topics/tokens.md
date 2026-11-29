@@ -9,8 +9,6 @@ paths:
 
 # Tokens
 
-How a token value travels.
-
 ## The source
 
 `design/kinscape.tokens.json` holds the values (DTCG 2025.10) in these groups:
@@ -37,7 +35,7 @@ A value can refer to another with `{group.name}`. A `$description` holds the usa
 
 `npm run tokens` runs Style Dictionary (`lib/design/style-dictionary.mts`). It writes `app/tokens.css` and `design/tokens.generated.ts`. Edit neither. It also rewrites each marked `@media` ([Breakpoints](#breakpoints)). `design.test.ts` fails if one is stale or the source breaks DTCG.
 
-`design/tokens.generated.ts` has an export for each group except `scale`, plus `*Px` and `motionMs` numbers. It also has `hatchLine` and `breakpointQuery`.
+`design/tokens.generated.ts` has an export for each group except `scale`, plus `*Px` and `motionMs` numbers.
 
 ## Scales
 
@@ -76,9 +74,9 @@ If no name fits, make the size a [local value](#the-size-check). Only a `layout`
 
 ## Units
 
-Text, line heights and spacing use rem. Other kinds use px. A rem group keeps px inputs. A rem token gets no `*Px` number. The checks compare px: `16px` equals `1rem`.
+Text, line heights and spacing use rem. Other kinds use px. A rem group keeps px inputs. The checks compare px: `16px` equals `1rem`.
 
-`e2e/large-text.spec.ts` opens each screen at 200% text. A state in `DESKTOP_ONLY` runs at 1440px only. `lib/design/large-text.json` lists the failures. A new failure fails. So does a passing entry.
+`e2e/large-text.spec.ts` opens each screen at 200% text. `lib/design/large-text.json` lists the failures. A new failure fails. So does a passing entry.
 
 ## Breakpoints
 
@@ -129,8 +127,6 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 - `lib/design/__tests__/literals.test.ts` fails on a `.module.css` literal that equals a token of its group, a bad local value or an `own:` comment.
 - `lib/design/__tests__/sizes.test.ts` fails on a size that is off the tokens ([The size check](#the-size-check)).
 
-The rule is the "Tokens are the one source" row in [`docs/architecture.md`](../../docs/architecture.md).
-
 ## The size check
 
 `lib/design/sizes.mts` reads each size in each `.module.css` file, in `app/globals.css` and in each inline `style` prop of a `.tsx` file outside tests. A size is a length, a duration, a z-index, an opacity or a font weight. It is also a length in `@media` or in a custom property.
@@ -143,11 +139,15 @@ A size passes in these cases:
 
 Other sizes fail the test. A custom property or a text shadow needs a local value or an entry.
 
-A local value is a custom property with `/* local: <reason> */`. The reason is `shape`, `nudge` (1px) or `drawing`. Any other reason fails, and so does `own:`. `npm run sizes` prints each local value with its file, line and reason.
+A local value is a custom property with `/* local: <reason> */`. The reason is `shape`, `nudge` (1px), `drawing` or `frame` (the viewport of a board). Any other reason fails, and so does `own:`. `npm run sizes` prints each local value.
 
 An entry holds a file, a property, a value and a `count`. The test fails if a count differs from the code. After a change, run `npm run sizes`.
 
 In a `style` prop, the check reads only literals.
+
+## Boards
+
+`npm run design:export` fails a board size that is not `var(--token)`. A size has the meaning of [The size check](#the-size-check). A `data-own="<reason>"` element passes its own sizes.
 
 ## Change a value
 

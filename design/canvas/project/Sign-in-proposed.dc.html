@@ -17,7 +17,7 @@ body{margin:0}
 </helmet>
 <div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: var(--font-body); color: var(--ink); background: var(--surface-2)">
 
-  <div style="flex: 999 1 560px; min-height: 420px; position: relative; overflow: hidden; background: var(--map-sea)">
+  <div style="flex: 999 1 var(--layout-sign-in-hero); min-height: var(--layout-sign-in-hero-min); position: relative; overflow: hidden; background: var(--map-sea)">
     <svg viewBox="180 40 1000 880" preserveAspectRatio="xMidYMid meet" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true">
       <defs>
         <clipPath id="landClipL"><path d="M63 0 L89 60 L126 114 L131 147 L136 210 L150 270 L163 348 L165 369 L173 408 L194 444 L220 474 L234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 Z"></path></clipPath>
@@ -50,20 +50,20 @@ body{margin:0}
       <text x="656" y="707" font-size="12" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" style="font-family: var(--font-mono); fill: var(--map-muted-label); stroke: var(--map-land)">FROM 1872 TO 1910</text>
     </svg>
 
-    <div style="position: relative; padding: var(--space-inset-3xl) var(--space-inset-4xl); display: flex; flex-direction: column; gap: var(--space-gap-m); max-width: 520px">
+    <div style="position: relative; padding: var(--space-inset-3xl) var(--space-inset-4xl); display: flex; flex-direction: column; gap: var(--space-gap-m); max-width: var(--layout-sign-in-copy)">
       <h2 class="display" style="margin: 0; color: var(--ink)">Borders move.<br>Places don't.</h2>
-      <p class="body" style="margin: 0; color: var(--ink-2); max-width: 380px">South Africa as it was on any date from 1652 to today, with your family where they were.</p>
+      <p class="body" style="margin: 0; color: var(--ink-2); max-width: var(--layout-sign-in-tagline)">South Africa as it was on any date from 1652 to today, with your family where they were.</p>
     </div>
     <div class="mono-caption" style="position: absolute; left: var(--space-inset-4xl); bottom: var(--space-inset-2xl); display: flex; gap: var(--space-gap-xs); align-items: center; color: var(--ink-2)">
-      <span style="display: inline-block; width: 22px; height: 0; border-top: 1.5px solid var(--map-border-colour)"></span>
+      <span data-own="drawing" style="display: inline-block; width: 22px; height: 0; border-top: 1.5px solid var(--map-border-colour)"></span>
       <span>Map date 1901-01-01 · borders as recorded</span>
-      <span style="display: inline-block; width: 22px; height: 0; border-top: 1.5px dashed var(--map-border-colour); margin-left: var(--space-gap-xs)"></span>
+      <span data-own="drawing" style="display: inline-block; width: 22px; height: 0; border-top: 1.5px dashed var(--map-border-colour); margin-left: var(--space-gap-xs)"></span>
       <span>approximate</span>
     </div>
   </div>
 
-  <div style="flex: 1 1 440px; display: flex; align-items: center; justify-content: center; padding: var(--space-inset-4xl) var(--space-inset-2xl); box-sizing: border-box; background: var(--surface)">
-    <form style="width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: var(--space-gap-xl)">
+  <div style="flex: 1 1 var(--layout-sign-in-pane); display: flex; align-items: center; justify-content: center; padding: var(--space-inset-4xl) var(--space-inset-2xl); box-sizing: border-box; background: var(--surface)">
+    <form style="width: 100%; max-width: var(--layout-sign-in-form); display: flex; flex-direction: column; gap: var(--space-gap-xl)">
       <div style="display: flex; flex-direction: column; gap: var(--space-gap-l)">
         <x-import component-from-global-scope="KinScape.Wordmark" size="44"></x-import>
         <div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">
@@ -84,7 +84,7 @@ body{margin:0}
         <div style="display: flex; flex-direction: column; gap: var(--space-gap-l); margin-top: calc(var(--space-inset-2xs) * -1)">
           <x-import component-from-global-scope="KinScape.Divider" label="or"></x-import>
           <button type="button" class="control" style="height: var(--size-control-l); border: var(--border-hairline) solid var(--google-border); border-radius: var(--radius-control); background: var(--white); color: var(--google-text); display: flex; align-items: center; justify-content: center; gap: var(--space-gap-s); cursor: pointer">
-            <span aria-hidden="true" style="flex: none; width: 20px; height: 20px; box-sizing: border-box; border: var(--border-hairline) dashed var(--google-border); border-radius: var(--radius-small)"></span>
+            <span aria-hidden="true" data-own="shape" style="flex: none; width: 20px; height: 20px; box-sizing: border-box; border: var(--border-hairline) dashed var(--google-border); border-radius: var(--radius-small)"></span>
             Continue with Google
           </button>
         </div>

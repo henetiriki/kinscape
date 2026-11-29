@@ -14,14 +14,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@400;500&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <style>body{margin:0}</style>
 </helmet>
-<div style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--surface-2); font-family: var(--font-body); color: var(--ink)">
+<div data-own="frame" style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--surface-2); font-family: var(--font-body); color: var(--ink)">
 
   <x-import component-from-global-scope="KinScape.ColumnLayout" column="detail" header="{{header}}">
 
       <div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">
         <x-import component-from-global-scope="KinScape.Text" variant="h1" as="h1">Relationships</x-import>
         <x-import component-from-global-scope="KinScape.Text" variant="small" as="p"><span style="display: inline-flex; align-items: baseline"><span style="color: var(--ink)"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">{{subtitle.name}}</x-import></span><span>.</span></span> Each change saves at once.</x-import>
-        <span style="display: flex; flex-direction: column"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; margin: -1px; padding: 0; border: 0">{{subtitle.words}}</span><span aria-hidden="true" style="display: contents"><x-import component-from-global-scope="KinScape.Text" variant="monoCaption" as="span">{{subtitle.line}}</x-import></span></span>
+        <span style="display: flex; flex-direction: column"><span data-own="nudge" style="position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; margin: -1px; padding: 0; border: 0">{{subtitle.words}}</span><span aria-hidden="true" style="display: contents"><x-import component-from-global-scope="KinScape.Text" variant="monoCaption" as="span">{{subtitle.line}}</x-import></span></span>
       </div>
 
       <sc-if value="{{showFailed}}" hint-placeholder-val="{{ false }}">
@@ -31,7 +31,7 @@
       <sc-if value="{{showGroups}}" hint-placeholder-val="{{ true }}">
         <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
           <section aria-labelledby="{{g.headId}}" style="background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius-panel); overflow: hidden">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-gap-m); height: 60px; box-sizing: border-box; padding: 0 var(--space-inset-l)">
+            <div data-own="shape" style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-gap-m); height: 60px; box-sizing: border-box; padding: 0 var(--space-inset-l)">
               <div style="display: flex; align-items: baseline; gap: var(--space-gap-s)">
                 <x-import component-from-global-scope="KinScape.Text" variant="h3" as="h2" id="{{g.headId}}">{{g.title}}</x-import>
                 <x-import component-from-global-scope="KinScape.Text" variant="small" as="span">{{g.count}}</x-import>
@@ -87,7 +87,7 @@
         <sc-if value="{{dialog.isDetails}}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs); background: var(--surface-2); border: var(--border-hairline) solid var(--line); border-radius: var(--radius-control); padding: var(--space-inset-s) var(--space-inset-m)">
             <x-import component-from-global-scope="KinScape.Text" variant="title" as="span">{{dialog.who.name}}</x-import>
-            <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; margin: -1px; padding: 0; border: 0">{{dialog.who.words}}</span>
+            <span data-own="nudge" style="position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; margin: -1px; padding: 0; border: 0">{{dialog.who.words}}</span>
             <span aria-hidden="true" style="display: contents"><x-import component-from-global-scope="KinScape.Text" variant="monoCaption" as="span" style="color: var(--ink-3)">{{dialog.who.line}}</x-import></span>
           </div>
           <sc-if value="{{dialog.isSubtype}}" hint-placeholder-val="{{ true }}">
@@ -226,7 +226,7 @@ class Component extends DCLogic {
     });
     const collate = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
     matches.sort((a, b) => collate(a.surname, b.surname) || collate(a.givenNames, b.givenNames));
-    matches.forEach((m, i) => { m.top = i ? '1px solid var(--line)' : '0'; });
+    matches.forEach((m, i) => { m.top = i ? 'var(--border-hairline) solid var(--line)' : '0'; });
     const KIND = { parent: ['Add a parent', 'parent', 'Type of parent'], child: ['Add a child', 'child', 'Type of child'], spouse: ['Add a spouse', 'spouse', ''] };
     let dialog = null;
     if (d) {

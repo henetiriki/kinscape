@@ -19,7 +19,7 @@ button,input{font:inherit}
 input[aria-label="Search people and places"]::placeholder{color:#4A544C}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--map-sea); font-family: var(--font-body); color: var(--ink)">
+<div data-own="frame" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--map-sea); font-family: var(--font-body); color: var(--ink)">
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" layers="{{layers}}" dock="{{dock}}"></x-import>
 </div>
 </x-dc>
@@ -44,7 +44,7 @@ class Component extends DCLogic {
 
     // The fan, drawn by KinScape.PinFan around the marker, as on a desktop with no hover look.
     // The fan box is 78px from the Place to its edge: ring 1 of 56px and half a 44px target.
-    const fan = h('div', { style: { position: 'absolute', left: P.x - 78, top: P.y - 78 } },
+    const fan = h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: P.x - 78, top: P.y - 78 } },
       h(K.PinFan, {
         onOpen: noop,
         pins: [
@@ -93,7 +93,7 @@ class Component extends DCLogic {
       <g font-size="8" font-style="italic" fill="#3F646C">
         <text dy="-3"><textPath href="#rvp-vaal" startOffset="55%" text-anchor="middle">Vaal</textPath></text>
       </g>
-      <g fill="#2E2C22" font-weight="600" font-size="8.6" style="letter-spacing: 1.2px">
+      <g fill="#2E2C22" font-weight="600" font-size="8.6" data-own="drawing" style="letter-spacing: 1.2px">
         <text x="742" y="452" text-anchor="middle">ORANGE FREE STATE</text>
         <text x="585" y="600" text-anchor="middle">CAPE COLONY</text>
       </g>
@@ -112,7 +112,7 @@ class Component extends DCLogic {
       layers: h(K.LayersButton),
       map: h(React.Fragment, null,
         drawn(svg),
-        h('div', { style: { position: 'absolute', left: 0, top: 0, width: 390, height: 844 } }, mount(above), variant === 'fan' ? fan : null)
+        h('div', { 'data-own': 'frame', style: { position: 'absolute', left: 0, top: 0, width: 390, height: 844 } }, mount(above), variant === 'fan' ? fan : null)
       ),
       search: h(K.SearchBar, { account: h(K.Avatar, { initial: 'R' }), form: 'pill' })
     };

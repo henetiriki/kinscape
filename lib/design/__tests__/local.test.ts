@@ -1,12 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-import { localProblems, localValues, REASONS } from '@ks/lib/design/local.mts';
+import {
+  listedReasons,
+  localProblems,
+  localValues,
+  REASONS,
+} from '@ks/lib/design/local.mts';
 
 const lines = (...rows: string[]) => `.a {\n${rows.join('\n')}\n}\n`;
 
 describe('REASONS', () => {
-  it('lists shape, nudge and drawing', () => {
-    expect(REASONS).toEqual(['shape', 'nudge', 'drawing']);
+  it('lists shape, nudge, drawing and frame', () => {
+    expect(REASONS).toEqual(['shape', 'nudge', 'drawing', 'frame']);
+  });
+});
+
+describe('listedReasons', () => {
+  it('joins the reasons for a message', () => {
+    expect(listedReasons()).toBe('shape, nudge, drawing or frame');
   });
 });
 
@@ -43,7 +54,7 @@ describe('localProblems', () => {
     expect(localProblems(lines('  --a: 1px; /* local: misc */'))).toEqual([
       {
         line: 2,
-        text: 'The local: reason "misc" is not listed: use shape, nudge or drawing',
+        text: 'The local: reason "misc" is not listed: use shape, nudge, drawing or frame',
       },
     ]);
   });

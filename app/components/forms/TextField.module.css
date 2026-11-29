@@ -256,18 +256,11 @@ label.box::before {
   padding-block: 0;
 }
 
-/* A token field sits in the panel: its helper is 12.5 / 18, and 13 / 20 on a phone. */
+/* A token field sits in the panel: its helper is `small` text. */
 .panelHelper {
   color: var(--ink-3);
   font-size: var(--type-small-size);
   line-height: var(--type-small-line);
-}
-
-@media (max-width: 639.98px), (max-height: 499.98px) /* breakpoint: phone */ {
-  .panelHelper {
-    font-size: var(--type-small-size);
-    line-height: var(--type-small-line);
-  }
 }
 
 /* A 44px input in the 42px box, reaching over the border like any field's input. */

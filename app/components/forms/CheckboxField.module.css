@@ -27,14 +27,6 @@
   line-height: var(--type-small-line);
 }
 
-/* 13 / 20 on a phone. */
-@media (max-width: 639.98px), (max-height: 499.98px) /* breakpoint: phone */ {
-  .description {
-    font-size: var(--type-small-size);
-    line-height: var(--type-small-line);
-  }
-}
-
 /* The plain form, as sign-in uses it: a 44px row with a body-size label. */
 .row[data-size='m'] {
   min-height: var(--size-touch);

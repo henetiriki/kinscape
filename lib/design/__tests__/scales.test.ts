@@ -62,6 +62,7 @@ describe('stepsOf', () => {
     ).toEqual({ '300': 13, '400': 16, '500': 20, '600': 25 });
   });
 
+  // NFR-06
   it('raises a ratio step under min to min, names the floor and leaves a larger step', () => {
     const settings = {
       above: 2,

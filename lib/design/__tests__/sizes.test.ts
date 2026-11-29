@@ -337,6 +337,39 @@ describe('a JSX size prop', () => {
   });
 });
 
+// NFR-06
+describe('a timer delay in a .tsx file', () => {
+  const timer = (body: string) =>
+    `const NOTICE = 4000;\nexport const A = () => {\n  ${body}\n};\n`;
+
+  it.each([
+    ['setTimeout(fn, 4000)', 'setTimeout', '4000ms'],
+    ['setInterval(fn, 250)', 'setInterval', '250ms'],
+    ['setTimeout(fn, NOTICE)', 'setTimeout', '4000ms'],
+  ])('fails for %s, with the file and the line', (body, property, value) => {
+    expect(off('a.tsx', timer(body))).toEqual([
+      {
+        file: 'a.tsx',
+        line: body.includes('NOTICE') ? 1 : 3,
+        local: false,
+        property,
+        token: false,
+        value,
+      },
+    ]);
+  });
+
+  it('fails in a file with no size prop', () => {
+    expect(off('a.tsx', timer('setTimeout(fn, 4000);'))).toHaveLength(1);
+  });
+
+  it('passes a zero delay, a delay with no literal and a call with no delay', () => {
+    expect(off('a.tsx', timer('setTimeout(fn, 0);'))).toEqual([]);
+    expect(off('a.tsx', timer('setTimeout(fn, motionMs.read);'))).toEqual([]);
+    expect(off('a.tsx', timer('setTimeout(fn);'))).toEqual([]);
+  });
+});
+
 describe('a size that passes', () => {
   it.each([
     ['zero', 'margin: 0;'],

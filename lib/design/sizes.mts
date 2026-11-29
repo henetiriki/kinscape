@@ -522,9 +522,44 @@ const propSizes = (
   return found;
 };
 
-const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
-  if (!/\b(style|size|iconSize|width|height|widths)=/.test(text)) return [];
+/** The typed delay of each `setTimeout` and `setInterval` call. `0` passes. A delay that reads `motionMs` holds no literal. */
+const timerSizes = (source: ts.SourceFile, file: string): Size[] => {
+  const consts = moduleConsts(source);
+  const found: Size[] = [];
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      (node.expression.text === 'setTimeout' ||
+        node.expression.text === 'setInterval') &&
+      node.arguments.length > 1
+    ) {
+      for (const literal of valueLiterals(node.arguments[1], consts)) {
+        if (Number(literal.text) === 0) continue;
 
+        found.push({
+          file,
+          line:
+            source.getLineAndCharacterOfPosition(literal.node.getStart()).line +
+            1,
+          local: false,
+          property: node.expression.text,
+          // A delay cannot read a `var()`, so a value that equals a token still fails.
+          token: false,
+          value: `${literal.text}ms`,
+        });
+      }
+    }
+
+    ts.forEachChild(node, visit);
+  };
+
+  visit(source);
+
+  return found;
+};
+
+const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
   const source = ts.createSourceFile(
     file,
     text,
@@ -532,10 +567,16 @@ const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
     true,
     ts.ScriptKind.TSX
   );
+  const timers = timerSizes(source, file);
+
+  if (!/\b(style|size|iconSize|width|height|widths)=/.test(text)) {
+    return timers;
+  }
 
   return [
     ...styleSizes(source, file, tokens),
     ...propSizes(source, file, tokens),
+    ...timers,
   ];
 };
 

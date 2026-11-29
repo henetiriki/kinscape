@@ -117,23 +117,16 @@ export const type = {
     "weight": "400",
     "tracking": "0"
   },
-  "caption": {
-    "font": "'Public Sans', system-ui, sans-serif",
-    "size": "0.625rem",
-    "line": "1rem",
-    "weight": "400",
-    "tracking": "0"
-  },
   "credits": {
     "font": "'Public Sans', system-ui, sans-serif",
-    "size": "0.625rem",
+    "size": "0.6875rem",
     "line": "1rem",
     "weight": "400",
     "tracking": "0"
   },
   "overline": {
     "font": "'Public Sans', system-ui, sans-serif",
-    "size": "0.625rem",
+    "size": "0.6875rem",
     "line": "1rem",
     "weight": "600",
     "tracking": "0.1em"
@@ -196,8 +189,8 @@ export const type = {
   },
   "mono-caption": {
     "font": "'JetBrains Mono', monospace",
-    "size": "0.625rem",
-    "line": "1rem",
+    "size": "0.8125rem",
+    "line": "1.25rem",
     "weight": "400",
     "tracking": "0"
   }
@@ -348,21 +341,19 @@ export const focusPx = {
 export const motion = {
   "easing": "ease-out",
   "press": "120ms",
-  "popup": "160ms",
+  "popup": "170ms",
   "sheet": "240ms",
-  "changed-border": "600ms",
-  "toast": "4000ms",
+  "read": "4000ms",
   "press-offset": "1px",
-  "rise-offset": "4px",
+  "rise-offset": "0.25rem",
   "autofill-hold": "600000s"
 } as const;
 
 export const motionMs = {
   "press": 120,
-  "popup": 160,
+  "popup": 170,
   "sheet": 240,
-  "changed-border": 600,
-  "toast": 4000
+  "read": 4000
 } as const;
 
 export const layout = {

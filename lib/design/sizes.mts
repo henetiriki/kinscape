@@ -522,9 +522,96 @@ const propSizes = (
   return found;
 };
 
-const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
-  if (!/\b(style|size|iconSize|width|height|widths)=/.test(text)) return [];
+/** The initialiser of the nearest declaration of `name` in a block around `node`. */
+const nearestInitialiser = (
+  node: ts.Node,
+  name: string
+): ts.Expression | undefined => {
+  for (let up = node.parent; up; up = up.parent) {
+    if (!ts.isBlock(up) && !ts.isSourceFile(up)) continue;
 
+    for (const statement of up.statements.filter(ts.isVariableStatement)) {
+      for (const declaration of statement.declarationList.declarations) {
+        if (
+          ts.isIdentifier(declaration.name) &&
+          declaration.name.text === name &&
+          declaration.initializer
+        ) {
+          return declaration.initializer;
+        }
+      }
+    }
+  }
+
+  return undefined;
+};
+
+/** Each number literal that a timer delay holds, with the declarations of the names it reads. */
+const delayLiterals = (
+  node: ts.Node,
+  seen: ReadonlySet<string> = new Set()
+): NumberLiteral[] => {
+  if (ts.isNumericLiteral(node)) return [{ node, text: node.text }];
+
+  if (ts.isPropertyAccessExpression(node)) {
+    return delayLiterals(node.expression, seen);
+  }
+
+  if (ts.isIdentifier(node)) {
+    const initialiser = seen.has(node.text)
+      ? undefined
+      : nearestInitialiser(node, node.text);
+
+    return initialiser
+      ? delayLiterals(initialiser, new Set(seen).add(node.text))
+      : [];
+  }
+
+  return node.getChildren().flatMap(child => delayLiterals(child, seen));
+};
+
+/** The typed delay of each `setTimeout` and `setInterval` call. `0` passes. A delay that reads `motionMs` passes. */
+const timerSizes = (source: ts.SourceFile, file: string): Size[] => {
+  const found: Size[] = [];
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      (node.expression.text === 'setTimeout' ||
+        node.expression.text === 'setInterval') &&
+      node.arguments.length > 1
+    ) {
+      const delay = node.arguments[1];
+      const literals = /\bmotionMs\b/.test(delay.getText())
+        ? []
+        : delayLiterals(delay);
+
+      for (const literal of literals) {
+        if (Number(literal.text) === 0) continue;
+
+        found.push({
+          file,
+          line:
+            source.getLineAndCharacterOfPosition(literal.node.getStart()).line +
+            1,
+          local: false,
+          property: node.expression.text,
+          // A delay cannot read a `var()`, so a value that equals a token still fails.
+          token: false,
+          value: `${literal.text}ms`,
+        });
+      }
+    }
+
+    ts.forEachChild(node, visit);
+  };
+
+  visit(source);
+
+  return found;
+};
+
+const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
   const source = ts.createSourceFile(
     file,
     text,
@@ -532,10 +619,16 @@ const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
     true,
     ts.ScriptKind.TSX
   );
+  const timers = timerSizes(source, file);
+
+  if (!/\b(style|size|iconSize|width|height|widths)=/.test(text)) {
+    return timers;
+  }
 
   return [
     ...styleSizes(source, file, tokens),
     ...propSizes(source, file, tokens),
+    ...timers,
   ];
 };
 

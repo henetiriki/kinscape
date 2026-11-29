@@ -44,8 +44,8 @@
 
 .caption {
   color: var(--ink-3);
-  font-size: var(--type-caption-size);
-  line-height: var(--type-caption-line);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
 }
 
 .label {
@@ -122,9 +122,9 @@
 
 .detail {
   color: var(--ink-3);
-  font-size: var(--type-caption-size);
-  font-weight: var(--type-caption-weight);
-  line-height: var(--type-caption-line);
+  font-size: var(--type-small-size);
+  font-weight: var(--type-small-weight);
+  line-height: var(--type-small-line);
 }
 
 .item[aria-disabled='true'] .detail {

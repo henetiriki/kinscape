@@ -62,6 +62,39 @@ describe('stepsOf', () => {
     ).toEqual({ '300': 13, '400': 16, '500': 20, '600': 25 });
   });
 
+  // NFR-06
+  it('raises a ratio step under min to min, names the floor and leaves a larger step', () => {
+    const settings = {
+      above: 2,
+      base: 16,
+      below: 2,
+      min: 11,
+      mode: 'ratio',
+      ratio: 1.25,
+      round: 1,
+      unit: 'px',
+    };
+
+    expect(valuesOf(settings)).toEqual({
+      '200': 11,
+      '300': 13,
+      '400': 16,
+      '500': 20,
+      '600': 25,
+    });
+    expect(
+      stepsOf('text', settings as Parameters<typeof stepsOf>[1]).map(
+        step => step.note
+      )
+    ).toEqual([
+      'Base 16px, ratio 1.25 to the power -2, rounded to 1px, raised to the minimum 11px.',
+      'Base 16px, ratio 1.25 to the power -1, rounded to 1px.',
+      'Base 16px, ratio 1.25 to the power 0, rounded to 1px.',
+      'Base 16px, ratio 1.25 to the power 1, rounded to 1px.',
+      'Base 16px, ratio 1.25 to the power 2, rounded to 1px.',
+    ]);
+  });
+
   it('builds a hybrid: the ratio part continues from the last grid step', () => {
     expect(
       valuesOf({

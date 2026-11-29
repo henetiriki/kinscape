@@ -89,7 +89,6 @@ const ICONS = [
 ];
 const OTHERS = [
   'body',
-  'caption',
   'chip',
   'chipOff',
   'control',

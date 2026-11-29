@@ -19,7 +19,6 @@ export type LinkComponent =
 
 export type Other =
   | 'body'
-  | 'caption'
   | 'chip'
   | 'chipOff'
   | 'control'

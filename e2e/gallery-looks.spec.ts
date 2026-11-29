@@ -1105,12 +1105,12 @@ test.describe('at 1440px', () => {
     expect((await card.boundingBox())!.width).toBeLessThanOrEqual(320);
   });
 
-  test('the progress bar fill eases over 0.16s', async ({ page }) => {
+  test('the progress bar fill eases over 0.17s', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await open(page, 'ProgressBar');
     await expect(
       state(page, 'ProgressBar · 40').getByRole('progressbar').locator('span')
-    ).toHaveCSS('transition-duration', '0.16s');
+    ).toHaveCSS('transition-duration', '0.17s');
   });
 
   test('with reduced motion, the progress bar fill does not ease', async ({

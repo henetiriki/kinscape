@@ -337,6 +337,67 @@ describe('a JSX size prop', () => {
   });
 });
 
+// NFR-06
+describe('a timer delay in a .tsx file', () => {
+  const timer = (body: string) =>
+    `const NOTICE = 4000;\nexport const A = () => {\n  ${body}\n};\n`;
+
+  it.each([
+    ['setTimeout(fn, 4000)', 'setTimeout', '4000ms'],
+    ['setInterval(fn, 250)', 'setInterval', '250ms'],
+    ['setTimeout(fn, NOTICE)', 'setTimeout', '4000ms'],
+  ])('fails for %s, with the file and the line', (body, property, value) => {
+    expect(off('a.tsx', timer(body))).toEqual([
+      {
+        file: 'a.tsx',
+        line: body.includes('NOTICE') ? 1 : 3,
+        local: false,
+        property,
+        token: false,
+        value,
+      },
+    ]);
+  });
+
+  it.each([
+    ['setTimeout(fn, 4 * 1000)', ['4ms', '1000ms']],
+    ['setTimeout(fn, NOTICE * 2)', ['4000ms', '2ms']],
+    ['setTimeout(fn, delay ?? 4000)', ['4000ms']],
+    ['const delay = 5000;\n  setTimeout(fn, delay);', ['5000ms']],
+    [
+      'const config = { delay: 3000 };\n  setTimeout(fn, config.delay);',
+      ['3000ms'],
+    ],
+  ])('fails for an expression or a local const in %s', (body, values) => {
+    expect(off('a.tsx', timer(body)).map(size => size.value)).toEqual(values);
+  });
+
+  it('passes a delay that reads motionMs, and a name with no literal behind it', () => {
+    expect(off('a.tsx', timer('setTimeout(fn, motionMs.read * 2);'))).toEqual(
+      []
+    );
+    expect(
+      off(
+        'a.tsx',
+        timer('const { a } = x;\n  let b;\n  setTimeout(fn, a + b);')
+      )
+    ).toEqual([]);
+    expect(
+      off('a.tsx', timer('const loop = loop + 0;\n  setTimeout(fn, loop);'))
+    ).toEqual([]);
+  });
+
+  it('fails in a file with no size prop', () => {
+    expect(off('a.tsx', timer('setTimeout(fn, 4000);'))).toHaveLength(1);
+  });
+
+  it('passes a zero delay, a delay with no literal and a call with no delay', () => {
+    expect(off('a.tsx', timer('setTimeout(fn, 0);'))).toEqual([]);
+    expect(off('a.tsx', timer('setTimeout(fn, motionMs.read);'))).toEqual([]);
+    expect(off('a.tsx', timer('setTimeout(fn);'))).toEqual([]);
+  });
+});
+
 describe('a size that passes', () => {
   it.each([
     ['zero', 'margin: 0;'],

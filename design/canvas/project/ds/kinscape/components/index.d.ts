@@ -53,7 +53,7 @@ export type IconSize = 'l' | 'm' | 's';
 export type LinkComponent = 'a' | ComponentType<{
     href: string;
 } & ComponentPropsWithoutRef<'a'>>;
-export type Other = 'body' | 'caption' | 'chip' | 'chipOff' | 'control' | 'controlSmall' | 'credits' | 'label' | 'link' | 'linkSmall' | 'mono' | 'monoCaption' | 'monoTitle' | 'overline' | 'small' | 'title';
+export type Other = 'body' | 'chip' | 'chipOff' | 'control' | 'controlSmall' | 'credits' | 'label' | 'link' | 'linkSmall' | 'mono' | 'monoCaption' | 'monoTitle' | 'overline' | 'small' | 'title';
 export type SurfaceLevel = 'floating' | 'modal' | 'raised' | 'sheet';
 export type Tone = 'error' | 'info' | 'warning';
 /** A Wordmark step: `size.wordmark-s`, `-m` and `-l`. */

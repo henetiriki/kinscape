@@ -98,10 +98,10 @@ describe('systemTokens', () => {
         value: follow(value),
       }))
     ).toEqual(expected.toSorted((a, b) => a.name.localeCompare(b.name)));
-    expect(all(system).length).toBe(233);
+    expect(all(system).length).toBe(232);
   });
 
-  it('shows the purpose names, the border widths and the 9 motion tokens, and no step or space-N', () => {
+  it('shows the purpose names, the border widths and the 8 motion tokens, and no step or space-N', () => {
     const names = all(system).map(({ name }) => name);
 
     expect(names.filter(name => /^space-\d+$/.test(name))).toEqual([]);
@@ -117,8 +117,7 @@ describe('systemTokens', () => {
       'motion-press',
       'motion-popup',
       'motion-sheet',
-      'motion-changed-border',
-      'motion-toast',
+      'motion-read',
       'motion-press-offset',
       'motion-rise-offset',
       'motion-autofill-hold',
@@ -127,6 +126,28 @@ describe('systemTokens', () => {
       system.motion.tokens.find(({ name }) => name === 'motion-easing')?.value
     ).toBe('ease-out');
     expect(JSON.stringify(system)).not.toContain('space-4"');
+  });
+
+  // NFR-06
+  it('refers each motion to a step, and gives each wait a reason with "no step fits"', () => {
+    const motion = raw.motion as Record<
+      string,
+      { $description: string; $value: unknown }
+    >;
+
+    expect(
+      ['press', 'popup', 'sheet'].map(name => motion[name].$value)
+    ).toEqual([
+      '{scale.duration.400}',
+      '{scale.duration.500}',
+      '{scale.duration.600}',
+    ]);
+    expect(motion['rise-offset'].$value).toBe('{scale.space.100}');
+
+    for (const name of ['read', 'autofill-hold']) {
+      expect(typeof motion[name].$value, name).toBe('object');
+      expect(motion[name].$description, name).toContain('no step fits');
+    }
   });
 
   it('writes a few tokens as literal name, value and note', () => {
@@ -272,7 +293,7 @@ describe('systemTokens', () => {
 
     expect(names).toEqual([
       ['Display', 'display', 4],
-      ['Body', 'body', 13],
+      ['Body', 'body', 12],
       ['Mono', 'mono', 3],
     ]);
     expect(system.type.groups[0].styles[1]).toEqual({

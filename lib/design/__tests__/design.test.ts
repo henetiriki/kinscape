@@ -420,10 +420,15 @@ describe('layout tokens', () => {
 
 // The only type styles under 12.5px, each with the reason it is small.
 const SMALL_TYPE: Record<string, { reason: string; size: number }> = {
-  caption: { reason: 'Credits and footnotes', size: 10 },
-  credits: { reason: 'Credits line and scale bar', size: 10 },
-  'mono-caption': { reason: 'Dates and coordinates in lists', size: 10 },
-  overline: { reason: 'Section headings', size: 10 },
+  credits: {
+    reason: 'The licence text must show on the map (NFR-08) and not cover it',
+    size: 11,
+  },
+  overline: {
+    reason:
+      'Capitals at weight 600 with 0.1em tracking: an 11px capital (7.95px) is taller than the 6.72px lower case of 13px text',
+    size: 11,
+  },
 };
 
 describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
@@ -481,15 +486,34 @@ describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
   });
 
   // NFR-06
-  it('sets each type size to 16 × 1.25ⁿ, rounded to a pixel, from step 200 to 900', () => {
+  it('sets each type size to max(11, 16 × 1.25ⁿ rounded to a pixel), from step 200 to 900', () => {
     const px = (name: string) =>
       Number.parseFloat(resolvedText(source, `scale.text.${name}`)) * 16;
 
+    expect(source.scale.text.$extensions.kinscape).toMatchObject({
+      min: 11,
+      ratio: 1.25,
+    });
     expect(
       [200, 300, 400, 500, 600, 700, 800, 900].map(step => px(String(step)))
     ).toEqual(
-      [-2, -1, 0, 1, 2, 3, 4, 5].map(power => Math.round(16 * 1.25 ** power))
+      [-2, -1, 0, 1, 2, 3, 4, 5].map(power =>
+        Math.max(11, Math.round(16 * 1.25 ** power))
+      )
     );
+  });
+
+  // NFR-06
+  it('builds the durations from base 120 and ratio 1.414, with no typed list', () => {
+    expect(source.scale.duration.$extensions.kinscape).toEqual({
+      above: 2,
+      base: 120,
+      below: 0,
+      mode: 'ratio',
+      ratio: 1.414,
+      round: 10,
+      unit: 'ms',
+    });
   });
 
   // NFR-06

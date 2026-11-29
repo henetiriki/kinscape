@@ -99,7 +99,7 @@
             </tr>
         </tbody>
       </table>
-      <x-import component-from-global-scope="KinScape.Text" variant="caption" as="p">An exact year or month reads "In 1850" or "In March 1850". Lower case works too. Months are JAN to DEC. Years run from 1000 to 2999.</x-import>
+      <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">An exact year or month reads "In 1850" or "In March 1850". Lower case works too. Months are JAN to DEC. Years run from 1000 to 2999.</x-import>
     </div>
 
     <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-gap-2xl)">
@@ -138,23 +138,23 @@
     <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-gap-2xl)">
 
       <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
-        <x-import component-from-global-scope="KinScape.Text" variant="caption" as="p">Empty: the helper shows an example</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">Empty: the helper shows an example</x-import>
         <x-import component-from-global-scope="KinScape.FuzzyDateField" label="Birth" helper="For example 1850, ABT 1850 or BET 1850 AND 1855."></x-import>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
-        <x-import component-from-global-scope="KinScape.Text" variant="caption" as="p">Typing, with focus: the reading follows</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">Typing, with focus: the reading follows</x-import>
         <x-import component-from-global-scope="KinScape.FuzzyDateField" label="Birth" default-value="BET 1850 AND 18" state="focus" helper="For example 1850, ABT 1850 or BET 1850 AND 1855."></x-import>
-        <x-import component-from-global-scope="KinScape.Text" variant="caption" as="p">Not readable yet, so the example stays. No error while typing.</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">Not readable yet, so the example stays. No error while typing.</x-import>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
-        <x-import component-from-global-scope="KinScape.Text" variant="caption" as="p">Readable: the reading replaces the example</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">Readable: the reading replaces the example</x-import>
         <x-import component-from-global-scope="KinScape.FuzzyDateField" label="Birth" default-value="BET 1850 AND 1855"></x-import>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
-        <x-import component-from-global-scope="KinScape.Text" variant="caption" as="p">After Enter or leaving: the error</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">After Enter or leaving: the error</x-import>
         <x-import component-from-global-scope="KinScape.FuzzyDateField" label="Death" default-value="31 FEB 1850"></x-import>
       </div>
 

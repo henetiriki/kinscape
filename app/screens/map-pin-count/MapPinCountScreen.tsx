@@ -66,7 +66,7 @@ export const MapPinCountScreen = () => (
                   }}>
                   <CountMarker count={3} {...look} />
                 </span>
-                <Text variant='caption'>{caption}</Text>
+                <Text variant='small'>{caption}</Text>
               </span>
             ))}
           </div>

@@ -7,8 +7,6 @@ import { motionMs } from '@ks/design/tokens.generated.ts';
 
 import styles from '@ks/app/components/feedback/Toast.module.css';
 
-const SUCCESS_MS = motionMs.toast;
-
 /**
  * The result of an action. A success toast asks to be removed after 4 seconds; an error stays until Esc,
  * its action, or the owner calls `onDismiss`. The owner removes the toast.
@@ -32,7 +30,7 @@ export const Toast = ({
   useEffect(() => {
     if (tone !== 'success' || !onDismiss) return;
 
-    const timer = setTimeout(onDismiss, SUCCESS_MS);
+    const timer = setTimeout(onDismiss, motionMs.read);
 
     return () => clearTimeout(timer);
   }, [onDismiss, tone]);

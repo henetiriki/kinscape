@@ -16,7 +16,7 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--map-sea); font-family: var(--font-body); color: var(--ink)">
+<div data-own="frame" style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--map-sea); font-family: var(--font-body); color: var(--ink)">
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" action="{{action}}" account="{{account}}" zoom="{{zoom}}" panel="{{panel}}" dock="{{dock}}"></x-import>
 </div>
 </x-dc>
@@ -48,7 +48,7 @@ class Component extends DCLogic {
     const LONG ='Example text that runs past the end of the field. '.repeat(11);
 
     // The loading look of the edit panel: the 20px bars of the Pin popup, one for each field.
-    const bar = width => `<span aria-hidden="true" style="display: block; width: ${width}px; max-width: 100%; height: 20px; border-radius: var(--radius-small); background: var(--line)"></span>`;
+    const bar = width => `<span aria-hidden="true" data-own="shape" style="display: block; width: ${width}px; max-width: 100%; height: 20px; border-radius: var(--radius-small); background: var(--line)"></span>`;
     const loadingField = (name, width, tall) => `<div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">${TEXT('label', name)}<div style="display: flex; flex-direction: column; justify-content: center; gap: var(--space-gap-xs); min-height: ${tall ? 'calc(2 * var(--type-body-line) + 2 * var(--space-inset-xs) + 2 * var(--border-hairline))' : 'var(--size-field)'}">${bar(width)}${tall ? bar(width - 60) : ''}</div></div>`;
 
     // What each variant puts in the fields.
@@ -122,7 +122,7 @@ class Component extends DCLogic {
     const busy = saving || loading;
     // The panel is the Surface of the `panel` slot: 784px high, from furniture-top to furniture-bottom. Its body scrolls and its buttons stay.
     const formPanel = h(K.Surface, { level: 'raised' },
-      h('aside', { 'aria-busy': busy ? 'true' : undefined, 'aria-labelledby': 'pin-panel-title', style: { display: 'flex', flexDirection: 'column', height: 784, overflow: 'hidden' } },
+      h('aside', { 'aria-busy': busy ? 'true' : undefined, 'aria-labelledby': 'pin-panel-title', 'data-own': 'shape', style: { display: 'flex', flexDirection: 'column', height: 784, overflow: 'hidden' } },
         mount(`<div style="padding: var(--space-inset-l) var(--space-inset-l) var(--space-inset-xs)">${TEXT('h2', editing ? 'Edit a pin' : 'Add a pin', 'h2', ' id="pin-panel-title"')}</div>`),
         h('div', { style: { display: 'flex', flexDirection: 'column', flex: 1, gap: 'var(--space-gap-s)', minHeight: 0, overflowY: 'auto', padding: '0 var(--space-inset-l) var(--space-inset-m)' } }, body),
         mount(`<div style="display: flex; gap: var(--space-gap-xs); padding: var(--space-inset-m) var(--space-inset-l) var(--space-inset-l); border-top: var(--border-hairline) solid var(--line)">${footer}</div>`)));
@@ -189,11 +189,11 @@ class Component extends DCLogic {
         <text dy="-2"><textPath href="#rvp-vaal" startOffset="50%" text-anchor="middle">Vaal</textPath></text>
         <text dy="-2"><textPath href="#rvp-orange" startOffset="50%" text-anchor="middle">Orange</textPath></text>
       </g>
-      <g fill="#2E2C22" font-weight="600" font-size="5.9" style="letter-spacing: 0.9px">
+      <g fill="#2E2C22" font-weight="600" font-size="5.9" data-own="drawing" style="letter-spacing: 0.9px">
         <text x="800" y="452" text-anchor="middle">ORANGE FREE STATE</text>
         <text x="520" y="650" text-anchor="middle">CAPE COLONY</text>
       </g>
-      <text x="852" y="576" text-anchor="middle" fill="#2E2C22" font-weight="600" font-size="5.2" style="letter-spacing: 0.7px">BASUTOLAND</text>
+      <text x="852" y="576" text-anchor="middle" fill="#2E2C22" font-weight="600" font-size="5.2" data-own="drawing" style="letter-spacing: 0.7px">BASUTOLAND</text>
     </g>
     <g transform="translate(292.7 363.2) scale(${654.5 / 1440} ${409.1 / 900})">${below}</g>
   </svg>`;
@@ -214,7 +214,7 @@ class Component extends DCLogic {
       }),
       map: h(React.Fragment, null,
         drawn(svg),
-        h('div', { style: { position: 'absolute', left: 0, top: 0, width: 1440, height: 900 } }, above)
+        h('div', { 'data-own': 'frame', style: { position: 'absolute', left: 0, top: 0, width: 1440, height: 900 } }, above)
       ),
       panel: isForm ? formPanel : h(K.Panel, {
         bodyId: 'map-panel-body',

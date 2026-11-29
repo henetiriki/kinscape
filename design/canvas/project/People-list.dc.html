@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@400;500&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <style>body{margin:0}</style>
 </helmet>
-<div style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--surface-2); font-family: var(--font-body); color: var(--ink)">
+<div data-own="frame" style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--surface-2); font-family: var(--font-body); color: var(--ink)">
 
   <x-import component-from-global-scope="KinScape.ColumnLayout" column="list" header="{{header}}">
 
@@ -29,12 +29,12 @@
       </div>
 
       <sc-if value="{{showFilter}}" hint-placeholder-val="{{ true }}">
-        <div style="width: 480px"><x-import component-from-global-scope="KinScape.TextField" type="search" label="Find a person" helper="Matches given names, surnames, maiden names and spelling variants." shortcut="/" value="{{query}}" on-change="{{onQuery}}" disabled="{{filterOff}}"></x-import></div>
+        <div style="width: var(--layout-people-filter)"><x-import component-from-global-scope="KinScape.TextField" type="search" label="Find a person" helper="Matches given names, surnames, maiden names and spelling variants." shortcut="/" value="{{query}}" on-change="{{onQuery}}" disabled="{{filterOff}}"></x-import></div>
       </sc-if>
 
       <sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
         <section aria-label="People, by surname" style="background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius-panel); overflow: hidden">
-          <div aria-hidden="true" style="display: grid; grid-template-columns: minmax(0, 1fr) 200px 72px max-content; gap: var(--space-gap-m); padding: var(--space-inset-s) var(--space-inset-l); text-transform: uppercase; color: var(--ink-3)">
+          <div aria-hidden="true" data-own="shape" style="display: grid; grid-template-columns: minmax(0, 1fr) 200px 72px max-content; gap: var(--space-gap-m); padding: var(--space-inset-s) var(--space-inset-l); text-transform: uppercase; color: var(--ink-3)">
             <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Name</x-import>
             <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Dates</x-import>
             <span></span>
@@ -51,7 +51,7 @@
       </sc-if>
 
       <sc-if value="{{showNoMatch}}" hint-placeholder-val="{{ false }}">
-        <div style="width: 420px; align-self: flex-start"><x-import component-from-global-scope="KinScape.NoticeCard" icon="search" title="{{noMatchTitle}}" actions="{{noMatchActions}}">Check the spelling, or add them with Add a person.</x-import></div>
+        <div style="width: var(--layout-people-no-match); align-self: flex-start"><x-import component-from-global-scope="KinScape.NoticeCard" icon="search" title="{{noMatchTitle}}" actions="{{noMatchActions}}">Check the spelling, or add them with Add a person.</x-import></div>
       </sc-if>
 
       <sc-if value="{{showEmpty}}" hint-placeholder-val="{{ false }}">
@@ -59,7 +59,7 @@
       </sc-if>
 
       <sc-if value="{{showFailed}}" hint-placeholder-val="{{ false }}">
-        <div style="display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-gap-m); width: 560px">
+        <div style="display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-gap-m); width: var(--layout-people-failed)">
           <x-import component-from-global-scope="KinScape.Alert" tone="error" title="People didn't load">Check your connection, then try again. Nothing in your Tree has changed.</x-import>
           <x-import component-from-global-scope="KinScape.Button" variant="secondary" on-click="{{retry}}">Try again</x-import>
         </div>

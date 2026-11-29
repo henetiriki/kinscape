@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@400;500&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <style>body{margin:0}</style>
 </helmet>
-<div style="width: 1440px; height: 900px; position: relative; overflow: hidden; contain: layout; background: var(--surface-2); font-family: var(--font-body); color: var(--ink)">
+<div data-own="frame" style="width: 1440px; height: 900px; position: relative; overflow: hidden; contain: layout; background: var(--surface-2); font-family: var(--font-body); color: var(--ink)">
 
   <x-import component-from-global-scope="KinScape.ColumnLayout" column="form" header="{{header}}" actions="{{actions}}">
 
@@ -29,12 +29,12 @@
       </div>
 
       <sc-if value="{{showSummary}}" hint-placeholder-val="{{ false }}">
-        <div style="width: 640px"><x-import component-from-global-scope="KinScape.Alert" tone="error" title="{{summaryTitle}}">Nothing was saved. Each problem is marked at its field.</x-import></div>
+        <div style="width: var(--layout-person-alert)"><x-import component-from-global-scope="KinScape.Alert" tone="error" title="{{summaryTitle}}">Nothing was saved. Each problem is marked at its field.</x-import></div>
       </sc-if>
 
       <sc-if value="{{showConflict}}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; align-items: center; gap: var(--space-gap-s)">
-          <div style="width: 640px"><x-import component-from-global-scope="KinScape.Alert" tone="error" title="This person changed while you were editing">Nothing was saved. Reload to see the latest version, then make your changes again.</x-import></div>
+          <div style="width: var(--layout-person-alert)"><x-import component-from-global-scope="KinScape.Alert" tone="error" title="This person changed while you were editing">Nothing was saved. Reload to see the latest version, then make your changes again.</x-import></div>
           <x-import component-from-global-scope="KinScape.Button" variant="secondary" on-click="{{reload}}">Reload</x-import>
         </div>
       </sc-if>
@@ -79,7 +79,7 @@
   </sc-if>
 
   <sc-if value="{{showToast}}" hint-placeholder-val="{{ false }}">
-    <div style="position: absolute; left: 50%; bottom: 88px; transform: translateX(-50%); z-index: var(--z-action-bar)"><x-import component-from-global-scope="KinScape.Toast" tone="{{toast.tone}}" action="{{toast.action}}" on-action="{{toast.onAction}}" on-dismiss="{{toast.onDismiss}}">{{toast.text}}</x-import></div>
+    <div style="position: absolute; left: 50%; bottom: calc(var(--layout-action-bar) + var(--space-inset-m)); transform: translateX(-50%); z-index: var(--z-action-bar)"><x-import component-from-global-scope="KinScape.Toast" tone="{{toast.tone}}" action="{{toast.action}}" on-action="{{toast.onAction}}" on-dismiss="{{toast.onDismiss}}">{{toast.text}}</x-import></div>
   </sc-if>
 </div>
 </x-dc>

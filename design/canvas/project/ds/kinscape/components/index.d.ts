@@ -47,7 +47,8 @@ export type ControlState = 'active' | 'focus' | 'hover';
 export type FilledIconName = keyof typeof MARKS;
 export type Heading = 'display' | 'h1' | 'h2' | 'h3';
 export type IconName = keyof typeof PATHS;
-export type IconSize = 14 | 16 | 18 | 20 | 24 | 28;
+/** An icon step: `size.icon-s`, `-m` and `-l`, the line heights of 16, 20 and 24px at a 16px root. */
+export type IconSize = 'l' | 'm' | 's';
 /** What a kit link renders: a plain anchor, or a component that takes the anchor props. */
 export type LinkComponent = 'a' | ComponentType<{
     href: string;
@@ -55,6 +56,8 @@ export type LinkComponent = 'a' | ComponentType<{
 export type Other = 'body' | 'caption' | 'chip' | 'chipOff' | 'control' | 'controlSmall' | 'credits' | 'label' | 'link' | 'linkSmall' | 'mono' | 'monoCaption' | 'monoTitle' | 'overline' | 'small' | 'title';
 export type SurfaceLevel = 'floating' | 'modal' | 'raised' | 'sheet';
 export type Tone = 'error' | 'info' | 'warning';
+/** A Wordmark step: `size.wordmark-s`, `-m` and `-l`. */
+export type WordmarkSize = 'l' | 'm' | 's';
 
 /** The `column` values of `ColumnLayout`, in the order of its card. */
 declare const COLUMNS: readonly ["list", "detail", "form", "notice", "phone-notice"];
@@ -1137,7 +1140,7 @@ declare const MARKS: {
     success: string;
     warning: string;
 };
-/** A decorative icon (18px unless sized) in the current colour; the words beside it carry the meaning. */
+/** A decorative icon (20px unless sized) in the current colour; the words beside it carry the meaning. */
 export declare const Icon: ({ name, size, }: {
     name: IconName;
     size?: IconSize;
@@ -1174,18 +1177,13 @@ type Props = {
 export declare const Text: ({ as, tone, variant, ...rest }: Props) => import("react").JSX.Element;
 export type TextProps = Parameters<typeof Text>[0];
 
-declare const NAME: {
-    readonly 32: "h3";
-    readonly 36: "h3";
-    readonly 44: "h2";
-};
 /**
  * The icon and "KinScape" in Bricolage 700; `iconOnly` drops the name and names the icon instead.
- * Beside the name the icon is decoration. It is not a link.
+ * Beside the name the icon is decoration. It is not a link. `app/icon0.svg` clips its own corner.
  */
 export declare const Wordmark: ({ iconOnly, size, }: {
     iconOnly?: boolean;
-    size?: keyof typeof NAME;
+    size?: WordmarkSize;
 }) => import("react").JSX.Element;
 export type WordmarkProps = Parameters<typeof Wordmark>[0];
 
@@ -1353,8 +1351,7 @@ type ModalArgs = {
 /** A modal on a native `<dialog>`: the browser handles Esc, the inert page and focus return. */
 export declare const Modal: ({ children, onClose, open, ...rest }: ModalArgs) => import("react").JSX.Element;
 /** The round 44 × 44 Close button that ends every Dialog and Sheet head. */
-declare const ModalClose: ({ iconSize, onClick, }: {
-    iconSize: 18 | 20;
+declare const ModalClose: ({ onClick, }: {
     /** No board passes it: a board only draws the head. */
     onClick?: () => void;
 }) => import("react").JSX.Element;

@@ -11,6 +11,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 
+import type { BoardStyle } from '#ks/lib/design/types.ts';
 import type {
   CanvasExport,
   CanvasSnapshot,
@@ -18,6 +19,7 @@ import type {
   RootHelpers,
   StyleHelpers,
   StyleSelector,
+  ValueHelpers,
 } from '#ks/scripts/types.ts';
 
 export const BOARD_DIR = 'design/canvas/project';
@@ -540,6 +542,116 @@ document.currentScript.component = typeof Component === 'undefined' ? undefined 
   ).kinscapeWalk(template, component.renderVals());
 };
 
+type Recorded = { records: BoardStyle[]; restore: () => void };
+
+/**
+ * Runs in the page, before `fillTemplate`: records the style of each `React.createElement` call
+ * that the board's `renderVals()` makes, and each `[style]` element and `<style>` block in the
+ * HTML of a `drawn()` string. `boardStyles` puts `createElement` back. A board with no React
+ * records nothing. Uses nothing from the module, as `fillTemplate`.
+ */
+export const recordBoardStyles = (): void => {
+  const records: BoardStyle[] = [];
+  // Wraps `createElement` and returns the call that puts it back.
+  const wrap = (react: ReactWindow['React']): (() => void) => {
+    const original = react.createElement;
+
+    react.createElement = (type, props, ...children) => {
+      const { dangerouslySetInnerHTML, style, ...rest } = (props ??
+        {}) as Scope;
+      const html = (dangerouslySetInnerHTML as { __html?: unknown } | undefined)
+        ?.__html;
+
+      if (style && typeof style === 'object') {
+        records.push({
+          own: rest['data-own'] as string | undefined,
+          style: style as Record<string, number | string>,
+          tag: typeof type === 'string' ? type : 'component',
+        });
+      }
+
+      if (typeof html === 'string') {
+        const box = document.createElement('template');
+
+        box.innerHTML = html;
+
+        for (const element of box.content.querySelectorAll('[style], style')) {
+          records.push(
+            element.localName === 'style'
+              ? { style: String(element.textContent), tag: 'style' }
+              : {
+                  own: element.getAttribute('data-own') ?? undefined,
+                  style: String(element.getAttribute('style')),
+                  tag: element.localName,
+                }
+          );
+        }
+      }
+
+      return original.call(react, type, props, ...children);
+    };
+
+    return () => {
+      react.createElement = original;
+    };
+  };
+  const react = (window as unknown as Partial<ReactWindow>).React;
+
+  Object.assign(window, {
+    kinscapeRecorded: {
+      records,
+      restore: react ? wrap(react) : () => undefined,
+    },
+  });
+};
+
+/**
+ * Runs in the page, after `fillTemplate` and before `mountImports`: puts `createElement` back and
+ * returns each style that the board writes. These are the records of `recordBoardStyles`, each
+ * `[style]` element and each `<style>` block except the bundle's. A component has not rendered yet.
+ */
+export const boardStyles = (): BoardStyle[] => {
+  const { records, restore } = (
+    window as unknown as { kinscapeRecorded: Recorded }
+  ).kinscapeRecorded;
+
+  restore();
+
+  return [
+    ...records,
+    ...Array.from(document.querySelectorAll('[style]'), element => ({
+      own: element.getAttribute('data-own') ?? undefined,
+      style: String(element.getAttribute('style')),
+      tag: element.localName,
+    })),
+    ...Array.from(
+      document.querySelectorAll('style:not([data-bundle])'),
+      element => ({ style: String(element.textContent), tag: 'style' })
+    ),
+  ];
+};
+
+/**
+ * Runs in the page, before `pageHtml`: puts `kinscapeValues` on `window`. Its `substitute` writes
+ * each `var(--name)` of a text as the value that `:root` holds. Uses nothing from the module.
+ */
+export const defineValueHelpers = (): void => {
+  const substitute: ValueHelpers['substitute'] = text =>
+    text.replace(/var\((--[\w-]+)\)/g, (_match, name: string) => {
+      const value = getComputedStyle(document.documentElement)
+        .getPropertyValue(name)
+        .trim();
+
+      if (value === '') {
+        throw new Error(`${name} has no value on :root`);
+      }
+
+      return value;
+    });
+
+  Object.assign(window, { kinscapeValues: { substitute } });
+};
+
 /**
  * Runs in the page: the filled board as a snapshot, with scripts, links and `<x-dc>` gone,
  * `calc()` resolved and `fonts.css` loaded. Uses nothing from the module, as `fillTemplate`.
@@ -565,24 +677,18 @@ export const pageHtml = (): string => {
   }
 
   // Each `var(--name)` becomes the root's value, then `calc()` below resolves what is left.
+  const { substitute } = (window as unknown as { kinscapeValues: ValueHelpers })
+    .kinscapeValues;
+
   for (const element of document.querySelectorAll('[style*="var("]')) {
     element.setAttribute(
       'style',
-      String(element.getAttribute('style')).replace(
-        /var\((--[\w-]+)\)/g,
-        (_match, name: string) => {
-          const value = getComputedStyle(document.documentElement)
-            .getPropertyValue(name)
-            .trim();
-
-          if (value === '') {
-            throw new Error(`${name} has no value on :root`);
-          }
-
-          return value;
-        }
-      )
+      substitute(String(element.getAttribute('style')))
     );
+  }
+
+  for (const block of document.querySelectorAll('style:not([data-root])')) {
+    block.textContent = substitute(String(block.textContent));
   }
 
   // A control's wrapper goes; the one with a `style` places its slot, so it stays as a box.
@@ -1107,7 +1213,7 @@ type RenderContext = {
 const renderSnapshot = async (
   snapshot: CanvasSnapshot,
   { canvas, deps, links, root, tokenList, urls }: RenderContext
-): Promise<string> => {
+): Promise<{ html: string; styles: BoardStyle[] }> => {
   const board = readFileSync(join(root, BOARD_DIR, snapshot.file), 'utf8');
   const target = join(root, SOURCE_DIR, `${snapshot.name}.html`);
   const rendered = await deps.render(
@@ -1121,10 +1227,13 @@ const renderSnapshot = async (
     tokenList
   );
 
-  return format(finish(rendered, urls.icon, links), {
-    ...(await resolveConfig(target, { editorconfig: true })),
-    filepath: target,
-  });
+  return {
+    html: await format(finish(rendered.html, urls.icon, links), {
+      ...(await resolveConfig(target, { editorconfig: true })),
+      filepath: target,
+    }),
+    styles: rendered.styles,
+  };
 };
 
 /** Writes each output whose bytes differ from the file; returns their names. */
@@ -1144,6 +1253,10 @@ const writeChanged = (root: string, outputs: [string, string][]): string[] => {
 
   return changed;
 };
+
+/** The lines that `seen` does not hold yet; it holds them after. */
+const once = (seen: Set<string>, lines: string[]): string[] =>
+  lines.filter(line => !seen.has(line) && seen.add(line));
 
 /**
  * Exports the named snapshots (all when none are named) from the canvas copy into
@@ -1175,6 +1288,10 @@ export const exportSnapshots = async (
   };
   const outputs: [string, string][] = [];
   const problems: string[] = [];
+  const reported = new Set<string>();
+  // Loaded here: the Playwright specs import this file, and they cannot load the size check's imports.
+  const { boardOwns, boardSizeProblems } =
+    await import('#ks/lib/design/sizes.mts');
 
   for (const snapshot of canvas.snapshots) {
     if (names.length > 0 && !names.includes(snapshot.name)) {
@@ -1185,7 +1302,7 @@ export const exportSnapshots = async (
       throw new Error(`${snapshot.name}: the clip is not inside the viewport`);
     }
 
-    const html = await renderSnapshot(snapshot, {
+    const { html, styles } = await renderSnapshot(snapshot, {
       canvas,
       deps,
       links,
@@ -1194,7 +1311,12 @@ export const exportSnapshots = async (
       urls,
     });
 
+    // A board that two snapshots draw reports each size and `data-own` once.
+    once(reported, boardOwns(snapshot.file, styles)).forEach(line =>
+      deps.log(line)
+    );
     problems.push(
+      ...once(reported, boardSizeProblems(snapshot.file, styles)),
       ...snapshotProblems(html, tokens).map(
         problem => `${snapshot.file} → ${snapshot.name}.html: ${problem}`
       )
@@ -1217,6 +1339,7 @@ if (import.meta.main) {
 
   try {
     const changed = await exportSnapshots('.', process.argv.slice(2), {
+      log: console.log,
       render: async (
         html,
         { clip, name, props = {}, state = {}, viewport },
@@ -1239,12 +1362,15 @@ if (import.meta.main) {
         await page.goto(pathToFileURL(file).href);
 
         let snapshot = '';
+        let styles: BoardStyle[] = [];
 
         try {
           await page.evaluate(defineTemplateHelpers);
           await page.evaluate(defineTemplateFillers);
           await page.evaluate(defineTemplateWalk);
+          await page.evaluate(recordBoardStyles);
           await page.evaluate(fillTemplate, { props, state });
+          styles = await page.evaluate(boardStyles);
           await page.evaluate(defineBuilder);
           await page.evaluate(mountImports);
           await page.evaluate(defineStyleHelpers);
@@ -1252,6 +1378,7 @@ if (import.meta.main) {
           await page.evaluate(inlinePseudoStyles, tokens);
           await page.evaluate(inlineStyles, tokens);
           await page.evaluate(measureTranslates);
+          await page.evaluate(defineValueHelpers);
 
           if (clip) {
             await page.evaluate(clipPage, { clip, viewport });
@@ -1270,7 +1397,7 @@ if (import.meta.main) {
           throw new Error(`${name}: ${errors.join('; ')}`);
         }
 
-        return snapshot;
+        return { html: snapshot, styles };
       },
     });
 

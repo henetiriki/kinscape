@@ -1,3 +1,5 @@
+import type { BoardStyle } from '@ks/lib/design/types.ts';
+
 /** A route file under `app/` and the URL path it serves. */
 export type AppRoute = { file: string; path: string };
 
@@ -41,15 +43,17 @@ export type Denial = {
 };
 
 export type DesignExportDeps = {
+  /** Prints one line, for example each `data-own` element. */
+  log: (line: string) => void;
   /**
-   * Loads the prepared board in Chromium, fills its template and returns the page's HTML.
-   * `tokens` holds each token colour as `r,g,b`.
+   * Loads the prepared board in Chromium, fills its template and returns the page's HTML with
+   * the styles that the board writes. `tokens` holds each token colour as `r,g,b`.
    */
   render: (
     html: string,
     snapshot: CanvasSnapshot,
     tokens: string[]
-  ) => Promise<string>;
+  ) => Promise<{ html: string; styles: BoardStyle[] }>;
 };
 
 /** The parts of `design-system.json` that `design-system-publish.mts` writes; other keys pass through. */
@@ -173,3 +177,6 @@ export type Transcript = {
   tools: Record<string, number>;
   turns: number | undefined;
 };
+
+/** The helper that `defineValueHelpers` in `design-export.mts` puts on `window` for `pageHtml`. */
+export type ValueHelpers = { substitute: (text: string) => string };

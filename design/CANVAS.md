@@ -109,9 +109,10 @@ A local session, or a subagent it starts, follows this brief for each board that
 
 ### Rules for the drawing
 
-The exporter checks each rule except the `<sc-for>` rule, which the HTML parser sets. If this list differs from `scripts/design-export.mts`, the code wins.
+The exporter checks each rule except the `<sc-for>` rule, which the HTML parser sets.
 
-- Write `var(--token)` only in an inline `style=""` attribute, never in a `<style>` block.
+- Write each size as `var(--token)` with a purpose name, in a `style=""` attribute or a `<style>` block.
+- Mark a one-off size with `data-own="<reason>"`: `shape`, `nudge`, `drawing` or `frame`.
 - Use no CSS function that the colour check cannot read, such as `inset()`, `rect()` or `clamp()`.
 - Add no `<script>` except the board's own `data-dc-script` and the canvas tags. Use no `http(s)` load and no CSS escape.
 - Put no `<sc-for>` in a `<table>`, `<tbody>` or `<tr>`. The HTML parser moves it out of the table.
@@ -122,7 +123,7 @@ Also follow these rules:
 
 - Mount `KinScape.MapLayout` in a map board.
 - Read the README of a component in `design/canvas/project/ds/kinscape/components/` before you use it.
-- Use only design-system components and tokens, and synthetic data.
+- Use only design-system components, and synthetic data.
 - Follow `design/DESIGN.md`, `design/topics/foundations.md` and `design/topics/feedback.md` for spacing, 44px targets, error placement and sentence case.
 - Draw a part with no component on the Drafts page ([`COMPONENTS.md`](COMPONENTS.md#a-component-that-is-not-built)).
 - Put each screen board on the canvas page of the other boards of its screen, or on Drafts.
@@ -131,7 +132,7 @@ In the PR body, list these:
 
 - the board files and the layout;
 - each hand-drawn part, with its states;
-- each value that has no token, so that the build Spec decides a token.
+- each `data-own` element, with its reason.
 
 ### Records of a new board
 

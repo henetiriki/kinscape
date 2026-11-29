@@ -22,6 +22,7 @@ Follow these rules:
 - If the real component draws differently from the board, do not swap that part. Raise a Bug that names the board and the difference. The Bug does not block the other swaps.
 - Fix the component first. Then swap it.
 - Never change a component to make it mount on a board or to make a check pass.
+- Write each size on a board as `var(--token)`. Mark a one-off size with `data-own="<reason>"`.
 
 Paste this prompt into a local session:
 
@@ -36,5 +37,6 @@ For each board, swap it only if npm run design:export passes.
 If a swap fails the export, keep the old board.
 Do not compare pixels. The tech lead compares the JPGs after the workflow run.
 Leave the other boards alone.
+Write each size as var(--token). Mark a one-off size with data-own="<reason>".
 Report each error with its board name.
 ```

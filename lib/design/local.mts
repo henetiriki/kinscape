@@ -2,7 +2,7 @@
 
 import type { LiteralProblem, LocalValue } from '#ks/lib/design/types.ts';
 
-export const REASONS = ['shape', 'nudge', 'drawing'] as const;
+export const REASONS = ['shape', 'nudge', 'drawing', 'frame'] as const;
 
 /** True if `reason` is on the list. */
 export const isListed = (reason: string): boolean =>

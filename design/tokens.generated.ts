@@ -350,6 +350,7 @@ export const motionMs = {
 
 export const layout = {
   "popup-width": "304px",
+  "legend-swatch": "14px",
   "phone-sample": "358px",
   "credits-width": "300px",
   "sources-layer": "170px",
@@ -415,6 +416,7 @@ export const layout = {
 
 export const layoutPx = {
   "popup-width": 304,
+  "legend-swatch": 14,
   "phone-sample": 358,
   "credits-width": 300,
   "sources-layer": 170,

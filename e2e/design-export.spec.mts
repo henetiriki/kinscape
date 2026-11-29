@@ -8,14 +8,18 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import type * as samples from '#ks/lib/design/samples.mts';
+import type * as sizes from '#ks/lib/design/sizes.mts';
+import type { BoardStyle } from '#ks/lib/design/types.ts';
 
 import {
+  boardStyles,
   defineBuilder,
   defineRootHelpers,
   defineStyleHelpers,
   defineTemplateFillers,
   defineTemplateHelpers,
   defineTemplateWalk,
+  defineValueHelpers,
   designSystem,
   fillTemplate,
   inlinePseudoStyles,
@@ -23,6 +27,7 @@ import {
   mountImports,
   pageHtml,
   prepare,
+  recordBoardStyles,
   snapshotProblems,
   tokenColours,
 } from '#ks/scripts/design-export.mts';
@@ -35,6 +40,9 @@ const { CONTESTED_COUNT, CONTESTED_YEARS, EPOCHS, MAP_DATE, TODAY } =
   createRequire(import.meta.url)(
     '#ks/lib/design/samples.mts'
   ) as typeof samples;
+const { boardSizeProblems } = createRequire(import.meta.url)(
+  '#ks/lib/design/sizes.mts'
+) as typeof sizes;
 const url = (path: string) => pathToFileURL(join(root, path)).href;
 
 /** A canvas board: `body` is its template and `vals` is what its script returns. */
@@ -65,8 +73,11 @@ const tokens = tokenColours(
   readFileSync(join(root, 'design/kinscape.tokens.json'), 'utf8')
 );
 
-/** The snapshot of a board, made by the steps of the exporter. */
-const exportBoard = async (page: Page, board: string): Promise<string> => {
+/** The snapshot of a board, made by the steps of the exporter, and the styles that the board writes. */
+const exportWithStyles = async (
+  page: Page,
+  board: string
+): Promise<{ html: string; styles: BoardStyle[] }> => {
   const dir = mkdtempSync(join(tmpdir(), 'design-export-e2e-'));
 
   try {
@@ -85,19 +96,27 @@ const exportBoard = async (page: Page, board: string): Promise<string> => {
     await page.evaluate(defineTemplateHelpers);
     await page.evaluate(defineTemplateFillers);
     await page.evaluate(defineTemplateWalk);
+    await page.evaluate(recordBoardStyles);
     await page.evaluate(fillTemplate, { props: {}, state: {} });
+
+    const styles = await page.evaluate(boardStyles);
+
     await page.evaluate(defineBuilder);
     await page.evaluate(mountImports);
     await page.evaluate(defineStyleHelpers);
     await page.evaluate(defineRootHelpers);
     await page.evaluate(inlinePseudoStyles, [...tokens]);
     await page.evaluate(inlineStyles, [...tokens]);
+    await page.evaluate(defineValueHelpers);
 
-    return await page.evaluate(pageHtml);
+    return { html: await page.evaluate(pageHtml), styles };
   } finally {
     rmSync(dir, { force: true, recursive: true });
   }
 };
+
+const exportBoard = async (page: Page, board: string): Promise<string> =>
+  (await exportWithStyles(page, board)).html;
 
 test('exports a board that uses <x-import> and var() as rendered HTML with written-out values', async ({
   page,
@@ -192,4 +211,35 @@ test('exports a board that mounts the Legend', async ({ page }) => {
   expect(snapshotProblems(snapshot, tokens)).toEqual([]);
   expect(snapshot).toContain('Contested claim');
   expect(snapshot).toContain('rgba(139, 74, 28, 0.34)');
+});
+
+// SC.15: the exporter reads a size that a board script writes into a style object.
+test('reads a literal size that the script of a board writes', async ({
+  page,
+}) => {
+  const { styles } = await exportWithStyles(
+    page,
+    board(
+      '<x-import component-from-global-scope="KinScape.Legend"></x-import>',
+      "{ slot: window.React.createElement('div', { style: { gap: '6px' } }) }"
+    )
+  );
+
+  expect(boardSizeProblems('T.dc.html', styles)).toEqual([
+    'T.dc.html: div style="gap: 6px": gap 6px is not a token',
+  ]);
+});
+
+test('does not read the inline sizes of a component, an SVG attribute or a frame', async ({
+  page,
+}) => {
+  const { styles } = await exportWithStyles(
+    page,
+    board(
+      '<div data-own="frame" style="width: 1440px"><svg width="20" height="20"><path d="M0 0" stroke-width="3.5"></path></svg><x-import component-from-global-scope="KinScape.Legend"></x-import></div>',
+      '{}'
+    )
+  );
+
+  expect(boardSizeProblems('T.dc.html', styles)).toEqual([]);
 });

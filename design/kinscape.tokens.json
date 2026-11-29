@@ -1962,6 +1962,14 @@
       },
       "$description": "Width of the Popup."
     },
+    "legend-swatch": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "Side of a layer swatch in the style sheet legend."
+    },
     "phone-sample": {
       "$type": "dimension",
       "$value": {

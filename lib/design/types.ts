@@ -1,3 +1,10 @@
+/** One style that a board writes: an element's `style` (text, or an object of `h()`), or a `<style>` block (text). `own` is its `data-own` reason. */
+export type BoardStyle = {
+  own?: string;
+  style: Record<string, number | string> | string;
+  tag: string;
+};
+
 /** What a control's design system card shows (Spec #450). */
 export type Card = {
   /** The CSS width of each state's box, for a control that fills its parent. A state has no box of its own. */

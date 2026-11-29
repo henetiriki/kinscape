@@ -5,8 +5,8 @@ import { localProblems, localValues, REASONS } from '@ks/lib/design/local.mts';
 const lines = (...rows: string[]) => `.a {\n${rows.join('\n')}\n}\n`;
 
 describe('REASONS', () => {
-  it('lists shape, nudge and drawing', () => {
-    expect(REASONS).toEqual(['shape', 'nudge', 'drawing']);
+  it('lists shape, nudge, drawing and frame', () => {
+    expect(REASONS).toEqual(['shape', 'nudge', 'drawing', 'frame']);
   });
 });
 
@@ -43,7 +43,7 @@ describe('localProblems', () => {
     expect(localProblems(lines('  --a: 1px; /* local: misc */'))).toEqual([
       {
         line: 2,
-        text: 'The local: reason "misc" is not listed: use shape, nudge or drawing',
+        text: 'The local: reason "misc" is not listed: use shape, nudge, drawing or frame',
       },
     ]);
   });

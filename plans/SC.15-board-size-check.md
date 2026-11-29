@@ -131,3 +131,10 @@ The three focus rules take `--focus-width` and `--focus-offset`. Each kept shado
 - The `app/screens/` frames and the SC.2 list: #1210.
 
 ## Deviations
+
+- Big: The build does not do steps 3 to 5 and 7. They need a local session with the canvas. Each board still has literal sizes, so `npm run design:export` fails on the boards until that session edits them. Acceptance checks 10 and 14 to 16 are open.
+- `BoardStyle` has no `selector`. `boardSizeProblems` reads the selector of each rule in a `<style>` block.
+- `boardOwns` in `lib/design/sizes.mts` makes the `data-own` log lines.
+- `exportSnapshots` loads `sizes.mts` with `import()`, and the e2e spec with `createRequire`. A static import makes the other Playwright specs fail to load `css.mts`.
+- `scripts/doc-links.mts` loses the `tokens.md` and `architecture.md` cycle entry. The trim of "The rule is the 'Tokens are the one source' row" removed that link (D9).
+- The `data-own` log line is `<board>: <tag> style="<first 60 characters>": data-own="<reason>"`.

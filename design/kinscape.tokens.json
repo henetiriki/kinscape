@@ -1651,11 +1651,19 @@
       "$description": "Small control: line, inset 2xs and border.",
       "$extensions": {
         "kinscape": {
-          "control": {
-            "line": "{type.control-small.line}",
-            "inset": "{space.inset.2xs}",
-            "border": "{border.hairline}"
-          }
+          "sum": [
+            {
+              "token": "{type.control-small.line}"
+            },
+            {
+              "token": "{space.inset.2xs}",
+              "times": 2
+            },
+            {
+              "token": "{border.hairline}",
+              "times": 2
+            }
+          ]
         }
       }
     },
@@ -1668,11 +1676,19 @@
       "$description": "Medium control: line, inset xs and border.",
       "$extensions": {
         "kinscape": {
-          "control": {
-            "line": "{type.control.line}",
-            "inset": "{space.inset.xs}",
-            "border": "{border.hairline}"
-          }
+          "sum": [
+            {
+              "token": "{type.control.line}"
+            },
+            {
+              "token": "{space.inset.xs}",
+              "times": 2
+            },
+            {
+              "token": "{border.hairline}",
+              "times": 2
+            }
+          ]
         }
       }
     },
@@ -1685,11 +1701,19 @@
       "$description": "Large control: line, inset s and border.",
       "$extensions": {
         "kinscape": {
-          "control": {
-            "line": "{type.control.line}",
-            "inset": "{space.inset.s}",
-            "border": "{border.hairline}"
-          }
+          "sum": [
+            {
+              "token": "{type.control.line}"
+            },
+            {
+              "token": "{space.inset.s}",
+              "times": 2
+            },
+            {
+              "token": "{border.hairline}",
+              "times": 2
+            }
+          ]
         }
       }
     },
@@ -1844,18 +1868,12 @@
     },
     "gutter": {
       "$type": "dimension",
-      "$value": {
-        "value": 24,
-        "unit": "px"
-      },
+      "$value": "{scale.space.500}",
       "$description": "Edge gap around floating elements on desktop."
     },
     "gutter-phone": {
       "$type": "dimension",
-      "$value": {
-        "value": 16,
-        "unit": "px"
-      },
+      "$value": "{scale.space.400}",
       "$description": "Edge gap around floating elements on a phone."
     },
     "icon-s": {
@@ -2187,42 +2205,77 @@
     "dock-left": {
       "$type": "dimension",
       "$value": {
-        "value": 368,
-        "unit": "px"
+        "unit": "px",
+        "value": 368
       },
-      "$description": "Left edge of the dock, the free map area and the credits: the right edge of the Layers and Filters panel plus a gap."
+      "$description": "Left edge of the dock, the free map area and the credits: the right edge of the Layers and Filters panel plus a gap.",
+      "$extensions": {
+        "kinscape": {
+          "sum": [
+            {
+              "token": "{size.gutter}",
+              "times": 2
+            },
+            {
+              "token": "{size.panel}"
+            }
+          ]
+        }
+      }
     },
     "search-top": {
       "$type": "dimension",
-      "$value": {
-        "value": 20,
-        "unit": "px"
-      },
+      "$value": "{size.gutter}",
       "$description": "Top edge of the map search bar."
     },
     "account-top": {
       "$type": "dimension",
-      "$value": {
-        "value": 24,
-        "unit": "px"
-      },
+      "$value": "{size.gutter}",
       "$description": "Top edge of the Account button on the map."
     },
     "furniture-top": {
       "$type": "dimension",
       "$value": {
-        "value": 88,
-        "unit": "px"
+        "unit": "px",
+        "value": 90
       },
-      "$description": "Top edge of the zoom controls, the panel and the free map area."
+      "$description": "Top edge of the zoom controls, the panel and the free map area.",
+      "$extensions": {
+        "kinscape": {
+          "sum": [
+            {
+              "token": "{layout.search-top}"
+            },
+            {
+              "token": "{size.search}"
+            },
+            {
+              "token": "{space.gap.m}"
+            }
+          ]
+        }
+      }
     },
     "furniture-bottom": {
       "$type": "dimension",
       "$value": {
-        "value": 28,
-        "unit": "px"
+        "unit": "px",
+        "value": 24
       },
-      "$description": "Bottom edge of the panel and the dock."
+      "$description": "Bottom edge of the panel and the dock.",
+      "$extensions": {
+        "kinscape": {
+          "sum": [
+            {
+              "token": "{layout.credits-bottom}",
+              "times": 2
+            },
+            {
+              "token": "{type.credits.line}"
+            }
+          ]
+        }
+      }
     },
     "dock-height": {
       "$type": "dimension",
@@ -2234,10 +2287,7 @@
     },
     "credits-bottom": {
       "$type": "dimension",
-      "$value": {
-        "value": 6,
-        "unit": "px"
-      },
+      "$value": "{scale.space.100}",
       "$description": "Bottom edge of the map credits and of the map scale bar."
     },
     "popup-gap": {
@@ -2391,51 +2441,102 @@
       },
       "banner-top": {
         "$type": "dimension",
-        "$value": {
-          "value": 80,
-          "unit": "px"
-        },
+        "$value": "{layout.phone.layers-top}",
         "$description": "Top edge of a banner Toast on a phone."
       },
       "date-message-bottom": {
         "$type": "dimension",
         "$value": {
-          "value": 164,
-          "unit": "px"
+          "unit": "px",
+          "value": 164
         },
-        "$description": "Bottom edge of the map date message on a phone."
+        "$description": "Bottom edge of the map date message on a phone.",
+        "$extensions": {
+          "kinscape": {
+            "sum": [
+              {
+                "token": "{layout.phone.sheet-collapsed}"
+              },
+              {
+                "token": "{space.gap.s}"
+              }
+            ]
+          }
+        }
       },
       "pill-top": {
         "$type": "dimension",
-        "$value": {
-          "value": 16,
-          "unit": "px"
-        },
+        "$value": "{size.gutter-phone}",
         "$description": "Top edge of the search bar on a phone."
       },
       "layers-top": {
         "$type": "dimension",
         "$value": {
-          "value": 80,
-          "unit": "px"
+          "unit": "px",
+          "value": 82
         },
-        "$description": "Top edge of the Layers button on a phone."
+        "$description": "Top edge of the Layers button on a phone.",
+        "$extensions": {
+          "kinscape": {
+            "sum": [
+              {
+                "token": "{layout.phone.pill-top}"
+              },
+              {
+                "token": "{size.search}"
+              },
+              {
+                "token": "{space.gap.m}"
+              }
+            ]
+          }
+        }
       },
       "sheet-top": {
         "$type": "dimension",
         "$value": {
-          "value": 76,
-          "unit": "px"
+          "unit": "px",
+          "value": 78
         },
-        "$description": "Top edge of the panel bottom sheet when expanded on a phone."
+        "$description": "Top edge of the panel bottom sheet when expanded on a phone.",
+        "$extensions": {
+          "kinscape": {
+            "sum": [
+              {
+                "token": "{layout.phone.pill-top}"
+              },
+              {
+                "token": "{size.search}"
+              },
+              {
+                "token": "{space.gap.s}"
+              }
+            ]
+          }
+        }
       },
       "overlay-top": {
         "$type": "dimension",
         "$value": {
-          "value": 144,
-          "unit": "px"
+          "unit": "px",
+          "value": 148
         },
-        "$description": "Top edge of the free map area on a phone."
+        "$description": "Top edge of the free map area on a phone.",
+        "$extensions": {
+          "kinscape": {
+            "sum": [
+              {
+                "token": "{layout.phone.layers-top}"
+              },
+              {
+                "token": "{size.field-l}"
+              },
+              {
+                "token": "{space.gap.m}"
+              }
+            ]
+          }
+        }
       },
       "sheet-collapsed": {
         "$type": "dimension",

@@ -48,15 +48,17 @@ The settings of a group are in `$extensions.kinscape`: `mode`, `unit` and these 
 - **explicit:** `values`.
 - **derived:** `from` (a step group), `ratio`, `round`.
 
-A step name is a 100-based number. Grid, hybrid and explicit mode start at 100. In ratio mode, the base is 400. A name below 100 fails. A hybrid ratio part starts at the last grid step.
+A step name is a 100-based number. Grid, hybrid and explicit mode start at 100. In ratio mode, the base is 400. A hybrid ratio part starts at the last grid step.
 
 A role takes a breakpoint step in `$extensions.kinscape.breakpoints.<name>`. `npm run tokens` writes a marked `@media` block.
 
-Step n is base × ratioⁿ, rounded to the nearest multiple of the rounding unit, and at least `min`. A halfway value rounds to the larger multiple.
+Step n is base × ratioⁿ, rounded to the nearest multiple of the rounding unit, and at least `min`.
 
 ## Names
 
 A component uses a purpose name. A purpose name refers to a `scale` step: `space.inset.m` refers to `{scale.space.400}`.
+
+A sum token holds `$extensions.kinscape.sum`, a list of `{ token, times }`. `npm run tokens` writes its `calc()` and its px `$value` at a 16px root.
 
 The property sets the spacing role:
 
@@ -70,7 +72,7 @@ If no name fits, make the size a [local value](#the-size-check). Only a `layout`
 
 ## Units
 
-Text, line heights and spacing use rem. So do the `size` tokens `icon-*`, `wordmark-*` and `hatch-period-s`. Other kinds use px. A rem group keeps px inputs. The checks compare px: `16px` equals `1rem`.
+Text, line heights and spacing use rem. So do the `size` tokens `icon-*`, `wordmark-*`, `hatch-period-s`, `gutter` and `gutter-phone`. Other kinds use px. A rem group keeps px inputs. The checks compare px: `16px` equals `1rem`.
 
 `e2e/large-text.spec.ts` opens each screen at 200% text. `lib/design/large-text.json` lists the failures. A new failure fails. So does a passing entry.
 
@@ -80,7 +82,6 @@ Text, line heights and spacing use rem. So do the `size` tokens `icon-*`, `wordm
 
 - **Use a query.** Put `/* breakpoint: phone */` before the `{`. `npm run tokens` writes the condition.
 - **Change a width.** Edit the token. Then run `npm run tokens`.
-- **Add a query.** Add it to `queries`.
 
 `breakpoints.test.ts` fails on an unmarked width or height `@media`, an unknown marker or a stale condition. It also fails a width or height in a media query string of a `.ts` or `.tsx` file outside tests.
 
@@ -101,7 +102,6 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
   - `app/screens/map-pin-count/MapPinCountScreen.tsx`
 - **JavaScript that needs a number.**
   - `app/components/foundation/usePhone.ts`
-  - `app/components/layout/MapLayout.tsx`
   - `app/components/feedback/Toast.tsx`
   - `features/map/components/DateDock.tsx`
 - **Scripts that build files.**
@@ -129,8 +129,6 @@ A size passes in these cases:
 - It equals a token of its property's group: `border` for a border width, `map` for an opacity, `motion` for a transform length.
 - Its line is a local value with a listed reason.
 - It is on `lib/design/off-token-sizes.json`.
-
-Any other size fails the test.
 
 A JSX size prop is `size`, `iconSize`, `width`, `height` or `widths`, on a component or an outer `<svg>`. It fails on a number, or on a `const` of numbers that its name refers to. A caller names a step: `size='m'`. A drawing size is a CSS `drawing` local value.
 

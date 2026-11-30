@@ -12,7 +12,6 @@ import type { Tree } from '#ks/design/types.ts';
 import type { DtcgTree } from '#ks/lib/design/types.ts';
 
 import { queriesOf } from '#ks/lib/design/breakpoints.mts';
-import { controlCss, controlOf } from '#ks/lib/design/control-sizes.mts';
 import {
   cssName,
   fontStack,
@@ -21,6 +20,7 @@ import {
   systemName,
 } from '#ks/lib/design/css.mts';
 import { cssText, referenceIn, resolvedText } from '#ks/lib/design/dtcg.mts';
+import { sumCss, sumOf } from '#ks/lib/design/sums.mts';
 
 const HEADER =
   '/* Generated from design/kinscape.tokens.json by `npm run tokens`. Do not edit. */';
@@ -43,10 +43,10 @@ const inCss = (token: TransformedToken): boolean =>
 
 const cssValue = (token: TransformedToken): string => {
   const reference = referenceOf(token);
-  const parts = controlOf(token.original);
+  const parts = sumOf(token.original);
 
   if (parts !== undefined) {
-    return controlCss(parts);
+    return sumCss(parts);
   }
 
   if (reference !== undefined && !reference.startsWith('scale.')) {

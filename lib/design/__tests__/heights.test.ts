@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -56,5 +56,36 @@ describe('the height local values', () => {
     'features/map/components/SearchBar.module.css',
   ])('has the divider of %s read --size-divider', file => {
     expect(read(file)).toContain('height: var(--size-divider);');
+  });
+});
+
+// NFR-05 (SC.15.4 item 6): `size.handle-height` is the height of a sheet handle, so its rule or line also sets the width.
+// The grabber sum reads it alone, as a custom property.
+describe('the sheet handle height', () => {
+  const rules = (css: string) => css.match(/[^{}]*\{[^{}]*\}/g) ?? [];
+  const alone = (text: string) =>
+    text.includes('var(--size-handle-height)') &&
+    !text.includes('var(--size-handle)');
+
+  it('is read with --size-handle in each CSS module rule, apart from the grabber sum', () => {
+    const files = globSync('{app,features}/**/*.module.css', { cwd: root });
+
+    expect(files.length).toBeGreaterThan(0);
+    expect(
+      files.filter(file =>
+        rules(read(file)).some(
+          rule => alone(rule) && !rule.includes('--grabber-height:')
+        )
+      )
+    ).toEqual([]);
+  });
+
+  it('is read with --size-handle on each board line', () => {
+    const boards = globSync('design/canvas/project/*.dc.html', { cwd: root });
+
+    expect(boards.length).toBeGreaterThan(0);
+    expect(boards.filter(file => read(file).split('\n').some(alone))).toEqual(
+      []
+    );
   });
 });

@@ -868,12 +868,12 @@ test.describe('at 1440px', () => {
         .getByRole('button', { name: 'Copy chain' })
         .evaluate(node => {
           const range = document.createRange();
-          const label = node.querySelector('span') ?? node;
 
-          range.selectNodeContents(label);
+          // The label is the last child: the icon, if any, comes first.
+          range.selectNodeContents(node.lastChild!);
 
           const text = range.getBoundingClientRect();
-          const line = parseFloat(getComputedStyle(label).lineHeight);
+          const line = parseFloat(getComputedStyle(node).lineHeight);
 
           // The range is the font box. The line box starts half the leading above it.
           return Math.round(

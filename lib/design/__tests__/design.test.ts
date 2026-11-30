@@ -235,7 +235,7 @@ describe('the spacing and control sizes', () => {
     expect(read(OUTPUTS.css)).toContain(`--size-${name}: var(--size-${size});`);
   });
 
-  // SC.15.4 item 2: a height token is a step, a sum or a refer to another token.
+  // NFR-05, NFR-06: each height token refers to a step or another token, or holds a sum.
   it.each([
     ['size', 'checkbox', '{scale.line.300}'],
     ['size', 'handle-height', '{scale.space.100}'],

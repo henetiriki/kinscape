@@ -9,9 +9,12 @@
   width: var(--size-touch);
 }
 
+/* Each button is as tall and wide as the tap target, so it fills the card and its hit area stays inside it. */
 .card button {
   border: 0;
   border-radius: 0;
+  height: var(--size-touch);
+  width: var(--size-touch);
 }
 
 .card button:first-child {
@@ -25,11 +28,4 @@
 /* A focused button draws its ring over its neighbours. */
 .card button:is(:focus-visible, [data-state='focus']) {
   z-index: var(--z-furniture);
-}
-
-/* The buttons are 1px apart, so no 44px hit area fits each. Each hit area covers its button and the gap below it, and no neighbour takes the gap. */
-.card button::before {
-  height: calc(100% + var(--border-hairline));
-  top: 0;
-  translate: -50% 0;
 }

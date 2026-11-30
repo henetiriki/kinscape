@@ -70,10 +70,12 @@ it('puts the padding on the textarea, so the resize handle sits at the padded co
   const area = /^\.area \{[^}]*\}/m.exec(css)![0];
   const box = /^\.field > \.box \{[^}]*\}/m.exec(css)![0];
 
-  expect(area).toContain('padding: var(--space-inset-xs) var(--space-inset-s)');
+  expect(area).toMatch(
+    /padding:\s*calc\(var\(--space-inset-xs\) - var\(--border-hairline\)\)\s+var\(--space-inset-s\)/
+  );
   expect(box).toContain('padding: 0;');
   expect(css).toMatch(
-    /:focus-within[^{]*\.area[^{]*\{[^}]*padding:\s*calc\(\s*var\(--space-inset-xs\) - var\(--border-emphasis\) \+ var\(--border-hairline\)\s*\)/
+    /:focus-within[^{]*\.area[^{]*\{[^}]*padding:\s*calc\(\s*var\(--space-inset-xs\) - var\(--border-emphasis\)\s*\)/
   );
 });
 
@@ -116,9 +118,11 @@ it('joins a given aria-describedby with the helper id, and marks nothing without
 });
 
 // PPL-01
-it('takes the text field box, block padding inset xs, and 16 / 24 text', () => {
+it('takes the text field box, block padding inset xs less the border, and 16 / 24 text', () => {
   expect(css).toContain("composes: box from '@ks/app/components/forms/");
-  expect(css).toContain('padding: var(--space-inset-xs) var(--space-inset-s)');
+  expect(css).toMatch(
+    /padding:\s*calc\(var\(--space-inset-xs\) - var\(--border-hairline\)\)\s+var\(--space-inset-s\)/
+  );
   expect(css).toContain('var(--type-body-size)');
   expect(css).not.toContain('@media');
 });

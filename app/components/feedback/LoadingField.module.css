@@ -17,8 +17,5 @@
 
 /* Two bars are the height of a two-row text area. */
 .bars[data-rows='2'] {
-  min-height: calc(
-    2 * var(--type-body-line) + 2 * var(--space-inset-xs) + 2 *
-      var(--border-hairline)
-  );
+  min-height: calc(2 * var(--type-body-line) + 2 * var(--space-inset-xs));
 }

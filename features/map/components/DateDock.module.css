@@ -43,15 +43,15 @@
   margin-left: auto;
 }
 
-/* The error callout clears the grabber's 44px hit area by 8px: the sum in `layout.date-callout-lift`. */
+/* The error callout clears the grabber's 44px hit area by 8px: the sum in `layout.date-callout-lift`. The date row starts 4px lower than that sum assumes, so the lift grows by 4px. */
 .sheetField {
   display: contents;
-  --callout-lift: var(--layout-date-callout-lift);
+  --callout-lift: calc(var(--layout-date-callout-lift) + var(--space-gap-2xs));
 }
 
-/* The grabber's 44px hit area reaches 4px into the sheet, so the date row starts 4px lower. */
+/* The grabber's 44px hit area reaches 4px into the sheet. The date row starts 8px lower, so the 2px of its own 44px hit area above the 40px box stay clear of it. */
 .sheetField > * {
-  margin-top: var(--space-gap-2xs);
+  margin-top: var(--space-gap-xs);
 }
 
 /* The line between the slider and the details. */

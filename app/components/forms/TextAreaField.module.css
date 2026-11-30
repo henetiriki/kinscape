@@ -23,9 +23,7 @@
 }
 
 .field > .box:is(:focus-within, [data-state='focus']) .area {
-  padding: calc(
-      var(--space-inset-xs) - var(--border-emphasis) + var(--border-hairline)
-    )
+  padding: calc(var(--space-inset-xs) - var(--border-emphasis))
     calc(var(--space-inset-s) - var(--border-emphasis) + var(--border-hairline));
 }
 
@@ -42,9 +40,7 @@
 }
 
 .field > .box[data-mark] .area {
-  padding: calc(
-      var(--space-inset-xs) - var(--border-emphasis) + var(--border-hairline)
-    )
+  padding: calc(var(--space-inset-xs) - var(--border-emphasis))
     calc(var(--space-inset-s) - var(--border-emphasis) + var(--border-hairline));
 }
 
@@ -69,7 +65,8 @@
   min-width: 0;
   outline: 0;
   overflow-y: auto;
-  padding: var(--space-inset-xs) var(--space-inset-s);
+  padding: calc(var(--space-inset-xs) - var(--border-hairline))
+    var(--space-inset-s);
   resize: vertical;
 }
 

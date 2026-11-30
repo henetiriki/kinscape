@@ -92,6 +92,38 @@ test.describe('on a desktop, 1440 × 900', () => {
     expect(cardBox.y).toBeGreaterThanOrEqual(avatarBox.y + avatarBox.height);
   });
 
+  // NFR-06
+  test('each button is 44 by 44px, and its tap area does not reach a neighbour', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const buttons = [zoomIn(page), zoomOut(page), fit(page)];
+    const boxes = [];
+
+    for (const button of buttons) {
+      await expect(button).toBeVisible();
+      boxes.push((await button.boundingBox())!);
+    }
+
+    for (const { height, width } of boxes) {
+      expect([width, height]).toEqual([44, 44]);
+    }
+
+    for (const [index, next] of boxes.slice(1).entries()) {
+      // A point 1px inside the lower button hits that button, not the one above.
+      const hit = await page.evaluate(
+        ({ x, y }) =>
+          document.elementFromPoint(x, y)?.closest('button')?.ariaLabel,
+        { x: next.x + next.width / 2, y: next.y + 1 }
+      );
+
+      expect(hit, `button ${index + 2}`).toBe(
+        await buttons[index + 1].getAttribute('aria-label')
+      );
+    }
+  });
+
   test('Zoom in and Zoom out change the zoom by one level', async ({
     page,
   }) => {

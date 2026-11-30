@@ -120,9 +120,9 @@ class Component extends DCLogic {
       ? `${BUTTON('Cancel', 'secondary')}`
       : `${BUTTON('Save', 'primary', saving || loading ? ' disabled="true"' : '')}${BUTTON('Cancel', 'secondary')}`;
     const busy = saving || loading;
-    // The panel is the Surface of the `panel` slot: 784px high, from furniture-top to furniture-bottom. Its body scrolls and its buttons stay.
+    // The panel is the Surface of the `panel` slot: 788px high, from furniture-top to furniture-bottom. Its body scrolls and its buttons stay.
     const formPanel = h(K.Surface, { level: 'raised' },
-      h('aside', { 'aria-busy': busy ? 'true' : undefined, 'aria-labelledby': 'pin-panel-title', 'data-own': 'shape', style: { display: 'flex', flexDirection: 'column', height: 784, overflow: 'hidden' } },
+      h('aside', { 'aria-busy': busy ? 'true' : undefined, 'aria-labelledby': 'pin-panel-title', 'data-own': 'shape', style: { display: 'flex', flexDirection: 'column', height: 788, overflow: 'hidden' } },
         mount(`<div style="padding: var(--space-inset-l) var(--space-inset-l) var(--space-inset-xs)">${TEXT('h2', editing ? 'Edit a pin' : 'Add a pin', 'h2', ' id="pin-panel-title"')}</div>`),
         h('div', { style: { display: 'flex', flexDirection: 'column', flex: 1, gap: 'var(--space-gap-s)', minHeight: 0, overflowY: 'auto', padding: '0 var(--space-inset-l) var(--space-inset-m)' } }, body),
         mount(`<div style="display: flex; gap: var(--space-gap-xs); padding: var(--space-inset-m) var(--space-inset-l) var(--space-inset-l); border-top: var(--border-hairline) solid var(--line)">${footer}</div>`)));

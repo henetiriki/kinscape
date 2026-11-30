@@ -92,7 +92,7 @@
 .card .actions > :is(button, a) {
   height: auto;
   min-height: var(--size-control-s);
-  padding-block: var(--space-inset-2xs);
+  padding-block: calc(var(--space-inset-2xs) - var(--border-hairline));
   white-space: normal;
 }
 

@@ -68,7 +68,7 @@ If no name fits, make the size a [local value](#the-size-check). Only a `layout`
 
 ## Units
 
-Text, line heights and spacing use rem. So do the `size` tokens `icon-*`, `wordmark-*`, `hatch-period-s`, `gutter` and `gutter-phone`. Other kinds use px. The checks compare px: `16px` equals `1rem`.
+Text, line heights and spacing use rem. So does a `size` token that refers to a rem step. Other kinds use px. The checks compare px: `16px` equals `1rem`.
 
 `e2e/large-text.spec.ts` opens each screen at 200% text. `lib/design/large-text.json` lists the failures. A new failure fails. So does a passing entry.
 

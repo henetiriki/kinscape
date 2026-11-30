@@ -17,7 +17,7 @@ type Base = {
   icon?: IconName;
   /** Fully round, as Play. */
   round?: boolean;
-  /** Heights 50, 42, 30 and 30. */
+  /** Heights 48, 40, 28 and 28. */
   size?: 'l' | 'm' | 's' | 'xs';
   state?: ControlState;
   variant?: 'primary' | 'secondary';

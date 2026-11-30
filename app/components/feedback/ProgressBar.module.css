@@ -1,9 +1,8 @@
 .track {
-  --track-height: 6px; /* local: shape */
   background: var(--line);
   border-radius: var(--radius-bar);
   display: block;
-  height: var(--track-height);
+  height: var(--size-track);
   overflow: hidden;
   width: 100%;
 }

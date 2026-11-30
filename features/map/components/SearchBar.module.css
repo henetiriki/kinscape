@@ -30,10 +30,9 @@
 }
 
 .divider {
-  --divider-height: 28px; /* local: shape */
   background: var(--line);
   flex: none;
-  height: var(--divider-height);
+  height: var(--size-divider);
   width: var(--border-hairline);
 }
 

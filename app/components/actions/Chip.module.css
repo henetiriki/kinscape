@@ -1,4 +1,4 @@
-/* A 30px pill with a 44px hit area; 44px on a phone */
+/* A 28px pill with a 44px hit area; 44px on a phone */
 
 .chip {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
@@ -78,7 +78,7 @@
   border-color: var(--line-strong);
 }
 
-/* A chosen value: 30px, brand tint, with a 26px × inside a 44px hit area. */
+/* A chosen value: 28px, brand tint, with a 26px × inside a 44px hit area. */
 .removable {
   align-items: center;
   background: var(--brand-tint);

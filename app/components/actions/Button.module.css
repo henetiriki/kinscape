@@ -42,7 +42,7 @@
   padding: 0 var(--space-inset-s);
 }
 
-/* The large button is 50px, so it needs no hit area. */
+/* The large button is 48px, so it needs no hit area. */
 .btn[data-size='l']::before {
   content: none;
 }

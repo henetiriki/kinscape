@@ -7,6 +7,7 @@ import {
   declarations,
   numbers,
   rulesFor,
+  withoutPassForms,
   withoutVars,
 } from '#ks/lib/design/groups.mts';
 import { localProblems } from '#ks/lib/design/local.mts';
@@ -51,7 +52,7 @@ const literalsIn = (
     known.flatMap(token => numbers(token, durations).map(number => number.key))
   );
 
-  return numbers(withoutVars(value), durations)
+  return numbers(withoutPassForms(withoutVars(value)), durations)
     .filter(number => keys.has(number.key))
     .map(number => hit(number.text, at(number.at)));
 };

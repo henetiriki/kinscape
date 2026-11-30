@@ -32,7 +32,7 @@
 
 /* The toast sits at the foot of the screen, inside the dialog: a modal makes the page inert. */
 .toast {
-  bottom: var(--space-inset-xl);
+  bottom: var(--space-inset-l);
   display: flex;
   justify-content: center;
   left: 0;

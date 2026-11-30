@@ -1507,11 +1507,6 @@
         "$value": "{scale.space.500}",
         "$description": "Roomy side padding of a row and a notice card."
       },
-      "xl": {
-        "$type": "dimension",
-        "$value": "{scale.space.500}",
-        "$description": "Padding of a Dialog and the end of a text field."
-      },
       "2xl": {
         "$type": "dimension",
         "$value": "{scale.space.600}",
@@ -1521,11 +1516,6 @@
         "$type": "dimension",
         "$value": "{scale.space.700}",
         "$description": "Padding of the sign-in hero."
-      },
-      "4xl": {
-        "$type": "dimension",
-        "$value": "{scale.space.700}",
-        "$description": "Padding of the sign-in pane and the bottom of a page."
       },
       "5xl": {
         "$type": "dimension",
@@ -1558,11 +1548,6 @@
         "$type": "dimension",
         "$value": "{scale.space.500}",
         "$description": "Gap between the fields of a form and between groups of filters."
-      },
-      "xl": {
-        "$type": "dimension",
-        "$value": "{scale.space.500}",
-        "$description": "Gap between the sections of a page and of a form."
       },
       "2xl": {
         "$type": "dimension",
@@ -1946,10 +1931,7 @@
     },
     "offset": {
       "$type": "dimension",
-      "$value": {
-        "value": 2,
-        "unit": "px"
-      },
+      "$value": "{focus.width}",
       "$description": "Gap between a control and its focus outline."
     }
   },
@@ -1988,7 +1970,7 @@
         "value": 1,
         "unit": "px"
       },
-      "$description": "How far a pressed Button moves down. A nudge: no space step is under 4px."
+      "$description": "A nudge: how far a pressed Button moves down. No space step is under 4px."
     },
     "rise-offset": {
       "$type": "dimension",
@@ -2120,25 +2102,31 @@
     "date-callout-lift": {
       "$type": "dimension",
       "$value": {
-        "value": 52,
-        "unit": "px"
+        "unit": "px",
+        "value": 52
       },
-      "$description": "How far the callout of the date dock sits above it."
+      "$description": "How far the callout of the date dock sits above it: the grabber's hit area plus a gap.",
+      "$extensions": {
+        "kinscape": {
+          "sum": [
+            {
+              "token": "{size.touch}"
+            },
+            {
+              "token": "{space.inset.xs}"
+            }
+          ]
+        }
+      }
     },
     "dialog-gap": {
       "$type": "dimension",
-      "$value": {
-        "value": 80,
-        "unit": "px"
-      },
+      "$value": "{scale.space.900}",
       "$description": "Space that a Dialog leaves of the viewport height."
     },
     "sheet-gap": {
       "$type": "dimension",
-      "$value": {
-        "value": 84,
-        "unit": "px"
-      },
+      "$value": "{scale.space.900}",
       "$description": "Space above a Sheet: its maximum height is the viewport height less this gap."
     },
     "click-popup-min": {
@@ -2292,26 +2280,17 @@
     },
     "popup-gap": {
       "$type": "dimension",
-      "$value": {
-        "value": 14,
-        "unit": "px"
-      },
+      "$value": "{space.inset.m}",
       "$description": "Gap between a Popup and the point it marks."
     },
     "popup-point-y": {
       "$type": "dimension",
-      "$value": {
-        "value": 114,
-        "unit": "px"
-      },
+      "$value": "{scale.space.900}",
       "$description": "Distance from the top of a Popup to the point it marks."
     },
     "pin-popup-gap": {
       "$type": "dimension",
-      "$value": {
-        "value": 30,
-        "unit": "px"
-      },
+      "$value": "{space.inset.2xl}",
       "$description": "Gap between a Pin popup and the Pin it marks."
     },
     "page-header": {
@@ -2405,7 +2384,7 @@
       },
       "pane-y": {
         "$type": "dimension",
-        "$value": "{space.inset.4xl}",
+        "$value": "{space.inset.3xl}",
         "$description": "Top and bottom padding of the sign-in pane."
       },
       "pane-x": {
@@ -2433,10 +2412,7 @@
     "phone": {
       "sources-top": {
         "$type": "dimension",
-        "$value": {
-          "value": 56,
-          "unit": "px"
-        },
+        "$value": "{space.inset.5xl}",
         "$description": "Gap above a Dialog on a phone."
       },
       "banner-top": {

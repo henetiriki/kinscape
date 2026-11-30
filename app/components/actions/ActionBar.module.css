@@ -19,8 +19,6 @@
 }
 
 .inner {
-  /* The side padding stays in px: the buttons need the width at 200% text. */
-  --bar-gutter: 24px; /* local: shape */
   align-items: center;
   box-sizing: border-box;
   display: flex;
@@ -28,8 +26,8 @@
   height: 100%;
   margin: 0 auto;
   /* The content is as wide as the page's form column; the gutter stays on a narrower window. */
-  max-width: calc(var(--layout-content-width) + 2 * var(--bar-gutter));
-  padding: 0 var(--bar-gutter);
+  max-width: calc(var(--layout-content-width) + 2 * var(--size-gutter));
+  padding: 0 var(--size-gutter);
 }
 
 @media (max-width: 639.98px), (max-height: 499.98px) /* breakpoint: phone */ {
@@ -42,9 +40,8 @@
   }
 
   .inner {
-    --bar-gutter: 16px; /* local: shape */
     align-items: flex-start;
     height: var(--layout-action-bar);
-    padding: var(--space-inset-s) var(--bar-gutter) 0;
+    padding: var(--space-inset-s) var(--size-gutter-phone) 0;
   }
 }

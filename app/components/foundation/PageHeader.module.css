@@ -1,6 +1,4 @@
 .header {
-  /* The side padding stays in px, as in the ActionBar: both bars hold their content at 200% text. */
-  --header-gutter: 24px; /* local: shape */
   align-items: center;
   background: var(--surface);
   border-bottom: var(--border-hairline) solid var(--line);
@@ -8,7 +6,7 @@
   display: flex;
   gap: var(--space-gap-m);
   height: var(--layout-page-header);
-  padding: 0 var(--header-gutter);
+  padding: 0 var(--size-gutter);
 }
 
 /* A flex row, so the Wordmark is 32 tall: a block span would add a line box around it. */
@@ -78,10 +76,9 @@
 
 @media (max-width: 639.98px), (max-height: 499.98px) /* breakpoint: phone */ {
   .header {
-    --header-gutter: 16px; /* local: shape */
     gap: var(--space-gap-xs);
     height: var(--layout-page-header-phone);
-    padding: 0 var(--header-gutter);
+    padding: 0 var(--size-gutter-phone);
   }
 
   .full,

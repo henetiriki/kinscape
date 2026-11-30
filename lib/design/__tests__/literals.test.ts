@@ -171,13 +171,21 @@ it('passes each literal when the token file has no group for it', () => {
   );
 });
 
+// NFR-05, NFR-06
+it('fails a literal beside a var in a calc', () => {
+  expect(
+    problems(lines('  width: calc(100% - var(--space-inset-xs) - 36px);'))
+  ).toMatchObject([{ line: 2 }]);
+});
+
 describe('a form that the test skips', () => {
   it.each([
     ['zero', 'margin: 0;'],
     ['zero with a unit', 'margin: 0px;'],
     ['a var', 'gap: var(--space-gap-xs);'],
-    ['a calc with a var', 'width: calc(100% - var(--space-inset-xs) - 36px);'],
     ['a negative calc with a var', 'margin: calc(-1 * var(--space-inset-xs));'],
+    ['a 1px multiplier in a border', 'border: calc(var(--w) * 1px) solid red;'],
+    ['a unitless factor of a z-index', 'z-index: calc(-1 * var(--layer));'],
     ['a value of no token', 'gap: 7px;'],
     ['a value of another group', 'width: 8px;'],
     ['a percent', 'width: 36%;'],

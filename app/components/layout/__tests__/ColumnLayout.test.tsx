@@ -24,13 +24,13 @@ const COLUMNS = [
   {
     column: 'list',
     desktop: [
-      'gap: var(--space-gap-xl)',
-      'padding: var(--space-inset-2xl) 0 var(--space-inset-4xl)',
+      'gap: var(--space-gap-l)',
+      'padding: var(--space-inset-2xl) 0 var(--space-inset-3xl)',
       'width: min(var(--layout-list-width), 100%)',
     ],
     phone: [
       'gap: var(--space-gap-m)',
-      'padding: var(--space-inset-l) var(--space-inset-m) var(--space-inset-4xl)',
+      'padding: var(--space-inset-l) var(--space-inset-m) var(--space-inset-3xl)',
       'width: 100%',
     ],
   },
@@ -38,7 +38,7 @@ const COLUMNS = [
     column: 'detail',
     desktop: [
       'gap: var(--space-gap-m)',
-      'padding: var(--space-inset-xl) 0 var(--space-inset-2xl)',
+      'padding: var(--space-inset-l) 0 var(--space-inset-2xl)',
       'width: min(var(--layout-list-width), 100%)',
     ],
     phone: [],
@@ -47,7 +47,7 @@ const COLUMNS = [
     column: 'form',
     desktop: [
       'gap: var(--space-gap-m)',
-      'padding: var(--space-inset-l) 0 var(--space-inset-xl)',
+      'padding: var(--space-inset-l) 0 var(--space-inset-l)',
       'width: min(var(--layout-content-width), 100%)',
     ],
     phone: [],
@@ -55,7 +55,7 @@ const COLUMNS = [
   {
     column: 'notice',
     desktop: [
-      'padding: calc(\n      var(--space-inset-5xl) + var(--space-inset-4xl) + var(--space-inset-xs)\n    )\n    0 0',
+      'padding: calc(\n      var(--space-inset-5xl) + var(--space-inset-3xl) + var(--space-inset-xs)\n    )\n    0 0',
     ],
     phone: [],
   },

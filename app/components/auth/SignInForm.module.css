@@ -2,7 +2,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-gap-xl);
+  gap: var(--space-gap-l);
 }
 
 .head {

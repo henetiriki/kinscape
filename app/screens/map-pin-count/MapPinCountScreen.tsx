@@ -37,10 +37,10 @@ export const MapPinCountScreen = () => (
             display: 'flex',
             flexDirection: 'column',
             gap: 'var(--space-gap-s)',
-            left: 400,
+            left: 'var(--layout-dock-left)',
             padding: 'var(--space-inset-m)',
             position: 'absolute',
-            top: 130,
+            top: 'var(--layout-furniture-top)',
             width: 400,
           }}>
           <Text variant='overline'>Count marker looks</Text>

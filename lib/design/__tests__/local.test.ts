@@ -74,6 +74,67 @@ describe('localProblems', () => {
     ]);
   });
 
+  // NFR-05, NFR-06
+  it('fails a px local value that only a spacing property reads, and names the line', () => {
+    expect(
+      localProblems(
+        lines('  --a: 8px; /* local: shape */', '  padding: 0 var(--a);')
+      )
+    ).toEqual([
+      {
+        line: 2,
+        text: 'The local value --a is a spacing value: use a space token',
+      },
+    ]);
+  });
+
+  it('fails a rem local value that outline-offset reads', () => {
+    expect(
+      localProblems(
+        lines(
+          '  --a: 0.5rem; /* local: shape */',
+          '  outline-offset: var(--a);'
+        )
+      )
+    ).toHaveLength(1);
+  });
+
+  it('passes a 1px nudge that a spacing property reads', () => {
+    expect(
+      localProblems(
+        lines('  --a: 1px; /* local: nudge */', '  margin-top: var(--a);')
+      )
+    ).toEqual([]);
+  });
+
+  it('passes an em local value that a spacing property reads', () => {
+    expect(
+      localProblems(
+        lines('  --a: 1em; /* local: shape */', '  padding-block: var(--a);')
+      )
+    ).toEqual([]);
+  });
+
+  it('passes a local value that a size property also reads', () => {
+    expect(
+      localProblems(
+        lines(
+          '  --a: 8px; /* local: shape */',
+          '  left: var(--a);',
+          '  width: var(--a);'
+        )
+      )
+    ).toEqual([]);
+  });
+
+  it('passes a local value that no property reads', () => {
+    expect(
+      localProblems(
+        lines('  --a: 8px; /* local: shape */', '  gap: var(--ab);')
+      )
+    ).toEqual([]);
+  });
+
   it('passes a file with no comment', () => {
     expect(localProblems(lines('  gap: 7px;'))).toEqual([]);
   });

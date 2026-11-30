@@ -181,7 +181,7 @@ export const systemTokens = (
         roleSentences(tree, path.join('.'))
       ),
     },
-    focus: { tokens: list('focus') },
+    focus: valued('focus'),
     layout: valued('layout'),
     motion: { tokens: list('motion') },
     name: 'KinScape',

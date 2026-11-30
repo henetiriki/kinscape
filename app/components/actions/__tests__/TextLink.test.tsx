@@ -45,10 +45,10 @@ it('gives each line of an anchor a touch-size hit area, and the button and disab
 
   // A whole pixel: half a pixel of padding moves the text of a small link by 1px.
   expect(anchor).toContain(squash('--line-box: 1em; /* local: shape */'));
-  expect(anchor).toContain(squash('--pad-step: 1px; /* local: shape */'));
+  expect(anchor).not.toContain('--pad-step');
   expect(anchor).toContain(
     squash(
-      'padding-block: round(up, (var(--size-touch) - var(--line-box)) / 2, var(--pad-step))'
+      'padding-block: round(up, (var(--size-touch) - var(--line-box)) / 2, 1px)'
     )
   );
   expect(css).toContain(
@@ -63,7 +63,7 @@ it('cancels the padding of an anchor with a negative margin, so a link that is a
 
   expect(anchor).toContain(
     squash(
-      'margin-block: calc(-1 * round(up, (var(--size-touch) - var(--line-box)) / 2, var(--pad-step)))'
+      'margin-block: calc(-1 * round(up, (var(--size-touch) - var(--line-box)) / 2, 1px))'
     )
   );
 });

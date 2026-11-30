@@ -203,10 +203,8 @@ export const space = {
     "s": "0.75rem",
     "m": "1rem",
     "l": "1.5rem",
-    "xl": "1.5rem",
     "2xl": "2rem",
     "3xl": "2.75rem",
-    "4xl": "2.75rem",
     "5xl": "4rem"
   },
   "gap": {
@@ -215,7 +213,6 @@ export const space = {
     "s": "0.75rem",
     "m": "1rem",
     "l": "1.5rem",
-    "xl": "1.5rem",
     "2xl": "2rem",
     "3xl": "2.75rem"
   },
@@ -370,8 +367,8 @@ export const layout = {
   "person-alert": "640px",
   "date-callout": "340px",
   "date-callout-lift": "52px",
-  "dialog-gap": "80px",
-  "sheet-gap": "84px",
+  "dialog-gap": "5.75rem",
+  "sheet-gap": "5.75rem",
   "click-popup-min": "102px",
   "popup-pin-min": "32px",
   "menu-width": "296px",
@@ -387,9 +384,9 @@ export const layout = {
   "furniture-bottom": "24px",
   "dock-height": "176px",
   "credits-bottom": "0.25rem",
-  "popup-gap": "14px",
-  "popup-point-y": "114px",
-  "pin-popup-gap": "30px",
+  "popup-gap": "1rem",
+  "popup-point-y": "5.75rem",
+  "pin-popup-gap": "2rem",
   "page-header": "64px",
   "page-header-phone": "60px",
   "page-header-divider": "28px",
@@ -408,7 +405,7 @@ export const layout = {
     "tagline": "380px"
   },
   "phone": {
-    "sources-top": "56px",
+    "sources-top": "4rem",
     "banner-top": "82px",
     "date-message-bottom": "164px",
     "pill-top": "1rem",
@@ -436,8 +433,6 @@ export const layoutPx = {
   "person-alert": 640,
   "date-callout": 340,
   "date-callout-lift": 52,
-  "dialog-gap": 80,
-  "sheet-gap": 84,
   "click-popup-min": 102,
   "popup-pin-min": 32,
   "menu-width": 296,
@@ -449,9 +444,6 @@ export const layoutPx = {
   "furniture-top": 90,
   "furniture-bottom": 24,
   "dock-height": 176,
-  "popup-gap": 14,
-  "popup-point-y": 114,
-  "pin-popup-gap": 30,
   "page-header": 64,
   "page-header-phone": 60,
   "page-header-divider": 28,
@@ -468,7 +460,6 @@ export const layoutPx = {
     "tagline": 380
   },
   "phone": {
-    "sources-top": 56,
     "banner-top": 82,
     "date-message-bottom": 164,
     "layers-top": 82,

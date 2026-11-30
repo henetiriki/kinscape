@@ -4,7 +4,7 @@
 .top {
   align-items: flex-end;
   display: flex;
-  gap: var(--space-gap-xl);
+  gap: var(--space-gap-l);
   justify-content: space-between;
 }
 
@@ -45,7 +45,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(5, auto);
-  padding: var(--space-inset-xl);
+  padding: var(--space-inset-l);
   row-gap: var(--space-gap-m);
 }
 

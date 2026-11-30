@@ -12,6 +12,7 @@ import {
 import { keyOf } from '@ks/lib/design/groups.mts';
 import { noteProblems } from '@ks/lib/design/notes.mts';
 import { scaleProblems } from '@ks/lib/design/scales.mts';
+import { spacingTokenProblems } from '@ks/lib/design/spacing.mts';
 import { sumProblems } from '@ks/lib/design/sums.mts';
 import { generate, OUTPUTS } from '@ks/scripts/tokens.mts';
 
@@ -72,6 +73,36 @@ describe('design/tokens.generated.ts', () => {
 
 it('has each step of design/kinscape.tokens.json as its settings give it', () => {
   expect(scaleProblems(source), 'run `npm run tokens`').toEqual([]);
+});
+
+// NFR-05, NFR-06
+describe('the spacing tokens', () => {
+  it('holds no typed spacing token except a nudge', () => {
+    expect(spacingTokenProblems(source)).toEqual([]);
+  });
+
+  it.each([
+    ['layout.popup-gap', 16],
+    ['layout.pin-popup-gap', 32],
+    ['layout.popup-point-y', 92],
+    ['layout.dialog-gap', 92],
+    ['layout.sheet-gap', 92],
+    ['layout.phone.sources-top', 64],
+    ['layout.date-callout-lift', 52],
+    ['focus.offset', 2],
+    ['motion.press-offset', 1],
+  ])('gives %s %ipx', (name, px) => {
+    const text = resolvedText(source, name);
+    const length = Number.parseFloat(text);
+
+    expect(text.endsWith('rem') ? length * 16 : length).toBe(px);
+  });
+
+  it('has no space.inset.xl, space.inset.4xl or space.gap.xl', () => {
+    expect(source.space.inset).not.toHaveProperty('xl');
+    expect(source.space.inset).not.toHaveProperty('4xl');
+    expect(source.space.gap).not.toHaveProperty('xl');
+  });
 });
 
 // NFR-06 (SC.14)
@@ -147,17 +178,14 @@ describe('the spacing and control sizes', () => {
     'gap.l': 20,
     'gap.m': 16,
     'gap.s': 12,
-    'gap.xl': 24,
     'gap.xs': 8,
     'inset.2xl': 32,
     'inset.2xs': 4,
     'inset.3xl': 40,
-    'inset.4xl': 48,
     'inset.5xl': 64,
     'inset.l': 20,
     'inset.m': 16,
     'inset.s': 12,
-    'inset.xl': 24,
     'inset.xs': 8,
     'stack.2xs': 4,
     'stack.xs': 8,

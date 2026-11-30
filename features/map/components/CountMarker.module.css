@@ -98,12 +98,12 @@
   border-radius: 50%;
   box-sizing: border-box;
   height: calc(
-    var(--map-selected-radius) * 2px + var(--gap) * 2 +
+    2 * var(--map-selected-radius) * 1px + var(--gap) * 2 +
       var(--map-selected-width) * 1px
   );
   position: absolute;
   width: calc(
-    var(--map-selected-radius) * 2px + var(--gap) * 2 +
+    2 * var(--map-selected-radius) * 1px + var(--gap) * 2 +
       var(--map-selected-width) * 1px
   );
 }
@@ -117,7 +117,7 @@
   content: '';
   inset: calc(
     (var(--map-selected-radius) - var(--map-selected-halo-radius)) * 1px -
-      (var(--map-selected-halo-width) + var(--map-selected-width)) * 0.5px
+      (var(--map-selected-halo-width) + var(--map-selected-width)) * 1px / 2
   );
   opacity: var(--map-selected-halo-opacity);
   position: absolute;

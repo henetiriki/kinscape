@@ -94,3 +94,11 @@ The CI build stops after step 6 and keeps the PR a draft.
   - #1265 and #1266: `tokens.md:71` has the spacing rule, and the 3 nudges keep (D1).
 
 ## Deviations
+
+- `lib/design/system.mts`: `focus` now uses `valued`, because `focus.offset` is a reference and the format rules allow an alias only in `color`. `system.test.ts` counts 229 tokens.
+- `lib/design/__tests__/design.test.ts` holds the new spacing case. It also keeps the `BEFORE` change.
+- `motion.press-offset`: the `$description` starts "A nudge:", so the rule of D2 passes it.
+- `sizes.mts`: `fontParts` also reads `withoutPassForms`, so `font: calc(var(--x) * 1px) …` is no size.
+- `tokens.md`: cut the lines on step-name bases, the step formula, the `tokens.generated.ts` exports, the rem-group input and the board size sentence. The file has 860 words.
+- Not built here (local session, step 7): the 15 boards, `design/canvas/project/ds/kinscape/` and the snapshots. Boards still read `inset.xl`, `inset.4xl` and `gap.xl`.
+- Not run in CI build: `npm run e2e` (the sandbox cannot start Chromium) and the 200% text fixes of D4.

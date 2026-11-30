@@ -77,8 +77,20 @@
 @media (max-width: 639.98px), (max-height: 499.98px) /* breakpoint: phone */ {
   .header {
     gap: var(--space-gap-xs);
-    height: var(--layout-page-header-phone);
+    height: auto;
+    min-height: var(--layout-page-header-phone);
     padding: 0 var(--size-gutter-phone);
+  }
+
+  /* At large text the label wraps: the rem gutter leaves less width than the label needs on one line. */
+  .back {
+    height: auto;
+    min-height: var(--size-touch);
+  }
+
+  .label {
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .full,

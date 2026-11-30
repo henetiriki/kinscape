@@ -101,4 +101,5 @@ The CI build stops after step 6 and keeps the PR a draft.
 - `sizes.mts`: `fontParts` also reads `withoutPassForms`, so `font: calc(var(--x) * 1px) …` is no size.
 - `tokens.md`: cut the lines on step-name bases, the step formula, the `tokens.generated.ts` exports, the rem-group input and the board size sentence. The file has 860 words.
 - Not built here (local session, step 7): the 15 boards, `design/canvas/project/ds/kinscape/` and the snapshots. Boards still read `inset.xl`, `inset.4xl` and `gap.xl`.
-- Not run in CI build: `npm run e2e` (the sandbox cannot start Chromium) and the 200% text fixes of D4.
+- D4: 8 screens failed at 200% text and 390px (`person-new`, `person-form-phone`, `person-edit`, `person-not-found`, `person-relationships`, `relationship-edit-spouse`, `person-relationships-empty`, `person-relationships-load-failed`): the PageHeader back label was cut off by 21px. On a phone, the header and the back link take `min-height`, and the label wraps. `large-text.json` stays `[]`.
+- `npm run e2e` runs in the sandbox. `design-check` fails on the screens that the boards and snapshots of step 7 change.

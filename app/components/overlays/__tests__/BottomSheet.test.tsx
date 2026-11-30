@@ -11,11 +11,14 @@ const css = readFileSync(
 );
 
 // NFR-05, NFR-06
-it('gives the grabber a centred touch-size hit area and keeps its 64 × 20px box', () => {
+it('gives the grabber a centred touch-size hit area and keeps its 64px wide, handle-plus-padding box', () => {
   const grabber = /\.grabber \{[^}]*\}/.exec(css)![0];
 
   expect(grabber).toContain('position: relative');
-  expect(grabber).toContain('height: 20px');
+  expect(grabber).toContain(
+    '--grabber-height: calc(var(--size-handle-height) + 2 * var(--space-inset-xs))'
+  );
+  expect(grabber).toContain('height: var(--grabber-height)');
   expect(grabber).toContain('width: 64px');
   expect(grabber).toContain('margin-bottom: calc(-1 * var(--space-inset-2xs))');
   expect(grabber).toContain(

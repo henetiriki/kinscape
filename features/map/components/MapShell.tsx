@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
 import { useEffect, useRef, useState } from 'react';
 
@@ -12,6 +12,7 @@ import type {
   LayerId,
   MapHandle,
   OpenPin,
+  Padding,
   ZoomLimits,
 } from '@ks/features/map/types';
 import type { Source } from '@ks/lib/domain/boundaries/types.ts';
@@ -20,7 +21,7 @@ import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { NoticeCard } from '@ks/app/components/feedback/NoticeCard';
 import { usePhone } from '@ks/app/components/foundation/usePhone';
-import { freeArea, MapLayout } from '@ks/app/components/layout/MapLayout';
+import { MapLayout } from '@ks/app/components/layout/MapLayout';
 import { Sheet } from '@ks/app/components/overlays/Sheet';
 import { isFreeEscape } from '@ks/app/components/overlays/useDismiss';
 import {
@@ -35,6 +36,7 @@ import { Legend } from '@ks/features/map/components/Legend';
 import { MapView } from '@ks/features/map/components/MapView';
 import { Panel } from '@ks/features/map/components/Panel';
 import { SourcesDialog } from '@ks/features/map/components/SourcesDialog';
+import { useFreeArea } from '@ks/features/map/components/useFreeArea';
 import { ZoomControls } from '@ks/features/map/components/ZoomControls';
 import { PINS_LAYER_ID } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
@@ -190,6 +192,27 @@ const NoBordersNotice = ({
   );
 };
 
+/** The notice card for a Map date with no borders, or nothing. */
+const noticeOf = ({
+  phone,
+  props: { coverage },
+  state,
+}: Pick<PartArgs, 'phone' | 'props' | 'state'>) => {
+  const first = coverage.at(0)?.validFrom;
+  const { mapDay } = state;
+
+  return state.visible[polityLayer.id] !== false &&
+    first !== undefined &&
+    !hasBorders(coverage, mapDay) ? (
+    <NoBordersNotice
+      first={first}
+      mapDay={mapDay}
+      phone={phone}
+      setMapDay={state.setMapDay}
+    />
+  ) : undefined;
+};
+
 const Zoom = ({
   limits,
   map,
@@ -211,6 +234,8 @@ type LayerProps = {
 };
 
 type PartArgs = {
+  /** The map padding from the overlay box; `undefined` until the first measurement. */
+  padding: Padding | undefined;
   phone: boolean;
   props: ShellProps;
   state: ShellState;
@@ -245,31 +270,34 @@ type ShellProps = {
   toast?: ReactNode;
 };
 
-const MapPane = ({ phone, props, state }: PartArgs) => {
+const MapPane = ({ padding, phone, props, state }: PartArgs) => {
   const { click, onClosePin, onEmptyClick, onOpenPin, pin, toast } = props;
 
   return (
     <>
-      <MapView
-        clicked={click?.position}
-        handle={state.map}
-        layers={props.layers}
-        mapDay={state.mapDay}
-        onEmptyClick={point => {
-          onClosePin?.();
-          onEmptyClick?.(point);
-        }}
-        onOpenPin={id => {
-          // A tap on a Pin opens the date sheet on a phone, so a close leaves it open under the finger.
-          if (phone) state.setSheetExpanded(true);
-          onOpenPin?.(id);
-        }}
-        onOpenPoint={state.setPoint}
-        onZoomLimits={state.setLimits}
-        open={pin?.open}
-        padding={freeArea(phone)}
-        visible={state.visible}
-      />
+      {/* MapView fits the first view with the padding it gets at creation, so it waits for the first measurement. */}
+      {padding && (
+        <MapView
+          clicked={click?.position}
+          handle={state.map}
+          layers={props.layers}
+          mapDay={state.mapDay}
+          onEmptyClick={point => {
+            onClosePin?.();
+            onEmptyClick?.(point);
+          }}
+          onOpenPin={id => {
+            // A tap on a Pin opens the date sheet on a phone, so a close leaves it open under the finger.
+            if (phone) state.setSheetExpanded(true);
+            onOpenPin?.(id);
+          }}
+          onOpenPoint={state.setPoint}
+          onZoomLimits={state.setLimits}
+          open={pin?.open}
+          padding={padding}
+          visible={state.visible}
+        />
+      )}
       {!phone &&
         state.point &&
         (pin?.popup('floating', state.point) ?? click?.popup(state.point))}
@@ -278,7 +306,11 @@ const MapPane = ({ phone, props, state }: PartArgs) => {
   );
 };
 
-const Account = ({ phone, props, state }: PartArgs) => (
+const Account = ({
+  phone,
+  props,
+  state,
+}: Pick<PartArgs, 'phone' | 'props' | 'state'>) => (
   <AccountMenu
     email={props.email}
     initial={props.initial}
@@ -306,12 +338,16 @@ const LayersTab = (props: LayerProps) => (
 
 const ShellLayout = ({
   layerProps,
+  overlayRef,
+  padding,
   phone,
   props,
   state,
-}: { layerProps: LayerProps } & PartArgs) => {
+}: {
+  layerProps: LayerProps;
+  overlayRef: RefObject<HTMLDivElement | null>;
+} & PartArgs) => {
   const { action, coverage, panel, pin, sources } = props;
-  const { mapDay } = state;
   const showPolities = state.visible[polityLayer.id] !== false;
   const credits = (
     <Credits
@@ -322,7 +358,6 @@ const ShellLayout = ({
     />
   );
   const borders = (day: Day) => hasBorders(coverage, day);
-  const first = coverage.at(0)?.validFrom;
   const account = <Account phone={phone} props={props} state={state} />;
 
   return (
@@ -344,20 +379,12 @@ const ShellLayout = ({
           <LayersButton onClick={() => state.setShowLayers(true)} />
         ) : undefined
       }
-      overlay={
-        showPolities && first !== undefined && !borders(mapDay) ? (
-          <NoBordersNotice
-            first={first}
-            mapDay={mapDay}
-            phone={phone}
-            setMapDay={state.setMapDay}
-          />
-        ) : undefined
-      }
+      overlay={noticeOf({ phone, props, state })}
       overlayAt='top'
+      overlayRef={overlayRef}
       panel={phone ? undefined : (panel ?? <LayersTab {...layerProps} />)}
       zoom={phone ? undefined : <Zoom limits={state.limits} map={state.map} />}>
-      <MapPane phone={phone} props={props} state={state} />
+      <MapPane padding={padding} phone={phone} props={props} state={state} />
     </MapLayout>
   );
 };
@@ -366,6 +393,8 @@ export const MapShell = (props: ShellProps) => {
   const { layers, onClosePin, pin, sources } = props;
   const phone = usePhone();
   const state = useShellState(layers);
+  const overlay = useRef<HTMLDivElement>(null);
+  const padding = useFreeArea(overlay);
   const layerProps: LayerProps = {
     day: state.mapDay,
     layers,
@@ -380,6 +409,8 @@ export const MapShell = (props: ShellProps) => {
     <>
       <ShellLayout
         layerProps={layerProps}
+        overlayRef={overlay}
+        padding={padding}
         phone={phone}
         props={props}
         state={state}

@@ -86,7 +86,7 @@ for (const width of WIDTHS) {
       const { height, x, y } = await box(scale);
 
       expect(x).toBeCloseTo(24, 0);
-      expect(800 - (y + height)).toBeCloseTo(6, 0);
+      expect(800 - (y + height)).toBeCloseTo(4, 0);
     });
 
     // NFR-05

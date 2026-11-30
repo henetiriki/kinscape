@@ -20,18 +20,15 @@ import type {
   LayerId,
   MapHandle,
   OpenPin,
+  Padding,
   ZoomLimits,
 } from '@ks/features/map/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
-import { PHONE } from '@ks/app/components/foundation/usePhone';
-import { freeArea } from '@ks/app/components/layout/MapLayout';
 import { iconImage } from '@ks/features/map/icons';
 import { buildStyle } from '@ks/features/map/style';
 import { FIRST_VIEW } from '@ks/lib/domain/map/view.mts';
 import { coverZoom } from '@ks/lib/domain/map/zoom.mts';
-
-type Padding = ReturnType<typeof freeArea>;
 
 // MapLibre looks for its worker next to its own module, which the bundle moves.
 setWorkerUrl(
@@ -113,7 +110,7 @@ const useMapHandle = (handle: Ref<MapHandle> | undefined, map: MapRef) => {
 
 type Initial = Pick<
   Parameters<typeof MapView>[0],
-  'layers' | 'mapDay' | 'visible'
+  'layers' | 'mapDay' | 'padding' | 'visible'
 >;
 
 const createMap = (container: HTMLElement, initial: Initial) =>
@@ -121,10 +118,7 @@ const createMap = (container: HTMLElement, initial: Initial) =>
     attributionControl: false,
     bounds: FIRST_VIEW,
     container,
-    // The server renders the desktop form, so the first padding asks the screen.
-    fitBoundsOptions: {
-      padding: freeArea(window.matchMedia(PHONE).matches),
-    },
+    fitBoundsOptions: { padding: initial.padding },
     maxBounds: MAX_BOUNDS,
     maxZoom: MAX_ZOOM,
     minZoom: MIN_ZOOM,
@@ -506,7 +500,7 @@ export const MapView = ({
   onZoomLimits?: (limits: ZoomLimits) => void;
   /** The Pin whose popup is open. Its id goes to each layer's filters. */
   open?: OpenPin;
-  /** The free map area, from `freeArea`; the first view and the centre stay inside it. */
+  /** The free map area: it fits the first view, and the centre stays inside it. The first value is read at creation. */
   padding: Padding;
   /** Each layer is on unless its entry is `false`. */
   visible: Partial<Record<LayerId, boolean>>;
@@ -523,7 +517,13 @@ export const MapView = ({
   });
 
   useMapHandle(handle, map);
-  useCreateMap(container, map, loaded, { layers, mapDay, visible }, latest);
+  useCreateMap(
+    container,
+    map,
+    loaded,
+    { layers, mapDay, padding, visible },
+    latest
+  );
   usePadding(map, padding);
   useSourceData(map, loaded, layers);
   useIconResolver(map, layers);

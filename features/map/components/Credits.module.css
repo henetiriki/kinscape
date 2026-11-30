@@ -30,7 +30,7 @@
   text-decoration: underline;
 }
 
-/* Only the desktop line has the open card. Its buttons paint above the card. The hit area then keeps the lowest 6px of the card. The phone text stays below the date error callout. */
+/* Only the desktop line has the open card. Its buttons paint above the card. The hit area then keeps the lowest `layout.credits-bottom` of the card. The phone text stays below the date error callout. */
 .line button {
   z-index: var(--z-furniture);
 }

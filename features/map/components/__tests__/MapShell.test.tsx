@@ -44,7 +44,6 @@ vi.mock('@ks/features/map/components/MapView', async () => {
   };
 });
 
-import { freeArea } from '@ks/app/components/layout/MapLayout';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
 import { MapShell } from '@ks/features/map/components/MapShell';
 import { PINS_LAYER_ID, pinsLayer } from '@ks/features/map/layers/pins';
@@ -70,6 +69,62 @@ const onSignOut = vi.fn(() => Promise.resolve());
 const account = { email: 'a@example.test', initial: 'A', onSignOut };
 
 const lastProps = () => mapView.mock.calls.at(-1)?.[0];
+
+type Box = { bottom: number; left: number; right: number; top: number };
+
+const DESKTOP_BOX: Box = { bottom: 600, left: 368, right: 976, top: 88 };
+const PHONE_BOX: Box = { bottom: 692, left: 16, right: 374, top: 144 };
+const LAYOUT_BOX: Box = { bottom: 844, left: 0, right: 1000, top: 0 };
+let overlayBox = DESKTOP_BOX;
+
+// jsdom measures no box and has no `ResizeObserver`: the layout is 1000 × 844, and a test moves the overlay box.
+const observer = vi.fn(
+  class {
+    disconnect = vi.fn();
+    observe = vi.fn();
+  }
+);
+const notify = () => {
+  for (const [callback] of observer.mock.calls as unknown as [() => void][]) {
+    callback();
+  }
+};
+
+const rectOf = ({ bottom, left, right, top }: Box) =>
+  ({
+    bottom,
+    height: bottom - top,
+    left,
+    right,
+    top,
+    width: right - left,
+  }) as DOMRect;
+
+beforeEach(() => {
+  observer.mockClear();
+  overlayBox = DESKTOP_BOX;
+  vi.stubGlobal('ResizeObserver', observer);
+  /* eslint-disable no-restricted-syntax -- the stand-in reads `this`, which an arrow function cannot */
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+    function (this: HTMLElement) {
+      return rectOf(this.dataset.slot === 'overlay' ? overlayBox : LAYOUT_BOX);
+    }
+  );
+  /* eslint-enable no-restricted-syntax */
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+// The gaps between each edge of the overlay box and the layout.
+const gapsOf = ({ bottom, left, right, top }: Box) => ({
+  bottom: LAYOUT_BOX.bottom - bottom,
+  left,
+  right: LAYOUT_BOX.right - right,
+  top,
+});
 
 // NFR-03
 it('opens the Sources dialog from the account menu', () => {
@@ -123,9 +178,30 @@ it('shows the map for today with the Polities on', () => {
   expect(lastProps()).toMatchObject({
     layers,
     mapDay: dayOf(new Date()),
-    padding: freeArea(false),
+    padding: gapsOf(DESKTOP_BOX),
     visible: { [polityLayer.id]: true },
   });
+  expect(
+    mapView.mock.calls.every(([props]) => props.padding !== undefined)
+  ).toBe(true);
+});
+
+// NFR-05
+it('moves the map padding with the overlay box', () => {
+  render(
+    <MapShell
+      {...account}
+      coverage={coverage}
+      layers={layers}
+      sources={sources}
+    />
+  );
+
+  const next = { bottom: 560, left: 368, right: 960, top: 100 };
+
+  overlayBox = next;
+  act(notify);
+  expect(lastProps().padding).toEqual(gapsOf(next));
 });
 
 // MAP-01
@@ -387,6 +463,7 @@ describe('on a phone', () => {
   const desktop = window.matchMedia;
 
   beforeEach(() => {
+    overlayBox = PHONE_BOX;
     window.matchMedia = (() => ({
       addEventListener: () => {},
       matches: true,
@@ -448,7 +525,7 @@ describe('on a phone', () => {
     expect(screen.queryByRole('button', { name: 'Credits' })).toBeNull();
     expect(screen.queryByRole('complementary', { name: 'Layers' })).toBeNull();
     expect(screen.queryByRole('radiogroup')).toBeNull();
-    expect(lastProps().padding).toEqual(freeArea(true));
+    expect(lastProps().padding).toEqual(gapsOf(PHONE_BOX));
   });
 
   // MAP-03

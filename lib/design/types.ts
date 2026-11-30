@@ -41,9 +41,6 @@ export type ColourRole = {
 /** A shared control: its name and source file. */
 export type Control = { name: string; path: string };
 
-/** The parts of a control size (`size.control-*`): a reference to each of its line, inset step and border. */
-export type ControlParts = { border: string; inset: string; line: string };
-
 /**
  * What the TypeScript program says of a control. `rest`: it also takes its HTML element's
  * attributes. `forms` lists the required props of each form of a control whose props are a union.
@@ -228,6 +225,9 @@ export type State = {
   /** A control for each prop that takes an element, by prop name. */
   slots?: Record<string, Slot>;
 };
+
+/** One part of a sum token (`$extensions.kinscape.sum`): a reference to a token, `times` times (1 if not given). */
+export type SumPart = { times?: number; token: string };
 
 /** A font file `app/layout.tsx` loads: its path under `app/` and the face it declares. */
 export type SystemFile = {

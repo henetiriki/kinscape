@@ -4,9 +4,10 @@ import { expect, test } from '@playwright/test';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { map } from '@ks/design/tokens.generated.ts';
+import { layoutPx, map, size } from '@ks/design/tokens.generated.ts';
 import { hitsControl } from '@ks/e2e/hits';
 import { GALLERY, OUTPUT, PREVIEW_PAD } from '@ks/lib/design/cards.mts';
+import { REM_PX } from '@ks/lib/design/groups.mts';
 import { PLACED_X, PLACED_Y } from '@ks/lib/design/samples.mts';
 import { CARDS } from '@ks/lib/design/states.mts';
 import { HATCH_LINE } from '@ks/lib/ui/hatch';
@@ -387,7 +388,7 @@ test.describe('on a phone', () => {
     });
   });
 
-  test('a placed banner is 80px from the top and a placed toast 164px from the bottom, inside the gutters', async ({
+  test('a placed banner sits at layout.phone.banner-top and a placed toast 164px from the bottom, size.gutter-phone from each side', async ({
     page,
   }) => {
     const place = async (
@@ -407,12 +408,17 @@ test.describe('on a phone', () => {
     const top = await place('Banner', 'Banner · offline', 'status');
     const bottom = await place('Toast', 'Toast · success', 'status');
 
-    expect(top.y).toBe(80);
-    expect(844 - (bottom.y + bottom.height)).toBe(164);
+    // The gutter is a rem token, so it is 16px at the 16px root of the gallery.
+    const gutter = Number.parseFloat(size['gutter-phone']) * REM_PX;
+
+    expect(top.y).toBe(layoutPx.phone['banner-top']);
+    expect(844 - (bottom.y + bottom.height)).toBe(
+      layoutPx.phone['date-message-bottom']
+    );
 
     for (const box of [top, bottom]) {
-      expect(box.x).toBe(16);
-      expect(box.x + box.width).toBe(374);
+      expect(box.x).toBe(gutter);
+      expect(box.x + box.width).toBe(390 - gutter);
     }
   });
 

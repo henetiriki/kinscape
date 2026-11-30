@@ -156,6 +156,13 @@ export type OpenPin = {
     id: string;
     position: [number, number];
 };
+/** The map padding in px: the gap between each edge of the map and the free map area. */
+export type Padding = {
+    bottom: number;
+    left: number;
+    right: number;
+    top: number;
+};
 /** Whether the map zoom is at its minimum or maximum. */
 export type ZoomLimits = {
     atMax: boolean;
@@ -1439,13 +1446,6 @@ export declare const SignInLayout: ({ children, hero, }: {
 }) => import("react").JSX.Element;
 export type SignInLayoutProps = Parameters<typeof SignInLayout>[0];
 
-/** The free map area as map padding: what the `overlay` slot leaves, from the same tokens. */
-declare const freeArea: (phone: boolean) => {
-    bottom: number;
-    left: number;
-    right: number;
-    top: number;
-};
 /** The interface declares each slot and does not map `SLOTS`: the design system reads the props from their declarations. */
 interface MapLayoutSlots {
     /** The account control, on desktop. */
@@ -1460,10 +1460,12 @@ interface MapLayoutSlots {
     dock?: ReactNode;
     /** The Layers button, on a phone. */
     layers?: ReactNode;
-    /** The popup area over the map. */
+    /** The popup area over the map. The box always renders, also with no content. */
     overlay?: ReactNode;
     /** `top` puts the overlay at the slot's top edge; otherwise it centres. */
     overlayAt?: 'top';
+    /** Gets the overlay box, so a caller can measure the free map area. It is not a slot. */
+    overlayRef?: Ref<HTMLDivElement>;
     /** The side panel, or the sheet on a phone. */
     panel?: ReactNode;
     /** The search bar. */
@@ -1475,8 +1477,9 @@ interface MapLayoutSlots {
  * The map screen's frame: the map is `children`, and each slot is a placed box over it.
  * Desktop and phone forms switch at `breakpoint`; every edge is a `layout` token.
  * The `overlay` content centres unless `overlayAt` is `top`, which puts it at the slot's top edge.
+ * The overlay box always renders, and `overlayRef` gets it.
  */
-export declare const MapLayout: ({ children, overlayAt, ...slots }: MapLayoutSlots) => import("react").JSX.Element;
+export declare const MapLayout: ({ children, overlayAt, overlayRef, ...slots }: MapLayoutSlots) => import("react").JSX.Element;
 export type MapLayoutProps = Parameters<typeof MapLayout>[0];
 
 export {};

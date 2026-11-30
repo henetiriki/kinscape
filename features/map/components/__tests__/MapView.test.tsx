@@ -104,7 +104,6 @@ vi.mock('@ks/features/map/icons', () => ({
   })),
 }));
 
-import { freeArea } from '@ks/app/components/layout/MapLayout';
 import { MapView, MAX_BOUNDS } from '@ks/features/map/components/MapView';
 import { iconImage } from '@ks/features/map/icons';
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -113,7 +112,8 @@ import { coverZoom } from '@ks/lib/domain/map/zoom.mts';
 
 const FIVE = asDay(5);
 const NINE = asDay(9);
-const padding = freeArea(false);
+const padding = { bottom: 204, left: 368, right: 24, top: 88 };
+const phonePadding = { bottom: 152, left: 16, right: 16, top: 144 };
 const layers = [polityLayer];
 const POLITY_IDS = [
   'polity-fills',
@@ -192,25 +192,19 @@ describe('MapView', () => {
       expect.objectContaining({ fitBoundsOptions: { padding } })
     );
 
-    const query = window.matchMedia;
-
-    window.matchMedia = (() => ({
-      matches: true,
-    })) as unknown as typeof window.matchMedia;
     maplibre.Map.mockClear();
     render(
       <MapView
         layers={layers}
         mapDay={FIVE}
-        padding={freeArea(true)}
+        padding={phonePadding}
         visible={on}
       />
     );
-    window.matchMedia = query;
 
     expect(maplibre.Map).toHaveBeenCalledWith(
       expect.objectContaining({
-        fitBoundsOptions: { padding: freeArea(true) },
+        fitBoundsOptions: { padding: phonePadding },
       })
     );
   });
@@ -225,11 +219,11 @@ describe('MapView', () => {
       <MapView
         layers={layers}
         mapDay={FIVE}
-        padding={freeArea(true)}
+        padding={phonePadding}
         visible={on}
       />
     );
-    expect(maplibre.map.setPadding).toHaveBeenLastCalledWith(freeArea(true));
+    expect(maplibre.map.setPadding).toHaveBeenLastCalledWith(phonePadding);
   });
 
   it('adds only the scale control: the zoom card replaces the navigation control', () => {

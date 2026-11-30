@@ -274,8 +274,8 @@ export const size = {
   "messages-reason": "200px",
   "messages-action": "176px",
   "panel": "320px",
-  "gutter": "24px",
-  "gutter-phone": "16px",
+  "gutter": "1.5rem",
+  "gutter-phone": "1rem",
   "icon-s": "1rem",
   "icon-m": "1.25rem",
   "icon-l": "1.5rem",
@@ -313,8 +313,6 @@ export const sizePx = {
   "messages-reason": 200,
   "messages-action": 176,
   "panel": 320,
-  "gutter": 24,
-  "gutter-phone": 16,
   "hatch-stripe-s": 2
 } as const;
 
@@ -383,12 +381,12 @@ export const layout = {
   "notice-width-l": "380px",
   "search-width": "340px",
   "dock-left": "368px",
-  "search-top": "20px",
-  "account-top": "24px",
-  "furniture-top": "88px",
-  "furniture-bottom": "28px",
+  "search-top": "1.5rem",
+  "account-top": "1.5rem",
+  "furniture-top": "90px",
+  "furniture-bottom": "24px",
   "dock-height": "176px",
-  "credits-bottom": "6px",
+  "credits-bottom": "0.25rem",
   "popup-gap": "14px",
   "popup-point-y": "114px",
   "pin-popup-gap": "30px",
@@ -411,12 +409,12 @@ export const layout = {
   },
   "phone": {
     "sources-top": "56px",
-    "banner-top": "80px",
+    "banner-top": "82px",
     "date-message-bottom": "164px",
-    "pill-top": "16px",
-    "layers-top": "80px",
-    "sheet-top": "76px",
-    "overlay-top": "144px",
+    "pill-top": "1rem",
+    "layers-top": "82px",
+    "sheet-top": "78px",
+    "overlay-top": "148px",
     "sheet-collapsed": "152px",
     "sheet-expanded": "432px"
   }
@@ -448,12 +446,9 @@ export const layoutPx = {
   "notice-width-l": 380,
   "search-width": 340,
   "dock-left": 368,
-  "search-top": 20,
-  "account-top": 24,
-  "furniture-top": 88,
-  "furniture-bottom": 28,
+  "furniture-top": 90,
+  "furniture-bottom": 24,
   "dock-height": 176,
-  "credits-bottom": 6,
   "popup-gap": 14,
   "popup-point-y": 114,
   "pin-popup-gap": 30,
@@ -474,12 +469,11 @@ export const layoutPx = {
   },
   "phone": {
     "sources-top": 56,
-    "banner-top": 80,
+    "banner-top": 82,
     "date-message-bottom": 164,
-    "pill-top": 16,
-    "layers-top": 80,
-    "sheet-top": 76,
-    "overlay-top": 144,
+    "layers-top": 82,
+    "sheet-top": 78,
+    "overlay-top": 148,
     "sheet-collapsed": 152,
     "sheet-expanded": 432
   }
@@ -642,5 +636,6 @@ export const map = {
 export const hatchLine = "rgba(139, 74, 28, 0.34)";
 
 export const breakpointQuery = {
+  "landscape": "(max-height: 499.98px)",
   "phone": "(max-width: 639.98px), (max-height: 499.98px)"
 } as const;

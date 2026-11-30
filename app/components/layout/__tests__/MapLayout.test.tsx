@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createRef } from 'react';
 import { expect, it } from 'vitest';
 
-import { freeArea, MapLayout } from '@ks/app/components/layout/MapLayout';
+import { MapLayout } from '@ks/app/components/layout/MapLayout';
 
 const css = readFileSync(
   join(import.meta.dirname, '../MapLayout.module.css'),
@@ -40,10 +41,25 @@ it('top-aligns the overlay only when asked', () => {
   );
 });
 
-it('draws no box for a slot left empty', () => {
+// The overlay box always renders: `MapShell` measures it for the map padding.
+it('draws no box for a slot left empty, except the overlay', () => {
   render(<MapLayout search='s' />);
 
-  expect(screen.getAllByTestId(/-slot$/)).toHaveLength(1);
+  expect(screen.getAllByTestId(/-slot$/).map(box => box.dataset.slot)).toEqual([
+    'search',
+    'overlay',
+  ]);
+});
+
+// NFR-05
+it('gives the overlay box to overlayRef, with or without content', () => {
+  const ref = createRef<HTMLDivElement>();
+  const { rerender } = render(<MapLayout overlayRef={ref} />);
+
+  expect(ref.current).toBe(screen.getByTestId('overlay-slot'));
+  rerender(<MapLayout overlay='o' overlayRef={ref} />);
+  expect(ref.current).toBe(screen.getByTestId('overlay-slot'));
+  expect(ref.current?.textContent).toBe('o');
 });
 
 // jsdom computes no CSS, so these read the stylesheet.
@@ -60,22 +76,6 @@ it('takes every edge from a layout or size token', () => {
   for (const [, value] of edges) {
     expect(value).toMatch(/^(?:0|auto|100%|calc\(|var\(--(?:layout|size)-)/);
   }
-});
-
-// NFR-05
-it('turns the overlay slot into map padding from the same tokens', () => {
-  expect(freeArea(false)).toEqual({
-    bottom: 28 + 176,
-    left: 368,
-    right: 24,
-    top: 88,
-  });
-  expect(freeArea(true)).toEqual({
-    bottom: 152,
-    left: 16,
-    right: 16,
-    top: 144,
-  });
 });
 
 // PIN-01, NFR-05
@@ -103,4 +103,29 @@ it('positions the phone slots from the phone tokens', () => {
     expect(media).toContain(`var(--layout-phone-${token})`);
   }
   expect(media).toContain('var(--size-gutter-phone)');
+});
+
+// NFR-05, NFR-06
+it('stops the phone Layers button above the credits line and the overlay at the top of the sheet', () => {
+  expect(media).toMatch(
+    /\.layers \{[^}]*top: min\(\s*var\(--layout-phone-layers-top\),\s*calc\(\s*100% - var\(--layout-phone-sheet-collapsed\) -\s*var\(--layout-furniture-bottom\) - var\(--size-field-l\)\s*\)\s*\)/
+  );
+  expect(media).toMatch(
+    /\.overlay \{[^}]*top: min\(\s*var\(--layout-phone-overlay-top\),\s*calc\(100% - var\(--layout-phone-sheet-collapsed\)\)\s*\)/
+  );
+});
+
+// NFR-05, NFR-06
+it('puts the Layers button beside the search bar on a phone on its side', () => {
+  const landscape = css.slice(css.indexOf('/* breakpoint: landscape */'));
+
+  expect(landscape).toMatch(
+    /\.search \{[^}]*right: calc\(\s*var\(--size-gutter-phone\) \+ var\(--size-field-l\) \+ var\(--space-gap-s\)\s*\)/
+  );
+  expect(landscape).toMatch(
+    /\.layers \{[^}]*top: min\(\s*var\(--layout-phone-pill-top\),/
+  );
+  expect(landscape).toMatch(
+    /\.overlay \{[^}]*top: min\(\s*var\(--layout-phone-layers-top\),/
+  );
 });

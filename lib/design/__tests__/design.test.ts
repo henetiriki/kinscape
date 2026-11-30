@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import * as generatedTokens from '@ks/design/tokens.generated.ts';
-import { controlProblems } from '@ks/lib/design/control-sizes.mts';
 import { strayColours } from '@ks/lib/design/css.mts';
 import {
   dtcgProblems,
@@ -13,6 +12,7 @@ import {
 import { keyOf } from '@ks/lib/design/groups.mts';
 import { noteProblems } from '@ks/lib/design/notes.mts';
 import { scaleProblems } from '@ks/lib/design/scales.mts';
+import { sumProblems } from '@ks/lib/design/sums.mts';
 import { generate, OUTPUTS } from '@ks/scripts/tokens.mts';
 
 const root = join(import.meta.dirname, '../../..');
@@ -190,7 +190,7 @@ describe('the spacing and control sizes', () => {
       height
     );
     expect(resolvedText(source, `size.${name}`)).toBe(`${height}px`);
-    expect(controlProblems(source)).toEqual([]);
+    expect(sumProblems(source)).toEqual([]);
   });
 
   it.each([
@@ -219,7 +219,7 @@ describe('the spacing and control sizes', () => {
 
     stale.size['control-medium'].$value.value = 44;
 
-    expect(controlProblems(stale)).toEqual([
+    expect(sumProblems(stale)).toEqual([
       'size.control-medium: $value is 44px, the parts give 42px',
     ]);
   });
@@ -252,25 +252,31 @@ describe('the units of app/tokens.css', () => {
     );
 
     expect(rows.length).toBeGreaterThan(10);
-    // An icon, a Wordmark and a small hatch refer to a rem step, so they grow with the reader's text.
+    // An icon, a Wordmark, a small hatch and a gutter refer to a rem step, so they grow with the reader's text.
     expect(
       rows.filter(
         ({ key, value }) =>
           !value.endsWith('px') &&
-          !/^--size-(icon|wordmark|hatch-period)-/.test(key)
+          !/^--size-(?:(?:icon|wordmark|hatch-period)-|gutter(?:-phone)?$)/.test(
+            key
+          )
       )
     ).toEqual([]);
   });
 
-  it('writes each layout token in px, or as a space token', () => {
+  it('writes each layout token as a length, a var() or a calc() of var() names', () => {
     const rows = valuesOf(/^--layout-/);
+    const named = '(?:space|size|layout|type)-[\\w-]+';
+    const part = `(?:\\d+ \\* )?var\\(--${named}\\)`;
+    const allowed = [
+      /^\d*\.?\d+(?:px|rem)$/,
+      new RegExp(`^var\\(--${named}\\)$`),
+      new RegExp(`^calc\\(${part}(?: \\+ ${part})*\\)$`),
+    ];
 
     expect(rows.length).toBeGreaterThan(5);
     expect(
-      rows.filter(
-        ({ value }) =>
-          !/^\d*\.?\d+px$/.test(value) && !/^var\(--space-[\w-]+\)$/.test(value)
-      )
+      rows.filter(({ value }) => !allowed.some(form => form.test(value)))
     ).toEqual([]);
   });
 });
@@ -365,18 +371,103 @@ it('colours the slider thumb with the brand token', () => {
   );
 });
 
-// DM.13.8: layout values live in tokens.json, not in the screens that use them.
-describe('layout tokens', () => {
-  const px = (value: string) => Number.parseFloat(value);
+// NFR-05, NFR-06: each furniture token refers to a token or holds a sum of tokens, so it follows the reader's text size.
+describe('the furniture tokens', () => {
+  const REFERS: [string, string][] = [
+    ['size.gutter', '{scale.space.500}'],
+    ['size.gutter-phone', '{scale.space.400}'],
+    ['layout.account-top', '{size.gutter}'],
+    ['layout.search-top', '{size.gutter}'],
+    ['layout.credits-bottom', '{scale.space.100}'],
+    ['layout.phone.pill-top', '{size.gutter-phone}'],
+    ['layout.phone.banner-top', '{layout.phone.layers-top}'],
+  ];
+  const SUMS: [string, [string, number][], number][] = [
+    [
+      'layout.furniture-top',
+      [
+        ['layout.search-top', 1],
+        ['size.search', 1],
+        ['space.gap.m', 1],
+      ],
+      90,
+    ],
+    [
+      'layout.furniture-bottom',
+      [
+        ['layout.credits-bottom', 2],
+        ['type.credits.line', 1],
+      ],
+      24,
+    ],
+    [
+      'layout.dock-left',
+      [
+        ['size.gutter', 2],
+        ['size.panel', 1],
+      ],
+      368,
+    ],
+    [
+      'layout.phone.layers-top',
+      [
+        ['layout.phone.pill-top', 1],
+        ['size.search', 1],
+        ['space.gap.m', 1],
+      ],
+      82,
+    ],
+    [
+      'layout.phone.sheet-top',
+      [
+        ['layout.phone.pill-top', 1],
+        ['size.search', 1],
+        ['space.gap.s', 1],
+      ],
+      78,
+    ],
+    [
+      'layout.phone.overlay-top',
+      [
+        ['layout.phone.layers-top', 1],
+        ['size.field-l', 1],
+        ['space.gap.m', 1],
+      ],
+      148,
+    ],
+    [
+      'layout.phone.date-message-bottom',
+      [
+        ['layout.phone.sheet-collapsed', 1],
+        ['space.gap.s', 1],
+      ],
+      164,
+    ],
+  ];
+  const tokenAt = (path: string) =>
+    path.split('.').reduce((at, key) => at[key], source);
 
-  it('puts the dock left of the gutter, the panel and a gutter', () => {
-    const { layout, size } = generatedTokens;
-
-    expect(px(layout['dock-left'])).toBe(
-      px(size.gutter) + px(size.panel) + px(size.gutter)
-    );
+  it.each(REFERS)('has %s refer to %s', (path, reference) => {
+    expect(tokenAt(path).$value).toBe(reference);
   });
 
+  it.each(SUMS)(
+    'has %s hold its sum of %j, %ipx now',
+    (path, parts, height) => {
+      const token = tokenAt(path);
+
+      expect(token.$extensions.kinscape.sum).toEqual(
+        parts.map(([name, times]) =>
+          times === 1 ? { token: `{${name}}` } : { times, token: `{${name}}` }
+        )
+      );
+      expect(token.$value).toEqual({ unit: 'px', value: height });
+    }
+  );
+});
+
+// DM.13.8: layout values live in tokens.json, not in the screens that use them.
+describe('layout tokens', () => {
   it('places a popup from its gap and popup-point-y, pointer on the right edge', () => {
     const placed = read('app/components/overlays/PlacedAt.module.css');
     const popup = read('app/components/overlays/Popup.module.css');

@@ -71,6 +71,14 @@ export type MapHandle = {
 /** The Pin whose popup is open: its id and its position, as longitude and latitude. */
 export type OpenPin = { id: string; position: [number, number] };
 
+/** The map padding in px: the gap between each edge of the map and the free map area. */
+export type Padding = {
+  bottom: number;
+  left: number;
+  right: number;
+  top: number;
+};
+
 /** Whether the map zoom is at its minimum or maximum. */
 export type ZoomLimits = { atMax: boolean; atMin: boolean };
 

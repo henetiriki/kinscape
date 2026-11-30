@@ -183,8 +183,10 @@ test.describe('phone, 390 × 844', () => {
     );
     const sheetBox = await box(sheet(page));
 
-    // 144 is the top of the overlay slot, below the pill and the Layers button.
-    expect(cardBox.y).toBeGreaterThanOrEqual(144);
+    // `layout.phone.overlay-top` is the top of the overlay slot, below the pill and the Layers button.
+    const overlay = await box(page.locator('[data-slot="overlay"]'));
+
+    expect(cardBox.y).toBeGreaterThanOrEqual(overlay.y);
     expect(cardBox.y).toBeGreaterThanOrEqual(layers.y + layers.height);
     expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(sheetBox.y);
   });

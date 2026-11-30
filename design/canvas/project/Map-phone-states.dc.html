@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" layers="{{layers}}" dock="{{dock}}" overlay="{{overlay}}" overlay-at="{{overlayAt}}"></x-import>
 
   <sc-if value="{{v.offline}}" hint-placeholder-val="{{ false }}">
-    <div style="position: absolute; left: var(--space-inset-m); right: var(--space-inset-m); top: var(--layout-phone-banner-top)">
+    <div style="position: absolute; left: var(--size-gutter-phone); right: var(--size-gutter-phone); top: var(--layout-phone-banner-top)">
       <x-import component-from-global-scope="KinScape.Banner" icon="cloudOff" action="Retry">Terrain didn't load. Borders and pins still work.</x-import>
     </div>
     <div data-own="shape" style="position: absolute; right: var(--space-inset-m); top: 156px; width: 48px; height: 48px">

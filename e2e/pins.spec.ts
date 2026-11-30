@@ -142,7 +142,7 @@ test('the popup stays at its Pin after a pan and after a zoom', async ({
   await page.mouse.click(pin.x, pin.y);
   await expect(popup(page)).toBeVisible();
 
-  // The popup's right edge sits 30 px left of the Pin.
+  // The popup's right edge sits 32 px left of the Pin (`space.inset.2xl`).
   const gap = async () => {
     const box = (await popup(page).boundingBox())!;
     const now = await pinPoint(page, pin.id);
@@ -150,7 +150,7 @@ test('the popup stays at its Pin after a pan and after a zoom', async ({
     return { dx: now.x - (box.x + box.width), now };
   };
 
-  expect((await gap()).dx).toBeCloseTo(30, 0);
+  expect((await gap()).dx).toBeCloseTo(32, 0);
 
   await page.evaluate(() => {
     const { kinscapeMap: map } = window as unknown as TestWindow;
@@ -158,13 +158,13 @@ test('the popup stays at its Pin after a pan and after a zoom', async ({
 
     map.jumpTo({ center: [lng + 0.2, lat - 0.1] });
   });
-  await expect.poll(async () => (await gap()).dx).toBeCloseTo(30, 0);
+  await expect.poll(async () => (await gap()).dx).toBeCloseTo(32, 0);
   await page.evaluate(() => {
     const { kinscapeMap: map } = window as unknown as TestWindow;
 
     map.jumpTo({ zoom: map.getZoom() + 0.5 });
   });
-  await expect.poll(async () => (await gap()).dx).toBeCloseTo(30, 0);
+  await expect.poll(async () => (await gap()).dx).toBeCloseTo(32, 0);
 });
 
 // PIN-02

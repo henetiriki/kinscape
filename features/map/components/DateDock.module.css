@@ -43,7 +43,7 @@
   margin-left: auto;
 }
 
-/* The error callout clears the sheet: its 40px above the date row plus 12px. The row starts 4px below the sheet content. */
+/* The error callout clears the grabber's 44px hit area by 8px: the sum in `layout.date-callout-lift`. */
 .sheetField {
   display: contents;
   --callout-lift: var(--layout-date-callout-lift);

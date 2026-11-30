@@ -51,7 +51,7 @@
   flex: none;
 }
 
-/* A long label ends in an ellipsis: it does not wrap out of the 44px link or run under the Avatar. */
+/* On a desktop a long label ends in an ellipsis: it does not run under the Avatar. On a phone it wraps, and the link grows past 44px. */
 .label {
   min-width: 0;
   overflow: hidden;

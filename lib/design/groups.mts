@@ -47,12 +47,16 @@ const mapWidths = (tokens: DtcgTree) =>
       (path.at(-1) === 'width' || path.at(-1)!.endsWith('-width'))
   );
 
+const UNDERLINE_OFFSET = /^text-underline-offset$/;
+const SPACE_PROPERTY =
+  /^(gap|row-gap|column-gap|padding|margin|inset|top|right|bottom|left)(-|$)/;
+
 const RULES: [RegExp, Rule][] = [
   [
     /^text-decoration-thickness$/,
     { kind: 'number', pick: tokens => texts(tokens, 'border') },
   ],
-  [/^text-underline-offset$/, { kind: 'number', pick: whole('space') }],
+  [UNDERLINE_OFFSET, { kind: 'number', pick: whole('space') }],
   [
     /^stroke-width$/,
     {
@@ -68,10 +72,7 @@ const RULES: [RegExp, Rule][] = [
   [/^line-height$/, { kind: 'number', pick: field('type', 'line') }],
   [/^letter-spacing$/, { kind: 'number', pick: field('type', 'tracking') }],
   [/^font-weight$/, { kind: 'number', pick: field('type', 'weight') }],
-  [
-    /^(gap|row-gap|column-gap|padding|margin|inset|top|right|bottom|left)(-|$)/,
-    { kind: 'number', pick: whole('space') },
-  ],
+  [SPACE_PROPERTY, { kind: 'number', pick: whole('space') }],
   [
     /^(width|height|min-|max-|flex-basis|block-size|inline-size)/,
     { kind: 'number', pick: whole('size') },
@@ -199,11 +200,11 @@ export const withoutPassForms = (value: string): string => {
   return out;
 };
 
-/** The properties that set a space: a `space` rule of `RULES`, and `outline-offset`. */
+/** The properties that set a space: the `space` rules of `RULES`, and `outline-offset`. */
 export const isSpacing = (property: string): boolean =>
-  /^(gap|row-gap|column-gap|padding|margin|inset|top|right|bottom|left|text-underline-offset|outline-offset)(-|$)/.test(
-    property
-  );
+  SPACE_PROPERTY.test(property) ||
+  UNDERLINE_OFFSET.test(property) ||
+  property === 'outline-offset';
 
 /** Each declaration of `css` as its property, value, first line and the offset of its value. It blanks each comment. */
 export const declarations = (css: string) => {

@@ -64,7 +64,7 @@ The property sets the spacing role:
 
 The suffix names the step: `2xs` (4px) to `5xl` (64px).
 
-If no name fits, make the size a [local value](#the-size-check). Only a `layout` token can hold a size of one use. A spacing token (`size`, `layout`, `focus` or `motion`, last key ending in `gap`, `top`, `inset`, `offset`, `lift` or `-y`) refers to a token or holds a sum. A 1px token with a `$description` that starts "A nudge:" is the exception.
+If no name fits, make the size a [local value](#the-size-check). Only a `layout` token can hold a size of one use. A spacing token is a token of `size`, `layout`, `focus` or `motion` whose last key ends in a spacing word (`lib/design/spacing.mts`). It refers to a token or holds a sum. A 1px token whose `$description` starts "A nudge:" is the exception.
 
 ## Units
 
@@ -114,14 +114,19 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 ## The checks
 
 - `literals.test.ts` fails on a `.module.css` literal that equals a token of its group, a bad local value or an `own:` comment.
-- `sizes.test.ts` fails on an off-token size ([The size check](#the-size-check)).
+- `sizes.test.ts` fails on an off-token size.
 
 ## The size check
 
 `lib/design/sizes.mts` reads each size of every property in each `.module.css` file and in `app/globals.css`. It also reads each `style` literal and each JSX size prop and timer delay of a `.tsx` file outside tests. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`. It is also a length in `@media` or in a custom property.
 A size passes in these cases:
 
-- It is `0`, a percentage, an `fr`, a keyword, `100vw`, `100vh`, `100dvh`, a `1px` beside a `*`, a unitless factor or divisor, or the last argument of `round()`.
+- It is one of these:
+  - `0`, a percentage, an `fr` or a keyword;
+  - `100vw`, `100vh` or `100dvh`;
+  - a `1px`, `1rem` or `1em` beside a `*`;
+  - a unitless factor or divisor;
+  - the last argument of `round()`.
 - It equals a token of its property's group: `border` for a border width, `map` for an opacity, `motion` for a transform length.
 - Its line is a local value with a listed reason.
 - It is on `lib/design/off-token-sizes.json`.

@@ -72,7 +72,7 @@ it('draws the desktop Wordmark in a flex row, so a line box does not make it tal
 });
 
 // PPL-01
-it('ends a long back label in an ellipsis, so it stays on one line in the 44px link', () => {
+it('ends a long back label in an ellipsis on a desktop, so it stays on one line in the 44px link', () => {
   render(<BackLink href='/people' label='Back to the people list' />);
 
   const link = screen.getByRole('link', { name: 'Back to the people list' });
@@ -84,6 +84,21 @@ it('ends a long back label in an ellipsis, so it stays on one line in the 44px l
     /\.label \{\s+min-width: 0;\s+overflow: hidden;\s+text-overflow: ellipsis;\s+white-space: nowrap;/
   );
   expect(css).toMatch(/\.back svg \{\s+flex: none;/);
+});
+
+// PPL-01
+it('lets the header and the back link grow on a phone, and wraps the back label', () => {
+  const phone = css.slice(css.indexOf('/* breakpoint: phone */'));
+
+  expect(phone).toMatch(
+    /\.header \{[^}]*\n\s+height: auto;\n\s+min-height: var\(--layout-page-header-phone\);/
+  );
+  expect(phone).toMatch(
+    /\.back \{\s+height: auto;\s+min-height: var\(--size-touch\);/
+  );
+  expect(phone).toMatch(
+    /\.label \{\s+overflow-wrap: anywhere;\s+white-space: normal;/
+  );
 });
 
 // PPL-01

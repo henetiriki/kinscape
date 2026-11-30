@@ -410,7 +410,11 @@ describe('a size that passes', () => {
     ['100dvh', 'height: 100dvh;'],
     ['a unit multiplier', 'width: calc(var(--n) * 1px);'],
     ['a var', 'gap: var(--space-gap-xs);'],
-    ['a calc with a var', 'width: calc(100% - var(--a) - 37px);'],
+    ['a 1px beside a star', 'width: calc(1px * var(--n));'],
+    ['a unitless factor', 'margin: calc(-1 * var(--n) * 1px);'],
+    ['a unitless divisor', 'width: calc(var(--n) / 2);'],
+    ['a unitless factor of a z-index', 'z-index: calc(-1 * var(--n));'],
+    ['the step of round', 'padding-block: round(up, var(--n) / 2, 1px);'],
     ['a space token', 'gap: 8px;'],
     ['a size token', 'height: 36px;'],
     ['a radius token', 'border-radius: 2px;'],
@@ -436,6 +440,23 @@ describe('a size that passes', () => {
     ['a custom property with no unit', '--n: 7;'],
   ])('passes %s', (_name, row) => {
     expect(off('a.module.css', css(`  ${row}`))).toEqual([]);
+  });
+
+  // NFR-05, NFR-06
+  it.each([
+    ['a px literal beside a var', 'width: calc(100% - var(--a) - 37px);'],
+    [
+      'a literal next to a unit multiplier',
+      'width: calc(var(--a) * 1px + 37px);',
+    ],
+    [
+      'a literal next to a round step',
+      'padding: round(up, var(--a), 1px) 37px;',
+    ],
+  ])('fails a hidden literal: %s', (_name, row) => {
+    expect(off('a.module.css', css(`  ${row}`))).toMatchObject([
+      { value: '37px' },
+    ]);
   });
 
   // NFR-05, NFR-06

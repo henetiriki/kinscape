@@ -1,18 +1,13 @@
 /* The marks sit under the native range, in line with the 26px thumb's centre. */
 .slider {
   --band-radius: 2px; /* local: shape */
-  --input-pad: 8px; /* local: shape */
   --mark-height: 12px; /* local: shape */
-  --mark-top: 8px; /* local: shape */
-  --ring-offset: -6px; /* local: shape */
   --thumb: 26px; /* local: shape */
   --thumb-nudge: 1px; /* local: nudge */
   --thumb-ring: 4px; /* local: shape */
   --tick-width: 2px; /* local: shape */
   --track-height: 4px; /* local: shape */
   --range-height: 28px; /* local: shape */
-  --track-top: 12px; /* local: shape */
-  --years-top: 24px; /* local: shape */
   height: var(--size-control);
   position: relative;
 }
@@ -30,7 +25,7 @@
   left: 0;
   position: absolute;
   right: 0;
-  top: var(--track-top);
+  top: var(--space-inset-s);
 }
 
 .contested {
@@ -43,7 +38,7 @@
   height: var(--mark-height);
   left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f));
   position: absolute;
-  top: var(--mark-top);
+  top: var(--space-inset-xs);
   width: calc((100% - var(--thumb)) * (var(--g) - var(--f)));
 }
 
@@ -52,7 +47,7 @@
   height: var(--mark-height);
   left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f));
   position: absolute;
-  top: var(--mark-top);
+  top: var(--space-inset-xs);
   translate: -50% 0;
   width: var(--tick-width);
 }
@@ -62,7 +57,7 @@
   font-family: var(--type-mono-caption-font);
   font-size: var(--type-mono-caption-size);
   font-variant-ligatures: none;
-  inset: var(--years-top) 0 auto;
+  inset: var(--space-inset-l) 0 auto;
   line-height: var(--type-mono-caption-line);
   position: absolute;
 }
@@ -95,8 +90,8 @@
   height: var(--size-touch);
   margin: calc(-1 * var(--space-inset-xs)) 0;
   /* The ring hugs the 28px track, not the 44px hit area. */
-  outline-offset: var(--ring-offset);
-  padding: var(--input-pad) 0;
+  outline-offset: calc(var(--focus-offset) - var(--space-inset-xs));
+  padding: var(--space-inset-xs) 0;
   position: relative;
   width: 100%;
 }

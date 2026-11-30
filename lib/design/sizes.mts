@@ -17,6 +17,7 @@ import {
   numbers,
   rulesFor,
   uncommented,
+  withoutPassForms,
   withoutVars,
 } from '#ks/lib/design/groups.mts';
 import { isListed, listedReasons, localValues } from '#ks/lib/design/local.mts';
@@ -120,6 +121,7 @@ const lengthsIn = (property: string, value: string): Found[] => {
   const timed = TIMED.test(property);
   const text = withoutVars(value);
   const scanned = property === 'transform' ? translations(text) : text;
+  const passed = withoutPassForms(scanned);
 
   return [...scanned.matchAll(LENGTH)]
     .filter(({ groups }) => {
@@ -143,6 +145,13 @@ const lengthsIn = (property: string, value: string): Found[] => {
           Number(digits) === 1
             ? AFTER.exec(scanned.slice(match.index + match[0].length))
             : null;
+
+        if (
+          !after &&
+          passed.slice(match.index, match.index + match[0].length).trim() === ''
+        ) {
+          return [];
+        }
 
         return [
           after
@@ -216,7 +225,7 @@ const FONT_WEIGHT = /(?<![\w.#-])(?<weight>\d{3,4})(?![\w.%])/d;
 
 /** The weight, size and `/line` of a `font` shorthand, each read as its own property. */
 const fontParts = (value: string, tokens: DtcgTree): Part[] => {
-  const text = withoutVars(value);
+  const text = withoutPassForms(withoutVars(value));
   const size = FONT_SIZE.exec(text);
   const weight = FONT_WEIGHT.exec(text.slice(0, size?.index ?? text.length));
   const pieces: [string, string, number][] = [
@@ -787,7 +796,7 @@ export const listProblems = (sizes: Size[], list: SizeEntry[]): string[] => {
       .slice(counts.get(key) ?? 0)
       .map(
         size =>
-          `${size.file}:${size.line}: ${size.property}: ${size.value} is off the tokens: use a token, make it a local value with /* local: <reason> */ or run npm run sizes`
+          `${size.file}:${size.line}: ${size.property}: ${size.value} is off the tokens: use a token (a spacing value takes one), make it a local value with /* local: <reason> */ or run npm run sizes`
       )
   );
   const stale = list.flatMap(entry => {

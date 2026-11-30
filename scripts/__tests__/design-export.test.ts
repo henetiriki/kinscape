@@ -1530,6 +1530,20 @@ describe('exportSnapshots', () => {
       ]);
     });
 
+    // NFR-05, NFR-06
+    it('names a px literal inside a calc() that holds a var()', async () => {
+      setup();
+
+      const error = await exportSnapshots(root, ['a'], {
+        log,
+        render: styled([
+          { style: 'width: calc(100% - var(--a) - 37px)', tag: 'div' },
+        ]),
+      }).catch((caught: Error) => caught.message);
+
+      expect(String(error)).toContain('width 37px');
+    });
+
     it('passes a size that is var(--token)', async () => {
       setup();
 

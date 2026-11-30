@@ -47,12 +47,16 @@ const mapWidths = (tokens: DtcgTree) =>
       (path.at(-1) === 'width' || path.at(-1)!.endsWith('-width'))
   );
 
+const UNDERLINE_OFFSET = /^text-underline-offset$/;
+const SPACE_PROPERTY =
+  /^(gap|row-gap|column-gap|padding|margin|inset|top|right|bottom|left)(-|$)/;
+
 const RULES: [RegExp, Rule][] = [
   [
     /^text-decoration-thickness$/,
     { kind: 'number', pick: tokens => texts(tokens, 'border') },
   ],
-  [/^text-underline-offset$/, { kind: 'number', pick: whole('space') }],
+  [UNDERLINE_OFFSET, { kind: 'number', pick: whole('space') }],
   [
     /^stroke-width$/,
     {
@@ -68,10 +72,7 @@ const RULES: [RegExp, Rule][] = [
   [/^line-height$/, { kind: 'number', pick: field('type', 'line') }],
   [/^letter-spacing$/, { kind: 'number', pick: field('type', 'tracking') }],
   [/^font-weight$/, { kind: 'number', pick: field('type', 'weight') }],
-  [
-    /^(gap|row-gap|column-gap|padding|margin|inset|top|right|bottom|left)(-|$)/,
-    { kind: 'number', pick: whole('space') },
-  ],
+  [SPACE_PROPERTY, { kind: 'number', pick: whole('space') }],
   [
     /^(width|height|min-|max-|flex-basis|block-size|inline-size)/,
     { kind: 'number', pick: whole('size') },
@@ -130,34 +131,80 @@ export const blank = (text: string) => text.replaceAll(/[^\n]/g, ' ');
 export const uncommented = (css: string) =>
   css.replaceAll(/\/\*[\s\S]*?\*\//g, blank);
 
-/** Blanks each `var()` and each `calc()` that holds a `var()`. */
+/** The end of the bracket that the `(` at `open` starts. */
+const closeOf = (text: string, open: number): number => {
+  let depth = 0;
+  let end = open;
+
+  for (; end < text.length; end++) {
+    depth += text[end] === '(' ? 1 : text[end] === ')' ? -1 : 0;
+    if (depth === 0) break;
+  }
+
+  return end;
+};
+
+/** Blanks each `var()`. A literal that sits beside it in a `calc()` stays. */
 export const withoutVars = (value: string): string => {
   let out = value;
+  let from = out.indexOf('var(');
 
-  for (const name of ['calc(', 'var(']) {
+  while (from !== -1) {
+    const end = closeOf(out, from + 3);
+
+    out =
+      out.slice(0, from) + blank(out.slice(from, end + 1)) + out.slice(end + 1);
+    from = out.indexOf('var(', from + 1);
+  }
+
+  return out;
+};
+
+const UNITLESS_BEFORE = /(?<![\w.])(?:\d*\.\d+|\d+)(?![\w.%])(?=\s*[*/])/g;
+const UNITLESS_AFTER = /(?<=[*/]\s*)(?:\d*\.\d+|\d+)(?![\w.%])/g;
+const ONE_BEFORE = /(?<![\w.])1(?:px|rem|em)(?=\s*\*)/g;
+const ONE_AFTER = /(?<=\*\s*)1(?:px|rem|em)(?![\w.%])/g;
+
+/** Blanks the forms of a `calc()` or `round()` that hold no size: a unitless factor or divisor, a `1<unit>` beside a `*`, and the last argument of `round()`. */
+export const withoutPassForms = (value: string): string => {
+  let out = value;
+
+  for (const name of ['calc(', 'round(']) {
     let from = out.indexOf(name);
 
     while (from !== -1) {
-      let depth = 0;
-      let end = from + name.length - 1;
+      const open = from + name.length - 1;
+      const end = closeOf(out, open);
+      let inner = out.slice(open + 1, end);
 
-      for (; end < out.length; end++) {
-        depth += out[end] === '(' ? 1 : out[end] === ')' ? -1 : 0;
-        if (depth === 0) break;
+      if (name === 'round(') {
+        const comma = inner.lastIndexOf(',') + 1;
+
+        inner = inner.slice(0, comma) + blank(inner.slice(comma));
+      } else {
+        for (const pattern of [
+          UNITLESS_BEFORE,
+          UNITLESS_AFTER,
+          ONE_BEFORE,
+          ONE_AFTER,
+        ]) {
+          inner = inner.replaceAll(pattern, blank);
+        }
       }
 
-      const span = out.slice(from, end + 1);
-
-      if (name === 'var(' || span.includes('var(')) {
-        out = out.slice(0, from) + blank(span) + out.slice(end + 1);
-      }
-
+      out = out.slice(0, open + 1) + inner + out.slice(end);
       from = out.indexOf(name, from + 1);
     }
   }
 
   return out;
 };
+
+/** The properties that set a space: the `space` rules of `RULES`, and `outline-offset`. */
+export const isSpacing = (property: string): boolean =>
+  SPACE_PROPERTY.test(property) ||
+  UNDERLINE_OFFSET.test(property) ||
+  property === 'outline-offset';
 
 /** Each declaration of `css` as its property, value, first line and the offset of its value. It blanks each comment. */
 export const declarations = (css: string) => {

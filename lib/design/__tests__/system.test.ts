@@ -98,7 +98,7 @@ describe('systemTokens', () => {
         value: follow(value),
       }))
     ).toEqual(expected.toSorted((a, b) => a.name.localeCompare(b.name)));
-    expect(all(system).length).toBe(232);
+    expect(all(system).length).toBe(229);
   });
 
   it('shows the purpose names, the border widths and the 8 motion tokens, and no step or space-N', () => {
@@ -227,7 +227,6 @@ describe('systemTokens', () => {
       'credits-width': 300,
       'date-callout': 340,
       'date-callout-lift': 52,
-      'dialog-gap': 80,
       'people-failed': 560,
       'people-filter': 480,
       'people-no-match': 420,
@@ -236,7 +235,6 @@ describe('systemTokens', () => {
       'person-list-empty': 280,
       'phone-sample': 358,
       'popup-pin-min': 32,
-      'sheet-gap': 84,
       'sources-checked': 120,
       'sources-layer': 170,
       'sources-licence': 150,

@@ -24,16 +24,11 @@
  */
 .anchor {
   --line-box: 1em; /* local: shape */
-  --pad-step: 1px; /* local: shape */
   composes: ringInner from '@ks/app/components/foundation/focus.module.css';
   margin-block: calc(
-    -1 * round(up, (var(--size-touch) - var(--line-box)) / 2, var(--pad-step))
+    -1 * round(up, (var(--size-touch) - var(--line-box)) / 2, 1px)
   );
-  padding-block: round(
-    up,
-    (var(--size-touch) - var(--line-box)) / 2,
-    var(--pad-step)
-  );
+  padding-block: round(up, (var(--size-touch) - var(--line-box)) / 2, 1px);
 }
 
 .anchor > span {

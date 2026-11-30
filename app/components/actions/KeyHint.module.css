@@ -1,5 +1,4 @@
 .key {
-  --key-pad: 2px; /* local: shape */
   border: var(--border-hairline) solid var(--line-strong);
   border-radius: var(--radius-small);
   color: var(--ink-3);
@@ -7,5 +6,5 @@
   font-size: var(--type-mono-caption-size);
   font-variant-ligatures: none;
   line-height: var(--type-mono-caption-line);
-  padding: var(--key-pad) var(--space-inset-2xs);
+  padding: var(--space-inset-2xs);
 }

@@ -16,7 +16,7 @@ body{margin:0}
 </style>
 </helmet>
   <x-import component-from-global-scope="KinScape.SignInLayout" hero="{{hero}}">
-    <form style="display: flex; flex-direction: column; gap: var(--space-gap-xl); font-family: var(--font-body)">
+    <form style="display: flex; flex-direction: column; gap: var(--space-gap-l); font-family: var(--font-body)">
       <div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">
           <x-import component-from-global-scope="KinScape.Text" variant="h1" as="h1">Sign in</x-import>
           <p class="body" style="margin: 0; color: var(--ink-3)">Your tree is private. Sign in to open the map.</p>
@@ -71,11 +71,11 @@ class Component extends DCLogic {
       <text x="656" y="707" font-size="12" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" style="font-family: var(--font-mono); fill: var(--map-muted-label); stroke: var(--map-land)">FROM 1872 TO 1910</text>
     </svg>
 
-    <div style="position: relative; padding: var(--space-inset-3xl) var(--space-inset-4xl); display: flex; flex-direction: column; gap: var(--space-gap-m); max-width: var(--layout-sign-in-copy)">
+    <div style="position: relative; padding: var(--space-inset-3xl) var(--space-inset-3xl); display: flex; flex-direction: column; gap: var(--space-gap-m); max-width: var(--layout-sign-in-copy)">
       <h2 class="display" style="margin: 0; color: var(--ink)">Borders move.<br>Places don't.</h2>
       <p class="body" style="margin: 0; color: var(--ink-2); max-width: var(--layout-sign-in-tagline)">South Africa as it was on any date from 1652 to today, with your family where they were.</p>
     </div>
-    <div class="mono-caption" style="position: absolute; left: var(--space-inset-4xl); bottom: var(--space-inset-2xl); display: flex; gap: var(--space-gap-xs); align-items: center; color: var(--ink-2)">
+    <div class="mono-caption" style="position: absolute; left: var(--space-inset-3xl); bottom: var(--space-inset-2xl); display: flex; gap: var(--space-gap-xs); align-items: center; color: var(--ink-2)">
       <span data-own="drawing" style="display: inline-block; width: 22px; height: 0; border-top: 1.5px solid var(--map-border-colour)"></span>
       <span>Map date 1901-01-01 · borders as recorded</span>
       <span data-own="drawing" style="display: inline-block; width: 22px; height: 0; border-top: 1.5px dashed var(--map-border-colour); margin-left: var(--space-gap-xs)"></span>

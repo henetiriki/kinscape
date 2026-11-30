@@ -56,18 +56,6 @@
   {
     "count": 1,
     "file": "app/screens/map-pin-count/MapPinCountScreen.tsx",
-    "property": "left",
-    "value": "400px"
-  },
-  {
-    "count": 1,
-    "file": "app/screens/map-pin-count/MapPinCountScreen.tsx",
-    "property": "top",
-    "value": "130px"
-  },
-  {
-    "count": 1,
-    "file": "app/screens/map-pin-count/MapPinCountScreen.tsx",
     "property": "width",
     "value": "400px"
   },

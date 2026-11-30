@@ -2,6 +2,8 @@
 
 import type { LiteralProblem, LocalValue } from '#ks/lib/design/types.ts';
 
+import { declarations, isSpacing } from '#ks/lib/design/groups.mts';
+
 export const REASONS = ['shape', 'nudge', 'drawing', 'frame'] as const;
 
 /** The reasons as a message lists them: `shape, nudge, drawing or frame`. */
@@ -34,8 +36,38 @@ export const localValues = (css: string): LocalValue[] =>
         ];
   });
 
+const FIXED_LENGTH = /\d(px|rem)(?![\w%.])/;
+
+/** A px or rem local value that only spacing properties of its file read, unless it is a `nudge`. */
+const spacingProblems = (css: string): LiteralProblem[] => {
+  const readers = declarations(css);
+
+  return localValues(css).flatMap(({ line, name, reason, value }) => {
+    const reading = readers.filter(({ value: read }) =>
+      new RegExp(`var\\(${name}(?![\\w-])`).test(read)
+    );
+
+    return reason !== 'nudge' &&
+      FIXED_LENGTH.test(value) &&
+      reading.length > 0 &&
+      reading.every(({ property }) => isSpacing(property))
+      ? [
+          {
+            line,
+            text: `The local value ${name} is a spacing value: use a space token`,
+          },
+        ]
+      : [];
+  });
+};
+
 /** The problems of the local values and `own:` comments of one `.module.css` file. */
-export const localProblems = (css: string): LiteralProblem[] =>
+export const localProblems = (css: string): LiteralProblem[] => [
+  ...commentProblems(css),
+  ...spacingProblems(css),
+];
+
+const commentProblems = (css: string): LiteralProblem[] =>
   css.split('\n').flatMap((row, index): LiteralProblem[] => {
     const line = index + 1;
     const reason = LOCAL.exec(row)?.[1]?.trim();

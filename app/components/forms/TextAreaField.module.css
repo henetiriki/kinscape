@@ -33,7 +33,6 @@
    The textarea, and so its scrollbar, ends before the gutter. */
 .field > .box[data-mark] {
   --mark-size: var(--size-icon-m);
-  --mark-top: 8px; /* local: shape */
   padding: 0
     calc(
       var(--space-inset-s) - var(--border-emphasis) + var(--border-hairline) +
@@ -54,7 +53,7 @@
   right: calc(
     var(--space-inset-s) - var(--border-emphasis) + var(--border-hairline)
   );
-  top: var(--mark-top);
+  top: var(--space-inset-xs);
 }
 
 /* Only a vertical resize; content past the height scrolls inside the box. */

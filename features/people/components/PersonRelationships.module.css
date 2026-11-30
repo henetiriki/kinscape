@@ -51,5 +51,5 @@
 .failed {
   display: flex;
   justify-content: center;
-  padding-top: var(--space-inset-4xl);
+  padding-top: var(--space-inset-3xl);
 }

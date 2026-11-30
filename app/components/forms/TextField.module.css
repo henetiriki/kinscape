@@ -148,7 +148,7 @@ label.box::before {
 
 /* Room for the icon, so a long date stays centred in what is left. */
 .date[data-mark] .input {
-  padding-right: var(--space-inset-xl);
+  padding-right: var(--space-inset-l);
 }
 
 .date > svg {

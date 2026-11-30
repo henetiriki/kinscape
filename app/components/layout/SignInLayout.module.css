@@ -67,6 +67,6 @@
   .pane {
     align-items: stretch;
     flex: 1;
-    padding: var(--space-inset-xl) var(--space-inset-m) var(--space-inset-l);
+    padding: var(--space-inset-l) var(--space-inset-m) var(--space-inset-l);
   }
 }

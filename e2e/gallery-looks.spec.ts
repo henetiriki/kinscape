@@ -1083,13 +1083,13 @@ test.describe('at 1440px', () => {
     ).toBe('39px');
   });
 
-  // NFR-05: calc(100dvh - 84px) is 760px on an 844px phone.
-  test('a Sheet at 390 × 844 has a 760px maximum height', async ({ page }) => {
+  // NFR-05: calc(100dvh - 92px) is 752px on an 844px phone.
+  test('a Sheet at 390 × 844 has a 752px maximum height', async ({ page }) => {
     await page.setViewportSize({ height: 844, width: 390 });
     await open(page, 'Sheet');
     expect(
       await style(state(page, 'Sheet · open').locator('dialog'), 'max-height')
-    ).toBe('760px');
+    ).toBe('752px');
   });
 
   test('a large notice card is no wider than a 320px container', async ({

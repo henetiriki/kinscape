@@ -20,8 +20,8 @@
 .page[data-column='list'] .content {
   display: flex;
   flex-direction: column;
-  gap: var(--space-gap-xl);
-  padding: var(--space-inset-2xl) 0 var(--space-inset-4xl);
+  gap: var(--space-gap-l);
+  padding: var(--space-inset-2xl) 0 var(--space-inset-3xl);
   width: min(var(--layout-list-width), 100%);
 }
 
@@ -29,7 +29,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-gap-m);
-  padding: var(--space-inset-xl) 0 var(--space-inset-2xl);
+  padding: var(--space-inset-l) 0 var(--space-inset-2xl);
   width: min(var(--layout-list-width), 100%);
 }
 
@@ -37,7 +37,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-gap-m);
-  padding: var(--space-inset-l) 0 var(--space-inset-xl);
+  padding: var(--space-inset-l) 0 var(--space-inset-l);
   width: min(var(--layout-content-width), 100%);
 }
 
@@ -46,7 +46,7 @@
   display: flex;
   justify-content: center;
   padding: calc(
-      var(--space-inset-5xl) + var(--space-inset-4xl) + var(--space-inset-xs)
+      var(--space-inset-5xl) + var(--space-inset-3xl) + var(--space-inset-xs)
     )
     0 0;
 }
@@ -65,7 +65,7 @@
 
   .page[data-column='list'] .content {
     gap: var(--space-gap-m);
-    padding: var(--space-inset-l) var(--space-inset-m) var(--space-inset-4xl);
+    padding: var(--space-inset-l) var(--space-inset-m) var(--space-inset-3xl);
     width: 100%;
   }
 }

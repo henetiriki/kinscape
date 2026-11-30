@@ -44,9 +44,9 @@ it('is fixed to the bottom, takes its height and stacking from tokens, and adds 
   expect(css).toContain('z-index: var(--z-action-bar)');
   expect(css).toContain('env(safe-area-inset-bottom)');
   expect(css).toContain(
-    'max-width: calc(var(--layout-content-width) + 2 * var(--bar-gutter))'
+    'max-width: calc(var(--layout-content-width) + 2 * var(--size-gutter))'
   );
-  expect(css).toMatch(/--bar-gutter: 24px; \/\* local: shape \*\//);
+  expect(css).not.toContain('--bar-gutter');
   expect(css).not.toMatch(/\b1088px/);
   expect(css).not.toMatch(/\b72px/);
 });

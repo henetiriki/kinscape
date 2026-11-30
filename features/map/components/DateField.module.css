@@ -37,7 +37,10 @@
 }
 
 .pointer {
-  bottom: calc(100% + var(--callout-lift, var(--space-inset-s)) - 7px);
+  bottom: calc(
+    100% + var(--callout-lift, var(--space-inset-s)) - var(--pointer) / 2 -
+      var(--border-hairline)
+  );
   left: 50%;
 }
 

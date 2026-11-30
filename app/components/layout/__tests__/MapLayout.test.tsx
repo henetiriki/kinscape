@@ -114,3 +114,18 @@ it('stops the phone Layers button above the credits line and the overlay at the 
     /\.overlay \{[^}]*top: min\(\s*var\(--layout-phone-overlay-top\),\s*calc\(100% - var\(--layout-phone-sheet-collapsed\)\)\s*\)/
   );
 });
+
+// NFR-05, NFR-06
+it('puts the Layers button beside the search bar on a phone on its side', () => {
+  const landscape = css.slice(css.indexOf('/* breakpoint: landscape */'));
+
+  expect(landscape).toMatch(
+    /\.search \{[^}]*right: calc\(\s*var\(--size-gutter-phone\) \+ var\(--size-field-l\) \+ var\(--space-gap-s\)\s*\)/
+  );
+  expect(landscape).toMatch(
+    /\.layers \{[^}]*top: min\(\s*var\(--layout-phone-pill-top\),/
+  );
+  expect(landscape).toMatch(
+    /\.overlay \{[^}]*top: min\(\s*var\(--layout-phone-layers-top\),/
+  );
+});

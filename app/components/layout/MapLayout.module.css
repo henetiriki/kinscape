@@ -147,3 +147,29 @@
     );
   }
 }
+
+/* On a phone on its side the Layers button sits beside the search bar, so the slots fit above the sheet at 200% text. The overlay then starts under that one row. */
+@media (max-height: 499.98px) /* breakpoint: landscape */ {
+  .search {
+    right: calc(
+      var(--size-gutter-phone) + var(--size-field-l) + var(--space-gap-s)
+    );
+  }
+
+  .layers {
+    top: min(
+      var(--layout-phone-pill-top),
+      calc(
+        100% - var(--layout-phone-sheet-collapsed) -
+          var(--layout-furniture-bottom) - var(--size-field-l)
+      )
+    );
+  }
+
+  .overlay {
+    top: min(
+      var(--layout-phone-layers-top),
+      calc(100% - var(--layout-phone-sheet-collapsed))
+    );
+  }
+}

@@ -11,7 +11,7 @@ paths:
 
 - Desktop first. The map fills the window and everything else floats on it with a 24px gutter.
 - Desktop: search bar top left. The Layers / Filters panel sits below it, 320px wide. The date dock runs along the bottom, right of the panel. Account and zoom controls are top right. The credits line sits under the dock.
-- Phone: search pill on top, a layers button under it, and a bottom sheet. When collapsed, the sheet holds only the date stepper and Play. When the user taps the map, the sheet opens with the look-up result. A user cannot edit on a phone.
+- Phone: search pill on top, a layers button under it (beside it on a phone on its side, `breakpoint.landscape`), and a bottom sheet. When collapsed, the sheet holds only the date stepper and Play. When the user taps the map, the sheet opens with the look-up result. A user cannot edit on a phone.
 - Sizes, offsets and stacking come from the `layout`, `breakpoint` and `z` tokens in `design/kinscape.tokens.json`.
 - `MapLayout` places the search, action, account, zoom, panel, dock, credits and overlay slots from those tokens. On a phone only, it also places a Layers button. Its overlay area runs from `dock-left` to the gutter and from `furniture-top` to the dock's top. The overlay slot always renders. A popup sits left of its map point (`popup-gap`, `popup-point-y`), with the pointer on its right edge.
 - A notice centres in the free map area, not the window.

@@ -872,8 +872,14 @@ test.describe('at 1440px', () => {
 
           range.selectNodeContents(label);
 
+          const text = range.getBoundingClientRect();
+          const line = parseFloat(getComputedStyle(label).lineHeight);
+
+          // The range is the font box. The line box starts half the leading above it.
           return Math.round(
-            range.getBoundingClientRect().top - node.getBoundingClientRect().top
+            text.top -
+              (line - text.height) / 2 -
+              node.getBoundingClientRect().top
           );
         });
 
@@ -1087,8 +1093,12 @@ test.describe('at 1440px', () => {
 
         range.selectNodeContents(node);
 
+        const text = range.getBoundingClientRect();
+        const line = parseFloat(getComputedStyle(node).lineHeight);
+
+        // The range is the font box. The line box starts half the leading above it.
         return Math.round(
-          range.getBoundingClientRect().top - node.getBoundingClientRect().top
+          text.top - (line - text.height) / 2 - node.getBoundingClientRect().top
         );
       })
     ).toBe(4);

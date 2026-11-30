@@ -91,7 +91,14 @@ const notify = () => {
 };
 
 const rectOf = ({ bottom, left, right, top }: Box) =>
-  ({ bottom, left, right, top }) as DOMRect;
+  ({
+    bottom,
+    height: bottom - top,
+    left,
+    right,
+    top,
+    width: right - left,
+  }) as DOMRect;
 
 beforeEach(() => {
   observer.mockClear();

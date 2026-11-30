@@ -100,13 +100,16 @@
     top: var(--layout-phone-pill-top);
   }
 
-  /* The Layers button ends at the top of the sheet or above it, also at 200% text on a landscape phone. */
+  /* The Layers button ends above the credits line, which sits over the sheet, also at 200% text on a landscape phone. */
   .layers {
     display: block;
     right: var(--size-gutter-phone);
     top: min(
       var(--layout-phone-layers-top),
-      calc(100% - var(--layout-phone-sheet-collapsed) - var(--size-field-l))
+      calc(
+        100% - var(--layout-phone-sheet-collapsed) -
+          var(--layout-furniture-bottom) - var(--size-field-l)
+      )
     );
   }
 

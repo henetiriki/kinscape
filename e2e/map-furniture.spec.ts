@@ -37,7 +37,8 @@ const slot = (page: Page, name: string) =>
 
 // A slot that the form hides has no box.
 const shown = async (page: Page, name: string): Promise<[string, Box][]> => {
-  const found = await slot(page, name).boundingBox();
+  const box = slot(page, name);
+  const found = (await box.count()) === 0 ? null : await box.boundingBox();
 
   return found ? [[name, found]] : [];
 };
@@ -106,7 +107,8 @@ for (const { name: text, script } of TEXT) {
             const padding = await paddingOf(page);
 
             return (['bottom', 'left', 'right', 'top'] as const).every(
-              edge => Math.abs(padding[edge] - gaps[edge]) < 1
+              // A box with no area gives up 1px of its bottom and right gap (`useFreeArea`).
+              edge => Math.abs(padding[edge] - gaps[edge]) <= 1
             );
           })
           .toBe(true);
@@ -132,8 +134,7 @@ test.describe('landscape phone, 844 × 390, 200% text', () => {
       .getByRole('button', { name: 'Layers and filters' })
       .boundingBox())!;
 
-    expect(overlay.height).toBeGreaterThanOrEqual(0);
-    expect(overlay.y).toBeLessThanOrEqual(sheet.y);
+    expect(overlay.y + overlay.height).toBeLessThanOrEqual(sheet.y + 0.5);
     expect(layers.y + layers.height).toBeLessThanOrEqual(sheet.y + 0.5);
   });
 });

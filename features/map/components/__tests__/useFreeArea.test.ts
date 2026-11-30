@@ -72,6 +72,32 @@ it('gives the gaps between each edge of the overlay box and the layout', () => {
   });
 });
 
+// NFR-05, NFR-06
+it('leaves a free area of 1px when the overlay box has no height or width', () => {
+  const { ref } = setup({ bottom: 648, left: 1000, right: 1000, top: 648 });
+  const { result } = renderHook(() => useFreeArea(ref));
+
+  expect(result.current).toEqual({
+    bottom: 151,
+    left: 1000,
+    right: 0,
+    top: 648,
+  });
+});
+
+// NFR-05, NFR-06
+it('leaves a free area of 1px wide when the left gap takes all but 1px', () => {
+  const { ref } = setup({ bottom: 600, left: 999, right: 999, top: 88 });
+  const { result } = renderHook(() => useFreeArea(ref));
+
+  expect(result.current).toEqual({
+    bottom: 200,
+    left: 999,
+    right: 0,
+    top: 88,
+  });
+});
+
 // NFR-05
 it('follows a change of the overlay box', () => {
   const { move, ref } = setup({

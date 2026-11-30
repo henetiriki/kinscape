@@ -106,9 +106,9 @@ it('positions the phone slots from the phone tokens', () => {
 });
 
 // NFR-05, NFR-06
-it('stops the phone Layers button and the overlay at the top of the sheet', () => {
+it('stops the phone Layers button above the credits line and the overlay at the top of the sheet', () => {
   expect(media).toMatch(
-    /\.layers \{[^}]*top: min\(\s*var\(--layout-phone-layers-top\),\s*calc\(100% - var\(--layout-phone-sheet-collapsed\) - var\(--size-field-l\)\)\s*\)/
+    /\.layers \{[^}]*top: min\(\s*var\(--layout-phone-layers-top\),\s*calc\(\s*100% - var\(--layout-phone-sheet-collapsed\) -\s*var\(--layout-furniture-bottom\) - var\(--size-field-l\)\s*\)\s*\)/
   );
   expect(media).toMatch(
     /\.overlay \{[^}]*top: min\(\s*var\(--layout-phone-overlay-top\),\s*calc\(100% - var\(--layout-phone-sheet-collapsed\)\)\s*\)/

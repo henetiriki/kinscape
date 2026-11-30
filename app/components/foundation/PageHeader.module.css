@@ -20,7 +20,7 @@
 
 .divider {
   background: var(--line);
-  height: var(--layout-page-header-divider);
+  height: var(--size-divider);
   width: var(--border-hairline);
 }
 

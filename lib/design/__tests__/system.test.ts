@@ -98,7 +98,7 @@ describe('systemTokens', () => {
         value: follow(value),
       }))
     ).toEqual(expected.toSorted((a, b) => a.name.localeCompare(b.name)));
-    expect(all(system).length).toBe(229);
+    expect(all(system).length).toBe(231);
   });
 
   it('shows the purpose names, the border widths and the 8 motion tokens, and no step or space-N', () => {
@@ -223,7 +223,6 @@ describe('systemTokens', () => {
 
   it('gives each size of one use its px value, and the size tokens of the SC.13.1 rows', () => {
     expect(layoutPx).toMatchObject({
-      'click-popup-min': 102,
       'credits-width': 300,
       'date-callout': 340,
       'date-callout-lift': 52,
@@ -234,12 +233,11 @@ describe('systemTokens', () => {
       'person-list': 480,
       'person-list-empty': 280,
       'phone-sample': 358,
-      'popup-pin-min': 32,
       'sources-checked': 120,
       'sources-layer': 170,
       'sources-licence': 150,
     });
-    expect(sizePx).toMatchObject({ 'handle-height': 4, 'row-xl': 60 });
+    expect(sizePx).toMatchObject({ 'row-xl': 60 });
   });
 
   it('writes layout-menu-offset as a resolved value, not an alias', () => {

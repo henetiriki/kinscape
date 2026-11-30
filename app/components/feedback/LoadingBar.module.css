@@ -1,9 +1,8 @@
 /* The loading bar stands where the name or the address will be. */
 .bar {
-  --bar-height: 20px; /* local: shape */
   background: var(--line);
   border-radius: var(--radius-small);
   display: block;
-  height: var(--bar-height);
+  height: var(--layout-loading-bar);
   max-width: 100%;
 }

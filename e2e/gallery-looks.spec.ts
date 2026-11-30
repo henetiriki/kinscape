@@ -284,7 +284,7 @@ test.describe('on a phone', () => {
     }
   });
 
-  test('an event chip is 44px tall and a removable chip 30px', async ({
+  test('an event chip is 44px tall and a removable chip 28px', async ({
     page,
   }) => {
     await open(page, 'Chip');
@@ -293,7 +293,7 @@ test.describe('on a phone', () => {
     await open(page, 'RemovableChip');
     expect(
       await buttonHeight(page, 'RemovableChip · default', 'Remove Birth')
-    ).toBe(30);
+    ).toBe(28);
   });
 
   test('each control under 44px tall or wide keeps a 44px hit area', async ({
@@ -482,14 +482,14 @@ test.describe('the Person field list and the Add a pin button', () => {
     expect(four.thirdFits).toBe(true);
   });
 
-  test('the button is 42px high in each look', async ({ page }) => {
+  test('the button is 40px high in each look', async ({ page }) => {
     await open(page, 'AddPinButton');
 
     for (const look of ['default', 'hover', 'active', 'focus']) {
       expect(
         await buttonHeight(page, `AddPinButton · ${look}`, 'Add a pin'),
         look
-      ).toBe(42);
+      ).toBe(40);
     }
   });
 });
@@ -846,19 +846,46 @@ test.describe('at 1440px', () => {
     }
   });
 
-  test('a button is 50, 42, 30 or 30px tall by size', async ({ page }) => {
+  test('a button is 48, 40, 28 or 28px tall by size', async ({ page }) => {
     await open(page, 'Button');
 
     const height = (label: string) => buttonHeight(page, label, 'Copy chain');
 
-    expect(await height('Button · size l')).toBe(50);
-    expect(await height('Button secondary · default')).toBe(42);
-    expect(await height('Button · size s')).toBe(30);
-    expect(await height('Button · size xs')).toBe(30);
+    expect(await height('Button · size l')).toBe(48);
+    expect(await height('Button secondary · default')).toBe(40);
+    expect(await height('Button · size s')).toBe(28);
+    expect(await height('Button · size xs')).toBe(28);
+  });
+
+  // NFR-05: the text of a control starts 12, 8 or 4px below the box top, on the 4px grid.
+  test('the text of a button starts 12, 8 or 4px below the box top by size', async ({
+    page,
+  }) => {
+    await open(page, 'Button');
+
+    const offset = async (label: string) =>
+      state(page, label)
+        .getByRole('button', { name: 'Copy chain' })
+        .evaluate(node => {
+          const range = document.createRange();
+          const label = node.querySelector('span') ?? node;
+
+          range.selectNodeContents(label);
+
+          return Math.round(
+            range.getBoundingClientRect().top - node.getBoundingClientRect().top
+          );
+        });
+
+    expect(await offset('Button · size l')).toBe(12);
+    expect(await offset('Button secondary · default')).toBe(8);
+    expect(await offset('Button · size s')).toBe(4);
   });
 
   // NFR-05, NFR-06
-  test('a text area of two rows is 66px tall', async ({ page }) => {
+  test('a text area of two rows is 64px tall, with its first line on the 4px grid', async ({
+    page,
+  }) => {
     await open(page, 'TextAreaField');
 
     const area = state(page, 'TextAreaField · default').getByRole('textbox', {
@@ -869,13 +896,26 @@ test.describe('at 1440px', () => {
       (node as HTMLTextAreaElement).rows = 2;
     });
 
+    const wrap = area.locator('xpath=..');
+
+    expect(Math.round((await wrap.boundingBox())!.height)).toBe(64);
+    // The first line starts 8px below the box top: the border and the padding.
     expect(
-      Math.round((await area.locator('xpath=..').boundingBox())!.height)
-    ).toBe(66);
+      await area.evaluate(node => {
+        const style = getComputedStyle(node);
+        const box = node.parentElement!.getBoundingClientRect();
+
+        return Math.round(
+          node.getBoundingClientRect().top -
+            box.top +
+            parseFloat(style.paddingTop)
+        );
+      })
+    ).toBe(8);
   });
 
   // NFR-06: a loading row is as high as the field that replaces it, so no field moves (#1141).
-  test('a loading row is as high as its field: one bar 42px, two bars 66px', async ({
+  test('a loading row is as high as its field: one bar 40px, two bars 64px', async ({
     page,
   }) => {
     await open(page, 'LoadingField');
@@ -886,12 +926,12 @@ test.describe('at 1440px', () => {
           .height
       );
 
-    expect(await rows('LoadingField · one bar')).toBe(42);
-    expect(await rows('LoadingField · two bars')).toBe(66);
+    expect(await rows('LoadingField · one bar')).toBe(40);
+    expect(await rows('LoadingField · two bars')).toBe(64);
   });
 
   // NFR-05, NFR-06
-  test('a medium button at 200% text is its line, two insets and two borders', async ({
+  test('a medium button at 200% text is its line and two insets', async ({
     page,
   }) => {
     await open(page, 'Button');
@@ -904,12 +944,12 @@ test.describe('at 1440px', () => {
       document.documentElement.style.fontSize = '32px';
     });
 
-    // 2 × 24 + 2 × 2 × 8 + 2 × 1 at 200%, with a 1px border that does not scale.
-    expect(Math.round((await copy.boundingBox())!.height)).toBe(82);
+    // 2 × 24 + 2 × 2 × 8 at 200%.
+    expect(Math.round((await copy.boundingBox())!.height)).toBe(80);
   });
 
   // PIN-02
-  test('a select in error stays 42px tall, with the icon 8px after the chevron', async ({
+  test('a select in error stays 40px tall, with the icon 8px after the chevron', async ({
     page,
   }) => {
     await open(page, 'SelectField');
@@ -919,7 +959,7 @@ test.describe('at 1440px', () => {
     const chevron = (await wrap.locator('span').boundingBox())!;
     const icon = (await wrap.locator('> svg').boundingBox())!;
 
-    expect(Math.round((await wrap.boundingBox())!.height)).toBe(42);
+    expect(Math.round((await wrap.boundingBox())!.height)).toBe(40);
     expect(Math.round(icon.x - (chevron.x + chevron.width))).toBe(8);
   });
 
@@ -948,7 +988,7 @@ test.describe('at 1440px', () => {
     expect(Math.abs(outer.height - rest.height)).toBeLessThanOrEqual(2);
   });
 
-  test('"Clear filters" on the Panel is 42px tall and narrower than the body', async ({
+  test('"Clear filters" on the Panel is 40px tall and narrower than the body', async ({
     page,
   }) => {
     await open(page, 'Panel');
@@ -959,11 +999,11 @@ test.describe('at 1440px', () => {
       .boundingBox())!;
     const body = (await figure.getByRole('tabpanel').boundingBox())!;
 
-    expect(Math.round(clear.height)).toBe(42);
+    expect(Math.round(clear.height)).toBe(40);
     expect(clear.width).toBeLessThan(body.width);
   });
 
-  test('the 30px button and the chip × keep a 44px hit area', async ({
+  test('the 28px button and the chip × keep a 44px hit area', async ({
     page,
   }) => {
     await open(page, 'Button');
@@ -992,16 +1032,16 @@ test.describe('at 1440px', () => {
     );
   });
 
-  test('the banner has the floating shadow, is 52px tall, and has Retry 11px from its top and bottom and 8px from its right edge', async ({
+  test('the banner has the floating shadow, is 48px tall, and has Retry 10px from its top and bottom and 8px from its right edge', async ({
     page,
   }) => {
     await open(page, 'Banner');
 
     expect(await bannerLook(page)).toEqual({
       background: INK,
-      bottom: 11,
-      height: 52,
-      retry: 30,
+      bottom: 10,
+      height: 48,
+      retry: 28,
       right: 8,
       shadow: await computed(
         page,
@@ -1009,7 +1049,7 @@ test.describe('at 1440px', () => {
         'box-shadow',
         'var(--shadow-floating)'
       ),
-      top: 11,
+      top: 10,
     });
   });
 
@@ -1031,18 +1071,27 @@ test.describe('at 1440px', () => {
   const notice = (page: Page, label: string) =>
     state(page, label).getByRole('status');
 
-  test('a notice card has 30px buttons and is 360 wide, 380 when large', async ({
+  test('a notice card has 28px buttons and is 360 wide, 380 when large', async ({
     page,
   }) => {
     await open(page, 'NoticeCard');
 
     const first = notice(page, 'NoticeCard · one action');
+    const button = first.getByRole('button').first();
 
+    expect(Math.round((await button.boundingBox())!.height)).toBe(28);
+    // The first line starts a multiple of 4px below the box top.
     expect(
-      Math.round(
-        (await first.getByRole('button').first().boundingBox())!.height
-      )
-    ).toBe(30);
+      await button.evaluate(node => {
+        const range = document.createRange();
+
+        range.selectNodeContents(node);
+
+        return Math.round(
+          range.getBoundingClientRect().top - node.getBoundingClientRect().top
+        );
+      })
+    ).toBe(4);
     expect(Math.round((await first.boundingBox())!.width)).toBe(360);
     expect(
       Math.round(

@@ -13,7 +13,7 @@
   width: var(--dot);
 }
 
-/* At least 134px high with the padding, so the pointer at popup-point-y clears the bottom corner. */
+/* At least 124px high with the padding, so the pointer at popup-point-y clears the bottom corner. */
 .body {
   display: flex;
   flex-direction: column;

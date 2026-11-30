@@ -74,3 +74,7 @@ The build edits `design/kinscape.tokens.json` first: the 3 control sums drop `2 
 The Spec's _Out of scope_: widths and large heights (#1265), shapes (#1266) and the SC.16 cleanups (#1210).
 
 ## Deviations
+
+- Big: `app/components/forms/__tests__/TextAreaField.test.tsx:73,121` and `app/components/overlays/__tests__/BottomSheet.test.tsx:18` fail. They pin the old text `padding: var(--space-inset-xs) var(--space-inset-s)` and `height: 20px`. The plan does not list them, so the build left them. The tech lead must approve a change to each.
+- `--track-height` of `DateSlider.module.css` goes: `.track` reads `var(--size-track)` direct.
+- Not built (local session, steps 3 to 7): `Map-phone.dc.html:114`, `design/canvas/`, `design/source/`, `design/*.jpg`, `design/cards/`. The sandbox cannot run `npm run e2e`.

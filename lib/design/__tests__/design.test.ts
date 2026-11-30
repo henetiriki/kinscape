@@ -204,9 +204,9 @@ describe('the spacing and control sizes', () => {
   );
 
   it.each([
-    ['control-small', 30],
-    ['control-medium', 42],
-    ['control-large', 50],
+    ['control-small', 28],
+    ['control-medium', 40],
+    ['control-large', 48],
   ])('gives size.%s its parts as %ipx', (name, height) => {
     const line = rem(
       `type.${name === 'control-small' ? 'control-small' : 'control'}.line`
@@ -214,9 +214,8 @@ describe('the spacing and control sizes', () => {
     const inset =
       { 'control-large': 's', 'control-medium': 'xs' }[name] ?? '2xs';
 
-    expect(line * 16 + 2 * rem(`space.inset.${inset}`) * 16 + 2 * 1).toBe(
-      height
-    );
+    expect(line * 16 + 2 * rem(`space.inset.${inset}`) * 16).toBe(height);
+    expect(height % 4).toBe(0);
     expect(resolvedText(source, `size.${name}`)).toBe(`${height}px`);
     expect(sumProblems(source)).toEqual([]);
   });
@@ -236,9 +235,46 @@ describe('the spacing and control sizes', () => {
     expect(read(OUTPUTS.css)).toContain(`--size-${name}: var(--size-${size});`);
   });
 
+  // SC.15.4 item 2: a height token is a step, a sum or a refer to another token.
+  it.each([
+    ['size', 'checkbox', '{scale.line.300}'],
+    ['size', 'handle-height', '{scale.space.100}'],
+    ['size', 'track', '{scale.space.100}'],
+    ['size', 'divider', '{scale.space.600}'],
+    ['layout', 'page-header', '{scale.space.800}'],
+    ['layout', 'popup-pin-min', '{scale.space.600}'],
+    ['layout', 'click-popup-min', '{layout.popup-point-y}'],
+    ['layout', 'loading-bar', '{scale.line.300}'],
+  ])('has %s.%s refer to %s', (family, name, value) => {
+    expect(source[family][name].$value).toBe(value);
+  });
+
+  it.each([
+    ['size', 'chip-remove', 26, 'size-chip-s) + -2 * var(--border-hairline'],
+    ['size', 'row-l', 52, 'size-touch) + 2 * var(--space-inset-2xs'],
+    ['size', 'row-xl', 60, 'size-touch) + 2 * var(--space-inset-xs'],
+    [
+      'layout',
+      'page-header-phone',
+      60,
+      'size-touch) + 2 * var(--space-inset-xs',
+    ],
+    ['layout', 'action-bar', 72, 'size-control) + 2 * var(--space-inset-m'],
+  ])('has %s.%s hold a sum of %ipx', (family, name, px, text) => {
+    expect(resolvedText(source, `${family}.${name}`)).toBe(`${px}px`);
+    expect(read(OUTPUTS.css)).toContain(
+      `--${family}-${name}: calc(var(--${text}));`
+    );
+    expect(sumProblems(source)).toEqual([]);
+  });
+
+  it('has no layout.page-header-divider, which size.divider replaces', () => {
+    expect(source.layout['page-header-divider']).toBeUndefined();
+  });
+
   it('writes each control size as a calc() of var() names', () => {
     expect(read(OUTPUTS.css)).toContain(
-      '--size-control-medium: calc(var(--type-control-line) + 2 * var(--space-inset-xs) + 2 * var(--border-hairline));'
+      '--size-control-medium: calc(var(--type-control-line) + 2 * var(--space-inset-xs));'
     );
   });
 
@@ -248,7 +284,7 @@ describe('the spacing and control sizes', () => {
     stale.size['control-medium'].$value.value = 44;
 
     expect(sumProblems(stale)).toEqual([
-      'size.control-medium: $value is 44px, the parts give 42px',
+      'size.control-medium: $value is 44px, the parts give 40px',
     ]);
   });
 });
@@ -280,15 +316,18 @@ describe('the units of app/tokens.css', () => {
     );
 
     expect(rows.length).toBeGreaterThan(10);
-    // An icon, a Wordmark, a small hatch and a gutter refer to a rem step, so they grow with the reader's text.
+    // A `size` token whose source refers to a `scale` step is rem, so it grows with the reader's text.
+    // Any other `size` token, a radius and a focus length are px.
     expect(
-      rows.filter(
-        ({ key, value }) =>
-          !value.endsWith('px') &&
-          !/^--size-(?:(?:icon|wordmark|hatch-period)-|gutter(?:-phone)?$)/.test(
-            key
-          )
-      )
+      rows.filter(({ key, value }) => {
+        const name = key.replace(/^--size-/, '');
+        const token = key.startsWith('--size-') ? source.size[name] : undefined;
+        const refersToScale =
+          typeof token?.$value === 'string' &&
+          token.$value.startsWith('{scale.');
+
+        return value.endsWith('rem') !== refersToScale;
+      })
     ).toEqual([]);
   });
 
@@ -418,7 +457,7 @@ describe('the furniture tokens', () => {
         ['size.search', 1],
         ['space.gap.m', 1],
       ],
-      90,
+      88,
     ],
     [
       'layout.furniture-bottom',
@@ -443,7 +482,7 @@ describe('the furniture tokens', () => {
         ['size.search', 1],
         ['space.gap.m', 1],
       ],
-      82,
+      80,
     ],
     [
       'layout.phone.sheet-top',
@@ -452,7 +491,7 @@ describe('the furniture tokens', () => {
         ['size.search', 1],
         ['space.gap.s', 1],
       ],
-      78,
+      76,
     ],
     [
       'layout.phone.overlay-top',
@@ -461,7 +500,7 @@ describe('the furniture tokens', () => {
         ['size.field-l', 1],
         ['space.gap.m', 1],
       ],
-      148,
+      144,
     ],
     [
       'layout.phone.date-message-bottom',

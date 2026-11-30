@@ -19,7 +19,7 @@
   position: relative;
 }
 
-/* The 42px box is a label with a 44px hit area behind its content. A click in the part outside the box focuses the input. The large box is 50px. */
+/* The 40px box is a label with a 44px hit area behind its content. A click in the part outside the box focuses the input. The large box is 48px. */
 label.box {
   isolation: isolate;
 }
@@ -158,7 +158,7 @@ label.box::before {
   );
 }
 
-/* The 50px sign-in size: 16 / 24 text. */
+/* The 48px sign-in size: 16 / 24 text. */
 .box[data-size='l'] {
   height: var(--size-field-l);
 }
@@ -189,7 +189,7 @@ label.box::before {
   display: none;
 }
 
-/* The 44px eye button sits inside the 50px field, past the padding. */
+/* The 44px eye button sits inside the 48px field, past the padding. */
 .eye {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
   align-items: center;
@@ -263,7 +263,7 @@ label.box::before {
   line-height: var(--type-small-line);
 }
 
-/* A 44px input in the 42px box, reaching over the border like any field's input. */
+/* A 44px input in the 40px box, reaching over the border like any field's input. */
 .tokens .input {
   flex: 1 1 100px;
   min-height: var(--size-touch);

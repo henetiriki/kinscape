@@ -16,7 +16,7 @@
   width: var(--size-control);
 }
 
-/* Raised: the 50px button that floats over the map. */
+/* Raised: the 48px button that floats over the map. */
 .iconBtn[data-variant='raised'] {
   border: 0;
   border-radius: var(--radius-panel);

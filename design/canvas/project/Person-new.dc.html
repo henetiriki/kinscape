@@ -18,7 +18,7 @@
 
   <x-import component-from-global-scope="KinScape.ColumnLayout" column="form" header="{{header}}" actions="{{actions}}">
 
-      <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-gap-xl)">
+      <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-gap-l)">
         <div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">
           <x-import component-from-global-scope="KinScape.Text" variant="h1" as="h1">{{title}}</x-import>
           <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">Given names and surname are required. Everything else can wait.</x-import>
@@ -39,7 +39,7 @@
         </div>
       </sc-if>
 
-      <div style="background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius-panel); padding: var(--space-inset-xl); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: var(--space-gap-3xl); row-gap: var(--space-gap-m)">
+      <div style="background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius-panel); padding: var(--space-inset-l); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: var(--space-gap-3xl); row-gap: var(--space-gap-m)">
 
         <div role="group" aria-labelledby="p-group-name" style="grid-column: 1; grid-row: 1 / span 5; display: grid; grid-template-rows: subgrid; align-items: start; min-width: 0">
             <x-import component-from-global-scope="KinScape.Text" variant="title" as="span" id="p-group-name">Name</x-import>

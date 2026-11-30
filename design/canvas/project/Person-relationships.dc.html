@@ -25,7 +25,7 @@
       </div>
 
       <sc-if value="{{showFailed}}" hint-placeholder-val="{{ false }}">
-        <div style="display: flex; justify-content: center; padding-top: var(--space-inset-4xl)"><x-import component-from-global-scope="KinScape.NoticeCard" size="large" icon="cloudOff" title="Relationships didn't load" actions="{{retryActions}}">Check your connection, then try again. Nothing in your Tree has changed.</x-import></div>
+        <div style="display: flex; justify-content: center; padding-top: var(--space-inset-3xl)"><x-import component-from-global-scope="KinScape.NoticeCard" size="large" icon="cloudOff" title="Relationships didn't load" actions="{{retryActions}}">Check your connection, then try again. Nothing in your Tree has changed.</x-import></div>
       </sc-if>
 
       <sc-if value="{{showGroups}}" hint-placeholder-val="{{ true }}">
@@ -113,7 +113,7 @@
   </sc-if>
 
   <sc-if value="{{showToast}}" hint-placeholder-val="{{ false }}">
-    <div style="position: absolute; left: 50%; bottom: var(--space-inset-xl); transform: translateX(-50%)"><x-import component-from-global-scope="KinScape.Toast" tone="error" action="Try again" on-action="{{closeToast}}" on-dismiss="{{closeToast}}">Couldn't save the link. Your picks are still here.</x-import></div>
+    <div style="position: absolute; left: 50%; bottom: var(--space-inset-l); transform: translateX(-50%)"><x-import component-from-global-scope="KinScape.Toast" tone="error" action="Try again" on-action="{{closeToast}}" on-dismiss="{{closeToast}}">Couldn't save the link. Your picks are still here.</x-import></div>
   </sc-if>
 </div>
 </x-dc>

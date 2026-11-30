@@ -103,3 +103,11 @@ The CI build stops after step 5 and keeps the PR a draft.
 - The Banner at 844 × 390 and 200% text when offline (Spec › Flagged concerns).
 
 ## Deviations
+
+- `tokens.md` budget: the build cuts 4 lines. These are "A name below 100 fails.", "A halfway value rounds to the larger multiple.", "Any other size fails the test." and "**Add a query.** Add it to `queries`."
+- `Padding` lives in `features/map/types.ts`. `MapShell`, `MapView` and `useFreeArea` share it, so no file defines it twice.
+- The layout unit case of `design.test.ts` also takes a rem length, because `layout.credits-bottom` refers to `{scale.space.100}`.
+- `MapShell.tsx` gets a helper, `noticeOf`, because `ShellLayout` passed the line cap of the lint rule.
+- `e2e/gallery-looks.spec.ts` also reads `date-message-bottom` and `size.gutter-phone` from the generated tokens, not numbers.
+- The unit tests that need a `ResizeObserver` stub it with `vi.fn(class …)`, because the lint rules ban a class method.
+- The sandbox cannot start Chromium. `npm run e2e` did not run, so CI's e2e job is the check for `map-furniture.spec.ts` and the edited specs.

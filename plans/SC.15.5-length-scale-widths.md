@@ -85,3 +85,8 @@ Add `scale.length` with the settings of Spec item 1. `npm run tokens` writes its
 - `MapPinCountScreen.tsx` entries and `line-heading`: #1210.
 
 ## Deviations
+
+- `LoadingBar` types `width` as `'l' | 'm' | 's' | 'xs'`. Lint sorts the union members. The set is the same.
+- `design/topics/layout.md` says all three `ColumnLayout` columns are `layout.content-width` wide. The line is 4 words shorter.
+- `states.mts` gives the sheet box as `var(--layout-phone-sample)`, so `cards.test.ts` expects that text, not `360px`.
+- The guard test of `design.test.ts` names `notice-width-l` and `list-width`, so one test does name them.

@@ -710,7 +710,7 @@ describe('layout tokens', () => {
 
   const literals: Record<string, string[]> = {
     'app/components/feedback/Callout.module.css': ['z-index: 1;'],
-    'app/components/feedback/NoticeCard.module.css': ['360px', '380px'],
+    'app/components/feedback/NoticeCard.module.css': ['360px'],
     'app/components/feedback/Toast.module.css': ['80px', '164px'],
     'app/components/overlays/Dialog.module.css': ['724px', '56px'],
     'app/components/overlays/Menu.module.css': ['304px', 'z-index: 30'],

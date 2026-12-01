@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { REASONS, typedTokenProblems } from '@ks/lib/design/typed.mts';
+import {
+  REASONS,
+  typedDimensions,
+  typedTokenProblems,
+} from '@ks/lib/design/typed.mts';
 
 const px = (value: number, description?: string) => ({
   ...(description === undefined ? {} : { $description: description }),
@@ -115,5 +119,37 @@ describe('typedTokenProblems', () => {
         space: { gap: { m: px(16) } },
       })
     ).toEqual([]);
+  });
+});
+
+// NFR-05, NFR-06
+describe('typedDimensions', () => {
+  it('lists each dimension token of the groups with no reference and no sum, and nothing else', () => {
+    const tree = {
+      focus: { offset: px(2) },
+      layout: {
+        'a-ref': { $type: 'dimension', $value: '{scale.length.300}' },
+        'a-sum': {
+          ...px(8),
+          $extensions: { kinscape: { sum: [{ token: '{size.panel}' }] } },
+        },
+        'a-time': { $type: 'duration', $value: 'x' },
+        nested: { 'a-width': px(7) },
+      },
+      size: { 'a-width': px(14) },
+    };
+
+    expect(
+      typedDimensions(tree, ['size', 'layout']).map(({ path }) =>
+        path.join('.')
+      )
+    ).toEqual(['size.a-width', 'layout.nested.a-width']);
+    expect(
+      typedDimensions(tree, ['focus']).map(({ path }) => path.join('.'))
+    ).toEqual(['focus.offset']);
+  });
+
+  it('skips a group that the tree lacks', () => {
+    expect(typedDimensions({}, ['size'])).toEqual([]);
   });
 });

@@ -1,4 +1,4 @@
-/* A picker row needs about 440px. The list is positioned, so a row's `offsetTop` counts from the list, also in the first render before the field fixes it. */
+/* A picker row needs about 456px. The list is positioned, so a row's `offsetTop` counts from the list, also in the first render before the field fixes it. */
 .list {
   composes: floating from '@ks/app/components/foundation/Surface.module.css';
   display: flex;

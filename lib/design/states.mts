@@ -533,7 +533,8 @@ export const CARDS: Card[] = [
         surname: 'Botha',
       }),
     ],
-    width: 992,
+    // Holds two rows side by side. A row is as wide as its name and the Dates and Edit columns (`size.people-dates`, `size.people-edit`).
+    width: 1032,
   },
   {
     design: ['Relationship row'],

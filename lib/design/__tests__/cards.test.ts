@@ -229,7 +229,7 @@ describe('previewHtml', () => {
   });
 
   it.each([
-    ['PersonRow', 992],
+    ['PersonRow', 1032],
     ['RelationshipRow', 992],
     ['PickerRow', 736],
   ])('states the width of the page of the %s card', (name, width) => {

@@ -6,3 +6,19 @@
   height: var(--layout-loading-bar);
   max-width: 100%;
 }
+
+.bar[data-width='xs'] {
+  width: var(--size-loading-xs);
+}
+
+.bar[data-width='s'] {
+  width: var(--size-loading-s);
+}
+
+.bar[data-width='m'] {
+  width: var(--size-loading-m);
+}
+
+.bar[data-width='l'] {
+  width: var(--size-loading-l);
+}

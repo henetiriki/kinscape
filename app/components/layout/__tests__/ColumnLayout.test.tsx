@@ -26,7 +26,7 @@ const COLUMNS = [
     desktop: [
       'gap: var(--space-gap-l)',
       'padding: var(--space-inset-2xl) 0 var(--space-inset-3xl)',
-      'width: min(var(--layout-list-width), 100%)',
+      'width: min(var(--layout-content-width), 100%)',
     ],
     phone: [
       'gap: var(--space-gap-m)',
@@ -39,7 +39,7 @@ const COLUMNS = [
     desktop: [
       'gap: var(--space-gap-m)',
       'padding: var(--space-inset-l) 0 var(--space-inset-2xl)',
-      'width: min(var(--layout-list-width), 100%)',
+      'width: min(var(--layout-content-width), 100%)',
     ],
     phone: [],
   },
@@ -105,9 +105,9 @@ it('draws no action bar without actions, and sets data-column on the frame', () 
 
 // jsdom computes no CSS, so these read the stylesheet.
 // NFR-05
-it('sizes the list and detail columns from the list-width token', () => {
-  expect(layout['list-width']).toBe('960px');
-  expect(css).not.toContain('960px');
+it('sizes the list and detail columns from the content-width token', () => {
+  expect(layout['content-width']).toBe('1020px');
+  expect(css).not.toContain('1020px');
   expect(rule(desktop, '.page')).toContain('height: 100dvh');
 });
 

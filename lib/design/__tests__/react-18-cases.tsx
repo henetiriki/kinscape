@@ -1177,17 +1177,17 @@ export const CASES: [string, ReactElement][] = [
     `ProgressBar · ${value}`,
     <ProgressBar key={value} labelledBy={`ks-case-${index}`} value={value} />,
   ]),
-  ...([168, 220] as const).map((width): [string, ReactElement] => [
+  ...(['m', 'l'] as const).map((width): [string, ReactElement] => [
     `LoadingBar · ${width}`,
     <LoadingBar key={width} width={width} />,
   ]),
   [
     'LoadingField · one bar',
-    <LoadingField key='one' label='Precision' widths={[120]} />,
+    <LoadingField key='one' label='Precision' widths={['xs']} />,
   ],
   [
     'LoadingField · two bars',
-    <LoadingField key='two' label='Sources' widths={[220, 160]} />,
+    <LoadingField key='two' label='Sources' widths={['l', 's']} />,
   ],
   ...states('Avatar', (state, disabled) => (
     <Avatar disabled={disabled} initial='R' state={state} />

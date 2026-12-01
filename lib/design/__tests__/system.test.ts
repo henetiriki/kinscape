@@ -98,7 +98,7 @@ describe('systemTokens', () => {
         value: follow(value),
       }))
     ).toEqual(expected.toSorted((a, b) => a.name.localeCompare(b.name)));
-    expect(all(system).length).toBe(231);
+    expect(all(system).length).toBe(236);
   });
 
   it('shows the purpose names, the border widths and the 8 motion tokens, and no step or space-N', () => {
@@ -206,7 +206,7 @@ describe('systemTokens', () => {
       system.layout.tokens.length,
       system.breakpoint.tokens.length,
       system.z.tokens.length,
-    ]).toEqual([59, 2, 5]);
+    ]).toEqual([60, 2, 5]);
 
     for (const { name, usage, value } of [
       ...system.layout.tokens,
@@ -223,19 +223,22 @@ describe('systemTokens', () => {
 
   it('gives each size of one use its px value, and the size tokens of the SC.13.1 rows', () => {
     expect(layoutPx).toMatchObject({
-      'credits-width': 300,
-      'date-callout': 340,
+      'chain-label': 76,
+      'credits-width': 304,
+      'date-callout': 360,
       'date-callout-lift': 52,
-      'people-failed': 560,
-      'people-filter': 480,
-      'people-no-match': 420,
-      'person-alert': 640,
-      'person-list': 480,
-      'person-list-empty': 280,
-      'phone-sample': 358,
-      'sources-checked': 120,
-      'sources-layer': 170,
-      'sources-licence': 150,
+      'people-failed': 608,
+      'people-filter': 512,
+      'people-no-match': 432,
+      'person-alert': 608,
+      'person-list': 512,
+      'person-list-empty': 264,
+      'phone-sample': 360,
+      'relationship-dates': 256,
+      'sources-checked': 128,
+      'sources-layer': 180,
+      'sources-licence': 152,
+      'token-input': 108,
     });
     expect(sizePx).toMatchObject({ 'row-xl': 60 });
   });

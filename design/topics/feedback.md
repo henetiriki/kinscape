@@ -31,11 +31,11 @@ Errors block until fixed, warnings don't, success confirms something finished, a
 
 ### Map date field
 
-The DateField component card shows it. The field is 188px wide and accepts `1901`, `1901-06` or `1901-06-14`. The field pads single digits (`1901-6-4`).
+The DateField component card shows it. The field is 180px wide and accepts `1901`, `1901-06` or `1901-06-14`. The field pads single digits (`1901-6-4`).
 
 1. Check on Enter or when focus leaves, never while the user types.
 2. When the date is invalid, keep what was typed. Show a 2px `--error-border` and an error icon inside the field. Set `aria-invalid`. Link the message with `aria-describedby`.
-3. In the dock, the message opens 12px above the dock's top edge and points at the field. It is 340px wide from the Back button. On a phone it is the sheet's full width and may cover the credits line. Everywhere else it goes below the field.
+3. In the dock, the message opens 12px above the dock's top edge and points at the field. It is 360px wide from the Back button. On a phone it is the sheet's full width and may cover the credits line. Everywhere else it goes below the field.
 4. The map, slider and URL stay on the last good date, and the message names it.
 5. Esc restores the last good date. The slider, step buttons and Jump to buttons also clear the error.
 6. A good date gets no success styling: the map moving is the confirmation.

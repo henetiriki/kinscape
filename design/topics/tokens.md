@@ -11,33 +11,17 @@ paths:
 
 ## The source
 
-`design/kinscape.tokens.json` holds the values (DTCG 2025.10) in these groups:
-
-- `scale`
-- `colour`
-- `shadow`
-- `font`
-- `type`
-- `space`
-- `radius`
-- `size`
-- `border`
-- `focus`
-- `motion`
-- `layout`
-- `breakpoint`
-- `z`
-- `map`
+`design/kinscape.tokens.json` holds the values (DTCG 2025.10).
 
 A value can refer to another with `{group.name}`. A `$description` holds the usage note.
 
 ## The CSS
 
-`npm run tokens` runs Style Dictionary (`lib/design/style-dictionary.mts`). It writes `app/tokens.css` and `design/tokens.generated.ts`. Edit neither. It also rewrites each marked `@media` ([Breakpoints](#breakpoints)). `design.test.ts` fails if one is stale or the source breaks DTCG.
+`npm run tokens` runs Style Dictionary (`lib/design/style-dictionary.mts`). It writes `app/tokens.css` and `design/tokens.generated.ts`. Edit neither. `design.test.ts` fails if one is stale or the source breaks DTCG.
 
 ## Scales
 
-The `scale` group holds the step groups `text`, `line`, `space`, `radius` and `duration`.
+The `scale` group holds the step groups `text`, `line`, `space`, `radius`, `duration` and `length`.
 The settings of a group are in `$extensions.kinscape`: `mode`, `unit` and these inputs:
 
 - **grid:** `grid`, `steps`.
@@ -46,7 +30,7 @@ The settings of a group are in `$extensions.kinscape`: `mode`, `unit` and these 
 - **explicit:** `values`.
 - **derived:** `from` (a step group), `ratio`, `round`.
 
-A step name is a 100-based number.
+A step name is a 100-based number. Widths and heights over 92px take `length` steps.
 
 A role takes a breakpoint step in `$extensions.kinscape.breakpoints.<name>`. `npm run tokens` writes a marked `@media` block.
 
@@ -64,7 +48,7 @@ The property sets the spacing role:
 
 The suffix names the step: `2xs` (4px) to `5xl` (64px).
 
-If no name fits, make the size a [local value](#the-size-check). Only a `layout` token can hold a size of one use. A spacing token is a token of `size`, `layout`, `focus` or `motion` whose last key ends in a spacing word (`lib/design/spacing.mts`). It refers to a token or holds a sum. A 1px token whose `$description` starts "A nudge:" is the exception.
+If no name fits, make the size a [local value](#the-size-check). Only a `layout` token can hold a size of one use. A spacing token is a token of `size`, `layout`, `focus` or `motion` whose last key ends in a spacing word (`lib/design/spacing.mts`). It refers to a token or holds a sum, or it is a 1px nudge. A typed px `size` or `layout` token needs a `$description` that starts "A nudge:", "A shape:", "A drawing:" or "A floor:".
 
 ## Units
 

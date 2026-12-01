@@ -5,7 +5,7 @@
   gap: var(--space-gap-xs);
   padding: var(--space-inset-m) var(--space-inset-l);
 
-  /* The error callout clears the dock: its top padding plus 12px, 340px wide from Back (M1.5.4 D1 A). */
+  /* The error callout clears the dock: its top padding plus 12px, 360px wide from Back (M1.5.4 D1 A). */
   --callout-lift: calc(var(--space-inset-m) + var(--space-inset-s));
   --callout-width: var(--layout-date-callout);
 }

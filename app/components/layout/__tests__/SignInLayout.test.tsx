@@ -40,15 +40,15 @@ it('sizes the desktop halves and form from the sign-in tokens', () => {
   }
   expect(desktop).not.toMatch(/\d(?:\.\d+)?px/);
   expect(layout['sign-in'].form).toBe('360px');
-  expect(layout['sign-in'].pane).toBe('440px');
+  expect(layout['sign-in'].pane).toBe('432px');
 });
 
-it('stacks a 188px hero above the form at the phone breakpoint', () => {
+it('stacks a 180px hero above the form at the phone breakpoint', () => {
   expect(media.slice(0, media.indexOf('{'))).toBe(
     `@media ${breakpointQuery.phone} /* breakpoint: phone */ `
   );
   expect(media).toContain('height: var(--layout-sign-in-hero-phone)');
-  expect(layout['sign-in']['hero-phone']).toBe('188px');
+  expect(layout['sign-in']['hero-phone']).toBe('180px');
   expect(media).toContain('flex-direction: column');
 });
 

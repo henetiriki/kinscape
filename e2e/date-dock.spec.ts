@@ -156,8 +156,8 @@ test('typing 1800 moves the slider and draws no Polities', async ({ page }) => {
   await expect.poll(() => drawnPolities(page)).toBe(0);
 });
 
-// MAP-03 (M1.5.4 D1 A): the error callout sits 12px above the dock, 340px wide from the Back button.
-test('an invalid date opens its callout above the dock, 340px wide', async ({
+// MAP-03 (M1.5.4 D1 A): the error callout sits 12px above the dock, 360px wide from the Back button.
+test('an invalid date opens its callout above the dock, 360px wide', async ({
   page,
 }) => {
   await page.goto('/');
@@ -178,7 +178,7 @@ test('an invalid date opens its callout above the dock, 340px wide', async ({
 
   expect(calloutBox.y + calloutBox.height).toBeCloseTo(dockBox.y - 12, 0);
   expect(calloutBox.x).toBeCloseTo(back.x, 0);
-  expect(calloutBox.width).toBeCloseTo(340, 0);
+  expect(calloutBox.width).toBeCloseTo(360, 0);
 });
 
 // MAP-03: typing a month on Year switches precision and says so.

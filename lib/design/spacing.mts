@@ -4,13 +4,12 @@ import type { DtcgTree } from '#ks/lib/design/types.ts';
 
 import { isTree, referenceIn, tokenLeaves } from '#ks/lib/design/dtcg.mts';
 import { sumOf } from '#ks/lib/design/sums.mts';
+import { NUDGE } from '#ks/lib/design/typed.mts';
 
 const GROUPS = ['size', 'layout', 'focus', 'motion'];
 
 /** A last key that names a spacing: `popup-gap`, `furniture-top`, `offset`, `pane-y`. */
 const SPACING_NAME = /(gap|top|bottom|left|right|inset|offset|lift|-x|-y)$/;
-
-const NUDGE = /^A nudge:/;
 
 /** The spacing tokens that hold a typed px, other than a 1px nudge. One message each. */
 export const spacingTokenProblems = (tree: DtcgTree): string[] =>
@@ -30,7 +29,11 @@ export const spacingTokenProblems = (tree: DtcgTree): string[] =>
       const { unit, value } = token.$value as { unit: string; value: number };
       const { $description } = token as { $description?: string };
 
-      return !(unit === 'px' && value === 1 && NUDGE.test(`${$description}`));
+      return !(
+        unit === 'px' &&
+        value === 1 &&
+        `${$description}`.startsWith(NUDGE)
+      );
     })
     .map(
       token =>

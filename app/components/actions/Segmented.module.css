@@ -11,7 +11,7 @@
 .segItem {
   composes: ringWithin from '@ks/app/components/foundation/focus.module.css';
   composes: hitAreaFill from '@ks/app/components/foundation/hit-area.module.css';
-  --seg-min: 40px; /* local: shape */
+  --seg-min: calc(var(--size-touch) - var(--space-gap-2xs));
   align-items: center;
   border-radius: calc(var(--radius-segment) - var(--space-inset-2xs));
   box-sizing: border-box;

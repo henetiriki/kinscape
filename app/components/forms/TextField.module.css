@@ -265,6 +265,6 @@ label.box::before {
 
 /* A 44px input in the 40px box, reaching over the border like any field's input. */
 .tokens .input {
-  flex: 1 1 100px;
+  flex: 1 1 var(--layout-token-input);
   min-height: var(--size-touch);
 }

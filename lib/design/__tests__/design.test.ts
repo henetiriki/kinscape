@@ -14,6 +14,7 @@ import { noteProblems } from '@ks/lib/design/notes.mts';
 import { scaleProblems } from '@ks/lib/design/scales.mts';
 import { spacingTokenProblems } from '@ks/lib/design/spacing.mts';
 import { sumProblems } from '@ks/lib/design/sums.mts';
+import { typedTokenProblems } from '@ks/lib/design/typed.mts';
 import { generate, OUTPUTS } from '@ks/scripts/tokens.mts';
 
 const root = join(import.meta.dirname, '../../..');
@@ -102,6 +103,151 @@ describe('the spacing tokens', () => {
     expect(source.space.inset).not.toHaveProperty('xl');
     expect(source.space.inset).not.toHaveProperty('4xl');
     expect(source.space.gap).not.toHaveProperty('xl');
+  });
+});
+
+// NFR-05, NFR-06 (SC.15.5)
+describe('the length scale and the widths', () => {
+  const px = (path: string) => Number.parseFloat(resolvedText(source, path));
+  const tokenAt = (path: string) =>
+    path.split('.').reduce((at, key) => at[key], source);
+
+  it('holds the settings of the length scale', () => {
+    expect(source.scale.length.$extensions.kinscape).toEqual({
+      above: 12,
+      base: 128,
+      below: 3,
+      mode: 'ratio',
+      ratio: 1.189,
+      round: 4,
+      unit: 'px',
+    });
+  });
+
+  it('has the steps 100 to 1600, from 76px to 1020px', () => {
+    expect(
+      Object.keys(source.scale.length)
+        .filter(key => !key.startsWith('$'))
+        .map(key => [key, px(`scale.length.${key}`)])
+    ).toEqual([
+      ['100', 76],
+      ['200', 92],
+      ['300', 108],
+      ['400', 128],
+      ['500', 152],
+      ['600', 180],
+      ['700', 216],
+      ['800', 256],
+      ['900', 304],
+      ['1000', 360],
+      ['1100', 432],
+      ['1200', 512],
+      ['1300', 608],
+      ['1400', 724],
+      ['1500', 860],
+      ['1600', 1020],
+    ]);
+  });
+
+  // Token, step, px.
+  const STEPS: [string, number, number][] = [
+    ['size.date-field', 600, 180],
+    ['size.people-dates', 700, 216],
+    ['size.people-edit', 100, 76],
+    ['size.messages-reason', 700, 216],
+    ['size.messages-action', 600, 180],
+    ['size.panel', 900, 304],
+    ['size.loading-xs', 400, 128],
+    ['size.loading-s', 500, 152],
+    ['size.loading-m', 600, 180],
+    ['size.loading-l', 700, 216],
+    ['layout.popup-width', 900, 304],
+    ['layout.phone-sample', 1000, 360],
+    ['layout.credits-width', 900, 304],
+    ['layout.sources-layer', 600, 180],
+    ['layout.sources-licence', 500, 152],
+    ['layout.sources-checked', 400, 128],
+    ['layout.people-filter', 1200, 512],
+    ['layout.people-no-match', 1100, 432],
+    ['layout.people-failed', 1300, 608],
+    ['layout.person-list', 1200, 512],
+    ['layout.person-alert', 1300, 608],
+    ['layout.date-callout', 1000, 360],
+    ['layout.menu-width', 900, 304],
+    ['layout.dialog-width', 1400, 724],
+    ['layout.notice-width', 1000, 360],
+    ['layout.search-width', 1000, 360],
+    ['layout.content-width', 1600, 1020],
+    ['layout.sign-in.hero', 1300, 608],
+    ['layout.sign-in.hero-min', 1100, 432],
+    ['layout.sign-in.hero-phone', 600, 180],
+    ['layout.sign-in.pane', 1100, 432],
+    ['layout.sign-in.form', 1000, 360],
+    ['layout.sign-in.copy', 1200, 512],
+    ['layout.sign-in.tagline', 1000, 360],
+    ['layout.dock-height', 600, 180],
+    ['layout.phone.sheet-collapsed', 500, 152],
+    ['layout.phone.sheet-expanded', 1100, 432],
+    ['layout.relationship-dates', 800, 256],
+    ['layout.chain-label', 100, 76],
+    ['layout.token-input', 300, 108],
+  ];
+
+  it.each(STEPS)(
+    'has %s refer to scale.length.%i, %ipx',
+    (path, step, size) => {
+      expect(tokenAt(path).$value).toBe(`{scale.length.${step}}`);
+      expect(resolvedText(source, path)).toBe(`${size}px`);
+    }
+  );
+
+  it('has size.handle refer to scale.space.700, 44px, in rem', () => {
+    expect(source.size.handle.$value).toBe('{scale.space.700}');
+    expect(resolvedText(source, 'size.handle')).toBe('2.75rem');
+  });
+
+  it('has layout.person-list-empty hold the field width as a sum, 264px', () => {
+    const token = source.layout['person-list-empty'];
+
+    expect(token.$extensions.kinscape.sum).toEqual([
+      { token: '{size.panel}' },
+      { times: -2, token: '{space.inset.2xs}' },
+      { times: -2, token: '{space.inset.m}' },
+    ]);
+    expect(token.$value).toEqual({ unit: 'px', value: 264 });
+    expect(sumProblems(source)).toEqual([]);
+  });
+
+  it('has no layout.notice-width-l and no layout.list-width', () => {
+    expect(source.layout).not.toHaveProperty('notice-width-l');
+    expect(source.layout).not.toHaveProperty('list-width');
+    expect(read(OUTPUTS.css)).not.toMatch(/notice-width-l|list-width/);
+  });
+
+  it('says "Width" for layout.sign-in.hero, which is a flex-basis', () => {
+    expect(source.layout['sign-in'].hero.$description).toMatch(/^Width of/);
+  });
+
+  it('holds no typed px size or layout token without a reason label', () => {
+    expect(typedTokenProblems(source)).toEqual([]);
+  });
+
+  it.each([
+    ['size.touch', 'A floor:'],
+    ['size.halo-hover', 'A shape:'],
+    ['layout.legend-swatch', 'A shape:'],
+  ])('labels %s with "%s"', (path, label) => {
+    expect(tokenAt(path).$description.startsWith(label)).toBe(true);
+  });
+
+  it('names the typed token that has no label', () => {
+    const typed = structuredClone(source);
+
+    delete typed.layout['legend-swatch'].$description;
+
+    expect(typedTokenProblems(typed)).toEqual([
+      expect.stringContaining('layout.legend-swatch'),
+    ]);
   });
 });
 
@@ -316,17 +462,18 @@ describe('the units of app/tokens.css', () => {
     );
 
     expect(rows.length).toBeGreaterThan(10);
-    // A `size` token whose source refers to a `scale` step is rem, so it grows with the reader's text.
-    // Any other `size` token, a radius and a focus length are px.
+    // A `size` token whose source refers to a rem `scale` step is rem, so it grows with the reader's text.
+    // Any other `size` token (a `length` step too), a radius and a focus length are px.
     expect(
       rows.filter(({ key, value }) => {
         const name = key.replace(/^--size-/, '');
         const token = key.startsWith('--size-') ? source.size[name] : undefined;
-        const refersToScale =
+        const refersToRemScale =
           typeof token?.$value === 'string' &&
-          token.$value.startsWith('{scale.');
+          token.$value.startsWith('{scale.') &&
+          resolvedText(source, `size.${name}`).endsWith('rem');
 
-        return value.endsWith('rem') !== refersToScale;
+        return value.endsWith('rem') !== refersToRemScale;
       })
     ).toEqual([]);
   });
@@ -334,7 +481,7 @@ describe('the units of app/tokens.css', () => {
   it('writes each layout token as a length, a var() or a calc() of var() names', () => {
     const rows = valuesOf(/^--layout-/);
     const named = '(?:space|size|layout|type)-[\\w-]+';
-    const part = `(?:\\d+ \\* )?var\\(--${named}\\)`;
+    const part = `(?:-?\\d+ \\* )?var\\(--${named}\\)`;
     const allowed = [
       /^\d*\.?\d+(?:px|rem)$/,
       new RegExp(`^var\\(--${named}\\)$`),
@@ -473,7 +620,16 @@ describe('the furniture tokens', () => {
         ['size.gutter', 2],
         ['size.panel', 1],
       ],
-      368,
+      352,
+    ],
+    [
+      'layout.person-list-empty',
+      [
+        ['size.panel', 1],
+        ['space.inset.2xs', -2],
+        ['space.inset.m', -2],
+      ],
+      264,
     ],
     [
       'layout.phone.layers-top',
@@ -556,11 +712,11 @@ describe('layout tokens', () => {
     'app/components/feedback/Callout.module.css': ['z-index: 1;'],
     'app/components/feedback/NoticeCard.module.css': ['360px', '380px'],
     'app/components/feedback/Toast.module.css': ['80px', '164px'],
-    'app/components/overlays/Dialog.module.css': ['760px', '56px'],
-    'app/components/overlays/Menu.module.css': ['296px', 'z-index: 30'],
+    'app/components/overlays/Dialog.module.css': ['724px', '56px'],
+    'app/components/overlays/Menu.module.css': ['304px', 'z-index: 30'],
     'app/components/overlays/Popup.module.css': ['304px'],
     'features/map/components/MapShell.module.css': ['z-index: 1;'],
-    'features/map/components/SearchBar.module.css': ['340px'],
+    'features/map/components/SearchBar.module.css': ['360px'],
     'features/map/components/ZoomControls.module.css': ['z-index: 1;'],
   };
 

@@ -41,14 +41,14 @@ const DATE_HELPER = 'For example 1850, ABT 1850 or BET 1850 AND 1855.';
 
 /** The loading look of each field, as `pin-edit-loading` draws it: the label and the width of each bar. */
 const LOADING_FIELDS = [
-  ['Person', [168]],
-  ['Event type', [140]],
-  ['Date', [150]],
-  ['Coordinates', [190]],
-  ['Address as recorded', [220]],
-  ['Precision', [120]],
-  ['Sources', [220, 160]],
-  ['Notes', [220, 160]],
+  ['Person', ['m']],
+  ['Event type', ['s']],
+  ['Date', ['s']],
+  ['Coordinates', ['m']],
+  ['Address as recorded', ['l']],
+  ['Precision', ['xs']],
+  ['Sources', ['l', 's']],
+  ['Notes', ['l', 's']],
 ] as const;
 
 /** What the form reads from its fields at Save. */

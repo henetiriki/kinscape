@@ -4,4 +4,4 @@ A grey bar, 20px high, that stands where text will be.
 
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
-| `width` | `number` | yes |  |
+| `width` | `"s" \| "l" \| "m" \| "xs"` | yes |  |

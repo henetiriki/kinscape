@@ -595,7 +595,7 @@ export type PickerRowProps = Parameters<typeof PickerRow>[0];
 
 /** A single-line field with its label and, below it, helper text or an error that replaces it. */
 export declare const TextField: ({ date, defaultShown, error, helper, hideLabel, label, mark, shortcut, size, state, type, ...rest }: {
-    /** The map date look: 188px wide, mono, centred. `fill` takes the width of its container instead. */
+    /** The map date look: 180px wide, mono, centred. `fill` takes the width of its container instead. */
     date?: "fill" | boolean;
     /** A password starts shown, as text. */
     defaultShown?: boolean;
@@ -1061,10 +1061,10 @@ export declare const NoticeCard: ({ actions, children, icon, phone, progress, si
     /** The one line. */
     children: ReactNode;
     icon?: IconName;
-    /** The phone sample of its component card: 358 wide with 44 buttons. */
+    /** The phone sample of its component card: 360 wide with 44 buttons. */
     phone?: boolean;
     progress?: number;
-    /** `large`: the icon on top, an H3 title, 380 wide. */
+    /** `large`: the icon on top, an H3 title, 360 wide as the plain card. */
     size?: "large";
     title: string;
 }) => import("react").JSX.Element;
@@ -1078,14 +1078,16 @@ export declare const ProgressBar: ({ labelledBy, value, }: {
 export type ProgressBarProps = Parameters<typeof ProgressBar>[0];
 
 /**
- * A grey bar, 20px high, that stands where text will be. A loading state uses it. A screen reader
- * skips it (`aria-hidden`), because the part that holds it sets `aria-busy`.
+ * A grey bar, 20px high, that stands where text will be. Its width is a step: `xs`, `s`, `m` or
+ * `l`. A loading state uses it. A screen reader skips it (`aria-hidden`), because the part that
+ * holds it sets `aria-busy`.
  */
 export declare const LoadingBar: ({ width }: {
-    width: number;
+    width: "l" | "m" | "s" | "xs";
 }) => import("react").JSX.Element;
 export type LoadingBarProps = Parameters<typeof LoadingBar>[0];
 
+type Width = ComponentProps<typeof LoadingBar>['width'];
 /**
  * A field that is still loading: its label over one bar, or over two bars for a text area. Two bars
  * are as high as a text area of two rows (64px). One bar is as high as a field (40px). So the form
@@ -1094,8 +1096,8 @@ export type LoadingBarProps = Parameters<typeof LoadingBar>[0];
  */
 export declare const LoadingField: ({ label, widths, }: {
     label: string;
-    /** The width of each bar, top to bottom. One bar stands for an input, two for a text area. */
-    widths: readonly [number, number] | readonly [number];
+    /** The width step of each bar, top to bottom. One bar stands for an input, two for a text area. */
+    widths: readonly [Width, Width] | readonly [Width];
 }) => import("react").JSX.Element;
 export type LoadingFieldProps = Parameters<typeof LoadingField>[0];
 

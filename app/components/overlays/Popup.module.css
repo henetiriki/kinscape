@@ -62,13 +62,13 @@
   color: var(--ink-3);
 }
 
-/* The phone look-up: the coordinates at the right, a 72 label column, pin rows at least 44. */
+/* The phone look-up: the coordinates at the right, the label column of the chain, pin rows at least 44. */
 .sheet .place {
   justify-content: space-between;
 }
 
 .sheet .chain li {
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: var(--layout-chain-label) minmax(0, 1fr);
 }
 
 .sheet .pin {
@@ -119,7 +119,7 @@
 .chain li {
   display: grid;
   gap: var(--space-gap-xs);
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: var(--layout-chain-label) minmax(0, 1fr);
   padding: var(--space-inset-xs) 0;
 }
 

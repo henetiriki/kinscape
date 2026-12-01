@@ -390,6 +390,147 @@
           "unit": "ms"
         }
       }
+    },
+    "length": {
+      "100": {
+        "$description": "Base 128px, ratio 1.189 to the power -3, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 76
+        }
+      },
+      "200": {
+        "$description": "Base 128px, ratio 1.189 to the power -2, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 92
+        }
+      },
+      "300": {
+        "$description": "Base 128px, ratio 1.189 to the power -1, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 108
+        }
+      },
+      "400": {
+        "$description": "Base 128px, ratio 1.189 to the power 0, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 128
+        }
+      },
+      "500": {
+        "$description": "Base 128px, ratio 1.189 to the power 1, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 152
+        }
+      },
+      "600": {
+        "$description": "Base 128px, ratio 1.189 to the power 2, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 180
+        }
+      },
+      "700": {
+        "$description": "Base 128px, ratio 1.189 to the power 3, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 216
+        }
+      },
+      "800": {
+        "$description": "Base 128px, ratio 1.189 to the power 4, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 256
+        }
+      },
+      "900": {
+        "$description": "Base 128px, ratio 1.189 to the power 5, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 304
+        }
+      },
+      "1000": {
+        "$description": "Base 128px, ratio 1.189 to the power 6, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 360
+        }
+      },
+      "1100": {
+        "$description": "Base 128px, ratio 1.189 to the power 7, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 432
+        }
+      },
+      "1200": {
+        "$description": "Base 128px, ratio 1.189 to the power 8, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 512
+        }
+      },
+      "1300": {
+        "$description": "Base 128px, ratio 1.189 to the power 9, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 608
+        }
+      },
+      "1400": {
+        "$description": "Base 128px, ratio 1.189 to the power 10, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 724
+        }
+      },
+      "1500": {
+        "$description": "Base 128px, ratio 1.189 to the power 11, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 860
+        }
+      },
+      "1600": {
+        "$description": "Base 128px, ratio 1.189 to the power 12, rounded to 4px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 1020
+        }
+      },
+      "$extensions": {
+        "kinscape": {
+          "above": 12,
+          "base": 128,
+          "below": 3,
+          "mode": "ratio",
+          "ratio": 1.189,
+          "round": 4,
+          "unit": "px"
+        }
+      }
     }
   },
   "colour": {
@@ -1625,7 +1766,7 @@
         "value": 44,
         "unit": "px"
       },
-      "$description": "Smallest tap target. It stays in px: NFR-06 sets the target in CSS px as a floor, and a rem step would grow with text."
+      "$description": "A floor: the smallest tap target. NFR-06 sets it in CSS px, and a rem step would grow with text."
     },
     "control-small": {
       "$type": "dimension",
@@ -1815,10 +1956,7 @@
     },
     "handle": {
       "$type": "dimension",
-      "$value": {
-        "value": 40,
-        "unit": "px"
-      },
+      "$value": "{scale.space.700}",
       "$description": "Width of the drag handle of a sheet, a Dialog and a popup on a phone."
     },
     "handle-height": {
@@ -1832,54 +1970,56 @@
         "value": 52,
         "unit": "px"
       },
-      "$description": "Halo of a hovered count marker or fan Pin."
+      "$description": "A shape: halo of a hovered count marker or fan Pin."
     },
     "date-field": {
       "$type": "dimension",
-      "$value": {
-        "value": 188,
-        "unit": "px"
-      },
+      "$value": "{scale.length.600}",
       "$description": "Width of the map date field."
     },
     "people-dates": {
       "$type": "dimension",
-      "$value": {
-        "value": 200,
-        "unit": "px"
-      },
+      "$value": "{scale.length.700}",
       "$description": "Width of the Dates column of a People list row and its header."
     },
     "people-edit": {
       "$type": "dimension",
-      "$value": {
-        "value": 72,
-        "unit": "px"
-      },
+      "$value": "{scale.length.100}",
       "$description": "Width of the Edit column of a People list row and its header."
     },
     "messages-reason": {
       "$type": "dimension",
-      "$value": {
-        "value": 200,
-        "unit": "px"
-      },
+      "$value": "{scale.length.700}",
       "$description": "Width of the Reason column of the relationship messages table."
     },
     "messages-action": {
       "$type": "dimension",
-      "$value": {
-        "value": 176,
-        "unit": "px"
-      },
+      "$value": "{scale.length.600}",
       "$description": "Width of the Action column of the relationship messages table."
+    },
+    "loading-xs": {
+      "$type": "dimension",
+      "$value": "{scale.length.400}",
+      "$description": "Width of the extra small loading bar."
+    },
+    "loading-s": {
+      "$type": "dimension",
+      "$value": "{scale.length.500}",
+      "$description": "Width of the small loading bar."
+    },
+    "loading-m": {
+      "$type": "dimension",
+      "$value": "{scale.length.600}",
+      "$description": "Width of the medium loading bar."
+    },
+    "loading-l": {
+      "$type": "dimension",
+      "$value": "{scale.length.700}",
+      "$description": "Width of the large loading bar."
     },
     "panel": {
       "$type": "dimension",
-      "$value": {
-        "value": 320,
-        "unit": "px"
-      },
+      "$value": "{scale.length.900}",
       "$description": "Width of the Layers and Filters panel."
     },
     "gutter": {
@@ -2020,10 +2160,7 @@
   "layout": {
     "popup-width": {
       "$type": "dimension",
-      "$value": {
-        "value": 304,
-        "unit": "px"
-      },
+      "$value": "{scale.length.900}",
       "$description": "Width of the Popup."
     },
     "legend-swatch": {
@@ -2032,102 +2169,101 @@
         "value": 14,
         "unit": "px"
       },
-      "$description": "Side of a layer swatch in the style sheet legend."
+      "$description": "A shape: side of a layer swatch in the style sheet legend."
     },
     "phone-sample": {
       "$type": "dimension",
-      "$value": {
-        "value": 358,
-        "unit": "px"
-      },
+      "$value": "{scale.length.1000}",
       "$description": "Width of a phone notice card sample."
     },
     "credits-width": {
       "$type": "dimension",
-      "$value": {
-        "value": 300,
-        "unit": "px"
-      },
+      "$value": "{scale.length.900}",
       "$description": "Width of the Credits card."
     },
     "sources-layer": {
       "$type": "dimension",
-      "$value": {
-        "value": 170,
-        "unit": "px"
-      },
+      "$value": "{scale.length.600}",
       "$description": "Width of the Layer column of the Sources dialog."
     },
     "sources-licence": {
       "$type": "dimension",
-      "$value": {
-        "value": 150,
-        "unit": "px"
-      },
+      "$value": "{scale.length.500}",
       "$description": "Width of the Licence column of the Sources dialog."
     },
     "sources-checked": {
       "$type": "dimension",
-      "$value": {
-        "value": 120,
-        "unit": "px"
-      },
+      "$value": "{scale.length.400}",
       "$description": "Width of the Checked column of the Sources dialog."
     },
     "people-filter": {
       "$type": "dimension",
-      "$value": {
-        "value": 480,
-        "unit": "px"
-      },
+      "$value": "{scale.length.1200}",
       "$description": "Width of the filter of the People list."
     },
     "people-no-match": {
       "$type": "dimension",
-      "$value": {
-        "value": 420,
-        "unit": "px"
-      },
+      "$value": "{scale.length.1100}",
       "$description": "Width of the notice of a People list filter with no match."
     },
     "people-failed": {
       "$type": "dimension",
-      "$value": {
-        "value": 560,
-        "unit": "px"
-      },
+      "$value": "{scale.length.1300}",
       "$description": "Width of the notice of a People list that failed to load."
     },
     "person-list": {
       "$type": "dimension",
-      "$value": {
-        "value": 480,
-        "unit": "px"
-      },
+      "$value": "{scale.length.1200}",
       "$description": "Width of the option list of the Person field."
     },
     "person-list-empty": {
       "$type": "dimension",
       "$value": {
-        "value": 280,
-        "unit": "px"
+        "unit": "px",
+        "value": 264
       },
-      "$description": "Width of the option list of the Person field when it has no option."
+      "$description": "Width of the option list of the Person field when it has no option.",
+      "$extensions": {
+        "kinscape": {
+          "sum": [
+            {
+              "token": "{size.panel}"
+            },
+            {
+              "token": "{space.inset.2xs}",
+              "times": -2
+            },
+            {
+              "token": "{space.inset.m}",
+              "times": -2
+            }
+          ]
+        }
+      }
     },
     "person-alert": {
       "$type": "dimension",
-      "$value": {
-        "value": 640,
-        "unit": "px"
-      },
+      "$value": "{scale.length.1300}",
       "$description": "Width of the alert of the Person form."
+    },
+    "relationship-dates": {
+      "$type": "dimension",
+      "$value": "{scale.length.800}",
+      "$description": "Width of the Dates column of a relationship row."
+    },
+    "chain-label": {
+      "$type": "dimension",
+      "$value": "{scale.length.100}",
+      "$description": "Width of the label column of the chain in the Popup."
+    },
+    "token-input": {
+      "$type": "dimension",
+      "$value": "{scale.length.300}",
+      "$description": "Width that a token input in a field takes before it wraps."
     },
     "date-callout": {
       "$type": "dimension",
-      "$value": {
-        "value": 340,
-        "unit": "px"
-      },
+      "$value": "{scale.length.1000}",
       "$description": "Width of the callout of the date dock."
     },
     "date-callout-lift": {
@@ -2172,10 +2308,7 @@
     },
     "menu-width": {
       "$type": "dimension",
-      "$value": {
-        "value": 296,
-        "unit": "px"
-      },
+      "$value": "{scale.length.900}",
       "$description": "Width of the Menu card."
     },
     "menu-offset": {
@@ -2185,41 +2318,24 @@
     },
     "dialog-width": {
       "$type": "dimension",
-      "$value": {
-        "value": 760,
-        "unit": "px"
-      },
+      "$value": "{scale.length.1400}",
       "$description": "Width of a Dialog on desktop."
     },
     "notice-width": {
       "$type": "dimension",
-      "$value": {
-        "value": 360,
-        "unit": "px"
-      },
+      "$value": "{scale.length.1000}",
       "$description": "Width of a notice card."
-    },
-    "notice-width-l": {
-      "$type": "dimension",
-      "$value": {
-        "value": 380,
-        "unit": "px"
-      },
-      "$description": "Width of a notice card in the larger form."
     },
     "search-width": {
       "$type": "dimension",
-      "$value": {
-        "value": 340,
-        "unit": "px"
-      },
+      "$value": "{scale.length.1000}",
       "$description": "Width of the map search bar."
     },
     "dock-left": {
       "$type": "dimension",
       "$value": {
         "unit": "px",
-        "value": 368
+        "value": 352
       },
       "$description": "Left edge of the dock, the free map area and the credits: the right edge of the Layers and Filters panel plus a gap.",
       "$extensions": {
@@ -2292,10 +2408,7 @@
     },
     "dock-height": {
       "$type": "dimension",
-      "$value": {
-        "value": 176,
-        "unit": "px"
-      },
+      "$value": "{scale.length.600}",
       "$description": "Height of the dock, which the free map area leaves clear."
     },
     "credits-bottom": {
@@ -2372,59 +2485,33 @@
     },
     "content-width": {
       "$type": "dimension",
-      "$value": {
-        "value": 1088,
-        "unit": "px"
-      },
+      "$value": "{scale.length.1600}",
       "$description": "Width of the page content and of the action bar content."
-    },
-    "list-width": {
-      "$type": "dimension",
-      "$value": {
-        "value": 960,
-        "unit": "px"
-      },
-      "$description": "Width of the list and detail columns of ColumnLayout."
     },
     "sign-in": {
       "hero": {
         "$type": "dimension",
-        "$value": {
-          "value": 560,
-          "unit": "px"
-        },
-        "$description": "Height of the sign-in hero on desktop."
+        "$value": "{scale.length.1300}",
+        "$description": "Width of the sign-in hero on desktop."
       },
       "hero-min": {
         "$type": "dimension",
-        "$value": {
-          "value": 420,
-          "unit": "px"
-        },
+        "$value": "{scale.length.1100}",
         "$description": "Smallest height of the sign-in hero."
       },
       "hero-phone": {
         "$type": "dimension",
-        "$value": {
-          "value": 188,
-          "unit": "px"
-        },
+        "$value": "{scale.length.600}",
         "$description": "Height of the sign-in hero on a phone."
       },
       "pane": {
         "$type": "dimension",
-        "$value": {
-          "value": 440,
-          "unit": "px"
-        },
+        "$value": "{scale.length.1100}",
         "$description": "Width of the sign-in pane."
       },
       "form": {
         "$type": "dimension",
-        "$value": {
-          "value": 360,
-          "unit": "px"
-        },
+        "$value": "{scale.length.1000}",
         "$description": "Width of the sign-in form."
       },
       "pane-y": {
@@ -2439,18 +2526,12 @@
       },
       "copy": {
         "$type": "dimension",
-        "$value": {
-          "value": 520,
-          "unit": "px"
-        },
+        "$value": "{scale.length.1200}",
         "$description": "Widest line of text in the sign-in hero."
       },
       "tagline": {
         "$type": "dimension",
-        "$value": {
-          "value": 380,
-          "unit": "px"
-        },
+        "$value": "{scale.length.1000}",
         "$description": "Widest line of the sign-in tagline."
       }
     },
@@ -2561,18 +2642,12 @@
       },
       "sheet-collapsed": {
         "$type": "dimension",
-        "$value": {
-          "value": 152,
-          "unit": "px"
-        },
+        "$value": "{scale.length.500}",
         "$description": "Height of the collapsed bottom sheet; the free map area stops above it."
       },
       "sheet-expanded": {
         "$type": "dimension",
-        "$value": {
-          "value": 432,
-          "unit": "px"
-        },
+        "$value": "{scale.length.1100}",
         "$description": "Height of the expanded bottom sheet."
       }
     }

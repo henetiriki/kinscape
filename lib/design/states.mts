@@ -6,7 +6,6 @@ import type { Card, Slot, State } from '#ks/lib/design/types.ts';
 import { COLUMNS } from '#ks/app/components/layout/columns.mts';
 import { SLOTS } from '#ks/app/components/layout/slots.mts';
 import sources from '#ks/data/sources.json' with { type: 'json' };
-import tokens from '#ks/design/kinscape.tokens.json' with { type: 'json' };
 import {
   CHAIN,
   CLICK_POINT,
@@ -170,14 +169,15 @@ const one = (
 /** The width of the `Map` board's panel slot. A `Panel`, `LayerGroup` or `FilterFields` card box has it. */
 const PANEL_BOX = 'var(--size-panel)';
 
-/** The body of the centred dialog: 760px less 32px of padding on each side. The `SourcesList` card box has it. */
-const SOURCES_BOX = '696px';
+/** The body of the centred dialog: its width less the padding on each side. The `SourcesList` card box has it. */
+const SOURCES_BOX =
+  'calc(var(--layout-dialog-width) - 2 * var(--space-inset-2xl))';
 
-/** The body of the sheet on a 390px phone, less 16px of padding on each side. The `list` state of `SourcesList` has it. */
-const SHEET_BOX = `${tokens.layout['phone-sample'].$value.value}px`;
+/** The body of the sheet on a 390px phone, as wide as the phone sample. The `list` state of `SourcesList` has it. */
+const SHEET_BOX = 'var(--layout-phone-sample)';
 
-/** The 300px open card of `Credits`, and 120px at its left for the caption of its case: the card opens over the caption's row. */
-const CREDITS_BOX = '420px';
+/** The open card of `Credits`, and 120px at its left for the caption of its case: the card opens over the caption's row. The 120px is a gallery frame (#1266). */
+const CREDITS_BOX = 'calc(var(--layout-credits-width) + 120px)';
 
 const FILTER_HANDLERS = [
   'onBranchChange',
@@ -424,13 +424,13 @@ export const CARDS: Card[] = [
       one('TextLink · small', { href: '/sources', size: 'small' }, 'Sources'),
       one('TextLink · button', { size: 'small' }, 'Go to 1901-02-28'),
       {
-        // The `running` form lays the link in a line of text, not as a flex item. A box of 150px wraps it to two lines, as the licence column of the sources table does.
+        // The `running` form lays the link in a line of text, not as a flex item. A box of the licence column width wraps it to two lines, as the sources table does.
         ...one(
           'TextLink · wrapped',
           { href: '/sources', size: 'small' },
           'SIL Open Font Licence 1.1'
         ),
-        form: { box: '150px', name: 'running' },
+        form: { box: 'var(--layout-sources-licence)', name: 'running' },
       },
     ],
   },
@@ -533,7 +533,8 @@ export const CARDS: Card[] = [
         surname: 'Botha',
       }),
     ],
-    width: 992,
+    // Holds two rows side by side. A row is as wide as its name and the Dates and Edit columns (`size.people-dates`, `size.people-edit`).
+    width: 1032,
   },
   {
     design: ['Relationship row'],
@@ -785,8 +786,8 @@ export const CARDS: Card[] = [
     ],
   },
   {
-    // The panel's 320px less its padding.
-    box: '280px',
+    // The field width in the panel: the panel less its padding.
+    box: 'var(--layout-person-list-empty)',
     design: ['Person field'],
     group: 'Forms',
     handlers: ['onChange'],
@@ -1303,7 +1304,9 @@ export const CARDS: Card[] = [
     height: 100,
     name: 'LoadingBar',
     pad: 0,
-    states: [168, 220].map(width => one(`LoadingBar · ${width}`, { width })),
+    states: (['m', 'l'] as const).map(width =>
+      one(`LoadingBar · ${width}`, { width })
+    ),
   },
   {
     design: [],
@@ -1313,8 +1316,11 @@ export const CARDS: Card[] = [
     name: 'LoadingField',
     pad: 0,
     states: [
-      one('LoadingField · one bar', { label: 'Precision', widths: [120] }),
-      one('LoadingField · two bars', { label: 'Sources', widths: [220, 160] }),
+      one('LoadingField · one bar', { label: 'Precision', widths: ['xs'] }),
+      one('LoadingField · two bars', {
+        label: 'Sources',
+        widths: ['l', 's'],
+      }),
     ],
   },
   {

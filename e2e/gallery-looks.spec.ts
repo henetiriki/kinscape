@@ -438,7 +438,7 @@ test.describe('on a phone', () => {
 
 // PIN-01: the Person field list and the Add a pin button, from their cards.
 test.describe('the Person field list and the Add a pin button', () => {
-  test('the list is 480px wide, the no-match notice 280px, and three rows fit with no scroll', async ({
+  test('the list is 512px wide, the no-match notice 264px, and three rows fit with no scroll', async ({
     page,
   }) => {
     await open(page, 'PersonFieldList');
@@ -450,12 +450,12 @@ test.describe('the Person field list and the Add a pin button', () => {
       Math.round(
         (await list('PersonFieldList · three rows').boundingBox())!.width
       )
-    ).toBe(480);
+    ).toBe(512);
     expect(
       Math.round(
         (await list('PersonFieldList · no match').boundingBox())!.width
       )
-    ).toBe(280);
+    ).toBe(264);
 
     const fit = await list('PersonFieldList · three rows').evaluate(node => ({
       client: node.clientHeight,
@@ -1077,7 +1077,7 @@ test.describe('at 1440px', () => {
   const notice = (page: Page, label: string) =>
     state(page, label).getByRole('status');
 
-  test('a notice card has 28px buttons and is 360 wide, 380 when large', async ({
+  test('a notice card has 28px buttons and is 360 wide, and 360 when large', async ({
     page,
   }) => {
     await open(page, 'NoticeCard');
@@ -1107,7 +1107,7 @@ test.describe('at 1440px', () => {
       Math.round(
         (await notice(page, 'NoticeCard · large').boundingBox())!.width
       )
-    ).toBe(380);
+    ).toBe(360);
   });
 
   // NFR-05: the field compensations are calc() values of tokens. At the default text size they keep their px values.

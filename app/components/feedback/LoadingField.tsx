@@ -1,7 +1,11 @@
+import type { ComponentProps } from 'react';
+
 import { LoadingBar } from '@ks/app/components/feedback/LoadingBar';
 import { Text } from '@ks/app/components/foundation/Text';
 
 import styles from '@ks/app/components/feedback/LoadingField.module.css';
+
+type Width = ComponentProps<typeof LoadingBar>['width'];
 
 /**
  * A field that is still loading: its label over one bar, or over two bars for a text area. Two bars
@@ -14,8 +18,8 @@ export const LoadingField = ({
   widths,
 }: {
   label: string;
-  /** The width of each bar, top to bottom. One bar stands for an input, two for a text area. */
-  widths: readonly [number, number] | readonly [number];
+  /** The width step of each bar, top to bottom. One bar stands for an input, two for a text area. */
+  widths: readonly [Width, Width] | readonly [Width];
 }) => (
   <div className={styles.field}>
     <Text variant='label'>{label}</Text>

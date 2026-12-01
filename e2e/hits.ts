@@ -9,16 +9,17 @@ export const hitsControl = async (control: Locator, dx: number, dy: number) => {
 
   return control.evaluate(
     (node, point) => {
-      const before = window.scrollY;
+      const beforeX = window.scrollX;
+      const beforeY = window.scrollY;
 
       window.scrollBy(
-        0,
+        point.x < 0 ? point.x : Math.max(point.x - window.innerWidth + 1, 0),
         point.y < 0 ? point.y : Math.max(point.y - window.innerHeight + 1, 0)
       );
 
       const hit = document.elementFromPoint(
-        point.x,
-        point.y - (window.scrollY - before)
+        point.x - (window.scrollX - beforeX),
+        point.y - (window.scrollY - beforeY)
       );
 
       return hit !== null && (node === hit || node.contains(hit));

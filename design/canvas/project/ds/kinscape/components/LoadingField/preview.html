@@ -20,7 +20,7 @@ body { margin: 0; padding: 16px; font-family: var(--font-body); }
   var noop = function () {};
   var Control = window.KinScape["LoadingField"];
   var handlers = [];
-  var states = [{"label":"LoadingField · one bar","props":{"label":"Precision","widths":[120]}},{"label":"LoadingField · two bars","props":{"label":"Sources","widths":[220,160]}}];
+  var states = [{"label":"LoadingField · one bar","props":{"label":"Precision","widths":["xs"]}},{"label":"LoadingField · two bars","props":{"label":"Sources","widths":["l","s"]}}];
   var give = function (props, names) {
     names.forEach(function (name) {
       var at = name.indexOf('.');

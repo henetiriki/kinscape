@@ -47,9 +47,9 @@ class Component extends DCLogic {
 
     const LONG ='Example text that runs past the end of the field. '.repeat(11);
 
-    // The loading look of the edit panel: the 20px bars of the Pin popup, one for each field.
-    const bar = width => `<span aria-hidden="true" data-own="shape" style="display: block; width: ${width}px; max-width: 100%; height: 20px; border-radius: var(--radius-small); background: var(--line)"></span>`;
-    const loadingField = (name, width, tall) => `<div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">${TEXT('label', name)}<div style="display: flex; flex-direction: column; justify-content: center; gap: var(--space-gap-xs); min-height: ${tall ? 'calc(2 * var(--type-body-line) + 2 * var(--space-inset-xs) + 2 * var(--border-hairline))' : 'var(--size-field)'}">${bar(width)}${tall ? bar(width - 60) : ''}</div></div>`;
+    // The loading look of the edit panel: the 20px bars of the Pin popup, one for each field. A bar takes a width step: xs, s, m or l.
+    const bar = width => `<span aria-hidden="true" data-own="shape" style="display: block; width: var(--size-loading-${width}); max-width: 100%; height: 20px; border-radius: var(--radius-small); background: var(--line)"></span>`;
+    const loadingField = (name, width, tall) => `<div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">${TEXT('label', name)}<div style="display: flex; flex-direction: column; justify-content: center; gap: var(--space-gap-xs); min-height: ${tall ? 'calc(2 * var(--type-body-line) + 2 * var(--space-inset-xs) + 2 * var(--border-hairline))' : 'var(--size-field)'}">${bar(width)}${tall ? bar('s') : ''}</div></div>`;
 
     // What each variant puts in the fields.
     const FILLED = { address: 'Farm Example, district Example', coordinates: '-28.742600, 25.311800', date: 'FROM 1890 TO 1905', event: 'residence', notes: 'Lived here with the Example family.', person: 'Maria Magdalena du Toit', precision: 'farm', sources: 'Example parish register, 1890.' };
@@ -105,7 +105,7 @@ class Component extends DCLogic {
     let body;
 
     if (loading) {
-      body = [['Person', 168], ['Event type', 140], ['Date', 150], ['Coordinates', 190], ['Address as recorded', 220], ['Precision', 120]].map(([name, width]) => loadingField(name, width, false)).concat([loadingField('Sources', 220, true), loadingField('Notes', 220, true)]).join('');
+      body = [['Person', 'm'], ['Event type', 's'], ['Date', 's'], ['Coordinates', 'm'], ['Address as recorded', 'l'], ['Precision', 'xs']].map(([name, width]) => loadingField(name, width, false)).concat([loadingField('Sources', 'l', true), loadingField('Notes', 'l', true)]).join('');
       body = mount(body);
     } else if (loadFailed) {
       body = h(React.Fragment, null,

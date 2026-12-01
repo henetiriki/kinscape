@@ -22,7 +22,7 @@ const open = async (page: Page) => {
 test.describe('on a desktop', () => {
   test.use({ viewport: { height: 900, width: 1280 } });
 
-  test('is a centred modal, 760 wide, with Close focused; Esc closes and returns focus', async ({
+  test('is a centred modal, 724 wide, with Close focused; Esc closes and returns focus', async ({
     page,
   }) => {
     const dialog = await open(page);
@@ -30,7 +30,7 @@ test.describe('on a desktop', () => {
     const box = (await panel.boundingBox())!;
 
     await expect(panel).toHaveAttribute('data-form', 'centred');
-    expect(Math.round(box.width)).toBe(760);
+    expect(Math.round(box.width)).toBe(724);
     expect(Math.abs(box.x + box.width / 2 - 640)).toBeLessThan(2);
     expect(await dialog.evaluate(node => node.matches(':modal'))).toBe(true);
     await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();

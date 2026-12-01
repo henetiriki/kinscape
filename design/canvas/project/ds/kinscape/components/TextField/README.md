@@ -8,7 +8,7 @@ A single-line field with its label and, below it, helper text or an error that r
 
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
-| `date` | `boolean \| "fill"` | no | The map date look: 188px wide, mono, centred. `fill` takes the width of its container instead. |
+| `date` | `boolean \| "fill"` | no | The map date look: 180px wide, mono, centred. `fill` takes the width of its container instead. |
 | `defaultShown` | `boolean` | no | A password starts shown, as text. |
 | `error` | `ReactNode` | no | The problem, shown under the field in place of `helper`. Marks the field as in error. |
 | `helper` | `ReactNode` | no |  |

@@ -15,7 +15,7 @@
 .card[data-size='large'] {
   gap: var(--space-gap-xs);
   padding: var(--space-inset-l);
-  width: var(--layout-notice-width-l);
+  width: var(--layout-notice-width);
 }
 
 .head {

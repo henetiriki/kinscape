@@ -77,7 +77,7 @@ const Top = ({
         {name}
       </Text>
     )}
-    {loading && <LoadingBar width={168} />}
+    {loading && <LoadingBar width='m' />}
   </PopupTop>
 );
 
@@ -100,7 +100,7 @@ const Body = ({ address, state }: Pick<PinPopupArgs, 'address' | 'state'>) =>
     <div className={styles.address}>
       <Text variant='overline'>Address as recorded</Text>
       {state === 'loading' ? (
-        <LoadingBar width={220} />
+        <LoadingBar width='l' />
       ) : (
         <Text variant='body'>{address || 'No address recorded'}</Text>
       )}

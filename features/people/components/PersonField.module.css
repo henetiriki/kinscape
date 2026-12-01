@@ -1,4 +1,4 @@
-/* A picker row needs about 440px. The list is positioned, so a row's `offsetTop` counts from the list, also in the first render before the field fixes it. */
+/* A picker row needs about 456px. The list is positioned, so a row's `offsetTop` counts from the list, also in the first render before the field fixes it. */
 .list {
   composes: floating from '@ks/app/components/foundation/Surface.module.css';
   display: flex;
@@ -15,7 +15,7 @@
   z-index: var(--z-menu);
 }
 
-/* The no-match notice is as wide as the 280px field. */
+/* The no-match notice is as wide as the 264px field. */
 .list[data-empty] {
   gap: var(--space-gap-2xs);
   padding: var(--space-inset-m);

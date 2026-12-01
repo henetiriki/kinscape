@@ -143,7 +143,7 @@ export const TextField = ({
   type = 'text',
   ...rest
 }: {
-  /** The map date look: 188px wide, mono, centred. `fill` takes the width of its container instead. */
+  /** The map date look: 180px wide, mono, centred. `fill` takes the width of its container instead. */
   date?: 'fill' | boolean;
   /** A password starts shown, as text. */
   defaultShown?: boolean;

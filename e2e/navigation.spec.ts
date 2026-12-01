@@ -246,8 +246,8 @@ test.describe('desktop, 1280 × 800', () => {
   });
 });
 
-test.describe('phone, 390 × 844', () => {
-  test.use({ viewport: { height: 844, width: 390 } });
+test.describe('phone, 392 × 844', () => {
+  test.use({ viewport: { height: 844, width: 392 } });
 
   // NFR-05
   test('the map fills the window on return, with the date sheet kept', async ({
@@ -264,7 +264,7 @@ test.describe('phone, 390 × 844', () => {
 
     const canvas = await page.locator('canvas.maplibregl-canvas').boundingBox();
 
-    expect(canvas?.width).toBeCloseTo(390, 0);
+    expect(canvas?.width).toBeCloseTo(392, 0);
     expect(canvas?.height).toBeCloseTo(844, 0);
     expect(await same(page)).toBe(true);
   });

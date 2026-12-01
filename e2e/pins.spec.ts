@@ -450,7 +450,7 @@ test('a fan Pin opens its popup, and its marker shows the ring until the popup c
 
 // NFR-05: a tap is a map `click`; the sheet has no "Add a pin here".
 test.describe('on a phone', () => {
-  test.use({ hasTouch: true, viewport: { height: 844, width: 390 } });
+  test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
 
   test('a tap on a Pin opens the details in the date sheet, with no "Add a pin here"', async ({
     page,

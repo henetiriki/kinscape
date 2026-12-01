@@ -1257,6 +1257,25 @@ describe('pageHtml', () => {
     );
   });
 
+  it('writes a var() of a style attribute as the value that its own element holds', () => {
+    document.head.innerHTML = '<title>T</title>';
+    document.body.innerHTML =
+      '<x-dc><div id="p" style="--point-x: 863px; left: var(--point-x); top: var(--gap)">A</div></x-dc>';
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(
+      element =>
+        ({
+          getPropertyValue: (name: string) =>
+            name === '--gap'
+              ? ' 8px '
+              : name === '--point-x' && element.id === 'p'
+                ? ' 863px '
+                : '',
+        }) as unknown as CSSStyleDeclaration
+    );
+
+    expect(pageHtml()).toContain('left: 863px; top: 8px');
+  });
+
   it('writes a value from <style data-root> and removes that element', () => {
     document.head.innerHTML =
       '<title>T</title><style data-root>:root{--size:0.9375rem;}</style>';

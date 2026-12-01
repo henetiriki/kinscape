@@ -86,7 +86,11 @@ The Spec's _Out of scope_ list. The board closure styles go to SC.16 (#1210).
 
 ## Deviations
 
-- Big: the boards of item 4, the `layout.legend-swatch` readers on boards, the export (step 6.3) and the design system steps 3 to 7 are not built. The sandbox has no Chromium, and `design/canvas/` is for the local session.
+- Big: the CI build did not build the boards of item 4 or the design system steps 3 to 7, because the sandbox has no Chromium. A local session built the boards. The export (step 6.3) and the publish are not done.
+- Big: the phone width is 392px, not 390px. The `frame` form fails 390px, which is off the 4px grid. The tech lead chose to move the phone, not to widen `frame`. These change to 392: `design/screens.json`, `design/canvas/export.json`, `canvas.json`, the phone boards, `CARD_WIDTHS`, `large-text.mts`, `shots.mts` and the phone e2e specs. The 24 `design/cards/*-390.png` images are deleted. The workflow Design: Render snapshots writes the 392px snapshots and card images.
+- The map paint swatches of `Map-style` and `Map-style-phone` write each gradient stop as a percent of the 80 × 36px box, or as the `map.hatch` tokens. The `drawing` row does not pass `background`. The stops differ from the map paint by less than 1px.
+- `substitute` in `design-export.mts` reads a `var()` of a style attribute from its own element, not from `:root`. D5 puts `--point-x` and `--point-y` on the element, and the export threw "no value on :root".
+- `onForm` in `reasons.mts` returns false for a size that is not `px`, `rem` or `em`. It threw before. `reasons.test.ts` covers it.
 - Big: `npm run e2e` fails 10 `design:check` screens (`pin-form*`, `pin-edit*`: 0.51% to 0.97% against a 0.5% limit). They show the 28px thumb and 2px ring. The workflow Design: Render snapshots re-renders them.
 - `design/CANVAS.md:115` names the Exceptions table in text, not a link: a link makes a link cycle with `tokens.md`, and the test of the allowlist is not in the plan.
 - `local.mts` has one `reasonProblems`, not a separate `spacingProblems`: it keeps the spacing message when each stray reader is a spacing property.

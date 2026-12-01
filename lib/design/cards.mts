@@ -209,7 +209,7 @@ ${GIVE}
 `;
 
 /** The widths at which each card is drawn: a desktop and a phone. */
-export const CARD_WIDTHS = [1440, 390];
+export const CARD_WIDTHS = [1440, 392];
 
 /** The folder that holds the card images. The workflow "Design: Render snapshots" writes them. */
 export const CARD_IMAGES = 'design/cards';

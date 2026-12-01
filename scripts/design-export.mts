@@ -633,17 +633,20 @@ export const boardStyles = (): BoardStyle[] => {
 
 /**
  * Runs in the page, before `pageHtml`: puts `kinscapeValues` on `window`. Its `substitute` writes
- * each `var(--name)` of a text as the value that `:root` holds, or as its fallback if `:root` has none.
+ * each `var(--name)` of a text as the value that its element holds, or as its fallback if it holds
+ * none. The element is `:root` by default. A custom property inherits, so an element also holds
+ * the `:root` values, and a point such as `--point-x` that it sets on itself.
  * Uses nothing from the module.
  */
 export const defineValueHelpers = (): void => {
-  const substitute: ValueHelpers['substitute'] = text =>
+  const substitute: ValueHelpers['substitute'] = (
+    text,
+    element = document.documentElement
+  ) =>
     text.replace(
       /var\((--[\w-]+)(?:,\s*((?:[^()]|\([^()]*\))*))?\)/g,
       (_match, name: string, fallback: string | undefined) => {
-        const value = getComputedStyle(document.documentElement)
-          .getPropertyValue(name)
-          .trim();
+        const value = getComputedStyle(element).getPropertyValue(name).trim();
 
         if (value !== '') {
           return value;
@@ -684,14 +687,14 @@ export const pageHtml = (): string => {
     link.setAttribute('href', '#');
   }
 
-  // Each `var(--name)` becomes the root's value, then `calc()` below resolves what is left.
+  // Each `var(--name)` becomes the value that its element holds, then `calc()` below resolves what is left.
   const { substitute } = (window as unknown as { kinscapeValues: ValueHelpers })
     .kinscapeValues;
 
   for (const element of document.querySelectorAll('[style*="var("]')) {
     element.setAttribute(
       'style',
-      substitute(String(element.getAttribute('style')))
+      substitute(String(element.getAttribute('style')), element)
     );
   }
 

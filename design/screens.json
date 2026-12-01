@@ -119,7 +119,7 @@
       "name": "map-account-menu-phone",
       "route": "/screens/map-account-menu",
       "state": "account-menu-open",
-      "width": 390,
+      "width": 392,
       "height": 844,
       "mode": "blocking"
     },
@@ -140,7 +140,7 @@
     {
       "name": "map-pin-fan-phone",
       "route": "/screens/map-pin-fan",
-      "width": 390,
+      "width": 392,
       "height": 844,
       "mode": "blocking"
     },
@@ -168,7 +168,7 @@
     {
       "name": "map-pin-popup-phone",
       "route": "/screens/map-pin-popup",
-      "width": 390,
+      "width": 392,
       "height": 844,
       "mode": "blocking"
     },
@@ -191,7 +191,7 @@
       "name": "people-list-phone",
       "account": "r.family@example.com",
       "route": "/people",
-      "width": 390,
+      "width": 392,
       "height": 844,
       "mode": "blocking"
     },
@@ -230,7 +230,7 @@
     {
       "name": "people-loading-phone",
       "route": "/screens/people-loading",
-      "width": 390,
+      "width": 392,
       "height": 844,
       "mode": "blocking"
     },
@@ -246,7 +246,7 @@
       "name": "person-form-phone",
       "account": "researcher@example.com",
       "route": "/people/new",
-      "width": 390,
+      "width": 392,
       "height": 844,
       "mode": "blocking"
     },
@@ -408,7 +408,7 @@
       "name": "sign-in-phone",
       "route": "/sign-in",
       "state": "sign-in-filled",
-      "width": 390,
+      "width": 392,
       "height": 844,
       "mode": "blocking"
     },
@@ -416,7 +416,7 @@
       "name": "sign-in-phone-error",
       "route": "/sign-in",
       "state": "sign-in-wrong-password",
-      "width": 390,
+      "width": 392,
       "height": 844,
       "mode": "blocking"
     }

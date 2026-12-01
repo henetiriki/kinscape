@@ -173,7 +173,7 @@ const PANEL_BOX = 'var(--size-panel)';
 const SOURCES_BOX =
   'calc(var(--layout-dialog-width) - 2 * var(--space-inset-2xl))';
 
-/** The body of the sheet on a 390px phone, as wide as the phone sample. The `list` state of `SourcesList` has it. */
+/** The body of the sheet on a 392px phone, as wide as the phone sample. The `list` state of `SourcesList` has it. */
 const SHEET_BOX = 'var(--layout-phone-sample)';
 
 /** The open card of `Credits`, and 120px at its left for the caption of its case: the card opens over the caption's row. The 120px is a gallery frame (#1266). */

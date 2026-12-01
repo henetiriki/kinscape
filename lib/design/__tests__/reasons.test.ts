@@ -58,6 +58,7 @@ describe('passes', () => {
     ['drawing', 'letter-spacing', '0.5px'],
     ['drawing', 'font', '14px'],
     ['drawing', '--point-x', '545px'],
+    ['drawing', 'width', '80vh'],
     ['frame', 'min-height', '1640px'],
     ['frame', 'height', '900px'],
   ])('passes %s in %s at %s', (reason, property, value) => {
@@ -73,6 +74,10 @@ describe('passes', () => {
     ['nudge', 'margin', '1em'],
     ['drawing', 'margin', '3px'],
     ['drawing', 'left', '545px'],
+    ['drawing', 'z-index', '2'],
+    ['shape', 'width', '80vh'],
+    ['shape', 'height', '60ch'],
+    ['nudge', 'margin', '2'],
     ['frame', 'padding', '72px'],
     ['frame', 'width', '1em'],
     ['frame', 'width', '26px'],

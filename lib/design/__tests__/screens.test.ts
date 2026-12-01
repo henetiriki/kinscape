@@ -155,26 +155,26 @@ describe('jpegSize', () => {
 
 describe('sweepProblems', () => {
   const images = {
-    'a-phone': { height: 1000, width: 780 },
+    'a-phone': { height: 1000, width: 784 },
     b: { height: 9, width: 8 },
   };
 
   it('accepts sized entries and listed no-entry images', () => {
     expect(
-      sweepProblems(config(screen('a-phone', 390, 500)), images, ['b'])
+      sweepProblems(config(screen('a-phone', 392, 500)), images, ['b'])
     ).toEqual([]);
   });
 
   it('flags an image with no entry that is not listed', () => {
     expect(
-      sweepProblems(config(screen('a-phone', 390, 500)), images, [])
+      sweepProblems(config(screen('a-phone', 392, 500)), images, [])
     ).toEqual(['b: has no entry and is not in NO_ENTRY']);
   });
 
   it('flags a doubled entry, with an image or in NO_ENTRY', () => {
     expect(
       sweepProblems(
-        config(screen('a-phone', 390, 500), screen('a-phone', 390, 500)),
+        config(screen('a-phone', 392, 500), screen('a-phone', 392, 500)),
         images,
         ['a-phone', 'b']
       )
@@ -194,15 +194,15 @@ describe('sweepProblems', () => {
 
   it('flags a wrong size, scaled for phones', () => {
     expect(
-      sweepProblems(config(screen('a-phone', 390, 1000)), images, ['b'])
-    ).toEqual(['a-phone: sized 390x1000, snapshot is 390x500']);
+      sweepProblems(config(screen('a-phone', 392, 1000)), images, ['b'])
+    ).toEqual(['a-phone: sized 392x1000, snapshot is 392x500']);
   });
 
   // NFR-05
   it('flags an entry that is not blocking', () => {
     expect(
       sweepProblems(
-        config({ ...screen('a-phone', 390, 500), mode: 'report' }),
+        config({ ...screen('a-phone', 392, 500), mode: 'report' }),
         images,
         ['b']
       )
@@ -213,7 +213,7 @@ describe('sweepProblems', () => {
     expect(
       sweepProblems(
         {
-          screens: [{ ...screen('a-phone', 390, 500), ignore: [] }],
+          screens: [{ ...screen('a-phone', 392, 500), ignore: [] }],
           threshold: 1,
         },
         images,

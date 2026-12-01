@@ -179,4 +179,6 @@ export type Transcript = {
 };
 
 /** The helper that `defineValueHelpers` in `design-export.mts` puts on `window` for `pageHtml`. */
-export type ValueHelpers = { substitute: (text: string) => string };
+export type ValueHelpers = {
+  substitute: (text: string, element?: Element) => string;
+};

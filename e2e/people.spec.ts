@@ -8,8 +8,8 @@ test('the People page is never cached', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'People' })).toBeVisible();
 });
 
-test.describe('phone, 390 × 844', () => {
-  test.use({ hasTouch: true, viewport: { height: 844, width: 390 } });
+test.describe('phone, 392 × 844', () => {
+  test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
 
   // NFR-05
   test('/people/new shows the notice and a link back to the list', async ({
@@ -34,7 +34,7 @@ test.describe('phone, 390 × 844', () => {
       .filter({ hasText: 'Edit people on a computer' });
     const box = (await card.boundingBox())!;
 
-    expect(Math.round(box.width)).toBeLessThanOrEqual(390 - 32);
+    expect(Math.round(box.width)).toBeLessThanOrEqual(392 - 32);
     expect(
       Math.round(
         (await card

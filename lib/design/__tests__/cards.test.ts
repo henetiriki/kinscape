@@ -361,9 +361,9 @@ describe('checkReadme', () => {
 
 describe('cardImage', () => {
   it('names the image of a card at a width', () => {
-    expect(CARD_WIDTHS).toEqual([1440, 390]);
+    expect(CARD_WIDTHS).toEqual([1440, 392]);
     expect(cardImage('Button', 1440)).toBe('Button-1440.png');
-    expect(cardImage('Button', 390)).toBe('Button-390.png');
+    expect(cardImage('Button', 392)).toBe('Button-392.png');
   });
 });
 
@@ -408,7 +408,7 @@ describe('the width rule of a component', () => {
 describe('cardImageWidths', () => {
   it('is the desktop width for a card, and the phone width too for a card in PHONE_CARDS', () => {
     expect(cardImageWidths('Divider')).toEqual([1440]);
-    expect(cardImageWidths('Chip')).toEqual([1440, 390]);
+    expect(cardImageWidths('Chip')).toEqual([1440, 392]);
   });
 
   it('names only cards that exist', () => {
@@ -452,16 +452,16 @@ describe('strayCardImages', () => {
         [
           ...wanted,
           'Zebra-1440.png',
-          'Alert-390.png',
+          'Alert-392.png',
           'Chip-800.png',
-          'Chip-390.jpg',
+          'Chip-392.jpg',
           'notes.md',
         ],
         names
       )
     ).toEqual([
-      'Alert-390.png',
-      'Chip-390.jpg',
+      'Alert-392.png',
+      'Chip-392.jpg',
       'Chip-800.png',
       'Zebra-1440.png',
       'notes.md',

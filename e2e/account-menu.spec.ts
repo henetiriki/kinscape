@@ -97,8 +97,8 @@ test.describe('own session', () => {
   });
 });
 
-test.describe('phone, 390 × 844', () => {
-  test.use({ hasTouch: true, viewport: { height: 844, width: 390 } });
+test.describe('phone, 392 × 844', () => {
+  test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
 
   // NFR-05
   test('tapping the Avatar in the search pill opens the menu', async ({

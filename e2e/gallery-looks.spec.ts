@@ -205,7 +205,7 @@ test.describe('a nested part rounds at 8px', () => {
 
 test.describe('on a phone', () => {
   // Reduced motion keeps the toast still while the test measures its box.
-  test.use({ reducedMotion: 'reduce', viewport: { height: 844, width: 390 } });
+  test.use({ reducedMotion: 'reduce', viewport: { height: 844, width: 392 } });
 
   const fontSize = (field: Locator) =>
     field.evaluate(node => Number.parseFloat(getComputedStyle(node).fontSize));
@@ -418,7 +418,7 @@ test.describe('on a phone', () => {
 
     for (const box of [top, bottom]) {
       expect(box.x).toBe(gutter);
-      expect(box.x + box.width).toBe(390 - gutter);
+      expect(box.x + box.width).toBe(392 - gutter);
     }
   });
 
@@ -606,7 +606,7 @@ test.describe('hover', () => {
     test.use({
       hasTouch: true,
       isMobile: true,
-      viewport: { height: 844, width: 390 },
+      viewport: { height: 844, width: 392 },
     });
 
     test('a tap leaves the background unchanged', async ({ page }) => {
@@ -1143,8 +1143,8 @@ test.describe('at 1440px', () => {
   });
 
   // NFR-05: calc(100dvh - 92px) is 752px on an 844px phone.
-  test('a Sheet at 390 × 844 has a 752px maximum height', async ({ page }) => {
-    await page.setViewportSize({ height: 844, width: 390 });
+  test('a Sheet at 392 × 844 has a 752px maximum height', async ({ page }) => {
+    await page.setViewportSize({ height: 844, width: 392 });
     await open(page, 'Sheet');
     expect(
       await style(state(page, 'Sheet · open').locator('dialog'), 'max-height')

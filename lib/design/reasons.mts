@@ -69,12 +69,17 @@ export const typedLabels = (): string[] =>
 /** Each length of `value` as sign, digits and unit. Only `px`, `rem` and `em` count. */
 const LENGTH = /(?<![\w.#])-?(\d*\.\d+|\d+)(px|rem|em)(?![\w%.])/g;
 
-/** True if the length `text` is on the form of `reason`. */
+/** True if the size `text` is on the form of `reason`. A size in another unit, or with none, is on no form but `any`. */
 const onForm = (reason: Reason, text: string): boolean => {
-  const [, digits, unit] = /^-?(\d*\.\d+|\d+)(px|rem|em)$/.exec(text)!;
+  if (reason.form === 'any') return true;
+
+  const [, digits, unit] = /^-?(\d*\.\d+|\d+)(px|rem|em)$/.exec(text) ?? [];
+
+  if (unit === undefined) return false;
+
   const number = Number(digits);
 
-  if (reason.form === 'any' || number === 0) return true;
+  if (number === 0) return true;
 
   if (unit === 'em') return reason.em;
 

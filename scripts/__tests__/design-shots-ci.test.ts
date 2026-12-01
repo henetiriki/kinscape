@@ -63,7 +63,7 @@ describe('parseStatus', () => {
     expect(
       parseStatus(
         status(
-          ' M design/cards/Button-390.png',
+          ' M design/cards/Button-392.png',
           '?? design/cards/Alert-1440.png',
           ' M design/cards/notes.md',
           ' M design/cards/sub/Alert-1440.png',
@@ -71,7 +71,7 @@ describe('parseStatus', () => {
         )
       )
     ).toEqual({
-      cards: ['design/cards/Alert-1440.png', 'design/cards/Button-390.png'],
+      cards: ['design/cards/Alert-1440.png', 'design/cards/Button-392.png'],
       html: [],
       jpgs: [],
       other: [
@@ -144,8 +144,8 @@ describe('summary', () => {
 
 describe('summary of card images', () => {
   it('counts one card image', () => {
-    expect(summary([], [], ['design/cards/A-390.png'])).toBe(
-      '## Design snapshots\n\n1 card image changed:\n\n- `design/cards/A-390.png`\n'
+    expect(summary([], [], ['design/cards/A-392.png'])).toBe(
+      '## Design snapshots\n\n1 card image changed:\n\n- `design/cards/A-392.png`\n'
     );
   });
 
@@ -154,10 +154,10 @@ describe('summary of card images', () => {
       summary(
         ['design/a.jpg'],
         ['design/source/a.html'],
-        ['design/cards/A-390.png', 'design/cards/A-1440.png']
+        ['design/cards/A-392.png', 'design/cards/A-1440.png']
       )
     ).toBe(
-      '## Design snapshots\n\n1 HTML snapshot changed:\n\n- `design/source/a.html`\n\n1 JPG changed:\n\n- `design/a.jpg`\n\n2 card images changed:\n\n- `design/cards/A-390.png`\n- `design/cards/A-1440.png`\n'
+      '## Design snapshots\n\n1 HTML snapshot changed:\n\n- `design/source/a.html`\n\n1 JPG changed:\n\n- `design/a.jpg`\n\n2 card images changed:\n\n- `design/cards/A-392.png`\n- `design/cards/A-1440.png`\n'
     );
   });
 });
@@ -207,7 +207,7 @@ describe('check', () => {
         ' M design/a.jpg',
         ' M design/b.jpg',
         ' M design/source/a.html',
-        '?? design/cards/A-390.png'
+        '?? design/cards/A-392.png'
       )
     );
 
@@ -217,7 +217,7 @@ describe('check', () => {
       summary(
         ['design/a.jpg', 'design/b.jpg'],
         ['design/source/a.html'],
-        ['design/cards/A-390.png']
+        ['design/cards/A-392.png']
       )
     );
     expect(d.append).toHaveBeenCalledWith('out', 'changed=4\n');

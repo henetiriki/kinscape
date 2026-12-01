@@ -23,6 +23,7 @@ import {
 import { localValues } from '#ks/lib/design/local.mts';
 import {
   formText,
+  isListedFor,
   listedReasons,
   passes,
   reasonFor,
@@ -258,7 +259,7 @@ const lineAt = (text: string, offset: number) =>
 const cssSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
   const locals = new Set(
     localValues(text)
-      .filter(value => reasonFor(value.reason)?.places.includes('local'))
+      .filter(value => isListedFor(value.reason, 'local'))
       .map(value => value.line)
   );
   const clean = uncommented(text);
@@ -690,13 +691,20 @@ const styleText = (style: BoardStyle['style']): string =>
 /** One line for each element that has a listed `data-own`, with its board and reason. */
 export const boardOwns = (file: string, styles: BoardStyle[]): string[] =>
   styles.flatMap(({ own, style, tag }) =>
-    own !== undefined && isBoardReason(own)
+    own !== undefined && isListedFor(own, 'board')
       ? [`${file}: ${tag} style="${styleText(style)}": data-own="${own}"`]
       : []
   );
 
-const isBoardReason = (name: string): boolean =>
-  reasonFor(name)?.places.includes('board') ?? false;
+/** A `font` shorthand as its size and its `/line`: a reason passes the size, not the line. */
+const fontPairs = (value: string): [string, string][] => {
+  const found = FONT_SIZE.exec(withoutPassForms(withoutVars(value)))?.groups;
+
+  return [
+    ...(found ? [['font-size', found.size] as [string, string]] : []),
+    ...(found?.line ? [['line-height', found.line] as [string, string]] : []),
+  ];
+};
 
 /** The sizes of an element with a listed `data-own` that its reason does not pass. */
 const ownProblems = (
@@ -704,22 +712,26 @@ const ownProblems = (
   own: string,
   pairs: [string, string][]
 ): string[] =>
-  pairs.flatMap(([property, value]) =>
-    lengthsIn(property, value).flatMap(found => {
-      // Under `drawing`, `left` and `top` hold only a map point.
-      if (own === 'drawing' && /^(left|top)$/.test(property)) {
-        return [
-          `${label}: ${property} ${found.text} is not a map point: use var(--point-x) or var(--point-y)`,
-        ];
-      }
-
-      return passes(own, property, found.text)
-        ? []
-        : [
-            `${label}: ${property} ${found.text} is outside data-own="${own}" (${formText(reasonFor(own)!)})`,
+  pairs
+    .flatMap(([property, value]) =>
+      property === 'font' ? fontPairs(value) : [[property, value]]
+    )
+    .flatMap(([property, value]) =>
+      lengthsIn(property, value).flatMap(found => {
+        // Under `drawing`, `left` and `top` hold only a map point.
+        if (own === 'drawing' && /^(left|top)$/.test(property)) {
+          return [
+            `${label}: ${property} ${found.text} is not a map point: use var(--point-x) or var(--point-y)`,
           ];
-    })
-  );
+        }
+
+        return passes(own, property, found.text)
+          ? []
+          : [
+              `${label}: ${property} ${found.text} is outside data-own="${own}" (${formText(reasonFor(own)!)})`,
+            ];
+      })
+    );
 
 /**
  * The sizes of the styles that a board writes that are no pass form and no `var()`. An element
@@ -730,7 +742,7 @@ export const boardSizeProblems = (
   styles: BoardStyle[]
 ): string[] =>
   styles.flatMap(({ own, style, tag }) => {
-    if (own !== undefined && isBoardReason(own)) {
+    if (own !== undefined && isListedFor(own, 'board')) {
       return ownProblems(
         `${file}: ${tag} style="${styleText(style)}"`,
         own,

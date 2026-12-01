@@ -102,7 +102,9 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 
 ## The size check
 
-`lib/design/sizes.mts` reads each size of every property in each `.module.css` file and in `app/globals.css`. It also reads each `style` literal and each JSX size prop and timer delay of a `.tsx` file outside tests. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`.A size passes in these cases:
+`lib/design/sizes.mts` reads each size of every property in each `.module.css` file and in `app/globals.css`. It also reads each `style` literal and each JSX size prop and timer delay of a `.tsx` file outside tests. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`.
+
+A size passes in these cases:
 
 - It is one of these:
   - `0`, a percentage, an `fr` or a keyword;
@@ -115,6 +117,7 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 - It is on `lib/design/off-token-sizes.json`.
 
 A JSX size prop is `size`, `iconSize`, `width`, `height` or `widths`, on a component or an outer `<svg>`. It fails on a number, or on a `const` of numbers that its name refers to.
+
 A local value is a custom property with `/* local: <reason> */`. `npm run sizes` prints each local value. The states.mts gallery values frame a preview.
 
 ## Exceptions

@@ -932,6 +932,34 @@ describe('boardSizeProblems', () => {
     ]);
   });
 
+  // NFR-05, NFR-06
+  it('passes the size of a font under drawing, and fails its line', () => {
+    expect(
+      board({
+        own: 'drawing',
+        style: 'font: italic 600 11px Public Sans, sans-serif',
+        tag: 'span',
+      })
+    ).toEqual([]);
+    expect(
+      board({
+        own: 'drawing',
+        style: 'font: 600 14px/22px Inter',
+        tag: 'span',
+      })
+    ).toEqual([
+      'A.dc.html: span style="font: 600 14px/22px Inter": line-height 22px is outside data-own="drawing" (any value)',
+    ]);
+    expect(
+      board({ own: 'drawing', style: 'font: inherit', tag: 'span' })
+    ).toEqual([]);
+    expect(
+      board({ own: 'shape', style: 'font: 600 12px Inter', tag: 'span' })
+    ).toEqual([
+      'A.dc.html: span style="font: 600 12px Inter": font-size 12px is outside data-own="shape" (px on the 4px grid or em)',
+    ]);
+  });
+
   it('names a reason that is not listed, and still reads the sizes', () => {
     expect(board({ own: 'misc', style: 'width: 9px', tag: 'div' })).toEqual([
       'A.dc.html: div data-own="misc" is not a listed reason: use shape, nudge, drawing or frame',

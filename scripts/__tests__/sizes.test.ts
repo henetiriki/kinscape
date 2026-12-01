@@ -47,7 +47,7 @@ it('writes the off-token sizes of the size files', () => {
 it('prints each local value with its file, line and reason', () => {
   writeFileSync(
     join(root, 'c.module.css'),
-    '.a {\n  gap: 8px;\n  --thumb: 26px; /* local: shape */\n}\n'
+    '.a {\n  gap: 8px;\n  --thumb: 28px; /* local: shape */\n}\n'
   );
 
   const printed: string[] = [];
@@ -60,7 +60,7 @@ it('prints each local value with its file, line and reason', () => {
 it('prints no local value of a .css file that the size check does not read', () => {
   writeFileSync(
     join(root, 'plain.css'),
-    '.a {\n  --thumb: 26px; /* local: shape */\n}\n'
+    '.a {\n  --thumb: 28px; /* local: shape */\n}\n'
   );
 
   const printed: string[] = [];

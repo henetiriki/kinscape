@@ -58,8 +58,57 @@ describe('localProblems', () => {
     ]);
   });
 
-  it('ignores an own comment', () => {
-    expect(localProblems(lines('  gap: 7px; /* own: odd */'))).toEqual([]);
+  // NFR-05, NFR-06
+  it('fails an own comment as a reason that is not listed', () => {
+    expect(localProblems(lines('  gap: 7px; /* own: odd */'))).toEqual([
+      {
+        line: 2,
+        text: 'The own: reason "odd" is not listed: use shape, nudge or drawing',
+      },
+    ]);
+  });
+
+  // NFR-05, NFR-06
+  it.each([
+    ['60ch', 'shape'],
+    ['2vh', 'nudge'],
+    ['3', 'shape'],
+  ])('fails a local value of %s under %s', (value, reason) => {
+    expect(
+      localProblems(lines(`  --a: ${value}; /* local: ${reason} */`))
+    ).toEqual([
+      expect.objectContaining({
+        line: 2,
+        text: expect.stringContaining(
+          `The local value --a is ${value}, off the form of ${reason}`
+        ),
+      }),
+    ]);
+  });
+
+  // NFR-05, NFR-06
+  it('reads a font shorthand as a size, and as a line after the slash', () => {
+    expect(
+      localProblems(
+        lines(
+          '  --a: 14px; /* local: drawing */',
+          '  font: 600 var(--a) Inter;'
+        )
+      )
+    ).toEqual([]);
+    expect(
+      localProblems(
+        lines(
+          '  --a: 22px; /* local: drawing */',
+          '  font: 600 14px/var(--a) Inter;'
+        )
+      )
+    ).toEqual([
+      {
+        line: 2,
+        text: 'The local value --a is read by line-height, outside the properties of drawing: use a token',
+      },
+    ]);
   });
 
   // NFR-05, NFR-06

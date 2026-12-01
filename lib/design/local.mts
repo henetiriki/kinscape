@@ -5,17 +5,16 @@ import type { LiteralProblem, LocalValue } from '#ks/lib/design/types.ts';
 import { declarations, isSpacing } from '#ks/lib/design/groups.mts';
 import {
   formText,
+  isListedFor,
+  lengthsOf,
   listedReasons,
   offForm,
   reasonFor,
 } from '#ks/lib/design/reasons.mts';
 
 const LOCAL = /\/\*\s*local:(.*?)\*\//;
+const OWN = /\/\*\s*own:(.*?)\*\//;
 const PROPERTY = /^\s*(--[\w-]+)\s*:\s*([^;]*?)\s*;/;
-
-/** True if `reason` is on the list of local values. */
-const isLocal = (reason: string): boolean =>
-  reasonFor(reason)?.places.includes('local') ?? false;
 
 /** Each `local:` comment on a custom property line, with any reason. */
 export const localValues = (css: string): LocalValue[] =>
@@ -37,6 +36,14 @@ export const localValues = (css: string): LocalValue[] =>
 
 type Declaration = ReturnType<typeof declarations>[number];
 
+/** The property that reads `name` in a declaration: a `font` shorthand reads it as a size, or as the line after the `/`. */
+const readerOf = (property: string, value: string, name: string): string =>
+  property !== 'font'
+    ? property
+    : new RegExp(`/\\s*var\\(${name}(?![\\w-])`).test(value)
+      ? 'line-height'
+      : 'font-size';
+
 /**
  * The properties that read `name` and are outside `reads`. A custom property that reads it is
  * followed to the properties that read that one. `seen` stops a loop.
@@ -49,7 +56,9 @@ const strayReaders = (
 ): string[] =>
   all
     .filter(({ value }) => new RegExp(`var\\(${name}(?![\\w-])`).test(value))
-    .flatMap(({ property }) => {
+    .flatMap(({ property: written, value }) => {
+      const property = readerOf(written, value, name);
+
       if (reads(property)) return [];
 
       if (!property.startsWith('--')) return [property];
@@ -61,14 +70,14 @@ const strayReaders = (
       return strayReaders(property, reads, all, seen);
     });
 
-const PX = /\d(px|rem)(?![\w%.])/;
+const EM = /^-?[\d.]+em$/;
 
 /** The local values that a property outside the row of the reason reads, or that are off its form. */
 const reasonProblems = (css: string): LiteralProblem[] => {
   const all = declarations(css);
 
   return localValues(css).flatMap(({ line, name, reason, value }) => {
-    const row = isLocal(reason) ? reasonFor(reason) : undefined;
+    const row = isListedFor(reason, 'local') ? reasonFor(reason) : undefined;
 
     if (row === undefined) return [];
 
@@ -84,7 +93,7 @@ const reasonProblems = (css: string): LiteralProblem[] => {
     }
 
     // An em length holds in any property.
-    if (row.em && !PX.test(value)) return [];
+    if (row.em && lengthsOf(value).every(length => EM.test(length))) return [];
 
     const stray = [
       ...new Set(strayReaders(name, row.reads, all, new Set([name]))),
@@ -112,7 +121,17 @@ export const localProblems = (css: string): LiteralProblem[] => [
 const commentProblems = (css: string): LiteralProblem[] =>
   css.split('\n').flatMap((row, index): LiteralProblem[] => {
     const line = index + 1;
+    const own = OWN.exec(row)?.[1]?.trim();
     const reason = LOCAL.exec(row)?.[1]?.trim();
+
+    if (own !== undefined) {
+      return [
+        {
+          line,
+          text: `The own: reason "${own}" is not listed: use ${listedReasons('local')}`,
+        },
+      ];
+    }
 
     if (reason === undefined) return [];
 
@@ -123,7 +142,7 @@ const commentProblems = (css: string): LiteralProblem[] =>
     if (reason === '')
       return [{ line, text: 'The local: comment has no reason' }];
 
-    return isLocal(reason)
+    return isListedFor(reason, 'local')
       ? []
       : [
           {

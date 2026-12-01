@@ -4,7 +4,7 @@ import type { Reason } from '#ks/lib/design/types.ts';
 
 const SHAPE =
   /^(((min|max)-)?(width|height|block-size|inline-size)|border(-[a-z]+)*-radius|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-width)?|grid-template-(columns|rows))$/;
-const DRAWING = /^(stroke-width|letter-spacing|font-size|font|--point-[xy])$/;
+const DRAWING = /^(stroke-width|letter-spacing|font-size|--point-[xy])$/;
 const FRAME = /^(width|height|min-height)$/;
 
 export const REASONS: Reason[] = [
@@ -66,33 +66,52 @@ export const listedReasons = (place: 'board' | 'local' | 'token'): string => {
 export const typedLabels = (): string[] =>
   REASONS.flatMap(reason => (reason.label === undefined ? [] : [reason.label]));
 
-/** Each length of `value` as sign, digits and unit. Only `px`, `rem` and `em` count. */
-const LENGTH = /(?<![\w.#])-?(\d*\.\d+|\d+)(px|rem|em)(?![\w%.])/g;
+/** Each length of `value` as sign, digits and unit. The unit can be any word, as in `sizes.mts`. */
+const LENGTH = /(?<![\w.#])(?<!\w-)-?(\d*\.\d+|\d+)[a-z]+(?![\w%.])/g;
 
-/** True if the size `text` is on the form of `reason`. A size in another unit, or with none, is on no form but `any`. */
+/** A unit that is no length: a resolution, an angle, a share of a track or a duration. */
+const NO_LENGTH = /^-?[\d.]+(x|dppx|dpi|dpcm|deg|grad|rad|turn|fr|m?s)$/;
+
+/** True if the size `text` is on the form of `reason`. Only `px`, `rem` and `em` can be; `any` takes every size. */
 const onForm = (reason: Reason, text: string): boolean => {
   if (reason.form === 'any') return true;
 
-  const [, digits, unit] = /^-?(\d*\.\d+|\d+)(px|rem|em)$/.exec(text) ?? [];
+  const parsed = /^-?(\d*\.\d+|\d+)([a-z]*)$/.exec(text);
 
-  if (unit === undefined) return false;
+  if (parsed === null) return false;
 
+  const [, digits, unit] = parsed;
   const number = Number(digits);
 
   if (number === 0) return true;
 
   if (unit === 'em') return reason.em;
 
-  if (reason.form === 'one') return unit === 'px' && number === 1;
+  if (unit !== 'px') return false;
 
-  return unit === 'px' && number % 4 === 0;
+  return reason.form === 'one' ? number === 1 : number % 4 === 0;
+};
+
+/** The lengths of `value` in any unit: a bare number is one if it is the whole value. */
+export const lengthsOf = (value: string): string[] => {
+  const bare = /^\s*-?(\d*\.\d+|\d+)\s*$/.exec(value);
+
+  return bare === null
+    ? [...value.matchAll(LENGTH)]
+        .map(match => match[0])
+        .filter(text => !NO_LENGTH.test(text))
+    : [value.trim()];
 };
 
 /** The lengths of `value` that are off the form of `reason`. */
 export const offForm = (reason: Reason, value: string): string[] =>
-  [...value.matchAll(LENGTH)]
-    .map(match => match[0])
-    .filter(text => !onForm(reason, text));
+  lengthsOf(value).filter(text => !onForm(reason, text));
+
+/** True if the reason called `name` is on the list of `place`. */
+export const isListedFor = (
+  name: string,
+  place: 'board' | 'local' | 'token'
+): boolean => reasonFor(name)?.places.includes(place) ?? false;
 
 /** True if the length `value` in `property` passes under the reason named `name`. */
 export const passes = (

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   formText,
+  isListedFor,
   listedReasons,
   offForm,
   passes,
@@ -56,7 +57,7 @@ describe('passes', () => {
     ['drawing', 'width', '3px'],
     ['drawing', 'stroke-width', '3.5px'],
     ['drawing', 'letter-spacing', '0.5px'],
-    ['drawing', 'font', '14px'],
+    ['drawing', 'font-size', '14px'],
     ['drawing', '--point-x', '545px'],
     ['drawing', 'width', '80vh'],
     ['frame', 'min-height', '1640px'],
@@ -75,6 +76,9 @@ describe('passes', () => {
     ['drawing', 'margin', '3px'],
     ['drawing', 'left', '545px'],
     ['drawing', 'z-index', '2'],
+    ['drawing', 'font', '14px'],
+    ['drawing', 'line-height', '22px'],
+    ['shape', 'width', 'auto'],
     ['shape', 'width', '80vh'],
     ['shape', 'height', '60ch'],
     ['nudge', 'margin', '2'],
@@ -97,6 +101,38 @@ describe('offForm', () => {
       '3rem',
     ]);
     expect(offForm(reasonFor('drawing')!, '3.5px')).toEqual([]);
+  });
+});
+
+describe('offForm in a unit that is not px, rem or em', () => {
+  it('fails each unit but px and em, and a bare number that is the whole value', () => {
+    const shape = reasonFor('shape')!;
+
+    expect(offForm(shape, '60ch 2vh 8px 1em')).toEqual(['60ch', '2vh']);
+    expect(offForm(shape, '3')).toEqual(['3']);
+    expect(offForm(shape, '0')).toEqual([]);
+    expect(offForm(reasonFor('nudge')!, '2vh')).toEqual(['2vh']);
+  });
+
+  it('passes an angle, a duration, a track share and a number inside a function', () => {
+    const shape = reasonFor('shape')!;
+
+    expect(
+      offForm(shape, 'rotate(45deg) 3s 2fr rgba(139, 74, 28, 0.34) 8px')
+    ).toEqual([]);
+  });
+
+  it('passes every size under drawing', () => {
+    expect(offForm(reasonFor('drawing')!, '60ch 3')).toEqual([]);
+  });
+});
+
+describe('isListedFor', () => {
+  it('says whether a reason serves a place', () => {
+    expect(isListedFor('shape', 'local')).toBe(true);
+    expect(isListedFor('frame', 'local')).toBe(false);
+    expect(isListedFor('frame', 'board')).toBe(true);
+    expect(isListedFor('misc', 'board')).toBe(false);
   });
 });
 

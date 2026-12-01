@@ -34,7 +34,8 @@ const GLYPHS: [EventType, string][] = [
 
 /**
  * "Reading the map": how borders, contested claims, uncertain dates and Event types are drawn. The
- * swatches are decoration. `rows` lists the rows to draw, and the default is all of them. The live
+ * swatches are decoration. A line and a pin take percentages of their box, so they fill it when it
+ * grows with the text. `rows` lists the rows to draw, and the default is all of them. The live
  * map lists only the marks it draws.
  */
 export const Legend = ({
@@ -52,7 +53,7 @@ export const Legend = ({
       {has('border') && (
         <span className={styles.row}>
           <svg aria-hidden='true' className={styles.stroke} role='img'>
-            <path className={styles.line} d='M1 6h30' />
+            <line className={styles.line} x1='3%' x2='97%' y1='50%' y2='50%' />
           </svg>
           Border as recorded
         </span>
@@ -60,7 +61,13 @@ export const Legend = ({
       {has('approximate') && (
         <span className={styles.row}>
           <svg aria-hidden='true' className={styles.stroke} role='img'>
-            <path className={`${styles.line} ${styles.dashed}`} d='M1 6h30' />
+            <line
+              className={`${styles.line} ${styles.dashed}`}
+              x1='3%'
+              x2='97%'
+              y1='50%'
+              y2='50%'
+            />
           </svg>
           Approximate border
         </span>
@@ -74,8 +81,8 @@ export const Legend = ({
       {has('uncertain') && (
         <span className={styles.row}>
           <svg aria-hidden='true' className={styles.pinBox} role='img'>
-            <circle className={styles.halo} cx='16' cy='12' r='11' />
-            <circle className={styles.pin} cx='16' cy='12' r='5' />
+            <circle className={styles.halo} cx='50%' cy='50%' r='11' />
+            <circle className={styles.pin} cx='50%' cy='50%' r='5' />
           </svg>
           Uncertain date (ABT, BEF, AFT…)
         </span>

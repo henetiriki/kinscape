@@ -48,7 +48,7 @@ class Component extends DCLogic {
     const LONG ='Example text that runs past the end of the field. '.repeat(11);
 
     // The loading look of the edit panel: the 20px bars of the Pin popup, one for each field. A bar takes a width step: xs, s, m or l.
-    const bar = width => `<span aria-hidden="true" data-own="shape" style="display: block; width: var(--size-loading-${width}); max-width: 100%; height: 20px; border-radius: var(--radius-small); background: var(--line)"></span>`;
+    const bar = width => `<span aria-hidden="true" style="display: block; width: var(--size-loading-${width}); max-width: 100%; height: var(--layout-loading-bar); border-radius: var(--radius-small); background: var(--line)"></span>`;
     const loadingField = (name, width, tall) => `<div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">${TEXT('label', name)}<div style="display: flex; flex-direction: column; justify-content: center; gap: var(--space-gap-xs); min-height: ${tall ? 'calc(2 * var(--type-body-line) + 2 * var(--space-inset-xs) + 2 * var(--border-hairline))' : 'var(--size-field)'}">${bar(width)}${tall ? bar('s') : ''}</div></div>`;
 
     // What each variant puts in the fields.
@@ -120,9 +120,9 @@ class Component extends DCLogic {
       ? `${BUTTON('Cancel', 'secondary')}`
       : `${BUTTON('Save', 'primary', saving || loading ? ' disabled="true"' : '')}${BUTTON('Cancel', 'secondary')}`;
     const busy = saving || loading;
-    // The panel is the Surface of the `panel` slot: 788px high, from furniture-top to furniture-bottom. Its body scrolls and its buttons stay.
+    // The panel is the Surface of the `panel` slot: it fills the slot, from furniture-top to furniture-bottom. Its body scrolls and its buttons stay.
     const formPanel = h(K.Surface, { level: 'raised' },
-      h('aside', { 'aria-busy': busy ? 'true' : undefined, 'aria-labelledby': 'pin-panel-title', 'data-own': 'shape', style: { display: 'flex', flexDirection: 'column', height: 788, overflow: 'hidden' } },
+      h('aside', { 'aria-busy': busy ? 'true' : undefined, 'aria-labelledby': 'pin-panel-title', style: { display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' } },
         mount(`<div style="padding: var(--space-inset-l) var(--space-inset-l) var(--space-inset-xs)">${TEXT('h2', editing ? 'Edit a pin' : 'Add a pin', 'h2', ' id="pin-panel-title"')}</div>`),
         h('div', { style: { display: 'flex', flexDirection: 'column', flex: 1, gap: 'var(--space-gap-s)', minHeight: 0, overflowY: 'auto', padding: '0 var(--space-inset-l) var(--space-inset-m)' } }, body),
         mount(`<div style="display: flex; gap: var(--space-gap-xs); padding: var(--space-inset-m) var(--space-inset-l) var(--space-inset-l); border-top: var(--border-hairline) solid var(--line)">${footer}</div>`)));

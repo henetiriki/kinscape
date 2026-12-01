@@ -37,11 +37,12 @@ class Component extends DCLogic {
     const TEXT = (variant, text, as) => `<x-import component-from-global-scope="KinScape.Text" variant="${variant}" as="${as || 'span'}">${text}</x-import>`;
 
     // The count marker, drawn by KinScape.CountMarker on its 44px target. A look of the card is its `state`: pressed is "active".
-    const marker = (look, place) => {
+    const marker = look => {
       const props = look === "selected" ? ' selected="true"' : look === "default" ? "" : ` state="${look === "pressed" ? "active" : look}"`;
-      const tag = `<x-import component-from-global-scope="KinScape.CountMarker" count="3"${props}></x-import>`;
-      return place ? `<div data-own="drawing" style="position: absolute; left: ${place.x - 22}px; top: ${place.y - 22}px">${tag}</div>` : tag;
+      return `<x-import component-from-global-scope="KinScape.CountMarker" count="3"${props}></x-import>`;
     };
+    // The marker on the Place: its 44px box centres on the point.
+    const placed = h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: '-50% -50%', '--point-x': `${P.x}px`, '--point-y': `${P.y}px` } }, mount(marker('default')));
 
     // A single Pin on the map, as the layer draws it: the glyph in --pin with a white halo.
     const pin = (x, y) => `<path transform="translate(${x - 11} ${y - 11}) scale(0.9167)" d="M6 18V6H18V18Z" fill="#9A3B12" stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>`;
@@ -49,8 +50,8 @@ class Component extends DCLogic {
     const selected = `<circle cx="${P.x}" cy="${P.y}" r="16" fill="none" stroke="#264F29" stroke-width="2.5"></circle><circle cx="${P.x}" cy="${P.y}" r="20.5" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"></circle>`;
 
     // The fan, drawn by KinScape.PinFan around the marker: its rings, its lines and the Pins, the first below the Place. The pointer is on Birth.
-    // The fan box is 78px from the Place to its edge: ring 1 of 56px and half a 44px target.
-    const fan = h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: P.x - 78, top: P.y - 78 } },
+    // The fan box centres on the Place.
+    const fan = h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: '-50% -50%', '--point-x': `${P.x}px`, '--point-y': `${P.y}px` } },
       h(K.PinFan, {
         looks: { birth: 'hover' },
         onOpen: noop,
@@ -82,7 +83,6 @@ class Component extends DCLogic {
     if (variant === 'count') {
       const looks = [['default', 'Default'], ['hover', 'Hover'], ['focus', 'Focus'], ['pressed', 'Pressed'], ['selected', 'Selected']];
       above = [
-        marker('default', P),
         `<section aria-label="Count marker looks" data-own="shape" style="position: absolute; left: var(--layout-dock-left); top: var(--layout-furniture-top); width: 400px; box-sizing: border-box; padding: var(--space-inset-m); background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-raised); display: flex; flex-direction: column; gap: var(--space-gap-s)">`,
         TEXT('overline', 'Count marker looks'),
         `<div style="display: flex; justify-content: space-between">`,
@@ -160,7 +160,7 @@ class Component extends DCLogic {
       }),
       map: h(React.Fragment, null,
         drawn(svg),
-        h('div', { 'data-own': 'frame', style: { position: 'absolute', left: 0, top: 0, width: 1440, height: 900 } }, mount(above), popup, variant === 'fan' ? fan : null)
+        h('div', { 'data-own': 'frame', style: { position: 'absolute', left: 0, top: 0, width: 1440, height: 900 } }, mount(above), variant === 'count' ? placed : null, popup, variant === 'fan' ? fan : null)
       ),
       panel: h(K.Panel, {
         bodyId: 'map-panel-body',

@@ -48,7 +48,7 @@
     "Sign-in-phone-default.dc.html": {
       "x": 1520,
       "y": 0,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Sign in — phone (M2)",
       "page": "sign-in"
@@ -56,7 +56,7 @@
     "Sign-in-phone.dc.html": {
       "x": 1990,
       "y": 0,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Sign in — phone, error state (M2)",
       "page": "sign-in"
@@ -73,7 +73,7 @@
     "Map-phone.dc.html": {
       "x": 1520,
       "y": 0,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Map — phone, read-only lookup",
       "page": "map"
@@ -81,7 +81,7 @@
     "Map-phone-collapsed.dc.html": {
       "x": 1990,
       "y": 0,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Map — phone, sheet collapsed",
       "page": "map"
@@ -89,7 +89,7 @@
     "Map-phone-states.dc.html": {
       "x": 2460,
       "y": 0,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Map — phone, Layers open",
       "page": "map"
@@ -97,7 +97,7 @@
     "Map-phone-filters.dc.html": {
       "x": 2930,
       "y": 0,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Map — phone, Filters open",
       "page": "map"
@@ -114,7 +114,7 @@
     "Map-phone-loading.dc.html": {
       "x": 1520,
       "y": 0,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "State — first load, phone",
       "page": "states"
@@ -131,7 +131,7 @@
     "Map-phone-empty-tree.dc.html": {
       "x": 1520,
       "y": 1020,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "State — no pins in the tree, phone",
       "page": "states"
@@ -148,7 +148,7 @@
     "Map-phone-empty-date.dc.html": {
       "x": 1520,
       "y": 2040,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "State — no pins on this date, phone",
       "page": "states"
@@ -165,7 +165,7 @@
     "Map-phone-districts.dc.html": {
       "x": 1520,
       "y": 3060,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "State — districts on, phone",
       "page": "states"
@@ -182,7 +182,7 @@
     "Map-phone-offline.dc.html": {
       "x": 1520,
       "y": 4080,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "State — terrain failed to load, phone",
       "page": "states"
@@ -199,7 +199,7 @@
     "Map-phone-account.dc.html": {
       "x": 1520,
       "y": 5100,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Account menu, phone",
       "page": "states"
@@ -215,7 +215,7 @@
     "Map-phone-sources.dc.html": {
       "x": 1520,
       "y": 6120,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Sources and attributions, phone",
       "page": "states"
@@ -232,7 +232,7 @@
     "Map-phone-date-invalid.dc.html": {
       "x": 1520,
       "y": 7140,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "State — invalid date typed, phone",
       "page": "states"
@@ -246,7 +246,7 @@
       "page": "map-style"
     },
     "Map-style-phone.dc.html": {
-      "w": 390,
+      "w": 392,
       "h": 4934,
       "title": "Map style — MapLibre layer stack, phone",
       "x": 1520,
@@ -272,7 +272,7 @@
     "Map-pin-fan-phone.dc.html": {
       "x": 3040,
       "y": 2040,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Pins — fan-out, phone, after the first tap",
       "page": "map"
@@ -304,7 +304,7 @@
     "Map-pin-popup-phone.dc.html": {
       "x": 4560,
       "y": 3060,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Pin popup — phone sheet",
       "page": "map"
@@ -321,7 +321,7 @@
     "Sign-in-phone-unavailable.dc.html": {
       "x": 1520,
       "y": 1020,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Sign in — phone, can't sign in right now (M2)",
       "page": "sign-in"
@@ -338,7 +338,7 @@
     "Sign-in-phone-default-proposed.dc.html": {
       "x": 1520,
       "y": 2040,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Sign in — phone (proposed)",
       "page": "sign-in"
@@ -346,7 +346,7 @@
     "Sign-in-phone-proposed.dc.html": {
       "x": 1990,
       "y": 2040,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Sign in — phone, error state (proposed)",
       "page": "sign-in"
@@ -390,7 +390,7 @@
     "People-list-phone.dc.html": {
       "x": 6080,
       "y": 0,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "People — phone, read-only list",
       "is_interactive": true,
@@ -408,7 +408,7 @@
     "People-loading-phone.dc.html": {
       "x": 8070,
       "y": 0,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "People — loading, phone",
       "is_interactive": true,
@@ -453,7 +453,7 @@
     "Person-form-phone.dc.html": {
       "x": 6080,
       "y": 1320,
-      "w": 390,
+      "w": 392,
       "h": 844,
       "title": "Person — phone opens a form address",
       "page": "people"

@@ -12,12 +12,12 @@
     {
       "file": "Sign-in-phone.dc.html",
       "name": "sign-in-phone-error",
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Sign-in-phone-default.dc.html",
       "name": "sign-in-phone",
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Sign-in-proposed.dc.html",
@@ -27,12 +27,12 @@
     {
       "file": "Sign-in-phone-default-proposed.dc.html",
       "name": "sign-in-phone-proposed",
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Sign-in-phone-proposed.dc.html",
       "name": "sign-in-phone-error-proposed",
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Sign-in-unavailable.dc.html",
@@ -42,7 +42,7 @@
     {
       "file": "Sign-in-phone-unavailable.dc.html",
       "name": "sign-in-phone-unavailable",
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map.dc.html",
@@ -125,25 +125,25 @@
     {
       "file": "Map-phone.dc.html",
       "name": "map-phone",
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-phone.dc.html",
       "name": "map-phone-collapsed",
       "props": { "variant": "collapsed" },
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-phone-states.dc.html",
       "name": "map-phone-layers",
       "props": { "variant": "layers" },
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-phone-states.dc.html",
       "name": "map-phone-filters",
       "props": { "variant": "filters" },
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-pin-count.dc.html",
@@ -159,7 +159,7 @@
     {
       "file": "Map-pin-fan-phone.dc.html",
       "name": "map-pin-fan-phone",
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-pin-count.dc.html",
@@ -183,61 +183,61 @@
       "file": "Map-pin-fan-phone.dc.html",
       "name": "map-pin-popup-phone",
       "props": { "variant": "popup" },
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-phone-states.dc.html",
       "name": "map-loading-phone",
       "props": { "variant": "loading" },
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-phone-states.dc.html",
       "name": "map-empty-tree-phone",
       "props": { "variant": "empty-tree" },
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-phone-states.dc.html",
       "name": "map-empty-date-phone",
       "props": { "variant": "empty-date" },
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-phone-states.dc.html",
       "name": "map-districts-phone",
       "props": { "variant": "districts" },
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-phone-states.dc.html",
       "name": "map-offline-phone",
       "props": { "variant": "offline" },
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-phone-states.dc.html",
       "name": "map-sources-phone",
       "props": { "variant": "sources" },
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-phone-states.dc.html",
       "name": "map-date-invalid-phone",
       "props": { "variant": "date-invalid" },
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-phone-states.dc.html",
       "name": "map-account-menu-phone",
       "props": { "variant": "account" },
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-phone-states.dc.html",
       "name": "map-account-menu-phone-proposed",
       "props": { "variant": "account-proposed" },
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-style.dc.html",
@@ -247,7 +247,7 @@
     {
       "file": "Map-style-phone.dc.html",
       "name": "map-style-phone",
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "People-list.dc.html",
@@ -275,7 +275,7 @@
     {
       "file": "People-list-phone.dc.html",
       "name": "people-list-phone",
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "People-loading.dc.html",
@@ -285,7 +285,7 @@
     {
       "file": "People-loading-phone.dc.html",
       "name": "people-loading-phone",
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Person-new.dc.html",
@@ -400,7 +400,7 @@
     {
       "file": "Person-form-phone.dc.html",
       "name": "person-form-phone",
-      "viewport": { "height": 844, "width": 390 }
+      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Fuzzy-date-readings.dc.html",

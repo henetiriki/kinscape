@@ -31,7 +31,7 @@
       <sc-if value="{{showGroups}}" hint-placeholder-val="{{ true }}">
         <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
           <section aria-labelledby="{{g.headId}}" style="background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius-panel); overflow: hidden">
-            <div data-own="shape" style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-gap-m); height: 60px; box-sizing: border-box; padding: 0 var(--space-inset-l)">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-gap-m); height: var(--size-row-xl); box-sizing: border-box; padding: 0 var(--space-inset-l)">
               <div style="display: flex; align-items: baseline; gap: var(--space-gap-s)">
                 <x-import component-from-global-scope="KinScape.Text" variant="h3" as="h2" id="{{g.headId}}">{{g.title}}</x-import>
                 <x-import component-from-global-scope="KinScape.Text" variant="small" as="span">{{g.count}}</x-import>

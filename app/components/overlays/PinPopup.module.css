@@ -49,11 +49,10 @@
 }
 
 .event {
-  --glyph: 16px; /* local: shape */
   align-items: center;
   color: var(--pin);
   display: flex;
-  font-size: var(--glyph);
+  font-size: var(--size-icon-s);
   gap: var(--space-gap-xs);
 }
 

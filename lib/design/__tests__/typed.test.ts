@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  REASONS,
-  typedDimensions,
-  typedTokenProblems,
-} from '@ks/lib/design/typed.mts';
+import { typedLabels } from '@ks/lib/design/reasons.mts';
+import { typedDimensions, typedTokenProblems } from '@ks/lib/design/typed.mts';
 
 const px = (value: number, description?: string) => ({
   ...(description === undefined ? {} : { $description: description }),
@@ -15,7 +12,12 @@ const px = (value: number, description?: string) => ({
 // NFR-05, NFR-06
 describe('typedTokenProblems', () => {
   it('lists the 4 reason labels', () => {
-    expect(REASONS).toEqual(['A nudge:', 'A shape:', 'A drawing:', 'A floor:']);
+    expect(typedLabels()).toEqual([
+      'A shape:',
+      'A nudge:',
+      'A drawing:',
+      'A floor:',
+    ]);
   });
 
   it.each(['size', 'layout'])(
@@ -60,12 +62,24 @@ describe('typedTokenProblems', () => {
     ).toHaveLength(3);
   });
 
-  it.each(REASONS)('passes a typed px token that starts with "%s"', reason => {
+  it.each(typedLabels())(
+    'passes a typed px token that starts with "%s"',
+    reason => {
+      expect(
+        typedTokenProblems({
+          size: { 'a-width': px(16, `${reason} the reason.`) },
+        })
+      ).toEqual([]);
+    }
+  );
+
+  // NFR-05
+  it('fails a "A shape:" token off the 4px grid, and names it', () => {
     expect(
-      typedTokenProblems({
-        size: { 'a-width': px(14, `${reason} the reason.`) },
-      })
-    ).toEqual([]);
+      typedTokenProblems({ size: { 'a-width': px(14, 'A shape: a box.') } })
+    ).toEqual([
+      'size.a-width is a shape of 14px: a shape is px on the 4px grid',
+    ]);
   });
 
   it('passes a reference', () => {

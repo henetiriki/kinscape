@@ -85,3 +85,8 @@ P is `app/components/overlays/`, M is `features/map/components/`, D is `design/c
 The Spec's _Out of scope_ list. The board closure styles go to SC.16 (#1210).
 
 ## Deviations
+
+- Big: the boards of item 4, the `layout.legend-swatch` readers on boards, the export (step 6.3) and the design system steps 3 to 7 are not built. The sandbox has no Chromium, and `design/canvas/` is for the local session.
+- Big: `npm run e2e` fails 10 `design:check` screens (`pin-form*`, `pin-edit*`: 0.51% to 0.97% against a 0.5% limit). They show the 28px thumb and 2px ring. The workflow Design: Render snapshots re-renders them.
+- `design/CANVAS.md:115` names the Exceptions table in text, not a link: a link makes a link cycle with `tokens.md`, and the test of the allowlist is not in the plan.
+- `local.mts` has one `reasonProblems`, not a separate `spacingProblems`: it keeps the spacing message when each stray reader is a spacing property.

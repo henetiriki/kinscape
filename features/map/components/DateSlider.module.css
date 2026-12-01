@@ -1,11 +1,6 @@
-/* The marks sit under the native range, in line with the 26px thumb's centre. */
+/* The marks sit under the native range, in line with the thumb's centre. */
 .slider {
-  --band-radius: 2px; /* local: shape */
   --mark-height: calc(var(--size-track) + 2 * var(--space-inset-2xs));
-  --thumb: 26px; /* local: shape */
-  --thumb-nudge: 1px; /* local: nudge */
-  --thumb-ring: 4px; /* local: shape */
-  --tick-width: 2px; /* local: shape */
   --range-height: calc(var(--size-touch) - 2 * var(--space-inset-xs));
   height: var(--size-control);
   position: relative;
@@ -33,22 +28,28 @@
     var(--hatch-line) 0 var(--size-hatch-stripe-s),
     transparent var(--size-hatch-stripe-s) var(--size-hatch-period-s)
   );
-  border-radius: var(--band-radius);
+  border-radius: var(--radius-small);
   height: var(--mark-height);
-  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f));
+  left: calc(
+    var(--layout-slider-thumb) / 2 + (100% - var(--layout-slider-thumb)) *
+      var(--f)
+  );
   position: absolute;
   top: var(--space-inset-xs);
-  width: calc((100% - var(--thumb)) * (var(--g) - var(--f)));
+  width: calc((100% - var(--layout-slider-thumb)) * (var(--g) - var(--f)));
 }
 
 .tick {
   background: var(--ink-3);
   height: var(--mark-height);
-  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f));
+  left: calc(
+    var(--layout-slider-thumb) / 2 + (100% - var(--layout-slider-thumb)) *
+      var(--f)
+  );
   position: absolute;
   top: var(--space-inset-xs);
   translate: -50% 0;
-  width: var(--tick-width);
+  width: var(--border-emphasis);
 }
 
 .years {
@@ -62,7 +63,10 @@
 }
 
 .years > span {
-  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f));
+  left: calc(
+    var(--layout-slider-thumb) / 2 + (100% - var(--layout-slider-thumb)) *
+      var(--f)
+  );
   position: absolute;
   translate: -50% 0;
 }
@@ -109,21 +113,21 @@
 .slider input::-webkit-slider-thumb {
   appearance: none;
   background: var(--brand);
-  border: var(--thumb-ring) solid var(--surface);
+  border: var(--border-emphasis) solid var(--surface);
   border-radius: 50%;
   box-shadow: var(--shadow-thumb);
   box-sizing: border-box;
-  height: var(--thumb);
-  margin-top: var(--thumb-nudge);
-  width: var(--thumb);
+  height: var(--layout-slider-thumb);
+  margin-top: calc((var(--range-height) - var(--layout-slider-thumb)) / 2);
+  width: var(--layout-slider-thumb);
 }
 
 .slider input::-moz-range-thumb {
   background: var(--brand);
-  border: var(--thumb-ring) solid var(--surface);
+  border: var(--border-emphasis) solid var(--surface);
   border-radius: 50%;
   box-shadow: var(--shadow-thumb);
   box-sizing: border-box;
-  height: var(--thumb);
-  width: var(--thumb);
+  height: var(--layout-slider-thumb);
+  width: var(--layout-slider-thumb);
 }

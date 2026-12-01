@@ -1699,6 +1699,11 @@
         "$type": "dimension",
         "$value": "{scale.space.700}",
         "$description": "Gap between the columns of the person form."
+      },
+      "5xl": {
+        "$type": "dimension",
+        "$value": "{scale.space.800}",
+        "$description": "Gap between the readings of a board."
       }
     },
     "stack": {
@@ -1967,10 +1972,38 @@
     "halo-hover": {
       "$type": "dimension",
       "$value": {
-        "value": 52,
-        "unit": "px"
+        "unit": "px",
+        "value": 52
       },
-      "$description": "A shape: halo of a hovered count marker or fan Pin."
+      "$description": "Halo of a hovered count marker or fan Pin: the touch target and an inset 2xs on each side.",
+      "$extensions": {
+        "kinscape": {
+          "sum": [
+            {
+              "token": "{size.touch}"
+            },
+            {
+              "token": "{space.inset.2xs}",
+              "times": 2
+            }
+          ]
+        }
+      }
+    },
+    "swatch": {
+      "$type": "dimension",
+      "$value": "{scale.line.200}",
+      "$description": "Height of a swatch in the legend, the hatch sample and the contested note."
+    },
+    "swatch-wide": {
+      "$type": "dimension",
+      "$value": "{scale.space.600}",
+      "$description": "Width of a swatch in the legend, the hatch sample and the contested note."
+    },
+    "pointer": {
+      "$type": "dimension",
+      "$value": "{scale.space.300}",
+      "$description": "Side of the pointer square of a Popup and a Callout."
     },
     "date-field": {
       "$type": "dimension",
@@ -2163,13 +2196,13 @@
       "$value": "{scale.length.900}",
       "$description": "Width of the Popup."
     },
-    "legend-swatch": {
+    "slider-thumb": {
       "$type": "dimension",
       "$value": {
-        "value": 14,
+        "value": 28,
         "unit": "px"
       },
-      "$description": "A shape: side of a layer swatch in the style sheet legend."
+      "$description": "A shape: the date slider thumb. The track height is a rem step, so a position reads this px token."
     },
     "phone-sample": {
       "$type": "dimension",

@@ -16,15 +16,14 @@
 }
 
 .pointer {
-  --pointer: 12px; /* local: shape */
   background: var(--error-bg);
   border-bottom: var(--border-hairline) solid var(--error-border);
   border-right: var(--border-hairline) solid var(--error-border);
   box-sizing: content-box;
-  height: var(--pointer);
+  height: var(--size-pointer);
   position: absolute;
   rotate: 45deg;
   translate: -50%;
-  width: var(--pointer);
+  width: var(--size-pointer);
   z-index: var(--z-furniture);
 }

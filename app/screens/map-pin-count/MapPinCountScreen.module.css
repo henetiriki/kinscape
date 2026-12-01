@@ -1,0 +1,11 @@
+/* The looks card of the board, and a tile of one look. */
+.card {
+  --card: 400px; /* local: shape */
+  width: var(--card);
+}
+
+.tile {
+  --tile: 64px; /* local: shape */
+  height: var(--tile);
+  width: var(--tile);
+}

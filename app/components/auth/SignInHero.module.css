@@ -66,17 +66,16 @@
 
 .place,
 .dates {
-  --label-halo: 3.5px; /* local: drawing */
   fill: var(--hero-ink);
   paint-order: stroke;
   stroke: var(--hero-label-halo);
   stroke-linejoin: round;
-  stroke-width: var(--label-halo);
+  stroke-width: var(--hero-label-halo-width);
 }
 
 .place {
-  --place-size: 14px; /* local: drawing */
-  font: var(--type-label-weight) var(--place-size) var(--font-body);
+  font: var(--type-label-weight) calc(var(--map-place-label-size) * 1px)
+    var(--font-body);
 }
 
 .dates {
@@ -115,9 +114,8 @@
 }
 
 .key {
-  --key-rule: 1.5px; /* local: drawing */
-  --key-width: 22px; /* local: drawing */
-  border-top: var(--key-rule) solid var(--hero-border);
+  --key-width: 24px; /* local: shape */
+  border-top: var(--hero-border-width) solid var(--hero-border);
   display: inline-block;
   width: var(--key-width);
 }

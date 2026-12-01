@@ -6,7 +6,7 @@
 
 /* Names the dates for a screen reader. The row that holds it is `position: relative`, so the text adds no scroll height. */
 .hidden {
-  --clip-size: 1px; /* local: shape */
+  --clip-size: 1px; /* local: nudge */
   border: 0;
   height: var(--clip-size);
   overflow: hidden;

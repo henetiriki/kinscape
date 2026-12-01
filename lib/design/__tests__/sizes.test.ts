@@ -676,6 +676,23 @@ describe('the list', () => {
     ]);
   });
 
+  it('sorts by file, then property, then value', () => {
+    const mixed = [
+      ...sizesIn('b.module.css', css('  gap: 7px;'), tokens),
+      ...sizesIn('a.module.css', css('  gap: 9px;', '  gap: 7px;'), tokens),
+      ...sizesIn('a.module.css', css('  margin: 7px;'), tokens),
+    ];
+
+    expect(
+      listOf(mixed).map(item => `${item.file} ${item.property} ${item.value}`)
+    ).toEqual([
+      'a.module.css gap 7px',
+      'a.module.css gap 9px',
+      'a.module.css margin 7px',
+      'b.module.css gap 7px',
+    ]);
+  });
+
   it('passes when the list matches the code', () => {
     expect(listProblems(sizes, listOf(sizes))).toEqual([]);
   });
@@ -844,14 +861,76 @@ describe('boardSizeProblems', () => {
     expect(board({ style, tag: 'div' })).toEqual([]);
   });
 
-  it.each(['shape', 'nudge', 'drawing', 'frame'])(
-    'passes each size of an element with data-own="%s"',
+  it.each(['shape', 'drawing', 'frame'])(
+    'passes a size on the grid of an element with data-own="%s"',
     own => {
       expect(
         board({ own, style: 'width: 1440px; height: 900px', tag: 'div' })
       ).toEqual([]);
     }
   );
+
+  // NFR-05
+  it.each([
+    [
+      'nudge',
+      'width: 1440px',
+      'width 1440px is outside data-own="nudge" (1px)',
+    ],
+    [
+      'shape',
+      'width: 26px',
+      'width 26px is outside data-own="shape" (px on the 4px grid or em)',
+    ],
+    [
+      'shape',
+      'margin: 8px',
+      'margin 8px is outside data-own="shape" (px on the 4px grid or em)',
+    ],
+    [
+      'frame',
+      'padding: 72px',
+      'padding 72px is outside data-own="frame" (px on the 4px grid)',
+    ],
+    [
+      'drawing',
+      'margin: 3px',
+      'margin 3px is outside data-own="drawing" (any value)',
+    ],
+  ])('fails data-own="%s" with %s', (own, style, text) => {
+    expect(board({ own, style, tag: 'div' })).toEqual([
+      `A.dc.html: div style="${style}": ${text}`,
+    ]);
+  });
+
+  it('passes a 1px nudge in any property, and an em shape', () => {
+    expect(
+      board({
+        own: 'nudge',
+        style: 'margin: -1px; padding-top: 1px',
+        tag: 'div',
+      })
+    ).toEqual([]);
+    expect(board({ own: 'shape', style: 'margin: 1em', tag: 'div' })).toEqual(
+      []
+    );
+  });
+
+  it('passes a map point under drawing, and fails a px left or top', () => {
+    expect(
+      board({
+        own: 'drawing',
+        style: 'left: var(--point-x); top: calc(var(--point-y) - var(--a))',
+        tag: 'div',
+      })
+    ).toEqual([]);
+    expect(
+      board({ own: 'drawing', style: 'left: 545px; top: 250px', tag: 'div' })
+    ).toEqual([
+      'A.dc.html: div style="left: 545px; top: 250px": left 545px is not a map point: use var(--point-x) or var(--point-y)',
+      'A.dc.html: div style="left: 545px; top: 250px": top 250px is not a map point: use var(--point-x) or var(--point-y)',
+    ]);
+  });
 
   it('names a reason that is not listed, and still reads the sizes', () => {
     expect(board({ own: 'misc', style: 'width: 9px', tag: 'div' })).toEqual([

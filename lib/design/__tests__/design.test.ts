@@ -234,8 +234,7 @@ describe('the length scale and the widths', () => {
 
   it.each([
     ['size.touch', 'A floor:'],
-    ['size.halo-hover', 'A shape:'],
-    ['layout.legend-swatch', 'A shape:'],
+    ['layout.slider-thumb', 'A shape:'],
   ])('labels %s with "%s"', (path, label) => {
     expect(tokenAt(path).$description.startsWith(label)).toBe(true);
   });
@@ -243,10 +242,10 @@ describe('the length scale and the widths', () => {
   it('names the typed token that has no label', () => {
     const typed = structuredClone(source);
 
-    delete typed.layout['legend-swatch'].$description;
+    delete typed.layout['slider-thumb'].$description;
 
     expect(typedTokenProblems(typed)).toEqual([
-      expect.stringContaining('layout.legend-swatch'),
+      expect.stringContaining('layout.slider-thumb'),
     ]);
   });
 });

@@ -20,7 +20,13 @@ import {
   withoutPassForms,
   withoutVars,
 } from '#ks/lib/design/groups.mts';
-import { isListed, listedReasons, localValues } from '#ks/lib/design/local.mts';
+import { localValues } from '#ks/lib/design/local.mts';
+import {
+  formText,
+  listedReasons,
+  passes,
+  reasonFor,
+} from '#ks/lib/design/reasons.mts';
 import { moduleConsts, numberLiterals } from '#ks/lib/design/ts-literals.mts';
 
 type Found = { at: number; key: string; text: string };
@@ -252,7 +258,7 @@ const lineAt = (text: string, offset: number) =>
 const cssSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
   const locals = new Set(
     localValues(text)
-      .filter(value => isListed(value.reason))
+      .filter(value => reasonFor(value.reason)?.places.includes('local'))
       .map(value => value.line)
   );
   const clean = uncommented(text);
@@ -684,27 +690,59 @@ const styleText = (style: BoardStyle['style']): string =>
 /** One line for each element that has a listed `data-own`, with its board and reason. */
 export const boardOwns = (file: string, styles: BoardStyle[]): string[] =>
   styles.flatMap(({ own, style, tag }) =>
-    own !== undefined && isListed(own)
+    own !== undefined && isBoardReason(own)
       ? [`${file}: ${tag} style="${styleText(style)}": data-own="${own}"`]
       : []
   );
 
+const isBoardReason = (name: string): boolean =>
+  reasonFor(name)?.places.includes('board') ?? false;
+
+/** The sizes of an element with a listed `data-own` that its reason does not pass. */
+const ownProblems = (
+  label: string,
+  own: string,
+  pairs: [string, string][]
+): string[] =>
+  pairs.flatMap(([property, value]) =>
+    lengthsIn(property, value).flatMap(found => {
+      // Under `drawing`, `left` and `top` hold only a map point.
+      if (own === 'drawing' && /^(left|top)$/.test(property)) {
+        return [
+          `${label}: ${property} ${found.text} is not a map point: use var(--point-x) or var(--point-y)`,
+        ];
+      }
+
+      return passes(own, property, found.text)
+        ? []
+        : [
+            `${label}: ${property} ${found.text} is outside data-own="${own}" (${formText(reasonFor(own)!)})`,
+          ];
+    })
+  );
+
 /**
  * The sizes of the styles that a board writes that are no pass form and no `var()`. An element
- * with a listed `data-own` reason passes each size of its own `style`.
+ * with a listed `data-own` reason passes only the sizes of its row and form.
  */
 export const boardSizeProblems = (
   file: string,
   styles: BoardStyle[]
 ): string[] =>
   styles.flatMap(({ own, style, tag }) => {
-    if (own !== undefined && isListed(own)) return [];
+    if (own !== undefined && isBoardReason(own)) {
+      return ownProblems(
+        `${file}: ${tag} style="${styleText(style)}"`,
+        own,
+        pairsOf(style)
+      );
+    }
 
     const reason =
       own === undefined
         ? []
         : [
-            `${file}: ${tag} data-own="${own}" is not a listed reason: use ${listedReasons()}`,
+            `${file}: ${tag} data-own="${own}" is not a listed reason: use ${listedReasons('board')}`,
           ];
 
     if (tag === 'style') {

@@ -186,17 +186,14 @@
   flex: none;
 }
 
-/* A square turned 45°, 16 wide; the caller places it on the popup's edge. */
+/* A square turned 45°; the caller places it on the popup's edge. */
 .pointer {
-  --pointer: 16px; /* local: shape */
-  --pointer-radius: 2px; /* local: shape */
   background: var(--surface);
-  border-radius: var(--pointer-radius);
-  height: var(--pointer);
+  height: var(--size-pointer);
   position: absolute;
   rotate: 45deg;
   translate: -50%;
-  width: var(--pointer);
+  width: var(--size-pointer);
 }
 
 .placedPointer {

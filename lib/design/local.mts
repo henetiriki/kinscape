@@ -3,20 +3,19 @@
 import type { LiteralProblem, LocalValue } from '#ks/lib/design/types.ts';
 
 import { declarations, isSpacing } from '#ks/lib/design/groups.mts';
-
-export const REASONS = ['shape', 'nudge', 'drawing', 'frame'] as const;
-
-/** The reasons as a message lists them: `shape, nudge, drawing or frame`. */
-export const listedReasons = (): string =>
-  `${REASONS.slice(0, -1).join(', ')} or ${REASONS.at(-1)}`;
-
-/** True if `reason` is on the list. */
-export const isListed = (reason: string): boolean =>
-  (REASONS as readonly string[]).includes(reason);
+import {
+  formText,
+  listedReasons,
+  offForm,
+  reasonFor,
+} from '#ks/lib/design/reasons.mts';
 
 const LOCAL = /\/\*\s*local:(.*?)\*\//;
-const OWN = /\/\*\s*own:/;
 const PROPERTY = /^\s*(--[\w-]+)\s*:\s*([^;]*?)\s*;/;
+
+/** True if `reason` is on the list of local values. */
+const isLocal = (reason: string): boolean =>
+  reasonFor(reason)?.places.includes('local') ?? false;
 
 /** Each `local:` comment on a custom property line, with any reason. */
 export const localValues = (css: string): LocalValue[] =>
@@ -36,50 +35,84 @@ export const localValues = (css: string): LocalValue[] =>
         ];
   });
 
-const FIXED_LENGTH = /\d(px|rem)(?![\w%.])/;
+type Declaration = ReturnType<typeof declarations>[number];
 
-/** A px or rem local value that only spacing properties of its file read, unless it is a `nudge`. */
-const spacingProblems = (css: string): LiteralProblem[] => {
-  const readers = declarations(css);
+/**
+ * The properties that read `name` and are outside `reads`. A custom property that reads it is
+ * followed to the properties that read that one. `seen` stops a loop.
+ */
+const strayReaders = (
+  name: string,
+  reads: (property: string) => boolean,
+  all: Declaration[],
+  seen: Set<string>
+): string[] =>
+  all
+    .filter(({ value }) => new RegExp(`var\\(${name}(?![\\w-])`).test(value))
+    .flatMap(({ property }) => {
+      if (reads(property)) return [];
+
+      if (!property.startsWith('--')) return [property];
+
+      if (seen.has(property)) return [];
+
+      seen.add(property);
+
+      return strayReaders(property, reads, all, seen);
+    });
+
+const PX = /\d(px|rem)(?![\w%.])/;
+
+/** The local values that a property outside the row of the reason reads, or that are off its form. */
+const reasonProblems = (css: string): LiteralProblem[] => {
+  const all = declarations(css);
 
   return localValues(css).flatMap(({ line, name, reason, value }) => {
-    const reading = readers.filter(({ value: read }) =>
-      new RegExp(`var\\(${name}(?![\\w-])`).test(read)
-    );
+    const row = isLocal(reason) ? reasonFor(reason) : undefined;
 
-    return reason !== 'nudge' &&
-      FIXED_LENGTH.test(value) &&
-      reading.length > 0 &&
-      reading.every(({ property }) => isSpacing(property))
-      ? [
-          {
-            line,
-            text: `The local value ${name} is a spacing value: use a space token`,
-          },
-        ]
-      : [];
+    if (row === undefined) return [];
+
+    const off = offForm(row, value);
+
+    if (off.length > 0) {
+      return [
+        {
+          line,
+          text: `The local value ${name} is ${off[0]}, off the form of ${reason} (${formText(row)}): use a token`,
+        },
+      ];
+    }
+
+    // An em length holds in any property.
+    if (row.em && !PX.test(value)) return [];
+
+    const stray = [
+      ...new Set(strayReaders(name, row.reads, all, new Set([name]))),
+    ];
+
+    if (stray.length === 0) return [];
+
+    return [
+      {
+        line,
+        text: stray.every(isSpacing)
+          ? `The local value ${name} is a spacing value: use a space token`
+          : `The local value ${name} is read by ${stray.join(', ')}, outside the properties of ${reason}: use a token`,
+      },
+    ];
   });
 };
 
-/** The problems of the local values and `own:` comments of one `.module.css` file. */
+/** The problems of the local values of one `.module.css` file. */
 export const localProblems = (css: string): LiteralProblem[] => [
   ...commentProblems(css),
-  ...spacingProblems(css),
+  ...reasonProblems(css),
 ];
 
 const commentProblems = (css: string): LiteralProblem[] =>
   css.split('\n').flatMap((row, index): LiteralProblem[] => {
     const line = index + 1;
     const reason = LOCAL.exec(row)?.[1]?.trim();
-
-    if (OWN.test(row)) {
-      return [
-        {
-          line,
-          text: 'The own: comment is gone: use var(--token) or a local value',
-        },
-      ];
-    }
 
     if (reason === undefined) return [];
 
@@ -90,12 +123,12 @@ const commentProblems = (css: string): LiteralProblem[] =>
     if (reason === '')
       return [{ line, text: 'The local: comment has no reason' }];
 
-    return isListed(reason)
+    return isLocal(reason)
       ? []
       : [
           {
             line,
-            text: `The local: reason "${reason}" is not listed: use ${listedReasons()}`,
+            text: `The local: reason "${reason}" is not listed: use ${listedReasons('local')}`,
           },
         ];
   });

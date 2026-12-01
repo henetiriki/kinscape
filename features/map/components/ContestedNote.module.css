@@ -8,9 +8,6 @@
 }
 
 .swatch {
-  --swatch-height: 14px; /* local: shape */
-  --swatch-radius: 2px; /* local: shape */
-  --swatch-width: 18px; /* local: shape */
   background: repeating-linear-gradient(
     45deg,
     var(--hatch-line) 0 calc(var(--map-hatch-stripe) * 1px),
@@ -18,9 +15,9 @@
       calc(var(--map-hatch-period) * 1px)
   );
   border: var(--border-hairline) solid var(--ink-2);
-  border-radius: var(--swatch-radius);
+  border-radius: var(--radius-small);
   box-sizing: border-box;
   flex: none;
-  height: var(--swatch-height);
-  width: var(--swatch-width);
+  height: var(--size-swatch);
+  width: var(--size-swatch-wide);
 }

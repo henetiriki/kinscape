@@ -12,6 +12,7 @@ import type {
 import {
   blank,
   declarations,
+  fontPieces,
   keyOf,
   numbers,
   rulesFor,
@@ -27,7 +28,7 @@ import {
   passes,
   reasonFor,
 } from '#ks/lib/design/reasons.mts';
-import { moduleConsts, numberLiterals } from '#ks/lib/design/ts-literals.mts';
+import { numberLiterals } from '#ks/lib/design/ts-literals.mts';
 
 type Found = { at: number; key: string; text: string };
 
@@ -185,72 +186,66 @@ const lengthsIn = (property: string, value: string): Found[] => {
     });
 };
 
-/** The keys of the tokens of a property's groups. */
-const tokenKeys = (property: string, tokens: DtcgTree): Set<string> =>
-  new Set(
-    rulesFor(property)
-      .filter(rule => rule.kind !== 'colour' && rule.kind !== 'shadow')
-      .flatMap(rule =>
-        rule
-          .pick(tokens)
-          .flatMap(token =>
-            numbers(token, rule.kind === 'duration').map(number => number.key)
-          )
-      )
-  );
+/** The `var()` names of the tokens of a property's groups, by the key of their number. */
+const tokenNames = (
+  property: string,
+  tokens: DtcgTree
+): Map<string, string[]> => {
+  const names = new Map<string, string[]>();
+
+  for (const rule of rulesFor(property)) {
+    if (rule.kind === 'colour' || rule.kind === 'shadow') continue;
+
+    for (const { name, text } of rule.pick(tokens)) {
+      for (const { key } of numbers(text, rule.kind === 'duration')) {
+        names.set(key, [...(names.get(key) ?? []), name]);
+      }
+    }
+  }
+
+  return names;
+};
 
 const flat = (text: string) =>
   text.trim().replaceAll(/\s+/g, ' ').toLowerCase();
 
+/** True for a whole shadow that equals a token. The literals check owns shadows. */
 const isShadowToken = (property: string, value: string, tokens: DtcgTree) =>
   SHADOW.test(property) &&
   rulesFor(property).some(rule =>
-    rule.pick(tokens).some(token => flat(token) === flat(withoutVars(value)))
+    rule
+      .pick(tokens)
+      .some(({ text }) => flat(text) === flat(withoutVars(value)))
   );
 
-type Part = { at: number; property: string; token: boolean; value: string };
+type Part = {
+  at: number;
+} & Pick<Size, 'names' | 'property' | 'token' | 'value'>;
 
-/** The sizes of one value with their offset in it. `token`: the size equals a token of its group. */
+/** The sizes of one value with their offset in it, and the names of the tokens that each equals. */
 const partsOf = (property: string, value: string, tokens: DtcgTree): Part[] => {
   if (property === 'font') return fontParts(value, tokens);
 
-  const keys = tokenKeys(property, tokens);
+  const names = tokenNames(property, tokens);
   const whole = isShadowToken(property, value, tokens);
 
   return lengthsIn(property, value).map(found => ({
     at: found.at,
+    names: whole ? [] : (names.get(found.key) ?? []),
     property,
-    token: whole || keys.has(found.key),
+    token: whole,
     value: found.text,
   }));
 };
 
-const FONT_SIZE =
-  /(?<![\w.#-])(?<size>\d*\.\d+[a-z]+|\d+[a-z]+)(?:\s*\/\s*(?<line>\d*\.\d+[a-z%]*|\d+[a-z%]*))?(?![\w.])/d;
-const FONT_WEIGHT = /(?<![\w.#-])(?<weight>\d{3,4})(?![\w.%])/d;
-
 /** The weight, size and `/line` of a `font` shorthand, each read as its own property. */
-const fontParts = (value: string, tokens: DtcgTree): Part[] => {
-  const text = withoutPassForms(withoutVars(value));
-  const size = FONT_SIZE.exec(text);
-  const weight = FONT_WEIGHT.exec(text.slice(0, size?.index ?? text.length));
-  const pieces: [string, string, number][] = [
-    ...(weight ? [['font-weight', weight.groups!.weight, weight.index]] : []),
-    ...(size
-      ? [['font-size', size.groups!.size, size.indices!.groups!.size[0]]]
-      : []),
-    ...(size?.groups!.line
-      ? [['line-height', size.groups.line, size.indices!.groups!.line[0]]]
-      : []),
-  ] as [string, string, number][];
-
-  return pieces.flatMap(([property, piece, base]) =>
-    partsOf(property, piece, tokens).map(part => ({
+const fontParts = (value: string, tokens: DtcgTree): Part[] =>
+  fontPieces(value).flatMap(piece =>
+    partsOf(piece.property, piece.text, tokens).map(part => ({
       ...part,
-      at: base + part.at,
+      at: piece.at + part.at,
     }))
   );
-};
 
 const lineAt = (text: string, offset: number) =>
   text.slice(0, offset).split('\n').length;
@@ -266,6 +261,7 @@ const cssSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
     file,
     line,
     local: locals.has(line),
+    names: part.names,
     property: part.property,
     token: part.token,
     value: part.value,
@@ -283,8 +279,10 @@ const cssSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
           make(
             {
               at: found.at,
+              names: [],
               property,
-              token: tokenKeys(property, tokens).has(found.key),
+              // A media query cannot read a `var()`, so a length that equals a breakpoint passes.
+              token: tokenNames(property, tokens).has(found.key),
               value: found.text,
             },
             lineAt(clean, base + found.at)
@@ -380,6 +378,7 @@ const styleSizes = (
         file,
         line: first + value.slice(0, part.at).split('\n').length - 1,
         local: false,
+        names: part.names,
         property: part.property,
         token: part.token,
         value: part.value,
@@ -415,18 +414,36 @@ const mappedConst = (node: ts.Node, name: string): string | undefined => {
   return undefined;
 };
 
+/** The initialiser of the nearest declaration of `name` in a block around `node`. */
+const nearestInitialiser = (
+  node: ts.Node,
+  name: string
+): ts.Expression | undefined => {
+  for (let up = node.parent; up; up = up.parent) {
+    if (!ts.isBlock(up) && !ts.isSourceFile(up)) continue;
+
+    for (const statement of up.statements.filter(ts.isVariableStatement)) {
+      for (const declaration of statement.declarationList.declarations) {
+        if (
+          ts.isIdentifier(declaration.name) &&
+          declaration.name.text === name &&
+          declaration.initializer
+        ) {
+          return declaration.initializer;
+        }
+      }
+    }
+  }
+
+  return undefined;
+};
+
 /** The number literals that the value of a size prop reads. */
-const valueLiterals = (
-  value: ts.Expression,
-  consts: Map<string, ts.Expression>
-): NumberLiteral[] => {
+const valueLiterals = (value: ts.Expression): NumberLiteral[] => {
   const node = unwrap(value);
 
   if (ts.isConditionalExpression(node)) {
-    return [
-      ...valueLiterals(node.whenTrue, consts),
-      ...valueLiterals(node.whenFalse, consts),
-    ];
+    return [...valueLiterals(node.whenTrue), ...valueLiterals(node.whenFalse)];
   }
 
   const name = ts.isIdentifier(node)
@@ -438,7 +455,10 @@ const valueLiterals = (
       : undefined;
 
   if (name !== undefined) {
-    const own = consts.get(name) ?? consts.get(mappedConst(node, name) ?? '');
+    const mapped = mappedConst(node, name);
+    const own =
+      nearestInitialiser(node, name) ??
+      (mapped === undefined ? undefined : nearestInitialiser(node, mapped));
 
     return own ? numberLiterals(own, true) : [];
   }
@@ -447,10 +467,7 @@ const valueLiterals = (
 };
 
 /** The number literals of a JSX attribute, if it is a size prop. */
-const attributeLiterals = (
-  attribute: ts.JsxAttributeLike,
-  consts: Map<string, ts.Expression>
-): NumberLiteral[] => {
+const attributeLiterals = (attribute: ts.JsxAttributeLike): NumberLiteral[] => {
   if (
     !ts.isJsxAttribute(attribute) ||
     !ts.isIdentifier(attribute.name) ||
@@ -465,7 +482,7 @@ const attributeLiterals = (
   return ts.isStringLiteral(initial)
     ? numberLiterals(initial, true)
     : ts.isJsxExpression(initial) && initial.expression
-      ? valueLiterals(initial.expression, consts)
+      ? valueLiterals(initial.expression)
       : [];
 };
 
@@ -475,7 +492,6 @@ const propSizes = (
   file: string,
   tokens: DtcgTree
 ): Size[] => {
-  const consts = moduleConsts(source);
   const seen = new Set<string>();
   const found: Size[] = [];
   const read = (opening: ts.JsxOpeningLikeElement, insideSvg: boolean) => {
@@ -488,7 +504,7 @@ const propSizes = (
         ? attribute.name.getText(source)
         : '';
 
-      for (const literal of attributeLiterals(attribute, consts)) {
+      for (const literal of attributeLiterals(attribute)) {
         const key = `${property}:${literal.node.getStart()}`;
 
         if (seen.has(key)) continue;
@@ -502,8 +518,9 @@ const propSizes = (
               source.getLineAndCharacterOfPosition(literal.node.getStart())
                 .line + 1,
             local: false,
+            // A JSX literal cannot read a `var()`, so the message names no token.
+            names: [],
             property: part.property,
-            // A JSX literal cannot read a `var()`, so a value that equals a token still fails.
             token: false,
             value: part.value,
           }))
@@ -535,30 +552,6 @@ const propSizes = (
   visit(source, false);
 
   return found;
-};
-
-/** The initialiser of the nearest declaration of `name` in a block around `node`. */
-const nearestInitialiser = (
-  node: ts.Node,
-  name: string
-): ts.Expression | undefined => {
-  for (let up = node.parent; up; up = up.parent) {
-    if (!ts.isBlock(up) && !ts.isSourceFile(up)) continue;
-
-    for (const statement of up.statements.filter(ts.isVariableStatement)) {
-      for (const declaration of statement.declarationList.declarations) {
-        if (
-          ts.isIdentifier(declaration.name) &&
-          declaration.name.text === name &&
-          declaration.initializer
-        ) {
-          return declaration.initializer;
-        }
-      }
-    }
-  }
-
-  return undefined;
 };
 
 /** Each number literal that a timer delay holds, with the declarations of the names it reads. */
@@ -610,8 +603,9 @@ const timerSizes = (source: ts.SourceFile, file: string): Size[] => {
             source.getLineAndCharacterOfPosition(literal.node.getStart()).line +
             1,
           local: false,
+          // A delay cannot read a `var()`, so the message names no token.
+          names: [],
           property: node.expression.text,
-          // A delay cannot read a `var()`, so a value that equals a token still fails.
           token: false,
           value: `${literal.text}ms`,
         });
@@ -696,14 +690,10 @@ export const boardOwns = (file: string, styles: BoardStyle[]): string[] =>
   );
 
 /** A `font` shorthand as its size and its `/line`: a reason passes the size, not the line. */
-const fontPairs = (value: string): [string, string][] => {
-  const found = FONT_SIZE.exec(withoutPassForms(withoutVars(value)))?.groups;
-
-  return [
-    ...(found ? [['font-size', found.size] as [string, string]] : []),
-    ...(found?.line ? [['line-height', found.line] as [string, string]] : []),
-  ];
-};
+const fontPairs = (value: string): [string, string][] =>
+  fontPieces(value)
+    .filter(piece => piece.property !== 'font-weight')
+    .map(piece => [piece.property, piece.text]);
 
 /** The sizes of an element with a listed `data-own` that its reason does not pass. */
 const ownProblems = (
@@ -803,11 +793,22 @@ export const sizesIn = (
     ? cssSizes(file, text, tokens)
     : tsxSizes(file, text, tokens);
 
-/** One line for each size that is not a token and not a local value. */
+/** One line for each size that equals a token, and each size that is not a token and not a local value. */
 export const offTokenProblems = (sizes: Size[]): string[] =>
-  sizes
-    .filter(size => !size.token && !size.local)
-    .map(
-      size =>
-        `${size.file}:${size.line}: ${size.property}: ${size.value} is off the tokens: use a token (a spacing value takes one) or make it a local value with /* local: <reason> */`
-    );
+  sizes.flatMap(size => {
+    const at = `${size.file}:${size.line}: ${size.property}: ${size.value}`;
+
+    if (size.token) return [];
+
+    if (size.names.length > 0) {
+      return [
+        `${at} equals a token: use ${size.names.map(name => `var(${name})`).join(' or ')}`,
+      ];
+    }
+
+    return size.local
+      ? []
+      : [
+          `${at} is off the tokens: use a token (a spacing value takes one) or make it a local value with /* local: <reason> */`,
+        ];
+  });

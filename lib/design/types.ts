@@ -152,10 +152,10 @@ export type Role =
   | 'overlay'
   | 'text';
 
-/** How a property reads its tokens: `pick` takes the text of each token of the property's group from the DTCG tree. */
+/** How a property reads its tokens: `pick` takes the CSS name and the text of each token of the property's group from the DTCG tree. */
 export type Rule = {
   kind: 'colour' | 'duration' | 'number' | 'shadow';
-  pick: (tokens: DtcgTree) => string[];
+  pick: (tokens: DtcgTree) => { name: string; text: string }[];
 };
 
 /**
@@ -198,11 +198,16 @@ export type Shot = {
   width: number;
 };
 
-/** A size that the size check reads. `token`: it equals a token of its group. `local`: its line is a local value with a listed reason. */
+/**
+ * A size that the size check reads. `token`: it passes as a token, as a media condition that equals a
+ * breakpoint does. `names`: the `var()` names of the tokens of its group that it equals. `local`: its
+ * line is a local value with a listed reason.
+ */
 export type Size = {
   file: string;
   line: number;
   local: boolean;
+  names: string[];
   property: string;
   token: boolean;
   value: string;

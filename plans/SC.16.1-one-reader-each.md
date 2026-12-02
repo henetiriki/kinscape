@@ -84,3 +84,11 @@ The Spec answers D1 to D6. The plan adds none.
 
 - New scales, names or reasons.
 - `moduleConsts` stays, because `map-sizes.mts:51` reads it.
+
+## Deviations
+
+- `mountImports` wraps each function prop, not `defineBuilder`'s `build`: `build` passed the 60-line lint limit. The wrap reads the recorder when the mount runs.
+- `spacing.test.ts` "fails a 2px nudge" changes to "passes a 2px nudge", which proves acceptance check 8.
+- `moduleConsts` takes `keep` as a required argument, and the `ms` fixture goes: no caller used them after the change.
+- `tokens.md` › The size check drops "of every property" and other words to stay in its 860-word budget.
+- Big: the diff counts 988 lines, over the cap of 660 in `scripts/pr-checks.mts`. The tests take 481 of them.

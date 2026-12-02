@@ -63,11 +63,13 @@ describe('typedTokenProblems', () => {
   });
 
   it.each(typedLabels())(
-    'passes a typed px token that starts with "%s"',
+    'passes a typed px token on its form that starts with "%s"',
     reason => {
+      const value = reason === 'A nudge:' ? 1 : 16;
+
       expect(
         typedTokenProblems({
-          size: { 'a-width': px(16, `${reason} the reason.`) },
+          size: { 'a-width': px(value, `${reason} the reason.`) },
         })
       ).toEqual([]);
     }
@@ -78,8 +80,38 @@ describe('typedTokenProblems', () => {
     expect(
       typedTokenProblems({ size: { 'a-width': px(14, 'A shape: a box.') } })
     ).toEqual([
-      'size.a-width is a shape of 14px: a shape is px on the 4px grid',
+      'size.a-width is a shape of 14px: a shape is px on the 4px grid or em',
     ]);
+  });
+
+  // NFR-05
+  it('fails a 2px "A nudge:" token in size and in motion', () => {
+    expect(
+      typedTokenProblems({
+        motion: { 'press-offset': px(2, 'A nudge: a press.') },
+        size: { 'a-gap': px(2, 'A nudge: a gap.') },
+      })
+    ).toEqual([
+      'size.a-gap is a nudge of 2px: a nudge is 1px',
+      'motion.press-offset is a nudge of 2px: a nudge is 1px',
+    ]);
+  });
+
+  it('passes a 1px "A nudge:" token in motion', () => {
+    expect(
+      typedTokenProblems({
+        motion: { 'press-offset': px(1, 'A nudge: a press.') },
+      })
+    ).toEqual([]);
+  });
+
+  it('passes a typed px token in focus and motion with no label', () => {
+    expect(
+      typedTokenProblems({
+        focus: { width: px(2) },
+        motion: { 'rise-offset': px(6) },
+      })
+    ).toEqual([]);
   });
 
   it('passes a reference', () => {

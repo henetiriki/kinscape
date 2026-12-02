@@ -2,24 +2,28 @@
 
 import type { DtcgTree, Rule } from '#ks/lib/design/types.ts';
 
+import { cssName } from '#ks/lib/design/css.mts';
 import { isTree, stepText, tokenLeaves } from '#ks/lib/design/dtcg.mts';
 
 /** A number with its unit. The key drops its sign, so `-8px` equals `8px`. */
 const NUMBER =
   /(?<![\w.#])(?<!\w-)-?(?<digits>\d*\.\d+|\d+)(?<unit>px|em|rem|ms|s)?(?![\w%.])/g;
 
-/** The text of each token of `group`, or of the tokens that `keep` takes by path. */
+/** The CSS name and the text of each token of `group`, or of the tokens that `keep` takes by path. */
 const texts = (
   tokens: DtcgTree,
   group: string,
   keep: (path: string[]) => boolean = () => true
-): string[] => {
+): { name: string; text: string }[] => {
   const node = tokens[group];
 
   return isTree(node)
     ? tokenLeaves(node, [group])
         .filter(({ path }) => keep(path))
-        .map(token => stepText(tokens, token))
+        .map(token => ({
+          name: cssName(token.path),
+          text: stepText(tokens, token),
+        }))
     : [];
 };
 
@@ -160,7 +164,7 @@ export const withoutVars = (value: string): string => {
   return out;
 };
 
-const UNITLESS_BEFORE = /(?<![\w.])(?:\d*\.\d+|\d+)(?![\w.%])(?=\s*[*/])/g;
+const UNITLESS_BEFORE = /(?<![\w.])-?(?:\d*\.\d+|\d+)(?![\w.%])(?=\s*[*/])/g;
 const UNITLESS_AFTER = /(?<=[*/]\s*)(?:\d*\.\d+|\d+)(?![\w.%])/g;
 const ONE_BEFORE = /(?<![\w.])1(?:px|rem|em)(?=\s*\*)/g;
 const ONE_AFTER = /(?<=\*\s*)1(?:px|rem|em)(?![\w.%])/g;
@@ -198,6 +202,42 @@ export const withoutPassForms = (value: string): string => {
   }
 
   return out;
+};
+
+/** A word of a `font` shorthand: a `/`, a function with its brackets, or a run of other text. */
+const FONT_WORD = /\/|[^\s/(]*\((?:[^()]|\([^()]*\))*\)|[^\s/()]+/g;
+
+/** A word that can be the size of a `font` shorthand: a length or a function. */
+const FONT_SIZE = /^(-?(\d*\.\d+|\d+)[a-z%]+|[a-z-]+\(.*\))$/;
+
+/**
+ * The weight, size and line of a `font` shorthand, each with its offset in `value`. The size is the
+ * word before a `/`, or the first length or function. The line is the word after the `/`. The
+ * weight is a number of 3 or 4 digits before the size.
+ */
+export const fontPieces = (
+  value: string
+): { at: number; property: string; text: string }[] => {
+  const words = [...uncommented(value).matchAll(FONT_WORD)].map(match => ({
+    at: match.index,
+    text: match[0],
+  }));
+  const slash = words.findIndex(word => word.text === '/');
+  const size =
+    slash > 0 ? slash - 1 : words.findIndex(word => FONT_SIZE.test(word.text));
+
+  if (size === -1) return [];
+
+  const weight = words
+    .slice(0, size)
+    .findIndex(word => /^\d{3,4}$/.test(word.text));
+  const line = slash > 0 ? words[slash + 1] : undefined;
+
+  return [
+    ...(weight === -1 ? [] : [{ ...words[weight], property: 'font-weight' }]),
+    { ...words[size], property: 'font-size' },
+    ...(line === undefined ? [] : [{ ...line, property: 'line-height' }]),
+  ];
 };
 
 /** The properties that set a space: the `space` rules of `RULES`, and `outline-offset`. */

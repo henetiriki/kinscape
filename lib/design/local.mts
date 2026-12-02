@@ -2,9 +2,10 @@
 
 import type { LiteralProblem, LocalValue } from '#ks/lib/design/types.ts';
 
-import { declarations, isSpacing } from '#ks/lib/design/groups.mts';
+import { declarations, fontPieces, isSpacing } from '#ks/lib/design/groups.mts';
 import {
   formText,
+  isEm,
   isListedFor,
   lengthsOf,
   listedReasons,
@@ -35,13 +36,13 @@ export const localValues = (css: string): LocalValue[] =>
 
 type Declaration = ReturnType<typeof declarations>[number];
 
-/** The property that reads `name` in a declaration: a `font` shorthand reads it as a size, or as the line after the `/`. */
+/** The property that reads `name` in a declaration: a `font` shorthand reads it as its weight, size or line. */
 const readerOf = (property: string, value: string, name: string): string =>
   property !== 'font'
     ? property
-    : new RegExp(`/\\s*var\\(${name}(?![\\w-])`).test(value)
-      ? 'line-height'
-      : 'font-size';
+    : (fontPieces(value).find(piece =>
+        new RegExp(`var\\(${name}(?![\\w-])`).test(piece.text)
+      )?.property ?? 'font-size');
 
 /**
  * The properties that read `name` and are outside `reads`. A custom property that reads it is
@@ -69,8 +70,6 @@ const strayReaders = (
       return strayReaders(property, reads, all, seen);
     });
 
-const EM = /^-?[\d.]+em$/;
-
 /** The local values that a property outside the row of the reason reads, or that are off its form. */
 const reasonProblems = (css: string): LiteralProblem[] => {
   const all = declarations(css);
@@ -92,7 +91,7 @@ const reasonProblems = (css: string): LiteralProblem[] => {
     }
 
     // An em length holds in any property.
-    if (row.em && lengthsOf(value).every(length => EM.test(length))) return [];
+    if (row.em && lengthsOf(value).every(isEm)) return [];
 
     const stray = [
       ...new Set(strayReaders(name, row.reads, all, new Set([name]))),

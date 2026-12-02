@@ -69,12 +69,12 @@ describe('spacingTokenProblems', () => {
     ).toEqual([]);
   });
 
-  it('fails a 2px nudge', () => {
+  it('passes a 2px nudge, whose form the typed check reads', () => {
     expect(
       spacingTokenProblems({
         motion: { 'press-offset': px(2, 'A nudge: no space step fits.') },
       })
-    ).toHaveLength(1);
+    ).toEqual([]);
   });
 
   it('fails a 1px token with no nudge note', () => {

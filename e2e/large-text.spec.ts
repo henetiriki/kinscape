@@ -10,7 +10,7 @@ import { authStateFor, parseConfig } from '@ks/lib/design/check.mts';
 import { SIZES, verdictFor } from '@ks/lib/design/large-text.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
 
-// NFR-05, NFR-06: each screen holds at 200% root text size, except the entries of the list.
+// NFR-05, NFR-06: each screen holds at 200% root text size.
 const root = process.cwd();
 const config = parseConfig(
   JSON.parse(readFileSync(join(root, 'design/screens.json'), 'utf8')),
@@ -21,9 +21,6 @@ const config = parseConfig(
       .map(file => file.slice(0, -'.html'.length)),
     states: Object.keys(states),
   }
-);
-const list = JSON.parse(
-  readFileSync(join(root, 'lib/design/large-text.json'), 'utf8')
 );
 
 for (const screen of wantedScreens(config.screens)) {
@@ -58,7 +55,7 @@ for (const screen of wantedScreens(config.screens)) {
           ...(await cutOffNow(page))
         );
 
-        const result = verdictFor(screen.name, size.width, problems, list);
+        const result = verdictFor(screen.name, size.width, problems);
 
         expect(result.ok, result.text).toBe(true);
       });

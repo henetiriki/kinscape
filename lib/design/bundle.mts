@@ -2,8 +2,7 @@
 
 import { dirname, resolve } from 'node:path';
 
-import type { Tree } from '#ks/design/types.ts';
-import type { Control } from '#ks/lib/design/types.ts';
+import type { Control, Tree } from '#ks/lib/design/types.ts';
 
 import { familyName, fontVariable } from '#ks/lib/design/css.mts';
 

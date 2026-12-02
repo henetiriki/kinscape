@@ -57,7 +57,7 @@ const literalsIn = (
     .map(number => hit(number.text, at(number.at)));
 };
 
-/** The problems of one `.module.css` file: a token literal, a bad local value and any `own:` comment. */
+/** The problems of one `.module.css` file: a token literal, and a bad local value. */
 export const tokenLiterals = (
   css: string,
   tokens: DtcgTree

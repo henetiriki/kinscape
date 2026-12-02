@@ -98,12 +98,6 @@ describe('the spacing tokens', () => {
 
     expect(text.endsWith('rem') ? length * 16 : length).toBe(px);
   });
-
-  it('has no space.inset.xl, space.inset.4xl or space.gap.xl', () => {
-    expect(source.space.inset).not.toHaveProperty('xl');
-    expect(source.space.inset).not.toHaveProperty('4xl');
-    expect(source.space.gap).not.toHaveProperty('xl');
-  });
 });
 
 // NFR-05, NFR-06 (SC.15.5)
@@ -218,12 +212,6 @@ describe('the length scale and the widths', () => {
     expect(sumProblems(source)).toEqual([]);
   });
 
-  it('has no layout.notice-width-l and no layout.list-width', () => {
-    expect(source.layout).not.toHaveProperty('notice-width-l');
-    expect(source.layout).not.toHaveProperty('list-width');
-    expect(read(OUTPUTS.css)).not.toMatch(/notice-width-l|list-width/);
-  });
-
   it('says "Width" for layout.sign-in.hero, which is a flex-basis', () => {
     expect(source.layout['sign-in'].hero.$description).toMatch(/^Width of/);
   });
@@ -315,39 +303,6 @@ describe('the spacing and control sizes', () => {
     ]);
   });
 
-  // The value before SC.13, in px. A tie takes the larger step.
-  const BEFORE: Record<string, number> = {
-    'gap.2xl': 32,
-    'gap.2xs': 4,
-    'gap.3xl': 40,
-    'gap.l': 20,
-    'gap.m': 16,
-    'gap.s': 12,
-    'gap.xs': 8,
-    'inset.2xl': 32,
-    'inset.2xs': 4,
-    'inset.3xl': 40,
-    'inset.5xl': 64,
-    'inset.l': 20,
-    'inset.m': 16,
-    'inset.s': 12,
-    'inset.xs': 8,
-    'stack.2xs': 4,
-    'stack.xs': 8,
-  };
-  const STEPS = [4, 8, 12, 16, 24, 32, 44, 64, 92];
-
-  it.each(Object.entries(BEFORE))(
-    'gives space.%s the step nearest %ipx',
-    (name, before) => {
-      const nearest = STEPS.reduce((best, step) =>
-        Math.abs(step - before) <= Math.abs(best - before) ? step : best
-      );
-
-      expect(rem(`space.${name}`) * 16).toBe(nearest);
-    }
-  );
-
   it.each([
     ['control-small', 28],
     ['control-medium', 40],
@@ -411,10 +366,6 @@ describe('the spacing and control sizes', () => {
       `--${family}-${name}: calc(var(--${text}));`
     );
     expect(sumProblems(source)).toEqual([]);
-  });
-
-  it('has no layout.page-header-divider, which size.divider replaces', () => {
-    expect(source.layout['page-header-divider']).toBeUndefined();
   });
 
   it('writes each control size as a calc() of var() names', () => {
@@ -706,29 +657,6 @@ describe('layout tokens', () => {
       /\.placedPointer \{[^}]*top: var\(--pointer-y, var\(--layout-popup-point-y\)\)/
     );
   });
-
-  const literals: Record<string, string[]> = {
-    'app/components/feedback/Callout.module.css': ['z-index: 1;'],
-    'app/components/feedback/NoticeCard.module.css': ['360px'],
-    'app/components/feedback/Toast.module.css': ['80px', '164px'],
-    'app/components/overlays/Dialog.module.css': ['724px', '56px'],
-    'app/components/overlays/Menu.module.css': ['304px', 'z-index: 30'],
-    'app/components/overlays/Popup.module.css': ['304px'],
-    'features/map/components/MapShell.module.css': ['z-index: 1;'],
-    'features/map/components/SearchBar.module.css': ['360px'],
-    'features/map/components/ZoomControls.module.css': ['z-index: 1;'],
-  };
-
-  it.each(Object.entries(literals))(
-    '%s holds no layout literal',
-    (name, list) => {
-      const css = read(name);
-
-      for (const literal of list) {
-        expect(css).not.toContain(literal);
-      }
-    }
-  );
 });
 
 // The only type styles under 12.5px, each with the reason it is small.

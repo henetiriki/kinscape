@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
+import { breakpointPx } from '@ks/design/tokens.generated.ts';
 import {
   clickPopup,
   coordinates,
@@ -96,9 +97,14 @@ test('switching the Pins row off hides every Pin, and on shows them again', asyn
 });
 
 const popup = (page: Page) =>
-  page.getByRole(page.viewportSize()!.width < 640 ? 'group' : 'dialog', {
-    name: 'Pin details',
-  });
+  page.getByRole(
+    page.viewportSize()!.width <= breakpointPx['phone-width']
+      ? 'group'
+      : 'dialog',
+    {
+      name: 'Pin details',
+    }
+  );
 
 // PIN-02: no request for the details before a click, then one for that Pin.
 test('a click on a Pin opens its popup, and asks for its details once', async ({

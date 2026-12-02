@@ -51,7 +51,10 @@ export const Credits = ({
   useDismiss(open, () => setOpen(false), { escape: true, outside: line });
 
   const attributions = (
-    <button onClick={onOpenAttributions} type='button'>
+    <button
+      className={styles.button}
+      onClick={onOpenAttributions}
+      type='button'>
       Attributions
     </button>
   );
@@ -70,6 +73,7 @@ export const Credits = ({
       <button
         aria-controls={cardId}
         aria-expanded={open}
+        className={styles.button}
         onClick={() => setOpen(!open)}
         type='button'>
         <Icon name='info' size='s' />

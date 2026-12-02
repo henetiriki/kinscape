@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 
 import { breakpointQuery } from '@ks/design/tokens.generated.ts';
 
-// Below 640 wide or below 500 tall is a phone (Intent 104).
+// Below `breakpoint.phone-width` wide or below `breakpoint.phone-height` tall is a phone (Intent 104).
 export const PHONE = breakpointQuery.phone;
 
 const subscribe = (notify: () => void) => {

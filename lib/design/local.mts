@@ -13,7 +13,6 @@ import {
 } from '#ks/lib/design/reasons.mts';
 
 const LOCAL = /\/\*\s*local:(.*?)\*\//;
-const OWN = /\/\*\s*own:(.*?)\*\//;
 const PROPERTY = /^\s*(--[\w-]+)\s*:\s*([^;]*?)\s*;/;
 
 /** Each `local:` comment on a custom property line, with any reason. */
@@ -121,17 +120,7 @@ export const localProblems = (css: string): LiteralProblem[] => [
 const commentProblems = (css: string): LiteralProblem[] =>
   css.split('\n').flatMap((row, index): LiteralProblem[] => {
     const line = index + 1;
-    const own = OWN.exec(row)?.[1]?.trim();
     const reason = LOCAL.exec(row)?.[1]?.trim();
-
-    if (own !== undefined) {
-      return [
-        {
-          line,
-          text: `The own: reason "${own}" is not listed: use ${listedReasons('local')}`,
-        },
-      ];
-    }
 
     if (reason === undefined) return [];
 

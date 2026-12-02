@@ -93,9 +93,6 @@ export type DtcgTransition = {
 /** A group of `design/kinscape.tokens.json`: tokens and groups, and an optional note. */
 export type DtcgTree = { [key: string]: unknown; $description?: string };
 
-/** One screen and width that fails the 200% text check on the branch (`lib/design/large-text.json`). */
-export type LargeTextEntry = { screen: string; width: number };
-
 /** The outcome of one screen and width: `text` says why it fails, and is empty when it passes. */
 export type LargeTextResult = { ok: boolean; text: string };
 
@@ -189,7 +186,6 @@ export type ScaleSettings = (
       round: number;
     }
   | { grid: number; mode: 'grid'; steps: number }
-  | { mode: 'explicit'; values: number[] }
 ) & { unit: ScaleUnit };
 
 /** A DTCG unit that a scale step has. */
@@ -209,14 +205,6 @@ export type Size = {
   local: boolean;
   property: string;
   token: boolean;
-  value: string;
-};
-
-/** A line of `off-token-sizes.json`: the size appears `count` times in the file. */
-export type SizeEntry = {
-  count: number;
-  file: string;
-  property: string;
   value: string;
 };
 
@@ -292,6 +280,9 @@ export type SystemTokens = {
   version: number;
   z: { tokens: SystemToken[] };
 };
+
+/** A tree of strings, numbers and groups. */
+export type Tree = { [key: string]: number | string | Tree };
 
 type Group =
   | 'Actions'

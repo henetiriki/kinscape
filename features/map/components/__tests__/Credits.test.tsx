@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 
 import type { Source } from '@ks/lib/domain/boundaries/types.ts';
@@ -22,6 +24,18 @@ const sources = [
   source('font', 'Polities', 'Public Sans'),
   source('lib', 'Map renderer', 'MapLibre'),
 ];
+
+// NFR-05, NFR-06
+it('has the .button rule compose the 44px hit area', () => {
+  const css = readFileSync(
+    join(import.meta.dirname, '../Credits.module.css'),
+    'utf8'
+  );
+
+  expect(/\.button \{[^}]*\}/.exec(css)![0]).toContain(
+    "composes: hitAreaFill from '@ks/app/components/foundation/hit-area.module.css'"
+  );
+});
 
 // NFR-08
 it('joins the credits of what is on screen, once each, ending in a link', () => {

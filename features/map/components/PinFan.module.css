@@ -46,10 +46,10 @@
 /* A fan Pin: a 44px target. The margin puts its centre on the Place, and `left` and `top` move it to its spot. */
 .pin {
   --disc: 36px; /* local: shape */
-  --disc-hover: 40px; /* local: shape */
-  --disc-pressed: 32px; /* local: shape */
+  --disc-hover: calc(var(--disc) + var(--space-inset-2xs));
+  --disc-pressed: calc(var(--disc) - var(--space-inset-2xs));
   --glyph: calc(var(--map-pin-size) * 1px);
-  --halo-pressed: 44px; /* local: shape */
+  --halo-pressed: var(--size-touch);
   align-items: center;
   background: transparent;
   border: 0;

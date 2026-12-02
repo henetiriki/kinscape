@@ -143,7 +143,7 @@ test('closes the Person list when the panel body scrolls', async ({ page }) => {
 
 // NFR-05
 test('shows no button and no panel on a phone', async ({ page }) => {
-  await page.setViewportSize({ height: 844, width: 390 });
+  await page.setViewportSize({ height: 844, width: 392 });
   await page.goto('/');
   await page.waitForFunction(() => 'kinscapeMap' in window);
   await expect(addButton(page)).toHaveCount(0);

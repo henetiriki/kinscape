@@ -18,7 +18,7 @@
 .grabber {
   composes: hitAreaFill from '@ks/app/components/foundation/hit-area.module.css';
   --grabber-height: calc(var(--size-handle-height) + 2 * var(--space-inset-xs));
-  --grabber-width: 64px; /* local: shape */
+  --grabber-width: calc(var(--size-handle) + 2 * var(--space-inset-xs));
   align-items: center;
   align-self: center;
   background: none;

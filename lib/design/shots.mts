@@ -16,7 +16,7 @@ export const shotFor = (name: string): Shot => {
       fullPage: name === PHONE_BOARD,
       height: 844,
       scale: 2,
-      width: 390,
+      width: 392,
     };
   }
 

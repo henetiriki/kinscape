@@ -10,7 +10,7 @@ import { GALLERY, OUTPUT } from '@ks/lib/design/cards.mts';
 test('each line of a wrapped small link has a 44px hit area', async ({
   page,
 }) => {
-  await page.setViewportSize({ height: 900, width: 390 });
+  await page.setViewportSize({ height: 900, width: 392 });
   await page.goto(
     pathToFileURL(join(process.cwd(), OUTPUT, GALLERY, 'TextLink.html')).href
   );

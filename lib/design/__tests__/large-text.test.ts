@@ -15,7 +15,7 @@ const list = JSON.parse(
 ) as LargeTextEntry[];
 
 const WIDTHS = SIZES.map(({ width }) => width);
-const entries: LargeTextEntry[] = [{ screen: 'people-list', width: 390 }];
+const entries: LargeTextEntry[] = [{ screen: 'people-list', width: 392 }];
 
 // NFR-05, NFR-06
 describe('verdictFor', () => {
@@ -29,11 +29,11 @@ describe('verdictFor', () => {
   });
 
   it('fails an entry with no problems, and names the entry', () => {
-    const result = verdictFor('people-list', 390, [], entries);
+    const result = verdictFor('people-list', 392, [], entries);
 
     expect(result.ok).toBe(false);
     expect(result.text).toBe(
-      'people-list at 390px passes at 200% text: remove its entry from lib/design/large-text.json'
+      'people-list at 392px passes at 200% text: remove its entry from lib/design/large-text.json'
     );
   });
 
@@ -45,7 +45,7 @@ describe('verdictFor', () => {
   });
 
   it('passes a listed screen that still fails', () => {
-    expect(verdictFor('people-list', 390, ['a'], entries)).toEqual({
+    expect(verdictFor('people-list', 392, ['a'], entries)).toEqual({
       ok: true,
       text: '',
     });
@@ -60,8 +60,8 @@ describe('listProblems', () => {
 
   it('names an entry with an unknown screen', () => {
     expect(
-      listProblems([{ screen: 'nope', width: 390 }], ['people-list'], WIDTHS)
-    ).toEqual(['nope at 390px: the screen is not in design/screens.json']);
+      listProblems([{ screen: 'nope', width: 392 }], ['people-list'], WIDTHS)
+    ).toEqual(['nope at 392px: the screen is not in design/screens.json']);
   });
 
   it('names an entry with an unknown width', () => {
@@ -71,13 +71,13 @@ describe('listProblems', () => {
         ['people-list'],
         WIDTHS
       )
-    ).toEqual(['people-list at 500px: the width is not 1440 or 390']);
+    ).toEqual(['people-list at 500px: the width is not 1440 or 392']);
   });
 
   it('names a second copy of an entry', () => {
     expect(
       listProblems([...entries, ...entries], ['people-list'], WIDTHS)
-    ).toEqual(['people-list at 390px: the list holds it twice']);
+    ).toEqual(['people-list at 392px: the list holds it twice']);
   });
 });
 

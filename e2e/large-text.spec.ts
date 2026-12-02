@@ -41,7 +41,7 @@ for (const screen of wantedScreens(config.screens)) {
 
         await openScreen(page, screen, size);
 
-        // A step that cannot run at this size, for example a desktop click at 390px, fails fast
+        // A step that cannot run at this size, for example a desktop click at 392px, fails fast
         // and leaves time for the checks below.
         page.setDefaultTimeout(10_000);
 

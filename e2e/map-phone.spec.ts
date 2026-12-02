@@ -29,8 +29,8 @@ const typeDate = async (page: Page, text: string) => {
   await field(page).press('Enter');
 };
 
-test.describe('phone, 390 × 844', () => {
-  test.use({ viewport: { height: 844, width: 390 } });
+test.describe('phone, 392 × 844', () => {
+  test.use({ viewport: { height: 844, width: 392 } });
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -79,7 +79,7 @@ test.describe('phone, 390 × 844', () => {
     );
 
     expect([layers.width, layers.height]).toEqual([48, 48]);
-    expect(layers.x + layers.width).toBeLessThanOrEqual(390 - 16 + 1);
+    expect(layers.x + layers.width).toBeLessThanOrEqual(392 - 16 + 1);
     expect(layers.x).toBeGreaterThan(195);
     await expect(page.getByRole('radiogroup')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Zoom in' })).toHaveCount(0);
@@ -205,7 +205,7 @@ test.describe('phone, 390 × 844', () => {
     const sheetBox = await box(sheet(page));
 
     expect(calloutBox.x).toBeGreaterThanOrEqual(0);
-    expect(calloutBox.x + calloutBox.width).toBeLessThanOrEqual(390);
+    expect(calloutBox.x + calloutBox.width).toBeLessThanOrEqual(392);
     expect(calloutBox.y + calloutBox.height).toBeCloseTo(sheetBox.y - 12, 0);
     await page.getByRole('button', { name: 'Go to 1901-02-28' }).click();
     await expect(field(page)).toHaveValue('1901');
@@ -253,8 +253,8 @@ test.describe('phone, 390 × 844', () => {
   });
 });
 
-test.describe('short phone, 390 × 400', () => {
-  test.use({ viewport: { height: 400, width: 390 } });
+test.describe('short phone, 392 × 400', () => {
+  test.use({ viewport: { height: 400, width: 392 } });
 
   // NFR-05
   test('uses the phone form', async ({ page }) => {

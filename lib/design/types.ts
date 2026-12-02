@@ -123,6 +123,21 @@ export type Prop = {
   type: string;
 };
 
+/** One reason that lets a size stay off the scales (SC.15.6). */
+export type Reason = {
+  /** Whether an em length passes in any property. */
+  em: boolean;
+  /** `grid`: px on the 4px grid. `one`: 1px. `any`: any value. */
+  form: 'any' | 'grid' | 'one';
+  /** The label that starts the `$description` of a typed token. */
+  label?: string;
+  name: string;
+  /** Where the reason holds. */
+  places: ('board' | 'local' | 'token')[];
+  /** True if a size in `property` passes under this reason. */
+  reads: (property: string) => boolean;
+};
+
 export type Result = {
   differing: number;
   name: string;

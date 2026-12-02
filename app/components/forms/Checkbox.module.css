@@ -24,15 +24,14 @@
 }
 
 .tick {
-  --tick: 14px; /* local: shape */
   color: var(--white);
   grid-area: 1 / 1;
-  height: var(--tick);
+  height: var(--size-icon-s);
   place-self: center;
   pointer-events: none;
   /* The positioned `.checkbox` paints over an unpositioned sibling in the same cell. */
   position: relative;
-  width: var(--tick);
+  width: var(--size-icon-s);
 }
 
 .checkbox:not(:checked) + .tick {

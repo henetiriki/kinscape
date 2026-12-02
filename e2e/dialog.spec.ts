@@ -94,7 +94,7 @@ test.describe('on a desktop', () => {
 });
 
 test.describe('on a phone', () => {
-  test.use({ viewport: { height: 844, width: 390 } });
+  test.use({ viewport: { height: 844, width: 392 } });
 
   test('is a bottom sheet with a list, and Close stays in view after scrolling', async ({
     page,
@@ -105,7 +105,7 @@ test.describe('on a phone', () => {
 
     await expect(panel).toHaveAttribute('data-form', 'sheet');
     expect(Math.round(box.y + box.height)).toBe(844);
-    expect(Math.round(box.width)).toBe(390);
+    expect(Math.round(box.width)).toBe(392);
     await expect(dialog.getByRole('list')).toBeVisible();
     await expect(dialog.getByRole('table')).toBeHidden();
     await expect(dialog.locator('[data-form] > span').first()).toBeVisible();

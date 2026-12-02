@@ -221,28 +221,15 @@ describe('a form that the test skips', () => {
   });
 });
 
-describe('a local value and an own comment', () => {
-  it('fails a token literal that has an own comment', () => {
-    expect(problems(lines('  gap: 8px; /* own: pointer square */'))).toEqual([
-      { line: 2, text: expect.stringContaining('gap: 8px equals a token') },
-      {
-        line: 2,
-        text: 'The own: comment is gone: use var(--token) or a local value',
-      },
-    ]);
-  });
-
-  it('fails an own comment on an off-token size', () => {
-    expect(problems(lines('  gap: 7px; /* own: odd */'))).toEqual([
-      {
-        line: 2,
-        text: 'The own: comment is gone: use var(--token) or a local value',
-      },
-    ]);
-  });
-
+describe('a local value', () => {
   it('passes a custom property with a listed reason', () => {
-    expect(problems(lines('  --thumb: 26px; /* local: shape */'))).toEqual([]);
+    expect(problems(lines('  --thumb: 28px; /* local: shape */'))).toEqual([]);
+  });
+
+  it('fails a shape off the 4px grid', () => {
+    expect(problems(lines('  --thumb: 26px; /* local: shape */'))).toEqual([
+      { line: 2, text: expect.stringContaining('--thumb is 26px') },
+    ]);
   });
 
   it('fails a local value with no reason', () => {

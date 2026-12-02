@@ -112,7 +112,7 @@ A local session, or a subagent it starts, follows this brief for each board that
 The exporter checks each rule except the `<sc-for>` rule, which the HTML parser sets.
 
 - Write each size as `var(--token)` with a purpose name, in a `style=""` attribute or a `<style>` block.
-- Mark a one-off size with `data-own="<reason>"`: `shape`, `nudge`, `drawing` or `frame`.
+- Mark a one-off size with `data-own="<reason>"` from the Exceptions table of `topics/tokens.md`.
 - Use no CSS function that the colour check cannot read, such as `inset()`, `rect()` or `clamp()`.
 - Add no `<script>` except the board's own `data-dc-script` and the canvas tags. Use no `http(s)` load and no CSS escape.
 - Put no `<sc-for>` in a `<table>`, `<tbody>` or `<tr>`. The HTML parser moves it out of the table.

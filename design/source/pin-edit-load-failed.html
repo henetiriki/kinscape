@@ -7,6 +7,7 @@
 
     <style>
       body{margin:0}
+      .pin-panel{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
     </style>
     <style data-pseudo="">
       [data-pseudo="1"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 179px; translate: -50% -50%; width: 358px;}
@@ -32,7 +33,7 @@
       [data-pseudo="17"]::before{content: ""; height: 44px; position: absolute; top: 14px; left: 20px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; width: 44px; padding-inline-start: 0px; padding-inline-end: 0px;}
       [data-pseudo="18"]::before{content: ""; height: 44px; position: absolute; top: 14px; left: 20px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; width: 44px; padding-inline-start: 0px; padding-inline-end: 0px;}
       [data-pseudo="19"]::-webkit-slider-runnable-track{height: 28px; background-image: none; background-position-x: 0px; background-position-y: 0px; background-size: auto; background-repeat: repeat; background-attachment: scroll; background-origin: padding-box; background-clip: border-box; background-color: transparent;}
-      [data-pseudo="19"]::-webkit-slider-thumb{appearance: none; background-image: none; background-position-x: 0%; background-position-y: 0%; background-size: auto; background-repeat: repeat; background-attachment: scroll; background-origin: padding-box; background-clip: border-box; background-color: rgb(38, 79, 41); border-top-color: rgb(255, 255, 255); border-top-style: solid; border-top-width: 4px; border-right-color: rgb(255, 255, 255); border-right-style: solid; border-right-width: 4px; border-bottom-color: rgb(255, 255, 255); border-bottom-style: solid; border-bottom-width: 4px; border-left-color: rgb(255, 255, 255); border-left-style: solid; border-left-width: 4px; border-image-source: none; border-image-slice: 100%; border-image-width: 1; border-image-outset: 0; border-image-repeat: stretch; box-shadow: rgb(38, 79, 41) 0px 0px 0px 1px, rgba(24, 33, 27, 0.3) 0px 2px 6px 0px; box-sizing: border-box; height: 26px; margin-top: 1px; width: 26px; border-top-left-radius: 50%; border-top-right-radius: 50%; border-bottom-right-radius: 50%; border-bottom-left-radius: 50%;}
+      [data-pseudo="19"]::-webkit-slider-thumb{appearance: none; background-image: none; background-position-x: 0%; background-position-y: 0%; background-size: auto; background-repeat: repeat; background-attachment: scroll; background-origin: padding-box; background-clip: border-box; background-color: rgb(38, 79, 41); border-top-color: rgb(255, 255, 255); border-top-style: solid; border-top-width: 2px; border-right-color: rgb(255, 255, 255); border-right-style: solid; border-right-width: 2px; border-bottom-color: rgb(255, 255, 255); border-bottom-style: solid; border-bottom-width: 2px; border-left-color: rgb(255, 255, 255); border-left-style: solid; border-left-width: 2px; border-image-source: none; border-image-slice: 100%; border-image-width: 1; border-image-outset: 0; border-image-repeat: stretch; box-shadow: rgb(38, 79, 41) 0px 0px 0px 1px, rgba(24, 33, 27, 0.3) 0px 2px 6px 0px; box-sizing: border-box; height: 28px; margin-top: 0px; width: 28px; border-top-left-radius: 50%; border-top-right-radius: 50%; border-bottom-right-radius: 50%; border-bottom-left-radius: 50%;}
       [data-pseudo="20"]::before{content: ""; height: 44px; position: absolute; top: 13px; left: 28px; translate: -50% -50%; width: 56px;}
       [data-pseudo="21"]::before{content: ""; height: 44px; position: absolute; top: 13px; left: 28px; translate: -50% -50%; width: 56px;}
       [data-pseudo="22"]::before{content: ""; height: 44px; position: absolute; top: 13px; left: 28px; translate: -50% -50%; width: 56px;}
@@ -442,12 +443,11 @@
           data-testid="panel-slot"
           style="z-index: 1; position: absolute; inset: 88px 1112px 24px 24px; width: 304px; flex-direction: column; display: flex;">
           <div
-            class="_raised_1w41m_8 _base_1w41m_2"
+            class="_raised_1w41m_8 _base_1w41m_2 pin-panel"
             style="background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 2px 0px, rgba(24, 33, 27, 0.12) 0px 6px 20px 0px;">
             <aside
               aria-labelledby="pin-panel-title"
-              data-own="shape"
-              style="display: flex; flex-direction: column; height: 788px; overflow: hidden;">
+              style="display: flex; flex-direction: column; flex: 1 1 0%; min-height: 0px; overflow: hidden;">
               <div style="padding: 1.5rem 1.5rem 0.5rem;">
                 <h2
                   class="_h2_v504w_21"
@@ -535,10 +535,10 @@
               class="_row_xx0k0_14"
               style="align-items: flow-start; gap: 16px; z-index: 1; display: flex; position: relative;">
               <div
-                class="_wrap_yt2od_1"
+                class="_wrap_1f4lk_1"
                 style="gap: 12px; flex-direction: column; display: flex;">
                 <div
-                  class="_row_yt2od_7"
+                  class="_row_1f4lk_7"
                   style="align-items: center; gap: 4px; display: flex; position: relative;">
                   <button
                     aria-label="Back"
@@ -561,7 +561,7 @@
                     </svg>
                   </button>
                   <span
-                    class="_anchor_yt2od_15"
+                    class="_anchor_1f4lk_15"
                     data-testid="date-anchor"
                     style="position: relative;">
                     <div
@@ -646,17 +646,17 @@
                 </label>
               </div>
               <span
-                class="_note_1rqsu_1"
+                class="_note_muazq_1"
                 style="--hatch-fill: #e3d2b2; --hatch-line: rgba(139, 74, 28, 0.34); color: rgb(46, 58, 51); font-size: 13px; align-items: center; gap: 8px; line-height: 20px; display: flex;">
                 <span
                   aria-hidden="true"
-                  class="_swatch_1rqsu_10"
-                  style="background: repeating-linear-gradient(45deg, rgba(139, 74, 28, 0.34) 0px, rgba(139, 74, 28, 0.34) 3px, rgb(227, 210, 178) 3px, rgb(227, 210, 178) 9px); border: 1px solid rgb(46, 58, 51); border-radius: 2px; box-sizing: border-box; height: 14px; width: 18px; flex: 0 0 auto;"></span>
+                  class="_swatch_muazq_10"
+                  style="background: repeating-linear-gradient(45deg, rgba(139, 74, 28, 0.34) 0px, rgba(139, 74, 28, 0.34) 3px, rgb(227, 210, 178) 3px, rgb(227, 210, 178) 9px); border: 1px solid rgb(46, 58, 51); border-radius: 4px; box-sizing: border-box; height: 16px; width: 32px; flex: 0 0 auto;"></span>
                 2 contested claims on this date
               </span>
               <span
                 class="_play_xx0k0_23"
-                style="align-items: center; gap: 12px; margin-left: 36px; display: flex;">
+                style="align-items: center; gap: 12px; margin-left: 22px; display: flex;">
                 <button
                   aria-label="Play through time"
                   class="_btn_1pahb_1 _ring_17j5c_3 _hitAreaBordered_jlw0r_10 _btnPrimary_1pahb_68 _hitAreaFill_jlw0r_11"
@@ -731,104 +731,104 @@
               </span>
             </div>
             <div
-              class="_slider_11zng_2"
+              class="_slider_1i22c_2"
               style="--hatch-fill: #e3d2b2; --hatch-line: rgba(139, 74, 28, 0.34); height: 40px; position: relative;">
               <div
                 aria-hidden="true"
-                class="_marks_11zng_14"
+                class="_marks_1i22c_9"
                 style="pointer-events: none; position: absolute; inset: 0px;">
                 <span
-                  class="_track_11zng_20"
+                  class="_track_1i22c_15"
                   style="background: rgb(214, 218, 210); border-radius: 999px; height: 4px; left: 0px; right: 0px; top: 12px; position: absolute;"></span>
                 <span
-                  class="_contested_11zng_30"
+                  class="_contested_1i22c_25"
                   data-from="1900"
                   data-testid="contested-span"
                   data-to="1901"
-                  style="--f: 0.6631016042780749; --g: 0.6684491978609626; background: repeating-linear-gradient(45deg, rgba(139, 74, 28, 0.34) 0px, rgba(139, 74, 28, 0.34) 2px, transparent 2px, transparent 4px); border-radius: 2px; height: 12px; left: 669.469px; top: 8px; width: 5.28125px; position: absolute;"></span>
+                  style="--f: 0.6631016042780749; --g: 0.6684491978609626; background: repeating-linear-gradient(45deg, rgba(139, 74, 28, 0.34) 0px, rgba(139, 74, 28, 0.34) 2px, transparent 2px, transparent 4px); border-radius: 4px; height: 12px; left: 669.141px; top: 8px; width: 5.28125px; position: absolute;"></span>
                 <span
-                  class="_tick_11zng_44"
+                  class="_tick_1i22c_42"
                   data-testid="slider-tick"
                   data-year="1652"
-                  style="--f: 0; background: rgb(74, 84, 76); height: 12px; left: 13px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
+                  style="--f: 0; background: rgb(74, 84, 76); height: 12px; left: 14px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
                 <span
-                  class="_tick_11zng_44"
+                  class="_tick_1i22c_42"
                   data-testid="slider-tick"
                   data-year="1806"
-                  style="--f: 0.4117647058823529; background: rgb(74, 84, 76); height: 12px; left: 420.641px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
+                  style="--f: 0.4117647058823529; background: rgb(74, 84, 76); height: 12px; left: 420.812px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
                 <span
-                  class="_tick_11zng_44"
+                  class="_tick_1i22c_42"
                   data-testid="slider-tick"
                   data-year="1854"
-                  style="--f: 0.5401069518716578; background: rgb(74, 84, 76); height: 12px; left: 547.703px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
+                  style="--f: 0.5401069518716578; background: rgb(74, 84, 76); height: 12px; left: 547.625px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
                 <span
-                  class="_tick_11zng_44"
+                  class="_tick_1i22c_42"
                   data-testid="slider-tick"
                   data-year="1880"
-                  style="--f: 0.6096256684491979; background: rgb(74, 84, 76); height: 12px; left: 616.516px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
+                  style="--f: 0.6096256684491979; background: rgb(74, 84, 76); height: 12px; left: 616.297px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
                 <span
-                  class="_tick_11zng_44"
+                  class="_tick_1i22c_42"
                   data-testid="slider-tick"
                   data-year="1902"
-                  style="--f: 0.6684491978609626; background: rgb(74, 84, 76); height: 12px; left: 674.75px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
+                  style="--f: 0.6684491978609626; background: rgb(74, 84, 76); height: 12px; left: 674.422px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
                 <span
-                  class="_tick_11zng_44"
+                  class="_tick_1i22c_42"
                   data-testid="slider-tick"
                   data-year="1910"
-                  style="--f: 0.6898395721925134; background: rgb(74, 84, 76); height: 12px; left: 695.938px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
+                  style="--f: 0.6898395721925134; background: rgb(74, 84, 76); height: 12px; left: 695.547px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
                 <span
-                  class="_tick_11zng_44"
+                  class="_tick_1i22c_42"
                   data-testid="slider-tick"
                   data-year="1976"
-                  style="--f: 0.8663101604278075; background: rgb(74, 84, 76); height: 12px; left: 870.641px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
+                  style="--f: 0.8663101604278075; background: rgb(74, 84, 76); height: 12px; left: 869.906px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
                 <span
-                  class="_tick_11zng_44"
+                  class="_tick_1i22c_42"
                   data-testid="slider-tick"
                   data-year="1994"
-                  style="--f: 0.9144385026737968; background: rgb(74, 84, 76); height: 12px; left: 918.281px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
+                  style="--f: 0.9144385026737968; background: rgb(74, 84, 76); height: 12px; left: 917.453px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
                 <span
-                  class="_tick_11zng_44"
+                  class="_tick_1i22c_42"
                   data-testid="slider-tick"
                   data-year="2026"
-                  style="--f: 1; background: rgb(74, 84, 76); height: 12px; left: 1003px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
+                  style="--f: 1; background: rgb(74, 84, 76); height: 12px; left: 1002px; top: 8px; width: 2px; position: absolute; translate: -50%;"></span>
                 <span
-                  class="_years_11zng_54"
+                  class="_years_1i22c_55"
                   style='color: rgb(74, 84, 76); font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; inset: 24px 0px 16px; line-height: 20px; position: absolute;'>
                   <span
-                    class="_first_11zng_70"
+                    class="_first_1i22c_74"
                     style="left: 0px; position: absolute; translate: none;">
                     1652
                   </span>
                   <span
-                    style="--f: 0.12834224598930483; left: 140.047px; position: absolute; translate: -50%;">
+                    style="--f: 0.12834224598930483; left: 140.797px; position: absolute; translate: -50%;">
                     1700
                   </span>
                   <span
-                    style="--f: 0.2620320855614973; left: 272.406px; position: absolute; translate: -50%;">
+                    style="--f: 0.2620320855614973; left: 272.875px; position: absolute; translate: -50%;">
                     1750
                   </span>
                   <span
-                    style="--f: 0.39572192513368987; left: 404.75px; position: absolute; translate: -50%;">
+                    style="--f: 0.39572192513368987; left: 404.969px; position: absolute; translate: -50%;">
                     1800
                   </span>
                   <span
-                    style="--f: 0.5294117647058824; left: 537.109px; position: absolute; translate: -50%;">
+                    style="--f: 0.5294117647058824; left: 537.047px; position: absolute; translate: -50%;">
                     1850
                   </span>
                   <span
-                    style="--f: 0.6631016042780749; left: 669.469px; position: absolute; translate: -50%;">
+                    style="--f: 0.6631016042780749; left: 669.141px; position: absolute; translate: -50%;">
                     1900
                   </span>
                   <span
-                    style="--f: 0.7967914438502673; left: 801.812px; position: absolute; translate: -50%;">
+                    style="--f: 0.7967914438502673; left: 801.219px; position: absolute; translate: -50%;">
                     1950
                   </span>
                   <span
-                    style="--f: 0.93048128342246; left: 934.172px; position: absolute; translate: -50%;">
+                    style="--f: 0.93048128342246; left: 933.312px; position: absolute; translate: -50%;">
                     2000
                   </span>
                   <span
-                    class="_last_11zng_71"
+                    class="_last_1i22c_75"
                     style="left: 976px; position: absolute; translate: none; right: 0px;">
                     Today
                   </span>

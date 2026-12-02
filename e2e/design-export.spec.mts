@@ -179,7 +179,7 @@ test('exports a board that mounts the DateDock with contested claims and epochs'
   expect(snapshot).toContain('rgba(139, 74, 28, 0.34)');
   // The slider thumb is a pseudo-element: its rule stays as CSS, with the brand colour written out.
   expect(snapshot).toMatch(
-    /\[data-pseudo="\d+"\]::-webkit-slider-thumb\{[^}]*background-color: rgb\(38, 79, 41\);[^}]*height: 26px;/
+    /\[data-pseudo="\d+"\]::-webkit-slider-thumb\{[^}]*background-color: rgb\(38, 79, 41\);[^}]*height: 28px;/
   );
 });
 

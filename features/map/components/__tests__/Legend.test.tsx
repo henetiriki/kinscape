@@ -49,6 +49,32 @@ it('draws each Event glyph before its name, with no glyph character', () => {
   expect(container.textContent).not.toMatch(/[*▪∞†]|\uFE0E/);
 });
 
+// NFR-06
+it('draws each line across its box and each pin at the middle of it, so both fill the box at 200% text', () => {
+  const { container } = render(<Legend />);
+  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the swatch SVG elements have no role or text to query
+  const lines = [...container.querySelectorAll('line')];
+  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the swatch SVG elements have no role or text to query
+  const circles = [...container.querySelectorAll('circle')];
+
+  expect(
+    lines.map(line =>
+      ['x1', 'x2', 'y1', 'y2'].map(name => line.getAttribute(name))
+    )
+  ).toEqual([
+    ['3%', '97%', '50%', '50%'],
+    ['3%', '97%', '50%', '50%'],
+  ]);
+  expect(circles.map(circle => circle.getAttribute('cx'))).toEqual([
+    '50%',
+    '50%',
+  ]);
+  expect(circles.map(circle => circle.getAttribute('cy'))).toEqual([
+    '50%',
+    '50%',
+  ]);
+});
+
 it('hides every swatch from assistive tech', () => {
   const { container } = render(<Legend />);
   const svgs = screen.getAllByRole('img', { hidden: true });

@@ -195,7 +195,7 @@ test('a saved Pin sits on the clicked point', async ({ page }) => {
 
 // NFR-05
 test.describe('on a phone', () => {
-  test.use({ hasTouch: true, viewport: { height: 844, width: 390 } });
+  test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
 
   test('a tap on empty map opens nothing', async ({ page }) => {
     await page.goto('/');

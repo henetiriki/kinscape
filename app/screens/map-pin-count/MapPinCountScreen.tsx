@@ -7,6 +7,8 @@ import { AtPoint, FARM, MapFrame } from '@ks/app/screens/map-frame';
 import { map } from '@ks/design/tokens.generated.ts';
 import { CountMarker } from '@ks/features/map/components/CountMarker';
 
+import styles from '@ks/app/screens/map-pin-count/MapPinCountScreen.module.css';
+
 /** The looks of the board's card, by caption. */
 const LOOKS: [string, { selected?: boolean; state?: ControlState }][] = [
   ['Default', {}],
@@ -29,6 +31,7 @@ export const MapPinCountScreen = () => (
         </AtPoint>
         <section
           aria-label='Count marker looks'
+          className={styles.card}
           style={{
             background: 'var(--surface)',
             borderRadius: 'var(--radius-panel)',
@@ -41,7 +44,6 @@ export const MapPinCountScreen = () => (
             padding: 'var(--space-inset-m)',
             position: 'absolute',
             top: 'var(--layout-furniture-top)',
-            width: 400,
           }}>
           <Text variant='overline'>Count marker looks</Text>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -55,14 +57,13 @@ export const MapPinCountScreen = () => (
                   gap: 'var(--space-gap-2xs)',
                 }}>
                 <span
+                  className={styles.tile}
                   style={{
                     alignItems: 'center',
                     background: map.land,
                     borderRadius: 'var(--radius-control)',
                     display: 'flex',
-                    height: 64,
                     justifyContent: 'center',
-                    width: 64,
                   }}>
                   <CountMarker count={3} {...look} />
                 </span>

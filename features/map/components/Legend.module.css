@@ -23,17 +23,15 @@
 }
 
 .stroke {
-  --box-height: 12px; /* local: drawing */
-  --box-width: 32px; /* local: drawing */
+  --box-height: 12px; /* local: shape */
   height: var(--box-height);
-  width: var(--box-width);
+  width: var(--size-swatch-wide);
 }
 
 .pinBox {
-  --box-height: 24px; /* local: drawing */
-  --box-width: 32px; /* local: drawing */
+  --box-height: 24px; /* local: shape */
   height: var(--box-height);
-  width: var(--box-width);
+  width: var(--size-swatch-wide);
 }
 
 .line {
@@ -46,8 +44,6 @@
 }
 
 .hatch {
-  --swatch-height: 16px; /* local: shape */
-  --swatch-width: 32px; /* local: shape */
   background: repeating-linear-gradient(
     45deg,
     var(--legend-hatch) 0 calc(var(--map-hatch-stripe) * 1px),
@@ -58,8 +54,8 @@
   border-radius: var(--radius-small);
   box-sizing: border-box;
   flex: none;
-  height: var(--swatch-height);
-  width: var(--swatch-width);
+  height: var(--size-swatch);
+  width: var(--size-swatch-wide);
 }
 
 .halo {

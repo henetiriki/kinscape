@@ -849,7 +849,8 @@ export type DateDockProps = Parameters<typeof DateDock>[0];
 
 /**
  * "Reading the map": how borders, contested claims, uncertain dates and Event types are drawn. The
- * swatches are decoration. `rows` lists the rows to draw, and the default is all of them. The live
+ * swatches are decoration. A line and a pin take percentages of their box, so they fill it when it
+ * grows with the text. `rows` lists the rows to draw, and the default is all of them. The live
  * map lists only the marks it draws.
  */
 export declare const Legend: ({ rows, }: {

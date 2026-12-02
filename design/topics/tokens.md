@@ -13,11 +13,11 @@ paths:
 
 `design/kinscape.tokens.json` holds the values (DTCG 2025.10).
 
-A value can refer to another with `{group.name}`. A `$description` holds the usage note.
+A value can refer to another with `{group.name}`.
 
 ## The CSS
 
-`npm run tokens` runs Style Dictionary (`lib/design/style-dictionary.mts`). It writes `app/tokens.css` and `design/tokens.generated.ts`. Edit neither. `design.test.ts` fails if one is stale or the source breaks DTCG.
+`npm run tokens` runs Style Dictionary (`lib/design/style-dictionary.mts`). It writes `app/tokens.css` and `design/tokens.generated.ts`. `design.test.ts` fails if one is stale or the source breaks DTCG.
 
 ## Scales
 
@@ -30,7 +30,7 @@ The settings of a group are in `$extensions.kinscape`: `mode`, `unit` and these 
 - **explicit:** `values`.
 - **derived:** `from` (a step group), `ratio`, `round`.
 
-A step name is a 100-based number. Widths and heights over 92px take `length` steps.
+Widths and heights over 92px take `length` steps.
 
 A role takes a breakpoint step in `$extensions.kinscape.breakpoints.<name>`. `npm run tokens` writes a marked `@media` block.
 
@@ -48,7 +48,7 @@ The property sets the spacing role:
 
 The suffix names the step: `2xs` (4px) to `5xl` (64px).
 
-If no name fits, make the size a [local value](#the-size-check). Only a `layout` token can hold a size of one use. A spacing token is a token of `size`, `layout`, `focus` or `motion` whose last key ends in a spacing word (`lib/design/spacing.mts`). It refers to a token or holds a sum, or it is a 1px nudge. A typed px `size` or `layout` token needs a `$description` that starts "A nudge:", "A shape:", "A drawing:" or "A floor:".
+If no name fits, make the size a [local value](#the-size-check). Only a `layout` token can hold a size of one use. A spacing token is a token of `size`, `layout`, `focus` or `motion` whose last key ends in a spacing word (`lib/design/spacing.mts`). It refers to a token or holds a sum, or it is a 1px nudge. A typed px `size` or `layout` token follows [Exceptions](#exceptions).
 
 ## Units
 
@@ -97,12 +97,13 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 
 ## The checks
 
-- `literals.test.ts` fails on a `.module.css` literal that equals a token of its group, a bad local value or an `own:` comment.
+- `literals.test.ts` fails on a `.module.css` literal that equals a token of its group, or a bad local value.
 - `sizes.test.ts` fails on an off-token size.
 
 ## The size check
 
-`lib/design/sizes.mts` reads each size of every property in each `.module.css` file and in `app/globals.css`. It also reads each `style` literal and each JSX size prop and timer delay of a `.tsx` file outside tests. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`. It is also a length in `@media` or in a custom property.
+`lib/design/sizes.mts` reads each size of every property in each `.module.css` file and in `app/globals.css`. It also reads each `style` literal and each JSX size prop and timer delay of a `.tsx` file outside tests. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`.
+
 A size passes in these cases:
 
 - It is one of these:
@@ -115,15 +116,27 @@ A size passes in these cases:
 - Its line is a local value with a listed reason.
 - It is on `lib/design/off-token-sizes.json`.
 
-A JSX size prop is `size`, `iconSize`, `width`, `height` or `widths`, on a component or an outer `<svg>`. It fails on a number, or on a `const` of numbers that its name refers to. A caller names a step: `size='m'`. A drawing size is a CSS `drawing` local value.
+A JSX size prop is `size`, `iconSize`, `width`, `height` or `widths`, on a component or an outer `<svg>`. It fails on a number, or on a `const` of numbers that its name refers to.
 
-A local value is a custom property with `/* local: <reason> */`. The reason is `shape`, `nudge` (1px), `drawing` or `frame` (the viewport of a board). Any other reason fails, and so does `own:`. A px or rem local value that only spacing properties read fails, unless it is a `nudge`. `npm run sizes` prints each local value.
+A local value is a custom property with `/* local: <reason> */`. `npm run sizes` prints each local value. The states.mts gallery values frame a preview.
 
-An entry holds a file, a property, a value and a `count`. The test fails if a count differs from the code. After a change, run `npm run sizes`.
+## Exceptions
+
+A reason passes its own properties and form. A reader outside them fails, also through a custom property. `left` and `top` hold only a point.
+
+| Reason    | Passes                                                                                                     | Typed token  |
+| --------- | ---------------------------------------------------------------------------------------------------------- | ------------ |
+| `shape`   | width, height, `min-*`, `max-*`, radius, border width, grid tracks: px on the 4px grid; em in any property | "A shape:"   |
+| `nudge`   | 1px in any property                                                                                        | "A nudge:"   |
+| `drawing` | as `shape`, any value; `stroke-width`, `letter-spacing`, font size, `--point-x`, `--point-y`               | "A drawing:" |
+| `frame`   | width, height, `min-height` of a board frame, px on the grid. Never in app code.                           | none         |
+| `floor`   | a token only                                                                                               | "A floor:"   |
+
+An entry holds a file, a property, a value and a `count`. After a change, run `npm run sizes`.
 
 ## Boards
 
-`npm run design:export` fails a board size that is not `var(--token)`. A `data-own="<reason>"` element passes its own sizes.
+`npm run design:export` fails a board size that is not `var(--token)`. A `data-own="<reason>"` element passes the sizes of [its reason](#exceptions).
 
 ## Change a value
 

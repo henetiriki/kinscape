@@ -25,52 +25,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
 
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" account="{{account}}" zoom="{{zoom}}" panel="{{panel}}" dock="{{dock}}" credits="{{credits}}" overlay="{{overlay}}" overlay-at="{{overlayAt}}"></x-import>
 
-  <sc-if value="{{v.popup}}" hint-placeholder-val="{{ true }}">
-  <div role="dialog" aria-label="Jurisdiction at this point" data-own="drawing" style="position: absolute; left: 545px; top: 250px; width: var(--layout-popup-width); background: #FFFFFF; border-radius: var(--radius-panel); box-shadow: var(--shadow-floating)">
-    <span data-own="shape" style="position: absolute; right: calc(var(--space-inset-xs) * -1); top: 106px; width: 16px; height: 16px; background: #FFFFFF; transform: rotate(45deg); border-radius: 2px"></span>
-    <div style="position: relative; padding: var(--space-inset-m); display: flex; flex-direction: column; gap: var(--space-gap-s)">
-      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-gap-xs)">
-        <div data-own="shape" style="display: flex; flex-direction: column; gap: 2px">
-          <span style="font-size: var(--type-overline-size); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: #4A544C">On this spot in 1901</span>
-          <x-import component-from-global-scope="KinScape.Text" variant="h3" as="span">Kimberley</x-import>
-          <span style="font-family: 'JetBrains Mono', monospace; font-size: var(--type-mono-caption-size); line-height: var(--type-mono-caption-line); color: #4A544C">28.738° S · 24.764° E</span>
-        </div>
-        <button type="button" aria-label="Close" style="width: var(--size-control-xs); height: var(--size-control-xs); margin: calc(var(--space-inset-xs) * -1) calc(var(--space-inset-xs) * -1) 0 0; border: 0; border-radius: var(--radius-full); background: transparent; color: #4A544C; cursor: pointer; display: flex; align-items: center; justify-content: center"><x-import component-from-global-scope="KinScape.Icon" name="close" size="s"></x-import></button>
-      </div>
-
-      <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0">
-        <li data-own="shape" style="display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: var(--space-gap-xs); padding: var(--space-inset-xs) 0; border-top: var(--border-hairline) solid #E2E5DD">
-          <span style="font-size: var(--type-overline-size); line-height: var(--type-overline-line); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: #4A544C">District</span>
-          <x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Kimberley</x-import>
-        </li>
-        <li data-own="shape" style="display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: var(--space-gap-xs); padding: var(--space-inset-xs) 0; border-top: var(--border-hairline) solid #E2E5DD">
-          <span style="font-size: var(--type-overline-size); line-height: var(--type-overline-line); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: #4A544C">Colony</span>
-          <span style="display: flex; flex-direction: column"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Cape Colony</x-import><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">Was Griqualand West until 1880</x-import></span>
-        </li>
-      </ol>
-
-      <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs); padding: var(--space-inset-s); border-radius: var(--radius-control); background: #F4F5F0">
-        <span style="font-size: var(--type-overline-size); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: #4A544C">1 pin here</span>
-        <a href="#" style="display: flex; align-items: center; gap: var(--space-gap-xs); color: #18211B; text-decoration: none; min-height: var(--layout-popup-pin-min)">
-          <span style="color: #9A3B12; font-size: var(--type-label-size)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-own="shape" style="display: inline-block; width: 1em; height: 1em; vertical-align: middle"><path d="M6.84 18.64Q4.63 18.64 3.31 17.24Q2 15.84 2 13.44V10.56Q2 8.16 3.38 6.76Q4.76 5.36 7.07 5.36Q9.03 5.36 10.27 6.44Q11.5 7.53 12.16 9.38H12.27Q12.51 8.49 13.12 7.57Q13.73 6.65 14.75 6Q15.77 5.36 17.16 5.36Q19.37 5.36 20.69 6.76Q22 8.16 22 10.56V13.44Q22 15.84 20.63 17.24Q19.26 18.64 16.93 18.64Q14.97 18.64 13.78 17.56Q12.6 16.47 11.95 14.62H11.83Q11.59 15.47 10.94 16.41Q10.29 17.35 9.28 18Q8.26 18.64 6.84 18.64ZM7.19 16.75Q8.12 16.75 8.82 16.37Q9.52 15.99 10.01 15.37Q10.5 14.76 10.81 14.06Q11.13 13.36 11.25 12.7L10.08 9.67Q9.07 7.25 7.19 7.25Q5.85 7.25 5.01 8.15Q4.18 9.06 4.18 10.56V13.44Q4.18 14.94 5.01 15.85Q5.85 16.75 7.19 16.75ZM16.81 16.75Q18.17 16.75 19 15.85Q19.82 14.94 19.82 13.44V10.56Q19.82 9.06 19 8.15Q18.17 7.25 16.81 7.25Q15.9 7.25 15.19 7.63Q14.48 8.01 13.99 8.63Q13.5 9.24 13.19 9.94Q12.87 10.64 12.75 11.3L13.92 14.33Q14.41 15.52 15.14 16.13Q15.88 16.75 16.81 16.75Z"></path></svg></span>
-          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--type-label-weight)">Marriage</span><span style="font-size: var(--type-small-size); line-height: var(--type-small-line); color: #4A544C">J. Rossouw &amp; M. du Toit</span></span>
-          <span style="font-family: 'JetBrains Mono', monospace; font-size: var(--type-mono-caption-size); line-height: var(--type-mono-caption-line); color: #2E3A33">1901-03-14</span>
-        </a>
-      </div>
-
-      <button type="button" style="align-self: flex-start; height: var(--size-control-xs); padding: 0 var(--space-inset-s); display: inline-flex; align-items: center; gap: var(--space-gap-xs); border: var(--border-hairline) solid #C9CFC5; border-radius: var(--radius-control); background: #FFFFFF; color: #18211B; font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--type-label-weight); cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>Copy chain</button>
-    </div>
-  </div>
-  </sc-if>
-
-  <sc-if value="{{v.offline}}" hint-placeholder-val="{{ false }}">
-    <div data-own="shape" style="position: absolute; left: 628px; top: var(--space-inset-l); width: 500px">
-      <x-import component-from-global-scope="KinScape.Banner" icon="cloudOff" action="Retry">Terrain didn't load. Borders and pins still work.</x-import>
-    </div>
-  </sc-if>
-
   <sc-if value="{{chrome}}" hint-placeholder-val="{{ true }}">
-  <div data-own="drawing" style="z-index: 2; position: absolute; left: var(--size-gutter); bottom: var(--layout-credits-bottom); box-sizing: border-box; width: 72px; height: 17px; padding: 0 var(--space-inset-2xs); border: var(--border-hairline) solid var(--credits); border-top: 0; background: var(--white-60); font-size: var(--type-credits-size); line-height: var(--type-credits-line); color: var(--credits); white-space: nowrap">100 km</div>
+  <div data-own="drawing" style="z-index: var(--z-furniture); position: absolute; left: var(--size-gutter); bottom: var(--layout-credits-bottom); box-sizing: border-box; width: 72px; height: calc(var(--type-credits-line) + var(--border-hairline)); padding: 0 var(--space-inset-2xs); border: var(--border-hairline) solid var(--credits); border-top: 0; background: var(--white-60); font-size: var(--type-credits-size); line-height: var(--type-credits-line); color: var(--credits); white-space: nowrap">100 km</div>
   </sc-if>
 
   <sc-if value="{{v.accountProposed}}" hint-placeholder-val="{{ false }}">
@@ -176,15 +132,27 @@ class Component extends DCLogic {
     const { drawn } = window.KinScapeBoard;
 
     const v = vals.v;
-    // The slot puts a card at its top edge. The board draws two cards lower, so they take the gap as a margin.
-    const lower = (gap, card) => h('div', { 'data-own': 'shape', style: { marginTop: gap } }, card);
     const notice = v.emptyDate
       ? h(K.NoticeCard, { actions: [{ label: 'Jump to 1898' }, { label: 'Clear filters' }], icon: 'place', title: 'No pins in 1901' }, 'Nobody in your filters is pinned to this date.')
       : v.emptyTree
-        ? lower('212px', h(K.NoticeCard, { icon: 'place', size: 'large', title: 'No pins yet' }, 'Pins show up here on the dates they were true. Until then the map works as an atlas: move the date and watch the borders change.'))
+        ? h(K.NoticeCard, { icon: 'place', size: 'large', title: 'No pins yet' }, 'Pins show up here on the dates they were true. Until then the map works as an atlas: move the date and watch the borders change.')
         : v.loading
-          ? lower('232px', h(K.NoticeCard, { progress: 45, title: 'Loading the map' }, 'Every border from 1652 to today loads once, up front, so the slider never has to wait.'))
-          : undefined;
+          ? h(K.NoticeCard, { progress: 45, title: 'Loading the map' }, 'Every border from 1652 to today loads once, up front, so the slider never has to wait.')
+          : v.offline
+            ? h(K.Banner, { action: 'Retry', icon: 'cloudOff' }, "Terrain didn't load. Borders and pins still work.")
+            : undefined;
+    // The jurisdiction popup, drawn by KinScape.PlacedPopup at the selected Pin (the ring in the map).
+    const popup = !v.popup ? null : h('div', { style: { position: 'absolute', inset: 0 } }, h(K.PlacedPopup, {
+      chain: [{ level: 'District', name: 'Kimberley' }, { detail: 'Was Griqualand West until 1880', level: 'Colony', name: 'Cape Colony' }],
+      coordinates: '28.738° S · 24.764° E',
+      onClose: () => {},
+      onCopied: () => {},
+      pins: [{ date: '1901-03-14', event: 'marriage', id: 'marriage', people: 'J. Rossouw & M. du Toit', title: 'Marriage' }],
+      place: 'Kimberley',
+      x: 863,
+      y: 364,
+      year: 1901
+    }));
 
     return {
       account: h(K.Avatar, { expanded: vals.avatarExpanded, initial: 'R' }),
@@ -204,7 +172,7 @@ class Component extends DCLogic {
         onChange: () => {},
         onPlay: () => {}
       }),
-      map: drawn(`  <svg viewBox="-289 89 1600 1000" width="1440" height="900" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="Map of South Africa on 1901: Cape Colony, Natal, Basutoland and Swaziland, with the Orange Free State and South African Republic shown as contested">
+      map: h(React.Fragment, null, drawn(`  <svg viewBox="-289 89 1600 1000" width="1440" height="900" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="Map of South Africa on 1901: Cape Colony, Natal, Basutoland and Swaziland, with the Orange Free State and South African Republic shown as contested">
     <defs>
       <clipPath id="landClip"><path d="M63 0 L89 60 L126 114 L131 147 L136 210 L150 270 L163 348 L165 369 L173 408 L194 444 L220 474 L234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 Z"></path></clipPath>
       <filter id="hillshade" x="0" y="0" width="100%" height="100%">
@@ -342,7 +310,7 @@ class Component extends DCLogic {
     <circle cx="670" cy="494" r="17" fill="none" stroke="#264F29" stroke-width="2.5" vector-effect="non-scaling-stroke"></circle>
     <circle cx="670" cy="494" r="22" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2" vector-effect="non-scaling-stroke"></circle>
     </g>
-  </svg>`),
+  </svg>`), popup),
       overlay: notice,
       overlayAt: notice ? 'top' : undefined,
       // The values are the Panel samples of lib/design/samples.mts. The board holds the state, so a click changes the picture.

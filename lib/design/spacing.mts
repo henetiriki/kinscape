@@ -2,7 +2,10 @@
 
 import type { DtcgTree } from '#ks/lib/design/types.ts';
 
-import { NUDGE, typedDimensions } from '#ks/lib/design/typed.mts';
+import { reasonFor } from '#ks/lib/design/reasons.mts';
+import { typedDimensions } from '#ks/lib/design/typed.mts';
+
+const NUDGE = reasonFor('nudge')!.label!;
 
 const GROUPS = ['size', 'layout', 'focus', 'motion'];
 

@@ -1,10 +1,9 @@
 /* The count marker of `map-pin-count`: a 32px disc in --pin with a 2px white border, on a 44px target. */
 .marker {
-  --count-line: 1; /* local: shape */
   --disc: 32px; /* local: shape */
-  --disc-hover: 36px; /* local: shape */
-  --disc-pressed: 28px; /* local: shape */
-  --halo-pressed: 40px; /* local: shape */
+  --disc-hover: calc(var(--disc) + var(--space-inset-2xs));
+  --disc-pressed: calc(var(--disc) - var(--space-inset-2xs));
+  --halo-pressed: calc(var(--disc) + 2 * var(--space-inset-2xs));
   align-items: center;
   background: transparent;
   border: 0;
@@ -31,7 +30,7 @@
   font-weight: var(--type-label-weight);
   height: var(--disc);
   justify-content: center;
-  line-height: var(--count-line);
+  line-height: var(--type-label-line);
   position: relative;
   width: var(--disc);
 }
@@ -89,10 +88,10 @@
 
 /*
  * The ring of the open Pin, drawn with the `map.selected` tokens of a single Pin's ring. The 32px
- * disc is 5px wider in radius than the 22px Pin, so the ring and its halo sit 5px further out.
+ * disc is wider than the 22px Pin, so `--gap` puts the ring and its halo that much further out.
  */
 .ring {
-  --gap: 5px; /* local: shape */
+  --gap: calc((var(--disc) - var(--map-pin-size) * 1px) / 2);
 
   border: calc(var(--map-selected-width) * 1px) solid var(--map-selected-colour);
   border-radius: 50%;

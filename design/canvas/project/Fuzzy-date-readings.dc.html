@@ -22,7 +22,7 @@
     <x-import component-from-global-scope="KinScape.Text" variant="body" as="p">Birth and death each take one line of GEDCOM-style text. Under the field, a plain reading follows the typing. A problem shows only after Enter or when focus leaves, as for the map date field.</x-import>
   </div>
 
-  <div data-own="shape" style="display: flex; gap: 72px; align-items: flex-start">
+  <div style="display: flex; gap: var(--space-gap-5xl); align-items: flex-start">
 
     <div data-own="shape" style="width: 840px; flex: none; display: flex; flex-direction: column; gap: var(--space-gap-s)">
       <table style="width: 100%; border-collapse: collapse; text-align: left">
@@ -39,42 +39,42 @@
             <tr style="border-top: var(--border-hairline) solid var(--line)">
               <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Exact date</x-import></th>
               <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">14 MAR 1850</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong data-own="shape" style="font-weight: 600; color: var(--ink)">On 14 March 1850</strong></p></td>
+              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">On 14 March 1850</strong></p></td>
             </tr>
             <tr style="border-top: var(--border-hairline) solid var(--line)">
               <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">About</x-import></th>
               <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">ABT 1850</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong data-own="shape" style="font-weight: 600; color: var(--ink)">About 1850</strong></p></td>
+              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">About 1850</strong></p></td>
             </tr>
             <tr style="border-top: var(--border-hairline) solid var(--line)">
               <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Before</x-import></th>
               <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">BEF 1850</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong data-own="shape" style="font-weight: 600; color: var(--ink)">Before 1850</strong></p></td>
+              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">Before 1850</strong></p></td>
             </tr>
             <tr style="border-top: var(--border-hairline) solid var(--line)">
               <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">After</x-import></th>
               <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">AFT 1850</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong data-own="shape" style="font-weight: 600; color: var(--ink)">After 1850</strong></p></td>
+              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">After 1850</strong></p></td>
             </tr>
             <tr style="border-top: var(--border-hairline) solid var(--line)">
               <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Between</x-import></th>
               <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">BET 1850 AND 1855</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong data-own="shape" style="font-weight: 600; color: var(--ink)">Between 1850 and 1855</strong></p></td>
+              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">Between 1850 and 1855</strong></p></td>
             </tr>
             <tr style="border-top: var(--border-hairline) solid var(--line)">
               <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Period</x-import></th>
               <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">FROM 1850 TO 1855</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong data-own="shape" style="font-weight: 600; color: var(--ink)">From 1850 to 1855</strong></p></td>
+              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">From 1850 to 1855</strong></p></td>
             </tr>
             <tr style="border-top: var(--border-hairline) solid var(--line)">
               <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Estimated</x-import></th>
               <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">EST 1850</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong data-own="shape" style="font-weight: 600; color: var(--ink)">Estimated as 1850</strong></p></td>
+              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">Estimated as 1850</strong></p></td>
             </tr>
             <tr style="border-top: var(--border-hairline) solid var(--line)">
               <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Calculated</x-import></th>
               <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">CAL 1850</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong data-own="shape" style="font-weight: 600; color: var(--ink)">Calculated as 1850</strong></p></td>
+              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">Calculated as 1850</strong></p></td>
             </tr>
           <tr><th scope="rowgroup" colspan="3" style="padding: var(--space-inset-l) 0 var(--space-inset-xs)"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Errors: one message each, shown after Enter or leaving the field</x-import></th></tr>
             <tr style="border-top: var(--border-hairline) solid var(--line)">
@@ -121,11 +121,11 @@
           <label for="fd-input" class="label" style="color: var(--ink)">Birth</label>
           <span style="position: relative; display: flex">
             <input id="fd-input" type="text" autocomplete="off" spellcheck="false" aria-invalid="{{tryIt.invalid}}" aria-describedby="fd-input-msg" value="{{tryIt.text}}" onChange="{{tryIt.onInput}}" onBlur="{{tryIt.onBlur}}" onFocus="{{tryIt.onFocus}}" onMouseEnter="{{tryIt.onEnter}}" onMouseLeave="{{tryIt.onLeave}}" onKeyDown="{{tryIt.onKey}}" data-own="shape" style="{{tryIt.style}}">
-            <sc-if value="{{tryIt.invalid}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" data-own="shape" style="position: absolute; right: var(--space-inset-s); top: 13px; display: flex; color: var(--error-border)"><x-import component-from-global-scope="KinScape.Icon" name="alert" size="m"></x-import></span></sc-if>
+            <sc-if value="{{tryIt.invalid}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; right: var(--space-inset-s); top: var(--space-inset-s); display: flex; color: var(--error-border)"><x-import component-from-global-scope="KinScape.Icon" name="alert" size="m"></x-import></span></sc-if>
           </span>
           <div id="fd-input-msg" aria-live="polite">
             <sc-if value="{{tryIt.showError}}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="KinScape.Text" variant="small" as="p" tone="error" role="alert">{{tryIt.error}}</x-import></sc-if>
-            <sc-if value="{{tryIt.showReading}}" hint-placeholder-val="{{ true }}"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong data-own="shape" style="font-weight: 600; color: var(--ink)">{{tryIt.reading}}</strong></p></sc-if>
+            <sc-if value="{{tryIt.showReading}}" hint-placeholder-val="{{ true }}"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">{{tryIt.reading}}</strong></p></sc-if>
             <sc-if value="{{tryIt.showHelp}}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="KinScape.Text" variant="small" as="p">For example 1850, ABT 1850 or BET 1850 AND 1855.</x-import></sc-if>
           </div>
         </div>

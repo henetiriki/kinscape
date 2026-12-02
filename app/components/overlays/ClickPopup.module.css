@@ -1,9 +1,8 @@
 /* The point dot: 12px in the brand colour with a surface edge, centred on the point */
 .dot {
   --dot: 12px; /* local: shape */
-  --dot-ring: 2.5px; /* local: shape */
   background: var(--brand);
-  border: var(--dot-ring) solid var(--surface);
+  border: var(--border-emphasis) solid var(--surface);
   border-radius: var(--radius-full);
   box-sizing: border-box;
   height: var(--dot);

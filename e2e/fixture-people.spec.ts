@@ -11,8 +11,8 @@ const [researcher, family] = FIXTURES;
 test.describe('the family Tree', () => {
   test.use({ storageState: fixtureStateFor(family.email) });
 
-  test.describe('phone, 390 × 844', () => {
-    test.use({ hasTouch: true, viewport: { height: 844, width: 390 } });
+  test.describe('phone, 392 × 844', () => {
+    test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
 
     // NFR-05
     test('the People page is a look-up, with the note and no add or edit control', async ({

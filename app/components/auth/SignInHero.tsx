@@ -17,6 +17,7 @@ export const HERO_VARS = {
   '--hero-halo-opacity': map['pin-halo'].opacity,
   '--hero-ink': colour.ink,
   '--hero-label-halo': map['label-halo'].colour,
+  '--hero-label-halo-width': `${map['label-halo'].width}px`,
   '--hero-land': map.land,
   '--hero-muted': map['muted-label'],
   '--hero-pin': map.pin.colour,

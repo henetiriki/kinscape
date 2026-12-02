@@ -4,9 +4,9 @@ import { shotFor } from '@ks/lib/design/shots.mts';
 
 describe('shotFor', () => {
   it.each([
-    ['map-phone', 390, 844, 2, false],
-    ['sign-in-phone-error', 390, 844, 2, false],
-    ['map-style-phone', 390, 844, 2, true],
+    ['map-phone', 392, 844, 2, false],
+    ['sign-in-phone-error', 392, 844, 2, false],
+    ['map-style-phone', 392, 844, 2, true],
     ['map-style', 1440, 900, 1, true],
     ['fuzzy-date-readings', 1440, 900, 1, true],
     ['map-desktop', 1440, 900, 1, false],

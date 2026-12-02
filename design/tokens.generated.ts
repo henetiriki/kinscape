@@ -214,7 +214,8 @@ export const space = {
     "m": "1rem",
     "l": "1.5rem",
     "2xl": "2rem",
-    "3xl": "2.75rem"
+    "3xl": "2.75rem",
+    "5xl": "4rem"
   },
   "stack": {
     "2xs": "0.25rem",
@@ -267,6 +268,9 @@ export const size = {
   "handle": "2.75rem",
   "handle-height": "0.25rem",
   "halo-hover": "52px",
+  "swatch": "1rem",
+  "swatch-wide": "2rem",
+  "pointer": "0.75rem",
   "date-field": "180px",
   "people-dates": "216px",
   "people-edit": "76px",
@@ -360,7 +364,7 @@ export const motionMs = {
 
 export const layout = {
   "popup-width": "304px",
-  "legend-swatch": "14px",
+  "slider-thumb": "28px",
   "phone-sample": "360px",
   "credits-width": "304px",
   "sources-layer": "180px",
@@ -427,7 +431,7 @@ export const layout = {
 
 export const layoutPx = {
   "popup-width": 304,
-  "legend-swatch": 14,
+  "slider-thumb": 28,
   "phone-sample": 360,
   "credits-width": 304,
   "sources-layer": 180,

@@ -77,6 +77,20 @@ describe('spacingTokenProblems', () => {
     ).toEqual([]);
   });
 
+  it('fails a nudge in rem, which the typed check does not read', () => {
+    expect(
+      spacingTokenProblems({
+        motion: {
+          'press-offset': {
+            $description: 'A nudge: no space step fits.',
+            $type: 'dimension',
+            $value: { unit: 'rem', value: 0.25 },
+          },
+        },
+      })
+    ).toEqual([expect.stringContaining('motion.press-offset')]);
+  });
+
   it('fails a 1px token with no nudge note', () => {
     expect(
       spacingTokenProblems({ motion: { 'press-offset': px(1) } })

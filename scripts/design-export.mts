@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test';
+
 import {
   existsSync,
   mkdirSync,
@@ -894,11 +896,60 @@ export const defineBuilder = (): void => {
   Object.assign(window, { kinscapeBuild: build });
 };
 
+type PropFunction = {
+  name: string;
+  prototype?: { isReactComponent?: unknown };
+};
+
 /**
- * Runs in the page, after `defineBuilder`: renders each top-level `<x-import>` with
- * `kinscapeBuild`. First it wraps each function in the props of each `<x-import>`, in plain objects
- * and lists too, so that the recorder reads the elements that a board function makes when a
- * component calls it. A React element stays as it is. Uses nothing from the module, as `fillTemplate`.
+ * Runs in the page, after `recordBoardStyles`: puts `kinscapeClose` on `window`. It returns a value
+ * with each board function wrapped, in plain objects, lists and the props of a React element (a
+ * clone), so that the recorder reads the elements that a board function makes when a component
+ * calls it. A component type stays as it is, because a component draws its own styles: a class, or
+ * a function with a capital first letter. Uses nothing from the module, as `fillTemplate`.
+ */
+export const defineClosure = (): void => {
+  const { kinscapeRecorded: recorded, React } = window as unknown as {
+    kinscapeRecorded: Pick<Recorded, 'wrap'>;
+    React?: { cloneElement: (element: unknown, props: unknown) => unknown };
+  };
+  const close = (value: unknown): unknown => {
+    if (typeof value === 'function') {
+      const { name, prototype } = value as PropFunction;
+
+      return prototype?.isReactComponent !== undefined || /^[A-Z]/.test(name)
+        ? value
+        : recorded.wrap(value as () => unknown);
+    }
+
+    if (Array.isArray(value)) return value.map(close);
+
+    if (value === null || typeof value !== 'object') return value;
+
+    const { $$typeof, constructor, props } = value as {
+      $$typeof?: symbol;
+      constructor: unknown;
+      props: unknown;
+    };
+
+    if ($$typeof === Symbol.for('react.element')) {
+      return React!.cloneElement(value, close(props));
+    }
+
+    return constructor === Object && $$typeof === undefined
+      ? Object.fromEntries(
+          Object.entries(value).map(([key, item]) => [key, close(item)])
+        )
+      : value;
+  };
+
+  Object.assign(window, { kinscapeClose: close });
+};
+
+/**
+ * Runs in the page, after `defineBuilder` and `defineClosure`: renders each top-level `<x-import>`
+ * with `kinscapeBuild`. First it closes the props of each `<x-import>` with `kinscapeClose`. Uses
+ * nothing from the module, as `fillTemplate`.
  */
 export const mountImports = async (): Promise<void> => {
   const all = Array.from(document.querySelectorAll<Element>('x-import'));
@@ -912,12 +963,12 @@ export const mountImports = async (): Promise<void> => {
 
   const {
     kinscapeBuild: build,
-    kinscapeRecorded: recorded,
+    kinscapeClose: close,
     React,
     ReactDOM,
   } = window as unknown as {
     kinscapeBuild: (element: Element) => unknown;
-    kinscapeRecorded?: { wrap: (run: () => unknown) => () => unknown };
+    kinscapeClose?: (value: unknown) => unknown;
     React?: unknown;
     ReactDOM?: {
       createRoot: (container: Element) => { render: (tree: unknown) => void };
@@ -929,23 +980,9 @@ export const mountImports = async (): Promise<void> => {
     throw new Error('React 18 is not loaded');
   }
 
-  const closed = (value: unknown): unknown =>
-    typeof value === 'function'
-      ? recorded!.wrap(value as () => unknown)
-      : Array.isArray(value)
-        ? value.map(closed)
-        : value !== null &&
-            typeof value === 'object' &&
-            value.constructor === Object &&
-            !('$$typeof' in value)
-          ? Object.fromEntries(
-              Object.entries(value).map(([key, item]) => [key, closed(item)])
-            )
-          : value;
-
-  if (recorded) {
+  if (close) {
     for (const element of all as PropsElement[]) {
-      element.props = closed(element.props) as PropsElement['props'];
+      element.props = close(element.props) as PropsElement['props'];
     }
   }
 
@@ -1411,6 +1448,32 @@ export const exportSnapshots = async (
   return writeChanged(root, outputs);
 };
 
+/**
+ * Draws a board in `page` and returns the styles that it writes: the board's own, then the ones that
+ * a board function makes when a component calls it in the mount.
+ */
+export const collectStyles = async (
+  page: Pick<Page, 'evaluate'>,
+  {
+    props,
+    state,
+  }: { props: Record<string, unknown>; state: Record<string, unknown> }
+): Promise<BoardStyle[]> => {
+  await page.evaluate(defineTemplateHelpers);
+  await page.evaluate(defineTemplateFillers);
+  await page.evaluate(defineTemplateWalk);
+  await page.evaluate(recordBoardStyles);
+  await page.evaluate(fillTemplate, { props, state });
+
+  const own = await page.evaluate(boardStyles);
+
+  await page.evaluate(defineBuilder);
+  await page.evaluate(defineClosure);
+  await page.evaluate(mountImports);
+
+  return [...own, ...(await page.evaluate(closureStyles))];
+};
+
 /* v8 ignore start -- launches Chromium; only runs when invoked directly */
 if (import.meta.main) {
   const { chromium } = await import('@playwright/test');
@@ -1445,15 +1508,7 @@ if (import.meta.main) {
         let styles: BoardStyle[] = [];
 
         try {
-          await page.evaluate(defineTemplateHelpers);
-          await page.evaluate(defineTemplateFillers);
-          await page.evaluate(defineTemplateWalk);
-          await page.evaluate(recordBoardStyles);
-          await page.evaluate(fillTemplate, { props, state });
-          styles = await page.evaluate(boardStyles);
-          await page.evaluate(defineBuilder);
-          await page.evaluate(mountImports);
-          styles = [...styles, ...(await page.evaluate(closureStyles))];
+          styles = await collectStyles(page, { props, state });
           await page.evaluate(defineStyleHelpers);
           await page.evaluate(defineRootHelpers);
           await page.evaluate(inlinePseudoStyles, tokens);

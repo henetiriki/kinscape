@@ -30,7 +30,11 @@ const tokens = {
   breakpoint: { 'phone-width': px(639.98) },
   colour: { brand: colour('#264f29') },
   focus: { offset: px(2), width: px(2) },
-  map: { 'hero-shade': { opacity: num(0.28) } },
+  map: {
+    'hero-shade': { opacity: num(0.28) },
+    pin: { 'fuzzy-opacity': num(0.6) },
+    route: { width: num(1.5) },
+  },
   motion: { press: press(120), 'press-offset': px(1) },
   radius: { link: px(2) },
   shadow: {
@@ -177,6 +181,35 @@ describe('a property with no group', () => {
     expect(
       off('a.module.css', css('  font: var(--w) var(--a) var(--font-body);'))
     ).toEqual([]);
+  });
+
+  it('reads the length after a var() weight as the size', () => {
+    expect(
+      off('a.module.css', css('  font: var(--w) 13px var(--font-body);')).map(
+        size => [size.property, size.value]
+      )
+    ).toEqual([['font-size', '13px']]);
+  });
+
+  it('reads the function after a var() weight as the size', () => {
+    expect(
+      off(
+        'a.module.css',
+        css('  font: var(--w) calc(var(--a) * 1px + 9px) var(--font-body);')
+      ).map(size => [size.property, size.value])
+    ).toEqual([['font-size', '9px']]);
+  });
+
+  it('reads a nested function as one word of a font shorthand', () => {
+    expect(
+      off(
+        'a.module.css',
+        css('  font: calc(max(var(--a), 12px) * 2)/1.4 Inter;')
+      ).map(size => [size.property, size.value])
+    ).toEqual([
+      ['font-size', '12px'],
+      ['line-height', '1.4'],
+    ]);
   });
 
   it('reads stroke-width as a unitless number', () => {
@@ -544,6 +577,18 @@ describe('a size that equals a token', () => {
       `a.module.css:2: ${size} equals a token: use ${name}`,
     ]);
   });
+
+  it.each([
+    ['opacity', 'opacity: 0.6;', 'opacity: 0.6'],
+    ['stroke-width', 'stroke-width: 1.5;', 'stroke-width: 1.5'],
+  ])(
+    'does not name a map token that app/tokens.css does not write (%s)',
+    (_name, row, size) => {
+      expect(problems('a.module.css', css(`  ${row}`))).toEqual([
+        `a.module.css:2: ${size} is off the tokens: use a token (a spacing value takes one) or make it a local value with /* local: <reason> */`,
+      ]);
+    }
+  );
 
   it('names each token of the group with that value', () => {
     expect(problems('a.module.css', css('  outline-offset: 2px;'))).toEqual([

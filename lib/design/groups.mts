@@ -2,7 +2,7 @@
 
 import type { DtcgTree, Rule } from '#ks/lib/design/types.ts';
 
-import { cssName } from '#ks/lib/design/css.mts';
+import { cssName, isMapShared } from '#ks/lib/design/css.mts';
 import { isTree, stepText, tokenLeaves } from '#ks/lib/design/dtcg.mts';
 
 /** A number with its unit. The key drops its sign, so `-8px` equals `8px`. */
@@ -33,22 +33,27 @@ const field = (group: string, key: string) => (tokens: DtcgTree) =>
 
 const whole = (group: string) => (tokens: DtcgTree) => texts(tokens, group);
 
-/** The `map` tokens that hold an opacity: `opacity` and `*-opacity`. */
+/** The `map` tokens that hold an opacity (`opacity` and `*-opacity`) and that `app/tokens.css` writes. */
 const mapOpacities = (tokens: DtcgTree) =>
-  texts(tokens, 'map', path => /(^|-)opacity$/.test(path.at(-1)!));
+  texts(
+    tokens,
+    'map',
+    path => /(^|-)opacity$/.test(path.at(-1)!) && isMapShared(path)
+  );
 
 /** The `motion` offsets: `press-offset` and `rise-offset`. */
 const motionOffsets = (tokens: DtcgTree) =>
   texts(tokens, 'motion', path => path.at(-1)!.endsWith('-offset'));
 
-/** The `map` tokens that hold a line width: a last key `width` or `*-width`, not `max-width`. */
+/** The `map` tokens that hold a line width (a last key `width` or `*-width`, not `max-width`) and that `app/tokens.css` writes. */
 const mapWidths = (tokens: DtcgTree) =>
   texts(
     tokens,
     'map',
     path =>
       path.at(-1) !== 'max-width' &&
-      (path.at(-1) === 'width' || path.at(-1)!.endsWith('-width'))
+      (path.at(-1) === 'width' || path.at(-1)!.endsWith('-width')) &&
+      isMapShared(path)
   );
 
 const UNDERLINE_OFFSET = /^text-underline-offset$/;
@@ -204,27 +209,61 @@ export const withoutPassForms = (value: string): string => {
   return out;
 };
 
-/** A word of a `font` shorthand: a `/`, a function with its brackets, or a run of other text. */
-const FONT_WORD = /\/|[^\s/(]*\((?:[^()]|\([^()]*\))*\)|[^\s/()]+/g;
+/** The words of a `font` shorthand with their offsets: a `/`, or a run of text that keeps each bracket whole. */
+const fontWords = (value: string): { at: number; text: string }[] => {
+  const text = uncommented(value);
+  const words: { at: number; text: string }[] = [];
+  let at = 0;
 
-/** A word that can be the size of a `font` shorthand: a length or a function. */
-const FONT_SIZE = /^(-?(\d*\.\d+|\d+)[a-z%]+|[a-z-]+\(.*\))$/;
+  while (at < text.length) {
+    if (/\s/.test(text[at])) {
+      at += 1;
+    } else if (text[at] === '/') {
+      words.push({ at, text: '/' });
+      at += 1;
+    } else {
+      let end = at;
+
+      while (end < text.length && !/[\s/]/.test(text[end])) {
+        end = text[end] === '(' ? closeOf(text, end) + 1 : end + 1;
+      }
+
+      words.push({ at, text: text.slice(at, end) });
+      at = end;
+    }
+  }
+
+  return words;
+};
+
+const FONT_LENGTH = /^-?(\d*\.\d+|\d+)[a-z%]+$/;
+const FONT_CALL = /^[a-z-]+\([\s\S]*\)$/;
+
+/** The index of the size in a `font` shorthand with no `/`: the first length or function that is not a `var()`, else the first `var()`. */
+const sizeWord = (words: { text: string }[]): number => {
+  const first = words.findIndex(
+    ({ text }) =>
+      FONT_LENGTH.test(text) ||
+      (FONT_CALL.test(text) && !text.startsWith('var('))
+  );
+
+  return first === -1
+    ? words.findIndex(({ text }) => FONT_CALL.test(text))
+    : first;
+};
 
 /**
  * The weight, size and line of a `font` shorthand, each with its offset in `value`. The size is the
- * word before a `/`, or the first length or function. The line is the word after the `/`. The
- * weight is a number of 3 or 4 digits before the size.
+ * word before a `/`, or the first length or function that is not a `var()`. A `var()` is the size
+ * only when no other word fits. The line is the word after the `/`. The weight is a number of 3 or
+ * 4 digits before the size.
  */
 export const fontPieces = (
   value: string
 ): { at: number; property: string; text: string }[] => {
-  const words = [...uncommented(value).matchAll(FONT_WORD)].map(match => ({
-    at: match.index,
-    text: match[0],
-  }));
+  const words = fontWords(value);
   const slash = words.findIndex(word => word.text === '/');
-  const size =
-    slash > 0 ? slash - 1 : words.findIndex(word => FONT_SIZE.test(word.text));
+  const size = slash > 0 ? slash - 1 : sizeWord(words);
 
   if (size === -1) return [];
 

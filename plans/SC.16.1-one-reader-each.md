@@ -17,7 +17,17 @@ The export recorder stays on while `mountImports` runs a function prop of a boar
 
 ## Decisions
 
-The Spec answers D1 to D6. The plan adds none.
+The Spec answers D1 to D6.
+
+**D7 · The size of the diff** · Decides: Tech lead
+
+The diff counts 988 lines, over the cap of 660. A split of the board part leaves about 800.
+
+- **A.** Keep one PR. The tech lead accepts the size with the `size: accepted` label.
+- ~~**B.** Move the board closure part to its own Spec.~~
+- ~~**C.** Also move the nudge change and the one-reader refactors to other Specs.~~
+
+**Answer: A** (Tech lead)
 
 ## Files that change
 

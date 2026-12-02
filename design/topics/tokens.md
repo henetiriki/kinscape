@@ -55,7 +55,7 @@ Text, line heights and spacing use rem. So does a `size` token that refers to a 
 
 `e2e/large-text.spec.ts` opens each screen at 200% text. Each failure fails. A `DESKTOP_ONLY` state opens at desktop size only.
 
-An e2e spec reads a px value from the `*Px` exports of `design/tokens.generated.ts`, for example `breakpointPx['phone-width']`. A viewport width is a whole pixel, so a spec rounds it up.
+An e2e spec reads a px value from `*Px` exports of `design/tokens.generated.ts`, for example `breakpointPx['phone-width']`. A rem token gets no `*Px` number. A spec rounds a viewport width up.
 
 ## Breakpoints
 

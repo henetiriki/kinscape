@@ -10,7 +10,7 @@ export const run = (
   root: string,
   files: string[],
   print: (line: string) => void = console.log
-): number => {
+): void => {
   for (const file of files.filter(
     path => isSizeFile(path) && path.endsWith('.css')
   )) {
@@ -18,8 +18,6 @@ export const run = (
       print(`${file}:${value.line}: ${value.name} (${value.reason})`);
     }
   }
-
-  return 0;
 };
 
 /* v8 ignore next 8 -- only true when run directly with node, not when imported */
@@ -28,5 +26,5 @@ if (import.meta.main) {
     .split('\0')
     .filter(path => path !== '' && existsSync(path));
 
-  process.exitCode = run(process.cwd(), files);
+  run(process.cwd(), files);
 }

@@ -2,24 +2,28 @@
 
 import type { DtcgTree, Rule } from '#ks/lib/design/types.ts';
 
+import { cssName, isMapShared } from '#ks/lib/design/css.mts';
 import { isTree, stepText, tokenLeaves } from '#ks/lib/design/dtcg.mts';
 
 /** A number with its unit. The key drops its sign, so `-8px` equals `8px`. */
 const NUMBER =
   /(?<![\w.#])(?<!\w-)-?(?<digits>\d*\.\d+|\d+)(?<unit>px|em|rem|ms|s)?(?![\w%.])/g;
 
-/** The text of each token of `group`, or of the tokens that `keep` takes by path. */
+/** The CSS name and the text of each token of `group`, or of the tokens that `keep` takes by path. */
 const texts = (
   tokens: DtcgTree,
   group: string,
   keep: (path: string[]) => boolean = () => true
-): string[] => {
+): { name: string; text: string }[] => {
   const node = tokens[group];
 
   return isTree(node)
     ? tokenLeaves(node, [group])
         .filter(({ path }) => keep(path))
-        .map(token => stepText(tokens, token))
+        .map(token => ({
+          name: cssName(token.path),
+          text: stepText(tokens, token),
+        }))
     : [];
 };
 
@@ -29,22 +33,27 @@ const field = (group: string, key: string) => (tokens: DtcgTree) =>
 
 const whole = (group: string) => (tokens: DtcgTree) => texts(tokens, group);
 
-/** The `map` tokens that hold an opacity: `opacity` and `*-opacity`. */
+/** The `map` tokens that hold an opacity (`opacity` and `*-opacity`) and that `app/tokens.css` writes. */
 const mapOpacities = (tokens: DtcgTree) =>
-  texts(tokens, 'map', path => /(^|-)opacity$/.test(path.at(-1)!));
+  texts(
+    tokens,
+    'map',
+    path => /(^|-)opacity$/.test(path.at(-1)!) && isMapShared(path)
+  );
 
 /** The `motion` offsets: `press-offset` and `rise-offset`. */
 const motionOffsets = (tokens: DtcgTree) =>
   texts(tokens, 'motion', path => path.at(-1)!.endsWith('-offset'));
 
-/** The `map` tokens that hold a line width: a last key `width` or `*-width`, not `max-width`. */
+/** The `map` tokens that hold a line width (a last key `width` or `*-width`, not `max-width`) and that `app/tokens.css` writes. */
 const mapWidths = (tokens: DtcgTree) =>
   texts(
     tokens,
     'map',
     path =>
       path.at(-1) !== 'max-width' &&
-      (path.at(-1) === 'width' || path.at(-1)!.endsWith('-width'))
+      (path.at(-1) === 'width' || path.at(-1)!.endsWith('-width')) &&
+      isMapShared(path)
   );
 
 const UNDERLINE_OFFSET = /^text-underline-offset$/;
@@ -160,7 +169,7 @@ export const withoutVars = (value: string): string => {
   return out;
 };
 
-const UNITLESS_BEFORE = /(?<![\w.])(?:\d*\.\d+|\d+)(?![\w.%])(?=\s*[*/])/g;
+const UNITLESS_BEFORE = /(?<![\w.])-?(?:\d*\.\d+|\d+)(?![\w.%])(?=\s*[*/])/g;
 const UNITLESS_AFTER = /(?<=[*/]\s*)(?:\d*\.\d+|\d+)(?![\w.%])/g;
 const ONE_BEFORE = /(?<![\w.])1(?:px|rem|em)(?=\s*\*)/g;
 const ONE_AFTER = /(?<=\*\s*)1(?:px|rem|em)(?![\w.%])/g;
@@ -198,6 +207,76 @@ export const withoutPassForms = (value: string): string => {
   }
 
   return out;
+};
+
+/** The words of a `font` shorthand with their offsets: a `/`, or a run of text that keeps each bracket whole. */
+const fontWords = (value: string): { at: number; text: string }[] => {
+  const text = uncommented(value);
+  const words: { at: number; text: string }[] = [];
+  let at = 0;
+
+  while (at < text.length) {
+    if (/\s/.test(text[at])) {
+      at += 1;
+    } else if (text[at] === '/') {
+      words.push({ at, text: '/' });
+      at += 1;
+    } else {
+      let end = at;
+
+      while (end < text.length && !/[\s/]/.test(text[end])) {
+        end = text[end] === '(' ? closeOf(text, end) + 1 : end + 1;
+      }
+
+      words.push({ at, text: text.slice(at, end) });
+      at = end;
+    }
+  }
+
+  return words;
+};
+
+const FONT_LENGTH = /^-?(\d*\.\d+|\d+)[a-z%]+$/;
+const FONT_CALL = /^[a-z-]+\([\s\S]*\)$/;
+
+/** The index of the size in a `font` shorthand with no `/`: the first length or function that is not a `var()`, else the first `var()`. */
+const sizeWord = (words: { text: string }[]): number => {
+  const first = words.findIndex(
+    ({ text }) =>
+      FONT_LENGTH.test(text) ||
+      (FONT_CALL.test(text) && !text.startsWith('var('))
+  );
+
+  return first === -1
+    ? words.findIndex(({ text }) => FONT_CALL.test(text))
+    : first;
+};
+
+/**
+ * The weight, size and line of a `font` shorthand, each with its offset in `value`. The size is the
+ * word before a `/`, or the first length or function that is not a `var()`. A `var()` is the size
+ * only when no other word fits. The line is the word after the `/`. The weight is a number of 3 or
+ * 4 digits before the size.
+ */
+export const fontPieces = (
+  value: string
+): { at: number; property: string; text: string }[] => {
+  const words = fontWords(value);
+  const slash = words.findIndex(word => word.text === '/');
+  const size = slash > 0 ? slash - 1 : sizeWord(words);
+
+  if (size === -1) return [];
+
+  const weight = words
+    .slice(0, size)
+    .findIndex(word => /^\d{3,4}$/.test(word.text));
+  const line = slash > 0 ? words[slash + 1] : undefined;
+
+  return [
+    ...(weight === -1 ? [] : [{ ...words[weight], property: 'font-weight' }]),
+    { ...words[size], property: 'font-size' },
+    ...(line === undefined ? [] : [{ ...line, property: 'line-height' }]),
+  ];
 };
 
 /** The properties that set a space: the `space` rules of `RULES`, and `outline-offset`. */

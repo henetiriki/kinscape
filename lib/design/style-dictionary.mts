@@ -15,7 +15,7 @@ import {
   cssName,
   fontStack,
   hexChannels,
-  MAP_SHARED,
+  isMapShared,
   systemName,
 } from '#ks/lib/design/css.mts';
 import { cssText, referenceIn, resolvedText } from '#ks/lib/design/dtcg.mts';
@@ -32,13 +32,7 @@ const isStep = ({ path }: TransformedToken): boolean => path[0] === 'scale';
 
 /** A `map` token goes to the CSS only if HTML markers draw with it too. */
 const inCss = (token: TransformedToken): boolean =>
-  !isStep(token) &&
-  (token.path[0] !== 'map' ||
-    MAP_SHARED.some(shared => {
-      const parts = shared.split('.');
-
-      return parts.every((part, at) => token.path[at + 1] === part);
-    }));
+  !isStep(token) && (token.path[0] !== 'map' || isMapShared(token.path));
 
 const cssValue = (token: TransformedToken): string => {
   const reference = referenceOf(token);

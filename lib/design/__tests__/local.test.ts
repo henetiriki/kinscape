@@ -99,6 +99,22 @@ describe('localProblems', () => {
         text: 'The local value --a is read by line-height, outside the properties of drawing: use a token',
       },
     ]);
+    expect(
+      localProblems(
+        lines(
+          '  --a: 14px; /* local: drawing */',
+          '  font: 600 var(--a)/22px Inter;'
+        )
+      )
+    ).toEqual([]);
+    expect(
+      localProblems(
+        lines(
+          '  --a: 14px; /* local: drawing */',
+          '  font: 600 var(--s)/22px var(--a);'
+        )
+      )
+    ).toEqual([]);
   });
 
   // NFR-05, NFR-06

@@ -97,12 +97,12 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 
 ## The checks
 
-- `literals.test.ts` fails on a `.module.css` literal that equals a token of its group, or a bad local value.
-- `sizes.test.ts` fails on an off-token size.
+- `literals.test.ts` fails on a colour or shadow literal, or a bad local value.
+- `sizes.test.ts` fails on a size that equals a token or is off the tokens.
 
 ## The size check
 
-`lib/design/sizes.mts` reads each size of every property in each `.module.css` file and in `app/globals.css`. It also reads each `style` literal and each JSX size prop and timer delay of a `.tsx` file outside tests. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`.
+`lib/design/sizes.mts` reads each size in each `.module.css` file and `app/globals.css`. It also reads each `style` literal and each JSX size prop and timer delay of a `.tsx` file outside tests. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`.
 
 A size passes in these cases:
 
@@ -112,10 +112,12 @@ A size passes in these cases:
   - a `1px`, `1rem` or `1em` beside a `*`;
   - a unitless factor or divisor;
   - the last argument of `round()`.
-- It equals a token of its property's group: `border` for a border width, `map` for an opacity, `motion` for a transform length.
+- It is a `@media` length that equals a breakpoint.
 - Its line is a local value with a listed reason.
 
-A JSX size prop is `size`, `iconSize`, `width`, `height` or `widths`, on a component or an outer `<svg>`. It fails on a number, or on a `const` of numbers that its name refers to.
+A CSS or `style` size that equals a token fails, and the message names each such token.
+
+A JSX size prop is `size`, `iconSize`, `width`, `height` or `widths`, on a component or an outer `<svg>`. It fails on a number, or on a `const` of numbers that it reads.
 
 A local value is a custom property with `/* local: <reason> */`. `npm run sizes` prints each local value. The states.mts gallery values frame a preview.
 

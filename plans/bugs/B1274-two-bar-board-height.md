@@ -12,8 +12,8 @@ The board is not a [design system input](../../design/CANVAS.md#changing-the-des
 
 ## Alternatives considered
 
-- **Write the parts of the text area.** `2 * line + 2 * (inset-xs - hairline) + 2 * hairline` also gives 64px. It names the text area's padding and border, but the board and the app then have two formulas for one value. Rejected.
-- **Change the app.** The tech lead's answer in **Expected per** rules this out.
+- **Write the parts of the text area.** `2 * line + 2 * (inset-xs - hairline) + 2 * hairline` also gives 64px. It names the text area's padding and border, but the board and the app then have two formulas for one value. The plan does not use it.
+- **Change the app.** The tech lead's answer in **Expected per** does not allow it.
 
 ## Files that change
 

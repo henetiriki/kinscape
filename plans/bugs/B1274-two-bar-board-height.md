@@ -2,7 +2,7 @@
 
 - **Spec:** #1274
 - **Requirement IDs:** None. The Bug fixes a design board only.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

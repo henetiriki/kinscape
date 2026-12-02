@@ -30,7 +30,11 @@ const tokens = {
   breakpoint: { 'phone-width': px(639.98) },
   colour: { brand: colour('#264f29') },
   focus: { offset: px(2), width: px(2) },
-  map: { 'hero-shade': { opacity: num(0.28) } },
+  map: {
+    'hero-shade': { opacity: num(0.28) },
+    pin: { 'fuzzy-opacity': num(0.6) },
+    route: { width: num(1.5) },
+  },
   motion: { press: press(120), 'press-offset': px(1) },
   radius: { link: px(2) },
   shadow: {
@@ -54,9 +58,11 @@ const css = (...rows: string[]) => lines(...rows);
 const tsx = (style: string) =>
   `export const A = () => (\n  <div style={${style}} />\n);\n`;
 
-/** The sizes that fail the check: off the tokens, and not a local value. */
+/** The sizes that fail the check: equal to a token, or off the tokens and not a local value. */
 const off = (file: string, text: string) =>
-  sizesIn(file, text, tokens).filter(size => !size.token && !size.local);
+  sizesIn(file, text, tokens).filter(
+    size => !size.token && (size.names.length > 0 || !size.local)
+  );
 
 describe('an off-token size in a .module.css file', () => {
   it('names the file, line, property and value', () => {
@@ -65,6 +71,7 @@ describe('an off-token size in a .module.css file', () => {
         file: 'a.module.css',
         line: 2,
         local: false,
+        names: [],
         property: 'gap',
         token: false,
         value: '7px',
@@ -122,7 +129,7 @@ describe('an off-token size in a .module.css file', () => {
 
   it('reads a media length with the property @media', () => {
     expect(
-      off('a.module.css', '@media (max-width: 700px) {\n  .a { gap: 8px; }\n}')
+      off('a.module.css', '@media (max-width: 700px) {\n  .a { gap: 0; }\n}')
     ).toMatchObject([{ line: 1, property: '@media', value: '700px' }]);
   });
 
@@ -169,11 +176,40 @@ describe('a property with no group', () => {
     ]);
   });
 
-  it('passes a font shorthand with a keyword, a var and a token weight', () => {
+  it('passes a font shorthand with a keyword and vars', () => {
     expect(off('a.module.css', css('  font: inherit;'))).toEqual([]);
     expect(
-      off('a.module.css', css('  font: 600 var(--a) var(--font-body);'))
+      off('a.module.css', css('  font: var(--w) var(--a) var(--font-body);'))
     ).toEqual([]);
+  });
+
+  it('reads the length after a var() weight as the size', () => {
+    expect(
+      off('a.module.css', css('  font: var(--w) 13px var(--font-body);')).map(
+        size => [size.property, size.value]
+      )
+    ).toEqual([['font-size', '13px']]);
+  });
+
+  it('reads the function after a var() weight as the size', () => {
+    expect(
+      off(
+        'a.module.css',
+        css('  font: var(--w) calc(var(--a) * 1px + 9px) var(--font-body);')
+      ).map(size => [size.property, size.value])
+    ).toEqual([['font-size', '9px']]);
+  });
+
+  it('reads a nested function as one word of a font shorthand', () => {
+    expect(
+      off(
+        'a.module.css',
+        css('  font: calc(max(var(--a), 12px) * 2)/1.4 Inter;')
+      ).map(size => [size.property, size.value])
+    ).toEqual([
+      ['font-size', '12px'],
+      ['line-height', '1.4'],
+    ]);
   });
 
   it('reads stroke-width as a unitless number', () => {
@@ -349,6 +385,7 @@ describe('a timer delay in a .tsx file', () => {
         file: 'a.tsx',
         line: body.includes('NOTICE') ? 1 : 3,
         local: false,
+        names: [],
         property,
         token: false,
         value,
@@ -412,20 +449,6 @@ describe('a size that passes', () => {
     ['a unitless divisor', 'width: calc(var(--n) / 2);'],
     ['a unitless factor of a z-index', 'z-index: calc(-1 * var(--n));'],
     ['the step of round', 'padding-block: round(up, var(--n) / 2, 1px);'],
-    ['a space token', 'gap: 8px;'],
-    ['a size token', 'height: 36px;'],
-    ['a radius token', 'border-radius: 2px;'],
-    ['a font size token', 'font-size: 12.5px;'],
-    ['a line height token', 'line-height: 18px;'],
-    ['a weight token', 'font-weight: 600;'],
-    ['a z token', 'z-index: 1;'],
-    ['a border token', 'border: 1px solid red;'],
-    ['a focus width in a border', 'border-bottom-width: 2px;'],
-    ['a map opacity', 'opacity: 0.28;'],
-    ['a motion offset in a transform', 'transform: translateY(-1px);'],
-    ['a motion offset in translate', 'translate: -1px 0;'],
-    ['a duration token', 'transition: opacity 120ms ease-out;'],
-    ['a focus token', 'outline-offset: 2px;'],
     ['a shadow token', 'box-shadow: 0 10px 40px rgb(24  33 27 / 0.3);'],
     ['an easing function', 'transition: opacity 0 cubic-bezier(0.2, 0, 0, 1);'],
     ['an angle', 'transform: rotate(45deg);'],
@@ -457,7 +480,7 @@ describe('a size that passes', () => {
   });
 
   // NFR-05, NFR-06
-  it('passes a 16px padding size that equals a 1rem space token', () => {
+  it('names the 1rem space token that a 16px padding size equals', () => {
     const inRem = {
       space: {
         '400': { $type: 'dimension', $value: { unit: 'rem', value: 1 } },
@@ -465,15 +488,153 @@ describe('a size that passes', () => {
     };
     const sizes = sizesIn('a.module.css', css('  padding: 16px;'), inRem);
 
-    expect(sizes).toMatchObject([{ token: true, value: '16px' }]);
+    expect(sizes).toMatchObject([
+      { names: ['--space-400'], token: false, value: '16px' },
+    ]);
     expect(
       sizesIn('a.module.css', css('  padding: 15px;'), inRem)
-    ).toMatchObject([{ token: false }]);
+    ).toMatchObject([{ names: [], token: false }]);
   });
 
   it('passes a media length that equals a breakpoint token', () => {
     expect(off('a.module.css', '@media (max-width: 639.98px) {\n}')).toEqual(
       []
+    );
+  });
+});
+
+const problems = (file: string, text: string) =>
+  offTokenProblems(sizesIn(file, text, tokens));
+
+// NFR-05, NFR-06
+describe('a size that equals a token', () => {
+  it.each([
+    ['a space token', 'gap: 8px;', 'gap: 8px', 'var(--space-8)'],
+    ['a size token', 'height: 36px;', 'height: 36px', 'var(--size-chip)'],
+    [
+      'a radius token',
+      'border-radius: 2px;',
+      'border-radius: 2px',
+      'var(--radius-link)',
+    ],
+    [
+      'a font size token',
+      'font-size: 12.5px;',
+      'font-size: 12.5px',
+      'var(--type-caption-size)',
+    ],
+    [
+      'a line height token',
+      'line-height: 18px;',
+      'line-height: 18px',
+      'var(--type-caption-line)',
+    ],
+    [
+      'a weight token',
+      'font-weight: 600;',
+      'font-weight: 600',
+      'var(--type-caption-weight)',
+    ],
+    ['a z token', 'z-index: 1;', 'z-index: 1', 'var(--z-furniture)'],
+    [
+      'a border token',
+      'border: 1px solid red;',
+      'border: 1px',
+      'var(--border-hairline)',
+    ],
+    [
+      'a focus width in a border',
+      'border-bottom-width: 2px;',
+      'border-bottom-width: 2px',
+      'var(--focus-width)',
+    ],
+    [
+      'a map opacity',
+      'opacity: 0.28;',
+      'opacity: 0.28',
+      'var(--map-hero-shade-opacity)',
+    ],
+    [
+      'a motion offset in a transform',
+      'transform: translateY(-1px);',
+      'transform: -1px',
+      'var(--motion-press-offset)',
+    ],
+    [
+      'a motion offset in translate',
+      'translate: -1px 0;',
+      'translate: -1px',
+      'var(--motion-press-offset)',
+    ],
+    [
+      'a duration token',
+      'transition: opacity 120ms ease-out;',
+      'transition: 120ms',
+      'var(--motion-press)',
+    ],
+  ])('fails %s and names the token', (_name, row, size, name) => {
+    expect(problems('a.module.css', css(`  ${row}`))).toEqual([
+      `a.module.css:2: ${size} equals a token: use ${name}`,
+    ]);
+  });
+
+  it.each([
+    ['opacity', 'opacity: 0.6;', 'opacity: 0.6'],
+    ['stroke-width', 'stroke-width: 1.5;', 'stroke-width: 1.5'],
+  ])(
+    'does not name a map token that app/tokens.css does not write (%s)',
+    (_name, row, size) => {
+      expect(problems('a.module.css', css(`  ${row}`))).toEqual([
+        `a.module.css:2: ${size} is off the tokens: use a token (a spacing value takes one) or make it a local value with /* local: <reason> */`,
+      ]);
+    }
+  );
+
+  it('names each token of the group with that value', () => {
+    expect(problems('a.module.css', css('  outline-offset: 2px;'))).toEqual([
+      'a.module.css:2: outline-offset: 2px equals a token: use var(--focus-offset) or var(--focus-width)',
+    ]);
+  });
+
+  it('fails a style literal that equals a token', () => {
+    expect(problems('A.tsx', tsx('{ gap: 8 }'))).toEqual([
+      'A.tsx:2: gap: 8px equals a token: use var(--space-8)',
+    ]);
+  });
+
+  it('passes a unitless factor in a calc() of a z-index', () => {
+    expect(
+      sizesIn(
+        'a.module.css',
+        css('  z-index: calc(-1 * var(--z-furniture));'),
+        tokens
+      )
+    ).toEqual([]);
+  });
+
+  it('reads the var() of a font shorthand as its size and the length after the / as its line', () => {
+    expect(
+      problems('a.module.css', css('  font: 600 var(--s)/22px Inter;'))
+    ).toEqual([
+      'a.module.css:2: font-weight: 600 equals a token: use var(--type-caption-weight)',
+      'a.module.css:2: line-height: 22px is off the tokens: use a token (a spacing value takes one) or make it a local value with /* local: <reason> */',
+    ]);
+  });
+});
+
+describe('a name that a size prop and a timer delay read', () => {
+  it('resolves a const of the nearest block for both', () => {
+    const text = [
+      'export const A = () => {',
+      '  const reach = 7;',
+      '  setTimeout(go, reach);',
+      '  return <Icon size={reach} />;',
+      '};',
+      '',
+    ].join('\n');
+
+    expect(off('A.tsx', text).map(size => size.value)).toEqual(
+      expect.arrayContaining(['7px', '7ms'])
     );
   });
 });
@@ -530,6 +691,7 @@ describe('an inline style prop', () => {
         file: 'A.tsx',
         line: 2,
         local: false,
+        names: [],
         property: 'gap',
         token: false,
         value: '7px',
@@ -575,9 +737,9 @@ describe('an inline style prop', () => {
     ]);
   });
 
-  it('flags a number that equals a token as a token', () => {
+  it('names the token that a number equals', () => {
     expect(sizesIn('A.tsx', tsx('{ gap: 8 }'), tokens)).toMatchObject([
-      { token: true },
+      { names: ['--space-8'], token: false },
     ]);
   });
 
@@ -650,14 +812,18 @@ describe('offTokenProblems', () => {
 
     expect(offTokenProblems(sizes)).toEqual([
       'a.module.css:2: gap: 7px is off the tokens: use a token (a spacing value takes one) or make it a local value with /* local: <reason> */',
+      'a.module.css:3: margin: 8px equals a token: use var(--space-8)',
       'a.module.css:4: padding: 9px is off the tokens: use a token (a spacing value takes one) or make it a local value with /* local: <reason> */',
     ]);
   });
 
-  it('passes a token and a local value', () => {
+  it('passes a var, a media length that equals a breakpoint, and a local value', () => {
     const sizes = sizesIn(
       'a.module.css',
-      css('  margin: 8px;', '  --a: 7px; /* local: shape */'),
+      `@media (max-width: 639.98px) {\n}\n${css(
+        '  margin: var(--space-8);',
+        '  --a: 7px; /* local: shape */'
+      )}`,
       tokens
     );
 

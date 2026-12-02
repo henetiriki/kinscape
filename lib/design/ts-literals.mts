@@ -32,10 +32,10 @@ export const numberLiterals = (
   return found;
 };
 
-/** The initialiser of each `const` at the top of the file, by name. `keep` drops an initialiser. */
+/** The initialiser of each `const` at the top of the file that `keep` takes, by name. */
 export const moduleConsts = (
   source: ts.SourceFile,
-  keep: (initialiser: ts.Expression) => boolean = () => true
+  keep: (initialiser: ts.Expression) => boolean
 ): Map<string, ts.Expression> =>
   new Map(
     source.statements

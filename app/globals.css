@@ -32,7 +32,7 @@ body {
 .map .maplibregl-ctrl-bottom-left .maplibregl-ctrl-scale {
   background-color: var(--white-60);
   border-color: var(--credits);
-  border-width: 0 1px 1px;
+  border-width: 0 var(--border-hairline) var(--border-hairline);
   color: var(--credits);
   font-family: var(--font-body);
   font-size: var(--type-credits-size);

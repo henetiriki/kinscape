@@ -107,6 +107,9 @@ export const lengthsOf = (value: string): string[] => {
 export const offForm = (reason: Reason, value: string): string[] =>
   lengthsOf(value).filter(text => !onForm(reason, text));
 
+/** True if the length `value` is in `em`. */
+export const isEm = (value: string): boolean => /^-?[\d.]+em$/.test(value);
+
 /** True if the reason called `name` is on the list of `place`. */
 export const isListedFor = (
   name: string,
@@ -124,7 +127,7 @@ export const passes = (
   return (
     reason !== undefined &&
     onForm(reason, value) &&
-    (reason.reads(property) || (reason.em && /^-?[\d.]+em$/.test(value)))
+    (reason.reads(property) || (reason.em && isEm(value)))
   );
 };
 

@@ -68,6 +68,12 @@ export const MAP_SHARED = [
   'hatch.period',
 ];
 
+/** True for the path of a `map` token that `app/tokens.css` writes: it starts with a `MAP_SHARED` entry. */
+export const isMapShared = (path: string[]): boolean =>
+  MAP_SHARED.some(shared =>
+    shared.split('.').every((part, at) => path[at + 1] === part)
+  );
+
 const HEX =
   /(?<![\w&])#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![\w-])/gi;
 const FUNCTION = /rgba?\(([^)]*)\)/gi;

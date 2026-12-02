@@ -12,19 +12,15 @@ const GROUPS = ['size', 'layout', 'focus', 'motion'];
 /** A last key that names a spacing: `popup-gap`, `furniture-top`, `offset`, `pane-y`. */
 const SPACING_NAME = /(gap|top|bottom|left|right|inset|offset|lift|-x|-y)$/;
 
-/** The spacing tokens that hold a typed px, other than a 1px nudge. One message each. */
+/** The spacing tokens that hold a typed value, other than a px nudge. The typed check reads the form of a px nudge, so a nudge in another unit fails here. One message each. */
 export const spacingTokenProblems = (tree: DtcgTree): string[] =>
   typedDimensions(tree, GROUPS)
     .filter(token => SPACING_NAME.test(token.path.at(-1)!))
     .filter(token => {
-      const { unit, value } = token.$value as { unit: string; value: number };
       const { $description } = token as { $description?: string };
+      const { unit } = token.$value as { unit: string };
 
-      return !(
-        unit === 'px' &&
-        value === 1 &&
-        `${$description}`.startsWith(NUDGE)
-      );
+      return !(unit === 'px' && `${$description}`.startsWith(NUDGE));
     })
     .map(
       token =>

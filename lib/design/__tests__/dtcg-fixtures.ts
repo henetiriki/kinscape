@@ -32,12 +32,6 @@ export const press = (value: number) => ({
   },
 });
 
-/** A `duration` of `value` ms. */
-export const ms = (value: number) => ({
-  $type: 'duration',
-  $value: { unit: 'ms', value },
-});
-
 type Dimension = ReturnType<typeof px>['$value'];
 
 /** One shadow layer, with `rgb(r g b / alpha)` or a hex colour. */

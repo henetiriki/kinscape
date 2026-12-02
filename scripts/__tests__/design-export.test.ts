@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test';
+
 import {
   existsSync,
   mkdirSync,
@@ -15,10 +17,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BoardStyle } from '@ks/lib/design/types.ts';
 import type { CanvasSnapshot } from '@ks/scripts/types.ts';
 
+import { boardSizeProblems } from '@ks/lib/design/sizes.mts';
 import {
   boardStyles,
   clipPage,
+  closureStyles,
+  collectStyles,
   defineBuilder,
+  defineClosure,
   defineRootHelpers,
   defineStyleHelpers,
   defineTemplateFillers,
@@ -691,6 +697,113 @@ describe('mountImports', () => {
     expect(document.querySelectorAll('li')).toHaveLength(1);
   });
 
+  it("records the style that a board's function prop draws in the mount, not the component's own", async () => {
+    install();
+    Object.assign((window as unknown as { KinScape: object }).KinScape, {
+      Card: (props: { list: { render: () => unknown }[] }) => {
+        const react = (
+          window as unknown as {
+            React: { createElement: (type: string, props: object) => unknown };
+          }
+        ).React;
+
+        react.createElement('div', { style: { gap: 9 } });
+        props.list[0].render();
+
+        return document.createElement('section');
+      },
+    });
+    board('<x-import component-from-global-scope="KinScape.Card"></x-import>');
+    recordBoardStyles();
+    boardStyles();
+    defineClosure();
+
+    const element = { $$typeof: Symbol.for('react.memo') };
+    const when = new Date(0);
+
+    Object.assign(document.querySelector('x-import')!, {
+      props: {
+        element,
+        empty: null,
+        list: [
+          {
+            render: () =>
+              (
+                window as unknown as {
+                  React: {
+                    createElement: (type: string, props: object) => unknown;
+                  };
+                }
+              ).React.createElement('i', { style: { top: 3 } }),
+          },
+        ],
+        when,
+      },
+    });
+
+    await mountImports();
+
+    expect(closureStyles()).toEqual([
+      { own: undefined, style: { top: 3 }, tag: 'i' },
+    ]);
+    expect(
+      (document.querySelector('x-import') as unknown as { props: object }).props
+    ).toMatchObject({ element, empty: null, when });
+    expect(
+      (
+        document.querySelector('x-import') as unknown as {
+          props: { element: object; when: Date };
+        }
+      ).props.element
+    ).toBe(element);
+    delete (window as unknown as Record<string, unknown>).kinscapeRecorded;
+    delete (window as unknown as Record<string, unknown>).kinscapeClose;
+  });
+
+  // NFR-05, NFR-06
+  it("collects a board function's off-token size from the mount, and the board check names it", async () => {
+    install();
+    Object.assign((window as unknown as { KinScape: object }).KinScape, {
+      Card: (props: { list: { render: () => unknown }[] }) => {
+        props.list[0].render();
+
+        return document.createElement('section');
+      },
+    });
+    document.head.innerHTML = '<title>T</title>';
+    document.body.innerHTML =
+      '<x-dc><x-import component-from-global-scope="KinScape.Card" list="{{ list }}"></x-import></x-dc><script type="text/x-dc" data-dc-script>class Component extends DCLogic { renderVals() { return this.props; } }</script>';
+
+    const page = {
+      evaluate: async (run: (arg?: unknown) => unknown, arg?: unknown) =>
+        run(arg),
+    } as unknown as Pick<Page, 'evaluate'>;
+    const styles = await collectStyles(page, {
+      props: {
+        list: [
+          {
+            render: () =>
+              (
+                window as unknown as {
+                  React: {
+                    createElement: (type: string, props: object) => unknown;
+                  };
+                }
+              ).React.createElement('i', { style: { top: 3 } }),
+          },
+        ],
+      },
+      state: {},
+    });
+
+    expect(styles).toEqual([{ own: undefined, style: { top: 3 }, tag: 'i' }]);
+    expect(boardSizeProblems('A.dc.html', styles).join('\n')).toContain(
+      'top 3px'
+    );
+    delete (window as unknown as Record<string, unknown>).kinscapeRecorded;
+    delete (window as unknown as Record<string, unknown>).kinscapeClose;
+  });
+
   it('does nothing on a board with no <x-import>, needing no React', async () => {
     board('<p>x</p>');
 
@@ -1199,7 +1312,7 @@ describe('recordBoardStyles and boardStyles', () => {
     expect(boardStyles()).toEqual([]);
   });
 
-  it('puts createElement back and reads the elements and blocks of the page', () => {
+  it('reads the elements and blocks of the page, and closureStyles puts createElement back', () => {
     const original = react().createElement;
 
     recordBoardStyles();
@@ -1215,7 +1328,26 @@ describe('recordBoardStyles and boardStyles', () => {
       { own: 'shape', style: 'margin: 3px', tag: 'p' },
       { style: '.b{gap:2px}', tag: 'style' },
     ]);
+    expect(closureStyles()).toEqual([]);
     expect(react().createElement).toBe(original);
+  });
+
+  it('records after boardStyles only the style that a wrapped board function makes', () => {
+    recordBoardStyles();
+    boardStyles();
+
+    const { wrap } = (
+      window as unknown as {
+        kinscapeRecorded: { wrap: (run: () => unknown) => () => unknown };
+      }
+    ).kinscapeRecorded;
+
+    react().createElement('b', { style: { left: 2 } });
+    wrap(() => react().createElement('i', { style: { top: 3 } }))();
+
+    expect(closureStyles()).toEqual([
+      { own: undefined, style: { top: 3 }, tag: 'i' },
+    ]);
   });
 
   it('reads only the page when React is not loaded', () => {
@@ -1226,6 +1358,106 @@ describe('recordBoardStyles and boardStyles', () => {
     expect(boardStyles()).toEqual([
       { own: undefined, style: 'margin: 3px', tag: 'p' },
     ]);
+    expect(closureStyles()).toEqual([]);
+  });
+});
+
+describe('defineClosure', () => {
+  type Close = (value: unknown) => unknown;
+  type Closed = {
+    list: (() => number | undefined)[];
+    nested: { run: () => number };
+    no: null;
+    when: Date;
+  };
+  type ClosedElement = { props: { label: string; popup: () => unknown } };
+
+  const reactNow = () =>
+    (
+      window as unknown as {
+        React: { createElement: (type: string, props: object) => unknown };
+      }
+    ).React;
+
+  const closer = (): Close => {
+    Object.assign(window, {
+      React: {
+        cloneElement: (element: object, props: unknown) => ({
+          ...element,
+          props,
+        }),
+        createElement: (type: unknown, props?: unknown) => ({ props, type }),
+      },
+    });
+    recordBoardStyles();
+    boardStyles();
+    defineClosure();
+
+    return (window as unknown as { kinscapeClose: Close }).kinscapeClose;
+  };
+
+  afterEach(() => {
+    for (const name of ['React', 'kinscapeRecorded', 'kinscapeClose']) {
+      Reflect.deleteProperty(window, name);
+    }
+  });
+
+  it('wraps a function in a list or a plain object, and keeps any other value', () => {
+    const close = closer();
+    const run = () => 1;
+    const when = new Date(0);
+    const out = close({
+      list: [run, 2],
+      nested: { run },
+      no: null,
+      when,
+    }) as Closed;
+
+    expect(out.list[0]).not.toBe(run);
+    expect(out.list[0]()).toBe(1);
+    expect(out.list[1]).toBe(2);
+    expect(out.nested.run).not.toBe(run);
+    expect(out.no).toBeNull();
+    expect(out.when).toBe(when);
+  });
+
+  it('keeps a component type: a class, or a function with a capital name', () => {
+    const close = closer();
+    const klass = class {};
+    const Panel = () => null;
+
+    Object.assign(klass.prototype, { isReactComponent: {} });
+
+    expect(close(klass)).toBe(klass);
+    expect(close(Panel)).toBe(Panel);
+  });
+
+  it('clones a React element with its function props wrapped', () => {
+    const close = closer();
+    const popup = () => reactNow().createElement('i', { style: { top: 3 } });
+    const element = {
+      $$typeof: Symbol.for('react.element'),
+      props: { label: 'x', popup },
+      type: 'div',
+    };
+    const out = close(element) as ClosedElement;
+
+    expect(out).not.toBe(element);
+    expect(out.props.label).toBe('x');
+    expect(out.props.popup).not.toBe(popup);
+
+    out.props.popup();
+
+    expect(closureStyles()).toEqual([
+      { own: undefined, style: { top: 3 }, tag: 'i' },
+    ]);
+  });
+
+  it('keeps an object of another React type', () => {
+    const close = closer();
+    const memo = { $$typeof: Symbol.for('react.memo'), type: () => null };
+
+    expect(close(memo)).toBe(memo);
   });
 });
 

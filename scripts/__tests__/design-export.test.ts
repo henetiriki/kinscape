@@ -18,6 +18,7 @@ import type { CanvasSnapshot } from '@ks/scripts/types.ts';
 import {
   boardStyles,
   clipPage,
+  closureStyles,
   defineBuilder,
   defineRootHelpers,
   defineStyleHelpers,
@@ -691,6 +692,67 @@ describe('mountImports', () => {
     expect(document.querySelectorAll('li')).toHaveLength(1);
   });
 
+  it("records the style that a board's function prop draws in the mount, not the component's own", async () => {
+    install();
+    Object.assign((window as unknown as { KinScape: object }).KinScape, {
+      Card: (props: { list: { render: () => unknown }[] }) => {
+        const react = (
+          window as unknown as {
+            React: { createElement: (type: string, props: object) => unknown };
+          }
+        ).React;
+
+        react.createElement('div', { style: { gap: 9 } });
+        props.list[0].render();
+
+        return document.createElement('section');
+      },
+    });
+    board('<x-import component-from-global-scope="KinScape.Card"></x-import>');
+    recordBoardStyles();
+    boardStyles();
+
+    const element = { $$typeof: Symbol.for('react.element') };
+    const when = new Date(0);
+
+    Object.assign(document.querySelector('x-import')!, {
+      props: {
+        element,
+        empty: null,
+        list: [
+          {
+            render: () =>
+              (
+                window as unknown as {
+                  React: {
+                    createElement: (type: string, props: object) => unknown;
+                  };
+                }
+              ).React.createElement('i', { style: { top: 3 } }),
+          },
+        ],
+        when,
+      },
+    });
+
+    await mountImports();
+
+    expect(closureStyles()).toEqual([
+      { own: undefined, style: { top: 3 }, tag: 'i' },
+    ]);
+    expect(
+      (document.querySelector('x-import') as unknown as { props: object }).props
+    ).toMatchObject({ element, empty: null, when });
+    expect(
+      (
+        document.querySelector('x-import') as unknown as {
+          props: { element: object; when: Date };
+        }
+      ).props.element
+    ).toBe(element);
+    delete (window as unknown as Record<string, unknown>).kinscapeRecorded;
+  });
+
   it('does nothing on a board with no <x-import>, needing no React', async () => {
     board('<p>x</p>');
 
@@ -1199,7 +1261,7 @@ describe('recordBoardStyles and boardStyles', () => {
     expect(boardStyles()).toEqual([]);
   });
 
-  it('puts createElement back and reads the elements and blocks of the page', () => {
+  it('reads the elements and blocks of the page, and closureStyles puts createElement back', () => {
     const original = react().createElement;
 
     recordBoardStyles();
@@ -1215,7 +1277,26 @@ describe('recordBoardStyles and boardStyles', () => {
       { own: 'shape', style: 'margin: 3px', tag: 'p' },
       { style: '.b{gap:2px}', tag: 'style' },
     ]);
+    expect(closureStyles()).toEqual([]);
     expect(react().createElement).toBe(original);
+  });
+
+  it('records after boardStyles only the style that a wrapped board function makes', () => {
+    recordBoardStyles();
+    boardStyles();
+
+    const { wrap } = (
+      window as unknown as {
+        kinscapeRecorded: { wrap: (run: () => unknown) => () => unknown };
+      }
+    ).kinscapeRecorded;
+
+    react().createElement('b', { style: { left: 2 } });
+    wrap(() => react().createElement('i', { style: { top: 3 } }))();
+
+    expect(closureStyles()).toEqual([
+      { own: undefined, style: { top: 3 }, tag: 'i' },
+    ]);
   });
 
   it('reads only the page when React is not loaded', () => {
@@ -1226,6 +1307,7 @@ describe('recordBoardStyles and boardStyles', () => {
     expect(boardStyles()).toEqual([
       { own: undefined, style: 'margin: 3px', tag: 'p' },
     ]);
+    expect(closureStyles()).toEqual([]);
   });
 });
 

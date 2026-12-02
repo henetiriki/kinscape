@@ -542,21 +542,39 @@ document.currentScript.component = typeof Component === 'undefined' ? undefined 
   ).kinscapeWalk(template, component.renderVals());
 };
 
-type Recorded = { records: BoardStyle[]; restore: () => void };
+type Recorded = {
+  /** The depth of the board functions that run now. */
+  closure: number;
+  /** The count of records that `boardStyles` returned. */
+  mark: number;
+  /** True until `boardStyles`: each call is the board's. */
+  open: boolean;
+  records: BoardStyle[];
+  restore: () => void;
+  /** A function that records the calls that `run` makes while it runs. */
+  wrap: <T extends (...args: never[]) => unknown>(run: T) => T;
+};
 
 /**
  * Runs in the page, before `fillTemplate`. It records the style of each `React.createElement` call
  * that the board's `renderVals()` makes. It also records each `[style]` element and `<style>` block
- * in the HTML of a `drawn()` string. `boardStyles` puts `createElement` back. A board with no React
- * records nothing. Uses nothing from the module, as `fillTemplate`.
+ * in the HTML of a `drawn()` string. After `boardStyles`, it records only the calls of a board
+ * function that `wrap` wraps: a component calls it while `mountImports` runs. `closureStyles` puts
+ * `createElement` back. A board with no React records nothing. Uses nothing from the module, as
+ * `fillTemplate`.
  */
 export const recordBoardStyles = (): void => {
   const records: BoardStyle[] = [];
+  const state = { closure: 0, open: true };
   // Wraps `createElement` and returns the call that puts it back.
   const wrap = (react: ReactWindow['React']): (() => void) => {
     const original = react.createElement;
 
     react.createElement = (type, props, ...children) => {
+      if (!state.open && state.closure === 0) {
+        return original.call(react, type, props, ...children);
+      }
+
       const { dangerouslySetInnerHTML, style, ...rest } = (props ??
         {}) as Scope;
       const html = (dangerouslySetInnerHTML as { __html?: unknown } | undefined)
@@ -596,26 +614,38 @@ export const recordBoardStyles = (): void => {
     };
   };
   const react = (window as unknown as Partial<ReactWindow>).React;
+  const recorded = Object.assign(state, {
+    mark: 0,
+    records,
+    restore: react ? wrap(react) : () => undefined,
+    wrap: <T extends (...args: never[]) => unknown>(run: T): T =>
+      ((...args: never[]) => {
+        state.closure += 1;
 
-  Object.assign(window, {
-    kinscapeRecorded: {
-      records,
-      restore: react ? wrap(react) : () => undefined,
-    },
+        try {
+          return run(...args);
+        } finally {
+          state.closure -= 1;
+        }
+      }) as T,
   });
+
+  Object.assign(window, { kinscapeRecorded: recorded });
 };
 
 /**
- * Runs in the page, after `fillTemplate` and before `mountImports`: puts `createElement` back and
- * returns each style that the board writes. These are the records of `recordBoardStyles`, each
- * `[style]` element and each `<style>` block except the bundle's. A component has not rendered yet.
+ * Runs in the page, after `fillTemplate` and before `mountImports`: stops the record of each call
+ * that is not a board function's, and returns each style that the board writes. These are the
+ * records of `recordBoardStyles`, each `[style]` element and each `<style>` block except the
+ * bundle's. A component has not rendered yet.
  */
 export const boardStyles = (): BoardStyle[] => {
-  const { records, restore } = (
-    window as unknown as { kinscapeRecorded: Recorded }
-  ).kinscapeRecorded;
+  const recorded = (window as unknown as { kinscapeRecorded: Recorded })
+    .kinscapeRecorded;
+  const { records } = recorded;
 
-  restore();
+  recorded.open = false;
+  recorded.mark = records.length;
 
   return [
     ...records,
@@ -629,6 +659,20 @@ export const boardStyles = (): BoardStyle[] => {
       element => ({ style: String(element.textContent), tag: 'style' })
     ),
   ];
+};
+
+/**
+ * Runs in the page, after `mountImports`: puts `createElement` back and returns the styles that a
+ * board function made while a component called it. A component's own style is not one of them.
+ */
+export const closureStyles = (): BoardStyle[] => {
+  const { mark, records, restore } = (
+    window as unknown as { kinscapeRecorded: Recorded }
+  ).kinscapeRecorded;
+
+  restore();
+
+  return records.slice(mark);
 };
 
 /**
@@ -852,12 +896,15 @@ export const defineBuilder = (): void => {
 
 /**
  * Runs in the page, after `defineBuilder`: renders each top-level `<x-import>` with
- * `kinscapeBuild`. Uses nothing from the module, as `fillTemplate`.
+ * `kinscapeBuild`. First it wraps each function in the props of each `<x-import>`, in plain objects
+ * and lists too, so that the recorder reads the elements that a board function makes when a
+ * component calls it. A React element stays as it is. Uses nothing from the module, as `fillTemplate`.
  */
 export const mountImports = async (): Promise<void> => {
-  const imports = Array.from(
-    document.querySelectorAll<Element>('x-import')
-  ).filter(element => element.parentElement?.closest('x-import') == null);
+  const all = Array.from(document.querySelectorAll<Element>('x-import'));
+  const imports = all.filter(
+    element => element.parentElement?.closest('x-import') == null
+  );
 
   if (imports.length === 0) {
     return;
@@ -865,10 +912,12 @@ export const mountImports = async (): Promise<void> => {
 
   const {
     kinscapeBuild: build,
+    kinscapeRecorded: recorded,
     React,
     ReactDOM,
   } = window as unknown as {
     kinscapeBuild: (element: Element) => unknown;
+    kinscapeRecorded?: { wrap: (run: () => unknown) => () => unknown };
     React?: unknown;
     ReactDOM?: {
       createRoot: (container: Element) => { render: (tree: unknown) => void };
@@ -878,6 +927,26 @@ export const mountImports = async (): Promise<void> => {
 
   if (!React || !ReactDOM) {
     throw new Error('React 18 is not loaded');
+  }
+
+  const closed = (value: unknown): unknown =>
+    typeof value === 'function'
+      ? recorded!.wrap(value as () => unknown)
+      : Array.isArray(value)
+        ? value.map(closed)
+        : value !== null &&
+            typeof value === 'object' &&
+            value.constructor === Object &&
+            !('$$typeof' in value)
+          ? Object.fromEntries(
+              Object.entries(value).map(([key, item]) => [key, closed(item)])
+            )
+          : value;
+
+  if (recorded) {
+    for (const element of all as PropsElement[]) {
+      element.props = closed(element.props) as PropsElement['props'];
+    }
   }
 
   // Every tree is built before any content is cleared: a nested `<x-import>` is a child's source.
@@ -1384,6 +1453,7 @@ if (import.meta.main) {
           styles = await page.evaluate(boardStyles);
           await page.evaluate(defineBuilder);
           await page.evaluate(mountImports);
+          styles = [...styles, ...(await page.evaluate(closureStyles))];
           await page.evaluate(defineStyleHelpers);
           await page.evaluate(defineRootHelpers);
           await page.evaluate(inlinePseudoStyles, tokens);

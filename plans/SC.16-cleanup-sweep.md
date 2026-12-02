@@ -2,7 +2,7 @@
 
 - **Spec:** #1210
 - **Requirement IDs:** none. The Spec changes tooling, tests and docs only.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

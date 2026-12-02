@@ -21,13 +21,12 @@ A value can refer to another with `{group.name}`.
 
 ## Scales
 
-The `scale` group holds the step groups `text`, `line`, `space`, `radius`, `duration` and `length`.
+The `scale` group holds the step groups `text`, `line`, `line-heading`, `space`, `radius`, `duration` and `length`.
 The settings of a group are in `$extensions.kinscape`: `mode`, `unit` and these inputs:
 
 - **grid:** `grid`, `steps`.
 - **ratio:** `base`, `ratio`, `below`, `above`, `round`, optional `min`.
 - **hybrid:** `grid`, `limit`, `ratio`, `above`.
-- **explicit:** `values`.
 - **derived:** `from` (a step group), `ratio`, `round`.
 
 Widths and heights over 92px take `length` steps.
@@ -54,7 +53,9 @@ If no name fits, make the size a [local value](#the-size-check). Only a `layout`
 
 Text, line heights and spacing use rem. So does a `size` token that refers to a rem step. Other kinds use px. The checks compare px: `16px` equals `1rem`.
 
-`e2e/large-text.spec.ts` opens each screen at 200% text. `lib/design/large-text.json` lists the failures. A new failure fails. So does a passing entry.
+`e2e/large-text.spec.ts` opens each screen at 200% text. Each failure fails. A `DESKTOP_ONLY` state opens at desktop size only.
+
+An e2e spec reads a px value from `*Px` exports of `design/tokens.generated.ts`, for example `breakpointPx['phone-width']`. A rem token gets no `*Px` number. A spec rounds a viewport width up.
 
 ## Breakpoints
 
@@ -88,7 +89,6 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
   - `scripts/tokens.mts` writes the file ([The CSS](#the-css)).
   - `scripts/design-export.mts`
   - `scripts/design-system.mts`
-  - `scripts/sizes.mts`
   - `lib/design/states.mts`
 - `scripts/workflows-diagram.mts`
 - **Tool settings that skip the generated file.**
@@ -114,7 +114,6 @@ A size passes in these cases:
   - the last argument of `round()`.
 - It equals a token of its property's group: `border` for a border width, `map` for an opacity, `motion` for a transform length.
 - Its line is a local value with a listed reason.
-- It is on `lib/design/off-token-sizes.json`.
 
 A JSX size prop is `size`, `iconSize`, `width`, `height` or `widths`, on a component or an outer `<svg>`. It fails on a number, or on a `const` of numbers that its name refers to.
 
@@ -131,8 +130,6 @@ A reason passes its own properties and form. A reader outside them fails, also t
 | `drawing` | as `shape`, any value; `stroke-width`, `letter-spacing`, font size, `--point-x`, `--point-y`               | "A drawing:" |
 | `frame`   | width, height, `min-height` of a board frame, px on the grid. Never in app code.                           | none         |
 | `floor`   | a token only                                                                                               | "A floor:"   |
-
-An entry holds a file, a property, a value and a `count`. After a change, run `npm run sizes`.
 
 ## Boards
 

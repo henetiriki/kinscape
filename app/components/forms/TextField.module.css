@@ -163,11 +163,6 @@ label.box::before {
   height: var(--size-field-l);
 }
 
-.box[data-size='l'] .input {
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line);
-}
-
 /* The search field sits on surface-2 with no visible border until it has focus. */
 .box[data-type='search'] {
   color: var(--ink-3);

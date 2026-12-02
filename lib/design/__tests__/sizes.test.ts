@@ -2,8 +2,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import type { SizeEntry } from '@ks/lib/design/types.ts';
-
 import {
   colour,
   layer,
@@ -17,8 +15,7 @@ import { localProblems } from '@ks/lib/design/local.mts';
 import {
   boardSizeProblems,
   isSizeFile,
-  listOf,
-  listProblems,
+  offTokenProblems,
   sizesIn,
 } from '@ks/lib/design/sizes.mts';
 import { trackedFiles } from '@ks/scripts/__tests__/tracked';
@@ -479,12 +476,6 @@ describe('a size that passes', () => {
       []
     );
   });
-
-  it('passes a listed value, once it is in the list', () => {
-    const sizes = sizesIn('a.module.css', css('  gap: 7px;'), tokens);
-
-    expect(listProblems(sizes, listOf(sizes))).toEqual([]);
-  });
 });
 
 describe('a local value', () => {
@@ -515,13 +506,7 @@ describe('a local value', () => {
     ).toHaveLength(1);
   });
 
-  it('keeps a size with an own comment', () => {
-    expect(off('a.module.css', css('  gap: 7px; /* own: odd */'))).toHaveLength(
-      1
-    );
-  });
-
-  it('marks the size and keeps it out of the list', () => {
+  it('marks the size as local', () => {
     const sizes = sizesIn(
       'a.module.css',
       css('  --a: 7px; /* local: shape */'),
@@ -529,13 +514,12 @@ describe('a local value', () => {
     );
 
     expect(sizes).toMatchObject([{ local: true, token: false }]);
-    expect(listOf(sizes)).toEqual([]);
   });
 
   it('keeps a size in a style prop, whatever the comment', () => {
-    expect(off('A.tsx', tsx('{\n    gap: 7, // own: odd\n  }'))).toHaveLength(
-      1
-    );
+    expect(
+      off('A.tsx', tsx('{\n    gap: 7, // local: shape\n  }'))
+    ).toHaveLength(1);
   });
 });
 
@@ -656,88 +640,32 @@ describe('isSizeFile', () => {
   });
 });
 
-describe('the list', () => {
-  const sizes = sizesIn(
-    'a.module.css',
-    css('  gap: 7px;', '  margin: 7px;', '  padding: 9px 9px;'),
-    tokens
-  );
-  const entry = (
-    property: string,
-    value: string,
-    count: number
-  ): SizeEntry => ({ count, file: 'a.module.css', property, value });
-
-  it('holds one entry for each file, property and value, with a count, sorted', () => {
-    expect(listOf(sizes)).toEqual([
-      entry('gap', '7px', 1),
-      entry('margin', '7px', 1),
-      entry('padding', '9px', 2),
-    ]);
-  });
-
-  it('sorts by file, then property, then value', () => {
-    const mixed = [
-      ...sizesIn('b.module.css', css('  gap: 7px;'), tokens),
-      ...sizesIn('a.module.css', css('  gap: 9px;', '  gap: 7px;'), tokens),
-      ...sizesIn('a.module.css', css('  margin: 7px;'), tokens),
-    ];
-
-    expect(
-      listOf(mixed).map(item => `${item.file} ${item.property} ${item.value}`)
-    ).toEqual([
-      'a.module.css gap 7px',
-      'a.module.css gap 9px',
-      'a.module.css margin 7px',
-      'b.module.css gap 7px',
-    ]);
-  });
-
-  it('passes when the list matches the code', () => {
-    expect(listProblems(sizes, listOf(sizes))).toEqual([]);
-  });
-
-  it('names the file, line, property and value of a size with no entry', () => {
-    expect(listProblems(sizes, listOf(sizes).slice(1))).toEqual([
-      expect.stringContaining('a.module.css:2: gap: 7px'),
-    ]);
-  });
-
-  it('fails on a new copy of a listed size, and names the extra copy', () => {
-    const more = sizesIn(
+describe('offTokenProblems', () => {
+  it('names the file, line, property and value of each off-token size', () => {
+    const sizes = sizesIn(
       'a.module.css',
-      css('  gap: 7px;', '  margin: 7px;', '  padding: 9px 9px 9px;'),
+      css('  gap: 7px;', '  margin: 8px;', '  padding: 9px;'),
       tokens
     );
 
-    expect(listProblems(more, listOf(sizes))).toEqual([
-      expect.stringContaining('a.module.css:4: padding: 9px'),
+    expect(offTokenProblems(sizes)).toEqual([
+      'a.module.css:2: gap: 7px is off the tokens: use a token (a spacing value takes one) or make it a local value with /* local: <reason> */',
+      'a.module.css:4: padding: 9px is off the tokens: use a token (a spacing value takes one) or make it a local value with /* local: <reason> */',
     ]);
   });
 
-  it('fails on a fixed copy of two, and names the entry', () => {
-    const fewer = sizesIn(
+  it('passes a token and a local value', () => {
+    const sizes = sizesIn(
       'a.module.css',
-      css('  gap: 7px;', '  margin: 7px;', '  padding: 9px;'),
+      css('  margin: 8px;', '  --a: 7px; /* local: shape */'),
       tokens
     );
 
-    expect(listProblems(fewer, listOf(sizes))).toEqual([
-      expect.stringContaining('a.module.css padding 9px'),
-    ]);
-  });
-
-  it('fails on an entry with no size in the code, and names the entry', () => {
-    expect(
-      listProblems(sizes, [...listOf(sizes), entry('gap', '99px', 1)])
-    ).toEqual([expect.stringMatching(/a\.module\.css gap 99px.*no size/)]);
+    expect(offTokenProblems(sizes)).toEqual([]);
   });
 });
 
 describe('the repo', () => {
-  const list: SizeEntry[] = JSON.parse(
-    readFileSync(join(root, 'lib/design/off-token-sizes.json'), 'utf8')
-  );
   const files = trackedFiles().filter(isSizeFile);
   const sizes = files.flatMap(file =>
     sizesIn(file, readFileSync(join(root, file), 'utf8'), real)
@@ -747,12 +675,8 @@ describe('the repo', () => {
     expect(files.length).toBeGreaterThan(100);
   });
 
-  it('has each off-token size on the list, and each entry in the code', () => {
-    expect(listProblems(sizes, list)).toEqual([]);
-  });
-
-  it('keeps the list sorted', () => {
-    expect(list).toEqual(listOf(sizes));
+  it('has no off-token size', () => {
+    expect(offTokenProblems(sizes)).toEqual([]);
   });
 
   it('has no local-value problem in a CSS size file', () => {
@@ -764,27 +688,6 @@ describe('the repo', () => {
             problem => `${file}:${problem.line}: ${problem.text}`
           )
         )
-    ).toEqual([]);
-  });
-
-  it('has no own: comment in a .tsx size file', () => {
-    expect(
-      files
-        .filter(file => file.endsWith('.tsx'))
-        .filter(file =>
-          /(\/\/|\/\*)\s*own:/.test(readFileSync(join(root, file), 'utf8'))
-        )
-    ).toEqual([]);
-  });
-
-  it('keeps no moved or nudge size on the list', () => {
-    expect(
-      list.filter(
-        entry =>
-          /(Alert|NoticeCard)\.module\.css$/.test(entry.file) &&
-          entry.property === 'margin-top' &&
-          entry.value === '1px'
-      )
     ).toEqual([]);
   });
 });

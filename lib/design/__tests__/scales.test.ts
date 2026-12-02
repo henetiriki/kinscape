@@ -128,12 +128,6 @@ describe('stepsOf', () => {
     ).toEqual({ '100': 4, '200': 8, '300': 12, '400': 16, '500': 24 });
   });
 
-  it('copies an explicit list, from step 100', () => {
-    expect(
-      valuesOf({ mode: 'explicit', unit: 'px', values: [11, 12.5, 13] })
-    ).toEqual({ '100': 11, '200': 12.5, '300': 13 });
-  });
-
   it('fails on a ratio with four steps below the base, and names the scale', () => {
     expect(() =>
       valuesOf({
@@ -258,11 +252,10 @@ describe('withSteps', () => {
 
   it('gives a duration step the type duration', () => {
     const out = withSteps(
-      treeOf({ mode: 'explicit', unit: 'ms', values: [120] })
+      treeOf({ grid: 120, mode: 'grid', steps: 1, unit: 'ms' })
     ) as { scale: { space: Record<string, Tree> } };
 
     expect(out.scale.space['100']).toMatchObject({
-      $description: 'Explicit list, value 1.',
       $type: 'duration',
       $value: { unit: 'ms', value: 120 },
     });
@@ -285,12 +278,6 @@ describe('withSteps', () => {
       { unit: 'rem', value: 0.25 },
       { unit: 'rem', value: 0.5 },
     ]);
-    expect(values({ mode: 'explicit', unit: 'rem', values: [12, 14] })).toEqual(
-      [
-        { unit: 'rem', value: 0.75 },
-        { unit: 'rem', value: 0.875 },
-      ]
-    );
     expect(
       values({
         above: 1,
@@ -395,21 +382,6 @@ describe('scaleProblems', () => {
 
   it('is empty for a tree with no scale group', () => {
     expect(scaleProblems({ space: {} })).toEqual([]);
-  });
-
-  it.each([
-    [[4, 8, 4], 'scale.space: the explicit values 8 and 4 do not go up'],
-    [[16, 12], 'scale.space: the explicit values 16 and 12 do not go up'],
-  ])('names an explicit list that goes down: %j', (values, message) => {
-    expect(
-      scaleProblems(built({ mode: 'explicit', unit: 'px', values }))
-    ).toEqual([message]);
-  });
-
-  it('passes an explicit list that goes up', () => {
-    expect(
-      scaleProblems(built({ mode: 'explicit', unit: 'px', values: [4, 8, 12] }))
-    ).toEqual([]);
   });
 
   it('names a step whose value differs', () => {

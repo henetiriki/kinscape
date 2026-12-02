@@ -18,8 +18,8 @@
   white-space: nowrap;
 }
 
-.credits button,
-.line button {
+.button {
+  composes: hitAreaFill from '@ks/app/components/foundation/hit-area.module.css';
   background: none;
   border: 0;
   color: inherit;
@@ -31,24 +31,11 @@
 }
 
 /* Only the desktop line has the open card. Its buttons paint above the card. The hit area then keeps the lowest `layout.credits-bottom` of the card. The phone text stays below the date error callout. */
-.line button {
+.line .button {
   z-index: var(--z-furniture);
 }
 
-/* A 44px hit area, centred on the button. The line keeps its 16px height. `min-width`, not `max()`: the snapshot export refuses `max()`. */
-.credits button::before,
-.line button::before {
-  content: '';
-  height: var(--size-touch);
-  left: 50%;
-  min-width: var(--size-touch);
-  position: absolute;
-  top: 50%;
-  translate: -50% -50%;
-  width: 100%;
-}
-
-.line button:first-child {
+.line .button:first-child {
   align-items: center;
   display: inline-flex;
   gap: var(--space-gap-2xs);

@@ -8,8 +8,7 @@ import type {
 
 import StyleDictionary from 'style-dictionary';
 
-import type { Tree } from '#ks/design/types.ts';
-import type { DtcgTree } from '#ks/lib/design/types.ts';
+import type { DtcgTree, Tree } from '#ks/lib/design/types.ts';
 
 import { queriesOf } from '#ks/lib/design/breakpoints.mts';
 import {

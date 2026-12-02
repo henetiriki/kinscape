@@ -59,16 +59,6 @@ describe('localProblems', () => {
   });
 
   // NFR-05, NFR-06
-  it('fails an own comment as a reason that is not listed', () => {
-    expect(localProblems(lines('  gap: 7px; /* own: odd */'))).toEqual([
-      {
-        line: 2,
-        text: 'The own: reason "odd" is not listed: use shape, nudge or drawing',
-      },
-    ]);
-  });
-
-  // NFR-05, NFR-06
   it.each([
     ['60ch', 'shape'],
     ['2vh', 'nudge'],

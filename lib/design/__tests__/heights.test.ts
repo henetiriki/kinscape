@@ -32,15 +32,6 @@ describe('the height local values', () => {
     expect(read(file)).toContain(text);
   });
 
-  it('has Toast.module.css hold no px height', () => {
-    expect(read('app/components/feedback/Toast.module.css')).not.toMatch(
-      /(?:^|[\s-])(?:min-|max-)?height: \d+px/m
-    );
-    expect(read('app/components/feedback/Toast.module.css')).not.toMatch(
-      /--(?:shape|toast|banner)-height/
-    );
-  });
-
   it.each([
     'features/map/components/DateSlider.module.css',
     'app/components/feedback/ProgressBar.module.css',

@@ -88,15 +88,6 @@ export const stepsOf = (
   switch (settings.mode) {
     case 'derived':
       return derivedSteps(scale, settings, tree);
-    case 'explicit':
-      return named(
-        scale,
-        FIRST,
-        settings.values.map((value, at) => ({
-          note: `Explicit list, value ${at + 1}.`,
-          value,
-        }))
-      );
     case 'grid':
       return named(scale, FIRST, gridSteps(settings.grid, settings.steps, px));
     case 'hybrid': {
@@ -236,16 +227,5 @@ export const scaleProblems = (tree: DtcgTree): string[] =>
         : []
     );
 
-    const down =
-      settings.mode === 'explicit'
-        ? settings.values.flatMap((value, at) =>
-            at > 0 && value < settings.values[at - 1]
-              ? [
-                  `scale.${name}: the explicit values ${settings.values[at - 1]} and ${value} do not go up`,
-                ]
-              : []
-          )
-        : [];
-
-    return [...problems, ...equal, ...down];
+    return [...problems, ...equal];
   });

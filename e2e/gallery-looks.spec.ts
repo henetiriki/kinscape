@@ -118,12 +118,6 @@ const HIT_CASES = [
   ['IconButton', 'IconButton · default', 'button', 'Zoom in'],
 ] as const;
 
-// Controls under 44px with no 44px hit area on a phone. Each Bug holds its controls, as "card, caption, control".
-const UNDER_44: Record<string, readonly string[]> = {};
-const UNDER_44_KEYS: ReadonlySet<string> = new Set(
-  Object.values(UNDER_44).flat()
-);
-
 // A point 21px above, below and (for the checkbox) left of the centre is still on the control.
 const expectHitAreas = async (
   page: Page,
@@ -303,7 +297,6 @@ test.describe('on a phone', () => {
     test.slow();
 
     const failures: string[] = [];
-    const failed = new Set<string>();
 
     for (const { name } of CARDS) {
       await open(page, name);
@@ -351,19 +344,13 @@ test.describe('on a phone', () => {
 
         for (const [side, dx, dy] of points) {
           if (!(await hitsControl(control, dx, dy))) {
-            failed.add(key);
-
-            if (!UNDER_44_KEYS.has(key)) {
-              failures.push(`${where} ${side}`);
-            }
+            failures.push(`${where} ${side}`);
           }
         }
       }
     }
 
     expect(failures).toEqual([]);
-    // A control that is fixed leaves the list.
-    expect([...UNDER_44_KEYS].filter(key => !failed.has(key))).toEqual([]);
   });
 
   // NFR-05: the phone box keeps its 60px, and Retry its 44px.

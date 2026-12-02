@@ -1,4 +1,4 @@
-/** The size check: each size in CSS and in inline `style` props, and the list of the off-token sizes on `main`. */
+/** The size check: each size in CSS and in inline `style` props. */
 
 import ts from 'typescript';
 
@@ -7,7 +7,6 @@ import type {
   DtcgTree,
   NumberLiteral,
   Size,
-  SizeEntry,
 } from '#ks/lib/design/types.ts';
 
 import {
@@ -804,67 +803,11 @@ export const sizesIn = (
     ? cssSizes(file, text, tokens)
     : tsxSizes(file, text, tokens);
 
-const needsEntry = (size: Size) => !size.token && !size.local;
-
-const keyFor = (size: { file: string; property: string; value: string }) =>
-  JSON.stringify([size.file, size.property, size.value]);
-
-const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-
-const groups = (sizes: Size[]) => {
-  const found = new Map<string, Size[]>();
-
-  for (const size of sizes.filter(needsEntry)) {
-    found.set(keyFor(size), [...(found.get(keyFor(size)) ?? []), size]);
-  }
-
-  return found;
-};
-
-/** The list of the sizes that need an entry: one for each file, property and value, with a count. */
-export const listOf = (sizes: Size[]): SizeEntry[] =>
-  [...groups(sizes).values()]
-    .map(([first, ...rest]) => ({
-      count: rest.length + 1,
-      file: first.file,
-      property: first.property,
-      value: first.value,
-    }))
-    .toSorted(
-      (a, b) =>
-        compare(a.file, b.file) ||
-        compare(a.property, b.property) ||
-        compare(a.value, b.value)
+/** One line for each size that is not a token and not a local value. */
+export const offTokenProblems = (sizes: Size[]): string[] =>
+  sizes
+    .filter(size => !size.token && !size.local)
+    .map(
+      size =>
+        `${size.file}:${size.line}: ${size.property}: ${size.value} is off the tokens: use a token (a spacing value takes one) or make it a local value with /* local: <reason> */`
     );
-
-/** What is wrong when `list` and the code of `sizes` differ. */
-export const listProblems = (sizes: Size[], list: SizeEntry[]): string[] => {
-  const found = groups(sizes);
-  const counts = new Map(list.map(entry => [keyFor(entry), entry.count]));
-  const extra = [...found].flatMap(([key, copies]) =>
-    copies
-      .slice(counts.get(key) ?? 0)
-      .map(
-        size =>
-          `${size.file}:${size.line}: ${size.property}: ${size.value} is off the tokens: use a token (a spacing value takes one), make it a local value with /* local: <reason> */ or run npm run sizes`
-      )
-  );
-  const stale = list.flatMap(entry => {
-    const actual = found.get(keyFor(entry))?.length ?? 0;
-    const name = `${entry.file} ${entry.property} ${entry.value}`;
-
-    if (actual === 0) {
-      return [
-        `${name} is on the list, but the code has no size like it: run npm run sizes`,
-      ];
-    }
-
-    return actual < entry.count
-      ? [
-          `${name} is on the list ${entry.count} times, but the code has ${actual}: run npm run sizes`,
-        ]
-      : [];
-  });
-
-  return [...extra, ...stale];
-};

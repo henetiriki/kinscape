@@ -54,8 +54,8 @@
       [data-pseudo="35"]::before{content: ""; height: 44px; position: absolute; top: 13px; left: 28px; translate: -50% -50%; width: 56px;}
       [data-pseudo="36"]::before{content: ""; height: 44px; position: absolute; top: 13px; left: 28px; translate: -50% -50%; width: 56px;}
       [data-pseudo="37"]::before{content: ""; height: 44px; position: absolute; top: 13px; left: 32px; translate: -50% -50%; width: 64px;}
-      [data-pseudo="38"]::before{content: ""; height: 44px; min-width: 44px; width: 58px; position: absolute; top: 8px; left: 29px; translate: -50% -50%;}
-      [data-pseudo="39"]::before{content: ""; height: 44px; min-width: 44px; width: 59px; position: absolute; top: 8px; left: 29.5px; translate: -50% -50%;}
+      [data-pseudo="38"]::before{content: ""; height: 44px; position: absolute; top: 8px; left: 29px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; width: 58px; padding-inline-start: 0px; padding-inline-end: 0px;}
+      [data-pseudo="39"]::before{content: ""; height: 44px; position: absolute; top: 8px; left: 29.5px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; width: 59px; padding-inline-start: 0px; padding-inline-end: 0px;}
     </style>
   </head>
   <body>
@@ -689,10 +689,10 @@
               style="background: rgb(226, 229, 221); height: 32px; width: 1px; flex: 0 0 auto;"></span>
             <span class="_field_1p4i1_39" style="width: 360px;">
               <div
-                class="_field_wytc5_1"
+                class="_field_1yj3d_1"
                 style="gap: 8px; flex-direction: column; display: flex;">
                 <label
-                  class="_box_wytc5_8 _hitAreaBox_jlw0r_12"
+                  class="_box_1yj3d_8 _hitAreaBox_jlw0r_12"
                   data-testid="field-box"
                   data-type="search"
                   data-pseudo="3"
@@ -716,7 +716,7 @@
                   <input
                     aria-keyshortcuts="/"
                     aria-label="Search people and places"
-                    class="_input_wytc5_93"
+                    class="_input_1yj3d_93"
                     placeholder="Search people and places"
                     id=":r1:"
                     type="search"
@@ -1425,16 +1425,16 @@
                     data-testid="date-anchor"
                     style="position: relative;">
                     <div
-                      class="_field_wytc5_1"
+                      class="_field_1yj3d_1"
                       style="gap: 8px; flex-direction: column; display: flex;">
                       <label
-                        class="_box_wytc5_8 _hitAreaBox_jlw0r_12 _date_wytc5_132"
+                        class="_box_1yj3d_8 _hitAreaBox_jlw0r_12 _date_1yj3d_132"
                         data-testid="field-box"
                         data-pseudo="18"
                         style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate; width: 180px;">
                         <input
                           aria-label="Date shown"
-                          class="_input_wytc5_93"
+                          class="_input_1yj3d_93"
                           id=":rd:"
                           type="text"
                           value="1901"
@@ -1812,11 +1812,12 @@
           data-testid="credits-slot"
           style="z-index: 1; position: absolute; bottom: 4px; left: 352px; right: 24px; flex-direction: column; display: flex;">
           <div
-            class="_line_1psg3_9"
+            class="_line_198wz_9"
             style="color: rgb(36, 48, 43); font-size: 11px; align-self: flow-end; align-items: center; gap: 8px; line-height: 16px; white-space: nowrap; display: flex; position: relative;">
             <button
               aria-controls=":re:"
               aria-expanded="false"
+              class="_button_198wz_21 _hitAreaFill_jlw0r_11"
               type="button"
               data-pseudo="38"
               style='color: rgb(36, 48, 43); cursor: pointer; font: 400 11px / 16px "Public Sans", system-ui, sans-serif; background: 0px 0px; border: 0px rgb(36, 48, 43); padding: 0px; text-decoration: underline rgb(36, 48, 43); position: relative; z-index: 1; align-items: center; gap: 4px; display: flex;'>
@@ -1840,6 +1841,7 @@
             </button>
             <span aria-hidden="true">·</span>
             <button
+              class="_button_198wz_21 _hitAreaFill_jlw0r_11"
               type="button"
               data-pseudo="39"
               style='color: rgb(36, 48, 43); cursor: pointer; font: 400 11px / 16px "Public Sans", system-ui, sans-serif; background: 0px 0px; border: 0px rgb(36, 48, 43); padding: 0px; text-decoration: underline rgb(36, 48, 43); position: relative; z-index: 1;'>

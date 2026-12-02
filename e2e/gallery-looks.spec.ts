@@ -1361,7 +1361,7 @@ test.describe('at 1440px', () => {
 
     const legend = state(page, 'Legend · default');
     const [solid, dashed] = [0, 1].map(index =>
-      legend.locator('path').nth(index)
+      legend.locator('line').nth(index)
     );
     const [halo, pin] = [0, 1].map(index =>
       legend.locator('circle').nth(index)
@@ -1421,7 +1421,7 @@ test.describe('at 1440px', () => {
     // The two line swatches are 32 × 12px. The event glyphs are 1em square.
     await expect
       .poll(() =>
-        legend.locator('svg:has(path)').evaluateAll(
+        legend.locator('svg:has(line)').evaluateAll(
           svgs =>
             svgs.filter(svg => {
               const { height, width } = svg.getBoundingClientRect();

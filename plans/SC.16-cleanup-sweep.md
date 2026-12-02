@@ -50,7 +50,6 @@ L is `lib/design/`.
 | `lib/design/__tests__/scales.test.ts`                          | Changed             | `:131-135`, `:288-293` and `:401-412` go. `:259-269` uses a `grid` group in `ms`.                                                                                                                                                                                                                               |
 | `lib/design/__tests__/heights.test.ts`                         | Changed             | `:35-42` goes (D5).                                                                                                                                                                                                                                                                                             |
 | `lib/design/__tests__/design.test.ts`                          | Changed             | The tests at `:102`, `:221` and `:416`, `BEFORE` and its test (`:318-349`), and `literals` with its test (`:710-731`) go (D5).                                                                                                                                                                                  |
-| `features/map/components/__tests__/Credits.test.tsx`           | Changed             | The `.button` rule composes `hitAreaFill`.                                                                                                                                                                                                                                                                      |
 
 ## Order of work
 
@@ -100,3 +99,4 @@ L is `lib/design/`.
 
 - `scripts/sizes.mts`: `run` returns `void`, because it no longer returns an exit code. Its print test drops `toBe(0)`.
 - The Files table names each test by its full path, so `scripts/pr-checks.mts` finds it.
+- `Credits.test.tsx`: the test that read `Credits.module.css` as text goes, and the file is not changed. `map-desktop.spec.ts` proves both buttons, shut and open.

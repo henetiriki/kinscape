@@ -55,7 +55,7 @@ describe('/refine skill text', () => {
 describe('/refine evidence practices', () => {
   const evidencePath = join(process.cwd(), '.claude/skills/refine/evidence.md');
 
-  it('holds three fact practices and three refine-round practices', () => {
+  it('holds three fact practices and five refine-round practices', () => {
     expect(existsSync(evidencePath)).toBe(true);
 
     const text = read('evidence.md');
@@ -69,6 +69,8 @@ describe('/refine evidence practices', () => {
       [round, 'dry run on a copy of `main`'],
       [round, 'plans of the issue'],
       [round, 'trace what the new text affects'],
+      [round, 'answered decisions'],
+      [round, '`.github/agent/refresh.md` › Plan run step 3'],
     ] as const;
 
     expect(text.indexOf('## Facts')).toBeGreaterThan(-1);
@@ -77,6 +79,13 @@ describe('/refine evidence practices', () => {
       expect(item(section, index + 1)).toContain(key);
     });
     expect(text).toContain('Not checked: needs Chromium');
+    expect(item(round, 8)).not.toContain('](');
+  });
+
+  it('tells a filed Spec to rewrite an option line that the body contradicts', () => {
+    expect(item(read('spec.md'), 5)).toContain(
+      'If an answer changes the body, rewrite each earlier option line that now contradicts the body.'
+    );
   });
 
   it('links Method to evidence.md and keeps dry runs out of builds', () => {

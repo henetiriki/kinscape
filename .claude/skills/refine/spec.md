@@ -28,6 +28,6 @@ Write each box in [STE](../../../docs/writing.md#ste). Run the check round on _A
 2. Read its Intent, from the Intent box.
 3. Ask only about what the user wants to change, and about what the repo now contradicts.
 4. Redraft each box of `2-spec.yml` as _Draft the boxes_ says. Measure the Estimate again as _Estimate_ says. If the Spec changes a [design system input](../../../design/CANVAS.md#changing-the-design-system), read its _Issue text_. Add the two done checks and the Constraint sentence to _Acceptance checks_.
-5. Keep each answered decision with its Answer line. If the change contradicts an answered decision, add a new decision that cites it.
+5. Keep each answered decision with its Answer line. If the change contradicts an answered decision, add a new decision that cites it. If an answer changes the body, rewrite each earlier option line that now contradicts the body. Keep its Answer line.
 6. Run the check round on _Acceptance checks_.
 7. Follow Write in [Editing a filed issue](filing.md#editing-a-filed-issue).

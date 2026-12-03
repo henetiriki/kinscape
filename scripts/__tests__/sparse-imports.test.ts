@@ -7,7 +7,7 @@ import type { Step } from '@ks/scripts/__tests__/types';
 
 // A job or action that fetches `main` with a sparse checkout holds only the paths it lists, and it
 // installs no packages. So each script it runs may import only files under those paths and Node's
-// own modules. claude-build.yml › approve failed when hand-back.mts began to import lib/design.
+// own modules.
 
 type Group = { scripts: string[]; sparse: string[] };
 type Reader = (file: string) => string | undefined;
@@ -15,11 +15,13 @@ type Visit = { found: string[]; next: { by: string; file: string }[] };
 
 const WORKFLOWS = '.github/workflows';
 const ACTIONS = '.github/actions';
-const COMMAND = /\bnode\s+(\S+\.mts)\b/g;
-// A `from` import and a side-effect import. `import type` and `export type` are erased before Node
-// runs the file, so they load nothing.
+// A `node` command, with its flags before the file.
+const COMMAND = /\bnode\s+(?:--?\S+\s+)*(\S+\.mts)\b/g;
+// A `from` import and a side-effect import. Node erases `import type` and `export type` before it
+// runs the file, so they load nothing. A clause has no `=`, so the text of a template string that
+// holds an import stays out of the match.
 const IMPORT =
-  /^(?:import|export)\s+(?!type\b)[^;]*?\bfrom\s+'([^']+)'|^import\s+'([^']+)'/gm;
+  /^(?:import|export)\s+(?!type\b)[^;=]*?\bfrom\s+'([^']+)'|^import\s+'([^']+)'/gm;
 
 /** The scripts that each sparse checkout of the steps serves: the `node <file>.mts` commands under its folder. */
 const groupsOf = (steps: Step[]): Group[] => {
@@ -227,6 +229,18 @@ describe('groupsOf', () => {
     ).toEqual([{ scripts: ['scripts/a.mts'], sparse: ['scripts'] }]);
   });
 
+  it('reads a script that runs with flags', () => {
+    expect(
+      groupsOf([
+        {
+          uses: 'actions/checkout@abc',
+          with: { 'sparse-checkout': 'scripts' },
+        },
+        { run: 'node --no-warnings --env-file=.env scripts/a.mts' },
+      ])
+    ).toEqual([{ scripts: ['scripts/a.mts'], sparse: ['scripts'] }]);
+  });
+
   it('skips a checkout with no sparse list', () => {
     expect(
       groupsOf([
@@ -317,6 +331,22 @@ describe('problems', () => {
             '  U,',
             "} from '#ks/lib/more.ts';",
             "export type { V } from '#ks/lib/other.ts';",
+          ].join('\n'),
+        })
+      )
+    ).toEqual([]);
+  });
+
+  // lib/design/bundle.mts holds the text of imports in template strings.
+  it('skips an import that only the text of a template string holds', () => {
+    expect(
+      problems(
+        group,
+        tree({
+          'scripts/a.mts': [
+            "export const ONE = `import a from 'b';`;",
+            'export const TWO = (root: string) =>',
+            "  `export { x } from '${root}/y';`;",
           ].join('\n'),
         })
       )

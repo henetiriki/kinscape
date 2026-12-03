@@ -55,7 +55,7 @@ How the test works:
 - It reads each `.github/workflows/*.yml` and each `.github/actions/*/action.yml`.
 - In each job or action, it takes a step with `actions/checkout` and a `sparse-checkout` list. It also takes the `path:` of that step, if any.
 - It takes each `node <file>.mts` command of the same job or action. It removes the `path:` prefix.
-- It reads the file and each value import (`import type` is erased at run time, so it does not count). `#ks/` paths resolve from the repo root.
+- It reads the file and each value import (Node erases `import type` at run time, so it does not count). `#ks/` paths resolve from the repo root.
 - Each file reached must sit under a sparse path or be a root file. A bare package name fails the test, because these jobs run no `npm ci`.
 - A helper takes the file reader as an argument. The helper's own test gives it a small tree with a missing file, so the check can fail.
 
@@ -73,7 +73,7 @@ The tech lead builds this in a local session: `claude-build.yml` is a hand-back 
 ## Risks
 
 - **A job that reads a file at run time.** The test follows imports, not `readFileSync`. `approve` imports `isHandBack`, `LABEL` and `tablePaths` from `hand-back.mts`, and the file read of `app/layout.tsx` runs only in `run()`, which the job does not call. Likelihood: low. Cost if it happens: a failed run, as now, and a new Bug.
-- **An import form that the test misses.** A dynamic `import()` is not followed. No sparse script uses one. Likelihood: low.
+- **An import form that the test misses.** The test does not follow a dynamic `import()`. No sparse script uses one. Likelihood: low.
 - **The widened checkout.** It reads `main` only, never the PR head. The permission stays `contents: read`. No security change.
 
 ## Proof
@@ -97,3 +97,6 @@ The tech lead builds this in a local session: `claude-build.yml` is a hand-back 
 ## Deviations
 
 - `docs/architecture.md` names the test as `sparse-imports` (checkouts), with no longer text, and `later-tags` loses "with": the file was at its 600-word budget.
+- Order step 1 did not happen: the session cannot run `npm test`, so it did not see the test fail on the old workflow. The `test` job of CI runs the test.
+- Order step 2 ("the test passes") and Proof row 2 (the local load check) did not happen, for the same reason. The test follows the same imports as the load check does.
+- The test also reads a `node` command that has flags, such as `node --no-warnings scripts/x.mts`. The tech lead chose this for the unlikely-case finding of the review.

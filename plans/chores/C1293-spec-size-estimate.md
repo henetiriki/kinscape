@@ -75,3 +75,6 @@
 - The Estimate lines of filed Specs.
 
 ## Deviations
+
+- `Changed` lives in `scripts/types.ts`, not in `scripts/pr-checks.mts`: the lint rule needs a type export there. `pr-checks.mts` imports it.
+- The new Estimate steps are bullets, not a numbered list: `refine-skill.test.ts` finds item 4 of `spec.md` by its number, and a numbered list in _Estimate_ would match first.

@@ -4,19 +4,21 @@ Edit a filed Spec. `SKILL.md` sends a Spec number here. Do not slice its Intent.
 
 ## Estimate
 
-Cap each Spec at about 600 changed lines. Do not count lockfiles, data files, fonts and the plan.
+Cap each Spec at `CAP` changed lines. Do not count the paths of `UNCOUNTED`. Both are in `scripts/pr-checks.mts`.
 
 Estimate each Spec from a merged Spec of the same kind:
 
-- Run `git show --shortstat <merge commit> -- . ':!design/canvas/' ':!design/source/' ':!design/*.jpg' ':!package-lock.json'`.
-- If no merged Spec has the same kind, write `Estimate: about N lines, no comparable Spec`.
+- Run `npm run spec:size:local -- <PR number>` on the PR of that Spec. Take its test share p.
+- Write `Estimate: about N lines, measured on <Spec> (#n), tests <p>%`.
+- Under the Estimate line, write a table with one row for each part: `Part`, `Code lines`, `Test lines`. Test lines = code lines × p ÷ (100 − p), rounded to 10. N is the sum of the table.
+- If no merged Spec has the same kind, write `Estimate: about N lines, no comparable Spec`. Keep the table, and estimate the test lines of each part by hand.
 - Ask the tech lead to confirm N before you draft.
 
 ## Draft the boxes
 
 Show one heading per box of `.github/ISSUE_TEMPLATE/2-spec.yml`, in order, after the title (`Spec: M0.1 Hello Vercel`). Fill each box as its description says.
 
-Put the line `Estimate: about N lines, measured on <Spec> (#n)` under Flagged concerns.
+Put the Estimate line and its table under Flagged concerns.
 
 Grep each file, board, code and name before you write it into a Spec. Do not take it from a plan, an issue or memory.
 

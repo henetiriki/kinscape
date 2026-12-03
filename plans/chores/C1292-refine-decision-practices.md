@@ -6,7 +6,7 @@
 
 ## Approach
 
-Two skill files get the words of the Chore, and one test file pins them. No budget changes: `evidence.md` and `spec.md` fall under the 650-word `.claude/skills/` entry of `scripts/word-count.mts`, and both stay far below it.
+Two skill files get the words of the Chore, and one test file pins them. No budget changes: the 650-word `.claude/skills/` entry of `scripts/word-count.mts` covers `evidence.md` and `spec.md`, and both stay far below it.
 
 **`evidence.md`.** Add practices 7 and 8 at the end of _Refine round_, after practice 6, with the words of _What to change_ item 1. Practice 8 names `.github/agent/refresh.md` › Plan run step 3 in a code span. `scripts/doc-links.mts` strips code spans before it reads links, so no link cycle with `refresh.md` step 2 forms.
 
@@ -38,16 +38,16 @@ Two skill files get the words of the Chore, and one test file pins them. No budg
 ## Risks
 
 - **Two edits of `spec.md`.** #1293 rewrites _Estimate_ in `spec.md`, and this Chore blocks it. The two edits touch different sections, and no related issue holds a value for practices 7 and 8 or for step 5. #1293 rebases on this merge. Its word count starts about 20 words higher, and the budget of 650 has room for both.
-- **Struck options.** The new step 5 sentence says "each earlier option line". A reader can apply it to an option that `docs/how-we-work.md` › Decisions strikes out. The tally rows on #1247 name chosen options only. The build adds no words to narrow it: acceptance check 2 pins the sentence. The tech lead can file a Chore if a round rewrites a struck option.
+- **Struck options.** The new step 5 sentence says "each earlier option line". A reader can apply it to an option that `docs/how-we-work.md` › Decisions marks with strikethrough. The tally rows on #1247 name chosen options only. The build adds no words to narrow it: acceptance check 2 pins the sentence. The tech lead can file a Chore if a round rewrites a struck option.
 
 ## Proof
 
-| Acceptance check                                                                        | Proven by                                                                                                      |
-| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| 1. _Refine round_ holds practices 7 and 8; practice 8 names `refresh.md` in a code span | The changed evidence test in `refine-skill.test.ts`: items 7 and 8 and their keys in _Refine round_            |
-| 2. `spec.md` step 5 holds the sentence                                                  | The new `spec.md` test in `refine-skill.test.ts`                                                               |
-| 3. `npm run words` passes; no budget rises                                              | `npm run words`; `git diff origin/main -- scripts/word-count.mts` is empty                                     |
-| Constraints: `how-we-work.md` and `refresh.md` unchanged; practice 8 does not link      | `git diff --stat origin/main` lists only the three files above; the `](` assertion; `doc-links.test.ts` passes |
+| Acceptance check                                                                        | Proven by                                                                                                                    |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1. _Refine round_ holds practices 7 and 8; practice 8 names `refresh.md` in a code span | The changed evidence test in `refine-skill.test.ts`: items 7 and 8 and their keys in _Refine round_                          |
+| 2. `spec.md` step 5 holds the sentence                                                  | The new `spec.md` test in `refine-skill.test.ts`                                                                             |
+| 3. `npm run words` passes; no budget rises                                              | `npm run words`; `git diff origin/main -- scripts/word-count.mts` is empty                                                   |
+| Constraints: `how-we-work.md` and `refresh.md` unchanged; practice 8 does not link      | `git diff --stat origin/main` lists only the three files above and this plan; the `](` assertion; `doc-links.test.ts` passes |
 
 ## Out of scope
 

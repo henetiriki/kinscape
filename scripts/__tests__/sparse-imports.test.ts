@@ -16,7 +16,7 @@ type Visit = { found: string[]; next: { by: string; file: string }[] };
 const WORKFLOWS = '.github/workflows';
 const ACTIONS = '.github/actions';
 // A `node` command, with its flags before the file.
-const COMMAND = /\bnode\s+(?:--?\S+\s+)*(\S+\.mts)\b/g;
+const COMMAND = /\bnode\s+(?:-\S*\s+)*(\S+\.mts)\b/g;
 // A `from` import and a side-effect import. Node erases `import type` and `export type` before it
 // runs the file, so they load nothing. A clause has no `=`, so the text of a template string that
 // holds an import stays out of the match.

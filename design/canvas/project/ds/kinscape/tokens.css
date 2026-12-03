@@ -144,6 +144,8 @@
   --size-halo-hover: 52px;
   --size-swatch: 1rem;
   --size-swatch-wide: 2rem;
+  --size-swatch-stroke: 0.75rem;
+  --size-swatch-pin: 1.5rem;
   --size-pointer: 0.75rem;
   --size-date-field: 180px;
   --size-people-dates: 216px;
@@ -154,6 +156,9 @@
   --size-loading-s: 152px;
   --size-loading-m: 180px;
   --size-loading-l: 216px;
+  --size-pin-count-card: 432px;
+  --size-credits-caption: 128px;
+  --size-gallery-frame: 512px;
   --size-panel: 304px;
   --size-gutter: 1.5rem;
   --size-gutter-phone: 1rem;
@@ -168,7 +173,7 @@
   --border-hairline: 1px;
   --border-emphasis: 2px;
   --focus-width: 2px;
-  --focus-offset: 2px;
+  --focus-offset: 0.25rem;
   --motion-easing: ease-out;
   --motion-press: 120ms;
   --motion-popup: 170ms;

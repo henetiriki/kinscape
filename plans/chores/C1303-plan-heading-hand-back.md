@@ -91,3 +91,7 @@ Two readers say that the label marks a hand-back path. The label description in 
 - `CONTROLS`, `cards.mts`, `samples.mts` and `states.mts`: the `build.md` step gives their label.
 
 ## Deviations
+
+- `build.md` step 8 is the new step, so the old steps 8 and 9 are now 9 and 10.
+- `plans/README.md` › Hand-back lost the sentence "If there is no plan PR, comment the reason on the issue" to keep its budget.
+- `hand-back.mts` also exports `fontPaths(layout)`, which turns the `path` literals into repo-root paths.

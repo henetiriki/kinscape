@@ -32,21 +32,22 @@ The plan is approved and its decisions are recorded: `scripts/agent-approve.mts`
 2. **Stale facts.** Check the issue against `origin/main` (the [stale-facts rule](../../plans/README.md#stale-facts)). Check only what the issue cites as existing: a file that the build makes is no mismatch. On a mismatch, stop before you write code. Comment each mismatch on the PR.
 3. Run the full `npm test` and `npm run e2e` once.
 4. Push.
-5. If you built the work, run the checks in [Verifying your work](../../AGENTS.md#verifying-your-work).
+5. If you built work, run the checks in [Verifying your work](../../AGENTS.md#verifying-your-work).
 6. If every check passes, run the [ready check](../../plans/BUILD.md#ready-check).
 7. Set the PR title and body to describe the work as it would merge now (the [plan-pr-flow rule](../../plans/README.md#plan-pr-flow)). Keep the reword line.
-8. If one of these is true, leave the PR a draft. If none is true, run `gh pr ready <n>`.
+8. If a row or step stays for a local session, run `gh pr edit <n> --add-label hand-back`.
+9. If one of these is true, leave the PR a draft. If none is true, run `gh pr ready <n>`.
    - A check failed.
    - The ready check stops you.
    - The plan changes a design system input (the [design-system rule](../../plans/README.md#design-system)).
    - The PR has the `hand-back` label.
    - This run wrote a "Big:" line.
-9. Whether the checks pass or fail, comment on the PR last. List each "Big:" line first. Say what you did. If a check failed, say what blocked you. List each hand-back row that you did not build.
+10. Whether the checks pass or fail, comment on the PR last. List each "Big:" line first. Say what you did and what failed. List each hand-back row that you did not build.
 
 ## Hand-back
 
 <a id="hand-back"></a>If the plan's Files that change table names a [hand-back path](../../plans/README.md#hand-back), do these steps:
 
-1. Build and push the other rows. Edit no hand-back path.
-2. If the build needs a hand-back path that the table does not name, add its row to the table. Write a "Big:" line under `## Deviations`. Edit no hand-back path.
+1. Build and push the other rows.
+2. If the build needs a hand-back path that the table does not name, add its row to the table. Write a "Big:" line under `## Deviations`.
 3. Keep the PR a draft. The push makes `claude-hand-back.yml` add the `hand-back` label.

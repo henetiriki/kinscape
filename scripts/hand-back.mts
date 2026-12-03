@@ -1,14 +1,17 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { posix } from 'node:path';
 
 import type { Gh } from '#ks/scripts/types.ts';
 
+import { DESIGN_FILES, fontFiles } from '#ks/lib/design/system.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
 
 // Runs on a pull request (claude-hand-back.yml): the marker of plans/README.md#hand-back. Adds the
-// label `hand-back` when a path in the diff, or in the Files that change table of a plan the PR
-// changes (read from the head commit as data), matches a pattern of HAND_BACK. Does nothing for a
-// fork or a PR that has the label. The workflow runs this file from the base commit, so a PR cannot
-// change the list that judges it.
+// label `hand-back` when a path in the diff matches a pattern of HAND_BACK, or when a path in the
+// Files that change table of a plan the PR changes (read from the head commit as data) matches
+// HAND_BACK or is a design system input. Does nothing for a fork or a PR that has the label. The
+// workflow runs this file from the base commit, so a PR cannot change the list that judges it.
 // A failed `gh` call is logged and the exit code is 1; a failed plan fetch skips that plan only.
 // Usage: node scripts/hand-back.mts <PR number>, with GH_REPO set.
 
@@ -36,6 +39,7 @@ export const HAND_BACK = [
   'docs/code-rules.md',
   'docs/code-rules/**',
   '.github/agent/spec-checks.md',
+  '.claude/skills/**',
 ];
 
 export const LABEL = 'hand-back';
@@ -62,6 +66,19 @@ const patterns = HAND_BACK.map(toRegExp);
 
 export const isHandBack = (path: string): boolean =>
   patterns.some(re => re.test(path));
+
+// The token file and a kse icon. A pattern, not a string: the token page names each module that reads the file.
+const DESIGN_PATH =
+  /^design\/(?:kinscape\.tokens\.json|source\/kse-[^/]+\.svg)$/;
+
+// The repo-root path of each font file that app/layout.tsx loads. Its `path` literals start at app/.
+export const fontPaths = (layout: string): string[] =>
+  fontFiles(layout).map(({ path }) => posix.join('app', path));
+
+// A file that CI cannot build because the design system steps need a local session: the tokens, the
+// design files that lib/design/system.mts lists, a kse icon and a font file.
+export const isDesignInput = (path: string, fonts: string[]): boolean =>
+  DESIGN_PATH.test(path) || DESIGN_FILES.includes(path) || fonts.includes(path);
 
 // The cells of each row of a plan's Files that change table.
 export const tableRows = (plan: string): string[][] => {
@@ -144,10 +161,15 @@ export const tablePaths = (plan: string): string[] =>
     Array.from(first.matchAll(/`([^`]+)`/g), ([, path]) => path)
   );
 
+// The first path in the plan's table that needs a local session.
+const handBackPath = (plan: string, fonts: string[]): string | undefined =>
+  tablePaths(plan).find(path => isHandBack(path) || isDesignInput(path, fonts));
+
 export const run = (
   args: string[],
   env: Record<string, string | undefined>,
-  gh: Gh
+  gh: Gh,
+  layout: string
 ): number => {
   const [pr] = args;
   const repo = env.GH_REPO ?? '';
@@ -209,7 +231,7 @@ export const run = (
     const plan = attempt(`fetching ${filename}`, () =>
       fetchPlan(gh, repo, filename, view.headRefOid)
     );
-    const named = tablePaths(plan ?? '').find(isHandBack);
+    const named = handBackPath(plan ?? '', fontPaths(layout));
 
     if (named !== undefined) {
       return label(`${named} is in the Files that change of ${filename}`);
@@ -221,13 +243,17 @@ export const run = (
   return failed ? 1 : 0;
 };
 
-/* v8 ignore next 12 -- only true when run directly with node, not when imported */
+/* v8 ignore next 13 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
-  process.exitCode = run(process.argv.slice(2), process.env, (args, input) =>
-    execFileSync('gh', args, {
-      encoding: 'utf8',
-      input,
-      maxBuffer: 16 * 1024 * 1024,
-    })
+  process.exitCode = run(
+    process.argv.slice(2),
+    process.env,
+    (args, input) =>
+      execFileSync('gh', args, {
+        encoding: 'utf8',
+        input,
+        maxBuffer: 16 * 1024 * 1024,
+      }),
+    readFileSync('app/layout.tsx', 'utf8')
   );
 }

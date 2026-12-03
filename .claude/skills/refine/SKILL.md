@@ -44,7 +44,7 @@ Treat the topic as a **design tree**: every decision opens smaller decisions ben
    - **Real alternatives:** call `AskUserQuestion` with just this question. The text starts with `Q<n> ·`. Put your pick first as "(Recommended)". Choose it as [Decisions](../../../docs/how-we-work.md#decisions) says.
    - **Otherwise, or without the picker:** ask in chat. End with a 💡 line that a plain "yes" accepts.
 3. **Redraw the tree** after each answer. Skip questions an answer already settled.
-4. **Find facts, don't ask.** Check `docs/requirements.md`, existing issues and the repo yourself. Ask only about decisions.
+4. **Find facts, don't ask.** Check `docs/requirements.md`, existing issues and the repo as [evidence.md](evidence.md) says. Ask only about decisions.
 5. **A recommendation is not an answer.** A branch stays open until the user confirms it. Never fill a gap silently. If a question arises while you draft, ask it.
 6. **Finish** when the user confirms every branch. Summarise what you agreed in a few lines. Then write the draft as the mode file describes.
 7. **Check round.** After the draft and before filing, walk each check in the box the mode file names. Ask about a check, one at a time as above, only if:
@@ -62,7 +62,7 @@ Treat the topic as a **design tree**: every decision opens smaller decisions ben
 
 ## Rules for every mode
 
-- **Never build anything:** no code, branches, pull requests or edits to repository files. The output is a draft in the conversation. A command that only formats text is fine.
+- **Never build anything:** no code, branches, pull requests or edits to repository files. The output is a draft in the conversation. A command that only formats text is fine. A dry run on a copy of `main` in the scratchpad is not a build.
 - **Never touch GitHub on your own.** For each issue, ask the user to confirm in a question of its own. After a yes, run `gh` to create or change that issue.
 - **Use the project's words.** The _Key concepts_ terms in `docs/requirements.md` and the `docs/glossary.md` terms mean exactly that. For a new term, add `Proposed term: <name> = <meaning>` under _Open questions_ in an Intent, or under _Out of scope_ in a Spec.
 - **Cite requirement IDs.** Don't invent requirements.
@@ -71,7 +71,7 @@ Treat the topic as a **design tree**: every decision opens smaller decisions ben
 
 ## Filing with gh
 
-After step 8, file a Spec, Chore, Bug or child Intent as [filing.md](filing.md) says. [spec.md](spec.md) and [chore.md](chore.md) edit a filed Spec or Chore. [bug.md](bug.md) files a new Bug or edits a filed one.
+After step 8, file a Spec, Chore, Bug or child Intent as [filing.md](filing.md) says.
 
 ## Prefilled links
 

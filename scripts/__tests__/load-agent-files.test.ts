@@ -1048,6 +1048,7 @@ describe('the plan run', () => {
     expect(section).toContain('is a plan choice');
     expect(section).toContain('With no drift, continue with the plan.');
     expect(section).not.toContain('open no branch');
+    expect(section).not.toContain('Delete the local branch');
   });
 
   it('ends the plan-run comment with the closing line, after the Spec-check lines', () => {

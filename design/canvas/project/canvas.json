@@ -102,6 +102,14 @@
       "title": "Map — phone, Filters open",
       "page": "map"
     },
+    "Map-phone-landscape.dc.html": {
+      "x": 3400,
+      "y": 0,
+      "w": 844,
+      "h": 392,
+      "title": "Map — phone on its side, sheet collapsed",
+      "page": "map"
+    },
     "Map-loading.dc.html": {
       "x": 0,
       "y": 0,
@@ -726,6 +734,7 @@
     "Map-phone-collapsed.dc.html",
     "Map-phone-states.dc.html",
     "Map-phone-filters.dc.html",
+    "Map-phone-landscape.dc.html",
     "Map-pin-count.dc.html",
     "Map-pin-fan.dc.html",
     "Map-pin-fan-phone.dc.html",

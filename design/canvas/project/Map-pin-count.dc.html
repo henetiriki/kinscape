@@ -83,7 +83,7 @@ class Component extends DCLogic {
     if (variant === 'count') {
       const looks = [['default', 'Default'], ['hover', 'Hover'], ['focus', 'Focus'], ['pressed', 'Pressed'], ['selected', 'Selected']];
       above = [
-        `<section aria-label="Count marker looks" data-own="shape" style="position: absolute; left: var(--layout-dock-left); top: var(--layout-furniture-top); width: 400px; box-sizing: border-box; padding: var(--space-inset-m); background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-raised); display: flex; flex-direction: column; gap: var(--space-gap-s)">`,
+        `<section aria-label="Count marker looks" style="position: absolute; left: var(--layout-dock-left); top: var(--layout-furniture-top); width: var(--size-pin-count-card); box-sizing: border-box; padding: var(--space-inset-m); background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-raised); display: flex; flex-direction: column; gap: var(--space-gap-s)">`,
         TEXT('overline', 'Count marker looks'),
         `<div style="display: flex; justify-content: space-between">`,
         ...looks.map(([look, name]) => `<span style="display: flex; flex-direction: column; align-items: center; gap: var(--space-gap-2xs)"><span data-own="shape" style="display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: var(--radius-control); background: var(--map-land)">${marker(look)}</span>${TEXT('small', name)}</span>`),

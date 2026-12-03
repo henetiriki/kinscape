@@ -36,7 +36,7 @@ a{color:#264F29}a:hover{color:#1D3E20}
   </header>
 <div data-own="frame" style="width: 1440px; min-height: 1640px; box-sizing: border-box; padding: var(--space-inset-5xl); background: #FFFFFF; font-family: 'Public Sans', system-ui, sans-serif; color: #18211B; display: flex; flex-direction: column; gap: var(--space-gap-2xl)">
   <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-gap-3xl)">
-    <div data-own="shape" style="display: flex; flex-direction: column; gap: var(--space-gap-s); max-width: 760px">
+    <div style="display: flex; flex-direction: column; gap: var(--space-gap-s); max-width: var(--layout-dialog-width)">
       <span style="font-size: var(--type-overline-size); line-height: var(--type-overline-line); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: #4A544C">Map style</span>
       <h1 style="margin: 0; font-family: var(--type-display-font); font-weight: var(--type-display-weight); font-size: var(--type-display-size); line-height: var(--type-display-line); letter-spacing: var(--type-display-tracking)">MapLibre layer stack</h1>
       <p style="margin: 0; font-size: var(--type-body-size); line-height: var(--type-body-line); color: #2E3A33">Bottom to top. Everything drawn on the map is one of these layers. The panels, date dock, popup and zoom buttons are HTML on top of the map.</p>
@@ -49,11 +49,11 @@ a{color:#264F29}a:hover{color:#1D3E20}
   </header>
 
   <div role="table" aria-label="Layers" style="display: flex; flex-direction: column; border-top: var(--border-emphasis) solid #18211B">
-    <div role="row" data-own="shape" style="display: grid; grid-template-columns: 40px 96px 192px 92px 232px minmax(0, 1fr) 140px; gap: var(--space-gap-m); align-items: center; padding: var(--space-inset-s) 0; border-bottom: var(--border-hairline) solid #C9CFC5; font-size: var(--type-overline-size); line-height: var(--type-overline-line); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: #4A544C">
+    <div role="row" style="display: grid; grid-template-columns: 1fr 2fr 5fr 2fr 6fr minmax(0, 11fr) 3fr; gap: var(--space-gap-m); align-items: center; padding: var(--space-inset-s) 0; border-bottom: var(--border-hairline) solid #C9CFC5; font-size: var(--type-overline-size); line-height: var(--type-overline-line); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: #4A544C">
       <span role="columnheader">#</span><span role="columnheader">Looks like</span><span role="columnheader">Layer id</span><span role="columnheader">Type</span><span role="columnheader">Source / filter</span><span role="columnheader">Key properties</span><span role="columnheader">Covers</span>
     </div>
     <sc-for list="{{rows}}" as="r" hint-placeholder-count="20">
-      <div role="row" data-own="shape" style="display: grid; grid-template-columns: 40px 96px 192px 92px 232px minmax(0, 1fr) 140px; gap: var(--space-gap-m); align-items: center; min-height: var(--size-row-l); padding: var(--space-inset-xs) 0; border-bottom: var(--border-hairline) solid #E2E5DD; font-size: var(--type-small-size); line-height: var(--type-small-line)">
+      <div role="row" style="display: grid; grid-template-columns: 1fr 2fr 5fr 2fr 6fr minmax(0, 11fr) 3fr; gap: var(--space-gap-m); align-items: center; min-height: var(--size-row-l); padding: var(--space-inset-xs) 0; border-bottom: var(--border-hairline) solid #E2E5DD; font-size: var(--type-small-size); line-height: var(--type-small-line)">
         <span role="cell" style="font-family: 'JetBrains Mono', monospace; font-size: var(--type-mono-caption-size); line-height: var(--type-mono-caption-line); color: #4A544C">{{r.n}}</span>
         <span role="cell" data-own="drawing" style="{{r.sw}}">{{r.swText}}<sc-for list="{{r.glyphs}}" as="g" hint-placeholder-count="0"><svg viewBox="0 0 24 24" width="16" height="16" fill="#9A3B12" stroke="#FFFFFF" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke" aria-hidden="true"><path d="{{g.d}}"></path></svg></sc-for></span>
         <span role="cell" style="font-family: 'JetBrains Mono', monospace; font-size: var(--type-mono-caption-size); line-height: var(--type-mono-caption-line); color: #18211B">{{r.id}}</span>

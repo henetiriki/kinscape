@@ -1,9 +1,19 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const read = (file: string) =>
   readFileSync(join(process.cwd(), '.claude/skills/refine', file), 'utf8');
+
+// The text of numbered item n, up to the next item.
+const item = (text: string, n: number) => {
+  const start = text.indexOf(`\n${n}. `);
+  const end = text.indexOf(`\n${n + 1}. `, start);
+
+  expect(start).toBeGreaterThan(-1);
+
+  return text.slice(start, end === -1 ? undefined : end);
+};
 
 describe('/refine skill text', () => {
   const skill = read('SKILL.md');
@@ -39,6 +49,70 @@ describe('/refine skill text', () => {
     expect(read('chore.md')).toContain(
       'write each edge that the interview settles as one line in Constraints'
     );
+  });
+});
+
+describe('/refine evidence practices', () => {
+  const evidencePath = join(process.cwd(), '.claude/skills/refine/evidence.md');
+
+  it('holds three fact practices and three refine-round practices', () => {
+    expect(existsSync(evidencePath)).toBe(true);
+
+    const text = read('evidence.md');
+    const split = text.indexOf('## Refine round');
+    const facts = text.slice(text.indexOf('## Facts'), split);
+    const round = text.slice(split);
+    const keys = [
+      [facts, 'from its code source'],
+      [facts, 'grep of the whole repo'],
+      [facts, 'every reader'],
+      [round, 'dry run on a copy of `main`'],
+      [round, 'plans of the issue'],
+      [round, 'trace what the new text affects'],
+    ] as const;
+
+    expect(text.indexOf('## Facts')).toBeGreaterThan(-1);
+    expect(split).toBeGreaterThan(text.indexOf('## Facts'));
+    keys.forEach(([section, key], index) => {
+      expect(item(section, index + 1)).toContain(key);
+    });
+    expect(text).toContain('Not checked: needs Chromium');
+  });
+
+  it('links Method to evidence.md and keeps dry runs out of builds', () => {
+    const skill = read('SKILL.md');
+    const method = skill.slice(
+      skill.indexOf('## Method'),
+      skill.indexOf('## Rules for every mode')
+    );
+
+    expect(method).toContain('(evidence.md)');
+    expect(skill).toContain(
+      'A dry run on a copy of `main` in the scratchpad is not a build.'
+    );
+  });
+
+  it('adds the design-system check to a filed Spec', () => {
+    const spec = read('spec.md');
+    const step = item(spec, 4);
+
+    expect(step).toContain('design/CANVAS.md#changing-the-design-system');
+    expect(step).toContain(
+      'Add the two done checks and the Constraint sentence to _Acceptance checks_.'
+    );
+  });
+
+  it('links refresh step 2 to the Facts section', () => {
+    const refresh = readFileSync(
+      join(process.cwd(), '.github/agent/refresh.md'),
+      'utf8'
+    );
+    const step = item(refresh, 2);
+
+    expect(step).toContain(
+      'the _Facts_ section of [evidence.md](../../.claude/skills/refine/evidence.md#facts)'
+    );
+    expect(step).toContain('Not checked: needs a dry run');
   });
 });
 

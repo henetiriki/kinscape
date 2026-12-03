@@ -2,7 +2,7 @@
 
 - **Spec:** #1292
 - **Requirement IDs:** None: a process Chore.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

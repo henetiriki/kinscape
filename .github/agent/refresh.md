@@ -12,7 +12,7 @@ Do this first, to the Spec, Bug or Chore the prompt names ("Spec" below means al
    - Name what the Spec says and what `main` has.
    - Run the checks in [Spec checks](spec-checks.md).
    - Post the one comment of step 5 after the last check. On a plan run with drift, post it as _Plan run_ says.
-5. Post one comment: `## Refreshed` with one line per fix (`old → new`), or "Nothing to change."; and, if there is any drift, `## Drift` with the items.
+5. Post one comment: `## Refreshed` with one line per fix (`old → new`), or "Nothing to change."; each `Not checked:` line; and, if drift exists, `## Drift` with the items.
 
 ## Plan run
 

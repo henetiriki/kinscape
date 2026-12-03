@@ -20,7 +20,7 @@ A new file, `.claude/skills/refine/evidence.md`, holds practices 1 to 6 of the C
 
 - Step 2: add "Follow practices 1, 2 and 4 of [evidence.md](../../.claude/skills/refine/evidence.md). If a claim needs a dry run, write `Not checked: needs a dry run`."
 - Step 1: "Read each issue that blocked it (the prompt names them), and its merged PRs, with" → "Read each blocker and its merged PRs with".
-- Step 3: cut "Write the whole body to `/tmp/agent-body.md` with Write." and ", and nothing else in the call". "Then run" becomes "Run". `rules.md` line 6 holds the first, and the hook in `refresh-settings.json` enforces the second. Both load with `refresh.md`.
+- Step 3: cut "Write the whole body to `/tmp/agent-body.md` with Write." and ", and nothing else in the call". "Then run" becomes "Run". `rules.md` line 6 holds the first, and `rules.md` line 4 ("Run one command in each Bash call") holds the second. `rules.md` loads with `refresh.md` on both runs.
 - The _Plan run_ and _Unblock run_ sections do not change, so the text that `load-agent-files.test.ts` pins stays.
 
 The build counts each file with `countWords` from `scripts/word-count.mts`. If a count differs from this plan, it picks another cut and writes a Deviations line.
@@ -63,7 +63,7 @@ The build counts each file with `countWords` from `scripts/word-count.mts`. If a
 ## Risks
 
 - **A link cycle in #1292.** Practice 8 of #1292 links `evidence.md` to `refresh.md`. With this Chore's link from `refresh.md` to `evidence.md`, that is a cycle. `scripts/__tests__/doc-links.test.ts` then fails until the #1292 build adds `[evidence.md, refresh.md]` to `ALLOWLIST` in `scripts/doc-links.mts`. This build does not change #1292.
-- **The `refresh.md` cuts.** The cut text moves the body-file rule to `rules.md` and the hook only. If a later change drops `rules.md` from the refresh's `agent_files`, the refresh loses the rule. `load-agent-files.test.ts` pins `rules.md refresh.md spec-checks.md` for both runs, so a test fails first.
+- **The `refresh.md` cuts.** The cut text leaves the body-file and one-command rules to `rules.md` only. If a later change drops `rules.md` from the refresh's `agent_files`, the refresh loses the rule. `load-agent-files.test.ts` pins `rules.md refresh.md spec-checks.md` for both runs, so a test fails first.
 
 ## Proof
 

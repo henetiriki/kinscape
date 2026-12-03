@@ -5,6 +5,16 @@ import { describe, expect, it } from 'vitest';
 const read = (file: string) =>
   readFileSync(join(process.cwd(), '.claude/skills/refine', file), 'utf8');
 
+// The text of numbered item n, up to the next item.
+const item = (text: string, n: number) => {
+  const start = text.indexOf(`\n${n}. `);
+  const end = text.indexOf(`\n${n + 1}. `, start);
+
+  expect(start).toBeGreaterThan(-1);
+
+  return text.slice(start, end === -1 ? undefined : end);
+};
+
 describe('/refine skill text', () => {
   const skill = read('SKILL.md');
 
@@ -59,10 +69,7 @@ describe('/refine evidence practices', () => {
     ];
 
     keys.forEach((key, index) => {
-      const item = text.indexOf(`\n${index + 1}. `);
-
-      expect(item).toBeGreaterThan(-1);
-      expect(text.slice(item)).toContain(key);
+      expect(item(text, index + 1)).toContain(key);
     });
     expect(text).not.toContain('\n7. ');
     expect(text).toContain('Not checked: needs Chromium');
@@ -83,7 +90,7 @@ describe('/refine evidence practices', () => {
 
   it('adds the design-system check to a filed Spec', () => {
     const spec = read('spec.md');
-    const step = spec.slice(spec.indexOf('4. Redraft'));
+    const step = item(spec, 4);
 
     expect(step).toContain('design/CANVAS.md#changing-the-design-system');
     expect(step).toContain('the Constraint sentence of its _Issue text_');
@@ -94,8 +101,7 @@ describe('/refine evidence practices', () => {
       join(process.cwd(), '.github/agent/refresh.md'),
       'utf8'
     );
-    const start = refresh.indexOf('\n2. ');
-    const step = refresh.slice(start, refresh.indexOf('\n3. '));
+    const step = item(refresh, 2);
 
     expect(step).toContain('practices 1, 2 and 4 of [evidence.md]');
     expect(step).toContain('Not checked: needs a dry run');

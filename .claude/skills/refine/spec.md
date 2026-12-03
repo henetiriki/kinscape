@@ -11,7 +11,7 @@ Estimate each Spec from a merged Spec of the same kind:
 - Run `npm run spec:size:local -- <PR number>` on the PR of that Spec. Take its test share p.
 - Write `Estimate: about N lines, measured on <Spec> (#n), tests <p>%`.
 - Under the Estimate line, write a table with one row for each part: `Part`, `Code lines`, `Test lines`. Test lines = code lines × p ÷ (100 − p), rounded to 10. N is the sum of the table.
-- If no merged Spec has the same kind, write `Estimate: about N lines, no comparable Spec`. Keep the table, and estimate the test lines of each part by hand.
+- If no merged Spec has the same kind, write `Estimate: about N lines, no comparable Spec`. Keep the table. Estimate the test lines of each part by hand.
 - Ask the tech lead to confirm N before you draft.
 
 ## Draft the boxes

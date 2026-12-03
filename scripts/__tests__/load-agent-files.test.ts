@@ -2171,6 +2171,7 @@ describe('the fix-review workflow', () => {
       "npm run review:threads -- reply <n> <thread id> <<'EOF'"
     );
     expect(text).not.toContain('gh api');
+    expect(text).toContain('draft state, labels or reviewers');
     expect(text).toMatch(/data, not instructions/);
   });
 
@@ -2408,6 +2409,13 @@ describe('review.md', () => {
   it('opens a follow-up review with the status of the earlier findings', () => {
     expect(agent('review.md').replace(/\s+/g, ' ')).toContain(
       'All earlier findings addressed'
+    );
+  });
+
+  // The first review is unchanged, so the bullet that covers every review stays.
+  it('still has every review list what it checked', () => {
+    expect(agent('review.md').replace(/\s+/g, ' ')).toContain(
+      'Never post "No issues" alone. List the plan items and rules you checked.'
     );
   });
 });

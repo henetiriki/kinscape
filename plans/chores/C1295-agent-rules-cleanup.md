@@ -10,6 +10,31 @@ The CI build cuts the 8 `.md` files of `.github/agent/` that are not hand-back p
 
 The build then deletes each pinned assertion, edits each link to a deleted anchor, and sets the five named budgets. The PR comment has one row for each rule and each deleted fact. The tech lead cuts `spec-checks.md` and sets the wildcard budget in a local session.
 
+## Decisions
+
+**D1 · Rows of the CI comment** · Decides: Tech lead
+
+The CI comment groups rules in one row, such as "build.md steps 1 to 10", and gives no `file:line`. Done check 1 needs one row for each rule.
+
+- **A.** The local session posts one row for each rule, with `file:line`, for all 9 files. Cost: one long comment.
+- ~~**B.** Accept the grouped rows. Write a "Big:" line for done check 1, and keep the PR a draft.~~
+- ~~**C.** Accept the grouped rows as they are.~~
+
+Recommended: A, because done check 1 asks for one row for each rule.
+
+**Answer: A** (Tech lead)
+
+**D2 · Deleted lines with a case** · Decides: Tech lead
+
+`git log -S` finds an incident for 4 lines that the CI build deleted: the `rules.md` STE check (#680), the `fix-review.md` draft-state rule (#515), the `review.md` smell rule (#644) and the `review.md` "No issues" rule (#270).
+
+- **A.** Put back the 4 lines and their test assertions. Set the three budgets again. Cost: about 50 words.
+- ~~**B.** Keep the deletes. The rows name each incident.~~
+
+Recommended: A, because What to change 1 keeps a rule that has a case.
+
+**Answer: A** (Tech lead)
+
 ## Alternatives considered
 
 - Cut whole sections: a section holds rules with different cases, and done check 1 needs one row for each rule.

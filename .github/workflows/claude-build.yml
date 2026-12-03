@@ -70,13 +70,15 @@ jobs:
       go: ${{ steps.approve.outputs.go }}
       head: ${{ steps.approve.outputs.head }}
     steps:
-      # It uses only Node's own modules, so no `npm ci`.
+      # It uses only Node's own modules, so no `npm ci`. It reads lib/design too, because
+      # scripts/hand-back.mts imports it. scripts/__tests__/sparse-imports.test.ts checks this list.
       - name: Fetch the approval script
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           sparse-checkout: |
             scripts
+            lib/design
             .nvmrc
           persist-credentials: false
       - name: Install Node

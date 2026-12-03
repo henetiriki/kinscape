@@ -1,6 +1,6 @@
 # Plans
 
-These rules apply to each plan. [BUILD.md](BUILD.md) holds more rules for a build. Start each plan from [TEMPLATE.md](TEMPLATE.md).
+[BUILD.md](BUILD.md) holds more rules for a build. Start each plan from [TEMPLATE.md](TEMPLATE.md).
 
 ## Item types
 
@@ -57,15 +57,15 @@ After the tech lead approves the plan, the build agent does these steps:
 - It rewrites the PR body.
 - It marks the PR ready.
 
-The title and the body describe the work that the PR merges now. Evidence is the exception ([test-first rule](BUILD.md#test-first)).
+The title and body describe the work that the PR merges now. Evidence is the exception ([test-first rule](BUILD.md#test-first)).
 
 **In a local session**, a plan that `agent-approve.mts` does not commit has `Status: approved` and the same commit text. A local Claude Code session runs `npm run plan:new:local -- <n> <slug>` itself.
 
 ## Who builds
 
-<a id="hand-back"></a>**Hand-back.** The CI build agent never edits a hand-back path. A hand-back path matches a pattern of `HAND_BACK` ([`scripts/hand-back.mts`](../scripts/hand-back.mts)). If a plan edits a hand-back path, [`claude-hand-back.yml`](../.github/workflows/claude-hand-back.yml) labels its PR `hand-back`. The CI agent builds the other rows ([`build.md`](../.github/agent/build.md#hand-back)). If each row is a hand-back path, no build runs. A chore gets no plan PR if it needs a secret or is too big ([too-big rule](BUILD.md#too-big)). The tech lead builds the hand-back rows in a local agent session. The tech lead also plans a Chore that gets no plan PR. If there is no plan PR, comment the reason on the issue.
+<a id="hand-back"></a>**Hand-back.** The CI build agent never edits a hand-back path. A hand-back path matches a pattern of `HAND_BACK` ([`scripts/hand-back.mts`](../scripts/hand-back.mts)). If a plan edits a hand-back path, the tokens file, a `DESIGN_FILES` file, a font file or a `kse-*.svg` icon, [`claude-hand-back.yml`](../.github/workflows/claude-hand-back.yml) labels its PR `hand-back`. A build that leaves work for a local session adds the label for each other [design system input](../design/CANVAS.md#changing-the-design-system). The CI agent builds the other rows ([`build.md`](../.github/agent/build.md#hand-back)). If each row is a hand-back path, no build runs. The tech lead builds hand-back rows in a local session. A chore gets no plan PR if it needs a secret or is too big ([too-big rule](BUILD.md#too-big)). The tech lead plans that Chore. If there is no plan PR, comment the reason on the issue.
 
-<a id="design-system"></a>**Design system.** This rule applies if a plan changes a [design system input](../design/CANVAS.md#changing-the-design-system). The tech lead runs steps 3 to 5, or a local Claude Code session that the tech lead starts runs them. If a board changed, the same person or session also runs step 7. The CI build agent cannot get access to claude.ai, so it asks in the PR. It keeps the PR as a draft. A canvas-only follow-up has its own plan: [`C689-canvas-refresh.md`](chores/C689-canvas-refresh.md).
+<a id="design-system"></a>**Design system.** If a plan changes a [design system input](../design/CANVAS.md#changing-the-design-system), the tech lead or a local Claude Code session that the tech lead starts runs steps 3 to 5. If a board changed, that person or session also runs step 7. The CI build agent has no claude.ai access, so it asks in the PR and keeps it a draft. A canvas-only follow-up has its own plan: [`C689-canvas-refresh.md`](chores/C689-canvas-refresh.md).
 
 ## While you build
 

@@ -4,6 +4,7 @@ import type { Gh } from '@ks/scripts/types.ts';
 
 import {
   HAND_BACK,
+  isDesignInput,
   isHandBack,
   run,
   tablePaths,
@@ -11,6 +12,14 @@ import {
 
 const ENV = { GH_REPO: 'owner/repo' };
 const SHA = 'a'.repeat(40);
+const FONT_PATH =
+  'node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2';
+// The `src` literal of app/layout.tsx that names one font file.
+const LAYOUT = `src: [{
+  path: '../${FONT_PATH}',
+  style: 'normal',
+  weight: '400',
+}]`;
 
 // One path for each HAND_BACK pattern, in the list's order.
 const SAMPLES = [
@@ -26,6 +35,7 @@ const SAMPLES = [
   ['docs/code-rules.md', 'docs/code-rules.md'],
   ['docs/code-rules/**', 'docs/code-rules/scale.md'],
   ['.github/agent/spec-checks.md', '.github/agent/spec-checks.md'],
+  ['.claude/skills/**', '.claude/skills/refine/spec.md'],
 ] as const;
 
 type File = { filename: string; previous_filename?: string; status?: string };
@@ -68,6 +78,7 @@ describe('isHandBack', () => {
       'docs/code-rules.md',
       'docs/code-rules/**',
       '.github/agent/spec-checks.md',
+      '.claude/skills/**',
     ]);
   });
 
@@ -86,13 +97,14 @@ describe('isHandBack', () => {
     'docs/code-rules.md',
     'docs/code-rules/scale.md',
     '.github/agent/spec-checks.md',
+    '.claude/skills/refine/spec.md',
+    '.claude/skills/refine/SKILL.md',
   ])('is a hand-back path: %s', path => {
     expect(isHandBack(path)).toBe(true);
   });
 
   it.each([
     '.github/agent/build.md',
-    '.claude/skills/refine/SKILL.md',
     'plans/README.md',
     'scripts/agent-approve.mts',
     'scripts/hand-back.mts',
@@ -114,6 +126,29 @@ describe('isHandBack', () => {
 
   it('matches a file name with no slash at any depth, as CODEOWNERS does', () => {
     expect(isHandBack('docs/AGENTS.md')).toBe(true);
+  });
+});
+
+describe('isDesignInput', () => {
+  it.each([
+    'design/kinscape.tokens.json',
+    'design/DESIGN.md',
+    'design/topics/map.md',
+    'design/source/kse-birth.svg',
+    FONT_PATH,
+  ])('is a design system input: %s', path => {
+    expect(isDesignInput(path, [FONT_PATH])).toBe(true);
+  });
+
+  it.each([
+    'lib/design/bundle.mts',
+    'design/topics/tokens.md',
+    'design/source/kinscape.html',
+    'design/source/kse-birth.png',
+    'node_modules/@fontsource/other/files/x.woff2',
+    'app/layout.tsx',
+  ])('is not a design system input: %s', path => {
+    expect(isDesignInput(path, [FONT_PATH])).toBe(false);
   });
 });
 
@@ -217,7 +252,7 @@ describe('run', () => {
   const go = (world: World = {}) => {
     fakeGh(world);
 
-    return run(['7'], ENV, gh);
+    return run(['7'], ENV, gh, () => LAYOUT);
   };
 
   beforeEach(() => {
@@ -239,7 +274,7 @@ describe('run', () => {
     ])('rejects %j with env %j', (args, env) => {
       fakeGh();
 
-      expect(run(args, env, gh)).toBe(1);
+      expect(run(args, env, gh, () => LAYOUT)).toBe(1);
       expect(console.error).toHaveBeenCalledWith(
         expect.stringContaining('Usage')
       );
@@ -351,11 +386,45 @@ describe('run', () => {
     expect(console.log).toHaveBeenCalledWith('Hand back: no hand-back path.');
   });
 
+  describe('when app/layout.tsx is missing', () => {
+    const missing = vi.fn<() => string>(() => {
+      throw new Error('ENOENT');
+    });
+
+    beforeEach(() => {
+      missing.mockClear();
+    });
+
+    it('logs the cause and exits 1, but still labels a hand-back path in a plan', () => {
+      fakeGh({
+        files: [{ filename: 'plans/chores/C1-x.md' }],
+        plans: {
+          'plans/chores/C1-x.md': PLAN_WITH(
+            '| `.github/actions/x/a.yml` | x |'
+          ),
+        },
+      });
+
+      expect(run(['7'], ENV, gh, missing)).toBe(1);
+      expect(console.error).toHaveBeenCalledWith(
+        'Hand back: reading app/layout.tsx failed: ENOENT'
+      );
+      expect(labelled()).toHaveLength(1);
+    });
+
+    it('does not read the file for a PR that changes no plan', () => {
+      fakeGh({ files: [{ filename: 'app/page.tsx' }] });
+
+      expect(run(['7'], ENV, gh, missing)).toBe(0);
+      expect(missing).not.toHaveBeenCalled();
+    });
+  });
+
   it.each([
     '.github/agent/build.md',
-    '.claude/skills/refine/SKILL.md',
     'plans/README.md',
     'scripts/agent-approve.mts',
+    'lib/design/bundle.mts',
     'server/boundaries/load.mts',
     'scripts/layers.mts',
   ])('does nothing when only %s changes or is named', path => {
@@ -376,6 +445,23 @@ describe('run', () => {
     go({ files: [{ filename: path }] });
 
     expect(labelled()).toHaveLength(1);
+  });
+
+  it.each([
+    'design/kinscape.tokens.json',
+    'design/topics/map.md',
+    FONT_PATH,
+    'design/source/kse-birth.svg',
+  ])('labels a PR whose plan names the design system input %s', path => {
+    go({
+      files: [{ filename: 'plans/chores/C1-x.md' }],
+      plans: { 'plans/chores/C1-x.md': PLAN_WITH(`| \`${path}\` | x |`) },
+    });
+
+    expect(labelled()).toHaveLength(1);
+    expect(console.log).toHaveBeenCalledWith(
+      `Hand back: ${path} is in the Files that change of plans/chores/C1-x.md.`
+    );
   });
 
   it.each(SAMPLES)('labels a PR whose plan names %s', (_pattern, path) => {

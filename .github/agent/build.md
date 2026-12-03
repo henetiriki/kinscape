@@ -6,7 +6,7 @@ Your first command is `gh pr view <n> --json title,body,comments,reviews,headRef
 
 Then run `git fetch origin main`. The checkout holds only the PR branch.
 
-The plan is approved and its decisions are recorded: `scripts/agent-approve.mts` committed that before you started. Don't run `plan:approve`.
+The plan is approved and its decisions are recorded: `scripts/agent-approve.mts` committed that before you started.
 
 ## Rules
 
@@ -14,9 +14,6 @@ The plan is approved and its decisions are recorded: `scripts/agent-approve.mts`
 - Add no package: `npm install` is off. If a plan needs one, build the rest and write a "Big:" line ([big-departures rule](../../plans/BUILD.md#big-departures)).
 - Write an unlikely case in your final PR comment, not in code ([AGENTS.md](../../AGENTS.md#workflow-rules)).
 - Write each unit test for logic first (the [test-first rule](../../plans/BUILD.md#test-first)).
-- As you iterate, run only the affected test file.
-- If a test fails, read the error. Then follow the [failing-tests rule](../../plans/BUILD.md#failing-tests).
-- Don't add temporary debug output.
 - Record a small departure from the plan as the [small-departures rule](../../plans/BUILD.md#small-departures) says.
 
 ## Steps

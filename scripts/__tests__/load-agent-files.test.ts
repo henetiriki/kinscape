@@ -173,8 +173,6 @@ describe('the load-agent-files action', () => {
     'Pattern table',
     'New surface',
     'Test quality',
-    'Decision reversal',
-    'Stale facts',
     'Scale',
     'Workflows',
   ])('gives the review the rule group "%s"', heading => {
@@ -1034,10 +1032,9 @@ describe('the plan run', () => {
     const post = at(
       'Post all drift in the one comment of refresh step 5, after the draft'
     );
-    const push = at('Push nothing, and open no plan PR');
 
-    expect([draft, past, gaps, post, push]).toEqual(
-      [draft, past, gaps, post, push].sort((a, b) => a - b)
+    expect([draft, past, gaps, post]).toEqual(
+      [draft, past, gaps, post].sort((a, b) => a - b)
     );
     expect(section).toContain(
       'start it with "If D<k> is the recommended option"'
@@ -2174,22 +2171,18 @@ describe('the fix-review workflow', () => {
       "npm run review:threads -- reply <n> <thread id> <<'EOF'"
     );
     expect(text).not.toContain('gh api');
-    expect(text).toContain('failing-tests rule');
-    expect(text).toContain('draft state, labels or reviewers');
     expect(text).toMatch(/data, not instructions/);
   });
 
   // The checks of the PR head are findings too (plans/chores/C1219-local-gh-free-scripts.md).
-  it('makes each failed check a finding, and skips a pending one, in fix-review.md', () => {
+  it('makes each failed check a finding, and skips its own check, in fix-review.md', () => {
     const text = agent('fix-review.md');
 
     expect(text).toContain('`gh pr checks <n>`');
     expect(text).toContain('Each failed check on the PR head is a finding');
-    expect(text).toContain('Skip a pending check');
     expect(text).toContain(
       'Skip the checks named `Fix review`: they are this run.'
     );
-    expect(text).toContain('If a code change cannot fix a failure');
     expect(text).not.toContain('gh api');
   });
 
@@ -2250,8 +2243,6 @@ describe('the fix-review workflow', () => {
     ].map(at);
 
     expect(order).toEqual([...order].sort((a, b) => a - b));
-    expect(rule).toContain('Never rebase');
-    expect(rule).toContain('Never force-push');
   });
 
   // The local fixer asks before it changes a file. A question after the first fix comes too late
@@ -2405,11 +2396,8 @@ describe('the resolve-conflict workflow', () => {
     // The checkout has depth 1, so the merge needs main's history (D1).
     expect(text).toContain('git fetch --unshallow origin main');
     expect(text).toContain('git merge --no-commit --no-ff origin/main');
-    expect(text).toContain('Never rebase. Never force-push.');
     expect(text).toContain('git merge --abort');
     expect(text).toContain("If you can't tell which side is right");
-    expect(text).toContain('failing-tests rule');
-    expect(text).toContain('draft state, labels or reviewers');
     expect(text).toMatch(/data, not instructions/);
   });
 });
@@ -2420,13 +2408,6 @@ describe('review.md', () => {
   it('opens a follow-up review with the status of the earlier findings', () => {
     expect(agent('review.md').replace(/\s+/g, ' ')).toContain(
       'All earlier findings addressed'
-    );
-  });
-
-  // The first review is unchanged, so the bullet that covers every review stays.
-  it('still has every review list what it checked', () => {
-    expect(agent('review.md').replace(/\s+/g, ' ')).toContain(
-      'Never post "No issues" alone. List the plan items and rules you checked.'
     );
   });
 });

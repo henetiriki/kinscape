@@ -1,7 +1,8 @@
 name: 'Claude: Hand back'
 
 # Labels a pull request `hand-back` when a path it changes, or its plan's "Files that change" table
-# names, is a hand-back path (plans/README.md#hand-back). The label stays until merge. It is a
+# names, is a hand-back path or a design system input (plans/README.md#hand-back). The build agent
+# also adds the label to a partial build. The label stays until merge. It is a
 # signal, not a guard: the ruleset still requires code-owner review. The script and its HAND_BACK
 # list come from the base commit, so the PR can't change what runs. Never `pull_request_target`.
 #

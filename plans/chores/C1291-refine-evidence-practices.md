@@ -2,7 +2,7 @@
 
 - **Spec:** #1291
 - **Requirement IDs:** None: a process Chore.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -36,7 +36,7 @@ The build counts each file with `countWords` from `scripts/word-count.mts`. If a
 - **C.** Add a new step 5 to _Edit a filed Spec_. Steps 5 to 7 become 6 to 8. #1292's "step 5" then names the wrong step, and this build rewords #1292.
 - **Other:** your own.
 
-Recommended: A, because each mode reads the check once and no step number moves.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

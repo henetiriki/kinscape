@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -39,6 +39,66 @@ describe('/refine skill text', () => {
     expect(read('chore.md')).toContain(
       'write each edge that the interview settles as one line in Constraints'
     );
+  });
+});
+
+describe('/refine evidence practices', () => {
+  const evidencePath = join(process.cwd(), '.claude/skills/refine/evidence.md');
+
+  it('holds practices 1 to 6', () => {
+    expect(existsSync(evidencePath)).toBe(true);
+
+    const text = read('evidence.md');
+    const keys = [
+      'from its code source',
+      'grep of the whole repo',
+      'dry run on a copy of `main`',
+      'every reader',
+      'plans of the issue',
+      'trace what the new text pulls in',
+    ];
+
+    keys.forEach((key, index) => {
+      const item = text.indexOf(`\n${index + 1}. `);
+
+      expect(item).toBeGreaterThan(-1);
+      expect(text.slice(item)).toContain(key);
+    });
+    expect(text).not.toContain('\n7. ');
+    expect(text).toContain('Not checked: needs Chromium');
+  });
+
+  it('links Method to evidence.md and keeps dry runs out of builds', () => {
+    const skill = read('SKILL.md');
+    const method = skill.slice(
+      skill.indexOf('## Method'),
+      skill.indexOf('## Rules for every mode')
+    );
+
+    expect(method).toContain('(evidence.md)');
+    expect(skill).toContain(
+      'A dry run on a copy of `main` in the scratchpad is not a build.'
+    );
+  });
+
+  it('adds the design-system check to a filed Spec', () => {
+    const spec = read('spec.md');
+    const step = spec.slice(spec.indexOf('4. Redraft'));
+
+    expect(step).toContain('design/CANVAS.md#changing-the-design-system');
+    expect(step).toContain('the Constraint sentence of its _Issue text_');
+  });
+
+  it('links refresh step 2 to practices 1, 2 and 4', () => {
+    const refresh = readFileSync(
+      join(process.cwd(), '.github/agent/refresh.md'),
+      'utf8'
+    );
+    const start = refresh.indexOf('\n2. ');
+    const step = refresh.slice(start, refresh.indexOf('\n3. '));
+
+    expect(step).toContain('practices 1, 2 and 4 of [evidence.md]');
+    expect(step).toContain('Not checked: needs a dry run');
   });
 });
 

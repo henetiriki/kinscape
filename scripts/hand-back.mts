@@ -7,11 +7,12 @@ import type { Gh } from '#ks/scripts/types.ts';
 import { DESIGN_FILES, fontFiles } from '#ks/lib/design/system.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
 
-// Runs on a pull request (claude-hand-back.yml): the marker of plans/README.md#hand-back. Adds the
-// label `hand-back` when a path in the diff matches a pattern of HAND_BACK, or when a path in the
-// Files that change table of a plan the PR changes (read from the head commit as data) matches
-// HAND_BACK or is a design system input. Does nothing for a fork or a PR that has the label. The
-// workflow runs this file from the base commit, so a PR cannot change the list that judges it.
+// This script runs on a pull request (claude-hand-back.yml): the marker of plans/README.md#hand-back.
+// It adds the label `hand-back` when a path in the diff matches a pattern of HAND_BACK. It also adds
+// the label when a path in the Files that change table of a changed plan matches HAND_BACK or is a
+// design system input. The script reads the plan from the head commit as data. It does nothing for a
+// fork or a PR that has the label. The workflow runs this file from the base commit, so a PR cannot
+// change the list that judges it.
 // A failed `gh` call is logged and the exit code is 1; a failed plan fetch skips that plan only.
 // Usage: node scripts/hand-back.mts <PR number>, with GH_REPO set.
 
@@ -23,9 +24,9 @@ type View = {
   labels: { name: string }[];
 };
 
-// The paths that CI cannot build or that guard CI: the build has no `workflows` permission, and it
-// writes main's copy over each rule file. Every other path in .github/CODEOWNERS needs the tech
-// lead's review at merge, and CI builds it.
+// The paths that CI cannot build or that guard CI. The build has no `workflows` permission, and it
+// writes main's copy over each rule file. The CI run denies each write under `.claude/skills/`.
+// Every other path in .github/CODEOWNERS needs the tech lead's review at merge, and CI builds it.
 export const HAND_BACK = [
   '.github/workflows/**',
   '.github/actions/**',
@@ -75,8 +76,8 @@ const DESIGN_PATH =
 export const fontPaths = (layout: string): string[] =>
   fontFiles(layout).map(({ path }) => posix.join('app', path));
 
-// A file that CI cannot build because the design system steps need a local session: the tokens, the
-// design files that lib/design/system.mts lists, a kse icon and a font file.
+// A design system input that the script can find: the tokens, a design file that lib/design/system.mts
+// lists, a kse icon or a font file. CI edits the file, but the design system steps need a local session.
 export const isDesignInput = (path: string, fonts: string[]): boolean =>
   DESIGN_PATH.test(path) || DESIGN_FILES.includes(path) || fonts.includes(path);
 
@@ -165,20 +166,59 @@ export const tablePaths = (plan: string): string[] =>
 const handBackPath = (plan: string, fonts: string[]): string | undefined =>
   tablePaths(plan).find(path => isHandBack(path) || isDesignInput(path, fonts));
 
+type Attempt = <T>(what: string, action: () => T) => T | undefined;
+
+// The font files that a plan can name. A PR that changes no plan needs none, so a missing
+// app/layout.tsx does not fail it.
+const fontsFor = (
+  plans: string[],
+  readLayout: () => string,
+  attempt: Attempt
+): string[] =>
+  plans.length === 0
+    ? []
+    : (attempt('reading app/layout.tsx', () => fontPaths(readLayout())) ?? []);
+
+// Where the first changed plan names a path that needs a local session. `read` gives the plan text.
+const namedInPlans = (
+  plans: string[],
+  fonts: string[],
+  read: (filename: string) => string | undefined
+): string | undefined => {
+  for (const filename of plans) {
+    const named = handBackPath(read(filename) ?? '', fonts);
+
+    if (named !== undefined) {
+      return `${named} is in the Files that change of ${filename}`;
+    }
+  }
+
+  return undefined;
+};
+
+// Whether the PR number and the repository are valid. It logs the usage when they are not.
+const usageOk = (pr: string | undefined, repo: string): boolean => {
+  if (NUMBER.test(pr ?? '') && REPO.test(repo)) {
+    return true;
+  }
+
+  console.error(
+    'Usage: hand-back <PR number>, with GH_REPO=<owner>/<repo> set'
+  );
+
+  return false;
+};
+
 export const run = (
   args: string[],
   env: Record<string, string | undefined>,
   gh: Gh,
-  layout: string
+  readLayout: () => string
 ): number => {
   const [pr] = args;
   const repo = env.GH_REPO ?? '';
 
-  if (!NUMBER.test(pr ?? '') || !REPO.test(repo)) {
-    console.error(
-      'Usage: hand-back <PR number>, with GH_REPO=<owner>/<repo> set'
-    );
-
+  if (!usageOk(pr, repo)) {
     return 1;
   }
 
@@ -227,15 +267,18 @@ export const run = (
     return label(`${inDiff} is in the diff`);
   }
 
-  for (const filename of livePlans(files)) {
-    const plan = attempt(`fetching ${filename}`, () =>
-      fetchPlan(gh, repo, filename, view.headRefOid)
-    );
-    const named = handBackPath(plan ?? '', fontPaths(layout));
+  const plans = livePlans(files);
+  const found = namedInPlans(
+    plans,
+    fontsFor(plans, readLayout, attempt),
+    filename =>
+      attempt(`fetching ${filename}`, () =>
+        fetchPlan(gh, repo, filename, view.headRefOid)
+      )
+  );
 
-    if (named !== undefined) {
-      return label(`${named} is in the Files that change of ${filename}`);
-    }
+  if (found !== undefined) {
+    return label(found);
   }
 
   console.log('Hand back: no hand-back path.');
@@ -254,6 +297,6 @@ if (import.meta.main) {
         input,
         maxBuffer: 16 * 1024 * 1024,
       }),
-    readFileSync('app/layout.tsx', 'utf8')
+    () => readFileSync('app/layout.tsx', 'utf8')
   );
 }

@@ -252,7 +252,7 @@ describe('run', () => {
   const go = (world: World = {}) => {
     fakeGh(world);
 
-    return run(['7'], ENV, gh, LAYOUT);
+    return run(['7'], ENV, gh, () => LAYOUT);
   };
 
   beforeEach(() => {
@@ -274,7 +274,7 @@ describe('run', () => {
     ])('rejects %j with env %j', (args, env) => {
       fakeGh();
 
-      expect(run(args, env, gh, LAYOUT)).toBe(1);
+      expect(run(args, env, gh, () => LAYOUT)).toBe(1);
       expect(console.error).toHaveBeenCalledWith(
         expect.stringContaining('Usage')
       );
@@ -384,6 +384,40 @@ describe('run', () => {
     ).toBe(0);
     expect(labelled()).toHaveLength(0);
     expect(console.log).toHaveBeenCalledWith('Hand back: no hand-back path.');
+  });
+
+  describe('when app/layout.tsx is missing', () => {
+    const missing = vi.fn<() => string>(() => {
+      throw new Error('ENOENT');
+    });
+
+    beforeEach(() => {
+      missing.mockClear();
+    });
+
+    it('logs the cause and exits 1, but still labels a hand-back path in a plan', () => {
+      fakeGh({
+        files: [{ filename: 'plans/chores/C1-x.md' }],
+        plans: {
+          'plans/chores/C1-x.md': PLAN_WITH(
+            '| `.github/actions/x/a.yml` | x |'
+          ),
+        },
+      });
+
+      expect(run(['7'], ENV, gh, missing)).toBe(1);
+      expect(console.error).toHaveBeenCalledWith(
+        'Hand back: reading app/layout.tsx failed: ENOENT'
+      );
+      expect(labelled()).toHaveLength(1);
+    });
+
+    it('does not read the file for a PR that changes no plan', () => {
+      fakeGh({ files: [{ filename: 'app/page.tsx' }] });
+
+      expect(run(['7'], ENV, gh, missing)).toBe(0);
+      expect(missing).not.toHaveBeenCalled();
+    });
   });
 
   it.each([

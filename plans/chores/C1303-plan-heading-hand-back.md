@@ -93,5 +93,10 @@ Two readers say that the label marks a hand-back path. The label description in 
 ## Deviations
 
 - `build.md` step 8 is the new step, so the old steps 8 and 9 are now 9 and 10.
-- `plans/README.md` › Hand-back lost the sentence "If there is no plan PR, comment the reason on the issue" to keep its budget.
+- `build.md` also cuts words to keep its budget:
+  - Hand-back steps 1 and 2 lose "Edit no hand-back path." The Rules section keeps that rule.
+  - Step 5 loses "the" before "work".
+  - Step 10 says "Say what you did and what failed" in place of "Say what you did. If a check failed, say what blocked you."
+- `plans/README.md` keeps its budget with small cuts in the intro, in _Hand-back_ and in _Design system_. _Hand-back_ keeps the sentence "If there is no plan PR, comment the reason on the issue".
 - `hand-back.mts` also exports `fontPaths(layout)`, which turns the `path` literals into repo-root paths.
+- `run` takes a function that reads `app/layout.tsx`, not its text. It reads the file only when the PR changes a plan. A failed read is logged and the run exits 1. The tech lead chose this fix for the unlikely case that the base commit has no layout file.

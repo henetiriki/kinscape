@@ -6,11 +6,11 @@
 
 ## Approach
 
-In `.github/agent/refresh.md` › _Plan run_, step 5 loses its first sentence. The step then reads "Push nothing, and open no plan PR." The CI runner is discarded after the run, so the draft needs no clean-up. In `scripts/__tests__/load-agent-files.test.ts`, the "Plan run" test also asserts that the section does not hold "Delete the local branch". This assertion fails if the sentence comes back.
+In `.github/agent/refresh.md` › _Plan run_, step 5 loses its first sentence. The step then reads "Push nothing, and open no plan PR." GitHub discards the CI runner after the run, so the draft needs no clean-up. This Chore reverses step 5 of Chore #1236 ([plan](C1236-plan-run-full-draft.md)). In `scripts/__tests__/load-agent-files.test.ts`, the "Plan run" test also asserts that the section does not hold "Delete the local branch". This assertion fails if the sentence returns.
 
 ## Alternatives considered
 
-- Change only `refresh.md`, and add no assertion: Acceptance check 1 is then a manual `git grep`, and nothing stops the sentence from coming back.
+- Change only `refresh.md`, and add no assertion: Acceptance check 1 is then a manual `git grep`, and no test fails if the sentence returns.
 
 ## Files that change
 
@@ -21,8 +21,8 @@ In `.github/agent/refresh.md` › _Plan run_, step 5 loses its first sentence. T
 
 ## Order of work
 
-1. Add the `not.toContain('Delete the local branch')` assertion. Run `npm test -- --coverage.enabled=false scripts/__tests__/load-agent-files.test.ts`, and see it fail.
-2. Edit step 5 in `refresh.md`. Run the test again, and see it pass.
+1. Add the `not.toContain('Delete the local branch')` assertion. Run `npm test -- --coverage.enabled=false scripts/__tests__/load-agent-files.test.ts`. See it fail.
+2. Edit step 5 in `refresh.md`. Run the test again. See it pass.
 3. Run the checks in `AGENTS.md` › Commands.
 
 ## Risks

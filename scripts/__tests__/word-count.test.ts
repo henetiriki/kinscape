@@ -80,7 +80,7 @@ describe('budgetFor', () => {
     ['plans/TEMPLATE.md', 1500],
     ['plans/bugs/B1-x.md', 1500],
     ['plans/chores/C1-x.md', 1500],
-    ['.github/agent/rules.md', 300],
+    ['.github/agent/rules.md', 280],
     ['.github/agent/build.md', 660],
     ['.github/agent/fix-review.md', 530],
     ['.github/agent/refresh.md', 570],
@@ -226,7 +226,7 @@ describe('checkFiles and run', () => {
     write('plans/b.md', words(1501));
     write('plans/bugs/B1-x.md', words(1501));
     write('plans/chores/C1-x.md', words(1501));
-    write('.github/agent/rules.md', words(301));
+    write('.github/agent/rules.md', words(281));
     write('.claude/skills/x/SKILL.md', words(651));
     write('.claude/skills/x/NOTICE.md', words(5000));
     write('docs/requirements.md', words(5000));

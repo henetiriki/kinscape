@@ -19,7 +19,7 @@ const BUDGETS: { limit: number; pattern: RegExp; plan?: true }[] = [
   { limit: 570, pattern: /^\.github\/agent\/refresh\.md$/ },
   { limit: 250, pattern: /^\.github\/agent\/review-code\.md$/ },
   { limit: 570, pattern: /^\.github\/agent\/review\.md$/ },
-  { limit: 300, pattern: /^\.github\/agent\/[^/]+\.md$/ },
+  { limit: 280, pattern: /^\.github\/agent\/[^/]+\.md$/ },
   { limit: 750, pattern: /^AGENTS\.md$/ },
   { limit: 150, pattern: /^CLAUDE\.md$/ },
   { limit: 300, pattern: /^README\.md$/ },

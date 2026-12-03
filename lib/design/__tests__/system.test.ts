@@ -98,7 +98,7 @@ describe('systemTokens', () => {
         value: follow(value),
       }))
     ).toEqual(expected.toSorted((a, b) => a.name.localeCompare(b.name)));
-    expect(all(system).length).toBe(240);
+    expect(all(system).length).toBe(245);
   });
 
   it('shows the purpose names, the border widths and the 8 motion tokens, and no step or space-N', () => {

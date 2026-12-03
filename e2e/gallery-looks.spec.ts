@@ -61,6 +61,15 @@ const computed = (
     [tag, property, value]
   );
 
+// The focus ring's offset, and its reach past the box (width + offset), as the browser computes the `:root` tokens.
+const ringOffset = (page: Page) =>
+  computed(page, 'div', 'width', 'var(--focus-offset)');
+
+const ringReach = async (page: Page) =>
+  Number.parseFloat(
+    await computed(page, 'div', 'width', 'var(--focus-width)')
+  ) + Number.parseFloat(await ringOffset(page));
+
 const style = (node: Locator, property: string) =>
   node.evaluate(
     (element, name) => getComputedStyle(element).getPropertyValue(name),
@@ -494,6 +503,7 @@ test.describe('the row cards at their width', () => {
       }) => {
         await open(page, name);
 
+        const reach = await ringReach(page);
         const rows = await page.getByRole('figure').evaluateAll(figures =>
           figures.map(figure => {
             const row = figure.lastElementChild!;
@@ -512,23 +522,18 @@ test.describe('the row cards at their width', () => {
                 text: node.textContent!.trim(),
               }))
               .filter(part => part.box.width > 1 && part.box.height > 1);
-            const box = row.getBoundingClientRect();
 
             return {
+              box: row.getBoundingClientRect(),
               caption: figure.querySelector('figcaption')!.textContent!,
               parts,
-              ring: {
-                bottom: box.bottom + 4,
-                left: box.left - 4,
-                right: box.right + 4,
-              },
             };
           })
         );
 
         expect(rows.length).toBeGreaterThan(0);
 
-        for (const { caption, parts, ring } of rows) {
+        for (const { box, caption, parts } of rows) {
           const [name] = parts;
 
           expect(name.box.height, `${caption}: ${name.text}`).toBeLessThan(
@@ -549,11 +554,13 @@ test.describe('the row cards at their width', () => {
             }
           }
 
-          expect(ring.left, caption).toBeGreaterThanOrEqual(PREVIEW_PAD - 4);
-          expect(ring.right, caption).toBeLessThanOrEqual(
-            card.width! - PREVIEW_PAD + 4
+          expect(box.left - reach, caption).toBeGreaterThanOrEqual(
+            PREVIEW_PAD - reach
           );
-          expect(ring.bottom, caption).toBeLessThanOrEqual(card.height);
+          expect(box.right + reach, caption).toBeLessThanOrEqual(
+            card.width! - PREVIEW_PAD + reach
+          );
+          expect(box.bottom + reach, caption).toBeLessThanOrEqual(card.height);
         }
 
         const scroll = await page.evaluate(
@@ -656,6 +663,7 @@ test.describe('at 1440px', () => {
     ]) {
       await open(page, file);
 
+      const offset = await ringOffset(page);
       // A radio group is one tab stop: the radios of one name in one form.
       const stops = await page
         .locator(':is(button, input, a)')
@@ -743,7 +751,7 @@ test.describe('at 1440px', () => {
         expect({ ...ring, colour: undefined }, where).toEqual({
           colour: undefined,
           disabled: false,
-          offset: '2px',
+          offset,
           style: 'solid',
           width: '2px',
         });
@@ -1243,7 +1251,7 @@ test.describe('at 1440px', () => {
   });
 
   // NFR-05: the steps are rem, so they follow the reader's text size.
-  test('at 200% text an icon and the Wordmark are twice their size', async ({
+  test('at 200% text an icon, the Wordmark and the Legend swatches are twice their size', async ({
     page,
   }) => {
     const wide = async (label: string, tag: 'img' | 'svg') =>
@@ -1260,6 +1268,27 @@ test.describe('at 1440px', () => {
       document.documentElement.style.fontSize = '32px';
     });
     expect(await wide('Wordmark · l', 'img')).toBe(88);
+
+    await open(page, 'Legend');
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '32px';
+    });
+
+    const legend = state(page, 'Legend · default');
+    const sizes = (selector: string) =>
+      legend.locator(selector).evaluateAll(svgs =>
+        svgs.map(svg => {
+          const { height, width } = svg.getBoundingClientRect();
+
+          return [Math.round(width), Math.round(height)];
+        })
+      );
+
+    expect(await sizes('svg:has(line)')).toEqual([
+      [64, 24],
+      [64, 24],
+    ]);
+    expect(await sizes('svg:has(circle)')).toEqual([[64, 48]]);
   });
 
   // NFR-06

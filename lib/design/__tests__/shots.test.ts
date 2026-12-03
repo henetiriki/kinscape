@@ -7,6 +7,7 @@ describe('shotFor', () => {
     ['map-phone', 392, 844, 2, false],
     ['sign-in-phone-error', 392, 844, 2, false],
     ['map-style-phone', 392, 844, 2, true],
+    ['map-phone-landscape', 844, 392, 2, false],
     ['map-style', 1440, 900, 1, true],
     ['fuzzy-date-readings', 1440, 900, 1, true],
     ['map-desktop', 1440, 900, 1, false],

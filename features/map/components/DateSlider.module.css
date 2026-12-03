@@ -1,7 +1,7 @@
 /* The marks sit under the native range, in line with the thumb's centre. */
 .slider {
   --mark-height: calc(var(--size-track) + 2 * var(--space-inset-2xs));
-  --range-height: calc(var(--size-touch) - 2 * var(--space-inset-xs));
+  --range-height: var(--layout-slider-thumb);
   height: var(--size-control);
   position: relative;
 }
@@ -90,9 +90,9 @@
   background: transparent;
   box-sizing: border-box;
   display: block;
-  height: var(--size-touch);
+  height: calc(var(--layout-slider-thumb) + 2 * var(--space-inset-xs));
   margin: calc(-1 * var(--space-inset-xs)) 0;
-  /* The ring hugs the 28px track, not the 44px hit area. */
+  /* The ring hugs the track, not the hit area. */
   outline-offset: calc(var(--focus-offset) - var(--space-inset-xs));
   padding: var(--space-inset-xs) 0;
   position: relative;
@@ -118,7 +118,6 @@
   box-shadow: var(--shadow-thumb);
   box-sizing: border-box;
   height: var(--layout-slider-thumb);
-  margin-top: calc((var(--range-height) - var(--layout-slider-thumb)) / 2);
   width: var(--layout-slider-thumb);
 }
 

@@ -176,8 +176,9 @@ const SOURCES_BOX =
 /** The body of the sheet on a 392px phone, as wide as the phone sample. The `list` state of `SourcesList` has it. */
 const SHEET_BOX = 'var(--layout-phone-sample)';
 
-/** The open card of `Credits`, and 120px at its left for the caption of its case: the card opens over the caption's row. The 120px is a gallery frame (#1266). */
-const CREDITS_BOX = 'calc(var(--layout-credits-width) + 120px)';
+/** The open card of `Credits`, and the caption of its case at its left: the card opens over the caption's row. */
+const CREDITS_BOX =
+  'calc(var(--layout-credits-width) + var(--size-credits-caption))';
 
 const FILTER_HANDLERS = [
   'onBranchChange',
@@ -694,7 +695,7 @@ export const CARDS: Card[] = [
     handlers: ['onChange'],
     height: 1100,
     name: 'DateField',
-    pad: 72,
+    pad: 'var(--space-inset-5xl)',
     states: [
       one('DateField · default', dateField()),
       ...FOCUS.map(state => one(`DateField · ${state}`, dateField({ state }))),
@@ -959,7 +960,7 @@ export const CARDS: Card[] = [
     height: 1720,
     name: 'DateDock',
     // Clears the callout of an invalid date, which opens above the dock and the sheet.
-    pad: 40,
+    pad: 'var(--space-inset-3xl)',
     radios: true,
     states: [
       one('DateDock · Map date', { day: MAP_DATE, lastDay: TODAY }),
@@ -1163,7 +1164,7 @@ export const CARDS: Card[] = [
     height: 240,
     name: 'Credits',
     // The open card opens above its line: this clears it above its case.
-    pad: 64,
+    pad: 'var(--space-inset-5xl)',
     states: [
       one('Credits · one line', {
         collapsible: true,
@@ -1641,7 +1642,7 @@ export const CARDS: Card[] = [
   {
     contain: true,
     design: [],
-    frame: 480,
+    frame: 'var(--size-gallery-frame)',
     group: 'Layout',
     handlers: [],
     height: 3400,
@@ -1672,7 +1673,7 @@ export const CARDS: Card[] = [
   {
     contain: true,
     design: [],
-    frame: 480,
+    frame: 'var(--size-gallery-frame)',
     group: 'Layout',
     handlers: [],
     height: 560,
@@ -1703,7 +1704,7 @@ export const CARDS: Card[] = [
   {
     contain: true,
     design: [],
-    frame: 480,
+    frame: 'var(--size-gallery-frame)',
     group: 'Layout',
     handlers: [],
     height: 560,

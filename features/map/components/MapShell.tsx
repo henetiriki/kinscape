@@ -141,10 +141,15 @@ type DockArgs = {
   state: ShellState;
 };
 
+/** The credits line on a phone: the dock holds it above the Map date sheet, because `MapLayout` hides its `credits` slot there. */
+export const PhoneCredits = ({ children }: { children: ReactNode }) => (
+  <div className={styles.credits}>{children}</div>
+);
+
 const Dock = ({ borders, credits, phone, pin, state }: DockArgs) =>
   phone ? (
     <>
-      <div className={styles.credits}>{credits}</div>
+      <PhoneCredits>{credits}</PhoneCredits>
       <DateDock
         day={state.mapDay}
         details={pin?.popup('inline')}

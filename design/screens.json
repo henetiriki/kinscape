@@ -145,6 +145,13 @@
       "mode": "blocking"
     },
     {
+      "name": "map-phone-landscape",
+      "route": "/screens/map-phone-landscape",
+      "width": 844,
+      "height": 392,
+      "mode": "blocking"
+    },
+    {
       "name": "map-pin-popup",
       "route": "/screens/map-pin-popup",
       "width": 1440,

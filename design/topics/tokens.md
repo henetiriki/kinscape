@@ -119,7 +119,7 @@ A CSS or `style` size that equals a token fails, and the message names each such
 
 A JSX size prop is `size`, `iconSize`, `width`, `height` or `widths`, on a component or an outer `<svg>`. It fails on a number, or on a `const` of numbers that it reads.
 
-A local value is a custom property with `/* local: <reason> */`. `npm run sizes` prints each local value. The states.mts gallery values frame a preview.
+A local value is a custom property with `/* local: <reason> */`. `npm run sizes` prints each local value. The Design System needs numeric `@dsCard` sizes.
 
 ## Exceptions
 

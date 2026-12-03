@@ -4,6 +4,8 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
+import { LARGE_TEXT } from '@ks/e2e/large-text';
+
 // Fills, not labels: label collision can hide a Polity's name at small viewports.
 const drawnPolities = async (page: Page) => {
   await page.waitForFunction(() => 'kinscapeMap' in window);
@@ -280,4 +282,40 @@ test('keyboard: Space on the checkbox, Tab order, arrows in Precision', async ({
   await expect(page.getByRole('radio', { name: 'Month' })).toBeChecked();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('slider', { name: 'Map date' })).toBeFocused();
+});
+
+// NFR-05, NFR-06: the thumb grows with the text, and the input grows with the thumb.
+test.describe('at 200% text', () => {
+  test.use({ viewport: { height: 900, width: 1440 } });
+
+  test('the slider thumb is 56px and sits inside its 88px input', async ({
+    page,
+  }) => {
+    await page.addInitScript(LARGE_TEXT);
+    await page.goto('/');
+
+    const input = await slider(page).evaluate(node => {
+      const style = getComputedStyle(node);
+      const probe = document.createElement('div');
+
+      probe.style.height = 'var(--layout-slider-thumb)';
+      document.body.append(probe);
+
+      const thumb = probe.getBoundingClientRect().height;
+
+      probe.remove();
+
+      return {
+        content:
+          node.getBoundingClientRect().height -
+          parseFloat(style.paddingTop) -
+          parseFloat(style.paddingBottom),
+        height: node.getBoundingClientRect().height,
+        thumb,
+      };
+    });
+
+    // The range track fills the content box, and the thumb is as tall as the track.
+    expect(input).toEqual({ content: 56, height: 88, thumb: 56 });
+  });
 });

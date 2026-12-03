@@ -23,14 +23,12 @@
 }
 
 .stroke {
-  --box-height: 12px; /* local: shape */
-  height: var(--box-height);
+  height: var(--size-swatch-stroke);
   width: var(--size-swatch-wide);
 }
 
 .pinBox {
-  --box-height: 24px; /* local: shape */
-  height: var(--box-height);
+  height: var(--size-swatch-pin);
   width: var(--size-swatch-wide);
 }
 

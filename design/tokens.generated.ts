@@ -270,6 +270,8 @@ export const size = {
   "halo-hover": "52px",
   "swatch": "1rem",
   "swatch-wide": "2rem",
+  "swatch-stroke": "0.75rem",
+  "swatch-pin": "1.5rem",
   "pointer": "0.75rem",
   "date-field": "180px",
   "people-dates": "216px",
@@ -280,6 +282,9 @@ export const size = {
   "loading-s": "152px",
   "loading-m": "180px",
   "loading-l": "216px",
+  "pin-count-card": "432px",
+  "credits-caption": "128px",
+  "gallery-frame": "512px",
   "panel": "304px",
   "gutter": "1.5rem",
   "gutter-phone": "1rem",
@@ -320,6 +325,9 @@ export const sizePx = {
   "loading-s": 152,
   "loading-m": 180,
   "loading-l": 216,
+  "pin-count-card": 432,
+  "credits-caption": 128,
+  "gallery-frame": 512,
   "panel": 304,
   "hatch-stripe-s": 2
 } as const;
@@ -336,12 +344,11 @@ export const borderPx = {
 
 export const focus = {
   "width": "2px",
-  "offset": "2px"
+  "offset": "0.25rem"
 } as const;
 
 export const focusPx = {
-  "width": 2,
-  "offset": 2
+  "width": 2
 } as const;
 
 export const motion = {

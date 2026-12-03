@@ -28,6 +28,7 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Map, phone, sheet collapsed                       | [map-phone-collapsed.jpg](map-phone-collapsed.jpg)                           |
 | Map, phone, Layers screen                         | [map-phone-layers.jpg](map-phone-layers.jpg)                                 |
 | Map, phone, Filters                               | [map-phone-filters.jpg](map-phone-filters.jpg)                               |
+| Map, phone on its side, sheet collapsed           | [map-phone-landscape.jpg](map-phone-landscape.jpg)                           |
 | First load                                        | [map-loading.jpg](map-loading.jpg)                                           |
 | First load, phone                                 | [map-loading-phone.jpg](map-loading-phone.jpg)                               |
 | No pins in the tree                               | [map-empty-tree.jpg](map-empty-tree.jpg)                                     |

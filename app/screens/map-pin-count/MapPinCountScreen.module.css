@@ -1,7 +1,6 @@
 /* The looks card of the board, and a tile of one look. */
 .card {
-  --card: 400px; /* local: shape */
-  width: var(--card);
+  width: var(--size-pin-count-card);
 }
 
 .tile {

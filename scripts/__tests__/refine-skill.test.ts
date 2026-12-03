@@ -55,21 +55,26 @@ describe('/refine skill text', () => {
 describe('/refine evidence practices', () => {
   const evidencePath = join(process.cwd(), '.claude/skills/refine/evidence.md');
 
-  it('holds practices 1 to 6', () => {
+  it('holds three fact practices and three refine-round practices', () => {
     expect(existsSync(evidencePath)).toBe(true);
 
     const text = read('evidence.md');
+    const split = text.indexOf('## Refine round');
+    const facts = text.slice(text.indexOf('## Facts'), split);
+    const round = text.slice(split);
     const keys = [
-      'from its code source',
-      'grep of the whole repo',
-      'dry run on a copy of `main`',
-      'every reader',
-      'plans of the issue',
-      'trace what the new text affects',
-    ];
+      [facts, 'from its code source'],
+      [facts, 'grep of the whole repo'],
+      [facts, 'every reader'],
+      [round, 'dry run on a copy of `main`'],
+      [round, 'plans of the issue'],
+      [round, 'trace what the new text affects'],
+    ] as const;
 
-    keys.forEach((key, index) => {
-      expect(item(text, index + 1)).toContain(key);
+    expect(text.indexOf('## Facts')).toBeGreaterThan(-1);
+    expect(split).toBeGreaterThan(text.indexOf('## Facts'));
+    keys.forEach(([section, key], index) => {
+      expect(item(section, index + 1)).toContain(key);
     });
     expect(text).not.toContain('\n7. ');
     expect(text).toContain('Not checked: needs Chromium');
@@ -98,14 +103,16 @@ describe('/refine evidence practices', () => {
     );
   });
 
-  it('links refresh step 2 to practices 1, 2 and 4', () => {
+  it('links refresh step 2 to the Facts section', () => {
     const refresh = readFileSync(
       join(process.cwd(), '.github/agent/refresh.md'),
       'utf8'
     );
     const step = item(refresh, 2);
 
-    expect(step).toContain('practices 1, 2 and 4 of [evidence.md]');
+    expect(step).toContain(
+      'the _Facts_ section of [evidence.md](../../.claude/skills/refine/evidence.md#facts)'
+    );
     expect(step).toContain('Not checked: needs a dry run');
   });
 });

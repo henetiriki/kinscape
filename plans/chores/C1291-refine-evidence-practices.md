@@ -1,0 +1,84 @@
+# Plan: C1291: A refine round backs each fact with its source, a grep or a dry run
+
+- **Spec:** #1291
+- **Requirement IDs:** None: a process Chore.
+- **Status:** draft
+
+## Approach
+
+A new file, `.claude/skills/refine/evidence.md`, holds practices 1 to 6 of the Chore as a numbered list, so #1292 can add practices 7 and 8 after them. `SKILL.md` and `refresh.md` link to it and copy no practice. Each file adds words and cuts at least as many, so no budget rises. `spec.md` gets one sentence that links to `design/CANVAS.md` › _Changing the design system_ (D2). Tests in `scripts/__tests__/refine-skill.test.ts` pin each new sentence and link.
+
+**`evidence.md`.** A `# Evidence` heading, one sentence ("Do these in each refine round."), then practices 1 to 6 in the words of _What to change_ item 1. It links to no file. A link back to `SKILL.md` or `refresh.md` makes a link cycle that `scripts/doc-links.mts` rejects.
+
+**`SKILL.md`** (adds 17 words, cuts 19):
+
+- Method step 4: "Check `docs/requirements.md`, existing issues and the repo as [evidence.md](evidence.md) says." Step 4 applies in each round, so this one link covers each round. It replaces "… and the repo yourself."
+- "Never build anything": add "A dry run on a copy of `main` in the scratchpad is not a build."
+- _Filing with gh_: cut "[spec.md](spec.md) and [chore.md](chore.md) edit a filed Spec or Chore. [bug.md](bug.md) files a new Bug or edits a filed one." The mode list holds the same facts and the same links. Keep "After step 8 …", which `refine-skill.test.ts` pins.
+
+**`refresh.md`** (adds 22 words, cuts 22):
+
+- Step 2: add "Follow practices 1, 2 and 4 of [evidence.md](../../.claude/skills/refine/evidence.md). If a claim needs a dry run, write `Not checked: needs a dry run`."
+- Step 1: "Read each issue that blocked it (the prompt names them), and its merged PRs, with" → "Read each blocker and its merged PRs with".
+- Step 3: cut "Write the whole body to `/tmp/agent-body.md` with Write." and ", and nothing else in the call". "Then run" becomes "Run". `rules.md` line 6 holds the first, and the hook in `refresh-settings.json` enforces the second. Both load with `refresh.md`.
+- The _Plan run_ and _Unblock run_ sections do not change, so the text that `load-agent-files.test.ts` pins stays.
+
+The build counts each file with `countWords` from `scripts/word-count.mts`. If a count differs from this plan, it picks another cut and writes a Deviations line.
+
+## Decisions
+
+**D2 · Where `spec.md` puts the design-system check** · Decides: Tech lead
+
+`spec.md` has two places for the check. `slice-intent.md:24` already gives the check to each new Spec, and it drafts through `spec.md` › _Draft the boxes_. #1292 names `spec.md` › _Edit a filed Spec_ step 5, so a new numbered step there moves its target.
+
+- **A.** Add one sentence to the end of _Edit a filed Spec_ step 4: "If the Spec changes a [design system input](../../../design/CANVAS.md#changing-the-design-system), add the two done checks and the Constraint sentence of its _Issue text_ to _Acceptance checks_." A new Spec reads the check once, from `slice-intent.md`. No step number moves, so #1292 stays correct.
+- **B.** Add the same sentence to _Draft the boxes_. Both modes read it there. `/refine intent <n>` then reads the check twice, with `slice-intent.md:24`. No step number moves.
+- **C.** Add a new step 5 to _Edit a filed Spec_. Steps 5 to 7 become 6 to 8. #1292's "step 5" then names the wrong step, and this build rewords #1292.
+- **Other:** your own.
+
+Recommended: A, because each mode reads the check once and no step number moves.
+
+## Alternatives considered
+
+- Copy practices 1, 2 and 4 into `refresh.md`: the Constraints forbid it.
+- One link in each of Method steps 4, 7 and 8: three links cost more words, and step 4 already applies in each round.
+
+## Files that change
+
+| File                                     | New / changed | What                                                                                                  |
+| ---------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------- |
+| `.claude/skills/refine/evidence.md`      | New           | Practices 1 to 6                                                                                      |
+| `.claude/skills/refine/SKILL.md`         | Changed       | Method step 4 link, the dry-run sentence, the _Filing with gh_ cut                                    |
+| `.claude/skills/refine/spec.md`          | Changed       | The design-system sentence (D2)                                                                       |
+| `.github/agent/refresh.md`               | Changed       | Step 2 link and the dry-run line; cuts in steps 1 and 3                                               |
+| `scripts/__tests__/refine-skill.test.ts` | Changed       | New tests: practices 1 to 6, the two `SKILL.md` lines, the `spec.md` sentence, step 2 of `refresh.md` |
+
+## Order of work
+
+1. Add the tests to `refine-skill.test.ts`. See each fail on the missing text. For `evidence.md`, assert first that the file exists, so the test does not fail on a read error.
+2. Add `evidence.md`.
+3. Edit `SKILL.md`, `spec.md` and `refresh.md`.
+4. Run `npm run words` and each check in `AGENTS.md` › Commands.
+
+## Risks
+
+- **A link cycle in #1292.** Practice 8 of #1292 links `evidence.md` to `refresh.md`. With this Chore's link from `refresh.md` to `evidence.md`, that is a cycle. `scripts/__tests__/doc-links.test.ts` then fails until the #1292 build adds `[evidence.md, refresh.md]` to `ALLOWLIST` in `scripts/doc-links.mts`. This build does not change #1292.
+- **The `refresh.md` cuts.** The cut text moves the body-file rule to `rules.md` and the hook only. If a later change drops `rules.md` from the refresh's `agent_files`, the refresh loses the rule. `load-agent-files.test.ts` pins `rules.md refresh.md spec-checks.md` for both runs, so a test fails first.
+
+## Proof
+
+| Acceptance check                                                                                                    | Proven by                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1. `evidence.md` holds practices 1 to 6                                                                             | New test in `refine-skill.test.ts`: six numbered items, with a key phrase of each           |
+| 2. Method links to `evidence.md`; the dry-run sentence                                                              | New test: the Method section holds `(evidence.md)`; `SKILL.md` holds the sentence           |
+| 3. `spec.md` adds the design-system check                                                                           | New test: `spec.md` holds the sentence and the `CANVAS.md` anchor                           |
+| 4. `refresh.md` step 2 links practices 1, 2 and 4                                                                   | New test: step 2 holds the link and `Not checked: needs a dry run`                          |
+| 5. `npm run words` passes; no budget rises                                                                          | `npm run words`; `git diff origin/main -- scripts/word-count.mts` is empty                  |
+| Constraints: no copied practice; `refresh-settings.json`, `spec-checks.md` and `bug.md` unchanged; pinned text kept | `git diff --stat origin/main` lists only the files above; `load-agent-files.test.ts` passes |
+
+## Out of scope
+
+- Practices 7 and 8, and the `spec.md` step 5 sentence: #1292.
+- `bug.md` (D1), `chore.md` and `slice-intent.md`.
+
+## Deviations

@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-import type { Gh } from '#ks/scripts/types.ts';
+import type { Changed, Gh } from '#ks/scripts/types.ts';
 
 import { ghList } from '#ks/scripts/gh-list.mts';
 import { invisible } from '#ks/scripts/vercel-ignore.mts';
@@ -21,8 +21,6 @@ import { invisible } from '#ks/scripts/vercel-ignore.mts';
 // call is logged, the other issues go on, and the exit code is 1.
 // Usage: node scripts/issue-status.mts, with GH_REPO, GITHUB_EVENT_NAME and GITHUB_EVENT_PATH set.
 
-type Changed = { filename: string; previous_filename?: string };
-
 type Event = {
   action: string;
   pull_request?: {
@@ -38,6 +36,8 @@ type Event = {
 
 // 'ready' is rows 2 and 3: the PO if the change is user-visible, otherwise the tech lead.
 type Move = 'dev' | 'ready';
+
+type PrFile = Pick<Changed, 'filename' | 'previous_filename'>;
 
 const REPO = /^[\w.-]+\/[\w.-]+$/;
 const PLAN = /\(plan\)$/;
@@ -181,7 +181,7 @@ const visibleFiles = (
   number: number
 ): boolean | undefined =>
   attempt('listing the changed files', () =>
-    ghList<Changed>(gh, `repos/${repo}/pulls/${number}/files`)
+    ghList<PrFile>(gh, `repos/${repo}/pulls/${number}/files`)
   )?.some(({ filename, previous_filename }) =>
     [filename, previous_filename].some(
       path => path !== undefined && !invisible(path)

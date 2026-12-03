@@ -34,6 +34,15 @@ export type CanvasSnapshot = {
   viewport: { height: number; width: number };
 };
 
+/** A file of a pull request, as `pulls/<n>/files` returns it. */
+export type Changed = {
+  additions: number;
+  deletions: number;
+  filename: string;
+  previous_filename?: string;
+  status: string;
+};
+
 export type Denial = {
   // An estimate at API prices of the cost of the turn that made the call; unknown if the
   // transcript doesn't link the denial to a turn.

@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 
-import type { Gh, PrChecksDeps } from '#ks/scripts/types.ts';
+import type { Changed, Gh, PrChecksDeps } from '#ks/scripts/types.ts';
 
 import { ghList } from '#ks/scripts/gh-list.mts';
 import { tablePaths, tableRows } from '#ks/scripts/hand-back.mts';
@@ -15,14 +15,6 @@ import { TYPES, withoutComments } from '#ks/scripts/issue-status.mts';
 // Usage: node scripts/pr-checks.mts <PR number>, with GH_REPO set.
 
 export const CAP = 660;
-
-type Changed = {
-  additions: number;
-  deletions: number;
-  filename: string;
-  previous_filename?: string;
-  status: string;
-};
 
 // A check returns its failure lines; an empty list is a pass.
 type Check = (ctx: Ctx) => string[];
@@ -43,7 +35,7 @@ type View = {
   labels: { name: string }[];
 };
 
-const NUMBER = /^[1-9]\d*$/;
+export const NUMBER = /^[1-9]\d*$/;
 const REPO = /^[\w.-]+\/[\w.-]+$/;
 const PLAN = /^plans\/.+\.md$/;
 const SKIPPED_BRANCHES = [
@@ -271,10 +263,27 @@ const newDependencies = (
     );
 };
 
+// The lines that the Size check counts, and the part of them in test files.
+export const counts = (
+  files: Changed[]
+): { counted: number; tests: number } => {
+  const sum = (list: Changed[]): number =>
+    list.reduce(
+      (total, { additions, deletions }) => total + additions + deletions,
+      0
+    );
+  const counted = files.filter(
+    ({ filename }) => !UNCOUNTED.some(re => re.test(filename))
+  );
+
+  return {
+    counted: sum(counted),
+    tests: sum(counted.filter(({ filename }) => TEST_FILE.test(filename))),
+  };
+};
+
 const size = ({ view }: Ctx, files: Changed[]): string[] => {
-  const counted = files
-    .filter(({ filename }) => !UNCOUNTED.some(re => re.test(filename)))
-    .reduce((sum, { additions, deletions }) => sum + additions + deletions, 0);
+  const { counted } = counts(files);
 
   return counted <= CAP ||
     view.labels.some(({ name }) => name === 'size: accepted')

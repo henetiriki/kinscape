@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 
-import type { Gh } from '#ks/scripts/types.ts';
+import type { Changed, Gh } from '#ks/scripts/types.ts';
 
 import { DESIGN_FILES, fontFiles } from '#ks/lib/design/system.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
@@ -16,7 +16,7 @@ import { ghList } from '#ks/scripts/gh-list.mts';
 // A failed `gh` call is logged and the exit code is 1; a failed plan fetch skips that plan only.
 // Usage: node scripts/hand-back.mts <PR number>, with GH_REPO set.
 
-type Changed = { filename: string; previous_filename?: string; status: string };
+type PrFile = Pick<Changed, 'filename' | 'previous_filename' | 'status'>;
 
 type View = {
   headRefOid: string;
@@ -100,7 +100,7 @@ export const tableRows = (plan: string): string[][] => {
 };
 
 // The first changed path, or the path a rename left, that is a hand-back path.
-const inDiffPath = (files: Changed[]): string | undefined =>
+const inDiffPath = (files: PrFile[]): string | undefined =>
   files
     .flatMap(({ filename, previous_filename }) =>
       previous_filename === undefined
@@ -123,7 +123,7 @@ const fetchPlan = (
   ]);
 
 // The changed plans that the PR keeps.
-const livePlans = (files: Changed[]): string[] =>
+const livePlans = (files: PrFile[]): string[] =>
   files
     .filter(
       ({ filename, status }) => PLAN.test(filename) && status !== 'removed'
@@ -254,7 +254,7 @@ export const run = (
   }
 
   const files = attempt('listing the changed files', () =>
-    ghList<Changed>(gh, `repos/${repo}/pulls/${pr}/files`)
+    ghList<PrFile>(gh, `repos/${repo}/pulls/${pr}/files`)
   );
 
   if (files === undefined) {

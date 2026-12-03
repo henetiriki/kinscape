@@ -28,6 +28,7 @@
     "review:threads": "node scripts/review-threads.mts",
     "review:threads:local": "NODE_USE_ENV_PROXY=1 node scripts/review-threads-local.mts",
     "sizes": "node scripts/sizes.mts",
+    "spec:size:local": "NODE_USE_ENV_PROXY=1 node scripts/spec-size-local.mts",
     "start": "next start",
     "test": "vitest run --coverage",
     "tokens": "node scripts/tokens.mts",

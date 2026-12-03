@@ -50,6 +50,35 @@ describe('/refine skill text', () => {
       'write each edge that the interview settles as one line in Constraints'
     );
   });
+
+  it('writes the Estimate as the Size check counts, tests included', () => {
+    const spec = read('spec.md');
+    const text = spec.slice(
+      spec.indexOf('## Estimate'),
+      spec.indexOf('## Draft the boxes')
+    );
+
+    expect(text).toContain('`CAP`');
+    expect(text).toContain('`UNCOUNTED`');
+    expect(text).toContain('npm run spec:size:local');
+
+    for (const stale of [
+      'String(CAP)',
+      'lockfiles',
+      'package-lock',
+      "':!",
+      '600',
+    ]) {
+      expect(text).not.toContain(stale);
+    }
+
+    expect(text).toContain(
+      'Estimate: about N lines, measured on <Spec> (#n), tests <p>%'
+    );
+    expect(text).toContain('code lines × p ÷ (100 − p)');
+    expect(text).toContain('no comparable Spec');
+    expect(text).toContain('by hand');
+  });
 });
 
 describe('/refine evidence practices', () => {

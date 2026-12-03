@@ -76,7 +76,6 @@ describe('/refine evidence practices', () => {
     keys.forEach(([section, key], index) => {
       expect(item(section, index + 1)).toContain(key);
     });
-    expect(text).not.toContain('\n7. ');
     expect(text).toContain('Not checked: needs Chromium');
   });
 

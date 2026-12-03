@@ -65,7 +65,7 @@ describe('/refine evidence practices', () => {
       'dry run on a copy of `main`',
       'every reader',
       'plans of the issue',
-      'trace what the new text pulls in',
+      'trace what the new text affects',
     ];
 
     keys.forEach((key, index) => {
@@ -93,7 +93,9 @@ describe('/refine evidence practices', () => {
     const step = item(spec, 4);
 
     expect(step).toContain('design/CANVAS.md#changing-the-design-system');
-    expect(step).toContain('the Constraint sentence of its _Issue text_');
+    expect(step).toContain(
+      'Add the two done checks and the Constraint sentence to _Acceptance checks_.'
+    );
   });
 
   it('links refresh step 2 to practices 1, 2 and 4', () => {

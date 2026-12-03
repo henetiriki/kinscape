@@ -82,3 +82,5 @@ The build counts each file with `countWords` from `scripts/word-count.mts`. If a
 - `bug.md` (D1), `chore.md` and `slice-intent.md`.
 
 ## Deviations
+
+- The Chore's sentences in `evidence.md` practices 3 and 6 and in `spec.md` step 4 broke STE rules 2 and 10. Practice 3 now has two sentences. Practice 6 says "affects". The `spec.md` sentence is two sentences. The tests pin the new words.

@@ -2,7 +2,7 @@
 
 - **Spec:** #1303
 - **Requirement IDs:** None: a process Chore.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -18,7 +18,7 @@
 - **B.** A, and also `app/layout.tsx`. A layout change with no font change also gets the label, so fix-review and resolve-conflict skip that PR. Cost: one more pattern and test.
 - **Other:** your own.
 
-Recommended: A, because it labels only a design system input, as What to change 3 says.
+**Answer: A** (@henetiriki)
 
 **D2 · One plan-run comment or two** · Decides: Tech lead
 
@@ -28,7 +28,7 @@ A plan run with no drift posts the refresh comment of `refresh.md` step 5, and a
 - **B.** Two comments: the refresh comment first, then a plan comment that starts with the heading. Cost: none.
 - **Other:** your own.
 
-Recommended: A, because the tech lead then finds the plan PR and the refresh in one comment, and the heading is always its first line. B loses that one place.
+**Answer: A** (@henetiriki)
 
 **D3 · Text that says the label means a hand-back path** · Decides: Tech lead
 
@@ -39,7 +39,7 @@ Two readers say that the label marks a hand-back path. The label description in 
 - **C.** Reword neither. Cost: none; both texts stay wrong for the new cases.
 - **Other:** your own.
 
-Recommended: A, because the tech lead reads the description in the PR sidebar. B saves the setup run and loses a true description.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

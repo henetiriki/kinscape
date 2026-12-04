@@ -43,6 +43,9 @@ export type Changed = {
   status: string;
 };
 
+/** A sentence of a topic file that another rule file holds too (rule-copies.mts). */
+export type Copy = { file: string; sentence: string; topic: string };
+
 export type Denial = {
   // An estimate at API prices of the cost of the turn that made the call; unknown if the
   // transcript doesn't link the denial to a turn.

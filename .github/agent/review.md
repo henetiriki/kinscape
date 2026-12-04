@@ -21,15 +21,15 @@ Report each of these:
 - A Proof row that nothing in the diff can satisfy.
 - A departure not listed under `## Deviations`.
 
-For each answered Decision, check that the Spec's Behaviour and Acceptance checks match it (the [plan-pr-flow rule](../../plans/README.md#plan-pr-flow)). Cite requirement IDs (`MAP-03`) where the plan does.
+For each answered Decision, check that the Spec's Behaviour and Acceptance checks match it (the [plan-pr-flow rule](../../docs/rules/plans.md#plan-pr-flow)). Cite requirement IDs (`MAP-03`) where the plan does.
 
 ## Findings
 
 - Ignore the command's "only if certain" and "don't flag what depends on inputs" filters. Report probable problems too. List the gaps that no committed file's input reaches in one `gh pr comment`, not inline.
-- If a finding needs an unlikely case (see [AGENTS.md](../../AGENTS.md#workflow-rules)), start it with `Unlikely case:`. Write the three parts that the bullet names. Label it **PLAUSIBLE**. Put it in that one `gh pr comment`.
+- If a finding needs an unlikely case, write it as the Review row of the [unlikely-cases rule](../../docs/rules/scope.md#unlikely-cases) says.
 - If `.since-last-review.diff` exists (the changes since the last review), give it to the review agents, not `gh pr diff`. Flag a defect only on a line that both diffs have. Check the plan against the whole PR.
 - Label each finding **CONFIRMED** (you checked the code) or **PLAUSIBLE** (say what would confirm it). Post it inline, except an unlikely case and the gaps above.
-- A smell or placement finding ([`docs/code-rules.md`](../../docs/code-rules.md)) is a defect, not a nit. Label it **PLAUSIBLE** when the fix needs a design decision.
+- A smell or placement finding ([code rules](../../docs/rules/code.md)) is a defect, not a nit. Label it **PLAUSIBLE** when the fix needs a design decision.
 - Post at most ten findings, one comment each, in this order:
   - Code defects and rule breaks: at most eight, most severe first, with at most three smell, placement or test-quality findings.
   - Plan departures: at most two.

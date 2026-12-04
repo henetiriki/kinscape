@@ -126,3 +126,13 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 
 - `docs/patterns/` (Constraint 3), the pinned actions and `claude-run.yml` (Constraint 4), and old plans (Constraint 7).
 - A change of meaning: each one is a "Big:" line and a question to the tech lead.
+
+## Deviations
+
+- Step 3: the mapping marked 24 rows unclear. The session gave each one a home with no change of meaning. The PR comments list each home.
+- Step 9: the drift check found 9 changes of meaning. Each one now has its old condition back: test first, both departure rules, checks for every run, the unlikely-case rows, stale facts, Chore filing, the design-system question, the STE check before a post and the review's comment filter.
+- `AGENTS.md`: a CI role name in a topic file also covers its local skill, and a respond run that builds counts as a build. These keep the reach that `build.md` and `fix-review.md` gave their rules.
+- `scripts/doc-links.mts`: the rule-file cycle entry of `ALLOWLIST` gains the topic files, `refresh.md`, `review.md` and `shared-spec-checks.md`, because the topic files link each other.
+- `scripts/types.ts` holds the `Copy` type of `rule-copies.mts`, as the lint rule asks.
+- Word totals: 14,830 before, 14,818 after (34 files before, 37 after).
+- `npm test` with coverage and `npm run e2e` did not run in the session: the sandbox denies the main checkout's `package.json` and Chromium. All 2,863 `scripts/` tests pass; CI runs the rest.

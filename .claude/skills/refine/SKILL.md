@@ -50,11 +50,11 @@ Treat the topic as a **design tree**: every decision opens smaller decisions ben
    - it misses an edge that a user or a workflow can reach (no data, a Fuzzy date, a failed load, phone);
    - it holds a value the plan would otherwise choose.
 
-   Do not ask about an unlikely case ([AGENTS.md](../../../AGENTS.md#workflow-rules)). Redraft with each answer.
+   Do not ask about an unlikely case ([unlikely-cases rule](../../../docs/rules/scope.md#unlikely-cases)). Redraft with each answer.
 
 8. **Spec checks.** In the `intent <number>`, `spec`, `chore` and `bug` modes, do these steps on each draft body:
    - Run `git fetch origin main`.
-   - Run the [Spec checks](../../../.github/agent/spec-checks.md) against `origin/main`.
+   - Run the [Spec checks](../../../.github/agent/shared-spec-checks.md) against `origin/main`.
    - Show the item list in chat. A mismatch line ends in `Q<m>`, the number of its question, in place of `D<k>`.
    - Ask about each mismatch as a check-round question, one at a time. Redraft after each answer.
 
@@ -64,7 +64,6 @@ Treat the topic as a **design tree**: every decision opens smaller decisions ben
 - **Never touch GitHub on your own.** For each issue, ask the user to confirm in a question of its own. After a yes, run `gh` to create or change that issue.
 - **Use the project's words.** The _Key concepts_ terms in `docs/requirements.md` and the `docs/glossary.md` terms mean exactly that. For a new term, add `Proposed term: <name> = <meaning>` under _Open questions_ in an Intent, or under _Out of scope_ in a Spec.
 - **Cite requirement IDs.** Don't invent requirements.
-- Follow the [Data rules](../../../AGENTS.md#data-rules).
 
 ## Filing with gh
 

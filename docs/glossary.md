@@ -15,7 +15,7 @@ The linked file owns each meaning.
 | Chore              | An issue that changes tooling, CI, docs, process or settings              | [How we work](how-we-work.md#which-issue-do-i-need)             |
 | Claude             | The role that drafts, builds, tests and fixes. It approves nothing.       | [How we work](how-we-work.md#roles-and-labels-whose-turn-is-it) |
 | Fuzzy date         | A genealogical date with a qualifier                                      | [Key concepts](requirements.md#key-concepts)                    |
-| Hand-back path     | A path that only the tech lead builds                                     | [Plan rules](../plans/README.md#hand-back)                      |
+| Hand-back path     | A path that only the tech lead builds                                     | [Scope rules](rules/scope.md#hand-back)                         |
 | Intent             | The outcome wanted, and why                                               | [How we work](how-we-work.md#intent-spec-plan)                  |
 | Jurisdiction chain | The Polities that contain a point on a date                               | [Key concepts](requirements.md#key-concepts)                    |
 | Map date           | The date that the date control shows                                      | [Key concepts](requirements.md#key-concepts)                    |

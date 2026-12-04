@@ -10,7 +10,7 @@ Each topic has one owner file, as the [writing rules](writing.md#all-text) say.
 | GitHub settings         | [Repository settings](repo-settings.md)                         |
 | Hosting                 | [Infrastructure](infrastructure.md)                             |
 | Code placement          | [Architecture](architecture.md)                                 |
-| Code rules              | [Code rules](code-rules.md)                                     |
+| Code rules              | [Code rules](rules/code.md)                                     |
 | Visual design           | [Design](../design/DESIGN.md)                                   |
 | Canvas and snapshots    | [Design canvas](../design/CANVAS.md)                            |
 | Design system component | [Components](../design/COMPONENTS.md)                           |
@@ -18,8 +18,7 @@ Each topic has one owner file, as the [writing rules](writing.md#all-text) say.
 | Writing rules           | [Writing rules](writing.md)                                     |
 | Requirements            | [Requirements](requirements.md)                                 |
 | Terms                   | [Glossary](glossary.md)                                         |
-| Plan rules              | [Plan rules](../plans/README.md)                                |
-| Build rules             | [Build rules](../plans/BUILD.md)                                |
+| Agent rules             | [Rule topic files](../AGENTS.md#rules)                          |
 | Dependencies            | [Dependencies](dependencies.md)                                 |
 | Target architecture     | [Target architecture](architecture-target.md)                   |
 | Vulnerability reporting | [Security policy](../SECURITY.md)                               |

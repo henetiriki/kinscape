@@ -22,7 +22,7 @@ Put the Estimate line and its table under Flagged concerns.
 
 Grep each file, board, code and name before you write it into a Spec. Do not take it from a plan, an issue or memory.
 
-Write each box in [STE](../../../docs/writing.md#ste). Run the check round on _Acceptance checks_.
+Run the check round on _Acceptance checks_.
 
 ## Edit a filed Spec
 

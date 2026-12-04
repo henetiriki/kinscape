@@ -1,4 +1,4 @@
-<!-- Budget: 250 words. In a Chore PR, omit the Spec lines. Omit a section that would only say "none". -->
+<!-- Budget: 250 words. In a Chore PR, omit the Spec lines. -->
 
 ## What and why
 
@@ -19,7 +19,7 @@ Closes #<!-- spec issue -->
 
 ## Evidence
 
-<!-- Paste the test, lint and build output. For new logic, paste the failing line (plans/BUILD.md, test-first rule). For UI changes, paste screenshots. -->
+<!-- Paste the test, lint and build output. For new logic, paste the failing line (docs/rules/tests.md, test-first rule). For UI changes, paste screenshots. -->
 
 ## For the PO
 

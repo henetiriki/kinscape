@@ -27,7 +27,7 @@
       {
         "hooks": [
           {
-            "command": "git checkout refs/remotes/origin/main -- AGENTS.md && git reset -q -- AGENTS.md && git update-index --skip-worktree -- AGENTS.md",
+            "command": "git checkout refs/remotes/origin/main -- AGENTS.md docs/security.md docs/writing.md docs/rules/tests.md docs/rules/code.md docs/rules/git.md docs/rules/pull-requests.md docs/rules/plans.md docs/rules/scope.md docs/rules/data.md && git reset -q -- AGENTS.md docs/security.md docs/writing.md docs/rules/tests.md docs/rules/code.md docs/rules/git.md docs/rules/pull-requests.md docs/rules/plans.md docs/rules/scope.md docs/rules/data.md && git update-index --skip-worktree -- AGENTS.md docs/security.md docs/writing.md docs/rules/tests.md docs/rules/code.md docs/rules/git.md docs/rules/pull-requests.md docs/rules/plans.md docs/rules/scope.md docs/rules/data.md",
             "type": "command"
           }
         ],

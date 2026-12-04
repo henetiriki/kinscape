@@ -1,7 +1,7 @@
 name: 'Claude: Hand back'
 
 # This workflow labels a pull request `hand-back` when a path it changes is a hand-back path
-# (plans/README.md#hand-back). It also labels a PR when the "Files that change" table of its plan
+# (docs/rules/scope.md#hand-back). It also labels a PR when the "Files that change" table of its plan
 # names a hand-back path, the tokens file, a design file, a font file or a `kse-*.svg` icon.
 # The build agent labels a partial build. The label stays until merge. It is a
 # signal, not a guard: the ruleset still requires code-owner review. The script and its HAND_BACK

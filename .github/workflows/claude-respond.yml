@@ -85,7 +85,7 @@ jobs:
       playwright: true
       # The files in .github/agent/ that become the system prompt. The order matters: respond.md
       # points to build.md "below", so build.md comes after it.
-      agent_files: rules.md respond.md spec-checks.md build.md
+      agent_files: shared-ci.md respond.md shared-spec-checks.md build.md
       # Same tools, denials and Bash timeout as the CI agent (settings.json); the rules, the
       # respond and build instructions and the Spec checks are the system prompt. Planning is
       # the hard thinking, so a plan PR (its title ends "(plan)") gets the stronger Opus model.

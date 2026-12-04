@@ -13,15 +13,26 @@ export const ALLOWLIST: string[][] = [
   ],
   ['design/CANVAS.md', 'design/COMPONENTS.md'],
   ['docs/building.md', 'docs/how-we-work.md'],
+  // Every agent loads the topic files of docs/rules/ whole, and they link each other, the role
+  // files and the people docs (plans/chores/C1314-rule-topic-files.md).
   [
     '.claude/skills/build-local/SKILL.md',
     '.claude/skills/fix-review-local/SKILL.md',
     '.github/agent/build.md',
     '.github/agent/fix-review.md',
+    '.github/agent/refresh.md',
+    '.github/agent/review.md',
+    '.github/agent/shared-spec-checks.md',
     'AGENTS.md',
     'docs/building.md',
     'docs/glossary.md',
     'docs/how-we-work.md',
+    'docs/rules/code.md',
+    'docs/rules/git.md',
+    'docs/rules/plans.md',
+    'docs/rules/pull-requests.md',
+    'docs/rules/scope.md',
+    'docs/rules/tests.md',
     'docs/security.md',
   ],
 ];

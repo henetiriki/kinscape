@@ -7,7 +7,7 @@ import type { Changed, Gh } from '#ks/scripts/types.ts';
 import { DESIGN_FILES, fontFiles } from '#ks/lib/design/system.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
 
-// This script runs on a pull request (claude-hand-back.yml): the marker of plans/README.md#hand-back.
+// This script runs on a pull request (claude-hand-back.yml): the marker of docs/rules/scope.md#hand-back.
 // It adds the label `hand-back` when a path in the diff matches a pattern of HAND_BACK. It also adds
 // the label when a path in the Files that change table of a changed plan matches HAND_BACK or is a
 // design system input. The script reads the plan from the head commit as data. It does nothing for a
@@ -37,9 +37,8 @@ export const HAND_BACK = [
   'AGENTS.md',
   'docs/security.md',
   'docs/writing.md',
-  'docs/code-rules.md',
-  'docs/code-rules/**',
-  '.github/agent/spec-checks.md',
+  'docs/rules/**',
+  '.github/agent/shared-spec-checks.md',
   '.claude/skills/**',
 ];
 

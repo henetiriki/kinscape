@@ -89,7 +89,11 @@ describe('/refine evidence practices', () => {
 
     const text = read('evidence.md');
     const split = text.indexOf('## Refine round');
-    const facts = text.slice(text.indexOf('## Facts'), split);
+    // The Facts items live in a file that refresh.md reads too (plans/chores/C1314-rule-topic-files.md).
+    const facts = readFileSync(
+      join(process.cwd(), '.github/agent/shared-evidence.md'),
+      'utf8'
+    );
     const round = text.slice(split);
     const keys = [
       [facts, 'from its code source'],
@@ -102,7 +106,9 @@ describe('/refine evidence practices', () => {
       [round, '`.github/agent/refresh.md` › Plan run step 3'],
     ] as const;
 
-    expect(text.indexOf('## Facts')).toBeGreaterThan(-1);
+    expect(text.slice(text.indexOf('## Facts'), split)).toContain(
+      '[`shared-evidence.md`](../../../.github/agent/shared-evidence.md)'
+    );
     expect(split).toBeGreaterThan(text.indexOf('## Facts'));
     keys.forEach(([section, key], index) => {
       expect(item(section, index + 1)).toContain(key);
@@ -140,7 +146,7 @@ describe('/refine evidence practices', () => {
     );
   });
 
-  it('links refresh step 2 to the Facts section', () => {
+  it('links refresh step 2 to the shared Facts file', () => {
     const refresh = readFileSync(
       join(process.cwd(), '.github/agent/refresh.md'),
       'utf8'
@@ -148,7 +154,7 @@ describe('/refine evidence practices', () => {
     const step = item(refresh, 2);
 
     expect(step).toContain(
-      'the _Facts_ section of [evidence.md](../../.claude/skills/refine/evidence.md#facts)'
+      'Follow [`shared-evidence.md`](shared-evidence.md).'
     );
     expect(step).toContain('Not checked: needs a dry run');
   });

@@ -55,12 +55,12 @@ describe('patternFiles', () => {
 
   it('lists the files of another folder when given one', () => {
     const files = {
-      list: (dir: string) => (dir === 'docs/code-rules' ? ['scale.md'] : []),
+      list: (dir: string) => (dir === 'design/topics' ? ['map.md'] : []),
       read: () => frontmatter('  - server/**'),
     };
 
-    expect(patternFiles(files, 'docs/code-rules')).toEqual([
-      { globs: ['server/**'], path: 'docs/code-rules/scale.md' },
+    expect(patternFiles(files, 'design/topics')).toEqual([
+      { globs: ['server/**'], path: 'design/topics/map.md' },
     ]);
   });
 });
@@ -151,46 +151,6 @@ const expectIndexed = (doc: string, link: string, globs: string[]) => {
     Array.from(index?.matchAll(/`([^`]+)`/g) ?? [], ([, glob]) => glob)
   ).toEqual(globs);
 };
-// The sections of docs/code-rules.md that apply only to some paths: each loads as a rule through its
-// symlink .claude/rules/code-rules-<name>.md (plans/chores/C1147-code-rules-scoped.md).
-const CODE_RULE_FILES = patternFiles(FILES, 'docs/code-rules')
-  .sort((a, b) => a.path.localeCompare(b.path))
-  .map(file => ({
-    ...file,
-    link: `.claude/rules/code-rules-${posix.basename(file.path)}`,
-  }));
-
-describe('the code rule files of the repo', () => {
-  it('are the three path-scoped sections', () => {
-    expect(CODE_RULE_FILES.map(({ path }) => path)).toEqual([
-      'docs/code-rules/pattern-table.md',
-      'docs/code-rules/scale.md',
-      'docs/code-rules/test-quality.md',
-    ]);
-  });
-
-  it.each(CODE_RULE_FILES)(
-    '$path has a symlink in .claude/rules/ to it',
-    ({ link, path }) => {
-      expect(lstatSync(link).isSymbolicLink()).toBe(true);
-      expect(readlinkSync(link)).toBe(`../../${path}`);
-    }
-  );
-
-  it.each(CODE_RULE_FILES)(
-    '$path has its globs in the index of docs/code-rules.md',
-    ({ globs, path }) => {
-      expectIndexed('docs/code-rules.md', path.replace('docs/', ''), globs);
-    }
-  );
-
-  it.each(CODE_RULE_FILES)(
-    '$path has globs that each match a tracked file',
-    ({ globs }) => {
-      matchesTracked(globs);
-    }
-  );
-});
 
 describe('the design files of the repo', () => {
   const files = patternFiles(FILES, 'design/topics');
@@ -244,11 +204,9 @@ describe('the pattern files of the repo', () => {
     }
   );
 
-  it('and the code rule files have the only symlinks in .claude/rules/', () => {
-    const links = [
-      ...files.map(({ path }) => posix.basename(path)),
-      ...CODE_RULE_FILES.map(({ link }) => posix.basename(link)),
-    ];
+  // Only docs/patterns/ is path-scoped; every other rule file loads whole (plans/chores/C1314-rule-topic-files.md).
+  it('have the only symlinks in .claude/rules/', () => {
+    const links = files.map(({ path }) => posix.basename(path));
 
     expect(
       readdirSync('.claude/rules').filter(name => !links.includes(name))

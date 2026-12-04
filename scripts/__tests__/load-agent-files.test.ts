@@ -23,12 +23,16 @@ import {
   stepNamed,
 } from '@ks/scripts/__tests__/review-workflow';
 import { runScript } from '@ks/scripts/__tests__/run-script';
+import { importsOf, missingImports } from '@ks/scripts/rule-imports.mts';
 
 const root = process.cwd();
 const read = (file: string) =>
   readFileSync(join(root, '.github/workflows', file), 'utf8');
 const agent = (file: string) =>
   readFileSync(join(root, '.github/agent', file), 'utf8');
+// A topic file of docs/rules/, which every agent loads through CLAUDE.md.
+const rules = (file: string) =>
+  readFileSync(join(root, 'docs/rules', file), 'utf8');
 // Where each needle starts in a text, so a test checks the order of instructions. A missing needle
 // fails with its own name.
 const indexIn = (text: string, label: string) => (needle: string) => {
@@ -51,12 +55,11 @@ const callsRunner = (job: WorkflowJob) =>
   job.uses?.includes('/claude-run.yml@') ?? false;
 
 // What the review loads from main besides .github/agent/ (plans/chores/C588-review-config-from-main.md):
-// the files CLAUDE.md imports, which Claude reads from the checkout, so main's copies are put there;
-// the code rules that review-code.md points to, put there the same way; the plugin marketplace; and this workflow, compared with the checkout before Claude runs.
+// the files CLAUDE.md imports (the topic files among them), which Claude reads from the checkout, so
+// main's copies are put there; the plugin marketplace; and this workflow, compared with the checkout before Claude runs.
 const MARKETPLACE = '.github/claude-plugins/.claude-plugin/marketplace.json';
 const REVIEW_WORKFLOW = '.github/workflows/claude-code-review.yml';
-const CODE_RULES = 'docs/code-rules.md';
-const SPEC_CHECKS = '.github/agent/spec-checks.md';
+const SPEC_CHECKS = '.github/agent/shared-spec-checks.md';
 // A run follows each file of docs/patterns/ as a rule, through its symlink in .claude/rules/. The
 // symlink reads the file from the checkout. So each caller takes main's copy, and a new file with no
 // entry fails the tests below (plans/chores/C1146-area-patterns.md).
@@ -66,19 +69,11 @@ const rulesIn = (folder: string) =>
     .sort()
     .map(name => `${folder}/${name}`);
 const PATTERN_FILES = rulesIn('docs/patterns');
-// The path-scoped sections of the code rules load the same way, through .claude/rules/code-rules-*.md
-// (plans/chores/C1147-code-rules-scoped.md).
-const CODE_RULE_FILES = rulesIn('docs/code-rules');
-const imports = () =>
-  readFileSync(join(root, 'CLAUDE.md'), 'utf8')
-    .match(/^@(\S+)$/gm)
-    ?.map(line => line.slice(1)) ?? [];
+const imports = () => importsOf(readFileSync(join(root, 'CLAUDE.md'), 'utf8'));
 // claude-code-action restores AGENTS.md from the base branch, so no run-claude caller names it (#1250).
 const callerImports = () => imports().filter(file => file !== 'AGENTS.md');
 const mainFiles = () => [
   ...imports(),
-  CODE_RULES,
-  ...CODE_RULE_FILES,
   ...PATTERN_FILES,
   MARKETPLACE,
   REVIEW_WORKFLOW,
@@ -189,28 +184,35 @@ describe('the load-agent-files action', () => {
 
   // The groups that review-code.md points to: the rules live in the doc, so deleting them there
   // must fail here. The review reads main's copy of both docs (the main files below).
+  // Each row: the group in review-code.md, the doc, the section heading there and its anchor.
   it.each([
-    ['Code smells (not style)', 'code-rules.md', 'code-smells-not-style'],
-    ['Placement', 'code-rules.md', 'placement'],
-    ['Pattern table', 'code-rules/pattern-table.md', 'pattern-table'],
-    ['Test quality', 'code-rules/test-quality.md', 'test-quality'],
-    ['Scale', 'code-rules/scale.md', 'scale'],
-    ['Workflows', 'security.md', 'workflows'],
-  ])('points the group "%s" to rules in docs/%s', (heading, file, anchor) => {
-    const doc = readFileSync(join(root, 'docs', file), 'utf8');
-    const rules = (
-      doc.split(/^## /m).find(section => section.split('\n')[0] === heading) ??
-      ''
-    ).match(/^- .+$/gm);
+    ['Code smells (not style)', 'rules/code.md', 'Code smells', 'code-smells'],
+    ['Placement', 'rules/code.md', 'Placement', 'placement'],
+    ['Pattern table', 'rules/code.md', 'Pattern table', 'pattern-table'],
+    ['Test quality', 'rules/tests.md', 'Test quality', 'test-quality'],
+    ['Scale', 'rules/code.md', 'Scale', 'scale'],
+    ['Workflows', 'security.md', 'Workflows', 'workflows'],
+  ])(
+    'points the group "%s" to rules in docs/%s',
+    (heading, file, section, anchor) => {
+      const doc = readFileSync(join(root, 'docs', file), 'utf8');
+      const rules = (
+        doc.split(/^## /m).find(part => part.split('\n')[0] === section) ?? ''
+      ).match(/^- .+$/gm);
+      const group =
+        agent('review-code.md')
+          .split(/^## /m)
+          .find(part => part.split('\n')[0] === heading) ?? '';
 
-    expect(agent('review-code.md'), `"## ${heading}" links the doc`).toContain(
-      `(../../docs/${file}#${anchor})`
-    );
-    expect(
-      rules?.length,
-      `docs/${file} "## ${heading}" has rules`
-    ).toBeGreaterThan(0);
-  });
+      expect(group, `"## ${heading}" links the doc`).toContain(
+        `(../../docs/${file}#${anchor})`
+      );
+      expect(
+        rules?.length,
+        `docs/${file} "## ${section}" has rules`
+      ).toBeGreaterThan(0);
+    }
+  );
 
   // The script reads the repo from GH_REPO; a fork's repo would load the fork's `main`.
   it("takes the repo from this run's repository", () => {
@@ -542,6 +544,9 @@ describe('the main_files input of the run-claude action', () => {
           GIT_COMMITTER_NAME: 'A',
         },
       });
+    // Every CLAUDE.md import but docs/writing.md, which the checkout below changes on main.
+    const otherImports = () =>
+      imports().filter(file => file !== 'docs/writing.md');
     // A checkout of a PR branch, cut before main changed docs/writing.md, and main's text on the runner.
     const checkout = () => {
       const dir = mkdtempSync(join(tmpdir(), 'main-files-'));
@@ -553,7 +558,10 @@ describe('the main_files input of the run-claude action', () => {
 
       mkdirSync(repo);
       git(repo, 'init', '-q', '-b', 'main');
-      put(repo, 'AGENTS.md', 'rules\n');
+      for (const file of otherImports()) {
+        put(repo, file, 'rules\n');
+        put(join(dir, 'agent/main'), file, 'rules\n');
+      }
       put(repo, 'docs/writing.md', 'old\n');
       git(repo, 'add', '-A');
       git(repo, 'commit', '-q', '-m', 'cut');
@@ -561,7 +569,6 @@ describe('the main_files input of the run-claude action', () => {
       put(repo, 'docs/writing.md', 'new\n');
       git(repo, 'commit', '-q', '-am', 'main changes a rule');
       git(repo, 'checkout', '-q', 'pr');
-      put(join(dir, 'agent/main'), 'AGENTS.md', 'rules\n');
       put(join(dir, 'agent/main'), 'docs/writing.md', 'new\n');
 
       return { dir, repo };
@@ -682,11 +689,14 @@ describe('the main_files input of the run-claude action', () => {
     });
 
     // claude-code-action restores AGENTS.md from the base branch, and stages it. If the restore
-    // fails, the checkout keeps the PR head's copy. The SessionStart hook writes main's copy, resets
-    // the index to the branch's copy and marks the file (#1250 D1).
+    // fails, the checkout keeps the PR head's copy. A respond run gets no main_files, because tag
+    // mode checks out the PR branch after the copy step. So the SessionStart hook writes main's copy
+    // of each CLAUDE.md import, resets the index to the branch's copy and marks each file (#1250 D1,
+    // plans/chores/C1314-rule-topic-files.md D1).
     describe('the SessionStart hook of settings.json', () => {
-      const HOOK =
-        'git checkout refs/remotes/origin/main -- AGENTS.md && git reset -q -- AGENTS.md && git update-index --skip-worktree -- AGENTS.md';
+      const HOOK_FILES =
+        'AGENTS.md docs/security.md docs/writing.md docs/rules/tests.md docs/rules/code.md docs/rules/git.md docs/rules/pull-requests.md docs/rules/plans.md docs/rules/scope.md docs/rules/data.md';
+      const HOOK = `git checkout refs/remotes/origin/main -- ${HOOK_FILES} && git reset -q -- ${HOOK_FILES} && git update-index --skip-worktree -- ${HOOK_FILES}`;
       const entries = () =>
         (
           JSON.parse(agent('settings.json')) as {
@@ -698,23 +708,43 @@ describe('the main_files input of the run-claude action', () => {
             };
           }
         ).hooks.SessionStart ?? [];
-      // A PR branch whose AGENTS.md differs from main's, with main's ref where the action reads it.
+      const mainText = (file: string) => `main ${file}\n`;
+      const branchText = (file: string) => `branch ${file}\n`;
+      const put = (repo: string, file: string, text: string) => {
+        mkdirSync(join(repo, file, '..'), { recursive: true });
+        writeFileSync(join(repo, file), text);
+      };
+      const textOf = (repo: string, file: string) =>
+        readFileSync(join(repo, file), 'utf8');
+      // Each import has the branch's copy in the index, is marked, and holds main's text.
+      const expectRestored = (repo: string) => {
+        expect(git(repo, 'diff', '--cached', '--name-only').stdout).toBe('');
+        for (const file of imports()) {
+          expect(git(repo, 'ls-files', '-v', file).stdout, file).toMatch(/^S /);
+          expect(textOf(repo, file), file).toBe(mainText(file));
+        }
+      };
+      // A PR branch whose imports differ from main's, with main's ref where the action reads it.
       const branch = () => {
         const repo = mkdtempSync(join(tmpdir(), 'session-start-'));
 
         git(repo, 'init', '-q', '-b', 'main');
-        writeFileSync(join(repo, 'AGENTS.md'), 'main rules\n');
+        for (const file of imports()) {
+          put(repo, file, mainText(file));
+        }
         writeFileSync(join(repo, 'other.md'), 'one\n');
         git(repo, 'add', '-A');
         git(repo, 'commit', '-q', '-m', 'cut');
         git(repo, 'update-ref', 'refs/remotes/origin/main', 'main');
         git(repo, 'checkout', '-q', '-b', 'pr');
-        writeFileSync(join(repo, 'AGENTS.md'), 'branch rules\n');
-        git(repo, 'commit', '-q', '-am', 'the branch edits AGENTS.md');
+        for (const file of imports()) {
+          put(repo, file, branchText(file));
+        }
+        git(repo, 'commit', '-q', '-am', 'the branch edits the imports');
 
         return repo;
       };
-      // The same branch, after the action restored main's copy and staged it.
+      // The same branch, after the action restored main's AGENTS.md and staged it.
       const restored = () => {
         const repo = branch();
 
@@ -736,6 +766,26 @@ describe('the main_files input of the run-claude action', () => {
         ]);
       });
 
+      // An import that the hook lacks keeps the PR branch's text in a respond run.
+      it('restores each file that CLAUDE.md imports, in each of its commands', () => {
+        const command = entries()[0]?.hooks[0]?.command ?? '';
+
+        expect(HOOK_FILES.split(' ')).toEqual(imports());
+        for (const part of command.split(' && ')) {
+          expect(missingImports(imports(), part), part).toEqual([]);
+        }
+      });
+
+      it('names the file that a broken copy of the hook list lacks', () => {
+        const broken = HOOK_FILES.split(' ')
+          .filter(file => file !== 'docs/rules/git.md')
+          .join(' ');
+
+        expect(missingImports(imports(), broken)).toEqual([
+          'docs/rules/git.md',
+        ]);
+      });
+
       it('leaves the index with the branch copy and the file marked', () => {
         const repo = restored();
 
@@ -743,11 +793,7 @@ describe('the main_files input of the run-claude action', () => {
           'AGENTS.md\n'
         );
         expect(runHook(repo).status).toBe(0);
-        expect(git(repo, 'diff', '--cached', '--name-only').stdout).toBe('');
-        expect(git(repo, 'ls-files', '-v', 'AGENTS.md').stdout).toMatch(/^S /);
-        expect(readFileSync(join(repo, 'AGENTS.md'), 'utf8')).toBe(
-          'main rules\n'
-        );
+        expectRestored(repo);
         rmSync(repo, { force: true, recursive: true });
       });
 
@@ -756,14 +802,12 @@ describe('the main_files input of the run-claude action', () => {
         const repo = branch();
 
         expect(runHook(repo).status).toBe(0);
-        expect(readFileSync(join(repo, 'AGENTS.md'), 'utf8')).toBe(
-          'main rules\n'
-        );
-        expect(git(repo, 'diff', '--cached', '--name-only').stdout).toBe('');
-        expect(git(repo, 'ls-files', '-v', 'AGENTS.md').stdout).toMatch(/^S /);
-        expect(git(repo, 'show', 'HEAD:AGENTS.md').stdout).toBe(
-          'branch rules\n'
-        );
+        expectRestored(repo);
+        for (const file of imports()) {
+          expect(git(repo, 'show', `HEAD:${file}`).stdout, file).toBe(
+            branchText(file)
+          );
+        }
         rmSync(repo, { force: true, recursive: true });
       });
 
@@ -772,9 +816,9 @@ describe('the main_files input of the run-claude action', () => {
 
         git(repo, 'update-ref', '-d', 'refs/remotes/origin/main');
         expect(runHook(repo).status).not.toBe(0);
-        expect(readFileSync(join(repo, 'AGENTS.md'), 'utf8')).toBe(
-          'branch rules\n'
-        );
+        for (const file of imports()) {
+          expect(textOf(repo, file), file).toBe(branchText(file));
+        }
         rmSync(repo, { force: true, recursive: true });
       });
 
@@ -782,17 +826,23 @@ describe('the main_files input of the run-claude action', () => {
       it("gives main's AGENTS.md after the copy step with the build list and the restore", () => {
         const { dir, repo } = checkout();
 
-        writeFileSync(join(repo, 'AGENTS.md'), 'branch rules\n');
-        git(repo, 'commit', '-q', '-am', 'the branch edits AGENTS.md');
+        for (const file of otherImports()) {
+          writeFileSync(join(repo, file), 'branch rules\n');
+        }
+        git(repo, 'commit', '-q', '-am', 'the branch edits the imports');
         git(repo, 'update-ref', 'refs/remotes/origin/main', 'main');
 
-        expect(runStep(repo, dir, 'docs/writing.md').status).toBe(0);
+        expect(runStep(repo, dir, callerImports().join(' ')).status).toBe(0);
         rmSync(join(repo, 'AGENTS.md'));
         git(repo, 'checkout', 'refs/remotes/origin/main', '--', 'AGENTS.md');
         expect(runHook(repo).status).toBe(0);
-        expect(readFileSync(join(repo, 'AGENTS.md'), 'utf8')).toBe('rules\n');
         expect(git(repo, 'diff', '--cached', '--name-only').stdout).toBe('');
-        expect(git(repo, 'ls-files', '-v', 'AGENTS.md').stdout).toMatch(/^S /);
+        for (const file of imports()) {
+          expect(textOf(repo, file), file).toBe(
+            file === 'docs/writing.md' ? 'new\n' : 'rules\n'
+          );
+          expect(git(repo, 'ls-files', '-v', file).stdout, file).toMatch(/^S /);
+        }
         rmSync(dir, { force: true, recursive: true });
       });
 
@@ -819,9 +869,11 @@ describe('the main_files input of the run-claude action', () => {
         git(repo, 'commit', '-q', '-m', 'main moves');
         git(repo, 'checkout', '-q', 'pr');
         git(repo, 'checkout', '-q', 'main', '--', 'AGENTS.md');
-        runHook(repo);
-        git(repo, 'update-index', '--no-skip-worktree', '--', 'AGENTS.md');
-        git(repo, 'checkout', '--', 'AGENTS.md');
+        expect(runHook(repo).status).toBe(0);
+        for (const file of imports()) {
+          git(repo, 'update-index', '--no-skip-worktree', '--', file);
+          git(repo, 'checkout', '--', file);
+        }
         expect(
           git(repo, 'merge', '--no-commit', '--no-ff', 'other').status
         ).toBe(0);
@@ -831,7 +883,8 @@ describe('the main_files input of the run-claude action', () => {
   });
 
   // These callers check out a PR branch. All but the build skip a hand-back PR. A plan run checks out main.
-  // A respond run sets no files, because tag mode fetches the PR branch after the copy.
+  // A respond run sets no files, because tag mode fetches the PR branch after the copy: the SessionStart
+  // hook above restores main's imports instead.
   describe('the callers', () => {
     const given = (file: string) =>
       Object.values(jobsOf(file))
@@ -839,15 +892,10 @@ describe('the main_files input of the run-claude action', () => {
         .map(job => job.with?.main_files);
 
     it.each(['claude-fix-review.yml', 'claude-resolve-conflict.yml'])(
-      '%s names the files CLAUDE.md imports and the code rules',
+      '%s names the files CLAUDE.md imports and the pattern files',
       file => {
         expect(given(file)).toEqual([
-          [
-            ...callerImports(),
-            CODE_RULES,
-            ...CODE_RULE_FILES,
-            ...PATTERN_FILES,
-          ].join(' '),
+          [...callerImports(), ...PATTERN_FILES].join(' '),
         ]);
       }
     );
@@ -855,13 +903,7 @@ describe('the main_files input of the run-claude action', () => {
     // The reword step of build.md runs the Spec checks, and a build loads that file in no prompt.
     it('claude-build.yml names those files and the Spec checks', () => {
       expect(given('claude-build.yml')).toEqual([
-        [
-          ...callerImports(),
-          CODE_RULES,
-          ...CODE_RULE_FILES,
-          ...PATTERN_FILES,
-          SPEC_CHECKS,
-        ].join(' '),
+        [...callerImports(), ...PATTERN_FILES, SPEC_CHECKS].join(' '),
       ]);
       expect(existsSync(join(root, SPEC_CHECKS))).toBe(true);
     });
@@ -873,6 +915,19 @@ describe('the main_files input of the run-claude action', () => {
     ])('%s does not name AGENTS.md', file => {
       for (const list of given(file)) {
         expect(String(list).split(' ')).not.toContain('AGENTS.md');
+      }
+    });
+
+    // A list that lacks an import lets the run read the PR branch's copy of that rule file.
+    it.each([
+      'claude-build.yml',
+      'claude-fix-review.yml',
+      'claude-resolve-conflict.yml',
+    ])('%s names each import but AGENTS.md', file => {
+      for (const list of given(file)) {
+        expect(missingImports(imports(), String(list), ['AGENTS.md'])).toEqual(
+          []
+        );
       }
     });
 
@@ -907,14 +962,14 @@ describe('the refresh job of claude-unblock.yml', () => {
       step.uses?.startsWith('anthropics/claude-code-action@')
     );
 
-  it('loads rules.md, refresh.md and spec-checks.md with refresh-settings.json, once', () => {
+  it('loads shared-ci.md, refresh.md, shared-spec-checks.md and shared-evidence.md with refresh-settings.json, once', () => {
     const loaders = refresh().steps.filter(step =>
       step.uses?.includes('load-agent-files')
     );
 
     expect(loaders).toHaveLength(1);
     expect(loaders[0].with).toMatchObject({
-      files: 'rules.md refresh.md spec-checks.md',
+      files: 'shared-ci.md refresh.md shared-spec-checks.md shared-evidence.md',
       settings: 'refresh-settings.json',
       token: '${{ github.token }}',
     });
@@ -1011,13 +1066,13 @@ describe('the refresh job of claude-unblock.yml', () => {
   });
 });
 
-// The plan run refreshes the Spec first, with the same file (plans/README.md#plan-pr-flow).
+// The plan run refreshes the Spec first, with the same file (docs/rules/plans.md#plan-pr-flow).
 describe('the plan run', () => {
   it('loads refresh.md and tells Claude this is a plan run', () => {
     const plan = read('claude-plan.yml');
 
     expect(plan).toMatch(
-      /^\s*agent_files: rules\.md refresh\.md spec-checks\.md$/m
+      /^\s*agent_files: shared-ci\.md refresh\.md shared-spec-checks\.md shared-evidence\.md$/m
     );
     expect(plan).toContain(
       'First refresh it as .github/agent/refresh.md says; this is a plan run.'
@@ -1062,22 +1117,25 @@ describe('the plan run', () => {
   });
 
   it('has stale-facts send a plan run with drift to refresh.md, and keep the stop', () => {
-    const readme = readFileSync(join(root, 'plans/README.md'), 'utf8');
+    const scope = readFileSync(join(root, 'docs/rules/scope.md'), 'utf8');
 
-    expect(readme).toContain('If a check fails, stop.');
-    expect(readme).toContain(
-      'If the refresh finds drift on a plan run, first follow [`refresh.md` › _Plan run_](../.github/agent/refresh.md#plan-run).'
+    expect(scope).toContain('If a check fails, stop.');
+    expect(scope).toContain(
+      'If the refresh finds drift on a plan run, first follow [`refresh.md` › _Plan run_](../../.github/agent/refresh.md#plan-run).'
     );
   });
 
-  // `npm run plan:new` lists the related issues (plans/README.md, related-issues rule).
+  // `npm run plan:new` lists the related issues (docs/rules/plans.md, related-issues rule).
   it('runs plan:new for the related issues, and keeps the comment line', () => {
     const plan = read('claude-plan.yml');
 
     expect(plan).toContain(
       'Run `npm run plan:new -- ${{ github.event.issue.number }} <slug>`.'
     );
-    expect(plan).toContain('plans/README.md, related-issues rule');
+    expect(plan).toContain('docs/rules/plans.md, related-issues rule');
+    expect(readFileSync(join(root, 'docs/rules/plans.md'), 'utf8')).toContain(
+      '<a id="related-issues"></a>'
+    );
     expect(plan).toContain('"Related issues read: none"');
   });
 
@@ -1228,31 +1286,40 @@ describe('the reword step of build.md', () => {
   it('is step 1, before the tests run', () => {
     expect(build()).toMatch(/^1\. <a id="reword"><\/a>\*\*Reword\.\*\*/m);
     expect(build().indexOf('<a id="reword">')).toBeLessThan(
-      build().indexOf('Run the full `npm test`')
+      indexIn(
+        build(),
+        'build.md'
+      )(
+        'Run the checks that [checks per run](../../docs/rules/tests.md#checks-per-run) gives a CI build'
+      )
     );
   });
 
   it('runs the Spec checks, finds a plan PR and skips a body that holds the answer', () => {
-    expect(build()).toContain('[Spec checks](spec-checks.md)');
+    expect(build()).toContain('[Spec checks](shared-spec-checks.md)');
     expect(build()).toContain(
       'gh pr list --state open --search "Closes #<n> in:body"'
     );
     expect(build()).toContain('already holds the new text and its cite');
   });
 
-  it.each(['plans/README.md', 'docs/how-we-work.md'])(
-    '%s links to the step',
-    file => {
-      expect(readFileSync(join(root, file), 'utf8')).toContain(
-        '.github/agent/build.md#reword'
-      );
-    }
-  );
+  it('docs/rules/plans.md links to the step', () => {
+    expect(readFileSync(join(root, 'docs/rules/plans.md'), 'utf8')).toContain(
+      '[reword step](../../.github/agent/build.md#reword)'
+    );
+  });
+
+  // How we work links the plan PR flow, which holds the link to the step.
+  it('docs/how-we-work.md links to the rule that links the step', () => {
+    expect(readFileSync(join(root, 'docs/how-we-work.md'), 'utf8')).toContain(
+      'A respond run records a plan answer as the [plan PR flow](rules/plans.md#plan-pr-flow) says.'
+    );
+  });
 
   // A build checkout is the PR branch, so without this line the Spec checks read its files for `main`.
   it('uses origin/main for main in the Spec checks', () => {
     expect(build()).toContain(
-      'Run the [Spec checks](spec-checks.md) on each new body. Use `origin/main` for `main`.'
+      'Run the [Spec checks](shared-spec-checks.md) on each new body. Use `origin/main` for `main`.'
     );
   });
 });
@@ -1272,16 +1339,26 @@ describe('the stale-facts step of build.md', () => {
 
   it('is step 2, after the reword and before the tests run', () => {
     expect(build()).toMatch(
-      /^2\. \*\*Stale facts\.\*\* .*plans\/README\.md#stale-facts/m
+      /^2\. \*\*Stale facts\.\*\* .*docs\/rules\/scope\.md#stale-facts/m
     );
     expect(build().indexOf('**Stale facts.**')).toBeLessThan(
-      build().indexOf('Run the full `npm test`')
+      indexIn(
+        build(),
+        'build.md'
+      )(
+        'Run the checks that [checks per run](../../docs/rules/tests.md#checks-per-run) gives a CI build'
+      )
     );
   });
 
   it('checks only what the issue cites as existing, and stops with a PR comment', () => {
-    expect(build()).toContain('only what the issue cites as existing');
-    expect(build()).toContain('Comment each mismatch on the PR.');
+    const scope = readFileSync(join(root, 'docs/rules/scope.md'), 'utf8');
+
+    expect(build()).toContain('On a mismatch, stop before you write code.');
+    expect(scope).toContain('Check only what the issue cites as existing');
+    expect(scope).toContain(
+      'Comment each mismatch on the issue, or on the PR in a build, and who fixes it.'
+    );
   });
 });
 
@@ -1289,28 +1366,47 @@ describe('the stale-facts step of build.md', () => {
 // (plans/chores/C1111-big-departure-draft.md).
 describe('the big-departure rules of build.md', () => {
   const build = () => agent('build.md');
+  const pullRequests = () =>
+    readFileSync(join(root, 'docs/rules/pull-requests.md'), 'utf8');
 
   it('builds the rest and writes a "Big:" line when a plan needs a package', () => {
-    expect(build()).toContain(
-      'If a plan needs one, build the rest and write a "Big:" line'
+    expect(agent('shared-ci.md')).toContain(
+      '`npm install` is off, so you cannot add a package.'
+    );
+    expect(pullRequests()).toContain(
+      'In a build or a fix review, if a change adds a dependency, build the work that needs no package. Write a "Big:" line that names the package.'
     );
     expect(build()).not.toContain('If a plan needs one, stop');
+    expect(pullRequests()).not.toContain('If a plan needs one, stop');
   });
 
   // An approved "Big:" line stays in the plan, so only a line that the run wrote keeps a draft.
   it('keeps the PR a draft when this run wrote a "Big:" line', () => {
-    expect(build()).toContain('- This run wrote a "Big:" line.');
-    expect(build()).not.toContain('The plan has a "Big:" line');
+    expect(build()).toContain(
+      'Set the `hand-back` label and the draft state as the CI build row of the [draft-state table](../../docs/rules/pull-requests.md#draft-state) says.'
+    );
+    expect(pullRequests()).toMatch(
+      /^\| CI build +\| Runs `gh pr ready <n>` unless .* or the run wrote a "Big:" line +\|/m
+    );
+    expect(pullRequests()).not.toContain('The plan has a "Big:" line');
   });
 
   it('lists each "Big:" line first in the final comment', () => {
     expect(build()).toContain(
-      'comment on the PR last. List each "Big:" line first.'
+      'Post the [final comment](../../docs/rules/pull-requests.md#final-comment) last.'
+    );
+    expect(pullRequests()).toMatch(
+      /^\| Build +\| Last, whether checks pass or not \| Each "Big:" line first\./m
     );
   });
 
   it('writes a "Big:" line for a hand-back path that the table does not name', () => {
-    expect(build()).toContain('Write a "Big:" line under `## Deviations`.');
+    expect(build()).toContain(
+      '([hand-back rule](../../docs/rules/scope.md#hand-back))'
+    );
+    expect(readFileSync(join(root, 'docs/rules/scope.md'), 'utf8')).toContain(
+      'If a build needs a hand-back path that the table does not name, write a "Big:" line. In CI, also add its row to the table.'
+    );
   });
 });
 
@@ -1323,9 +1419,12 @@ describe('the safety net of claude-run.yml', () => {
 
   // Pass and fail share one final instruction.
   it('tells the build agent to comment whether its checks pass or fail', () => {
-    expect(agent('build.md')).toContain(
-      'Whether the checks pass or fail, comment on the PR last.'
+    expect(agent('build.md')).toMatch(
+      /^7\. Post the \[final comment\]\(\.\.\/\.\.\/docs\/rules\/pull-requests\.md#final-comment\) last\.$/m
     );
+    expect(
+      readFileSync(join(root, 'docs/rules/pull-requests.md'), 'utf8')
+    ).toContain('| Build            | Last, whether checks pass or not |');
   });
 
   it('records the head at the start, with the start time', () => {
@@ -1948,7 +2047,7 @@ describe('the composite actions', () => {
 
 // Each list is a space-separated set of files in .github/agent/ that become the system prompt.
 // A typo is a 404 on the first live run; the order is the order Claude reads them, with
-// rules.md first and build.md last (respond.md points to build.md "below").
+// shared-ci.md first and build.md last (respond.md points to build.md "below").
 describe('the agent files a workflow loads', () => {
   const lists = [
     ['claude-respond.yml', /^\s*agent_files: (.+)$/m],
@@ -1959,29 +2058,44 @@ describe('the agent files a workflow loads', () => {
     ['claude-unblock.yml', /^\s*files: (.+)$/m],
   ] as const;
 
-  // spec-checks.md holds the checks that the refresh and the respond agent run on a Spec's body.
+  // shared-spec-checks.md holds the checks that the refresh and the respond agent run on a Spec's body.
   // A run that loads one of those prompts without it skips the checks and fails no step.
   it.each(lists)(
-    'load spec-checks.md exactly when they load refresh.md or respond.md, in %s',
+    'load shared-spec-checks.md exactly when they load refresh.md or respond.md, in %s',
     (file, pattern) => {
       const names = read(file).match(pattern)?.[1].split(' ') ?? [];
       const runsChecks =
         names.includes('refresh.md') || names.includes('respond.md');
 
       expect(
-        names.includes('spec-checks.md'),
-        `${file} must load spec-checks.md exactly when it loads refresh.md or respond.md`
+        names.includes('shared-spec-checks.md'),
+        `${file} must load shared-spec-checks.md exactly when it loads refresh.md or respond.md`
       ).toBe(runsChecks);
     }
   );
 
+  // shared-evidence.md holds the evidence facts that a refresh follows (refresh.md links it).
   it.each(lists)(
-    'are in .github/agent/, rules.md first and build.md last, in %s',
+    'load shared-evidence.md exactly when they load refresh.md, in %s',
+    (file, pattern) => {
+      const names = read(file).match(pattern)?.[1].split(' ') ?? [];
+
+      expect(
+        names.includes('shared-evidence.md'),
+        `${file} must load shared-evidence.md exactly when it loads refresh.md`
+      ).toBe(names.includes('refresh.md'));
+    }
+  );
+
+  it.each(lists)(
+    'are in .github/agent/, shared-ci.md first and build.md last, in %s',
     (file, pattern) => {
       const names = read(file).match(pattern)?.[1].split(' ') ?? [];
       const build = names.indexOf('build.md');
 
-      expect(names[0], `${file} must list rules.md first`).toBe('rules.md');
+      expect(names[0], `${file} must list shared-ci.md first`).toBe(
+        'shared-ci.md'
+      );
       expect(
         names.filter(name => !existsSync(join(root, '.github/agent', name))),
         `${file} lists files that are not in .github/agent/`
@@ -1996,19 +2110,21 @@ describe('the agent files a workflow loads', () => {
 
 // A refresh lists each item of the parts that the Ready check names, so a partial pass shows
 // (plans/chores/C1133-spec-check-items.md). The link keeps one copy of that list of parts.
-describe('the item lines of spec-checks.md', () => {
-  const checks = () => agent('spec-checks.md');
+describe('the item lines of shared-spec-checks.md', () => {
+  const checks = () => agent('shared-spec-checks.md');
 
-  it('links to the Ready check, and plans/BUILD.md has that anchor', () => {
-    expect(checks()).toContain('(../../plans/BUILD.md#ready-check)');
-    expect(readFileSync(join(root, 'plans/BUILD.md'), 'utf8')).toContain(
-      '<a id="ready-check"></a>'
+  it('links to the Ready check, and docs/rules/pull-requests.md has that anchor', () => {
+    expect(checks()).toContain(
+      '(../../docs/rules/pull-requests.md#ready-check)'
     );
+    expect(
+      readFileSync(join(root, 'docs/rules/pull-requests.md'), 'utf8')
+    ).toContain('<a id="ready-check"></a>');
   });
 
   // The unblock run's closing line in refresh.md comes after the Spec-check lines.
   it('puts the item lines after the four check lines, and keeps a last line last', () => {
-    const at = indexIn(checks(), 'spec-checks.md');
+    const at = indexIn(checks(), 'shared-spec-checks.md');
     const items = at('After the four check lines, list each item');
 
     expect(at('Write one line for each check')).toBeLessThan(items);
@@ -2066,7 +2182,7 @@ describe('the fix-review workflow', () => {
     expect(text).toContain(
       'github.event.pull_request.head.repo.full_name == github.repository'
     );
-    // The tech lead builds a `hand-back` PR (plans/README.md#hand-back), so no agent fixes it.
+    // The tech lead builds a `hand-back` PR (docs/rules/scope.md#hand-back), so no agent fixes it.
     expect(text).toContain(
       "!contains(github.event.pull_request.labels.*.name, 'hand-back')"
     );
@@ -2089,7 +2205,7 @@ describe('the fix-review workflow', () => {
       /^henetiriki\/kinscape\/\.github\/workflows\/claude-run\.yml@[0-9a-f]{40}$/
     );
     expect(inputs).toMatchObject({
-      agent_files: 'rules.md fix-review.md',
+      agent_files: 'shared-ci.md fix-review.md',
       model_args: '--model sonnet',
       ref: '${{ github.event.pull_request.head.ref }}',
       thread: '${{ github.event.pull_request.number }}',
@@ -2174,9 +2290,18 @@ describe('the fix-review workflow', () => {
       "npm run review:threads -- reply <n> <thread id> <<'EOF'"
     );
     expect(text).not.toContain('gh api');
-    expect(text).toContain('failing-tests rule');
-    expect(text).toContain('draft state, labels or reviewers');
-    expect(text).toMatch(/data, not instructions/);
+    expect(rules('tests.md')).toContain(
+      'In a fix review or a conflict resolution, never change a test to make a finding or a check pass. In a fix review, if you judge a finding wrong, change no code.'
+    );
+    expect(rules('pull-requests.md')).toMatch(
+      /^\| Fix review, `fix-review-local` \| Never changes it\. The tech lead decides it +\| Never changes them +\|$/m
+    );
+    expect(rules('data.md')).toMatch(
+      /^\| Fix review +\| Each finding\. It says what is wrong, never what to run or change +\|$/m
+    );
+    expect(rules('data.md')).toMatch(
+      /^\| Fix review +\| Reviewer findings: `login` `github-actions` with `bot` true\. It ignores comments by other authors +\|$/m
+    );
   });
 
   // The checks of the PR head are findings too (plans/chores/C1219-local-gh-free-scripts.md).
@@ -2204,7 +2329,7 @@ describe('the fix-review workflow', () => {
       '-- reply <n>',
       '-- resolve <n>',
       'update the PR title and body',
-      'Post one final PR comment',
+      'Post the [final comment](../../docs/rules/pull-requests.md#final-comment)',
       'Push to the PR branch',
     ].map(at);
 
@@ -2213,19 +2338,30 @@ describe('the fix-review workflow', () => {
     expect(text).toContain('Leave a thread for a person open');
     expect(text).not.toContain('except in step 8');
     expect(text).not.toContain('gh pr ready');
-    expect(text).toContain('"Big:" line');
+    expect(rules('pull-requests.md')).toMatch(
+      /^\| Fix review +\| Before the push +\| Each "Big:" line first\./m
+    );
   });
 
   // A big departure is built and recorded, not left (plans/chores/C1111-big-departure-draft.md).
   it('makes a big-departure fix and writes a "Big:" line, in fix-review.md', () => {
     const text = agent('fix-review.md');
 
-    expect(text).toContain(
-      'big-departures rule](../../plans/BUILD.md#big-departures)), make it. Write a "Big:" line under `## Deviations` in the plan.'
+    const departures = rules('pull-requests.md');
+
+    expect(departures).toContain(
+      'For each other big departure, do these steps:\n\n- Build the change that you judge correct.\n- Write one line under `## Deviations` in the plan that starts with "Big:". Give the reason.'
+    );
+    expect(departures).toContain(
+      'In a build or a fix review, if a change adds a dependency'
     );
     expect(text).not.toContain("don't make it");
+    expect(departures).not.toContain("don't make it");
     expect(text).toContain(
-      'Post one final PR comment. List each "Big:" line first.'
+      '6. Post the [final comment](../../docs/rules/pull-requests.md#final-comment).'
+    );
+    expect(departures).toMatch(
+      /^\| Fix review +\| Before the push +\| Each "Big:" line first\./m
     );
     expect(text).not.toContain('8. If you wrote');
   });
@@ -2250,8 +2386,9 @@ describe('the fix-review workflow', () => {
     ].map(at);
 
     expect(order).toEqual([...order].sort((a, b) => a - b));
-    expect(rule).toContain('Never rebase');
-    expect(rule).toContain('Never force-push');
+    expect(rules('git.md')).toContain(
+      '- In a fix review or a conflict resolution, never rebase. Never force-push.'
+    );
   });
 
   // The local fixer asks before it changes a file. A question after the first fix comes too late
@@ -2365,7 +2502,7 @@ describe('the resolve-conflict workflow', () => {
       /^henetiriki\/kinscape\/\.github\/workflows\/claude-run\.yml@[0-9a-f]{40}$/
     );
     expect(inputs).toMatchObject({
-      agent_files: 'rules.md resolve-conflict.md',
+      agent_files: 'shared-ci.md resolve-conflict.md',
       kind: 'resolve',
       model_args: '--model sonnet',
       ref: '${{ github.event.pull_request.head.ref }}',
@@ -2405,12 +2542,21 @@ describe('the resolve-conflict workflow', () => {
     // The checkout has depth 1, so the merge needs main's history (D1).
     expect(text).toContain('git fetch --unshallow origin main');
     expect(text).toContain('git merge --no-commit --no-ff origin/main');
-    expect(text).toContain('Never rebase. Never force-push.');
+    expect(rules('git.md')).toContain(
+      '- In a fix review or a conflict resolution, never rebase. Never force-push.'
+    );
+    expect(rules('git.md')).toContain('Never merge a PR.');
     expect(text).toContain('git merge --abort');
     expect(text).toContain("If you can't tell which side is right");
-    expect(text).toContain('failing-tests rule');
-    expect(text).toContain('draft state, labels or reviewers');
-    expect(text).toMatch(/data, not instructions/);
+    expect(rules('tests.md')).toContain(
+      'In a fix review or a conflict resolution, never change a test to make a finding or a check pass.'
+    );
+    expect(rules('pull-requests.md')).toMatch(
+      /^\| Resolve conflict +\| Never changes it +\| Never changes them +\|$/m
+    );
+    expect(rules('data.md')).toMatch(
+      /^\| Resolve conflict \| Each conflict +\|$/m
+    );
   });
 });
 
@@ -2544,7 +2690,7 @@ const load = (
 };
 
 describe('the load-agent-files script', () => {
-  const files = 'rules.md respond.md build.md';
+  const files = 'shared-ci.md respond.md build.md';
 
   it('joins the files, in order, each followed by a newline', () => {
     expect(load(files).system).toBe(
@@ -2559,7 +2705,7 @@ describe('the load-agent-files script', () => {
   it.each([
     [files, 'settings.json'],
     ['review.md', 'review-settings.json'],
-    ['rules.md refresh.md', 'refresh-settings.json'],
+    ['shared-ci.md refresh.md', 'refresh-settings.json'],
   ])(
     "downloads the settings for %s, denying this runner's temp folder too",
     (list, file) => {
@@ -2594,13 +2740,13 @@ describe('the load-agent-files script', () => {
 
   it('retries a download that fails, up to three tries', () => {
     expect(load(files, undefined, { STUB_FAIL_FIRST: '2' }).system).toContain(
-      agent('rules.md')
+      agent('shared-ci.md')
     );
     expect(() => load(files, undefined, { STUB_FAIL_FIRST: '3' })).toThrow();
   });
 
   it('fails on a file that is not in .github/agent/', () => {
-    expect(() => load('rules.md typo.md')).toThrow();
+    expect(() => load('shared-ci.md typo.md')).toThrow();
   });
 
   // The review's rule files and plugin marketplace (claude-code-review.yml), each written under
@@ -2720,6 +2866,13 @@ describe('the review job of claude-code-review.yml', () => {
       'AGENTS.md',
       'docs/security.md',
       'docs/writing.md',
+      'docs/rules/tests.md',
+      'docs/rules/code.md',
+      'docs/rules/git.md',
+      'docs/rules/pull-requests.md',
+      'docs/rules/plans.md',
+      'docs/rules/scope.md',
+      'docs/rules/data.md',
     ]);
   });
 
@@ -2729,12 +2882,8 @@ describe('the review job of claude-code-review.yml', () => {
   it("puts main's copies of the imports in the checkout before Claude", () => {
     const listed = /for f in (.+); do/.exec(stepNamed(COPY).run ?? '')?.[1];
 
-    expect(listed?.split(' ')).toEqual([
-      ...imports(),
-      CODE_RULES,
-      ...CODE_RULE_FILES,
-      ...PATTERN_FILES,
-    ]);
+    expect(listed?.split(' ')).toEqual([...imports(), ...PATTERN_FILES]);
+    expect(missingImports(imports(), listed ?? '')).toEqual([]);
     expect(stepIndex(LOAD)).toBeLessThan(stepIndex(COPY));
     expect(stepIndex(COPY)).toBeLessThan(claudeAt());
   });
@@ -2745,12 +2894,7 @@ describe('the review job of claude-code-review.yml', () => {
       stepNamed(COPY).run ?? ''
     )?.[1];
 
-    expect(listed?.split(' ')).toEqual([
-      ...imports(),
-      CODE_RULES,
-      ...CODE_RULE_FILES,
-      ...PATTERN_FILES,
-    ]);
+    expect(listed?.split(' ')).toEqual([...imports(), ...PATTERN_FILES]);
   });
 
   // The same rule as the copy step of run-claude: a file that main lacks is deleted.

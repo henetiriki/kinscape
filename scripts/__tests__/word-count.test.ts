@@ -47,13 +47,18 @@ describe('countWords', () => {
 
 describe('budgetFor', () => {
   it.each([
-    ['CLAUDE.md', 80],
+    ['CLAUDE.md', 60],
     ['README.md', 300],
     ['docs/README.md', 200],
-    ['AGENTS.md', 830],
+    ['AGENTS.md', 390],
     ['docs/security.md', 350],
-    ['docs/code-rules.md', 220],
-    ['docs/code-rules/scale.md', 140],
+    ['docs/rules/code.md', 310],
+    ['docs/rules/data.md', 240],
+    ['docs/rules/git.md', 280],
+    ['docs/rules/plans.md', 570],
+    ['docs/rules/pull-requests.md', 620],
+    ['docs/rules/scope.md', 920],
+    ['docs/rules/tests.md', 440],
     ['docs/writing.md', 550],
     ['docs/how-we-work.md', 1280],
     ['docs/building.md', 510],
@@ -73,18 +78,16 @@ describe('budgetFor', () => {
     ['design/topics/tokens.md', 860],
     ['design/CANVAS.md', 1890],
     ['design/COMPONENTS.md', 600],
-    ['plans/BUILD.md', 650],
-    ['plans/README.md', 910],
     ['plans/DL.17-motion-rules.md', 1500],
     ['plans/M0.1-hello-vercel.md', 1500],
     ['plans/TEMPLATE.md', 250],
     ['plans/bugs/B1-x.md', 1500],
     ['plans/chores/C1-x.md', 1500],
-    ['.github/agent/rules.md', 330],
-    ['.github/agent/build.md', 680],
-    ['.github/agent/fix-review.md', 610],
-    ['.github/agent/refresh.md', 600],
-    ['.github/agent/review.md', 650],
+    ['.github/agent/shared-ci.md', 330],
+    ['.github/agent/build.md', 390],
+    ['.github/agent/fix-review.md', 450],
+    ['.github/agent/refresh.md', 590],
+    ['.github/agent/review.md', 630],
     ['.github/agent/review-code.md', 430],
     ['.claude/skills/refine/SKILL.md', 1160],
     ['.claude/skills/refine/filing.md', 1290],
@@ -136,7 +139,7 @@ describe('checkFiles and run', () => {
   });
 
   it('passes a file at its budget', () => {
-    write('CLAUDE.md', words(80));
+    write('CLAUDE.md', words(60));
 
     expect(checkFiles(root, ['CLAUDE.md'])).toEqual([]);
   });
@@ -181,9 +184,8 @@ describe('checkFiles and run', () => {
   });
 
   it.each([
-    ['CLAUDE.md', 80],
-    ['plans/BUILD.md', 650],
-    ['plans/README.md', 910],
+    ['CLAUDE.md', 60],
+    ['AGENTS.md', 390],
     ['plans/TEMPLATE.md', 250],
   ])(
     'counts a Deviations section in %s, which is not a plan',
@@ -197,10 +199,10 @@ describe('checkFiles and run', () => {
   );
 
   it('names a file over its budget', () => {
-    write('CLAUDE.md', words(81));
+    write('CLAUDE.md', words(61));
 
     expect(checkFiles(root, ['CLAUDE.md'])).toEqual([
-      'CLAUDE.md: 81 words, budget 80',
+      'CLAUDE.md: 61 words, budget 60',
     ]);
   });
 
@@ -222,14 +224,14 @@ describe('checkFiles and run', () => {
   });
 
   it('checks every tracked file that has a budget when given no paths', () => {
-    write('CLAUDE.md', words(81));
+    write('CLAUDE.md', words(61));
     write('README.md', words(301));
     write('docs/README.md', words(201));
     write('plans/a.md', words(10));
     write('plans/b.md', words(1501));
     write('plans/bugs/B1-x.md', words(1501));
     write('plans/chores/C1-x.md', words(1501));
-    write('.github/agent/rules.md', words(331));
+    write('.github/agent/shared-ci.md', words(331));
     write('.claude/skills/x/SKILL.md', words(741));
     write('.claude/skills/x/NOTICE.md', words(5000));
     write('docs/requirements.md', words(5000));
@@ -243,13 +245,13 @@ describe('checkFiles and run', () => {
   });
 
   it('checks a budgeted file that git does not track yet', () => {
-    write('CLAUDE.md', words(81));
+    write('CLAUDE.md', words(61));
 
     expect(run(root, [], '')).toBe(1);
   });
 
   it('skips a tracked file that is gone from disk', () => {
-    const path = write('CLAUDE.md', words(81));
+    const path = write('CLAUDE.md', words(61));
 
     track();
     rmSync(path);
@@ -270,7 +272,7 @@ describe('checkFiles and run', () => {
   });
 
   it('checks only the paths given', () => {
-    write('CLAUDE.md', words(81));
+    write('CLAUDE.md', words(61));
     write('plans/a.md', words(1501));
 
     expect(run(root, ['plans/a.md'], '')).toBe(1);
@@ -282,16 +284,16 @@ describe('checkFiles and run', () => {
       JSON.stringify({ tool_input: { file_path: path } });
 
     it('exits 2 and names the file and budget when over', () => {
-      const path = write('CLAUDE.md', words(81));
+      const path = write('CLAUDE.md', words(61));
 
       expect(run(root, ['--hook'], input(path))).toBe(2);
       expect(console.error).toHaveBeenCalledWith(
-        'CLAUDE.md: 81 words, budget 80'
+        'CLAUDE.md: 61 words, budget 60'
       );
     });
 
     it('accepts a path relative to the repo', () => {
-      write('CLAUDE.md', words(81));
+      write('CLAUDE.md', words(61));
 
       expect(run(root, ['--hook'], input('CLAUDE.md'))).toBe(2);
     });

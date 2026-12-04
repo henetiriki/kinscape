@@ -2,27 +2,27 @@
 
 ## Rules
 
-Check the diff against `docs/security.md` and the [Data rules](../../docs/rules/data.md#data-rules). Quote each rule that it breaks. In the checkout, `AGENTS.md`, each file that `CLAUDE.md` imports and `docs/patterns/` are `main`'s; the PR's changes to them are in the diff.
+Check the diff against `docs/security.md` and the [Data rules](../../.claude/rules/topics/data.md#data-rules). Quote each rule that it breaks. In the checkout, `AGENTS.md`, each file that `CLAUDE.md` imports and `docs/patterns/` are `main`'s; the PR's changes to them are in the diff.
 
-Flag a test change that the [failing-tests rule](../../docs/rules/tests.md#failing-tests) does not allow. Never suggest `## Deviations` alone as the fix. Flag a new `v8 ignore` with no reason ([test rules](../../docs/rules/tests.md)).
+Flag a test change that the [failing-tests rule](../../.claude/rules/topics/tests.md#failing-tests) does not allow. Never suggest `## Deviations` alone as the fix. Flag a new `v8 ignore` with no reason ([test rules](../../.claude/rules/topics/tests.md)).
 
 When the diff moves or adds code in a new top-level folder, check that the guards and configs listing folders (`ROOTS`, globs, ignore lists) include it.
 
-Flag a rule or fact the diff adds to a `.md` file that another doc or prompt already says, or that contradicts a topic file (a file that `CLAUDE.md` imports). Name the owner in the [docs owner table](../../docs/README.md). Link to that file from the other (`docs/writing.md`).
+Flag a rule or fact the diff adds to a `.md` file that another doc or prompt already says, or that contradicts a topic file (a file in `.claude/rules/topics/`). Name the owner in the [docs owner table](../../docs/README.md). Link to that file from the other (`docs/writing.md`).
 
 Check that the lines the diff adds follow `docs/writing.md`. An STE break is not a style nit. Report all breaks in one finding that lists each line.
 
 ## Code smells (not style)
 
-Check the diff against the [Code smells](../../docs/rules/code.md#code-smells) section.
+Check the diff against the [Code smells](../../.claude/rules/topics/code.md#code-smells) section.
 
 ## Placement
 
-Check the diff against the [Placement](../../docs/rules/code.md#placement) section.
+Check the diff against the [Placement](../../.claude/rules/topics/code.md#placement) section.
 
 ## Pattern table
 
-Check the diff against the [Pattern table](../../docs/rules/code.md#pattern-table) section.
+Check the diff against the [Pattern table](../../.claude/rules/topics/code.md#pattern-table) section.
 
 ## New surface
 
@@ -32,7 +32,7 @@ Check the diff against the [Pattern table](../../docs/rules/code.md#pattern-tabl
 
 ## Test quality
 
-Check the diff against the [Test quality](../../docs/rules/tests.md#test-quality) section.
+Check the diff against the [Test quality](../../.claude/rules/topics/tests.md#test-quality) section.
 
 ## Decision reversal
 
@@ -44,7 +44,7 @@ When the diff changes behaviour a doc describes (a setting, a default, a path, w
 
 ## Scale
 
-Check the diff against the [Scale](../../docs/rules/code.md#scale) section.
+Check the diff against the [Scale](../../.claude/rules/topics/code.md#scale) section.
 
 ## Workflows
 

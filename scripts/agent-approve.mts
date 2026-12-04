@@ -12,7 +12,7 @@ import { isHandBack, LABEL, tablePaths } from '#ks/scripts/hand-back.mts';
 // `Status: approved` into the plan, and commits `plan(<id>): approved by @<owner>` to the PR branch.
 //   open decision: comment which, commit nothing, `go=false`
 //   plan already approved: change nothing, `go=true`
-// A `hand-back` PR (docs/rules/scope.md#hand-back) whose plan table has a row that is not a hand-back
+// A `hand-back` PR (.claude/rules/topics/scope.md#hand-back) whose plan table has a row that is not a hand-back
 // path goes like any other: CI builds the other rows. If each row is a hand-back path, or the table
 // has no row, it gets a comment that the tech lead builds it, and `go=false`: no build run starts.
 // It is the one writer of the label for that approval: each issue the PR closes is set to
@@ -213,7 +213,7 @@ const stop = (context: Context, ...lines: string[]): number => {
 };
 
 // The plan is approved at `head`. A `hand-back` PR whose plan has no row that CI can build goes to
-// the tech lead (docs/rules/scope.md#hand-back), so no build run starts. The approval is already
+// the tech lead (.claude/rules/topics/scope.md#hand-back), so no build run starts. The approval is already
 // committed, so a failed comment is not the catch's "Approve the plan again": log it and stop.
 const proceed = (
   context: Context,
@@ -227,7 +227,7 @@ const proceed = (
     try {
       post(
         context,
-        'The plan is approved. This PR has `hand-back`, so the tech lead builds it (docs/rules/scope.md, hand-back rule); no build run starts.'
+        'The plan is approved. This PR has `hand-back`, so the tech lead builds it (.claude/rules/topics/scope.md, hand-back rule); no build run starts.'
       );
     } catch (error) {
       console.error(`#${context.raw}: ${(error as Error).message}`);

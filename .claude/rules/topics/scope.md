@@ -4,7 +4,7 @@
 
 <a id="ready-label"></a>**Ready label.** Only build from a Spec, Bug or Chore labelled `status: ready-for-dev` or `status: ready-for-agent`. If the issue does not cover something, ask. Do not invent requirements. If a screen has no design, list it under **Flagged concerns**. Do not invent the UI.
 
-<a id="stale-facts"></a>**Stale facts.** Before you draft a plan, refresh the issue as [`refresh.md`](../../.github/agent/refresh.md) says. Before you build, check these issue parts against `origin/main`:
+<a id="stale-facts"></a>**Stale facts.** Before you draft a plan, refresh the issue as [`refresh.md`](../../../.github/agent/refresh.md) says. Before you build, check these issue parts against `origin/main`:
 
 - cited files;
 - names;
@@ -16,7 +16,7 @@ Check only what the issue cites as existing: a file that the build makes is no m
 If a check fails, do these steps:
 
 - Stop.
-- If the refresh finds drift on a plan run, follow [`refresh.md` › _Plan run_](../../.github/agent/refresh.md#plan-run).
+- If the refresh finds drift on a plan run, follow [`refresh.md` › _Plan run_](../../../.github/agent/refresh.md#plan-run).
 - Do not edit the issue, except as the refresh does.
 - In `build-local`, report each mismatch only in the session. Comment nothing. Change no label.
 - In each other run, comment each mismatch on the issue, or on the PR in a build, and who fixes it. If the PO fixes it, swap the issue's status label for `status: ready-for-po`.
@@ -29,7 +29,7 @@ If a check fails, do these steps:
 - If the PR has a "Building…" comment, wait. The workflow deletes it when the run ends.
 - If it has none, continue from the last pushed commit.
 
-<a id="hand-back"></a>**Hand-back.** The CI build agent never edits a hand-back path: a path that matches `HAND_BACK` in [`scripts/hand-back.mts`](../../scripts/hand-back.mts). If a plan edits one of these paths, [`claude-hand-back.yml`](../../.github/workflows/claude-hand-back.yml) labels its PR `hand-back`:
+<a id="hand-back"></a>**Hand-back.** The CI build agent never edits a hand-back path: a path that matches `HAND_BACK` in [`scripts/hand-back.mts`](../../../scripts/hand-back.mts). If a plan edits one of these paths, [`claude-hand-back.yml`](../../../.github/workflows/claude-hand-back.yml) labels its PR `hand-back`:
 
 - a hand-back path;
 - the tokens file;
@@ -37,7 +37,7 @@ If a check fails, do these steps:
 - a font file;
 - a `kse-*.svg` icon.
 
-A build that leaves work for a local session adds the label for each other [design system input](../../design/CANVAS.md#changing-the-design-system).
+A build that leaves work for a local session adds the label for each other [design system input](../../../design/CANVAS.md#changing-the-design-system).
 
 In CI, if the plan's _Files that change_ table names a hand-back path, build the other rows. Push them. If each row is a hand-back path, no build runs. The tech lead builds hand-back rows in a local session.
 
@@ -45,12 +45,12 @@ If a build needs a hand-back path that the table does not name, write a "Big:" l
 
 A Chore gets no plan PR if it needs a secret or is too big ([too-big rule](#too-big)). Comment the reason on the issue. The tech lead plans that Chore.
 
-<a id="design-system"></a>**Design system.** If a plan changes a [design system input](../../design/CANVAS.md#changing-the-design-system), the tech lead or a local session that the tech lead starts runs steps 3 to 5. If a board changed, that person or session also runs step 7.
+<a id="design-system"></a>**Design system.** If a plan changes a [design system input](../../../design/CANVAS.md#changing-the-design-system), the tech lead or a local session that the tech lead starts runs steps 3 to 5. If a board changed, that person or session also runs step 7.
 
 - In a CI build, ask in the PR. Leave the PR a draft.
 - In a local session, if a step needs a claude.ai sign-in that the session lacks, ask the tech lead. Then leave the PR a draft.
 
-A canvas-only follow-up has its own plan: [`C689-canvas-refresh.md`](../../plans/chores/C689-canvas-refresh.md).
+A canvas-only follow-up has its own plan: [`C689-canvas-refresh.md`](../../../plans/chores/C689-canvas-refresh.md).
 
 ## While you build
 
@@ -61,11 +61,11 @@ If not, do these steps:
 - Stop.
 - File a Spec for the component.
 - Set the screen Spec to `status: blocked`.
-- Set its "blocked by" link to that Spec ([linking issues](../how-we-work.md#linking-issues)).
+- Set its "blocked by" link to that Spec ([linking issues](../../../docs/how-we-work.md#linking-issues)).
 
 Build no stand-in. A style that you copy from another component is a stand-in.
 
-If a Spec builds a shared component, add it to `CONTROLS`. Run steps 2 to 7 of [Changing the design system](../../design/CANVAS.md#changing-the-design-system) on the same branch ([`COMPONENTS.md`](../../design/COMPONENTS.md)).
+If a Spec builds a shared component, add it to `CONTROLS`. Run steps 2 to 7 of [Changing the design system](../../../design/CANVAS.md#changing-the-design-system) on the same branch ([`COMPONENTS.md`](../../../design/COMPONENTS.md)).
 
 <a id="too-big"></a>**Too big.** A plan is too big if it passes its word budget, or if its diff will pass the line cap of `scripts/pr-checks.mts`. If so, do these steps:
 
@@ -79,7 +79,7 @@ If a Spec builds a shared component, add it to `CONTROLS`. Run steps 2 to 7 of [
 - its likelihood;
 - the cost of a fix.
 
-The tech lead decides whether to build it. [`docs/security.md`](../security.md), the [Data rules](data.md) and acceptance checks are never unlikely: build them.
+The tech lead decides whether to build it. [`docs/security.md`](../../../docs/security.md), the [Data rules](data.md) and acceptance checks are never unlikely: build them.
 
 | Run                               | What to do                                                                                                       |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |

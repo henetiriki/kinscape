@@ -5,7 +5,7 @@ import { importsOf, missingImports } from '@ks/scripts/rule-imports.mts';
 const CLAUDE_MD = [
   '@AGENTS.md',
   '@docs/security.md',
-  '@docs/rules/tests.md',
+  '@.claude/rules/topics/tests.md',
   '',
   '## Notes',
   '',
@@ -17,7 +17,7 @@ describe('importsOf', () => {
     expect(importsOf(CLAUDE_MD)).toEqual([
       'AGENTS.md',
       'docs/security.md',
-      'docs/rules/tests.md',
+      '.claude/rules/topics/tests.md',
     ]);
   });
 
@@ -33,22 +33,24 @@ describe('missingImports', () => {
     expect(
       missingImports(
         imports,
-        'AGENTS.md docs/security.md docs/rules/tests.md docs/patterns/map.md'
+        'AGENTS.md docs/security.md .claude/rules/topics/tests.md docs/patterns/map.md'
       )
     ).toEqual([]);
   });
 
   it('names each import that a broken list lacks', () => {
     expect(missingImports(imports, 'AGENTS.md docs/security.md')).toEqual([
-      'docs/rules/tests.md',
+      '.claude/rules/topics/tests.md',
     ]);
   });
 
   it('skips the imports that a caller gets another way', () => {
     expect(
-      missingImports(imports, 'docs/security.md docs/rules/tests.md', [
-        'AGENTS.md',
-      ])
+      missingImports(
+        imports,
+        'docs/security.md .claude/rules/topics/tests.md',
+        ['AGENTS.md']
+      )
     ).toEqual([]);
   });
 
@@ -56,7 +58,7 @@ describe('missingImports', () => {
     expect(
       missingImports(
         imports,
-        '  AGENTS.md\n docs/security.md   docs/rules/tests.md\n'
+        '  AGENTS.md\n docs/security.md   .claude/rules/topics/tests.md\n'
       )
     ).toEqual([]);
   });

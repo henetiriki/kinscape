@@ -30,7 +30,7 @@ Ask as `SKILL.md` says. Typical branches:
 - **Infrastructure:** follow [New infrastructure](../../../docs/security.md#new-infrastructure).
 - **Proof:** how you show each behaviour: an automated test, the boundary validator, a preview check.
 
-Write every unresolved choice as a [decision](../../../docs/how-we-work.md#decisions). Write an unlikely case ([unlikely-cases rule](../../../docs/rules/scope.md#unlikely-cases)) under **Flagged concerns**.
+Write every unresolved choice as a [decision](../../../docs/how-we-work.md#decisions). Write an unlikely case ([unlikely-cases rule](../../../.claude/rules/topics/scope.md#unlikely-cases)) under **Flagged concerns**.
 
 ## Step 1: slice
 

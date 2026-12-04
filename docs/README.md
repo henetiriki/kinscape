@@ -10,7 +10,7 @@ Each topic has one owner file, as the [writing rules](writing.md#all-text) say.
 | GitHub settings         | [Repository settings](repo-settings.md)                         |
 | Hosting                 | [Infrastructure](infrastructure.md)                             |
 | Code placement          | [Architecture](architecture.md)                                 |
-| Code rules              | [Code rules](rules/code.md)                                     |
+| Code rules              | [Code rules](../.claude/rules/topics/code.md)                   |
 | Visual design           | [Design](../design/DESIGN.md)                                   |
 | Canvas and snapshots    | [Design canvas](../design/CANVAS.md)                            |
 | Design system component | [Components](../design/COMPONENTS.md)                           |

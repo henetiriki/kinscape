@@ -25,7 +25,7 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
   - a finding that you would judge wrong;
   - a finding that you would leave for a person;
   - a fix that is a design decision.
-- Make a fix that is a [big departure](../../../docs/rules/pull-requests.md#big-departures) from the plan.
+- Make a fix that is a [big departure](../../../.claude/rules/topics/pull-requests.md#big-departures) from the plan.
 - Ask every question before the first fix.
 - Fix a clear finding without a question.
 - The tech lead's answer decides each asked finding. Leave a thread open only if the tech lead says so.

@@ -39,7 +39,7 @@ If two readings of the plan are equally correct, build the one that changes less
   - "Acceptance checks";
   - "Must not break".
 
-Do not list an edit that a step of [Changing the design system](../../design/CANVAS.md#changing-the-design-system) makes. List each other difference under `## Deviations`. If a difference changes a done check, write it as a "Big:" line.
+Do not list an edit that a step of [Changing the design system](../../../design/CANVAS.md#changing-the-design-system) makes. List each other difference under `## Deviations`. If a difference changes a done check, write it as a "Big:" line.
 
 <a id="draft-state"></a>**Draft state, labels and reviewers.** A role in this table changes a PR's draft state, labels and reviewers only as its row says.
 
@@ -50,11 +50,11 @@ Do not list an edit that a step of [Changing the design system](../../design/CAN
 | Fix review, `fix-review-local` | Never changes it. The tech lead decides it                                                                                                                                        | Never changes them                                                                                 |
 | Resolve conflict               | Never changes it                                                                                                                                                                  | Never changes them                                                                                 |
 
-<a id="status-labels"></a>**Status labels.** Set the status labels as [Roles and labels](../how-we-work.md#roles-and-labels-whose-turn-is-it) says.
+<a id="status-labels"></a>**Status labels.** Set the status labels as [Roles and labels](../../../docs/how-we-work.md#roles-and-labels-whose-turn-is-it) says.
 
 ## PR text
 
-<a id="title-and-body"></a>**Title and body.** Open each PR from the [template](../../.github/pull_request_template.md). The title and body describe the work that the PR merges now. Evidence is the exception ([test-first rule](tests.md#test-first)). In a build, a fix review or a respond run, keep them current. A build also keeps the reword line ([reword step](../../.github/agent/build.md#reword)).
+<a id="title-and-body"></a>**Title and body.** Open each PR from the [template](../../../.github/pull_request_template.md). The title and body describe the work that the PR merges now. Evidence is the exception ([test-first rule](tests.md#test-first)). In a build, a fix review or a respond run, keep them current. A build also keeps the reword line ([reword step](../../../.github/agent/build.md#reword)).
 
 <a id="final-comment"></a>**Final comment.** These roles post one final PR comment:
 

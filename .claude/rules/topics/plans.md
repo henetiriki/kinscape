@@ -2,7 +2,7 @@
 
 ## Item types
 
-<a id="item-types"></a>**Item types.** Each Spec, Bug and Chore has one plan under `plans/`. Commit the plan with the code. Start each plan from [`plans/TEMPLATE.md`](../../plans/TEMPLATE.md). `<n>` is the issue number.
+<a id="item-types"></a>**Item types.** Each Spec, Bug and Chore has one plan under `plans/`. Commit the plan with the code. Start each plan from [`plans/TEMPLATE.md`](../../../plans/TEMPLATE.md). `<n>` is the issue number.
 
 | Item  | Id                          | Plan path                     | Branch                  | Plan PR title                             |
 | ----- | --------------------------- | ----------------------------- | ----------------------- | ----------------------------------------- |
@@ -18,21 +18,21 @@ Only these need no issue and no plan:
 
 <a id="plan-before-code"></a>**Plan before code.** Do not edit files until the tech lead approves the plan. Before you draft or change a plan, read these files:
 
-- [`plans/TEMPLATE.md`](../../plans/TEMPLATE.md)
-- [`docs/architecture.md`](../architecture.md)
+- [`plans/TEMPLATE.md`](../../../plans/TEMPLATE.md)
+- [`docs/architecture.md`](../../../docs/architecture.md)
 - Your own plan
 
-Before you build, read [`docs/architecture.md`](../architecture.md) and your own plan. Open another plan only to learn why we did something.
+Before you build, read [`docs/architecture.md`](../../../docs/architecture.md) and your own plan. Open another plan only to learn why we did something.
 
 ## Before you draft
 
 <a id="related-issues"></a>**Related issues.** Before you draft or revise a plan, read each related issue. `npm run plan:new` lists them.
 
-In a [decision's](../how-we-work.md#decisions) question, name each related issue that holds a value for the same thing, with its value. Name the issues that each differing option changes. If the plan sets a value that differs from a related issue, write a decision for it. A clash never stops a run. Only the build edits a related issue.
+In a [decision's](../../../docs/how-we-work.md#decisions) question, name each related issue that holds a value for the same thing, with its value. Name the issues that each differing option changes. If the plan sets a value that differs from a related issue, write a decision for it. A clash never stops a run. Only the build edits a related issue.
 
-<a id="pattern-files"></a><a id="design-files"></a>**Pattern and design files.** Read each pattern file and design file that `npm run plan:new` lists. Read the pattern file for each other area in _Files that change_ ([`docs/architecture.md`](../architecture.md#patterns) names them).
+<a id="pattern-files"></a><a id="design-files"></a>**Pattern and design files.** Read each pattern file and design file that `npm run plan:new` lists. Read the pattern file for each other area in _Files that change_ ([`docs/architecture.md`](../../../docs/architecture.md#patterns) names them).
 
-<a id="decisions"></a>**Decisions.** Never choose silently. Write each PO or tech-lead decision in the [decision format](../how-we-work.md#decisions), under:
+<a id="decisions"></a>**Decisions.** Never choose silently. Write each PO or tech-lead decision in the [decision format](../../../docs/how-we-work.md#decisions), under:
 
 - a Spec: **Decisions**;
 - an Intent: _Open questions_;
@@ -52,7 +52,7 @@ Plan in **plan mode**.
 - Open a draft PR with the plan PR title from the table.
 - Stop.
 
-Only the tech lead's approving review approves the plan. [`agent-approve.mts`](../../scripts/agent-approve.mts) commits the approval as `plan(<id>): approved by @<tech-lead>`. A `@claude` comment on a draft plan PR is feedback. Put each revision and plan answer in the plan file only. The build rewords the issues ([reword step](../../.github/agent/build.md#reword)).
+Only the tech lead's approving review approves the plan. [`agent-approve.mts`](../../../scripts/agent-approve.mts) commits the approval as `plan(<id>): approved by @<tech-lead>`. A `@claude` comment on a draft plan PR is feedback. Put each revision and plan answer in the plan file only. The build rewords the issues ([reword step](../../../.github/agent/build.md#reword)).
 
 After the approval, the build agent drops `(plan)` from the title and rewrites the PR body ([title-and-body rule](pull-requests.md#title-and-body)).
 
@@ -60,4 +60,4 @@ After the approval, the build agent drops `(plan)` from the title and rewrites t
 
 ## Filing a Chore
 
-In CI, before you file a Chore, fill each box of its form. If it changes a [design system input](../../design/CANVAS.md#changing-the-design-system), use the Constraint sentence of that section. In "What to change", say which option a Constraint blocks.
+In CI, before you file a Chore, fill each box of its form. If it changes a [design system input](../../../design/CANVAS.md#changing-the-design-system), use the Constraint sentence of that section. In "What to change", say which option a Constraint blocks.

@@ -22,12 +22,12 @@ If a finding needs no code or plan change, leave its thread for a person.
 
 Do these steps in order. The push starts the next review, so it comes last:
 
-1. Fix the findings. Run the checks that the [checks-per-run table](../../docs/rules/tests.md#checks-per-run) gives a fix review.
+1. Fix the findings. Run the checks that the [checks-per-run table](../../.claude/rules/topics/tests.md#checks-per-run) gives a fix review.
 2. Commit the fixes.
 3. Reply on each thread. Write "Fixed in <sha>." for a fix. Give the reason for a thread that you judged wrong or left for a person. Run `npm run review:threads -- reply <n> <thread id> <<'EOF'` with the text below.
 4. Resolve each thread that you fixed or judged wrong (`npm run review:threads -- resolve <n> <thread id>`). Leave a thread for a person open.
-5. If the work changed, update the PR title and body ([title-and-body rule](../../docs/rules/pull-requests.md#title-and-body)).
-6. Post the [final comment](../../docs/rules/pull-requests.md#final-comment).
+5. If the work changed, update the PR title and body ([title-and-body rule](../../.claude/rules/topics/pull-requests.md#title-and-body)).
+6. Post the [final comment](../../.claude/rules/topics/pull-requests.md#final-comment).
 7. Push to the PR branch.
 
 If the push fails, do these steps:

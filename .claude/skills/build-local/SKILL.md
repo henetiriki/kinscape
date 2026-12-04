@@ -16,12 +16,12 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
 1. Run `git show origin/<branch>:<plan path>` to read the plan. The path is the `plans/` file in the PR files.
 2. If the plan does not say `Status: approved`, stop. Change nothing. Ask the tech lead to approve the plan in the PR on GitHub. Do not edit the plan. When the tech lead says the plan is approved, run steps 1 to 3 of `shared-local-pr.md` again. If the plan still does not say `Status: approved`, stop again.
 3. Run `git log origin/<branch> -- <plan path>`. If a commit after the `plan(<id>): approved by` commit changes the plan, show that commit to the tech lead. Ask whether to build.
-4. Run the [build-ownership](../../../docs/rules/scope.md#build-ownership) steps. Run `gh pr view <n> --json comments` to read the comments that the [comment filter](../../../docs/rules/data.md#comment-filter) gives `build-local`.
-5. Run the [stale-facts](../../../docs/rules/scope.md#stale-facts) check.
+4. Run the [build-ownership](../../../.claude/rules/topics/scope.md#build-ownership) steps. Run `gh pr view <n> --json comments` to read the comments that the [comment filter](../../../.claude/rules/topics/data.md#comment-filter) gives `build-local`.
+5. Run the [stale-facts](../../../.claude/rules/topics/scope.md#stale-facts) check.
 
 ## Overrides
 
 - Use the local `gh` token.
-- Start from the last CI commit. If no CI build ran, build all hand-back rows. If not, build the hand-back rows that the CI comment lists. Then follow the `build-local` row of the [draft-state table](../../../docs/rules/pull-requests.md#draft-state).
+- Start from the last CI commit. If no CI build ran, build all hand-back rows. If not, build the hand-back rows that the CI comment lists. Then follow the `build-local` row of the [draft-state table](../../../.claude/rules/topics/pull-requests.md#draft-state).
 - Stop check 5 is the stale-facts step of `build.md`. Do not run it again. It runs before the reword step.
 - Drop "(plan)" from the title.

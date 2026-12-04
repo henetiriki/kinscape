@@ -4,11 +4,11 @@ How an approved Spec, Bug or Chore becomes code in `main`. Roles, labels and dec
 
 ## Specs, Bugs and Chores
 
-A Bug or Chore takes the same path; below, "Spec" means all three. Branch names, and which PRs need no issue: the [item-types table](rules/plans.md#item-types). Who builds a hand-back: the [hand-back rule](rules/scope.md#hand-back).
+A Bug or Chore takes the same path; below, "Spec" means all three. Branch names, and which PRs need no issue: the [item-types table](../.claude/rules/topics/plans.md#item-types). Who builds a hand-back: the [hand-back rule](../.claude/rules/topics/scope.md#hand-back).
 
-1. The tech lead sets `status: ready-for-agent`. Claude plans in GitHub Actions and opens a draft pull request with the plan ([plan rules](rules/plans.md)). Comment `@claude` there to change it.
+1. The tech lead sets `status: ready-for-agent`. Claude plans in GitHub Actions and opens a draft pull request with the plan ([plan rules](../.claude/rules/topics/plans.md)). Comment `@claude` there to change it.
 2. The tech lead's approving review starts the build. Answer the plan's open [decisions](how-we-work.md#decisions) in that review.
-3. Claude does these steps ([plan PR flow](rules/plans.md#plan-pr-flow)):
+3. Claude does these steps ([plan PR flow](../.claude/rules/topics/plans.md#plan-pr-flow)):
    1. It records them, and rewords the Spec if one changes its text.
    2. It builds.
    3. It rewrites the PR description.
@@ -18,7 +18,7 @@ A Bug or Chore takes the same path; below, "Spec" means all three. Branch names,
 
 4. Claude reviews each ready pull request. It skips Dependabot's PRs, the bot's action-pin PR (a person's push gets a review) and `plans/`-only PRs. A change to `claude-code-review.yml` gets a comment. `Review` is a required check: it fails while a finding is open, and a skipped PR gets a green one. To clear a wrong finding, reply with the reason and push. The tech lead adds the `fix-review` label to have Claude fix the findings and push. The run removes the label, and the push starts a new review. A fork or `hand-back` PR never runs. A draft, or anyone else's label, does nothing and the label stays. When the PR is ready, remove the label and add it again.
 5. The tech lead adds `resolve-conflict` to have Claude merge `main` into the PR and push, or comment why not. As `fix-review`, but a draft runs too.
-6. For a `hand-back` PR, CI builds the rows that are not hand-back paths ([hand-back rule](rules/scope.md#hand-back)). Then the tech lead runs [`/build-local <n>`](../.claude/skills/build-local/SKILL.md) or [`/fix-review-local <n>`](../.claude/skills/fix-review-local/SKILL.md) in a local session.
+6. For a `hand-back` PR, CI builds the rows that are not hand-back paths ([hand-back rule](../.claude/rules/topics/scope.md#hand-back)). Then the tech lead runs [`/build-local <n>`](../.claude/skills/build-local/SKILL.md) or [`/fix-review-local <n>`](../.claude/skills/fix-review-local/SKILL.md) in a local session.
 
 ### If a run stalls
 

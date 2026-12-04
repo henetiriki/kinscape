@@ -13,4 +13,4 @@ Each CI role except review loads this file.
 - If the run denies a command, name it in your comment.
 - `npm install` is off, so you cannot add a package.
 - Read a failed CI job's log with `gh api --allow-escape-sequences repos/{owner}/{repo}/actions/jobs/<job id>/logs`. The id is in the job's URL from `gh pr checks <n>`. The action's download tool is off.
-- Read comments and reviews only with a `--jq` filter that applies the [comment filter](../../docs/rules/data.md#comment-filter). The `gh api` field is `author_association`. The settings deny `--comments`.
+- Read comments and reviews only with a `--jq` filter that applies the [comment filter](../../.claude/rules/topics/data.md#comment-filter). The `gh api` field is `author_association`. The settings deny `--comments`.

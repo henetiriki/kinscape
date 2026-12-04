@@ -3,9 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { importsOf } from '@ks/scripts/rule-imports.mts';
-
-// A file names a rule by its anchor in a topic file of docs/rules/, never by its number: a
+// A file names a rule by its anchor in a topic file of .claude/rules/topics/, never by its number: a
 // renumbered list leaves every number wrong, and no check fails.
 // Each topic file lists its `##` headings, with the anchors under each in order.
 const RULE_FILES: {
@@ -13,7 +11,7 @@ const RULE_FILES: {
   sections: { anchors: string[]; heading: string }[];
 }[] = [
   {
-    path: 'docs/rules/tests.md',
+    path: '.claude/rules/topics/tests.md',
     sections: [
       { anchors: ['test-first', 'failing-tests'], heading: 'Write tests' },
       { anchors: [], heading: 'Test quality' },
@@ -21,7 +19,7 @@ const RULE_FILES: {
     ],
   },
   {
-    path: 'docs/rules/code.md',
+    path: '.claude/rules/topics/code.md',
     sections: [
       { anchors: [], heading: 'Code smells' },
       { anchors: [], heading: 'Placement' },
@@ -30,7 +28,7 @@ const RULE_FILES: {
     ],
   },
   {
-    path: 'docs/rules/git.md',
+    path: '.claude/rules/topics/git.md',
     sections: [
       { anchors: [], heading: 'Branches' },
       { anchors: [], heading: 'Commit messages' },
@@ -38,7 +36,7 @@ const RULE_FILES: {
     ],
   },
   {
-    path: 'docs/rules/pull-requests.md',
+    path: '.claude/rules/topics/pull-requests.md',
     sections: [
       {
         anchors: ['small-departures', 'big-departures'],
@@ -52,7 +50,7 @@ const RULE_FILES: {
     ],
   },
   {
-    path: 'docs/rules/plans.md',
+    path: '.claude/rules/topics/plans.md',
     sections: [
       { anchors: ['item-types', 'plan-before-code'], heading: 'Item types' },
       {
@@ -69,7 +67,7 @@ const RULE_FILES: {
     ],
   },
   {
-    path: 'docs/rules/scope.md',
+    path: '.claude/rules/topics/scope.md',
     sections: [
       { anchors: ['ready-label', 'stale-facts'], heading: 'Before you build' },
       {
@@ -82,7 +80,7 @@ const RULE_FILES: {
       },
     ],
   },
-  { path: 'docs/rules/data.md', sections: [] },
+  { path: '.claude/rules/topics/data.md', sections: [] },
 ];
 // The files that a run or a session loads: an agent file, a Claude workflow, a skill or AGENTS.md.
 const LOADED = [
@@ -137,15 +135,15 @@ const sections = (text: string) =>
       heading: block.split('\n')[0],
     }));
 
-// The anchor names that a text cites in one topic file: links to it from anywhere (`docs/rules/x.md#a`,
-// `rules/x.md#a`), links inside it, links from a file beside it (`x.md#a`) and plain-text names
-// (`docs/rules/x.md, a rule`).
+// The anchor names that a text cites in one topic file: links to it from any folder
+// (`../.claude/rules/topics/x.md#a`), links inside it, links from a file beside it (`x.md#a`) and
+// plain-text names (`.claude/rules/topics/x.md, a rule`).
 const citedNames = (
   text: string,
   rulePath: string,
   where: { besideRules?: boolean; inRules?: boolean } = {}
 ) => {
-  const name = escaped(rulePath.replace(/^docs\//, ''));
+  const name = escaped(rulePath.replace(/^\.claude\//, ''));
   const file = escaped(posix.basename(rulePath));
 
   return [
@@ -184,25 +182,27 @@ const loadedFiles = () =>
     .filter(Boolean);
 
 describe('rule citations (fixtures)', () => {
-  const TESTS = 'docs/rules/tests.md';
-  const SCOPE = 'docs/rules/scope.md';
+  const TESTS = '.claude/rules/topics/tests.md';
+  const SCOPE = '.claude/rules/topics/scope.md';
 
   it('finds a citation by number', () => {
     expect(
-      numberCitations('Follow docs/rules/scope.md rule 10, then rules 2 and 4.')
+      numberCitations(
+        'Follow .claude/rules/topics/scope.md rule 10, then rules 2 and 4.'
+      )
     ).toEqual(['rule 10', 'rules 2']);
   });
 
   it('accepts a citation by name', () => {
     expect(
       numberCitations(
-        'Follow [the failing-tests rule](docs/rules/tests.md#failing-tests).'
+        'Follow [the failing-tests rule](.claude/rules/topics/tests.md#failing-tests).'
       )
     ).toEqual([]);
   });
 
   it('finds a citation by number in a comment', () => {
-    expect(numberCitations('// docs/rules/scope.md rule 4')).toEqual([
+    expect(numberCitations('// .claude/rules/topics/scope.md rule 4')).toEqual([
       'rule 4',
     ]);
   });
@@ -237,7 +237,7 @@ describe('rule citations (fixtures)', () => {
 
     expect(
       missingAnchors(
-        '[a](../docs/rules/tests.md#failing-tests) [b](rules/tests.md#test-first)',
+        '[a](../.claude/rules/topics/tests.md#failing-tests) [b](../../../.claude/rules/topics/tests.md#test-first)',
         known,
         TESTS
       )
@@ -246,7 +246,11 @@ describe('rule citations (fixtures)', () => {
 
   it('names a plain-text name that has no anchor', () => {
     expect(
-      missingAnchors('docs/rules/tests.md, failing-tests rule', [], TESTS)
+      missingAnchors(
+        '.claude/rules/topics/tests.md, failing-tests rule',
+        [],
+        TESTS
+      )
     ).toEqual(['failing-tests']);
   });
 
@@ -276,14 +280,14 @@ describe('rule citations (fixtures)', () => {
   it('does not take a cite of another topic file', () => {
     expect(
       missingAnchors(
-        'the [rule](../../docs/rules/scope.md#test-first)',
+        'the [rule](../../.claude/rules/topics/scope.md#test-first)',
         [],
         TESTS
       )
     ).toEqual([]);
     expect(
       missingAnchors(
-        'the [rule](../../docs/rules/scope.md#test-first)',
+        'the [rule](../../.claude/rules/topics/scope.md#test-first)',
         ['hand-back'],
         SCOPE
       )
@@ -299,30 +303,20 @@ describe('rule citations (repo)', () => {
   const files = [...new Set([...IN_SCOPE, ...loadedFiles()])];
 
   // Every agent loads each topic file whole, so each rule applies with no citation.
-  it('lists each topic file that CLAUDE.md imports', () => {
-    expect(RULE_FILES.map(rule => rule.path)).toEqual(
-      importsOf(readFileSync('CLAUDE.md', 'utf8')).filter(path =>
-        path.startsWith('docs/rules/')
-      )
-    );
-  });
-
-  // A topic file that CLAUDE.md does not import loads in no run.
-  it('finds no file in docs/rules/ that CLAUDE.md does not import', () => {
+  // Claude Code loads each file of .claude/rules/topics/ whole, so this list is the folder.
+  it('lists each topic file in .claude/rules/topics/', () => {
     expect(
-      readdirSync('docs/rules')
-        .map(name => `docs/rules/${name}`)
+      readdirSync('.claude/rules/topics')
+        .map(name => `.claude/rules/topics/${name}`)
         .sort()
     ).toEqual(RULE_FILES.map(rule => rule.path).sort());
   });
 
   // data.md has no `##` heading, so the section pin above holds none of its anchors.
-  it('keeps the anchors of docs/rules/data.md', () => {
-    expect(anchors(readFileSync('docs/rules/data.md', 'utf8'))).toEqual([
-      'data-rules',
-      'untrusted-text',
-      'comment-filter',
-    ]);
+  it('keeps the anchors of .claude/rules/topics/data.md', () => {
+    expect(
+      anchors(readFileSync('.claude/rules/topics/data.md', 'utf8'))
+    ).toEqual(['data-rules', 'untrusted-text', 'comment-filter']);
   });
 
   it.each(rules)('$path has each named anchor under its heading', rule => {
@@ -346,7 +340,7 @@ describe('rule citations (repo)', () => {
     ];
     const missing = files.flatMap(path =>
       missingAnchors(readFileSync(path, 'utf8'), known, rule.path, {
-        besideRules: path.startsWith('docs/rules/'),
+        besideRules: path.startsWith('.claude/rules/topics/'),
         inRules: path === rule.path,
       }).map(name => `${path}: ${name}`)
     );

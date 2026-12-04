@@ -16,11 +16,11 @@ Your first command is `gh pr view <n> --json title,body,headRefName`. The plan t
 
 ## The checks
 
-- Run the checks that the [checks-per-run table](../../docs/rules/tests.md#checks-per-run) gives a conflict resolution.
+- Run the checks that the [checks-per-run table](../../.claude/rules/topics/tests.md#checks-per-run) gives a conflict resolution.
 - If a check fails because of the merge, fix it only if the fix stays within the PR's plan. If not, run `git merge --abort`. Push nothing. Say why.
 
 ## The push
 
 Run `git commit --no-edit`. Then run `git push`. The push starts the PR's checks.
 
-End with the [final comment](../../docs/rules/pull-requests.md#final-comment).
+End with the [final comment](../../.claude/rules/topics/pull-requests.md#final-comment).

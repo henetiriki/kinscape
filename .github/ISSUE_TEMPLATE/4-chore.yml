@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Only the tech lead files a chore. The tech lead builds some chores in a local session ([docs/rules/scope.md, hand-back rule](https://github.com/henetiriki/kinscape/blob/main/docs/rules/scope.md#hand-back)).
+        Only the tech lead files a chore. The tech lead builds some chores in a local session ([.claude/rules/topics/scope.md, hand-back rule](https://github.com/henetiriki/kinscape/blob/main/.claude/rules/topics/scope.md#hand-back)).
   - type: textarea
     id: change
     attributes:

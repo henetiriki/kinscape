@@ -7,7 +7,7 @@ A map of South Africa from 1652 to today. Historical boundaries redraw as a date
 - `docs/requirements.md`: the baseline requirements; each has an ID (`MAP-03`). Cite IDs in plans, commits and PRs.
 - `design/DESIGN.md`: the screens, and an index of the design files: how things look, the component folders and the page rule.
 - [`design/topics/tokens.md`](design/topics/tokens.md): how a token value travels, from `design/kinscape.tokens.json` to the canvas.
-- A screen that needs a missing component follows the [missing-components rule](docs/rules/scope.md#missing-components).
+- A screen that needs a missing component follows the [missing-components rule](.claude/rules/topics/scope.md#missing-components).
 - A [workflow](design/CANVAS.md#making-the-snapshots-and-jpgs) writes `design/source/*.html`, `design/*.jpg` and `design/cards/`. Never edit these files. Edit `design/canvas/` only as [`design/CANVAS.md`](design/CANVAS.md) says. To delete a generated design file, follow [the rule](design/CANVAS.md#who-deletes-a-generated-file). If the app can't match a snapshot, or one looks wrong, don't hide the difference in code. Raise a Bug that names the screen and the difference. A change to the design system's inputs follows [Changing the design system](design/CANVAS.md#changing-the-design-system).
 - [`docs/architecture.md`](docs/architecture.md): where changes go and the patterns to follow. [`docs/architecture-target.md`](docs/architecture-target.md) holds proposals, not rules.
 - [`docs/how-we-work.md`](docs/how-we-work.md): the workflow, labels, roles, Intents and Specs. File an Intent for a new idea or requirement change.
@@ -15,15 +15,15 @@ A map of South Africa from 1652 to today. Historical boundaries redraw as a date
 
 ## Rules
 
-Every agent loads each topic file whole: `CLAUDE.md` imports them. A topic file wins over a role file. A role file only adds steps. A CI role name also covers its local skill, unless a row names the skill. A respond run that builds counts as a build.
+Claude Code loads each file of `.claude/rules/topics/` whole, and claude-code-action restores `.claude/` from `main`. A topic file wins over a role file. A role file only adds steps. A CI role name also covers its local skill, unless a row names the skill. A respond run that builds counts as a build.
 
-- [Tests](docs/rules/tests.md)
-- [Code](docs/rules/code.md)
-- [Git](docs/rules/git.md)
-- [Pull requests](docs/rules/pull-requests.md)
-- [Plans](docs/rules/plans.md)
-- [Scope](docs/rules/scope.md)
-- [Data](docs/rules/data.md)
+- [Tests](.claude/rules/topics/tests.md)
+- [Code](.claude/rules/topics/code.md)
+- [Git](.claude/rules/topics/git.md)
+- [Pull requests](.claude/rules/topics/pull-requests.md)
+- [Plans](.claude/rules/topics/plans.md)
+- [Scope](.claude/rules/topics/scope.md)
+- [Data](.claude/rules/topics/data.md)
 - [Security](docs/security.md)
 - [Writing](docs/writing.md)
 

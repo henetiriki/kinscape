@@ -8,7 +8,7 @@ Claude writes most drafts and code; people make the decisions. The **product own
 - **Spec:** one slice of an Intent: what will change and how we'll know it works. It is small enough for one pull request. The PO approves a Spec that changes what the user sees. The tech lead approves an engineering-only Spec. Its id is the milestone and a sequence (`M1.4`). A Spec of a child Intent adds its number (`M2.16.1`). An Intent outside the milestones gets a short prefix (`DM.1`).
 - File a Spec with its Intent's number, not `M<n>` (except M0). Otherwise GitHub does not link it as a sub-issue. When its last Spec closes, a workflow sets the Intent to `status: ready-for-po`. The PO checks the outcome and closes it. When the last child Intent of an umbrella closes, the PO checks the umbrella and closes it.
 - **Bug, Chore:** take a Spec's path, with ids `B<n>` and `C<n>`.
-- **Plan:** how to build a Spec, Bug or Chore, for example `plans/M0.1-hello-vercel.md` ([rules](rules/plans.md)). It gives these parts:
+- **Plan:** how to build a Spec, Bug or Chore, for example `plans/M0.1-hello-vercel.md` ([rules](../.claude/rules/topics/plans.md)). It gives these parts:
   - files;
   - order of work;
   - risks;
@@ -82,7 +82,7 @@ Answer with `D1: B` or `D1: other, <your option>`:
 - On an issue, start the comment with `@claude`, or nothing records it. In a plan PR's approving review, you need no `@claude`.
 - Claude records the answer. It edits the issue body as [`shared-ci.md`](../.github/agent/shared-ci.md) says.
 - The rewrite adds `**Answer: B** (PO)` under the decision and marks each option not chosen with strikethrough (`~~…~~`). It also rewords any Summary, Behaviour or Acceptance check that the answer changes.
-- A respond run records a plan answer as the [plan PR flow](rules/plans.md#plan-pr-flow) says.
+- A respond run records a plan answer as the [plan PR flow](../.claude/rules/topics/plans.md#plan-pr-flow) says.
 - Hard-to-reverse engineering choices go to the tech lead, even in a Spec the PO approves.
 
 ## Roles and labels: whose turn is it?

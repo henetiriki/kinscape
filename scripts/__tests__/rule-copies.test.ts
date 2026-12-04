@@ -15,11 +15,15 @@ const mdIn = (folder: string): string[] =>
     return name.endsWith('.md') ? [path] : [];
   });
 
-// The topic files that every agent loads whole: the CLAUDE.md imports other than AGENTS.md.
-const TOPICS = read('CLAUDE.md')
-  .match(/^@(\S+)$/gm)!
-  .map(line => line.slice(1))
-  .filter(file => file !== 'AGENTS.md');
+// The topic files that every agent loads whole: each file of .claude/rules/topics/, and the
+// CLAUDE.md imports other than AGENTS.md.
+const TOPICS = [
+  ...mdIn('.claude/rules/topics'),
+  ...read('CLAUDE.md')
+    .match(/^@(\S+)$/gm)!
+    .map(line => line.slice(1))
+    .filter(file => file !== 'AGENTS.md'),
+];
 // The files that must link a topic rule, not hold a copy of it (#1314).
 const OTHERS = [
   'AGENTS.md',
@@ -82,7 +86,7 @@ describe('sentences', () => {
 
 describe('copies', () => {
   const topics = {
-    'docs/rules/tests.md':
+    '.claude/rules/topics/tests.md':
       '**Failing tests.** Fix the code, not the test, when a test fails in the build.',
   };
 
@@ -97,7 +101,7 @@ describe('copies', () => {
       {
         file: 'a.md',
         sentence: 'fix the code, not the test, when a test fails in the build',
-        topic: 'docs/rules/tests.md',
+        topic: '.claude/rules/topics/tests.md',
       },
     ]);
   });
@@ -106,7 +110,7 @@ describe('copies', () => {
     expect(
       copies(topics, {
         'a.md':
-          'Follow the [failing-tests rule](docs/rules/tests.md#failing-tests).',
+          'Follow the [failing-tests rule](.claude/rules/topics/tests.md#failing-tests).',
       })
     ).toEqual([]);
   });

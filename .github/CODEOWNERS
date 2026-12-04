@@ -11,7 +11,6 @@
 AGENTS.md @henetiriki
 CLAUDE.md @henetiriki
 docs/patterns/** @henetiriki
-docs/rules/** @henetiriki
 docs/security.md @henetiriki
 docs/writing.md @henetiriki
 scripts/agent-*.mts @henetiriki

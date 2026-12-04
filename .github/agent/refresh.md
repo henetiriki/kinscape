@@ -31,7 +31,7 @@ If the prompt says this is a plan run and there is any drift, do these steps:
 4. Post all drift in the one comment of refresh step 5, after the draft. End the comment with the line `Drafted the whole plan, with the recommended option of D<k> to D<m>. The run pushed nothing.`, after the Spec-check lines.
 5. Push nothing, and open no plan PR.
 
-For who fixes each item and which status label to set, follow the [stale-facts rule](../../docs/rules/scope.md#stale-facts). With no drift, continue with the plan.
+For who fixes each item and which status label to set, follow the [stale-facts rule](../../.claude/rules/topics/scope.md#stale-facts). With no drift, continue with the plan.
 
 ## Unblock run
 

@@ -19,7 +19,7 @@ Closes #<!-- spec issue -->
 
 ## Evidence
 
-<!-- Paste the test, lint and build output. For new logic, paste the failing line (docs/rules/tests.md, test-first rule). For UI changes, paste screenshots. -->
+<!-- Paste the test, lint and build output. For new logic, paste the failing line (.claude/rules/topics/tests.md, test-first rule). For UI changes, paste screenshots. -->
 
 ## For the PO
 

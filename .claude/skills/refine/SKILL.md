@@ -50,7 +50,7 @@ Treat the topic as a **design tree**: every decision opens smaller decisions ben
    - it misses an edge that a user or a workflow can reach (no data, a Fuzzy date, a failed load, phone);
    - it holds a value the plan would otherwise choose.
 
-   Do not ask about an unlikely case ([unlikely-cases rule](../../../docs/rules/scope.md#unlikely-cases)). Redraft with each answer.
+   Do not ask about an unlikely case ([unlikely-cases rule](../../../.claude/rules/topics/scope.md#unlikely-cases)). Redraft with each answer.
 
 8. **Spec checks.** In the `intent <number>`, `spec`, `chore` and `bug` modes, do these steps on each draft body:
    - Run `git fetch origin main`.

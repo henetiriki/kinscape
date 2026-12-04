@@ -1,7 +1,7 @@
 # Plan: <spec-id>: <name>
 
 <!--
-Copy to plans/<spec-id>-<slug>.md. Rules: docs/rules/plans.md. Budget: 1500 words.
+Copy to plans/<spec-id>-<slug>.md. Rules: .claude/rules/topics/plans.md. Budget: 1500 words.
 Omit any section that would only say "none".
 -->
 
@@ -29,7 +29,7 @@ Omit any section that would only say "none".
 
 ## Files that change
 
-<!-- List each test that the failing-tests rule (docs/rules/tests.md) names. -->
+<!-- List each test that the failing-tests rule (.claude/rules/topics/tests.md) names. -->
 
 | File | New / changed | What |
 | ---- | ------------- | ---- |
@@ -37,7 +37,7 @@ Omit any section that would only say "none".
 
 ## Order of work
 
-<!-- A change to a design system input: list the steps that the _Issue text_ of [Changing the design system](../design/CANVAS.md#changing-the-design-system) gives. Say who runs steps 3 to 5, as the design-system rule (docs/rules/scope.md) says. -->
+<!-- A change to a design system input: list the steps that the _Issue text_ of [Changing the design system](../design/CANVAS.md#changing-the-design-system) gives. Say who runs steps 3 to 5, as the design-system rule (.claude/rules/topics/scope.md) says. -->
 
 1.
 

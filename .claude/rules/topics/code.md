@@ -19,7 +19,7 @@ The reviewer flags a broken rule. It names the refactoring that fixes it, for ex
 
 - Put each new file where `docs/architecture.md` › _Where does X go_ and its layer table say (no domain type under `lib/ui`).
 - Follow the pattern rows of `docs/architecture.md` and `docs/patterns/` whose _Enforced by_ is "Review".
-- Follow the naming rule in [`AGENTS.md` › _Source of truth_](../../AGENTS.md#source-of-truth).
+- Follow the naming rule in [`AGENTS.md` › _Source of truth_](../../../AGENTS.md#source-of-truth).
 
 ## Pattern table
 

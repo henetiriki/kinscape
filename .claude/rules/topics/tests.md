@@ -35,13 +35,13 @@ In a fix review or a conflict resolution, never change a test to make a finding 
 
 Before you report done, run the checks that the table gives your run. Paste the output.
 
-| Run                            | Checks                                                                                                                                               |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CI build, `build-local`        | Affected test file while you iterate. Then the full `npm test` and `npm run e2e` once. All of [Commands](../../AGENTS.md#commands) if you built work |
-| Fix review, `fix-review-local` | All of Commands, but only the affected tests: CI runs `npm run e2e`                                                                                  |
-| Resolve conflict               | Lint, the affected tests and `format:check`                                                                                                          |
-| Review                         | None: `npm` is off ([`review.md`](../../.github/agent/review.md))                                                                                    |
-| Unblock refresh                | None: `refresh-settings.json` allows no `npm` command                                                                                                |
-| Any other run                  | All of Commands                                                                                                                                      |
+| Run                            | Checks                                                                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI build, `build-local`        | Affected test file while you iterate. Then the full `npm test` and `npm run e2e` once. All of [Commands](../../../AGENTS.md#commands) if you built work |
+| Fix review, `fix-review-local` | All of Commands, but only the affected tests: CI runs `npm run e2e`                                                                                     |
+| Resolve conflict               | Lint, the affected tests and `format:check`                                                                                                             |
+| Review                         | None: `npm` is off ([`review.md`](../../../.github/agent/review.md))                                                                                    |
+| Unblock refresh                | None: `refresh-settings.json` allows no `npm` command                                                                                                   |
+| Any other run                  | All of Commands                                                                                                                                         |
 
 In a local session, if `npm run e2e` cannot start the browser, say so under Evidence. Name the CI e2e job as the check.

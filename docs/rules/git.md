@@ -4,7 +4,7 @@
 
 - Work on a branch. The [item-types table](plans.md#item-types) gives its name.
 - Before you change anything, check that the change belongs on the checked-out branch.
-- For a new branch, run `git fetch origin main` and branch from `origin/main`.
+- For a new branch, run `git fetch origin main`. Then branch from `origin/main`.
 - Put worktrees in `.claude/worktrees/`.
 
 ## Commit messages
@@ -22,7 +22,7 @@ Write a branch commit as `<type>(<id>): <what changed>`. `<id>` is the id from t
 | `docs`   | Docs-only change                                    |
 | `test`   | Test-only change                                    |
 
-A branch commit can also be `<id>: <what changed>` with no type, such as `B.1307: fix the Approve job sparse checkout`.
+A merge commit keeps the message that git writes. A branch commit can also be `<id>: <what changed>` with no type, such as `B.1307: fix the Approve job sparse checkout`.
 
 Only a bot writes a bare `chore: <text>`:
 
@@ -36,4 +36,6 @@ The squash commit on `main` is the PR title ([title and body](pull-requests.md#t
 
 - Never use `--no-verify`. If a hook fails, fix the code.
 - Never push to `main`. Never merge a PR. Never deploy to production.
-- In a fix review or a conflict resolution, never rebase. Never force-push.
+- In a fix review or a conflict resolution, do not do these:
+  - rebase;
+  - force-push.

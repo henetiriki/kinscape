@@ -59,6 +59,7 @@ describe('budgetFor', () => {
     ['docs/rules/pull-requests.md', 620],
     ['docs/rules/scope.md', 920],
     ['docs/rules/tests.md', 440],
+    ['docs/rules/new.md', 300],
     ['docs/writing.md', 550],
     ['docs/how-we-work.md', 1280],
     ['docs/building.md', 510],

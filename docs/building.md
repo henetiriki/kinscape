@@ -8,7 +8,14 @@ A Bug or Chore takes the same path; below, "Spec" means all three. Branch names,
 
 1. The tech lead sets `status: ready-for-agent`. Claude plans in GitHub Actions and opens a draft pull request with the plan ([plan rules](rules/plans.md)). Comment `@claude` there to change it.
 2. The tech lead's approving review starts the build. Answer the plan's open [decisions](how-we-work.md#decisions) in that review.
-3. Claude records them (and rewords the Spec if one changes its text), builds, rewrites the PR description and marks it ready ([plan PR flow](rules/plans.md#plan-pr-flow)). A draft runs only the words check.
+3. Claude does these steps ([plan PR flow](rules/plans.md#plan-pr-flow)):
+   1. It records them, and rewords the Spec if one changes its text.
+   2. It builds.
+   3. It rewrites the PR description.
+   4. It marks the PR ready.
+
+   A draft runs only the words check.
+
 4. Claude reviews each ready pull request. It skips Dependabot's PRs, the bot's action-pin PR (a person's push gets a review) and `plans/`-only PRs. A change to `claude-code-review.yml` gets a comment. `Review` is a required check: it fails while a finding is open, and a skipped PR gets a green one. To clear a wrong finding, reply with the reason and push. The tech lead adds the `fix-review` label to have Claude fix the findings and push. The run removes the label, and the push starts a new review. A fork or `hand-back` PR never runs. A draft, or anyone else's label, does nothing and the label stays. When the PR is ready, remove the label and add it again.
 5. The tech lead adds `resolve-conflict` to have Claude merge `main` into the PR and push, or comment why not. As `fix-review`, but a draft runs too.
 6. For a `hand-back` PR, CI builds the rows that are not hand-back paths ([hand-back rule](rules/scope.md#hand-back)). Then the tech lead runs [`/build-local <n>`](../.claude/skills/build-local/SKILL.md) or [`/fix-review-local <n>`](../.claude/skills/fix-review-local/SKILL.md) in a local session.

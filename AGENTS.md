@@ -17,8 +17,15 @@ A map of South Africa from 1652 to today. Historical boundaries redraw as a date
 
 Every agent loads each topic file whole: `CLAUDE.md` imports them. A topic file wins over a role file. A role file only adds steps. A CI role name also covers its local skill, unless a row names the skill. A respond run that builds counts as a build.
 
-- [Tests](docs/rules/tests.md), [code](docs/rules/code.md), [git](docs/rules/git.md), [pull requests](docs/rules/pull-requests.md), [plans](docs/rules/plans.md), [scope](docs/rules/scope.md) and [data](docs/rules/data.md).
-- [Security](docs/security.md) and [writing](docs/writing.md).
+- [Tests](docs/rules/tests.md)
+- [Code](docs/rules/code.md)
+- [Git](docs/rules/git.md)
+- [Pull requests](docs/rules/pull-requests.md)
+- [Plans](docs/rules/plans.md)
+- [Scope](docs/rules/scope.md)
+- [Data](docs/rules/data.md)
+- [Security](docs/security.md)
+- [Writing](docs/writing.md)
 
 ## Commands
 

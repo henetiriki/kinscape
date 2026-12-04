@@ -39,7 +39,7 @@ describe('sentences', () => {
       sentences(
         '<a id="x"></a>**Failing tests.** Fix the code, not the [test](../a.md#b) that `fails` today.'
       )
-    ).toEqual(['fix the code, not the test that fails today.']);
+    ).toEqual(['fix the code, not the test that fails today']);
   });
 
   it('splits list items, table cells and sentences', () => {
@@ -51,10 +51,28 @@ describe('sentences', () => {
         ].join('\n')
       )
     ).toEqual([
-      'run one command in each bash call of the whole run.',
-      'use no pipe in any command of the run.',
+      'run one command in each bash call of the whole run',
+      'use no pipe in any command of the run',
       'run the full test suite once before you push the branch',
     ]);
+  });
+
+  it('drops emphasis and the final stop, so a copy with other marks still matches', () => {
+    expect(
+      sentences(
+        'If the _Files that change_ table names a path, build the other rows.'
+      )
+    ).toEqual(
+      sentences(
+        'If the Files that change table names a path, build the other rows'
+      )
+    );
+  });
+
+  it('keeps a snake_case name', () => {
+    expect(
+      sentences('Set the main_files list of each caller to the topic files.')
+    ).toEqual(['set the main_files list of each caller to the topic files']);
   });
 
   it('drops a sentence with fewer than eight words', () => {
@@ -78,7 +96,7 @@ describe('copies', () => {
     ).toEqual([
       {
         file: 'a.md',
-        sentence: 'fix the code, not the test, when a test fails in the build.',
+        sentence: 'fix the code, not the test, when a test fails in the build',
         topic: 'docs/rules/tests.md',
       },
     ]);

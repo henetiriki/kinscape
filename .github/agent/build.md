@@ -19,7 +19,7 @@ The plan is approved and its decisions are recorded: `scripts/agent-approve.mts`
    - If a reword fails, leave that issue and continue.
    - In the PR body and your final comment, name each reworded, closed and failed issue, and each problem.
 2. **Stale facts.** Run the [stale-facts](../../docs/rules/scope.md#stale-facts) check. On a mismatch, stop before you write code.
-3. Build the rows that are not hand-back paths ([hand-back rule](../../docs/rules/scope.md#hand-back)). Run the checks that [checks per run](../../docs/rules/tests.md#checks-per-run) gives a CI build, in its order. Push before the last checks.
+3. Build the rows that are not hand-back paths ([hand-back rule](../../docs/rules/scope.md#hand-back)). Run the checks that the [checks-per-run table](../../docs/rules/tests.md#checks-per-run) gives a CI build, in its order. Push before the last checks.
 4. If every check passes, run the [ready check](../../docs/rules/pull-requests.md#ready-check).
 5. Set the PR title and body as the [title-and-body rule](../../docs/rules/pull-requests.md#title-and-body) says. Keep the reword line.
 6. Set the `hand-back` label and the draft state as the CI build row of the [draft-state table](../../docs/rules/pull-requests.md#draft-state) says.

@@ -72,12 +72,12 @@ jobs:
       # shared-ci.md first (scripts/__tests__/load-agent-files.test.ts checks it).
       agent_files: shared-ci.md refresh.md shared-spec-checks.md shared-evidence.md
       prompt: >-
-        Pick up Spec, Bug or Chore #${{ github.event.issue.number }}. Draft the plan only. Follow docs/rules/plans.md.
+        Plan Spec, Bug or Chore #${{ github.event.issue.number }}. Draft the plan only. Follow docs/rules/plans.md.
         First refresh it as .github/agent/refresh.md says; this is a plan run.
         The issues that blocked it are in `gh api repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/dependencies/blocked_by`.
-        Run `npm run plan:new -- ${{ github.event.issue.number }} <slug>`. Pick a slug of two to four words. Read each issue that it lists, as docs/rules/plans.md, related-issues rule says.
+        Run `npm run plan:new -- ${{ github.event.issue.number }} <slug>`. Pick a slug of two to four words. Read each issue that it lists (docs/rules/plans.md, related-issues rule).
         Add one line to your comment that lists the related issues you read. If you read none, write "Related issues read: none".
-        If a Chore needs a secret or is too big, hand it back at plan time as docs/rules/scope.md, hand-back rule says.
+        If a Chore needs a secret or is too big, open no plan PR (docs/rules/scope.md, hand-back rule).
         Write each open choice as a decision in the format in docs/how-we-work.md.
         Put `Closes #${{ github.event.issue.number }}` in the plan PR's body, so the gates and the safety net can find it.
         Push before you stop, then comment on the Spec with a link to the plan PR.

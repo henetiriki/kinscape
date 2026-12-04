@@ -1,14 +1,19 @@
 # Code rules
 
-The reviewer flags a broken rule. It names the refactoring that fixes it, such as Extract Function, Split Phase, Move Function or Remove Dead Code.
+The reviewer flags a broken rule. It names the refactoring that fixes it, for example:
+
+- Extract Function
+- Split Phase
+- Move Function
+- Remove Dead Code
 
 ## Code smells
 
 - Keep logic in one place: no copied helper, and no second implementation of one port.
 - Keep a function to one phase.
-- Build no stand-in for a missing component ([missing-components rule](scope.md#missing-components)).
+- Follow the [missing-components rule](scope.md#missing-components).
 - Define a type or constant once. Search for its name first.
-- Use a domain type where one exists (`Day`, branded ids, `lib/domain/validity/`), not a list of primitives.
+- If a domain type exists (`Day`, branded ids, `lib/domain/validity/`), use it, not a list of primitives.
 
 ## Placement
 
@@ -18,13 +23,13 @@ The reviewer flags a broken rule. It names the refactoring that fixes it, such a
 
 ## Pattern table
 
-- When you add a pattern, rule or guard, name the test or lint rule that fails when it breaks. Do the same when you call a rule "enforced". Write "Review" only for a rule no test can express.
+- When you add a pattern, rule or guard, name the test or lint rule that fails when it breaks. When you call a rule "enforced", do the same. Write "Review" only for a rule no test can express.
 - List a new top-level folder or script in the _Where_ column of its pattern rows.
 - Add a new path in a _Where_ cell of a pattern file to the `paths:` of that file too.
 
 ## Scale
 
-On a request path, calculate the number at M4 scale (about 1,640 Boundary versions; Pins as sized in `docs/requirements.md` NFRs). Do not:
+On a request path, calculate the number at M4 scale (about 1,640 Boundary versions; the Pin counts that the `docs/requirements.md` NFRs give). Do not:
 
 - parse or load reference data per request without a memo;
 - loop in a nested or pairwise way over Boundary versions or Pins;

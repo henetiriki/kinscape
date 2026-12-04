@@ -10,7 +10,14 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 
 **Homes.**
 
-- Seven topic files in `docs/rules/`, which `CLAUDE.md` imports: `tests.md`, `code.md`, `git.md`, `pull-requests.md`, `plans.md`, `scope.md` and `data.md`. `docs/security.md` and `docs/writing.md` stay.
+- Seven topic files in `docs/rules/`, which `CLAUDE.md` imports. `docs/security.md` and `docs/writing.md` stay.
+  - `tests.md`
+  - `code.md`
+  - `git.md`
+  - `pull-requests.md`
+  - `plans.md`
+  - `scope.md`
+  - `data.md`
 - Shared files in `.github/agent/`:
   - `shared-ci.md` (D2): `rules.md` without line 12 (goes to `data.md`) and line 13 (goes to `plans.md`).
   - `shared-spec-checks.md`, renamed from `spec-checks.md`.
@@ -34,14 +41,23 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 
 **Loading.**
 
-- `main_files` of build, fix review and resolve conflict, and the review load and copy steps: drop the code-rules files and add `docs/rules/*.md`.
+- `main_files` of build, fix review and resolve conflict, and the review load and copy steps: drop the code-rules files. Add `docs/rules/*.md`.
 - `agent_files`: `shared-ci.md` replaces `rules.md`. Plan and unblock add `shared-evidence.md`.
-- D1: the `SessionStart` hook of `.github/agent/settings.json` restores every `CLAUDE.md` import from `origin/main`, not only `AGENTS.md`. A respond run then reads main's rules after tag mode checks out the PR branch. `resolve-conflict.md` clears the marks of the same list before its merge.
+- D1: the `SessionStart` hook of `.github/agent/settings.json` restores every `CLAUDE.md` import from `origin/main`, not only `AGENTS.md`. A respond run then reads main's rules after tag mode fetches the PR branch. `resolve-conflict.md` clears the marks of the same list before its merge.
 
 **Guards.**
 
 - `scripts/rule-imports.mts`: a pure function lists each `CLAUDE.md` import that a `main_files` list, the review copy loop or the hook lacks. `load-agent-files.test.ts` runs it on each workflow and on a broken fixture.
-- `scripts/rule-copies.mts`: it splits each topic file into sentences of 8 or more words, without link targets. It returns each sentence that a role file, shared file, skill or step 6 doc also holds. A test runs it on the repo and on a broken fixture.
+- `scripts/rule-copies.mts`: it splits each topic file into sentences of 8 or more words, without link targets. It returns each sentence that one of these files also holds:
+  - a role file, a shared file or a skill
+  - `AGENTS.md`
+  - `docs/how-we-work.md`
+  - `docs/building.md`
+  - `design/CANVAS.md`
+  - `.github/pull_request_template.md`
+
+  A test runs it on the repo and on a broken fixture.
+
 - `review-code.md` gets a line that flags a line that restates or contradicts a topic file.
 
 **Mapping.** The row tables on #1311, #1313 and #1315 are the input. Three subagents read one table each, with the files on `main`. Each returns rows: old `file:line`, gist, and new home (`docs/rules/<f>.md#<anchor>`, `shared-<x>.md`, "role-only" or "duplicate of <row>"). I merge the rows and write the files. The PR posts the rows as one comment for each source group.
@@ -50,7 +66,7 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 
 **D1 · How respond loads main's topic files** · Decides: Tech lead
 
-**Answer: A** (Tech lead). Tag mode checks out the PR branch after the copy step (`load-agent-files.test.ts:833`), so a respond `main_files` list is lost.
+**Answer: A** (Tech lead). Tag mode fetches the PR branch after the copy step (`load-agent-files.test.ts:833`), so it overwrites the respond `main_files` copies.
 
 - **A.** The `SessionStart` hook restores every `CLAUDE.md` import from `origin/main`. Done check 10 changes. Cost: the hook string pin changes.
 - ~~**B.** Add `main_files` to `claude-respond.yml`, and check a live run.~~
@@ -59,7 +75,7 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 
 **Answer: A** (Tech lead). A topic file loads in each local session and in review, where those rules are false.
 
-- **A.** `rules.md` becomes `.github/agent/shared-ci.md`, which only the CI roles load. Seven topic files: What to change 1 and 3, and done checks 1 and 2 change.
+- **A.** `rules.md` becomes `.github/agent/shared-ci.md`, which only the CI roles load. The issue keeps seven topic files. Items 1 and 3 of What to change, and done checks 1 and 2, change.
 - ~~**B.** `docs/rules/ci.md` with an "In a CI run other than review" line.~~
 
 ## Files that change
@@ -84,7 +100,7 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 ## Order of work
 
 1. Branch from `origin/main` with `--no-track`. Commit this plan as `plan(C1314): approved by @henetiriki`.
-2. After a yes from the tech lead, edit #1314 for D1 and D2 and post the change comment.
+2. After a yes from the tech lead, edit #1314 for D1 and D2. Post the change comment.
 3. Run the three mapping subagents in parallel. Merge their rows in the scratchpad. Ask the tech lead about each row with no clear home.
 4. Write the topic and shared files. Delete the moved lines from the role files and skills.
 5. Delete the old files with `git rm`. Fix each reader that `git grep` finds outside the plan files.
@@ -94,15 +110,20 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 9. A fresh subagent compares each topic file with its mapping rows and the old text, and reports each change of meaning. Fix each one.
 10. Run the design system steps 2 to 6 in this session (no board shows `DESIGN.md:7`).
 11. Run the checks in `AGENTS.md` › Commands. Record both word totals.
-12. Show the diff and the totals. When the tech lead says so, push, open the PR with `size: accepted`, and post the mapping comments.
+12. Show the diff and the totals. When the tech lead says so, do these steps:
+    1. Push.
+    2. Open the PR with `size: accepted`.
+    3. Post the mapping comments.
 
 ## Risks
 
 - **Meaning drift.** A merge of two texts can change a rule. Step 9 and the mapping rows catch it, and the review reads the rows.
 - **No CI review.** The PR edits `claude-code-review.yml`, so the review does not run. Main also lacks `docs/rules/` until the merge, so each CI copy step deletes those files. The tech lead reviews, and a local `/code-review` runs before the PR is ready.
 - **Open PRs at merge.** Their `main_files` copies and the hook bring main's topic files, but their own links to deleted files fail `doc-links`. A merge of `main` fixes it.
-- **Hook failure.** If a `CLAUDE.md` import is missing on `main`, the hook's checkout fails, and `AGENTS.md` is not restored either. The import-list guard keeps the hook list equal to the imports.
+- **Hook failure.** If a `CLAUDE.md` import is missing on `main`, the hook's checkout fails, and the hook does not restore `AGENTS.md` either. The import-list guard keeps the hook list equal to the imports.
 - **Word totals.** Before: 14,830 words in 34 files (the count of `scripts/word-count.mts` decides). New table rows and conditions add words. The merge of copies must save more.
+- **Hook order.** The Claude Code docs do not say whether a `SessionStart` hook runs before the `CLAUDE.md` imports load. If they load first, a respond run reads the PR head's topic files. A canary test after the merge shows which.
+- **Unlikely case: a nested `CLAUDE.md`.** A PR can add `docs/rules/CLAUDE.md`, which loads when an agent reads that folder. A team member must start the run, and every folder has this exposure. A fix is one copy-step line that deletes each nested `CLAUDE.md` that `main` lacks. The tech lead decides.
 - **Size.** Over the line cap: `size: accepted` (Constraint 1).
 
 ## Proof
@@ -130,11 +151,31 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 ## Deviations
 
 - Step 3: the mapping marked 24 rows unclear. The session gave each one a home with no change of meaning. The PR comments list each home.
-- Step 9: the drift check found 9 changes of meaning. Each one now has its old condition back: test first, both departure rules, checks for every run, the unlikely-case rows, stale facts, Chore filing, the design-system question, the STE check before a post and the review's comment filter.
+- Step 9: the drift check found 9 changes of meaning. Each one has its old condition again:
+  - test first
+  - both departure rules
+  - checks for every run
+  - the unlikely-case rows
+  - stale facts
+  - Chore filing
+  - the design-system question
+  - the STE check before a post
+  - the review's comment filter
 - `AGENTS.md`: a CI role name in a topic file also covers its local skill, and a respond run that builds counts as a build. These keep the reach that `build.md` and `fix-review.md` gave their rules.
-- `scripts/doc-links.mts`: the rule-file cycle entry of `ALLOWLIST` gains the topic files, `refresh.md`, `review.md` and `shared-spec-checks.md`, because the topic files link each other.
+- `scripts/doc-links.mts`: the `ALLOWLIST` entry for the rule-file cycle gains the topic files, `refresh.md`, `review.md` and `shared-spec-checks.md`, because the topic files link each other.
 - `scripts/types.ts` holds the `Copy` type of `rule-copies.mts`, as the lint rule asks.
-- Word totals: 14,830 before, 14,809 after (34 files before, 37 after).
+- Word totals: 14,830 before, 14,826 after (34 files before, 37 after).
 - Step 10: `design/DESIGN.md:7` is not in the bundle. After `npm run design-system`, the publish script listed only the index, and each artifact file had the bundle's sha256. The session sent nothing, so steps 4 and 5 had no input. The canvas copy already matches (done check 12).
-- The local `/code-review` found 8 issues. Each is fixed: the hook marks only tracked imports and excludes the rest, `shared-ci.md` forbids an edit to a marked file, a CI build stays a draft on a design system input, and `HAND_BACK` lists the two new shared files.
-- `npm test` with coverage and `npm run e2e` did not run in the session: the sandbox denies the main checkout's `package.json` and Chromium. All 2,863 `scripts/` tests pass; CI runs the rest.
+- The local `/code-review` found 8 issues. The session fixed each one:
+  - The hook marks only tracked imports and excludes the rest.
+  - `shared-ci.md` forbids an edit to a marked file.
+  - A CI build stays a draft on a design system input.
+  - `HAND_BACK` lists the two new shared files.
+- A second review ran five agents: code, plan, rule meaning, STE and security. The session fixed each finding:
+  - The tech lead decided that the hook also restores `docs/patterns/*`, and that `HAND_BACK` lists `shared-ci.md`.
+  - The rule-meaning fixes: unlikely cases in any other run, plan answers in `build-local` and `fix-review-local` only, merge commits, the unblock refresh checks, the stale-facts steps, the draft-state lead-in and the review row of the comment filter.
+  - The guards: `rule-copies` ignores emphasis and a final stop, a new `docs/rules/` file needs an import and has a budget, and a test pins the `data.md` anchors.
+  - The STE fixes: 70 lines in 27 files.
+- `design/CANVAS.md` did not change: it restates no topic rule (`rule-copies.test.ts`).
+- `build-local` and `fix-review-local` read `shared-local-pr.md` in their first paragraph, not in a step 1, because they have no numbered steps.
+- `npm test` with coverage and `npm run e2e` did not run in the session: the sandbox denies the main checkout's `package.json` and Chromium. All `scripts/` tests pass; CI runs the rest.

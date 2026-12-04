@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { importsOf } from '@ks/scripts/rule-imports.mts';
 
 // A file names a rule by its anchor in a topic file of docs/rules/, never by its number: a
-// renumbered list would leave every number wrong and no check would fail.
+// renumbered list leaves every number wrong, and no check fails.
 // Each topic file lists its `##` headings, with the anchors under each in order.
 const RULE_FILES: {
   path: string;
@@ -137,7 +137,7 @@ const sections = (text: string) =>
       heading: block.split('\n')[0],
     }));
 
-// Anchor names a text cites in one topic file: links to it from anywhere (`docs/rules/x.md#a`,
+// The anchor names that a text cites in one topic file: links to it from anywhere (`docs/rules/x.md#a`,
 // `rules/x.md#a`), links inside it, links from a file beside it (`x.md#a`) and plain-text names
 // (`docs/rules/x.md, a rule`).
 const citedNames = (
@@ -152,9 +152,11 @@ const citedNames = (
     ...[...text.matchAll(new RegExp(`${name}#([\\w-]+)`, 'g'))].map(m => m[1]),
     ...(where.inRules ? [...text.matchAll(IN_FILE_LINK)].map(m => m[1]) : []),
     ...(where.besideRules
-      ? [...text.matchAll(new RegExp(`\\]\\(${file}#([\\w-]+)\\)`, 'g'))].map(
-          m => m[1]
-        )
+      ? [
+          ...text.matchAll(
+            new RegExp(`\\]\\((?:\\./)?${file}#([\\w-]+)\\)`, 'g')
+          ),
+        ].map(m => m[1])
       : []),
     ...[...text.matchAll(new RegExp(`${name}, ([\\w-]+) rule`, 'g'))].map(
       m => m[1]
@@ -264,6 +266,11 @@ describe('rule citations (fixtures)', () => {
       'test-first',
     ]);
     expect(missingAnchors(text, [], TESTS)).toEqual([]);
+    expect(
+      missingAnchors('see [the rule](./tests.md#test-first)', [], TESTS, {
+        besideRules: true,
+      })
+    ).toEqual(['test-first']);
   });
 
   it('does not take a cite of another topic file', () => {
@@ -291,13 +298,31 @@ describe('rule citations (repo)', () => {
   }));
   const files = [...new Set([...IN_SCOPE, ...loadedFiles()])];
 
-  // Every agent loads each topic file whole, so each rule applies with no cite.
+  // Every agent loads each topic file whole, so each rule applies with no citation.
   it('lists each topic file that CLAUDE.md imports', () => {
     expect(RULE_FILES.map(rule => rule.path)).toEqual(
       importsOf(readFileSync('CLAUDE.md', 'utf8')).filter(path =>
         path.startsWith('docs/rules/')
       )
     );
+  });
+
+  // A topic file that CLAUDE.md does not import loads in no run.
+  it('finds no file in docs/rules/ that CLAUDE.md does not import', () => {
+    expect(
+      readdirSync('docs/rules')
+        .map(name => `docs/rules/${name}`)
+        .sort()
+    ).toEqual(RULE_FILES.map(rule => rule.path).sort());
+  });
+
+  // data.md has no `##` heading, so the section pin above holds none of its anchors.
+  it('keeps the anchors of docs/rules/data.md', () => {
+    expect(anchors(readFileSync('docs/rules/data.md', 'utf8'))).toEqual([
+      'data-rules',
+      'untrusted-text',
+      'comment-filter',
+    ]);
   });
 
   it.each(rules)('$path has each named anchor under its heading', rule => {

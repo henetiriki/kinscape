@@ -54,9 +54,11 @@ const jobsOf = (file: string) =>
 const callsRunner = (job: WorkflowJob) =>
   job.uses?.includes('/claude-run.yml@') ?? false;
 
-// What the review loads from main besides .github/agent/ (plans/chores/C588-review-config-from-main.md):
-// the files CLAUDE.md imports (the topic files among them), which Claude reads from the checkout, so
-// main's copies are put there; the plugin marketplace; and this workflow, compared with the checkout before Claude runs.
+// The review loads these files from main besides .github/agent/ (plans/chores/C588-review-config-from-main.md):
+// - The files that CLAUDE.md imports, the topic files among them. Claude reads them from the
+//   checkout, so the action copies main's files there.
+// - The plugin marketplace.
+// - This workflow. A step compares it with the checkout before Claude runs.
 const MARKETPLACE = '.github/claude-plugins/.claude-plugin/marketplace.json';
 const REVIEW_WORKFLOW = '.github/workflows/claude-code-review.yml';
 const SPEC_CHECKS = '.github/agent/shared-spec-checks.md';
@@ -558,7 +560,7 @@ describe('the main_files input of the run-claude action', () => {
 
       mkdirSync(repo);
       git(repo, 'init', '-q', '-b', 'main');
-      for (const file of otherImports()) {
+      for (const file of [...otherImports(), ...PATTERN_FILES]) {
         put(repo, file, 'rules\n');
         put(join(dir, 'agent/main'), file, 'rules\n');
       }
@@ -690,15 +692,17 @@ describe('the main_files input of the run-claude action', () => {
 
     // claude-code-action restores AGENTS.md from the base branch, and stages it. If the restore
     // fails, the checkout keeps the PR head's copy. A respond run gets no main_files, because tag
-    // mode checks out the PR branch after the copy step. So the SessionStart hook writes main's copy
-    // of each CLAUDE.md import, resets the index to the branch's copy and marks each file (#1250 D1,
-    // plans/chores/C1314-rule-topic-files.md D1).
+    // mode fetches the PR branch after the copy step. So the SessionStart hook writes main's copy
+    // of each CLAUDE.md import, resets the index to the branch's copy and marks each file. See D1 of
+    // plans/bugs/B1250-restore-agents-md.md (the hook restores AGENTS.md) and D1 of
+    // plans/chores/C1314-rule-topic-files.md (the hook restores each import).
     describe('the SessionStart hook of settings.json', () => {
-      const HOOK_FILES =
-        'AGENTS.md docs/security.md docs/writing.md docs/rules/tests.md docs/rules/code.md docs/rules/git.md docs/rules/pull-requests.md docs/rules/plans.md docs/rules/scope.md docs/rules/data.md';
-      // Like run-claude's copy step, the hook marks only the files that the branch tracks, and keeps
-      // the others out of `git add -A`: a branch cut before an import existed lacks that file.
-      const HOOK = `git checkout refs/remotes/origin/main -- ${HOOK_FILES} && git reset -q -- ${HOOK_FILES} && git ls-files -z -- ${HOOK_FILES} | xargs -0 git update-index --skip-worktree -- && for f in ${HOOK_FILES} ; do git ls-files --error-unmatch -- "$f" > /dev/null 2>&1 || echo "/$f" >> "$(git rev-parse --git-path info/exclude)"; done`;
+      // Each CLAUDE.md import, then each pattern file: a run follows both as rules.
+      const RESTORED = [...imports(), ...PATTERN_FILES];
+      const HOOK_FILES = RESTORED.join(' ');
+      // Like run-claude's copy step, the hook marks only the files that the branch tracks, and excludes
+      // the others from `git add -A`: a branch cut before an import existed lacks that file.
+      const HOOK = `git checkout refs/remotes/origin/main -- ${HOOK_FILES} && git reset -q -- ${HOOK_FILES} && git ls-files -z -- ${HOOK_FILES} | xargs -0 git update-index --skip-worktree -- && mkdir -p "$(dirname "$(git rev-parse --git-path info/exclude)")" && for f in ${HOOK_FILES} ; do git ls-files --error-unmatch -- "$f" > /dev/null 2>&1 || echo "/$f" >> "$(git rev-parse --git-path info/exclude)"; done`;
       const entries = () =>
         (
           JSON.parse(agent('settings.json')) as {
@@ -718,10 +722,10 @@ describe('the main_files input of the run-claude action', () => {
       };
       const textOf = (repo: string, file: string) =>
         readFileSync(join(repo, file), 'utf8');
-      // Each import has the branch's copy in the index, is marked, and holds main's text.
+      // Each import has the branch's copy in the index and holds main's text, and the hook marks it.
       const expectRestored = (repo: string) => {
         expect(git(repo, 'diff', '--cached', '--name-only').stdout).toBe('');
-        for (const file of imports()) {
+        for (const file of RESTORED) {
           expect(git(repo, 'ls-files', '-v', file).stdout, file).toMatch(/^S /);
           expect(textOf(repo, file), file).toBe(mainText(file));
         }
@@ -731,7 +735,7 @@ describe('the main_files input of the run-claude action', () => {
         const repo = mkdtempSync(join(tmpdir(), 'session-start-'));
 
         git(repo, 'init', '-q', '-b', 'main');
-        for (const file of imports()) {
+        for (const file of RESTORED) {
           put(repo, file, mainText(file));
         }
         writeFileSync(join(repo, 'other.md'), 'one\n');
@@ -739,7 +743,7 @@ describe('the main_files input of the run-claude action', () => {
         git(repo, 'commit', '-q', '-m', 'cut');
         git(repo, 'update-ref', 'refs/remotes/origin/main', 'main');
         git(repo, 'checkout', '-q', '-b', 'pr');
-        for (const file of imports()) {
+        for (const file of RESTORED) {
           put(repo, file, branchText(file));
         }
         git(repo, 'commit', '-q', '-am', 'the branch edits the imports');
@@ -772,8 +776,9 @@ describe('the main_files input of the run-claude action', () => {
       it('restores each file that CLAUDE.md imports, in each of its commands', () => {
         const command = entries()[0]?.hooks[0]?.command ?? '';
 
-        expect(HOOK_FILES.split(' ')).toEqual(imports());
-        for (const part of command.split(' && ')) {
+        for (const part of command
+          .split(' && ')
+          .filter(part => !part.startsWith('mkdir'))) {
           expect(missingImports(imports(), part), part).toEqual([]);
         }
       });
@@ -805,7 +810,7 @@ describe('the main_files input of the run-claude action', () => {
 
         expect(runHook(repo).status).toBe(0);
         expectRestored(repo);
-        for (const file of imports()) {
+        for (const file of RESTORED) {
           expect(git(repo, 'show', `HEAD:${file}`).stdout, file).toBe(
             branchText(file)
           );
@@ -818,7 +823,7 @@ describe('the main_files input of the run-claude action', () => {
 
         git(repo, 'update-ref', '-d', 'refs/remotes/origin/main');
         expect(runHook(repo).status).not.toBe(0);
-        for (const file of imports()) {
+        for (const file of RESTORED) {
           expect(textOf(repo, file), file).toBe(branchText(file));
         }
         rmSync(repo, { force: true, recursive: true });
@@ -839,7 +844,7 @@ describe('the main_files input of the run-claude action', () => {
         git(repo, 'checkout', 'refs/remotes/origin/main', '--', 'AGENTS.md');
         expect(runHook(repo).status).toBe(0);
         expect(git(repo, 'diff', '--cached', '--name-only').stdout).toBe('');
-        for (const file of imports()) {
+        for (const file of RESTORED) {
           expect(textOf(repo, file), file).toBe(
             file === 'docs/writing.md' ? 'new\n' : 'rules\n'
           );
@@ -849,7 +854,7 @@ describe('the main_files input of the run-claude action', () => {
       });
 
       // An open PR cut before an import existed: the hook still marks the tracked files, and the
-      // untracked copies stay out of the agent's commit.
+      // untracked copies are not in the agent's commit.
       it('marks the tracked imports and excludes the others on a branch that lacks some', () => {
         const repo = mkdtempSync(join(tmpdir(), 'session-start-old-'));
         const old = ['AGENTS.md', 'docs/security.md', 'docs/writing.md'];
@@ -862,7 +867,7 @@ describe('the main_files input of the run-claude action', () => {
         git(repo, 'commit', '-q', '-m', 'old cut');
         git(repo, 'checkout', '-q', '-b', 'pr');
         git(repo, 'checkout', '-q', 'main');
-        for (const file of imports()) {
+        for (const file of RESTORED) {
           put(repo, file, mainText(file));
         }
         git(repo, 'add', '-A');
@@ -871,7 +876,7 @@ describe('the main_files input of the run-claude action', () => {
         git(repo, 'checkout', '-q', 'pr');
 
         expect(runHook(repo).status).toBe(0);
-        for (const file of imports()) {
+        for (const file of RESTORED) {
           expect(textOf(repo, file), file).toBe(mainText(file));
         }
         for (const file of old) {
@@ -910,7 +915,7 @@ describe('the main_files input of the run-claude action', () => {
         git(repo, 'checkout', '-q', 'pr');
         git(repo, 'checkout', '-q', 'main', '--', 'AGENTS.md');
         expect(runHook(repo).status).toBe(0);
-        for (const file of imports()) {
+        for (const file of RESTORED) {
           git(repo, 'update-index', '--no-skip-worktree', '--', file);
           git(repo, 'checkout', '--', file);
         }
@@ -1159,9 +1164,8 @@ describe('the plan run', () => {
   it('has stale-facts send a plan run with drift to refresh.md, and keep the stop', () => {
     const scope = readFileSync(join(root, 'docs/rules/scope.md'), 'utf8');
 
-    expect(scope).toContain('If a check fails, stop.');
     expect(scope).toContain(
-      'If the refresh finds drift on a plan run, first follow [`refresh.md` › _Plan run_](../../.github/agent/refresh.md#plan-run).'
+      'If a check fails, do these steps:\n\n- Stop.\n- If the refresh finds drift on a plan run, follow [`refresh.md` › _Plan run_](../../.github/agent/refresh.md#plan-run).'
     );
   });
 
@@ -1330,7 +1334,7 @@ describe('the reword step of build.md', () => {
         build(),
         'build.md'
       )(
-        'Run the checks that [checks per run](../../docs/rules/tests.md#checks-per-run) gives a CI build'
+        'Run the checks that the [checks-per-run table](../../docs/rules/tests.md#checks-per-run) gives a CI build'
       )
     );
   });
@@ -1386,7 +1390,7 @@ describe('the stale-facts step of build.md', () => {
         build(),
         'build.md'
       )(
-        'Run the checks that [checks per run](../../docs/rules/tests.md#checks-per-run) gives a CI build'
+        'Run the checks that the [checks-per-run table](../../docs/rules/tests.md#checks-per-run) gives a CI build'
       )
     );
   });
@@ -1397,7 +1401,7 @@ describe('the stale-facts step of build.md', () => {
     expect(build()).toContain('On a mismatch, stop before you write code.');
     expect(scope).toContain('Check only what the issue cites as existing');
     expect(scope).toContain(
-      'Comment each mismatch on the issue, or on the PR in a build, and who fixes it.'
+      '- In each other run, comment each mismatch on the issue, or on the PR in a build, and who fixes it.'
     );
   });
 });
@@ -2390,7 +2394,7 @@ describe('the fix-review workflow', () => {
     const departures = rules('pull-requests.md');
 
     expect(departures).toContain(
-      'For each other big departure, do these steps:\n\n- Build the change that you judge correct.\n- Write one line under `## Deviations` in the plan that starts with "Big:". Give the reason.'
+      'For each other big departure, do these steps:\n\n- Build the change that you judge correct.\n- In the plan, write one line under `## Deviations` that starts with "Big:". Give the reason.'
     );
     expect(departures).toContain(
       'In a build or a fix review, if a change adds a dependency'
@@ -2427,7 +2431,7 @@ describe('the fix-review workflow', () => {
 
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(rules('git.md')).toContain(
-      '- In a fix review or a conflict resolution, never rebase. Never force-push.'
+      '- In a fix review or a conflict resolution, do not do these:\n  - rebase;\n  - force-push.'
     );
   });
 
@@ -2583,7 +2587,7 @@ describe('the resolve-conflict workflow', () => {
     expect(text).toContain('git fetch --unshallow origin main');
     expect(text).toContain('git merge --no-commit --no-ff origin/main');
     expect(rules('git.md')).toContain(
-      '- In a fix review or a conflict resolution, never rebase. Never force-push.'
+      '- In a fix review or a conflict resolution, do not do these:\n  - rebase;\n  - force-push.'
     );
     expect(rules('git.md')).toContain('Never merge a PR.');
     expect(text).toContain('git merge --abort');
@@ -3194,6 +3198,29 @@ describe('the model of claude-respond.yml', () => {
   it.each(cases)('for %s', (_name, github, expected) => {
     expect(evaluate(respond.jobs.respond.with.model_args, github)).toBe(
       expected
+    );
+  });
+});
+
+// Every agent loads the topic files whole, and they win over a role file
+// (plans/chores/C1314-rule-topic-files.md, done checks 3 and 6).
+describe('the topic-file precedence', () => {
+  it('AGENTS.md states it and links each topic file', () => {
+    const text = readFileSync(join(root, 'AGENTS.md'), 'utf8');
+
+    expect(text).toContain(
+      'A topic file wins over a role file. A role file only adds steps.'
+    );
+    for (const file of imports().filter(path =>
+      path.startsWith('docs/rules/')
+    )) {
+      expect(text, file).toContain(`](${file})`);
+    }
+  });
+
+  it('review-code.md flags a line that restates or contradicts a topic file', () => {
+    expect(agent('review-code.md')).toContain(
+      'or that contradicts a topic file (a file that `CLAUDE.md` imports)'
     );
   });
 });

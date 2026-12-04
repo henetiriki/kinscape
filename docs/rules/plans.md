@@ -38,7 +38,7 @@ In a [decision's](../how-we-work.md#decisions) question, name each related issue
 - an Intent: _Open questions_;
 - a plan: `## Decisions`.
 
-In a Spec, risks go under **Flagged concerns**. When someone answers a Spec decision, update the issue body as it says. In a local session, record each tech-lead answer in the plan.
+In a Spec, write risks under **Flagged concerns**. When someone answers a Spec decision, update the issue body as it says. In `build-local` and `fix-review-local`, record each tech-lead answer in the plan.
 
 ## Plan PR
 

@@ -33,6 +33,7 @@ const SAMPLES = [
   ['docs/security.md', 'docs/security.md'],
   ['docs/writing.md', 'docs/writing.md'],
   ['docs/rules/**', 'docs/rules/tests.md'],
+  ['.github/agent/shared-ci.md', '.github/agent/shared-ci.md'],
   [
     '.github/agent/shared-spec-checks.md',
     '.github/agent/shared-spec-checks.md',
@@ -80,6 +81,7 @@ describe('isHandBack', () => {
       'docs/security.md',
       'docs/writing.md',
       'docs/rules/**',
+      '.github/agent/shared-ci.md',
       '.github/agent/shared-spec-checks.md',
       '.github/agent/shared-local-pr.md',
       '.github/agent/shared-evidence.md',
@@ -100,6 +102,7 @@ describe('isHandBack', () => {
     'docs/security.md',
     'docs/writing.md',
     'docs/rules/tests.md',
+    '.github/agent/shared-ci.md',
     '.github/agent/shared-spec-checks.md',
     '.github/agent/shared-local-pr.md',
     '.github/agent/shared-evidence.md',

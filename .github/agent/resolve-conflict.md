@@ -16,7 +16,7 @@ Your first command is `gh pr view <n> --json title,body,headRefName`. The plan t
 
 ## The checks
 
-- Run the checks that [checks per run](../../docs/rules/tests.md#checks-per-run) gives a conflict resolution.
+- Run the checks that the [checks-per-run table](../../docs/rules/tests.md#checks-per-run) gives a conflict resolution.
 - If a check fails because of the merge, fix it only if the fix stays within the PR's plan. If not, run `git merge --abort`. Push nothing. Say why.
 
 ## The push

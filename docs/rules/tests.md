@@ -2,7 +2,7 @@
 
 ## Write tests
 
-<a id="test-first"></a>**Test first.** In a build, before you write logic that a unit test covers, see the test fail on the behaviour, not on an import error. Paste that failing line in the PR Evidence.
+<a id="test-first"></a>**Test first.** In a build, before you write logic that a unit test covers, run the test. See it fail on the behaviour, not on an import error. Paste that failing line in the PR Evidence.
 
 <a id="failing-tests"></a>**Failing tests.** If a test fails, read the error. Fix the code, not the test. If the plan changes the behaviour that a test checks, you can do one of these:
 
@@ -14,8 +14,6 @@
 The plan must list that test under Files that change. In each other case, leave a test that looks wrong as it is. Write a "Big:" line that names the test and the reason.
 
 In a fix review or a conflict resolution, never change a test to make a finding or a check pass. In a fix review, if you judge a finding wrong, change no code.
-
-**Place and coverage.**
 
 - Put tests in `__tests__`.
 - Keep `npm test` at 100% coverage.
@@ -30,7 +28,7 @@ In a fix review or a conflict resolution, never change a test to make a finding 
 - Tag the test of each shipped behaviour with its requirement (`// MAP-03`).
 - Test how a shared component looks in a gallery spec that `e2e/gallery.config.ts` lists.
 - Test how it behaves in its Vitest test.
-- Test a behaviour that jsdom cannot prove in an e2e spec on an app route.
+- In an e2e spec on an app route, test each behaviour that jsdom cannot prove.
 - Put an e2e test that needs a fixture Account in `e2e/fixture-*.spec.ts`.
 
 ## Checks per run
@@ -43,6 +41,7 @@ Before you report done, run the checks that the table gives your run. Paste the 
 | Fix review, `fix-review-local` | All of Commands, but only the affected tests: CI runs `npm run e2e`                                                                                  |
 | Resolve conflict               | Lint, the affected tests and `format:check`                                                                                                          |
 | Review                         | None: `npm` is off ([`review.md`](../../.github/agent/review.md))                                                                                    |
+| Unblock refresh                | None: `refresh-settings.json` allows no `npm` command                                                                                                |
 | Any other run                  | All of Commands                                                                                                                                      |
 
 In a local session, if `npm run e2e` cannot start the browser, say so under Evidence. Name the CI e2e job as the check.

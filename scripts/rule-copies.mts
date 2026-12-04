@@ -7,18 +7,25 @@ const MIN_WORDS = 8;
 const wordsIn = (sentence: string) =>
   sentence.split(' ').filter(token => /[\p{L}\p{N}]/u.test(token)).length;
 
-// The sentences of a text, in lower case, with no anchors, link targets or Markdown marks. A list
-// item, a table cell and each sentence of a line are separate.
+// The sentences of a text, in lower case, with no anchors, link targets, Markdown marks or final
+// stop. A list item, a table cell and each sentence of a line are separate.
 export const sentences = (text: string): string[] =>
   text
     .replace(/<a id="[^"]*"><\/a>/g, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[*`]/g, '')
+    .replace(/(^|[^\p{L}\p{N}_])_([^_\n]+)_(?![\p{L}\p{N}_])/gu, '$1$2')
     .split(/\n|\|/)
     .flatMap(line =>
       line.replace(/^\s*(?:[-+]|\d+\.)\s+/, '').split(/(?<=[.!?])\s+/)
     )
-    .map(sentence => sentence.trim().replace(/\s+/g, ' ').toLowerCase())
+    .map(sentence =>
+      sentence
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/[.!?]+$/, '')
+        .toLowerCase()
+    )
     .filter(sentence => wordsIn(sentence) >= MIN_WORDS);
 
 // Each sentence of a topic file that another file also holds.

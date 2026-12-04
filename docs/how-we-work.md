@@ -8,7 +8,11 @@ Claude writes most drafts and code; people make the decisions. The **product own
 - **Spec:** one slice of an Intent: what will change and how we'll know it works. It is small enough for one pull request. The PO approves a Spec that changes what the user sees. The tech lead approves an engineering-only Spec. Its id is the milestone and a sequence (`M1.4`). A Spec of a child Intent adds its number (`M2.16.1`). An Intent outside the milestones gets a short prefix (`DM.1`).
 - File a Spec with its Intent's number, not `M<n>` (except M0). Otherwise GitHub does not link it as a sub-issue. When its last Spec closes, a workflow sets the Intent to `status: ready-for-po`. The PO checks the outcome and closes it. When the last child Intent of an umbrella closes, the PO checks the umbrella and closes it.
 - **Bug, Chore:** take a Spec's path, with ids `B<n>` and `C<n>`.
-- **Plan:** how to build a Spec, Bug or Chore: files, order of work, risks and proof. Commit it with the code as `plans/M0.1-hello-vercel.md` ([rules](rules/plans.md)).
+- **Plan:** how to build a Spec, Bug or Chore, for example `plans/M0.1-hello-vercel.md` ([rules](rules/plans.md)). It gives these parts:
+  - files;
+  - order of work;
+  - risks;
+  - proof.
 
 ## The loop
 
@@ -105,4 +109,9 @@ An open decision is not `blocked`: the ball is with whoever decides it.
 - On a blocked Bug or Chore, also set `status: blocked`. A draft Spec keeps `status: draft`.
 - If an earlier issue is the reason for this one, set the "relates to" link. For a Bug, it is the cause. For a Spec or Chore, it is the issue that it continues.
 - Write no `Blocked by #n` or `Relates to #n` in a body. If a reader would misuse a link, write the reason.
-- Use the issue sidebar, `gh issue edit <n> --add-blocked-by <m>`, or the `addRelatesTo` mutation. Run each `gh api graphql` call alone ([`shared-ci.md`](../.github/agent/shared-ci.md), [`shared-local-pr.md`](../.github/agent/shared-local-pr.md)).
+- Set a link with one of these:
+  - the issue sidebar;
+  - `gh issue edit <n> --add-blocked-by <m>`;
+  - the `addRelatesTo` mutation.
+
+  Run each `gh api graphql` call alone ([`shared-ci.md`](../.github/agent/shared-ci.md), [`shared-local-pr.md`](../.github/agent/shared-local-pr.md)).

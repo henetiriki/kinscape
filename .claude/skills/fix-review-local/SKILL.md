@@ -9,7 +9,7 @@ argument-hint: <PR number>
 
 Fix the review of PR `<n>` in this checkout. The caller is the tech lead. Follow [`fix-review.md`](../../../.github/agent/fix-review.md) with the overrides below.
 
-Run the [shared steps](../build-local/SKILL.md#shared-steps) of `build-local`, with the stop checks below as step 5.
+Run the [shared steps](../build-local/SKILL.md#shared-steps) of `build-local`, with the stop checks below as step 4.
 
 ## Stop checks
 

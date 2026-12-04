@@ -7,7 +7,7 @@ description: Publish KinScape's design system (tokens, fonts, icons, README, cov
 
 Runs `npm run design-system` and sends the result to the artifact titled "KinScape design system". `scripts/design-system-publish.mts` decides what changed. This skill makes the artifact calls. [`tools.md`](tools.md) names the call for each step.
 
-Scratch files go in `.design-system/published/`, which git ignores. Never run any other command from `.design-system/`.
+Scratch files go in `.design-system/published/`, which git ignores.
 
 ## When to run
 

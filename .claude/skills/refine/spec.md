@@ -1,6 +1,6 @@
 # `/refine spec <Spec number>`: for the tech lead
 
-Edit a filed Spec. `SKILL.md` sends a Spec number here. Do not slice its Intent.
+Edit a filed Spec. Do not slice its Intent.
 
 ## Estimate
 

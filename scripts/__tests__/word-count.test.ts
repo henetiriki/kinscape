@@ -86,8 +86,10 @@ describe('budgetFor', () => {
     ['.github/agent/refresh.md', 600],
     ['.github/agent/review.md', 650],
     ['.github/agent/review-code.md', 430],
-    ['.claude/skills/refine/SKILL.md', 1020],
-    ['.claude/skills/refine/nested/deep.md', 650],
+    ['.claude/skills/refine/SKILL.md', 1160],
+    ['.claude/skills/refine/filing.md', 1290],
+    ['.claude/skills/refine/slice-intent.md', 960],
+    ['.claude/skills/refine/nested/deep.md', 740],
   ])('%s has a budget of %i', (path, budget) => {
     expect(budgetFor(path)).toBe(budget);
   });
@@ -227,7 +229,7 @@ describe('checkFiles and run', () => {
     write('plans/bugs/B1-x.md', words(1501));
     write('plans/chores/C1-x.md', words(1501));
     write('.github/agent/rules.md', words(331));
-    write('.claude/skills/x/SKILL.md', words(651));
+    write('.claude/skills/x/SKILL.md', words(741));
     write('.claude/skills/x/NOTICE.md', words(5000));
     write('docs/requirements.md', words(5000));
     track();

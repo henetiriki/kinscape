@@ -14,7 +14,7 @@ Show the built screen next to its design and close the gap. Take values from the
 2. **Stop any dev server on port 3000.** Playwright reuses it locally, and the Next.js badge then appears as a difference.
 3. **Run** `npm run design:check -- -g "design: <screen>"`. It builds the app first, so the first run is slow.
 4. **Look** at `test-results/design/<screen>/side-by-side.png` with Read. It shows the built screen on the left, the design in the middle and the differences on the right. The check masks the map, so differences inside it don't count. `built.png`, `design.png` and `diff.png` sit beside it for a closer look.
-5. **Read the result** in the terminal table: the share of unmasked pixels that differ, the threshold, and the screen's `mode`.
+5. **Read the result** in the terminal table: the share of unmasked pixels that differ, and the threshold.
 
 ## Fix it
 
@@ -31,7 +31,6 @@ Then fix the code with tokens (`var(--…)` from `app/tokens.css`), never with n
 - **Never change the design to pass.** Don't edit `design/kinscape.tokens.json` to make a screen match. For other design files, and for a design that looks wrong, follow [AGENTS.md](../../../AGENTS.md#source-of-truth).
 - **A token that seems wrong is a question, not a fix.** Ask before you edit `design/kinscape.tokens.json`.
 - **Don't widen the check.** `sweepProblems` rejects each `ignore` area and each threshold other than 0.5. Propose either under Flagged concerns. A tech-lead decision must change the sweep first.
-- **Do not change `mode`** unless the screen's Spec says it is done. Then set it to `blocking`.
 
 ## Report
 

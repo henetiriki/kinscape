@@ -36,7 +36,7 @@ A Chore gets no plan PR if it needs a secret or is too big ([too-big rule](#too-
 
 <a id="design-system"></a>**Design system.** If a plan changes a [design system input](../../design/CANVAS.md#changing-the-design-system), the tech lead or a local session that the tech lead starts runs steps 3 to 5. If a board changed, that person or session also runs step 7.
 
-- In a CI build, ask in the PR.
+- In a CI build, ask in the PR. Leave the PR a draft.
 - In a local session, if a step needs a claude.ai sign-in that the session lacks, ask the tech lead. Then leave the PR a draft.
 
 A canvas-only follow-up has its own plan: [`C689-canvas-refresh.md`](../../plans/chores/C689-canvas-refresh.md).

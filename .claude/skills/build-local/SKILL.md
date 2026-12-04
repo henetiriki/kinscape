@@ -14,7 +14,7 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
 ## Stop checks
 
 1. Run `git show origin/<branch>:<plan path>` to read the plan. The path is the `plans/` file in the PR files.
-2. If the plan does not say `Status: approved`, stop. Change nothing. Ask the tech lead to approve the plan in the PR on GitHub. Do not edit the plan. When the tech lead says the plan is approved, run shared steps 1 to 3 again. If the plan still does not say `Status: approved`, stop again.
+2. If the plan does not say `Status: approved`, stop. Change nothing. Ask the tech lead to approve the plan in the PR on GitHub. Do not edit the plan. When the tech lead says the plan is approved, run steps 1 to 3 of `shared-local-pr.md` again. If the plan still does not say `Status: approved`, stop again.
 3. Run `git log origin/<branch> -- <plan path>`. If a commit after the `plan(<id>): approved by` commit changes the plan, show that commit to the tech lead. Ask whether to build.
 4. Run the [build-ownership](../../../docs/rules/scope.md#build-ownership) steps. Run `gh pr view <n> --json comments` to read the comments that the [comment filter](../../../docs/rules/data.md#comment-filter) gives `build-local`. If one of them is a "Building…" comment, wait.
 5. Run the [stale-facts](../../../docs/rules/scope.md#stale-facts) check.

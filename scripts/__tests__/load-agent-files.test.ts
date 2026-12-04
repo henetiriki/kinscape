@@ -696,7 +696,9 @@ describe('the main_files input of the run-claude action', () => {
     describe('the SessionStart hook of settings.json', () => {
       const HOOK_FILES =
         'AGENTS.md docs/security.md docs/writing.md docs/rules/tests.md docs/rules/code.md docs/rules/git.md docs/rules/pull-requests.md docs/rules/plans.md docs/rules/scope.md docs/rules/data.md';
-      const HOOK = `git checkout refs/remotes/origin/main -- ${HOOK_FILES} && git reset -q -- ${HOOK_FILES} && git update-index --skip-worktree -- ${HOOK_FILES}`;
+      // Like run-claude's copy step, the hook marks only the files that the branch tracks, and keeps
+      // the others out of `git add -A`: a branch cut before an import existed lacks that file.
+      const HOOK = `git checkout refs/remotes/origin/main -- ${HOOK_FILES} && git reset -q -- ${HOOK_FILES} && git ls-files -z -- ${HOOK_FILES} | xargs -0 git update-index --skip-worktree -- && for f in ${HOOK_FILES} ; do git ls-files --error-unmatch -- "$f" > /dev/null 2>&1 || echo "/$f" >> "$(git rev-parse --git-path info/exclude)"; done`;
       const entries = () =>
         (
           JSON.parse(agent('settings.json')) as {
@@ -758,7 +760,7 @@ describe('the main_files input of the run-claude action', () => {
           encoding: 'utf8',
         });
 
-      it('runs the three commands once, when Claude starts', () => {
+      it('runs its commands once, when Claude starts', () => {
         expect(entries()).toHaveLength(1);
         expect(entries()[0].matcher).toBe('startup');
         expect(entries()[0].hooks).toEqual([
@@ -844,6 +846,44 @@ describe('the main_files input of the run-claude action', () => {
           expect(git(repo, 'ls-files', '-v', file).stdout, file).toMatch(/^S /);
         }
         rmSync(dir, { force: true, recursive: true });
+      });
+
+      // An open PR cut before an import existed: the hook still marks the tracked files, and the
+      // untracked copies stay out of the agent's commit.
+      it('marks the tracked imports and excludes the others on a branch that lacks some', () => {
+        const repo = mkdtempSync(join(tmpdir(), 'session-start-old-'));
+        const old = ['AGENTS.md', 'docs/security.md', 'docs/writing.md'];
+
+        git(repo, 'init', '-q', '-b', 'main');
+        for (const file of old) {
+          put(repo, file, branchText(file));
+        }
+        git(repo, 'add', '-A');
+        git(repo, 'commit', '-q', '-m', 'old cut');
+        git(repo, 'checkout', '-q', '-b', 'pr');
+        git(repo, 'checkout', '-q', 'main');
+        for (const file of imports()) {
+          put(repo, file, mainText(file));
+        }
+        git(repo, 'add', '-A');
+        git(repo, 'commit', '-q', '-m', 'main adds the topic files');
+        git(repo, 'update-ref', 'refs/remotes/origin/main', 'main');
+        git(repo, 'checkout', '-q', 'pr');
+
+        expect(runHook(repo).status).toBe(0);
+        for (const file of imports()) {
+          expect(textOf(repo, file), file).toBe(mainText(file));
+        }
+        for (const file of old) {
+          expect(git(repo, 'ls-files', '-v', file).stdout, file).toMatch(/^S /);
+        }
+        writeFileSync(join(repo, 'other.md'), 'two\n');
+        git(repo, 'add', '-A');
+        git(repo, 'commit', '-q', '-m', 'agent work');
+        expect(
+          git(repo, 'show', '--name-only', '--format=', 'HEAD').stdout
+        ).toBe('other.md\n');
+        rmSync(repo, { force: true, recursive: true });
       });
 
       it('keeps AGENTS.md out of the commit', () => {

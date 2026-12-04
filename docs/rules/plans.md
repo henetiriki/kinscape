@@ -55,6 +55,7 @@ Plan in **plan mode**.
 Only the tech lead's approving review approves the plan. [`agent-approve.mts`](../../scripts/agent-approve.mts) commits the approval as `plan(<id>): approved by @<tech-lead>`. A `@claude` comment on a draft plan PR is feedback. Put each revision and plan answer in the plan file only. The build rewords the issues ([reword step](../../.github/agent/build.md#reword)).
 
 After the approval, the build agent drops `(plan)` from the title and rewrites the PR body ([title-and-body rule](pull-requests.md#title-and-body)).
+
 **In a local session**, the tech lead approves the plan when they accept it in plan mode. A plan that `agent-approve.mts` does not commit has `Status: approved` and the same commit text. The session runs `npm run plan:new:local -- <n> <slug>` itself.
 
 ## Filing a Chore

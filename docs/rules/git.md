@@ -11,16 +11,16 @@
 
 Write a branch commit as `<type>(<id>): <what changed>`. `<id>` is the id from the item-types table, such as `SC.17`, `B1274` or `C1297`.
 
-| Type     | Use it for                                                                                 |
-| -------- | ------------------------------------------------------------------------------------------ |
-| `plan`   | Plan-only change. The [plan PR flow](plans.md#plan-pr-flow) gives draft and approval texts |
-| `feat`   | Code that a Spec or Chore adds                                                             |
-| `chore`  | Process, workflow or budget work of a Chore                                                |
-| `design` | A board, the canvas copy or `design/canvas/VERSION`                                        |
-| `fix`    | Fix for a review finding or failed check                                                   |
-| `build`  | A built plan row                                                                           |
-| `docs`   | Docs-only change                                                                           |
-| `test`   | Test-only change                                                                           |
+| Type     | Use it for                                          |
+| -------- | --------------------------------------------------- |
+| `plan`   | Plan-only change                                    |
+| `feat`   | Code that a Spec or Chore adds                      |
+| `chore`  | Process, workflow or budget work of a Chore         |
+| `design` | A board, the canvas copy or `design/canvas/VERSION` |
+| `fix`    | Fix for a review finding or failed check            |
+| `build`  | A built plan row                                    |
+| `docs`   | Docs-only change                                    |
+| `test`   | Test-only change                                    |
 
 A branch commit can also be `<id>: <what changed>` with no type, such as `B.1307: fix the Approve job sparse checkout`.
 

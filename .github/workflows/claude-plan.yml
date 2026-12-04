@@ -69,7 +69,7 @@ jobs:
       playwright: true
       model_args: --model opus --effort high
       # The files in .github/agent/ that become the system prompt. The order matters:
-      # shared-ci.md first, build.md last (scripts/__tests__/load-agent-files.test.ts checks it).
+      # shared-ci.md first (scripts/__tests__/load-agent-files.test.ts checks it).
       agent_files: shared-ci.md refresh.md shared-spec-checks.md shared-evidence.md
       prompt: >-
         Pick up Spec, Bug or Chore #${{ github.event.issue.number }}. Draft the plan only. Follow docs/rules/plans.md.

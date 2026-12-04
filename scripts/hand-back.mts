@@ -39,6 +39,8 @@ export const HAND_BACK = [
   'docs/writing.md',
   'docs/rules/**',
   '.github/agent/shared-spec-checks.md',
+  '.github/agent/shared-local-pr.md',
+  '.github/agent/shared-evidence.md',
   '.claude/skills/**',
 ];
 

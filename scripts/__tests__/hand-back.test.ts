@@ -37,6 +37,8 @@ const SAMPLES = [
     '.github/agent/shared-spec-checks.md',
     '.github/agent/shared-spec-checks.md',
   ],
+  ['.github/agent/shared-local-pr.md', '.github/agent/shared-local-pr.md'],
+  ['.github/agent/shared-evidence.md', '.github/agent/shared-evidence.md'],
   ['.claude/skills/**', '.claude/skills/refine/spec.md'],
 ] as const;
 
@@ -79,6 +81,8 @@ describe('isHandBack', () => {
       'docs/writing.md',
       'docs/rules/**',
       '.github/agent/shared-spec-checks.md',
+      '.github/agent/shared-local-pr.md',
+      '.github/agent/shared-evidence.md',
       '.claude/skills/**',
     ]);
   });
@@ -97,6 +101,8 @@ describe('isHandBack', () => {
     'docs/writing.md',
     'docs/rules/tests.md',
     '.github/agent/shared-spec-checks.md',
+    '.github/agent/shared-local-pr.md',
+    '.github/agent/shared-evidence.md',
     '.claude/skills/refine/spec.md',
     '.claude/skills/refine/SKILL.md',
   ])('is a hand-back path: %s', path => {

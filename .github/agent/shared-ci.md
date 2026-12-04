@@ -9,6 +9,7 @@ Each CI role except review loads this file.
 - Before you post a comment, check each sentence against the [STE rules](../../docs/writing.md#ste).
 - Write no scratch files. The one file outside the repo that you write is `/tmp/agent-body.md`. Read values from `design/source/` and compare them with `npm run design:check`.
 - Delete or rename files with `git rm -f` and `git mv`. Run `git add` on a new file first.
+- Do not edit a file that `git ls-files -v` marks `S`: it is main's copy.
 - If the run denies a command, name it in your comment.
 - `npm install` is off, so you cannot add a package.
 - Read a failed CI job's log with `gh api --allow-escape-sequences repos/{owner}/{repo}/actions/jobs/<job id>/logs`. The id is in the job's URL from `gh pr checks <n>`. The action's download tool is off.

@@ -14,10 +14,10 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
 ## Stop checks
 
 1. Run `git show origin/<branch>:<plan path>` to read the plan. The path is the `plans/` file in the PR files.
-2. Do the step for the plan status:
+2. Run `gh pr view <n> --json author,reviews,headRefOid`. Then do the step for the plan status and the `author.login`:
    - If the plan says `Status: approved`, continue.
-   - If the plan says `Status: draft` and `kinscape-agent[bot]` opened the PR, stop. Change nothing. The Approve job commits that approval. Ask the tech lead to approve the plan in the PR on GitHub. When the job ends, run steps 1 to 3 of `shared-local-pr.md` and stop checks 1 and 2 again.
-   - If the plan says `Status: draft` and another author opened the PR, run `gh pr view <n> --json reviews,headRefOid`. Find a review that has all of these:
+   - If the plan says `Status: draft` and the `author.login` is `app/kinscape-agent`, stop. Change nothing. The Approve job commits that approval. Ask the tech lead to approve the plan in the PR on GitHub. When the job ends, run steps 1 to 3 of `shared-local-pr.md` and stop checks 1 and 2 again.
+   - If the plan says `Status: draft` and the `author.login` is another login, find a review that has all of these:
      - the `authorAssociation` `OWNER`;
      - the state `APPROVED`;
      - a `commit.oid` that is the `headRefOid`.
@@ -37,7 +37,7 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
 
 - Use the local `gh` token.
 - Start from the last CI commit. Build the rows for the case:
-  - If another author than `kinscape-agent[bot]` opened the PR, build each row. CI builds no row of that PR.
+  - If the `author.login` of stop check 2 is not `app/kinscape-agent`, build each row. CI builds no row of that PR.
   - If no CI build ran, build all hand-back rows.
   - If a CI build ran, build the hand-back rows that the CI comment lists.
 - Then follow the `build-local` row of the [draft-state table](../../../.claude/rules/topics/pull-requests.md#draft-state).

@@ -9,10 +9,10 @@ Rewrite stop check 2 of `.claude/skills/build-local/SKILL.md`. The new check fol
 
 The new stop check 2:
 
-> 2. Do the step for the plan status:
+> 2. Run `gh pr view <n> --json author,reviews,headRefOid`. Then do the step for the plan status and the `author.login`:
 >    - If the plan says `Status: approved`, continue.
->    - If the plan says `Status: draft` and `kinscape-agent[bot]` opened the PR, stop. Change nothing. The Approve job commits that approval. Ask the tech lead to approve the plan in the PR on GitHub. When the job ends, run steps 1 to 3 of `shared-local-pr.md` and stop checks 1 and 2 again.
->    - If the plan says `Status: draft` and another author opened the PR, run `gh pr view <n> --json reviews,headRefOid`. Find a review that has all of these:
+>    - If the plan says `Status: draft` and the `author.login` is `app/kinscape-agent`, stop. Change nothing. The Approve job commits that approval. Ask the tech lead to approve the plan in the PR on GitHub. When the job ends, run steps 1 to 3 of `shared-local-pr.md` and stop checks 1 and 2 again.
+>    - If the plan says `Status: draft` and the `author.login` is another login, find a review that has all of these:
 >      - the `authorAssociation` `OWNER`;
 >      - the state `APPROVED`;
 >      - a `commit.oid` that is the `headRefOid`.
@@ -28,10 +28,12 @@ The new stop check 2:
 The second override of the skill gets one more case ([D1](#decisions)):
 
 > - Start from the last CI commit. Build the rows for the case:
->   - If another author than `kinscape-agent[bot]` opened the PR, build each row. CI builds no row of that PR.
+>   - If the `author.login` of stop check 2 is not `app/kinscape-agent`, build each row. CI builds no row of that PR.
 >   - If no CI build ran, build all hand-back rows.
 >   - If a CI build ran, build the hand-back rows that the CI comment lists.
 > - Then follow the `build-local` row of the draft-state table.
+
+`gh pr view` gives the `author.login` of `kinscape-agent[bot]` as `app/kinscape-agent`.
 
 Reasons for three details:
 
@@ -104,3 +106,4 @@ The row is a hand-back path, so no CI build runs. The tech lead builds it in a l
 
 - Big: the second override builds each row of a PR that `kinscape-agent[bot]` did not open. Without it, the rows that are not hand-back paths stay unbuilt ([D1](#decisions)).
 - Big: stop check 2 stops on a draft plan of a `kinscape-agent[bot]` PR, so only the Approve job commits that approval ([D2](#decisions)).
+- Stop check 2 runs `gh pr view` first and adds `author`, so the D1 and D2 cases read the author.

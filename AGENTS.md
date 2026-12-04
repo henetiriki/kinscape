@@ -79,8 +79,6 @@ Run the checks in [Commands](#commands) before you report done. Paste the output
 
 _Add an entry when you need the same correction twice._
 
-- **Verbose drafts.** Keep to the word budgets in the [writing rules](docs/writing.md).
-
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

@@ -60,7 +60,7 @@ Recommended: A, because no other file stops the command.
 
 **D5 · Cases that the first search missed** · Decides: Tech lead
 
-A search of all files and of the bot review comments finds cases for 13 more deleted lines: PR #208 and #219 (turn rule), #203, PR #789, and about 135 review findings. The tech lead also keeps the order and caps of review findings.
+A search of all files and of the bot review comments finds cases for 13 more deleted lines: PR #208 and #219 (turn rule), #203, PR #789, and about 135 review findings. The tech lead also keeps the order and caps of review findings, and the two `respond.md` plan guards.
 
 - **A.** Put back the lines and their assertions. Set the budgets again.
 - ~~**B.** Keep the deletes.~~
@@ -136,3 +136,4 @@ Recommended: A, because each guard keeps an agent off a state that only the tech
 
 - `spec-checks.md`: no change. Each line keeps its case.
 - Each search also reads the bot review comments, and `git log -S` in all files, past a move of the line (D5).
+- Five budgets rise above `main`, as What to change 6 allows, because D2 to D6 put lines back: `build.md` 600 → 680, `fix-review.md` 540 → 610, `refresh.md` 530 → 600, `review.md` 560 → 650, wildcard 300 → 330.

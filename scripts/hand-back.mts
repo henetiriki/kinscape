@@ -7,7 +7,7 @@ import type { Changed, Gh } from '#ks/scripts/types.ts';
 import { DESIGN_FILES, fontFiles } from '#ks/lib/design/system.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
 
-// This script runs on a pull request (claude-hand-back.yml): the marker of plans/README.md#hand-back.
+// This script runs on a pull request (claude-hand-back.yml): the marker of .claude/rules/topics/scope.md#hand-back.
 // It adds the label `hand-back` when a path in the diff matches a pattern of HAND_BACK. It also adds
 // the label when a path in the Files that change table of a changed plan matches HAND_BACK or is a
 // design system input. The script reads the plan from the head commit as data. It does nothing for a
@@ -25,7 +25,9 @@ type View = {
 };
 
 // The paths that CI cannot build or that guard CI. The build has no `workflows` permission, and it
-// writes main's copy over each rule file. The CI run denies each write under `.claude/skills/`.
+// writes main's copy over each rule file. The CI run denies each write under `.claude/skills/`. The
+// files of .github/agent/ and CLAUDE.md steer each CI run or local session, so only the tech lead
+// changes them.
 // Every other path in .github/CODEOWNERS needs the tech lead's review at merge, and CI builds it.
 export const HAND_BACK = [
   '.github/workflows/**',
@@ -35,11 +37,8 @@ export const HAND_BACK = [
   '.claude/rules/**',
   'docs/patterns/**',
   'AGENTS.md',
-  'docs/security.md',
-  'docs/writing.md',
-  'docs/code-rules.md',
-  'docs/code-rules/**',
-  '.github/agent/spec-checks.md',
+  'CLAUDE.md',
+  '.github/agent/**',
   '.claude/skills/**',
 ];
 

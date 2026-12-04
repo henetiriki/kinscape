@@ -2,7 +2,15 @@
 
 ## All text
 
-For chat replies, plans, PRs, issues and docs:
+These rules apply to:
+
+- chat replies
+- plans
+- PRs
+- issues
+- docs
+
+Follow them:
 
 - Lead with the answer.
 - Say each fact once, in one file.
@@ -11,12 +19,12 @@ For chat replies, plans, PRs, issues and docs:
 - Put history in commits and PR comments.
 - Give a reason only where the reader would misapply the rule without it.
 - Write one line for each deviation.
-- Omit a section that would only say "none". A required form box can say "None".
+- Omit a section that only says "none". A required form box can say "None".
 - If a reader does not need text, delete it. Add text only if a reader needs it.
 
 `scripts/word-count.mts` sets the word budget for each file, and CI enforces it (`npm run words`). CI does not enforce two more rules, but reviewers check them:
 
-- Keep chat replies short, and give detail on request.
+- Keep chat replies short. Give detail on request.
 - Write each PR body as its template says.
 
 ## Readers
@@ -29,7 +37,16 @@ A comment tells why the code is as it is now. Name the real constraint. Do not t
 
 ## STE
 
-These rules apply to all text in the repo, issues and PRs. This includes PR bodies, agent comments, code comments, docs, agent prompts and skills. Intents and the root `README.md` do not follow STE. When a change edits a line, make that line follow the rules.
+These rules apply to all text in the repo, issues and PRs. This includes:
+
+- PR bodies
+- agent comments
+- code comments
+- docs
+- agent prompts
+- skills
+
+Intents and the root `README.md` do not follow STE. When a change edits a line, make that line follow the rules.
 
 Text follows these 16 rules of Simplified Technical English (ASD-STE100). Code, commands and file names are technical names.
 
@@ -37,7 +54,7 @@ Text follows these 16 rules of Simplified Technical English (ASD-STE100). Code, 
 2. Keep an instruction to 20 words or fewer, and a description sentence to 25.
 3. Use the active voice.
 4. Give each word one meaning.
-5. The [_Key concepts_](requirements.md#key-concepts) and `docs/glossary.md` terms are approved technical names.
+5. The [_Key concepts_](../../../docs/requirements.md#key-concepts) and `docs/glossary.md` terms are approved technical names.
 6. Use no more than three nouns in a noun cluster.
 7. Use a verb, not a noun, for an action.
 8. Do not use an -ing form for an action.
@@ -54,4 +71,4 @@ These exemptions apply:
 
 - A bold lead-in that names a rule (for example "**A failed publish**") is a label. Rule 12 does not apply to it.
 - Rules 11, 12 and 15 do not apply to a table cell or a form hint.
-- In a skill, a line that the agent says to the PO does not follow STE. The agent's own instructions follow STE.
+- In a skill, a line that the agent says to the PO does not follow STE. The agent's own instructions and a draft issue body follow STE.

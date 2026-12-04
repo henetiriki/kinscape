@@ -22,9 +22,9 @@ Ask about every open choice, so that none reach the plan. A Chore has no decisio
 
 ## Screen
 
-After you know the change, read the [hand-back rule](../../../plans/README.md#hand-back), the [too-big rule](../../../plans/BUILD.md#too-big) and `HAND_BACK` in `scripts/hand-back.mts`. Read them again before you draft. Don't copy them here.
+After you know the change, read the [hand-back rule](../../../.claude/rules/topics/scope.md#hand-back), the [too-big rule](../../../.claude/rules/topics/scope.md#too-big) and `HAND_BACK` in `scripts/hand-back.mts`. Read them again before you draft. Don't copy them here.
 
-If the [hand-back rule](../../../plans/README.md#hand-back) would hand the chore back, name the path or reason and continue the draft.
+If the [hand-back rule](../../../.claude/rules/topics/scope.md#hand-back) applies to the Chore, name the path or reason. Then continue the draft.
 
 ## The draft
 
@@ -42,7 +42,7 @@ Show one heading per box of `.github/ISSUE_TEMPLATE/4-chore.yml`, in order. If t
 
 The box ids are `title`, `change`, `why`, `done` and `constraints`.
 
-Write each box in [STE](../../../docs/writing.md#ste). Then run the check round on _How we'll know it's done_.
+Run the check round on _How we'll know it's done_.
 
 ## Hand-over
 

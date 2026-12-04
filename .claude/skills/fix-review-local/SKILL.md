@@ -9,7 +9,7 @@ argument-hint: <PR number>
 
 Fix the review of PR `<n>` in this checkout. The caller is the tech lead. Follow [`fix-review.md`](../../../.github/agent/fix-review.md) with the overrides below.
 
-Run the [shared steps](../build-local/SKILL.md#shared-steps) of `build-local`, with the stop checks below as step 4.
+Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-local-pr.md), with the stop checks below as step 4.
 
 ## Stop checks
 
@@ -17,7 +17,7 @@ Run the [shared steps](../build-local/SKILL.md#shared-steps) of `build-local`, w
 
 ## Overrides
 
-- Edit the file that a finding names, including the plan. Record a small departure under `## Deviations`.
+- Edit the file that a finding names. The plan can be that file.
 - Run `npm run review:threads:local` in place of `npm run review:threads` for `list`, `reply` and `resolve`. It needs `GH_TOKEN`.
 - Reply on a thread in one line. For a fixed thread, say what changed.
 - List the findings before you change a file.
@@ -25,9 +25,8 @@ Run the [shared steps](../build-local/SKILL.md#shared-steps) of `build-local`, w
   - a finding that you would judge wrong;
   - a finding that you would leave for a person;
   - a fix that is a design decision.
-- Make a fix that is a big departure from the plan. Write a "Big:" line under `## Deviations` ([big-departures rule](../../../plans/BUILD.md#big-departures)).
+- If a fix is a [big departure](../../../.claude/rules/topics/pull-requests.md#big-departures) from the plan, make it.
 - Ask every question before the first fix.
 - Fix a clear finding without a question.
 - The tech lead's answer decides each asked finding. Leave a thread open only if the tech lead says so.
 - If the merge fails or the second push fails, also tell the tech lead in the session.
-- Do not merge or push to `main`.

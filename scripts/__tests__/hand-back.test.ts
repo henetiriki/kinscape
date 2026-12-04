@@ -30,11 +30,8 @@ const SAMPLES = [
   ['.claude/rules/**', '.claude/rules/tree-data.md'],
   ['docs/patterns/**', 'docs/patterns/tree-data.md'],
   ['AGENTS.md', 'AGENTS.md'],
-  ['docs/security.md', 'docs/security.md'],
-  ['docs/writing.md', 'docs/writing.md'],
-  ['docs/code-rules.md', 'docs/code-rules.md'],
-  ['docs/code-rules/**', 'docs/code-rules/scale.md'],
-  ['.github/agent/spec-checks.md', '.github/agent/spec-checks.md'],
+  ['CLAUDE.md', 'CLAUDE.md'],
+  ['.github/agent/**', '.github/agent/build.md'],
   ['.claude/skills/**', '.claude/skills/refine/spec.md'],
 ] as const;
 
@@ -73,11 +70,8 @@ describe('isHandBack', () => {
       '.claude/rules/**',
       'docs/patterns/**',
       'AGENTS.md',
-      'docs/security.md',
-      'docs/writing.md',
-      'docs/code-rules.md',
-      'docs/code-rules/**',
-      '.github/agent/spec-checks.md',
+      'CLAUDE.md',
+      '.github/agent/**',
       '.claude/skills/**',
     ]);
   });
@@ -92,11 +86,16 @@ describe('isHandBack', () => {
     '.claude/rules/tree-data.md',
     'docs/patterns/tree-data.md',
     'AGENTS.md',
-    'docs/security.md',
-    'docs/writing.md',
-    'docs/code-rules.md',
-    'docs/code-rules/scale.md',
-    '.github/agent/spec-checks.md',
+    '.claude/rules/topics/security.md',
+    '.claude/rules/topics/writing.md',
+    '.claude/rules/topics/tests.md',
+    '.github/agent/shared-ci.md',
+    '.github/agent/shared-spec-checks.md',
+    '.github/agent/shared-local-pr.md',
+    '.github/agent/shared-evidence.md',
+    '.github/agent/build.md',
+    '.github/agent/settings.json',
+    'CLAUDE.md',
     '.claude/skills/refine/spec.md',
     '.claude/skills/refine/SKILL.md',
   ])('is a hand-back path: %s', path => {
@@ -104,12 +103,11 @@ describe('isHandBack', () => {
   });
 
   it.each([
-    '.github/agent/build.md',
     'plans/README.md',
     'scripts/agent-approve.mts',
     'scripts/hand-back.mts',
     'scripts/github/labels.sh',
-    'CLAUDE.md',
+    'CLAUDE.mdx',
     'server/boundaries/load.mts',
     'app/page.tsx',
     '.github/workflows',
@@ -421,7 +419,7 @@ describe('run', () => {
   });
 
   it.each([
-    '.github/agent/build.md',
+    'docs/how-we-work.md',
     'plans/README.md',
     'scripts/agent-approve.mts',
     'lib/design/bundle.mts',

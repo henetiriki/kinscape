@@ -27,7 +27,7 @@ body:
     id: summary
     attributes:
       label: Summary
-      description: In plain language, what will change. Follow the [writing rules](https://github.com/henetiriki/kinscape/blob/main/docs/writing.md).
+      description: In plain language, what will change. Follow the [writing rules](https://github.com/henetiriki/kinscape/blob/main/.claude/rules/topics/writing.md).
     validations:
       required: true
   - type: textarea
@@ -46,14 +46,14 @@ body:
     id: decisions
     attributes:
       label: ❓ Decisions
-      description: 'Every choice the approver must make, in the format in docs/how-we-work.md › Decisions (D1 with options A, B, Other, and who decides). Answer with `D1: B`. Mark each one that stops the plan **Blocking**. Write "None" if there are none.'
+      description: 'Every choice the approver must make, in the format in docs/how-we-work.md › Decisions (D1 with options A, B, Other, and who decides). Answer with `D1: B`. Mark each one that stops the plan **Blocking**. If there are none, write "None".'
     validations:
       required: true
   - type: textarea
     id: concerns
     attributes:
       label: ⚠️ Flagged concerns
-      description: 'Risks and conflicts, one line each. New infrastructure goes here too: https://github.com/henetiriki/kinscape/blob/main/docs/security.md#new-infrastructure. Write "None" if there are none.'
+      description: 'Risks and conflicts, one line each. New infrastructure goes here too: https://github.com/henetiriki/kinscape/blob/main/.claude/rules/topics/security.md#new-infrastructure. If there are none, write "None".'
     validations:
       required: true
   - type: textarea

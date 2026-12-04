@@ -25,8 +25,8 @@ export const globsOf = (text: string): string[] => {
     : [];
 };
 
-// The files of a folder that have `paths:` frontmatter: docs/patterns/ by default, docs/code-rules/
-// for the path-scoped code rules, or design/topics/ for the design files.
+// The files of a folder that have `paths:` frontmatter: docs/patterns/ by default,
+// or design/topics/ for the design files.
 export const patternFiles = (
   { list, read }: Pick<PlanNewDeps['files'], 'list' | 'read'>,
   folder = FOLDER

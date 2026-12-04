@@ -175,7 +175,7 @@ describe('settings.json', () => {
     'gh issue delete 5',
     'gh issue lock 5',
     'gh issue transfer 5 o/r',
-    // Every author's comments; the prompts filter by author (rules.md).
+    // Every author's comments; the prompts filter by author (.claude/rules/topics/data.md).
     'gh pr view 5 --comments',
     'gh issue view 5 --comments',
     'gh api -X POST repos/o/r/issues/5/labels',

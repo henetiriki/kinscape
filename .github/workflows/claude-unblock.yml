@@ -99,7 +99,7 @@ jobs:
       - name: Load the refresh rules and settings
         uses: henetiriki/kinscape/.github/actions/load-agent-files@0c5deeac600c07487ec8429764ff3a389cf2456f
         with:
-          files: rules.md refresh.md spec-checks.md
+          files: shared-ci.md refresh.md shared-spec-checks.md shared-evidence.md
           settings: refresh-settings.json
           token: ${{ github.token }}
 

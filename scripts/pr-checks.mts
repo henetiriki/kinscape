@@ -7,7 +7,7 @@ import { ghList } from '#ks/scripts/gh-list.mts';
 import { tablePaths, tableRows } from '#ks/scripts/hand-back.mts';
 import { TYPES, withoutComments } from '#ks/scripts/issue-status.mts';
 
-// Runs on a pull request (ci-pr-checks.yml): four rules that the PR template and plans/BUILD.md
+// Runs on a pull request (ci-pr-checks.yml): four rules that the PR template and .claude/rules/topics/pull-requests.md
 // state in prose. Each problem is one line in the job summary and in the log; the exit code is 1
 // if a check fails. A failed API call fails the check that needs it and the others still run.
 // The PR call is the exception: each check needs the body, the labels or the branch.

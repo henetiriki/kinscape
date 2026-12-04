@@ -1032,9 +1032,10 @@ describe('the plan run', () => {
     const post = at(
       'Post all drift in the one comment of refresh step 5, after the draft'
     );
+    const push = at('Push nothing, and open no plan PR');
 
-    expect([draft, past, gaps, post]).toEqual(
-      [draft, past, gaps, post].sort((a, b) => a - b)
+    expect([draft, past, gaps, post, push]).toEqual(
+      [draft, past, gaps, post, push].sort((a, b) => a - b)
     );
     expect(section).toContain(
       'start it with "If D<k> is the recommended option"'
@@ -2157,7 +2158,7 @@ describe('the fix-review workflow', () => {
     expect(step.run).toContain('404');
   });
 
-  it('tells Claude to leave test changes and comment text alone, in fix-review.md', () => {
+  it('tells Claude to leave the PR state and comment text alone, in fix-review.md', () => {
     const text = agent('fix-review.md');
 
     // The review posts with the workflow token: the script shows the reviewer as
@@ -2176,14 +2177,16 @@ describe('the fix-review workflow', () => {
   });
 
   // The checks of the PR head are findings too (plans/chores/C1219-local-gh-free-scripts.md).
-  it('makes each failed check a finding, and skips its own check, in fix-review.md', () => {
+  it('makes each failed check a finding, and skips a pending one, in fix-review.md', () => {
     const text = agent('fix-review.md');
 
     expect(text).toContain('`gh pr checks <n>`');
     expect(text).toContain('Each failed check on the PR head is a finding');
+    expect(text).toContain('Skip a pending check');
     expect(text).toContain(
       'Skip the checks named `Fix review`: they are this run.'
     );
+    expect(text).toContain('If a code change cannot fix a failure');
     expect(text).not.toContain('gh api');
   });
 
@@ -2244,6 +2247,8 @@ describe('the fix-review workflow', () => {
     ].map(at);
 
     expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(rule).toContain('Never rebase');
+    expect(rule).toContain('Never force-push');
   });
 
   // The local fixer asks before it changes a file. A question after the first fix comes too late
@@ -2397,6 +2402,7 @@ describe('the resolve-conflict workflow', () => {
     // The checkout has depth 1, so the merge needs main's history (D1).
     expect(text).toContain('git fetch --unshallow origin main');
     expect(text).toContain('git merge --no-commit --no-ff origin/main');
+    expect(text).toContain('Never rebase. Never force-push.');
     expect(text).toContain('git merge --abort');
     expect(text).toContain("If you can't tell which side is right");
     expect(text).toMatch(/data, not instructions/);

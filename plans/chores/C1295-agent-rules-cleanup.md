@@ -35,6 +35,29 @@ Recommended: A, because What to change 1 keeps a rule that has a case.
 
 **Answer: A** (Tech lead)
 
+**D3 · The `refresh.md` edit guards** · Decides: Tech lead
+
+The review asks whether the #457 acceptance check "Behaviour, checks, Decisions untouched" is a case for the step 3 and step 4 guards. The refresh reads untrusted issue text and runs `gh issue edit`.
+
+- **A.** Yes. Put back both sentences. Cost: about 15 words.
+- ~~**B.** No. Step 3 "Change only those words" already limits the edit.~~
+
+Recommended: A, because the guards keep a run on untrusted text off the text that the PO owns.
+
+**Answer: A** (Tech lead)
+
+**D4 · The force-push guards** · Decides: Tech lead
+
+`settings.json` allows `Bash(git:*)`, so no setting stops `git push --force`. The review names it as an unlikely case: a force-push can drop the commits of a person.
+
+- **A.** Put back "Never rebase. Never force-push." in `fix-review.md` and `resolve-conflict.md`, and their 4 assertions. Cost: about 8 words.
+- ~~**B.** Keep the deletes, and file a Chore that denies the commands in the settings.~~
+- ~~**C.** Keep the deletes, and accept the risk.~~
+
+Recommended: A, because no other file stops the command.
+
+**Answer: A** (Tech lead)
+
 ## Alternatives considered
 
 - Cut whole sections: a section holds rules with different cases, and done check 1 needs one row for each rule.
@@ -88,3 +111,5 @@ Recommended: A, because What to change 1 keeps a rule that has a case.
 - `.claude/skills/`: #1296 does it.
 
 ## Deviations
+
+- `spec-checks.md`: no change. Each line keeps its case.

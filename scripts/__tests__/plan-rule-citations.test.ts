@@ -312,6 +312,11 @@ describe('rule citations (repo)', () => {
     ).toEqual(RULE_FILES.map(rule => rule.path).sort());
   });
 
+  // A `paths:` block would load the file only for those paths, not in every session.
+  it.each(RULE_FILES)('$path has no frontmatter', rule => {
+    expect(readFileSync(rule.path, 'utf8')).toMatch(/^# /);
+  });
+
   // data.md has no `##` heading, so the section pin above holds none of its anchors.
   it('keeps the anchors of .claude/rules/topics/data.md', () => {
     expect(

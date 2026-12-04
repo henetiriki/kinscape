@@ -69,7 +69,7 @@ The `$description` of each `radius` and `shadow` token says where it goes.
 | Rounding | Steps of 4, 8, 12 and 16px, plus full for pills and circles. A part inside another takes the outer rounding minus the gap, as a `calc()`                |
 | Spacing  | Steps of 4, 8, 12 and 16px, then ×√2 on the 4px grid: 24, 32, 44, 64, 92. 16–24 inside panels, 24 between floating elements on desktop                  |
 | Touch    | Targets at least 44px. Controls are 28, 40 and 48px tall (small, medium, large). Each under 44px has a 44px hit area                                    |
-| Focus    | 2px `--focus-ring` outline, 2px offset, on `:focus-visible` only. Fields: see Text field                                                                |
+| Focus    | 2px `--focus-ring` outline, 4px offset, on `:focus-visible` only. Fields: see Text field                                                                |
 | Icons    | 24px grid, 2px stroke, round caps and joins, `currentColor`. Draw at 16, 20 or 24px: `size.icon-s`, `-m` and `-l`. An icon-only button carries the name |
 
 ## Motion

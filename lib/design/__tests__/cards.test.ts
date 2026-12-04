@@ -205,12 +205,12 @@ describe('previewHtml', () => {
   it('sets the height of the control in each state only for a card with a frame', () => {
     const layout = CARDS.find(({ name }) => name === 'ColumnLayout')!;
 
-    expect(layout.frame).toBe(480);
+    expect(layout.frame).toBe('var(--size-gallery-frame)');
     expect(layout.group).toBe('Layout');
     expect(layout.width).toBe(1440);
     expect(layout.states).toHaveLength(6);
     expect(previewHtml(layout)).toContain(
-      '.ks-case > :last-child { height: 480px; min-height: 0; }'
+      '.ks-case > :last-child { height: var(--size-gallery-frame); min-height: 0; }'
     );
     expect(previewHtml(layout).split('\n')[0]).toBe(
       '<!-- @dsCard group="Layout" height=3400 width=1440 -->'

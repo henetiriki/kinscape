@@ -14,7 +14,7 @@ describe('the height local values', () => {
     ],
     [
       'features/map/components/DateSlider.module.css',
-      '--range-height: calc(var(--size-touch) - 2 * var(--space-inset-xs));',
+      '--range-height: var(--layout-slider-thumb);',
     ],
     [
       'features/map/components/DateSlider.module.css',

@@ -90,7 +90,7 @@ describe('the spacing tokens', () => {
     ['layout.sheet-gap', 92],
     ['layout.phone.sources-top', 64],
     ['layout.date-callout-lift', 52],
-    ['focus.offset', 2],
+    ['focus.offset', 4],
     ['motion.press-offset', 1],
   ])('gives %s %ipx', (name, px) => {
     const text = resolvedText(source, name);
@@ -155,6 +155,9 @@ describe('the length scale and the widths', () => {
     ['size.loading-s', 500, 152],
     ['size.loading-m', 600, 180],
     ['size.loading-l', 700, 216],
+    ['size.pin-count-card', 1100, 432],
+    ['size.credits-caption', 400, 128],
+    ['size.gallery-frame', 1200, 512],
     ['layout.popup-width', 900, 304],
     ['layout.phone-sample', 1000, 360],
     ['layout.credits-width', 900, 304],
@@ -220,20 +223,19 @@ describe('the length scale and the widths', () => {
     expect(typedTokenProblems(source)).toEqual([]);
   });
 
-  it.each([
-    ['size.touch', 'A floor:'],
-    ['layout.slider-thumb', 'A shape:'],
-  ])('labels %s with "%s"', (path, label) => {
-    expect(tokenAt(path).$description.startsWith(label)).toBe(true);
+  it('labels size.touch with "A floor:"', () => {
+    expect(tokenAt('size.touch').$description.startsWith('A floor:')).toBe(
+      true
+    );
   });
 
   it('names the typed token that has no label', () => {
     const typed = structuredClone(source);
 
-    delete typed.layout['slider-thumb'].$description;
+    delete typed.size.touch.$description;
 
     expect(typedTokenProblems(typed)).toEqual([
-      expect.stringContaining('layout.slider-thumb'),
+      expect.stringContaining('size.touch'),
     ]);
   });
 });
@@ -406,22 +408,25 @@ describe('the units of app/tokens.css', () => {
     );
   });
 
-  it('writes each size, radius and focus length in px', () => {
+  it('writes each size, radius and focus length in px, or in rem from a rem scale step', () => {
     const rows = valuesOf(/^--(size|radius|focus)-/).filter(({ value }) =>
       LENGTH.test(value)
     );
 
     expect(rows.length).toBeGreaterThan(10);
-    // A `size` token whose source refers to a rem `scale` step is rem, so it grows with the reader's text.
+    // A `size` or `focus` token whose source refers to a rem `scale` step is rem, so it grows with the reader's text.
     // Any other `size` token (a `length` step too), a radius and a focus length are px.
     expect(
       rows.filter(({ key, value }) => {
-        const name = key.replace(/^--size-/, '');
-        const token = key.startsWith('--size-') ? source.size[name] : undefined;
+        const [, group, name] = /^--(size|radius|focus)-(.+)$/.exec(key)!;
+        const token =
+          group === 'radius'
+            ? undefined
+            : (source[group] as Record<string, { $value?: unknown }>)[name];
         const refersToRemScale =
           typeof token?.$value === 'string' &&
           token.$value.startsWith('{scale.') &&
-          resolvedText(source, `size.${name}`).endsWith('rem');
+          resolvedText(source, `${group}.${name}`).endsWith('rem');
 
         return value.endsWith('rem') !== refersToRemScale;
       })
@@ -472,7 +477,7 @@ describe('the design snapshots', () => {
   );
 
   it('are all checked', () => {
-    expect(snapshots).toHaveLength(84);
+    expect(snapshots).toHaveLength(85);
   });
 
   it.each(snapshots)('%s uses only token colours', name => {
@@ -662,7 +667,8 @@ describe('layout tokens', () => {
 // The only type styles under 12.5px, each with the reason it is small.
 const SMALL_TYPE: Record<string, { reason: string; size: number }> = {
   credits: {
-    reason: 'The licence text must show on the map (NFR-08) and not cover it',
+    reason:
+      'The licences need the credits line on the map at all times (NFR-08). 11px is the floor of the type scale, so the line covers the least of the map.',
     size: 11,
   },
   overline: {

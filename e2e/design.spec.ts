@@ -31,13 +31,26 @@ test('no request goes to a Google domain, and text renders in Public Sans', asyn
   );
 });
 
-// NFR-06: the 2px brand outline, 2px outside each control the keyboard reaches.
-test('keyboard focus shows a 2px brand outline offset 2px', async ({
+// NFR-06: the 2px brand outline, `--focus-offset` outside each control the keyboard reaches.
+test('keyboard focus shows a 2px brand outline at the focus offset', async ({
   page,
 }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
 
+  // The ring offset of `:root`, in px.
+  const offset = await page.evaluate(() => {
+    const probe = document.createElement('div');
+
+    probe.style.width = 'var(--focus-offset)';
+    document.body.append(probe);
+
+    const { width } = getComputedStyle(probe);
+
+    probe.remove();
+
+    return width;
+  });
   const seen = new Set<string>();
 
   for (let step = 0; step < 12; step += 1) {
@@ -84,7 +97,7 @@ test('keyboard focus shows a 2px brand outline offset 2px', async ({
     if (!outline.tag.startsWith('BODY') && !outline.tag.includes('CANVAS')) {
       expect(outline.mark, outline.tag).toEqual(
         'offset' in outline.mark
-          ? { colour: 'rgb(38, 79, 41)', offset: '2px', width: '2px' }
+          ? { colour: 'rgb(38, 79, 41)', offset, width: '2px' }
           : {
               colour: 'rgb(38, 79, 41)',
               outline: 'none',

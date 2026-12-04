@@ -162,6 +162,11 @@
       "viewport": { "height": 844, "width": 392 }
     },
     {
+      "file": "Map-phone-landscape.dc.html",
+      "name": "map-phone-landscape",
+      "viewport": { "height": 392, "width": 844 }
+    },
+    {
       "file": "Map-pin-count.dc.html",
       "name": "map-pin-popup",
       "props": { "variant": "popup" },

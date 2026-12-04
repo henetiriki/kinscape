@@ -15,15 +15,15 @@ export type Card = {
   contain?: boolean;
   /** The design file bullets, in any section, that the README holds, by their bold name. */
   design: string[];
-  /** The px height of each state's control, for a control that fills the viewport. The preview sets it, so the component keeps its own height. */
-  frame?: number;
+  /** The CSS length of each state's control's height, for a control that fills the viewport. The preview sets it, so the component keeps its own height. */
+  frame?: string;
   group: Group;
   /** The props a preview gives a no-op. `rows.onChange` names `onChange` in each item of the list prop `rows`. `sheet.onExpandedChange` names `onExpandedChange` in the object prop `sheet`. */
   handlers: string[];
   height: number;
   name: string;
-  /** Space above and below each state, for a message that opens outside its control. */
-  pad: number;
+  /** Space above and below each state, as a CSS length, for a message that opens outside its control. */
+  pad: 0 | string;
   /** The control renders radios. The preview puts each state in its own form, so each state has its own radio group. */
   radios?: boolean;
   states: State[];

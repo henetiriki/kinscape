@@ -102,6 +102,14 @@
       "title": "Map — phone, Filters open",
       "page": "map"
     },
+    "Map-phone-landscape.dc.html": {
+      "x": 3400,
+      "y": 0,
+      "w": 844,
+      "h": 392,
+      "title": "Map — phone on its side, sheet collapsed",
+      "page": "map"
+    },
     "Map-loading.dc.html": {
       "x": 0,
       "y": 0,
@@ -726,6 +734,7 @@
     "Map-phone-collapsed.dc.html",
     "Map-phone-states.dc.html",
     "Map-phone-filters.dc.html",
+    "Map-phone-landscape.dc.html",
     "Map-pin-count.dc.html",
     "Map-pin-fan.dc.html",
     "Map-pin-fan-phone.dc.html",
@@ -836,8 +845,8 @@
       "title": "KinScape design system",
       "namespace": "kinscape",
       "artifact": "https://claude.ai/artifact/3beQGzd1oHSga2LhPanAVi",
-      "version": "1796190175-9ee2",
-      "copiedAt": "2026-12-02T05:45:06Z"
+      "version": "1796331583-aff8",
+      "copiedAt": "2026-12-03T21:01:11Z"
     }
   ]
 }

@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 const SIZES = [
   { height: 900, width: 320 },
   { height: 900, width: 375 },
+  { height: 844, width: 390 },
   { height: 900, width: 768 },
   { height: 900, width: 1024 },
   { height: 900, width: 1279 },

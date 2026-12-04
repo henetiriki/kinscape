@@ -2000,6 +2000,16 @@
       "$value": "{scale.space.600}",
       "$description": "Width of a swatch in the legend, the hatch sample and the contested note."
     },
+    "swatch-stroke": {
+      "$type": "dimension",
+      "$value": "{scale.space.300}",
+      "$description": "Height of a border swatch in the Legend."
+    },
+    "swatch-pin": {
+      "$type": "dimension",
+      "$value": "{scale.space.500}",
+      "$description": "Height of the Pin swatch in the Legend."
+    },
     "pointer": {
       "$type": "dimension",
       "$value": "{scale.space.300}",
@@ -2049,6 +2059,21 @@
       "$type": "dimension",
       "$value": "{scale.length.700}",
       "$description": "Width of the large loading bar."
+    },
+    "pin-count-card": {
+      "$type": "dimension",
+      "$value": "{scale.length.1100}",
+      "$description": "Width of the looks card on the Map-pin-count board."
+    },
+    "credits-caption": {
+      "$type": "dimension",
+      "$value": "{scale.length.400}",
+      "$description": "Width of a case caption beside the open Credits card in the gallery."
+    },
+    "gallery-frame": {
+      "$type": "dimension",
+      "$value": "{scale.length.1200}",
+      "$description": "Height of each state's control in a layout card of the gallery."
     },
     "panel": {
       "$type": "dimension",
@@ -2135,7 +2160,7 @@
     },
     "offset": {
       "$type": "dimension",
-      "$value": "{focus.width}",
+      "$value": "{scale.space.100}",
       "$description": "Gap between a control and its focus outline."
     }
   },
@@ -2198,11 +2223,8 @@
     },
     "slider-thumb": {
       "$type": "dimension",
-      "$value": {
-        "value": 28,
-        "unit": "px"
-      },
-      "$description": "A shape: the date slider thumb. The track height is a rem step, so a position reads this px token."
+      "$value": "{size.control-small}",
+      "$description": "Width and height of the date slider thumb. The track and the hit area grow with it."
     },
     "phone-sample": {
       "$type": "dimension",

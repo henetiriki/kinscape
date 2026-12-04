@@ -39,6 +39,11 @@ const SCREEN_ONLY: { blocker: string; folder: string }[] = [
     folder: 'map-pin-fan',
   },
   {
+    blocker:
+      'The board draws the map on a phone on its side over the sea colour, which `/` does not.',
+    folder: 'map-phone-landscape',
+  },
+  {
     blocker: 'No app route holds the loading state.',
     folder: 'people-loading',
   },

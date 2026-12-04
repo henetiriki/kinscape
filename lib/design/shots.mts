@@ -6,11 +6,18 @@ export const LAUNCH_ARGS = ['--num-raster-threads=1'];
 /** The map style phone board is a long page; every other phone file is one screen. */
 const PHONE_BOARD = 'map-style-phone';
 
+/** A phone on its side: as wide as a phone is tall. */
+const LANDSCAPE = new Set(['map-phone-landscape']);
+
 /** Boards taller than one screen. */
 const FULL_PAGE = new Set(['fuzzy-date-readings', 'map-style']);
 
 /** Phone screens and the tall boards each have their own size. */
 export const shotFor = (name: string): Shot => {
+  if (LANDSCAPE.has(name)) {
+    return { fullPage: false, height: 392, scale: 2, width: 844 };
+  }
+
   if (name.includes('phone')) {
     return {
       fullPage: name === PHONE_BOARD,

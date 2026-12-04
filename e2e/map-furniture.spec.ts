@@ -13,6 +13,7 @@ type Box = { height: number; width: number; x: number; y: number };
 
 const SIZES = [
   { height: 900, width: 1440 },
+  { height: 844, width: 390 },
   { height: 844, width: 392 },
   { height: 390, width: 844 },
 ];

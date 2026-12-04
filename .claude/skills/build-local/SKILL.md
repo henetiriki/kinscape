@@ -16,10 +16,19 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
 1. Run `git show origin/<branch>:<plan path>` to read the plan. The path is the `plans/` file in the PR files.
 2. Do the step for the plan status:
    - If the plan says `Status: approved`, continue.
-   - If the plan says `Status: draft`, run `gh pr view <n> --json reviews,headRefOid`. Find a review with the `authorAssociation` `OWNER`, the state `APPROVED` and a `commit.oid` that is the `headRefOid`.
+   - If the plan says `Status: draft` and `kinscape-agent[bot]` opened the PR, stop. Change nothing. The Approve job commits that approval. Ask the tech lead to approve the plan in the PR on GitHub. When the job ends, run steps 1 to 3 of `shared-local-pr.md` and stop checks 1 and 2 again.
+   - If the plan says `Status: draft` and another author opened the PR, run `gh pr view <n> --json reviews,headRefOid`. Find a review that has all of these:
+     - the `authorAssociation` `OWNER`;
+     - the state `APPROVED`;
+     - a `commit.oid` that is the `headRefOid`.
    - If no such review exists, stop. Change nothing. Ask the tech lead to approve the plan in the PR on GitHub. When the tech lead says that they approved it, run steps 1 to 3 of `shared-local-pr.md` and stop checks 1 and 2 again.
    - If the review exists, ask the tech lead to confirm the approval. Also ask for an answer to each open decision of the plan. If the tech lead says no, stop. Change nothing.
-   - On a yes, run step 5 of `shared-local-pr.md`. Set `Status: approved`, and write each answer in the plan. Commit the plan as `plan(<id>): approved by @<login>`. `<id>` is the plan file name up to its first `-`, and `<login>` is the reviewer. Then run `git push origin <branch>`.
+   - On a yes, do these steps:
+     1. Run step 5 of `shared-local-pr.md`.
+     2. Set `Status: approved`.
+     3. Write each answer in the plan.
+     4. Commit the plan as `plan(<id>): approved by @<login>`. `<id>` is the [plan id](../../../.claude/rules/topics/plans.md#item-types). `<login>` is the reviewer.
+     5. Run `git push origin <branch>`.
 3. Run `git log origin/<branch> -- <plan path>`. If a commit after the `plan(<id>): approved by` commit changes the plan, show that commit to the tech lead. Ask whether to build.
 4. Run the [build-ownership](../../../.claude/rules/topics/scope.md#build-ownership) steps. Run `gh pr view <n> --json comments` to read the comments that the [comment filter](../../../.claude/rules/topics/data.md#comment-filter) gives `build-local`.
 5. Run the [stale-facts](../../../.claude/rules/topics/scope.md#stale-facts) check.
@@ -27,6 +36,10 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
 ## Overrides
 
 - Use the local `gh` token.
-- Start from the last CI commit. If no CI build ran, build all hand-back rows. If not, build the hand-back rows that the CI comment lists. Then follow the `build-local` row of the [draft-state table](../../../.claude/rules/topics/pull-requests.md#draft-state).
+- Start from the last CI commit. Build the rows for the case:
+  - If another author than `kinscape-agent[bot]` opened the PR, build each row. CI builds no row of that PR.
+  - If no CI build ran, build all hand-back rows.
+  - If a CI build ran, build the hand-back rows that the CI comment lists.
+- Then follow the `build-local` row of the [draft-state table](../../../.claude/rules/topics/pull-requests.md#draft-state).
 - Stop check 5 is the stale-facts step of `build.md`. Do not run it again. It runs before the reword step.
 - Drop "(plan)" from the title.

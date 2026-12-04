@@ -554,12 +554,13 @@ test.describe('the row cards at their width', () => {
             }
           }
 
-          expect(box.left - reach, caption).toBeGreaterThanOrEqual(
-            PREVIEW_PAD - reach
+          // The row stays inside the preview padding, and its focus ring stays inside the card.
+          expect(box.left, caption).toBeGreaterThanOrEqual(PREVIEW_PAD);
+          expect(box.right, caption).toBeLessThanOrEqual(
+            card.width! - PREVIEW_PAD
           );
-          expect(box.right + reach, caption).toBeLessThanOrEqual(
-            card.width! - PREVIEW_PAD + reach
-          );
+          expect(box.left - reach, caption).toBeGreaterThanOrEqual(0);
+          expect(box.right + reach, caption).toBeLessThanOrEqual(card.width!);
           expect(box.bottom + reach, caption).toBeLessThanOrEqual(card.height);
         }
 

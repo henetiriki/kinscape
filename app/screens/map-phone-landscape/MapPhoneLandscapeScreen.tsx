@@ -8,9 +8,9 @@ import { Credits } from '@ks/features/map/components/Credits';
 const noop = () => {};
 
 /**
- * The board `map-phone-landscape`: the map on a phone on its side, with the Layers button beside the
- * search pill, the credits line and the collapsed Map date sheet. On a desktop, the credits line is
- * collapsible in its slot.
+ * The board `map-phone-landscape` shows the map on a phone on its side. The Layers button sits beside
+ * the search pill, and the credits line sits above the collapsed Map date sheet. On a desktop, the
+ * credits line is collapsible in its slot.
  */
 export const MapPhoneLandscapeScreen = ({ sources }: { sources: Source[] }) => (
   <MapFrame

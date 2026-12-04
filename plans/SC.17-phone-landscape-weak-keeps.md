@@ -118,3 +118,4 @@ SC.17.1 (#1300) and SC.17.2 (#1301), as the Spec says.
 - `layoutPx['slider-thumb']` stays 28, because `size.control-small` resolves to 28px in the typed module.
 - The `tokens.md` line is "The Design System needs numeric `@dsCard` sizes.", because the Spec's text passes the file's 860-word budget.
 - `MapFrame` puts `PhoneCredits` in its `Dock` and moves the sea layer to `Sea`, because the function passed the 60-line lint cap.
+- The row-card test checks the row inside `PREVIEW_PAD` and the ring inside the card, in place of D15's bounds, because `reach` cancels in those bounds.

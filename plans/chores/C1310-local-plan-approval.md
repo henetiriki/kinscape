@@ -1,7 +1,7 @@
 # Plan: C1310: build-local commits a plan approval that the Approve job skipped
 
 - **Spec:** #1310
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

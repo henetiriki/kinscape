@@ -1,6 +1,6 @@
 # Docs
 
-Each topic has one owner file, as the [writing rules](writing.md#all-text) say.
+Each topic has one owner file, as the [writing rules](../.claude/rules/topics/writing.md#all-text) say.
 
 | Topic                   | Owner                                                           |
 | ----------------------- | --------------------------------------------------------------- |
@@ -14,8 +14,8 @@ Each topic has one owner file, as the [writing rules](writing.md#all-text) say.
 | Visual design           | [Design](../design/DESIGN.md)                                   |
 | Canvas and snapshots    | [Design canvas](../design/CANVAS.md)                            |
 | Design system component | [Components](../design/COMPONENTS.md)                           |
-| Security rules          | [Security rules](security.md)                                   |
-| Writing rules           | [Writing rules](writing.md)                                     |
+| Security rules          | [Security rules](../.claude/rules/topics/security.md)           |
+| Writing rules           | [Writing rules](../.claude/rules/topics/writing.md)             |
 | Requirements            | [Requirements](requirements.md)                                 |
 | Terms                   | [Glossary](glossary.md)                                         |
 | Agent rules             | [Rule topic files](../AGENTS.md#rules)                          |

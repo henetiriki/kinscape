@@ -208,7 +208,7 @@ describe('the load-agent-files action', () => {
       'test-quality',
     ],
     ['Scale', '.claude/rules/topics/code.md', 'Scale', 'scale'],
-    ['Workflows', 'docs/security.md', 'Workflows', 'workflows'],
+    ['Workflows', '.claude/rules/topics/security.md', 'Workflows', 'workflows'],
   ])(
     'points the group "%s" to rules in %s',
     (heading, file, section, anchor) => {
@@ -717,7 +717,8 @@ describe('the main_files input of the run-claude action', () => {
       const HOOK_FILES = RESTORED.join(' ');
       // Like run-claude's copy step, the hook marks only the files that the branch tracks, and excludes
       // the others from `git add -A`: a branch cut before an import existed lacks that file.
-      const HOOK = `git checkout refs/remotes/origin/main -- ${HOOK_FILES} && git reset -q -- ${HOOK_FILES} && git ls-files -z -- ${HOOK_FILES} | xargs -0 git update-index --skip-worktree -- && mkdir -p "$(dirname "$(git rev-parse --git-path info/exclude)")" && for f in ${HOOK_FILES} ; do git ls-files --error-unmatch -- "$f" > /dev/null 2>&1 || echo "/$f" >> "$(git rev-parse --git-path info/exclude)"; done`;
+      // A build's copy step marks the pattern files first, so the checkout ignores those marks.
+      const HOOK = `git checkout --ignore-skip-worktree-bits refs/remotes/origin/main -- ${HOOK_FILES} && git reset -q -- ${HOOK_FILES} && git ls-files -z -- ${HOOK_FILES} | xargs -0 git update-index --skip-worktree -- && mkdir -p "$(dirname "$(git rev-parse --git-path info/exclude)")" && for f in ${HOOK_FILES} ; do git ls-files --error-unmatch -- "$f" > /dev/null 2>&1 || echo "/$f" >> "$(git rev-parse --git-path info/exclude)"; done`;
       const entries = () =>
         (
           JSON.parse(agent('settings.json')) as {
@@ -800,10 +801,10 @@ describe('the main_files input of the run-claude action', () => {
 
       it('names the file that a broken copy of the hook list lacks', () => {
         const broken = HOOK_FILES.split(' ')
-          .filter(file => file !== 'docs/writing.md')
+          .filter(file => file !== 'AGENTS.md')
           .join(' ');
 
-        expect(missingImports(imports(), broken)).toEqual(['docs/writing.md']);
+        expect(missingImports(imports(), broken)).toEqual(['AGENTS.md']);
       });
 
       it('leaves the index with the branch copy and the file marked', () => {
@@ -852,7 +853,10 @@ describe('the main_files input of the run-claude action', () => {
         git(repo, 'commit', '-q', '-am', 'the branch edits the imports');
         git(repo, 'update-ref', 'refs/remotes/origin/main', 'main');
 
-        expect(runStep(repo, dir, callerImports().join(' ')).status).toBe(0);
+        expect(
+          runStep(repo, dir, [...callerImports(), ...PATTERN_FILES].join(' '))
+            .status
+        ).toBe(0);
         rmSync(join(repo, 'AGENTS.md'));
         git(repo, 'checkout', 'refs/remotes/origin/main', '--', 'AGENTS.md');
         expect(runHook(repo).status).toBe(0);
@@ -870,7 +874,7 @@ describe('the main_files input of the run-claude action', () => {
       // untracked copies are not in the agent's commit.
       it('marks the tracked imports and excludes the others on a branch that lacks some', () => {
         const repo = mkdtempSync(join(tmpdir(), 'session-start-old-'));
-        const old = ['AGENTS.md', 'docs/security.md', 'docs/writing.md'];
+        const old = ['AGENTS.md'];
 
         git(repo, 'init', '-q', '-b', 'main');
         for (const file of old) {
@@ -2853,12 +2857,12 @@ describe('the load-agent-files script', () => {
     // A pull request adds a guarded file to main_files before main has it (plans/chores/C1146-area-patterns.md).
     it('leaves out one that main does not have, and does not retry it', () => {
       const { calls, log, main } = load('review.md', undefined, {
-        MAIN_FILES: 'AGENTS.md docs/typo.md docs/writing.md',
+        MAIN_FILES: 'AGENTS.md docs/typo.md docs/patterns/map.md',
       });
 
       expect(Object.keys(main).sort()).toEqual([
         'AGENTS.md',
-        'docs/writing.md',
+        'docs/patterns/map.md',
       ]);
       expect(calls.filter(path => path === 'docs/typo.md')).toHaveLength(1);
       expect(log).toContain('main has no docs/typo.md');
@@ -2930,11 +2934,7 @@ describe('the review job of claude-code-review.yml', () => {
     expect(mainFiles().filter(path => !existsSync(join(root, path)))).toEqual(
       []
     );
-    expect(imports()).toEqual([
-      'AGENTS.md',
-      'docs/security.md',
-      'docs/writing.md',
-    ]);
+    expect(imports()).toEqual(['AGENTS.md']);
   });
 
   // The action restores CLAUDE.md from the base branch, but what it imports is read from the
@@ -3165,8 +3165,11 @@ describe('the own-PR check', () => {
     expect(read('claude-unblock.yml')).not.toContain('restrict_untrusted_prs');
   });
 
-  it('has the rule at the job and in docs/security.md', () => {
-    const security = readFileSync(join(root, 'docs/security.md'), 'utf8');
+  it('has the rule at the job and in .claude/rules/topics/security.md', () => {
+    const security = readFileSync(
+      join(root, '.claude/rules/topics/security.md'),
+      'utf8'
+    );
 
     // The comment wraps, so join its lines.
     expect(read('claude-run.yml').replace(/\n\s*# /g, ' ')).toContain(RULE);

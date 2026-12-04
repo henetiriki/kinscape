@@ -72,7 +72,7 @@ const nextConfig: NextConfig = {
       source: '/screens/pin-form/:path*',
     },
     {
-      // Tree data: no shared cache may keep it (docs/security.md). `:path*` covers `/people`,
+      // Tree data: no shared cache may keep it (.claude/rules/topics/security.md). `:path*` covers `/people`,
       // `/people/new` and `/people/{id}`.
       headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
       source: '/people/:path*',

@@ -130,7 +130,7 @@ jobs:
       # reads shared-spec-checks.md, and no prompt of a build holds that file. AGENTS.md is not in the
       # list: claude-code-action restores it from main, and the SessionStart hook in
       # .github/agent/settings.json writes main's copy again and keeps it out of the index.
-      main_files: docs/security.md docs/writing.md docs/patterns/auth.md docs/patterns/ci-images.md docs/patterns/components.md docs/patterns/data.md docs/patterns/dev-screens.md docs/patterns/domain.md docs/patterns/map.md docs/patterns/tree-data.md .github/agent/shared-spec-checks.md
+      main_files: docs/patterns/auth.md docs/patterns/ci-images.md docs/patterns/components.md docs/patterns/data.md docs/patterns/dev-screens.md docs/patterns/domain.md docs/patterns/map.md docs/patterns/tree-data.md .github/agent/shared-spec-checks.md
       prompt: >-
         @${{ github.event.review.user.login }} approved the plan on PR #${{ github.event.pull_request.number }}.
         Build it: follow "Build a plan PR" in your instructions. The approver is ${{ github.event.review.user.login }}.

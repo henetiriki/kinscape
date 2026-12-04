@@ -79,7 +79,7 @@ If a Spec builds a shared component, add it to `CONTROLS`. Run steps 2 to 7 of [
 - its likelihood;
 - the cost of a fix.
 
-The tech lead decides whether to build it. [`docs/security.md`](../../../docs/security.md), the [Data rules](data.md) and acceptance checks are never unlikely: build them.
+The tech lead decides whether to build it. [`security.md`](security.md), the [Data rules](data.md) and acceptance checks are never unlikely: build them.
 
 | Run                               | What to do                                                                                                       |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |

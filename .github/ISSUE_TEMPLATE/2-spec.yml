@@ -27,7 +27,7 @@ body:
     id: summary
     attributes:
       label: Summary
-      description: In plain language, what will change. Follow the [writing rules](https://github.com/henetiriki/kinscape/blob/main/docs/writing.md).
+      description: In plain language, what will change. Follow the [writing rules](https://github.com/henetiriki/kinscape/blob/main/.claude/rules/topics/writing.md).
     validations:
       required: true
   - type: textarea
@@ -53,7 +53,7 @@ body:
     id: concerns
     attributes:
       label: ⚠️ Flagged concerns
-      description: 'Risks and conflicts, one line each. New infrastructure goes here too: https://github.com/henetiriki/kinscape/blob/main/docs/security.md#new-infrastructure. Write "None" if there are none.'
+      description: 'Risks and conflicts, one line each. New infrastructure goes here too: https://github.com/henetiriki/kinscape/blob/main/.claude/rules/topics/security.md#new-infrastructure. Write "None" if there are none.'
     validations:
       required: true
   - type: textarea

@@ -6,7 +6,7 @@ Each CI role except review loads this file.
 - Run one command in each Bash call. Use no `&&`, `;`, `|` or `VAR=` prefix. One denied part denies the whole command.
 - Create and change files with Write and Edit, so the format hook runs.
 - Post PR and issue text from `/tmp/agent-body.md`. Right before each `gh` call that posts it, write the whole body to that file with Write. Then give `--body-file /tmp/agent-body.md`. The settings deny `--body` and every other body file.
-- Before you post a comment, check each sentence against the [STE rules](../../docs/writing.md#ste).
+- Before you post a comment, check each sentence against the [STE rules](../../.claude/rules/topics/writing.md#ste).
 - Write no scratch files. The one file outside the repo that you write is `/tmp/agent-body.md`. Read values from `design/source/` and compare them with `npm run design:check`.
 - Delete or rename files with `git rm -f` and `git mv`. Run `git add` on a new file first.
 - Do not edit a file that `git ls-files -v` marks `S`: it is main's copy.

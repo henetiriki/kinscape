@@ -27,7 +27,7 @@ Ask as `SKILL.md` says. Typical branches:
 - **Hard-to-reverse choices:** a library, a data model change, or a departure from _Suggested tech approach_. Each is a tech-lead decision.
 - **Data:** anything that stores people, owners or visibility, and boundary data licences (`AGENTS.md` › Data rules).
 - **Cost:** anything that adds a paid service or moves the monthly budget (target ≤ US$10).
-- **Infrastructure:** follow [New infrastructure](../../../docs/security.md#new-infrastructure).
+- **Infrastructure:** follow [New infrastructure](../../../.claude/rules/topics/security.md#new-infrastructure).
 - **Proof:** how you show each behaviour: an automated test, the boundary validator, a preview check.
 
 Write every unresolved choice as a [decision](../../../docs/how-we-work.md#decisions). Write an unlikely case ([unlikely-cases rule](../../../.claude/rules/topics/scope.md#unlikely-cases)) under **Flagged concerns**.

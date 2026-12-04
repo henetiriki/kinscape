@@ -81,6 +81,22 @@ const RULE_FILES: {
     ],
   },
   { path: '.claude/rules/topics/data.md', sections: [] },
+  {
+    path: '.claude/rules/topics/security.md',
+    sections: [
+      { anchors: [], heading: 'Workflows' },
+      { anchors: [], heading: 'New infrastructure' },
+    ],
+  },
+  {
+    path: '.claude/rules/topics/writing.md',
+    sections: [
+      { anchors: [], heading: 'All text' },
+      { anchors: [], heading: 'Readers' },
+      { anchors: [], heading: 'Code comments' },
+      { anchors: [], heading: 'STE' },
+    ],
+  },
 ];
 // The files that a run or a session loads: an agent file, a Claude workflow, a skill or AGENTS.md.
 const LOADED = [
@@ -328,12 +344,15 @@ describe('rule citations (repo)', () => {
     expect(sections(rule.text)).toEqual(rule.sections);
   });
 
+  // writing.md numbers the 16 STE rules of the standard, so it may cite one by number.
   it('no file cites a rule by number', () => {
-    const cited = files.flatMap(path =>
-      numberCitations(readFileSync(path, 'utf8')).map(
-        citation => `${path}: ${citation}`
-      )
-    );
+    const cited = files
+      .filter(path => path !== '.claude/rules/topics/writing.md')
+      .flatMap(path =>
+        numberCitations(readFileSync(path, 'utf8')).map(
+          citation => `${path}: ${citation}`
+        )
+      );
 
     expect(cited).toEqual([]);
   });

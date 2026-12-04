@@ -2,15 +2,15 @@
 
 ## Rules
 
-Check the diff against `docs/security.md` and the [Data rules](../../.claude/rules/topics/data.md#data-rules). Quote each rule that it breaks. In the checkout, `AGENTS.md`, each file that `CLAUDE.md` imports and `docs/patterns/` are `main`'s; the PR's changes to them are in the diff.
+Check the diff against `.claude/rules/topics/security.md` and the [Data rules](../../.claude/rules/topics/data.md#data-rules). Quote each rule that it breaks. In the checkout, `AGENTS.md`, each file that `CLAUDE.md` imports and `docs/patterns/` are `main`'s; the PR's changes to them are in the diff.
 
 Flag a test change that the [failing-tests rule](../../.claude/rules/topics/tests.md#failing-tests) does not allow. Never suggest `## Deviations` alone as the fix. Flag a new `v8 ignore` with no reason ([test rules](../../.claude/rules/topics/tests.md)).
 
 When the diff moves or adds code in a new top-level folder, check that the guards and configs listing folders (`ROOTS`, globs, ignore lists) include it.
 
-Flag a rule or fact the diff adds to a `.md` file that another doc or prompt already says, or that contradicts a topic file (a file in `.claude/rules/topics/`). Name the owner in the [docs owner table](../../docs/README.md). Link to that file from the other (`docs/writing.md`).
+Flag a rule or fact the diff adds to a `.md` file that another doc or prompt already says, or that contradicts a topic file (a file in `.claude/rules/topics/`). Name the owner in the [docs owner table](../../docs/README.md). Link to that file from the other (`.claude/rules/topics/writing.md`).
 
-Check that the lines the diff adds follow `docs/writing.md`. An STE break is not a style nit. Report all breaks in one finding that lists each line.
+Check that the lines the diff adds follow `.claude/rules/topics/writing.md`. An STE break is not a style nit. Report all breaks in one finding that lists each line.
 
 ## Code smells (not style)
 
@@ -27,7 +27,7 @@ Check the diff against the [Pattern table](../../.claude/rules/topics/code.md#pa
 ## New surface
 
 - A new page, route handler or server action: reached through the gate and `openTree` with a Viewer, validates its input, and takes no Tree or Account id from the client.
-- A new environment variable, secret or service: in `server/env.mts`, with a row, and as [_New infrastructure_](../../docs/security.md#new-infrastructure) says.
+- A new environment variable, secret or service: in `server/env.mts`, with a row, and as [_New infrastructure_](../../.claude/rules/topics/security.md#new-infrastructure) says.
 - A new dependency or asset: licence and origin recorded (NFR-08, `data/sources.json` or a file beside it); a pinned version gives its reason.
 
 ## Test quality
@@ -48,4 +48,4 @@ Check the diff against the [Scale](../../.claude/rules/topics/code.md#scale) sec
 
 ## Workflows
 
-When the diff changes a workflow or action, check it against [Workflows](../../docs/security.md#workflows).
+When the diff changes a workflow or action, check it against [Workflows](../../.claude/rules/topics/security.md#workflows).

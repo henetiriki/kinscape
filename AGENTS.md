@@ -24,8 +24,8 @@ Claude Code loads each file of `.claude/rules/topics/` whole, and claude-code-ac
 - [Plans](.claude/rules/topics/plans.md)
 - [Scope](.claude/rules/topics/scope.md)
 - [Data](.claude/rules/topics/data.md)
-- [Security](docs/security.md)
-- [Writing](docs/writing.md)
+- [Security](.claude/rules/topics/security.md)
+- [Writing](.claude/rules/topics/writing.md)
 
 ## Commands
 

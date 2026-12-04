@@ -11,8 +11,6 @@
 AGENTS.md @henetiriki
 CLAUDE.md @henetiriki
 docs/patterns/** @henetiriki
-docs/security.md @henetiriki
-docs/writing.md @henetiriki
 scripts/agent-*.mts @henetiriki
 scripts/claude-plugin-pin-check.mts @henetiriki
 scripts/denial-audit.mts @henetiriki

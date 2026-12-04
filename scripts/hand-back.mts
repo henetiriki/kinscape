@@ -36,8 +36,6 @@ export const HAND_BACK = [
   '.claude/rules/**',
   'docs/patterns/**',
   'AGENTS.md',
-  'docs/security.md',
-  'docs/writing.md',
   '.github/agent/shared-ci.md',
   '.github/agent/shared-spec-checks.md',
   '.github/agent/shared-local-pr.md',

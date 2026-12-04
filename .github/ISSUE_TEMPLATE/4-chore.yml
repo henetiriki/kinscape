@@ -12,7 +12,7 @@ body:
     id: change
     attributes:
       label: What to change
-      description: Follow the [writing rules](https://github.com/henetiriki/kinscape/blob/main/docs/writing.md).
+      description: Follow the [writing rules](https://github.com/henetiriki/kinscape/blob/main/.claude/rules/topics/writing.md).
     validations:
       required: true
   - type: textarea

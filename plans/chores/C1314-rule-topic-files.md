@@ -10,7 +10,7 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 
 **Homes.**
 
-- Seven topic files in `.claude/rules/topics/` (D3). Claude Code loads each one whole, and claude-code-action restores `.claude/` from `main`. `docs/security.md` and `docs/writing.md` stay.
+- Seven topic files in `.claude/rules/topics/` (D3). Claude Code loads each one whole, and claude-code-action restores `.claude/` from `main`. `docs/security.md` and `docs/writing.md` move there too.
   - `tests.md`
   - `code.md`
   - `git.md`
@@ -133,20 +133,20 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 
 ## Proof
 
-| Acceptance check                                                    | Proven by                                                          |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| 1. Seven topic files with budgets                                   | `npm run words`; `word-count.test.ts`                              |
-| 2. Claude Code loads them; `CLAUDE.md` imports security and writing | `plan-rule-citations.test.ts` (the folder); `rule-imports.test.ts` |
-| 3. Precedence sentence and links                                    | `load-agent-files.test.ts` pin                                     |
-| 4. No reference to a deleted file                                   | `git grep` output in the PR; `doc-links.test.ts`                   |
-| 5. Import-list and copy tests fail on a fixture                     | `rule-imports.test.ts`, `rule-copies.test.ts`                      |
-| 6. Restate-or-contradict check                                      | `load-agent-files.test.ts` pin on `review-code.md`                 |
-| 7. One mapping row for each kept rule                               | The PR comments                                                    |
-| 8. Total words drop                                                 | Both totals in the PR body                                         |
-| 9. Commit format                                                    | `git.md`; compared with `git log --format=%s origin/main`          |
-| 10. The hook restores each import (D1)                              | `load-agent-files.test.ts` runs the hook in a temporary repo       |
-| 11–13. Design system steps, sha256, "No snapshot changed"           | The step output in the PR                                          |
-| 14. Checks pass                                                     | Output in the PR                                                   |
+| Acceptance check                                                | Proven by                                                          |
+| --------------------------------------------------------------- | ------------------------------------------------------------------ |
+| 1. Seven topic files with budgets                               | `npm run words`; `word-count.test.ts`                              |
+| 2. Claude Code loads them; `CLAUDE.md` imports only `AGENTS.md` | `plan-rule-citations.test.ts` (the folder); `rule-imports.test.ts` |
+| 3. Precedence sentence and links                                | `load-agent-files.test.ts` pin                                     |
+| 4. No reference to a deleted file                               | `git grep` output in the PR; `doc-links.test.ts`                   |
+| 5. Import-list and copy tests fail on a fixture                 | `rule-imports.test.ts`, `rule-copies.test.ts`                      |
+| 6. Restate-or-contradict check                                  | `load-agent-files.test.ts` pin on `review-code.md`                 |
+| 7. One mapping row for each kept rule                           | The PR comments                                                    |
+| 8. Total words drop                                             | Both totals in the PR body                                         |
+| 9. Commit format                                                | `git.md`; compared with `git log --format=%s origin/main`          |
+| 10. The hook restores each import (D1)                          | `load-agent-files.test.ts` runs the hook in a temporary repo       |
+| 11–13. Design system steps, sha256, "No snapshot changed"       | The step output in the PR                                          |
+| 14. Checks pass                                                 | Output in the PR                                                   |
 
 ## Out of scope
 
@@ -185,3 +185,5 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 - `build-local` and `fix-review-local` read `shared-local-pr.md` in their first paragraph, not in a step 1, because they have no numbered steps.
 - `npm test` with coverage and `npm run e2e` did not run in the session: the sandbox denies the main checkout's `package.json` and Chromium. All `scripts/` tests pass; CI runs the rest.
 - D3 moved the topic files to `.claude/rules/topics/`. `CLAUDE.md`, the `main_files` lists, the review copy loop, `HAND_BACK` and CODEOWNERS drop them, because `.claude/` covers them. The copy guard, the citation test and the budgets read the new folder.
+- The tech lead moved `docs/security.md` and `docs/writing.md` into `.claude/rules/topics/` too, so a respond run also reads main's copies.
+- The hook checks out with `--ignore-skip-worktree-bits`: a build's copy step marks the pattern files first, and a plain checkout refuses a marked path. A test showed it.

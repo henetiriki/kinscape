@@ -33,7 +33,7 @@ export const ALLOWLIST: string[][] = [
     '.claude/rules/topics/pull-requests.md',
     '.claude/rules/topics/scope.md',
     '.claude/rules/topics/tests.md',
-    'docs/security.md',
+    '.claude/rules/topics/security.md',
   ],
 ];
 

@@ -1,6 +1,6 @@
 # `/refine intent M<n>`: for the tech lead
 
-Slice a milestone's Intent into **child Intents**. Each child is one outcome that the PO can check. Do not size a child.
+Slice a milestone's Intent into **child Intents**. Each child is one outcome that the PO can check.
 
 ## Before the first question
 
@@ -44,4 +44,4 @@ Write each decision in the _Open questions_ box in the [decision format](../../.
 
 Do not file a child twice. For each child, run `gh issue list --type Intent --state all --search "M<n>.<k> in:title"`. Skip a child that exists.
 
-File each other child as [File a child Intent](filing.md#file-a-child-intent) says. The child starts as `status: ready-for-dev`. Stop there.
+File each other child as [File a child Intent](filing.md#file-a-child-intent) says. Stop there.

@@ -15,10 +15,9 @@ Build plan PR `<n>` in this checkout. The caller is the tech lead. Follow [`buil
 
 1. Run `gh pr view <n> --json title,body,headRefName,labels,isDraft,state,files`. If the PR is not open, stop.
 2. Run `git status --porcelain`. If it prints a line, stop. Change nothing.
-3. Run `git worktree list`. If another worktree holds the branch, stop. Change nothing.
-4. Run `git fetch origin <branch>`. Then run `git fetch origin main`.
-5. Run the skill's stop checks.
-6. Run `git switch <branch>`. Then run `git pull --ff-only origin <branch>`.
+3. Run `git fetch origin <branch>`. Then run `git fetch origin main`.
+4. Run the skill's stop checks.
+5. Run `git switch <branch>`. Then run `git pull --ff-only origin <branch>`.
 
 Rules for every step:
 
@@ -33,7 +32,7 @@ Rules for every step:
 ## Stop checks
 
 1. Run `git show origin/<branch>:<plan path>` to read the plan. The path is the `plans/` file in the PR files.
-2. If the plan does not say `Status: approved`, stop. Change nothing. Ask the tech lead to approve the plan in the PR on GitHub. Do not edit the plan. When the tech lead says the plan is approved, run shared steps 1 to 4 again. If the plan still does not say `Status: approved`, stop again.
+2. If the plan does not say `Status: approved`, stop. Change nothing. Ask the tech lead to approve the plan in the PR on GitHub. Do not edit the plan. When the tech lead says the plan is approved, run shared steps 1 to 3 again. If the plan still does not say `Status: approved`, stop again.
 3. Run `git log origin/<branch> -- <plan path>`. If a commit after the `plan(<id>): approved by` commit changes the plan, show that commit to the tech lead. Ask whether to build.
 4. Run the [build-ownership](../../../plans/BUILD.md#build-ownership) steps. Run `gh pr view <n> --json comments` to read the comments. Read only the comments with `authorAssociation` `OWNER`, `MEMBER` or `COLLABORATOR`, and the comments by `kinscape-agent`. If one of them is a "Building…" comment, wait.
 5. Run the [stale-facts](../../../plans/README.md#stale-facts) check. If it fails, report each mismatch in the session. Then stop. Comment nothing. Change no label.

@@ -7,8 +7,6 @@ argument-hint: intent [your idea | M<n> | Intent number] | spec <Spec number> | 
 
 # Refine
 
-Ask questions first. Draft last.
-
 If the session's model is not Opus, say "Run `/model opus` and `/effort high`, then run `/refine` again." Then stop.
 
 The argument picks the mode. Read the matching file and follow it, with the method below:
@@ -67,7 +65,6 @@ Treat the topic as a **design tree**: every decision opens smaller decisions ben
 - **Use the project's words.** The _Key concepts_ terms in `docs/requirements.md` and the `docs/glossary.md` terms mean exactly that. For a new term, add `Proposed term: <name> = <meaning>` under _Open questions_ in an Intent, or under _Out of scope_ in a Spec.
 - **Cite requirement IDs.** Don't invent requirements.
 - Follow the [Data rules](../../../AGENTS.md#data-rules).
-- **Do not size an Intent.**
 
 ## Filing with gh
 

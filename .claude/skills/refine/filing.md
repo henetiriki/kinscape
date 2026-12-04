@@ -1,6 +1,6 @@
 # File a Spec, Chore, Bug or child Intent with `gh`
 
-`SKILL.md` links here. `bug.md` files a new Bug with these steps, and edits a filed Bug. `slice-milestone.md` files a child Intent: see _File a child Intent_.
+`bug.md` files a new Bug with these steps, and edits a filed Bug. `slice-milestone.md` files a child Intent: see _File a child Intent_.
 
 After step 8 in `SKILL.md`, follow these steps:
 
@@ -27,8 +27,6 @@ After step 8 in `SKILL.md`, follow these steps:
 6. If a call fails, stop. File nothing again. Tell the user the issue number and each link still to set. They set it in the issue sidebar.
 
 ## File a child Intent
-
-`slice-milestone.md` links here. The umbrella is the milestone's Intent.
 
 1. Run `gh api 'repos/{owner}/{repo}/milestones?state=all'`. Take the milestone whose title starts `M<n> `. Do not copy the milestone of the umbrella: #292 (M4) has none. If no milestone matches, stop. Tell the user to create it.
 2. Ask "File the child Intents now?" as a question of its own. List each blocker link of step 5 under it. If the answer is not yes, file nothing.

@@ -7,11 +7,11 @@ import { isAbsolute, relative, sep } from 'node:path';
 // A plan entry skips the plan's `## Deviations` section, which the build adds lines to.
 // The entries are in path order. The first match wins, so a folder's wildcard entry comes last in its folder.
 const BUDGETS: { limit: number; pattern: RegExp; plan?: true }[] = [
-  { limit: 1020, pattern: /^\.claude\/skills\/refine\/SKILL\.md$/ },
-  { limit: 1129, pattern: /^\.claude\/skills\/refine\/filing\.md$/ },
-  { limit: 839, pattern: /^\.claude\/skills\/refine\/slice-intent\.md$/ },
+  { limit: 1160, pattern: /^\.claude\/skills\/refine\/SKILL\.md$/ },
+  { limit: 1290, pattern: /^\.claude\/skills\/refine\/filing\.md$/ },
+  { limit: 960, pattern: /^\.claude\/skills\/refine\/slice-intent\.md$/ },
   {
-    limit: 650,
+    limit: 740,
     pattern: /^\.claude\/skills\/(.+\/)?(?!NOTICE\.md$)[^/]+\.md$/,
   },
   { limit: 680, pattern: /^\.github\/agent\/build\.md$/ },

@@ -1,6 +1,6 @@
 # `/refine intent <Intent number>`: for the tech lead
 
-Slice an accepted Intent into **Specs**. Each Spec is small enough for one plan and one pull request. `SKILL.md` sends an Intent number here.
+Slice an accepted Intent into **Specs**. Each Spec is small enough for one plan and one pull request.
 
 ## Before the first question
 
@@ -37,7 +37,7 @@ Write every unresolved choice as a [decision](../../../docs/how-we-work.md#decis
 Confirm the slices before you draft.
 
 - For a user-visible Intent, slice a design Spec first ([design path](../../../design/CANVAS.md)).
-- Each slice is one pull request with something to check on a preview. Prefer thin vertical slices to layers.
+- Each slice is one pull request with something to check on a preview.
 - Cap and estimate each slice as [Estimate](spec.md#estimate) says. Slice a Spec that passes the cap now. Never write that the plan splits it.
 - A slice is one kind: UI, data, or tooling and refactors. A dependency the slice needs may come with it.
 - A question that blocks the build (an unknown data source or licence, say) is its own decision slice, and comes first.

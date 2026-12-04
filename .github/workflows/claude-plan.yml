@@ -72,7 +72,7 @@ jobs:
       # shared-ci.md first (scripts/__tests__/load-agent-files.test.ts checks it).
       agent_files: shared-ci.md refresh.md shared-spec-checks.md shared-evidence.md
       prompt: >-
-        Plan Spec, Bug or Chore #${{ github.event.issue.number }}. Draft the plan only. Follow .claude/rules/topics/plans.md.
+        Plan the Spec, Bug or Chore #${{ github.event.issue.number }}. Draft the plan only. Follow .claude/rules/topics/plans.md.
         First refresh it as .github/agent/refresh.md says; this is a plan run.
         The issues that blocked it are in `gh api repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/dependencies/blocked_by`.
         Run `npm run plan:new -- ${{ github.event.issue.number }} <slug>`. Pick a slug of two to four words. Read each issue that it lists (.claude/rules/topics/plans.md, related-issues rule).

@@ -26,7 +26,8 @@ type View = {
 
 // The paths that CI cannot build or that guard CI. The build has no `workflows` permission, and it
 // writes main's copy over each rule file. The CI run denies each write under `.claude/skills/`. The
-// shared agent files steer each CI run or local session, so only the tech lead changes them.
+// files of .github/agent/ and CLAUDE.md steer each CI run or local session, so only the tech lead
+// changes them.
 // Every other path in .github/CODEOWNERS needs the tech lead's review at merge, and CI builds it.
 export const HAND_BACK = [
   '.github/workflows/**',
@@ -36,10 +37,8 @@ export const HAND_BACK = [
   '.claude/rules/**',
   'docs/patterns/**',
   'AGENTS.md',
-  '.github/agent/shared-ci.md',
-  '.github/agent/shared-spec-checks.md',
-  '.github/agent/shared-local-pr.md',
-  '.github/agent/shared-evidence.md',
+  'CLAUDE.md',
+  '.github/agent/**',
   '.claude/skills/**',
 ];
 

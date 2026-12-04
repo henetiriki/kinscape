@@ -25,14 +25,10 @@ Ask as `SKILL.md` says. Typical branches:
 
 Confirm the children before you draft.
 
-- Each child is one outcome that the PO can check.
 - Give each the title `Intent: M<n>.<k> <name>`. Run `gh issue list --state all --limit 1000 --json number,title`. Start `<k>` after the highest `M<n>.<k>` in a title, Spec or Intent. Keep the number of each child that is already filed.
 - Every requirement ID and acceptance check of the milestone lands in exactly one child, or you list it as carried forward.
 - Give each a title, its requirement IDs, and the check that shows its outcome. Say which comes first and why.
-- After the user confirms the children, ask "Post the slice list now?" as a question of its own. After a yes, write the list to a file outside the repo. Start it with the line `Slice list: child Intents`.
-  - If the earlier child list exists, run `gh api --method PATCH repos/{owner}/{repo}/issues/comments/<id> --field body=@<file>`. The `<id>` ends the comment URL (`#issuecomment-<id>`). Post no second list.
-  - If not, run `gh issue comment <number> --body-file <file>`.
-- Without `gh`, print the list.
+- After the user confirms the children, follow the [slice-list step](slice-intent.md#post-the-list) of `slice-intent.md`. Write `Slice list: child Intents` in place of `Slice list: Specs`.
 
 ## Step 2: draft each child
 

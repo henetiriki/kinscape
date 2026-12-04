@@ -97,7 +97,7 @@ describe('/refine evidence practices', () => {
     const round = text.slice(split);
     const keys = [
       [facts, 'from its code source'],
-      [facts, 'grep of the whole repo'],
+      [facts, 'Grep the whole repo'],
       [facts, 'every reader'],
       [round, 'dry run on a copy of `main`'],
       [round, 'plans of the issue'],

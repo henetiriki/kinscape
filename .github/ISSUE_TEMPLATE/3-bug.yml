@@ -8,7 +8,7 @@ body:
     id: what
     attributes:
       label: What happened?
-      description: What did you do, and what did you see? Screenshots are very welcome. Paste or drag them in. Follow the [writing rules](https://github.com/henetiriki/kinscape/blob/main/.claude/rules/topics/writing.md).
+      description: What did you do, and what did you see? Screenshots are very welcome. Paste them, or drag them to this box. Follow the [writing rules](https://github.com/henetiriki/kinscape/blob/main/.claude/rules/topics/writing.md).
     validations:
       required: true
   - type: textarea

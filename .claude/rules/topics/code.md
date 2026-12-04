@@ -29,7 +29,7 @@ The reviewer flags a broken rule. It names the refactoring that fixes it, for ex
 
 ## Scale
 
-On a request path, calculate the number at M4 scale (about 1,640 Boundary versions; the Pin counts that the `docs/requirements.md` NFRs give). Do not:
+On a request path, calculate the number at M4 scale. M4 has about 1,640 Boundary versions and the Pin counts of the NFRs in `docs/requirements.md`. Do not:
 
 - parse or load reference data per request without a memo;
 - loop in a nested or pairwise way over Boundary versions or Pins;

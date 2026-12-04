@@ -22,7 +22,7 @@ Write a branch commit as `<type>(<id>): <what changed>`. `<id>` is the id from t
 | `docs`   | Docs-only change                                    |
 | `test`   | Test-only change                                    |
 
-A merge commit keeps the message that git writes. A branch commit can also be `<id>: <what changed>` with no type, such as `B.1307: fix the Approve job sparse checkout`.
+A merge commit keeps the message that git writes. A branch commit can also be `<id>: <what changed>` with no type, such as `B1307: fix the Approve job sparse checkout`.
 
 Only a bot writes a bare `chore: <text>`:
 

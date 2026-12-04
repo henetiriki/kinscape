@@ -715,10 +715,12 @@ describe('the main_files input of the run-claude action', () => {
       // Each CLAUDE.md import, then each pattern file: a run follows both as rules.
       const RESTORED = [...imports(), ...PATTERN_FILES];
       const HOOK_FILES = RESTORED.join(' ');
-      // Like run-claude's copy step, the hook marks only the files that the branch tracks, and excludes
-      // the others from `git add -A`: a branch cut before an import existed lacks that file.
+      // Like run-claude's copy step, the hook marks only the files that the branch tracks. It excludes
+      // the others from `git add -A`. A branch cut before an import existed lacks that file.
       // A build's copy step marks the pattern files first, so the checkout ignores those marks.
-      const HOOK = `git checkout --ignore-skip-worktree-bits refs/remotes/origin/main -- ${HOOK_FILES} && git reset -q -- ${HOOK_FILES} && git ls-files -z -- ${HOOK_FILES} | xargs -0 git update-index --skip-worktree -- && mkdir -p "$(dirname "$(git rev-parse --git-path info/exclude)")" && for f in ${HOOK_FILES} ; do git ls-files --error-unmatch -- "$f" > /dev/null 2>&1 || echo "/$f" >> "$(git rev-parse --git-path info/exclude)"; done`;
+      // First the action's restore of .claude/ and CLAUDE.md: mark the tracked copies and exclude the
+      // others, so git shows no change.
+      const HOOK = `git ls-files -z -- .claude CLAUDE.md | xargs -0 git update-index --skip-worktree -- && mkdir -p "$(dirname "$(git rev-parse --git-path info/exclude)")" && git ls-files -o -- .claude | sed 's#^#/#' >> "$(git rev-parse --git-path info/exclude)" && git checkout --ignore-skip-worktree-bits refs/remotes/origin/main -- ${HOOK_FILES} && git reset -q -- ${HOOK_FILES} && git ls-files -z -- ${HOOK_FILES} | xargs -0 git update-index --skip-worktree -- && for f in ${HOOK_FILES} ; do git ls-files --error-unmatch -- "$f" > /dev/null 2>&1 || echo "/$f" >> "$(git rev-parse --git-path info/exclude)"; done`;
       const entries = () =>
         (
           JSON.parse(agent('settings.json')) as {
@@ -794,7 +796,7 @@ describe('the main_files input of the run-claude action', () => {
 
         for (const part of command
           .split(' && ')
-          .filter(part => !part.startsWith('mkdir'))) {
+          .filter(part => part.includes('AGENTS.md'))) {
           expect(missingImports(imports(), part), part).toEqual([]);
         }
       });
@@ -918,6 +920,52 @@ describe('the main_files input of the run-claude action', () => {
         expect(
           git(repo, 'show', '--name-only', '--format=', 'HEAD').stdout
         ).toBe('other.md\n');
+        rmSync(repo, { force: true, recursive: true });
+      });
+
+      // claude-code-action restores .claude/, CLAUDE.md and AGENTS.md from the PR base and leaves git
+      // showing the change. On a PR cut before main changed a topic file, the hook must keep those
+      // copies out of the agent's commit, and the merge of resolve-conflict.md must still pass.
+      it("keeps the action's restore of .claude/ out of the commit and out of the merge's way", () => {
+        const repo = mkdtempSync(join(tmpdir(), 'session-start-restore-'));
+        const config = ['.claude', 'CLAUDE.md', 'AGENTS.md'];
+
+        git(repo, 'init', '-q', '-b', 'main');
+        for (const file of RESTORED) {
+          put(repo, file, mainText(file));
+        }
+        put(repo, 'CLAUDE.md', 'old\n');
+        put(repo, '.claude/rules/topics/tests.md', 'old\n');
+        git(repo, 'add', '-A');
+        git(repo, 'commit', '-q', '-m', 'cut');
+        git(repo, 'branch', 'pr');
+        put(repo, 'CLAUDE.md', 'new\n');
+        put(repo, '.claude/rules/topics/tests.md', 'new\n');
+        put(repo, '.claude/rules/topics/scope.md', 'new\n');
+        git(repo, 'add', '-A');
+        git(repo, 'commit', '-q', '-m', 'main changes the rules');
+        git(repo, 'update-ref', 'refs/remotes/origin/main', 'main');
+        git(repo, 'checkout', '-q', 'pr');
+        // The action's restore: delete .claude/, check out the base's copies, then unstage them.
+        rmSync(join(repo, '.claude'), { force: true, recursive: true });
+        git(repo, 'checkout', '-q', 'main', '--', ...config);
+        git(repo, 'reset', '-q', '--', ...config);
+
+        expect(runHook(repo).status).toBe(0);
+        writeFileSync(join(repo, 'other.md'), 'two\n');
+        git(repo, 'add', '-A');
+        expect(git(repo, 'diff', '--cached', '--name-only').stdout).toBe(
+          'other.md\n'
+        );
+        git(repo, 'commit', '-q', '-m', 'agent work');
+        for (const line of git(repo, 'ls-files', '-v').stdout.split('\n')) {
+          if (!line.startsWith('S ')) continue;
+          git(repo, 'update-index', '--no-skip-worktree', '--', line.slice(2));
+          git(repo, 'checkout', '--', line.slice(2));
+        }
+        expect(
+          git(repo, 'merge', '--no-commit', '--no-ff', 'main').status
+        ).toBe(0);
         rmSync(repo, { force: true, recursive: true });
       });
 
@@ -1455,8 +1503,10 @@ describe('the big-departure rules of build.md', () => {
       'Set the `hand-back` label and the draft state as the CI build row of the [draft-state table](../../.claude/rules/topics/pull-requests.md#draft-state) says.'
     );
     expect(pullRequests()).toMatch(
-      /^\| CI build +\| Runs `gh pr ready <n>` unless .* or the run wrote a "Big:" line +\|/m
+      /^\| CI build +\| Runs `gh pr ready <n>`, unless a CI build condition below holds +\|/m
     );
+    expect(pullRequests()).toContain('**CI build conditions.**');
+    expect(pullRequests()).toMatch(/^- The run wrote a "Big:" line\.$/m);
     expect(pullRequests()).not.toContain('The plan has a "Big:" line');
   });
 
@@ -2422,7 +2472,7 @@ describe('the fix-review workflow', () => {
     const departures = rules('pull-requests.md');
 
     expect(departures).toContain(
-      'For each other big departure, do these steps:\n\n- Build the change that you judge correct.\n- In the plan, write one line under `## Deviations` that starts with "Big:". Give the reason.'
+      'In a build or a fix review, do these steps for each other big departure:\n\n- Build the change that you judge correct.\n- In the plan, write one line under `## Deviations` that starts with "Big:". Give the reason.'
     );
     expect(departures).toContain(
       'In a build or a fix review, if a change adds a dependency'
@@ -3086,7 +3136,7 @@ describe('the review job of claude-code-review.yml', () => {
 
 // claude-code-action denies `npm` and other commands that run code on a PR whose author lacks write
 // access, and counts each `[bot]` author as one. Only the bot's own PR lifts that
-// (plans/chores/C1028-agent-own-pr.md, docs/security.md).
+// (plans/chores/C1028-agent-own-pr.md, .claude/rules/topics/security.md).
 describe('the own-PR check', () => {
   const RULE =
     'set `restrict_untrusted_prs` to `false` only for a PR that the bot opened from a branch in this repo';
@@ -3241,7 +3291,7 @@ describe('the topic-file precedence', () => {
 
   it('review-code.md flags a line that restates or contradicts a topic file', () => {
     expect(agent('review-code.md')).toContain(
-      'or that contradicts a topic file (a file in `.claude/rules/topics/`)'
+      'Also flag one that contradicts a topic file (a file in `.claude/rules/topics/`).'
     );
   });
 });

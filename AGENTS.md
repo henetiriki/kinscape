@@ -15,7 +15,7 @@ A map of South Africa from 1652 to today. Historical boundaries redraw as a date
 
 ## Rules
 
-Claude Code loads each file of `.claude/rules/topics/` whole, and claude-code-action restores `.claude/` from `main`. A topic file wins over a role file. A role file only adds steps. A CI role name also covers its local skill, unless a row names the skill. A respond run that builds counts as a build.
+Claude Code loads each file of `.claude/rules/topics/` whole, and claude-code-action restores `.claude/` from the PR's base branch. A topic file wins over a role file. A role file only adds steps. A CI role name also covers its local skill, unless a row names the skill. A respond run that builds counts as a build.
 
 - [Tests](.claude/rules/topics/tests.md)
 - [Code](.claude/rules/topics/code.md)

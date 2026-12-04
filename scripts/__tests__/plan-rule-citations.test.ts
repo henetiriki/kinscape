@@ -3,8 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// A file names a rule by its anchor in a topic file of .claude/rules/topics/, never by its number: a
-// renumbered list leaves every number wrong, and no check fails.
+// A file names a rule by its anchor in a topic file of .claude/rules/topics/, never by its number.
+// A renumbered list leaves every number wrong, and no check fails.
 // Each topic file lists its `##` headings, with the anchors under each in order.
 const RULE_FILES: {
   path: string;
@@ -151,9 +151,11 @@ const sections = (text: string) =>
       heading: block.split('\n')[0],
     }));
 
-// The anchor names that a text cites in one topic file: links to it from any folder
-// (`../.claude/rules/topics/x.md#a`), links inside it, links from a file beside it (`x.md#a`) and
-// plain-text names (`.claude/rules/topics/x.md, a rule`).
+// The anchor names that a text cites in one topic file, from these kinds of link:
+// - a link to it from any folder (`../.claude/rules/topics/x.md#a`);
+// - a link inside it;
+// - a link from a file beside it (`x.md#a`);
+// - a plain-text name (`.claude/rules/topics/x.md, a rule`).
 const citedNames = (
   text: string,
   rulePath: string,
@@ -318,8 +320,8 @@ describe('rule citations (repo)', () => {
   }));
   const files = [...new Set([...IN_SCOPE, ...loadedFiles()])];
 
-  // Every agent loads each topic file whole, so each rule applies with no citation.
-  // Claude Code loads each file of .claude/rules/topics/ whole, so this list is the folder.
+  // Claude Code loads each file of .claude/rules/topics/ whole, so each rule applies with no
+  // citation, and this list is the folder.
   it('lists each topic file in .claude/rules/topics/', () => {
     expect(
       readdirSync('.claude/rules/topics')

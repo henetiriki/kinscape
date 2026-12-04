@@ -17,7 +17,7 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
 
 ## Overrides
 
-- Edit the file that a finding names, including the plan.
+- Edit the file that a finding names. The plan can be that file.
 - Run `npm run review:threads:local` in place of `npm run review:threads` for `list`, `reply` and `resolve`. It needs `GH_TOKEN`.
 - Reply on a thread in one line. For a fixed thread, say what changed.
 - List the findings before you change a file.
@@ -25,7 +25,7 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
   - a finding that you would judge wrong;
   - a finding that you would leave for a person;
   - a fix that is a design decision.
-- Make a fix that is a [big departure](../../../.claude/rules/topics/pull-requests.md#big-departures) from the plan.
+- If a fix is a [big departure](../../../.claude/rules/topics/pull-requests.md#big-departures) from the plan, make it.
 - Ask every question before the first fix.
 - Fix a clear finding without a question.
 - The tech lead's answer decides each asked finding. Leave a thread open only if the tech lead says so.

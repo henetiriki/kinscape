@@ -204,9 +204,8 @@ describe('the pattern files of the repo', () => {
     }
   );
 
-  // Only docs/patterns/ is path-scoped; every other rule file loads whole (plans/chores/C1314-rule-topic-files.md).
-  // The topic files live in .claude/rules/topics/, which Claude Code loads whole
-  // (plans/chores/C1314-rule-topic-files.md).
+  // Only docs/patterns/ is path-scoped. Claude Code loads each other rule file whole, such as the
+  // topic files in .claude/rules/topics/ (plans/chores/C1314-rule-topic-files.md).
   it('have the only symlinks in .claude/rules/', () => {
     const links = files.map(({ path }) => posix.basename(path));
 

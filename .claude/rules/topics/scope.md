@@ -2,7 +2,9 @@
 
 ## Before you build
 
-<a id="ready-label"></a>**Ready label.** Only build from a Spec, Bug or Chore labelled `status: ready-for-dev` or `status: ready-for-agent`. If the issue does not cover something, ask. Do not invent requirements. If a screen has no design, list it under **Flagged concerns**. Do not invent the UI.
+<a id="ready-label"></a>**Ready label.** Only build from a Spec, Bug or Chore labelled `status: ready-for-dev` or `status: ready-for-agent`. If the issue does not cover something, ask. Do not invent requirements.
+
+If a screen has no design, list it under **Flagged concerns**. Do not invent the UI.
 
 <a id="stale-facts"></a>**Stale facts.** Before you draft a plan, refresh the issue as [`refresh.md`](../../../.github/agent/refresh.md) says. Before you build, check these issue parts against `origin/main`:
 
@@ -19,6 +21,7 @@ If a check fails, do these steps:
 - If the refresh finds drift on a plan run, follow [`refresh.md` › _Plan run_](../../../.github/agent/refresh.md#plan-run).
 - Do not edit the issue, except as the refresh does.
 - In `build-local`, report each mismatch only in the session. Comment nothing. Change no label.
+- In an unblock run, comment each mismatch. Change no label.
 - In each other run, comment each mismatch on the issue, or on the PR in a build, and who fixes it. If the PO fixes it, swap the issue's status label for `status: ready-for-po`.
 
 ## Who builds
@@ -45,10 +48,10 @@ If a build needs a hand-back path that the table does not name, write a "Big:" l
 
 A Chore gets no plan PR if it needs a secret or is too big ([too-big rule](#too-big)). Comment the reason on the issue. The tech lead plans that Chore.
 
-<a id="design-system"></a>**Design system.** If a plan changes a [design system input](../../../design/CANVAS.md#changing-the-design-system), the tech lead or a local session that the tech lead starts runs steps 3 to 5. If a board changed, that person or session also runs step 7.
+<a id="design-system"></a>**Design system.** If a plan changes a [design system input](../../../design/CANVAS.md#changing-the-design-system), only the tech lead or a local session that the tech lead starts runs steps 3 to 5, and step 7 if a board changed.
 
 - In a CI build, ask in the PR. Leave the PR a draft.
-- In a local session, if a step needs a claude.ai sign-in that the session lacks, ask the tech lead. Then leave the PR a draft.
+- In a local session, run those steps. If a step needs a claude.ai sign-in that the session lacks, ask the tech lead. Then leave the PR a draft.
 
 A canvas-only follow-up has its own plan: [`C689-canvas-refresh.md`](../../../plans/chores/C689-canvas-refresh.md).
 

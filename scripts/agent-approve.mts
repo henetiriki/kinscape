@@ -213,8 +213,8 @@ const stop = (context: Context, ...lines: string[]): number => {
 };
 
 // The plan is approved at `head`. A `hand-back` PR whose plan has no row that CI can build goes to
-// the tech lead (.claude/rules/topics/scope.md#hand-back), so no build run starts. The approval is already
-// committed, so a failed comment is not the catch's "Approve the plan again": log it and stop.
+// the tech lead (.claude/rules/topics/scope.md#hand-back), so no build run starts. This script already
+// committed the approval, so a failed comment is not the catch's "Approve the plan again": log it and stop.
 const proceed = (
   context: Context,
   handBack: boolean,

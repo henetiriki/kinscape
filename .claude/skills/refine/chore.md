@@ -24,7 +24,7 @@ Ask about every open choice, so that none reach the plan. A Chore has no decisio
 
 After you know the change, read the [hand-back rule](../../../.claude/rules/topics/scope.md#hand-back), the [too-big rule](../../../.claude/rules/topics/scope.md#too-big) and `HAND_BACK` in `scripts/hand-back.mts`. Read them again before you draft. Don't copy them here.
 
-If the [hand-back rule](../../../.claude/rules/topics/scope.md#hand-back) applies to the chore, name the path or reason. Then continue the draft.
+If the [hand-back rule](../../../.claude/rules/topics/scope.md#hand-back) applies to the Chore, name the path or reason. Then continue the draft.
 
 ## The draft
 

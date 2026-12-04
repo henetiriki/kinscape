@@ -6,11 +6,11 @@
 
 ## Approach
 
-One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.md:22` restate the failing-tests rule of `plans/BUILD.md`). A local session moves each kept rule to one home, and makes every agent load that home whole.
+One rule lives in several files today, such as the failing-tests rule of `plans/BUILD.md`. A local session moves each kept rule to one home, and makes every agent load that home whole.
 
 **Homes.**
 
-- Seven topic files in `.claude/rules/topics/` (D3). Claude Code loads each one whole, and claude-code-action restores `.claude/` from `main`. `docs/security.md` and `docs/writing.md` move there too.
+- Seven topic files in `.claude/rules/topics/` (D3). Claude Code loads each one whole. `docs/security.md` and `docs/writing.md` move there too.
   - `tests.md`
   - `code.md`
   - `git.md`
@@ -27,15 +27,15 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 
 **Anchor ids stay.** `plans/BUILD.md#failing-tests` becomes `.claude/rules/topics/tests.md#failing-tests`, so each link changes only its path. The homes of the anchors:
 
-| Topic file         | Anchors and sources                                                                                                                                                                                                         |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tests.md`         | `test-first`, `failing-tests`, `test-quality`. Also `v8 ignore`, 100% coverage, `__tests__`, and one table of the checks that each run runs (`build.md:17,32`, `fix-review.md:30`, `resolve-conflict.md:20`, review, local) |
-| `code.md`          | the smells, placement, `pattern-table` and `scale` sections of `docs/code-rules*`                                                                                                                                           |
-| `git.md`           | branches, worktrees (local), no `--no-verify`, merge and never rebase or force-push (`fix-review.md`, `resolve-conflict.md`), and the commit format from the log (done check 9)                                             |
-| `pull-requests.md` | `small-departures`, `big-departures`, `ready-check`, the title and body, and one table of who may change the draft state, labels and reviewers                                                                              |
-| `plans.md`         | `item-types`, `related-issues`, the pattern and design files, `plan-pr-flow`, Decisions, the read lists of `AGENTS.md` › Plans, and plan-mode approval (`CLAUDE.md:7`)                                                      |
-| `scope.md`         | `stale-facts`, `too-big`, `hand-back`, `design-system`, `missing-components`, unlikely cases (one row for each role), and "build only from a ready label"                                                                   |
-| `data.md`          | the Data rules, untrusted text, and the comment author filter, with its exceptions: `build-local` adds `kinscape-agent`, `fix-review` reads `github-actions`, and review reads every thread                                 |
+| Topic file         | Anchors and sources                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tests.md`         | `test-first`, `failing-tests`, `test-quality`. Also `v8 ignore`, 100% coverage, `__tests__`, and one table of the checks for each run                  |
+| `code.md`          | the smells, placement, `pattern-table` and `scale` sections of `docs/code-rules*`                                                                      |
+| `git.md`           | branches, worktrees (local), no `--no-verify`, merge and never rebase or force-push, and the commit format from the log                                |
+| `pull-requests.md` | `small-departures`, `big-departures`, `ready-check`, the title and body, and the draft-state table                                                     |
+| `plans.md`         | `item-types`, `related-issues`, the pattern and design files, `plan-pr-flow`, Decisions, the read lists of `AGENTS.md` › Plans, and plan-mode approval |
+| `scope.md`         | `stale-facts`, `too-big`, `hand-back`, `design-system`, `missing-components`, unlikely cases, and "build only from a ready label"                      |
+| `data.md`          | the Data rules, untrusted text, and the comment author filter with its role exceptions                                                                 |
 
 **Conditions.** A rule that differs by run gets "In CI", "In a local session" or a table row that names the role. `review-code.md:45` ("Stale facts" of a doc) differs from the `stale-facts` anchor, so it stays role-only.
 
@@ -47,9 +47,17 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 
 **Guards.**
 
-- `scripts/rule-imports.mts`: a pure function lists each `CLAUDE.md` import that a `main_files` list, the review copy loop or the hook lacks. `load-agent-files.test.ts` runs it on each workflow and on a broken fixture.
+- `scripts/rule-imports.mts`: a pure function lists each `CLAUDE.md` import that one of these lacks:
+  - a `main_files` list
+  - the review copy loop
+  - the hook
+
+  `load-agent-files.test.ts` runs it on each workflow and on a broken fixture.
+
 - `scripts/rule-copies.mts`: it splits each topic file into sentences of 8 or more words, without link targets. It returns each sentence that one of these files also holds:
-  - a role file, a shared file or a skill
+  - a role file
+  - a shared file
+  - a skill
   - `AGENTS.md`
   - `docs/how-we-work.md`
   - `docs/building.md`
@@ -80,7 +88,7 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 
 **D3 · Where the topic files live** · Decides: Tech lead
 
-**Answer: A** (Tech lead). Two `claude -p` canaries showed that the `CLAUDE.md` imports load before a `SessionStart` hook runs, and that each `.claude/rules/` file with no `paths:` loads whole, in a subfolder too.
+**Answer: A** (Tech lead). Two `claude -p` canaries showed two facts. The `CLAUDE.md` imports load before a `SessionStart` hook runs. Each `.claude/rules/` file with no `paths:` loads whole, in a subfolder too.
 
 - **A.** `.claude/rules/topics/`. claude-code-action restores `.claude/` from the base branch before Claude starts, so each run reads main's topic text. `CLAUDE.md` does not import them. Done checks 1 and 2 change.
 - ~~**B.** Keep `docs/rules/`, and have respond read each file with `git show origin/main:<path>`.~~
@@ -88,21 +96,21 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 
 ## Files that change
 
-| File                                                                                                                                                                                                                                                                                                                                                             | New / changed         | What                                                                                                                              |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `.claude/rules/topics/{tests,code,git,pull-requests,plans,scope,data}.md`                                                                                                                                                                                                                                                                                        | new                   | The rules from the mapping                                                                                                        |
-| `.github/agent/shared-{ci,spec-checks,local-pr,evidence}.md`                                                                                                                                                                                                                                                                                                     | new (two by `git mv`) | Shared rules and steps                                                                                                            |
-| `.github/agent/{build,fix-review,resolve-conflict,respond,refresh,review,review-code}.md`, `.claude/skills/**/*.md`                                                                                                                                                                                                                                              | changed               | Keep steps and role-only rules. Fix links                                                                                         |
-| `plans/BUILD.md`, `plans/README.md`, `docs/code-rules.md`, `docs/code-rules/`, `.github/agent/rules.md`, `.claude/rules/code-rules-*.md`                                                                                                                                                                                                                         | deleted               |                                                                                                                                   |
-| `AGENTS.md`, `CLAUDE.md`                                                                                                                                                                                                                                                                                                                                         | changed               | Map, Source of truth, Commands, the precedence sentence, links. Imports                                                           |
-| `docs/how-we-work.md`, `docs/building.md`, `design/CANVAS.md`, `.github/pull_request_template.md`, `plans/TEMPLATE.md`                                                                                                                                                                                                                                           | changed               | Links in place of restated rules                                                                                                  |
-| `design/DESIGN.md`                                                                                                                                                                                                                                                                                                                                               | changed               | Line 7 links `.claude/rules/topics/scope.md#hand-back`                                                                            |
-| `docs/README.md`, `docs/glossary.md`, `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/*.yml`                                                                                                                                                                                                                                                                       | changed               | New homes                                                                                                                         |
-| `.github/workflows/claude-{build,fix-review,resolve-conflict,code-review,respond,plan,unblock,hand-back}.yml`                                                                                                                                                                                                                                                    | changed               | Lists, the copy loop, prompts and comments                                                                                        |
-| `.github/agent/settings.json`                                                                                                                                                                                                                                                                                                                                    | changed               | The hook (D1)                                                                                                                     |
-| `eslint.config.mjs`, `scripts/agent-approve.mts`, `scripts/denial-audit.mts`, `scripts/hand-back.mts`, `scripts/pattern-files.mts`, `scripts/plan-new.mts`, `scripts/pr-checks.mts`, `scripts/doc-links.mts`, `scripts/word-count.mts`, `scripts/types.ts`                                                                                                       | changed               | Messages, comments, `HAND_BACK`, the allowlist, budgets, the `Copy` type                                                          |
-| `scripts/rule-imports.mts`, `scripts/rule-copies.mts`, `scripts/__tests__/rule-imports.test.ts`, `scripts/__tests__/rule-copies.test.ts`                                                                                                                                                                                                                         | new                   | The guards                                                                                                                        |
-| `scripts/__tests__/agent-settings.test.ts`, `scripts/__tests__/hand-back.test.ts`, `scripts/__tests__/load-agent-files.test.ts`, `scripts/__tests__/pattern-files.test.ts`, `scripts/__tests__/plan-rule-citations.test.ts`, `scripts/__tests__/refine-skill.test.ts`, `scripts/__tests__/test-modifiers-config.test.ts`, `scripts/__tests__/word-count.test.ts` | changed               | Pins that name moved text, files or anchors. `plan-rule-citations` reads `.claude/rules/topics/` and resolves sibling links there |
+| File                                                                                                                                                                                                                                                                                                                                                             | New / changed         | What                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------ |
+| `.claude/rules/topics/{tests,code,git,pull-requests,plans,scope,data}.md`                                                                                                                                                                                                                                                                                        | new                   | The rules from the mapping                                               |
+| `.github/agent/shared-{ci,spec-checks,local-pr,evidence}.md`                                                                                                                                                                                                                                                                                                     | new (two by `git mv`) | Shared rules and steps                                                   |
+| `.github/agent/{build,fix-review,resolve-conflict,respond,refresh,review,review-code}.md`, `.claude/skills/**/*.md`                                                                                                                                                                                                                                              | changed               | Keep steps and role-only rules. Fix links                                |
+| `plans/BUILD.md`, `plans/README.md`, `docs/code-rules.md`, `docs/code-rules/`, `.github/agent/rules.md`, `.claude/rules/code-rules-*.md`                                                                                                                                                                                                                         | deleted               |                                                                          |
+| `AGENTS.md`, `CLAUDE.md`                                                                                                                                                                                                                                                                                                                                         | changed               | Map, Source of truth, Commands, the precedence sentence, links. Imports  |
+| `docs/how-we-work.md`, `docs/building.md`, `design/CANVAS.md`, `.github/pull_request_template.md`, `plans/TEMPLATE.md`                                                                                                                                                                                                                                           | changed               | Links in place of restated rules                                         |
+| `design/DESIGN.md`                                                                                                                                                                                                                                                                                                                                               | changed               | Line 7 links `.claude/rules/topics/scope.md#hand-back`                   |
+| `docs/README.md`, `docs/glossary.md`, `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/*.yml`                                                                                                                                                                                                                                                                       | changed               | New homes                                                                |
+| `.github/workflows/claude-{build,fix-review,resolve-conflict,code-review,respond,plan,unblock,hand-back}.yml`                                                                                                                                                                                                                                                    | changed               | Lists, the copy loop, prompts and comments                               |
+| `.github/agent/settings.json`                                                                                                                                                                                                                                                                                                                                    | changed               | The hook (D1)                                                            |
+| `next.config.ts`, `eslint.config.mjs`, `scripts/agent-approve.mts`, `scripts/denial-audit.mts`, `scripts/hand-back.mts`, `scripts/pattern-files.mts`, `scripts/plan-new.mts`, `scripts/pr-checks.mts`, `scripts/doc-links.mts`, `scripts/word-count.mts`, `scripts/types.ts`                                                                                     | changed               | Messages, comments, `HAND_BACK`, the allowlist, budgets, the `Copy` type |
+| `scripts/rule-imports.mts`, `scripts/rule-copies.mts`, `scripts/__tests__/rule-imports.test.ts`, `scripts/__tests__/rule-copies.test.ts`                                                                                                                                                                                                                         | new                   | The guards                                                               |
+| `scripts/__tests__/agent-settings.test.ts`, `scripts/__tests__/hand-back.test.ts`, `scripts/__tests__/load-agent-files.test.ts`, `scripts/__tests__/pattern-files.test.ts`, `scripts/__tests__/plan-rule-citations.test.ts`, `scripts/__tests__/refine-skill.test.ts`, `scripts/__tests__/test-modifiers-config.test.ts`, `scripts/__tests__/word-count.test.ts` | changed               | Pins that name moved text, files or anchors                              |
 
 ## Order of work
 
@@ -112,10 +120,10 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 4. Write the topic and shared files. Delete the moved lines from the role files and skills.
 5. Delete the old files with `git rm`. Fix each reader that `git grep` finds outside the plan files.
 6. Change the loading files, `HAND_BACK`, CODEOWNERS and the hook.
-7. Write the two guards test first: see each fail on its broken fixture.
+7. Write the two guards test first. See each one fail on its broken fixture.
 8. Fix the pinned tests. Set each new or changed budget to `ceil(count × 1.15 / 10) × 10`.
 9. A fresh subagent compares each topic file with its mapping rows and the old text, and reports each change of meaning. Fix each one.
-10. Run the design system steps 2 to 6 in this session (no board shows `DESIGN.md:7`).
+10. Run the design system steps 2 to 6 in this session.
 11. Run the checks in `AGENTS.md` › Commands. Record both word totals.
 12. Show the diff and the totals. When the tech lead says so, do these steps:
     1. Push.
@@ -125,10 +133,11 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
 ## Risks
 
 - **Meaning drift.** A merge of two texts can change a rule. Step 9 and the mapping rows catch it, and the review reads the rows.
-- **No CI review.** The PR edits `claude-code-review.yml`, so the review does not run. Main also lacks the topic files until the merge, so the action's restore of `.claude/` removes them in each CI run on this PR. The tech lead reviews, and a local `/code-review` runs before the PR is ready.
+- **No CI review.** The PR edits `claude-code-review.yml`, so the review does not run. Main also lacks the topic files until the merge, so when the action restores `.claude/`, it removes them in each CI run on this PR. The tech lead reviews, and a local `/code-review` runs before the PR is ready.
 - **Open PRs at merge.** Their links to deleted files fail `doc-links`. A merge of `main` fixes it.
 - **Hook failure.** If a `CLAUDE.md` import is missing on `main`, the hook's checkout fails, and the hook does not restore `AGENTS.md` either. The import-list guard keeps the hook list equal to the imports.
 - **Unlikely case: a nested `CLAUDE.md`.** A PR can add `docs/CLAUDE.md`, which loads when an agent reads that folder. A team member must start the run, and every folder has this exposure. A fix is one copy-step line that deletes each nested `CLAUDE.md` that `main` lacks. The tech lead decides.
+- **Unlikely case: a stacked PR.** The action restores `.claude/` from the PR's base branch. If that base is not `main`, the run reads the topic files of an unmerged branch. A team member or the bot must open the stack. A fix is a gate of about 5 lines that skips such a run.
 - **Size.** Over the line cap: `size: accepted` (Constraint 1).
 
 ## Proof
@@ -167,23 +176,71 @@ One rule lives in several files today (`fix-review.md:23` and `resolve-conflict.
   - the STE check before a post
   - the review's comment filter
 - `AGENTS.md`: a CI role name in a topic file also covers its local skill, and a respond run that builds counts as a build. These keep the reach that `build.md` and `fix-review.md` gave their rules.
-- `scripts/doc-links.mts`: the `ALLOWLIST` entry for the rule-file cycle gains the topic files, `refresh.md`, `review.md` and `shared-spec-checks.md`, because the topic files link each other.
+- `scripts/doc-links.mts`: the `ALLOWLIST` entry for the rule-file cycle gains these files, because the topic files link each other:
+  - the topic files
+  - `refresh.md`
+  - `review.md`
+  - `shared-spec-checks.md`
 - `scripts/types.ts` holds the `Copy` type of `rule-copies.mts`, as the lint rule asks.
-- Word totals: 14,830 before, 14,822 after (34 files before, 37 after).
+- Word totals: 14,830 before, 14,826 after (34 files before, 37 after).
 - Step 10: `design/DESIGN.md:7` is not in the bundle. After `npm run design-system`, the publish script listed only the index, and each artifact file had the bundle's sha256. The session sent nothing, so steps 4 and 5 had no input. The canvas copy already matches (done check 12).
-- The local `/code-review` found 8 issues. The session fixed each one:
+- The local `/code-review` found 8 issues, among them:
   - The hook marks only tracked imports and excludes the rest.
-  - `shared-ci.md` forbids an edit to a marked file.
+  - `shared-ci.md` tells the agent not to edit a marked file.
   - A CI build stays a draft on a design system input.
   - `HAND_BACK` lists the two new shared files.
-- A second review ran five agents: code, plan, rule meaning, STE and security. The session fixed each finding:
+
+  The session fixed each one.
+
+- A second review ran five agents:
+  - code
+  - plan
+  - rule meaning
+  - STE
+  - security
+
+  The session fixed each finding:
   - The tech lead decided that the hook also restores `docs/patterns/*`, and that `HAND_BACK` lists `shared-ci.md`.
-  - The rule-meaning fixes: unlikely cases in any other run, plan answers in `build-local` and `fix-review-local` only, merge commits, the unblock refresh checks, the stale-facts steps, the draft-state lead-in and the review row of the comment filter.
-  - The guards: `rule-copies` ignores emphasis and a final stop, a new topic file has a catch-all budget and a citation test, and a test pins the `data.md` anchors.
+  - The rule-meaning fixes:
+    - unlikely cases in any other run
+    - plan answers in `build-local` and `fix-review-local` only
+    - merge commits
+    - the unblock refresh checks
+    - the stale-facts steps
+    - the draft-state lead-in
+    - the review row of the comment filter
+  - The guards:
+    - `rule-copies` ignores emphasis and a final stop.
+    - A new topic file has a catch-all budget and a citation test.
+    - A test pins the `data.md` anchors.
   - The STE fixes: 70 lines in 27 files.
+
 - `design/CANVAS.md` did not change: it restates no topic rule (`rule-copies.test.ts`).
 - `build-local` and `fix-review-local` read `shared-local-pr.md` in their first paragraph, not in a step 1, because they have no numbered steps.
 - `npm test` with coverage and `npm run e2e` did not run in the session: the sandbox denies the main checkout's `package.json` and Chromium. All `scripts/` tests pass; CI runs the rest.
-- D3 moved the topic files to `.claude/rules/topics/`. `CLAUDE.md`, the `main_files` lists, the review copy loop, `HAND_BACK` and CODEOWNERS drop them, because `.claude/` covers them. The copy guard, the citation test and the budgets read the new folder.
+- D3 moved the topic files to `.claude/rules/topics/`. Because `.claude/` covers them, these drop them:
+  - `CLAUDE.md`
+  - the `main_files` lists
+  - the review copy loop
+  - `HAND_BACK`
+  - CODEOWNERS
+
+  These read the new folder:
+  - the copy guard
+  - the citation test
+  - the budgets
+
 - The tech lead moved `docs/security.md` and `docs/writing.md` into `.claude/rules/topics/` too, so a respond run also reads main's copies.
-- The hook checks out with `--ignore-skip-worktree-bits`: a build's copy step marks the pattern files first, and a plain checkout refuses a marked path. A test showed it.
+- The hook runs `git checkout` with `--ignore-skip-worktree-bits`: a build's copy step marks the pattern files first, and a plain checkout refuses a marked path. A test showed it.
+- The third review ran five agents again. The tech lead decided these:
+  - The hook first marks each tracked file under `.claude/` and `CLAUDE.md` skip-worktree, and excludes each untracked `.claude/` file. The action's restore then shows no change to git, and the merge of `resolve-conflict.md` passes. A test shows both.
+  - `shared-ci.md` keeps "Do not edit a file that `git ls-files -v` marks `S`".
+  - `HAND_BACK` lists `CLAUDE.md` and `.github/agent/**`.
+  - The stacked-PR case stays a risk.
+- The third review's rule fixes:
+  - A conflict resolution makes no big departure.
+  - An unblock run changes no label.
+  - The plan run and `/refine` get their own checks rows.
+  - A draft issue body follows STE.
+  - A local session runs the design system steps.
+- `claude-build.yml` gives `shared-spec-checks.md` through `main_files`, because `build.md` reads it in a step, not as a prompt. `/refine` reads `shared-evidence.md` and `shared-spec-checks.md` in the step that uses each.

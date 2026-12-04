@@ -583,7 +583,7 @@ const bodyOf = (
     ...rows,
     '',
     ...(note ? [note, ''] : []),
-    'For each one: allow it in `.github/agent/settings.json`, change `.github/agent/shared-ci.md` so the agent stops trying, or leave it. For the code review, edit `.github/agent/review-settings.json` or `.github/agent/review.md`. For the unblock refresh, edit `.github/agent/refresh-settings.json` or `.github/agent/refresh.md`. The weekly audit rewrites this issue while it stays open. When you handle it, close this issue.',
+    'For each one, do one of these: allow it in `.github/agent/settings.json`; change `.github/agent/shared-ci.md` so that the agent does not try it again; leave it. For the code review, edit `.github/agent/review-settings.json` or `.github/agent/review.md`. For the unblock refresh, edit `.github/agent/refresh-settings.json` or `.github/agent/refresh.md`. The weekly audit rewrites this issue while it stays open. When you handle it, close this issue.',
   ].join('\n');
 };
 

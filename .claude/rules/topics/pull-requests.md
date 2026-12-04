@@ -18,12 +18,12 @@ In a build or in `fix-review-local`, update the plan in the same commit as the c
 - It alters an acceptance check.
 - It adds a dependency.
 
-In a build or a fix review, if a change adds a dependency, build the work that needs no package. Write a "Big:" line that names the package. For each other big departure, do these steps:
+In a build or a fix review, if a change adds a dependency, build the work that needs no package. Write a "Big:" line that names the package. In a build or a fix review, do these steps for each other big departure:
 
 - Build the change that you judge correct.
 - In the plan, write one line under `## Deviations` that starts with "Big:". Give the reason.
 
-If two readings of the plan are equally correct, build the one that changes less. Name the other reading in the "Big:" line. A "Big:" line never changes a Decisions box.
+If two meanings of the plan are equally correct, build the one that changes less. Name the other meaning in the "Big:" line. A "Big:" line never changes a Decisions box.
 
 ## Before ready
 
@@ -43,12 +43,19 @@ Do not list an edit that a step of [Changing the design system](../../../design/
 
 <a id="draft-state"></a>**Draft state, labels and reviewers.** A role in this table changes a PR's draft state, labels and reviewers only as its row says.
 
-| Role                           | Draft state                                                                                                                                                                       | Labels and reviewers                                                                               |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| CI build                       | Runs `gh pr ready <n>` unless a check or the ready check failed, the [design-system rule](scope.md#design-system) applies, the PR has `hand-back`, or the run wrote a "Big:" line | Adds `hand-back` if a row or step stays for a local session ([hand-back rule](scope.md#hand-back)) |
-| `build-local`                  | Runs `gh pr ready <n>` after the ready check, unless the session wrote a "Big:" line or the [design-system rule](scope.md#design-system) keeps it a draft                         | Changes none                                                                                       |
-| Fix review, `fix-review-local` | Never changes it. The tech lead decides it                                                                                                                                        | Never changes them                                                                                 |
-| Resolve conflict               | Never changes it                                                                                                                                                                  | Never changes them                                                                                 |
+| Role                           | Draft state                                                                                                                                               | Labels and reviewers                                                                               |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| CI build                       | Runs `gh pr ready <n>`, unless a CI build condition below holds                                                                                           | Adds `hand-back` if a row or step stays for a local session ([hand-back rule](scope.md#hand-back)) |
+| `build-local`                  | Runs `gh pr ready <n>` after the ready check, unless the session wrote a "Big:" line or the [design-system rule](scope.md#design-system) keeps it a draft | Changes none                                                                                       |
+| Fix review, `fix-review-local` | Never changes it. The tech lead decides it                                                                                                                | Never changes them                                                                                 |
+| Resolve conflict               | Never changes it                                                                                                                                          | Never changes them                                                                                 |
+
+**CI build conditions.**
+
+- A check or the ready check failed.
+- The [design-system rule](scope.md#design-system) applies.
+- The PR has `hand-back`.
+- The run wrote a "Big:" line.
 
 <a id="status-labels"></a>**Status labels.** Set the status labels as [Roles and labels](../../../docs/how-we-work.md#roles-and-labels-whose-turn-is-it) says.
 

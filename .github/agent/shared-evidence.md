@@ -1,7 +1,7 @@
 # Evidence facts
 
 1. Read each number from its code source, not from a doc, a skill or a plan. If only a plan records a limit, write "recorded in <plan>; no code enforces it".
-2. Back each "none exists" or "nothing reads it" claim with a grep of the whole repo. Grep every spelling:
+2. Grep the whole repo for each "none exists" or "nothing reads it" claim. Grep every spelling:
    - kebab-case;
    - camelCase;
    - `class="…"`;

@@ -1,5 +1,6 @@
 # CI agent rules
 
+- The run ends when your turn ends. Never stop to wait.
 - Run one command in each Bash call. Use no `&&`, `;`, `|` or `VAR=` prefix. One denied part denies the whole command.
 - Create and change files with Write and Edit, so the format hook runs.
 - Post PR and issue text from `/tmp/agent-body.md`. Right before each `gh` call that posts it, write the whole body to that file with Write. Then give `--body-file /tmp/agent-body.md`. The settings deny `--body` and every other body file.

@@ -58,6 +58,28 @@ Recommended: A, because no other file stops the command.
 
 **Answer: A** (Tech lead)
 
+**D5 · Cases that the first search missed** · Decides: Tech lead
+
+A search of all files and of the bot review comments finds cases for 13 more deleted lines: PR #208 and #219 (turn rule), #203, PR #789, and about 135 review findings. The tech lead also keeps the order and caps of review findings.
+
+- **A.** Put back the lines and their assertions. Set the budgets again.
+- ~~**B.** Keep the deletes.~~
+
+Recommended: A, because What to change 1 keeps a rule that has a case.
+
+**Answer: A** (Tech lead)
+
+**D6 · Two guards with a case by analogy** · Decides: Tech lead
+
+`resolve-conflict.md` "Never merge the PR…" has the tools of the fix agent of #515. `refresh.md` "change no label and start no plan" has a #457 Constraint, as D3 has a #457 acceptance check.
+
+- **A.** Count both cases, and put back both lines.
+- ~~**B.** Keep the deletes.~~
+
+Recommended: A, because each guard keeps an agent off a state that only the tech lead sets.
+
+**Answer: A** (Tech lead)
+
 ## Alternatives considered
 
 - Cut whole sections: a section holds rules with different cases, and done check 1 needs one row for each rule.
@@ -113,3 +135,4 @@ Recommended: A, because no other file stops the command.
 ## Deviations
 
 - `spec-checks.md`: no change. Each line keeps its case.
+- Each search also reads the bot review comments, and `git log -S` in all files, past a move of the line (D5).

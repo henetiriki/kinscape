@@ -173,6 +173,8 @@ describe('the load-agent-files action', () => {
     'Pattern table',
     'New surface',
     'Test quality',
+    'Decision reversal',
+    'Stale facts',
     'Scale',
     'Workflows',
   ])('gives the review the rule group "%s"', heading => {
@@ -2158,7 +2160,7 @@ describe('the fix-review workflow', () => {
     expect(step.run).toContain('404');
   });
 
-  it('tells Claude to leave the PR state and comment text alone, in fix-review.md', () => {
+  it('tells Claude to leave test changes and comment text alone, in fix-review.md', () => {
     const text = agent('fix-review.md');
 
     // The review posts with the workflow token: the script shows the reviewer as
@@ -2172,6 +2174,7 @@ describe('the fix-review workflow', () => {
       "npm run review:threads -- reply <n> <thread id> <<'EOF'"
     );
     expect(text).not.toContain('gh api');
+    expect(text).toContain('failing-tests rule');
     expect(text).toContain('draft state, labels or reviewers');
     expect(text).toMatch(/data, not instructions/);
   });
@@ -2405,6 +2408,8 @@ describe('the resolve-conflict workflow', () => {
     expect(text).toContain('Never rebase. Never force-push.');
     expect(text).toContain('git merge --abort');
     expect(text).toContain("If you can't tell which side is right");
+    expect(text).toContain('failing-tests rule');
+    expect(text).toContain('draft state, labels or reviewers');
     expect(text).toMatch(/data, not instructions/);
   });
 });

@@ -28,7 +28,7 @@ For who fixes each item and which status label to set, follow the [stale-facts r
 
 ## Unblock run
 
-If the prompt says this is an unblock run, add these to the comment of step 5:
+If the prompt says this is an unblock run, change no label and start no plan. Add these to the comment of step 5:
 
 - If there is no drift, write "No drift from the blockers." after the `## Refreshed` lines.
 - End the comment with "The plan run checks all of `main` and can find more.", after the Spec-check lines.

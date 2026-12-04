@@ -30,7 +30,10 @@ For each answered Decision, check that the Spec's Behaviour and Acceptance check
 - If `.since-last-review.diff` exists (the changes since the last review), give it to the review agents, not `gh pr diff`. Flag a defect only on a line that both diffs have. Check the plan against the whole PR.
 - Label each finding **CONFIRMED** (you checked the code) or **PLAUSIBLE** (say what would confirm it). Post it inline, except an unlikely case and the gaps above.
 - A smell or placement finding ([`docs/code-rules.md`](../../docs/code-rules.md)) is a defect, not a nit. Label it **PLAUSIBLE** when the fix needs a design decision.
-- Post at most ten findings, one comment each.
+- Post at most ten findings, one comment each, in this order:
+  - Code defects and rule breaks: at most eight, most severe first, with at most three smell, placement or test-quality findings.
+  - Plan departures: at most two.
+- Skip style nits and linter findings.
 - Skip the content of `design/source/*.html`, `design/*.jpg` and `design/cards/*.png`. The workflow [Design: Render snapshots](../../design/CANVAS.md#making-the-snapshots-and-jpgs) writes them. If a deleted snapshot or JPG has a board in `design/canvas/project/canvas.json` on the PR head, report one finding. If a deleted card image has a card in `CARDS` on the PR head, report one finding. Report no finding for any other commit that only [deletes them](../../design/CANVAS.md#who-deletes-a-generated-file). If another non-merge commit whose message is not `chore: export and render design snapshots` changes them, report one finding.
 - If Claude commented before, ignore the command's stop and review every push. Do not repeat a finding still on the PR.
 - Read the threads, resolved too, with `gh api graphql`.

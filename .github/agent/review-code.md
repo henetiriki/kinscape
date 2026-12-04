@@ -6,6 +6,12 @@ Read `docs/code-rules.md` and each file in `docs/code-rules/` in the checkout.
 
 Check the diff against `docs/security.md` and the Data rules in `AGENTS.md`, quoting the rule broken. In the checkout, `AGENTS.md`, `docs/security.md`, `docs/writing.md`, `docs/code-rules.md` and `docs/code-rules/` are `main`'s; the PR's changes to them are in the diff.
 
+Flag a test change the [failing-tests rule](../../plans/BUILD.md#failing-tests) doesn't allow (never suggest `## Deviations` alone as the fix), and a new `v8 ignore` with no reason (`AGENTS.md` Commands).
+
+When the diff moves or adds code in a new top-level folder, check that the guards and configs listing folders (`ROOTS`, globs, ignore lists) include it.
+
+Flag a rule or fact the diff adds to a `.md` file that another doc or prompt already says. Name the owner in the [docs owner table](../../docs/README.md), and link to that file from the other (`docs/writing.md`).
+
 Check that the lines the diff adds follow `docs/writing.md`. An STE break is not a style nit. Report all breaks in one finding that lists each line.
 
 ## Code smells (not style)
@@ -29,6 +35,14 @@ Check the diff against the [Pattern table](../../docs/code-rules/pattern-table.m
 ## Test quality
 
 Check the diff against the [Test quality](../../docs/code-rules/test-quality.md#test-quality) section.
+
+## Decision reversal
+
+Search `plans/` and the Spec for each concept the diff removes or changes. If an earlier plan or Spec decided it, the plan's `## Decisions` says so and links that decision. Report a silent reversal as a plan departure.
+
+## Stale facts
+
+When the diff changes behaviour a doc describes (a setting, a default, a path, who may approve), flag the sentence now wrong and name the file that owns it.
 
 ## Scale
 

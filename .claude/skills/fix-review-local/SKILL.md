@@ -13,7 +13,7 @@ Run the [shared steps](../build-local/SKILL.md#shared-steps) of `build-local`, w
 
 ## Stop checks
 
-1. If the PR has the `fix-review` label and no `hand-back` label, stop. Change nothing. CI fixes that review.
+1. If the PR is ready, has the `fix-review` label and has no `hand-back` label, stop. Change nothing. CI fixes that review.
 
 ## Overrides
 

@@ -72,6 +72,7 @@ The session then deletes each pinned assertion, edits each link to a deleted anc
 
 ## Deviations
 
+- Big: `fix-review-local` stop check 1 now stops only on a ready PR. `claude-fix-review.yml` skips a draft, so "CI fixes that review" was false for a draft. The tech lead chose to fix it here. #1296 does not cover a behaviour change.
 - Four budgets rise above `main`, as What to change 6 allows: `refine/SKILL.md` 1020 → 1160, `refine/filing.md` 1129 → 1290, `refine/slice-intent.md` 839 → 960, wildcard 650 → 740.
 - The delete of shared step 3 (`git worktree list`) renumbers the shared steps. Stop check 2 of `build-local` now says "shared steps 1 to 3", and `fix-review-local` says "as step 4". #1310 edits the same line, so the second PR to merge takes the new number.
 - The build ran with no PR open, so `build-local` shared step 1 and stop check 4 had no PR to read.

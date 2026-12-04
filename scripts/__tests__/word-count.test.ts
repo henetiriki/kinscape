@@ -184,6 +184,7 @@ describe('checkFiles and run', () => {
     ['CLAUDE.md', 80],
     ['plans/BUILD.md', 650],
     ['plans/README.md', 910],
+    ['plans/TEMPLATE.md', 250],
   ])(
     'counts a Deviations section in %s, which is not a plan',
     (path, budget) => {

@@ -17,13 +17,13 @@ Your first command is `gh pr view <n> --json title,body,headRefName`. The plan t
 
 ## The checks
 
-- Run lint, the affected tests and `format:check`. Leave `npm run e2e` to CI.
+- Run lint, the affected tests and `format:check`.
 - If a check fails because of the merge, fix it only if the fix stays within the PR's plan. If not, run `git merge --abort`. Push nothing. Say why.
 - Never change a test to make it pass (the [failing-tests rule](../../plans/BUILD.md#failing-tests)).
 - Never merge the PR. Never change its draft state, labels or reviewers.
 
 ## The push
 
-Run `git commit --no-edit`. Then run `git push`. The push starts the PR's checks. Do not ask for a review.
+Run `git commit --no-edit`. Then run `git push`. The push starts the PR's checks.
 
 End with one PR comment. Say what `main` added and how you resolved each conflict. If you stopped, say why.

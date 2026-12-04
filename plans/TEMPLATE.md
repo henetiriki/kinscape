@@ -11,7 +11,7 @@ Omit any section that would only say "none".
 
 ## Approach
 
-<!-- 3–6 sentences: how you make the change, and why this way. -->
+<!-- How you make the change, and why this way. -->
 
 ## Components
 

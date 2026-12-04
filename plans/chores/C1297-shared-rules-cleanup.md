@@ -88,3 +88,5 @@ The session then deletes each pinned assertion and edits each link to a deleted 
 - The move of rules to topic files: #1314 does it.
 
 ## Deviations
+
+- Step 2: the clone already held the full history, so no `git fetch --unshallow` ran.

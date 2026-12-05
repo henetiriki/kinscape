@@ -17,7 +17,7 @@ import type {
 import type { Result } from '@ks/lib/domain/result/types.ts';
 import type { Tree, TreeStore, Viewer } from '@ks/lib/domain/trees/types.ts';
 
-/** The Persons of the opened Tree. Each read passes `personView`. */
+/** The Persons of the opened Tree. Each read passes `personView(today)`. */
 export type PersonGroup = {
   /** Saves a new Person; a repeat of an id returns the Person saved first. */
   create: (person: PersonInput) => Promise<Result<PersonView, 'not-found'>>;

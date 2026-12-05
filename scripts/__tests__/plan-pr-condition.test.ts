@@ -6,7 +6,7 @@ const root = process.cwd();
 const read = (file: string) =>
   readFileSync(join(root, '.github/workflows', file), 'utf8');
 
-// "A draft plan PR that an approver approved" is written out four times: in the `run-name` and the job's
+// The workflows write "A draft plan PR that an approver approved" four times: in the `run-name` and the job's
 // `if:` of claude-respond.yml (which skips it) and of claude-build.yml (which runs on it). The title can't
 // see job results, so the copies can't share a variable; this keeps them from drifting.
 const PLAN_PR =

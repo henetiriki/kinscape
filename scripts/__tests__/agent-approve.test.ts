@@ -390,16 +390,18 @@ describe('run', () => {
         login,
       });
 
-      it('counts a listed login with the association COLLABORATOR or MEMBER', () => {
+      it('counts a listed login with the association COLLABORATOR', () => {
         fakeGh({ reviews: [answer('approver-bot')] });
 
         expect(run(['504'], env, gh, write)).toBe(0);
         expect(written).toEqual(['go=true', `head=${MADE}`]);
+      });
 
+      it('counts a listed login with the association MEMBER in any case', () => {
         fakeGh({ comments: [answer('Approver-Bot', 'MEMBER')] });
 
         expect(run(['504'], env, gh, write)).toBe(0);
-        expect(written).toContain(`head=${MADE}`);
+        expect(written).toEqual(['go=true', `head=${MADE}`]);
       });
 
       it.each([

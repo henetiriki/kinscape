@@ -9,8 +9,8 @@ name: 'Claude: Respond'
 #     answers itself, and an unset variable lets nobody through)
 #   - the issue, review or comment is by the owner, a member or a collaborator (outsiders trigger nothing)
 #   - it is not an approver approving a draft plan PR that the bot opened: the repo owner, or a member
-#     or collaborator whose login is in KINSCAPE_APPROVERS (claude-build.yml handles those; an
-#     approval from anyone else is answered here, as feedback)
+#     or collaborator whose login is in KINSCAPE_APPROVERS (claude-build.yml handles those; this
+#     workflow answers an approval from anyone else, as feedback)
 #   - the text mentions "@claude"
 # This repeats the `if:` of the `respond` job below (run-name cannot see job results): change them together.
 run-name: >-

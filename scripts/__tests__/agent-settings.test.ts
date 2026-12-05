@@ -245,7 +245,7 @@ describe('settings.json', () => {
   });
 });
 
-// A local session runs gh as an account that KINSCAPE_APPROVERS can list, so its approval would start
+// A local session runs gh as an account that KINSCAPE_APPROVERS can list, so its approval starts
 // a build. The flag can come in any position. Plan C1312 accepts a cluster such as `-ab`.
 describe('.claude/settings.json', () => {
   const { deny } = permissionsOf('settings.json', '.claude');

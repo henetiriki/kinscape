@@ -12,7 +12,7 @@ A new repo variable, `KINSCAPE_APPROVERS`, lists the logins that approve a plan 
 - its author association is `OWNER`;
 - its author association is `MEMBER` or `COLLABORATOR`, and its author login is a whole item of `KINSCAPE_APPROVERS`.
 
-The association filter stays, because [`security.md`](../../.claude/rules/topics/security.md#workflows) says that a workflow reads reviews with one. A login that loses write access then stops counting, even if the variable still lists it.
+The association filter stays, because [`security.md`](../../.claude/rules/topics/security.md#workflows) says that a workflow reads reviews with one. A login that loses write access then does not count, even if the variable still lists it.
 
 **The workflows.** The four copies of the plan-PR condition replace `github.event.review.author_association == 'OWNER'` with this text:
 
@@ -129,3 +129,5 @@ The workflow, settings and skill rows are hand-back paths. The tech lead builds 
 - `fix-review-local`. It approves no plan.
 
 ## Deviations
+
+- Stop check 2 of `build-local` compares logins in lower case, as the workflows and `counts` do.

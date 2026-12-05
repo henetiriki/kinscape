@@ -22,19 +22,18 @@ import { isHandBack, LABEL, tablePaths } from '#ks/scripts/hand-back.mts';
 // move is logged and changes neither `go` nor the exit code.
 // Usage: node scripts/agent-approve.mts <PR number>, with GH_REPO, APPROVER (the review's author)
 // and COMMIT (the commit the review approved) set. APPROVERS, if set, is `KINSCAPE_APPROVERS`:
-// `login1,login2`, no spaces. An https RUN_URL, if set, is linked at the end of
-// a stop comment.
+// `login1,login2`, no spaces. A stop comment ends with a link to an https RUN_URL, if set.
 // It writes `go=true` or `go=false` to $GITHUB_OUTPUT, and on `go=true` `head=<sha>`: the commit it
 // made, or the PR head when the plan was already approved. The build checks out that commit and no
-// other (claude-run.yml). A PR whose head is not COMMIT stops: the owner read another commit. A
+// other (claude-run.yml). A PR whose head is not COMMIT stops: the approver read another commit. A
 // second review of the same commit, queued behind the first run, stops quietly (no comment, no
 // label move, `go=false`): the plan is approved and the PR is ready, or its only commit since
 // COMMIT is the approval.
 // The commit goes through the Contents API with the plan's blob sha, so the PR head is never
 // checked out and a plan that changed meanwhile is refused. A failed `gh` call is logged,
 // `go=false` is written and the exit code is 1.
-// Only text from an OWNER, or from a MEMBER or COLLABORATOR listed in APPROVERS, counts; everything
-// else on the PR is ignored.
+// Only text from an OWNER, or from a MEMBER or COLLABORATOR listed in APPROVERS, counts. The script
+// ignores everything else on the PR.
 
 /** What every step of a run shares: the PR, the repository and the ways to talk to GitHub. */
 type Context = {
@@ -52,7 +51,7 @@ type Item = {
   body: string;
 };
 
-/** The plan under approval, and the commit that the owner read. */
+/** The plan under approval, and the commit that the approver read. */
 type Plan = {
   approver: string;
   commit: string;
@@ -142,7 +141,7 @@ const post = ({ footer, gh, raw }: Context, ...lines: string[]): void => {
   );
 };
 
-// Nothing is committed and no model runs: tell the owner why, and what to do.
+// Nothing is committed and no model runs: tell the approver why, and what to do.
 const comment = (context: Context, ...lines: string[]): void => {
   post(context, 'Not approved yet:', '', ...lines);
 };
@@ -257,7 +256,7 @@ const proceed = (
   return 0;
 };
 
-// The head is not the commit the owner read.
+// The head is not the commit the approver read.
 const stopMoved = (context: Context, { commit, pr }: Plan): number =>
   stop(
     context,
@@ -276,7 +275,7 @@ const quiet = ({ write }: Context, { commit, file }: Plan): number => {
 // Two quick approvals, where the second waits for the first run, build included: that
 // run did the work, so there is nothing to tell or move. It built the plan, so the PR is
 // ready (the event saw a draft), or it stopped with only its approval commit pushed. Any
-// other moved head stops as a draft's does: the owner read another commit, and a build
+// other moved head stops as a draft's does: the approver read another commit, and a build
 // that failed after pushing needs the approval again. Only the fields needed come back:
 // the comparison carries every commit and file diff.
 const afterMovedHead = (context: Context, plan: Plan): number => {
@@ -459,7 +458,7 @@ export const run = (
     console.error(`#${raw}: ${(error as Error).message}`);
     finish(context, false);
 
-    // So the owner isn't left with only a red job; the likeliest failure is a plan that changed meanwhile.
+    // The approver then sees more than a red job. The likeliest failure is a plan that changed meanwhile.
     try {
       comment(
         context,

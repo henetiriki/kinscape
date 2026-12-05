@@ -2,7 +2,7 @@
 
 - **Spec:** #1339
 - **Requirement IDs:** [PPL-01](../docs/requirements.md#ppl-01), [PPL-02](../docs/requirements.md#ppl-02), [PIN-02](../docs/requirements.md#pin-02), [PIN-04](../docs/requirements.md#pin-04), [PIN-07](../docs/requirements.md#pin-07), [PIN-10](../docs/requirements.md#pin-10), [NFR-10](../docs/requirements.md#nfr-10)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -44,7 +44,7 @@ Item 10 writes the D1 answer into PIN-10: the Place of the previous or the next 
 - **B.** Write PIN-10 as item 10 says, and change nothing on #878.
 - **Other:** your own.
 
-Recommended: A, because the PO then answers #878 against the current PIN-10. A costs one comment. B costs nothing, but #878 then asks about text that no longer exists.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

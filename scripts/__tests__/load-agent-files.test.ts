@@ -61,6 +61,8 @@ const callsRunner = (job: WorkflowJob) =>
 // - This workflow. A step compares it with the checkout before Claude runs.
 const MARKETPLACE = '.github/claude-plugins/.claude-plugin/marketplace.json';
 const REVIEW_WORKFLOW = '.github/workflows/claude-code-review.yml';
+// The review reads the Placement and Pattern table rules here, from main's copy.
+const ARCHITECTURE = 'docs/architecture.md';
 const SPEC_CHECKS = '.github/agent/shared-spec-checks.md';
 // A run follows each file of docs/patterns/ as a rule, through its symlink in .claude/rules/. The
 // symlink reads the file from the checkout. So each caller takes main's copy, and a new file with no
@@ -77,6 +79,7 @@ const callerImports = () => imports().filter(file => file !== 'AGENTS.md');
 const mainFiles = () => [
   ...imports(),
   ...PATTERN_FILES,
+  ARCHITECTURE,
   MARKETPLACE,
   REVIEW_WORKFLOW,
 ];
@@ -194,13 +197,8 @@ describe('the load-agent-files action', () => {
       'Code smells',
       'code-smells',
     ],
-    ['Placement', '.claude/rules/topics/code.md', 'Placement', 'placement'],
-    [
-      'Pattern table',
-      '.claude/rules/topics/code.md',
-      'Pattern table',
-      'pattern-table',
-    ],
+    ['Placement', 'docs/architecture.md', 'Where does X go', 'where-does-x-go'],
+    ['Pattern table', 'docs/architecture.md', 'Patterns', 'patterns'],
     [
       'Test quality',
       '.claude/rules/topics/tests.md',
@@ -215,7 +213,7 @@ describe('the load-agent-files action', () => {
       const doc = readFileSync(join(root, file), 'utf8');
       const rules = (
         doc.split(/^## /m).find(part => part.split('\n')[0] === section) ?? ''
-      ).match(/^- .+$/gm);
+      ).match(/^(?:- |\| (?!-|Change |Pattern ))/gm);
       const group =
         agent('review-code.md')
           .split(/^## /m)
@@ -2993,7 +2991,11 @@ describe('the review job of claude-code-review.yml', () => {
   it("puts main's copies of the imports in the checkout before Claude", () => {
     const listed = /for f in (.+); do/.exec(stepNamed(COPY).run ?? '')?.[1];
 
-    expect(listed?.split(' ')).toEqual([...imports(), ...PATTERN_FILES]);
+    expect(listed?.split(' ')).toEqual([
+      ...imports(),
+      ...PATTERN_FILES,
+      ARCHITECTURE,
+    ]);
     expect(missingImports(imports(), listed ?? '')).toEqual([]);
     expect(stepIndex(LOAD)).toBeLessThan(stepIndex(COPY));
     expect(stepIndex(COPY)).toBeLessThan(claudeAt());
@@ -3005,7 +3007,11 @@ describe('the review job of claude-code-review.yml', () => {
       stepNamed(COPY).run ?? ''
     )?.[1];
 
-    expect(listed?.split(' ')).toEqual([...imports(), ...PATTERN_FILES]);
+    expect(listed?.split(' ')).toEqual([
+      ...imports(),
+      ...PATTERN_FILES,
+      ARCHITECTURE,
+    ]);
   });
 
   // The same rule as the copy step of run-claude: a file that main lacks is deleted.

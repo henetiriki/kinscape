@@ -97,3 +97,7 @@
 - `paths:` frontmatter for `code.md`.
 
 ## Deviations
+
+- The `docs/architecture.md` budget is 680 words, not a smaller rise: the three rules add 72 words.
+- The CI build wrote the `plan-rule-citations.test.ts` change as a removal of the Placement and Pattern table sections. The `code.md` sections Code smells and Scale stay.
+- The tech lead builds the hand-back rows (`code.md`, `review-code.md`, `review.md`, `claude-code-review.yml`). Until then `code-rules.test.ts` and the `load-agent-files.test.ts` main-files tests fail.

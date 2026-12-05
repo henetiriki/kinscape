@@ -22,8 +22,6 @@ const RULE_FILES: {
     path: '.claude/rules/topics/code.md',
     sections: [
       { anchors: [], heading: 'Code smells' },
-      { anchors: [], heading: 'Placement' },
-      { anchors: [], heading: 'Pattern table' },
       { anchors: [], heading: 'Scale' },
     ],
   },

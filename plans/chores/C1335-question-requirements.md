@@ -2,7 +2,7 @@
 
 - **Spec:** #1335
 - **Requirement IDs:** None: a process Chore. The check 4 dry run cites [BND-07](../../docs/requirements.md#bnd-07).
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

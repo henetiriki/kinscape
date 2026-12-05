@@ -3,7 +3,8 @@ import { dirname, join } from 'node:path';
 
 import type { PrepareMapDataDeps } from '#ks/scripts/types.ts';
 
-import { toDay } from '#ks/lib/domain/boundaries/model.mts';
+import { asDay, toDay } from '#ks/lib/domain/boundaries/model.mts';
+import { isCurrentOn } from '#ks/lib/domain/validity/validity.mts';
 
 // Pinned releases: bump the tag, run `npm run map:prepare`, review the diff.
 export const NATURAL_EARTH_TAG = 'v5.1.2';
@@ -19,12 +20,16 @@ const PUBLIC_SANS_URL = `https://raw.githubusercontent.com/uswds/public-sans/${P
 const PROVINCES = 'ne_10m_admin_1_states_provinces';
 const PROVINCES_1994 = 'ne_10m_admin_1_v4_1_0';
 const PROVINCES_1910 = 'provinces_1910';
+const AFRITH_1994 = 'provinces_1994';
+const MUNICIPALITIES = 'zaf_admin3';
 const OUTLINE = 'south_africa_outline';
 const NEIGHBOURS = 'lesotho_eswatini';
-const NEIGHBOURS_1910 = 'lesotho_eswatini_1910';
 const FREE_STATE_1910 = 'free_state_1910';
 const WALVIS_BAY = 'walvis_bay';
 const EDGE = 'union_edge';
+const MOUNT_CURRIE = 'mount_currie';
+const MERAFONG = 'merafong';
+const CHANGED = 'changed';
 
 /** Afrith's edge falls short of Natural Earth's outline by less than this; the buffer closes the gap, then the clip trims it. */
 const EDGE_BUFFER = '5km';
@@ -35,7 +40,25 @@ const WALVIS_BAY_TEST =
 
 /** afrith/historical-boundary-data, pinned (M1.4). */
 export const AFRITH_COMMIT = 'fbdf94d8a561814510f5d62ec552d6d67f3488e6';
-const AFRITH_URL = `https://raw.githubusercontent.com/afrith/historical-boundary-data/${AFRITH_COMMIT}/provinces-1910.geojson`;
+const AFRITH_REPO = `https://raw.githubusercontent.com/afrith/historical-boundary-data/${AFRITH_COMMIT}`;
+
+/** HDX COD-AB South Africa, the shapefile resource. HDX gives no commit, so the resource id pins it. */
+const HDX_URL =
+  'https://data.humdata.org/dataset/061d4492-56e8-458c-a3fb-e7950991adf0/resource/019208d9-75e0-4aa9-9cc8-ef45f6b8dd54/download/zaf_admin_boundaries.shp.zip';
+const HDX_FILE = 'zaf_admin_boundaries.shp.zip';
+
+/** The other layers of the HDX file. */
+const HDX_UNUSED = [
+  'zaf_admin0',
+  'zaf_admin1',
+  'zaf_admin2',
+  'zaf_admin4',
+  'zaf_adminlines',
+  'zaf_adminpoints',
+];
+
+/** Parts under this are slivers where two sources draw the same line a little apart: afrith's 1994 and 1910 lines, or HDX's and Natural Earth's. */
+const SLIVER_M2 = 300e6;
 
 /** `name` is the file in the repo; `layer` is its name in mapshaper. */
 const LAYERS = [
@@ -85,9 +108,17 @@ const TWELFTH_DATE = '2006-03-01';
 /** Sixteenth Amendment commencement (Proclamation R. 20 of 2009). */
 const SIXTEENTH_DATE = '2009-04-03';
 
+/** Alteration of Provincial Boundaries Act 36 of 1978 (Government Gazette 5941) put Mount Currie in Natal (B1344 D7). */
+const MOUNT_CURRIE_DATE = '1978-04-01';
+
+/** Walvis Bay went to Namibia. */
+const WALVIS_BAY_DATE = '1994-03-01';
+
 export const BOUNDARY_SOURCE = 'natural-earth-admin-1';
 export const BOUNDARY_SOURCE_1994 = 'natural-earth-admin-1-v4';
 export const BOUNDARY_SOURCE_1910 = 'afrith-provinces-1910';
+export const BOUNDARY_SOURCE_AFRITH_1994 = 'afrith-provinces-1994';
+export const BOUNDARY_SOURCE_HDX = 'hdx-cod-ab-zaf';
 
 const FOREIGN = ['LSO', 'SWZ'];
 
@@ -117,6 +148,72 @@ export const POLITY_IDS: Record<string, string> = {
   'Western Cape': 'western-cape',
 };
 
+/** afrith's 1994 names (Schedule 1 of the 1993 Constitution) to Polity id. */
+export const AFRITH_1994_IDS: Record<string, string> = {
+  'Eastern Cape': 'eastern-cape',
+  'Eastern Transvaal': 'mpumalanga',
+  'KwaZulu/Natal': 'kwazulu-natal',
+  'North-West': 'north-west',
+  'Northern Cape': 'northern-cape',
+  'Northern Transvaal': 'limpopo',
+  'Orange Free State': 'free-state',
+  'Pretoria-Witwatersrand-Vereeniging': 'gauteng',
+  'Western Cape': 'western-cape',
+};
+
+type Change = { file: 'today' | 'union'; polity: string } & Range;
+
+type Range = {
+  confidence: 'high' | 'low';
+  source: string;
+  validFrom: string;
+  validTo: null | string;
+};
+
+/** The keys of the `changed` layer. Each shape cuts short the version of its Polity that it starts in. */
+export const CHANGES: Record<string, Change> = {
+  'cape-1978': {
+    confidence: 'low',
+    file: 'union',
+    polity: 'cape-of-good-hope',
+    source: BOUNDARY_SOURCE_1910,
+    validFrom: MOUNT_CURRIE_DATE,
+    validTo: WALVIS_BAY_DATE,
+  },
+  'cape-walvis': {
+    confidence: 'low',
+    file: 'union',
+    polity: 'cape-of-good-hope',
+    source: BOUNDARY_SOURCE_1910,
+    validFrom: WALVIS_BAY_DATE,
+    validTo: FIRST_DATE,
+  },
+  'gauteng-2006': {
+    confidence: 'low',
+    file: 'today',
+    polity: 'gauteng',
+    source: BOUNDARY_SOURCE_HDX,
+    validFrom: TWELFTH_DATE,
+    validTo: SIXTEENTH_DATE,
+  },
+  'natal-1978': {
+    confidence: 'low',
+    file: 'union',
+    polity: 'natal',
+    source: BOUNDARY_SOURCE_AFRITH_1994,
+    validFrom: MOUNT_CURRIE_DATE,
+    validTo: FIRST_DATE,
+  },
+  'north-west-2006': {
+    confidence: 'low',
+    file: 'today',
+    polity: 'north-west',
+    source: BOUNDARY_SOURCE_HDX,
+    validFrom: TWELFTH_DATE,
+    validTo: SIXTEENTH_DATE,
+  },
+};
+
 type Feature = {
   geometry: { coordinates: unknown; type: string };
   properties: Record<string, unknown>;
@@ -125,43 +222,122 @@ type Feature = {
 
 const SHAPE_PARTS = ['shp', 'dbf', 'prj'] as const;
 
+/** The layers that `prepare` reads back. */
+const OUTPUTS = [
+  'ne_10m_land',
+  'ne_10m_coastline',
+  'ne_10m_rivers_lake_centerlines',
+  PROVINCES,
+  PROVINCES_1910,
+  AFRITH_1994,
+  CHANGED,
+];
+
+/** Today's provinces, Lesotho and eSwatini, their outline, and the v4.1.0 Free State. */
+const naturalEarthCommands = (): string[] => [
+  `-filter 'scalerank <= 7' target=ne_10m_rivers_lake_centerlines`,
+  `-filter 'adm0_a3 == "ZAF" || adm0_a3 == "LSO" || adm0_a3 == "SWZ"' target=${PROVINCES}`,
+  `-each 'key = adm0_a3 == "ZAF" ? name : adm0_a3' target=${PROVINCES}`,
+  `-dissolve key target=${PROVINCES}`,
+  `-filter 'adm0_a3 == "ZAF"' target=${PROVINCES_1994}`,
+  `-each 'key = name' target=${PROVINCES_1994}`,
+  `-dissolve key target=${PROVINCES_1994}`,
+  `-filter '${FOREIGN.map(code => `key != "${code}"`).join(' && ')}' + name=${OUTLINE} target=${PROVINCES}`,
+  `-dissolve target=${OUTLINE}`,
+  `-clip ${OUTLINE} target=${PROVINCES_1994}`,
+  `-filter '${FOREIGN.map(code => `key == "${code}"`).join(' || ')}' + name=${NEIGHBOURS} target=${PROVINCES}`,
+  `-filter 'key == "Free State"' + name=${FREE_STATE_1910} target=${PROVINCES_1994}`,
+  `-each 'key = "${FREE_STATE_KEY}"' target=${FREE_STATE_1910}`,
+  `-erase ${NEIGHBOURS} target=${FREE_STATE_1910}`,
+];
+
+/** `copy` puts a copy of the `key` shape of `from` in `name`. */
+const copy = (from: string, key: string, name: string): string =>
+  `-filter 'key == "${key}"' + name=${name} target=${from}`;
+
+/** Drops each part of `layer` under `SLIVER_M2`, and joins the rest. */
+const dropSlivers = (layer: string): string[] => [
+  `-explode target=${layer}`,
+  `-filter 'this.area >= ${SLIVER_M2}' target=${layer}`,
+  `-dissolve target=${layer}`,
+];
+
+/** Mount Currie from afrith's raw lines, and the outer edge of the Union with afrith's Walvis Bay part. */
+const rawAfrithCommands = (): string[] => [
+  `-filter 'name == "KwaZulu/Natal"' + name=${MOUNT_CURRIE} target=${AFRITH_1994}`,
+  `-filter 'name == "Natal"' + name=natal_raw target=${PROVINCES_1910}`,
+  `-erase natal_raw target=${MOUNT_CURRIE}`,
+  copy(PROVINCES, 'KwaZulu-Natal', 'kwazulu_natal'),
+  `-clip kwazulu_natal target=${MOUNT_CURRIE}`,
+  ...dropSlivers(MOUNT_CURRIE),
+  `-filter 'name == "Cape of Good Hope"' + name=${WALVIS_BAY} target=${PROVINCES_1910}`,
+  `-explode target=${WALVIS_BAY}`,
+  `-filter '${WALVIS_BAY_TEST}' target=${WALVIS_BAY}`,
+  `-dissolve target=${WALVIS_BAY}`,
+  `-filter true + name=${EDGE} target=${OUTLINE}`,
+  `-filter true + name=walvis_edge target=${WALVIS_BAY}`,
+  `-merge-layers target=${EDGE},walvis_edge name=${EDGE}`,
+  `-dissolve target=${EDGE}`,
+];
+
+/** The steps of the `afrith-provinces-1910` row for one afrith layer, clipped to `edge`. */
+const afrithCommands = (layer: string, edge: string): string[] => [
+  `-each 'key = name' target=${layer}`,
+  `-dissolve key target=${layer}`,
+  `-filter 'key != "${FREE_STATE_KEY}"' target=${layer}`,
+  `-buffer ${EDGE_BUFFER} topological target=${layer}`,
+  `-erase ${FREE_STATE_1910} target=${layer}`,
+  `-erase ${NEIGHBOURS} target=${layer}`,
+  `-clip ne_10m_land target=${layer}`,
+  `-clip ${edge} target=${layer}`,
+  `-filter true + name=${layer}_free_state target=${FREE_STATE_1910}`,
+  `-filter true + name=${layer}_neighbours target=${NEIGHBOURS}`,
+  `-merge-layers target=${layer},${layer}_free_state,${layer}_neighbours name=${layer}`,
+  `-clean gap-fill-area=${GAP_FILL_AREA} target=${layer}`,
+];
+
+const layerOf = (key: string): string => key.replaceAll('-', '_');
+
+/** The shapes of `CHANGES`, cut from the processed Cape and today's Gauteng, in the one `changed` layer. */
+const changedCommands = (): string[] => [
+  copy(PROVINCES_1910, 'Cape of Good Hope', 'cape_1978'),
+  `-erase ${MOUNT_CURRIE} target=cape_1978`,
+  `-filter true + name=cape_walvis target=cape_1978`,
+  `-erase ${WALVIS_BAY} target=cape_walvis`,
+  copy(PROVINCES_1910, 'Cape of Good Hope', 'natal_1978'),
+  `-clip ${MOUNT_CURRIE} target=natal_1978`,
+  copy(PROVINCES_1910, 'Natal', 'natal_part'),
+  `-merge-layers target=natal_1978,natal_part name=natal_1978`,
+  copy(PROVINCES, 'Gauteng', 'gauteng_2006'),
+  `-erase ${MERAFONG} target=gauteng_2006`,
+  ...dropSlivers('gauteng_2006'),
+  // North West takes the rest of Gauteng: Merafong and the slivers.
+  copy(PROVINCES, 'Gauteng', 'north_west_2006'),
+  `-erase gauteng_2006 target=north_west_2006`,
+  copy(PROVINCES, 'North West', 'north_west_part'),
+  `-merge-layers target=north_west_2006,north_west_part name=north_west_2006`,
+  ...Object.keys(CHANGES).flatMap(key => [
+    `-dissolve target=${layerOf(key)}`,
+    `-each 'key = "${key}"' target=${layerOf(key)}`,
+  ]),
+  `-merge-layers target=${Object.keys(CHANGES).map(layerOf).join(',')} name=${CHANGED}`,
+];
+
 export const buildCommands = (): string =>
   [
-    `-i ${[...LAYERS.map(({ layer }) => `${layer}.shp`), `${PROVINCES_1910}.geojson`].join(' ')} combine-files`,
-    `-filter 'scalerank <= 7' target=ne_10m_rivers_lake_centerlines`,
-    `-filter 'adm0_a3 == "ZAF" || adm0_a3 == "LSO" || adm0_a3 == "SWZ"' target=${PROVINCES}`,
-    `-each 'key = adm0_a3 == "ZAF" ? name : adm0_a3' target=${PROVINCES}`,
-    `-dissolve key target=${PROVINCES}`,
-    `-filter 'adm0_a3 == "ZAF"' target=${PROVINCES_1994}`,
-    `-each 'key = name' target=${PROVINCES_1994}`,
-    `-dissolve key target=${PROVINCES_1994}`,
-    `-filter '${FOREIGN.map(code => `key != "${code}"`).join(' && ')}' + name=${OUTLINE} target=${PROVINCES}`,
-    `-dissolve target=${OUTLINE}`,
-    `-clip ${OUTLINE} target=${PROVINCES_1994}`,
-    `-filter '${FOREIGN.map(code => `key == "${code}"`).join(' || ')}' + name=${NEIGHBOURS} target=${PROVINCES}`,
-    `-filter 'key == "Free State"' + name=${FREE_STATE_1910} target=${PROVINCES_1994}`,
-    `-each 'key = "Orange Free State"' target=${FREE_STATE_1910}`,
-    `-each 'key = name' target=${PROVINCES_1910}`,
-    `-dissolve key target=${PROVINCES_1910}`,
-    `-filter 'key == "Cape of Good Hope"' + name=${WALVIS_BAY} target=${PROVINCES_1910}`,
-    `-explode target=${WALVIS_BAY}`,
-    `-filter '${WALVIS_BAY_TEST}' target=${WALVIS_BAY}`,
-    `-dissolve target=${WALVIS_BAY}`,
-    `-filter 'key != "Orange Free State"' target=${PROVINCES_1910}`,
-    `-buffer ${EDGE_BUFFER} topological target=${PROVINCES_1910}`,
-    `-erase ${FREE_STATE_1910} target=${PROVINCES_1910}`,
-    `-erase ${NEIGHBOURS} target=${PROVINCES_1910},${FREE_STATE_1910}`,
-    `-clip ne_10m_land target=${PROVINCES_1910}`,
-    `-filter true + name=${EDGE} target=${OUTLINE}`,
-    `-merge-layers target=${EDGE},${WALVIS_BAY} name=${EDGE}`,
-    `-dissolve target=${EDGE}`,
-    `-clip ${EDGE} target=${PROVINCES_1910}`,
-    `-filter true + name=${NEIGHBOURS_1910} target=${NEIGHBOURS}`,
-    `-merge-layers target=${PROVINCES_1910},${FREE_STATE_1910},${NEIGHBOURS_1910} name=${PROVINCES_1910}`,
-    `-clean gap-fill-area=${GAP_FILL_AREA} target=${PROVINCES_1910}`,
+    `-i ${[...LAYERS.map(({ layer }) => `${layer}.shp`), `${PROVINCES_1910}.geojson`, `${AFRITH_1994}.geojson`, HDX_FILE].join(' ')} combine-files`,
+    `-drop target=${HDX_UNUSED.join(',')}`,
+    // Each line of a layer cuts the arcs that it crosses, so only Merafong stays.
+    `-filter 'adm3_name == "Merafong City"' target=${MUNICIPALITIES}`,
+    `-rename-layers ${MERAFONG} target=${MUNICIPALITIES}`,
+    ...naturalEarthCommands(),
+    ...rawAfrithCommands(),
+    ...afrithCommands(PROVINCES_1910, EDGE),
+    ...afrithCommands(AFRITH_1994, OUTLINE),
+    ...changedCommands(),
     `-clip bbox=${BBOX} target=*`,
     `-simplify interval=${TOLERANCE} keep-shapes`,
-    ...[...LAYERS.map(({ layer }) => layer), PROVINCES_1910].map(
+    ...OUTPUTS.map(
       layer =>
         `-o ${layer}.json format=geojson precision=${PRECISION} target=${layer}`
     ),
@@ -224,20 +400,17 @@ const geometries = (
   return found;
 };
 
-type Range = {
-  confidence: 'high' | 'low';
-  source: string;
-  validFrom: string;
-  validTo: null | string;
-};
-
-const version = (geometry: Feature['geometry'], key: string, range: Range) => ({
+const version = (
+  geometry: Feature['geometry'],
+  polity: string,
+  range: Range
+) => ({
   geometry: asMultiPolygon(geometry),
   properties: {
     confidence: range.confidence,
     contested: false,
     level: 'polity',
-    polity: POLITY_IDS[key] ?? UNION_IDS[key],
+    polity,
     source: range.source,
     validFrom: toDay(range.validFrom),
     validTo: range.validTo === null ? null : toDay(range.validTo),
@@ -245,7 +418,9 @@ const version = (geometry: Feature['geometry'], key: string, range: Range) => ({
   type: 'Feature',
 });
 
-const collection = (features: ReturnType<typeof version>[]) => ({
+type Version = ReturnType<typeof version>;
+
+const collection = (features: Version[]) => ({
   features: features.toSorted(
     (a, b) =>
       a.properties.polity.localeCompare(b.properties.polity) ||
@@ -256,100 +431,149 @@ const collection = (features: ReturnType<typeof version>[]) => ({
 
 type Geometries = ReturnType<typeof geometries>;
 
-const oldCollection = (old: Geometries) =>
-  collection(
-    [...old].map(([key, geometry]) =>
-      version(geometry, key, {
-        confidence: 'low',
-        source: BOUNDARY_SOURCE_1994,
-        validFrom: FIRST_DATE,
-        validTo: TWELFTH_DATE,
-      })
+/** Ends `base` on the first day that a change of its Polity starts inside it, or drops it if the change starts with it. */
+const cut = (base: Version, changes: Version[]): Version[] => {
+  const { polity, validFrom } = base.properties;
+  const starts = changes
+    .map(({ properties }) => properties)
+    .filter(
+      change =>
+        change.polity === polity &&
+        isCurrentOn(base.properties, change.validFrom)
     )
+    .map(change => change.validFrom);
+
+  if (starts.length === 0) {
+    return [base];
+  }
+
+  const end = asDay(Math.min(...starts));
+
+  return end === validFrom
+    ? []
+    : [{ ...base, properties: { ...base.properties, validTo: end } }];
+};
+
+/** `versions` cut short by the changes of `file`, with those changes. */
+const withChanges = (
+  file: Change['file'],
+  versions: Version[],
+  changed: Geometries
+) => {
+  const changes = Object.entries(CHANGES)
+    .filter(([, change]) => change.file === file)
+    .map(([key, { polity, ...range }]) =>
+      version(changed.get(key) as Feature['geometry'], polity, range)
+    );
+
+  return collection([
+    ...versions.flatMap(base => cut(base, changes)),
+    ...changes,
+  ]);
+};
+
+const oldVersions = (old: Geometries) =>
+  [...old].map(([key, geometry]) =>
+    version(geometry, AFRITH_1994_IDS[key], {
+      confidence: 'high',
+      source:
+        key === FREE_STATE_KEY
+          ? BOUNDARY_SOURCE_1994
+          : BOUNDARY_SOURCE_AFRITH_1994,
+      validFrom: FIRST_DATE,
+      validTo: TWELFTH_DATE,
+    })
   );
 
 // The Union shapes of Lesotho and eSwatini until the Interim Constitution, then today's provinces.
-const todayCollection = (today: Geometries, joined: Geometries) =>
-  collection(
-    [...today].flatMap(([key, geometry]) =>
-      FOREIGN.includes(key)
-        ? [
-            version(joined.get(key) as Feature['geometry'], key, {
-              confidence: 'low',
-              source: BOUNDARY_SOURCE,
-              validFrom: UNION_DATE,
-              validTo: FIRST_DATE,
-            }),
-            version(geometry, key, {
-              confidence: 'high',
-              source: BOUNDARY_SOURCE,
-              validFrom: FIRST_DATE,
-              validTo: null,
-            }),
-          ]
-        : [
-            version(geometry, key, {
-              confidence: 'low',
-              source: BOUNDARY_SOURCE,
-              validFrom: TWELFTH_DATE,
-              validTo: SIXTEENTH_DATE,
-            }),
-            version(geometry, key, {
-              confidence: 'high',
-              source: BOUNDARY_SOURCE,
-              validFrom: SIXTEENTH_DATE,
-              validTo: null,
-            }),
-          ]
-    )
+const todayVersions = (today: Geometries, joined: Geometries) =>
+  [...today].flatMap(([key, geometry]) =>
+    FOREIGN.includes(key)
+      ? [
+          version(joined.get(key) as Feature['geometry'], POLITY_IDS[key], {
+            confidence: 'low',
+            source: BOUNDARY_SOURCE,
+            validFrom: UNION_DATE,
+            validTo: FIRST_DATE,
+          }),
+          version(geometry, POLITY_IDS[key], {
+            confidence: 'high',
+            source: BOUNDARY_SOURCE,
+            validFrom: FIRST_DATE,
+            validTo: null,
+          }),
+        ]
+      : [
+          version(geometry, POLITY_IDS[key], {
+            confidence: 'low',
+            source: BOUNDARY_SOURCE,
+            validFrom: TWELFTH_DATE,
+            validTo: SIXTEENTH_DATE,
+          }),
+          version(geometry, POLITY_IDS[key], {
+            confidence: 'high',
+            source: BOUNDARY_SOURCE,
+            validFrom: SIXTEENTH_DATE,
+            validTo: null,
+          }),
+        ]
   );
 
-const unionCollection = (union: Geometries) =>
-  collection(
-    [...union].map(([key, geometry]) =>
-      version(geometry, key, {
-        confidence: 'low',
-        source:
-          key === FREE_STATE_KEY ? BOUNDARY_SOURCE_1994 : BOUNDARY_SOURCE_1910,
-        validFrom: UNION_DATE,
-        validTo: FIRST_DATE,
-      })
-    )
+const unionVersions = (union: Geometries) =>
+  [...union].map(([key, geometry]) =>
+    version(geometry, UNION_IDS[key], {
+      confidence: 'low',
+      source:
+        key === FREE_STATE_KEY ? BOUNDARY_SOURCE_1994 : BOUNDARY_SOURCE_1910,
+      validFrom: UNION_DATE,
+      validTo: FIRST_DATE,
+    })
   );
+
+const withoutForeign = (found: Geometries): Geometries =>
+  new Map([...found].filter(([key]) => !FOREIGN.includes(key)));
 
 /**
- * `provinces1910` holds the four Union provinces, Lesotho and eSwatini, gap
- * filled together so they meet. `union` holds the four provinces to the Interim
- * Constitution. `old` holds the v4.1.0 provinces to the Twelfth Amendment.
- * `today` holds Lesotho and eSwatini from the Union (the 1910 shapes, low
- * confidence, until the first day of the Interim Constitution), and today's
- * provinces from the Twelfth Amendment, low confidence until the Sixteenth.
+ * `provinces1910` and `provinces1994` hold afrith's provinces, the v4.1.0 Free
+ * State, Lesotho and eSwatini, gap filled together so they meet. `union` holds
+ * the four provinces to the Interim Constitution. `old` holds the nine
+ * provinces to the Twelfth Amendment. `today` holds Lesotho and eSwatini from
+ * the Union (the 1910 shapes, low confidence, until the first day of the
+ * Interim Constitution), and today's provinces from the Twelfth Amendment, low
+ * confidence until the Sixteenth. Each shape of `changed` cuts short a version
+ * of `union` or `today` (`CHANGES`).
  */
 export const boundaryVersions = (
   provinces: Feature[],
   provinces1994: Feature[],
-  provinces1910: Feature[]
+  provinces1910: Feature[],
+  changed: Feature[]
 ) => {
   const today = geometries(provinces, Object.keys(POLITY_IDS));
   const old = geometries(
     provinces1994,
-    Object.keys(POLITY_IDS).filter(key => !FOREIGN.includes(key))
+    [...Object.keys(AFRITH_1994_IDS), ...FOREIGN],
+    'afrith provinces-1994 names differ from AFRITH_1994_IDS'
   );
   const joined = geometries(
     provinces1910,
     [...Object.keys(UNION_IDS), ...FOREIGN],
     'afrith provinces-1910 names differ from UNION_IDS'
   );
-  const union = new Map([...joined].filter(([key]) => !FOREIGN.includes(key)));
+  const shapes = geometries(
+    changed,
+    Object.keys(CHANGES),
+    'changed keys differ from CHANGES'
+  );
 
   return {
-    old: oldCollection(old),
-    today: todayCollection(today, joined),
-    union: unionCollection(union),
+    old: collection(oldVersions(withoutForeign(old))),
+    today: withChanges('today', todayVersions(today, joined), shapes),
+    union: withChanges('union', unionVersions(withoutForeign(joined)), shapes),
   };
 };
 
-/** Downloads Natural Earth, afrith's 1910 provinces and Public Sans, then writes the committed map data under `root`. */
+/** Downloads Natural Earth, afrith's 1910 and 1994 provinces, HDX's municipalities and Public Sans, then writes the committed map data under `root`. */
 export const prepare = async (
   root: string,
   deps: PrepareMapDataDeps
@@ -370,14 +594,24 @@ export const prepare = async (
   }
 
   // GeoJSON is read as text, like the projection files.
-  input[`${PROVINCES_1910}.geojson`] = asText(await deps.download(AFRITH_URL));
+  for (const layer of [PROVINCES_1910, AFRITH_1994]) {
+    input[`${layer}.geojson`] = asText(
+      await deps.download(`${AFRITH_REPO}/${layer.replace('_', '-')}.geojson`)
+    );
+  }
+
+  // Mapshaper unzips the archive with adm-zip, which reads a Buffer but no other Uint8Array.
+  input[HDX_FILE] = Buffer.from(await deps.download(HDX_URL));
 
   const output = await deps.applyCommands(buildCommands(), input);
+  const features = (name: string): Feature[] =>
+    JSON.parse(readOutput(output, name)).features;
 
   const versions = boundaryVersions(
-    JSON.parse(readOutput(output, PROVINCES)).features,
-    JSON.parse(readOutput(output, PROVINCES_1994)).features,
-    JSON.parse(readOutput(output, PROVINCES_1910)).features
+    features(PROVINCES),
+    features(AFRITH_1994),
+    features(PROVINCES_1910),
+    features(CHANGED)
   );
 
   writeJson(root, 'data/boundaries/1910.geojson', versions.union);

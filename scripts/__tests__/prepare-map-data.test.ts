@@ -6,8 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PrepareMapDataDeps } from '@ks/scripts/types.ts';
 
 import {
+  AFRITH_1994_IDS,
   boundaryVersions,
   buildCommands,
+  CHANGES,
   POLITY_IDS,
   prepare,
   UNION_IDS,
@@ -34,29 +36,58 @@ const allProvinces = () =>
     province(key, index % 2 === 0 ? 'Polygon' : 'MultiPolygon')
   );
 
-const oldProvinces = () =>
-  allProvinces().filter(
-    ({ properties }) => properties.key !== 'LSO' && properties.key !== 'SWZ'
-  );
-
 const unionProvinces = () =>
   [...Object.keys(UNION_IDS), 'LSO', 'SWZ'].map((key, index) =>
     province(key, index % 2 === 0 ? 'Polygon' : 'MultiPolygon')
   );
 
+const afrithProvinces = () =>
+  [...Object.keys(AFRITH_1994_IDS), 'LSO', 'SWZ'].map(key => province(key));
+
+const changedShapes = () => Object.keys(CHANGES).map(key => province(key));
+
+const versions = () =>
+  boundaryVersions(
+    allProvinces(),
+    afrithProvinces(),
+    unionProvinces(),
+    changedShapes()
+  );
+
 describe('buildCommands', () => {
-  it('imports the six layers and simplifies them in one run', () => {
+  it('imports the eight inputs and simplifies them in one run', () => {
     const commands = buildCommands();
 
     expect(commands).toContain(
-      '-i ne_10m_land.shp ne_10m_coastline.shp ne_10m_rivers_lake_centerlines.shp ne_10m_admin_1_states_provinces.shp ne_10m_admin_1_v4_1_0.shp provinces_1910.geojson combine-files'
+      '-i ne_10m_land.shp ne_10m_coastline.shp ne_10m_rivers_lake_centerlines.shp ne_10m_admin_1_states_provinces.shp ne_10m_admin_1_v4_1_0.shp provinces_1910.geojson provinces_1994.geojson zaf_admin_boundaries.shp.zip combine-files -drop target=zaf_admin0,zaf_admin1,zaf_admin2,zaf_admin4,zaf_adminlines,zaf_adminpoints'
     );
     expect(commands).toContain(
-      '-erase lesotho_eswatini target=provinces_1910,free_state_1910'
+      '-erase lesotho_eswatini target=free_state_1910'
     );
-    expect(commands).toContain('-clip ne_10m_land target=provinces_1910');
+    for (const layer of ['provinces_1910', 'provinces_1994']) {
+      expect(commands).toContain(`-erase lesotho_eswatini target=${layer}`);
+      expect(commands).toContain(`-clip ne_10m_land target=${layer}`);
+      expect(commands).toContain(
+        `-merge-layers target=${layer},${layer}_free_state,${layer}_neighbours name=${layer} -clean gap-fill-area=300km2 target=${layer}`
+      );
+    }
+  });
+
+  it('clips the 1994 layer to the outline and cuts the changed shapes', () => {
+    const commands = buildCommands();
+
     expect(commands).toContain(
-      '-merge-layers target=provinces_1910,free_state_1910,lesotho_eswatini_1910 name=provinces_1910 -clean gap-fill-area=300km2 target=provinces_1910'
+      '-clip south_africa_outline target=provinces_1994'
+    );
+    expect(commands).toContain(
+      `-filter 'adm3_name == "Merafong City"' target=zaf_admin3 -rename-layers merafong target=zaf_admin3`
+    );
+    expect(commands).toContain(
+      `-erase merafong target=gauteng_2006 -explode target=gauteng_2006 -filter 'this.area >= 300000000' target=gauteng_2006`
+    );
+    expect(commands).toContain('-erase mount_currie target=cape_1978');
+    expect(commands).toContain(
+      '-merge-layers target=cape_1978,cape_walvis,gauteng_2006,natal_1978,north_west_2006 name=changed'
     );
   });
 
@@ -70,8 +101,9 @@ describe('buildCommands', () => {
       `-filter 'key != "Orange Free State"' target=provinces_1910 -buffer 5km topological target=provinces_1910 -erase free_state_1910 target=provinces_1910`
     );
     expect(commands).toContain(
-      '-merge-layers target=union_edge,walvis_bay name=union_edge -dissolve target=union_edge -clip union_edge target=provinces_1910'
+      '-merge-layers target=union_edge,walvis_edge name=union_edge -dissolve target=union_edge'
     );
+    expect(commands).toContain('-clip union_edge target=provinces_1910');
     expect(commands).toContain("'scalerank <= 7'");
     expect(commands).toContain('-clip bbox=5,-45,45,-10 target=*');
     expect(commands).toContain(
@@ -80,23 +112,28 @@ describe('buildCommands', () => {
     expect(commands.match(/-simplify interval=500 keep-shapes/g)).toHaveLength(
       1
     );
-    expect(commands.match(/precision=0\.0001/g)).toHaveLength(6);
+    expect(commands.match(/precision=0\.0001/g)).toHaveLength(7);
   });
 });
 
 describe('boundaryVersions', () => {
-  it('makes the Union provinces low confidence from 1910-05-31 to 1994-04-27', () => {
-    const { union } = boundaryVersions(
-      allProvinces(),
-      oldProvinces(),
-      unionProvinces()
-    );
+  it('makes the Union provinces low confidence, in seven versions to 1994-04-27', () => {
+    const { union } = versions();
 
-    expect(union.features.map(f => f.properties.polity)).toEqual([
-      'cape-of-good-hope',
-      'natal',
-      'orange-free-state',
-      'transvaal',
+    expect(
+      union.features.map(f => [
+        f.properties.polity,
+        f.properties.validFrom,
+        f.properties.validTo,
+      ])
+    ).toEqual([
+      ['cape-of-good-hope', 94_382, 119_159],
+      ['cape-of-good-hope', 119_159, 124_972],
+      ['cape-of-good-hope', 124_972, 125_029],
+      ['natal', 94_382, 119_159],
+      ['natal', 119_159, 125_029],
+      ['orange-free-state', 94_382, 125_029],
+      ['transvaal', 94_382, 125_029],
     ]);
     expect(union.features[0].geometry.coordinates).toEqual([[ring]]);
     expect(union.features[0].properties).toEqual({
@@ -106,59 +143,60 @@ describe('boundaryVersions', () => {
       polity: 'cape-of-good-hope',
       source: 'afrith-provinces-1910',
       validFrom: 94_382,
-      validTo: 125_029,
+      validTo: 119_159,
     });
+    expect(union.features.every(f => f.properties.confidence === 'low')).toBe(
+      true
+    );
   });
 
-  it('cites Natural Earth v4.1.0 for the Orange Free State only', () => {
-    const { union } = boundaryVersions(
-      allProvinces(),
-      oldProvinces(),
-      unionProvinces()
-    );
+  it('cites Natural Earth v4.1.0 for the Orange Free State, and afrith 1994 for Natal from 1978-04-01', () => {
+    const { union } = versions();
 
     expect(
       union.features.map(f => [f.properties.polity, f.properties.source])
     ).toEqual([
       ['cape-of-good-hope', 'afrith-provinces-1910'],
+      ['cape-of-good-hope', 'afrith-provinces-1910'],
+      ['cape-of-good-hope', 'afrith-provinces-1910'],
       ['natal', 'afrith-provinces-1910'],
+      ['natal', 'afrith-provinces-1994'],
       ['orange-free-state', 'natural-earth-admin-1-v4'],
       ['transvaal', 'afrith-provinces-1910'],
     ]);
   });
 
-  it('makes the 1994 provinces low confidence from 1994-04-27 to 2006-03-01', () => {
-    const { old } = boundaryVersions(
-      allProvinces(),
-      oldProvinces(),
-      unionProvinces()
-    );
+  it('makes the 1994 provinces high confidence from 1994-04-27 to 2006-03-01', () => {
+    const { old } = versions();
 
     expect(old.features).toHaveLength(9);
     expect(old.features.map(f => f.properties.polity)).not.toContain('lesotho');
     expect(old.features[0].geometry.coordinates).toEqual([[ring]]);
     expect(old.features[0].properties).toEqual({
-      confidence: 'low',
+      confidence: 'high',
       contested: false,
       level: 'polity',
       polity: 'eastern-cape',
-      source: 'natural-earth-admin-1-v4',
+      source: 'afrith-provinces-1994',
       validFrom: 125_029,
       validTo: 129_355,
     });
+    expect(
+      old.features.map(f => [f.properties.polity, f.properties.source])
+    ).toContainEqual(['free-state', 'natural-earth-admin-1-v4']);
+    expect(
+      old.features.filter(f => f.properties.source === 'afrith-provinces-1994')
+    ).toHaveLength(8);
   });
 
   it('splits today at 2006-03-01 and 2009-04-03, with Lesotho and eSwatini low until 1994', () => {
-    const { today } = boundaryVersions(
-      allProvinces(),
-      oldProvinces(),
-      unionProvinces()
-    );
+    const { today } = versions();
     const range = (polity: string) =>
       today.features
         .filter(f => f.properties.polity === polity)
         .map(f => [
           f.properties.confidence,
+          f.properties.source,
           f.properties.validFrom,
           f.properties.validTo,
         ]);
@@ -168,13 +206,19 @@ describe('boundaryVersions', () => {
       true
     );
     expect(range('eastern-cape')).toEqual([
-      ['low', 129_355, 130_484],
-      ['high', 130_484, null],
+      ['low', 'natural-earth-admin-1', 129_355, 130_484],
+      ['high', 'natural-earth-admin-1', 130_484, null],
     ]);
+    for (const polity of ['gauteng', 'north-west']) {
+      expect(range(polity)).toEqual([
+        ['low', 'hdx-cod-ab-zaf', 129_355, 130_484],
+        ['high', 'natural-earth-admin-1', 130_484, null],
+      ]);
+    }
     for (const polity of ['lesotho', 'eswatini']) {
       expect(range(polity)).toEqual([
-        ['low', 94_382, 125_029],
-        ['high', 125_029, null],
+        ['low', 'natural-earth-admin-1', 94_382, 125_029],
+        ['high', 'natural-earth-admin-1', 125_029, null],
       ]);
     }
   });
@@ -188,12 +232,13 @@ describe('boundaryVersions', () => {
     ];
     const { today, union } = boundaryVersions(
       allProvinces(),
-      oldProvinces(),
+      afrithProvinces(),
       unionProvinces().map(feature =>
         feature.properties.key === 'LSO'
           ? { ...feature, geometry: { coordinates: [filled], type: 'Polygon' } }
           : feature
-      )
+      ),
+      changedShapes()
     );
     const lesotho = today.features.filter(
       f => f.properties.polity === 'lesotho'
@@ -212,25 +257,39 @@ describe('boundaryVersions', () => {
     expect(() =>
       boundaryVersions(
         [...allProvinces().slice(1), province('Atlantis')],
-        oldProvinces(),
-        unionProvinces()
+        afrithProvinces(),
+        unionProvinces(),
+        changedShapes()
       )
     ).toThrow('missing [Eastern Cape], unexpected [Atlantis]');
     expect(() =>
       boundaryVersions(
         allProvinces(),
-        [...oldProvinces(), province('LSO')],
-        unionProvinces()
+        [...afrithProvinces().slice(1), province('Transkei')],
+        unionProvinces(),
+        changedShapes()
       )
-    ).toThrow('unexpected [LSO]');
+    ).toThrow(
+      'afrith provinces-1994 names differ from AFRITH_1994_IDS: missing [Eastern Cape], unexpected [Transkei]'
+    );
     expect(() =>
-      boundaryVersions(allProvinces(), oldProvinces(), [
-        ...unionProvinces().slice(1),
-        province('Griqualand'),
-      ])
+      boundaryVersions(
+        allProvinces(),
+        afrithProvinces(),
+        [...unionProvinces().slice(1), province('Griqualand')],
+        changedShapes()
+      )
     ).toThrow(
       'afrith provinces-1910 names differ from UNION_IDS: missing [Cape of Good Hope], unexpected [Griqualand]'
     );
+    expect(() =>
+      boundaryVersions(
+        allProvinces(),
+        afrithProvinces(),
+        unionProvinces(),
+        changedShapes().slice(1)
+      )
+    ).toThrow('changed keys differ from CHANGES: missing [cape-1978]');
   });
 });
 
@@ -238,16 +297,15 @@ describe('prepare', () => {
   let root: string;
 
   const outputs = (): Record<string, string | Uint8Array> => ({
+    'changed.json': JSON.stringify({ features: changedShapes() }),
     'ne_10m_admin_1_states_provinces.json': JSON.stringify({
       features: allProvinces(),
-    }),
-    'ne_10m_admin_1_v4_1_0.json': JSON.stringify({
-      features: oldProvinces(),
     }),
     'ne_10m_coastline.json': new TextEncoder().encode('coast'),
     'ne_10m_land.json': 'land',
     'ne_10m_rivers_lake_centerlines.json': 'rivers',
     'provinces_1910.json': JSON.stringify({ features: unionProvinces() }),
+    'provinces_1994.json': JSON.stringify({ features: afrithProvinces() }),
   });
 
   const deps = (output = outputs()): PrepareMapDataDeps => ({
@@ -273,7 +331,7 @@ describe('prepare', () => {
 
     const urls = vi.mocked(fake.download).mock.calls.map(([url]) => url);
 
-    expect(urls).toHaveLength(18);
+    expect(urls).toHaveLength(20);
     expect(urls[0]).toBe(
       'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/10m_physical/ne_10m_land.shp'
     );
@@ -287,14 +345,22 @@ describe('prepare', () => {
       'https://raw.githubusercontent.com/afrith/historical-boundary-data/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1910.geojson'
     );
     expect(urls).toContain(
+      'https://raw.githubusercontent.com/afrith/historical-boundary-data/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson'
+    );
+    expect(urls).toContain(
+      'https://data.humdata.org/dataset/061d4492-56e8-458c-a3fb-e7950991adf0/resource/019208d9-75e0-4aa9-9cc8-ef45f6b8dd54/download/zaf_admin_boundaries.shp.zip'
+    );
+    expect(urls).toContain(
       'https://raw.githubusercontent.com/uswds/public-sans/v2.001/fonts/ttf/PublicSans-SemiBold.ttf'
     );
 
     const [commands, input] = vi.mocked(fake.applyCommands).mock.calls[0];
 
     expect(commands).toBe(buildCommands());
-    expect(Object.keys(input)).toHaveLength(16);
+    expect(Object.keys(input)).toHaveLength(18);
     expect(typeof input['provinces_1910.geojson']).toBe('string');
+    expect(typeof input['provinces_1994.geojson']).toBe('string');
+    expect(Buffer.isBuffer(input['zaf_admin_boundaries.shp.zip'])).toBe(true);
     expect(typeof input['ne_10m_admin_1_v4_1_0.dbf']).toBe('object');
     expect(typeof input['ne_10m_land.prj']).toBe('string');
     expect(typeof input['ne_10m_land.shp']).toBe('object');
@@ -316,7 +382,7 @@ describe('prepare', () => {
     ).toHaveLength(22);
     expect(
       JSON.parse(read('data/boundaries/1910.geojson')).features
-    ).toHaveLength(4);
+    ).toHaveLength(7);
     expect(
       JSON.parse(read('data/boundaries/1994.geojson')).features
     ).toHaveLength(9);

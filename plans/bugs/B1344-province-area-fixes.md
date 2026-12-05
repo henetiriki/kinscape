@@ -152,3 +152,9 @@ Test changes in `scripts/__tests__/prepare-map-data.test.ts` ([failing-tests rul
 - Other Natural Earth lines of `today.geojson` outside the six areas.
 
 ## Deviations
+
+- `river-borders.test.ts` does not change. It passes, because the 1994 file keeps Natural Earth's outer edge.
+- `public/map/land.geojson`, `coastline.geojson` and `rivers.geojson` change. The afrith 1994 lines cut the basemap arcs in the shared simplify step: 94 more land vertices and 4 more river vertices.
+- The run keeps only Merafong of the HDX admin 3 layer. Each other municipality line cut the basemap arcs too.
+- The parts of the 2006 Gauteng under 300 km² go to North West. They are slivers between the HDX and Natural Earth lines, and one had a kink.
+- The 1994 Free State comes from the gap-filled afrith 1994 layer, as the 1910 one does. The run no longer writes the Natural Earth v4.1.0 layer.

@@ -2,7 +2,7 @@
 
 - **Spec:** #1342
 - **Requirement IDs:** [NFR-10](../../docs/requirements.md#nfr-10), [PPL-01](../../docs/requirements.md#ppl-01)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

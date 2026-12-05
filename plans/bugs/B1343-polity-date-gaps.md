@@ -2,7 +2,7 @@
 
 - **Spec:** #1343
 - **Requirement IDs:** [BND-07](../../docs/requirements.md#bnd-07)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

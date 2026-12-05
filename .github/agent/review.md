@@ -29,7 +29,7 @@ For each answered Decision, check that the Spec's Behaviour and Acceptance check
 - If a finding is an unlikely case, write it as the Review row of the [unlikely-cases rule](../../.claude/rules/topics/scope.md#unlikely-cases) says.
 - If `.since-last-review.diff` exists (the changes since the last review), give it to the review agents, not `gh pr diff`. Flag a defect only on a line that both diffs have. Check the plan against the whole PR.
 - Label each finding **CONFIRMED** (you checked the code) or **PLAUSIBLE** (say what would confirm it). Post it inline, except an unlikely case and the gaps above.
-- A smell or placement finding ([code rules](../../.claude/rules/topics/code.md)) is a defect, not a nit. If the fix needs a design decision, label it **PLAUSIBLE**.
+- A finding of the [Code smells](../../.claude/rules/topics/code.md#code-smells) or the Placement rules of `review-code.md` is a defect, not a nit. If the fix needs a design decision, label it **PLAUSIBLE**.
 - Post at most ten findings, one comment each, in this order:
   - Code defects and rule breaks: at most eight, most severe first, with at most three smell, placement or test-quality findings.
   - Plan departures: at most two.

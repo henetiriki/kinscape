@@ -81,7 +81,7 @@ jobs:
       pull-requests: write
       issues: write
       actions: read # Required for Claude to read CI results on PRs
-    uses: henetiriki/kinscape/.github/workflows/claude-run.yml@1056898826544fe52390d55e5ff82e056dbd932f
+    uses: henetiriki/kinscape/.github/workflows/claude-run.yml@d8d1c7fb78b12257389fb2b2b3d51269e1456ed8
     with:
       thread: ${{ github.event.pull_request.number || github.event.issue.number }}
       kind: respond

@@ -227,5 +227,11 @@ export const scaleProblems = (tree: DtcgTree): string[] =>
         : []
     );
 
-    return [...problems, ...equal];
+    // The `grid` mode has no ratio.
+    const ratio =
+      'ratio' in settings && settings.ratio <= 1
+        ? [`scale.${name}: the ratio ${settings.ratio} is 1 or less`]
+        : [];
+
+    return [...ratio, ...problems, ...equal];
   });

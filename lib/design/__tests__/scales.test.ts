@@ -475,4 +475,82 @@ describe('scaleProblems', () => {
       scaleProblems({ scale: { space: { '100': { $value: 1 } } } })
     ).toEqual([]);
   });
+
+  // NFR-05
+  it.each([
+    [
+      'ratio',
+      1,
+      {
+        above: 1,
+        base: 16,
+        below: 0,
+        mode: 'ratio',
+        round: 1,
+        unit: 'px',
+      },
+    ],
+    [
+      'ratio',
+      0.8,
+      {
+        above: 1,
+        base: 16,
+        below: 0,
+        mode: 'ratio',
+        round: 1,
+        unit: 'px',
+      },
+    ],
+    [
+      'hybrid',
+      0.8,
+      {
+        above: 1,
+        grid: 4,
+        limit: 8,
+        mode: 'hybrid',
+        unit: 'px',
+      },
+    ],
+  ])('names the scale of a %s ratio of %s', (_mode, ratio, settings) => {
+    expect(scaleProblems(built({ ...settings, ratio }))).toContain(
+      `scale.space: the ratio ${ratio} is 1 or less`
+    );
+  });
+
+  it('names the scale of a derived ratio of 0.8', () => {
+    const tree = withSteps({
+      scale: {
+        line: {
+          $extensions: {
+            kinscape: {
+              from: 'text',
+              mode: 'derived',
+              ratio: 0.8,
+              round: 4,
+              unit: 'px',
+            },
+          },
+        },
+        text: {
+          $extensions: {
+            kinscape: {
+              above: 1,
+              base: 16,
+              below: 1,
+              mode: 'ratio',
+              ratio: 1.25,
+              round: 1,
+              unit: 'px',
+            },
+          },
+        },
+      },
+    });
+
+    expect(scaleProblems(tree)).toContain(
+      'scale.line: the ratio 0.8 is 1 or less'
+    );
+  });
 });

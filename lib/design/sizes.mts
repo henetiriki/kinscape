@@ -42,7 +42,8 @@ const NO_SIZE = /^(%|fr|deg|grad|rad|turn|x|dppx|dpi|dpcm)$/;
 const VIEWPORT = /^(vw|vh|dvh)$/;
 const TIME = /^m?s$/;
 /** The properties that make a unitless number a size. */
-const UNITLESS = /^(opacity|z-index|font-weight|line-height|stroke-width)$/;
+const UNITLESS =
+  /^(opacity|stroke-opacity|fill-opacity|z-index|font-weight|line-height|stroke-width)$/;
 
 /** The properties whose number React writes without `px`, in a `.tsx` file and in a board's `h()` style. */
 const REACT_UNITLESS = new RegExp(
@@ -554,6 +555,36 @@ const propSizes = (
   return found;
 };
 
+/** A read of `motionMs.<name>` or `motionMs['<name>']`. */
+const isMotionRead = (node: ts.Node): boolean =>
+  (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) &&
+  ts.isIdentifier(node.expression) &&
+  node.expression.text === 'motionMs';
+
+/** A product of a `motionMs` read and a number literal: the literal is a factor, not a delay. */
+const isMotionFactor = (node: ts.Node): boolean =>
+  ts.isBinaryExpression(node) &&
+  node.operatorToken.kind === ts.SyntaxKind.AsteriskToken &&
+  ((isMotionRead(node.left) && ts.isNumericLiteral(node.right)) ||
+    (ts.isNumericLiteral(node.left) && isMotionRead(node.right)));
+
+/** The initialiser of the member `name` of an object literal, or undefined if it has none. */
+const memberInitialiser = (
+  object: ts.ObjectLiteralExpression,
+  name: string
+): ts.Node | undefined => {
+  const member = object.properties.find(
+    property =>
+      (ts.isPropertyAssignment(property) ||
+        ts.isShorthandPropertyAssignment(property)) &&
+      property.name.getText() === name
+  );
+
+  return member !== undefined && ts.isPropertyAssignment(member)
+    ? member.initializer
+    : member?.name;
+};
+
 /** Each number literal that a timer delay holds, with the declarations of the names it reads. */
 const delayLiterals = (
   node: ts.Node,
@@ -561,7 +592,19 @@ const delayLiterals = (
 ): NumberLiteral[] => {
   if (ts.isNumericLiteral(node)) return [{ node, text: node.text }];
 
+  if (isMotionFactor(node)) return [];
+
   if (ts.isPropertyAccessExpression(node)) {
+    const object = ts.isIdentifier(node.expression)
+      ? nearestInitialiser(node, node.expression.text)
+      : undefined;
+
+    if (object !== undefined && ts.isObjectLiteralExpression(object)) {
+      const member = memberInitialiser(object, node.name.text);
+
+      return member === undefined ? [] : delayLiterals(member, seen);
+    }
+
     return delayLiterals(node.expression, seen);
   }
 
@@ -578,7 +621,7 @@ const delayLiterals = (
   return node.getChildren().flatMap(child => delayLiterals(child, seen));
 };
 
-/** The typed delay of each `setTimeout` and `setInterval` call. `0` passes. A delay that reads `motionMs` passes. */
+/** The typed delay of each `setTimeout` and `setInterval` call. `0` and the factor of a `motionMs` read pass. */
 const timerSizes = (source: ts.SourceFile, file: string): Size[] => {
   const found: Size[] = [];
   const visit = (node: ts.Node) => {
@@ -590,11 +633,8 @@ const timerSizes = (source: ts.SourceFile, file: string): Size[] => {
       node.arguments.length > 1
     ) {
       const delay = node.arguments[1];
-      const literals = /\bmotionMs\b/.test(delay.getText())
-        ? []
-        : delayLiterals(delay);
 
-      for (const literal of literals) {
+      for (const literal of delayLiterals(delay)) {
         if (Number(literal.text) === 0) continue;
 
         found.push({
@@ -626,11 +666,15 @@ const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
     text,
     ts.ScriptTarget.Latest,
     true,
-    ts.ScriptKind.TSX
+    file.endsWith('.ts') ? ts.ScriptKind.TS : ts.ScriptKind.TSX
   );
   const timers = timerSizes(source, file);
 
-  if (!/\b(style|size|iconSize|width|height|widths)=/.test(text)) {
+  // A `.ts` file draws no UI: only its timer delays are sizes.
+  if (
+    file.endsWith('.ts') ||
+    !/\b(style|size|iconSize|width|height|widths)=/.test(text)
+  ) {
     return timers;
   }
 
@@ -779,9 +823,9 @@ export const boardSizeProblems = (
 export const isSizeFile = (path: string): boolean =>
   /\.module\.css$/.test(path) ||
   path === 'app/globals.css' ||
-  (/\.tsx$/.test(path) &&
+  (/\.tsx?$/.test(path) &&
     !/(^|\/)(__tests__|e2e)\//.test(path) &&
-    !/\.(test|spec)\.tsx$/.test(path));
+    !/\.(test|spec)\.tsx?$/.test(path));
 
 /** Each size of a file that is not a pass form, with its status. `.css` is CSS, `.tsx` is a `style` prop. */
 export const sizesIn = (

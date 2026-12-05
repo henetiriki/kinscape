@@ -11,7 +11,11 @@ import type {
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
 import { asDay, fromDay } from '#ks/lib/domain/boundaries/model.mts';
-import { overlaps } from '#ks/lib/domain/validity/validity.mts';
+import {
+  isCurrentOn,
+  merge,
+  overlaps,
+} from '#ks/lib/domain/validity/validity.mts';
 import { loadBoundaryData } from '#ks/server/boundaries/load.mts';
 
 const DATA_DIR = 'data';
@@ -44,27 +48,44 @@ const checkDateOrder = (rows: Ranged[], kind: string): string[] =>
         `${kind} ${row.polity} from ${fromDay(row.validFrom)}: valid-from must be before valid-to`
     );
 
-/** Each row of a Polity must start where the previous one ended. */
-const checkContiguous = (rows: Ranged[], kind: string): string[] => {
+/** No two rows of a Polity may share a day. A gap between rows is allowed. */
+const checkNoOverlap = (rows: Ranged[], kind: string): string[] => {
   const byPolity = Map.groupBy(rows, row => row.polity);
 
   return [...byPolity].flatMap(([polity, group]) => {
     const sorted = group.toSorted((a, b) => a.validFrom - b.validFrom);
 
-    return sorted.slice(1).flatMap((next, index) => {
-      const end = endOf(sorted[index]);
+    return sorted
+      .slice(1)
+      .filter((next, index) => next.validFrom < endOf(sorted[index]))
+      .map(
+        next => `${kind} for ${polity} overlap on ${fromDay(next.validFrom)}`
+      );
+  });
+};
 
-      if (next.validFrom < end) {
-        return [`${kind} for ${polity} overlap on ${fromDay(next.validFrom)}`];
-      }
+/** Each day of a Boundary version must fall in a name of its Polity. */
+const checkNamed = (data: BoundaryData): string[] => {
+  const known = new Set(data.polities.map(row => row.id));
+  const spans = new Map(
+    [...Map.groupBy(data.names, row => row.polity)].map(([polity, rows]) => [
+      polity,
+      merge(rows.filter(row => row.validFrom < endOf(row))),
+    ])
+  );
 
-      return next.validFrom > end
-        ? [
-            `${kind} for ${polity} have a gap from ${fromDay(asDay(end))} to ${fromDay(next.validFrom)}`,
-          ]
+  return data.boundaries
+    .filter(version => known.has(version.polity))
+    .flatMap(version => {
+      const holder = (spans.get(version.polity) ?? []).find(span =>
+        isCurrentOn(span, version.validFrom)
+      );
+      const day = holder ? endOf(holder) : version.validFrom;
+
+      return day < endOf(version)
+        ? [`${describe(version)}: no name on ${fromDay(asDay(day))}`]
         : [];
     });
-  });
 };
 
 const bbox = (version: BoundaryVersion): number[] => {
@@ -160,8 +181,9 @@ export const validateBoundaries = (root: string): string[] => {
     ...checkReferences(data),
     ...checkDateOrder(data.boundaries, 'Boundary version'),
     ...checkDateOrder(data.names, 'Name'),
-    ...checkContiguous(data.boundaries, 'Boundary versions'),
-    ...checkContiguous(data.names, 'Names'),
+    ...checkNoOverlap(data.boundaries, 'Boundary versions'),
+    ...checkNoOverlap(data.names, 'Names'),
+    ...checkNamed(data),
     ...checkOverlaps(data.boundaries.filter(v => !kinked.includes(v))),
   ];
 };

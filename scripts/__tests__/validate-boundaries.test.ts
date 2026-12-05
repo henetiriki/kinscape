@@ -70,12 +70,36 @@ describe('validateBoundaries', () => {
     return path;
   };
 
+  /** One name for each known Polity, from its first version to its last end. */
+  const nameEach = (versions: Version[], polities: string[]) =>
+    polities.flatMap(polity => {
+      const own = versions.filter(v => (v.polity ?? 'p1') === polity);
+
+      if (own.length === 0) {
+        return [];
+      }
+
+      const open = own.some(v => v.validTo === undefined || v.validTo === null);
+
+      return [
+        {
+          name: `Name of ${polity}`,
+          polity,
+          validFrom: Math.min(...own.map(v => v.validFrom ?? 0)),
+          validTo: open ? null : Math.max(...own.map(v => v.validTo ?? 0)),
+        },
+      ];
+    });
+
   const setup = (
     versions: Version[],
-    names: unknown[] = [],
+    names?: unknown[],
     polities: string[] = ['p1', 'p2']
   ) => {
-    write('polities.json', { names, polities: polities.map(id => ({ id })) });
+    write('polities.json', {
+      names: names ?? nameEach(versions, polities),
+      polities: polities.map(id => ({ id })),
+    });
     write('sources.json', { sources: [source] });
 
     return write('boundaries/a.geojson', {
@@ -210,25 +234,75 @@ describe('validateBoundaries', () => {
     expect(validateBoundaries(root)).toEqual([]);
   });
 
-  it('fails a gap between two Boundary versions', () => {
-    setup([
-      { validFrom: 0, validTo: 10 },
-      { validFrom: 20, validTo: null },
-    ]);
+  // BND-07
+  it('passes a Polity that ends and comes back', () => {
+    const [a, b, c, d] = [
+      '1852-01-17',
+      '1877-04-12',
+      '1881-08-03',
+      '1900-09-01',
+    ].map(toDay);
 
-    expect(validateBoundaries(root)).toEqual([
-      'Boundary versions for p1 have a gap from 1652-01-11 to 1652-01-21',
-    ]);
+    setup(
+      [
+        { validFrom: a, validTo: b },
+        { validFrom: c, validTo: d },
+      ],
+      [
+        { name: 'Old', polity: 'p1', validFrom: a, validTo: b },
+        { name: 'New', polity: 'p1', validFrom: c, validTo: d },
+      ]
+    );
+
+    expect(validateBoundaries(root)).toEqual([]);
   });
 
+  // BND-07
+  it('passes a gap in Boundary versions under one name', () => {
+    setup(
+      [
+        { validFrom: 0, validTo: 10 },
+        { validFrom: 20, validTo: null },
+      ],
+      [{ name: 'N', polity: 'p1', validFrom: 0, validTo: null }]
+    );
+
+    expect(validateBoundaries(root)).toEqual([]);
+  });
+
+  // BND-07
   it('fails overlapping Boundary versions of one Polity', () => {
     setup([
       { validFrom: 0, validTo: 10 },
-      { validFrom: 5, validTo: null },
+      { validFrom: 9, validTo: null },
     ]);
 
     expect(validateBoundaries(root)).toEqual([
-      'Boundary versions for p1 overlap on 1652-01-06',
+      'Boundary versions for p1 overlap on 1652-01-10',
+    ]);
+  });
+
+  // BND-07
+  it('fails a Boundary version on a day that no name covers', () => {
+    const path = setup(
+      [{ validFrom: 0, validTo: 30 }],
+      [
+        { name: 'Old', polity: 'p1', validFrom: 0, validTo: 10 },
+        { name: 'New', polity: 'p1', validFrom: 12, validTo: 30 },
+      ]
+    );
+
+    expect(validateBoundaries(root)).toEqual([
+      `${path}: p1 from 1652-01-01: no name on 1652-01-11`,
+    ]);
+  });
+
+  // BND-07
+  it('fails a Boundary version of a Polity with no name', () => {
+    const path = setup([{ validFrom: 0, validTo: 30 }], []);
+
+    expect(validateBoundaries(root)).toEqual([
+      `${path}: p1 from 1652-01-01: no name on 1652-01-01`,
     ]);
   });
 
@@ -302,7 +376,8 @@ describe('validateBoundaries', () => {
     expect(validateBoundaries(root)).toEqual([]);
   });
 
-  it('fails a gap in a name history', () => {
+  // BND-07
+  it('passes a gap in a name history of a Polity with no Boundary version', () => {
     setup(
       [],
       [
@@ -311,9 +386,7 @@ describe('validateBoundaries', () => {
       ]
     );
 
-    expect(validateBoundaries(root)).toEqual([
-      'Names for p1 have a gap from 1652-01-11 to 1652-01-13',
-    ]);
+    expect(validateBoundaries(root)).toEqual([]);
   });
 
   it('fails an overlap in a name history', () => {

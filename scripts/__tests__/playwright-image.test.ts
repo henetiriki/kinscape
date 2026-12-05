@@ -99,6 +99,7 @@ describe('the Playwright container image', () => {
       expect(
         npmEntries.find(update => update['multi-ecosystem-group'])
       ).toEqual({
+        cooldown: { exclude: ['@playwright/test'] },
         directory: '/',
         'multi-ecosystem-group': 'playwright',
         'package-ecosystem': 'npm',

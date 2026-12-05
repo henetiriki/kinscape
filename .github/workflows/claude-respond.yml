@@ -8,8 +8,9 @@ name: 'Claude: Respond'
 #   - the bot variable KINSCAPE_BOT_LOGIN is set, and the author is not that account (so Claude never
 #     answers itself, and an unset variable lets nobody through)
 #   - the issue, review or comment is by the owner, a member or a collaborator (outsiders trigger nothing)
-#   - it is not the repo owner approving a draft plan PR that the bot opened (claude-build.yml
-#     handles those; an approval from anyone else is answered here, as feedback)
+#   - it is not an approver approving a draft plan PR that the bot opened: the repo owner, or a member
+#     or collaborator whose login is in KINSCAPE_APPROVERS (claude-build.yml handles those; this
+#     workflow answers an approval from anyone else, as feedback)
 #   - the text mentions "@claude"
 # This repeats the `if:` of the `respond` job below (run-name cannot see job results): change them together.
 run-name: >-
@@ -21,7 +22,9 @@ run-name: >-
       github.event.comment.author_association) &&
     !(github.event_name == 'pull_request_review' &&
       github.event.review.state == 'approved' &&
-      github.event.review.author_association == 'OWNER' &&
+      (github.event.review.author_association == 'OWNER' ||
+        contains(fromJSON('["MEMBER","COLLABORATOR"]'), github.event.review.author_association) &&
+        contains(format(',{0},', vars.KINSCAPE_APPROVERS), format(',{0},', github.event.review.user.login))) &&
       github.event.pull_request.draft &&
       github.event.pull_request.user.login == vars.KINSCAPE_BOT_LOGIN &&
       endsWith(github.event.pull_request.title, '(plan)')) &&
@@ -62,7 +65,9 @@ jobs:
         github.event.comment.author_association) &&
       !(github.event_name == 'pull_request_review' &&
         github.event.review.state == 'approved' &&
-        github.event.review.author_association == 'OWNER' &&
+        (github.event.review.author_association == 'OWNER' ||
+          contains(fromJSON('["MEMBER","COLLABORATOR"]'), github.event.review.author_association) &&
+          contains(format(',{0},', vars.KINSCAPE_APPROVERS), format(',{0},', github.event.review.user.login))) &&
         github.event.pull_request.draft &&
         github.event.pull_request.user.login == vars.KINSCAPE_BOT_LOGIN &&
         endsWith(github.event.pull_request.title, '(plan)')) &&

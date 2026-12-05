@@ -9,6 +9,8 @@ export const ALLOWLIST: string[][] = [
     '.claude/skills/refine/SKILL.md',
     '.claude/skills/refine/chore.md',
     '.claude/skills/refine/intent.md',
+    '.claude/skills/refine/slice-intent.md',
+    '.claude/skills/refine/slice-milestone.md',
     '.claude/skills/refine/spec.md',
   ],
   ['design/CANVAS.md', 'design/COMPONENTS.md'],

@@ -29,6 +29,8 @@ Ask questions as described in `SKILL.md`, until you settle these four sections:
 - **Acceptance checks:** Given / When / Then checks, each one able to become an automated test.
 - **Must not break:** the requirements and Specs that use the code or behaviour the fix changes. Give each its ID or issue number.
 
+Write each doubt as a decision under _Open questions_ of the [doubt Intent](filing.md#file-a-doubt-intent).
+
 ## The draft
 
 Show the four sections as `###` headings, in the order above, as the form shows its boxes. Then run the check round on _Acceptance checks_.
@@ -42,4 +44,4 @@ Follow [Editing a filed issue](filing.md#editing-a-filed-issue), from Read step 
 - The new body is the exact body up to any `<!-- refine bug -->` line, unchanged. Then comes that line, then the four sections. So a later run replaces only its own sections. This replaces filing step 5 in Write step 3.
 - If `gh` is missing or signed out, or the body edit fails, say why. Then print only the `<!-- refine bug -->` line and the four sections. The tech lead adds them at the end of the body, in the issue's Edit box. Print the comment text under the four sections. This replaces the first rule of Write step 5.
 
-Stop there.
+Then follow [File a doubt Intent](filing.md#file-a-doubt-intent). Stop there.

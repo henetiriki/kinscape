@@ -91,7 +91,7 @@ describe('budgetFor', () => {
     ['.github/agent/review.md', 630],
     ['.github/agent/review-code.md', 430],
     ['.claude/skills/refine/SKILL.md', 1160],
-    ['.claude/skills/refine/filing.md', 1290],
+    ['.claude/skills/refine/filing.md', 1350],
     ['.claude/skills/refine/slice-intent.md', 960],
     ['.claude/skills/refine/nested/deep.md', 740],
   ])('%s has a budget of %i', (path, budget) => {

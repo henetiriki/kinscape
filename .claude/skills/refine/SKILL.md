@@ -65,11 +65,15 @@ Treat the topic as a **design tree**: every decision opens smaller decisions ben
 - **Never build anything:** no code, branches, pull requests or edits to repository files. The output is a draft in the conversation. A command that only formats text is fine. A dry run on a copy of `main` in the scratchpad is not a build.
 - **Never touch GitHub on your own.** For each issue, ask the user to confirm in a question of its own. After a yes, run `gh` to create or change that issue.
 - **Use the project's words.** The _Key concepts_ terms in `docs/requirements.md` and the `docs/glossary.md` terms mean exactly that. For a new term, add `Proposed term: <name> = <meaning>` under _Open questions_ in an Intent, or under _Out of scope_ in a Spec.
-- **Cite requirement IDs.** Don't invent requirements.
+- <a id="question-the-requirements"></a>**Question the requirements** ([why](../../../docs/how-we-work.md#requirements-are-a-draft)):
+  - Cite requirement IDs. Do not invent requirements.
+  - Check each requirement, acceptance check and date that the draft uses. Check it against the repo, merged Specs, plans and outside sources.
+  - Write each doubt as a [decision](../../../docs/how-we-work.md#decisions), with its evidence as a path, an issue number or a link.
+  - If a doubt has no evidence, raise it. Mark it `Unchecked`.
 
 ## Filing with gh
 
-After step 8, file a Spec, Chore, Bug or child Intent as [filing.md](filing.md) says.
+After step 8, file a Spec, Chore, Bug or child Intent as [filing.md](filing.md) says. If the session wrote a doubt, then file the doubt Intent as [filing.md](filing.md#file-a-doubt-intent) says.
 
 ## Prefilled links
 

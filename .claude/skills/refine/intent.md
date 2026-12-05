@@ -23,7 +23,7 @@ If the PO typed a description after `intent`, skip step 3; otherwise ask only th
 
 ## What to find out
 
-Read `docs/requirements.md` yourself, and name any requirement the idea contradicts or duplicates. Then, one question at a time, cover:
+Read `docs/requirements.md` yourself. Name each requirement that the idea contradicts or duplicates. Write each doubt of [Question the requirements](SKILL.md#question-the-requirements) under _Open questions_ of this Intent. File no second Intent. Then, one question at a time, cover:
 
 1. **The problem**, and who it affects.
 2. **What better looks like**, with one worked example.

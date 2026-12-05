@@ -18,7 +18,7 @@ const BUDGETS: { limit: number; pattern: RegExp; plan?: true }[] = [
   { limit: 550, pattern: /^\.claude\/rules\/topics\/writing\.md$/ },
   { limit: 300, pattern: /^\.claude\/rules\/topics\/[^/]+\.md$/ },
   { limit: 1160, pattern: /^\.claude\/skills\/refine\/SKILL\.md$/ },
-  { limit: 1290, pattern: /^\.claude\/skills\/refine\/filing\.md$/ },
+  { limit: 1350, pattern: /^\.claude\/skills\/refine\/filing\.md$/ },
   { limit: 960, pattern: /^\.claude\/skills\/refine\/slice-intent\.md$/ },
   {
     limit: 740,

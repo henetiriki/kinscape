@@ -207,7 +207,7 @@ jobs:
       # build, or a plan for a UI Spec), the Playwright and Next.js caches: see
       # .github/actions/setup-workspace/action.yml. It runs from main, like run-claude.
       - name: Prepare the workspace
-        uses: henetiriki/kinscape/.github/actions/setup-workspace@19ef1cd5cc8efc5d2edd4f079376346e9cd84dd4
+        uses: henetiriki/kinscape/.github/actions/setup-workspace@12a566528ed42def2f9b4e34536198523f9aec30
         with:
           ref: ${{ inputs.ref }}
           token: ${{ steps.bot.outputs.token }}
@@ -280,7 +280,7 @@ jobs:
       # change it. The caller's prompt and model flags say what to do.
       - name: Run Claude Code
         id: claude
-        uses: henetiriki/kinscape/.github/actions/run-claude@d13f3b530cbabde3092178b01f03bfe402bcf697
+        uses: henetiriki/kinscape/.github/actions/run-claude@12a566528ed42def2f9b4e34536198523f9aec30
         with:
           files: ${{ inputs.agent_files }}
           prompt: ${{ inputs.prompt }}
@@ -421,4 +421,4 @@ jobs:
       contents: read
     steps:
       - name: Write the result
-        uses: henetiriki/kinscape/.github/actions/run-summary@19ef1cd5cc8efc5d2edd4f079376346e9cd84dd4
+        uses: henetiriki/kinscape/.github/actions/run-summary@12a566528ed42def2f9b4e34536198523f9aec30

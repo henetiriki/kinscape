@@ -123,7 +123,7 @@ jobs:
       # one run. A re-run of a failed job replaces its upload. A leak is commented on that Spec.
       - name: Keep Claude's output
         if: always()
-        uses: henetiriki/kinscape/.github/actions/keep-claude-output@19ef1cd5cc8efc5d2edd4f079376346e9cd84dd4
+        uses: henetiriki/kinscape/.github/actions/keep-claude-output@12a566528ed42def2f9b4e34536198523f9aec30
         with:
           name_suffix: -${{ matrix.spec.number }}
           thread: ${{ matrix.spec.number }}

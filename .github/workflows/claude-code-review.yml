@@ -233,7 +233,7 @@ jobs:
       # reviewed whole. A failed upload does fail the job.
       - name: Keep Claude's output
         if: always()
-        uses: henetiriki/kinscape/.github/actions/keep-claude-output@19ef1cd5cc8efc5d2edd4f079376346e9cd84dd4
+        uses: henetiriki/kinscape/.github/actions/keep-claude-output@12a566528ed42def2f9b4e34536198523f9aec30
         with:
           thread: ${{ github.event.issue.number || github.event.pull_request.number }}
 
@@ -343,4 +343,4 @@ jobs:
       contents: read
     steps:
       - name: Write the result
-        uses: henetiriki/kinscape/.github/actions/run-summary@19ef1cd5cc8efc5d2edd4f079376346e9cd84dd4
+        uses: henetiriki/kinscape/.github/actions/run-summary@12a566528ed42def2f9b4e34536198523f9aec30

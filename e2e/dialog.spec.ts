@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { layoutPx } from '@ks/design/tokens.generated.ts';
+
 // NFR-05, NFR-06, NFR-08: the Sources dialog on board 07's Dialog.
 
 const open = async (page: Page) => {
@@ -22,7 +24,7 @@ const open = async (page: Page) => {
 test.describe('on a desktop', () => {
   test.use({ viewport: { height: 900, width: 1280 } });
 
-  test('is a centred modal, 724 wide, with Close focused; Esc closes and returns focus', async ({
+  test(`is a centred modal, ${layoutPx['dialog-width']} wide, with Close focused; Esc closes and returns focus`, async ({
     page,
   }) => {
     const dialog = await open(page);
@@ -30,7 +32,7 @@ test.describe('on a desktop', () => {
     const box = (await panel.boundingBox())!;
 
     await expect(panel).toHaveAttribute('data-form', 'centred');
-    expect(Math.round(box.width)).toBe(724);
+    expect(Math.round(box.width)).toBe(layoutPx['dialog-width']);
     expect(Math.abs(box.x + box.width / 2 - 640)).toBeLessThan(2);
     expect(await dialog.evaluate(node => node.matches(':modal'))).toBe(true);
     await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();

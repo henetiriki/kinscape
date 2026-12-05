@@ -115,6 +115,21 @@ describe('boardLines', () => {
     expect(boardLines('A.dc.html', '<p>none</p>')).toEqual([]);
   });
 
+  it('prints no tag name for a mark outside a tag', () => {
+    expect(boardLines('A.dc.html', 'x data-own="shape"')).toEqual([
+      'A.dc.html:1:   (shape)',
+    ]);
+  });
+
+  it('reads a mark with no enclosing braces, and props that never close', () => {
+    expect(boardLines('A.dc.html', "'data-own': 'frame'")).toEqual([
+      'A.dc.html:1:   (frame)',
+    ]);
+    expect(boardLines('A.dc.html', "h('i', { 'data-own': 'frame'")).toEqual([
+      'A.dc.html:1: i  (frame)',
+    ]);
+  });
+
   it('ends the tag of a mark at the end of the text when it never closes', () => {
     expect(boardLines('A.dc.html', '<div data-own="shape"')).toEqual([
       'A.dc.html:1: div  (shape)',

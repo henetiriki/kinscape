@@ -77,6 +77,7 @@ The test fails with the file and the selector. `onSurface.test.tsx` drops its li
 | `e2e/dialog.spec.ts`                                    | changed       | reads `layoutPx['dialog-width']`                                                                               |
 | `design/topics/tokens.md`                               | changed       | section 4, and the two lines of Approach 4                                                                     |
 | `scripts/word-count.mts`                                | changed       | `tokens.md` budget 920                                                                                         |
+| `scripts/__tests__/word-count.test.ts`                  | changed       | the `tokens.md` budget row reads 920 (failing-tests rule)                                                      |
 
 ## Order of work
 
@@ -116,6 +117,11 @@ The test fails with the file and the selector. `onSurface.test.tsx` drops its li
 | `tokens.md` states the rule, names `map-sizes`, says `size` or `layout` | Review of the diff; `npm run words`                                       |
 | No test types 724                                                       | `git grep 724 -- e2e/dialog.spec.ts`                                      |
 | The checks pass                                                         | AGENTS.md › Commands output in the PR                                     |
+
+## Deviations
+
+- `tokens.md` omits the "Spacing is never exempt" sentence and the nesting test line, to stay in 920 words.
+- The 1.4 opacity change went in before its test. The test passes on the new code only through the added rows.
 
 ## Out of scope
 

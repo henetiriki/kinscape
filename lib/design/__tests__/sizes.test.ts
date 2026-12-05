@@ -439,6 +439,14 @@ describe('a timer delay in a .tsx file', () => {
     expect(off('a.tsx', timer(body)).map(size => size.value)).toEqual(values);
   });
 
+  it('reads a member of a call result as the call and its literals', () => {
+    expect(
+      off('a.tsx', timer('setTimeout(fn, get().delay + 5);')).map(
+        size => size.value
+      )
+    ).toEqual(['5ms']);
+  });
+
   it('passes a factor of a motionMs read and a member that config lacks', () => {
     expect(
       off('a.tsx', timer("setTimeout(fn, 2 * motionMs['read']);"))

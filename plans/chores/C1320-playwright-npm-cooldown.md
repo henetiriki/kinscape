@@ -38,7 +38,7 @@ The case "puts only @playwright/test in the npm group entry" in `playwright-imag
 
 - GitHub can reject a `cooldown` block with no `*-days` key. The `.github/dependabot.yml` check shows this on the PR. If it fails, the build records the error in the PR and leaves the PR a draft for the tech lead.
 - The `.github/dependabot.yml` check can stay queued, as it did on #793. Then the tech lead reads the Dependabot page after the merge.
-- A grouped entry can ignore its own `cooldown`. The Constraints cover this: record the `Filtered out` log line in the PR, and do not revert.
+- A grouped entry can ignore its own `cooldown`. Then record the `Filtered out` log line in the PR. Do not revert.
 
 ## Proof
 

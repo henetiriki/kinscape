@@ -17,8 +17,8 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
 2. Run `gh pr view <n> --json author,reviews,headRefOid`. Then do the step for the plan status and the `author.login`:
    - If the plan says `Status: approved`, continue.
    - If the plan says `Status: draft` and the `author.login` is `app/kinscape-agent`, stop. Change nothing. The Approve job commits that approval. Ask the tech lead to approve the plan in the PR on GitHub. When the job ends, run steps 1 to 3 of `shared-local-pr.md` and stop checks 1 and 2 again.
-   - If the plan says `Status: draft` and the `author.login` is another login, find a review that has all of these:
-     - the `authorAssociation` `OWNER`;
+   - If the plan says `Status: draft` and the `author.login` is another login, run `gh variable get KINSCAPE_APPROVERS`. An unset variable lists no login. Then find a review that has all of these:
+     - the `authorAssociation` `OWNER`, or the `authorAssociation` `MEMBER` or `COLLABORATOR` and an `author.login` in that list (compare the logins in lower case);
      - the state `APPROVED`;
      - a `commit.oid` that is the `headRefOid`.
    - If no such review exists, stop. Change nothing. Ask the tech lead to approve the plan in the PR on GitHub. When the tech lead says that they approved it, run steps 1 to 3 of `shared-local-pr.md` and stop checks 1 and 2 again.

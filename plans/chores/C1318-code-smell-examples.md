@@ -61,6 +61,8 @@ The `review.md` link to `review-code.md#placement` closes a link cycle through `
 
 **Answer: B** (Tech lead)
 
+**Earlier decision.** [C851 D3](C851-arrow-link.md#deviations) made `code-rules.md` link the missing-components rule. Issue #1318 removes that link from `code.md`. `scope.md` still owns the rule, and each session loads it.
+
 ## Files that change
 
 | File                                                             | New / changed | What                                                                                   |
@@ -71,6 +73,7 @@ The `review.md` link to `review-code.md#placement` closes a link cycle through `
 | `.github/agent/review.md`                                        | changed       | The smell-or-placement line links the new homes. Hand-back                             |
 | `.github/workflows/claude-code-review.yml`                       | changed       | `docs/architecture.md` in `main_files` and in the copy step. Hand-back                 |
 | `scripts/__tests__/code-rules.test.ts`                           | new           | Each smell example names a file and a name on disk                                     |
+| `scripts/__tests__/markdown.ts`, `markdown.test.ts`              | new           | `section()` and `ruleLines()`, which both rule tests import                            |
 | `scripts/__tests__/load-agent-files.test.ts`                     | changed       | `mainFiles()`, copy-step lists, group rows and table-row count                         |
 | `scripts/__tests__/plan-rule-citations.test.ts`                  | changed       | The `code.md` sections                                                                 |
 | `scripts/word-count.mts`, `scripts/__tests__/word-count.test.ts` | changed       | Raise the `docs/architecture.md` and `review-code.md` budgets if `npm run words` fails |
@@ -94,11 +97,11 @@ The `review.md` link to `review-code.md#placement` closes a link cycle through `
 | ---------------------------------------------------------- | ------------------------------------------------------------------ |
 | 1. `code.md` holds intro, four rules and Scale only        | `plan-rule-citations.test.ts` sections; `code-rules.test.ts` count |
 | 2. Each rule has a reason and an example on `main`         | `code-rules.test.ts`                                               |
-| 3. `docs/architecture.md` › Patterns holds the three rules | `code-rules.test.ts`; `load-agent-files.test.ts` Pattern table row |
+| 3. `docs/architecture.md` › Patterns holds the three rules | `code-rules.test.ts`                                               |
 | 4. `review-code.md` refactoring rule and links             | `load-agent-files.test.ts` group rows; review of the diff          |
 | 5. `main_files`, `mainFiles()` and the Rules sentence      | `load-agent-files.test.ts` main-files and copy-step tests          |
 | 6. `## Scale` is the same                                  | `git diff origin/main -- .claude/rules/topics/code.md`             |
-| 7. No link to a removed anchor; new anchors pinned         | `doc-links.test.ts`, `plan-rule-citations.test.ts`                 |
+| 7. No link to a removed anchor; new anchors pinned         | `doc-links.test.ts`; `load-agent-files.test.ts` group rows         |
 | 8. `code.md` within 310 words                              | `npm run words`; `word-count.test.ts` keeps 310                    |
 | 9. The checks pass                                         | All of `AGENTS.md` › Commands                                      |
 
@@ -110,6 +113,8 @@ The `review.md` link to `review-code.md#placement` closes a link cycle through `
 ## Deviations
 
 - The `docs/architecture.md` budget is 680 words, not a smaller rise: the three rules add 72 words.
-- The CI build wrote the `plan-rule-citations.test.ts` change as a removal of the Placement and Pattern table sections. The `code.md` sections Code smells and Scale stay.
-- The tech lead builds the hand-back rows (`code.md`, `review-code.md`, `review.md`, `claude-code-review.yml`). Until then `code-rules.test.ts` and the `load-agent-files.test.ts` main-files tests fail.
 - `review.md` links `code.md#code-smells` and names the Placement rules of `review-code.md` as text (D1).
+- `code-rules.test.ts` matches the declaration of each example name, not a substring: `ringInner` holds `ring`.
+- The `## ` section splitter and the rule-line count move to `scripts/__tests__/markdown.ts`. The count skips a table header by position, not by its words.
+- The _Where does X go_ row of `lib/ui/` says "with no domain type". That part of the removed Placement section had no other home.
+- The comment of the copy step in `claude-code-review.yml` names the other rule files, not only the imports of `CLAUDE.md`.

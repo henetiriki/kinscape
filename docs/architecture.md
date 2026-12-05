@@ -9,7 +9,7 @@ Built: Next.js App Router, React, TypeScript, MapLibre.
 | A screen or route               | `app/<route>/page.tsx` ([page rule](../design/topics/components.md#in-the-repo); lint: `no-restricted-syntax`) |
 | Shared UI                       | `app/components/<role>/`                                                                                       |
 | UI only the map or sign-in uses | `features/map/components/`, `app/components/auth/`                                                             |
-| UI the kit and features share   | `lib/ui/`                                                                                                      |
+| UI the kit and features share   | `lib/ui/`, with no domain type                                                                                 |
 | A feature's UI and engine       | `features/<name>/`                                                                                             |
 | A map layer                     | `features/<name>/layers/<layer>.ts`, exported by `index.ts`; routes pass layers to `MapShell`                  |
 | Pure logic, no I/O              | `lib/domain/`, tests in `__tests__/`                                                                           |

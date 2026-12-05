@@ -16,6 +16,7 @@ import { parse } from 'yaml';
 import type { Job, Step } from '@ks/scripts/__tests__/types';
 
 import { evaluate } from '@ks/scripts/__tests__/expression';
+import { ruleLines, section } from '@ks/scripts/__tests__/markdown';
 import {
   MAIN_COPY_CHECK,
   reviewJob,
@@ -178,11 +179,7 @@ describe('the load-agent-files action', () => {
     'Scale',
     'Workflows',
   ])('gives the review the rule group "%s"', heading => {
-    const [, ...rules] = (
-      agent('review-code.md')
-        .split(/^## /m)
-        .find(section => section.split('\n')[0] === heading) ?? ''
-    ).split('\n');
+    const [, ...rules] = section(agent('review-code.md'), heading).split('\n');
 
     expect(rules.join('').trim(), `"## ${heading}" has no rules`).not.toBe('');
   });
@@ -209,22 +206,17 @@ describe('the load-agent-files action', () => {
     ['Workflows', '.claude/rules/topics/security.md', 'Workflows', 'workflows'],
   ])(
     'points the group "%s" to rules in %s',
-    (heading, file, section, anchor) => {
+    (heading, file, docSection, anchor) => {
       const doc = readFileSync(join(root, file), 'utf8');
-      const rules = (
-        doc.split(/^## /m).find(part => part.split('\n')[0] === section) ?? ''
-      ).match(/^(?:- |\| (?!-|Change |Pattern ))/gm);
-      const group =
-        agent('review-code.md')
-          .split(/^## /m)
-          .find(part => part.split('\n')[0] === heading) ?? '';
+      const rules = ruleLines(section(doc, docSection));
+      const group = section(agent('review-code.md'), heading);
 
       expect(group, `"## ${heading}" links the doc`).toContain(
         `(../../${file}#${anchor})`
       );
       expect(
-        rules?.length,
-        `${file} "## ${section}" has rules`
+        rules.length,
+        `${file} "## ${docSection}" has rules`
       ).toBeGreaterThan(0);
     }
   );
@@ -2988,7 +2980,7 @@ describe('the review job of claude-code-review.yml', () => {
   // The action restores CLAUDE.md from the base branch, but what it imports is read from the
   // checkout, so main's copies go there first. Adding an import to CLAUDE.md fails this until the
   // copy step takes it too.
-  it("puts main's copies of the imports in the checkout before Claude", () => {
+  it("puts main's copies of the rule files in the checkout before Claude", () => {
     const listed = /for f in (.+); do/.exec(stepNamed(COPY).run ?? '')?.[1];
 
     expect(listed?.split(' ')).toEqual([

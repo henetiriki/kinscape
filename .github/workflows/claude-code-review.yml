@@ -95,8 +95,8 @@ jobs:
             echo "This file differs from main's: Claude won't start."
           fi
 
-      # The action restores CLAUDE.md from main, but what it imports is read from the checkout: put
-      # main's copies there. `git status` shows an M for each one the PR changed.
+      # The action restores CLAUDE.md from main, but Claude reads its imports and the other rule files
+      # from the checkout: put main's copies there. `git status` shows an M for each one the PR changed.
       - name: Put main's rule files in the checkout
         run: |
           # A file that main lacks (a pull request adds it) is not main's to trust, so delete it, as run-claude does.

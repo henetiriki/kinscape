@@ -15,7 +15,7 @@ Follow these rules when you write code. The review flags a break of each.
   Example: `scripts/hand-back.mts` › `tableRows`. It only parses the table; `isHandBack` judges each path.
 - **Domain types.** If a domain type exists (`Day`, branded ids, `lib/domain/validity/`), use it, not a primitive.
   Why: the type checker then stops a wrong value.
-  Example: `lib/domain/validity/types.ts` › `Validity`. `validFrom` and `validTo` are `Day`, not `number`.
+  Example: `lib/domain/validity/types.ts` › `Validity`. Each date is a `Day`, not a `number`.
 
 ## Scale
 

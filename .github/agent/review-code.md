@@ -14,7 +14,12 @@ Check that the lines the diff adds follow `.claude/rules/topics/writing.md`. An 
 
 ## Code smells (not style)
 
-Check the diff against the [Code smells](../../.claude/rules/topics/code.md#code-smells) section. Name the refactoring that fixes a break, for example Extract Function, Split Phase, Move Function or Remove Dead Code.
+Check the diff against the [Code smells](../../.claude/rules/topics/code.md#code-smells) section. Name the refactoring that fixes a break, for example:
+
+- Extract Function
+- Split Phase
+- Move Function
+- Remove Dead Code
 
 ## Placement
 

@@ -91,7 +91,8 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
   - `scripts/design-system.mts`
   - `lib/design/states.mts`
 - `scripts/workflows-diagram.mts`
-- `scripts/sizes.mts`- **Tool settings that skip the generated file.**
+- `scripts/sizes.mts`
+- **Tool settings that skip the generated file.**
   - `eslint.config.mjs`
   - `knip.ts`
 
@@ -125,6 +126,7 @@ A local value is a custom property with `/* local: <reason> */`. `npm run sizes`
 ## Exceptions
 
 **Justify or move.** A value with no reason that holds in review moves to a scale, even if a design changes.
+
 A reason passes its own properties and form. A reader outside them fails, also through a custom property. `left` and `top` hold only a point.
 
 | Reason    | Passes                                                                                                                           | Typed token  |

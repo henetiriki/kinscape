@@ -11,7 +11,7 @@ Each loophole gets a fix in the module that owns its check, and a unit test that
 **1.1 Timer delay.** `timerSizes` drops the `/\bmotionMs\b/` text test. `delayLiterals` changes in two places:
 
 - A `*` expression with a `motionMs` read on one side and a number literal on the other gives no literal. A `motionMs` read is `motionMs.<name>` or `motionMs['<name>']`. A divisor is not a factor, so `motionMs.read / 2` fails.
-- A member read `config.delay` whose object has an object-literal initialiser reads only the initialiser of its `delay` member. A shorthand member follows its name. An object literal with no `delay` member gives no literal. Any other initialiser is read whole, as on `main`.
+- A member read `config.delay` whose object has an object-literal initialiser reads only the initialiser of its `delay` member. A shorthand member follows its name. An object literal with no `delay` member and no spread, getter or method gives no literal. The check reads each other initialiser in full, and an object literal with a spread, getter or method too. A quoted key such as `'delay'` matches its name.
 
 A `motionMs` read alone gives no literal: `motionMs` has no local initialiser.
 
@@ -21,7 +21,7 @@ A `motionMs` read alone gives no literal: `motionMs` has no local initialiser.
 
 **1.4 Opacity.** `UNITLESS` adds `stroke-opacity` and `fill-opacity`.
 
-**1.5 Other-file reads.** `local.mts` gets `foreignLocalReads(files)`. It takes each CSS size file as `{ file, css }`, and maps each local value name to the files that set it. For each `var(--x)` in a declaration of a file, it fails if another file sets `--x` as a local value and this file sets no `--x`. The message: `<file>:<line>: var(--x) reads a local value of <other>: set --x here or use a token`. The repo test of `sizes.test.ts` runs it on each CSS size file.
+**1.5 Other-file reads.** `local.mts` gets `foreignLocalReads(files)`. It takes each CSS size file as `{ file, css }`, and maps each local value name to the files that set it. Take each `var(--x)` in a declaration of a file. It fails if another file sets `--x` as a local value and this file sets no `--x`. The message: `<file>:<line>: var(--x) reads a local value of <other>: set --x here or use a token`. The repo test of `sizes.test.ts` runs it on each CSS size file.
 
 **1.6 `.ts` timers.** `isSizeFile` passes a `.ts` file outside tests, with the test rules of `.tsx`. `sizesIn` reads a `.ts` file with `ScriptKind.TS`, for timer delays only.
 
@@ -38,7 +38,7 @@ The test fails with the file and the selector. `onSurface.test.tsx` drops its li
 
 - `localLines(file, css)`: `<file>:<line>: <name> <value> (<reason>)`, from `localValues`.
 - `typedLines(tree)`: each token leaf whose `$description` starts with a `typedLabels()` label or holds "no step fits". The line is `<path>: <css text of $value> (<$description>)`, with `cssText` of `dtcg.mts`. The `$value` prints as CSS text, so `size.touch` prints `44px`.
-- `boardLines(file, text)`: each `data-own="…"` and `'data-own': '…'` mark, with its line. For the HTML form, the tag is the text from the `<` before the mark to the next `>`; the style is its `style="…"` value. For the `h()` form, the props object is the `{ … }` around the mark, found with a brace count; the style is the `style: { … }` text inside it, found with a brace count, so `${P.x}` does not end it. Runs of white space become one space. The style is cut to 60 characters. A mark with no style prints an empty style.
+- `boardLines(file, text)`: each `data-own="…"` and `'data-own': '…'` mark, with its line. For the HTML form, the tag is the text from the `<` before the mark to the next `>`; the style is its `style="…"` value. For the `h()` form, the props object is the `{ … }` around the mark, found with a brace count. The style is the `style: { … }` text inside it, found with a brace count. So `${P.x}` does not end it. Runs of white space become one space. The style is cut to 60 characters. A mark with no style prints an empty style.
 
 `scripts/sizes.mts` prints the CSS lines, then the token lines, then the board lines. It reads `design/kinscape.tokens.json` and each tracked `design/canvas/project/*.dc.html` file at the top level of that folder.
 
@@ -55,29 +55,31 @@ The test fails with the file and the selector. `onSurface.test.tsx` drops its li
 
 ## Files that change
 
-| File                                                    | New / changed | What                                                                                                           |
-| ------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------- |
-| `lib/design/sizes.mts`                                  | changed       | 1.1 `delayLiterals` and `timerSizes`; 1.4 `UNITLESS`; 1.6 `isSizeFile` and `sizesIn`; `boardOwns` goes         |
-| `lib/design/reasons.mts`                                | changed       | 1.2 `isOneEm`, `passes`                                                                                        |
-| `lib/design/local.mts`                                  | changed       | 1.2 em branch; 1.5 `foreignLocalReads`                                                                         |
-| `lib/design/sums.mts`                                   | changed       | 1.3 trail and cycle message                                                                                    |
-| `lib/design/scales.mts`                                 | changed       | 1.7 ratio message                                                                                              |
-| `lib/design/exceptions.mts`                             | new           | `localLines`, `typedLines`, `boardLines`                                                                       |
-| `scripts/sizes.mts`                                     | changed       | prints the three kinds                                                                                         |
-| `scripts/design-export.mts`                             | changed       | drops the mark lines and `log`                                                                                 |
-| `scripts/types.ts`                                      | changed       | `DesignExportDeps.log` goes                                                                                    |
-| `lib/design/__tests__/sizes.test.ts`                    | changed       | 1.1, 1.4, 1.6 cases; `features/a/a.ts` becomes `true` (failing-tests rule); repo test runs `foreignLocalReads` |
-| `lib/design/__tests__/reasons.test.ts`, `local.test.ts` | changed       | 1.2, 1.5 cases                                                                                                 |
-| `lib/design/__tests__/sums.test.ts`, `scales.test.ts`   | changed       | 1.3, 1.7 cases                                                                                                 |
-| `lib/design/__tests__/exceptions.test.ts`               | new           | each line form, the 60-character cut, the brace count                                                          |
-| `lib/design/__tests__/nesting.test.ts`                  | new           | section 2                                                                                                      |
-| `app/components/__tests__/onSurface.test.tsx`           | changed       | the listed nesting `it.each` goes (failing-tests rule)                                                         |
-| `scripts/__tests__/sizes.test.ts`                       | changed       | the three kinds; the local line holds its value (failing-tests rule)                                           |
-| `scripts/__tests__/design-export.test.ts`               | changed       | "logs each data-own element once" becomes "logs no data-own line"; each `log` dep goes (failing-tests rule)    |
-| `e2e/dialog.spec.ts`                                    | changed       | reads `layoutPx['dialog-width']`                                                                               |
-| `design/topics/tokens.md`                               | changed       | section 4, and the two lines of Approach 4                                                                     |
-| `scripts/word-count.mts`                                | changed       | `tokens.md` budget 920                                                                                         |
-| `scripts/__tests__/word-count.test.ts`                  | changed       | the `tokens.md` budget row reads 920 (failing-tests rule)                                                      |
+| File                                          | New / changed | What                                                                                                           |
+| --------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------- |
+| `lib/design/sizes.mts`                        | changed       | 1.1 `delayLiterals` and `timerSizes`; 1.4 `UNITLESS`; 1.6 `isSizeFile` and `sizesIn`; `boardOwns` goes         |
+| `lib/design/reasons.mts`                      | changed       | 1.2 `isOneEm`, `passes`                                                                                        |
+| `lib/design/local.mts`                        | changed       | 1.2 em branch; 1.5 `foreignLocalReads`                                                                         |
+| `lib/design/sums.mts`                         | changed       | 1.3 trail and cycle message                                                                                    |
+| `lib/design/scales.mts`                       | changed       | 1.7 ratio message                                                                                              |
+| `lib/design/exceptions.mts`                   | new           | `localLines`, `typedLines`, `boardLines`                                                                       |
+| `scripts/sizes.mts`                           | changed       | prints the three kinds                                                                                         |
+| `scripts/design-export.mts`                   | changed       | drops the mark lines and `log`                                                                                 |
+| `scripts/types.ts`                            | changed       | `DesignExportDeps.log` goes                                                                                    |
+| `lib/design/__tests__/sizes.test.ts`          | changed       | 1.1, 1.4, 1.6 cases; `features/a/a.ts` becomes `true` (failing-tests rule); repo test runs `foreignLocalReads` |
+| `lib/design/__tests__/reasons.test.ts`        | changed       | 1.2 cases                                                                                                      |
+| `lib/design/__tests__/local.test.ts`          | changed       | 1.2, 1.5 cases                                                                                                 |
+| `lib/design/__tests__/sums.test.ts`           | changed       | 1.3 cases                                                                                                      |
+| `lib/design/__tests__/scales.test.ts`         | changed       | 1.7 cases                                                                                                      |
+| `lib/design/__tests__/exceptions.test.ts`     | new           | each line form, the 60-character cut, the brace count                                                          |
+| `lib/design/__tests__/nesting.test.ts`        | new           | section 2                                                                                                      |
+| `app/components/__tests__/onSurface.test.tsx` | changed       | the listed nesting `it.each` goes (failing-tests rule)                                                         |
+| `scripts/__tests__/sizes.test.ts`             | changed       | the three kinds; the local line holds its value (failing-tests rule)                                           |
+| `scripts/__tests__/design-export.test.ts`     | changed       | "logs each data-own element once" becomes "logs no data-own line"; each `log` dep goes (failing-tests rule)    |
+| `e2e/dialog.spec.ts`                          | changed       | reads `layoutPx['dialog-width']`                                                                               |
+| `design/topics/tokens.md`                     | changed       | section 4, and the two lines of Approach 4                                                                     |
+| `scripts/word-count.mts`                      | changed       | `tokens.md` budget 920                                                                                         |
+| `scripts/__tests__/word-count.test.ts`        | changed       | the `tokens.md` budget row reads 920 (failing-tests rule)                                                      |
 
 ## Order of work
 
@@ -121,7 +123,7 @@ The test fails with the file and the selector. `onSurface.test.tsx` drops its li
 ## Deviations
 
 - `tokens.md` omits the "Spacing is never exempt" sentence and the nesting test line, to stay in 920 words.
-- The 1.4 opacity change went in before its test. The test passes on the new code only through the added rows.
+- The build added the 1.4 opacity change before its test. The test passes on the new code only through the added rows.
 
 ## Out of scope
 

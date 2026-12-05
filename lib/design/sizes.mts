@@ -568,6 +568,13 @@ const isMotionFactor = (node: ts.Node): boolean =>
   ((isMotionRead(node.left) && ts.isNumericLiteral(node.right)) ||
     (ts.isNumericLiteral(node.left) && isMotionRead(node.right)));
 
+/** A member that names its key, so `memberInitialiser` can match it. */
+const isNamedMember = (
+  property: ts.ObjectLiteralElementLike
+): property is ts.PropertyAssignment | ts.ShorthandPropertyAssignment =>
+  ts.isPropertyAssignment(property) ||
+  ts.isShorthandPropertyAssignment(property);
+
 /** The initialiser of the member `name` of an object literal, or undefined if it has none. */
 const memberInitialiser = (
   object: ts.ObjectLiteralExpression,
@@ -575,9 +582,9 @@ const memberInitialiser = (
 ): ts.Node | undefined => {
   const member = object.properties.find(
     property =>
-      (ts.isPropertyAssignment(property) ||
-        ts.isShorthandPropertyAssignment(property)) &&
-      property.name.getText() === name
+      isNamedMember(property) &&
+      (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) &&
+      property.name.text === name
   );
 
   return member !== undefined && ts.isPropertyAssignment(member)
@@ -601,6 +608,9 @@ const delayLiterals = (
 
     if (object !== undefined && ts.isObjectLiteralExpression(object)) {
       const member = memberInitialiser(object, node.name.text);
+      const opaque = !object.properties.every(isNamedMember);
+
+      if (opaque) return delayLiterals(object, seen);
 
       return member === undefined ? [] : delayLiterals(member, seen);
     }
@@ -718,12 +728,15 @@ const notTokens = (label: string, pairs: [string, string][]): string[] =>
     )
   );
 
-/** The first 60 characters of a style as CSS text. */
+/** The width at which a board style is cut in a message and in an `npm run sizes` line. */
+export const STYLE_WIDTH = 60;
+
+/** The first `STYLE_WIDTH` characters of a style as CSS text. */
 const styleText = (style: BoardStyle['style']): string =>
   pairsOf(style)
     .map(([property, value]) => `${property}: ${value}`)
     .join('; ')
-    .slice(0, 60);
+    .slice(0, STYLE_WIDTH);
 
 /** A `font` shorthand as its size and its `/line`: a reason passes the size, not the line. */
 const fontPairs = (value: string): [string, string][] =>

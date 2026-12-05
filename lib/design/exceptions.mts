@@ -5,8 +5,7 @@ import type { DtcgTree } from '#ks/lib/design/types.ts';
 import { cssText, tokenLeaves } from '#ks/lib/design/dtcg.mts';
 import { localValues } from '#ks/lib/design/local.mts';
 import { typedLabels } from '#ks/lib/design/reasons.mts';
-
-const STYLE_WIDTH = 60;
+import { STYLE_WIDTH } from '#ks/lib/design/sizes.mts';
 
 /** The CSS local values of a file, with their values. */
 export const localLines = (file: string, css: string): string[] =>

@@ -8,6 +8,7 @@ import {
 
 const lines = (...rows: string[]) => `.a {\n${rows.join('\n')}\n}\n`;
 
+// NFR-05
 describe('foreignLocalReads', () => {
   const owner = {
     css: lines('  --box-height: 28px; /* local: shape */'),
@@ -294,6 +295,7 @@ describe('localProblems', () => {
     ).toEqual([]);
   });
 
+  // NFR-05
   it('fails an em local value other than 1em that a spacing property reads', () => {
     expect(
       localProblems(

@@ -70,8 +70,8 @@ const nestingProblems = (css: string): string[] => {
       ({ selector, space }) =>
         `${selector}: calc() takes --space-${space}, but no rule pads with it`
     );
-  const plain = rules.flatMap(({ selector }) => {
-    const radius = radiusOf(rules.find(r => r.selector === selector)!.body);
+  const plain = rules.flatMap(({ body, selector }) => {
+    const radius = radiusOf(body);
 
     if (
       radius === undefined ||
@@ -122,6 +122,14 @@ describe('nestingProblems', () => {
     ).toEqual([
       ".panel .head [role='tab']: sits under a padded, rounded rule: use calc()",
     ]);
+  });
+
+  it('reads the radius of each rule that repeats a selector', () => {
+    expect(
+      nestingProblems(
+        '.panel { padding: var(--space-8); border-radius: var(--radius-panel); }\n.panel .tab { color: red; }\n.panel .tab { border-radius: var(--radius-control); }'
+      )
+    ).toEqual(['.panel .tab: sits under a padded, rounded rule: use calc()']);
   });
 
   it('passes a plain radius under a rule with no padding or no radius', () => {

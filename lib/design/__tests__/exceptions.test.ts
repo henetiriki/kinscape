@@ -6,6 +6,7 @@ import {
   typedLines,
 } from '@ks/lib/design/exceptions.mts';
 
+// NFR-05
 describe('localLines', () => {
   it('prints the file, line, name, value and reason', () => {
     expect(
@@ -17,6 +18,7 @@ describe('localLines', () => {
   });
 });
 
+// NFR-05
 describe('typedLines', () => {
   const dimension = (value: number, $description?: string) => ({
     $description,
@@ -53,6 +55,7 @@ describe('typedLines', () => {
   });
 });
 
+// NFR-05
 describe('boardLines', () => {
   it('reads the style of the tag of a data-own="…" mark', () => {
     expect(

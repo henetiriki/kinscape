@@ -95,6 +95,7 @@ describe('an off-token size in a .module.css file', () => {
 
   it.each([
     ['opacity', 'opacity: 0.5;', 'opacity', '0.5'],
+    // NFR-05
     ['a stroke opacity', 'stroke-opacity: 0.5;', 'stroke-opacity', '0.5'],
     ['a fill opacity', 'fill-opacity: 0.3;', 'fill-opacity', '0.3'],
     ['a border width', 'border-width: 3px;', 'border-width', '3px'],
@@ -372,7 +373,7 @@ describe('a JSX size prop', () => {
   });
 });
 
-// NFR-06
+// NFR-05, NFR-06
 describe('a timer delay in a .tsx file', () => {
   const timer = (body: string) =>
     `const NOTICE = 4000;\nexport const A = () => {\n  ${body}\n};\n`;
@@ -433,6 +434,14 @@ describe('a timer delay in a .tsx file', () => {
     ],
     [
       'const delay = 300;\n  const config = { delay, other: 7 };\n  setTimeout(fn, config.delay);',
+      ['300ms'],
+    ],
+    [
+      "const config = { 'delay': 300, other: 7 };\n  setTimeout(fn, config.delay);",
+      ['300ms'],
+    ],
+    [
+      'const base = { delay: 300 };\n  const config = { ...base };\n  setTimeout(fn, config.delay);',
       ['300ms'],
     ],
   ])('fails only the delay literal in %s', (body, values) => {
@@ -826,6 +835,7 @@ describe('an inline style prop', () => {
   });
 });
 
+// NFR-05
 describe('isSizeFile', () => {
   it.each([
     ['features/a/A.module.css', true],

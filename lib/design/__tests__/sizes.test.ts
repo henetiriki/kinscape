@@ -11,7 +11,7 @@ import {
   shadowOf,
   weight,
 } from '@ks/lib/design/__tests__/dtcg-fixtures';
-import { localProblems } from '@ks/lib/design/local.mts';
+import { foreignLocalReads, localProblems } from '@ks/lib/design/local.mts';
 import {
   boardSizeProblems,
   isSizeFile,
@@ -95,6 +95,9 @@ describe('an off-token size in a .module.css file', () => {
 
   it.each([
     ['opacity', 'opacity: 0.5;', 'opacity', '0.5'],
+    // NFR-05
+    ['a stroke opacity', 'stroke-opacity: 0.5;', 'stroke-opacity', '0.5'],
+    ['a fill opacity', 'fill-opacity: 0.3;', 'fill-opacity', '0.3'],
     ['a border width', 'border-width: 3px;', 'border-width', '3px'],
     ['a border shorthand', 'border: 3px solid red;', 'border', '3px'],
     ['a side border', 'border-top: 3px solid red;', 'border-top', '3px'],
@@ -370,7 +373,7 @@ describe('a JSX size prop', () => {
   });
 });
 
-// NFR-06
+// NFR-05, NFR-06
 describe('a timer delay in a .tsx file', () => {
   const timer = (body: string) =>
     `const NOTICE = 4000;\nexport const A = () => {\n  ${body}\n};\n`;
@@ -418,6 +421,62 @@ describe('a timer delay in a .tsx file', () => {
     ).toEqual([]);
     expect(
       off('a.tsx', timer('const loop = loop + 0;\n  setTimeout(fn, loop);'))
+    ).toEqual([]);
+  });
+
+  it.each([
+    ['setTimeout(fn, motionMs.read + 500);', ['500ms']],
+    ['setTimeout(fn, motionMs.read / 2);', ['2ms']],
+    ["setTimeout(fn, motionMs['read'] * 2 + 7);", ['7ms']],
+    [
+      'const config = { delay: 300, other: 7 };\n  setTimeout(fn, config.delay);',
+      ['300ms'],
+    ],
+    [
+      'const delay = 300;\n  const config = { delay, other: 7 };\n  setTimeout(fn, config.delay);',
+      ['300ms'],
+    ],
+    [
+      "const config = { 'delay': 300, other: 7 };\n  setTimeout(fn, config.delay);",
+      ['300ms'],
+    ],
+    [
+      'const base = { delay: 300 };\n  const config = { ...base };\n  setTimeout(fn, config.delay);',
+      ['300ms'],
+    ],
+  ])('fails only the delay literal in %s', (body, values) => {
+    expect(off('a.tsx', timer(body)).map(size => size.value)).toEqual(values);
+  });
+
+  // NFR-05
+  it('ends a cycle of two objects that read each other', () => {
+    expect(
+      off(
+        'a.tsx',
+        timer(
+          'const a = { delay: b.delay + 4 };\n  const b = { delay: a.delay };\n  setTimeout(fn, a.delay);'
+        )
+      ).map(size => size.value)
+    ).toEqual(['4ms']);
+  });
+
+  it('reads a member of a call result as the call and its literals', () => {
+    expect(
+      off('a.tsx', timer('setTimeout(fn, get().delay + 5);')).map(
+        size => size.value
+      )
+    ).toEqual(['5ms']);
+  });
+
+  it('passes a factor of a motionMs read and a member that config lacks', () => {
+    expect(
+      off('a.tsx', timer("setTimeout(fn, 2 * motionMs['read']);"))
+    ).toEqual([]);
+    expect(
+      off(
+        'a.tsx',
+        timer('const config = { other: 7 };\n  setTimeout(fn, config.delay);')
+      )
     ).toEqual([]);
   });
 
@@ -788,6 +847,7 @@ describe('an inline style prop', () => {
   });
 });
 
+// NFR-05
 describe('isSizeFile', () => {
   it.each([
     ['features/a/A.module.css', true],
@@ -796,9 +856,20 @@ describe('isSizeFile', () => {
     ['features/a/__tests__/A.test.tsx', false],
     ['e2e/a.spec.tsx', false],
     ['app/tokens.css', false],
-    ['features/a/a.ts', false],
+    ['features/a/a.ts', true],
+    ['features/a/a.test.ts', false],
+    ['features/a/__tests__/a.ts', false],
+    ['scripts/a.mts', false],
   ])('%s is %s', (path, expected) => {
     expect(isSizeFile(path)).toBe(expected);
+  });
+
+  it('reads only the timer delays of a .ts file', () => {
+    const body = 'export const a = <T,>(x: T) => setTimeout(x, 300);\n';
+
+    expect(off('a.ts', body).map(size => size.value)).toEqual(['300ms']);
+    expect(off('a.ts', 'const s = <b style="padding: 7px" />;\n')).toEqual([]);
+    expect(off('a.ts', 'setTimeout(fn, 0);\n')).toEqual([]);
   });
 });
 
@@ -843,6 +914,16 @@ describe('the repo', () => {
 
   it('has no off-token size', () => {
     expect(offTokenProblems(sizes)).toEqual([]);
+  });
+
+  it('reads no local value of another CSS size file', () => {
+    expect(
+      foreignLocalReads(
+        files
+          .filter(file => file.endsWith('.css'))
+          .map(file => ({ css: readFileSync(join(root, file), 'utf8'), file }))
+      )
+    ).toEqual([]);
   });
 
   it('has no local-value problem in a CSS size file', () => {
@@ -965,6 +1046,11 @@ describe('boardSizeProblems', () => {
       'drawing',
       'margin: 3px',
       'margin 3px is outside data-own="drawing" (any value)',
+    ],
+    [
+      'shape',
+      'padding: 0.5em',
+      'padding 0.5em is outside data-own="shape" (px on the 4px grid or em)',
     ],
   ])('fails data-own="%s" with %s', (own, style, text) => {
     expect(board({ own, style, tag: 'div' })).toEqual([

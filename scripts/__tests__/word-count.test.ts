@@ -76,7 +76,7 @@ describe('budgetFor', () => {
     ['design/topics/components.md', 1900],
     ['design/topics/feedback.md', 750],
     ['design/topics/map.md', 550],
-    ['design/topics/tokens.md', 860],
+    ['design/topics/tokens.md', 920],
     ['design/CANVAS.md', 1890],
     ['design/COMPONENTS.md', 600],
     ['plans/DL.17-motion-rules.md', 1500],

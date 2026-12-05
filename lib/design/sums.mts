@@ -40,29 +40,34 @@ const nodeAt = (tree: DtcgTree, path: string): Carrier => {
   return node;
 };
 
-const sumPx = (tree: DtcgTree, parts: SumPart[]): number =>
+/** The px of the parts of the sum at the end of `trail`, the paths that lead to it. */
+const sumPx = (tree: DtcgTree, parts: SumPart[], trail: string[]): number =>
   parts.reduce(
     (total, { times = 1, token }) =>
-      total + times * pxOf(tree, referenceIn(token)!),
+      total + times * pxOf(tree, referenceIn(token)!, trail),
     0
   );
 
 /**
  * The px of the token at `path` at a 16px root. A sum gives its own sum, not its `$value`,
- * so the order of the tokens in the file does not matter.
+ * so the order of the tokens in the file does not matter. A path that is on `trail` is a cycle.
  */
-const pxOf = (tree: DtcgTree, path: string): number => {
+const pxOf = (tree: DtcgTree, path: string, trail: string[]): number => {
+  if (trail.includes(path)) {
+    throw new Error(`Token sum cycle: ${[...trail, path].join(' → ')}`);
+  }
+
   const node = nodeAt(tree, path);
   const parts = sumOf(node);
 
   if (parts !== undefined) {
-    return sumPx(tree, parts);
+    return sumPx(tree, parts, [...trail, path]);
   }
 
   const reference = referenceIn(node.$value);
 
   if (reference !== undefined) {
-    return pxOf(tree, reference);
+    return pxOf(tree, reference, [...trail, path]);
   }
 
   const text = resolvedText(tree, path);
@@ -90,7 +95,10 @@ export const withSums = (tree: DtcgTree): DtcgTree => {
       written
     );
 
-    node.$value = { unit: 'px', value: sumPx(tree, parts) };
+    node.$value = {
+      unit: 'px',
+      value: sumPx(tree, parts, [token.path.join('.')]),
+    };
   }
 
   return written;
@@ -102,7 +110,7 @@ export const sumProblems = (tree: DtcgTree): string[] =>
     const name = token.path.join('.');
 
     try {
-      const wanted = sumPx(tree, parts);
+      const wanted = sumPx(tree, parts, [name]);
       const have = token.$value as { value: number };
 
       return have.value === wanted

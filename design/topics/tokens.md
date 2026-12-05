@@ -47,7 +47,7 @@ The property sets the spacing role:
 
 The suffix names the step: `2xs` (4px) to `5xl` (64px).
 
-If no name fits, make the size a [local value](#the-size-check). Only a `layout` token can hold a size of one use. A spacing token is a token of `size`, `layout`, `focus` or `motion` whose last key ends in a spacing word (`lib/design/spacing.mts`). It refers to a token or holds a sum, or it is a 1px nudge. A typed px `size` or `layout` token follows [Exceptions](#exceptions).
+If no name fits, make the size a [local value](#the-size-check). A `size` or `layout` token can hold a size of one use. Use the family with room. A spacing token is a token of `size`, `layout`, `focus` or `motion` whose last key ends in a spacing word (`lib/design/spacing.mts`). It refers to a token or holds a sum, or it is a 1px nudge. A typed px `size` or `layout` token follows [Exceptions](#exceptions).
 
 ## Units
 
@@ -91,6 +91,7 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
   - `scripts/design-system.mts`
   - `lib/design/states.mts`
 - `scripts/workflows-diagram.mts`
+- `scripts/sizes.mts`
 - **Tool settings that skip the generated file.**
   - `eslint.config.mjs`
   - `knip.ts`
@@ -99,10 +100,11 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 
 - `literals.test.ts` fails on a colour or shadow literal, or a bad local value.
 - `sizes.test.ts` fails on a size that equals a token or is off the tokens.
+- `map-sizes` fails a literal size in `features/map/`.
 
 ## The size check
 
-`lib/design/sizes.mts` reads each size in each `.module.css` file and `app/globals.css`. It also reads each `style` literal and each JSX size prop and timer delay of a `.tsx` file outside tests. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`.
+`lib/design/sizes.mts` reads each size in each `.module.css` file and `app/globals.css`. It also reads each `style` literal and each JSX size prop and timer delay of a `.tsx` file outside tests. In a `.ts` file outside tests it reads timer delays only. `font` counts as weight, size and `/line`. A size is a length, a duration, a z-index, an opacity, a font weight or a `stroke-width`.
 
 A size passes in these cases:
 
@@ -119,19 +121,21 @@ A CSS or `style` size that equals a token fails, and the message names each such
 
 A JSX size prop is `size`, `iconSize`, `width`, `height` or `widths`, on a component or an outer `<svg>`. It fails on a number, or on a `const` of numbers that it reads.
 
-A local value is a custom property with `/* local: <reason> */`. `npm run sizes` prints each local value. The Design System needs numeric `@dsCard` sizes.
+A local value is a custom property with `/* local: <reason> */`. `npm run sizes` lists every exception: local values, typed tokens with a reason and board marks. The Design System needs numeric `@dsCard` sizes.
 
 ## Exceptions
 
+**Justify or move.** A value with no reason that holds in review moves to a scale, even if a design changes.
+
 A reason passes its own properties and form. A reader outside them fails, also through a custom property. `left` and `top` hold only a point.
 
-| Reason    | Passes                                                                                                     | Typed token  |
-| --------- | ---------------------------------------------------------------------------------------------------------- | ------------ |
-| `shape`   | width, height, `min-*`, `max-*`, radius, border width, grid tracks: px on the 4px grid; em in any property | "A shape:"   |
-| `nudge`   | 1px in any property                                                                                        | "A nudge:"   |
-| `drawing` | as `shape`, any value; `stroke-width`, `letter-spacing`, font size, `--point-x`, `--point-y`               | "A drawing:" |
-| `frame`   | width, height, `min-height` of a board frame, px on the grid. Never in app code.                           | none         |
-| `floor`   | a token only                                                                                               | "A floor:"   |
+| Reason    | Passes                                                                                                                           | Typed token  |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `shape`   | width, height, `min-*`, `max-*`, radius, border width, grid tracks: px on the 4px grid; `1em` in any property, other em in these | "A shape:"   |
+| `nudge`   | 1px in any property                                                                                                              | "A nudge:"   |
+| `drawing` | as `shape`, any value; `stroke-width`, `letter-spacing`, font size, `--point-x`, `--point-y`                                     | "A drawing:" |
+| `frame`   | width, height, `min-height` of a board frame, px on the grid. Never in app code.                                                 | none         |
+| `floor`   | a token only                                                                                                                     | "A floor:"   |
 
 ## Boards
 

@@ -1,8 +1,73 @@
 import { describe, expect, it } from 'vitest';
 
-import { localProblems, localValues } from '@ks/lib/design/local.mts';
+import {
+  foreignLocalReads,
+  localProblems,
+  localValues,
+} from '@ks/lib/design/local.mts';
 
 const lines = (...rows: string[]) => `.a {\n${rows.join('\n')}\n}\n`;
+
+// NFR-05
+describe('foreignLocalReads', () => {
+  const owner = {
+    css: lines('  --box-height: 28px; /* local: shape */'),
+    file: 'A.module.css',
+  };
+
+  it('fails a read of a local value that another file sets', () => {
+    expect(
+      foreignLocalReads([
+        owner,
+        {
+          css: lines('  gap: 1px;', '  height: var(--box-height);'),
+          file: 'B.module.css',
+        },
+      ])
+    ).toEqual([
+      'B.module.css:3: var(--box-height) reads a local value of A.module.css: set --box-height here or use a token',
+    ]);
+  });
+
+  it('reads a value that starts on a later line of a multi-line declaration', () => {
+    expect(
+      foreignLocalReads([
+        owner,
+        {
+          css: lines('  margin:', '    1px', '    var(--box-height);'),
+          file: 'B.module.css',
+        },
+      ])
+    ).toEqual([
+      'B.module.css:4: var(--box-height) reads a local value of A.module.css: set --box-height here or use a token',
+    ]);
+  });
+
+  it('passes a file that sets the name itself, and the file that owns it', () => {
+    expect(
+      foreignLocalReads([
+        owner,
+        {
+          css: lines('  --box-height: 28px;', '  height: var(--box-height);'),
+          file: 'B.module.css',
+        },
+        {
+          css: lines('  height: var(--box-height);'),
+          file: 'A.module.css',
+        },
+      ])
+    ).toEqual([]);
+  });
+
+  it('passes a read of a name that no file holds as a local value', () => {
+    expect(
+      foreignLocalReads([
+        owner,
+        { css: lines('  gap: var(--space-8);'), file: 'B.module.css' },
+      ])
+    ).toEqual([]);
+  });
+});
 
 describe('localValues', () => {
   it.each(['shape', 'nudge', 'drawing'])('reads the reason %s', reason => {
@@ -228,6 +293,20 @@ describe('localProblems', () => {
         lines('  --a: 1em; /* local: shape */', '  padding-block: var(--a);')
       )
     ).toEqual([]);
+  });
+
+  // NFR-05
+  it('fails an em local value other than 1em that a spacing property reads', () => {
+    expect(
+      localProblems(
+        lines('  --x: 0.5em; /* local: shape */', '  padding: var(--x);')
+      )
+    ).toEqual([
+      {
+        line: 2,
+        text: 'The local value --x is a spacing value: use a space token',
+      },
+    ]);
   });
 
   it('passes a local value that no property reads', () => {

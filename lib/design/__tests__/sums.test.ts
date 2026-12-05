@@ -113,6 +113,28 @@ describe('sum tokens', () => {
     expect(() => withSums(broken)).toThrow('space.inset.nope');
   });
 
+  it('names the path of a sum that reaches itself', () => {
+    const cycle = tree();
+
+    (cycle.size as DtcgTree).a = sum(px(1), [{ token: '{size.b}' }]);
+    (cycle.size as DtcgTree).b = sum(px(1), [{ token: '{size.a}' }]);
+
+    expect(() => withSums(cycle)).toThrow(
+      'Token sum cycle: size.a → size.b → size.a'
+    );
+    expect(sumProblems(cycle)).toContain(
+      'size.a: Token sum cycle: size.a → size.b → size.a'
+    );
+  });
+
+  it('names a sum that holds itself', () => {
+    const cycle = tree();
+
+    (cycle.size as DtcgTree).a = sum(px(1), [{ token: '{size.a}' }]);
+
+    expect(() => withSums(cycle)).toThrow('Token sum cycle: size.a → size.a');
+  });
+
   it('names a part whose path leaves the token file at a missing group', () => {
     const broken = tree();
 

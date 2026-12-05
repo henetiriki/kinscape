@@ -1664,17 +1664,13 @@ describe('exportSnapshots', () => {
     styles,
   });
   const render = vi.fn(async (html: string) => drawn(html));
-  const log = vi.fn();
 
   it('writes each snapshot, formatted with the root Prettier config', async () => {
     setup();
 
     const icon = pathToFileURL(resolve(root, 'app/icon0.svg')).href;
 
-    expect(await exportSnapshots(root, [], { log, render })).toEqual([
-      'a',
-      'b',
-    ]);
+    expect(await exportSnapshots(root, [], { render })).toEqual(['a', 'b']);
     expect(render).toHaveBeenCalledWith(
       `<img src="${icon}"><p style="color: #18211b">A</p>`,
       snapshots[0],
@@ -1694,7 +1690,7 @@ describe('exportSnapshots', () => {
     setup();
     put('design/source/b.html', await expected('<a href="a.html">A</a>'));
 
-    expect(await exportSnapshots(root, [], { log, render })).toEqual(['a']);
+    expect(await exportSnapshots(root, [], { render })).toEqual(['a']);
   });
 
   it('exports only the named snapshots', async () => {
@@ -1702,24 +1698,22 @@ describe('exportSnapshots', () => {
 
     const only = vi.fn(async (html: string) => drawn(html));
 
-    expect(await exportSnapshots(root, ['b'], { log, render: only })).toEqual([
-      'b',
-    ]);
+    expect(await exportSnapshots(root, ['b'], { render: only })).toEqual(['b']);
     expect(only).toHaveBeenCalledOnce();
   });
 
   it('rejects a name with no snapshot', async () => {
     setup();
 
-    await expect(
-      exportSnapshots(root, ['c', 'a'], { log, render })
-    ).rejects.toThrow('No snapshot named: c');
+    await expect(exportSnapshots(root, ['c', 'a'], { render })).rejects.toThrow(
+      'No snapshot named: c'
+    );
   });
 
   it('writes nothing and names the board and colour when a colour is not a token', async () => {
     setup('<p style="color: #123456">A</p>');
 
-    await expect(exportSnapshots(root, [], { log, render })).rejects.toThrow(
+    await expect(exportSnapshots(root, [], { render })).rejects.toThrow(
       'A.dc.html → a.html: #123456 is not in design/kinscape.tokens.json'
     );
     expect(existsSync(join(root, 'design/source'))).toBe(false);
@@ -1734,7 +1728,6 @@ describe('exportSnapshots', () => {
 
       await expect(
         exportSnapshots(root, [], {
-          log,
           render: styled([{ style: 'padding: 13px', tag: 'div' }]),
         })
       ).rejects.toThrow(
@@ -1758,27 +1751,24 @@ describe('exportSnapshots', () => {
       );
 
       const error = await exportSnapshots(root, [], {
-        log,
         render: styled([{ style: 'gap: 6px', tag: 'div' }]),
       }).catch((caught: Error) => caught.message);
 
       expect(String(error).match(/gap 6px/g)).toHaveLength(1);
     });
 
-    it('logs each data-own element once, with its board and reason', async () => {
+    it('logs no data-own line', async () => {
       setup();
 
       const own = styled([
         { own: 'frame', style: 'width: 1440px', tag: 'div' },
-        { own: 'frame', style: { width: 1440 }, tag: 'div' },
       ]);
-      const lines = vi.fn();
+      const logged = vi.spyOn(console, 'log').mockImplementation(() => {});
 
-      await exportSnapshots(root, ['a'], { log: lines, render: own });
+      await exportSnapshots(root, ['a'], { render: own });
 
-      expect(lines.mock.calls).toEqual([
-        ['A.dc.html: div style="width: 1440px": data-own="frame"'],
-      ]);
+      expect(logged).not.toHaveBeenCalled();
+      logged.mockRestore();
     });
 
     // NFR-05, NFR-06
@@ -1786,7 +1776,6 @@ describe('exportSnapshots', () => {
       setup();
 
       const error = await exportSnapshots(root, ['a'], {
-        log,
         render: styled([
           { style: 'width: calc(100% - var(--a) - 37px)', tag: 'div' },
         ]),
@@ -1800,7 +1789,6 @@ describe('exportSnapshots', () => {
 
       expect(
         await exportSnapshots(root, ['a'], {
-          log,
           render: styled([
             { style: 'padding: var(--space-inset-m)', tag: 'p' },
           ]),
@@ -1830,7 +1818,7 @@ describe('exportSnapshots', () => {
       const seen = vi.fn(async (html: string) => drawn(html));
 
       clipped(clip);
-      await exportSnapshots(root, ['a'], { log, render: seen });
+      await exportSnapshots(root, ['a'], { render: seen });
 
       expect(seen).toHaveBeenCalledWith(
         expect.any(String),
@@ -1842,9 +1830,7 @@ describe('exportSnapshots', () => {
     it('is the same as no clip when it covers the viewport', async () => {
       clipped({ ...DESKTOP, x: 0, y: 0 });
 
-      expect(await exportSnapshots(root, ['a'], { log, render })).toEqual([
-        'a',
-      ]);
+      expect(await exportSnapshots(root, ['a'], { render })).toEqual(['a']);
     });
 
     it.each([
@@ -1862,7 +1848,7 @@ describe('exportSnapshots', () => {
         clipped(clip);
 
         await expect(
-          exportSnapshots(root, [], { log, render: only })
+          exportSnapshots(root, [], { render: only })
         ).rejects.toThrow('a: the clip is not inside the viewport');
         expect(only).not.toHaveBeenCalled();
         expect(existsSync(join(root, 'design/source'))).toBe(false);
@@ -1872,9 +1858,7 @@ describe('exportSnapshots', () => {
     it('is not read for a snapshot that is not named', async () => {
       clipped({ height: 0, width: 0, x: 0, y: 0 });
 
-      expect(await exportSnapshots(root, ['b'], { log, render })).toEqual([
-        'b',
-      ]);
+      expect(await exportSnapshots(root, ['b'], { render })).toEqual(['b']);
     });
   });
 
@@ -1894,7 +1878,6 @@ describe('exportSnapshots', () => {
     const url = (path: string) => pathToFileURL(resolve(root, path)).href;
 
     await exportSnapshots(root, ['a'], {
-      log,
       render: async html => {
         seen(html);
 

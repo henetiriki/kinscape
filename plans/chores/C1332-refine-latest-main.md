@@ -1,7 +1,7 @@
 # Plan: C1332: /refine reads latest main before the first question, and offers a status after a draft Spec's refine
 
 - **Spec:** #1332
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

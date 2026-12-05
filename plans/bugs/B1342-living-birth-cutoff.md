@@ -41,7 +41,7 @@ M2.8 (#533) set the rule "A Person is living unless a death date is recorded or 
 - **A.** Add the birth test. #533 states the old rule until the build rewords it.
 - **B.** Keep the M2.8 rule. The Bug stays open.
 
-**Answer: A** (Tech lead). The Intent #1336 lists this Bug, and RQ.5 (#1339) writes the 110-year rule.
+**Answer: A** (Tech lead, in a `fix-review-local` session on 2026-12-05). The Intent #1336 lists this Bug, and RQ.5 (#1339) writes the 110-year rule.
 
 ## Alternatives considered
 

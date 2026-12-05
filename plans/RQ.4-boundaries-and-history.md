@@ -6,7 +6,7 @@
 
 ## Approach
 
-The Spec gives the final text, word for word. The build copies it and words nothing itself. It changes no code.
+The Spec gives the final text, word for word. The build copies it and writes no text of its own. It changes no code.
 
 - Read the text from the issue body with `gh issue view 1338 --json body --jq .body`.
 - Copy each entry of **New row text** into its row with Edit. Keep each ID cell, each `<a id>` anchor and each Priority cell.
@@ -46,7 +46,7 @@ The Spec gives the final text, word for word. The build copies it and words noth
 
 - **Prettier realigns whole tables.** The longer cells widen the Key concepts, MAP, BND and glossary tables. The diff can reach about 250 lines. This is under the `CAP` of 660 in `scripts/pr-checks.mts`. Acceptance check 3 allows new column widths.
 - **A copy error in a date or a link.** Step 5 of the Order of work finds each sentence and cell that differs from the Spec.
-- **BND-07 and the validator differ until #1343 merges.** The new BND-07 lets a Polity end and come back. `checkContiguous` in `scripts/validate-boundaries.mts` still fails a gap. No file in `data/` has a gap yet, so `npm run validate:boundaries` still passes.
+- **BND-07 and the validator differ until #1343 merges.** The new BND-07 lets a Polity end and return later. `checkContiguous` in `scripts/validate-boundaries.mts` still fails a gap. No file in `data/` has a gap yet, so `npm run validate:boundaries` still passes.
 - **The glossary word budget.** `scripts/word-count.mts` gives `docs/glossary.md` 1,200 words. The two cells add about 7 words. `docs/requirements.md` has no budget.
 - **Broken links.** The new text links `#bnd-01`, `#bnd-03`, `#bnd-04` and `#bnd-05`. Each anchor exists. `scripts/__tests__/requirement-links.test.ts` fails on a missing anchor.
 
@@ -66,4 +66,4 @@ The Spec's _Out of scope / carried forward_ list holds each item. RQ.5 (#1339) e
 
 ## Deviations
 
-- `git grep polity-timeline` finds only this plan file. No other file names the image. Acceptance check 2 holds for each file except this plan.
+- Big: `git grep polity-timeline` finds five lines of this plan file, so acceptance check 2 ("finds nothing") fails. The plan must name the image to describe its deletion. No other file names the image. The tech lead or the PO can accept the plan file as the exception, or change the check in #1338.

@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
+import { z } from 'zod';
 
 import type { Changed, Gh, PrChecksDeps } from '#ks/scripts/types.ts';
 
@@ -7,7 +8,7 @@ import { ghList } from '#ks/scripts/gh-list.mts';
 import { tablePaths, tableRows } from '#ks/scripts/hand-back.mts';
 import { TYPES, withoutComments } from '#ks/scripts/issue-status.mts';
 
-// Runs on a pull request (ci-pr-checks.yml): four rules that the PR template and .claude/rules/topics/pull-requests.md
+// Runs on a pull request (ci-pr-checks.yml): five rules that the PR template and .claude/rules/topics/pull-requests.md
 // state in prose. Each problem is one line in the job summary and in the log; the exit code is 1
 // if a check fails. A failed API call fails the check that needs it and the others still run.
 // The PR call is the exception: each check needs the body, the labels or the branch.
@@ -59,6 +60,7 @@ const UNCOUNTED = [
   /^design\/source\//,
   /^design\/[^/]*\.jpg$/,
   /^design\/cards\//,
+  /^eslint-suppressions\.json$/,
 ];
 
 const paths = ({ filename, previous_filename }: Changed): string[] =>
@@ -101,6 +103,23 @@ const needing =
 
     return 'error' in read ? [read.error] : check(ctx, read.value);
   };
+
+// The files call is a diff from the merge base, so the base copy of a file is the one there.
+// The tip of the base branch also holds what the base branch changed after the branch point.
+const baseOf = (
+  check: string,
+  gh: Gh,
+  repo: string,
+  view: View
+): { error: string } | { value: string } =>
+  attempt(check, 'finding the merge base', () =>
+    gh([
+      'api',
+      '--jq',
+      '.merge_base_commit.sha',
+      `repos/${repo}/compare/${view.baseRefOid}...${view.headRefOid}?per_page=1`,
+    ]).trim()
+  );
 
 const closes = ({ gh, view }: Ctx): string[] => {
   const numbers = new Set(
@@ -201,16 +220,7 @@ const newDependencies = (
     return [];
   }
 
-  // The files call is a diff from the merge base, so the base package.json is the one there.
-  // The tip of the base branch also holds what the base branch changed after the branch point.
-  const mergeBase = attempt('New dependencies', 'finding the merge base', () =>
-    gh([
-      'api',
-      '--jq',
-      '.merge_base_commit.sha',
-      `repos/${repo}/compare/${view.baseRefOid}...${view.headRefOid}?per_page=1`,
-    ]).trim()
-  );
+  const mergeBase = baseOf('New dependencies', gh, repo, view);
 
   if ('error' in mergeBase) {
     return [mergeBase.error];
@@ -293,11 +303,72 @@ const size = ({ view }: Ctx, files: Changed[]): string[] => {
       ];
 };
 
+const SUPPRESSIONS = 'eslint-suppressions.json';
+
+const book = z.record(
+  z.string(),
+  z.record(z.string(), z.object({ count: z.number() }))
+);
+
+type Book = z.output<typeof book>;
+
+// A missing file is an empty book: a new file counts from zero, and a deleted file passes.
+const readBook = (gh: Gh, repo: string, ref: string): Book => {
+  try {
+    return book.parse(JSON.parse(raw(gh, repo, SUPPRESSIONS, ref)));
+  } catch (error) {
+    if ((error as Error).message.includes('HTTP 404')) {
+      return {};
+    }
+
+    throw error;
+  }
+};
+
+const suppressions = ({ gh, repo, view }: Ctx, files: Changed[]): string[] => {
+  if (!files.some(file => paths(file).includes(SUPPRESSIONS))) {
+    return [];
+  }
+
+  const mergeBase = baseOf('Suppressions', gh, repo, view);
+
+  if ('error' in mergeBase) {
+    return [mergeBase.error];
+  }
+
+  const found = attempt('Suppressions', `reading ${SUPPRESSIONS}`, () => ({
+    base: readBook(gh, repo, mergeBase.value),
+    head: readBook(gh, repo, view.headRefOid),
+  }));
+
+  if ('error' in found) {
+    return [found.error];
+  }
+
+  const { base, head } = found.value;
+
+  return Object.entries(head).flatMap(([file, rules]) =>
+    Object.entries(rules)
+      .map(([rule, { count }]) => ({
+        count,
+        file,
+        previous: base[file]?.[rule]?.count ?? 0,
+        rule,
+      }))
+      .filter(({ count, previous }) => count > previous)
+      .map(
+        ({ count, file: name, previous, rule }) =>
+          `Suppressions: \`${name}\` has ${rule} ${count} times, up from ${previous}. Fix the new error, or give it an \`eslint-disable\` comment with its reason.`
+      )
+  );
+};
+
 const CHECKS: [string, Check][] = [
   ['Closes', closes],
   ['Edited tests', needing('Edited tests', editedTests)],
   ['New dependencies', needing('New dependencies', newDependencies)],
   ['Size', needing('Size', size)],
+  ['Suppressions', needing('Suppressions', suppressions)],
 ];
 
 // `from` is the index in CHECKS of the first skipped check. If the files cannot be read, the

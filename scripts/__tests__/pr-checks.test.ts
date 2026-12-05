@@ -20,11 +20,13 @@ type File = {
 
 type World = {
   basePackage?: string;
+  baseSuppressions?: null | string;
   body?: string;
   branch?: string;
   failing?: string[];
   files?: File[];
   headPackage?: string;
+  headSuppressions?: null | string;
   issue?: { issueType: { name: string } | null; state: string };
   labels?: string[];
   plans?: Record<string, string>;
@@ -113,6 +115,20 @@ const setup = (world: World = {}) => {
           : (world.headPackage ?? pkg({}));
     }
 
+    if (name === 'eslint-suppressions.json') {
+      fail(ref === MERGE ? 'baseSup' : 'headSup');
+
+      // A null copy is a file that does not exist at that commit.
+      const text =
+        ref === MERGE ? world.baseSuppressions : world.headSuppressions;
+
+      if (text === null) {
+        throw new Error('gh: Not Found (HTTP 404)');
+      }
+
+      return text ?? '{}';
+    }
+
     fail('plan');
 
     return world.plans?.[decodeURIComponent(name)] ?? '';
@@ -161,7 +177,12 @@ describe('usage', () => {
     expect(code).toBe(1);
     expect(lines).toContain('Closes: pass.');
 
-    for (const name of ['Edited tests', 'New dependencies', 'Size']) {
+    for (const name of [
+      'Edited tests',
+      'New dependencies',
+      'Size',
+      'Suppressions',
+    ]) {
       expect(lines).toContain(
         `- ${name}: reading the files failed: files down`
       );
@@ -469,6 +490,7 @@ describe('Size', () => {
       'design/source/a.html',
       'design/home.jpg',
       'design/cards/a.html',
+      'eslint-suppressions.json',
     ];
 
     expect(
@@ -480,12 +502,150 @@ describe('Size', () => {
   });
 });
 
+describe('Suppressions', () => {
+  const changed: File[] = [
+    { filename: 'eslint-suppressions.json', status: 'modified' },
+  ];
+  const book = (entries: Record<string, Record<string, number>>): string =>
+    JSON.stringify(
+      Object.fromEntries(
+        Object.entries(entries).map(([file, rules]) => [
+          file,
+          Object.fromEntries(
+            Object.entries(rules).map(([rule, count]) => [rule, { count }])
+          ),
+        ])
+      )
+    );
+  const rule = 'sonarjs/no-nested-conditional';
+  const fix =
+    'Fix the new error, or give it an `eslint-disable` comment with its reason.';
+
+  it('passes when the diff does not change the file', () => {
+    expect(check().lines).toContain('Suppressions: pass.');
+  });
+
+  it('passes an equal count, a lower count and a removed entry', () => {
+    const base = book({ 'a.ts': { [rule]: 2 }, 'b.ts': { [rule]: 1 } });
+
+    for (const head of [
+      book({ 'a.ts': { [rule]: 2 }, 'b.ts': { [rule]: 1 } }),
+      book({ 'a.ts': { [rule]: 1 } }),
+    ]) {
+      const { code, lines } = check({
+        baseSuppressions: base,
+        files: changed,
+        headSuppressions: head,
+      });
+
+      expect(code).toBe(0);
+      expect(lines).toContain('Suppressions: pass.');
+    }
+  });
+
+  it('passes a deleted file', () => {
+    expect(
+      check({
+        baseSuppressions: book({ 'a.ts': { [rule]: 2 } }),
+        files: changed,
+        headSuppressions: null,
+      }).code
+    ).toBe(0);
+  });
+
+  it('fails a new file', () => {
+    expect(
+      check({
+        baseSuppressions: '{}',
+        files: changed,
+        headSuppressions: book({ 'a.ts': { [rule]: 1 } }),
+      }).lines
+    ).toContain(
+      `- Suppressions: \`a.ts\` has ${rule} 1 times, up from 0. ${fix}`
+    );
+  });
+
+  it('fails a new file when the base has no suppressions file', () => {
+    expect(
+      check({
+        baseSuppressions: null,
+        files: changed,
+        headSuppressions: book({ 'a.ts': { [rule]: 3 } }),
+      }).code
+    ).toBe(1);
+  });
+
+  it('fails a new rule and a higher count', () => {
+    const base = book({ 'a.ts': { [rule]: 1 } });
+    const other = 'sonarjs/cognitive-complexity';
+
+    expect(
+      check({
+        baseSuppressions: base,
+        files: changed,
+        headSuppressions: book({ 'a.ts': { [other]: 1, [rule]: 1 } }),
+      }).lines
+    ).toContain(
+      `- Suppressions: \`a.ts\` has ${other} 1 times, up from 0. ${fix}`
+    );
+    expect(
+      check({
+        baseSuppressions: base,
+        files: changed,
+        headSuppressions: book({ 'a.ts': { [rule]: 2 } }),
+      }).lines
+    ).toContain(
+      `- Suppressions: \`a.ts\` has ${rule} 2 times, up from 1. ${fix}`
+    );
+  });
+
+  it('compares a rename as a new file', () => {
+    const files = [
+      {
+        filename: 'eslint-suppressions.json',
+        previous_filename: 'old.json',
+        status: 'renamed',
+      },
+    ];
+
+    expect(
+      check({
+        baseSuppressions: '{}',
+        files,
+        headSuppressions: book({ 'a.ts': { [rule]: 1 } }),
+      }).code
+    ).toBe(1);
+  });
+
+  it('fails when a copy does not parse', () => {
+    for (const bad of ['not json', '{"a.ts":{"r":{"count":"x"}}}']) {
+      expect(check({ baseSuppressions: bad, files: changed }).lines).toContain(
+        '- Suppressions: reading eslint-suppressions.json failed:'
+      );
+      expect(check({ files: changed, headSuppressions: bad }).lines).toContain(
+        '- Suppressions: reading eslint-suppressions.json failed:'
+      );
+    }
+  });
+
+  it('fails with the reason when a call fails', () => {
+    for (const failing of ['baseSup', 'headSup']) {
+      expect(check({ failing: [failing], files: changed }).lines).toContain(
+        `- Suppressions: reading eslint-suppressions.json failed: ${failing} down`
+      );
+    }
+    expect(check({ failing: ['merge'], files: changed }).lines).toContain(
+      '- Suppressions: finding the merge base failed: merge down'
+    );
+  });
+});
+
 describe('skips', () => {
   const bad: File[] = [
     { additions: 900, filename: 'lib/__tests__/a.test.ts', status: 'modified' },
   ];
 
-  it('skips all four checks on three head branches', () => {
+  it('skips all five checks on three head branches', () => {
     for (const branch of [
       'bot/update-action-pins',
       'revert-12-x',
@@ -511,7 +671,7 @@ describe('skips', () => {
     expect(check({ branch: 'revert', files: bad }).code).toBe(1);
   });
 
-  it('skips checks 2 to 4 for a diff of only plans', () => {
+  it('skips checks 2 to 5 for a diff of only plans', () => {
     const files: File[] = [
       { additions: 900, filename: PLAN_PATH },
       { filename: 'plans/b.md', previous_filename: 'plans/a.md' },

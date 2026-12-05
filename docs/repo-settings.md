@@ -45,13 +45,14 @@ GitHub settings live outside git, so we keep them **as code** instead:
 
 `scripts/check-github.sh` lists the names (`expected_secrets`, `expected_variables`). It fails on a missing or extra name. It reads names only, never a value.
 
-| Names                                                                | Set by                 | Read by                                                           |
-| -------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------------- |
-| Variables `KINSCAPE_BOT_LOGIN`, `KINSCAPE_BOT_ID`                    | `setup-github.sh`      | Workflows and the `run-claude` action, for the bot's login and id |
-| Variable `KINSCAPE_TEAM_LOGINS`                                      | `setup-github.sh`      | The `run-claude` action: whose comments the agents read           |
-| Variable `KINSCAPE_INTERACTION_LIMIT_EXPIRES`                        | `setup-github.sh`      | `backlog-interaction-limit.yml`, to open a Chore 30 days before   |
-| Variable `KINSCAPE_APP_CLIENT_ID`, secret `KINSCAPE_APP_PRIVATE_KEY` | The tech lead, by hand | Each job that acts as the bot                                     |
-| Secret `CLAUDE_CODE_OAUTH_TOKEN`                                     | The tech lead, by hand | The Claude workflows, for the model                               |
+| Names                                                                | Set by                 | Read by                                                                                                                                           |
+| -------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variables `KINSCAPE_BOT_LOGIN`, `KINSCAPE_BOT_ID`                    | `setup-github.sh`      | Workflows and the `run-claude` action, for the bot's login and id                                                                                 |
+| Variable `KINSCAPE_TEAM_LOGINS`                                      | `setup-github.sh`      | The `run-claude` action: whose comments the agents read                                                                                           |
+| Variable `KINSCAPE_INTERACTION_LIMIT_EXPIRES`                        | `setup-github.sh`      | `backlog-interaction-limit.yml`, to open a Chore 30 days before                                                                                   |
+| Variable `KINSCAPE_APPROVERS`                                        | The tech lead, by hand | `claude-build.yml`, `claude-respond.yml`, `agent-approve.mts`: logins that approve a plan PR as the owner does. Format `login1,login2`, no spaces |
+| Variable `KINSCAPE_APP_CLIENT_ID`, secret `KINSCAPE_APP_PRIVATE_KEY` | The tech lead, by hand | Each job that acts as the bot                                                                                                                     |
+| Secret `CLAUDE_CODE_OAUTH_TOKEN`                                     | The tech lead, by hand | The Claude workflows, for the model                                                                                                               |
 
 Codecov needs no secret: `ci.yml`'s `coverage` job uploads with its own OIDC token.
 

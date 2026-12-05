@@ -6,10 +6,11 @@ import type { Gh } from '#ks/scripts/types.ts';
 import { approve } from '#ks/scripts/approve-plan.mts';
 import { isHandBack, LABEL, tablePaths } from '#ks/scripts/hand-back.mts';
 
-// Records a plan's approval before any model runs (see claude-build.yml). The owner approved a draft
-// plan PR; this reads the answers to its `## Decisions` from the owner's reviews and PR comments
+// Records a plan's approval before any model runs (see claude-build.yml). An approver (the owner, or a
+// login in `KINSCAPE_APPROVERS`) approved a draft plan PR; this reads the answers to its `## Decisions`
+// from the approvers' reviews and PR comments
 // (`D1: B`, `D1=B`, `D2: other, <text>`; the later of two answers wins), writes them and
-// `Status: approved` into the plan, and commits `plan(<id>): approved by @<owner>` to the PR branch.
+// `Status: approved` into the plan, and commits `plan(<id>): approved by @<approver>` to the PR branch.
 //   open decision: comment which, commit nothing, `go=false`
 //   plan already approved: change nothing, `go=true`
 // A `hand-back` PR (.claude/rules/topics/scope.md#hand-back) whose plan table has a row that is not a hand-back
@@ -20,7 +21,8 @@ import { isHandBack, LABEL, tablePaths } from '#ks/scripts/hand-back.mts';
 // `hand-back` PR on `go=false`, a `status: blocked` issue and one already on its target; a failed
 // move is logged and changes neither `go` nor the exit code.
 // Usage: node scripts/agent-approve.mts <PR number>, with GH_REPO, APPROVER (the review's author)
-// and COMMIT (the commit the review approved) set. An https RUN_URL, if set, is linked at the end of
+// and COMMIT (the commit the review approved) set. APPROVERS, if set, is `KINSCAPE_APPROVERS`:
+// `login1,login2`, no spaces. An https RUN_URL, if set, is linked at the end of
 // a stop comment.
 // It writes `go=true` or `go=false` to $GITHUB_OUTPUT, and on `go=true` `head=<sha>`: the commit it
 // made, or the PR head when the plan was already approved. The build checks out that commit and no
@@ -31,10 +33,12 @@ import { isHandBack, LABEL, tablePaths } from '#ks/scripts/hand-back.mts';
 // The commit goes through the Contents API with the plan's blob sha, so the PR head is never
 // checked out and a plan that changed meanwhile is refused. A failed `gh` call is logged,
 // `go=false` is written and the exit code is 1.
-// Only text from an author_association of OWNER counts; everything else on the PR is ignored.
+// Only text from an OWNER, or from a MEMBER or COLLABORATOR listed in APPROVERS, counts; everything
+// else on the PR is ignored.
 
 /** What every step of a run shares: the PR, the repository and the ways to talk to GitHub. */
 type Context = {
+  approvers: string;
   footer: string[];
   gh: Gh;
   raw: string;
@@ -43,6 +47,7 @@ type Context = {
 };
 
 type Item = {
+  author: { login: string };
   authorAssociation: string;
   body: string;
 };
@@ -88,9 +93,19 @@ const json = <T,>(gh: Gh, args: string[], input?: string): T =>
 
 const list = (ids: string[]): string => ids.join(', ');
 
-// The answers in the owner's text, oldest first so a later one replaces an earlier one, as the
+// Whether an approver wrote the text: the OWNER, or a MEMBER or COLLABORATOR whose login is a whole
+// item of `approvers` (`login1,login2`). Logins match in lower case, as GitHub reads them.
+export const counts = (
+  { author, authorAssociation }: Pick<Item, 'author' | 'authorAssociation'>,
+  approvers: string
+): boolean =>
+  authorAssociation === 'OWNER' ||
+  (['COLLABORATOR', 'MEMBER'].includes(authorAssociation) &&
+    approvers.toLowerCase().split(',').includes(author.login.toLowerCase()));
+
+// The answers in the approvers' text, oldest first so a later one replaces an earlier one, as the
 // arguments `approve` takes: `D1=B`, `D2=other: <text>`.
-const answersFrom = (pr: Pr): string[] => {
+const answersFrom = (pr: Pr, approvers: string): string[] => {
   const answers = new Map<string, string>();
 
   [
@@ -103,7 +118,7 @@ const answersFrom = (pr: Pr): string[] => {
       at: createdAt,
     })),
   ]
-    .filter(({ authorAssociation }) => authorAssociation === 'OWNER')
+    .filter(item => counts(item, approvers))
     .sort((a, b) => a.at.localeCompare(b.at))
     .flatMap(({ body }) => body.split(/\r?\n/))
     .forEach(line => {
@@ -315,7 +330,7 @@ const recordApproval = (context: Context, plan: Plan): number => {
   const decisions = new Set(
     [...text.matchAll(/^\*\*(D\d+) · /gm)].map(([, id]) => id)
   );
-  const answers = answersFrom(pr).filter(answer =>
+  const answers = answersFrom(pr, context.approvers).filter(answer =>
     decisions.has(answer.split('=')[0])
   );
   const result = approve(text, approver, answers, file);
@@ -429,7 +444,14 @@ export const run = (
 
   const runUrl = env.RUN_URL ?? '';
   const footer = RUN_URL.test(runUrl) ? ['', `[Run](${runUrl})`] : [];
-  const context: Context = { footer, gh, raw, repo, write };
+  const context: Context = {
+    approvers: env.APPROVERS ?? '',
+    footer,
+    gh,
+    raw,
+    repo,
+    write,
+  };
 
   try {
     return decide(context, approver, commit);

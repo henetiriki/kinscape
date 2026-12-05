@@ -161,7 +161,7 @@ check "Bot id variable is the login's" "$bot_id" "${real_id:-no id for '$bot_log
 # _Secrets and variables_ section of docs/repo-settings.md names this script; keep it in step.
 # An unreadable list gives "", which fails.
 expected_secrets="CLAUDE_CODE_OAUTH_TOKEN,KINSCAPE_APP_PRIVATE_KEY"
-expected_variables="KINSCAPE_APP_CLIENT_ID,KINSCAPE_BOT_ID,KINSCAPE_BOT_LOGIN,KINSCAPE_INTERACTION_LIMIT_EXPIRES,KINSCAPE_TEAM_LOGINS"
+expected_variables="KINSCAPE_APPROVERS,KINSCAPE_APP_CLIENT_ID,KINSCAPE_BOT_ID,KINSCAPE_BOT_LOGIN,KINSCAPE_INTERACTION_LIMIT_EXPIRES,KINSCAPE_TEAM_LOGINS"
 actual_secrets=$(g secret list --repo "$REPO" --json name --jq 'map(.name) | sort | join(",")')
 actual_variables=$(g variable list --repo "$REPO" --json name --jq 'map(.name) | sort | join(",")')
 check "Secrets (${actual_secrets:-unreadable})"     "$actual_secrets"   "$expected_secrets"

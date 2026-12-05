@@ -39,7 +39,12 @@ ${extra}
 Nothing here.
 `;
 
-type Item = { at: string; authorAssociation: string; body: string };
+type Item = {
+  at: string;
+  authorAssociation: string;
+  body: string;
+  login?: string;
+};
 
 type World = {
   closes?: { number: number; repo?: string }[];
@@ -102,8 +107,9 @@ describe('run', () => {
               },
             })
           ),
-          comments: comments.map(({ at, ...rest }) => ({
+          comments: comments.map(({ at, login = 'someone', ...rest }) => ({
             ...rest,
+            author: { login },
             createdAt: at,
           })),
           files: files.map(path => ({ path })),
@@ -111,8 +117,9 @@ describe('run', () => {
           headRefOid: HEAD,
           isDraft: draft,
           labels: prLabels.map(name => ({ name })),
-          reviews: reviews.map(({ at, ...rest }) => ({
+          reviews: reviews.map(({ at, login = 'someone', ...rest }) => ({
             ...rest,
+            author: { login },
             submittedAt: at,
           })),
         });
@@ -369,6 +376,60 @@ describe('run', () => {
       expect(put()).toEqual([]);
       expect(written).toEqual(['go=false']);
       expect(reply()).toContain('D1, D2');
+    });
+
+    describe('a login in APPROVERS', () => {
+      const env = { ...ENV, APPROVERS: 'other-lead,approver-bot' };
+      const answer = (
+        login: string,
+        authorAssociation = 'COLLABORATOR'
+      ): Item => ({
+        at: '2026-11-02T10:00:00Z',
+        authorAssociation,
+        body: 'D1: A\nD2: A',
+        login,
+      });
+
+      it('counts a listed login with the association COLLABORATOR or MEMBER', () => {
+        fakeGh({ reviews: [answer('approver-bot')] });
+
+        expect(run(['504'], env, gh, write)).toBe(0);
+        expect(written).toEqual(['go=true', `head=${MADE}`]);
+
+        fakeGh({ comments: [answer('Approver-Bot', 'MEMBER')] });
+
+        expect(run(['504'], env, gh, write)).toBe(0);
+        expect(written).toContain(`head=${MADE}`);
+      });
+
+      it.each([
+        [
+          'a login that only starts like a listed one',
+          'approver-bot2',
+          'COLLABORATOR',
+        ],
+        ['a login that is not listed', 'someone-else', 'COLLABORATOR'],
+        ['a listed login with the association NONE', 'approver-bot', 'NONE'],
+      ])('ignores %s', (_what, login, association) => {
+        fakeGh({ reviews: [answer(login, association)] });
+
+        expect(run(['504'], env, gh, write)).toBe(0);
+        expect(put()).toEqual([]);
+        expect(reply()).toContain('D1, D2');
+      });
+
+      it.each([undefined, '', ',,'])(
+        'counts only the owner when APPROVERS is %j',
+        approvers => {
+          fakeGh({ reviews: [answer('approver-bot')] });
+
+          expect(
+            run(['504'], { ...ENV, APPROVERS: approvers }, gh, write)
+          ).toBe(0);
+          expect(put()).toEqual([]);
+          expect(reply()).toContain('D1, D2');
+        }
+      );
     });
 
     it('comments on an answer that is not an option, and says to answer again', () => {

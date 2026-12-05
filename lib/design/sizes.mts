@@ -127,7 +127,7 @@ const AFTER = /^\s*\*\s*-?(?<factor>\d*\.\d+|\d+)(?![\w.%])/;
 /** A keyword that sets a weight. The wide keywords (`inherit`, `unset` and the rest) pass. */
 const WEIGHT_WORD = /(?<![\w-])(?:normal|bold|bolder|lighter)(?![\w-])/gi;
 
-/** Each size of a value that is not a pass form: `0`, a share, a number weight, a keyword weight, `100vw`, `* 1px`. */
+/** Each size of a value, and each keyword weight, that is not a pass form: `0`, a share, `100vw`, `* 1px`. */
 const lengthsIn = (property: string, value: string): Found[] => {
   const timed = TIMED.test(property);
   const text = withoutVars(value);
@@ -749,17 +749,24 @@ const pairsOf = (style: BoardStyle['style']): [string, string][] =>
         ];
       });
 
-/** The weight of a `font` shorthand is a pair of its own, so a typed or keyword weight fails on a board. */
-const weightOf = (value: string): [string, string][] =>
+/** The pieces of a `font` shorthand as pairs. `keep` picks the properties. */
+const piecePairs = (
+  value: string,
+  keep: (property: string) => boolean
+): [string, string][] =>
   fontPieces(value)
-    .filter(piece => piece.property === 'font-weight')
+    .filter(piece => keep(piece.property))
     .map(piece => [piece.property, piece.text]);
 
+/** The weight of a `font` shorthand is a pair of its own, so a typed or keyword weight fails on a board. */
 const notTokens = (label: string, pairs: [string, string][]): string[] =>
   pairs
     .flatMap(([property, value]): [string, string][] =>
       property === 'font'
-        ? [[property, value], ...weightOf(value)]
+        ? [
+            [property, value],
+            ...piecePairs(value, piece => piece === 'font-weight'),
+          ]
         : [[property, value]]
     )
     .flatMap(([property, value]) =>
@@ -778,12 +785,6 @@ const styleText = (style: BoardStyle['style']): string =>
     .join('; ')
     .slice(0, STYLE_WIDTH);
 
-/** A `font` shorthand as its size and its `/line`: a reason passes the size, not the line. */
-const fontPairs = (value: string): [string, string][] =>
-  fontPieces(value)
-    .filter(piece => piece.property !== 'font-weight')
-    .map(piece => [piece.property, piece.text]);
-
 /** The sizes of an element with a listed `data-own` that its reason does not pass. */
 const ownProblems = (
   label: string,
@@ -792,7 +793,10 @@ const ownProblems = (
 ): string[] =>
   pairs
     .flatMap(([property, value]) =>
-      property === 'font' ? fontPairs(value) : [[property, value]]
+      // A `font` shorthand gives its size and its `/line`: a reason passes the size, not the line.
+      property === 'font'
+        ? piecePairs(value, piece => piece !== 'font-weight')
+        : [[property, value]]
     )
     .flatMap(([property, value]) =>
       lengthsIn(property, value).flatMap(found => {

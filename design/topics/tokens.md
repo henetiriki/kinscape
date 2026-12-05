@@ -21,7 +21,7 @@ A value can refer to another with `{group.name}`.
 
 ## Scales
 
-The `scale` group holds the step groups `text`, `line`, `line-heading`, `space`, `radius`, `duration`, `length`, `shadow` and `weight`. `tracking` has three steps and no settings.
+The `scale` group holds the step groups `text`, `line`, `line-heading`, `space`, `radius`, `duration`, `length`, `shadow` and `weight`. `tracking` has no settings.
 The settings of a group are in `$extensions.kinscape`: `mode`, `unit` and these inputs:
 
 - **grid:** `grid`, `steps`. `weight` takes no `unit`.
@@ -31,9 +31,13 @@ The settings of a group are in `$extensions.kinscape`: `mode`, `unit` and these 
 
 Widths and heights over 92px take `length` steps.
 
-A shadow layer has `offsetX` 0. A ring has no offset and no blur, and its `spread` is a `shadow` step. Each other layer has `spread` 0, an offset that is a `shadow` step, and a blur `blur` steps above it. A `type.*.weight` refers to a `weight` step.
+A shadow layer has `offsetX` 0. A ring has no offset or blur, and its `spread` is a `shadow` step. Each other layer has `spread` 0, a `shadow` step offset and a blur `blur` steps above it.
 
-A `type.*.tracking` refers to a `tracking` step: `tight` for a Bricolage role at `text` 800 or above, `wide` for an uppercase role, else `none`. `design.test.ts` checks these rules.
+A `type.*.weight` refers to a `weight` step. A `type.*.tracking` refers to a `tracking` step:
+
+- `tight`: a Bricolage role at `text` 800 or above;
+- `wide`: an uppercase role;
+- `none`: each other role.
 
 A role takes a breakpoint step in `$extensions.kinscape.breakpoints.<name>`. `npm run tokens` writes a marked `@media` block.
 
@@ -105,6 +109,7 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 - `literals.test.ts` fails on a colour or shadow literal, or a bad local value.
 - `sizes.test.ts` fails on a size that equals a token or is off the tokens.
 - `map-sizes` fails a literal size in `features/map/`.
+- `design.test.ts` fails a shadow, weight or tracking off its [Scales](#scales) rule.
 
 ## The size check
 

@@ -345,6 +345,7 @@ describe('typeStepProblems', () => {
   });
 });
 
+// NFR-06
 describe('uppercaseRoles', () => {
   it('lists the roles whose class sets uppercase, as role names', () => {
     expect(
@@ -352,5 +353,13 @@ describe('uppercaseRoles', () => {
         '.body { color: red; }\n.monoTitle {\n  text-transform: uppercase;\n}\n/* .x { text-transform: uppercase; } */\n.none { text-transform: none; }'
       )
     ).toEqual(['mono-title']);
+  });
+
+  it('reads each selector of a shared rule, a compound selector and a rule in a media query', () => {
+    expect(
+      uppercaseRoles(
+        '.overline, .monoCaption { text-transform: uppercase; }\n.label[data-x] { text-transform: uppercase; }\n@media (width < 600px) { .eyebrow { text-transform: uppercase; } }\n:global(html) { text-transform: uppercase; }'
+      )
+    ).toEqual(['overline', 'mono-caption', 'label', 'eyebrow']);
   });
 });

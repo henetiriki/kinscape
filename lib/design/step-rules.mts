@@ -1,15 +1,28 @@
 /** The rules that tie a shadow, a type weight and a type tracking to a `scale` group (SC.17.2). */
 
-import type { DtcgTree, ScaleSettings } from '#ks/lib/design/types.ts';
+import type {
+  DtcgDimension,
+  DtcgShadowLayer,
+  DtcgTree,
+  ScaleSettings,
+} from '#ks/lib/design/types.ts';
 
 import { uncommented } from '#ks/lib/design/groups.mts';
 import { stepsOf } from '#ks/lib/design/scales.mts';
 
-type Length = { unit?: string; value?: number } | string | undefined;
+/** The lengths of a shadow layer, with the keys of `DtcgShadowLayer`. */
+type Layer = Partial<
+  Record<Exclude<keyof DtcgShadowLayer, 'color' | 'inset'>, Length>
+>;
+
+/** A layer length: a dimension, a `{reference}` or a missing length. */
+type Length = DtcgDimension | string | undefined;
+
+const LENGTH_KEYS: (keyof Layer)[] = ['offsetX', 'offsetY', 'blur', 'spread'];
 
 /** The layers of a shadow token: one layer or a list. */
-const layersOf = (value: unknown): Record<string, Length>[] =>
-  (Array.isArray(value) ? value : [value]) as Record<string, Length>[];
+const layersOf = (value: unknown): Layer[] =>
+  (Array.isArray(value) ? value : [value]) as Layer[];
 
 /** The px of a layer length, or `undefined` for a reference, another unit or a missing length. */
 const pxOf = (length: Length): number | undefined =>
@@ -27,13 +40,11 @@ const groupOf = (tree: DtcgTree, name: string): DtcgTree =>
 /** The problems of one shadow layer, as the shadow rule of `tokens.md` › Scales says. `where` names the token and the layer. */
 const layerProblems = (
   where: string,
-  layer: Record<string, Length>,
+  layer: Layer,
   steps: number[],
   blur: number
 ): string[] => {
-  const [x, y, b, spread] = ['offsetX', 'offsetY', 'blur', 'spread'].map(key =>
-    pxOf(layer[key])
-  );
+  const [x, y, b, spread] = LENGTH_KEYS.map(key => pxOf(layer[key]));
   const problems: string[] = [];
   const isStep = (px: number | undefined) =>
     px !== undefined && steps.includes(px);
@@ -156,14 +167,18 @@ export const typeStepProblems = (
     ];
   });
 
-/** The type roles whose class in a CSS module sets `text-transform: uppercase`. `monoTitle` is the role `mono-title`. */
+/**
+ * The type roles whose class in a CSS module sets `text-transform: uppercase`. `monoTitle` is the role `mono-title`.
+ * A rule can list more than one selector, and a selector can add to its class (`.overline[data-x]`): each selector gives its first class.
+ */
 export const uppercaseRoles = (css: string): string[] =>
-  [
-    ...uncommented(css).matchAll(
-      /\.(?<name>[A-Za-z][\w]*)\s*\{(?<body>[^}]*)\}/g
-    ),
-  ]
+  [...uncommented(css).matchAll(/(?<selectors>[^{}]+)\{(?<body>[^{}]*)\}/g)]
     .filter(({ groups }) => /text-transform\s*:\s*uppercase/.test(groups!.body))
-    .map(({ groups }) =>
-      groups!.name.replaceAll(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)
+    .flatMap(({ groups }) =>
+      groups!.selectors
+        .split(',')
+        .flatMap(selector => /\.([A-Za-z]\w*)/.exec(selector)?.[1] ?? [])
+    )
+    .map(name =>
+      name.replaceAll(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)
     );

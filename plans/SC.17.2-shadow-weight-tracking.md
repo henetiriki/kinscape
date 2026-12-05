@@ -49,7 +49,7 @@ The plan lists no board. Each board reads the shadows, weights and tracking thro
 | `scripts/__tests__/word-count.test.ts`                                                    | changed       | The `tokens.md` budget case expects 1020                                                                                                        |
 | `design/topics/foundations.md`                                                            | changed       | `:23` "700" (D10); `:34` 700 and −0.02em                                                                                                        |
 | `design/topics/components.md`                                                             | changed       | `:49` names no row width                                                                                                                        |
-| `docs/architecture.md`                                                                    | changed       | `lib/design/step-rules.mts` in the _Where_ cell of _Tokens are the one source_                                                                  |
+| `docs/architecture.md`                                                                    | changed       | _Tokens are the one source_: `lib/design/step-rules.mts` in _Where_; the step rules in _Enforced by_                                            |
 | `design/canvas/project/ds/`, `design/canvas/project/canvas.json`, `design/canvas/VERSION` | changed       | Design system steps 4 and 5 (tech lead)                                                                                                         |
 | `design/source/*.html`, `design/*.jpg`, `design/cards/`                                   | changed       | The workflow Design: Render snapshots                                                                                                           |
 
@@ -109,6 +109,7 @@ The tech lead runs steps 3 to 5 and the workflow. The sandbox cannot start Chrom
 
 - `notTokens` keeps the whole `font` pair and adds the weight as a second pair, so the existing `font 13px` board message stays. The board case in `sizes.test.ts` gains a `font-weight 600` line.
 - `e2e/gallery-looks.spec.ts:1195` typed the old 30px blur of `shadow.floating`, and the Spec reader list missed it. The test now reads the token.
+- The tech lead chose to fix an unlikely case: `uppercaseRoles` reads each selector of a shared rule and the first class of a compound selector.
 
 ## Out of scope
 

@@ -9,6 +9,8 @@ argument-hint: intent [your idea | M<n> | Intent number] | spec <Spec number> | 
 
 If the session's model is not Opus, say "Run `/model opus` and `/effort high`, then run `/refine` again." Then stop.
 
+Do the _Start_ steps of [main-copy.md](main-copy.md#start). They make the copy of `main` that each repo fact comes from.
+
 The argument picks the mode. Read the matching file and follow it, with the method below:
 
 - `intent M<n>` → [slice-milestone.md](slice-milestone.md). For the tech lead. Slices the milestone's Intent into child Intents. `M` and digits only.
@@ -53,8 +55,8 @@ Treat the topic as a **design tree**: every decision opens smaller decisions ben
    Do not ask about an unlikely case ([unlikely-cases rule](../../../.claude/rules/topics/scope.md#unlikely-cases)). Redraft with each answer.
 
 8. **Spec checks.** In the `intent <number>`, `spec`, `chore` and `bug` modes, do these steps on each draft body:
-   - Run `git fetch origin main`.
-   - Run the [Spec checks](../../../.github/agent/shared-spec-checks.md) against `origin/main`.
+   - Do the _Step 8_ steps of [main-copy.md](main-copy.md#step-8). They run `git fetch origin main` and refresh the copy if `main` moved.
+   - Run the [Spec checks](../../../.github/agent/shared-spec-checks.md) against the copy.
    - Show the item list in chat. A mismatch line ends in `Q<m>`, the number of its question, in place of `D<k>`.
    - Ask about each mismatch as a check-round question, one at a time. Redraft after each answer.
 

@@ -20,7 +20,7 @@ After step 8 in `SKILL.md`, follow these steps:
 `bug.md` links here. Follow the rules in [Linking issues](../../../docs/how-we-work.md#linking-issues). Run each `gh` call alone.
 
 1. For the issue and each reason, run `gh issue view <number> --json id --jq .id`.
-2. Read the issue's links: `gh api graphql -f id=<id> -f query='query($id: ID!) { node(id: $id) { ... on Issue { blockedBy(first: 50) { nodes { number } } relatesTo(first: 50) { nodes { number } } } } }'`.
+2. Read the issue's links: `gh api graphql -f id=<id> -f query='query($id: ID!) { node(id: $id) { ... on Issue { blockedBy(first: 50) { nodes { number state } } relatesTo(first: 50) { nodes { number } } } } }'`.
 3. For each blocker that `blockedBy` lacks, run `gh issue edit <number> --add-blocked-by <blocker>`.
 4. For each reason that `relatesTo` lacks, run `gh api graphql -f issue=<id> -f other=<reason id> -f query='mutation($issue: ID!, $other: ID!) { addRelatesTo(input: {issueId: $issue, relatedIssueId: $other}) { issue { number } } }'`.
 5. For a blocked Bug or Chore, run `gh issue view <number> --json labels`. If it has no `status: blocked` label, run `gh issue edit <number> --remove-label '<its status label>' --add-label 'status: blocked'`.
@@ -61,6 +61,19 @@ Start after step 8 in `SKILL.md`.
 7. Run `gh issue view <n> --json labels`. If the issue has a plan file or an open plan PR, name it:
    - If the issue has `status: blocked`, say that the label stays. Offer nothing.
    - If not, ask "Set `status: draft`?" as a question of its own. After a yes, swap the status label.
+
+   If each of these holds in `spec` mode, ask the label question below:
+   - The edit of step 3 worked.
+   - The issue has `status: draft`.
+   - Read step 3 found no plan file, and Read step 4 found no open plan PR.
+   - _Links_ step 2, run again after step 6, shows no blocker with the state `OPEN`.
+
+   The label question is a question of its own, with these options:
+   - `status: ready-for-po`. If the Behaviour and UX box changes what the user sees, put it first.
+   - `status: ready-for-dev`. If the Spec is engineering-only, put it first.
+   - Keep `status: draft`.
+
+   After the answer, run `gh issue edit <n> --remove-label 'status: draft' --add-label '<label>'`. "Keep `status: draft`" changes nothing.
 
 ## If `gh` fails
 

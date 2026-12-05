@@ -26,6 +26,13 @@ describe('/refine skill text', () => {
     expect(skill).toContain('/effort high');
   });
 
+  it('makes the copy of main after the model check, before the mode list', () => {
+    const start = skill.indexOf('(main-copy.md#start)');
+
+    expect(start).toBeGreaterThan(skill.indexOf('/model opus'));
+    expect(start).toBeLessThan(skill.indexOf('The argument picks the mode'));
+  });
+
   it('runs the Spec checks in step 8, before filing', () => {
     const step = skill.indexOf('8. **Spec checks.**');
     const text = skill.slice(step, skill.indexOf('## Rules for every mode'));
@@ -37,6 +44,8 @@ describe('/refine skill text', () => {
     }
 
     expect(text).toContain('git fetch origin main');
+    expect(text).toContain('(main-copy.md#step-8)');
+    expect(text).toContain('against the copy');
     expect(text).toContain('spec-checks.md');
     expect(text).toContain('Q<m>');
     expect(skill.indexOf('After step 8')).toBeGreaterThan(step);
@@ -78,6 +87,43 @@ describe('/refine skill text', () => {
     expect(text).toContain('code lines × p ÷ (100 − p)');
     expect(text).toContain('no comparable Spec');
     expect(text).toContain('by hand');
+  });
+});
+
+describe('/refine copy of main', () => {
+  const copy = read('main-copy.md');
+  const start = copy.slice(copy.indexOf('## Start'), copy.indexOf('## Step 8'));
+  const step8 = copy.slice(copy.indexOf('## Step 8'));
+
+  it('pulls only a clean main, and extracts a scratch copy in each other case', () => {
+    const text = item(start, 2);
+
+    expect(text).toContain('git pull --ff-only origin main');
+    expect(text).toContain('git archive origin/main');
+    expect(text).toContain('An untracked file is a change.');
+  });
+
+  it('installs no package through the node_modules link', () => {
+    expect(item(start, 3)).toContain(
+      'Never run `npm ci` or `npm install` in a scratch copy'
+    );
+  });
+
+  it('follows a changed loaded file only if main has it, and does not stop', () => {
+    const text = item(start, 4);
+
+    expect(text).toContain('git ls-files --others --exclude-standard');
+    expect(text).toContain('If the copy has no such file, do not follow');
+    expect(text).toContain('Not on main');
+    expect(text).toContain('Do not stop.');
+  });
+
+  it('refreshes the copy in step 8 only if main moved', () => {
+    const text = item(step8, 2);
+
+    expect(text).toContain('differs from the start commit');
+    expect(text).toContain('git log --oneline <start commit>..origin/main');
+    expect(text).toContain('check-round question');
   });
 });
 
@@ -208,6 +254,36 @@ describe('/refine edit comment', () => {
   it('moves the links and labels steps to 6 and 7', () => {
     expect(step(6)).toContain('Set the new links');
     expect(step(7)).toContain('Set `status: draft`?');
+  });
+
+  it('reads the state of each blocker', () => {
+    expect(filing).toContain('blockedBy(first: 50) { nodes { number state } }');
+  });
+
+  it('asks the label question in spec mode only, with its four conditions', () => {
+    const text = step(7);
+    const label = text.slice(text.indexOf('in `spec` mode'));
+
+    expect(label).not.toBe(text);
+    for (const condition of [
+      'The edit of step 3 worked.',
+      'The issue has `status: draft`.',
+      'no plan file',
+      'no open plan PR',
+      'no blocker with the state `OPEN`',
+    ]) {
+      expect(label).toContain(condition);
+    }
+
+    const options = [
+      '`status: ready-for-po`',
+      '`status: ready-for-dev`',
+      'Keep `status: draft`',
+    ].map(option => label.indexOf(option));
+
+    expect(options[0]).toBeGreaterThan(-1);
+    expect(options).toEqual([...options].sort((a, b) => a - b));
+    expect(label).toContain("--remove-label 'status: draft'");
   });
 
   it('prints the comment text under a pasted body', () => {

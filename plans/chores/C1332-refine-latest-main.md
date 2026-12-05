@@ -13,20 +13,20 @@ Each changed file is a hand-back path (`scripts/hand-back.mts:42`). The tech lea
 
 _Start._ `SKILL.md` runs it after the model check on line 10, before the mode list. Thus the step runs before the first question of each mode, and before the skill reads a mode file. The steps are the four steps of the issue, with these commands:
 
-1. Run `git fetch origin main`. If it fails, say one line with the error and the date from `git log -1 --format=%cs origin/main`. Then go on. Keep the start commit: `git rev-parse origin/main`.
+1. Run `git fetch origin main`. If it fails, say one line with the error and the date from `git log -1 --format=%cs origin/main`. Then continue. Keep the start commit: `git rev-parse origin/main`.
 2. Make the copy:
-   - The checkout is "main with no change" if `git branch --show-current` prints `main` and `git status --porcelain` prints nothing. An untracked file is a change. Keep the old commit: `git rev-parse HEAD`. Then run `git pull --ff-only`, and use the checkout.
+   - The checkout is "main with no change" if `git branch --show-current` prints `main` and `git status --porcelain` prints nothing. An untracked file is a change. Keep the old commit: `git rev-parse HEAD`. Then run `git pull --ff-only`. Use the checkout.
    - In each other case, or if the pull fails, make a new folder in the scratchpad. Run `git archive origin/main | tar -x -C <folder>`. If the checkout has `node_modules`, link it into the folder with `ln -s`.
 3. Read each repo fact from the copy. Run each dry run in a scratch copy, never in the checkout. If the copy is the checkout, make a scratch copy as step 2 says. A dry run with no `node_modules` writes `Not checked: no node_modules`.
 4. Find the loaded files that differ from the copy. The paths are `.claude/skills/refine`, `.claude/rules`, `AGENTS.md` and `CLAUDE.md`:
    - After a pull, run `git diff --name-only <old commit> HEAD -- <paths>`.
    - In each other case, run `git diff --name-only origin/main -- <paths>` and `git ls-files --others --exclude-standard -- <paths>`.
 
-   For each file in the output, read it from the copy and follow the new text. Name the files in one line, such as "Read 2 changed files from main: SKILL.md, plans.md". Do not stop.
+   For each file in the output, read it from the copy. Follow the new text. Name the files in one line, such as "Read 2 changed files from main: SKILL.md, plans.md". Do not stop.
 
 _Step 8._ `SKILL.md` step 8 replaces "Run `git fetch origin main`" with a link to this section. The section does these steps:
 
-1. Run `git fetch origin main`. If it fails, say one line as Start step 1 says. Use the start commit, and go on.
+1. Run `git fetch origin main`. If it fails, say one line as Start step 1 says. Use the start commit. Then continue.
 2. If `git rev-parse origin/main` differs from the start commit, do these steps:
    - Make a new copy, as Start step 2 says.
    - List the new commits with `git log --oneline <start commit>..origin/main`.
@@ -55,11 +55,12 @@ Links step 2 lacks the state of a blocker. Its query gets `state` in the `blocke
 
 ## Files that change
 
-| File                                 | New / changed | What                                                                                                |
-| ------------------------------------ | ------------- | --------------------------------------------------------------------------------------------------- |
-| `.claude/skills/refine/main-copy.md` | New           | Sections _Start_ and _Step 8_                                                                       |
-| `.claude/skills/refine/SKILL.md`     | Changed       | A link to _Start_ after line 10. Step 8 links to _Step 8_ and runs the Spec checks against the copy |
-| `.claude/skills/refine/filing.md`    | Changed       | Links step 2 query reads the blocker `state`. Write step 7 gets the label case                      |
+| File                                     | New / changed | What                                                                                                |
+| ---------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------- |
+| `.claude/skills/refine/main-copy.md`     | New           | Sections _Start_ and _Step 8_                                                                       |
+| `.claude/skills/refine/SKILL.md`         | Changed       | A link to _Start_ after line 10. Step 8 links to _Step 8_ and runs the Spec checks against the copy |
+| `.claude/skills/refine/filing.md`        | Changed       | Links step 2 query reads the blocker `state`. Write step 7 gets the label case                      |
+| `scripts/__tests__/refine-skill.test.ts` | Changed       | New cases pin the _Start_ link, the `blockedBy` `state` and the label case                          |
 
 ## Order of work
 
@@ -80,7 +81,7 @@ Each row is a hand-back path. Thus no CI build runs. The tech lead builds each r
 
 ## Proof
 
-No test reads a skill file. Each check is a `/refine` run in a local session. The PR Evidence holds the lines that each run printed.
+`refine-skill.test.ts` pins the new skill text. Each check is also a `/refine` run in a local session by the tech lead. The PR Evidence holds the lines that each run printed.
 
 | Acceptance check                      | Proven by                                                                                                                               |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -102,6 +103,8 @@ No test reads a skill file. Each check is a `/refine` run in a local session. Th
 ## Deviations
 
 - `main-copy.md` runs `git pull --ff-only origin main`, not a bare `git pull --ff-only`. The global `branch.autosetupmerge` is `false`, so a new clone's `main` has no upstream, and a bare pull fails.
-- `scripts/__tests__/refine-skill.test.ts` reads the skill text, and expects `git fetch origin main` in step 8. `SKILL.md` step 8 names the command in its link line, so the test does not change.
+- `scripts/__tests__/refine-skill.test.ts` reads the skill text. Its step 8 case expects `git fetch origin main`, so `SKILL.md` step 8 names the command in its link line. New cases pin the new text.
 - The _Step 8_ section has no step for the Spec checks. `SKILL.md` step 8 runs them on the copy, so the checks run once.
-- The _Proof_ runs used the `main-copy.md` commands in a throwaway clone, not `/refine`. The skill has `disable-model-invocation`, so a session cannot start it. The label question was not run: it edits a GitHub issue.
+- The _Proof_ runs used the `main-copy.md` commands in a throwaway clone, not `/refine`. The skill has `disable-model-invocation`, so a session cannot start it. The session did not run the label question: it edits a GitHub issue.
+- _Start_ step 4 does not follow a loaded file that the copy lacks, and names it as "Not on main".
+- _Start_ step 3 forbids `npm ci` and `npm install` in a scratch copy, because the `node_modules` link writes into the checkout. The tech lead chose this fix.

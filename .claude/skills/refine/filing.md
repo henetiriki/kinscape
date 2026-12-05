@@ -62,15 +62,15 @@ Start after step 8 in `SKILL.md`.
    - If the issue has `status: blocked`, say that the label stays. Offer nothing.
    - If not, ask "Set `status: draft`?" as a question of its own. After a yes, swap the status label.
 
-   In `spec` mode, ask the label question below if each of these holds:
+   If each of these holds in `spec` mode, ask the label question below:
    - The edit of step 3 worked.
    - The issue has `status: draft`.
    - Read step 3 found no plan file, and Read step 4 found no open plan PR.
    - _Links_ step 2, run again after step 6, shows no blocker with the state `OPEN`.
 
    The label question is a question of its own, with these options:
-   - `status: ready-for-po`. Put it first if the Behaviour and UX box changes what the user sees.
-   - `status: ready-for-dev`. Put it first if the Spec is engineering-only.
+   - `status: ready-for-po`. If the Behaviour and UX box changes what the user sees, put it first.
+   - `status: ready-for-dev`. If the Spec is engineering-only, put it first.
    - Keep `status: draft`.
 
    After the answer, run `gh issue edit <n> --remove-label 'status: draft' --add-label '<label>'`. "Keep `status: draft`" changes nothing.

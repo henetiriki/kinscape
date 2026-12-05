@@ -45,6 +45,7 @@ const ID_2 = '01900000-0000-7000-8000-0000000000a2' as PersonId;
 const ID_3 = '01900000-0000-7000-8000-0000000000a3' as PersonId;
 const ID_4 = '01900000-0000-7000-8000-0000000000a4' as PersonId;
 const ID_5 = '01900000-0000-7000-8000-0000000000a5';
+const ID_6 = '01900000-0000-7000-8000-0000000000a6' as PersonId;
 const REL_1 = '01900000-0000-7000-9000-0000000000b1';
 const REL_2 = '01900000-0000-7000-9000-0000000000b2';
 const REL_3 = '01900000-0000-7000-9000-0000000000b3';
@@ -2315,6 +2316,45 @@ export const runTreeStoreContract = (
             false,
             false,
           ]);
+        });
+      });
+
+      // PPL-01, NFR-10
+      it('counts a Person born more than 110 years before today as not living', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+          const opened = await openAs(
+            store,
+            a.accountId,
+            a.treeId,
+            new Date('2026-12-05T00:00:00Z')
+          );
+
+          if (!opened.ok) {
+            throw new Error('setup failed');
+          }
+
+          const { persons } = opened.value;
+          const cases: [PersonId, Record<string, unknown>, boolean][] = [
+            [ID_1, { birth: '1700' }, false],
+            [ID_2, { birth: 'BEF 1900' }, false],
+            [ID_3, { birth: 'ABT 1915' }, true],
+            [ID_4, { birth: '1990' }, true],
+            [ID_5 as PersonId, {}, true],
+            [ID_6, { birth: '1990', deceased: true }, false],
+          ];
+
+          for (const [id, fields] of cases) {
+            await persons.create(personOf(id, fields));
+          }
+
+          for (const [id, , living] of cases) {
+            expect((await persons.get(id))?.living).toBe(living);
+          }
+
+          expect(
+            (await persons.list()).map(person => person.living).sort()
+          ).toEqual(cases.map(([, , living]) => living).sort());
         });
       });
 

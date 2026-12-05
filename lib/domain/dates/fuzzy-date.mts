@@ -40,7 +40,7 @@ const lastDay = (date: string): string => {
 };
 
 /** Moves an ISO day by whole years, keeping month and day; 29 Feb becomes 28 Feb. */
-const shiftYears = (iso: string, years: number): string => {
+export const shiftYears = (iso: string, years: number): string => {
   const [year, month, day] = iso.split('-').map(Number);
   const moved = year + years;
 

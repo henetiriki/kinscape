@@ -5,6 +5,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { loadAppData } from '@ks/server/boundaries/app-data';
 
+const LICENSED = [
+  'natural-earth-admin-1-v4',
+  'afrith-provinces-1910',
+  'afrith-provinces-1994',
+  'hdx-cod-ab-zaf',
+];
+
 describe('loadAppData', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -20,35 +27,33 @@ describe('loadAppData', () => {
   });
 
   // NFR-08, BND-06
-  it.each([
-    'natural-earth-admin-1-v4',
-    'afrith-provinces-1910',
-    'afrith-provinces-1994',
-    'hdx-cod-ab-zaf',
-  ])('fails when the %s source has no licence or no check date', id => {
-    const sources = loadAppData().sources;
-    const root = mkdtempSync(join(tmpdir(), 'app-data-'));
+  it.each(LICENSED)(
+    'fails when the %s source has no licence or no check date',
+    id => {
+      const sources = loadAppData().sources;
+      const root = mkdtempSync(join(tmpdir(), 'app-data-'));
 
-    try {
-      for (const field of ['licence', 'dateChecked']) {
-        mkdirSync(join(root, 'data'), { recursive: true });
-        writeFileSync(
-          join(root, 'data', 'sources.json'),
-          JSON.stringify({
-            sources: sources.map(source =>
-              source.id === id ? { ...source, [field]: undefined } : source
-            ),
-          })
-        );
-        vi.spyOn(process, 'cwd').mockReturnValue(root);
+      try {
+        for (const field of ['licence', 'dateChecked']) {
+          mkdirSync(join(root, 'data'), { recursive: true });
+          writeFileSync(
+            join(root, 'data', 'sources.json'),
+            JSON.stringify({
+              sources: sources.map(source =>
+                source.id === id ? { ...source, [field]: undefined } : source
+              ),
+            })
+          );
+          vi.spyOn(process, 'cwd').mockReturnValue(root);
 
-        expect(loadAppData).toThrow(/sources\[\d+\] is not a valid row/);
-        vi.restoreAllMocks();
+          expect(loadAppData).toThrow(/sources\[\d+\] is not a valid row/);
+          vi.restoreAllMocks();
+        }
+      } finally {
+        rmSync(root, { force: true, recursive: true });
       }
-    } finally {
-      rmSync(root, { force: true, recursive: true });
     }
-  });
+  );
 
   it('throws when a data file is invalid', () => {
     const root = mkdtempSync(join(tmpdir(), 'app-data-'));

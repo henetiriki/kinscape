@@ -163,13 +163,6 @@ export const AFRITH_1994_IDS: Record<string, string> = {
 
 type Change = { file: 'today' | 'union'; polity: string } & Range;
 
-type Range = {
-  confidence: 'high' | 'low';
-  source: string;
-  validFrom: string;
-  validTo: null | string;
-};
-
 /** The keys of the `changed` layer. Each shape cuts short the version of its Polity that it starts in. */
 export const CHANGES: Record<string, Change> = {
   'cape-1978': {
@@ -400,17 +393,22 @@ const geometries = (
   return found;
 };
 
-const version = (
-  geometry: Feature['geometry'],
-  polity: string,
-  range: Range
-) => ({
+type Range = {
+  confidence: 'high' | 'low';
+  /** The Polity id, when the key is not a name of `POLITY_IDS` or `UNION_IDS`. */
+  polity?: string;
+  source: string;
+  validFrom: string;
+  validTo: null | string;
+};
+
+const version = (geometry: Feature['geometry'], key: string, range: Range) => ({
   geometry: asMultiPolygon(geometry),
   properties: {
     confidence: range.confidence,
     contested: false,
     level: 'polity',
-    polity,
+    polity: range.polity ?? POLITY_IDS[key] ?? UNION_IDS[key],
     source: range.source,
     validFrom: toDay(range.validFrom),
     validTo: range.validTo === null ? null : toDay(range.validTo),
@@ -418,9 +416,7 @@ const version = (
   type: 'Feature',
 });
 
-type Version = ReturnType<typeof version>;
-
-const collection = (features: Version[]) => ({
+const collection = (features: ReturnType<typeof version>[]) => ({
   features: features.toSorted(
     (a, b) =>
       a.properties.polity.localeCompare(b.properties.polity) ||
@@ -429,16 +425,19 @@ const collection = (features: Version[]) => ({
   type: 'FeatureCollection',
 });
 
+type Collection = ReturnType<typeof collection>;
 type Geometries = ReturnType<typeof geometries>;
 
 /** Ends `base` on the first day that a change of its Polity starts inside it, or drops it if the change starts with it. */
-const cut = (base: Version, changes: Version[]): Version[] => {
-  const { polity, validFrom } = base.properties;
+const cut = (
+  base: Collection['features'][number],
+  changes: Collection['features']
+): Collection['features'] => {
   const starts = changes
     .map(({ properties }) => properties)
     .filter(
       change =>
-        change.polity === polity &&
+        change.polity === base.properties.polity &&
         isCurrentOn(base.properties, change.validFrom)
     )
     .map(change => change.validFrom);
@@ -449,89 +448,93 @@ const cut = (base: Version, changes: Version[]): Version[] => {
 
   const end = asDay(Math.min(...starts));
 
-  return end === validFrom
+  return end === base.properties.validFrom
     ? []
     : [{ ...base, properties: { ...base.properties, validTo: end } }];
 };
 
-/** `versions` cut short by the changes of `file`, with those changes. */
+/** `versions` cut short by the `CHANGES` of `file`, with those changes. */
 const withChanges = (
   file: Change['file'],
-  versions: Version[],
+  versions: Collection,
   changed: Geometries
 ) => {
   const changes = Object.entries(CHANGES)
     .filter(([, change]) => change.file === file)
-    .map(([key, { polity, ...range }]) =>
-      version(changed.get(key) as Feature['geometry'], polity, range)
+    .map(([key, change]) =>
+      version(changed.get(key) as Feature['geometry'], key, change)
     );
 
   return collection([
-    ...versions.flatMap(base => cut(base, changes)),
+    ...versions.features.flatMap(base => cut(base, changes)),
     ...changes,
   ]);
 };
 
-const oldVersions = (old: Geometries) =>
-  [...old].map(([key, geometry]) =>
-    version(geometry, AFRITH_1994_IDS[key], {
-      confidence: 'high',
-      source:
-        key === FREE_STATE_KEY
-          ? BOUNDARY_SOURCE_1994
-          : BOUNDARY_SOURCE_AFRITH_1994,
-      validFrom: FIRST_DATE,
-      validTo: TWELFTH_DATE,
-    })
+const oldCollection = (old: Geometries) =>
+  collection(
+    [...old].map(([key, geometry]) =>
+      version(geometry, key, {
+        confidence: 'high',
+        polity: AFRITH_1994_IDS[key],
+        source:
+          key === FREE_STATE_KEY
+            ? BOUNDARY_SOURCE_1994
+            : BOUNDARY_SOURCE_AFRITH_1994,
+        validFrom: FIRST_DATE,
+        validTo: TWELFTH_DATE,
+      })
+    )
   );
 
 // The Union shapes of Lesotho and eSwatini until the Interim Constitution, then today's provinces.
-const todayVersions = (today: Geometries, joined: Geometries) =>
-  [...today].flatMap(([key, geometry]) =>
-    FOREIGN.includes(key)
-      ? [
-          version(joined.get(key) as Feature['geometry'], POLITY_IDS[key], {
-            confidence: 'low',
-            source: BOUNDARY_SOURCE,
-            validFrom: UNION_DATE,
-            validTo: FIRST_DATE,
-          }),
-          version(geometry, POLITY_IDS[key], {
-            confidence: 'high',
-            source: BOUNDARY_SOURCE,
-            validFrom: FIRST_DATE,
-            validTo: null,
-          }),
-        ]
-      : [
-          version(geometry, POLITY_IDS[key], {
-            confidence: 'low',
-            source: BOUNDARY_SOURCE,
-            validFrom: TWELFTH_DATE,
-            validTo: SIXTEENTH_DATE,
-          }),
-          version(geometry, POLITY_IDS[key], {
-            confidence: 'high',
-            source: BOUNDARY_SOURCE,
-            validFrom: SIXTEENTH_DATE,
-            validTo: null,
-          }),
-        ]
+const todayCollection = (today: Geometries, joined: Geometries) =>
+  collection(
+    [...today].flatMap(([key, geometry]) =>
+      FOREIGN.includes(key)
+        ? [
+            version(joined.get(key) as Feature['geometry'], key, {
+              confidence: 'low',
+              source: BOUNDARY_SOURCE,
+              validFrom: UNION_DATE,
+              validTo: FIRST_DATE,
+            }),
+            version(geometry, key, {
+              confidence: 'high',
+              source: BOUNDARY_SOURCE,
+              validFrom: FIRST_DATE,
+              validTo: null,
+            }),
+          ]
+        : [
+            version(geometry, key, {
+              confidence: 'low',
+              source: BOUNDARY_SOURCE,
+              validFrom: TWELFTH_DATE,
+              validTo: SIXTEENTH_DATE,
+            }),
+            version(geometry, key, {
+              confidence: 'high',
+              source: BOUNDARY_SOURCE,
+              validFrom: SIXTEENTH_DATE,
+              validTo: null,
+            }),
+          ]
+    )
   );
 
-const unionVersions = (union: Geometries) =>
-  [...union].map(([key, geometry]) =>
-    version(geometry, UNION_IDS[key], {
-      confidence: 'low',
-      source:
-        key === FREE_STATE_KEY ? BOUNDARY_SOURCE_1994 : BOUNDARY_SOURCE_1910,
-      validFrom: UNION_DATE,
-      validTo: FIRST_DATE,
-    })
+const unionCollection = (union: Geometries) =>
+  collection(
+    [...union].map(([key, geometry]) =>
+      version(geometry, key, {
+        confidence: 'low',
+        source:
+          key === FREE_STATE_KEY ? BOUNDARY_SOURCE_1994 : BOUNDARY_SOURCE_1910,
+        validFrom: UNION_DATE,
+        validTo: FIRST_DATE,
+      })
+    )
   );
-
-const withoutForeign = (found: Geometries): Geometries =>
-  new Map([...found].filter(([key]) => !FOREIGN.includes(key)));
 
 /**
  * `provinces1910` and `provinces1994` hold afrith's provinces, the v4.1.0 Free
@@ -565,11 +568,17 @@ export const boundaryVersions = (
     Object.keys(CHANGES),
     'changed keys differ from CHANGES'
   );
+  const withoutForeign = (found: Geometries): Geometries =>
+    new Map([...found].filter(([key]) => !FOREIGN.includes(key)));
 
   return {
-    old: collection(oldVersions(withoutForeign(old))),
-    today: withChanges('today', todayVersions(today, joined), shapes),
-    union: withChanges('union', unionVersions(withoutForeign(joined)), shapes),
+    old: oldCollection(withoutForeign(old)),
+    today: withChanges('today', todayCollection(today, joined), shapes),
+    union: withChanges(
+      'union',
+      unionCollection(withoutForeign(joined)),
+      shapes
+    ),
   };
 };
 

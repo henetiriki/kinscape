@@ -2,7 +2,7 @@
 
 - **Spec:** #1320
 - **Requirement IDs:** None: CI tooling
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

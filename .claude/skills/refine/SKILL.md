@@ -69,7 +69,7 @@ Treat the topic as a **design tree**: every decision opens smaller decisions ben
   - Cite requirement IDs. Do not invent requirements.
   - Check each requirement, acceptance check and date that the draft uses. Check it against the repo, merged Specs, plans and outside sources.
   - Write each doubt as a [decision](../../../docs/how-we-work.md#decisions), with its evidence as a path, an issue number or a link.
-  - If a doubt has no evidence, raise it and mark it `Unchecked`.
+  - If a doubt has no evidence, raise it. Mark it `Unchecked`.
 
 ## Filing with gh
 

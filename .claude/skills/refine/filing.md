@@ -30,17 +30,17 @@ Follow the rules in [Linking issues](../../../docs/how-we-work.md#linking-issues
 
 1. Run `gh api 'repos/{owner}/{repo}/milestones?state=all'`. Take the milestone whose title starts `M<n> `. Do not copy the milestone of the umbrella: #292 (M4) has none. If no milestone matches, stop. Tell the user to create it.
 2. Ask "File the child Intents now?" as a question of its own. List each blocker link of step 5 under it. If the answer is not yes, file nothing.
-3. For each child, write the body as filing steps 4 and 5 say, from form `1-intent.yml`. Run `gh issue create --title '<title>' --type Intent --label 'status: ready-for-dev' --milestone '<milestone title>' --body-file <file>`. The label replaces the `status: draft` of the form.
+3. For each child, write the body as filing steps 4 and 5 say, from form `1-intent.yml`. Run `gh issue create --title '<title>' --type Intent --label 'status: ready-for-dev' --milestone '<milestone title>' --body-file <file>`. It replaces the form's `status: draft`.
 4. Run one `addSubIssue` call for each child: `gh api graphql -f umbrella=<umbrella id> -f url=<child URL> -f query='mutation($umbrella: ID!, $url: String!) { addSubIssue(input: {issueId: $umbrella, subIssueUrl: $url}) { issue { number } } }'`. The umbrella id is from _Links_ step 1. The child URL is what `gh issue create` prints.
 5. For each child that must close before another, run _Links_ step 3. The yes of step 2 covers these links.
 6. If a call fails, follow _Links_ step 6.
 
 ## File a doubt Intent
 
-Each mode except `intent [idea]` runs this section last, after its filing or edit.
+Each mode except `intent [idea]` runs this section last.
 
 1. If the session wrote no doubt, skip this section.
-2. Draft one Intent from form `1-intent.yml`, titled `Intent: Check <IDs> in the requirements`. List each doubted ID in _Related requirement IDs_.
+2. Draft one Intent from form `1-intent.yml`, titled `Intent: Check <IDs> in the requirements`. List each doubted ID in _Related requirement IDs_. Fill the other boxes as the form says.
 3. Under _Open questions_, write one line per doubt: the ID, its evidence and its decision. If a filed issue holds the decision, give `#<n> D<k>`. If not, give its full text.
 4. End _Open questions_ with: "To keep a requirement, delete its line. If no line is left, close this Intent."
 5. Ask "File the doubt Intent now?" as a question of its own. If the answer is not yes, file nothing.

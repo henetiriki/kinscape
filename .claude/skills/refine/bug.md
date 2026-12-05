@@ -44,4 +44,4 @@ Follow [Editing a filed issue](filing.md#editing-a-filed-issue), from Read step 
 - The new body is the exact body up to any `<!-- refine bug -->` line, unchanged. Then comes that line, then the four sections. So a later run replaces only its own sections. This replaces filing step 5 in Write step 3.
 - If `gh` is missing or signed out, or the body edit fails, say why. Then print only the `<!-- refine bug -->` line and the four sections. The tech lead adds them at the end of the body, in the issue's Edit box. Print the comment text under the four sections. This replaces the first rule of Write step 5.
 
-Stop there.
+Then follow [File a doubt Intent](filing.md#file-a-doubt-intent). Stop there.

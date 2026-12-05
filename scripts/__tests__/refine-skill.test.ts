@@ -131,6 +131,7 @@ describe('/refine question the requirements', () => {
 
     expect(text).toContain('Intent: Check <IDs> in the requirements');
     expect(text).toContain('File the doubt Intent now?');
+    expect(text).toContain('If the answer is not yes, file nothing.');
     expect(text).toContain('--type Intent');
     expect(read('SKILL.md')).toContain('filing.md#file-a-doubt-intent');
   });

@@ -48,7 +48,7 @@ Run the check round on _How we'll know it's done_.
 
 File the Chore with form `4-chore.yml`, as [filing.md](filing.md) says.
 
-The tech lead sets the status label, except `status: blocked`, as [Roles and labels](../../../docs/how-we-work.md#roles-and-labels-whose-turn-is-it) says. Stop there.
+The tech lead sets the status label, except `status: blocked`, as [Roles and labels](../../../docs/how-we-work.md#roles-and-labels-whose-turn-is-it) says. Then follow [File a doubt Intent](filing.md#file-a-doubt-intent). Stop there.
 
 ## Edit a filed Chore
 

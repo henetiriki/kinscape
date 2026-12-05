@@ -10,7 +10,7 @@ Add one paragraph to `docs/how-we-work.md` that says the requirements are a draf
 
 1. `docs/how-we-work.md` › _Which issue do I need?_: add this paragraph under the table:
 
-   > <a id="requirements-are-a-draft"></a>**The requirements are a draft.** [The requirements](requirements.md) can hold gaps, false assumptions and wrong facts. Question a requirement when evidence disagrees with it, or when no evidence supports it. A Spec departs from a requirement only through a decision. A change to the requirements needs an Intent, as the table above says.
+   > <a id="requirements-are-a-draft"></a>**The requirements are a draft.** [The requirements](requirements.md) can hold gaps, false assumptions and wrong facts. When evidence disagrees with a requirement, or no evidence supports it, question the requirement. A Spec departs from a requirement only through a decision. A change to the requirements needs an Intent, as the table above says.
 
 2. `SKILL.md` › _Rules for every mode_: replace the last bullet with this rule. The anchor lets the mode files link it.
 
@@ -18,7 +18,7 @@ Add one paragraph to `docs/how-we-work.md` that says the requirements are a draf
    >   - Cite requirement IDs. Do not invent requirements.
    >   - Check each requirement, acceptance check and date that the draft uses. Check it against the repo, merged Specs, plans and outside sources.
    >   - Write each doubt as a [decision](../../../docs/how-we-work.md#decisions), with its evidence as a path, an issue number or a link.
-   >   - If a doubt has no evidence, raise it and mark it `Unchecked`.
+   >   - If a doubt has no evidence, raise it. Mark it `Unchecked`.
 
 3. `SKILL.md` › _Filing with gh_: add one sentence. "If the session wrote a doubt, then file the doubt Intent as [filing.md](filing.md#file-a-doubt-intent) says."
 4. `filing.md`: add a section **File a doubt Intent**. Each mode except `intent [idea]` runs it last, after its own filing or edit. So a filed issue can hold the decision. The steps:
@@ -68,9 +68,9 @@ Each `.claude/skills/` row is a hand-back path. `claude-hand-back.yml` labels th
 
 ## Risks
 
-- `filing.md` and `how-we-work.md` have little room. The trim can remove a word that a test or a reader needs. Run `npm run words` and `refine-skill.test.ts` after each trim.
+- `filing.md` and `how-we-work.md` have little room. The trim can remove a word that a test or a reader needs. After each trim, run `npm run words` and `refine-skill.test.ts`.
 - `rule-copies.test.ts` fails if a new sentence of eight or more words copies a topic-file sentence. Write each new sentence in its own words.
-- M4 in `docs/requirements.md` › _Build milestones_ cites BND-03 to BND-05, not BND-07. The dry run reaches BND-07 only through the 1877–1881 annexation date of _Boundary data to build_. If the dry run does not reach BND-07, the rule text is too weak. Then strengthen the "date" step and run it again.
+- M4 in `docs/requirements.md` › _Build milestones_ cites BND-03 to BND-05, not BND-07. The dry run reaches BND-07 only through the 1877–1881 annexation date of _Boundary data to build_. If the dry run does not reach BND-07, the rule text is too weak. Then strengthen the "date" step. Run the dry run again.
 
 ## Proof
 
@@ -94,3 +94,4 @@ Each `.claude/skills/` row is a hand-back path. `claude-hand-back.yml` labels th
 - `filing.md` budget raised from 1290 to 1350: the new section needed 109 words, and a trim with no rule change freed 49.
 - `filing.md` step 6 of _File a doubt Intent_ reuses filing steps 4 to 7 with `--type Intent`, in place of a full `gh issue create` line: fewer words, same command.
 - `scripts/doc-links.mts`: the two slice files join the refine entry of `ALLOWLIST`. Their new links to `SKILL.md` close a cycle, as `chore.md` and `intent.md` already do.
+- The _Hand-over_ of `chore.md`, `bug.md`, `slice-intent.md` and `slice-milestone.md` links _File a doubt Intent_ before "Stop there.": without it, a mode stops before the section runs.

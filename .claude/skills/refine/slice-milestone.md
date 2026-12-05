@@ -40,4 +40,4 @@ Write each decision in the _Open questions_ box in the [decision format](../../.
 
 Do not file a child twice. For each child, run `gh issue list --type Intent --state all --search "M<n>.<k> in:title"`. Skip a child that exists.
 
-File each other child as [File a child Intent](filing.md#file-a-child-intent) says. Stop there.
+File each other child as [File a child Intent](filing.md#file-a-child-intent) says. Then follow [File a doubt Intent](filing.md#file-a-doubt-intent). Stop there.

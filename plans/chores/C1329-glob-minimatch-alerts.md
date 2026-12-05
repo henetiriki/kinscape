@@ -5,10 +5,10 @@
 
 ## Approach
 
-Three Dependabot alerts are open: #5 and #7 (`glob` ≤ 14.0.5) and #8 (`minimatch` 11.0.6 to 11.0.9). `npm audit` offers only `--force`, which moves `style-dictionary` back to 5.3.2.
+Three Dependabot alerts are open: #5 and #7 (`glob` ≤ 14.0.5) and #8 (`minimatch` 11.0.6 to 11.0.9). `npm audit` offers only `--force`, which returns `style-dictionary` to 5.3.2.
 
 - **`glob`:** the `glob` override pins 14.0.3. Change the pin to 14.0.7, the last 14.x release. 14.0.6 is the first fixed release. The override reaches `fontnik` (`^7.1.6`) and `@bundled-es-modules/glob` (`^13.0.6`, under `style-dictionary`). On Node, `@bundled-es-modules/glob` loads `glob/raw`, and 14.0.7 keeps that export. `glob` 14.0.7 asks for `minimatch` `^11.0.5`.
-- **`minimatch` overrides:** `eslint` and `@eslint/config-array` already ask for `^11.0.5`. `@typescript-eslint/typescript-estree` 8.72.2 asks for `^10.2.2`, and 8.74.0 asks for `^11.0.1`. Each `typescript-eslint` package pins the other packages of its family, so move the whole family to 8.74.0 in one `npm update`. `eslint-config-next` accepts `^8.56.0`. 8.74.0 accepts `typescript` `<6.1.0` and `eslint` 10. After the update, remove the three nested `minimatch` overrides. No copy from 7 up to 11.0.1 (GHSA-g3hv-75wg-m249) comes back.
+- **`minimatch` overrides:** `eslint` and `@eslint/config-array` already ask for `^11.0.5`. `@typescript-eslint/typescript-estree` 8.72.2 asks for `^10.2.2`, and 8.74.0 asks for `^11.0.1`. Each `typescript-eslint` package pins the other packages of its family, so move the whole family to 8.74.0 in one `npm update`. `eslint-config-next` accepts `^8.56.0`. 8.74.0 accepts `typescript` `<6.1.0` and `eslint` 10. After the update, remove the three nested `minimatch` overrides. No copy from 7 up to 11.0.1 (GHSA-g3hv-75wg-m249) returns.
 - **`minimatch` 11.0.10:** `npm audit fix` without `--force` moves 11.0.8 to 11.0.10. Each parent range accepts it.
 - **Docs:** update the Overrides table. Add the missing `react-dom-18` row. The table then lists each override in `package.json`.
 
@@ -46,7 +46,7 @@ Use `--cache "$TMPDIR/npm-cache"` on each `npm` command that writes the cache: t
 
 ## Risks
 
-- **A lint rule changes between `typescript-eslint` 8.72.2 and 8.74.0.** A new report then fails `npm run lint`. If lint fails, write a "Big:" line, and do not change a rule.
+- **A lint rule changes between `typescript-eslint` 8.72.2 and 8.74.0.** A new report then fails `npm run lint`. If lint fails, write a "Big:" line. Do not change a rule.
 - **`npm update` moves a package outside this plan.** Step 5 checks the lockfile diff. Revert any other entry.
 - **`docs/dependencies.md` is at 269 of 275 words.** The `minimatch` row removes about 20 words, and the new text adds about 15. Run `npm run words` after step 6.
 
@@ -60,3 +60,7 @@ Use `--cache "$TMPDIR/npm-cache"` on each `npm` command that writes the cache: t
 | `npm run tokens` output is the same as on `main`    | `git status` after `npm run tokens`; `style-dictionary.test.ts` |
 | All Commands checks pass                            | Output in the PR                                                |
 | Dependabot closes alerts #5, #7 and #8              | The tech lead, after the merge                                  |
+
+## Deviations
+
+- The `react-dom-18` "Remove when" names the gallery and the boards, not only the design export of #1329: `lib/design/cards.mts` › `VENDOR` also loads React 18.

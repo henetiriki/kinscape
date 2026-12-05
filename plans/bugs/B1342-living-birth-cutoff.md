@@ -12,9 +12,12 @@
    - `isLiving` takes `birth`, `death` and `deceased`, and a `today: Day`.
    - A new constant `LIVING_YEARS = 110` holds the limit.
    - The cutoff is `today` moved back 110 calendar years, with `shiftYears` (29 Feb becomes 28 Feb).
-   - A Person is living if all of these hold: no death date, no deceased mark, and no birth date or `birth.latestDay >= cutoff`.
+   - A Person is living if all of these hold:
+     - no death date;
+     - no deceased mark;
+     - no birth date, or `birth.latestDay >= cutoff`.
    - A latest birth on the cutoff day counts as living, as RQ.5 (#1339) writes the rule ("110 years before today or later").
-2. `lib/domain/dates/fuzzy-date.mts` exports `shiftYears`, so the year shift has one home. The latest birth day is the existing `FuzzyDate.latestDay`, so no new parser comes in (M2.6).
+2. `lib/domain/dates/fuzzy-date.mts` exports `shiftYears`, so the year shift has one home. The latest birth day is the existing `FuzzyDate.latestDay`, so the build adds no new parser (M2.6).
 3. `server/trees/views.mts`: `personView` becomes `personView(today)`, which returns the `ToView<Person, PersonView>`. `living` stays derived on read, and no column stores it (NFR-10).
 4. `server/trees/repository.mts`: `openTree` sets `today = dayOf(now())` once. It passes `today` to `personGroup`, and each Person read uses `personView(today)`. `dayOf` gives the UTC day, as `todayDay` does for the Map date.
 
@@ -28,6 +31,17 @@ Checked spans on `main` (`fuzzyDateOf`):
 | `BEF 1900` | 1899-12-31 | 1916-12-05           | false    |
 | `ABT 1915` | 1917-12-31 | 1916-12-05           | true     |
 | `1990`     | 1990-12-31 | 1916-12-05           | true     |
+
+## Decisions
+
+**D1 · Reverse the M2.8 living rule** · Decides: Tech lead
+
+M2.8 (#533) set the rule "A Person is living unless a death date is recorded or they are marked deceased". Its acceptance check says a Person with no death date and no deceased mark is living. This plan adds a birth test, so a Person born more than 110 years ago is not living. RQ.5 (#1339) rewrites the rule in the requirements.
+
+- **A.** Add the birth test. #533 states the old rule until the build rewords it.
+- **B.** Keep the M2.8 rule. The Bug stays open.
+
+**Answer: A** (Tech lead). The Intent #1336 lists this Bug, and RQ.5 (#1339) writes the 110-year rule.
 
 ## Alternatives considered
 
@@ -49,9 +63,9 @@ Checked spans on `main` (`fuzzyDateOf`):
 
 ## Order of work
 
-1. Add the unit cases to `living.test.ts`. Run it, and see the `1700` case fail on `true`.
+1. Add the unit cases to `living.test.ts`. Run it. See the `1700` case fail on `true`.
 2. Export `shiftYears`. Change `isLiving`. Run `living.test.ts`.
-3. Add the contract test. Run it, and see the `1700` case fail.
+3. Add the contract test. Run it. See the `1700` case fail.
 4. Change `personView` and `openTree`. Run the contract test on both stores.
 5. Run the checks that `tests.md` gives a CI build.
 

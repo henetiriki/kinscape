@@ -73,20 +73,22 @@ describe('validateBoundaries', () => {
   /** One name for each known Polity, from its first version to its last end. */
   const nameEach = (versions: Version[], polities: string[]) =>
     polities.flatMap(polity => {
-      const own = versions.filter(v => (v.polity ?? 'p1') === polity);
+      const own = versions
+        .map(v => version(v).properties)
+        .filter(row => row.polity === polity);
 
       if (own.length === 0) {
         return [];
       }
 
-      const open = own.some(v => v.validTo === undefined || v.validTo === null);
+      const open = own.some(row => row.validTo === null);
 
       return [
         {
           name: `Name of ${polity}`,
           polity,
-          validFrom: Math.min(...own.map(v => v.validFrom ?? 0)),
-          validTo: open ? null : Math.max(...own.map(v => v.validTo ?? 0)),
+          validFrom: Math.min(...own.map(row => row.validFrom)),
+          validTo: open ? null : Math.max(...own.map(row => row.validTo ?? 0)),
         },
       ];
     });

@@ -48,7 +48,7 @@ const checkDateOrder = (rows: Ranged[], kind: string): string[] =>
         `${kind} ${row.polity} from ${fromDay(row.validFrom)}: valid-from must be before valid-to`
     );
 
-/** No two rows of a Polity may share a day. A gap between rows is allowed. */
+/** No two rows of a Polity may share a day. The check allows a gap between rows. */
 const checkNoOverlap = (rows: Ranged[], kind: string): string[] => {
   const byPolity = Map.groupBy(rows, row => row.polity);
 

@@ -15,7 +15,7 @@ export const current = <T extends Validity>(
   day: Day
 ): T[] => rows.filter(row => isCurrentOn(row, day));
 
-/** The days that `rows` hold, as sorted spans in which spans that touch or overlap are merged. */
+/** The days that `rows` hold, as sorted spans. `merge` joins each two spans that touch or overlap. */
 export const merge = (rows: readonly Validity[]): Validity[] => {
   const spans: Validity[] = [];
   const sorted = rows

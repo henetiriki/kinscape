@@ -11,7 +11,8 @@ multi-ecosystem-groups:
 updates:
   # Two npm entries: an entry in a multi-ecosystem group drops its own groups, schedule and commit-message.
   # The first entry holds only @playwright/test, so the playwright PR moves it with the image.
-  # The entry skips the cooldown because the image skips it: one PR moves both.
+  # The image skips the cooldown. The entry excludes @playwright/test from it, so one PR can move both.
+  # GitHub's docs do not say that a grouped entry obeys its own cooldown. A "Filtered out" line in the job log shows that it does not.
   - package-ecosystem: npm
     directory: /
     versioning-strategy: increase

@@ -55,3 +55,5 @@ The case "puts only @playwright/test in the npm group entry" in `playwright-imag
 - PR #1280 and the move to `1.65.2`: the tech lead does these.
 
 ## Deviations
+
+- The comment above the entry also says that GitHub's docs do not promise the skip, and names the `Filtered out` log line that shows a failure.

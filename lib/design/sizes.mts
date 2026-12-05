@@ -602,17 +602,25 @@ const delayLiterals = (
   if (isMotionFactor(node)) return [];
 
   if (ts.isPropertyAccessExpression(node)) {
-    const object = ts.isIdentifier(node.expression)
-      ? nearestInitialiser(node, node.expression.text)
+    const owner = ts.isIdentifier(node.expression)
+      ? node.expression.text
       : undefined;
+    const object =
+      owner === undefined || seen.has(owner)
+        ? undefined
+        : nearestInitialiser(node, owner);
+
+    if (owner !== undefined && seen.has(owner)) return [];
 
     if (object !== undefined && ts.isObjectLiteralExpression(object)) {
       const member = memberInitialiser(object, node.name.text);
-      const opaque = !object.properties.every(isNamedMember);
+      const next = new Set(seen).add(owner!);
 
-      if (opaque) return delayLiterals(object, seen);
+      if (!object.properties.every(isNamedMember)) {
+        return delayLiterals(object, next);
+      }
 
-      return member === undefined ? [] : delayLiterals(member, seen);
+      return member === undefined ? [] : delayLiterals(member, next);
     }
 
     return delayLiterals(node.expression, seen);

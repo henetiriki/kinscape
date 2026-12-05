@@ -2,7 +2,7 @@
 
 import type { DtcgTree } from '#ks/lib/design/types.ts';
 
-import { cssText, tokenLeaves } from '#ks/lib/design/dtcg.mts';
+import { tokenLeaves, tokenText } from '#ks/lib/design/dtcg.mts';
 import { localValues } from '#ks/lib/design/local.mts';
 import { typedLabels } from '#ks/lib/design/reasons.mts';
 import { STYLE_WIDTH } from '#ks/lib/design/sizes.mts';
@@ -24,7 +24,7 @@ export const typedLines = (tree: DtcgTree): string[] => {
     return typeof description === 'string' &&
       (labels.some(label => description.startsWith(label)) ||
         description.includes('no step fits'))
-      ? [`${token.path.join('.')}: ${cssText(token)} (${description})`]
+      ? [`${token.path.join('.')}: ${tokenText(token)} (${description})`]
       : [];
   });
 };

@@ -48,6 +48,18 @@ describe('typedLines', () => {
     ]);
   });
 
+  it('prints a reference token as its path', () => {
+    expect(
+      typedLines({
+        a: {
+          $description: 'A floor: a touch target.',
+          $type: 'dimension',
+          $value: '{size.x}',
+        },
+      })
+    ).toEqual(['a: {size.x} (A floor: a touch target.)']);
+  });
+
   it('matches "no step fits" anywhere in the description', () => {
     expect(
       typedLines({ a: dimension(3, 'Here no step fits the grid.') })

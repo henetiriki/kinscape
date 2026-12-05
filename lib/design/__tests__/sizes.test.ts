@@ -448,6 +448,18 @@ describe('a timer delay in a .tsx file', () => {
     expect(off('a.tsx', timer(body)).map(size => size.value)).toEqual(values);
   });
 
+  // NFR-05
+  it('ends a cycle of two objects that read each other', () => {
+    expect(
+      off(
+        'a.tsx',
+        timer(
+          'const a = { delay: b.delay + 4 };\n  const b = { delay: a.delay };\n  setTimeout(fn, a.delay);'
+        )
+      ).map(size => size.value)
+    ).toEqual(['4ms']);
+  });
+
   it('reads a member of a call result as the call and its literals', () => {
     expect(
       off('a.tsx', timer('setTimeout(fn, get().delay + 5);')).map(

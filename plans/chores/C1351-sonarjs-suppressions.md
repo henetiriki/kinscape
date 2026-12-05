@@ -2,7 +2,7 @@
 
 - **Chore:** #1351
 - **Requirement IDs:** None: lint tooling
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -29,7 +29,7 @@ The approving review starts the CI build at once ([building](../../docs/building
 - **B.** Approve first. The CI build builds the `scripts/` rows and writes a "Big:" line for the package. Then a local session builds the lint rows. Cost: two build sessions, and the CI build cannot check the lint items of the done list.
 - **Other:** your own.
 
-Recommended: A, because each row then has one builder, and the CI build proves each done item.
+**Answer: A** (@henetiriki)
 
 **D2 · The comment of `ci-pr-checks.yml`** · Decides: Tech lead
 
@@ -39,7 +39,7 @@ Lines 3 and 4 of `.github/workflows/ci-pr-checks.yml` list each rule of `scripts
 - **B.** Leave the comment. Cost: none. The comment then omits one rule of the script.
 - **Other:** your own.
 
-Recommended: A, because a reader of the workflow then sees each rule that can fail the PR. B is cheaper, and the script's own header still lists the rules.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

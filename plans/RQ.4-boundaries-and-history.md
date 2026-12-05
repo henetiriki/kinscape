@@ -2,7 +2,7 @@
 
 - **Spec:** #1338
 - **Requirement IDs:** [BND-01](../docs/requirements.md#bnd-01), [BND-05](../docs/requirements.md#bnd-05), [BND-07](../docs/requirements.md#bnd-07), [MAP-01](../docs/requirements.md#map-01), [MAP-02](../docs/requirements.md#map-02), [MAP-05](../docs/requirements.md#map-05)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

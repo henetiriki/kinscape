@@ -725,14 +725,6 @@ const styleText = (style: BoardStyle['style']): string =>
     .join('; ')
     .slice(0, 60);
 
-/** One line for each element that has a listed `data-own`, with its board and reason. */
-export const boardOwns = (file: string, styles: BoardStyle[]): string[] =>
-  styles.flatMap(({ own, style, tag }) =>
-    own !== undefined && isListedFor(own, 'board')
-      ? [`${file}: ${tag} style="${styleText(style)}": data-own="${own}"`]
-      : []
-  );
-
 /** A `font` shorthand as its size and its `/line`: a reason passes the size, not the line. */
 const fontPairs = (value: string): [string, string][] =>
   fontPieces(value)

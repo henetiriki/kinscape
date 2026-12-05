@@ -1407,8 +1407,7 @@ export const exportSnapshots = async (
   const problems: string[] = [];
   const reported = new Set<string>();
   // Loaded here: the Playwright specs import this file, and they cannot load the size check's imports.
-  const { boardOwns, boardSizeProblems } =
-    await import('#ks/lib/design/sizes.mts');
+  const { boardSizeProblems } = await import('#ks/lib/design/sizes.mts');
 
   for (const snapshot of canvas.snapshots) {
     if (names.length > 0 && !names.includes(snapshot.name)) {
@@ -1428,10 +1427,7 @@ export const exportSnapshots = async (
       urls,
     });
 
-    // A board that two snapshots draw reports each size and `data-own` once.
-    once(reported, boardOwns(snapshot.file, styles)).forEach(line =>
-      deps.log(line)
-    );
+    // A board that two snapshots draw reports each size once.
     problems.push(
       ...once(reported, boardSizeProblems(snapshot.file, styles)),
       ...snapshotProblems(html, tokens).map(
@@ -1482,7 +1478,6 @@ if (import.meta.main) {
 
   try {
     const changed = await exportSnapshots('.', process.argv.slice(2), {
-      log: console.log,
       render: async (
         html,
         { clip, name, props = {}, state = {}, viewport },

@@ -55,8 +55,6 @@ export type Denial = {
 };
 
 export type DesignExportDeps = {
-  /** Prints one line, for example each `data-own` element. */
-  log: (line: string) => void;
   /**
    * Loads the prepared board in Chromium, fills its template and returns the page's HTML with
    * the styles that the board writes. `tokens` holds each token colour as `r,g,b`.

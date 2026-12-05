@@ -85,11 +85,11 @@
   --map-pin-halo-colour: var(--pin);
   --map-selected-colour: var(--brand);
   --map-selected-halo-colour: var(--white);
-  --shadow-raised: 0 1px 2px rgb(24 33 27 / 0.08), 0 6px 20px rgb(24 33 27 / 0.12);
-  --shadow-floating: 0 1px 2px rgb(24 33 27 / 0.1), 0 10px 30px rgb(24 33 27 / 0.2);
-  --shadow-modal: 0 10px 40px rgb(24 33 27 / 0.3);
-  --shadow-sheet: 0 -6px 24px rgb(24 33 27 / 0.16);
-  --shadow-segment: 0 1px 2px rgb(24 33 27 / 0.18);
+  --shadow-raised: 0 1px 4px rgb(24 33 27 / 0.08), 0 6px 16px rgb(24 33 27 / 0.12);
+  --shadow-floating: 0 1px 4px rgb(24 33 27 / 0.1), 0 11px 32px rgb(24 33 27 / 0.2);
+  --shadow-modal: 0 16px 45px rgb(24 33 27 / 0.3);
+  --shadow-sheet: 0 -8px 23px rgb(24 33 27 / 0.16);
+  --shadow-segment: 0 1px 4px rgb(24 33 27 / 0.18);
   --shadow-thumb: 0 0 0 1px #264f29, 0 2px 6px rgb(24 33 27 / 0.3);
 }
 
@@ -267,8 +267,8 @@
   font-family: var(--font-display);
   font-size: 2.4375rem;
   line-height: 3rem;
-  font-weight: 500;
-  letter-spacing: -0.015em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-style: normal;
 }
 

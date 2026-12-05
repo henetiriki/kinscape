@@ -103,8 +103,10 @@ export const fontStackOf = (families: string | string[]): string =>
     .map(family => (GENERIC_FAMILIES.has(family) ? family : `'${family}'`))
     .join(', ');
 
+/** A tracking is a `type.*.tracking` role or a `scale.tracking.*` step: both write `em`. */
 const isTracking = (path: string[]): boolean =>
-  path[0] === 'type' && path.at(-1) === 'tracking';
+  (path[0] === 'type' && path.at(-1) === 'tracking') ||
+  (path[0] === 'scale' && path[1] === 'tracking');
 
 /** The CSS text of a resolved token value. The font stack is the plain stack, with no `next/font` variable. */
 export const cssText = ({ $type, $value, path }: DtcgToken): string => {

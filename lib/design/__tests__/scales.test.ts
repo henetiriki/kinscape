@@ -359,6 +359,44 @@ describe('withSteps', () => {
     );
   });
 
+  // NFR-06
+  it('writes a grid with no unit as bare fontWeight steps', () => {
+    const out = withSteps(treeOf({ grid: 100, mode: 'grid', steps: 2 })) as {
+      scale: { space: Record<string, Tree> };
+    };
+
+    expect(out.scale.space['100']).toEqual({
+      $description: 'Grid of 100, step 1.',
+      $type: 'fontWeight',
+      $value: 100,
+    });
+    expect(out.scale.space['200'].$value).toBe(200);
+  });
+
+  // NFR-06
+  it('writes the same steps with or without a blur setting', () => {
+    const settings = {
+      above: 1,
+      base: 4,
+      below: 0,
+      mode: 'ratio',
+      ratio: 2,
+      round: 1,
+      unit: 'px',
+    };
+
+    const steps = (extra: Record<string, unknown>) =>
+      Object.keys(
+        (
+          withSteps(treeOf({ ...settings, ...extra })) as {
+            scale: { space: Tree };
+          }
+        ).scale.space
+      ).toSorted();
+
+    expect(steps({ blur: 3 })).toEqual(steps({}));
+  });
+
   it('leaves a group with no settings as it is', () => {
     const tree = { scale: { space: { '100': { $type: 'dimension' } } } };
 

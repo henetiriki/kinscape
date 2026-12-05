@@ -162,15 +162,17 @@ export type Rule = {
  * The settings of a step group, in `$extensions.kinscape` (#1238 plan D13). `unit` is the DTCG unit of
  * each step. A `rem` group takes px inputs and writes each step as px ÷ 16. `grid` counts steps of one `grid`; `ratio` and `hybrid` multiply by `ratio`. A `ratio` step that rounds under `min` takes `min`. `derived` takes each step of the group `from`, times `ratio`, rounded to `round`.
  */
-export type ScaleSettings = (
+export type ScaleSettings =
   | {
       above: number;
       base: number;
       below: number;
+      blur?: number;
       min?: number;
       mode: 'ratio';
       ratio: number;
       round: number;
+      unit: ScaleUnit;
     }
   | {
       above: number;
@@ -178,15 +180,16 @@ export type ScaleSettings = (
       limit: number;
       mode: 'hybrid';
       ratio: number;
+      unit: ScaleUnit;
     }
   | {
       from: string;
       mode: 'derived';
       ratio: number;
       round: number;
+      unit: ScaleUnit;
     }
-  | { grid: number; mode: 'grid'; steps: number }
-) & { unit: ScaleUnit };
+  | { grid: number; mode: 'grid'; steps: number; unit?: ScaleUnit };
 
 /** A DTCG unit that a scale step has. */
 export type ScaleUnit = DtcgDimension['unit'] | DtcgDuration['unit'];

@@ -13,6 +13,11 @@ import { keyOf } from '@ks/lib/design/groups.mts';
 import { noteProblems } from '@ks/lib/design/notes.mts';
 import { scaleProblems } from '@ks/lib/design/scales.mts';
 import { spacingTokenProblems } from '@ks/lib/design/spacing.mts';
+import {
+  shadowProblems,
+  typeStepProblems,
+  uppercaseRoles,
+} from '@ks/lib/design/step-rules.mts';
 import { sumProblems } from '@ks/lib/design/sums.mts';
 import { typedTokenProblems } from '@ks/lib/design/typed.mts';
 import { generate, OUTPUTS } from '@ks/scripts/tokens.mts';
@@ -74,6 +79,21 @@ describe('design/tokens.generated.ts', () => {
 
 it('has each step of design/kinscape.tokens.json as its settings give it', () => {
   expect(scaleProblems(source), 'run `npm run tokens`').toEqual([]);
+});
+
+// NFR-06
+it('holds each shadow layer on the steps of scale.shadow', () => {
+  expect(shadowProblems(source)).toEqual([]);
+});
+
+// NFR-06
+it('holds each type weight and tracking on its scale step', () => {
+  expect(
+    typeStepProblems(
+      source,
+      uppercaseRoles(read('app/components/foundation/Text.module.css'))
+    )
+  ).toEqual([]);
 });
 
 // NFR-05, NFR-06

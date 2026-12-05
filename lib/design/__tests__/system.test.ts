@@ -298,8 +298,8 @@ describe('systemTokens', () => {
     expect(system.type.groups[0].styles[1]).toEqual({
       fontSize: '2.4375rem',
       fontStyle: 'normal',
-      fontWeight: '500',
-      letterSpacing: '-0.015em',
+      fontWeight: '700',
+      letterSpacing: '-0.02em',
       lineHeight: '3rem',
       name: 'h1',
       usage: 'Page title, on a desktop and on a phone.',
@@ -443,7 +443,7 @@ describe('systemCss', () => {
     );
     expect(light).toContain('  --focus-ring: var(--brand);');
     expect(light).toContain('  --map-sea: #c9d5d2;');
-    expect(light).toContain('  --shadow-raised: 0 1px 2px');
+    expect(light).toContain('  --shadow-raised: 0 1px 4px');
   });
 
   it('holds spacing, radius, sizes, focus and font stacks in :root', () => {
@@ -486,7 +486,7 @@ describe('systemCss', () => {
 
   it('has a class per style and a @font-face per font', () => {
     expect(css).toContain(
-      '.h1 {\n  font-family: var(--font-display);\n  font-size: 2.4375rem;\n  line-height: 3rem;\n  font-weight: 500;\n  letter-spacing: -0.015em;\n  font-style: normal;\n}'
+      '.h1 {\n  font-family: var(--font-display);\n  font-size: 2.4375rem;\n  line-height: 3rem;\n  font-weight: 700;\n  letter-spacing: -0.02em;\n  font-style: normal;\n}'
     );
     expect(css.match(/@font-face/g)).toHaveLength(8);
   });

@@ -21,15 +21,23 @@ A value can refer to another with `{group.name}`.
 
 ## Scales
 
-The `scale` group holds the step groups `text`, `line`, `line-heading`, `space`, `radius`, `duration` and `length`.
+The `scale` group holds the step groups `text`, `line`, `line-heading`, `space`, `radius`, `duration`, `length`, `shadow` and `weight`. `tracking` has no settings.
 The settings of a group are in `$extensions.kinscape`: `mode`, `unit` and these inputs:
 
-- **grid:** `grid`, `steps`.
-- **ratio:** `base`, `ratio`, `below`, `above`, `round`, optional `min`.
+- **grid:** `grid`, `steps`. `weight` takes no `unit`.
+- **ratio:** `base`, `ratio`, `below`, `above`, `round`, optional `min` and `blur`.
 - **hybrid:** `grid`, `limit`, `ratio`, `above`.
 - **derived:** `from` (a step group), `ratio`, `round`.
 
 Widths and heights over 92px take `length` steps.
+
+A shadow layer has `offsetX` 0. A ring has no offset or blur, and its `spread` is a `shadow` step. Each other layer has `spread` 0, a `shadow` step offset and a blur `blur` steps above it.
+
+A `type.*.weight` refers to a `weight` step. A `type.*.tracking` refers to a `tracking` step:
+
+- `tight`: a Bricolage role at `text` 800 or above;
+- `wide`: an uppercase role;
+- `none`: each other role.
 
 A role takes a breakpoint step in `$extensions.kinscape.breakpoints.<name>`. `npm run tokens` writes a marked `@media` block.
 
@@ -101,6 +109,7 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 - `literals.test.ts` fails on a colour or shadow literal, or a bad local value.
 - `sizes.test.ts` fails on a size that equals a token or is off the tokens.
 - `map-sizes` fails a literal size in `features/map/`.
+- `design.test.ts` fails a shadow, weight or tracking off its [Scales](#scales) rule.
 
 ## The size check
 
@@ -109,7 +118,7 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 A size passes in these cases:
 
 - It is one of these:
-  - `0`, a percentage, an `fr` or a keyword;
+  - `0`, a percentage, an `fr` or a keyword, but not `normal`, `bold`, `bolder` or `lighter` as a weight;
   - `100vw`, `100vh` or `100dvh`;
   - a `1px`, `1rem` or `1em` beside a `*`;
   - a unitless factor or divisor;

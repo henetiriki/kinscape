@@ -1192,7 +1192,10 @@ test.describe('at 1440px', () => {
     const callout = state(page, 'Callout · error').getByRole('alert');
 
     await expect(callout).toHaveCSS('padding', '12px');
-    await expect(callout).toHaveCSS('box-shadow', /30px/);
+    await expect(callout).toHaveCSS(
+      'box-shadow',
+      await computed(page, 'div', 'box-shadow', 'var(--shadow-floating)')
+    );
   });
 
   test('Close and Copy chain keep a 44 x 44px hit area', async ({ page }) => {

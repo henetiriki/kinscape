@@ -256,7 +256,8 @@ const sizeWord = (words: { text: string }[]): number => {
  * The weight, size and line of a `font` shorthand, each with its offset in `value`. The size is the
  * word before a `/`, or the first length or function that is not a `var()`. A `var()` is the size
  * only when no other word fits. The line is the word after the `/`. The weight is a number of 3 or
- * 4 digits before the size.
+ * 4 digits, or `bold`, `bolder` or `lighter`, before the size. `normal` is no weight here: it can
+ * also set the style, the variant or the stretch.
  */
 export const fontPieces = (
   value: string
@@ -269,7 +270,7 @@ export const fontPieces = (
 
   const weight = words
     .slice(0, size)
-    .findIndex(word => /^\d{3,4}$/.test(word.text));
+    .findIndex(word => /^(\d{3,4}|bold|bolder|lighter)$/i.test(word.text));
   const line = slash > 0 ? words[slash + 1] : undefined;
 
   return [

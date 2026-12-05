@@ -19,7 +19,7 @@ export const roundTo = (value: number, unit: number): number =>
 const gridSteps = (
   grid: number,
   count: number,
-  unit: string
+  unit = ''
 ): Omit<Step, 'name'>[] =>
   Array.from({ length: count }, (_, at) => ({
     note: `Grid of ${grid}${unit}, step ${at + 1}.`,
@@ -83,7 +83,7 @@ export const stepsOf = (
   settings: ScaleSettings,
   tree?: DtcgTree
 ): Step[] => {
-  const px = settings.unit === 'rem' ? 'px' : settings.unit;
+  const px = settings.unit === 'rem' ? 'px' : (settings.unit ?? '');
 
   switch (settings.mode) {
     case 'derived':
@@ -131,17 +131,27 @@ export const stepsOf = (
 };
 
 /** The token of a step. A rem group builds its steps in px, so the token holds px ÷ 16 (exact in binary). */
-const tokenOf = (settings: ScaleSettings, step: Step): DtcgTree => ({
-  $description: step.note,
-  $type:
-    settings.unit === 'px' || settings.unit === 'rem'
-      ? 'dimension'
-      : 'duration',
-  $value: {
-    unit: settings.unit,
-    value: settings.unit === 'rem' ? step.value / REM_PX : step.value,
-  },
-});
+const tokenOf = (settings: ScaleSettings, step: Step): DtcgTree => {
+  const { unit } = settings;
+
+  // A grid with no unit holds CSS font weights.
+  if (unit === undefined) {
+    return {
+      $description: step.note,
+      $type: 'fontWeight',
+      $value: step.value,
+    };
+  }
+
+  return {
+    $description: step.note,
+    $type: unit === 'px' || unit === 'rem' ? 'dimension' : 'duration',
+    $value: {
+      unit,
+      value: unit === 'rem' ? step.value / REM_PX : step.value,
+    },
+  };
+};
 
 /** The groups of `scale` that have settings, by name. */
 const groupsOf = (tree: DtcgTree): [string, DtcgTree, ScaleSettings][] =>

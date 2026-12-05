@@ -4,6 +4,7 @@ import { asDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
   current,
   isCurrentOn,
+  merge,
   overlaps,
 } from '@ks/lib/domain/validity/validity.mts';
 
@@ -37,6 +38,33 @@ describe('current', () => {
     expect(current(rows, asDay(7)).map(row => row.id)).toEqual(['a', 'b']);
     expect(current(rows, asDay(10)).map(row => row.id)).toEqual(['b']);
     expect(current(rows, asDay(-1))).toEqual([]);
+  });
+});
+
+describe('merge', () => {
+  it('returns no spans for no rows', () => {
+    expect(merge([])).toEqual([]);
+  });
+
+  it('joins spans that touch or overlap and keeps a gap', () => {
+    expect(
+      merge([span(20, 30), span(0, 10), span(10, 15), span(5, 12)])
+    ).toEqual([span(0, 15), span(20, 30)]);
+  });
+
+  it('keeps an open end and absorbs later spans', () => {
+    expect(merge([span(5, null), span(0, 10), span(50, 60)])).toEqual([
+      span(0, null),
+    ]);
+    expect(merge([span(0, 10), span(5, null)])).toEqual([span(0, null)]);
+  });
+
+  it('does not change its input', () => {
+    const rows = [span(0, 10), span(5, 20)];
+
+    merge(rows);
+
+    expect(rows).toEqual([span(0, 10), span(5, 20)]);
   });
 });
 

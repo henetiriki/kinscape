@@ -1,6 +1,8 @@
 import type { Day } from '#ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
+import { asDay } from '#ks/lib/domain/boundaries/model.mts';
+
 const endOf = ({ validTo }: Validity): number => validTo ?? Infinity;
 
 /** Whether `day` is in `[validFrom, validTo)`. */
@@ -12,6 +14,29 @@ export const current = <T extends Validity>(
   rows: readonly T[],
   day: Day
 ): T[] => rows.filter(row => isCurrentOn(row, day));
+
+/** The days that `rows` hold, as sorted spans. `merge` joins each two spans that touch or overlap. */
+export const merge = (rows: readonly Validity[]): Validity[] => {
+  const spans: Validity[] = [];
+  const sorted = rows
+    .map(({ validFrom, validTo }) => ({ validFrom, validTo }))
+    .sort((a, b) => a.validFrom - b.validFrom);
+
+  for (const span of sorted) {
+    const last = spans.at(-1);
+
+    if (!last || (last.validTo !== null && span.validFrom > last.validTo)) {
+      spans.push(span);
+    } else if (last.validTo !== null) {
+      last.validTo =
+        span.validTo === null
+          ? null
+          : asDay(Math.max(last.validTo, span.validTo));
+    }
+  }
+
+  return spans;
+};
 
 /** Whether two validities share a day. An empty or reversed range shares none. */
 export const overlaps = (a: Validity, b: Validity): boolean =>

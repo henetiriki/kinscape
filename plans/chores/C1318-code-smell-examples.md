@@ -50,6 +50,17 @@
 
 `docs/architecture.md` is not a hand-back path, so a PR can change it with no tech-lead build. The review reads main's copy, so a PR cannot change the rules that judge it.
 
+## Decisions
+
+**D1 · The link cycle of the new links** · Decides: Tech lead
+
+The `review.md` link to `review-code.md#placement` closes a link cycle through `docs/README.md`. `doc-links.test.ts` rejects it. Done check 4 needs only the `review-code.md` links.
+
+- ~~**A.** Add `review-code.md`, `docs/README.md`, `design/DESIGN.md` and `.github/workflows/README.md` to the topic-files entry of `ALLOWLIST`. Keep the link.~~
+- **B.** In `review.md`, name the Placement rules of `review-code.md` as text. Change no `ALLOWLIST` entry.
+
+**Answer: B** (Tech lead)
+
 ## Files that change
 
 | File                                                             | New / changed | What                                                                                   |
@@ -101,3 +112,4 @@
 - The `docs/architecture.md` budget is 680 words, not a smaller rise: the three rules add 72 words.
 - The CI build wrote the `plan-rule-citations.test.ts` change as a removal of the Placement and Pattern table sections. The `code.md` sections Code smells and Scale stay.
 - The tech lead builds the hand-back rows (`code.md`, `review-code.md`, `review.md`, `claude-code-review.yml`). Until then `code-rules.test.ts` and the `load-agent-files.test.ts` main-files tests fail.
+- `review.md` links `code.md#code-smells` and names the Placement rules of `review-code.md` as text (D1).

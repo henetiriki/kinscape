@@ -2,7 +2,7 @@
 
 ## Rules
 
-Check the diff against `.claude/rules/topics/security.md` and the [Data rules](../../.claude/rules/topics/data.md#data-rules). Quote each rule that it breaks. In the checkout, `AGENTS.md`, `.claude/rules/topics/` and `docs/patterns/` are not the PR's copies; the PR's changes to them are in the diff.
+Check the diff against `.claude/rules/topics/security.md` and the [Data rules](../../.claude/rules/topics/data.md#data-rules). Quote each rule that it breaks. In the checkout, `AGENTS.md`, `.claude/rules/topics/`, `docs/patterns/` and `docs/architecture.md` are not the PR's copies; the PR's changes to them are in the diff.
 
 Flag a test change that the [failing-tests rule](../../.claude/rules/topics/tests.md#failing-tests) does not allow. Never suggest `## Deviations` alone as the fix. Flag a new `v8 ignore` with no reason ([test rules](../../.claude/rules/topics/tests.md)).
 
@@ -14,15 +14,20 @@ Check that the lines the diff adds follow `.claude/rules/topics/writing.md`. An 
 
 ## Code smells (not style)
 
-Check the diff against the [Code smells](../../.claude/rules/topics/code.md#code-smells) section.
+Check the diff against the [Code smells](../../.claude/rules/topics/code.md#code-smells) section. Name the refactoring that fixes a break, for example Extract Function, Split Phase, Move Function or Remove Dead Code.
 
 ## Placement
 
-Check the diff against the [Placement](../../.claude/rules/topics/code.md#placement) section.
+Check the diff against these rules:
+
+- [_Where does X go_](../../docs/architecture.md#where-does-x-go);
+- the layer table in [Enforcement](../../docs/architecture.md#enforcement);
+- the rows of [Patterns](../../docs/architecture.md#patterns) and `docs/patterns/` whose _Enforced by_ is "Review";
+- the naming rule in [`AGENTS.md` › _Source of truth_](../../AGENTS.md#source-of-truth).
 
 ## Pattern table
 
-Check the diff against the [Pattern table](../../.claude/rules/topics/code.md#pattern-table) section.
+Check the diff against the rules above the table in [Patterns](../../docs/architecture.md#patterns).
 
 ## New surface
 

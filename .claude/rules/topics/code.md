@@ -1,31 +1,21 @@
 # Code rules
 
-The reviewer flags a broken rule. It names the refactoring that fixes it, for example:
-
-- Extract Function
-- Split Phase
-- Move Function
-- Remove Dead Code
+Follow these rules when you write code. The review flags a break of each.
 
 ## Code smells
 
-- Keep logic in one place: no copied helper, and no second implementation of one port.
-- Keep a function to one phase.
-- Follow the [missing-components rule](scope.md#missing-components).
-- Define a type or constant once. Search for its name first.
-- If a domain type exists (`Day`, branded ids, `lib/domain/validity/`), use it, not a list of primitives.
-
-## Placement
-
-- Put each new file where `docs/architecture.md` › _Where does X go_ and its layer table say (no domain type under `lib/ui`).
-- Follow the pattern rows of `docs/architecture.md` and `docs/patterns/` whose _Enforced by_ is "Review".
-- Follow the naming rule in [`AGENTS.md` › _Source of truth_](../../../AGENTS.md#source-of-truth).
-
-## Pattern table
-
-- When you add a pattern, rule or guard, name the test or lint rule that fails when it breaks. When you call a rule "enforced", do the same. Write "Review" only for a rule no test can express.
-- List a new top-level folder or script in the _Where_ column of its pattern rows.
-- Add a new path in a _Where_ cell of a pattern file to the `paths:` of that file too.
+- **One home.** Give a helper, a test setup or a CSS block one home. Import it. In CSS, use `composes`, as the _Variants are data attributes_ row of [`docs/patterns/components.md`](../../../docs/patterns/components.md) says.
+  Why: a fix to one copy misses the other copies.
+  Example: `app/components/foundation/focus.module.css` › `ring`. Each control takes the focus ring with `composes`.
+- **Derive from the source.** Import or derive a constant, a type or a list from its source (a schema, a token or a union). Do not type it again.
+  Why: a value that you type again drifts from its source with no error.
+  Example: `lib/domain/boundaries/types.ts` › `Source`. `z.output<typeof sourceRow>` derives it from the schema.
+- **One phase.** Keep a function to one phase. Lint stops a function at 60 lines. Also split a shorter function that has two phases.
+  Why: you can then test and change each phase alone.
+  Example: `scripts/hand-back.mts` › `tableRows`. It only parses the table; `isHandBack` judges each path.
+- **Domain types.** If a domain type exists (`Day`, branded ids, `lib/domain/validity/`), use it, not a primitive.
+  Why: the type checker then stops a wrong value.
+  Example: `lib/domain/validity/types.ts` › `Validity`. `validFrom` and `validTo` are `Day`, not `number`.
 
 ## Scale
 

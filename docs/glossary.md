@@ -6,31 +6,31 @@ Add each new term in its A to Z place.
 
 The linked file owns each meaning.
 
-| Term               | Meaning                                                                   | Defined in                                                      |
-| ------------------ | ------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Account            | A sign-in, with no link to a Person                                       | [Key concepts](requirements.md#key-concepts)                    |
-| Address            | The location exactly as a record writes it                                | [Key concepts](requirements.md#key-concepts)                    |
-| Boundary version   | The shape of one Polity between two dates                                 | [Key concepts](requirements.md#key-concepts)                    |
-| Bug                | An issue that reports something broken                                    | [How we work](how-we-work.md#which-issue-do-i-need)             |
-| Chore              | An issue that changes tooling, CI, docs, process or settings              | [How we work](how-we-work.md#which-issue-do-i-need)             |
-| Claude             | The role that drafts, builds, tests and fixes. It approves nothing.       | [How we work](how-we-work.md#roles-and-labels-whose-turn-is-it) |
-| Fuzzy date         | A genealogical date with a qualifier                                      | [Key concepts](requirements.md#key-concepts)                    |
-| Hand-back path     | A path that only the tech lead builds                                     | [Scope rules](../.claude/rules/topics/scope.md#hand-back)       |
-| Intent             | The outcome wanted, and why                                               | [How we work](how-we-work.md#intent-spec-plan)                  |
-| Jurisdiction chain | The Polities that contain a point on a date                               | [Key concepts](requirements.md#key-concepts)                    |
-| Map date           | The date that the date control shows                                      | [Key concepts](requirements.md#key-concepts)                    |
-| Person             | An individual in the family tree                                          | [Key concepts](requirements.md#key-concepts)                    |
-| Pin                | A Person tied to a Place for a date or date range                         | [Key concepts](requirements.md#key-concepts)                    |
-| Place              | A physical location, separate from its names and rulers                   | [Key concepts](requirements.md#key-concepts)                    |
-| Place name         | A name that a Place had for a period                                      | [Key concepts](requirements.md#key-concepts)                    |
-| Plan               | How to build a Spec, Bug or Chore                                         | [How we work](how-we-work.md#intent-spec-plan)                  |
-| Polity             | A governing unit: colony, republic, province, homeland or district        | [Key concepts](requirements.md#key-concepts)                    |
-| Product owner      | The person who decides what the user sees                                 | [How we work](how-we-work.md#roles-and-labels-whose-turn-is-it) |
-| Relationship       | A parent–child or spouse link between two people                          | [Key concepts](requirements.md#key-concepts)                    |
-| Spec               | One slice of an Intent, small enough for one pull request                 | [How we work](how-we-work.md#intent-spec-plan)                  |
-| Tech lead          | The person who decides how to build it                                    | [How we work](how-we-work.md#roles-and-labels-whose-turn-is-it) |
-| Tree               | The people, relationships, pins, sources and places that Accounts work on | [Key concepts](requirements.md#key-concepts)                    |
-| Viewer             | Whoever reads a Tree                                                      | [Key concepts](requirements.md#key-concepts)                    |
+| Term               | Meaning                                                                                   | Defined in                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Account            | A sign-in, with no link to a Person                                                       | [Key concepts](requirements.md#key-concepts)                    |
+| Address            | The location exactly as a record writes it                                                | [Key concepts](requirements.md#key-concepts)                    |
+| Boundary version   | The shape of one Polity between two dates                                                 | [Key concepts](requirements.md#key-concepts)                    |
+| Bug                | An issue that reports something broken                                                    | [How we work](how-we-work.md#which-issue-do-i-need)             |
+| Chore              | An issue that changes tooling, CI, docs, process or settings                              | [How we work](how-we-work.md#which-issue-do-i-need)             |
+| Claude             | The role that drafts, builds, tests and fixes. It approves nothing.                       | [How we work](how-we-work.md#roles-and-labels-whose-turn-is-it) |
+| Fuzzy date         | A genealogical date with a qualifier                                                      | [Key concepts](requirements.md#key-concepts)                    |
+| Hand-back path     | A path that only the tech lead builds                                                     | [Scope rules](../.claude/rules/topics/scope.md#hand-back)       |
+| Intent             | The outcome wanted, and why                                                               | [How we work](how-we-work.md#intent-spec-plan)                  |
+| Jurisdiction chain | The Polities that contain a point on a date, and their dated parents                      | [Key concepts](requirements.md#key-concepts)                    |
+| Map date           | The date that the date control shows                                                      | [Key concepts](requirements.md#key-concepts)                    |
+| Person             | An individual in the family tree                                                          | [Key concepts](requirements.md#key-concepts)                    |
+| Pin                | A Person tied to a Place for a date or date range                                         | [Key concepts](requirements.md#key-concepts)                    |
+| Place              | A physical location, separate from its names and rulers                                   | [Key concepts](requirements.md#key-concepts)                    |
+| Place name         | A name that a Place had for a period                                                      | [Key concepts](requirements.md#key-concepts)                    |
+| Plan               | How to build a Spec, Bug or Chore                                                         | [How we work](how-we-work.md#intent-spec-plan)                  |
+| Polity             | A governing unit: colony, republic, province, protectorate, homeland, district or country | [Key concepts](requirements.md#key-concepts)                    |
+| Product owner      | The person who decides what the user sees                                                 | [How we work](how-we-work.md#roles-and-labels-whose-turn-is-it) |
+| Relationship       | A parent–child or spouse link between two people                                          | [Key concepts](requirements.md#key-concepts)                    |
+| Spec               | One slice of an Intent, small enough for one pull request                                 | [How we work](how-we-work.md#intent-spec-plan)                  |
+| Tech lead          | The person who decides how to build it                                                    | [How we work](how-we-work.md#roles-and-labels-whose-turn-is-it) |
+| Tree               | The people, relationships, pins, sources and places that Accounts work on                 | [Key concepts](requirements.md#key-concepts)                    |
+| Viewer             | Whoever reads a Tree                                                                      | [Key concepts](requirements.md#key-concepts)                    |
 
 ## Glossary terms
 

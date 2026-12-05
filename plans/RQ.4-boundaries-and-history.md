@@ -65,3 +65,5 @@ The Spec gives the final text, word for word. The build copies it and words noth
 The Spec's _Out of scope / carried forward_ list holds each item. RQ.5 (#1339) edits other rows of the same tables after this Spec merges.
 
 ## Deviations
+
+- `git grep polity-timeline` finds only this plan file. No other file names the image. Acceptance check 2 holds for each file except this plan.

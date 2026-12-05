@@ -8,7 +8,7 @@ Slice a milestone's Intent into **child Intents**. Each child is one outcome tha
 2. Find the umbrella: run `gh issue list --type Intent --state all --search "M<n> in:title"`. Take the title that starts `Intent: M<n> `, with a space. A child `Intent: M<n>.<k>` does not match. If none matches, say so and stop.
 3. Read the umbrella. Run `gh issue view <number> --comments`. Then run `gh issue view <number> --json id,state,title,body`. Without `gh`, ask the user to paste the body and the comments.
 4. If the umbrella is closed, stop. Edit nothing. Say that a change needs a new Intent.
-5. Read the milestone in `docs/requirements.md` › _Build milestones_. Take its requirement IDs, their acceptance checks and the _Open questions_ that touch it. Read the answers to open questions in the comments.
+5. Read the milestone in `docs/requirements.md` › _Build milestones_. Take its requirement IDs, their acceptance checks and the _Open questions_ that touch it. Read the answers to open questions in the comments. Before you slice, follow [Question the requirements](SKILL.md#question-the-requirements).
 6. Find an earlier slice list in the comments. Its first line is `Slice list: child Intents`. Ignore a list with no first line, and a list with the first line `Slice list: Specs`. If you find a child list, start from it. Ask only about what changed.
 7. Read `docs/how-we-work.md`. Read the repository as needed.
 

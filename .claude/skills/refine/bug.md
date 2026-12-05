@@ -29,6 +29,8 @@ Ask questions as described in `SKILL.md`, until you settle these four sections:
 - **Acceptance checks:** Given / When / Then checks, each one able to become an automated test.
 - **Must not break:** the requirements and Specs that use the code or behaviour the fix changes. Give each its ID or issue number.
 
+Write each doubt as a decision under _Open questions_ of the [doubt Intent](filing.md#file-a-doubt-intent).
+
 ## The draft
 
 Show the four sections as `###` headings, in the order above, as the form shows its boxes. Then run the check round on _Acceptance checks_.

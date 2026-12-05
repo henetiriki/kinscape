@@ -11,7 +11,7 @@ Slice an accepted Intent into **Specs**. Each Spec is small enough for one plan 
    - `Intent: M<n>.<k> <name>` is a child Intent. Its Specs get `M<n>.<k>.<j>`.
    - Any other Intent gets a short prefix (`DM.1`). Ask the user for it.
 4. Find an earlier slice list in the comments. Its first line is `Slice list: Specs`. Ignore each other comment, including an old list with no first line. If you find a Spec list, start from it. Ask only about what changed.
-5. Read `docs/requirements.md` (the named requirements, _Key concepts_, _Suggested tech approach_), `docs/how-we-work.md`, `design/DESIGN.md` and its design files.
+5. Read `docs/requirements.md` (the named requirements, _Key concepts_, _Suggested tech approach_), `docs/how-we-work.md`, `design/DESIGN.md` and its design files. Before you slice, follow [Question the requirements](SKILL.md#question-the-requirements).
 6. Read the repository as needed.
 7. If the Intent isn't clear enough to design from, say so and stop: the PO answers on the Intent. For a milestone's Intent, a question only the PO can answer becomes a PO decision on the Spec it affects.
 

@@ -90,3 +90,7 @@ Each `.claude/skills/` row is a hand-back path. `claude-hand-back.yml` labels th
 ## Deviations
 
 <!-- Add these during the build. One line each: what changed, why, the commit. -->
+
+- `filing.md` budget raised from 1290 to 1350: the new section needed 109 words, and a trim with no rule change freed 49.
+- `filing.md` step 6 of _File a doubt Intent_ reuses filing steps 4 to 7 with `--type Intent`, in place of a full `gh issue create` line: fewer words, same command.
+- `scripts/doc-links.mts`: the two slice files join the refine entry of `ALLOWLIST`. Their new links to `SKILL.md` close a cycle, as `chore.md` and `intent.md` already do.

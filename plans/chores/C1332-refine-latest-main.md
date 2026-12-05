@@ -102,5 +102,6 @@ No test reads a skill file. Each check is a `/refine` run in a local session. Th
 ## Deviations
 
 - `main-copy.md` runs `git pull --ff-only origin main`, not a bare `git pull --ff-only`. The global `branch.autosetupmerge` is `false`, so a new clone's `main` has no upstream, and a bare pull fails.
+- `scripts/__tests__/refine-skill.test.ts` reads the skill text, and expects `git fetch origin main` in step 8. `SKILL.md` step 8 names the command in its link line, so the test does not change.
 - The _Step 8_ section has no step for the Spec checks. `SKILL.md` step 8 runs them on the copy, so the checks run once.
 - The _Proof_ runs used the `main-copy.md` commands in a throwaway clone, not `/refine`. The skill has `disable-model-invocation`, so a session cannot start it. The label question was not run: it edits a GitHub issue.

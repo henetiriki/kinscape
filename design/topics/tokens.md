@@ -21,15 +21,19 @@ A value can refer to another with `{group.name}`.
 
 ## Scales
 
-The `scale` group holds the step groups `text`, `line`, `line-heading`, `space`, `radius`, `duration` and `length`.
+The `scale` group holds the step groups `text`, `line`, `line-heading`, `space`, `radius`, `duration`, `length`, `shadow` and `weight`. `tracking` has three steps and no settings.
 The settings of a group are in `$extensions.kinscape`: `mode`, `unit` and these inputs:
 
-- **grid:** `grid`, `steps`.
-- **ratio:** `base`, `ratio`, `below`, `above`, `round`, optional `min`.
+- **grid:** `grid`, `steps`. `weight` takes no `unit`.
+- **ratio:** `base`, `ratio`, `below`, `above`, `round`, optional `min` and `blur`.
 - **hybrid:** `grid`, `limit`, `ratio`, `above`.
 - **derived:** `from` (a step group), `ratio`, `round`.
 
 Widths and heights over 92px take `length` steps.
+
+A shadow layer has `offsetX` 0. A ring has no offset and no blur, and its `spread` is a `shadow` step. Each other layer has `spread` 0, an offset that is a `shadow` step, and a blur `blur` steps above it. A `type.*.weight` refers to a `weight` step.
+
+A `type.*.tracking` refers to a `tracking` step: `tight` for a Bricolage role at `text` 800 or above, `wide` for an uppercase role, else `none`. `design.test.ts` checks these rules.
 
 A role takes a breakpoint step in `$extensions.kinscape.breakpoints.<name>`. `npm run tokens` writes a marked `@media` block.
 
@@ -109,7 +113,7 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 A size passes in these cases:
 
 - It is one of these:
-  - `0`, a percentage, an `fr` or a keyword;
+  - `0`, a percentage, an `fr` or a keyword, but not `normal`, `bold`, `bolder` or `lighter` as a weight;
   - `100vw`, `100vh` or `100dvh`;
   - a `1px`, `1rem` or `1em` beside a `*`;
   - a unitless factor or divisor;

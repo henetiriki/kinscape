@@ -46,11 +46,11 @@ export const colour = {
 } as const;
 
 export const shadow = {
-  "raised": "0 1px 2px rgb(24 33 27 / 0.08), 0 6px 20px rgb(24 33 27 / 0.12)",
-  "floating": "0 1px 2px rgb(24 33 27 / 0.1), 0 10px 30px rgb(24 33 27 / 0.2)",
-  "modal": "0 10px 40px rgb(24 33 27 / 0.3)",
-  "sheet": "0 -6px 24px rgb(24 33 27 / 0.16)",
-  "segment": "0 1px 2px rgb(24 33 27 / 0.18)",
+  "raised": "0 1px 4px rgb(24 33 27 / 0.08), 0 6px 16px rgb(24 33 27 / 0.12)",
+  "floating": "0 1px 4px rgb(24 33 27 / 0.1), 0 11px 32px rgb(24 33 27 / 0.2)",
+  "modal": "0 16px 45px rgb(24 33 27 / 0.3)",
+  "sheet": "0 -8px 23px rgb(24 33 27 / 0.16)",
+  "segment": "0 1px 4px rgb(24 33 27 / 0.18)",
   "thumb": "0 0 0 1px #264f29, 0 2px 6px rgb(24 33 27 / 0.3)"
 } as const;
 
@@ -72,8 +72,8 @@ export const type = {
     "font": "'Bricolage Grotesque', sans-serif",
     "size": "2.4375rem",
     "line": "3rem",
-    "weight": "500",
-    "tracking": "-0.015em"
+    "weight": "700",
+    "tracking": "-0.02em"
   },
   "h2": {
     "font": "'Bricolage Grotesque', sans-serif",

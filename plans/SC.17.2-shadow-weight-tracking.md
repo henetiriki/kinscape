@@ -45,6 +45,7 @@ The plan lists no board. Each board reads the shadows, weights and tracking thro
 | `lib/design/__tests__/system.test.ts`                                                     | changed       | `:301-302` and `:489` expect 700 and −0.02em; `:446` expects `0 1px 4px`                                                                        |
 | `design/topics/tokens.md`                                                                 | changed       | › Scales: three groups, `blur`, the unitless grid, the shadow rule and the tracking rule. › The checks: the `design.test.ts` line. `:112` (D11) |
 | `scripts/word-count.mts`                                                                  | changed       | `tokens.md` budget 1020 (D12)                                                                                                                   |
+| `scripts/__tests__/word-count.test.ts`                                                    | changed       | The `tokens.md` budget case expects 1020                                                                                                        |
 | `design/topics/foundations.md`                                                            | changed       | `:23` "700" (D10); `:34` 700 and −0.02em                                                                                                        |
 | `design/topics/components.md`                                                             | changed       | `:49` names no row width                                                                                                                        |
 | `docs/architecture.md`                                                                    | changed       | `lib/design/step-rules.mts` in the _Where_ cell of _Tokens are the one source_                                                                  |
@@ -102,6 +103,10 @@ The tech lead runs steps 3 to 5 and the workflow. The sandbox cannot start Chrom
 | Steps 2 to 7 done                                 | The PR commits of steps 4, 5 and the workflow                                          |
 | `ds/kinscape/` sha256                             | Step 4.6 report in the PR                                                              |
 | AGENTS.md › Commands pass                         | CI                                                                                     |
+
+## Deviations
+
+- `notTokens` keeps the whole `font` pair and adds the weight as a second pair, so the existing `font 13px` board message stays. The board case in `sizes.test.ts` gains a `font-weight 600` line.
 
 ## Out of scope
 

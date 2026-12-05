@@ -20,7 +20,7 @@ paths:
 
 | Font                | Weights                           | Used for                                                |
 | ------------------- | --------------------------------- | ------------------------------------------------------- |
-| Bricolage Grotesque | 500, 700                          | Wordmark, page titles, the place name in a popup        |
+| Bricolage Grotesque | 700                               | Wordmark, page titles, the place name in a popup        |
 | Public Sans         | 400, 500, 600, italic 400 and 500 | All UI text and every map label                         |
 | JetBrains Mono      | 400, 500                          | Dates, coordinates, keyboard hints, code. Ligatures off |
 
@@ -31,7 +31,7 @@ All three are OFL fonts. The app and the snapshots load the same `@fontsource` f
 | Style                           | Font · size / line · weight                | Used for                           |
 | ------------------------------- | ------------------------------------------ | ---------------------------------- |
 | Display (`display`)             | Bricolage 49 / 60 · 700 · tracking −0.02em | Sign-in headline                   |
-| H1 (`h1`)                       | Bricolage 39 / 48 · 500 · −0.015em         | Page title; 31 / 40 on a phone     |
+| H1 (`h1`)                       | Bricolage 39 / 48 · 700 · −0.02em          | Page title; 31 / 40 on a phone     |
 | H2 (`h2`)                       | Bricolage 25 / 32 · 700                    | Dialog and section titles          |
 | H3 (`h3`)                       | Bricolage 20 / 24 · 700                    | Place name in a popup, cards       |
 | Title (`title`)                 | Public Sans 16 / 24 · 600                  | Notice titles, row titles          |

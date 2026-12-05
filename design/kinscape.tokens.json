@@ -531,6 +531,169 @@
           "unit": "px"
         }
       }
+    },
+    "shadow": {
+      "100": {
+        "$description": "Base 4px, ratio 1.414 to the power -3, rounded to 1px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 1
+        }
+      },
+      "200": {
+        "$description": "Base 4px, ratio 1.414 to the power -2, rounded to 1px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 2
+        }
+      },
+      "300": {
+        "$description": "Base 4px, ratio 1.414 to the power -1, rounded to 1px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 3
+        }
+      },
+      "400": {
+        "$description": "Base 4px, ratio 1.414 to the power 0, rounded to 1px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
+        }
+      },
+      "500": {
+        "$description": "Base 4px, ratio 1.414 to the power 1, rounded to 1px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 6
+        }
+      },
+      "600": {
+        "$description": "Base 4px, ratio 1.414 to the power 2, rounded to 1px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 8
+        }
+      },
+      "700": {
+        "$description": "Base 4px, ratio 1.414 to the power 3, rounded to 1px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 11
+        }
+      },
+      "800": {
+        "$description": "Base 4px, ratio 1.414 to the power 4, rounded to 1px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "900": {
+        "$description": "Base 4px, ratio 1.414 to the power 5, rounded to 1px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 23
+        }
+      },
+      "1000": {
+        "$description": "Base 4px, ratio 1.414 to the power 6, rounded to 1px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 32
+        }
+      },
+      "1100": {
+        "$description": "Base 4px, ratio 1.414 to the power 7, rounded to 1px.",
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 45
+        }
+      },
+      "$extensions": {
+        "kinscape": {
+          "above": 7,
+          "base": 4,
+          "below": 3,
+          "blur": 3,
+          "mode": "ratio",
+          "ratio": 1.414,
+          "round": 1,
+          "unit": "px"
+        }
+      }
+    },
+    "weight": {
+      "100": {
+        "$description": "Grid of 100, step 1.",
+        "$type": "fontWeight",
+        "$value": 100
+      },
+      "200": {
+        "$description": "Grid of 100, step 2.",
+        "$type": "fontWeight",
+        "$value": 200
+      },
+      "300": {
+        "$description": "Grid of 100, step 3.",
+        "$type": "fontWeight",
+        "$value": 300
+      },
+      "400": {
+        "$description": "Grid of 100, step 4.",
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "500": {
+        "$description": "Grid of 100, step 5.",
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "600": {
+        "$description": "Grid of 100, step 6.",
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "700": {
+        "$description": "Grid of 100, step 7.",
+        "$type": "fontWeight",
+        "$value": 700
+      },
+      "$extensions": {
+        "kinscape": {
+          "grid": 100,
+          "mode": "grid",
+          "steps": 7
+        }
+      }
+    },
+    "tracking": {
+      "tight": {
+        "$description": "Bricolage Grotesque at the text 800 step and above.",
+        "$type": "number",
+        "$value": -0.02
+      },
+      "none": {
+        "$description": "Every other role.",
+        "$type": "number",
+        "$value": 0
+      },
+      "wide": {
+        "$description": "A role that sets all caps.",
+        "$type": "number",
+        "$value": 0.1
+      }
     }
   },
   "colour": {
@@ -928,7 +1091,7 @@
             "unit": "px"
           },
           "blur": {
-            "value": 2,
+            "value": 4,
             "unit": "px"
           },
           "spread": {
@@ -952,7 +1115,7 @@
             "unit": "px"
           },
           "blur": {
-            "value": 20,
+            "value": 16,
             "unit": "px"
           },
           "spread": {
@@ -982,7 +1145,7 @@
             "unit": "px"
           },
           "blur": {
-            "value": 2,
+            "value": 4,
             "unit": "px"
           },
           "spread": {
@@ -1002,11 +1165,11 @@
             "unit": "px"
           },
           "offsetY": {
-            "value": 10,
+            "value": 11,
             "unit": "px"
           },
           "blur": {
-            "value": 30,
+            "value": 32,
             "unit": "px"
           },
           "spread": {
@@ -1031,11 +1194,11 @@
           "unit": "px"
         },
         "offsetY": {
-          "value": 10,
+          "value": 16,
           "unit": "px"
         },
         "blur": {
-          "value": 40,
+          "value": 45,
           "unit": "px"
         },
         "spread": {
@@ -1059,11 +1222,11 @@
           "unit": "px"
         },
         "offsetY": {
-          "value": -6,
+          "value": -8,
           "unit": "px"
         },
         "blur": {
-          "value": 24,
+          "value": 23,
           "unit": "px"
         },
         "spread": {
@@ -1091,7 +1254,7 @@
           "unit": "px"
         },
         "blur": {
-          "value": 2,
+          "value": 4,
           "unit": "px"
         },
         "spread": {
@@ -1189,11 +1352,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 700
+        "$value": "{scale.weight.700}"
       },
       "tracking": {
         "$type": "number",
-        "$value": -0.02
+        "$value": "{scale.tracking.tight}"
       }
     },
     "h1": {
@@ -1222,11 +1385,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 500
+        "$value": "{scale.weight.700}"
       },
       "tracking": {
         "$type": "number",
-        "$value": -0.015
+        "$value": "{scale.tracking.tight}"
       }
     },
     "h2": {
@@ -1245,11 +1408,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 700
+        "$value": "{scale.weight.700}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "h3": {
@@ -1268,11 +1431,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 700
+        "$value": "{scale.weight.700}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "title": {
@@ -1291,11 +1454,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 600
+        "$value": "{scale.weight.600}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "body": {
@@ -1314,11 +1477,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 400
+        "$value": "{scale.weight.400}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "label": {
@@ -1337,11 +1500,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 600
+        "$value": "{scale.weight.600}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "small": {
@@ -1360,11 +1523,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 400
+        "$value": "{scale.weight.400}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "credits": {
@@ -1383,11 +1546,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 400
+        "$value": "{scale.weight.400}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "overline": {
@@ -1406,11 +1569,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 600
+        "$value": "{scale.weight.600}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0.1
+        "$value": "{scale.tracking.wide}"
       }
     },
     "control": {
@@ -1429,11 +1592,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 600
+        "$value": "{scale.weight.600}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "chip": {
@@ -1452,11 +1615,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 600
+        "$value": "{scale.weight.600}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "chip-off": {
@@ -1475,11 +1638,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 400
+        "$value": "{scale.weight.400}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "control-small": {
@@ -1498,11 +1661,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 600
+        "$value": "{scale.weight.600}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "link": {
@@ -1521,11 +1684,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 500
+        "$value": "{scale.weight.500}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "link-small": {
@@ -1544,11 +1707,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 500
+        "$value": "{scale.weight.500}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "mono-title": {
@@ -1567,11 +1730,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 500
+        "$value": "{scale.weight.500}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "mono": {
@@ -1590,11 +1753,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 400
+        "$value": "{scale.weight.400}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     },
     "mono-caption": {
@@ -1613,11 +1776,11 @@
       },
       "weight": {
         "$type": "fontWeight",
-        "$value": 400
+        "$value": "{scale.weight.400}"
       },
       "tracking": {
         "$type": "number",
-        "$value": 0
+        "$value": "{scale.tracking.none}"
       }
     }
   },

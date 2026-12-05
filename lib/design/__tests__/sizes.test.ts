@@ -179,6 +179,61 @@ describe('a property with no group', () => {
     ]);
   });
 
+  // NFR-06
+  it.each(['normal', 'bold', 'bolder', 'lighter'])(
+    'fails the keyword weight %s in CSS and in a style prop',
+    word => {
+      expect(
+        off('a.module.css', css(`  font-weight: ${word};`)).map(size => [
+          size.property,
+          size.value,
+        ])
+      ).toEqual([['font-weight', word]]);
+      expect(
+        off('A.tsx', tsx(`{ fontWeight: '${word}' }`)).map(size => [
+          size.property,
+          size.value,
+        ])
+      ).toEqual([['font-weight', word]]);
+    }
+  );
+
+  // NFR-06
+  it.each(['inherit', 'initial', 'unset', 'revert', 'revert-layer'])(
+    'passes the wide keyword %s as a weight',
+    word => {
+      expect(off('a.module.css', css(`  font-weight: ${word};`))).toEqual([]);
+    }
+  );
+
+  // NFR-06
+  it.each(['bold', 'bolder', 'lighter'])(
+    'fails %s before the size of a font shorthand as a weight',
+    word => {
+      expect(
+        off('a.module.css', css(`  font: ${word} 14px/1.2 sans-serif;`)).map(
+          size => [size.property, size.value]
+        )
+      ).toEqual([
+        ['font-weight', word],
+        ['font-size', '14px'],
+        ['line-height', '1.2'],
+      ]);
+    }
+  );
+
+  // NFR-06
+  it('passes normal before the size of a font shorthand', () => {
+    expect(
+      off('a.module.css', css('  font: normal var(--s) var(--font-body);'))
+    ).toEqual([]);
+    expect(
+      off('a.module.css', css('  font: italic normal 14px sans-serif;')).map(
+        size => size.property
+      )
+    ).toEqual(['font-size']);
+  });
+
   it('passes a font shorthand with a keyword and vars', () => {
     expect(off('a.module.css', css('  font: inherit;'))).toEqual([]);
     expect(
@@ -965,7 +1020,29 @@ describe('boardSizeProblems', () => {
       board({ style: 'font: 600 13px/1.4 serif; gap: 0', tag: 'p' })
     ).toEqual([
       'A.dc.html: p style="font: 600 13px/1.4 serif; gap: 0": font 13px is not a token',
+      'A.dc.html: p style="font: 600 13px/1.4 serif; gap: 0": font-weight 600 is not a token',
     ]);
+  });
+
+  // NFR-06
+  it('fails a keyword weight on a board, in a style and in a shorthand', () => {
+    expect(board({ style: 'font-weight: bold', tag: 'b' }), 'a style').toEqual([
+      'A.dc.html: b style="font-weight: bold": font-weight bold is not a token',
+    ]);
+    expect(board({ style: { fontWeight: 'lighter' }, tag: 'i' })).toEqual([
+      'A.dc.html: i style="font-weight: lighter": font-weight lighter is not a token',
+    ]);
+    expect(
+      board({ style: 'font: bolder var(--s) serif', tag: 'p' }),
+      'a shorthand'
+    ).toEqual([
+      'A.dc.html: p style="font: bolder var(--s) serif": font-weight bolder is not a token',
+    ]);
+    expect(
+      board({ style: 'font: normal var(--s) serif', tag: 'p' }),
+      'normal'
+    ).toEqual([]);
+    expect(board({ style: 'font-weight: inherit', tag: 'p' })).toEqual([]);
   });
 
   it('reads a number of a style object as px, except a unitless property', () => {

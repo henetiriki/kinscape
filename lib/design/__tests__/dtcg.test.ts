@@ -152,6 +152,10 @@ describe('cssText', () => {
     );
     expect(text(['type', 'h1', 'weight'], 'fontWeight', 500)).toBe('500');
     expect(text(['type', 'h1', 'tracking'], 'number', -0.015)).toBe('-0.015em');
+    expect(text(['scale', 'tracking', 'tight'], 'number', -0.02)).toBe(
+      '-0.02em'
+    );
+    expect(text(['scale', 'weight', '700'], 'fontWeight', 700)).toBe('700');
     expect(text(['z', 'menu'], 'number', 10)).toBe('10');
     expect(
       text(['shadow', 'thumb'], 'shadow', {

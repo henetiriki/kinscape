@@ -42,11 +42,11 @@
   --google-text: #1f1f1f;
   --google-border: #747775;
   --google-mark: #5f6368;
-  --shadow-raised: 0 1px 2px rgb(24 33 27 / 0.08), 0 6px 20px rgb(24 33 27 / 0.12);
-  --shadow-floating: 0 1px 2px rgb(24 33 27 / 0.1), 0 10px 30px rgb(24 33 27 / 0.2);
-  --shadow-modal: 0 10px 40px rgb(24 33 27 / 0.3);
-  --shadow-sheet: 0 -6px 24px rgb(24 33 27 / 0.16);
-  --shadow-segment: 0 1px 2px rgb(24 33 27 / 0.18);
+  --shadow-raised: 0 1px 4px rgb(24 33 27 / 0.08), 0 6px 16px rgb(24 33 27 / 0.12);
+  --shadow-floating: 0 1px 4px rgb(24 33 27 / 0.1), 0 11px 32px rgb(24 33 27 / 0.2);
+  --shadow-modal: 0 16px 45px rgb(24 33 27 / 0.3);
+  --shadow-sheet: 0 -8px 23px rgb(24 33 27 / 0.16);
+  --shadow-segment: 0 1px 4px rgb(24 33 27 / 0.18);
   --shadow-thumb: 0 0 0 1px #264f29, 0 2px 6px rgb(24 33 27 / 0.3);
   --font-display: var(--next-font-bricolage-grotesque), sans-serif;
   --font-body: var(--next-font-public-sans), system-ui, sans-serif;
@@ -59,8 +59,8 @@
   --type-h1-font: var(--font-display);
   --type-h1-size: 2.4375rem;
   --type-h1-line: 3rem;
-  --type-h1-weight: 500;
-  --type-h1-tracking: -0.015em;
+  --type-h1-weight: 700;
+  --type-h1-tracking: -0.02em;
   --type-h2-font: var(--font-display);
   --type-h2-size: 1.5625rem;
   --type-h2-line: 2rem;

@@ -44,6 +44,8 @@ Intent ──► Design ──► Spec ──► Plan ──► Build & test ─
 | Report something broken                                                                                               | **Bug** (the tech lead may run `/refine bug <number>`, then sets `status: ready-for-agent`)            | Nobody       | `status: ready-for-dev` |
 | Change tooling, CI, docs, process or settings                                                                         | **Chore** (tech lead; draft with `/refine chore`; [how it's built](building.md#specs-bugs-and-chores)) | Tech lead    | `status: ready-for-dev` |
 
+<a id="requirements-are-a-draft"></a>**The requirements are a draft.** [The requirements](requirements.md) can hold gaps, false assumptions and wrong facts. Question a requirement when evidence disagrees with it, or when no evidence supports it. A Spec departs from a requirement only through a decision. A change to the requirements needs an Intent, as the table above says.
+
 ## Drafting with Claude
 
 The `/refine` skill asks questions until you agree, then drafts the issue.

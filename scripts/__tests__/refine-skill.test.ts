@@ -90,6 +90,52 @@ describe('/refine skill text', () => {
   });
 });
 
+describe('/refine question the requirements', () => {
+  const rule = 'SKILL.md#question-the-requirements';
+  const stepFive = (file: string) => item(read(file), 5);
+
+  it('says in how-we-work.md that the requirements are a draft', () => {
+    const text = readFileSync(
+      join(process.cwd(), 'docs/how-we-work.md'),
+      'utf8'
+    );
+
+    expect(text).toContain('<a id="requirements-are-a-draft"></a>');
+    expect(text).toContain('**The requirements are a draft.**');
+  });
+
+  it('has the rule in Rules for every mode, with its link', () => {
+    const skill = read('SKILL.md');
+    const rules = skill.slice(skill.indexOf('## Rules for every mode'));
+
+    expect(rules).toContain('<a id="question-the-requirements"></a>');
+    expect(rules).toContain('**Question the requirements**');
+    expect(rules).toContain('how-we-work.md#requirements-are-a-draft');
+    expect(rules).toContain('Do not invent requirements');
+  });
+
+  it('links the rule from step 5 of each slice file', () => {
+    expect(stepFive('slice-milestone.md')).toContain(rule);
+    expect(stepFive('slice-intent.md')).toContain(rule);
+  });
+
+  it('tells a Chore and a Bug to write each doubt in the doubt Intent', () => {
+    for (const file of ['chore.md', 'bug.md']) {
+      expect(read(file)).toContain('filing.md#file-a-doubt-intent');
+    }
+  });
+
+  it('files one doubt Intent, and files nothing without a yes', () => {
+    const filing = read('filing.md');
+    const text = filing.slice(filing.indexOf('## File a doubt Intent'));
+
+    expect(text).toContain('Intent: Check <IDs> in the requirements');
+    expect(text).toContain('File the doubt Intent now?');
+    expect(text).toContain('--type Intent');
+    expect(read('SKILL.md')).toContain('filing.md#file-a-doubt-intent');
+  });
+});
+
 describe('/refine copy of main', () => {
   const copy = read('main-copy.md');
   const start = copy.slice(copy.indexOf('## Start'), copy.indexOf('## Step 8'));

@@ -2,7 +2,7 @@
 
 - **Spec:** #1300
 - **Requirement IDs:** [NFR-05](../docs/requirements.md#nfr-05)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

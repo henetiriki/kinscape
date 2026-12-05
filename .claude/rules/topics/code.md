@@ -10,7 +10,7 @@ Follow these rules when you write code. The review flags a break of each.
 - **Derive from the source.** Import or derive a constant, a type or a list from its source (a schema, a token or a union). Do not type it again.
   Why: a value that you type again drifts from its source with no error.
   Example: `lib/domain/boundaries/types.ts` › `Source`. `z.output<typeof sourceRow>` derives it from the schema.
-- **One phase.** Keep a function to one phase. Lint stops a function at 60 lines. Also split a shorter function that has two phases.
+- **One phase.** Keep a function to one phase. Lint (`max-lines-per-function`) stops a long function. Also split a shorter function that has two phases.
   Why: you can then test and change each phase alone.
   Example: `scripts/hand-back.mts` › `tableRows`. It only parses the table; `isHandBack` judges each path.
 - **Domain types.** If a domain type exists (`Day`, branded ids, `lib/domain/validity/`), use it, not a primitive.

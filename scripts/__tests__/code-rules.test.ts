@@ -12,7 +12,7 @@ const items = () => smells().split(/^- /m).slice(1);
 // An example has the form: Example: `<file>` › `<name>`.
 const EXAMPLE = /Example: `([^`]+)` › `([^`]+)`\./;
 // The declaration of a name: a CSS class, or a type, const, function, interface or class. A
-// substring match would pass after a rename, because `ringInner` holds `ring`.
+// substring match passes after a rename of `ring`, because `ringInner` holds `ring`.
 const declaration = (name: string) =>
   new RegExp(
     String.raw`(?:\.|\b(?:type|const|function|interface|class)\s+)${name}\b`

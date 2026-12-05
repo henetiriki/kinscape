@@ -2977,9 +2977,9 @@ describe('the review job of claude-code-review.yml', () => {
     expect(imports()).toEqual(['AGENTS.md']);
   });
 
-  // The action restores CLAUDE.md from the base branch, but what it imports is read from the
-  // checkout, so main's copies go there first. Adding an import to CLAUDE.md fails this until the
-  // copy step takes it too.
+  // The action restores CLAUDE.md from the base branch, but Claude reads its imports and the other
+  // rule files from the checkout, so main's copies go there first. Adding an import to CLAUDE.md
+  // fails this until the copy step takes it too.
   it("puts main's copies of the rule files in the checkout before Claude", () => {
     const listed = /for f in (.+); do/.exec(stepNamed(COPY).run ?? '')?.[1];
 

@@ -80,7 +80,7 @@ The `review.md` link to `review-code.md#placement` closes a link cycle through `
 
 ## Order of work
 
-1. CI: `docs/architecture.md`, then `code-rules.test.ts` and the test changes. The tests fail until step 2 lands.
+1. CI: `docs/architecture.md`, then `code-rules.test.ts` and the test changes.
 2. Tech lead, local session: `code.md`, `review-code.md`, `review.md` and `claude-code-review.yml`.
 3. Run `npm run words`. Raise a budget only for a file other than `code.md`.
 4. Run all of `AGENTS.md` › Commands.
@@ -118,3 +118,6 @@ The `review.md` link to `review-code.md#placement` closes a link cycle through `
 - The `## ` section splitter and the rule-line count move to `scripts/__tests__/markdown.ts`. The count skips a table header by position, not by its words.
 - The _Where does X go_ row of `lib/ui/` says "with no domain type". That part of the removed Placement section had no other home.
 - The comment of the copy step in `claude-code-review.yml` names the other rule files, not only the imports of `CLAUDE.md`.
+- `review-code.md` lists the four refactorings as a vertical list, not one sentence (STE rule 15).
+- The Domain types example says "Each date is a `Day`": `validTo` is `Day | null`.
+- The One phase rule names `max-lines-per-function`, not its limit: the value lives in `eslint.config.mjs`.

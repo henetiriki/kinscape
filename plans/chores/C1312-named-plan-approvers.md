@@ -1,7 +1,7 @@
 # Plan: C1312: A plan approval from a login in KINSCAPE_APPROVERS starts the build, as the owner's does
 
 - **Spec:** #1312
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -49,7 +49,7 @@ C1310 (#1317) merged after this Chore was filed. Stop check 2 of `.claude/skills
 - **B.** No. `build-local` stays `OWNER`-only. This costs nothing now. A PR that the owner opens and a listed login approves then needs a second approval from the owner.
 - **Other:** your own.
 
-Recommended: A, because each gate then gives the same answer for one review. B loses little today, because the tech lead's second account opens most local PRs and cannot approve its own PR.
+**Answer: A** (@henetiriki)
 
 **D2 · Spaces in `KINSCAPE_APPROVERS`** · Decides: Tech lead
 
@@ -60,7 +60,7 @@ Item 1 says "a comma-separated list of logins". A workflow expression cannot tri
 - **C.** The script trims spaces, and the workflows do not. Then the gates disagree on `login1, login2`: the script counts the answers, but Build does not start.
 - **Other:** your own.
 
-Recommended: A, because each gate reads the value in the same way and item 1 keeps its format.
+**Answer: A** (@henetiriki)
 
 **D3 · The logins in the tests** · Decides: Tech lead
 
@@ -70,7 +70,7 @@ Acceptance check 2 names `henetiriki-bot2` as a login that does not count. The t
 - **B.** The tests use `henetiriki-bot` and `henetiriki-bot2`, as check 2 says. The test file then names a real approver.
 - **Other:** your own.
 
-Recommended: A, because the variable stays the one place that names an approver.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

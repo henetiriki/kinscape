@@ -2,7 +2,7 @@
 
 - **Spec:** #1344
 - **Requirement IDs:** [BND-01](../../docs/requirements.md#bnd-01), [BND-05](../../docs/requirements.md#bnd-05), [BND-07](../../docs/requirements.md#bnd-07), [NFR-08](../../docs/requirements.md#nfr-08), [PIN-05](../../docs/requirements.md#pin-05)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -70,7 +70,7 @@ The Bug says that the build finds a source for the 1978 move. BND-01 needs an ex
 - **B.** As A, but use the middle day of the month or the year, such as 1978-07-01. The worst error is then half as large.
 - **Other:** your own.
 
-Recommended: A, because the first day is the plain reading of a month or a year date, and the note tells the reader. B halves the worst error, but it reads as a known day.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

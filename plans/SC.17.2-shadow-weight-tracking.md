@@ -43,6 +43,7 @@ The plan lists no board. Each board reads the shadows, weights and tracking thro
 | `lib/design/__tests__/dtcg.test.ts`                                                       | changed       | A `scale.tracking` step writes `em`                                                                                                             |
 | `lib/design/__tests__/sizes.test.ts`                                                      | changed       | The four keywords fail in CSS, a `style` prop, a board and a board shorthand; the wide keywords pass; shorthand cases of D13                    |
 | `lib/design/__tests__/system.test.ts`                                                     | changed       | `:301-302` and `:489` expect 700 and −0.02em; `:446` expects `0 1px 4px`                                                                        |
+| `e2e/gallery-looks.spec.ts`                                                               | changed       | `:1195` reads the callout shadow from `var(--shadow-floating)`, not a typed blur                                                                |
 | `design/topics/tokens.md`                                                                 | changed       | › Scales: three groups, `blur`, the unitless grid, the shadow rule and the tracking rule. › The checks: the `design.test.ts` line. `:112` (D11) |
 | `scripts/word-count.mts`                                                                  | changed       | `tokens.md` budget 1020 (D12)                                                                                                                   |
 | `scripts/__tests__/word-count.test.ts`                                                    | changed       | The `tokens.md` budget case expects 1020                                                                                                        |
@@ -107,6 +108,7 @@ The tech lead runs steps 3 to 5 and the workflow. The sandbox cannot start Chrom
 ## Deviations
 
 - `notTokens` keeps the whole `font` pair and adds the weight as a second pair, so the existing `font 13px` board message stays. The board case in `sizes.test.ts` gains a `font-weight 600` line.
+- `e2e/gallery-looks.spec.ts:1195` typed the old 30px blur of `shadow.floating`, and the Spec reader list missed it. The test now reads the token.
 
 ## Out of scope
 

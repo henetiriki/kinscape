@@ -8,7 +8,9 @@ name: 'Claude: Build'
 run-name: >-
   ${{
     github.event.review.state == 'approved' &&
-    github.event.review.author_association == 'OWNER' &&
+    (github.event.review.author_association == 'OWNER' ||
+      contains(fromJSON('["MEMBER","COLLABORATOR"]'), github.event.review.author_association) &&
+      contains(format(',{0},', vars.KINSCAPE_APPROVERS), format(',{0},', github.event.review.user.login))) &&
     github.event.pull_request.draft &&
     github.event.pull_request.user.login == vars.KINSCAPE_BOT_LOGIN &&
     endsWith(github.event.pull_request.title, '(plan)') &&
@@ -38,10 +40,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Runs when the repo owner approves a review on a draft plan PR that Claude's bot opened. The bot
+  # Runs when an approver approves a review on a draft plan PR that Claude's bot opened. An approver
+  # is the repo owner, or a member or collaborator whose login is in KINSCAPE_APPROVERS. The bot
   # opens its other PRs too: only a draft whose title ends "(plan)" is a plan PR
   # (.claude/rules/topics/plans.md#plan-pr-flow; the build drops the suffix). Before any model runs, it
-  # records the approval and the owner's answers to the plan's decisions in the plan. It commits the
+  # records the approval and the approvers' answers to the plan's decisions in the plan. It commits the
   # plan to the PR branch (scripts/agent-approve.mts). With a decision open it comments which and
   # the workflow skips `build`. A `hand-back` PR (.claude/rules/topics/scope.md#hand-back) can have a plan in
   # which each row is a hand-back path. Then the job comments that the tech lead builds the PR, and
@@ -54,7 +57,9 @@ jobs:
     name: Approve
     if: |
       github.event.review.state == 'approved' &&
-      github.event.review.author_association == 'OWNER' &&
+      (github.event.review.author_association == 'OWNER' ||
+        contains(fromJSON('["MEMBER","COLLABORATOR"]'), github.event.review.author_association) &&
+        contains(format(',{0},', vars.KINSCAPE_APPROVERS), format(',{0},', github.event.review.user.login))) &&
       github.event.pull_request.draft &&
       github.event.pull_request.user.login == vars.KINSCAPE_BOT_LOGIN &&
       endsWith(github.event.pull_request.title, '(plan)')
@@ -101,13 +106,14 @@ jobs:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
           GH_REPO: ${{ github.repository }}
           APPROVER: ${{ github.event.review.user.login }}
+          APPROVERS: ${{ vars.KINSCAPE_APPROVERS }}
           COMMIT: ${{ github.event.review.commit_id }}
           NUMBER: ${{ github.event.pull_request.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node scripts/agent-approve.mts "$NUMBER"
 
   # Claude builds what the approved plan describes and comments on the PR with the result. The
-  # `approve` job already checked that this is a draft plan PR the owner approved. The shared runner
+  # `approve` job already checked that this is a draft plan PR an approver approved. The shared runner
   # checks the Spec isn't blocked. It comes from main, like the agent files.
   build:
     # The Actions graph shows the runner's jobs under this name: "Build / Gate", "Build / Run Claude", "Build / Result".

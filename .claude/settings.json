@@ -36,5 +36,13 @@
       }
     ]
   },
-  "model": "opusplan"
+  "model": "opusplan",
+  "permissions": {
+    "deny": [
+      "Bash(gh pr review *--approve*)",
+      "Bash(gh pr review *-a *)",
+      "Bash(gh pr review *-a)",
+      "Bash(gh pr review *-a=*)"
+    ]
+  }
 }

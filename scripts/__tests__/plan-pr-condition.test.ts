@@ -6,7 +6,7 @@ const root = process.cwd();
 const read = (file: string) =>
   readFileSync(join(root, '.github/workflows', file), 'utf8');
 
-// "A draft plan PR the owner approved" is written out four times: in the `run-name` and the job's
+// "A draft plan PR that an approver approved" is written out four times: in the `run-name` and the job's
 // `if:` of claude-respond.yml (which skips it) and of claude-build.yml (which runs on it). The title can't
 // see job results, so the copies can't share a variable; this keeps them from drifting.
 const PLAN_PR =
@@ -32,6 +32,15 @@ describe('the plan-PR condition', () => {
   it('is written in the run-name and the job of claude-build.yml', () => {
     expect(reference).toBeDefined();
     expect(copies('claude-build.yml', PLAN_PR)).toHaveLength(2);
+  });
+
+  // An approver is the OWNER, or a MEMBER or COLLABORATOR in KINSCAPE_APPROVERS. The commas on each
+  // side match a whole login, so `approver-bot2` does not match `approver-bot`, and an unset variable
+  // gives `,,`, which matches no login.
+  it('reads KINSCAPE_APPROVERS as whole logins between commas', () => {
+    expect(reference).toContain(
+      "(github.event.review.author_association == 'OWNER' || contains(fromJSON('[\"MEMBER\",\"COLLABORATOR\"]'), github.event.review.author_association) && contains(format(',{0},', vars.KINSCAPE_APPROVERS), format(',{0},', github.event.review.user.login)))"
+    );
   });
 
   it.each(['claude-respond.yml', 'claude-build.yml'])(

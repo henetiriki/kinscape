@@ -54,11 +54,11 @@ describe.each([
   );
 });
 
-const permissionsOf = (file: string) =>
+const permissionsOf = (file: string, dir = '.github/agent') =>
   (
-    JSON.parse(
-      readFileSync(join(process.cwd(), '.github/agent', file), 'utf8')
-    ) as { permissions: { allow: string[]; deny: string[] } }
+    JSON.parse(readFileSync(join(process.cwd(), dir, file), 'utf8')) as {
+      permissions: { allow: string[]; deny: string[] };
+    }
   ).permissions;
 
 // The PreToolUse hooks of a settings file, by its path from the repo root.
@@ -240,6 +240,35 @@ describe('settings.json', () => {
     'npm run review:threads -- list 5',
     "npm run review:threads -- reply 5 PRRT_1 <<'EOF'\nFixed in abc1234.\nEOF",
     'npm ci',
+  ])('does not deny: %s', command => {
+    expect(denied(command)).toBe(false);
+  });
+});
+
+// A local session runs gh as an account that KINSCAPE_APPROVERS can list, so its approval would start
+// a build. The flag can come in any position. Plan C1312 accepts a cluster such as `-ab`.
+describe('.claude/settings.json', () => {
+  const { deny } = permissionsOf('settings.json', '.claude');
+  const denied = deniedBy(deny);
+
+  it.each([
+    'gh pr review 5 --approve',
+    'gh pr review --approve 5',
+    'gh pr review 5 --approve -b x',
+    'gh pr review 5 -a',
+    'gh pr review -a 5',
+    'gh pr review 5 -a -b x',
+    'gh pr review 5 -a=true',
+  ])('denies: %s', command => {
+    expect(denied(command)).toBe(true);
+  });
+
+  it.each([
+    'gh pr review 5 --comment -b x',
+    'gh pr review 5 -c -b x',
+    'gh pr review 5 --request-changes --body-file body.md',
+    'gh pr review 5 -r -b x',
+    'gh pr view 5',
   ])('does not deny: %s', command => {
     expect(denied(command)).toBe(false);
   });

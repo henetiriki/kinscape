@@ -37,9 +37,10 @@ class Component extends DCLogic {
 
     const h = React.createElement;
     const noop = () => {};
-    const { chainRows, drawn, mount } = window.KinScapeBoard;
+    const { drawn, mount, phoneTap } = window.KinScapeBoard;
 
-    const ring = collapsed ? 'none' : 'inline';
+    // A tap on empty map selects no Pin, so the ring stays hidden. Its group stays in the markup: the bytes of the markup stay as they were.
+    const ring = 'none';
     const map = drawn(`  <svg viewBox="531 323 279 603" width="392" height="844" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="Map around Kimberley in 1901">
     <defs>
       <filter id="hsP" x="0" y="0" width="100%" height="100%">
@@ -116,12 +117,7 @@ class Component extends DCLogic {
       `<span style="position: absolute; right: 0; top: var(--space-inset-l); font-size: var(--type-credits-size); ${MONO}">Today</span>`,
       `</div>`,
       `<div style="height: var(--border-hairline); background: #E2E5DD"></div>`,
-      `<div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">`,
-      `<span style="font-size: var(--type-overline-size); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: #4A544C">Point on the map</span>`,
-      `<span style="font-size: var(--type-mono-caption-size); line-height: var(--type-mono-caption-line); ${MONO}">-28.738000, 24.764000</span>`,
-      `</div>`,
-      chainRows([{ name: 'Cape Colony' }]),
-      `<p style="margin: auto 0 0; font-size: var(--type-small-size); color: #4A544C">Look-up only on a phone. Add people and pins on a tablet or computer.</p>`,
+      phoneTap('-28.738000, 24.764000', [{ name: 'Cape Colony' }]),
       `</section>`
     ].join(''));
 

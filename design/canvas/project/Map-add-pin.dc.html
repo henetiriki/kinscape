@@ -30,7 +30,7 @@ class Component extends DCLogic {
     if (!React || !K) return {};
 
     const h = React.createElement;
-    const { chainNone, chainRows, drawn, mount } = window.KinScapeBoard;
+    const { drawn, mount } = window.KinScapeBoard;
     const noop = () => {};
     const variant = this.props.variant ?? 'add-button';
     // The click popup, and the looks that start from it or from the default board: no panel form.
@@ -137,7 +137,7 @@ class Component extends DCLogic {
 
     // The click popup draws its own dot at the point, and sits popup-gap left of it. The chain boards take the D10 points.
     const POINTS = { 'click-chain': { latitude: -26.2041, longitude: 28.0473 }, 'click-no-boundary': { latitude: -34.5, longitude: 17 } };
-    const chain = variant === 'click-chain' ? mount(chainRows([{ name: 'Transvaal' }])) : variant === 'click-no-boundary' ? mount(chainNone()) : undefined;
+    const chain = variant === 'click-chain' ? h(K.ChainRows, { rows: [{ name: 'Transvaal' }] }) : variant === 'click-no-boundary' ? h(K.ChainRows, { rows: [] }) : undefined;
     const clickPopup = h(K.ClickPopup, { chain, onAdd: noop, onClose: noop, point: POINTS[variant] ?? { latitude: -28.74, longitude: 25.31 }, x: E.x, y: E.y });
 
     // The toast after a Pin save, as Person-new draws its toast: bottom centre, above the dock. One row shows its name.

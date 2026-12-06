@@ -419,12 +419,6 @@
     },
     {
       "file": "Map-add-pin.dc.html",
-      "name": "pin-click-popup",
-      "props": { "variant": "click-popup" },
-      "viewport": { "height": 900, "width": 1440 }
-    },
-    {
-      "file": "Map-add-pin.dc.html",
       "name": "pin-click-chain",
       "props": { "variant": "click-chain" },
       "viewport": { "height": 900, "width": 1440 }
@@ -470,11 +464,6 @@
       "name": "pin-click-chain-phone",
       "props": { "variant": "click-chain" },
       "viewport": { "height": 844, "width": 392 }
-    },
-    {
-      "file": "Draft-chain-rows.dc.html",
-      "name": "draft-chain-rows",
-      "viewport": { "height": 900, "width": 1440 }
     },
     {
       "file": "Map-add-pin.dc.html",

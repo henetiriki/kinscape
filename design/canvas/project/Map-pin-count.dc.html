@@ -77,9 +77,10 @@ class Component extends DCLogic {
         ? { address: 'Example Street, Johannesburg', event: 'residence', reading: 'From 1990 to 2000', recorded: 'FROM 1990 TO 2000' }
         : { address: 'Example Street, Bloemfontein', event: 'birth', reading: 'In 1950', recorded: '1950' }
       : { address: 'Farm Example, district Example', event: 'residence', reading: 'From 1890 to 1905', recorded: 'FROM 1890 TO 1905' };
+    // The dated rows have no component yet (M3.1.4), so that look keeps the helper.
     const chain = !chained ? undefined
-      : variant === 'popup-chain-loading' ? h(K.LoadingBar, { width: 'l' })
-        : mount(chainRows(variant === 'popup-chain-range' ? RANGE : [{ name: 'Orange Free State' }]));
+      : variant === 'popup-chain-range' ? mount(chainRows(RANGE))
+        : h(K.ChainRows, { rows: variant === 'popup-chain-loading' ? 'loading' : [{ name: 'Orange Free State' }] });
     const pinPopup = state => h(K.PlacedPinPopup, {
       address: SAMPLE.address,
       chain,

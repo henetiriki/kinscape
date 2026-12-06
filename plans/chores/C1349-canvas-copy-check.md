@@ -1,7 +1,7 @@
 # Plan: C1349: Fail CI when the canvas copy of the design system is stale
 
 - **Spec:** #1349
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

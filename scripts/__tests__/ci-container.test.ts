@@ -35,18 +35,31 @@ const tree = (envFiles: string[] = []) => {
 };
 
 // The fake docker logs each call. The run that holds `npm ci` is the launcher's main run.
+// With DOCKER_DOWN set, `docker info` fails, as it does when Docker Desktop is not running.
 const DOCKER = `echo "docker $*" | tr '\\n' ' ' >> "$LOG"
 echo >> "$LOG"
-case "$*" in *"npm ci"*) exit "\${RUN_STATUS:-0}" ;; esac`;
+case "$*" in
+  info*) [ -z "\${DOCKER_DOWN:-}" ] || exit 1 ;;
+  *"npm ci"*) exit "\${RUN_STATUS:-0}" ;;
+esac`;
 
 const launch = (
   args: string,
-  { arch = 'x86_64', envFiles = [] as string[], status = '0' } = {}
+  {
+    arch = 'x86_64',
+    down = false,
+    envFiles = [] as string[],
+    status = '0',
+  } = {}
 ) =>
   runScript(
     `bash "$TREE/scripts/ci-container.sh" ${args}`,
     { docker: DOCKER, uname: `echo ${arch}` },
-    { RUN_STATUS: status, TREE: tree(envFiles) }
+    {
+      DOCKER_DOWN: down ? '1' : '',
+      RUN_STATUS: status,
+      TREE: tree(envFiles),
+    }
   );
 
 const mainRun = (log: string) =>
@@ -61,6 +74,19 @@ describe('scripts/ci-container.sh', () => {
       expect(result.status).toBe(1);
       expect(result.stderr).toContain('Usage:');
       expect(result.log).toBe('');
+    }
+  );
+
+  it.each(['design:check', 'e2e'])(
+    'stops with a message for %s when Docker is not running',
+    script => {
+      const { log, status, stderr } = launch(script, { down: true });
+
+      expect(status).toBe(1);
+      expect(stderr).toContain('Docker is not running');
+      expect(log).toContain('docker info');
+      expect(log).not.toContain('docker run');
+      expect(log).not.toContain('ci-postgres');
     }
   );
 

@@ -26,6 +26,12 @@ case "$script" in
     ;;
 esac
 
+# Every step below needs the daemon, and the error of `docker run` without it is hard to read.
+if ! docker info >/dev/null 2>&1; then
+  echo 'Docker is not running. Start Docker Desktop, then run this again.' >&2
+  exit 1
+fi
+
 case "$(uname -m)" in
   aarch64 | arm64) host=arm64 ;;
   *) host=amd64 ;;

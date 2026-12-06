@@ -65,7 +65,7 @@ describe('budgetFor', () => {
     ['docs/building.md', 510],
     ['docs/dependencies.md', 275],
     ['docs/repo-settings.md', 900],
-    ['docs/infrastructure.md', 1000],
+    ['docs/infrastructure.md', 1050],
     ['docs/architecture.md', 680],
     ['docs/patterns/tree-data.md', 130],
     ['docs/architecture-target.md', 650],

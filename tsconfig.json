@@ -36,6 +36,7 @@
     "node_modules",
     ".claude/worktrees",
     ".claude-pr",
+    ".stryker-tmp",
     "design/canvas/project"
   ]
 }

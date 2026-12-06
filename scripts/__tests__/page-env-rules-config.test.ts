@@ -94,7 +94,7 @@ describe('the KINSCAPE_ variable rule', () => {
     }
   );
 
-  it.each(['playwright.config.ts', 'vitest.config.mts'])(
+  it.each(['playwright.config.ts', 'stryker.config.mjs', 'vitest.config.mts'])(
     'allows a Test-only variable in %s',
     async path => {
       expect(

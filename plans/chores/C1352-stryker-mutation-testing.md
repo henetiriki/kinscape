@@ -41,6 +41,16 @@ The CI build cannot add a package (`npm install` is off). The CI rules also deny
 
 **Answer: A** (@henetiriki)
 
+**D3 · The word budget of `docs/infrastructure.md`** · Decides: Tech lead
+
+The file had 999 of 1000 words. The shortest `KINSCAPE_MUTATE` row gives 1014.
+
+- **A.** Raise the budget to 1050.
+- **B.** Cut about 14 words from other rows of the table.
+- **C.** Leave `npm run words` failing for the tech lead.
+
+**Answer: A** (@henetiriki)
+
 ## Alternatives considered
 
 - A `stryker.config.mts`: the plan run had no package to check that Stryker finds a `.mts` config without a flag. The Chore says the script is `stryker run`, with no flag. `.mjs` is the name that `stryker init` writes.
@@ -55,10 +65,11 @@ The CI build cannot add a package (`npm install` is off). The CI rules also deny
 | `package-lock.json`                               | Changed       | The two packages and their dependencies                                                                                                            |
 | `stryker.config.mjs`                              | New           | The config of the Approach, with the header comment                                                                                                |
 | `__tests__/stryker-config.test.ts`                | New           | The three cases of the Approach                                                                                                                    |
-| `types/modules.d.ts`                              | Changed       | The `*/stryker.config.mjs` declaration                                                                                                             |
 | `eslint.config.mjs`                               | Changed       | `globalIgnores`: `.stryker-tmp/**`, `reports/mutation/**`; `KINSCAPE_MUTATE` in `TEST_ONLY_VARIABLES`; `stryker.config.mjs` in the test-code block |
 | `scripts/__tests__/page-env-rules-config.test.ts` | Changed       | `stryker.config.mjs` in the `it.each` list of files that can read a Test-only variable                                                             |
 | `docs/infrastructure.md`                          | Changed       | The `KINSCAPE_MUTATE` row, after `KINSCAPE_TEST_DATABASE_URL`, marked "Test-only"                                                                  |
+| `scripts/word-count.mts`                          | Changed       | The `docs/infrastructure.md` budget: 1050 ([D3](#decisions))                                                                                       |
+| `scripts/__tests__/word-count.test.ts`            | Changed       | The same budget                                                                                                                                    |
 | `.gitignore`                                      | Changed       | `/.stryker-tmp/` and `/reports/mutation/`                                                                                                          |
 | `.prettierignore`                                 | Changed       | `.stryker-tmp` and `reports/mutation`                                                                                                              |
 | `tsconfig.json`                                   | Changed       | `.stryker-tmp` in `exclude`                                                                                                                        |
@@ -70,7 +81,7 @@ If D2 is A, the local session does each step. If D2 is B, the local session does
 
 1. Run `npm install --save-dev --save-exact @stryker-mutator/core @stryker-mutator/vitest-runner`. Check that `license` in the `package.json` of each package under `node_modules/@stryker-mutator/` is `Apache-2.0`.
 2. Write `__tests__/stryker-config.test.ts`, and a `stryker.config.mjs` with only `testRunner`. Run the test, and paste the failing line in the Evidence.
-3. Write the config, `types/modules.d.ts` and the `"mutate"` script. Run the test.
+3. Write the config and the `"mutate"` script. Run the test.
 4. Change `eslint.config.mjs`, `docs/infrastructure.md` and `page-env-rules-config.test.ts`. Run `page-env-rules-config.test.ts`.
 5. Change `.gitignore`, `.prettierignore` and `tsconfig.json`.
 6. Run each check of [Commands](../../AGENTS.md#commands).
@@ -107,3 +118,7 @@ If D2 is A, the local session does each step. If D2 is B, the local session does
 - A fix of a surviving mutant.
 
 ## Deviations
+
+- `stryker-config.test.ts` loads both configs in a Node child, not with `vi.resetModules`. In a jsdom test, Vite rewrites the `new URL('.', import.meta.url)` of `vitest.config.mts`. So `types/modules.d.ts` does not change.
+- `ignorePatterns` takes the git-ignored paths (`git ls-files --others --ignored --exclude-standard --directory`). Stryker reads no `.gitignore`, so it copied `.env.local`, `.idea/` and `.claude/worktrees/`, and the sandbox denied the `.idea/` copy.
+- The exclude check counts the mutated files of the report's JSON, not each `__tests__` and `.test.` text. The report also names the test files that ran, so a text search finds 180.

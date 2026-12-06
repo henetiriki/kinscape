@@ -2,7 +2,7 @@
 
 - **Chore:** #1352
 - **Requirement IDs:** None: test tooling
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -39,7 +39,7 @@ The CI build cannot add a package (`npm install` is off). The CI rules also deny
 - **C.** Approve first. The CI build builds the rows that need no package and writes a "Big:" line for the packages. Then a local session adds the packages and runs the done checks. Cost: two sessions, and `lint:knip` fails on the branch until the second session.
 - **Other:** your own.
 
-Recommended: A, because only a local session can add the packages and set `KINSCAPE_MUTATE`, so one session proves each done check. B loses no result, but it needs the tech lead twice.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

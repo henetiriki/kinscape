@@ -186,6 +186,41 @@ describe('MapWithPins', () => {
     expect(fetchStub).toHaveBeenCalledTimes(2);
   });
 
+  // PIN-05
+  it('shows the save toast over the failed-load toast, then the failed-load toast again', async () => {
+    fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
+    renderMap();
+    await screen.findByRole('alert');
+
+    const onSaved = addPin.mock.calls.at(-1)![0];
+    const part = (name?: string) => ({
+      rows: name ? [{ name, polity: name }] : [],
+      validFrom: toDay('1950-01-01'),
+      validTo: toDay('1951-01-01'),
+    });
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    act(() => onSaved([part('Transvaal')]));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('status').textContent).toContain(
+      'Pin saved. Transvaal'
+    );
+
+    // A second save has its own toast and its own 4 seconds.
+    act(() => vi.advanceTimersByTime(3000));
+    act(() => onSaved([part('Transvaal'), part('Gauteng')]));
+    act(() => vi.advanceTimersByTime(3000));
+    expect(screen.getByRole('status').textContent).toContain(
+      'Pin saved. 2 polities'
+    );
+    act(() => vi.advanceTimersByTime(2000));
+    vi.useRealTimers();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'Your pins did not load.'
+    );
+  });
+
   it('shows the message again when "Try again" fails', async () => {
     fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
     renderMap();
@@ -232,6 +267,13 @@ describe('the Pin popup', () => {
   const [FIRST, SECOND] = PINS;
   const DETAILS = {
     address: 'Farm Example, district Example',
+    chain: [
+      {
+        rows: [{ name: 'Orange Free State', polity: 'ofs' }],
+        validFrom: 1,
+        validTo: 2,
+      },
+    ],
     eventType: 'residence',
     givenNames: 'Example',
     precision: 'farm',
@@ -285,11 +327,25 @@ describe('the Pin popup', () => {
       'FROM 1840 TO 1854'
     );
     screen.getByText('Farm Example, district Example');
+    // PIN-05
+    screen.getByText('Orange Free State');
     expect(lastShell().pin.open).toEqual({
       id: FIRST.id,
       position: [18.4, -33.9],
     });
     expect(lastShell().pin.span).toEqual(FIRST.span);
+  });
+
+  // PIN-05
+  it('shows a bar in place of the rows while the details load', async () => {
+    fetchStub.mockImplementation((url: string) =>
+      url === '/data/pins' ? answer(url) : new Promise(() => {})
+    );
+    renderMap();
+    await click(FIRST.id);
+
+    // The header, the address and the rows each show a bar.
+    expect(await screen.findAllByTestId('loading-bar')).toHaveLength(3);
   });
 
   it('shows the event type and both date lines before the details arrive', async () => {

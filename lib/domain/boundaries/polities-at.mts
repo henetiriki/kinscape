@@ -130,7 +130,6 @@ export const politiesAt = (
  * The Polities that hold `point` over `range`, as parts in date order. A part has the rows of its first
  * day. Two next parts with equal name lists join, even if the Polity changes. The parts cover the whole
  * range. An empty range gives no part.
- * @later #1372 M3.1.4 calls it for the Pin popup. No app file calls it yet.
  */
 export const politiesOver = (
   point: Point,

@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 
+import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { FuzzyDate, FuzzyDateError } from '@ks/lib/domain/dates/types.ts';
 import type { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
 import type { Place, PlaceInput } from '@ks/lib/domain/places/types.ts';
@@ -7,6 +8,9 @@ import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 /** The days on which a Pin is the only Pin that its Place shows. */
 export type AlonePart = { id: Pin['id'] } & Validity;
+
+/** A row of `ChainRows`. `days` is there only if the chain has more than one part. */
+export type ChainRow = { days?: string; name: string };
 
 /** What `checkPin` returns: the Pin, and its new Place for a new point. */
 export type CheckedPin = { pin: PinInput; place?: PlaceInput };
@@ -46,6 +50,7 @@ export type Pin = { version: number } & PinInput;
  */
 export type PinDetails = {
   address: PinInput['address'];
+  chain: PolityPart[];
   eventType: EventType;
   givenNames: string;
   precision: Place['precision'];
@@ -81,6 +86,9 @@ export type PinFieldErrors = {
 
 /** What a client saves for a Pin. */
 export type PinInput = z.output<typeof pinInputSchema>;
+
+/** What a save answers: the `MapPin` of the saved Pin and its chain of Polities (PIN-05). */
+export type SavedPin = { chain: PolityPart[]; pin: MapPin };
 
 /** A Place that shows two or more Pins on a day: its position, as longitude and latitude, and those Pins. */
 export type SharedPlace = { pins: MapPin[]; position: [number, number] };

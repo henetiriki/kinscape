@@ -6,6 +6,7 @@ import { pinDetails } from '@ks/lib/domain/pins/pin-details.mts';
 import { ok } from '@ks/lib/domain/result/result.mts';
 import { treeAction } from '@ks/server/action.mts';
 import { currentSession } from '@ks/server/auth/current.mts';
+import { appData } from '@ks/server/boundaries/app-data';
 
 /**
  * The details of a Pin in the Viewer's Tree (PIN-02). An id that is no UUID, a missing Pin, a missing
@@ -18,7 +19,9 @@ const readDetails = treeAction(z.string(), async (tree, text) => {
   const place = pin && (await tree.places.get(pin.placeId));
 
   return ok(
-    pin && person && place ? pinDetails(pin, person, place) : undefined
+    pin && person && place
+      ? pinDetails(pin, person, place, appData())
+      : undefined
   );
 });
 

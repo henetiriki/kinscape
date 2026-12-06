@@ -118,7 +118,7 @@ describe('createPinAction', () => {
     const { a } = await setup();
     const saved = await createPinAction(valid);
 
-    expect(saved.ok && saved.value).toMatchObject({
+    expect(saved.ok && saved.value.pin).toMatchObject({
       eventType: 'residence',
       id: PIN,
       placeId: NEW_PLACE,
@@ -338,12 +338,27 @@ describe('createPinAction', () => {
     const saved = await createPinAction(valid);
     const [listed] = mapPins(await a.pins.list(), await a.places.list());
 
-    expect(saved).toEqual({ ok: true, value: listed });
-    expect(Object.keys(saved.ok ? saved.value : {}).sort()).toEqual(
+    expect(saved.ok && saved.value.pin).toEqual(listed);
+    expect(Object.keys(saved.ok ? saved.value.pin : {}).sort()).toEqual(
       Object.keys(listed!).sort()
     );
-    expect(saved.ok && saved.value).not.toHaveProperty('notes');
-    expect(saved.ok && saved.value).not.toHaveProperty('personId');
+    expect(saved.ok && saved.value.pin).not.toHaveProperty('notes');
+    expect(saved.ok && saved.value.pin).not.toHaveProperty('personId');
+  });
+
+  // PIN-05
+  it('answers the chain over the span of the Pin', async () => {
+    await setup();
+
+    const saved = await createPinAction(valid);
+
+    expect(saved.ok && saved.value.chain).toEqual([
+      {
+        rows: expect.any(Array),
+        validFrom: saved.ok && saved.value.pin.span.validFrom,
+        validTo: saved.ok && saved.value.pin.span.validTo,
+      },
+    ]);
   });
 
   it('clips the span by the birth and the death of the Person', async () => {
@@ -366,7 +381,7 @@ describe('createPinAction', () => {
       date: 'FROM 1840 TO 1855',
     });
 
-    expect(saved.ok && saved.value.span).toEqual({
+    expect(saved.ok && saved.value.pin.span).toEqual({
       validFrom: toDay('1845-01-01'),
       validTo: toDay('1849-01-01'),
     });
@@ -460,8 +475,8 @@ describe('updatePinAction', () => {
 
     const saved = await updatePinAction(stays);
 
-    expect(saved.ok && saved.value.placeId).toBe(PLACE);
-    expect(saved.ok && saved.value).toMatchObject({ latitude: -26.2 });
+    expect(saved.ok && saved.value.pin.placeId).toBe(PLACE);
+    expect(saved.ok && saved.value.pin).toMatchObject({ latitude: -26.2 });
     expect(await a.places.get(PLACE as PlaceId)).toEqual(before);
     expect(await a.places.list()).toHaveLength(1);
   });
@@ -475,7 +490,7 @@ describe('updatePinAction', () => {
 
     const saved = await updatePinAction(moves);
 
-    expect(saved.ok && saved.value.placeId).toBe(NEW_PLACE);
+    expect(saved.ok && saved.value.pin.placeId).toBe(NEW_PLACE);
     expect(await a.places.get(NEW_PLACE as PlaceId)).toMatchObject({
       latitude: -33.93,
     });
@@ -640,7 +655,7 @@ describe('updatePinAction', () => {
       place: { ...point, id: PLACE_B },
     });
 
-    expect(saved.ok && saved.value.placeId).toBe(PLACE_B);
+    expect(saved.ok && saved.value.pin.placeId).toBe(PLACE_B);
     expect(await a.places.get(PLACE_B as PlaceId)).toMatchObject({
       latitude: -33.93,
     });

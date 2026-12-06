@@ -54,6 +54,8 @@ import { useAddPin } from '@ks/app/@map/useAddPin';
 
 // PIN-01, NFR-05
 const MAP_PIN = { id: 'mapped' };
+const CHAIN = [{ rows: [], validFrom: 1, validTo: 2 }];
+const onSaved = vi.fn();
 const PIN_1 = '01900000-0000-7000-b000-0000000000d1' as PinId;
 const PIN_2 = '01900000-0000-7000-b000-0000000000d2' as PinId;
 
@@ -71,7 +73,7 @@ const PLACE_2 = {
 
 const Probe = () => {
   const { action, addHere, click, closeClick, edit, onEmptyClick, panel } =
-    useAddPin();
+    useAddPin(onSaved);
 
   return (
     <>
@@ -120,6 +122,7 @@ const slot = (name: string) => screen.getByTestId(name);
 
 beforeEach(() => {
   writePin.mockReset();
+  onSaved.mockReset();
   form.mockReset();
   pinEdit.mockReset();
   pinEdit.mockReturnValue({ data: undefined });
@@ -160,7 +163,7 @@ it('closes the panel after a save, and leaves the Pins to the save itself', () =
 });
 
 it('saves with createPinAction, gives back its answer, and writes the MapPin of a saved Pin', async () => {
-  const answer = { ok: true, value: MAP_PIN } as never;
+  const answer = { ok: true, value: { chain: CHAIN, pin: MAP_PIN } } as never;
 
   vi.mocked(createPinAction).mockResolvedValue(answer);
   render(<Probe />);
@@ -171,6 +174,8 @@ it('saves with createPinAction, gives back its answer, and writes the MapPin of 
   expect(createPinAction).toHaveBeenCalledWith({ id: 'p' });
   expect(result).toEqual(answer);
   expect(writePin).toHaveBeenCalledExactlyOnceWith(MAP_PIN);
+  // PIN-05
+  expect(onSaved).toHaveBeenCalledExactlyOnceWith(CHAIN);
 });
 
 it('writes for a save that finishes after the panel closed, and not for a failed save', async () => {
@@ -189,7 +194,7 @@ it('writes for a save that finishes after the panel closed, and not for a failed
 
   fireEvent.click(screen.getByRole('button', { name: 'Cancel form' }));
   expect(slot('panel').textContent).toBe('');
-  finish({ ok: true, value: MAP_PIN } as never);
+  finish({ ok: true, value: { chain: CHAIN, pin: MAP_PIN } } as never);
   await pending;
   expect(writePin).toHaveBeenCalledExactlyOnceWith(MAP_PIN);
 
@@ -479,7 +484,7 @@ it('closes the edit panel on cancel, and gives the button again', () => {
 it('saves an edit with updatePinAction, and writes the MapPin of a saved Pin only', async () => {
   vi.mocked(updatePinAction).mockResolvedValueOnce({
     ok: true,
-    value: MAP_PIN,
+    value: { chain: CHAIN, pin: MAP_PIN },
   } as never);
   vi.mocked(updatePinAction).mockResolvedValueOnce({ ok: false } as never);
   render(<Probe />);
@@ -487,7 +492,10 @@ it('saves an edit with updatePinAction, and writes the MapPin of a saved Pin onl
 
   const { onSave } = form.mock.calls[0][0];
 
-  expect(await onSave({ id: 'p' })).toEqual({ ok: true, value: MAP_PIN });
+  expect(await onSave({ id: 'p' })).toEqual({
+    ok: true,
+    value: { chain: CHAIN, pin: MAP_PIN },
+  });
   expect(updatePinAction).toHaveBeenCalledWith({ id: 'p' });
   expect(createPinAction).not.toHaveBeenCalled();
   expect(writePin).toHaveBeenCalledExactlyOnceWith(MAP_PIN);

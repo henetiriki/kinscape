@@ -30,6 +30,7 @@ const PIN = {
 
 const DETAILS = {
   address: '1 Church Street',
+  chain: [],
   eventType: 'baptism',
   givenNames: 'Ana',
   surname: 'Smit',

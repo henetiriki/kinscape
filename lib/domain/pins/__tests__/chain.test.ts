@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PolityLookup } from '#ks/lib/domain/boundaries/lookup/types.ts';
-import type { Pin } from '#ks/lib/domain/pins/types.ts';
+import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
+import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
-import { toDay } from '#ks/lib/domain/boundaries/model.mts';
-import { chainOf, chainRowsOf, savedText } from '#ks/lib/domain/pins/chain.mts';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { chainOf, chainRowsOf, savedText } from '@ks/lib/domain/pins/chain.mts';
 
 const row = (name: string) => ({ name, polity: name });
 const part = (from: string, to: null | string, ...names: string[]) => ({

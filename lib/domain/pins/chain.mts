@@ -3,16 +3,13 @@ import type {
   PolityPart,
 } from '#ks/lib/domain/boundaries/lookup/types.ts';
 import type { Day } from '#ks/lib/domain/boundaries/types.ts';
-import type { Pin } from '#ks/lib/domain/pins/types.ts';
+import type { ChainRow, Pin } from '#ks/lib/domain/pins/types.ts';
 import type { Place } from '#ks/lib/domain/places/types.ts';
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
 import { fromDay } from '#ks/lib/domain/boundaries/model.mts';
 import { politiesOver } from '#ks/lib/domain/boundaries/polities-at.mts';
 import { MONTH_NAMES } from '#ks/lib/domain/dates/months.mts';
-
-/** A row of `ChainRows`. `days` is there only if the chain has more than one part. */
-export type ChainRow = { days?: string; name: string };
 
 const NONE = 'No boundary known';
 

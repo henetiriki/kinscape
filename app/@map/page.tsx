@@ -5,7 +5,7 @@ import { signOutAction } from '@ks/app/sign-in/actions';
 import { accountInitial } from '@ks/lib/domain/auth/initial.mts';
 import { boundaryCoverage } from '@ks/lib/domain/map/coverage.mts';
 import { currentSession } from '@ks/server/auth/current.mts';
-import { loadAppData } from '@ks/server/boundaries/app-data';
+import { appData } from '@ks/server/boundaries/app-data';
 
 const Home = async () => {
   const session = await currentSession();
@@ -14,7 +14,7 @@ const Home = async () => {
     redirect('/sign-in');
   }
 
-  const data = loadAppData();
+  const data = appData();
 
   return (
     <MapWithPins

@@ -5,16 +5,19 @@ import type { ComponentProps } from 'react';
 import { useCallback, useMemo, useState } from 'react';
 
 import type { FixedPlace } from '@ks/features/people';
+import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
 import { useAddPin } from '@ks/app/@map/useAddPin';
 import { Toast } from '@ks/app/components/feedback/Toast';
 import { usePhone } from '@ks/app/components/foundation/usePhone';
+import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
 import { MapShell, pinsLayer, polityLayer } from '@ks/features/map';
 import { usePinDetails, usePins } from '@ks/features/pins';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
+import { chainRowsOf, savedText } from '@ks/lib/domain/pins/chain.mts';
 
 const popupStateOf = (loaded: boolean, failed: boolean) => {
   if (loaded) return 'loaded' as const;
@@ -47,6 +50,7 @@ const OpenPinPopup = ({
   const popupState = popupStateOf(Boolean(data), isError && !isFetching);
   const shared = {
     address: data?.address,
+    chain: <ChainRows rows={data ? chainRowsOf(data.chain) : 'loading'} />,
     event: pin.eventType,
     name: data && `${data.givenNames} ${data.surname}`.trim(),
     onAddHere:
@@ -102,6 +106,29 @@ const pinProp = (
 });
 
 /**
+ * The toast after a save (PIN-05). `onSaved` sets its text from the chain; `saved` is the toast while
+ * it shows. Each save has a new key, so it gets its own 4 seconds.
+ */
+const useSaveToast = (placed: boolean) => {
+  const [text, setText] = useState<{ key: number; text: string }>();
+  const onSaved = useCallback(
+    (chain: PolityPart[]) =>
+      setText(last => ({ key: (last?.key ?? 0) + 1, text: savedText(chain) })),
+    []
+  );
+  const dismiss = useCallback(() => setText(undefined), []);
+
+  return {
+    onSaved,
+    saved: text && (
+      <Toast key={text.key} onDismiss={dismiss} placed={placed} tone='success'>
+        {text.text}
+      </Toast>
+    ),
+  };
+};
+
+/**
  * The map with its Pins. The Pins load once; a failed load shows an error toast with "Try again".
  * Until the Pins load, the layer holds none, so the "Pins" row reads "0 of 0". A click on a Pin
  * opens its popup (PIN-02).
@@ -122,7 +149,8 @@ export const MapWithPins = (
 ) => {
   const { data, errorUpdatedAt, isError, refetch } = usePins();
   const phone = usePhone();
-  const add = useAddPin();
+  const { onSaved, saved } = useSaveToast(phone);
+  const add = useAddPin(onSaved);
   // The toast of one failure stays hidden once dismissed; a new failure has a new time.
   const [dismissedAt, setDismissedAt] = useState(0);
   const [openId, setOpenId] = useState<string>();
@@ -145,7 +173,8 @@ export const MapWithPins = (
       panel={add.panel}
       pin={open && pinProp(open, close, add)}
       toast={
-        isError && errorUpdatedAt !== dismissedAt ? (
+        saved ??
+        (isError && errorUpdatedAt !== dismissedAt && (
           <Toast
             action='Try again'
             onAction={() => void refetch()}
@@ -154,7 +183,7 @@ export const MapWithPins = (
             tone='error'>
             Your pins did not load.
           </Toast>
-        ) : undefined
+        ))
       }
     />
   );

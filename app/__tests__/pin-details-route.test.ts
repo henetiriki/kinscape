@@ -38,8 +38,8 @@ describe('GET /data/pins/{id}', () => {
     expect(await response.text()).toBe('');
   });
 
-  // PIN-02, NFR-10
-  it('sends only the names, the event type, the address and the precision', async () => {
+  // PIN-02, PIN-05, NFR-10
+  it('sends only the names, the event type, the address, the precision and the chain', async () => {
     const { signInAs } = await setup();
 
     signInAs('a');
@@ -50,6 +50,7 @@ describe('GET /data/pins/{id}', () => {
     expect(response.status).toBe(200);
     expect(Object.keys(body).sort()).toEqual([
       'address',
+      'chain',
       'eventType',
       'givenNames',
       'precision',
@@ -57,6 +58,7 @@ describe('GET /data/pins/{id}', () => {
     ]);
     expect(body).toEqual({
       address: '1 Church Street',
+      chain: expect.any(Array),
       eventType: 'baptism',
       givenNames: 'Ana',
       precision: 'town',

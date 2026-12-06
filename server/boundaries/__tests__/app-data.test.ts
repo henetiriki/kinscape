@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { loadAppData } from '@ks/server/boundaries/app-data';
+import { appData, loadAppData } from '@ks/server/boundaries/app-data';
 
 const LICENSED = [
   'natural-earth-admin-1-v4',
@@ -11,6 +11,13 @@ const LICENSED = [
   'afrith-provinces-1994',
   'hdx-cod-ab-zaf',
 ];
+
+describe('appData', () => {
+  it('loads once and keeps the result', () => {
+    expect(appData()).toBe(appData());
+    expect(appData().boundaries).toHaveLength(38);
+  });
+});
 
 describe('loadAppData', () => {
   afterEach(() => {

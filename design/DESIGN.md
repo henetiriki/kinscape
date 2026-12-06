@@ -52,10 +52,7 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Pins, count marker and its four looks             | [map-pin-count.jpg](map-pin-count.jpg)                                       |
 | Pins, fan-out, one Pin under hover                | [map-pin-fan.jpg](map-pin-fan.jpg)                                           |
 | Pins, fan-out, phone, after the first tap         | [map-pin-fan-phone.jpg](map-pin-fan-phone.jpg)                               |
-| Pin popup                                         | [map-pin-popup.jpg](map-pin-popup.jpg)                                       |
-| Pin popup, details loading                        | [map-pin-popup-loading.jpg](map-pin-popup-loading.jpg)                       |
 | Pin popup, details did not load                   | [map-pin-popup-failed.jpg](map-pin-popup-failed.jpg)                         |
-| Pin popup, phone sheet                            | [map-pin-popup-phone.jpg](map-pin-popup-phone.jpg)                           |
 | Add a pin, the map with the button                | [map-add-pin.jpg](map-add-pin.jpg)                                           |
 | Add a pin, click popup with the chain             | [pin-click-chain.jpg](pin-click-chain.jpg)                                   |
 | Add a pin, click popup, no boundary known         | [pin-click-no-boundary.jpg](pin-click-no-boundary.jpg)                       |

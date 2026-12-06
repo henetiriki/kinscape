@@ -452,76 +452,78 @@ describe('the lint rule', () => {
   });
 
   it('reports each kind of import, and passes the rest', () => {
-    tester.run('layers/imports', importsRule as never, {
-      invalid: [
-        {
-          code: "import { a } from '@ks/lib/domain/a';",
-          errors: [{ message: /app\/components may not import lib\/domain/ }],
-          filename: `${process.cwd()}/app/components/forms/X.tsx`,
-        },
-        {
-          code: "export { a } from '@ks/lib/domain/a';",
-          errors: 1,
-          filename: `${process.cwd()}/app/components/forms/X.tsx`,
-        },
-        {
-          code: "export * from '@ks/lib/domain/a';",
-          errors: 1,
-          filename: `${process.cwd()}/app/components/forms/X.tsx`,
-        },
-        {
-          code: "const a = import('@ks/lib/domain/a');",
-          errors: 1,
-          filename: `${process.cwd()}/app/components/forms/X.tsx`,
-        },
-        {
-          code: 'const a = import(`@ks/lib/domain/a`);',
-          errors: 1,
-          filename: `${process.cwd()}/app/components/forms/X.tsx`,
-        },
-        {
-          code: "const a = require('@ks/lib/domain/a');",
-          errors: 1,
-          filename: `${process.cwd()}/app/components/forms/X.tsx`,
-        },
-        {
-          code: "vi.mock('@ks/lib/domain/a');",
-          errors: 1,
-          filename: `${process.cwd()}/app/components/forms/X.tsx`,
-        },
-        {
-          code: "import { a } from '@ks/app/components/foundation/Text';",
-          errors: [{ message: /lib\/ui may not import app\/components/ }],
-          filename: `${process.cwd()}/lib/ui/X.tsx`,
-        },
-        {
-          code: 'export const a = 1;',
-          errors: [{ message: /features\/ holds only feature folders/ }],
-          filename: `${process.cwd()}/features/index.ts`,
-        },
-      ],
-      valid: [
-        {
-          code: 'const a = require(); const b = other(); vi.spy(name);',
-          filename: `${process.cwd()}/app/components/forms/X.tsx`,
-        },
-        {
-          code: 'const a = import(`@ks/lib/${name}`);',
-          filename: `${process.cwd()}/app/components/forms/X.tsx`,
-        },
-        {
-          code: "import { a } from '@ks/app/components/foundation/Text';",
-          filename: `${process.cwd()}/app/components/forms/X.tsx`,
-        },
-        {
-          code: "import { a } from '@ks/lib/ui/EventGlyph';",
-          filename: `${process.cwd()}/app/components/actions/X.tsx`,
-        },
-        {
-          code: 'const a = import(name); export const b = 1; export {};',
-          filename: `${process.cwd()}/app/components/forms/X.tsx`,
-        },
-      ],
-    });
+    expect(() =>
+      tester.run('layers/imports', importsRule as never, {
+        invalid: [
+          {
+            code: "import { a } from '@ks/lib/domain/a';",
+            errors: [{ message: /app\/components may not import lib\/domain/ }],
+            filename: `${process.cwd()}/app/components/forms/X.tsx`,
+          },
+          {
+            code: "export { a } from '@ks/lib/domain/a';",
+            errors: 1,
+            filename: `${process.cwd()}/app/components/forms/X.tsx`,
+          },
+          {
+            code: "export * from '@ks/lib/domain/a';",
+            errors: 1,
+            filename: `${process.cwd()}/app/components/forms/X.tsx`,
+          },
+          {
+            code: "const a = import('@ks/lib/domain/a');",
+            errors: 1,
+            filename: `${process.cwd()}/app/components/forms/X.tsx`,
+          },
+          {
+            code: 'const a = import(`@ks/lib/domain/a`);',
+            errors: 1,
+            filename: `${process.cwd()}/app/components/forms/X.tsx`,
+          },
+          {
+            code: "const a = require('@ks/lib/domain/a');",
+            errors: 1,
+            filename: `${process.cwd()}/app/components/forms/X.tsx`,
+          },
+          {
+            code: "vi.mock('@ks/lib/domain/a');",
+            errors: 1,
+            filename: `${process.cwd()}/app/components/forms/X.tsx`,
+          },
+          {
+            code: "import { a } from '@ks/app/components/foundation/Text';",
+            errors: [{ message: /lib\/ui may not import app\/components/ }],
+            filename: `${process.cwd()}/lib/ui/X.tsx`,
+          },
+          {
+            code: 'export const a = 1;',
+            errors: [{ message: /features\/ holds only feature folders/ }],
+            filename: `${process.cwd()}/features/index.ts`,
+          },
+        ],
+        valid: [
+          {
+            code: 'const a = require(); const b = other(); vi.spy(name);',
+            filename: `${process.cwd()}/app/components/forms/X.tsx`,
+          },
+          {
+            code: 'const a = import(`@ks/lib/${name}`);',
+            filename: `${process.cwd()}/app/components/forms/X.tsx`,
+          },
+          {
+            code: "import { a } from '@ks/app/components/foundation/Text';",
+            filename: `${process.cwd()}/app/components/forms/X.tsx`,
+          },
+          {
+            code: "import { a } from '@ks/lib/ui/EventGlyph';",
+            filename: `${process.cwd()}/app/components/actions/X.tsx`,
+          },
+          {
+            code: 'const a = import(name); export const b = 1; export {};',
+            filename: `${process.cwd()}/app/components/forms/X.tsx`,
+          },
+        ],
+      })
+    ).not.toThrow();
   });
 });

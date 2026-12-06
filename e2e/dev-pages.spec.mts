@@ -30,7 +30,10 @@ const PAGES = [
   ['/screens/people-loading', '/screens'],
 ] as const;
 
-const expectHidden = async (page: Page) => {
+// The status of each ask, keyed by its segment and headers.
+const statuses = async (page: Page) => {
+  const found: Record<string, number> = {};
+
   for (const [path, segment] of PAGES) {
     for (const ask of ASKS) {
       const headers = Object.fromEntries(
@@ -44,10 +47,16 @@ const expectHidden = async (page: Page) => {
         maxRedirects: 0,
       });
 
-      expect(response.status(), `${path} ${JSON.stringify(headers)}`).toBe(404);
+      found[`${segment} ${JSON.stringify(headers)}`] = response.status();
     }
   }
+
+  return found;
 };
+
+// Each of the PAGES.length × ASKS.length asks, with a 404.
+const hidden = (found: Record<string, number>) =>
+  Object.fromEntries(Object.keys(found).map(ask => [ask, 404]));
 
 // NFR-03
 test('the screens are 404 with a forged session cookie', async ({
@@ -66,7 +75,10 @@ test('the screens are 404 with a forged session cookie', async ({
     },
   ]);
 
-  await expectHidden(page);
+  const found = await statuses(page);
+
+  expect(Object.keys(found)).toHaveLength(PAGES.length * ASKS.length);
+  expect(found).toEqual(hidden(found));
 });
 
 // NFR-03
@@ -77,5 +89,8 @@ test('the screens are 404 when signed in', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(url => url.pathname === '/');
 
-  await expectHidden(page);
+  const found = await statuses(page);
+
+  expect(Object.keys(found)).toHaveLength(PAGES.length * ASKS.length);
+  expect(found).toEqual(hidden(found));
 });

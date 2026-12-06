@@ -93,6 +93,11 @@ it('rejects disabled on a link at type check', () => {
       Cancel
     </Button>
   );
+
+  expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute(
+    'href',
+    '/people'
+  );
 });
 
 it('names an icon button and passes clicks on', () => {

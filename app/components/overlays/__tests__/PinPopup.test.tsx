@@ -188,14 +188,18 @@ it('has "Add a pin here" and "Edit" on a desktop, and neither on a phone', () =>
 it('draws the sheet as a labelled region with a handle, and the failed sheet has "Try again"', () => {
   show({ form: 'sheet', state: 'failed' });
 
-  screen.getByRole('region', { name: 'Pin details, failed' });
-  screen.getByRole('button', { name: 'Try again' });
+  expect(
+    screen.getByRole('region', { name: 'Pin details, failed' })
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
 
 it('names the sheet by its state', () => {
   show({ form: 'sheet' });
 
-  screen.getByRole('region', { name: 'Pin details, loaded' });
+  expect(
+    screen.getByRole('region', { name: 'Pin details, loaded' })
+  ).toBeVisible();
 });
 
 it('draws the inline form as a group with no handle, for the date sheet', () => {

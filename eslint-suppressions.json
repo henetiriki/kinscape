@@ -7,49 +7,14 @@
       "count": 1
     }
   },
-  "app/@map/__tests__/MapWithPins.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 1
-    }
-  },
-  "app/__tests__/alias.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 1
-    }
-  },
-  "app/__tests__/sign-in.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 1
-    }
-  },
   "app/components/actions/TextLink.tsx": {
     "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
-  "app/components/actions/__tests__/Button.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 1
-    }
-  },
-  "app/components/actions/__tests__/ChipGroup.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 1
-    }
-  },
-  "app/components/actions/__tests__/Parts.test.tsx": {
-    "sonarjs/assertions-in-tests": {
       "count": 1
     }
   },
   "app/components/actions/__tests__/RelationshipRow.test.tsx": {
     "sonarjs/anchor-precedence": {
       "count": 1
-    }
-  },
-  "app/components/feedback/__tests__/Toast.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 2
     }
   },
   "app/components/foundation/__tests__/PageHeader.test.tsx": {
@@ -67,41 +32,6 @@
       "count": 1
     }
   },
-  "app/components/overlays/__tests__/PinPopup.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 2
-    }
-  },
-  "app/components/overlays/__tests__/Popup.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 1
-    }
-  },
-  "app/people/__tests__/person-pages.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 3
-    }
-  },
-  "app/people/__tests__/relationships-page.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 3
-    }
-  },
-  "app/screens/__tests__/layout.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 1
-    }
-  },
-  "app/screens/__tests__/person.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 1
-    }
-  },
-  "app/screens/pin-form/__tests__/page.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 2
-    }
-  },
   "design/__tests__/sources-boards.test.ts": {
     "sonarjs/super-linear-regex": {
       "count": 2
@@ -112,15 +42,7 @@
       "count": 2
     }
   },
-  "e2e/dev-pages.spec.mts": {
-    "sonarjs/assertions-in-tests": {
-      "count": 2
-    }
-  },
   "e2e/gallery-looks.spec.ts": {
-    "sonarjs/assertions-in-tests": {
-      "count": 2
-    },
     "sonarjs/cognitive-complexity": {
       "count": 1
     },
@@ -138,26 +60,6 @@
   },
   "features/map/components/SourcesDialog.tsx": {
     "sonarjs/no-nested-template-literals": {
-      "count": 1
-    }
-  },
-  "features/map/components/__tests__/DateDock.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 1
-    }
-  },
-  "features/map/components/__tests__/DateParts.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 1
-    }
-  },
-  "features/map/components/__tests__/LayersBody.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 2
-    }
-  },
-  "features/map/components/__tests__/MapShell.test.tsx": {
-    "sonarjs/assertions-in-tests": {
       "count": 1
     }
   },
@@ -181,29 +83,9 @@
       "count": 1
     }
   },
-  "features/people/components/__tests__/PeopleList.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 1
-    }
-  },
   "features/people/components/__tests__/PersonField.test.tsx": {
     "sonarjs/no-nested-conditional": {
       "count": 1
-    }
-  },
-  "features/people/components/__tests__/PersonForm.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 2
-    }
-  },
-  "features/people/components/__tests__/PersonRelationships.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 3
-    }
-  },
-  "features/people/components/__tests__/RelationshipDetails.test.tsx": {
-    "sonarjs/assertions-in-tests": {
-      "count": 4
     }
   },
   "features/pins/__tests__/query.test.tsx": {
@@ -341,18 +223,8 @@
       "count": 1
     }
   },
-  "scripts/__tests__/agent-gate.test.ts": {
-    "sonarjs/assertions-in-tests": {
-      "count": 8
-    }
-  },
   "scripts/__tests__/agent-unblock.test.ts": {
     "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
-  "scripts/__tests__/boundary.test.ts": {
-    "sonarjs/assertions-in-tests": {
       "count": 1
     }
   },
@@ -374,11 +246,6 @@
       "count": 1
     },
     "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "scripts/__tests__/layers.test.ts": {
-    "sonarjs/assertions-in-tests": {
       "count": 1
     }
   },

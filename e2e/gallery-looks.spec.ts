@@ -127,11 +127,14 @@ const HIT_CASES = [
   ['IconButton', 'IconButton · default', 'button', 'Zoom in'],
 ] as const;
 
-// A point 21px above, below and (for the checkbox) left of the centre is still on the control.
-const expectHitAreas = async (
+// Each point 21px above, below and (for the checkbox) left of the centre that is not on the
+// control, as "<label> <dx>,<dy>".
+const hitAreaMisses = async (
   page: Page,
   cases: readonly (typeof HIT_CASES)[number][]
 ) => {
+  const misses: string[] = [];
+
   for (const [file, label, role, name] of cases) {
     await open(page, file);
 
@@ -139,14 +142,20 @@ const expectHitAreas = async (
     const control = role
       ? figure.getByRole(role, { name })
       : figure.locator('label', { hasText: name });
+    const points: [number, number][] = [
+      [0, 21],
+      [0, -21],
+      ...(file === 'Checkbox' ? [[-21, 0] as [number, number]] : []),
+    ];
 
-    expect(await hitsControl(control, 0, 21), label).toBe(true);
-    expect(await hitsControl(control, 0, -21), label).toBe(true);
-
-    if (file === 'Checkbox') {
-      expect(await hitsControl(control, -21, 0), label).toBe(true);
+    for (const [dx, dy] of points) {
+      if (!(await hitsControl(control, dx, dy))) {
+        misses.push(`${label} ${dx},${dy}`);
+      }
     }
   }
+
+  return misses;
 };
 
 test('the tick shows on a checked checkbox and not on an unchecked one', async ({
@@ -259,7 +268,7 @@ test.describe('on a phone', () => {
   test('a checkbox, chip, segment, tab and icon button each have a 44 x 44px hit area', async ({
     page,
   }) => {
-    await expectHitAreas(page, HIT_CASES);
+    expect(await hitAreaMisses(page, HIT_CASES)).toEqual([]);
   });
 
   test('the search pill and the layers button are at least 44px tall and wide', async ({
@@ -1028,10 +1037,12 @@ test.describe('at 1440px', () => {
   });
 
   test('a small control has a 44px hit area', async ({ page }) => {
-    await expectHitAreas(
-      page,
-      HIT_CASES.filter(([file]) => file !== 'IconButton')
-    );
+    expect(
+      await hitAreaMisses(
+        page,
+        HIT_CASES.filter(([file]) => file !== 'IconButton')
+      )
+    ).toEqual([]);
   });
 
   test('the banner has the floating shadow, is 48px tall, and has Retry 10px from its top and bottom and 8px from its right edge', async ({

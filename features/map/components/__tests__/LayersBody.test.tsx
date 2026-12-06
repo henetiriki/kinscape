@@ -82,10 +82,12 @@ it('reports the layer and the new state when its row is clicked', () => {
 it('describes the row with the text of its layer', () => {
   renderBody();
 
-  screen.getByRole('checkbox', {
-    description: 'Fills, borders and names of the Polities on the Map date.',
-    name: 'Polities',
-  });
+  expect(
+    screen.getByRole('checkbox', {
+      description: 'Fills, borders and names of the Polities on the Map date.',
+      name: 'Polities',
+    })
+  ).toBeVisible();
 });
 
 // PIN-03
@@ -96,10 +98,12 @@ it('describes a row with the text a layer gives for the Map date, and again when
   };
   const { rerender } = renderBody({ layers: [counted] });
 
-  screen.getByRole('checkbox', {
-    description: 'Day 5 is on the map',
-    name: 'Test layer',
-  });
+  expect(
+    screen.getByRole('checkbox', {
+      description: 'Day 5 is on the map',
+      name: 'Test layer',
+    })
+  ).toBeVisible();
   rerender(
     <LayersBody
       day={asDay(9)}
@@ -108,8 +112,10 @@ it('describes a row with the text a layer gives for the Map date, and again when
       visible={{}}
     />
   );
-  screen.getByRole('checkbox', {
-    description: 'Day 9 is on the map',
-    name: 'Test layer',
-  });
+  expect(
+    screen.getByRole('checkbox', {
+      description: 'Day 9 is on the map',
+      name: 'Test layer',
+    })
+  ).toBeVisible();
 });

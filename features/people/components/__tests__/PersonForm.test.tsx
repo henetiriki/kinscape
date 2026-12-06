@@ -212,7 +212,7 @@ describe('validation', () => {
     open();
     type('Given names', 'Ana');
     save();
-    await screen.findByText('1 field needs fixing');
+    expect(await screen.findByText('1 field needs fixing')).toBeVisible();
   });
 
   it('saves nothing for a birth of 31 FEB 1850 and shows its message', async () => {
@@ -432,9 +432,9 @@ describe('a failed save', () => {
     open({}, { error: { fields: { surname: 'required' } }, ok: false });
     fill();
     save();
-    await screen.findByText('1 field needs fixing');
+    expect(await screen.findByText('1 field needs fixing')).toBeVisible();
 
-    screen.getByText('Enter the surname.');
+    expect(screen.getByText('Enter the surname.')).toBeVisible();
   });
 });
 

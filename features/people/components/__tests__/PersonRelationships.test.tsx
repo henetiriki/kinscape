@@ -243,7 +243,7 @@ describe('the groups', () => {
     open();
 
     for (const name of ['Parents', 'Children', 'Spouses']) {
-      group(name).getByRole('button', { name: 'Add' });
+      expect(group(name).getByRole('button', { name: 'Add' })).toBeVisible();
     }
   });
 
@@ -294,7 +294,7 @@ describe('the groups', () => {
       target: { value: 'Pretorius' },
     });
 
-    screen.getByText('No one matches “Pretorius”');
+    expect(screen.getByText('No one matches “Pretorius”')).toBeVisible();
   });
 
   it('shows the empty line of each group that has no Relationship', () => {
@@ -387,7 +387,7 @@ describe('step 2 of "Add"', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     fireEvent.click(group('Parents').getByRole('button', { name: 'Add' }));
 
-    screen.getByText('Step 1 of 2. Choose the person.');
+    expect(screen.getByText('Step 1 of 2. Choose the person.')).toBeVisible();
   });
 });
 

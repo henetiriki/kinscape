@@ -121,8 +121,8 @@ describe('the add dialog', () => {
   it('shows the other Person with the dates', () => {
     open();
 
-    screen.getByText('du Toit, Hendrik Willem');
-    screen.getByText('1878 – 1951');
+    expect(screen.getByText('du Toit, Hendrik Willem')).toBeVisible();
+    expect(screen.getByText('1878 – 1951')).toBeVisible();
   });
 
   it('titles a spouse "Add a spouse" and shows both date fields, with their helpers', () => {
@@ -278,7 +278,7 @@ describe('an edit', () => {
       'children'
     );
 
-    screen.getByRole('heading', { name: 'Edit child' });
+    expect(screen.getByRole('heading', { name: 'Edit child' })).toBeVisible();
   });
 
   it('fills the dates of a spouse and saves a changed divorce', async () => {
@@ -375,10 +375,12 @@ describe('a refusal or an error', () => {
     open(refused('cycle'));
     save();
 
-    await screen.findByText("This link isn't possible");
-    screen.getByText(
-      'This would make Hendrik Willem du Toit their own ancestor.'
-    );
+    expect(await screen.findByText("This link isn't possible")).toBeVisible();
+    expect(
+      screen.getByText(
+        'This would make Hendrik Willem du Toit their own ancestor.'
+      )
+    ).toBeVisible();
   });
 
   it('shows "Reload" for a conflict, and it reads the page again', async () => {
@@ -494,15 +496,19 @@ describe('any other failure', () => {
       target: { value: 'soon' },
     });
     save();
-    await screen.findByText(
-      "Couldn't save the link. Your picks are still here."
-    );
+    expect(
+      await screen.findByText(
+        "Couldn't save the link. Your picks are still here."
+      )
+    ).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
-    await screen.findByText(
-      "Couldn't save the link. Your picks are still here."
-    );
+    expect(
+      await screen.findByText(
+        "Couldn't save the link. Your picks are still here."
+      )
+    ).toBeVisible();
   });
 
   it('hides the toast when the user dismisses it', async () => {

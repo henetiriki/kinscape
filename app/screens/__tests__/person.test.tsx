@@ -19,7 +19,9 @@ describe('the Person screens', () => {
   it('person-conflict shows the synthetic Person', async () => {
     render(await Conflict());
 
-    screen.getByRole('heading', { name: 'Edit Maria Magdalena du Toit' });
+    expect(
+      screen.getByRole('heading', { name: 'Edit Maria Magdalena du Toit' })
+    ).toBeVisible();
   });
 
   it('person-conflict shows the avatar letter of the sample email', async () => {

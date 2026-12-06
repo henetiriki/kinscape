@@ -505,8 +505,10 @@ describe('the Pin popup', () => {
     render(<div data-testid='inline'>{popup('inline')}</div>, {
       wrapper: QueryProvider,
     });
-    await within(screen.getByTestId('inline')).findByRole('group', {
-      name: 'Pin details',
-    });
+    expect(
+      await within(screen.getByTestId('inline')).findByRole('group', {
+        name: 'Pin details',
+      })
+    ).toBeVisible();
   });
 });

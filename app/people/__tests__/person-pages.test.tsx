@@ -139,7 +139,7 @@ describe('/people/{id}', () => {
     jar.get.mockReturnValue({ value: 'x'.repeat(43) });
     await edit(MINE);
 
-    screen.getByText('Person not found');
+    expect(screen.getByText('Person not found')).toBeVisible();
   });
 
   it('covers the whole screen, for the safe area', () => {
@@ -156,7 +156,7 @@ describe('the layout', () => {
       })
     );
 
-    screen.getByText('The page');
+    expect(screen.getByText('The page')).toBeVisible();
   });
 
   // NFR-03
@@ -174,7 +174,7 @@ describe('the layout', () => {
 
     render(await PeopleLayout({ children: <p>The page</p> }));
 
-    screen.getByText('The page');
+    expect(screen.getByText('The page')).toBeVisible();
   });
 });
 

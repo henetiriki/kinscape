@@ -107,7 +107,7 @@ it('shows a bad typed date as a message above the field', () => {
 it('shows the key hints at the precision', () => {
   setup(today);
   fireEvent.click(screen.getByRole('radio', { name: 'Day' }));
-  screen.getByText(/1 day · with/);
+  expect(screen.getByText(/1 day · with/)).toBeVisible();
 });
 
 it('has no Play, Jump to or contested note unless they are passed', () => {

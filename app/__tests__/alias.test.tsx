@@ -8,7 +8,7 @@ describe('the @ks/ alias', () => {
   it('resolves a component', () => {
     render(<Button>Go</Button>);
 
-    screen.getByRole('button', { name: 'Go' });
+    expect(screen.getByRole('button', { name: 'Go' })).toBeVisible();
   });
 
   it('resolves an .mts module', () => {

@@ -228,7 +228,8 @@ describe('run', () => {
         openPrs: [{ closingIssuesReferences: [{ number: 5 }], number: 41 }],
       });
 
-      expect(run(args, ENV, gh, write, summary)).toBe(0);
+      const code = run(args, ENV, gh, write, summary);
+
       expect(write).toHaveBeenCalledWith('go=false');
       expect(console.log).toHaveBeenCalledWith(
         expect.stringContaining(`Stopped quietly: ${reason}`)
@@ -237,76 +238,102 @@ describe('run', () => {
       expect(posted()).toHaveLength(0);
       expect(edited()).toHaveLength(0);
       expect(gh.mock.calls.map(([call]) => call[0])).not.toContain('api');
+
+      return code;
     };
 
     it('stops a plan quietly when the issue is closed', () => {
-      quiet(
-        ['plan', '5'],
-        { issue: { state: 'CLOSED' } },
-        'the issue is closed'
-      );
+      expect(
+        quiet(
+          ['plan', '5'],
+          { issue: { state: 'CLOSED' } },
+          'the issue is closed'
+        )
+      ).toBe(0);
     });
 
     it('stops a plan quietly when the label is gone', () => {
-      quiet(
-        ['plan', '5'],
-        { issue: { labels: ['status: blocked'] } },
-        'the issue no longer has `status: ready-for-agent`'
-      );
+      expect(
+        quiet(
+          ['plan', '5'],
+          { issue: { labels: ['status: blocked'] } },
+          'the issue no longer has `status: ready-for-agent`'
+        )
+      ).toBe(0);
     });
 
     it.each([
       ['an Intent', 'Intent'],
       ['untyped', null],
     ])('stops a plan quietly when the issue is %s', (_label, type) => {
-      quiet(
-        ['plan', '5'],
-        { issue: { type } },
-        'the issue is not a Spec, Bug or Chore'
-      );
+      expect(
+        quiet(
+          ['plan', '5'],
+          { issue: { type } },
+          'the issue is not a Spec, Bug or Chore'
+        )
+      ).toBe(0);
     });
 
     it('stops a build quietly when the PR is not open', () => {
-      quiet(['build', '50'], { pr: { state: 'MERGED' } }, 'the PR is not open');
+      expect(
+        quiet(
+          ['build', '50'],
+          { pr: { state: 'MERGED' } },
+          'the PR is not open'
+        )
+      ).toBe(0);
     });
 
     it.each([
       ['no longer a draft', { isDraft: false }],
       ['no longer a plan title', { title: 'DM.1: A plan' }],
     ])('stops a build quietly when the PR is %s', (_label, pr) => {
-      quiet(['build', '50'], { pr }, 'the PR is no longer a draft plan PR');
+      expect(
+        quiet(['build', '50'], { pr }, 'the PR is no longer a draft plan PR')
+      ).toBe(0);
     });
 
     it('stops a fix quietly when the PR is not open', () => {
-      quiet(['fix', '50'], { pr: { state: 'MERGED' } }, 'the PR is not open');
+      expect(
+        quiet(['fix', '50'], { pr: { state: 'MERGED' } }, 'the PR is not open')
+      ).toBe(0);
     });
 
     it('stops a fix quietly when the PR is a draft', () => {
-      quiet(['fix', '50'], { pr: { isDraft: true } }, 'the PR is a draft');
+      expect(
+        quiet(['fix', '50'], { pr: { isDraft: true } }, 'the PR is a draft')
+      ).toBe(0);
     });
 
     it('stops a fix quietly when the label is gone', () => {
-      quiet(
-        ['fix', '50'],
-        { pr: { labels: ['hand-back'] } },
-        'the PR no longer has the `fix-review` label'
-      );
+      expect(
+        quiet(
+          ['fix', '50'],
+          { pr: { labels: ['hand-back'] } },
+          'the PR no longer has the `fix-review` label'
+        )
+      ).toBe(0);
     });
 
     it('stops a resolve quietly when the PR is not open', () => {
-      quiet(
-        ['resolve', '50'],
-        { pr: { labels: ['resolve-conflict'], state: 'MERGED' } },
-        'the PR is not open'
-      );
+      expect(
+        quiet(
+          ['resolve', '50'],
+          { pr: { labels: ['resolve-conflict'], state: 'MERGED' } },
+          'the PR is not open'
+        )
+      ).toBe(0);
     });
 
     it('stops a resolve quietly when the label is gone', () => {
-      quiet(
-        ['resolve', '50'],
-        { pr: { labels: ['fix-review'] } },
-        'the PR no longer has the `resolve-conflict` label'
-      );
+      expect(
+        quiet(
+          ['resolve', '50'],
+          { pr: { labels: ['fix-review'] } },
+          'the PR no longer has the `resolve-conflict` label'
+        )
+      ).toBe(0);
     });
 
     it('reads the issue and the PR as they are now', () => {

@@ -136,7 +136,7 @@ describe('the sign-in page', () => {
 
     render(await SignIn({ searchParams: Promise.resolve({}) }));
 
-    screen.getByTestId('form');
+    expect(screen.getByTestId('form')).toBeVisible();
   });
 });
 

@@ -59,5 +59,5 @@ it('draws a chip without a glyph', () => {
       selected={[]}
     />
   );
-  screen.getByRole('button', { name: 'Any' });
+  expect(screen.getByRole('button', { name: 'Any' })).toBeVisible();
 });

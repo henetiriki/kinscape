@@ -62,6 +62,7 @@ const BUDGETS: { limit: number; pattern: RegExp; plan?: true }[] = [
 
 const trackedFiles = (root: string): string[] =>
   execFileSync(
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
     'git',
     ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
     {
@@ -145,11 +146,10 @@ const hookPath = (root: string, stdin: string): string | undefined => {
 
 export const run = (root: string, args: string[], stdin: string): number => {
   const hook = args.includes('--hook');
+  const named = args.length > 0 ? args : trackedFiles(root);
   const paths = hook
     ? [hookPath(root, stdin)].filter(path => path !== undefined)
-    : args.length > 0
-      ? args
-      : trackedFiles(root);
+    : named;
   const errors = checkFiles(root, paths);
 
   errors.forEach(error => console.error(error));

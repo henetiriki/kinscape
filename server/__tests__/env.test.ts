@@ -244,7 +244,7 @@ describe('the guards on Vercel', () => {
     expect(() =>
       parseEnv({
         ...rest,
-        KINSCAPE_DATABASE_CA_FILE: '/tmp/ca.crt',
+        KINSCAPE_DATABASE_CA_FILE: 'certs/ca.crt',
         [name]: '1',
         VERCEL_ENV: 'preview',
       })
@@ -262,8 +262,8 @@ describe('parseCaFile', () => {
   );
 
   it('returns the path', () => {
-    expect(parseCaFile({ KINSCAPE_DATABASE_CA_FILE: '/tmp/ca.crt' })).toBe(
-      '/tmp/ca.crt'
+    expect(parseCaFile({ KINSCAPE_DATABASE_CA_FILE: 'certs/ca.crt' })).toBe(
+      'certs/ca.crt'
     );
   });
 
@@ -274,7 +274,7 @@ describe('parseCaFile', () => {
     ['VERCEL_ENV', ''],
   ])('refuses to return it with %s=%j', (name, value) => {
     expect(() =>
-      parseCaFile({ KINSCAPE_DATABASE_CA_FILE: '/tmp/ca.crt', [name]: value })
+      parseCaFile({ KINSCAPE_DATABASE_CA_FILE: 'certs/ca.crt', [name]: value })
     ).toThrow(/KINSCAPE_DATABASE_CA_FILE/);
   });
 
@@ -282,13 +282,13 @@ describe('parseCaFile', () => {
     expect(
       parseEnv({
         ...FULL,
-        KINSCAPE_DATABASE_CA_FILE: '/tmp/ca.crt',
+        KINSCAPE_DATABASE_CA_FILE: 'certs/ca.crt',
       }).memoryAdapters
     ).toBe(false);
     expect(() =>
       parseEnv({
         ...FULL,
-        KINSCAPE_DATABASE_CA_FILE: '/tmp/ca.crt',
+        KINSCAPE_DATABASE_CA_FILE: 'certs/ca.crt',
         VERCEL: '1',
       })
     ).toThrow(/KINSCAPE_DATABASE_CA_FILE/);

@@ -24,11 +24,14 @@ const put = (path: string, content: string) => {
   writeFileSync(join(root, path), content);
 };
 
-const screens = (...names: string[]) =>
+const screens = (...names: string[]) => {
+  const rows = names.map(n => `| Name | [${n}.jpg](${n}.jpg) |`);
+
   put(
     'design/DESIGN.md',
-    `| Screen | File |\n| --- | --- |\n${names.map(n => `| Name | [${n}.jpg](${n}.jpg) |`).join('\n')}\n`
+    `| Screen | File |\n| --- | --- |\n${rows.join('\n')}\n`
   );
+};
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'design-shots-'));

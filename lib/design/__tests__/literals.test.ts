@@ -140,6 +140,7 @@ describe('a local value', () => {
 });
 
 describe('the .module.css files of the repo', () => {
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
   const files = execFileSync('git', ['ls-files', '*.module.css'], {
     cwd: root,
     encoding: 'utf8',

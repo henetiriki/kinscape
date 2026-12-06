@@ -94,17 +94,23 @@ export const layerOf = (path: string): string | undefined => {
   return dir.startsWith('app/') ? 'routes' : undefined;
 };
 
+/** An alias or relative specifier joined onto the repo root or `file`, before normalising. */
+const joinedPath = (file: string, specifier: string): string | undefined => {
+  if (specifier.startsWith('@ks/') || specifier.startsWith('#ks/')) {
+    return specifier.slice(4);
+  }
+
+  return specifier.startsWith('.')
+    ? posix.join(posix.dirname(file), specifier)
+    : undefined;
+};
+
 /** The repo path an import points at, or undefined for a package or built-in. */
 export const targetOf = (
   file: string,
   specifier: string
 ): string | undefined => {
-  const joined =
-    specifier.startsWith('@ks/') || specifier.startsWith('#ks/')
-      ? specifier.slice(4)
-      : specifier.startsWith('.')
-        ? posix.join(posix.dirname(file), specifier)
-        : undefined;
+  const joined = joinedPath(file, specifier);
 
   if (joined === undefined) {
     return undefined;
@@ -119,14 +125,13 @@ export const targetOf = (
 const kindOf = (layer: string): string =>
   layer.startsWith('features/') ? 'feature' : layer;
 
-const named = (layer: string): string =>
-  layer === 'domain'
-    ? 'lib/domain'
-    : layer === 'kit'
-      ? 'app/components'
-      : layer === 'ui'
-        ? 'lib/ui'
-        : layer;
+const NAMES = new Map([
+  ['domain', 'lib/domain'],
+  ['kit', 'app/components'],
+  ['ui', 'lib/ui'],
+]);
+
+const named = (layer: string): string => NAMES.get(layer) ?? layer;
 
 const packageBreak = (from: string, specifier: string): string | undefined =>
   from === 'domain' && (isBuiltin(specifier) || MAPLIBRE.test(specifier))
@@ -143,20 +148,21 @@ const pathBreak = (
   from: string,
   path: string,
   to: string | undefined
-): string | undefined =>
-  to === undefined
-    ? DEV_ONLY.test(`${path}/`) || TEST_FILE.test(path)
+): string | undefined => {
+  if (to === undefined) {
+    return DEV_ONLY.test(`${path}/`) || TEST_FILE.test(path)
       ? `Layer rule: ${named(from)} may not import dev-only code (${path}).`
-      : undefined
-    : to === from
-      ? undefined
-      : MAY_IMPORT[kindOf(from)].includes(kindOf(to))
-        ? kindOf(to) === 'feature'
-          ? deepBreak(path, to)
-          : undefined
-        : kindOf(from) === 'feature' && kindOf(to) === 'feature'
-          ? `Layer rule: features never import each other (${from} → ${to}).`
-          : `Layer rule: ${named(from)} may not import ${named(to)}.`;
+      : undefined;
+  }
+  if (to === from) return undefined;
+  if (MAY_IMPORT[kindOf(from)].includes(kindOf(to))) {
+    return kindOf(to) === 'feature' ? deepBreak(path, to) : undefined;
+  }
+
+  return kindOf(from) === 'feature' && kindOf(to) === 'feature'
+    ? `Layer rule: features never import each other (${from} → ${to}).`
+    : `Layer rule: ${named(from)} may not import ${named(to)}.`;
+};
 
 /** The layer rule an import breaks, or undefined if it is allowed. */
 export const layerBreak = (
@@ -166,11 +172,11 @@ export const layerBreak = (
   const from = layerOf(file);
   const path = targetOf(file, specifier);
 
-  return from === undefined
-    ? undefined
-    : path === undefined
-      ? packageBreak(from, specifier)
-      : pathBreak(from, path, layerOf(path));
+  if (from === undefined) return undefined;
+
+  return path === undefined
+    ? packageBreak(from, specifier)
+    : pathBreak(from, path, layerOf(path));
 };
 
 /** The rule a file breaks by where it sits: `features/` holds only feature folders. Tests are outside the map. */

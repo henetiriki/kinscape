@@ -65,7 +65,7 @@ it('shows the event type and both date lines with bars in place of the name and 
     'FROM 1890 TO 1905'
   );
   expect(screen.queryByRole('heading')).toBeNull();
-  expect(screen.getAllByTestId('loading-bar').length).toBe(2);
+  expect(screen.getAllByTestId('loading-bar')).toHaveLength(2);
 });
 
 it('marks each form busy while loading, and no form busy otherwise', () => {
@@ -188,14 +188,18 @@ it('has "Add a pin here" and "Edit" on a desktop, and neither on a phone', () =>
 it('draws the sheet as a labelled region with a handle, and the failed sheet has "Try again"', () => {
   show({ form: 'sheet', state: 'failed' });
 
-  screen.getByRole('region', { name: 'Pin details, failed' });
-  screen.getByRole('button', { name: 'Try again' });
+  expect(
+    screen.getByRole('region', { name: 'Pin details, failed' })
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
 
 it('names the sheet by its state', () => {
   show({ form: 'sheet' });
 
-  screen.getByRole('region', { name: 'Pin details, loaded' });
+  expect(
+    screen.getByRole('region', { name: 'Pin details, loaded' })
+  ).toBeVisible();
 });
 
 it('draws the inline form as a group with no handle, for the date sheet', () => {

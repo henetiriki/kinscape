@@ -1,6 +1,6 @@
 // A control character, or a backslash that a browser reads as a slash.
 const UNSAFE = /[\u0000-\u001f\u007f\\]/;
-const BASE = 'http://return-to.invalid';
+const BASE = 'https://return-to.invalid';
 
 /**
  * Where to go after signing in: `value` if it is a path on this site (one leading `/`, not `//`,

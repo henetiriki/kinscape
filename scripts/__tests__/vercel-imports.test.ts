@@ -14,8 +14,8 @@ const TEST_FILE = /(?:^|\/)__tests__\/|\.(?:test|spec)\./;
 const SPECIFIERS = [
   /\bfrom\s+['"]([^'"]+)['"]/g,
   /\bimport\s*\(\s*['"]([^'"]+)['"]/g,
-  /^\s*import\s+['"]([^'"]+)['"]/gm,
-  /@import\s+(?:url\()?\s*['"]([^'"]+)['"]/g,
+  /^[ \t]*import\s+['"]([^'"]+)['"]/gm,
+  /@import\s+(?:url\(\s*)?['"]([^'"]+)['"]/g,
 ];
 const SUFFIXES = [
   '',

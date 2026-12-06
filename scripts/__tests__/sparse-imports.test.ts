@@ -21,7 +21,7 @@ const COMMAND = /\bnode\s+(?:-\S*\s+)*(\S+\.mts)\b/g;
 // runs the file, so they load nothing. A clause has no `=`, so the text of a template string that
 // holds an import stays out of the match.
 const IMPORT =
-  /^(?:import|export)\s+(?!type\b)[^;=]*?\bfrom\s+'([^']+)'|^import\s+'([^']+)'/gm;
+  /^(?:import|export)\s(?!type\b)[^;=]*?\bfrom\s+'([^']+)'|^import\s+'([^']+)'/gm;
 
 /** The scripts that each sparse checkout of the steps serves: the `node <file>.mts` commands under its folder. */
 const groupsOf = (steps: Step[]): Group[] => {

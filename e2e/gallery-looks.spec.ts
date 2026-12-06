@@ -127,11 +127,14 @@ const HIT_CASES = [
   ['IconButton', 'IconButton · default', 'button', 'Zoom in'],
 ] as const;
 
-// A point 21px above, below and (for the checkbox) left of the centre is still on the control.
-const expectHitAreas = async (
+// Each point 21px above, below and (for the checkbox) left of the centre that is not on the
+// control, as "<label> <dx>,<dy>".
+const hitAreaMisses = async (
   page: Page,
   cases: readonly (typeof HIT_CASES)[number][]
 ) => {
+  const misses: string[] = [];
+
   for (const [file, label, role, name] of cases) {
     await open(page, file);
 
@@ -139,14 +142,58 @@ const expectHitAreas = async (
     const control = role
       ? figure.getByRole(role, { name })
       : figure.locator('label', { hasText: name });
+    const points: [number, number][] = [
+      [0, 21],
+      [0, -21],
+      ...(file === 'Checkbox' ? [[-21, 0] as [number, number]] : []),
+    ];
 
-    expect(await hitsControl(control, 0, 21), label).toBe(true);
-    expect(await hitsControl(control, 0, -21), label).toBe(true);
-
-    if (file === 'Checkbox') {
-      expect(await hitsControl(control, -21, 0), label).toBe(true);
+    for (const [dx, dy] of points) {
+      if (!(await hitsControl(control, dx, dy))) {
+        misses.push(`${label} ${dx},${dy}`);
+      }
     }
   }
+
+  return misses;
+};
+
+// Each side of a control under 44px tall or wide where a point 21px from the centre misses it, as
+// "<card>, <caption>, <kind> <w>x<h> <side>".
+const hitMisses = async (input: Locator, name: string): Promise<string[]> => {
+  // A radio is hidden: its label holds the hit area. So does the label box of a field.
+  const radio = (await input.getAttribute('type')) === 'radio';
+  const field = input.locator(
+    'xpath=ancestor::label[@data-testid="field-box"][1]'
+  );
+  const boxed = (await field.count()) > 0 ? field : input;
+  const control = radio ? input.locator('xpath=ancestor::label[1]') : boxed;
+  const box = (await control.boundingBox())!;
+  const [caption, kind] = await (radio ? control : input).evaluate(node => [
+    node.closest('figure')?.querySelector('figcaption')?.textContent ?? '',
+    `${node.tagName.toLowerCase()} ${node.getAttribute('type') ?? ''} ${
+      node.getAttribute('aria-label') ?? node.textContent?.trim() ?? ''
+    }`.trim(),
+  ]);
+  const where = `${name}, ${caption}, ${kind} ${Math.round(box.width)}x${Math.round(box.height)}`;
+  const points: [string, number, number][] = [];
+  const misses: string[] = [];
+
+  if (box.height < 44) {
+    points.push(['below', 0, 21], ['above', 0, -21]);
+  }
+
+  if (box.width < 44) {
+    points.push(['right', 21, 0], ['left', -21, 0]);
+  }
+
+  for (const [side, dx, dy] of points) {
+    if (!(await hitsControl(control, dx, dy))) {
+      misses.push(`${where} ${side}`);
+    }
+  }
+
+  return misses;
 };
 
 test('the tick shows on a checked checkbox and not on an unchecked one', async ({
@@ -259,7 +306,7 @@ test.describe('on a phone', () => {
   test('a checkbox, chip, segment, tab and icon button each have a 44 x 44px hit area', async ({
     page,
   }) => {
-    await expectHitAreas(page, HIT_CASES);
+    expect(await hitAreaMisses(page, HIT_CASES)).toEqual([]);
   });
 
   test('the search pill and the layers button are at least 44px tall and wide', async ({
@@ -318,44 +365,7 @@ test.describe('on a phone', () => {
       const count = await controls.count();
 
       for (let i = 0; i < count; i += 1) {
-        // A radio is hidden: its label holds the hit area. So does the label box of a field.
-        const input = controls.nth(i);
-        const radio = (await input.getAttribute('type')) === 'radio';
-        const field = input.locator(
-          'xpath=ancestor::label[@data-testid="field-box"][1]'
-        );
-        const control = radio
-          ? input.locator('xpath=ancestor::label[1]')
-          : (await field.count()) > 0
-            ? field
-            : input;
-        const box = (await control.boundingBox())!;
-        const [caption, kind] = await (radio ? control : input).evaluate(
-          node => [
-            node.closest('figure')?.querySelector('figcaption')?.textContent ??
-              '',
-            `${node.tagName.toLowerCase()} ${node.getAttribute('type') ?? ''} ${
-              node.getAttribute('aria-label') ?? node.textContent?.trim() ?? ''
-            }`.trim(),
-          ]
-        );
-        const key = `${name}, ${caption}, ${kind}`;
-        const where = `${key} ${Math.round(box.width)}x${Math.round(box.height)}`;
-        const points: [string, number, number][] = [];
-
-        if (box.height < 44) {
-          points.push(['below', 0, 21], ['above', 0, -21]);
-        }
-
-        if (box.width < 44) {
-          points.push(['right', 21, 0], ['left', -21, 0]);
-        }
-
-        for (const [side, dx, dy] of points) {
-          if (!(await hitsControl(control, dx, dy))) {
-            failures.push(`${where} ${side}`);
-          }
-        }
+        failures.push(...(await hitMisses(controls.nth(i), name)));
       }
     }
 
@@ -1028,10 +1038,12 @@ test.describe('at 1440px', () => {
   });
 
   test('a small control has a 44px hit area', async ({ page }) => {
-    await expectHitAreas(
-      page,
-      HIT_CASES.filter(([file]) => file !== 'IconButton')
-    );
+    expect(
+      await hitAreaMisses(
+        page,
+        HIT_CASES.filter(([file]) => file !== 'IconButton')
+      )
+    ).toEqual([]);
   });
 
   test('the banner has the floating shadow, is 48px tall, and has Retry 10px from its top and bottom and 8px from its right edge', async ({
@@ -1464,11 +1476,11 @@ test.describe('at 1440px', () => {
       const drawn = page.locator('svg[role="img"][aria-hidden="true"]');
 
       expect(await drawn.count(), file).toBeGreaterThan(0);
-      expect(
-        await page.locator('svg[role="img"]:not([aria-hidden])').count()
-      ).toBe(0);
+      await expect(
+        page.locator('svg[role="img"]:not([aria-hidden])')
+      ).toHaveCount(0);
       expect(await page.locator('body').ariaSnapshot(), file).not.toMatch(
-        /^\s*- img/m
+        /^[ \t]*- img/m
       );
     }
   });

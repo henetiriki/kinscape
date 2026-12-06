@@ -193,7 +193,7 @@ describe('parseTranscript', () => {
             tool_input: { command: 'cat a |\n   tail -5' },
             tool_name: 'Bash',
           },
-          { tool_input: { file_path: '/tmp/x' }, tool_name: 'Write' },
+          { tool_input: { file_path: 'notes.md' }, tool_name: 'Write' },
           { tool_input: {}, tool_name: 'Agent' },
           {},
         ],
@@ -202,7 +202,7 @@ describe('parseTranscript', () => {
 
     expect(transcript?.denials).toEqual([
       { detail: 'cat a | tail -5', tool: 'Bash' },
-      { detail: '/tmp/x', tool: 'Write' },
+      { detail: 'notes.md', tool: 'Write' },
       { detail: '', tool: 'Agent' },
       { detail: '', tool: 'unknown' },
     ]);

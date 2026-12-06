@@ -103,7 +103,8 @@ export const parseConfig = (raw: unknown, known: Known): Config => {
   if (
     !isRecord(raw) ||
     typeof raw.threshold !== 'number' ||
-    !(raw.threshold >= 0) ||
+    raw.threshold < 0 ||
+    Number.isNaN(raw.threshold) ||
     !Array.isArray(raw.screens)
   ) {
     throw new Error(

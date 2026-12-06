@@ -17,6 +17,8 @@ export const securityHeaders = ({
   preview: boolean;
 }) => {
   const add = (sources: string) => (preview ? ` ${sources}` : '');
+  const imgExtra = add(`${TOOLBAR} https://vercel.com`);
+  const connectExtra = add(`${TOOLBAR} wss://ws-us3.pusher.com`);
 
   return [
     {
@@ -25,12 +27,12 @@ export const securityHeaders = ({
         "default-src 'self'",
         `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}${add(TOOLBAR)}`,
         `style-src 'self' 'unsafe-inline'${add(TOOLBAR)}`,
-        `img-src 'self' data: blob:${add(`${TOOLBAR} https://vercel.com`)}`,
+        `img-src 'self' data: blob:${imgExtra}`,
         ...(preview
           ? [`font-src 'self' ${TOOLBAR} https://assets.vercel.com`]
           : []),
         "worker-src 'self' blob:",
-        `connect-src 'self'${add(`${TOOLBAR} wss://ws-us3.pusher.com`)}`,
+        `connect-src 'self'${connectExtra}`,
         ...(preview ? [`frame-src ${TOOLBAR}`] : []),
         "frame-ancestors 'none'",
         "object-src 'none'",

@@ -26,6 +26,7 @@ const brokenLinks = (text: string, known: Set<string>, pattern: RegExp) =>
   [...text.matchAll(pattern)].map(m => m[1]).filter(id => !known.has(id));
 
 const trackedMarkdown = () =>
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
   execFileSync('git', ['ls-files', '*.md'], { encoding: 'utf8' })
     .split('\n')
     .filter(Boolean);

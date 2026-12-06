@@ -37,9 +37,9 @@ describe('personInputSchema', () => {
   });
 
   it('treats a blank date as none', () => {
-    expect(personInputSchema.parse({ death: '  ', id: ID }).death).toBe(
-      undefined
-    );
+    expect(
+      personInputSchema.parse({ death: '  ', id: ID }).death
+    ).toBeUndefined();
   });
 
   it.each([

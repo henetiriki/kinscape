@@ -16,7 +16,11 @@ vi.mock('react', async importOriginal => ({
   ) => {
     let first: { result: Result } | undefined;
 
-    return (...args: Args) => (first ??= { result: lookup(...args) }).result;
+    return (...args: Args) => {
+      first ??= { result: lookup(...args) };
+
+      return first.result;
+    };
   },
 }));
 

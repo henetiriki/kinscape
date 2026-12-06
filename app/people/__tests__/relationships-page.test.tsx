@@ -205,9 +205,9 @@ describe('/people/{id}/relationships', () => {
     await setup({ relationships: false });
     await open();
 
-    group('Parents').getByText('No parents yet.');
-    group('Children').getByText('No children yet.');
-    group('Spouses').getByText('No spouses yet.');
+    expect(group('Parents').getByText('No parents yet.')).toBeVisible();
+    expect(group('Children').getByText('No children yet.')).toBeVisible();
+    expect(group('Spouses').getByText('No spouses yet.')).toBeVisible();
   });
 
   it('omits a Relationship when no read finds the Person at its other end', async () => {
@@ -289,9 +289,11 @@ describe('/people/{id}/relationships', () => {
     await open();
     fireEvent.click(group('Spouses').getByRole('button', { name: 'Add' }));
 
-    within(screen.getByRole('dialog')).getByText(
-      'No other people in your Tree'
-    );
+    expect(
+      within(screen.getByRole('dialog')).getByText(
+        'No other people in your Tree'
+      )
+    ).toBeVisible();
   });
 
   it('links "Edit" of each row to the page with its Relationship id', async () => {
@@ -343,7 +345,7 @@ describe('/people/{id}/relationships', () => {
     jar.get.mockReturnValue({ value: 'x'.repeat(43) });
     await open();
 
-    screen.getByText('Person not found');
+    expect(screen.getByText('Person not found')).toBeVisible();
   });
 });
 

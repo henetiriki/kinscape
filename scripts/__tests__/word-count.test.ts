@@ -125,11 +125,13 @@ describe('checkFiles and run', () => {
   };
 
   const track = () => {
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
     execFileSync('git', ['add', '-A'], { cwd: root });
   };
 
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), 'word-count-'));
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
     execFileSync('git', ['init', '--quiet'], { cwd: root });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });

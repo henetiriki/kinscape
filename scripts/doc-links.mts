@@ -44,11 +44,14 @@ export const ALLOWLIST: string[][] = [
   ],
 ];
 
+// eslint-disable-next-line sonarjs/super-linear-regex -- a fence ends at the same marker; a linear form ends it at another marker
 const FENCE = /^ {0,3}(`{3,}|~{3,}).*\n[\s\S]*?^ {0,3}\1[`~]*[ \t]*$/gm;
 const CODE_SPAN = /(`+)[\s\S]*?\1/g;
+// eslint-disable-next-line sonarjs/super-linear-regex -- the CommonMark link form; a linear form reads other text as a link
 const MARKDOWN_LINK = /\]\(\s*<?([^)\s>]*)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
 const IMPORT = /^@(\S+\.md)\s*$/gm;
 const HTML_SOURCE = /\b(?:src|srcset)="([^"]+)"/g;
+// eslint-disable-next-line sonarjs/super-linear-regex -- the CommonMark heading form; a linear form changes the anchors
 const HEADING = /^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$/gm;
 const HTML_ANCHOR = /<a\s+(?:id|name)="([^"]+)"/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
@@ -76,7 +79,7 @@ const anchorsOf = (text: string): Set<string> => {
 
   for (const [, heading] of plain.matchAll(HEADING)) {
     const slug = heading
-      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/(?<!\[)!?\[([^\]]*)\]\([^)]*\)/g, '$1')
       .replace(/[`*]/g, '')
       .toLowerCase()
       .replace(/[^\p{L}\p{N}\s_-]/gu, '')
@@ -165,7 +168,12 @@ export const checkDocLinks = (
     edges.set(file, linked);
   }
 
-  const cycles = cyclesOf(files, edges);
+  return [...errors, ...cycleErrors(cyclesOf(files, edges), allowlist)];
+};
+
+/** A cycle that no allowlist entry holds, and an allowlist entry that holds no cycle. */
+const cycleErrors = (cycles: string[][], allowlist: string[][]): string[] => {
+  const errors: string[] = [];
   const used = new Set<string[]>();
 
   for (const cycle of cycles) {
@@ -192,6 +200,7 @@ export const checkDocLinks = (
 // Tracked Markdown files, except plans, the two design copies, symlinks and files gone from disk.
 // A symlink in .claude/rules/ has the text of its target, whose relative links would break from there.
 export const docFiles = (root: string): string[] =>
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
   execFileSync('git', ['ls-files', '-z', '*.md'], {
     cwd: root,
     encoding: 'utf8',

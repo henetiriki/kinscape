@@ -109,7 +109,7 @@ const translations = (text: string): string => {
     let end = start;
 
     for (; end < text.length && depth > 0; end++) {
-      depth += text[end] === '(' ? 1 : text[end] === ')' ? -1 : 0;
+      depth += Number(text[end] === '(') - Number(text[end] === ')');
     }
 
     for (let at = start; at < end - 1; at++) out[at] = text[at];
@@ -459,6 +459,17 @@ const nearestInitialiser = (
   return undefined;
 };
 
+/** The name of a `name`, `name[key]` or `name.key` value, else undefined. */
+const valueName = (node: ts.Node): string | undefined => {
+  if (ts.isIdentifier(node)) return node.text;
+
+  return (ts.isElementAccessExpression(node) ||
+    ts.isPropertyAccessExpression(node)) &&
+    ts.isIdentifier(node.expression)
+    ? node.expression.text
+    : undefined;
+};
+
 /** The number literals that the value of a size prop reads. */
 const valueLiterals = (value: ts.Expression): NumberLiteral[] => {
   const node = unwrap(value);
@@ -467,13 +478,7 @@ const valueLiterals = (value: ts.Expression): NumberLiteral[] => {
     return [...valueLiterals(node.whenTrue), ...valueLiterals(node.whenFalse)];
   }
 
-  const name = ts.isIdentifier(node)
-    ? node.text
-    : (ts.isElementAccessExpression(node) ||
-          ts.isPropertyAccessExpression(node)) &&
-        ts.isIdentifier(node.expression)
-      ? node.expression.text
-      : undefined;
+  const name = valueName(node);
 
   if (name !== undefined) {
     const mapped = mappedConst(node, name);
@@ -500,11 +505,11 @@ const attributeLiterals = (attribute: ts.JsxAttributeLike): NumberLiteral[] => {
 
   const initial = attribute.initializer;
 
-  return ts.isStringLiteral(initial)
-    ? numberLiterals(initial, true)
-    : ts.isJsxExpression(initial) && initial.expression
-      ? valueLiterals(initial.expression)
-      : [];
+  if (ts.isStringLiteral(initial)) return numberLiterals(initial, true);
+
+  return ts.isJsxExpression(initial) && initial.expression
+    ? valueLiterals(initial.expression)
+    : [];
 };
 
 /** The size props of a component or an outer `<svg>`. */
@@ -612,6 +617,34 @@ const memberInitialiser = (
     : member?.name;
 };
 
+/** The delay literals of `owner.name`: the member of the object that `owner` holds, else `owner`. */
+const accessLiterals = (
+  node: ts.PropertyAccessExpression,
+  seen: ReadonlySet<string>
+): NumberLiteral[] => {
+  const owner = ts.isIdentifier(node.expression)
+    ? node.expression.text
+    : undefined;
+
+  if (owner !== undefined && seen.has(owner)) return [];
+
+  const object =
+    owner === undefined ? undefined : nearestInitialiser(node, owner);
+
+  if (object !== undefined && ts.isObjectLiteralExpression(object)) {
+    const member = memberInitialiser(object, node.name.text);
+    const next = new Set(seen).add(owner!);
+
+    if (!object.properties.every(isNamedMember)) {
+      return delayLiterals(object, next);
+    }
+
+    return member === undefined ? [] : delayLiterals(member, next);
+  }
+
+  return delayLiterals(node.expression, seen);
+};
+
 /** Each number literal that a timer delay holds, with the declarations of the names it reads. */
 const delayLiterals = (
   node: ts.Node,
@@ -621,30 +654,7 @@ const delayLiterals = (
 
   if (isMotionFactor(node)) return [];
 
-  if (ts.isPropertyAccessExpression(node)) {
-    const owner = ts.isIdentifier(node.expression)
-      ? node.expression.text
-      : undefined;
-    const object =
-      owner === undefined || seen.has(owner)
-        ? undefined
-        : nearestInitialiser(node, owner);
-
-    if (owner !== undefined && seen.has(owner)) return [];
-
-    if (object !== undefined && ts.isObjectLiteralExpression(object)) {
-      const member = memberInitialiser(object, node.name.text);
-      const next = new Set(seen).add(owner!);
-
-      if (!object.properties.every(isNamedMember)) {
-        return delayLiterals(object, next);
-      }
-
-      return member === undefined ? [] : delayLiterals(member, next);
-    }
-
-    return delayLiterals(node.expression, seen);
-  }
+  if (ts.isPropertyAccessExpression(node)) return accessLiterals(node, seen);
 
   if (ts.isIdentifier(node)) {
     const initialiser = seen.has(node.text)
@@ -723,15 +733,29 @@ const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
   ];
 };
 
-const SPLIT_DECLARATIONS = /;(?![^(]*\))/;
-const RULE = /([^{}]+)\{([^{}]*)\}/g;
+/** `text` split at each `;` that no `)` follows before the next `(`, so a `;` in `url(…)` stays. */
+const splitDeclarations = (text: string): string[] => {
+  const cuts: number[] = [];
+  let next: string | undefined;
+
+  // From the end, so each `;` knows the next bracket after it.
+  for (let at = text.length - 1; at >= 0; at -= 1) {
+    if (text[at] === '(' || text[at] === ')') next = text[at];
+    if (text[at] === ';' && next !== ')') cuts.unshift(at);
+  }
+
+  return [-1, ...cuts].map((cut, index) =>
+    text.slice(cut + 1, cuts[index] ?? text.length)
+  );
+};
+const RULE = /(?<![^{}])([^{}]+)\{([^{}]*)\}/g;
 const AT_MEDIA = /@media([^{]*)\{/g;
-const FEATURE = /\(\s*([\w-]+)\s*:\s*([^)]*)\)/g;
+const FEATURE = /\(\s*([\w-]+)\s*:([^)]*)\)/g;
 
 /** The `property: value` pairs of a style, as CSS text or as an object of `h()`. */
 const pairsOf = (style: BoardStyle['style']): [string, string][] =>
   typeof style === 'string'
-    ? style.split(SPLIT_DECLARATIONS).flatMap(part => {
+    ? splitDeclarations(style).flatMap(part => {
         const at = part.indexOf(':');
 
         return at < 0
@@ -894,9 +918,9 @@ export const offTokenProblems = (sizes: Size[]): string[] =>
     if (size.token) return [];
 
     if (size.names.length > 0) {
-      return [
-        `${at} equals a token: use ${size.names.map(name => `var(${name})`).join(' or ')}`,
-      ];
+      const uses = size.names.map(name => `var(${name})`).join(' or ');
+
+      return [`${at} equals a token: use ${uses}`];
     }
 
     return size.local

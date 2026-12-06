@@ -379,8 +379,11 @@ const strayCardImages = (files: string[], names: string[]): string[] => {
 };
 
 /** CSS that makes a component change with the viewport width. A fixed overlay with no such rule is listed by hand. */
-const WIDTH_RULE =
-  /@media[^{]*(?:(?:min|max)-width|\bwidth\s*[<>])|@container|\d(?:dvh|dvw|lvh|lvw|svh|svw|vh|vw)\b/;
+const WIDTH_RULES = [
+  /@media[^{]*(?:(?:min|max)-width|\bwidth\s*[<>])/,
+  /@container|\d(?:dvh|dvw|lvh|lvw|svh|svw|vh|vw)\b/,
+];
+const widthRule = (css: string) => WIDTH_RULES.some(rule => rule.test(css));
 
 describe('the width rule of a component', () => {
   it.each([
@@ -392,7 +395,7 @@ describe('the width rule of a component', () => {
     'a { max-height: calc(100dvh - 80px); }',
     'a { width: 90vw; }',
   ])('matches %s', css => {
-    expect(WIDTH_RULE.test(css)).toBe(true);
+    expect(widthRule(css)).toBe(true);
   });
 
   it.each([
@@ -401,7 +404,7 @@ describe('the width rule of a component', () => {
     'a { width: 100%; inset: 0; }',
     'a { line-height: 1.5; }',
   ])('does not match %s', css => {
-    expect(WIDTH_RULE.test(css)).toBe(false);
+    expect(widthRule(css)).toBe(false);
   });
 });
 
@@ -425,8 +428,7 @@ describe('cardImageWidths', () => {
       );
 
       return sheets.some(
-        sheet =>
-          existsSync(sheet) && WIDTH_RULE.test(readFileSync(sheet, 'utf8'))
+        sheet => existsSync(sheet) && widthRule(readFileSync(sheet, 'utf8'))
       );
     }).map(({ name }) => name);
 

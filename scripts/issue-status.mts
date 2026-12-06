@@ -154,12 +154,11 @@ const targetFor = (
   move: Move,
   visibleType: boolean,
   visible: boolean | undefined
-): string =>
-  move === 'ready'
-    ? visibleType && visible
-      ? TARGET.po
-      : TARGET.dev
-    : TARGET[move];
+): string => {
+  if (move !== 'ready') return TARGET[move];
+
+  return visibleType && visible ? TARGET.po : TARGET.dev;
+};
 
 // The closed issues that carry a status and are not blocked.
 const statusIssues = (gh: Gh, attempt: Attempt, closing: number[]) =>
@@ -303,6 +302,7 @@ if (import.meta.main) {
     process.env,
     JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH ?? '', 'utf8')),
     (args, input) =>
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
       execFileSync('gh', args, {
         encoding: 'utf8',
         input,

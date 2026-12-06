@@ -255,10 +255,8 @@ describe('run', () => {
 
   it('copes with an issue the API returns without labels', () => {
     gh = vi.fn<Gh>(args =>
-      args[0] === 'api'
-        ? args[1].endsWith('blocking')
-          ? JSON.stringify([{ number: 8, state: 'open' }])
-          : '[]'
+      args[0] === 'api' && args[1].endsWith('blocking')
+        ? JSON.stringify([{ number: 8, state: 'open' }])
         : '[]'
     );
 

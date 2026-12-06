@@ -198,6 +198,21 @@ const relationshipGroup = (
   };
 };
 
+/** The Viewer's Tree row: the one that `treeId` names, or with no `treeId` the first one. */
+const treeRowOf = async (
+  store: TreeDeps['store'],
+  viewer: Viewer,
+  treeId: string | undefined
+) => {
+  if (treeId === undefined) return (await store.findTrees(viewer.accountId))[0];
+
+  const parsed = parseTreeId(treeId);
+
+  return parsed === undefined
+    ? undefined
+    : store.findTree({ accountId: viewer.accountId, treeId: parsed });
+};
+
 /**
  * The only way to reach a Tree's data. It resumes the session from the token itself, so nothing
  * can hand it a forged Viewer. With no `treeId` it opens the Account's Tree (v1 makes one per
@@ -216,13 +231,7 @@ export const openTree = async (
   }
 
   const viewer: Viewer = { accountId: session.accountId };
-  const parsed = treeId === undefined ? undefined : parseTreeId(treeId);
-  const row =
-    treeId === undefined
-      ? (await store.findTrees(viewer.accountId))[0]
-      : parsed === undefined
-        ? undefined
-        : await store.findTree({ accountId: viewer.accountId, treeId: parsed });
+  const row = await treeRowOf(store, viewer, treeId);
 
   return row === undefined
     ? err('not-found')

@@ -118,15 +118,19 @@ const narrowing = (config: unknown): string | undefined => {
   return parts.length ? parts.join(' · ') : undefined;
 };
 
+/** A workflow's `on:` as a record: an event name or a list of names becomes keys. */
+const eventsOf = (on: unknown): Record<string, unknown> => {
+  if (typeof on === 'string') return { [on]: null };
+
+  return Array.isArray(on)
+    ? Object.fromEntries(on.map((event: string) => [event, null]))
+    : (on as Record<string, unknown>);
+};
+
 const read = (root: string, file: string): Workflow => {
   const doc = parse(readFileSync(join(root, DIR, file), 'utf8'));
   const name: string = doc.name ?? file;
-  const on: Record<string, unknown> =
-    typeof doc.on === 'string'
-      ? { [doc.on]: null }
-      : Array.isArray(doc.on)
-        ? Object.fromEntries(doc.on.map((event: string) => [event, null]))
-        : doc.on;
+  const on = eventsOf(doc.on);
   const jobs: Record<string, { uses?: string }> = doc.jobs;
   const group = name.includes(':') ? name.split(':')[0] : name.split(' ')[0];
 
@@ -194,7 +198,9 @@ const table = (workflows: Workflow[]): string[] => {
           index ? '' : cell(jobs.join(' · ')),
         ];
 
-        return `|${cells.map(text => (text ? ` ${text} ` : ' ')).join('|')}|`;
+        const padded = cells.map(text => (text ? ` ${text} ` : ' '));
+
+        return `|${padded.join('|')}|`;
       });
     }),
   ];

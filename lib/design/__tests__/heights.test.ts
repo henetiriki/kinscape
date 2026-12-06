@@ -53,7 +53,8 @@ describe('the height local values', () => {
 // NFR-05 (SC.15.4 item 6): `size.handle-height` is the height of a sheet handle, so its rule or line also sets the width.
 // The grabber sum reads it alone, as a custom property.
 describe('the sheet handle height', () => {
-  const rules = (css: string) => css.match(/[^{}]*\{[^{}]*\}/g) ?? [];
+  const rules = (css: string) =>
+    css.match(/(?<=^|[{}])[^{}]*\{[^{}]*\}/g) ?? [];
   const alone = (text: string) =>
     text.includes('var(--size-handle-height)') &&
     !text.includes('var(--size-handle)');

@@ -15,7 +15,7 @@ const SELF = 'scripts/__tests__/providers.test.ts';
 const PACKAGE_IMPORTS = [
   /\bfrom\s+['"]@supabase\//,
   /\b(?:import|require)\s*\(\s*['"`]@supabase\//,
-  /^\s*import\s+['"]@supabase\//m,
+  /^[ \t]*import\s+['"]@supabase\//m,
 ];
 
 /** Each `file: rule` line where a provider leaks out of its port. */
@@ -52,6 +52,7 @@ const violations = (files: Record<string, string>): string[] =>
 
 const tracked = (): Record<string, string> =>
   Object.fromEntries(
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
     execFileSync('git', ['ls-files'], { encoding: 'utf8' })
       .split('\n')
       .filter(

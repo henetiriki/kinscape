@@ -1,7 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+
+// The one file that the agent hooks let an agent write a PR or issue body to.
+// eslint-disable-next-line sonarjs/publicly-writable-directories -- the agent hooks allow this fixed path
+const BODY = '/tmp/agent-body.md';
 
 // An agent's settings in .github/agent/.
 const denyOf = (file: string) =>
@@ -35,6 +39,7 @@ describe.each([
 
   // Claude Code saves long tool output there, and reads it back with Read. A rule's `//` starts an
   // absolute path; `**` matches any depth and `*` one name.
+  // eslint-disable-next-line sonarjs/publicly-writable-directories -- Claude Code writes tool output there
   it.each(['/tmp/claude-1/tool-results/a.txt', '~/.claude/projects/a.jsonl'])(
     'leaves %s readable',
     path => {
@@ -83,6 +88,7 @@ const runHook = (
   env: Record<string, string | undefined>
 ) => {
   const entry = preToolUseOf(path)?.find(hook => hook.matcher === matcher);
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
   const output = execFileSync('bash', ['-c', entry?.hooks[0].command ?? ''], {
     encoding: 'utf8',
     env: { ...process.env, ...env },
@@ -580,34 +586,25 @@ describe('the Bash hook', () => {
     ['gh api repos/o/r/issues/5\t--method=PATCH', 'read only'],
     // A file as the body would post its text, the checkout credentials included. Only the one
     // fixed file passes.
-    ['gh pr comment 5 --body-file .git/config', '/tmp/agent-body.md'],
-    ['gh pr comment 5 -F .git/config', '/tmp/agent-body.md'],
-    ['gh pr comment 5 -F.git/config', '/tmp/agent-body.md'],
-    ['gh issue create --title x --body-file=notes.md', '/tmp/agent-body.md'],
-    ['gh pr edit 5 --body-file "notes.md"', '/tmp/agent-body.md'],
-    ['gh pr view 1 | gh pr comment 1 --body-file x', '/tmp/agent-body.md'],
-    ['gh pr comment 5 --body-file /tmp/x.md', '/tmp/agent-body.md'],
-    [
-      'gh pr comment 5 --body-file /tmp/agent-body.md.bak',
-      '/tmp/agent-body.md',
-    ],
-    [
-      'gh pr comment 5 --body-file /tmp/../tmp/agent-body.md',
-      '/tmp/agent-body.md',
-    ],
-    ['gh pr comment 5 --body-file=/tmp/agent-body.md', '/tmp/agent-body.md'],
+    ['gh pr comment 5 --body-file .git/config', BODY],
+    ['gh pr comment 5 -F .git/config', BODY],
+    ['gh pr comment 5 -F.git/config', BODY],
+    ['gh issue create --title x --body-file=notes.md', BODY],
+    ['gh pr edit 5 --body-file "notes.md"', BODY],
+    ['gh pr view 1 | gh pr comment 1 --body-file x', BODY],
+    ['gh pr comment 5 --body-file /tmp/x.md', BODY],
+    ['gh pr comment 5 --body-file /tmp/agent-body.md.bak', BODY],
+    ['gh pr comment 5 --body-file /tmp/../tmp/agent-body.md', BODY],
+    ['gh pr comment 5 --body-file=/tmp/agent-body.md', BODY],
     // The heredoc form and every other way to read the body from input.
-    ["gh pr comment 5 --body-file - <<'EOF'\nbody\nEOF", '/tmp/agent-body.md'],
-    ["gh pr comment 5 --body-file - << 'EOF'\nbody\nEOF", '/tmp/agent-body.md'],
-    [
-      "gh pr comment 5 --body-file - <<-'EOF'\n\tbody\n\tEOF",
-      '/tmp/agent-body.md',
-    ],
-    ['gh issue comment 5 --body-file=-', '/tmp/agent-body.md'],
-    ['gh pr comment 5 -F-', '/tmp/agent-body.md'],
-    ['gh pr comment 5 -F=-', '/tmp/agent-body.md'],
-    ['gh pr comment 5 -F -', '/tmp/agent-body.md'],
-    ['gh pr comment 5 --body-file "-"', '/tmp/agent-body.md'],
+    ["gh pr comment 5 --body-file - <<'EOF'\nbody\nEOF", BODY],
+    ["gh pr comment 5 --body-file - << 'EOF'\nbody\nEOF", BODY],
+    ["gh pr comment 5 --body-file - <<-'EOF'\n\tbody\n\tEOF", BODY],
+    ['gh issue comment 5 --body-file=-', BODY],
+    ['gh pr comment 5 -F-', BODY],
+    ['gh pr comment 5 -F=-', BODY],
+    ['gh pr comment 5 -F -', BODY],
+    ['gh pr comment 5 --body-file "-"', BODY],
     // A quoted word is still that word to bash; a line continuation is still one command.
     ["gh pr 'merge' 5", 'a person'],
     ['gh api repos/o/r/issues/5/comments "-f" body=x', 'read only'],
@@ -918,23 +915,23 @@ describe('the Write hook of the refresh and the review', () => {
   it.each(['refresh-settings.json', 'review-settings.json'])(
     '%s allows /tmp/agent-body.md',
     file => {
-      expect(writeHook(file, '/tmp/agent-body.md')).toBeUndefined();
+      expect(writeHook(file, BODY)).toBeUndefined();
     }
   );
 
   it.each([
-    '/tmp/x.md',
+    `${dirname(BODY)}/x.md`,
     'notes.md',
     '.git/config',
-    '/tmp/agent-body.md.bak',
-    '/tmp/../tmp/agent-body.md',
+    `${BODY}.bak`,
+    `${dirname(BODY)}/../tmp/agent-body.md`,
     '',
   ])('%j is denied, and the reason names the file', path => {
     for (const file of ['refresh-settings.json', 'review-settings.json']) {
       const output = writeHook(file, path);
 
       expect(output.permissionDecision).toBe('deny');
-      expect(output.permissionDecisionReason).toContain('/tmp/agent-body.md');
+      expect(output.permissionDecisionReason).toContain(BODY);
     }
   });
 });
@@ -1003,7 +1000,7 @@ describe('the Edit|Write hook', () => {
         {
           tool_input: {
             content: 'x'.repeat(20_000),
-            file_path: '/tmp/agent-body.md',
+            file_path: BODY,
           },
           tool_name: 'Write',
         },

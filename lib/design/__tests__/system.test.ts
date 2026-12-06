@@ -98,7 +98,7 @@ describe('systemTokens', () => {
         value: follow(value),
       }))
     ).toEqual(expected.toSorted((a, b) => a.name.localeCompare(b.name)));
-    expect(all(system).length).toBe(245);
+    expect(all(system)).toHaveLength(245);
   });
 
   it('shows the purpose names, the border widths and the 8 motion tokens, and no step or space-N', () => {
@@ -493,7 +493,7 @@ describe('systemCss', () => {
 
   it('defines every variable it uses', () => {
     const defined = new Set(
-      [...css.matchAll(/^\s+(--[\w-]+):/gm)].map(([, name]) => name)
+      [...css.matchAll(/^[ \t]+(--[\w-]+):/gm)].map(([, name]) => name)
     );
 
     expect(
@@ -681,7 +681,7 @@ describe('the cover', () => {
 
   it('binds every variable to a token the output defines', () => {
     const defined = new Set(
-      [...css.matchAll(/^\s+--([\w-]+):/gm)].map(([, name]) => name)
+      [...css.matchAll(/^[ \t]+--([\w-]+):/gm)].map(([, name]) => name)
     );
 
     expect(

@@ -332,8 +332,8 @@ describe('PeopleList', () => {
     // PPL-01
     it('keeps the alert when the load failed', () => {
       open({ failed: true, people: [] });
-      screen.getByRole('alert');
-      screen.getByRole('button', { name: 'Try again' });
+      expect(screen.getByRole('alert')).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible();
     });
   });
 

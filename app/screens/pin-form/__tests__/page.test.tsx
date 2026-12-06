@@ -58,7 +58,7 @@ it('opens nothing at a Place when the hook gives no addHere', async () => {
   addPin.mockReturnValue({});
   render(await ExistingPlacePage());
 
-  screen.getByTestId('search-slot');
+  expect(screen.getByTestId('search-slot')).toBeVisible();
 });
 
 // PIN-02
@@ -79,7 +79,7 @@ it('opens no edit panel when the hook gives no edit', async () => {
   addPin.mockReturnValue({});
   render(await EditPage());
 
-  screen.getByTestId('search-slot');
+  expect(screen.getByTestId('search-slot')).toBeVisible();
 });
 
 it('titles the page', () => {

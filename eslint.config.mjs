@@ -105,8 +105,11 @@ export const TEST_ONLY_VARIABLES = [
 // key. `allowed` names the variables that the rule does not report.
 const envReads = (allowed = []) => {
   const env = "[object.object.name='process'][object.property.name='env']";
-  const named = path =>
-    `[${path}=/^KINSCAPE_/]${allowed.length > 0 ? `:not([${path}=/^(${allowed.join('|')})$/])` : ''}`;
+  const named = path => {
+    const except = `:not([${path}=/^(${allowed.join('|')})$/])`;
+
+    return `[${path}=/^KINSCAPE_/]${allowed.length > 0 ? except : ''}`;
+  };
 
   return [
     {
@@ -426,7 +429,7 @@ export default defineConfig([
   {
     // The recommended rules on each code file. The block omits the config's own settings: its React
     // version would replace the version that eslint-config-next detects for the react rules.
-    // eslint-suppressions.json holds the errors on main; #1353 fixes them.
+    // eslint-suppressions.json holds the errors of the files that #1359 fixes.
     files: ['**/*.{cjs,cts,js,jsx,mjs,mts,ts,tsx}'],
     plugins: sonarjs.configs.recommended.plugins,
     rules: sonarjs.configs.recommended.rules,

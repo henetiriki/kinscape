@@ -9,7 +9,7 @@ const LOGIN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 type Answer = { id: string; text: string };
 
 const parseAnswer = (arg: string, login: string): Answer | undefined => {
-  const match = /^(D\d+)=(?:([A-Za-z])|other:\s*(\S.*))$/i.exec(arg);
+  const match = /^(D\d+)=(?:([a-z])|other:\s*(\S.*))$/i.exec(arg);
 
   if (!match) {
     return undefined;
@@ -31,7 +31,8 @@ const findBlocks = (lines: string[]) => {
   const end = lines.findIndex(
     (line, index) => index > start && line.startsWith('## ')
   );
-  const stop = start < 0 ? 0 : end < 0 ? lines.length : end;
+  const after = end < 0 ? lines.length : end;
+  const stop = start < 0 ? 0 : after;
   const heads = lines
     .map((line, index) => ({ id: /^\*\*(D\d+) · /.exec(line)?.[1], index }))
     .filter(({ id, index }) => id !== undefined && index > start)

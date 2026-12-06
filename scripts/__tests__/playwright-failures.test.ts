@@ -173,7 +173,7 @@ describe('the failure artifacts of ci.yml', () => {
     jobs[job].steps.find(step => step.with?.name === artifact);
   const paths = (step?: Step) => String(step?.with?.path).trim().split('\n');
   // The saved sessions of the setup project.
-  const sessions = `!${authStateFor().replace(/[^/]+$/, '**')}`;
+  const sessions = `!${authStateFor().replace(/(?<![^/])[^/]+$/, '**')}`;
 
   it.each([
     ['e2e', 'e2e-failures', ['test-results', sessions]],

@@ -85,11 +85,11 @@ const withNotes = (given: Record<string, string>): DtcgTree => {
   const tree = structuredClone(tokens);
 
   for (const [path, note] of Object.entries(given)) {
-    const keys = path.split('.');
-    const parent = keys
-      .slice(0, -1)
-      .reduce<DtcgTree>((at, key) => (at[key] ??= {}) as DtcgTree, tree);
-    const node = (parent[keys.at(-1)!] ??= {}) as DtcgTree;
+    const node = path.split('.').reduce<DtcgTree>((at, key) => {
+      at[key] ??= {};
+
+      return at[key] as DtcgTree;
+    }, tree);
 
     node.$description = note;
   }

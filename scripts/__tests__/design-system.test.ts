@@ -152,7 +152,7 @@ describe('the controls bundle', () => {
 
     expect(script.split('\n')[0]).toBe(bundleHeader(names));
     expect(() => checkScript(script)).not.toThrow();
-    expect(script).not.toMatch(/^import |\brequire\(/m);
+    expect(script).not.toMatch(/(?:^import )|\brequire\(/m);
   });
 
   it('serves the Wordmark logo as a data URL, not the /icon0.svg path', () => {
@@ -190,7 +190,7 @@ describe('the controls bundle', () => {
   it('defines every --next-font-* variable it uses', () => {
     const css = component('bundle.css');
     const used = new Set(css.match(/var\((--next-font-[\w-]+)\)/g));
-    const defined = [...css.matchAll(/^\s*(--next-font-[\w-]+):/gm)].map(
+    const defined = [...css.matchAll(/^[ \t]*(--next-font-[\w-]+):/gm)].map(
       match => match[1]
     );
 
@@ -296,9 +296,10 @@ describe('the control cards', () => {
   it.each(names)('%s: preview names its group and links nothing', name => {
     const html = card(name, 'preview.html');
     const { group, height, width } = CARDS.find(each => each.name === name)!;
+    const wide = width === undefined ? '' : ` width=${width}`;
 
     expect(html.split('\n')[0]).toBe(
-      `<!-- @dsCard group="${group}" height=${height}${width === undefined ? '' : ` width=${width}`} -->`
+      `<!-- @dsCard group="${group}" height=${height}${wide} -->`
     );
     expect(() => checkPreview(name, html)).not.toThrow();
   });
@@ -408,11 +409,13 @@ describe('the gallery', () => {
 describe('the output folder', () => {
   it('is ignored by git and nothing under it is tracked', () => {
     expect(
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
       execFileSync('git', ['check-ignore', '.design-system/project/x'], {
         encoding: 'utf8',
       }).trim()
     ).toBe('.design-system/project/x');
     expect(
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
       execFileSync('git', ['ls-files', '.design-system'], {
         encoding: 'utf8',
       }).trim()

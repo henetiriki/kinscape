@@ -54,6 +54,14 @@ const jobsOf = (file: string) =>
 // A job that calls the shared runner, claude-run.yml.
 const callsRunner = (job: WorkflowJob) =>
   job.uses?.includes('/claude-run.yml@') ?? false;
+// A text without its line breaks, so the run-name's copy of a condition and the job's compare equal.
+const flat = (text = '') => text.replace(/\s+/g, ' ').trim();
+// What a run-name asks before it picks the title.
+const runNameCondition = (runName: string) => {
+  const [before] = flat(runName).split(' && format(');
+
+  return before.replace(/^\$\{\{ /, '');
+};
 
 // The review loads these files from main besides .github/agent/ (plans/chores/C588-review-config-from-main.md):
 // - The files that CLAUDE.md imports. Claude reads them from the checkout, so the action copies
@@ -162,7 +170,7 @@ describe('the load-agent-files action', () => {
   // review.md is the process, review-code.md what to look for (plans/chores/C644-review-code-rules.md).
   it('is told by the review to load review.md, then review-code.md', () => {
     expect(read('claude-code-review.yml')).toMatch(
-      /^\s*files: review\.md review-code\.md$/m
+      /^[ \t]*files: review\.md review-code\.md$/m
     );
   });
 
@@ -236,7 +244,9 @@ describe('the load-agent-files action', () => {
 
   it.each(CALLERS)('is used from a pinned main commit, once, by %s', file => {
     const uses = [
-      ...read(file).matchAll(/^\s*(?:-\s+)?uses:\s*(\S*load-agent-files\S*)/gm),
+      ...read(file).matchAll(
+        /^[ \t]*(?:-\s+)?uses:\s*(\S*load-agent-files\S*)/gm
+      ),
     ].map(match => own(match[1]));
 
     expect(uses, `${file} needs one "uses: ${ACTION}@<SHA>" step`).toEqual([
@@ -300,7 +310,7 @@ describe('the run-summary action', () => {
     'is used from a pinned main commit, once, by %s',
     file => {
       const uses = [
-        ...read(file).matchAll(/^\s*(?:-\s+)?uses:\s*(\S*run-summary\S*)/gm),
+        ...read(file).matchAll(/^[ \t]*(?:-\s+)?uses:\s*(\S*run-summary\S*)/gm),
       ].map(match => own(match[1]));
 
       expect(
@@ -408,6 +418,7 @@ describe('the run-claude action', () => {
     const check = runClaudeSteps()[0];
     const all = { BOT_ID: '1', BOT_LOGIN: 'a-bot', TEAM_LOGINS: 'a,b' };
     const runCheck = (env: Record<string, string>) =>
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
       spawnSync('bash', ['-c', check.run ?? ''], {
         encoding: 'utf8',
         env: { ...process.env, ...env },
@@ -452,7 +463,7 @@ describe('the run-claude action', () => {
     'is used from a pinned main commit, once, by %s',
     file => {
       const uses = [
-        ...read(file).matchAll(/^\s*(?:-\s+)?uses:\s*(\S*run-claude\S*)/gm),
+        ...read(file).matchAll(/^[ \t]*(?:-\s+)?uses:\s*(\S*run-claude\S*)/gm),
       ].map(match => own(match[1]));
 
       expect(
@@ -540,6 +551,7 @@ describe('the main_files input of the run-claude action', () => {
     const steps = () => runClaudeSteps();
     const copy = () => steps().find(step => step.name === COPY);
     const git = (dir: string, ...args: string[]) =>
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
       spawnSync('git', args, {
         cwd: dir,
         encoding: 'utf8',
@@ -581,6 +593,7 @@ describe('the main_files input of the run-claude action', () => {
       return { dir, repo };
     };
     const runStep = (repo: string, dir: string, files = FILES) =>
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
       spawnSync('bash', ['-e', '-c', copy()?.run ?? ''], {
         cwd: repo,
         encoding: 'utf8',
@@ -767,6 +780,7 @@ describe('the main_files input of the run-claude action', () => {
         return repo;
       };
       const runHook = (repo: string) =>
+        // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
         spawnSync('bash', ['-e', '-c', entries()[0]?.hooks[0]?.command ?? ''], {
           cwd: repo,
           encoding: 'utf8',
@@ -1172,7 +1186,7 @@ describe('the plan run', () => {
     const plan = read('claude-plan.yml');
 
     expect(plan).toMatch(
-      /^\s*agent_files: shared-ci\.md refresh\.md shared-spec-checks\.md shared-evidence\.md$/m
+      /^[ \t]*agent_files: shared-ci\.md refresh\.md shared-spec-checks\.md shared-evidence\.md$/m
     );
     expect(plan).toContain(
       'First refresh it as .github/agent/refresh.md says; this is a plan run.'
@@ -1994,6 +2008,7 @@ const scan = (stubs: Record<string, string> = {}, summary = true) => {
       writeFileSync(file, '{}');
       writeFileSync(join(dir, 'claude-summary/.gitleaks.toml'), 'allow');
     }
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
     const log = execFileSync('bash', [join(root, 'scripts/scan-summary.sh')], {
       encoding: 'utf8',
       env: {
@@ -2161,12 +2176,12 @@ describe('the composite actions', () => {
 // shared-ci.md first and build.md last (respond.md points to build.md "below").
 describe('the agent files a workflow loads', () => {
   const lists = [
-    ['claude-respond.yml', /^\s*agent_files: (.+)$/m],
-    ['claude-plan.yml', /^\s*agent_files: (.+)$/m],
-    ['claude-build.yml', /^\s*agent_files: (.+)$/m],
-    ['claude-fix-review.yml', /^\s*agent_files: (.+)$/m],
-    ['claude-resolve-conflict.yml', /^\s*agent_files: (.+)$/m],
-    ['claude-unblock.yml', /^\s*files: (.+)$/m],
+    ['claude-respond.yml', /^[ \t]*agent_files: (.+)$/m],
+    ['claude-plan.yml', /^[ \t]*agent_files: (.+)$/m],
+    ['claude-build.yml', /^[ \t]*agent_files: (.+)$/m],
+    ['claude-fix-review.yml', /^[ \t]*agent_files: (.+)$/m],
+    ['claude-resolve-conflict.yml', /^[ \t]*agent_files: (.+)$/m],
+    ['claude-unblock.yml', /^[ \t]*files: (.+)$/m],
   ] as const;
 
   // shared-spec-checks.md holds the checks that the refresh and the respond agent run on a Spec's body.
@@ -2271,14 +2286,7 @@ describe('the fix-review workflow', () => {
       'run-name': string;
     };
   const jobs = () => workflow().jobs;
-  // The condition without its line breaks, so the run-name's copy and the job's compare equal.
-  const flat = (text = '') => text.replace(/\s+/g, ' ').trim();
-  // What the run-name asks before it picks the title.
-  const condition = () => {
-    const [before] = flat(workflow()['run-name']).split(' && format(');
-
-    return before.replace(/^\$\{\{ /, '');
-  };
+  const condition = () => runNameCondition(workflow()['run-name']);
 
   it('starts when a label is added to a pull request, and on nothing else', () => {
     expect(workflow().on).toEqual({ pull_request: { types: ['labeled'] } });
@@ -2569,12 +2577,7 @@ describe('the resolve-conflict workflow', () => {
       'run-name': string;
     };
   const jobs = () => workflow().jobs;
-  const flat = (text = '') => text.replace(/\s+/g, ' ').trim();
-  const condition = () => {
-    const [before] = flat(workflow()['run-name']).split(' && format(');
-
-    return before.replace(/^\$\{\{ /, '');
-  };
+  const condition = () => runNameCondition(workflow()['run-name']);
 
   // `pull_request` never runs on a PR with a merge conflict.
   it('starts when a label is added to a pull request, even a conflicted one, and on nothing else', () => {
@@ -2743,6 +2746,7 @@ const load = (
     // The retries wait between tries; the tests don't.
     writeFileSync(join(dir, 'bin/sleep'), '#!/bin/bash\n', { mode: 0o755 });
     const log = execFileSync(
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
       'bash',
       ['-e', '-o', 'pipefail', '-c', edit(script())],
       {
@@ -3021,8 +3025,10 @@ describe('the review job of claude-code-review.yml', () => {
       writeFileSync(join(dir, 'repo/docs/patterns/x.md'), 'branch\n');
       writeFileSync(join(dir, 'agent/main/AGENTS.md'), 'main\n');
       writeFileSync(join(dir, 'agent/main/docs/writing.md'), 'main\n');
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
       execFileSync('git', ['init', '-q'], { cwd: join(dir, 'repo') });
 
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
       const result = spawnSync('bash', ['-e', '-c', run], {
         cwd: join(dir, 'repo'),
         encoding: 'utf8',
@@ -3069,6 +3075,7 @@ describe('the review job of claude-code-review.yml', () => {
           writeFileSync(join(dir, 'agent/main', REVIEW_WORKFLOW), text);
         }
         const { status, stdout } = spawnSync(
+          // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
           'bash',
           ['-e', '-o', 'pipefail', '-c', stepNamed(MAIN_COPY_CHECK).run ?? ''],
           {
@@ -3220,7 +3227,7 @@ describe('the own-PR check', () => {
     );
 
     // The comment wraps, so join its lines.
-    expect(read('claude-run.yml').replace(/\n\s*# /g, ' ')).toContain(RULE);
+    expect(read('claude-run.yml').replace(/\n[ \t]*# /g, ' ')).toContain(RULE);
     expect(security.toLowerCase()).toContain(RULE.toLowerCase());
   });
 

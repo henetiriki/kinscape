@@ -519,6 +519,22 @@ const Fields = ({ f, place }: { f: Form } & Pick<PinFormProps, 'place'>) => (
   </>
 );
 
+/** The body of the panel: the loading fields, the load failure or the fields. */
+const Body = ({
+  edit,
+  f,
+  place,
+}: { f: Form } & Pick<PinFormProps, 'edit' | 'place'>) => {
+  if (f.loading) return <LoadingFields />;
+  if (f.loadFailed) {
+    return (
+      <LoadFailed edit={edit} editFailed={f.editFailed} people={f.people} />
+    );
+  }
+
+  return <Fields f={f} place={place} />;
+};
+
 /**
  * The panel that adds a Pin at a new point (PIN-01, PIN-02). It asks for the Persons when it
  * mounts, so a closed panel sends no request. `onSave` gets the input that `checkPin` accepted on
@@ -544,17 +560,7 @@ export const PinForm = (props: PinFormProps) => {
           </Text>
         </div>
         <div className={styles.body}>
-          {f.loading ? (
-            <LoadingFields />
-          ) : f.loadFailed ? (
-            <LoadFailed
-              edit={props.edit}
-              editFailed={f.editFailed}
-              people={f.people}
-            />
-          ) : (
-            <Fields f={f} place={props.place} />
-          )}
+          <Body edit={props.edit} f={f} place={props.place} />
         </div>
         <div className={styles.actions}>
           {!f.loadFailed && (

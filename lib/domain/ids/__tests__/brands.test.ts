@@ -18,5 +18,8 @@ it('rejects the three misuses at typecheck', () => {
   stepDay(5, 'day', 1, asDay(10));
   // @ts-expect-error A string is not a TreeId.
   find({ accountId, treeId: '00000000-0000-4000-8000-0000000000b1' });
-  expect(true).toBe(true);
+  expect([accountId, treeId]).toEqual([
+    '00000000-0000-4000-8000-0000000000a1',
+    '00000000-0000-4000-8000-0000000000b1',
+  ]);
 });

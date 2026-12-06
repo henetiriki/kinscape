@@ -111,39 +111,41 @@ describe('the lint rule', () => {
   const client = `${process.cwd()}/features/map/components/A.tsx`;
 
   it('reports each kind of value import from server/ in a client file, and passes the rest', () => {
-    tester.run('safety/client-imports', clientImportsRule as never, {
-      invalid: [
-        {
-          code: "'use client';\nimport { a } from '@ks/server/auth/sessions.mts';",
-          errors: [{ message: CLIENT }],
-          filename: client,
-        },
-        {
-          code: "'use client';\nexport { a } from '@ks/server/auth/sessions.mts';",
-          errors: 1,
-          filename: client,
-        },
-        {
-          code: "'use client';\nexport * from '@ks/server/auth/sessions.mts';",
-          errors: 1,
-          filename: client,
-        },
-        {
-          code: "'use client';\nconst m = import('@ks/server/auth/sessions.mts');",
-          errors: 1,
-          filename: client,
-        },
-      ],
-      valid: [
-        {
-          code: "import { a } from '@ks/server/auth/current.mts';",
-          filename: `${process.cwd()}/app/page.tsx`,
-        },
-        {
-          code: "'use client';\nimport { a } from '@ks/lib/domain/a';\nimport { b } from 'react';\nconst m = import(name);",
-          filename: client,
-        },
-      ],
-    });
+    expect(() =>
+      tester.run('safety/client-imports', clientImportsRule as never, {
+        invalid: [
+          {
+            code: "'use client';\nimport { a } from '@ks/server/auth/sessions.mts';",
+            errors: [{ message: CLIENT }],
+            filename: client,
+          },
+          {
+            code: "'use client';\nexport { a } from '@ks/server/auth/sessions.mts';",
+            errors: 1,
+            filename: client,
+          },
+          {
+            code: "'use client';\nexport * from '@ks/server/auth/sessions.mts';",
+            errors: 1,
+            filename: client,
+          },
+          {
+            code: "'use client';\nconst m = import('@ks/server/auth/sessions.mts');",
+            errors: 1,
+            filename: client,
+          },
+        ],
+        valid: [
+          {
+            code: "import { a } from '@ks/server/auth/current.mts';",
+            filename: `${process.cwd()}/app/page.tsx`,
+          },
+          {
+            code: "'use client';\nimport { a } from '@ks/lib/domain/a';\nimport { b } from 'react';\nconst m = import(name);",
+            filename: client,
+          },
+        ],
+      })
+    ).not.toThrow();
   });
 });

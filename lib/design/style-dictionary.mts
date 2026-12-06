@@ -119,10 +119,15 @@ const css =
       '',
     ].join('\n');
 
+/** The child tree of `at` under `key`, made empty if it is missing. */
+const child = (at: Tree, key: string): Tree => {
+  at[key] ??= {};
+
+  return at[key] as Tree;
+};
+
 const put = (tree: Tree, path: string[], value: number | string): void => {
-  const node = path
-    .slice(0, -1)
-    .reduce<Tree>((at, key) => (at[key] ??= {}) as Tree, tree);
+  const node = path.slice(0, -1).reduce<Tree>(child, tree);
 
   node[path.at(-1)!] = value;
 };

@@ -55,7 +55,7 @@ const ROWS = {
 const NUMBER = /^[1-9]\d*$/;
 const SLUG = /^[a-z\d]+(?:-[a-z\d]+)*$/;
 const SPEC_ID = /^Spec: ([A-Z]+\d*(?:\.\d+)+) /;
-const REQUIREMENT = /[A-Z]+-\d+/g;
+const REQUIREMENT = /(?<![A-Z])[A-Z]+-\d+/g;
 const SECTION = /^###\s+Requirement IDs covered\s*$/m;
 const HEADING = /^#{1,6}\s/m;
 const REPO_URL = /^https:\/\/api\.github\.com\/(repos\/[\w.-]+\/[\w.-]+)$/;
@@ -102,6 +102,7 @@ const names = (issue: Issue, number: string, slug: string): Names => {
     type === 'Spec' ? SPEC_ID : new RegExp(`^${type}: `),
     ''
   );
+  const titleId = type === 'Spec' ? id : `${letter}.${number}`;
 
   return {
     branch: `${prefix}/${id}-${slug}`,
@@ -109,7 +110,7 @@ const names = (issue: Issue, number: string, slug: string): Names => {
     id,
     planPath: `${folder}/${id}-${slug}.md`,
     prefix,
-    prTitle: `${type === 'Spec' ? id : `${letter}.${number}`}: ${title} (plan)`,
+    prTitle: `${titleId}: ${title} (plan)`,
   };
 };
 
@@ -231,10 +232,10 @@ const prepare = ({ files, git }: PlanNewDeps, n: Names, number: string) => {
 
 /** Prints `<heading>: none`, or the heading and one `- ` line for each item. */
 const printList = (heading: string, items: string[]): void => {
+  const lines = items.map(item => `- ${item}`).join('\n');
+
   console.log(
-    items.length === 0
-      ? `${heading}: none`
-      : `${heading}:\n${items.map(item => `- ${item}`).join('\n')}`
+    items.length === 0 ? `${heading}: none` : `${heading}:\n${lines}`
   );
 };
 

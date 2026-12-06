@@ -79,8 +79,10 @@ const layerProblems = (
   const wanted = steps[steps.indexOf(offset!) + blur];
 
   if (b !== wanted) {
+    const step = wanted === undefined ? 'no step' : `${wanted}px`;
+
     problems.push(
-      `${where}: blur ${show(layer.blur)} is not ${blur} steps above ${offset}px (${wanted === undefined ? 'no step' : `${wanted}px`})`
+      `${where}: blur ${show(layer.blur)} is not ${blur} steps above ${offset}px (${step})`
     );
   }
 
@@ -172,7 +174,11 @@ export const typeStepProblems = (
  * A rule can list more than one selector, and a selector can add to its class (`.overline[data-x]`): each selector gives its first class.
  */
 export const uppercaseRoles = (css: string): string[] =>
-  [...uncommented(css).matchAll(/(?<selectors>[^{}]+)\{(?<body>[^{}]*)\}/g)]
+  [
+    ...uncommented(css).matchAll(
+      /(?<![^{}])(?<selectors>[^{}]+)\{(?<body>[^{}]*)\}/g
+    ),
+  ]
     .filter(({ groups }) => /text-transform\s*:\s*uppercase/.test(groups!.body))
     .flatMap(({ groups }) =>
       groups!.selectors

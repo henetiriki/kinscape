@@ -46,60 +46,52 @@ const openBlockers = (gh: Gh, repo: string, issue: number): number[] =>
     .filter(({ state }) => state === 'open')
     .map(({ number }) => number);
 
-// A queued run's event may describe a label or title that has since changed (a second run waited
-// for the first). Read the issue or PR as it is now; the reason it no longer qualifies, if so.
-const staleReason = (
+const staleIssueReason = (gh: Gh, thread: number): string | undefined => {
+  const { issueType, labels, state } = json<{
+    issueType: { name: string } | null;
+    labels: { name: string }[];
+    state: string;
+  }>(gh, ['issue', 'view', String(thread), '--json', 'state,labels,issueType']);
+
+  if (state !== 'OPEN') {
+    return 'the issue is closed';
+  }
+
+  // The `labeled` event may not carry `issue.type`, so the workflow's `if:` cannot decide this.
+  if (!TYPES.includes(issueType?.name ?? '')) {
+    return 'the issue is not a Spec, Bug or Chore';
+  }
+
+  return labels.some(({ name }) => name === 'status: ready-for-agent')
+    ? undefined
+    : 'the issue no longer has `status: ready-for-agent`';
+};
+
+const staleLabelReason = (
   gh: Gh,
-  kind: Kind,
+  kind: keyof typeof LABEL,
   thread: number
 ): string | undefined => {
-  if (kind === 'plan') {
-    const { issueType, labels, state } = json<{
-      issueType: { name: string } | null;
-      labels: { name: string }[];
-      state: string;
-    }>(gh, [
-      'issue',
-      'view',
-      String(thread),
-      '--json',
-      'state,labels,issueType',
-    ]);
+  const { isDraft, labels, state } = json<{
+    isDraft: boolean;
+    labels: { name: string }[];
+    state: string;
+  }>(gh, ['pr', 'view', String(thread), '--json', 'state,isDraft,labels']);
 
-    if (state !== 'OPEN') {
-      return 'the issue is closed';
-    }
-
-    // The `labeled` event may not carry `issue.type`, so the workflow's `if:` cannot decide this.
-    if (!TYPES.includes(issueType?.name ?? '')) {
-      return 'the issue is not a Spec, Bug or Chore';
-    }
-
-    return labels.some(({ name }) => name === 'status: ready-for-agent')
-      ? undefined
-      : 'the issue no longer has `status: ready-for-agent`';
+  if (state !== 'OPEN') {
+    return 'the PR is not open';
   }
 
-  if (kind === 'fix' || kind === 'resolve') {
-    const { isDraft, labels, state } = json<{
-      isDraft: boolean;
-      labels: { name: string }[];
-      state: string;
-    }>(gh, ['pr', 'view', String(thread), '--json', 'state,isDraft,labels']);
-
-    if (state !== 'OPEN') {
-      return 'the PR is not open';
-    }
-
-    if (isDraft && kind === 'fix') {
-      return 'the PR is a draft';
-    }
-
-    return labels.some(({ name }) => name === LABEL[kind])
-      ? undefined
-      : `the PR no longer has the \`${LABEL[kind]}\` label`;
+  if (isDraft && kind === 'fix') {
+    return 'the PR is a draft';
   }
 
+  return labels.some(({ name }) => name === LABEL[kind])
+    ? undefined
+    : `the PR no longer has the \`${LABEL[kind]}\` label`;
+};
+
+const staleBuildReason = (gh: Gh, thread: number): string | undefined => {
   const { isDraft, state, title } = json<{
     isDraft: boolean;
     state: string;
@@ -113,6 +105,21 @@ const staleReason = (
   return isDraft && title.endsWith('(plan)')
     ? undefined
     : 'the PR is no longer a draft plan PR';
+};
+
+// A queued run's event may describe a label or title that has since changed (a second run waited
+// for the first). Read the issue or PR as it is now; the reason it no longer qualifies, if so.
+const staleReason = (
+  gh: Gh,
+  kind: Kind,
+  thread: number
+): string | undefined => {
+  if (kind === 'plan') return staleIssueReason(gh, thread);
+  if (kind === 'fix' || kind === 'resolve') {
+    return staleLabelReason(gh, kind, thread);
+  }
+
+  return staleBuildReason(gh, thread);
 };
 
 const listOrNone = (numbers: number[]): string =>
@@ -367,6 +374,7 @@ if (import.meta.main) {
     process.argv.slice(2),
     process.env,
     (args, input) =>
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
       execFileSync('gh', args, {
         encoding: 'utf8',
         input,

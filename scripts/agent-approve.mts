@@ -84,8 +84,7 @@ const DEV = 'status: ready-for-dev';
 const BLOCKED = 'status: blocked';
 const PLAN =
   /^plans\/(?:(?:bugs|chores)\/)?(?!BUILD|README|TEMPLATE)[\w.-]+\.md$/;
-const ANSWER =
-  /^[\s>*-]*D(\d+)\s*[:=]\s*(?:([A-Za-z])\b|other\b[\s,:]*(\S.*))/i;
+const ANSWER = /^[\s>*-]*D(\d+)\s*[:=]\s*(?:([a-z])\b|other\b[\s,:]*(\S.*))/i;
 
 const json = <T,>(gh: Gh, args: string[], input?: string): T =>
   JSON.parse(gh(args, input));
@@ -480,6 +479,7 @@ if (import.meta.main) {
     process.argv.slice(2),
     process.env,
     (args, input) =>
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
       execFileSync('gh', args, {
         encoding: 'utf8',
         input,

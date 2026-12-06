@@ -61,7 +61,8 @@ it('takes its heights and the 44px link from tokens', () => {
   expect(css).toContain('height: var(--size-touch)');
   expect(css).toMatch(/@media[^{]*\/\* breakpoint: phone \*\//);
   expect(css).toContain('height: var(--size-divider)');
-  expect(css).not.toMatch(/^\s+height:\s*\d/m);
+  expect(css).not.toMatch(/^[ \t]+height:\s*\d/m);
+  expect(css).not.toMatch(/^height:\s*\d/m);
   expect(css).not.toMatch(/\b(64|60)px/);
 });
 
@@ -91,7 +92,7 @@ it('lets the header and the back link grow on a phone, and wraps the back label'
   const phone = css.slice(css.indexOf('/* breakpoint: phone */'));
 
   expect(phone).toMatch(
-    /\.header \{[^}]*\n\s+height: auto;\n\s+min-height: var\(--layout-page-header-phone\);/
+    /\.header \{[^}]*\n[ \t]+height: auto;\n[ \t]+min-height: var\(--layout-page-header-phone\);/
   );
   expect(phone).toMatch(
     /\.back \{\s+height: auto;\s+min-height: var\(--size-touch\);/

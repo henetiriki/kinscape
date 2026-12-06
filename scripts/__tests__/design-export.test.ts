@@ -492,8 +492,10 @@ describe('fillTemplate', () => {
 }`;
 
   const putBoard = (body: string, script = COMPONENT, props?: string) => {
+    const data = props === undefined ? '' : ` data-props='${props}'`;
+
     document.head.innerHTML = '<title>T</title>';
-    document.body.innerHTML = `<x-dc>${body}</x-dc><script type="text/x-dc" data-dc-script${props === undefined ? '' : ` data-props='${props}'`}>${script}</script>`;
+    document.body.innerHTML = `<x-dc>${body}</x-dc><script type="text/x-dc" data-dc-script${data}>${script}</script>`;
   };
 
   const filled = () => document.querySelector('x-dc')?.innerHTML;
@@ -818,11 +820,27 @@ describe('mountImports', () => {
     await expect(mountImports()).rejects.toThrow('React 18 is not loaded');
   });
 
-  it('rejects a component the page does not define', async () => {
+  it.each([
+    [
+      'a component the page does not define',
+      '<x-import component-from-global-scope="Nope.Deep"></x-import>',
+      'No component Nope.Deep',
+    ],
+    [
+      'a comment inside an <x-import>',
+      '<x-import component-from-global-scope="KinScape.Button"><!-- c --></x-import>',
+      'Unsupported <#comment> inside <x-import>',
+    ],
+    [
+      'an <svg> inside an <x-import>',
+      '<x-import component-from-global-scope="KinScape.Button"><svg></svg></x-import>',
+      'Unsupported <svg> inside <x-import>',
+    ],
+  ])('rejects %s', async (_, markup, message) => {
     install();
-    board('<x-import component-from-global-scope="Nope.Deep"></x-import>');
+    board(markup);
 
-    await expect(mountImports()).rejects.toThrow('No component Nope.Deep');
+    await expect(mountImports()).rejects.toThrow(message);
   });
 
   it('renders HTML markup inside an <x-import>, with class, for and style as React props', async () => {
@@ -877,28 +895,6 @@ describe('mountImports', () => {
       '<p><span>Born</span> <strong>1820</strong><em>x</em></p>'
     );
   });
-
-  it('rejects a comment inside an <x-import>', async () => {
-    install();
-    board(
-      '<x-import component-from-global-scope="KinScape.Button"><!-- c --></x-import>'
-    );
-
-    await expect(mountImports()).rejects.toThrow(
-      'Unsupported <#comment> inside <x-import>'
-    );
-  });
-
-  it('rejects an <svg> inside an <x-import>', async () => {
-    install();
-    board(
-      '<x-import component-from-global-scope="KinScape.Button"><svg></svg></x-import>'
-    );
-
-    await expect(mountImports()).rejects.toThrow(
-      'Unsupported <svg> inside <x-import>'
-    );
-  });
 });
 
 describe('inlinePseudoStyles and inlineStyles', () => {
@@ -930,8 +926,11 @@ describe('inlinePseudoStyles and inlineStyles', () => {
       '<title>T</title><style data-bundle>:root{--type-body-size:0.9375rem;--space-gap-m:1rem}.a{width:1px}</style>';
     document.body.innerHTML = '<x-import><i class="a"></i></x-import>';
     vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-      getPropertyValue: (name: string) =>
-        name === '--space-gap-m' ? ' 1rem ' : name === 'width' ? '5px' : '',
+      getPropertyValue: (name: string) => {
+        if (name === '--space-gap-m') return ' 1rem ';
+
+        return name === 'width' ? '5px' : '';
+      },
     } as unknown as CSSStyleDeclaration);
 
     inlineStyles([]);
@@ -971,16 +970,16 @@ describe('inlinePseudoStyles and inlineStyles', () => {
         '<x-import><i class="a"></i><u class="b"></u></x-import>';
       vi.spyOn(window, 'getComputedStyle').mockImplementation(
         (_element, pseudo) =>
-          computed(name =>
+          computed(name => {
             // The stylesheet still applies while a pseudo-element is read.
-            document.querySelector('style[data-bundle]') === null
-              ? ''
-              : pseudo === '::before'
-                ? ({ content: '""', width: '44px' }[name] ?? '')
-                : pseudo === '::after'
-                  ? 'rgb(1, 2, 3)'
-                  : 'rgb(4, 5, 6)'
-          )
+            if (document.querySelector('style[data-bundle]') === null)
+              return '';
+            if (pseudo === '::before') {
+              return { content: '""', width: '44px' }[name] ?? '';
+            }
+
+            return pseudo === '::after' ? 'rgb(1, 2, 3)' : 'rgb(4, 5, 6)';
+          })
       );
 
       inline([]);
@@ -1179,7 +1178,7 @@ describe('inlinePseudoStyles and inlineStyles', () => {
     const css = ['foundation/Divider', 'overlays/Menu']
       .map(file =>
         readFileSync(`app/components/${file}.module.css`, 'utf8').replace(
-          /^\s*composes:.*$/gm,
+          /^[ \t]*composes:.*$/gm,
           ''
         )
       )
@@ -1206,12 +1205,13 @@ describe('inlinePseudoStyles and inlineStyles', () => {
       );
     });
     vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-      getPropertyValue: (name: string) =>
-        /^border-.*-width$/.test(name)
-          ? '0px'
-          : /^border-.*color$/.test(name)
-            ? 'rgb(128, 128, 128)'
-            : 'rgb(226, 229, 221)',
+      getPropertyValue: (name: string) => {
+        if (/^border-.*-width$/.test(name)) return '0px';
+
+        return /^border-.*color$/.test(name)
+          ? 'rgb(128, 128, 128)'
+          : 'rgb(226, 229, 221)';
+      },
     } as unknown as CSSStyleDeclaration);
 
     inlineStyles(['226,229,221']);
@@ -1496,12 +1496,11 @@ describe('pageHtml', () => {
     vi.spyOn(window, 'getComputedStyle').mockImplementation(
       element =>
         ({
-          getPropertyValue: (name: string) =>
-            name === '--gap'
-              ? ' 8px '
-              : name === '--point-x' && element.id === 'p'
-                ? ' 863px '
-                : '',
+          getPropertyValue: (name: string) => {
+            if (name === '--gap') return ' 8px ';
+
+            return name === '--point-x' && element.id === 'p' ? ' 863px ' : '';
+          },
         }) as unknown as CSSStyleDeclaration
     );
 
@@ -1519,12 +1518,28 @@ describe('pageHtml', () => {
     );
   });
 
-  it('keeps a board element that has a data-root attribute', () => {
+  it.each([
+    [
+      'keeps a board element that has a data-root attribute',
+      '<p data-root="">A</p>',
+      '<p data-root="">A</p>',
+    ],
+    [
+      'unwraps <x-import>, keeping a box for the one that places its slot',
+      '<x-import component-from-global-scope="K.B"><b>A</b></x-import><x-import style="width: 5px"><i>B</i></x-import>',
+      '<b>A</b><div style="width: 5px;"><i>B</i></div>',
+    ],
+    [
+      'sets each http and https link to # and keeps the others',
+      '<a href="https://example.com/a">A</a><a href="http://example.com/b">B</a><a href="#a">C</a><a href="/people">D</a><a>E</a>',
+      '<a href="#">A</a><a href="#">B</a><a href="#a">C</a><a href="/people">D</a><a>E</a>',
+    ],
+  ])('%s', (_, board, body) => {
     document.head.innerHTML = '<title>T</title>';
-    document.body.innerHTML = '<x-dc><p data-root="">A</p></x-dc>';
+    document.body.innerHTML = `<x-dc>${board}</x-dc>`;
 
     expect(pageHtml()).toBe(
-      '<!doctype html>\n<html><head><title>T</title><link rel="stylesheet" href="fonts.css"></head><body><p data-root="">A</p></body></html>\n'
+      `<!doctype html>\n<html><head><title>T</title><link rel="stylesheet" href="fonts.css"></head><body>${body}</body></html>\n`
     );
   });
 
@@ -1552,16 +1567,6 @@ describe('pageHtml', () => {
     expect(pageHtml).toThrow('--gap has no value on :root');
   });
 
-  it('unwraps <x-import>, keeping a box for the one that places its slot', () => {
-    document.head.innerHTML = '<title>T</title>';
-    document.body.innerHTML =
-      '<x-dc><x-import component-from-global-scope="K.B"><b>A</b></x-import><x-import style="width: 5px"><i>B</i></x-import></x-dc>';
-
-    expect(pageHtml()).toBe(
-      '<!doctype html>\n<html><head><title>T</title><link rel="stylesheet" href="fonts.css"></head><body><b>A</b><div style="width: 5px;"><i>B</i></div></body></html>\n'
-    );
-  });
-
   it('strips scripts and links, unwraps x-dc, resolves calc() and loads fonts.css', () => {
     document.head.innerHTML =
       '<title>T</title><link rel="stylesheet" href="x.css"><script>1</script>';
@@ -1573,16 +1578,6 @@ describe('pageHtml', () => {
 
     expect(pageHtml()).toBe(
       '<!doctype html>\n<html><head><title>T</title><link rel="stylesheet" href="fonts.css"></head><body><p style="width: 30px;">A</p><i style="color: red">B</i></body></html>\n'
-    );
-  });
-
-  it('sets each http and https link to # and keeps the others', () => {
-    document.head.innerHTML = '<title>T</title>';
-    document.body.innerHTML =
-      '<x-dc><a href="https://example.com/a">A</a><a href="http://example.com/b">B</a><a href="#a">C</a><a href="/people">D</a><a>E</a></x-dc>';
-
-    expect(pageHtml()).toBe(
-      '<!doctype html>\n<html><head><title>T</title><link rel="stylesheet" href="fonts.css"></head><body><a href="#">A</a><a href="#">B</a><a href="#a">C</a><a href="/people">D</a><a>E</a></body></html>\n'
     );
   });
 

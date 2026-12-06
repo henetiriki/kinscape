@@ -59,6 +59,7 @@ export type Layer = {
 export type LayerGroupId = 'boundaries' | 'pins';
 
 /** A layer's key: in the `visible` record and as the React key of its panel row. */
+// eslint-disable-next-line sonarjs/redundant-type-aliases -- the design bundle's types export this name
 export type LayerId = string;
 
 /** What `MapShell` calls to drive the map from the zoom card. */

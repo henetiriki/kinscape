@@ -18,6 +18,7 @@ export const evaluate = (source: string, github: object) => {
     .replace(/^\s*\$\{\{|\}\}\s*$/g, '')
     .replace(/([A-Za-z_\]])\.(?=[A-Za-z_])/g, '$1?.');
 
+  // eslint-disable-next-line sonarjs/code-eval -- the test runs the expression text of a workflow file
   return new Function(
     'github',
     'vars',

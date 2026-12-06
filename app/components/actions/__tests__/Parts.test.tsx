@@ -55,5 +55,8 @@ it('removes a chip with a × named for it', () => {
 it('draws a removable chip without a handler', () => {
   render(<RemovableChip value='Rossouw' />);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Remove Rossouw' }));
+  const remove = screen.getByRole('button', { name: 'Remove Rossouw' });
+
+  fireEvent.click(remove);
+  expect(remove).toBeVisible();
 });

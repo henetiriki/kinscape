@@ -1010,8 +1010,10 @@ describe('boardSizeProblems', () => {
       tag: 'p',
     });
 
+    const start = `margin: 0; ${'color: red; '.repeat(8)}`.slice(0, 60);
+
     expect(problem).toBe(
-      `A.dc.html: p style="${`margin: 0; ${'color: red; '.repeat(8)}`.slice(0, 60)}": gap 6px is not a token`
+      `A.dc.html: p style="${start}": gap 6px is not a token`
     );
   });
 

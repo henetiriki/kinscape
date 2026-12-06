@@ -129,7 +129,7 @@ it('draws without handlers', () => {
   show();
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
-  screen.getByRole('dialog');
+  expect(screen.getByRole('dialog')).toBeVisible();
 });
 
 it('writes a line per level, smallest first', () => {

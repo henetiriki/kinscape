@@ -692,7 +692,7 @@ describe('the pre-boundary notice', () => {
   it('names whatever the first date is', () => {
     renderOn(coverage);
     typeDate('1900-06-01');
-    screen.getByRole('button', { name: 'Jump to 1994' });
+    expect(screen.getByRole('button', { name: 'Jump to 1994' })).toBeVisible();
   });
 
   // MAP-02

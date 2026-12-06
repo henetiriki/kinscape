@@ -113,6 +113,7 @@ const jetbrainsMono = localFont({
 });
 
 // The latin-ext faces register through their calls; nothing else reads them.
+// eslint-disable-next-line sonarjs/void-use -- next/font needs the two latin-ext font calls
 void [bricolageLatinExt, publicSansLatinExt];
 
 export const metadata: Metadata = {

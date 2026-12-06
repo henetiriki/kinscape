@@ -55,6 +55,6 @@ it('counts the contested claims, and shows nothing at none', () => {
 
 it('says what the arrows do at the precision', () => {
   render(<DateKeyHints precision='month' />);
-  screen.getByText(/1 month · with/);
-  screen.getByText('Shift');
+  expect(screen.getByText(/1 month · with/)).toBeVisible();
+  expect(screen.getByText('Shift')).toBeVisible();
 });

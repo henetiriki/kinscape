@@ -48,6 +48,47 @@ ${deviations}
 const pkg = (dependencies: Record<string, string>) =>
   JSON.stringify({ dependencies, devDependencies: { vitest: '1' } });
 
+// The fake `gh` answer to a `contents/` call: a package.json, a suppressions file or a plan.
+const contentsAnswer = (
+  world: World,
+  call: string,
+  fail: (name: string) => void
+): string => {
+  const path = /contents\/([^?]+)\?ref=(\w+)/.exec(call);
+  const [, name, ref] = path ?? [];
+
+  if (name === 'package.json') {
+    fail(ref === MERGE ? 'base' : 'head');
+
+    // The base tip differs from the merge base: `main` moved after the branch point.
+    if (ref === MERGE) return world.basePackage ?? pkg({});
+
+    return ref === BASE
+      ? (world.tipPackage ?? pkg({}))
+      : (world.headPackage ?? pkg({}));
+  }
+
+  if (name === 'eslint-suppressions.json') {
+    fail(ref === MERGE ? 'baseSup' : 'headSup');
+
+    // A null copy is a file that does not exist at that commit. gh writes the 404 to stderr.
+    const text =
+      ref === MERGE ? world.baseSuppressions : world.headSuppressions;
+
+    if (text === null) {
+      throw Object.assign(new Error('Command failed: gh api'), {
+        stderr: 'gh: Not Found (HTTP 404)',
+      });
+    }
+
+    return text ?? '{}';
+  }
+
+  fail('plan');
+
+  return world.plans?.[decodeURIComponent(name)] ?? '';
+};
+
 // A fake `gh` that answers from `world`; a name in `failing` throws.
 const setup = (world: World = {}) => {
   const append = vi.fn();
@@ -101,39 +142,7 @@ const setup = (world: World = {}) => {
       return `${MERGE}\n`;
     }
 
-    const path = /contents\/([^?]+)\?ref=(\w+)/.exec(call);
-    const [, name, ref] = path ?? [];
-
-    if (name === 'package.json') {
-      fail(ref === MERGE ? 'base' : 'head');
-
-      // The base tip differs from the merge base: `main` moved after the branch point.
-      return ref === MERGE
-        ? (world.basePackage ?? pkg({}))
-        : ref === BASE
-          ? (world.tipPackage ?? pkg({}))
-          : (world.headPackage ?? pkg({}));
-    }
-
-    if (name === 'eslint-suppressions.json') {
-      fail(ref === MERGE ? 'baseSup' : 'headSup');
-
-      // A null copy is a file that does not exist at that commit. gh writes the 404 to stderr.
-      const text =
-        ref === MERGE ? world.baseSuppressions : world.headSuppressions;
-
-      if (text === null) {
-        throw Object.assign(new Error('Command failed: gh api'), {
-          stderr: 'gh: Not Found (HTTP 404)',
-        });
-      }
-
-      return text ?? '{}';
-    }
-
-    fail('plan');
-
-    return world.plans?.[decodeURIComponent(name)] ?? '';
+    return contentsAnswer(world, call, fail);
   });
   const deps: PrChecksDeps = { append, gh };
 
@@ -712,10 +721,10 @@ describe('skips', () => {
 
 describe('summary', () => {
   it('appends the lines to $GITHUB_STEP_SUMMARY', () => {
-    const { append } = check({}, { GITHUB_STEP_SUMMARY: '/tmp/summary' });
+    const { append } = check({}, { GITHUB_STEP_SUMMARY: 'summary.md' });
 
     expect(append).toHaveBeenCalledWith(
-      '/tmp/summary',
+      'summary.md',
       expect.stringContaining('Size: pass.')
     );
   });

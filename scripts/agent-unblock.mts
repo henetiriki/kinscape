@@ -132,17 +132,21 @@ const draftLines = (
   owner: string,
   issue: number,
   refresh: boolean
-): string[] => [
-  `#${closed} is closed, so nothing blocks this any more.`,
-  `${design.map(number => `#${number}`).join(', ')} changed the design in \`${DESIGN_PATH}\`, so this Spec needs a new size and a new check. The label is now \`status: draft\`.`,
-  '',
-  ...nextLines(
-    owner,
-    refresh,
-    `run \`/refine spec ${issue}\` and set the status.`,
-    `run \`/refine spec ${issue}\`. Then set the status.`
-  ),
-];
+): string[] => {
+  const blockers = design.map(number => `#${number}`).join(', ');
+
+  return [
+    `#${closed} is closed, so nothing blocks this any more.`,
+    `${blockers} changed the design in \`${DESIGN_PATH}\`, so this Spec needs a new size and a new check. The label is now \`status: draft\`.`,
+    '',
+    ...nextLines(
+      owner,
+      refresh,
+      `run \`/refine spec ${issue}\` and set the status.`,
+      `run \`/refine spec ${issue}\`. Then set the status.`
+    ),
+  ];
+};
 
 // Comments on a freed issue and swaps its `status: blocked` label: `status: draft` if a blocker
 // changed the design, else `status: ready-for-dev`.
@@ -342,6 +346,7 @@ if (import.meta.main) {
     process.argv.slice(2),
     process.env,
     (args, input) =>
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
       execFileSync('gh', args, {
         encoding: 'utf8',
         input,

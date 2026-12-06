@@ -156,6 +156,7 @@ const covers = (rule: string, tool: string, command: string): boolean => {
 // Whether the settings' Bash hook denies the command. The hook runs as in CI, with the workspace as
 // `cwd`. It cuts a `cd` into the workspace, so it does not deny that `cd`.
 const hookDenies = (hook: string, command: string): boolean => {
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
   const { stdout } = spawnSync('bash', ['-c', hook], {
     encoding: 'utf8',
     input: JSON.stringify({ cwd: process.cwd(), tool_input: { command } }),
@@ -505,8 +506,10 @@ const strippedLine = ({ stripped }: Report): string => {
     a.localeCompare(b)
   );
   const total = entries.reduce((sum, [, count]) => sum + count, 0);
+  const counts = entries.map(([name, count]) => `${name} ${count}`).join(', ');
+  const detail = entries.length > 0 ? `: ${counts}` : '';
 
-  return `The hook cut a leading \`cd\` from ${total} commands${entries.length > 0 ? `: ${entries.map(([name, count]) => `${name} ${count}`).join(', ')}` : ''}.`;
+  return `The hook cut a leading \`cd\` from ${total} commands${detail}.`;
 };
 
 // A table row. A capped row, for the issue, shows the first runs and the start of the example.
@@ -568,11 +571,15 @@ const bodyOf = (
     report.deniedRunsCostUsd === 0
       ? 0
       : Math.round((report.deniedCostUsd / report.deniedRunsCostUsd) * 100);
+  const unlinked =
+    report.unlinked > 0
+      ? ` ${report.unlinked} of ${report.denials} denials could not be linked to a turn and have no cost.`
+      : '';
 
   return [
     `Permission denials in Claude runs since ${since.toISOString().slice(0, 10)}: ${report.runs} runs read, ${report.denials} denials, ${average} turns on average.`,
     '',
-    `Cost, estimated at API prices: $${report.costUsd.toFixed(2)} for all runs read. The turns that made a denied call cost $${report.deniedCostUsd.toFixed(2)}, ${share}% of the $${report.deniedRunsCostUsd.toFixed(2)} the runs with denials cost. That is a lower bound: the turn after a denial is not counted.${report.unlinked > 0 ? ` ${report.unlinked} of ${report.denials} denials could not be linked to a turn and have no cost.` : ''}`,
+    `Cost, estimated at API prices: $${report.costUsd.toFixed(2)} for all runs read. The turns that made a denied call cost $${report.deniedCostUsd.toFixed(2)}, ${share}% of the $${report.deniedRunsCostUsd.toFixed(2)} the runs with denials cost. That is a lower bound: the turn after a denial is not counted.${unlinked}`,
     '',
     strippedLine(report),
     '',
@@ -741,6 +748,7 @@ export const run = (
 /* v8 ignore next 18 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
   const gh: Gh = (args, input) =>
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
     execFileSync('gh', args, {
       encoding: 'utf8',
       input,

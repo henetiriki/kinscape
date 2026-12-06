@@ -8,11 +8,12 @@ const COLOUR_FUNCTION_SOURCE =
   '(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\\((?=[^)]*\\d)(?:[-+\\d.%\\s,/]|deg)*\\)';
 const COLOUR_FUNCTION = new RegExp(`^${COLOUR_FUNCTION_SOURCE}$`, 'i');
 const COLOUR_FUNCTIONS = new RegExp(COLOUR_FUNCTION_SOURCE, 'gi');
-const SHADOW_WORD = /^(?:inset|none|-?(?:\d+\.?\d*|\.\d+)(?:px|rem|em|%)?)$/i;
+const SHADOW_KEYWORD = /^(?:inset|none)$/i;
 const ALIAS = /^\{([^{}]*)\}$/;
 const PLAIN_VALUE = /^[A-Za-z0-9 #%(),./+_-]{1,200}$/;
-const LENGTH = /^-?(?:\d+\.?\d*|\.\d+)(?:px|rem|em|%)?$/;
-const UNITLESS = /^-?(?:\d+\.?\d*|\.\d+)$/;
+const LENGTH = /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:px|rem|em|%)?$/;
+const SHADOW_LENGTH = new RegExp(LENGTH.source, 'i');
+const UNITLESS = /^-?(?:\d+(?:\.\d*)?|\.\d+)$/;
 const WEIGHT = /^\d+(?: \d+)?$/;
 const FORBIDDEN_IN_STACK = /[;{}<>\\()]/;
 
@@ -91,7 +92,16 @@ const shadowProblem = (value: string): boolean =>
     .replace(COLOUR_FUNCTIONS, '')
     .split(/[\s,]+/)
     .filter(word => word !== '')
-    .some(word => !SHADOW_WORD.test(word) && !HEX.test(word));
+    .some(
+      word =>
+        !SHADOW_KEYWORD.test(word) &&
+        !SHADOW_LENGTH.test(word) &&
+        !HEX.test(word)
+    );
+
+/** The most tokens that a family may hold. */
+const capOf = (family: string): number =>
+  family === 'color' ? CAPS.colours : CAPS.perFamily;
 
 const tokenProblems = (tokens: SystemTokens): string[] => {
   const colours = new Map(
@@ -100,10 +110,8 @@ const tokenProblems = (tokens: SystemTokens): string[] => {
   const names = new Set<string>();
 
   return lists(tokens).flatMap(([family, list]) => [
-    ...(list.length > (family === 'color' ? CAPS.colours : CAPS.perFamily)
-      ? [
-          `${family}: ${list.length} tokens, over the ${family === 'color' ? CAPS.colours : CAPS.perFamily} cap`,
-        ]
+    ...(list.length > capOf(family)
+      ? [`${family}: ${list.length} tokens, over the ${capOf(family)} cap`]
       : []),
     ...list.flatMap(token => {
       const problems: string[] = [];

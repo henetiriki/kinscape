@@ -5,6 +5,7 @@ const SPELLINGS = new Set(['KinScape', 'kinscape', 'KINSCAPE']);
 
 // `[ ]` keeps this file from matching its own pattern.
 const wrongSpellings = () =>
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
   execFileSync('git', ['grep', '-n', '-I', '-i', '-o', '-E', 'kin[ ]?scape'], {
     cwd: process.cwd(),
     encoding: 'utf8',

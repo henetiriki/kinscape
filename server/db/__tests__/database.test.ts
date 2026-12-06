@@ -80,7 +80,7 @@ describe('poolConfig', () => {
   });
 
   it('refuses the CA file on Vercel', () => {
-    vi.stubEnv('KINSCAPE_DATABASE_CA_FILE', '/tmp/ca.crt');
+    vi.stubEnv('KINSCAPE_DATABASE_CA_FILE', 'certs/ca.crt');
     vi.stubEnv('VERCEL_ENV', 'production');
 
     expect(() => rootCa()).toThrow(/KINSCAPE_DATABASE_CA_FILE/);

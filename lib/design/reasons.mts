@@ -2,8 +2,14 @@
 
 import type { Reason } from '#ks/lib/design/types.ts';
 
-const SHAPE =
-  /^(((min|max)-)?(width|height|block-size|inline-size)|border(-[a-z]+)*-radius|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-width)?|grid-template-(columns|rows))$/;
+const SHAPES = [
+  /^((min|max)-)?(width|height|block-size|inline-size)$/,
+  /^border(-[a-z]+)*-radius$/,
+  /^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-width)?$/,
+  /^grid-template-(columns|rows)$/,
+];
+const isShape = (property: string) =>
+  SHAPES.some(shape => shape.test(property));
 const DRAWING = /^(stroke-width|letter-spacing|font-size|--point-[xy])$/;
 const FRAME = /^(width|height|min-height)$/;
 
@@ -14,7 +20,7 @@ export const REASONS: Reason[] = [
     label: 'A shape:',
     name: 'shape',
     places: ['board', 'local', 'token'],
-    reads: property => SHAPE.test(property),
+    reads: property => isShape(property),
   },
   {
     em: false,
@@ -30,7 +36,7 @@ export const REASONS: Reason[] = [
     label: 'A drawing:',
     name: 'drawing',
     places: ['board', 'local', 'token'],
-    reads: property => SHAPE.test(property) || DRAWING.test(property),
+    reads: property => isShape(property) || DRAWING.test(property),
   },
   {
     em: false,
@@ -132,9 +138,9 @@ export const passes = (
 };
 
 /** What the form of `reason` is, for a message. */
-export const formText = (reason: Reason): string =>
-  reason.form === 'one'
-    ? '1px'
-    : reason.form === 'grid'
-      ? `px on the 4px grid${reason.em ? ' or em' : ''}`
-      : 'any value';
+export const formText = (reason: Reason): string => {
+  if (reason.form === 'one') return '1px';
+  if (reason.form !== 'grid') return 'any value';
+
+  return reason.em ? 'px on the 4px grid or em' : 'px on the 4px grid';
+};

@@ -15,10 +15,11 @@ const desktop = css.slice(0, split);
 const media = css.slice(split);
 
 /** The declarations of the rule for `selector` in `text`, or undefined. */
-const rule = (text: string, selector: string) =>
-  new RegExp(
-    `${selector.replace(/[[\]]/g, String.raw`\$&`)} \\{([^}]*)\\}`
-  ).exec(text)?.[1];
+const rule = (text: string, selector: string) => {
+  const escaped = selector.replace(/[[\]]/g, String.raw`\$&`);
+
+  return new RegExp(`${escaped} \\{([^}]*)\\}`).exec(text)?.[1];
+};
 
 const COLUMNS = [
   {

@@ -39,7 +39,7 @@ const closeOf = (text: string, open: number): number => {
   let depth = 0;
 
   for (let at = open; at < text.length; at++) {
-    depth += text[at] === '{' ? 1 : text[at] === '}' ? -1 : 0;
+    depth += Number(text[at] === '{') - Number(text[at] === '}');
 
     if (depth === 0) return at;
   }

@@ -1,0 +1,373 @@
+import type * as Turf from '@turf/boolean-point-in-polygon';
+
+import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type {
+  BoundaryData,
+  Day,
+  PolityLookup,
+  PolityPart,
+} from '@ks/lib/domain/boundaries/types.ts';
+
+import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import {
+  politiesAt,
+  politiesOver,
+} from '@ks/lib/domain/boundaries/polities-at.mts';
+import { loadAppData } from '@ks/server/boundaries/app-data';
+
+vi.mock('@turf/boolean-point-in-polygon', async importOriginal => {
+  const original = await importOriginal<typeof Turf>();
+
+  return {
+    ...original,
+    booleanPointInPolygon: vi.fn(original.booleanPointInPolygon),
+  };
+});
+
+const DATA = loadAppData();
+
+const JOHANNESBURG = { latitude: -26.2041, longitude: 28.0473 };
+const BLOEMFONTEIN = { latitude: -29.0852, longitude: 26.1596 };
+const MASERU = { latitude: -29.3167, longitude: 27.4833 };
+const SEA = { latitude: -34.5, longitude: 17 };
+
+/** A part as the date strings and names of the Spec. */
+const summary = (parts: PolityPart[]) =>
+  parts.map(({ rows, validFrom, validTo }) => [
+    rows.map(({ name }) => name),
+    fromDay(validFrom),
+    validTo === null ? null : fromDay(validTo),
+  ]);
+
+const range = (from: string, to: null | string) => ({
+  validFrom: toDay(from),
+  validTo: to === null ? null : toDay(to),
+});
+
+describe('politiesAt on the data of main', () => {
+  // MAP-07
+  it('finds Transvaal for Johannesburg on 1950-01-01', () => {
+    expect(politiesAt(JOHANNESBURG, toDay('1950-01-01'), DATA)).toEqual([
+      { name: 'Transvaal', polity: 'transvaal' },
+    ]);
+  });
+
+  // PIN-05
+  it('finds the Orange Free State for Bloemfontein on 1950-01-01', () => {
+    expect(politiesAt(BLOEMFONTEIN, toDay('1950-01-01'), DATA)).toEqual([
+      { name: 'Orange Free State', polity: 'orange-free-state' },
+    ]);
+  });
+
+  // PIN-05
+  it('finds Basutoland for Maseru on 1950-01-01', () => {
+    expect(politiesAt(MASERU, toDay('1950-01-01'), DATA)).toEqual([
+      { name: 'Basutoland', polity: 'lesotho' },
+    ]);
+  });
+
+  // MAP-07
+  it('finds no Polity for Johannesburg in 1850 or for a sea point in 1950', () => {
+    expect(politiesAt(JOHANNESBURG, toDay('1850-01-01'), DATA)).toEqual([]);
+    expect(politiesAt(SEA, toDay('1950-01-01'), DATA)).toEqual([]);
+  });
+});
+
+describe('politiesOver on the data of main', () => {
+  // MAP-07
+  it('gives Johannesburg three parts from 1990 to 2001', () => {
+    expect(
+      summary(
+        politiesOver(JOHANNESBURG, range('1990-01-01', '2001-01-01'), DATA)
+      )
+    ).toEqual([
+      [['Transvaal'], '1990-01-01', '1994-04-27'],
+      [['Pretoria-Witwatersrand-Vereeniging'], '1994-04-27', '1995-07-03'],
+      [['Gauteng'], '1995-07-03', '2001-01-01'],
+    ]);
+  });
+
+  // MAP-07
+  it('gives Johannesburg an empty part to 1910-05-31, then Transvaal, from 1900 to 1920', () => {
+    expect(
+      summary(
+        politiesOver(JOHANNESBURG, range('1900-01-01', '1920-01-01'), DATA)
+      )
+    ).toEqual([
+      [[], '1900-01-01', '1910-05-31'],
+      [['Transvaal'], '1910-05-31', '1920-01-01'],
+    ]);
+  });
+
+  // PIN-05
+  it('joins the Orange Free State and Free State at the change of Polity, from 1990 to 2001', () => {
+    const parts = politiesOver(
+      BLOEMFONTEIN,
+      range('1990-01-01', '2001-01-01'),
+      DATA
+    );
+
+    expect(summary(parts)).toEqual([
+      [['Orange Free State'], '1990-01-01', '1995-07-03'],
+      [['Free State'], '1995-07-03', '2001-01-01'],
+    ]);
+    expect(parts.map(({ rows }) => rows[0].polity)).toEqual([
+      'orange-free-state',
+      'free-state',
+    ]);
+  });
+
+  // MAP-07
+  it('ends the last part at null for a range with no end', () => {
+    expect(
+      summary(politiesOver(JOHANNESBURG, range('1995-07-03', null), DATA))
+    ).toEqual([[['Gauteng'], '1995-07-03', null]]);
+  });
+
+  // MAP-07
+  it.each([
+    [JOHANNESBURG, '1950-01-01'],
+    [BLOEMFONTEIN, '1990-06-01'],
+    [MASERU, '1950-01-01'],
+    [JOHANNESBURG, '1850-01-01'],
+    [SEA, '1950-01-01'],
+  ])(
+    'gives one part with the rows of the day for a range of one day',
+    (point, date) => {
+      const day = toDay(date);
+
+      expect(
+        politiesOver(point, { validFrom: day, validTo: asDay(day + 1) }, DATA)
+      ).toEqual([
+        {
+          rows: politiesAt(point, day, DATA),
+          validFrom: day,
+          validTo: asDay(day + 1),
+        },
+      ]);
+    }
+  );
+
+  // MAP-07
+  it('gives no part for a range with no days', () => {
+    expect(
+      politiesOver(JOHANNESBURG, range('1950-01-01', '1950-01-01'), DATA)
+    ).toEqual([]);
+    expect(
+      politiesOver(JOHANNESBURG, range('1950-01-02', '1950-01-01'), DATA)
+    ).toEqual([]);
+  });
+});
+
+/** A one-by-one square, as a MultiPolygon, with its south-west corner at `west`, `south`. */
+const square = (
+  west: number,
+  south: number
+): PolityLookup['boundaries'][number]['geometry'] => ({
+  coordinates: [
+    [
+      [
+        [west, south],
+        [west + 1, south],
+        [west + 1, south + 1],
+        [west, south + 1],
+        [west, south],
+      ],
+    ],
+  ],
+  type: 'MultiPolygon',
+});
+
+const day = (value: number): Day => asDay(value);
+
+const POINT = { latitude: 0.5, longitude: 0.5 };
+
+describe('politiesAt and politiesOver on fixtures', () => {
+  beforeEach(() => {
+    vi.mocked(booleanPointInPolygon).mockClear();
+  });
+
+  // PIN-05
+  it('shows a Boundary version that is added', () => {
+    const before = politiesAt(JOHANNESBURG, toDay('1950-01-01'), DATA);
+    const added: BoundaryData = {
+      ...DATA,
+      boundaries: [
+        ...DATA.boundaries,
+        {
+          ...DATA.boundaries[0],
+          geometry: square(28, -27),
+          polity: 'fixture-land',
+          validFrom: toDay('1940-01-01'),
+          validTo: null,
+        },
+      ],
+      names: [
+        ...DATA.names,
+        {
+          name: 'Fixture Land',
+          polity: 'fixture-land',
+          validFrom: toDay('1940-01-01'),
+          validTo: null,
+        },
+      ],
+    };
+
+    expect(before.map(({ polity }) => polity)).toEqual(['transvaal']);
+    expect(
+      politiesAt(JOHANNESBURG, toDay('1950-01-01'), added).map(
+        ({ polity }) => polity
+      )
+    ).toEqual(['fixture-land', 'transvaal']);
+  });
+
+  // BND-04
+  it('gives a row for each of two shapes on one day, sorted by name and then by Polity', () => {
+    const lookup: PolityLookup = {
+      boundaries: ['b', 'a', 'c'].map(polity => ({
+        geometry: square(0, 0),
+        polity,
+        validFrom: day(0),
+        validTo: null,
+      })),
+      names: [
+        { name: 'Same', polity: 'b', validFrom: day(0), validTo: null },
+        { name: 'Same', polity: 'a', validFrom: day(0), validTo: null },
+        { name: 'Another', polity: 'c', validFrom: day(0), validTo: null },
+      ],
+    };
+
+    expect(politiesAt(POINT, day(5), lookup)).toEqual([
+      { name: 'Another', polity: 'c' },
+      { name: 'Same', polity: 'a' },
+      { name: 'Same', polity: 'b' },
+    ]);
+  });
+
+  // MAP-07
+  it('gives no row for a holder with no name on the day', () => {
+    const lookup: PolityLookup = {
+      boundaries: [
+        {
+          geometry: square(0, 0),
+          polity: 'a',
+          validFrom: day(0),
+          validTo: null,
+        },
+      ],
+      names: [{ name: 'A', polity: 'a', validFrom: day(10), validTo: null }],
+    };
+
+    expect(politiesAt(POINT, day(5), lookup)).toEqual([]);
+    expect(politiesAt(POINT, day(10), lookup)).toEqual([
+      { name: 'A', polity: 'a' },
+    ]);
+  });
+
+  // MAP-07
+  it('splits a range where a name changes and where the number of rows changes', () => {
+    const lookup: PolityLookup = {
+      boundaries: [
+        {
+          geometry: square(0, 0),
+          polity: 'a',
+          validFrom: day(0),
+          validTo: null,
+        },
+        {
+          geometry: square(0, 0),
+          polity: 'b',
+          validFrom: day(15),
+          validTo: day(18),
+        },
+      ],
+      names: [
+        { name: 'A', polity: 'a', validFrom: day(0), validTo: day(10) },
+        { name: 'A2', polity: 'a', validFrom: day(10), validTo: null },
+        { name: 'B', polity: 'b', validFrom: day(15), validTo: day(18) },
+      ],
+    };
+
+    expect(
+      politiesOver(POINT, { validFrom: day(2), validTo: day(30) }, lookup).map(
+        ({ rows, validFrom, validTo }) => [
+          rows.map(({ name }) => name),
+          validFrom,
+          validTo,
+        ]
+      )
+    ).toEqual([
+      [['A'], 2, 10],
+      [['A2'], 10, 15],
+      [['A2', 'B'], 15, 18],
+      [['A2'], 18, 30],
+    ]);
+  });
+
+  // MAP-07
+  it('joins parts of equal names across a change of Polity and keeps the first row', () => {
+    const lookup: PolityLookup = {
+      boundaries: [
+        {
+          geometry: square(0, 0),
+          polity: 'old',
+          validFrom: day(0),
+          validTo: day(10),
+        },
+        {
+          geometry: square(0, 0),
+          polity: 'new',
+          validFrom: day(10),
+          validTo: null,
+        },
+      ],
+      names: [
+        { name: 'Same', polity: 'old', validFrom: day(0), validTo: day(10) },
+        { name: 'Same', polity: 'new', validFrom: day(10), validTo: null },
+      ],
+    };
+
+    expect(
+      politiesOver(POINT, { validFrom: day(0), validTo: day(30) }, lookup)
+    ).toEqual([
+      {
+        rows: [{ name: 'Same', polity: 'old' }],
+        validFrom: day(0),
+        validTo: day(30),
+      },
+    ]);
+  });
+
+  // NFR-01
+  it('runs the point-in-polygon test only where the bounding box holds the point, for 1,640 shapes', () => {
+    const lookup: PolityLookup = {
+      boundaries: Array.from({ length: 1640 }, (_, index) => ({
+        geometry: square(index % 41, Math.floor(index / 41)),
+        polity: `p${index}`,
+        validFrom: day(0),
+        validTo: null,
+      })),
+      names: Array.from({ length: 1640 }, (_, index) => ({
+        name: `P${index}`,
+        polity: `p${index}`,
+        validFrom: day(0),
+        validTo: null,
+      })),
+    };
+
+    expect(
+      politiesAt({ latitude: 10.5, longitude: 20.5 }, day(1), lookup)
+    ).toEqual([{ name: 'P430', polity: 'p430' }]);
+    expect(booleanPointInPolygon).toHaveBeenCalledTimes(1);
+
+    vi.mocked(booleanPointInPolygon).mockClear();
+    politiesOver(
+      { latitude: 10.5, longitude: 20.5 },
+      { validFrom: day(0), validTo: null },
+      lookup
+    );
+    expect(booleanPointInPolygon).toHaveBeenCalledTimes(1);
+  });
+});

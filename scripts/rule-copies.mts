@@ -12,7 +12,7 @@ const wordsIn = (sentence: string) =>
 export const sentences = (text: string): string[] =>
   text
     .replace(/<a id="[^"]*"><\/a>/g, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/(?<!\[)\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[*`]/g, '')
     .replace(/(^|[^\p{L}\p{N}_])_([^_\n]+)_(?![\p{L}\p{N}_])/gu, '$1$2')
     .split(/[\n|]/)
@@ -23,7 +23,7 @@ export const sentences = (text: string): string[] =>
       sentence
         .trim()
         .replace(/\s+/g, ' ')
-        .replace(/[.!?]+$/, '')
+        .replace(/(?<![.!?])[.!?]+$/, '')
         .toLowerCase()
     )
     .filter(sentence => wordsIn(sentence) >= MIN_WORDS);

@@ -48,7 +48,7 @@ export const README_SECTIONS = [
   'Copy',
 ];
 
-const LINK = /(!?)\[([^\]]*)\]\(([^)]*)\)/g;
+const LINK = /(?<!\[)(!?)\[([^\]]*)\]\(([^)]*)\)/g;
 const FILE = /path:\s*'([^']+)',\s*style:\s*'([^']+)',\s*weight:\s*'([^']+)'/g;
 
 const alias = (value: string): string => {

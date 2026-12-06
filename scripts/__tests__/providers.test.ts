@@ -15,7 +15,7 @@ const SELF = 'scripts/__tests__/providers.test.ts';
 const PACKAGE_IMPORTS = [
   /\bfrom\s+['"]@supabase\//,
   /\b(?:import|require)\s*\(\s*['"`]@supabase\//,
-  /^\s*import\s+['"]@supabase\//m,
+  /^[ \t]*import\s+['"]@supabase\//m,
 ];
 
 /** Each `file: rule` line where a provider leaks out of its port. */

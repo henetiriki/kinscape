@@ -7,10 +7,10 @@ import { SOURCES_WORDS } from '@ks/features/map/components/sourcesWords';
 import { BOARD_DIR } from '@ks/scripts/design-export.mts';
 
 // A board cannot import a file of the app, so each board holds its own copy of the Sources dialog's words and rows.
-const LINE = /^\s*const SOURCES_DIALOG = (\{.*\});$/m;
+const LINE = /^[ \t]*const SOURCES_DIALOG = (\{.*\});$/m;
 
 // The narrow credits board needs only the rows: its Credits reads the attribution of each source.
-const ROWS = /^\s*const SOURCES = (\[.*\]);$/m;
+const ROWS = /^[ \t]*const SOURCES = (\[.*\]);$/m;
 
 it.each(['Map-credits-narrow'])(
   'the %s board holds the rows of the Sources dialog',

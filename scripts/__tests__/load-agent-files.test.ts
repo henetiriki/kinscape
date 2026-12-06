@@ -170,7 +170,7 @@ describe('the load-agent-files action', () => {
   // review.md is the process, review-code.md what to look for (plans/chores/C644-review-code-rules.md).
   it('is told by the review to load review.md, then review-code.md', () => {
     expect(read('claude-code-review.yml')).toMatch(
-      /^\s*files: review\.md review-code\.md$/m
+      /^[ \t]*files: review\.md review-code\.md$/m
     );
   });
 
@@ -244,7 +244,9 @@ describe('the load-agent-files action', () => {
 
   it.each(CALLERS)('is used from a pinned main commit, once, by %s', file => {
     const uses = [
-      ...read(file).matchAll(/^\s*(?:-\s+)?uses:\s*(\S*load-agent-files\S*)/gm),
+      ...read(file).matchAll(
+        /^[ \t]*(?:-\s+)?uses:\s*(\S*load-agent-files\S*)/gm
+      ),
     ].map(match => own(match[1]));
 
     expect(uses, `${file} needs one "uses: ${ACTION}@<SHA>" step`).toEqual([
@@ -308,7 +310,7 @@ describe('the run-summary action', () => {
     'is used from a pinned main commit, once, by %s',
     file => {
       const uses = [
-        ...read(file).matchAll(/^\s*(?:-\s+)?uses:\s*(\S*run-summary\S*)/gm),
+        ...read(file).matchAll(/^[ \t]*(?:-\s+)?uses:\s*(\S*run-summary\S*)/gm),
       ].map(match => own(match[1]));
 
       expect(
@@ -461,7 +463,7 @@ describe('the run-claude action', () => {
     'is used from a pinned main commit, once, by %s',
     file => {
       const uses = [
-        ...read(file).matchAll(/^\s*(?:-\s+)?uses:\s*(\S*run-claude\S*)/gm),
+        ...read(file).matchAll(/^[ \t]*(?:-\s+)?uses:\s*(\S*run-claude\S*)/gm),
       ].map(match => own(match[1]));
 
       expect(
@@ -1184,7 +1186,7 @@ describe('the plan run', () => {
     const plan = read('claude-plan.yml');
 
     expect(plan).toMatch(
-      /^\s*agent_files: shared-ci\.md refresh\.md shared-spec-checks\.md shared-evidence\.md$/m
+      /^[ \t]*agent_files: shared-ci\.md refresh\.md shared-spec-checks\.md shared-evidence\.md$/m
     );
     expect(plan).toContain(
       'First refresh it as .github/agent/refresh.md says; this is a plan run.'
@@ -2174,12 +2176,12 @@ describe('the composite actions', () => {
 // shared-ci.md first and build.md last (respond.md points to build.md "below").
 describe('the agent files a workflow loads', () => {
   const lists = [
-    ['claude-respond.yml', /^\s*agent_files: (.+)$/m],
-    ['claude-plan.yml', /^\s*agent_files: (.+)$/m],
-    ['claude-build.yml', /^\s*agent_files: (.+)$/m],
-    ['claude-fix-review.yml', /^\s*agent_files: (.+)$/m],
-    ['claude-resolve-conflict.yml', /^\s*agent_files: (.+)$/m],
-    ['claude-unblock.yml', /^\s*files: (.+)$/m],
+    ['claude-respond.yml', /^[ \t]*agent_files: (.+)$/m],
+    ['claude-plan.yml', /^[ \t]*agent_files: (.+)$/m],
+    ['claude-build.yml', /^[ \t]*agent_files: (.+)$/m],
+    ['claude-fix-review.yml', /^[ \t]*agent_files: (.+)$/m],
+    ['claude-resolve-conflict.yml', /^[ \t]*agent_files: (.+)$/m],
+    ['claude-unblock.yml', /^[ \t]*files: (.+)$/m],
   ] as const;
 
   // shared-spec-checks.md holds the checks that the refresh and the respond agent run on a Spec's body.
@@ -3225,7 +3227,7 @@ describe('the own-PR check', () => {
     );
 
     // The comment wraps, so join its lines.
-    expect(read('claude-run.yml').replace(/\n\s*# /g, ' ')).toContain(RULE);
+    expect(read('claude-run.yml').replace(/\n[ \t]*# /g, ' ')).toContain(RULE);
     expect(security.toLowerCase()).toContain(RULE.toLowerCase());
   });
 

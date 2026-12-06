@@ -409,12 +409,14 @@ describe('the spacing and control sizes', () => {
 
 // NFR-05, NFR-06: text and spacing follow the reader's text size, so they are rem.
 describe('the units of app/tokens.css', () => {
-  const declared = [...read(OUTPUTS.css).matchAll(/^\s+(--[\w-]+): (.+);$/gm)];
+  const declared = [
+    ...read(OUTPUTS.css).matchAll(/^[ \t]+(--[\w-]+): (.+);$/gm),
+  ];
   const valuesOf = (name: RegExp) =>
     declared
       .filter(([, key]) => name.test(key))
       .map(([, key, value]) => ({ key, value }));
-  const LENGTH = /^-?\d*\.?\d+(px|rem)$/;
+  const LENGTH = /^-?(?:\d+(?:\.\d+)?|\.\d+)(px|rem)$/;
 
   it('writes each type size, line height and space token in rem', () => {
     const rows = [
@@ -423,9 +425,9 @@ describe('the units of app/tokens.css', () => {
     ];
 
     expect(rows.length).toBeGreaterThan(20);
-    expect(rows.filter(({ value }) => !/^\d*\.?\d+rem$/.test(value))).toEqual(
-      []
-    );
+    expect(
+      rows.filter(({ value }) => !/^(?:\d+(?:\.\d+)?|\.\d+)rem$/.test(value))
+    ).toEqual([]);
   });
 
   it('writes each size, radius and focus length in px, or in rem from a rem scale step', () => {
@@ -458,7 +460,7 @@ describe('the units of app/tokens.css', () => {
     const named = '(?:space|size|layout|type)-[\\w-]+';
     const part = `(?:-?\\d+ \\* )?var\\(--${named}\\)`;
     const allowed = [
-      /^\d*\.?\d+(?:px|rem)$/,
+      /^(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem)$/,
       new RegExp(`^var\\(--${named}\\)$`),
       new RegExp(`^calc\\(${part}(?: \\+ ${part})*\\)$`),
     ];
@@ -474,7 +476,7 @@ describe('the units of app/tokens.css', () => {
 it('defines each var() of app/tokens.css there, or as a next/font variable', () => {
   const css = read(OUTPUTS.css);
   const defined = new Set(
-    [...css.matchAll(/^\s+(--[\w-]+):/gm)].map(([, name]) => name)
+    [...css.matchAll(/^[ \t]+(--[\w-]+):/gm)].map(([, name]) => name)
   );
   const used = [...css.matchAll(/var\((--[\w-]+)\)/g)].map(([, name]) => name);
 

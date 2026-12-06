@@ -493,7 +493,7 @@ describe('systemCss', () => {
 
   it('defines every variable it uses', () => {
     const defined = new Set(
-      [...css.matchAll(/^\s+(--[\w-]+):/gm)].map(([, name]) => name)
+      [...css.matchAll(/^[ \t]+(--[\w-]+):/gm)].map(([, name]) => name)
     );
 
     expect(
@@ -681,7 +681,7 @@ describe('the cover', () => {
 
   it('binds every variable to a token the output defines', () => {
     const defined = new Set(
-      [...css.matchAll(/^\s+--([\w-]+):/gm)].map(([, name]) => name)
+      [...css.matchAll(/^[ \t]+--([\w-]+):/gm)].map(([, name]) => name)
     );
 
     expect(

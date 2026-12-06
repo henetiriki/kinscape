@@ -1480,7 +1480,7 @@ test.describe('at 1440px', () => {
         page.locator('svg[role="img"]:not([aria-hidden])')
       ).toHaveCount(0);
       expect(await page.locator('body').ariaSnapshot(), file).not.toMatch(
-        /^\s*- img/m
+        /^[ \t]*- img/m
       );
     }
   });

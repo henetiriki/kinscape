@@ -9,7 +9,11 @@ const root = join(import.meta.dirname, '../../..');
 type Rule = { body: string; selector: string };
 
 const rulesOf = (css: string): Rule[] =>
-  [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  [
+    ...css
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .matchAll(/(?<![^{}])([^{}]+)\{([^{}]*)\}/g),
+  ]
     .flatMap(([, selectors, body]) =>
       selectors
         .split(',')

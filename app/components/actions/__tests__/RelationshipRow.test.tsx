@@ -76,7 +76,7 @@ describe('a relationship row', () => {
   it('shows no subtype and no date text for a spouse with no dates', () => {
     row();
     expect(screen.queryByText(/Biological|Adoptive|Step/)).toBeNull();
-    expect(screen.queryByText(/^m\.|div\./)).toBeNull();
+    expect(screen.queryByText(/(?:^m\.)|div\./)).toBeNull();
   });
 
   it('shows both marriage dates, or one', () => {

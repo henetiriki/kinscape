@@ -733,15 +733,29 @@ const tsxSizes = (file: string, text: string, tokens: DtcgTree): Size[] => {
   ];
 };
 
-const SPLIT_DECLARATIONS = /;(?![^(]*\))/;
-const RULE = /([^{}]+)\{([^{}]*)\}/g;
+/** `text` split at each `;` that no `)` follows before the next `(`, so a `;` in `url(…)` stays. */
+const splitDeclarations = (text: string): string[] => {
+  const cuts: number[] = [];
+  let next: string | undefined;
+
+  // From the end, so each `;` knows the next bracket after it.
+  for (let at = text.length - 1; at >= 0; at -= 1) {
+    if (text[at] === '(' || text[at] === ')') next = text[at];
+    if (text[at] === ';' && next !== ')') cuts.unshift(at);
+  }
+
+  return [-1, ...cuts].map((cut, index) =>
+    text.slice(cut + 1, cuts[index] ?? text.length)
+  );
+};
+const RULE = /(?<![^{}])([^{}]+)\{([^{}]*)\}/g;
 const AT_MEDIA = /@media([^{]*)\{/g;
-const FEATURE = /\(\s*([\w-]+)\s*:\s*([^)]*)\)/g;
+const FEATURE = /\(\s*([\w-]+)\s*:([^)]*)\)/g;
 
 /** The `property: value` pairs of a style, as CSS text or as an object of `h()`. */
 const pairsOf = (style: BoardStyle['style']): [string, string][] =>
   typeof style === 'string'
-    ? style.split(SPLIT_DECLARATIONS).flatMap(part => {
+    ? splitDeclarations(style).flatMap(part => {
         const at = part.indexOf(':');
 
         return at < 0

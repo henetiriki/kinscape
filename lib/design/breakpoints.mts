@@ -23,8 +23,11 @@ export const isQueryFile = (file: string): boolean =>
   !/(^|\/)tokens\.generated\.ts$/.test(file);
 
 /** A width or height media feature that holds a number, as `(max-width: 40rem)` or `(400px <= width)`. */
-const TYPED_FEATURE =
-  /\(\s*(?:min-|max-)?(?:width|height)\s*:[^)]*\d|\d[\w.]*\s*[<>]=?\s*(?:width|height)|(?:width|height)\s*[<>]=?\s*\d/;
+const TYPED_FEATURES = [
+  /\(\s*(?:min-|max-)?(?:width|height)\s*:[^)\d]*\d/,
+  /(?<!\d)\d[\w.]*\s*[<>]=?\s*(?:width|height)/,
+  /(?:width|height)\s*[<>]=?\s*\d/,
+];
 
 /** One message for each string or template literal in `text` with a hand-typed width or height in a media feature. */
 export const queryStringProblems = (file: string, text: string): string[] => {
@@ -37,7 +40,7 @@ export const queryStringProblems = (file: string, text: string): string[] => {
   );
   const problems: string[] = [];
   const check = (node: ts.Node, value: string) => {
-    if (TYPED_FEATURE.test(value)) {
+    if (TYPED_FEATURES.some(feature => feature.test(value))) {
       problems.push(
         `${file}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}: a media query string has a hand-typed width or height: use a query of the breakpoint group`
       );

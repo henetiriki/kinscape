@@ -1090,7 +1090,7 @@ describe('run', () => {
     audit({ ...ENV, GITHUB_RUN_ID: '777' });
 
     expect(calls('create')[0][1]).toMatch(
-      /\d+ more patterns are on the \[run page\]\(https:\/\/github\.com\/owner\/repo\/actions\/runs\/777\)\./
+      /(?<!\d)\d+ more patterns are on the \[run page\]\(https:\/\/github\.com\/owner\/repo\/actions\/runs\/777\)\./
     );
   });
 
@@ -1100,7 +1100,7 @@ describe('run', () => {
     audit({ ...ENV, GITHUB_RUN_ID: '7/../x' });
 
     for (const [, body] of calls('create')) {
-      expect(body).toMatch(/\d+ more patterns were left out\./);
+      expect(body).toMatch(/(?<!\d)\d+ more patterns were left out\./);
       expect(body).not.toContain('run page');
       expect(body).not.toContain('runs/7');
     }

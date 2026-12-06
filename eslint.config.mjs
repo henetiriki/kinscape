@@ -429,7 +429,7 @@ export default defineConfig([
   {
     // The recommended rules on each code file. The block omits the config's own settings: its React
     // version would replace the version that eslint-config-next detects for the react rules.
-    // eslint-suppressions.json holds the errors on main; #1353 fixes them.
+    // eslint-suppressions.json holds the errors of the files that #1359 fixes.
     files: ['**/*.{cjs,cts,js,jsx,mjs,mts,ts,tsx}'],
     plugins: sonarjs.configs.recommended.plugins,
     rules: sonarjs.configs.recommended.rules,

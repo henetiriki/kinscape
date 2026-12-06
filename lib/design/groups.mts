@@ -171,9 +171,18 @@ export const withoutVars = (value: string): string => {
 };
 
 const UNITLESS_BEFORE = /(?<![\w.])-?(?:\d*\.\d+|\d+)(?![\w.%])(?=\s*[*/])/g;
-const UNITLESS_AFTER = /(?<=[*/]\s*)(?:\d*\.\d+|\d+)(?![\w.%])/g;
+const UNITLESS_AFTER = /(?<=[*/])(\s*)(?:\d*\.\d+|\d+)(?![\w.%])/g;
 const ONE_BEFORE = /(?<![\w.])1(?:px|rem|em)(?=\s*\*)/g;
-const ONE_AFTER = /(?<=\*\s*)1(?:px|rem|em)(?![\w.%])/g;
+const ONE_AFTER = /(?<=\*)(\s*)1(?:px|rem|em)(?![\w.%])/g;
+// An `_AFTER` match starts with the space after the operator, which stays.
+const afterSpace = (match: string, space: string) =>
+  space + blank(match.slice(space.length));
+const PASS_FORMS = [
+  [UNITLESS_BEFORE, blank],
+  [UNITLESS_AFTER, afterSpace],
+  [ONE_BEFORE, blank],
+  [ONE_AFTER, afterSpace],
+] as const;
 
 /** Blanks the forms of a `calc()` or `round()` that hold no size: a unitless factor or divisor, a `1<unit>` beside a `*`, and the last argument of `round()`. */
 export const withoutPassForms = (value: string): string => {
@@ -192,13 +201,8 @@ export const withoutPassForms = (value: string): string => {
 
         inner = inner.slice(0, comma) + blank(inner.slice(comma));
       } else {
-        for (const pattern of [
-          UNITLESS_BEFORE,
-          UNITLESS_AFTER,
-          ONE_BEFORE,
-          ONE_AFTER,
-        ]) {
-          inner = inner.replaceAll(pattern, blank);
+        for (const [pattern, replace] of PASS_FORMS) {
+          inner = inner.replaceAll(pattern, replace);
         }
       }
 

@@ -174,7 +174,11 @@ export const typeStepProblems = (
  * A rule can list more than one selector, and a selector can add to its class (`.overline[data-x]`): each selector gives its first class.
  */
 export const uppercaseRoles = (css: string): string[] =>
-  [...uncommented(css).matchAll(/(?<selectors>[^{}]+)\{(?<body>[^{}]*)\}/g)]
+  [
+    ...uncommented(css).matchAll(
+      /(?<![^{}])(?<selectors>[^{}]+)\{(?<body>[^{}]*)\}/g
+    ),
+  ]
     .filter(({ groups }) => /text-transform\s*:\s*uppercase/.test(groups!.body))
     .flatMap(({ groups }) =>
       groups!.selectors

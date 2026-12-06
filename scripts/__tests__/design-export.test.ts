@@ -1178,7 +1178,7 @@ describe('inlinePseudoStyles and inlineStyles', () => {
     const css = ['foundation/Divider', 'overlays/Menu']
       .map(file =>
         readFileSync(`app/components/${file}.module.css`, 'utf8').replace(
-          /^\s*composes:.*$/gm,
+          /^[ \t]*composes:.*$/gm,
           ''
         )
       )

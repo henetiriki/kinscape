@@ -68,10 +68,26 @@ const MARKUP =
   /\s([\w:-]+)=(?:"([^"]*)"|'([^']*)')|<style[^>]*>([\s\S]*?)<\/style>/gi;
 /** The text between braces (and the end of a block). */
 const BRACE_RUNS = /([^{}]*)([{}]?)/g;
-const CSS_VALUE = /[a-z-]+\s*:([^;{}]*)/gi;
+const CSS_VALUE = /(?<![a-z-])[a-z-]+\s*:([^;{}]*)/gi;
 /** Attributes that hold text or a reference, never a colour. Any other is read, so one missing here can only fail the export. */
-const TEXT_ATTRIBUTE =
-  /^(?:aria-[\w-]+|data-[\w-]+|alt|class|content|for|href|id|label|lang|name|placeholder|role|title|type|value)$/;
+const TEXT_ATTRIBUTES = new Set([
+  'alt',
+  'class',
+  'content',
+  'for',
+  'href',
+  'id',
+  'label',
+  'lang',
+  'name',
+  'placeholder',
+  'role',
+  'title',
+  'type',
+  'value',
+]);
+const isTextAttribute = (name: string): boolean =>
+  /^(?:aria|data)-[\w-]+$/.test(name) || TEXT_ATTRIBUTES.has(name);
 
 const cssValues = (css: string): string[] =>
   [...css.matchAll(CSS_VALUE)].map(([, value]) => String(value));
@@ -96,23 +112,42 @@ const markupValues = (html: string): string[] =>
       return cssValues(value);
     }
 
-    return TEXT_ATTRIBUTE.test(String(name)) ? [] : [value];
+    return isTextAttribute(String(name)) ? [] : [value];
   });
+
+// The forms of an SVG paint after its `url(#…)`. Only a word fills group 1.
+const PAINTS = [
+  /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i,
+  /^rgba?\([^)]*\)$/i,
+  /^([\w-]+)?$/,
+];
 
 /**
  * Attributes the browser reads as a colour, the values the check can read in each, and the
  * words that add no colour. SVG attributes take CSS colours. The legacy HTML ones (and SVG
  * `color`, to be safe) make a colour of any other text, such as `none`, `rgb()` or 8-digit hex.
  */
-const COLOUR_ATTRIBUTES: [RegExp, RegExp, Set<string>][] = [
+const COLOUR_ATTRIBUTES: [
+  RegExp,
+  (value: string) => null | RegExpExecArray,
+  Set<string>,
+][] = [
   [
     /\s(?:fill|stroke|stop-color|flood-color|lighting-color)=(?:"([^"]*)"|'([^']*)')/gi,
-    /^\s*(?:url\(#[\w-]+\)\s*)?(?:#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})|rgba?\([^)]*\)|([\w-]+))?\s*$/i,
+    // An SVG paint: a hex colour, an `rgb()`, a word or nothing, with an optional `url(#…)` before it.
+    value => {
+      const paint = value.trim().replace(/^url\(#[\w-]+\)\s*/i, '');
+
+      return (
+        PAINTS.map(form => form.exec(paint)).find(match => match !== null) ??
+        null
+      );
+    },
     new Set(['currentcolor', 'inherit', 'none', 'transparent']),
   ],
   [
     /\s(?:alink|bgcolor|bordercolor|color|link|text|vlink)=(?:"([^"]*)"|'([^']*)')/gi,
-    /^\s*(?:#(?:[0-9a-f]{6}|[0-9a-f]{3})|([\w-]+))\s*$/i,
+    value => /^\s*(?:#(?:[0-9a-f]{6}|[0-9a-f]{3})|([\w-]+))\s*$/i.exec(value),
     new Set(['transparent']),
   ],
 ];
@@ -121,7 +156,7 @@ const unreadableColours = (html: string): string[] =>
   COLOUR_ATTRIBUTES.flatMap(([attribute, readable, plain]) =>
     [...html.matchAll(attribute)]
       .filter(([, double, single]) => {
-        const match = readable.exec(String(double ?? single));
+        const match = readable(String(double ?? single));
         const word = match?.[1]?.toLowerCase();
 
         return (
@@ -138,10 +173,10 @@ const unreadableColours = (html: string): string[] =>
  */
 const FUNCTION_CALL = /url\(#|(?<![\w-])([\w-]+)\(/gi;
 const RGB_FUNCTION = /rgba?\([^)]*\)/gi;
-const RGB_INTEGERS = /^rgba?\(\s*\d+[ ,]+\d+[ ,]+\d+[^)]*\)$/i;
+const RGB_INTEGERS = /^rgba?\(\s*\d+[ ,]+\d+[ ,]+\d+(?:[^\d)][^)]*)?\)$/i;
 
-const COLOUR =
-  /#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)[^)]*\)/gi;
+const HEX_COLOUR = /#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})\b/gi;
+const RGB_COLOUR = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[^\d)][^)]*)?\)/gi;
 
 export const readCanvasExport = (root: string): CanvasExport =>
   JSON.parse(readFileSync(join(root, EXPORT_FILE), 'utf8')) as CanvasExport;
@@ -219,16 +254,37 @@ export const finish = (
       file in links ? `href="${links[file]}"` : match
     );
 
-const colours = (text: string) =>
-  [...text.matchAll(COLOUR)].map(([match, hex, red, green, blue]) => {
-    const digits = hex?.length === 4 ? hex.slice(0, 3) : hex?.slice(0, 6);
-    const full = digits?.length === 3 ? digits.replace(/./g, '$&$&') : digits;
-    const rgb = full
-      ? [0, 2, 4].map(at => parseInt(full.slice(at, at + 2), 16))
-      : [red, green, blue].map(Number);
+/** The `r,g,b` of a 3, 4, 6 or 8 digit hex colour. */
+const hexRgb = (hex: string): string => {
+  const digits = hex.length === 4 ? hex.slice(0, 3) : hex.slice(0, 6);
+  const full = digits.length === 3 ? digits.replace(/./g, '$&$&') : digits;
 
-    return { rgb: rgb.join(','), text: match };
-  });
+  return [0, 2, 4].map(at => parseInt(full.slice(at, at + 2), 16)).join(',');
+};
+
+/**
+ * Each hex and `rgb()` colour of `text`, in order. A `#` inside an `rgb()` belongs to it, so the
+ * hex scan reads each `rgb()` as a run of `z`: it holds no `#`, and it ends a hex as `rgb` does.
+ */
+const colours = (text: string) =>
+  [
+    ...[...text.matchAll(RGB_COLOUR)].map(match => ({
+      at: match.index,
+      rgb: match.slice(1, 4).map(Number).join(','),
+      text: match[0],
+    })),
+    ...[
+      ...text
+        .replace(RGB_COLOUR, found => 'z'.repeat(found.length))
+        .matchAll(HEX_COLOUR),
+    ].map(match => ({
+      at: match.index,
+      rgb: hexRgb(match[1]),
+      text: match[0],
+    })),
+  ]
+    .sort((a, b) => a.at - b.at)
+    .map(({ rgb, text }) => ({ rgb, text }));
 
 /** Every colour in `design/kinscape.tokens.json`, as `r,g,b`. */
 export const tokenColours = (tokensJson: string): Set<string> =>
@@ -330,7 +386,7 @@ export const defineTemplateHelpers = (): void => {
   const whole = (text: string) =>
     /^\s*\{\{([^}]+)\}\}\s*$/.exec(text)?.[1] ?? null;
   const fill = (text: string, scope: Scope) =>
-    text.replace(/\{\{([^}]+)\}\}/g, (_match, path: string) => {
+    text.replace(/(?<!\{)\{\{([^}]+)\}\}/g, (_match, path: string) => {
       const value = read(scope, path);
 
       return value == null ? '' : String(value);
@@ -692,7 +748,7 @@ export const defineValueHelpers = (): void => {
     element = document.documentElement
   ) =>
     text.replace(
-      /var\((--[\w-]+)(?:,\s*((?:[^()]|\([^()]*\))*))?\)/g,
+      /var\((--[\w-]+)(?:,([^()]*(?:\([^()]*\)[^()]*)*))?\)/g,
       (_match, name: string, fallback: string | undefined) => {
         const value = getComputedStyle(element).getPropertyValue(name).trim();
 

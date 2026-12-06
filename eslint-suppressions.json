@@ -12,16 +12,6 @@
       "count": 1
     }
   },
-  "app/components/actions/__tests__/RelationshipRow.test.tsx": {
-    "sonarjs/anchor-precedence": {
-      "count": 1
-    }
-  },
-  "app/components/foundation/__tests__/PageHeader.test.tsx": {
-    "sonarjs/super-linear-regex": {
-      "count": 2
-    }
-  },
   "app/components/overlays/Popup.tsx": {
     "sonarjs/no-nested-template-literals": {
       "count": 1
@@ -29,16 +19,6 @@
   },
   "app/components/overlays/Sheet.tsx": {
     "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
-  "design/__tests__/sources-boards.test.ts": {
-    "sonarjs/super-linear-regex": {
-      "count": 2
-    }
-  },
-  "e2e/gallery-looks.spec.ts": {
-    "sonarjs/super-linear-regex": {
       "count": 1
     }
   },
@@ -62,39 +42,6 @@
       "count": 1
     }
   },
-  "lib/design/__tests__/cards.test.ts": {
-    "sonarjs/regex-complexity": {
-      "count": 1
-    }
-  },
-  "lib/design/__tests__/design.test.ts": {
-    "sonarjs/super-linear-regex": {
-      "count": 5
-    }
-  },
-  "lib/design/__tests__/heights.test.ts": {
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "lib/design/__tests__/nesting.test.ts": {
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "lib/design/__tests__/system.test.ts": {
-    "sonarjs/super-linear-regex": {
-      "count": 2
-    }
-  },
-  "lib/design/breakpoints.mts": {
-    "sonarjs/regex-complexity": {
-      "count": 1
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
   "lib/design/cards.mts": {
     "sonarjs/cognitive-complexity": {
       "count": 1
@@ -103,115 +50,6 @@
       "count": 4
     },
     "sonarjs/no-nested-template-literals": {
-      "count": 2
-    }
-  },
-  "lib/design/format.mts": {
-    "sonarjs/regex-complexity": {
-      "count": 1
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 3
-    }
-  },
-  "lib/design/groups.mts": {
-    "sonarjs/super-linear-regex": {
-      "count": 2
-    }
-  },
-  "lib/design/local.mts": {
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "lib/design/reasons.mts": {
-    "sonarjs/regex-complexity": {
-      "count": 1
-    }
-  },
-  "lib/design/sizes.mts": {
-    "sonarjs/super-linear-regex": {
-      "count": 3
-    }
-  },
-  "lib/design/step-rules.mts": {
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "lib/design/system.mts": {
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "scripts/__tests__/denial-audit.test.ts": {
-    "sonarjs/super-linear-regex": {
-      "count": 2
-    }
-  },
-  "scripts/__tests__/design-export.test.ts": {
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "scripts/__tests__/design-system.test.ts": {
-    "sonarjs/anchor-precedence": {
-      "count": 1
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "scripts/__tests__/load-agent-files.test.ts": {
-    "sonarjs/super-linear-regex": {
-      "count": 12
-    }
-  },
-  "scripts/__tests__/playwright-failures.test.ts": {
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "scripts/__tests__/providers.test.ts": {
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "scripts/__tests__/sparse-imports.test.ts": {
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "scripts/__tests__/vercel-imports.test.ts": {
-    "sonarjs/super-linear-regex": {
-      "count": 2
-    }
-  },
-  "scripts/design-export.mts": {
-    "sonarjs/regex-complexity": {
-      "count": 3
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 6
-    }
-  },
-  "scripts/doc-links.mts": {
-    "sonarjs/super-linear-regex": {
-      "count": 4
-    }
-  },
-  "scripts/gh-fetch.mts": {
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "scripts/plan-new.mts": {
-    "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "scripts/rule-copies.mts": {
-    "sonarjs/super-linear-regex": {
       "count": 2
     }
   }

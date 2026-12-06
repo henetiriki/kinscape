@@ -14,7 +14,7 @@ import type { Gh, GhFetchDeps } from '#ks/scripts/types.ts';
 
 const API = 'https://api.github.com';
 const JQ_LINES = '.[] | @json';
-const NEXT = /<([^>]+)>;\s*rel="next"/;
+const NEXT = /(?<!<)<([^>]+)>;\s*rel="next"/;
 const REMOTE =
   /^(?:https:\/\/github\.com\/|ssh:\/\/git@github\.com\/|git@github\.com:)([\w.-]+\/[\w.-]+?)(?:\.git)?$/;
 const UNSUPPORTED = 'gh: this call is not supported';

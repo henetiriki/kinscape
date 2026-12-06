@@ -14,7 +14,7 @@ import {
 } from '#ks/lib/design/reasons.mts';
 
 const LOCAL = /\/\*\s*local:(.*?)\*\//;
-const PROPERTY = /^\s*(--[\w-]+)\s*:\s*([^;]*?)\s*;/;
+const PROPERTY = /^\s*(--[\w-]+)\s*:([^;]*);/;
 
 /** Each `local:` comment on a custom property line, with any reason. */
 export const localValues = (css: string): LocalValue[] =>
@@ -29,7 +29,7 @@ export const localValues = (css: string): LocalValue[] =>
             line: index + 1,
             name: property[1],
             reason: reason.trim(),
-            value: property[2],
+            value: property[2].trim(),
           },
         ];
   });

@@ -17,7 +17,7 @@
       "dateChecked": "2026-10-19",
       "id": "natural-earth-coastline",
       "layer": "Coastline",
-      "licence": "Public domain",
+      "licence": "Public domain (throwaway)",
       "licenceLink": "https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md",
       "processing": "Natural Earth 10m v5.1.2. Clipped to southern Africa, simplified to 500 m, coordinates rounded to 4 decimals.",
       "title": "Natural Earth 10m coastline"

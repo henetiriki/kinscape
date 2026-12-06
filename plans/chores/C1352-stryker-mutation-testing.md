@@ -64,7 +64,7 @@ The file had 999 of 1000 words. The shortest `KINSCAPE_MUTATE` row gives 1014.
 | `package.json`                                    | Changed       | `@stryker-mutator/core` and `@stryker-mutator/vitest-runner` in `devDependencies`, exact versions; `"mutate": "stryker run"`                       |
 | `package-lock.json`                               | Changed       | The two packages and their dependencies                                                                                                            |
 | `stryker.config.mjs`                              | New           | The config of the Approach, with the header comment                                                                                                |
-| `__tests__/stryker-config.test.ts`                | New           | The three cases of the Approach                                                                                                                    |
+| `__tests__/stryker-config.test.ts`                | New           | The three cases of the Approach, the git-ignored list and `GIT_DIR`                                                                                |
 | `eslint.config.mjs`                               | Changed       | `globalIgnores`: `.stryker-tmp/**`, `reports/mutation/**`; `KINSCAPE_MUTATE` in `TEST_ONLY_VARIABLES`; `stryker.config.mjs` in the test-code block |
 | `scripts/__tests__/page-env-rules-config.test.ts` | Changed       | `stryker.config.mjs` in the `it.each` list of files that can read a Test-only variable                                                             |
 | `docs/infrastructure.md`                          | Changed       | The `KINSCAPE_MUTATE` row, after `KINSCAPE_TEST_DATABASE_URL`, marked "Test-only"                                                                  |
@@ -120,5 +120,7 @@ If D2 is A, the local session does each step. If D2 is B, the local session does
 ## Deviations
 
 - `stryker-config.test.ts` loads both configs in a Node child, not with `vi.resetModules`. In a jsdom test, Vite rewrites the `new URL('.', import.meta.url)` of `vitest.config.mts`. So `types/modules.d.ts` does not change.
-- `ignorePatterns` takes the git-ignored paths (`git ls-files --others --ignored --exclude-standard --directory`). Stryker reads no `.gitignore`, so it copied `.env.local`, `.idea/` and `.claude/worktrees/`, and the sandbox denied the `.idea/` copy.
+- `ignorePatterns` takes the git-ignored paths (`git ls-files --others --ignored --exclude-standard --directory`). Stryker reads no `.gitignore`, so it copied `.env.local`, `.idea/` and `.claude/worktrees/`, and the sandbox denied the `.idea/` copy. The list uses `-z`, and a backslash makes each glob character of a path literal.
+- The config sets `GIT_DIR` to the git dir of the repo and `GIT_OPTIONAL_LOCKS=0`. The Stryker copy has no `.git`, so a test that runs `git ls-files` found no file, and a run that selected `literals.test.ts` failed.
+- `mutate` ends with `!**/!(*.ts|*.tsx|*.js|*.mjs|*.mts)`, from the file types of the coverage `include`. A narrowed glob such as `server/db/**` selected `.sql` files, which Stryker cannot parse.
 - The exclude check counts the mutated files of the report's JSON, not each `__tests__` and `.test.` text. The report also names the test files that ran, so a text search finds 180.

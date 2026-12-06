@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const form = vi.hoisted(() => vi.fn());
@@ -93,7 +93,7 @@ const Probe = () => {
         {click && (
           <span data-testid='position'>{click.position.join(',')}</span>
         )}
-        {click?.popup({ x: 30, y: 40 })}
+        {click?.popup({ x: 30, y: 40 }, <p>Chain rows</p>)}
       </div>
       <button
         onClick={() => onEmptyClick?.({ latitude: -28.5, longitude: 25.5 })}
@@ -211,6 +211,23 @@ it('opens the click popup at the point of a click on empty map, and keeps the bu
     HTMLElement
   );
   expect(slot('panel').textContent).toBe('');
+});
+
+// MAP-07
+it('puts the chain that the shell gives into the chain slot of the click popup', () => {
+  render(<Probe />);
+  emptyClick();
+
+  const dialog = screen.getByRole('dialog', { name: 'Add a pin here' });
+
+  expect(within(dialog).getByText('Chain rows')).toBeInstanceOf(HTMLElement);
+  expect(
+    within(dialog)
+      .getByText('Chain rows')
+      .compareDocumentPosition(
+        within(dialog).getByText('The panel opens with this point filled in.')
+      ) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
 });
 
 // PIN-01

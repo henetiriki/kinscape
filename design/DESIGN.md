@@ -57,7 +57,6 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Pin popup, details did not load                   | [map-pin-popup-failed.jpg](map-pin-popup-failed.jpg)                         |
 | Pin popup, phone sheet                            | [map-pin-popup-phone.jpg](map-pin-popup-phone.jpg)                           |
 | Add a pin, the map with the button                | [map-add-pin.jpg](map-add-pin.jpg)                                           |
-| Add a pin, click popup                            | [pin-click-popup.jpg](pin-click-popup.jpg)                                   |
 | Add a pin, click popup with the chain             | [pin-click-chain.jpg](pin-click-chain.jpg)                                   |
 | Add a pin, click popup, no boundary known         | [pin-click-no-boundary.jpg](pin-click-no-boundary.jpg)                       |
 | Map, phone, tap on empty map with the chain       | [pin-click-chain-phone.jpg](pin-click-chain-phone.jpg)                       |
@@ -66,7 +65,6 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Pin popup with the chain, loading                 | [pin-popup-chain-loading.jpg](pin-popup-chain-loading.jpg)                   |
 | Pin popup with the chain, phone sheet             | [pin-popup-chain-phone.jpg](pin-popup-chain-phone.jpg)                       |
 | Add a pin, toast after a save                     | [pin-saved-toast.jpg](pin-saved-toast.jpg)                                   |
-| Draft: chain rows                                 | [draft-chain-rows.jpg](draft-chain-rows.jpg)                                 |
 | Add a pin, empty panel                            | [pin-form-empty.jpg](pin-form-empty.jpg)                                     |
 | Add a pin, panel filled after a click             | [pin-form.jpg](pin-form.jpg)                                                 |
 | Add a pin, field errors                           | [pin-form-errors.jpg](pin-form-errors.jpg)                                   |

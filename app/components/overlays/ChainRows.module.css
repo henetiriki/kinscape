@@ -1,0 +1,9 @@
+/* The names of the Polities at a point, `space-gap-xs` apart */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

@@ -89,7 +89,7 @@
 }
 
 /* In the date sheet the note sits at the foot of the sheet. */
-.foot {
+.note[data-place='foot'] {
   margin: auto 0 0;
 }
 

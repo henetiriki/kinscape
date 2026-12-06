@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { TestWindow } from '@ks/e2e/types';
 
 import { LARGE_TEXT } from '@ks/e2e/large-text';
+import { clickPopup, johannesburg } from '@ks/e2e/map-points';
 
 // Fills, not labels: label collision can hide a Polity's name at small viewports.
 const drawnPolities = async (page: Page) => {
@@ -107,6 +108,12 @@ test(
     await page.goto('/');
     await page.getByRole('radio', { name: 'Day' }).click();
     await expect.poll(() => drawnPolities(page)).toBe(11);
+
+    // MAP-07: the Click popup is open, so each redraw also moves its rows.
+    const city = await johannesburg(page);
+
+    await page.mouse.click(city.x, city.y);
+    await expect(clickPopup(page)).toContainText('Gauteng');
 
     const input = slider(page);
     const epoch = Date.UTC(1652, 0, 1);

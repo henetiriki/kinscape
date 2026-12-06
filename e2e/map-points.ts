@@ -4,6 +4,8 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
+import { JOHANNESBURG } from '@ks/lib/design/samples.mts';
+
 /** The click popup of a click on empty map. */
 export const clickPopup = (page: Page) =>
   page.getByRole('dialog', { name: 'Add a pin here' });
@@ -25,15 +27,6 @@ export const gapBelowPrecision = async (form: Locator, next: Locator) => {
 
   return Math.round(below.y - (box.y + box.height));
 };
-
-/** Resolves after two frames, so React has drawn what a click or a tap set off. */
-export const afterPaint = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<void>(resolve => {
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-      })
-  );
 
 /**
  * The wait for the first draw after a page load. The first draw of about 10,000 Pins in software
@@ -147,6 +140,24 @@ export const pinPoint = (page: Page, id: string) =>
 
     return { x: left + point.x, y: top + point.y };
   }, id);
+
+/**
+ * Centres the map on Johannesburg and gives the page point of the city. The jump is synchronous, so
+ * the point holds when the call returns. The test data has no Pin within 24 px of it.
+ */
+export const johannesburg = (page: Page) =>
+  // The callback runs in the browser, so the point goes in as its argument.
+  page.evaluate(({ latitude, longitude }) => {
+    const { kinscapeMap: map } = window as unknown as TestWindow;
+    const city: [number, number] = [longitude, latitude];
+
+    map.jumpTo({ center: city, zoom: 10 });
+
+    const { left, top } = map.getContainer().getBoundingClientRect();
+    const { x, y } = map.project(city);
+
+    return { x: left + x, y: top + y };
+  }, JOHANNESBURG);
 
 /**
  * A point on the empty map, at least `away` px from `from`. The map canvas is the top element there,

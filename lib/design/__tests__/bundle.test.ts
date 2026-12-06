@@ -79,6 +79,7 @@ describe('CONTROLS', () => {
       'PlacedPopup',
       'ClickPopup',
       'PlacedPinPopup',
+      'ChainRows',
       'BottomSheet',
       'Modal',
       'Dialog',

@@ -46,6 +46,7 @@ import { ColumnLayout } from '@ks/app/components/layout/ColumnLayout';
 import { MapLayout } from '@ks/app/components/layout/MapLayout';
 import { SignInLayout } from '@ks/app/components/layout/SignInLayout';
 import { BottomSheet } from '@ks/app/components/overlays/BottomSheet';
+import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { ClickPopup } from '@ks/app/components/overlays/ClickPopup';
 import { Dialog, DialogPanel } from '@ks/app/components/overlays/Dialog';
 import { Menu, MenuPanel } from '@ks/app/components/overlays/Menu';
@@ -191,6 +192,7 @@ export const COMPONENTS = {
   BottomSheet,
   Button,
   Callout,
+  ChainRows,
   Checkbox,
   CheckboxField,
   Chip,
@@ -1317,6 +1319,16 @@ export const CASES: [string, ReactElement][] = [
       y={PLACED_Y}
     />,
   ],
+  ...(
+    [
+      ['names', [{ name: 'Transvaal' }, { name: 'Gauteng' }]],
+      ['no boundary', []],
+      ['loading', 'loading'],
+    ] as const
+  ).map(([label, rows]): [string, ReactElement] => [
+    `ChainRows · ${label}`,
+    <ChainRows key={label} rows={rows} />,
+  ]),
   [
     'PlacedPinPopup · placed',
     <PlacedPinPopup

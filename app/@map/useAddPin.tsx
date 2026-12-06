@@ -74,8 +74,15 @@ const clickPopup = (
   open: (point: ClickPoint) => void,
   close: () => void
 ): ClickProp => ({
-  popup: ({ x, y }) => (
-    <ClickPopup onAdd={open} onClose={close} point={point} x={x} y={y} />
+  popup: ({ x, y }, chain) => (
+    <ClickPopup
+      chain={chain}
+      onAdd={open}
+      onClose={close}
+      point={point}
+      x={x}
+      y={y}
+    />
   ),
   position: [point.longitude, point.latitude],
 });

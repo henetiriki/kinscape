@@ -1,23 +1,17 @@
 import polylabel from 'polylabel';
 
+import type { PolityLookup } from '#ks/lib/domain/boundaries/lookup/types.ts';
 import type {
   BoundaryData,
   BoundaryVersion,
+  Day,
 } from '#ks/lib/domain/boundaries/types.ts';
+import type {
+  PolityCollection,
+  PolityFeature,
+} from '#ks/lib/domain/map/types.ts';
 
 import { overlaps } from '#ks/lib/domain/validity/validity.mts';
-
-type PolityCollection = {
-  features: PolityFeature[];
-  type: 'FeatureCollection';
-};
-
-type PolityFeature = {
-  geometry:
-    { coordinates: number[]; type: 'Point' } | BoundaryVersion['geometry'];
-  properties: Record<string, boolean | null | number | string>;
-  type: 'Feature';
-};
 
 /** A fraction of a degree, about 1 km. */
 const LABEL_PRECISION = 0.01;
@@ -82,4 +76,27 @@ export const polityCollection = (data: BoundaryData): PolityCollection => ({
     ),
   ],
   type: 'FeatureCollection',
+});
+
+/**
+ * The lookup that `politiesAt` reads, from the features of `polityCollection`. A label feature holds
+ * a name row clipped to one Boundary version, so the rows match those of the `BoundaryData`.
+ */
+export const lookupOf = ({ features }: PolityCollection): PolityLookup => ({
+  boundaries: features
+    .filter(({ properties }) => properties.kind === 'boundary')
+    .map(({ geometry, properties }) => ({
+      geometry: geometry as BoundaryVersion['geometry'],
+      polity: String(properties.polity),
+      validFrom: properties.validFrom as Day,
+      validTo: properties.validTo as Day | null,
+    })),
+  names: features
+    .filter(({ properties }) => properties.kind === 'label')
+    .map(({ properties }) => ({
+      name: String(properties.name),
+      polity: String(properties.polity),
+      validFrom: properties.validFrom as Day,
+      validTo: properties.validTo as Day | null,
+    })),
 });

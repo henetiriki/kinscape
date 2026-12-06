@@ -9,7 +9,7 @@ import { testLayer } from '@ks/features/map/__tests__/test-layer';
 import { polityLayer } from '@ks/features/map/layers/polities';
 
 const maplibre = vi.hoisted(() => {
-  const source = { setData: vi.fn() };
+  const source = { getData: vi.fn(), setData: vi.fn() };
   const map = {
     addControl: vi.fn(),
     addImage: vi.fn(),
@@ -133,6 +133,7 @@ describe('MapView', () => {
   beforeEach(() => {
     for (const fn of Object.values(maplibre.map)) fn.mockClear();
     maplibre.source.setData.mockClear();
+    maplibre.source.getData.mockReset();
     maplibre.Map.mockClear();
     maplibre.map.isStyleLoaded.mockReturnValue(true);
   });
@@ -1038,6 +1039,110 @@ describe('MapView', () => {
 
       expect(maplibre.source.setData).toHaveBeenCalledExactlyOnceWith(SECOND);
       unmount();
+    });
+  });
+
+  describe('lookup source', () => {
+    const DATA = { features: [], type: 'FeatureCollection' } as const;
+    const show = (onData = vi.fn(), onError = vi.fn()) => ({
+      onData,
+      onError,
+      ...render(
+        <MapView
+          layers={layers}
+          lookupSource={{ id: 'polities', onData, onError }}
+          mapDay={FIVE}
+          padding={padding}
+          visible={on}
+        />
+      ),
+    });
+    const fireError = (sourceId: string) => {
+      const [, handler] = maplibre.map.on.mock.calls.find(
+        ([name]) => name === 'error'
+      )!;
+
+      handler({ sourceId });
+    };
+
+    // MAP-07
+    it('gives the data of the source to onData once, with no request of its own', async () => {
+      maplibre.source.getData.mockResolvedValue(DATA);
+
+      const { onData, onError } = show();
+
+      await vi.waitFor(() => expect(onData).toHaveBeenCalledWith(DATA));
+      expect(onData).toHaveBeenCalledOnce();
+      expect(onError).not.toHaveBeenCalled();
+      expect(maplibre.map.getSource).toHaveBeenCalledWith('polities');
+      expect(maplibre.source.getData).toHaveBeenCalledOnce();
+    });
+
+    it('waits for the load while the style is not up', async () => {
+      maplibre.map.isStyleLoaded.mockReturnValue(false);
+      maplibre.source.getData.mockResolvedValue(DATA);
+
+      const { onData } = show();
+
+      expect(maplibre.source.getData).not.toHaveBeenCalled();
+
+      for (const [event, onLoad] of maplibre.map.once.mock.calls) {
+        if (event === 'load') onLoad();
+      }
+
+      await vi.waitFor(() => expect(onData).toHaveBeenCalledWith(DATA));
+    });
+
+    it('calls onError once when the source fails, and ignores another source', () => {
+      maplibre.map.isStyleLoaded.mockReturnValue(false);
+
+      const { onError } = show();
+
+      fireError('pins');
+      expect(onError).not.toHaveBeenCalled();
+
+      fireError('polities');
+      fireError('polities');
+      expect(onError).toHaveBeenCalledOnce();
+    });
+
+    it('calls onError when the source gives no data', async () => {
+      maplibre.source.getData.mockRejectedValue(new Error('no data'));
+
+      const { onData, onError } = show();
+
+      await vi.waitFor(() => expect(onError).toHaveBeenCalledOnce());
+      expect(onData).not.toHaveBeenCalled();
+    });
+
+    it('drops the answer of a map that is gone, and removes its listeners', async () => {
+      let answer: (data: typeof DATA) => void = () => {};
+
+      maplibre.source.getData.mockReturnValue(
+        new Promise<typeof DATA>(resolve => {
+          answer = resolve;
+        })
+      );
+
+      const { onData, unmount } = show();
+
+      unmount();
+      answer(DATA);
+      await Promise.resolve();
+
+      expect(onData).not.toHaveBeenCalled();
+      expect(maplibre.map.off).toHaveBeenCalledWith('error', expect.anything());
+    });
+
+    it('reads nothing and listens for no error without a lookup source', () => {
+      render(
+        <MapView layers={layers} mapDay={FIVE} padding={padding} visible={on} />
+      );
+
+      expect(maplibre.source.getData).not.toHaveBeenCalled();
+      expect(maplibre.map.on.mock.calls.map(([name]) => name)).not.toContain(
+        'error'
+      );
     });
   });
 

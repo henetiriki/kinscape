@@ -17,6 +17,7 @@
       [data-pseudo="1"]::-webkit-search-cancel-button{appearance: none; display: none;}
       [data-pseudo="1"]::-webkit-search-decoration{appearance: none; display: none;}
       [data-pseudo="2"]::before{content: ""; height: 44px; position: absolute; top: 24px; left: 24px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="3"]::before{content: ""; height: 44px; position: absolute; top: 19px; left: 19px; translate: -50% -50%; width: 44px;}
     </style>
   </head>
   <body>
@@ -403,16 +404,44 @@
               role="group"
               aria-label="Point on the map"
               style="display: flex; flex-direction: column; gap: 0.75rem;">
-              <div style="display: flex; flex-direction: column; gap: 0.25rem;">
-                <span
-                  class="_overline_v504w_76"
-                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
-                  Point on the map
-                </span>
-                <span
-                  class="_monoCaption_v504w_106"
-                  style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
-                  -28.738000, 24.764000
+              <div
+                style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem;">
+                <div
+                  style="display: flex; flex-direction: column; gap: 0.25rem; min-width: 0px;">
+                  <span
+                    class="_overline_v504w_76"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                    Point on the map
+                  </span>
+                  <span
+                    class="_monoCaption_v504w_106"
+                    style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    -28.738000, 24.764000
+                  </span>
+                </div>
+                <span style="flex: 0 0 auto; margin: -8px -8px 0px 0px;">
+                  <button
+                    aria-label="Close"
+                    class="_iconBtn_qncxk_1 _ring_17j5c_3 _hitArea_jlw0r_9"
+                    type="button"
+                    data-pseudo="3"
+                    style="background: rgb(255, 255, 255); border: 1px solid rgb(226, 229, 221); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; height: 40px; width: 40px; justify-content: center; align-items: center; padding: 0px; display: inline-flex; position: relative;">
+                    <svg
+                      aria-hidden="true"
+                      class="_icon_1fabt_2"
+                      data-icon="close"
+                      data-size="m"
+                      fill="none"
+                      role="img"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      style="height: 20px; width: 20px; flex: 0 0 auto;">
+                      <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                  </button>
                 </span>
               </div>
               <div style="display: flex; flex-direction: column; gap: 0.5rem;">

@@ -1,0 +1,52 @@
+'use client';
+
+import type { ReactNode } from 'react';
+
+import { useCallback, useMemo, useState } from 'react';
+
+import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
+import type { Day } from '@ks/lib/domain/boundaries/types.ts';
+import type { PolityCollection } from '@ks/lib/domain/map/types.ts';
+
+import { ChainRows } from '@ks/app/components/overlays/ChainRows';
+import { POLITIES_SOURCE } from '@ks/features/map/layers/polities';
+import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
+import { lookupOf } from '@ks/lib/domain/map/features.mts';
+
+type Point = { latitude: number; longitude: number };
+
+/** The lookup: still loading, failed to load, or the Boundary versions and names. */
+type State = 'failed' | 'loading' | PolityLookup;
+
+/**
+ * The chain rows of a point on the Map date (MAP-07). `lookupSource` goes to `MapView`, which gives
+ * `onData` the `polities` data once it loads. `chainAt` gives the rows for a point: the `LoadingBar`
+ * while the data loads, and no node if the load failed.
+ */
+export const useChain = (mapDay: Day) => {
+  const [state, setState] = useState<State>('loading');
+  const onData = useCallback(
+    // The `polities` source holds what `polityCollection` built, so its data has this shape.
+    (data: GeoJSON.GeoJSON) => setState(lookupOf(data as PolityCollection)),
+    []
+  );
+  const onError = useCallback(() => setState('failed'), []);
+  const lookupSource = useMemo(
+    () => ({ id: POLITIES_SOURCE, onData, onError }),
+    [onData, onError]
+  );
+
+  const chainAt = (point: Point): ReactNode => {
+    if (state === 'failed') return undefined;
+
+    return (
+      <ChainRows
+        rows={
+          state === 'loading' ? 'loading' : politiesAt(point, mapDay, state)
+        }
+      />
+    );
+  };
+
+  return { chainAt, lookupSource };
+};

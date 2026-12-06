@@ -25,6 +25,9 @@ const fillColour = [
   FALLBACK_FILL,
 ] as unknown as ExpressionSpecification;
 
+/** The id of the source that holds every Boundary version and label. The point lookup reads it. */
+export const POLITIES_SOURCE = 'polities';
+
 /** The "Polities" row: the fills, borders and labels the Map date filters. */
 export const polityLayer: Layer = {
   description: 'Fills, borders and names of the Polities on the Map date.',
@@ -42,7 +45,7 @@ export const polityLayer: Layer = {
       before: 'rivers',
       id: 'polity-fills',
       paint: { 'fill-color': fillColour },
-      source: 'polities',
+      source: POLITIES_SOURCE,
       type: 'fill',
     },
     {
@@ -51,7 +54,7 @@ export const polityLayer: Layer = {
         'line-color': map.border.colour,
         'line-width': map.border.width,
       },
-      source: 'polities',
+      source: POLITIES_SOURCE,
       type: 'line',
     },
     {
@@ -61,7 +64,7 @@ export const polityLayer: Layer = {
         'line-dasharray': [map.border['dash-on'], map.border['dash-off']],
         'line-width': map.border.width,
       },
-      source: 'polities',
+      source: POLITIES_SOURCE,
       type: 'line',
     },
     {
@@ -79,9 +82,11 @@ export const polityLayer: Layer = {
         'text-halo-color': map['label-halo'].colour,
         'text-halo-width': map['label-halo'].width,
       },
-      source: 'polities',
+      source: POLITIES_SOURCE,
       type: 'symbol',
     },
   ],
-  sources: { polities: { data: '/data/polities', type: 'geojson' } },
+  sources: {
+    [POLITIES_SOURCE]: { data: '/data/polities', type: 'geojson' },
+  },
 };

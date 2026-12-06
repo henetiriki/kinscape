@@ -130,7 +130,7 @@ class Component extends DCLogic {
     // Boundaries draws its rows 48 tall; Basemap and Pins pass 'm' for 44.
     const layerRows = (items, size) => items.map(item => ({ checked: item.on, description: item.sub, id: item.id, label: item.label, onChange: item.toggle, size }));
     const h = React.createElement;
-    const { chainRows, drawn, mount } = window.KinScapeBoard;
+    const { drawn, mount } = window.KinScapeBoard;
 
     const v = vals.v;
     const notice = v.emptyDate
@@ -144,7 +144,7 @@ class Component extends DCLogic {
             : undefined;
     // The Click popup at Kimberley, drawn by KinScape.ClickPopup, with one chain row on 14 June 1901 (D7, D9).
     const popup = !v.popup ? null : h('div', { style: { position: 'absolute', inset: 0 } }, h(K.ClickPopup, {
-      chain: mount(chainRows([{ name: 'Cape Colony' }])),
+      chain: h(K.ChainRows, { rows: [{ name: 'Cape Colony' }] }),
       onAdd: () => {},
       onClose: () => {},
       point: { latitude: -28.738, longitude: 24.764 },

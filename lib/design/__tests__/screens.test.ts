@@ -25,8 +25,8 @@ const SCREEN_ONLY: { blocker: string; folder: string }[] = [
   },
   {
     blocker:
-      'The board draws the map at 1901 with its search bar and the tabbed panel, which `/` does not.',
-    folder: 'pin-click-popup',
+      'The boards draw the map on 1950-01-01 with the search bar, the tabbed panel and Play, which `/` does not.',
+    folder: 'pin-click-chain',
   },
   {
     blocker:
@@ -73,7 +73,6 @@ const screenOnlyProblems = (
 
 /** Images in `design/` that `screens.json` has no entry for: draft boards, and screens that the app has not built. Remove a name when its slice adds the entry, or when a PR deletes its draft board. */
 const NO_ENTRY = [
-  'draft-chain-rows',
   'fuzzy-date-readings',
   'map-account-menu-phone-proposed',
   'map-account-menu-proposed',
@@ -101,9 +100,6 @@ const NO_ENTRY = [
   'map-sources-phone',
   'map-style',
   'map-style-phone',
-  'pin-click-chain',
-  'pin-click-chain-phone',
-  'pin-click-no-boundary',
   'pin-popup-chain',
   'pin-popup-chain-loading',
   'pin-popup-chain-phone',

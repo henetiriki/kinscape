@@ -75,3 +75,10 @@ The file has 272 of 275 words. The two new rows add about 16 words.
 
 - A Stryker upgrade or an upstream issue for Stryker.
 - A change to a direct dependency version.
+
+## Deviations
+
+- Big: the session did not run step 6 (`npm run mutate`), at the tech lead's request. No run proves that Stryker selects files with `minimatch` 11.
+- `npm install` and `npm update` kept the locked `minimatch` 10.2.6 and `qs` 6.15.1. The session deleted the two lock entries by hand. Then `npm install` used the root copies.
+- The session did not finish `npm run e2e`. The CI e2e job is the check.
+- The merged `eslint-plugin-*` row ([D1](#decisions)) is a docs edit that the Chore does not name.

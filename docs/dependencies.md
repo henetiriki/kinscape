@@ -26,15 +26,15 @@ One Dependabot PR moves `@playwright/test` and the image. Before the merge, run 
 
 Dependabot doesn't update these `package.json` `overrides`. Bump them by hand.
 
-| Package                  | Clears                                                             | Remove when                                                     |
-| ------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------- |
-| `better-sqlite3`         | `prebuild-install`                                                 | `mapshaper` moves to `better-sqlite3` 13                        |
-| `eslint-plugin-import`   | `eslint` 10 peer conflict                                          | It accepts `eslint` 10                                          |
-| `eslint-plugin-jsx-a11y` | `eslint` 10 peer conflict                                          | It accepts `eslint` 10                                          |
-| `eslint-plugin-react`    | `eslint` 10 peer conflict                                          | It accepts `eslint` 10                                          |
-| `geographiclib`          | `geographiclib`                                                    | `mproj` drops `geographiclib`                                   |
-| `glob`                   | `inflight`, `glob@7.2.3`, GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g | `fontnik` and `@bundled-es-modules/glob` accept `glob` ≥ 14.0.6 |
-| `react-dom-18`           | `react` 18 peer conflict                                           | The gallery and the boards no longer load React 18              |
+| Package                                                                 | Clears                                                             | Remove when                                                     |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `@stryker-mutator/core` › `minimatch`                                   | GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4                           | `@stryker-mutator/core` accepts `minimatch` ≥ 11.0.8            |
+| `better-sqlite3`                                                        | `prebuild-install`                                                 | `mapshaper` moves to `better-sqlite3` 13                        |
+| `eslint-plugin-import`, `eslint-plugin-jsx-a11y`, `eslint-plugin-react` | `eslint` 10 peer conflict                                          | Each accepts `eslint` 10                                        |
+| `geographiclib`                                                         | `geographiclib`                                                    | `mproj` drops `geographiclib`                                   |
+| `glob`                                                                  | `inflight`, `glob@7.2.3`, GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g | `fontnik` and `@bundled-es-modules/glob` accept `glob` ≥ 14.0.6 |
+| `react-dom-18`                                                          | `react` 18 peer conflict                                           | The gallery and the boards no longer load React 18              |
+| `typed-rest-client` › `qs`                                              | GHSA-q8mj-m7cp-5q26, GHSA-6pq8-jhm2-2vcw                           | `@stryker-mutator/core` accepts `typed-rest-client` 3           |
 
 ## The review plugin
 

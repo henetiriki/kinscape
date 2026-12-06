@@ -18,9 +18,12 @@ const git = args =>
   execFileSync('git', args, { encoding: 'utf8' });
 
 // Stryker runs the tests in a copy of the repo with no .git, so a test that runs `git ls-files`
-// finds no file there. GIT_DIR makes git in the copy read the index of the repo. With
-// GIT_OPTIONAL_LOCKS=0, a `git status` in a test does not write that index.
-process.env.GIT_DIR = git(['rev-parse', '--absolute-git-dir']).trim();
+// finds no file there. The build command writes a .git file into the copy, so git in the copy
+// reads the index of the repo. GIT_DIR would do the same, but a test that makes its own git repo
+// would then write to the repo. With GIT_OPTIONAL_LOCKS=0, a `git status` in a test does not
+// write that index.
+const gitFile = `gitdir: ${git(['rev-parse', '--absolute-git-dir']).trim()}\n`;
+
 process.env.GIT_OPTIONAL_LOCKS = '0';
 
 // Stryker copies the repo to .stryker-tmp/ and reads no .gitignore. A git-ignored path holds no
@@ -50,7 +53,12 @@ const narrowed = (process.env.KINSCAPE_MUTATE ?? '')
   .map(glob => glob.trim())
   .filter(glob => glob !== '');
 
+const gitFileText = JSON.stringify(gitFile).replaceAll(' ', '\\u0020');
+
 const config = {
+  // Stryker splits the command at each space and runs it with no shell, so the JavaScript has no
+  // space, and the text writes each space as \u0020.
+  buildCommand: `node -e require('node:fs').writeFileSync('.git',${gitFileText})`,
   ignorePatterns: gitIgnored,
   mutate: [
     ...(narrowed.length > 0 ? narrowed : include),

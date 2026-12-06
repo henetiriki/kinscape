@@ -21,12 +21,17 @@ console.log(JSON.stringify({ ...stryker, exclude: coverage.exclude, gitDir: proc
 
 const TYPES = '!**/!(*.ts|*.tsx|*.js|*.mjs|*.mts)';
 
+const git = (cwd: string, ...args: string[]): string =>
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- git comes from the PATH of the developer or the CI runner, as in scripts/__tests__/tracked.ts
+  execFileSync('git', args, { cwd, encoding: 'utf8' });
+
 const load = (
   value: string | undefined,
   cwd = process.cwd()
 ): {
+  buildCommand: string;
   exclude: string[];
-  gitDir: string;
+  gitDir?: string;
   ignorePatterns: string[];
   include: string[];
   mutate: string[];
@@ -77,14 +82,18 @@ describe('stryker.config.mjs', () => {
   describe('in a git repo', () => {
     let repo: string;
 
+    let sandbox: string;
+
     beforeEach(() => {
-      repo = realpathSync(mkdtempSync(join(tmpdir(), 'stryker-config-')));
-      // eslint-disable-next-line sonarjs/no-os-command-from-path -- git comes from the PATH of the developer or the CI runner, as in scripts/__tests__/tracked.ts
-      execFileSync('git', ['init', '--quiet'], { cwd: repo });
+      // The space checks that the build command keeps a space of the path.
+      repo = realpathSync(mkdtempSync(join(tmpdir(), 'stryker config-')));
+      sandbox = realpathSync(mkdtempSync(join(tmpdir(), 'stryker-sandbox-')));
+      git(repo, 'init', '--quiet');
     });
 
     afterEach(() => {
       rmSync(repo, { force: true, recursive: true });
+      rmSync(sandbox, { force: true, recursive: true });
     });
 
     it('copies no git-ignored path to the Stryker sandbox, and makes each glob character literal', () => {
@@ -108,8 +117,18 @@ describe('stryker.config.mjs', () => {
       ]);
     });
 
-    it('points git in the Stryker sandbox at the git dir of the repo', () => {
-      expect(load(undefined, repo).gitDir).toBe(join(repo, '.git'));
+    it('points git in the Stryker sandbox at the repo, and sets no GIT_DIR for a test that makes its own repo', () => {
+      writeFileSync(join(repo, 'kept.ts'), '');
+      git(repo, 'add', 'kept.ts');
+
+      const { buildCommand, gitDir } = load(undefined, repo);
+      // Stryker splits the command at each space and runs it with no shell.
+      const [command, ...args] = buildCommand.split(' ');
+
+      expect(command).toBe('node');
+      execFileSync(process.execPath, args, { cwd: sandbox });
+      expect(git(sandbox, 'ls-files')).toBe('kept.ts\n');
+      expect(gitDir).toBeUndefined();
     });
   });
 });

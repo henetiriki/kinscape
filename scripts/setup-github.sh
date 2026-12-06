@@ -72,10 +72,10 @@ done <<'EOF'
 M0 Foundations|Repo, CLAUDE.md, stack scaffold, CI, blank map deployed
 M1 Time-aware map|Boundary model and date control with three easy epochs
 M2 People and pins|People, relationships, pins, persistence and sign-in
-M3 Jurisdiction and exploring|Jurisdiction lookup, filters, search, backups
+M3 Jurisdiction and exploring|Jurisdiction lookup, filters, search
 M4 Pre-Union boundaries|Polity layer 1652-1910 and first district layers
 M5 Apartheid-era homelands and richer views|Homeland layers, epochs, playback, trails, sources
-M6 Hardening|Remaining Should/Could items, accessibility, offline
+M6 Hardening|Remaining Should/Could items, accessibility, offline, daily backup
 EOF
 
 echo "== Autolinks"

@@ -73,6 +73,7 @@ const screenOnlyProblems = (
 
 /** Images in `design/` that `screens.json` has no entry for: draft boards, and screens that the app has not built. Remove a name when its slice adds the entry, or when a PR deletes its draft board. */
 const NO_ENTRY = [
+  'draft-chain-rows',
   'fuzzy-date-readings',
   'map-account-menu-phone-proposed',
   'map-account-menu-proposed',
@@ -100,6 +101,14 @@ const NO_ENTRY = [
   'map-sources-phone',
   'map-style',
   'map-style-phone',
+  'pin-click-chain',
+  'pin-click-chain-phone',
+  'pin-click-no-boundary',
+  'pin-popup-chain',
+  'pin-popup-chain-loading',
+  'pin-popup-chain-phone',
+  'pin-popup-chain-range',
+  'pin-saved-toast',
   'relationship-messages',
   'sign-in-desktop-proposed',
   'sign-in-phone-error-proposed',

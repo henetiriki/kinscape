@@ -32,6 +32,18 @@ Database variables (NFR-03, NFR-09). All are Sensitive; the values are in Vercel
 | `KINSCAPE_TEST_DATABASE_URL`        | Set by the same script in the CI `test` job; never set in Vercel                                                                             | Test-only: the contract suites also run on it. Only `vitest.config.mts` reads it                                                                                                                                                                                                                                                                                      |
 | `KINSCAPE_MUTATE`                   | Comma-separated globs; local runs only                                                                                                       | Test-only: `npm run mutate` mutates only the matching files                                                                                                                                                                                                                                                                                                           |
 
+## Local container
+
+`scripts/ci-container.sh <npm script>` runs `e2e` or a `design:*` command in the CI Playwright image. It needs Docker Desktop.
+
+A Claude Code session reaches Docker only if you exclude the launcher from its sandbox. Add this to your user settings or to `.claude/settings.local.json` (git-ignored). Never add it to the checked-in `.claude/settings.json`: a PR branch could change that file and run code outside the sandbox.
+
+```json
+{ "sandbox": { "excludedCommands": ["scripts/ci-container.sh *"] } }
+```
+
+On an Apple Silicon Mac, `e2e`, `design:export` and `design:gallery` give the result of CI. `design:shots` rewrites JPGs that CI keeps, and `design:check` fails `large-text` tests that CI passes. Leave those two to CI.
+
 ## Supabase
 
 Supabase has no settings-as-code here: the tech lead sets these by hand in the Supabase dashboard, and nothing checks for drift.

@@ -48,4 +48,4 @@ Before you report done, run the checks that the table gives your run. Paste the 
 | Refine, or a run that changes no file | None                                                                                                                                                    |
 | Any other run                         | All of Commands                                                                                                                                         |
 
-In a local session, if `npm run e2e` cannot start the browser, say so under Evidence. Name the CI e2e job as the check.
+In a local session, run `e2e`, `design:export` and `design:gallery` with `scripts/ci-container.sh` ([setup](../../../docs/infrastructure.md#local-container)). Leave `design:shots` and `design:check` to CI. If Docker is not available, say so under Evidence. Name the CI job as the check.

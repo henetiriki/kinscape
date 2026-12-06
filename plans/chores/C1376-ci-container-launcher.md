@@ -86,14 +86,18 @@ Two tests carry `@perf` (`e2e/date-dock.spec.ts`, `e2e/pins.spec.ts`). They allo
 
 ## Files that change
 
-| File                                         | New / changed | What                                                                                                                           |
-| -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `scripts/ci-container.sh`                    | New           | The launcher                                                                                                                   |
-| `scripts/__tests__/ci-container.test.ts`     | New           | Runs a copy of the launcher in a temp tree with fake `docker` and fake `ci-postgres.sh`, through `runScript`                   |
-| `scripts/__tests__/playwright-image.test.ts` | Changed       | Adds: the launcher reads the `FROM` line                                                                                       |
-| `design/CANVAS.md`                           | Changed       | The "proof" paragraph of step 7: name the launcher; the workflow stays the proof                                               |
-| `.github/workflows/design-agent-shots.yml`   | Changed       | Hand-back. The header comment: replace "Nobody exports or renders … locally" with the launcher and "the workflow is the proof" |
-| `docs/infrastructure.md`                     | Changed       | Rows `E2E_SPLIT`, `KINSCAPE_MEMORY_SIGN_IN`, `KINSCAPE_DATABASE_CA_FILE`: add the launcher `e2e`                               |
+| File                                         | New / changed | What                                                                                                                                                                |
+| -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/ci-container.sh`                    | New           | The launcher                                                                                                                                                        |
+| `scripts/__tests__/ci-container.test.ts`     | New           | Runs a copy of the launcher in a temp tree with fake `docker` and fake `ci-postgres.sh`, through `runScript`                                                        |
+| `scripts/__tests__/playwright-image.test.ts` | Changed       | Adds: the launcher reads the `FROM` line                                                                                                                            |
+| `design/CANVAS.md`                           | Changed       | The "proof" paragraph of step 7: name the launcher; the workflow stays the proof                                                                                    |
+| `.github/workflows/design-agent-shots.yml`   | Changed       | Hand-back. The header comment: replace "Nobody exports or renders … locally" with the launcher and "the workflow is the proof"                                      |
+| `docs/infrastructure.md`                     | Changed       | Rows `E2E_SPLIT`, `KINSCAPE_MEMORY_SIGN_IN`, `KINSCAPE_DATABASE_CA_FILE`: add the launcher `e2e`. New section _Local container_: the sandbox setting and the limits |
+| `AGENTS.md`                                  | Changed       | Hand-back. _Commands_: one line for the launcher                                                                                                                    |
+| `.claude/rules/topics/tests.md`              | Changed       | Hand-back. _Checks per run_: use the launcher for `e2e`, `design:export` and `design:gallery`. Leave `design:shots` and `design:check` to CI                        |
+| `scripts/word-count.mts`                     | Changed       | Raises the budget of `docs/infrastructure.md` from 1060 to 1160 words                                                                                               |
+| `scripts/__tests__/word-count.test.ts`       | Changed       | The same budget                                                                                                                                                     |
 
 The test copies the launcher, so it never runs the real `scripts/ci-postgres.sh`. That script deletes `/tmp/ci-postgres`, which the CI `test` job uses while `npm test` runs.
 
@@ -102,7 +106,7 @@ The test copies the launcher, so it never runs the real `scripts/ci-postgres.sh`
 1. Write `ci-container.test.ts`. See it fail on the missing launcher's behaviour.
 2. Write `scripts/ci-container.sh`. Make the tests pass.
 3. Add the test to `playwright-image.test.ts`.
-4. Edit `design/CANVAS.md` and `docs/infrastructure.md`.
+4. Edit `design/CANVAS.md`, `docs/infrastructure.md`, `AGENTS.md` and `tests.md`. Raise the budget in `word-count.mts` and its test.
 5. Leave the `design-agent-shots.yml` row for the tech lead (hand-back rule). The CI build adds `hand-back`.
 6. The tech lead runs the done checks on an Apple Silicon Mac in a terminal: the CI sandbox cannot reach Docker.
 

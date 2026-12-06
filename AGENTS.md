@@ -34,6 +34,7 @@ Node 24 (`.nvmrc`).
 - Setup: `npm ci`.
 - Run: `npm run dev` and `npm run build`. Both need [`KINSCAPE_MEMORY_ADAPTERS=1`](docs/infrastructure.md#vercel) outside Vercel.
 - Fix: `npm run format` fixes formatting.
+- Local container: `scripts/ci-container.sh <npm script>` runs `e2e` and the `design:*` commands in the CI image ([setup and limits](docs/infrastructure.md#local-container)).
 - Checks:
   - `npm run lint`
   - `npm run lint:knip`

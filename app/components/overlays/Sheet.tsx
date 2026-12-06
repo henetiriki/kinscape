@@ -32,6 +32,14 @@ type SheetPanelArgs = SheetHead & {
   titleId: string;
 };
 
+const headKind = (tabs: unknown, subtitle: unknown) => {
+  if (tabs) {
+    return 'tabs';
+  }
+
+  return subtitle ? 'subtitle' : 'title';
+};
+
 /** The handle, one of three heads (title, title and subtitle, or tabs) and the content. A Sheet puts it on a dialog. */
 export const SheetPanel = ({
   children,
@@ -41,9 +49,7 @@ export const SheetPanel = ({
   title,
   titleId,
 }: SheetPanelArgs) => (
-  <div
-    className={styles.content}
-    data-head={tabs ? 'tabs' : subtitle ? 'subtitle' : 'title'}>
+  <div className={styles.content} data-head={headKind(tabs, subtitle)}>
     <span aria-hidden='true' className={styles.handle} />
     <div className={styles.head}>
       {tabs ? (

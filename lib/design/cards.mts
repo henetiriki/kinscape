@@ -300,23 +300,24 @@ export const checkReadme = (name: string, text: string): void => {
 /** Throws if the preview breaks a rule of the Design System type: 256 KB, line 1, and nothing linked. */
 export const checkPreview = (name: string, html: string): void => {
   const [, group, height, width] = LINE_ONE.exec(html.split('\n')[0]) ?? [];
-  const problem =
-    Buffer.byteLength(html) > 256 * KB
-      ? 'is over 256 KB'
-      : !GROUPS.includes(group)
-        ? 'does not start with a card comment naming one of the groups'
-        : Number(height) < 40 || Number(height) > 4000
-          ? 'has a height outside 40 to 4000'
-          : width !== undefined &&
-              !(
-                /^\d+$/.test(width) &&
-                Number(width) >= 320 &&
-                Number(width) <= 1920
-              )
-            ? 'has a width that is not a whole number from 320 to 1920'
-            : BANNED.test(html) || SCRIPT_SRC.test(html)
-              ? 'links or embeds something'
-              : undefined;
+  const widthFits =
+    width === undefined ||
+    (/^\d+$/.test(width) && Number(width) >= 320 && Number(width) <= 1920);
+  // Each rule gives its problem text, or undefined; the first problem wins.
+  const rules: [boolean, string][] = [
+    [Buffer.byteLength(html) > 256 * KB, 'is over 256 KB'],
+    [
+      !GROUPS.includes(group),
+      'does not start with a card comment naming one of the groups',
+    ],
+    [
+      Number(height) < 40 || Number(height) > 4000,
+      'has a height outside 40 to 4000',
+    ],
+    [!widthFits, 'has a width that is not a whole number from 320 to 1920'],
+    [BANNED.test(html) || SCRIPT_SRC.test(html), 'links or embeds something'],
+  ];
+  const problem = rules.find(([broken]) => broken)?.[1];
 
   if (problem !== undefined) {
     throw new Error(`${name} preview.html ${problem}`);

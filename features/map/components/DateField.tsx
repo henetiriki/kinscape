@@ -62,6 +62,14 @@ type GoTo = (to: Day, wanted: Precision) => void;
 
 type Notice = { text: string; tone: Extract<Tone, 'info' | 'warning'> };
 
+const fieldMark = (problem: null | Problem, notice?: Notice) => {
+  if (problem) {
+    return 'error';
+  }
+
+  return notice?.tone === 'warning' ? 'warning' : undefined;
+};
+
 const DateInput = ({
   above,
   fill,
@@ -81,9 +89,7 @@ const DateInput = ({
       date={fill ? 'fill' : true}
       hideLabel
       label='Date shown'
-      mark={
-        t.problem ? 'error' : notice?.tone === 'warning' ? 'warning' : undefined
-      }
+      mark={fieldMark(t.problem, notice)}
       onBlur={t.commit}
       onChange={event => t.setText(event.target.value)}
       onKeyDown={t.onKeyDown}

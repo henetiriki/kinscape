@@ -43,22 +43,30 @@ export const TextLink = ({
   /** `small` is 13 / 20, for dense surfaces such as the Sources dialog. */
   size?: 'small';
   state?: ControlState;
-} & Omit<ComponentProps<'a'>, 'className' | 'onClick'>) =>
-  disabled ? (
-    <span aria-disabled='true' className={styles.textLink} data-size={size}>
-      {children}
-    </span>
-  ) : href === undefined && onClick ? (
-    <button
-      {...buttonAttributes(rest)}
-      className={`${styles.textLink} ${styles.button}`}
-      data-size={size}
-      data-state={state}
-      onClick={onClick}
-      type='button'>
-      {children}
-    </button>
-  ) : (
+} & Omit<ComponentProps<'a'>, 'className' | 'onClick'>) => {
+  if (disabled) {
+    return (
+      <span aria-disabled='true' className={styles.textLink} data-size={size}>
+        {children}
+      </span>
+    );
+  }
+
+  if (href === undefined && onClick) {
+    return (
+      <button
+        {...buttonAttributes(rest)}
+        className={`${styles.textLink} ${styles.button}`}
+        data-size={size}
+        data-state={state}
+        onClick={onClick}
+        type='button'>
+        {children}
+      </button>
+    );
+  }
+
+  return (
     <KitLink
       className={`${styles.textLink} ${styles.anchor}`}
       data-size={size}
@@ -69,3 +77,4 @@ export const TextLink = ({
       <span>{children}</span>
     </KitLink>
   );
+};

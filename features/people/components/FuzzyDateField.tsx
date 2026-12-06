@@ -83,29 +83,46 @@ const Slot = ({
   id: string;
   text: string;
 }) => {
-  const parsed = parseFuzzyDate(text);
-
   return (
     <div aria-live='polite' data-testid='message-slot' id={id}>
-      {error ? (
-        <Text as='p' key={checks} role='alert' tone='error' variant='small'>
-          {error}
-        </Text>
-      ) : parsed.ok ? (
-        <Text as='p' variant='small'>
-          Reads as{' '}
-          <strong className={styles.reading}>
-            {readFuzzyDate(parsed.value)}
-          </strong>
-        </Text>
-      ) : (
-        helper && (
-          <Text as='p' variant='small'>
-            {helper}
-          </Text>
-        )
-      )}
+      <SlotMessage checks={checks} error={error} helper={helper} text={text} />
     </div>
+  );
+};
+
+const SlotMessage = ({
+  checks,
+  error,
+  helper,
+  text,
+}: Omit<Parameters<typeof Slot>[0], 'id'>) => {
+  if (error) {
+    return (
+      <Text as='p' key={checks} role='alert' tone='error' variant='small'>
+        {error}
+      </Text>
+    );
+  }
+
+  const parsed = parseFuzzyDate(text);
+
+  if (parsed.ok) {
+    return (
+      <Text as='p' variant='small'>
+        Reads as{' '}
+        <strong className={styles.reading}>
+          {readFuzzyDate(parsed.value)}
+        </strong>
+      </Text>
+    );
+  }
+
+  return (
+    helper && (
+      <Text as='p' variant='small'>
+        {helper}
+      </Text>
+    )
   );
 };
 

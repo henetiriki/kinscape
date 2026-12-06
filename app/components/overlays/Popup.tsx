@@ -18,10 +18,11 @@ import styles from '@ks/app/components/overlays/Popup.module.css';
 /** What Copy chain copies: a line per level, smallest first, as `Colony: Cape Colony (Was … until 1880)`. */
 export const chainText = (chain: ChainLevel[]) =>
   chain
-    .map(
-      ({ detail, level, name }) =>
-        `${level}: ${name}${detail ? ` (${detail})` : ''}`
-    )
+    .map(({ detail, level, name }) => {
+      const suffix = detail ? ` (${detail})` : '';
+
+      return `${level}: ${name}${suffix}`;
+    })
     .join('\n');
 
 type PopupArgs = {

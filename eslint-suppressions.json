@@ -7,48 +7,7 @@
       "count": 1
     }
   },
-  "app/components/actions/TextLink.tsx": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
-  "app/components/overlays/Popup.tsx": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
-    }
-  },
-  "app/components/overlays/Sheet.tsx": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
-  "features/map/components/DateField.tsx": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
-  "features/map/components/SourcesDialog.tsx": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
-    }
-  },
-  "features/people/components/FuzzyDateField.tsx": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
-  "features/people/components/PersonField.tsx": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
   "lib/design/cards.mts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    },
-    "sonarjs/no-nested-conditional": {
-      "count": 4
-    },
     "sonarjs/no-nested-template-literals": {
       "count": 2
     }

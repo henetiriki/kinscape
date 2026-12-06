@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# Runs a design command or the e2e tests in the CI Playwright image on a local machine.
+#
+# Usage: scripts/ci-container.sh design:export|design:shots|design:gallery|design:check|e2e [args]
+#   Each extra argument goes to the npm script after `--`: design:gallery --update-snapshots.
+#   A design command runs on linux/amd64, as the CI runner does. e2e runs on the platform of the host.
+#   e2e starts the Postgres of scripts/ci-postgres.sh and removes it when the launcher ends.
+#
+# CI is still the proof: the workflows decide what passes. The sandbox of a Claude session has no Docker.
+set -euo pipefail
+
+IMAGE="$(sed -n 's/^FROM //p' "$(dirname "$0")/../docker/playwright/Dockerfile")"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# The path of the CI checkout: each path that a command writes is then the same as in CI.
+WORK=/__w/kinscape/kinscape
+POSTGRES=ks-ci-postgres
+CERTS=/tmp/ci-postgres
+
+script="${1:-}"
+
+case "$script" in
+  design:export | design:shots | design:gallery | design:check | e2e) shift ;;
+  *)
+    echo "Usage: $0 design:export|design:shots|design:gallery|design:check|e2e [args]" >&2
+    exit 1
+    ;;
+esac
+
+# Every step below needs the daemon, and the error of `docker run` without it is hard to read.
+if ! docker info >/dev/null 2>&1; then
+  echo 'Docker is not running. Start Docker Desktop, then run this again.' >&2
+  exit 1
+fi
+
+# Two runs would share the volumes, and two e2e runs would share Postgres and its port. The lock is
+# a symlink to the PID of the launcher. One `ln -s` makes it and holds the PID, so no launcher reads
+# an empty PID. A lock that names a PID which is gone is a leftover of a run that was killed.
+LOCK="${TMPDIR:-/tmp}/ks-ci-container.lock"
+active="Another run of the launcher is active. Wait for it, or remove $LOCK."
+
+if ! ln -s "$$" "$LOCK" 2>/dev/null; then
+  holder="$(readlink "$LOCK" 2>/dev/null || true)"
+
+  if kill -0 "$holder" 2>/dev/null; then
+    echo "$active (PID $holder)" >&2
+    exit 1
+  fi
+
+  rm -f "$LOCK"
+  ln -s "$$" "$LOCK" 2>/dev/null || {
+    echo "$active" >&2
+    exit 1
+  }
+fi
+
+# The trap also runs after a failed start or a failed test.
+cleanup() {
+  rm -f "$LOCK"
+
+  if [[ "$script" == e2e ]]; then
+    docker rm --force "$POSTGRES" >/dev/null 2>&1 || true
+  fi
+}
+trap cleanup EXIT INT TERM
+
+case "$(uname -m)" in
+  aarch64 | arm64) host=arm64 ;;
+  *) host=amd64 ;;
+esac
+
+# Only e2e compares no pixels, so only e2e leaves the amd64 platform of the design commands.
+if [[ "$script" == e2e ]]; then
+  arch="$host"
+else
+  arch=amd64
+fi
+
+# node_modules holds native binaries, so each platform has its own volumes.
+modules="ks-ci-node-modules-$arch"
+next="ks-ci-next-$arch"
+node="ks-ci-node-$arch"
+cache=ks-ci-npm-cache
+
+# Docker makes a new volume as root, and npm ci runs as user 1001. The platform is the one of the
+# main run: a digest holds one platform at a time, so another platform would pull the image twice.
+docker run --rm --user 0 --platform "linux/$arch" \
+  --volume "$modules:/v/modules" --volume "$next:/v/next" \
+  --volume "$node:/v/node" --volume "$cache:/v/cache" \
+  --entrypoint chown "$IMAGE" 1001:1001 /v/modules /v/next /v/node /v/cache
+
+flags=(
+  # --init makes an init process PID 1, so Ctrl-C reaches npm, next and Playwright too.
+  --rm --init --user 1001 --platform "linux/$arch"
+  --volume "$ROOT:$WORK" --workdir "$WORK"
+  --volume "$modules:$WORK/node_modules" --volume "$next:$WORK/.next"
+  --volume "$node:/opt/ks-node" --volume "$cache:/tmp/npm-cache"
+  --env npm_config_cache=/tmp/npm-cache --env HOME=/tmp/home
+  # Playwright then takes the CI limits and starts its own servers.
+  --env CI=1
+)
+
+# Next.js and db:migrate read these files, and CI has none.
+for file in "$ROOT"/.env "$ROOT"/.env*.local; do
+  if [[ -f "$file" ]]; then
+    flags+=(--volume "/dev/null:$WORK/$(basename "$file"):ro")
+  fi
+done
+
+if [[ "$script" == e2e ]]; then
+  # The certificate names localhost, so the container shares the network of Postgres. In a shell
+  # that has GITHUB_ENV, ci-postgres.sh writes its variables there and prints none.
+  vars="$(env -u GITHUB_ENV "$(dirname "$0")/ci-postgres.sh" e2e)"
+
+  while IFS= read -r line; do
+    flags+=(--env "$line")
+  done <<<"$vars"
+
+  flags+=(
+    --network "container:$POSTGRES" --volume "$CERTS:$CERTS:ro"
+    --env E2E_SPLIT=1 --env KINSCAPE_MEMORY_SIGN_IN=1
+  )
+fi
+
+# Keep the status: the trap removes the lock and Postgres, and the launcher exits with the status of
+# the container. The repo is mounted, so the container has the steps in scripts/ci-container-inside.sh.
+status=0
+docker run "${flags[@]}" "$IMAGE" bash scripts/ci-container-inside.sh "$script" "$@" || status=$?
+
+exit "$status"

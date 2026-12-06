@@ -115,16 +115,16 @@ The test copies the launcher, so it never runs the real `scripts/ci-postgres.sh`
 
 ## Proof
 
-| Acceptance check                                               | Proven by                                                                              |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `design:gallery` leaves `design/cards/*.png` unchanged         | Tech lead run on Apple Silicon, then `git status`                                      |
-| `design:export` and `design:shots` leave their files unchanged | Tech lead run, then `git status`                                                       |
-| `design:check` passes                                          | Tech lead run                                                                          |
-| `e2e` passes against the Postgres of `scripts/ci-postgres.sh`  | Tech lead run                                                                          |
-| The launcher removes the Postgres container, also on failure   | `ci-container.test.ts`: fake `docker run` exits 1, log has `rm --force ks-ci-postgres` |
-| The launcher has a test; coverage stays 100%                   | `ci-container.test.ts`; `npm test`                                                     |
-| The checks pass                                                | CI                                                                                     |
-| The docs name the launcher and CI as the proof                 | Diff of `design/CANVAS.md` and `design-agent-shots.yml`                                |
+| Acceptance check                                                                           | Proven by                                                                              |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `design:gallery` leaves `design/cards/*.png` unchanged                                     | Tech lead run on Apple Silicon, then `git status`                                      |
+| `design:export` leaves `design/source/*.html` unchanged; for `design:shots` see Deviations | Tech lead run, then `git status`                                                       |
+| `design:check` passes                                                                      | Tech lead run                                                                          |
+| `e2e` passes against the Postgres of `scripts/ci-postgres.sh`                              | Tech lead run                                                                          |
+| The launcher removes the Postgres container, also on failure                               | `ci-container.test.ts`: fake `docker run` exits 1, log has `rm --force ks-ci-postgres` |
+| The launcher has a test; coverage stays 100%                                               | `ci-container.test.ts`; `npm test`                                                     |
+| The checks pass                                                                            | CI                                                                                     |
+| The docs name the launcher and CI as the proof                                             | Diff of `design/CANVAS.md` and `design-agent-shots.yml`                                |
 
 ## Out of scope
 
@@ -134,3 +134,4 @@ The test copies the launcher, so it never runs the real `scripts/ci-postgres.sh`
 ## Deviations
 
 - The launcher checks `docker info` first. If the daemon is down, it prints "Docker is not running" and exits 1.
+- Big: the done check "`design:shots` leaves `design/*.jpg` unchanged" fails on an Apple Silicon Mac under amd64 emulation. The first run rewrote 17 of 88 JPGs. The second run showed 15 of them unchanged from the first run, and 4 that change between runs: `map-loading`, `person-new`, `person-save-failed` and `pin-form-saving`. `design:export` and `design:gallery` leave their files unchanged. The workflow renders the JPGs.

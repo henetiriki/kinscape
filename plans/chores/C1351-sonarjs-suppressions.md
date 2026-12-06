@@ -111,3 +111,4 @@ Lines 3 and 4 of `.github/workflows/ci-pr-checks.yml` list each rule of `scripts
 ## Deviations
 
 - Big: add `eslint-plugin-sonarjs` as a devDependency. D1 answer A needed the local session to push it before the build. It is not on the branch, and `npm install` is off in CI. The CI build built the `scripts/` rows only. A local session builds `package.json`, `package-lock.json`, the `ci-pr-checks.yml` comment, `eslint.config.mjs` and `eslint-suppressions.json` (steps 1, 4, 5 and 6).
+- The `sonarjs` block takes only the `plugins` and `rules` of `sonarjs.configs.recommended`. The config also sets the React version to `999.999.999`, and that value would replace the version that `eslint-config-next` detects for the react rules.

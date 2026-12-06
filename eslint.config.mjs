@@ -6,6 +6,7 @@ import prettier from 'eslint-config-prettier/flat';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import packageJson from 'eslint-plugin-package-json';
 import perfectionist from 'eslint-plugin-perfectionist';
+import sonarjs from 'eslint-plugin-sonarjs';
 import testingLibrary from 'eslint-plugin-testing-library';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
@@ -417,6 +418,14 @@ export default defineConfig([
     rules: {
       'package-json/sort-collections': ['error', ['scripts']],
     },
+  },
+  {
+    // The recommended rules on each code file. The config's own settings stay out: its React
+    // version would replace the version that eslint-config-next detects for the react rules.
+    // eslint-suppressions.json holds the errors on main; #1353 fixes them.
+    files: ['**/*.{cjs,cts,js,jsx,mjs,mts,ts,tsx}'],
+    plugins: sonarjs.configs.recommended.plugins,
+    rules: sonarjs.configs.recommended.rules,
   },
   prettier,
 ]);

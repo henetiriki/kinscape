@@ -99,3 +99,5 @@ The plan changes the budget, so the `budgetFor` test changes with it (failing-te
 - The text of NFR-01, NFR-04 and EXP-07: RQ.7 (#1341).
 
 ## Deviations
+
+- `scripts/doc-links.mts`: the new links from `docs/requirements.md` to `how-we-work.md` and `infrastructure.md` close link cycles. The build adds five files to the big allowlist entry: `docs/infrastructure.md`, `docs/repo-settings.md`, `docs/requirements.md`, `.github/agent/shared-ci.md` and `.claude/rules/topics/writing.md`.

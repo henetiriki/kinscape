@@ -26,6 +26,7 @@
       [data-pseudo="8"]::before{content: ""; height: 44px; position: absolute; top: 20px; left: 20px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; padding-inline-start: 0px; padding-inline-end: 0px; width: 44px;}
       [data-pseudo="9"]::-webkit-slider-runnable-track{height: 28px; background-image: none; background-position-x: 0px; background-position-y: 0px; background-size: auto; background-repeat: repeat; background-attachment: scroll; background-origin: padding-box; background-clip: border-box; background-color: transparent;}
       [data-pseudo="9"]::-webkit-slider-thumb{appearance: none; background-image: none; background-position-x: 0%; background-position-y: 0%; background-size: auto; background-repeat: repeat; background-attachment: scroll; background-origin: padding-box; background-clip: border-box; background-color: rgb(38, 79, 41); border-top-color: rgb(255, 255, 255); border-top-style: solid; border-top-width: 2px; border-right-color: rgb(255, 255, 255); border-right-style: solid; border-right-width: 2px; border-bottom-color: rgb(255, 255, 255); border-bottom-style: solid; border-bottom-width: 2px; border-left-color: rgb(255, 255, 255); border-left-style: solid; border-left-width: 2px; border-image-source: none; border-image-slice: 100%; border-image-width: 1; border-image-outset: 0; border-image-repeat: stretch; box-shadow: rgb(38, 79, 41) 0px 0px 0px 1px, rgba(24, 33, 27, 0.3) 0px 2px 6px 0px; box-sizing: border-box; height: 28px; width: 28px; border-top-left-radius: 50%; border-top-right-radius: 50%; border-bottom-right-radius: 50%; border-bottom-left-radius: 50%;}
+      [data-pseudo="10"]::before{content: ""; height: 44px; position: absolute; top: 19px; left: 19px; translate: -50% -50%; width: 44px;}
     </style>
   </head>
   <body>
@@ -473,16 +474,44 @@
               role="group"
               aria-label="Point on the map"
               style="display: flex; flex-direction: column; gap: 0.75rem;">
-              <div style="display: flex; flex-direction: column; gap: 0.25rem;">
-                <span
-                  class="_overline_v504w_76"
-                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
-                  Point on the map
-                </span>
-                <span
-                  class="_monoCaption_v504w_106"
-                  style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
-                  -26.204100, 28.047300
+              <div
+                style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem;">
+                <div
+                  style="display: flex; flex-direction: column; gap: 0.25rem; min-width: 0px;">
+                  <span
+                    class="_overline_v504w_76"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                    Point on the map
+                  </span>
+                  <span
+                    class="_monoCaption_v504w_106"
+                    style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    -26.204100, 28.047300
+                  </span>
+                </div>
+                <span style="flex: 0 0 auto; margin: -8px -8px 0px 0px;">
+                  <button
+                    aria-label="Close"
+                    class="_iconBtn_qncxk_1 _ring_17j5c_3 _hitArea_jlw0r_9"
+                    type="button"
+                    data-pseudo="10"
+                    style="background: rgb(255, 255, 255); border: 1px solid rgb(226, 229, 221); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; height: 40px; width: 40px; justify-content: center; align-items: center; padding: 0px; display: inline-flex; position: relative;">
+                    <svg
+                      aria-hidden="true"
+                      class="_icon_1fabt_2"
+                      data-icon="close"
+                      data-size="m"
+                      fill="none"
+                      role="img"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      style="height: 20px; width: 20px; flex: 0 0 auto;">
+                      <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                  </button>
                 </span>
               </div>
               <div style="display: flex; flex-direction: column; gap: 0.5rem;">

@@ -57,6 +57,7 @@ Raise the `docs/infrastructure.md` budget from 1000 to 1040: 40 words, the Spec'
 | `docs/infrastructure.md`               | changed       | The _Adding an Account_ row                                |
 | `scripts/word-count.mts`               | changed       | The `docs/infrastructure.md` budget: 1040                  |
 | `scripts/__tests__/word-count.test.ts` | changed       | The `budgetFor` row of `docs/infrastructure.md`: 1040      |
+| `.github/workflows/ci-pr-checks.yml`   | changed       | Install the dependencies before the script runs            |
 
 The plan changes the budget, so the `budgetFor` test changes with it (failing-tests rule).
 
@@ -101,3 +102,4 @@ The plan changes the budget, so the `budgetFor` test changes with it (failing-te
 ## Deviations
 
 - `scripts/doc-links.mts`: the new links from `docs/requirements.md` to `how-we-work.md` and `infrastructure.md` close link cycles. The build adds five files to the big allowlist entry: `docs/infrastructure.md`, `docs/repo-settings.md`, `docs/requirements.md`, `.github/agent/shared-ci.md` and `.claude/rules/topics/writing.md`.
+- Big: `ci-pr-checks.yml` runs `npm ci --ignore-scripts` with the npm cache. C.1351 (#1354) added a `zod` import to `scripts/pr-checks.mts`, and the job had no install, so `pr-checks` failed on each PR. The tech lead put the fix in this PR.

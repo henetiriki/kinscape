@@ -105,8 +105,11 @@ export const TEST_ONLY_VARIABLES = [
 // key. `allowed` names the variables that the rule does not report.
 const envReads = (allowed = []) => {
   const env = "[object.object.name='process'][object.property.name='env']";
-  const named = path =>
-    `[${path}=/^KINSCAPE_/]${allowed.length > 0 ? `:not([${path}=/^(${allowed.join('|')})$/])` : ''}`;
+  const named = path => {
+    const except = `:not([${path}=/^(${allowed.join('|')})$/])`;
+
+    return `[${path}=/^KINSCAPE_/]${allowed.length > 0 ? except : ''}`;
+  };
 
   return [
     {

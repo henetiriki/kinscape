@@ -232,7 +232,7 @@ export const scaleProblems = (tree: DtcgTree): string[] =>
       JSON.stringify(wanted.get(key)!.$value) ===
         JSON.stringify(wanted.get(keys[at - 1])!.$value)
         ? [
-            `scale.${name}: steps ${keys[at - 1]} and ${key} are both ${text(wanted.get(key)!.$type, wanted.get(key)!.$value, `scale.${name}.${key}`)}`,
+            `scale.${name}: steps ${keys[at - 1]} and ${key} are both ${text(wanted.get(key)!.$type, wanted.get(key)!.$value, ['scale', name, key].join('.'))}`,
           ]
         : []
     );

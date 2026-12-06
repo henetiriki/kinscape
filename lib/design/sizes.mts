@@ -894,9 +894,9 @@ export const offTokenProblems = (sizes: Size[]): string[] =>
     if (size.token) return [];
 
     if (size.names.length > 0) {
-      return [
-        `${at} equals a token: use ${size.names.map(name => `var(${name})`).join(' or ')}`,
-      ];
+      const uses = size.names.map(name => `var(${name})`).join(' or ');
+
+      return [`${at} equals a token: use ${uses}`];
     }
 
     return size.local

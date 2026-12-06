@@ -296,9 +296,10 @@ describe('the control cards', () => {
   it.each(names)('%s: preview names its group and links nothing', name => {
     const html = card(name, 'preview.html');
     const { group, height, width } = CARDS.find(each => each.name === name)!;
+    const wide = width === undefined ? '' : ` width=${width}`;
 
     expect(html.split('\n')[0]).toBe(
-      `<!-- @dsCard group="${group}" height=${height}${width === undefined ? '' : ` width=${width}`} -->`
+      `<!-- @dsCard group="${group}" height=${height}${wide} -->`
     );
     expect(() => checkPreview(name, html)).not.toThrow();
   });

@@ -62,7 +62,7 @@ export const render = (transcript: Transcript | undefined): string => {
     `**Permission denials:** ${transcript.denials.length === 0 ? 'none' : transcript.denials.length}`,
     ...transcript.denials.map(
       ({ detail, tool }) =>
-        `- ${inlineCode(detail ? `${tool}: ${detail}` : tool)}`
+        `- ${inlineCode(detail ? [tool, detail].join(': ') : tool)}`
     ),
     '',
     `**Tools used:** ${tools || 'none'}`,

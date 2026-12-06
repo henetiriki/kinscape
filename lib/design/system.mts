@@ -202,10 +202,13 @@ export const systemTokens = (
 };
 
 /** The `unicode-range` of the `@font-face` for `file` in a @fontsource stylesheet, if it has one. */
-export const unicodeRange = (css: string, file: string): string | undefined =>
-  new RegExp(
-    String.raw`url\(\./files/${file.replaceAll('.', String.raw`\.`)}\)[^}]*?unicode-range:\s*([^;]+);`
+export const unicodeRange = (css: string, file: string): string | undefined => {
+  const name = file.replaceAll('.', String.raw`\.`);
+
+  return new RegExp(
+    String.raw`url\(\./files/${name}\)[^}]*?unicode-range:\s*([^;]+);`
   ).exec(css)?.[1];
+};
 
 /** One `@font-face` per font; `ranges` maps a font's `file` to its `unicode-range`. */
 export const fontFaces = (
@@ -234,8 +237,9 @@ export const fontFaces = (
 const declarations = (tokens: SystemToken[]): string[] =>
   tokens.map(({ name, value }) => {
     const reference = REFERENCE.exec(value)?.[1];
+    const css = reference === undefined ? value : `var(--${reference})`;
 
-    return `  --${name}: ${reference === undefined ? value : `var(--${reference})`};`;
+    return `  --${name}: ${css};`;
   });
 
 const block = (selector: string, lines: string[]): string =>

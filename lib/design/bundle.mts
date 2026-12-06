@@ -131,8 +131,13 @@ export const bundleHeader = (names: string[]): string => {
 };
 
 /** The bundle's entry module: each control, re-exported from its file under `root`. */
-export const bundleEntry = (root: string): string =>
-  `${CONTROLS.map(({ name, path }) => `export { ${name} } from '${root}/${path}';`).join('\n')}\n`;
+export const bundleEntry = (root: string): string => {
+  const lines = CONTROLS.map(
+    ({ name, path }) => `export { ${name} } from '${root}/${path}';`
+  );
+
+  return `${lines.join('\n')}\n`;
+};
 
 /**
  * `react/jsx-runtime` for a page that has only `window.React`. `jsxs` spreads its children,

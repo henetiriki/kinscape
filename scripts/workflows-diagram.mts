@@ -194,7 +194,9 @@ const table = (workflows: Workflow[]): string[] => {
           index ? '' : cell(jobs.join(' · ')),
         ];
 
-        return `|${cells.map(text => (text ? ` ${text} ` : ' ')).join('|')}|`;
+        const padded = cells.map(text => (text ? ` ${text} ` : ' '));
+
+        return `|${padded.join('|')}|`;
       });
     }),
   ];

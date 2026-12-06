@@ -492,8 +492,10 @@ describe('fillTemplate', () => {
 }`;
 
   const putBoard = (body: string, script = COMPONENT, props?: string) => {
+    const data = props === undefined ? '' : ` data-props='${props}'`;
+
     document.head.innerHTML = '<title>T</title>';
-    document.body.innerHTML = `<x-dc>${body}</x-dc><script type="text/x-dc" data-dc-script${props === undefined ? '' : ` data-props='${props}'`}>${script}</script>`;
+    document.body.innerHTML = `<x-dc>${body}</x-dc><script type="text/x-dc" data-dc-script${data}>${script}</script>`;
   };
 
   const filled = () => document.querySelector('x-dc')?.innerHTML;

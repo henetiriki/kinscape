@@ -323,12 +323,11 @@ const clientSpy = {} as {
 
 const Listed = () => {
   const { data, isError } = usePins();
+  const pins = data
+    ?.map(({ eventType, id }) => `${eventType}@${id.slice(-2)}`)
+    .join(',');
 
-  return (
-    <p>
-      {`listed: ${data?.map(({ eventType, id }) => `${eventType}@${id.slice(-2)}`).join(',') ?? 'none'}${isError ? ' error' : ''}`}
-    </p>
-  );
+  return <p>{`listed: ${pins ?? 'none'}${isError ? ' error' : ''}`}</p>;
 };
 
 const write = () => fireEvent.click(screen.getByText('write'));

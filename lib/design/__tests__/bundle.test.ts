@@ -201,9 +201,11 @@ describe('bundleHeader', () => {
 
 describe('bundleEntry', () => {
   it('re-exports each control from its file under root', () => {
-    expect(bundleEntry('/repo')).toBe(
-      `${CONTROLS.map(({ name, path }) => `export { ${name} } from '/repo/${path}';`).join('\n')}\n`
+    const lines = CONTROLS.map(
+      ({ name, path }) => `export { ${name} } from '/repo/${path}';`
     );
+
+    expect(bundleEntry('/repo')).toBe(`${lines.join('\n')}\n`);
   });
 });
 

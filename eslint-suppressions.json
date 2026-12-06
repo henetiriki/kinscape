@@ -72,11 +72,6 @@
       "count": 1
     }
   },
-  "app/components/layout/__tests__/ColumnLayout.test.tsx": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
-    }
-  },
   "app/components/overlays/Popup.tsx": {
     "sonarjs/no-nested-template-literals": {
       "count": 1
@@ -159,11 +154,6 @@
       "count": 1
     },
     "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "eslint.config.mjs": {
-    "sonarjs/no-nested-template-literals": {
       "count": 1
     }
   },
@@ -250,14 +240,6 @@
   "features/pins/__tests__/query.test.tsx": {
     "sonarjs/no-nested-conditional": {
       "count": 1
-    },
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
-    }
-  },
-  "lib/design/__tests__/bundle.test.ts": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
     }
   },
   "lib/design/__tests__/cards.test.ts": {
@@ -293,11 +275,6 @@
       "count": 2
     }
   },
-  "lib/design/__tests__/sizes.test.ts": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
-    }
-  },
   "lib/design/__tests__/system.test.ts": {
     "sonarjs/prefer-specific-assertions": {
       "count": 1
@@ -316,9 +293,6 @@
   },
   "lib/design/bundle.mts": {
     "sonarjs/cognitive-complexity": {
-      "count": 1
-    },
-    "sonarjs/no-nested-template-literals": {
       "count": 1
     }
   },
@@ -375,11 +349,6 @@
       "count": 1
     }
   },
-  "lib/design/scales.mts": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
-    }
-  },
   "lib/design/sizes.mts": {
     "sonarjs/cognitive-complexity": {
       "count": 1
@@ -387,17 +356,11 @@
     "sonarjs/no-nested-conditional": {
       "count": 3
     },
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
-    },
     "sonarjs/super-linear-regex": {
       "count": 3
     }
   },
   "lib/design/step-rules.mts": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
-    },
     "sonarjs/super-linear-regex": {
       "count": 1
     }
@@ -413,9 +376,6 @@
     }
   },
   "lib/design/system.mts": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 2
-    },
     "sonarjs/super-linear-regex": {
       "count": 1
     }
@@ -474,9 +434,6 @@
     "sonarjs/no-nested-conditional": {
       "count": 5
     },
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
-    },
     "sonarjs/parameterized-tests": {
       "count": 2
     },
@@ -484,16 +441,8 @@
       "count": 1
     }
   },
-  "scripts/__tests__/design-shots.test.ts": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
-    }
-  },
   "scripts/__tests__/design-system.test.ts": {
     "sonarjs/anchor-precedence": {
-      "count": 1
-    },
-    "sonarjs/no-nested-template-literals": {
       "count": 1
     },
     "sonarjs/super-linear-regex": {
@@ -574,11 +523,6 @@
       "count": 1
     }
   },
-  "scripts/agent-unblock.mts": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
-    }
-  },
   "scripts/approve-plan.mts": {
     "sonarjs/duplicates-in-character-class": {
       "count": 1
@@ -592,20 +536,12 @@
       "count": 1
     }
   },
-  "scripts/denial-audit.mts": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 3
-    }
-  },
   "scripts/design-export.mts": {
     "sonarjs/cognitive-complexity": {
       "count": 2
     },
     "sonarjs/no-nested-conditional": {
       "count": 2
-    },
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
     },
     "sonarjs/regex-complexity": {
       "count": 3
@@ -651,9 +587,6 @@
     }
   },
   "scripts/plan-new.mts": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 2
-    },
     "sonarjs/super-linear-regex": {
       "count": 1
     }
@@ -664,11 +597,6 @@
     },
     "sonarjs/super-linear-regex": {
       "count": 2
-    }
-  },
-  "scripts/run-summary.mts": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
     }
   },
   "scripts/safety.mts": {
@@ -683,9 +611,6 @@
   },
   "scripts/workflows-diagram.mts": {
     "sonarjs/no-nested-conditional": {
-      "count": 1
-    },
-    "sonarjs/no-nested-template-literals": {
       "count": 1
     }
   },

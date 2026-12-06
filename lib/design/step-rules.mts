@@ -79,8 +79,10 @@ const layerProblems = (
   const wanted = steps[steps.indexOf(offset!) + blur];
 
   if (b !== wanted) {
+    const step = wanted === undefined ? 'no step' : `${wanted}px`;
+
     problems.push(
-      `${where}: blur ${show(layer.blur)} is not ${blur} steps above ${offset}px (${wanted === undefined ? 'no step' : `${wanted}px`})`
+      `${where}: blur ${show(layer.blur)} is not ${blur} steps above ${offset}px (${step})`
     );
   }
 

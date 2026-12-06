@@ -1116,7 +1116,9 @@ export const defineRootHelpers = (): void => {
       const block = document.createElement('style');
 
       block.dataset.root = '';
-      block.textContent = `:root{${missing.map(([name, value]) => `${name}:${value};`).join('')}}`;
+      const rules = missing.map(([name, value]) => `${name}:${value};`);
+
+      block.textContent = `:root{${rules.join('')}}`;
       document.head.append(block);
     }
   };

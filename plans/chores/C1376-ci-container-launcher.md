@@ -134,4 +134,3 @@ The test copies the launcher, so it never runs the real `scripts/ci-postgres.sh`
 ## Deviations
 
 - The CI sandbox has no Docker, so the build did not run `docker manifest inspect` for D2. The launcher uses the host platform for `e2e`. The tech lead checks the arm64 manifest in the first run.
-- The `.github/workflows/design-agent-shots.yml` row stays for the tech lead (hand-back).

@@ -155,6 +155,11 @@ export const PLACED_Y = 240;
 /** The point of the `ClickPopup` card and its dev page. Synthetic. */
 export const CLICK_POINT = { latitude: -28.74, longitude: 25.31 };
 
+/** The Map date of the chain boards, and their two points: Johannesburg, and a point in the sea. */
+export const CHAIN_DATE = toDay('1950-01-01');
+export const JOHANNESBURG = { latitude: -26.2041, longitude: 28.0473 };
+export const SEA_POINT = { latitude: -34.5, longitude: 17 };
+
 /** The tabs of a `Panel` card state: Layers and Filters, with one active filter. `body` is the id of the state's tabpanel. */
 export const panelTabs = (body: string) => [
   { controls: body, label: 'Layers', value: 'layers' },

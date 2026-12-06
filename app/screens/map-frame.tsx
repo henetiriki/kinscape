@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react';
 
+import type { Day } from '@ks/lib/domain/boundaries/types.ts';
+
 import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { MapLayout } from '@ks/app/components/layout/MapLayout';
 import { SAMPLE_ACCOUNT } from '@ks/app/screens/account';
@@ -53,10 +55,12 @@ export const AtPoint = ({
 
 const Dock = ({
   credits,
+  day,
   details,
   phone,
 }: {
   credits?: ReactNode;
+  day: Day;
   details?: ReactNode;
   phone: boolean;
 }) => (
@@ -65,7 +69,7 @@ const Dock = ({
     <DateDock
       contestedCount={phone ? undefined : CONTESTED_COUNT}
       contestedYears={phone ? undefined : CONTESTED_YEARS}
-      day={MAP_DATE}
+      day={day}
       details={phone ? details : undefined}
       epochs={phone ? undefined : EPOCHS}
       lastDay={TODAY}
@@ -117,18 +121,20 @@ const BoardPanel = () => (
  * `children` sits on the map; on a phone, `details` fills the expanded Map date sheet. On a desktop,
  * `action` fills the action slot and `panel` takes the place of the tabbed panel. `credits` sits where
  * `MapShell` puts the credits line: above the sheet on a phone, in the `credits` slot on a desktop.
- * Synthetic data throughout.
+ * `day` is the Map date; the default is the `MAP_DATE` of the Map boards. Synthetic data throughout.
  */
 export const MapFrame = ({
   action,
   children,
   credits,
+  day = MAP_DATE,
   details,
   panel,
 }: {
   action?: ReactNode;
   children?: (phone: boolean) => ReactNode;
   credits?: (phone: boolean) => ReactNode;
+  day?: Day;
   details?: ReactNode;
   panel?: ReactNode;
 }) => {
@@ -144,6 +150,7 @@ export const MapFrame = ({
   const dock = (
     <Dock
       credits={phone ? credits?.(true) : undefined}
+      day={day}
       details={details}
       phone={phone}
     />

@@ -187,6 +187,27 @@
       "mode": "blocking"
     },
     {
+      "name": "pin-click-chain",
+      "route": "/screens/pin-click-chain",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-click-no-boundary",
+      "route": "/screens/pin-click-chain/no-boundary",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-click-chain-phone",
+      "route": "/screens/pin-click-chain",
+      "width": 392,
+      "height": 844,
+      "mode": "blocking"
+    },
+    {
       "name": "people-list",
       "account": "r.family@example.com",
       "route": "/people",

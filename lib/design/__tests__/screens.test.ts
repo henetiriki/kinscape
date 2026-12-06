@@ -30,6 +30,11 @@ const SCREEN_ONLY: { blocker: string; folder: string }[] = [
   },
   {
     blocker:
+      'The boards draw the map on 1950-01-01 with the search bar, the tabbed panel and Play, which `/` does not.',
+    folder: 'pin-click-chain',
+  },
+  {
+    blocker:
       'The card of the count marker looks is part of the board, not a state of the map.',
     folder: 'map-pin-count',
   },
@@ -101,9 +106,6 @@ const NO_ENTRY = [
   'map-sources-phone',
   'map-style',
   'map-style-phone',
-  'pin-click-chain',
-  'pin-click-chain-phone',
-  'pin-click-no-boundary',
   'pin-popup-chain',
   'pin-popup-chain-loading',
   'pin-popup-chain-phone',

@@ -5,15 +5,16 @@ import { expect, test } from '@playwright/test';
 import type { TestWindow } from '@ks/e2e/types';
 
 import {
-  afterPaint,
   clickPopup,
   coordinates,
   emptyPoint,
   goTo,
+  johannesburg,
 } from '@ks/e2e/map-points';
 
 // PIN-01, NFR-05: a click on empty map opens the click popup; "Add a pin here" opens the panel with
-// the point. The tests use 1950, as `pins.spec.ts` does.
+// the point. The tests use 1950, as `pins.spec.ts` does. MAP-07: the popup and the phone sheet show
+// the Polity at the point on the Map date.
 
 const addHere = (page: Page) =>
   clickPopup(page).getByRole('button', { exact: true, name: 'Add a pin here' });
@@ -193,21 +194,136 @@ test('a saved Pin sits on the clicked point', async ({ page }) => {
     .toBeGreaterThan(0);
 });
 
-// NFR-05
+const loadingBar = (page: Page) => clickPopup(page).getByTestId('loading-bar');
+
+/** Opens the map on `date`, centres it on Johannesburg and gives the page point of the city. */
+const atJohannesburg = async (page: Page, date: string) => {
+  await page.goto('/');
+  await goTo(page, date);
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+
+  return johannesburg(page);
+};
+
+// MAP-07
+test('a click at Johannesburg on 1950-01-01 shows Transvaal before the line about the panel', async ({
+  page,
+}) => {
+  const city = await atJohannesburg(page, '1950');
+
+  await page.mouse.click(city.x, city.y);
+  await expect(clickPopup(page)).toContainText(
+    /Transvaal[\s\S]*The panel opens with this point filled in\./
+  );
+});
+
+test('a click at Johannesburg on 1850-01-01 says that no boundary is known and still offers "Add a pin here"', async ({
+  page,
+}) => {
+  const city = await atJohannesburg(page, '1850');
+
+  await page.mouse.click(city.x, city.y);
+  await expect(clickPopup(page)).toContainText(
+    'No boundary known on this date'
+  );
+  await expect(addHere(page)).toBeVisible();
+});
+
+// MAP-07: Johannesburg was Transvaal to 1994-04-26, then Pretoria-Witwatersrand-Vereeniging, then Gauteng from 1995-07-03.
+test('the rows follow the Map date while the popup is open', async ({
+  page,
+}) => {
+  const epoch = Date.UTC(1652, 0, 1);
+  const dayOf = (iso: string) => (Date.parse(iso) - epoch) / 86_400_000;
+
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'Day' }).click();
+
+  const slider = page.getByRole('slider', { name: 'Map date' });
+
+  await slider.fill(String(dayOf('1994-04-26')));
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+
+  const city = await johannesburg(page);
+
+  await page.mouse.click(city.x, city.y);
+  await expect(clickPopup(page)).toContainText('Transvaal');
+  await slider.fill(String(dayOf('1994-04-27')));
+  await expect(clickPopup(page)).toContainText(
+    'Pretoria-Witwatersrand-Vereeniging'
+  );
+  await slider.fill(String(dayOf('1995-07-03')));
+  await expect(clickPopup(page)).toContainText('Gauteng');
+});
+
+test('the rows show the loading bar until the Polities load', async ({
+  page,
+}) => {
+  let release = () => {};
+  const held = new Promise<void>(resolve => {
+    release = resolve;
+  });
+
+  await page.route('**/data/polities*', async route => {
+    await held;
+    await route.continue();
+  });
+
+  const city = await atJohannesburg(page, '1950');
+
+  await page.mouse.click(city.x, city.y);
+  await expect(loadingBar(page)).toBeVisible();
+  release();
+  await expect(clickPopup(page)).toContainText('Transvaal');
+  await expect(loadingBar(page)).toHaveCount(0);
+});
+
+test('a failed load of the Polities leaves the popup with no rows and no bar', async ({
+  page,
+}) => {
+  await page.route('**/data/polities*', route => route.abort());
+
+  const city = await atJohannesburg(page, '1950');
+
+  await page.mouse.click(city.x, city.y);
+  await expect(clickPopup(page)).toBeVisible();
+  await expect(loadingBar(page)).toHaveCount(0);
+  await expect(clickPopup(page)).not.toContainText(
+    'No boundary known on this date'
+  );
+  await expect(addHere(page)).toBeVisible();
+});
+
+// NFR-05, MAP-07
 test.describe('on a phone', () => {
   test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
 
-  test('a tap on empty map opens nothing', async ({ page }) => {
-    await page.goto('/');
-    await goTo(page, '1950');
-    await page.waitForFunction(() => 'kinscapeMap' in window);
+  test('a tap on empty map shows the point in the Map date sheet, Close clears it and a new tap shows the new point', async ({
+    page,
+  }) => {
+    const city = await atJohannesburg(page, '1950');
+    const sheet = page.getByRole('region', { name: 'Map date' });
+    const details = sheet.getByRole('group', { name: 'Point details' });
 
-    const away = await emptyPoint(page, { x: 0, y: 0 });
-
-    await page.touchscreen.tap(away.x, away.y);
-    // The check runs after the app has drawn what the tap set off, so it can fail.
-    await afterPaint(page);
+    await page.touchscreen.tap(city.x, city.y);
+    await expect(details).toContainText('Point on the map');
+    await expect(details).toContainText(/-26\.\d{6}, 28\.\d{6}/);
+    await expect(details).toContainText('Transvaal');
+    await expect(sheet).toContainText(
+      'Look-up only on a phone. Add people and pins on a tablet or computer.'
+    );
+    await expect(
+      sheet.getByRole('button', { name: 'Add a pin here' })
+    ).toHaveCount(0);
     await expect(clickPopup(page)).toHaveCount(0);
     await expect(coordinates(page)).toHaveCount(0);
+
+    await details.getByRole('button', { name: 'Close' }).click();
+    await expect(details).toHaveCount(0);
+
+    const away = await emptyPoint(page, city, 80);
+
+    await page.touchscreen.tap(away.x, away.y);
+    await expect(details).toContainText(await textAt(page, away));
   });
 });

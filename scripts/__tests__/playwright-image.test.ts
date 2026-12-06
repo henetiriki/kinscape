@@ -47,6 +47,12 @@ describe('the Playwright container image', () => {
     }
   );
 
+  it('is read by scripts/ci-container.sh from the FROM line', () => {
+    expect(read('scripts/ci-container.sh')).toContain(
+      `sed -n 's/^FROM //p' "$(dirname "$0")/../${DOCKERFILE}"`
+    );
+  });
+
   it('is named in its Dockerfile only', () => {
     expect(
       filesNaming(String.raw`mcr\.microsoft\.com/playwright`, DOCKERFILE),

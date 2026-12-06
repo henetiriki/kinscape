@@ -58,7 +58,7 @@ The tech lead, or a local session that the tech lead starts, deletes these gener
 
      The session then runs the workflow Design: Render snapshots once. That run renders the card images and the boards.
 
-     A local `npm run design:export` proves only that the export does not fail: another machine can write different values. The workflow runs in the pinned Playwright image. It is the proof of the snapshots, the JPGs and the card images.
+     A local `npm run design:export` proves only that the export does not fail: another machine can write different values. To run a design command in the pinned Playwright image on your machine, use `scripts/ci-container.sh <npm script>`. The workflow still runs in the same image. It is the proof of the snapshots, the JPGs and the card images.
 
 - **Issue text.** A Spec or Chore that changes these inputs has two done checks. The first lists steps 2 to 6, or 2 to 7 if a board shows the change. The second says: every file under `canvas/project/ds/kinscape/` has the same sha256 as `.design-system/project/`. The Constraints say: "Edit no board in `design/canvas/` except those the plan lists. The design system steps may also edit `design/canvas/project/ds/`, `design/canvas/project/canvas.json` and `design/canvas/VERSION`."
 - **Who.** A local Claude Code session that the tech lead starts runs these steps, including the workflow. It needs a signed-in account.

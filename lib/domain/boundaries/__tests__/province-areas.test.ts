@@ -1,41 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
+import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
 
 type Position = [number, number];
 
-const VERSIONS = loadAppData().boundaries;
+const DATA = loadAppData();
+const VERSIONS = DATA.boundaries;
 
 const read = (name: string) =>
   VERSIONS.filter(({ file }) => file.endsWith(`/${name}.geojson`));
 
-/** Even-odd ray cast over every ring, so a hole counts as outside. */
-const inside = ([lon, lat]: Position, rings: number[][][]): boolean =>
-  rings.reduce(
-    (odd, ring) =>
-      ring.reduce((crossed, [x1, y1], index) => {
-        const [x0, y0] = ring[index === 0 ? ring.length - 1 : index - 1];
-
-        return y0 > lat !== y1 > lat &&
-          lon < ((x1 - x0) * (lat - y0)) / (y1 - y0) + x0
-          ? !crossed
-          : crossed;
-      }, odd),
-    false
+/** The ids of the Polities that hold `point`, as [lat, lon], on `date`. */
+const idsAt = ([latitude, longitude]: Position, date: string): string[] =>
+  politiesAt({ latitude, longitude }, toDay(date), DATA).map(
+    ({ polity }) => polity
   );
-
-/** The Polities whose version on `date` holds `point`, as [lat, lon]. */
-const politiesAt = ([lat, lon]: Position, date: string): string[] => {
-  const day = toDay(date);
-
-  return VERSIONS.filter(
-    version =>
-      isCurrentOn(version, day) &&
-      version.geometry.coordinates.some(polygon => inside([lon, lat], polygon))
-  ).map(({ polity }) => polity);
-};
 
 const versionsOf = (polity: string, from: string) =>
   VERSIONS.filter(
@@ -52,27 +33,27 @@ const WALVIS_BAY: Position = [-22.96, 14.51];
 describe('province areas (B1344)', () => {
   // BND-01
   it('puts Bushbuckridge in Northern Province on 2000-01-01', () => {
-    expect(politiesAt(BUSHBUCKRIDGE, '2000-01-01')).toEqual(['limpopo']);
+    expect(idsAt(BUSHBUCKRIDGE, '2000-01-01')).toEqual(['limpopo']);
   });
 
   // BND-01
   it('puts Carletonville in North West on 2007-01-01 and in Gauteng on 2010-01-01', () => {
-    expect(politiesAt(CARLETONVILLE, '2007-01-01')).toEqual(['north-west']);
-    expect(politiesAt(CARLETONVILLE, '2010-01-01')).toEqual(['gauteng']);
+    expect(idsAt(CARLETONVILLE, '2007-01-01')).toEqual(['north-west']);
+    expect(idsAt(CARLETONVILLE, '2010-01-01')).toEqual(['gauteng']);
   });
 
   // BND-01
   it.each(['1985-01-01', '1994-03-15'])(
     'puts Kokstad in Natal and Matatiele in the Cape on %s',
     date => {
-      expect(politiesAt(KOKSTAD, date)).toEqual(['natal']);
-      expect(politiesAt(MATATIELE, date)).toEqual(['cape-of-good-hope']);
+      expect(idsAt(KOKSTAD, date)).toEqual(['natal']);
+      expect(idsAt(MATATIELE, date)).toEqual(['cape-of-good-hope']);
     }
   );
 
   // BND-01
   it('puts Walvis Bay in no Polity on 1994-03-15', () => {
-    expect(politiesAt(WALVIS_BAY, '1994-03-15')).toEqual([]);
+    expect(idsAt(WALVIS_BAY, '1994-03-15')).toEqual([]);
   });
 
   // BND-01: each point lies in the area's HDX admin 3 outline and in its afrith 1994 province.
@@ -86,8 +67,8 @@ describe('province areas (B1344)', () => {
   ] as const)(
     'moves %s from %s to %s at the Twelfth Amendment',
     (_area, from, to, point) => {
-      expect(politiesAt([...point], '2006-02-28')).toEqual([from]);
-      expect(politiesAt([...point], '2006-03-02')).toEqual([to]);
+      expect(idsAt([...point], '2006-02-28')).toEqual([from]);
+      expect(idsAt([...point], '2006-03-02')).toEqual([to]);
     }
   );
 

@@ -5,6 +5,8 @@ import { parse } from 'yaml';
 
 import type { Job, Step } from '@ks/scripts/__tests__/types';
 
+import { runs } from '@ks/scripts/__tests__/steps';
+
 // NFR-01
 type Sharded = {
   strategy?: { 'fail-fast'?: boolean; matrix?: Record<string, unknown[]> };
@@ -19,11 +21,8 @@ const THRESHOLDS = ['branches', 'functions', 'lines', 'statements'].map(
   key => `--coverage.thresholds.${key}=0`
 );
 
-// `npm run e2e` is the step, and `npm run e2e:install` is not.
 const run = (job: string, command: string): Step | undefined =>
-  jobs[job]?.steps?.find(
-    step => step.run === command || step.run?.startsWith(`${command} `)
-  );
+  jobs[job]?.steps?.find(runs(command));
 
 const shards = (job: string) =>
   Object.values(jobs[job]?.strategy?.matrix ?? {})[0]?.length;

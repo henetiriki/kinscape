@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
 import { filesNaming, fromLines } from '@ks/scripts/__tests__/dockerfile';
+import { runs } from '@ks/scripts/__tests__/steps';
 
 const root = process.cwd();
 const read = (file: string) => readFileSync(join(root, file), 'utf8');
@@ -21,9 +22,6 @@ type Job = {
 type Step = { env?: Record<string, string>; name?: string; run?: string };
 
 const jobs = (parse(read(WORKFLOW)) as { jobs: Record<string, Job> }).jobs;
-// `npm run e2e` is the step, and `npm run e2e:install` is not.
-const runs = (command: string) => (step: Step) =>
-  step.run === command || step.run?.startsWith(`${command} `) === true;
 const indexOf = (job: string, run: string) =>
   jobs[job]?.steps.findIndex(runs(run)) ?? -1;
 

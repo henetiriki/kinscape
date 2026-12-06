@@ -81,6 +81,10 @@ The numbers in _Approach_ show that a sharded `test` saves 9 to 12 s of PR wait 
 | `scripts/__tests__/ci-postgres.test.ts`         | Changed       | Failing-tests rule: the Postgres, migrate, seed, memory sign-in and `NO_COLOR` checks read `e2e-shard`, `e2e-perf` and `test-shard`. The draft gate check also reads the two gate jobs |
 | `scripts/__tests__/playwright-failures.test.ts` | Changed       | Failing-tests rule: the e2e failure artifacts of the shard and perf jobs                                                                                                               |
 | `scripts/__tests__/next-build-cache.test.ts`    | Changed       | Comments name the `e2e-shard` job                                                                                                                                                      |
+| `scripts/__tests__/steps.ts`                    | New           | One `runs` matcher for the step tests                                                                                                                                                  |
+| `scripts/__tests__/playwright-image.test.ts`    | Changed       | The browser cache check reads `e2e-shard` and `e2e-perf`                                                                                                                               |
+| `scripts/__tests__/ci-container.test.ts`        | Changed       | The comment names `test-shard`. The tests of the Big line in _Deviations_                                                                                                              |
+| `scripts/__tests__/word-count.test.ts`          | Changed       | The `docs/infrastructure.md` budget of the Big line in _Deviations_                                                                                                                    |
 | `playwright.config.ts`                          | Changed       | Comments that name the CI `e2e` job                                                                                                                                                    |
 | `e2e/pins.spec.ts`                              | Changed       | The comment that names the CI `e2e` job                                                                                                                                                |
 | `vitest.config.mts`                             | Changed       | The comment that names the CI `test` job                                                                                                                                               |
@@ -108,14 +112,14 @@ If D3 is B, the test rows lose their `test` parts, and `vitest.config.mts`, `env
 
 ## Proof
 
-| Acceptance check                                                        | Proven by                                                                                                                                                                                                |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `e2e` passes, and fails when a shard or the perf job fails              | `ci-shards.test.ts`; the green runs of step 4; the red run of step 6                                                                                                                                     |
-| Same tests, each once                                                   | `npx playwright test --list` with the CI variables: the union of the shard lists and the perf list equals the one-runner list. `setup` and `fixture-setup` run on each runner, as _What to change_ needs |
-| Slowest e2e job under 5 minutes in 3 runs in a row                      | The job times of step 4                                                                                                                                                                                  |
-| `test` passes; the threshold still fails; Codecov gets the whole report | `ci-shards.test.ts`; the red run of step 5; the Codecov project figure equals `main`'s                                                                                                                   |
-| Slowest `test` job under 4m18s in 3 runs in a row                       | The step 4 times, from the run start to the end of `test`. This also covers each shard job                                                                                                               |
-| `experiment/e2e-shards` is deleted                                      | `git ls-remote --heads origin experiment/e2e-shards` prints nothing                                                                                                                                      |
+| Acceptance check                                                        | Proven by                                                                                                                                                                         |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `e2e` passes, and fails when a shard or the perf job fails              | `ci-shards.test.ts`; the green runs of step 4; the red run of step 6                                                                                                              |
+| Same tests, each once                                                   | `npx playwright test --list` with the CI variables: the union of the shard lists and the perf list equals the one-runner list. Each shard runs `setup`, as _What to change_ needs |
+| Slowest e2e job under 5 minutes in 3 runs in a row                      | The job times of step 4                                                                                                                                                           |
+| `test` passes; the threshold still fails; Codecov gets the whole report | `ci-shards.test.ts`; the red run of step 5; the Codecov project figure equals `main`'s                                                                                            |
+| Slowest `test` job under 4m18s in 3 runs in a row                       | The step 4 times, from the run start to the end of `test`. This also covers each shard job                                                                                        |
+| `experiment/e2e-shards` is deleted                                      | `git ls-remote --heads origin experiment/e2e-shards` prints nothing                                                                                                               |
 
 ## Out of scope
 
@@ -124,8 +128,13 @@ If D3 is B, the test rows lose their `test` parts, and `vitest.config.mts`, `env
 
 ## Deviations
 
-- Big: the tech lead asked for `scripts/ci-container.sh --wait` in this PR, which alters the scope. A second launcher run waits for the first to end, and says so once. It changes `scripts/ci-container.sh`, its test, the _Local container_ section of `docs/infrastructure.md` and the word budget of that file (1160 to 1180, in `scripts/word-count.mts` and its test).
-
+- Big: the tech lead asked for `scripts/ci-container.sh --wait` in this PR. It alters the scope. A second launcher run waits for the first to end, and says so once. One launcher at a time takes over a stale lock. The change touches:
+  - `scripts/ci-container.sh` and its test;
+  - the _Local container_ section of `docs/infrastructure.md`;
+  - the word budget of that file (1160 to 1180), in `scripts/word-count.mts` and its test.
+- The tech lead chose to keep the setup steps of `e2e-perf` as a copy of the `e2e-shard` steps. `playwright-image.test.ts` checks the browser cache step of both jobs.
+- The tech lead chose to run steps 4 to 6 before the merge.
+- `--list` with the CI variables shows 84, 84 and 83 tests on the three shards, 2 on the perf job and 5 setup tests: 258, as the one-runner list. `fixture-setup` runs only on shard 1, because shard 1 holds each fixture test.
 - The blob folder is `.vitest/blob/`, the Vitest 5.1.2 default, not `.vitest-reports/`. Two local shards and `--merge-reports` gave one merged coverage and applied the 100% thresholds.
 - The shard upload sets `include-hidden-files: true`, because `upload-artifact` skips a folder with a dot name.
 - The `test` job has a checkout and `npm ci`, because the merge reads `vitest.config.mts` and the source files.

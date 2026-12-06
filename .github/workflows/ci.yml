@@ -96,9 +96,9 @@ jobs:
           name: test-blob-${{ strategy.job-index }}
           path: .vitest/blob/
 
-  # Merges the reports of the test shards, so the 100% coverage thresholds apply to the whole code, and
-  # keeps the coverage report for the coverage job. The required check `test` is this job. It runs
-  # without the Postgres, so the merged log files the contract suites under the first project.
+  # Merges the reports of the test shards, so the 100% coverage thresholds apply to the whole code.
+  # It keeps the coverage report for the coverage job. The required check `test` is this job. It runs
+  # without the Postgres, so Vitest puts the results of the contract suites under the first project.
   test:
     needs: test-shard
     if: ${{ !cancelled() && !github.event.pull_request.draft }}
@@ -204,7 +204,7 @@ jobs:
         id: pin
         run: echo "image=$(sed -n 's/^FROM //p' docker/playwright/Dockerfile)" >> "$GITHUB_OUTPUT"
 
-  # Opens the app in a real browser and clicks through it, like a person. One of three shards runs
+  # Opens the app in a real browser and uses each screen, like a person. One of three shards runs
   # each chromium and fixture test. Playwright runs the setup projects in full on each shard. It runs
   # on the runner, not in the Playwright image: the Postgres script needs Docker, which the image
   # lacks. It signs in with the memory sign-in and reads and writes the Postgres of
@@ -329,9 +329,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The required check `e2e`. It passes only if the shards and the perf job passed, and it runs when one
-  # of them failed, so the check reports instead of staying pending. It runs no project code, so it has
-  # no checkout and no permissions.
+  # The required check `e2e`. It passes only if the shards and the perf job passed. It also runs when
+  # one of them failed, so the check reports and does not stay pending. It runs no project code, so it
+  # has no checkout and no permissions.
   e2e:
     needs: [e2e-shard, e2e-perf]
     if: ${{ !cancelled() && !github.event.pull_request.draft }}

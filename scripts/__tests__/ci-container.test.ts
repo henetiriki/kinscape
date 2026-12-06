@@ -16,9 +16,10 @@ import { runScript } from '@ks/scripts/__tests__/run-script';
 const IMAGE = 'registry.example/playwright:v1-noble@sha256:abc';
 const POSTGRES = ['KEY_ONE=one', 'KEY_TWO=two', 'KEY_THREE=three'];
 const LOCK = 'ks-ci-container.lock';
+const GUARD = `${LOCK}.takeover`;
 
 // A copy of the launcher runs in a temp tree with a fake ci-postgres.sh. The real script deletes
-// /tmp/ci-postgres, and the CI `test` job uses that folder. The fake logs the GITHUB_ENV that it sees.
+// /tmp/ci-postgres, and the CI `test-shard` jobs use that folder. The fake logs the GITHUB_ENV that it sees.
 const tree = (envFiles: string[] = []) => {
   const dir = mkdtempSync(join(tmpdir(), 'ci-container-'));
 
@@ -74,17 +75,21 @@ const launch = (
     down = false,
     envFiles = [] as string[],
     githubEnv = false,
+    guard = undefined as 'dead' | 'live' | undefined,
     lock = undefined as 'dead' | 'live' | undefined,
     status = '0',
   } = {}
 ) => {
   const dir = tree(envFiles);
+  const pid = (state: 'dead' | 'live') =>
+    state === 'live' ? String(process.pid) : DEAD_PID;
 
   if (lock) {
-    symlinkSync(
-      lock === 'live' ? String(process.pid) : DEAD_PID,
-      join(dir, LOCK)
-    );
+    symlinkSync(pid(lock), join(dir, LOCK));
+  }
+
+  if (guard) {
+    symlinkSync(pid(guard), join(dir, GUARD));
   }
 
   const result = runScript(
@@ -99,7 +104,7 @@ const launch = (
     }
   );
 
-  return { ...result, lock: join(dir, LOCK) };
+  return { ...result, guard: join(dir, GUARD), lock: join(dir, LOCK) };
 };
 
 const mainRun = (log: string) =>
@@ -238,6 +243,35 @@ describe('scripts/ci-container.sh', () => {
 
       expect(status).toBe(0);
       expect(mainRun(log)).not.toBe('');
+    });
+
+    // Two launchers that see a dead PID must not both take the lock: one at a time takes over.
+    it('leaves a stale lock alone while a live launcher takes it over, and names that launcher', () => {
+      const { guard, lock, log, status, stderr } = launch('design:check', {
+        guard: 'live',
+        lock: 'dead',
+      });
+
+      expect(status).toBe(1);
+      expect(stderr).toContain(`PID ${process.pid}`);
+      expect(held(lock)).toBe(true);
+      expect(held(guard)).toBe(true);
+      expect(log).not.toContain('docker run');
+    });
+
+    it('removes the guard of a takeover that was killed, and takes the lock', () => {
+      const { guard, log, status } = launch('design:check', {
+        guard: 'dead',
+        lock: 'dead',
+      });
+
+      expect(status).toBe(0);
+      expect(held(guard)).toBe(false);
+      expect(mainRun(log)).not.toBe('');
+    });
+
+    it('removes the guard after a takeover', () => {
+      expect(held(launch('design:check', { lock: 'dead' }).guard)).toBe(false);
     });
 
     it.each([

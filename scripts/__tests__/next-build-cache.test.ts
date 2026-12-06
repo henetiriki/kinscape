@@ -27,7 +27,7 @@ describe('the Next.js build cache', () => {
           /name: Restore the Next\.js build cache\n[\s\S]*?key: (.+)\n\s*path: (.+)/
         )
         ?.slice(1),
-      `setup-workspace needs a "Restore the Next.js build cache" step with the key and path ci.yml's e2e job restores`
+      `setup-workspace needs a "Restore the Next.js build cache" step with the key and path ci.yml's e2e-shard job restores`
     ).toEqual([prefix, path]);
   });
 });

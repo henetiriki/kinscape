@@ -47,8 +47,14 @@ LOCK="${TMPDIR:-/tmp}/ks-ci-container.lock"
 active="Another run of the launcher is active. Wait for it, use --wait, or remove $LOCK."
 holder=
 
-# Returns 1 while another launcher holds the lock, and sets `holder` to its PID.
+# Two launchers can see the same dead PID. One at a time takes the lock over, under a guard that is
+# a symlink to its PID, so the second never removes the new lock of the first.
+GUARD="$LOCK.takeover"
+
+# Returns 1 while another launcher holds the lock or takes it over, and sets `holder` to its PID.
 acquire() {
+  local stale
+
   ln -s "$$" "$LOCK" 2>/dev/null && return 0
 
   holder="$(readlink "$LOCK" 2>/dev/null || true)"
@@ -57,8 +63,35 @@ acquire() {
     return 1
   fi
 
-  rm -f "$LOCK"
-  ln -s "$$" "$LOCK" 2>/dev/null
+  stale="$holder"
+
+  if ! ln -s "$$" "$GUARD" 2>/dev/null; then
+    holder="$(readlink "$GUARD" 2>/dev/null || true)"
+
+    # The launcher that made the guard was killed.
+    if ! kill -0 "$holder" 2>/dev/null; then
+      rm -f "$GUARD"
+      acquire
+      return
+    fi
+
+    return 1
+  fi
+
+  # The lock may have changed since the first read.
+  if [[ "$(readlink "$LOCK" 2>/dev/null || true)" == "$stale" ]]; then
+    rm -f "$LOCK"
+  fi
+
+  if ln -s "$$" "$LOCK" 2>/dev/null; then
+    rm -f "$GUARD"
+    return 0
+  fi
+
+  rm -f "$GUARD"
+  holder="$(readlink "$LOCK" 2>/dev/null || true)"
+
+  return 1
 }
 
 announced=0

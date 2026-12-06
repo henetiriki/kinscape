@@ -21,8 +21,11 @@ type Job = {
 type Step = { env?: Record<string, string>; name?: string; run?: string };
 
 const jobs = (parse(read(WORKFLOW)) as { jobs: Record<string, Job> }).jobs;
+// `npm run e2e` is the step, and `npm run e2e:install` is not.
+const runs = (command: string) => (step: Step) =>
+  step.run === command || step.run?.startsWith(`${command} `) === true;
 const indexOf = (job: string, run: string) =>
-  jobs[job]?.steps.findIndex(step => step.run?.startsWith(run)) ?? -1;
+  jobs[job]?.steps.findIndex(runs(run)) ?? -1;
 
 // NFR-09
 describe('the Postgres container of CI', () => {
@@ -104,9 +107,7 @@ describe('the Postgres container of CI', () => {
   it.each(['e2e-shard', 'e2e-perf'])(
     'runs the %s job with the memory sign-in over the database',
     job => {
-      const step = jobs[job]?.steps.find(({ run }) =>
-        run?.startsWith('npm run e2e')
-      );
+      const step = jobs[job]?.steps.find(runs('npm run e2e'));
 
       expect(step?.env?.KINSCAPE_MEMORY_SIGN_IN).toBe('1');
       expect(step?.env?.KINSCAPE_MEMORY_ADAPTERS).toBeUndefined();
@@ -140,9 +141,7 @@ describe('the Postgres container of CI', () => {
   });
 
   it('prints the Vitest project labels as plain text in the test-shard job', () => {
-    const step = jobs['test-shard']?.steps.find(({ run }) =>
-      run?.startsWith('npm test')
-    );
+    const step = jobs['test-shard']?.steps.find(runs('npm test'));
 
     expect(step?.env?.NO_COLOR).toBe('1');
   });

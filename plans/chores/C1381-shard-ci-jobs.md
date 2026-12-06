@@ -20,7 +20,7 @@ Each `e2e-shard` keeps the step "Cache the Playwright browser" with today's key 
 
 **test.** If D3 is A, `ci.yml` replaces the `test` job with two jobs:
 
-- `test-shard`: a matrix of 2. Each shard starts Postgres (`scripts/ci-postgres.sh test`) and runs `npm test -- --shard=<n>/<total> --reporter=default --reporter=blob`. It also sets the four `--coverage.thresholds.*` to 0, because `@vitest/coverage-v8` checks the thresholds in each run, and one shard covers only part of the code. It uploads `.vitest-reports/` as `test-blob-<index>` with `if: ${{ !cancelled() }}`.
+- `test-shard`: a matrix of 2. Each shard starts Postgres (`scripts/ci-postgres.sh test`) and runs `npm test -- --shard=<n>/<total> --reporter=default --reporter=blob`. It also sets the four `--coverage.thresholds.*` to 0, because `@vitest/coverage-v8` checks the thresholds in each run, and one shard covers only part of the code. It uploads `.vitest/blob/` as `test-blob-<index>` with `if: ${{ !cancelled() }}`.
 - `test`: `needs: test-shard` and `if: ${{ !cancelled() && !github.event.pull_request.draft }}`. It downloads the blobs and runs `npm test -- --merge-reports`. This run applies the 100% thresholds of `vitest.config.mts` to the merged coverage. Then it uploads `coverage/lcov.info` as `coverage`. A last step fails unless `needs.test-shard.result` is `success`.
 
 The `coverage` job keeps `needs: test` and its steps.
@@ -123,3 +123,8 @@ If D3 is B, the test rows lose their `test` parts, and `vitest.config.mts`, `env
 - The ruleset `scripts/github/ruleset-main.json`.
 
 ## Deviations
+
+- The blob folder is `.vitest/blob/`, the Vitest 5.1.2 default, not `.vitest-reports/`. Two local shards and `--merge-reports` gave one merged coverage and applied the 100% thresholds.
+- The shard upload sets `include-hidden-files: true`, because `upload-artifact` skips a folder with a dot name.
+- The `test` job has a checkout and `npm ci`, because the merge reads `vitest.config.mts` and the source files.
+- `ci-shards.test.ts`, `ci-postgres.test.ts` and `playwright-failures.test.ts` match `npm run e2e` as a whole command or with arguments. A prefix match also took `npm run e2e:install`.

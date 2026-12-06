@@ -22,7 +22,7 @@ What starts each GitHub Actions workflow, its jobs, and the reusable workflows i
 | | schedule | `0 5 * * 1,4` | |
 | | workflow_dispatch | | |
 | CI: PR checks<br>`ci-pr-checks.yml` | pull_request | `opened, synchronize, reopened, edited, labeled, unlabeled` | pr-checks |
-| CI<br>`ci.yml` | pull_request | `opened, synchronize, reopened, ready_for_review` | quality · test · coverage · boundaries · words · image · e2e · design · gallery |
+| CI<br>`ci.yml` | pull_request | `opened, synchronize, reopened, ready_for_review` | quality · test-shard · test · coverage · boundaries · words · image · e2e-shard · e2e-perf · e2e · design · gallery |
 | | push | `main` | |
 | Claude: Build<br>`claude-build.yml` · calls Claude: Run (shared) | pull_request_review | `submitted` | approve · build |
 | Claude: Code review<br>`claude-code-review.yml` | pull_request | `opened, synchronize, ready_for_review, reopened` | claude-review · summary |

@@ -209,7 +209,10 @@ describe('the failure artifacts of ci.yml', () => {
       ['gallery', 'gallery', 'npm run design:gallery'],
     ]) {
       const { steps } = jobs[job];
-      const tests = steps.findIndex(step => step.run?.startsWith(run));
+      // `npm run e2e` is the step, and `npm run e2e:install` is not.
+      const tests = steps.findIndex(
+        step => step.run === run || step.run?.startsWith(`${run} `)
+      );
 
       expect(tests).toBeGreaterThan(-1);
       expect(steps.indexOf(upload(job, artifact) as Step)).toBeGreaterThan(

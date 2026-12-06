@@ -19,8 +19,11 @@ const THRESHOLDS = ['branches', 'functions', 'lines', 'statements'].map(
   key => `--coverage.thresholds.${key}=0`
 );
 
-const run = (job: string, start: string): Step | undefined =>
-  jobs[job]?.steps?.find(step => step.run?.startsWith(start));
+// `npm run e2e` is the step, and `npm run e2e:install` is not.
+const run = (job: string, command: string): Step | undefined =>
+  jobs[job]?.steps?.find(
+    step => step.run === command || step.run?.startsWith(`${command} `)
+  );
 
 const shards = (job: string) =>
   Object.values(jobs[job]?.strategy?.matrix ?? {})[0]?.length;
@@ -78,7 +81,7 @@ describe('the test jobs of ci.yml', () => {
     });
 
     const upload = jobs['test-shard']?.steps?.find(
-      ({ with: input }) => input?.path === '.vitest-reports/'
+      ({ with: input }) => input?.path === '.vitest/blob/'
     );
 
     expect(upload?.if).toBe('${{ !cancelled() }}');

@@ -104,6 +104,15 @@ const EditPanel = ({
   );
 };
 
+/** The flow after a click on empty map. */
+const afterEmptyClick = (current: Flow, point: ClickPoint): Flow => {
+  if (current.kind === 'edit') return current;
+
+  if (current.kind !== 'panel') return { kind: 'click', point };
+
+  return current.place ? current : { ...current, point };
+};
+
 // The setters of the flow. Each one that opens a panel counts in `again` (see `Flow`).
 const useFlowActions = (setFlow: Dispatch<SetStateAction<Flow>>) => {
   const again = useRef(0);
@@ -141,15 +150,7 @@ const useFlowActions = (setFlow: Dispatch<SetStateAction<Flow>>) => {
     ),
     onEmptyClick: useCallback(
       (point: ClickPoint) =>
-        setFlow(current =>
-          current.kind === 'edit'
-            ? current
-            : current.kind === 'panel'
-              ? current.place
-                ? current
-                : { ...current, point }
-              : { kind: 'click', point }
-        ),
+        setFlow(current => afterEmptyClick(current, point)),
       [setFlow]
     ),
     openPanel: useCallback(
@@ -169,17 +170,21 @@ const panelOf = (
   closeOwn: (own: number) => void,
   save: (input: unknown) => Promise<{ ok: boolean }>,
   saveEdit: (input: unknown) => Promise<{ ok: boolean }>
-) =>
-  flow.kind === 'panel' ? (
-    <PinForm
-      key={flow.again}
-      onCancel={close}
-      onSave={save}
-      onSaved={() => closeOwn(flow.again)}
-      place={flow.place}
-      point={flow.point}
-    />
-  ) : flow.kind === 'edit' ? (
+) => {
+  if (flow.kind === 'panel') {
+    return (
+      <PinForm
+        key={flow.again}
+        onCancel={close}
+        onSave={save}
+        onSaved={() => closeOwn(flow.again)}
+        place={flow.place}
+        point={flow.point}
+      />
+    );
+  }
+
+  return flow.kind === 'edit' ? (
     <EditPanel
       id={flow.id}
       key={`edit-${flow.again}`}
@@ -188,6 +193,7 @@ const panelOf = (
       onSaved={() => closeOwn(flow.again)}
     />
   ) : undefined;
+};
 
 /**
  * The state of the add and edit flows (PIN-01, PIN-02, NFR-05). On a desktop it gives the button

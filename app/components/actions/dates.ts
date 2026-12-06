@@ -22,8 +22,11 @@ export const dateLine = ({
   born,
   deceased,
   died,
-}: Pick<PersonDates, 'born' | 'deceased' | 'died'>): string =>
-  `${born || '?'} –${died || deceased ? ` ${died || '?'}` : ''}`;
+}: Pick<PersonDates, 'born' | 'deceased' | 'died'>): string => {
+  const end = died || deceased ? ` ${died || '?'}` : '';
+
+  return `${born || '?'} –${end}`;
+};
 
 /** The line in words, for a screen reader: "Born in 1889, died unknown". */
 export const dateWords = ({

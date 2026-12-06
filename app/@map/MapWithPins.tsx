@@ -16,6 +16,12 @@ import { usePinDetails, usePins } from '@ks/features/pins';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 
+const popupStateOf = (loaded: boolean, failed: boolean) => {
+  if (loaded) return 'loaded' as const;
+
+  return failed ? ('failed' as const) : ('loading' as const);
+};
+
 /**
  * The popup of the open Pin. It asks for the details when it mounts, so the popup sends no
  * request before a click. The loading and failed states show the event type and both date lines
@@ -38,6 +44,7 @@ const OpenPinPopup = ({
   place?: { x: number; y: number };
 }) => {
   const { data, isError, isFetching, refetch } = usePinDetails(pin.id);
+  const popupState = popupStateOf(Boolean(data), isError && !isFetching);
   const shared = {
     address: data?.address,
     event: pin.eventType,
@@ -64,11 +71,7 @@ const OpenPinPopup = ({
     onRetry: () => void refetch(),
     reading: readFuzzyDate(pin),
     recorded: formatFuzzyDate(pin),
-    state: data
-      ? ('loaded' as const)
-      : isError && !isFetching
-        ? ('failed' as const)
-        : ('loading' as const),
+    state: popupState,
   };
 
   return place ? (

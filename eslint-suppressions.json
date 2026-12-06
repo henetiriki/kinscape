@@ -7,19 +7,9 @@
       "count": 1
     }
   },
-  "app/@map/MapWithPins.tsx": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
   "app/@map/__tests__/MapWithPins.test.tsx": {
     "sonarjs/assertions-in-tests": {
       "count": 1
-    }
-  },
-  "app/@map/useAddPin.tsx": {
-    "sonarjs/no-nested-conditional": {
-      "count": 3
     }
   },
   "app/__tests__/alias.test.tsx": {
@@ -64,11 +54,6 @@
   },
   "app/components/actions/__tests__/RelationshipRow.test.tsx": {
     "sonarjs/anchor-precedence": {
-      "count": 1
-    }
-  },
-  "app/components/actions/dates.ts": {
-    "sonarjs/no-nested-template-literals": {
       "count": 1
     }
   },
@@ -468,11 +453,6 @@
   "lib/domain/persons/__tests__/schemas.test.ts": {
     "sonarjs/prefer-specific-assertions": {
       "count": 1
-    }
-  },
-  "next.config.ts": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 2
     }
   },
   "scripts/__tests__/agent-gate.test.ts": {

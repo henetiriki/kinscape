@@ -34,6 +34,12 @@ export type CanvasSnapshot = {
   viewport: { height: number; width: number };
 };
 
+/** A file of the design system build that the canvas copy holds differently, or holds alone, or lacks. */
+export type CanvasStale = {
+  kind: 'differs' | 'extra' | 'missing';
+  path: string;
+};
+
 /** A file of a pull request, as `pulls/<n>/files` returns it. */
 export type Changed = {
   additions: number;

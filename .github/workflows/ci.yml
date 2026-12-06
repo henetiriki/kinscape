@@ -288,7 +288,14 @@ jobs:
         run: npm ci
       # Writes a file for each component card, and opens each from disk at two widths.
       - name: Open the gallery files
+        id: gallery
         run: npm run design:gallery
+      # Compares the design system build with its canvas copy. It runs after a failed card comparison
+      # too, so a stale copy shows with the card failure. It makes its own build, so it does not use the
+      # output of the gallery step. It needs only the dependencies of `npm ci`.
+      - name: Compare the canvas copy of the design system
+        if: ${{ success() || steps.gallery.outcome == 'failure' }}
+        run: npm run design-system && node scripts/canvas-copy-check.mts
       # A card that differs leaves its expected, actual and diff image in test-results/. A failed test
       # also leaves its trace and screenshot there.
       - name: Upload the gallery results

@@ -40,6 +40,7 @@ The tech lead, or a local session that the tech lead starts, deletes these gener
   - `lib/design/samples.mts`
   - `lib/design/states.mts`
   - a component in `CONTROLS`
+  - a change that the compare step of the `gallery` job flags. For example, `data/sources.json` gives its rows to the Credits and SourcesList previews through `lib/design/states.mts`.
 - **Where.** Run the steps on the branch of the Spec or Chore that makes the change, before its pull request merges. Never run them from `main`. The refresh in step 5, the session in step 7 and the workflow each commit. If the branch merges a `main` that holds another design system change, run steps 3 to 5 again.
 - **Order.**
   1. Change the code.

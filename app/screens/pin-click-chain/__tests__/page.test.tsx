@@ -5,6 +5,9 @@ import NoBoundary, {
   metadata as noBoundary,
 } from '@ks/app/screens/pin-click-chain/no-boundary/page';
 import Page, { metadata } from '@ks/app/screens/pin-click-chain/page';
+import SavedToast, {
+  metadata as savedToast,
+} from '@ks/app/screens/pin-click-chain/saved-toast/page';
 
 vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
 vi.mock('next/navigation', () => ({
@@ -54,6 +57,21 @@ it('says that no boundary is known at the point in the sea', async () => {
   within(popup).getByRole('button', { name: 'Add a pin here' });
 });
 
+// PIN-05
+it('shows the save toast over the map on 1950-01-01, with no popup', async () => {
+  render(await SavedToast());
+
+  expect(screen.getByText('Pin saved. Transvaal').textContent).toBe(
+    'Pin saved. Transvaal'
+  );
+  screen.getByRole('button', { name: 'Add a pin' });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(
+    (screen.getByRole('textbox', { name: 'Date shown' }) as HTMLInputElement)
+      .value
+  ).toBe('1950');
+});
+
 // NFR-05
 it('puts the point, the rows and the note in the date sheet on a phone, with no popup', async () => {
   phoneScreen();
@@ -75,8 +93,9 @@ it('puts the point, the rows and the note in the date sheet on a phone, with no 
 });
 
 it('titles each page', () => {
-  expect([metadata.title, noBoundary.title]).toEqual([
+  expect([metadata.title, noBoundary.title, savedToast.title]).toEqual([
     'Click popup, chain',
     'Click popup, no boundary',
+    'Pin saved, toast',
   ]);
 });

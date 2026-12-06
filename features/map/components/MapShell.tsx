@@ -307,6 +307,11 @@ const clickPoint = ({ position: [longitude, latitude] }: ClickProp) => ({
   longitude,
 });
 
+/** The place of the `toast` slot: the bottom centre of the free map area, above the dock. */
+export const MapToast = ({ children }: { children: ReactNode }) => (
+  <div className={styles.toast}>{children}</div>
+);
+
 const MapPane = ({ padding, phone, props, state }: PartArgs) => {
   const { click, onClosePin, onEmptyClick, onOpenPin, pin, toast } = props;
 
@@ -351,7 +356,7 @@ const MapPane = ({ padding, phone, props, state }: PartArgs) => {
         (pin?.popup('floating', state.point) ??
           (click &&
             click.popup(state.point, state.chain.chainAt(clickPoint(click)))))}
-      {toast && <div className={styles.toast}>{toast}</div>}
+      {toast && <MapToast>{toast}</MapToast>}
     </>
   );
 };

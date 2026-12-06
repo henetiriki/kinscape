@@ -95,12 +95,15 @@ export type PopupPin = {
     title: string;
 };
 
-/** The click popup of a click on empty map: floating at the `place` of `position` (longitude, latitude). */
+/**
+ * The click popup of a click on empty map: floating at the `place` of `position` (longitude,
+ * latitude). `chain` is the rows of the Polities at the point on the Map date.
+ */
 export type ClickProp = {
     popup: (place: {
         x: number;
         y: number;
-    }) => ReactNode;
+    }, chain: ReactNode) => ReactNode;
     position: [number, number];
 };
 /** A Pin of a fan: its id, its Event type and the reading of its date, such as "From 1890 to 1905". */
@@ -276,6 +279,19 @@ export type Fix = {
     day: Day;
     label: string;
     precision: Precision;
+};
+export type PolityCollection = {
+    features: PolityFeature[];
+    type: 'FeatureCollection';
+};
+/** A boundary or a label feature of the `polities` source, with its `kind`, `polity` and dates in `properties`. */
+export type PolityFeature = {
+    geometry: {
+        coordinates: number[];
+        type: 'Point';
+    } | BoundaryVersion['geometry'];
+    properties: Record<string, boolean | null | number | string>;
+    type: 'Feature';
 };
 export type Precision = 'day' | 'month' | 'year';
 export type Problem = {
@@ -1320,6 +1336,10 @@ declare const Floating: ({ children, label, loading, onClose, }: {
     label: string;
     loading?: boolean;
 } & Pick<PinPopupArgs, "onClose">) => import("react").JSX.Element;
+/** The note of a phone sheet. `foot` pushes it to the end of the date sheet. */
+declare const PhoneNote: ({ foot }: {
+    foot?: boolean;
+}) => import("react").JSX.Element;
 /** The popup of a Pin (PIN-02): the Person, the event type, both date lines and the address. */
 export declare const PinPopup: ({ address, chain, event, form, name, onAddHere, onClose, onEdit, onRetry, reading, recorded, state, }: PinPopupArgs) => import("react").JSX.Element;
 /** The floating popup at a map point, in pixels from the corner of the overlay area. */
@@ -1348,6 +1368,17 @@ export declare const ClickPopup: ({ chain, onAdd, onClose, point, x, y, }: {
     y: number;
 }) => import("react").JSX.Element;
 export type ClickPopupProps = Parameters<typeof ClickPopup>[0];
+
+/**
+ * The Polities that hold a point on the Map date, one name per row. An empty list says that no
+ * boundary is known. `'loading'` shows a `LoadingBar` where the rows will be.
+ */
+export declare const ChainRows: ({ rows, }: {
+    rows: "loading" | readonly {
+        name: string;
+    }[];
+}) => import("react").JSX.Element;
+export type ChainRowsProps = Parameters<typeof ChainRows>[0];
 
 /** The phone's non-modal date sheet: the map stays usable behind it. Collapsed or expanded; the grabber toggles it. */
 export declare const BottomSheet: ({ children, expanded, onExpandedChange, }: {

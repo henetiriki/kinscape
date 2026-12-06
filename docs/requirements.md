@@ -23,7 +23,7 @@ A private, single-user web app for placing the user's ancestors on a map of Sout
 
 **Users:** one in v1. No sign-up or sharing, but the data must stay private and be backed up, and adding users later must not need a rebuild ([NFR-09](#nfr-09)).
 
-**How to read this spec:** it is written for delivery with AI agents. Every requirement has an ID, a priority (Must, Should, Could) and testable wording. Agents cite IDs in plans, commits and PRs. The acceptance checks are examples, not the whole test.
+**How to read this spec:** AI agents deliver it. Every requirement has an ID, a priority (Must, Should, Could) and testable wording. Agents cite IDs in plans, commits and PRs. The acceptance checks are examples, not the whole test.
 
 The long pole is data, not code: researching and digitising 300+ years of shifting boundaries will take far more effort than building the map.
 
@@ -73,7 +73,7 @@ The map is the main screen; changing the map date must feel instant, with no rel
 
 - (M4) Given map date 1900-01-01, when the user clicks on Bloemfontein, then the panel shows Orange Free State.
 
-- (M4) Dragging the slider from 1890 to 1915 shows the Boer republics give way to colonies and then to the four Union provinces, with no frame taking longer than the target in [NFR-01](#nfr-01).
+- (M4) Given the user drags the slider from 1890 to 1915, then the Boer republics change to colonies and then to the four Union provinces, with no frame taking longer than the target in [NFR-01](#nfr-01).
 
 ## Historical boundaries and names
 
@@ -134,11 +134,11 @@ The app saves a Pin dated before 1652-01-01, or a Pin with a Place outside the m
 
 - Given a residence pin at "Farm Rietfontein, district Graaff-Reinet" from 1840 to 1855, it shows at map date 1850 and is hidden at 1860.
 
-- (M4) Saving a pin at Bloemfontein dated 1870 stores "Orange Free State" as its polity.
+- (M4) Given a Pin at Bloemfontein dated 1870, when the user saves it, then it stores "Orange Free State" as its polity.
 
-- Saving a pin at Bloemfontein dated 1950 stores "Orange Free State" as its polity.
+- Given a Pin at Bloemfontein dated 1950, when the user saves it, then it stores "Orange Free State" as its polity.
 
-- (M4) Saving a pin at Bloemfontein dated 1950 stores "Orange Free State", then "Union of South Africa".
+- (M4) Given a Pin at Bloemfontein dated 1950, when the user saves it, then it stores "Orange Free State", then "Union of South Africa".
 
 ## Exploring the family over time
 
@@ -291,21 +291,21 @@ The key to a live slider is loading every boundary version once and changing onl
 
 ## Build milestones
 
-Prove the live slider with a few easy epochs first, then add people, then spend the long tail on historical data. The PO checks the outcome of a milestone's Intent, then closes it ([Intent, Spec, Plan](how-we-work.md#intent-spec-plan)).
+Prove the live slider with a few easy epochs first. Then add people. Then spend the long tail on historical data. A milestone closes as [Intent, Spec, Plan](how-we-work.md#intent-spec-plan) says.
 
 1.  **M0 Foundations.** Repo, CLAUDE.md pointing at this spec, stack scaffold, CI with lint, tests and an empty boundary validator. Exit: a blank map deployed.
 
 2.  **M1 Time-aware map.** Boundary model and date control with the epochs of the data: 1910, 1994, 1 Mar 2006 and 3 Apr 2009, with the province renames of 1995, 1997 and 2003. Covers [MAP-01](#map-01) to [MAP-06](#map-06), [BND-01](#bnd-01), [BND-02](#bnd-02), [BND-06](#bnd-06), [BND-07](#bnd-07), [NFR-01](#nfr-01), [NFR-08](#nfr-08).
 
 3.  **M2 People and pins.** [PPL-01](#ppl-01), [PPL-02](#ppl-02), [PIN-01](#pin-01) (by clicking the map or typing coordinates) to [PIN-04](#pin-04), [PIN-06](#pin-06), persistence and sign-in ([NFR-03](#nfr-03)), [NFR-09](#nfr-09), [NFR-10](#nfr-10). Exit: create a person, pin them, watch the pin appear and disappear as the date moves. Given a pin, when the map date is inside its earliest to latest dates, then it shows, and otherwise it is hidden; display windows and fuzzy halos stay in [EXP-01](#exp-01) and [EXP-02](#exp-02) (M3). Also:
-    - Given the user's Tree has been entered, when the tech lead [creates a second Account](infrastructure.md#adding-an-account), then all the user's people and pins are unchanged and not re-entered.
+    - Given the user entered the Tree, when the tech lead [creates a second Account](infrastructure.md#adding-an-account), then all the user's people and pins stay and the user enters none again.
     - Given two Accounts with separate Trees, when the second signs in, then they see none of the first Tree's people or pins, but the same historical maps.
     - Given an unpublished Tree, when a Viewer with no Account reads any of its data, then nothing is returned.
     - Given v1, when the user uses it, then they see only a sign-in: no sign-up, sharing or account screens.
 
 4.  **M3 Jurisdiction and exploring.** [PIN-05](#pin-05), [MAP-07](#map-07), [EXP-01](#exp-01) to [EXP-05](#exp-05), [NFR-04](#nfr-04).
 
-5.  **M4 Pre-Union boundaries.** Research and digitise the polity layer from 1652 to 1910 ([BND-03](#bnd-03) to [BND-05](#bnd-05)), then district layers ([BND-11](#bnd-11)) for the regions the user's family lived in first, and each acceptance check tagged (M4).
+5.  **M4 Pre-Union boundaries.** Research and digitise the polity layer from 1652 to 1910 ([BND-03](#bnd-03) to [BND-05](#bnd-05)), then district layers ([BND-11](#bnd-11)) for the regions of the user's family first. M4 also takes each acceptance check tagged (M4).
 
 6.  **M5 Apartheid-era homelands and richer views.** Homeland layers ([BND-12](#bnd-12)), [MAP-08](#map-08), [MAP-09](#map-09), [EXP-06](#exp-06), [EXP-07](#exp-07), [PIN-07](#pin-07), [PIN-08](#pin-08).
 

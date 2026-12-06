@@ -32,6 +32,32 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
+# Two runs would share the volumes, and two e2e runs would share Postgres and its port. A lock
+# that names a PID which is gone is a leftover of a run that was killed.
+LOCK="${TMPDIR:-/tmp}/ks-ci-container.lock"
+
+if ! mkdir "$LOCK" 2>/dev/null; then
+  if kill -0 "$(cat "$LOCK/pid" 2>/dev/null)" 2>/dev/null; then
+    echo "Another run of the launcher is active (PID $(cat "$LOCK/pid")). Wait for it, or remove $LOCK." >&2
+    exit 1
+  fi
+
+  rm -rf "$LOCK"
+  mkdir "$LOCK"
+fi
+
+echo "$$" >"$LOCK/pid"
+
+# The trap also runs after a failed start or a failed test.
+cleanup() {
+  rm -rf "$LOCK"
+
+  if [[ "$script" == e2e ]]; then
+    docker rm --force "$POSTGRES" >/dev/null 2>&1 || true
+  fi
+}
+trap cleanup EXIT INT TERM
+
 case "$(uname -m)" in
   aarch64 | arm64) host=arm64 ;;
   *) host=amd64 ;;
@@ -50,14 +76,16 @@ next="ks-ci-next-$arch"
 node="ks-ci-node-$arch"
 cache=ks-ci-npm-cache
 
-# Docker makes a new volume as root, and npm ci runs as user 1001.
-docker run --rm --user 0 \
+# Docker makes a new volume as root, and npm ci runs as user 1001. The platform is the one of the
+# main run: a digest holds one platform at a time, so another platform would pull the image twice.
+docker run --rm --user 0 --platform "linux/$arch" \
   --volume "$modules:/v/modules" --volume "$next:/v/next" \
   --volume "$node:/v/node" --volume "$cache:/v/cache" \
   --entrypoint chown "$IMAGE" 1001:1001 /v/modules /v/next /v/node /v/cache
 
 flags=(
-  --rm --user 1001 --platform "linux/$arch"
+  # --init makes an init process PID 1, so Ctrl-C reaches npm, next and Playwright too.
+  --rm --init --user 1001 --platform "linux/$arch"
   --volume "$ROOT:$WORK" --workdir "$WORK"
   --volume "$modules:$WORK/node_modules" --volume "$next:$WORK/.next"
   --volume "$node:/opt/ks-node" --volume "$cache:/tmp/npm-cache"
@@ -74,10 +102,9 @@ for file in "$ROOT"/.env "$ROOT"/.env*.local; do
 done
 
 if [[ "$script" == e2e ]]; then
-  trap 'docker rm --force "$POSTGRES" >/dev/null 2>&1 || true' EXIT INT TERM
-
-  # The certificate names localhost, so the container shares the network of Postgres.
-  vars="$("$(dirname "$0")/ci-postgres.sh" e2e)"
+  # The certificate names localhost, so the container shares the network of Postgres. In a shell
+  # that has GITHUB_ENV, ci-postgres.sh writes its variables there and prints none.
+  vars="$(env -u GITHUB_ENV "$(dirname "$0")/ci-postgres.sh" e2e)"
 
   while IFS= read -r line; do
     flags+=(--env "$line")
@@ -89,35 +116,9 @@ if [[ "$script" == e2e ]]; then
   )
 fi
 
-# The steps in the container. $1 is the npm script, the rest are its arguments.
-inside='
-set -euo pipefail
-major="$(sed -E "s/^v?([0-9]+).*/\1/" .nvmrc)"
-case "$(uname -m)" in aarch64) node_arch=arm64 ;; *) node_arch=x64 ;; esac
-
-# The Node of .nvmrc, as setup-node installs it in CI. The volume keeps it between runs.
-if ! /opt/ks-node/bin/node --version 2>/dev/null | grep -q "^v${major}\."; then
-  base="https://nodejs.org/dist/latest-v${major}.x"
-  curl -fsSL "$base/SHASUMS256.txt" -o /tmp/SHASUMS256.txt
-  line="$(grep -E " node-v[0-9.]+-linux-${node_arch}\.tar\.gz$" /tmp/SHASUMS256.txt)"
-  file="${line##* }"
-  curl -fsSL "$base/$file" -o "/tmp/$file"
-  (cd /tmp && echo "$line" | sha256sum --check --status)
-  tar -xzf "/tmp/$file" -C /opt/ks-node --strip-components=1
-fi
-export PATH="/opt/ks-node/bin:$PATH"
-mkdir -p "$HOME"
-
-npm ci
-if [ "$1" = e2e ]; then
-  npm run db:migrate
-  node scripts/seed-ci.mts
-fi
-npm run "$1" -- "${@:2}"
-'
-
-# Keep the status: the trap removes Postgres, and the launcher exits with the status of the container.
+# Keep the status: the trap removes the lock and Postgres, and the launcher exits with the status of
+# the container. The repo is mounted, so the container has the steps in scripts/ci-container-inside.sh.
 status=0
-docker run "${flags[@]}" "$IMAGE" bash -c "$inside" ci-container "$script" "$@" || status=$?
+docker run "${flags[@]}" "$IMAGE" bash scripts/ci-container-inside.sh "$script" "$@" || status=$?
 
 exit "$status"

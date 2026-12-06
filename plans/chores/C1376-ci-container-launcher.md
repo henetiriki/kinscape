@@ -6,9 +6,9 @@
 
 ## Approach
 
-Add one Bash launcher, `scripts/ci-container.sh <npm script> [args]`. Its usage comment and its steps follow `scripts/ci-postgres.sh`.
+Add one Bash launcher, `scripts/ci-container.sh <npm script> [args]`.
 
-1. Accept only `design:export`, `design:shots`, `design:gallery`, `design:check` and `e2e`. For any other script, print the usage and exit 1. Pass each extra argument after `--`, so `design:gallery --update-snapshots` works.
+1. Accept only `design:export`, `design:shots`, `design:gallery`, `design:check` and `e2e`. For any other script, print the usage. Then exit 1. Pass each extra argument after `--`, so `design:gallery --update-snapshots` works.
 2. Read the image with `sed -n 's/^FROM //p' "$(dirname "$0")/../docker/playwright/Dockerfile"`. The launcher names no image.
 3. Pick the platform. A design command uses `linux/amd64`. `e2e` uses the platform of D2.
 4. Mount the repo at `/__w/kinscape/kinscape`, the path of the CI checkout. Each path that a command writes is then the same as in CI.
@@ -17,22 +17,24 @@ Add one Bash launcher, `scripts/ci-container.sh <npm script> [args]`. Its usage 
    - `ks-ci-next-<arch>` at `.next`;
    - `ks-ci-node-<arch>` for the Node install;
    - `ks-ci-npm-cache` at `/tmp/npm-cache`.
-6. Give each volume to user 1001 with one `docker run --rm --user 0 … chown 1001:1001`. Docker makes a new volume as root, and `npm ci` runs as user 1001.
+6. Give each volume to user 1001 with one `docker run --rm --user 0 --platform … chown 1001:1001`, on the platform of step 3. Docker makes a new volume as root, and `npm ci` runs as user 1001.
 7. Mount an empty read-only file over each host `.env` and `.env*.local` that exists. Next.js and `db:migrate` read these files, and CI has none.
-8. Run the container with `--rm`, `--user 1001`, `--platform` and these variables:
+8. Run the container with `--rm`, `--init` (so Ctrl-C reaches each process), `--user 1001`, `--platform` and these variables:
    - `npm_config_cache=/tmp/npm-cache`;
    - `HOME=/tmp/home`, because user 1001 has no home in the image;
    - `CI=1`, so Playwright takes the CI limits of `scripts/playwright-failures.mts` and starts its own servers.
-9. In the container, run these steps:
-   1. Read the major version from `.nvmrc`. If the Node volume has no Node of that major, download the latest `linux-<arch>.tar.gz` of that major from `nodejs.org/dist/latest-v<major>.x/`. Check its SHA-256 against `SHASUMS256.txt` of the same folder. Put its `bin` first on `PATH`.
-   2. Run `npm ci`. Do not run `npm run e2e:install`: the image has the browser at `/ms-playwright`, so `pinnedImage` of `lib/design/cards.mts` is true.
-   3. Run `npm run <script> -- <args>`.
+9. In the container, run `scripts/ci-container-inside.sh <script> [args]`. It does these steps:
+   1. Read the major version from `.nvmrc`. Read the newest version of that major from `SHASUMS256.txt` at `nodejs.org/dist/latest-v<major>.x/`. If the Node volume lacks it, download the tarball, check its SHA-256 and extract it to a temp folder. Then move the folder into place, point `current` at it and remove older versions. If nodejs.org is not reachable, use the installed Node.
+   2. Put `current/bin` first on `PATH`. Run `npm ci`. Do not run `npm run e2e:install`: the image has the browser at `/ms-playwright`, so `pinnedImage` of `lib/design/cards.mts` is true.
+   3. For `e2e`, run `npm run db:migrate` and `node scripts/seed-ci.mts`.
+   4. Run `npm run <script> -- <args>`.
 10. For `e2e`, do these steps first:
-    1. Set a trap on `EXIT`, `INT` and `TERM` that runs `docker rm --force ks-ci-postgres`. The trap then also runs after a failed start or a failed test.
-    2. Run `scripts/ci-postgres.sh e2e`. Read its three `KEY=value` lines and pass each as `--env`.
+    1. Add `docker rm --force ks-ci-postgres` to the trap of step 12. The trap then also runs after a failed start or a failed test.
+    2. Run `env -u GITHUB_ENV scripts/ci-postgres.sh e2e`. In a shell that has `GITHUB_ENV`, the script writes there and prints nothing. Read its three `KEY=value` lines and pass each as `--env`.
     3. Give the container `--network container:ks-ci-postgres` (D1) and mount `/tmp/ci-postgres` read-only at the same path.
-    4. In the container, run `npm run db:migrate` and `node scripts/seed-ci.mts` before `npm run e2e`, with `E2E_SPLIT=1` and `KINSCAPE_MEMORY_SIGN_IN=1`.
+    4. Give the container `E2E_SPLIT=1` and `KINSCAPE_MEMORY_SIGN_IN=1`.
 11. Exit with the status of the container.
+12. Before the first `docker run`, take the lock `${TMPDIR:-/tmp}/ks-ci-container.lock` with `mkdir` and write the PID of the launcher in it. Two runs would share the volumes and `ks-ci-postgres`. If a live launcher holds the lock, print that. Then exit 1. Take over the lock of a dead PID. One trap on `EXIT`, `INT` and `TERM` removes the lock.
 
 The launcher is a reader of the existing pattern _CI images are Dockerfiles_, as `scripts/ci-postgres.sh` is. It adds no pattern row. `playwright-image.test.ts` gets a test that the launcher reads the `FROM` line.
 
@@ -86,25 +88,27 @@ Two tests carry `@perf` (`e2e/date-dock.spec.ts`, `e2e/pins.spec.ts`). They allo
 
 ## Files that change
 
-| File                                         | New / changed | What                                                                                                                                                                |
-| -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/ci-container.sh`                    | New           | The launcher                                                                                                                                                        |
-| `scripts/__tests__/ci-container.test.ts`     | New           | Runs a copy of the launcher in a temp tree with fake `docker` and fake `ci-postgres.sh`, through `runScript`                                                        |
-| `scripts/__tests__/playwright-image.test.ts` | Changed       | Adds: the launcher reads the `FROM` line                                                                                                                            |
-| `design/CANVAS.md`                           | Changed       | The "proof" paragraph of step 7: name the launcher; the workflow stays the proof                                                                                    |
-| `.github/workflows/design-agent-shots.yml`   | Changed       | Hand-back. The header comment: replace "Nobody exports or renders … locally" with the launcher and "the workflow is the proof"                                      |
-| `docs/infrastructure.md`                     | Changed       | Rows `E2E_SPLIT`, `KINSCAPE_MEMORY_SIGN_IN`, `KINSCAPE_DATABASE_CA_FILE`: add the launcher `e2e`. New section _Local container_: the sandbox setting and the limits |
-| `AGENTS.md`                                  | Changed       | Hand-back. _Commands_: one line for the launcher                                                                                                                    |
-| `.claude/rules/topics/tests.md`              | Changed       | Hand-back. _Checks per run_: use the launcher for `e2e`, `design:export` and `design:gallery`. Leave `design:shots` and `design:check` to CI                        |
-| `scripts/word-count.mts`                     | Changed       | Raises the budget of `docs/infrastructure.md` from 1060 to 1160 words                                                                                               |
-| `scripts/__tests__/word-count.test.ts`       | Changed       | The same budget                                                                                                                                                     |
+| File                                            | New / changed | What                                                                                                                                                                |
+| ----------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/ci-container.sh`                       | New           | The launcher                                                                                                                                                        |
+| `scripts/ci-container-inside.sh`                | New           | The steps in the container                                                                                                                                          |
+| `scripts/__tests__/ci-container.test.ts`        | New           | Runs a copy of the launcher in a temp tree with fake `docker` and fake `ci-postgres.sh`, through `runScript`                                                        |
+| `scripts/__tests__/ci-container-inside.test.ts` | New           | Runs a copy of the inside script with fake `npm`, `node`, `curl`, `tar` and `sha256sum`                                                                             |
+| `scripts/__tests__/playwright-image.test.ts`    | Changed       | Adds: the launcher reads the `FROM` line                                                                                                                            |
+| `design/CANVAS.md`                              | Changed       | The "proof" paragraph of step 7: name the launcher; the workflow stays the proof                                                                                    |
+| `.github/workflows/design-agent-shots.yml`      | Changed       | Hand-back. The header comment: replace "Nobody exports or renders … locally" with the launcher and "the workflow is the proof"                                      |
+| `docs/infrastructure.md`                        | Changed       | Rows `E2E_SPLIT`, `KINSCAPE_MEMORY_SIGN_IN`, `KINSCAPE_DATABASE_CA_FILE`: add the launcher `e2e`. New section _Local container_: the sandbox setting and the limits |
+| `AGENTS.md`                                     | Changed       | Hand-back. _Commands_: one line for the launcher                                                                                                                    |
+| `.claude/rules/topics/tests.md`                 | Changed       | Hand-back. _Checks per run_: use the launcher for `e2e`, `design:export` and `design:gallery`. Leave `design:shots` and `design:check` to CI                        |
+| `scripts/word-count.mts`                        | Changed       | Raises the budget of `docs/infrastructure.md` from 1060 to 1160 words                                                                                               |
+| `scripts/__tests__/word-count.test.ts`          | Changed       | The same budget                                                                                                                                                     |
 
 The test copies the launcher, so it never runs the real `scripts/ci-postgres.sh`. That script deletes `/tmp/ci-postgres`, which the CI `test` job uses while `npm test` runs.
 
 ## Order of work
 
-1. Write `ci-container.test.ts`. See it fail on the missing launcher's behaviour.
-2. Write `scripts/ci-container.sh`. Make the tests pass.
+1. Write `ci-container.test.ts` and `ci-container-inside.test.ts`. See each fail on the missing behaviour.
+2. Write `scripts/ci-container.sh` and `scripts/ci-container-inside.sh`. Make the tests pass.
 3. Add the test to `playwright-image.test.ts`.
 4. Edit `design/CANVAS.md`, `docs/infrastructure.md`, `AGENTS.md` and `tests.md`. Raise the budget in `word-count.mts` and its test.
 5. Leave the `design-agent-shots.yml` row for the tech lead (hand-back rule). The CI build adds `hand-back`.
@@ -112,8 +116,7 @@ The test copies the launcher, so it never runs the real `scripts/ci-postgres.sh`
 
 ## Risks
 
-- **Emulated build time.** Under amd64 emulation, a cold `next build` for `design:check` can pass the 180 s `webServer` timeout of `playwright.config.ts`. The `.next` volume keeps the build cache for later runs. Turn on "Use Rosetta for x86/amd64 emulation" in Docker Desktop. The plan raises no limit.
-- **Pixels under emulation.** If `design:gallery` changes a card image on Apple Silicon, the build reports the file and the difference in `## Deviations`.
+- **Emulated build time.** Under amd64 emulation, a cold `next build` for `design:check` can pass the 180 s `webServer` timeout of `playwright.config.ts`. The `.next` volume keeps the build cache for later runs. Turn on "Use Rosetta for x86/amd64 emulation" in Docker Desktop.- **Pixels under emulation.** If `design:gallery` changes a card image on Apple Silicon, the build reports the file and the difference in `## Deviations`.
 - **A Linux host.** Files that the container writes in the repo belong to user 1001. Docker Desktop on macOS maps them to the host user. The launcher targets Docker Desktop.
 - **Port 5432.** `scripts/ci-postgres.sh` fails if the host already uses `127.0.0.1:5432`. The launcher prints its error.
 
@@ -138,5 +141,8 @@ The test copies the launcher, so it never runs the real `scripts/ci-postgres.sh`
 ## Deviations
 
 - The launcher checks `docker info` first. If the daemon is down, it prints "Docker is not running" and exits 1.
+- The tech lead's `docker manifest inspect --verbose` found `amd64` and `arm64` in the pinned digest, so D2 A holds.
+- The steps in the container moved to `scripts/ci-container-inside.sh`, so a test can run them.
+- The review listed three unlikely cases. The tech lead chose to build all three: `env -u GITHUB_ENV` on the Postgres call, a lock against two runs, and a Node install that moves a whole folder into place. The Node check also runs on each run now.
 - Big: the done check "`design:shots` leaves `design/*.jpg` unchanged" fails on an Apple Silicon Mac under amd64 emulation. The first run rewrote 17 of 88 JPGs. The second run showed 15 of them unchanged from the first run, and 4 that change between runs: `map-loading`, `person-new`, `person-save-failed` and `pin-form-saving`. `design:export` and `design:gallery` leave their files unchanged. The workflow renders the JPGs.
 - Big: `design:check` on an Apple Silicon Mac passes 130 tests and fails 11 (5.3 minutes). Every snapshot comparison matches. The 11 are `large-text.spec.ts` at 392 px, on the `people-*`, `person-*` and `relationship` screens: `main` overflows by 6, 149 or 274 px. The CI `design` job passes on the same commit. The cause is open: amd64 emulation, or another difference in the launcher's environment.

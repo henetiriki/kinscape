@@ -37,15 +37,15 @@ In a fix review or a conflict resolution, never change a test to make a finding 
 
 Before you report done, run the checks that the table gives your run. Paste the output.
 
-| Run                                   | Checks                                                                                                                                                  |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CI build, `build-local`               | Affected test file while you iterate. Then the full `npm test` and `npm run e2e` once. All of [Commands](../../../AGENTS.md#commands) if you built work |
-| Fix review, `fix-review-local`        | All of Commands, but only the affected tests: CI runs `npm run e2e`                                                                                     |
-| Resolve conflict                      | Lint, the affected tests and `format:check`                                                                                                             |
-| Review                                | None: `npm` is off ([`review.md`](../../../.github/agent/review.md))                                                                                    |
-| Unblock refresh                       | None: `refresh-settings.json` allows no `npm` command                                                                                                   |
-| Plan run                              | `npm run words` once, after drafting                                                                                                                    |
-| Refine, or a run that changes no file | None                                                                                                                                                    |
-| Any other run                         | All of Commands                                                                                                                                         |
+| Run                                   | Checks                                                                                                                                                                                                   |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI build, `build-local`               | Affected test file while you iterate. Then the full `npm test` once, and `e2e` once (`scripts/ci-container.sh e2e` in a local session). All of [Commands](../../../AGENTS.md#commands) if you built work |
+| Fix review, `fix-review-local`        | All of Commands, but only the affected tests: CI runs `npm run e2e`                                                                                                                                      |
+| Resolve conflict                      | Lint, the affected tests and `format:check`                                                                                                                                                              |
+| Review                                | None: `npm` is off ([`review.md`](../../../.github/agent/review.md))                                                                                                                                     |
+| Unblock refresh                       | None: `refresh-settings.json` allows no `npm` command                                                                                                                                                    |
+| Plan run                              | `npm run words` once, after drafting                                                                                                                                                                     |
+| Refine, or a run that changes no file | None                                                                                                                                                                                                     |
+| Any other run                         | All of Commands                                                                                                                                                                                          |
 
-In a local session, run `e2e`, `design:export` and `design:gallery` with `scripts/ci-container.sh` ([setup](../../../docs/infrastructure.md#local-container)). Leave `design:shots` and `design:check` to CI. If Docker is not available, say so under Evidence. Name the CI job as the check.
+In a local session, run `e2e` and the design commands with `scripts/ci-container.sh`. [Local container](../../../docs/infrastructure.md#local-container) gives the setup and the limits. If Docker is not available, say so under Evidence. Name the CI job as the check.

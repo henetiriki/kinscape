@@ -2,7 +2,7 @@
 
 - **Spec:** #1341
 - **Requirement IDs:** [NFR-01](../docs/requirements.md#nfr-01), [NFR-04](../docs/requirements.md#nfr-04), [NFR-06](../docs/requirements.md#nfr-06), NFR-11 (new), [MAP-04](../docs/requirements.md#map-04), [EXP-07](../docs/requirements.md#exp-07)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

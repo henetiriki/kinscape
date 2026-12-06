@@ -73,7 +73,7 @@ describe('budgetFor', () => {
     ['design/DESIGN.md', 950],
     ['design/topics/foundations.md', 800],
     ['design/topics/layout.md', 350],
-    ['design/topics/components.md', 1900],
+    ['design/topics/components.md', 2050],
     ['design/topics/feedback.md', 750],
     ['design/topics/map.md', 550],
     ['design/topics/tokens.md', 1020],

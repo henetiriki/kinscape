@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import {
   act,
@@ -11,9 +11,10 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Layer, MapHandle } from '@ks/features/map/types';
-import type { Source } from '@ks/lib/domain/boundaries/types.ts';
+import type { BoundaryData, Source } from '@ks/lib/domain/boundaries/types.ts';
 
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { polityCollection } from '@ks/lib/domain/map/features.mts';
 import { dayOf } from '@ks/lib/domain/map/map-date.mts';
 
 const mapView = vi.hoisted(() => vi.fn());
@@ -69,6 +70,46 @@ const onSignOut = vi.fn(() => Promise.resolve());
 const account = { email: 'a@example.test', initial: 'A', onSignOut };
 
 const lastProps = () => mapView.mock.calls.at(-1)?.[0];
+
+// A synthetic square around 28° E, 26° S that holds a Polity from 100 days before today until now and after.
+const LOOKUP: BoundaryData = {
+  boundaries: [
+    {
+      confidence: 'high',
+      contested: false,
+      file: 'f',
+      geometry: {
+        coordinates: [
+          [
+            [
+              [27, -27],
+              [29, -27],
+              [29, -25],
+              [27, -25],
+              [27, -27],
+            ],
+          ],
+        ],
+        type: 'MultiPolygon',
+      },
+      level: 'polity',
+      polity: 'a',
+      source: 's',
+      validFrom: asDay(dayOf(new Date()) - 100),
+      validTo: null,
+    },
+  ],
+  names: [
+    {
+      name: 'Alpha',
+      polity: 'a',
+      validFrom: asDay(dayOf(new Date()) - 100),
+      validTo: null,
+    },
+  ],
+  polities: [],
+  sources: [],
+};
 
 type Box = { bottom: number; left: number; right: number; top: number };
 
@@ -894,8 +935,11 @@ describe('the Pin popup', () => {
   // PIN-01
   describe('the click popup', () => {
     const click = {
-      popup: vi.fn((place: { x: number; y: number }) => (
-        <div data-testid='popup-click'>{`${place.x},${place.y}`}</div>
+      popup: vi.fn((place: { x: number; y: number }, chain: ReactNode) => (
+        <div data-testid='popup-click'>
+          {`${place.x},${place.y}`}
+          {chain}
+        </div>
       )),
       position: [18.4, -33.9] as [number, number],
     };
@@ -918,6 +962,54 @@ describe('the Pin popup', () => {
     it('gives the map no clicked position without a click', () => {
       renderPin({ pin: undefined });
       expect(lastProps().clicked).toBeUndefined();
+    });
+
+    describe('the chain rows', () => {
+      const here = {
+        popup: click.popup,
+        position: [28, -26] as [number, number],
+      };
+      const load = () =>
+        act(() => lastProps().lookupSource.onData(polityCollection(LOOKUP)));
+      const open = () => {
+        renderPin({ click: here, pin: undefined });
+        act(() => lastProps().onOpenPoint({ x: 50, y: 60 }));
+      };
+
+      it('names the polities source for the map', () => {
+        open();
+        expect(lastProps().lookupSource.id).toBe('polities');
+      });
+
+      // MAP-07
+      it('shows the loading bar until the polities load, then the name at the point', () => {
+        open();
+        within(screen.getByTestId('popup-click')).getByTestId('loading-bar');
+        load();
+        expect(screen.getByTestId('popup-click').textContent).toBe(
+          '50,60Alpha'
+        );
+      });
+
+      // MAP-07
+      it('follows the Map date', () => {
+        open();
+        load();
+        fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+        expect(screen.getByTestId('popup-click').textContent).toBe(
+          '50,60No boundary known on this date'
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Forward' }));
+        expect(screen.getByTestId('popup-click').textContent).toBe(
+          '50,60Alpha'
+        );
+      });
+
+      it('shows no rows and no bar when the load fails', () => {
+        open();
+        act(() => lastProps().lookupSource.onError());
+        expect(screen.getByTestId('popup-click').textContent).toBe('50,60');
+      });
     });
   });
 
@@ -982,6 +1074,68 @@ describe('the Pin popup', () => {
         />
       );
       expect(grabber().getAttribute('aria-expanded')).toBe('true');
+    });
+
+    describe('a tap on empty map', () => {
+      const here = { latitude: -26, longitude: 28 };
+      const tap = () => {
+        renderPin({ pin: undefined });
+        act(() => lastProps().lookupSource.onData(polityCollection(LOOKUP)));
+        act(() => lastProps().onEmptyClick(here));
+      };
+      const sheet = () => screen.getByRole('region', { name: 'Map date' });
+
+      // NFR-05
+      it('shows the point, the name and the phone note in the sheet, and expands it', () => {
+        tap();
+
+        const details = within(sheet());
+
+        details.getByText('Point on the map');
+        details.getByText('-26.000000, 28.000000');
+        details.getByText('Alpha');
+        details.getByText(/^Look-up only on a phone/);
+        expect(details.queryByText('Add a pin here')).toBeNull();
+        expect(
+          screen
+            .getByRole('button', { name: 'Expand the sheet' })
+            .getAttribute('aria-expanded')
+        ).toBe('true');
+      });
+
+      it('shows the loading bar until the polities load, and no rows after a failure', () => {
+        renderPin({ pin: undefined });
+        act(() => lastProps().onEmptyClick(here));
+        within(sheet()).getByTestId('loading-bar');
+        act(() => lastProps().lookupSource.onError());
+        expect(within(sheet()).queryByTestId('loading-bar')).toBeNull();
+        expect(within(sheet()).queryByText('Alpha')).toBeNull();
+      });
+
+      it('clears the point from Close, and shows the next tap', () => {
+        tap();
+        fireEvent.click(within(sheet()).getByRole('button', { name: 'Close' }));
+        expect(within(sheet()).queryByText('Point on the map')).toBeNull();
+
+        act(() =>
+          lastProps().onEmptyClick({ latitude: -26.5, longitude: 28.5 })
+        );
+        within(sheet()).getByText('-26.500000, 28.500000');
+      });
+
+      it('shows the Pin popup, not the point, after a tap on a Pin', () => {
+        tap();
+        act(() => lastProps().onOpenPin('p1'));
+        expect(within(sheet()).queryByText('Point on the map')).toBeNull();
+      });
+
+      it('calls the page handlers for the tap', () => {
+        const onEmptyClick = vi.fn();
+
+        renderPin({ onEmptyClick, pin: undefined });
+        act(() => lastProps().onEmptyClick(here));
+        expect(onEmptyClick).toHaveBeenCalledWith(here);
+      });
     });
 
     it('leaves the sheet as it was with no Pin open', () => {

@@ -8,9 +8,12 @@ import type { ReactNode } from 'react';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { EventType } from '@ks/lib/ui/types';
 
-/** The click popup of a click on empty map: floating at the `place` of `position` (longitude, latitude). */
+/**
+ * The click popup of a click on empty map: floating at the `place` of `position` (longitude,
+ * latitude). `chain` is the rows of the Polities at the point on the Map date.
+ */
 export type ClickProp = {
-  popup: (place: { x: number; y: number }) => ReactNode;
+  popup: (place: { x: number; y: number }, chain: ReactNode) => ReactNode;
   position: [number, number];
 };
 

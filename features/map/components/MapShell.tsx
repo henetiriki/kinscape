@@ -35,7 +35,9 @@ import { LayersButton } from '@ks/features/map/components/LayersButton';
 import { Legend } from '@ks/features/map/components/Legend';
 import { MapView } from '@ks/features/map/components/MapView';
 import { Panel } from '@ks/features/map/components/Panel';
+import { PointDetails } from '@ks/features/map/components/PointDetails';
 import { SourcesDialog } from '@ks/features/map/components/SourcesDialog';
+import { useChain } from '@ks/features/map/components/useChain';
 import { useFreeArea } from '@ks/features/map/components/useFreeArea';
 import { ZoomControls } from '@ks/features/map/components/ZoomControls';
 import { PINS_LAYER_ID } from '@ks/features/map/layers/pins';
@@ -82,8 +84,12 @@ const useShellState = (layers: Layer[]) => {
 
   // The pixel point of the open Pin, or of the clicked point when no Pin is open; the popup follows it.
   const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
+  // The point of the last tap on empty map on a phone. The Map date sheet shows it.
+  const [tapped, setTapped] = useState<ClickPoint | null>(null);
+  const chain = useChain(mapDay);
 
   return {
+    chain,
     lastDay,
     limits,
     map,
@@ -95,10 +101,12 @@ const useShellState = (layers: Layer[]) => {
     setSheetExpanded,
     setShowLayers,
     setShowSources,
+    setTapped,
     setVisible,
     sheetExpanded,
     showLayers,
     showSources,
+    tapped,
     visible,
   };
 };
@@ -146,13 +154,30 @@ export const PhoneCredits = ({ children }: { children: ReactNode }) => (
   <div className={styles.credits}>{children}</div>
 );
 
+/** The details of the Map date sheet on a phone: the open Pin, else the tapped point. */
+const detailsOf = (pin: PinProp | undefined, state: ShellState) => {
+  if (pin) return pin.popup('inline');
+
+  const { tapped } = state;
+
+  return (
+    tapped && (
+      <PointDetails
+        chain={state.chain.chainAt(tapped)}
+        onClose={() => state.setTapped(null)}
+        point={tapped}
+      />
+    )
+  );
+};
+
 const Dock = ({ borders, credits, phone, pin, state }: DockArgs) =>
   phone ? (
     <>
       <PhoneCredits>{credits}</PhoneCredits>
       <DateDock
         day={state.mapDay}
-        details={pin?.popup('inline')}
+        details={detailsOf(pin, state)}
         hasBorders={borders}
         lastDay={state.lastDay}
         onChange={state.setMapDay}
@@ -275,6 +300,12 @@ type ShellProps = {
   toast?: ReactNode;
 };
 
+/** The point of a click popup, as the lookup reads it. */
+const clickPoint = ({ position: [longitude, latitude] }: ClickProp) => ({
+  latitude,
+  longitude,
+});
+
 const MapPane = ({ padding, phone, props, state }: PartArgs) => {
   const { click, onClosePin, onEmptyClick, onOpenPin, pin, toast } = props;
 
@@ -286,14 +317,25 @@ const MapPane = ({ padding, phone, props, state }: PartArgs) => {
           clicked={click?.position}
           handle={state.map}
           layers={props.layers}
+          lookupSource={state.chain.lookupSource}
           mapDay={state.mapDay}
           onEmptyClick={point => {
             onClosePin?.();
             onEmptyClick?.(point);
+
+            // A phone has no click popup: the date sheet shows the point.
+            if (phone) {
+              state.setTapped(point);
+              state.setSheetExpanded(true);
+            }
           }}
           onOpenPin={id => {
             // A tap on a Pin opens the date sheet on a phone, so a close leaves it open under the finger.
-            if (phone) state.setSheetExpanded(true);
+            if (phone) {
+              state.setSheetExpanded(true);
+              state.setTapped(null);
+            }
+
             onOpenPin?.(id);
           }}
           onOpenPoint={state.setPoint}
@@ -305,7 +347,9 @@ const MapPane = ({ padding, phone, props, state }: PartArgs) => {
       )}
       {!phone &&
         state.point &&
-        (pin?.popup('floating', state.point) ?? click?.popup(state.point))}
+        (pin?.popup('floating', state.point) ??
+          (click &&
+            click.popup(state.point, state.chain.chainAt(clickPoint(click)))))}
       {toast && <div className={styles.toast}>{toast}</div>}
     </>
   );

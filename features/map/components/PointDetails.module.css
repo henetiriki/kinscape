@@ -1,0 +1,6 @@
+/* The point and its rows in the date sheet; the gap matches the phone Pin popup */
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-s);
+}

@@ -1553,6 +1553,21 @@ export const CARDS: Card[] = [
     ],
   },
   {
+    design: ['Chain rows'],
+    group: 'Overlays',
+    handlers: [],
+    height: 160,
+    name: 'ChainRows',
+    pad: 0,
+    states: [
+      one('ChainRows · names', {
+        rows: [{ name: 'Transvaal' }, { name: 'Gauteng' }],
+      }),
+      one('ChainRows · no boundary', { rows: [] }),
+      one('ChainRows · loading', { rows: 'loading' }),
+    ],
+  },
+  {
     design: ['Phone date sheet'],
     group: 'Overlays',
     handlers: ['onExpandedChange'],

@@ -172,12 +172,12 @@ export const Floating = ({
   </div>
 );
 
-const Note = ({ className, loaded }: { className: string; loaded: boolean }) =>
-  loaded && (
-    <p className={className}>
-      Look-up only on a phone. Add people and pins on a tablet or computer.
-    </p>
-  );
+/** The note of a phone sheet. `foot` pushes it to the end of the date sheet. */
+export const PhoneNote = ({ foot = false }: { foot?: boolean }) => (
+  <p className={foot ? `${styles.note} ${styles.foot}` : styles.note}>
+    Look-up only on a phone. Add people and pins on a tablet or computer.
+  </p>
+);
 
 // Inside the date sheet the sheet's own handle and surface are there already, and the note sits at the foot of the sheet.
 const Docked = ({
@@ -198,7 +198,7 @@ const Docked = ({
         role='group'>
         {children}
       </div>
-      <Note className={`${styles.note} ${styles.foot}`} loaded={loaded} />
+      {loaded && <PhoneNote foot />}
     </>
   ) : (
     <section
@@ -207,7 +207,7 @@ const Docked = ({
       className={styles.sheet}>
       <span aria-hidden='true' className={styles.handle} data-testid='handle' />
       {children}
-      <Note className={styles.note} loaded={loaded} />
+      {loaded && <PhoneNote />}
     </section>
   );
 

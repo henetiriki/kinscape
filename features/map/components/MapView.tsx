@@ -1,6 +1,6 @@
 'use client';
 
-import type { GeoJSONSource } from 'maplibre-gl';
+import type { ErrorEvent, GeoJSONSource } from 'maplibre-gl';
 import type { ReactNode, Ref, RefObject } from 'react';
 
 import {
@@ -55,6 +55,7 @@ const ZOOM_TOLERANCE = 0.001;
 
 /** The callbacks and the pick list from the latest render, which the map events read. */
 type Latest = {
+  lookup?: Omit<LookupSource, 'id'>;
   onEmptyClick?: (point: ClickPoint) => void;
   onOpenPin?: (id: string) => void;
   onOpenPoint?: (point: Point) => void;
@@ -64,24 +65,40 @@ type Latest = {
 
 type LatestRef = RefObject<Latest>;
 
+/** A source whose data the app reads once the source has loaded, such as the Boundary versions for a point lookup. */
+type LookupSource = {
+  id: string;
+  /** Called once with the data that the source holds. */
+  onData: (data: GeoJSON.GeoJSON) => void;
+  /** Called if the source fails to load or to give its data. */
+  onError: () => void;
+};
+
 type MapRef = RefObject<MapLibreMap | null>;
 type Placed = { element: HTMLElement; key: string; node: ReactNode };
 type Point = { x: number; y: number } | null;
 
 const useLatest = ({
   layers,
+  lookupSource,
   onEmptyClick,
   onOpenPin,
   onOpenPoint,
   onZoomLimits,
 }: Pick<
   Parameters<typeof MapView>[0],
-  'layers' | 'onEmptyClick' | 'onOpenPin' | 'onOpenPoint' | 'onZoomLimits'
+  | 'layers'
+  | 'lookupSource'
+  | 'onEmptyClick'
+  | 'onOpenPin'
+  | 'onOpenPoint'
+  | 'onZoomLimits'
 >) => {
   const latest = useRef<Latest>({ select: [] });
 
   useEffect(() => {
     latest.current = {
+      lookup: lookupSource,
       onEmptyClick,
       onOpenPin,
       onOpenPoint,
@@ -290,6 +307,52 @@ const useSourceData = (
   }, [layers, loaded, map, sent]);
 };
 
+// The data of the lookup source goes to `onData` once, after the source loads. This reads the data
+// that MapLibre already holds, so it makes no request (NFR-01). A failed source calls `onError`.
+const useLookup = (
+  map: MapRef,
+  loaded: RefObject<boolean>,
+  latest: LatestRef,
+  id: string | undefined
+) => {
+  useEffect(() => {
+    const current = map.current;
+
+    /* v8 ignore next -- the effect above has created the map by now; the guard only narrows the type */
+    if (!current || id === undefined) return;
+
+    let done = false;
+    const fail = () => {
+      if (!done) {
+        done = true;
+        latest.current.lookup?.onError();
+      }
+    };
+    // MapLibre adds `sourceId` to the error event of a source; its type does not list it.
+    const onError = (event: ErrorEvent) => {
+      if ((event as { sourceId?: string } & ErrorEvent).sourceId === id) fail();
+    };
+    const read = () => {
+      (current.getSource(id) as GeoJSONSource).getData().then(data => {
+        if (!done) {
+          done = true;
+          latest.current.lookup?.onData(data);
+        }
+      }, fail);
+    };
+
+    current.on('error', onError);
+
+    const stop = whenLoaded(current, loaded, read);
+
+    return () => {
+      done = true;
+      current.off('error', onError);
+      stop?.();
+    };
+  }, [id, latest, loaded, map]);
+};
+
 // A symbol asks for its image by id; the layer that names the id draws it. The resolver runs
 // before the tile is laid out, so the first draw already has the icon (`styleimagemissing` fires
 // after the layout, which leaves the symbol out).
@@ -474,6 +537,7 @@ export const MapView = ({
   clicked,
   handle,
   layers,
+  lookupSource,
   mapDay,
   onEmptyClick,
   onOpenPin,
@@ -489,6 +553,8 @@ export const MapView = ({
   handle?: Ref<MapHandle>;
   /** The layers the map draws; the Map date filters each and `visible` shows or hides them. */
   layers: Layer[];
+  /** A source of `layers` whose data `onData` gets once, after the source loads. */
+  lookupSource?: LookupSource;
   mapDay: Day;
   /** A click that picks no feature, with its point. */
   onEmptyClick?: (point: ClickPoint) => void;
@@ -510,6 +576,7 @@ export const MapView = ({
   const loaded = useRef(false);
   const latest = useLatest({
     layers,
+    lookupSource,
     onEmptyClick,
     onOpenPin,
     onOpenPoint,
@@ -526,6 +593,7 @@ export const MapView = ({
   );
   usePadding(map, padding);
   useSourceData(map, loaded, layers);
+  useLookup(map, loaded, latest, lookupSource?.id);
   useIconResolver(map, layers);
 
   const placed = useFiltersAndMarkers(map, loaded, latest, {

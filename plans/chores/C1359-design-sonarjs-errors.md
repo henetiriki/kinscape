@@ -56,6 +56,11 @@ The CI build does steps 1 to 3. The `form-link.mjs` row is a hand-back path, so 
 8. Local session: push the branch (step 6). If the `design` or `gallery` job fails on a snapshot or a card image, run the workflow Design: Render snapshots.
 9. Local session: compare the sha256 of each file under `design/canvas/project/ds/kinscape/` with `.design-system/project/`.
 
+## Deviations
+
+- The `super-linear-regex` error was the `id:` scan of the form file, not the `github` regex. The fix is `/^[ \t]+id:[ \t]*(\S+)/gm`. The `github` regex stays as it was.
+- The CI build left the 2 `no-nested-template-literals` errors of `cards.mts` in `eslint-suppressions.json`. The local build moved the inner templates of `STYLE` and `previewHtml` into constants.
+
 ## Risks
 
 - A refactor can change the markup. `npm test` runs each component's test and `lib/design/__tests__/cards.test.ts`. The `gallery` job compares each card image. If a card image changes, stop and write a "Big:" line.

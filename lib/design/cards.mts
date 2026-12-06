@@ -314,7 +314,7 @@ export const checkPreview = (name: string, html: string): void => {
   const widthFits =
     width === undefined ||
     (/^\d+$/.test(width) && Number(width) >= 320 && Number(width) <= 1920);
-  // Each rule gives its problem text, or undefined; the first problem wins.
+  // Each rule pairs a broken test with its problem text; the first broken rule wins.
   const rules: [boolean, string][] = [
     [Buffer.byteLength(html) > 256 * KB, 'is over 256 KB'],
     [

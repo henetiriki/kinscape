@@ -32,7 +32,10 @@ type SheetPanelArgs = SheetHead & {
   titleId: string;
 };
 
-const headKind = (tabs: unknown, subtitle: unknown) => {
+const headKind = ({
+  subtitle,
+  tabs,
+}: Pick<SheetPanelArgs, 'subtitle' | 'tabs'>) => {
   if (tabs) {
     return 'tabs';
   }
@@ -49,7 +52,7 @@ export const SheetPanel = ({
   title,
   titleId,
 }: SheetPanelArgs) => (
-  <div className={styles.content} data-head={headKind(tabs, subtitle)}>
+  <div className={styles.content} data-head={headKind({ subtitle, tabs })}>
     <span aria-hidden='true' className={styles.handle} />
     <div className={styles.head}>
       {tabs ? (

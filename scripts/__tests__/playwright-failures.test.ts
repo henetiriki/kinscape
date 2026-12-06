@@ -6,6 +6,7 @@ import { parse } from 'yaml';
 import type { Step } from '@ks/scripts/__tests__/types';
 
 import { authStateFor } from '@ks/lib/design/check.mts';
+import { runs } from '@ks/scripts/__tests__/steps';
 import {
   ciLimits,
   failureArtifacts,
@@ -176,7 +177,12 @@ describe('the failure artifacts of ci.yml', () => {
   const sessions = `!${authStateFor().replace(/(?<![^/])[^/]+$/, '**')}`;
 
   it.each([
-    ['e2e', 'e2e-failures', ['test-results', sessions]],
+    [
+      'e2e-shard',
+      'e2e-failures-${{ strategy.job-index }}',
+      ['test-results', sessions],
+    ],
+    ['e2e-perf', 'e2e-perf-failures', ['test-results', sessions]],
     // The design-check artifact holds test-results/design.
     [
       'design',
@@ -198,15 +204,17 @@ describe('the failure artifacts of ci.yml', () => {
 
   it('the failure upload runs after the tests of its job', () => {
     for (const [job, artifact, run] of [
-      ['e2e', 'e2e-failures', 'npm run e2e'],
+      ['e2e-shard', 'e2e-failures-${{ strategy.job-index }}', 'npm run e2e'],
+      ['e2e-perf', 'e2e-perf-failures', 'npm run e2e'],
       ['design', 'design-failures', 'npm run design:check'],
       ['gallery', 'gallery', 'npm run design:gallery'],
     ]) {
       const { steps } = jobs[job];
+      const tests = steps.findIndex(runs(run));
 
-      expect(steps.findIndex(step => step.run === run)).toBeGreaterThan(-1);
+      expect(tests).toBeGreaterThan(-1);
       expect(steps.indexOf(upload(job, artifact) as Step)).toBeGreaterThan(
-        steps.findIndex(step => step.run === run)
+        tests
       );
     }
   });

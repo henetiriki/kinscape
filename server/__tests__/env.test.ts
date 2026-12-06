@@ -236,7 +236,7 @@ describe('parseEnv with KINSCAPE_MEMORY_SIGN_IN', () => {
 
 // NFR-03
 describe('the guards on Vercel', () => {
-  // The CI `test` job sets KINSCAPE_DATABASE_CA_FILE, so a test of an older guard must still see its own error.
+  // The CI `test-shard` jobs set KINSCAPE_DATABASE_CA_FILE, so a test of an older guard must still see its own error.
   it.each([
     ['KINSCAPE_MEMORY_ADAPTERS', {}],
     ['KINSCAPE_MEMORY_SIGN_IN', FULL],

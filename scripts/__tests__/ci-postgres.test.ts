@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
 import { filesNaming, fromLines } from '@ks/scripts/__tests__/dockerfile';
+import { runs } from '@ks/scripts/__tests__/steps';
 
 const root = process.cwd();
 const read = (file: string) => readFileSync(join(root, file), 'utf8');
@@ -22,7 +23,7 @@ type Step = { env?: Record<string, string>; name?: string; run?: string };
 
 const jobs = (parse(read(WORKFLOW)) as { jobs: Record<string, Job> }).jobs;
 const indexOf = (job: string, run: string) =>
-  jobs[job]?.steps.findIndex(step => step.run === run) ?? -1;
+  jobs[job]?.steps.findIndex(runs(run)) ?? -1;
 
 // NFR-09
 describe('the Postgres container of CI', () => {
@@ -78,46 +79,67 @@ describe('the Postgres container of CI', () => {
   });
 
   it.each([
-    ['test', 'npm test'],
-    ['e2e', 'npm run e2e'],
-  ])('starts before the %s job runs its tests', (job, tests) => {
-    const start = indexOf(job, `${SCRIPT} ${job}`);
+    ['test-shard', 'test', 'npm test'],
+    ['e2e-shard', 'e2e', 'npm run e2e'],
+    ['e2e-perf', 'e2e', 'npm run e2e'],
+  ])('starts before the %s job runs its tests', (job, database, tests) => {
+    const start = indexOf(job, `${SCRIPT} ${database}`);
 
     expect(
       start,
-      `the ${job} job needs a step that runs ${SCRIPT} ${job}`
+      `the ${job} job needs a step that runs ${SCRIPT} ${database}`
     ).toBeGreaterThanOrEqual(0);
     expect(start).toBeLessThan(indexOf(job, tests));
   });
 
-  it('migrates and seeds before e2e runs', () => {
-    const start = indexOf('e2e', `${SCRIPT} e2e`);
+  it.each(['e2e-shard', 'e2e-perf'])(
+    'migrates and seeds before the %s job runs',
+    job => {
+      const start = indexOf(job, `${SCRIPT} e2e`);
 
-    expect(indexOf('e2e', 'npm run db:migrate')).toBe(start + 1);
-    expect(indexOf('e2e', 'node scripts/seed-ci.mts')).toBe(start + 2);
-  });
+      expect(indexOf(job, 'npm run db:migrate')).toBe(start + 1);
+      expect(indexOf(job, 'node scripts/seed-ci.mts')).toBe(start + 2);
+    }
+  );
 
-  it('runs e2e with the memory sign-in over the database', () => {
-    const step = jobs.e2e?.steps.find(({ run }) => run === 'npm run e2e');
+  it.each(['e2e-shard', 'e2e-perf'])(
+    'runs the %s job with the memory sign-in over the database',
+    job => {
+      const step = jobs[job]?.steps.find(runs('npm run e2e'));
 
-    expect(step?.env?.KINSCAPE_MEMORY_SIGN_IN).toBe('1');
-    expect(step?.env?.KINSCAPE_MEMORY_ADAPTERS).toBeUndefined();
-  });
+      expect(step?.env?.KINSCAPE_MEMORY_SIGN_IN).toBe('1');
+      expect(step?.env?.KINSCAPE_MEMORY_ADAPTERS).toBeUndefined();
+    }
+  );
 
-  it('runs e2e on the runner, which has Docker, not in the Playwright image', () => {
-    expect(jobs.e2e).not.toHaveProperty('container');
-    expect(jobs.e2e).not.toHaveProperty('needs');
-  });
+  it.each(['e2e-shard', 'e2e-perf'])(
+    'runs the %s job on the runner, which has Docker, not in the Playwright image',
+    job => {
+      expect(jobs[job]).not.toHaveProperty('container');
+      expect(jobs[job]).not.toHaveProperty('needs');
+    }
+  );
 
-  it.each(['test', 'e2e', 'gallery'])('skips draft PRs in the %s job', job => {
+  it.each(['test-shard', 'e2e-shard', 'e2e-perf', 'gallery'])(
+    'skips draft PRs in the %s job',
+    job => {
+      expect(
+        jobs[job]?.if,
+        `the ${job} job needs the same draft gate as the image job`
+      ).toBe(jobs.image?.if);
+    }
+  );
+
+  // A gate job runs even when a job that it needs failed, so it also checks `cancelled()`.
+  it.each(['test', 'e2e'])('skips draft PRs in the %s gate job', job => {
     expect(
       jobs[job]?.if,
-      `the ${job} job needs the same draft gate as the image job`
-    ).toBe(jobs.image?.if);
+      `the ${job} job needs the same draft gate as the coverage job`
+    ).toBe(jobs.coverage?.if);
   });
 
-  it('prints the Vitest project labels as plain text in the test job', () => {
-    const step = jobs.test?.steps.find(({ run }) => run === 'npm test');
+  it('prints the Vitest project labels as plain text in the test-shard job', () => {
+    const step = jobs['test-shard']?.steps.find(runs('npm test'));
 
     expect(step?.env?.NO_COLOR).toBe('1');
   });

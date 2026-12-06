@@ -1,0 +1,111 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+
+import type { Job, Step } from '@ks/scripts/__tests__/types';
+
+import { runs } from '@ks/scripts/__tests__/steps';
+
+// NFR-01
+type Sharded = {
+  strategy?: { 'fail-fast'?: boolean; matrix?: Record<string, unknown[]> };
+} & Job;
+
+const { jobs }: { jobs: Record<string, Sharded> } = parse(
+  readFileSync(join(process.cwd(), '.github/workflows/ci.yml'), 'utf8')
+);
+
+const SHARD = '--shard=$((JOB_INDEX + 1))/$JOB_TOTAL';
+const THRESHOLDS = ['branches', 'functions', 'lines', 'statements'].map(
+  key => `--coverage.thresholds.${key}=0`
+);
+
+const run = (job: string, command: string): Step | undefined =>
+  jobs[job]?.steps?.find(runs(command));
+
+const shards = (job: string) =>
+  Object.values(jobs[job]?.strategy?.matrix ?? {})[0]?.length;
+
+describe('the e2e jobs of ci.yml', () => {
+  it('runs 3 shards of chromium and fixture, and keeps the others running when one fails', () => {
+    expect(jobs['e2e-shard']?.strategy?.['fail-fast']).toBe(false);
+    expect(shards('e2e-shard')).toBe(3);
+
+    const step = run('e2e-shard', 'npm run e2e');
+
+    expect(step?.run).toBe(
+      `npm run e2e -- --project=chromium --project=fixture ${SHARD}`
+    );
+    expect(step?.env).toMatchObject({
+      JOB_INDEX: '${{ strategy.job-index }}',
+      JOB_TOTAL: '${{ strategy.job-total }}',
+    });
+  });
+
+  it('runs the perf tests alone, after setup, on one worker', () => {
+    expect(run('e2e-perf', 'npm run e2e')?.run).toBe(
+      'npm run e2e -- --project=setup --project=perf --no-deps --workers=1'
+    );
+    expect(jobs['e2e-perf']).not.toHaveProperty('strategy');
+  });
+
+  it('keeps the check e2e as a gate that fails unless both jobs succeed', () => {
+    const gate = jobs.e2e;
+
+    expect(gate?.needs).toEqual(['e2e-shard', 'e2e-perf']);
+    expect(gate?.permissions).toEqual({});
+    expect(gate?.if).toBe(jobs.coverage?.if);
+    expect(JSON.stringify(gate?.steps)).toContain('needs.e2e-shard.result');
+    expect(JSON.stringify(gate?.steps)).toContain('needs.e2e-perf.result');
+    expect(
+      gate?.steps?.some(step => step.uses?.startsWith('actions/checkout'))
+    ).toBe(false);
+  });
+});
+
+describe('the test jobs of ci.yml', () => {
+  it('runs 2 shards with no threshold, and keeps the blob report', () => {
+    expect(jobs['test-shard']?.strategy?.['fail-fast']).toBe(false);
+    expect(shards('test-shard')).toBe(2);
+
+    const step = run('test-shard', 'npm test');
+
+    expect(step?.run).toBe(
+      `npm test -- ${SHARD} --reporter=default --reporter=blob ${THRESHOLDS.join(' ')}`
+    );
+    expect(step?.env).toMatchObject({
+      JOB_INDEX: '${{ strategy.job-index }}',
+      JOB_TOTAL: '${{ strategy.job-total }}',
+    });
+
+    const upload = jobs['test-shard']?.steps?.find(
+      ({ with: input }) => input?.path === '.vitest/blob/'
+    );
+
+    expect(upload?.if).toBe('${{ !cancelled() }}');
+    expect(upload?.with?.name).toBe('test-blob-${{ strategy.job-index }}');
+    // A rerun of a failed shard must replace its report, or the test job merges the old one.
+    expect(upload?.with?.overwrite).toBe(true);
+  });
+
+  it('merges the reports, so the 100% thresholds of vitest.config.mts apply to the whole', () => {
+    const gate = jobs.test;
+
+    expect(gate?.needs).toBe('test-shard');
+    expect(gate?.if).toBe(jobs.coverage?.if);
+    expect(run('test', 'npm test')?.run).toBe('npm test -- --merge-reports');
+    expect(JSON.stringify(gate?.steps)).not.toContain('thresholds');
+    expect(JSON.stringify(gate?.steps)).toContain('needs.test-shard.result');
+  });
+
+  it('sends the merged coverage report to the coverage job', () => {
+    const upload = jobs.test?.steps?.find(
+      ({ with: input }) => input?.name === 'coverage'
+    );
+
+    expect(upload?.with?.path).toBe('coverage/lcov.info');
+    expect(upload?.with?.overwrite).toBe(true);
+    expect(jobs.coverage?.needs).toBe('test');
+  });
+});

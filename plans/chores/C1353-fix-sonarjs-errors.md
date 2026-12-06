@@ -2,7 +2,7 @@
 
 - **Spec:** #1353
 - **Requirement IDs:** None. This Chore changes lint tooling only.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -41,7 +41,7 @@ In `eslint.config.mjs`, the comment that names #1353 then names #1359.
 - **B.** Add an `eslint-disable-next-line sonarjs/assertions-in-tests -- <helper> asserts` to each test. Cost: 50 comments. A reader must open the helper to see the check.
 - **Other:** your own.
 
-Recommended: A, because a reader then sees the check in the test, and the rule keeps a guard on each new test.
+**Answer: A** (@henetiriki)
 
 **D2 · How to fix `no-os-command-from-path`** · Decides: Tech lead
 
@@ -52,7 +52,7 @@ Recommended: A, because a reader then sees the check in the test, and the rule k
 - **C.** Give each tool an absolute path. Cost: a machine with the tool in another folder fails.
 - **Other:** your own.
 
-Recommended: A, because the Constraint asks for a visible exception, and the rule keeps a guard on each new call.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

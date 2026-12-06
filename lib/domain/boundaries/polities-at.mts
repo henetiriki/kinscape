@@ -1,11 +1,11 @@
 import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon';
 
 import type {
-  Day,
   PolityLookup,
   PolityPart,
   PolityRow,
-} from '#ks/lib/domain/boundaries/types.ts';
+} from '#ks/lib/domain/boundaries/lookup/types.ts';
+import type { Day } from '#ks/lib/domain/boundaries/types.ts';
 import type { Place } from '#ks/lib/domain/places/types.ts';
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
@@ -62,8 +62,9 @@ const holders = <T extends Pick<Version, 'geometry'>>(
     );
   });
 
+/** The `en` locale, so the browser and the server sort the rows alike, whatever the locale of the browser. */
 const byName = (a: PolityRow, b: PolityRow): number =>
-  a.name.localeCompare(b.name) || a.polity.localeCompare(b.polity);
+  a.name.localeCompare(b.name, 'en') || a.polity.localeCompare(b.polity, 'en');
 
 /** A row for each holder that is current on `day`. A holder with no name on that day gives none. */
 const rowsOn = (

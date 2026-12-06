@@ -4,11 +4,10 @@ import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
-  BoundaryData,
-  Day,
   PolityLookup,
   PolityPart,
-} from '@ks/lib/domain/boundaries/types.ts';
+} from '@ks/lib/domain/boundaries/lookup/types.ts';
+import type { BoundaryData, Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
@@ -184,6 +183,21 @@ const day = (value: number): Day => asDay(value);
 
 const POINT = { latitude: 0.5, longitude: 0.5 };
 
+/** Three shapes on one day: two Polities share a name, so the sort reaches the Polity id. */
+const THREE_SHAPES: PolityLookup = {
+  boundaries: ['b', 'a', 'c'].map(polity => ({
+    geometry: square(0, 0),
+    polity,
+    validFrom: day(0),
+    validTo: null,
+  })),
+  names: [
+    { name: 'Same', polity: 'b', validFrom: day(0), validTo: null },
+    { name: 'Same', polity: 'a', validFrom: day(0), validTo: null },
+    { name: 'Another', polity: 'c', validFrom: day(0), validTo: null },
+  ],
+};
+
 describe('politiesAt and politiesOver on fixtures', () => {
   beforeEach(() => {
     vi.mocked(booleanPointInPolygon).mockClear();
@@ -225,25 +239,24 @@ describe('politiesAt and politiesOver on fixtures', () => {
 
   // BND-04
   it('gives a row for each of two shapes on one day, sorted by name and then by Polity', () => {
-    const lookup: PolityLookup = {
-      boundaries: ['b', 'a', 'c'].map(polity => ({
-        geometry: square(0, 0),
-        polity,
-        validFrom: day(0),
-        validTo: null,
-      })),
-      names: [
-        { name: 'Same', polity: 'b', validFrom: day(0), validTo: null },
-        { name: 'Same', polity: 'a', validFrom: day(0), validTo: null },
-        { name: 'Another', polity: 'c', validFrom: day(0), validTo: null },
-      ],
-    };
-
-    expect(politiesAt(POINT, day(5), lookup)).toEqual([
+    expect(politiesAt(POINT, day(5), THREE_SHAPES)).toEqual([
       { name: 'Another', polity: 'c' },
       { name: 'Same', polity: 'a' },
       { name: 'Same', polity: 'b' },
     ]);
+  });
+
+  // BND-04
+  it('sorts the rows in the en locale, whatever the locale of the browser', () => {
+    const compare = vi.spyOn(String.prototype, 'localeCompare');
+
+    politiesAt(POINT, day(5), THREE_SHAPES);
+
+    expect(compare).toHaveBeenCalled();
+    expect(compare.mock.calls.every(([, locale]) => locale === 'en')).toBe(
+      true
+    );
+    compare.mockRestore();
   });
 
   // MAP-07

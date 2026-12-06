@@ -11,7 +11,7 @@ A new script compares the two trees. A new step in the `gallery` job of `ci.yml`
   - `differs`: in both trees, with a different sha256;
   - `missing`: in `.design-system/project/`, not in `design/canvas/project/ds/kinscape/`;
   - `extra`: in the canvas copy, not in `.design-system/project/`.
-- For each stale file, the script prints one `::error file=design/canvas/project/ds/kinscape/<path>::<kind>` line. Then it prints "Run steps 3 to 5 of Changing the design system (`design/CANVAS.md`) in a local session." It returns 1. With no stale file, it returns 0.
+- For each stale file, the script prints one `::error file=design/canvas/project/ds/kinscape/<path>::<path> <kind>` line. Then it prints "Run steps 3 to 5 of Changing the design system (`design/CANVAS.md`) in a local session." It returns 1. With no stale file, it returns 0.
 - The new step comes after "Open the gallery files" and before "Upload the gallery results". It runs `npm run design-system && node scripts/canvas-copy-check.mts`. The step makes its own output, so a failed gallery step leaves it valid.
 - The gallery step gets `id: gallery`. The new step gets `if: ${{ success() || steps.gallery.outcome == 'failure' }}`. Thus it also runs after a failed card-image comparison, as the second done check needs. It does not run after a failed `npm ci`.
 - `design/CANVAS.md` › **When** gets the new item.
@@ -81,3 +81,4 @@ No step changes a design system input. Steps 3 to 5 of Changing the design syste
 <!-- Add these during the build. One line each: what changed, why, the commit. -->
 
 - `scripts/types.ts` gets the `CanvasStale` type, because lint requires an exported type in that file (`d136e7f`).
+- The `::error` message holds the path and the kind, not only the kind. The job log shows the message and drops `file=`, so the second done check needs the path in the message. The throwaway PR #1363 showed this.

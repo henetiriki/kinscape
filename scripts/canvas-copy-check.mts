@@ -32,9 +32,11 @@ export const staleFiles = (
         : [{ kind: 'differs', path: name }];
     });
 
-/** The lines to print: one GitHub error annotation for each stale file, then the steps to run. */
+/** The lines to print: one GitHub error annotation for each stale file, then the steps to run. The message holds the path because the job log shows only the message. */
 export const report = (stale: Stale[]): string[] => [
-  ...stale.map(({ kind, path }) => `::error file=${COPY}/${path}::${kind}`),
+  ...stale.map(
+    ({ kind, path }) => `::error file=${COPY}/${path}::${path} ${kind}`
+  ),
   STEPS,
 ];
 

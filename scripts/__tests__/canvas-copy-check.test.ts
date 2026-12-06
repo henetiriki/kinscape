@@ -58,7 +58,7 @@ describe('staleFiles', () => {
 describe('report', () => {
   it('prints one error line per file, then the steps', () => {
     expect(report([{ kind: 'differs', path: 'a/preview.html' }])).toEqual([
-      '::error file=design/canvas/project/ds/kinscape/a/preview.html::differs',
+      '::error file=design/canvas/project/ds/kinscape/a/preview.html::a/preview.html differs',
       STEPS,
     ]);
   });
@@ -92,9 +92,9 @@ describe('run', () => {
       run(join(root, 'build'), join(root, 'copy'), l => lines.push(l))
     ).toBe(1);
     expect(lines).toEqual([
-      '::error file=design/canvas/project/ds/kinscape/a.html::differs',
-      '::error file=design/canvas/project/ds/kinscape/b.html::missing',
-      '::error file=design/canvas/project/ds/kinscape/c.html::extra',
+      '::error file=design/canvas/project/ds/kinscape/a.html::a.html differs',
+      '::error file=design/canvas/project/ds/kinscape/b.html::b.html missing',
+      '::error file=design/canvas/project/ds/kinscape/c.html::c.html extra',
       STEPS,
     ]);
   });

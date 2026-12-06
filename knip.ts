@@ -8,6 +8,8 @@ const config: KnipConfig = {
     'scripts/*.mts!',
     'lib/design/*.mts!',
     'server/db/migrate.mts!',
+    // No app file imports the lookup until M3.1.3 (#1371). That Spec removes this entry.
+    'lib/domain/boundaries/polities-at.mts!',
     ...CONTROLS.map(({ path }) => `${path}!`),
   ],
   ignore: [

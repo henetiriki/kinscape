@@ -168,3 +168,5 @@ Test changes in `scripts/__tests__/prepare-map-data.test.ts` ([failing-tests rul
 - The HDX attribution is "OCHA ROSEA, MDB 2016 (CC BY-IGO)". The text of #1344 wrapped the phone credits line into the search bar at 200% text. The tech lead chose the short text; the `hdx-cod-ab-zaf` note keeps the full credit.
 - `prepare` checks the SHA-256 of the HDX file and stops unless the Merafong layer holds one shape. A new HDX upload keeps the resource id.
 - `e2e/smoke.spec.ts` changes: the tech lead allowed it in the fix review.
+- `eslint-suppressions.json` changes: `prepare-map-data.mts` no longer needs its 4 `no-nested-template-literals` suppressions. The merge with `main` turned the rule on, and `keyIs`, `keyIsNot` and `INPUTS` now hold the inner strings.
+- `playwright.config.ts` adds `--disable-lcd-text`. The app drew `map-phone-landscape` text in grey and the snapshot in colour, so 0.66% of pixels differed. The tech lead chose to fix it here.

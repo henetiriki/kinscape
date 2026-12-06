@@ -85,6 +85,8 @@ describe('the test jobs of ci.yml', () => {
 
     expect(upload?.if).toBe('${{ !cancelled() }}');
     expect(upload?.with?.name).toBe('test-blob-${{ strategy.job-index }}');
+    // A rerun of a failed shard must replace its report, or the test job merges the old one.
+    expect(upload?.with?.overwrite).toBe(true);
   });
 
   it('merges the reports, so the 100% thresholds of vitest.config.mts apply to the whole', () => {
@@ -103,6 +105,7 @@ describe('the test jobs of ci.yml', () => {
     );
 
     expect(upload?.with?.path).toBe('coverage/lcov.info');
+    expect(upload?.with?.overwrite).toBe(true);
     expect(jobs.coverage?.needs).toBe('test');
   });
 });

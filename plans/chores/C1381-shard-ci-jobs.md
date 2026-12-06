@@ -134,6 +134,10 @@ If D3 is B, the test rows lose their `test` parts, and `vitest.config.mts`, `env
   - the word budget of that file (1160 to 1180), in `scripts/word-count.mts` and its test.
 - The tech lead chose to keep the setup steps of `e2e-perf` as a copy of the `e2e-shard` steps. `playwright-image.test.ts` checks the browser cache step of both jobs.
 - The tech lead chose to run steps 4 to 6 before the merge.
+- Steps 5 and 6 ran on throwaway branches and PRs (#1384 and #1385), not as commits on this branch, so the red pushes do not cancel the runs of this PR:
+  - #1384, run 47685734000: `test` is red because `lib/red-run.ts` has 0% coverage and the four thresholds fail. `coverage` still ran and passed.
+  - #1385, run 47685738459: `e2e-shard (3)` is red on the failing chromium test, `e2e-perf` is red on the failing perf test, and `e2e` is red.
+- Both artifact uploads of the `test` jobs set `overwrite: true`. After a rerun of a failed shard (run 47685103617), the `test` job downloaded the old report of the first attempt and failed again.
 - `--list` with the CI variables shows 84, 84 and 83 tests on the three shards, 2 on the perf job and 5 setup tests: 258, as the one-runner list. `fixture-setup` runs only on shard 1, because shard 1 holds each fixture test.
 - The blob folder is `.vitest/blob/`, the Vitest 5.1.2 default, not `.vitest-reports/`. Two local shards and `--merge-reports` gave one merged coverage and applied the 100% thresholds.
 - The shard upload sets `include-hidden-files: true`, because `upload-artifact` skips a folder with a dot name.

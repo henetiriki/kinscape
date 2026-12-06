@@ -54,6 +54,19 @@
   margin-top: var(--space-gap-xs);
 }
 
+/* The sheet has a fixed height. The slider keeps its 44px, so a tall detail scrolls and does not squeeze the slider. */
+.sheetSlider {
+  flex: none;
+}
+
+/* The ring of a control at the edge needs room: the scroll box clips it. */
+.sheetDetails {
+  margin-inline: calc(-1 * var(--space-inset-xs));
+  min-height: 0;
+  overflow-y: auto;
+  padding-inline: var(--space-inset-xs);
+}
+
 /* The line between the slider and the details. */
 .rule {
   background: var(--line);

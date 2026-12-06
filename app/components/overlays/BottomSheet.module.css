@@ -25,6 +25,7 @@
   border: 0;
   cursor: pointer;
   display: flex;
+  flex: none;
   height: var(--grabber-height);
   justify-content: center;
   margin-bottom: calc(-1 * var(--space-inset-2xs));

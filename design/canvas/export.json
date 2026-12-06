@@ -168,27 +168,9 @@
     },
     {
       "file": "Map-pin-count.dc.html",
-      "name": "map-pin-popup",
-      "props": { "variant": "popup" },
-      "viewport": { "height": 900, "width": 1440 }
-    },
-    {
-      "file": "Map-pin-count.dc.html",
-      "name": "map-pin-popup-loading",
-      "props": { "variant": "loading" },
-      "viewport": { "height": 900, "width": 1440 }
-    },
-    {
-      "file": "Map-pin-count.dc.html",
       "name": "map-pin-popup-failed",
       "props": { "variant": "failed" },
       "viewport": { "height": 900, "width": 1440 }
-    },
-    {
-      "file": "Map-pin-fan-phone.dc.html",
-      "name": "map-pin-popup-phone",
-      "props": { "variant": "popup" },
-      "viewport": { "height": 844, "width": 392 }
     },
     {
       "file": "Map-phone-states.dc.html",

@@ -285,36 +285,12 @@
       "title": "Pins — fan-out, phone, after the first tap",
       "page": "map"
     },
-    "Map-pin-popup.dc.html": {
-      "x": 0,
-      "y": 3060,
-      "w": 1440,
-      "h": 900,
-      "title": "Pin popup",
-      "page": "map"
-    },
-    "Map-pin-popup-loading.dc.html": {
-      "x": 1520,
-      "y": 3060,
-      "w": 1440,
-      "h": 900,
-      "title": "Pin popup — details loading",
-      "page": "map"
-    },
     "Map-pin-popup-failed.dc.html": {
       "x": 3040,
       "y": 3060,
       "w": 1440,
       "h": 900,
       "title": "Pin popup — details did not load",
-      "page": "map"
-    },
-    "Map-pin-popup-phone.dc.html": {
-      "x": 4560,
-      "y": 3060,
-      "w": 392,
-      "h": 844,
-      "title": "Pin popup — phone sheet",
       "page": "map"
     },
     "Sign-in-unavailable.dc.html": {
@@ -794,10 +770,7 @@
     "Map-pin-count.dc.html",
     "Map-pin-fan.dc.html",
     "Map-pin-fan-phone.dc.html",
-    "Map-pin-popup.dc.html",
-    "Map-pin-popup-loading.dc.html",
     "Map-pin-popup-failed.dc.html",
-    "Map-pin-popup-phone.dc.html",
     "Map-loading.dc.html",
     "Map-phone-loading.dc.html",
     "Map-empty-tree.dc.html",
@@ -909,8 +882,8 @@
       "title": "KinScape design system",
       "namespace": "kinscape",
       "artifact": "https://claude.ai/artifact/3beQGzd1oHSga2LhPanAVi",
-      "version": "1796584757-c4dc",
-      "copiedAt": "2026-12-06T19:19:28Z"
+      "version": "1796595225-b7fe",
+      "copiedAt": "2026-12-06T22:14:40Z"
     }
   ]
 }

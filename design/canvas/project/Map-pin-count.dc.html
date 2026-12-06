@@ -20,7 +20,7 @@ body{margin:0}
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" account="{{account}}" zoom="{{zoom}}" panel="{{panel}}" dock="{{dock}}"></x-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["count","fan","popup","loading","failed","popup-chain","popup-chain-range","popup-chain-loading"],"default":"count"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["count","fan","failed","popup-chain","popup-chain-range","popup-chain-loading"],"default":"count"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     const React = window.React;
@@ -29,7 +29,7 @@ class Component extends DCLogic {
     if (!React || !K) return {};
 
     const h = React.createElement;
-    const { chainRows, drawn, mount } = window.KinScapeBoard;
+    const { drawn, mount } = window.KinScapeBoard;
     const noop = () => {};
     const variant = this.props.variant ?? 'count';
     // The chain boards show the Pin popup with its rows, on the D10 dates: 1 January 1950 and 1 January 1995.
@@ -77,10 +77,8 @@ class Component extends DCLogic {
         ? { address: 'Example Street, Johannesburg', event: 'residence', reading: 'From 1990 to 2000', recorded: 'FROM 1990 TO 2000' }
         : { address: 'Example Street, Bloemfontein', event: 'birth', reading: 'In 1950', recorded: '1950' }
       : { address: 'Farm Example, district Example', event: 'residence', reading: 'From 1890 to 1905', recorded: 'FROM 1890 TO 1905' };
-    // The dated rows have no component yet (M3.1.4), so that look keeps the helper.
     const chain = !chained ? undefined
-      : variant === 'popup-chain-range' ? mount(chainRows(RANGE))
-        : h(K.ChainRows, { rows: variant === 'popup-chain-loading' ? 'loading' : [{ name: 'Orange Free State' }] });
+      : h(K.ChainRows, { rows: variant === 'popup-chain-loading' ? 'loading' : variant === 'popup-chain-range' ? RANGE : [{ name: 'Orange Free State' }] });
     const pinPopup = state => h(K.PlacedPinPopup, {
       address: SAMPLE.address,
       chain,
@@ -114,7 +112,7 @@ class Component extends DCLogic {
       above = '';
     } else {
       below += pin(P.x, P.y) + selected;
-      popup = pinPopup(variant === 'popup' || variant === 'popup-chain' || variant === 'popup-chain-range' ? 'loaded' : variant === 'popup-chain-loading' ? 'loading' : variant);
+      popup = pinPopup(variant === 'popup-chain' || variant === 'popup-chain-range' ? 'loaded' : variant === 'popup-chain-loading' ? 'loading' : variant);
     }
 
     const label = 'Map of South Africa on 1901 around Example Farm in the Orange Free State';

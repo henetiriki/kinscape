@@ -128,7 +128,7 @@ If D3 is B, the test rows lose their `test` parts, and `vitest.config.mts`, `env
 
 ## Deviations
 
-- Big: the tech lead asked for `scripts/ci-container.sh --wait` in this PR. It alters the scope. A second launcher run waits for the first to end, and says so once. One launcher at a time takes over a stale lock. The change touches:
+- Big: the tech lead asked for `scripts/ci-container.sh --wait` in this PR. It alters the scope. A second launcher run waits for the first to end, and says so once. Only one launcher at a time may replace a stale lock. The change touches:
   - `scripts/ci-container.sh` and its test;
   - the _Local container_ section of `docs/infrastructure.md`;
   - the word budget of that file (1160 to 1180), in `scripts/word-count.mts` and its test.
@@ -144,10 +144,12 @@ If D3 is B, the test rows lose their `test` parts, and `vitest.config.mts`, `env
 
   The single-runner `e2e` took 6m51s to 8m33s, and `test` takes 4m18s. `design` now ends last. Codecov showed 100.00% project coverage, as `main`.
 
-- Steps 5 and 6 ran on throwaway branches and PRs (#1384 and #1385), not as commits on this branch, so the red pushes do not cancel the runs of this PR:
+- Steps 5 and 6 ran on throwaway branches and PRs (#1384 and #1385), not as commits on this branch. The red pushes then do not cancel the runs of this PR:
   - #1384, run 47685734000: `test` is red because `lib/red-run.ts` has 0% coverage and the four thresholds fail. `coverage` still ran and passed.
   - #1385, run 47685738459: `e2e-shard (3)` is red on the failing chromium test, `e2e-perf` is red on the failing perf test, and `e2e` is red.
-- Both artifact uploads of the `test` jobs set `overwrite: true`. After a rerun of a failed shard (run 47685103617), the `test` job downloaded the old report of the first attempt and failed again.
+- Both artifact uploads of the `test` jobs set `overwrite: true`. In run 47685103617, a rerun of a failed shard left the old report of the first attempt. The `test` job downloaded it and failed again.
+- Step 7: the tech lead deleted `experiment/e2e-shards`. `git ls-remote --heads origin experiment/e2e-shards` prints nothing.
+- The tech lead chose not to build a fix for a race in the guard of `scripts/ci-container.sh`. Two launchers must start within milliseconds after a launcher was killed while it held the guard.
 - `--list` with the CI variables shows 84, 84 and 83 tests on the three shards, 2 on the perf job and 5 setup tests: 258, as the one-runner list. `fixture-setup` runs only on shard 1, because shard 1 holds each fixture test.
 - The blob folder is `.vitest/blob/`, the Vitest 5.1.2 default, not `.vitest-reports/`. Two local shards and `--merge-reports` gave one merged coverage and applied the 100% thresholds.
 - The shard upload sets `include-hidden-files: true`, because `upload-artifact` skips a folder with a dot name.

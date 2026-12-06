@@ -245,8 +245,8 @@ describe('scripts/ci-container.sh', () => {
       expect(mainRun(log)).not.toBe('');
     });
 
-    // Two launchers that see a dead PID must not both take the lock: one at a time takes over.
-    it('leaves a stale lock alone while a live launcher takes it over, and names that launcher', () => {
+    // Two launchers that see a dead PID must not both take the lock. Only one at a time may replace it.
+    it('leaves a stale lock alone while a live launcher replaces it, and names that launcher', () => {
       const { guard, lock, log, status, stderr } = launch('design:check', {
         guard: 'live',
         lock: 'dead',
@@ -259,7 +259,7 @@ describe('scripts/ci-container.sh', () => {
       expect(log).not.toContain('docker run');
     });
 
-    it('removes the guard of a takeover that was killed, and takes the lock', () => {
+    it('removes the guard of a launcher that was killed, and takes the lock', () => {
       const { guard, log, status } = launch('design:check', {
         guard: 'dead',
         lock: 'dead',
@@ -270,7 +270,7 @@ describe('scripts/ci-container.sh', () => {
       expect(mainRun(log)).not.toBe('');
     });
 
-    it('removes the guard after a takeover', () => {
+    it('removes the guard after it replaces a stale lock', () => {
       expect(held(launch('design:check', { lock: 'dead' }).guard)).toBe(false);
     });
 

@@ -88,8 +88,8 @@ jobs:
           JOB_TOTAL: ${{ strategy.job-total }}
           NO_COLOR: '1'
       # The blob report holds the results and the coverage of the shard. Its folder name starts with a dot.
-      # A rerun of a failed shard replaces the report of the first attempt: the test job would
-      # otherwise download the old one.
+      # A rerun of a failed shard replaces the report of the first attempt. Without it, the test job
+      # downloads the old report.
       - name: Upload the test report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

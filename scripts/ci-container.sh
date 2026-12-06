@@ -47,11 +47,11 @@ LOCK="${TMPDIR:-/tmp}/ks-ci-container.lock"
 active="Another run of the launcher is active. Wait for it, use --wait, or remove $LOCK."
 holder=
 
-# Two launchers can see the same dead PID. One at a time takes the lock over, under a guard that is
-# a symlink to its PID, so the second never removes the new lock of the first.
+# Two launchers can see the same dead PID. Only one at a time may replace the lock. It holds a guard,
+# a symlink to its PID, so the other launcher never removes the new lock.
 GUARD="$LOCK.takeover"
 
-# Returns 1 while another launcher holds the lock or takes it over, and sets `holder` to its PID.
+# Returns 1 while another launcher holds the lock or replaces it, and sets `holder` to its PID.
 acquire() {
   local stale
 

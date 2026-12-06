@@ -584,13 +584,9 @@ export const MapView = ({
   });
 
   useMapHandle(handle, map);
-  useCreateMap(
-    container,
-    map,
-    loaded,
-    { layers, mapDay, padding, visible },
-    latest
-  );
+  const initial = { layers, mapDay, padding, visible };
+
+  useCreateMap(container, map, loaded, initial, latest);
   usePadding(map, padding);
   useSourceData(map, loaded, layers);
   useLookup(map, loaded, latest, lookupSource?.id);

@@ -1,9 +1,10 @@
 name: 'CI: PR checks'
 
 # Runs scripts/pr-checks.mts: the PR body holds one `Closes #n`, a plan row names each edited test and
-# new dependency, and the diff stays under the line cap. An edit to the body or a label change can
-# fix a failure, so the types include `edited`, `labeled` and `unlabeled`. The script comes from the
-# base commit, so the PR can't change the rules that judge it. Never `pull_request_target`.
+# new dependency, the diff stays under the line cap, and no count in eslint-suppressions.json increases.
+# An edit to the body or a label change can fix a failure, so the types include `edited`, `labeled`
+# and `unlabeled`. The script comes from the base commit, so the PR can't change the rules that judge
+# it. Never `pull_request_target`.
 #
 # The title shown for each run in the Actions tab: "PR checks: <PR title>". The job has no `if:`, so
 # there is no "Skipped" form.
@@ -17,6 +18,11 @@ permissions:
   contents: read
   issues: read
   pull-requests: read
+
+# The same npm cache path as ci.yml, so both workflows share one cache entry
+# (scripts/__tests__/npm-cache-path.test.ts).
+env:
+  npm_config_cache: /tmp/npm-cache
 
 # One group per PR, so a new event cancels the PR's older run. Each run reads the PR from the API.
 concurrency:
@@ -36,7 +42,11 @@ jobs:
       - name: Install Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          cache: npm
           node-version-file: .nvmrc
+      # The script imports zod. The install skips the package scripts, because the job needs no hook.
+      - name: Install the dependencies
+        run: npm ci --ignore-scripts
       # Fails on the PR that adds the script: the base commit has no scripts/pr-checks.mts.
       - name: Check the PR
         run: node scripts/pr-checks.mts "$PR"

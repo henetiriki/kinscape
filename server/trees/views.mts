@@ -1,3 +1,4 @@
+import type { Day } from '#ks/lib/domain/boundaries/types.ts';
 import type { Person, PersonView } from '#ks/lib/domain/persons/types.ts';
 import type { Pin } from '#ks/lib/domain/pins/types.ts';
 import type { Place } from '#ks/lib/domain/places/types.ts';
@@ -7,11 +8,16 @@ import type { ToView } from '#ks/server/trees/types.ts';
 
 import { isLiving } from '#ks/lib/domain/persons/living.mts';
 
-/** The Person as its Viewer sees it, with `living` derived. In v1 the view hides nothing from an Account. */
-export const personView: ToView<Person, PersonView> = (viewer, row) => ({
-  ...row,
-  living: isLiving(row),
-});
+/**
+ * The Person as its Viewer sees it, with `living` derived on `today`. In v1 the view hides nothing
+ * from an Account.
+ */
+export const personView =
+  (today: Day): ToView<Person, PersonView> =>
+  (viewer, row) => ({
+    ...row,
+    living: isLiving(row, today),
+  });
 
 /** The Place as its Viewer sees it. In v1 the view hides nothing from an Account. */
 export const placeView: ToView<Place, Place> = (viewer, row) => row;

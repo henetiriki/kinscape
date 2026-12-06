@@ -1,3 +1,4 @@
+import type { Day } from '#ks/lib/domain/boundaries/types.ts';
 import type { TreeId } from '#ks/lib/domain/ids/types.ts';
 import type {
   Refusal,
@@ -15,6 +16,7 @@ import type {
 } from '#ks/server/trees/types.ts';
 
 import { parseTreeId } from '#ks/lib/domain/ids/ids.mts';
+import { dayOf } from '#ks/lib/domain/map/map-date.mts';
 import { checkRelationship } from '#ks/lib/domain/relationships/rules.mts';
 import { MAX_RELATIONSHIPS } from '#ks/lib/domain/relationships/schemas.mts';
 import { err, ok } from '#ks/lib/domain/result/result.mts';
@@ -31,29 +33,29 @@ import {
 const personGroup = (
   store: TreeStore,
   viewer: Viewer,
-  treeId: TreeId
+  treeId: TreeId,
+  today: Day
 ): PersonGroup => {
   const scope = { accountId: viewer.accountId, treeId };
+  const view = personView(today);
 
   return {
     create: async person => {
       const saved = await store.addPerson({ ...scope, person });
 
-      return saved === undefined
-        ? err('not-found')
-        : ok(personView(viewer, saved));
+      return saved === undefined ? err('not-found') : ok(view(viewer, saved));
     },
     get: async personId => {
       const row = await store.findPerson({ ...scope, personId });
 
-      return row === undefined ? undefined : personView(viewer, row);
+      return row === undefined ? undefined : view(viewer, row);
     },
     list: async () =>
-      (await store.listPersons(scope)).map(row => personView(viewer, row)),
+      (await store.listPersons(scope)).map(row => view(viewer, row)),
     update: async (person, version) => {
       const saved = await store.updatePerson({ ...scope, person, version });
 
-      return saved.ok ? ok(personView(viewer, saved.value)) : saved;
+      return saved.ok ? ok(view(viewer, saved.value)) : saved;
     },
   };
 };
@@ -225,7 +227,7 @@ export const openTree = async (
   return row === undefined
     ? err('not-found')
     : ok({
-        persons: personGroup(store, viewer, row.id),
+        persons: personGroup(store, viewer, row.id, dayOf(now())),
         pins: pinGroup(store, viewer, row.id),
         places: placeGroup(store, viewer, row.id),
         relationships: relationshipGroup(store, viewer, row.id),

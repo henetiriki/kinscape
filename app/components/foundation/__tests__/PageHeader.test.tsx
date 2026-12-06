@@ -62,6 +62,7 @@ it('takes its heights and the 44px link from tokens', () => {
   expect(css).toMatch(/@media[^{]*\/\* breakpoint: phone \*\//);
   expect(css).toContain('height: var(--size-divider)');
   expect(css).not.toMatch(/^[ \t]+height:\s*\d/m);
+  expect(css).not.toMatch(/^height:\s*\d/m);
   expect(css).not.toMatch(/\b(64|60)px/);
 });
 

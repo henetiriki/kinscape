@@ -95,7 +95,6 @@ export const treeMethods = (typesSource: string): string[] =>
     )
     .filter(name => !ACCOUNT_METHODS.includes(name));
 
-/** The names in `methods` a source reaches as `x.<name>` or takes out as `{ <name> }`. */
 /** The name node that a property access, element access or destructured binding reads. */
 const accessedName = (node: ts.Node): ts.Node | undefined => {
   if (ts.isPropertyAccessExpression(node)) return node.name;
@@ -106,6 +105,7 @@ const accessedName = (node: ts.Node): ts.Node | undefined => {
     : undefined;
 };
 
+/** The names in `methods` a source reaches as `x.<name>` or takes out as `{ <name> }`. */
 const methodUses = (
   path: string,
   source: string,

@@ -111,7 +111,7 @@ Each test file below changes only its form ([failing-tests rule](../../.claude/r
 
 - Some families share a commit: the small families, and `no-os-command-from-path` with `publicly-writable-directories`.
 - `publicly-writable-directories`: `scripts/__tests__/agent-settings.test.ts` also reads the Claude Code tool output path, so it has a second `eslint-disable`.
-- `redundant-type-aliases`: `LayerId` stays, with an `eslint-disable`. The design bundle's types export the name, so its removal would change `components/index.d.ts`.
+- `redundant-type-aliases`: `LayerId` stays, with an `eslint-disable`. The design bundle's types export the name, so its removal changes `components/index.d.ts`.
 - `assertions-in-tests`: a test that only finds an element now asserts `toBeVisible()`. `testing-library/prefer-implicit-assert` forbids `toBeInTheDocument()` on a `getBy` query.
 - `no-floating-point-equality`: the contract compares the Place with `toMatchObject({ latitude: LATITUDE })`. The rule also flags `toBe(LATITUDE)`.
 - `super-linear-regex`: `FENCE`, `MARKDOWN_LINK` and `HEADING` in `scripts/doc-links.mts` get an `eslint-disable` with a reason. No linear form matches the same Markdown.

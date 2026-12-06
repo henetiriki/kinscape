@@ -263,8 +263,8 @@ const hexRgb = (hex: string): string => {
 };
 
 /**
- * Each hex and `rgb()` colour of `text`, in order. A `#` inside an `rgb()` belongs to it, so the
- * hex scan reads each `rgb()` as a run of `z`: it holds no `#`, and it ends a hex as `rgb` does.
+ * Each hex and `rgb()` colour of `text`, in order. A `#` inside an `rgb()` belongs to the `rgb()`.
+ * The hex scan reads each `rgb()` as a run of `z`. That run holds no `#`, and it ends a hex as `rgb` does.
  */
 const colours = (text: string) =>
   [

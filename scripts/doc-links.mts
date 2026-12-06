@@ -44,14 +44,14 @@ export const ALLOWLIST: string[][] = [
   ],
 ];
 
-// eslint-disable-next-line sonarjs/super-linear-regex -- a fence ends at the same marker; a linear form would end it elsewhere
+// eslint-disable-next-line sonarjs/super-linear-regex -- a fence ends at the same marker; a linear form ends it at another marker
 const FENCE = /^ {0,3}(`{3,}|~{3,}).*\n[\s\S]*?^ {0,3}\1[`~]*[ \t]*$/gm;
 const CODE_SPAN = /(`+)[\s\S]*?\1/g;
-// eslint-disable-next-line sonarjs/super-linear-regex -- the CommonMark link form; a linear form would read other text as a link
+// eslint-disable-next-line sonarjs/super-linear-regex -- the CommonMark link form; a linear form reads other text as a link
 const MARKDOWN_LINK = /\]\(\s*<?([^)\s>]*)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
 const IMPORT = /^@(\S+\.md)\s*$/gm;
 const HTML_SOURCE = /\b(?:src|srcset)="([^"]+)"/g;
-// eslint-disable-next-line sonarjs/super-linear-regex -- the CommonMark heading form; a linear form would change the anchors
+// eslint-disable-next-line sonarjs/super-linear-regex -- the CommonMark heading form; a linear form changes the anchors
 const HEADING = /^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$/gm;
 const HTML_ANCHOR = /<a\s+(?:id|name)="([^"]+)"/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;

@@ -134,6 +134,16 @@ If D3 is B, the test rows lose their `test` parts, and `vitest.config.mts`, `env
   - the word budget of that file (1160 to 1180), in `scripts/word-count.mts` and its test.
 - The tech lead chose to keep the setup steps of `e2e-perf` as a copy of the `e2e-shard` steps. `playwright-image.test.ts` checks the browser cache step of both jobs.
 - The tech lead chose to run steps 4 to 6 before the merge.
+- Step 4: three green runs in a row of `63e731d5` (run 47686923088, attempts 1 to 3), after run 47685103617 failed on a `layers.test.ts` timeout. Times from the run start:
+
+  | Attempt | Slowest `e2e` job | `test` ends | `design` ends |
+  | ------- | ----------------- | ----------- | ------------- |
+  | 1       | 4m02s             | 3m30s       | 4m20s         |
+  | 2       | 3m35s             | 3m42s       | 4m26s         |
+  | 3       | 3m32s             | 3m08s       | 5m05s         |
+
+  The single-runner `e2e` took 6m51s to 8m33s, and `test` takes 4m18s. `design` now ends last. Codecov showed 100.00% project coverage, as `main`.
+
 - Steps 5 and 6 ran on throwaway branches and PRs (#1384 and #1385), not as commits on this branch, so the red pushes do not cancel the runs of this PR:
   - #1384, run 47685734000: `test` is red because `lib/red-run.ts` has 0% coverage and the four thresholds fail. `coverage` still ran and passed.
   - #1385, run 47685738459: `e2e-shard (3)` is red on the failing chromium test, `e2e-perf` is red on the failing perf test, and `e2e` is red.

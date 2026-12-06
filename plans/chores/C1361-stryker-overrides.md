@@ -57,9 +57,9 @@ The file has 272 of 275 words. The two new rows add about 16 words.
 
 ## Risks
 
-- **Stryker globs with `minimatch` 11.** `stryker.config.mjs` uses `!` globs and an extglob (`!(*.ts|…)`). Step 6 proves that Stryker still selects the files. If the run fails, stop and ask the tech lead.
+- **Stryker globs with `minimatch` 11.** `stryker.config.mjs` uses `!` globs and an extglob (`!(*.ts|…)`). Step 6 proves that Stryker still selects the files. If the run fails, stop. Ask the tech lead.
 - **`npm install` moves a package outside this plan.** Step 3 checks the lockfile diff. Revert any other entry.
-- **Sandbox.** Do not use Stryker's `--inPlace` mode. If `npm run e2e` cannot start the browser, say so under Evidence and name the CI e2e job.
+- **Sandbox.** Do not use Stryker's `--inPlace` mode. For a browser that cannot start, see [Checks per run](../../.claude/rules/topics/tests.md#checks-per-run).
 
 ## Proof
 

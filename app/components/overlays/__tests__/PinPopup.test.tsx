@@ -1,7 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
-import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
+import {
+  PhoneNote,
+  PinPopup,
+  PlacedPinPopup,
+} from '@ks/app/components/overlays/PinPopup';
 
 const show = (props: Partial<Parameters<typeof PinPopup>[0]> = {}) =>
   render(
@@ -314,4 +318,17 @@ it('shows the Pin in a popup at a point', () => {
   );
 
   expect(screen.getByText('Birth').textContent).toBe('Birth');
+});
+
+// NFR-05
+it('draws the phone note alone, at the foot on request', () => {
+  const { rerender } = render(<PhoneNote />);
+  const text =
+    'Look-up only on a phone. Add people and pins on a tablet or computer.';
+
+  expect(screen.getByText(text).className).not.toContain('foot');
+
+  rerender(<PhoneNote foot />);
+
+  expect(screen.getByText(text).className).toContain('foot');
 });

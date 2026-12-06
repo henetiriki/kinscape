@@ -1,4 +1,4 @@
-import type { Day } from '@ks/lib/domain/boundaries/types';
+import type { BoundaryVersion, Day } from '@ks/lib/domain/boundaries/types';
 
 /** A ring of a fan of Pins: its radius in px and the number of Pins on it. */
 export type FanRing = { count: number; radius: number };
@@ -8,6 +8,19 @@ export type FanSpot = { ring: number; x: number; y: number };
 
 /** A one-click way out of a problem: the day to go to, shown at `precision`. */
 export type Fix = { day: Day; label: string; precision: Precision };
+
+export type PolityCollection = {
+  features: PolityFeature[];
+  type: 'FeatureCollection';
+};
+
+/** A boundary or a label feature of the `polities` source, with its `kind`, `polity` and dates in `properties`. */
+export type PolityFeature = {
+  geometry:
+    { coordinates: number[]; type: 'Point' } | BoundaryVersion['geometry'];
+  properties: Record<string, boolean | null | number | string>;
+  type: 'Feature';
+};
 
 export type Precision = 'day' | 'month' | 'year';
 

@@ -6,7 +6,8 @@ import type {
 } from '@ks/lib/domain/boundaries/types.ts';
 
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
-import { polityCollection } from '@ks/lib/domain/map/features.mts';
+import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
+import { lookupOf, polityCollection } from '@ks/lib/domain/map/features.mts';
 
 const named = (
   name: string,
@@ -154,6 +155,44 @@ describe('polityCollection', () => {
       ['Same', 30, 40, { coordinates: [71, 71], type: 'Point' }],
       ['Open', 20, 30, { coordinates: [51, 51], type: 'Point' }],
       ['Open', 30, null, { coordinates: [71, 71], type: 'Point' }],
+    ]);
+  });
+});
+
+// MAP-07
+describe('lookupOf', () => {
+  const source = data({
+    boundaries: [version('a', 0, 10), version('a', 10, null)],
+    names: [named('Old', 'a', 0, 10), named('New', 'a', 10, null)],
+  });
+  const here = { latitude: 1, longitude: 1 };
+
+  it('gives politiesAt the same rows as the data that made the collection', () => {
+    const lookup = lookupOf(polityCollection(source));
+
+    for (const day of [5, 10, 50]) {
+      expect(politiesAt(here, asDay(day), lookup)).toEqual(
+        politiesAt(here, asDay(day), source)
+      );
+    }
+    expect(politiesAt(here, asDay(5), lookup)).toEqual([
+      { name: 'Old', polity: 'a' },
+    ]);
+  });
+
+  it('reads boundary features as boundaries and label features as names', () => {
+    const lookup = lookupOf(polityCollection(source));
+
+    expect(lookup.boundaries).toHaveLength(2);
+    expect(lookup.boundaries[0]).toEqual({
+      geometry: expect.objectContaining({ type: 'MultiPolygon' }),
+      polity: 'a',
+      validFrom: 0,
+      validTo: 10,
+    });
+    expect(lookup.names).toEqual([
+      { name: 'Old', polity: 'a', validFrom: 0, validTo: 10 },
+      { name: 'New', polity: 'a', validFrom: 10, validTo: null },
     ]);
   });
 });

@@ -2,7 +2,7 @@
 
 - **Spec:** #1340
 - **Requirement IDs:** [MAP-05](../docs/requirements.md#map-05), [MAP-07](../docs/requirements.md#map-07), [PIN-01](../docs/requirements.md#pin-01), [PIN-05](../docs/requirements.md#pin-05), [EXP-02](../docs/requirements.md#exp-02), [EXP-04](../docs/requirements.md#exp-04), [BND-08](../docs/requirements.md#bnd-08), [NFR-08](../docs/requirements.md#nfr-08), and the new BND-11 and BND-12
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

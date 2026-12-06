@@ -11,8 +11,11 @@ import styles from '@ks/features/map/components/SourcesDialog.module.css';
 
 const COLUMNS = ['Layer', 'Source', 'Licence', 'Checked'];
 
-const detail = (source: Source) =>
-  `${source.author}${source.processing ? `. ${source.processing}` : ''}`;
+const detail = (source: Source) => {
+  const processing = source.processing ? `. ${source.processing}` : '';
+
+  return `${source.author}${processing}`;
+};
 
 const Licence = ({ source }: { source: Source }) => (
   <TextLink

@@ -48,6 +48,8 @@ const readBoxes = text => {
 };
 
 const repository = () => {
+  // Each machine keeps `git` in a different folder, so the call finds it on PATH.
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- no fixed path to `git` fits every machine
   const url = execFileSync('git', ['-C', root, 'remote', 'get-url', 'origin'], {
     encoding: 'utf8',
   }).trim();
@@ -73,7 +75,7 @@ if (
 const form = path.join(forms, formName);
 
 const ids = new Set(
-  [...readFileSync(form, 'utf8').matchAll(/^\s+id:\s*(\S+)/gm)].map(
+  [...readFileSync(form, 'utf8').matchAll(/^[ \t]+id:[ \t]*(\S+)/gm)].map(
     match => match[1]
   )
 );

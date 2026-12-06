@@ -45,5 +45,14 @@
   // The exporter throws on an <svg> child, so a drawn <svg> is a string that this mounts as it is.
   const drawn = html => window.React.createElement('div', { style: { display: 'contents' }, dangerouslySetInnerHTML: { __html: html } });
 
-  window.KinScapeBoard = { drawn, mount };
+  // The chain rows of a jurisdiction look-up, as markup for `mount`. A row is a polity name. When the span of a Pin
+  // crosses a change, a row also has its first and last day. The popups take the node as `chain`.
+  const TEXT = (variant, as, text) => `<x-import component-from-global-scope="KinScape.Text" variant="${variant}" as="${as}">${text}</x-import>`;
+  const chainRows = rows => `<div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">${rows.map(row => `<div style="display: flex; flex-direction: column">${TEXT('title', 'span', row.name)}${row.days ? TEXT('small', 'span', row.days) : ''}</div>`).join('')}</div>`;
+  // The line that stands in place of the rows when no polity holds the point on the date.
+  const chainNone = () => TEXT('small', 'p', 'No boundary known on this date');
+  // The sheet of a tap on empty map, as markup for `mount`. No component draws it (D13), so it is Text: the head, the rows, and the phone note at the foot of the date sheet.
+  const phoneTap = (point, rows) => `<div role="group" aria-label="Point on the map" style="display: flex; flex-direction: column; gap: var(--space-gap-s)"><div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">${TEXT('overline', 'span', 'Point on the map')}${TEXT('monoCaption', 'span', point)}</div>${chainRows(rows)}</div><p style="margin: auto 0 0; color: var(--ink-3); font-size: var(--type-small-size)">Look-up only on a phone. Add people and pins on a tablet or computer.</p>`;
+
+  window.KinScapeBoard = { chainNone, chainRows, drawn, mount, phoneTap, text: TEXT };
 })();

@@ -41,6 +41,70 @@ it('shows the event type, name, both date lines and the address when loaded', ()
   expect(glyph?.getAttribute('aria-hidden')).toBe('true');
 });
 
+const follows = (first: HTMLElement, second: HTMLElement) =>
+  Boolean(
+    first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
+  );
+
+// PIN-05. Data is synthetic.
+it.each(['floating', 'inline', 'sheet'] as const)(
+  'puts the chain after the address box and before the phone note in the %s form',
+  form => {
+    show({ chain: <p>Chain node</p>, form });
+
+    const chain = screen.getByText('Chain node');
+
+    expect(
+      follows(screen.getByText('Farm Example, district Example'), chain)
+    ).toBe(true);
+    expect(
+      follows(
+        chain,
+        screen.queryByText(/Look-up only on a phone/) ??
+          screen.getByRole('button', { name: 'Add a pin here' })
+      )
+    ).toBe(true);
+  }
+);
+
+// PIN-05
+it('puts the chain of a placed popup after the address box', () => {
+  render(
+    <PlacedPinPopup
+      address='Farm Example, district Example'
+      chain={<p>Chain node</p>}
+      event='residence'
+      name='Example Person'
+      reading='From 1890 to 1905'
+      recorded='FROM 1890 TO 1905'
+      state='loaded'
+      x={1}
+      y={2}
+    />
+  );
+  expect(
+    follows(
+      screen.getByText('Farm Example, district Example'),
+      screen.getByText('Chain node')
+    )
+  ).toBe(true);
+});
+
+// PIN-05
+it('draws no chain in the failed state', () => {
+  show({ chain: <p>Chain node</p>, state: 'failed' });
+
+  expect(screen.queryByText('Chain node')).toBeNull();
+});
+
+// PIN-05
+it('draws the same popup with no chain', () => {
+  const { container: bare } = show();
+  const { container: empty } = show({ chain: null });
+
+  expect(empty.innerHTML).toBe(bare.innerHTML);
+});
+
 it('shows a note for an address that is empty', () => {
   show({ address: '' });
 

@@ -718,6 +718,78 @@
       "h": 900,
       "title": "Edit a pin — did not load",
       "page": "map"
+    },
+    "Pin-click-chain.dc.html": {
+      "x": 0,
+      "y": 8160,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — click popup with the chain",
+      "page": "map"
+    },
+    "Pin-click-no-boundary.dc.html": {
+      "x": 1520,
+      "y": 8160,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — click popup, no boundary known",
+      "page": "map"
+    },
+    "Pin-saved-toast.dc.html": {
+      "x": 3040,
+      "y": 8160,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — toast after a save",
+      "page": "map"
+    },
+    "Pin-popup-chain.dc.html": {
+      "x": 4560,
+      "y": 8160,
+      "w": 1440,
+      "h": 900,
+      "title": "Pin popup with the chain",
+      "page": "map"
+    },
+    "Pin-popup-chain-range.dc.html": {
+      "x": 0,
+      "y": 9180,
+      "w": 1440,
+      "h": 900,
+      "title": "Pin popup with the chain — a range of dates",
+      "page": "map"
+    },
+    "Pin-popup-chain-loading.dc.html": {
+      "x": 1520,
+      "y": 9180,
+      "w": 1440,
+      "h": 900,
+      "title": "Pin popup with the chain — loading",
+      "page": "map"
+    },
+    "Pin-popup-chain-phone.dc.html": {
+      "x": 3040,
+      "y": 9180,
+      "w": 392,
+      "h": 844,
+      "title": "Pin popup with the chain — phone sheet",
+      "page": "map"
+    },
+    "Pin-click-chain-phone.dc.html": {
+      "x": 3512,
+      "y": 9180,
+      "w": 392,
+      "h": 844,
+      "title": "Tap on empty map with the chain — phone sheet",
+      "page": "map"
+    },
+    "Draft-chain-rows.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Draft — chain rows",
+      "page": "drafts"
     }
   },
   "order": [
@@ -788,7 +860,16 @@
     "Relationship-edit-spouse.dc.html",
     "Relationship-cycle.dc.html",
     "Relationship-save-failed.dc.html",
-    "Relationship-messages.dc.html"
+    "Relationship-messages.dc.html",
+    "Pin-click-chain.dc.html",
+    "Pin-click-no-boundary.dc.html",
+    "Pin-saved-toast.dc.html",
+    "Pin-popup-chain.dc.html",
+    "Pin-popup-chain-range.dc.html",
+    "Pin-popup-chain-loading.dc.html",
+    "Pin-popup-chain-phone.dc.html",
+    "Pin-click-chain-phone.dc.html",
+    "Draft-chain-rows.dc.html"
   ],
   "notes": {
     "people-list-title": {
@@ -845,8 +926,8 @@
       "title": "KinScape design system",
       "namespace": "kinscape",
       "artifact": "https://claude.ai/artifact/3beQGzd1oHSga2LhPanAVi",
-      "version": "1796556387-1fa1",
-      "copiedAt": "2026-12-06T11:27:32Z"
+      "version": "1796560687-497b",
+      "copiedAt": "2026-12-06T12:38:44Z"
     }
   ]
 }

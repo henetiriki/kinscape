@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import type { ClickPoint } from '@ks/app/components/overlays/types';
 
 import { Button } from '@ks/app/components/actions/Button';
@@ -18,12 +20,15 @@ export const pointText = ({ latitude, longitude }: ClickPoint) =>
  * overlay area, with the point drawn as a dot. "Add a pin here" calls `onAdd` with the point.
  */
 export const ClickPopup = ({
+  chain,
   onAdd,
   onClose,
   point,
   x,
   y,
 }: {
+  /** The jurisdiction rows, after the coordinates and before the hint. With none, the popup draws no node. */
+  chain?: ReactNode;
   /** Called by "Add a pin here" with the point. */
   onAdd: (point: ClickPoint) => void;
   /** Called by Close and by Esc inside the popup. */
@@ -46,6 +51,7 @@ export const ClickPopup = ({
             <Text variant='overline'>Point on the map</Text>
             <Text variant='monoCaption'>{pointText(point)}</Text>
           </PopupTop>
+          {chain}
           <Text variant='small'>
             The panel opens with this point filled in.
           </Text>

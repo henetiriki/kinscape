@@ -12,8 +12,8 @@
       button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #264F29;outline-offset:0.25rem}
     </style>
     <style data-pseudo="">
-      [data-pseudo="1"]::before{content: ""; height: 44px; position: absolute; top: 14px; left: 14px; translate: -50% -50%; width: 44px;}
-      [data-pseudo="2"]::before{content: ""; height: 44px; position: absolute; top: 13px; left: 57.5px; translate: -50% -50%; box-sizing: content-box; min-width: 44px; padding-inline-start: 1px; padding-inline-end: 1px; width: 115px;}
+      [data-pseudo="1"]::before{content: ""; height: 44px; position: absolute; top: 19px; left: 19px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="2"]::before{content: ""; height: 44px; position: absolute; top: 20px; left: 70.5px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; padding-inline-start: 0px; padding-inline-end: 0px; width: 141px;}
       [data-pseudo="3"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 179px; translate: -50% -50%; width: 358px;}
       [data-pseudo="4"]::-webkit-search-cancel-button{appearance: none; display: none;}
       [data-pseudo="4"]::-webkit-search-decoration{appearance: none; display: none;}
@@ -458,7 +458,7 @@
               </text>
             </g>
 
-            <g style="display: inline">
+            <g style="display: none">
               <circle
                 cx="670"
                 cy="494"
@@ -480,182 +480,98 @@
           </svg>
         </div>
         <div style="position: absolute; inset: 0px;">
+          <span
+            aria-hidden="true"
+            class="_dot_11gib_2"
+            data-testid="click-dot"
+            style="left: 863px; top: 364px; background: rgb(38, 79, 41); border: 2px solid rgb(255, 255, 255); border-radius: 999px; box-sizing: border-box; height: 12px; pointer-events: none; width: 12px; position: absolute; translate: -50% -50%;"></span>
           <div
             class="_placed_18u81_6"
             data-testid="placed-at"
             style="--gap: 1rem; --x: 863px; --y: 364px; left: 863px; top: 272px; translate: -320px 0px; z-index: 20; position: absolute;">
             <div
-              aria-label="Jurisdiction at this point"
-              class="_popup_12maq_2 _floating_1w41m_13 _base_1w41m_2"
+              aria-label="Add a pin here"
+              class="_popup_1fn0t_2 _floating_1w41m_13 _base_1w41m_2"
               role="dialog"
-              style="gap: 12px; padding: 16px; width: 304px; flex-direction: column; display: flex; background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.1) 0px 1px 4px 0px, rgba(24, 33, 27, 0.2) 0px 11px 32px 0px;">
+              style="background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.1) 0px 1px 4px 0px, rgba(24, 33, 27, 0.2) 0px 11px 32px 0px; gap: 12px; padding: 16px; width: 304px; flex-direction: column; display: flex; position: relative;">
+              <span
+                aria-hidden="true"
+                class="_pointer_12maq_190 _pointer_1fn0t_97"
+                data-testid="pointer"
+                style="background: rgb(255, 255, 255); height: 12px; width: 12px; position: absolute; translate: -50% -50%; rotate: 45deg; left: 304px; top: 92px;"></span>
               <div
-                class="_top_12maq_30"
-                style="align-items: flow-start; gap: 8px; justify-content: space-between; display: flex;">
+                class="_body_11gib_16"
+                style="gap: 12px; min-height: 92px; flex-direction: column; display: flex;">
                 <div
-                  class="_header_12maq_37"
-                  style="gap: 4px; flex-direction: column; min-width: 0px; display: flex;">
-                  <span
-                    class="_overline_v504w_76"
-                    id=":r0:"
-                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
-                    On this spot in 1901
-                  </span>
+                  class="_top_1fn0t_33"
+                  style="align-items: flow-start; gap: 8px; justify-content: space-between; display: flex;">
                   <div
-                    class="_place_12maq_48"
-                    style="flex-direction: column; display: flex;">
-                    <h3
-                      class="_h3_v504w_30"
-                      style='font-family: "Bricolage Grotesque", sans-serif; font-size: 20px; font-weight: 700; letter-spacing: normal; line-height: 24px; margin: 0px;'>
-                      Kimberley
-                    </h3>
+                    class="_header_1fn0t_40"
+                    style="gap: 4px; flex-direction: column; min-width: 0px; display: flex;">
+                    <span
+                      class="_overline_v504w_76"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                      Point on the map
+                    </span>
                     <span
                       class="_monoCaption_v504w_106"
-                      style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px; color: rgb(74, 84, 76);'>
-                      28.738° S · 24.764° E
+                      style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      -28.738000, 24.764000
+                    </span>
+                  </div>
+                  <span
+                    class="_close_1fn0t_60"
+                    style="margin: -8px -8px 0px 0px; flex: 0 0 auto;">
+                    <button
+                      aria-label="Close"
+                      class="_iconBtn_qncxk_1 _ring_17j5c_3 _hitArea_jlw0r_9"
+                      type="button"
+                      data-pseudo="1"
+                      style="background: rgb(255, 255, 255); border: 1px solid rgb(226, 229, 221); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; height: 40px; width: 40px; justify-content: center; align-items: center; padding: 0px; display: inline-flex; position: relative;">
+                      <svg
+                        aria-hidden="true"
+                        class="_icon_1fabt_2"
+                        data-icon="close"
+                        data-size="m"
+                        fill="none"
+                        role="img"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        style="height: 20px; width: 20px; flex: 0 0 auto;">
+                        <path d="M6 6l12 12M18 6L6 18"></path>
+                      </svg>
+                    </button>
+                  </span>
+                </div>
+                <div
+                  style="display: flex; flex-direction: column; gap: 0.5rem;">
+                  <div style="display: flex; flex-direction: column;">
+                    <span
+                      class="_title_v504w_39"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                      Cape Colony
                     </span>
                   </div>
                 </div>
-                <button
-                  aria-label="Close"
-                  class="_close_12maq_79 _ring_17j5c_3 _hitArea_jlw0r_9"
-                  type="button"
-                  data-pseudo="1"
-                  style="border-radius: 999px; box-sizing: border-box; color: rgb(74, 84, 76); cursor: pointer; height: 28px; margin: -8px -8px 0px 0px; width: 28px; background: 0px 0px; border: 0px rgb(74, 84, 76); flex: 0 0 auto; justify-content: center; align-items: center; padding: 0px; display: flex; position: relative;">
-                  <svg
-                    aria-hidden="true"
-                    class="_icon_1fabt_2"
-                    data-icon="close"
-                    data-size="s"
-                    fill="none"
-                    role="img"
-                    stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    style="height: 16px; width: 16px; flex: 0 0 auto;">
-                    <path d="M6 6l12 12M18 6L6 18"></path>
-                  </svg>
-                </button>
-              </div>
-              <ol
-                class="_chain_12maq_70"
-                style="flex-direction: column; margin: 0px; padding: 0px; list-style: outside none none; display: flex;">
-                <li
-                  style="gap: 8px; grid-template-columns: 76px 188px; padding: 8px 0px; display: grid; border-top: 1px solid rgb(226, 229, 221);">
-                  <span
-                    class="_overline_v504w_76"
-                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px; color: rgb(74, 84, 76); padding-top: 4px;'>
-                    District
-                  </span>
-                  <span
-                    class="_name_12maq_136"
-                    style="flex-direction: column; display: flex;">
-                    <span
-                      class="_value_12maq_141"
-                      style="font-size: 16px; font-weight: 600; line-height: 24px;">
-                      Kimberley
-                    </span>
-                  </span>
-                </li>
-                <li
-                  style="gap: 8px; grid-template-columns: 76px 188px; padding: 8px 0px; display: grid; border-top: 1px solid rgb(226, 229, 221);">
-                  <span
-                    class="_overline_v504w_76"
-                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px; color: rgb(74, 84, 76); padding-top: 4px;'>
-                    Colony
-                  </span>
-                  <span
-                    class="_name_12maq_136"
-                    style="flex-direction: column; display: flex;">
-                    <span
-                      class="_value_12maq_141"
-                      style="font-size: 16px; font-weight: 600; line-height: 24px;">
-                      Cape Colony
-                    </span>
-                    <span
-                      class="_small_v504w_66"
-                      style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
-                      Was Griqualand West until 1880
-                    </span>
-                  </span>
-                </li>
-              </ol>
-              <div
-                class="_inset_12maq_151"
-                style="background: rgb(244, 245, 240); border-radius: 8px; gap: 8px; padding: 12px; flex-direction: column; display: flex;">
                 <span
-                  class="_overline_v504w_76"
-                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px; color: rgb(74, 84, 76);'>
-                  1 pin here
+                  class="_small_v504w_66"
+                  style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                  The panel opens with this point filled in.
                 </span>
-                <div
-                  class="_pin_12maq_74"
-                  style="align-items: center; gap: 8px; min-height: 32px; display: flex;">
-                  <svg
-                    aria-hidden="true"
-                    class="_glyph_gkn2y_1"
-                    data-event="marriage"
-                    fill="currentColor"
-                    role="img"
-                    viewBox="0 0 24 24"
-                    style="color: rgb(154, 59, 18); height: 16px; vertical-align: middle; width: 16px; flex: 0 0 auto; display: block;">
-                    <path
-                      d="M6.84 18.64Q4.63 18.64 3.31 17.24Q2 15.84 2 13.44V10.56Q2 8.16 3.38 6.76Q4.76 5.36 7.07 5.36Q9.03 5.36 10.27 6.44Q11.5 7.53 12.16 9.38H12.27Q12.51 8.49 13.12 7.57Q13.73 6.65 14.75 6Q15.77 5.36 17.16 5.36Q19.37 5.36 20.69 6.76Q22 8.16 22 10.56V13.44Q22 15.84 20.63 17.24Q19.26 18.64 16.93 18.64Q14.97 18.64 13.78 17.56Q12.6 16.47 11.95 14.62H11.83Q11.59 15.47 10.94 16.41Q10.29 17.35 9.28 18Q8.26 18.64 6.84 18.64ZM7.19 16.75Q8.12 16.75 8.82 16.37Q9.52 15.99 10.01 15.37Q10.5 14.76 10.81 14.06Q11.13 13.36 11.25 12.7L10.08 9.67Q9.07 7.25 7.19 7.25Q5.85 7.25 5.01 8.15Q4.18 9.06 4.18 10.56V13.44Q4.18 14.94 5.01 15.85Q5.85 16.75 7.19 16.75ZM16.81 16.75Q18.17 16.75 19 15.85Q19.82 14.94 19.82 13.44V10.56Q19.82 9.06 19 8.15Q18.17 7.25 16.81 7.25Q15.9 7.25 15.19 7.63Q14.48 8.01 13.99 8.63Q13.5 9.24 13.19 9.94Q12.87 10.64 12.75 11.3L13.92 14.33Q14.41 15.52 15.14 16.13Q15.88 16.75 16.81 16.75Z"></path>
-                  </svg>
-                  <span
-                    class="_pinText_12maq_171"
-                    style="flex-direction: column; flex: 1 1 0%; min-width: 0px; display: flex;">
-                    <span
-                      class="_pinTitle_12maq_178"
-                      style="font-size: 13px; font-weight: 600; line-height: 20px;">
-                      Marriage
-                    </span>
-                    <span
-                      class="_small_v504w_66"
-                      style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
-                      J. Rossouw &amp; M. du Toit
-                    </span>
-                  </span>
-                  <span
-                    class="_monoCaption_v504w_106"
-                    style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px; color: rgb(46, 58, 51); flex: 0 0 auto;'>
-                    1901-03-14
-                  </span>
+                <div class="_actions_11gib_23" style="display: flex;">
+                  <button
+                    class="_btn_1pahb_1 _ring_17j5c_3 _hitAreaBordered_jlw0r_10 _btnPrimary_1pahb_68 _hitAreaFill_jlw0r_11"
+                    type="button"
+                    data-pseudo="2"
+                    style='border-radius: 8px; box-sizing: border-box; cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; align-items: center; gap: 8px; height: 40px; line-height: 24px; padding: 0px 16px; white-space: nowrap; justify-content: center; text-decoration: rgb(255, 255, 255); display: flex; position: relative; background: rgb(38, 79, 41); color: rgb(255, 255, 255); border: 0px rgb(255, 255, 255);'>
+                    Add a pin here
+                  </button>
                 </div>
               </div>
-              <button
-                class="_btn_1pahb_1 _ring_17j5c_3 _hitAreaBordered_jlw0r_10 _btnSecondary_1pahb_99"
-                data-size="xs"
-                type="button"
-                data-pseudo="2"
-                style='border-radius: 8px; box-sizing: border-box; cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; align-items: center; gap: 8px; height: 28px; line-height: 20px; padding: 0px 12px; white-space: nowrap; justify-content: center; text-decoration: rgb(24, 33, 27); display: flex; position: relative; background: rgb(255, 255, 255); border: 1px solid rgb(201, 207, 197); color: rgb(24, 33, 27); align-self: flow-start;'>
-                <svg
-                  aria-hidden="true"
-                  class="_icon_1fabt_2"
-                  data-icon="copy"
-                  data-size="s"
-                  fill="none"
-                  role="img"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  viewBox="0 0 24 24"
-                  style="height: 16px; width: 16px; flex: 0 0 auto;">
-                  <rect height="12" rx="2" width="12" x="8" y="8"></rect>
-                  <path
-                    d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path>
-                </svg>
-                Copy chain
-              </button>
             </div>
-            <span
-              aria-hidden="true"
-              class="_pointer_12maq_190 _placedPointer_12maq_199"
-              data-testid="pointer"
-              style="background: rgb(255, 255, 255); height: 12px; width: 12px; position: absolute; translate: -50% -50%; rotate: 45deg; left: 304px; top: 92px;"></span>
           </div>
         </div>
         <div
@@ -718,7 +634,7 @@
                     aria-label="Search people and places"
                     class="_input_1yj3d_93"
                     placeholder="Search people and places"
-                    id=":r1:"
+                    id=":r0:"
                     type="search"
                     data-pseudo="4"
                     style='margin-block: -1px; color: rgb(24, 33, 27); font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; line-height: 24px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px;' />
@@ -880,13 +796,13 @@
               tabindex="0"
               style="gap: 16px; min-height: 0px; padding: 16px; flex-direction: column; flex: 1 1 auto; display: flex; overflow-y: auto;">
               <div
-                aria-labelledby=":r2:"
+                aria-labelledby=":r1:"
                 class="_group_3brvc_1"
                 role="group"
                 style="flex-direction: column; display: flex;">
                 <h3
                   class="_overline_v504w_76"
-                  id=":r2:"
+                  id=":r1:"
                   style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px 0px 4px; color: rgb(74, 84, 76);'>
                   Boundaries
                 </h3>
@@ -900,8 +816,8 @@
                     <input
                       class="_checkbox_jpmnm_10 _ring_17j5c_3 _hitArea_jlw0r_9"
                       type="checkbox"
-                      aria-describedby=":r3:-description"
-                      id=":r3:"
+                      aria-describedby=":r2:-description"
+                      id=":r2:"
                       checked=""
                       data-pseudo="10"
                       style="appearance: none; background: rgb(38, 79, 41); border: 1px solid rgb(38, 79, 41); border-radius: 4px; box-sizing: border-box; cursor: pointer; height: 20px; width: 20px; grid-area: 1 / 1; margin: 0px; position: relative;" />
@@ -924,13 +840,13 @@
                     style="flex-direction: column; min-width: 0px; display: flex;">
                     <label
                       class="_label_39prn_15"
-                      for=":r3:"
+                      for=":r2:"
                       style='color: rgb(24, 33, 27); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
                       Polities
                     </label>
                     <span
                       class="_description_39prn_24"
-                      id=":r3:-description"
+                      id=":r2:-description"
                       style="color: rgb(74, 84, 76); font-size: 13px; line-height: 20px;">
                       Colonies, republics, provinces, homelands
                     </span>
@@ -946,8 +862,8 @@
                     <input
                       class="_checkbox_jpmnm_10 _ring_17j5c_3 _hitArea_jlw0r_9"
                       type="checkbox"
-                      aria-describedby=":r4:-description"
-                      id=":r4:"
+                      aria-describedby=":r3:-description"
+                      id=":r3:"
                       data-pseudo="11"
                       style="appearance: none; background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 4px; box-sizing: border-box; cursor: pointer; height: 20px; width: 20px; grid-area: 1 / 1; margin: 0px; position: relative;" />
                     <svg
@@ -969,13 +885,13 @@
                     style="flex-direction: column; min-width: 0px; display: flex;">
                     <label
                       class="_label_39prn_15"
-                      for=":r4:"
+                      for=":r3:"
                       style='color: rgb(24, 33, 27); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
                       Districts
                     </label>
                     <span
                       class="_description_39prn_24"
-                      id=":r4:-description"
+                      id=":r3:-description"
                       style="color: rgb(74, 84, 76); font-size: 13px; line-height: 20px;">
                       Drostdy and magisterial districts
                     </span>
@@ -983,13 +899,13 @@
                 </div>
               </div>
               <div
-                aria-labelledby=":r5:"
+                aria-labelledby=":r4:"
                 class="_group_3brvc_1"
                 role="group"
                 style="flex-direction: column; display: flex;">
                 <h3
                   class="_overline_v504w_76"
-                  id=":r5:"
+                  id=":r4:"
                   style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px 0px 4px; color: rgb(74, 84, 76);'>
                   Basemap
                 </h3>
@@ -1004,8 +920,8 @@
                     <input
                       class="_checkbox_jpmnm_10 _ring_17j5c_3 _hitArea_jlw0r_9"
                       type="checkbox"
-                      aria-describedby=":r6:-description"
-                      id=":r6:"
+                      aria-describedby=":r5:-description"
+                      id=":r5:"
                       checked=""
                       data-pseudo="12"
                       style="appearance: none; background: rgb(38, 79, 41); border: 1px solid rgb(38, 79, 41); border-radius: 4px; box-sizing: border-box; cursor: pointer; height: 20px; width: 20px; grid-area: 1 / 1; margin: 0px; position: relative;" />
@@ -1028,13 +944,13 @@
                     style="flex-direction: column; min-width: 0px; display: flex;">
                     <label
                       class="_label_39prn_15"
-                      for=":r6:"
+                      for=":r5:"
                       style='color: rgb(24, 33, 27); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
                       Place names
                     </label>
                     <span
                       class="_description_39prn_24"
-                      id=":r6:-description"
+                      id=":r5:-description"
                       style="color: rgb(74, 84, 76); font-size: 13px; line-height: 20px;">
                       As they were on the map date
                     </span>
@@ -1051,8 +967,8 @@
                     <input
                       class="_checkbox_jpmnm_10 _ring_17j5c_3 _hitArea_jlw0r_9"
                       type="checkbox"
-                      aria-describedby=":r7:-description"
-                      id=":r7:"
+                      aria-describedby=":r6:-description"
+                      id=":r6:"
                       checked=""
                       data-pseudo="13"
                       style="appearance: none; background: rgb(38, 79, 41); border: 1px solid rgb(38, 79, 41); border-radius: 4px; box-sizing: border-box; cursor: pointer; height: 20px; width: 20px; grid-area: 1 / 1; margin: 0px; position: relative;" />
@@ -1075,13 +991,13 @@
                     style="flex-direction: column; min-width: 0px; display: flex;">
                     <label
                       class="_label_39prn_15"
-                      for=":r7:"
+                      for=":r6:"
                       style='color: rgb(24, 33, 27); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
                       Rivers
                     </label>
                     <span
                       class="_description_39prn_24"
-                      id=":r7:-description"
+                      id=":r6:-description"
                       style="color: rgb(74, 84, 76); font-size: 13px; line-height: 20px;">
                       Many early borders follow them
                     </span>
@@ -1098,8 +1014,8 @@
                     <input
                       class="_checkbox_jpmnm_10 _ring_17j5c_3 _hitArea_jlw0r_9"
                       type="checkbox"
-                      aria-describedby=":r8:-description"
-                      id=":r8:"
+                      aria-describedby=":r7:-description"
+                      id=":r7:"
                       checked=""
                       data-pseudo="14"
                       style="appearance: none; background: rgb(38, 79, 41); border: 1px solid rgb(38, 79, 41); border-radius: 4px; box-sizing: border-box; cursor: pointer; height: 20px; width: 20px; grid-area: 1 / 1; margin: 0px; position: relative;" />
@@ -1122,13 +1038,13 @@
                     style="flex-direction: column; min-width: 0px; display: flex;">
                     <label
                       class="_label_39prn_15"
-                      for=":r8:"
+                      for=":r7:"
                       style='color: rgb(24, 33, 27); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
                       Terrain
                     </label>
                     <span
                       class="_description_39prn_24"
-                      id=":r8:-description"
+                      id=":r7:-description"
                       style="color: rgb(74, 84, 76); font-size: 13px; line-height: 20px;">
                       Hillshade, no modern borders
                     </span>
@@ -1136,13 +1052,13 @@
                 </div>
               </div>
               <div
-                aria-labelledby=":r9:"
+                aria-labelledby=":r8:"
                 class="_group_3brvc_1"
                 role="group"
                 style="flex-direction: column; display: flex;">
                 <h3
                   class="_overline_v504w_76"
-                  id=":r9:"
+                  id=":r8:"
                   style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px 0px 4px; color: rgb(74, 84, 76);'>
                   Pins
                 </h3>
@@ -1157,8 +1073,8 @@
                     <input
                       class="_checkbox_jpmnm_10 _ring_17j5c_3 _hitArea_jlw0r_9"
                       type="checkbox"
-                      aria-describedby=":ra:-description"
-                      id=":ra:"
+                      aria-describedby=":r9:-description"
+                      id=":r9:"
                       checked=""
                       data-pseudo="15"
                       style="appearance: none; background: rgb(38, 79, 41); border: 1px solid rgb(38, 79, 41); border-radius: 4px; box-sizing: border-box; cursor: pointer; height: 20px; width: 20px; grid-area: 1 / 1; margin: 0px; position: relative;" />
@@ -1181,13 +1097,13 @@
                     style="flex-direction: column; min-width: 0px; display: flex;">
                     <label
                       class="_label_39prn_15"
-                      for=":ra:"
+                      for=":r9:"
                       style='color: rgb(24, 33, 27); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
                       Pins
                     </label>
                     <span
                       class="_description_39prn_24"
-                      id=":ra:-description"
+                      id=":r9:-description"
                       style="color: rgb(74, 84, 76); font-size: 13px; line-height: 20px;">
                       8 of 214 true on this date
                     </span>
@@ -1204,8 +1120,8 @@
                     <input
                       class="_checkbox_jpmnm_10 _ring_17j5c_3 _hitArea_jlw0r_9"
                       type="checkbox"
-                      aria-describedby=":rb:-description"
-                      id=":rb:"
+                      aria-describedby=":ra:-description"
+                      id=":ra:"
                       checked=""
                       data-pseudo="16"
                       style="appearance: none; background: rgb(38, 79, 41); border: 1px solid rgb(38, 79, 41); border-radius: 4px; box-sizing: border-box; cursor: pointer; height: 20px; width: 20px; grid-area: 1 / 1; margin: 0px; position: relative;" />
@@ -1228,13 +1144,13 @@
                     style="flex-direction: column; min-width: 0px; display: flex;">
                     <label
                       class="_label_39prn_15"
-                      for=":rb:"
+                      for=":ra:"
                       style='color: rgb(24, 33, 27); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
                       Uncertainty halos
                     </label>
                     <span
                       class="_description_39prn_24"
-                      id=":rb:-description"
+                      id=":ra:-description"
                       style="color: rgb(74, 84, 76); font-size: 13px; line-height: 20px;">
                       Grow with the date range
                     </span>
@@ -1435,7 +1351,7 @@
                         <input
                           aria-label="Date shown"
                           class="_input_1yj3d_93"
-                          id=":rd:"
+                          id=":rc:"
                           type="text"
                           value="1901"
                           data-pseudo="19"
@@ -1815,7 +1731,7 @@
             class="_line_198wz_9"
             style="color: rgb(36, 48, 43); font-size: 11px; align-self: flow-end; align-items: center; gap: 8px; line-height: 16px; white-space: nowrap; display: flex; position: relative;">
             <button
-              aria-controls=":re:"
+              aria-controls=":rd:"
               aria-expanded="false"
               class="_button_198wz_21 _hitAreaFill_jlw0r_11"
               type="button"

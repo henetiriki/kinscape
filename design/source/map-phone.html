@@ -214,7 +214,7 @@
               vector-effect="non-scaling-stroke"
               stroke-linejoin="round"
               paint-order="stroke"></path>
-            <g style="display: inline">
+            <g style="display: none">
               <circle
                 cx="670"
                 cy="494"
@@ -399,90 +399,34 @@
               </span>
             </div>
             <div style="height: 1px; background: rgb(226, 229, 221);"></div>
-            <div style="display: flex; flex-direction: column; gap: 0.25rem;">
-              <span
-                style="font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(74, 84, 76);">
-                On this spot in 1901
-              </span>
-              <div
-                style="display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem;">
+            <div
+              role="group"
+              aria-label="Point on the map"
+              style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <div style="display: flex; flex-direction: column; gap: 0.25rem;">
                 <span
-                  class="_h3_v504w_30"
-                  style='font-family: "Bricolage Grotesque", sans-serif; font-size: 20px; font-weight: 700; letter-spacing: normal; line-height: 24px; margin: 0px;'>
-                  Kimberley
+                  class="_overline_v504w_76"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                  Point on the map
                 </span>
                 <span
-                  style='font-size: 0.8125rem; line-height: 1.25rem; font-family: "JetBrains Mono", monospace; color: rgb(74, 84, 76);'>
-                  28.738° S · 24.764° E
+                  class="_monoCaption_v504w_106"
+                  style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                  -28.738000, 24.764000
                 </span>
               </div>
-            </div>
-            <ol
-              style="list-style: none; margin: 0px; padding: 0px; display: flex; flex-direction: column;">
-              <li
-                style="display: grid; grid-template-columns: 76px 1fr; gap: 0.5rem; align-items: center; padding: 0.5rem 0; border-top: 1px solid #E2E5DD;">
-                <span
-                  style="font-size: 0.6875rem; line-height: 1rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(74, 84, 76);">
-                  District
-                </span>
-                <span
-                  class="_title_v504w_39"
-                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
-                  Kimberley
-                </span>
-              </li>
-              <li
-                style="display: grid; grid-template-columns: 76px 1fr; gap: 0.5rem; align-items: center; padding: 0.5rem 0; border-top: 1px solid #E2E5DD; border-bottom: 1px solid #E2E5DD;">
-                <span
-                  style="font-size: 0.6875rem; line-height: 1rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(74, 84, 76);">
-                  Colony
-                </span>
-                <span style="display: flex; flex-direction: column;">
+              <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <div style="display: flex; flex-direction: column;">
                   <span
                     class="_title_v504w_39"
                     style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
                     Cape Colony
                   </span>
-                  <span
-                    class="_small_v504w_66"
-                    style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
-                    Was Griqualand West until 1880
-                  </span>
-                </span>
-              </li>
-            </ol>
-            <a
-              href="#"
-              style="display: flex; align-items: center; gap: 0.5rem; min-height: 44px; color: rgb(24, 33, 27); text-decoration: none;">
-              <span aria-hidden="true" style="color: rgb(154, 59, 18);">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                  data-own="shape"
-                  style="display: inline-block; width: 1em; height: 1em; vertical-align: middle;">
-                  <path
-                    d="M6.84 18.64Q4.63 18.64 3.31 17.24Q2 15.84 2 13.44V10.56Q2 8.16 3.38 6.76Q4.76 5.36 7.07 5.36Q9.03 5.36 10.27 6.44Q11.5 7.53 12.16 9.38H12.27Q12.51 8.49 13.12 7.57Q13.73 6.65 14.75 6Q15.77 5.36 17.16 5.36Q19.37 5.36 20.69 6.76Q22 8.16 22 10.56V13.44Q22 15.84 20.63 17.24Q19.26 18.64 16.93 18.64Q14.97 18.64 13.78 17.56Q12.6 16.47 11.95 14.62H11.83Q11.59 15.47 10.94 16.41Q10.29 17.35 9.28 18Q8.26 18.64 6.84 18.64ZM7.19 16.75Q8.12 16.75 8.82 16.37Q9.52 15.99 10.01 15.37Q10.5 14.76 10.81 14.06Q11.13 13.36 11.25 12.7L10.08 9.67Q9.07 7.25 7.19 7.25Q5.85 7.25 5.01 8.15Q4.18 9.06 4.18 10.56V13.44Q4.18 14.94 5.01 15.85Q5.85 16.75 7.19 16.75ZM16.81 16.75Q18.17 16.75 19 15.85Q19.82 14.94 19.82 13.44V10.56Q19.82 9.06 19 8.15Q18.17 7.25 16.81 7.25Q15.9 7.25 15.19 7.63Q14.48 8.01 13.99 8.63Q13.5 9.24 13.19 9.94Q12.87 10.64 12.75 11.3L13.92 14.33Q14.41 15.52 15.14 16.13Q15.88 16.75 16.81 16.75Z"></path>
-                </svg>
-              </span>
-              <span
-                style="flex: 1 1 0%; display: flex; flex-direction: column;">
-                <span
-                  style="font-size: 0.8125rem; line-height: 1.25rem; font-weight: 600;">
-                  Marriage
-                </span>
-                <span
-                  style="font-size: 0.8125rem; line-height: 1.25rem; color: rgb(74, 84, 76);">
-                  J. Rossouw &amp; M. du Toit
-                </span>
-              </span>
-              <span
-                style='font-family: "JetBrains Mono", monospace; font-size: 0.8125rem; line-height: 1.25rem; color: rgb(46, 58, 51);'>
-                1901-03-14
-              </span>
-            </a>
+                </div>
+              </div>
+            </div>
             <p
-              style="margin: auto 0px 0px; font-size: 0.8125rem; color: rgb(74, 84, 76);">
+              style="margin: auto 0px 0px; color: #4a544c; font-size: 0.8125rem;">
               Look-up only on a phone. Add people and pins on a tablet or
               computer.
             </p>

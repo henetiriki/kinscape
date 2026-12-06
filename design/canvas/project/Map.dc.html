@@ -106,7 +106,8 @@ class Component extends DCLogic {
         polities: show(L.polities && !loading), districts: show(L.districts && !loading), names: show(L.names && !loading),
         rivers: show(L.rivers && !loading), terrain: show(L.terrain && !loading && variant !== 'offline'),
         pins: show(L.pins && !noPins), halos: show(L.halos && L.pins && !noPins),
-        sel: show(variant === 'default')
+        // The Click popup selects no Pin, so the ring stays hidden. Its group stays in the markup: the built snapshots keep their bytes.
+        sel: show(false)
       },
       tabs: {
         layersOn: s.tab === 'layers', filtersOn: s.tab === 'filters',
@@ -129,7 +130,7 @@ class Component extends DCLogic {
     // Boundaries draws its rows 48 tall; Basemap and Pins pass 'm' for 44.
     const layerRows = (items, size) => items.map(item => ({ checked: item.on, description: item.sub, id: item.id, label: item.label, onChange: item.toggle, size }));
     const h = React.createElement;
-    const { drawn } = window.KinScapeBoard;
+    const { chainRows, drawn, mount } = window.KinScapeBoard;
 
     const v = vals.v;
     const notice = v.emptyDate
@@ -141,17 +142,14 @@ class Component extends DCLogic {
           : v.offline
             ? h(K.Banner, { action: 'Retry', icon: 'cloudOff' }, "Terrain didn't load. Borders and pins still work.")
             : undefined;
-    // The jurisdiction popup, drawn by KinScape.PlacedPopup at the selected Pin (the ring in the map).
-    const popup = !v.popup ? null : h('div', { style: { position: 'absolute', inset: 0 } }, h(K.PlacedPopup, {
-      chain: [{ level: 'District', name: 'Kimberley' }, { detail: 'Was Griqualand West until 1880', level: 'Colony', name: 'Cape Colony' }],
-      coordinates: '28.738° S · 24.764° E',
+    // The Click popup at Kimberley, drawn by KinScape.ClickPopup, with one chain row on 14 June 1901 (D7, D9).
+    const popup = !v.popup ? null : h('div', { style: { position: 'absolute', inset: 0 } }, h(K.ClickPopup, {
+      chain: mount(chainRows([{ name: 'Cape Colony' }])),
+      onAdd: () => {},
       onClose: () => {},
-      onCopied: () => {},
-      pins: [{ date: '1901-03-14', event: 'marriage', id: 'marriage', people: 'J. Rossouw & M. du Toit', title: 'Marriage' }],
-      place: 'Kimberley',
+      point: { latitude: -28.738, longitude: 24.764 },
       x: 863,
-      y: 364,
-      year: 1901
+      y: 364
     }));
 
     return {

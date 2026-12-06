@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KinScape — Draft, chain rows</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/kinscape/tokens.css">
+<link rel="stylesheet" href="ds/kinscape/components/bundle.css">
+<script src="ds/kinscape/components/bundle.js"></script>
+<script src="./board-helpers.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div data-own="frame" style="width: 1440px; height: 900px; box-sizing: border-box; padding: var(--space-inset-3xl); display: flex; flex-direction: column; gap: var(--space-gap-l); background: var(--surface-2); font-family: var(--font-body); color: var(--ink)">
+  <div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">
+    <x-import component-from-global-scope="KinScape.Text" variant="h1" as="h1">Chain rows</x-import>
+    <x-import component-from-global-scope="KinScape.Text" variant="body" as="p">The rows of a jurisdiction look-up. The Click popup, the Pin popup and the phone tap sheet each take them as a node.</x-import>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, var(--layout-popup-width)); gap: var(--space-gap-l)">
+    <x-import component-from-global-scope="KinScape.Surface" level="raised" children="{{oneRow}}"></x-import>
+    <x-import component-from-global-scope="KinScape.Surface" level="raised" children="{{datedRows}}"></x-import>
+    <x-import component-from-global-scope="KinScape.Surface" level="raised" children="{{noBoundaryRow}}"></x-import>
+    <x-import component-from-global-scope="KinScape.Surface" level="raised" children="{{noBoundaryLine}}"></x-import>
+    <x-import component-from-global-scope="KinScape.Surface" level="raised" children="{{loading}}"></x-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const React = window.React;
+    const K = window.KinScape;
+
+    if (!React || !K) return {};
+
+    const { chainNone, chainRows, mount, text } = window.KinScapeBoard;
+    // One look of the rows on a card: the name of the look, then the rows.
+    const card = (name, body) => mount(`<div style="padding: var(--space-inset-m); display: flex; flex-direction: column; gap: var(--space-gap-s)">${text('overline', 'span', name)}${body}</div>`);
+
+    return {
+      datedRows: card('Dated rows', chainRows([
+        { days: '1 January 1990 – 26 April 1994', name: 'Transvaal' },
+        { days: '27 April 1994 – 2 July 1995', name: 'Pretoria-Witwatersrand-Vereeniging' },
+        { days: '3 July 1995 – 31 December 2000', name: 'Gauteng' }
+      ])),
+      loading: card('Loading', '<x-import component-from-global-scope="KinScape.LoadingBar" width="l"></x-import>'),
+      noBoundaryLine: card('No boundary on the date', chainNone()),
+      noBoundaryRow: card('A row with no boundary, and its days', chainRows([
+        { days: '1 January 1900 – 30 May 1910', name: 'No boundary known' },
+        { days: '31 May 1910 – 31 December 1919', name: 'Transvaal' }
+      ])),
+      oneRow: card('One row, a name only', chainRows([{ name: 'Transvaal' }]))
+    };
+  }
+}
+</script>
+</body>
+</html>

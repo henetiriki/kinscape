@@ -26,6 +26,46 @@ it('shows the point with 6 decimals, latitude first, and the hint', () => {
   within(popup).getByText('The panel opens with this point filled in.');
 });
 
+// MAP-07. Data is synthetic.
+it('puts the chain after the coordinates and before the hint', () => {
+  render(
+    <ClickPopup
+      chain={<p>Chain node</p>}
+      onAdd={vi.fn()}
+      point={POINT}
+      x={380}
+      y={240}
+    />
+  );
+
+  const popup = screen.getByRole('dialog', { name: 'Add a pin here' });
+  const chain = within(popup).getByText('Chain node');
+  const coordinates = within(popup).getByText('-28.740000, 25.310000');
+  const hint = within(popup).getByText(
+    'The panel opens with this point filled in.'
+  );
+
+  expect(
+    coordinates.compareDocumentPosition(chain) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+  expect(
+    chain.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+});
+
+// MAP-07
+it('draws the same popup with no chain', () => {
+  const { container: bare } = render(
+    <ClickPopup onAdd={vi.fn()} point={POINT} x={380} y={240} />
+  );
+  const { container: empty } = render(
+    <ClickPopup chain={null} onAdd={vi.fn()} point={POINT} x={380} y={240} />
+  );
+
+  expect(empty.innerHTML).toBe(bare.innerHTML);
+});
+
 it('calls onAdd with the point', () => {
   const onAdd = vi.fn();
 

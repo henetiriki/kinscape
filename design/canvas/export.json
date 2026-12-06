@@ -425,6 +425,59 @@
     },
     {
       "file": "Map-add-pin.dc.html",
+      "name": "pin-click-chain",
+      "props": { "variant": "click-chain" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map-add-pin.dc.html",
+      "name": "pin-click-no-boundary",
+      "props": { "variant": "click-no-boundary" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map-add-pin.dc.html",
+      "name": "pin-saved-toast",
+      "props": { "variant": "saved-toast" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map-pin-count.dc.html",
+      "name": "pin-popup-chain",
+      "props": { "variant": "popup-chain" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map-pin-count.dc.html",
+      "name": "pin-popup-chain-range",
+      "props": { "variant": "popup-chain-range" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map-pin-count.dc.html",
+      "name": "pin-popup-chain-loading",
+      "props": { "variant": "popup-chain-loading" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map-pin-fan-phone.dc.html",
+      "name": "pin-popup-chain-phone",
+      "props": { "variant": "popup-chain" },
+      "viewport": { "height": 844, "width": 392 }
+    },
+    {
+      "file": "Map-pin-fan-phone.dc.html",
+      "name": "pin-click-chain-phone",
+      "props": { "variant": "click-chain" },
+      "viewport": { "height": 844, "width": 392 }
+    },
+    {
+      "file": "Draft-chain-rows.dc.html",
+      "name": "draft-chain-rows",
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map-add-pin.dc.html",
       "name": "pin-form-empty",
       "props": { "variant": "form-empty" },
       "viewport": { "height": 900, "width": 1440 }

@@ -20,6 +20,8 @@ import styles from '@ks/app/components/overlays/PinPopup.module.css';
 type PinPopupArgs = {
   /** The address as recorded; the loaded state shows it, and an empty one reads as no address. */
   address?: string;
+  /** The jurisdiction rows, after the address box in each form. The failed state draws none. */
+  chain?: ReactNode;
   /** The Event type of the Pin. */
   event: EventType;
   /** A floating popup on a desktop; a sheet region on a phone; `inline` fills the details of the date sheet. */
@@ -212,6 +214,7 @@ const Docked = ({
 /** The popup of a Pin (PIN-02): the Person, the event type, both date lines and the address. */
 export const PinPopup = ({
   address,
+  chain,
   event,
   form = 'floating',
   name,
@@ -239,6 +242,7 @@ export const PinPopup = ({
     <>
       <Dates reading={reading} recorded={recorded} />
       <Body address={address} state={state} />
+      {state !== 'failed' && chain}
     </>
   );
   const floating = form === 'floating';

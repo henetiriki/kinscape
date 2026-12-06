@@ -24,7 +24,7 @@ const compounds = (selector: string): string[] => {
   let current = '';
 
   for (const char of selector.replace(/\s+/g, ' ')) {
-    depth += '[('.includes(char) ? 1 : '])'.includes(char) ? -1 : 0;
+    depth += Number('[('.includes(char)) - Number('])'.includes(char));
 
     if (char === ' ' && depth === 0) {
       parts.push(current);

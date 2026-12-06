@@ -322,18 +322,19 @@ export const rebuild = (
   );
 };
 
-export const slotted = (value: unknown): unknown =>
-  isValidElement(value)
-    ? toSlot(value as ReactElement<{ children?: string }>)
-    : Array.isArray(value)
-      ? value.map(slotted)
-      : value !== null && typeof value === 'object'
-        ? Object.fromEntries(
-            Object.entries(value)
-              .filter(([, each]) => typeof each !== 'function')
-              .map(([key, each]) => [key, slotted(each)])
-          )
-        : value;
+export const slotted = (value: unknown): unknown => {
+  if (isValidElement(value)) {
+    return toSlot(value as ReactElement<{ children?: string }>);
+  }
+  if (Array.isArray(value)) return value.map(slotted);
+  if (value === null || typeof value !== 'object') return value;
+
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([, each]) => typeof each !== 'function')
+      .map(([key, each]) => [key, slotted(each)])
+  );
+};
 
 const noop = () => {};
 

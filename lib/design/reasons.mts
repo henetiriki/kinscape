@@ -132,9 +132,9 @@ export const passes = (
 };
 
 /** What the form of `reason` is, for a message. */
-export const formText = (reason: Reason): string =>
-  reason.form === 'one'
-    ? '1px'
-    : reason.form === 'grid'
-      ? `px on the 4px grid${reason.em ? ' or em' : ''}`
-      : 'any value';
+export const formText = (reason: Reason): string => {
+  if (reason.form === 'one') return '1px';
+  if (reason.form !== 'grid') return 'any value';
+
+  return reason.em ? 'px on the 4px grid or em' : 'px on the 4px grid';
+};

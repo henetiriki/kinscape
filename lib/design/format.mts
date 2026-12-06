@@ -93,6 +93,10 @@ const shadowProblem = (value: string): boolean =>
     .filter(word => word !== '')
     .some(word => !SHADOW_WORD.test(word) && !HEX.test(word));
 
+/** The most tokens that a family may hold. */
+const capOf = (family: string): number =>
+  family === 'color' ? CAPS.colours : CAPS.perFamily;
+
 const tokenProblems = (tokens: SystemTokens): string[] => {
   const colours = new Map(
     tokens.color.tokens.map(({ name, value }) => [name, value])
@@ -100,10 +104,8 @@ const tokenProblems = (tokens: SystemTokens): string[] => {
   const names = new Set<string>();
 
   return lists(tokens).flatMap(([family, list]) => [
-    ...(list.length > (family === 'color' ? CAPS.colours : CAPS.perFamily)
-      ? [
-          `${family}: ${list.length} tokens, over the ${family === 'color' ? CAPS.colours : CAPS.perFamily} cap`,
-        ]
+    ...(list.length > capOf(family)
+      ? [`${family}: ${list.length} tokens, over the ${capOf(family)} cap`]
       : []),
     ...list.flatMap(token => {
       const problems: string[] = [];

@@ -154,12 +154,11 @@ const targetFor = (
   move: Move,
   visibleType: boolean,
   visible: boolean | undefined
-): string =>
-  move === 'ready'
-    ? visibleType && visible
-      ? TARGET.po
-      : TARGET.dev
-    : TARGET[move];
+): string => {
+  if (move !== 'ready') return TARGET[move];
+
+  return visibleType && visible ? TARGET.po : TARGET.dev;
+};
 
 // The closed issues that carry a status and are not blocked.
 const statusIssues = (gh: Gh, attempt: Attempt, closing: number[]) =>

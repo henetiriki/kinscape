@@ -93,21 +93,20 @@ describe('run', () => {
       if (query.includes('node(id:')) {
         const id = args.find(arg => arg.startsWith('id='))?.slice(3);
         const found = threads.find(thread => thread.id === id);
-        const node = found
-          ? {
-              comments: {
-                nodes: found.comments
-                  .slice(0, 1)
-                  .map(({ author }) => ({ author })),
-              },
-              pullRequest: {
-                number: on.number,
-                repository: { nameWithOwner: on.repo },
-              },
-            }
-          : id === 'PR_1'
-            ? {}
-            : null;
+
+        if (!found) {
+          return JSON.stringify({ data: { node: id === 'PR_1' ? {} : null } });
+        }
+
+        const node = {
+          comments: {
+            nodes: found.comments.slice(0, 1).map(({ author }) => ({ author })),
+          },
+          pullRequest: {
+            number: on.number,
+            repository: { nameWithOwner: on.repo },
+          },
+        };
 
         return JSON.stringify({ data: { node } });
       }

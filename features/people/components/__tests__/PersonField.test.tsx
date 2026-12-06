@@ -397,7 +397,9 @@ it('scrolls the list to keep the active row in view', () => {
   vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(() => {
     const { id } = screen.getByRole('option', { selected: true });
 
-    return id.endsWith('-3') ? 200 : id.endsWith('-1') ? 0 : 50;
+    if (id.endsWith('-3')) return 200;
+
+    return id.endsWith('-1') ? 0 : 50;
   });
 
   const { field } = setup();

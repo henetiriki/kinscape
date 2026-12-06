@@ -60,13 +60,11 @@ const fillPinForm = async (page: Page) => {
 
 /** Fills the panel and chooses "Save". The server action then never answers (`hold`) or fails as a network failure does (`abort`). */
 const saveWith = async (page: Page, answer: 'abort' | 'hold') => {
-  await page.route('**/*', route =>
-    route.request().headers()['next-action']
-      ? answer === 'abort'
-        ? route.abort()
-        : new Promise<void>(() => {})
-      : route.continue()
-  );
+  await page.route('**/*', route => {
+    if (!route.request().headers()['next-action']) return route.continue();
+
+    return answer === 'abort' ? route.abort() : new Promise<void>(() => {});
+  });
   await openPinForm(page);
   await fillPinForm(page);
   await page.getByRole('button', { name: 'Save' }).click();
@@ -91,13 +89,13 @@ const EDIT_FIELDS = {
  * the request, then reloads the page, so the first request meets the route. `hold` never answers.
  */
 const editPanel = async (page: Page, answer: 'fail' | 'hold' | 'ok') => {
-  await page.route('**/data/pins/*/edit', route =>
-    answer === 'hold'
-      ? new Promise<void>(() => {})
-      : answer === 'fail'
-        ? route.fulfill({ status: 404 })
-        : route.fulfill({ json: EDIT_FIELDS })
-  );
+  await page.route('**/data/pins/*/edit', route => {
+    if (answer === 'hold') return new Promise<void>(() => {});
+
+    return answer === 'fail'
+      ? route.fulfill({ status: 404 })
+      : route.fulfill({ json: EDIT_FIELDS });
+  });
   await page.reload();
 };
 

@@ -117,12 +117,13 @@ export const rulesFor = (property: string): Rule[] =>
 export const REM_PX = 16;
 
 /** The key of a number: a duration in seconds becomes milliseconds, so `0.12s` equals `120ms`. A rem length becomes px (1rem is 16px), so `16px` equals `1rem`. */
-export const keyOf = (digits: string, unit = '') =>
-  unit === 's'
-    ? `${Number((Number(digits) * 1000).toFixed(6))}ms`
-    : unit === 'rem'
-      ? `${Number((Number(digits) * REM_PX).toFixed(6))}px`
-      : `${Number(digits)}${unit}`;
+export const keyOf = (digits: string, unit = '') => {
+  if (unit === 's') return `${Number((Number(digits) * 1000).toFixed(6))}ms`;
+  if (unit === 'rem')
+    return `${Number((Number(digits) * REM_PX).toFixed(6))}px`;
+
+  return `${Number(digits)}${unit}`;
+};
 
 export const numbers = (text: string, durations: boolean) =>
   [...text.matchAll(NUMBER)]
@@ -146,7 +147,7 @@ const closeOf = (text: string, open: number): number => {
   let end = open;
 
   for (; end < text.length; end++) {
-    depth += text[end] === '(' ? 1 : text[end] === ')' ? -1 : 0;
+    depth += Number(text[end] === '(') - Number(text[end] === ')');
     if (depth === 0) break;
   }
 

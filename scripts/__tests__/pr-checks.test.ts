@@ -108,11 +108,11 @@ const setup = (world: World = {}) => {
       fail(ref === MERGE ? 'base' : 'head');
 
       // The base tip differs from the merge base: `main` moved after the branch point.
-      return ref === MERGE
-        ? (world.basePackage ?? pkg({}))
-        : ref === BASE
-          ? (world.tipPackage ?? pkg({}))
-          : (world.headPackage ?? pkg({}));
+      if (ref === MERGE) return world.basePackage ?? pkg({});
+
+      return ref === BASE
+        ? (world.tipPackage ?? pkg({}))
+        : (world.headPackage ?? pkg({}));
     }
 
     if (name === 'eslint-suppressions.json') {

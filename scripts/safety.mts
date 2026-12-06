@@ -96,6 +96,16 @@ export const treeMethods = (typesSource: string): string[] =>
     .filter(name => !ACCOUNT_METHODS.includes(name));
 
 /** The names in `methods` a source reaches as `x.<name>` or takes out as `{ <name> }`. */
+/** The name node that a property access, element access or destructured binding reads. */
+const accessedName = (node: ts.Node): ts.Node | undefined => {
+  if (ts.isPropertyAccessExpression(node)) return node.name;
+  if (ts.isElementAccessExpression(node)) return node.argumentExpression;
+
+  return ts.isBindingElement(node)
+    ? (node.propertyName ?? node.name)
+    : undefined;
+};
+
 const methodUses = (
   path: string,
   source: string,
@@ -103,13 +113,7 @@ const methodUses = (
 ): string[] => {
   const found: string[] = [];
   const visit = (node: ts.Node): void => {
-    const name = ts.isPropertyAccessExpression(node)
-      ? node.name
-      : ts.isElementAccessExpression(node)
-        ? node.argumentExpression
-        : ts.isBindingElement(node)
-          ? (node.propertyName ?? node.name)
-          : undefined;
+    const name = accessedName(node);
 
     if (
       name !== undefined &&
@@ -129,6 +133,19 @@ const methodUses = (
   return found;
 };
 
+/** The scoping rule that an import of `target` from `path` breaks, as `file: rule` lines. */
+const importBreaks = (path: string, target: string): string[] => {
+  if (target === 'server/adapters' && !ADAPTER_IMPORTERS.test(path)) {
+    return [`${path}: ${ADAPTERS_MESSAGE}`];
+  }
+
+  return /^(?:app|features|lib)\//.test(path) &&
+    target.startsWith('server/') &&
+    !APP_SERVER_MODULES.includes(target)
+    ? [`${path}: ${APP_SERVER_MESSAGE}`]
+    : [];
+};
+
 /** Each `file: rule` line where Tree data is reached outside `server/trees/`. */
 export const scopingBreaks = (
   files: Record<string, string>,
@@ -144,15 +161,7 @@ export const scopingBreaks = (
 
           return target === undefined ? [] : [stemOf(target)];
         })
-        .flatMap(target =>
-          target === 'server/adapters' && !ADAPTER_IMPORTERS.test(path)
-            ? [`${path}: ${ADAPTERS_MESSAGE}`]
-            : /^(?:app|features|lib)\//.test(path) &&
-                target.startsWith('server/') &&
-                !APP_SERVER_MODULES.includes(target)
-              ? [`${path}: ${APP_SERVER_MESSAGE}`]
-              : []
-        );
+        .flatMap(target => importBreaks(path, target));
       const uses = path.startsWith('server/trees/')
         ? []
         : methodUses(path, source, methods).map(
@@ -232,23 +241,25 @@ export const gateBreaks = (
 ): string[] => {
   const matches = (path: string): boolean =>
     new RegExp(`^${matcher}$`).test(path);
-  const routes = appRoutes(Object.keys(files)).flatMap(({ file, path }) =>
-    PUBLIC_PATHS.includes(path)
-      ? matches(path)
+  const routes = appRoutes(Object.keys(files)).flatMap(({ file, path }) => {
+    if (PUBLIC_PATHS.includes(path)) {
+      return matches(path)
         ? [`${file}: Gate rule: the public route ${path} is behind the gate.`]
-        : []
-      : [
-          ...(matches(path)
-            ? []
-            : [`${file}: Gate rule: the matcher skips ${path}.`]),
-          ...(calls(SESSION_CHECK, file, files[file])
-            ? []
-            : [`${file}: Gate rule: ${path} checks no session.`]),
-          ...(isDevPage(path) && !calls(DEV_PAGE_CHECK, file, files[file])
-            ? [`${file}: Gate rule: ${path} does not call requireDevPage().`]
-            : []),
-        ]
-  );
+        : [];
+    }
+
+    return [
+      ...(matches(path)
+        ? []
+        : [`${file}: Gate rule: the matcher skips ${path}.`]),
+      ...(calls(SESSION_CHECK, file, files[file])
+        ? []
+        : [`${file}: Gate rule: ${path} checks no session.`]),
+      ...(isDevPage(path) && !calls(DEV_PAGE_CHECK, file, files[file])
+        ? [`${file}: Gate rule: ${path} does not call requireDevPage().`]
+        : []),
+    ];
+  });
   const statics = staticPaths.flatMap(path =>
     matches(path)
       ? [`${path}: Gate rule: the gate would redirect a static file.`]

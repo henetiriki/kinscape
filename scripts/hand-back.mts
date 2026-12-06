@@ -52,9 +52,15 @@ const HEADING = /^#{1,6}\s/;
 // A pattern as gitignore reads it: with a `/` in it, it matches from the root, otherwise it
 // matches at any depth; it also matches everything below a directory. `*` stays inside one
 // directory, and a closing `/**` takes the whole subtree.
+const GLOBS = new Map([
+  ['*', '[^/]*'],
+  ['/**', '/.*'],
+]);
+
 const toRegExp = (pattern: string): RegExp => {
-  const source = pattern.replace(/\/\*\*$|\*|[.+^${}()|?]/g, token =>
-    token === '/**' ? '/.*' : token === '*' ? '[^/]*' : `\\${token}`
+  const source = pattern.replace(
+    /\/\*\*$|\*|[.+^${}()|?]/g,
+    token => GLOBS.get(token) ?? `\\${token}`
   );
 
   return new RegExp(

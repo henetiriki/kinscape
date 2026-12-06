@@ -40,8 +40,11 @@ const usePeopleSearch = (people: PersonSummary[], failed?: boolean) => {
   let count: null | string = null;
 
   if (!failed && !empty) {
+    const matches =
+      shown.length === 1 && total === 1 ? 'person matches' : 'people match';
+
     count = filtering
-      ? `${shown.length} of ${total} ${shown.length === 1 && total === 1 ? 'person matches' : 'people match'}`
+      ? `${shown.length} of ${total} ${matches}`
       : `${total} ${plural(total)} in this Tree, by surname`;
   }
 

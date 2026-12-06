@@ -333,11 +333,10 @@ test.describe('on a phone', () => {
         const field = input.locator(
           'xpath=ancestor::label[@data-testid="field-box"][1]'
         );
+        const boxed = (await field.count()) > 0 ? field : input;
         const control = radio
           ? input.locator('xpath=ancestor::label[1]')
-          : (await field.count()) > 0
-            ? field
-            : input;
+          : boxed;
         const box = (await control.boundingBox())!;
         const [caption, kind] = await (radio ? control : input).evaluate(
           node => [

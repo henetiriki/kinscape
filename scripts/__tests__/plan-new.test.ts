@@ -95,20 +95,21 @@ const setup = (
   const deps: Deps = {
     files: {
       // Only the plan folder of the Type holds the files, so a wrong folder finds nothing.
-      list: dir =>
-        dir === 'docs/patterns'
-          ? Object.keys(options.patterns ?? {})
-          : dir === 'design/topics'
-            ? readdirSync('design/topics')
-            : dir === FOLDERS[type]
-              ? (options.files ?? [])
-              : [],
-      read: path =>
-        path.startsWith('docs/patterns/')
-          ? (options.patterns?.[path.slice('docs/patterns/'.length)] ?? '')
-          : path.startsWith('design/topics/')
-            ? readFileSync(path, 'utf8')
-            : '# Plan: x\n\n- **Spec:** #\n- **Status:** draft\n',
+      list: dir => {
+        if (dir === 'docs/patterns') return Object.keys(options.patterns ?? {});
+        if (dir === 'design/topics') return readdirSync('design/topics');
+
+        return dir === FOLDERS[type] ? (options.files ?? []) : [];
+      },
+      read: path => {
+        if (path.startsWith('docs/patterns/')) {
+          return options.patterns?.[path.slice('docs/patterns/'.length)] ?? '';
+        }
+
+        return path.startsWith('design/topics/')
+          ? readFileSync(path, 'utf8')
+          : '# Plan: x\n\n- **Spec:** #\n- **Status:** draft\n';
+      },
       write: (path, text) => {
         written.push([path, text]);
       },

@@ -822,6 +822,10 @@ export const measureTranslates = (): void => {
  */
 export const defineBuilder = (): void => {
   const react = () => (window as unknown as ReactWindow).React;
+  // The React prop of each HTML attribute that React names in another way.
+  const PROP_NAMES = new Map(
+    Object.entries({ class: 'className', for: 'htmlFor' })
+  );
 
   const build = (element: Element): unknown => {
     const { props } = element as PropsElement;
@@ -852,9 +856,7 @@ export const defineBuilder = (): void => {
         props.ref = (node: Element | null) =>
           node?.setAttribute('style', value);
       } else {
-        props[
-          name === 'class' ? 'className' : name === 'for' ? 'htmlFor' : name
-        ] = value;
+        props[PROP_NAMES.get(name) ?? name] = value;
       }
     }
 
@@ -1020,7 +1022,7 @@ export const defineStyleHelpers = (): void => {
     let depth = 0;
 
     for (const char of list) {
-      depth += '(['.includes(char) ? 1 : ')]'.includes(char) ? -1 : 0;
+      depth += Number('(['.includes(char)) - Number(')]'.includes(char));
 
       if (char === ',' && depth === 0) {
         parts.push('');

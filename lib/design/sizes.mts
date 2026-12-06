@@ -109,7 +109,7 @@ const translations = (text: string): string => {
     let end = start;
 
     for (; end < text.length && depth > 0; end++) {
-      depth += text[end] === '(' ? 1 : text[end] === ')' ? -1 : 0;
+      depth += Number(text[end] === '(') - Number(text[end] === ')');
     }
 
     for (let at = start; at < end - 1; at++) out[at] = text[at];
@@ -459,6 +459,17 @@ const nearestInitialiser = (
   return undefined;
 };
 
+/** The name of a `name`, `name[key]` or `name.key` value, else undefined. */
+const valueName = (node: ts.Node): string | undefined => {
+  if (ts.isIdentifier(node)) return node.text;
+
+  return (ts.isElementAccessExpression(node) ||
+    ts.isPropertyAccessExpression(node)) &&
+    ts.isIdentifier(node.expression)
+    ? node.expression.text
+    : undefined;
+};
+
 /** The number literals that the value of a size prop reads. */
 const valueLiterals = (value: ts.Expression): NumberLiteral[] => {
   const node = unwrap(value);
@@ -467,13 +478,7 @@ const valueLiterals = (value: ts.Expression): NumberLiteral[] => {
     return [...valueLiterals(node.whenTrue), ...valueLiterals(node.whenFalse)];
   }
 
-  const name = ts.isIdentifier(node)
-    ? node.text
-    : (ts.isElementAccessExpression(node) ||
-          ts.isPropertyAccessExpression(node)) &&
-        ts.isIdentifier(node.expression)
-      ? node.expression.text
-      : undefined;
+  const name = valueName(node);
 
   if (name !== undefined) {
     const mapped = mappedConst(node, name);
@@ -500,11 +505,11 @@ const attributeLiterals = (attribute: ts.JsxAttributeLike): NumberLiteral[] => {
 
   const initial = attribute.initializer;
 
-  return ts.isStringLiteral(initial)
-    ? numberLiterals(initial, true)
-    : ts.isJsxExpression(initial) && initial.expression
-      ? valueLiterals(initial.expression)
-      : [];
+  if (ts.isStringLiteral(initial)) return numberLiterals(initial, true);
+
+  return ts.isJsxExpression(initial) && initial.expression
+    ? valueLiterals(initial.expression)
+    : [];
 };
 
 /** The size props of a component or an outer `<svg>`. */

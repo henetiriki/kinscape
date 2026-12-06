@@ -234,11 +234,17 @@ const buildControls = async (root: string): Promise<Controls> => {
       {
         // Before Vite's own resolver, which would bundle the app's React 19 runtime.
         enforce: 'pre',
-        load: id =>
-          id === entry ? bundleEntry(base) : id === SHIM ? JSX_SHIM : null,
+        load: id => {
+          if (id === entry) return bundleEntry(base);
+
+          return id === SHIM ? JSX_SHIM : null;
+        },
         name: 'ks-controls',
-        resolveId: id =>
-          id === entry ? entry : id === 'react/jsx-runtime' ? SHIM : null,
+        resolveId: id => {
+          if (id === entry) return entry;
+
+          return id === 'react/jsx-runtime' ? SHIM : null;
+        },
       },
     ],
     publicDir: false,

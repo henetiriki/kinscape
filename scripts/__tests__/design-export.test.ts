@@ -926,8 +926,11 @@ describe('inlinePseudoStyles and inlineStyles', () => {
       '<title>T</title><style data-bundle>:root{--type-body-size:0.9375rem;--space-gap-m:1rem}.a{width:1px}</style>';
     document.body.innerHTML = '<x-import><i class="a"></i></x-import>';
     vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-      getPropertyValue: (name: string) =>
-        name === '--space-gap-m' ? ' 1rem ' : name === 'width' ? '5px' : '',
+      getPropertyValue: (name: string) => {
+        if (name === '--space-gap-m') return ' 1rem ';
+
+        return name === 'width' ? '5px' : '';
+      },
     } as unknown as CSSStyleDeclaration);
 
     inlineStyles([]);
@@ -967,16 +970,16 @@ describe('inlinePseudoStyles and inlineStyles', () => {
         '<x-import><i class="a"></i><u class="b"></u></x-import>';
       vi.spyOn(window, 'getComputedStyle').mockImplementation(
         (_element, pseudo) =>
-          computed(name =>
+          computed(name => {
             // The stylesheet still applies while a pseudo-element is read.
-            document.querySelector('style[data-bundle]') === null
-              ? ''
-              : pseudo === '::before'
-                ? ({ content: '""', width: '44px' }[name] ?? '')
-                : pseudo === '::after'
-                  ? 'rgb(1, 2, 3)'
-                  : 'rgb(4, 5, 6)'
-          )
+            if (document.querySelector('style[data-bundle]') === null)
+              return '';
+            if (pseudo === '::before') {
+              return { content: '""', width: '44px' }[name] ?? '';
+            }
+
+            return pseudo === '::after' ? 'rgb(1, 2, 3)' : 'rgb(4, 5, 6)';
+          })
       );
 
       inline([]);
@@ -1202,12 +1205,13 @@ describe('inlinePseudoStyles and inlineStyles', () => {
       );
     });
     vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-      getPropertyValue: (name: string) =>
-        /^border-.*-width$/.test(name)
-          ? '0px'
-          : /^border-.*color$/.test(name)
-            ? 'rgb(128, 128, 128)'
-            : 'rgb(226, 229, 221)',
+      getPropertyValue: (name: string) => {
+        if (/^border-.*-width$/.test(name)) return '0px';
+
+        return /^border-.*color$/.test(name)
+          ? 'rgb(128, 128, 128)'
+          : 'rgb(226, 229, 221)';
+      },
     } as unknown as CSSStyleDeclaration);
 
     inlineStyles(['226,229,221']);
@@ -1492,12 +1496,11 @@ describe('pageHtml', () => {
     vi.spyOn(window, 'getComputedStyle').mockImplementation(
       element =>
         ({
-          getPropertyValue: (name: string) =>
-            name === '--gap'
-              ? ' 8px '
-              : name === '--point-x' && element.id === 'p'
-                ? ' 863px '
-                : '',
+          getPropertyValue: (name: string) => {
+            if (name === '--gap') return ' 8px ';
+
+            return name === '--point-x' && element.id === 'p' ? ' 863px ' : '';
+          },
         }) as unknown as CSSStyleDeclaration
     );
 

@@ -422,13 +422,11 @@ it('sets the data, then invalidates once with the key of the Pins', async () => 
 });
 
 it('loads the details again, and does not ask again for the fields of the open edit panel', async () => {
-  fetchStub.mockImplementation(async (path: string) =>
-    path === '/data/pins'
-      ? Response.json([PIN])
-      : path.endsWith('/edit')
-        ? Response.json(EDIT)
-        : Response.json(DETAILS)
-  );
+  fetchStub.mockImplementation(async (path: string) => {
+    if (path === '/data/pins') return Response.json([PIN]);
+
+    return Response.json(path.endsWith('/edit') ? EDIT : DETAILS);
+  });
 
   render(
     <QueryProvider>

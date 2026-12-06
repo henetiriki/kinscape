@@ -37,8 +37,8 @@ export const checkDate = (text: string, min: Day, max: Day): Check => {
   const [, typedYear, typedMonth, typedDate] = match ?? [];
   const month = typedMonth === undefined ? undefined : Number(typedMonth);
   const date = typedDate === undefined ? undefined : Number(typedDate);
-  const precision: Precision =
-    date === undefined ? (month === undefined ? 'year' : 'month') : 'day';
+  const partial: Precision = month === undefined ? 'year' : 'month';
+  const precision: Precision = date === undefined ? partial : 'day';
 
   if (!match || month === 0 || date === 0 || month! > 12 || date! > 31) {
     return fail('Use 1901, 1901-06 or 1901-06-14.');

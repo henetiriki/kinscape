@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KinScape — Draft, chain rows</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/kinscape/tokens.css">
+<link rel="stylesheet" href="ds/kinscape/components/bundle.css">
+<script src="ds/kinscape/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div data-own="frame" style="width: 1440px; height: 900px; box-sizing: border-box; padding: var(--space-inset-3xl); display: flex; flex-direction: column; gap: var(--space-gap-l); background: var(--surface-2); font-family: var(--font-body); color: var(--ink)">
+  <div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">
+    <x-import component-from-global-scope="KinScape.Text" variant="h1" as="h1">Chain rows</x-import>
+    <x-import component-from-global-scope="KinScape.Text" variant="body" as="p">The rows of a jurisdiction look-up. The Click popup, the Pin popup and the phone tap sheet each take them as a node.</x-import>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, var(--layout-popup-width)); gap: var(--space-gap-l)">
+
+    <x-import component-from-global-scope="KinScape.Surface" level="raised">
+      <div style="padding: var(--space-inset-m); display: flex; flex-direction: column; gap: var(--space-gap-s)">
+        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">One row, a name only</x-import>
+        <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+          <div style="display: flex; flex-direction: column"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Transvaal</x-import></div>
+        </div>
+      </div>
+    </x-import>
+
+    <x-import component-from-global-scope="KinScape.Surface" level="raised">
+      <div style="padding: var(--space-inset-m); display: flex; flex-direction: column; gap: var(--space-gap-s)">
+        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Dated rows</x-import>
+        <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+          <div style="display: flex; flex-direction: column"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Transvaal</x-import><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">1 January 1990 – 26 April 1994</x-import></div>
+          <div style="display: flex; flex-direction: column"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Pretoria-Witwatersrand-Vereeniging</x-import><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">27 April 1994 – 2 July 1995</x-import></div>
+          <div style="display: flex; flex-direction: column"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Gauteng</x-import><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">3 July 1995 – 31 December 2000</x-import></div>
+        </div>
+      </div>
+    </x-import>
+
+    <x-import component-from-global-scope="KinScape.Surface" level="raised">
+      <div style="padding: var(--space-inset-m); display: flex; flex-direction: column; gap: var(--space-gap-s)">
+        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">A row with no boundary, and its days</x-import>
+        <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+          <div style="display: flex; flex-direction: column"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">No boundary known</x-import><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">1 January 1900 – 30 May 1910</x-import></div>
+          <div style="display: flex; flex-direction: column"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Transvaal</x-import><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">31 May 1910 – 31 December 1919</x-import></div>
+        </div>
+      </div>
+    </x-import>
+
+    <x-import component-from-global-scope="KinScape.Surface" level="raised">
+      <div style="padding: var(--space-inset-m); display: flex; flex-direction: column; gap: var(--space-gap-s)">
+        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">No boundary on the date</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">No boundary known on this date</x-import>
+      </div>
+    </x-import>
+
+    <x-import component-from-global-scope="KinScape.Surface" level="raised">
+      <div style="padding: var(--space-inset-m); display: flex; flex-direction: column; gap: var(--space-gap-s)">
+        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Loading</x-import>
+        <x-import component-from-global-scope="KinScape.LoadingBar" width="l"></x-import>
+      </div>
+    </x-import>
+
+    <x-import component-from-global-scope="KinScape.Surface" level="raised">
+      <div style="padding: var(--space-inset-m); display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Notes</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">A row shows the polity name in the title style. A row has no level label.</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">When a span crosses a change, the first and last day sit under the name in the small style.</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">Rows stack with the xs gap. The popup body sets the gap above and below them.</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">While the rows load, a 216px bar stands in their place.</x-import>
+      </div>
+    </x-import>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

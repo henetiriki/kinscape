@@ -1286,6 +1286,8 @@ export type PlacedPopupProps = Parameters<typeof PlacedPopup>[0];
 type PinPopupArgs = {
     /** The address as recorded; the loaded state shows it, and an empty one reads as no address. */
     address?: string;
+    /** The jurisdiction rows, after the address box in each form. The failed state draws none. */
+    chain?: ReactNode;
     /** The Event type of the Pin. */
     event: EventType;
     /** A floating popup on a desktop; a sheet region on a phone; `inline` fills the details of the date sheet. */
@@ -1319,7 +1321,7 @@ declare const Floating: ({ children, label, loading, onClose, }: {
     loading?: boolean;
 } & Pick<PinPopupArgs, "onClose">) => import("react").JSX.Element;
 /** The popup of a Pin (PIN-02): the Person, the event type, both date lines and the address. */
-export declare const PinPopup: ({ address, event, form, name, onAddHere, onClose, onEdit, onRetry, reading, recorded, state, }: PinPopupArgs) => import("react").JSX.Element;
+export declare const PinPopup: ({ address, chain, event, form, name, onAddHere, onClose, onEdit, onRetry, reading, recorded, state, }: PinPopupArgs) => import("react").JSX.Element;
 /** The floating popup at a map point, in pixels from the corner of the overlay area. */
 export declare const PlacedPinPopup: ({ x, y, ...rest }: {
     x: number;
@@ -1334,7 +1336,9 @@ declare const pointText: ({ latitude, longitude }: ClickPoint) => string;
  * The popup of a click on empty map (PIN-01), at a map point in pixels from the corner of the
  * overlay area, with the point drawn as a dot. "Add a pin here" calls `onAdd` with the point.
  */
-export declare const ClickPopup: ({ onAdd, onClose, point, x, y, }: {
+export declare const ClickPopup: ({ chain, onAdd, onClose, point, x, y, }: {
+    /** The jurisdiction rows, after the coordinates and before the hint. With none, the popup draws no node. */
+    chain?: ReactNode;
     /** Called by "Add a pin here" with the point. */
     onAdd: (point: ClickPoint) => void;
     /** Called by Close and by Esc inside the popup. */

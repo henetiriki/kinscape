@@ -37,7 +37,7 @@ class Component extends DCLogic {
 
     const h = React.createElement;
     const noop = () => {};
-    const { drawn, mount } = window.KinScapeBoard;
+    const { chainRows, drawn, mount } = window.KinScapeBoard;
 
     const ring = collapsed ? 'none' : 'inline';
     const map = drawn(`  <svg viewBox="531 323 279 603" width="392" height="844" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="Map around Kimberley in 1901">
@@ -98,7 +98,6 @@ class Component extends DCLogic {
   </svg>`);
 
     const STEP = 'width: var(--size-control); height: var(--size-control); border: var(--border-hairline) solid #C9CFC5; border-radius: var(--radius-control); background: #FFFFFF; color: #18211B; display: flex; align-items: center; justify-content: center';
-    const LABEL = 'font-size: var(--type-overline-size); line-height: var(--type-overline-line); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: #4A544C';
     const MONO = "font-family: 'JetBrains Mono', monospace; color: #4A544C";
     // The lines join with no space between them. A space between two tags makes a text node, and the sheet has no text node there.
     const lookup = mount([
@@ -118,33 +117,10 @@ class Component extends DCLogic {
       `</div>`,
       `<div style="height: var(--border-hairline); background: #E2E5DD"></div>`,
       `<div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">`,
-      `<span style="font-size: var(--type-overline-size); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: #4A544C">On this spot in 1901</span>`,
-      `<div style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-gap-xs)">`,
-      `<x-import component-from-global-scope="KinScape.Text" variant="h3" as="span">Kimberley</x-import>`,
-      `<span style="font-size: var(--type-mono-caption-size); line-height: var(--type-mono-caption-line); ${MONO}">28.738° S · 24.764° E</span>`,
+      `<span style="font-size: var(--type-overline-size); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: #4A544C">Point on the map</span>`,
+      `<span style="font-size: var(--type-mono-caption-size); line-height: var(--type-mono-caption-line); ${MONO}">-28.738000, 24.764000</span>`,
       `</div>`,
-      `</div>`,
-      `<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">`,
-      `<li style="display: grid; grid-template-columns: var(--layout-chain-label) 1fr; gap: var(--space-gap-xs); align-items: center; padding: var(--space-inset-xs) 0; border-top: var(--border-hairline) solid #E2E5DD">`,
-      `<span style="${LABEL}">District</span>`,
-      `<x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Kimberley</x-import>`,
-      `</li>`,
-      `<li style="display: grid; grid-template-columns: var(--layout-chain-label) 1fr; gap: var(--space-gap-xs); align-items: center; padding: var(--space-inset-xs) 0; border-top: var(--border-hairline) solid #E2E5DD; border-bottom: var(--border-hairline) solid #E2E5DD">`,
-      `<span style="${LABEL}">Colony</span>`,
-      `<span style="display: flex; flex-direction: column">`,
-      `<x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Cape Colony</x-import>`,
-      `<x-import component-from-global-scope="KinScape.Text" variant="small" as="span">Was Griqualand West until 1880</x-import>`,
-      `</span>`,
-      `</li>`,
-      `</ol>`,
-      `<a href="#" style="display: flex; align-items: center; gap: var(--space-gap-xs); min-height: var(--size-touch); color: #18211B; text-decoration: none">`,
-      `<span aria-hidden="true" style="color: #9A3B12"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-own="shape" style="display: inline-block; width: 1em; height: 1em; vertical-align: middle"><path d="M6.84 18.64Q4.63 18.64 3.31 17.24Q2 15.84 2 13.44V10.56Q2 8.16 3.38 6.76Q4.76 5.36 7.07 5.36Q9.03 5.36 10.27 6.44Q11.5 7.53 12.16 9.38H12.27Q12.51 8.49 13.12 7.57Q13.73 6.65 14.75 6Q15.77 5.36 17.16 5.36Q19.37 5.36 20.69 6.76Q22 8.16 22 10.56V13.44Q22 15.84 20.63 17.24Q19.26 18.64 16.93 18.64Q14.97 18.64 13.78 17.56Q12.6 16.47 11.95 14.62H11.83Q11.59 15.47 10.94 16.41Q10.29 17.35 9.28 18Q8.26 18.64 6.84 18.64ZM7.19 16.75Q8.12 16.75 8.82 16.37Q9.52 15.99 10.01 15.37Q10.5 14.76 10.81 14.06Q11.13 13.36 11.25 12.7L10.08 9.67Q9.07 7.25 7.19 7.25Q5.85 7.25 5.01 8.15Q4.18 9.06 4.18 10.56V13.44Q4.18 14.94 5.01 15.85Q5.85 16.75 7.19 16.75ZM16.81 16.75Q18.17 16.75 19 15.85Q19.82 14.94 19.82 13.44V10.56Q19.82 9.06 19 8.15Q18.17 7.25 16.81 7.25Q15.9 7.25 15.19 7.63Q14.48 8.01 13.99 8.63Q13.5 9.24 13.19 9.94Q12.87 10.64 12.75 11.3L13.92 14.33Q14.41 15.52 15.14 16.13Q15.88 16.75 16.81 16.75Z"></path></svg></span>`,
-      `<span style="flex: 1; display: flex; flex-direction: column">`,
-      `<span style="font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--type-label-weight)">Marriage</span>`,
-      `<span style="font-size: var(--type-small-size); line-height: var(--type-small-line); color: #4A544C">J. Rossouw &amp; M. du Toit</span>`,
-      `</span>`,
-      `<span style="font-family: 'JetBrains Mono', monospace; font-size: var(--type-mono-caption-size); line-height: var(--type-mono-caption-line); color: #2E3A33">1901-03-14</span>`,
-      `</a>`,
+      chainRows([{ name: 'Cape Colony' }]),
       `<p style="margin: auto 0 0; font-size: var(--type-small-size); color: #4A544C">Look-up only on a phone. Add people and pins on a tablet or computer.</p>`,
       `</section>`
     ].join(''));

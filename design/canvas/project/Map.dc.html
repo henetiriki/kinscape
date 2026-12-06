@@ -105,8 +105,7 @@ class Component extends DCLogic {
         base: show(!loading),
         polities: show(L.polities && !loading), districts: show(L.districts && !loading), names: show(L.names && !loading),
         rivers: show(L.rivers && !loading), terrain: show(L.terrain && !loading && variant !== 'offline'),
-        pins: show(L.pins && !noPins), halos: show(L.halos && L.pins && !noPins),
-        sel: show(variant === 'default')
+        pins: show(L.pins && !noPins), halos: show(L.halos && L.pins && !noPins)
       },
       tabs: {
         layersOn: s.tab === 'layers', filtersOn: s.tab === 'filters',
@@ -129,7 +128,7 @@ class Component extends DCLogic {
     // Boundaries draws its rows 48 tall; Basemap and Pins pass 'm' for 44.
     const layerRows = (items, size) => items.map(item => ({ checked: item.on, description: item.sub, id: item.id, label: item.label, onChange: item.toggle, size }));
     const h = React.createElement;
-    const { drawn } = window.KinScapeBoard;
+    const { chainRows, drawn, mount } = window.KinScapeBoard;
 
     const v = vals.v;
     const notice = v.emptyDate
@@ -141,17 +140,14 @@ class Component extends DCLogic {
           : v.offline
             ? h(K.Banner, { action: 'Retry', icon: 'cloudOff' }, "Terrain didn't load. Borders and pins still work.")
             : undefined;
-    // The jurisdiction popup, drawn by KinScape.PlacedPopup at the selected Pin (the ring in the map).
-    const popup = !v.popup ? null : h('div', { style: { position: 'absolute', inset: 0 } }, h(K.PlacedPopup, {
-      chain: [{ level: 'District', name: 'Kimberley' }, { detail: 'Was Griqualand West until 1880', level: 'Colony', name: 'Cape Colony' }],
-      coordinates: '28.738° S · 24.764° E',
+    // The Click popup at Kimberley, drawn by KinScape.ClickPopup, with one chain row on 14 June 1901 (D7, D9).
+    const popup = !v.popup ? null : h('div', { style: { position: 'absolute', inset: 0 } }, h(K.ClickPopup, {
+      chain: mount(chainRows([{ name: 'Cape Colony' }])),
+      onAdd: () => {},
       onClose: () => {},
-      onCopied: () => {},
-      pins: [{ date: '1901-03-14', event: 'marriage', id: 'marriage', people: 'J. Rossouw & M. du Toit', title: 'Marriage' }],
-      place: 'Kimberley',
+      point: { latitude: -28.738, longitude: 24.764 },
       x: 863,
-      y: 364,
-      year: 1901
+      y: 364
     }));
 
     return {
@@ -304,11 +300,6 @@ class Component extends DCLogic {
       <path transform="translate(659 483) scale(0.9167)" d="M6.84 18.64Q4.63 18.64 3.31 17.24Q2 15.84 2 13.44V10.56Q2 8.16 3.38 6.76Q4.76 5.36 7.07 5.36Q9.03 5.36 10.27 6.44Q11.5 7.53 12.16 9.38H12.27Q12.51 8.49 13.12 7.57Q13.73 6.65 14.75 6Q15.77 5.36 17.16 5.36Q19.37 5.36 20.69 6.76Q22 8.16 22 10.56V13.44Q22 15.84 20.63 17.24Q19.26 18.64 16.93 18.64Q14.97 18.64 13.78 17.56Q12.6 16.47 11.95 14.62H11.83Q11.59 15.47 10.94 16.41Q10.29 17.35 9.28 18Q8.26 18.64 6.84 18.64ZM7.19 16.75Q8.12 16.75 8.82 16.37Q9.52 15.99 10.01 15.37Q10.5 14.76 10.81 14.06Q11.13 13.36 11.25 12.7L10.08 9.67Q9.07 7.25 7.19 7.25Q5.85 7.25 5.01 8.15Q4.18 9.06 4.18 10.56V13.44Q4.18 14.94 5.01 15.85Q5.85 16.75 7.19 16.75ZM16.81 16.75Q18.17 16.75 19 15.85Q19.82 14.94 19.82 13.44V10.56Q19.82 9.06 19 8.15Q18.17 7.25 16.81 7.25Q15.9 7.25 15.19 7.63Q14.48 8.01 13.99 8.63Q13.5 9.24 13.19 9.94Q12.87 10.64 12.75 11.3L13.92 14.33Q14.41 15.52 15.14 16.13Q15.88 16.75 16.81 16.75Z" fill="#9A3B12" stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>
       <circle cx="337" cy="805" r="15" fill="#9A3B12" stroke="#ffffff" stroke-width="2.5" vector-effect="non-scaling-stroke"></circle>
       <text x="337" y="810" text-anchor="middle" font-family="Public Sans, sans-serif" font-weight="600" font-size="14" fill="#ffffff">3</text>
-    </g>
-
-    <g style="display: ${d.sel}">
-    <circle cx="670" cy="494" r="17" fill="none" stroke="#264F29" stroke-width="2.5" vector-effect="non-scaling-stroke"></circle>
-    <circle cx="670" cy="494" r="22" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2" vector-effect="non-scaling-stroke"></circle>
     </g>
   </svg>`), popup),
       overlay: notice,

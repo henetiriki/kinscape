@@ -5,6 +5,7 @@ The floating popup at a map point, in pixels from the corner of the overlay area
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
 | `address` | `string` | no | The address as recorded; the loaded state shows it, and an empty one reads as no address. |
+| `chain` | `ReactNode` | no | The jurisdiction rows, after the address box in each form. The failed state draws none. |
 | `event` | `"other" \| "baptism" \| "birth" \| "burial" \| "death" \| "divorce" \| "land" \| "marriage" \| "occupation" \| "residence"` | yes | The Event type of the Pin. |
 | `name` | `string` | no | The Person's name; the loaded state shows it. |
 | `onAddHere` | `(() => void)` | no | "Add a pin here" in the floating popup calls it. |

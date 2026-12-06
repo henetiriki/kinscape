@@ -20,7 +20,7 @@ body{margin:0}
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" account="{{account}}" zoom="{{zoom}}" panel="{{panel}}" dock="{{dock}}"></x-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["count","fan","popup","loading","failed"],"default":"count"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["count","fan","popup","loading","failed","popup-chain","popup-chain-range","popup-chain-loading"],"default":"count"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     const React = window.React;
@@ -29,9 +29,12 @@ class Component extends DCLogic {
     if (!React || !K) return {};
 
     const h = React.createElement;
-    const { drawn, mount } = window.KinScapeBoard;
+    const { chainRows, drawn, mount } = window.KinScapeBoard;
     const noop = () => {};
     const variant = this.props.variant ?? 'count';
+    // The chain boards show the Pin popup with its rows, on the D10 dates: 1 January 1950 and 1 January 1995.
+    const chained = variant.startsWith('popup-chain');
+    const day = variant === 'popup-chain-range' ? 125278 : chained ? 108842 : 91109;
     // Example Farm, in board pixels. The board places the marker, the fan and the popup from this point.
     const P = { x: 940, y: 400 };
     const TEXT = (variant, text, as) => `<x-import component-from-global-scope="KinScape.Text" variant="${variant}" as="${as || 'span'}">${text}</x-import>`;
@@ -63,14 +66,29 @@ class Component extends DCLogic {
       }, h(K.CountMarker, { count: 3 })));
 
     // The Pin popup, drawn by KinScape.PlacedPinPopup at the Pin. Loading and failed show the event type and both date lines only.
+    // The chain looks change the sample text of D10 and add the rows. The loading look puts a bar in their place.
+    const RANGE = [
+      { days: '1 January 1990 – 26 April 1994', name: 'Transvaal' },
+      { days: '27 April 1994 – 2 July 1995', name: 'Pretoria-Witwatersrand-Vereeniging' },
+      { days: '3 July 1995 – 31 December 2000', name: 'Gauteng' }
+    ];
+    const SAMPLE = chained
+      ? variant === 'popup-chain-range'
+        ? { address: 'Example Street, Johannesburg', event: 'residence', reading: 'From 1990 to 2000', recorded: 'FROM 1990 TO 2000' }
+        : { address: 'Example Street, Bloemfontein', event: 'birth', reading: 'In 1950', recorded: '1950' }
+      : { address: 'Farm Example, district Example', event: 'residence', reading: 'From 1890 to 1905', recorded: 'FROM 1890 TO 1905' };
+    const chain = !chained ? undefined
+      : variant === 'popup-chain-loading' ? h(K.LoadingBar, { width: 'l' })
+        : mount(chainRows(variant === 'popup-chain-range' ? RANGE : [{ name: 'Orange Free State' }]));
     const pinPopup = state => h(K.PlacedPinPopup, {
-      address: 'Farm Example, district Example',
-      event: 'residence',
+      address: SAMPLE.address,
+      chain,
+      event: SAMPLE.event,
       name: 'Example Person',
       onClose: noop,
       onRetry: noop,
-      reading: 'From 1890 to 1905',
-      recorded: 'FROM 1890 TO 1905',
+      reading: SAMPLE.reading,
+      recorded: SAMPLE.recorded,
       state,
       x: P.x,
       y: P.y
@@ -95,7 +113,7 @@ class Component extends DCLogic {
       above = '';
     } else {
       below += pin(P.x, P.y) + selected;
-      popup = pinPopup(variant === 'popup' ? 'loaded' : variant);
+      popup = pinPopup(variant === 'popup' || variant === 'popup-chain' || variant === 'popup-chain-range' ? 'loaded' : variant === 'popup-chain-loading' ? 'loading' : variant);
     }
 
     const label = 'Map of South Africa on 1901 around Example Farm in the Orange Free State';
@@ -152,7 +170,7 @@ class Component extends DCLogic {
       dock: h(K.DateDock, {
         contestedCount: 2,
         contestedYears: [{ from: 1900, to: 1901 }],
-        day: 91109,
+        day,
         epochs: [1652, 1806, 1854, 1880, 1902, 1910, 1976, 1994].map(year => ({ year })).concat([{ label: 'Today', year: 2026 }]),
         lastDay: 136894,
         onChange: noop,

@@ -21,7 +21,7 @@ body{margin:0}
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" action="{{action}}" account="{{account}}" zoom="{{zoom}}" panel="{{panel}}" dock="{{dock}}"></x-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["add-button","click-popup","form-empty","form","form-errors","form-existing-place","form-saving","form-save-failed","form-no-people","edit","edit-moved","edit-loading","edit-load-failed"],"default":"add-button"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["add-button","click-popup","click-chain","click-no-boundary","saved-toast","form-empty","form","form-errors","form-existing-place","form-saving","form-save-failed","form-no-people","edit","edit-moved","edit-loading","edit-load-failed"],"default":"add-button"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     const React = window.React;
@@ -30,10 +30,14 @@ class Component extends DCLogic {
     if (!React || !K) return {};
 
     const h = React.createElement;
-    const { drawn, mount } = window.KinScapeBoard;
+    const { chainNone, chainRows, drawn, mount } = window.KinScapeBoard;
     const noop = () => {};
     const variant = this.props.variant ?? 'add-button';
-    const isForm = variant !== 'add-button' && variant !== 'click-popup';
+    // The click popup, and the looks that start from it or from the default board: no panel form.
+    const clickLook = variant === 'click-popup' || variant === 'click-chain' || variant === 'click-no-boundary';
+    const isForm = variant !== 'add-button' && variant !== 'saved-toast' && !clickLook;
+    // The chain boards show the map on 1 January 1950. Every other variant keeps 14 June 1901.
+    const day = variant === 'click-chain' || variant === 'click-no-boundary' || variant === 'saved-toast' ? 108842 : 91109;
     // Example Farm, where a Pin already sits, and an empty point that the user clicked. Both are in board pixels.
     const P = { x: 940, y: 400 };
     const E = { x: 760, y: 330 };
@@ -129,10 +133,16 @@ class Component extends DCLogic {
         mount(`<div style="display: flex; gap: var(--space-gap-xs); padding: var(--space-inset-m) var(--space-inset-l) var(--space-inset-l); border-top: var(--border-hairline) solid var(--line)">${footer}</div>`)));
 
     // The Add a pin button sits in the `action` slot of MapLayout, 12px left of the account control. The panel has replaced it on the form variants.
-    const action = variant === 'add-button' || variant === 'click-popup' ? h(K.AddPinButton) : undefined;
+    const action = variant === 'add-button' || variant === 'saved-toast' || clickLook ? h(K.AddPinButton) : undefined;
 
-    // The click popup draws its own dot at the point, and sits popup-gap left of it.
-    const clickPopup = h(K.ClickPopup, { onAdd: noop, onClose: noop, point: { latitude: -28.74, longitude: 25.31 }, x: E.x, y: E.y });
+    // The click popup draws its own dot at the point, and sits popup-gap left of it. The chain boards take the D10 points.
+    const POINTS = { 'click-chain': { latitude: -26.2041, longitude: 28.0473 }, 'click-no-boundary': { latitude: -34.5, longitude: 17 } };
+    const chain = variant === 'click-chain' ? mount(chainRows([{ name: 'Transvaal' }])) : variant === 'click-no-boundary' ? mount(chainNone()) : undefined;
+    const clickPopup = h(K.ClickPopup, { chain, onAdd: noop, onClose: noop, point: POINTS[variant] ?? { latitude: -28.74, longitude: 25.31 }, x: E.x, y: E.y });
+
+    // The toast after a Pin save, as Person-new draws its toast: bottom centre, above the dock. One row shows its name.
+    const toast = h('div', { style: { position: 'absolute', left: '50%', bottom: 'calc(var(--layout-furniture-bottom) + var(--layout-dock-height) + var(--space-gap-s))', translate: '-50% 0', zIndex: 'var(--z-popup)' } },
+      h(K.Toast, { tone: 'success' }, 'Pin saved. Transvaal'));
 
     // A single Pin on the map, as the layer draws it: the glyph in --pin with a white halo.
     const pin = (x, y) => `<path transform="translate(${x - 11} ${y - 11}) scale(0.9167)" d="M6 18V6H18V18Z" fill="#9A3B12" stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>`;
@@ -144,8 +154,10 @@ class Component extends DCLogic {
     const newPoint = variant === 'form' || variant === 'form-saving' || variant === 'form-save-failed' || variant === 'edit-moved';
     const onPin = variant === 'form-existing-place' || variant === 'edit' || variant === 'edit-loading' || variant === 'edit-load-failed';
 
-    if (variant === 'click-popup') {
+    if (clickLook) {
       above = clickPopup;
+    } else if (variant === 'saved-toast') {
+      above = toast;
     } else if (newPoint) {
       below += pin(E.x, E.y) + selected(E);
     } else if (onPin) {
@@ -207,7 +219,7 @@ class Component extends DCLogic {
       dock: h(K.DateDock, {
         contestedCount: 2,
         contestedYears: [{ from: 1900, to: 1901 }],
-        day: 91109,
+        day,
         epochs: [1652, 1806, 1854, 1880, 1902, 1910, 1976, 1994].map(year => ({ year })).concat([{ label: 'Today', year: 2026 }]),
         lastDay: 136894,
         onChange: noop,

@@ -297,7 +297,8 @@ const usePersonPick = (
   const move = (step: -1 | 1) => {
     setOpen(true);
     // On a closed list, Down starts at the first row and Up at the last.
-    const from = open && active >= 0 ? active : step === 1 ? -1 : 0;
+    const start = step === 1 ? -1 : 0;
+    const from = open && active >= 0 ? active : start;
 
     setActive((from + step + rows.length) % rows.length);
   };

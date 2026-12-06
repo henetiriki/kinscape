@@ -4,8 +4,9 @@ name: 'Design: Render snapshots'
 # (design/*.jpg) and every card image (design/cards/*.png) in the Playwright image that the design
 # check runs in, and commits the files that changed to the branch that the run uses. Run it by
 # hand from the Actions tab (or `gh workflow run design-agent-shots.yml --ref <branch>`) after a
-# change to a canvas board or a component, or when the design check fails on text edges. Nobody
-# exports or renders snapshots or card images locally.
+# change to a canvas board or a component, or when the design check fails on text edges.
+# `scripts/ci-container.sh <npm script>` runs a design command in the same image on your machine.
+# This workflow is still the proof of the snapshots, the JPGs and the card images.
 #
 # The commit is pushed with the bot's token, so CI runs on it. A push never starts this workflow,
 # so it cannot loop. A run on a branch that has moved since is rejected, never forced.

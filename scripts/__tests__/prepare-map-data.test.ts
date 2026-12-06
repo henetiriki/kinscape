@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -112,7 +113,7 @@ describe('buildCommands', () => {
     expect(commands.match(/-simplify interval=500 keep-shapes/g)).toHaveLength(
       1
     );
-    expect(commands.match(/precision=0\.0001/g)).toHaveLength(7);
+    expect(commands.match(/precision=0\.0001/g)).toHaveLength(8);
   });
 });
 
@@ -298,6 +299,7 @@ describe('prepare', () => {
 
   const outputs = (): Record<string, string | Uint8Array> => ({
     'changed.json': JSON.stringify({ features: changedShapes() }),
+    'merafong.json': JSON.stringify({ features: [province('Merafong City')] }),
     'ne_10m_admin_1_states_provinces.json': JSON.stringify({
       features: allProvinces(),
     }),
@@ -307,6 +309,11 @@ describe('prepare', () => {
     'provinces_1910.json': JSON.stringify({ features: unionProvinces() }),
     'provinces_1994.json': JSON.stringify({ features: afrithProvinces() }),
   });
+
+  // The fake download returns the URL's text, so the fake HDX file hashes to this.
+  const HDX_URL =
+    'https://data.humdata.org/dataset/061d4492-56e8-458c-a3fb-e7950991adf0/resource/019208d9-75e0-4aa9-9cc8-ef45f6b8dd54/download/zaf_admin_boundaries.shp.zip';
+  const hdxSha256 = createHash('sha256').update(HDX_URL).digest('hex');
 
   const deps = (output = outputs()): PrepareMapDataDeps => ({
     applyCommands: vi.fn(async () => output),
@@ -327,7 +334,7 @@ describe('prepare', () => {
   it('downloads the pinned data and writes every committed file', async () => {
     const fake = deps();
 
-    await prepare(root, fake);
+    await prepare(root, fake, hdxSha256);
 
     const urls = vi.mocked(fake.download).mock.calls.map(([url]) => url);
 
@@ -347,9 +354,7 @@ describe('prepare', () => {
     expect(urls).toContain(
       'https://raw.githubusercontent.com/afrith/historical-boundary-data/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson'
     );
-    expect(urls).toContain(
-      'https://data.humdata.org/dataset/061d4492-56e8-458c-a3fb-e7950991adf0/resource/019208d9-75e0-4aa9-9cc8-ef45f6b8dd54/download/zaf_admin_boundaries.shp.zip'
-    );
+    expect(urls).toContain(HDX_URL);
     expect(urls).toContain(
       'https://raw.githubusercontent.com/uswds/public-sans/v2.001/fonts/ttf/PublicSans-SemiBold.ttf'
     );
@@ -394,8 +399,29 @@ describe('prepare', () => {
 
     delete output['ne_10m_land.json'];
 
-    await expect(prepare(root, deps(output))).rejects.toThrow(
+    await expect(prepare(root, deps(output), hdxSha256)).rejects.toThrow(
       'mapshaper wrote no ne_10m_land.json'
     );
+  });
+
+  it('stops when the HDX file is not the pinned upload', async () => {
+    const fake = deps();
+
+    await expect(prepare(root, fake, 'a'.repeat(64))).rejects.toThrow(
+      `zaf_admin_boundaries.shp.zip: SHA-256 ${hdxSha256}, not the pinned ${'a'.repeat(64)}`
+    );
+    expect(fake.applyCommands).not.toHaveBeenCalled();
+  });
+
+  it('stops when HDX admin 3 holds no single Merafong City', async () => {
+    const output = {
+      ...outputs(),
+      'merafong.json': JSON.stringify({ features: [] }),
+    };
+
+    await expect(prepare(root, deps(output), hdxSha256)).rejects.toThrow(
+      'HDX admin 3 gave 0 "Merafong City" shapes, not 1'
+    );
+    expect(readdirSync(root)).toEqual([]);
   });
 });

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -42,10 +43,14 @@ const WALVIS_BAY_TEST =
 export const AFRITH_COMMIT = 'fbdf94d8a561814510f5d62ec552d6d67f3488e6';
 const AFRITH_REPO = `https://raw.githubusercontent.com/afrith/historical-boundary-data/${AFRITH_COMMIT}`;
 
-/** HDX COD-AB South Africa, the shapefile resource. HDX gives no commit, so the resource id pins it. */
+/** HDX COD-AB South Africa, the shapefile resource. A new upload keeps the resource id. */
 const HDX_URL =
   'https://data.humdata.org/dataset/061d4492-56e8-458c-a3fb-e7950991adf0/resource/019208d9-75e0-4aa9-9cc8-ef45f6b8dd54/download/zaf_admin_boundaries.shp.zip';
 const HDX_FILE = 'zaf_admin_boundaries.shp.zip';
+
+/** HDX gives no commit or tag, so this hash pins the upload of 2026-01-26. */
+const HDX_SHA256 =
+  '0ca19787d735a0bcd6fabc9bf3314702d8e14f621ea3385cccd7ee899c2a20c4';
 
 /** The other layers of the HDX file. */
 const HDX_UNUSED = [
@@ -224,6 +229,7 @@ const OUTPUTS = [
   PROVINCES_1910,
   AFRITH_1994,
   CHANGED,
+  MERAFONG,
 ];
 
 /** Today's provinces, Lesotho and eSwatini, their outline, and the v4.1.0 Free State. */
@@ -541,10 +547,10 @@ const unionCollection = (union: Geometries) =>
  * State, Lesotho and eSwatini, gap filled together so they meet. `union` holds
  * the four provinces to the Interim Constitution. `old` holds the nine
  * provinces to the Twelfth Amendment. `today` holds Lesotho and eSwatini from
- * the Union (the 1910 shapes, low confidence, until the first day of the
- * Interim Constitution), and today's provinces from the Twelfth Amendment, low
- * confidence until the Sixteenth. Each shape of `changed` cuts short a version
- * of `union` or `today` (`CHANGES`).
+ * the Union. Until the first day of the Interim Constitution, they have the
+ * 1910 shapes and low confidence. `today` also holds today's provinces from the
+ * Twelfth Amendment, with low confidence until the Sixteenth. Each shape of
+ * `changed` cuts short a version of `union` or `today` (`CHANGES`).
  */
 export const boundaryVersions = (
   provinces: Feature[],
@@ -582,10 +588,33 @@ export const boundaryVersions = (
   };
 };
 
+/** Stops the run if the downloaded HDX file is not the pinned upload. */
+const checkHdx = (bytes: Uint8Array, sha256: string): Uint8Array => {
+  const found = createHash('sha256').update(bytes).digest('hex');
+
+  if (found !== sha256) {
+    throw new Error(
+      `${HDX_FILE}: SHA-256 ${found}, not the pinned ${sha256}. Check the new upload, then update HDX_SHA256.`
+    );
+  }
+
+  return bytes;
+};
+
+/** Stops the run unless the HDX filter kept exactly one Merafong City shape. */
+const checkMerafong = (merafong: Feature[]): void => {
+  if (merafong.length !== 1) {
+    throw new Error(
+      `HDX admin 3 gave ${merafong.length} "Merafong City" shapes, not 1`
+    );
+  }
+};
+
 /** Downloads Natural Earth, afrith's 1910 and 1994 provinces, HDX's municipalities and Public Sans, then writes the committed map data under `root`. */
 export const prepare = async (
   root: string,
-  deps: PrepareMapDataDeps
+  deps: PrepareMapDataDeps,
+  hdxSha256 = HDX_SHA256
 ): Promise<void> => {
   const input: Record<string, string | Uint8Array> = {};
 
@@ -610,11 +639,15 @@ export const prepare = async (
   }
 
   // Mapshaper unzips the archive with adm-zip, which reads a Buffer but no other Uint8Array.
-  input[HDX_FILE] = Buffer.from(await deps.download(HDX_URL));
+  input[HDX_FILE] = Buffer.from(
+    checkHdx(await deps.download(HDX_URL), hdxSha256)
+  );
 
   const output = await deps.applyCommands(buildCommands(), input);
   const features = (name: string): Feature[] =>
     JSON.parse(readOutput(output, name)).features;
+
+  checkMerafong(features(MERAFONG));
 
   const versions = boundaryVersions(
     features(PROVINCES),

@@ -11,7 +11,7 @@ The tech lead builds this Bug in a local session. `npm run map:prepare` (`script
 **Two new downloads.** `prepare` also fetches these files:
 
 - `provinces-1994.geojson` of afrith at `AFRITH_COMMIT`;
-- the admin 3 file of HDX COD-AB South Africa, at a pinned resource URL.
+- the admin 3 file of HDX COD-AB South Africa, at a resource URL, pinned by its SHA-256.
 
 Both go into the one mapshaper run, so the simplify step keeps each shared edge the same.
 
@@ -72,6 +72,12 @@ The Bug says that the build finds a source for the 1978 move. BND-01 needs an ex
 
 **Answer: A** (@henetiriki)
 
+**Earlier decisions that #1344 reverses.** The tech lead's choice in #1344 replaces these:
+
+- [M1.3 › _Which shapes, when_](../M1.3-1994-provinces-source.md): Natural Earth v4.1.0 for 1994 to 2006. Now afrith's 1994 file gives eight of the nine shapes.
+- [M1.6 D1](../M1.6-1994-provinces.md): v4.1.0 for 1994 to 2006. Only the Free State keeps it.
+- [M1.6 D2](../M1.6-1994-provinces.md): low confidence for those shapes. All nine now have high confidence.
+
 ## Alternatives considered
 
 - Edit the GeoJSON files by hand. The next `npm run map:prepare` then writes the errors back.
@@ -90,6 +96,7 @@ The Bug says that the build finds a source for the 1978 move. BND-01 needs an ex
 | `data/boundaries/1994.geojson`                                                                                                                                                                 | changed       | Written by the script: 9 versions, high confidence                                                                                                                                                 |
 | `data/boundaries/today.geojson`                                                                                                                                                                | changed       | Written by the script: new Gauteng and North West shapes of 2006 to 2009                                                                                                                           |
 | `data/sources.json`                                                                                                                                                                            | changed       | Two rows and three notes                                                                                                                                                                           |
+| `e2e/smoke.spec.ts`                                                                                                                                                                            | changed       | The Sources dialog has 11 rows, not 9 ([failing-tests rule](../../.claude/rules/topics/tests.md#failing-tests))                                                                                    |
 | `design/canvas/project/Map.dc.html`, `design/canvas/project/Map-phone-states.dc.html`, `design/canvas/project/Map-credits-narrow.dc.html`, `design/canvas/project/Map-phone-landscape.dc.html` | changed       | Step 7: the `SOURCES_DIALOG` or `SOURCES` line                                                                                                                                                     |
 | `design/canvas/project/ds/`, `canvas.json`, `VERSION`                                                                                                                                          | changed       | Steps 4, 5 and 7 of Changing the design system                                                                                                                                                     |
 
@@ -158,3 +165,6 @@ Test changes in `scripts/__tests__/prepare-map-data.test.ts` ([failing-tests rul
 - The run keeps only Merafong of the HDX admin 3 layer. Each other municipality line cut the basemap arcs too.
 - The parts of the 2006 Gauteng under 300 km² go to North West. They are slivers between the HDX and Natural Earth lines, and one had a kink.
 - The 1994 Free State comes from the gap-filled afrith 1994 layer, as the 1910 one does. The run no longer writes the Natural Earth v4.1.0 layer.
+- The HDX attribution is "OCHA ROSEA, MDB 2016 (CC BY-IGO)". The text of #1344 wrapped the phone credits line into the search bar at 200% text. The tech lead chose the short text; the `hdx-cod-ab-zaf` note keeps the full credit.
+- `prepare` checks the SHA-256 of the HDX file and stops unless the Merafong layer holds one shape. A new HDX upload keeps the resource id.
+- `e2e/smoke.spec.ts` changes: the tech lead allowed it in the fix review.

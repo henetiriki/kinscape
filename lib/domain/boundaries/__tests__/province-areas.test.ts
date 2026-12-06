@@ -1,30 +1,18 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-
-import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
+import { loadAppData } from '@ks/server/boundaries/app-data';
 
 type Position = [number, number];
-type Version = {
-  geometry: { coordinates: Position[][][]; type: 'MultiPolygon' };
-  properties: {
-    confidence: 'high' | 'low';
-    polity: string;
-    source: string;
-    validFrom: Day;
-    validTo: Day | null;
-  };
-};
 
-const read = (file: string): Version[] =>
-  JSON.parse(readFileSync(`data/boundaries/${file}.geojson`, 'utf8')).features;
+const VERSIONS = loadAppData().boundaries;
 
-const VERSIONS = ['1910', '1994', 'today'].flatMap(read);
+const read = (name: string) =>
+  VERSIONS.filter(({ file }) => file.endsWith(`/${name}.geojson`));
 
 /** Even-odd ray cast over every ring, so a hole counts as outside. */
-const inside = ([lon, lat]: Position, rings: Position[][]): boolean =>
+const inside = ([lon, lat]: Position, rings: number[][][]): boolean =>
   rings.reduce(
     (odd, ring) =>
       ring.reduce((crossed, [x1, y1], index) => {
@@ -43,17 +31,16 @@ const politiesAt = ([lat, lon]: Position, date: string): string[] => {
   const day = toDay(date);
 
   return VERSIONS.filter(
-    ({ geometry, properties }) =>
-      isCurrentOn(properties, day) &&
-      geometry.coordinates.some(polygon => inside([lon, lat], polygon))
-  ).map(({ properties }) => properties.polity);
+    version =>
+      isCurrentOn(version, day) &&
+      version.geometry.coordinates.some(polygon => inside([lon, lat], polygon))
+  ).map(({ polity }) => polity);
 };
 
 const versionsOf = (polity: string, from: string) =>
   VERSIONS.filter(
-    ({ properties }) =>
-      properties.polity === polity && properties.validFrom === toDay(from)
-  ).map(({ properties }) => [properties.confidence, properties.source]);
+    version => version.polity === polity && version.validFrom === toDay(from)
+  ).map(({ confidence, source }) => [confidence, source]);
 
 /** [lat, lon] */
 const BUSHBUCKRIDGE: Position = [-24.84, 31.07];
@@ -106,10 +93,10 @@ describe('province areas (B1344)', () => {
 
   // BND-01, BND-05, NFR-08
   it('gives the nine 1994 provinces high confidence and their sources', () => {
-    const old = read('1994').map(({ properties }) => [
-      properties.polity,
-      properties.confidence,
-      properties.source,
+    const old = read('1994').map(({ confidence, polity, source }) => [
+      polity,
+      confidence,
+      source,
     ]);
 
     expect(old).toHaveLength(9);
@@ -139,8 +126,8 @@ describe('province areas (B1344)', () => {
 
   // BND-05
   it('keeps each 1910 version low confidence', () => {
-    expect(
-      read('1910').every(({ properties }) => properties.confidence === 'low')
-    ).toBe(true);
+    expect(read('1910').every(({ confidence }) => confidence === 'low')).toBe(
+      true
+    );
   });
 });

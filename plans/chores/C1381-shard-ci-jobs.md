@@ -2,7 +2,7 @@
 
 - **Spec:** #1381
 - **Requirement IDs:** [NFR-01](../../docs/requirements.md#nfr-01)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -47,7 +47,7 @@ The done check needs the slowest e2e job under 5 minutes in 3 runs in a row. Run
 - **B.** 2 shards. 3 e2e runners; about 8m10s of runner time, plus the perf job.
 - **Other:** your own.
 
-Recommended: A, because the one run with 2 shards ended 11 s under the limit, and the one-runner time varies by 1m42s on `main`. B saves about 50 s of runner time, but a slow run can pass the 5-minute limit.
+**Answer: A** (@henetiriki)
 
 **D2 · Form of the perf job** · Decides: Tech lead
 
@@ -58,7 +58,7 @@ The experiment ran `--project=setup --project=perf --no-deps`. `setup` and `perf
 - **C.** `E2E_SPLIT=1` makes `perf` depend on `setup` alone. This changes #1376: its local run then runs `perf` beside `chromium`.
 - **Other:** your own.
 
-Recommended: A, because it adds no variable and changes no config that #1376 reads. The order depends on one worker; the first branch run proves it.
+**Answer: A** (@henetiriki)
 
 **D3 · Shard the test job** · Decides: Tech lead
 
@@ -68,7 +68,7 @@ The numbers in _Approach_ show that a sharded `test` saves 9 to 12 s of PR wait 
 - **B.** Drop the `test` part. `test` stays one job. The two `test` done checks then do not apply.
 - **Other:** your own.
 
-Recommended: A, because it shortens the `test` check and keeps it off the critical path when `design` gets faster. B keeps `ci.yml` smaller, but it loses up to 12 s of PR wait.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

@@ -62,6 +62,7 @@ const BUDGETS: { limit: number; pattern: RegExp; plan?: true }[] = [
 
 const trackedFiles = (root: string): string[] =>
   execFileSync(
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
     'git',
     ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
     {

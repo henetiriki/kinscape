@@ -303,6 +303,7 @@ if (import.meta.main) {
     process.env,
     JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH ?? '', 'utf8')),
     (args, input) =>
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
       execFileSync('gh', args, {
         encoding: 'utf8',
         input,

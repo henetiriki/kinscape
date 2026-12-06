@@ -153,6 +153,7 @@ export const run = (
 if (import.meta.main) {
   process.exitCode = run(process.argv[2] ?? '', process.env, {
     append: appendFileSync,
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
     git: args => execFileSync('git', args, { encoding: 'utf8' }),
   });
 }

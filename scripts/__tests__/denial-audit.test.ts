@@ -83,7 +83,7 @@ describe('patternOf', () => {
     [bash('DESIGN_SCREENS=c https_proxy=x npm run e2e'), 'Bash: npm run'],
     [bash('https_proxy=http://127.0.0.1:9 npm run build'), 'Bash: npm run'],
     [bash('A=1'), 'Bash: A=1'],
-    [{ detail: '/tmp/x', tool: 'Write' }, 'Write'],
+    [{ detail: 'notes.md', tool: 'Write' }, 'Write'],
   ])('%j is %s', (denial, pattern) => {
     expect(patternOf(denial)).toBe(pattern);
   });

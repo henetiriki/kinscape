@@ -408,11 +408,13 @@ describe('the gallery', () => {
 describe('the output folder', () => {
   it('is ignored by git and nothing under it is tracked', () => {
     expect(
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
       execFileSync('git', ['check-ignore', '.design-system/project/x'], {
         encoding: 'utf8',
       }).trim()
     ).toBe('.design-system/project/x');
     expect(
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
       execFileSync('git', ['ls-files', '.design-system'], {
         encoding: 'utf8',
       }).trim()

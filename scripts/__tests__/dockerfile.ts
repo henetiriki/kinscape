@@ -17,6 +17,7 @@ export const fromLines = (dockerfile: string): string[] =>
 /** The files that match `pattern`, except the Dockerfile, the tests and `plans/`: plans are history. */
 export const filesNaming = (pattern: string, dockerfile: string): string[] => {
   const { status, stdout } = spawnSync(
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
     'git',
     [
       'grep',

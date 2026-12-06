@@ -712,10 +712,10 @@ describe('skips', () => {
 
 describe('summary', () => {
   it('appends the lines to $GITHUB_STEP_SUMMARY', () => {
-    const { append } = check({}, { GITHUB_STEP_SUMMARY: '/tmp/summary' });
+    const { append } = check({}, { GITHUB_STEP_SUMMARY: 'summary.md' });
 
     expect(append).toHaveBeenCalledWith(
-      '/tmp/summary',
+      'summary.md',
       expect.stringContaining('Size: pass.')
     );
   });

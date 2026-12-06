@@ -190,6 +190,7 @@ const missingAnchors = (
 
 const loadedFiles = () =>
   execFileSync(
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
     'git',
     ['ls-files', '--', ...LOADED.map(glob => `:(glob)${glob}`)],
     { encoding: 'utf8' }

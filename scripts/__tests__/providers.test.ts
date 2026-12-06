@@ -52,6 +52,7 @@ const violations = (files: Record<string, string>): string[] =>
 
 const tracked = (): Record<string, string> =>
   Object.fromEntries(
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
     execFileSync('git', ['ls-files'], { encoding: 'utf8' })
       .split('\n')
       .filter(

@@ -27,6 +27,7 @@ export const runScript = (
     writeFileSync(join(dir, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
   }
 
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
   const result = spawnSync('bash', [...flags, '-c', run ?? ''], {
     encoding: 'utf8',
     env: {

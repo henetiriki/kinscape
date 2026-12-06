@@ -16,6 +16,7 @@ const ALLOWED = [
 
 const hits = () =>
   execFileSync(
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
     'git',
     [
       'grep',

@@ -78,6 +78,7 @@ export const run = async (
 
 /* v8 ignore next 8 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
   const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
     .split('\0')
     .filter(path => path !== '' && existsSync(path));

@@ -192,6 +192,7 @@ export const checkDocLinks = (
 // Tracked Markdown files, except plans, the two design copies, symlinks and files gone from disk.
 // A symlink in .claude/rules/ has the text of its target, whose relative links would break from there.
 export const docFiles = (root: string): string[] =>
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
   execFileSync('git', ['ls-files', '-z', '*.md'], {
     cwd: root,
     encoding: 'utf8',

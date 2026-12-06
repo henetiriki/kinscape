@@ -156,6 +156,7 @@ const covers = (rule: string, tool: string, command: string): boolean => {
 // Whether the settings' Bash hook denies the command. The hook runs as in CI, with the workspace as
 // `cwd`. It cuts a `cd` into the workspace, so it does not deny that `cd`.
 const hookDenies = (hook: string, command: string): boolean => {
+  // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
   const { stdout } = spawnSync('bash', ['-c', hook], {
     encoding: 'utf8',
     input: JSON.stringify({ cwd: process.cwd(), tool_input: { command } }),
@@ -741,6 +742,7 @@ export const run = (
 /* v8 ignore next 18 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
   const gh: Gh = (args, input) =>
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
     execFileSync('gh', args, {
       encoding: 'utf8',
       input,

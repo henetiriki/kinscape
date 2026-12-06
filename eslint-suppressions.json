@@ -275,11 +275,6 @@
       "count": 1
     }
   },
-  "lib/design/__tests__/literals.test.ts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    }
-  },
   "lib/design/__tests__/nesting.test.ts": {
     "sonarjs/no-nested-conditional": {
       "count": 1
@@ -460,19 +455,6 @@
       "count": 8
     }
   },
-  "scripts/__tests__/agent-settings.test.ts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    },
-    "sonarjs/publicly-writable-directories": {
-      "count": 25
-    }
-  },
-  "scripts/__tests__/agent-transcript.test.ts": {
-    "sonarjs/publicly-writable-directories": {
-      "count": 2
-    }
-  },
   "scripts/__tests__/agent-unblock.test.ts": {
     "sonarjs/no-nested-conditional": {
       "count": 1
@@ -483,15 +465,7 @@
       "count": 1
     }
   },
-  "scripts/__tests__/brand-name.test.ts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    }
-  },
   "scripts/__tests__/denial-audit.test.ts": {
-    "sonarjs/publicly-writable-directories": {
-      "count": 1
-    },
     "sonarjs/super-linear-regex": {
       "count": 2
     }
@@ -522,30 +496,12 @@
     "sonarjs/no-nested-template-literals": {
       "count": 1
     },
-    "sonarjs/no-os-command-from-path": {
-      "count": 2
-    },
     "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "scripts/__tests__/doc-links.test.ts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 4
-    }
-  },
-  "scripts/__tests__/dockerfile.ts": {
-    "sonarjs/no-os-command-from-path": {
       "count": 1
     }
   },
   "scripts/__tests__/expression.ts": {
     "sonarjs/code-eval": {
-      "count": 1
-    }
-  },
-  "scripts/__tests__/gitattributes.test.ts": {
-    "sonarjs/no-os-command-from-path": {
       "count": 1
     }
   },
@@ -561,9 +517,6 @@
     "sonarjs/no-identical-functions": {
       "count": 1
     },
-    "sonarjs/no-os-command-from-path": {
-      "count": 9
-    },
     "sonarjs/super-linear-regex": {
       "count": 12
     }
@@ -571,19 +524,11 @@
   "scripts/__tests__/npm-cache-path.test.ts": {
     "sonarjs/no-regex-spaces": {
       "count": 1
-    },
-    "sonarjs/publicly-writable-directories": {
-      "count": 1
     }
   },
   "scripts/__tests__/plan-new.test.ts": {
     "sonarjs/no-nested-conditional": {
       "count": 3
-    }
-  },
-  "scripts/__tests__/plan-rule-citations.test.ts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
     }
   },
   "scripts/__tests__/playwright-failures.test.ts": {
@@ -597,26 +542,10 @@
     },
     "sonarjs/no-nested-conditional": {
       "count": 1
-    },
-    "sonarjs/publicly-writable-directories": {
-      "count": 2
     }
   },
   "scripts/__tests__/providers.test.ts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    },
     "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "scripts/__tests__/repo-names.test.ts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    }
-  },
-  "scripts/__tests__/requirement-links.test.ts": {
-    "sonarjs/no-os-command-from-path": {
       "count": 1
     }
   },
@@ -625,19 +554,9 @@
       "count": 1
     }
   },
-  "scripts/__tests__/run-script.ts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    }
-  },
   "scripts/__tests__/sparse-imports.test.ts": {
     "sonarjs/super-linear-regex": {
       "count": 1
-    }
-  },
-  "scripts/__tests__/tracked.ts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 2
     }
   },
   "scripts/__tests__/vercel-imports.test.ts": {
@@ -645,42 +564,18 @@
       "count": 2
     }
   },
-  "scripts/__tests__/word-count.test.ts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 2
-    }
-  },
   "scripts/agent-approve.mts": {
     "sonarjs/duplicates-in-character-class": {
-      "count": 1
-    },
-    "sonarjs/no-os-command-from-path": {
       "count": 1
     }
   },
   "scripts/agent-gate.mts": {
     "sonarjs/cognitive-complexity": {
       "count": 1
-    },
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    }
-  },
-  "scripts/agent-own-pr.mts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    }
-  },
-  "scripts/agent-return.mts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
     }
   },
   "scripts/agent-unblock.mts": {
     "sonarjs/no-nested-template-literals": {
-      "count": 1
-    },
-    "sonarjs/no-os-command-from-path": {
       "count": 1
     }
   },
@@ -697,17 +592,9 @@
       "count": 1
     }
   },
-  "scripts/claude-plugin-pin-check.mts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    }
-  },
   "scripts/denial-audit.mts": {
     "sonarjs/no-nested-template-literals": {
       "count": 3
-    },
-    "sonarjs/no-os-command-from-path": {
-      "count": 2
     }
   },
   "scripts/design-export.mts": {
@@ -727,24 +614,13 @@
       "count": 6
     }
   },
-  "scripts/design-shots-ci.mts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    }
-  },
   "scripts/design-system.mts": {
     "sonarjs/no-nested-conditional": {
       "count": 2
-    },
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
     }
   },
   "scripts/doc-links.mts": {
     "sonarjs/cognitive-complexity": {
-      "count": 1
-    },
-    "sonarjs/no-os-command-from-path": {
       "count": 1
     },
     "sonarjs/super-linear-regex": {
@@ -759,16 +635,10 @@
   "scripts/hand-back.mts": {
     "sonarjs/no-nested-conditional": {
       "count": 1
-    },
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
     }
   },
   "scripts/issue-status.mts": {
     "sonarjs/no-nested-conditional": {
-      "count": 1
-    },
-    "sonarjs/no-os-command-from-path": {
       "count": 1
     }
   },
@@ -785,16 +655,6 @@
       "count": 2
     },
     "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "scripts/pr-checks.mts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    }
-  },
-  "scripts/review-threads.mts": {
-    "sonarjs/no-os-command-from-path": {
       "count": 1
     }
   },
@@ -816,21 +676,8 @@
       "count": 4
     }
   },
-  "scripts/sizes.mts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    }
-  },
-  "scripts/tokens.mts": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    }
-  },
   "scripts/word-count.mts": {
     "sonarjs/no-nested-conditional": {
-      "count": 1
-    },
-    "sonarjs/no-os-command-from-path": {
       "count": 1
     }
   },
@@ -842,18 +689,8 @@
       "count": 1
     }
   },
-  "server/__tests__/env.test.ts": {
-    "sonarjs/publicly-writable-directories": {
-      "count": 6
-    }
-  },
   "server/auth/__tests__/current-cache.test.ts": {
     "sonarjs/no-nested-assignment": {
-      "count": 1
-    }
-  },
-  "server/db/__tests__/database.test.ts": {
-    "sonarjs/publicly-writable-directories": {
       "count": 1
     }
   },

@@ -408,6 +408,7 @@ describe('the run-claude action', () => {
     const check = runClaudeSteps()[0];
     const all = { BOT_ID: '1', BOT_LOGIN: 'a-bot', TEAM_LOGINS: 'a,b' };
     const runCheck = (env: Record<string, string>) =>
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
       spawnSync('bash', ['-c', check.run ?? ''], {
         encoding: 'utf8',
         env: { ...process.env, ...env },
@@ -540,6 +541,7 @@ describe('the main_files input of the run-claude action', () => {
     const steps = () => runClaudeSteps();
     const copy = () => steps().find(step => step.name === COPY);
     const git = (dir: string, ...args: string[]) =>
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
       spawnSync('git', args, {
         cwd: dir,
         encoding: 'utf8',
@@ -581,6 +583,7 @@ describe('the main_files input of the run-claude action', () => {
       return { dir, repo };
     };
     const runStep = (repo: string, dir: string, files = FILES) =>
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
       spawnSync('bash', ['-e', '-c', copy()?.run ?? ''], {
         cwd: repo,
         encoding: 'utf8',
@@ -767,6 +770,7 @@ describe('the main_files input of the run-claude action', () => {
         return repo;
       };
       const runHook = (repo: string) =>
+        // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
         spawnSync('bash', ['-e', '-c', entries()[0]?.hooks[0]?.command ?? ''], {
           cwd: repo,
           encoding: 'utf8',
@@ -1994,6 +1998,7 @@ const scan = (stubs: Record<string, string> = {}, summary = true) => {
       writeFileSync(file, '{}');
       writeFileSync(join(dir, 'claude-summary/.gitleaks.toml'), 'allow');
     }
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
     const log = execFileSync('bash', [join(root, 'scripts/scan-summary.sh')], {
       encoding: 'utf8',
       env: {
@@ -2743,6 +2748,7 @@ const load = (
     // The retries wait between tries; the tests don't.
     writeFileSync(join(dir, 'bin/sleep'), '#!/bin/bash\n', { mode: 0o755 });
     const log = execFileSync(
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
       'bash',
       ['-e', '-o', 'pipefail', '-c', edit(script())],
       {
@@ -3021,8 +3027,10 @@ describe('the review job of claude-code-review.yml', () => {
       writeFileSync(join(dir, 'repo/docs/patterns/x.md'), 'branch\n');
       writeFileSync(join(dir, 'agent/main/AGENTS.md'), 'main\n');
       writeFileSync(join(dir, 'agent/main/docs/writing.md'), 'main\n');
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
       execFileSync('git', ['init', '-q'], { cwd: join(dir, 'repo') });
 
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
       const result = spawnSync('bash', ['-e', '-c', run], {
         cwd: join(dir, 'repo'),
         encoding: 'utf8',
@@ -3069,6 +3077,7 @@ describe('the review job of claude-code-review.yml', () => {
           writeFileSync(join(dir, 'agent/main', REVIEW_WORKFLOW), text);
         }
         const { status, stdout } = spawnSync(
+          // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep bash in a different folder
           'bash',
           ['-e', '-o', 'pipefail', '-c', stepNamed(MAIN_COPY_CHECK).run ?? ''],
           {

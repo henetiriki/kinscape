@@ -142,6 +142,7 @@ export const run = (
 /* v8 ignore next 9 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
   process.exitCode = run(process.argv.slice(2), process.env, (args, input) =>
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
     execFileSync('gh', args, {
       encoding: 'utf8',
       input,

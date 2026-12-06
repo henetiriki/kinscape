@@ -2,7 +2,7 @@
 
 - **Spec:** #1376
 - **Requirement IDs:** [NFR-01](../../docs/requirements.md#nfr-01) (the `@perf` tests)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -56,7 +56,7 @@ The URL of `scripts/ci-postgres.sh` names `localhost:5432`. The certificate name
 - **C.** Change `scripts/ci-postgres.sh` to make a Docker network and add a `localhost` name to the certificate for the container. This changes a file that the Constraints protect, and the CI `test` and `e2e` jobs.
 - **Other:** your own.
 
-Recommended: A, because it changes no protected file and needs no Docker Desktop setting.
+**Answer: A** (@henetiriki)
 
 **D2 · The platform of `e2e`** · Decides: Tech lead
 
@@ -66,7 +66,7 @@ The `e2e` run compares no pixels. Which platform does it use on Apple Silicon?
 - **B.** `linux/amd64`, as the design commands use. One set of volumes serves all commands. Emulation makes the run slower, and the `@perf` tests can fail.
 - **Other:** your own.
 
-Recommended: A, because emulation makes a timing test flaky and the run gains nothing from amd64.
+**Answer: A** (@henetiriki)
 
 **D3 · The `@perf` tests in the launcher `e2e`** · Decides: Tech lead
 
@@ -76,7 +76,7 @@ Two tests carry `@perf` (`e2e/date-dock.spec.ts`, `e2e/pins.spec.ts`). They allo
 - **B.** Skip them by default with `--grep-invert @perf`. The done check "`e2e` passes" then covers fewer tests than CI.
 - **Other:** your own.
 
-Recommended: A, because the done check compares the launcher with the CI `e2e` job. No limit changes under either option.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

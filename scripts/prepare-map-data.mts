@@ -232,6 +232,9 @@ const OUTPUTS = [
   MERAFONG,
 ];
 
+const keyIs = (key: string) => `key == "${key}"`;
+const keyIsNot = (key: string) => `key != "${key}"`;
+
 /** Today's provinces, Lesotho and eSwatini, their outline, and the v4.1.0 Free State. */
 const naturalEarthCommands = (): string[] => [
   `-filter 'scalerank <= 7' target=ne_10m_rivers_lake_centerlines`,
@@ -241,10 +244,10 @@ const naturalEarthCommands = (): string[] => [
   `-filter 'adm0_a3 == "ZAF"' target=${PROVINCES_1994}`,
   `-each 'key = name' target=${PROVINCES_1994}`,
   `-dissolve key target=${PROVINCES_1994}`,
-  `-filter '${FOREIGN.map(code => `key != "${code}"`).join(' && ')}' + name=${OUTLINE} target=${PROVINCES}`,
+  `-filter '${FOREIGN.map(keyIsNot).join(' && ')}' + name=${OUTLINE} target=${PROVINCES}`,
   `-dissolve target=${OUTLINE}`,
   `-clip ${OUTLINE} target=${PROVINCES_1994}`,
-  `-filter '${FOREIGN.map(code => `key == "${code}"`).join(' || ')}' + name=${NEIGHBOURS} target=${PROVINCES}`,
+  `-filter '${FOREIGN.map(keyIs).join(' || ')}' + name=${NEIGHBOURS} target=${PROVINCES}`,
   `-filter 'key == "Free State"' + name=${FREE_STATE_1910} target=${PROVINCES_1994}`,
   `-each 'key = "${FREE_STATE_KEY}"' target=${FREE_STATE_1910}`,
   `-erase ${NEIGHBOURS} target=${FREE_STATE_1910}`,
@@ -252,7 +255,7 @@ const naturalEarthCommands = (): string[] => [
 
 /** `copy` puts a copy of the `key` shape of `from` in `name`. */
 const copy = (from: string, key: string, name: string): string =>
-  `-filter 'key == "${key}"' + name=${name} target=${from}`;
+  `-filter '${keyIs(key)}' + name=${name} target=${from}`;
 
 /** Drops each part of `layer` under `SLIVER_M2`, and joins the rest. */
 const dropSlivers = (layer: string): string[] => [
@@ -283,7 +286,7 @@ const rawAfrithCommands = (): string[] => [
 const afrithCommands = (layer: string, edge: string): string[] => [
   `-each 'key = name' target=${layer}`,
   `-dissolve key target=${layer}`,
-  `-filter 'key != "${FREE_STATE_KEY}"' target=${layer}`,
+  `-filter '${keyIsNot(FREE_STATE_KEY)}' target=${layer}`,
   `-buffer ${EDGE_BUFFER} topological target=${layer}`,
   `-erase ${FREE_STATE_1910} target=${layer}`,
   `-erase ${NEIGHBOURS} target=${layer}`,
@@ -322,9 +325,17 @@ const changedCommands = (): string[] => [
   `-merge-layers target=${Object.keys(CHANGES).map(layerOf).join(',')} name=${CHANGED}`,
 ];
 
+/** The files of the one mapshaper run, so the simplify step keeps each shared edge the same. */
+const INPUTS = [
+  ...LAYERS.map(({ layer }) => `${layer}.shp`),
+  `${PROVINCES_1910}.geojson`,
+  `${AFRITH_1994}.geojson`,
+  HDX_FILE,
+];
+
 export const buildCommands = (): string =>
   [
-    `-i ${[...LAYERS.map(({ layer }) => `${layer}.shp`), `${PROVINCES_1910}.geojson`, `${AFRITH_1994}.geojson`, HDX_FILE].join(' ')} combine-files`,
+    `-i ${INPUTS.join(' ')} combine-files`,
     `-drop target=${HDX_UNUSED.join(',')}`,
     // Each line of a layer cuts the arcs that it crosses, so only Merafong stays.
     `-filter 'adm3_name == "Merafong City"' target=${MUNICIPALITIES}`,

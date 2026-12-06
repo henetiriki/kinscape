@@ -117,12 +117,20 @@ const STYLE = (
   frame: string | undefined,
   radios: boolean,
   box: string | undefined
-) => `body { margin: 0; padding: ${PREVIEW_PAD}px; font-family: var(--font-body); }
+) => {
+  const boxWidth = box === undefined ? '' : ` width: ${box};`;
+  const frameHeight =
+    frame === undefined
+      ? ''
+      : `\n.ks-case > :last-child { height: ${frame}; min-height: 0; }`;
+
+  return `body { margin: 0; padding: ${PREVIEW_PAD}px; font-family: var(--font-body); }
 #root { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-gap-m) var(--space-gap-l); }
-.ks-case { margin: 0; display: flex; flex-direction: column; gap: var(--space-gap-xs); padding: ${pad} 0;${contain ? ' contain: layout; width: 100%;' : ''}${box === undefined ? '' : ` width: ${box};`} }
+.ks-case { margin: 0; display: flex; flex-direction: column; gap: var(--space-gap-xs); padding: ${pad} 0;${contain ? ' contain: layout; width: 100%;' : ''}${boxWidth} }
 .ks-label { color: var(--ink-3); }
 .ks-case[${FORM_ATTRIBUTE}='running'] { display: block; }
-.ks-case[${FORM_ATTRIBUTE}='running'] > .ks-label { display: block; margin-bottom: var(--space-stack-xs); }${frame === undefined ? '' : `\n.ks-case > :last-child { height: ${frame}; min-height: 0; }`}${radios ? '\n.ks-scope { display: contents; }' : ''}`;
+.ks-case[${FORM_ATTRIBUTE}='running'] > .ks-label { display: block; margin-bottom: var(--space-stack-xs); }${frameHeight}${radios ? '\n.ks-scope { display: contents; }' : ''}`;
+};
 
 // Gives each named prop a no-op. A name with a dot names a key in each item of a list prop (`rows.onChange`)
 // or in an object prop (`sheet.onExpandedChange`). A state without that prop gets nothing.
@@ -165,8 +173,10 @@ export const previewHtml = ({
   radios = false,
   states,
   width,
-}: Card): string =>
-  `<!-- @dsCard group="${group}" height=${height}${width === undefined ? '' : ` width=${width}`} -->
+}: Card): string => {
+  const widthAttribute = width === undefined ? '' : ` width=${width}`;
+
+  return `<!-- @dsCard group="${group}" height=${height}${widthAttribute} -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -207,6 +217,7 @@ ${GIVE}
 </body>
 </html>
 `;
+};
 
 /** The widths at which each card is drawn: a desktop and a phone. */
 export const CARD_WIDTHS = [1440, 392];

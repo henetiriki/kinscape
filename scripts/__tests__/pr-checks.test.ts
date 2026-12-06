@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PrChecksDeps } from '@ks/scripts/types.ts';
 
-import { CAP, run } from '@ks/scripts/pr-checks.mts';
+import { CAP, raised, run } from '@ks/scripts/pr-checks.mts';
 
 const ENV = { GH_REPO: 'owner/repo' };
 const BASE = 'b'.repeat(40);
@@ -118,12 +118,14 @@ const setup = (world: World = {}) => {
     if (name === 'eslint-suppressions.json') {
       fail(ref === MERGE ? 'baseSup' : 'headSup');
 
-      // A null copy is a file that does not exist at that commit.
+      // A null copy is a file that does not exist at that commit. gh writes the 404 to stderr.
       const text =
         ref === MERGE ? world.baseSuppressions : world.headSuppressions;
 
       if (text === null) {
-        throw new Error('gh: Not Found (HTTP 404)');
+        throw Object.assign(new Error('Command failed: gh api'), {
+          stderr: 'gh: Not Found (HTTP 404)',
+        });
       }
 
       return text ?? '{}';
@@ -637,6 +639,22 @@ describe('Suppressions', () => {
     expect(check({ failing: ['merge'], files: changed }).lines).toContain(
       '- Suppressions: finding the merge base failed: merge down'
     );
+  });
+
+  it('compares each file and rule of the head with the base', () => {
+    const base = { 'a.ts': { [rule]: { count: 2 } } };
+
+    expect(raised(base, base)).toEqual([]);
+    expect(raised(base, {})).toEqual([]);
+    expect(
+      raised(base, {
+        'a.ts': { [rule]: { count: 3 } },
+        'b.ts': { [rule]: { count: 1 } },
+      })
+    ).toEqual([
+      `Suppressions: \`a.ts\` has ${rule} 3 times, up from 2. ${fix}`,
+      `Suppressions: \`b.ts\` has ${rule} 1 times, up from 0. ${fix}`,
+    ]);
   });
 });
 

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { Changed, Gh, PrChecksDeps } from '#ks/scripts/types.ts';
 
 import { ghList } from '#ks/scripts/gh-list.mts';
+import { notFound } from '#ks/scripts/gh-not-found.mts';
 import { tablePaths, tableRows } from '#ks/scripts/hand-back.mts';
 import { TYPES, withoutComments } from '#ks/scripts/issue-status.mts';
 
@@ -121,6 +122,33 @@ const baseOf = (
     ]).trim()
   );
 
+// Reads the base and head copies of a file that the diff changes. A list is the check's result:
+// empty if the diff does not change the file, or the failure line of a call.
+const bothCopies = <T,>(
+  check: string,
+  path: string,
+  read: (ref: string) => T,
+  { gh, repo, view }: Ctx,
+  files: Changed[]
+): { base: T; head: T } | string[] => {
+  if (!files.some(file => paths(file).includes(path))) {
+    return [];
+  }
+
+  const mergeBase = baseOf(check, gh, repo, view);
+
+  if ('error' in mergeBase) {
+    return [mergeBase.error];
+  }
+
+  const found = attempt(check, `reading ${path}`, () => ({
+    base: read(mergeBase.value),
+    head: read(view.headRefOid),
+  }));
+
+  return 'error' in found ? [found.error] : found.value;
+};
+
 const closes = ({ gh, view }: Ctx): string[] => {
   const numbers = new Set(
     Array.from(
@@ -212,32 +240,21 @@ const bigLines = (plan: string): string[] => {
     .filter(line => line.startsWith('Big:'));
 };
 
-const newDependencies = (
-  { gh, plans, repo, view }: Ctx,
-  files: Changed[]
-): string[] => {
-  if (!files.some(file => paths(file).includes('package.json'))) {
-    return [];
-  }
-
-  const mergeBase = baseOf('New dependencies', gh, repo, view);
-
-  if ('error' in mergeBase) {
-    return [mergeBase.error];
-  }
-
-  const found = attempt('New dependencies', 'reading package.json', () => ({
-    base: names(raw(gh, repo, 'package.json', mergeBase.value)),
-    head: names(raw(gh, repo, 'package.json', view.headRefOid)),
-  }));
-
-  if ('error' in found) {
-    return [found.error];
-  }
-
-  const added = [...found.value.head].filter(
-    name => !found.value.base.has(name)
+const newDependencies = (ctx: Ctx, files: Changed[]): string[] => {
+  const { gh, plans, repo } = ctx;
+  const found = bothCopies(
+    'New dependencies',
+    'package.json',
+    ref => names(raw(gh, repo, 'package.json', ref)),
+    ctx,
+    files
   );
+
+  if (Array.isArray(found)) {
+    return found;
+  }
+
+  const added = [...found.head].filter(name => !found.base.has(name));
 
   if (added.length === 0) {
     return [];
@@ -317,7 +334,7 @@ const readBook = (gh: Gh, repo: string, ref: string): Book => {
   try {
     return book.parse(JSON.parse(raw(gh, repo, SUPPRESSIONS, ref)));
   } catch (error) {
-    if ((error as Error).message.includes('HTTP 404')) {
+    if (notFound(error)) {
       return {};
     }
 
@@ -325,29 +342,9 @@ const readBook = (gh: Gh, repo: string, ref: string): Book => {
   }
 };
 
-const suppressions = ({ gh, repo, view }: Ctx, files: Changed[]): string[] => {
-  if (!files.some(file => paths(file).includes(SUPPRESSIONS))) {
-    return [];
-  }
-
-  const mergeBase = baseOf('Suppressions', gh, repo, view);
-
-  if ('error' in mergeBase) {
-    return [mergeBase.error];
-  }
-
-  const found = attempt('Suppressions', `reading ${SUPPRESSIONS}`, () => ({
-    base: readBook(gh, repo, mergeBase.value),
-    head: readBook(gh, repo, view.headRefOid),
-  }));
-
-  if ('error' in found) {
-    return [found.error];
-  }
-
-  const { base, head } = found.value;
-
-  return Object.entries(head).flatMap(([file, rules]) =>
+// A failure line for each file and rule whose head count is above its base count.
+export const raised = (base: Book, head: Book): string[] =>
+  Object.entries(head).flatMap(([file, rules]) =>
     Object.entries(rules)
       .map(([rule, { count }]) => ({
         count,
@@ -361,6 +358,17 @@ const suppressions = ({ gh, repo, view }: Ctx, files: Changed[]): string[] => {
           `Suppressions: \`${name}\` has ${rule} ${count} times, up from ${previous}. Fix the new error, or give it an \`eslint-disable\` comment with its reason.`
       )
   );
+
+const suppressions = (ctx: Ctx, files: Changed[]): string[] => {
+  const found = bothCopies(
+    'Suppressions',
+    SUPPRESSIONS,
+    ref => readBook(ctx.gh, ctx.repo, ref),
+    ctx,
+    files
+  );
+
+  return Array.isArray(found) ? found : raised(found.base, found.head);
 };
 
 const CHECKS: [string, Check][] = [

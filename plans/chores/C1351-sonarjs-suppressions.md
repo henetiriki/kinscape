@@ -17,7 +17,9 @@ A local session adds `eslint-plugin-sonarjs` as a pinned devDependency ([D1](#de
   - A zod schema parses each copy as `{ [file]: { [rule]: { count } } }`. A parse error is a failure line.
   - For each file and rule of the head, it fails when the head count is above the base count. A missing base entry is 0.
   - Each failure line names the file, the rule and both counts. It tells the author to fix the new error, or to give it an `eslint-disable` comment with its reason.
-- **One home.** The merge-base call of `New dependencies` moves into a helper. Both checks call it. The merge base is the base for the same reason as in `New dependencies`: the base tip also holds what `main` changed after the branch point.
+- **One home.** The read of the base and head copies in `New dependencies` moves into a helper. Both checks call it. The base copy comes from the merge base. The base tip also holds what `main` changed after the branch point.
+- **One phase.** A pure function compares the two copies of `eslint-suppressions.json`.
+- **404.** `notFound` of `scripts/plan-new.mts` moves to `scripts/gh-not-found.mts`. Both scripts import it.
 
 ## Decisions
 
@@ -56,7 +58,9 @@ Lines 3 and 4 of `.github/workflows/ci-pr-checks.yml` list each rule of `scripts
 | `.github/workflows/ci-pr-checks.yml`         | Changed       | Local session, if D2 is A: the suppression rule in the header comment                                                                                      |
 | `eslint.config.mjs`                          | Changed       | The `sonarjs.configs.recommended` block                                                                                                                    |
 | `eslint-suppressions.json`                   | New           | Each sonarjs error on `main`, from `npm run lint -- --suppress-all`                                                                                        |
-| `scripts/pr-checks.mts`                      | Changed       | `UNCOUNTED` entry; the `Suppressions` check; the merge-base helper; the header says five rules                                                             |
+| `scripts/pr-checks.mts`                      | Changed       | `UNCOUNTED` entry; the `Suppressions` check; the read helper; the pure `raised` comparison; the header says five rules                                     |
+| `scripts/gh-not-found.mts`                   | New           | `notFound`, from `scripts/plan-new.mts`                                                                                                                    |
+| `scripts/plan-new.mts`                       | Changed       | Imports `notFound`                                                                                                                                         |
 | `scripts/__tests__/pr-checks.test.ts`        | Changed       | The fake `gh` serves `eslint-suppressions.json` and a 404; new `Suppressions` tests; the Size path list; the skip tests name five checks and checks 2 to 5 |
 | `plans/chores/C1351-sonarjs-suppressions.md` | New           | This plan                                                                                                                                                  |
 
@@ -83,7 +87,7 @@ Lines 3 and 4 of `.github/workflows/ci-pr-checks.yml` list each rule of `scripts
 
 - **Warnings.** `--suppress-all` records only errors, and `npm run lint` fails on a warning. If the recommended config sets a rule to `warn`, the build sets each recommended sonarjs rule to `error` and writes a line under Deviations.
 - **Peer range.** If `npm install` reports an `eslint` 10 peer conflict, the local session adds `"eslint-plugin-sonarjs": { "eslint": "$eslint" }` to `overrides`, as for the three other plugins. It then adds a row to the _Overrides_ table of `docs/dependencies.md`.
-- **Type information.** The config gives no TypeScript program to the parser, so the sonarjs rules that need types report nothing. This Chore does not turn on typed lint.
+- **Type information.** The config gives no TypeScript program to the parser, so the sonarjs rules that need types report nothing. This Chore does not enable typed lint.
 - **A rename.** `git mv` of a file with suppressed errors adds a new key, so the `Suppressions` check fails. The author fixes the errors or gives each one an `eslint-disable` comment with its reason. #1351 asks for this result.
 - **A PR that merges first.** It can add a sonarjs error before this PR merges. Before the merge, update the branch and run `npm run lint`. If it fails, run step 4 again.
 - **Lint time.** sonarjs adds time to `npm run lint`. The build pastes the time before and after step 4.
@@ -111,3 +115,4 @@ Lines 3 and 4 of `.github/workflows/ci-pr-checks.yml` list each rule of `scripts
 ## Deviations
 
 - The `sonarjs` block takes only the `plugins` and `rules` of `sonarjs.configs.recommended`. The config also sets the React version to `999.999.999`, and that value would replace the version that `eslint-config-next` detects for the react rules.
+- The read helper reads both copies, not only the merge base. `raised` compares them. `notFound` moves to `scripts/gh-not-found.mts`. The One home and One phase rules of `code.md` need the three changes.

@@ -1,7 +1,7 @@
 name: 'CI: PR checks'
 
 # Runs scripts/pr-checks.mts: the PR body holds one `Closes #n`, a plan row names each edited test and
-# new dependency, the diff stays under the line cap, and no count in eslint-suppressions.json goes up.
+# new dependency, the diff stays under the line cap, and no count in eslint-suppressions.json increases.
 # An edit to the body or a label change can fix a failure, so the types include `edited`, `labeled`
 # and `unlabeled`. The script comes from the base commit, so the PR can't change the rules that judge
 # it. Never `pull_request_target`.

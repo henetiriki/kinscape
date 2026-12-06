@@ -51,7 +51,11 @@ const SavedLook = () => (
   <MapFrame
     action={<AddPinButton />}
     day={CHAIN_DATE}
-    toast={<Toast tone='success'>Pin saved. Transvaal</Toast>}
+    toast={phone => (
+      <Toast placed={phone} tone='success'>
+        Pin saved. Transvaal
+      </Toast>
+    )}
   />
 );
 

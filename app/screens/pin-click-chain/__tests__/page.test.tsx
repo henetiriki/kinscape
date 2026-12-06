@@ -73,6 +73,14 @@ it('shows the save toast over the map on 1950-01-01, with no popup', async () =>
 });
 
 // NFR-05
+it('places the save toast above the date sheet on a phone', async () => {
+  phoneScreen();
+  render(await SavedToast());
+
+  expect(screen.getByRole('status').hasAttribute('data-placed')).toBe(true);
+});
+
+// NFR-05
 it('puts the point, the rows and the note in the date sheet on a phone, with no popup', async () => {
   phoneScreen();
   render(await Page());

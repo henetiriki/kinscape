@@ -122,7 +122,7 @@ const BoardPanel = () => (
  * `action` fills the action slot and `panel` takes the place of the tabbed panel. `credits` sits where
  * `MapShell` puts the credits line: above the sheet on a phone, in the `credits` slot on a desktop.
  * `day` is the Map date; the default is the `MAP_DATE` of the Map boards. `toast` sits where the
- * `toast` slot of `MapShell` puts it. Synthetic data throughout.
+ * `toast` slot of `MapShell` puts it; a phone passes `placed` to the `Toast`. Synthetic data throughout.
  */
 export const MapFrame = ({
   action,
@@ -139,7 +139,7 @@ export const MapFrame = ({
   day?: Day;
   details?: ReactNode;
   panel?: ReactNode;
-  toast?: ReactNode;
+  toast?: (phone: boolean) => ReactNode;
 }) => {
   const phone = usePhone();
   const menu = (
@@ -181,7 +181,7 @@ export const MapFrame = ({
           {children?.(phone)}
         </MapLayout>
       )}
-      {toast && <MapToast>{toast}</MapToast>}
+      {toast && <MapToast>{toast(phone)}</MapToast>}
     </div>
   );
 };

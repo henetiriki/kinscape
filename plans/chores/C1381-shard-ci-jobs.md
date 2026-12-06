@@ -124,6 +124,8 @@ If D3 is B, the test rows lose their `test` parts, and `vitest.config.mts`, `env
 
 ## Deviations
 
+- Big: the tech lead asked for `scripts/ci-container.sh --wait` in this PR, which alters the scope. A second launcher run waits for the first to end, and says so once. It changes `scripts/ci-container.sh`, its test, the _Local container_ section of `docs/infrastructure.md` and the word budget of that file (1160 to 1180, in `scripts/word-count.mts` and its test).
+
 - The blob folder is `.vitest/blob/`, the Vitest 5.1.2 default, not `.vitest-reports/`. Two local shards and `--merge-reports` gave one merged coverage and applied the 100% thresholds.
 - The shard upload sets `include-hidden-files: true`, because `upload-artifact` skips a folder with a dot name.
 - The `test` job has a checkout and `npm ci`, because the merge reads `vitest.config.mts` and the source files.

@@ -34,7 +34,7 @@ Database variables (NFR-03, NFR-09). All are Sensitive; the values are in Vercel
 
 ## Local container
 
-`scripts/ci-container.sh <npm script>` runs `e2e` or a `design:*` command in the CI Playwright image. It needs Docker Desktop.
+`scripts/ci-container.sh <npm script>` runs `e2e` or a `design:*` command in the CI Playwright image. It needs Docker Desktop. One run at a time: a second run stops, and `--wait` waits for the first to end.
 
 A Claude Code session reaches Docker only if you exclude the launcher from its sandbox. Add this to your user settings or to `.claude/settings.local.json` (git-ignored). Never add it to the checked-in `.claude/settings.json`: a PR branch could change that file and run code outside the sandbox.
 

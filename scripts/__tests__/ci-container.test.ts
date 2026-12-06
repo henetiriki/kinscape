@@ -255,6 +255,63 @@ describe('scripts/ci-container.sh', () => {
       expect(held(lock)).toBe(true);
       expect(stderr).toContain(`PID ${process.pid}`);
     });
+
+    it('names --wait in the message', () => {
+      expect(launch('design:check', { lock: 'live' }).stderr).toContain(
+        '--wait'
+      );
+    });
+
+    describe('with --wait', () => {
+      // A run that holds the lock for 1 s, then ends. The launcher polls every 0.1 s.
+      const waitFor = (script: string) => {
+        const dir = tree();
+
+        return runScript(
+          `sleep 1 & ln -s $! "$TREE/${LOCK}"; bash "$TREE/scripts/ci-container.sh" --wait ${script}`,
+          { docker: DOCKER, uname: 'echo x86_64' },
+          {
+            DOCKER_DOWN: '',
+            GITHUB_ENV: '',
+            KS_LOCK_POLL: '0.1',
+            RUN_STATUS: '0',
+            TMPDIR: dir,
+            TREE: dir,
+          },
+          []
+        );
+      };
+
+      it('waits for a live launcher, says so, then runs', () => {
+        const { log, status, stderr } = waitFor('design:check');
+
+        expect(status).toBe(0);
+        expect(stderr).toContain('Waiting for the launcher run of PID');
+        expect(mainRun(log)).not.toBe('');
+      });
+
+      it('says it waits once, however long the wait', () => {
+        expect(waitFor('design:check').stderr.match(/Waiting/g)).toHaveLength(
+          1
+        );
+      });
+
+      it('does not wait when no launcher holds the lock', () => {
+        const { log, status, stderr } = launch('--wait design:check');
+
+        expect(status).toBe(0);
+        expect(stderr).not.toContain('Waiting');
+        expect(mainRun(log)).not.toBe('');
+      });
+
+      it('still prints the usage for an unknown script', () => {
+        const { status, stderr } = launch('--wait test');
+
+        expect(status).toBe(1);
+        expect(stderr).toContain('Usage: ');
+        expect(stderr).toContain('[--wait]');
+      });
+    });
   });
 
   describe('e2e', () => {

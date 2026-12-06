@@ -813,11 +813,6 @@
       "count": 1
     }
   },
-  "scripts/prepare-map-data.mts": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 4
-    }
-  },
   "scripts/review-threads.mts": {
     "sonarjs/no-os-command-from-path": {
       "count": 1

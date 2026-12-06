@@ -5,6 +5,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { loadAppData } from '@ks/server/boundaries/app-data';
 
+const LICENSED = [
+  'natural-earth-admin-1-v4',
+  'afrith-provinces-1910',
+  'afrith-provinces-1994',
+  'hdx-cod-ab-zaf',
+];
+
 describe('loadAppData', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -14,13 +21,13 @@ describe('loadAppData', () => {
     const data = loadAppData();
 
     expect(data.polities).toHaveLength(15);
-    expect(data.boundaries).toHaveLength(35);
+    expect(data.boundaries).toHaveLength(38);
     expect(data.names).toHaveLength(24);
     expect(data.sources.length).toBeGreaterThan(0);
   });
 
   // NFR-08, BND-06
-  it.each(['natural-earth-admin-1-v4', 'afrith-provinces-1910'])(
+  it.each(LICENSED)(
     'fails when the %s source has no licence or no check date',
     id => {
       const sources = loadAppData().sources;

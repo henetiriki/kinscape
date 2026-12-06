@@ -13,9 +13,15 @@ import {
 // (the base URL) applies to every project too; a project's own `use` is added on top.
 const use: Partial<PlaywrightWorkerOptions> = {
   browserName: 'chromium',
-  // Headless Chromium has no GPU; MapLibre needs software WebGL.
+  // Headless Chromium has no GPU; MapLibre needs software WebGL. Chromium draws text over the
+  // map's composited layers in grey and a design snapshot's text in colour (LCD): grey text in
+  // both keeps the design check to real differences.
   launchOptions: {
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    args: [
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      '--disable-lcd-text',
+    ],
   },
 };
 

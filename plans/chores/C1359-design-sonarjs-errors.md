@@ -61,6 +61,8 @@ The CI build does steps 1 to 3. The `form-link.mjs` row is a hand-back path, so 
 - The `super-linear-regex` error was the `id:` scan of the form file, not the `github` regex. The fix is `/^[ \t]+id:[ \t]*(\S+)/gm`. The `github` regex stays as it was.
 - The CI build left the 2 `no-nested-template-literals` errors of `cards.mts` in `eslint-suppressions.json`. The local build moved the inner templates of `STYLE` and `previewHtml` into constants.
 
+- Step 5.4 did not print "No snapshot changed". The local run rewrote 60 snapshots. [`CANVAS.md`](../../design/CANVAS.md#making-the-snapshots-and-jpgs) says another machine can write different values. The local session discarded them. The CI `design` job is the proof.
+
 ## Risks
 
 - A refactor can change the markup. `npm test` runs each component's test and `lib/design/__tests__/cards.test.ts`. The `gallery` job compares each card image. If a card image changes, stop and write a "Big:" line.

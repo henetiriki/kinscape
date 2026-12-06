@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Gh, PlanNewDeps } from '#ks/scripts/types.ts';
 
 import { ghList } from '#ks/scripts/gh-list.mts';
+import { notFound } from '#ks/scripts/gh-not-found.mts';
 import { TYPES } from '#ks/scripts/issue-status.mts';
 import { patternFiles, patternsFor } from '#ks/scripts/pattern-files.mts';
 
@@ -74,14 +75,6 @@ const requirementIds = (body: string): string[] => {
     section.split(HEADING)[0].matchAll(REQUIREMENT),
     ([id]) => id
   );
-};
-
-// gh writes "(HTTP 404)" to stderr. The message also holds the command line, and the issue number in
-// it can contain 404, so only stderr counts.
-const notFound = (error: unknown): boolean => {
-  const stderr: unknown = Object(error).stderr;
-
-  return typeof stderr === 'string' && stderr.includes('(HTTP 404)');
 };
 
 const names = (issue: Issue, number: string, slug: string): Names => {

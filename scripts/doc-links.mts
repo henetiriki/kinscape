@@ -24,11 +24,15 @@ export const ALLOWLIST: string[][] = [
     '.github/agent/fix-review.md',
     '.github/agent/refresh.md',
     '.github/agent/review.md',
+    '.github/agent/shared-ci.md',
     '.github/agent/shared-spec-checks.md',
     'AGENTS.md',
     'docs/building.md',
     'docs/glossary.md',
     'docs/how-we-work.md',
+    'docs/infrastructure.md',
+    'docs/repo-settings.md',
+    'docs/requirements.md',
     '.claude/rules/topics/code.md',
     '.claude/rules/topics/git.md',
     '.claude/rules/topics/plans.md',
@@ -36,6 +40,7 @@ export const ALLOWLIST: string[][] = [
     '.claude/rules/topics/scope.md',
     '.claude/rules/topics/tests.md',
     '.claude/rules/topics/security.md',
+    '.claude/rules/topics/writing.md',
   ],
 ];
 

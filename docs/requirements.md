@@ -23,7 +23,7 @@ A private, single-user web app for placing the user's ancestors on a map of Sout
 
 **Users:** one in v1. No sign-up or sharing, but the data must stay private and be backed up, and adding users later must not need a rebuild ([NFR-09](#nfr-09)).
 
-**How to read this spec:** it is written for delivery with AI agents. Every requirement has an ID, a priority (Must, Should, Could) and testable wording. Agents cite IDs in plans, commits and PRs, and a milestone is done when its listed IDs pass their checks.
+**How to read this spec:** AI agents deliver it. Every requirement has an ID, a priority (Must, Should, Could) and testable wording. Agents cite IDs in plans, commits and PRs. The acceptance checks are examples, not the whole test.
 
 The long pole is data, not code: researching and digitising 300+ years of shifting boundaries will take far more effort than building the map.
 
@@ -58,7 +58,7 @@ The map is the main screen; changing the map date must feel instant, with no rel
 | <a id="map-02"></a>MAP-02 | Basemap shows terrain, coastline and major rivers but no modern borders, so present-day lines never leak into a historical view. Each border on the map, a neighbour's too, is a dated Boundary version | Must     |
 | <a id="map-03"></a>MAP-03 | Date control: a slider plus a typed date field, range 1652-01-01 to today. Steps by year by default; month and day precision on demand                                                                  | Must     |
 | <a id="map-04"></a>MAP-04 | Boundaries, labels and pins redraw live while the slider is dragged, not only on release                                                                                                                | Must     |
-| <a id="map-05"></a>MAP-05 | Boundary layers by level (polity, homeland, district), each toggled on or off independently                                                                                                             | Must     |
+| <a id="map-05"></a>MAP-05 | Boundary layers by level (polity, homeland, district), each toggled on or off independently. The toggle of a level arrives with the first data of that level                                            | Must     |
 | <a id="map-06"></a>MAP-06 | Every label shows the name valid on the map date                                                                                                                                                        | Must     |
 | <a id="map-07"></a>MAP-07 | Clicking anywhere shows the jurisdiction chain at that point on the map date                                                                                                                            | Should   |
 | <a id="map-08"></a>MAP-08 | Preset buttons for key epochs: 1652, 1806, 1854, 1880, 1902, 1910, 1976, 1994, today                                                                                                                    | Should   |
@@ -69,11 +69,11 @@ The map is the main screen; changing the map date must feel instant, with no rel
 
 **Acceptance checks**
 
-- Given map date 1875, when the user clicks on Kimberley, then the panel shows Griqualand West.
+- (M4) Given map date 1875, when the user clicks on Kimberley, then the panel shows Griqualand West.
 
-- Given map date 1900-01-01, when the user clicks on Bloemfontein, then the panel shows Orange Free State.
+- (M4) Given map date 1900-01-01, when the user clicks on Bloemfontein, then the panel shows Orange Free State.
 
-- Dragging the slider from 1890 to 1915 shows the Boer republics give way to colonies and then to the four Union provinces, with no frame taking longer than the target in [NFR-01](#nfr-01).
+- (M4) Given the user drags the slider from 1890 to 1915, then the Boer republics change to colonies and then to the four Union provinces, with no frame taking longer than the target in [NFR-01](#nfr-01).
 
 ## Historical boundaries and names
 
@@ -91,12 +91,14 @@ Boundaries are data with dates attached, never hard-coded: each shape is valid f
 | <a id="bnd-08"></a>BND-08 | Place-name history for towns and features, shown on the map by date                                                                                                                                                                                                                                                                                     | Should   |
 | <a id="bnd-09"></a>BND-09 | In-app editor to draw or adjust a boundary and set its dates                                                                                                                                                                                                                                                                                            | Could    |
 | <a id="bnd-10"></a>BND-10 | Approximate "areas of influence" layer for African polities and chiefdoms, clearly labelled as approximate                                                                                                                                                                                                                                              | Could    |
+| <a id="bnd-11"></a>BND-11 | District layers, in the order of _District layers, in suggested order_, with the post-1994 changes. Homeland layers are BND-12                                                                                                                                                                                                                          | Must     |
+| <a id="bnd-12"></a>BND-12 | Homeland layers, from the creation of each homeland to 27 April 1994                                                                                                                                                                                                                                                                                    | Must     |
 
 **Acceptance checks**
 
 - The validator fails a fixture where two provinces overlap on 1950-01-01 without a contested flag.
 
-- Given map date 2020 a label reads Port Elizabeth; given 2022 it reads Gqeberha.
+- (M6) Given map date 2020 a label reads Port Elizabeth; given 2022 it reads Gqeberha.
 
 ## People and pins
 
@@ -116,7 +118,7 @@ The app saves a Pin dated before 1652-01-01, or a Pin with a Place outside the m
 
 | ID                        | Requirement                                                                                                                                                                                                                                                                                                                                        | Priority |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| <a id="pin-01"></a>PIN-01 | Create a pin by clicking the map, searching a known place (delivered with [EXP-04](#exp-04)), or typing coordinates; then choose the person, date and event type                                                                                                                                                                                   | Must     |
+| <a id="pin-01"></a>PIN-01 | Create a pin by clicking the map, searching the Places of the Tree by their Place names (delivered with [EXP-04](#exp-04)), or typing coordinates; then choose the person, date and event type                                                                                                                                                     | Must     |
 | <a id="pin-02"></a>PIN-02 | Pin fields: person, place, address as recorded (verbatim), event type, fuzzy date or date range, sources, notes. A Pin shows the precision of its Place: street address, building, erf, farm, suburb, town or city, district, province or approximate                                                                                              | Must     |
 | <a id="pin-03"></a>PIN-03 | Event types: birth, baptism or christening, residence (census, voters roll, will), marriage, divorce, death, burial, land ownership, occupation, other                                                                                                                                                                                             | Must     |
 | <a id="pin-04"></a>PIN-04 | Fuzzy dates follow GEDCOM conventions: exact, ABT, BEF, AFT, BET…AND, FROM…TO, plus EST (estimated) and CAL (calculated). A date is GEDCOM text, such as `14 MAR 1850`, `MAR 1850` or `1850`                                                                                                                                                       | Must     |
@@ -132,30 +134,34 @@ The app saves a Pin dated before 1652-01-01, or a Pin with a Place outside the m
 
 - Given a residence pin at "Farm Rietfontein, district Graaff-Reinet" from 1840 to 1855, it shows at map date 1850 and is hidden at 1860.
 
-- Given a pin dated "ABT 1850", it shows with an uncertainty halo between roughly 1845 and 1855 (window configurable).
+- (M4) Given a Pin at Bloemfontein dated 1870, when the user saves it, then it stores "Orange Free State" as its polity.
 
-- Saving a pin dated 1870 inside today's Free State stores "Orange Free State" as its polity.
+- Given a Pin at Bloemfontein dated 1950, when the user saves it, then it stores "Orange Free State" as its polity.
+
+- (M4) Given a Pin at Bloemfontein dated 1950, when the user saves it, then it stores "Orange Free State", then "Union of South Africa".
 
 ## Exploring the family over time
 
 The map date drives everything: only pins true on that date are shown, and uncertainty is visible rather than hidden.
 
-| ID                        | Requirement                                                                                                                                                                        | Priority |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| <a id="exp-01"></a>EXP-01 | Range pins (residence, land ownership) show while the map date falls inside their range; point events (birth, marriage, death) show within a configurable window around their date | Must     |
-| <a id="exp-02"></a>EXP-02 | Fuzzy pins render faded or with a halo that grows with their uncertainty                                                                                                           | Must     |
-| <a id="exp-03"></a>EXP-03 | Filter pins by person, surname, event type, or branch (ancestors or descendants of a chosen person)                                                                                | Must     |
-| <a id="exp-04"></a>EXP-04 | Search people and places; picking a person moves the map to their first pin and sets the map date to it                                                                            | Must     |
-| <a id="exp-05"></a>EXP-05 | Person panel: their pins in date order, each with the jurisdiction chain on that date                                                                                              | Should   |
-| <a id="exp-06"></a>EXP-06 | Life trail: draw a person's pins as a dated path                                                                                                                                   | Should   |
-| <a id="exp-07"></a>EXP-07 | Migration view: trails for all descendants of a chosen person, coloured by generation                                                                                              | Should   |
-| <a id="exp-08"></a>EXP-08 | Cluster dense pins (e.g. Cape Town) and expand on zoom                                                                                                                             | Could    |
+| ID                        | Requirement                                                                                                                                                                                                | Priority |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| <a id="exp-01"></a>EXP-01 | Range pins (residence, land ownership) show while the map date falls inside their range; point events (birth, marriage, death) show within a configurable window around their date                         | Must     |
+| <a id="exp-02"></a>EXP-02 | Fuzzy pins render faded or with a halo that grows with their uncertainty                                                                                                                                   | Must     |
+| <a id="exp-03"></a>EXP-03 | Filter pins by person, surname, event type, or branch (ancestors or descendants of a chosen person)                                                                                                        | Must     |
+| <a id="exp-04"></a>EXP-04 | Search people and places. The user can give a Place a Place name. Place search lists only the Places that have a Place name. Picking a person moves the map to their first pin and sets the map date to it | Must     |
+| <a id="exp-05"></a>EXP-05 | Person panel: their pins in date order, each with the jurisdiction chain on that date                                                                                                                      | Should   |
+| <a id="exp-06"></a>EXP-06 | Life trail: draw a person's pins as a dated path                                                                                                                                                           | Should   |
+| <a id="exp-07"></a>EXP-07 | Migration view: trails for all descendants of a chosen person, coloured by generation                                                                                                                      | Should   |
+| <a id="exp-08"></a>EXP-08 | Cluster dense pins (e.g. Cape Town) and expand on zoom                                                                                                                                                     | Could    |
 
 **Acceptance checks**
 
 - Filtering to "descendants of X" hides every pin of anyone not descended from X.
 
 - With a life trail on, scrubbing the date control highlights the trail segment for the current map date.
+
+- Given a Pin dated "ABT 1850", it shows with an uncertainty halo from 1848 to 1852.
 
 ## Data model
 
@@ -169,7 +175,7 @@ Everything that changes over time carries a half-open validity interval \[from, 
 | Person          | id, tree id, given names, surname, maiden name, name variants, sex, birth, death, deceased, notes                  | Birth and death are FuzzyDates. Nothing syncs them with the birth and death Pins. A Person is living only if all three of these are true. They have no death date. They have no deceased mark. Their latest possible birth date is 110 years before today or later. A Person with no birth date passes the birth test. |
 | Relationship    | id, tree id, person A, person B, type (parent of, spouse of), subtype, start, end                                  | Subtype: biological, adoptive, step. Nothing syncs start and end with the marriage and divorce Pins                                                                                                                                                                                                                    |
 | Place           | id, tree id, lat, lon, precision                                                                                   | Physical location only; names live in PlaceName                                                                                                                                                                                                                                                                        |
-| PlaceName       | place id, name, from, to, source id                                                                                | Follows its Place's Tree                                                                                                                                                                                                                                                                                               |
+| PlaceName       | place id, name, from, to, source id                                                                                | Follows its Place's Tree. From, to and source id are optional                                                                                                                                                                                                                                                          |
 | Pin             | id, tree id, person id, place id, address verbatim, event type, date, sources (text), notes, jurisdiction (cached) | Cache rebuilt when boundaries change ([PIN-05](#pin-05))                                                                                                                                                                                                                                                               |
 | Polity          | id, type (colony, republic, province, protectorate, homeland, district, country)                                   |                                                                                                                                                                                                                                                                                                                        |
 | PolityName      | polity id, name, from, to                                                                                          |                                                                                                                                                                                                                                                                                                                        |
@@ -285,31 +291,33 @@ The key to a live slider is loading every boundary version once and changing onl
 
 ## Build milestones
 
-Prove the live slider with a few easy epochs first, then add people, then spend the long tail on historical data. Each milestone is one agent plan; it closes when its IDs pass their acceptance checks.
+Prove the live slider with a few easy epochs first. Then add people. Then spend the long tail on historical data. A milestone closes as [Intent, Spec, Plan](how-we-work.md#intent-spec-plan) says.
 
 1.  **M0 Foundations.** Repo, CLAUDE.md pointing at this spec, stack scaffold, CI with lint, tests and an empty boundary validator. Exit: a blank map deployed.
 
-2.  **M1 Time-aware map.** Boundary model and date control with three easy epochs only: 1910 Union provinces, 1994 provinces, today. Covers [MAP-01](#map-01) to [MAP-06](#map-06), [BND-01](#bnd-01), [BND-02](#bnd-02), [BND-06](#bnd-06), [BND-07](#bnd-07), [NFR-01](#nfr-01).
+2.  **M1 Time-aware map.** Boundary model and date control with the epochs of the data: 1910, 1994, 1 Mar 2006 and 3 Apr 2009, with the province renames of 1995, 1997 and 2003. Covers [MAP-01](#map-01) to [MAP-06](#map-06), [BND-01](#bnd-01), [BND-02](#bnd-02), [BND-06](#bnd-06), [BND-07](#bnd-07), [NFR-01](#nfr-01), [NFR-08](#nfr-08).
 
 3.  **M2 People and pins.** [PPL-01](#ppl-01), [PPL-02](#ppl-02), [PIN-01](#pin-01) (by clicking the map or typing coordinates) to [PIN-04](#pin-04), [PIN-06](#pin-06), persistence and sign-in ([NFR-03](#nfr-03)), [NFR-09](#nfr-09), [NFR-10](#nfr-10). Exit: create a person, pin them, watch the pin appear and disappear as the date moves. Given a pin, when the map date is inside its earliest to latest dates, then it shows, and otherwise it is hidden; display windows and fuzzy halos stay in [EXP-01](#exp-01) and [EXP-02](#exp-02) (M3). Also:
-    - Given the user's Tree has been entered, when the tech lead creates a second Account, then all the user's people and pins are unchanged and not re-entered.
+    - Given the user entered the Tree, when the tech lead [creates a second Account](infrastructure.md#adding-an-account), then all the user's people and pins stay and the user enters none again.
     - Given two Accounts with separate Trees, when the second signs in, then they see none of the first Tree's people or pins, but the same historical maps.
     - Given an unpublished Tree, when a Viewer with no Account reads any of its data, then nothing is returned.
     - Given v1, when the user uses it, then they see only a sign-in: no sign-up, sharing or account screens.
 
 4.  **M3 Jurisdiction and exploring.** [PIN-05](#pin-05), [MAP-07](#map-07), [EXP-01](#exp-01) to [EXP-05](#exp-05), [NFR-04](#nfr-04).
 
-5.  **M4 Pre-Union boundaries.** Research and digitise the polity layer from 1652 to 1910 ([BND-03](#bnd-03) to [BND-05](#bnd-05), [NFR-08](#nfr-08)), then district layers for the regions the user's family lived in first.
+5.  **M4 Pre-Union boundaries.** Research and digitise the polity layer from 1652 to 1910 ([BND-03](#bnd-03) to [BND-05](#bnd-05)), then district layers ([BND-11](#bnd-11)) for the regions of the user's family first. M4 also takes each acceptance check tagged (M4).
 
-6.  **M5 Apartheid-era homelands and richer views.** Homeland layers, [MAP-08](#map-08), [MAP-09](#map-09), [EXP-06](#exp-06), [EXP-07](#exp-07), [PIN-07](#pin-07), [PIN-08](#pin-08).
+6.  **M5 Apartheid-era homelands and richer views.** Homeland layers ([BND-12](#bnd-12)), [MAP-08](#map-08), [MAP-09](#map-09), [EXP-06](#exp-06), [EXP-07](#exp-07), [PIN-07](#pin-07), [PIN-08](#pin-08).
 
-7.  **M6 Hardening.** Remaining Should and Could items, accessibility ([NFR-06](#nfr-06)), offline ([NFR-07](#nfr-07)).
+7.  **M6 Hardening.** Remaining Should and Could items, accessibility ([NFR-06](#nfr-06)), offline ([NFR-07](#nfr-07)), and each acceptance check tagged (M6).
 
 ## Out of scope and open questions
 
 **Not in v1:** sharing or multiple users, publishing a Tree at a public URL (planned for v2 or later), GEDCOM import (export may come later), DNA data, integrations with FamilySearch or Ancestry, printed charts, and boundaries of units that were never part of the Cape, Natal, a Boer republic or South Africa, other than as context. A unit is in scope while it was part of one of them, such as Basutoland from 1871 to 1884 or Walvis Bay from 1884 to 1994.
 
 **Open questions**
+
+- [ ] Where do town names on the map come from ([BND-08](#bnd-08))? A shared gazetteer serves all Accounts, but Place names belong to one Tree. How does a Place link to a gazetteer town?
 
 - [ ] Which families and regions get district-level boundaries first? This sets the order of M4.
 

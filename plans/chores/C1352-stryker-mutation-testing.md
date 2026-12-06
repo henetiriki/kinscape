@@ -49,7 +49,7 @@ The file had 999 of 1000 words. The shortest `KINSCAPE_MUTATE` row gives 1014.
 - **B.** Cut about 14 words from other rows of the table.
 - **C.** Leave `npm run words` failing for the tech lead.
 
-**Answer: A** (@henetiriki)
+**Answer: A** (@henetiriki). After #1355 set the budget to 1040, the tech lead chose 1060: 1040 and the 15-word row.
 
 ## Alternatives considered
 
@@ -68,7 +68,7 @@ The file had 999 of 1000 words. The shortest `KINSCAPE_MUTATE` row gives 1014.
 | `eslint.config.mjs`                               | Changed       | `globalIgnores`: `.stryker-tmp/**`, `reports/mutation/**`; `KINSCAPE_MUTATE` in `TEST_ONLY_VARIABLES`; `stryker.config.mjs` in the test-code block |
 | `scripts/__tests__/page-env-rules-config.test.ts` | Changed       | `stryker.config.mjs` in the `it.each` list of files that can read a Test-only variable                                                             |
 | `docs/infrastructure.md`                          | Changed       | The `KINSCAPE_MUTATE` row, after `KINSCAPE_TEST_DATABASE_URL`, marked "Test-only"                                                                  |
-| `scripts/word-count.mts`                          | Changed       | The `docs/infrastructure.md` budget: 1050 ([D3](#decisions))                                                                                       |
+| `scripts/word-count.mts`                          | Changed       | The `docs/infrastructure.md` budget: 1060 ([D3](#decisions))                                                                                       |
 | `scripts/__tests__/word-count.test.ts`            | Changed       | The same budget                                                                                                                                    |
 | `.gitignore`                                      | Changed       | `/.stryker-tmp/` and `/reports/mutation/`                                                                                                          |
 | `.prettierignore`                                 | Changed       | `.stryker-tmp` and `reports/mutation`                                                                                                              |

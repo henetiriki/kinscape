@@ -21,7 +21,7 @@ body{margin:0}
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" action="{{action}}" account="{{account}}" zoom="{{zoom}}" panel="{{panel}}" dock="{{dock}}"></x-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["add-button","click-popup","click-chain","click-no-boundary","saved-toast","form-empty","form","form-errors","form-existing-place","form-saving","form-save-failed","form-no-people","edit","edit-moved","edit-loading","edit-load-failed"],"default":"add-button"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["add-button","click-chain","click-no-boundary","saved-toast","form-empty","form","form-errors","form-existing-place","form-saving","form-save-failed","form-no-people","edit","edit-moved","edit-loading","edit-load-failed"],"default":"add-button"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     const React = window.React;
@@ -34,7 +34,7 @@ class Component extends DCLogic {
     const noop = () => {};
     const variant = this.props.variant ?? 'add-button';
     // The click popup, and the looks that start from it or from the default board: no panel form.
-    const clickLook = variant === 'click-popup' || variant === 'click-chain' || variant === 'click-no-boundary';
+    const clickLook = variant === 'click-chain' || variant === 'click-no-boundary';
     const isForm = variant !== 'add-button' && variant !== 'saved-toast' && !clickLook;
     // The chain boards show the map on 1 January 1950. Every other variant keeps 14 June 1901.
     const day = variant === 'click-chain' || variant === 'click-no-boundary' || variant === 'saved-toast' ? 108842 : 91109;

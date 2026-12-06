@@ -2,7 +2,7 @@
 
 - **Spec:** #1379
 - **Requirement IDs:** [PIN-05](../docs/requirements.md#pin-05)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

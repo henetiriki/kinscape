@@ -106,6 +106,13 @@ const popup = (page: Page) =>
     }
   );
 
+/** The rows of the chain after the details load: one name or more, or the line that says no boundary is known. */
+const chainRows = (page: Page) =>
+  popup(page)
+    .getByRole('listitem')
+    .or(popup(page).getByText('No boundary known on this date'))
+    .first();
+
 // PIN-02: no request for the details before a click, then one for that Pin.
 test('a click on a Pin opens its popup, and asks for its details once', async ({
   page,
@@ -126,6 +133,9 @@ test('a click on a Pin opens its popup, and asks for its details once', async ({
   await page.mouse.click(pin.x, pin.y);
   await expect(popup(page).getByRole('heading', { level: 3 })).toBeVisible();
   await expect(popup(page).getByText('Address as recorded')).toBeVisible();
+  // PIN-05: the rows come with the details, so no bar stays where they are.
+  await expect(chainRows(page)).toBeVisible();
+  await expect(popup(page).getByTestId('loading-bar')).toHaveCount(0);
   await expect(
     popup(page).getByText(/^(From|Between|In|On|About)/)
   ).toBeVisible();
@@ -468,6 +478,13 @@ test.describe('on a phone', () => {
 
     await page.touchscreen.tap(pin.x, pin.y);
     await expect(popup(page).getByRole('heading', { level: 3 })).toBeVisible();
+    // PIN-05: the rows sit in the Map date sheet.
+    await expect(
+      page
+        .getByRole('region', { name: 'Map date' })
+        .getByRole('group', { name: 'Pin details' })
+    ).toBeVisible();
+    await expect(chainRows(page)).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Add a pin here' })
     ).toHaveCount(0);

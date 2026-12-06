@@ -19,8 +19,8 @@ type Point = { latitude: number; longitude: number };
 type State = 'failed' | 'loading' | PolityLookup;
 
 /**
- * The chain rows of a point on the Map date (MAP-07). `lookupSource` goes to `MapView`, which hands
- * over the `polities` data once it loads. `chainAt` gives the rows for a point: the `LoadingBar`
+ * The chain rows of a point on the Map date (MAP-07). `lookupSource` goes to `MapView`, which gives
+ * `onData` the `polities` data once it loads. `chainAt` gives the rows for a point: the `LoadingBar`
  * while the data loads, and no node if the load failed.
  */
 export const useChain = (mapDay: Day) => {

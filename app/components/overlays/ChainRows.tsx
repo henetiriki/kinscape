@@ -22,8 +22,9 @@ export const ChainRows = ({
 
   return (
     <ul className={styles.rows}>
-      {rows.map(({ name }) => (
-        <li key={name}>
+      {rows.map(({ name }, index) => (
+        // The rows are sorted, so an index is stable, and two Polities can share a name.
+        <li key={`${index}-${name}`}>
           <Text variant='title'>{name}</Text>
         </li>
       ))}

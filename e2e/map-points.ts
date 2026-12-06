@@ -4,6 +4,8 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
+import { JOHANNESBURG } from '@ks/lib/design/samples.mts';
+
 /** The click popup of a click on empty map. */
 export const clickPopup = (page: Page) =>
   page.getByRole('dialog', { name: 'Add a pin here' });
@@ -144,9 +146,10 @@ export const pinPoint = (page: Page, id: string) =>
  * the point holds when the call returns. The test data has no Pin within 24 px of it.
  */
 export const johannesburg = (page: Page) =>
-  page.evaluate(() => {
+  // The callback runs in the browser, so the point goes in as its argument.
+  page.evaluate(({ latitude, longitude }) => {
     const { kinscapeMap: map } = window as unknown as TestWindow;
-    const city: [number, number] = [28.0473, -26.2041];
+    const city: [number, number] = [longitude, latitude];
 
     map.jumpTo({ center: city, zoom: 10 });
 
@@ -154,7 +157,7 @@ export const johannesburg = (page: Page) =>
     const { x, y } = map.project(city);
 
     return { x: left + x, y: top + y };
-  });
+  }, JOHANNESBURG);
 
 /**
  * A point on the empty map, at least `away` px from `from`. The map canvas is the top element there,

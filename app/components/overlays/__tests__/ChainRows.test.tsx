@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 
@@ -10,6 +10,17 @@ it('shows one row for each name, in order', () => {
   expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(
     ['Transvaal', 'Gauteng']
   );
+});
+
+// MAP-07: `politiesAt` sorts by name and then by Polity id, so two rows can share a name.
+it('shows each of two rows that share a name, with no duplicate key', () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+  render(<ChainRows rows={[{ name: 'Alpha' }, { name: 'Alpha' }]} />);
+
+  expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  expect(error).not.toHaveBeenCalled();
+  error.mockRestore();
 });
 
 it('says that no boundary is known when the list is empty', () => {

@@ -174,7 +174,7 @@ export const Floating = ({
 
 /** The note of a phone sheet. `foot` pushes it to the end of the date sheet. */
 export const PhoneNote = ({ foot = false }: { foot?: boolean }) => (
-  <p className={foot ? `${styles.note} ${styles.foot}` : styles.note}>
+  <p className={styles.note} data-place={foot ? 'foot' : undefined}>
     Look-up only on a phone. Add people and pins on a tablet or computer.
   </p>
 );

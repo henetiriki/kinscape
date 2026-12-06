@@ -10,7 +10,7 @@ import styles from '@ks/features/map/components/PointDetails.module.css';
 
 /**
  * The details of a tap on empty map in the Map date sheet on a phone (NFR-05): the point, the chain
- * rows and the note. It has no "Add a pin here", because a phone only looks things up.
+ * rows and the note. It has no "Add a pin here", because a phone is for look-up only.
  */
 export const PointDetails = ({
   chain,

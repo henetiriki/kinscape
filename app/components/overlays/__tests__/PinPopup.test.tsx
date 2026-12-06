@@ -326,9 +326,9 @@ it('draws the phone note alone, at the foot on request', () => {
   const text =
     'Look-up only on a phone. Add people and pins on a tablet or computer.';
 
-  expect(screen.getByText(text).className).not.toContain('foot');
+  expect(screen.getByText(text).hasAttribute('data-place')).toBe(false);
 
   rerender(<PhoneNote foot />);
 
-  expect(screen.getByText(text).className).toContain('foot');
+  expect(screen.getByText(text).getAttribute('data-place')).toBe('foot');
 });

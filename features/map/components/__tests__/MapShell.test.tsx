@@ -11,7 +11,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Layer, MapHandle } from '@ks/features/map/types';
-import type { BoundaryData, Source } from '@ks/lib/domain/boundaries/types.ts';
+import type { Source } from '@ks/lib/domain/boundaries/types.ts';
 
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { polityCollection } from '@ks/lib/domain/map/features.mts';
@@ -45,6 +45,7 @@ vi.mock('@ks/features/map/components/MapView', async () => {
   };
 });
 
+import { squareLookup } from '@ks/features/map/__tests__/square-lookup';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
 import { MapShell } from '@ks/features/map/components/MapShell';
 import { PINS_LAYER_ID, pinsLayer } from '@ks/features/map/layers/pins';
@@ -72,44 +73,7 @@ const account = { email: 'a@example.test', initial: 'A', onSignOut };
 const lastProps = () => mapView.mock.calls.at(-1)?.[0];
 
 // A synthetic square around 28° E, 26° S that holds a Polity from 100 days before today until now and after.
-const LOOKUP: BoundaryData = {
-  boundaries: [
-    {
-      confidence: 'high',
-      contested: false,
-      file: 'f',
-      geometry: {
-        coordinates: [
-          [
-            [
-              [27, -27],
-              [29, -27],
-              [29, -25],
-              [27, -25],
-              [27, -27],
-            ],
-          ],
-        ],
-        type: 'MultiPolygon',
-      },
-      level: 'polity',
-      polity: 'a',
-      source: 's',
-      validFrom: asDay(dayOf(new Date()) - 100),
-      validTo: null,
-    },
-  ],
-  names: [
-    {
-      name: 'Alpha',
-      polity: 'a',
-      validFrom: asDay(dayOf(new Date()) - 100),
-      validTo: null,
-    },
-  ],
-  polities: [],
-  sources: [],
-};
+const LOOKUP = squareLookup(asDay(dayOf(new Date()) - 100), null);
 
 type Box = { bottom: number; left: number; right: number; top: number };
 
@@ -1116,6 +1080,7 @@ describe('the Pin popup', () => {
         tap();
         fireEvent.click(within(sheet()).getByRole('button', { name: 'Close' }));
         expect(within(sheet()).queryByText('Point on the map')).toBeNull();
+        expect(within(sheet()).queryByRole('separator')).toBeNull();
 
         act(() =>
           lastProps().onEmptyClick({ latitude: -26.5, longitude: 28.5 })
@@ -1141,6 +1106,12 @@ describe('the Pin popup', () => {
     it('leaves the sheet as it was with no Pin open', () => {
       renderPin({ pin: undefined });
       expect(screen.queryByTestId('popup-inline')).toBeNull();
+      // MAP-07: with no Pin and no point, the sheet shows the Map date only, with no rule under it.
+      expect(
+        within(screen.getByRole('region', { name: 'Map date' })).queryByRole(
+          'separator'
+        )
+      ).toBeNull();
       expect(
         screen
           .getByRole('button', { name: 'Expand the sheet' })

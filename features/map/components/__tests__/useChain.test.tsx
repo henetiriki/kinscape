@@ -1,46 +1,15 @@
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import type { BoundaryData } from '@ks/lib/domain/boundaries/types.ts';
-
+import { squareLookup } from '@ks/features/map/__tests__/square-lookup';
 import { useChain } from '@ks/features/map/components/useChain';
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
 import { polityCollection } from '@ks/lib/domain/map/features.mts';
 
-const SQUARE = [
-  [
-    [
-      [27, -27],
-      [29, -27],
-      [29, -25],
-      [27, -25],
-      [27, -27],
-    ],
-  ],
-];
 const INSIDE = { latitude: -26, longitude: 28 };
 const OUTSIDE = { latitude: -33, longitude: 18 };
 
-const DATA: BoundaryData = {
-  boundaries: [
-    {
-      confidence: 'high',
-      contested: false,
-      file: 'f',
-      geometry: { coordinates: SQUARE, type: 'MultiPolygon' },
-      level: 'polity',
-      polity: 'a',
-      source: 's',
-      validFrom: asDay(10),
-      validTo: asDay(100),
-    },
-  ],
-  names: [
-    { name: 'Alpha', polity: 'a', validFrom: asDay(10), validTo: asDay(100) },
-  ],
-  polities: [],
-  sources: [],
-};
+const DATA = squareLookup(asDay(10), asDay(100));
 
 const shown = (node: unknown) =>
   render(<>{node as never}</>).container.textContent;

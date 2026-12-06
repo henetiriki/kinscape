@@ -160,14 +160,15 @@ const detailsOf = (pin: PinProp | undefined, state: ShellState) => {
 
   const { tapped } = state;
 
+  // `undefined`, not `null`: `DateDock` draws its rule for any value but `undefined`.
+  if (!tapped) return undefined;
+
   return (
-    tapped && (
-      <PointDetails
-        chain={state.chain.chainAt(tapped)}
-        onClose={() => state.setTapped(null)}
-        point={tapped}
-      />
-    )
+    <PointDetails
+      chain={state.chain.chainAt(tapped)}
+      onClose={() => state.setTapped(null)}
+      point={tapped}
+    />
   );
 };
 

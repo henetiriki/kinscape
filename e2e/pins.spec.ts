@@ -509,7 +509,7 @@ test.describe('on a phone', () => {
     await expect(fanPins(page)).toHaveCount(0);
 
     // MAP-07: the tap on empty map set a point and expanded the sheet, and the credits line rose over
-    // the markers. The grabber collapses the sheet; the map then eases back, so wait for a marker to stay still.
+    // the markers. The grabber collapses the sheet; the map then moves to its old place, so wait for a marker to stay still.
     await page.getByRole('button', { name: 'Expand the sheet' }).click();
 
     let again = await pickPhoneMarker();

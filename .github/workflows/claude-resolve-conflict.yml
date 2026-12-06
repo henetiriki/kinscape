@@ -51,7 +51,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       !contains(github.event.pull_request.labels.*.name, 'hand-back') &&
       github.actor == github.repository_owner
-    uses: henetiriki/kinscape/.github/workflows/claude-run.yml@d8d1c7fb78b12257389fb2b2b3d51269e1456ed8
+    uses: henetiriki/kinscape/.github/workflows/claude-run.yml@cf4d62db8d104d2816a5dcf25e1cba7e24bf6339
     with:
       thread: ${{ github.event.pull_request.number }}
       # The runner's gate checks an open PR with the label, and the token can push a workflow change.

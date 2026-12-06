@@ -8,7 +8,7 @@ const ASSETS = 'project/assets/';
 const STEPS =
   'Run steps 3 to 5 of Changing the design system (`design/CANVAS.md`) in a local session.';
 
-/** Each file that the build and the canvas copy hold differently, by path. The publish fills in `assets/`, so it never counts. */
+/** Each file that the build and the canvas copy hold differently, by path. The publish writes `assets/`, so it never counts. */
 export const staleFiles = (
   build: Record<string, string>,
   copy: Record<string, string>

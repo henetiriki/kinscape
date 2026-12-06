@@ -291,7 +291,8 @@ jobs:
         id: gallery
         run: npm run design:gallery
       # Compares the design system build with its canvas copy. It runs after a failed card comparison
-      # too, so a stale copy shows with the card failure. It makes its own build, so it needs no earlier step.
+      # too, so a stale copy shows with the card failure. It makes its own build, so it does not use the
+      # output of the gallery step. It needs only the dependencies of `npm ci`.
       - name: Compare the canvas copy of the design system
         if: ${{ success() || steps.gallery.outcome == 'failure' }}
         run: npm run design-system && node scripts/canvas-copy-check.mts

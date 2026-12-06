@@ -34,6 +34,7 @@ On `main` (003fa82), `npm run design-system` and the canvas copy match. `diff -r
 | `scripts/__tests__/canvas-copy-check.test.ts` | New           | Cases below                                                                              |
 | `.github/workflows/ci.yml`                    | Changed       | Hand-back. `id: gallery` on the gallery step; the new step, with its `if:` and a comment |
 | `design/CANVAS.md`                            | Changed       | One item in **When**, the issue's wording                                                |
+| `scripts/types.ts`                            | Changed       | `CanvasStale`                                                                            |
 
 The test covers these cases:
 
@@ -78,3 +79,5 @@ No step changes a design system input. Steps 3 to 5 of Changing the design syste
 ## Deviations
 
 <!-- Add these during the build. One line each: what changed, why, the commit. -->
+
+- `scripts/types.ts` gets the `CanvasStale` type, because lint requires an exported type in that file (`d136e7f`).

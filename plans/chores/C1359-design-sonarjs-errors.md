@@ -2,7 +2,7 @@
 
 - **Spec:** #1359
 - **Requirement IDs:** None. This Chore changes lint tooling only.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

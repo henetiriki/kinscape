@@ -32,25 +32,30 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
-# Two runs would share the volumes, and two e2e runs would share Postgres and its port. A lock
-# that names a PID which is gone is a leftover of a run that was killed.
+# Two runs would share the volumes, and two e2e runs would share Postgres and its port. The lock is
+# a symlink to the PID of the launcher. One `ln -s` makes it and holds the PID, so no launcher reads
+# an empty PID. A lock that names a PID which is gone is a leftover of a run that was killed.
 LOCK="${TMPDIR:-/tmp}/ks-ci-container.lock"
+active="Another run of the launcher is active. Wait for it, or remove $LOCK."
 
-if ! mkdir "$LOCK" 2>/dev/null; then
-  if kill -0 "$(cat "$LOCK/pid" 2>/dev/null)" 2>/dev/null; then
-    echo "Another run of the launcher is active (PID $(cat "$LOCK/pid")). Wait for it, or remove $LOCK." >&2
+if ! ln -s "$$" "$LOCK" 2>/dev/null; then
+  holder="$(readlink "$LOCK" 2>/dev/null || true)"
+
+  if kill -0 "$holder" 2>/dev/null; then
+    echo "$active (PID $holder)" >&2
     exit 1
   fi
 
-  rm -rf "$LOCK"
-  mkdir "$LOCK"
+  rm -f "$LOCK"
+  ln -s "$$" "$LOCK" 2>/dev/null || {
+    echo "$active" >&2
+    exit 1
+  }
 fi
-
-echo "$$" >"$LOCK/pid"
 
 # The trap also runs after a failed start or a failed test.
 cleanup() {
-  rm -rf "$LOCK"
+  rm -f "$LOCK"
 
   if [[ "$script" == e2e ]]; then
     docker rm --force "$POSTGRES" >/dev/null 2>&1 || true

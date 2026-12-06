@@ -214,6 +214,16 @@ describe('scripts/ci-container-inside.sh', () => {
       expect(log).not.toContain('npm ci');
     });
 
+    it('stops with a message when the listing has no Node for the platform', () => {
+      const { log, status, stderr } = run('design:check', treeWith(), {
+        env: { SUMS: 'def456  node-v24.1.0-darwin-arm64.tar.gz' },
+      });
+
+      expect(status).toBe(1);
+      expect(stderr).toContain('no linux-x64 Node for 24');
+      expect(log).not.toContain('npm ci');
+    });
+
     it('keeps the Node in use when the checksum fails', () => {
       const dirs = treeWith({ installed: 'v24.0.0' });
       const { log, status } = run('design:check', dirs, {

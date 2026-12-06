@@ -25,7 +25,7 @@ Add one Bash launcher, `scripts/ci-container.sh <npm script> [args]`.
    - `CI=1`, so Playwright takes the CI limits of `scripts/playwright-failures.mts` and starts its own servers.
 9. In the container, run `scripts/ci-container-inside.sh <script> [args]`. It does these steps:
    1. Read the major version from `.nvmrc`. Read the newest version of that major from `SHASUMS256.txt` at `nodejs.org/dist/latest-v<major>.x/`. If the Node volume lacks it, download the tarball, check its SHA-256 and extract it to a temp folder. Then move the folder into place, point `current` at it and remove older versions. If nodejs.org is not reachable, use the installed Node.
-   2. Put `current/bin` first on `PATH`. Run `npm ci`. Do not run `npm run e2e:install`: the image has the browser at `/ms-playwright`, so `pinnedImage` of `lib/design/cards.mts` is true.
+   2. Put `current/bin` first on `PATH`. Run `npm ci`. Do not run `npm run e2e:install`: the image has the browser, so `pinnedImage` of `lib/design/cards.mts` is true.
    3. For `e2e`, run `npm run db:migrate` and `node scripts/seed-ci.mts`.
    4. Run `npm run <script> -- <args>`.
 10. For `e2e`, do these steps first:
@@ -34,7 +34,7 @@ Add one Bash launcher, `scripts/ci-container.sh <npm script> [args]`.
     3. Give the container `--network container:ks-ci-postgres` (D1) and mount `/tmp/ci-postgres` read-only at the same path.
     4. Give the container `E2E_SPLIT=1` and `KINSCAPE_MEMORY_SIGN_IN=1`.
 11. Exit with the status of the container.
-12. Before the first `docker run`, take the lock `${TMPDIR:-/tmp}/ks-ci-container.lock` with `mkdir` and write the PID of the launcher in it. Two runs would share the volumes and `ks-ci-postgres`. If a live launcher holds the lock, print that. Then exit 1. Take over the lock of a dead PID. One trap on `EXIT`, `INT` and `TERM` removes the lock.
+12. Before the first `docker run`, take the lock `${TMPDIR:-/tmp}/ks-ci-container.lock`: a symlink to the PID of the launcher. One `ln -s` makes it, so no launcher reads an empty PID. Two runs would share the volumes. If a live launcher holds the lock, print that. Then exit 1. Take over the lock of a dead PID. One trap on `EXIT`, `INT` and `TERM` removes the lock.
 
 The launcher is a reader of the existing pattern _CI images are Dockerfiles_, as `scripts/ci-postgres.sh` is. It adds no pattern row. `playwright-image.test.ts` gets a test that the launcher reads the `FROM` line.
 
@@ -116,7 +116,8 @@ The test copies the launcher, so it never runs the real `scripts/ci-postgres.sh`
 
 ## Risks
 
-- **Emulated build time.** Under amd64 emulation, a cold `next build` for `design:check` can pass the 180 s `webServer` timeout of `playwright.config.ts`. The `.next` volume keeps the build cache for later runs. Turn on "Use Rosetta for x86/amd64 emulation" in Docker Desktop.- **Pixels under emulation.** If `design:gallery` changes a card image on Apple Silicon, the build reports the file and the difference in `## Deviations`.
+- **Emulated build time.** Under amd64 emulation, a cold `next build` for `design:check` can pass the 180 s `webServer` timeout of `playwright.config.ts`. The `.next` volume keeps the build cache for later runs. Turn on "Use Rosetta for x86/amd64 emulation" in Docker Desktop.
+- **Pixels under emulation.** If `design:gallery` changes a card image on Apple Silicon, the build reports the file and the difference in `## Deviations`.
 - **A Linux host.** Files that the container writes in the repo belong to user 1001. Docker Desktop on macOS maps them to the host user. The launcher targets Docker Desktop.
 - **Port 5432.** `scripts/ci-postgres.sh` fails if the host already uses `127.0.0.1:5432`. The launcher prints its error.
 

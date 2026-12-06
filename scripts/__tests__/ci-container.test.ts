@@ -1,9 +1,10 @@
 import {
   copyFileSync,
-  existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -51,9 +52,20 @@ case "$*" in
   *ci-container-inside*) exit "\${RUN_STATUS:-0}" ;;
 esac`;
 
-// A lock that a launcher holds has the PID of that launcher. The vitest worker is alive, and the
-// PID of the dead one is above every PID that a system hands out.
+// A lock that a launcher holds is a symlink to the PID of that launcher. The vitest worker is
+// alive, and the PID of the dead one is above every PID that a system hands out.
 const DEAD_PID = '999999999';
+
+// A symlink to a PID is a dangling link, so `existsSync` would say it is gone.
+const held = (path: string) => {
+  try {
+    lstatSync(path);
+
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 const launch = (
   args: string,
@@ -69,10 +81,9 @@ const launch = (
   const dir = tree(envFiles);
 
   if (lock) {
-    mkdirSync(join(dir, LOCK));
-    writeFileSync(
-      join(dir, LOCK, 'pid'),
-      lock === 'live' ? String(process.pid) : DEAD_PID
+    symlinkSync(
+      lock === 'live' ? String(process.pid) : DEAD_PID,
+      join(dir, LOCK)
     );
   }
 
@@ -235,13 +246,14 @@ describe('scripts/ci-container.sh', () => {
       ['e2e', '0'],
       ['e2e', '1'],
     ])('is gone after %s with the container status %s', (script, status) => {
-      expect(existsSync(launch(script, { status }).lock)).toBe(false);
+      expect(held(launch(script, { status }).lock)).toBe(false);
     });
 
-    it('stays when a live launcher holds it', () => {
-      expect(existsSync(launch('design:check', { lock: 'live' }).lock)).toBe(
-        true
-      );
+    it('stays when a live launcher holds it, and the message names its PID', () => {
+      const { lock, stderr } = launch('design:check', { lock: 'live' });
+
+      expect(held(lock)).toBe(true);
+      expect(stderr).toContain(`PID ${process.pid}`);
     });
   });
 

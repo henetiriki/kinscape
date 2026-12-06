@@ -31,7 +31,11 @@ install_node() {
     return 1
   fi
 
-  line="$(grep -E " node-v[0-9.]+-linux-${node_arch}\.tar\.gz$" <<<"$sums")"
+  if ! line="$(grep -E " node-v[0-9.]+-linux-${node_arch}\.tar\.gz$" <<<"$sums")"; then
+    echo "SHASUMS256.txt has no linux-${node_arch} Node for ${major}." >&2
+    return 1
+  fi
+
   file="${line##* }"
   version="$(sed -E 's/^node-(v[0-9.]+)-.*/\1/' <<<"$file")"
 

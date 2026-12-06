@@ -59,3 +59,6 @@ The build runs `npx prettier --write docs/requirements.md` after the edits.
 - The parent Intent #1373. The Spec's D1 and D2 already change more than it proposes.
 
 ## Deviations
+
+- The _Jurisdiction lookup_ line starts with a lowercase "point-in-polygon", as the other tech lines do after a bold label.
+- `git grep PostGIS` still hits the _Storage_ line, which says "without PostGIS". The _Jurisdiction lookup_ line has no hit.

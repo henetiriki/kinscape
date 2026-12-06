@@ -47,7 +47,7 @@ describe('poolConfig', () => {
     );
   });
 
-  // The CI `test` job sets KINSCAPE_DATABASE_CA_FILE, so this test stubs it empty.
+  // The CI `test-shard` jobs set KINSCAPE_DATABASE_CA_FILE, so this test stubs it empty.
   it('reads the checked-in CA by default', () => {
     vi.stubEnv('KINSCAPE_DATABASE_CA_FILE', '');
 

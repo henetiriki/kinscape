@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 const root = process.cwd();
 const read = (file: string) => readFileSync(join(root, file), 'utf8');
 
-// The Claude runs only restore the Next.js build cache that ci.yml's e2e job saves on main. A run
-// finds it only if its key is the e2e job's restore-keys prefix and its path is the same.
+// The Claude runs only restore the Next.js build cache that ci.yml's e2e-shard job saves on main. A run
+// finds it only if its key is the e2e-shard job's restore-keys prefix and its path is the same.
 describe('the Next.js build cache', () => {
   const [path, prefix] =
     read('.github/workflows/ci.yml')

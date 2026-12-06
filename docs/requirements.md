@@ -140,7 +140,7 @@ The app saves a Pin dated before 1652-01-01, or a Pin with a Place outside the m
 
 - (M4) Given a Pin at Bloemfontein dated 1950, when the user saves it, then it shows "Orange Free State", then "Union of South Africa".
 
-- Given a Pin whose Place is in no Polity over its span, when a deploy adds a Boundary version that holds that Place in that span, then the Pin shows that Polity with no edit of the Pin.
+- Given a Pin in no Polity, when a deploy adds a Boundary version over its Place and span, then the unedited Pin shows that Polity.
 
 ## Exploring the family over time
 

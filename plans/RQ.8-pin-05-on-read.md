@@ -62,3 +62,4 @@ The build runs `npx prettier --write docs/requirements.md` after the edits.
 
 - The _Jurisdiction lookup_ line starts with a lowercase "point-in-polygon", as the other tech lines do after a bold label.
 - `git grep PostGIS` still hits the _Storage_ line, which says "without PostGIS". The _Jurisdiction lookup_ line has no hit.
+- The deploy check is shorter than the Spec text, to keep to 25 words: "Given a Pin in no Polity, when a deploy adds a Boundary version over its Place and span, then the unedited Pin shows that Polity."

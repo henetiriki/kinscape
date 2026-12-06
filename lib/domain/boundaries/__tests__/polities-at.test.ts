@@ -250,13 +250,17 @@ describe('politiesAt and politiesOver on fixtures', () => {
   it('sorts the rows in the en locale, whatever the locale of the browser', () => {
     const compare = vi.spyOn(String.prototype, 'localeCompare');
 
-    politiesAt(POINT, day(5), THREE_SHAPES);
+    // The spy sits on a global prototype, so a failed check must not leave it there.
+    try {
+      politiesAt(POINT, day(5), THREE_SHAPES);
 
-    expect(compare).toHaveBeenCalled();
-    expect(compare.mock.calls.every(([, locale]) => locale === 'en')).toBe(
-      true
-    );
-    compare.mockRestore();
+      expect(compare).toHaveBeenCalled();
+      expect(compare.mock.calls.every(([, locale]) => locale === 'en')).toBe(
+        true
+      );
+    } finally {
+      compare.mockRestore();
+    }
   });
 
   // MAP-07

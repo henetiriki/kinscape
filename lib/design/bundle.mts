@@ -201,6 +201,46 @@ type Gathering = {
   types: Map<string, Set<string>>;
 };
 
+// A repo import: queues the declaration file it names, unless that file is a control.
+const gatherLocal = (state: Gathering, file: string, specifier: string) => {
+  const target = stem(
+    specifier.startsWith('.')
+      ? resolve(dirname(file), specifier)
+      : resolve(state.root, specifier.slice(4))
+  );
+
+  if (!state.byStem.has(target)) {
+    throw new Error(`No declaration for ${specifier} imported by ${file}`);
+  }
+
+  if (!state.controlStems.includes(target)) state.queue.push(target);
+};
+
+// A package import: keeps its statement, or merges the names of an `import type { … }`.
+const gatherExternal = (
+  state: Gathering,
+  statement: string,
+  specifier: string
+) => {
+  const named = /^import type \{([^}]*)\}/.exec(statement);
+
+  if (named === null) {
+    state.external.add(statement.trim());
+
+    return;
+  }
+
+  const names = named[1]
+    .split(',')
+    .map(name => name.trim())
+    .filter(Boolean);
+
+  state.types.set(
+    specifier,
+    new Set([...(state.types.get(specifier) ?? []), ...names])
+  );
+};
+
 // Only a control's own value is on `window.KinScape`, so no other value is exported.
 const bodyOf = (
   state: Gathering,
@@ -208,8 +248,6 @@ const bodyOf = (
   text: string,
   own: string[] = []
 ): string => {
-  const { byStem, controlStems, external, queue, root, types } = state;
-
   for (const match of text.matchAll(IMPORT)) {
     const specifier = match[1];
 
@@ -218,33 +256,9 @@ const bodyOf = (
       specifier.startsWith('@ks/') ||
       specifier.startsWith('#ks/')
     ) {
-      const target = stem(
-        specifier.startsWith('.')
-          ? resolve(dirname(file), specifier)
-          : resolve(root, specifier.slice(4))
-      );
-
-      if (!byStem.has(target)) {
-        throw new Error(`No declaration for ${specifier} imported by ${file}`);
-      }
-
-      if (!controlStems.includes(target)) queue.push(target);
+      gatherLocal(state, file, specifier);
     } else {
-      const named = /^import type \{([^}]*)\}/.exec(match[0]);
-
-      if (named === null) {
-        external.add(match[0].trim());
-      } else {
-        const names = named[1]
-          .split(',')
-          .map(name => name.trim())
-          .filter(Boolean);
-
-        types.set(
-          specifier,
-          new Set([...(types.get(specifier) ?? []), ...names])
-        );
-      }
+      gatherExternal(state, match[0], specifier);
     }
   }
 

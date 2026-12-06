@@ -415,59 +415,61 @@ export const defineTemplateWalk = (): void => {
   const { bound, fill, fillAttributes, importProps } = (
     window as unknown as { kinscapeTemplate: TemplateHelpers }
   ).kinscapeTemplate;
+  // An `sc-for`: one filled copy of its content per item of its list.
+  const repeat = (element: Element, scope: Scope): void => {
+    const list = (bound(element, 'list', scope) || []) as unknown[];
+    const as = element.getAttribute('as') || 'item';
+    const fragment = document.createDocumentFragment();
+
+    list.forEach((item, index) => {
+      const wrap = document.createElement('div');
+
+      wrap.innerHTML = element.innerHTML;
+      walk(wrap, { ...scope, $index: index, [as]: item });
+      fragment.append(...wrap.childNodes);
+    });
+    element.replaceWith(fragment);
+  };
+  const walkElement = (element: Element, scope: Scope): void => {
+    const tag = element.tagName.toLowerCase();
+
+    if (tag === 'sc-for') {
+      repeat(element, scope);
+
+      return;
+    }
+
+    if (tag === 'sc-if') {
+      if (bound(element, 'value', scope)) {
+        walk(element, scope);
+        element.replaceWith(...element.childNodes);
+      } else {
+        element.remove();
+      }
+
+      return;
+    }
+
+    if (tag === 'x-import') {
+      (element as { props?: Scope } & Element).props = importProps(
+        element,
+        scope
+      );
+    } else {
+      fillAttributes(element, scope);
+    }
+
+    walk(element, scope);
+  };
   const walk = (node: Node, scope: Scope): void => {
     for (const child of Array.from(node.childNodes)) {
       if (child.nodeType === Node.TEXT_NODE) {
         if (child.nodeValue?.includes('{{')) {
           child.nodeValue = fill(child.nodeValue, scope);
         }
-
-        continue;
+      } else if (child instanceof Element) {
+        walkElement(child, scope);
       }
-
-      if (!(child instanceof Element)) {
-        continue;
-      }
-
-      const tag = child.tagName.toLowerCase();
-
-      if (tag === 'sc-for') {
-        const list = (bound(child, 'list', scope) || []) as unknown[];
-        const as = child.getAttribute('as') || 'item';
-        const fragment = document.createDocumentFragment();
-
-        list.forEach((item, index) => {
-          const wrap = document.createElement('div');
-
-          wrap.innerHTML = child.innerHTML;
-          walk(wrap, { ...scope, $index: index, [as]: item });
-          fragment.append(...wrap.childNodes);
-        });
-        child.replaceWith(fragment);
-        continue;
-      }
-
-      if (tag === 'sc-if') {
-        if (bound(child, 'value', scope)) {
-          walk(child, scope);
-          child.replaceWith(...child.childNodes);
-        } else {
-          child.remove();
-        }
-
-        continue;
-      }
-
-      if (tag === 'x-import') {
-        (child as { props?: Scope } & Element).props = importProps(
-          child,
-          scope
-        );
-      } else {
-        fillAttributes(child, scope);
-      }
-
-      walk(child, scope);
     }
   };
 
@@ -1226,23 +1228,27 @@ export const inlineStyles = (tokens: string[]): void => {
     window as unknown as { kinscapeRoot: RootHelpers }
   ).kinscapeRoot;
   const elements = Array.from(document.querySelectorAll<HTMLElement>('body *'));
+  // Writes the computed value of each property that `style` declares on `element`.
+  const inline = (element: HTMLElement, style: CSSStyleDeclaration): void => {
+    const computed = getComputedStyle(element);
+
+    for (const name of Array.from(style)) {
+      const value = written(tokens, computed, name);
+
+      if (value !== undefined) {
+        element.style.setProperty(name, value);
+      }
+    }
+  };
 
   for (const { selectorText, style } of styleRules(bundle.sheet.cssRules)) {
     // A selector with a pseudo-element belongs to `inlinePseudoStyles`.
     for (const { base } of selectors(selectorText).filter(
       ({ pseudo }) => pseudo === undefined
     )) {
-      for (const element of elements.filter(item => item.matches(base))) {
-        const computed = getComputedStyle(element);
-
-        for (const name of Array.from(style)) {
-          const value = written(tokens, computed, name);
-
-          if (value !== undefined) {
-            element.style.setProperty(name, value);
-          }
-        }
-      }
+      elements
+        .filter(item => item.matches(base))
+        .forEach(element => inline(element, style));
     }
   }
 

@@ -62,32 +62,46 @@ export const sweepProblems = (
   }
 
   for (const screen of screens) {
-    const name = String(screen.name);
-    const image = images[name];
+    problems.push(...screenProblems(screen, named, images, noEntry));
+  }
 
-    if (named.indexOf(name) !== named.lastIndexOf(name)) {
-      problems.push(`${name}: listed twice`);
-    }
+  return problems;
+};
 
-    if (noEntry.includes(name)) problems.push(`${name}: also in NO_ENTRY`);
+/** The problems of one screen entry of `sweepProblems`. */
+const screenProblems = (
+  screen: Record<string, unknown>,
+  named: string[],
+  images: Record<string, Size>,
+  noEntry: string[]
+): string[] => {
+  const name = String(screen.name);
+  const image = images[name];
+  const problems: string[] = [];
 
-    if (screen.ignore !== undefined) problems.push(`${name}: has ignore`);
+  if (named.indexOf(name) !== named.lastIndexOf(name)) {
+    problems.push(`${name}: listed twice`);
+  }
 
-    if (screen.mode !== 'blocking') problems.push(`${name}: is not blocking`);
+  if (noEntry.includes(name)) problems.push(`${name}: also in NO_ENTRY`);
 
-    if (image === undefined) {
-      problems.push(`${name}: no image in design/`);
-      continue;
-    }
+  if (screen.ignore !== undefined) problems.push(`${name}: has ignore`);
 
-    const { scale } = shotFor(name);
-    const want = { height: image.height / scale, width: image.width / scale };
+  if (screen.mode !== 'blocking') problems.push(`${name}: is not blocking`);
 
-    if (screen.width !== want.width || screen.height !== want.height) {
-      problems.push(
-        `${name}: sized ${String(screen.width)}x${String(screen.height)}, snapshot is ${want.width}x${want.height}`
-      );
-    }
+  if (image === undefined) {
+    problems.push(`${name}: no image in design/`);
+
+    return problems;
+  }
+
+  const { scale } = shotFor(name);
+  const want = { height: image.height / scale, width: image.width / scale };
+
+  if (screen.width !== want.width || screen.height !== want.height) {
+    problems.push(
+      `${name}: sized ${String(screen.width)}x${String(screen.height)}, snapshot is ${want.width}x${want.height}`
+    );
   }
 
   return problems;

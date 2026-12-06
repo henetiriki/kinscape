@@ -38,9 +38,6 @@
     }
   },
   "e2e/gallery-looks.spec.ts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    },
     "sonarjs/super-linear-regex": {
       "count": 1
     }
@@ -98,11 +95,6 @@
       "count": 1
     }
   },
-  "lib/design/bundle.mts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    }
-  },
   "lib/design/cards.mts": {
     "sonarjs/cognitive-complexity": {
       "count": 1
@@ -138,20 +130,12 @@
     }
   },
   "lib/design/sizes.mts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    },
     "sonarjs/super-linear-regex": {
       "count": 3
     }
   },
   "lib/design/step-rules.mts": {
     "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "lib/design/sweep.mts": {
-    "sonarjs/cognitive-complexity": {
       "count": 1
     }
   },
@@ -188,11 +172,6 @@
       "count": 1
     }
   },
-  "scripts/__tests__/pr-checks.test.ts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    }
-  },
   "scripts/__tests__/providers.test.ts": {
     "sonarjs/super-linear-regex": {
       "count": 1
@@ -208,15 +187,7 @@
       "count": 2
     }
   },
-  "scripts/agent-gate.mts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    }
-  },
   "scripts/design-export.mts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 2
-    },
     "sonarjs/regex-complexity": {
       "count": 3
     },
@@ -225,9 +196,6 @@
     }
   },
   "scripts/doc-links.mts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    },
     "sonarjs/super-linear-regex": {
       "count": 4
     }

@@ -158,6 +158,44 @@ const hitAreaMisses = async (
   return misses;
 };
 
+// Each side of a control under 44px tall or wide where a point 21px from the centre misses it, as
+// "<card>, <caption>, <kind> <w>x<h> <side>".
+const hitMisses = async (input: Locator, name: string): Promise<string[]> => {
+  // A radio is hidden: its label holds the hit area. So does the label box of a field.
+  const radio = (await input.getAttribute('type')) === 'radio';
+  const field = input.locator(
+    'xpath=ancestor::label[@data-testid="field-box"][1]'
+  );
+  const boxed = (await field.count()) > 0 ? field : input;
+  const control = radio ? input.locator('xpath=ancestor::label[1]') : boxed;
+  const box = (await control.boundingBox())!;
+  const [caption, kind] = await (radio ? control : input).evaluate(node => [
+    node.closest('figure')?.querySelector('figcaption')?.textContent ?? '',
+    `${node.tagName.toLowerCase()} ${node.getAttribute('type') ?? ''} ${
+      node.getAttribute('aria-label') ?? node.textContent?.trim() ?? ''
+    }`.trim(),
+  ]);
+  const where = `${name}, ${caption}, ${kind} ${Math.round(box.width)}x${Math.round(box.height)}`;
+  const points: [string, number, number][] = [];
+  const misses: string[] = [];
+
+  if (box.height < 44) {
+    points.push(['below', 0, 21], ['above', 0, -21]);
+  }
+
+  if (box.width < 44) {
+    points.push(['right', 21, 0], ['left', -21, 0]);
+  }
+
+  for (const [side, dx, dy] of points) {
+    if (!(await hitsControl(control, dx, dy))) {
+      misses.push(`${where} ${side}`);
+    }
+  }
+
+  return misses;
+};
+
 test('the tick shows on a checked checkbox and not on an unchecked one', async ({
   page,
 }) => {
@@ -327,43 +365,7 @@ test.describe('on a phone', () => {
       const count = await controls.count();
 
       for (let i = 0; i < count; i += 1) {
-        // A radio is hidden: its label holds the hit area. So does the label box of a field.
-        const input = controls.nth(i);
-        const radio = (await input.getAttribute('type')) === 'radio';
-        const field = input.locator(
-          'xpath=ancestor::label[@data-testid="field-box"][1]'
-        );
-        const boxed = (await field.count()) > 0 ? field : input;
-        const control = radio
-          ? input.locator('xpath=ancestor::label[1]')
-          : boxed;
-        const box = (await control.boundingBox())!;
-        const [caption, kind] = await (radio ? control : input).evaluate(
-          node => [
-            node.closest('figure')?.querySelector('figcaption')?.textContent ??
-              '',
-            `${node.tagName.toLowerCase()} ${node.getAttribute('type') ?? ''} ${
-              node.getAttribute('aria-label') ?? node.textContent?.trim() ?? ''
-            }`.trim(),
-          ]
-        );
-        const key = `${name}, ${caption}, ${kind}`;
-        const where = `${key} ${Math.round(box.width)}x${Math.round(box.height)}`;
-        const points: [string, number, number][] = [];
-
-        if (box.height < 44) {
-          points.push(['below', 0, 21], ['above', 0, -21]);
-        }
-
-        if (box.width < 44) {
-          points.push(['right', 21, 0], ['left', -21, 0]);
-        }
-
-        for (const [side, dx, dy] of points) {
-          if (!(await hitsControl(control, dx, dy))) {
-            failures.push(`${where} ${side}`);
-          }
-        }
+        failures.push(...(await hitMisses(controls.nth(i), name)));
       }
     }
 

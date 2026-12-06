@@ -617,6 +617,34 @@ const memberInitialiser = (
     : member?.name;
 };
 
+/** The delay literals of `owner.name`: the member of the object that `owner` holds, else `owner`. */
+const accessLiterals = (
+  node: ts.PropertyAccessExpression,
+  seen: ReadonlySet<string>
+): NumberLiteral[] => {
+  const owner = ts.isIdentifier(node.expression)
+    ? node.expression.text
+    : undefined;
+
+  if (owner !== undefined && seen.has(owner)) return [];
+
+  const object =
+    owner === undefined ? undefined : nearestInitialiser(node, owner);
+
+  if (object !== undefined && ts.isObjectLiteralExpression(object)) {
+    const member = memberInitialiser(object, node.name.text);
+    const next = new Set(seen).add(owner!);
+
+    if (!object.properties.every(isNamedMember)) {
+      return delayLiterals(object, next);
+    }
+
+    return member === undefined ? [] : delayLiterals(member, next);
+  }
+
+  return delayLiterals(node.expression, seen);
+};
+
 /** Each number literal that a timer delay holds, with the declarations of the names it reads. */
 const delayLiterals = (
   node: ts.Node,
@@ -626,30 +654,7 @@ const delayLiterals = (
 
   if (isMotionFactor(node)) return [];
 
-  if (ts.isPropertyAccessExpression(node)) {
-    const owner = ts.isIdentifier(node.expression)
-      ? node.expression.text
-      : undefined;
-    const object =
-      owner === undefined || seen.has(owner)
-        ? undefined
-        : nearestInitialiser(node, owner);
-
-    if (owner !== undefined && seen.has(owner)) return [];
-
-    if (object !== undefined && ts.isObjectLiteralExpression(object)) {
-      const member = memberInitialiser(object, node.name.text);
-      const next = new Set(seen).add(owner!);
-
-      if (!object.properties.every(isNamedMember)) {
-        return delayLiterals(object, next);
-      }
-
-      return member === undefined ? [] : delayLiterals(member, next);
-    }
-
-    return delayLiterals(node.expression, seen);
-  }
+  if (ts.isPropertyAccessExpression(node)) return accessLiterals(node, seen);
 
   if (ts.isIdentifier(node)) {
     const initialiser = seen.has(node.text)

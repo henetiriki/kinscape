@@ -165,7 +165,12 @@ export const checkDocLinks = (
     edges.set(file, linked);
   }
 
-  const cycles = cyclesOf(files, edges);
+  return [...errors, ...cycleErrors(cyclesOf(files, edges), allowlist)];
+};
+
+/** A cycle that no allowlist entry holds, and an allowlist entry that holds no cycle. */
+const cycleErrors = (cycles: string[][], allowlist: string[][]): string[] => {
+  const errors: string[] = [];
   const used = new Set<string[]>();
 
   for (const cycle of cycles) {

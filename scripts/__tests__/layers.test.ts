@@ -328,12 +328,6 @@ describe('layerBreak', () => {
       'may not import dev-only code',
     ],
     [
-      'app/ routes',
-      'app/page.tsx',
-      '@ks/app/screens/a',
-      'may not import dev-only code',
-    ],
-    [
       'lib/domain',
       'lib/domain/a.ts',
       '@ks/lib/design/check.mts',

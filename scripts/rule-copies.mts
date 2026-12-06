@@ -15,7 +15,7 @@ export const sentences = (text: string): string[] =>
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[*`]/g, '')
     .replace(/(^|[^\p{L}\p{N}_])_([^_\n]+)_(?![\p{L}\p{N}_])/gu, '$1$2')
-    .split(/\n|\|/)
+    .split(/[\n|]/)
     .flatMap(line =>
       line.replace(/^\s*(?:[-+]|\d+\.)\s+/, '').split(/(?<=[.!?])\s+/)
     )

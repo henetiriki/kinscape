@@ -31,7 +31,7 @@ describe('the npm cache path', () => {
 
       expect(
         text
-          .match(/^env:\n((?:  .*\n)+)/m)?.[1]
+          .match(/^env:\n((?: {2}.*\n)+)/m)?.[1]
           .match(/^ {2}npm_config_cache: (.+)$/m)?.[1],
         `${file} needs "env:\\n  npm_config_cache: ${PATH}" at workflow level, so host and container jobs share one cache entry`
       ).toBe(PATH);

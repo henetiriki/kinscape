@@ -1464,9 +1464,9 @@ test.describe('at 1440px', () => {
       const drawn = page.locator('svg[role="img"][aria-hidden="true"]');
 
       expect(await drawn.count(), file).toBeGreaterThan(0);
-      expect(
-        await page.locator('svg[role="img"]:not([aria-hidden])').count()
-      ).toBe(0);
+      await expect(
+        page.locator('svg[role="img"]:not([aria-hidden])')
+      ).toHaveCount(0);
       expect(await page.locator('body').ariaSnapshot(), file).not.toMatch(
         /^\s*- img/m
       );

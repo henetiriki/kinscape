@@ -9,7 +9,7 @@ const LOGIN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 type Answer = { id: string; text: string };
 
 const parseAnswer = (arg: string, login: string): Answer | undefined => {
-  const match = /^(D\d+)=(?:([A-Za-z])|other:\s*(\S.*))$/i.exec(arg);
+  const match = /^(D\d+)=(?:([a-z])|other:\s*(\S.*))$/i.exec(arg);
 
   if (!match) {
     return undefined;

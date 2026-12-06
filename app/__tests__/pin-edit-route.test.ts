@@ -19,7 +19,7 @@ import { GET } from '@ks/app/data/pins/[id]/edit/route';
 
 // PIN-02, NFR-03, NFR-10. Data is synthetic.
 const ask = (id: string) =>
-  GET(new Request('http://x'), { params: Promise.resolve({ id }) });
+  GET(new Request('https://x'), { params: Promise.resolve({ id }) });
 
 const setup = () => setupRoute(adapters, jar);
 

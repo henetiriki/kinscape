@@ -74,10 +74,12 @@ const PLACE_2 = '01900000-0000-7000-a000-0000000000c2' as PlaceId;
 const PLACE_3 = '01900000-0000-7000-a000-0000000000c3' as PlaceId;
 const PLACE_4 = '01900000-0000-7000-a000-0000000000c4' as PlaceId;
 
+const LATITUDE = -33.9;
+
 /** A synthetic Place as a client's text parses: the schema fills what `fields` omits. */
 const placeOf = (id: string, fields: Record<string, unknown>): PlaceInput =>
   placeInputSchema.parse({
-    latitude: -33.9,
+    latitude: LATITUDE,
     longitude: 18.4,
     ...fields,
     id,
@@ -274,13 +276,13 @@ export const runTreeStoreContract = (
             accountId: MALFORMED_ACCOUNT,
             treeId: added.value.treeId,
           })
-        ).toBe(undefined);
+        ).toBeUndefined();
         expect(
           await store.findTree({
             accountId: added.value.accountId,
             treeId: MALFORMED_TREE,
           })
-        ).toBe(undefined);
+        ).toBeUndefined();
       });
     });
 
@@ -1160,7 +1162,9 @@ export const runTreeStoreContract = (
             })
           ).toEqual(NOT_FOUND);
           expect(await store.listPlaces(a)).toHaveLength(1);
-          expect((await store.listPlaces(a))[0].latitude).toBe(-33.9);
+          expect((await store.listPlaces(a))[0]).toMatchObject({
+            latitude: LATITUDE,
+          });
         });
       });
 
@@ -1175,7 +1179,9 @@ export const runTreeStoreContract = (
             place: placeOf(PLACE_1, { latitude: 10 }),
           });
 
-          expect((await store.listPlaces(a))[0].latitude).toBe(-33.9);
+          expect((await store.listPlaces(a))[0]).toMatchObject({
+            latitude: LATITUDE,
+          });
           expect((await store.listPlaces(b))[0].latitude).toBe(10);
         });
       });
@@ -1358,7 +1364,9 @@ export const runTreeStoreContract = (
             }
           }
 
-          expect((await store.listPlaces(a))[0].latitude).toBe(-33.9);
+          expect((await store.listPlaces(a))[0]).toMatchObject({
+            latitude: LATITUDE,
+          });
         });
       });
     });
@@ -1478,9 +1486,9 @@ export const runTreeStoreContract = (
               place: placeOf(PLACE_4, {}),
             })
           ).toEqual(NOT_FOUND);
-          expect(await store.findPlace({ ...a, placeId: PLACE_4 })).toBe(
-            undefined
-          );
+          expect(
+            await store.findPlace({ ...a, placeId: PLACE_4 })
+          ).toBeUndefined();
           expect(await store.listPlaces(a)).toHaveLength(2);
           expect(await store.findPin({ ...a, pinId: PIN_1 })).toBeUndefined();
         });
@@ -2414,9 +2422,9 @@ export const runTreeStoreContract = (
             expect(created).toEqual({ ok: true, value: expected });
             expect(await relationships.get(input.id)).toEqual(expected);
             expect(await relationships.list()).toEqual([expected]);
-            expect(await relationships.get(REL_2 as RelationshipId)).toBe(
-              undefined
-            );
+            expect(
+              await relationships.get(REL_2 as RelationshipId)
+            ).toBeUndefined();
           });
         });
 
@@ -2662,8 +2670,8 @@ export const runTreeStoreContract = (
             });
             expect(await a2.pins.get(PIN_1)).toEqual({ ...pin, version: 1 });
             expect(await a2.places.list()).toEqual([{ ...place, version: 1 }]);
-            expect(await a2.places.get(PLACE_2)).toBe(undefined);
-            expect(await a2.pins.get(PIN_2)).toBe(undefined);
+            expect(await a2.places.get(PLACE_2)).toBeUndefined();
+            expect(await a2.pins.get(PIN_2)).toBeUndefined();
           });
         });
 
@@ -2680,7 +2688,7 @@ export const runTreeStoreContract = (
               ...place,
               version: 1,
             });
-            expect((await a2.pins.listOn(toDay('1850-06-01'))).length).toBe(1);
+            expect(await a2.pins.listOn(toDay('1850-06-01'))).toHaveLength(1);
           });
         });
 
@@ -2720,8 +2728,8 @@ export const runTreeStoreContract = (
               ...place,
               version: 1,
             });
-            expect((await a2.pins.listOn(toDay('1842-06-01'))).length).toBe(1);
-            expect((await a2.pins.listOn(toDay('1850-06-01'))).length).toBe(0);
+            expect(await a2.pins.listOn(toDay('1842-06-01'))).toHaveLength(1);
+            expect(await a2.pins.listOn(toDay('1850-06-01'))).toHaveLength(0);
           });
         });
 

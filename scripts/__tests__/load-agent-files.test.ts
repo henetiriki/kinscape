@@ -54,6 +54,14 @@ const jobsOf = (file: string) =>
 // A job that calls the shared runner, claude-run.yml.
 const callsRunner = (job: WorkflowJob) =>
   job.uses?.includes('/claude-run.yml@') ?? false;
+// A text without its line breaks, so the run-name's copy of a condition and the job's compare equal.
+const flat = (text = '') => text.replace(/\s+/g, ' ').trim();
+// What a run-name asks before it picks the title.
+const runNameCondition = (runName: string) => {
+  const [before] = flat(runName).split(' && format(');
+
+  return before.replace(/^\$\{\{ /, '');
+};
 
 // The review loads these files from main besides .github/agent/ (plans/chores/C588-review-config-from-main.md):
 // - The files that CLAUDE.md imports. Claude reads them from the checkout, so the action copies
@@ -2276,14 +2284,7 @@ describe('the fix-review workflow', () => {
       'run-name': string;
     };
   const jobs = () => workflow().jobs;
-  // The condition without its line breaks, so the run-name's copy and the job's compare equal.
-  const flat = (text = '') => text.replace(/\s+/g, ' ').trim();
-  // What the run-name asks before it picks the title.
-  const condition = () => {
-    const [before] = flat(workflow()['run-name']).split(' && format(');
-
-    return before.replace(/^\$\{\{ /, '');
-  };
+  const condition = () => runNameCondition(workflow()['run-name']);
 
   it('starts when a label is added to a pull request, and on nothing else', () => {
     expect(workflow().on).toEqual({ pull_request: { types: ['labeled'] } });
@@ -2574,12 +2575,7 @@ describe('the resolve-conflict workflow', () => {
       'run-name': string;
     };
   const jobs = () => workflow().jobs;
-  const flat = (text = '') => text.replace(/\s+/g, ' ').trim();
-  const condition = () => {
-    const [before] = flat(workflow()['run-name']).split(' && format(');
-
-    return before.replace(/^\$\{\{ /, '');
-  };
+  const condition = () => runNameCondition(workflow()['run-name']);
 
   // `pull_request` never runs on a PR with a merge conflict.
   it('starts when a label is added to a pull request, even a conflicted one, and on nothing else', () => {

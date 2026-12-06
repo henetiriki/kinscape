@@ -84,8 +84,7 @@ const DEV = 'status: ready-for-dev';
 const BLOCKED = 'status: blocked';
 const PLAN =
   /^plans\/(?:(?:bugs|chores)\/)?(?!BUILD|README|TEMPLATE)[\w.-]+\.md$/;
-const ANSWER =
-  /^[\s>*-]*D(\d+)\s*[:=]\s*(?:([A-Za-z])\b|other\b[\s,:]*(\S.*))/i;
+const ANSWER = /^[\s>*-]*D(\d+)\s*[:=]\s*(?:([a-z])\b|other\b[\s,:]*(\S.*))/i;
 
 const json = <T,>(gh: Gh, args: string[], input?: string): T =>
   JSON.parse(gh(args, input));

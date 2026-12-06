@@ -820,11 +820,27 @@ describe('mountImports', () => {
     await expect(mountImports()).rejects.toThrow('React 18 is not loaded');
   });
 
-  it('rejects a component the page does not define', async () => {
+  it.each([
+    [
+      'a component the page does not define',
+      '<x-import component-from-global-scope="Nope.Deep"></x-import>',
+      'No component Nope.Deep',
+    ],
+    [
+      'a comment inside an <x-import>',
+      '<x-import component-from-global-scope="KinScape.Button"><!-- c --></x-import>',
+      'Unsupported <#comment> inside <x-import>',
+    ],
+    [
+      'an <svg> inside an <x-import>',
+      '<x-import component-from-global-scope="KinScape.Button"><svg></svg></x-import>',
+      'Unsupported <svg> inside <x-import>',
+    ],
+  ])('rejects %s', async (_, markup, message) => {
     install();
-    board('<x-import component-from-global-scope="Nope.Deep"></x-import>');
+    board(markup);
 
-    await expect(mountImports()).rejects.toThrow('No component Nope.Deep');
+    await expect(mountImports()).rejects.toThrow(message);
   });
 
   it('renders HTML markup inside an <x-import>, with class, for and style as React props', async () => {
@@ -877,28 +893,6 @@ describe('mountImports', () => {
 
     expect(document.querySelector('ul')?.innerHTML).toBe(
       '<p><span>Born</span> <strong>1820</strong><em>x</em></p>'
-    );
-  });
-
-  it('rejects a comment inside an <x-import>', async () => {
-    install();
-    board(
-      '<x-import component-from-global-scope="KinScape.Button"><!-- c --></x-import>'
-    );
-
-    await expect(mountImports()).rejects.toThrow(
-      'Unsupported <#comment> inside <x-import>'
-    );
-  });
-
-  it('rejects an <svg> inside an <x-import>', async () => {
-    install();
-    board(
-      '<x-import component-from-global-scope="KinScape.Button"><svg></svg></x-import>'
-    );
-
-    await expect(mountImports()).rejects.toThrow(
-      'Unsupported <svg> inside <x-import>'
     );
   });
 });
@@ -1521,12 +1515,28 @@ describe('pageHtml', () => {
     );
   });
 
-  it('keeps a board element that has a data-root attribute', () => {
+  it.each([
+    [
+      'keeps a board element that has a data-root attribute',
+      '<p data-root="">A</p>',
+      '<p data-root="">A</p>',
+    ],
+    [
+      'unwraps <x-import>, keeping a box for the one that places its slot',
+      '<x-import component-from-global-scope="K.B"><b>A</b></x-import><x-import style="width: 5px"><i>B</i></x-import>',
+      '<b>A</b><div style="width: 5px;"><i>B</i></div>',
+    ],
+    [
+      'sets each http and https link to # and keeps the others',
+      '<a href="https://example.com/a">A</a><a href="http://example.com/b">B</a><a href="#a">C</a><a href="/people">D</a><a>E</a>',
+      '<a href="#">A</a><a href="#">B</a><a href="#a">C</a><a href="/people">D</a><a>E</a>',
+    ],
+  ])('%s', (_, board, body) => {
     document.head.innerHTML = '<title>T</title>';
-    document.body.innerHTML = '<x-dc><p data-root="">A</p></x-dc>';
+    document.body.innerHTML = `<x-dc>${board}</x-dc>`;
 
     expect(pageHtml()).toBe(
-      '<!doctype html>\n<html><head><title>T</title><link rel="stylesheet" href="fonts.css"></head><body><p data-root="">A</p></body></html>\n'
+      `<!doctype html>\n<html><head><title>T</title><link rel="stylesheet" href="fonts.css"></head><body>${body}</body></html>\n`
     );
   });
 
@@ -1554,16 +1564,6 @@ describe('pageHtml', () => {
     expect(pageHtml).toThrow('--gap has no value on :root');
   });
 
-  it('unwraps <x-import>, keeping a box for the one that places its slot', () => {
-    document.head.innerHTML = '<title>T</title>';
-    document.body.innerHTML =
-      '<x-dc><x-import component-from-global-scope="K.B"><b>A</b></x-import><x-import style="width: 5px"><i>B</i></x-import></x-dc>';
-
-    expect(pageHtml()).toBe(
-      '<!doctype html>\n<html><head><title>T</title><link rel="stylesheet" href="fonts.css"></head><body><b>A</b><div style="width: 5px;"><i>B</i></div></body></html>\n'
-    );
-  });
-
   it('strips scripts and links, unwraps x-dc, resolves calc() and loads fonts.css', () => {
     document.head.innerHTML =
       '<title>T</title><link rel="stylesheet" href="x.css"><script>1</script>';
@@ -1575,16 +1575,6 @@ describe('pageHtml', () => {
 
     expect(pageHtml()).toBe(
       '<!doctype html>\n<html><head><title>T</title><link rel="stylesheet" href="fonts.css"></head><body><p style="width: 30px;">A</p><i style="color: red">B</i></body></html>\n'
-    );
-  });
-
-  it('sets each http and https link to # and keeps the others', () => {
-    document.head.innerHTML = '<title>T</title>';
-    document.body.innerHTML =
-      '<x-dc><a href="https://example.com/a">A</a><a href="http://example.com/b">B</a><a href="#a">C</a><a href="/people">D</a><a>E</a></x-dc>';
-
-    expect(pageHtml()).toBe(
-      '<!doctype html>\n<html><head><title>T</title><link rel="stylesheet" href="fonts.css"></head><body><a href="#">A</a><a href="#">B</a><a href="#a">C</a><a href="/people">D</a><a>E</a></body></html>\n'
     );
   });
 

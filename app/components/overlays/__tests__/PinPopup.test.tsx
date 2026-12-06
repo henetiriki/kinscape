@@ -65,7 +65,7 @@ it('shows the event type and both date lines with bars in place of the name and 
     'FROM 1890 TO 1905'
   );
   expect(screen.queryByRole('heading')).toBeNull();
-  expect(screen.getAllByTestId('loading-bar').length).toBe(2);
+  expect(screen.getAllByTestId('loading-bar')).toHaveLength(2);
 });
 
 it('marks each form busy while loading, and no form busy otherwise', () => {

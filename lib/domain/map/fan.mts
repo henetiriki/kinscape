@@ -12,13 +12,15 @@ const STEP = 48;
  */
 export const fanRings = (count: number): FanRing[] => {
   const rings: FanRing[] = [];
+  const radiusOf = (ring: number) => FIRST.radius + ring * STEP;
+  const holdsOf = (ring: number) =>
+    Math.floor((FIRST.count * radiusOf(ring)) / FIRST.radius);
 
-  for (let left = count, ring = 0; left > 0; ring += 1) {
-    const radius = FIRST.radius + ring * STEP;
-    const holds = Math.floor((FIRST.count * radius) / FIRST.radius);
-
-    rings.push({ count: Math.min(holds, left), radius });
-    left -= holds;
+  for (let left = count, ring = 0; left > 0; left -= holdsOf(ring), ring += 1) {
+    rings.push({
+      count: Math.min(holdsOf(ring), left),
+      radius: radiusOf(ring),
+    });
   }
 
   return rings;

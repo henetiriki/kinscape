@@ -17,16 +17,6 @@
       "count": 1
     }
   },
-  "app/__tests__/pin-details-route.test.ts": {
-    "sonarjs/no-clear-text-protocols": {
-      "count": 1
-    }
-  },
-  "app/__tests__/pin-edit-route.test.ts": {
-    "sonarjs/no-clear-text-protocols": {
-      "count": 1
-    }
-  },
   "app/__tests__/sign-in.test.tsx": {
     "sonarjs/assertions-in-tests": {
       "count": 1
@@ -67,11 +57,6 @@
       "count": 2
     }
   },
-  "app/components/foundation/__tests__/link.test.tsx": {
-    "sonarjs/prefer-specific-assertions": {
-      "count": 1
-    }
-  },
   "app/components/overlays/Popup.tsx": {
     "sonarjs/no-nested-template-literals": {
       "count": 1
@@ -85,18 +70,10 @@
   "app/components/overlays/__tests__/PinPopup.test.tsx": {
     "sonarjs/assertions-in-tests": {
       "count": 2
-    },
-    "sonarjs/prefer-specific-assertions": {
-      "count": 1
     }
   },
   "app/components/overlays/__tests__/Popup.test.tsx": {
     "sonarjs/assertions-in-tests": {
-      "count": 1
-    }
-  },
-  "app/layout.tsx": {
-    "sonarjs/void-use": {
       "count": 1
     }
   },
@@ -150,9 +127,6 @@
     "sonarjs/no-nested-conditional": {
       "count": 1
     },
-    "sonarjs/prefer-specific-assertions": {
-      "count": 1
-    },
     "sonarjs/super-linear-regex": {
       "count": 1
     }
@@ -184,11 +158,6 @@
   },
   "features/map/components/__tests__/MapShell.test.tsx": {
     "sonarjs/assertions-in-tests": {
-      "count": 1
-    }
-  },
-  "features/map/types.ts": {
-    "sonarjs/redundant-type-aliases": {
       "count": 1
     }
   },
@@ -265,20 +234,12 @@
       "count": 1
     }
   },
-  "lib/design/__tests__/notes.test.ts": {
-    "sonarjs/no-nested-assignment": {
-      "count": 2
-    }
-  },
   "lib/design/__tests__/react-18-cases.tsx": {
     "sonarjs/no-nested-conditional": {
       "count": 2
     }
   },
   "lib/design/__tests__/system.test.ts": {
-    "sonarjs/prefer-specific-assertions": {
-      "count": 1
-    },
     "sonarjs/super-linear-regex": {
       "count": 2
     }
@@ -305,11 +266,6 @@
     },
     "sonarjs/no-nested-template-literals": {
       "count": 2
-    }
-  },
-  "lib/design/check.mts": {
-    "sonarjs/no-inverted-boolean-check": {
-      "count": 1
     }
   },
   "lib/design/exceptions.mts": {
@@ -365,11 +321,6 @@
       "count": 1
     }
   },
-  "lib/design/style-dictionary.mts": {
-    "sonarjs/no-nested-assignment": {
-      "count": 1
-    }
-  },
   "lib/design/sweep.mts": {
     "sonarjs/cognitive-complexity": {
       "count": 1
@@ -380,33 +331,13 @@
       "count": 1
     }
   },
-  "lib/domain/auth/return-to.mts": {
-    "sonarjs/no-clear-text-protocols": {
-      "count": 1
-    }
-  },
   "lib/domain/forms/__tests__/field-errors.test.ts": {
     "sonarjs/no-nested-conditional": {
       "count": 1
     }
   },
-  "lib/domain/ids/__tests__/brands.test.ts": {
-    "sonarjs/no-trivial-assertions": {
-      "count": 1
-    }
-  },
   "lib/domain/map/date-input.mts": {
     "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
-  "lib/domain/map/fan.mts": {
-    "sonarjs/misplaced-loop-counter": {
-      "count": 1
-    }
-  },
-  "lib/domain/persons/__tests__/schemas.test.ts": {
-    "sonarjs/prefer-specific-assertions": {
       "count": 1
     }
   },
@@ -434,9 +365,6 @@
     "sonarjs/no-nested-conditional": {
       "count": 5
     },
-    "sonarjs/parameterized-tests": {
-      "count": 2
-    },
     "sonarjs/super-linear-regex": {
       "count": 1
     }
@@ -449,30 +377,14 @@
       "count": 1
     }
   },
-  "scripts/__tests__/expression.ts": {
-    "sonarjs/code-eval": {
-      "count": 1
-    }
-  },
   "scripts/__tests__/layers.test.ts": {
     "sonarjs/assertions-in-tests": {
-      "count": 1
-    },
-    "sonarjs/no-duplicate-parameterized-test-case": {
       "count": 1
     }
   },
   "scripts/__tests__/load-agent-files.test.ts": {
-    "sonarjs/no-identical-functions": {
-      "count": 1
-    },
     "sonarjs/super-linear-regex": {
       "count": 12
-    }
-  },
-  "scripts/__tests__/npm-cache-path.test.ts": {
-    "sonarjs/no-regex-spaces": {
-      "count": 1
     }
   },
   "scripts/__tests__/plan-new.test.ts": {
@@ -513,26 +425,13 @@
       "count": 2
     }
   },
-  "scripts/agent-approve.mts": {
-    "sonarjs/duplicates-in-character-class": {
-      "count": 1
-    }
-  },
   "scripts/agent-gate.mts": {
     "sonarjs/cognitive-complexity": {
       "count": 1
     }
   },
   "scripts/approve-plan.mts": {
-    "sonarjs/duplicates-in-character-class": {
-      "count": 1
-    },
     "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
-  "scripts/check-production.mts": {
-    "sonarjs/no-clear-text-protocols": {
       "count": 1
     }
   },
@@ -592,9 +491,6 @@
     }
   },
   "scripts/rule-copies.mts": {
-    "sonarjs/single-character-alternation": {
-      "count": 1
-    },
     "sonarjs/super-linear-regex": {
       "count": 2
     }
@@ -611,24 +507,6 @@
   },
   "scripts/workflows-diagram.mts": {
     "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
-  "server/auth/__tests__/current-cache.test.ts": {
-    "sonarjs/no-nested-assignment": {
-      "count": 1
-    }
-  },
-  "server/trees/__tests__/contract.ts": {
-    "sonarjs/no-floating-point-equality": {
-      "count": 3
-    },
-    "sonarjs/prefer-specific-assertions": {
-      "count": 9
-    }
-  },
-  "server/trees/__tests__/memory-store.test.ts": {
-    "sonarjs/prefer-specific-assertions": {
       "count": 1
     }
   },

@@ -21,7 +21,7 @@ const CHECKS: {
     ok: response =>
       response.status >= 300 &&
       response.status < 400 &&
-      new URL(response.headers.get('location') ?? '', 'http://x').pathname ===
+      new URL(response.headers.get('location') ?? '', 'https://x').pathname ===
         '/sign-in',
     path: '/',
   },

@@ -129,9 +129,9 @@ describe('memoryStore seed', () => {
         { ...PERSON, version: 1 },
       ]);
       expect(relsBefore).toEqual([{ ...REL, version: 1 }]);
-      expect(await store.addPerson({ ...scope, person: NEW_PERSON })).toBe(
-        undefined
-      );
+      expect(
+        await store.addPerson({ ...scope, person: NEW_PERSON })
+      ).toBeUndefined();
       expect(
         await store.updatePerson({
           ...scope,

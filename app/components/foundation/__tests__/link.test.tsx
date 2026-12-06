@@ -64,7 +64,7 @@ it('keeps a Button without an href a button, with a provider', () => {
     </LinkContext.Provider>
   );
 
-  expect(screen.getByRole('button', { name: 'Save' }).dataset.via).toBe(
-    undefined
-  );
+  expect(
+    screen.getByRole('button', { name: 'Save' }).dataset.via
+  ).toBeUndefined();
 });

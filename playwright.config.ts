@@ -32,14 +32,14 @@ const failures = failureArtifacts(process.env);
 // Where e2e/auth.setup.ts saves the signed-in session.
 const signedIn = authStateFor();
 
-// The CI `design` job runs the design project. So the CI `e2e` job sets this to drop that project,
+// The CI `design` job runs the design project. So the CI `e2e-shard` and `e2e-perf` jobs set this to drop that project,
 // and `perf` waits only for `chromium` and `fixture`. Every other run keeps all projects.
 // The memory sign-in has no fixture Accounts, so the design project needs the memory adapters.
 const memorySignIn = process.env.KINSCAPE_MEMORY_SIGN_IN === '1';
 const split = process.env.E2E_SPLIT === '1';
 const noDesign = split || memorySignIn;
 
-// The specs that need the Pins of scripts/seed-ci.mts. Only the Postgres of the CI `e2e` job has
+// The specs that need the Pins of scripts/seed-ci.mts. Only the Postgres of the CI `e2e-shard` and `e2e-perf` jobs has
 // them: the memory adapters hold none.
 const seededOnly = memorySignIn ? [] : ['pins.spec.ts'];
 
@@ -48,7 +48,7 @@ const fixtureURL = 'http://localhost:3002';
 
 // How the servers on ports 3000 and 3001 sign in and store data. By default they use the memory
 // adapters, which need no database.
-// With KINSCAPE_MEMORY_SIGN_IN=1 (the CI e2e job), the memory sign-in over the Postgres that
+// With KINSCAPE_MEMORY_SIGN_IN=1 (the CI e2e-shard and e2e-perf jobs), the memory sign-in over the Postgres that
 // KINSCAPE_DATABASE_URL names. The empty KINSCAPE_MEMORY_ADAPTERS overrides a value in the shell.
 const adapters: Record<string, string> = memorySignIn
   ? { KINSCAPE_MEMORY_ADAPTERS: '', KINSCAPE_MEMORY_SIGN_IN: '1' }
@@ -171,7 +171,7 @@ export default defineConfig({
       url: 'http://localhost:3001/sign-in',
     },
     // The same build with the memory adapters and no screens, for the `fixture` project.
-    // The empty values override the CI `e2e` job, which sets KINSCAPE_MEMORY_SIGN_IN=1.
+    // The empty values override the CI `e2e-shard` and `e2e-perf` jobs, which set KINSCAPE_MEMORY_SIGN_IN=1.
     // Locally, if a server runs on :3000, Playwright skips the build. Run `npm run build` first.
     {
       command: 'npm run start -- -p 3002',

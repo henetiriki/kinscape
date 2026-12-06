@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Runs a design command or the e2e tests in the CI Playwright image on a local machine.
 #
-# Usage: scripts/ci-container.sh design:export|design:shots|design:gallery|design:check|e2e [args]
+# Usage: scripts/ci-container.sh [--wait] design:export|design:shots|design:gallery|design:check|e2e [args]
 #   Each extra argument goes to the npm script after `--`: design:gallery --update-snapshots.
+#   One run at a time: a second run stops with a message. With --wait it waits for the first to end.
 #   A design command runs on linux/amd64, as the CI runner does. e2e runs on the platform of the host.
 #   e2e starts the Postgres of scripts/ci-postgres.sh and removes it when the launcher ends.
 #
@@ -16,12 +17,19 @@ WORK=/__w/kinscape/kinscape
 POSTGRES=ks-ci-postgres
 CERTS=/tmp/ci-postgres
 
+wait=0
+
+if [[ "${1:-}" == --wait ]]; then
+  wait=1
+  shift
+fi
+
 script="${1:-}"
 
 case "$script" in
   design:export | design:shots | design:gallery | design:check | e2e) shift ;;
   *)
-    echo "Usage: $0 design:export|design:shots|design:gallery|design:check|e2e [args]" >&2
+    echo "Usage: $0 [--wait] design:export|design:shots|design:gallery|design:check|e2e [args]" >&2
     exit 1
     ;;
 esac
@@ -36,22 +44,71 @@ fi
 # a symlink to the PID of the launcher. One `ln -s` makes it and holds the PID, so no launcher reads
 # an empty PID. A lock that names a PID which is gone is a leftover of a run that was killed.
 LOCK="${TMPDIR:-/tmp}/ks-ci-container.lock"
-active="Another run of the launcher is active. Wait for it, or remove $LOCK."
+active="Another run of the launcher is active. Wait for it, use --wait, or remove $LOCK."
+holder=
 
-if ! ln -s "$$" "$LOCK" 2>/dev/null; then
+# Two launchers can see the same dead PID. Only one at a time may replace the lock. It holds a guard,
+# a symlink to its PID, so the other launcher never removes the new lock.
+GUARD="$LOCK.takeover"
+
+# Returns 1 while another launcher holds the lock or replaces it, and sets `holder` to its PID.
+acquire() {
+  local stale
+
+  ln -s "$$" "$LOCK" 2>/dev/null && return 0
+
   holder="$(readlink "$LOCK" 2>/dev/null || true)"
 
   if kill -0 "$holder" 2>/dev/null; then
-    echo "$active (PID $holder)" >&2
+    return 1
+  fi
+
+  stale="$holder"
+
+  if ! ln -s "$$" "$GUARD" 2>/dev/null; then
+    holder="$(readlink "$GUARD" 2>/dev/null || true)"
+
+    # The launcher that made the guard was killed.
+    if ! kill -0 "$holder" 2>/dev/null; then
+      rm -f "$GUARD"
+      acquire
+      return
+    fi
+
+    return 1
+  fi
+
+  # The lock may have changed since the first read.
+  if [[ "$(readlink "$LOCK" 2>/dev/null || true)" == "$stale" ]]; then
+    rm -f "$LOCK"
+  fi
+
+  if ln -s "$$" "$LOCK" 2>/dev/null; then
+    rm -f "$GUARD"
+    return 0
+  fi
+
+  rm -f "$GUARD"
+  holder="$(readlink "$LOCK" 2>/dev/null || true)"
+
+  return 1
+}
+
+announced=0
+
+while ! acquire; do
+  if ((!wait)); then
+    echo "$active${holder:+ (PID $holder)}" >&2
     exit 1
   fi
 
-  rm -f "$LOCK"
-  ln -s "$$" "$LOCK" 2>/dev/null || {
-    echo "$active" >&2
-    exit 1
-  }
-fi
+  if ((!announced)); then
+    echo "Waiting for the launcher run of PID $holder to end. Press Ctrl-C to stop." >&2
+    announced=1
+  fi
+
+  sleep "${KS_LOCK_POLL:-5}"
+done
 
 # The trap also runs after a failed start or a failed test.
 cleanup() {

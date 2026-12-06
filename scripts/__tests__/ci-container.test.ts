@@ -16,9 +16,10 @@ import { runScript } from '@ks/scripts/__tests__/run-script';
 const IMAGE = 'registry.example/playwright:v1-noble@sha256:abc';
 const POSTGRES = ['KEY_ONE=one', 'KEY_TWO=two', 'KEY_THREE=three'];
 const LOCK = 'ks-ci-container.lock';
+const GUARD = `${LOCK}.takeover`;
 
 // A copy of the launcher runs in a temp tree with a fake ci-postgres.sh. The real script deletes
-// /tmp/ci-postgres, and the CI `test` job uses that folder. The fake logs the GITHUB_ENV that it sees.
+// /tmp/ci-postgres, and the CI `test-shard` jobs use that folder. The fake logs the GITHUB_ENV that it sees.
 const tree = (envFiles: string[] = []) => {
   const dir = mkdtempSync(join(tmpdir(), 'ci-container-'));
 
@@ -74,17 +75,21 @@ const launch = (
     down = false,
     envFiles = [] as string[],
     githubEnv = false,
+    guard = undefined as 'dead' | 'live' | undefined,
     lock = undefined as 'dead' | 'live' | undefined,
     status = '0',
   } = {}
 ) => {
   const dir = tree(envFiles);
+  const pid = (state: 'dead' | 'live') =>
+    state === 'live' ? String(process.pid) : DEAD_PID;
 
   if (lock) {
-    symlinkSync(
-      lock === 'live' ? String(process.pid) : DEAD_PID,
-      join(dir, LOCK)
-    );
+    symlinkSync(pid(lock), join(dir, LOCK));
+  }
+
+  if (guard) {
+    symlinkSync(pid(guard), join(dir, GUARD));
   }
 
   const result = runScript(
@@ -99,7 +104,7 @@ const launch = (
     }
   );
 
-  return { ...result, lock: join(dir, LOCK) };
+  return { ...result, guard: join(dir, GUARD), lock: join(dir, LOCK) };
 };
 
 const mainRun = (log: string) =>
@@ -240,6 +245,35 @@ describe('scripts/ci-container.sh', () => {
       expect(mainRun(log)).not.toBe('');
     });
 
+    // Two launchers that see a dead PID must not both take the lock. Only one at a time may replace it.
+    it('leaves a stale lock alone while a live launcher replaces it, and names that launcher', () => {
+      const { guard, lock, log, status, stderr } = launch('design:check', {
+        guard: 'live',
+        lock: 'dead',
+      });
+
+      expect(status).toBe(1);
+      expect(stderr).toContain(`PID ${process.pid}`);
+      expect(held(lock)).toBe(true);
+      expect(held(guard)).toBe(true);
+      expect(log).not.toContain('docker run');
+    });
+
+    it('removes the guard of a launcher that was killed, and takes the lock', () => {
+      const { guard, log, status } = launch('design:check', {
+        guard: 'dead',
+        lock: 'dead',
+      });
+
+      expect(status).toBe(0);
+      expect(held(guard)).toBe(false);
+      expect(mainRun(log)).not.toBe('');
+    });
+
+    it('removes the guard after it replaces a stale lock', () => {
+      expect(held(launch('design:check', { lock: 'dead' }).guard)).toBe(false);
+    });
+
     it.each([
       ['design:check', '0'],
       ['design:check', '7'],
@@ -254,6 +288,63 @@ describe('scripts/ci-container.sh', () => {
 
       expect(held(lock)).toBe(true);
       expect(stderr).toContain(`PID ${process.pid}`);
+    });
+
+    it('names --wait in the message', () => {
+      expect(launch('design:check', { lock: 'live' }).stderr).toContain(
+        '--wait'
+      );
+    });
+
+    describe('with --wait', () => {
+      // A run that holds the lock for 1 s, then ends. The launcher polls every 0.1 s.
+      const waitFor = (script: string) => {
+        const dir = tree();
+
+        return runScript(
+          `sleep 1 & ln -s $! "$TREE/${LOCK}"; bash "$TREE/scripts/ci-container.sh" --wait ${script}`,
+          { docker: DOCKER, uname: 'echo x86_64' },
+          {
+            DOCKER_DOWN: '',
+            GITHUB_ENV: '',
+            KS_LOCK_POLL: '0.1',
+            RUN_STATUS: '0',
+            TMPDIR: dir,
+            TREE: dir,
+          },
+          []
+        );
+      };
+
+      it('waits for a live launcher, says so, then runs', () => {
+        const { log, status, stderr } = waitFor('design:check');
+
+        expect(status).toBe(0);
+        expect(stderr).toContain('Waiting for the launcher run of PID');
+        expect(mainRun(log)).not.toBe('');
+      });
+
+      it('says it waits once, however long the wait', () => {
+        expect(waitFor('design:check').stderr.match(/Waiting/g)).toHaveLength(
+          1
+        );
+      });
+
+      it('does not wait when no launcher holds the lock', () => {
+        const { log, status, stderr } = launch('--wait design:check');
+
+        expect(status).toBe(0);
+        expect(stderr).not.toContain('Waiting');
+        expect(mainRun(log)).not.toBe('');
+      });
+
+      it('still prints the usage for an unknown script', () => {
+        const { status, stderr } = launch('--wait test');
+
+        expect(status).toBe(1);
+        expect(stderr).toContain('Usage: ');
+        expect(stderr).toContain('[--wait]');
+      });
     });
   });
 

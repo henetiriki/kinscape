@@ -27,7 +27,7 @@ const CONTAINER_TESTS = [
   'server/db/__tests__/postgres.test.ts',
   'server/trees/__tests__/database-store.test.ts',
 ];
-// Set by CI's `test` job (scripts/ci-postgres.sh). Without it, only PGlite runs.
+// Set by CI's `test-shard` jobs (scripts/ci-postgres.sh). Without it, only PGlite runs.
 const CONTAINER_URL = process.env.KINSCAPE_TEST_DATABASE_URL;
 
 export default defineConfig({

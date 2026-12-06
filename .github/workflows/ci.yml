@@ -55,10 +55,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run format:check
 
-  # Runs the automated tests and keeps the coverage report for the coverage job (even if a test failed).
-  test:
+  # Runs one half of the automated tests and keeps its report for the test job (even if a test failed).
+  # `matrix.shard` only sets the number of shards: the shell takes the number of each from the job index.
+  test-shard:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - name: Fetch the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -74,8 +79,51 @@ jobs:
         run: scripts/ci-postgres.sh test
       # Vitest prints each project name in a coloured badge with black text, which some log viewers
       # draw unreadably. With NO_COLOR it prints plain text, for example |database-postgres|.
+      # One shard covers only part of the code, so its coverage thresholds are 0. The test job checks
+      # the 100% of vitest.config.mts on the merged coverage.
       - name: Run the tests
-        run: npm test
+        run: npm test -- --shard=$((JOB_INDEX + 1))/$JOB_TOTAL --reporter=default --reporter=blob --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.thresholds.statements=0
+        env:
+          JOB_INDEX: ${{ strategy.job-index }}
+          JOB_TOTAL: ${{ strategy.job-total }}
+          NO_COLOR: '1'
+      # The blob report holds the results and the coverage of the shard. Its folder name starts with a dot.
+      # A rerun of a failed shard replaces the report of the first attempt. Without it, the test job
+      # downloads the old report.
+      - name: Upload the test report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          include-hidden-files: true
+          name: test-blob-${{ strategy.job-index }}
+          overwrite: true
+          path: .vitest/blob/
+
+  # Merges the reports of the test shards, so the 100% coverage thresholds apply to the whole code.
+  # It keeps the coverage report for the coverage job. The required check `test` is this job. It runs
+  # without the Postgres, so Vitest puts the results of the contract suites under the first project.
+  test:
+    needs: test-shard
+    if: ${{ !cancelled() && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: npm
+          node-version-file: .nvmrc
+      - name: Install the dependencies
+        run: npm ci
+      - name: Download the test reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          merge-multiple: true
+          path: .vitest/blob
+          pattern: test-blob-*
+      - name: Merge the test reports
+        run: npm test -- --merge-reports
         env:
           NO_COLOR: '1'
       - name: Upload the coverage report
@@ -83,7 +131,14 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: coverage
+          overwrite: true
           path: coverage/lcov.info
+      # A failed shard leaves a partial report, so the merge alone could hide it.
+      - name: Fail unless every shard passed
+        if: ${{ !cancelled() }}
+        run: test "$SHARDS" = success
+        env:
+          SHARDS: ${{ needs.test-shard.result }}
 
   # Sends the test job's coverage report to Codecov, which trusts the job's own OIDC token: no
   # stored secret. Its own job, so the permission to mint that token is held where no project
@@ -153,12 +208,19 @@ jobs:
         id: pin
         run: echo "image=$(sed -n 's/^FROM //p' docker/playwright/Dockerfile)" >> "$GITHUB_OUTPUT"
 
-  # Opens the app in a real browser and clicks through it, like a person. It runs on the runner,
-  # not in the Playwright image: the Postgres script needs Docker, which the image lacks. It signs in
-  # with the memory sign-in and reads and writes the Postgres of scripts/ci-postgres.sh.
-  e2e:
+  # Opens the app in a real browser and uses each screen, like a person. One of three shards runs
+  # each chromium and fixture test. Playwright runs the setup projects in full on each shard. It runs
+  # on the runner, not in the Playwright image: the Postgres script needs Docker, which the image
+  # lacks. It signs in with the memory sign-in and reads and writes the Postgres of
+  # scripts/ci-postgres.sh. `matrix.shard` only sets the number of shards: the shell takes the number
+  # of each from the job index.
+  e2e-shard:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - name: Fetch the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -197,9 +259,11 @@ jobs:
           restore-keys: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
       # The design job runs the design check, so this run drops that project (playwright.config.ts).
       - name: Run the end-to-end tests
-        run: npm run e2e
+        run: npm run e2e -- --project=chromium --project=fixture --shard=$((JOB_INDEX + 1))/$JOB_TOTAL
         env:
           E2E_SPLIT: '1'
+          JOB_INDEX: ${{ strategy.job-index }}
+          JOB_TOTAL: ${{ strategy.job-total }}
           KINSCAPE_MEMORY_SIGN_IN: '1'
       # In CI a failed test leaves its trace and screenshot in test-results/ (scripts/playwright-failures.mts).
       # The artifact does not hold a saved session of the setup project.
@@ -207,12 +271,82 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ failure() }}
         with:
-          name: e2e-failures
+          name: e2e-failures-${{ strategy.job-index }}
           path: |
             test-results
             !test-results/.auth/**
           if-no-files-found: ignore
           retention-days: 7
+
+  # Runs the @perf tests alone, so no other test loads the app while they time it. `--no-deps` and one
+  # worker make Playwright run `setup` first (it saves the session that `perf` needs) and the perf
+  # tests one at a time. The perf tests read the seeded Pins, so the job needs Postgres and the seed.
+  # It only restores the Next.js build cache: the shards save it.
+  e2e-perf:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: npm
+          node-version-file: .nvmrc
+      - name: Install the dependencies
+        run: npm ci
+      # The same key and path as setup-workspace and ci-playwright-cache.yml, which seeds main's cache.
+      - name: Read the Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ runner.os }}-playwright-${{ steps.playwright.outputs.version }}
+          path: ~/.cache/ms-playwright
+      - name: Install the browser
+        run: npm run e2e:install
+      - name: Start Postgres
+        run: scripts/ci-postgres.sh e2e
+      - name: Migrate the database
+        run: npm run db:migrate
+      - name: Seed the synthetic Account and Tree
+        run: node scripts/seed-ci.mts
+      - name: Restore the Next.js build cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
+          path: .next/cache
+      - name: Run the end-to-end tests
+        run: npm run e2e -- --project=setup --project=perf --no-deps --workers=1
+        env:
+          E2E_SPLIT: '1'
+          KINSCAPE_MEMORY_SIGN_IN: '1'
+      - name: Upload the failure traces and screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with:
+          name: e2e-perf-failures
+          path: |
+            test-results
+            !test-results/.auth/**
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The required check `e2e`. It passes only if the shards and the perf job passed. It also runs when
+  # one of them failed, so the check reports and does not stay pending. It runs no project code, so it
+  # has no checkout and no permissions.
+  e2e:
+    needs: [e2e-shard, e2e-perf]
+    if: ${{ !cancelled() && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Fail unless every e2e job passed
+        run: test "$SHARDS" = success && test "$PERF" = success
+        env:
+          PERF: ${{ needs.e2e-perf.result }}
+          SHARDS: ${{ needs.e2e-shard.result }}
 
   # Compares each built screen with its design snapshot, and opens each screen at 200% text, in parallel with e2e.
   design:
@@ -237,8 +371,8 @@ jobs:
       # Fails, naming the file, when a design/source snapshot differs from its design/canvas board.
       - name: Check that the HTML snapshots match the canvas
         run: npm run design:export && node scripts/design-shots-ci.mts source
-      # Only restores the cache that the e2e job saves, so the two jobs do not save one key. The key is
-      # the e2e job's restore-keys prefix, as in setup-workspace.
+      # Only restores the cache that the e2e-shard jobs save, so the jobs do not save one key. The key is
+      # the restore-keys prefix of e2e-shard, as in setup-workspace.
       - name: Restore the Next.js build cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -253,7 +387,7 @@ jobs:
           name: design-check
           path: test-results/design
           if-no-files-found: ignore
-      # The trace and screenshot of a failed test, as in the e2e job. The design-check artifact holds test-results/design.
+      # The trace and screenshot of a failed test, as in the e2e-shard job. The design-check artifact holds test-results/design.
       - name: Upload the failure traces and screenshots
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ failure() }}

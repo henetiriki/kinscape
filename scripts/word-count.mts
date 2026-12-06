@@ -49,7 +49,7 @@ const BUDGETS: { limit: number; pattern: RegExp; plan?: true }[] = [
   { limit: 275, pattern: /^docs\/dependencies\.md$/ },
   { limit: 1200, pattern: /^docs\/glossary\.md$/ },
   { limit: 1280, pattern: /^docs\/how-we-work\.md$/ },
-  { limit: 1160, pattern: /^docs\/infrastructure\.md$/ },
+  { limit: 1180, pattern: /^docs\/infrastructure\.md$/ },
   { limit: 130, pattern: /^docs\/patterns\/[^/]+\.md$/ },
   { limit: 900, pattern: /^docs\/repo-settings\.md$/ },
   { limit: 250, pattern: /^plans\/TEMPLATE\.md$/ },

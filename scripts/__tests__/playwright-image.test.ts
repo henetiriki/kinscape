@@ -176,10 +176,20 @@ describe('the Playwright browser cache', () => {
     ).toEqual(reference);
   });
 
-  it('is cached by the ci.yml e2e job under the same key and path as setup-workspace', () => {
-    expect(
-      keyAndPath('.github/workflows/ci.yml'),
-      'ci.yml needs a "Cache the Playwright browser" step with the key and path of setup-workspace, or e2e misses the cache that main saves'
-    ).toEqual(reference);
-  });
+  it.each(['e2e-shard', 'e2e-perf'])(
+    'is cached by the ci.yml %s job under the same key and path as setup-workspace',
+    job => {
+      const { jobs } = parse(read('.github/workflows/ci.yml')) as {
+        jobs: Record<string, { steps: { name?: string; with?: object }[] }>;
+      };
+      const step = jobs[job]?.steps.find(
+        ({ name }) => name === 'Cache the Playwright browser'
+      );
+
+      expect(
+        step?.with && Object.values(step.with),
+        `the ${job} job in ci.yml needs a "Cache the Playwright browser" step with the key and path of setup-workspace, or it misses the cache that main saves`
+      ).toEqual(reference);
+    }
+  );
 });

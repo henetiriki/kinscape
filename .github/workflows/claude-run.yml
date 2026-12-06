@@ -207,7 +207,7 @@ jobs:
       # build, or a plan for a UI Spec), the Playwright and Next.js caches: see
       # .github/actions/setup-workspace/action.yml. It runs from main, like run-claude.
       - name: Prepare the workspace
-        uses: henetiriki/kinscape/.github/actions/setup-workspace@12a566528ed42def2f9b4e34536198523f9aec30
+        uses: henetiriki/kinscape/.github/actions/setup-workspace@843f7dc1d18ad6cc16a78401f48fbfc71a5772ea
         with:
           ref: ${{ inputs.ref }}
           token: ${{ steps.bot.outputs.token }}

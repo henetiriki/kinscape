@@ -16,6 +16,16 @@ export const CHAIN = [
   },
 ];
 
+/** The three dated rows of the board `pin-popup-chain-range`: a residence Pin at Johannesburg, 1990 to 2000. */
+export const CHAIN_DAYS = [
+  { days: '1 January 1990 – 26 April 1994', name: 'Transvaal' },
+  {
+    days: '27 April 1994 – 2 July 1995',
+    name: 'Pretoria-Witwatersrand-Vereeniging',
+  },
+  { days: '3 July 1995 – 31 December 2000', name: 'Gauteng' },
+];
+
 /** Seven lines, so the box of a long text field's long content state scrolls. */
 export const LONG_NOTES = Array.from(
   { length: 7 },
@@ -151,6 +161,26 @@ export const PIN_DETAILS = {
  */
 export const PLACED_X = 380;
 export const PLACED_Y = 240;
+
+/**
+ * The Pins of the chain boards. A birth at Bloemfontein in 1950 shows on the Map date
+ * `CHAIN_DATE`; a residence at Johannesburg from 1990 to 2000 shows on `RANGE_DATE`.
+ */
+export const PIN_BLOEMFONTEIN = {
+  address: 'Example Street, Bloemfontein',
+  event: 'birth' as const,
+  name: 'Example Person',
+  reading: 'In 1950',
+  recorded: '1950',
+};
+export const PIN_JOHANNESBURG = {
+  address: 'Example Street, Johannesburg',
+  event: 'residence' as const,
+  name: 'Example Person',
+  reading: 'From 1990 to 2000',
+  recorded: 'FROM 1990 TO 2000',
+};
+export const RANGE_DATE = toDay('1995-01-01');
 
 /** The point of the `ClickPopup` card and its dev page. Synthetic. */
 export const CLICK_POINT = { latitude: -28.74, longitude: 25.31 };

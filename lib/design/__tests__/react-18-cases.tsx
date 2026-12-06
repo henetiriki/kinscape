@@ -76,6 +76,7 @@ import {
 } from '@ks/features/people/components/PersonField';
 import {
   CHAIN,
+  CHAIN_DAYS,
   CLICK_POINT,
   CONTESTED_COUNT,
   CONTESTED_YEARS,
@@ -1322,6 +1323,7 @@ export const CASES: [string, ReactElement][] = [
   ...(
     [
       ['names', [{ name: 'Transvaal' }, { name: 'Gauteng' }]],
+      ['days', CHAIN_DAYS],
       ['no boundary', []],
       ['loading', 'loading'],
     ] as const

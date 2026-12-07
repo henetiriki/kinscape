@@ -239,8 +239,8 @@ Every map visual is something MapLibre GL can draw: flat fills, solid or dashed 
 | Context labels          | Public Sans Italic, uppercase, `map.context-label`                                                  |
 | Quiet labels            | `map.muted-label`                                                                                   |
 | Label halo              | `map.label-halo`, the land colour                                                                   |
-| Pins                    | `map.pin`, with its `halo` ring                                                                     |
-| Uncertainty halo        | `map.pin-halo`; radius steps 16, 22, 30 and 40 as the date grows less sure, and fades               |
+| Pins                    | `map.pin`, with its `halo` ring; `map.pin.fuzzy-opacity` when the date is uncertain                 |
+| Uncertainty halo        | `map.pin-halo`; radius steps 16, 22, 30 and 40 as the date grows less sure                          |
 | Selected point          | `map.selected` (`--brand`)                                                                          |
 
 Avoid what MapLibre can't do: shadows, glows or gradients on polygons, dashed circle outlines, and boxes behind labels. Anything you click or type into is HTML over the map.

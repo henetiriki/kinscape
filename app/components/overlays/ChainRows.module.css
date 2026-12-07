@@ -1,3 +1,9 @@
+/* A name, and its days under it with no gap */
+.row {
+  display: flex;
+  flex-direction: column;
+}
+
 /* The names of the Polities at a point, `space-gap-xs` apart */
 .rows {
   display: flex;

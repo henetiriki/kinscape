@@ -54,6 +54,22 @@
   margin-top: var(--space-gap-xs);
 }
 
+/* The sheet has a fixed height. The slider keeps its size, so a tall detail scrolls and does not squeeze the slider. This box is a flex container so the slider stays a flex item: an item keeps the negative margin of its range input inside it. In a plain block the margin escapes and the thumb leaves the track. */
+.sheetSlider {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+/* The scroll box clips what leaves it. The Close button sits 8px up and right of the details. Its 44px hit area and its focus ring reach about 8px past it. So the box has 16px above and at the sides. The box also covers the bottom padding of the sheet, so content a few px too tall fits and does not scroll. Negative margins keep the content in place. */
+.sheetDetails {
+  margin: calc(-1 * var(--space-inset-m)) calc(-1 * var(--space-inset-m))
+    calc(-1 * var(--space-inset-l));
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-inset-m) var(--space-inset-m) var(--space-inset-l);
+}
+
 /* The line between the slider and the details. */
 .rule {
   background: var(--line);

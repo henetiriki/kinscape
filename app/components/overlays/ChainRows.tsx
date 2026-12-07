@@ -5,12 +5,13 @@ import styles from '@ks/app/components/overlays/ChainRows.module.css';
 
 /**
  * The Polities that hold a point on the Map date, one name per row. An empty list says that no
- * boundary is known. `'loading'` shows a `LoadingBar` where the rows will be.
+ * boundary is known. A row with `days` shows them under its name, with no gap. `'loading'` shows a
+ * `LoadingBar` where the rows will be.
  */
 export const ChainRows = ({
   rows,
 }: {
-  rows: 'loading' | readonly { name: string }[];
+  rows: 'loading' | readonly { days?: string; name: string }[];
 }) => {
   if (rows === 'loading') {
     return <LoadingBar width='l' />;
@@ -22,10 +23,11 @@ export const ChainRows = ({
 
   return (
     <ul className={styles.rows}>
-      {rows.map(({ name }, index) => (
+      {rows.map(({ days, name }, index) => (
         // The rows are sorted, so an index is stable, and two Polities can share a name.
-        <li key={`${index}-${name}`}>
+        <li className={styles.row} key={`${index}-${name}`}>
           <Text variant='title'>{name}</Text>
+          {days && <Text variant='small'>{days}</Text>}
         </li>
       ))}
     </ul>

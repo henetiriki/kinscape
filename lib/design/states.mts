@@ -8,6 +8,7 @@ import { SLOTS } from '#ks/app/components/layout/slots.mts';
 import sources from '#ks/data/sources.json' with { type: 'json' };
 import {
   CHAIN,
+  CHAIN_DAYS,
   CLICK_POINT,
   CONTESTED_COUNT,
   CONTESTED_YEARS,
@@ -1563,6 +1564,7 @@ export const CARDS: Card[] = [
       one('ChainRows · names', {
         rows: [{ name: 'Transvaal' }, { name: 'Gauteng' }],
       }),
+      one('ChainRows · days', { rows: CHAIN_DAYS }),
       one('ChainRows · no boundary', { rows: [] }),
       one('ChainRows · loading', { rows: 'loading' }),
     ],

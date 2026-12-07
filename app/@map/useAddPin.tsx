@@ -7,6 +7,7 @@ import { useCallback, useRef, useState } from 'react';
 import type { ClickPoint } from '@ks/app/components/overlays/types';
 import type { ClickProp } from '@ks/features/map';
 import type { FixedPlace } from '@ks/features/people';
+import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
 import { createPinAction, updatePinAction } from '@ks/app/@map/actions';
@@ -54,18 +55,24 @@ type Result = {
  * The save of both flows. An ok answer writes its `MapPin` to the cached Pins. It does not depend
  * on the open panel, so a save that ends after Cancel or Esc still writes.
  */
-const useSave = (action: typeof createPinAction | typeof updatePinAction) => {
+const useSave = (
+  action: typeof createPinAction | typeof updatePinAction,
+  onSaved: (chain: PolityPart[]) => void
+) => {
   const write = useWritePin();
 
   return useCallback(
     async (input: unknown) => {
       const result = await action(input);
 
-      if (result.ok) write(result.value);
+      if (result.ok) {
+        write(result.value.pin);
+        onSaved(result.value.chain);
+      }
 
       return result;
     },
-    [action, write]
+    [action, onSaved, write]
   );
 };
 
@@ -209,9 +216,10 @@ const panelOf = (
  * typed values. A click on empty map with the add panel open sets its point and opens no popup. A
  * click with the edit panel open changes nothing. A phone gets none of these. A saved Pin closes the
  * panel and goes into the cached Pins, which then load again (`useWritePin`). A save that ends
- * after Cancel or Esc closed the panel also writes, because the server saved the Pin.
+ * after Cancel or Esc closed the panel also writes, because the server saved the Pin. Each saved Pin
+ * calls `onSaved` with its chain.
  */
-export const useAddPin = (): Result => {
+export const useAddPin = (onSaved: (chain: PolityPart[]) => void): Result => {
   const phone = usePhone();
   const [flow, setFlow] = useState<Flow>(CLOSED);
   const {
@@ -223,8 +231,8 @@ export const useAddPin = (): Result => {
     onEmptyClick,
     openPanel,
   } = useFlowActions(setFlow);
-  const save = useSave(createPinAction);
-  const saveEdit = useSave(updatePinAction);
+  const save = useSave(createPinAction, onSaved);
+  const saveEdit = useSave(updatePinAction, onSaved);
 
   // Esc closes the popup when nothing else owns it; Esc inside the popup closes it too.
   useDismiss(flow.kind === 'click', close, { escape: true });

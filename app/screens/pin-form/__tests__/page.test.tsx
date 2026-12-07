@@ -24,7 +24,7 @@ it('puts the button of the add-pin hook in the action slot of the map frame', as
 
   expect(screen.getByTestId('action-slot').textContent).toBe('Add a pin');
   screen.getByRole('complementary', { name: 'Layers and filters' });
-  expect(addPin).toHaveBeenCalledWith();
+  expect(addPin).toHaveBeenCalledWith(expect.any(Function));
 });
 
 it('puts the panel of the hook in the place of the tabbed panel', async () => {

@@ -233,11 +233,11 @@ const SheetDock = ({
     expanded={sheet.expanded}
     onExpandedChange={sheet.onExpandedChange}>
     <div className={styles.sheetField}>{field}</div>
-    {sheet.expanded && children}
+    {sheet.expanded && <div className={styles.sheetSlider}>{children}</div>}
     {details !== undefined && (
       <>
         <hr className={styles.rule} />
-        {details}
+        <div className={styles.sheetDetails}>{details}</div>
       </>
     )}
   </BottomSheet>

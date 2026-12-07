@@ -1,5 +1,6 @@
 'use client';
 
+import { Toast } from '@ks/app/components/feedback/Toast';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { ClickPopup } from '@ks/app/components/overlays/ClickPopup';
 import { MapFrame } from '@ks/app/screens/map-frame';
@@ -23,12 +24,7 @@ const LOOKS = {
   none: { point: SEA_POINT, rows: [] },
 };
 
-/**
- * The map screen's frame on 1950-01-01 with the click popup open at the point of the board, and no
- * map: the boards `pin-click-chain`, `pin-click-no-boundary` and `pin-click-chain-phone`. A phone
- * shows the point in the Map date sheet. Synthetic data throughout.
- */
-export const ClickChainScreen = ({ look }: { look: keyof typeof LOOKS }) => {
+const ClickLook = ({ look }: { look: keyof typeof LOOKS }) => {
   const { point, rows } = LOOKS[look];
   const chain = <ChainRows rows={rows} />;
 
@@ -50,3 +46,27 @@ export const ClickChainScreen = ({ look }: { look: keyof typeof LOOKS }) => {
     </MapFrame>
   );
 };
+
+const SavedLook = () => (
+  <MapFrame
+    action={<AddPinButton />}
+    day={CHAIN_DATE}
+    toast={phone => (
+      <Toast placed={phone} tone='success'>
+        Pin saved. Transvaal
+      </Toast>
+    )}
+  />
+);
+
+/**
+ * The map screen's frame on 1950-01-01, and no map. The looks `chain` and `none` open the click
+ * popup at the point of the board: the boards `pin-click-chain`, `pin-click-no-boundary` and
+ * `pin-click-chain-phone`. A phone shows the point in the Map date sheet. The look `saved` opens
+ * no popup and shows the toast of the board `pin-saved-toast`. Synthetic data throughout.
+ */
+export const ClickChainScreen = ({
+  look,
+}: {
+  look: 'saved' | keyof typeof LOOKS;
+}) => (look === 'saved' ? <SavedLook /> : <ClickLook look={look} />);

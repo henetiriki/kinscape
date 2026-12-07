@@ -12,7 +12,7 @@ import { AccountMenu, accountSlots, LayersButton } from '@ks/features/map';
 import { DateDock } from '@ks/features/map/components/DateDock';
 import { LayerGroup } from '@ks/features/map/components/LayerGroup';
 import { Legend } from '@ks/features/map/components/Legend';
-import { PhoneCredits } from '@ks/features/map/components/MapShell';
+import { MapToast, PhoneCredits } from '@ks/features/map/components/MapShell';
 import { Panel } from '@ks/features/map/components/Panel';
 import { SearchBar } from '@ks/features/map/components/SearchBar';
 import { ZoomControls } from '@ks/features/map/components/ZoomControls';
@@ -121,7 +121,8 @@ const BoardPanel = () => (
  * `children` sits on the map; on a phone, `details` fills the expanded Map date sheet. On a desktop,
  * `action` fills the action slot and `panel` takes the place of the tabbed panel. `credits` sits where
  * `MapShell` puts the credits line: above the sheet on a phone, in the `credits` slot on a desktop.
- * `day` is the Map date; the default is the `MAP_DATE` of the Map boards. Synthetic data throughout.
+ * `day` is the Map date; the default is the `MAP_DATE` of the Map boards. `toast` sits where the
+ * `toast` slot of `MapShell` puts it; a phone passes `placed` to the `Toast`. Synthetic data throughout.
  */
 export const MapFrame = ({
   action,
@@ -130,6 +131,7 @@ export const MapFrame = ({
   day = MAP_DATE,
   details,
   panel,
+  toast,
 }: {
   action?: ReactNode;
   children?: (phone: boolean) => ReactNode;
@@ -137,6 +139,7 @@ export const MapFrame = ({
   day?: Day;
   details?: ReactNode;
   panel?: ReactNode;
+  toast?: (phone: boolean) => ReactNode;
 }) => {
   const phone = usePhone();
   const menu = (
@@ -178,6 +181,7 @@ export const MapFrame = ({
           {children?.(phone)}
         </MapLayout>
       )}
+      {toast && <MapToast>{toast(phone)}</MapToast>}
     </div>
   );
 };

@@ -2,15 +2,21 @@
 
 import { z } from 'zod';
 
-import type { MapPin, Pin, PinFieldErrors } from '@ks/lib/domain/pins/types.ts';
+import type {
+  Pin,
+  PinFieldErrors,
+  SavedPin,
+} from '@ks/lib/domain/pins/types.ts';
 import type { Result } from '@ks/lib/domain/result/types.ts';
 import type { TreeRepository } from '@ks/server/trees/types.ts';
 
+import { chainOf } from '@ks/lib/domain/pins/chain.mts';
 import { checkPin, checkPinUpdate } from '@ks/lib/domain/pins/form.mts';
 import { mapPins } from '@ks/lib/domain/pins/map-pins.mts';
 import { spanOf } from '@ks/lib/domain/pins/span.mts';
 import { err, ok } from '@ks/lib/domain/result/result.mts';
 import { treeAction } from '@ks/server/action.mts';
+import { appData } from '@ks/server/boundaries/app-data';
 
 /**
  * The saved Pin as the map holds it. It reads the Person and the Place by id. It builds the entry
@@ -20,31 +26,34 @@ import { treeAction } from '@ks/server/action.mts';
 const mapPinOf = async (
   tree: TreeRepository,
   pin: Pin
-): Promise<Result<MapPin, 'not-found'>> => {
+): Promise<Result<SavedPin, 'not-found'>> => {
   const [person, place] = await Promise.all([
     tree.persons.get(pin.personId),
     tree.places.get(pin.placeId),
   ]);
-  const [mapped] =
-    person === undefined || place === undefined
-      ? []
-      : mapPins([{ ...pin, span: spanOf(pin.date, person) }], [place]);
 
-  return mapped === undefined ? err('not-found') : ok(mapped);
+  if (person === undefined || place === undefined) {
+    return err('not-found');
+  }
+
+  const span = spanOf(pin.date, person);
+  const [mapped] = mapPins([{ ...pin, span }], [place]);
+
+  return ok({ chain: chainOf(pin, span, place, appData()), pin: mapped });
 };
 
 /**
  * Saves a new Pin from the form (PIN-01, PIN-02). The raw input reaches `checkPin`, which gives an
  * error for each bad field. A new point saves its Place and the Pin together, or neither. A Person
  * or a Place in another Account's Tree gives `not-found`, as a missing one does. A repeat of the
- * same ids returns the Pin saved first. The answer is the `MapPin` of the saved Pin.
+ * same ids returns the Pin saved first. The answer is the `MapPin` of the saved Pin and its chain.
  */
 export const createPinAction = treeAction(
   z.unknown(),
   async (
     tree,
     raw
-  ): Promise<Result<MapPin, 'invalid' | 'not-found' | PinFieldErrors>> => {
+  ): Promise<Result<SavedPin, 'invalid' | 'not-found' | PinFieldErrors>> => {
     const checked = checkPin(raw);
 
     if (!checked.ok) {
@@ -65,7 +74,7 @@ export const createPinAction = treeAction(
  * stays" keeps the saved Place and its precision. A new point saves its Place and the update
  * together, or neither. A Person or Pin in another Account's Tree gives `not-found`, as a missing
  * one does. A stale `version` gives `conflict`, so a repeat of a saved update saves no second Place.
- * The answer is the `MapPin` of the saved Pin.
+ * The answer is the `MapPin` of the saved Pin and its chain.
  */
 export const updatePinAction = treeAction(
   z.unknown(),
@@ -73,7 +82,7 @@ export const updatePinAction = treeAction(
     tree,
     raw
   ): Promise<
-    Result<MapPin, 'conflict' | 'invalid' | 'not-found' | PinFieldErrors>
+    Result<SavedPin, 'conflict' | 'invalid' | 'not-found' | PinFieldErrors>
   > => {
     const checked = checkPinUpdate(raw);
 

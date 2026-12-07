@@ -255,6 +255,28 @@ it('shows the details under the slider in an expanded phone sheet', () => {
   ).toBeTruthy();
 });
 
+// PIN-02, NFR-05: the sheet is a fixed height. The slider keeps its size and the details scroll.
+it('puts the slider and the details of the phone sheet in boxes of their own', () => {
+  render(
+    <DateDock
+      day={today}
+      details={<p>Pin details</p>}
+      lastDay={today}
+      onChange={vi.fn()}
+      sheet={{ expanded: true, onExpandedChange: vi.fn() }}
+    />
+  );
+
+  const slider = screen.getByRole('slider', { name: 'Map date' });
+  // eslint-disable-next-line testing-library/no-node-access -- the box has no role; the test checks its class
+  const sliderBox = slider.closest('[class*=sheetSlider]');
+  // eslint-disable-next-line testing-library/no-node-access -- the test checks that the details sit in their own box
+  const detailsBox = screen.getByText('Pin details').parentElement;
+
+  expect(sliderBox).not.toBeNull();
+  expect(detailsBox?.className).toContain('sheetDetails');
+});
+
 it('keeps a collapsed phone sheet collapsed when it has details', () => {
   render(
     <DateDock

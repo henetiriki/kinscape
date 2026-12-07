@@ -1,0 +1,209 @@
+import { describe, expect, it } from 'vitest';
+
+import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
+import type { Pin } from '@ks/lib/domain/pins/types.ts';
+
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { chainOf, chainRowsOf, savedText } from '@ks/lib/domain/pins/chain.mts';
+import { loadAppData } from '@ks/server/boundaries/app-data';
+
+/** The date of a Pin that shows from `from` to the day before `to`. */
+const dateOf = (from: string, to: string) =>
+  ({
+    date1: from.slice(0, 4),
+    precision: 'year',
+    qualifier: undefined,
+    validFrom: toDay(from),
+    validTo: toDay(to),
+  }) as unknown as Pin['date'];
+
+const row = (name: string) => ({ name, polity: name });
+const part = (from: string, to: null | string, ...names: string[]) => ({
+  rows: names.map(row),
+  validFrom: toDay(from),
+  validTo: to === null ? null : toDay(to),
+});
+
+describe('chainRowsOf', () => {
+  // PIN-05
+  it('gives names only for one part', () => {
+    expect(
+      chainRowsOf([part('1950-01-01', '1951-01-01', 'Orange Free State')])
+    ).toEqual([{ name: 'Orange Free State' }]);
+  });
+
+  // PIN-05
+  it('gives each row its days for more parts', () => {
+    expect(
+      chainRowsOf([
+        part('1990-01-01', '1994-04-27', 'Transvaal'),
+        part('1994-04-27', '1995-07-03', 'Gauteng'),
+      ])
+    ).toEqual([
+      { days: '1 January 1990 – 26 April 1994', name: 'Transvaal' },
+      { days: '27 April 1994 – 2 July 1995', name: 'Gauteng' },
+    ]);
+  });
+
+  // PIN-05
+  it('names a part with no row', () => {
+    expect(
+      chainRowsOf([
+        part('1905-01-01', '1910-05-31'),
+        part('1910-05-31', '1912-01-01', 'Transvaal'),
+      ])
+    ).toEqual([
+      { days: '1 January 1905 – 30 May 1910', name: 'No boundary known' },
+      { days: '31 May 1910 – 31 December 1911', name: 'Transvaal' },
+    ]);
+  });
+
+  // PIN-05
+  it('gives an empty list if no part has a row', () => {
+    expect(chainRowsOf([part('1850-01-01', '1851-01-01')])).toEqual([]);
+  });
+
+  // PIN-05
+  it('gives each name of a part its own row with the days of the part, for a part with no end', () => {
+    expect(
+      chainRowsOf([
+        part('1990-01-01', '1991-01-01', 'A'),
+        part('1991-01-01', null, 'B', 'C'),
+      ])
+    ).toEqual([
+      { days: '1 January 1990 – 31 December 1990', name: 'A' },
+      { days: 'From 1 January 1991', name: 'B' },
+      { days: 'From 1 January 1991', name: 'C' },
+    ]);
+  });
+});
+
+describe('savedText', () => {
+  // PIN-05
+  it('names one polity', () => {
+    expect(
+      savedText([
+        part('1900-01-01', '1910-01-01'),
+        part('1910-01-01', '1920-01-01', 'Transvaal'),
+      ])
+    ).toBe('Pin saved. Transvaal');
+  });
+
+  // PIN-05
+  it('counts different names', () => {
+    expect(
+      savedText([
+        part('1990-01-01', '1994-04-27', 'Transvaal'),
+        part('1994-04-27', '1995-07-03', 'PWV'),
+        part('1995-07-03', '2001-01-01', 'Gauteng'),
+        part('2001-01-01', '2002-01-01', 'Transvaal'),
+      ])
+    ).toBe('Pin saved. 3 polities');
+  });
+
+  // PIN-05
+  it('says that no boundary is known', () => {
+    expect(savedText([part('1850-01-01', '1851-01-01')])).toBe(
+      'Pin saved. No boundary known on its date'
+    );
+    expect(savedText([])).toBe('Pin saved. No boundary known on its date');
+  });
+});
+
+describe('chainOf', () => {
+  const lookup: PolityLookup = { boundaries: [], names: [] };
+  const place = { latitude: -26, longitude: 28 };
+
+  // PIN-05
+  it('uses the date of a Pin whose span is empty (D1)', () => {
+    expect(
+      chainOf(
+        { date: dateOf('1950-01-01', '1951-01-01') },
+        { validFrom: toDay('1960-01-01'), validTo: toDay('1960-01-01') },
+        place,
+        lookup
+      )
+    ).toEqual([
+      {
+        rows: [],
+        validFrom: toDay('1950-01-01'),
+        validTo: toDay('1951-01-01'),
+      },
+    ]);
+  });
+});
+
+describe('the chain on the data of main', () => {
+  const DATA = loadAppData();
+  const JOHANNESBURG = { latitude: -26.2041, longitude: 28.0473 };
+  const BLOEMFONTEIN = { latitude: -29.0852, longitude: 26.1596 };
+
+  /** The chain of a Pin that shows from `from` to the day before `to`. */
+  const over = (place: typeof JOHANNESBURG, from: string, to: string) =>
+    chainOf(
+      { date: dateOf(from, to) },
+      { validFrom: toDay(from), validTo: toDay(to) },
+      place,
+      DATA
+    );
+
+  // PIN-05
+  it('names the Orange Free State for a Pin at Bloemfontein dated 1950', () => {
+    const parts = over(BLOEMFONTEIN, '1950-01-01', '1951-01-01');
+
+    expect(chainRowsOf(parts)).toEqual([{ name: 'Orange Free State' }]);
+    expect(savedText(parts)).toBe('Pin saved. Orange Free State');
+  });
+
+  // PIN-05
+  it('gives three rows, each with its days, for a Pin at Johannesburg from 1990 to 2000', () => {
+    const parts = over(JOHANNESBURG, '1990-01-01', '2001-01-01');
+
+    expect(chainRowsOf(parts)).toEqual([
+      { days: '1 January 1990 – 26 April 1994', name: 'Transvaal' },
+      {
+        days: '27 April 1994 – 2 July 1995',
+        name: 'Pretoria-Witwatersrand-Vereeniging',
+      },
+      { days: '3 July 1995 – 31 December 2000', name: 'Gauteng' },
+    ]);
+    expect(savedText(parts)).toBe('Pin saved. 3 polities');
+  });
+
+  // PIN-05
+  it('names Transvaal in the toast for a Pin at Johannesburg from 1900 to 1920', () => {
+    expect(savedText(over(JOHANNESBURG, '1900-01-01', '1921-01-01'))).toBe(
+      'Pin saved. Transvaal'
+    );
+  });
+
+  // PIN-05
+  it('says that no boundary is known for a Pin at Johannesburg dated 1850', () => {
+    const parts = over(JOHANNESBURG, '1850-01-01', '1851-01-01');
+
+    expect(chainRowsOf(parts)).toEqual([]);
+    expect(savedText(parts)).toBe('Pin saved. No boundary known on its date');
+  });
+
+  // PIN-05
+  it('shows "No boundary known" and then Transvaal for a Pin at Johannesburg from 1905 to 1911', () => {
+    expect(chainRowsOf(over(JOHANNESBURG, '1905-01-01', '1912-01-01'))).toEqual(
+      [
+        { days: '1 January 1905 – 30 May 1910', name: 'No boundary known' },
+        { days: '31 May 1910 – 31 December 1911', name: 'Transvaal' },
+      ]
+    );
+  });
+
+  // PIN-05
+  it('names Transvaal for a Pin dated 1950 of a Person born in 1960 (D1)', () => {
+    const parts = chainOf(
+      { date: dateOf('1950-01-01', '1951-01-01') },
+      { validFrom: toDay('1960-01-01'), validTo: toDay('1960-01-01') },
+      JOHANNESBURG,
+      DATA
+    );
+
+    expect(savedText(parts)).toBe('Pin saved. Transvaal');
+  });
+});

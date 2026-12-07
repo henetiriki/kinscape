@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { PinPopupPage } from '@ks/app/screens/map-pin-popup/PinPopupPage';
+import { MapPinPopupScreen } from '@ks/app/screens/map-pin-popup/MapPinPopupScreen';
 import { requireDevPage } from '@ks/server/auth/current.mts';
 
 export const metadata: Metadata = { title: 'Pin popup' };
@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Pin popup' };
 const Page = async () => {
   await requireDevPage();
 
-  return <PinPopupPage state='loaded' />;
+  return <MapPinPopupScreen look='chain' />;
 };
 
 export default Page;

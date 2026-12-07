@@ -15,3 +15,8 @@ export const loadAppData = (): BoundaryData => {
 
   return data;
 };
+
+let kept: BoundaryData | undefined;
+
+/** `loadAppData`, once per server process: a request then parses no file (Scale rule). */
+export const appData = (): BoundaryData => (kept ??= loadAppData());

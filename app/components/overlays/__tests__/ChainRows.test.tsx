@@ -23,6 +23,23 @@ it('shows each of two rows that share a name, with no duplicate key', () => {
   error.mockRestore();
 });
 
+// PIN-05
+it('shows the days of a row under its name', () => {
+  render(
+    <ChainRows
+      rows={[
+        { days: '1 January 1990 – 26 April 1994', name: 'Transvaal' },
+        { name: 'Gauteng' },
+      ]}
+    />
+  );
+
+  const [dated, plain] = screen.getAllByRole('listitem');
+
+  expect(dated.textContent).toBe('Transvaal1 January 1990 – 26 April 1994');
+  expect(plain.textContent).toBe('Gauteng');
+});
+
 it('says that no boundary is known when the list is empty', () => {
   render(<ChainRows rows={[]} />);
 

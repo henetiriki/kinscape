@@ -152,14 +152,21 @@
       "mode": "blocking"
     },
     {
-      "name": "map-pin-popup",
+      "name": "pin-popup-chain",
       "route": "/screens/map-pin-popup",
       "width": 1440,
       "height": 900,
       "mode": "blocking"
     },
     {
-      "name": "map-pin-popup-loading",
+      "name": "pin-popup-chain-range",
+      "route": "/screens/map-pin-popup/range",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-popup-chain-loading",
       "route": "/screens/map-pin-popup/loading",
       "width": 1440,
       "height": 900,
@@ -173,10 +180,17 @@
       "mode": "blocking"
     },
     {
-      "name": "map-pin-popup-phone",
+      "name": "pin-popup-chain-phone",
       "route": "/screens/map-pin-popup",
       "width": 392,
       "height": 844,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-saved-toast",
+      "route": "/screens/pin-click-chain/saved-toast",
+      "width": 1440,
+      "height": 900,
       "mode": "blocking"
     },
     {

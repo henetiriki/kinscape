@@ -1,29 +1,59 @@
 'use client';
 
-import type { PinPopupState } from '@ks/app/components/overlays/types';
-
+import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
 import { FARM, MapFrame } from '@ks/app/screens/map-frame';
-import { PIN_DETAILS, PIN_POPUP } from '@ks/lib/design/samples.mts';
+import {
+  CHAIN_DATE,
+  CHAIN_DAYS,
+  MAP_DATE,
+  PIN_BLOEMFONTEIN,
+  PIN_JOHANNESBURG,
+  PIN_POPUP,
+  RANGE_DATE,
+} from '@ks/lib/design/samples.mts';
 
-/** What the Pin of the map and the details give the popup. Synthetic. */
-const popupProps = (state: PinPopupState) => ({
-  ...PIN_POPUP,
-  ...(state === 'loaded' ? PIN_DETAILS : {}),
-  state,
-});
+/** The Map date, the Pin, the rows and the state of each look. Synthetic. */
+const LOOKS = {
+  chain: {
+    day: CHAIN_DATE,
+    pin: PIN_BLOEMFONTEIN,
+    rows: [{ name: 'Orange Free State' }],
+    state: 'loaded',
+  },
+  failed: { day: MAP_DATE, pin: PIN_POPUP, rows: undefined, state: 'failed' },
+  loading: {
+    day: CHAIN_DATE,
+    pin: PIN_BLOEMFONTEIN,
+    rows: 'loading',
+    state: 'loading',
+  },
+  range: {
+    day: RANGE_DATE,
+    pin: PIN_JOHANNESBURG,
+    rows: CHAIN_DAYS,
+    state: 'loaded',
+  },
+} as const;
 
 /**
  * The map screen's frame with the Pin popup open at Example Farm, and no map: the boards
- * `map-pin-popup`, `map-pin-popup-loading`, `map-pin-popup-failed` and `map-pin-popup-phone`.
- * Synthetic data throughout.
+ * `pin-popup-chain`, `pin-popup-chain-range`, `pin-popup-chain-loading`, `pin-popup-chain-phone`
+ * and `map-pin-popup-failed`. Synthetic data throughout.
  */
-export const MapPinPopupScreen = ({ state }: { state: PinPopupState }) => (
-  <MapFrame details={<PinPopup {...popupProps(state)} form='inline' />}>
-    {phone =>
-      phone ? undefined : (
-        <PlacedPinPopup {...popupProps(state)} {...FARM.desktop} />
-      )
-    }
-  </MapFrame>
-);
+export const MapPinPopupScreen = ({ look }: { look: keyof typeof LOOKS }) => {
+  const { day, pin, rows, state } = LOOKS[look];
+  const popup = {
+    ...pin,
+    chain: rows && <ChainRows rows={rows} />,
+    state,
+  };
+
+  return (
+    <MapFrame day={day} details={<PinPopup {...popup} form='inline' />}>
+      {phone =>
+        phone ? undefined : <PlacedPinPopup {...popup} {...FARM.desktop} />
+      }
+    </MapFrame>
+  );
+};

@@ -20,7 +20,7 @@ body { margin: 0; padding: 16px; font-family: var(--font-body); }
   var noop = function () {};
   var Control = window.KinScape["ChainRows"];
   var handlers = [];
-  var states = [{"label":"ChainRows · names","props":{"rows":[{"name":"Transvaal"},{"name":"Gauteng"}]}},{"label":"ChainRows · no boundary","props":{"rows":[]}},{"label":"ChainRows · loading","props":{"rows":"loading"}}];
+  var states = [{"label":"ChainRows · names","props":{"rows":[{"name":"Transvaal"},{"name":"Gauteng"}]}},{"label":"ChainRows · days","props":{"rows":[{"days":"1 January 1990 – 26 April 1994","name":"Transvaal"},{"days":"27 April 1994 – 2 July 1995","name":"Pretoria-Witwatersrand-Vereeniging"},{"days":"3 July 1995 – 31 December 2000","name":"Gauteng"}]}},{"label":"ChainRows · no boundary","props":{"rows":[]}},{"label":"ChainRows · loading","props":{"rows":"loading"}}];
   var give = function (props, names) {
     names.forEach(function (name) {
       var at = name.indexOf('.');

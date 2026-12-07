@@ -8,6 +8,9 @@ import LoadingPage, {
   metadata as loading,
 } from '@ks/app/screens/map-pin-popup/loading/page';
 import Page, { metadata } from '@ks/app/screens/map-pin-popup/page';
+import RangePage, {
+  metadata as range,
+} from '@ks/app/screens/map-pin-popup/range/page';
 
 vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
 vi.mock('next/navigation', () => ({
@@ -22,8 +25,12 @@ afterEach(() => {
 
 const show = async (page: typeof Page) => render(await page());
 
-// PIN-02. Data is synthetic.
-it('shows the loaded popup at Example Farm, with the panel of the boards, on a desktop', async () => {
+const dateShown = () =>
+  (screen.getByRole('textbox', { name: 'Date shown' }) as HTMLInputElement)
+    .value;
+
+// PIN-02, PIN-05. Data is synthetic.
+it('shows the loaded popup with its row at Example Farm, on 1950-01-01, with the panel of the boards, on a desktop', async () => {
   await show(Page);
 
   const popup = screen.getByRole('dialog', { name: 'Pin details' });
@@ -31,15 +38,39 @@ it('shows the loaded popup at Example Farm, with the panel of the boards, on a d
   expect(popup.parentElement?.style.getPropertyValue('--x')).toBe('940px');
   expect(popup.parentElement?.style.getPropertyValue('--y')).toBe('400px');
   within(popup).getByRole('heading', { name: 'Example Person' });
-  expect(within(popup).getByText('From 1890 to 1905').textContent).toBe(
-    'From 1890 to 1905'
-  );
-  expect(within(popup).getByText('FROM 1890 TO 1905').textContent).toBe(
-    'FROM 1890 TO 1905'
+  expect(
+    within(popup).getByText('Example Street, Bloemfontein').textContent
+  ).toBe('Example Street, Bloemfontein');
+  expect(within(popup).getByText('In 1950').textContent).toBe('In 1950');
+  expect(within(popup).getByText('1950').textContent).toBe('1950');
+  expect(within(popup).getByText('Orange Free State').textContent).toBe(
+    'Orange Free State'
   );
   within(popup).getByRole('button', { name: 'Add a pin here' });
   screen.getByRole('complementary', { name: 'Layers and filters' });
   screen.getByRole('region', { name: 'Map date' });
+  expect(dateShown()).toBe('1950');
+});
+
+// PIN-05
+it('shows three rows, each a name with its days under it, on 1995-01-01', async () => {
+  await show(RangePage as typeof Page);
+
+  const popup = screen.getByRole('dialog', { name: 'Pin details' });
+
+  expect(within(popup).getByText('From 1990 to 2000').textContent).toBe(
+    'From 1990 to 2000'
+  );
+  expect(
+    within(popup)
+      .getAllByRole('listitem')
+      .map(row => row.textContent)
+  ).toEqual([
+    'Transvaal1 January 1990 – 26 April 1994',
+    'Pretoria-Witwatersrand-Vereeniging27 April 1994 – 2 July 1995',
+    'Gauteng3 July 1995 – 31 December 2000',
+  ]);
+  expect(dateShown()).toBe('1995');
 });
 
 it('does nothing but close the account menu on each of its items', async () => {
@@ -54,13 +85,22 @@ it('does nothing but close the account menu on each of its items', async () => {
   expect(screen.queryByRole('menu')).toBeNull();
 });
 
-it('shows the loading state on its own route', async () => {
+// PIN-05
+it('shows the loading state with a bar in place of the rows on its own route', async () => {
   await show(LoadingPage as typeof Page);
 
   const popup = screen.getByRole('dialog', { name: 'Pin details' });
 
   expect(popup.getAttribute('aria-busy')).toBe('true');
   expect(within(popup).queryByRole('heading')).toBeNull();
+  expect(within(popup).queryByRole('listitem')).toBeNull();
+  expect(
+    within(popup)
+      .getAllByTestId('loading-bar')
+      .at(-1)
+      ?.getAttribute('data-width')
+  ).toBe('l');
+  expect(dateShown()).toBe('1950');
 });
 
 it('shows the failed state on its own route', async () => {
@@ -69,10 +109,11 @@ it('shows the failed state on its own route', async () => {
     "Couldn't load this Pin"
   );
   screen.getByRole('button', { name: 'Try again' });
+  expect(screen.queryByRole('listitem')).toBeNull();
 });
 
 // NFR-05
-it('puts the details in the date sheet on a phone, with the Layers button and no Add button', async () => {
+it('puts the details and the rows in the date sheet on a phone, with the Layers button and no Add button', async () => {
   window.matchMedia = (() => ({
     addEventListener: () => {},
     matches: true,
@@ -80,17 +121,25 @@ it('puts the details in the date sheet on a phone, with the Layers button and no
   })) as unknown as typeof window.matchMedia;
   await show(Page);
 
-  within(screen.getByRole('region', { name: 'Map date' })).getByRole('group', {
-    name: 'Pin details',
-  });
+  const details = within(
+    within(screen.getByRole('region', { name: 'Map date' })).getByRole(
+      'group',
+      { name: 'Pin details' }
+    )
+  );
+
+  expect(details.getByText('Orange Free State').textContent).toBe(
+    'Orange Free State'
+  );
   screen.getByRole('button', { name: 'Layers and filters' });
   expect(screen.queryByRole('button', { name: 'Add a pin here' })).toBeNull();
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
 it('titles each page', () => {
-  expect([metadata.title, loading.title, failed.title]).toEqual([
+  expect([metadata.title, range.title, loading.title, failed.title]).toEqual([
     'Pin popup',
+    'Pin popup, range',
     'Pin popup, loading',
     'Pin popup, failed',
   ]);

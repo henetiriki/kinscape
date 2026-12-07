@@ -20,7 +20,7 @@ const SCREEN_ONLY: { blocker: string; folder: string }[] = [
   },
   {
     blocker:
-      'The map has no Pin popup in the loading or failed state until a request is slow or fails.',
+      'The boards draw the map on 1950-01-01 or 1995-01-01 with the search bar and the tabbed panel, which `/` does not. The map has no Pin popup in the failed state until a request fails.',
     folder: 'map-pin-popup',
   },
   {
@@ -100,11 +100,6 @@ const NO_ENTRY = [
   'map-sources-phone',
   'map-style',
   'map-style-phone',
-  'pin-popup-chain',
-  'pin-popup-chain-loading',
-  'pin-popup-chain-phone',
-  'pin-popup-chain-range',
-  'pin-saved-toast',
   'relationship-messages',
   'sign-in-desktop-proposed',
   'sign-in-phone-error-proposed',

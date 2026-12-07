@@ -119,7 +119,7 @@ Under `prefers-reduced-motion`, drop every transition except a colour change. Ma
 - **Date dock:** step back, a typed date field, step forward, Year / Month / Day, a contested-claims note and Play with 1, 5 or 10 yr/s. Under that is the 1652–today slider with epoch ticks and the contested years hatched. The thumb snaps to each step at the chosen precision. The date field is the only date readout. Then "Jump to" epoch buttons and keyboard hints.
 - **Phone date sheet:** a non-modal bottom sheet, 152px collapsed and 432px expanded, with a grabber ("Expand the sheet"). Collapsed: the stepper around the date field and a round Play, 8px after Forward. Expanded adds the slider. No precision, speed, Jump to or hints.
 - **Jurisdiction popup:** "On this spot in {year}", the place name valid on that date, coordinates in mono, then the jurisdiction chain as level / name rows, then pins at that spot.
-- **Chain rows:** Each row shows a polity name in `type.title`, with no level label. Rows sit `space-gap-xs` apart. A range adds the first and last day in `type.small` under the name: "Transvaal, 1 January 1990 – 26 April 1994". A part with no boundary is a row "No boundary known" with its days. With no polity on the date, one `type.small` line says "No boundary known on this date". A 216px `LoadingBar` replaces the rows while they load. `ClickPopup` and `PinPopup` take them in the `chain` slot. `ChainRows` draws them.
+- **Chain rows:** Each row shows a polity name in `type.title`, with no level label. Rows sit `space-gap-xs` apart. A range adds the first and last day in `type.small` under the name: "Transvaal, 1 January 1990 – 26 April 1994". A part with no boundary is a row "No boundary known" with its days. With no polity on the date, one `type.small` line says "No boundary known on this date". A 216px `LoadingBar` replaces the rows while they load. `ClickPopup` and `PinPopup` take `ChainRows` in the `chain` slot.
 - **Count marker:** A `--pin` circle with the count marks a Place with two or more Pins on the Map date. Name: "3 Pins".
 - **Fan of Pins:** Hover or a first tap spreads the Pins in rings, from below the Place, clockwise in date order. Name: "Birth, about 1850".
 - **Pin popup:** A click on a Pin opens it. The popup is 304px wide and sits `pin-popup-gap` left of the Pin, with its pointer on the right edge. Near the top the popup stops at the free area, and the pointer still marks the Pin.
@@ -134,7 +134,7 @@ Under `prefers-reduced-motion`, drop every transition except a colour change. Ma
 - **Dialog:** centred over a `--scrim`, `radius.panel`, close button top right.
 - **Alert:** 1px system border, system background and text, padding 12 16, gap 12, a filled 20px icon, a `type.label` title and one line in `type.small`.
 - **Toast:** white, popup shadow, bottom centre above the dock. A success toast leaves after 4 seconds. An error toast stays and offers a retry.
-- **Toast after a Pin save:** A success toast reads "Pin saved. Transvaal" for one row, "Pin saved. 3 polities" for more rows, and "Pin saved. No boundary known on its date" for none.
+- **Toast after a Pin save:** The toast reads "Pin saved. Transvaal" for one name, "Pin saved. 3 polities" for more names, and "Pin saved. No boundary known on its date" for none. It takes the `toast` slot.
 
 Every control has the five states on its component card.
 

@@ -1371,10 +1371,12 @@ export type ClickPopupProps = Parameters<typeof ClickPopup>[0];
 
 /**
  * The Polities that hold a point on the Map date, one name per row. An empty list says that no
- * boundary is known. `'loading'` shows a `LoadingBar` where the rows will be.
+ * boundary is known. A row with `days` shows them under its name, with no gap. `'loading'` shows a
+ * `LoadingBar` where the rows will be.
  */
 export declare const ChainRows: ({ rows, }: {
     rows: "loading" | readonly {
+        days?: string;
         name: string;
     }[];
 }) => import("react").JSX.Element;

@@ -140,8 +140,8 @@ class Component extends DCLogic {
     const chain = variant === 'click-chain' ? h(K.ChainRows, { rows: [{ name: 'Transvaal' }] }) : variant === 'click-no-boundary' ? h(K.ChainRows, { rows: [] }) : undefined;
     const clickPopup = h(K.ClickPopup, { chain, onAdd: noop, onClose: noop, point: POINTS[variant] ?? { latitude: -28.74, longitude: 25.31 }, x: E.x, y: E.y });
 
-    // The toast after a Pin save, as Person-new draws its toast: bottom centre, above the dock. One row shows its name.
-    const toast = h('div', { style: { position: 'absolute', left: '50%', bottom: 'calc(var(--layout-furniture-bottom) + var(--layout-dock-height) + var(--space-gap-s))', translate: '-50% 0', zIndex: 'var(--z-popup)' } },
+    // The toast after a Pin save, where the `toast` slot of MapShell puts it: bottom centre of the free map area, above the dock. One row shows its name.
+    const toast = h('div', { style: { position: 'absolute', left: 'var(--layout-dock-left)', right: 'var(--size-gutter)', bottom: 'calc(var(--layout-furniture-bottom) + var(--layout-dock-height) + var(--space-inset-m))', display: 'flex', justifyContent: 'center', zIndex: 'var(--z-furniture)' } },
       h(K.Toast, { tone: 'success' }, 'Pin saved. Transvaal'));
 
     // A single Pin on the map, as the layer draws it: the glyph in --pin with a white halo.

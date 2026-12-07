@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { PersonView } from '@ks/lib/domain/persons/types.ts';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 import type { Place } from '@ks/lib/domain/places/types.ts';
 
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import {
   parsePersonId,
@@ -44,12 +46,75 @@ const place: Place = {
   version: 3,
 };
 
+const EMPTY: PolityLookup = { boundaries: [], names: [] };
+
+// A square that holds `place`, valid from 1840.
+const HOLDING: PolityLookup = {
+  boundaries: [
+    {
+      geometry: {
+        coordinates: [
+          [
+            [
+              [26, -30],
+              [27, -30],
+              [27, -29],
+              [26, -29],
+              [26, -30],
+            ],
+          ],
+        ],
+        type: 'MultiPolygon',
+      },
+      polity: 'p1' as PolityLookup['names'][number]['polity'],
+      validFrom: toDay('1840-01-01'),
+      validTo: null,
+    },
+  ],
+  names: [
+    {
+      name: 'Orange River Sovereignty',
+      polity: 'p1' as PolityLookup['names'][number]['polity'],
+      validFrom: toDay('1840-01-01'),
+      validTo: null,
+    },
+  ],
+};
+
 describe('pinDetails', () => {
+  // PIN-05
+  it('computes the chain on each read, so new boundary data shows with no edit of the Pin', () => {
+    const before = pinDetails(pin, person, place, EMPTY).chain;
+    const after = pinDetails(pin, person, place, HOLDING).chain;
+
+    expect(before.flatMap(({ rows }) => rows)).toEqual([]);
+    expect(after.flatMap(({ rows }) => rows.map(({ name }) => name))).toEqual([
+      'Orange River Sovereignty',
+    ]);
+  });
+
+  // PIN-05
+  it('clips the chain by the birth of the Person', () => {
+    const born = {
+      ...person,
+      birth: fuzzyDateOf('EXACT', '1849-01-01'),
+    } as unknown as PersonView;
+    const [first] = pinDetails(
+      { ...pin, date: fuzzyDateOf('BEF', '1850-03-04') },
+      born,
+      place,
+      EMPTY
+    ).chain;
+
+    expect(first.validFrom).toBe(toDay('1849-01-01'));
+  });
+
   it('holds only the names, the event type, the address and the precision of the Place', () => {
-    const details = pinDetails(pin, person, place);
+    const details = pinDetails(pin, person, place, EMPTY);
 
     expect(Object.keys(details).sort()).toEqual([
       'address',
+      'chain',
       'eventType',
       'givenNames',
       'precision',
@@ -57,6 +122,7 @@ describe('pinDetails', () => {
     ]);
     expect(details).toEqual({
       address: '1 Church Street',
+      chain: details.chain,
       eventType: 'baptism',
       givenNames: 'Ana Maria',
       precision: 'town',

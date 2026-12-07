@@ -126,6 +126,8 @@ test('saves a Pin for a new Person that shows inside its dates', async ({
   );
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('form', { name: 'Add a pin' })).toHaveCount(0);
+  // PIN-05: the toast names the polities of the Place over the span, whichever data holds them.
+  await expect(page.getByText(/^Pin saved\. \S/)).toBeVisible();
 
   // The Pins list holds 10,000 Pins at most. The seed leaves room for 50 more Pins. The save tests
   // of other specs add Pins to the same Tree while this test runs, so the total is not exact. The

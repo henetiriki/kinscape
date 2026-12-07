@@ -68,7 +68,7 @@ A replaces [B947 D1](B947-bottomsheet-hit-area.md#decisions) (a small grabber bo
 ## Order of work
 
 1. Write the tests of checks 1, 3 to 8 and the changed tests. See each fail on the behaviour. Paste the failing lines in the PR.
-2. Change `DateSlider` and `DateDock`. Then change `BottomSheet`, the credits and the token, and run `npm run tokens`. Then change `components.md`.
+2. Change `DateSlider` and `DateDock`. Then change `BottomSheet` and the token, and run `npm run tokens`. Then change `components.md`.
 3. Run `npm run design-system` (design step 2).
 4. CI build: keep the PR a draft and ask in the PR for steps 5 to 7 ([design-system rule](../../.claude/rules/topics/scope.md#design-system)).
 5. A local session that the tech lead starts runs `/publish-design-system`, "Updating the install" and "Refreshing the canvas copy" (design steps 3 to 5).
@@ -115,5 +115,5 @@ A replaces [B947 D1](B947-bottomsheet-hit-area.md#decisions) (a small grabber bo
 - The render also changed `map-account-menu-phone-proposed.jpg`, which the Risks do not list. It mounts the collapsed sheet. `map-phone.jpg` and `map-desktop.jpg` keep their bytes.
 - The grabber centres with `left: calc(50% - var(--size-touch) / 2)`, not `translateX(-50%)`. The snapshot export refuses the `matrix()` that a transform computes to.
 - `components.md` also drops "as the phone Pin popup sits" from the Phone tap line, to stay inside its word budget.
-- The e2e rows are built. The container run of `map-phone.spec.ts` and `pins.spec.ts` passed. The CI `e2e` job is the full proof of checks 3 to 8.
+- The e2e rows are built. The container run of the full `e2e` suite passed (273 of 273). The CI `e2e` job is the final proof of checks 3 to 8.
 - The grabber drops `hitAreaFill`: the 44px button is the hit area. The `BottomSheet` bundle changed, so design steps 3 to 5 ran again.

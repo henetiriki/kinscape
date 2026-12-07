@@ -2,7 +2,7 @@
 
 - **Spec:** #1398
 - **Requirement IDs:** [NFR-05](../../docs/requirements.md#nfr-05), [NFR-06](../../docs/requirements.md#nfr-06)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -46,7 +46,7 @@ Playwright's `--shard` cuts by test count in file order, so it puts all 56 `desi
 - **B.** No new variable. Each shard step builds `DESIGN_SCREENS` from `screens.json` with a `node` command in `ci.yml`. Shard 2 adds `--grep-invert` for the two screen-free tests. Only `ci.yml` and its tests change.
 - **Other:** your own.
 
-Recommended: A, because a Vitest test then proves that each screen and each test runs on exactly one shard. B is cheaper. It loses that proof: only a CI run shows a wrong split, and the split rule lives in YAML.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

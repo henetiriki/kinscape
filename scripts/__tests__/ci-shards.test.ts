@@ -71,8 +71,7 @@ describe('the design jobs of ci.yml', () => {
     expect(jobs['design-shard']?.strategy?.['fail-fast']).toBe(false);
     expect(shards('design-shard')).toBe(2);
 
-    // `runs` matches a command by its start, and this one starts with the variable.
-    const step = run('design-shard', DESIGN_CHECK);
+    const step = run('design-shard', 'npm run design:check');
 
     expect(step?.run).toBe(DESIGN_CHECK);
     expect(step?.env).toMatchObject({

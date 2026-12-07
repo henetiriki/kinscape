@@ -8,7 +8,9 @@
 
 The required check `design` becomes a gate job over 2 shard jobs, as `e2e` and `test` did in #1381.
 
-**The split (D1).** A shard gets the screens of `design/screens.json` whose index, modulo the total, is the shard number minus 1. Neighbours in `screens.json` share a route and a state, so this order gives each shard a mix. With today's 56 screens, each shard gets 28. Shard 1 runs 28 design tests and 48 large-text tests. Shard 2 runs 28 and 44. The two large-text tests that open no screen run on shard 1 only. Each shard also runs the 5 `setup` tests, because Playwright does not shard a dependency project.
+**The split (D1).** A shard gets the screens of `design/screens.json` whose index, modulo the total, is the shard number minus 1. Neighbours in `screens.json` share a route and a state, so this order gives each shard a mix. With today's 56 screens, each shard gets 28. Shard 1 runs 28 design tests and 48 large-text tests. Shard 2 runs 28 and 44.
+
+The two large-text tests that open no screen run on shard 1 only. Each shard also runs the 5 `setup` tests, because Playwright does not shard a dependency project.
 
 If D1 is A, the split works like this:
 
@@ -69,6 +71,7 @@ Playwright's `--shard` cuts by test count in file order, so it puts all 56 `desi
 | `scripts/__tests__/ci-shards.test.ts`           | Changed       | The `design-shard` matrix, `fail-fast`, the shard command, the shard-1 canvas step, the part uploads, and the `design` gate with its merge and no checkout |
 | `scripts/__tests__/playwright-failures.test.ts` | Changed       | Failing-tests rule: the failure artifact and the `design-check` upload move from `design` to `design-shard` and the gate                                   |
 | `scripts/__tests__/ci-postgres.test.ts`         | Changed       | Failing-tests rule: the draft gates add `design-shard` and the `design` gate                                                                               |
+| `scripts/__tests__/steps.ts`                    | Changed       | `runs` skips leading `NAME=value` words, so the shard step is found by `npm run design:check`                                                              |
 | `playwright.config.ts`                          | Changed       | The comment that names the CI `design` job                                                                                                                 |
 | `docs/infrastructure.md`                        | Changed       | The `KINSCAPE_MEMORY_ADAPTERS` and `E2E_SPLIT` rows name `design-shard`. If D1 is A, a `DESIGN_SHARD` row                                                  |
 | `scripts/word-count.mts`                        | Changed       | Raises the `docs/infrastructure.md` word budget for the `DESIGN_SHARD` row                                                                                 |
@@ -113,5 +116,5 @@ If the `docs/infrastructure.md` row passes its word budget, `scripts/word-count.
 
 - `e2e/design-open.ts` also exports `runsScreenFree`, which `large-text.spec.ts` calls to define its two screen-free tests on shard 1 only.
 - `scripts/word-count.mts` and its test raise the `docs/infrastructure.md` budget from 1180 to 1230 words, for the `DESIGN_SHARD` row.
-- `ci-shards.test.ts` and `playwright-failures.test.ts` find the shard step by its full command, because `runs` matches only the start of a command and this one starts with `DESIGN_SHARD=`.
+- `runs` in `scripts/__tests__/steps.ts` skips leading `NAME=value` words, so it finds the shard step, which starts with `DESIGN_SHARD=`.
 - Step 3 counts: with no shard, `npm run design:check -- --list` gives 153 tests (148 plus 5 `setup`). The local session ran the shards: `DESIGN_SHARD=1/2` gives 76 tests (28 design, 48 large-text) and `2/2` gives 72 (28 and 44), each plus 5 `setup`.

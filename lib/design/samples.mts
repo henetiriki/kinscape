@@ -196,6 +196,27 @@ export const panelTabs = (body: string) => [
   { controls: body, count: 1, label: 'Filters', value: 'filters' },
 ];
 
+/** The Pins group of the `Map` board. Its `end` holds the Event window field. */
+export const PINS_GROUP = {
+  heading: 'Pins',
+  rows: [
+    {
+      checked: true,
+      description: '8 of 214 shown on this date',
+      id: 'pins',
+      label: 'Pins',
+      size: 'm' as const,
+    },
+    {
+      checked: true,
+      description: 'Larger when a date is less sure',
+      id: 'halos',
+      label: 'Uncertainty halos',
+      size: 'm' as const,
+    },
+  ],
+};
+
 /** The layer groups of the `Map` board, with its default rows on. A row has no `onChange`: the card names it in `handlers`. */
 export const LAYER_GROUPS = [
   {
@@ -241,25 +262,7 @@ export const LAYER_GROUPS = [
       },
     ],
   },
-  {
-    heading: 'Pins',
-    rows: [
-      {
-        checked: true,
-        description: '8 of 214 shown on this date',
-        id: 'pins',
-        label: 'Pins',
-        size: 'm' as const,
-      },
-      {
-        checked: true,
-        description: 'Larger when a date is less sure',
-        id: 'halos',
-        label: 'Uncertainty halos',
-        size: 'm' as const,
-      },
-    ],
-  },
+  PINS_GROUP,
 ];
 
 /** The Filters tab choices of the `Map` board. */

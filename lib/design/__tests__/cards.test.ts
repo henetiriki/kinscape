@@ -509,6 +509,32 @@ describe('CARDS', () => {
     expect(GROUPS.map(count)).toEqual([14, 8, 10, 15, 8, 14, 3]);
   });
 
+  // EXP-01
+  it('shows the Event window field at 5 and 0, and at 5 in the end of the Pins group', () => {
+    const states = (name: string) =>
+      CARDS.find(card => card.name === name)!.states;
+
+    expect(
+      states('EventWindowField').map(({ label, props }) => [label, props.value])
+    ).toEqual([
+      ['EventWindowField · 5 yrs', 5],
+      ['EventWindowField · 0 yrs', 0],
+    ]);
+
+    const pins = states('LayerGroup').find(
+      ({ label }) => label === 'LayerGroup · Pins, with the Event window'
+    )!;
+
+    expect(pins.props.heading).toBe('Pins');
+    expect(pins.slots).toEqual({
+      end: {
+        control: 'EventWindowField',
+        handlers: ['onChange'],
+        props: { value: 5 },
+      },
+    });
+  });
+
   it.each(CARDS.map(card => [card.name, card] as const))(
     '%s passes its own preview check',
     (_name, each) => {

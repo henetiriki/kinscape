@@ -42,7 +42,7 @@ it('is a group named by its heading, with a described checkbox per row', () => {
   expect(screen.getByRole('checkbox', { name: 'Districts' })).toBe(districts);
 });
 
-// MAP-05
+// EXP-01
 it('draws `end` inside the group after the last row', () => {
   render(
     <LayerGroup

@@ -28,6 +28,7 @@ import {
   PIN_DETAILS,
   PIN_POPUP,
   PINS,
+  PINS_GROUP,
   PLACED_X,
   PLACED_Y,
   SURNAME_HELPER,
@@ -1118,8 +1119,8 @@ export const CARDS: Card[] = [
       one(
         'LayerGroup · Pins, with the Event window',
         {
-          heading: LAYER_GROUPS[2].heading,
-          rows: LAYER_GROUPS[2].rows,
+          heading: PINS_GROUP.heading,
+          rows: PINS_GROUP.rows,
         },
         undefined,
         {

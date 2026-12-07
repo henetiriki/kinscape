@@ -94,6 +94,7 @@ import {
   personRows,
   PICK_PEOPLE,
   PINS,
+  PINS_GROUP,
   PLACED_X,
   PLACED_Y,
   SURNAME_HELPER,
@@ -1035,9 +1036,9 @@ export const CASES: [string, ReactElement][] = [
     'LayerGroup · Pins, with the Event window',
     <LayerGroup
       end={<EventWindowField onChange={noop} value={5} />}
-      heading={LAYER_GROUPS[2].heading}
+      heading={PINS_GROUP.heading}
       key='group-end'
-      rows={LAYER_GROUPS[2].rows.map(row => ({ ...row, onChange: noop }))}
+      rows={PINS_GROUP.rows.map(row => ({ ...row, onChange: noop }))}
     />,
   ],
   [

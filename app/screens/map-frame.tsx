@@ -24,6 +24,7 @@ import {
   LAYER_GROUPS,
   MAP_DATE,
   panelTabs,
+  PINS_GROUP,
   TODAY,
 } from '@ks/lib/design/samples.mts';
 
@@ -107,16 +108,16 @@ const BoardPanel = () => (
     onSelect={noop}
     selected='layers'
     tabs={panelTabs('map-panel-body')}>
-    {LAYER_GROUPS.map(({ heading, rows }) => (
+    {LAYER_GROUPS.map(group => (
       <LayerGroup
         end={
-          heading === 'Pins' ? (
+          group === PINS_GROUP ? (
             <EventWindowField onChange={noop} value={5} />
           ) : undefined
         }
-        heading={heading}
-        key={heading}
-        rows={rows.map(row => ({ ...row, onChange: noop }))}
+        heading={group.heading}
+        key={group.heading}
+        rows={group.rows.map(row => ({ ...row, onChange: noop }))}
       />
     ))}
   </Panel>

@@ -292,7 +292,7 @@
   --layout-phone-layers-top: calc(var(--layout-phone-pill-top) + var(--size-search) + var(--space-gap-m));
   --layout-phone-sheet-top: calc(var(--layout-phone-pill-top) + var(--size-search) + var(--space-gap-s));
   --layout-phone-overlay-top: calc(var(--layout-phone-layers-top) + var(--size-field-l) + var(--space-gap-m));
-  --layout-phone-sheet-collapsed: 152px;
+  --layout-phone-sheet-collapsed: 128px;
   --layout-phone-sheet-expanded: 432px;
   --breakpoint-phone-width: 639.98px;
   --breakpoint-phone-height: 499.98px;

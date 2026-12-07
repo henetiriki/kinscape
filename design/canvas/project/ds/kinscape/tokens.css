@@ -235,12 +235,12 @@
   --layout-sign-in-tagline: 360px;
   --layout-phone-sources-top: 4rem;
   --layout-phone-banner-top: 80px;
-  --layout-phone-date-message-bottom: 164px;
+  --layout-phone-date-message-bottom: 140px;
   --layout-phone-pill-top: 1rem;
   --layout-phone-layers-top: 80px;
   --layout-phone-sheet-top: 76px;
   --layout-phone-overlay-top: 144px;
-  --layout-phone-sheet-collapsed: 152px;
+  --layout-phone-sheet-collapsed: 128px;
   --layout-phone-sheet-expanded: 432px;
   --breakpoint-phone-width: 639.98px;
   --breakpoint-phone-height: 499.98px;

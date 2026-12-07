@@ -423,7 +423,7 @@ test.describe('on a phone', () => {
     });
   });
 
-  test('a placed banner sits at layout.phone.banner-top and a placed toast 164px from the bottom, size.gutter-phone from each side', async ({
+  test('a placed banner sits at layout.phone.banner-top and a placed toast 140px from the bottom, size.gutter-phone from each side', async ({
     page,
   }) => {
     const place = async (

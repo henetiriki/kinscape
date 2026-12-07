@@ -33,6 +33,7 @@ const problems = (files: Record<string, string>): string[] => {
 };
 
 describe('the repo', () => {
+  // It parses each source file of five folders: about 3 s on a CI runner, and over 5 s when the test workers share the CPU.
   it('breaks no layer rule', () => {
     const files = readSources(ROOTS);
 
@@ -40,7 +41,7 @@ describe('the repo', () => {
       expect.arrayContaining(['app/layout.tsx', 'features/map/style.ts'])
     );
     expect(problems(files)).toEqual([]);
-  });
+  }, 30_000);
 });
 
 describe('problems', () => {

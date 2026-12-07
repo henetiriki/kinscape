@@ -350,13 +350,51 @@ describe('createPinAction', () => {
   it('answers the chain over the span of the Pin', async () => {
     await setup();
 
-    const saved = await createPinAction(valid);
+    const saved = await createPinAction({
+      ...valid,
+      date: '1950',
+      place: { ...point, latitude: -26.2041, longitude: 28.0473 },
+    });
 
     expect(saved.ok && saved.value.chain).toEqual([
       {
-        rows: expect.any(Array),
-        validFrom: saved.ok && saved.value.pin.span.validFrom,
-        validTo: saved.ok && saved.value.pin.span.validTo,
+        rows: [{ name: 'Transvaal', polity: 'transvaal' }],
+        validFrom: toDay('1950-01-01'),
+        validTo: toDay('1951-01-01'),
+      },
+    ]);
+    expect(saved.ok && saved.value.pin.span).toEqual({
+      validFrom: toDay('1950-01-01'),
+      validTo: toDay('1951-01-01'),
+    });
+  });
+
+  // PIN-05: the date of the Pin is before the birth, so the span is empty and the chain uses the date.
+  it('answers the chain over the date of a Pin that its Person was not born for', async () => {
+    const { a } = await setup();
+    const person = await a.persons.get(PERSON as PersonId);
+
+    await a.persons.update(
+      personInputSchema.parse({
+        birth: '1960',
+        givenNames: 'Ana',
+        id: PERSON,
+        surname: 'Smit',
+      }),
+      person!.version
+    );
+
+    const saved = await createPinAction({
+      ...valid,
+      date: '1950',
+      place: { ...point, latitude: -26.2041, longitude: 28.0473 },
+    });
+
+    expect(saved.ok && saved.value.chain).toEqual([
+      {
+        rows: [{ name: 'Transvaal', polity: 'transvaal' }],
+        validFrom: toDay('1950-01-01'),
+        validTo: toDay('1951-01-01'),
       },
     ]);
   });

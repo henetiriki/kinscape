@@ -213,7 +213,13 @@ describe('MapWithPins', () => {
     expect(screen.getByRole('status').textContent).toContain(
       'Pin saved. 2 polities'
     );
-    act(() => vi.advanceTimersByTime(2000));
+
+    // A save with no boundary on its date says so.
+    act(() => onSaved([part()]));
+    expect(screen.getByRole('status').textContent).toContain(
+      'Pin saved. No boundary known on its date'
+    );
+    act(() => vi.advanceTimersByTime(4000));
     vi.useRealTimers();
     expect(screen.queryByRole('status')).toBeNull();
     expect((await screen.findByRole('alert')).textContent).toContain(

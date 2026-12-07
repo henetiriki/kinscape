@@ -7,9 +7,16 @@ import { chainOf } from '#ks/lib/domain/pins/chain.mts';
 import { spanOf } from '#ks/lib/domain/pins/span.mts';
 
 /**
- * What the popup shows of a Pin beyond the map (PIN-02, PIN-05): the Person's names, the event type, the
- * address, the precision of the Place and the chain of Polities over the span. It copies each field, so
- * a source, note, date or id never leaves with it (NFR-10). The chain is computed here on each read.
+ * What the popup shows of a Pin beyond the map (PIN-02, PIN-05):
+ *
+ * - the names of the Person;
+ * - the event type;
+ * - the address;
+ * - the precision of the Place;
+ * - the chain of Polities over the span.
+ *
+ * The function copies each field, so no source, note or id leaves with it. The chain carries only the
+ * days of the span, as each `MapPin` does (NFR-10). The function computes the chain on each read.
  */
 export const pinDetails = (
   pin: Pin,

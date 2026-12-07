@@ -45,8 +45,8 @@ export const chainOf = (
   );
 
 /**
- * The rows of `ChainRows`. One part gives names. More parts give each row its name and days, and a part
- * with no row reads "No boundary known". If no part has a row, the list is empty.
+ * The rows of `ChainRows`. One part gives names. More parts give each Polity a row with its name and the
+ * days of its part, and a part with no row reads "No boundary known". If no part has a row, the list is empty.
  */
 export const chainRowsOf = (parts: readonly PolityPart[]): ChainRow[] => {
   if (parts.every(({ rows }) => rows.length === 0)) {
@@ -57,10 +57,13 @@ export const chainRowsOf = (parts: readonly PolityPart[]): ChainRow[] => {
     return parts[0].rows.map(({ name }) => ({ name }));
   }
 
-  return parts.map(part => ({
-    days: daysOf(part),
-    name: part.rows.length === 0 ? NONE : part.rows.map(r => r.name).join(', '),
-  }));
+  return parts.flatMap(part => {
+    const days = daysOf(part);
+
+    return part.rows.length === 0
+      ? [{ days, name: NONE }]
+      : part.rows.map(({ name }) => ({ days, name }));
+  });
 };
 
 /** The toast after a save. It counts the different names over all parts. */

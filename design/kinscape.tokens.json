@@ -3401,7 +3401,7 @@
       "colour": {
         "$type": "color",
         "$value": "{colour.pin}",
-        "$description": "Uncertainty halo; its radius grows with the date range."
+        "$description": "Uncertainty halo; its radius grows with the uncertainty of the date."
       },
       "opacity": {
         "$type": "number",
@@ -3410,6 +3410,24 @@
       "blur": {
         "$type": "number",
         "$value": 0.8
+      },
+      "radius": {
+        "month": {
+          "$type": "number",
+          "$value": 16
+        },
+        "year": {
+          "$type": "number",
+          "$value": 22
+        },
+        "near": {
+          "$type": "number",
+          "$value": 30
+        },
+        "far": {
+          "$type": "number",
+          "$value": 40
+        }
       }
     },
     "selected": {

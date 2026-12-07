@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { map } from '@ks/design/tokens.generated.ts';
 import { colour } from '@ks/lib/design/__tests__/dtcg-fixtures';
 import {
   coloursIn,
@@ -54,6 +55,18 @@ describe('coloursIn', () => {
         '<a href="#add">x</a><use xlink:href="#bad"/><path fill="url(#grad1)"/>&#123; #abcde #fffffff'
       )
     ).toEqual([]);
+  });
+});
+
+describe('map.pin-halo.radius', () => {
+  // EXP-02
+  it('gives the four halo steps, smallest for the surest date', () => {
+    expect(map['pin-halo'].radius).toEqual({
+      far: 40,
+      month: 16,
+      near: 30,
+      year: 22,
+    });
   });
 });
 

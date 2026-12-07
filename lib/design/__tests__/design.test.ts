@@ -203,7 +203,7 @@ describe('the length scale and the widths', () => {
     ['layout.sign-in.copy', 1200, 512],
     ['layout.sign-in.tagline', 1000, 360],
     ['layout.dock-height', 600, 180],
-    ['layout.phone.sheet-collapsed', 500, 152],
+    ['layout.phone.sheet-collapsed', 400, 128],
     ['layout.phone.sheet-expanded', 1100, 432],
     ['layout.relationship-dates', 800, 256],
     ['layout.chain-label', 100, 76],
@@ -641,7 +641,7 @@ describe('the furniture tokens', () => {
         ['layout.phone.sheet-collapsed', 1],
         ['space.gap.s', 1],
       ],
-      164,
+      140,
     ],
   ];
   const tokenAt = (path: string) =>

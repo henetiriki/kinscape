@@ -426,12 +426,12 @@ export const layout = {
   "phone": {
     "sources-top": "4rem",
     "banner-top": "80px",
-    "date-message-bottom": "164px",
+    "date-message-bottom": "140px",
     "pill-top": "1rem",
     "layers-top": "80px",
     "sheet-top": "76px",
     "overlay-top": "144px",
-    "sheet-collapsed": "152px",
+    "sheet-collapsed": "128px",
     "sheet-expanded": "432px"
   }
 } as const;
@@ -477,11 +477,11 @@ export const layoutPx = {
   },
   "phone": {
     "banner-top": 80,
-    "date-message-bottom": 164,
+    "date-message-bottom": 140,
     "layers-top": 80,
     "sheet-top": 76,
     "overlay-top": 144,
-    "sheet-collapsed": 152,
+    "sheet-collapsed": 128,
     "sheet-expanded": 432
   }
 } as const;

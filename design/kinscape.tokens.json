@@ -2768,7 +2768,7 @@
         "$type": "dimension",
         "$value": {
           "unit": "px",
-          "value": 164
+          "value": 140
         },
         "$description": "Bottom edge of the map date message on a phone.",
         "$extensions": {
@@ -2860,7 +2860,7 @@
       },
       "sheet-collapsed": {
         "$type": "dimension",
-        "$value": "{scale.length.500}",
+        "$value": "{scale.length.400}",
         "$description": "Height of the collapsed bottom sheet; the free map area stops above it."
       },
       "sheet-expanded": {

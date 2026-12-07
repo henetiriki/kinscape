@@ -328,6 +328,7 @@ export const DateDock = (props: DockProps) => {
     <DateSlider
       contested={contestedYears}
       day={day}
+      labels={sheet ? 'ends' : 'all'}
       lastDay={lastDay}
       onChange={onChange}
       precision={state.precision}

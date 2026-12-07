@@ -74,13 +74,19 @@ const Ticks = ({ lastDay, precision, ticks }: { ticks: number[] } & MarkArgs) =>
     />
   ));
 
-const Years = ({ lastDay, precision }: MarkArgs) => {
+type Labels = 'all' | 'ends';
+
+const Years = ({
+  labels,
+  lastDay,
+  precision,
+}: { labels: Labels } & MarkArgs) => {
   const lastYear = yearOf(lastDay);
   const years: number[] = [];
 
   for (
     let year = Math.floor(FIRST_YEAR / LABEL_EVERY + 1) * LABEL_EVERY;
-    year <= lastYear;
+    labels === 'all' && year <= lastYear;
     year += LABEL_EVERY
   )
     if ((lastYear - year) / (lastYear - FIRST_YEAR) >= LABEL_GAP)
@@ -101,12 +107,14 @@ const Years = ({ lastDay, precision }: MarkArgs) => {
 
 /**
  * The 1652-to-today slider. The thumb moves in steps of `precision`; Shift and an arrow move ten.
- * `ticks` are epoch years, `contested` year spans drawn hatched; the labels are 1652, every 50th year and Today.
+ * `ticks` are epoch years, `contested` year spans drawn hatched. The labels are 1652, every 50th year and Today.
+ * With `labels='ends'` they are only 1652 and Today: the phone sheet is too narrow for the rest.
  * The marks are decorative: the field and Jump to carry the same dates.
  */
 export const DateSlider = ({
   contested = [],
   day,
+  labels = 'all',
   lastDay,
   onChange,
   precision,
@@ -114,6 +122,7 @@ export const DateSlider = ({
 }: {
   contested?: ContestedYears[];
   day: Day;
+  labels?: Labels;
   lastDay: Day;
   onChange: (day: Day) => void;
   precision: Precision;
@@ -135,7 +144,7 @@ export const DateSlider = ({
           precision={precision}
         />
         <Ticks lastDay={lastDay} precision={precision} ticks={ticks} />
-        <Years lastDay={lastDay} precision={precision} />
+        <Years labels={labels} lastDay={lastDay} precision={precision} />
       </div>
       <input
         aria-keyshortcuts='Shift+ArrowLeft Shift+ArrowRight'

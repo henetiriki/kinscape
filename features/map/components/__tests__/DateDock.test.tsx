@@ -230,6 +230,20 @@ it('draws the slider in the expanded phone sheet', () => {
   ).toBeNull();
 });
 
+// MAP-03: the phone sheet is too narrow for the 50-year labels; the desktop dock keeps them.
+it('labels the slider of the expanded phone sheet 1652 and Today only', () => {
+  sheet(true);
+  screen.getByText('1652');
+  screen.getByText('Today');
+  expect(screen.queryByText('1700')).toBeNull();
+  expect(screen.queryByText('2000')).toBeNull();
+});
+
+it('labels the desktop slider every 50 years', () => {
+  setup(today);
+  expect(screen.getAllByText(/^(1700|2000)$/)).toHaveLength(2);
+});
+
 // PIN-02 (#862)
 it('shows the details under the slider in an expanded phone sheet', () => {
   render(

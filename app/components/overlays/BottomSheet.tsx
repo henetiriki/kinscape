@@ -18,14 +18,14 @@ export const BottomSheet = ({
     aria-label='Map date'
     className={styles.sheet}
     data-expanded={expanded || undefined}>
+    <span aria-hidden='true' className={styles.handle} />
     <button
       aria-expanded={expanded}
       aria-label='Expand the sheet'
       className={styles.grabber}
       onClick={() => onExpandedChange(!expanded)}
-      type='button'>
-      <span className={styles.handle} />
-    </button>
+      type='button'
+    />
     {children}
   </section>
 );

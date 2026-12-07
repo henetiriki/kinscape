@@ -1,7 +1,9 @@
-/* The credits line above the phone sheet, inside the dock slot. */
+/* The credits line above the phone sheet, inside the dock slot. It stacks above the sheet, so a credits control takes a tap where it overlaps the grabber's hit area. */
 .credits {
   padding: 0 var(--size-gutter-phone) var(--space-inset-2xs);
+  position: relative;
   text-align: right;
+  z-index: var(--z-furniture);
 }
 
 /* The toast sits at the bottom centre of the free map area, above the dock. */

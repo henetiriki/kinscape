@@ -9,10 +9,6 @@ const read = (path: string) => readFileSync(join(root, path), 'utf8');
 describe('the height local values', () => {
   it.each([
     [
-      'app/components/overlays/BottomSheet.module.css',
-      '--grabber-height: calc(var(--size-handle-height) + 2 * var(--space-inset-xs));',
-    ],
-    [
       'features/map/components/DateSlider.module.css',
       '--range-height: var(--layout-slider-thumb);',
     ],
@@ -51,7 +47,6 @@ describe('the height local values', () => {
 });
 
 // NFR-05 (SC.15.4 item 6): `size.handle-height` is the height of a sheet handle, so its rule or line also sets the width.
-// The grabber sum reads it alone, as a custom property.
 describe('the sheet handle height', () => {
   const rules = (css: string) =>
     css.match(/(?<=^|[{}])[^{}]*\{[^{}]*\}/g) ?? [];
@@ -59,16 +54,12 @@ describe('the sheet handle height', () => {
     text.includes('var(--size-handle-height)') &&
     !text.includes('var(--size-handle)');
 
-  it('is read with --size-handle in each CSS module rule, apart from the grabber sum', () => {
+  it('is read with --size-handle in each CSS module rule', () => {
     const files = globSync('{app,features}/**/*.module.css', { cwd: root });
 
     expect(files.length).toBeGreaterThan(0);
     expect(
-      files.filter(file =>
-        rules(read(file)).some(
-          rule => alone(rule) && !rule.includes('--grabber-height:')
-        )
-      )
+      files.filter(file => rules(read(file)).some(rule => alone(rule)))
     ).toEqual([]);
   });
 

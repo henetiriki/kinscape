@@ -11,22 +11,24 @@ const css = readFileSync(
 );
 
 // NFR-05, NFR-06
-it('gives the grabber a centred touch-size hit area and keeps its handle-plus-padding box', () => {
+it('makes the grabber a touch-size box centred on the sheet top edge, with the handle outside it', () => {
   const grabber = /\.grabber \{[^}]*\}/.exec(css)![0];
 
-  expect(grabber).toContain('position: relative');
-  expect(grabber).toContain(
-    '--grabber-height: calc(var(--size-handle-height) + 2 * var(--space-inset-xs))'
+  expect(grabber).toContain('position: absolute');
+  expect(grabber).toContain('height: var(--size-touch)');
+  expect(grabber).toContain('width: var(--size-touch)');
+  expect(grabber).toContain('top: calc(-1 * var(--size-touch) / 2)');
+  expect(grabber).not.toContain('--grabber-');
+  expect(/\.sheet \{[^}]*\}/.exec(css)![0]).toContain('position: relative');
+  expect(screen.queryByRole('button', { name: 'Expand the sheet' })).toBeNull();
+  render(
+    <BottomSheet expanded={false} onExpandedChange={vi.fn()}>
+      <p>Inside</p>
+    </BottomSheet>
   );
-  expect(grabber).toContain('height: var(--grabber-height)');
-  expect(grabber).toContain(
-    '--grabber-width: calc(var(--size-handle) + 2 * var(--space-inset-xs))'
-  );
-  expect(grabber).toContain('width: var(--grabber-width)');
-  expect(grabber).toContain('margin-bottom: calc(-1 * var(--space-inset-2xs))');
-  expect(grabber).toContain(
-    "composes: hitAreaFill from '@ks/app/components/foundation/hit-area.module.css'"
-  );
+  expect(
+    screen.getByRole('button', { name: 'Expand the sheet' }).innerHTML
+  ).toBe('');
 });
 
 // NFR-06 (#988): the date row starts inside the hit area and is positioned, so it takes the tap unless the grabber stacks above it.

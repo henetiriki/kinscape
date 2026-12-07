@@ -61,7 +61,17 @@ The tech lead, or a local session that the tech lead starts, deletes these gener
      A local `npm run design:export` proves only that the export does not fail: another machine can write different values. To run a design command in the pinned Playwright image on your machine, use `scripts/ci-container.sh <npm script>`. The workflow still runs in the same image. It is the proof of the snapshots, the JPGs and the card images.
 
 - **Issue text.** A Spec or Chore that changes these inputs has two done checks. The first lists steps 2 to 6, or 2 to 7 if a board shows the change. The second says: every file under `canvas/project/ds/kinscape/` has the same sha256 as `.design-system/project/`. The Constraints say: "Edit no board in `design/canvas/` except those the plan lists. The design system steps may also edit `design/canvas/project/ds/`, `design/canvas/project/canvas.json` and `design/canvas/VERSION`."
-- **Who.** A local Claude Code session that the tech lead starts runs these steps, including the workflow. It needs a signed-in account.
+- **Who.** A local Claude Code session that the tech lead starts runs these steps, including the workflow. It needs a signed-in account. The tech lead authorizes each `Artifact` write of these steps. The session does not ask before one:
+
+  - `/publish-design-system` steps 3.3, 3.7 and 3.10;
+  - "Updating the install" steps 4.4 and 4.5, with a `null` for a deleted file;
+  - step 7.3.
+
+  This authorization does not cover these actions:
+
+  - delete the design system artifact or an upload;
+  - change the canvas in a way that these steps do not list;
+  - run the workflow Design: Render snapshots.
 
 ## Updating the install
 
@@ -69,7 +79,7 @@ After a `/publish-design-system` run that sends files, the canvas still holds th
 
 - **4.1** List the files of the design system and the canvas files under `project/ds/kinscape/` with `list` and `scope: "files"`. List no board.
 - **4.2** Read both sides with `read` and `paths`. The result gives a sha256 for each saved file. Compare each pair.
-- **4.3** Show the person each changed, new or deleted file. Wait for their OK.
+- **4.3** Show the person each changed, new or deleted file. Then do step 4.4.
 - **4.4** `read` the canvas in full. Send the changed and new files with one `publish` to the canvas `url` ([publish rules](../.claude/skills/publish-design-system/tools.md#rules-for-publish-with-the-artifact-tool)). Map each `project/ds/kinscape/<path>` to its source file in `files`. Set a deleted file to `null`.
 - **4.5** Read `project/canvas.json` right before the edit. Set the `version` and `copiedAt` of the `designSystems` entry, and change nothing else. Send it last.
 - **4.6** Read the canvas folder again. Report each file whose sha256 differs from the design system.

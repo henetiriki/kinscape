@@ -10,6 +10,7 @@ import { SAMPLE_ACCOUNT } from '@ks/app/screens/account';
 import { map } from '@ks/design/tokens.generated.ts';
 import { AccountMenu, accountSlots, LayersButton } from '@ks/features/map';
 import { DateDock } from '@ks/features/map/components/DateDock';
+import { EventWindowField } from '@ks/features/map/components/EventWindowField';
 import { LayerGroup } from '@ks/features/map/components/LayerGroup';
 import { Legend } from '@ks/features/map/components/Legend';
 import { MapToast, PhoneCredits } from '@ks/features/map/components/MapShell';
@@ -23,6 +24,7 @@ import {
   LAYER_GROUPS,
   MAP_DATE,
   panelTabs,
+  PINS_GROUP,
   TODAY,
 } from '@ks/lib/design/samples.mts';
 
@@ -106,11 +108,16 @@ const BoardPanel = () => (
     onSelect={noop}
     selected='layers'
     tabs={panelTabs('map-panel-body')}>
-    {LAYER_GROUPS.map(({ heading, rows }) => (
+    {LAYER_GROUPS.map(group => (
       <LayerGroup
-        heading={heading}
-        key={heading}
-        rows={rows.map(row => ({ ...row, onChange: noop }))}
+        end={
+          group === PINS_GROUP ? (
+            <EventWindowField onChange={noop} value={5} />
+          ) : undefined
+        }
+        heading={group.heading}
+        key={group.heading}
+        rows={group.rows.map(row => ({ ...row, onChange: noop }))}
       />
     ))}
   </Panel>

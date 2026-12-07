@@ -66,7 +66,7 @@ class Component extends DCLogic {
       },
         h(K.LayerGroup, { heading: 'Boundaries', rows: [row('polities', 'Polities', 'Colonies, republics, provinces, homelands', true), row('districts', 'Districts', 'Drostdy and magisterial districts', false)] }),
         h(K.LayerGroup, { heading: 'Basemap', rows: [row('names', 'Place names', 'As they were on the map date', true, 'm'), row('rivers', 'Rivers', 'Many early borders follow them', true, 'm'), row('terrain', 'Terrain', 'Hillshade, no modern borders', true, 'm')] }),
-        h(K.LayerGroup, { heading: 'Pins', rows: [row('pins', 'Pins', '8 of 214 true on this date', true, 'm'), row('halos', 'Uncertainty halos', 'Grow with the date range', true, 'm')] }))
+        h(K.LayerGroup, { end: h(K.EventWindowField, { onChange: noop, value: 5 }), heading: 'Pins', rows: [row('pins', 'Pins', '8 of 214 shown on this date', true, 'm'), row('halos', 'Uncertainty halos', 'Larger when a date is less sure', true, 'm')] }))
     };
   }
 }

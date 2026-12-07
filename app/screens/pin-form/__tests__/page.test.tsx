@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 const addPin = vi.hoisted(() => vi.fn());
@@ -25,6 +25,14 @@ it('puts the button of the add-pin hook in the action slot of the map frame', as
   expect(screen.getByTestId('action-slot').textContent).toBe('Add a pin');
   screen.getByRole('complementary', { name: 'Layers and filters' });
   expect(addPin).toHaveBeenCalledWith(expect.any(Function));
+  screen.getByText('8 of 214 shown on this date');
+  expect(
+    (
+      within(
+        screen.getByRole('radiogroup', { name: 'Event window' })
+      ).getByRole('radio', { name: '5' }) as HTMLInputElement
+    ).checked
+  ).toBe(true);
 });
 
 it('puts the panel of the hook in the place of the tabbed panel', async () => {

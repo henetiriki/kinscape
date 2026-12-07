@@ -80,6 +80,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
                   <span style="display: flex; flex-direction: column; flex: 1"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">{{item.label}}</x-import><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">{{item.sub}}</x-import></span>
                 </label>
               </sc-for>
+              <sc-if value="{{g.end}}" hint-placeholder-val="{{ false }}">
+                <x-import component-from-global-scope="KinScape.EventWindowField" value="{{eventWindow.value}}" on-change="{{eventWindow.onChange}}"></x-import>
+              </sc-if>
             </div>
           </sc-for>
           <div style="padding: var(--space-inset-s) var(--space-inset-m); border-radius: var(--radius-panel); background: #F4F5F0; display: flex; flex-direction: column; gap: var(--space-gap-xs); font-size: var(--type-small-size); line-height: var(--type-small-line); color: #2E3A33">
@@ -167,7 +170,7 @@ class Component extends DCLogic {
       groups: [
         { title: 'Boundaries', rows: [row('Polities', 'Colonies, republics, provinces, homelands', true), row('Districts', 'Drostdy and magisterial districts', false)] },
         { title: 'Basemap', rows: [row('Place names', 'As they were on the map date', true), row('Rivers', 'Many early borders follow them', true), row('Terrain', 'Hillshade, no modern borders', true)] },
-        { title: 'Pins', rows: [row('Pins', '8 of 214 true on this date', true), row('Uncertainty halos', 'Grow with the date range', true)] }
+        { title: 'Pins', rows: [row('Pins', '8 of 214 shown on this date', true), row('Uncertainty halos', 'Larger when a date is less sure', true)], end: true }
       ],
       events: [['Birth', GLYPH.birth], ['Baptism', GLYPH.baptism], ['Residence', GLYPH.residence], ['Marriage', GLYPH.marriage], ['Divorce', GLYPH.divorce], ['Death', GLYPH.death], ['Burial', GLYPH.burial], ['Land', GLYPH.land], ['Occupation', GLYPH.occupation], ['Other', GLYPH.other]].map((e) => ({ label: e[0], d: e[1] })),
       sourcesDialog: SOURCES_DIALOG
@@ -262,6 +265,7 @@ class Component extends DCLogic {
     return {
       ...vals,
       dock: chrome ? dock() : undefined,
+      eventWindow: { onChange: noop, value: 5 },
       layers: chrome ? h(K.LayersButton) : undefined,
       map,
       overlay: notice,

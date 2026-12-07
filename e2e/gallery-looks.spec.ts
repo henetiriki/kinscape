@@ -221,6 +221,35 @@ test('the tick shows on a checked checkbox and not on an unchecked one', async (
   expect(mark.y + mark.height).toBeLessThanOrEqual(input.y + input.height);
 });
 
+// EXP-01, NFR-05: the Event window field's line looks as a Layer row description does, and it sits in the group under the last row.
+test('the Event window field sits under the last Layer row, with a description line', async ({
+  page,
+}) => {
+  await open(page, 'LayerGroup');
+
+  const group = state(
+    page,
+    'LayerGroup · Pins, with the Event window'
+  ).getByRole('group', { name: 'Pins' });
+  const line = group.getByText(
+    'Years before and after a birth, death or other point event'
+  );
+  const last = (await group
+    .getByRole('checkbox', { name: 'Uncertainty halos' })
+    .boundingBox())!;
+  const field = (await group
+    .getByRole('radiogroup', { name: 'Event window' })
+    .boundingBox())!;
+
+  expect(await style(line, 'color')).toBe(
+    await computed(page, 'div', 'color', 'var(--ink-3)')
+  );
+  expect(await style(line, 'font-size')).toBe(
+    await computed(page, 'div', 'font-size', 'var(--type-small-size)')
+  );
+  expect(field.y).toBeGreaterThan(last.y + last.height);
+});
+
 // NFR-06 (SC.14): a nested part is its outer rounding (12px) minus the 4px gap.
 test.describe('a nested part rounds at 8px', () => {
   const corner = (locator: Locator) =>

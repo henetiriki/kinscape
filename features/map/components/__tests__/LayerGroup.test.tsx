@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import { LayerGroup } from '@ks/features/map/components/LayerGroup';
@@ -40,6 +40,28 @@ it('is a group named by its heading, with a described checkbox per row', () => {
     screen.getByText('Fills and borders.').id
   );
   expect(screen.getByRole('checkbox', { name: 'Districts' })).toBe(districts);
+});
+
+// EXP-01
+it('draws `end` inside the group after the last row', () => {
+  render(
+    <LayerGroup
+      end={<p>Tail</p>}
+      heading='Pins'
+      rows={[
+        { checked: false, id: 'a', label: 'Residence', onChange: vi.fn() },
+      ]}
+    />
+  );
+
+  const tail = within(screen.getByRole('group', { name: 'Pins' })).getByText(
+    'Tail'
+  );
+  const row = screen.getByRole('checkbox', { name: 'Residence' });
+
+  expect(
+    row.compareDocumentPosition(tail) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
 });
 
 it('reports a toggle with the new value', () => {

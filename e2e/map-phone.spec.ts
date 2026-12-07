@@ -39,7 +39,7 @@ test.describe('phone, 392 × 844', () => {
   });
 
   // NFR-05
-  test('the sheet is 152 tall, with the credits above it and no sideways scroll', async ({
+  test('the sheet is 128 tall, with the credits above it and no sideways scroll', async ({
     page,
   }) => {
     const sheetBox = await box(sheet(page));
@@ -49,7 +49,7 @@ test.describe('phone, 392 × 844', () => {
         .filter({ has: page.getByRole('button', { name: 'Attributions' }) })
     );
 
-    expect(sheetBox.height).toBe(152);
+    expect(sheetBox.height).toBe(128);
     expect(sheetBox.y + sheetBox.height).toBe(844);
     expect(credits.y + credits.height).toBeLessThanOrEqual(sheetBox.y);
     expect(
@@ -206,7 +206,8 @@ test.describe('phone, 392 × 844', () => {
 
     expect(calloutBox.x).toBeGreaterThanOrEqual(0);
     expect(calloutBox.x + calloutBox.width).toBeLessThanOrEqual(392);
-    expect(calloutBox.y + calloutBox.height).toBeCloseTo(sheetBox.y - 12, 0);
+    // The message ends 8px above the grabber, which reaches 22px above the sheet.
+    expect(calloutBox.y + calloutBox.height).toBeCloseTo(sheetBox.y - 30, 0);
     await page.getByRole('button', { name: 'Go to 1901-02-28' }).click();
     await expect(field(page)).toHaveValue('1901');
   });
@@ -230,6 +231,74 @@ test.describe('phone, 392 × 844', () => {
     ).toBe(true);
   });
 
+  // MAP-03: the handle starts 8px and the date row 24px below the sheet top, collapsed and expanded.
+  test('the handle starts 8px and the date row 24px below the sheet top', async ({
+    page,
+  }) => {
+    for (const expanded of [false, true]) {
+      if (expanded) {
+        await page.getByRole('button', { name: 'Expand the sheet' }).click();
+      }
+
+      const sheetBox = await box(sheet(page));
+      const handle = await box(sheet(page).locator('span[aria-hidden="true"]'));
+      const back = await box(page.getByRole('button', { name: 'Back' }));
+
+      expect(handle.y - sheetBox.y).toBe(8);
+      expect(back.y - sheetBox.y).toBe(24);
+    }
+  });
+
+  // NFR-05: the grabber is a 44 × 44px hit area centred on the sheet's top edge.
+  test('a tap 21px above the sheet top at the grabber centre toggles the sheet', async ({
+    page,
+  }) => {
+    const grabber = page.getByRole('button', { name: 'Expand the sheet' });
+    const grabberBox = await box(grabber);
+    const sheetBox = await box(sheet(page));
+
+    expect([grabberBox.width, grabberBox.height]).toEqual([44, 44]);
+    expect(grabberBox.y).toBe(sheetBox.y - 22);
+    await page.mouse.click(
+      grabberBox.x + grabberBox.width / 2,
+      sheetBox.y - 21
+    );
+    await expect(grabber).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  // NFR-05: a control takes a tap 1px above its edge, not the grabber.
+  test('Back, the date field and Forward take a tap 1px above their top edge', async ({
+    page,
+  }) => {
+    for (const control of [
+      page.getByRole('button', { name: 'Back' }),
+      field(page),
+      page.getByRole('button', { name: 'Forward' }),
+    ]) {
+      const { width, x, y } = await box(control);
+
+      expect(
+        await control.evaluate(
+          (node, point) => {
+            const hit = document.elementFromPoint(point.x, point.y);
+
+            if (hit === null) return 'nothing';
+
+            // The field's hit area belongs to its wrapper, which holds the input.
+            const own =
+              node.contains(hit) ||
+              (hit.tagName !== 'SECTION' && hit.contains(node));
+
+            return own
+              ? 'control'
+              : `${hit.tagName} ${hit.getAttribute('aria-label') ?? ''}`;
+          },
+          { x: x + width / 2, y: y - 1 }
+        )
+      ).toBe('control');
+    }
+  });
+
   // NFR-06
   test('the keyboard reaches Layers, the grabber, the steps and the field', async ({
     page,
@@ -250,6 +319,32 @@ test.describe('phone, 392 × 844', () => {
         )
       ).not.toBe('none');
     }
+  });
+});
+
+test.describe('narrow phone, 320 × 844', () => {
+  test.use({ viewport: { height: 844, width: 320 } });
+
+  // NFR-05: the credits text wraps over the grabber's hit area at 320px, so the grabber takes the tap there. The Attributions button, which is right-aligned, is clear of the grabber.
+  test('the credits text leaves the grabber its tap, and Attributions is clear of it', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(sheet(page)).toBeVisible();
+
+    const grabber = page.getByRole('button', { name: 'Expand the sheet' });
+    const grabberBox = await box(grabber);
+    const sheetBox = await box(sheet(page));
+    const attributionsBox = await box(
+      page.getByRole('button', { name: 'Attributions' })
+    );
+
+    expect(attributionsBox.x).toBeGreaterThan(grabberBox.x + grabberBox.width);
+    await page.mouse.click(
+      grabberBox.x + grabberBox.width / 2,
+      sheetBox.y - 21
+    );
+    await expect(grabber).toHaveAttribute('aria-expanded', 'true');
   });
 });
 

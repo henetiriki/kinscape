@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { openScreen, wantedScreens } from '@ks/e2e/design-open';
+import { openScreen, runsScreenFree, wantedScreens } from '@ks/e2e/design-open';
 import { DESKTOP_ONLY, states } from '@ks/e2e/design-states';
 import { cutOffNow, LARGE_TEXT } from '@ks/e2e/large-text';
 import { wideNow } from '@ks/e2e/sideways';
@@ -63,31 +63,33 @@ for (const screen of wantedScreens(config.screens)) {
   });
 }
 
-test('large text: each desktop-only name is a key of states', () => {
-  expect(
-    [...DESKTOP_ONLY].filter(name => !Object.hasOwn(states, name))
-  ).toEqual([]);
-});
-
-test.describe('large text: the rule', () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
-
-  test('finds each kind of problem and passes the rest', async ({ page }) => {
-    await page.addInitScript(LARGE_TEXT);
-    await page.setViewportSize(SIZES[0]);
-    await page.goto('/sign-in');
-    await page.evaluate(() => document.fonts.ready);
+// These two tests open no screen, so only shard 1 defines them. Shard 2 does not list them.
+const defineScreenFree = () => {
+  test('large text: each desktop-only name is a key of states', () => {
     expect(
-      await page.evaluate(
-        () => getComputedStyle(document.documentElement).fontSize
-      )
-    ).toBe('32px');
-    await page.evaluate(() => {
-      const long = 'Wide text that does not fit its small box at all';
-      const add = (html: string) =>
-        document.body.insertAdjacentHTML('beforeend', html);
+      [...DESKTOP_ONLY].filter(name => !Object.hasOwn(states, name))
+    ).toEqual([]);
+  });
 
-      add(`
+  test.describe('large text: the rule', () => {
+    test.use({ storageState: { cookies: [], origins: [] } });
+
+    test('finds each kind of problem and passes the rest', async ({ page }) => {
+      await page.addInitScript(LARGE_TEXT);
+      await page.setViewportSize(SIZES[0]);
+      await page.goto('/sign-in');
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await page.evaluate(
+          () => getComputedStyle(document.documentElement).fontSize
+        )
+      ).toBe('32px');
+      await page.evaluate(() => {
+        const long = 'Wide text that does not fit its small box at all';
+        const add = (html: string) =>
+          document.body.insertAdjacentHTML('beforeend', html);
+
+        add(`
         <div id="ks-rule">
           <div class="k-hidden" style="width:40px;overflow:hidden;white-space:nowrap">${long}</div>
           <div class="k-clip" style="width:40px;overflow:clip;white-space:nowrap">${long}</div>
@@ -100,34 +102,39 @@ test.describe('large text: the rule', () => {
           <div class="k-inner" style="width:40px;overflow:auto;white-space:nowrap">${long}</div>
           <pre class="k-pre" style="width:40px;overflow:auto">${long}</pre>
         </div>`);
-    });
+      });
 
-    const cut = await cutOffNow(page);
-    const names = cut.map(problem => problem.split(':')[0]);
+      const cut = await cutOffNow(page);
+      const names = cut.map(problem => problem.split(':')[0]);
 
-    expect(names).toEqual(
-      expect.arrayContaining(['div.k-hidden', 'div.k-clip', 'div.k-ellipsis'])
-    );
-    expect(names).not.toContain('div.k-parent');
-    expect(names).not.toContain('div.k-mixed');
-    expect(names).not.toContain('div.k-tiny');
-    expect(names).not.toContain('div.k-gone');
-    expect(names).not.toContain('div.k-fits');
-    expect(names).not.toContain('div.k-inner');
+      expect(names).toEqual(
+        expect.arrayContaining(['div.k-hidden', 'div.k-clip', 'div.k-ellipsis'])
+      );
+      expect(names).not.toContain('div.k-parent');
+      expect(names).not.toContain('div.k-mixed');
+      expect(names).not.toContain('div.k-tiny');
+      expect(names).not.toContain('div.k-gone');
+      expect(names).not.toContain('div.k-fits');
+      expect(names).not.toContain('div.k-inner');
 
-    const wide = (await wideNow(page, SIZES[0])).join('\n');
+      const wide = (await wideNow(page, SIZES[0])).join('\n');
 
-    expect(wide).toContain('inside div.k-inner');
-    expect(wide).not.toContain('k-pre');
+      expect(wide).toContain('inside div.k-inner');
+      expect(wide).not.toContain('k-pre');
 
-    await page.evaluate(() => {
-      document.body.insertAdjacentHTML(
-        'beforeend',
-        '<div style="width:3000px;height:4px"></div>'
+      await page.evaluate(() => {
+        document.body.insertAdjacentHTML(
+          'beforeend',
+          '<div style="width:3000px;height:4px"></div>'
+        );
+      });
+      expect((await wideNow(page, SIZES[0])).join('\n')).toMatch(
+        /1440 × 900: \d+px by/
       );
     });
-    expect((await wideNow(page, SIZES[0])).join('\n')).toMatch(
-      /1440 × 900: \d+px by/
-    );
   });
-});
+};
+
+if (runsScreenFree()) {
+  defineScreenFree();
+}

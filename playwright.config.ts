@@ -32,7 +32,7 @@ const failures = failureArtifacts(process.env);
 // Where e2e/auth.setup.ts saves the signed-in session.
 const signedIn = authStateFor();
 
-// The CI `design` job runs the design project. So the CI `e2e-shard` and `e2e-perf` jobs set this to drop that project,
+// The CI `design-shard` jobs run the design project. So the CI `e2e-shard` and `e2e-perf` jobs set this to drop that project,
 // and `perf` waits only for `chromium` and `fixture`. Every other run keeps all projects.
 // The memory sign-in has no fixture Accounts, so the design project needs the memory adapters.
 const memorySignIn = process.env.KINSCAPE_MEMORY_SIGN_IN === '1';

@@ -64,6 +64,57 @@ describe('the e2e jobs of ci.yml', () => {
   });
 });
 
+describe('the design jobs of ci.yml', () => {
+  it('runs 2 shards that each set DESIGN_SHARD, and keeps the others running when one fails', () => {
+    expect(jobs['design-shard']?.strategy?.['fail-fast']).toBe(false);
+    expect(shards('design-shard')).toBe(2);
+
+    const step = run('design-shard', 'npm run design:check');
+
+    expect(step?.run).toBe(
+      'DESIGN_SHARD=$((JOB_INDEX + 1))/$JOB_TOTAL npm run design:check'
+    );
+    expect(step?.env).toMatchObject({
+      JOB_INDEX: '${{ strategy.job-index }}',
+      JOB_TOTAL: '${{ strategy.job-total }}',
+    });
+  });
+
+  it('checks the HTML snapshots on shard 1 only', () => {
+    const step = jobs['design-shard']?.steps?.find(
+      ({ name }) => name === 'Check that the HTML snapshots match the canvas'
+    );
+
+    expect(step?.if).toBe('${{ strategy.job-index == 0 }}');
+  });
+
+  it('uploads each half under its own name, so a rerun replaces it', () => {
+    const upload = jobs['design-shard']?.steps?.find(
+      ({ with: input }) => input?.path === 'test-results/design'
+    );
+
+    expect(upload?.if).toBe('${{ !cancelled() }}');
+    expect(upload?.with?.name).toBe('design-part-${{ strategy.job-index }}');
+    expect(upload?.with?.overwrite).toBe(true);
+  });
+
+  it('merges the halves in a gate that fails unless every shard succeeds', () => {
+    const gate = jobs.design;
+    const download = gate?.steps?.find(({ with: input }) =>
+      String(input?.pattern).startsWith('design-part-')
+    );
+
+    expect(gate?.needs).toBe('design-shard');
+    expect(gate?.permissions).toEqual({});
+    expect(download?.with?.['merge-multiple']).toBe(true);
+    expect(download?.with?.path).toBe('test-results/design');
+    expect(JSON.stringify(gate?.steps)).toContain('needs.design-shard.result');
+    expect(
+      gate?.steps?.some(step => step.uses?.startsWith('actions/checkout'))
+    ).toBe(false);
+  });
+});
+
 describe('the test jobs of ci.yml', () => {
   it('runs 2 shards with no threshold, and keeps the blob report', () => {
     expect(jobs['test-shard']?.strategy?.['fail-fast']).toBe(false);

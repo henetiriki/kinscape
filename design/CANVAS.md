@@ -10,7 +10,7 @@ A design follows this path:
 
 ## Making the snapshots and JPGs
 
-The exporter writes each HTML snapshot (`*.html`) in `source/` from its board in `canvas/`. `source/kse-*.svg` and `source/fonts.css` are hand-kept sources. The snapshot is the source of its JPG. It holds written values only (no `var()`, `calc()` or scripts) and works offline. After a board changes, push the branch. The session then runs the workflow **Design: Render snapshots** on it (`gh workflow run design-agent-shots.yml --ref <branch>`, or the Actions tab). It exports every HTML snapshot, renders every JPG and commits those that changed. The `design` job exports again. If a snapshot in `source/` differs, the job fails and names the file.
+The exporter writes each HTML snapshot (`*.html`) in `source/` from its board in `canvas/`. `source/kse-*.svg` and `source/fonts.css` are hand-kept sources. The snapshot is the source of its JPG. It holds written values only (no `var()`, `calc()` or scripts) and works offline. After a board changes, push the branch. The session then runs the workflow **Design: Render snapshots** on it (`gh workflow run design-agent-shots.yml --ref <branch>`, or the Actions tab). It exports every HTML snapshot, renders every JPG and commits those that changed. Shard 1 of the `design-shard` job exports again. If a snapshot in `source/` differs, the job fails and names the file.
 
 An `export.json` snapshot can hold a `clip`: the `x`, `y`, `width` and `height` in px of the part to keep. The snapshot and its JPG show only that part, and the JPG keeps its size. The export fails on a clip outside the viewport, and on `position: fixed` content.
 

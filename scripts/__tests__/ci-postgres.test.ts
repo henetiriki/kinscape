@@ -120,7 +120,7 @@ describe('the Postgres container of CI', () => {
     }
   );
 
-  it.each(['test-shard', 'e2e-shard', 'e2e-perf', 'gallery'])(
+  it.each(['test-shard', 'e2e-shard', 'e2e-perf', 'design-shard', 'gallery'])(
     'skips draft PRs in the %s job',
     job => {
       expect(
@@ -131,12 +131,15 @@ describe('the Postgres container of CI', () => {
   );
 
   // A gate job runs even when a job that it needs failed, so it also checks `cancelled()`.
-  it.each(['test', 'e2e'])('skips draft PRs in the %s gate job', job => {
-    expect(
-      jobs[job]?.if,
-      `the ${job} job needs the same draft gate as the coverage job`
-    ).toBe(jobs.coverage?.if);
-  });
+  it.each(['test', 'e2e', 'design'])(
+    'skips draft PRs in the %s gate job',
+    job => {
+      expect(
+        jobs[job]?.if,
+        `the ${job} job needs the same draft gate as the coverage job`
+      ).toBe(jobs.coverage?.if);
+    }
+  );
 
   it('prints the Vitest project labels as plain text in the test-shard job', () => {
     const step = jobs['test-shard']?.steps.find(runs('npm test'));
@@ -153,7 +156,7 @@ describe('the Postgres container of CI', () => {
     );
   });
 
-  it.each(['design', 'gallery'])(
+  it.each(['design-shard', 'gallery'])(
     'leaves the %s job in the Playwright image, with no database',
     job => {
       expect(jobs[job], `ci.yml needs a ${job} job`).toHaveProperty(

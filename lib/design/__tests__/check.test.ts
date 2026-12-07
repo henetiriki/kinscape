@@ -5,8 +5,10 @@ import {
   changedPixels,
   compare,
   fixtureStateFor,
+  inShard,
   outcomeFor,
   parseConfig,
+  shardFor,
   summarise,
   unionMask,
 } from '@ks/lib/design/check.mts';
@@ -224,5 +226,44 @@ describe('summarise', () => {
     expect(table).toContain('| sign-in | 0 | 0.00% | Matches |');
     expect(table).toContain('| map-phone | 5 | 2.00% | Fails (blocking) |');
     expect(table).toContain('more than 0.5%');
+  });
+});
+
+describe('shardFor', () => {
+  it('parses <n>/<total>', () => {
+    expect(shardFor('2/3')).toEqual({ number: 2, total: 3 });
+  });
+
+  it('gives shard 1 of 1 with no value', () => {
+    expect(shardFor(undefined)).toEqual({ number: 1, total: 1 });
+    expect(shardFor('')).toEqual({ number: 1, total: 1 });
+  });
+
+  it.each(['x', '0/2', '3/2', '1/0', '1.5/2', '1/2/3', '-1/2'])(
+    'throws on %s',
+    value => {
+      expect(() => shardFor(value)).toThrow('DESIGN_SHARD must be <n>/<total>');
+    }
+  );
+});
+
+describe('inShard', () => {
+  const items = Array.from({ length: 56 }, (_, i) => i);
+
+  it('keeps every item when there is one shard', () => {
+    expect(inShard(items, { number: 1, total: 1 })).toEqual(items);
+  });
+
+  it('holds each item once across 2 shards', () => {
+    const one = inShard(items, { number: 1, total: 2 });
+    const two = inShard(items, { number: 2, total: 2 });
+
+    expect(one).toHaveLength(28);
+    expect(two).toHaveLength(28);
+    expect([...one, ...two].sort((a, b) => a - b)).toEqual(items);
+  });
+
+  it('alternates by index', () => {
+    expect(inShard(['a', 'b', 'c'], { number: 2, total: 2 })).toEqual(['b']);
   });
 });

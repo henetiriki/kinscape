@@ -67,11 +67,11 @@ The tech lead, or a local session that the tech lead starts, deletes these gener
   - "Updating the install" steps 4.4 and 4.5, with a `null` for a deleted file;
   - step 7.3.
 
-  This authorization does not cover these:
+  This authorization does not cover these actions:
 
-  - a delete of the design system artifact or of an upload;
-  - a canvas change that these steps do not list;
-  - the run of the workflow Design: Render snapshots.
+  - delete the design system artifact or an upload;
+  - change the canvas in a way that these steps do not list;
+  - run the workflow Design: Render snapshots.
 
 ## Updating the install
 

@@ -71,6 +71,8 @@ Playwright's `--shard` cuts by test count in file order, so it puts all 56 `desi
 | `scripts/__tests__/ci-postgres.test.ts`         | Changed       | Failing-tests rule: the draft gates add `design-shard` and the `design` gate                                                                               |
 | `playwright.config.ts`                          | Changed       | The comment that names the CI `design` job                                                                                                                 |
 | `docs/infrastructure.md`                        | Changed       | The `KINSCAPE_MEMORY_ADAPTERS` and `E2E_SPLIT` rows name `design-shard`. If D1 is A, a `DESIGN_SHARD` row                                                  |
+| `scripts/word-count.mts`                        | Changed       | Raises the `docs/infrastructure.md` word budget for the `DESIGN_SHARD` row                                                                                 |
+| `scripts/__tests__/word-count.test.ts`          | Changed       | Failing-tests rule: the budget that the test expects                                                                                                       |
 | `design/CANVAS.md`                              | Changed       | "The `design` job exports again" names shard 1 of `design-shard`                                                                                           |
 
 If the `docs/infrastructure.md` row passes its word budget, `scripts/word-count.mts` and its test raise the budget.

@@ -4,6 +4,8 @@
   background: var(--segment);
   border-radius: var(--radius-segment);
   display: inline-flex;
+  /* At 200% text, five options pass the width of the Panel: they wrap, not clip (NFR-06). */
+  flex-wrap: wrap;
   gap: var(--space-gap-2xs);
   padding: var(--space-inset-2xs);
 }

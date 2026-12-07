@@ -2,7 +2,7 @@
 
 - **Spec:** #1389
 - **Requirement IDs:** [MAP-03](../../docs/requirements.md#map-03), [NFR-05](../../docs/requirements.md#nfr-05), [NFR-06](../../docs/requirements.md#nfr-06). Must not break: [MAP-08](../../docs/requirements.md#map-08), [BND-04](../../docs/requirements.md#bnd-04).
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -32,7 +32,7 @@ The focus ring draws on the button box. On `main` it is a 60 × 20px box around 
 - **B.** The button is 44 × 24px, from 12px above the sheet top to 12px below it, with the `hitArea` composition for the 44px. The ring is smaller, but its bottom edge cuts across the handle at 8 to 12px. Cost: one more custom property and an override of `hitArea`'s `top`.
 - **Other:** your own.
 
-Recommended: A, because the ring then shows the exact area that takes a tap.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

@@ -10,6 +10,8 @@ Rules for every step:
 
 - Run each `git push`, `git pull`, `git fetch` and `gh` command alone.
 - Run `git push origin <branch>`, not a bare `git push`. A bare push writes an upstream to `.git/config`, which the sandbox denies.
+- Run the launcher `scripts/ci-container.sh` as `scripts/ci-container.sh <npm script>`, from the project root, with no `bash` or `./` prefix. Put each extra argument after the script name, as in `scripts/ci-container.sh design:check -g "design: Map"`.
+- Do not check Docker before you run the launcher. Do not run `docker info` or `which docker`, and do not test the socket. The launcher checks Docker itself.
 - Write a PR body to a file. Pass the file with `--body-file`.
 - If a stop needs no decision, report it in the session. Post no PR comment. Examples:
   - a dirty tree;

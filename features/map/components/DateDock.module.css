@@ -54,18 +54,20 @@
   margin-top: var(--space-gap-xs);
 }
 
-/* The sheet has a fixed height. The slider keeps its size, so a tall detail scrolls and does not squeeze the slider. `flow-root` keeps the negative margin of the range input inside the slider: without it the margin escapes through this box and the thumb leaves the track. */
+/* The sheet has a fixed height. The slider keeps its size, so a tall detail scrolls and does not squeeze the slider. This box is a flex container so the slider stays a flex item: an item keeps the negative margin of its range input inside it. In a plain block the margin escapes and the thumb leaves the track. */
 .sheetSlider {
-  display: flow-root;
+  display: flex;
   flex: none;
+  flex-direction: column;
 }
 
-/* The scroll box clips a ring, and the Close button that sits 8px up and right of the details, so the box has that room on three sides and a negative margin that keeps the content in place. */
+/* The scroll box clips a ring, and the Close button that sits 8px up and right of the details, so the box has that room above and at the sides. It also covers the bottom padding of the sheet, so content that is a few px too tall fits and does not scroll. Negative margins keep the content in place. */
 .sheetDetails {
-  margin: calc(-1 * var(--space-inset-xs)) calc(-1 * var(--space-inset-xs)) 0;
+  margin: calc(-1 * var(--space-inset-xs)) calc(-1 * var(--space-inset-xs))
+    calc(-1 * var(--space-inset-l));
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-inset-xs) var(--space-inset-xs) 0;
+  padding: var(--space-inset-xs) var(--space-inset-xs) var(--space-inset-l);
 }
 
 /* The line between the slider and the details. */

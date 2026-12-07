@@ -257,7 +257,7 @@ jobs:
           key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'features/**', 'lib/**', 'server/**', 'data/**', 'types/**', 'design/tokens.*', 'next.config.ts', 'instrumentation.ts', 'proxy.ts') }}
           path: .next/cache
           restore-keys: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
-      # The design job runs the design check, so this run drops that project (playwright.config.ts).
+      # The design-shard jobs run the design check, so this run drops that project (playwright.config.ts).
       - name: Run the end-to-end tests
         run: npm run e2e -- --project=chromium --project=fixture --shard=$((JOB_INDEX + 1))/$JOB_TOTAL
         env:
@@ -348,10 +348,17 @@ jobs:
           PERF: ${{ needs.e2e-perf.result }}
           SHARDS: ${{ needs.e2e-shard.result }}
 
-  # Compares each built screen with its design snapshot, and opens each screen at 200% text, in parallel with e2e.
-  design:
+  # Compares each built screen with its design snapshot, and opens each screen at 200% text, in parallel
+  # with e2e. One of two shards runs each screen (DESIGN_SHARD, see lib/design/check.mts). `matrix.shard`
+  # only sets the number of shards: the shell takes the number of each from the job index.
+  design-shard:
     needs: image
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     # The image has the browser and its system packages, which the snapshot export and the design check
     # need. Its version must match @playwright/test (scripts/__tests__/playwright-image.test.ts). Bump
     # the tag and digest together in docker/playwright/Dockerfile. Then run the design-shots workflow on the branch.
@@ -368,8 +375,10 @@ jobs:
           node-version-file: .nvmrc
       - name: Install the dependencies
         run: npm ci
-      # Fails, naming the file, when a design/source snapshot differs from its design/canvas board.
+      # Fails, naming the file, when a design/source snapshot differs from its design/canvas board. Shard 2
+      # only: the export is the same on each shard, and shard 2 has fewer tests than shard 1.
       - name: Check that the HTML snapshots match the canvas
+        if: ${{ strategy.job-index == 1 }}
         run: npm run design:export && node scripts/design-shots-ci.mts source
       # Only restores the cache that the e2e-shard jobs save, so the jobs do not save one key. The key is
       # the restore-keys prefix of e2e-shard, as in setup-workspace.
@@ -379,12 +388,18 @@ jobs:
           key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
           path: .next/cache
       - name: Run the design check
-        run: npm run design:check
+        run: DESIGN_SHARD=$((JOB_INDEX + 1))/$JOB_TOTAL npm run design:check
+        env:
+          JOB_INDEX: ${{ strategy.job-index }}
+          JOB_TOTAL: ${{ strategy.job-total }}
+      # Each half has its own name. A rerun of a failed shard replaces its half, and the design job merges
+      # the halves again.
       - name: Upload the design-check results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: design-check
+          name: design-part-${{ strategy.job-index }}
+          overwrite: true
           path: test-results/design
           if-no-files-found: ignore
       # The trace and screenshot of a failed test, as in the e2e-shard job. The design-check artifact holds test-results/design.
@@ -392,7 +407,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ failure() }}
         with:
-          name: design-failures
+          name: design-failures-${{ strategy.job-index }}
           path: |
             test-results
             !test-results/.auth/**
@@ -400,13 +415,45 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # The required check `design`. It merges the halves of the design shards into the one design-check
+  # artifact, and passes only if every shard passed. It also runs when a shard failed, so the check
+  # reports and does not stay pending. It runs no project code, so it has no checkout and no permissions.
+  design:
+    needs: design-shard
+    if: ${{ !cancelled() && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      # Each screen has its own folder, so the halves do not clash.
+      - name: Download the design-check results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ !cancelled() }}
+        with:
+          merge-multiple: true
+          path: test-results/design
+          pattern: design-part-*
+      - name: Upload the design-check results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: design-check
+          overwrite: true
+          path: test-results/design
+          if-no-files-found: ignore
+      # A failed shard leaves a partial artifact, so the merge alone could hide it.
+      - name: Fail unless every shard passed
+        if: ${{ !cancelled() }}
+        run: test "$SHARDS" = success
+        env:
+          SHARDS: ${{ needs.design-shard.result }}
+
   # Opens each component card from disk at two widths, compares it with its card image and runs the
   # look tests. It needs no build and no app server, so it reports before the design check does.
   gallery:
     if: ${{ !github.event.pull_request.draft }}
     needs: image
     runs-on: ubuntu-latest
-    # The card images are pixel-exact only in the pinned Playwright image (see the design job).
+    # The card images are pixel-exact only in the pinned Playwright image (see the design-shard job).
     container:
       image: ${{ needs.image.outputs.image }}
       options: --user 1001

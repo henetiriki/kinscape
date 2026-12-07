@@ -185,8 +185,8 @@ describe('the failure artifacts of ci.yml', () => {
     ['e2e-perf', 'e2e-perf-failures', ['test-results', sessions]],
     // The design-check artifact holds test-results/design.
     [
-      'design',
-      'design-failures',
+      'design-shard',
+      'design-failures-${{ strategy.job-index }}',
       ['test-results', sessions, '!test-results/design/**'],
     ],
     ['gallery', 'gallery', ['test-results', sessions]],
@@ -206,7 +206,11 @@ describe('the failure artifacts of ci.yml', () => {
     for (const [job, artifact, run] of [
       ['e2e-shard', 'e2e-failures-${{ strategy.job-index }}', 'npm run e2e'],
       ['e2e-perf', 'e2e-perf-failures', 'npm run e2e'],
-      ['design', 'design-failures', 'npm run design:check'],
+      [
+        'design-shard',
+        'design-failures-${{ strategy.job-index }}',
+        'npm run design:check',
+      ],
       ['gallery', 'gallery', 'npm run design:gallery'],
     ]) {
       const { steps } = jobs[job];
@@ -219,7 +223,7 @@ describe('the failure artifacts of ci.yml', () => {
     }
   });
 
-  it('the design job still uploads test-results/design as design-check', () => {
+  it('the design gate uploads the merged test-results/design as design-check', () => {
     expect(upload('design', 'design-check')).toMatchObject({
       if: '${{ !cancelled() }}',
       with: { path: 'test-results/design' },

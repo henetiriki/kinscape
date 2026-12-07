@@ -1,7 +1,7 @@
 /** The design check: validates `design/screens.json`, compares pixels outside the mask, summarises. */
 import pixelmatch from 'pixelmatch';
 
-import type { Outcome, Result } from '#ks/lib/design/types.ts';
+import type { Outcome, Result, Shard } from '#ks/lib/design/types.ts';
 
 type Area = { height: number; width: number; x: number; y: number };
 
@@ -35,6 +35,29 @@ export const authStateFor = (account?: string): string =>
 /** The saved session of a fixture Account that `fixture-setup` signs in on the fixture server. */
 export const fixtureStateFor = (account: string): string =>
   `test-results/.auth/fixture/${account}.json`;
+
+const SHARD = /^([1-9]\d*)\/([1-9]\d*)$/;
+
+/** The shard that `DESIGN_SHARD` (`<n>/<total>`) names. With no value, the one shard that holds everything. A bad value throws. */
+export const shardFor = (value: string | undefined): Shard => {
+  if (value === undefined || value === '') return { number: 1, total: 1 };
+
+  const match = SHARD.exec(value);
+  const number = Number(match?.[1]);
+  const total = Number(match?.[2]);
+
+  if (match === null || number > total) {
+    throw new Error(
+      `DESIGN_SHARD must be <n>/<total> with n from 1 to total: ${value}`
+    );
+  }
+
+  return { number, total };
+};
+
+/** The items whose index, modulo the total, is the shard number minus 1. Neighbours land on different shards. */
+export const inShard = <T,>(items: T[], { number, total }: Shard): T[] =>
+  items.filter((_, index) => index % total === number - 1);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);

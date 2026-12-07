@@ -2,7 +2,9 @@ import type { Page } from '@playwright/test';
 
 import { expect } from '@playwright/test';
 
-/** The screens that `DESIGN_SCREENS` names, or all of them. An unknown name throws. */
+import { inShard, shardFor } from '@ks/lib/design/check.mts';
+
+/** The screens that `DESIGN_SCREENS` names, or all of them, then the share of this `DESIGN_SHARD`. An unknown name throws. */
 export const wantedScreens = <T extends { name: string }>(screens: T[]) => {
   const wanted = process.env.DESIGN_SCREENS?.split(',').filter(Boolean) ?? [];
   const unknown = wanted.filter(
@@ -13,10 +15,15 @@ export const wantedScreens = <T extends { name: string }>(screens: T[]) => {
     throw new Error(`DESIGN_SCREENS names no screen: ${unknown.join(', ')}`);
   }
 
-  return screens.filter(
-    ({ name }) => wanted.length === 0 || wanted.includes(name)
+  return inShard(
+    screens.filter(({ name }) => wanted.length === 0 || wanted.includes(name)),
+    shardFor(process.env.DESIGN_SHARD)
   );
 };
+
+/** Whether this run holds the tests that open no screen: shard 1 only, so each runs once. */
+export const runsScreenFree = () =>
+  shardFor(process.env.DESIGN_SHARD).number === 1;
 
 /** Opens the route of a screen at `size` and waits until the network, the fonts and the map are idle. */
 export const openScreen = async (

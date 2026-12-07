@@ -194,6 +194,9 @@ export type ScaleSettings =
 /** A DTCG unit that a scale step has. */
 export type ScaleUnit = DtcgDimension['unit'] | DtcgDuration['unit'];
 
+/** One part of a design check that CI splits: shard `number` of `total`, counted from 1. */
+export type Shard = { number: number; total: number };
+
 export type Shot = {
   fullPage: boolean;
   height: number;

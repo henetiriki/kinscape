@@ -1,7 +1,7 @@
 # Plan: C1395: local sessions run the CI container and publish design changes without asking
 
 - **Spec:** #1395
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

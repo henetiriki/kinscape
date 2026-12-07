@@ -80,12 +80,12 @@ describe('the design jobs of ci.yml', () => {
     });
   });
 
-  it('checks the HTML snapshots on shard 1 only', () => {
+  it('checks the HTML snapshots on shard 2 only, the shard with fewer tests', () => {
     const step = jobs['design-shard']?.steps?.find(
       ({ name }) => name === 'Check that the HTML snapshots match the canvas'
     );
 
-    expect(step?.if).toBe('${{ strategy.job-index == 0 }}');
+    expect(step?.if).toBe('${{ strategy.job-index == 1 }}');
   });
 
   it('uploads each half under its own name, so a rerun replaces it', () => {

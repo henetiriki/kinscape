@@ -24,7 +24,7 @@ If D1 is A, the split works like this:
 **ci.yml.** The `design` job becomes two jobs:
 
 - `design-shard`: `needs: image`, the draft `if:` of `image`, `strategy.fail-fast: false` and `matrix.shard: [1, 2]`. It keeps today's container and steps.
-  - "Check that the HTML snapshots match the canvas" gets `if: ${{ strategy.job-index == 0 }}`.
+  - "Check that the HTML snapshots match the canvas" gets `if: ${{ strategy.job-index == 1 }}`.
   - "Run the design check" runs `DESIGN_SHARD=$((JOB_INDEX + 1))/$JOB_TOTAL npm run design:check`, with `JOB_INDEX` and `JOB_TOTAL` from `strategy` through `env:`.
   - The results upload is `design-part-${{ strategy.job-index }}`, with `overwrite: true`. A rerun of a failed shard then replaces its half (#1381 _Deviations_).
   - The failure upload is `design-failures-${{ strategy.job-index }}`, with today's paths.
@@ -68,7 +68,7 @@ Playwright's `--shard` cuts by test count in file order, so it puts all 56 `desi
 | `lib/design/__tests__/check.test.ts`            | Changed       | If D1 is A: the parse, the default, a bad value, and that 2 shards of 56 items hold each item once                                                         |
 | `e2e/design-open.ts`                            | Changed       | If D1 is A: `wantedScreens` applies the shard                                                                                                              |
 | `e2e/large-text.spec.ts`                        | Changed       | If D1 is A: the two screen-free tests run on shard 1 only                                                                                                  |
-| `scripts/__tests__/ci-shards.test.ts`           | Changed       | The `design-shard` matrix, `fail-fast`, the shard command, the shard-1 canvas step, the part uploads, and the `design` gate with its merge and no checkout |
+| `scripts/__tests__/ci-shards.test.ts`           | Changed       | The `design-shard` matrix, `fail-fast`, the shard command, the shard-2 canvas step, the part uploads, and the `design` gate with its merge and no checkout |
 | `scripts/__tests__/playwright-failures.test.ts` | Changed       | Failing-tests rule: the failure artifact and the `design-check` upload move from `design` to `design-shard` and the gate                                   |
 | `scripts/__tests__/ci-postgres.test.ts`         | Changed       | Failing-tests rule: the draft gates add `design-shard` and the `design` gate                                                                               |
 | `scripts/__tests__/steps.ts`                    | Changed       | `runs` skips leading `NAME=value` words, so the shard step is found by `npm run design:check`                                                              |
@@ -76,7 +76,7 @@ Playwright's `--shard` cuts by test count in file order, so it puts all 56 `desi
 | `docs/infrastructure.md`                        | Changed       | The `KINSCAPE_MEMORY_ADAPTERS` and `E2E_SPLIT` rows name `design-shard`. If D1 is A, a `DESIGN_SHARD` row                                                  |
 | `scripts/word-count.mts`                        | Changed       | Raises the `docs/infrastructure.md` word budget for the `DESIGN_SHARD` row                                                                                 |
 | `scripts/__tests__/word-count.test.ts`          | Changed       | Failing-tests rule: the budget that the test expects                                                                                                       |
-| `design/CANVAS.md`                              | Changed       | "The `design` job exports again" names shard 1 of `design-shard`                                                                                           |
+| `design/CANVAS.md`                              | Changed       | "The `design` job exports again" names shard 2 of `design-shard`                                                                                           |
 
 If the `docs/infrastructure.md` row passes its word budget, `scripts/word-count.mts` and its test raise the budget.
 
@@ -91,7 +91,7 @@ If the `docs/infrastructure.md` row passes its word budget, `scripts/word-count.
 
 ## Risks
 
-- Shard 1 holds the canvas step and two more tests. Run 47759923118 had about 1m52s outside the tests. Half of its 2m51s of tests gives about 3m20s, near the 3m30s limit. Step 5 records the times. If shard 1 is too slow, the build moves the canvas step to the shard with fewer tests. A third shard is a scope change.
+- Shard 2 holds the canvas step. Shard 1 holds two more tests. Run 47759923118 had about 1m52s outside the tests. Half of its 2m51s of tests gives about 3m20s, near the 3m30s limit. Step 5 records the times. A third shard is a scope change.
 - `download-artifact` with `permissions: {}` reads the artifacts of its own run through the runner token. Step 5 proves it.
 - A shard that fails before its upload leaves no part. The gate then uploads a half, or nothing, and still fails.
 
@@ -117,4 +117,5 @@ If the `docs/infrastructure.md` row passes its word budget, `scripts/word-count.
 - `e2e/design-open.ts` also exports `runsScreenFree`, which `large-text.spec.ts` calls to define its two screen-free tests on shard 1 only.
 - `scripts/word-count.mts` and its test raise the `docs/infrastructure.md` budget from 1180 to 1230 words, for the `DESIGN_SHARD` row.
 - `runs` in `scripts/__tests__/steps.ts` skips leading `NAME=value` words, so it finds the shard step, which starts with `DESIGN_SHARD=`.
+- The canvas step runs on shard 2, not shard 1. Shard 1 took 3m31s and 3m44s in two CI runs. Shard 2 has fewer tests. Issue #1398 still says shard 1.
 - Step 3 counts: with no shard, `npm run design:check -- --list` gives 153 tests (148 plus 5 `setup`). The local session ran the shards: `DESIGN_SHARD=1/2` gives 76 tests (28 design, 48 large-text) and `2/2` gives 72 (28 and 44), each plus 5 `setup`.

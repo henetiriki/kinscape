@@ -375,10 +375,10 @@ jobs:
           node-version-file: .nvmrc
       - name: Install the dependencies
         run: npm ci
-      # Fails, naming the file, when a design/source snapshot differs from its design/canvas board. Shard 1
-      # only: the export is the same on each shard.
+      # Fails, naming the file, when a design/source snapshot differs from its design/canvas board. Shard 2
+      # only: the export is the same on each shard, and shard 2 has fewer tests than shard 1.
       - name: Check that the HTML snapshots match the canvas
-        if: ${{ strategy.job-index == 0 }}
+        if: ${{ strategy.job-index == 1 }}
         run: npm run design:export && node scripts/design-shots-ci.mts source
       # Only restores the cache that the e2e-shard jobs save, so the jobs do not save one key. The key is
       # the restore-keys prefix of e2e-shard, as in setup-workspace.

@@ -112,6 +112,7 @@ The focus ring draws on the button box. On `main` it is a 60 × 20px box around 
 
 - The credits wrapper does not get `position: relative` and `z-index`. The phone credits are a `<p>` that can wrap, and a raised wrapper covers its whole box, also the empty space above the sheet. The `.credits button` rule gets `z-index: var(--z-furniture)` instead. The text stays below the sheet and the message.
 - Big: check 7 cannot happen in the app. The phone credits are right-aligned text that wraps, and the `Attributions` button is its last word, at x 187 or more at 320px. The grabber's hit area ends at x 182, so no credits button overlaps it, at any phone width. The 344px figure of the Bug fits the one-line desktop credits. The e2e test at 320 × 844 proves what holds: the grabber takes a tap under the credits text, and `Attributions` stacks above the sheet in its own hit area.
+- The render also changed `map-account-menu-phone-proposed.jpg`, which the Risks do not list. It mounts the collapsed sheet. `map-phone.jpg` and `map-desktop.jpg` keep their bytes.
 - The grabber centres with `left: calc(50% - var(--size-touch) / 2)`, not `translateX(-50%)`. The snapshot export refuses the `matrix()` that a transform computes to.
 - `components.md` also drops "as the phone Pin popup sits" from the Phone tap line, to stay inside its word budget.
 - The e2e rows are built. No local browser run was possible (Docker was out of reach of the session), so the CI `e2e` job is the proof of checks 3 to 8.

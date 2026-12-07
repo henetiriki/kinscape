@@ -190,7 +190,7 @@ class Component extends DCLogic {
       },
         h(K.LayerGroup, { heading: 'Boundaries', rows: rows([['polities', 'Polities', 'Colonies, republics, provinces, homelands', true], ['districts', 'Districts', 'Drostdy and magisterial districts', false]]) }),
         h(K.LayerGroup, { heading: 'Basemap', rows: rows([['names', 'Place names', 'As they were on the map date', true], ['rivers', 'Rivers', 'Many early borders follow them', true], ['terrain', 'Terrain', 'Hillshade, no modern borders', true]], 'm') }),
-        h(K.LayerGroup, { heading: 'Pins', rows: rows([['pins', 'Pins', '8 of 214 true on this date', true], ['halos', 'Uncertainty halos', 'Grow with the date range', true]], 'm') })
+        h(K.LayerGroup, { end: h(K.EventWindowField, { onChange: noop, value: 5 }), heading: 'Pins', rows: rows([['pins', 'Pins', '8 of 214 shown on this date', true], ['halos', 'Uncertainty halos', 'Larger when a date is less sure', true]], 'm') })
       ),
       search: h(K.SearchBar, { form: 'bar' }),
       zoom: h(K.ZoomControls)

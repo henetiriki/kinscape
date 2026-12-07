@@ -38,7 +38,7 @@ Import repo paths by alias: `#ks/` in `.mts` and `.mjs` files, `@ks/` elsewhere.
 
 Each area has a file in `docs/patterns/`. A session loads it when it reads a matching file.
 
-- [Component patterns](patterns/components.md): `app/components/**`, `app/Links.tsx`, `lib/ui/EventGlyph.tsx`, `features/people/components/FuzzyDateField.tsx`, `features/people/components/PersonField.tsx`, `features/map/components/DateField.tsx`, `features/map/components/SearchBar.tsx`, `features/map/components/ZoomControls.tsx`, `features/map/components/LayersButton.tsx`, `features/map/components/AddPinButton.tsx`, `features/map/components/DateDock.tsx`, `features/map/components/Legend.tsx`, `features/map/components/CountMarker.tsx`, `features/map/components/PinFan.tsx`, `features/map/components/Panel.tsx`, `features/map/components/LayerGroup.tsx`, `features/map/components/FilterFields.tsx`, `features/map/components/SourcesDialog.tsx`, `features/map/components/Credits.tsx`
+- [Component patterns](patterns/components.md): `app/components/**`, `app/Links.tsx`, `lib/ui/EventGlyph.tsx`, `features/people/components/FuzzyDateField.tsx`, `features/people/components/PersonField.tsx`, `features/map/components/DateField.tsx`, `features/map/components/SearchBar.tsx`, `features/map/components/ZoomControls.tsx`, `features/map/components/LayersButton.tsx`, `features/map/components/AddPinButton.tsx`, `features/map/components/DateDock.tsx`, `features/map/components/Legend.tsx`, `features/map/components/CountMarker.tsx`, `features/map/components/PinFan.tsx`, `features/map/components/Panel.tsx`, `features/map/components/LayerGroup.tsx`, `features/map/components/EventWindowField.tsx`, `features/map/components/FilterFields.tsx`, `features/map/components/SourcesDialog.tsx`, `features/map/components/Credits.tsx`
 - [Map patterns](patterns/map.md): `app/@map/**`, `app/MapHost.tsx`, `features/map/components/MapShell.tsx`, `app/components/foundation/usePhone.ts`, `features/map/filter.ts`, `features/map/style.ts`, `features/map/components/MapView.tsx`, `features/map/types.ts`, `features/map/layers/**`
 - [Domain patterns](patterns/domain.md): `lib/domain/**`, `features/map/components/MapView.tsx`, `features/map/filter.ts`, `server/boundaries/load.mts`
 - [Reference data patterns](patterns/data.md): `data/**`, `server/boundaries/app-data.ts`, `app/data/polities/route.ts`
@@ -49,7 +49,7 @@ Each area has a file in `docs/patterns/`. A session loads it when it reads a mat
 
 ## Enforcement
 
-- **Lint** (`eslint.config.mjs`): arrow functions only, exported types only in `types.ts`, alias imports by extension; the config lists the rest.
+- **Lint** (`eslint.config.mjs`): arrow functions only, exported types only in `types.ts`, alias imports by extension; the config lists more.
 - **knip** (`knip.ts`, in `npm run lint:knip`): unused files, exports, types and dependencies. `knip --production` also fails on an export that only a test uses. If a later slice wires an export, tag it `/** @later #<issue> */`.
 - **Fitness tests** (`scripts/__tests__/`): `vercel-imports` (undeployed imports), `later-tags` (`@later` tags, no issue), `sparse-imports` (checkouts).
 - **Layers** (`scripts/layers.mts`, ESLint rule `layers/imports`, test `layers.test.ts`): a layer may import only the layers in its row. `lib/domain` may not import Node built-ins or `maplibre-gl`. `features/` holds only feature folders, imported from outside through `index.ts`. Layer code may not import tests, `app/screens`, `scripts`, `e2e` or `lib/design`.

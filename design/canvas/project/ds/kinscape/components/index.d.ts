@@ -953,11 +953,21 @@ type LayerRow = {
     size?: ComponentProps<typeof CheckboxField>['size'];
 };
 /** A heading and checkbox rows, named by the heading. */
-export declare const LayerGroup: ({ heading, rows, }: {
+export declare const LayerGroup: ({ end, heading, rows, }: {
+    /** Drawn after the rows, inside the group. */
+    end?: ReactNode;
     heading: string;
     rows: LayerRow[];
 }) => import("react").JSX.Element;
 export type LayerGroupProps = Parameters<typeof LayerGroup>[0];
+
+declare const WINDOWS: readonly [0, 1, 5, 10, 25];
+/** The years before and after a point event in which its Pin shows. */
+export declare const EventWindowField: ({ onChange, value, }: {
+    onChange: (value: (typeof WINDOWS)[number]) => void;
+    value: (typeof WINDOWS)[number];
+}) => import("react").JSX.Element;
+export type EventWindowFieldProps = Parameters<typeof EventWindowField>[0];
 
 type Choice = {
     label: string;

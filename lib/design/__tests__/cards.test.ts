@@ -175,12 +175,12 @@ describe('previewHtml', () => {
     expect(html).not.toContain("h('form'");
   });
 
-  it('sets radios on the two cards that hold a radio and no other', () => {
+  it('sets radios on the cards that hold a radio and no other', () => {
     expect(
       CARDS.filter(({ radios }) => radios)
         .map(({ name }) => name)
         .sort()
-    ).toEqual(['DateDock', 'Segmented']);
+    ).toEqual(['DateDock', 'EventWindowField', 'LayerGroup', 'Segmented']);
   });
 
   it('sets the body to the body font', () => {
@@ -502,11 +502,37 @@ describe('CARDS', () => {
     );
   });
 
-  it('has the groups: 14 Actions, 8 Feedback, 10 Forms, 14 Map, 8 Foundation, 14 Overlays and 3 Layout', () => {
+  it('has the groups: 14 Actions, 8 Feedback, 10 Forms, 15 Map, 8 Foundation, 14 Overlays and 3 Layout', () => {
     const count = (group: string) =>
       CARDS.filter(card => card.group === group).length;
 
-    expect(GROUPS.map(count)).toEqual([14, 8, 10, 14, 8, 14, 3]);
+    expect(GROUPS.map(count)).toEqual([14, 8, 10, 15, 8, 14, 3]);
+  });
+
+  // EXP-01
+  it('shows the Event window field at 5 and 0, and at 5 in the end of the Pins group', () => {
+    const states = (name: string) =>
+      CARDS.find(card => card.name === name)!.states;
+
+    expect(
+      states('EventWindowField').map(({ label, props }) => [label, props.value])
+    ).toEqual([
+      ['EventWindowField · 5 yrs', 5],
+      ['EventWindowField · 0 yrs', 0],
+    ]);
+
+    const pins = states('LayerGroup').find(
+      ({ label }) => label === 'LayerGroup · Pins, with the Event window'
+    )!;
+
+    expect(pins.props.heading).toBe('Pins');
+    expect(pins.slots).toEqual({
+      end: {
+        control: 'EventWindowField',
+        handlers: ['onChange'],
+        props: { value: 5 },
+      },
+    });
   });
 
   it.each(CARDS.map(card => [card.name, card] as const))(

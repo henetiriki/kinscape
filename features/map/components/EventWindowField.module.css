@@ -1,0 +1,17 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  padding-block: var(--space-stack-2xs);
+}
+
+.description {
+  composes: description from '@ks/app/components/forms/CheckboxField.module.css';
+}
+
+.row {
+  align-items: center;
+  display: flex;
+  /* At 200% text the track fills the row, so "yrs" goes to the next line. */
+  flex-wrap: wrap;
+  gap: var(--space-gap-s);
+}

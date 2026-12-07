@@ -25,6 +25,15 @@ it('shows the count marker at Example Farm, and a card of its five looks', async
   ).toEqual([undefined, 'hover', 'focus', 'active', undefined]);
   expect(within(looks).getAllByTestId('ring')).toHaveLength(1);
   screen.getByRole('complementary', { name: 'Layers and filters' });
+  screen.getByText('8 of 214 shown on this date');
+  screen.getByText('Larger when a date is less sure');
+  expect(
+    (
+      within(
+        screen.getByRole('radiogroup', { name: 'Event window' })
+      ).getByRole('radio', { name: '5' }) as HTMLInputElement
+    ).checked
+  ).toBe(true);
 });
 
 it('titles the page', () => {

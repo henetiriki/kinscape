@@ -16,7 +16,7 @@ import {
 const NAMES = CONTROLS.map(({ name }) => name);
 
 describe('CONTROLS', () => {
-  it('lists the 63 shared controls, each from a file that exists', () => {
+  it('lists the 64 shared controls, each from a file that exists', () => {
     expect(NAMES).toEqual([
       'Button',
       'IconButton',
@@ -53,6 +53,7 @@ describe('CONTROLS', () => {
       'EventGlyph',
       'Panel',
       'LayerGroup',
+      'EventWindowField',
       'FilterFields',
       'SourcesList',
       'Credits',

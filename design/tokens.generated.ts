@@ -611,7 +611,13 @@ export const map = {
   "pin-halo": {
     "colour": "#9a3b12",
     "opacity": 0.24,
-    "blur": 0.8
+    "blur": 0.8,
+    "radius": {
+      "month": 16,
+      "year": 22,
+      "near": 30,
+      "far": 40
+    }
   },
   "selected": {
     "colour": "#264f29",

@@ -115,7 +115,8 @@ Under `prefers-reduced-motion`, drop every transition except a colour change. Ma
 - **Segmented control** (date precision, play speed): a `--segment` track; the selected segment is white with a small shadow.
 - **Chips** (event type filters): 28px pills. On: `--brand` border, `--brand-tint` fill. Off: `--line-strong` border, white.
 - **Tabs** (Layers / Filters): the selected tab gets `--brand-tint`. A count badge in `--brand` shows active filters.
-- **Layer rows:** a checkbox (accent `--brand`), the name in `type.label`, a one-line description in `--ink-3`. The description gives live facts, such as how many pins are true on the date.
+- **Layer rows:** a checkbox (accent `--brand`), the name in `type.label`, a one-line description in `--ink-3`. The description gives live facts, such as how many Pins the map shows on the date.
+- **Event window field:** a name, a description, a Segmented control of 0, 1, 5, 10 and 25, and "yrs". It ends the Pins group.
 - **Date dock:** step back, a typed date field, step forward, Year / Month / Day, a contested-claims note and Play with 1, 5 or 10 yr/s. Under that is the 1652–today slider with epoch ticks and the contested years hatched. The thumb snaps to each step at the chosen precision. The date field is the only date readout. Then "Jump to" epoch buttons and keyboard hints.
 - **Phone date sheet:** a non-modal bottom sheet, 152px collapsed and 432px expanded, with a grabber ("Expand the sheet"). Collapsed: the stepper around the date field and a round Play, 8px after Forward. Expanded adds the slider. No precision, speed, Jump to or hints.
 - **Jurisdiction popup:** "On this spot in {year}", the place name valid on that date, coordinates in mono, then the jurisdiction chain as level / name rows, then pins at that spot.
@@ -144,15 +145,15 @@ Hover darkens or tints. Pressed goes a step darker (`--brand-pressed`, or `--bra
 
 ## States
 
-| State                | Design                                                                                                                                                                            |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First load (NFR-02)  | Panel and date dock render at once from the URL. The map area shows a "Loading the map" card with a progress bar. For a date change, see Motion.         |
-| No pins in the tree  | A notice card in the middle of the map. The map still works as an atlas. No add button until data entry is designed.                                                              |
-| No pins on this date | A notice card at the top reads "No pins in {year}" and "Jump to {nearest year}". When filters are on, it also has "Clear filters". The Pins row reads "0 of N true on this date". |
-| Districts on         | Thin district lines under polity borders. Where coverage is partial, the Districts row says where (e.g. "On this date: Cape Colony only").                                        |
-| Terrain failed       | A banner with Retry. Borders and pins keep working because they load up front.                                                                                                    |
-| Account menu         | Signed-in email, People, Export all data (JSON and GeoJSON, NFR-04), Sources and attributions, Sign out, and the last backup time (Export: M3, backup time: M6).                  |
-| Phone, collapsed     | Date stepper and Play only.                                                                                                                                                       |
+| State                | Design                                                                                                                                                                             |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First load (NFR-02)  | Panel and date dock render at once from the URL. The map area shows a "Loading the map" card with a progress bar. For a date change, see Motion.          |
+| No pins in the tree  | A notice card in the middle of the map. The map still works as an atlas. No add button until data entry is designed.                                                               |
+| No pins on this date | A notice card at the top reads "No pins in {year}" and "Jump to {nearest year}". When filters are on, it also has "Clear filters". The Pins row reads "0 of N shown on this date". |
+| Districts on         | Thin district lines under polity borders. Where coverage is partial, the Districts row says where (e.g. "On this date: Cape Colony only").                                         |
+| Terrain failed       | A banner with Retry. Borders and pins keep working because they load up front.                                                                                                     |
+| Account menu         | Signed-in email, People, Export all data (JSON and GeoJSON, NFR-04), Sources and attributions, Sign out, and the last backup time (Export: M3, backup time: M6).                   |
+| Phone, collapsed     | Date stepper and Play only.                                                                                                                                                        |
 
 ## Feedback and validation
 
@@ -238,8 +239,8 @@ Every map visual is something MapLibre GL can draw: flat fills, solid or dashed 
 | Context labels          | Public Sans Italic, uppercase, `map.context-label`                                                  |
 | Quiet labels            | `map.muted-label`                                                                                   |
 | Label halo              | `map.label-halo`, the land colour                                                                   |
-| Pins                    | `map.pin`, with its `halo` ring                                                                     |
-| Uncertainty halo        | `map.pin-halo`; radius grows with the date range                                                    |
+| Pins                    | `map.pin`, with its `halo` ring; `map.pin.fuzzy-opacity` when the date is uncertain                 |
+| Uncertainty halo        | `map.pin-halo`; radius steps 16, 22, 30 and 40 as the date grows less sure                          |
 | Selected point          | `map.selected` (`--brand`)                                                                          |
 
 Avoid what MapLibre can't do: shadows, glows or gradients on polygons, dashed circle outlines, and boxes behind labels. Anything you click or type into is HTML over the map.

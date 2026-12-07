@@ -239,6 +239,7 @@ it('labels the slider of the expanded phone sheet 1652 and Today only', () => {
   expect(screen.queryByText('2000')).toBeNull();
 });
 
+// MAP-03
 it('labels the desktop slider every 50 years', () => {
   setup(today);
   expect(screen.getAllByText(/^(1700|2000)$/)).toHaveLength(2);

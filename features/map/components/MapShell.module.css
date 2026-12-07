@@ -1,12 +1,7 @@
-/* The credits line above the phone sheet, inside the dock slot. The line is plain text and stays below the sheet, so the sheet's grabber and message take a tap where the text is. */
+/* The credits line above the phone sheet, inside the dock slot. */
 .credits {
   padding: 0 var(--size-gutter-phone) var(--space-inset-2xs);
   text-align: right;
-}
-
-/* The button stacks above the sheet, so it takes a tap where its hit area overlaps the grabber's. */
-.credits button {
-  z-index: var(--z-furniture);
 }
 
 /* The toast sits at the bottom centre of the free map area, above the dock. */

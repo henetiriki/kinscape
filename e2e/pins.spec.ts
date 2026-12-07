@@ -504,7 +504,8 @@ test.describe('on a phone', () => {
           const x = left + width / 2;
           const y = top + height / 2;
 
-          if (x > 120 && x < window.innerWidth - 120 && y > 220 && y < 420) {
+          // The window is the free map area: the map centre follows the 128px collapsed sheet, so a marker rests near y 420.
+          if (x > 120 && x < window.innerWidth - 120 && y > 232 && y < 432) {
             return { x, y };
           }
         }

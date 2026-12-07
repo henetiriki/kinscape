@@ -17,7 +17,6 @@
 }
 
 .grabber {
-  composes: hitAreaFill from '@ks/app/components/foundation/hit-area.module.css';
   background: none;
   border: 0;
   cursor: pointer;

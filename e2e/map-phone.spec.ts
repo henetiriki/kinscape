@@ -325,8 +325,8 @@ test.describe('phone, 392 × 844', () => {
 test.describe('narrow phone, 320 × 844', () => {
   test.use({ viewport: { height: 844, width: 320 } });
 
-  // NFR-05: the credits text wraps over the grabber's hit area at 320px, so the grabber takes the tap there. The Attributions button, which is right-aligned and clear of the grabber, stacks above the sheet in its own hit area, which reaches into the sheet.
-  test('the credits text leaves the grabber its tap, and Attributions takes its own', async ({
+  // NFR-05: the credits text wraps over the grabber's hit area at 320px, so the grabber takes the tap there. The Attributions button, which is right-aligned, is clear of the grabber.
+  test('the credits text leaves the grabber its tap, and Attributions is clear of it', async ({
     page,
   }) => {
     await page.goto('/');
@@ -335,23 +335,11 @@ test.describe('narrow phone, 320 × 844', () => {
     const grabber = page.getByRole('button', { name: 'Expand the sheet' });
     const grabberBox = await box(grabber);
     const sheetBox = await box(sheet(page));
-    const attributions = page.getByRole('button', { name: 'Attributions' });
-    const attributionsBox = await box(attributions);
+    const attributionsBox = await box(
+      page.getByRole('button', { name: 'Attributions' })
+    );
 
     expect(attributionsBox.x).toBeGreaterThan(grabberBox.x + grabberBox.width);
-    expect(
-      await attributions.evaluate(
-        (node, point) => {
-          const hit = document.elementFromPoint(point.x, point.y);
-
-          return hit !== null && node.contains(hit);
-        },
-        {
-          x: attributionsBox.x + attributionsBox.width / 2,
-          y: sheetBox.y + 5,
-        }
-      )
-    ).toBe(true);
     await page.mouse.click(
       grabberBox.x + grabberBox.width / 2,
       sheetBox.y - 21

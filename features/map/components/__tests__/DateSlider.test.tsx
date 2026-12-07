@@ -71,6 +71,7 @@ it('labels 1652, every 50th year and Today, but not a year at the end', () => {
   ]);
 });
 
+// MAP-03
 it("labels only 1652 and Today with labels='ends'", () => {
   const { container } = setup({ labels: 'ends' });
   // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the year labels are aria-hidden spans with no role; the test checks all of them in order

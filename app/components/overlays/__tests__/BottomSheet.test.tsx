@@ -20,7 +20,7 @@ it('makes the grabber a touch-size box centred on the sheet top edge, with the h
   expect(grabber).toContain('top: calc(-1 * var(--size-touch) / 2)');
   expect(grabber).not.toContain('--grabber-');
   expect(/\.sheet \{[^}]*\}/.exec(css)![0]).toContain('position: relative');
-  expect(screen.queryByRole('button', { name: 'Expand the sheet' })).toBeNull();
+  expect(grabber).toContain('left: calc(50% - var(--size-touch) / 2)');
   render(
     <BottomSheet expanded={false} onExpandedChange={vi.fn()}>
       <p>Inside</p>

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Map" height=200 -->
+<!-- @dsCard group="Map" height=480 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,6 +10,7 @@ body { margin: 0; padding: 16px; font-family: var(--font-body); }
 .ks-label { color: var(--ink-3); }
 .ks-case[data-form='running'] { display: block; }
 .ks-case[data-form='running'] > .ks-label { display: block; margin-bottom: var(--space-stack-xs); }
+.ks-scope { display: contents; }
 </style>
 </head>
 <body>
@@ -20,7 +21,7 @@ body { margin: 0; padding: 16px; font-family: var(--font-body); }
   var noop = function () {};
   var Control = window.KinScape["LayerGroup"];
   var handlers = ["rows.onChange"];
-  var states = [{"label":"LayerGroup · rows on and off","props":{"heading":"Boundaries","rows":[{"checked":true,"description":"Colonies, republics, provinces, homelands","id":"polities","label":"Polities"},{"checked":false,"description":"Drostdy and magisterial districts","id":"districts","label":"Districts"}]}}];
+  var states = [{"label":"LayerGroup · rows on and off","props":{"heading":"Boundaries","rows":[{"checked":true,"description":"Colonies, republics, provinces, homelands","id":"polities","label":"Polities"},{"checked":false,"description":"Drostdy and magisterial districts","id":"districts","label":"Districts"}]}},{"label":"LayerGroup · Pins, with the Event window","props":{"heading":"Pins","rows":[{"checked":true,"description":"8 of 214 shown on this date","id":"pins","label":"Pins","size":"m"},{"checked":true,"description":"Larger when a date is less sure","id":"halos","label":"Uncertainty halos","size":"m"}]},"slots":{"end":{"control":"EventWindowField","handlers":["onChange"],"props":{"value":5}}}}];
   var give = function (props, names) {
     names.forEach(function (name) {
       var at = name.indexOf('.');
@@ -48,7 +49,7 @@ body { margin: 0; padding: 16px; font-family: var(--font-body); }
     Object.keys(state.slots || {}).forEach(function (name) { props[name] = make(state.slots[name], name); });
     var children = Array.isArray(state.children) ? state.children.map(make) : state.children;
     var control = children === undefined ? h(Control, props) : h(Control, props, children);
-    return h('figure', Object.assign({ className: 'ks-case', key: index }, state.form ? { 'data-form': state.form.name, style: { width: state.form.box } } : {}), h('figcaption', { className: 'small ks-label', id: 'ks-case-' + index }, state.label), control);
+    return h('form', { className: 'ks-scope', key: index, onSubmit: function (event) { event.preventDefault(); } }, h('figure', Object.assign({ className: 'ks-case', key: index }, state.form ? { 'data-form': state.form.name, style: { width: state.form.box } } : {}), h('figcaption', { className: 'small ks-label', id: 'ks-case-' + index }, state.label), control));
   });
   ReactDOM.flushSync(function () {
     ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, items));

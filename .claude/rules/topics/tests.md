@@ -48,4 +48,4 @@ Before you report done, run the checks that the table gives your run. Paste the 
 | Refine, or a run that changes no file | None                                                                                                                                                                                                     |
 | Any other run                         | All of Commands                                                                                                                                                                                          |
 
-In a local session, run `e2e` and the design commands with `scripts/ci-container.sh`. [Local container](../../../docs/infrastructure.md#local-container) gives the setup and the limits. If Docker is not available, say so under Evidence. Name the CI job as the check.
+In a local session, run `e2e` and the design commands with `scripts/ci-container.sh`. [Local container](../../../docs/infrastructure.md#local-container) gives the setup and the limits. If the launcher prints "Docker is not running", say so under Evidence. Name the CI job as the check.

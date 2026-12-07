@@ -10,6 +10,8 @@ Rules for every step:
 
 - Run each `git push`, `git pull`, `git fetch` and `gh` command alone.
 - Run `git push origin <branch>`, not a bare `git push`. A bare push writes an upstream to `.git/config`, which the sandbox denies.
+- Run `e2e` and each `design:*` command only as `scripts/ci-container.sh <npm script>`, from the project root. Put each extra argument after the script name, as in `scripts/ci-container.sh design:check -g "design: Map"`. The sandbox exclusion matches only this form.
+- Do not check Docker before you run the launcher. Do not run `docker info`, `which docker` or a socket check. The launcher checks Docker itself.
 - Write a PR body to a file. Pass the file with `--body-file`.
 - If a stop needs no decision, report it in the session. Post no PR comment. Examples:
   - a dirty tree;

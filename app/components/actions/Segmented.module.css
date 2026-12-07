@@ -4,9 +4,12 @@
   background: var(--segment);
   border-radius: var(--radius-segment);
   display: inline-flex;
-  /* At 200% text, five options pass the width of the Panel: they wrap, not clip (NFR-06). */
+  /* At 200% text, five options pass the width of the Panel: they wrap, not clip (NFR-06).
+     No shrink in a flex row, so the options wrap only when the track alone passes its box. */
+  flex-shrink: 0;
   flex-wrap: wrap;
   gap: var(--space-gap-2xs);
+  max-width: 100%;
   padding: var(--space-inset-2xs);
 }
 

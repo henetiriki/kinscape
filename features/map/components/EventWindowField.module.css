@@ -11,5 +11,7 @@
 .row {
   align-items: center;
   display: flex;
+  /* At 200% text the track fills the row, so "yrs" goes to the next line. */
+  flex-wrap: wrap;
   gap: var(--space-gap-s);
 }

@@ -111,4 +111,5 @@ If the `docs/infrastructure.md` row passes its word budget, `scripts/word-count.
 
 - `e2e/design-open.ts` also exports `runsScreenFree`, which `large-text.spec.ts` calls to define its two screen-free tests on shard 1 only.
 - `scripts/word-count.mts` and its test raise the `docs/infrastructure.md` budget from 1180 to 1230 words, for the `DESIGN_SHARD` row.
-- Step 3 counts: with no shard, `npm run design:check -- --list` gives 153 tests (148 plus 5 `setup`). The CI sandbox denies an env prefix, so the `DESIGN_SHARD=1/2` and `2/2` counts wait for the local session.
+- `ci-shards.test.ts` and `playwright-failures.test.ts` find the shard step by its full command, because `runs` matches only the start of a command and this one starts with `DESIGN_SHARD=`.
+- Step 3 counts: with no shard, `npm run design:check -- --list` gives 153 tests (148 plus 5 `setup`). The local session ran the shards: `DESIGN_SHARD=1/2` gives 76 tests (28 design, 48 large-text) and `2/2` gives 72 (28 and 44), each plus 5 `setup`.

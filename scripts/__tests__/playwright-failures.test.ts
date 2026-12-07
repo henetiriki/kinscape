@@ -209,7 +209,7 @@ describe('the failure artifacts of ci.yml', () => {
       [
         'design-shard',
         'design-failures-${{ strategy.job-index }}',
-        'npm run design:check',
+        'DESIGN_SHARD=$((JOB_INDEX + 1))/$JOB_TOTAL npm run design:check',
       ],
       ['gallery', 'gallery', 'npm run design:gallery'],
     ]) {

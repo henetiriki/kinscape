@@ -59,12 +59,12 @@
   flex: none;
 }
 
-/* The ring of a control at the edge needs room: the scroll box clips it. */
+/* The scroll box clips a ring, and the Close button that sits 8px up and right of the details, so the box has that room on three sides and a negative margin that keeps the content in place. */
 .sheetDetails {
-  margin-inline: calc(-1 * var(--space-inset-xs));
+  margin: calc(-1 * var(--space-inset-xs)) calc(-1 * var(--space-inset-xs)) 0;
   min-height: 0;
   overflow-y: auto;
-  padding-inline: var(--space-inset-xs);
+  padding: var(--space-inset-xs) var(--space-inset-xs) 0;
 }
 
 /* The line between the slider and the details. */

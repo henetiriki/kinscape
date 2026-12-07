@@ -54,8 +54,9 @@
   margin-top: var(--space-gap-xs);
 }
 
-/* The sheet has a fixed height. The slider keeps its 44px, so a tall detail scrolls and does not squeeze the slider. */
+/* The sheet has a fixed height. The slider keeps its size, so a tall detail scrolls and does not squeeze the slider. `flow-root` keeps the negative margin of the range input inside the slider: without it the margin escapes through this box and the thumb leaves the track. */
 .sheetSlider {
+  display: flow-root;
   flex: none;
 }
 

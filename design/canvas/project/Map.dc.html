@@ -77,7 +77,8 @@ class Component extends DCLogic {
       events: { birth: true, baptism: true, residence: true, marriage: true, divorce: true, death: true, burial: true, land: true, occupation: true, other: true },
       person: '',
       surnames: ['Rossouw'],
-      branch: ''
+      branch: '',
+      eventWindow: 5
     };
   }
   renderVals() {
@@ -116,7 +117,7 @@ class Component extends DCLogic {
       groups: {
         boundaries: [row('polities', 'Polities', 'Colonies, republics, provinces, homelands'), row('districts', 'Districts', L.districts ? 'On this date: Cape Colony only' : 'Drostdy and magisterial districts')],
         basemap: [row('names', 'Place names', 'As they were on the map date'), row('rivers', 'Rivers', 'Many early borders follow them'), row('terrain', 'Terrain', 'Hillshade, no modern borders')],
-        pins: [row('pins', 'Pins', variant === 'empty-tree' ? 'None in your tree yet' : variant === 'empty-date' ? '0 of 214 true on this date' : loading ? 'Loading…' : '8 of 214 true on this date'), row('halos', 'Uncertainty halos', 'Grow with the date range')]
+        pins: [row('pins', 'Pins', variant === 'empty-tree' ? 'None in your tree yet' : variant === 'empty-date' ? '0 of 214 shown on this date' : loading ? 'Loading…' : '8 of 214 shown on this date'), row('halos', 'Uncertainty halos', 'Larger when a date is less sure')]
       },
     };
 
@@ -336,7 +337,11 @@ class Component extends DCLogic {
       })] : [
         h(K.LayerGroup, { heading: 'Boundaries', rows: layerRows(groups.boundaries) }),
         h(K.LayerGroup, { heading: 'Basemap', rows: layerRows(groups.basemap, 'm') }),
-        h(K.LayerGroup, { heading: 'Pins', rows: layerRows(groups.pins, 'm') })
+        h(K.LayerGroup, {
+          end: h(K.EventWindowField, { onChange: eventWindow => this.setState({ eventWindow }), value: s.eventWindow }),
+          heading: 'Pins',
+          rows: layerRows(groups.pins, 'm')
+        })
       ])) : undefined,
       search: vals.chrome ? h(K.SearchBar, { form: 'bar' }) : undefined,
       sourcesDialog: vals.sourcesDialog,

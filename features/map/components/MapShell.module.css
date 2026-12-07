@@ -1,8 +1,11 @@
-/* The credits line above the phone sheet, inside the dock slot. It stacks above the sheet, so a credits control takes a tap where it overlaps the grabber's hit area. */
+/* The credits line above the phone sheet, inside the dock slot. The line is plain text and stays below the sheet, so the sheet's grabber and message take a tap where the text is. */
 .credits {
   padding: 0 var(--size-gutter-phone) var(--space-inset-2xs);
-  position: relative;
   text-align: right;
+}
+
+/* The button stacks above the sheet, so it takes a tap where its hit area overlaps the grabber's. */
+.credits button {
   z-index: var(--z-furniture);
 }
 

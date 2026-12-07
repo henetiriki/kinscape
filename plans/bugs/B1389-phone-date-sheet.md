@@ -110,5 +110,6 @@ The focus ring draws on the button box. On `main` it is a 60 × 20px box around 
 
 ## Deviations
 
+- The credits wrapper does not get `position: relative` and `z-index`. The phone credits are a `<p>` that can wrap, and a raised wrapper covers its whole box, also the empty space above the sheet. The `.credits button` rule gets `z-index: var(--z-furniture)` instead. The text stays below the sheet and the message.
 - Big: the CI build did not build the hand-back rows: the token, `app/tokens.css`, `design/tokens.generated.ts`, `design.test.ts`, `components.md`, the canvas and the render files. The collapsed sheet stays 152px until the token changes (checks 4 and 8's lift rely on it).
 - Big: the e2e rows (`map-phone.spec.ts`, `gallery-looks.spec.ts`) are not built. They need the 128px token and a browser run (checks 3 to 8).

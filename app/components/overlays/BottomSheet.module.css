@@ -22,13 +22,12 @@
   border: 0;
   cursor: pointer;
   height: var(--size-touch);
-  left: 50%;
   padding: 0;
 
-  /* The button is the 44px hit area, centred on the sheet's top edge. The handle in the flow sits in its lower half. */
+  /* The button is the 44px hit area, centred on the sheet's top edge. The handle in the flow sits in its lower half. `left` centres it with no transform: the snapshot export cannot read the `matrix()` that a transform computes to. */
+  left: calc(50% - var(--size-touch) / 2);
   position: absolute;
   top: calc(-1 * var(--size-touch) / 2);
-  transform: translateX(-50%);
   width: var(--size-touch);
 
   /* The content starts inside the 44px hit area. A positioned child, such as the date row, takes the tap there unless the grabber is above it. */

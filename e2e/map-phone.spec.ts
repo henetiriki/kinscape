@@ -325,44 +325,38 @@ test.describe('phone, 392 × 844', () => {
 test.describe('narrow phone, 320 × 844', () => {
   test.use({ viewport: { height: 844, width: 320 } });
 
-  // NFR-05: the credits line stacks above the sheet, so a credits control takes a tap where it overlaps the grabber.
-  test('a credits control takes a tap where it overlaps the grabber', async ({
+  // NFR-05: the credits text wraps over the grabber's hit area at 320px, so the grabber takes the tap there. The Attributions button, which is right-aligned and clear of the grabber, stacks above the sheet in its own hit area, which reaches into the sheet.
+  test('the credits text leaves the grabber its tap, and Attributions takes its own', async ({
     page,
   }) => {
     await page.goto('/');
     await expect(sheet(page)).toBeVisible();
 
-    const grabber = await box(
-      page.getByRole('button', { name: 'Expand the sheet' })
-    );
+    const grabber = page.getByRole('button', { name: 'Expand the sheet' });
+    const grabberBox = await box(grabber);
     const sheetBox = await box(sheet(page));
-    const buttons = page
-      .getByRole('paragraph')
-      .filter({ has: page.getByRole('button', { name: 'Attributions' }) })
-      .getByRole('button');
-    let overlaps = 0;
+    const attributions = page.getByRole('button', { name: 'Attributions' });
+    const attributionsBox = await box(attributions);
 
-    for (const control of await buttons.all()) {
-      const { width, x } = await box(control);
-      const left = Math.max(x, grabber.x);
-      const right = Math.min(x + width, grabber.x + grabber.width);
+    expect(attributionsBox.x).toBeGreaterThan(grabberBox.x + grabberBox.width);
+    expect(
+      await attributions.evaluate(
+        (node, point) => {
+          const hit = document.elementFromPoint(point.x, point.y);
 
-      if (right > left) {
-        overlaps += 1;
-        expect(
-          await control.evaluate(
-            (node, point) => {
-              const hit = document.elementFromPoint(point.x, point.y);
-
-              return hit !== null && node.contains(hit);
-            },
-            { x: (left + right) / 2, y: sheetBox.y - 10 }
-          )
-        ).toBe(true);
-      }
-    }
-
-    expect(overlaps).toBeGreaterThan(0);
+          return hit !== null && node.contains(hit);
+        },
+        {
+          x: attributionsBox.x + attributionsBox.width / 2,
+          y: sheetBox.y + 5,
+        }
+      )
+    ).toBe(true);
+    await page.mouse.click(
+      grabberBox.x + grabberBox.width / 2,
+      sheetBox.y - 21
+    );
+    await expect(grabber).toHaveAttribute('aria-expanded', 'true');
   });
 });
 

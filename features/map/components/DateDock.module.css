@@ -61,13 +61,13 @@
   flex-direction: column;
 }
 
-/* The scroll box clips a ring, and the Close button that sits 8px up and right of the details, so the box has that room above and at the sides. It also covers the bottom padding of the sheet, so content that is a few px too tall fits and does not scroll. Negative margins keep the content in place. */
+/* The scroll box clips what leaves it. The Close button sits 8px up and right of the details, and its 44px hit area and its focus ring reach about 8px past it, so the box has 16px above and at the sides. It also covers the bottom padding of the sheet, so content that is a few px too tall fits and does not scroll. Negative margins keep the content in place. */
 .sheetDetails {
-  margin: calc(-1 * var(--space-inset-xs)) calc(-1 * var(--space-inset-xs))
+  margin: calc(-1 * var(--space-inset-m)) calc(-1 * var(--space-inset-m))
     calc(-1 * var(--space-inset-l));
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-inset-xs) var(--space-inset-xs) var(--space-inset-l);
+  padding: var(--space-inset-m) var(--space-inset-m) var(--space-inset-l);
 }
 
 /* The line between the slider and the details. */

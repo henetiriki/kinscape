@@ -60,6 +60,7 @@ import { CountMarker } from '@ks/features/map/components/CountMarker';
 import { Credits } from '@ks/features/map/components/Credits';
 import { DateDock } from '@ks/features/map/components/DateDock';
 import { DateField } from '@ks/features/map/components/DateField';
+import { EventWindowField } from '@ks/features/map/components/EventWindowField';
 import { FilterFields } from '@ks/features/map/components/FilterFields';
 import { LayerGroup } from '@ks/features/map/components/LayerGroup';
 import { LayersButton } from '@ks/features/map/components/LayersButton';
@@ -208,6 +209,7 @@ export const COMPONENTS = {
   DialogPanel,
   Divider,
   EventGlyph,
+  EventWindowField,
   FilterFields,
   FuzzyDateField,
   Icon,
@@ -1028,6 +1030,23 @@ export const CASES: [string, ReactElement][] = [
       key='group'
       rows={LAYER_GROUPS[0].rows.map(row => ({ ...row, onChange: noop }))}
     />,
+  ],
+  [
+    'LayerGroup · Pins, with the Event window',
+    <LayerGroup
+      end={<EventWindowField onChange={noop} value={5} />}
+      heading={LAYER_GROUPS[2].heading}
+      key='group-end'
+      rows={LAYER_GROUPS[2].rows.map(row => ({ ...row, onChange: noop }))}
+    />,
+  ],
+  [
+    'EventWindowField · 5 yrs',
+    <EventWindowField key='five' onChange={noop} value={5} />,
+  ],
+  [
+    'EventWindowField · 0 yrs',
+    <EventWindowField key='zero' onChange={noop} value={0} />,
   ],
   [
     'FilterFields · empty',

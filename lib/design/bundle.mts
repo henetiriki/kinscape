@@ -60,6 +60,10 @@ export const CONTROLS: Control[] = [
   { name: 'EventGlyph', path: 'lib/ui/EventGlyph.tsx' },
   { name: 'Panel', path: 'features/map/components/Panel.tsx' },
   { name: 'LayerGroup', path: 'features/map/components/LayerGroup.tsx' },
+  {
+    name: 'EventWindowField',
+    path: 'features/map/components/EventWindowField.tsx',
+  },
   { name: 'FilterFields', path: 'features/map/components/FilterFields.tsx' },
   { name: 'SourcesList', path: 'features/map/components/SourcesDialog.tsx' },
   { name: 'Credits', path: 'features/map/components/Credits.tsx' },

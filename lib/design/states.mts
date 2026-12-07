@@ -1106,14 +1106,44 @@ export const CARDS: Card[] = [
     design: ['Layer rows'],
     group: 'Map',
     handlers: LAYER_HANDLERS,
-    height: 200,
+    height: 480,
     name: 'LayerGroup',
     pad: 0,
+    radios: true,
     states: [
       one('LayerGroup · rows on and off', {
         heading: LAYER_GROUPS[0].heading,
         rows: LAYER_GROUPS[0].rows,
       }),
+      one(
+        'LayerGroup · Pins, with the Event window',
+        {
+          heading: LAYER_GROUPS[2].heading,
+          rows: LAYER_GROUPS[2].rows,
+        },
+        undefined,
+        {
+          end: {
+            control: 'EventWindowField',
+            handlers: ['onChange'],
+            props: { value: 5 },
+          },
+        }
+      ),
+    ],
+  },
+  {
+    box: PANEL_BOX,
+    design: ['Event window field'],
+    group: 'Map',
+    handlers: ['onChange'],
+    height: 280,
+    name: 'EventWindowField',
+    pad: 0,
+    radios: true,
+    states: [
+      one('EventWindowField · 5 yrs', { value: 5 }),
+      one('EventWindowField · 0 yrs', { value: 0 }),
     ],
   },
   {

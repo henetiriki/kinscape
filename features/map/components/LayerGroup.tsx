@@ -20,9 +20,12 @@ type LayerRow = {
 
 /** A heading and checkbox rows, named by the heading. */
 export const LayerGroup = ({
+  end,
   heading,
   rows,
 }: {
+  /** Drawn after the rows, inside the group. */
+  end?: ReactNode;
   heading: string;
   rows: LayerRow[];
 }) => {
@@ -40,6 +43,7 @@ export const LayerGroup = ({
           onChange={event => onChange(event.target.checked)}
         />
       ))}
+      {end}
     </div>
   );
 };

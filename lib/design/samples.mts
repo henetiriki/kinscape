@@ -246,14 +246,14 @@ export const LAYER_GROUPS = [
     rows: [
       {
         checked: true,
-        description: '8 of 214 true on this date',
+        description: '8 of 214 shown on this date',
         id: 'pins',
         label: 'Pins',
         size: 'm' as const,
       },
       {
         checked: true,
-        description: 'Grow with the date range',
+        description: 'Larger when a date is less sure',
         id: 'halos',
         label: 'Uncertainty halos',
         size: 'm' as const,

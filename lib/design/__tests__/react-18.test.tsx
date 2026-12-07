@@ -21,6 +21,7 @@ import { TextField } from '@ks/app/components/forms/TextField';
 import { TokenField } from '@ks/app/components/forms/TokenField';
 import { DialogPanel } from '@ks/app/components/overlays/Dialog';
 import { Menu } from '@ks/app/components/overlays/Menu';
+import { EventWindowField } from '@ks/features/map/components/EventWindowField';
 import {
   ACCOUNT,
   CASES,
@@ -137,6 +138,15 @@ describe('interactions', () => {
     );
     fireEvent.click(screen.getByRole('radio', { name: 'List' }));
     expect(onChange).toHaveBeenCalledWith('list');
+    quiet();
+  });
+
+  it('EventWindowField reports the picked number', () => {
+    const onChange = vi.fn();
+
+    render(<EventWindowField onChange={onChange} value={5} />);
+    fireEvent.click(screen.getByRole('radio', { name: '10' }));
+    expect(onChange).toHaveBeenCalledWith(10);
     quiet();
   });
 

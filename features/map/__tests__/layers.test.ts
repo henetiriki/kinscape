@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { PlaceMarker } from '@ks/features/map/components/PlaceMarker';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
-import type { MapPin } from '@ks/lib/domain/pins/types.ts';
+import type { MapPin, ShownPin } from '@ks/lib/domain/pins/types.ts';
 
 import { map } from '@ks/design/tokens.generated.ts';
 import { dateFilter } from '@ks/features/map/filter';
@@ -15,6 +15,7 @@ import { pinsLayer } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
+import { EVENT_WINDOW_YEARS, shownDays } from '@ks/lib/domain/pins/shown.mts';
 import { spanOf } from '@ks/lib/domain/pins/span.mts';
 import { EVENT_ORDER, EVENT_PATHS } from '@ks/lib/ui/EventGlyph';
 
@@ -50,26 +51,32 @@ describe('polityLayer', () => {
   });
 });
 
+const withShown = (pin: MapPin): ShownPin => ({
+  ...pin,
+  shown: shownDays(pin, EVENT_WINDOW_YEARS),
+});
+
 const pinOn = (
   id: number,
   from: string,
   to: null | string,
   eventType: MapPin['eventType'] = 'residence'
-): MapPin => ({
-  date1: from.slice(0, 4),
-  eventType,
-  id: `pin-${id}` as MapPin['id'],
-  latitude: -33.9,
-  longitude: 18.4,
-  placeId: `place-${id}` as MapPin['placeId'],
-  qualifier: 'EXACT',
-  span: { validFrom: toDay(from), validTo: to === null ? null : toDay(to) },
-});
+): ShownPin =>
+  withShown({
+    date1: from.slice(0, 4),
+    eventType,
+    id: `pin-${id}` as MapPin['id'],
+    latitude: -33.9,
+    longitude: 18.4,
+    placeId: `place-${id}` as MapPin['placeId'],
+    qualifier: 'EXACT',
+    span: { validFrom: toDay(from), validTo: to === null ? null : toDay(to) },
+  });
 // The span that a Pin dated FROM 1840 TO 1855 gets: it ends on 1856-01-01.
-const RESIDENCE: MapPin = {
+const RESIDENCE: ShownPin = withShown({
   ...pinOn(1, '1840-01-01', null),
   span: spanOf(fuzzyDateOf('FROM', '1840', '1855'), {}),
-};
+});
 
 // PIN-03, PIN-06
 describe('pinsLayer', () => {
@@ -83,8 +90,8 @@ describe('pinsLayer', () => {
         geometry: [],
         id: 1,
         properties: {
-          validFrom: pins[0].span.validFrom,
-          validTo: pins[0].span.validTo,
+          validFrom: pins[0].shown.validFrom,
+          validTo: pins[0].shown.validTo,
         },
         type: 1,
       }
@@ -108,15 +115,16 @@ describe('pinsLayer', () => {
             properties: {
               eventType: 'residence',
               id: 'pin-1',
-              validFrom: RESIDENCE.span.validFrom,
-              validTo: RESIDENCE.span.validTo,
+              validFrom: RESIDENCE.shown.validFrom,
+              validTo: RESIDENCE.shown.validTo,
             },
             type: 'Feature',
           },
           expect.objectContaining({
             properties: expect.objectContaining({
               eventType: 'birth',
-              validTo: null,
+              validFrom: toDay('1895-01-01'),
+              validTo: toDay('1906-01-01'),
             }),
           }),
         ],
@@ -240,7 +248,7 @@ describe('pinsLayer', () => {
     });
   });
 
-  it('counts the Pins true on the Map date in the caption', () => {
+  it('counts the Pins that the map shows on the Map date in the caption', () => {
     const pins = [
       RESIDENCE,
       pinOn(2, '1900-01-01', '1910-01-01'),
@@ -250,14 +258,46 @@ describe('pinsLayer', () => {
 
     expect(typeof caption).toBe('function');
     expect((caption as (day: Day) => string)(toDay('1850-06-01'))).toBe(
-      '1 of 3 true on this date'
+      '1 of 3 shown on this date'
     );
     expect((caption as (day: Day) => string)(toDay('1860-06-01'))).toBe(
-      '0 of 3 true on this date'
+      '0 of 3 shown on this date'
+    );
+    expect((caption as (day: Day) => string)(toDay('1948-06-01'))).toBe(
+      '1 of 3 shown on this date'
     );
     expect((caption as (day: Day) => string)(toDay('2000-06-01'))).toBe(
-      '1 of 3 true on this date'
+      '0 of 3 shown on this date'
     );
+  });
+
+  // EXP-01
+  it('counts a Point event within its window and a Range event within its span', () => {
+    const caption = pinsLayer([
+      { ...pinOn(1, '1850-01-01', null, 'birth'), date1: '1850' },
+      pinOn(2, '1900-01-01', '1910-01-01'),
+    ]).description as (day: Day) => string;
+
+    expect(caption(toDay('1853-06-01'))).toBe('1 of 2 shown on this date');
+  });
+
+  // EXP-01
+  it('draws a Point event only within 5 years of its date', () => {
+    const layer = pinsLayer([pinOn(1, '1850-01-01', null, 'birth')]);
+    const { properties } = (
+      layer.sources.pins as { data: { features: Feature[] } }
+    ).data.features[0];
+    const drawn = (day: string) => {
+      const [filter] = Object.values(layer.filters(toDay(day)));
+
+      return featureFilter(filter, 'filter').filter(
+        { zoom: 0 },
+        { geometry: [], id: 1, properties: properties!, type: 1 }
+      );
+    };
+
+    expect(drawn('1855-06-01')).toBe(true);
+    expect(drawn('1856-06-01')).toBe(false);
   });
 
   describe('a Place with several Pins', () => {
@@ -280,9 +320,8 @@ describe('pinsLayer', () => {
       ]);
 
       expect(features).toEqual([
-        ['pin-2', toDay('1890-01-01'), toDay('1899-01-01')],
-        ['pin-2', toDay('1900-01-01'), toDay('1901-01-01')],
-        ['pin-2', toDay('1902-01-01'), toDay('1906-01-01')],
+        ['pin-2', toDay('1890-01-01'), toDay('1894-01-01')],
+        ['pin-4', toDay('1906-01-01'), toDay('1907-01-01')],
       ]);
     });
 
@@ -297,12 +336,43 @@ describe('pinsLayer', () => {
       expect(props.pins).toEqual([
         { event: 'residence', id: 'pin-2', reading: 'In 1890' },
         { event: 'marriage', id: 'pin-3', reading: 'In 1899' },
+        { event: 'birth', id: 'pin-4', reading: 'In 1901' },
       ]);
       expect(props.selected).toBe(false);
     });
 
+    // EXP-01
+    it('draws a birth, then a count marker, then a residence at one Place', () => {
+      const birth = {
+        ...pinOn(5, '1850-01-01', null, 'birth'),
+        date1: '1850',
+      };
+      const residence = {
+        ...pinOn(6, '1852-01-01', '1861-01-01'),
+        date1: '1852',
+      };
+      const layer = pinsLayer([birth, residence]);
+      const markers = (day: string) =>
+        layer.markers!(toDay(day), undefined, () => {});
+      const alone = (
+        layer.sources.pins as { data: { features: Feature[] } }
+      ).data.features.map(({ properties }) => [
+        properties!.id,
+        properties!.validFrom,
+        properties!.validTo,
+      ]);
+
+      expect(alone).toEqual([
+        ['pin-5', toDay('1845-01-01'), toDay('1852-01-01')],
+        ['pin-6', toDay('1856-01-01'), toDay('1861-01-01')],
+      ]);
+      expect(markers('1849-06-01')).toEqual([]);
+      expect(markers('1854-06-01')).toHaveLength(1);
+      expect(markers('1858-06-01')).toEqual([]);
+    });
+
     it('places no marker on a day the Place shows one Pin', () => {
-      expect(markersOn('1895-06-01')).toEqual([]);
+      expect(markersOn('1892-06-01')).toEqual([]);
     });
 
     // PIN-02
@@ -327,7 +397,7 @@ describe('pinsLayer', () => {
     });
     expect(
       (none.description as (day: Day) => string)(toDay('1850-01-01'))
-    ).toBe('0 of 0 true on this date');
+    ).toBe('0 of 0 shown on this date');
   });
 });
 

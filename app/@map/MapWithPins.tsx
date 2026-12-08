@@ -18,6 +18,7 @@ import { usePinDetails, usePins } from '@ks/features/pins';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { chainRowsOf, savedText } from '@ks/lib/domain/pins/chain.mts';
+import { EVENT_WINDOW_YEARS, shownDays } from '@ks/lib/domain/pins/shown.mts';
 
 const popupStateOf = (loaded: boolean, failed: boolean) => {
   if (loaded) return 'loaded' as const;
@@ -102,7 +103,7 @@ const pinProp = (
       place={form === 'floating' ? place : undefined}
     />
   ),
-  span: open.span,
+  shown: shownDays(open, EVENT_WINDOW_YEARS),
 });
 
 /**

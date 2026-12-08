@@ -8,7 +8,7 @@ import { createElement } from 'react';
 
 import type { FanPin, Layer } from '@ks/features/map/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
-import type { MapPin } from '@ks/lib/domain/pins/types.ts';
+import type { MapPin, ShownPin } from '@ks/lib/domain/pins/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { map } from '@ks/design/tokens.generated.ts';
@@ -21,6 +21,7 @@ import {
   groupByPlace,
   sharedPlaces,
 } from '@ks/lib/domain/pins/shared-places.mts';
+import { EVENT_WINDOW_YEARS, shownDays } from '@ks/lib/domain/pins/shown.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 import { EVENT_ORDER, EVENT_PATHS } from '@ks/lib/ui/EventGlyph';
 
@@ -61,7 +62,10 @@ const fanPinOf = (pin: MapPin): FanPin => ({
 
 type Groups = ReturnType<typeof groupByPlace>;
 
-const pinData = (pins: MapPin[], groups: Groups): FeatureCollection<Point> => {
+const pinData = (
+  pins: ShownPin[],
+  groups: Groups
+): FeatureCollection<Point> => {
   const byId = new Map(pins.map(pin => [pin.id, pin]));
 
   return {
@@ -149,17 +153,21 @@ export const PINS_LAYER_ID = 'pins';
 
 /**
  * The "Pins" row: one symbol for each Pin at the position of its Place, on the days its Place shows
- * no other Pin. On the other days the Place has a count marker with a fan of its Pins (PIN-06).
+ * no other Pin. A Pin shows on its shown days (`shownDays`). On the other days the Place has a count marker with a fan of its Pins (PIN-06).
  * The Map date only changes the filter and the markers, so the source holds every Pin and no
  * request is sent (NFR-01). Two circles under the symbols draw the selection ring; their filter
  * keeps only the open Pin (PIN-02), so no ring shows while none is open.
  */
-export const pinsLayer = (pins: MapPin[]): Layer => {
+export const pinsLayer = (mapPins: MapPin[]): Layer => {
+  const pins = mapPins.map((pin): ShownPin => ({
+    ...pin,
+    shown: shownDays(pin, EVENT_WINDOW_YEARS),
+  }));
   const groups = groupByPlace(pins);
 
   return {
     description: (day: Day) =>
-      `${pins.filter(({ span }) => isCurrentOn(span, day)).length} of ${pins.length} true on this date`,
+      `${pins.filter(({ shown }) => isCurrentOn(shown, day)).length} of ${pins.length} shown on this date`,
     filters: pinFilters,
     group: 'pins',
     icons: Object.fromEntries(

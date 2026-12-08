@@ -23,10 +23,10 @@ const goTo = async (page: Page, date: string) => {
   await field.press('Enter');
 };
 
-/** The two numbers of "N of M true on this date": the Pins true on the Map date, and all Pins. */
+/** The two numbers of "N of M shown on this date": the Pins that the map shows on the Map date, and all Pins. */
 const counts = async (page: Page) => {
   const text = await page
-    .getByText(/^\d+ of \d+ true on this date$/)
+    .getByText(/^\d+ of \d+ shown on this date$/)
     .textContent();
   const [shown, all] = text!.match(/\d+/g)!.map(Number);
 

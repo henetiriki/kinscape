@@ -36,7 +36,7 @@ const hasImage = (page: Page, eventType: string) =>
   );
 
 const caption = (page: Page) =>
-  page.getByText(/^\d+ of \d+ true on this date$/);
+  page.getByText(/^\d+ of \d+ shown on this date$/);
 
 // The tests use 1950: borders are mapped then, so no notice card covers the map.
 // PIN-03
@@ -60,18 +60,19 @@ test('draws the Pins of the Map date, each with the glyph of its event type', as
 });
 
 // PIN-03: a Pin comes and goes with the Map date.
-test('the Pins row counts the Pins that are true on the Map date', async ({
+test('the Pins row counts the Pins that the map shows on the Map date', async ({
   page,
 }) => {
   await page.goto('/');
   await goTo(page, '1950');
-  await expect(caption(page)).toHaveText(new RegExp(`of ${ALL} true`));
+  await expect(caption(page)).toHaveText(new RegExp(`of ${ALL} shown`));
   await expect(caption(page)).not.toHaveText(
-    new RegExp(`^0 of ${ALL} true on this date$`)
+    new RegExp(`^0 of ${ALL} shown on this date$`)
   );
-  await goTo(page, '2020');
+  // A seeded Point event of 2015 shows to 31 December 2020.
+  await goTo(page, '2021');
   await expect(caption(page)).toHaveText(
-    new RegExp(`^0 of ${ALL} true on this date$`)
+    new RegExp(`^0 of ${ALL} shown on this date$`)
   );
   await expect.poll(async () => (await shownTypes(page)).length).toBe(0);
 });
@@ -472,7 +473,9 @@ test.describe('on a phone', () => {
     page,
   }) => {
     await page.goto('/');
-    await goTo(page, '1950');
+    // The seeded Point events show 5 years either side of their date. At 1950 a count marker covers
+    // each lone Pin of the small free phone area. At 2020 only the 2015 events show, and borders are mapped.
+    await goTo(page, '2020');
 
     const pin = await pickPin(page);
 

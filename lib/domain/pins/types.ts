@@ -29,7 +29,7 @@ export type CheckedPinUpdate = {
 export type EventType = PinInput['eventType'];
 
 /**
- * What the map needs of a Pin (NFR-03): the position of its Place, its span, its event type and the
+ * What the map needs of a Pin (NFR-03): the position of its Place, the span of its record, its event type and the
  * parts of its date. `date2` is there only for a Pin with two dates. It holds the id of its
  * Place, so "Add a pin here" can join that Place. It holds no Person id, address, source or note.
  */
@@ -91,7 +91,10 @@ export type PinInput = z.output<typeof pinInputSchema>;
 export type SavedPin = { chain: PolityPart[]; pin: MapPin };
 
 /** A Place that shows two or more Pins on a day: its position, as longitude and latitude, and those Pins. */
-export type SharedPlace = { pins: MapPin[]; position: [number, number] };
+export type SharedPlace = { pins: ShownPin[]; position: [number, number] };
 
-/** A Pin with the days it shows: its date clipped by the birth and death of its Person. */
+/** A `MapPin` with the days on which the map shows it (`shownDays`). */
+export type ShownPin = { shown: Validity } & MapPin;
+
+/** A Pin with the days of its record: its date clipped by the birth and death of its Person. */
 export type SpannedPin = { span: Validity } & Pin;

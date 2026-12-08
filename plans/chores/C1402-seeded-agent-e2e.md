@@ -95,3 +95,6 @@ The conflict-resolution sentence keeps the meaning that `main` has: a merge can 
 - The `KINSCAPE_DATABASE_DIRECT_URL` row of `docs/infrastructure.md`, which names only local runs of `db:migrate`.
 
 ## Deviations
+
+- The two new `docs/infrastructure.md` rows pass its budget by 6 words. `scripts/word-count.mts` raises it from 1230 to 1240.
+- The `tests.md` budget is not raised yet: the hand-back rule text sets the count. The local session raises it with that text.

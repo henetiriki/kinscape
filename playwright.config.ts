@@ -48,7 +48,7 @@ const fixtureURL = 'http://localhost:3002';
 
 // How the servers on ports 3000 and 3001 sign in and store data. By default they use the memory
 // adapters, which need no database.
-// With KINSCAPE_MEMORY_SIGN_IN=1 (the CI e2e-shard and e2e-perf jobs), the memory sign-in over the Postgres that
+// With KINSCAPE_MEMORY_SIGN_IN=1 (the CI e2e-shard and e2e-perf jobs, and `npm run e2e:seeded` in a fix or build run), the memory sign-in over the Postgres that
 // KINSCAPE_DATABASE_URL names. The empty KINSCAPE_MEMORY_ADAPTERS overrides a value in the shell.
 const adapters: Record<string, string> = memorySignIn
   ? { KINSCAPE_MEMORY_ADAPTERS: '', KINSCAPE_MEMORY_SIGN_IN: '1' }

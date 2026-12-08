@@ -39,8 +39,8 @@ const memorySignIn = process.env.KINSCAPE_MEMORY_SIGN_IN === '1';
 const split = process.env.E2E_SPLIT === '1';
 const noDesign = split || memorySignIn;
 
-// The specs that need the Pins of scripts/seed-ci.mts. Only the Postgres of the CI `e2e-shard` and `e2e-perf` jobs has
-// them: the memory adapters hold none.
+// The specs that need the Pins of scripts/seed-ci.mts. Only the seeded Postgres of the CI `e2e-shard` and `e2e-perf` jobs
+// and of `npm run e2e:seeded` in a fix or build run has them: the memory adapters hold none.
 const seededOnly = memorySignIn ? [] : ['pins.spec.ts'];
 
 // The server with the memory adapters, which has the fixture Accounts. The memory sign-in has none.
@@ -48,7 +48,7 @@ const fixtureURL = 'http://localhost:3002';
 
 // How the servers on ports 3000 and 3001 sign in and store data. By default they use the memory
 // adapters, which need no database.
-// With KINSCAPE_MEMORY_SIGN_IN=1 (the CI e2e-shard and e2e-perf jobs), the memory sign-in over the Postgres that
+// With KINSCAPE_MEMORY_SIGN_IN=1 (the CI e2e-shard and e2e-perf jobs, and `npm run e2e:seeded` in a fix or build run), the memory sign-in over the Postgres that
 // KINSCAPE_DATABASE_URL names. The empty KINSCAPE_MEMORY_ADAPTERS overrides a value in the shell.
 const adapters: Record<string, string> = memorySignIn
   ? { KINSCAPE_MEMORY_ADAPTERS: '', KINSCAPE_MEMORY_SIGN_IN: '1' }
@@ -171,7 +171,7 @@ export default defineConfig({
       url: 'http://localhost:3001/sign-in',
     },
     // The same build with the memory adapters and no screens, for the `fixture` project.
-    // The empty values override the CI `e2e-shard` and `e2e-perf` jobs, which set KINSCAPE_MEMORY_SIGN_IN=1.
+    // The empty values override the CI `e2e-shard` and `e2e-perf` jobs and `npm run e2e:seeded`, which set KINSCAPE_MEMORY_SIGN_IN=1.
     // Locally, if a server runs on :3000, Playwright skips the build. Run `npm run build` first.
     {
       command: 'npm run start -- -p 3002',

@@ -1713,6 +1713,176 @@ describe('the respond run of claude-run.yml', () => {
     );
   });
 
+  // The seeded e2e of a fix or a build run (plans/chores/C1402-seeded-agent-e2e.md).
+  describe('the seeded database of a fix or a build run', () => {
+    const names = [
+      'Start Postgres',
+      'Migrate the database',
+      'Seed the synthetic Account and Tree',
+      'Name the failed setup steps',
+    ];
+    const runs = [
+      { inputs: { kind: 'fix' }, result: true },
+      { inputs: { kind: '' }, result: true },
+      { inputs: { kind: '', plan: true }, result: false },
+      { inputs: { kind: 'respond' }, result: false },
+      { inputs: { kind: 'resolve' }, result: false },
+    ];
+
+    it('starts, migrates and seeds Postgres before Claude, each step allowed to fail', () => {
+      const all = runnerSteps().map(({ name }) => name);
+      const first = all.indexOf('Start Postgres');
+
+      expect(all.slice(first, first + 4)).toEqual(names);
+      expect(first).toBeGreaterThan(all.indexOf('Install Playwright'));
+      expect(all.indexOf('Name the failed setup steps')).toBeLessThan(
+        all.indexOf('Run Claude Code')
+      );
+      expect(runnerStep('Start Postgres')?.run).toBe(
+        'scripts/ci-postgres.sh e2e'
+      );
+      expect(runnerStep('Migrate the database')?.run).toBe(
+        'npm run db:migrate'
+      );
+      expect(runnerStep('Seed the synthetic Account and Tree')?.run).toBe(
+        'node scripts/seed-ci.mts'
+      );
+
+      for (const name of names.slice(0, 3)) {
+        expect(runnerStep(name)?.['continue-on-error']).toBe(true);
+      }
+    });
+
+    it('runs only on a fix or a build', () => {
+      for (const { inputs, result } of runs) {
+        expect(
+          evaluate(String(runnerStep(names[0])?.if), {}, inputs),
+          JSON.stringify(inputs)
+        ).toBe(result);
+      }
+    });
+
+    it('names the failed steps only when Start Postgres was not skipped', () => {
+      expect(runnerStep(names[3])?.if).toBe(
+        "steps.postgres.outcome != 'skipped'"
+      );
+    });
+
+    it('runs each later database step only after the one before it passed', () => {
+      expect(runnerStep('Migrate the database')?.if).toBe(
+        "steps.postgres.outcome == 'success'"
+      );
+      expect(runnerStep('Seed the synthetic Account and Tree')?.if).toBe(
+        "steps.migrate.outcome == 'success'"
+      );
+    });
+
+    it('adds the failed-step sentence to the prompt', () => {
+      expect(runnerStep('Run Claude Code')?.with?.prompt).toBe(
+        '${{ inputs.prompt }}${{ steps.setup.outputs.sentence }}'
+      );
+    });
+
+    const sentence = (outcomes: Record<string, string>) =>
+      runScript(runnerStep('Name the failed setup steps')?.run, {}, outcomes)
+        .outputs;
+    const ok = {
+      BROWSER: 'success',
+      MIGRATE: 'success',
+      POSTGRES: 'success',
+      SEED: 'success',
+    };
+
+    it('says that no setup step failed', () => {
+      expect(sentence(ok)).toBe('sentence= No setup step failed.\n');
+    });
+
+    it('names each failed setup step', () => {
+      expect(sentence({ ...ok, BROWSER: 'failure' })).toContain(
+        ' These setup steps failed: Install Playwright.'
+      );
+      expect(
+        sentence({ ...ok, MIGRATE: 'skipped', POSTGRES: 'failure' })
+      ).toContain(
+        ' These setup steps failed: Start Postgres, Migrate the database.'
+      );
+      expect(sentence({ ...ok, SEED: 'failure' })).toContain(
+        ' These setup steps failed: Seed the synthetic Account and Tree.'
+      );
+    });
+
+    it('gives the script the outcome of each step', () => {
+      expect(runnerStep('Name the failed setup steps')?.env).toEqual({
+        BROWSER: '${{ steps.browser.outcome }}',
+        MIGRATE: '${{ steps.migrate.outcome }}',
+        POSTGRES: '${{ steps.postgres.outcome }}',
+        SEED: '${{ steps.seed.outcome }}',
+      });
+      expect(runnerStep('Install Playwright')?.id).toBe('browser');
+    });
+
+    it('has the e2e:seeded script, and no workflow writes the flag to GITHUB_ENV', () => {
+      const scripts = (
+        JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+          scripts: Record<string, string>;
+        }
+      ).scripts;
+      const files = ['.github/workflows', '.github/actions'].flatMap(folder =>
+        readdirSync(join(root, folder), {
+          recursive: true,
+          withFileTypes: true,
+        })
+          .filter(entry => entry.isFile())
+          .map(entry => join(entry.parentPath, entry.name))
+      );
+
+      expect(scripts['e2e:seeded']).toBe(
+        'KINSCAPE_MEMORY_SIGN_IN=1 playwright test'
+      );
+      expect(scripts['design:check']).toBe('playwright test --project=design');
+      expect(files.length).toBeGreaterThan(0);
+
+      for (const file of files) {
+        const bad = readFileSync(file, 'utf8')
+          .split('\n')
+          .filter(
+            line =>
+              line.includes('KINSCAPE_MEMORY_SIGN_IN') &&
+              line.includes('GITHUB_ENV')
+          );
+
+        expect(bad, file).toEqual([]);
+      }
+    });
+
+    it('gives the rules the new test text, rows and note', () => {
+      const text = rules('tests.md');
+
+      expect(text).toContain(
+        'Change only the inputs or the steps of a named test. Never skip, delete or loosen it.'
+      );
+      expect(text).toContain(
+        'If you cannot run a failed e2e test, you can still change a named test.'
+      );
+      expect(text).toMatch(
+        /^\| CI build, `build-local` +\|.*`npm run e2e:seeded`.*`npm run design:check`/m
+      );
+      expect(text).toMatch(
+        /^\| Fix review, `fix-review-local` +\|.*`npm run e2e:seeded`.*before and after the fix/m
+      );
+      expect(text).toContain(
+        'If a database step failed, run `npm run e2e` in place of `npm run e2e:seeded`.'
+      );
+      expect(text).toContain('If `Install Playwright` failed, run no e2e.');
+      expect(text).toContain(
+        'If the prompt has no sentence about setup steps, run `npm run e2e` in place of `npm run e2e:seeded`.'
+      );
+      expect(text).toContain(
+        'Name the failed step and each e2e test that you did not run in the final comment.'
+      );
+    });
+  });
+
   // Tag mode may reply in a review thread, which the net's comment count does not see.
   it('leaves the safety net to the other runs', () => {
     expect(step('If Claude left no comment, post one')?.if).toContain(
@@ -2329,9 +2499,9 @@ describe('the fix-review workflow', () => {
       ref: '${{ github.event.pull_request.head.ref }}',
       thread: '${{ github.event.pull_request.number }}',
     });
-    // CI runs e2e after the push; the run is not a plan.
+    // The run is not a plan. It installs the browser for the seeded e2e.
     expect(inputs).not.toHaveProperty('plan');
-    expect(inputs).not.toHaveProperty('playwright');
+    expect(inputs).toMatchObject({ playwright: true });
   });
 
   // What a runner needs to run a fix: without the input the caller's workflow is invalid, without
@@ -2411,7 +2581,10 @@ describe('the fix-review workflow', () => {
     );
     expect(text).not.toContain('gh api');
     expect(rules('tests.md')).toContain(
-      'In a fix review or a conflict resolution, never change a test to make a finding or a check pass. In a fix review, if you judge a finding wrong, change no code.'
+      "In a conflict resolution, never change a test to make a check pass. In a fix review, if the plan's _Files that change_ table names a test, you can change it. Change no other test."
+    );
+    expect(rules('tests.md')).toContain(
+      'In a fix review, if you judge a finding wrong, change no code.'
     );
     expect(rules('pull-requests.md')).toMatch(
       /^\| Fix review, `fix-review-local` \| Never changes it\. The tech lead decides it +\| Never changes them +\|$/m
@@ -2664,7 +2837,7 @@ describe('the resolve-conflict workflow', () => {
     expect(text).toContain('git merge --abort');
     expect(text).toContain("If you can't tell which side is right");
     expect(rules('tests.md')).toContain(
-      'In a fix review or a conflict resolution, never change a test to make a finding or a check pass.'
+      'In a conflict resolution, never change a test to make a check pass.'
     );
     expect(rules('pull-requests.md')).toMatch(
       /^\| Resolve conflict +\| Never changes it +\| Never changes them +\|$/m

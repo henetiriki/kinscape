@@ -37,9 +37,6 @@ const ICON_SIZE = map.pin.size / GLYPH;
 const ringRadius = ({ radius, width }: { radius: number; width: number }) =>
   radius - width / 2;
 
-/** The opacity of a Pin of one day: full strength, which no token holds because it is not a design size. */
-const unfaded = (): number => 1;
-
 /** The image id of an Event type is this prefix and its name; the style builds it the same way. */
 const PREFIX = 'pin-';
 
@@ -140,7 +137,7 @@ const STYLE_LAYERS: Layer['layers'] = [
         'case',
         ['has', 'step'],
         map.pin['fuzzy-opacity'],
-        unfaded(),
+        map.pin.opacity,
       ],
     },
     source: 'pins',

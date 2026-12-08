@@ -1,6 +1,8 @@
 // The page passes `halosLayer` to the client map; its `filters` is a function.
 'use client';
 
+import type { ExpressionSpecification } from 'maplibre-gl';
+
 import type { Layer } from '@ks/features/map/types';
 import type { HaloStep } from '@ks/lib/domain/pins/types.ts';
 
@@ -34,17 +36,13 @@ export const halosLayer: Layer = {
         'circle-blur': map['pin-halo'].blur,
         'circle-color': map['pin-halo'].colour,
         'circle-opacity': map['pin-halo'].opacity,
+        // The spread has no fixed length, which the tuple type of an expression can't express.
         'circle-radius': [
           'match',
           ['get', 'step'],
-          'month',
-          RADIUS.month,
-          'year',
-          RADIUS.year,
-          'near',
-          RADIUS.near,
+          ...Object.entries(RADIUS).flat(),
           RADIUS.far,
-        ],
+        ] as unknown as ExpressionSpecification,
       },
       source: 'pins',
       type: 'circle',

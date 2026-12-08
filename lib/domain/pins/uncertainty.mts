@@ -36,8 +36,8 @@ const spanDays = ({
 };
 
 /**
- * The halo step of a Pin's date (EXP-02), or `undefined` for a date of one day. The pin's span and
- * shown days do not change it: only how sure its date is.
+ * The halo step of a Pin's date (EXP-02), or `undefined` for a date of one day. Only the
+ * uncertainty of the date sets the step. The span and the shown days of the Pin do not change it.
  */
 export const haloStepOf = (
   date: Pick<FuzzyDate, 'date1' | 'date2' | 'qualifier'>

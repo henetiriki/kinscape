@@ -13,6 +13,7 @@ import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { MapPin, ShownPin } from '@ks/lib/domain/pins/types.ts';
 
 import { map } from '@ks/design/tokens.generated.ts';
+import { asEvaluated } from '@ks/features/map/__tests__/as-evaluated';
 import { dateFilter } from '@ks/features/map/filter';
 import { halosLayer } from '@ks/features/map/layers/halos';
 import { PINS_LAYER_ID, pinsLayer } from '@ks/features/map/layers/pins';
@@ -30,17 +31,19 @@ describe('halosLayer', () => {
     qualifier: MapPin['qualifier'],
     date1: string,
     eventType: MapPin['eventType'] = 'residence',
-    longitude = 18.4
+    longitude = 18.4,
+    date2?: string
   ): ShownPin =>
     withShown({
       date1,
+      ...(date2 && { date2 }),
       eventType,
       id: `pin-${date1}-${qualifier}` as MapPin['id'],
       latitude: -33.9,
       longitude,
       placeId: `place-${date1}-${qualifier}` as MapPin['placeId'],
       qualifier,
-      span: spanOf(fuzzyDateOf(qualifier, date1), {}),
+      span: spanOf(fuzzyDateOf(qualifier, date1, date2), {}),
     });
   const featureOf = (pin: ShownPin): Feature =>
     (pinsLayer([pin]).sources.pins as { data: { features: Feature[] } }).data
@@ -49,11 +52,32 @@ describe('halosLayer', () => {
     featureFilter(
       halosLayer.filters(toDay(day))['pins-uncertainty'],
       'filter'
-    ).filter({ zoom: 0 }, {
-      ...featureOf(pin),
-      geometry: [],
-      type: 1,
-    } as never);
+    ).filter({ zoom: 0 }, asEvaluated(featureOf(pin).properties));
+  const evaluate = (expression: unknown, pin: ShownPin) => {
+    const parsed = createExpression(expression, 'test');
+
+    if (parsed.result !== 'success') {
+      throw new Error('the expression does not parse');
+    }
+
+    return parsed.value.evaluate(
+      { zoom: 0 },
+      asEvaluated(featureOf(pin).properties)
+    );
+  };
+  const radiusOf = (pin: ShownPin) =>
+    evaluate(
+      (halosLayer.layers[0].paint as Record<string, unknown>)['circle-radius'],
+      pin
+    );
+  const fadeOf = (pin: ShownPin) =>
+    evaluate(
+      (
+        pinsLayer([pin]).layers.find(({ id }) => id === 'pins')!
+          .paint as Record<string, unknown>
+      )['icon-opacity'],
+      pin
+    );
 
   it('is the second row of the Pins group, under the Pins row', () => {
     expect(halosLayer).toMatchObject({
@@ -82,38 +106,44 @@ describe('halosLayer', () => {
   });
 
   it.each([
-    ['EXACT', '1850-03', 16],
-    ['EXACT', '1850', 22],
-    ['ABT', '1850', 30],
-    ['BEF', '1850', 40],
+    { date1: '1850-03', label: 'MAR 1850', px: 16, qualifier: 'EXACT' },
+    { date1: '1850', label: '1850', px: 22, qualifier: 'EXACT' },
+    { date1: '1850', label: 'ABT 1850', px: 30, qualifier: 'ABT' },
+    { date1: '1850', label: 'BEF 1850', px: 40, qualifier: 'BEF' },
+    {
+      date1: '1848',
+      date2: '1852',
+      label: 'BET 1848 AND 1852',
+      px: 30,
+      qualifier: 'BET',
+    },
+    {
+      date1: '1840',
+      date2: '1855',
+      label: 'FROM 1840 TO 1855',
+      px: 22,
+      qualifier: 'FROM',
+    },
   ] as const)(
-    'gives %s %s the radius %s px and the fade',
-    (qualifier, date, px) => {
-      const pin = dated(qualifier, date);
-      const paint = halosLayer.layers[0].paint as Record<string, unknown>;
-      const fade = pinsLayer([pin]).layers.find(({ id }) => id === 'pins')!
-        .paint as Record<string, unknown>;
-      const evaluate = (expression: unknown) => {
-        const parsed = createExpression(expression, 'test');
+    'gives $label the radius $px px and the fade',
+    ({ date1, date2, px, qualifier }) => {
+      const pin = dated(qualifier, date1, 'residence', 18.4, date2);
 
-        if (parsed.result !== 'success') {
-          throw new Error('the expression does not parse');
-        }
-
-        return parsed.value.evaluate({ zoom: 0 }, {
-          ...featureOf(pin),
-          geometry: [],
-          type: 1,
-        } as never);
-      };
-
-      expect(evaluate(paint['circle-radius'])).toBe(px);
-      expect(evaluate(fade['icon-opacity'])).toBe(map.pin['fuzzy-opacity']);
+      expect(radiusOf(pin)).toBe(px);
+      expect(fadeOf(pin)).toBe(map.pin['fuzzy-opacity']);
     }
   );
 
   it('draws no halo on a sure Pin', () => {
     expect(haloShows(dated('EXACT', '1850-03-14'), '1850-03-14')).toBe(false);
+  });
+
+  it('draws no halo and no fade on FROM 1 JAN 1840 TO 31 DEC 1855', () => {
+    const pin = dated('FROM', '1840-01-01', 'residence', 18.4, '1855-12-31');
+
+    expect(featureOf(pin).properties).not.toHaveProperty('step');
+    expect(haloShows(pin, '1850-06-01')).toBe(false);
+    expect(fadeOf(pin)).toBe(map.pin.opacity);
   });
 
   it('shows the halo of ABT 1850 at 1848 and 1852, and not at 1847 or 1853', () => {
@@ -135,7 +165,10 @@ describe('halosLayer', () => {
 
   it('draws a count marker and no halo on a Place with two Pins', () => {
     const birth = dated('ABT', '1850', 'birth');
-    const residence = { ...dated('EXACT', '1850'), placeId: birth.placeId };
+    const residence = {
+      ...dated('FROM', '1848', 'residence', 18.4, '1860'),
+      placeId: birth.placeId,
+    };
     const layer = pinsLayer([birth, residence]);
     const features = (layer.sources.pins as { data: { features: Feature[] } })
       .data.features;

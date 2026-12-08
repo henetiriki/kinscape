@@ -1,7 +1,7 @@
 # Plan: C1402: Give fix-review and build runs the seeded e2e, and let fix review change a planned test
 
 - **Spec:** #1402
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -42,7 +42,7 @@ The conflict-resolution sentence keeps the meaning that `main` has: a merge can 
 - **B.** Put the paragraph of failed setup steps in `.github/agent/shared-ci.md`, which only CI runs load. The `tests.md` budget then rises by about 70 words. The rule for which e2e command to run then has two homes.
 - **Other:** your own.
 
-Recommended: A, because the checks-per-run table is the one home of what each run checks. B saves about 60 words of the `tests.md` budget.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

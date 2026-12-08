@@ -1,7 +1,7 @@
 # Plan: C1407: Add the count, re-run and findings scripts for the split Review check
 
 - **Spec:** #1407
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

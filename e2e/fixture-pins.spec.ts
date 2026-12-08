@@ -55,6 +55,18 @@ test.describe('the researcher Tree with a Pin of each Event type', () => {
     await expect(page.getByText('3 of 10 shown on this date')).toBeVisible();
   });
 
+  // EXP-01: a phone uses the same filters. The beforeEach checks "10 of 10" at 1800.
+  test.describe('on a phone', () => {
+    test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
+
+    test('hides the Point events after their Event window', async ({
+      page,
+    }) => {
+      await goTo(page, '1803');
+      await expect(page.getByText('3 of 10 shown on this date')).toBeVisible();
+    });
+  });
+
   // PIN-03
   test('draws each Event type as an SDF image on the map', async ({ page }) => {
     await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);

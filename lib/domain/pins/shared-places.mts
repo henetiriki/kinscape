@@ -36,7 +36,7 @@ export const aloneParts = (group: ShownPin[]): AlonePart[] => {
   const at = (days: Map<number, ShownPin[]>, day: number, pin: ShownPin) =>
     days.set(day, [...(days.get(day) ?? []), pin]);
 
-  // Shown days of no days would enter the sweep and never leave it.
+  // An empty `shown` validity would enter the sweep and never leave it.
   for (const pin of group.filter(
     ({ shown }) => shown.validTo !== shown.validFrom
   )) {

@@ -283,25 +283,21 @@ describe('pinsLayer', () => {
 
   // EXP-01
   it('draws a Point event only within 5 years of its date', () => {
-    const birth = pinOn(1, '1850-01-01', null, 'birth');
-    const [filter] = Object.values(
-      pinsLayer([birth]).filters(toDay('1856-06-01'))
-    );
+    const layer = pinsLayer([pinOn(1, '1850-01-01', null, 'birth')]);
+    const { properties } = (
+      layer.sources.pins as { data: { features: Feature[] } }
+    ).data.features[0];
+    const drawn = (day: string) => {
+      const [filter] = Object.values(layer.filters(toDay(day)));
 
-    expect(
-      featureFilter(filter, 'filter').filter(
+      return featureFilter(filter, 'filter').filter(
         { zoom: 0 },
-        {
-          geometry: [],
-          id: 1,
-          properties: {
-            validFrom: birth.shown.validFrom,
-            validTo: birth.shown.validTo,
-          },
-          type: 1,
-        }
-      )
-    ).toBe(false);
+        { geometry: [], id: 1, properties: properties!, type: 1 }
+      );
+    };
+
+    expect(drawn('1855-06-01')).toBe(true);
+    expect(drawn('1856-06-01')).toBe(false);
   });
 
   describe('a Place with several Pins', () => {
@@ -360,9 +356,16 @@ describe('pinsLayer', () => {
         layer.markers!(toDay(day), undefined, () => {});
       const alone = (
         layer.sources.pins as { data: { features: Feature[] } }
-      ).data.features.map(({ properties }) => properties!.id);
+      ).data.features.map(({ properties }) => [
+        properties!.id,
+        properties!.validFrom,
+        properties!.validTo,
+      ]);
 
-      expect(alone).toEqual(['pin-5', 'pin-6']);
+      expect(alone).toEqual([
+        ['pin-5', toDay('1845-01-01'), toDay('1852-01-01')],
+        ['pin-6', toDay('1856-01-01'), toDay('1861-01-01')],
+      ]);
       expect(markers('1849-06-01')).toEqual([]);
       expect(markers('1854-06-01')).toHaveLength(1);
       expect(markers('1858-06-01')).toEqual([]);

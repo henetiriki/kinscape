@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
-import type { MapPin } from '@ks/lib/domain/pins/types.ts';
+import type { MapPin, ShownPin } from '@ks/lib/domain/pins/types.ts';
 
 import { parsePinId, parsePlaceId } from '@ks/lib/domain/ids/ids.mts';
 import {
@@ -17,8 +17,9 @@ const pin = (
   last: string,
   from: number,
   to: null | number,
-  [longitude, latitude] = [26.1, -29.1]
-): MapPin => ({
+  [longitude, latitude] = [26.1, -29.1],
+  shown = { validFrom: day(from), validTo: to === null ? null : day(to) }
+): ShownPin => ({
   date1: '1890',
   eventType: 'residence',
   id: parsePinId(`01900000-0000-7000-8000-0000000000${last}`)!,
@@ -26,6 +27,7 @@ const pin = (
   longitude,
   placeId: parsePlaceId('01900000-0000-7000-a000-0000000000c1')!,
   qualifier: 'EXACT',
+  shown,
   span: { validFrom: day(from), validTo: to === null ? null : day(to) },
 });
 
@@ -63,6 +65,16 @@ describe('aloneParts', () => {
       ['a1', 0, 5],
       ['a2', 10, 20],
     ]);
+  });
+
+  it('reads the shown days, not the span', () => {
+    const wide = { validFrom: day(0), validTo: day(30) };
+
+    expect(
+      aloneParts([pin('a1', 10, 12, undefined, wide)]).map(
+        ({ validFrom, validTo }) => [validFrom, validTo]
+      )
+    ).toEqual([[0, 30]]);
   });
 
   it('gives no part to a Pin that always shares its days, or to a span of no days', () => {
@@ -108,6 +120,22 @@ describe('sharedPlaces', () => {
       'b1',
       'b2',
       'b3',
+    ]);
+  });
+
+  it('keeps the order by span start when the shown days differ (D4)', () => {
+    const early = pin('d1', 0, 20, undefined, {
+      validFrom: day(0),
+      validTo: day(20),
+    });
+    const late = pin('d2', 2, 20, undefined, {
+      validFrom: day(-9),
+      validTo: day(20),
+    });
+
+    expect(ids(sharedPlaces([[late, early]], day(5))[0].pins)).toEqual([
+      'd1',
+      'd2',
     ]);
   });
 

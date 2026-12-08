@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
+import { goTo } from '@ks/e2e/map-points';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
@@ -43,7 +44,15 @@ test.describe('the researcher Tree with a Pin of each Event type', () => {
       route.fulfill({ json: EACH_TYPE })
     );
     await page.goto('/');
-    await expect(page.getByText('10 of 10 true on this date')).toBeVisible();
+    // The Point events of 1797 show from 1792 to 1802, so 1800 shows all 10.
+    await goTo(page, '1800');
+    await expect(page.getByText('10 of 10 shown on this date')).toBeVisible();
+  });
+
+  // EXP-01: the 7 Point events leave the map after their window; the 3 Range events stay.
+  test('hides the Point events after their Event window', async ({ page }) => {
+    await goTo(page, '1803');
+    await expect(page.getByText('3 of 10 shown on this date')).toBeVisible();
   });
 
   // PIN-03
@@ -137,12 +146,12 @@ test.describe('the researcher Tree, which has no Pins', () => {
   test.use({ storageState: fixtureStateFor(researcher.email) });
 
   // PIN-03: no Pin and no error.
-  test('shows no Pin, no error and "0 of 0 true on this date"', async ({
+  test('shows no Pin, no error and "0 of 0 shown on this date"', async ({
     page,
   }) => {
     await page.goto('/');
     await page.waitForFunction(() => 'kinscapeMap' in window);
-    await expect(page.getByText('0 of 0 true on this date')).toBeVisible();
+    await expect(page.getByText('0 of 0 shown on this date')).toBeVisible();
     // Next.js keeps an empty alert for route changes, so the check names the message.
     await expect(page.getByText('Your pins did not load.')).toHaveCount(0);
     await expect(page.getByRole('checkbox', { name: 'Pins' })).toBeChecked();

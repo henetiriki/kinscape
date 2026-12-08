@@ -3,7 +3,7 @@ import type { FuzzyDate } from '#ks/lib/domain/dates/types.ts';
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
 /**
- * The days a Pin shows (PIN-04): its date, clipped by the earliest day of the Person's birth and the
+ * The days of a Pin's record (PIN-04): its date, clipped by the earliest day of the Person's birth and the
  * latest day of the death. A missing birth or death clips nothing. A Pin that ends before it starts
  * gets an empty span, so `isCurrentOn` is false on each day.
  */

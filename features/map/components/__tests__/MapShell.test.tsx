@@ -754,14 +754,14 @@ describe('the Pin popup', () => {
   ));
   const renderPin = (
     props: Partial<Parameters<typeof MapShell>[0]> = {},
-    span = { validFrom: asDay(today - 100), validTo: null }
+    shown = { validFrom: asDay(today - 100), validTo: null }
   ) =>
     render(
       <MapShell
         {...account}
         coverage={coverage}
         layers={layers}
-        pin={{ open, popup, span }}
+        pin={{ open, popup, shown }}
         sources={sources}
         {...props}
       />

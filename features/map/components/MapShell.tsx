@@ -62,8 +62,8 @@ type PinProp = {
     form: 'floating' | 'inline',
     place?: { x: number; y: number }
   ) => ReactNode;
-  /** The days the Pin shows; the popup closes when the Map date leaves them. */
-  span: Validity;
+  /** The days on which the map shows the Pin; the popup closes when the Map date leaves them. */
+  shown: Validity;
 };
 
 const useShellState = (layers: Layer[]) => {
@@ -122,7 +122,7 @@ const useClosePin = (
   const shown = pin !== undefined;
   const hidden =
     pin !== undefined &&
-    (!isCurrentOn(pin.span, mapDay) || visible[PINS_LAYER_ID] === false);
+    (!isCurrentOn(pin.shown, mapDay) || visible[PINS_LAYER_ID] === false);
 
   useEffect(() => {
     if (hidden) onClosePin?.();

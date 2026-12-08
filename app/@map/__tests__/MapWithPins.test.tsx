@@ -83,8 +83,8 @@ const fetchStub = vi.fn();
 const captions = () =>
   screen.queryAllByTestId('layer-row').find(row => row.dataset.layer === 'pins')
     ?.textContent;
-const EMPTY = '0 of 0 true on this date | 0 of 0 true on this date';
-const LOADED = '1 of 3 true on this date | 0 of 3 true on this date';
+const EMPTY = '0 of 0 shown on this date | 0 of 0 shown on this date';
+const LOADED = '1 of 3 shown on this date | 0 of 3 shown on this date';
 
 const renderMap = () =>
   render(
@@ -302,6 +302,33 @@ describe('the Pin popup', () => {
     act(() => lastShell().onOpenPin(id));
   };
 
+  // EXP-01
+  it('keeps a birth Pin open for 5 years after its date', async () => {
+    const birth = {
+      ...pinOf(4, '1850-01-01', '1851-01-01'),
+      eventType: 'birth',
+      qualifier: 'EXACT',
+    };
+
+    fetchStub.mockImplementation((url: string) =>
+      Promise.resolve(
+        url === '/data/pins' ? Response.json([birth]) : Response.json(DETAILS)
+      )
+    );
+    renderMap();
+    await waitFor(() => {
+      expect(captions()).toMatch(/^1 of 1 shown/);
+    });
+    act(() => lastShell().onOpenPin(birth.id));
+
+    const { shown } = lastShell().pin;
+
+    expect(shown).toEqual({
+      validFrom: toDay('1845-01-01'),
+      validTo: toDay('1856-01-01'),
+    });
+  });
+
   it('sends no request for details until a Pin is clicked, then one for that Pin', async () => {
     fetchStub.mockImplementation(answer);
     renderMap();
@@ -339,7 +366,8 @@ describe('the Pin popup', () => {
       id: FIRST.id,
       position: [18.4, -33.9],
     });
-    expect(lastShell().pin.span).toEqual(FIRST.span);
+    // A residence is a Range event, so its shown days are its span.
+    expect(lastShell().pin.shown).toEqual(FIRST.span);
   });
 
   // PIN-05
@@ -532,7 +560,7 @@ describe('the Pin popup', () => {
 
       await waitFor(() => {
         expect(captions()).toBe(
-          '2 of 4 true on this date | 0 of 4 true on this date'
+          '2 of 4 shown on this date | 0 of 4 shown on this date'
         );
       });
     });
@@ -551,7 +579,7 @@ describe('the Pin popup', () => {
         'Your pins did not load.'
       );
       expect(captions()).toBe(
-        '2 of 4 true on this date | 0 of 4 true on this date'
+        '2 of 4 shown on this date | 0 of 4 shown on this date'
       );
     });
   });

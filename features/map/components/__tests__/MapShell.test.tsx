@@ -297,6 +297,62 @@ it('mounts the Panel "Layers" with one tab, the two groups and the legend', () =
   expect(within(panel).queryByText('Contested claim')).toBeNull();
 });
 
+// EXP-01
+describe('the Event window field', () => {
+  const onChange = vi.fn();
+  const renderField = () =>
+    render(
+      <MapShell
+        {...account}
+        coverage={coverage}
+        eventWindow={{ onChange, value: 5 }}
+        layers={[polityLayer, pinsLayer([])]}
+        sources={sources}
+      />
+    );
+
+  beforeEach(() => {
+    onChange.mockClear();
+    performance.clearMarks('event-window-change');
+  });
+
+  it('ends the Pins group of the panel, with the value selected', () => {
+    renderField();
+
+    const group = within(
+      screen.getByRole('complementary', { name: 'Layers' })
+    ).getByRole('group', { name: 'Pins' });
+
+    expect(
+      (within(group).getByRole('radio', { name: '5' }) as HTMLInputElement)
+        .checked
+    ).toBe(true);
+    expect(lastProps().eventWindow).toBe(5);
+  });
+
+  it('marks the pick, then tells the caller', () => {
+    renderField();
+    fireEvent.click(screen.getByRole('radio', { name: '10' }));
+
+    expect(onChange).toHaveBeenCalledWith(10);
+    expect(performance.getEntriesByName('event-window-change')).toHaveLength(1);
+  });
+
+  it('draws no field without the prop', () => {
+    render(
+      <MapShell
+        {...account}
+        coverage={coverage}
+        layers={[polityLayer, pinsLayer([])]}
+        sources={sources}
+      />
+    );
+
+    expect(screen.queryByRole('radio', { name: '10' })).toBeNull();
+    expect(lastProps().eventWindow).toBeUndefined();
+  });
+});
+
 // MAP-05: a layer is one file and one line in the list.
 it('gives a second layer its own row and toggle', () => {
   render(
@@ -478,6 +534,25 @@ describe('on a phone', () => {
 
   afterEach(() => {
     window.matchMedia = desktop;
+  });
+
+  // EXP-01
+  it('ends the Pins group of the Layers sheet with the Event window', () => {
+    render(
+      <MapShell
+        {...account}
+        coverage={coverage}
+        eventWindow={{ onChange: vi.fn(), value: 5 }}
+        layers={[polityLayer, pinsLayer([])]}
+        sources={sources}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Layers and filters' }));
+    expect(
+      within(
+        within(screen.getByRole('dialog')).getByRole('group', { name: 'Pins' })
+      ).getByRole('radio', { name: '5' })
+    ).toBeChecked();
   });
 
   // NFR-05

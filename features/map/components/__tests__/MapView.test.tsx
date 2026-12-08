@@ -847,6 +847,37 @@ describe('MapView', () => {
     measure.mockRestore();
   });
 
+  // NFR-01
+  it('times a change of the Event window until idle, and not the first value', () => {
+    const measure = vi.spyOn(performance, 'measure');
+    const idles = () =>
+      maplibre.map.once.mock.calls.filter(([event]) => event === 'idle');
+    const view = (years: number) => (
+      <MapView
+        eventWindow={years}
+        layers={layers}
+        mapDay={FIVE}
+        padding={padding}
+        visible={on}
+      />
+    );
+    const { rerender } = render(view(5));
+    const first = idles().length;
+
+    rerender(view(5));
+    expect(idles()).toHaveLength(first);
+    // `MapShell` sets the mark at the pick.
+    performance.mark('event-window-change');
+    rerender(view(10));
+    expect(idles()).toHaveLength(first + 1);
+    idles().at(-1)![1]();
+    expect(measure).toHaveBeenCalledWith(
+      'event-window-redraw',
+      'event-window-change'
+    );
+    measure.mockRestore();
+  });
+
   // NFR-01, PIN-02
   it('marks a Map date change, and not an open Pin or a layer toggle', () => {
     const mark = vi.spyOn(performance, 'mark');

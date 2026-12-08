@@ -277,6 +277,21 @@ const whenLoaded = (
   };
 };
 
+// A pick of the Event window rebuilds the Pins source, and `MapShell` marked the pick. The measure
+// runs to the next idle frame. The first value is no pick, so it measures nothing.
+const useWindowTiming = (map: MapRef, eventWindow: number | undefined) => {
+  const last = useRef(eventWindow);
+
+  useEffect(() => {
+    if (last.current === eventWindow) return;
+
+    last.current = eventWindow;
+    map.current?.once('idle', () => {
+      performance.measure('event-window-redraw', 'event-window-change');
+    });
+  }, [eventWindow, map]);
+};
+
 // A Map date change must not reload a source (NFR-01), so each data object goes to its source once.
 const useSourceData = (
   map: MapRef,
@@ -380,6 +395,18 @@ const useIconResolver = (map: MapRef, layers: Layer[]) => {
       current.setMissingStyleImageResolver(null);
     };
   }, [layers, map]);
+};
+
+/** What the layers hold: the data, the icons and the measure of an Event window pick. */
+const useLayerData = (
+  map: MapRef,
+  loaded: RefObject<boolean>,
+  layers: Layer[],
+  eventWindow: number | undefined
+) => {
+  useWindowTiming(map, eventWindow);
+  useSourceData(map, loaded, layers);
+  useIconResolver(map, layers);
 };
 
 type View = {
@@ -535,6 +562,7 @@ const useOpenPoint = (
 
 export const MapView = ({
   clicked,
+  eventWindow,
   handle,
   layers,
   lookupSource,
@@ -549,6 +577,8 @@ export const MapView = ({
 }: {
   /** The longitude and latitude of the click popup. `onOpenPoint` follows it when no Pin is open. */
   clicked?: [number, number];
+  /** The Event window in years. A change starts the `event-window-redraw` measure, from the mark that the pick set. */
+  eventWindow?: number;
   /** `MapView` fills it with the zoom calls once the map exists. */
   handle?: Ref<MapHandle>;
   /** The layers the map draws; the Map date filters each and `visible` shows or hides them. */
@@ -583,14 +613,13 @@ export const MapView = ({
     onZoomLimits,
   });
 
-  useMapHandle(handle, map);
   const initial = { layers, mapDay, padding, visible };
 
+  useMapHandle(handle, map);
   useCreateMap(container, map, loaded, initial, latest);
   usePadding(map, padding);
-  useSourceData(map, loaded, layers);
+  useLayerData(map, loaded, layers, eventWindow);
   useLookup(map, loaded, latest, lookupSource?.id);
-  useIconResolver(map, layers);
 
   const placed = useFiltersAndMarkers(map, loaded, latest, {
     layers,

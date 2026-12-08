@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode, RefObject } from 'react';
+import type { ComponentProps, ReactNode, RefObject } from 'react';
 
 import { useEffect, useRef, useState } from 'react';
 
@@ -30,6 +30,7 @@ import {
 } from '@ks/features/map/components/AccountMenu';
 import { Credits } from '@ks/features/map/components/Credits';
 import { DateDock } from '@ks/features/map/components/DateDock';
+import { EventWindowField } from '@ks/features/map/components/EventWindowField';
 import { LayersBody } from '@ks/features/map/components/LayersBody';
 import { LayersButton } from '@ks/features/map/components/LayersButton';
 import { Legend } from '@ks/features/map/components/Legend';
@@ -259,6 +260,7 @@ const Zoom = ({
 
 type LayerProps = {
   day: Day;
+  ends?: ComponentProps<typeof LayersBody>['ends'];
   layers: Layer[];
   onChange: (id: LayerId, show: boolean) => void;
   visible: ShellState['visible'];
@@ -281,6 +283,8 @@ type ShellProps = {
   coverage: Validity[];
   /** Shown in the account menu. */
   email: string;
+  /** The Event window field at the end of the Pins group. The caller owns the value. */
+  eventWindow?: ComponentProps<typeof EventWindowField>;
   /** The letter on the Avatar. */
   initial: string;
   /** The layers the map draws. */
@@ -321,6 +325,7 @@ const MapPane = ({ padding, phone, props, state }: PartArgs) => {
       {padding && (
         <MapView
           clicked={click?.position}
+          eventWindow={props.eventWindow?.value}
           handle={state.map}
           layers={props.layers}
           lookupSource={state.chain.lookupSource}
@@ -444,14 +449,29 @@ const ShellLayout = ({
   );
 };
 
+/** The field for `LayersBody`. The mark starts the `event-window-redraw` measure of `MapView`. */
+const endsOf = (eventWindow: ShellProps['eventWindow']): LayerProps['ends'] =>
+  eventWindow && {
+    pins: (
+      <EventWindowField
+        onChange={value => {
+          performance.mark('event-window-change');
+          eventWindow.onChange(value);
+        }}
+        value={eventWindow.value}
+      />
+    ),
+  };
+
 export const MapShell = (props: ShellProps) => {
-  const { layers, onClosePin, pin, sources } = props;
+  const { eventWindow, layers, onClosePin, pin, sources } = props;
   const phone = usePhone();
   const state = useShellState(layers);
   const overlay = useRef<HTMLDivElement>(null);
   const padding = useFreeArea(overlay);
   const layerProps: LayerProps = {
     day: state.mapDay,
+    ends: endsOf(eventWindow),
     layers,
     onChange: (id, show) =>
       state.setVisible(current => ({ ...current, [id]: show })),

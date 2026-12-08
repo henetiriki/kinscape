@@ -1,6 +1,8 @@
 'use client';
 
-import type { Layer, LayerId } from '@ks/features/map/types';
+import type { ReactNode } from 'react';
+
+import type { Layer, LayerGroupId, LayerId } from '@ks/features/map/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import { LayerGroup } from '@ks/features/map/components/LayerGroup';
@@ -13,12 +15,15 @@ import { PANEL_GROUPS } from '@ks/features/map/groups';
  */
 export const LayersBody = ({
   day,
+  ends,
   layers,
   onChange,
   visible,
 }: {
   /** The Map date, for a layer whose help text depends on it. */
   day: Day;
+  /** The part at the end of a group, after its rows, by group id. */
+  ends?: Partial<Record<LayerGroupId, ReactNode>>;
   layers: Layer[];
   onChange: (id: LayerId, show: boolean) => void;
   /** Each layer is on unless its entry is `false`. */
@@ -29,6 +34,7 @@ export const LayersBody = ({
 
     return members.length === 0 ? null : (
       <LayerGroup
+        end={ends?.[id]}
         heading={heading}
         key={id}
         rows={members.map(layer => ({

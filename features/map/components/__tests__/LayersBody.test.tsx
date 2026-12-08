@@ -79,6 +79,20 @@ it('reports the layer and the new state when its row is clicked', () => {
   expect(onChange).toHaveBeenCalledWith('pins', false);
 });
 
+// EXP-01
+it('draws the end of a group after its rows, and none for a group without one', () => {
+  renderBody({ ends: { pins: <p>Pins end</p> } });
+
+  const pins = screen.getByRole('group', { name: 'Pins' });
+
+  within(pins).getByText('Pins end');
+  expect(
+    within(screen.getByRole('group', { name: 'Boundaries' })).queryByText(
+      'Pins end'
+    )
+  ).toBeNull();
+});
+
 it('describes the row with the text of its layer', () => {
   renderBody();
 

@@ -55,9 +55,40 @@ test.describe('the researcher Tree with a Pin of each Event type', () => {
     await expect(page.getByText('3 of 10 shown on this date')).toBeVisible();
   });
 
+  // EXP-01, NFR-06: the field ends the Pins group at 5. A pick moves the map. A reload starts at 5.
+  test('picks the Event window with the keyboard, and starts at 5 on a reload', async ({
+    page,
+  }) => {
+    const five = page.getByRole('radio', { exact: true, name: '5' });
+
+    await expect(five).toBeChecked();
+    await goTo(page, '1803');
+    await expect(page.getByText('3 of 10 shown on this date')).toBeVisible();
+    await five.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(
+      page.getByRole('radio', { exact: true, name: '10' })
+    ).toBeChecked();
+    await expect(page.getByText('10 of 10 shown on this date')).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole('radio', { exact: true, name: '5' })
+    ).toBeChecked();
+  });
+
   // EXP-01: a phone uses the same filters. Its Pins row sits in the Layers sheet.
   test.describe('on a phone', () => {
     test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
+
+    // EXP-01: the Layers sheet ends its Pins group with the field.
+    test('sits in the Layers sheet with 5 selected', async ({ page }) => {
+      await page.getByRole('button', { name: 'Layers and filters' }).click();
+      await expect(
+        page
+          .getByRole('dialog', { name: 'Layers' })
+          .getByRole('radio', { exact: true, name: '5' })
+      ).toBeChecked();
+    });
 
     test('hides the Point events after their Event window', async ({
       page,

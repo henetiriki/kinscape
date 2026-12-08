@@ -53,19 +53,19 @@ The conflict-resolution sentence keeps the meaning that `main` has: a merge can 
 
 ## Files that change
 
-| File                                         | New / changed | What                                                                                                                                                         |
-| -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.github/workflows/claude-fix-review.yml`    | Changed       | Hand-back. `playwright: true`; delete "No browser: CI runs e2e after the push."                                                                              |
-| `.github/workflows/claude-run.yml`           | Changed       | Hand-back. `id: browser` on `Install Playwright`; the four steps of the Approach; the prompt; the comments of `Install Playwright` and the workspace step    |
-| `.claude/rules/topics/tests.md`              | Changed       | Hand-back. _Failing tests_, the CI build and fix-review rows, the paragraph of failed setup steps                                                            |
-| `package.json`                               | Changed       | The `e2e:seeded` script                                                                                                                                      |
-| `playwright.config.ts`                       | Changed       | Comments only: the seeded Postgres and `KINSCAPE_MEMORY_SIGN_IN=1` also come from `npm run e2e:seeded` in the fix and build runs                             |
-| `docs/infrastructure.md`                     | Changed       | The `KINSCAPE_MEMORY_SIGN_IN` row names the fix and build runs and `npm run e2e:seeded`. The `KINSCAPE_DATABASE_CA_FILE` row names the fix and build runs    |
-| `e2e/pins.spec.ts`                           | Changed       | Comment only: the seeded Postgres also comes from `npm run e2e:seeded` in the fix and build runs                                                             |
-| `scripts/word-count.mts`                     | Changed       | The `tests.md` budget, if D3 is A, and the `docs/infrastructure.md` budget                                                                                   |
-| `scripts/__tests__/word-count.test.ts`       | Changed       | Expects the new `tests.md` and `docs/infrastructure.md` budgets                                                                                              |
-| `scripts/__tests__/expression.ts`            | Changed       | `evaluate` takes an optional `inputs` object, so a test runs an `if:` that reads `inputs`                                                                    |
-| `scripts/__tests__/load-agent-files.test.ts` | Changed       | The fix-review test expects `playwright: true`. The two tests that quote the old _Failing tests_ sentence quote the new text. New tests: see [Proof](#proof) |
+| File                                         | New / changed | What                                                                                                                                                                                                                                             |
+| -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.github/workflows/claude-fix-review.yml`    | Changed       | Hand-back. `playwright: true`; delete "No browser: CI runs e2e after the push."                                                                                                                                                                  |
+| `.github/workflows/claude-run.yml`           | Changed       | Hand-back. `id: browser` on `Install Playwright`; the four steps of the Approach; the prompt; the comments of `Install Playwright` and the workspace step                                                                                        |
+| `.claude/rules/topics/tests.md`              | Changed       | Hand-back. _Failing tests_, the CI build and fix-review rows, the paragraph of failed setup steps                                                                                                                                                |
+| `package.json`                               | Changed       | The `e2e:seeded` script                                                                                                                                                                                                                          |
+| `playwright.config.ts`                       | Changed       | Comments only: the seeded Postgres and `KINSCAPE_MEMORY_SIGN_IN=1` also come from `npm run e2e:seeded` in the fix and build runs                                                                                                                 |
+| `docs/infrastructure.md`                     | Changed       | The `KINSCAPE_MEMORY_SIGN_IN` row names the fix and build runs and `npm run e2e:seeded`. The `KINSCAPE_DATABASE_CA_FILE` row names the fix and build runs. The `KINSCAPE_MEMORY_ADAPTERS` row names the port 3002 server of `npm run e2e:seeded` |
+| `e2e/pins.spec.ts`                           | Changed       | Comment only: the seeded Postgres also comes from `npm run e2e:seeded` in the fix and build runs                                                                                                                                                 |
+| `scripts/word-count.mts`                     | Changed       | The `tests.md` budget, if D3 is A, and the `docs/infrastructure.md` budget                                                                                                                                                                       |
+| `scripts/__tests__/word-count.test.ts`       | Changed       | Expects the new `tests.md` and `docs/infrastructure.md` budgets                                                                                                                                                                                  |
+| `scripts/__tests__/expression.ts`            | Changed       | `evaluate` takes an optional `inputs` object, so a test runs an `if:` that reads `inputs`                                                                                                                                                        |
+| `scripts/__tests__/load-agent-files.test.ts` | Changed       | The fix-review test expects `playwright: true`. The two tests that quote the old _Failing tests_ sentence quote the new text. New tests: see [Proof](#proof)                                                                                     |
 
 ## Order of work
 
@@ -100,6 +100,8 @@ The conflict-resolution sentence keeps the meaning that `main` has: a merge can 
 
 ## Deviations
 
-- The two new `docs/infrastructure.md` rows pass its budget by 6 words. `scripts/word-count.mts` raises it from 1230 to 1240, and `scripts/__tests__/word-count.test.ts` expects 1240.
-- The new `tests.md` text has 572 words. `scripts/word-count.mts` raises its budget from 440 to 580 (D3: A), and `scripts/__tests__/word-count.test.ts` expects 580.
-- Step 4 of the Approach reads `steps.postgres.outcome` in place of repeating the run rule (a review finding).
+- The new `docs/infrastructure.md` text has 1242 words. `scripts/word-count.mts` raises its budget from 1230 to 1250, and `scripts/__tests__/word-count.test.ts` expects 1250.
+- The new `tests.md` text has 591 words. `scripts/word-count.mts` raises its budget from 440 to 600 (D3: A), and `scripts/__tests__/word-count.test.ts` expects 600.
+- Step 4 of the Approach reads `steps.postgres.outcome`. It does not repeat the run rule of step 1.
+- The `KINSCAPE_MEMORY_ADAPTERS` row of `docs/infrastructure.md` also changes. It names the port 3002 server of `npm run e2e:seeded`, because the row lists the same flag.
+- A prompt with no sentence about setup steps comes from a `claude-run.yml` that has no Postgres steps. `tests.md` tells that run to use `npm run e2e`. The tech lead chose this fix for the unlikely case that a fix or build run starts before the pin move.

@@ -1875,6 +1875,9 @@ describe('the respond run of claude-run.yml', () => {
       );
       expect(text).toContain('If `Install Playwright` failed, run no e2e.');
       expect(text).toContain(
+        'If the prompt has no sentence about setup steps, run `npm run e2e` in place of `npm run e2e:seeded`.'
+      );
+      expect(text).toContain(
         'Name the failed step and each e2e test that you did not run in the final comment.'
       );
     });

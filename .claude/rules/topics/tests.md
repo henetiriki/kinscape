@@ -52,6 +52,7 @@ In a CI build or a fix review, the prompt names each failed setup step:
 
 - If a database step failed, run `npm run e2e` in place of `npm run e2e:seeded`.
 - If `Install Playwright` failed, run no e2e.
+- If the prompt has no sentence about setup steps, run `npm run e2e` in place of `npm run e2e:seeded`.
 - Name the failed step and each e2e test that you did not run in the final comment.
 
 In a local session, run `e2e` and the design commands with `scripts/ci-container.sh`. [Local container](../../../docs/infrastructure.md#local-container) gives the setup and the limits. If the launcher prints "Docker is not running" or does not run the command, say so under Evidence. Name the CI job as the check.

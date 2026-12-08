@@ -5,6 +5,7 @@ import type { Gh } from '#ks/scripts/types.ts';
 
 import { approve } from '#ks/scripts/approve-plan.mts';
 import { isHandBack, LABEL, tablePaths } from '#ks/scripts/hand-back.mts';
+import { PLAN } from '#ks/scripts/plan-path.mts';
 
 // Records a plan's approval before any model runs (see claude-build.yml). An approver (the owner, or a
 // login in `KINSCAPE_APPROVERS`) approved a draft plan PR; this reads the answers to its `## Decisions`
@@ -82,8 +83,6 @@ const RUN_URL = /^https:\/\/\S+$/;
 const AGENT = 'status: ready-for-agent';
 const DEV = 'status: ready-for-dev';
 const BLOCKED = 'status: blocked';
-const PLAN =
-  /^plans\/(?:(?:bugs|chores)\/)?(?!BUILD|README|TEMPLATE)[\w.-]+\.md$/;
 const ANSWER = /^[\s>*-]*D(\d+)\s*[:=]\s*(?:([a-z])\b|other\b[\s,:]*(\S.*))/i;
 
 const json = <T,>(gh: Gh, args: string[], input?: string): T =>

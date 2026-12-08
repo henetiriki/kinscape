@@ -46,24 +46,37 @@ test.describe('the researcher Tree with a Pin of each Event type', () => {
     await page.goto('/');
     // The Point events of 1797 show from 1792 to 1802, so 1800 shows all 10.
     await goTo(page, '1800');
-    await expect(page.getByText('10 of 10 shown on this date')).toBeVisible();
   });
 
   // EXP-01: the 7 Point events leave the map after their window; the 3 Range events stay.
   test('hides the Point events after their Event window', async ({ page }) => {
+    await expect(page.getByText('10 of 10 shown on this date')).toBeVisible();
     await goTo(page, '1803');
     await expect(page.getByText('3 of 10 shown on this date')).toBeVisible();
   });
 
-  // EXP-01: a phone uses the same filters. The beforeEach checks "10 of 10" at 1800.
+  // EXP-01: a phone uses the same filters. Its Pins row sits in the Layers sheet.
   test.describe('on a phone', () => {
     test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
 
     test('hides the Point events after their Event window', async ({
       page,
     }) => {
+      const dialog = page.getByRole('dialog', { name: 'Layers' });
+      const open = () =>
+        page.getByRole('button', { name: 'Layers and filters' }).click();
+
+      await open();
+      await expect(
+        dialog.getByText('10 of 10 shown on this date')
+      ).toBeVisible();
+      await dialog.getByRole('button', { name: 'Close' }).click();
+      await expect(dialog).toBeHidden();
       await goTo(page, '1803');
-      await expect(page.getByText('3 of 10 shown on this date')).toBeVisible();
+      await open();
+      await expect(
+        dialog.getByText('3 of 10 shown on this date')
+      ).toBeVisible();
     });
   });
 

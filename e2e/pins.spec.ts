@@ -473,7 +473,9 @@ test.describe('on a phone', () => {
     page,
   }) => {
     await page.goto('/');
-    await goTo(page, '1950');
+    // The seeded Point events show 5 years either side of their date. At 1950 a count marker covers
+    // each lone Pin of the small free phone area. At 2020 only the 2015 events show, and borders are mapped.
+    await goTo(page, '2020');
 
     const pin = await pickPin(page);
 

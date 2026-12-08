@@ -2052,9 +2052,15 @@ describe('the callers of the keep-claude-output action', () => {
   // run-claude's callers set up Node in setup-workspace; the review and the refresh job have none, so
   // the action does. The refresh job runs once per freed Spec, so its upload name ends with the Spec's
   // number and the scan comments on that Spec. A re-run replaces the upload (overwrite), so no attempt.
+  // The review lets a failed upload pass (plan C1406): `Run Claude` fails only when Claude or a post fails.
   describe.each([
-    ['run-claude', runClaudeSteps, { setup_node: 'false', thread: THREAD }],
-    ['claude-code-review.yml', reviewSteps, { thread: THREAD }],
+    [
+      'run-claude',
+      runClaudeSteps,
+      { setup_node: 'false', thread: THREAD },
+      undefined,
+    ],
+    ['claude-code-review.yml', reviewSteps, { thread: THREAD }, true],
     [
       'the refresh job of claude-unblock.yml',
       refreshSteps,
@@ -2062,15 +2068,16 @@ describe('the callers of the keep-claude-output action', () => {
         name_suffix: '-${{ matrix.spec.number }}',
         thread: '${{ matrix.spec.number }}',
       },
+      undefined,
     ],
-  ])('%s', (_, steps, inputs) => {
+  ])('%s', (_, steps, inputs, continueOnError) => {
     it('calls it once, from a pinned main commit, after every run of Claude', () => {
       const calls = keepCall(steps);
 
       expect(calls).toHaveLength(1);
       expect(own(calls[0].uses)).toBe(KEEP);
       expect(calls[0].if).toBe('always()');
-      expect(calls[0]['continue-on-error']).toBeUndefined();
+      expect(calls[0]['continue-on-error']).toBe(continueOnError);
       expect(calls[0].with).toEqual(inputs);
     });
 
@@ -2851,17 +2858,9 @@ describe('the resolve-conflict workflow', () => {
   });
 });
 
-// Each review after the first opens with the status of its earlier findings
-// (plans/chores/C519-review-follow-up-status.md).
+// The review posts no status line for its earlier findings (plan C1406): the `Review` job counts threads.
 describe('review.md', () => {
-  it('opens a follow-up review with the status of the earlier findings', () => {
-    expect(agent('review.md').replace(/\s+/g, ' ')).toContain(
-      'All earlier findings addressed'
-    );
-  });
-
-  // The first review is unchanged, so the bullet that covers every review stays.
-  it('still has every review list what it checked', () => {
+  it('has every review list what it checked', () => {
     expect(agent('review.md').replace(/\s+/g, ' ')).toContain(
       'Never post "No issues" alone. List the plan items and rules you checked.'
     );

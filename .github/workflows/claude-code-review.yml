@@ -8,8 +8,12 @@ name: 'Claude: Code review'
 # bot's action-pin PR or an outsider's PR. The pin PR is the bot's PR from the head branch
 # bot/update-action-pins, and the bot itself pushed the change: a person's push to it is reviewed.
 # A PR that changes only plans/** gets "Review: <PR title>" too. Its job runs, skips Claude and ends
-# green, because the `Review` check is required. Repeats the `claude-review` job's `if:` (run-name
-# cannot see job results): change them together.
+# green, because the `Review` check is required. Repeats the `if:` of the `claude-review` and `count`
+# jobs (run-name cannot see job results): change them together.
+#
+# Two jobs. `Run Claude` runs Claude and posts each finding that has no line. `Review` is the required
+# check: it counts the open threads and runs no Claude. A person who resolves a thread comments
+# `/recheck` (claude-recheck.yml), which re-runs only `Review`.
 run-name: >-
   ${{
     github.actor != 'dependabot[bot]' && !github.event.pull_request.draft &&
@@ -35,8 +39,9 @@ concurrency:
 
 jobs:
   claude-review:
-    # A check name no other workflow uses: claude-respond.yml's jobs show as "Respond / Run Claude" and "Respond / Result".
-    name: Review
+    # The id stays `claude-review`: review-condition, working-signal and review-gate read it. The check
+    # shows as "Run Claude", and claude-respond.yml's job shows as "Respond / Run Claude".
+    name: Run Claude
     # Dependabot pull requests get no Actions secrets, so the review cannot run.
     # Drafts are reviewed when marked ready for review. Outsiders' PRs aren't reviewed; the bot's own
     # are (a GitHub App's PR is no collaborator's).
@@ -168,15 +173,15 @@ jobs:
           fi
           # Runs that ended green or red, newest first. A cancelled run is left out. The limit is high
           # because gh lists 20 by default, and cancelled and plans-only runs could fill them.
-          # A red run counts only if its gate step failed. The gate turns a run red when the review has
-          # open findings, and a Claude failure is red too. A run counts as a review only if it uploaded
-          # Claude's summary (kept 7 days). A run where Claude didn't start succeeds without one.
+          # A red run counts only if its `Run Claude` job succeeded. `Review` turns a run red when the
+          # review has open findings, and a Claude failure is red too. A run counts as a review only if it
+          # uploaded Claude's summary (kept 7 days). A run where Claude didn't start succeeds without one.
           last=""
           for run in $(gh run list --workflow claude-code-review.yml --branch "$HEAD_REF" --event pull_request --limit 100 \
             --json conclusion,databaseId,headSha --jq '.[] | select(.headSha != env.HEAD_SHA and (.conclusion == "success" or .conclusion == "failure")) | "\(.databaseId):\(.headSha):\(.conclusion)"'); do
             IFS=: read -r id sha conclusion <<< "$run"
             if [ "$conclusion" = failure ] && [ "$(gh api "repos/$GH_REPO/actions/runs/$id/jobs" \
-              --jq '.jobs[] | select(.name == "Review") | .steps[] | select(.name == "Fail on open findings") | .conclusion')" != failure ]; then
+              --jq '.jobs[] | select(.name == "Run Claude") | .conclusion')" != success ]; then
               continue
             fi
             if [ -n "$(gh api "repos/$GH_REPO/actions/runs/$id/artifacts" \
@@ -230,9 +235,11 @@ jobs:
 
       # The summary, secret scan and upload of Claude's transcript, from a pinned main commit. The
       # summary and scan never fail the job: with no summary nothing is uploaded, and the next push is
-      # reviewed whole. A failed upload does fail the job.
+      # reviewed whole. A failed upload does not fail the job either: `Run Claude` fails only when Claude
+      # fails or a post of a finding fails.
       - name: Keep Claude's output
         if: always()
+        continue-on-error: true
         uses: henetiriki/kinscape/.github/actions/keep-claude-output@12a566528ed42def2f9b4e34536198523f9aec30
         with:
           thread: ${{ github.event.issue.number || github.event.pull_request.number }}
@@ -276,58 +283,86 @@ jobs:
           fi
 
       # Last, so that the output, the working comment and the missing-review report are done before the job
-      # turns red. This job is the required check `Review`. It is red while the review has open findings,
-      # so the PR can't merge.
-      # An open finding is a review thread that the reviewer started and nobody resolved, on any commit: a
-      # push after a review (the snapshot bot's too) moves the head, and the thread stays. A re-run doesn't
-      # repeat a finding that is still on the PR. The count in the latest `Earlier findings still open: <n>`
-      # comment (review.md › Findings) adds the findings that a thread can't show: a resolved thread whose
-      # defect is still in the code, and a finding with no line. A fixer resolves a thread before it pushes
-      # (fix-review.md), so the review that the push starts sees it. A thread that a person resolves starts
-      # no run: they re-run the job. A failed call fails the step.
-      - name: Fail on open findings
+      # turns red. Each finding with no line gets a file-level thread, which the `Review` job counts. A
+      # missing findings file or a failed post fails the job: a review whose findings did not post must
+      # not turn `Review` green. Main's copy of the script runs, not the PR's.
+      - name: Fetch main's scripts
         if: steps.claude-review.outcome == 'success'
-        shell: bash
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: .main
+          sparse-checkout: |
+            scripts
+            .nvmrc
+          persist-credentials: false
+
+      - name: Install Node
+        if: steps.claude-review.outcome == 'success'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .main/.nvmrc
+
+      - name: Post the findings that have no line
+        if: steps.claude-review.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node .main/scripts/review-findings.mts "$PR_NUMBER" /tmp/agent-findings.json
+
+  # The required check `Review`. It is red while the review has open findings, so the PR can't merge, and
+  # while `Run Claude` has failed. An open finding is a review thread that the reviewer started and nobody
+  # resolved, on any commit: a push after a review (the snapshot bot's too) moves the head, and the thread
+  # stays. A finding with no line is a file-level thread, so it counts too. A fixer or a person resolves a
+  # thread, then comments `/recheck` (claude-recheck.yml): only this job runs again. It checks out no PR
+  # code: the sparse checkout is main's copy of the count script. It repeats the `if:` of the job above,
+  # after `!cancelled()`, so that it runs, and fails, when `Run Claude` fails; a draft skips both.
+  count:
+    name: Review
+    needs: claude-review
+    if: >-
+      !cancelled() && github.actor != 'dependabot[bot]' && !github.event.pull_request.draft &&
+      !(github.event.pull_request.user.login == vars.KINSCAPE_BOT_LOGIN &&
+        github.actor == vars.KINSCAPE_BOT_LOGIN &&
+        github.event.pull_request.head.ref == 'bot/update-action-pins' &&
+        github.event.pull_request.head.repo.full_name == github.repository) &&
+      (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) ||
+        github.event.pull_request.user.login == vars.KINSCAPE_BOT_LOGIN)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # Before any checkout: a failed `Run Claude` needs nothing else, and `/recheck` says a full re-run
+      # is necessary (review-rerun.mts).
+      - name: Fail when Run Claude failed
+        if: needs.claude-review.result != 'success'
         run: |
-          # One page of 100 threads in each pass. The first comment of a thread names who started it:
-          # the reviewer is `github-actions` of type Bot.
-          threads=0
-          cursor=''
-          while :; do
-            args=(-f owner="${GH_REPO%/*}" -f name="${GH_REPO#*/}" -F number="$PR_NUMBER")
-            [ -z "$cursor" ] || args+=(-f after="$cursor")
-            page=$(gh api graphql "${args[@]}" -f query='query($owner: String!, $name: String!, $number: Int!, $after: String) {
-              repository(owner: $owner, name: $name) {
-                pullRequest(number: $number) {
-                  reviewThreads(first: 100, after: $after) {
-                    pageInfo { endCursor hasNextPage }
-                    nodes { isResolved comments(first: 1) { nodes { author { login __typename } } } }
-                  }
-                }
-              }
-            }' --jq '.data.repository.pullRequest.reviewThreads | [([.nodes[] | select(.isResolved | not) | .comments.nodes[0].author | select(.login == "github-actions" and .__typename == "Bot")] | length), .pageInfo.hasNextPage, (.pageInfo.endCursor // "")] | @tsv')
-            IFS=$'\t' read -r count more cursor <<<"$page"
-            threads=$((threads + count))
-            [ "$more" = true ] || break
-            if [ -z "$cursor" ]; then
-              echo "::error::A page of review threads has a next page but no cursor."
-              exit 1
-            fi
-          done
-          # The comment starts with the line. Claude may wrap it in markdown: `, *, _, # or >, around the
-          # label or the number.
-          earlier=$(gh api --paginate "repos/$GH_REPO/issues/$PR_NUMBER/comments" \
-            --jq '.[] | select(.user.login == "github-actions[bot]") | .body | capture("\\A[\\s*_`#>]*Earlier findings still open[*_`]*:[\\s*_`]*(?<n>[0-9]+)") | .n' | tail -n 1)
-          total=$((threads + ${earlier:-0}))
-          if [ "$total" -gt 0 ]; then
-            echo "::error::The review has open findings: $total ($threads unresolved threads, ${earlier:-0} in its Earlier findings still open comment)."
-            exit 1
-          fi
-          echo "The review has no open findings."
+          echo "::error::Run Claude failed, so Review is red."
+          exit 1
+
+      - name: Fetch main's scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts
+            .nvmrc
+          persist-credentials: false
+
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Count the open findings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/review-count.mts "$PR_NUMBER"
 
   # With show_full_output off, the log above stops at the start of the review. This writes the run
   # page from the summary of Claude's transcript (the run-summary action, from main), as claude-run.yml does for

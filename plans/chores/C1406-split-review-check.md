@@ -49,25 +49,26 @@ Each new job runs `main`'s copy of a #1407 script from a sparse checkout of `mai
 
 ## Files that change
 
-| File                                         | New / changed | What                                                                                                                                                                |
-| -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/claude-code-review.yml`   | Changed       | Approach 1                                                                                                                                                          |
-| `.github/workflows/claude-recheck.yml`       | New           | Approach 4                                                                                                                                                          |
-| `.github/workflows/claude-respond.yml`       | Changed       | Approach 5                                                                                                                                                          |
-| `.github/workflows/README.md`                | Changed       | `npm run workflows:diagram`                                                                                                                                         |
-| `.github/agent/review.md`                    | Changed       | Approach 2                                                                                                                                                          |
-| `.github/agent/review-settings.json`         | Changed       | Approach 3                                                                                                                                                          |
-| `.github/agent/respond.md`                   | Changed       | Approach 6                                                                                                                                                          |
-| `docs/building.md`                           | Changed       | Step 4                                                                                                                                                              |
-| `docs/repo-settings.md`                      | Changed       | _Required status checks_ row                                                                                                                                        |
-| `scripts/__tests__/review-gate.test.ts`      | Changed       | Delete the gate tests. Test the `Run Claude` and `Review` jobs, the findings steps and `continue-on-error`. The changes-since fixtures name `Run Claude`            |
-| `scripts/__tests__/review-workflow.ts`       | Changed       | Adds `countJob()`                                                                                                                                                   |
-| `scripts/__tests__/review-recheck.test.ts`   | New           | The `Recheck` `if:` and run-name over check 7's cases; the trim step; the post step for exit 0, 1 and 2; the `rerun` job's `if:`, `needs`, permissions and checkout |
-| `scripts/__tests__/expression.ts`            | Changed       | Adds `startsWith`, which ignores case as GitHub does                                                                                                                |
-| `scripts/__tests__/review-rerun.test.ts`     | Changed       | A re-run test with the job names that `claude-code-review.yml` has                                                                                                  |
-| `scripts/__tests__/agent-settings.test.ts`   | Changed       | The equal-hooks test becomes a test of each hook                                                                                                                    |
-| `scripts/__tests__/load-agent-files.test.ts` | Changed       | The `review.md` test checks the findings file and the new-finding sentence, and no `Earlier findings still open`                                                    |
-| `scripts/__tests__/sparse-imports.test.ts`   | Changed       | Lists the four new sparse checkouts                                                                                                                                 |
+| File                                         | New / changed | What                                                                                                                                                                                 |
+| -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.github/workflows/claude-code-review.yml`   | Changed       | Approach 1                                                                                                                                                                           |
+| `.github/workflows/claude-recheck.yml`       | New           | Approach 4                                                                                                                                                                           |
+| `.github/workflows/claude-respond.yml`       | Changed       | Approach 5                                                                                                                                                                           |
+| `.github/workflows/README.md`                | Changed       | `npm run workflows:diagram`                                                                                                                                                          |
+| `.github/agent/review.md`                    | Changed       | Approach 2                                                                                                                                                                           |
+| `.github/agent/review-settings.json`         | Changed       | Approach 3                                                                                                                                                                           |
+| `.github/agent/respond.md`                   | Changed       | Approach 6                                                                                                                                                                           |
+| `docs/building.md`                           | Changed       | Step 4                                                                                                                                                                               |
+| `docs/repo-settings.md`                      | Changed       | _Required status checks_ row                                                                                                                                                         |
+| `scripts/__tests__/review-gate.test.ts`      | Changed       | Delete the gate tests. Test the `Run Claude` and `Review` jobs, the findings steps and `continue-on-error`. The changes-since fixtures name `Run Claude`                             |
+| `scripts/__tests__/review-workflow.ts`       | Changed       | Adds `countJob()`                                                                                                                                                                    |
+| `scripts/__tests__/review-recheck.test.ts`   | New           | The `Recheck` `if:` and run-name over check 7's cases; the trim step; the post step for exit 0, 1 and 2; the `rerun` job's `if:`, `needs`, permissions and checkout                  |
+| `scripts/__tests__/expression.ts`            | Changed       | Adds `startsWith`, which ignores case as GitHub does                                                                                                                                 |
+| `scripts/__tests__/review-rerun.test.ts`     | Changed       | A re-run test with the job names that `claude-code-review.yml` has                                                                                                                   |
+| `scripts/__tests__/agent-settings.test.ts`   | Changed       | The equal-hooks test becomes a test of each hook                                                                                                                                     |
+| `scripts/__tests__/load-agent-files.test.ts` | Changed       | The `review.md` test checks the findings file and the new-finding sentence, and no `Earlier findings still open`; the keep-output test allows `continue-on-error` on the review call |
+| `scripts/__tests__/review-condition.test.ts` | Changed       | The pin-PR condition has three copies: the run-name and the `if:` of each job                                                                                                        |
+| `scripts/__tests__/sparse-imports.test.ts`   | Changed       | Lists the four new sparse checkouts                                                                                                                                                  |
 
 ## Order of work
 
@@ -97,6 +98,12 @@ Each new job runs `main`'s copy of a #1407 script from a sparse checkout of `mai
 | 8                | A linked test-PR run; `review-gate.test.ts` (the changes-since step) |
 | 9                | The test PR on this branch, and this PR's own `Review`               |
 | 10               | `npm test`                                                           |
+
+## Deviations
+
+- Two old tests checked text that this plan removes. The build changed `review-condition.test.ts` (three copies of the pin-PR condition) and the keep-output and `All earlier findings addressed` tests of `load-agent-files.test.ts`.
+- `Run Claude` posts the findings in its last steps, after the output upload and the missing-review report, so that a failed post turns the job red last.
+- The `Check the comment` step of `Recheck` sets `rerun=true` or `rerun=false`, and each later step reads it.
 
 ## Out of scope
 

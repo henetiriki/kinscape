@@ -1,0 +1,99 @@
+name: 'Claude: Recheck review'
+
+# A `/recheck` comment on an open PR re-runs only the `Review` job of the latest review run: the count of
+# open threads. `Run Claude` keeps its first result. Use it after a person resolves a thread.
+#
+# The title shown for each run in the Actions tab: "Recheck: <PR title>" when the job runs, "Skipped
+# Recheck: <PR title>" for each other comment. The job runs when all of these hold:
+#   - the comment is on a PR, and the PR is open
+#   - the author is the owner, a member or a collaborator
+#   - the comment starts with "/recheck" (GitHub ignores case; whitespace before it skips the job)
+# This repeats the `if:` of the `recheck` job below (run-name cannot see job results): change them together.
+# A comment with more text after "/recheck" starts the job, and the first step ends it: it re-runs nothing
+# and posts nothing.
+run-name: >-
+  ${{
+    github.event.issue.pull_request != null && github.event.issue.state == 'open' &&
+    contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+    startsWith(github.event.comment.body, '/recheck') &&
+    format('Recheck: {0}', github.event.issue.title) ||
+    format('Skipped Recheck: {0}', github.event.issue.title)
+  }}
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  recheck:
+    name: Recheck
+    if: >-
+      github.event.issue.pull_request != null && github.event.issue.state == 'open' &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+      startsWith(github.event.comment.body, '/recheck')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # `actions: write` re-runs the job. This job runs no PR code and no Claude: only main's copy of the
+    # re-run script.
+    permissions:
+      actions: write
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      # The text after "/recheck" must be whitespace. The comment comes in through env, never into the
+      # script.
+      - name: Check the comment
+        id: trim
+        env:
+          COMMENT: ${{ github.event.comment.body }}
+        run: |
+          rest="${COMMENT:8}"
+          if [[ "$rest" =~ [^[:space:]] ]]; then
+            echo "Text follows /recheck: nothing to re-run."
+            echo "rerun=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "rerun=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Neither the reaction nor its failure is worth failing the job for.
+      - name: Show that the recheck started
+        if: steps.trim.outputs.rerun == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: gh api "repos/$GH_REPO/issues/comments/$COMMENT_ID/reactions" -f content=eyes --silent
+
+      - name: Fetch main's scripts
+        if: steps.trim.outputs.rerun == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts
+            .nvmrc
+          persist-credentials: false
+
+      - name: Install Node
+        if: steps.trim.outputs.rerun == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # The script exits 0 after a re-run, 2 with the reason for no re-run, and 1 for a failed call. Each
+      # reason goes on the PR as one comment. The job does not wait for the re-run `Review` job: a red
+      # re-run shows only on the check.
+      - name: Re-run Review
+        if: steps.trim.outputs.rerun == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+        run: |
+          code=0
+          line=$(node scripts/review-rerun.mts "$PR" 2>&1) || code=$?
+          if [ "$code" -ne 0 ]; then
+            gh api "repos/$GH_REPO/issues/$PR/comments" -f body="$line" --silent
+          fi

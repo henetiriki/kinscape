@@ -1,7 +1,7 @@
 # Plan: C1406: Split the Review check from the Claude review, and re-run only the count
 
 - **Spec:** #1406
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

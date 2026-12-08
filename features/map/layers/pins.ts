@@ -22,6 +22,7 @@ import {
   sharedPlaces,
 } from '@ks/lib/domain/pins/shared-places.mts';
 import { EVENT_WINDOW_YEARS, shownDays } from '@ks/lib/domain/pins/shown.mts';
+import { haloStepOf } from '@ks/lib/domain/pins/uncertainty.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 import { EVENT_ORDER, EVENT_PATHS } from '@ks/lib/ui/EventGlyph';
 
@@ -36,23 +37,32 @@ const ICON_SIZE = map.pin.size / GLYPH;
 const ringRadius = ({ radius, width }: { radius: number; width: number }) =>
   radius - width / 2;
 
+/** The opacity of a Pin of one day: full strength, which no token holds because it is not a design size. */
+const unfaded = (): number => 1;
+
 /** The image id of an Event type is this prefix and its name; the style builds it the same way. */
 const PREFIX = 'pin-';
 
-/** A single Pin for the days of `part`, on which its Place shows no other Pin. */
-const featureOf = (
-  { eventType, id, latitude, longitude }: MapPin,
-  part: Validity
-): Feature<Point> => ({
-  geometry: { coordinates: [longitude, latitude], type: 'Point' },
-  properties: {
-    eventType,
-    id,
-    validFrom: part.validFrom,
-    validTo: part.validTo,
-  },
-  type: 'Feature',
-});
+/**
+ * A single Pin for the days of `part`, on which its Place shows no other Pin. An uncertain Pin has
+ * a `step` (EXP-02); a Pin of one day has no `step` key.
+ */
+const featureOf = (pin: MapPin, part: Validity): Feature<Point> => {
+  const { eventType, id, latitude, longitude } = pin;
+  const step = haloStepOf(pin);
+
+  return {
+    geometry: { coordinates: [longitude, latitude], type: 'Point' },
+    properties: {
+      eventType,
+      id,
+      ...(step && { step }),
+      validFrom: part.validFrom,
+      validTo: part.validTo,
+    },
+    type: 'Feature',
+  };
+};
 
 const fanPinOf = (pin: MapPin): FanPin => ({
   event: pin.eventType,
@@ -126,6 +136,12 @@ const STYLE_LAYERS: Layer['layers'] = [
       'icon-color': map.pin.colour,
       'icon-halo-color': map.pin.halo,
       'icon-halo-width': map.pin['halo-width'],
+      'icon-opacity': [
+        'case',
+        ['has', 'step'],
+        map.pin['fuzzy-opacity'],
+        unfaded(),
+      ],
     },
     source: 'pins',
     type: 'symbol',

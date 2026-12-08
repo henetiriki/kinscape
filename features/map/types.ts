@@ -53,6 +53,8 @@ export type Layer = {
     open: string | undefined,
     onOpen: (id: string) => void
   ) => MapMarker[];
+  /** The id of the layer whose row also hides this layer: it draws only while both rows are checked. */
+  parent?: LayerId;
   /** The ids of the drawing layers a click can pick. The `id` property of the picked feature is what a click reports. */
   select?: string[];
   sources: Record<string, SourceSpecification>;

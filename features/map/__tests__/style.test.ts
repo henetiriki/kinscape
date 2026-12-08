@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import type { Layer } from '@ks/features/map/types';
 
 import { colour, map } from '@ks/design/tokens.generated.ts';
+import { halosLayer } from '@ks/features/map/layers/halos';
+import { pinsLayer } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
-import { buildStyle } from '@ks/features/map/style';
+import { buildStyle, isDrawn } from '@ks/features/map/style';
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
 
 const POLITY_IDS = [
@@ -96,6 +98,37 @@ describe('buildStyle', () => {
     );
   });
 
+  // EXP-02
+  it('draws the halos before the selection ring, and hides them with the Pins row', () => {
+    const at = (visible: Record<string, boolean>) =>
+      buildStyle(asDay(0), [pinsLayer([]), halosLayer], visible).layers;
+
+    expect(at({}).map(layer => layer.id)).toEqual([
+      'background',
+      'land',
+      'rivers',
+      'coastline',
+      'pins-uncertainty',
+      'pins-halo',
+      'pins-selected',
+      'pins',
+    ]);
+
+    const visibility = (visible: Record<string, boolean>) =>
+      Object.fromEntries(
+        at(visible).map(layer => [layer.id, layer.layout?.visibility])
+      );
+
+    expect(visibility({ halos: false })).toMatchObject({
+      pins: 'visible',
+      'pins-uncertainty': 'none',
+    });
+    expect(visibility({ pins: false })).toMatchObject({
+      pins: 'none',
+      'pins-uncertainty': 'none',
+    });
+  });
+
   it('labels in Public Sans SemiBold', () => {
     expect(layers(0, true).get('polity-labels')).toMatchObject({
       layout: { 'text-font': ['Public Sans SemiBold'] },
@@ -146,6 +179,17 @@ describe('buildStyle', () => {
       ...Object.entries(tints).flat(),
       fallback,
     ]);
+  });
+});
+
+describe('isDrawn', () => {
+  it('is false when the layer or its parent is unchecked, and true otherwise', () => {
+    const child = { id: 'child', parent: 'parent' };
+
+    expect(isDrawn(child, {})).toBe(true);
+    expect(isDrawn(child, { child: false })).toBe(false);
+    expect(isDrawn(child, { parent: false })).toBe(false);
+    expect(isDrawn({ id: 'alone' }, { parent: false })).toBe(true);
   });
 });
 

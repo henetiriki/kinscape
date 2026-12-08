@@ -26,7 +26,7 @@ import type {
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import { iconImage } from '@ks/features/map/icons';
-import { buildStyle } from '@ks/features/map/style';
+import { buildStyle, isDrawn } from '@ks/features/map/style';
 import { FIRST_VIEW } from '@ks/lib/domain/map/view.mts';
 import { coverZoom } from '@ks/lib/domain/map/zoom.mts';
 
@@ -428,7 +428,7 @@ const applyFilters = (
       current.setLayoutProperty(
         id,
         'visibility',
-        visible[layer.id] === false ? 'none' : 'visible'
+        isDrawn(layer, visible) ? 'visible' : 'none'
       );
     }
   }
@@ -504,7 +504,7 @@ const useFiltersAndMarkers = (
 
       // The markers change after the mark, so the NFR-01 timing covers them too.
       const wanted = layers
-        .filter(layer => visible[layer.id] !== false)
+        .filter(layer => isDrawn(layer, visible))
         .flatMap(
           layer =>
             layer.markers?.(mapDay, openId, id =>

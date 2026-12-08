@@ -158,7 +158,7 @@ test.describe('the Layers panel on /', () => {
     }
 
     await expect(panel.getByText('Contested claim')).toHaveCount(0);
-    await expect(panel.getByText(/Uncertain date/)).toHaveCount(0);
+    await expect(panel.getByText(/Uncertain date/)).toBeVisible();
   });
 
   // NFR-05

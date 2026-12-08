@@ -56,7 +56,9 @@ jobs:
       kind: fix
       # Fetch the PR's branch.
       ref: ${{ github.event.pull_request.head.ref }}
-      # No browser: CI runs e2e after the push.
+      # The run installs the browser and gets the seeded Postgres, so the agent runs `npm run e2e:seeded`
+      # (.claude/rules/topics/tests.md).
+      playwright: true
       model_args: --model sonnet
       # The files in .github/agent/ that become the system prompt. The order matters:
       # shared-ci.md first (scripts/__tests__/load-agent-files.test.ts checks it).

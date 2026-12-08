@@ -248,12 +248,58 @@ jobs:
 
       # The runner already has Chromium's system packages, so only the browser is installed.
       # A CDN stall on a cache miss can hang the download, so it stops after 3.5 minutes. A failed
-      # install doesn't stop the build: Claude reports that e2e couldn't run, and CI runs it.
+      # install doesn't stop the run: the prompt names the step, Claude reports that e2e couldn't run,
+      # and CI runs it.
       # A respond run installs it on demand (`npm run e2e:install`, .github/agent/respond.md); the cache keeps the download.
       - name: Install Playwright
+        id: browser
         if: inputs.playwright && inputs.kind != 'respond'
         continue-on-error: true
         run: timeout 210 npm run e2e:install
+
+      # The seeded Postgres of a fix or a build run, with the steps and the commands of the e2e-shard
+      # job in ci.yml. `scripts/ci-postgres.sh` writes only its three database variables to the job
+      # env. The memory sign-in flag stays out of it, so `npm test` and `npm run design:check` run
+      # without the flag: `npm run e2e:seeded` sets it. A plan, respond or resolve run gets no database.
+      # A failed step doesn't stop the run: the step after the three names it in the prompt.
+      - name: Start Postgres
+        id: postgres
+        if: inputs.kind == 'fix' || inputs.kind == '' && !inputs.plan
+        continue-on-error: true
+        run: scripts/ci-postgres.sh e2e
+      - name: Migrate the database
+        id: migrate
+        if: steps.postgres.outcome == 'success'
+        continue-on-error: true
+        run: npm run db:migrate
+      - name: Seed the synthetic Account and Tree
+        id: seed
+        if: steps.migrate.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/seed-ci.mts
+
+      # Tells Claude which setup step failed, so it runs `npm run e2e` or no e2e as
+      # .claude/rules/topics/tests.md says. A respond run skips it, so its prompt stays empty and tag
+      # mode keeps the comment as the prompt. The sentence starts with a space: it follows the caller's prompt.
+      - name: Name the failed setup steps
+        id: setup
+        if: inputs.kind == 'fix' || inputs.kind == '' && !inputs.plan
+        env:
+          BROWSER: ${{ steps.browser.outcome }}
+          MIGRATE: ${{ steps.migrate.outcome }}
+          POSTGRES: ${{ steps.postgres.outcome }}
+          SEED: ${{ steps.seed.outcome }}
+        run: |
+          failed=""
+          [ "$BROWSER" = success ] || failed="$failed, Install Playwright"
+          [ "$POSTGRES" = success ] || failed="$failed, Start Postgres"
+          [ "$MIGRATE" = success ] || failed="$failed, Migrate the database"
+          [ "$SEED" = success ] || failed="$failed, Seed the synthetic Account and Tree"
+          if [ -z "$failed" ]; then
+            echo "sentence= No setup step failed." >> "$GITHUB_OUTPUT"
+          else
+            echo "sentence= These setup steps failed: ${failed#, }." >> "$GITHUB_OUTPUT"
+          fi
 
       # Agent mode posts nothing until Claude does, so mark the thread as picked up: :eyes: stays, the
       # "Planning"/"Building"/"Fixing"/"Resolving" comment is deleted when the run ends. Neither is worth failing the run for.
@@ -283,7 +329,7 @@ jobs:
         uses: henetiriki/kinscape/.github/actions/run-claude@1056898826544fe52390d55e5ff82e056dbd932f
         with:
           files: ${{ inputs.agent_files }}
-          prompt: ${{ inputs.prompt }}
+          prompt: ${{ inputs.prompt }}${{ steps.setup.outputs.sentence }}
           model_args: ${{ inputs.model_args }}
           # Tag mode reads CI results on a PR.
           additional_permissions: "${{ inputs.kind == 'respond' && 'actions: read' || '' }}"

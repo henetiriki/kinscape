@@ -97,4 +97,4 @@ The conflict-resolution sentence keeps the meaning that `main` has: a merge can 
 ## Deviations
 
 - The two new `docs/infrastructure.md` rows pass its budget by 6 words. `scripts/word-count.mts` raises it from 1230 to 1240, and `scripts/__tests__/word-count.test.ts` expects 1240.
-- The `tests.md` budget is not raised yet: the hand-back rule text sets the count. The local session raises it with that text.
+- The new `tests.md` text has 544 words. `scripts/word-count.mts` raises its budget from 440 to 550 (D3: A), and `scripts/__tests__/word-count.test.ts` expects 550.

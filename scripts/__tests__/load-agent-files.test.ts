@@ -2722,13 +2722,16 @@ describe('the fix-review workflow', () => {
     expect(text).not.toContain('gh api graphql');
   });
 
-  it('opens a review with the findings that no thread shows, and posts the others inline, in review.md', () => {
-    const text = agent('review.md');
+  // The `Review` job counts threads only (plan C1406): a finding with no line goes in a findings file.
+  it('writes the findings with no line to a file, and posts a resolved, unaddressed finding again, in review.md', () => {
+    const text = agent('review.md').replace(/\s+/g, ' ');
 
-    expect(text).toContain('`Earlier findings still open: <n>`');
+    expect(text).not.toContain('Earlier findings still open');
     expect(text).not.toContain('Open findings');
-    expect(text).toContain('Do not count an unresolved thread');
-    expect(text).toContain('Post it inline, except an unlikely case');
+    // eslint-disable-next-line sonarjs/publicly-writable-directories -- the review hook allows this fixed path
+    expect(text).toContain('/tmp/agent-findings.json');
+    expect(text).toContain('a finding with no line');
+    expect(text).toContain('as a new finding');
   });
 });
 

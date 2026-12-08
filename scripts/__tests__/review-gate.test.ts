@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
+  countJob,
   MAIN_COPY_CHECK,
   NOT_PLANS_ONLY,
   reviewJob,
@@ -20,28 +21,36 @@ import {
 } from '@ks/scripts/__tests__/review-workflow';
 import { runScript } from '@ks/scripts/__tests__/run-script';
 
-// Plan C836: `Review` is a required check. A PR that changes only plans/** gets a green job and no
-// Claude run. The job fails while the review has open findings.
+// Plan C836 and plan C1406: `Run Claude` runs Claude and posts the findings. `Review` is a required
+// check that counts the open threads and runs no Claude. A PR that changes only plans/** gets a
+// green `Review` and no Claude run.
 const PLANS = 'Find a PR that changes only plans';
 const SINCE = 'Write the changes since the last review';
-const GATE = 'Fail on open findings';
+const KEEP = "Keep Claude's output";
+const POST = 'Post the findings that have no line';
+const FIRST = 'Fail when Run Claude failed';
+const SPARSE = "Fetch main's scripts";
+const CLAUDE = 'Run Claude Code';
 
-describe('the steps of the review job that gate Review', () => {
+describe('the steps of the Run Claude job', () => {
   it('has no path filter: a skipped required workflow stays pending', () => {
     expect(reviewWorkflow().on.pull_request).not.toHaveProperty('paths-ignore');
     expect(reviewWorkflow().on.pull_request).not.toHaveProperty('paths');
   });
 
-  it('lists the PR files after the check on main’s copy and before the first step it gates, and fails last', () => {
+  it('keeps the id claude-review and takes the name Run Claude', () => {
+    expect(reviewJob().name).toBe('Run Claude');
+  });
+
+  it('lists the PR files after the check on main’s copy and before the first step it gates', () => {
     expect(stepIndex(PLANS)).toBeGreaterThan(stepIndex(MAIN_COPY_CHECK));
     expect(stepIndex(PLANS)).toBeLessThan(
       stepIndex('Show that the review started')
     );
     expect(stepNamed(PLANS).id).toBe('plans');
-    expect(stepIndex(GATE)).toBe(reviewJob().steps.length - 1);
   });
 
-  it.each(['Show that the review started', SINCE, 'Run Claude Code'])(
+  it.each(['Show that the review started', SINCE, CLAUDE])(
     'skips %s for a plans-only PR',
     name => {
       expect(stepNamed(name).if).toBe(NOT_PLANS_ONLY);
@@ -54,19 +63,94 @@ describe('the steps of the review job that gate Review', () => {
     );
   });
 
-  it('runs the gate only after Claude succeeded', () => {
-    expect(stepNamed(GATE).if).toBe("steps.claude-review.outcome == 'success'");
-    expect(stepNamed(GATE).shell).toBe('bash');
+  // A failed upload must not fail `Run Claude`: it fails only when Claude fails or a post fails.
+  it('lets a failed upload of Claude’s output pass', () => {
+    expect(stepNamed(KEEP)['continue-on-error']).toBe(true);
+  });
+
+  it('has no step that fails on open findings: the Review job counts them', () => {
+    expect(stepIndex('Fail on open findings')).toBe(-1);
+  });
+
+  it('posts the findings with no line from main’s copy of the script, after Claude succeeded', () => {
+    const steps = reviewJob().steps;
+    const checkout = steps.findIndex(
+      step =>
+        step.uses?.startsWith('actions/checkout@') &&
+        step.with?.ref === 'main' &&
+        step.with?.path === '.main'
+    );
+
+    expect(checkout).toBeGreaterThan(stepIndex(CLAUDE));
+    expect(steps[checkout].with?.['sparse-checkout']).toContain('scripts');
+    expect(steps[checkout].if).toBe("steps.claude-review.outcome == 'success'");
+    expect(stepIndex(POST)).toBeGreaterThan(checkout);
+    expect(stepNamed(POST).if).toBe("steps.claude-review.outcome == 'success'");
+    expect(stepNamed(POST).run).toContain(
+      'node .main/scripts/review-findings.mts "$PR_NUMBER" /tmp/agent-findings.json'
+    );
   });
 
   it('passes the PR’s text through env, not into the script', () => {
-    for (const name of [PLANS, SINCE, GATE]) {
+    for (const name of [PLANS, SINCE, POST]) {
       expect(stepNamed(name).run, name).not.toContain('${{');
     }
-    expect(stepNamed(GATE).env).toMatchObject({
+    expect(stepNamed(POST).env).toMatchObject({
       GH_REPO: '${{ github.repository }}',
       PR_NUMBER: '${{ github.event.pull_request.number }}',
     });
+  });
+});
+
+describe('the Review job', () => {
+  const stepsOf = () => countJob().steps;
+
+  it('is the required check: it needs Run Claude, and a draft skips both jobs', () => {
+    expect(countJob().name).toBe('Review');
+    expect(countJob().needs).toBe('claude-review');
+    expect(countJob().if).toBe(`!cancelled() && ${reviewJob().if}`);
+  });
+
+  it('reads the pull requests and checks out nothing before it knows Run Claude passed', () => {
+    expect(countJob().permissions).toEqual({
+      contents: 'read',
+      'pull-requests': 'read',
+    });
+    expect(stepsOf()[0].name).toBe(FIRST);
+    expect(stepsOf()[0].uses).toBeUndefined();
+  });
+
+  it('fails first, with an error, when Run Claude did not succeed', () => {
+    const [first] = stepsOf();
+
+    expect(first.if).toBe("needs.claude-review.result != 'success'");
+    expect(runScript(first.run, {}, {})).toMatchObject({
+      status: 1,
+      stdout: '::error::Run Claude failed, so Review is red.\n',
+    });
+  });
+
+  it('counts the open threads with main’s copy of the script', () => {
+    const sparse = stepsOf().find(step => step.name === SPARSE);
+    const count = stepsOf().at(-1);
+
+    expect(sparse?.uses).toMatch(/^actions\/checkout@/);
+    expect(sparse?.with).toMatchObject({ ref: 'main' });
+    expect(sparse?.with?.['sparse-checkout']).toContain('scripts');
+    expect(sparse?.with?.['sparse-checkout']).toContain('.nvmrc');
+    expect(
+      stepsOf().some(step => step.uses?.startsWith('actions/setup-node@'))
+    ).toBe(true);
+    expect(count?.run).toContain('node scripts/review-count.mts "$PR_NUMBER"');
+    expect(count?.run).not.toContain('${{');
+    expect(count?.env).toMatchObject({
+      GH_REPO: '${{ github.repository }}',
+      PR_NUMBER: '${{ github.event.pull_request.number }}',
+    });
+  });
+
+  it('is not the job that Review result summarizes', () => {
+    expect(reviewWorkflow().jobs.summary.needs).toBe('claude-review');
   });
 });
 
@@ -125,11 +209,6 @@ const GH_FIXTURES = `echo "$*" >> "$LOG"
 [ -z "$FAIL" ] || exit 1
 args="$*"
 case "$args" in
-  "api graphql "*)
-    case "$args" in
-      *" after="*) after="\${args##* after=}"; file="$FIX/threads-\${after%% *}.json" ;;
-      *) file="$FIX/threads.json" ;;
-    esac ;;
   "run list "*) file="$FIX/runs.json" ;;
   *"/compare/"*) echo DIFF; exit 0 ;;
   "pr view "*) file="$FIX/commits.json" ;;
@@ -139,8 +218,6 @@ case "$args" in
       *"/artifacts"*) file="$FIX/artifacts-$id.json" ;;
       *"/jobs"*) file="$FIX/jobs-$id.json" ;;
     esac ;;
-  *"/pulls/7/files"*) file="$FIX/files.json" ;;
-  *"/issues/7/comments"*) file="$FIX/issue.json" ;;
 esac
 if [ -z "$file" ] || ! [ -f "$file" ]; then echo "unexpected gh call: $*" >&2; exit 1; fi
 while [ "$#" -gt 0 ]; do
@@ -178,7 +255,7 @@ describe('the step that writes the changes since the last review', () => {
     id: number,
     headSha: string,
     conclusion: string,
-    { artifact = true, gate = '' } = {}
+    { artifact = true, claude = 'success' } = {}
   ) => ({
     artifacts: {
       artifacts: artifact
@@ -187,12 +264,7 @@ describe('the step that writes the changes since the last review', () => {
     },
     id,
     jobs: {
-      jobs: [
-        {
-          name: reviewJob().name,
-          steps: [{ conclusion: gate, name: GATE }],
-        },
-      ],
+      jobs: [{ conclusion: claude, name: reviewJob().name }],
     },
     list: { conclusion, databaseId: id, headSha },
   });
@@ -240,12 +312,11 @@ describe('the step that writes the changes since the last review', () => {
     expect(since([]).log).toContain('--limit 100');
   });
 
-  // Renaming the job also renames the required check, so the step must follow it.
-  it('looks for the gate step by the names that the workflow has', () => {
-    const { run } = stepNamed(SINCE);
-
-    expect(run).toContain(`select(.name == "${reviewJob().name}")`);
-    expect(run).toContain(`select(.name == "${stepNamed(GATE).name}")`);
+  // Renaming the job renames its check, so the step must follow it.
+  it('looks for the Run Claude job by the name that the workflow has', () => {
+    expect(stepNamed(SINCE).run).toContain(
+      `select(.name == "${reviewJob().name}")`
+    );
   });
 
   it('reviews the changes since the last green run that has Claude’s summary', () => {
@@ -256,18 +327,16 @@ describe('the step that writes the changes since the last review', () => {
     expect(log).toContain(`repos/owner/repo/compare/${OLD}...${HEAD}`);
   });
 
-  it('counts a red run whose gate step failed: the review found open findings', () => {
-    const { diff, outputs } = since([
-      run(1, OLD, 'failure', { gate: 'failure' }),
-    ]);
+  it('counts a red run whose Run Claude job succeeded: the review found open findings', () => {
+    const { diff, outputs } = since([run(1, OLD, 'failure')]);
 
     expect(outputs).toBe('scope=since\n');
     expect(diff).toBe('DIFF\n');
   });
 
-  it('skips a red run whose gate step did not fail: Claude itself failed', () => {
+  it('skips a red run whose Run Claude job failed', () => {
     const { diff, outputs } = since([
-      run(1, OLD, 'failure', { gate: 'skipped' }),
+      run(1, OLD, 'failure', { claude: 'failure' }),
     ]);
 
     expect({ diff, outputs }).toEqual({ diff: undefined, outputs: '' });
@@ -275,7 +344,7 @@ describe('the step that writes the changes since the last review', () => {
 
   it('goes on to an older run when the newest is a Claude failure', () => {
     const { log, outputs } = since([
-      run(2, OLD, 'failure', { gate: 'skipped' }),
+      run(2, OLD, 'failure', { claude: 'failure' }),
       run(1, OLDER, 'success'),
     ]);
 
@@ -300,221 +369,5 @@ describe('the step that writes the changes since the last review', () => {
 
   it('reviews the whole PR when a rebase dropped the reviewed commit', () => {
     expect(since([run(1, OLD, 'success')], [HEAD]).outputs).toBe('');
-  });
-});
-
-describe('the step that fails on open findings', () => {
-  const BOT = 'github-actions[bot]';
-  // A review thread, as the GraphQL query answers it: the authors of its comments, first to last.
-  const thread = (
-    authors: [login: string, type: string][] = [['github-actions', 'Bot']],
-    { outdated = false, resolved = false } = {}
-  ) => ({
-    comments: {
-      nodes: authors.map(([login, type]) => ({
-        author: { __typename: type, login },
-      })),
-    },
-    isOutdated: outdated,
-    isResolved: resolved,
-  });
-  const page = (
-    nodes: object[],
-    pageInfo: { endCursor: null | string; hasNextPage: boolean }
-  ) => ({
-    data: {
-      repository: { pullRequest: { reviewThreads: { nodes, pageInfo } } },
-    },
-  });
-  // Pages of threads: the first is `threads.json`, the next `threads-c0.json`, `threads-c1.json`.
-  const pagesOf = (...groups: object[][]) =>
-    Object.fromEntries(
-      groups.map((nodes, index) => [
-        index === 0 ? 'threads.json' : `threads-c${index - 1}.json`,
-        page(nodes, {
-          endCursor: `c${index}`,
-          hasNextPage: index < groups.length - 1,
-        }),
-      ])
-    );
-  const issue = (login: string, body: string) => ({ body, user: { login } });
-
-  const gate = (
-    threads: Record<string, unknown>,
-    issueComments: object[] = [],
-    fail = ''
-  ) =>
-    withFixtures({ ...threads, 'issue.json': issueComments }, fix =>
-      runScript(
-        stepNamed(GATE).run,
-        { gh: GH_FIXTURES },
-        {
-          FAIL: fail,
-          FIX: fix,
-          GH_REPO: 'owner/repo',
-          PR_NUMBER: '7',
-        },
-        ['-e', '-o', 'pipefail']
-      )
-    );
-  const error = (total: number, threads: number, earlier: number) =>
-    `::error::The review has open findings: ${total} (${threads} unresolved threads, ${earlier} in its Earlier findings still open comment).`;
-
-  it('passes a review with nothing open', () => {
-    expect(
-      gate(pagesOf([]), [
-        issue(BOT, 'Earlier findings still open: 0\n\nAll addressed.'),
-      ])
-    ).toMatchObject({
-      status: 0,
-      stdout: 'The review has no open findings.\n',
-    });
-  });
-
-  it('reads the threads of the PR by owner, name and number', () => {
-    const { log } = gate(pagesOf([]));
-
-    expect(log).toContain('api graphql');
-    expect(log).toContain('owner=owner');
-    expect(log).toContain('name=repo');
-    expect(log).toContain('number=7');
-    expect(log).toContain('reviewThreads(first: 100, after: $after)');
-    expect(log).not.toContain('after=');
-  });
-
-  it('fails on each unresolved thread that the reviewer started', () => {
-    const { status, stdout } = gate(pagesOf([thread(), thread()]));
-
-    expect(status).toBe(1);
-    expect(stdout).toBe(`${error(2, 2, 0)}\n`);
-  });
-
-  // A push after a review, such as the one of the snapshot bot, moves the head. The thread stays.
-  it('counts an outdated thread, whatever commit it was posted on', () => {
-    expect(gate(pagesOf([thread(undefined, { outdated: true })])).stdout).toBe(
-      `${error(1, 1, 0)}\n`
-    );
-  });
-
-  // PR 840: the review of the snapshot commit wrote 0 and the check went green.
-  it('fails on an unresolved thread when the review says no earlier finding is open', () => {
-    const { status, stdout } = gate(
-      pagesOf([thread(undefined, { outdated: true })]),
-      [
-        issue(
-          BOT,
-          'Earlier findings still open: 0\n\nNo new findings on this push.'
-        ),
-      ]
-    );
-
-    expect(status).toBe(1);
-    expect(stdout).toBe(`${error(1, 1, 0)}\n`);
-  });
-
-  it.each([
-    ['a resolved thread', thread(undefined, { resolved: true })],
-    [
-      'a thread that a person started',
-      thread([
-        ['someone', 'User'],
-        ['github-actions', 'Bot'],
-      ]),
-    ],
-    ['a thread of another bot', thread([['kinscape-agent', 'Bot']])],
-    [
-      'a thread of a person named like the reviewer',
-      thread([['github-actions', 'User']]),
-    ],
-  ])('does not count %s', (_, one) => {
-    expect(gate(pagesOf([one])).status).toBe(0);
-  });
-
-  it('counts the threads on every page', () => {
-    const { log, stdout } = gate(
-      pagesOf(
-        [thread(undefined, { resolved: true })],
-        [thread(), thread(undefined, { resolved: true })],
-        [thread()]
-      )
-    );
-
-    expect(stdout).toBe(`${error(2, 2, 0)}\n`);
-    expect(log.match(/api graphql/g)).toHaveLength(3);
-    expect(log).toContain('after=c0');
-    expect(log).toContain('after=c1');
-  });
-
-  it('fails on a page that says there is more but names no cursor', () => {
-    const { status, stdout } = gate({
-      'threads.json': page([], { endCursor: null, hasNextPage: true }),
-    });
-
-    expect(status).toBe(1);
-    expect(stdout).toBe(
-      '::error::A page of review threads has a next page but no cursor.\n'
-    );
-  });
-
-  it('counts the findings that the Earlier findings still open comment names, as a first review does', () => {
-    const { status, stdout } = gate(pagesOf([]), [
-      issue(BOT, 'Earlier findings still open: 1\n\nNo plan file.'),
-    ]);
-
-    expect(status).toBe(1);
-    expect(stdout).toBe(`${error(1, 0, 1)}\n`);
-  });
-
-  it('adds them to the unresolved threads', () => {
-    const { stdout } = gate(pagesOf([thread()]), [
-      issue(BOT, 'Earlier findings still open: 2'),
-    ]);
-
-    expect(stdout).toBe(`${error(3, 1, 2)}\n`);
-  });
-
-  it('reads only the latest Earlier findings still open comment', () => {
-    expect(
-      gate(pagesOf([]), [
-        issue(BOT, 'Earlier findings still open: 2'),
-        issue(BOT, 'Earlier findings still open: 0'),
-      ]).status
-    ).toBe(0);
-  });
-
-  // Claude writes the line in the markdown it likes.
-  it.each([
-    '**Earlier findings still open: 2**',
-    '**Earlier findings still open:** 2',
-    '**Earlier findings still open**: 2',
-    '`Earlier findings still open`: 2',
-    '## Earlier findings still open: 2',
-    '`Earlier findings still open: 2`',
-    '> Earlier findings still open: 2',
-    'Earlier findings still open:   2',
-  ])('reads %s', line => {
-    expect(
-      gate(pagesOf([]), [issue(BOT, `${line}\n\nSee the threads.`)]).stdout
-    ).toBe(`${error(2, 0, 2)}\n`);
-  });
-
-  it.each([
-    ['one by a person', issue('someone', 'Earlier findings still open: 3')],
-    [
-      'one that does not start the comment',
-      issue(BOT, 'See Earlier findings still open: 3'),
-    ],
-    [
-      'one on a later line',
-      issue(BOT, 'Earlier findings are open.\nEarlier findings still open: 3'),
-    ],
-    ['the old label', issue(BOT, 'Open findings: 3')],
-    ['a comment with no count', issue(BOT, 'Reviewing…')],
-  ])('ignores %s', (_, comment) => {
-    expect(gate(pagesOf([]), [comment]).status).toBe(0);
-  });
-
-  it('fails when a call fails, so a broken gate never passes', () => {
-    expect(gate(pagesOf([]), [], '1').status).not.toBe(0);
   });
 });

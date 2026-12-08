@@ -603,3 +603,29 @@ test(
     expect(pinRequests).toHaveLength(1);
   }
 );
+
+// NFR-01, EXP-01: a pick of the Event window rebuilds the Pins source of about 10,000 Pins.
+test(
+  'a pick of 25 years redraws about 10,000 Pins under 2500 ms',
+  { tag: '@perf' },
+  async ({ page }) => {
+    await page.goto('/');
+    await goTo(page, '1950-01-01');
+    await expect
+      .poll(async () => (await shownTypes(page)).length, {
+        timeout: FIRST_DRAW,
+      })
+      .toBeGreaterThan(0);
+    await page.getByRole('radio', { exact: true, name: '25' }).click();
+    await page.waitForFunction(
+      () => performance.getEntriesByName('event-window-redraw').length >= 1
+    );
+
+    const time = await page.evaluate(
+      () => performance.getEntriesByName('event-window-redraw').at(-1)!.duration
+    );
+
+    console.log('event window redraw ms', Math.round(time));
+    expect(time).toBeLessThan(2500);
+  }
+);

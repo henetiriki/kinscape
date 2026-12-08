@@ -20,6 +20,11 @@ import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { chainRowsOf, savedText } from '@ks/lib/domain/pins/chain.mts';
 import { EVENT_WINDOW_YEARS, shownDays } from '@ks/lib/domain/pins/shown.mts';
 
+/** The years of the Event window, from the props of its field. */
+type EventWindow = NonNullable<
+  ComponentProps<typeof MapShell>['eventWindow']
+>['value'];
+
 const popupStateOf = (loaded: boolean, failed: boolean) => {
   if (loaded) return 'loaded' as const;
 
@@ -89,6 +94,7 @@ const OpenPinPopup = ({
 /** The `pin` prop of the shell for the open Pin. */
 const pinProp = (
   open: MapPin,
+  years: number,
   close: () => void,
   { addHere, edit }: Pick<ReturnType<typeof useAddPin>, 'addHere' | 'edit'>
 ): NonNullable<ComponentProps<typeof MapShell>['pin']> => ({
@@ -103,7 +109,7 @@ const pinProp = (
       place={form === 'floating' ? place : undefined}
     />
   ),
-  shown: shownDays(open, EVENT_WINDOW_YEARS),
+  shown: shownDays(open, years),
 });
 
 /**
@@ -139,6 +145,7 @@ export const MapWithPins = (
     ComponentProps<typeof MapShell>,
     | 'action'
     | 'click'
+    | 'eventWindow'
     | 'layers'
     | 'onClosePin'
     | 'onEmptyClick'
@@ -155,7 +162,12 @@ export const MapWithPins = (
   // The toast of one failure stays hidden once dismissed; a new failure has a new time.
   const [dismissedAt, setDismissedAt] = useState(0);
   const [openId, setOpenId] = useState<string>();
-  const layers = useMemo(() => [polityLayer, pinsLayer(data ?? [])], [data]);
+  // Nothing saves the window, so each load starts at the default (MAP-10 can add the URL later).
+  const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
+  const layers = useMemo(
+    () => [polityLayer, pinsLayer(data ?? [], years)],
+    [data, years]
+  );
   const close = useCallback(() => setOpenId(undefined), []);
   const open = data?.find(({ id }) => id === openId);
 
@@ -164,6 +176,7 @@ export const MapWithPins = (
       {...props}
       action={add.action}
       click={add.click}
+      eventWindow={{ onChange: setYears, value: years }}
       layers={layers}
       onClosePin={close}
       onEmptyClick={add.onEmptyClick}
@@ -172,7 +185,7 @@ export const MapWithPins = (
         add.closeClick?.();
       }}
       panel={add.panel}
-      pin={open && pinProp(open, close, add)}
+      pin={open && pinProp(open, years, close, add)}
       toast={
         saved ??
         (isError && errorUpdatedAt !== dismissedAt && (

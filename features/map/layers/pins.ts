@@ -158,10 +158,13 @@ export const PINS_LAYER_ID = 'pins';
  * request is sent (NFR-01). Two circles under the symbols draw the selection ring; their filter
  * keeps only the open Pin (PIN-02), so no ring shows while none is open.
  */
-export const pinsLayer = (mapPins: MapPin[]): Layer => {
+export const pinsLayer = (
+  mapPins: MapPin[],
+  years: number = EVENT_WINDOW_YEARS
+): Layer => {
   const pins = mapPins.map((pin): ShownPin => ({
     ...pin,
-    shown: shownDays(pin, EVENT_WINDOW_YEARS),
+    shown: shownDays(pin, years),
   }));
   const groups = groupByPlace(pins);
 

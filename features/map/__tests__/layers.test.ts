@@ -300,6 +300,66 @@ describe('pinsLayer', () => {
     expect(drawn('1856-06-01')).toBe(false);
   });
 
+  // EXP-01
+  describe('with a chosen Event window', () => {
+    const birth = (date1: string, date2?: string): MapPin => ({
+      ...pinOn(1, '1850-01-01', null, 'birth'),
+      date1,
+      date2,
+      qualifier: 'EXACT',
+    });
+    const drawnOn = (pin: MapPin, years: number, day: string) => {
+      const layer = pinsLayer([pin], years);
+      const { properties } = (
+        layer.sources.pins as { data: { features: Feature[] } }
+      ).data.features[0];
+      const [filter] = Object.values(layer.filters(toDay(day)));
+
+      return featureFilter(filter, 'filter').filter(
+        { zoom: 0 },
+        { geometry: [], id: 1, properties: properties!, type: 1 }
+      );
+    };
+
+    it('shows a birth on 14 March 1850 on its days only at 0 years', () => {
+      const pin = birth('1850-03-14');
+
+      expect(drawnOn(pin, 0, '1850-03-14')).toBe(true);
+      expect(drawnOn(pin, 0, '1850-03-13')).toBe(false);
+      expect(drawnOn(pin, 0, '1850-03-15')).toBe(false);
+    });
+
+    it('shows a birth on 14 March 1850 from 1840 to 1860 at 10 years', () => {
+      const pin = birth('1850-03-14');
+
+      expect(drawnOn(pin, 10, '1840-03-14')).toBe(true);
+      expect(drawnOn(pin, 10, '1840-03-13')).toBe(false);
+      expect(drawnOn(pin, 10, '1860-03-14')).toBe(true);
+      expect(drawnOn(pin, 10, '1860-03-15')).toBe(false);
+    });
+
+    it('shows a birth in 1850 from 1825 to 31 December 1875 at 25 years', () => {
+      const pin = birth('1850');
+
+      expect(drawnOn(pin, 25, '1825-01-01')).toBe(true);
+      expect(drawnOn(pin, 25, '1875-12-31')).toBe(true);
+      expect(drawnOn(pin, 25, '1876-01-01')).toBe(false);
+    });
+
+    it('keeps a Range event to its span at 25 years', () => {
+      expect(drawnOn(RESIDENCE, 25, '1860-06-01')).toBe(false);
+    });
+
+    it('counts the Pins that a window shows in the caption', () => {
+      const caption = pinsLayer(
+        [birth('1850'), pinOn(2, '1900-01-01', '1910-01-01')],
+        1
+      ).description as (day: Day) => string;
+
+      expect(caption(toDay('1853-06-01'))).toBe('0 of 2 shown on this date');
+    });
+  });
+
   describe('a Place with several Pins', () => {
     const shared = [
       pinOn(2, '1890-01-01', '1906-01-01'),

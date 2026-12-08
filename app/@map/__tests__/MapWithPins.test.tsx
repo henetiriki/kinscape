@@ -329,6 +329,38 @@ describe('the Pin popup', () => {
     });
   });
 
+  // EXP-01
+  it('starts the Event window at 5 and follows a pick in the layer and the open Pin', async () => {
+    const birth = {
+      ...pinOf(4, '1850-01-01', '1851-01-01'),
+      eventType: 'birth',
+      qualifier: 'EXACT',
+    };
+
+    fetchStub.mockImplementation((url: string) =>
+      Promise.resolve(
+        url === '/data/pins' ? Response.json([birth]) : Response.json(DETAILS)
+      )
+    );
+    renderMap();
+    await waitFor(() => {
+      expect(captions()).toBe(
+        '1 of 1 shown on this date | 0 of 1 shown on this date'
+      );
+    });
+    expect(lastShell().eventWindow.value).toBe(5);
+    act(() => lastShell().onOpenPin(birth.id));
+    act(() => lastShell().eventWindow.onChange(10));
+    expect(lastShell().eventWindow.value).toBe(10);
+    expect(captions()).toBe(
+      '1 of 1 shown on this date | 1 of 1 shown on this date'
+    );
+    expect(lastShell().pin.shown).toEqual({
+      validFrom: toDay('1840-01-01'),
+      validTo: toDay('1861-01-01'),
+    });
+  });
+
   it('sends no request for details until a Pin is clicked, then one for that Pin', async () => {
     fetchStub.mockImplementation(answer);
     renderMap();

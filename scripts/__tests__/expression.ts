@@ -13,7 +13,11 @@ const contains = (haystack: string | string[] | undefined, item: string) =>
 const format = (template: string, ...args: string[]) =>
   template.replace(/\{(\d+)\}/g, (_, i: string) => args[Number(i)] ?? '');
 
-export const evaluate = (source: string, github: object) => {
+export const evaluate = (
+  source: string,
+  github: object,
+  inputs: object = {}
+) => {
   const expression = source
     .replace(/^\s*\$\{\{|\}\}\s*$/g, '')
     .replace(/([A-Za-z_\]])\.(?=[A-Za-z_])/g, '$1?.');
@@ -21,6 +25,7 @@ export const evaluate = (source: string, github: object) => {
   // eslint-disable-next-line sonarjs/code-eval -- the test runs the expression text of a workflow file
   return new Function(
     'github',
+    'inputs',
     'vars',
     'fromJSON',
     'contains',
@@ -28,6 +33,7 @@ export const evaluate = (source: string, github: object) => {
     `return (${expression});`
   )(
     github,
+    inputs,
     { KINSCAPE_BOT_LOGIN: BOT },
     JSON.parse,
     contains,

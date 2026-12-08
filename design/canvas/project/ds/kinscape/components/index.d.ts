@@ -1037,8 +1037,8 @@ export declare const Alert: ({ aside, children, title, tone, }: {
 export type AlertProps = Parameters<typeof Alert>[0];
 
 /**
- * The result of an action. A success toast asks to be removed after 4 seconds; an error stays until Esc,
- * its action, or the owner calls `onDismiss`. The owner removes the toast.
+ * The result of an action. A success toast asks to be removed after 4 seconds; an error or info toast stays
+ * until Esc, its action, or the owner calls `onDismiss`. The owner removes the toast.
  */
 export declare const Toast: ({ action, children, onAction, onDismiss, placed, tone, }: {
     action?: string;
@@ -1047,7 +1047,7 @@ export declare const Toast: ({ action, children, onAction, onDismiss, placed, to
     onDismiss?: () => void;
     /** Fix it at its phone position, above the date sheet. */
     placed?: boolean;
-    tone: "error" | "success";
+    tone: "error" | "info" | "success";
 }) => import("react").JSX.Element;
 export type ToastProps = Parameters<typeof Toast>[0];
 

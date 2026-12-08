@@ -76,16 +76,16 @@ The `$description` of each `radius` and `shadow` token says where it goes.
 
 `design/kinscape.tokens.json` holds the durations. Each token is a `motion` token.
 
-| Token           | Use                                                       |
-| --------------- | --------------------------------------------------------- |
-| `press`         | Hover, press: colour and border only                      |
-| `popup`         | Popups, menus: fade and 4px rise                          |
-| `sheet`         | Phone sheet: slides; follows the finger while dragged     |
-| `read`          | A wait, not a step: Toast and date notice leave after 4 s |
-| `easing`        | The curve of each motion: write it after the duration     |
-| `press-offset`  | Button press: 1px down                                    |
-| `rise-offset`   | Toast: starts 4px low and rises                           |
-| `autofill-hold` | Field autofill: holds the field colour. Not a UI motion   |
+| Token           | Use                                                                     |
+| --------------- | ----------------------------------------------------------------------- |
+| `press`         | Hover, press: colour and border only                                    |
+| `popup`         | Popups, menus: fade and 4px rise                                        |
+| `sheet`         | Phone sheet: slides; follows the finger while dragged                   |
+| `read`          | A wait, not a step: a success Toast and the date notice leave after 4 s |
+| `easing`        | The curve of each motion: write it after the duration                   |
+| `press-offset`  | Button press: 1px down                                                  |
+| `rise-offset`   | Toast: starts 4px low and rises                                         |
+| `autofill-hold` | Field autofill: holds the field colour. Not a UI motion                 |
 
 A map date change redraws at once. Do not animate it. Do not show a loader (NFR-01).
 
@@ -134,7 +134,8 @@ Under `prefers-reduced-motion`, drop every transition except a colour change. Ma
 - **Menu:** white card, popup shadow, 44px rows with an icon.
 - **Dialog:** centred over a `--scrim`, `radius.panel`, close button top right.
 - **Alert:** 1px system border, system background and text, padding 12 16, gap 12, a filled 20px icon, a `type.label` title and one line in `type.small`.
-- **Toast:** white, popup shadow, bottom centre above the dock. A success toast leaves after 4 seconds. An error toast stays and offers a retry.
+- **Toast:** white, popup shadow, bottom centre above the dock. A success toast leaves after 4 seconds. An error toast stays and offers a retry. An info toast stays and has an `info` icon in `--info-border`.
+- **Search messages:** info toasts: "{name} has no pins yet.", "{name} has no pins on the map.", "Your filters hide the pins of {name}." or "…at {place}." with "Clear filters", and "No pins at {place} in {year}." with "Jump to {year}".
 - **Toast after a Pin save:** The toast reads "Pin saved. Transvaal" for one name, "Pin saved. 3 polities" for more names, and "Pin saved. No boundary known on its date" for none. It takes the `toast` slot.
 
 Every control has the five states on its component card.

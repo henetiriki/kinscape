@@ -1126,12 +1126,14 @@ export const CASES: [string, ReactElement][] = [
       </Alert>,
     ]
   ),
-  ...(['error', 'success'] as const).map((tone): [string, ReactElement] => [
-    `Toast · ${tone}`,
-    <Toast action='Undo' key={tone} onDismiss={noop} tone={tone}>
-      Done.
-    </Toast>,
-  ]),
+  ...(['error', 'info', 'success'] as const).map(
+    (tone): [string, ReactElement] => [
+      `Toast · ${tone}`,
+      <Toast action='Undo' key={tone} onDismiss={noop} tone={tone}>
+        Done.
+      </Toast>,
+    ]
+  ),
   [
     'Banner · offline',
     <Banner action='Retry' icon='cloudOff' key='banner'>

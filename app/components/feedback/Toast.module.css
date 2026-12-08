@@ -56,6 +56,15 @@
   color: var(--success-border);
 }
 
+/* An info toast with no button keeps the left padding on both sides, as a success toast does. */
+.info:not(:has(.action)) {
+  padding-right: var(--space-inset-m);
+}
+
+.info > svg {
+  color: var(--info-border);
+}
+
 .error {
   border-color: var(--error-border);
   color: var(--error);

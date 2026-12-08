@@ -83,6 +83,24 @@ it('has no button without an action, and tolerates having no owner', () => {
   fireEvent.keyDown(toast, { key: 'Escape' });
 });
 
+// EXP-04
+it('keeps an info toast, with role status, until Esc', () => {
+  const onDismiss = vi.fn();
+
+  render(
+    <Toast onDismiss={onDismiss} tone='info'>
+      Maria Rossouw has no pins yet.
+    </Toast>
+  );
+
+  act(() => {
+    vi.advanceTimersByTime(60_000);
+  });
+  expect(onDismiss).not.toHaveBeenCalled();
+  fireEvent.keyDown(screen.getByRole('status'), { key: 'Escape' });
+  expect(onDismiss).toHaveBeenCalledTimes(1);
+});
+
 // NFR-05
 it('marks a placed toast for its phone position', () => {
   render(

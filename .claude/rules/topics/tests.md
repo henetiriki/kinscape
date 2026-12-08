@@ -13,7 +13,7 @@
 
 List that test in the plan under _Files that change_. In each other case, leave a test that looks wrong as it is. Write a "Big:" line that names the test and the reason.
 
-In a conflict resolution, never change a test to make a check pass. In a fix review, change a test only if the plan's _Files that change_ table names it. Change only its inputs or its steps. Never skip, delete or loosen it. If you cannot run a failed e2e test, you can still change a named test. In a fix review, if you judge a finding wrong, change no code.
+In a conflict resolution, never change a test to make a check pass. In a fix review, if the plan's _Files that change_ table names a test, you can change it. Change no other test. Change only the inputs or the steps of a named test. Never skip, delete or loosen it. If you cannot run a failed e2e test, you can still change a named test. In a fix review, if you judge a finding wrong, change no code.
 
 **Test setup.**
 
@@ -37,16 +37,16 @@ In a conflict resolution, never change a test to make a check pass. In a fix rev
 
 Before you report done, run the checks that the table gives your run. Paste the output.
 
-| Run                                   | Checks                                                                                                                                                                                           |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| CI build, `build-local`               | Affected test file while you iterate. Then the full `npm test` once, `npm run e2e:seeded` once and `npm run design:check` once. All of [Commands](../../../AGENTS.md#commands) if you built work |
-| Fix review, `fix-review-local`        | All of Commands but `npm run e2e`, with only the affected tests. Run each failed e2e test and each changed e2e spec file with `npm run e2e:seeded`, before and after the fix                     |
-| Resolve conflict                      | Lint, the affected tests and `format:check`                                                                                                                                                      |
-| Review                                | None: `npm` is off ([`review.md`](../../../.github/agent/review.md))                                                                                                                             |
-| Unblock refresh                       | None: `refresh-settings.json` allows no `npm` command                                                                                                                                            |
-| Plan run                              | `npm run words` once, after drafting                                                                                                                                                             |
-| Refine, or a run that changes no file | None                                                                                                                                                                                             |
-| Any other run                         | All of Commands                                                                                                                                                                                  |
+| Run                                   | Checks                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI build, `build-local`               | Affected test file while you iterate. Then the full `npm test` once, `npm run e2e:seeded` once and `npm run design:check` once (`scripts/ci-container.sh e2e` and `scripts/ci-container.sh design:check` in a local session). All of [Commands](../../../AGENTS.md#commands) but `npm run e2e` if you built work |
+| Fix review, `fix-review-local`        | All of Commands but `npm run e2e`, with only the affected tests. Run each failed e2e test and each changed e2e spec file with `npm run e2e:seeded` (`scripts/ci-container.sh e2e` in a local session), before and after the fix                                                                                  |
+| Resolve conflict                      | Lint, the affected tests and `format:check`                                                                                                                                                                                                                                                                      |
+| Review                                | None: `npm` is off ([`review.md`](../../../.github/agent/review.md))                                                                                                                                                                                                                                             |
+| Unblock refresh                       | None: `refresh-settings.json` allows no `npm` command                                                                                                                                                                                                                                                            |
+| Plan run                              | `npm run words` once, after drafting                                                                                                                                                                                                                                                                             |
+| Refine, or a run that changes no file | None                                                                                                                                                                                                                                                                                                             |
+| Any other run                         | All of Commands                                                                                                                                                                                                                                                                                                  |
 
 In a CI build or a fix review, the prompt names each failed setup step:
 

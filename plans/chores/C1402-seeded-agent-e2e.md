@@ -10,7 +10,7 @@
 1. `Start Postgres` (`id: postgres`): `scripts/ci-postgres.sh e2e`. It runs if `inputs.kind == 'fix' || inputs.kind == '' && !inputs.plan`. Plan, respond and resolve runs skip it.
 2. `Migrate the database` (`id: migrate`): `npm run db:migrate`, if `steps.postgres.outcome == 'success'`.
 3. `Seed the synthetic Account and Tree` (`id: seed`): `node scripts/seed-ci.mts`, if `steps.migrate.outcome == 'success'`.
-4. `Name the failed setup steps` (`id: setup`), with the condition of step 1. Its `env:` gets `steps.<id>.outcome` of `Install Playwright` (new `id: browser`) and of steps 1 to 3. It writes `sentence` to `$GITHUB_OUTPUT`:
+4. `Name the failed setup steps` (`id: setup`), if `steps.postgres.outcome != 'skipped'`. Step 1 alone holds the rule for which runs get a database. Its `env:` gets `steps.<id>.outcome` of `Install Playwright` (new `id: browser`) and of steps 1 to 3. It writes `sentence` to `$GITHUB_OUTPUT`:
    - with a failed step: ` These setup steps failed: <names>.`;
    - with none: ` No setup step failed.`
 
@@ -22,9 +22,9 @@ The step names and the commands are those of the CI `e2e-shard` job. `Run Claude
 
 **The rules** (`.claude/rules/topics/tests.md`):
 
-- _Failing tests_: "In a conflict resolution, never change a test to make a check pass. In a fix review, change a test only if the plan's _Files that change_ table names it. Change only its inputs or its steps. Never skip, delete or loosen it. If you cannot run a failed e2e test, you can still change a named test." The sentence "In a fix review, if you judge a finding wrong, change no code." stays.
-- The CI build row: the full `npm test` once, `npm run e2e:seeded` once and `npm run design:check` once. A local session runs `scripts/ci-container.sh e2e` and `scripts/ci-container.sh design:check`.
-- The fix-review row: all of Commands but `npm run e2e`, with only the affected tests. Run each failed e2e test and each changed e2e spec file with `npm run e2e:seeded`, before and after the fix.
+- _Failing tests_: "In a conflict resolution, never change a test to make a check pass. In a fix review, if the plan's _Files that change_ table names a test, you can change it. Change no other test. Change only the inputs or the steps of a named test. Never skip, delete or loosen it. If you cannot run a failed e2e test, you can still change a named test." The sentence "In a fix review, if you judge a finding wrong, change no code." stays.
+- The CI build row: the full `npm test` once, `npm run e2e:seeded` once and `npm run design:check` once. A local session runs `scripts/ci-container.sh e2e` and `scripts/ci-container.sh design:check`. The row says "All of Commands but `npm run e2e`": the build runs no third e2e suite.
+- The fix-review row: all of Commands but `npm run e2e`, with only the affected tests. Run each failed e2e test and each changed e2e spec file with `npm run e2e:seeded`, before and after the fix. A local session uses `scripts/ci-container.sh e2e`.
 - A paragraph under the table for a CI build or fix review. The prompt names each failed setup step:
   - If a database step failed, run `npm run e2e` in place of `npm run e2e:seeded`.
   - If `Install Playwright` failed, run no e2e.
@@ -33,6 +33,8 @@ The step names and the commands are those of the CI `e2e-shard` job. `Run Claude
 The conflict-resolution sentence keeps the meaning that `main` has: a merge can still resolve a conflict inside a test file. This reading changes less than a ban on each test edit.
 
 ## Decisions
+
+**Reverses C467 D2.** [C467 D2](C467-fix-review-label.md) chose A: a fix review installs no browser, because CI runs e2e after the push. #1402 reverses that choice, so `claude-fix-review.yml` passes `playwright: true`.
 
 **D3 · The word budget of `tests.md`** · Decides: Tech lead
 
@@ -54,12 +56,14 @@ The conflict-resolution sentence keeps the meaning that `main` has: a merge can 
 | File                                         | New / changed | What                                                                                                                                                         |
 | -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `.github/workflows/claude-fix-review.yml`    | Changed       | Hand-back. `playwright: true`; delete "No browser: CI runs e2e after the push."                                                                              |
-| `.github/workflows/claude-run.yml`           | Changed       | Hand-back. `id: browser` on `Install Playwright`; the four steps of the Approach; the prompt; the comment of `Install Playwright`                            |
+| `.github/workflows/claude-run.yml`           | Changed       | Hand-back. `id: browser` on `Install Playwright`; the four steps of the Approach; the prompt; the comments of `Install Playwright` and the workspace step    |
 | `.claude/rules/topics/tests.md`              | Changed       | Hand-back. _Failing tests_, the CI build and fix-review rows, the paragraph of failed setup steps                                                            |
 | `package.json`                               | Changed       | The `e2e:seeded` script                                                                                                                                      |
 | `playwright.config.ts`                       | Changed       | Comments only: the seeded Postgres and `KINSCAPE_MEMORY_SIGN_IN=1` also come from `npm run e2e:seeded` in the fix and build runs                             |
 | `docs/infrastructure.md`                     | Changed       | The `KINSCAPE_MEMORY_SIGN_IN` row names the fix and build runs and `npm run e2e:seeded`. The `KINSCAPE_DATABASE_CA_FILE` row names the fix and build runs    |
-| `scripts/word-count.mts`                     | Changed       | The `tests.md` budget, if D3 is A                                                                                                                            |
+| `e2e/pins.spec.ts`                           | Changed       | Comment only: the seeded Postgres also comes from `npm run e2e:seeded` in the fix and build runs                                                             |
+| `scripts/word-count.mts`                     | Changed       | The `tests.md` budget, if D3 is A, and the `docs/infrastructure.md` budget                                                                                   |
+| `scripts/__tests__/word-count.test.ts`       | Changed       | Expects the new `tests.md` and `docs/infrastructure.md` budgets                                                                                              |
 | `scripts/__tests__/expression.ts`            | Changed       | `evaluate` takes an optional `inputs` object, so a test runs an `if:` that reads `inputs`                                                                    |
 | `scripts/__tests__/load-agent-files.test.ts` | Changed       | The fix-review test expects `playwright: true`. The two tests that quote the old _Failing tests_ sentence quote the new text. New tests: see [Proof](#proof) |
 
@@ -67,7 +71,7 @@ The conflict-resolution sentence keeps the meaning that `main` has: a merge can 
 
 1. CI build: the tests first. See them fail on the missing steps and text. Then `package.json`, `playwright.config.ts`, `docs/infrastructure.md`, `expression.ts` and the budget. The new workflow and rule tests stay red until step 2.
 2. The tech lead, in a local session: the three hand-back rows. Then all of Commands, with `scripts/ci-container.sh e2e`.
-3. After the merge, `actions-pin-update.yml` moves the pins of `claude-run.yml`. The tech lead runs the live fix-review check of #1402 and then closes it.
+3. After the merge, `actions-pin-update.yml` moves the pins of `claude-run.yml`. The PR body keeps `Closes #1402`, because `scripts/pr-checks.mts` needs it, so the merge closes #1402. The tech lead reopens #1402, runs the live fix-review check, and then closes it.
 
 ## Risks
 
@@ -82,7 +86,7 @@ The conflict-resolution sentence keeps the meaning that `main` has: a merge can 
 | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `claude-fix-review.yml` passes `playwright: true`                                      | `load-agent-files.test.ts` › the fix-review workflow                                                                                                                                                |
 | `claude-run.yml` starts, migrates and seeds Postgres before Claude, fix and build only | New test: the three steps, their commands and order, before `Run Claude Code`, each `continue-on-error`. `evaluate` of the `if:` is true for a fix and a build, false for plan, respond and resolve |
-| The failed-step sentence, fix and build only                                           | New test: `runScript` of the step with each outcome set; the `prompt:` text; `evaluate` of the `if:`                                                                                                |
+| The failed-step sentence, fix and build only                                           | New test: `runScript` of the step with each outcome set; the `prompt:` text; the `if:` text                                                                                                         |
 | The _Failing tests_ text, the two rows, the final-comment note                         | New test on `tests.md`; the two changed quotes                                                                                                                                                      |
 | `package.json` has `e2e:seeded`; no workflow writes the flag to `$GITHUB_ENV`          | New test: the script text, and no line in `.github/workflows/` or `.github/actions/` names both `KINSCAPE_MEMORY_SIGN_IN` and `GITHUB_ENV`                                                          |
 | The live fix-review run on a test PR                                                   | The tech lead, after the pin move (Order of work step 3)                                                                                                                                            |
@@ -97,4 +101,5 @@ The conflict-resolution sentence keeps the meaning that `main` has: a merge can 
 ## Deviations
 
 - The two new `docs/infrastructure.md` rows pass its budget by 6 words. `scripts/word-count.mts` raises it from 1230 to 1240, and `scripts/__tests__/word-count.test.ts` expects 1240.
-- The new `tests.md` text has 544 words. `scripts/word-count.mts` raises its budget from 440 to 550 (D3: A), and `scripts/__tests__/word-count.test.ts` expects 550.
+- The new `tests.md` text has 572 words. `scripts/word-count.mts` raises its budget from 440 to 580 (D3: A), and `scripts/__tests__/word-count.test.ts` expects 580.
+- Step 4 of the Approach reads `steps.postgres.outcome` in place of repeating the run rule (a review finding).

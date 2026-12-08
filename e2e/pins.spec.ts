@@ -20,8 +20,8 @@ import {
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
 
 // The seed (scripts/seed-ci.mts) adds 9,950 Pins to the SYNTHETIC Tree of the Postgres that the
-// CI `e2e-shard` and `e2e-perf` jobs use. The memory adapters hold none, so playwright.config.ts leaves this file out
-// there.
+// CI `e2e-shard` and `e2e-perf` jobs and `npm run e2e:seeded` (fix and build runs) use. The memory adapters hold none,
+// so playwright.config.ts leaves this file out there.
 
 const SEEDED = 9_950;
 // The save tests of pin-form.spec.ts, pin-edit.spec.ts, map-click.spec.ts and this file add one Pin

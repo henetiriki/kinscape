@@ -1754,14 +1754,18 @@ describe('the respond run of claude-run.yml', () => {
     });
 
     it('runs only on a fix or a build', () => {
-      for (const name of [names[0], names[3]]) {
-        for (const { inputs, result } of runs) {
-          expect(
-            evaluate(String(runnerStep(name)?.if), {}, inputs),
-            `${name} ${JSON.stringify(inputs)}`
-          ).toBe(result);
-        }
+      for (const { inputs, result } of runs) {
+        expect(
+          evaluate(String(runnerStep(names[0])?.if), {}, inputs),
+          JSON.stringify(inputs)
+        ).toBe(result);
       }
+    });
+
+    it('names the failed steps only when Start Postgres was not skipped', () => {
+      expect(runnerStep(names[3])?.if).toBe(
+        "steps.postgres.outcome != 'skipped'"
+      );
     });
 
     it('runs each later database step only after the one before it passed', () => {
@@ -1855,7 +1859,7 @@ describe('the respond run of claude-run.yml', () => {
       const text = rules('tests.md');
 
       expect(text).toContain(
-        'Change only its inputs or its steps. Never skip, delete or loosen it.'
+        'Change only the inputs or the steps of a named test. Never skip, delete or loosen it.'
       );
       expect(text).toContain(
         'If you cannot run a failed e2e test, you can still change a named test.'
@@ -2574,7 +2578,7 @@ describe('the fix-review workflow', () => {
     );
     expect(text).not.toContain('gh api');
     expect(rules('tests.md')).toContain(
-      "In a conflict resolution, never change a test to make a check pass. In a fix review, change a test only if the plan's _Files that change_ table names it."
+      "In a conflict resolution, never change a test to make a check pass. In a fix review, if the plan's _Files that change_ table names a test, you can change it. Change no other test."
     );
     expect(rules('tests.md')).toContain(
       'In a fix review, if you judge a finding wrong, change no code.'

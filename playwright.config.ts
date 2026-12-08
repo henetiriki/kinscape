@@ -39,8 +39,8 @@ const memorySignIn = process.env.KINSCAPE_MEMORY_SIGN_IN === '1';
 const split = process.env.E2E_SPLIT === '1';
 const noDesign = split || memorySignIn;
 
-// The specs that need the Pins of scripts/seed-ci.mts. Only the Postgres of the CI `e2e-shard` and `e2e-perf` jobs has
-// them: the memory adapters hold none.
+// The specs that need the Pins of scripts/seed-ci.mts. Only the seeded Postgres of the CI `e2e-shard` and `e2e-perf` jobs
+// and of `npm run e2e:seeded` in a fix or build run has them: the memory adapters hold none.
 const seededOnly = memorySignIn ? [] : ['pins.spec.ts'];
 
 // The server with the memory adapters, which has the fixture Accounts. The memory sign-in has none.
@@ -171,7 +171,7 @@ export default defineConfig({
       url: 'http://localhost:3001/sign-in',
     },
     // The same build with the memory adapters and no screens, for the `fixture` project.
-    // The empty values override the CI `e2e-shard` and `e2e-perf` jobs, which set KINSCAPE_MEMORY_SIGN_IN=1.
+    // The empty values override the CI `e2e-shard` and `e2e-perf` jobs and `npm run e2e:seeded`, which set KINSCAPE_MEMORY_SIGN_IN=1.
     // Locally, if a server runs on :3000, Playwright skips the build. Run `npm run build` first.
     {
       command: 'npm run start -- -p 3002',

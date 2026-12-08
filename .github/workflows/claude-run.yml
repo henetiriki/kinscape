@@ -204,7 +204,7 @@ jobs:
           permission-workflows: ${{ inputs.kind == 'resolve' && 'write' || '' }}
 
       # Checkout, Node, `npm ci` and, when the caller says Claude will run e2e or design:check (a
-      # build, or a plan for a UI Spec), the Playwright and Next.js caches: see
+      # build, a fix review, or a plan for a UI Spec), the Playwright and Next.js caches: see
       # .github/actions/setup-workspace/action.yml. It runs from main, like run-claude.
       - name: Prepare the workspace
         uses: henetiriki/kinscape/.github/actions/setup-workspace@843f7dc1d18ad6cc16a78401f48fbfc71a5772ea
@@ -281,9 +281,10 @@ jobs:
       # Tells Claude which setup step failed, so it runs `npm run e2e` or no e2e as
       # .claude/rules/topics/tests.md says. A respond run skips it, so its prompt stays empty and tag
       # mode keeps the comment as the prompt. The sentence starts with a space: it follows the caller's prompt.
+      # `Start Postgres` holds the rule for which runs get a database: a skipped one means none.
       - name: Name the failed setup steps
         id: setup
-        if: inputs.kind == 'fix' || inputs.kind == '' && !inputs.plan
+        if: steps.postgres.outcome != 'skipped'
         env:
           BROWSER: ${{ steps.browser.outcome }}
           MIGRATE: ${{ steps.migrate.outcome }}

@@ -103,6 +103,7 @@ Each new job runs `main`'s copy of a #1407 script from a sparse checkout of `mai
 
 - Two old tests checked text that this plan removes. The build changed `review-condition.test.ts` (three copies of the pin-PR condition) and the keep-output and `All earlier findings addressed` tests of `load-agent-files.test.ts`.
 - `Run Claude` posts the findings in its last steps, after the output upload and the missing-review report, so that a failed post turns the job red last.
+- Issue item 6 says "steps 3 and 4 of `fix-review.md`". `respond.md` holds the reply and resolve steps and does not name that file (Approach 6).
 - The `Check the comment` step of `Recheck` sets `rerun=true` or `rerun=false`, and each later step reads it.
 
 ## Out of scope

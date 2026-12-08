@@ -86,6 +86,10 @@ Each script exports `run(args, env, gh, out)` and runs only with `import.meta.ma
 | 4. Body as a file field                      | `review-findings.test.ts`: `body=@-` in the args, and stdin equals a body with `$(…)` and backticks |
 | 5. 100% coverage, `lint:knip` with no caller | `npm test`, `npm run lint:knip`                                                                     |
 
+## Deviations
+
+- `review-findings.mts` `run` takes a fifth argument, `readFile`, so a test reads no real file.
+
 ## Out of scope
 
 - Each file in `.github/`, and each doc and test that #1406 changes.

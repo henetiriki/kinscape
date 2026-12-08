@@ -4,7 +4,7 @@ import type { Gh } from '#ks/scripts/types.ts';
 
 // Re-runs the failed `Review` job of the latest review run for a PR's head commit, when a re-run can
 // help. The caller's `GH_TOKEN` is the only login: an empty one exits 1.
-// Usage: node scripts/review-rerun.mts <PR number>, with GH_REPO or GITHUB_REPOSITORY naming the repo.
+// Usage: node scripts/review-rerun.mts <PR number>. GH_REPO or GITHUB_REPOSITORY names the repo.
 // Exit codes: 0 after a re-run, 2 with a line that says why there is no re-run, 1 for a failed call.
 // It imports only Node built-ins and `scripts/` files, so main's copy runs with no `npm ci`.
 

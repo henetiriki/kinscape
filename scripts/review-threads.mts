@@ -31,7 +31,7 @@ type Thread = {
 };
 
 // The review posts with the workflow token: its author is `github-actions` of type Bot.
-export const REVIEWER = 'github-actions';
+const REVIEWER = 'github-actions';
 const NUMBER = /^[1-9]\d*$/;
 const REPO = /^[\w.-]+\/[\w.-]+$/;
 // A GraphQL node id, as `list` prints it.
@@ -68,6 +68,9 @@ const RESOLVE = `mutation($id: ID!) {
 const REPLY = `mutation($id: ID!, $body: String!) {
   addPullRequestReviewThreadReply(input: { pullRequestReviewThreadId: $id, body: $body }) { comment { id } }
 }`;
+
+export const byReviewer = (author: Author | undefined): boolean =>
+  author?.login === REVIEWER && author.__typename === 'Bot';
 
 // A string variable goes in with `-f`; `-F` types its value, which `$number: Int!` needs and a
 // string must not get (an all-digit login would arrive as a number).
@@ -126,9 +129,7 @@ const threadOn = (gh: Gh, id: string): string => {
   const on = node?.pullRequest;
   const author = node?.comments?.nodes[0]?.author;
 
-  return on === undefined ||
-    author?.login !== REVIEWER ||
-    author.__typename !== 'Bot'
+  return on === undefined || !byReviewer(author)
     ? ''
     : `${on.repository.nameWithOwner}#${on.number}`.toLowerCase();
 };

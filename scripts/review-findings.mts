@@ -3,16 +3,16 @@ import { readFileSync } from 'node:fs';
 
 import type { Gh } from '#ks/scripts/types.ts';
 
-import { PLAN } from '#ks/scripts/agent-approve.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
+import { PLAN } from '#ks/scripts/plan-path.mts';
 
 // Posts the findings of a review as file-level comments on a PR.
-// Usage: node scripts/review-findings.mts <PR number> <findings file>, with GH_REPO or
-// GITHUB_REPOSITORY naming the repo. The file holds a JSON array of `{ path, body }` objects.
+// Usage: node scripts/review-findings.mts <PR number> <findings file>. GH_REPO or GITHUB_REPOSITORY
+// names the repo. The file holds a JSON array of `{ path, body }` objects.
 // A missing file, bad JSON or a failed check exits 1 and posts nothing. An empty array posts nothing.
 // A finding on a path that the diff lacks goes on the plan file, or else the first diff file, and its
-// body starts with a line that names its own path. Each body goes in on stdin as a file field, so no
-// shell reads it. The first failed post is logged and the exit code is 1.
+// body starts with a line that names its own path. The script sends each body on stdin as a file
+// field, so no shell reads it. The script logs the first failed post and exits 1.
 // It imports only Node built-ins and `scripts/` files, so main's copy runs with no `npm ci`.
 
 type Finding = { body: string; path: string };
@@ -125,7 +125,11 @@ if (import.meta.main) {
     process.env,
     (args, input) =>
       // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
-      execFileSync('gh', args, { encoding: 'utf8', input }),
+      execFileSync('gh', args, {
+        encoding: 'utf8',
+        input,
+        maxBuffer: 16 * 1024 * 1024,
+      }),
     text => console.log(text),
     file => readFileSync(file, 'utf8')
   );

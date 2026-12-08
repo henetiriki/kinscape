@@ -2,11 +2,11 @@ import { execFileSync } from 'node:child_process';
 
 import type { Gh } from '#ks/scripts/types.ts';
 
-import { graphql, REVIEWER } from '#ks/scripts/review-threads.mts';
+import { byReviewer, graphql } from '#ks/scripts/review-threads.mts';
 
 // Counts the unresolved review threads that the reviewer started. The Review check fails above zero.
-// Usage: node scripts/review-count.mts <PR number>, with GH_REPO or GITHUB_REPOSITORY naming the repo.
-// It exits 0 at zero threads and 1 above zero. A failed `gh` call is logged and the exit code is 1.
+// Usage: node scripts/review-count.mts <PR number>. GH_REPO or GITHUB_REPOSITORY names the repo.
+// It exits 0 at zero threads and 1 above zero. The script logs a failed `gh` call and exits 1.
 // It imports only Node built-ins and `scripts/` files, so main's copy runs with no `npm ci`.
 
 type Page = {
@@ -35,14 +35,9 @@ const THREADS = `query($owner: String!, $name: String!, $number: Int!, $after: S
   }
 }`;
 
-// The reviewer is `github-actions` of type Bot: the first comment of a thread names who started it.
-const started = ({ comments, isResolved }: Page['nodes'][number]): boolean => {
-  const author = comments.nodes[0]?.author;
-
-  return (
-    !isResolved && author?.login === REVIEWER && author.__typename === 'Bot'
-  );
-};
+// The first comment of a thread names who started it.
+const started = ({ comments, isResolved }: Page['nodes'][number]): boolean =>
+  !isResolved && byReviewer(comments.nodes[0]?.author);
 
 // The count of open threads of the reviewer, or `null` for a page that says there is more but names
 // no cursor.

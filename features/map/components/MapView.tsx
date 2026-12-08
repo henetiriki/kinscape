@@ -278,7 +278,7 @@ const whenLoaded = (
 };
 
 // A pick of the Event window rebuilds the Pins source, and `MapShell` marked the pick. The measure
-// runs to the next idle frame. The first value is no pick, so it starts no timing.
+// runs to the next idle frame. The first value is no pick, so it measures nothing.
 const useWindowTiming = (map: MapRef, eventWindow: number | undefined) => {
   const last = useRef(eventWindow);
 
@@ -397,7 +397,7 @@ const useIconResolver = (map: MapRef, layers: Layer[]) => {
   }, [layers, map]);
 };
 
-/** What the layers hold: the data, the icons and the timing of an Event window pick. */
+/** What the layers hold: the data, the icons and the measure of an Event window pick. */
 const useLayerData = (
   map: MapRef,
   loaded: RefObject<boolean>,

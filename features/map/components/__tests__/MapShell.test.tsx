@@ -351,25 +351,6 @@ describe('the Event window field', () => {
     expect(screen.queryByRole('radio', { name: '10' })).toBeNull();
     expect(lastProps().eventWindow).toBeUndefined();
   });
-
-  it('ends the Pins group of the Layers sheet on a phone', () => {
-    const desktop = window.matchMedia;
-
-    window.matchMedia = (() => ({
-      addEventListener: () => {},
-      matches: true,
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
-    overlayBox = PHONE_BOX;
-    renderField();
-    fireEvent.click(screen.getByRole('button', { name: 'Layers and filters' }));
-    expect(
-      within(
-        within(screen.getByRole('dialog')).getByRole('group', { name: 'Pins' })
-      ).getByRole('radio', { name: '5' })
-    ).toBeChecked();
-    window.matchMedia = desktop;
-  });
 });
 
 // MAP-05: a layer is one file and one line in the list.
@@ -553,6 +534,25 @@ describe('on a phone', () => {
 
   afterEach(() => {
     window.matchMedia = desktop;
+  });
+
+  // EXP-01
+  it('ends the Pins group of the Layers sheet with the Event window', () => {
+    render(
+      <MapShell
+        {...account}
+        coverage={coverage}
+        eventWindow={{ onChange: vi.fn(), value: 5 }}
+        layers={[polityLayer, pinsLayer([])]}
+        sources={sources}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Layers and filters' }));
+    expect(
+      within(
+        within(screen.getByRole('dialog')).getByRole('group', { name: 'Pins' })
+      ).getByRole('radio', { name: '5' })
+    ).toBeChecked();
   });
 
   // NFR-05

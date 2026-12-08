@@ -76,10 +76,11 @@ test.describe('the researcher Tree with a Pin of each Event type', () => {
     ).toBeChecked();
   });
 
-  // EXP-01: the Layers sheet of a phone ends its Pins group with the field.
-  test.describe('on a phone, the field', () => {
+  // EXP-01: a phone uses the same filters. Its Pins row sits in the Layers sheet.
+  test.describe('on a phone', () => {
     test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
 
+    // EXP-01: the Layers sheet ends its Pins group with the field.
     test('sits in the Layers sheet with 5 selected', async ({ page }) => {
       await page.getByRole('button', { name: 'Layers and filters' }).click();
       await expect(
@@ -88,11 +89,6 @@ test.describe('the researcher Tree with a Pin of each Event type', () => {
           .getByRole('radio', { exact: true, name: '5' })
       ).toBeChecked();
     });
-  });
-
-  // EXP-01: a phone uses the same filters. Its Pins row sits in the Layers sheet.
-  test.describe('on a phone', () => {
-    test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
 
     test('hides the Point events after their Event window', async ({
       page,

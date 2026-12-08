@@ -31,7 +31,7 @@ type Thread = {
 };
 
 // The review posts with the workflow token: its author is `github-actions` of type Bot.
-const REVIEWER = 'github-actions';
+export const REVIEWER = 'github-actions';
 const NUMBER = /^[1-9]\d*$/;
 const REPO = /^[\w.-]+\/[\w.-]+$/;
 // A GraphQL node id, as `list` prints it.
@@ -71,7 +71,7 @@ const REPLY = `mutation($id: ID!, $body: String!) {
 
 // A string variable goes in with `-f`; `-F` types its value, which `$number: Int!` needs and a
 // string must not get (an all-digit login would arrive as a number).
-const graphql = <T,>(
+export const graphql = <T,>(
   gh: Gh,
   query: string,
   variables: Record<string, number | string>

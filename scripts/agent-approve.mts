@@ -82,7 +82,8 @@ const RUN_URL = /^https:\/\/\S+$/;
 const AGENT = 'status: ready-for-agent';
 const DEV = 'status: ready-for-dev';
 const BLOCKED = 'status: blocked';
-const PLAN =
+
+export const PLAN =
   /^plans\/(?:(?:bugs|chores)\/)?(?!BUILD|README|TEMPLATE)[\w.-]+\.md$/;
 const ANSWER = /^[\s>*-]*D(\d+)\s*[:=]\s*(?:([a-z])\b|other\b[\s,:]*(\S.*))/i;
 

@@ -28,6 +28,9 @@ export type CheckedPinUpdate = {
 /** The kind of life event a Pin records. `lib/ui/types.ts` has the same list for the UI. */
 export type EventType = PinInput['eventType'];
 
+/** The size of the halo of an uncertain Pin: the larger the step, the less sure the date. */
+export type HaloStep = 'far' | 'month' | 'near' | 'year';
+
 /**
  * What the map needs of a Pin (NFR-03): the position of its Place, the span of its record, its event type and the
  * parts of its date. `date2` is there only for a Pin with two dates. It holds the id of its

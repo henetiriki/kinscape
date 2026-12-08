@@ -13,7 +13,7 @@ import { Toast } from '@ks/app/components/feedback/Toast';
 import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
-import { MapShell, pinsLayer, polityLayer } from '@ks/features/map';
+import { halosLayer, MapShell, pinsLayer, polityLayer } from '@ks/features/map';
 import { usePinDetails, usePins } from '@ks/features/pins';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
@@ -165,7 +165,8 @@ export const MapWithPins = (
   // Nothing saves the window, so each load starts at the default (MAP-10 can add the URL later).
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
   const layers = useMemo(
-    () => [polityLayer, pinsLayer(data ?? [], years)],
+    // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
+    () => [polityLayer, pinsLayer(data ?? [], years), halosLayer],
     [data, years]
   );
   const close = useCallback(() => setOpenId(undefined), []);

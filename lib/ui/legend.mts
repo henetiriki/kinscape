@@ -9,9 +9,10 @@ export const LEGEND_ROWS = [
   'events',
 ] as const;
 
-/** The rows for the marks the live map draws. BND-04 and EXP-02 add `contested` and `uncertain`. */
+/** The rows for the marks the live map draws. BND-04 adds `contested`. */
 export const DRAWN_LEGEND_ROWS: LegendRow[] = [
   'border',
   'approximate',
+  'uncertain',
   'events',
 ];

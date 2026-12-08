@@ -140,6 +140,8 @@ export type Layer = {
      * Place. `open` is the id of the open Pin; `onOpen` opens a Pin, as a click on a feature does.
      */
     markers?: (day: Day, open: string | undefined, onOpen: (id: string) => void) => MapMarker[];
+    /** The id of the layer whose row also hides this layer: it draws only while both rows are checked. */
+    parent?: LayerId;
     /** The ids of the drawing layers a click can pick. The `id` property of the picked feature is what a click reports. */
     select?: string[];
     sources: Record<string, SourceSpecification>;
@@ -392,7 +394,7 @@ export type Validity = {
 
 /** The rows of the Legend, in the order it draws them. */
 declare const LEGEND_ROWS: readonly ["border", "approximate", "contested", "uncertain", "events"];
-/** The rows for the marks the live map draws. BND-04 and EXP-02 add `contested` and `uncertain`. */
+/** The rows for the marks the live map draws. BND-04 adds `contested`. */
 declare const DRAWN_LEGEND_ROWS: LegendRow[];
 
 export type ContestedYears = {

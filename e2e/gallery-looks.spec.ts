@@ -1472,12 +1472,15 @@ test.describe('at 1440px', () => {
   });
 
   // MAP-05
-  test('the drawn marks state draws no hatch and no halo', async ({ page }) => {
+  test('the drawn marks state draws no hatch and one halo', async ({
+    page,
+  }) => {
     await open(page, 'Legend');
 
     const legend = state(page, 'Legend · drawn marks');
 
-    await expect(legend.locator('circle')).toHaveCount(0);
+    // The uncertain row draws the halo and the pin: two circles.
+    await expect(legend.locator('circle')).toHaveCount(2);
     await expect(legend.locator('span[aria-hidden="true"]')).toHaveCount(0);
     // The two line swatches are 32 × 12px. The event glyphs are 1em square.
     await expect

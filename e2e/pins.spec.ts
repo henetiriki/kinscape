@@ -14,6 +14,7 @@ import {
   goTo,
   pickPin,
   pinPoint,
+  shownHalos,
   shownTypes,
   slot,
 } from '@ks/e2e/map-points';
@@ -95,6 +96,30 @@ test('switching the Pins row off hides every Pin, and on shows them again', asyn
   await expect
     .poll(async () => (await shownTypes(page)).length)
     .toBeGreaterThan(0);
+});
+
+// EXP-02: the seeded Pins are dated by year, so each shows a halo of the step `year`.
+test('the halo row hides the halos only, and the Pins row hides them too', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await goTo(page, '1950');
+  await expect
+    .poll(async () => (await shownHalos(page)).length, { timeout: FIRST_DRAW })
+    .toBeGreaterThan(0);
+  expect(new Set(await shownHalos(page))).toEqual(new Set(['year']));
+
+  const halos = page.getByRole('checkbox', { name: 'Uncertainty halos' });
+
+  await halos.uncheck();
+  await expect.poll(async () => (await shownHalos(page)).length).toBe(0);
+  expect((await shownTypes(page)).length).toBeGreaterThan(0);
+  await halos.check();
+  await expect
+    .poll(async () => (await shownHalos(page)).length)
+    .toBeGreaterThan(0);
+  await page.getByRole('checkbox', { name: 'Pins' }).uncheck();
+  await expect.poll(async () => (await shownHalos(page)).length).toBe(0);
 });
 
 const popup = (page: Page) =>

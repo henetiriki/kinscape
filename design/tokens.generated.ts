@@ -606,6 +606,7 @@ export const map = {
     "halo": "#ffffff",
     "halo-width": 2,
     "fuzzy-opacity": 0.6,
+    "opacity": 1,
     "size": 22
   },
   "pin-halo": {

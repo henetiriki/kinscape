@@ -777,6 +777,39 @@ describe('MapView', () => {
     ]);
   });
 
+  // EXP-02
+  it('hides a child layer with its parent, and a parent with no child stays', () => {
+    const child = { ...testLayer, id: 'child', parent: testLayer.id };
+    const { rerender } = render(
+      <MapView
+        layers={[testLayer, child]}
+        mapDay={FIVE}
+        padding={padding}
+        visible={{ [testLayer.id]: false }}
+      />
+    );
+
+    expect(maplibre.map.setLayoutProperty.mock.calls).toEqual([
+      ...TEST_IDS.map(id => [id, 'visibility', 'none']),
+      ...TEST_IDS.map(id => [id, 'visibility', 'none']),
+    ]);
+
+    maplibre.map.setLayoutProperty.mockClear();
+    rerender(
+      <MapView
+        layers={[testLayer, child]}
+        mapDay={FIVE}
+        padding={padding}
+        visible={{ child: false }}
+      />
+    );
+
+    expect(maplibre.map.setLayoutProperty.mock.calls).toEqual([
+      ...TEST_IDS.map(id => [id, 'visibility', 'visible']),
+      ...TEST_IDS.map(id => [id, 'visibility', 'none']),
+    ]);
+  });
+
   it('waits for the style to load before changing layers', () => {
     maplibre.map.isStyleLoaded.mockReturnValue(false);
 

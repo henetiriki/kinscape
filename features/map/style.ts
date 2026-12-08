@@ -48,6 +48,14 @@ const BASEMAP: LayerSpecification[] = [
   },
 ];
 
+/** Whether the map draws `layer`: its row and the row of its `parent` are not unchecked. */
+export const isDrawn = (
+  layer: Pick<Layer, 'id' | 'parent'>,
+  visible: Partial<Record<LayerId, boolean>>
+): boolean =>
+  visible[layer.id] !== false &&
+  (layer.parent === undefined || visible[layer.parent] !== false);
+
 /** The map's style: the basemap and each layer's drawing layers, filtered to `day`. */
 export const buildStyle = (
   day: Day,
@@ -56,7 +64,8 @@ export const buildStyle = (
 ): StyleSpecification => {
   const stack = [...BASEMAP];
 
-  for (const { filters, id, layers: drawing } of layers) {
+  for (const layerOfRow of layers) {
+    const { filters, layers: drawing } = layerOfRow;
     const filter = filters(day);
 
     for (const { before, ...layer } of drawing) {
@@ -65,7 +74,7 @@ export const buildStyle = (
         ...(filter[layer.id] && { filter: filter[layer.id] }),
         layout: {
           ...layer.layout,
-          visibility: visible[id] === false ? 'none' : 'visible',
+          visibility: isDrawn(layerOfRow, visible) ? 'visible' : 'none',
         },
       } as LayerSpecification;
       const at =

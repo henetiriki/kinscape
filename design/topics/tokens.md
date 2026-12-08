@@ -76,10 +76,11 @@ An e2e spec reads a px value from `*Px` exports of `design/tokens.generated.ts`,
 
 ## Direct readers
 
-Each module outside tests that imports `design/tokens.generated.ts` or reads `design/kinscape.tokens.json`. `tokens-page.test.ts` names a missing reader of either file.
+Each module outside tests that imports `design/tokens.generated.ts` or reads `design/kinscape.tokens.json`. `tokens-page.test.ts` names a missing reader.
 
 - **MapLibre paint and the drawings that copy the map.** MapLibre takes values, not `var()`.
   - `features/map/style.ts`
+  - `features/map/layers/halos.ts`
   - `features/map/layers/pins.ts`
   - `features/map/layers/polities.ts`
   - `features/map/components/Legend.tsx`

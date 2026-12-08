@@ -54,6 +54,19 @@ export const shownTypes = async (page: Page) => {
   });
 };
 
+/** The halo step of each uncertainty halo that the map draws now. */
+export const shownHalos = async (page: Page) => {
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+
+  return page.evaluate(() => {
+    const { kinscapeMap } = window as unknown as TestWindow;
+
+    return kinscapeMap
+      .queryRenderedFeatures(undefined, { layers: ['pins-uncertainty'] })
+      .map(feature => feature.properties.step);
+  });
+};
+
 /** Types the Map date, as the date field takes it. */
 export const goTo = async (page: Page, date: string) => {
   const field = page.getByRole('textbox', { name: 'Date shown' });

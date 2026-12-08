@@ -48,6 +48,7 @@ vi.mock('@ks/features/map/components/MapView', async () => {
 import { squareLookup } from '@ks/features/map/__tests__/square-lookup';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
 import { MapShell } from '@ks/features/map/components/MapShell';
+import { halosLayer } from '@ks/features/map/layers/halos';
 import { PINS_LAYER_ID, pinsLayer } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
 
@@ -295,6 +296,43 @@ it('mounts the Panel "Layers" with one tab, the two groups and the legend', () =
   );
   within(panel).getByRole('heading', { name: 'Reading the map' });
   expect(within(panel).queryByText('Contested claim')).toBeNull();
+});
+
+// EXP-02
+it('puts the checked "Uncertainty halos" row under the Pins row, and the legend row in the panel', () => {
+  render(
+    <MapShell
+      {...account}
+      coverage={coverage}
+      layers={[polityLayer, pinsLayer([]), halosLayer]}
+      sources={sources}
+    />
+  );
+
+  const panel = screen.getByRole('complementary', { name: 'Layers' });
+  const group = within(panel).getByRole('group', { name: 'Pins' });
+  const rows = within(group).getAllByRole('checkbox');
+
+  expect(
+    rows.map(row => row.getAttribute('aria-label') ?? row.id)
+  ).toHaveLength(2);
+  expect(
+    (
+      within(group).getByRole('checkbox', { name: 'Pins' }) as HTMLInputElement
+    ).compareDocumentPosition(
+      within(group).getByRole('checkbox', { name: 'Uncertainty halos' })
+    )
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(
+    (
+      within(group).getByRole('checkbox', {
+        name: 'Uncertainty halos',
+      }) as HTMLInputElement
+    ).checked
+  ).toBe(true);
+  within(group).getByText('Larger when a date is less sure');
+  within(panel).getByText('Uncertain date (ABT, BEF, AFT…)');
+  expect(lastProps().visible).toMatchObject({ halos: true, pins: true });
 });
 
 // EXP-01

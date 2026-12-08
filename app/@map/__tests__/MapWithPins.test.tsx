@@ -15,6 +15,7 @@ import type { Layer } from '@ks/features/map/types';
 const shell = vi.hoisted(() => vi.fn());
 
 vi.mock('@ks/features/map', async () => ({
+  halosLayer: (await import('@ks/features/map/layers/halos')).halosLayer,
   MapShell: (props: {
     layers: Layer[];
     pin?: {
@@ -106,14 +107,20 @@ afterEach(() => {
 });
 
 describe('MapWithPins', () => {
-  it('passes the shell its props and the Polities row before the Pins row', async () => {
+  // EXP-02
+  it('passes the shell its props, and the Polities row, the Pins row and the halo row in order', async () => {
     fetchStub.mockResolvedValue(Response.json(PINS));
     renderMap();
 
     expect(shell.mock.calls[0][0]).toMatchObject(props);
     expect(
       shell.mock.calls[0][0].layers.map((layer: Layer) => layer.id)
-    ).toEqual(['polity-borders', 'pins']);
+    ).toEqual(['polity-borders', 'pins', 'halos']);
+    expect(
+      screen
+        .getAllByTestId('layer-row')
+        .find(row => row.dataset.layer === 'halos')?.textContent
+    ).toBe('Larger when a date is less sure');
     await waitFor(() => {
       expect(captions()).toBe(LOADED);
     });

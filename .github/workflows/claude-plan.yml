@@ -60,7 +60,7 @@ jobs:
       (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association) ||
         github.event.issue.user.login == vars.KINSCAPE_BOT_LOGIN) &&
       github.actor == github.repository_owner
-    uses: henetiriki/kinscape/.github/workflows/claude-run.yml@cf4d62db8d104d2816a5dcf25e1cba7e24bf6339
+    uses: henetiriki/kinscape/.github/workflows/claude-run.yml@42a4148510daf0eaa063bfd628588df4d7a80bf8
     with:
       thread: ${{ github.event.issue.number }}
       plan: true

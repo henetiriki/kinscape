@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>KinScape — Place name row (draft)</title>
+    <link rel="stylesheet" href="fonts.css" />
+
+    <style>
+      body{margin:0}
+    </style>
+    <style data-pseudo="">
+      [data-pseudo="1"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 119px; translate: -50% -50%; width: 238px;}
+      [data-pseudo="2"]::-webkit-search-cancel-button{appearance: none; display: none;}
+      [data-pseudo="2"]::-webkit-search-decoration{appearance: none; display: none;}
+      [data-pseudo="2"]::placeholder{color: rgb(24, 33, 27);}
+      [data-pseudo="3"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 89px; translate: -50% -50%; width: 178px;}
+      [data-pseudo="4"]::-webkit-search-cancel-button{appearance: none; display: none;}
+      [data-pseudo="4"]::-webkit-search-decoration{appearance: none; display: none;}
+      [data-pseudo="4"]::placeholder{color: rgb(24, 33, 27);}
+      [data-pseudo="5"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 89px; translate: -50% -50%; width: 178px;}
+      [data-pseudo="6"]::-webkit-search-cancel-button{appearance: none; display: none;}
+      [data-pseudo="6"]::-webkit-search-decoration{appearance: none; display: none;}
+      [data-pseudo="6"]::placeholder{color: rgb(24, 33, 27);}
+      [data-pseudo="7"]::before{content: ""; height: 44px; position: absolute; top: 19px; left: 19px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="8"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 119px; translate: -50% -50%; width: 238px;}
+      [data-pseudo="9"]::-webkit-search-cancel-button{appearance: none; display: none;}
+      [data-pseudo="9"]::-webkit-search-decoration{appearance: none; display: none;}
+      [data-pseudo="9"]::placeholder{color: rgb(24, 33, 27);}
+      [data-pseudo="10"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 89px; translate: -50% -50%; width: 178px;}
+      [data-pseudo="11"]::-webkit-search-cancel-button{appearance: none; display: none;}
+      [data-pseudo="11"]::-webkit-search-decoration{appearance: none; display: none;}
+      [data-pseudo="11"]::placeholder{color: rgb(24, 33, 27);}
+      [data-pseudo="12"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 89px; translate: -50% -50%; width: 178px;}
+      [data-pseudo="13"]::-webkit-search-cancel-button{appearance: none; display: none;}
+      [data-pseudo="13"]::-webkit-search-decoration{appearance: none; display: none;}
+      [data-pseudo="13"]::placeholder{color: rgb(24, 33, 27);}
+      [data-pseudo="14"]::before{content: ""; height: 44px; position: absolute; top: 19px; left: 19px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="15"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 18px; left: 118px; translate: -50% -50%; width: 236px;}
+      [data-pseudo="16"]::-webkit-search-cancel-button{appearance: none; display: none;}
+      [data-pseudo="16"]::-webkit-search-decoration{appearance: none; display: none;}
+      [data-pseudo="16"]::placeholder{color: rgb(24, 33, 27);}
+      [data-pseudo="17"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 89px; translate: -50% -50%; width: 178px;}
+      [data-pseudo="18"]::-webkit-search-cancel-button{appearance: none; display: none;}
+      [data-pseudo="18"]::-webkit-search-decoration{appearance: none; display: none;}
+      [data-pseudo="18"]::placeholder{color: rgb(24, 33, 27);}
+      [data-pseudo="19"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 18px; left: 88px; translate: -50% -50%; width: 176px;}
+      [data-pseudo="20"]::-webkit-search-cancel-button{appearance: none; display: none;}
+      [data-pseudo="20"]::-webkit-search-decoration{appearance: none; display: none;}
+      [data-pseudo="20"]::placeholder{color: rgb(24, 33, 27);}
+      [data-pseudo="21"]::before{content: ""; height: 44px; position: absolute; top: 19px; left: 19px; translate: -50% -50%; width: 44px;}
+    </style>
+  </head>
+  <body>
+    <div
+      data-own="frame"
+      style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: #f4f5f0; font-family: 'Public Sans', system-ui, sans-serif; color: #18211b">
+      <div
+        style="box-sizing: border-box; height: 100%; padding: 2rem; display: flex; flex-direction: column; gap: 1rem">
+        <div style="display: flex; flex-direction: column; gap: 0.25rem">
+          <h1
+            class="_h1_v504w_12"
+            style='font-family: "Bricolage Grotesque", sans-serif; font-size: 39px; font-weight: 700; letter-spacing: -0.78px; line-height: 48px; margin: 0px;'>
+            Place name row
+          </h1>
+          <p
+            class="_small_v504w_66"
+            style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+            A draft for M3.3.15 (EXP-04). The row of the “Place names” dialog
+            holds a name, an optional From, an optional To and a remove button.
+            No component draws it yet. M3.3.15 builds PlaceNameRow from this
+            drawing.
+          </p>
+        </div>
+
+        <div
+          style="display: grid; grid-template-columns: 676px 676px; gap: 1.5rem; align-items: start;">
+          <div style="display: flex; flex-direction: column; gap: 0.5rem">
+            <span
+              class="_overline_v504w_76"
+              style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+              Default
+            </span>
+            <div
+              class="_body_v504w_48"
+              style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+              <div
+                style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                <div style="flex: 1 1 0%; min-width: 0px;">
+                  <div
+                    class="_field_1yj3d_1"
+                    style="gap: 8px; flex-direction: column; display: flex;">
+                    <label
+                      class="_label_v504w_57"
+                      for=":r0:"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      Name
+                    </label>
+                    <label
+                      class="_box_1yj3d_8 _hitAreaBox_jlw0r_12"
+                      data-testid="field-box"
+                      data-pseudo="1"
+                      style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate;">
+                      <input
+                        class="_input_1yj3d_93"
+                        autocomplete="off"
+                        spellcheck="false"
+                        id=":r0:"
+                        type="text"
+                        value=""
+                        data-pseudo="2"
+                        style='margin-block: -1px; color: rgb(24, 33, 27); font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; line-height: 24px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px;' />
+                    </label>
+                  </div>
+                </div>
+                <div style="flex: 0 0 auto; width: 180px;">
+                  <div
+                    class="_field_l7dus_1 _field_1yj3d_1"
+                    style="gap: 8px; flex-direction: column; display: flex;">
+                    <label
+                      class="_label_v504w_57"
+                      for=":r1:"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      From
+                    </label>
+                    <label
+                      class="_box_l7dus_6 _box_1yj3d_8 _hitAreaBox_jlw0r_12"
+                      data-testid="field-box"
+                      data-pseudo="3"
+                      style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate;">
+                      <input
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-describedby=":r1:-slot"
+                        class="_input_l7dus_20 _input_1yj3d_93"
+                        id=":r1:"
+                        type="text"
+                        value=""
+                        data-pseudo="4"
+                        style='margin-block: -1px; color: rgb(24, 33, 27); font-family: "JetBrains Mono", monospace; font-size: 16px; line-height: 24px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px; font-variant-ligatures: none; font-weight: 400;' />
+                    </label>
+                    <div
+                      aria-live="polite"
+                      data-testid="message-slot"
+                      id=":r1:-slot"></div>
+                  </div>
+                </div>
+                <div style="flex: 0 0 auto; width: 180px;">
+                  <div
+                    class="_field_l7dus_1 _field_1yj3d_1"
+                    style="gap: 8px; flex-direction: column; display: flex;">
+                    <label
+                      class="_label_v504w_57"
+                      for=":r2:"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      To
+                    </label>
+                    <label
+                      class="_box_l7dus_6 _box_1yj3d_8 _hitAreaBox_jlw0r_12"
+                      data-testid="field-box"
+                      data-pseudo="5"
+                      style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate;">
+                      <input
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-describedby=":r2:-slot"
+                        class="_input_l7dus_20 _input_1yj3d_93"
+                        id=":r2:"
+                        type="text"
+                        value=""
+                        data-pseudo="6"
+                        style='margin-block: -1px; color: rgb(24, 33, 27); font-family: "JetBrains Mono", monospace; font-size: 16px; line-height: 24px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px; font-variant-ligatures: none; font-weight: 400;' />
+                    </label>
+                    <div
+                      aria-live="polite"
+                      data-testid="message-slot"
+                      id=":r2:-slot"></div>
+                  </div>
+                </div>
+                <span style="flex: 0 0 auto; margin-top: 1.5rem;">
+                  <button
+                    aria-label="Remove name"
+                    class="_iconBtn_qncxk_1 _ring_17j5c_3 _hitArea_jlw0r_9"
+                    type="button"
+                    data-pseudo="7"
+                    style="background: rgb(255, 255, 255); border: 1px solid rgb(226, 229, 221); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; height: 40px; width: 40px; justify-content: center; align-items: center; padding: 0px; display: inline-flex; position: relative;">
+                    <svg
+                      aria-hidden="true"
+                      class="_icon_1fabt_2"
+                      data-icon="close"
+                      data-size="m"
+                      fill="none"
+                      role="img"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      style="height: 20px; width: 20px; flex: 0 0 auto;">
+                      <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem">
+            <span
+              class="_overline_v504w_76"
+              style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+              The parts
+            </span>
+            <p
+              class="_small_v504w_66"
+              style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+              The row is a flex row with a 12px gap. The name is a TextField
+              that takes the free width. From and To are FuzzyDateFields, each
+              180px wide, and each shows the reading of its text under the
+              field. The remove button is an IconButton with the close icon,
+              44px, and it lines up with the inputs.
+            </p>
+          </div>
+        </div>
+
+        <div
+          style="display: grid; grid-template-columns: 676px 676px; gap: 1.5rem; align-items: start;">
+          <div style="display: flex; flex-direction: column; gap: 0.5rem">
+            <span
+              class="_overline_v504w_76"
+              style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+              Filled
+            </span>
+            <div
+              class="_body_v504w_48"
+              style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+              <div
+                style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                <div style="flex: 1 1 0%; min-width: 0px;">
+                  <div
+                    class="_field_1yj3d_1"
+                    style="gap: 8px; flex-direction: column; display: flex;">
+                    <label
+                      class="_label_v504w_57"
+                      for=":r3:"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      Name
+                    </label>
+                    <label
+                      class="_box_1yj3d_8 _hitAreaBox_jlw0r_12"
+                      data-testid="field-box"
+                      data-pseudo="8"
+                      style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate;">
+                      <input
+                        class="_input_1yj3d_93"
+                        autocomplete="off"
+                        spellcheck="false"
+                        id=":r3:"
+                        type="text"
+                        value="Port Elizabeth"
+                        data-pseudo="9"
+                        style='margin-block: -1px; color: rgb(24, 33, 27); font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; line-height: 24px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px;' />
+                    </label>
+                  </div>
+                </div>
+                <div style="flex: 0 0 auto; width: 180px;">
+                  <div
+                    class="_field_l7dus_1 _field_1yj3d_1"
+                    style="gap: 8px; flex-direction: column; display: flex;">
+                    <label
+                      class="_label_v504w_57"
+                      for=":r4:"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      From
+                    </label>
+                    <label
+                      class="_box_l7dus_6 _box_1yj3d_8 _hitAreaBox_jlw0r_12"
+                      data-testid="field-box"
+                      data-pseudo="10"
+                      style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate;">
+                      <input
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-describedby=":r4:-slot"
+                        class="_input_l7dus_20 _input_1yj3d_93"
+                        id=":r4:"
+                        type="text"
+                        value="1820"
+                        data-pseudo="11"
+                        style='margin-block: -1px; color: rgb(24, 33, 27); font-family: "JetBrains Mono", monospace; font-size: 16px; line-height: 24px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px; font-variant-ligatures: none; font-weight: 400;' />
+                    </label>
+                    <div
+                      aria-live="polite"
+                      data-testid="message-slot"
+                      id=":r4:-slot">
+                      <p
+                        class="_small_v504w_66"
+                        style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                        Reads as
+                        <strong
+                          class="_reading_l7dus_15"
+                          style="color: rgb(24, 33, 27); font-weight: 600;">
+                          In 1820
+                        </strong>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div style="flex: 0 0 auto; width: 180px;">
+                  <div
+                    class="_field_l7dus_1 _field_1yj3d_1"
+                    style="gap: 8px; flex-direction: column; display: flex;">
+                    <label
+                      class="_label_v504w_57"
+                      for=":r5:"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      To
+                    </label>
+                    <label
+                      class="_box_l7dus_6 _box_1yj3d_8 _hitAreaBox_jlw0r_12"
+                      data-testid="field-box"
+                      data-pseudo="12"
+                      style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate;">
+                      <input
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-describedby=":r5:-slot"
+                        class="_input_l7dus_20 _input_1yj3d_93"
+                        id=":r5:"
+                        type="text"
+                        value="2021"
+                        data-pseudo="13"
+                        style='margin-block: -1px; color: rgb(24, 33, 27); font-family: "JetBrains Mono", monospace; font-size: 16px; line-height: 24px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px; font-variant-ligatures: none; font-weight: 400;' />
+                    </label>
+                    <div
+                      aria-live="polite"
+                      data-testid="message-slot"
+                      id=":r5:-slot">
+                      <p
+                        class="_small_v504w_66"
+                        style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                        Reads as
+                        <strong
+                          class="_reading_l7dus_15"
+                          style="color: rgb(24, 33, 27); font-weight: 600;">
+                          In 2021
+                        </strong>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <span style="flex: 0 0 auto; margin-top: 1.5rem;">
+                  <button
+                    aria-label="Remove Port Elizabeth"
+                    class="_iconBtn_qncxk_1 _ring_17j5c_3 _hitArea_jlw0r_9"
+                    type="button"
+                    data-pseudo="14"
+                    style="background: rgb(255, 255, 255); border: 1px solid rgb(226, 229, 221); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; height: 40px; width: 40px; justify-content: center; align-items: center; padding: 0px; display: inline-flex; position: relative;">
+                    <svg
+                      aria-hidden="true"
+                      class="_icon_1fabt_2"
+                      data-icon="close"
+                      data-size="m"
+                      fill="none"
+                      role="img"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      style="height: 20px; width: 20px; flex: 0 0 auto;">
+                      <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem">
+            <span
+              class="_overline_v504w_76"
+              style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+              Accessible names
+            </span>
+            <p
+              class="_small_v504w_66"
+              style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+              The fields are named “Name”, “From” and “To”. The remove button is
+              named “Remove {name}”, as Chip names its remove button. A row with
+              no name reads “Remove name”. The button takes the row away at
+              once. Nothing changes until Save, and Cancel brings the row back.
+            </p>
+          </div>
+        </div>
+
+        <div
+          style="display: grid; grid-template-columns: 676px 676px; gap: 1.5rem; align-items: start;">
+          <div style="display: flex; flex-direction: column; gap: 0.5rem">
+            <span
+              class="_overline_v504w_76"
+              style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+              Error
+            </span>
+            <div
+              class="_body_v504w_48"
+              style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+              <div
+                style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                <div style="flex: 1 1 0%; min-width: 0px;">
+                  <div
+                    class="_field_1yj3d_1"
+                    style="gap: 8px; flex-direction: column; display: flex;">
+                    <label
+                      class="_label_v504w_57"
+                      for=":r6:"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      Name
+                    </label>
+                    <label
+                      class="_box_1yj3d_8 _hitAreaBox_jlw0r_12"
+                      data-mark="error"
+                      data-testid="field-box"
+                      data-pseudo="15"
+                      style="background: rgb(255, 255, 255); border: 2px solid rgb(180, 65, 47); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 11px; align-items: center; display: flex; position: relative; isolation: isolate;">
+                      <input
+                        class="_input_1yj3d_93"
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-describedby=":r6:-message"
+                        aria-invalid="true"
+                        id=":r6:"
+                        type="text"
+                        value=""
+                        data-pseudo="16"
+                        style='margin-block: -2px; color: rgb(24, 33, 27); font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; line-height: 24px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px;' />
+                      <svg
+                        aria-hidden="true"
+                        class="_icon_1fabt_2"
+                        data-icon="error"
+                        data-size="m"
+                        fill="none"
+                        role="img"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        style="height: 20px; width: 20px; flex: 0 0 auto; color: rgb(180, 65, 47);">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7.5v5.5M12 16.5v.01"></path>
+                      </svg>
+                    </label>
+                    <span
+                      class="_small_v504w_66 _error_v504w_189"
+                      id=":r6:-message"
+                      role="alert"
+                      style='color: rgb(126, 35, 22); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      Enter a name.
+                    </span>
+                  </div>
+                </div>
+                <div style="flex: 0 0 auto; width: 180px;">
+                  <div
+                    class="_field_l7dus_1 _field_1yj3d_1"
+                    style="gap: 8px; flex-direction: column; display: flex;">
+                    <label
+                      class="_label_v504w_57"
+                      for=":r7:"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      From
+                    </label>
+                    <label
+                      class="_box_l7dus_6 _box_1yj3d_8 _hitAreaBox_jlw0r_12"
+                      data-testid="field-box"
+                      data-pseudo="17"
+                      style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate;">
+                      <input
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-describedby=":r7:-slot"
+                        class="_input_l7dus_20 _input_1yj3d_93"
+                        id=":r7:"
+                        type="text"
+                        value="1850"
+                        data-pseudo="18"
+                        style='margin-block: -1px; color: rgb(24, 33, 27); font-family: "JetBrains Mono", monospace; font-size: 16px; line-height: 24px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px; font-variant-ligatures: none; font-weight: 400;' />
+                    </label>
+                    <div
+                      aria-live="polite"
+                      data-testid="message-slot"
+                      id=":r7:-slot">
+                      <p
+                        class="_small_v504w_66"
+                        style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                        Reads as
+                        <strong
+                          class="_reading_l7dus_15"
+                          style="color: rgb(24, 33, 27); font-weight: 600;">
+                          In 1850
+                        </strong>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div style="flex: 0 0 auto; width: 180px;">
+                  <div
+                    class="_field_l7dus_1 _field_1yj3d_1"
+                    style="gap: 8px; flex-direction: column; display: flex;">
+                    <label
+                      class="_label_v504w_57"
+                      for=":r8:"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      To
+                    </label>
+                    <label
+                      class="_box_l7dus_6 _box_1yj3d_8 _hitAreaBox_jlw0r_12"
+                      data-mark="error"
+                      data-testid="field-box"
+                      data-pseudo="19"
+                      style="background: rgb(255, 255, 255); border: 2px solid rgb(180, 65, 47); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 11px; align-items: center; display: flex; position: relative; isolation: isolate;">
+                      <input
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-describedby=":r8:-slot"
+                        aria-invalid="true"
+                        class="_input_l7dus_20 _input_1yj3d_93"
+                        id=":r8:"
+                        type="text"
+                        value="1820"
+                        data-pseudo="20"
+                        style='margin-block: -2px; color: rgb(24, 33, 27); font-family: "JetBrains Mono", monospace; font-size: 16px; line-height: 24px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px; font-variant-ligatures: none; font-weight: 400;' />
+                      <svg
+                        aria-hidden="true"
+                        class="_icon_1fabt_2"
+                        data-icon="error"
+                        data-size="m"
+                        fill="none"
+                        role="img"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        style="height: 20px; width: 20px; flex: 0 0 auto; color: rgb(180, 65, 47);">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7.5v5.5M12 16.5v.01"></path>
+                      </svg>
+                    </label>
+                    <div
+                      aria-live="polite"
+                      data-testid="message-slot"
+                      id=":r8:-slot">
+                      <p
+                        class="_small_v504w_66 _error_v504w_189"
+                        role="alert"
+                        style='color: rgb(126, 35, 22); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                        Enter a To date after the From date.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <span style="flex: 0 0 auto; margin-top: 1.5rem;">
+                  <button
+                    aria-label="Remove name"
+                    class="_iconBtn_qncxk_1 _ring_17j5c_3 _hitArea_jlw0r_9"
+                    type="button"
+                    data-pseudo="21"
+                    style="background: rgb(255, 255, 255); border: 1px solid rgb(226, 229, 221); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; height: 40px; width: 40px; justify-content: center; align-items: center; padding: 0px; display: inline-flex; position: relative;">
+                    <svg
+                      aria-hidden="true"
+                      class="_icon_1fabt_2"
+                      data-icon="close"
+                      data-size="m"
+                      fill="none"
+                      role="img"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      style="height: 20px; width: 20px; flex: 0 0 auto;">
+                      <path d="M6 6l12 12M18 6L6 18"></path>
+                    </svg>
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 0.5rem">
+            <span
+              class="_overline_v504w_76"
+              style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+              Errors
+            </span>
+            <p
+              class="_small_v504w_66"
+              style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+              Save checks each row. An empty name reads “Enter a name.” under
+              the Name field. A To before its From reads “Enter a To date after
+              the From date.” under the To field. Each field shows its message
+              as the Text field does.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

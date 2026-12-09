@@ -16,6 +16,14 @@ export type MenuEntry = {
   label: string;
 };
 
+/** The Place line of the Pin popup. M3.3.14 formats `span`, such as "1820–2021", "from 1820" or "c. 1820". */
+export type PinPlace = {
+  name?: string;
+  /** With a name, the name is a link. With no name, "Name this place" is the link. No `onOpen` leaves plain text or no line. */
+  onOpen?: () => void;
+  span?: string;
+};
+
 /** The states of the Pin popup: the details loaded, loading or failed. */
 export type PinPopupState = 'failed' | 'loaded' | 'loading';
 

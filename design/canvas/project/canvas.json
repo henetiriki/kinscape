@@ -775,6 +775,142 @@
       "h": 900,
       "title": "Draft — search results list",
       "page": "drafts"
+    },
+    "Place-name-row-draft.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Draft — Place name row",
+      "page": "drafts"
+    },
+    "Pin-form-place-empty.dc.html": {
+      "x": 0,
+      "y": 11220,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — Place name, empty",
+      "page": "map"
+    },
+    "Pin-form-place-matches.dc.html": {
+      "x": 1520,
+      "y": 11220,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — Place name, matches",
+      "page": "map"
+    },
+    "Pin-form-place-new.dc.html": {
+      "x": 3040,
+      "y": 11220,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — Place name, new name",
+      "page": "map"
+    },
+    "Pin-form-place-picked.dc.html": {
+      "x": 4560,
+      "y": 11220,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — Place name, picked",
+      "page": "map"
+    },
+    "Pin-form-place-fixed.dc.html": {
+      "x": 0,
+      "y": 12240,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — Place fixed, with a name",
+      "page": "map"
+    },
+    "Pin-form-place-unnamed.dc.html": {
+      "x": 1520,
+      "y": 12240,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — Place fixed, with no name",
+      "page": "map"
+    },
+    "Pin-edit-place.dc.html": {
+      "x": 3040,
+      "y": 12240,
+      "w": 1440,
+      "h": 900,
+      "title": "Edit a pin — Place name",
+      "page": "map"
+    },
+    "Pin-popup-place.dc.html": {
+      "x": 0,
+      "y": 13260,
+      "w": 1440,
+      "h": 900,
+      "title": "Pin popup with the Place name — 1950",
+      "page": "map"
+    },
+    "Pin-popup-place-2022.dc.html": {
+      "x": 1520,
+      "y": 13260,
+      "w": 1440,
+      "h": 900,
+      "title": "Pin popup with the Place name — 2022",
+      "page": "map"
+    },
+    "Pin-popup-place-1790.dc.html": {
+      "x": 3040,
+      "y": 13260,
+      "w": 1440,
+      "h": 900,
+      "title": "Pin popup with the Place name — 1790, nearest name",
+      "page": "map"
+    },
+    "Pin-popup-place-unnamed.dc.html": {
+      "x": 4560,
+      "y": 13260,
+      "w": 1440,
+      "h": 900,
+      "title": "Pin popup — Place with no name",
+      "page": "map"
+    },
+    "Pin-popup-place-phone.dc.html": {
+      "x": 0,
+      "y": 14280,
+      "w": 392,
+      "h": 844,
+      "title": "Pin popup with the Place name — phone sheet",
+      "page": "map"
+    },
+    "Place-names.dc.html": {
+      "x": 0,
+      "y": 15300,
+      "w": 1440,
+      "h": 900,
+      "title": "Place names — two names",
+      "page": "map"
+    },
+    "Place-names-empty.dc.html": {
+      "x": 1520,
+      "y": 15300,
+      "w": 1440,
+      "h": 900,
+      "title": "Place names — a Place with no name",
+      "page": "map"
+    },
+    "Place-names-errors.dc.html": {
+      "x": 3040,
+      "y": 15300,
+      "w": 1440,
+      "h": 900,
+      "title": "Place names — field errors",
+      "page": "map"
+    },
+    "Place-names-save-failed.dc.html": {
+      "x": 4560,
+      "y": 15300,
+      "w": 1440,
+      "h": 900,
+      "title": "Place names — save failed",
+      "page": "map"
     }
   },
   "order": [
@@ -853,7 +989,24 @@
     "Pin-click-chain-phone.dc.html",
     "Map-search.dc.html",
     "Map-phone-search.dc.html",
-    "Search-results-draft.dc.html"
+    "Search-results-draft.dc.html",
+    "Place-name-row-draft.dc.html",
+    "Pin-form-place-empty.dc.html",
+    "Pin-form-place-matches.dc.html",
+    "Pin-form-place-new.dc.html",
+    "Pin-form-place-picked.dc.html",
+    "Pin-form-place-fixed.dc.html",
+    "Pin-form-place-unnamed.dc.html",
+    "Pin-edit-place.dc.html",
+    "Pin-popup-place.dc.html",
+    "Pin-popup-place-2022.dc.html",
+    "Pin-popup-place-1790.dc.html",
+    "Pin-popup-place-unnamed.dc.html",
+    "Pin-popup-place-phone.dc.html",
+    "Place-names.dc.html",
+    "Place-names-empty.dc.html",
+    "Place-names-errors.dc.html",
+    "Place-names-save-failed.dc.html"
   ],
   "notes": {
     "people-list-title": {
@@ -910,8 +1063,8 @@
       "title": "KinScape design system",
       "namespace": "kinscape",
       "artifact": "https://claude.ai/artifact/3beQGzd1oHSga2LhPanAVi",
-      "version": "1796795171-b460",
-      "copiedAt": "2026-12-09T05:46:31Z"
+      "version": "1796842550-0582",
+      "copiedAt": "2026-12-09T18:56:17Z"
     }
   ]
 }

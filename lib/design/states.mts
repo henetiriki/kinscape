@@ -1511,12 +1511,13 @@ export const CARDS: Card[] = [
     design: [
       'Pin popup',
       'Pin popup, content',
+      'Pin popup, Place line',
       'Pin popup, phone',
       'Pin popup, loading and failed',
     ],
     group: 'Overlays',
-    handlers: ['onClose', 'onRetry'],
-    height: 420,
+    handlers: ['onClose', 'onRetry', 'place.onOpen'],
+    height: 460,
     name: 'PinPopup',
     pad: 0,
     states: [
@@ -1527,6 +1528,11 @@ export const CARDS: Card[] = [
         ...PIN_STATE,
         ...PIN_DETAILS,
         form: 'sheet',
+      }),
+      one('PinPopup · place', {
+        ...PIN_STATE,
+        ...PIN_DETAILS,
+        place: { name: 'Port Elizabeth', span: '1820–2021' },
       }),
     ],
   },

@@ -66,6 +66,7 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Search, phone, results                            | [map-phone-search.jpg](map-phone-search.jpg)                                 |
 | Search, phone, a place has no pins on the date    | [map-phone-search-place-no-pins.jpg](map-phone-search-place-no-pins.jpg)     |
 | Search results list, draft                        | [search-results-draft.jpg](search-results-draft.jpg)                         |
+| Place name row, draft                             | [place-name-row-draft.jpg](place-name-row-draft.jpg)                         |
 | Add a pin, click popup with the chain             | [pin-click-chain.jpg](pin-click-chain.jpg)                                   |
 | Add a pin, click popup, no boundary known         | [pin-click-no-boundary.jpg](pin-click-no-boundary.jpg)                       |
 | Map, phone, tap on empty map with the chain       | [pin-click-chain-phone.jpg](pin-click-chain-phone.jpg)                       |
@@ -73,6 +74,11 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Pin popup with the chain, a range of dates        | [pin-popup-chain-range.jpg](pin-popup-chain-range.jpg)                       |
 | Pin popup with the chain, loading                 | [pin-popup-chain-loading.jpg](pin-popup-chain-loading.jpg)                   |
 | Pin popup with the chain, phone sheet             | [pin-popup-chain-phone.jpg](pin-popup-chain-phone.jpg)                       |
+| Pin popup with the Place name                     | [pin-popup-place.jpg](pin-popup-place.jpg)                                   |
+| Pin popup with the Place name, 2022               | [pin-popup-place-2022.jpg](pin-popup-place-2022.jpg)                         |
+| Pin popup with the nearest Place name, 1790       | [pin-popup-place-1790.jpg](pin-popup-place-1790.jpg)                         |
+| Pin popup, Place with no name                     | [pin-popup-place-unnamed.jpg](pin-popup-place-unnamed.jpg)                   |
+| Pin popup with the Place name, phone sheet        | [pin-popup-place-phone.jpg](pin-popup-place-phone.jpg)                       |
 | Add a pin, toast after a save                     | [pin-saved-toast.jpg](pin-saved-toast.jpg)                                   |
 | Add a pin, empty panel                            | [pin-form-empty.jpg](pin-form-empty.jpg)                                     |
 | Add a pin, panel filled after a click             | [pin-form.jpg](pin-form.jpg)                                                 |
@@ -85,6 +91,17 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Edit a pin, point moved                           | [pin-edit-moved.jpg](pin-edit-moved.jpg)                                     |
 | Edit a pin, loading                               | [pin-edit-loading.jpg](pin-edit-loading.jpg)                                 |
 | Edit a pin, did not load                          | [pin-edit-load-failed.jpg](pin-edit-load-failed.jpg)                         |
+| Add a pin, Place name empty                       | [pin-form-place-empty.jpg](pin-form-place-empty.jpg)                         |
+| Add a pin, Place name with matches                | [pin-form-place-matches.jpg](pin-form-place-matches.jpg)                     |
+| Add a pin, new Place name                         | [pin-form-place-new.jpg](pin-form-place-new.jpg)                             |
+| Add a pin, Place picked                           | [pin-form-place-picked.jpg](pin-form-place-picked.jpg)                       |
+| Add a pin, Place fixed, with a name               | [pin-form-place-fixed.jpg](pin-form-place-fixed.jpg)                         |
+| Add a pin, Place fixed, with no name              | [pin-form-place-unnamed.jpg](pin-form-place-unnamed.jpg)                     |
+| Edit a pin, Place name                            | [pin-edit-place.jpg](pin-edit-place.jpg)                                     |
+| Place names dialog                                | [place-names.jpg](place-names.jpg)                                           |
+| Place names dialog, a Place with no name          | [place-names-empty.jpg](place-names-empty.jpg)                               |
+| Place names dialog, field errors                  | [place-names-errors.jpg](place-names-errors.jpg)                             |
+| Place names dialog, save failed                   | [place-names-save-failed.jpg](place-names-save-failed.jpg)                   |
 | People list                                       | [people-list.jpg](people-list.jpg)                                           |
 | People list, filter finds nothing                 | [people-list-no-match.jpg](people-list-no-match.jpg)                         |
 | People list, no people yet                        | [people-empty.jpg](people-empty.jpg)                                         |

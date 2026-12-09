@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KinScape — Place name row (draft)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/kinscape/components/bundle.css">
+<script src="ds/kinscape/components/bundle.js"></script>
+<script src="./board-helpers.js"></script>
+<link rel="stylesheet" href="ds/kinscape/tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@400;500&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-own="frame" style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--surface-2); font-family: var(--font-body); color: var(--ink)">
+  <div style="box-sizing: border-box; height: 100%; padding: var(--space-inset-2xl); display: flex; flex-direction: column; gap: var(--space-gap-m)">
+
+    <div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">
+      <x-import component-from-global-scope="KinScape.Text" variant="h1" as="h1">Place name row</x-import>
+      <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">A draft for M3.3.15 (EXP-04). The row of the “Place names” dialog holds a name, an optional From, an optional To and a remove button. No component draws it yet. M3.3.15 builds PlaceNameRow from this drawing.</x-import>
+    </div>
+
+    <div style="display: grid; grid-template-columns: calc(var(--layout-dialog-width) - 2 * var(--space-inset-l)) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
+      <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Default</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="body" as="div" children="{{defaultRow}}"></x-import>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">The parts</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">The row is a flex row with a 12px gap. The name is a TextField that takes the free width. From and To are FuzzyDateFields, each 180px wide, and each shows the reading of its text under the field. The remove button is an IconButton with the close icon. It is as tall as the inputs, and it lines up with them.</x-import>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: calc(var(--layout-dialog-width) - 2 * var(--space-inset-l)) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
+      <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Filled</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="body" as="div" children="{{filledRow}}"></x-import>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Accessible names</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">The fields are named “Name”, “From” and “To”. The remove button is named “Remove {name}”, as Chip names its remove button. A row with no name reads “Remove name”. The button takes the row away at once. Nothing changes until Save, and Cancel brings the row back.</x-import>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: calc(var(--layout-dialog-width) - 2 * var(--space-inset-l)) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
+      <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Error</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="body" as="div" children="{{errorRow}}"></x-import>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Errors</x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">Save checks each row. An empty name reads “Enter a name.” under the Name field. A To before its From reads “Enter a To date after the From date.” under the To field. Each field shows its message as the Text field does.</x-import>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const { mount, placeNameRow } = window.KinScapeBoard;
+
+    return {
+      defaultRow: mount(placeNameRow({ from: '', name: '', to: '' })),
+      errorRow: mount(placeNameRow({ from: '1850', name: '', nameError: 'Enter a name.', to: '1820', toError: 'Enter a To date after the From date.' })),
+      filledRow: mount(placeNameRow({ from: '1820', name: 'Port Elizabeth', to: '2021' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

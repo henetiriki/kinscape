@@ -23,7 +23,7 @@ input[aria-label="Search people and places"]::placeholder{color:#4A544C}
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" layers="{{layers}}" dock="{{dock}}"></x-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["fan","popup-chain","click-chain"],"default":"fan"},"$preview":{"width":392,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["fan","popup-chain","click-chain","popup-place"],"default":"fan"},"$preview":{"width":392,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     const React = window.React;
@@ -36,7 +36,7 @@ class Component extends DCLogic {
     const noop = () => {};
     const variant = this.props.variant ?? 'fan';
     // The chain looks show the map on 1 January 1950 (day 108842). The other looks keep 14 June 1901.
-    const chained = variant === 'popup-chain' || variant === 'click-chain';
+    const chained = variant === 'popup-chain' || variant === 'click-chain' || variant === 'popup-place';
     // Example Farm, in board pixels.
     const P = { x: 264, y: 310 };
 
@@ -57,7 +57,7 @@ class Component extends DCLogic {
       }, h(K.CountMarker, { count: 3 })));
 
     // A tap on empty map selects no Pin, so the click look draws no ring.
-    if (variant === 'popup-chain') {
+    if (variant === 'popup-chain' || variant === 'popup-place') {
       below += pin(P.x, P.y) + `<circle cx="${P.x}" cy="${P.y}" r="16" fill="none" stroke="#264F29" stroke-width="2.5"></circle><circle cx="${P.x}" cy="${P.y}" r="20.5" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"></circle>`;
     }
 
@@ -108,12 +108,14 @@ class Component extends DCLogic {
     // A Day counts days since 1652-01-01: 91109 is 1901-06-14 and 136894 is 2026-10-21.
     const dock = details => h(K.DateDock, { day: chained ? 108842 : 91109, lastDay: 136894, onChange: noop, onPlay: noop, sheet: { expanded: details !== undefined, onExpandedChange: noop }, details });
     // The Pin popup sits in the Map date sheet, under the slider. It has no "Add a pin here" and no "Edit" (NFR-05).
-    const popup = h(K.PinPopup, { address: 'Example Street, Bloemfontein', chain: h(K.ChainRows, { rows: [{ name: 'Orange Free State' }] }), event: 'birth', form: 'inline', name: 'Example Person', onClose: noop, onRetry: noop, reading: 'In 1950', recorded: '1950', state: 'loaded' });
+    // The Place line board (EXP-04) draws the sample of Example Farm at Port Elizabeth. The phone line is plain text: it has no action.
+    const placed = variant === 'popup-place';
+    const popup = h(K.PinPopup, { address: placed ? 'Example Street, Port Elizabeth' : 'Example Street, Bloemfontein', chain: h(K.ChainRows, { rows: [{ name: placed ? 'Cape of Good Hope' : 'Orange Free State' }] }), event: 'birth', form: 'inline', name: 'Example Person', onClose: noop, onRetry: noop, place: placed ? { name: 'Port Elizabeth' } : undefined, reading: 'In 1950', recorded: '1950', state: 'loaded' });
     // No component draws the sheet of a tap on empty map (D13), so the helper draws it from Text.
     const tap = mount(phoneTap('-26.204100, 28.047300', [{ name: 'Transvaal' }]));
 
     return {
-      dock: dock(variant === 'popup-chain' ? popup : variant === 'click-chain' ? tap : undefined),
+      dock: dock(variant === 'popup-chain' || placed ? popup : variant === 'click-chain' ? tap : undefined),
       layers: h(K.LayersButton),
       map: h(React.Fragment, null,
         drawn(svg),

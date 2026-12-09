@@ -1414,6 +1414,28 @@ test.describe('at 1440px', () => {
     }
   });
 
+  // EXP-04
+  test('the Pin popup Place line sits between the dates and the address, and its span is --ink-3', async ({
+    page,
+  }) => {
+    await open(page, 'PinPopup');
+
+    const popup = root(page, 'PinPopup · place');
+    const box = async (text: string) =>
+      (await popup.getByText(text, { exact: true }).boundingBox())!;
+    const dates = await box('FROM 1890 TO 1905');
+    const name = await popup
+      .getByRole('button', { name: 'Port Elizabeth' })
+      .boundingBox();
+    const address = await box('Address as recorded');
+
+    expect(name!.y).toBeGreaterThan(dates.y);
+    expect(name!.y).toBeLessThan(address.y);
+    expect(await style(popup.getByText('1820–2021'), 'color')).toBe(
+      await computed(page, 'div', 'color', 'var(--ink-3)')
+    );
+  });
+
   // MAP-05, NFR-05
   test('each swatch of the legend has the value of its map token', async ({
     page,

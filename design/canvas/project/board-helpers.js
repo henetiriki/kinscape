@@ -85,6 +85,23 @@
     'no-match': () => listBox([listLine('No people or places match', 'status')])
   };
 
+  // The name row of the "Place names" dialog (EXP-04), as markup for `mount`: a name, an optional From and To, and Remove.
+  // No component draws it. The Drafts board "Place name row" draws it, and M3.3.15 builds PlaceNameRow from that drawing.
+  // A row is { name, from, to } with an optional nameError and toError. Remove has the name "Remove {name}", as Chip names its remove button.
+  const placeNameRow = row => {
+    const field = (part, label, value, error) => `<x-import component-from-global-scope="KinScape.${part}" label="${label}" default-value="${value}"${error ? ` error="${error}"` : ''} auto-complete="off" spell-check="false"></x-import>`;
+    const remove = `<span style="flex: none; margin-top: calc(var(--space-inset-l) + var(--space-inset-2xs))"><x-import component-from-global-scope="KinScape.IconButton" label="Remove ${row.name || 'name'}"><x-import component-from-global-scope="KinScape.Icon" name="close" size="m"></x-import></x-import></span>`;
+
+    return `<div style="display: flex; align-items: flex-start; gap: var(--space-gap-s)"><div style="flex: 1; min-width: 0">${field('TextField', 'Name', row.name, row.nameError)}</div><div style="flex: none; width: var(--size-date-field)">${field('FuzzyDateField', 'From', row.from || '')}</div><div style="flex: none; width: var(--size-date-field)">${field('FuzzyDateField', 'To', row.to || '', row.toError)}</div>${remove}</div>`;
+  };
+  // The body of the dialog: the optional error Alert, the rows, "Add a name", then Save and Cancel. The panel (DialogPanel) holds it.
+  const placeNamesBody = (rows, failed) => {
+    const BUTTON = (kind, text) => `<x-import component-from-global-scope="KinScape.Button" variant="${kind}">${text}</x-import>`;
+    const alert = failed ? `<x-import component-from-global-scope="KinScape.Alert" tone="error" title="Couldn't save the names">Your names are still here. Try again.</x-import>` : '';
+
+    return `${alert}<div style="display: flex; flex-direction: column; gap: var(--space-gap-m)">${rows.map(placeNameRow).join('')}</div><div style="display: flex">${BUTTON('secondary', 'Add a name')}</div><div style="display: flex; gap: var(--space-gap-s)">${BUTTON('primary', 'Save')}${BUTTON('secondary', 'Cancel')}</div>`;
+  };
+
   // React marks the chosen option of a controlled select as a property, which the snapshot HTML loses. A control that takes only
   // `value` (FilterFields) therefore shows its first option. This wraps it and copies each chosen option to the `selected` attribute.
   const keepSelected = child => window.React.createElement('div', {
@@ -94,5 +111,5 @@
     style: { display: 'contents' }
   }, child);
 
-  window.KinScapeBoard = { chainRows, drawn, keepSelected, listBox, listHeading, listLine, mount, personRow, phoneTap, placeRow, searchPeople: SEARCH_PEOPLE, searchResults, text: TEXT, toastBox };
+  window.KinScapeBoard = { chainRows, drawn, keepSelected, listBox, listHeading, listLine, mount, personRow, phoneTap, placeNameRow, placeNamesBody, placeRow, searchPeople: SEARCH_PEOPLE, searchResults, text: TEXT, toastBox };
 })();

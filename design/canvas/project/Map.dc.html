@@ -67,17 +67,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["default","loading","empty-tree","empty-date","districts","offline","account","account-proposed","sources","date-invalid"],"default":"default"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["default","loading","empty-tree","empty-date","empty-date-filters","districts","offline","account","account-proposed","sources","date-invalid","search","search-other-name","search-no-match","search-no-pins","search-filters-hide","search-place-no-pins","search-off-map","search-place-filters-hide"],"default":"default"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
+    // The default filters are the Rossouw token and the Branch Person (D6). The empty-date-filters form has only Birth off (D4).
+    const only = !!(props && props.variant === 'empty-date-filters');
     this.state = {
       tab: 'layers',
       layers: { polities: true, districts: !!(props && props.variant === 'districts'), names: true, rivers: true, terrain: true, pins: true, halos: true },
-      events: { birth: true, baptism: true, residence: true, marriage: true, divorce: true, death: true, burial: true, land: true, occupation: true, other: true },
+      events: { birth: !only, baptism: true, residence: true, marriage: true, divorce: true, death: true, burial: true, land: true, occupation: true, other: true },
       person: '',
-      surnames: ['Rossouw'],
-      branch: '',
+      surnames: only ? [] : ['Rossouw'],
+      branch: only ? '' : 'descendants',
+      branchPerson: only ? '' : 'pieter',
       eventWindow: 5
     };
   }
@@ -89,7 +92,8 @@ class Component extends DCLogic {
     const dateInvalid = (this.props.variant ?? 'default') === 'date-invalid';
     const variant = this.props.variant ?? 'default';
     const loading = variant === 'loading';
-    const noPins = loading || variant === 'empty-tree' || variant === 'empty-date';
+    const emptyDate = variant === 'empty-date' || variant === 'empty-date-filters';
+    const noPins = loading || variant === 'empty-tree' || emptyDate;
     const show = (b) => (b ? 'inline' : 'none');
     const SOURCES_DIALOG = {"footnote":"The line under the date control is built from this list. A source isn't used until its licence has been checked.","subtitle":"Where every layer on the map comes from, and the licence it's used under.","title":"Sources and attributions","sources":[{"attribution":"Made with Natural Earth","author":"Tom Patterson, Nathaniel Vaughn Kelso and contributors","dateChecked":"2026-10-19","id":"natural-earth-land","layer":"Land","licence":"Public domain","licenceLink":"https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md","processing":"Natural Earth 10m v5.1.2. Clipped to southern Africa, simplified to 500 m, coordinates rounded to 4 decimals.","title":"Natural Earth 10m land"},{"attribution":"Made with Natural Earth","author":"Tom Patterson, Nathaniel Vaughn Kelso and contributors","dateChecked":"2026-10-19","id":"natural-earth-coastline","layer":"Coastline","licence":"Public domain","licenceLink":"https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md","processing":"Natural Earth 10m v5.1.2. Clipped to southern Africa, simplified to 500 m, coordinates rounded to 4 decimals.","title":"Natural Earth 10m coastline"},{"attribution":"Made with Natural Earth","author":"Tom Patterson, Nathaniel Vaughn Kelso and contributors","dateChecked":"2026-10-19","id":"natural-earth-rivers","layer":"Rivers","licence":"Public domain","licenceLink":"https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md","processing":"Natural Earth 10m v5.1.2, scalerank 7 and lower. Clipped to southern Africa, simplified to 500 m, coordinates rounded to 4 decimals.","title":"Natural Earth 10m rivers and lake centerlines"},{"attribution":"Made with Natural Earth","author":"Tom Patterson, Nathaniel Vaughn Kelso and contributors","dateChecked":"2026-10-19","id":"natural-earth-admin-1","layer":"Polities","licence":"Public domain","licenceLink":"https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md","processing":"Natural Earth 10m v5.1.2 admin-1. South Africa's provinces, Lesotho and eSwatini, each dissolved to one shape, clipped, simplified to 500 m together with the basemap, coordinates rounded to 4 decimals. Lesotho and eSwatini from 1910-05-31, low confidence until 1994-04-27 (unverified). Provinces from 2006-03-01 (Twelfth Amendment, Proclamation R. 8 of 2006, Government Gazette 28568), low confidence until 2009-04-03 (Sixteenth Amendment, Proclamation R. 20 of 2009, Government Gazette 32091). Merafong moved to Gauteng on 2009-04-03, so Gauteng and North West before that date are hdx-cod-ab-zaf's.","title":"Natural Earth 10m admin-1 states and provinces"},{"attribution":"Made with Natural Earth","author":"Tom Patterson, Nathaniel Vaughn Kelso and contributors","dateChecked":"2026-10-25","id":"natural-earth-admin-1-v4","layer":"Polities","licence":"Public domain","licenceLink":"https://github.com/nvkelso/natural-earth-vector/blob/v4.1.0/LICENSE.md","processing":"Natural Earth 10m v4.1.0 admin-1 (2018-05-21). The Free State, dissolved to one shape, clipped to the v5.1.2 outline of South Africa, Lesotho and eSwatini erased, simplified to 500 m together with the basemap, coordinates rounded to 4 decimals. Its Vaal and Orange borders follow those rivers (B289). The Orange Free State from 1910-05-31 to 1994-04-27, low confidence. The Free State from 1994-04-27 to 2006-03-01, high confidence. The other provinces are afrith's (see afrith-provinces-1910 and afrith-provinces-1994).","title":"Natural Earth 10m admin-1 states and provinces, v4.1.0"},{"attribution":"afrith/historical-boundary-data (CC0-1.0)","author":"afrith","dateChecked":"2026-10-25","id":"afrith-provinces-1910","layer":"Polities","licence":"CC0-1.0","licenceLink":"https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/LICENSE","processing":"provinces-1910.geojson at commit fbdf94d (2022-04-23). The build dissolves Cape of Good Hope, Natal and Transvaal each to one shape. The Orange Free State is Natural Earth v4.1.0's (see natural-earth-admin-1-v4). The build extends each shape by 5 km at its unshared edges and erases Natural Earth's Free State, Lesotho and eSwatini. It clips them to Natural Earth land and to Natural Earth's v5.1.2 outline of South Africa plus afrith's Walvis Bay part. So the outer edge on the Limpopo, lower Orange and Marico follows Natural Earth's. It fills the gaps up to 300 km² between them and the Free State, Lesotho and eSwatini into the neighbouring shape. So the 1910 Lesotho and eSwatini differ slightly from today's. It simplifies them to 500 m together with the basemap and rounds coordinates to 4 decimals. Low confidence. The Transvaal from 1910-05-31 to 1994-04-27. Natal from 1910-05-31 to 1978-04-01. The Cape from 1910-05-31 to 1978-04-01, then without Mount Currie (see afrith-provinces-1994) to 1994-03-01, then also without Walvis Bay to 1994-04-27. The author doesn't recall the sources: Free State and northern Natal equal current provincial lines, Cape–Natal current municipal ones, Cape–Transvaal probably from Trig Survey maps. Homelands are not drawn. Its own Free State is not used: its Vaal and Orange borders are off the rivers.","title":"Historical provinces of South Africa, 1910"},{"attribution":"afrith/historical-boundary-data (CC0-1.0)","author":"afrith","dateChecked":"2026-12-05","id":"afrith-provinces-1994","layer":"Polities","licence":"CC0-1.0","licenceLink":"https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/LICENSE","processing":"provinces-1994.geojson at commit fbdf94d (2022-04-23). The eight provinces other than the Orange Free State, processed as afrith-provinces-1910 says, but clipped to Natural Earth's v5.1.2 outline of South Africa alone. The Free State is Natural Earth v4.1.0's (see natural-earth-admin-1-v4). Valid 1994-04-27 to 2006-03-01, high confidence. Also Natal from 1978-04-01 to 1994-04-27, low confidence: afrith's 1910 Natal plus Mount Currie. Mount Currie is this file's KwaZulu/Natal without afrith's 1910 Natal, cut to Natural Earth's v5.1.2 KwaZulu-Natal, with parts under 300 km² dropped. That line splits it from Matatiele, which stayed in the Cape. Mount Currie moved to Natal on 1978-04-01, when the Alteration of Provincial Boundaries Act 36 of 1978 (Government Gazette 5941) came into operation.","title":"Historical provinces of South Africa, 1994"},{"attribution":"OCHA ROSEA, MDB 2016 (CC BY-IGO)","author":"OCHA Regional Office for Southern and Eastern Africa (ROSEA)","dateChecked":"2026-12-05","id":"hdx-cod-ab-zaf","layer":"Polities","licence":"CC BY-IGO","licenceLink":"https://creativecommons.org/licenses/by/3.0/igo/","processing":"HDX COD-AB South Africa, admin level 3, from the shapefile resource 019208d9-75e0-4aa9-9cc8-ef45f6b8dd54 (updated 2026-01-26, pinned by its SHA-256). Full credit: OCHA ROSEA, from the South African Municipal Demarcation Board (MDB), 2016 shapefiles. The Merafong City outline only. Gauteng from 2006-03-01 to 2009-04-03 is Natural Earth v5.1.2's Gauteng without Merafong. North West for those dates is Natural Earth's North West plus the rest of Natural Earth's Gauteng. The parts of Gauteng under 300 km² go to North West: they are slivers where the two sources draw the border apart. Simplified to 500 m together with the basemap, coordinates rounded to 4 decimals. Low confidence: the 2016 outline of Merafong is taken to equal its 2006 outline.","title":"South Africa - Subnational Administrative Boundaries"},{"attribution":"Public Sans © The Public Sans Project Authors","author":"The Public Sans Project Authors","dateChecked":"2026-10-19","id":"public-sans","layer":"Polities","licence":"SIL Open Font Licence 1.1","licenceLink":"https://github.com/uswds/public-sans/blob/v2.001/OFL.txt","processing":"Version 2.001, SemiBold, converted to map glyphs (characters 0 to 511) with fontnik.","title":"Public Sans"},{"attribution":"MapLibre","author":"MapLibre contributors","dateChecked":"2026-10-19","id":"maplibre-gl","layer":"Map renderer","licence":"BSD-3-Clause","licenceLink":"https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt","title":"MapLibre GL JS"}]};
     const vals = {
@@ -98,7 +102,7 @@ class Component extends DCLogic {
       avatarExpanded: variant === 'account' ? true : undefined,
       accountMenu: { groups: [[{ icon: 'people', id: 'people', label: 'People', detail: 'Add and edit people' }], [{ icon: 'document', id: 'sources', label: 'Sources and attributions' }], [{ icon: 'signOut', id: 'sign-out', label: 'Sign out' }]] },
       v: {
-        popup: variant === 'default', emptyDate: variant === 'empty-date', emptyTree: variant === 'empty-tree',
+        popup: variant === 'default', emptyDate: emptyDate, emptyTree: variant === 'empty-tree',
         loading: loading, offline: variant === 'offline', account: variant === 'account', accountProposed: variant === 'account-proposed', sources: variant === 'sources'
       },
       sourcesDialog: SOURCES_DIALOG,
@@ -117,7 +121,7 @@ class Component extends DCLogic {
       groups: {
         boundaries: [row('polities', 'Polities', 'Colonies, republics, provinces, homelands'), row('districts', 'Districts', L.districts ? 'On this date: Cape Colony only' : 'Drostdy and magisterial districts')],
         basemap: [row('names', 'Place names', 'As they were on the map date'), row('rivers', 'Rivers', 'Many early borders follow them'), row('terrain', 'Terrain', 'Hillshade, no modern borders')],
-        pins: [row('pins', 'Pins', variant === 'empty-tree' ? 'None in your tree yet' : variant === 'empty-date' ? '0 of 214 shown on this date' : loading ? 'Loading…' : '8 of 214 shown on this date'), row('halos', 'Uncertainty halos', 'Larger when a date is less sure')]
+        pins: [row('pins', 'Pins', variant === 'empty-tree' ? 'None in your tree yet' : emptyDate ? '0 of 214 shown on this date' : loading ? 'Loading…' : '8 of 214 shown on this date'), row('halos', 'Uncertainty halos', 'Larger when a date is less sure')]
       },
     };
 
@@ -131,7 +135,7 @@ class Component extends DCLogic {
     // Boundaries draws its rows 48 tall; Basemap and Pins pass 'm' for 44.
     const layerRows = (items, size) => items.map(item => ({ checked: item.on, description: item.sub, id: item.id, label: item.label, onChange: item.toggle, size }));
     const h = React.createElement;
-    const { drawn, mount } = window.KinScapeBoard;
+    const { drawn, keepSelected, mount } = window.KinScapeBoard;
 
     const v = vals.v;
     const notice = v.emptyDate
@@ -152,6 +156,37 @@ class Component extends DCLogic {
       x: 863,
       y: 364
     }));
+
+    // The search forms (D13). The field holds the text, then the list hangs under the bar. After a pick the list is closed, the field
+    // keeps the picked name (D11) and an info toast says what the map shows. A Person's name reads "Given names Surname" (D15).
+    const NAME = 'Maria Rossouw';
+    const PLACE = 'Rietfontein';
+    const SEARCH = {
+      search: { list: 'results', text: 'Ross' },
+      'search-other-name': { list: 'other-name', text: 'Gqeb' },
+      'search-no-match': { list: 'no-match', text: 'Xyl' },
+      'search-no-pins': { message: NAME + ' has no pins yet.', text: NAME },
+      'search-filters-hide': { action: 'Clear filters', message: 'Your filters hide the pins of ' + NAME + '.', text: NAME },
+      'search-place-no-pins': { action: 'Jump to 1898', message: 'No pins at ' + PLACE + ' in 1901.', text: PLACE },
+      'search-off-map': { message: NAME + ' has no pins on the map.', text: NAME },
+      'search-place-filters-hide': { action: 'Clear filters', message: 'Your filters hide the pins at ' + PLACE + '.', text: PLACE }
+    };
+    const find = SEARCH[variant];
+    // The list hangs 4px under the bar, on its left edge.
+    const results = find && find.list ? h('div', { style: { position: 'absolute', left: 'var(--size-gutter)', top: 'calc(var(--layout-search-top) + var(--size-search) + var(--space-inset-2xs))', width: 'var(--layout-person-list)', zIndex: 'var(--z-popup)' } }, mount(window.KinScapeBoard.searchResults[find.list]())) : null;
+    // The toast sits where the toast after a Pin save sits: bottom centre of the free map area, above the dock.
+    const message = find && find.message ? h('div', { style: { position: 'absolute', left: 'var(--layout-dock-left)', right: 'var(--size-gutter)', bottom: 'calc(var(--layout-furniture-bottom) + var(--layout-dock-height) + var(--space-inset-m))', display: 'flex', justifyContent: 'center', zIndex: 'var(--z-furniture)' } },
+      h(K.Toast, { action: find.action, tone: 'info' }, find.message)) : null;
+    // The Filters badge counts the active fields of the state (D6).
+    const activeFields = (s.person ? 1 : 0) + (s.surnames.length ? 1 : 0) + (eventTypes.some(type => !s.events[type.value]) ? 1 : 0) + (s.branch && s.branchPerson ? 1 : 0);
+    // A `defaultValue` select keeps its chosen option in the snapshot; the key remounts it when the Branch changes.
+    const branchField = s.branch ? h(K.SelectField, {
+      defaultValue: s.branchPerson,
+      key: s.branch,
+      label: s.branch === 'ancestors' ? 'Ancestors of' : 'Descendants of',
+      onChange: event => this.setState({ branchPerson: event.target.value }),
+      options: [{ label: 'Choose a person', value: '' }, { label: 'Rossouw, Pieter (1850–1901)', value: 'pieter' }]
+    }) : null;
 
     return {
       account: h(K.Avatar, { expanded: vals.avatarExpanded, initial: 'R' }),
@@ -309,7 +344,7 @@ class Component extends DCLogic {
     <circle cx="670" cy="494" r="17" fill="none" stroke="#264F29" stroke-width="2.5" vector-effect="non-scaling-stroke"></circle>
     <circle cx="670" cy="494" r="22" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2" vector-effect="non-scaling-stroke"></circle>
     </g>
-  </svg>`), popup),
+  </svg>`), popup, results, message),
       overlay: notice,
       overlayAt: notice ? 'top' : undefined,
       // The values are the Panel samples of lib/design/samples.mts. The board holds the state, so a click changes the picture.
@@ -320,8 +355,8 @@ class Component extends DCLogic {
         label: 'Layers and filters',
         onSelect: tab => this.setState({ tab }),
         selected: s.tab,
-        tabs: [{ controls: 'map-panel-body', label: 'Layers', value: 'layers' }, { controls: 'map-panel-body', count: 1, label: 'Filters', value: 'filters' }]
-      }, ...(tabs.filtersOn ? [h(K.FilterFields, {
+        tabs: [{ controls: 'map-panel-body', label: 'Layers', value: 'layers' }, { controls: 'map-panel-body', count: activeFields, label: 'Filters', value: 'filters' }]
+      }, ...(tabs.filtersOn ? [keepSelected(h(K.FilterFields, {
         branch: s.branch,
         branches: [{ label: 'Everyone', value: '' }, { label: 'Ancestors of…', value: 'ancestors' }, { label: 'Descendants of…', value: 'descendants' }],
         events: eventTypes.filter(type => s.events[type.value]).map(type => type.value),
@@ -334,7 +369,7 @@ class Component extends DCLogic {
         person: s.person,
         surnameHelper: 'Matches spelling variants too (Rossouw, Rossau)',
         surnames: s.surnames
-      })] : [
+      })), branchField].filter(Boolean) : [
         h(K.LayerGroup, { heading: 'Boundaries', rows: layerRows(groups.boundaries) }),
         h(K.LayerGroup, { heading: 'Basemap', rows: layerRows(groups.basemap, 'm') }),
         h(K.LayerGroup, {
@@ -343,7 +378,7 @@ class Component extends DCLogic {
           rows: layerRows(groups.pins, 'm')
         })
       ])) : undefined,
-      search: vals.chrome ? h(K.SearchBar, { form: 'bar' }) : undefined,
+      search: vals.chrome ? h(K.SearchBar, { defaultValue: find ? find.text : undefined, form: 'bar', key: variant }) : undefined,
       sourcesDialog: vals.sourcesDialog,
       v,
       zoom: vals.chrome ? h(K.ZoomControls) : undefined

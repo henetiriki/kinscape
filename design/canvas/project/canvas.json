@@ -750,6 +750,31 @@
       "h": 844,
       "title": "Tap on empty map with the chain — phone sheet",
       "page": "map"
+    },
+    "Map-search.dc.html": {
+      "x": 0,
+      "y": 10200,
+      "w": 1440,
+      "h": 900,
+      "title": "Map — search, results for \"Ross\"",
+      "is_interactive": true,
+      "page": "map"
+    },
+    "Map-phone-search.dc.html": {
+      "x": 1520,
+      "y": 10200,
+      "w": 392,
+      "h": 844,
+      "title": "Map — phone, search results for \"Ross\"",
+      "page": "map"
+    },
+    "Search-results-draft.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1260,
+      "title": "Draft — search results list",
+      "page": "drafts"
     }
   },
   "order": [
@@ -825,7 +850,10 @@
     "Pin-popup-chain-range.dc.html",
     "Pin-popup-chain-loading.dc.html",
     "Pin-popup-chain-phone.dc.html",
-    "Pin-click-chain-phone.dc.html"
+    "Pin-click-chain-phone.dc.html",
+    "Map-search.dc.html",
+    "Map-phone-search.dc.html",
+    "Search-results-draft.dc.html"
   ],
   "notes": {
     "people-list-title": {

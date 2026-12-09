@@ -35,8 +35,10 @@ case "$script" in
 esac
 
 # Every step below needs the daemon, and the error of `docker run` without it is hard to read.
-if ! docker info >/dev/null 2>&1; then
-  echo 'Docker is not running. Start Docker Desktop, then run this again.' >&2
+if ! docker_error="$(docker info 2>&1 >/dev/null)"; then
+  echo 'Docker did not answer. It said:' >&2
+  echo "$docker_error" >&2
+  echo 'Start Docker Desktop, or run this in a shell that can reach the Docker socket. A Claude session sandbox cannot.' >&2
   exit 1
 fi
 

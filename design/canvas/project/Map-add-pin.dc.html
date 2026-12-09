@@ -62,6 +62,8 @@ class Component extends DCLogic {
     const FILLED = { address: 'Farm Example, district Example', coordinates: '-28.742600, 25.311800', date: 'FROM 1890 TO 1905', event: 'residence', notes: 'Lived here with the Example family.', person: 'Maria Magdalena du Toit', precision: 'farm', sources: 'Example parish register, 1890.' };
     const EMPTY = { address: '', coordinates: '', date: '', event: '', notes: '', person: '', precision: 'approximate', sources: '' };
     const SAVED = Object.assign({}, FILLED, { coordinates: '-29.120000, 26.210000' });
+    // The form after "Add a pin here" or a pick: the point and precision are the Place's own.
+    const AT_PLACE = Object.assign({}, EMPTY, { coordinates: '-29.120000, 26.210000', precision: 'farm' });
     const values = {
       edit: SAVED,
       'edit-load-failed': EMPTY,
@@ -70,20 +72,20 @@ class Component extends DCLogic {
       form: FILLED,
       'form-empty': EMPTY,
       'form-errors': EMPTY,
-      'form-existing-place': Object.assign({}, EMPTY, { coordinates: '-29.120000, 26.210000', precision: 'farm' }),
+      'form-existing-place': AT_PLACE,
       'form-no-people': EMPTY,
       'form-save-failed': FILLED,
       'form-saving': FILLED,
       'edit-place': SAVED,
       'place-new': Object.assign({}, EMPTY, { coordinates: '-28.742600, 25.311800' }),
-      'place-picked': Object.assign({}, EMPTY, { coordinates: '-29.120000, 26.210000', precision: 'farm' }),
-      'place-fixed': Object.assign({}, EMPTY, { coordinates: '-29.120000, 26.210000', precision: 'farm' }),
-      'place-unnamed': Object.assign({}, EMPTY, { coordinates: '-29.120000, 26.210000', precision: 'farm' })
+      'place-picked': AT_PLACE,
+      'place-fixed': AT_PLACE,
+      'place-unnamed': AT_PLACE
     }[variant] || EMPTY;
     const editing = variant.startsWith('edit');
     const errors = variant === 'form-errors';
     // The point is the Place's own after "Add a pin here" on a Pin, and after a pick in the Place name field. An edit leaves the coordinates free (D10), and its precision is fixed until the point moves.
-    const coordinatesFixed = variant === 'form-existing-place' || variant === 'place-picked' || variant === 'place-fixed' || variant === 'place-unnamed';
+    const coordinatesFixed = values === AT_PLACE;
     const fixedPlace = coordinatesFixed || variant === 'edit' || variant === 'edit-place';
     const saving = variant === 'form-saving';
 
@@ -177,7 +179,7 @@ class Component extends DCLogic {
     let below = others;
     let above = null;
     const newPoint = variant === 'form' || variant === 'form-saving' || variant === 'form-save-failed' || variant === 'edit-moved' || variant === 'place-new';
-    const onPin = variant === 'form-existing-place' || variant === 'edit' || variant === 'edit-loading' || variant === 'edit-load-failed' || variant === 'edit-place' || variant === 'place-picked' || variant === 'place-fixed' || variant === 'place-unnamed';
+    const onPin = coordinatesFixed || (editing && variant !== 'edit-moved');
 
     if (clickLook) {
       above = clickPopup;

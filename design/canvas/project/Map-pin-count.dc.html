@@ -89,7 +89,7 @@ class Component extends DCLogic {
         ? { address: 'Example Street, Johannesburg', event: 'residence', reading: 'From 1990 to 2000', recorded: 'FROM 1990 TO 2000' }
         : { address: 'Example Street, Bloemfontein', event: 'birth', reading: 'In 1950', recorded: '1950' }
       : { address: 'Farm Example, district Example', event: 'residence', reading: 'From 1890 to 1905', recorded: 'FROM 1890 TO 1905' };
-    // The chain rows are the Polity of data/polities.json at Port Elizabeth on the Map date. Before 1820 no boundary is known there.
+    // The chain rows are the Polity of data/polities.json at Port Elizabeth on the Map date. `data/polities.json` has no boundary there before 1820.
     const PLACE_CHAIN = { 'popup-place-1790': [], 'popup-place-2022': [{ name: 'Eastern Cape' }] };
     const chain = hasPlace || dialog ? h(K.ChainRows, { rows: PLACE_CHAIN[variant] ?? [{ name: 'Cape of Good Hope' }] })
       : !chained ? undefined

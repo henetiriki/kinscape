@@ -87,7 +87,7 @@
 
   // The name row of the "Place names" dialog (EXP-04), as markup for `mount`: a name, an optional From and To, and Remove.
   // No component draws it. The Drafts board "Place name row" draws it, and M3.3.15 builds PlaceNameRow from that drawing.
-  // A row is { name, from, to } with an optional nameError and toError. Remove is named "Remove {name}", as Chip names its remove button.
+  // A row is { name, from, to } with an optional nameError and toError. Remove has the name "Remove {name}", as Chip names its remove button.
   const placeNameRow = row => {
     const field = (part, label, value, error) => `<x-import component-from-global-scope="KinScape.${part}" label="${label}" default-value="${value}"${error ? ` error="${error}"` : ''} auto-complete="off" spell-check="false"></x-import>`;
     const remove = `<span style="flex: none; margin-top: calc(var(--space-inset-l) + var(--space-inset-2xs))"><x-import component-from-global-scope="KinScape.IconButton" label="Remove ${row.name || 'name'}"><x-import component-from-global-scope="KinScape.Icon" name="close" size="m"></x-import></x-import></span>`;

@@ -1521,17 +1521,17 @@ export const CARDS: Card[] = [
     pad: 0,
     states: [
       one('PinPopup · loaded', { ...PIN_STATE, ...PIN_DETAILS }),
-      one('PinPopup · place', {
-        ...PIN_STATE,
-        ...PIN_DETAILS,
-        place: { name: 'Port Elizabeth', span: '1820–2021' },
-      }),
       one('PinPopup · loading', { ...PIN_STATE, state: 'loading' }),
       one('PinPopup · failed', { ...PIN_STATE, state: 'failed' }),
       one('PinPopup · sheet', {
         ...PIN_STATE,
         ...PIN_DETAILS,
         form: 'sheet',
+      }),
+      one('PinPopup · place', {
+        ...PIN_STATE,
+        ...PIN_DETAILS,
+        place: { name: 'Port Elizabeth', span: '1820–2021' },
       }),
     ],
   },

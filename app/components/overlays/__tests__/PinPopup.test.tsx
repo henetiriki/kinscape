@@ -396,7 +396,7 @@ it('shows the Place line of a placed popup', () => {
     />
   );
 
-  screen.getByText('Port Elizabeth');
+  expect(screen.getByText('Port Elizabeth').textContent).toBe('Port Elizabeth');
 });
 
 // NFR-05

@@ -238,10 +238,27 @@ const Docked = ({
     </section>
   );
 
-/** The popup of a Pin (PIN-02): the Person, the event type, both date lines and the address. */
-export const PinPopup = ({
+const Details = ({
   address,
   chain,
+  place,
+  reading,
+  recorded,
+  state,
+}: Pick<
+  PinPopupArgs,
+  'address' | 'chain' | 'place' | 'reading' | 'recorded' | 'state'
+>) => (
+  <>
+    <Dates reading={reading} recorded={recorded} />
+    {state === 'loaded' && <PlaceLine place={place} />}
+    <Body address={address} state={state} />
+    {state !== 'failed' && chain}
+  </>
+);
+
+/** The popup of a Pin (PIN-02): the Person, the event type, both date lines and the address. */
+export const PinPopup = ({
   event,
   form = 'floating',
   name,
@@ -249,10 +266,8 @@ export const PinPopup = ({
   onClose,
   onEdit,
   onRetry,
-  place,
-  reading,
-  recorded,
   state,
+  ...content
 }: PinPopupArgs) => {
   const loaded = state === 'loaded';
   const loading = state === 'loading';
@@ -266,14 +281,7 @@ export const PinPopup = ({
       onClose={onClose}
     />
   );
-  const details = (
-    <>
-      <Dates reading={reading} recorded={recorded} />
-      {loaded && <PlaceLine place={place} />}
-      <Body address={address} state={state} />
-      {state !== 'failed' && chain}
-    </>
-  );
+  const details = <Details {...content} state={state} />;
   const floating = form === 'floating';
   const actions = (
     <Actions

@@ -1324,6 +1324,7 @@ export const CASES: [string, ReactElement][] = [
     <PinPopup
       address='Farm Example, district Example'
       event='residence'
+      form='floating'
       key='pin-popup-place'
       name='Example Person'
       place={{ name: 'Port Elizabeth', onOpen: noop, span: '1820–2021' }}

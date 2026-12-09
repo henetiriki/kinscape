@@ -1432,7 +1432,7 @@ test.describe('at 1440px', () => {
     expect(name!.y).toBeGreaterThan(dates.y);
     expect(name!.y).toBeLessThan(address.y);
     expect(await style(popup.getByText('1820–2021'), 'color')).toBe(
-      await computed(page, 'span', 'color', 'var(--ink-3)')
+      await computed(page, 'div', 'color', 'var(--ink-3)')
     );
   });
 

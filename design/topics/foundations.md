@@ -74,16 +74,16 @@ The `$description` of each `radius` and `shadow` token says where it goes.
 
 `design/kinscape.tokens.json` holds the durations. Each token is a `motion` token.
 
-| Token           | Use                                                       |
-| --------------- | --------------------------------------------------------- |
-| `press`         | Hover, press: colour and border only                      |
-| `popup`         | Popups, menus: fade and 4px rise                          |
-| `sheet`         | Phone sheet: slides; follows the finger while dragged     |
-| `read`          | A wait, not a step: Toast and date notice leave after 4 s |
-| `easing`        | The curve of each motion: write it after the duration     |
-| `press-offset`  | Button press: 1px down                                    |
-| `rise-offset`   | Toast: starts 4px low and rises                           |
-| `autofill-hold` | Field autofill: holds the field colour. Not a UI motion   |
+| Token           | Use                                                                     |
+| --------------- | ----------------------------------------------------------------------- |
+| `press`         | Hover, press: colour and border only                                    |
+| `popup`         | Popups, menus: fade and 4px rise                                        |
+| `sheet`         | Phone sheet: slides; follows the finger while dragged                   |
+| `read`          | A wait, not a step: a success Toast and the date notice leave after 4 s |
+| `easing`        | The curve of each motion: write it after the duration                   |
+| `press-offset`  | Button press: 1px down                                                  |
+| `rise-offset`   | Toast: starts 4px low and rises                                         |
+| `autofill-hold` | Field autofill: holds the field colour. Not a UI motion                 |
 
 A map date change redraws at once. Do not animate it. Do not show a loader (NFR-01).
 

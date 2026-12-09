@@ -8,7 +8,7 @@
   gap: var(--space-gap-s);
   height: var(--size-control-l);
   line-height: var(--type-body-line);
-  padding: 0 var(--space-inset-2xs) 0 var(--space-inset-m);
+  padding: 0 var(--space-inset-xs) 0 var(--space-inset-m);
 }
 
 .shape > svg {
@@ -47,13 +47,18 @@
   border: var(--border-hairline) solid var(--line);
 }
 
-/* A success toast has no button, so it keeps the left padding on both sides. */
-.success {
+/* A success or info toast with no button keeps the left padding on both sides. With a button, the right padding of the shape applies. */
+.success:not(:has(.action)),
+.info:not(:has(.action)) {
   padding-right: var(--space-inset-m);
 }
 
 .success > svg {
   color: var(--success-border);
+}
+
+.info > svg {
+  color: var(--info-border);
 }
 
 .error {
@@ -71,7 +76,6 @@
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-floating);
   color: var(--white);
-  padding-right: var(--space-inset-xs);
 }
 
 .bannerAction {

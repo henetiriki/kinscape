@@ -1230,10 +1230,10 @@ export const CARDS: Card[] = [
     design: ['Toast'],
     group: 'Feedback',
     handlers: ['onDismiss'],
-    height: 140,
+    height: 200,
     name: 'Toast',
     pad: 0,
-    states: ['error', 'success'].map(tone =>
+    states: ['error', 'info', 'success'].map(tone =>
       one(`Toast · ${tone}`, { action: 'Undo', tone }, 'Done.')
     ),
   },

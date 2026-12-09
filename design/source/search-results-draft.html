@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>KinScape — Search results (draft)</title>
+    <link rel="stylesheet" href="fonts.css" />
+
+    <style>
+      body{margin:0}
+    </style>
+  </head>
+  <body>
+    <div
+      data-own="frame"
+      style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: #f4f5f0; font-family: 'Public Sans', system-ui, sans-serif; color: #18211b">
+      <div
+        style="box-sizing: border-box; height: 100%; padding: 2rem; display: flex; flex-direction: column; gap: 1rem">
+        <div style="display: flex; flex-direction: column; gap: 0.25rem">
+          <h1
+            class="_h1_v504w_12"
+            style='font-family: "Bricolage Grotesque", sans-serif; font-size: 39px; font-weight: 700; letter-spacing: -0.78px; line-height: 48px; margin: 0px;'>
+            Search results list
+          </h1>
+          <p
+            class="_small_v504w_66"
+            style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+            A draft for M3.3.8 (EXP-04). The list hangs under the search bar on
+            the map. A Person row is a PickerRow. The other parts have no
+            component yet.
+          </p>
+        </div>
+
+        <div
+          style="display: grid; grid-template-columns: 512px minmax(0, 1fr); gap: 1.5rem; align-items: start">
+          <div style="display: flex; flex-direction: column; gap: 0.75rem">
+            <div
+              class="_body_v504w_48"
+              style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+              <div
+                role="listbox"
+                aria-label="Search results"
+                style="box-sizing: border-box; width: 100%; padding: 0.25rem 0; background: #ffffff; border-radius: 12px; box-shadow: 0 1px 4px rgb(24 33 27 / 0.1), 0 11px 32px rgb(24 33 27 / 0.2); display: flex; flex-direction: column;">
+                <h3
+                  style="margin: 0px; padding: 0.5rem 1.5rem 0.25rem; font-size: 0.6875rem; line-height: 1rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #4a544c;">
+                  People
+                </h3>
+                <button
+                  class="_row_venu8_2 _ring_17j5c_3"
+                  data-state="hover"
+                  type="button"
+                  style='box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; font: 400 16px / 24px "Public Sans", system-ui, sans-serif; align-items: center; gap: 16px; grid-template-columns: 232px 216px; min-height: 52px; padding: 8px 24px; text-align: start; background: rgb(244, 245, 240); border: 0px rgb(24, 33, 27); width: 512px; display: grid; position: relative;'>
+                  <span
+                    class="_name_venu8_36"
+                    style="flex-direction: column; min-width: 0px; display: flex;">
+                    <span
+                      class="_title_v504w_39"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                      Botha, Hester
+                    </span>
+                    <span
+                      class="_small_v504w_66"
+                      style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      née Rossouw
+                    </span>
+                  </span>
+                  <span
+                    class="_date_18qaa_2"
+                    style="flex-direction: column; display: flex;">
+                    <span
+                      class="_hidden_18qaa_8"
+                      style="height: 1px; white-space: nowrap; width: 1px; border: 0px rgb(24, 33, 27); padding: 0px; position: absolute; overflow: hidden;">
+                      Born 1862, died 1931
+                    </span>
+                    <span
+                      class="_monoCaption_v504w_106"
+                      aria-hidden="true"
+                      style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      1862 – 1931
+                    </span>
+                  </span>
+                </button>
+                <button
+                  class="_row_venu8_2 _ring_17j5c_3"
+                  type="button"
+                  style='box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; font: 400 16px / 24px "Public Sans", system-ui, sans-serif; align-items: center; gap: 16px; grid-template-columns: 232px 216px; min-height: 52px; padding: 8px 24px; text-align: start; background: 0px 0px; border: 0px rgb(24, 33, 27); width: 512px; display: grid; position: relative;'>
+                  <span
+                    class="_name_venu8_36"
+                    style="flex-direction: column; min-width: 0px; display: flex;">
+                    <span
+                      class="_title_v504w_39"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                      Rossau, Johannes
+                    </span>
+                    <span
+                      class="_small_v504w_66"
+                      style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      Matches the spelling “Rossouw”
+                    </span>
+                  </span>
+                  <span
+                    class="_date_18qaa_2"
+                    style="flex-direction: column; display: flex;">
+                    <span
+                      class="_hidden_18qaa_8"
+                      style="height: 1px; white-space: nowrap; width: 1px; border: 0px rgb(24, 33, 27); padding: 0px; position: absolute; overflow: hidden;">
+                      Born 1838, died 1899
+                    </span>
+                    <span
+                      class="_monoCaption_v504w_106"
+                      aria-hidden="true"
+                      style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      1838 – 1899
+                    </span>
+                  </span>
+                </button>
+                <button
+                  class="_row_venu8_2 _ring_17j5c_3"
+                  type="button"
+                  style='box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; font: 400 16px / 24px "Public Sans", system-ui, sans-serif; align-items: center; gap: 16px; grid-template-columns: 232px 216px; min-height: 52px; padding: 8px 24px; text-align: start; background: 0px 0px; border: 0px rgb(24, 33, 27); width: 512px; display: grid; position: relative;'>
+                  <span
+                    class="_name_venu8_36"
+                    style="flex-direction: column; min-width: 0px; display: flex;">
+                    <span
+                      class="_title_v504w_39"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                      Rossouw, Maria
+                    </span>
+                  </span>
+                  <span
+                    class="_date_18qaa_2"
+                    style="flex-direction: column; display: flex;">
+                    <span
+                      class="_hidden_18qaa_8"
+                      style="height: 1px; white-space: nowrap; width: 1px; border: 0px rgb(24, 33, 27); padding: 0px; position: absolute; overflow: hidden;">
+                      Born 1871, died 1944
+                    </span>
+                    <span
+                      class="_monoCaption_v504w_106"
+                      aria-hidden="true"
+                      style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      1871 – 1944
+                    </span>
+                  </span>
+                </button>
+                <button
+                  class="_row_venu8_2 _ring_17j5c_3"
+                  type="button"
+                  style='box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; font: 400 16px / 24px "Public Sans", system-ui, sans-serif; align-items: center; gap: 16px; grid-template-columns: 232px 216px; min-height: 52px; padding: 8px 24px; text-align: start; background: 0px 0px; border: 0px rgb(24, 33, 27); width: 512px; display: grid; position: relative;'>
+                  <span
+                    class="_name_venu8_36"
+                    style="flex-direction: column; min-width: 0px; display: flex;">
+                    <span
+                      class="_title_v504w_39"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                      Rossouw, Pieter
+                    </span>
+                  </span>
+                  <span
+                    class="_date_18qaa_2"
+                    style="flex-direction: column; display: flex;">
+                    <span
+                      class="_hidden_18qaa_8"
+                      style="height: 1px; white-space: nowrap; width: 1px; border: 0px rgb(24, 33, 27); padding: 0px; position: absolute; overflow: hidden;">
+                      Born 1850, died 1901
+                    </span>
+                    <span
+                      class="_monoCaption_v504w_106"
+                      aria-hidden="true"
+                      style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      1850 – 1901
+                    </span>
+                  </span>
+                </button>
+                <button
+                  class="_row_venu8_2 _ring_17j5c_3"
+                  type="button"
+                  style='box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; font: 400 16px / 24px "Public Sans", system-ui, sans-serif; align-items: center; gap: 16px; grid-template-columns: 232px 216px; min-height: 52px; padding: 8px 24px; text-align: start; background: 0px 0px; border: 0px rgb(24, 33, 27); width: 512px; display: grid; position: relative;'>
+                  <span
+                    class="_name_venu8_36"
+                    style="flex-direction: column; min-width: 0px; display: flex;">
+                    <span
+                      class="_title_v504w_39"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                      Rossouw, Sarel
+                    </span>
+                  </span>
+                  <span
+                    class="_date_18qaa_2"
+                    style="flex-direction: column; display: flex;">
+                    <span
+                      class="_hidden_18qaa_8"
+                      style="height: 1px; white-space: nowrap; width: 1px; border: 0px rgb(24, 33, 27); padding: 0px; position: absolute; overflow: hidden;">
+                      Born 1879, died 1948
+                    </span>
+                    <span
+                      class="_monoCaption_v504w_106"
+                      aria-hidden="true"
+                      style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      1879 – 1948
+                    </span>
+                  </span>
+                </button>
+                <p
+                  role="status"
+                  style="margin: 0px; padding: 0.5rem 1.5rem; color: #4a544c; font-size: 0.8125rem; line-height: 1.25rem;">
+                  3 more: type more letters
+                </p>
+                <h3
+                  style="margin: 0px; padding: 0.5rem 1.5rem 0.25rem; font-size: 0.6875rem; line-height: 1rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #4a544c;">
+                  Places
+                </h3>
+                <div
+                  role="option"
+                  style="display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: 52px; padding: 0.5rem 1.5rem; background: none;">
+                  <span
+                    style="display: flex; align-items: baseline; gap: 0.5rem;">
+                    <span
+                      class="_title_v504w_39"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                      Rossfontein
+                    </span>
+                  </span>
+                  <span
+                    class="_small_v504w_66"
+                    style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    Farm · Cape Colony
+                  </span>
+                </div>
+                <div
+                  role="option"
+                  style="display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: 52px; padding: 0.5rem 1.5rem; background: none;">
+                  <span
+                    style="display: flex; align-items: baseline; gap: 0.5rem;">
+                    <span
+                      class="_title_v504w_39"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                      Rosskop
+                    </span>
+                  </span>
+                  <span
+                    class="_small_v504w_66"
+                    style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    Hill · Natal
+                  </span>
+                </div>
+              </div>
+            </div>
+            <p
+              class="_small_v504w_66"
+              style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+              A listbox named “Search results”: 512 wide, white, with the panel
+              radius and the floating shadow. It hangs 4px under the bar, on the
+              bar's left edge, and covers the map. On a phone it takes the width
+              inside the gutters, under the pill. The focus stays in the search
+              field. Down and Up move the active row, Enter picks it, Esc closes
+              the list.
+            </p>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 1rem">
+            <div
+              style="display: grid; grid-template-columns: 512px minmax(0, 1fr); gap: 1.5rem; align-items: start">
+              <div
+                class="_body_v504w_48"
+                style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                <div
+                  role="listbox"
+                  aria-label="Person rows"
+                  style="box-sizing: border-box; width: 100%; padding: 0.25rem 0; background: #ffffff; border-radius: 12px; box-shadow: 0 1px 4px rgb(24 33 27 / 0.1), 0 11px 32px rgb(24 33 27 / 0.2); display: flex; flex-direction: column;">
+                  <h3
+                    style="margin: 0px; padding: 0.5rem 1.5rem 0.25rem; font-size: 0.6875rem; line-height: 1rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #4a544c;">
+                    People
+                  </h3>
+                  <button
+                    class="_row_venu8_2 _ring_17j5c_3"
+                    type="button"
+                    style='box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; font: 400 16px / 24px "Public Sans", system-ui, sans-serif; align-items: center; gap: 16px; grid-template-columns: 232px 216px; min-height: 52px; padding: 8px 24px; text-align: start; background: 0px 0px; border: 0px rgb(24, 33, 27); width: 512px; display: grid; position: relative;'>
+                    <span
+                      class="_name_venu8_36"
+                      style="flex-direction: column; min-width: 0px; display: flex;">
+                      <span
+                        class="_title_v504w_39"
+                        style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                        Rossouw, Maria
+                      </span>
+                    </span>
+                    <span
+                      class="_date_18qaa_2"
+                      style="flex-direction: column; display: flex;">
+                      <span
+                        class="_hidden_18qaa_8"
+                        style="height: 1px; white-space: nowrap; width: 1px; border: 0px rgb(24, 33, 27); padding: 0px; position: absolute; overflow: hidden;">
+                        Born 1871, died 1944
+                      </span>
+                      <span
+                        class="_monoCaption_v504w_106"
+                        aria-hidden="true"
+                        style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                        1871 – 1944
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    class="_row_venu8_2 _ring_17j5c_3"
+                    type="button"
+                    style='box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; font: 400 16px / 24px "Public Sans", system-ui, sans-serif; align-items: center; gap: 16px; grid-template-columns: 232px 216px; min-height: 52px; padding: 8px 24px; text-align: start; background: 0px 0px; border: 0px rgb(24, 33, 27); width: 512px; display: grid; position: relative;'>
+                    <span
+                      class="_name_venu8_36"
+                      style="flex-direction: column; min-width: 0px; display: flex;">
+                      <span
+                        class="_title_v504w_39"
+                        style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                        Botha, Hester
+                      </span>
+                      <span
+                        class="_small_v504w_66"
+                        style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                        née Rossouw
+                      </span>
+                    </span>
+                    <span
+                      class="_date_18qaa_2"
+                      style="flex-direction: column; display: flex;">
+                      <span
+                        class="_hidden_18qaa_8"
+                        style="height: 1px; white-space: nowrap; width: 1px; border: 0px rgb(24, 33, 27); padding: 0px; position: absolute; overflow: hidden;">
+                        Born 1862, died 1931
+                      </span>
+                      <span
+                        class="_monoCaption_v504w_106"
+                        aria-hidden="true"
+                        style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                        1862 – 1931
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    class="_row_venu8_2 _ring_17j5c_3"
+                    type="button"
+                    style='box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; font: 400 16px / 24px "Public Sans", system-ui, sans-serif; align-items: center; gap: 16px; grid-template-columns: 232px 216px; min-height: 52px; padding: 8px 24px; text-align: start; background: 0px 0px; border: 0px rgb(24, 33, 27); width: 512px; display: grid; position: relative;'>
+                    <span
+                      class="_name_venu8_36"
+                      style="flex-direction: column; min-width: 0px; display: flex;">
+                      <span
+                        class="_title_v504w_39"
+                        style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                        Rossau, Johannes
+                      </span>
+                      <span
+                        class="_small_v504w_66"
+                        style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                        Matches the spelling “Rossouw”
+                      </span>
+                    </span>
+                    <span
+                      class="_date_18qaa_2"
+                      style="flex-direction: column; display: flex;">
+                      <span
+                        class="_hidden_18qaa_8"
+                        style="height: 1px; white-space: nowrap; width: 1px; border: 0px rgb(24, 33, 27); padding: 0px; position: absolute; overflow: hidden;">
+                        Born 1838, died 1899
+                      </span>
+                      <span
+                        class="_monoCaption_v504w_106"
+                        aria-hidden="true"
+                        style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                        1838 – 1899
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    class="_row_venu8_2 _ring_17j5c_3"
+                    data-state="hover"
+                    type="button"
+                    style='box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; font: 400 16px / 24px "Public Sans", system-ui, sans-serif; align-items: center; gap: 16px; grid-template-columns: 232px 216px; min-height: 52px; padding: 8px 24px; text-align: start; background: rgb(244, 245, 240); border: 0px rgb(24, 33, 27); width: 512px; display: grid; position: relative;'>
+                    <span
+                      class="_name_venu8_36"
+                      style="flex-direction: column; min-width: 0px; display: flex;">
+                      <span
+                        class="_title_v504w_39"
+                        style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                        Rossouw, Pieter
+                      </span>
+                    </span>
+                    <span
+                      class="_date_18qaa_2"
+                      style="flex-direction: column; display: flex;">
+                      <span
+                        class="_hidden_18qaa_8"
+                        style="height: 1px; white-space: nowrap; width: 1px; border: 0px rgb(24, 33, 27); padding: 0px; position: absolute; overflow: hidden;">
+                        Born 1850, died 1901
+                      </span>
+                      <span
+                        class="_monoCaption_v504w_106"
+                        aria-hidden="true"
+                        style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                        1850 – 1901
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 0.5rem">
+                <span
+                  class="_overline_v504w_76"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                  Group heading, Person row, active row
+                </span>
+                <p
+                  class="_small_v504w_66"
+                  style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                  The group heading is an h3 in the overline style, in --ink-3,
+                  with the row padding at the sides, 8 above and 4 below. The
+                  groups are People, then Places. The list leaves out a group
+                  with no match. A Person row is a PickerRow: “Surname, Given
+                  names”, the line of dates, and the note “née {maiden name}” or
+                  “Matches the spelling “{variant}””. The active row has the
+                  hover tint. People show at most 5 rows, sorted by name. A pick
+                  fills the field with “Given names Surname”.
+                </p>
+              </div>
+            </div>
+
+            <div
+              style="display: grid; grid-template-columns: 512px minmax(0, 1fr); gap: 1.5rem; align-items: start">
+              <div
+                class="_body_v504w_48"
+                style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                <div
+                  role="listbox"
+                  aria-label="Place rows"
+                  style="box-sizing: border-box; width: 100%; padding: 0.25rem 0; background: #ffffff; border-radius: 12px; box-shadow: 0 1px 4px rgb(24 33 27 / 0.1), 0 11px 32px rgb(24 33 27 / 0.2); display: flex; flex-direction: column;">
+                  <div
+                    role="option"
+                    style="display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: 52px; padding: 0.5rem 1.5rem; background: none;">
+                    <span
+                      style="display: flex; align-items: baseline; gap: 0.5rem;">
+                      <span
+                        class="_title_v504w_39"
+                        style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                        Rossfontein
+                      </span>
+                    </span>
+                    <span
+                      class="_small_v504w_66"
+                      style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      Farm · Cape Colony
+                    </span>
+                  </div>
+                  <div
+                    role="option"
+                    style="display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: 52px; padding: 0.5rem 1.5rem; background: #f4f5f0;">
+                    <span
+                      style="display: flex; align-items: baseline; gap: 0.5rem;">
+                      <span
+                        class="_title_v504w_39"
+                        style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                        Gqeberha
+                      </span>
+                      <span
+                        style="color: #4a544c; font-size: 0.8125rem; line-height: 1.25rem;">
+                        also Port Elizabeth
+                      </span>
+                    </span>
+                    <span
+                      class="_small_v504w_66"
+                      style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      Town or city · Cape Colony
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 0.5rem">
+                <span
+                  class="_overline_v504w_76"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                  Place row, other name
+                </span>
+                <p
+                  class="_small_v504w_66"
+                  style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                  The name in the title style, then a line with the precision
+                  and the innermost Polity on the map date. Places show at most
+                  2 rows. The row shows the name that matched. If that is not
+                  the name on the map date, “also {name on the date}” follows in
+                  --ink-3. The second row is the active row.
+                </p>
+              </div>
+            </div>
+
+            <div
+              style="display: grid; grid-template-columns: 512px minmax(0, 1fr); gap: 1.5rem; align-items: start">
+              <div
+                class="_body_v504w_48"
+                style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                <div
+                  role="listbox"
+                  aria-label="More line and no match line"
+                  style="box-sizing: border-box; width: 100%; padding: 0.25rem 0; background: #ffffff; border-radius: 12px; box-shadow: 0 1px 4px rgb(24 33 27 / 0.1), 0 11px 32px rgb(24 33 27 / 0.2); display: flex; flex-direction: column;">
+                  <p
+                    role="status"
+                    style="margin: 0px; padding: 0.5rem 1.5rem; color: #4a544c; font-size: 0.8125rem; line-height: 1.25rem;">
+                    3 more: type more letters
+                  </p>
+                  <p
+                    role="status"
+                    style="margin: 0px; padding: 0.5rem 1.5rem; color: #4a544c; font-size: 0.8125rem; line-height: 1.25rem;">
+                    No people or places match
+                  </p>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 0.5rem">
+                <span
+                  class="_overline_v504w_76"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                  The “more” line, the “no match” line
+                </span>
+                <p
+                  class="_small_v504w_66"
+                  style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                  Both are status lines in the small style, in --ink-3, with the
+                  row padding. “{n} more: type more letters” follows the People
+                  group when more than 5 People match. “No people or places
+                  match” is the only content of the list when nothing matches.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

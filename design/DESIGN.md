@@ -35,6 +35,7 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | No pins in the tree, phone                        | [map-empty-tree-phone.jpg](map-empty-tree-phone.jpg)                         |
 | No pins on this date                              | [map-empty-date.jpg](map-empty-date.jpg)                                     |
 | No pins on this date, phone                       | [map-empty-date-phone.jpg](map-empty-date-phone.jpg)                         |
+| No pins on this date, with filters                | [map-empty-date-filters.jpg](map-empty-date-filters.jpg)                     |
 | Districts layer on                                | [map-districts.jpg](map-districts.jpg)                                       |
 | Districts layer on, phone                         | [map-districts-phone.jpg](map-districts-phone.jpg)                           |
 | Terrain failed to load                            | [map-offline.jpg](map-offline.jpg)                                           |
@@ -54,6 +55,17 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Pins, fan-out, phone, after the first tap         | [map-pin-fan-phone.jpg](map-pin-fan-phone.jpg)                               |
 | Pin popup, details did not load                   | [map-pin-popup-failed.jpg](map-pin-popup-failed.jpg)                         |
 | Add a pin, the map with the button                | [map-add-pin.jpg](map-add-pin.jpg)                                           |
+| Search, results                                   | [map-search.jpg](map-search.jpg)                                             |
+| Search, other name matched                        | [map-search-other-name.jpg](map-search-other-name.jpg)                       |
+| Search, nothing matches                           | [map-search-no-match.jpg](map-search-no-match.jpg)                           |
+| Search, a person has no pins                      | [map-search-no-pins.jpg](map-search-no-pins.jpg)                             |
+| Search, filters hide a person                     | [map-search-filters-hide.jpg](map-search-filters-hide.jpg)                   |
+| Search, a place has no pins on the date           | [map-search-place-no-pins.jpg](map-search-place-no-pins.jpg)                 |
+| Search, a person has no pins on the map           | [map-search-off-map.jpg](map-search-off-map.jpg)                             |
+| Search, filters hide a place                      | [map-search-place-filters-hide.jpg](map-search-place-filters-hide.jpg)       |
+| Search, phone, results                            | [map-phone-search.jpg](map-phone-search.jpg)                                 |
+| Search, phone, a place has no pins on the date    | [map-phone-search-place-no-pins.jpg](map-phone-search-place-no-pins.jpg)     |
+| Search results list, draft                        | [search-results-draft.jpg](search-results-draft.jpg)                         |
 | Add a pin, click popup with the chain             | [pin-click-chain.jpg](pin-click-chain.jpg)                                   |
 | Add a pin, click popup, no boundary known         | [pin-click-no-boundary.jpg](pin-click-no-boundary.jpg)                       |
 | Map, phone, tap on empty map with the chain       | [pin-click-chain-phone.jpg](pin-click-chain-phone.jpg)                       |
@@ -135,7 +147,6 @@ These have no design: see `AGENTS.md`.
 
 - The screens that add or edit sources.
 - The popup for a click inside a contested area: how it shows both claims (BND-04, MAP-07).
-- Search results (EXP-04).
 - Person panel, life trail and migration view (EXP-05 to EXP-07).
 - The changed-border flash (MAP-11).
 - The view that compares two dates (MAP-12).

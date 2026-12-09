@@ -134,13 +134,13 @@ describe('previewHtml', () => {
 
   it('names its group and height on line 1', () => {
     expect(html.split('\n')[0]).toBe(
-      '<!-- @dsCard group="Feedback" height=140 -->'
+      '<!-- @dsCard group="Feedback" height=200 -->'
     );
   });
 
   it('states a width on line 1 only for a card that has one', () => {
     expect(previewHtml({ ...card, width: 1440 }).split('\n')[0]).toBe(
-      '<!-- @dsCard group="Feedback" height=140 width=1440 -->'
+      '<!-- @dsCard group="Feedback" height=200 width=1440 -->'
     );
     expect(html.split('\n')[0]).not.toContain('width');
   });

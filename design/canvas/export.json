@@ -123,6 +123,60 @@
       "viewport": { "height": 900, "width": 1440 }
     },
     {
+      "file": "Map.dc.html",
+      "name": "map-search",
+      "props": { "variant": "search" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map.dc.html",
+      "name": "map-search-other-name",
+      "props": { "variant": "search-other-name" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map.dc.html",
+      "name": "map-search-no-match",
+      "props": { "variant": "search-no-match" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map.dc.html",
+      "name": "map-search-no-pins",
+      "props": { "variant": "search-no-pins" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map.dc.html",
+      "name": "map-search-filters-hide",
+      "props": { "variant": "search-filters-hide" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map.dc.html",
+      "name": "map-search-place-no-pins",
+      "props": { "variant": "search-place-no-pins" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map.dc.html",
+      "name": "map-search-off-map",
+      "props": { "variant": "search-off-map" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map.dc.html",
+      "name": "map-search-place-filters-hide",
+      "props": { "variant": "search-place-filters-hide" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map.dc.html",
+      "name": "map-empty-date-filters",
+      "props": { "variant": "empty-date-filters" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
       "file": "Map-phone.dc.html",
       "name": "map-phone",
       "viewport": { "height": 844, "width": 392 }
@@ -224,6 +278,18 @@
       "file": "Map-phone-states.dc.html",
       "name": "map-account-menu-phone-proposed",
       "props": { "variant": "account-proposed" },
+      "viewport": { "height": 844, "width": 392 }
+    },
+    {
+      "file": "Map-phone-states.dc.html",
+      "name": "map-phone-search",
+      "props": { "variant": "search" },
+      "viewport": { "height": 844, "width": 392 }
+    },
+    {
+      "file": "Map-phone-states.dc.html",
+      "name": "map-phone-search-place-no-pins",
+      "props": { "variant": "search-place-no-pins" },
       "viewport": { "height": 844, "width": 392 }
     },
     {
@@ -511,6 +577,11 @@
       "file": "Map-add-pin.dc.html",
       "name": "pin-edit-load-failed",
       "props": { "variant": "edit-load-failed" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Search-results-draft.dc.html",
+      "name": "search-results-draft",
       "viewport": { "height": 900, "width": 1440 }
     }
   ]

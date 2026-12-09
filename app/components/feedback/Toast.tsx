@@ -8,8 +8,8 @@ import { motionMs } from '@ks/design/tokens.generated.ts';
 import styles from '@ks/app/components/feedback/Toast.module.css';
 
 /**
- * The result of an action. A success toast asks to be removed after 4 seconds; an error stays until Esc,
- * its action, or the owner calls `onDismiss`. The owner removes the toast.
+ * The result of an action. A success toast asks to be removed after 4 seconds; an error or info toast stays
+ * until Esc, its action, or the owner calls `onDismiss`. The owner removes the toast.
  */
 export const Toast = ({
   action,
@@ -25,7 +25,7 @@ export const Toast = ({
   onDismiss?: () => void;
   /** Fix it at its phone position, above the date sheet. */
   placed?: boolean;
-  tone: 'error' | 'success';
+  tone: 'error' | 'info' | 'success';
 }) => {
   useEffect(() => {
     if (tone !== 'success' || !onDismiss) return;

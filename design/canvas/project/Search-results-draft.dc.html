@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KinScape — Search results (draft)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/kinscape/components/bundle.css">
+<script src="ds/kinscape/components/bundle.js"></script>
+<script src="./board-helpers.js"></script>
+<link rel="stylesheet" href="ds/kinscape/tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@400;500&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-own="frame" style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--surface-2); font-family: var(--font-body); color: var(--ink)">
+  <div style="box-sizing: border-box; height: 100%; padding: var(--space-inset-2xl); display: flex; flex-direction: column; gap: var(--space-gap-m)">
+
+    <div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">
+      <x-import component-from-global-scope="KinScape.Text" variant="h1" as="h1">Search results list</x-import>
+      <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">A draft for M3.3.8 (EXP-04). The list hangs under the search bar on the map. A Person row is a PickerRow. The other parts have no component yet.</x-import>
+    </div>
+
+    <div style="display: grid; grid-template-columns: var(--layout-person-list) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
+
+      <div style="display: flex; flex-direction: column; gap: var(--space-gap-s)">
+        <x-import component-from-global-scope="KinScape.Text" variant="body" as="div" children="{{assembled}}"></x-import>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">A listbox named “Search results”: 512 wide, white, with the panel radius and the floating shadow. It hangs 4px under the bar, on the bar's left edge, and covers the map. On a phone it takes the width inside the gutters, under the pill. The focus stays in the search field. Down and Up move the active row, Enter picks it, Esc closes the list.</x-import>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: var(--space-gap-m)">
+
+        <div style="display: grid; grid-template-columns: var(--layout-person-list) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
+          <x-import component-from-global-scope="KinScape.Text" variant="body" as="div" children="{{personRows}}"></x-import>
+          <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+            <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Group heading, Person row, active row</x-import>
+            <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">The group heading is an h3 in the overline style, in --ink-3, with the row padding at the sides, 8 above and 4 below. The groups are People, then Places. The list leaves out a group with no match. A Person row is a PickerRow: “Surname, Given names”, the line of dates, and the note “née {maiden name}” or “Matches the spelling “{variant}””. The active row has the hover tint. People show at most 5 rows, sorted by name. A pick fills the field with “Given names Surname”.</x-import>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: var(--layout-person-list) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
+          <x-import component-from-global-scope="KinScape.Text" variant="body" as="div" children="{{placeRows}}"></x-import>
+          <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+            <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Place row, other name</x-import>
+            <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">The name in the title style, then a line with the precision and the innermost Polity on the map date. Places show at most 2 rows. The row shows the name that matched. If that is not the name on the map date, “also {name on the date}” follows in --ink-3. The second row is the active row.</x-import>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: var(--layout-person-list) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
+          <x-import component-from-global-scope="KinScape.Text" variant="body" as="div" children="{{statusLines}}"></x-import>
+          <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+            <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">The “more” line, the “no match” line</x-import>
+            <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">Both are status lines in the small style, in --ink-3, with the row padding. “{n} more: type more letters” follows the People group when more than 5 People match. “No people or places match” is the only content of the list when nothing matches.</x-import>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const { listBox, listHeading, listLine, mount, personRow, placeRow, searchPeople, searchResults } = window.KinScapeBoard;
+    const [hester, johannes, maria, pieter] = searchPeople;
+
+    return {
+      assembled: mount(searchResults.results()),
+      personRows: mount(listBox([listHeading('People'), personRow(maria), personRow(hester), personRow(johannes), personRow(pieter, 'hover')], 'Person rows')),
+      placeRows: mount(listBox([placeRow({ line: 'Farm · Cape Colony', name: 'Rossfontein' }), placeRow({ also: 'Port Elizabeth', line: 'Town or city · Cape Colony', name: 'Gqeberha' }, 'hover')], 'Place rows')),
+      statusLines: mount(listBox([listLine('3 more: type more letters', 'status'), listLine('No people or places match', 'status')], 'More line and no match line'))
+    };
+  }
+}
+</script>
+</body>
+</html>

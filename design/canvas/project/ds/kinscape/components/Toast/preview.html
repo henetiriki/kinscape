@@ -1,4 +1,4 @@
-<!-- @dsCard group="Feedback" height=140 -->
+<!-- @dsCard group="Feedback" height=200 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -20,7 +20,7 @@ body { margin: 0; padding: 16px; font-family: var(--font-body); }
   var noop = function () {};
   var Control = window.KinScape["Toast"];
   var handlers = ["onDismiss"];
-  var states = [{"children":"Done.","label":"Toast · error","props":{"action":"Undo","tone":"error"}},{"children":"Done.","label":"Toast · success","props":{"action":"Undo","tone":"success"}}];
+  var states = [{"children":"Done.","label":"Toast · error","props":{"action":"Undo","tone":"error"}},{"children":"Done.","label":"Toast · info","props":{"action":"Undo","tone":"info"}},{"children":"Done.","label":"Toast · success","props":{"action":"Undo","tone":"success"}}];
   var give = function (props, names) {
     names.forEach(function (name) {
       var at = name.indexOf('.');

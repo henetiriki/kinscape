@@ -1597,6 +1597,19 @@ test.describe('at 1440px', () => {
     expect(await gap('MapLayout · text in each slot')).toBeGreaterThan(0);
   });
 
+  test('an info toast has an --info-border icon and a --line border', async ({
+    page,
+  }) => {
+    await open(page, 'Toast');
+
+    const toast = state(page, 'Toast · info').getByRole('status');
+    const info = await computed(page, 'div', 'color', 'var(--info-border)');
+    const line = await computed(page, 'div', 'border-color', 'var(--line)');
+
+    await expect(toast.locator('svg')).toHaveCSS('color', info);
+    await expect(toast).toHaveCSS('border-top-color', line);
+  });
+
   test.describe('a toast rises in', () => {
     const toast = (page: Page) =>
       state(page, 'Toast · success').getByRole('status');

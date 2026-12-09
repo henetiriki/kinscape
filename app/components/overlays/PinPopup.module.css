@@ -68,6 +68,14 @@
   gap: var(--space-gap-2xs);
 }
 
+/* The name and its span share a baseline and wrap together. */
+.place {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap-xs);
+}
+
 .address {
   background: var(--surface-2);
   border-radius: var(--radius-control);

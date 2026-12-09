@@ -2,11 +2,15 @@
 
 import type { ReactNode } from 'react';
 
-import type { PinPopupState } from '@ks/app/components/overlays/types';
+import type {
+  PinPlace,
+  PinPopupState,
+} from '@ks/app/components/overlays/types';
 import type { EventType } from '@ks/lib/ui/types';
 
 import { Button } from '@ks/app/components/actions/Button';
 import { IconButton } from '@ks/app/components/actions/IconButton';
+import { TextLink } from '@ks/app/components/actions/TextLink';
 import { Alert } from '@ks/app/components/feedback/Alert';
 import { LoadingBar } from '@ks/app/components/feedback/LoadingBar';
 import { Icon } from '@ks/app/components/foundation/Icon';
@@ -36,6 +40,8 @@ type PinPopupArgs = {
   onEdit?: () => void;
   /** Called by "Try again" in the failed state. */
   onRetry?: () => void;
+  /** The Place line, between the dates and the address box. Only the loaded state draws it. */
+  place?: PinPlace;
   /** The reading of the date, such as "From 1890 to 1905". */
   reading: string;
   /** The date as recorded, such as "FROM 1890 TO 1905". */
@@ -92,6 +98,27 @@ const Dates = ({
     <Text variant='monoCaption'>{recorded}</Text>
   </div>
 );
+
+const PlaceLine = ({ place }: { place?: PinPlace }) => {
+  const { name, onOpen, span } = place ?? {};
+
+  if (!name && !onOpen) {
+    return null;
+  }
+
+  const label = name || 'Name this place';
+
+  return (
+    <div className={styles.place}>
+      {onOpen ? (
+        <TextLink onClick={onOpen}>{label}</TextLink>
+      ) : (
+        <Text variant='body'>{label}</Text>
+      )}
+      {name && span && <Text variant='small'>{span}</Text>}
+    </div>
+  );
+};
 
 const Body = ({ address, state }: Pick<PinPopupArgs, 'address' | 'state'>) =>
   state === 'failed' ? (
@@ -222,6 +249,7 @@ export const PinPopup = ({
   onClose,
   onEdit,
   onRetry,
+  place,
   reading,
   recorded,
   state,
@@ -241,6 +269,7 @@ export const PinPopup = ({
   const details = (
     <>
       <Dates reading={reading} recorded={recorded} />
+      {loaded && <PlaceLine place={place} />}
       <Body address={address} state={state} />
       {state !== 'failed' && chain}
     </>

@@ -1515,12 +1515,17 @@ export const CARDS: Card[] = [
       'Pin popup, loading and failed',
     ],
     group: 'Overlays',
-    handlers: ['onClose', 'onRetry'],
-    height: 420,
+    handlers: ['onClose', 'onRetry', 'place.onOpen'],
+    height: 460,
     name: 'PinPopup',
     pad: 0,
     states: [
       one('PinPopup · loaded', { ...PIN_STATE, ...PIN_DETAILS }),
+      one('PinPopup · place', {
+        ...PIN_STATE,
+        ...PIN_DETAILS,
+        place: { name: 'Port Elizabeth', span: '1820–2021' },
+      }),
       one('PinPopup · loading', { ...PIN_STATE, state: 'loading' }),
       one('PinPopup · failed', { ...PIN_STATE, state: 'failed' }),
       one('PinPopup · sheet', {

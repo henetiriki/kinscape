@@ -320,6 +320,85 @@ it('shows the Pin in a popup at a point', () => {
   expect(screen.getByText('Birth').textContent).toBe('Birth');
 });
 
+// EXP-04. Data is synthetic.
+it('draws the Place name as a link that calls onOpen, between the dates and the address', () => {
+  const onOpen = vi.fn();
+
+  show({ place: { name: 'Port Elizabeth', onOpen, span: '1820–2021' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Port Elizabeth' }));
+
+  expect(onOpen).toHaveBeenCalledOnce();
+  expect(
+    follows(
+      screen.getByText('FROM 1890 TO 1905'),
+      screen.getByRole('button', { name: 'Port Elizabeth' })
+    )
+  ).toBe(true);
+  expect(
+    follows(
+      screen.getByRole('button', { name: 'Port Elizabeth' }),
+      screen.getByText('Address as recorded')
+    )
+  ).toBe(true);
+  expect(screen.getByText('1820–2021').className).toContain('small');
+});
+
+// EXP-04
+it('draws the Place name as plain text with no onOpen', () => {
+  show({ place: { name: 'Port Elizabeth', span: '1820–2021' } });
+
+  screen.getByText('Port Elizabeth');
+  expect(screen.queryByRole('button', { name: 'Port Elizabeth' })).toBeNull();
+  expect(screen.getByText('1820–2021').className).toContain('small');
+});
+
+// EXP-04
+it('draws "Name this place" as a link when the Place has no name and onOpen', () => {
+  const onOpen = vi.fn();
+
+  show({ place: { onOpen } });
+  fireEvent.click(screen.getByRole('button', { name: 'Name this place' }));
+
+  expect(onOpen).toHaveBeenCalledOnce();
+});
+
+// EXP-04
+it('draws no Place line with no name and no onOpen, or with no place', () => {
+  const { container: bare } = show();
+  const { container: unnamed } = show({ place: {} });
+
+  expect(unnamed.innerHTML).toBe(bare.innerHTML);
+  expect(screen.queryByText('Name this place')).toBeNull();
+});
+
+// EXP-04
+it.each(['loading', 'failed'] as const)(
+  'draws no Place line in the %s state',
+  state => {
+    show({ place: { name: 'Port Elizabeth' }, state });
+
+    expect(screen.queryByText('Port Elizabeth')).toBeNull();
+  }
+);
+
+// EXP-04
+it('shows the Place line of a placed popup', () => {
+  render(
+    <PlacedPinPopup
+      event='birth'
+      name='Example Person'
+      place={{ name: 'Port Elizabeth' }}
+      reading='In 1890'
+      recorded='1890'
+      state='loaded'
+      x={1}
+      y={2}
+    />
+  );
+
+  screen.getByText('Port Elizabeth');
+});
+
 // NFR-05
 it('draws the phone note alone, at the foot on request', () => {
   const { rerender } = render(<PhoneNote />);

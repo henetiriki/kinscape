@@ -1320,6 +1320,19 @@ export const CASES: [string, ReactElement][] = [
     />,
   ]),
   [
+    'PinPopup · place',
+    <PinPopup
+      address='Farm Example, district Example'
+      event='residence'
+      key='pin-popup-place'
+      name='Example Person'
+      place={{ name: 'Port Elizabeth', onOpen: noop, span: '1820–2021' }}
+      reading='From 1890 to 1905'
+      recorded='FROM 1890 TO 1905'
+      state='loaded'
+    />,
+  ],
+  [
     'PlacedPopup · placed',
     <PlacedPopup
       chain={CHAIN}

@@ -30,7 +30,7 @@ class Component extends DCLogic {
     if (!React || !K) return {};
 
     const h = React.createElement;
-    const { drawn, mount } = window.KinScapeBoard;
+    const { drawn, mount, toastBox } = window.KinScapeBoard;
     const noop = () => {};
     const variant = this.props.variant ?? 'add-button';
     // The click popup, and the looks that start from it or from the default board: no panel form.
@@ -141,8 +141,7 @@ class Component extends DCLogic {
     const clickPopup = h(K.ClickPopup, { chain, onAdd: noop, onClose: noop, point: POINTS[variant] ?? { latitude: -28.74, longitude: 25.31 }, x: E.x, y: E.y });
 
     // The toast after a Pin save, where the `toast` slot of MapShell puts it: bottom centre of the free map area, above the dock. One row shows its name.
-    const toast = h('div', { style: { position: 'absolute', left: 'var(--layout-dock-left)', right: 'var(--size-gutter)', bottom: 'calc(var(--layout-furniture-bottom) + var(--layout-dock-height) + var(--space-inset-m))', display: 'flex', justifyContent: 'center', zIndex: 'var(--z-furniture)' } },
-      h(K.Toast, { tone: 'success' }, 'Pin saved. Transvaal'));
+    const toast = toastBox(h(K.Toast, { tone: 'success' }, 'Pin saved. Transvaal'));
 
     // A single Pin on the map, as the layer draws it: the glyph in --pin with a white halo.
     const pin = (x, y) => `<path transform="translate(${x - 11} ${y - 11}) scale(0.9167)" d="M6 18V6H18V18Z" fill="#9A3B12" stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>`;

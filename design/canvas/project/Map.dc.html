@@ -135,7 +135,7 @@ class Component extends DCLogic {
     // Boundaries draws its rows 48 tall; Basemap and Pins pass 'm' for 44.
     const layerRows = (items, size) => items.map(item => ({ checked: item.on, description: item.sub, id: item.id, label: item.label, onChange: item.toggle, size }));
     const h = React.createElement;
-    const { drawn, keepSelected, mount } = window.KinScapeBoard;
+    const { drawn, keepSelected, mount, toastBox } = window.KinScapeBoard;
 
     const v = vals.v;
     const notice = v.emptyDate
@@ -175,8 +175,7 @@ class Component extends DCLogic {
     // The list hangs 4px under the bar, on its left edge.
     const results = find && find.list ? h('div', { style: { position: 'absolute', left: 'var(--size-gutter)', top: 'calc(var(--layout-search-top) + var(--size-search) + var(--space-inset-2xs))', width: 'var(--layout-person-list)', zIndex: 'var(--z-popup)' } }, mount(window.KinScapeBoard.searchResults[find.list]())) : null;
     // The toast sits where the toast after a Pin save sits: bottom centre of the free map area, above the dock.
-    const message = find && find.message ? h('div', { style: { position: 'absolute', left: 'var(--layout-dock-left)', right: 'var(--size-gutter)', bottom: 'calc(var(--layout-furniture-bottom) + var(--layout-dock-height) + var(--space-inset-m))', display: 'flex', justifyContent: 'center', zIndex: 'var(--z-furniture)' } },
-      h(K.Toast, { action: find.action, tone: 'info' }, find.message)) : null;
+    const message = find && find.message ? toastBox(h(K.Toast, { action: find.action, tone: 'info' }, find.message)) : null;
     // The Filters badge counts the active fields of the state (D6).
     const activeFields = (s.person ? 1 : 0) + (s.surnames.length ? 1 : 0) + (eventTypes.some(type => !s.events[type.value]) ? 1 : 0) + (s.branch && s.branchPerson ? 1 : 0);
     // A `defaultValue` select keeps its chosen option in the snapshot; the key remounts it when the Branch changes.

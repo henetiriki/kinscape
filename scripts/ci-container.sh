@@ -7,7 +7,7 @@
 #   A design command runs on linux/amd64, as the CI runner does. e2e runs on the platform of the host.
 #   e2e starts the Postgres of scripts/ci-postgres.sh and removes it when the launcher ends.
 #
-# CI is still the proof: the workflows decide what passes. The sandbox of a Claude session has no Docker.
+# CI is still the proof: the workflows decide what passes. A Claude session sandbox can block the Docker socket. Then run the launcher from your own shell.
 set -euo pipefail
 
 IMAGE="$(sed -n 's/^FROM //p' "$(dirname "$0")/../docker/playwright/Dockerfile")"

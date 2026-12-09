@@ -8,7 +8,13 @@ import type {
 } from '@ks/lib/domain/ids/types.ts';
 import type { PersonInput, PersonView } from '@ks/lib/domain/persons/types.ts';
 import type { Pin, PinInput, SpannedPin } from '@ks/lib/domain/pins/types.ts';
-import type { Place, PlaceInput } from '@ks/lib/domain/places/types.ts';
+import type {
+  NamedPlace,
+  Place,
+  PlaceInput,
+  PlaceNames,
+  PlaceNamesInput,
+} from '@ks/lib/domain/places/types.ts';
 import type {
   Refusal,
   Relationship,
@@ -69,6 +75,16 @@ export type PlaceGroup = {
   create: (place: PlaceInput) => Promise<Result<Place, 'not-found'>>;
   get: (id: PlaceId) => Promise<Place | undefined>;
   list: () => Promise<Place[]>;
+  /** The names of each Place that has one, in the order of `listPlaceNames`. */
+  listNames: () => Promise<PlaceNames[]>;
+  /**
+   * Replaces the names of one Place and raises its `version`. `version` is the one the client read;
+   * a stale one gives `conflict`.
+   */
+  saveNames: (
+    input: PlaceNamesInput,
+    version: number
+  ) => Promise<Result<NamedPlace, 'conflict' | 'not-found'>>;
   /** `version` is the one the client read; a stale one gives `conflict`. */
   update: (
     place: PlaceInput,

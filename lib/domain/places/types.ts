@@ -1,16 +1,32 @@
 import type { z } from 'zod';
 
-import type { placeInputSchema } from '@ks/lib/domain/places/schemas.mts';
+import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
+import type {
+  placeInputSchema,
+  placeNamesInputSchema,
+} from '@ks/lib/domain/places/schemas.mts';
 
 /** Why a text is not a point: `dms` is degrees, minutes and seconds, which the form does not read. */
 export type CoordinateError =
   'dms' | 'not-decimal' | 'out-of-range' | 'required';
+
+/** A Place with its names, as `/data/places` sends it. */
+export type NamedPlace = { names: PlaceName[] } & Place;
 
 /** A saved Place. `version` starts at 1 and rises by 1 for each update. */
 export type Place = { version: number } & PlaceInput;
 
 /** What a client saves for a Place. */
 export type PlaceInput = z.output<typeof placeInputSchema>;
+
+/** One name of a Place, with optional From and To dates. */
+export type PlaceName = PlaceNamesInput['names'][number];
+
+/** The saved names of one Place, in the order of D8. */
+export type PlaceNames = { placeId: PlaceId } & Pick<PlaceNamesInput, 'names'>;
+
+/** What a client saves for the names of a Place: the whole list. */
+export type PlaceNamesInput = z.output<typeof placeNamesInputSchema>;
 
 /** How exactly a Place is known. Not the `Precision` of a date. */
 export type PlacePrecision = PlaceInput['precision'];

@@ -24,6 +24,7 @@ import { sessionOf } from '#ks/server/auth/sessions.mts';
 import {
   personView,
   pinView,
+  placeNamesView,
   placeView,
   relationshipView,
   treeView,
@@ -81,6 +82,27 @@ const placeGroup = (
     },
     list: async () =>
       (await store.listPlaces(scope)).map(row => placeView(viewer, row)),
+    listNames: async () =>
+      (await store.listPlaceNames(scope)).map(row =>
+        placeNamesView(viewer, row)
+      ),
+    saveNames: async (input, version) => {
+      const saved = await store.replacePlaceNames({
+        ...scope,
+        ...input,
+        version,
+      });
+
+      return saved.ok
+        ? ok({
+            ...placeView(viewer, saved.value),
+            names: placeNamesView(viewer, {
+              names: saved.value.names,
+              placeId: saved.value.id,
+            }).names,
+          })
+        : saved;
+    },
     update: async (place, version) => {
       const saved = await store.updatePlace({ ...scope, place, version });
 

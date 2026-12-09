@@ -11,7 +11,11 @@ import type {
 } from '#ks/lib/domain/ids/types.ts';
 import type { Person } from '#ks/lib/domain/persons/types.ts';
 import type { Pin, PinInput } from '#ks/lib/domain/pins/types.ts';
-import type { Place, PlaceInput } from '#ks/lib/domain/places/types.ts';
+import type {
+  Place,
+  PlaceInput,
+  PlaceName,
+} from '#ks/lib/domain/places/types.ts';
 import type {
   Relationship,
   RelationshipInput,
@@ -50,6 +54,7 @@ type Memory = {
   links: Map<AccountId, Set<TreeId>>;
   persons: Map<TreeId, Map<PersonId, Person>>;
   pins: Map<TreeId, Map<PinId, Pin>>;
+  placeNames: Map<TreeId, Map<PlaceId, PlaceName[]>>;
   places: Map<TreeId, Map<PlaceId, Place>>;
   readOnly: TreeId[];
   relationships: Map<TreeId, Map<RelationshipId, Relationship>>;
@@ -75,6 +80,7 @@ const seeded = (
     links: new Map(),
     persons: new Map(),
     pins: new Map(),
+    placeNames: new Map(),
     places: new Map(),
     readOnly,
     relationships: new Map(),
@@ -161,6 +167,30 @@ const placesOf = (memory: Memory, scope: TreeScope) =>
 
 const pinsOf = (memory: Memory, scope: TreeScope) =>
   rowsOf(memory, memory.pins, scope);
+
+const placeNamesOf = (memory: Memory, scope: TreeScope) =>
+  rowsOf(memory, memory.placeNames, scope);
+
+/** -1, 0 or 1. Two infinities of one sign are equal, which a subtraction would make NaN. */
+const order = (x: number, y: number): number => {
+  if (x === y) {
+    return 0;
+  }
+
+  return x < y ? -1 : 1;
+};
+
+/** The order of D8: From day (no From first), then name in code-point order, then To day (no To last). */
+const byFromNameTo = (x: PlaceName, y: PlaceName): number =>
+  order(
+    x.from?.validFrom ?? Number.NEGATIVE_INFINITY,
+    y.from?.validFrom ?? Number.NEGATIVE_INFINITY
+  ) ||
+  compare(x.name, y.name) ||
+  order(
+    x.to?.validTo ?? Number.POSITIVE_INFINITY,
+    y.to?.validTo ?? Number.POSITIVE_INFINITY
+  );
 
 /**
  * At most `MAX_PINS` copies of the Tree's Pins, ordered by id, each with its span from the Person
@@ -449,6 +479,53 @@ const placeMethods = (
     ),
 });
 
+const placeNameMethods = (
+  memory: Memory
+): Pick<TreeStore, 'listPlaceNames' | 'replacePlaceNames'> => ({
+  listPlaceNames: async scope => {
+    const names = placeNamesOf(memory, scope);
+
+    return structuredClone(
+      failIfListed(memory, scope, [...(placesOf(memory, scope)?.keys() ?? [])])
+    )
+      .sort(compare)
+      .slice(0, MAX_PLACES)
+      .flatMap(placeId =>
+        names?.has(placeId)
+          ? [{ names: structuredClone(names.get(placeId)!), placeId }]
+          : []
+      );
+  },
+  replacePlaceNames: async ({ names, placeId, version, ...scope }) => {
+    const id = parsePlaceId(placeId);
+    const places = placesOf(memory, scope);
+    const current = id === undefined ? undefined : places?.get(id);
+    // A missing Place gives `not-found` before `updated` reads the input.
+    const raised = updated(
+      memory,
+      scope,
+      places,
+      id,
+      current as Place,
+      version
+    );
+
+    if (!raised.ok) {
+      return raised;
+    }
+
+    const sorted = structuredClone(names).sort(byFromNameTo);
+
+    if (sorted.length === 0) {
+      placeNamesOf(memory, scope)!.delete(id!);
+    } else {
+      placeNamesOf(memory, scope)!.set(id!, sorted);
+    }
+
+    return ok({ ...raised.value, names: structuredClone(sorted) });
+  },
+});
+
 /**
  * Saves `place`, then runs `write`. If `write` fails, the Place goes, unless it was saved before
  * the call.
@@ -539,7 +616,7 @@ const pinMethods = (
 
 /**
  * A TreeStore in memory, for tests and the test-only adapters. `seed` Accounts may have no Tree.
- * A seed Tree may hold People and Relationships, saved at version 1. The ten writes refuse a Tree
+ * A seed Tree may hold People and Relationships, saved at version 1. The eleven writes refuse a Tree
  * in `readOnly` as they refuse a Tree the Account may not access. The list reads of a Tree in
  * `failing` throw.
  */
@@ -555,6 +632,7 @@ export const memoryStore = (
     ...personMethods(memory),
     ...pinMethods(memory),
     ...placeMethods(memory),
+    ...placeNameMethods(memory),
     ...relationshipMethods(memory),
   };
 };

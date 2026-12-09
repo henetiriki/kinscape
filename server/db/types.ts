@@ -66,6 +66,16 @@ export type Database = {
     updatedAt: Generated<Date>;
     version: Generated<number>;
   };
+  placeName: {
+    createdAt: Generated<Date>;
+    id: Generated<string>;
+    name: string;
+    placeId: PlaceId;
+    treeId: TreeId;
+    updatedAt: Generated<Date>;
+    version: Generated<number>;
+  } & FuzzyDateColumnsOf<'from'> &
+    FuzzyDateColumnsOf<'to'>;
   relationship: {
     createdAt: Generated<Date>;
     id: RelationshipId;

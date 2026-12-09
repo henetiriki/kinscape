@@ -14,8 +14,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@400;500&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <style>body{margin:0}</style>
 </helmet>
-<div data-own="frame" style="width: 1280px; height: 1260px; position: relative; overflow: hidden; background: var(--surface-2); font-family: var(--font-body); color: var(--ink)">
-  <div data-own="shape" style="width: 1136px; margin: 0 auto; padding: var(--space-inset-2xl) 0; display: flex; flex-direction: column; gap: var(--space-gap-l)">
+<div data-own="frame" style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--surface-2); font-family: var(--font-body); color: var(--ink)">
+  <div style="box-sizing: border-box; height: 100%; padding: var(--space-inset-2xl); display: flex; flex-direction: column; gap: var(--space-gap-m)">
 
     <div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">
       <x-import component-from-global-scope="KinScape.Text" variant="h1" as="h1">Search results list</x-import>
@@ -23,73 +23,67 @@
     </div>
 
     <div style="display: grid; grid-template-columns: var(--layout-person-list) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
-      <div role="listbox" aria-label="Search results" style="box-sizing: border-box; width: 100%; padding: var(--space-inset-2xs) 0; background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-floating); display: flex; flex-direction: column">
-        <h3 style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l) var(--space-inset-2xs); font-size: var(--type-overline-size); line-height: var(--type-overline-line); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: var(--ink-3)">People</h3>
-        <x-import component-from-global-scope="KinScape.PickerRow" surname="Botha" given-names="Hester" born="1862" born-reading="1862" died="1931" died-reading="1931" deceased="true" maiden-name="Rossouw" state="hover"></x-import>
-        <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossau" given-names="Johannes" born="1838" born-reading="1838" died="1899" died-reading="1899" deceased="true" matched-variant="Rossouw"></x-import>
-        <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossouw" given-names="Maria" born="1871" born-reading="1871" died="1944" died-reading="1944" deceased="true"></x-import>
-        <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossouw" given-names="Pieter" born="1850" born-reading="1850" died="1901" died-reading="1901" deceased="true"></x-import>
-        <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossouw" given-names="Sarel" born="1879" born-reading="1879" died="1948" died-reading="1948" deceased="true"></x-import>
-        <p role="status" style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l); color: var(--ink-3); font-size: var(--type-small-size); line-height: var(--type-small-line)">3 more: type more letters</p>
-        <h3 style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l) var(--space-inset-2xs); font-size: var(--type-overline-size); line-height: var(--type-overline-line); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: var(--ink-3)">Places</h3>
-        <div role="option" style="display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: var(--size-row-l); padding: var(--space-inset-xs) var(--space-inset-l); background: transparent"><span style="display: flex; align-items: baseline; gap: var(--space-gap-xs)"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Rossfontein</x-import></span><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">Farm · Cape Colony</x-import></div>
-        <div role="option" style="display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: var(--size-row-l); padding: var(--space-inset-xs) var(--space-inset-l); background: transparent"><span style="display: flex; align-items: baseline; gap: var(--space-gap-xs)"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Rosskop</x-import></span><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">Hill · Natal</x-import></div>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
-        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">The list</x-import>
-        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">A listbox named “Search results”. It is 512 wide, white, with the panel radius and the floating shadow. It hangs 4px under the bar, on the bar's left edge, and covers the map. On a phone it takes the width inside the gutters, under the pill.</x-import>
-        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">The groups are People, then Places. A group with no match is left out. People show at most 5 rows, sorted by name. Places show at most 2 rows. The focus stays in the search field. Down and Up move the active row, Enter picks it, Esc closes the list.</x-import>
-      </div>
-    </div>
 
-    <div style="display: grid; grid-template-columns: var(--layout-person-list) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
-      <div role="listbox" aria-label="Group heading" style="box-sizing: border-box; width: 100%; padding: var(--space-inset-2xs) 0; background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-floating); display: flex; flex-direction: column">
-        <h3 style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l) var(--space-inset-2xs); font-size: var(--type-overline-size); line-height: var(--type-overline-line); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: var(--ink-3)">People</h3>
+      <div style="display: flex; flex-direction: column; gap: var(--space-gap-s)">
+        <div role="listbox" aria-label="Search results" style="box-sizing: border-box; width: 100%; padding: var(--space-inset-2xs) 0; background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-floating); display: flex; flex-direction: column">
+          <h3 style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l) var(--space-inset-2xs); font-size: var(--type-overline-size); line-height: var(--type-overline-line); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: var(--ink-3)">People</h3>
+          <x-import component-from-global-scope="KinScape.PickerRow" surname="Botha" given-names="Hester" born="1862" born-reading="1862" died="1931" died-reading="1931" deceased="true" maiden-name="Rossouw" state="hover"></x-import>
+          <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossau" given-names="Johannes" born="1838" born-reading="1838" died="1899" died-reading="1899" deceased="true" matched-variant="Rossouw"></x-import>
+          <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossouw" given-names="Maria" born="1871" born-reading="1871" died="1944" died-reading="1944" deceased="true"></x-import>
+          <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossouw" given-names="Pieter" born="1850" born-reading="1850" died="1901" died-reading="1901" deceased="true"></x-import>
+          <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossouw" given-names="Sarel" born="1879" born-reading="1879" died="1948" died-reading="1948" deceased="true"></x-import>
+          <p role="status" style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l); color: var(--ink-3); font-size: var(--type-small-size); line-height: var(--type-small-line)">3 more: type more letters</p>
+          <h3 style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l) var(--space-inset-2xs); font-size: var(--type-overline-size); line-height: var(--type-overline-line); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: var(--ink-3)">Places</h3>
+          <div role="option" style="display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: var(--size-row-l); padding: var(--space-inset-xs) var(--space-inset-l); background: transparent"><span style="display: flex; align-items: baseline; gap: var(--space-gap-xs)"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Rossfontein</x-import></span><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">Farm · Cape Colony</x-import></div>
+          <div role="option" style="display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: var(--size-row-l); padding: var(--space-inset-xs) var(--space-inset-l); background: transparent"><span style="display: flex; align-items: baseline; gap: var(--space-gap-xs)"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Rosskop</x-import></span><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">Hill · Natal</x-import></div>
+        </div>
+        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">A listbox named “Search results”: 512 wide, white, with the panel radius and the floating shadow. It hangs 4px under the bar, on the bar's left edge, and covers the map. On a phone it takes the width inside the gutters, under the pill. The focus stays in the search field. Down and Up move the active row, Enter picks it, Esc closes the list.</x-import>
       </div>
-      <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
-        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Group heading</x-import>
-        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">An h3 in the overline style, in --ink-3. It has the row padding at the sides, 8 above and 4 below. It names the group of the rows under it.</x-import>
-      </div>
-    </div>
 
-    <div style="display: grid; grid-template-columns: var(--layout-person-list) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
-      <div role="listbox" aria-label="Person rows" style="box-sizing: border-box; width: 100%; padding: var(--space-inset-2xs) 0; background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-floating); display: flex; flex-direction: column">
-        <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossouw" given-names="Maria" born="1871" born-reading="1871" died="1944" died-reading="1944" deceased="true"></x-import>
-        <x-import component-from-global-scope="KinScape.PickerRow" surname="Botha" given-names="Hester" born="1862" born-reading="1862" died="1931" died-reading="1931" deceased="true" maiden-name="Rossouw"></x-import>
-        <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossau" given-names="Johannes" born="1838" born-reading="1838" died="1899" died-reading="1899" deceased="true" matched-variant="Rossouw"></x-import>
-        <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossouw" given-names="Pieter" born="1850" born-reading="1850" died="1901" died-reading="1901" deceased="true" state="hover"></x-import>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
-        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Person row, and the active row</x-import>
-        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">A PickerRow: the name as “Surname, Given names”, the line of dates, and the note of the Person row. The note reads “née {maiden name}”, or “Matches the spelling “{variant}””. The last row is the active row: it has the hover tint of the PickerRow. A pick fills the search field with “Given names Surname”.</x-import>
-      </div>
-    </div>
+      <div style="display: flex; flex-direction: column; gap: var(--space-gap-m)">
 
-    <div style="display: grid; grid-template-columns: var(--layout-person-list) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
-      <div role="listbox" aria-label="Place rows" style="box-sizing: border-box; width: 100%; padding: var(--space-inset-2xs) 0; background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-floating); display: flex; flex-direction: column">
-        <div role="option" style="display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: var(--size-row-l); padding: var(--space-inset-xs) var(--space-inset-l); background: transparent"><span style="display: flex; align-items: baseline; gap: var(--space-gap-xs)"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Rossfontein</x-import></span><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">Farm · Cape Colony</x-import></div>
-        <div role="option" style="display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: var(--size-row-l); padding: var(--space-inset-xs) var(--space-inset-l); background: var(--surface-2)"><span style="display: flex; align-items: baseline; gap: var(--space-gap-xs)"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Gqeberha</x-import><span style="color: var(--ink-3); font-size: var(--type-small-size); line-height: var(--type-small-line)">also Port Elizabeth</span></span><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">Town or city · Cape Colony</x-import></div>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
-        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Place row, and the other name</x-import>
-        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">The name in the title style, then a line with the precision and the innermost Polity on the map date. When the name that matched is not the name on the map date, the row shows the name that matched, then “also {name on the date}” in --ink-3. The second row is the active row.</x-import>
-      </div>
-    </div>
+        <div style="display: grid; grid-template-columns: var(--layout-person-list) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
+          <div role="listbox" aria-label="Person rows" style="box-sizing: border-box; width: 100%; padding: var(--space-inset-2xs) 0; background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-floating); display: flex; flex-direction: column">
+            <h3 style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l) var(--space-inset-2xs); font-size: var(--type-overline-size); line-height: var(--type-overline-line); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: var(--ink-3)">People</h3>
+            <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossouw" given-names="Maria" born="1871" born-reading="1871" died="1944" died-reading="1944" deceased="true"></x-import>
+            <x-import component-from-global-scope="KinScape.PickerRow" surname="Botha" given-names="Hester" born="1862" born-reading="1862" died="1931" died-reading="1931" deceased="true" maiden-name="Rossouw"></x-import>
+            <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossau" given-names="Johannes" born="1838" born-reading="1838" died="1899" died-reading="1899" deceased="true" matched-variant="Rossouw"></x-import>
+            <x-import component-from-global-scope="KinScape.PickerRow" surname="Rossouw" given-names="Pieter" born="1850" born-reading="1850" died="1901" died-reading="1901" deceased="true" state="hover"></x-import>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+            <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Group heading, Person row, active row</x-import>
+            <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">The group heading is an h3 in the overline style, in --ink-3, with the row padding at the sides, 8 above and 4 below. The groups are People, then Places. A group with no match is left out. A Person row is a PickerRow: “Surname, Given names”, the line of dates, and the note “née {maiden name}” or “Matches the spelling “{variant}””. The active row has the hover tint. People show at most 5 rows, sorted by name. A pick fills the field with “Given names Surname”.</x-import>
+          </div>
+        </div>
 
-    <div style="display: grid; grid-template-columns: var(--layout-person-list) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
-      <div role="listbox" aria-label="More line and no match line" style="box-sizing: border-box; width: 100%; padding: var(--space-inset-2xs) 0; background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-floating); display: flex; flex-direction: column">
-        <p role="status" style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l); color: var(--ink-3); font-size: var(--type-small-size); line-height: var(--type-small-line)">3 more: type more letters</p>
-        <p role="status" style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l); color: var(--ink-3); font-size: var(--type-small-size); line-height: var(--type-small-line)">No people or places match</p>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
-        <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">The “more” line and the “no match” line</x-import>
-        <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">Both are status lines in the small style, in --ink-3, with the row padding. “{n} more: type more letters” follows the People group when more than 5 People match. “No people or places match” is the only content of the list when nothing matches.</x-import>
+        <div style="display: grid; grid-template-columns: var(--layout-person-list) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
+          <div role="listbox" aria-label="Place rows" style="box-sizing: border-box; width: 100%; padding: var(--space-inset-2xs) 0; background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-floating); display: flex; flex-direction: column">
+            <div role="option" style="display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: var(--size-row-l); padding: var(--space-inset-xs) var(--space-inset-l); background: transparent"><span style="display: flex; align-items: baseline; gap: var(--space-gap-xs)"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Rossfontein</x-import></span><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">Farm · Cape Colony</x-import></div>
+            <div role="option" style="display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: var(--size-row-l); padding: var(--space-inset-xs) var(--space-inset-l); background: var(--surface-2)"><span style="display: flex; align-items: baseline; gap: var(--space-gap-xs)"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Gqeberha</x-import><span style="color: var(--ink-3); font-size: var(--type-small-size); line-height: var(--type-small-line)">also Port Elizabeth</span></span><x-import component-from-global-scope="KinScape.Text" variant="small" as="span">Town or city · Cape Colony</x-import></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+            <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Place row, other name</x-import>
+            <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">The name in the title style, then a line with the precision and the innermost Polity on the map date. Places show at most 2 rows. When the name that matched is not the name on the map date, the row shows the name that matched, then “also {name on the date}” in --ink-3. The second row is the active row.</x-import>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: var(--layout-person-list) minmax(0, 1fr); gap: var(--space-gap-l); align-items: start">
+          <div role="listbox" aria-label="More line and no match line" style="box-sizing: border-box; width: 100%; padding: var(--space-inset-2xs) 0; background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-floating); display: flex; flex-direction: column">
+            <p role="status" style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l); color: var(--ink-3); font-size: var(--type-small-size); line-height: var(--type-small-line)">3 more: type more letters</p>
+            <p role="status" style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l); color: var(--ink-3); font-size: var(--type-small-size); line-height: var(--type-small-line)">No people or places match</p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: var(--space-gap-xs)">
+            <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">The “more” line, the “no match” line</x-import>
+            <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">Both are status lines in the small style, in --ink-3, with the row padding. “{n} more: type more letters” follows the People group when more than 5 People match. “No people or places match” is the only content of the list when nothing matches.</x-import>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1260}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     return {};

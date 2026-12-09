@@ -1389,8 +1389,10 @@ export const runTreeStoreContract = (
     });
 
     describe('place names', () => {
-      const namesInput = (placeId: string, names: Record<string, string>[]) =>
-        placeNamesInputSchema.parse({ names, placeId });
+      const namesInput = (
+        placeId: string,
+        names: { from?: string; name: string; to?: string }[]
+      ) => placeNamesInputSchema.parse({ names, placeId });
       const PE = { name: 'Port Elizabeth', to: '2021' };
       const GQEBERHA = { from: '2021', name: 'Gqeberha' };
 

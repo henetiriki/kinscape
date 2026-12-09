@@ -14,9 +14,10 @@ const workflow = parse(text) as {
   'run-name': string;
 };
 
-// The pin-PR clause is written twice: in the `run-name` (shows "Skipped Review") and in the job's `if:`
-// (skips the job). The title can't see job results, so the copies can't share a variable; this keeps
-// them equal. The four tests sit in one `!( )`, so a missing bracket would skip more PRs than the pin PR.
+// The pin-PR clause is written three times: in the `run-name` (shows "Skipped Review") and in the `if:`
+// of the `Run Claude` and `Review` jobs (skip each job). The title can't see job results, so the copies
+// can't share a variable; this keeps them equal. The four tests sit in one `!( )`, so a missing bracket
+// would skip more PRs than the pin PR.
 const PIN_PR =
   /&&\s*!\(\s*github\.event\.pull_request\.user\.login == vars\.KINSCAPE_BOT_LOGIN\s*&&\s*github\.actor == vars\.KINSCAPE_BOT_LOGIN\s*&&\s*github\.event\.pull_request\.head\.ref == 'bot\/update-action-pins'\s*&&\s*github\.event\.pull_request\.head\.repo\.full_name == github\.repository\s*\)/g;
 
@@ -25,18 +26,18 @@ const copies = (text.match(PIN_PR) ?? []).map(copy =>
 );
 
 describe('the pin-PR skip condition of claude-code-review.yml', () => {
-  it('is written in the run-name and the job `if:`, with all four tests in one group', () => {
+  it('is written in the run-name and the `if:` of both jobs, with all four tests in one group', () => {
     expect(
       copies,
-      'claude-code-review.yml needs `&& !(author is the bot && actor is the bot && head branch is bot/update-action-pins && head repo is this repo)` in the run-name and the job `if:`'
-    ).toHaveLength(2);
+      'claude-code-review.yml needs `&& !(author is the bot && actor is the bot && head branch is bot/update-action-pins && head repo is this repo)` in the run-name and the `if:` of each job'
+    ).toHaveLength(3);
   });
 
-  it('is the same in both copies', () => {
-    const [runName, job] = copies;
+  it('is the same in all copies', () => {
+    const [runName, ...jobs] = copies;
 
     expect(runName).toBeDefined();
-    expect(job).toBe(runName);
+    expect(jobs).toEqual([runName, runName]);
   });
 });
 

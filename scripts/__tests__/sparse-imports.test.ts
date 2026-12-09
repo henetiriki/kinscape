@@ -186,6 +186,10 @@ describe('the sparse checkouts of the workflows and actions', () => {
         'claude-build.yml › approve',
         'claude-run.yml › gate',
         'claude-run.yml › own',
+        'claude-code-review.yml › claude-review',
+        'claude-code-review.yml › count',
+        'claude-recheck.yml › recheck',
+        'claude-respond.yml › rerun',
         'keep-claude-output',
         'run-summary',
       ])

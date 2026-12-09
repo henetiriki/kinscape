@@ -45,11 +45,12 @@ const tree = (envFiles: string[] = []) => {
 };
 
 // The fake docker logs each call. The run of the inside script is the launcher's main run.
-// With DOCKER_DOWN set, `docker info` fails, as it does when Docker Desktop is not running.
+// With DOCKER_DOWN set, `docker info` prints an error and fails, as it does when Docker does not answer.
+const DOCKER_ERROR = 'Cannot connect to the Docker daemon';
 const DOCKER = `echo "docker $*" | tr '\\n' ' ' >> "$LOG"
 echo >> "$LOG"
 case "$*" in
-  info*) [ -z "\${DOCKER_DOWN:-}" ] || exit 1 ;;
+  info*) [ -z "\${DOCKER_DOWN:-}" ] || { echo '${DOCKER_ERROR}' >&2; exit 1; } ;;
   *ci-container-inside*) exit "\${RUN_STATUS:-0}" ;;
 esac`;
 
@@ -129,12 +130,13 @@ describe('scripts/ci-container.sh', () => {
   );
 
   it.each(['design:check', 'e2e'])(
-    'stops with a message for %s when Docker is not running',
+    'stops with the Docker error for %s when Docker does not answer',
     script => {
       const { log, status, stderr } = launch(script, { down: true });
 
       expect(status).toBe(1);
-      expect(stderr).toContain('Docker is not running');
+      expect(stderr).toContain('Docker did not answer');
+      expect(stderr).toContain(DOCKER_ERROR);
       expect(log).toContain('docker info');
       expect(log).not.toContain('docker run');
       expect(log).not.toContain('ci-postgres');

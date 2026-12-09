@@ -7,7 +7,7 @@
 #   A design command runs on linux/amd64, as the CI runner does. e2e runs on the platform of the host.
 #   e2e starts the Postgres of scripts/ci-postgres.sh and removes it when the launcher ends.
 #
-# CI is still the proof: the workflows decide what passes. A Claude session sandbox can block the Docker socket. Then run the launcher from your own shell.
+# CI is still the proof: the workflows decide what passes. If Docker does not answer, see docs/infrastructure.md#local-container.
 set -euo pipefail
 
 IMAGE="$(sed -n 's/^FROM //p' "$(dirname "$0")/../docker/playwright/Dockerfile")"
@@ -38,7 +38,7 @@ esac
 if ! docker_error="$(docker info 2>&1 >/dev/null)"; then
   echo 'Docker did not answer. It said:' >&2
   echo "$docker_error" >&2
-  echo 'Start Docker Desktop, or run this in a shell that can reach the Docker socket. A Claude session sandbox cannot.' >&2
+  echo 'Start Docker Desktop. For a Claude Code session, see docs/infrastructure.md#local-container.' >&2
   exit 1
 fi
 

@@ -1511,6 +1511,7 @@ export const CARDS: Card[] = [
     design: [
       'Pin popup',
       'Pin popup, content',
+      'Pin popup, Place line',
       'Pin popup, phone',
       'Pin popup, loading and failed',
     ],

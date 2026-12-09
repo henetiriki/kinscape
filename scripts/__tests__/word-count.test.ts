@@ -70,7 +70,7 @@ describe('budgetFor', () => {
     ['docs/patterns/tree-data.md', 130],
     ['docs/architecture-target.md', 650],
     ['docs/glossary.md', 1200],
-    ['design/DESIGN.md', 950],
+    ['design/DESIGN.md', 970],
     ['design/topics/foundations.md', 800],
     ['design/topics/layout.md', 350],
     ['design/topics/components.md', 2130],

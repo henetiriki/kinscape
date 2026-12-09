@@ -10,6 +10,12 @@ const contains = (haystack: string | string[] | undefined, item: string) =>
     ? haystack.includes(item)
     : String(haystack ?? '').includes(item);
 
+// GitHub's startsWith ignores case.
+const startsWith = (text: string | undefined, prefix: string) =>
+  String(text ?? '')
+    .toLowerCase()
+    .startsWith(prefix.toLowerCase());
+
 const format = (template: string, ...args: string[]) =>
   template.replace(/\{(\d+)\}/g, (_, i: string) => args[Number(i)] ?? '');
 
@@ -30,6 +36,7 @@ export const evaluate = (
     'fromJSON',
     'contains',
     'format',
+    'startsWith',
     `return (${expression});`
   )(
     github,
@@ -37,6 +44,7 @@ export const evaluate = (
     { KINSCAPE_BOT_LOGIN: BOT },
     JSON.parse,
     contains,
-    format
+    format,
+    startsWith
   ) as unknown;
 };

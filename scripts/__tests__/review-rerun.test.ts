@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gh } from '@ks/scripts/types.ts';
 
+import { countJob, reviewJob } from '@ks/scripts/__tests__/review-workflow';
 import { run } from '@ks/scripts/review-rerun.mts';
 
 const ENV = { GH_REPO: 'owner/repo', GH_TOKEN: 'token' };
@@ -152,6 +153,21 @@ describe('review-rerun run', () => {
     expect(run([], ENV, gh, vi.fn())).toBe(1);
     expect(run(['7'], { GH_TOKEN: 'token' }, gh, vi.fn())).toBe(1);
     expect(error).toHaveBeenCalledTimes(3);
+  });
+
+  // The script reads the jobs by name, so the names must be the ones that the workflow has (plan C1406).
+  it('finds the jobs by the names that claude-code-review.yml has', () => {
+    const out = vi.fn();
+    const { calls, gh } = fake({
+      jobs: [
+        green(reviewJob().name ?? '', 1),
+        failed(countJob().name ?? '', 2),
+      ],
+      runs: DONE,
+    });
+
+    expect(run(['7'], ENV, gh, out)).toBe(0);
+    expect(calls.at(-1)).toContain('repos/owner/repo/actions/jobs/2/rerun');
   });
 
   it('takes the repo from GITHUB_REPOSITORY', () => {

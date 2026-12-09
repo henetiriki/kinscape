@@ -13,7 +13,7 @@
       {
         "hooks": [
           {
-            "command": "jq -c '(.tool_input.file_path // \"\") as $p\n| if $p == \"/tmp/agent-body.md\" then empty\n  else {hookSpecificOutput: {hookEventName: \"PreToolUse\", permissionDecision: \"deny\", permissionDecisionReason: \"Write only /tmp/agent-body.md: it holds the body of the one gh call that posts it.\"}}\n  end'",
+            "command": "jq -c '(.tool_input.file_path // \"\") as $p\n| if $p == \"/tmp/agent-body.md\" or $p == \"/tmp/agent-findings.json\" then empty\n  else {hookSpecificOutput: {hookEventName: \"PreToolUse\", permissionDecision: \"deny\", permissionDecisionReason: \"Write only /tmp/agent-body.md, the body of the one gh call that posts it, or /tmp/agent-findings.json, the findings with no line.\"}}\n  end'",
             "type": "command"
           }
         ],

@@ -6,6 +6,9 @@ import { describe, expect, it } from 'vitest';
 // The one file that the agent hooks let an agent write a PR or issue body to.
 // eslint-disable-next-line sonarjs/publicly-writable-directories -- the agent hooks allow this fixed path
 const BODY = '/tmp/agent-body.md';
+// The one file that the review writes its findings with no line to.
+// eslint-disable-next-line sonarjs/publicly-writable-directories -- the review hook allows this fixed path
+const FINDINGS = '/tmp/agent-findings.json';
 
 // An agent's settings in .github/agent/.
 const denyOf = (file: string) =>
@@ -905,12 +908,12 @@ describe('the Write hook of the refresh and the review', () => {
       ({ matcher }) => matcher === 'Write'
     );
 
-  it('is the same in refresh-settings.json and review-settings.json', () => {
-    expect(hooksOf('refresh-settings.json')).toHaveLength(1);
-    expect(hooksOf('review-settings.json')).toEqual(
-      hooksOf('refresh-settings.json')
-    );
-  });
+  it.each(['refresh-settings.json', 'review-settings.json'])(
+    '%s has one Write hook',
+    file => {
+      expect(hooksOf(file)).toHaveLength(1);
+    }
+  );
 
   it.each(['refresh-settings.json', 'review-settings.json'])(
     '%s allows /tmp/agent-body.md',
@@ -919,12 +922,26 @@ describe('the Write hook of the refresh and the review', () => {
     }
   );
 
+  // The review also writes the findings that have no line (plan C1406).
+  it('allows the review to write the findings file', () => {
+    expect(writeHook('review-settings.json', FINDINGS)).toBeUndefined();
+  });
+
+  it('denies the refresh a write of the findings file', () => {
+    const output = writeHook('refresh-settings.json', FINDINGS);
+
+    expect(output.permissionDecision).toBe('deny');
+    expect(output.permissionDecisionReason).toContain(BODY);
+  });
+
   it.each([
     `${dirname(BODY)}/x.md`,
     'notes.md',
     '.git/config',
     `${BODY}.bak`,
     `${dirname(BODY)}/../tmp/agent-body.md`,
+    `${FINDINGS}.bak`,
+    `${dirname(BODY)}/../tmp/agent-findings.json`,
     '',
   ])('%j is denied, and the reason names the file', path => {
     for (const file of ['refresh-settings.json', 'review-settings.json']) {
@@ -933,6 +950,9 @@ describe('the Write hook of the refresh and the review', () => {
       expect(output.permissionDecision).toBe('deny');
       expect(output.permissionDecisionReason).toContain(BODY);
     }
+    expect(
+      writeHook('review-settings.json', path).permissionDecisionReason
+    ).toContain(FINDINGS);
   });
 });
 

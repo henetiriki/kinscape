@@ -25,7 +25,7 @@ What starts each GitHub Actions workflow, its jobs, and the reusable workflows i
 | CI<br>`ci.yml` | pull_request | `opened, synchronize, reopened, ready_for_review` | quality · test-shard · test · coverage · boundaries · words · image · e2e-shard · e2e-perf · e2e · design-shard · design · gallery |
 | | push | `main` | |
 | Claude: Build<br>`claude-build.yml` · calls Claude: Run (shared) | pull_request_review | `submitted` | approve · build |
-| Claude: Code review<br>`claude-code-review.yml` | pull_request | `opened, synchronize, ready_for_review, reopened` | claude-review · summary |
+| Claude: Code review<br>`claude-code-review.yml` | pull_request | `opened, synchronize, ready_for_review, reopened` | claude-review · count · summary |
 | Claude: Audit denials<br>`claude-denial-audit.yml` | schedule | `0 7 * * 1` | audit |
 | | workflow_dispatch | | |
 | Claude: Fix review<br>`claude-fix-review.yml` · calls Claude: Run (shared) | pull_request | `labeled` | fix · unlabel |
@@ -33,8 +33,9 @@ What starts each GitHub Actions workflow, its jobs, and the reusable workflows i
 | Claude: Plan<br>`claude-plan.yml` · calls Claude: Run (shared) | issues | `labeled` | plan |
 | Claude: Check plugin pin<br>`claude-plugin-pin-check.yml` | schedule | `0 6 * * 1` | check-pin |
 | | workflow_dispatch | | |
+| Claude: Recheck review<br>`claude-recheck.yml` | issue_comment | `created` | recheck |
 | Claude: Resolve conflict<br>`claude-resolve-conflict.yml` · calls Claude: Run (shared) | pull_request_target | `labeled` | resolve · unlabel |
-| Claude: Respond<br>`claude-respond.yml` · calls Claude: Run (shared) | issue_comment | `created` | respond |
+| Claude: Respond<br>`claude-respond.yml` · calls Claude: Run (shared) | issue_comment | `created` | respond · rerun |
 | | pull_request_review_comment | `created` | |
 | | issues | `opened, assigned` | |
 | | pull_request_review | `submitted` | |
@@ -109,9 +110,11 @@ flowchart TB
   backlog_milestone["Backlog: Inherit milestone"]
   backlog_spec_link["Backlog: Link Spec to Intent"]
   claude_plan["Claude: Plan"]
+  claude_recheck["Claude: Recheck review"]
   claude_respond["Claude: Respond"]
   claude_unblock["Claude: Unblock"]
   claude_run["Claude: Run (shared)"]
+  on_issue_comment --> claude_recheck
   on_issue_comment --> claude_respond
   on_issues --> backlog_intent_ready
   on_issues --> backlog_milestone
@@ -124,7 +127,7 @@ flowchart TB
   classDef backlog fill:#fdf3dd,stroke:#b7791f
   classDef claude fill:#e6eee4,stroke:#264f29
   class backlog_intent_ready,backlog_milestone,backlog_spec_link backlog
-  class claude_plan,claude_respond,claude_unblock,claude_run claude
+  class claude_plan,claude_recheck,claude_respond,claude_unblock,claude_run claude
 ```
 
 ## Push, schedule and manual runs

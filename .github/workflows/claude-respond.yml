@@ -101,3 +101,42 @@ jobs:
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       KINSCAPE_APP_PRIVATE_KEY: ${{ secrets.KINSCAPE_APP_PRIVATE_KEY }}
+
+  # After a respond run that succeeded, on a PR: re-run the `Review` job of the latest review run. A
+  # `@claude` request to address review findings resolves threads and pushes nothing, so no review starts
+  # and the count would stay red. The workflow token does the re-run (`actions: write`): the Claude App
+  # keeps `actions: read`. The job runs no PR code and no Claude: only main's copy of the script. It
+  # writes its result to the run log and posts nothing.
+  rerun:
+    name: Re-run Review
+    needs: respond
+    if: github.event.issue.pull_request || github.event.pull_request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Fetch main's scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts
+            .nvmrc
+          persist-credentials: false
+
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # The script exits 0 after a re-run, 2 when no re-run can help (the line says why) and 1 for a
+      # failed call. Exit 2 ends green. Exit 1 fails the job, so a token that cannot re-run shows up.
+      - name: Re-run Review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: node scripts/review-rerun.mts "$PR_NUMBER" || [ $? -eq 2 ]

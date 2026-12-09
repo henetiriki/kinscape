@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { Toast } from '@ks/app/components/feedback/Toast';
@@ -97,7 +97,11 @@ it('keeps an info toast, with role status, until Esc', () => {
     vi.advanceTimersByTime(60_000);
   });
   expect(onDismiss).not.toHaveBeenCalled();
-  fireEvent.keyDown(screen.getByRole('status'), { key: 'Escape' });
+  const toast = screen.getByRole('status');
+  const [icon] = within(toast).getAllByRole('img', { hidden: true });
+
+  expect(icon!.getAttribute('data-icon')).toBe('info');
+  fireEvent.keyDown(toast, { key: 'Escape' });
   expect(onDismiss).toHaveBeenCalledTimes(1);
 });
 

@@ -47,18 +47,14 @@
   border: var(--border-hairline) solid var(--line);
 }
 
-/* A success toast has no button, so it keeps the left padding on both sides. */
-.success {
+/* A toast with no button keeps the left padding on both sides. An info toast can have a button. */
+.success,
+.info:not(:has(.action)) {
   padding-right: var(--space-inset-m);
 }
 
 .success > svg {
   color: var(--success-border);
-}
-
-/* An info toast with no button keeps the left padding on both sides, as a success toast does. */
-.info:not(:has(.action)) {
-  padding-right: var(--space-inset-m);
 }
 
 .info > svg {

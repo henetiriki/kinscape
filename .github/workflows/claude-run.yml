@@ -327,7 +327,7 @@ jobs:
       # change it. The caller's prompt and model flags say what to do.
       - name: Run Claude Code
         id: claude
-        uses: henetiriki/kinscape/.github/actions/run-claude@1056898826544fe52390d55e5ff82e056dbd932f
+        uses: henetiriki/kinscape/.github/actions/run-claude@ec1661ee7076b6e9863410a7c24576bef0c5a46e
         with:
           files: ${{ inputs.agent_files }}
           prompt: ${{ inputs.prompt }}${{ steps.setup.outputs.sentence }}

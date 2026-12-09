@@ -18,9 +18,14 @@ body{margin:0}
 </helmet>
 <div data-own="frame" style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--map-sea); font-family: var(--font-body); color: var(--ink)">
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" account="{{account}}" zoom="{{zoom}}" panel="{{panel}}" dock="{{dock}}"></x-import>
+  <sc-if value="{{showDialog}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: var(--z-modal); background: var(--scrim); display: flex; align-items: center; justify-content: center">
+      <x-import component-from-global-scope="KinScape.DialogPanel" form="centred" title="Place names" title-id="place-names-title" children="{{dialogBody}}"></x-import>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["count","fan","failed","popup-chain","popup-chain-range","popup-chain-loading"],"default":"count"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["count","fan","failed","popup-chain","popup-chain-range","popup-chain-loading","popup-place","popup-place-2022","popup-place-1790","popup-place-unnamed","names","names-empty","names-errors","names-save-failed"],"default":"count"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     const React = window.React;
@@ -29,12 +34,17 @@ class Component extends DCLogic {
     if (!React || !K) return {};
 
     const h = React.createElement;
-    const { drawn, mount } = window.KinScapeBoard;
+    const { drawn, mount, placeNamesBody } = window.KinScapeBoard;
     const noop = () => {};
     const variant = this.props.variant ?? 'count';
     // The chain boards show the Pin popup with its rows, on the D10 dates: 1 January 1950 and 1 January 1995.
     const chained = variant.startsWith('popup-chain');
-    const day = variant === 'popup-chain-range' ? 125278 : chained ? 108842 : 91109;
+    // The Place line boards (EXP-04) draw the popup of Example Farm at Port Elizabeth. The dialog boards put "Place names" over the 1950 popup.
+    const placed = variant.startsWith('popup-place');
+    const dialog = variant.startsWith('names');
+    const PLACE_DAYS = { 'popup-place-1790': 50404, 'popup-place-2022': 135140 };
+    const day = variant === 'popup-chain-range' ? 125278 : PLACE_DAYS[variant] ?? (chained || placed || dialog ? 108842 : 91109);
+    const year = variant === 'popup-place-1790' ? '1790' : variant === 'popup-place-2022' ? '2022' : '1950';
     // Example Farm, in board pixels. The board places the marker, the fan and the popup from this point.
     const P = { x: 940, y: 400 };
     const TEXT = (variant, text, as) => `<x-import component-from-global-scope="KinScape.Text" variant="${variant}" as="${as || 'span'}">${text}</x-import>`;
@@ -72,13 +82,27 @@ class Component extends DCLogic {
       { days: '27 April 1994 – 2 July 1995', name: 'Pretoria-Witwatersrand-Vereeniging' },
       { days: '3 July 1995 – 31 December 2000', name: 'Gauteng' }
     ];
-    const SAMPLE = chained
+    const SAMPLE = placed || dialog
+      ? { address: 'Example Street, Port Elizabeth', event: 'birth', reading: `In ${year}`, recorded: year }
+      : chained
       ? variant === 'popup-chain-range'
         ? { address: 'Example Street, Johannesburg', event: 'residence', reading: 'From 1990 to 2000', recorded: 'FROM 1990 TO 2000' }
         : { address: 'Example Street, Bloemfontein', event: 'birth', reading: 'In 1950', recorded: '1950' }
       : { address: 'Farm Example, district Example', event: 'residence', reading: 'From 1890 to 1905', recorded: 'FROM 1890 TO 1905' };
-    const chain = !chained ? undefined
+    // The chain rows are the Polity of data/polities.json at Port Elizabeth on the Map date. Before 1820 no boundary is known there.
+    const PLACE_CHAIN = { 'popup-place-1790': [], 'popup-place-2022': [{ name: 'Eastern Cape' }] };
+    const chain = placed || dialog ? h(K.ChainRows, { rows: PLACE_CHAIN[variant] ?? [{ name: 'Cape of Good Hope' }] })
+      : !chained ? undefined
       : h(K.ChainRows, { rows: variant === 'popup-chain-loading' ? 'loading' : variant === 'popup-chain-range' ? RANGE : [{ name: 'Orange Free State' }] });
+    // The Place line: the name on the Map date, with its span when only another name is nearest. A Place with no name reads "Name this place".
+    const PLACES = {
+      'names-empty': { onOpen: noop },
+      'popup-place': { name: 'Port Elizabeth', onOpen: noop },
+      'popup-place-1790': { name: 'Port Elizabeth', onOpen: noop, span: '1820–2021' },
+      'popup-place-2022': { name: 'Gqeberha', onOpen: noop },
+      'popup-place-unnamed': { onOpen: noop }
+    };
+    const place = placed || dialog ? PLACES[variant] ?? PLACES['popup-place'] : undefined;
     const pinPopup = state => h(K.PlacedPinPopup, {
       address: SAMPLE.address,
       chain,
@@ -86,6 +110,7 @@ class Component extends DCLogic {
       name: 'Example Person',
       onClose: noop,
       onRetry: noop,
+      place,
       reading: SAMPLE.reading,
       recorded: SAMPLE.recorded,
       state,
@@ -112,8 +137,17 @@ class Component extends DCLogic {
       above = '';
     } else {
       below += pin(P.x, P.y) + selected;
-      popup = pinPopup(variant === 'popup-chain' || variant === 'popup-chain-range' ? 'loaded' : variant === 'popup-chain-loading' ? 'loading' : variant);
+      popup = pinPopup(placed || dialog || variant === 'popup-chain' || variant === 'popup-chain-range' ? 'loaded' : variant === 'popup-chain-loading' ? 'loading' : variant);
     }
+
+    // The "Place names" dialog: two names, one empty row, the two errors, or the save failure. It opens over the popup that opened it.
+    const NAME_ROWS = [{ from: '1820', name: 'Port Elizabeth', to: '2021' }, { from: '2021', name: 'Gqeberha', to: '' }];
+    const DIALOG_ROWS = {
+      names: NAME_ROWS,
+      'names-empty': [{ from: '', name: '', to: '' }],
+      'names-errors': [{ from: '', name: '', nameError: 'Enter a name.', to: '' }, { from: '1850', name: 'Gqeberha', to: '1820', toError: 'Enter a To date after the From date.' }],
+      'names-save-failed': NAME_ROWS
+    };
 
     const label = 'Map of South Africa on 1901 around Example Farm in the Orange Free State';
     const svg = `<svg viewBox="292.7 363.2 654.5 409.1" width="1440" height="900" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="${label}">
@@ -166,6 +200,7 @@ class Component extends DCLogic {
 
     return {
       account: h(K.Avatar, { initial: 'R' }),
+      dialogBody: dialog ? mount(placeNamesBody(DIALOG_ROWS[variant], variant === 'names-save-failed')) : null,
       dock: h(K.DateDock, {
         contestedCount: 2,
         contestedYears: [{ from: 1900, to: 1901 }],
@@ -193,6 +228,7 @@ class Component extends DCLogic {
         h(K.LayerGroup, { end: h(K.EventWindowField, { onChange: noop, value: 5 }), heading: 'Pins', rows: rows([['pins', 'Pins', '8 of 214 shown on this date', true], ['halos', 'Uncertainty halos', 'Larger when a date is less sure', true]], 'm') })
       ),
       search: h(K.SearchBar, { form: 'bar' }),
+      showDialog: dialog,
       zoom: h(K.ZoomControls)
     };
   }

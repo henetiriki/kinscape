@@ -15,13 +15,15 @@
 <style>
 body{margin:0}
 .pin-panel{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+/* The snapshot drops the bundle CSS, and the exporter cannot inline a ::placeholder rule, so the board sets it. */
+input[placeholder="Search your places, or name a new one"]::placeholder{color:#4A544C}
 </style>
 </helmet>
 <div data-own="frame" style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--map-sea); font-family: var(--font-body); color: var(--ink)">
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" action="{{action}}" account="{{account}}" zoom="{{zoom}}" panel="{{panel}}" dock="{{dock}}"></x-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["add-button","click-chain","click-no-boundary","saved-toast","form-empty","form","form-errors","form-existing-place","form-saving","form-save-failed","form-no-people","edit","edit-moved","edit-loading","edit-load-failed"],"default":"add-button"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["add-button","click-chain","click-no-boundary","saved-toast","form-empty","form","form-errors","form-existing-place","form-saving","form-save-failed","form-no-people","edit","edit-moved","edit-loading","edit-load-failed","place-empty","place-matches","place-new","place-picked","place-fixed","place-unnamed","edit-place"],"default":"add-button"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     const React = window.React;
@@ -30,7 +32,7 @@ class Component extends DCLogic {
     if (!React || !K) return {};
 
     const h = React.createElement;
-    const { drawn, mount, toastBox } = window.KinScapeBoard;
+    const { drawn, listBox, listHeading, listLine, mount, placeRow, toastBox } = window.KinScapeBoard;
     const noop = () => {};
     const variant = this.props.variant ?? 'add-button';
     // The click popup, and the looks that start from it or from the default board: no panel form.
@@ -71,13 +73,18 @@ class Component extends DCLogic {
       'form-existing-place': Object.assign({}, EMPTY, { coordinates: '-29.120000, 26.210000', precision: 'farm' }),
       'form-no-people': EMPTY,
       'form-save-failed': FILLED,
-      'form-saving': FILLED
+      'form-saving': FILLED,
+      'edit-place': SAVED,
+      'place-new': Object.assign({}, EMPTY, { coordinates: '-28.742600, 25.311800' }),
+      'place-picked': Object.assign({}, EMPTY, { coordinates: '-29.120000, 26.210000', precision: 'farm' }),
+      'place-fixed': Object.assign({}, EMPTY, { coordinates: '-29.120000, 26.210000', precision: 'farm' }),
+      'place-unnamed': Object.assign({}, EMPTY, { coordinates: '-29.120000, 26.210000', precision: 'farm' })
     }[variant] || EMPTY;
     const editing = variant.startsWith('edit');
     const errors = variant === 'form-errors';
-    // The point is the Place's own only after "Add a pin here" on a Pin. An edit leaves the coordinates free (D10), and its precision is fixed until the point moves.
-    const coordinatesFixed = variant === 'form-existing-place';
-    const fixedPlace = coordinatesFixed || variant === 'edit';
+    // The point is the Place's own after "Add a pin here" on a Pin, and after a pick in the Place name field. An edit leaves the coordinates free (D10), and its precision is fixed until the point moves.
+    const coordinatesFixed = variant === 'form-existing-place' || variant === 'place-picked' || variant === 'place-fixed' || variant === 'place-unnamed';
+    const fixedPlace = coordinatesFixed || variant === 'edit' || variant === 'edit-place';
     const saving = variant === 'form-saving';
 
     // The Persons of the Tree that the Person field filters. The first one is the pick of the filled variants.
@@ -105,6 +112,25 @@ class Component extends DCLogic {
     const sources = h(K.TextAreaField, { defaultValue: errors ? LONG : values.sources, error: errors ? 'Use 10,000 characters or fewer.' : undefined, label: 'Sources', rows: 2 });
     const notes = h(K.TextAreaField, { defaultValue: errors ? LONG : values.notes, error: errors ? 'Use 10,000 characters or fewer.' : undefined, label: 'Notes', rows: 2 });
 
+    // The "Place name" field above Coordinates (EXP-04). Its list is the results list of M3.3.1 with the Places group only.
+    // The rows read the precision and the innermost Polity on the Map date, 14 June 1901.
+    const PLACE_TEXT = { 'edit-place': 'Example Farm', 'place-matches': 'Riet', 'place-new': 'Rietfontein', 'place-picked': 'Rietfontein' };
+    const PLACE_HELPER = { 'edit-place': 'Farm · Orange Free State', 'place-matches': 'A new Place named Riet', 'place-new': 'A new Place named Rietfontein', 'place-picked': 'Farm · Cape Colony', 'place-unnamed': 'Name this place' };
+    const PLACE_LIST = {
+      'place-matches': [placeRow({ line: 'Farm · Cape Colony', name: 'Rietfontein' }), placeRow({ line: 'Farm · Orange Free State', name: 'Rietkuil' }), placeRow({ line: 'Town or city · Transvaal', name: 'Rietvlei' })],
+      'place-new': [listLine('No places match', 'status')]
+    };
+    let placeName = null;
+
+    if (variant === 'place-fixed') {
+      // After "Add a pin here" on a named Place, the name is text that the user cannot edit.
+      placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } }, mount(TEXT('label', 'Place name') + TEXT('body', 'Example Farm', 'p')));
+    } else if (variant.startsWith('place-') || variant === 'edit-place') {
+      placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } },
+        field(K.TextField, { defaultValue: PLACE_TEXT[variant] ?? '', helper: PLACE_HELPER[variant], label: 'Place name', placeholder: 'Search your places, or name a new one' }),
+        PLACE_LIST[variant] ? mount(listBox([listHeading('Places')].concat(PLACE_LIST[variant]), 'Places')) : null);
+    }
+
     const loading = variant === 'edit-loading';
     const loadFailed = variant === 'edit-load-failed';
     let body;
@@ -118,7 +144,7 @@ class Component extends DCLogic {
     } else {
       body = h(React.Fragment, null,
         variant === 'form-save-failed' ? mount(`<x-import component-from-global-scope="KinScape.Alert" tone="error" title="Couldn't save the pin">Your values are still here. Try again.</x-import>`) : null,
-        person, event, date, coordinates, address, precision, sources, notes);
+        person, event, date, placeName, coordinates, address, precision, sources, notes);
     }
 
     const footer = loadFailed
@@ -150,8 +176,8 @@ class Component extends DCLogic {
 
     let below = others;
     let above = null;
-    const newPoint = variant === 'form' || variant === 'form-saving' || variant === 'form-save-failed' || variant === 'edit-moved';
-    const onPin = variant === 'form-existing-place' || variant === 'edit' || variant === 'edit-loading' || variant === 'edit-load-failed';
+    const newPoint = variant === 'form' || variant === 'form-saving' || variant === 'form-save-failed' || variant === 'edit-moved' || variant === 'place-new';
+    const onPin = variant === 'form-existing-place' || variant === 'edit' || variant === 'edit-loading' || variant === 'edit-load-failed' || variant === 'edit-place' || variant === 'place-picked' || variant === 'place-fixed' || variant === 'place-unnamed';
 
     if (clickLook) {
       above = clickPopup;

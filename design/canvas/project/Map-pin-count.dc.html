@@ -40,10 +40,10 @@ class Component extends DCLogic {
     // The chain boards show the Pin popup with its rows, on the D10 dates: 1 January 1950 and 1 January 1995.
     const chained = variant.startsWith('popup-chain');
     // The Place line boards (EXP-04) draw the popup of Example Farm at Port Elizabeth. The dialog boards put "Place names" over the 1950 popup.
-    const placed = variant.startsWith('popup-place');
+    const hasPlace = variant.startsWith('popup-place');
     const dialog = variant.startsWith('names');
     const PLACE_DAYS = { 'popup-place-1790': 50404, 'popup-place-2022': 135140 };
-    const day = variant === 'popup-chain-range' ? 125278 : PLACE_DAYS[variant] ?? (chained || placed || dialog ? 108842 : 91109);
+    const day = variant === 'popup-chain-range' ? 125278 : PLACE_DAYS[variant] ?? (chained || hasPlace || dialog ? 108842 : 91109);
     const year = variant === 'popup-place-1790' ? '1790' : variant === 'popup-place-2022' ? '2022' : '1950';
     // Example Farm, in board pixels. The board places the marker, the fan and the popup from this point.
     const P = { x: 940, y: 400 };
@@ -82,7 +82,7 @@ class Component extends DCLogic {
       { days: '27 April 1994 – 2 July 1995', name: 'Pretoria-Witwatersrand-Vereeniging' },
       { days: '3 July 1995 – 31 December 2000', name: 'Gauteng' }
     ];
-    const SAMPLE = placed || dialog
+    const SAMPLE = hasPlace || dialog
       ? { address: 'Example Street, Port Elizabeth', event: 'birth', reading: `In ${year}`, recorded: year }
       : chained
       ? variant === 'popup-chain-range'
@@ -91,7 +91,7 @@ class Component extends DCLogic {
       : { address: 'Farm Example, district Example', event: 'residence', reading: 'From 1890 to 1905', recorded: 'FROM 1890 TO 1905' };
     // The chain rows are the Polity of data/polities.json at Port Elizabeth on the Map date. Before 1820 no boundary is known there.
     const PLACE_CHAIN = { 'popup-place-1790': [], 'popup-place-2022': [{ name: 'Eastern Cape' }] };
-    const chain = placed || dialog ? h(K.ChainRows, { rows: PLACE_CHAIN[variant] ?? [{ name: 'Cape of Good Hope' }] })
+    const chain = hasPlace || dialog ? h(K.ChainRows, { rows: PLACE_CHAIN[variant] ?? [{ name: 'Cape of Good Hope' }] })
       : !chained ? undefined
       : h(K.ChainRows, { rows: variant === 'popup-chain-loading' ? 'loading' : variant === 'popup-chain-range' ? RANGE : [{ name: 'Orange Free State' }] });
     // The Place line: the name on the Map date, with its span when only another name is nearest. A Place with no name reads "Name this place".
@@ -102,7 +102,7 @@ class Component extends DCLogic {
       'popup-place-2022': { name: 'Gqeberha', onOpen: noop },
       'popup-place-unnamed': { onOpen: noop }
     };
-    const place = placed || dialog ? PLACES[variant] ?? PLACES['popup-place'] : undefined;
+    const place = hasPlace || dialog ? PLACES[variant] ?? PLACES['popup-place'] : undefined;
     const pinPopup = state => h(K.PlacedPinPopup, {
       address: SAMPLE.address,
       chain,
@@ -137,7 +137,7 @@ class Component extends DCLogic {
       above = '';
     } else {
       below += pin(P.x, P.y) + selected;
-      popup = pinPopup(placed || dialog || variant === 'popup-chain' || variant === 'popup-chain-range' ? 'loaded' : variant === 'popup-chain-loading' ? 'loading' : variant);
+      popup = pinPopup(hasPlace || dialog || variant === 'popup-chain' || variant === 'popup-chain-range' ? 'loaded' : variant === 'popup-chain-loading' ? 'loading' : variant);
     }
 
     // The "Place names" dialog: two names, one empty row, the two errors, or the save failure. It opens over the popup that opened it.

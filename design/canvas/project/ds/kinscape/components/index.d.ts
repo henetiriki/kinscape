@@ -83,6 +83,13 @@ export type MenuEntry = {
     id: string;
     label: string;
 };
+/** The Place line of the Pin popup. M3.3.14 formats `span`, such as "1820–2021", "from 1820" or "c. 1820". */
+export type PinPlace = {
+    name?: string;
+    /** With a name, the name is a link. With no name, "Name this place" is the link. No `onOpen` leaves plain text or no line. */
+    onOpen?: () => void;
+    span?: string;
+};
 /** The states of the Pin popup: the details loaded, loading or failed. */
 export type PinPopupState = 'failed' | 'loaded' | 'loading';
 export type PopupPin = {
@@ -1330,6 +1337,8 @@ type PinPopupArgs = {
     onEdit?: () => void;
     /** Called by "Try again" in the failed state. */
     onRetry?: () => void;
+    /** The Place line, between the dates and the address box. Only the loaded state draws it. */
+    place?: PinPlace;
     /** The reading of the date, such as "From 1890 to 1905". */
     reading: string;
     /** The date as recorded, such as "FROM 1890 TO 1905". */
@@ -1353,7 +1362,7 @@ declare const PhoneNote: ({ foot }: {
     foot?: boolean;
 }) => import("react").JSX.Element;
 /** The popup of a Pin (PIN-02): the Person, the event type, both date lines and the address. */
-export declare const PinPopup: ({ address, chain, event, form, name, onAddHere, onClose, onEdit, onRetry, reading, recorded, state, }: PinPopupArgs) => import("react").JSX.Element;
+export declare const PinPopup: ({ event, form, name, onAddHere, onClose, onEdit, onRetry, state, ...content }: PinPopupArgs) => import("react").JSX.Element;
 /** The floating popup at a map point, in pixels from the corner of the overlay area. */
 export declare const PlacedPinPopup: ({ x, y, ...rest }: {
     x: number;

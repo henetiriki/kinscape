@@ -1,4 +1,4 @@
-<!-- @dsCard group="Overlays" height=420 -->
+<!-- @dsCard group="Overlays" height=460 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -19,8 +19,8 @@ body { margin: 0; padding: 16px; font-family: var(--font-body); }
   var h = React.createElement;
   var noop = function () {};
   var Control = window.KinScape["PinPopup"];
-  var handlers = ["onClose","onRetry"];
-  var states = [{"label":"PinPopup · loaded","props":{"event":"residence","reading":"From 1890 to 1905","recorded":"FROM 1890 TO 1905","form":"floating","state":"loaded","address":"Farm Example, district Example","name":"Example Person"}},{"label":"PinPopup · loading","props":{"event":"residence","reading":"From 1890 to 1905","recorded":"FROM 1890 TO 1905","form":"floating","state":"loading"}},{"label":"PinPopup · failed","props":{"event":"residence","reading":"From 1890 to 1905","recorded":"FROM 1890 TO 1905","form":"floating","state":"failed"}},{"label":"PinPopup · sheet","props":{"event":"residence","reading":"From 1890 to 1905","recorded":"FROM 1890 TO 1905","form":"sheet","state":"loaded","address":"Farm Example, district Example","name":"Example Person"}}];
+  var handlers = ["onClose","onRetry","place.onOpen"];
+  var states = [{"label":"PinPopup · loaded","props":{"event":"residence","reading":"From 1890 to 1905","recorded":"FROM 1890 TO 1905","form":"floating","state":"loaded","address":"Farm Example, district Example","name":"Example Person"}},{"label":"PinPopup · loading","props":{"event":"residence","reading":"From 1890 to 1905","recorded":"FROM 1890 TO 1905","form":"floating","state":"loading"}},{"label":"PinPopup · failed","props":{"event":"residence","reading":"From 1890 to 1905","recorded":"FROM 1890 TO 1905","form":"floating","state":"failed"}},{"label":"PinPopup · sheet","props":{"event":"residence","reading":"From 1890 to 1905","recorded":"FROM 1890 TO 1905","form":"sheet","state":"loaded","address":"Farm Example, district Example","name":"Example Person"}},{"label":"PinPopup · place","props":{"event":"residence","reading":"From 1890 to 1905","recorded":"FROM 1890 TO 1905","form":"floating","state":"loaded","address":"Farm Example, district Example","name":"Example Person","place":{"name":"Port Elizabeth","span":"1820–2021"}}}];
   var give = function (props, names) {
     names.forEach(function (name) {
       var at = name.indexOf('.');

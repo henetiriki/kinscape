@@ -12,6 +12,7 @@ The floating popup at a map point, in pixels from the corner of the overlay area
 | `onClose` | `(() => void)` | no | Called by Close and by Esc inside the floating popup. |
 | `onEdit` | `(() => void)` | no | "Edit" in the floating popup calls it. |
 | `onRetry` | `(() => void)` | no | Called by "Try again" in the failed state. |
+| `place` | `PinPlace` | no | The Place line, between the dates and the address box. Only the loaded state draws it. |
 | `reading` | `string` | yes | The reading of the date, such as "From 1890 to 1905". |
 | `recorded` | `string` | yes | The date as recorded, such as "FROM 1890 TO 1905". |
 | `state` | `"failed" \| "loaded" \| "loading"` | yes | Loading and failed show the event type and both date lines only. |

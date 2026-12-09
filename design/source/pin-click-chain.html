@@ -8,6 +8,8 @@
     <style>
       body{margin:0}
       .pin-panel{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+      /* The snapshot drops the bundle CSS, and the exporter cannot inline a ::placeholder rule, so the board sets it. */
+      input[placeholder="Search your places, or name a new one"]::placeholder{color:#4A544C}
     </style>
     <style data-pseudo="">
       [data-pseudo="1"]::before{content: ""; height: 44px; position: absolute; top: 19px; left: 19px; translate: -50% -50%; width: 44px;}
@@ -273,22 +275,22 @@
             style="--gap: 1rem; --x: 760px; --y: 330px; left: 760px; top: 238px; translate: -320px 0px; z-index: 20; position: absolute;">
             <div
               aria-label="Add a pin here"
-              class="_popup_1icig_2 _floating_1w41m_13 _base_1w41m_2"
+              class="_popup_17yvt_2 _floating_1w41m_13 _base_1w41m_2"
               role="dialog"
               style="background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.1) 0px 1px 4px 0px, rgba(24, 33, 27, 0.2) 0px 11px 32px 0px; gap: 12px; padding: 16px; width: 304px; flex-direction: column; display: flex; position: relative;">
               <span
                 aria-hidden="true"
-                class="_pointer_12maq_190 _pointer_1icig_97"
+                class="_pointer_12maq_190 _pointer_17yvt_105"
                 data-testid="pointer"
                 style="background: rgb(255, 255, 255); height: 12px; width: 12px; position: absolute; translate: -50% -50%; rotate: 45deg; left: 304px; top: 92px;"></span>
               <div
                 class="_body_11gib_16"
                 style="gap: 12px; min-height: 92px; flex-direction: column; display: flex;">
                 <div
-                  class="_top_1icig_33"
+                  class="_top_17yvt_33"
                   style="align-items: flow-start; gap: 8px; justify-content: space-between; display: flex;">
                   <div
-                    class="_header_1icig_40"
+                    class="_header_17yvt_40"
                     style="gap: 4px; flex-direction: column; min-width: 0px; display: flex;">
                     <span
                       class="_overline_v504w_76"
@@ -302,7 +304,7 @@
                     </span>
                   </div>
                   <span
-                    class="_close_1icig_60"
+                    class="_close_17yvt_60"
                     style="margin: -8px -8px 0px 0px; flex: 0 0 auto;">
                     <button
                       aria-label="Close"

@@ -90,7 +90,7 @@
   // A row is { name, from, to } with an optional nameError and toError. Remove is named "Remove {name}", as Chip names its remove button.
   const placeNameRow = row => {
     const field = (part, label, value, error) => `<x-import component-from-global-scope="KinScape.${part}" label="${label}" default-value="${value}"${error ? ` error="${error}"` : ''} auto-complete="off" spell-check="false"></x-import>`;
-    const remove = `<span style="flex: none; margin-top: var(--space-inset-l)"><x-import component-from-global-scope="KinScape.IconButton" label="Remove ${row.name || 'name'}"><x-import component-from-global-scope="KinScape.Icon" name="close" size="m"></x-import></x-import></span>`;
+    const remove = `<span style="flex: none; margin-top: calc(var(--space-inset-l) + var(--space-inset-2xs))"><x-import component-from-global-scope="KinScape.IconButton" label="Remove ${row.name || 'name'}"><x-import component-from-global-scope="KinScape.Icon" name="close" size="m"></x-import></x-import></span>`;
 
     return `<div style="display: flex; align-items: flex-start; gap: var(--space-gap-s)"><div style="flex: 1; min-width: 0">${field('TextField', 'Name', row.name, row.nameError)}</div><div style="flex: none; width: var(--size-date-field)">${field('FuzzyDateField', 'From', row.from || '')}</div><div style="flex: none; width: var(--size-date-field)">${field('FuzzyDateField', 'To', row.to || '', row.toError)}</div>${remove}</div>`;
   };

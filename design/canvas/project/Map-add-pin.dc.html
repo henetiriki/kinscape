@@ -16,7 +16,7 @@
 body{margin:0}
 .pin-panel{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
 /* The snapshot drops the bundle CSS, and the exporter cannot inline a ::placeholder rule, so the board sets it. */
-input[placeholder="Search your places, or name a new one"]::placeholder{color:#4A544C}
+input[placeholder="Search or name a place"]::placeholder{color:#4A544C}
 </style>
 </helmet>
 <div data-own="frame" style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--map-sea); font-family: var(--font-body); color: var(--ink)">
@@ -127,7 +127,7 @@ class Component extends DCLogic {
       placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } }, mount(TEXT('label', 'Place name') + TEXT('body', 'Example Farm', 'p')));
     } else if (variant.startsWith('place-') || variant === 'edit-place') {
       placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } },
-        field(K.TextField, { defaultValue: PLACE_TEXT[variant] ?? '', helper: PLACE_HELPER[variant], label: 'Place name', placeholder: 'Search your places, or name a new one' }),
+        field(K.TextField, { defaultValue: PLACE_TEXT[variant] ?? '', helper: PLACE_HELPER[variant], label: 'Place name', placeholder: 'Search or name a place' }),
         PLACE_LIST[variant] ? mount(listBox([listHeading('Places')].concat(PLACE_LIST[variant]), 'Places')) : null);
     }
 

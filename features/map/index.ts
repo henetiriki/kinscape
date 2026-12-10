@@ -8,4 +8,4 @@ export { MapShell } from '@ks/features/map/components/MapShell';
 export { halosLayer } from '@ks/features/map/layers/halos';
 export { pinsLayer } from '@ks/features/map/layers/pins';
 export { polityLayer } from '@ks/features/map/layers/polities';
-export type { ClickProp } from '@ks/features/map/types';
+export type { ClickProp, FilterPeople } from '@ks/features/map/types';

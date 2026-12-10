@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
 
@@ -15,6 +15,16 @@ export const fetchPeople = async (): Promise<PersonSummary[]> => {
   }
 
   return (await response.json()) as PersonSummary[];
+};
+
+/**
+ * Marks the Persons as stale after a Person save. A reader that is mounted, such as the map, asks
+ * again. With no reader, the query is already gone.
+ */
+export const useReloadPeople = () => {
+  const client = useQueryClient();
+
+  return () => void client.invalidateQueries({ queryKey: ['people'] });
 };
 
 /**

@@ -20,6 +20,16 @@ export type ClickProp = {
 /** A Pin of a fan: its id, its Event type and the reading of its date, such as "From 1890 to 1905". */
 export type FanPin = { event: EventType; id: string; reading: string };
 
+/**
+ * What the Person and Surname fields need of the Persons. `choices` starts with "Anyone". `disabled`
+ * is true while the Persons load and after a failed load. `helper` is the line under Surname.
+ */
+export type FilterPeople = {
+  choices: { label: string; value: string }[];
+  disabled: boolean;
+  helper: string;
+};
+
 /** The image data MapLibre takes for `addImage`. */
 export type IconImage = {
   data: Uint8ClampedArray;

@@ -11,14 +11,14 @@ import {
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Layer, MapHandle } from '@ks/features/map/types';
+import type { FilterPeople, Layer, MapHandle } from '@ks/features/map/types';
 import type { Day, Source } from '@ks/lib/domain/boundaries/types.ts';
 import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { polityCollection } from '@ks/lib/domain/map/features.mts';
 import { dayOf, yearOf } from '@ks/lib/domain/map/map-date.mts';
-import { ALL_EVENTS } from '@ks/lib/domain/pins/filters.mts';
+import { ALL_EVENTS, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
 
 const mapView = vi.hoisted(() => vi.fn());
@@ -346,22 +346,35 @@ it('puts the checked "Uncertainty halos" row under the Pins row, and the legend 
 // EXP-03
 describe('the Filters tab', () => {
   const today = dayOf(new Date());
+  const PEOPLE: FilterPeople = {
+    choices: [
+      { label: 'Anyone', value: '' },
+      { label: 'Rossouw, Jan (1850–1910)', value: 'p1' },
+    ],
+    disabled: false,
+    helper: 'Matches spelling variants too',
+  };
   const Filtered = ({
     nearest,
+    people,
     start = ALL_EVENTS,
     visibleLayers = [polityLayer, pinsLayer([])],
   }: {
     nearest?: (day: Day, lastDay: Day) => Day | undefined;
+    people?: FilterPeople;
     start?: PinFilters['events'];
     visibleLayers?: Layer[];
   }) => {
-    const [value, setValue] = useState<PinFilters>({ events: start });
+    const [value, setValue] = useState<PinFilters>({
+      ...NO_FILTERS,
+      events: start,
+    });
 
     return (
       <MapShell
         {...account}
         coverage={coverage}
-        filters={{ nearest, onChange: setValue, value }}
+        filters={{ nearest, onChange: setValue, people, value }}
         layers={visibleLayers}
         sources={sources}
       />
@@ -420,6 +433,62 @@ describe('the Filters tab', () => {
     expect(screen.getByRole('tab', { name: 'Filters' }).textContent).toBe(
       'Filters'
     );
+  });
+
+  // EXP-03
+  it('shows Person and Surname with the people, in the order of the fields', () => {
+    render(<Filtered people={PEOPLE} />);
+    openFilters();
+
+    const person = screen.getByLabelText('Person') as HTMLSelectElement;
+
+    expect([...person.options].map(option => option.textContent)).toEqual([
+      'Anyone',
+      'Rossouw, Jan (1850–1910)',
+    ]);
+    expect(person.disabled).toBe(false);
+    expect(
+      (screen.getByLabelText('Surname') as HTMLInputElement).disabled
+    ).toBe(false);
+    screen.getByText('Matches spelling variants too');
+  });
+
+  // EXP-03
+  it('counts Person and Surname in the badge, and "Clear filters" clears them', () => {
+    render(<Filtered people={PEOPLE} />);
+    openFilters();
+    fireEvent.change(screen.getByLabelText('Person'), {
+      target: { value: 'p1' },
+    });
+    fireEvent.change(screen.getByLabelText('Surname'), {
+      target: { value: 'Rossouw' },
+    });
+    fireEvent.keyDown(screen.getByLabelText('Surname'), { key: 'Enter' });
+    screen.getByRole('tab', { name: 'Filters, 2 active' });
+    screen.getByRole('button', { name: 'Remove Rossouw' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+    expect((screen.getByLabelText('Person') as HTMLSelectElement).value).toBe(
+      ''
+    );
+    expect(screen.queryByRole('button', { name: 'Remove Rossouw' })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Filters' }).textContent).toBe(
+      'Filters'
+    );
+  });
+
+  // EXP-03
+  it('disables Person and Surname while the people load or failed', () => {
+    render(<Filtered people={{ ...PEOPLE, disabled: true }} />);
+    openFilters();
+
+    expect(
+      (screen.getByLabelText('Person') as HTMLSelectElement).disabled
+    ).toBe(true);
+    expect(
+      (screen.getByLabelText('Surname') as HTMLInputElement).disabled
+    ).toBe(true);
   });
 
   it('goes back to the Layers tab', () => {
@@ -526,7 +595,7 @@ describe('the Filters tab', () => {
           filters={{
             nearest: () => asDay(today - 800),
             onChange: vi.fn(),
-            value: { events: ALL_EVENTS },
+            value: NO_FILTERS,
           }}
           layers={[polityLayer, pinsLayer([])]}
           sources={sources}

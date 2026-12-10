@@ -26,6 +26,7 @@ vi.mock('@ks/server/auth/current.mts', () => ({
 import EditPerson, { viewport as editViewport } from '@ks/app/people/[id]/page';
 import PeopleLayout from '@ks/app/people/layout';
 import NewPerson, { viewport as newViewport } from '@ks/app/people/new/page';
+import { QueryProvider } from '@ks/app/QueryProvider';
 import { personInputSchema } from '@ks/lib/domain/persons/schemas.mts';
 import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
 import { startSession } from '@ks/server/auth/sessions.mts';
@@ -87,7 +88,11 @@ const setup = async () => {
 };
 
 const edit = async (id: string) =>
-  render(await EditPerson({ params: Promise.resolve({ id }) }));
+  render(
+    <QueryProvider>
+      {await EditPerson({ params: Promise.resolve({ id }) })}
+    </QueryProvider>
+  );
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -97,7 +102,7 @@ beforeEach(() => {
 describe('/people/new', () => {
   it('shows the empty form, with the Avatar initial from the email', async () => {
     await setup();
-    render(await NewPerson());
+    render(<QueryProvider>{await NewPerson()}</QueryProvider>);
 
     screen.getByRole('heading', { level: 1, name: 'Add a person' });
     expect(

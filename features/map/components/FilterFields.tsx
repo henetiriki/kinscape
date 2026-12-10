@@ -29,6 +29,8 @@ type PersonProps = {
   onPersonChange: (value: string) => void;
   people: Choice[];
   person: string;
+  /** True while the Persons load or after they failed to load. */
+  personDisabled?: boolean;
 };
 
 type SurnameProps = {
@@ -36,6 +38,8 @@ type SurnameProps = {
   /** A line under Surname, such as what the field matches. */
   surnameHelper?: string;
   surnames: string[];
+  /** True while the Persons load or after they failed to load. */
+  surnamesDisabled?: boolean;
 };
 
 /**
@@ -51,6 +55,7 @@ export const FilterFields = (
   <div className={styles.fields}>
     {props.people && (
       <SelectField
+        disabled={props.personDisabled}
         label='Person'
         onChange={event => props.onPersonChange(event.target.value)}
         options={props.people}
@@ -59,6 +64,7 @@ export const FilterFields = (
     )}
     {props.surnames && (
       <TokenField
+        disabled={props.surnamesDisabled}
         helper={props.surnameHelper}
         label='Surname'
         onChange={props.onSurnamesChange}

@@ -4,9 +4,11 @@ import type { ComponentProps } from 'react';
 
 import { useCallback, useMemo, useState } from 'react';
 
+import type { FilterPeople } from '@ks/features/map';
 import type { FixedPlace } from '@ks/features/people';
 import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
+import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
 import type { MapPin, PinFilters } from '@ks/lib/domain/pins/types.ts';
 
 import { useAddPin } from '@ks/app/@map/useAddPin';
@@ -15,11 +17,17 @@ import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
 import { halosLayer, MapShell, pinsLayer, polityLayer } from '@ks/features/map';
+import { usePeople } from '@ks/features/people';
 import { usePinDetails, usePins } from '@ks/features/pins';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
+import {
+  byName,
+  personLabel,
+  surnameMatch,
+} from '@ks/lib/domain/persons/list.mts';
 import { chainRowsOf, savedText } from '@ks/lib/domain/pins/chain.mts';
-import { keeps, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
+import { NO_FILTERS, pinKeeper } from '@ks/lib/domain/pins/filters.mts';
 import {
   EVENT_WINDOW_YEARS,
   nearestShownDay,
@@ -143,34 +151,105 @@ const useSaveToast = (placed: boolean) => {
 };
 
 /**
+ * The error toast of a failed load, with "Try again". It stays hidden once dismissed; a new failure
+ * has a new time, so it shows again.
+ */
+const useFailedToast = (
+  {
+    errorUpdatedAt,
+    isError,
+    refetch,
+  }: { errorUpdatedAt: number; isError: boolean; refetch: () => unknown },
+  text: string,
+  placed: boolean
+) => {
+  const [dismissedAt, setDismissedAt] = useState(0);
+
+  return (
+    isError &&
+    errorUpdatedAt !== dismissedAt && (
+      <Toast
+        action='Try again'
+        onAction={() => void refetch()}
+        onDismiss={() => setDismissedAt(errorUpdatedAt)}
+        placed={placed}
+        tone='error'>
+        {text}
+      </Toast>
+    )
+  );
+};
+
+const NO_PEOPLE: PersonSummary[] = [];
+
+const SPELLINGS = 'Matches spelling variants too';
+
+/** The Person field: "Anyone", then each Person in the order of the names. */
+const peopleChoices = (people: PersonSummary[]): FilterPeople['choices'] => [
+  { label: 'Anyone', value: '' },
+  ...people
+    .toSorted(byName)
+    .map(person => ({ label: personLabel(person), value: person.id })),
+];
+
+/** The line under Surname: what it matches, and the spellings of the Persons that the tokens keep (D5). */
+const surnameLine = (people: PersonSummary[], surnames: string[]): string => {
+  const { spellings } = surnameMatch(people, surnames);
+
+  return spellings.length > 0
+    ? `${SPELLINGS} (${spellings.join(', ')})`
+    : SPELLINGS;
+};
+
+/**
+ * The Persons of the Tree, and the toast for a failed load. The query stays while the map is
+ * mounted, and a Person save marks it as stale (`useReloadPeople`). The fields are disabled until
+ * the Persons are there, so a token never hides each Pin for a short time (D6).
+ */
+const usePeopleLoad = (phone: boolean) => {
+  const query = usePeople();
+  const { data } = query;
+
+  return {
+    loaded: data !== undefined,
+    people: data ?? NO_PEOPLE,
+    toast: useFailedToast(query, 'Your people did not load.', phone),
+  };
+};
+
+/**
  * The filters, the layers they draw and the `filters` prop of the shell. The filters live in state,
  * so a reload turns each chip on (MAP-10 can add the URL later). A filter that hides the open Pin
  * closes its popup. `nearest` is the day on which a kept Pin shows nearest to a day; it is
  * `undefined` until a Pin has loaded, so a Tree with no Pins gets no "No pins in {year}" notice.
+ * The keeper finds the Persons that the tokens keep once for each filter change, so a filter change
+ * sends no request (NFR-01).
  */
 const useFilteredPins = (
   data: MapPin[] | undefined,
   years: number,
   open: MapPin | undefined,
-  close: () => void
+  close: () => void,
+  {
+    loaded,
+    people,
+  }: Pick<ReturnType<typeof usePeopleLoad>, 'loaded' | 'people'>
 ) => {
   const [filters, setFilters] = useState<PinFilters>(NO_FILTERS);
+  const keeps = useMemo(() => pinKeeper(filters, people), [filters, people]);
   const layers = useMemo(
     // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
-    () => [
-      polityLayer,
-      pinsLayer(data ?? [], years, pin => keeps(filters, pin)),
-      halosLayer,
-    ],
-    [data, filters, years]
+    () => [polityLayer, pinsLayer(data ?? [], years, keeps), halosLayer],
+    [data, keeps, years]
   );
   const kept = useMemo(
-    () =>
-      shownPins(
-        (data ?? []).filter(pin => keeps(filters, pin)),
-        years
-      ),
-    [data, filters, years]
+    () => shownPins((data ?? []).filter(keeps), years),
+    [data, keeps, years]
+  );
+  const choices = useMemo(() => peopleChoices(people), [people]);
+  const helper = useMemo(
+    () => surnameLine(people, filters.surnames),
+    [people, filters.surnames]
   );
 
   return {
@@ -181,8 +260,9 @@ const useFilteredPins = (
       onChange: (value: PinFilters) => {
         setFilters(value);
 
-        if (open && !keeps(value, open)) close();
+        if (open && !pinKeeper(value, people)(open)) close();
       },
+      people: { choices, disabled: !loaded, helper },
       value: filters,
     },
     layers,
@@ -210,18 +290,25 @@ export const MapWithPins = (
     | 'toast'
   >
 ) => {
-  const { data, errorUpdatedAt, isError, refetch } = usePins();
+  const pins = usePins();
+  const { data } = pins;
   const phone = usePhone();
+  const pinsToast = useFailedToast(pins, 'Your pins did not load.', phone);
+  const peopleLoad = usePeopleLoad(phone);
   const { onSaved, saved } = useSaveToast(phone);
   const add = useAddPin(onSaved);
-  // The toast of one failure stays hidden once dismissed; a new failure has a new time.
-  const [dismissedAt, setDismissedAt] = useState(0);
   const [openId, setOpenId] = useState<string>();
   // Nothing saves the window, so each load starts at the default (MAP-10 can add the URL later).
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
   const close = useCallback(() => setOpenId(undefined), []);
   const open = data?.find(({ id }) => id === openId);
-  const { filters, layers } = useFilteredPins(data, years, open, close);
+  const { filters, layers } = useFilteredPins(
+    data,
+    years,
+    open,
+    close,
+    peopleLoad
+  );
 
   return (
     <MapShell
@@ -239,19 +326,7 @@ export const MapWithPins = (
       }}
       panel={add.panel}
       pin={open && pinProp(open, years, close, add)}
-      toast={
-        saved ??
-        (isError && errorUpdatedAt !== dismissedAt && (
-          <Toast
-            action='Try again'
-            onAction={() => void refetch()}
-            onDismiss={() => setDismissedAt(errorUpdatedAt)}
-            placed={phone}
-            tone='error'>
-            Your pins did not load.
-          </Toast>
-        ))
-      }
+      toast={saved ?? (pinsToast || peopleLoad.toast)}
     />
   );
 };

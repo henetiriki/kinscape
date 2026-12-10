@@ -1,8 +1,14 @@
-import { act, render, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { QueryProvider } from '@ks/app/QueryProvider';
-import { usePeople } from '@ks/features/people/query';
+import { usePeople, useReloadPeople } from '@ks/features/people/query';
 import { fetchPeople } from '@ks/features/people/query';
 
 // PIN-01, NFR-03. Data is synthetic.
@@ -101,6 +107,39 @@ it('asks again when a new reader mounts after the last one unmounted', async () 
     expect(fetchStub).toHaveBeenCalledTimes(2);
   });
   expect(fetchStub.mock.calls[1][0]).toBe('/data/people');
+});
+
+const Reload = () => {
+  const reload = useReloadPeople();
+
+  return (
+    <button onClick={reload} type='button'>
+      Reload
+    </button>
+  );
+};
+
+// PIN-01, EXP-03
+it('asks again for the Persons that a mounted reader holds after a reload', async () => {
+  fetchStub.mockImplementation(async () => Response.json([PERSON]));
+
+  render(
+    <QueryProvider>
+      <Probe name='one' />
+      <Reload />
+    </QueryProvider>
+  );
+
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('one: 1');
+  });
+  fetchStub.mockImplementation(async () => Response.json([PERSON, PERSON]));
+  fireEvent.click(screen.getByText('Reload'));
+
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('one: 2');
+  });
+  expect(fetchStub).toHaveBeenCalledTimes(2);
 });
 
 it('leaves no Person in local storage or session storage', async () => {

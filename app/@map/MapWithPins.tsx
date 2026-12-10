@@ -9,6 +9,7 @@ import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
 import type { MapPin, PinFilters } from '@ks/lib/domain/pins/types.ts';
+import type { ParentLink } from '@ks/lib/domain/relationships/types.ts';
 
 import { useAddPin } from '@ks/app/@map/useAddPin';
 import { Toast } from '@ks/app/components/feedback/Toast';
@@ -16,7 +17,7 @@ import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
 import { halosLayer, MapShell, pinsLayer, polityLayer } from '@ks/features/map';
-import { usePeople } from '@ks/features/people';
+import { useParentLinks, usePeople } from '@ks/features/people';
 import { usePinDetails, usePins } from '@ks/features/pins';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
@@ -193,23 +194,50 @@ const usePeopleLoad = (phone: boolean) => {
   };
 };
 
+const NO_LINKS: ParentLink[] = [];
+
+/**
+ * The parent links of the Tree, and the toast for a failed load. Branch is ready only with links
+ * that loaded, as the Persons are (D4).
+ */
+const useLinksLoad = (phone: boolean) => {
+  const query = useParentLinks();
+  const { data, isError } = query;
+
+  return {
+    links: data ?? NO_LINKS,
+    ready: data !== undefined && !isError,
+    toast: useFailedToast(query, 'Your family links did not load.', phone),
+  };
+};
+
 /**
  * The filters, the layers they draw and the `filters` prop of the shell. The filters live in state,
  * so a reload turns each chip on (MAP-10 can add the URL later). A filter that hides the open Pin
  * closes its popup. `nearest` is the day on which a kept Pin shows nearest to a day; it is
  * `undefined` until a Pin has loaded, so a Tree with no Pins gets no "No pins in {year}" notice.
- * The keeper finds the Persons that the tokens keep once for each filter change, so a filter change
- * sends no request (NFR-01).
+ * The keeper finds the Persons that the tokens and the branch keep once for each filter change, so
+ * a filter change sends no request (NFR-01).
  */
 const useFilteredPins = (
   data: MapPin[] | undefined,
   years: number,
   open: MapPin | undefined,
   close: () => void,
-  { people, ready }: Pick<ReturnType<typeof usePeopleLoad>, 'people' | 'ready'>
+  {
+    links,
+    people,
+  }: {
+    links: ReturnType<typeof useLinksLoad>;
+    people: ReturnType<typeof usePeopleLoad>;
+  }
 ) => {
   const [filters, setFilters] = useState<PinFilters>(NO_FILTERS);
-  const keeps = useMemo(() => pinKeeper(filters, people), [filters, people]);
+  const context = useMemo(
+    () => ({ links: links.links, people: people.people }),
+    [links.links, people.people]
+  );
+  const keeps = useMemo(() => pinKeeper(filters, context), [filters, context]);
   const layers = useMemo(
     // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
     () => [polityLayer, pinsLayer(data ?? [], years, keeps), halosLayer],
@@ -219,10 +247,14 @@ const useFilteredPins = (
     () => shownPins((data ?? []).filter(keeps), years),
     [data, keeps, years]
   );
-  const choices = useMemo(() => peopleChoices(people), [people]);
+  const choices = useMemo(() => peopleChoices(people.people), [people.people]);
+  const branchChoices = useMemo(
+    () => peopleChoices(people.people, 'Choose a person'),
+    [people.people]
+  );
   const helper = useMemo(
-    () => surnameLine(people, filters.surnames),
-    [people, filters.surnames]
+    () => surnameLine(people.people, filters.surnames),
+    [people.people, filters.surnames]
   );
 
   return {
@@ -233,9 +265,15 @@ const useFilteredPins = (
       onChange: (value: PinFilters) => {
         setFilters(value);
 
-        if (open && !pinKeeper(value, people)(open)) close();
+        if (open && !pinKeeper(value, context)(open)) close();
       },
-      people: { choices, disabled: !ready, helper },
+      people: {
+        branchChoices,
+        branchDisabled: !(people.ready && links.ready),
+        choices,
+        disabled: !people.ready,
+        helper,
+      },
       value: filters,
     },
     layers,
@@ -268,6 +306,7 @@ export const MapWithPins = (
   const phone = usePhone();
   const pinsToast = useFailedToast(pins, 'Your pins did not load.', phone);
   const peopleLoad = usePeopleLoad(phone);
+  const linksLoad = useLinksLoad(phone);
   const { onSaved, saved } = useSaveToast(phone);
   const add = useAddPin(onSaved);
   const [openId, setOpenId] = useState<string>();
@@ -275,13 +314,10 @@ export const MapWithPins = (
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
   const close = useCallback(() => setOpenId(undefined), []);
   const open = data?.find(({ id }) => id === openId);
-  const { filters, layers } = useFilteredPins(
-    data,
-    years,
-    open,
-    close,
-    peopleLoad
-  );
+  const { filters, layers } = useFilteredPins(data, years, open, close, {
+    links: linksLoad,
+    people: peopleLoad,
+  });
 
   return (
     <MapShell
@@ -299,7 +335,7 @@ export const MapWithPins = (
       }}
       panel={add.panel}
       pin={open && pinProp(open, years, close, add)}
-      toast={saved ?? (pinsToast || peopleLoad.toast)}
+      toast={saved ?? (pinsToast || peopleLoad.toast || linksLoad.toast)}
     />
   );
 };

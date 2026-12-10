@@ -348,6 +348,11 @@ describe('the Filters tab', () => {
   const today = dayOf(new Date());
   const JAN = '01900000-0000-7000-9000-000000000001';
   const PEOPLE: FilterPeople = {
+    branchChoices: [
+      { label: 'Choose a person', value: '' },
+      { label: 'Rossouw, Jan (1850–1910)', value: JAN },
+    ],
+    branchDisabled: false,
     choices: [
       { label: 'Anyone', value: '' },
       { label: 'Rossouw, Jan (1850–1910)', value: JAN },
@@ -499,6 +504,101 @@ describe('the Filters tab', () => {
     expect(
       (screen.getByLabelText('Surname') as HTMLInputElement).disabled
     ).toBe(true);
+  });
+
+  describe('Branch', () => {
+    const branch = () => screen.getByLabelText('Branch') as HTMLSelectElement;
+    const direction = (value: string) =>
+      fireEvent.change(branch(), { target: { value } });
+    const second = (label: string) =>
+      screen.getByLabelText(label) as HTMLSelectElement;
+
+    // EXP-03
+    it('offers Everyone, Ancestors of… and Descendants of…, with no second field at first', () => {
+      render(<Filtered people={PEOPLE} />);
+      openFilters();
+
+      expect([...branch().options].map(option => option.textContent)).toEqual([
+        'Everyone',
+        'Ancestors of…',
+        'Descendants of…',
+      ]);
+      expect(screen.queryByLabelText('Ancestors of')).toBeNull();
+      expect(screen.queryByLabelText('Descendants of')).toBeNull();
+    });
+
+    // EXP-03 (D2)
+    it('shows the second field with its label, and counts Branch only with a Person', () => {
+      render(<Filtered people={PEOPLE} />);
+      openFilters();
+      direction('descendants');
+
+      expect(
+        [...second('Descendants of').options].map(o => o.textContent)
+      ).toEqual(['Choose a person', 'Rossouw, Jan (1850–1910)']);
+      expect(screen.getByRole('tab', { name: 'Filters' }).textContent).toBe(
+        'Filters'
+      );
+      fireEvent.change(second('Descendants of'), { target: { value: JAN } });
+      screen.getByRole('tab', { name: 'Filters, 1 active' });
+    });
+
+    // EXP-03 (D3)
+    it('keeps the Person on a change of direction and clears it on Everyone', () => {
+      render(<Filtered people={PEOPLE} />);
+      openFilters();
+      direction('descendants');
+      fireEvent.change(second('Descendants of'), { target: { value: JAN } });
+      direction('ancestors');
+      expect(second('Ancestors of').value).toBe(JAN);
+      direction('');
+      expect(screen.queryByLabelText('Ancestors of')).toBeNull();
+      direction('descendants');
+      expect(second('Descendants of').value).toBe('');
+    });
+
+    // EXP-03
+    it('puts Branch back to Everyone with "Clear filters", and drops the second field', () => {
+      render(<Filtered people={PEOPLE} />);
+      openFilters();
+      direction('ancestors');
+      fireEvent.change(second('Ancestors of'), { target: { value: JAN } });
+      fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+      expect(branch().value).toBe('');
+      expect(screen.queryByLabelText('Ancestors of')).toBeNull();
+    });
+
+    // EXP-03 (D4)
+    it('disables Branch and its second field while the people or the links are not ready', () => {
+      render(<Filtered people={{ ...PEOPLE, branchDisabled: true }} />);
+      openFilters();
+      expect(branch().disabled).toBe(true);
+      expect(
+        (screen.getByLabelText('Person') as HTMLSelectElement).disabled
+      ).toBe(false);
+    });
+
+    // EXP-03
+    it('ignores a value that is no direction', () => {
+      render(<Filtered people={PEOPLE} />);
+      openFilters();
+      direction('descendants');
+      fireEvent.change(second('Descendants of'), { target: { value: 'x' } });
+      expect(second('Descendants of').value).toBe('');
+    });
+
+    // NFR-01 (D6)
+    it('marks filter-change in each filter change and gives MapView the value', () => {
+      const mark = vi.spyOn(performance, 'mark');
+
+      render(<Filtered people={PEOPLE} />);
+      openFilters();
+      direction('ancestors');
+
+      expect(mark).toHaveBeenCalledWith('filter-change');
+      expect(lastProps().filterValue).toMatchObject({ branch: 'ancestors' });
+    });
   });
 
   it('goes back to the Layers tab', () => {

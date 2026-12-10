@@ -82,10 +82,16 @@ const openLayers = (page: Page) =>
 const chip = (page: Page, name: string) =>
   page.getByRole('button', { exact: true, name });
 
+// Rossouw is the parent of Botha.
+const LINKS = [{ childId: BOTHA.id, parentId: ROSSOUW.id }];
+
 const start = async (page: Page, pins: unknown[], date = '1800') => {
   await page.route('**/data/pins', route => route.fulfill({ json: pins }));
   await page.route('**/data/people', route =>
     route.fulfill({ json: [ROSSOUW, BOTHA] })
+  );
+  await page.route('**/data/parent-links', route =>
+    route.fulfill({ json: LINKS })
   );
   await page.goto('/');
   await goTo(page, date);
@@ -95,7 +101,7 @@ test.describe('the Filters tab', () => {
   test.use({ storageState: fixtureStateFor(researcher.email) });
 
   // EXP-03
-  test('has each Event type chip on, no badge, Person and Surname, and no Branch', async ({
+  test('has each Event type chip on, no badge, Person, Surname and Branch', async ({
     page,
   }) => {
     await start(page, EACH_TYPE);
@@ -112,10 +118,63 @@ test.describe('the Filters tab', () => {
 
     await expect(page.getByLabel('Person')).toBeEnabled();
     await expect(page.getByLabel('Surname')).toBeEnabled();
-    await expect(page.getByLabel('Branch')).toHaveCount(0);
+    await expect(page.getByLabel('Branch')).toBeEnabled();
+    await expect(
+      page.getByRole('combobox', { name: 'Branch' }).getByRole('option')
+    ).toHaveText(['Everyone', 'Ancestors of…', 'Descendants of…']);
     await expect(
       page.getByText('Matches spelling variants too', { exact: true })
     ).toBeVisible();
+  });
+
+  // EXP-03, PPL-02
+  test('shows only the Pins of the descendants or the ancestors of the picked Person', async ({
+    page,
+  }) => {
+    await start(page, EACH_TYPE);
+    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
+    await openFilters(page);
+    await page.getByLabel('Branch').selectOption({ label: 'Descendants of…' });
+    // No Person is chosen: every Pin shows, and the badge does not count Branch.
+    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
+    await expect(
+      page.getByRole('tab', { exact: true, name: 'Filters' })
+    ).toBeVisible();
+    await page
+      .getByLabel('Descendants of')
+      .selectOption({ label: 'Botha, Anna (1850–1910)' });
+    await expect(
+      page.getByRole('tab', { name: 'Filters, 1 active' })
+    ).toBeVisible();
+    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length - 3);
+    // A change of direction keeps the Person: the ancestors of Botha are Botha and Rossouw.
+    await page.getByLabel('Branch').selectOption({ label: 'Ancestors of…' });
+    await expect(page.getByLabel('Ancestors of')).toHaveValue(BOTHA.id);
+    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
+    await page
+      .getByLabel('Ancestors of')
+      .selectOption({ label: 'Rossouw, Jan (1850–1910)' });
+    await expect.poll(() => drawnPins(page)).toBe(3);
+    await page.getByLabel('Branch').selectOption({ label: 'Everyone' });
+    await expect(page.getByLabel('Ancestors of')).toHaveCount(0);
+    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
+  });
+
+  // EXP-03
+  test('puts Branch back to Everyone with "Clear filters"', async ({
+    page,
+  }) => {
+    await start(page, EACH_TYPE);
+    await openFilters(page);
+    await page.getByLabel('Branch').selectOption({ label: 'Ancestors of…' });
+    await page
+      .getByLabel('Ancestors of')
+      .selectOption({ label: 'Rossouw, Jan (1850–1910)' });
+    await expect.poll(() => drawnPins(page)).toBe(3);
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await expect(page.getByLabel('Branch')).toHaveValue('');
+    await expect(page.getByLabel('Ancestors of')).toHaveCount(0);
+    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
   });
 
   // EXP-03
@@ -223,7 +282,7 @@ test.describe('the Filters tab', () => {
     const requests: string[] = [];
 
     page.on('request', request => {
-      if (/\/data\/(pins|people)/.test(request.url())) {
+      if (/\/data\/(pins|people|parent-links)/.test(request.url())) {
         requests.push(request.url());
       }
     });
@@ -237,6 +296,11 @@ test.describe('the Filters tab', () => {
     await page.getByLabel('Surname').press('Enter');
     await page.getByLabel('Person').selectOption({ label: 'Anyone' });
     await page.getByRole('button', { name: 'Remove Rossouw' }).click();
+    await page.getByLabel('Branch').selectOption({ label: 'Ancestors of…' });
+    await page
+      .getByLabel('Ancestors of')
+      .selectOption({ label: 'Botha, Anna (1850–1910)' });
+    await page.getByLabel('Branch').selectOption({ label: 'Everyone' });
     await chip(page, 'Birth').click();
     await goTo(page, '1950');
     await goTo(page, '1800');

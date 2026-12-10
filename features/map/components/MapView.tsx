@@ -277,19 +277,24 @@ const whenLoaded = (
   };
 };
 
-// A pick of the Event window rebuilds the Pins source, and `MapShell` marked the pick. The measure
-// runs to the next idle frame. The first value is no pick, so it measures nothing.
-const useWindowTiming = (map: MapRef, eventWindow: number | undefined) => {
-  const last = useRef(eventWindow);
+// A pick of the Event window or a filter change rebuilds the Pins source, and `MapShell` marked the
+// change. The measure runs from that mark to the next idle frame. The first value is no change, so
+// it measures nothing.
+const useRedrawTiming = (
+  map: MapRef,
+  value: unknown,
+  name: 'event-window' | 'filter'
+) => {
+  const last = useRef(value);
 
   useEffect(() => {
-    if (last.current === eventWindow) return;
+    if (last.current === value) return;
 
-    last.current = eventWindow;
+    last.current = value;
     map.current?.once('idle', () => {
-      performance.measure('event-window-redraw', 'event-window-change');
+      performance.measure(`${name}-redraw`, `${name}-change`);
     });
-  }, [eventWindow, map]);
+  }, [map, name, value]);
 };
 
 // A Map date change must not reload a source (NFR-01), so each data object goes to its source once.
@@ -397,14 +402,15 @@ const useIconResolver = (map: MapRef, layers: Layer[]) => {
   }, [layers, map]);
 };
 
-/** What the layers hold: the data, the icons and the measure of an Event window pick. */
+/** What the layers hold: the data, the icons and the measures of an Event window pick and a filter change. */
 const useLayerData = (
   map: MapRef,
   loaded: RefObject<boolean>,
   layers: Layer[],
-  eventWindow: number | undefined
+  changes: { eventWindow: number | undefined; filterValue: unknown }
 ) => {
-  useWindowTiming(map, eventWindow);
+  useRedrawTiming(map, changes.eventWindow, 'event-window');
+  useRedrawTiming(map, changes.filterValue, 'filter');
   useSourceData(map, loaded, layers);
   useIconResolver(map, layers);
 };
@@ -563,6 +569,7 @@ const useOpenPoint = (
 export const MapView = ({
   clicked,
   eventWindow,
+  filterValue,
   handle,
   layers,
   lookupSource,
@@ -579,6 +586,8 @@ export const MapView = ({
   clicked?: [number, number];
   /** The Event window in years. A change starts the `event-window-redraw` measure, from the mark that the pick set. */
   eventWindow?: number;
+  /** The value of the filters. A change starts the `filter-redraw` measure, from the mark that `MapShell` set. */
+  filterValue?: unknown;
   /** `MapView` fills it with the zoom calls once the map exists. */
   handle?: Ref<MapHandle>;
   /** The layers the map draws; the Map date filters each and `visible` shows or hides them. */
@@ -612,21 +621,16 @@ export const MapView = ({
     onOpenPoint,
     onZoomLimits,
   });
-
   const initial = { layers, mapDay, padding, visible };
 
   useMapHandle(handle, map);
   useCreateMap(container, map, loaded, initial, latest);
   usePadding(map, padding);
-  useLayerData(map, loaded, layers, eventWindow);
+  useLayerData(map, loaded, layers, { eventWindow, filterValue });
   useLookup(map, loaded, latest, lookupSource?.id);
 
-  const placed = useFiltersAndMarkers(map, loaded, latest, {
-    layers,
-    mapDay,
-    openId: open?.id,
-    visible,
-  });
+  const view = { layers, mapDay, openId: open?.id, visible };
+  const placed = useFiltersAndMarkers(map, loaded, latest, view);
 
   useOpenPoint(map, latest, open, clicked);
 

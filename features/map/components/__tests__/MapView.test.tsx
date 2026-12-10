@@ -911,6 +911,35 @@ describe('MapView', () => {
     measure.mockRestore();
   });
 
+  // NFR-01
+  it('times a change of the filters until idle, and not the first value', () => {
+    const measure = vi.spyOn(performance, 'measure');
+    const idles = () =>
+      maplibre.map.once.mock.calls.filter(([event]) => event === 'idle');
+    const first = { branch: '' };
+    const view = (filterValue: object) => (
+      <MapView
+        filterValue={filterValue}
+        layers={layers}
+        mapDay={FIVE}
+        padding={padding}
+        visible={on}
+      />
+    );
+    const { rerender } = render(view(first));
+    const before = idles().length;
+
+    rerender(view(first));
+    expect(idles()).toHaveLength(before);
+    // `MapShell` sets the mark at the change.
+    performance.mark('filter-change');
+    rerender(view({ branch: 'ancestors' }));
+    expect(idles()).toHaveLength(before + 1);
+    idles().at(-1)![1]();
+    expect(measure).toHaveBeenCalledWith('filter-redraw', 'filter-change');
+    measure.mockRestore();
+  });
+
   // NFR-01, PIN-02
   it('marks a Map date change, and not an open Pin or a layer toggle', () => {
     const mark = vi.spyOn(performance, 'mark');

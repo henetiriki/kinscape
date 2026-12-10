@@ -26,6 +26,7 @@ vi.mock('@ks/server/auth/current.mts', () => ({
 import Relationships, {
   metadata,
 } from '@ks/app/people/[id]/relationships/page';
+import { QueryProvider } from '@ks/app/QueryProvider';
 import { personInputSchema } from '@ks/lib/domain/persons/schemas.mts';
 import { relationshipInputSchema } from '@ks/lib/domain/relationships/schemas.mts';
 import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
@@ -146,10 +147,12 @@ const setup = async ({ relationships = true } = {}): Promise<Seed> => {
 
 const open = async (id = ME, edit?: string | string[]) =>
   render(
-    await Relationships({
-      params: Promise.resolve({ id }),
-      searchParams: Promise.resolve({ edit }),
-    })
+    <QueryProvider>
+      {await Relationships({
+        params: Promise.resolve({ id }),
+        searchParams: Promise.resolve({ edit }),
+      })}
+    </QueryProvider>
   );
 
 const group = (name: string) => within(screen.getByRole('region', { name }));

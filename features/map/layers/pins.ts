@@ -21,7 +21,7 @@ import {
   groupByPlace,
   sharedPlaces,
 } from '@ks/lib/domain/pins/shared-places.mts';
-import { EVENT_WINDOW_YEARS, shownDays } from '@ks/lib/domain/pins/shown.mts';
+import { EVENT_WINDOW_YEARS, shownPins } from '@ks/lib/domain/pins/shown.mts';
 import { haloStepOf } from '@ks/lib/domain/pins/uncertainty.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 import { EVENT_ORDER, EVENT_PATHS } from '@ks/lib/ui/EventGlyph';
@@ -170,20 +170,21 @@ export const PINS_LAYER_ID = 'pins';
  * The Map date only changes the filter and the markers, so the source holds every Pin and no
  * request is sent (NFR-01). Two circles under the symbols draw the selection ring; their filter
  * keeps only the open Pin (PIN-02), so no ring shows while none is open.
+ * `keep` drops the Pins that the filters hide (EXP-03): the source, the halos and the markers hold
+ * the kept Pins only, so a Place with one kept Pin shows it alone. The row counts the kept Pins
+ * that show on the day, of all Pins.
  */
 export const pinsLayer = (
   mapPins: MapPin[],
-  years: number = EVENT_WINDOW_YEARS
+  years: number = EVENT_WINDOW_YEARS,
+  keep: (pin: MapPin) => boolean = () => true
 ): Layer => {
-  const pins = mapPins.map((pin): ShownPin => ({
-    ...pin,
-    shown: shownDays(pin, years),
-  }));
+  const pins = shownPins(mapPins.filter(keep), years);
   const groups = groupByPlace(pins);
 
   return {
     description: (day: Day) =>
-      `${pins.filter(({ shown }) => isCurrentOn(shown, day)).length} of ${pins.length} shown on this date`,
+      `${pins.filter(({ shown }) => isCurrentOn(shown, day)).length} of ${mapPins.length} shown on this date`,
     filters: pinFilters,
     group: 'pins',
     icons: Object.fromEntries(

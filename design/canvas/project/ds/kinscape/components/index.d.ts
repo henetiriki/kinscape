@@ -978,27 +978,41 @@ export declare const EventWindowField: ({ onChange, value, }: {
 }) => import("react").JSX.Element;
 export type EventWindowFieldProps = Parameters<typeof EventWindowField>[0];
 
+type BranchProps = {
+    branch: string;
+    branches: Choice[];
+    onBranchChange: (value: string) => void;
+};
 type Choice = {
     label: string;
     value: string;
 };
-/** The Filters tab, in order: Person, Surname, Event type, Branch. The caller holds every value. */
-export declare const FilterFields: ({ branch, branches, events, eventTypes, onBranchChange, onEventToggle, onPersonChange, onSurnamesChange, people, person, surnameHelper, surnames, }: {
-    branch: string;
-    branches: Choice[];
+type EventProps = {
     /** The chosen Event types. */
     events: string[];
     eventTypes: ChipOption[];
-    onBranchChange: (value: string) => void;
     onEventToggle: (value: string) => void;
+};
+/** A field that shows when the caller gives all of its props. With none, the field is absent. */
+type Optional<Props> = {
+    [Key in keyof Props]?: never;
+} | Props;
+type PersonProps = {
     onPersonChange: (value: string) => void;
-    onSurnamesChange: (values: string[]) => void;
     people: Choice[];
     person: string;
+};
+type SurnameProps = {
+    onSurnamesChange: (values: string[]) => void;
     /** A line under Surname, such as what the field matches. */
     surnameHelper?: string;
     surnames: string[];
-}) => import("react").JSX.Element;
+};
+/**
+ * The Filters tab, in order: Person, Surname, Event type, Branch. The caller holds every value. A
+ * field shows only when the caller gives its props (M3.3.4 gives the Event type field only).
+ */
+export declare const FilterFields: (props: Optional<BranchProps> & Optional<EventProps> & Optional<PersonProps> & Optional<SurnameProps>) => import("react").JSX.Element;
 /** The Panel's `end` node on the Filters tab: a button at the left of the body's end. */
 declare const ClearFilters: ({ onClear }: {
     onClear: () => void;

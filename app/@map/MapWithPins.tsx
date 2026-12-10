@@ -6,7 +6,8 @@ import { useCallback, useMemo, useState } from 'react';
 
 import type { FixedPlace } from '@ks/features/people';
 import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
-import type { MapPin } from '@ks/lib/domain/pins/types.ts';
+import type { Day } from '@ks/lib/domain/boundaries/types.ts';
+import type { MapPin, PinFilters } from '@ks/lib/domain/pins/types.ts';
 
 import { useAddPin } from '@ks/app/@map/useAddPin';
 import { Toast } from '@ks/app/components/feedback/Toast';
@@ -18,7 +19,13 @@ import { usePinDetails, usePins } from '@ks/features/pins';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { chainRowsOf, savedText } from '@ks/lib/domain/pins/chain.mts';
-import { EVENT_WINDOW_YEARS, shownDays } from '@ks/lib/domain/pins/shown.mts';
+import { keeps, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
+import {
+  EVENT_WINDOW_YEARS,
+  nearestShownDay,
+  shownDays,
+  shownPins,
+} from '@ks/lib/domain/pins/shown.mts';
 
 /** The years of the Event window, from the props of its field. */
 type EventWindow = NonNullable<
@@ -136,6 +143,53 @@ const useSaveToast = (placed: boolean) => {
 };
 
 /**
+ * The filters, the layers they draw and the `filters` prop of the shell. The filters live in state,
+ * so a reload turns each chip on (MAP-10 can add the URL later). A filter that hides the open Pin
+ * closes its popup. `nearest` is the day on which a kept Pin shows nearest to a day; it is
+ * `undefined` until a Pin has loaded, so a Tree with no Pins gets no "No pins in {year}" notice.
+ */
+const useFilteredPins = (
+  data: MapPin[] | undefined,
+  years: number,
+  open: MapPin | undefined,
+  close: () => void
+) => {
+  const [filters, setFilters] = useState<PinFilters>(NO_FILTERS);
+  const layers = useMemo(
+    // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
+    () => [
+      polityLayer,
+      pinsLayer(data ?? [], years, pin => keeps(filters, pin)),
+      halosLayer,
+    ],
+    [data, filters, years]
+  );
+  const kept = useMemo(
+    () =>
+      shownPins(
+        (data ?? []).filter(pin => keeps(filters, pin)),
+        years
+      ),
+    [data, filters, years]
+  );
+
+  return {
+    filters: {
+      nearest: data?.length
+        ? (day: Day, lastDay: Day) => nearestShownDay(kept, day, lastDay)
+        : undefined,
+      onChange: (value: PinFilters) => {
+        setFilters(value);
+
+        if (open && !keeps(value, open)) close();
+      },
+      value: filters,
+    },
+    layers,
+  };
+};
+
+/**
  * The map with its Pins. The Pins load once; a failed load shows an error toast with "Try again".
  * Until the Pins load, the layer holds none, so the "Pins" row reads "0 of 0". A click on a Pin
  * opens its popup (PIN-02).
@@ -146,6 +200,7 @@ export const MapWithPins = (
     | 'action'
     | 'click'
     | 'eventWindow'
+    | 'filters'
     | 'layers'
     | 'onClosePin'
     | 'onEmptyClick'
@@ -164,13 +219,9 @@ export const MapWithPins = (
   const [openId, setOpenId] = useState<string>();
   // Nothing saves the window, so each load starts at the default (MAP-10 can add the URL later).
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
-  const layers = useMemo(
-    // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
-    () => [polityLayer, pinsLayer(data ?? [], years), halosLayer],
-    [data, years]
-  );
   const close = useCallback(() => setOpenId(undefined), []);
   const open = data?.find(({ id }) => id === openId);
+  const { filters, layers } = useFilteredPins(data, years, open, close);
 
   return (
     <MapShell
@@ -178,6 +229,7 @@ export const MapWithPins = (
       action={add.action}
       click={add.click}
       eventWindow={{ onChange: setYears, value: years }}
+      filters={filters}
       layers={layers}
       onClosePin={close}
       onEmptyClick={add.onEmptyClick}

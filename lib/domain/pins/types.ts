@@ -87,6 +87,9 @@ export type PinFieldErrors = {
   };
 };
 
+/** The filters of the map's Filters tab. `events` holds the Event types whose chips are on. */
+export type PinFilters = { events: EventType[] };
+
 /** What a client saves for a Pin. */
 export type PinInput = z.output<typeof pinInputSchema>;
 

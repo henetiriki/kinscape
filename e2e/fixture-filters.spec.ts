@@ -82,6 +82,10 @@ const openLayers = (page: Page) =>
 const chip = (page: Page, name: string) =>
   page.getByRole('button', { exact: true, name });
 
+// The second field of Branch. A label match alone also finds the Branch field.
+const branchPerson = (page: Page, label: 'Ancestors of' | 'Descendants of') =>
+  page.getByRole('combobox', { exact: true, name: label });
+
 // Rossouw is the parent of Botha.
 const LINKS = [{ childId: BOTHA.id, parentId: ROSSOUW.id }];
 
@@ -140,23 +144,23 @@ test.describe('the Filters tab', () => {
     await expect(
       page.getByRole('tab', { exact: true, name: 'Filters' })
     ).toBeVisible();
-    await page
-      .getByLabel('Descendants of')
-      .selectOption({ label: 'Botha, Anna (1850–1910)' });
+    await branchPerson(page, 'Descendants of').selectOption({
+      label: 'Botha, Anna (1850–1910)',
+    });
     await expect(
       page.getByRole('tab', { name: 'Filters, 1 active' })
     ).toBeVisible();
     await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length - 3);
     // A change of direction keeps the Person: the ancestors of Botha are Botha and Rossouw.
     await page.getByLabel('Branch').selectOption({ label: 'Ancestors of…' });
-    await expect(page.getByLabel('Ancestors of')).toHaveValue(BOTHA.id);
+    await expect(branchPerson(page, 'Ancestors of')).toHaveValue(BOTHA.id);
     await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
-    await page
-      .getByLabel('Ancestors of')
-      .selectOption({ label: 'Rossouw, Jan (1850–1910)' });
+    await branchPerson(page, 'Ancestors of').selectOption({
+      label: 'Rossouw, Jan (1850–1910)',
+    });
     await expect.poll(() => drawnPins(page)).toBe(3);
     await page.getByLabel('Branch').selectOption({ label: 'Everyone' });
-    await expect(page.getByLabel('Ancestors of')).toHaveCount(0);
+    await expect(branchPerson(page, 'Ancestors of')).toHaveCount(0);
     await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
   });
 
@@ -167,13 +171,13 @@ test.describe('the Filters tab', () => {
     await start(page, EACH_TYPE);
     await openFilters(page);
     await page.getByLabel('Branch').selectOption({ label: 'Ancestors of…' });
-    await page
-      .getByLabel('Ancestors of')
-      .selectOption({ label: 'Rossouw, Jan (1850–1910)' });
+    await branchPerson(page, 'Ancestors of').selectOption({
+      label: 'Rossouw, Jan (1850–1910)',
+    });
     await expect.poll(() => drawnPins(page)).toBe(3);
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await expect(page.getByLabel('Branch')).toHaveValue('');
-    await expect(page.getByLabel('Ancestors of')).toHaveCount(0);
+    await expect(branchPerson(page, 'Ancestors of')).toHaveCount(0);
     await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
   });
 
@@ -297,9 +301,9 @@ test.describe('the Filters tab', () => {
     await page.getByLabel('Person').selectOption({ label: 'Anyone' });
     await page.getByRole('button', { name: 'Remove Rossouw' }).click();
     await page.getByLabel('Branch').selectOption({ label: 'Ancestors of…' });
-    await page
-      .getByLabel('Ancestors of')
-      .selectOption({ label: 'Botha, Anna (1850–1910)' });
+    await branchPerson(page, 'Ancestors of').selectOption({
+      label: 'Botha, Anna (1850–1910)',
+    });
     await page.getByLabel('Branch').selectOption({ label: 'Everyone' });
     await chip(page, 'Birth').click();
     await goTo(page, '1950');

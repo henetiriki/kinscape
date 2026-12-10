@@ -689,7 +689,7 @@ test(
     );
 
     await page
-      .getByLabel('Descendants of')
+      .getByRole('combobox', { exact: true, name: 'Descendants of' })
       .selectOption({ value: seededPerson(0) });
     await page.waitForFunction(
       count => performance.getEntriesByName('filter-redraw').length > count,

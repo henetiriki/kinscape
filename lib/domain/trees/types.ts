@@ -9,7 +9,13 @@ import type {
 } from '@ks/lib/domain/ids/types.ts';
 import type { Person, PersonInput } from '@ks/lib/domain/persons/types.ts';
 import type { Pin, PinInput, SpannedPin } from '@ks/lib/domain/pins/types.ts';
-import type { Place, PlaceInput } from '@ks/lib/domain/places/types.ts';
+import type {
+  NamedPlace,
+  Place,
+  PlaceInput,
+  PlaceNames,
+  PlaceNamesInput,
+} from '@ks/lib/domain/places/types.ts';
 import type {
   Relationship,
   RelationshipInput,
@@ -116,10 +122,24 @@ export type TreeStore = {
    * use the Person as saved. Empty if the Account may not access the Tree.
    */
   listPinsOn: (input: { day: Day } & TreeScope) => Promise<Pin[]>;
+  /**
+   * The names of each Place that has one, for at most the first `MAX_PLACES` Places by id. Each list
+   * runs by From day (no From first), then name in code-point order, then To day (no To last).
+   * Empty if the Account may not access the Tree.
+   */
+  listPlaceNames: (scope: TreeScope) => Promise<PlaceNames[]>;
   /** At most `MAX_PLACES` of the Tree's Places, ordered by id. Empty if the Account may not access the Tree. */
   listPlaces: (scope: TreeScope) => Promise<Place[]>;
   /** At most `MAX_RELATIONSHIPS` of the Tree's Relationships, ordered by id. Empty if the Account may not access the Tree. */
   listRelationships: (scope: TreeScope) => Promise<Relationship[]>;
+  /**
+   * Replaces the names of the Place and raises its `version` by 1, if `version` is the one saved.
+   * No names leaves the Place with none. `conflict` for a stale version and nothing changes;
+   * `not-found` for a missing Place, another Account's Tree or an id that isn't a UUID.
+   */
+  replacePlaceNames: (
+    input: { version: number } & PlaceNamesInput & TreeScope
+  ) => Promise<Result<NamedPlace, 'conflict' | 'not-found'>>;
   /**
    * Replaces the Person if `version` is the one saved. `conflict` for a stale version; `not-found`
    * for a missing Person, another Account's Tree or an id that isn't a UUID.

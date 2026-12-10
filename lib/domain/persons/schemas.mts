@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { fuzzyDateText } from '#ks/lib/domain/dates/schemas.mts';
 import { parsePersonId } from '#ks/lib/domain/ids/ids.mts';
 import { idField } from '#ks/lib/domain/ids/schemas.mts';
-import { textField } from '#ks/lib/domain/text/schemas.mts';
+import { requiredText, textField } from '#ks/lib/domain/text/schemas.mts';
 
 /** The most Persons a list returns: the NFR sizing of a Tree, so a response has a cap. */
 export const MAX_LISTED = 2000;
@@ -29,7 +29,7 @@ export const personInputSchema = z.object({
   variants: z.array(textField(MAX_NAME)).max(MAX_VARIANTS).default([]),
 });
 
-const requiredName = name.refine(value => value !== '', 'required');
+const requiredName = requiredText(name);
 
 /** What the form saves (PPL-01): `personInputSchema` with given names and surname required. */
 export const personFormSchema = personInputSchema.extend({

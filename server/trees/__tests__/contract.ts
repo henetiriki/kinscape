@@ -24,6 +24,7 @@ import { MAX_PINS, pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
 import {
   MAX_PLACES,
   placeInputSchema,
+  placeNamesInputSchema,
 } from '@ks/lib/domain/places/schemas.mts';
 import {
   MAX_RELATIONSHIPS,
@@ -1273,6 +1274,24 @@ export const runTreeStoreContract = (
           expect(listed).toHaveLength(MAX_PLACES);
           expect(listed[0].id).toBe(idOf(0));
           expect(listed[MAX_PLACES - 1].id).toBe(idOf(MAX_PLACES - 1));
+
+          // EXP-04: the name list covers only the Places that the Place list returns.
+          for (const n of [0, MAX_PLACES]) {
+            const saved = await store.replacePlaceNames({
+              ...a,
+              ...placeNamesInputSchema.parse({
+                names: [{ name: 'Port Elizabeth' }],
+                placeId: idOf(n),
+              }),
+              version: 1,
+            });
+
+            expect(saved.ok).toBe(true);
+          }
+
+          expect(
+            (await store.listPlaceNames(a)).map(entry => entry.placeId)
+          ).toEqual([idOf(0)]);
         });
       }, 120_000);
 
@@ -1367,6 +1386,328 @@ export const runTreeStoreContract = (
           expect((await store.listPlaces(a))[0]).toMatchObject({
             latitude: LATITUDE,
           });
+        });
+      });
+    });
+
+    describe('place names', () => {
+      const namesInput = (
+        placeId: string,
+        names: { from?: string; name: string; to?: string }[]
+      ) => placeNamesInputSchema.parse({ names, placeId });
+      const PE = { name: 'Port Elizabeth', to: '2021' };
+      const GQEBERHA = { from: '2021', name: 'Gqeberha' };
+
+      const withPlace = async (store: TreeStore) => {
+        const trees = await twoTrees(store);
+
+        await store.addPlace({ ...trees.a, place: placeOf(PLACE_1, {}) });
+
+        return trees;
+      };
+
+      // EXP-04
+      it('lists the names of a Place with no From first, then by From, name and To', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+          const input = namesInput(PLACE_1, [
+            GQEBERHA,
+            { from: '1900', name: 'B' },
+            { from: '1900', name: 'A', to: '1950' },
+            { from: '1900', name: 'A', to: '1920' },
+            { from: '1900', name: 'A' },
+            PE,
+            { name: 'É' },
+            { name: 'Z' },
+          ]);
+
+          await store.replacePlaceNames({ ...a, ...input, version: 1 });
+
+          const [listed] = await store.listPlaceNames(a);
+
+          expect(listed.placeId).toBe(PLACE_1);
+          expect(
+            listed.names.map(n => [n.name, n.from?.date1, n.to?.date1])
+          ).toEqual([
+            ['Port Elizabeth', undefined, '2021'],
+            ['Z', undefined, undefined],
+            ['É', undefined, undefined],
+            ['A', '1900', '1920'],
+            ['A', '1900', '1950'],
+            ['A', '1900', undefined],
+            ['B', '1900', undefined],
+            ['Gqeberha', '2021', undefined],
+          ]);
+        });
+      });
+
+      // EXP-04
+      it('puts a name with a To before the same name with none, whatever the input order', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+
+          for (const names of [
+            [{ name: 'C' }, { name: 'C', to: '1999' }],
+            [{ name: 'C', to: '1999' }, { name: 'C' }],
+          ]) {
+            const input = namesInput(PLACE_1, names);
+            const saved = await store.replacePlaceNames({
+              ...a,
+              ...input,
+              version: names[0].to === undefined ? 1 : 2,
+            });
+
+            expect(saved.ok && saved.value.names.map(n => n.to?.date1)).toEqual(
+              ['1999', undefined]
+            );
+          }
+        });
+      });
+
+      // EXP-04
+      it('gives both names with their dates, Port Elizabeth first', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+          const input = namesInput(PLACE_1, [GQEBERHA, PE]);
+
+          await store.replacePlaceNames({ ...a, ...input, version: 1 });
+
+          expect(await store.listPlaceNames(a)).toEqual([
+            {
+              names: [input.names[1], input.names[0]],
+              placeId: PLACE_1,
+              version: 2,
+            },
+          ]);
+        });
+      });
+
+      // EXP-04: a save with this version conflicts if the names changed after the read.
+      it('lists the Place version that it read with the names', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+
+          await store.replacePlaceNames({
+            ...a,
+            ...namesInput(PLACE_1, [PE]),
+            version: 1,
+          });
+
+          expect((await store.listPlaceNames(a))[0].version).toBe(2);
+
+          await store.updatePlace({
+            ...a,
+            place: placeOf(PLACE_1, {}),
+            version: 2,
+          });
+
+          expect((await store.listPlaceNames(a))[0].version).toBe(3);
+        });
+      });
+
+      // EXP-04
+      it('saves a name that starts and ends in one year', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+          const input = namesInput(PLACE_1, [
+            { from: '1850', name: 'A', to: '1850' },
+          ]);
+          const saved = await store.replacePlaceNames({
+            ...a,
+            ...input,
+            version: 1,
+          });
+
+          expect(saved.ok).toBe(true);
+        });
+      });
+
+      // EXP-04
+      it('saves two names with the same text and other dates', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+          const input = namesInput(PLACE_1, [
+            { name: 'Same', to: '1900' },
+            { from: '1950', name: 'Same' },
+          ]);
+
+          await store.replacePlaceNames({ ...a, ...input, version: 1 });
+
+          expect((await store.listPlaceNames(a))[0].names).toEqual(input.names);
+        });
+      });
+
+      // EXP-04
+      it('returns the Place with its names at the next version', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+          const input = namesInput(PLACE_1, [PE]);
+
+          expect(
+            await store.replacePlaceNames({ ...a, ...input, version: 1 })
+          ).toEqual({
+            ok: true,
+            value: { ...placeOf(PLACE_1, {}), names: input.names, version: 2 },
+          });
+          expect(
+            (await store.findPlace({ ...a, placeId: PLACE_1 }))?.version
+          ).toBe(2);
+        });
+      });
+
+      // EXP-04
+      it('replaces the names, and a save with no names leaves the Place with none', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+          const first = namesInput(PLACE_1, [PE, GQEBERHA]);
+          const second = namesInput(PLACE_1, [{ name: 'Only' }]);
+
+          await store.replacePlaceNames({ ...a, ...first, version: 1 });
+          await store.replacePlaceNames({ ...a, ...second, version: 2 });
+
+          expect(await store.listPlaceNames(a)).toEqual([
+            { names: second.names, placeId: PLACE_1, version: 3 },
+          ]);
+
+          const cleared = await store.replacePlaceNames({
+            ...a,
+            ...namesInput(PLACE_1, []),
+            version: 3,
+          });
+
+          expect(cleared).toMatchObject({ ok: true, value: { names: [] } });
+          expect(await store.listPlaceNames(a)).toEqual([]);
+        });
+      });
+
+      // EXP-04
+      it('gives conflict for an old version and changes nothing', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+
+          await store.replacePlaceNames({
+            ...a,
+            ...namesInput(PLACE_1, [PE]),
+            version: 1,
+          });
+
+          for (const version of [1, 0, 1.5, Number.NaN, 2 ** 31, -1]) {
+            expect(
+              await store.replacePlaceNames({
+                ...a,
+                ...namesInput(PLACE_1, [{ name: 'New' }]),
+                version,
+              })
+            ).toEqual({ error: 'conflict', ok: false });
+          }
+
+          expect(
+            (await store.listPlaceNames(a))[0].names.map(n => n.name)
+          ).toEqual(['Port Elizabeth']);
+          expect(
+            (await store.findPlace({ ...a, placeId: PLACE_1 }))?.version
+          ).toBe(2);
+        });
+      });
+
+      // NFR-09
+      it('gives not-found for a missing Place, another Tree and an id that is not a UUID', async () => {
+        await withStore(async store => {
+          const { a, b } = await withPlace(store);
+          const input = namesInput(PLACE_1, [PE]);
+          const cross = { accountId: b.accountId, treeId: a.treeId };
+          const attempts = [
+            { ...a, ...namesInput(PLACE_2, [PE]), version: 1 },
+            { ...cross, ...input, version: 1 },
+            { ...b, ...input, version: 1 },
+            { ...a, ...input, placeId: 'nope' as PlaceId, version: 1 },
+            {
+              ...a,
+              ...input,
+              treeId: MALFORMED_TREE,
+              version: 1,
+            },
+          ];
+
+          for (const attempt of attempts) {
+            expect(await store.replacePlaceNames(attempt)).toEqual(NOT_FOUND);
+          }
+
+          expect(await store.listPlaceNames(a)).toEqual([]);
+          expect(
+            (await store.findPlace({ ...a, placeId: PLACE_1 }))?.version
+          ).toBe(1);
+        });
+      });
+
+      // NFR-09, NFR-10
+      it('lists the names of one Tree only, and none for an Account without access', async () => {
+        await withStore(async store => {
+          const { a, b } = await withPlace(store);
+
+          await store.addPlace({ ...b, place: placeOf(PLACE_1, {}) });
+          await store.replacePlaceNames({
+            ...a,
+            ...namesInput(PLACE_1, [PE]),
+            version: 1,
+          });
+
+          expect(await store.listPlaceNames(b)).toEqual([]);
+          expect(
+            await store.listPlaceNames({
+              accountId: b.accountId,
+              treeId: a.treeId,
+            })
+          ).toEqual([]);
+          expect(
+            await store.listPlaceNames({
+              accountId: MALFORMED_ACCOUNT,
+              treeId: a.treeId,
+            })
+          ).toEqual([]);
+        });
+      });
+
+      // EXP-04
+      it('lists only Places with a name', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+
+          await store.addPlace({ ...a, place: placeOf(PLACE_2, {}) });
+          await store.replacePlaceNames({
+            ...a,
+            ...namesInput(PLACE_2, [PE]),
+            version: 1,
+          });
+
+          expect(
+            (await store.listPlaceNames(a)).map(entry => entry.placeId)
+          ).toEqual([PLACE_2]);
+        });
+      });
+
+      // EXP-04
+      it('returns copies that a caller may change', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+          const input = namesInput(PLACE_1, [PE]);
+          const saved = await store.replacePlaceNames({
+            ...a,
+            ...input,
+            version: 1,
+          });
+          const [listed] = await store.listPlaceNames(a);
+
+          listed.names[0].name = 'Changed';
+          input.names[0].name = 'Changed';
+
+          if (saved.ok) {
+            saved.value.names[0].name = 'Changed';
+          }
+
+          expect(
+            (await store.listPlaceNames(a))[0].names.map(n => n.name)
+          ).toEqual(['Port Elizabeth']);
         });
       });
     });
@@ -2790,6 +3131,37 @@ export const runTreeStoreContract = (
               ok: false,
             });
             expect(await a2.pins.update(pinOf(PIN_1), 1)).toEqual({
+              error: 'conflict',
+              ok: false,
+            });
+          });
+        });
+
+        // EXP-04, NFR-10
+        it('saves and lists the names of a Place, and refuses a stale version', async () => {
+          await withStore(async store => {
+            const { a2 } = await openBoth(store);
+            const input = placeNamesInputSchema.parse({
+              names: [{ name: 'Gqeberha' }],
+              placeId: PLACE_1,
+            });
+
+            await a2.places.create(placeOf(PLACE_1, {}));
+
+            const saved = await a2.places.saveNames(input, 1);
+
+            expect(saved).toEqual({
+              ok: true,
+              value: {
+                ...placeOf(PLACE_1, {}),
+                names: input.names,
+                version: 2,
+              },
+            });
+            expect(await a2.places.listNames()).toEqual([
+              { names: input.names, placeId: PLACE_1, version: 2 },
+            ]);
+            expect(await a2.places.saveNames(input, 1)).toEqual({
               error: 'conflict',
               ok: false,
             });

@@ -6,7 +6,10 @@ import { asDay } from '@ks/lib/domain/boundaries/model.mts';
 import { parseAccountId, parseTreeId } from '@ks/lib/domain/ids/ids.mts';
 import { personInputSchema } from '@ks/lib/domain/persons/schemas.mts';
 import { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
-import { placeInputSchema } from '@ks/lib/domain/places/schemas.mts';
+import {
+  placeInputSchema,
+  placeNamesInputSchema,
+} from '@ks/lib/domain/places/schemas.mts';
 import { relationshipInputSchema } from '@ks/lib/domain/relationships/schemas.mts';
 import {
   NOT_FOUND,
@@ -156,6 +159,17 @@ describe('memoryStore seed', () => {
       expect(
         await store.updatePlace({ ...scope, place: PLACE, version: 1 })
       ).toEqual({ error: 'not-found', ok: false });
+      expect(
+        await store.replacePlaceNames({
+          ...scope,
+          ...placeNamesInputSchema.parse({
+            names: [{ name: 'Gqeberha' }],
+            placeId: PLACE.id,
+          }),
+          version: 1,
+        })
+      ).toEqual(NOT_FOUND);
+      expect(await store.listPlaceNames(scope)).toEqual([]);
       expect(await store.addPin({ ...scope, pin: PIN })).toEqual(NOT_FOUND);
       expect(await store.updatePin({ ...scope, pin: PIN, version: 1 })).toEqual(
         NOT_FOUND
@@ -252,6 +266,9 @@ describe('memoryStore seed', () => {
         'The fixture Tree failed to load.'
       );
       await expect(store.listPlaces(scope)).rejects.toThrow(
+        'The fixture Tree failed to load.'
+      );
+      await expect(store.listPlaceNames(scope)).rejects.toThrow(
         'The fixture Tree failed to load.'
       );
       await expect(store.listPins(scope)).rejects.toThrow(

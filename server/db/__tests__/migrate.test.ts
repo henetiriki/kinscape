@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
 import type { Database } from '@ks/server/db/types.ts';
 
 import { sharedTestDb } from '@ks/server/db/__tests__/pglite.ts';
@@ -71,12 +72,14 @@ describe('migrate', () => {
       '0005_relationships.sql',
       '0006_places.sql',
       '0007_pins.sql',
+      '0008_place_names.sql',
     ]);
     expect(await tables()).toEqual([
       'account',
       'person',
       'pin',
       'place',
+      'place_name',
       'relationship',
       'schema_migration',
       'session',
@@ -151,6 +154,36 @@ describe('migrate', () => {
     expect(await db.selectFrom('treeAccount').selectAll().execute()).toEqual(
       []
     );
+  });
+
+  // EXP-04
+  it('deletes the names of a Place with the Place', async () => {
+    await migrate(db, MIGRATIONS);
+
+    const tree = await db
+      .insertInto('tree')
+      .values({ name: 'T' })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    const place = await db
+      .insertInto('place')
+      .values({
+        id: '01900000-0000-7000-a000-0000000000c1' as PlaceId,
+        latitude: -33.9,
+        longitude: 18.4,
+        precision: 'town',
+        treeId: tree.id,
+      })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+
+    await db
+      .insertInto('placeName')
+      .values({ name: 'Gqeberha', placeId: place.id, treeId: tree.id })
+      .execute();
+    await db.deleteFrom('place').where('id', '=', place.id).execute();
+
+    expect(await db.selectFrom('placeName').selectAll().execute()).toEqual([]);
   });
 
   it('changes nothing when run again', async () => {

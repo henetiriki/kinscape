@@ -3,10 +3,15 @@ import type { Selectable } from 'kysely';
 import { sql } from 'kysely';
 
 import type { FuzzyDate } from '#ks/lib/domain/dates/types.ts';
-import type { PersonId } from '#ks/lib/domain/ids/types.ts';
+import type { PersonId, PlaceId } from '#ks/lib/domain/ids/types.ts';
 import type { Person, PersonInput } from '#ks/lib/domain/persons/types.ts';
 import type { Pin, PinInput, SpannedPin } from '#ks/lib/domain/pins/types.ts';
-import type { Place, PlaceInput } from '#ks/lib/domain/places/types.ts';
+import type {
+  Place,
+  PlaceInput,
+  PlaceName,
+  PlaceNames,
+} from '#ks/lib/domain/places/types.ts';
 import type {
   Relationship,
   RelationshipInput,
@@ -153,6 +158,66 @@ const placeFieldsOf = (place: PlaceInput) => ({
 
 const selectPlace = (db: Db, { treeId }: TreeScope) =>
   db.selectFrom('place').selectAll().where('treeId', '=', treeId);
+
+/**
+ * The Tree's Place names in the order of D8: Place id, then From day (no From first), then name in
+ * code-point order, then To day (no To last). `collate "C"` compares bytes in a UTF-8 database.
+ */
+const selectPlaceNames = (db: Db, { treeId }: TreeScope) =>
+  db
+    .selectFrom('placeName')
+    .selectAll('placeName')
+    .where('placeName.treeId', '=', treeId)
+    .orderBy('placeName.placeId')
+    .orderBy(sql`place_name.from_valid_from asc nulls first`)
+    .orderBy(sql`place_name.name collate "C"`)
+    .orderBy(sql`place_name.to_valid_to asc nulls last`);
+
+const placeNameOf = (row: Selectable<Database['placeName']>): PlaceName => {
+  const from = dateOf(row.fromQualifier, row.fromDate1, row.fromDate2);
+  const to = dateOf(row.toQualifier, row.toDate1, row.toDate2);
+
+  return {
+    ...(from === undefined ? {} : { from }),
+    name: row.name,
+    ...(to === undefined ? {} : { to }),
+  };
+};
+
+/** Replaces the names of a Place in the transaction `trx`. */
+const writePlaceNames = async (
+  trx: Db,
+  scope: TreeScope,
+  placeId: PlaceId,
+  names: PlaceName[]
+): Promise<PlaceName[]> => {
+  await trx
+    .deleteFrom('placeName')
+    .where('treeId', '=', scope.treeId)
+    .where('placeId', '=', placeId)
+    .execute();
+
+  if (names.length === 0) {
+    return [];
+  }
+
+  await trx
+    .insertInto('placeName')
+    .values(
+      names.map(entry => ({
+        ...dateColumns('from', entry.from),
+        ...dateColumns('to', entry.to),
+        name: entry.name,
+        placeId,
+        treeId: scope.treeId,
+      }))
+    )
+    .execute();
+
+  return (
+    await selectPlaceNames(trx, scope).where('placeId', '=', placeId).execute()
+  ).map(placeNameOf);
+};
 
 const selectRelationship = (db: Db, { treeId }: TreeScope) =>
   db.selectFrom('relationship').selectAll().where('treeId', '=', treeId);
@@ -570,6 +635,88 @@ const placeStore = (
       : [],
 });
 
+/**
+ * The names of each Place of the Tree that has one, each list with the Place `version`. One
+ * statement reads both, so a save that sends the `version` conflicts if the names changed after
+ * the read. Only the first `MAX_PLACES` Places by id count, as in `listPlaces`.
+ */
+const readPlaceNames = async (
+  db: Db,
+  scope: TreeScope
+): Promise<PlaceNames[]> => {
+  const rows = await selectPlaceNames(db, scope)
+    .innerJoin('place', join =>
+      join
+        .onRef('place.treeId', '=', 'placeName.treeId')
+        .onRef('place.id', '=', 'placeName.placeId')
+    )
+    .select('place.version as placeVersion')
+    .where(
+      'placeName.placeId',
+      'in',
+      db
+        .selectFrom('place')
+        .where('treeId', '=', scope.treeId)
+        .select('id')
+        .orderBy('id')
+        .limit(MAX_PLACES)
+    )
+    .execute();
+  const grouped = new Map<PlaceId, PlaceNames>();
+
+  for (const row of rows) {
+    const own = grouped.get(row.placeId) ?? {
+      names: [],
+      placeId: row.placeId,
+      version: row.placeVersion,
+    };
+
+    grouped.set(row.placeId, {
+      ...own,
+      names: [...own.names, placeNameOf(row)],
+    });
+  }
+
+  return [...grouped.values()];
+};
+
+const placeNameStore = (
+  db: Db
+): Pick<TreeStore, 'listPlaceNames' | 'replacePlaceNames'> => ({
+  listPlaceNames: async scope =>
+    (await reaches(db, scope)) ? readPlaceNames(db, scope) : [],
+  replacePlaceNames: ({ names, placeId, version, ...scope }) =>
+    db.transaction().execute(async trx => {
+      // The update runs first, so a stale version or a missing Place changes nothing.
+      const raised = await updated(trx, scope, {
+        exists: () =>
+          selectPlace(trx, scope)
+            .where('id', '=', placeId)
+            .select('id')
+            .executeTakeFirst(),
+        ids: [placeId],
+        map: placeOf,
+        update: () =>
+          trx
+            .updateTable('place')
+            .set({ updatedAt: sql`now()`, version: sql`version + 1` })
+            .where('treeId', '=', scope.treeId)
+            .where('id', '=', placeId)
+            .where('version', '=', version)
+            .returningAll()
+            .executeTakeFirst(),
+        version,
+      });
+
+      return raised.ok
+        ? ok({
+            ...raised.value,
+            names: await writePlaceNames(trx, scope, raised.value.id, names),
+          })
+        : raised;
+    }),
+});
+
 const placeUpdate = (db: Db): Pick<TreeStore, 'updatePlace'> => ({
   updatePlace: ({ place, version, ...scope }) =>
     updated(db, scope, {
@@ -801,6 +948,7 @@ export const databaseStore = (db: Db): TreeStore => ({
   ...pinLists(db),
   ...pinStore(db),
   ...pinUpdate(db),
+  ...placeNameStore(db),
   ...placeStore(db),
   ...placeUpdate(db),
   ...relationshipStore(db),

@@ -6,6 +6,7 @@ import {
   activeFields,
   ALL_EVENTS,
   keeps,
+  NO_FILTERS,
 } from '@ks/lib/domain/pins/filters.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
 
@@ -17,6 +18,14 @@ describe('ALL_EVENTS', () => {
   // EXP-03
   it('holds each Event type', () => {
     expect(ALL_EVENTS).toEqual([...EVENT_TYPES]);
+  });
+});
+
+describe('NO_FILTERS', () => {
+  // EXP-03
+  it('has each Event type on and no active field', () => {
+    expect(NO_FILTERS).toEqual({ events: [...EVENT_TYPES] });
+    expect(activeFields(NO_FILTERS)).toBe(0);
   });
 });
 

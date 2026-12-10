@@ -688,7 +688,7 @@ describe('the filters', () => {
     renderMap();
     await loaded();
     act(() => lastShell().onOpenPin(PINS[0].id));
-    expect(lastShell().pin).toBeDefined();
+    expect(lastShell().pin).toMatchObject({ open: { id: PINS[0].id } });
     act(() => lastShell().filters.onChange({ events: ['birth'] }));
     expect(lastShell().pin).toBeUndefined();
   });
@@ -705,7 +705,7 @@ describe('the filters', () => {
     await loaded();
     act(() => lastShell().onOpenPin(PINS[0].id));
     act(() => lastShell().filters.onChange({ events: ['residence'] }));
-    expect(lastShell().pin).toBeDefined();
+    expect(lastShell().pin).toMatchObject({ open: { id: PINS[0].id } });
   });
 
   it('gives the shell no `nearest` before a Pin loads, or for a Tree with no Pins', async () => {

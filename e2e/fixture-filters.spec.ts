@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
-import { goTo } from '@ks/e2e/map-points';
+import { goTo, shownHalos } from '@ks/e2e/map-points';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
@@ -50,6 +50,8 @@ const drawnPins = (page: Page) =>
       ).length
   );
 
+const haloCount = async (page: Page) => (await shownHalos(page)).length;
+
 const openFilters = (page: Page) =>
   page.getByRole('tab', { name: /^Filters/ }).click();
 
@@ -74,7 +76,9 @@ test.describe('the Filters tab', () => {
   }) => {
     await start(page, EACH_TYPE);
     await openFilters(page);
-    await expect(page.getByRole('tab', { name: 'Filters' })).toBeVisible();
+    await expect(
+      page.getByRole('tab', { exact: true, name: 'Filters' })
+    ).toBeVisible();
 
     for (const type of EVENT_TYPES) {
       await expect(
@@ -101,7 +105,25 @@ test.describe('the Filters tab', () => {
     await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length - 1);
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
-    await expect(page.getByRole('tab', { name: 'Filters' })).toBeVisible();
+    await expect(
+      page.getByRole('tab', { exact: true, name: 'Filters' })
+    ).toBeVisible();
+  });
+
+  // EXP-03
+  test('hides the halo of a Pin that its chip turns off', async ({ page }) => {
+    // A year date is uncertain and draws a halo, so each Pin here has a full date. Only the Birth is ABT.
+    const full = { date1: '1797-03-14' };
+
+    await start(page, [
+      { ...EACH_TYPE[0], ...full, qualifier: 'ABT' },
+      { ...EACH_TYPE[1], ...full },
+    ]);
+    await expect.poll(() => haloCount(page)).toBeGreaterThan(0);
+    await openFilters(page);
+    await chip(page, 'Birth').click();
+    await expect.poll(() => haloCount(page)).toBe(0);
+    await expect.poll(() => drawnPins(page)).toBe(1);
   });
 
   // EXP-03

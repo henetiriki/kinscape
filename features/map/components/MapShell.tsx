@@ -48,7 +48,7 @@ import { PINS_LAYER_ID } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
 import { hasBorders } from '@ks/lib/domain/map/coverage.mts';
 import { todayDay, yearOf } from '@ks/lib/domain/map/map-date.mts';
-import { activeFields, ALL_EVENTS } from '@ks/lib/domain/pins/filters.mts';
+import { activeFields, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 import { DRAWN_LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
 
@@ -245,7 +245,7 @@ const pinsNoticeOf = ({
       filtered={activeFields(filters.value) > 0}
       mapDay={mapDay}
       nearest={nearest}
-      onClear={() => filters.onChange({ events: ALL_EVENTS })}
+      onClear={() => filters.onChange(NO_FILTERS)}
       onJump={setMapDay}
       phone={phone}
     />
@@ -318,8 +318,9 @@ type ShellProps = {
   eventWindow?: ComponentProps<typeof EventWindowField>;
   /**
    * The Filters tab of the desktop panel and the "No pins in {year}" notice. The caller owns the
-   * value. `nearest` gives the day, up to the last day of the Map date, on which a kept Pin shows
-   * nearest to a Map date; the caller gives it only once a Pin has loaded.
+   * value. `nearest` gives the day on which a kept Pin shows nearest to a Map date. It skips a Pin
+   * that starts after `lastDay`, the last day of the slider. The caller gives `nearest` only once a
+   * Pin has loaded.
    */
   filters?: {
     nearest?: (day: Day, lastDay: Day) => Day | undefined;

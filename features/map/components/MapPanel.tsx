@@ -10,7 +10,11 @@ import {
   FilterFields,
 } from '@ks/features/map/components/FilterFields';
 import { Panel } from '@ks/features/map/components/Panel';
-import { activeFields, ALL_EVENTS } from '@ks/lib/domain/pins/filters.mts';
+import {
+  activeFields,
+  ALL_EVENTS,
+  NO_FILTERS,
+} from '@ks/lib/domain/pins/filters.mts';
 import { EVENT_ORDER, eventLabel } from '@ks/lib/ui/EventGlyph';
 
 const BODY_ID = 'layers-panel-body';
@@ -69,7 +73,7 @@ export const MapPanel = ({ layers, legend, onChange, value }: Props) => {
   ) : (
     <Panel
       bodyId={BODY_ID}
-      end={<ClearFilters onClear={() => onChange({ events: ALL_EVENTS })} />}
+      end={<ClearFilters onClear={() => onChange(NO_FILTERS)} />}
       gap='l'
       label={PANEL_LABEL}
       onSelect={setSelected}

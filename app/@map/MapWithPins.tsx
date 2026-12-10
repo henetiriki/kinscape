@@ -19,7 +19,7 @@ import { usePinDetails, usePins } from '@ks/features/pins';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { chainRowsOf, savedText } from '@ks/lib/domain/pins/chain.mts';
-import { ALL_EVENTS, keeps } from '@ks/lib/domain/pins/filters.mts';
+import { keeps, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 import {
   EVENT_WINDOW_YEARS,
   nearestShownDay,
@@ -154,7 +154,7 @@ const useFilteredPins = (
   open: MapPin | undefined,
   close: () => void
 ) => {
-  const [filters, setFilters] = useState<PinFilters>({ events: ALL_EVENTS });
+  const [filters, setFilters] = useState<PinFilters>(NO_FILTERS);
   const layers = useMemo(
     // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
     () => [

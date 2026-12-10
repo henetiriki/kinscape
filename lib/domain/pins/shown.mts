@@ -58,7 +58,7 @@ const nearestIn = (
 /**
  * `day` if a Pin shows on it. Otherwise the nearest day, before or after, on which a Pin shows. A tie
  * goes to the earlier day. `undefined` if no Pin shows on any day from `MIN_DAY` to `lastDay`, the
- * last day of the Map date.
+ * last day of the slider.
  */
 export const nearestShownDay = (
   pins: ShownPin[],

@@ -119,6 +119,18 @@ export type FanPin = {
     id: string;
     reading: string;
 };
+/**
+ * What the Person and Surname fields need of the Persons. `choices` starts with "Anyone". `disabled`
+ * is true while the Persons load and after a failed load. `helper` is the line under Surname.
+ */
+export type FilterPeople = {
+    choices: {
+        label: string;
+        value: string;
+    }[];
+    disabled: boolean;
+    helper: string;
+};
 /** The image data MapLibre takes for `addImage`. */
 export type IconImage = {
     data: Uint8ClampedArray;
@@ -1001,12 +1013,16 @@ type PersonProps = {
     onPersonChange: (value: string) => void;
     people: Choice[];
     person: string;
+    /** True while the Persons load or after they failed to load. */
+    personDisabled?: boolean;
 };
 type SurnameProps = {
     onSurnamesChange: (values: string[]) => void;
     /** A line under Surname, such as what the field matches. */
     surnameHelper?: string;
     surnames: string[];
+    /** True while the Persons load or after they failed to load. */
+    surnamesDisabled?: boolean;
 };
 /**
  * The Filters tab, in order: Person, Surname, Event type, Branch. The caller holds every value. A

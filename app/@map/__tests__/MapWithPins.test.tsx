@@ -73,6 +73,7 @@ const PINS = [
   pinOf(2, '1900-01-01', '1910-01-01'),
   pinOf(3, '1950-01-01', null),
 ];
+const TODAY = toDay('2026-10-21');
 const props = {
   coverage: [],
   email: 'a@example.test',
@@ -722,7 +723,7 @@ describe('the filters', () => {
     renderMap();
     await loaded();
     // Pin 1 shows from 1840-01-01 to 1855-01-01 (a Range event).
-    expect(lastShell().filters.nearest(toDay('1860-01-01'))).toBe(
+    expect(lastShell().filters.nearest(toDay('1860-01-01'), TODAY)).toBe(
       toDay('1854-12-31')
     );
     act(() =>
@@ -730,6 +731,21 @@ describe('the filters', () => {
         events: ALL_EVENTS.filter(event => event !== 'residence'),
       })
     );
-    expect(lastShell().filters.nearest(toDay('1860-01-01'))).toBeUndefined();
+    expect(
+      lastShell().filters.nearest(toDay('1860-01-01'), TODAY)
+    ).toBeUndefined();
+  });
+
+  it('gives `nearest` no day after the last day', async () => {
+    fetchStub.mockResolvedValue(Response.json(PINS));
+    renderMap();
+    await loaded();
+    // Each Pin starts in 1840 or later.
+    expect(lastShell().filters.nearest(toDay('1700-01-01'), TODAY)).toBe(
+      toDay('1840-01-01')
+    );
+    expect(
+      lastShell().filters.nearest(toDay('1700-01-01'), toDay('1800-01-01'))
+    ).toBeUndefined();
   });
 });

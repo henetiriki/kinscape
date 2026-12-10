@@ -234,11 +234,11 @@ type NoticeArgs = Pick<PartArgs, 'phone' | 'props' | 'state'>;
 const pinsNoticeOf = ({
   phone,
   props: { filters },
-  state: { mapDay, setMapDay, visible },
+  state: { lastDay, mapDay, setMapDay, visible },
 }: NoticeArgs) => {
   if (!filters?.nearest || visible[PINS_LAYER_ID] === false) return undefined;
 
-  const nearest = filters.nearest(mapDay);
+  const nearest = filters.nearest(mapDay, lastDay);
 
   return nearest === mapDay ? undefined : (
     <NoPinsNotice
@@ -318,11 +318,11 @@ type ShellProps = {
   eventWindow?: ComponentProps<typeof EventWindowField>;
   /**
    * The Filters tab of the desktop panel and the "No pins in {year}" notice. The caller owns the
-   * value. `nearest` gives the day on which a kept Pin shows nearest to a Map date; the caller gives
-   * it only once a Pin has loaded.
+   * value. `nearest` gives the day, up to the last day of the Map date, on which a kept Pin shows
+   * nearest to a Map date; the caller gives it only once a Pin has loaded.
    */
   filters?: {
-    nearest?: (day: Day) => Day | undefined;
+    nearest?: (day: Day, lastDay: Day) => Day | undefined;
     onChange: (value: PinFilters) => void;
     value: PinFilters;
   };

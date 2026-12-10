@@ -351,7 +351,7 @@ describe('the Filters tab', () => {
     start = ALL_EVENTS,
     visibleLayers = [polityLayer, pinsLayer([])],
   }: {
-    nearest?: (day: Day) => Day | undefined;
+    nearest?: (day: Day, lastDay: Day) => Day | undefined;
     start?: PinFilters['events'];
     visibleLayers?: Layer[];
   }) => {
@@ -490,6 +490,13 @@ describe('the Filters tab', () => {
       expect(
         screen.queryByRole('button', { name: 'Clear filters' })
       ).toBeNull();
+    });
+
+    it('gives `nearest` the Map date and the last day of the slider', () => {
+      const nearest = vi.fn((day: Day) => day);
+
+      render(<Filtered nearest={nearest} />);
+      expect(nearest).toHaveBeenCalledWith(today, today);
     });
 
     it('shows no notice when a Pin shows on the Map date', () => {

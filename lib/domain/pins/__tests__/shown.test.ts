@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
 import type { EventType, MapPin, ShownPin } from '@ks/lib/domain/pins/types.ts';
 
@@ -55,63 +56,89 @@ describe('shownPins', () => {
 });
 
 describe('nearestShownDay', () => {
+  // A last day that no Pin of these cases starts after.
+  const nearest = (pins: ShownPin[], day: Day) =>
+    nearestShownDay(pins, day, asDay(10_000));
+
   // EXP-03
   it('gives the day when a Pin shows on it', () => {
-    expect(nearestShownDay([shownPin(10, 20)], asDay(15))).toBe(15);
+    expect(nearest([shownPin(10, 20)], asDay(15))).toBe(15);
   });
 
   // EXP-03
   it('gives the day when a Pin with no end shows on it', () => {
-    expect(nearestShownDay([shownPin(10, null)], asDay(500))).toBe(500);
+    expect(nearest([shownPin(10, null)], asDay(500))).toBe(500);
   });
 
   // EXP-03
   it('gives the first shown day of a Pin that starts after the day', () => {
-    expect(nearestShownDay([shownPin(40, 50)], asDay(15))).toBe(40);
+    expect(nearest([shownPin(40, 50)], asDay(15))).toBe(40);
   });
 
   // EXP-03
   it('gives the last shown day of a Pin that ends before the day', () => {
-    expect(nearestShownDay([shownPin(10, 20)], asDay(100))).toBe(19);
+    expect(nearest([shownPin(10, 20)], asDay(100))).toBe(19);
   });
 
   // EXP-03
   it('gives the nearer of two Pins', () => {
     const pins = [shownPin(10, 20), shownPin(130, 140)];
 
-    expect(nearestShownDay(pins, asDay(100))).toBe(130);
-    expect(nearestShownDay(pins, asDay(60))).toBe(19);
+    expect(nearest(pins, asDay(100))).toBe(130);
+    expect(nearest(pins, asDay(60))).toBe(19);
   });
 
   // EXP-03
   it('gives the earlier day on a tie', () => {
     // 19 and 31 are each 6 days from 25.
-    expect(
-      nearestShownDay([shownPin(31, 40), shownPin(10, 20)], 25 as never)
-    ).toBe(19);
-    expect(
-      nearestShownDay([shownPin(10, 20), shownPin(31, 40)], 25 as never)
-    ).toBe(19);
+    expect(nearest([shownPin(31, 40), shownPin(10, 20)], 25 as never)).toBe(19);
+    expect(nearest([shownPin(10, 20), shownPin(31, 40)], 25 as never)).toBe(19);
   });
 
   // EXP-03
   it('skips a Pin with no shown day', () => {
-    expect(
-      nearestShownDay([shownPin(30, 30), shownPin(60, 70)], asDay(5))
-    ).toBe(60);
+    expect(nearest([shownPin(30, 30), shownPin(60, 70)], asDay(5))).toBe(60);
   });
 
   // EXP-03
   it('skips a Pin that ends before the first Map date', () => {
-    expect(
-      nearestShownDay([shownPin(-100, -5), shownPin(60, 70)], asDay(5))
-    ).toBe(60);
+    expect(nearest([shownPin(-100, -5), shownPin(60, 70)], asDay(5))).toBe(60);
   });
 
   // EXP-03
   it('gives undefined when no Pin shows on any day', () => {
-    expect(nearestShownDay([], asDay(5))).toBeUndefined();
-    expect(nearestShownDay([shownPin(30, 30)], asDay(5))).toBeUndefined();
+    expect(nearest([], asDay(5))).toBeUndefined();
+    expect(nearest([shownPin(30, 30)], asDay(5))).toBeUndefined();
+  });
+
+  describe('with a last day', () => {
+    // EXP-03
+    it('skips a Pin that starts after the last day', () => {
+      expect(
+        nearestShownDay([shownPin(300, 310)], asDay(100), asDay(200))
+      ).toBeUndefined();
+      expect(
+        nearestShownDay(
+          [shownPin(300, 310), shownPin(10, 20)],
+          asDay(100),
+          asDay(200)
+        )
+      ).toBe(19);
+    });
+
+    // EXP-03
+    it('gives the first shown day of a Pin that starts on the last day', () => {
+      expect(
+        nearestShownDay([shownPin(200, 310)], asDay(100), asDay(200))
+      ).toBe(200);
+    });
+
+    // EXP-03
+    it('gives the day when a Pin shows on it', () => {
+      expect(nearestShownDay([shownPin(10, 400)], asDay(100), asDay(200))).toBe(
+        100
+      );
+    });
   });
 });
 

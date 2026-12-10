@@ -176,7 +176,7 @@ const useFilteredPins = (
   return {
     filters: {
       nearest: data?.length
-        ? (day: Day) => nearestShownDay(kept, day)
+        ? (day: Day, lastDay: Day) => nearestShownDay(kept, day, lastDay)
         : undefined,
       onChange: (value: PinFilters) => {
         setFilters(value);

@@ -36,14 +36,18 @@ export const shownDays = (pin: MapPin, years: number): Validity => {
 export const shownPins = (pins: MapPin[], years: number): ShownPin[] =>
   pins.map(pin => ({ ...pin, shown: shownDays(pin, years) }));
 
-/** The shown day of `shown` that is nearest to `day`, or `undefined` if it has none from `MIN_DAY` on. */
-const nearestIn = ({ validFrom, validTo }: Validity, day: Day) => {
+/** The shown day of `shown` that is nearest to `day`, or `undefined` if it has none from `MIN_DAY` to `lastDay`. */
+const nearestIn = (
+  { validFrom, validTo }: Validity,
+  day: Day,
+  lastDay: Day
+) => {
   // A span with no days, such as a Point event that ends before 1652.
   if (validTo !== null && validTo <= validFrom) return undefined;
 
   if (validFrom <= day && (validTo === null || day < validTo)) return day;
 
-  if (validFrom > day) return validFrom;
+  if (validFrom > day) return validFrom <= lastDay ? validFrom : undefined;
 
   // Not shown on `day` and not after it, so the span ended: `validTo` is not null here.
   const last = validTo! - 1;
@@ -53,16 +57,18 @@ const nearestIn = ({ validFrom, validTo }: Validity, day: Day) => {
 
 /**
  * `day` if a Pin shows on it. Otherwise the nearest day, before or after, on which a Pin shows. A tie
- * goes to the earlier day. `undefined` if no Pin shows on any day from `MIN_DAY` on.
+ * goes to the earlier day. `undefined` if no Pin shows on any day from `MIN_DAY` to `lastDay`, the
+ * last day of the Map date.
  */
 export const nearestShownDay = (
   pins: ShownPin[],
-  day: Day
+  day: Day,
+  lastDay: Day
 ): Day | undefined => {
   let best: Day | undefined;
 
   for (const { shown } of pins) {
-    const found = nearestIn(shown, day);
+    const found = nearestIn(shown, day, lastDay);
 
     if (found === undefined) continue;
 

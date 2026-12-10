@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
-import type { EventType, MapPin } from '@ks/lib/domain/pins/types.ts';
+import type { EventType, MapPin, ShownPin } from '@ks/lib/domain/pins/types.ts';
 
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { parsePinId, parsePlaceId } from '@ks/lib/domain/ids/ids.mts';
 import {
   EVENT_WINDOW_YEARS,
+  nearestShownDay,
   RANGE_EVENTS,
   shownDays,
+  shownPins,
 } from '@ks/lib/domain/pins/shown.mts';
 import { spanOf } from '@ks/lib/domain/pins/span.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
@@ -34,6 +36,84 @@ const pinOf = (
 
 const shownOn = (pin: MapPin, iso: string) =>
   isCurrentOn(shownDays(pin, EVENT_WINDOW_YEARS), toDay(iso));
+
+const shownPin = (validFrom: number, validTo: null | number): ShownPin => ({
+  ...pinOf('birth', 'EXACT', '1850'),
+  shown: {
+    validFrom: asDay(validFrom),
+    validTo: validTo === null ? null : asDay(validTo),
+  },
+});
+
+describe('shownPins', () => {
+  // EXP-03
+  it('adds the shown days of each Pin', () => {
+    const pin = pinOf('birth', 'EXACT', '1850-03-14');
+
+    expect(shownPins([pin], 5)).toEqual([{ ...pin, shown: shownDays(pin, 5) }]);
+  });
+});
+
+describe('nearestShownDay', () => {
+  // EXP-03
+  it('gives the day when a Pin shows on it', () => {
+    expect(nearestShownDay([shownPin(10, 20)], asDay(15))).toBe(15);
+  });
+
+  // EXP-03
+  it('gives the day when a Pin with no end shows on it', () => {
+    expect(nearestShownDay([shownPin(10, null)], asDay(500))).toBe(500);
+  });
+
+  // EXP-03
+  it('gives the first shown day of a Pin that starts after the day', () => {
+    expect(nearestShownDay([shownPin(40, 50)], asDay(15))).toBe(40);
+  });
+
+  // EXP-03
+  it('gives the last shown day of a Pin that ends before the day', () => {
+    expect(nearestShownDay([shownPin(10, 20)], asDay(100))).toBe(19);
+  });
+
+  // EXP-03
+  it('gives the nearer of two Pins', () => {
+    const pins = [shownPin(10, 20), shownPin(130, 140)];
+
+    expect(nearestShownDay(pins, asDay(100))).toBe(130);
+    expect(nearestShownDay(pins, asDay(60))).toBe(19);
+  });
+
+  // EXP-03
+  it('gives the earlier day on a tie', () => {
+    // 19 and 31 are each 6 days from 25.
+    expect(
+      nearestShownDay([shownPin(31, 40), shownPin(10, 20)], 25 as never)
+    ).toBe(19);
+    expect(
+      nearestShownDay([shownPin(10, 20), shownPin(31, 40)], 25 as never)
+    ).toBe(19);
+  });
+
+  // EXP-03
+  it('skips a Pin with no shown day', () => {
+    expect(
+      nearestShownDay([shownPin(30, 30), shownPin(60, 70)], asDay(5))
+    ).toBe(60);
+  });
+
+  // EXP-03
+  it('skips a Pin that ends before the first Map date', () => {
+    expect(
+      nearestShownDay([shownPin(-100, -5), shownPin(60, 70)], asDay(5))
+    ).toBe(60);
+  });
+
+  // EXP-03
+  it('gives undefined when no Pin shows on any day', () => {
+    expect(nearestShownDay([], asDay(5))).toBeUndefined();
+    expect(nearestShownDay([shownPin(30, 30)], asDay(5))).toBeUndefined();
+  });
+});
 
 describe('shownDays', () => {
   it('uses a 5-year window', () => {

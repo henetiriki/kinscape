@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
+import type { ChipOption } from '@ks/app/components/actions/types';
+
 import {
   ClearFilters,
   FilterFields,
@@ -9,6 +11,10 @@ import {
 const CHOICES = [
   { label: 'Anyone', value: '' },
   { label: 'J. Rossouw', value: 'p1' },
+];
+
+const BIRTH: ChipOption[] = [
+  { glyph: 'birth', label: 'Birth', value: 'birth' },
 ];
 
 const handlers = () => ({
@@ -26,7 +32,7 @@ const show = (props = {}) => {
       branch=''
       branches={CHOICES}
       events={[]}
-      eventTypes={[{ glyph: 'birth', label: 'Birth', value: 'birth' }]}
+      eventTypes={BIRTH}
       people={CHOICES}
       person=''
       surnames={['Rossouw']}
@@ -92,6 +98,26 @@ it('shows the Surname helper only when it is given', () => {
   unmount();
   show();
   expect(screen.queryByText('Spelling variants too')).toBeNull();
+});
+
+// EXP-03
+it('draws only the fields that it is given', () => {
+  const onEventToggle = vi.fn();
+
+  render(
+    <FilterFields
+      events={['birth']}
+      eventTypes={BIRTH}
+      onEventToggle={onEventToggle}
+    />
+  );
+
+  screen.getByRole('group', { name: 'Event type' });
+  expect(screen.queryByLabelText('Person')).toBeNull();
+  expect(screen.queryByLabelText('Surname')).toBeNull();
+  expect(screen.queryByLabelText('Branch')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /Birth/ }));
+  expect(onEventToggle).toHaveBeenCalledWith('birth');
 });
 
 it('has a Clear filters button that is not full width', () => {

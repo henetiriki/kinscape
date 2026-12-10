@@ -123,14 +123,16 @@ for (const width of WIDTHS) {
 test.describe('the Layers panel on /', () => {
   test.use({ viewport: { height: 900, width: 1440 } });
 
-  test('holds one tab, the groups Boundaries and Pins, and the legend of the marks the map draws', async ({
+  test('holds the tabs Layers and Filters, the groups Boundaries and Pins, and the legend of the marks the map draws', async ({
     page,
   }) => {
     await page.goto('/');
 
-    const panel = page.getByRole('complementary', { name: 'Layers' });
+    const panel = page.getByRole('complementary', {
+      name: 'Layers and filters',
+    });
 
-    await expect(panel.getByRole('tab')).toHaveText(['Layers']);
+    await expect(panel.getByRole('tab')).toHaveText(['Layers', 'Filters']);
     await expect(panel.getByRole('group')).toHaveCount(2);
     await expect(
       panel
@@ -165,7 +167,9 @@ test.describe('the Layers panel on /', () => {
   test('has a 16px gap between the groups of its body', async ({ page }) => {
     await page.goto('/');
     await expect(
-      page.getByRole('complementary', { name: 'Layers' }).getByRole('tabpanel')
+      page
+        .getByRole('complementary', { name: 'Layers and filters' })
+        .getByRole('tabpanel')
     ).toHaveCSS('row-gap', '16px');
   });
 });

@@ -15,7 +15,7 @@ type MarkedWindow = { kinscapeMap?: unknown; kinscapeMarker?: unknown };
 
 const field = (page: Page) => page.getByRole('textbox', { name: 'Date shown' });
 const layers = (page: Page) =>
-  page.getByRole('complementary', { name: 'Layers' });
+  page.getByRole('complementary', { name: 'Layers and filters' });
 
 /** Sets a marker a new document would lose, and the map the page holds. */
 const mark = async (page: Page) => {

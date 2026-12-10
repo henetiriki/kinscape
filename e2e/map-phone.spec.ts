@@ -369,7 +369,7 @@ test.describe('desktop, 1280 × 800', () => {
     await page.goto('/');
     await expect(page.getByRole('radiogroup').first()).toBeVisible();
     await expect(
-      page.getByRole('complementary', { name: 'Layers' })
+      page.getByRole('complementary', { name: 'Layers and filters' })
     ).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Layers and filters' })

@@ -54,6 +54,7 @@ import { MapWithPins } from '@ks/app/@map/MapWithPins';
 import { QueryProvider } from '@ks/app/QueryProvider';
 import { useWritePin } from '@ks/features/pins';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { ALL_EVENTS } from '@ks/lib/domain/pins/filters.mts';
 
 // PIN-03, NFR-01. Data is synthetic.
 const pinOf = (id: number, from: string, to: null | string) => ({
@@ -639,5 +640,96 @@ describe('the Pin popup', () => {
         name: 'Pin details',
       })
     ).toBeVisible();
+  });
+});
+
+// EXP-03
+describe('the filters', () => {
+  const lastShell = () => shell.mock.calls.at(-1)![0];
+  const withoutResidence = {
+    events: ALL_EVENTS.filter(event => event !== 'residence'),
+  };
+  const loaded = async () => {
+    await waitFor(() => {
+      expect(captions()).toBe(LOADED);
+    });
+  };
+
+  it('starts with each chip on', async () => {
+    fetchStub.mockResolvedValue(Response.json(PINS));
+    renderMap();
+    await loaded();
+    expect(lastShell().filters.value).toEqual({ events: ALL_EVENTS });
+  });
+
+  it('gives the layer the kept Pins only, and sends no request', async () => {
+    fetchStub.mockResolvedValue(Response.json(PINS));
+    renderMap();
+    await loaded();
+    act(() => lastShell().filters.onChange(withoutResidence));
+    expect(captions()).toBe(
+      '0 of 3 shown on this date | 0 of 3 shown on this date'
+    );
+    expect(lastShell().filters.value).toBe(withoutResidence);
+    act(() => lastShell().filters.onChange({ events: ALL_EVENTS }));
+    expect(captions()).toBe(LOADED);
+    expect(fetchStub).toHaveBeenCalledExactlyOnceWith('/data/pins');
+  });
+
+  it('closes the popup of a Pin that the filters hide, and keeps one that they keep', async () => {
+    fetchStub.mockImplementation((url: string) =>
+      Promise.resolve(
+        url === '/data/pins'
+          ? Response.json(PINS)
+          : Response.json({ eventType: 'residence', givenNames: 'A' })
+      )
+    );
+    renderMap();
+    await loaded();
+    act(() => lastShell().onOpenPin(PINS[0].id));
+    expect(lastShell().pin).toBeDefined();
+    act(() => lastShell().filters.onChange({ events: ['birth'] }));
+    expect(lastShell().pin).toBeUndefined();
+  });
+
+  it('keeps the popup of a Pin that the filters keep', async () => {
+    fetchStub.mockImplementation((url: string) =>
+      Promise.resolve(
+        url === '/data/pins'
+          ? Response.json(PINS)
+          : Response.json({ eventType: 'residence', givenNames: 'A' })
+      )
+    );
+    renderMap();
+    await loaded();
+    act(() => lastShell().onOpenPin(PINS[0].id));
+    act(() => lastShell().filters.onChange({ events: ['residence'] }));
+    expect(lastShell().pin).toBeDefined();
+  });
+
+  it('gives the shell no `nearest` before a Pin loads, or for a Tree with no Pins', async () => {
+    fetchStub.mockResolvedValue(Response.json([]));
+    renderMap();
+    expect(lastShell().filters.nearest).toBeUndefined();
+    await waitFor(() => {
+      expect(fetchStub).toHaveBeenCalledOnce();
+    });
+    expect(lastShell().filters.nearest).toBeUndefined();
+  });
+
+  it('gives `nearest` the nearest day of a kept Pin', async () => {
+    fetchStub.mockResolvedValue(Response.json(PINS));
+    renderMap();
+    await loaded();
+    // Pin 1 shows from 1840-01-01 to 1855-01-01 (a Range event).
+    expect(lastShell().filters.nearest(toDay('1860-01-01'))).toBe(
+      toDay('1854-12-31')
+    );
+    act(() =>
+      lastShell().filters.onChange({
+        events: ALL_EVENTS.filter(event => event !== 'residence'),
+      })
+    );
+    expect(lastShell().filters.nearest(toDay('1860-01-01'))).toBeUndefined();
   });
 });

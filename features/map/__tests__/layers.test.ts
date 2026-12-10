@@ -645,6 +645,78 @@ describe('pinsLayer', () => {
     });
   });
 
+  // EXP-03
+  describe('with a keep predicate', () => {
+    const notBirth = ({ eventType }: MapPin) => eventType !== 'birth';
+    const at = (
+      id: number,
+      eventType: MapPin['eventType'],
+      from = '1890-01-01',
+      to: null | string = '1895-01-01'
+    ) => pinOn(id, from, to, eventType);
+    const featureIds = (layer: ReturnType<typeof pinsLayer>) =>
+      (
+        layer.sources.pins as { data: { features: Feature[] } }
+      ).data.features.map(({ properties }) => properties!.id);
+
+    it('leaves a hidden Pin out of the source', () => {
+      const layer = pinsLayer(
+        [at(2, 'birth'), at(3, 'residence')],
+        undefined,
+        notBirth
+      );
+
+      expect(featureIds(layer)).toEqual(['pin-3']);
+    });
+
+    it('shows the other Pin alone when it shared a Place with a hidden Pin', () => {
+      const pins = [at(2, 'birth'), at(2, 'residence')].map((pin, index) => ({
+        ...pin,
+        id: `pin-${index + 2}` as MapPin['id'],
+        placeId: 'place-shared' as MapPin['placeId'],
+      }));
+      const layer = pinsLayer(pins, undefined, notBirth);
+
+      expect(featureIds(layer)).toEqual(['pin-3']);
+      expect(layer.markers!(toDay('1892-06-01'), undefined, () => [])).toEqual(
+        []
+      );
+    });
+
+    it('counts the kept Pins in the count marker', () => {
+      const pins = [at(2, 'birth'), at(3, 'residence'), at(4, 'death')].map(
+        pin => ({
+          ...pin,
+          placeId: 'place-shared' as MapPin['placeId'],
+        })
+      );
+      const [marker] = pinsLayer(pins, undefined, notBirth).markers!(
+        toDay('1892-06-01'),
+        undefined,
+        () => {}
+      );
+      const { props } = marker.node as ReactElement<
+        ComponentProps<typeof PlaceMarker>
+      >;
+
+      expect(props.pins).toHaveLength(2);
+    });
+
+    it('reads the kept Pins on the date, of all Pins', () => {
+      const caption = pinsLayer(
+        [at(2, 'birth'), at(3, 'residence')],
+        undefined,
+        notBirth
+      ).description as (day: Day) => string;
+
+      expect(caption(toDay('1892-06-01'))).toBe('1 of 2 shown on this date');
+    });
+
+    it('keeps each Pin with no predicate', () => {
+      expect(featureIds(pinsLayer([at(2, 'birth')]))).toEqual(['pin-2']);
+    });
+  });
+
   it('has no feature and reads "0 of 0" for no Pins', () => {
     const none = pinsLayer([]);
 

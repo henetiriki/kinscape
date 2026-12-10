@@ -8,14 +8,18 @@ import {
   screen,
   within,
 } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Layer, MapHandle } from '@ks/features/map/types';
-import type { Source } from '@ks/lib/domain/boundaries/types.ts';
+import type { Day, Source } from '@ks/lib/domain/boundaries/types.ts';
+import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { polityCollection } from '@ks/lib/domain/map/features.mts';
-import { dayOf } from '@ks/lib/domain/map/map-date.mts';
+import { dayOf, yearOf } from '@ks/lib/domain/map/map-date.mts';
+import { ALL_EVENTS } from '@ks/lib/domain/pins/filters.mts';
+import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
 
 const mapView = vi.hoisted(() => vi.fn());
 const handle = vi.hoisted(() => ({
@@ -274,7 +278,9 @@ it('mounts the Panel "Layers" with one tab, the two groups and the legend', () =
     />
   );
 
-  const panel = screen.getByRole('complementary', { name: 'Layers' });
+  const panel = screen.getByRole('complementary', {
+    name: 'Layers and filters',
+  });
 
   expect(
     within(panel)
@@ -309,7 +315,9 @@ it('puts the checked "Uncertainty halos" row under the Pins row, and the legend 
     />
   );
 
-  const panel = screen.getByRole('complementary', { name: 'Layers' });
+  const panel = screen.getByRole('complementary', {
+    name: 'Layers and filters',
+  });
   const group = within(panel).getByRole('group', { name: 'Pins' });
   const rows = within(group).getAllByRole('checkbox');
 
@@ -335,6 +343,194 @@ it('puts the checked "Uncertainty halos" row under the Pins row, and the legend 
   expect(lastProps().visible).toMatchObject({ halos: true, pins: true });
 });
 
+// EXP-03
+describe('the Filters tab', () => {
+  const today = dayOf(new Date());
+  const Filtered = ({
+    nearest,
+    start = ALL_EVENTS,
+    visibleLayers = [polityLayer, pinsLayer([])],
+  }: {
+    nearest?: (day: Day) => Day | undefined;
+    start?: PinFilters['events'];
+    visibleLayers?: Layer[];
+  }) => {
+    const [value, setValue] = useState<PinFilters>({ events: start });
+
+    return (
+      <MapShell
+        {...account}
+        coverage={coverage}
+        filters={{ nearest, onChange: setValue, value }}
+        layers={visibleLayers}
+        sources={sources}
+      />
+    );
+  };
+  const openFilters = () =>
+    fireEvent.click(screen.getByRole('tab', { name: /^Filters/ }));
+  const chip = (name: string) => screen.getByRole('button', { name });
+
+  it('opens on Layers, with the tabs Layers and Filters and no badge', () => {
+    render(<Filtered />);
+
+    expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual([
+      'Layers',
+      'Filters',
+    ]);
+    expect(
+      screen.getByRole('tab', { name: 'Layers' }).getAttribute('aria-selected')
+    ).toBe('true');
+    screen.getByRole('group', { name: 'Boundaries' });
+  });
+
+  it('shows each Event type chip on and no other field', () => {
+    render(<Filtered />);
+    openFilters();
+
+    const group = screen.getByRole('group', { name: 'Event type' });
+    const chips = within(group).getAllByRole('button');
+
+    expect(chips).toHaveLength(EVENT_TYPES.length);
+    expect(
+      chips.every(each => each.getAttribute('aria-pressed') === 'true')
+    ).toBe(true);
+    expect(screen.queryByLabelText('Person')).toBeNull();
+    expect(screen.queryByLabelText('Surname')).toBeNull();
+    expect(screen.queryByLabelText('Branch')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Boundaries' })).toBeNull();
+    screen.getByRole('button', { name: 'Clear filters' });
+  });
+
+  it('shows the badge 1 when a chip is off, and "Clear filters" turns each chip on', () => {
+    render(<Filtered />);
+    openFilters();
+    fireEvent.click(chip('Birth'));
+    expect(chip('Birth').getAttribute('aria-pressed')).toBe('false');
+    expect(chip('Death').getAttribute('aria-pressed')).toBe('true');
+    expect(
+      screen.getByRole('tab', { name: 'Filters, 1 active' }).textContent
+    ).toBe('Filters1');
+
+    fireEvent.click(chip('Birth'));
+    expect(chip('Birth').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(chip('Birth'));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(chip('Birth').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Filters' }).textContent).toBe(
+      'Filters'
+    );
+  });
+
+  it('goes back to the Layers tab', () => {
+    render(<Filtered />);
+    openFilters();
+    fireEvent.click(screen.getByRole('tab', { name: 'Layers' }));
+    screen.getByRole('group', { name: 'Boundaries' });
+    screen.getByRole('heading', { name: 'Reading the map' });
+    expect(screen.queryByRole('group', { name: 'Event type' })).toBeNull();
+  });
+
+  describe('the "No pins in {year}" notice', () => {
+    const year = yearOf(asDay(today));
+    const notice = () => screen.queryByText(`No pins in ${year}`);
+
+    it('names the tree and offers "Jump to" when no filter is active', () => {
+      render(<Filtered nearest={() => asDay(today - 800)} />);
+      screen.getByText(`No pins in ${year}`);
+      screen.getByText('Nobody in your tree is pinned to this date.');
+      screen.getByRole('button', {
+        name: `Jump to ${yearOf(asDay(today - 800))}`,
+      });
+      expect(
+        screen.queryByRole('button', { name: 'Clear filters' })
+      ).toBeNull();
+    });
+
+    // D8
+    it('names the filters and offers "Jump to" and "Clear filters" when a filter is active', () => {
+      render(
+        <Filtered
+          nearest={() => asDay(today - 800)}
+          start={ALL_EVENTS.filter(event => event !== 'birth')}
+        />
+      );
+      screen.getByText('Nobody in your filters is pinned to this date.');
+      screen.getByRole('button', { name: /^Jump to / });
+      fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+      expect(
+        screen.queryByText('Nobody in your filters is pinned to this date.')
+      ).toBeNull();
+      screen.getByText('Nobody in your tree is pinned to this date.');
+    });
+
+    it('moves the Map date to the nearest day on "Jump to"', () => {
+      render(<Filtered nearest={() => asDay(today - 800)} />);
+      fireEvent.click(screen.getByRole('button', { name: /^Jump to / }));
+      expect(lastProps().mapDay).toBe(today - 800);
+    });
+
+    // D8
+    it('offers "Clear filters" only when no kept Pin shows on any day', () => {
+      render(
+        <Filtered
+          nearest={() => undefined}
+          start={ALL_EVENTS.filter(event => event !== 'birth')}
+        />
+      );
+      screen.getByText(`No pins in ${year}`);
+      expect(screen.queryByRole('button', { name: /^Jump to / })).toBeNull();
+      screen.getByRole('button', { name: 'Clear filters' });
+    });
+
+    it('has no action when no filter is active and no day shows a Pin', () => {
+      render(<Filtered nearest={() => undefined} />);
+      screen.getByText(`No pins in ${year}`);
+      expect(screen.queryByRole('button', { name: /^Jump to / })).toBeNull();
+      expect(
+        screen.queryByRole('button', { name: 'Clear filters' })
+      ).toBeNull();
+    });
+
+    it('shows no notice when a Pin shows on the Map date', () => {
+      render(<Filtered nearest={day => day} />);
+      expect(notice()).toBeNull();
+    });
+
+    it('shows no notice before a Pin has loaded', () => {
+      render(<Filtered />);
+      expect(notice()).toBeNull();
+    });
+
+    // D9
+    it('shows no notice when the Pins row is off', () => {
+      render(<Filtered nearest={() => asDay(today - 800)} />);
+      expect(notice()).not.toBeNull();
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Pins' }));
+      expect(notice()).toBeNull();
+    });
+
+    // D9
+    it('shows the borders notice only when no border covers the Map date', () => {
+      render(
+        <MapShell
+          {...account}
+          coverage={[{ validFrom: asDay(today + 10), validTo: null }]}
+          filters={{
+            nearest: () => asDay(today - 800),
+            onChange: vi.fn(),
+            value: { events: ALL_EVENTS },
+          }}
+          layers={[polityLayer, pinsLayer([])]}
+          sources={sources}
+        />
+      );
+      screen.getByText(/^No borders are mapped for/);
+      expect(notice()).toBeNull();
+    });
+  });
+});
+
 // EXP-01
 describe('the Event window field', () => {
   const onChange = vi.fn();
@@ -358,7 +554,7 @@ describe('the Event window field', () => {
     renderField();
 
     const group = within(
-      screen.getByRole('complementary', { name: 'Layers' })
+      screen.getByRole('complementary', { name: 'Layers and filters' })
     ).getByRole('group', { name: 'Pins' });
 
     expect(
@@ -641,7 +837,9 @@ describe('on a phone', () => {
     screen.getByRole('button', { name: 'Layers and filters' });
     screen.getByRole('button', { name: 'Attributions' });
     expect(screen.queryByRole('button', { name: 'Credits' })).toBeNull();
-    expect(screen.queryByRole('complementary', { name: 'Layers' })).toBeNull();
+    expect(
+      screen.queryByRole('complementary', { name: 'Layers and filters' })
+    ).toBeNull();
     expect(screen.queryByRole('radiogroup')).toBeNull();
     expect(lastProps().padding).toEqual(gapsOf(PHONE_BOX));
   });

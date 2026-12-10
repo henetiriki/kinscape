@@ -17,6 +17,7 @@ import type {
 } from '@ks/features/map/types';
 import type { Source } from '@ks/lib/domain/boundaries/types.ts';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
+import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { NoticeCard } from '@ks/app/components/feedback/NoticeCard';
@@ -34,7 +35,9 @@ import { EventWindowField } from '@ks/features/map/components/EventWindowField';
 import { LayersBody } from '@ks/features/map/components/LayersBody';
 import { LayersButton } from '@ks/features/map/components/LayersButton';
 import { Legend } from '@ks/features/map/components/Legend';
+import { MapPanel, PANEL_LABEL } from '@ks/features/map/components/MapPanel';
 import { MapView } from '@ks/features/map/components/MapView';
+import { NoPinsNotice } from '@ks/features/map/components/NoPinsNotice';
 import { Panel } from '@ks/features/map/components/Panel';
 import { PointDetails } from '@ks/features/map/components/PointDetails';
 import { SourcesDialog } from '@ks/features/map/components/SourcesDialog';
@@ -45,6 +48,7 @@ import { PINS_LAYER_ID } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
 import { hasBorders } from '@ks/lib/domain/map/coverage.mts';
 import { todayDay, yearOf } from '@ks/lib/domain/map/map-date.mts';
+import { activeFields, ALL_EVENTS } from '@ks/lib/domain/pins/filters.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 import { DRAWN_LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
 
@@ -224,12 +228,37 @@ const NoBordersNotice = ({
   );
 };
 
-/** The notice card for a Map date with no borders, or nothing. */
-const noticeOf = ({
+type NoticeArgs = Pick<PartArgs, 'phone' | 'props' | 'state'>;
+
+/** The notice card for a Map date on which no Pin shows. The Pins row must be on, and `nearest` must exist (no Pin loaded, no notice). */
+const pinsNoticeOf = ({
   phone,
-  props: { coverage },
-  state,
-}: Pick<PartArgs, 'phone' | 'props' | 'state'>) => {
+  props: { filters },
+  state: { mapDay, setMapDay, visible },
+}: NoticeArgs) => {
+  if (!filters?.nearest || visible[PINS_LAYER_ID] === false) return undefined;
+
+  const nearest = filters.nearest(mapDay);
+
+  return nearest === mapDay ? undefined : (
+    <NoPinsNotice
+      filtered={activeFields(filters.value) > 0}
+      mapDay={mapDay}
+      nearest={nearest}
+      onClear={() => filters.onChange({ events: ALL_EVENTS })}
+      onJump={setMapDay}
+      phone={phone}
+    />
+  );
+};
+
+/** The notice card for a Map date with no borders, else for one with no Pins, or nothing. The borders notice wins. */
+const noticeOf = (args: NoticeArgs) => {
+  const {
+    phone,
+    props: { coverage },
+    state,
+  } = args;
   const first = coverage.at(0)?.validFrom;
   const { mapDay } = state;
 
@@ -242,7 +271,9 @@ const noticeOf = ({
       phone={phone}
       setMapDay={state.setMapDay}
     />
-  ) : undefined;
+  ) : (
+    pinsNoticeOf(args)
+  );
 };
 
 const Zoom = ({
@@ -285,6 +316,16 @@ type ShellProps = {
   email: string;
   /** The Event window field at the end of the Pins group. The caller owns the value. */
   eventWindow?: ComponentProps<typeof EventWindowField>;
+  /**
+   * The Filters tab of the desktop panel and the "No pins in {year}" notice. The caller owns the
+   * value. `nearest` gives the day on which a kept Pin shows nearest to a Map date; the caller gives
+   * it only once a Pin has loaded.
+   */
+  filters?: {
+    nearest?: (day: Day) => Day | undefined;
+    onChange: (value: PinFilters) => void;
+    value: PinFilters;
+  };
   /** The letter on the Avatar. */
   initial: string;
   /** The layers the map draws. */
@@ -383,18 +424,29 @@ const Account = ({
 /** The legend of the marks that the map draws. */
 const DrawnLegend = () => <Legend rows={DRAWN_LEGEND_ROWS} />;
 
-/** The desktop panel: one tab, "Layers", over the groups, and the legend at the end. */
-const LayersTab = (props: LayerProps) => (
-  <Panel
-    bodyId={LAYERS_BODY_ID}
-    end={<DrawnLegend />}
-    gap='m'
-    label='Layers'
-    selected='layers'
-    tabs={LAYERS_TABS}>
-    <LayersBody {...props} />
-  </Panel>
-);
+/** The desktop panel: one tab, "Layers", over the groups, and the legend at the end. With `filters` it also has the "Filters" tab. */
+const LayersTab = ({
+  filters,
+  ...props
+}: LayerProps & Pick<ShellProps, 'filters'>) =>
+  filters ? (
+    <MapPanel
+      layers={<LayersBody {...props} />}
+      legend={<DrawnLegend />}
+      onChange={filters.onChange}
+      value={filters.value}
+    />
+  ) : (
+    <Panel
+      bodyId={LAYERS_BODY_ID}
+      end={<DrawnLegend />}
+      gap='m'
+      label={PANEL_LABEL}
+      selected='layers'
+      tabs={LAYERS_TABS}>
+      <LayersBody {...props} />
+    </Panel>
+  );
 
 const ShellLayout = ({
   layerProps,
@@ -442,7 +494,11 @@ const ShellLayout = ({
       overlay={noticeOf({ phone, props, state })}
       overlayAt='top'
       overlayRef={overlayRef}
-      panel={phone ? undefined : (panel ?? <LayersTab {...layerProps} />)}
+      panel={
+        phone
+          ? undefined
+          : (panel ?? <LayersTab {...layerProps} filters={props.filters} />)
+      }
       zoom={phone ? undefined : <Zoom limits={state.limits} map={state.map} />}>
       <MapPane padding={padding} phone={phone} props={props} state={state} />
     </MapLayout>

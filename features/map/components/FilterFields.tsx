@@ -7,64 +7,81 @@ import { TokenField } from '@ks/app/components/forms/TokenField';
 
 import styles from '@ks/features/map/components/FilterFields.module.css';
 
-type Choice = { label: string; value: string };
-
-/** The Filters tab, in order: Person, Surname, Event type, Branch. The caller holds every value. */
-export const FilterFields = ({
-  branch,
-  branches,
-  events,
-  eventTypes,
-  onBranchChange,
-  onEventToggle,
-  onPersonChange,
-  onSurnamesChange,
-  people,
-  person,
-  surnameHelper,
-  surnames,
-}: {
+type BranchProps = {
   branch: string;
   branches: Choice[];
+  onBranchChange: (value: string) => void;
+};
+
+type Choice = { label: string; value: string };
+
+type EventProps = {
   /** The chosen Event types. */
   events: string[];
   eventTypes: ChipOption[];
-  onBranchChange: (value: string) => void;
   onEventToggle: (value: string) => void;
+};
+
+/** A field that shows when the caller gives all of its props. With none, the field is absent. */
+type Optional<Props> = { [Key in keyof Props]?: never } | Props;
+
+type PersonProps = {
   onPersonChange: (value: string) => void;
-  onSurnamesChange: (values: string[]) => void;
   people: Choice[];
   person: string;
+};
+
+type SurnameProps = {
+  onSurnamesChange: (values: string[]) => void;
   /** A line under Surname, such as what the field matches. */
   surnameHelper?: string;
   surnames: string[];
-}) => (
+};
+
+/**
+ * The Filters tab, in order: Person, Surname, Event type, Branch. The caller holds every value. A
+ * field shows only when the caller gives its props (M3.3.4 gives the Event type field only).
+ */
+export const FilterFields = (
+  props: Optional<BranchProps> &
+    Optional<EventProps> &
+    Optional<PersonProps> &
+    Optional<SurnameProps>
+) => (
   <div className={styles.fields}>
-    <SelectField
-      label='Person'
-      onChange={event => onPersonChange(event.target.value)}
-      options={people}
-      value={person}
-    />
-    <TokenField
-      helper={surnameHelper}
-      label='Surname'
-      onChange={onSurnamesChange}
-      placeholder='Add a surname'
-      values={surnames}
-    />
-    <ChipGroup
-      label='Event type'
-      onToggle={onEventToggle}
-      options={eventTypes}
-      selected={events}
-    />
-    <SelectField
-      label='Branch'
-      onChange={event => onBranchChange(event.target.value)}
-      options={branches}
-      value={branch}
-    />
+    {props.people && (
+      <SelectField
+        label='Person'
+        onChange={event => props.onPersonChange(event.target.value)}
+        options={props.people}
+        value={props.person}
+      />
+    )}
+    {props.surnames && (
+      <TokenField
+        helper={props.surnameHelper}
+        label='Surname'
+        onChange={props.onSurnamesChange}
+        placeholder='Add a surname'
+        values={props.surnames}
+      />
+    )}
+    {props.eventTypes && (
+      <ChipGroup
+        label='Event type'
+        onToggle={props.onEventToggle}
+        options={props.eventTypes}
+        selected={props.events}
+      />
+    )}
+    {props.branches && (
+      <SelectField
+        label='Branch'
+        onChange={event => props.onBranchChange(event.target.value)}
+        options={props.branches}
+        value={props.branch}
+      />
+    )}
   </div>
 );
 

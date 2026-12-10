@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 
 import type { ChipOption, Tab } from '@ks/app/components/actions/types';
+import type { FilterPeople } from '@ks/features/map/types';
 import type { EventType, PinFilters } from '@ks/lib/domain/pins/types.ts';
 
 import {
@@ -10,6 +11,7 @@ import {
   FilterFields,
 } from '@ks/features/map/components/FilterFields';
 import { Panel } from '@ks/features/map/components/Panel';
+import { parsePersonId } from '@ks/lib/domain/ids/ids.mts';
 import {
   activeFields,
   ALL_EVENTS,
@@ -34,6 +36,8 @@ type Props = {
   /** The end of the Layers tab. */
   legend: ReactNode;
   onChange: (value: PinFilters) => void;
+  /** The Persons. Without it, the Filters tab has the Event type field only. */
+  people?: FilterPeople;
   value: PinFilters;
 };
 
@@ -43,11 +47,50 @@ const toggled = ({ events }: PinFilters, toggle: string): EventType[] =>
     event === toggle ? !events.includes(event) : events.includes(event)
   );
 
+/** The fields of the Filters tab. Person and Surname show only with `people`. */
+const Fields = ({
+  onChange,
+  people,
+  value,
+}: Pick<Props, 'onChange' | 'people' | 'value'>) => {
+  const events = {
+    events: value.events,
+    eventTypes: EVENT_CHIPS,
+    onEventToggle: (event: string) =>
+      onChange({ ...value, events: toggled(value, event) }),
+  };
+
+  return people ? (
+    <FilterFields
+      {...events}
+      // "Anyone" has the empty value, which is no Person id.
+      onPersonChange={text =>
+        onChange({ ...value, person: parsePersonId(text) ?? '' })
+      }
+      onSurnamesChange={surnames => onChange({ ...value, surnames })}
+      people={people.choices}
+      person={value.person}
+      personDisabled={people.disabled}
+      surnameHelper={people.helper}
+      surnames={value.surnames}
+      surnamesDisabled={people.disabled}
+    />
+  ) : (
+    <FilterFields {...events} />
+  );
+};
+
 /**
  * The desktop panel: the tabs "Layers" and "Filters". It holds the selected tab, so it opens on
  * "Layers" each time it mounts. The badge of "Filters" counts the active fields.
  */
-export const MapPanel = ({ layers, legend, onChange, value }: Props) => {
+export const MapPanel = ({
+  layers,
+  legend,
+  onChange,
+  people,
+  value,
+}: Props) => {
   const [selected, setSelected] = useState('layers');
   const tabs: Tab[] = [
     { controls: BODY_ID, label: 'Layers', value: 'layers' },
@@ -79,11 +122,7 @@ export const MapPanel = ({ layers, legend, onChange, value }: Props) => {
       onSelect={setSelected}
       selected={selected}
       tabs={tabs}>
-      <FilterFields
-        events={value.events}
-        eventTypes={EVENT_CHIPS}
-        onEventToggle={event => onChange({ events: toggled(value, event) })}
-      />
+      <Fields onChange={onChange} people={people} value={value} />
     </Panel>
   );
 };

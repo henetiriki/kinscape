@@ -101,6 +101,32 @@ it('shows the Surname helper only when it is given', () => {
 });
 
 // EXP-03
+it('disables Person and Surname on request, and keeps the other fields on', () => {
+  show({ personDisabled: true, surnamesDisabled: true });
+
+  expect((screen.getByLabelText('Person') as HTMLSelectElement).disabled).toBe(
+    true
+  );
+  expect((screen.getByLabelText('Surname') as HTMLInputElement).disabled).toBe(
+    true
+  );
+  expect((screen.getByLabelText('Branch') as HTMLSelectElement).disabled).toBe(
+    false
+  );
+});
+
+it('enables Person and Surname by default', () => {
+  show();
+
+  expect((screen.getByLabelText('Person') as HTMLSelectElement).disabled).toBe(
+    false
+  );
+  expect((screen.getByLabelText('Surname') as HTMLInputElement).disabled).toBe(
+    false
+  );
+});
+
+// EXP-03
 it('draws only the fields that it is given', () => {
   const onEventToggle = vi.fn();
 

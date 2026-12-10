@@ -26,6 +26,7 @@ import { Dialog } from '@ks/app/components/overlays/Dialog';
 import { AccountMenu } from '@ks/features/people/components/AccountMenu';
 import { FuzzyDateField } from '@ks/features/people/components/FuzzyDateField';
 import { useSavedToast } from '@ks/features/people/components/SavedToast';
+import { useReloadPeople } from '@ks/features/people/query';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { uuidV7 } from '@ks/lib/domain/ids/ids.mts';
 import {
@@ -176,6 +177,7 @@ const useSave = (props: PersonFormProps, fields: Fields) => {
   const { dead, setChecks, setErrors, values } = fields;
   const router = useRouter();
   const showSaved = useSavedToast();
+  const reloadPeople = useReloadPeople();
   const [newId] = useState(() => uuidV7());
   const [conflict, setConflict] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -210,6 +212,7 @@ const useSave = (props: PersonFormProps, fields: Fields) => {
     setSaving(false);
 
     if (result?.ok) {
+      reloadPeople();
       showSaved(`Saved ${result.value.givenNames} ${result.value.surname}.`);
       router.push('/people');
     } else if (result?.error === 'conflict') {

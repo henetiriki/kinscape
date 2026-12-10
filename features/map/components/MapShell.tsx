@@ -8,6 +8,7 @@ import type { Tab } from '@ks/app/components/actions/types';
 import type { ClickPoint } from '@ks/app/components/overlays/types';
 import type {
   ClickProp,
+  FilterPeople,
   Layer,
   LayerId,
   MapHandle,
@@ -325,6 +326,8 @@ type ShellProps = {
   filters?: {
     nearest?: (day: Day, lastDay: Day) => Day | undefined;
     onChange: (value: PinFilters) => void;
+    /** The Persons for the Person and Surname fields. Without it, the tab has the Event type field only. */
+    people?: FilterPeople;
     value: PinFilters;
   };
   /** The letter on the Avatar. */
@@ -435,6 +438,7 @@ const LayersTab = ({
       layers={<LayersBody {...props} />}
       legend={<DrawnLegend />}
       onChange={filters.onChange}
+      people={filters.people}
       value={filters.value}
     />
   ) : (

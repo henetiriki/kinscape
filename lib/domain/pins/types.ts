@@ -34,11 +34,13 @@ export type HaloStep = 'far' | 'month' | 'near' | 'year';
 /**
  * What the map needs of a Pin (NFR-03): the position of its Place, the span of its record, its event type and the
  * parts of its date. `date2` is there only for a Pin with two dates. It holds the id of its
- * Place, so "Add a pin here" can join that Place. It holds no Person id, address, source or note.
+ * Place, so "Add a pin here" can join that Place. It holds the Person id, so the filters can match
+ * a Person. It holds no address, source or note.
  */
 export type MapPin = {
   eventType: EventType;
   id: Pin['id'];
+  personId: PinInput['personId'];
   placeId: Place['id'];
   span: Validity;
 } & Pick<FuzzyDate, 'date1' | 'date2' | 'qualifier'> &
@@ -87,8 +89,15 @@ export type PinFieldErrors = {
   };
 };
 
-/** The filters of the map's Filters tab. `events` holds the Event types whose chips are on. */
-export type PinFilters = { events: EventType[] };
+/**
+ * The filters of the map's Filters tab. `events` holds the Event types whose chips are on. `person`
+ * is a Person id, and the empty string is "Anyone". `surnames` holds the tokens of the Surname field.
+ */
+export type PinFilters = {
+  events: EventType[];
+  person: '' | PinInput['personId'];
+  surnames: string[];
+};
 
 /** What a client saves for a Pin. */
 export type PinInput = z.output<typeof pinInputSchema>;

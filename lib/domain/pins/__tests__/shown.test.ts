@@ -6,7 +6,11 @@ import type { EventType, MapPin, ShownPin } from '@ks/lib/domain/pins/types.ts';
 
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
-import { parsePinId, parsePlaceId } from '@ks/lib/domain/ids/ids.mts';
+import {
+  parsePersonId,
+  parsePinId,
+  parsePlaceId,
+} from '@ks/lib/domain/ids/ids.mts';
 import {
   EVENT_WINDOW_YEARS,
   nearestShownDay,
@@ -30,6 +34,7 @@ const pinOf = (
   id: parsePinId('01900000-0000-7000-8000-0000000000a1')!,
   latitude: -33,
   longitude: 18,
+  personId: parsePersonId('01900000-0000-7000-9000-0000000000d1')!,
   placeId: parsePlaceId('01900000-0000-7000-a000-0000000000c1')!,
   qualifier,
   span: spanOf(fuzzyDateOf(qualifier, date1, date2), life),

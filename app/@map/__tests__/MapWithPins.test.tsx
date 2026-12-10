@@ -11,6 +11,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Layer } from '@ks/features/map/types';
+import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
+import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
 const shell = vi.hoisted(() => vi.fn());
 
@@ -52,9 +54,11 @@ vi.mock('@ks/app/@map/useAddPin', () => ({ useAddPin: addPin }));
 
 import { MapWithPins } from '@ks/app/@map/MapWithPins';
 import { QueryProvider } from '@ks/app/QueryProvider';
+import { ReloadButton } from '@ks/features/people/__tests__/readers';
 import { useWritePin } from '@ks/features/pins';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { ALL_EVENTS } from '@ks/lib/domain/pins/filters.mts';
+import { person } from '@ks/lib/domain/persons/__tests__/person';
+import { ALL_EVENTS, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 
 // PIN-03, NFR-01. Data is synthetic.
 const pinOf = (id: number, from: string, to: null | string) => ({
@@ -64,6 +68,7 @@ const pinOf = (id: number, from: string, to: null | string) => ({
   id: `01900000-0000-7000-b000-00000000000${id}`,
   latitude: -33.9,
   longitude: 18.4,
+  personId: `01900000-0000-7000-9000-00000000000${id}`,
   placeId: `01900000-0000-7000-a000-00000000000${id}`,
   qualifier: to === null ? 'EXACT' : 'FROM',
   span: { validFrom: toDay(from), validTo: to === null ? null : toDay(to) },
@@ -81,7 +86,34 @@ const props = {
   onSignOut: () => Promise.resolve(),
   sources: [],
 };
+// Synthetic Persons: the surname Rossouw is also the maiden name of the second Person.
+const personOf = (id: number, fields: Partial<PersonSummary>) =>
+  person({
+    givenNames: 'Jan',
+    id: `01900000-0000-7000-9000-00000000000${id}`,
+    surname: 'Botha',
+    ...fields,
+  });
+const idOf = ({ id }: PersonSummary) => id as MapPin['personId'];
+const PEOPLE = [
+  personOf(1, { born: '1850', died: '1910', surname: 'Rossouw' }),
+  personOf(2, {
+    givenNames: 'Anna',
+    maidenName: 'Rossouw',
+    surname: 'Botha',
+  }),
+  personOf(3, {
+    givenNames: 'Pieter',
+    surname: 'Rossau',
+    variants: ['Rossouw'],
+  }),
+];
+// `/data/pins` and the other URLs go to `fetchStub`, and `/data/people` to `peopleStub`, so each
+// test counts the requests of each.
 const fetchStub = vi.fn();
+const peopleStub = vi.fn();
+const routedFetch = (url: string, ...rest: unknown[]) =>
+  url === '/data/people' ? peopleStub(url) : fetchStub(url, ...rest);
 // The row text of the Pins layer at 1850 and at 1860.
 const captions = () =>
   screen.queryAllByTestId('layer-row').find(row => row.dataset.layer === 'pins')
@@ -98,10 +130,12 @@ const renderMap = () =>
 
 beforeEach(() => {
   fetchStub.mockReset();
+  peopleStub.mockReset();
+  peopleStub.mockImplementation(() => Promise.resolve(Response.json(PEOPLE)));
   shell.mockClear();
   addPin.mockReset();
   addPin.mockReturnValue({});
-  vi.stubGlobal('fetch', fetchStub);
+  vi.stubGlobal('fetch', routedFetch);
 });
 
 afterEach(() => {
@@ -648,6 +682,7 @@ describe('the Pin popup', () => {
 describe('the filters', () => {
   const lastShell = () => shell.mock.calls.at(-1)![0];
   const withoutResidence = {
+    ...NO_FILTERS,
     events: ALL_EVENTS.filter(event => event !== 'residence'),
   };
   const loaded = async () => {
@@ -660,7 +695,7 @@ describe('the filters', () => {
     fetchStub.mockResolvedValue(Response.json(PINS));
     renderMap();
     await loaded();
-    expect(lastShell().filters.value).toEqual({ events: ALL_EVENTS });
+    expect(lastShell().filters.value).toEqual(NO_FILTERS);
   });
 
   it('gives the layer the kept Pins only, and sends no request', async () => {
@@ -672,7 +707,7 @@ describe('the filters', () => {
       '0 of 3 shown on this date | 0 of 3 shown on this date'
     );
     expect(lastShell().filters.value).toBe(withoutResidence);
-    act(() => lastShell().filters.onChange({ events: ALL_EVENTS }));
+    act(() => lastShell().filters.onChange(NO_FILTERS));
     expect(captions()).toBe(LOADED);
     expect(fetchStub).toHaveBeenCalledExactlyOnceWith('/data/pins');
   });
@@ -689,7 +724,9 @@ describe('the filters', () => {
     await loaded();
     act(() => lastShell().onOpenPin(PINS[0].id));
     expect(lastShell().pin).toMatchObject({ open: { id: PINS[0].id } });
-    act(() => lastShell().filters.onChange({ events: ['birth'] }));
+    act(() =>
+      lastShell().filters.onChange({ ...NO_FILTERS, events: ['birth'] })
+    );
     expect(lastShell().pin).toBeUndefined();
   });
 
@@ -704,7 +741,9 @@ describe('the filters', () => {
     renderMap();
     await loaded();
     act(() => lastShell().onOpenPin(PINS[0].id));
-    act(() => lastShell().filters.onChange({ events: ['residence'] }));
+    act(() =>
+      lastShell().filters.onChange({ ...NO_FILTERS, events: ['residence'] })
+    );
     expect(lastShell().pin).toMatchObject({ open: { id: PINS[0].id } });
   });
 
@@ -726,14 +765,182 @@ describe('the filters', () => {
     expect(lastShell().filters.nearest(toDay('1860-01-01'), TODAY)).toBe(
       toDay('1854-12-31')
     );
-    act(() =>
-      lastShell().filters.onChange({
-        events: ALL_EVENTS.filter(event => event !== 'residence'),
-      })
-    );
+    act(() => lastShell().filters.onChange(withoutResidence));
     expect(
       lastShell().filters.nearest(toDay('1860-01-01'), TODAY)
     ).toBeUndefined();
+  });
+
+  describe('Person and Surname', () => {
+    const peopleLoaded = async () => {
+      await loaded();
+      await waitFor(() => {
+        expect(lastShell().filters.people.disabled).toBe(false);
+      });
+    };
+    const only = (extra: Partial<typeof NO_FILTERS>) =>
+      act(() => lastShell().filters.onChange({ ...NO_FILTERS, ...extra }));
+    const NONE = '0 of 3 shown on this date | 0 of 3 shown on this date';
+
+    it('lists Anyone, then each Person in the order of the names, with the labels', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      renderMap();
+      await peopleLoaded();
+
+      expect(lastShell().filters.people.choices).toEqual([
+        { label: 'Anyone', value: '' },
+        { label: 'Botha, Anna', value: PEOPLE[1].id },
+        { label: 'Rossau, Pieter', value: PEOPLE[2].id },
+        { label: 'Rossouw, Jan (1850–1910)', value: PEOPLE[0].id },
+      ]);
+      expect(lastShell().filters.people.helper).toBe(
+        'Matches spelling variants too'
+      );
+      expect(peopleStub).toHaveBeenCalledExactlyOnceWith('/data/people');
+    });
+
+    it('disables both fields while the Persons load, with no message', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      peopleStub.mockImplementation(() => new Promise(() => {}));
+      renderMap();
+      await loaded();
+
+      expect(lastShell().filters.people.disabled).toBe(true);
+      expect(lastShell().filters.people.choices).toEqual([
+        { label: 'Anyone', value: '' },
+      ]);
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('shows only the Pins of the picked Person', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      renderMap();
+      await peopleLoaded();
+      only({ person: idOf(PEOPLE[0]) });
+      expect(captions()).toBe(LOADED);
+      only({ person: idOf(PEOPLE[1]) });
+      expect(captions()).toBe(NONE);
+    });
+
+    it('shows the Pins of each Person that a token matches, and no request goes out', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      renderMap();
+      await peopleLoaded();
+      only({ surnames: ['rossouw'] });
+      expect(captions()).toBe(LOADED);
+      only({ surnames: ['Botha'] });
+      expect(captions()).toBe(NONE);
+      only({ surnames: ['Ross'] });
+      expect(captions()).toBe(NONE);
+      only({ person: idOf(PEOPLE[0]), surnames: ['Botha'] });
+      expect(captions()).toBe(NONE);
+      expect(fetchStub).toHaveBeenCalledExactlyOnceWith('/data/pins');
+      expect(peopleStub).toHaveBeenCalledOnce();
+    });
+
+    it('lists the spellings of the kept Persons in the line under Surname', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      renderMap();
+      await peopleLoaded();
+      only({ surnames: ['rossouw'] });
+      expect(lastShell().filters.people.helper).toBe(
+        'Matches spelling variants too (Rossouw, Botha, Rossau)'
+      );
+      only({ surnames: ['Smit'] });
+      expect(lastShell().filters.people.helper).toBe(
+        'Matches spelling variants too'
+      );
+    });
+
+    it('closes the popup of a Pin that a token hides', async () => {
+      fetchStub.mockImplementation((url: string) =>
+        Promise.resolve(
+          url === '/data/pins'
+            ? Response.json(PINS)
+            : Response.json({ eventType: 'residence', givenNames: 'A' })
+        )
+      );
+      renderMap();
+      await peopleLoaded();
+      act(() => lastShell().onOpenPin(PINS[0].id));
+      only({ surnames: ['Rossouw'] });
+      expect(lastShell().pin).toMatchObject({ open: { id: PINS[0].id } });
+      only({ surnames: ['Botha'] });
+      expect(lastShell().pin).toBeUndefined();
+    });
+
+    it('lists only Anyone for a Tree with no Persons, and nothing fails', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      peopleStub.mockImplementation(() => Promise.resolve(Response.json([])));
+      renderMap();
+      await peopleLoaded();
+
+      expect(lastShell().filters.people.choices).toEqual([
+        { label: 'Anyone', value: '' },
+      ]);
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    // D3
+    it('disables both fields after a failed load, and "Try again" asks again', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      peopleStub
+        .mockImplementationOnce(() =>
+          Promise.resolve(new Response(null, { status: 401 }))
+        )
+        .mockImplementation(() => Promise.resolve(Response.json(PEOPLE)));
+      renderMap();
+
+      const alert = await screen.findByRole('alert');
+
+      expect(alert.textContent).toContain('Your people did not load.');
+      expect(lastShell().filters.people.disabled).toBe(true);
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      await waitFor(() => {
+        expect(lastShell().filters.people.disabled).toBe(false);
+      });
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(peopleStub).toHaveBeenCalledTimes(2);
+    });
+
+    // D3: TanStack Query keeps the old Persons after a reload that fails.
+    it('disables both fields after a reload that fails', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      render(
+        <QueryProvider>
+          <MapWithPins {...props} />
+          <ReloadButton />
+        </QueryProvider>
+      );
+      await peopleLoaded();
+      peopleStub.mockImplementation(() =>
+        Promise.resolve(new Response(null, { status: 401 }))
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        'Your people did not load.'
+      );
+      expect(lastShell().filters.people.disabled).toBe(true);
+    });
+
+    it('hides the People toast on Esc, and shows the Pins toast first', async () => {
+      fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
+      peopleStub.mockImplementation(() =>
+        Promise.resolve(new Response(null, { status: 401 }))
+      );
+      renderMap();
+
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        'Your pins did not load.'
+      );
+      fireEvent.keyDown(screen.getByRole('alert'), { key: 'Escape' });
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        'Your people did not load.'
+      );
+      fireEvent.keyDown(screen.getByRole('alert'), { key: 'Escape' });
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
   });
 
   it('gives `nearest` no day after the last day', async () => {

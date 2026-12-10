@@ -11,6 +11,26 @@ import { FIXTURES } from '@ks/server/auth/fixtures.mts';
 
 const [researcher] = FIXTURES;
 
+// Synthetic Persons. The first three Pins belong to Rossouw, the others to Botha.
+const person = (id: string, givenNames: string, surname: string) => ({
+  born: '1850',
+  bornReading: '1850',
+  deceased: true,
+  died: '1910',
+  diedReading: '1910',
+  givenNames,
+  id,
+  maidenName: '',
+  surname,
+  variants: [],
+});
+const ROSSOUW = person(
+  '01900000-0000-7000-9000-0000000000a1',
+  'Jan',
+  'Rossouw'
+);
+const BOTHA = person('01900000-0000-7000-9000-0000000000a2', 'Anna', 'Botha');
+
 // Synthetic Pins. A Point event of 1797 shows from 1792 to 1802.
 const pinOf = (
   index: number,
@@ -20,6 +40,7 @@ const pinOf = (
   date1: '1797',
   eventType,
   id: `01900000-0000-7000-b000-00000000010${index}`,
+  personId: index < 3 ? ROSSOUW.id : BOTHA.id,
   placeId: `01900000-0000-7000-a000-00000000010${index}`,
   qualifier: 'EXACT',
   span: { validFrom: 53_000, validTo: null },
@@ -63,6 +84,9 @@ const chip = (page: Page, name: string) =>
 
 const start = async (page: Page, pins: unknown[], date = '1800') => {
   await page.route('**/data/pins', route => route.fulfill({ json: pins }));
+  await page.route('**/data/people', route =>
+    route.fulfill({ json: [ROSSOUW, BOTHA] })
+  );
   await page.goto('/');
   await goTo(page, date);
 };
@@ -71,7 +95,7 @@ test.describe('the Filters tab', () => {
   test.use({ storageState: fixtureStateFor(researcher.email) });
 
   // EXP-03
-  test('has each Event type chip on, no badge and no other field', async ({
+  test('has each Event type chip on, no badge, Person and Surname, and no Branch', async ({
     page,
   }) => {
     await start(page, EACH_TYPE);
@@ -86,9 +110,50 @@ test.describe('the Filters tab', () => {
       ).toHaveAttribute('aria-pressed', 'true');
     }
 
-    await expect(page.getByLabel('Person')).toHaveCount(0);
-    await expect(page.getByLabel('Surname')).toHaveCount(0);
+    await expect(page.getByLabel('Person')).toBeEnabled();
+    await expect(page.getByLabel('Surname')).toBeEnabled();
     await expect(page.getByLabel('Branch')).toHaveCount(0);
+    await expect(
+      page.getByText('Matches spelling variants too', { exact: true })
+    ).toBeVisible();
+  });
+
+  // EXP-03
+  test('shows only the Pins of the picked Person', async ({ page }) => {
+    await start(page, EACH_TYPE);
+    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
+    await openFilters(page);
+    await expect(
+      page.getByLabel('Person').getByRole('option', {
+        name: 'Rossouw, Jan (1850–1910)',
+      })
+    ).toHaveCount(1);
+    await page
+      .getByLabel('Person')
+      .selectOption({ label: 'Rossouw, Jan (1850–1910)' });
+    await expect(
+      page.getByRole('tab', { name: 'Filters, 1 active' })
+    ).toBeVisible();
+    await expect.poll(() => drawnPins(page)).toBe(3);
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
+  });
+
+  // EXP-03
+  test('shows the Pins of each surname token, and lists the spellings', async ({
+    page,
+  }) => {
+    await start(page, EACH_TYPE);
+    await openFilters(page);
+    await page.getByLabel('Surname').fill('rossouw');
+    await page.getByLabel('Surname').press('Enter');
+    await expect.poll(() => drawnPins(page)).toBe(3);
+    await expect(
+      page.getByText('Matches spelling variants too (Rossouw)')
+    ).toBeVisible();
+    await page.getByLabel('Surname').fill('Botha');
+    await page.getByLabel('Surname').press('Enter');
+    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
   });
 
   // EXP-03
@@ -152,13 +217,15 @@ test.describe('the Filters tab', () => {
   });
 
   // EXP-03, NFR-01
-  test('sends no request when a chip or the Map date changes', async ({
+  test('sends no request when a filter or the Map date changes', async ({
     page,
   }) => {
     const requests: string[] = [];
 
     page.on('request', request => {
-      if (request.url().includes('/data/pins')) requests.push(request.url());
+      if (/\/data\/(pins|people)/.test(request.url())) {
+        requests.push(request.url());
+      }
     });
     await start(page, EACH_TYPE);
     await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
@@ -166,6 +233,10 @@ test.describe('the Filters tab', () => {
     const before = requests.length;
 
     await openFilters(page);
+    await page.getByLabel('Surname').fill('Rossouw');
+    await page.getByLabel('Surname').press('Enter');
+    await page.getByLabel('Person').selectOption({ label: 'Anyone' });
+    await page.getByRole('button', { name: 'Remove Rossouw' }).click();
     await chip(page, 'Birth').click();
     await goTo(page, '1950');
     await goTo(page, '1800');

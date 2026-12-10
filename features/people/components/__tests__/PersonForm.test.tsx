@@ -1,9 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { SaveResult } from '@ks/features/people/components/types.ts';
 import type { PersonView } from '@ks/lib/domain/persons/types.ts';
 
+import { QueryProvider } from '@ks/app/QueryProvider';
+import { PeopleReader } from '@ks/features/people/__tests__/readers';
 import { PersonForm } from '@ks/features/people/components/PersonForm';
 import { SavedToast } from '@ks/features/people/components/SavedToast';
 import { parseFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
@@ -14,6 +16,8 @@ const nav = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => nav }));
 
 const ID = '01900000-0000-7000-8000-0000000000a1';
+
+const fetchStub = vi.fn(async () => Response.json([]));
 
 const date = (text: string) => {
   const parsed = parseFuzzyDate(text);
@@ -49,16 +53,19 @@ const open = (
   const update = vi.fn(() => Promise.resolve(stub));
 
   render(
-    <SavedToast>
-      <PersonForm
-        create={create}
-        email='a@example.test'
-        initial='A'
-        onSignOut={() => Promise.resolve()}
-        update={update}
-        {...props}
-      />
-    </SavedToast>
+    <QueryProvider>
+      <PeopleReader name='map' />
+      <SavedToast>
+        <PersonForm
+          create={create}
+          email='a@example.test'
+          initial='A'
+          onSignOut={() => Promise.resolve()}
+          update={update}
+          {...props}
+        />
+      </SavedToast>
+    </QueryProvider>
   );
 
   return { create, update };
@@ -78,6 +85,12 @@ const fill = () => {
 beforeEach(() => {
   nav.push.mockClear();
   nav.refresh.mockClear();
+  fetchStub.mockClear();
+  vi.stubGlobal('fetch', fetchStub);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 // PPL-01
@@ -143,6 +156,30 @@ describe('a new Person', () => {
     expect(screen.getByRole('status').textContent).toBe(
       'Saved Maria Magdalena du Toit.'
     );
+  });
+
+  // EXP-03
+  it('asks for the Persons again after a save that succeeds', async () => {
+    open();
+    await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(1));
+
+    fill();
+    save();
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/people'));
+
+    await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
+  });
+
+  // EXP-03
+  it('does not ask again after a save that fails', async () => {
+    open({}, { error: 'conflict', ok: false });
+    await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(1));
+
+    fill();
+    save();
+    await screen.findByText(/changed/i);
+
+    expect(fetchStub).toHaveBeenCalledTimes(1);
   });
 
   it('repeats the same id when Try again sends the create again', async () => {

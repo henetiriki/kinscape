@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { MapPin, ShownPin } from '@ks/lib/domain/pins/types.ts';
 
-import { parsePinId, parsePlaceId } from '@ks/lib/domain/ids/ids.mts';
+import {
+  parsePersonId,
+  parsePinId,
+  parsePlaceId,
+} from '@ks/lib/domain/ids/ids.mts';
 import {
   aloneParts,
   groupByPlace,
@@ -25,6 +29,7 @@ const pin = (
   id: parsePinId(`01900000-0000-7000-8000-0000000000${last}`)!,
   latitude,
   longitude,
+  personId: parsePersonId('01900000-0000-7000-9000-0000000000d1')!,
   placeId: parsePlaceId('01900000-0000-7000-a000-0000000000c1')!,
   qualifier: 'EXACT',
   shown,

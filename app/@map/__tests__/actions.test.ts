@@ -343,7 +343,7 @@ describe('createPinAction', () => {
       Object.keys(listed!).sort()
     );
     expect(saved.ok && saved.value.pin).not.toHaveProperty('notes');
-    expect(saved.ok && saved.value.pin).not.toHaveProperty('personId');
+    expect(saved.ok && saved.value.pin.personId).toBe(PERSON);
   });
 
   // PIN-05

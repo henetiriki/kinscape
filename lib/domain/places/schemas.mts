@@ -4,7 +4,7 @@ import { fuzzyDateText } from '#ks/lib/domain/dates/schemas.mts';
 import { parsePlaceId } from '#ks/lib/domain/ids/ids.mts';
 import { idField } from '#ks/lib/domain/ids/schemas.mts';
 import { MAX_NAME } from '#ks/lib/domain/persons/schemas.mts';
-import { textField } from '#ks/lib/domain/text/schemas.mts';
+import { requiredText, textField } from '#ks/lib/domain/text/schemas.mts';
 
 /**
  * The most Places a list returns. Each Pin may have its own Place, and the map checks 10,000 Pins,
@@ -43,7 +43,7 @@ export const placeInputSchema = z.strictObject({
 const placeNameSchema = z
   .strictObject({
     from: fuzzyDateText,
-    name: textField(MAX_NAME).refine(value => value !== '', 'required'),
+    name: requiredText(textField(MAX_NAME)),
     to: fuzzyDateText,
   })
   .superRefine(({ from, to }, context) => {

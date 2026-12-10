@@ -99,6 +99,7 @@ const placeGroup = (
             names: placeNamesView(viewer, {
               names: saved.value.names,
               placeId: saved.value.id,
+              version: saved.value.version,
             }).names,
           })
         : saved;

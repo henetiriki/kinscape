@@ -1277,7 +1277,7 @@ export const runTreeStoreContract = (
 
           // EXP-04: the name list covers only the Places that the Place list returns.
           for (const n of [0, MAX_PLACES]) {
-            await store.replacePlaceNames({
+            const saved = await store.replacePlaceNames({
               ...a,
               ...placeNamesInputSchema.parse({
                 names: [{ name: 'Port Elizabeth' }],
@@ -1285,6 +1285,8 @@ export const runTreeStoreContract = (
               }),
               version: 1,
             });
+
+            expect(saved.ok).toBe(true);
           }
 
           expect(
@@ -1474,8 +1476,32 @@ export const runTreeStoreContract = (
             {
               names: [input.names[1], input.names[0]],
               placeId: PLACE_1,
+              version: 2,
             },
           ]);
+        });
+      });
+
+      // EXP-04: a save with this version conflicts if the names changed after the read.
+      it('lists the Place version that it read with the names', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+
+          await store.replacePlaceNames({
+            ...a,
+            ...namesInput(PLACE_1, [PE]),
+            version: 1,
+          });
+
+          expect((await store.listPlaceNames(a))[0].version).toBe(2);
+
+          await store.updatePlace({
+            ...a,
+            place: placeOf(PLACE_1, {}),
+            version: 2,
+          });
+
+          expect((await store.listPlaceNames(a))[0].version).toBe(3);
         });
       });
 
@@ -1540,7 +1566,7 @@ export const runTreeStoreContract = (
           await store.replacePlaceNames({ ...a, ...second, version: 2 });
 
           expect(await store.listPlaceNames(a)).toEqual([
-            { names: second.names, placeId: PLACE_1 },
+            { names: second.names, placeId: PLACE_1, version: 3 },
           ]);
 
           const cleared = await store.replacePlaceNames({
@@ -1643,7 +1669,7 @@ export const runTreeStoreContract = (
       });
 
       // EXP-04
-      it('lists only Places with a name, and only the first Places by id', async () => {
+      it('lists only Places with a name', async () => {
         await withStore(async store => {
           const { a } = await withPlace(store);
 
@@ -3133,7 +3159,7 @@ export const runTreeStoreContract = (
               },
             });
             expect(await a2.places.listNames()).toEqual([
-              { names: input.names, placeId: PLACE_1 },
+              { names: input.names, placeId: PLACE_1, version: 2 },
             ]);
             expect(await a2.places.saveNames(input, 1)).toEqual({
               error: 'conflict',

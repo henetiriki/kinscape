@@ -22,8 +22,14 @@ export type PlaceInput = z.output<typeof placeInputSchema>;
 /** One name of a Place, with optional From and To dates. */
 export type PlaceName = PlaceNamesInput['names'][number];
 
-/** The saved names of one Place, in the order of D8. */
-export type PlaceNames = { placeId: PlaceId } & Pick<PlaceNamesInput, 'names'>;
+/**
+ * The saved names of one Place, in the order of D8. `version` is the Place `version` that the store
+ * read with these names, so a save that sends it conflicts if the names changed since.
+ */
+export type PlaceNames = { placeId: PlaceId; version: number } & Pick<
+  PlaceNamesInput,
+  'names'
+>;
 
 /** What a client saves for the names of a Place: the whole list. */
 export type PlaceNamesInput = z.output<typeof placeNamesInputSchema>;

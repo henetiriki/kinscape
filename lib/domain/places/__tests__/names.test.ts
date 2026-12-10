@@ -103,13 +103,25 @@ describe('namedPlaces', () => {
     const other = '01900000-0000-7000-a000-0000000000c2';
     const joined: NamedPlace[] = namedPlaces(
       [place(PLACE), place(other)],
-      [{ names, placeId: PLACE as PlaceId }]
+      [{ names, placeId: PLACE as PlaceId, version: 1 }]
     );
 
     expect(joined).toEqual([{ ...place(PLACE), names }]);
   });
 
+  // EXP-04: the version of the names read guards a save, so a newer Place read must not replace it.
+  it('takes the version from the names, not from the Place read', () => {
+    const joined = namedPlaces(
+      [{ ...place(PLACE), version: 3 }],
+      [{ names, placeId: PLACE as PlaceId, version: 2 }]
+    );
+
+    expect(joined.map(entry => entry.version)).toEqual([2]);
+  });
+
   it('drops a name list of a Place that is not listed', () => {
-    expect(namedPlaces([], [{ names, placeId: PLACE as PlaceId }])).toEqual([]);
+    expect(
+      namedPlaces([], [{ names, placeId: PLACE as PlaceId, version: 1 }])
+    ).toEqual([]);
   });
 });

@@ -484,15 +484,22 @@ const placeNameMethods = (
 ): Pick<TreeStore, 'listPlaceNames' | 'replacePlaceNames'> => ({
   listPlaceNames: async scope => {
     const names = placeNamesOf(memory, scope);
+    const places = placesOf(memory, scope);
 
     return structuredClone(
-      failIfListed(memory, scope, [...(placesOf(memory, scope)?.keys() ?? [])])
+      failIfListed(memory, scope, [...(places?.keys() ?? [])])
     )
       .sort(compare)
       .slice(0, MAX_PLACES)
       .flatMap(placeId =>
         names?.has(placeId)
-          ? [{ names: structuredClone(names.get(placeId)!), placeId }]
+          ? [
+              {
+                names: structuredClone(names.get(placeId)!),
+                placeId,
+                version: places!.get(placeId)!.version,
+              },
+            ]
           : []
       );
   },

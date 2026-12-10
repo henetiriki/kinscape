@@ -10,6 +10,7 @@ import type {
   Place,
   PlaceInput,
   PlaceName,
+  PlaceNames,
 } from '#ks/lib/domain/places/types.ts';
 import type {
   Relationship,
@@ -165,12 +166,12 @@ const selectPlace = (db: Db, { treeId }: TreeScope) =>
 const selectPlaceNames = (db: Db, { treeId }: TreeScope) =>
   db
     .selectFrom('placeName')
-    .selectAll()
-    .where('treeId', '=', treeId)
-    .orderBy('placeId')
-    .orderBy(sql`from_valid_from asc nulls first`)
-    .orderBy(sql`name collate "C"`)
-    .orderBy(sql`to_valid_to asc nulls last`);
+    .selectAll('placeName')
+    .where('placeName.treeId', '=', treeId)
+    .orderBy('placeName.placeId')
+    .orderBy(sql`place_name.from_valid_from asc nulls first`)
+    .orderBy(sql`place_name.name collate "C"`)
+    .orderBy(sql`place_name.to_valid_to asc nulls last`);
 
 const placeNameOf = (row: Selectable<Database['placeName']>): PlaceName => {
   const from = dateOf(row.fromQualifier, row.fromDate1, row.fromDate2);
@@ -634,38 +635,56 @@ const placeStore = (
       : [],
 });
 
+/**
+ * The names of each Place of the Tree that has one, each list with the Place `version`. One
+ * statement reads both, so a save that sends the `version` conflicts if the names changed after
+ * the read. Only the first `MAX_PLACES` Places by id count, as in `listPlaces`.
+ */
+const readPlaceNames = async (
+  db: Db,
+  scope: TreeScope
+): Promise<PlaceNames[]> => {
+  const rows = await selectPlaceNames(db, scope)
+    .innerJoin('place', join =>
+      join
+        .onRef('place.treeId', '=', 'placeName.treeId')
+        .onRef('place.id', '=', 'placeName.placeId')
+    )
+    .select('place.version as placeVersion')
+    .where(
+      'placeName.placeId',
+      'in',
+      db
+        .selectFrom('place')
+        .where('treeId', '=', scope.treeId)
+        .select('id')
+        .orderBy('id')
+        .limit(MAX_PLACES)
+    )
+    .execute();
+  const grouped = new Map<PlaceId, PlaceNames>();
+
+  for (const row of rows) {
+    const own = grouped.get(row.placeId) ?? {
+      names: [],
+      placeId: row.placeId,
+      version: row.placeVersion,
+    };
+
+    grouped.set(row.placeId, {
+      ...own,
+      names: [...own.names, placeNameOf(row)],
+    });
+  }
+
+  return [...grouped.values()];
+};
+
 const placeNameStore = (
   db: Db
 ): Pick<TreeStore, 'listPlaceNames' | 'replacePlaceNames'> => ({
-  listPlaceNames: async scope => {
-    if (!(await reaches(db, scope))) {
-      return [];
-    }
-
-    // Only the first `MAX_PLACES` Places by id count, as in `listPlaces`.
-    const rows = await selectPlaceNames(db, scope)
-      .where(
-        'placeId',
-        'in',
-        db
-          .selectFrom('place')
-          .where('treeId', '=', scope.treeId)
-          .select('id')
-          .orderBy('id')
-          .limit(MAX_PLACES)
-      )
-      .execute();
-    const grouped = new Map<PlaceId, PlaceName[]>();
-
-    for (const row of rows) {
-      grouped.set(row.placeId, [
-        ...(grouped.get(row.placeId) ?? []),
-        placeNameOf(row),
-      ]);
-    }
-
-    return [...grouped].map(([placeId, names]) => ({ names, placeId }));
-  },
+  listPlaceNames: async scope =>
+    (await reaches(db, scope)) ? readPlaceNames(db, scope) : [],
   replacePlaceNames: ({ names, placeId, version, ...scope }) =>
     db.transaction().execute(async trx => {
       // The update runs first, so a stale version or a missing Place changes nothing.

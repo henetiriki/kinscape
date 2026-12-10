@@ -13,6 +13,7 @@ import type {
 } from '@ks/features/people/components/types';
 import type { Relationship } from '@ks/lib/domain/relationships/types';
 
+import { QueryProvider } from '@ks/app/QueryProvider';
 import { PersonRelationships } from '@ks/features/people/components/PersonRelationships';
 
 const refresh = vi.hoisted(() => vi.fn());
@@ -70,28 +71,30 @@ const update = vi.fn(async (): Promise<unknown> => ({ ok: true, value: {} }));
 
 /** The page of Maria with no Relationships; `props` changes any prop, so a case can fail the load. */
 const page = (props: Record<string, unknown> = {}) => (
-  <PersonRelationships
-    {...({
-      actions: { create, update },
-      email: 'a@example.test',
-      groups: empty,
-      initial: 'A',
-      onSignOut: () => Promise.resolve(),
-      people: [
-        {
-          ...none,
-          deceased: false,
-          givenNames: 'Pieter',
-          id: PIETER,
-          maidenName: '',
-          surname: 'Fourie',
-          variants: [],
-        },
-      ],
-      person: person(),
-      ...props,
-    } as Props)}
-  />
+  <QueryProvider>
+    <PersonRelationships
+      {...({
+        actions: { create, update },
+        email: 'a@example.test',
+        groups: empty,
+        initial: 'A',
+        onSignOut: () => Promise.resolve(),
+        people: [
+          {
+            ...none,
+            deceased: false,
+            givenNames: 'Pieter',
+            id: PIETER,
+            maidenName: '',
+            surname: 'Fourie',
+            variants: [],
+          },
+        ],
+        person: person(),
+        ...props,
+      } as Props)}
+    />
+  </QueryProvider>
 );
 
 const open = (props: Record<string, unknown> = {}) => render(page(props));

@@ -162,6 +162,10 @@ test.describe('the Account whose Pins fail to load', () => {
     expect(toastBox.y + toastBox.height).toBeLessThanOrEqual(dockBox.y);
     await retry.focus();
     await page.keyboard.press('Escape');
+    // EXP-03: the Persons of this Account fail too, so their toast takes the slot.
+    await expect(toast).toContainText('Your people did not load.');
+    await retry.focus();
+    await page.keyboard.press('Escape');
     await expect(toast).toHaveCount(0);
   });
 });

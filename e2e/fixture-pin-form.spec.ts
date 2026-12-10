@@ -32,8 +32,8 @@ test('opens the panel from the button, and Cancel and Esc close it', async ({
   await expect(addButton(page)).toBeVisible();
 });
 
-// NFR-03: the Persons load when the panel opens, not before.
-test('asks for /data/people only after "Add a pin"', async ({ page }) => {
+// EXP-03, NFR-01: the map loads the Persons once, and the panel reads the same list.
+test('asks for /data/people once, with the map', async ({ page }) => {
   const asked: string[] = [];
 
   page.on('request', request => {
@@ -44,10 +44,11 @@ test('asks for /data/people only after "Add a pin"', async ({ page }) => {
   await page.goto('/');
   await expect(addButton(page)).toBeVisible();
   await page.waitForLoadState('networkidle');
-  expect(asked).toHaveLength(0);
+  expect(asked).toHaveLength(1);
   await addButton(page).click();
   await expect(page.getByRole('combobox', { name: 'Person' })).toBeVisible();
-  expect(asked.length).toBeGreaterThan(0);
+  await page.waitForLoadState('networkidle');
+  expect(asked).toHaveLength(1);
 });
 
 // PIN-01: each field shows its error, and nothing is saved.

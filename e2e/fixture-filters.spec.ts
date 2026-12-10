@@ -135,8 +135,8 @@ test.describe('the Filters tab', () => {
   }) => {
     const requests: string[] = [];
 
-    page.on('request', ({ url }) => {
-      if (url().includes('/data/pins')) requests.push(url());
+    page.on('request', request => {
+      if (request.url().includes('/data/pins')) requests.push(request.url());
     });
     await start(page, EACH_TYPE);
     await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
@@ -145,7 +145,7 @@ test.describe('the Filters tab', () => {
 
     await openFilters(page);
     await chip(page, 'Birth').click();
-    await goTo(page, '1900');
+    await goTo(page, '1950');
     await goTo(page, '1800');
     await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length - 1);
     expect(requests).toHaveLength(before);
@@ -155,8 +155,9 @@ test.describe('the Filters tab', () => {
   test('shows "No pins in {year}" and jumps to the nearest day that shows a Pin', async ({
     page,
   }) => {
-    await start(page, [EACH_TYPE[0]], '1900');
-    await expect(page.getByText('No pins in 1900')).toBeVisible();
+    // The map has borders from 1910, so an earlier date would show the borders notice instead.
+    await start(page, [EACH_TYPE[0]], '1950');
+    await expect(page.getByText('No pins in 1950')).toBeVisible();
     await expect(
       page.getByText('Nobody in your tree is pinned to this date.')
     ).toBeVisible();
@@ -164,7 +165,7 @@ test.describe('the Filters tab', () => {
       page.getByRole('button', { name: 'Clear filters' })
     ).toHaveCount(0);
     await page.getByRole('button', { name: 'Jump to 1802' }).click();
-    await expect(page.getByText('No pins in 1900')).toHaveCount(0);
+    await expect(page.getByText('No pins in 1950')).toHaveCount(0);
     await openLayers(page);
     await expect(page.getByText('1 of 1 shown on this date')).toBeVisible();
   });
@@ -173,10 +174,11 @@ test.describe('the Filters tab', () => {
   test('shows "Clear filters" in the notice when the filters hide each Pin', async ({
     page,
   }) => {
-    await start(page, [EACH_TYPE[0]], '1800');
+    // A birth of 1950 shows on 1950, and the map has borders then.
+    await start(page, [{ ...EACH_TYPE[0], date1: '1950' }], '1950');
     await openFilters(page);
     await chip(page, 'Birth').click();
-    await expect(page.getByText('No pins in 1800')).toBeVisible();
+    await expect(page.getByText('No pins in 1950')).toBeVisible();
     await expect(
       page.getByText('Nobody in your filters is pinned to this date.')
     ).toBeVisible();
@@ -187,6 +189,6 @@ test.describe('the Filters tab', () => {
       .getByRole('status')
       .getByRole('button', { name: 'Clear filters' })
       .click();
-    await expect(page.getByText('No pins in 1800')).toHaveCount(0);
+    await expect(page.getByText('No pins in 1950')).toHaveCount(0);
   });
 });

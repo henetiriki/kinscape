@@ -21,10 +21,14 @@ export type ClickProp = {
 export type FanPin = { event: EventType; id: string; reading: string };
 
 /**
- * What the Person and Surname fields need of the Persons. `choices` starts with "Anyone". `disabled`
- * is true while the Persons load and after a failed load. `helper` is the line under Surname.
+ * What the Person, Surname and Branch fields need of the Persons. `choices` starts with "Anyone".
+ * `branchChoices` starts with "Choose a person". `disabled` is true while the Persons load and
+ * after a failed load. `branchDisabled` is also true while the parent links load or after they
+ * failed. `helper` is the line under Surname.
  */
 export type FilterPeople = {
+  branchChoices: { label: string; value: string }[];
+  branchDisabled: boolean;
   choices: { label: string; value: string }[];
   disabled: boolean;
   helper: string;

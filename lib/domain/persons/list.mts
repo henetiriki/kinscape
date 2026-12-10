@@ -111,11 +111,15 @@ export const personLabel = ({
   return `${name} (${born === '' ? '?' : born}–${end})`;
 };
 
-/** The choices of the Person field: "Anyone", then each Person in the order of the names (D1). */
+/**
+ * The choices of a Person field: `first` with the empty value ("Anyone" for Person, "Choose a
+ * person" for the Person of Branch), then each Person in the order of the names (D1).
+ */
 export const peopleChoices = (
-  people: readonly PersonSummary[]
+  people: readonly PersonSummary[],
+  first = 'Anyone'
 ): { label: string; value: string }[] => [
-  { label: 'Anyone', value: '' },
+  { label: first, value: '' },
   ...people
     .toSorted(byName)
     .map(person => ({ label: personLabel(person), value: person.id })),

@@ -271,6 +271,11 @@ export const FILTER_BRANCHES = [
   { label: 'Ancestors of…', value: 'ancestors' },
   { label: 'Descendants of…', value: 'descendants' },
 ];
+/** The Persons of the second field of Branch for the `with values` state. The name is synthetic. */
+export const FILTER_BRANCH_PEOPLE = [
+  { label: 'Choose a person', value: '' },
+  { label: 'Rossouw, Pieter (1850–1901)', value: 'p2' },
+];
 export const FILTER_EVENT_TYPES = EVENT_TYPES.map(value => ({
   glyph: value,
   label: `${value[0].toUpperCase()}${value.slice(1)}`,

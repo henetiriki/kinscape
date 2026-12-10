@@ -8,6 +8,7 @@ import {
   ALL_EVENTS,
   NO_FILTERS,
   pinKeeper,
+  withBranch,
 } from '@ks/lib/domain/pins/filters.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
 
@@ -25,6 +26,14 @@ const people = [
 
 const idOf = (id: string) => id as MapPin['personId'];
 
+// p1 is the parent of p2, and p2 is the parent of p4. p3 has no link.
+const links = [
+  { childId: idOf('p2'), parentId: idOf('p1') },
+  { childId: idOf('p4'), parentId: idOf('p2') },
+];
+
+const context = { links, people };
+
 const pin = (personId: string, eventType: 'birth' | 'death' = 'death') => ({
   eventType,
   personId: idOf(personId),
@@ -41,6 +50,8 @@ describe('NO_FILTERS', () => {
   // EXP-03
   it('has each Event type on, Anyone and no token', () => {
     expect(NO_FILTERS).toEqual({
+      branch: '',
+      branchPerson: '',
       events: [...EVENT_TYPES],
       person: '',
       surnames: [],
@@ -73,22 +84,66 @@ describe('activeFields', () => {
       activeFields({ ...withoutBirth, person: idOf('p1'), surnames: ['a'] })
     ).toBe(3);
   });
+
+  // EXP-03
+  it('counts Branch only when a direction and a Person are set (D2)', () => {
+    const branch = { ...NO_FILTERS, branch: 'descendants' } as const;
+
+    expect(activeFields(branch)).toBe(0);
+    expect(activeFields({ ...branch, branchPerson: idOf('p1') })).toBe(1);
+    expect(activeFields({ ...NO_FILTERS, branchPerson: idOf('p1') })).toBe(0);
+  });
+});
+
+describe('withBranch', () => {
+  // EXP-03
+  it('keeps the Person on a change of direction (D3)', () => {
+    const start = {
+      ...NO_FILTERS,
+      branch: 'descendants',
+      branchPerson: idOf('p1'),
+    } as const;
+
+    expect(withBranch(start, 'ancestors')).toEqual({
+      ...start,
+      branch: 'ancestors',
+    });
+  });
+
+  // EXP-03
+  it('clears the Person on "Everyone" (D3)', () => {
+    const start = {
+      ...NO_FILTERS,
+      branch: 'descendants',
+      branchPerson: idOf('p1'),
+    } as const;
+
+    expect(withBranch(start, '')).toEqual(NO_FILTERS);
+  });
+
+  // EXP-03
+  it('keeps the other fields', () => {
+    expect(withBranch(withoutBirth, 'ancestors')).toEqual({
+      ...withoutBirth,
+      branch: 'ancestors',
+    });
+  });
 });
 
 describe('pinKeeper', () => {
   // EXP-03
   it('keeps a Pin whose Event type is on', () => {
-    expect(pinKeeper(withoutBirth, people)(pin('p1'))).toBe(true);
+    expect(pinKeeper(withoutBirth, context)(pin('p1'))).toBe(true);
   });
 
   // EXP-03
   it('drops a Pin whose Event type is off', () => {
-    expect(pinKeeper(withoutBirth, people)(pin('p1', 'birth'))).toBe(false);
+    expect(pinKeeper(withoutBirth, context)(pin('p1', 'birth'))).toBe(false);
   });
 
   // EXP-03
   it('keeps only the Pins of the picked Person', () => {
-    const keeps = pinKeeper({ ...NO_FILTERS, person: idOf('p1') }, people);
+    const keeps = pinKeeper({ ...NO_FILTERS, person: idOf('p1') }, context);
 
     expect(keeps(pin('p1'))).toBe(true);
     expect(keeps(pin('p3'))).toBe(false);
@@ -96,7 +151,7 @@ describe('pinKeeper', () => {
 
   // EXP-03, PPL-01
   it('keeps the Pins of each Person that a token matches', () => {
-    const keeps = pinKeeper({ ...NO_FILTERS, surnames: ['Rossouw'] }, people);
+    const keeps = pinKeeper({ ...NO_FILTERS, surnames: ['Rossouw'] }, context);
 
     expect(keeps(pin('p1'))).toBe(true);
     expect(keeps(pin('p2'))).toBe(true);
@@ -107,7 +162,7 @@ describe('pinKeeper', () => {
   it('keeps the Pins of either family for two tokens', () => {
     const keeps = pinKeeper(
       { ...NO_FILTERS, surnames: ['Rossouw', 'Botha'] },
-      people
+      context
     );
 
     expect([keeps(pin('p1')), keeps(pin('p4')), keeps(pin('p3'))]).toEqual([
@@ -119,7 +174,7 @@ describe('pinKeeper', () => {
 
   // EXP-03
   it('does not match part of a surname', () => {
-    const keeps = pinKeeper({ ...NO_FILTERS, surnames: ['Ross'] }, people);
+    const keeps = pinKeeper({ ...NO_FILTERS, surnames: ['Ross'] }, context);
 
     expect(keeps(pin('p1'))).toBe(false);
   });
@@ -131,20 +186,77 @@ describe('pinKeeper', () => {
       person: idOf('p2'),
       surnames: ['Rossouw'],
     };
-    const keeps = pinKeeper(filters, people);
+    const keeps = pinKeeper(filters, context);
 
     expect(keeps(pin('p2'))).toBe(true);
     expect(keeps(pin('p1'))).toBe(false);
     expect(keeps(pin('p2', 'birth'))).toBe(false);
     expect(
-      pinKeeper({ ...filters, person: idOf('p4') }, people)(pin('p4'))
+      pinKeeper({ ...filters, person: idOf('p4') }, context)(pin('p4'))
     ).toBe(false);
+  });
+
+  // EXP-03
+  it('keeps the Pins of X and of each descendant', () => {
+    const keeps = pinKeeper(
+      { ...NO_FILTERS, branch: 'descendants', branchPerson: idOf('p1') },
+      context
+    );
+
+    expect(['p1', 'p2', 'p4'].map(id => keeps(pin(id)))).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect(keeps(pin('p3'))).toBe(false);
+  });
+
+  // EXP-03
+  it('keeps the Pins of X and of each ancestor', () => {
+    const keeps = pinKeeper(
+      { ...NO_FILTERS, branch: 'ancestors', branchPerson: idOf('p4') },
+      context
+    );
+
+    expect(['p4', 'p2', 'p1'].map(id => keeps(pin(id)))).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect(keeps(pin('p3'))).toBe(false);
+  });
+
+  // EXP-03
+  it('needs a branch and a surname token together (AND)', () => {
+    const keeps = pinKeeper(
+      {
+        ...NO_FILTERS,
+        branch: 'descendants',
+        branchPerson: idOf('p1'),
+        surnames: ['Botha'],
+      },
+      context
+    );
+
+    expect(keeps(pin('p1'))).toBe(false);
+    expect(keeps(pin('p2'))).toBe(true);
+    expect(keeps(pin('p4'))).toBe(true);
+  });
+
+  // EXP-03
+  it('keeps every Pin when no Person is chosen for Branch (D2)', () => {
+    const keeps = pinKeeper({ ...NO_FILTERS, branch: 'descendants' }, context);
+
+    expect(keeps(pin('p3'))).toBe(true);
   });
 
   // EXP-03
   it('hides each Pin for a token while no Person is known', () => {
     expect(
-      pinKeeper({ ...NO_FILTERS, surnames: ['Rossouw'] }, [])(pin('p1'))
+      pinKeeper(
+        { ...NO_FILTERS, surnames: ['Rossouw'] },
+        { links: [], people: [] }
+      )(pin('p1'))
     ).toBe(false);
   });
 });

@@ -4,7 +4,6 @@ import type { ComponentProps } from 'react';
 
 import { useCallback, useMemo, useState } from 'react';
 
-import type { FilterPeople } from '@ks/features/map';
 import type { FixedPlace } from '@ks/features/people';
 import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
@@ -21,11 +20,7 @@ import { usePeople } from '@ks/features/people';
 import { usePinDetails, usePins } from '@ks/features/pins';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
-import {
-  byName,
-  personLabel,
-  surnameMatch,
-} from '@ks/lib/domain/persons/list.mts';
+import { peopleChoices, surnameLine } from '@ks/lib/domain/persons/list.mts';
 import { chainRowsOf, savedText } from '@ks/lib/domain/pins/chain.mts';
 import { NO_FILTERS, pinKeeper } from '@ks/lib/domain/pins/filters.mts';
 import {
@@ -182,37 +177,18 @@ const useFailedToast = (
 
 const NO_PEOPLE: PersonSummary[] = [];
 
-const SPELLINGS = 'Matches spelling variants too';
-
-/** The Person field: "Anyone", then each Person in the order of the names. */
-const peopleChoices = (people: PersonSummary[]): FilterPeople['choices'] => [
-  { label: 'Anyone', value: '' },
-  ...people
-    .toSorted(byName)
-    .map(person => ({ label: personLabel(person), value: person.id })),
-];
-
-/** The line under Surname: what it matches, and the spellings of the Persons that the tokens keep (D5). */
-const surnameLine = (people: PersonSummary[], surnames: string[]): string => {
-  const { spellings } = surnameMatch(people, surnames);
-
-  return spellings.length > 0
-    ? `${SPELLINGS} (${spellings.join(', ')})`
-    : SPELLINGS;
-};
-
 /**
- * The Persons of the Tree, and the toast for a failed load. The query stays while the map is
- * mounted, and a Person save marks it as stale (`useReloadPeople`). The fields are disabled until
- * the Persons are there, so a token never hides each Pin for a short time (D6).
+ * The Persons of the Tree, and the toast for a failed load. The fields are ready only with Persons
+ * that loaded: not before the first load, so a token never hides each Pin for a short time (D6), and
+ * not after a failed reload, which keeps the old Persons (D3).
  */
 const usePeopleLoad = (phone: boolean) => {
   const query = usePeople();
-  const { data } = query;
+  const { data, isError } = query;
 
   return {
-    loaded: data !== undefined,
     people: data ?? NO_PEOPLE,
+    ready: data !== undefined && !isError,
     toast: useFailedToast(query, 'Your people did not load.', phone),
   };
 };
@@ -230,10 +206,7 @@ const useFilteredPins = (
   years: number,
   open: MapPin | undefined,
   close: () => void,
-  {
-    loaded,
-    people,
-  }: Pick<ReturnType<typeof usePeopleLoad>, 'loaded' | 'people'>
+  { people, ready }: Pick<ReturnType<typeof usePeopleLoad>, 'people' | 'ready'>
 ) => {
   const [filters, setFilters] = useState<PinFilters>(NO_FILTERS);
   const keeps = useMemo(() => pinKeeper(filters, people), [filters, people]);
@@ -262,7 +235,7 @@ const useFilteredPins = (
 
         if (open && !pinKeeper(value, people)(open)) close();
       },
-      people: { choices, disabled: !loaded, helper },
+      people: { choices, disabled: !ready, helper },
       value: filters,
     },
     layers,

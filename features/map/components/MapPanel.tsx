@@ -11,6 +11,7 @@ import {
   FilterFields,
 } from '@ks/features/map/components/FilterFields';
 import { Panel } from '@ks/features/map/components/Panel';
+import { parsePersonId } from '@ks/lib/domain/ids/ids.mts';
 import {
   activeFields,
   ALL_EVENTS,
@@ -62,7 +63,10 @@ const Fields = ({
   return people ? (
     <FilterFields
       {...events}
-      onPersonChange={person => onChange({ ...value, person })}
+      // "Anyone" has the empty value, which is no Person id.
+      onPersonChange={text =>
+        onChange({ ...value, person: parsePersonId(text) ?? '' })
+      }
       onSurnamesChange={surnames => onChange({ ...value, surnames })}
       people={people.choices}
       person={value.person}

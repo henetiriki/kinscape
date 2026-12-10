@@ -95,7 +95,7 @@ export type PinFieldErrors = {
  */
 export type PinFilters = {
   events: EventType[];
-  person: string;
+  person: '' | PinInput['personId'];
   surnames: string[];
 };
 

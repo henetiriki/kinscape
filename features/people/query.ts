@@ -28,9 +28,10 @@ export const useReloadPeople = () => {
 };
 
 /**
- * The Persons of the Tree. The query asks once each time a form opens (`staleTime: Infinity`).
- * With `gcTime: 0` it drops the Persons when its last reader unmounts, so the next reader asks again.
- * The Persons stay in memory only (NFR-03).
+ * The Persons of the Tree. The map holds the query while it is mounted, so a form that opens reads
+ * the same Persons and sends no request (`staleTime: Infinity`). A Person save marks them as stale
+ * (`useReloadPeople`). With `gcTime: 0` the query drops the Persons when its last reader unmounts,
+ * so the next reader asks again. The Persons stay in memory only (NFR-03).
  */
 export const usePeople = () =>
   useQuery({

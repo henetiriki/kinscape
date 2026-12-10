@@ -11,6 +11,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Layer } from '@ks/features/map/types';
+import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
+import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
 const shell = vi.hoisted(() => vi.fn());
 
@@ -52,8 +54,10 @@ vi.mock('@ks/app/@map/useAddPin', () => ({ useAddPin: addPin }));
 
 import { MapWithPins } from '@ks/app/@map/MapWithPins';
 import { QueryProvider } from '@ks/app/QueryProvider';
+import { ReloadButton } from '@ks/features/people/__tests__/readers';
 import { useWritePin } from '@ks/features/pins';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { person } from '@ks/lib/domain/persons/__tests__/person';
 import { ALL_EVENTS, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 
 // PIN-03, NFR-01. Data is synthetic.
@@ -83,29 +87,14 @@ const props = {
   sources: [],
 };
 // Synthetic Persons: the surname Rossouw is also the maiden name of the second Person.
-const personOf = (
-  id: number,
-  fields: Partial<{
-    born: string;
-    died: string;
-    givenNames: string;
-    maidenName: string;
-    surname: string;
-    variants: string[];
-  }>
-) => ({
-  born: '',
-  bornReading: '',
-  deceased: false,
-  died: '',
-  diedReading: '',
-  givenNames: 'Jan',
-  id: `01900000-0000-7000-9000-00000000000${id}`,
-  maidenName: '',
-  surname: 'Botha',
-  variants: [],
-  ...fields,
-});
+const personOf = (id: number, fields: Partial<PersonSummary>) =>
+  person({
+    givenNames: 'Jan',
+    id: `01900000-0000-7000-9000-00000000000${id}`,
+    surname: 'Botha',
+    ...fields,
+  });
+const idOf = ({ id }: PersonSummary) => id as MapPin['personId'];
 const PEOPLE = [
   personOf(1, { born: '1850', died: '1910', surname: 'Rossouw' }),
   personOf(2, {
@@ -827,9 +816,9 @@ describe('the filters', () => {
       fetchStub.mockResolvedValue(Response.json(PINS));
       renderMap();
       await peopleLoaded();
-      only({ person: PEOPLE[0].id });
+      only({ person: idOf(PEOPLE[0]) });
       expect(captions()).toBe(LOADED);
-      only({ person: PEOPLE[1].id });
+      only({ person: idOf(PEOPLE[1]) });
       expect(captions()).toBe(NONE);
     });
 
@@ -843,7 +832,7 @@ describe('the filters', () => {
       expect(captions()).toBe(NONE);
       only({ surnames: ['Ross'] });
       expect(captions()).toBe(NONE);
-      only({ person: PEOPLE[0].id, surnames: ['Botha'] });
+      only({ person: idOf(PEOPLE[0]), surnames: ['Botha'] });
       expect(captions()).toBe(NONE);
       expect(fetchStub).toHaveBeenCalledExactlyOnceWith('/data/pins');
       expect(peopleStub).toHaveBeenCalledOnce();
@@ -912,6 +901,27 @@ describe('the filters', () => {
       });
       expect(screen.queryByRole('alert')).toBeNull();
       expect(peopleStub).toHaveBeenCalledTimes(2);
+    });
+
+    // D3: TanStack Query keeps the old Persons after a reload that fails.
+    it('disables both fields after a reload that fails', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      render(
+        <QueryProvider>
+          <MapWithPins {...props} />
+          <ReloadButton />
+        </QueryProvider>
+      );
+      await peopleLoaded();
+      peopleStub.mockImplementation(() =>
+        Promise.resolve(new Response(null, { status: 401 }))
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        'Your people did not load.'
+      );
+      expect(lastShell().filters.people.disabled).toBe(true);
     });
 
     it('hides the People toast on Esc, and shows the Pins toast first', async () => {

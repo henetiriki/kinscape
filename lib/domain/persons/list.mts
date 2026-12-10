@@ -111,6 +111,30 @@ export const personLabel = ({
   return `${name} (${born === '' ? '?' : born}–${end})`;
 };
 
+/** The choices of the Person field: "Anyone", then each Person in the order of the names (D1). */
+export const peopleChoices = (
+  people: readonly PersonSummary[]
+): { label: string; value: string }[] => [
+  { label: 'Anyone', value: '' },
+  ...people
+    .toSorted(byName)
+    .map(person => ({ label: personLabel(person), value: person.id })),
+];
+
+const SPELLINGS = 'Matches spelling variants too';
+
+/** The line under Surname: what it matches, and the spellings of the Persons that the tokens keep (D5). */
+export const surnameLine = (
+  people: readonly PersonSummary[],
+  tokens: readonly string[]
+): string => {
+  const { spellings } = surnameMatch(people, tokens);
+
+  return spellings.length > 0
+    ? `${SPELLINGS} (${spellings.join(', ')})`
+    : SPELLINGS;
+};
+
 /** The Persons that match the query, sorted by name, each with its match. The input keeps its order. */
 export const findPeople = <T extends PersonSummary>(
   people: readonly T[],

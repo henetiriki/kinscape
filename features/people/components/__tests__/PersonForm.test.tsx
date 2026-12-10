@@ -5,9 +5,9 @@ import type { SaveResult } from '@ks/features/people/components/types.ts';
 import type { PersonView } from '@ks/lib/domain/persons/types.ts';
 
 import { QueryProvider } from '@ks/app/QueryProvider';
+import { PeopleReader } from '@ks/features/people/__tests__/readers';
 import { PersonForm } from '@ks/features/people/components/PersonForm';
 import { SavedToast } from '@ks/features/people/components/SavedToast';
-import { usePeople } from '@ks/features/people/query';
 import { parseFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { parsePersonId } from '@ks/lib/domain/ids/ids.mts';
 
@@ -18,13 +18,6 @@ vi.mock('next/navigation', () => ({ useRouter: () => nav }));
 const ID = '01900000-0000-7000-8000-0000000000a1';
 
 const fetchStub = vi.fn(async () => Response.json([]));
-
-/** A reader of the Persons, as the map is: it holds the query while the form shows. */
-const PeopleReader = () => {
-  const { data } = usePeople();
-
-  return <span data-testid='people-read'>{data?.length ?? 'none'}</span>;
-};
 
 const date = (text: string) => {
   const parsed = parseFuzzyDate(text);
@@ -61,7 +54,7 @@ const open = (
 
   render(
     <QueryProvider>
-      <PeopleReader />
+      <PeopleReader name='map' />
       <SavedToast>
         <PersonForm
           create={create}

@@ -8,7 +8,10 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { QueryProvider } from '@ks/app/QueryProvider';
-import { usePeople, useReloadPeople } from '@ks/features/people/query';
+import {
+  PeopleReader,
+  ReloadButton,
+} from '@ks/features/people/__tests__/readers';
 import { fetchPeople } from '@ks/features/people/query';
 
 // PIN-01, NFR-03. Data is synthetic.
@@ -19,12 +22,6 @@ const PERSON = {
 };
 
 const fetchStub = vi.fn();
-
-const Probe = ({ name }: { name: string }) => {
-  const { data, isError } = usePeople();
-
-  return <p>{`${name}: ${isError ? 'error' : (data?.length ?? 'loading')}`}</p>;
-};
 
 beforeEach(() => {
   fetchStub.mockReset();
@@ -42,8 +39,8 @@ it('asks /data/people once when two readers mount together', async () => {
 
   render(
     <QueryProvider>
-      <Probe name='one' />
-      <Probe name='two' />
+      <PeopleReader name='one' />
+      <PeopleReader name='two' />
     </QueryProvider>
   );
 
@@ -60,7 +57,7 @@ it('sends no request for a late reader while a reader stays mounted', async () =
 
   const { rerender } = render(
     <QueryProvider>
-      <Probe name='one' />
+      <PeopleReader name='one' />
     </QueryProvider>
   );
 
@@ -70,8 +67,8 @@ it('sends no request for a late reader while a reader stays mounted', async () =
 
   rerender(
     <QueryProvider>
-      <Probe name='one' />
-      <Probe name='late' />
+      <PeopleReader name='one' />
+      <PeopleReader name='late' />
     </QueryProvider>
   );
 
@@ -84,7 +81,7 @@ it('asks again when a new reader mounts after the last one unmounted', async () 
 
   const { rerender } = render(
     <QueryProvider>
-      <Probe name='one' />
+      <PeopleReader name='one' />
     </QueryProvider>
   );
 
@@ -99,7 +96,7 @@ it('asks again when a new reader mounts after the last one unmounted', async () 
   });
   rerender(
     <QueryProvider>
-      <Probe name='again' />
+      <PeopleReader name='again' />
     </QueryProvider>
   );
 
@@ -109,24 +106,14 @@ it('asks again when a new reader mounts after the last one unmounted', async () 
   expect(fetchStub.mock.calls[1][0]).toBe('/data/people');
 });
 
-const Reload = () => {
-  const reload = useReloadPeople();
-
-  return (
-    <button onClick={reload} type='button'>
-      Reload
-    </button>
-  );
-};
-
 // PIN-01, EXP-03
 it('asks again for the Persons that a mounted reader holds after a reload', async () => {
   fetchStub.mockImplementation(async () => Response.json([PERSON]));
 
   render(
     <QueryProvider>
-      <Probe name='one' />
-      <Reload />
+      <PeopleReader name='one' />
+      <ReloadButton />
     </QueryProvider>
   );
 
@@ -147,7 +134,7 @@ it('leaves no Person in local storage or session storage', async () => {
 
   render(
     <QueryProvider>
-      <Probe name='one' />
+      <PeopleReader name='one' />
     </QueryProvider>
   );
 
@@ -163,7 +150,7 @@ it('shows the error state after one request when the response is 401', async () 
 
   render(
     <QueryProvider>
-      <Probe name='one' />
+      <PeopleReader name='one' />
     </QueryProvider>
   );
 

@@ -1,28 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PersonSummary } from '@ks/lib/domain/persons/types';
-
+import { person } from '@ks/lib/domain/persons/__tests__/person';
 import {
   byName,
   findPeople,
   matchesQuery,
+  peopleChoices,
   personLabel,
+  surnameLine,
   surnameMatch,
 } from '@ks/lib/domain/persons/list.mts';
-
-const person = (fields: Partial<PersonSummary>): PersonSummary => ({
-  born: '',
-  bornReading: '',
-  deceased: false,
-  died: '',
-  diedReading: '',
-  givenNames: '',
-  id: 'p',
-  maidenName: '',
-  surname: '',
-  variants: [],
-  ...fields,
-});
 
 const hendrik = person({ givenNames: 'Hendrik Willem', surname: 'Botha' });
 const maria = person({
@@ -234,6 +221,35 @@ describe('surnameMatch', () => {
 
   it('lists nothing for a token that keeps no Person', () => {
     expect(surnameMatch(all, ['Nobody']).spellings).toEqual([]);
+  });
+});
+
+// EXP-03
+describe('peopleChoices', () => {
+  it('lists Anyone, then each Person in the order of the names (D1)', () => {
+    const jan = person({ givenNames: 'Jan', id: 'a', surname: 'Rossouw' });
+    const anna = person({ givenNames: 'Anna', id: 'b', surname: 'Botha' });
+
+    expect(peopleChoices([jan, anna])).toEqual([
+      { label: 'Anyone', value: '' },
+      { label: 'Botha, Anna', value: 'b' },
+      { label: 'Rossouw, Jan', value: 'a' },
+    ]);
+  });
+});
+
+// EXP-03
+describe('surnameLine', () => {
+  const pieter = person({ surname: 'Rossau', variants: ['Rossouw'] });
+
+  it('lists the spellings of the kept Persons (D5)', () => {
+    expect(surnameLine([pieter], ['rossouw'])).toBe(
+      'Matches spelling variants too (Rossouw, Rossau)'
+    );
+  });
+
+  it('lists nothing when the tokens keep no Person', () => {
+    expect(surnameLine([pieter], [])).toBe('Matches spelling variants too');
   });
 });
 

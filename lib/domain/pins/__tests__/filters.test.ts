@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { MapPin, PinFilters } from '@ks/lib/domain/pins/types.ts';
 
+import { person } from '@ks/lib/domain/persons/__tests__/person';
 import {
   activeFields,
   ALL_EVENTS,
@@ -15,29 +16,18 @@ const withoutBirth: PinFilters = {
   events: ALL_EVENTS.filter(event => event !== 'birth'),
 };
 
-const person = (id: string, surname: string, maidenName = '') => ({
-  born: '',
-  bornReading: '',
-  deceased: false,
-  died: '',
-  diedReading: '',
-  givenNames: 'Jan',
-  id,
-  maidenName,
-  surname,
-  variants: [],
-});
-
 const people = [
-  person('p1', 'Rossouw'),
-  person('p2', 'Botha', 'Rossouw'),
-  person('p3', 'Smit'),
-  person('p4', 'Botha'),
+  person({ id: 'p1', surname: 'Rossouw' }),
+  person({ id: 'p2', maidenName: 'Rossouw', surname: 'Botha' }),
+  person({ id: 'p3', surname: 'Smit' }),
+  person({ id: 'p4', surname: 'Botha' }),
 ];
+
+const idOf = (id: string) => id as MapPin['personId'];
 
 const pin = (personId: string, eventType: 'birth' | 'death' = 'death') => ({
   eventType,
-  personId: personId as MapPin['personId'],
+  personId: idOf(personId),
 });
 
 describe('ALL_EVENTS', () => {
@@ -77,10 +67,10 @@ describe('activeFields', () => {
 
   // EXP-03
   it('counts a Person and one or more tokens once each', () => {
-    expect(activeFields({ ...NO_FILTERS, person: 'p1' })).toBe(1);
+    expect(activeFields({ ...NO_FILTERS, person: idOf('p1') })).toBe(1);
     expect(activeFields({ ...NO_FILTERS, surnames: ['a', 'b'] })).toBe(1);
     expect(
-      activeFields({ ...withoutBirth, person: 'p1', surnames: ['a'] })
+      activeFields({ ...withoutBirth, person: idOf('p1'), surnames: ['a'] })
     ).toBe(3);
   });
 });
@@ -98,7 +88,7 @@ describe('pinKeeper', () => {
 
   // EXP-03
   it('keeps only the Pins of the picked Person', () => {
-    const keeps = pinKeeper({ ...NO_FILTERS, person: 'p1' }, people);
+    const keeps = pinKeeper({ ...NO_FILTERS, person: idOf('p1') }, people);
 
     expect(keeps(pin('p1'))).toBe(true);
     expect(keeps(pin('p3'))).toBe(false);
@@ -138,7 +128,7 @@ describe('pinKeeper', () => {
   it('needs a Pin to match the Person, the token and the Event type', () => {
     const filters = {
       ...withoutBirth,
-      person: 'p2',
+      person: idOf('p2'),
       surnames: ['Rossouw'],
     };
     const keeps = pinKeeper(filters, people);
@@ -146,9 +136,9 @@ describe('pinKeeper', () => {
     expect(keeps(pin('p2'))).toBe(true);
     expect(keeps(pin('p1'))).toBe(false);
     expect(keeps(pin('p2', 'birth'))).toBe(false);
-    expect(pinKeeper({ ...filters, person: 'p4' }, people)(pin('p4'))).toBe(
-      false
-    );
+    expect(
+      pinKeeper({ ...filters, person: idOf('p4') }, people)(pin('p4'))
+    ).toBe(false);
   });
 
   // EXP-03

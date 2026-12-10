@@ -346,10 +346,11 @@ it('puts the checked "Uncertainty halos" row under the Pins row, and the legend 
 // EXP-03
 describe('the Filters tab', () => {
   const today = dayOf(new Date());
+  const JAN = '01900000-0000-7000-9000-000000000001';
   const PEOPLE: FilterPeople = {
     choices: [
       { label: 'Anyone', value: '' },
-      { label: 'Rossouw, Jan (1850–1910)', value: 'p1' },
+      { label: 'Rossouw, Jan (1850–1910)', value: JAN },
     ],
     disabled: false,
     helper: 'Matches spelling variants too',
@@ -457,15 +458,24 @@ describe('the Filters tab', () => {
   it('counts Person and Surname in the badge, and "Clear filters" clears them', () => {
     render(<Filtered people={PEOPLE} />);
     openFilters();
-    fireEvent.change(screen.getByLabelText('Person'), {
-      target: { value: 'p1' },
-    });
+    const pick = (value: string) =>
+      fireEvent.change(screen.getByLabelText('Person'), { target: { value } });
+
+    pick(JAN);
+    pick('');
+    expect(screen.getByRole('tab', { name: 'Filters' }).textContent).toBe(
+      'Filters'
+    );
+    pick(JAN);
     fireEvent.change(screen.getByLabelText('Surname'), {
       target: { value: 'Rossouw' },
     });
     fireEvent.keyDown(screen.getByLabelText('Surname'), { key: 'Enter' });
     screen.getByRole('tab', { name: 'Filters, 2 active' });
     screen.getByRole('button', { name: 'Remove Rossouw' });
+    expect((screen.getByLabelText('Person') as HTMLSelectElement).value).toBe(
+      JAN
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
 

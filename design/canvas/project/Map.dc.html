@@ -172,8 +172,8 @@ class Component extends DCLogic {
       'search-place-filters-hide': { action: 'Clear filters', message: 'Your filters hide the pins at ' + PLACE + '.', text: PLACE }
     };
     const find = SEARCH[variant];
-    // The list hangs 4px under the bar, on its left edge. The active row is the one that the arrow keys leave.
-    const results = find && find.list ? h('div', { style: { position: 'absolute', left: 'var(--size-gutter)', top: 'calc(var(--layout-search-top) + var(--size-search) + var(--space-inset-2xs))', width: 'var(--layout-person-list)', zIndex: 'var(--z-popup)' } }, h(K.SearchResults, { activeId: searchResults[find.list].activeId, empty: searchEmpty, groups: searchResults[find.list].groups, id: 'search-results', label: 'Search results', onPick: () => {} })) : null;
+    // The list hangs 4px under the bar, on its left edge, as wide as the bar. The active row is the one that the arrow keys leave.
+    const results = find && find.list ? h('div', { style: { left: 0, position: 'absolute', top: 'calc(100% + var(--space-inset-2xs))', width: '100%' } }, h(K.SearchResults, { activeId: searchResults[find.list].activeId, empty: searchEmpty, groups: searchResults[find.list].groups, id: 'search-results', label: 'Search results', onPick: () => {} })) : null;
     // The toast sits where the toast after a Pin save sits: bottom centre of the free map area, above the dock.
     const message = find && find.message ? toastBox(h(K.Toast, { action: find.action, tone: 'info' }, find.message)) : null;
     // The Filters badge counts the active fields of the state (D6).
@@ -343,7 +343,7 @@ class Component extends DCLogic {
     <circle cx="670" cy="494" r="17" fill="none" stroke="#264F29" stroke-width="2.5" vector-effect="non-scaling-stroke"></circle>
     <circle cx="670" cy="494" r="22" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2" vector-effect="non-scaling-stroke"></circle>
     </g>
-  </svg>`), popup, results, message),
+  </svg>`), popup, message),
       overlay: notice,
       overlayAt: notice ? 'top' : undefined,
       // The values are the Panel samples of lib/design/samples.mts. The board holds the state, so a click changes the picture.
@@ -377,7 +377,7 @@ class Component extends DCLogic {
           rows: layerRows(groups.pins, 'm')
         })
       ])) : undefined,
-      search: vals.chrome ? h(K.SearchBar, { defaultValue: find ? find.text : undefined, form: 'bar', key: variant }) : undefined,
+      search: vals.chrome ? h('div', { style: { display: 'inline-flex', position: 'relative' } }, h(K.SearchBar, { defaultValue: find ? find.text : undefined, form: 'bar', key: variant }), results) : undefined,
       sourcesDialog: vals.sourcesDialog,
       v,
       zoom: vals.chrome ? h(K.ZoomControls) : undefined

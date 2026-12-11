@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, it, vi } from 'vitest';
 
+import type { panelTab } from '@ks/features/map/components/MapPanel';
 import type { FilterPeople } from '@ks/features/map/types';
 import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 
@@ -23,7 +24,7 @@ const Sheet = ({
 }: {
   onClose?: () => void;
   people?: FilterPeople;
-  start?: string;
+  start?: ReturnType<typeof panelTab>;
 }) => {
   const [value, setValue] = useState<PinFilters>(NO_FILTERS);
   const [selected, setSelected] = useState(start);

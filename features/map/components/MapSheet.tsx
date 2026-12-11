@@ -8,6 +8,7 @@ import { Sheet } from '@ks/app/components/overlays/Sheet';
 import {
   FiltersBody,
   PANEL_LABEL,
+  panelTab,
   panelTabs,
 } from '@ks/features/map/components/MapPanel';
 
@@ -18,9 +19,9 @@ const BODY_ID = 'layers-sheet-body';
 type Props = ComponentProps<typeof MapPanel> & {
   onClose: () => void;
   /** The tab that the user chose last. The caller owns it, so a reopen shows the same tab. */
-  onSelect: (value: string) => void;
+  onSelect: (value: ReturnType<typeof panelTab>) => void;
   open: boolean;
-  selected: string;
+  selected: ReturnType<typeof panelTab>;
 };
 
 /** The phone form of `MapPanel`: a sheet with the tabs "Layers" and "Filters". */
@@ -41,7 +42,7 @@ export const MapSheet = ({
     tabs={{
       bodyId: BODY_ID,
       label: PANEL_LABEL,
-      onSelect,
+      onSelect: tab => onSelect(panelTab(tab)),
       selected,
       tabs: panelTabs(value, BODY_ID),
     }}>

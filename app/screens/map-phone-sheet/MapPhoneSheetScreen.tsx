@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import type { panelTab } from '@ks/features/map/components/MapPanel';
 import type { FilterPeople } from '@ks/features/map/types';
 import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 
@@ -44,7 +45,7 @@ const noop = () => {};
  * design check clicks the tab "Filters" for the second board. Synthetic data throughout.
  */
 export const MapPhoneSheetScreen = () => {
-  const [tab, setTab] = useState('layers');
+  const [tab, setTab] = useState<ReturnType<typeof panelTab>>('layers');
   const [value, setValue] = useState(START);
 
   return (

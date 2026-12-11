@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { Tab } from '@ks/app/components/actions/types';
 import type { ClickPoint } from '@ks/app/components/overlays/types';
+import type { panelTab } from '@ks/features/map/components/MapPanel';
 import type {
   ClickProp,
   FilterPeople,
@@ -84,7 +85,8 @@ const useShellState = (layers: Layer[]) => {
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [showLayers, setShowLayers] = useState(false);
   // The tab of the phone sheet. The shell stays mounted while the sheet closes, so a reopen shows the last tab.
-  const [sheetTab, setSheetTab] = useState('layers');
+  const [sheetTab, setSheetTab] =
+    useState<ReturnType<typeof panelTab>>('layers');
   const map = useRef<MapHandle>(null);
   const [limits, setLimits] = useState<ZoomLimits>({
     atMax: false,

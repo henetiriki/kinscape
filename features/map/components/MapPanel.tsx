@@ -125,16 +125,29 @@ const Fields = ({
   );
 };
 
+const PANEL_TABS = [
+  { label: 'Layers', value: 'layers' },
+  { label: 'Filters', value: 'filters' },
+] as const;
+
+/**
+ * The tab that `value` names. `Tabs` selects with a plain string, which is a value of `panelTabs`.
+ * `ReturnType<typeof panelTab>` is the type of a tab.
+ */
+export const panelTab = (value: string) =>
+  PANEL_TABS.find(tab => tab.value === value)!.value;
+
 /** The tabs "Layers" and "Filters", which control `bodyId`. The badge of "Filters" counts the active fields. */
-export const panelTabs = (value: PinFilters, bodyId: string): Tab[] => [
-  { controls: bodyId, label: 'Layers', value: 'layers' },
-  {
+export const panelTabs = (value: PinFilters, bodyId: string): Tab[] =>
+  PANEL_TABS.map(tab => ({
+    ...tab,
     controls: bodyId,
-    count: activeFields(value),
-    label: 'Filters',
-    value: 'filters',
-  },
-];
+    ...(tab.value === 'filters' && { count: activeFields(value) }),
+  }));
+
+const ClearAll = ({ onChange }: Pick<Props, 'onChange'>) => (
+  <ClearFilters onClear={() => onChange(NO_FILTERS)} />
+);
 
 /** The fields of the Filters tab, then "Clear filters". The desktop panel puts "Clear filters" at the end of its body. */
 export const FiltersBody = ({
@@ -144,7 +157,7 @@ export const FiltersBody = ({
 }: Pick<Props, 'onChange' | 'people' | 'value'>) => (
   <>
     <Fields onChange={onChange} people={people} value={value} />
-    <ClearFilters onClear={() => onChange(NO_FILTERS)} />
+    <ClearAll onChange={onChange} />
   </>
 );
 
@@ -159,7 +172,9 @@ export const MapPanel = ({
   people,
   value,
 }: Props) => {
-  const [selected, setSelected] = useState('layers');
+  const [selected, setSelected] =
+    useState<ReturnType<typeof panelTab>>('layers');
+  const select = (tab: string) => setSelected(panelTab(tab));
   const tabs = panelTabs(value, BODY_ID);
 
   return selected === 'layers' ? (
@@ -168,7 +183,7 @@ export const MapPanel = ({
       end={legend}
       gap='m'
       label={PANEL_LABEL}
-      onSelect={setSelected}
+      onSelect={select}
       selected={selected}
       tabs={tabs}>
       {layers}
@@ -176,10 +191,10 @@ export const MapPanel = ({
   ) : (
     <Panel
       bodyId={BODY_ID}
-      end={<ClearFilters onClear={() => onChange(NO_FILTERS)} />}
+      end={<ClearAll onChange={onChange} />}
       gap='l'
       label={PANEL_LABEL}
-      onSelect={setSelected}
+      onSelect={select}
       selected={selected}
       tabs={tabs}>
       <Fields onChange={onChange} people={people} value={value} />

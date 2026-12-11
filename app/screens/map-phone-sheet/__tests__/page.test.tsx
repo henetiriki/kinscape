@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import Page, { metadata } from '@ks/app/screens/map-phone-sheet/page';
 
@@ -7,12 +7,6 @@ vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ prefetch: vi.fn(), push: vi.fn() }),
 }));
-
-const desktop = window.matchMedia;
-
-afterEach(() => {
-  window.matchMedia = desktop;
-});
 
 const sheet = () => screen.getByRole('dialog', { name: 'Layers and filters' });
 

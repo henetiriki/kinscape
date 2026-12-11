@@ -1093,6 +1093,97 @@ describe('on a phone', () => {
 
     expect(sheet.open).toBe(false);
   });
+
+  const Filtered = () => {
+    const [value, setValue] = useState<PinFilters>(NO_FILTERS);
+
+    return (
+      <MapShell
+        {...account}
+        coverage={coverage}
+        filters={{ onChange: setValue, value }}
+        layers={[polityLayer, pinsLayer([])]}
+        sources={sources}
+      />
+    );
+  };
+  const openSheet = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Layers and filters' }));
+
+  // EXP-03
+  it('opens the sheet "Layers and filters" on Layers, with the groups and the legend', () => {
+    render(<Filtered />);
+    openSheet();
+
+    const sheet = screen.getByRole('dialog', { name: 'Layers and filters' });
+
+    expect(
+      within(sheet)
+        .getAllByRole('tab')
+        .map(tab => tab.textContent)
+    ).toEqual(['Layers', 'Filters']);
+    within(sheet).getByRole('group', { name: 'Boundaries' });
+    within(sheet).getByRole('heading', { name: 'Reading the map' });
+  });
+
+  // EXP-03
+  it('keeps the filters after a close, and reopens on the last tab', () => {
+    render(<Filtered />);
+    openSheet();
+    fireEvent.click(screen.getByRole('tab', { name: 'Filters' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Birth' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    openSheet();
+    expect(
+      screen
+        .getByRole('tab', { name: 'Filters, 1 active' })
+        .getAttribute('aria-selected')
+    ).toBe('true');
+    expect(
+      screen.getByRole('button', { name: 'Birth' }).getAttribute('aria-pressed')
+    ).toBe('false');
+  });
+
+  // EXP-03
+  it('disables Person, Surname and Branch while the Persons failed, and the chips work', () => {
+    render(
+      <MapShell
+        {...account}
+        coverage={coverage}
+        filters={{
+          onChange: vi.fn(),
+          people: {
+            branchChoices: [{ label: 'Choose a person', value: '' }],
+            branchDisabled: true,
+            choices: [{ label: 'Anyone', value: '' }],
+            disabled: true,
+            helper: 'Matches spelling variants too',
+          },
+          value: NO_FILTERS,
+        }}
+        layers={[polityLayer, pinsLayer([])]}
+        sources={sources}
+      />
+    );
+    openSheet();
+    fireEvent.click(screen.getByRole('tab', { name: 'Filters' }));
+    expect(screen.getByLabelText('Person')).toBeDisabled();
+    expect(screen.getByLabelText('Surname')).toBeDisabled();
+    expect(screen.getByLabelText('Branch')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Birth' })).toBeEnabled();
+  });
+
+  // EXP-03
+  it('resets every filter from "Clear filters"', () => {
+    render(<Filtered />);
+    openSheet();
+    fireEvent.click(screen.getByRole('tab', { name: 'Filters' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Birth' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByRole('tab', { name: 'Filters' }).textContent).toBe(
+      'Filters'
+    );
+  });
 });
 
 const typeDate = (text: string) => {

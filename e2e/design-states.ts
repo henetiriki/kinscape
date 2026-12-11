@@ -173,6 +173,10 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
       .filter({ hasText: /Couldn't save|changed while/ })
       .waitFor();
   },
+  // The board draws the phone sheet on its Filters tab.
+  'phone-sheet-filters': async page => {
+    await page.getByRole('tab', { name: /^Filters/ }).click();
+  },
   // The board shows the form of a Pin at its own point: the precision is fixed.
   'pin-edit': async page => {
     await editPanel(page, 'ok');

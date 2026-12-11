@@ -37,6 +37,7 @@ import { LayersBody } from '@ks/features/map/components/LayersBody';
 import { LayersButton } from '@ks/features/map/components/LayersButton';
 import { Legend } from '@ks/features/map/components/Legend';
 import { MapPanel, PANEL_LABEL } from '@ks/features/map/components/MapPanel';
+import { MapSheet } from '@ks/features/map/components/MapSheet';
 import { MapView } from '@ks/features/map/components/MapView';
 import { NoPinsNotice } from '@ks/features/map/components/NoPinsNotice';
 import { Panel } from '@ks/features/map/components/Panel';
@@ -82,6 +83,8 @@ const useShellState = (layers: Layer[]) => {
   const [showSources, setShowSources] = useState(false);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [showLayers, setShowLayers] = useState(false);
+  // The tab of the phone sheet. The shell stays mounted while the sheet closes, so a reopen shows the last tab.
+  const [sheetTab, setSheetTab] = useState('layers');
   const map = useRef<MapHandle>(null);
   const [limits, setLimits] = useState<ZoomLimits>({
     atMax: false,
@@ -105,11 +108,13 @@ const useShellState = (layers: Layer[]) => {
     setMapDay,
     setPoint,
     setSheetExpanded,
+    setSheetTab,
     setShowLayers,
     setShowSources,
     setTapped,
     setVisible,
     sheetExpanded,
+    sheetTab,
     showLayers,
     showSources,
     tapped,
@@ -571,15 +576,28 @@ export const MapShell = (shellProps: ShellProps) => {
         props={props}
         state={state}
       />
-      {phone && (
-        <Sheet
-          onClose={() => state.setShowLayers(false)}
-          open={state.showLayers}
-          title='Layers'>
-          <LayersBody {...layerProps} />
-          <DrawnLegend />
-        </Sheet>
-      )}
+      {phone &&
+        (props.filters ? (
+          <MapSheet
+            layers={<LayersBody {...layerProps} />}
+            legend={<DrawnLegend />}
+            onChange={props.filters.onChange}
+            onClose={() => state.setShowLayers(false)}
+            onSelect={state.setSheetTab}
+            open={state.showLayers}
+            people={props.filters.people}
+            selected={state.sheetTab}
+            value={props.filters.value}
+          />
+        ) : (
+          <Sheet
+            onClose={() => state.setShowLayers(false)}
+            open={state.showLayers}
+            title='Layers'>
+            <LayersBody {...layerProps} />
+            <DrawnLegend />
+          </Sheet>
+        ))}
       <SourcesDialog
         onClose={() => state.setShowSources(false)}
         open={state.showSources}

@@ -73,3 +73,48 @@ it('has a tabs head named by the tabs, which switch by click and arrow key', () 
   fireEvent.click(close());
   expect(onClose).toHaveBeenCalledTimes(1);
 });
+
+// EXP-03
+it('puts the children in a body that is the tabpanel of a tabs head, and keeps the head outside it', () => {
+  const onClose = vi.fn();
+
+  render(
+    <Sheet
+      onClose={onClose}
+      open
+      tabs={{
+        bodyId: 'sheet-body',
+        label: 'Layers and filters',
+        selected: 'layers',
+        tabs: [
+          { controls: 'sheet-body', label: 'Layers', value: 'layers' },
+          { controls: 'sheet-body', label: 'Filters', value: 'filters' },
+        ],
+      }}>
+      <p>Content</p>
+    </Sheet>
+  );
+
+  const body = screen.getByRole('tabpanel', { hidden: true });
+
+  expect(body.id).toBe('sheet-body');
+  expect(body.tabIndex).toBe(0);
+  expect(body.contains(screen.getByText('Content'))).toBe(true);
+  expect(body.contains(close())).toBe(false);
+  expect(
+    body.contains(screen.getByRole('tab', { hidden: true, name: 'Layers' }))
+  ).toBe(false);
+  fireEvent.click(body);
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+it('has no tabpanel body without tabs', () => {
+  render(
+    <Sheet onClose={vi.fn()} open title='Menu'>
+      <p>Content</p>
+    </Sheet>
+  );
+
+  expect(screen.queryByRole('tabpanel', { hidden: true })).toBeNull();
+  screen.getByText('Content');
+});

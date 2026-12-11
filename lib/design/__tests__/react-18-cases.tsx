@@ -1451,7 +1451,12 @@ export const CASES: [string, ReactElement][] = [
     'SheetPanel · tabs',
     <SheetPanel
       key='tabs'
-      tabs={{ label: 'Layers and filters', selected: 'layers', tabs: TABS }}
+      tabs={{
+        bodyId: 'sheet-body',
+        label: 'Layers and filters',
+        selected: 'layers',
+        tabs: TABS,
+      }}
       titleId='sheet-tabs'>
       Content
     </SheetPanel>,

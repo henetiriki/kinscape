@@ -125,6 +125,29 @@ const Fields = ({
   );
 };
 
+/** The tabs "Layers" and "Filters", which control `bodyId`. The badge of "Filters" counts the active fields. */
+export const panelTabs = (value: PinFilters, bodyId: string): Tab[] => [
+  { controls: bodyId, label: 'Layers', value: 'layers' },
+  {
+    controls: bodyId,
+    count: activeFields(value),
+    label: 'Filters',
+    value: 'filters',
+  },
+];
+
+/** The fields of the Filters tab, then "Clear filters". The desktop panel puts "Clear filters" at the end of its body. */
+export const FiltersBody = ({
+  onChange,
+  people,
+  value,
+}: Pick<Props, 'onChange' | 'people' | 'value'>) => (
+  <>
+    <Fields onChange={onChange} people={people} value={value} />
+    <ClearFilters onClear={() => onChange(NO_FILTERS)} />
+  </>
+);
+
 /**
  * The desktop panel: the tabs "Layers" and "Filters". It holds the selected tab, so it opens on
  * "Layers" each time it mounts. The badge of "Filters" counts the active fields.
@@ -137,15 +160,7 @@ export const MapPanel = ({
   value,
 }: Props) => {
   const [selected, setSelected] = useState('layers');
-  const tabs: Tab[] = [
-    { controls: BODY_ID, label: 'Layers', value: 'layers' },
-    {
-      controls: BODY_ID,
-      count: activeFields(value),
-      label: 'Filters',
-      value: 'filters',
-    },
-  ];
+  const tabs = panelTabs(value, BODY_ID);
 
   return selected === 'layers' ? (
     <Panel

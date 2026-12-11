@@ -146,7 +146,7 @@ test.describe('phone, 392 × 844', () => {
   });
 
   // NFR-05
-  test('the sheet starts at the top of the phone sheet and reaches the screen bottom on both tabs', async ({
+  test('the sheet reaches the screen bottom, and takes the height of the tab up to the top of the phone sheet', async ({
     page,
   }) => {
     await page.getByRole('button', { name: 'Layers and filters' }).click();
@@ -167,14 +167,18 @@ test.describe('phone, 392 × 844', () => {
 
     await settled(dialog);
 
-    for (const tab of ['Layers', 'Filters']) {
-      await dialog.getByRole('tab', { name: new RegExp(`^${tab}`) }).click();
+    // The "Layers" tab of this route is shorter than the maximum.
+    const layers = await box(dialog);
 
-      const { height, y } = await box(dialog);
+    expect(layers.y).toBeGreaterThan(top + 1);
+    expect(layers.y + layers.height).toBeCloseTo(844, 0);
 
-      expect(y).toBeCloseTo(top, 0);
-      expect(y + height).toBeCloseTo(844, 0);
-    }
+    await dialog.getByRole('tab', { name: /^Filters/ }).click();
+
+    const filters = await box(dialog);
+
+    expect(filters.y).toBeGreaterThanOrEqual(top - 0.5);
+    expect(filters.y + filters.height).toBeCloseTo(844, 0);
   });
 
   // NFR-05

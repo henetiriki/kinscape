@@ -24,7 +24,27 @@
       [data-pseudo="5"]::placeholder{color: rgb(24, 33, 27);}
       [data-pseudo="6"]::before{content: ""; height: 44px; position: absolute; top: 19px; left: 19px; translate: -50% -50%; width: 44px;}
       [data-pseudo="7"]::before{content: ""; height: 44px; position: absolute; top: 20px; left: 20px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; padding-inline-start: 0px; padding-inline-end: 0px; width: 44px;}
-      [data-pseudo="8"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 179px; translate: -50% -50%; width: 358px;}
+      [data-pseudo="8"]::before{content: ""; height: 44px; position: absolute; top: 22px; left: 76px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; width: 152px; padding-inline-start: 0px; padding-inline-end: 0px;}
+      [data-pseudo="9"]::before{content: ""; height: 44px; position: absolute; top: 22px; left: 76px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; width: 152px; padding-inline-start: 0px; padding-inline-end: 0px;}
+      [data-pseudo="10"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 179px; translate: -50% -50%; width: 358px;}
+      [data-pseudo="11"]::before{content: none; height: 44px; position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 100%;}
+      [data-pseudo="12"]::before{content: ""; height: 44px; position: absolute; top: 14px; left: 14px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="13"]::-webkit-search-cancel-button{appearance: none; display: none;}
+      [data-pseudo="13"]::-webkit-search-decoration{appearance: none; display: none;}
+      [data-pseudo="13"]::placeholder{color: rgb(74, 84, 76);}
+      [data-pseudo="14"]::before{content: ""; height: 44px; position: absolute; top: 21px; left: 37.5px; translate: -50% -50%; box-sizing: content-box; min-width: 44px; padding-inline-start: 1px; padding-inline-end: 1px; width: 75px;}
+      [data-pseudo="15"]::before{content: ""; height: 44px; position: absolute; top: 21px; left: 47.5px; translate: -50% -50%; box-sizing: content-box; min-width: 44px; padding-inline-start: 1px; padding-inline-end: 1px; width: 95px;}
+      [data-pseudo="16"]::before{content: ""; height: 44px; position: absolute; top: 21px; left: 54px; translate: -50% -50%; box-sizing: content-box; min-width: 44px; padding-inline-start: 1px; padding-inline-end: 1px; width: 108px;}
+      [data-pseudo="17"]::before{content: ""; height: 44px; position: absolute; top: 21px; left: 49.5px; translate: -50% -50%; box-sizing: content-box; min-width: 44px; padding-inline-start: 1px; padding-inline-end: 1px; width: 99px;}
+      [data-pseudo="18"]::before{content: ""; height: 44px; position: absolute; top: 21px; left: 45px; translate: -50% -50%; box-sizing: content-box; min-width: 44px; padding-inline-start: 1px; padding-inline-end: 1px; width: 90px;}
+      [data-pseudo="19"]::before{content: ""; height: 44px; position: absolute; top: 21px; left: 40.5px; translate: -50% -50%; box-sizing: content-box; min-width: 44px; padding-inline-start: 1px; padding-inline-end: 1px; width: 81px;}
+      [data-pseudo="20"]::before{content: ""; height: 44px; position: absolute; top: 21px; left: 40.5px; translate: -50% -50%; box-sizing: content-box; min-width: 44px; padding-inline-start: 1px; padding-inline-end: 1px; width: 81px;}
+      [data-pseudo="21"]::before{content: ""; height: 44px; position: absolute; top: 21px; left: 38px; translate: -50% -50%; box-sizing: content-box; min-width: 44px; padding-inline-start: 1px; padding-inline-end: 1px; width: 76px;}
+      [data-pseudo="22"]::before{content: ""; height: 44px; position: absolute; top: 21px; left: 57.5px; translate: -50% -50%; box-sizing: content-box; min-width: 44px; padding-inline-start: 1px; padding-inline-end: 1px; width: 115px;}
+      [data-pseudo="23"]::before{content: ""; height: 44px; position: absolute; top: 21px; left: 40px; translate: -50% -50%; box-sizing: content-box; min-width: 44px; padding-inline-start: 1px; padding-inline-end: 1px; width: 80px;}
+      [data-pseudo="24"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 179px; translate: -50% -50%; width: 358px;}
+      [data-pseudo="25"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 179px; translate: -50% -50%; width: 358px;}
+      [data-pseudo="26"]::before{content: ""; height: 44px; position: absolute; top: 19px; left: 179px; translate: -50% -50%; box-sizing: content-box; min-width: 44px; padding-inline-start: 1px; padding-inline-end: 1px; width: 358px;}
     </style>
   </head>
   <body>
@@ -446,342 +466,485 @@
       <section
         role="dialog"
         aria-label="Layers and filters"
-        style="z-index: 40; position: absolute; left: 0; right: 0; top: 76px; bottom: 0; box-sizing: border-box; padding: 0.5rem 1rem 0; background: #FFFFFF; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 23px rgb(24 33 27 / 0.16); display: flex; flex-direction: column; gap: 0.5rem">
-        <span
-          style="align-self: center; width: 2.75rem; height: 0.25rem; border-radius: 999px; background: #C9CFC5"></span>
+        style="z-index: 40; position: absolute; left: 0; right: 0; top: 76px; bottom: 0; overflow: hidden; background: #FFFFFF; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 23px rgb(24 33 27 / 0.16); display: grid; grid-template-rows: minmax(0, 1fr)">
         <div
-          style="display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #E2E5DD">
-          <div style="flex: 1; display: flex; gap: 0.25rem">
-            <button
-              type="button"
-              aria-pressed="false"
-              style="flex: 1; height: 44px; border: 0; border-radius: 8px; font-size: 0.8125rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: #4A544C">
-              Layers
-            </button>
-            <button
-              type="button"
-              aria-pressed="true"
-              style="flex: 1; height: 44px; border: 0; border-radius: 8px; font-size: 0.8125rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; background: #E6EEE4; color: #1D3E20">
-              Filters
-              <span
-                style="display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; border-radius: 999px; background: #264F29; color: #FFFFFF; font-size: 0.8125rem; line-height: 1.25rem; font-weight: 600; margin-left: 0.5rem">
-                2
-              </span>
-            </button>
-          </div>
-          <button
-            type="button"
-            aria-label="Close"
-            style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 999px; background: transparent; color: #4A544C; display: flex; align-items: center; justify-content: center">
-            <svg
-              aria-hidden="true"
-              class="_icon_1fabt_2"
-              data-icon="close"
-              data-size="m"
-              fill="none"
-              role="img"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              style="height: 20px; width: 20px; flex: 0 0 auto;">
-              <path d="M6 6l12 12M18 6L6 18"></path>
-            </svg>
-          </button>
-        </div>
-
-        <div
-          style="flex: 1; overflow: hidden; padding: 0.5rem 0 1rem; display: flex; flex-direction: column; gap: 1.5rem">
-          <div style="display: flex; flex-direction: column; gap: 0.5rem">
-            <label
-              for="pf-person"
-              style="font-size: 0.8125rem; line-height: 1.25rem; font-weight: 600">
-              Person
-            </label>
-            <select
-              id="pf-person"
-              style="height: 40px; padding: 0 0.75rem; border: 1px solid #8E978C; border-radius: 8px; background: #FFFFFF; font-size: 1rem; color: #18211B">
-              <option>Anyone</option>
-            </select>
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 0.5rem">
-            <label
-              for="pf-surname"
-              style="font-size: 0.8125rem; line-height: 1.25rem; font-weight: 600">
-              Surname
-            </label>
+          class="_content_fb9ke_38"
+          data-head="tabs"
+          style="gap: 8px; height: 768px; padding: 8px 16px 0px; flex-direction: column; display: flex;">
+          <span
+            aria-hidden="true"
+            class="_handle_fb9ke_60"
+            style="background: rgb(201, 207, 197); border-radius: 999px; height: 4px; width: 44px; align-self: center;"></span>
+          <div
+            class="_head_fb9ke_68"
+            style="align-items: center; gap: 8px; justify-content: space-between; display: flex; border-bottom: 1px solid rgb(226, 229, 221); padding-bottom: 8px;">
             <div
-              style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; min-height: 40px; padding: 0.25rem 0.5rem; border: 1px solid #8E978C; border-radius: 8px; box-sizing: border-box">
-              <span
-                style="display: inline-flex; align-items: center; gap: 0.25rem; height: 28px; padding: 0 0 0 0.75rem; border-radius: 999px; background: #E6EEE4; color: #1D3E20; font-size: 0.8125rem; line-height: 1.25rem; font-weight: 600">
-                Rossouw
-                <button
-                  type="button"
-                  aria-label="Remove Rossouw"
-                  style="width: 28px; height: 28px; border: 0; background: transparent; color: #1D3E20; border-radius: 999px">
-                  ×
-                </button>
-              </span>
-              <input
-                id="pf-surname"
-                placeholder="Add a surname"
-                style="flex: 1; flex-basis: 108px; min-height: 40px; border: 0; font-size: 1rem; outline: none" />
-            </div>
-            <span
-              class="_small_v504w_66"
-              style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
-              Matches spelling variants too (Rossouw, Rossau)
-            </span>
-          </div>
-          <fieldset
-            style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem">
-            <legend
-              style="font-size: 0.8125rem; line-height: 1.25rem; font-weight: 600; padding: 0; margin-bottom: 0.5rem">
-              Event type
-            </legend>
-            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+              aria-label="Layers and filters"
+              class="_tabs_1fq1u_1 _fill_1fq1u_23"
+              role="tablist"
+              style="gap: 4px; display: flex; flex: 1 1 0%;">
               <button
+                aria-controls="sheet-body"
+                aria-selected="false"
+                class="_tab_1fq1u_1 _ring_17j5c_3 _hitAreaFill_jlw0r_11"
+                role="tab"
+                tabindex="-1"
                 type="button"
-                aria-pressed="true"
-                style="height: 40px; padding: 0 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px; font-size: 0.8125rem; border: 1px solid #264F29; background: #E6EEE4; color: #1D3E20; font-weight: 600">
-                <span style="color: #9A3B12" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    data-own="shape"
-                    style="display: inline-block; width: 1em; height: 1em; vertical-align: middle">
-                    <path
-                      d="M17.38 21.8 13.66 16.61Q13.37 16.2 13.08 15.75Q12.8 15.3 12.51 14.77Q12.23 14.24 11.96 13.68L13.03 12.95Q13.48 13.36 13.89 13.78Q14.3 14.2 14.66 14.62Q15.02 15.04 15.3 15.45L19.02 20.63ZM6.66 21.8 5.01 20.63 8.73 15.45Q9.02 15.04 9.38 14.61Q9.73 14.19 10.14 13.77Q10.56 13.36 11 12.95L12.08 13.68Q11.8 14.24 11.52 14.77Q11.24 15.3 10.95 15.75Q10.67 16.2 10.38 16.61ZM11.26 13.1Q10.65 12.99 10.07 12.88Q9.48 12.77 8.95 12.62Q8.42 12.46 7.97 12.3L2 10.13L2.69 8.23L8.66 10.4Q9.14 10.56 9.63 10.79Q10.12 11.01 10.65 11.29Q11.18 11.57 11.69 11.9ZM12 13.8Q11.55 13.8 11.24 13.49Q10.92 13.17 10.92 12.73Q10.92 12.24 11.24 11.95Q11.55 11.65 12 11.65Q12.48 11.65 12.78 11.95Q13.08 12.24 13.08 12.73Q13.08 13.17 12.78 13.49Q12.48 13.8 12 13.8ZM11.36 11.92Q11.18 10.99 11.09 10.18Q11 9.36 11 8.6V2.2H13V8.6Q13 9.33 12.92 10.16Q12.85 10.99 12.64 11.92ZM12.74 13.1 12.31 11.9Q12.83 11.57 13.35 11.29Q13.88 11.01 14.38 10.79Q14.89 10.56 15.34 10.4L21.31 8.23L22 10.13L16.03 12.3Q15.58 12.46 15.05 12.62Q14.52 12.77 13.95 12.88Q13.38 12.99 12.74 13.1Z"></path>
-                  </svg>
-                </span>
-                Birth
+                data-pseudo="8"
+                style='border-radius: 8px; color: rgb(74, 84, 76); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; height: 44px; line-height: 20px; padding: 0px 16px; background: 0px 0px; border: 0px rgb(74, 84, 76); position: relative; flex: 1 1 0%; justify-content: center;'>
+                Layers
               </button>
-
               <button
+                aria-controls="sheet-body"
+                aria-label="Filters, 2 active"
+                aria-selected="true"
+                class="_tab_1fq1u_1 _ring_17j5c_3 _hitAreaFill_jlw0r_11"
+                role="tab"
+                tabindex="0"
                 type="button"
-                aria-pressed="true"
-                style="height: 40px; padding: 0 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px; font-size: 0.8125rem; border: 1px solid #264F29; background: #E6EEE4; color: #1D3E20; font-weight: 600">
-                <span style="color: #9A3B12" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    data-own="shape"
-                    style="display: inline-block; width: 1em; height: 1em; vertical-align: middle">
-                    <path
-                      d="M2.5 16.18V12.8Q2.5 10.49 3.77 9.15Q5.04 7.81 7.26 7.81Q8.84 7.81 9.91 8.47Q10.97 9.12 11.78 10.07Q12.59 11.02 13.31 11.99Q14.03 12.96 14.89 13.61Q15.75 14.26 16.96 14.26Q18.13 14.26 18.79 13.45Q19.44 12.64 19.44 11.2V7.82H21.5V11.2Q21.5 13.56 20.3 14.87Q19.09 16.19 16.96 16.19Q15.33 16.19 14.23 15.53Q13.12 14.88 12.31 13.91Q11.5 12.94 10.78 11.99Q10.05 11.04 9.24 10.39Q8.43 9.74 7.26 9.74Q6 9.74 5.28 10.55Q4.56 11.36 4.56 12.8V16.18Z"></path>
-                  </svg>
+                data-pseudo="9"
+                style='border-radius: 8px; color: rgb(29, 62, 32); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; height: 44px; line-height: 20px; padding: 0px 16px; background: rgb(230, 238, 228); border: 0px rgb(29, 62, 32); position: relative; flex: 1 1 0%; justify-content: center; align-items: center; gap: 8px; display: flex;'>
+                Filters
+                <span
+                  aria-hidden="true"
+                  class="_count_1fq1u_80"
+                  style='background: rgb(38, 79, 41); border-radius: 999px; box-sizing: border-box; color: rgb(255, 255, 255); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px; min-width: 20px; padding: 0px 8px; text-align: center;'>
+                  2
                 </span>
-                Baptism
-              </button>
-
-              <button
-                type="button"
-                aria-pressed="true"
-                style="height: 40px; padding: 0 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px; font-size: 0.8125rem; border: 1px solid #264F29; background: #E6EEE4; color: #1D3E20; font-weight: 600">
-                <span style="color: #9A3B12" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    data-own="shape"
-                    style="display: inline-block; width: 1em; height: 1em; vertical-align: middle">
-                    <path d="M6 18V6H18V18Z"></path>
-                  </svg>
-                </span>
-                Residence
-              </button>
-
-              <button
-                type="button"
-                aria-pressed="true"
-                style="height: 40px; padding: 0 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px; font-size: 0.8125rem; border: 1px solid #264F29; background: #E6EEE4; color: #1D3E20; font-weight: 600">
-                <span style="color: #9A3B12" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    data-own="shape"
-                    style="display: inline-block; width: 1em; height: 1em; vertical-align: middle">
-                    <path
-                      d="M6.84 18.64Q4.63 18.64 3.31 17.24Q2 15.84 2 13.44V10.56Q2 8.16 3.38 6.76Q4.76 5.36 7.07 5.36Q9.03 5.36 10.27 6.44Q11.5 7.53 12.16 9.38H12.27Q12.51 8.49 13.12 7.57Q13.73 6.65 14.75 6Q15.77 5.36 17.16 5.36Q19.37 5.36 20.69 6.76Q22 8.16 22 10.56V13.44Q22 15.84 20.63 17.24Q19.26 18.64 16.93 18.64Q14.97 18.64 13.78 17.56Q12.6 16.47 11.95 14.62H11.83Q11.59 15.47 10.94 16.41Q10.29 17.35 9.28 18Q8.26 18.64 6.84 18.64ZM7.19 16.75Q8.12 16.75 8.82 16.37Q9.52 15.99 10.01 15.37Q10.5 14.76 10.81 14.06Q11.13 13.36 11.25 12.7L10.08 9.67Q9.07 7.25 7.19 7.25Q5.85 7.25 5.01 8.15Q4.18 9.06 4.18 10.56V13.44Q4.18 14.94 5.01 15.85Q5.85 16.75 7.19 16.75ZM16.81 16.75Q18.17 16.75 19 15.85Q19.82 14.94 19.82 13.44V10.56Q19.82 9.06 19 8.15Q18.17 7.25 16.81 7.25Q15.9 7.25 15.19 7.63Q14.48 8.01 13.99 8.63Q13.5 9.24 13.19 9.94Q12.87 10.64 12.75 11.3L13.92 14.33Q14.41 15.52 15.14 16.13Q15.88 16.75 16.81 16.75Z"></path>
-                  </svg>
-                </span>
-                Marriage
-              </button>
-
-              <button
-                type="button"
-                aria-pressed="true"
-                style="height: 40px; padding: 0 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px; font-size: 0.8125rem; border: 1px solid #264F29; background: #E6EEE4; color: #1D3E20; font-weight: 600">
-                <span style="color: #9A3B12" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    data-own="shape"
-                    style="display: inline-block; width: 1em; height: 1em; vertical-align: middle">
-                    <path
-                      d="M4.05 21.86 17.69 2.14H19.95L6.31 21.86ZM15.98 22Q14.21 22 13.17 21.01Q12.13 20.03 12.13 18.35V16.59Q12.11 14.92 13.16 13.93Q14.21 12.95 15.98 12.95Q17.76 12.95 18.8 13.93Q19.84 14.92 19.84 16.59V18.35Q19.84 20.03 18.8 21.01Q17.76 22 15.98 22ZM15.99 20Q16.73 20 17.17 19.56Q17.61 19.12 17.61 18.35V16.59Q17.61 15.82 17.17 15.37Q16.73 14.92 15.96 14.92Q15.24 14.92 14.8 15.37Q14.36 15.82 14.35 16.59V18.35Q14.33 19.12 14.78 19.56Q15.22 20 15.99 20ZM7.99 11.05Q6.21 11.05 5.17 10.07Q4.13 9.08 4.16 7.41V5.65Q4.13 3.97 5.18 2.99Q6.22 2 7.99 2Q9.77 2 10.81 2.99Q11.85 3.97 11.87 5.65V7.41Q11.87 9.08 10.83 10.07Q9.79 11.05 7.99 11.05ZM8.01 9.08Q8.76 9.08 9.2 8.63Q9.64 8.18 9.65 7.41V5.65Q9.65 4.87 9.21 4.42Q8.77 3.97 8.02 3.97Q7.28 3.97 6.84 4.42Q6.4 4.87 6.39 5.65V7.41Q6.39 8.18 6.82 8.63Q7.26 9.08 8.01 9.08Z"></path>
-                  </svg>
-                </span>
-                Divorce
-              </button>
-
-              <button
-                type="button"
-                aria-pressed="true"
-                style="height: 40px; padding: 0 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px; font-size: 0.8125rem; border: 1px solid #264F29; background: #E6EEE4; color: #1D3E20; font-weight: 600">
-                <span style="color: #9A3B12" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    data-own="shape"
-                    style="display: inline-block; width: 1em; height: 1em; vertical-align: middle">
-                    <path
-                      d="M11.01 22V8.64H7.31V6.87H11.01V2H12.99V6.87H16.69V8.64H12.99V22Z"></path>
-                  </svg>
-                </span>
-                Death
-              </button>
-
-              <button
-                type="button"
-                aria-pressed="true"
-                style="height: 40px; padding: 0 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px; font-size: 0.8125rem; border: 1px solid #264F29; background: #E6EEE4; color: #1D3E20; font-weight: 600">
-                <span style="color: #9A3B12" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    data-own="shape"
-                    style="display: inline-block; width: 1em; height: 1em; vertical-align: middle">
-                    <path
-                      d="M9 2 L15 2 L18 7.40 L15.36 22 L8.64 22 L6 7.40 Z"></path>
-                  </svg>
-                </span>
-                Burial
-              </button>
-
-              <button
-                type="button"
-                aria-pressed="true"
-                style="height: 40px; padding: 0 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px; font-size: 0.8125rem; border: 1px solid #264F29; background: #E6EEE4; color: #1D3E20; font-weight: 600">
-                <span style="color: #9A3B12" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    data-own="shape"
-                    style="display: inline-block; width: 1em; height: 1em; vertical-align: middle">
-                    <path d="M5 5H19V19H5ZM7 7V17H17V7Z"></path>
-                  </svg>
-                </span>
-                Land
-              </button>
-
-              <button
-                type="button"
-                aria-pressed="true"
-                style="height: 40px; padding: 0 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px; font-size: 0.8125rem; border: 1px solid #264F29; background: #E6EEE4; color: #1D3E20; font-weight: 600">
-                <span style="color: #9A3B12" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    data-own="shape"
-                    style="display: inline-block; width: 1em; height: 1em; vertical-align: middle">
-                    <path d="M4 20.37 12 4.63 20 20.37Z"></path>
-                  </svg>
-                </span>
-                Occupation
-              </button>
-
-              <button
-                type="button"
-                aria-pressed="true"
-                style="height: 40px; padding: 0 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px; font-size: 0.8125rem; border: 1px solid #264F29; background: #E6EEE4; color: #1D3E20; font-weight: 600">
-                <span style="color: #9A3B12" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    data-own="shape"
-                    style="display: inline-block; width: 1em; height: 1em; vertical-align: middle">
-                    <path
-                      d="M12 19Q8.97 19 6.98 17.02Q5 15.03 5 12Q5 8.91 6.98 6.95Q8.97 5 12 5Q15.09 5 17.05 6.95Q19 8.91 19 12Q19 15.03 17.05 17.02Q15.09 19 12 19Z"></path>
-                  </svg>
-                </span>
-                Other
               </button>
             </div>
-          </fieldset>
-          <div style="display: flex; flex-direction: column; gap: 0.5rem">
-            <label
-              for="pf-branch"
-              style="font-size: 0.8125rem; line-height: 1.25rem; font-weight: 600">
-              Branch
-            </label>
-            <select
-              id="pf-branch"
-              style="height: 40px; padding: 0 0.75rem; border: 1px solid #8E978C; border-radius: 8px; background: #FFFFFF; font-size: 1rem; color: #18211B">
-              <option>Everyone</option>
-              <option>Ancestors of…</option>
-              <option selected="">Descendants of…</option>
-            </select>
+            <button
+              aria-label="Close"
+              class="_close_1xm57_3 _ring_17j5c_3"
+              type="button"
+              style="border-radius: 999px; box-sizing: border-box; color: rgb(74, 84, 76); cursor: pointer; height: 44px; width: 44px; background: 0px 0px; border: 0px rgb(74, 84, 76); flex: 0 0 auto; justify-content: center; align-items: center; padding: 0px; display: flex; margin-right: 0px;">
+              <svg
+                aria-hidden="true"
+                class="_icon_1fabt_2"
+                data-icon="close"
+                data-size="m"
+                fill="none"
+                role="img"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                style="height: 20px; width: 20px; flex: 0 0 auto;">
+                <path d="M6 6l12 12M18 6L6 18"></path>
+              </svg>
+            </button>
           </div>
           <div
-            class="_field_1yj3d_1"
-            style="gap: 8px; flex-direction: column; display: flex;">
-            <label
-              class="_label_v504w_57"
-              for=":r2:"
-              style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
-              Descendants of
-            </label>
-            <label
-              class="_box_1yj3d_8 _hitAreaBox_jlw0r_12"
-              data-testid="field-box"
-              data-pseudo="8"
-              style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate;">
-              <select
-                class="_select_1yj3d_128"
-                id=":r2:"
-                style='appearance: none; color: rgb(24, 33, 27); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; margin-block: -1px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px;'>
-                <option value="">Choose a person</option>
-                <option value="pieter" selected="">
-                  Rossouw, Pieter (1850–1901)
-                </option>
-              </select>
-              <span
-                class="_chevron_1yj3d_231"
-                style="color: rgb(74, 84, 76); pointer-events: none;">
-                <svg
-                  aria-hidden="true"
-                  class="_icon_1fabt_2"
-                  data-icon="chevronDown"
-                  data-size="m"
-                  fill="none"
-                  role="img"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  viewBox="0 0 24 24"
-                  style="height: 20px; width: 20px; flex: 0 0 auto;">
-                  <path d="M6 9l6 6 6-6"></path>
-                </svg>
-              </span>
-            </label>
+            class="_body_fb9ke_47 _ring_17j5c_3"
+            id="sheet-body"
+            role="tabpanel"
+            tabindex="0"
+            style="min-height: 0px; padding-bottom: 16px; flex: 1 1 0%; overflow-y: auto;">
+            <div
+              style="display: flex; flex-direction: column; gap: 1.5rem; padding-top: 0.25rem;">
+              <div style="display: contents;">
+                <div
+                  class="_fields_12xso_1"
+                  style="gap: 24px; flex-direction: column; display: flex;">
+                  <div
+                    class="_field_1yj3d_1"
+                    style="gap: 8px; flex-direction: column; display: flex;">
+                    <label
+                      class="_label_v504w_57"
+                      for=":r2:"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      Person
+                    </label>
+                    <label
+                      class="_box_1yj3d_8 _hitAreaBox_jlw0r_12"
+                      data-testid="field-box"
+                      data-pseudo="10"
+                      style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate;">
+                      <select
+                        class="_select_1yj3d_128"
+                        id=":r2:"
+                        style='appearance: none; color: rgb(24, 33, 27); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; margin-block: -1px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px;'>
+                        <option value="" selected="">Anyone</option>
+                      </select>
+                      <span
+                        class="_chevron_1yj3d_231"
+                        style="color: rgb(74, 84, 76); pointer-events: none;">
+                        <svg
+                          aria-hidden="true"
+                          class="_icon_1fabt_2"
+                          data-icon="chevronDown"
+                          data-size="m"
+                          fill="none"
+                          role="img"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                          style="height: 20px; width: 20px; flex: 0 0 auto;">
+                          <path d="M6 9l6 6 6-6"></path>
+                        </svg>
+                      </span>
+                    </label>
+                  </div>
+                  <div
+                    class="_field_1yj3d_1"
+                    style="gap: 8px; flex-direction: column; display: flex;">
+                    <label
+                      class="_label_v504w_57"
+                      for=":r3:"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      Surname
+                    </label>
+                    <span
+                      class="_box_1yj3d_8 _hitAreaBox_jlw0r_12 _tokens_1yj3d_122"
+                      role="group"
+                      data-pseudo="11"
+                      style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 44px; padding: 0px 12px; align-items: center; display: flex; position: relative; gap: 8px; min-height: 40px; flex-wrap: wrap; padding-block: 0px;">
+                      <span
+                        class="_removable_1woqx_82"
+                        style='background: rgb(230, 238, 228); border-radius: 999px; box-sizing: border-box; color: rgb(29, 62, 32); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; align-items: center; gap: 4px; height: 28px; line-height: 20px; padding: 0px 0px 0px 12px; display: flex;'>
+                        Rossouw
+                        <button
+                          aria-label="Remove Rossouw"
+                          class="_remove_1woqx_103 _ring_17j5c_3 _hitArea_jlw0r_9"
+                          type="button"
+                          data-pseudo="12"
+                          style="border-radius: 999px; color: rgb(29, 62, 32); cursor: pointer; height: 28px; width: 28px; background: 0px 0px; border: 0px rgb(29, 62, 32); justify-content: center; align-items: center; padding: 0px; display: flex; position: relative;">
+                          <svg
+                            aria-hidden="true"
+                            class="_icon_1fabt_2"
+                            data-icon="close"
+                            data-size="s"
+                            fill="none"
+                            role="img"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                            style="height: 16px; width: 16px; flex: 0 0 auto;">
+                            <path d="M6 6l12 12M18 6L6 18"></path>
+                          </svg>
+                        </button>
+                      </span>
+                      <input
+                        aria-describedby=":r3:-helper"
+                        class="_input_1yj3d_93"
+                        id=":r3:"
+                        placeholder="Add a surname"
+                        type="text"
+                        data-pseudo="13"
+                        style='margin-block: -1px; color: rgb(24, 33, 27); font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; line-height: 24px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 108px; align-self: stretch; min-width: 0px; padding: 0px; min-height: 44px;' />
+                    </span>
+                    <span
+                      class="_panelHelper_1yj3d_255"
+                      id=":r3:-helper"
+                      style="color: rgb(74, 84, 76); font-size: 13px; line-height: 20px;">
+                      Matches spelling variants too (Rossouw, Rossau)
+                    </span>
+                  </div>
+                  <fieldset
+                    class="_group_qfq23_1"
+                    style="border: 0px rgb(24, 33, 27); min-width: 0px; margin: 0px; padding: 0px;">
+                    <legend
+                      class="_legend_qfq23_8"
+                      style='color: rgb(24, 33, 27); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px; margin-bottom: 8px; padding: 0px;'>
+                      Event type
+                    </legend>
+                    <div
+                      class="_chips_qfq23_18"
+                      style="gap: 8px; flex-wrap: wrap; display: flex;">
+                      <button
+                        aria-pressed="true"
+                        class="_chip_1woqx_3 _ring_17j5c_3 _hitAreaBordered_jlw0r_10"
+                        type="button"
+                        data-pseudo="14"
+                        style='background: rgb(230, 238, 228); border: 1px solid rgb(38, 79, 41); border-radius: 999px; box-sizing: border-box; color: rgb(29, 62, 32); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; align-items: center; gap: 8px; height: 44px; line-height: 20px; padding: 0px 12px; display: flex; position: relative;'>
+                        <svg
+                          aria-hidden="true"
+                          class="_glyph_gkn2y_1"
+                          data-event="birth"
+                          fill="currentColor"
+                          role="img"
+                          viewBox="0 0 24 24"
+                          style="color: rgb(154, 59, 18); height: 13px; vertical-align: middle; width: 13px; flex: 0 0 auto; display: block;">
+                          <path
+                            d="M17.38 21.8 13.66 16.61Q13.37 16.2 13.08 15.75Q12.8 15.3 12.51 14.77Q12.23 14.24 11.96 13.68L13.03 12.95Q13.48 13.36 13.89 13.78Q14.3 14.2 14.66 14.62Q15.02 15.04 15.3 15.45L19.02 20.63ZM6.66 21.8 5.01 20.63 8.73 15.45Q9.02 15.04 9.38 14.61Q9.73 14.19 10.14 13.77Q10.56 13.36 11 12.95L12.08 13.68Q11.8 14.24 11.52 14.77Q11.24 15.3 10.95 15.75Q10.67 16.2 10.38 16.61ZM11.26 13.1Q10.65 12.99 10.07 12.88Q9.48 12.77 8.95 12.62Q8.42 12.46 7.97 12.3L2 10.13L2.69 8.23L8.66 10.4Q9.14 10.56 9.63 10.79Q10.12 11.01 10.65 11.29Q11.18 11.57 11.69 11.9ZM12 13.8Q11.55 13.8 11.24 13.49Q10.92 13.17 10.92 12.73Q10.92 12.24 11.24 11.95Q11.55 11.65 12 11.65Q12.48 11.65 12.78 11.95Q13.08 12.24 13.08 12.73Q13.08 13.17 12.78 13.49Q12.48 13.8 12 13.8ZM11.36 11.92Q11.18 10.99 11.09 10.18Q11 9.36 11 8.6V2.2H13V8.6Q13 9.33 12.92 10.16Q12.85 10.99 12.64 11.92ZM12.74 13.1 12.31 11.9Q12.83 11.57 13.35 11.29Q13.88 11.01 14.38 10.79Q14.89 10.56 15.34 10.4L21.31 8.23L22 10.13L16.03 12.3Q15.58 12.46 15.05 12.62Q14.52 12.77 13.95 12.88Q13.38 12.99 12.74 13.1Z"></path>
+                        </svg>
+                        Birth
+                      </button>
+                      <button
+                        aria-pressed="true"
+                        class="_chip_1woqx_3 _ring_17j5c_3 _hitAreaBordered_jlw0r_10"
+                        type="button"
+                        data-pseudo="15"
+                        style='background: rgb(230, 238, 228); border: 1px solid rgb(38, 79, 41); border-radius: 999px; box-sizing: border-box; color: rgb(29, 62, 32); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; align-items: center; gap: 8px; height: 44px; line-height: 20px; padding: 0px 12px; display: flex; position: relative;'>
+                        <svg
+                          aria-hidden="true"
+                          class="_glyph_gkn2y_1"
+                          data-event="baptism"
+                          fill="currentColor"
+                          role="img"
+                          viewBox="0 0 24 24"
+                          style="color: rgb(154, 59, 18); height: 13px; vertical-align: middle; width: 13px; flex: 0 0 auto; display: block;">
+                          <path
+                            d="M2.5 16.18V12.8Q2.5 10.49 3.77 9.15Q5.04 7.81 7.26 7.81Q8.84 7.81 9.91 8.47Q10.97 9.12 11.78 10.07Q12.59 11.02 13.31 11.99Q14.03 12.96 14.89 13.61Q15.75 14.26 16.96 14.26Q18.13 14.26 18.79 13.45Q19.44 12.64 19.44 11.2V7.82H21.5V11.2Q21.5 13.56 20.3 14.87Q19.09 16.19 16.96 16.19Q15.33 16.19 14.23 15.53Q13.12 14.88 12.31 13.91Q11.5 12.94 10.78 11.99Q10.05 11.04 9.24 10.39Q8.43 9.74 7.26 9.74Q6 9.74 5.28 10.55Q4.56 11.36 4.56 12.8V16.18Z"></path>
+                        </svg>
+                        Baptism
+                      </button>
+                      <button
+                        aria-pressed="true"
+                        class="_chip_1woqx_3 _ring_17j5c_3 _hitAreaBordered_jlw0r_10"
+                        type="button"
+                        data-pseudo="16"
+                        style='background: rgb(230, 238, 228); border: 1px solid rgb(38, 79, 41); border-radius: 999px; box-sizing: border-box; color: rgb(29, 62, 32); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; align-items: center; gap: 8px; height: 44px; line-height: 20px; padding: 0px 12px; display: flex; position: relative;'>
+                        <svg
+                          aria-hidden="true"
+                          class="_glyph_gkn2y_1"
+                          data-event="residence"
+                          fill="currentColor"
+                          role="img"
+                          viewBox="0 0 24 24"
+                          style="color: rgb(154, 59, 18); height: 13px; vertical-align: middle; width: 13px; flex: 0 0 auto; display: block;">
+                          <path d="M6 18V6H18V18Z"></path>
+                        </svg>
+                        Residence
+                      </button>
+                      <button
+                        aria-pressed="true"
+                        class="_chip_1woqx_3 _ring_17j5c_3 _hitAreaBordered_jlw0r_10"
+                        type="button"
+                        data-pseudo="17"
+                        style='background: rgb(230, 238, 228); border: 1px solid rgb(38, 79, 41); border-radius: 999px; box-sizing: border-box; color: rgb(29, 62, 32); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; align-items: center; gap: 8px; height: 44px; line-height: 20px; padding: 0px 12px; display: flex; position: relative;'>
+                        <svg
+                          aria-hidden="true"
+                          class="_glyph_gkn2y_1"
+                          data-event="marriage"
+                          fill="currentColor"
+                          role="img"
+                          viewBox="0 0 24 24"
+                          style="color: rgb(154, 59, 18); height: 13px; vertical-align: middle; width: 13px; flex: 0 0 auto; display: block;">
+                          <path
+                            d="M6.84 18.64Q4.63 18.64 3.31 17.24Q2 15.84 2 13.44V10.56Q2 8.16 3.38 6.76Q4.76 5.36 7.07 5.36Q9.03 5.36 10.27 6.44Q11.5 7.53 12.16 9.38H12.27Q12.51 8.49 13.12 7.57Q13.73 6.65 14.75 6Q15.77 5.36 17.16 5.36Q19.37 5.36 20.69 6.76Q22 8.16 22 10.56V13.44Q22 15.84 20.63 17.24Q19.26 18.64 16.93 18.64Q14.97 18.64 13.78 17.56Q12.6 16.47 11.95 14.62H11.83Q11.59 15.47 10.94 16.41Q10.29 17.35 9.28 18Q8.26 18.64 6.84 18.64ZM7.19 16.75Q8.12 16.75 8.82 16.37Q9.52 15.99 10.01 15.37Q10.5 14.76 10.81 14.06Q11.13 13.36 11.25 12.7L10.08 9.67Q9.07 7.25 7.19 7.25Q5.85 7.25 5.01 8.15Q4.18 9.06 4.18 10.56V13.44Q4.18 14.94 5.01 15.85Q5.85 16.75 7.19 16.75ZM16.81 16.75Q18.17 16.75 19 15.85Q19.82 14.94 19.82 13.44V10.56Q19.82 9.06 19 8.15Q18.17 7.25 16.81 7.25Q15.9 7.25 15.19 7.63Q14.48 8.01 13.99 8.63Q13.5 9.24 13.19 9.94Q12.87 10.64 12.75 11.3L13.92 14.33Q14.41 15.52 15.14 16.13Q15.88 16.75 16.81 16.75Z"></path>
+                        </svg>
+                        Marriage
+                      </button>
+                      <button
+                        aria-pressed="true"
+                        class="_chip_1woqx_3 _ring_17j5c_3 _hitAreaBordered_jlw0r_10"
+                        type="button"
+                        data-pseudo="18"
+                        style='background: rgb(230, 238, 228); border: 1px solid rgb(38, 79, 41); border-radius: 999px; box-sizing: border-box; color: rgb(29, 62, 32); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; align-items: center; gap: 8px; height: 44px; line-height: 20px; padding: 0px 12px; display: flex; position: relative;'>
+                        <svg
+                          aria-hidden="true"
+                          class="_glyph_gkn2y_1"
+                          data-event="divorce"
+                          fill="currentColor"
+                          role="img"
+                          viewBox="0 0 24 24"
+                          style="color: rgb(154, 59, 18); height: 13px; vertical-align: middle; width: 13px; flex: 0 0 auto; display: block;">
+                          <path
+                            d="M4.05 21.86 17.69 2.14H19.95L6.31 21.86ZM15.98 22Q14.21 22 13.17 21.01Q12.13 20.03 12.13 18.35V16.59Q12.11 14.92 13.16 13.93Q14.21 12.95 15.98 12.95Q17.76 12.95 18.8 13.93Q19.84 14.92 19.84 16.59V18.35Q19.84 20.03 18.8 21.01Q17.76 22 15.98 22ZM15.99 20Q16.73 20 17.17 19.56Q17.61 19.12 17.61 18.35V16.59Q17.61 15.82 17.17 15.37Q16.73 14.92 15.96 14.92Q15.24 14.92 14.8 15.37Q14.36 15.82 14.35 16.59V18.35Q14.33 19.12 14.78 19.56Q15.22 20 15.99 20ZM7.99 11.05Q6.21 11.05 5.17 10.07Q4.13 9.08 4.16 7.41V5.65Q4.13 3.97 5.18 2.99Q6.22 2 7.99 2Q9.77 2 10.81 2.99Q11.85 3.97 11.87 5.65V7.41Q11.87 9.08 10.83 10.07Q9.79 11.05 7.99 11.05ZM8.01 9.08Q8.76 9.08 9.2 8.63Q9.64 8.18 9.65 7.41V5.65Q9.65 4.87 9.21 4.42Q8.77 3.97 8.02 3.97Q7.28 3.97 6.84 4.42Q6.4 4.87 6.39 5.65V7.41Q6.39 8.18 6.82 8.63Q7.26 9.08 8.01 9.08Z"></path>
+                        </svg>
+                        Divorce
+                      </button>
+                      <button
+                        aria-pressed="true"
+                        class="_chip_1woqx_3 _ring_17j5c_3 _hitAreaBordered_jlw0r_10"
+                        type="button"
+                        data-pseudo="19"
+                        style='background: rgb(230, 238, 228); border: 1px solid rgb(38, 79, 41); border-radius: 999px; box-sizing: border-box; color: rgb(29, 62, 32); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; align-items: center; gap: 8px; height: 44px; line-height: 20px; padding: 0px 12px; display: flex; position: relative;'>
+                        <svg
+                          aria-hidden="true"
+                          class="_glyph_gkn2y_1"
+                          data-event="death"
+                          fill="currentColor"
+                          role="img"
+                          viewBox="0 0 24 24"
+                          style="color: rgb(154, 59, 18); height: 13px; vertical-align: middle; width: 13px; flex: 0 0 auto; display: block;">
+                          <path
+                            d="M11.01 22V8.64H7.31V6.87H11.01V2H12.99V6.87H16.69V8.64H12.99V22Z"></path>
+                        </svg>
+                        Death
+                      </button>
+                      <button
+                        aria-pressed="true"
+                        class="_chip_1woqx_3 _ring_17j5c_3 _hitAreaBordered_jlw0r_10"
+                        type="button"
+                        data-pseudo="20"
+                        style='background: rgb(230, 238, 228); border: 1px solid rgb(38, 79, 41); border-radius: 999px; box-sizing: border-box; color: rgb(29, 62, 32); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; align-items: center; gap: 8px; height: 44px; line-height: 20px; padding: 0px 12px; display: flex; position: relative;'>
+                        <svg
+                          aria-hidden="true"
+                          class="_glyph_gkn2y_1"
+                          data-event="burial"
+                          fill="currentColor"
+                          role="img"
+                          viewBox="0 0 24 24"
+                          style="color: rgb(154, 59, 18); height: 13px; vertical-align: middle; width: 13px; flex: 0 0 auto; display: block;">
+                          <path
+                            d="M9 2 L15 2 L18 7.40 L15.36 22 L8.64 22 L6 7.40 Z"></path>
+                        </svg>
+                        Burial
+                      </button>
+                      <button
+                        aria-pressed="true"
+                        class="_chip_1woqx_3 _ring_17j5c_3 _hitAreaBordered_jlw0r_10"
+                        type="button"
+                        data-pseudo="21"
+                        style='background: rgb(230, 238, 228); border: 1px solid rgb(38, 79, 41); border-radius: 999px; box-sizing: border-box; color: rgb(29, 62, 32); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; align-items: center; gap: 8px; height: 44px; line-height: 20px; padding: 0px 12px; display: flex; position: relative;'>
+                        <svg
+                          aria-hidden="true"
+                          class="_glyph_gkn2y_1"
+                          data-event="land"
+                          fill="currentColor"
+                          role="img"
+                          viewBox="0 0 24 24"
+                          style="color: rgb(154, 59, 18); height: 13px; vertical-align: middle; width: 13px; flex: 0 0 auto; display: block;">
+                          <path d="M5 5H19V19H5ZM7 7V17H17V7Z"></path>
+                        </svg>
+                        Land
+                      </button>
+                      <button
+                        aria-pressed="true"
+                        class="_chip_1woqx_3 _ring_17j5c_3 _hitAreaBordered_jlw0r_10"
+                        type="button"
+                        data-pseudo="22"
+                        style='background: rgb(230, 238, 228); border: 1px solid rgb(38, 79, 41); border-radius: 999px; box-sizing: border-box; color: rgb(29, 62, 32); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; align-items: center; gap: 8px; height: 44px; line-height: 20px; padding: 0px 12px; display: flex; position: relative;'>
+                        <svg
+                          aria-hidden="true"
+                          class="_glyph_gkn2y_1"
+                          data-event="occupation"
+                          fill="currentColor"
+                          role="img"
+                          viewBox="0 0 24 24"
+                          style="color: rgb(154, 59, 18); height: 13px; vertical-align: middle; width: 13px; flex: 0 0 auto; display: block;">
+                          <path d="M4 20.37 12 4.63 20 20.37Z"></path>
+                        </svg>
+                        Occupation
+                      </button>
+                      <button
+                        aria-pressed="true"
+                        class="_chip_1woqx_3 _ring_17j5c_3 _hitAreaBordered_jlw0r_10"
+                        type="button"
+                        data-pseudo="23"
+                        style='background: rgb(230, 238, 228); border: 1px solid rgb(38, 79, 41); border-radius: 999px; box-sizing: border-box; color: rgb(29, 62, 32); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; align-items: center; gap: 8px; height: 44px; line-height: 20px; padding: 0px 12px; display: flex; position: relative;'>
+                        <svg
+                          aria-hidden="true"
+                          class="_glyph_gkn2y_1"
+                          data-event="other"
+                          fill="currentColor"
+                          role="img"
+                          viewBox="0 0 24 24"
+                          style="color: rgb(154, 59, 18); height: 13px; vertical-align: middle; width: 13px; flex: 0 0 auto; display: block;">
+                          <path
+                            d="M12 19Q8.97 19 6.98 17.02Q5 15.03 5 12Q5 8.91 6.98 6.95Q8.97 5 12 5Q15.09 5 17.05 6.95Q19 8.91 19 12Q19 15.03 17.05 17.02Q15.09 19 12 19Z"></path>
+                        </svg>
+                        Other
+                      </button>
+                    </div>
+                  </fieldset>
+                  <div
+                    class="_field_1yj3d_1"
+                    style="gap: 8px; flex-direction: column; display: flex;">
+                    <label
+                      class="_label_v504w_57"
+                      for=":r4:"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      Branch
+                    </label>
+                    <label
+                      class="_box_1yj3d_8 _hitAreaBox_jlw0r_12"
+                      data-testid="field-box"
+                      data-pseudo="24"
+                      style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate;">
+                      <select
+                        class="_select_1yj3d_128"
+                        id=":r4:"
+                        style='appearance: none; color: rgb(24, 33, 27); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; margin-block: -1px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px;'>
+                        <option value="">Everyone</option>
+                        <option value="ancestors">Ancestors of…</option>
+                        <option value="descendants" selected="">
+                          Descendants of…
+                        </option>
+                      </select>
+                      <span
+                        class="_chevron_1yj3d_231"
+                        style="color: rgb(74, 84, 76); pointer-events: none;">
+                        <svg
+                          aria-hidden="true"
+                          class="_icon_1fabt_2"
+                          data-icon="chevronDown"
+                          data-size="m"
+                          fill="none"
+                          role="img"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                          style="height: 20px; width: 20px; flex: 0 0 auto;">
+                          <path d="M6 9l6 6 6-6"></path>
+                        </svg>
+                      </span>
+                    </label>
+                  </div>
+                  <div
+                    class="_field_1yj3d_1"
+                    style="gap: 8px; flex-direction: column; display: flex;">
+                    <label
+                      class="_label_v504w_57"
+                      for=":r5:"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                      Descendants of
+                    </label>
+                    <label
+                      class="_box_1yj3d_8 _hitAreaBox_jlw0r_12"
+                      data-testid="field-box"
+                      data-pseudo="25"
+                      style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate;">
+                      <select
+                        class="_select_1yj3d_128"
+                        id=":r5:"
+                        style='appearance: none; color: rgb(24, 33, 27); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; margin-block: -1px; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; align-self: stretch; min-width: 0px; padding: 0px;'>
+                        <option value="">Choose a person</option>
+                        <option value="pieter" selected="">
+                          Rossouw, Pieter (1850–1901)
+                        </option>
+                      </select>
+                      <span
+                        class="_chevron_1yj3d_231"
+                        style="color: rgb(74, 84, 76); pointer-events: none;">
+                        <svg
+                          aria-hidden="true"
+                          class="_icon_1fabt_2"
+                          data-icon="chevronDown"
+                          data-size="m"
+                          fill="none"
+                          role="img"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                          style="height: 20px; width: 20px; flex: 0 0 auto;">
+                          <path d="M6 9l6 6 6-6"></path>
+                        </svg>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <button
+                class="_btn_1pahb_1 _ring_17j5c_3 _hitAreaBordered_jlw0r_10 _btnSecondary_1pahb_99"
+                type="button"
+                data-pseudo="26"
+                style='border-radius: 8px; box-sizing: border-box; cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; align-items: center; gap: 8px; height: 40px; line-height: 24px; padding: 0px 16px; white-space: nowrap; justify-content: center; text-decoration: rgb(24, 33, 27); display: flex; position: relative; background: rgb(255, 255, 255); border: 1px solid rgb(201, 207, 197); color: rgb(24, 33, 27);'>
+                Clear filters
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            style="align-self: flex-start; height: 40px; padding: 0 1rem; border: 1px solid #C9CFC5; border-radius: 8px; background: #FFFFFF; color: #18211B; font-size: 0.8125rem; line-height: 1.25rem; font-weight: 600">
-            Clear filters
-          </button>
         </div>
       </section>
     </div>

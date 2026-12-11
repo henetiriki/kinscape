@@ -529,6 +529,25 @@ test.describe('the Person field list and the Add a pin button', () => {
   });
 });
 
+// EXP-04: the results list of the search, from its cards.
+test.describe('the results list of the search bar', () => {
+  test('hangs 4px under the form, on its left edge, 512px wide in the bar and as wide as the pill in the pill', async ({
+    page,
+  }) => {
+    await open(page, 'SearchBar');
+
+    for (const form of ['bar', 'pill'] as const) {
+      const figure = state(page, `SearchBar · ${form} with results`);
+      const box = (await figure.getByRole('search').boundingBox())!;
+      const list = (await figure.getByRole('listbox').boundingBox())!;
+
+      expect(list.x, form).toBeCloseTo(box.x, 0);
+      expect(list.y - (box.y + box.height), form).toBeCloseTo(4, 0);
+      expect(list.width, form).toBeCloseTo(form === 'bar' ? 512 : box.width, 0);
+    }
+  });
+});
+
 test.describe('the row cards at their width', () => {
   for (const name of ['PersonRow', 'RelationshipRow', 'PickerRow']) {
     const card = CARDS.find(item => item.name === name)!;

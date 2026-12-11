@@ -23,6 +23,8 @@ import {
   LAYER_GROUPS,
   LONG_NOTES,
   MAP_DATE,
+  NO_RESULTS,
+  OTHER_NAME_RESULTS,
   panelTabs,
   personRows,
   PICK_PEOPLE,
@@ -32,6 +34,7 @@ import {
   PINS_GROUP,
   PLACED_X,
   PLACED_Y,
+  ROSS_RESULTS,
   SURNAME_HELPER,
   TODAY,
   TWELVE_PINS,
@@ -900,8 +903,8 @@ export const CARDS: Card[] = [
   {
     design: [],
     group: 'Map',
-    handlers: [],
-    height: 360,
+    handlers: ['onPick'],
+    height: 1360,
     name: 'SearchBar',
     pad: 0,
     states: [
@@ -910,12 +913,31 @@ export const CARDS: Card[] = [
         defaultValue: 'Kimberley',
         form: 'bar',
       }),
+      one('SearchBar · bar with results', {
+        defaultOpen: true,
+        defaultValue: 'Ross',
+        empty: NO_RESULTS,
+        form: 'bar',
+        results: ROSS_RESULTS,
+      }),
       one('SearchBar · pill', { form: 'pill' }, undefined, {
         account: AVATAR,
       }),
       one(
         'SearchBar · pill with text',
         { defaultValue: 'Kimberley', form: 'pill' },
+        undefined,
+        { account: AVATAR }
+      ),
+      one(
+        'SearchBar · pill with results',
+        {
+          defaultOpen: true,
+          defaultValue: 'Ross',
+          empty: NO_RESULTS,
+          form: 'pill',
+          results: ROSS_RESULTS,
+        },
         undefined,
         { account: AVATAR }
       ),
@@ -1608,6 +1630,55 @@ export const CARDS: Card[] = [
       one('ChainRows · days', { rows: CHAIN_DAYS }),
       one('ChainRows · no boundary', { rows: [] }),
       one('ChainRows · loading', { rows: 'loading' }),
+    ],
+  },
+  {
+    design: [],
+    group: 'Overlays',
+    handlers: [],
+    height: 440,
+    name: 'PlaceRow',
+    pad: 0,
+    states: linkGrid('PlaceRow', state => ({
+      props: {
+        also: 'Port Elizabeth',
+        line: 'Town or city · Cape Colony',
+        name: 'Gqeberha',
+        state,
+      },
+    })),
+    width: 736,
+  },
+  {
+    // The width that the caller gives the list in the bar.
+    box: 'var(--layout-person-list)',
+    design: [],
+    group: 'Overlays',
+    handlers: ['onPick'],
+    height: 1000,
+    name: 'SearchResults',
+    pad: 0,
+    states: [
+      one('SearchResults · results', {
+        activeId: 'results-p1',
+        empty: NO_RESULTS,
+        groups: ROSS_RESULTS,
+        id: 'results',
+        label: 'Search results',
+      }),
+      one('SearchResults · other name', {
+        activeId: 'other-place-3',
+        empty: NO_RESULTS,
+        groups: OTHER_NAME_RESULTS,
+        id: 'other',
+        label: 'Search results',
+      }),
+      one('SearchResults · no match', {
+        empty: NO_RESULTS,
+        groups: [],
+        id: 'none',
+        label: 'Search results',
+      }),
     ],
   },
   {

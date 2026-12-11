@@ -52,18 +52,37 @@ type InputProps = Omit<
 >;
 
 type Results =
-  | { empty: string; onPick: (row: ResultRow) => void; results: ResultGroup[] }
-  | { empty?: undefined; onPick?: undefined; results?: undefined };
+  | {
+      /** Starts the list open, as a card shows it. */
+      defaultOpen?: boolean;
+      empty: string;
+      onPick: (row: ResultRow) => void;
+      results: ResultGroup[];
+    }
+  | {
+      defaultOpen?: undefined;
+      empty?: undefined;
+      onPick?: undefined;
+      results?: undefined;
+    };
 
 // The list state of the search: the keys, the close steps and the combobox attributes of the field.
 const useSearchList = (
-  { onPick, results }: Pick<Results, 'onPick' | 'results'>,
+  {
+    defaultOpen,
+    onPick,
+    results,
+  }: Pick<Results, 'defaultOpen' | 'onPick' | 'results'>,
   { onBlur, onChange }: Pick<InputProps, 'onBlur' | 'onChange'>,
   form: RefObject<HTMLFormElement | null>
 ) => {
   const listId = useId();
   const rows = results?.flatMap(group => group.rows) ?? [];
-  const keys = useListKeys(rows.length, index => onPick!(rows[index]!));
+  const keys = useListKeys(
+    rows.length,
+    index => onPick!(rows[index]!),
+    defaultOpen
+  );
   const open = results !== undefined && keys.open;
   const { setOpen } = keys;
   const activeRow = rows[keys.active];
@@ -166,6 +185,7 @@ const Fields = ({
  */
 export const SearchBar = ({
   account,
+  defaultOpen,
   empty,
   form,
   onPick,
@@ -179,7 +199,7 @@ export const SearchBar = ({
   Results) => {
   const formRef = useRef<HTMLFormElement>(null);
   const list = useSearchList(
-    { onPick, results } as Results,
+    { defaultOpen, onPick, results } as Results,
     { onBlur: rest.onBlur, onChange: rest.onChange },
     formRef
   );

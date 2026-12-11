@@ -1,5 +1,9 @@
 /** Synthetic samples: the component cards draw them. */
 
+import type {
+  ResultGroup,
+  ResultRow,
+} from '#ks/app/components/overlays/types.ts';
 import type { PersonSummary } from '#ks/lib/domain/persons/types.ts';
 import type { ContestedYears, Epoch } from '#ks/lib/ui/types.ts';
 
@@ -93,6 +97,85 @@ export const personRows = (query: string, count = Infinity) =>
   findPeople(PICK_PEOPLE, query)
     .slice(0, count)
     .map(({ match, person }) => ({ person, variant: match.variant }));
+
+const result = (
+  id: string,
+  givenNames: string,
+  surname: string,
+  born: string,
+  died: string,
+  more: Partial<ResultPerson> = {}
+): ResultRow => ({
+  id,
+  kind: 'person',
+  props: {
+    born,
+    bornReading: `In ${born}`,
+    deceased: true,
+    died,
+    diedReading: `In ${died}`,
+    givenNames,
+    surname,
+    ...more,
+  },
+});
+
+type ResultPerson = Extract<ResultRow, { kind: 'person' }>['props'];
+
+/** The Places that "Ross" finds on the `SearchResults` and `SearchBar` cards. Synthetic. */
+const ROSS_PLACES: ResultRow[] = [
+  {
+    id: 'place-1',
+    kind: 'place',
+    props: { line: 'Farm · Cape Colony', name: 'Rossfontein' },
+  },
+  {
+    id: 'place-2',
+    kind: 'place',
+    props: { line: 'Hill · Natal', name: 'Rosskop' },
+  },
+];
+
+/** The "Ross" results: People, a "more" line, then Places. */
+export const ROSS_RESULTS: ResultGroup[] = [
+  {
+    heading: 'People',
+    id: 'people',
+    more: '3 more: type more letters',
+    rows: [
+      result('p1', 'Maria', 'Rossouw', '1871', '1944'),
+      result('p2', 'Hester', 'Botha', '1862', '1931', {
+        maidenName: 'Rossouw',
+      }),
+      result('p3', 'Johannes', 'Rossau', '1838', '1899', {
+        matchedVariant: 'Rossouw',
+      }),
+    ],
+  },
+  { heading: 'Places', id: 'places', rows: ROSS_PLACES },
+];
+
+/** A Place that matched on an older name: the row adds the name on the Map date. */
+export const OTHER_NAME_RESULTS: ResultGroup[] = [
+  {
+    heading: 'Places',
+    id: 'places',
+    rows: [
+      {
+        id: 'place-3',
+        kind: 'place',
+        props: {
+          also: 'Port Elizabeth',
+          line: 'Town or city · Cape Colony',
+          name: 'Gqeberha',
+        },
+      },
+    ],
+  },
+];
+
+/** The line of a list with no row. */
+export const NO_RESULTS = 'No people or places match';
 
 /** The Map date of the `Map` board, and the last day a Map date can take. */
 export const MAP_DATE = toDay('1901-06-14');

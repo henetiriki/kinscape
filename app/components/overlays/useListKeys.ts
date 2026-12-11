@@ -8,10 +8,14 @@ import { useState } from 'react';
  * The open state and active row of a list that a text field drives. `onKeyDown` handles Down, Up
  * and Enter (a pick closes the list), and returns `true` for a key that it used. A field handles its own Esc. `onType`
  * resets the active row and opens the list. `active` is `-1` while the list is closed or has no
- * active row.
+ * active row. `initialOpen` starts the list open, as a card shows it.
  */
-export const useListKeys = (count: number, onPick: (index: number) => void) => {
-  const [open, setOpen] = useState(false);
+export const useListKeys = (
+  count: number,
+  onPick: (index: number) => void,
+  initialOpen = false
+) => {
+  const [open, setOpen] = useState(initialOpen);
   const [index, setIndex] = useState(-1);
   const active = open && index < count ? index : -1;
 

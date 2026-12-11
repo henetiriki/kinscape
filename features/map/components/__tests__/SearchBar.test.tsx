@@ -140,6 +140,7 @@ const GROUPS: ResultGroup[] = [
 const withResults = (
   form: 'bar' | 'pill' = 'bar',
   props: {
+    defaultOpen?: boolean;
     onBlur?: () => void;
     onChange?: () => void;
     results?: ResultGroup[];
@@ -191,6 +192,11 @@ describe('with results', () => {
     expect(input.getAttribute('aria-controls')).toBe(list.id);
     expect(within(list).getAllByRole('option')).toHaveLength(3);
     expect(screen.getByRole('search')).toContainElement(list);
+  });
+
+  it('starts with the list open when asked', () => {
+    withResults('bar', { defaultOpen: true });
+    expect(screen.getAllByRole('option')).toHaveLength(3);
   });
 
   it('calls the onChange of the caller when the user types', () => {

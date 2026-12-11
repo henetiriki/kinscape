@@ -107,6 +107,13 @@ it('resets the active row and opens the list when the user types', () => {
   expect(result.current.active).toBe(-1);
 });
 
+it('starts open when asked', () => {
+  const { result } = renderHook(() => useListKeys(2, vi.fn(), true));
+
+  expect(result.current.open).toBe(true);
+  expect(result.current.active).toBe(-1);
+});
+
 it('has no active row when the rows shrink below it', () => {
   const { rerender, result } = setup(3);
 

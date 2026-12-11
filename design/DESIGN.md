@@ -65,7 +65,6 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Search, filters hide a place                      | [map-search-place-filters-hide.jpg](map-search-place-filters-hide.jpg)       |
 | Search, phone, results                            | [map-phone-search.jpg](map-phone-search.jpg)                                 |
 | Search, phone, a place has no pins on the date    | [map-phone-search-place-no-pins.jpg](map-phone-search-place-no-pins.jpg)     |
-| Search results list, draft                        | [search-results-draft.jpg](search-results-draft.jpg)                         |
 | Place name row, draft                             | [place-name-row-draft.jpg](place-name-row-draft.jpg)                         |
 | Add a pin, click popup with the chain             | [pin-click-chain.jpg](pin-click-chain.jpg)                                   |
 | Add a pin, click popup, no boundary known         | [pin-click-no-boundary.jpg](pin-click-no-boundary.jpg)                       |

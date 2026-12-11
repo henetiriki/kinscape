@@ -173,9 +173,20 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
       .filter({ hasText: /Couldn't save|changed while/ })
       .waitFor();
   },
-  // The board draws the phone sheet on its Filters tab.
+  // The boards draw the phone sheet with no focus ring on a tab.
   'phone-sheet-filters': async page => {
-    await page.getByRole('tab', { name: /^Filters/ }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('tab', { name: /^Filters/ })
+      .click();
+    await page.getByRole('dialog').getByRole('tab').first().blur();
+    await page
+      .getByRole('dialog')
+      .getByRole('tab', { name: /^Filters/ })
+      .blur();
+  },
+  'phone-sheet-layers': async page => {
+    await page.getByRole('dialog').getByRole('tab').first().blur();
   },
   // The board shows the form of a Pin at its own point: the precision is fixed.
   'pin-edit': async page => {

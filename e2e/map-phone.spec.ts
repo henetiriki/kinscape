@@ -24,6 +24,12 @@ const sheet = (page: Page) => page.getByRole('region', { name: 'Map date' });
 const box = async (locator: ReturnType<Page['locator']>) =>
   (await locator.boundingBox())!;
 
+/** Waits for the slide-in of a dialog, so a measure reads its resting place. */
+const settled = (dialog: ReturnType<Page['locator']>) =>
+  dialog.evaluate(node =>
+    Promise.all(node.getAnimations().map(animation => animation.finished))
+  );
+
 const typeDate = async (page: Page, text: string) => {
   await field(page).fill(text);
   await field(page).press('Enter');
@@ -163,6 +169,8 @@ test.describe('phone, 392 × 844', () => {
       return height;
     });
 
+    await settled(dialog);
+
     for (const tab of ['Layers', 'Filters']) {
       await dialog.getByRole('tab', { name: new RegExp(`^${tab}`) }).click();
 
@@ -181,6 +189,9 @@ test.describe('phone, 392 × 844', () => {
     const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
     const body = dialog.getByRole('tabpanel');
     const tabs = dialog.getByRole('tablist');
+
+    await settled(dialog);
+
     const before = await box(tabs);
 
     await body.evaluate(node => {

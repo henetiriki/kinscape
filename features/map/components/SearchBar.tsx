@@ -213,7 +213,7 @@ export const SearchBar = ({
       role='search'>
       <Fields account={account} form={form} input={input} />
       {list.open && (
-        <div className={styles.results} data-form={form}>
+        <div className={styles.results}>
           <SearchResults
             activeId={list.activeId}
             empty={empty!}

@@ -18,18 +18,11 @@
   position: relative;
 }
 
-/* The results hang under the form, on its left edge. The pill's list is as wide as the pill. */
+/* The results hang under the form, on its left edge, as wide as the form. */
 .results {
   left: 0;
   position: absolute;
   top: calc(100% + var(--space-inset-2xs));
-}
-
-.results[data-form='bar'] {
-  width: var(--layout-person-list);
-}
-
-.results[data-form='pill'] {
   width: 100%;
 }
 

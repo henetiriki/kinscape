@@ -1,4 +1,8 @@
+import type { ComponentProps, ElementType } from 'react';
+
+import type { PickerRow } from '@ks/app/components/actions/PickerRow';
 import type { IconName } from '@ks/app/components/foundation/types';
+import type { PlaceRow } from '@ks/app/components/overlays/PlaceRow';
 import type { EventType } from '@ks/lib/ui/types';
 
 /** One level of the Jurisdiction chain; `detail` says what the name was before. */
@@ -36,3 +40,24 @@ export type PopupPin = {
   people: string;
   title: string;
 };
+
+/** A group of search results: a heading, its rows and an optional "more" line. */
+export type ResultGroup = {
+  heading: string;
+  id: string;
+  /** The line after the last row, such as "3 more: type more letters". */
+  more?: string;
+  rows: ResultRow[];
+};
+
+/** One row of a search results list: a Person row or a Place row. `id` is unique in the list. */
+export type ResultRow = { id: string } & (
+  | { kind: 'person'; props: RowProps<typeof PickerRow> }
+  | { kind: 'place'; props: RowProps<typeof PlaceRow> }
+);
+
+/** The props of a row, less the ones that the list sets. */
+type RowProps<Row extends ElementType> = Omit<
+  ComponentProps<Row>,
+  'onClick' | 'state' | 'tabIndex'
+>;

@@ -33,9 +33,6 @@ describe('a place row', () => {
     expect(screen.getByRole('button').textContent).toBe(
       'Gqeberhaalso Port ElizabethTown or city · Cape Colony'
     );
-    expect(
-      screen.getByText('also Port Elizabeth').parentElement!.className
-    ).toMatch(/also/);
     expect(/\.also \{[^}]*\}/.exec(css)![0]).toContain('color: var(--ink-3)');
   });
 

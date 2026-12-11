@@ -1,0 +1,23 @@
+/* The search results: a floating listbox that the caller sizes and places. */
+.list {
+  composes: floating from '@ks/app/components/foundation/Surface.module.css';
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-inset-2xs) 0;
+}
+
+/* The group heading is an h3 in the overline style, with the row padding at the sides. */
+.group > h3 {
+  color: var(--ink-3);
+  padding: var(--space-inset-xs) var(--space-inset-l) var(--space-inset-2xs);
+}
+
+.line {
+  color: var(--ink-3);
+  margin: 0;
+  padding: var(--space-inset-xs) var(--space-inset-l);
+}
+
+.option {
+  display: block;
+}

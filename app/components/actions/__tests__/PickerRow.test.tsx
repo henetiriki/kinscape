@@ -5,10 +5,11 @@ import { describe, expect, it } from 'vitest';
 
 import { PickerRow } from '@ks/app/components/actions/PickerRow';
 
-const css = readFileSync(
-  join(process.cwd(), 'app/components/actions/PickerRow.module.css'),
-  'utf8'
-);
+const read = (file: string) =>
+  readFileSync(join(process.cwd(), 'app/components/actions', file), 'utf8');
+const rowCss = read('PickerRow.module.css');
+// The shared rules of a picker row live in `.pick`, which `.row` takes with `composes`.
+const css = read('pickRow.module.css');
 
 const row = (props: Partial<Parameters<typeof PickerRow>[0]> = {}) =>
   render(
@@ -78,6 +79,9 @@ describe('a picker row', () => {
     expect(css).toContain(
       "composes: ring from '@ks/app/components/foundation/focus.module.css'"
     );
-    expect(/\.row \{[^}]*\}/.exec(css)![0]).toContain('position: relative');
+    expect(/\.pick \{[^}]*\}/.exec(css)![0]).toContain('position: relative');
+    expect(rowCss).toContain(
+      "composes: pick from '@ks/app/components/actions/pickRow.module.css'"
+    );
   });
 });

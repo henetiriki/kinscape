@@ -17,6 +17,8 @@ type SheetHead =
   | {
       subtitle?: undefined;
       tabs: {
+        /** The id of the body, which the tabs' `controls` point to. */
+        bodyId?: string;
         /** The sheet's name, whichever tab is selected. */
         label: string;
         onSelect?: (value: string) => void;
@@ -43,7 +45,11 @@ const headKind = ({
   return subtitle ? 'subtitle' : 'title';
 };
 
-/** The handle, one of three heads (title, title and subtitle, or tabs) and the content. A Sheet puts it on a dialog. */
+/**
+ * The handle, one of three heads (title, title and subtitle, or tabs) and the body. The handle and
+ * the head stay in place, and the body scrolls. With tabs, the body is their tabpanel. A Sheet puts
+ * it on a dialog.
+ */
 export const SheetPanel = ({
   children,
   onClose,
@@ -56,7 +62,13 @@ export const SheetPanel = ({
     <span aria-hidden='true' className={styles.handle} />
     <div className={styles.head}>
       {tabs ? (
-        <Tabs fill {...tabs} />
+        <Tabs
+          fill
+          label={tabs.label}
+          onSelect={tabs.onSelect}
+          selected={tabs.selected}
+          tabs={tabs.tabs}
+        />
       ) : (
         <div className={styles.titles}>
           <Text as='h2' id={titleId} variant='h2'>
@@ -67,7 +79,17 @@ export const SheetPanel = ({
       )}
       <ModalClose onClick={onClose} />
     </div>
-    {children}
+    {tabs ? (
+      <div
+        className={styles.body}
+        id={tabs.bodyId}
+        role='tabpanel'
+        tabIndex={0}>
+        {children}
+      </div>
+    ) : (
+      <div className={styles.body}>{children}</div>
+    )}
   </div>
 );
 

@@ -99,6 +99,21 @@ const Sea = () => (
   />
 );
 
+/** The sample layer groups of the `Map` boards, with the Event window field at the end of Pins. */
+export const BoardGroups = () =>
+  LAYER_GROUPS.map(group => (
+    <LayerGroup
+      end={
+        group === PINS_GROUP ? (
+          <EventWindowField onChange={noop} value={5} />
+        ) : undefined
+      }
+      heading={group.heading}
+      key={group.heading}
+      rows={group.rows.map(row => ({ ...row, onChange: noop }))}
+    />
+  ));
+
 const BoardPanel = () => (
   <Panel
     bodyId='map-panel-body'
@@ -108,18 +123,7 @@ const BoardPanel = () => (
     onSelect={noop}
     selected='layers'
     tabs={panelTabs('map-panel-body')}>
-    {LAYER_GROUPS.map(group => (
-      <LayerGroup
-        end={
-          group === PINS_GROUP ? (
-            <EventWindowField onChange={noop} value={5} />
-          ) : undefined
-        }
-        heading={group.heading}
-        key={group.heading}
-        rows={group.rows.map(row => ({ ...row, onChange: noop }))}
-      />
-    ))}
+    <BoardGroups />
   </Panel>
 );
 

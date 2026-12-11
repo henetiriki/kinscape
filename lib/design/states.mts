@@ -1690,7 +1690,12 @@ export const CARDS: Card[] = [
       one(
         'SheetPanel · tabs',
         {
-          tabs: { label: 'Layers and filters', selected: 'layers', tabs: TABS },
+          tabs: {
+            bodyId: 'sheet-body',
+            label: 'Layers and filters',
+            selected: 'layers',
+            tabs: TABS,
+          },
           titleId: 'sheet-tabs',
         },
         'Content'

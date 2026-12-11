@@ -1,0 +1,11 @@
+/* A tab of the phone sheet: the groups, with the gap that the boards draw for each tab. */
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-l);
+  padding-top: var(--space-inset-2xs);
+}
+
+.tab[data-gap='m'] {
+  gap: var(--space-gap-m);
+}

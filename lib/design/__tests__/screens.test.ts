@@ -44,6 +44,11 @@ const SCREEN_ONLY: { blocker: string; folder: string }[] = [
     folder: 'map-phone-landscape',
   },
   {
+    blocker:
+      'The boards draw the phone sheet open over the sea colour, with the surname "Rossouw" and a Branch Person, which `/` does not.',
+    folder: 'map-phone-sheet',
+  },
+  {
     blocker: 'No app route holds the loading state.',
     folder: 'people-loading',
   },
@@ -95,8 +100,6 @@ const NO_ENTRY = [
   'map-offline-phone',
   'map-phone',
   'map-phone-collapsed',
-  'map-phone-filters',
-  'map-phone-layers',
   'map-phone-search',
   'map-phone-search-place-no-pins',
   'map-search',

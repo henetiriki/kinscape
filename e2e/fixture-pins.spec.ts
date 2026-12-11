@@ -85,7 +85,7 @@ test.describe('the researcher Tree with a Pin of each Event type', () => {
       await page.getByRole('button', { name: 'Layers and filters' }).click();
       await expect(
         page
-          .getByRole('dialog', { name: 'Layers' })
+          .getByRole('dialog', { name: 'Layers and filters' })
           .getByRole('radio', { exact: true, name: '5' })
       ).toBeChecked();
     });
@@ -93,7 +93,7 @@ test.describe('the researcher Tree with a Pin of each Event type', () => {
     test('hides the Point events after their Event window', async ({
       page,
     }) => {
-      const dialog = page.getByRole('dialog', { name: 'Layers' });
+      const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
       const open = () =>
         page.getByRole('button', { name: 'Layers and filters' }).click();
 

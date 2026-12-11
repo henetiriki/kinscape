@@ -152,6 +152,22 @@
       "mode": "blocking"
     },
     {
+      "name": "map-phone-layers",
+      "route": "/screens/map-phone-sheet",
+      "state": "phone-sheet-layers",
+      "width": 392,
+      "height": 844,
+      "mode": "blocking"
+    },
+    {
+      "name": "map-phone-filters",
+      "route": "/screens/map-phone-sheet",
+      "state": "phone-sheet-filters",
+      "width": 392,
+      "height": 844,
+      "mode": "blocking"
+    },
+    {
       "name": "pin-popup-chain",
       "route": "/screens/map-pin-popup",
       "width": 1440,

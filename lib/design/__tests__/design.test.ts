@@ -107,7 +107,6 @@ describe('the spacing tokens', () => {
     ['layout.pin-popup-gap', 32],
     ['layout.popup-point-y', 92],
     ['layout.dialog-gap', 92],
-    ['layout.sheet-gap', 92],
     ['layout.phone.sources-top', 64],
     ['layout.date-callout-lift', 52],
     ['focus.offset', 4],
@@ -523,7 +522,7 @@ describe('colour literals', () => {
   ).toSorted();
 
   it('finds the components and the CSS modules', () => {
-    expect(components).toHaveLength(95);
+    expect(components).toHaveLength(96);
     expect(modules.length).toBeGreaterThanOrEqual(9);
   });
 

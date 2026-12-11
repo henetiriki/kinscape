@@ -1179,13 +1179,29 @@ test.describe('at 1440px', () => {
     ).toBe('39px');
   });
 
-  // NFR-05: calc(100dvh - 92px) is 752px on an 844px phone.
-  test('a Sheet at 392 × 844 has a 752px maximum height', async ({ page }) => {
+  // NFR-05: the maximum, calc(100dvh - var(--layout-phone-sheet-top)), is 768px on an 844px phone.
+  test('a Sheet at 392 × 844 takes the height of its content, at most 768px', async ({
+    page,
+  }) => {
     await page.setViewportSize({ height: 844, width: 392 });
     await open(page, 'Sheet');
+
+    const dialog = state(page, 'Sheet · open').locator('dialog');
+    const body = dialog.getByText('Content');
+
+    expect((await dialog.boundingBox())!.height).toBeLessThan(200);
+
+    await body.evaluate(node => {
+      const tall = document.createElement('div');
+
+      tall.style.height = '1000px';
+      node.append(tall);
+    });
+
+    expect(await style(dialog, 'height')).toBe('768px');
     expect(
-      await style(state(page, 'Sheet · open').locator('dialog'), 'max-height')
-    ).toBe('752px');
+      await body.evaluate(node => node.scrollHeight > node.clientHeight)
+    ).toBe(true);
   });
 
   test('a large notice card is no wider than a 320px container', async ({

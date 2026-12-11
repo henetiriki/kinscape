@@ -253,7 +253,6 @@
   --layout-date-callout: 360px;
   --layout-date-callout-lift: calc(var(--size-touch) + var(--space-inset-xs));
   --layout-dialog-gap: 5.75rem;
-  --layout-sheet-gap: 5.75rem;
   --layout-click-popup-min: var(--layout-popup-point-y);
   --layout-popup-pin-min: 2rem;
   --layout-menu-width: 304px;

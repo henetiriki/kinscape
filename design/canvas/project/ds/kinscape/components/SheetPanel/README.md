@@ -1,4 +1,4 @@
-The handle, one of three heads (title, title and subtitle, or tabs) and the content.
+The handle, one of three heads (title, title and subtitle, or tabs) and the body.
 
 ## Props
 
@@ -7,7 +7,7 @@ The handle, one of three heads (title, title and subtitle, or tabs) and the cont
 | `children` | `ReactNode` | yes |  |
 | `onClose` | `(() => void)` | no |  |
 | `subtitle` | `string` | no |  |
-| `tabs` | `{ label: string; onSelect?: (value: string) => void; selected: string; tabs: Tab[]; }` | no |  |
+| `tabs` | `{ bodyId?: string; label: string; onSelect?: (value: string) => void; selected: string; tabs: Tab[]; }` | no |  |
 | `title` | `string` | no |  |
 | `titleId` | `string` | yes |  |
 

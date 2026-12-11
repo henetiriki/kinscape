@@ -8,11 +8,17 @@
   box-sizing: border-box;
   color: var(--ink);
   margin: auto 0 0;
-  max-height: calc(100dvh - var(--layout-sheet-gap));
+  max-height: calc(100dvh - var(--layout-phone-sheet-top));
   max-width: none;
-  overflow: auto;
+  overflow: hidden;
   padding: 0;
   width: 100%;
+}
+
+/* A column lets the content shrink to the maximum height. A closed dialog stays hidden. */
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
 }
 
 .sheet::backdrop {
@@ -39,16 +45,22 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-gap-xs);
-  padding: var(--space-inset-xs) var(--space-inset-m) var(--space-inset-m);
+  min-height: 0;
+  padding: var(--space-inset-xs) var(--space-inset-m) 0;
+}
+
+/* The body fills the rest of the sheet and scrolls, so the handle and the head stay in view. */
+.body {
+  composes: ring from '@ks/app/components/foundation/focus.module.css';
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--space-inset-m);
 }
 
 /* The title and subtitle sit further from the content, and a tabs head sits closer to the edge. */
 .content[data-head='subtitle'] {
   gap: var(--space-gap-s);
-}
-
-.content[data-head='tabs'] {
-  padding-bottom: var(--space-inset-xs);
 }
 
 .handle {

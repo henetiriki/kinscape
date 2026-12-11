@@ -389,7 +389,6 @@ export const layout = {
   "date-callout": "360px",
   "date-callout-lift": "52px",
   "dialog-gap": "5.75rem",
-  "sheet-gap": "5.75rem",
   "click-popup-min": "5.75rem",
   "popup-pin-min": "2rem",
   "menu-width": "304px",

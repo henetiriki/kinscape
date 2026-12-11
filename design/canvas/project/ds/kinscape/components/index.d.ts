@@ -1506,6 +1506,8 @@ type SheetHead = {
 } | {
     subtitle?: undefined;
     tabs: {
+        /** The id of the body, which the tabs' `controls` point to. */
+        bodyId?: string;
         /** The sheet's name, whichever tab is selected. */
         label: string;
         onSelect?: (value: string) => void;
@@ -1519,7 +1521,11 @@ type SheetPanelArgs = SheetHead & {
     onClose?: () => void;
     titleId: string;
 };
-/** The handle, one of three heads (title, title and subtitle, or tabs) and the content. A Sheet puts it on a dialog. */
+/**
+ * The handle, one of three heads (title, title and subtitle, or tabs) and the body. The handle and
+ * the head stay in place, and the body scrolls. With tabs, the body is their tabpanel. A Sheet puts
+ * it on a dialog.
+ */
 export declare const SheetPanel: ({ children, onClose, subtitle, tabs, title, titleId, }: SheetPanelArgs) => import("react").JSX.Element;
 type SheetArgs = SheetHead & Pick<ComponentProps<typeof SheetPanel>, 'children'> & {
     /** Called when the Close button, the scrim or Esc dismisses the sheet. */

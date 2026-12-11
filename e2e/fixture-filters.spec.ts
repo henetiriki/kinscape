@@ -353,3 +353,35 @@ test.describe('the Filters tab', () => {
     await expect(page.getByText('No pins in 1950')).toHaveCount(0);
   });
 });
+
+test.describe('the Filters tab on a phone', () => {
+  test.use({
+    hasTouch: true,
+    storageState: fixtureStateFor(researcher.email),
+    viewport: { height: 844, width: 392 },
+  });
+
+  // EXP-03
+  test('hides the Birth Pin, keeps it hidden after a close and reopens on Filters', async ({
+    page,
+  }) => {
+    await start(page, EACH_TYPE);
+    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
+    await page.getByRole('button', { name: 'Layers and filters' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
+
+    await openFilters(page);
+    await chip(page, 'Birth').click();
+    await expect(
+      dialog.getByRole('tab', { name: 'Filters, 1 active' })
+    ).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toBeHidden();
+    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length - 1);
+    await page.getByRole('button', { name: 'Layers and filters' }).click();
+    await expect(
+      dialog.getByRole('tab', { name: 'Filters, 1 active' })
+    ).toHaveAttribute('aria-selected', 'true');
+  });
+});

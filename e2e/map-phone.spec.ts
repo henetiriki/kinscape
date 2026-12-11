@@ -4,6 +4,8 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
+import { settled } from '@ks/e2e/design-states';
+
 const drawnPolities = async (page: Page) => {
   await page.waitForFunction(() => 'kinscapeMap' in window);
 
@@ -114,12 +116,12 @@ test.describe('phone, 392 × 844', () => {
   });
 
   // MAP-05
-  test('the Layers sheet holds the two groups and the legend, and no tab list', async ({
+  test('the sheet "Layers and filters" opens on Layers with the two groups, the legend and a tab list', async ({
     page,
   }) => {
     await page.getByRole('button', { name: 'Layers and filters' }).click();
 
-    const dialog = page.getByRole('dialog', { name: 'Layers' });
+    const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
 
     await expect(
       dialog
@@ -136,7 +138,70 @@ test.describe('phone, 392 × 844', () => {
     ).toBeVisible();
     await expect(dialog.getByText('Border as recorded')).toBeVisible();
     await expect(dialog.getByText('Contested claim')).toHaveCount(0);
-    await expect(dialog.getByRole('tablist')).toHaveCount(0);
+    await expect(dialog.getByRole('tab')).toHaveText(['Layers', 'Filters']);
+    await expect(dialog.getByRole('tab', { name: 'Layers' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+  });
+
+  // NFR-05
+  test('the sheet reaches the screen bottom, and takes the height of the tab up to the top of the phone sheet', async ({
+    page,
+  }) => {
+    await page.getByRole('button', { name: 'Layers and filters' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
+    const top = await page.evaluate(() => {
+      const probe = document.createElement('div');
+
+      probe.style.height = 'var(--layout-phone-sheet-top)';
+      document.body.append(probe);
+
+      const { height } = probe.getBoundingClientRect();
+
+      probe.remove();
+
+      return height;
+    });
+
+    await settled(dialog);
+
+    // The "Layers" tab of this route is shorter than the maximum.
+    const layers = await box(dialog);
+
+    expect(layers.y).toBeGreaterThan(top + 1);
+    expect(layers.y + layers.height).toBeCloseTo(844, 0);
+
+    await dialog.getByRole('tab', { name: /^Filters/ }).click();
+
+    const filters = await box(dialog);
+
+    expect(filters.y).toBeGreaterThanOrEqual(top - 0.5);
+    expect(filters.y + filters.height).toBeCloseTo(844, 0);
+  });
+
+  // NFR-05
+  test('a scrolled tab keeps the tabs and Close in view', async ({ page }) => {
+    await page.setViewportSize({ height: 500, width: 392 });
+    await page.getByRole('button', { name: 'Layers and filters' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
+    const body = dialog.getByRole('tabpanel');
+    const tabs = dialog.getByRole('tablist');
+
+    await settled(dialog);
+
+    const before = await box(tabs);
+
+    await body.evaluate(node => {
+      node.scrollTop = node.scrollHeight;
+    });
+    expect(await body.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+    expect(await box(tabs)).toEqual(before);
+    await expect(
+      dialog.getByRole('button', { name: 'Close' })
+    ).toBeInViewport();
   });
 
   // MAP-02
@@ -145,7 +210,7 @@ test.describe('phone, 392 × 844', () => {
   }) => {
     await page.getByRole('button', { name: 'Layers and filters' }).click();
 
-    const dialog = page.getByRole('dialog', { name: 'Layers' });
+    const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
 
     await expect(dialog).toBeVisible();
     await dialog.getByRole('checkbox', { name: 'Polities' }).click();

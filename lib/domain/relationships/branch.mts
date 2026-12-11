@@ -1,12 +1,9 @@
+import type { PersonId } from '#ks/lib/domain/ids/types.ts';
+import type { Branch } from '#ks/lib/domain/pins/types.ts';
 import type {
   ParentLink,
   Relationship,
 } from '#ks/lib/domain/relationships/types.ts';
-
-/** The direction of a branch: up to the parents, or down to the children. */
-type Direction = 'ancestors' | 'descendants';
-
-type PersonId = ParentLink['childId'];
 
 /**
  * The biological and adoptive parent links of a Tree, with only the two ids (EXP-03). A step link
@@ -29,7 +26,7 @@ export const parentLinksOf = (
 export const branchOf = (
   links: readonly ParentLink[],
   start: PersonId,
-  direction: Direction
+  direction: Branch
 ): Set<PersonId> => {
   const next = new Map<PersonId, PersonId[]>();
 

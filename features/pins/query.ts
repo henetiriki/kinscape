@@ -10,18 +10,11 @@ import type {
 } from '@ks/lib/domain/pins/types.ts';
 
 import { withMapPin } from '@ks/lib/domain/pins/map-pins.mts';
-import { requestError } from '@ks/lib/domain/requests/request-error.mts';
+import { readJson } from '@ks/lib/domain/requests/read-json.mts';
 
 /** The JSON of one Pins route. A response that is not OK throws. */
-const fetchPinsJson = async <T>(path: string): Promise<T> => {
-  const response = await fetch(path);
-
-  if (!response.ok) {
-    throw requestError('Pins', response.status);
-  }
-
-  return (await response.json()) as T;
-};
+const fetchPinsJson = async <T>(path: string): Promise<T> =>
+  readJson<T>(await fetch(path), 'Pins');
 
 /** The Pins of the Viewer's Tree from `/data/pins`. A response that is not OK throws. */
 export const fetchPins = (): Promise<MapPin[]> =>

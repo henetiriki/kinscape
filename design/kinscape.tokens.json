@@ -2509,11 +2509,6 @@
       "$value": "{scale.space.900}",
       "$description": "Space that a Dialog leaves of the viewport height."
     },
-    "sheet-gap": {
-      "$type": "dimension",
-      "$value": "{scale.space.900}",
-      "$description": "Space above a Sheet: its maximum height is the viewport height less this gap."
-    },
     "click-popup-min": {
       "$type": "dimension",
       "$value": "{layout.popup-point-y}",

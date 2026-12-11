@@ -146,6 +146,65 @@ it('draws only the fields that it is given', () => {
   expect(onEventToggle).toHaveBeenCalledWith('birth');
 });
 
+const BRANCH_PEOPLE = [
+  { label: 'Choose a person', value: '' },
+  { label: 'J. Rossouw', value: 'p1' },
+];
+
+const branchPerson = {
+  branchPeople: BRANCH_PEOPLE,
+  branchPerson: 'p1',
+  branchPersonLabel: 'Ancestors of',
+};
+
+// EXP-03
+it('draws the second Person field directly after Branch, with its label', () => {
+  const onBranchPersonChange = vi.fn();
+
+  show({ ...branchPerson, onBranchPersonChange });
+
+  expect(
+    // eslint-disable-next-line testing-library/no-node-access -- the test checks the order of the labels and legends, and no query returns them
+    [...document.querySelectorAll('label[for], legend')].map(
+      node => node.textContent
+    )
+  ).toEqual(['Person', 'Surname', 'Event type', 'Branch', 'Ancestors of']);
+  expect(
+    (screen.getByLabelText('Ancestors of') as HTMLSelectElement).value
+  ).toBe('p1');
+  fireEvent.change(screen.getByLabelText('Ancestors of'), {
+    target: { value: '' },
+  });
+  expect(onBranchPersonChange).toHaveBeenCalledWith('');
+});
+
+// EXP-03
+it('draws no second Person field when the caller gives none', () => {
+  show();
+
+  expect(screen.queryByLabelText('Ancestors of')).toBeNull();
+  expect(screen.getAllByRole('combobox')).toHaveLength(2);
+});
+
+// EXP-03
+it('disables Branch and its second field on request, and keeps Person on', () => {
+  show({
+    ...branchPerson,
+    branchDisabled: true,
+    onBranchPersonChange: vi.fn(),
+  });
+
+  expect((screen.getByLabelText('Branch') as HTMLSelectElement).disabled).toBe(
+    true
+  );
+  expect(
+    (screen.getByLabelText('Ancestors of') as HTMLSelectElement).disabled
+  ).toBe(true);
+  expect((screen.getByLabelText('Person') as HTMLSelectElement).disabled).toBe(
+    false
+  );
+});
+
 it('has a Clear filters button that is not full width', () => {
   const onClear = vi.fn();
 

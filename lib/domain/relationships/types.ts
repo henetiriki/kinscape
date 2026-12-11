@@ -3,6 +3,12 @@ import type { z } from 'zod';
 import type { PersonView } from '@ks/lib/domain/persons/types.ts';
 import type { relationshipInputSchema } from '@ks/lib/domain/relationships/schemas.mts';
 
+/** A biological or adoptive parent link, as the Branch filter reads it. */
+export type ParentLink = Pick<
+  Extract<RelationshipInput, { type: 'parent' }>,
+  'childId' | 'parentId'
+>;
+
 /** How a parent is related to a child. */
 export type ParentSubtype = Extract<
   RelationshipInput,

@@ -83,6 +83,7 @@ import {
   CONTESTED_YEARS,
   EPOCHS,
   FAN_PINS,
+  FILTER_BRANCH_PEOPLE,
   FILTER_BRANCHES,
   FILTER_EVENT_TYPES,
   FILTER_PEOPLE,
@@ -1071,10 +1072,14 @@ export const CASES: [string, ReactElement][] = [
     <FilterFields
       branch='ancestors'
       branches={FILTER_BRANCHES}
+      branchPeople={FILTER_BRANCH_PEOPLE}
+      branchPerson='p2'
+      branchPersonLabel='Ancestors of'
       events={['birth', 'marriage']}
       eventTypes={FILTER_EVENT_TYPES}
       key='values'
       onBranchChange={noop}
+      onBranchPersonChange={noop}
       onEventToggle={noop}
       onPersonChange={noop}
       onSurnamesChange={noop}

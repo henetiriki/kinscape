@@ -2,12 +2,16 @@ import type { z } from 'zod';
 
 import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { FuzzyDate, FuzzyDateError } from '@ks/lib/domain/dates/types.ts';
+import type { BRANCHES } from '@ks/lib/domain/pins/filters.mts';
 import type { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
 import type { Place, PlaceInput } from '@ks/lib/domain/places/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 /** The days on which a Pin is the only Pin that its Place shows. */
 export type AlonePart = { id: Pin['id'] } & Validity;
+
+/** The direction of the Branch filter. */
+export type Branch = (typeof BRANCHES)[number];
 
 /** A row of `ChainRows`. `days` is there only if the chain has more than one part. */
 export type ChainRow = { days?: string; name: string };
@@ -92,8 +96,12 @@ export type PinFieldErrors = {
 /**
  * The filters of the map's Filters tab. `events` holds the Event types whose chips are on. `person`
  * is a Person id, and the empty string is "Anyone". `surnames` holds the tokens of the Surname field.
+ * `branch` is a direction, and the empty string is "Everyone". `branchPerson` is the Person of the
+ * branch. Branch is active only when both are set.
  */
 export type PinFilters = {
+  branch: '' | Branch;
+  branchPerson: '' | PinInput['personId'];
   events: EventType[];
   person: '' | PinInput['personId'];
   surnames: string[];

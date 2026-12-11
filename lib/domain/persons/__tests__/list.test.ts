@@ -236,6 +236,15 @@ describe('peopleChoices', () => {
       { label: 'Rossouw, Jan', value: 'a' },
     ]);
   });
+
+  it('takes the label of the first choice', () => {
+    const jan = person({ givenNames: 'Jan', id: 'a', surname: 'Rossouw' });
+
+    expect(peopleChoices([jan], 'Choose a person')).toEqual([
+      { label: 'Choose a person', value: '' },
+      { label: 'Rossouw, Jan', value: 'a' },
+    ]);
+  });
 });
 
 // EXP-03

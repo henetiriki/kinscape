@@ -166,6 +166,10 @@ test.describe('the Account whose Pins fail to load', () => {
     await expect(toast).toContainText('Your people did not load.');
     await retry.focus();
     await page.keyboard.press('Escape');
+    // EXP-03: the parent links of this Account fail too, and their toast comes last.
+    await expect(toast).toContainText('Your family links did not load.');
+    await retry.focus();
+    await page.keyboard.press('Escape');
     await expect(toast).toHaveCount(0);
   });
 });

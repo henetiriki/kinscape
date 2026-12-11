@@ -629,6 +629,83 @@ test(
   }
 );
 
+// The id of the `n`th seeded Person (`scripts/seed-ci.mts`). The first 10 own the seeded Pins.
+const seededPerson = (n: number) =>
+  `01900000-0000-7000-a000-${n.toString(16).padStart(12, '0')}`;
+
+// NFR-01, EXP-03: a branch change over 2,000 synthetic Persons and 4,000 links, with the seeded Pins.
+test(
+  'a pick of a branch redraws about 10,000 Pins under 2500 ms',
+  { tag: '@perf' },
+  async ({ page }) => {
+    const people = Array.from({ length: 2000 }, (_, n) => ({
+      born: '',
+      bornReading: '',
+      deceased: false,
+      died: '',
+      diedReading: '',
+      givenNames: `Seed${n}`,
+      id: seededPerson(n),
+      maidenName: '',
+      surname: 'Synthetic',
+      variants: [],
+    }));
+    // A line of 1,999 links, 1,998 links that skip one Person and 3 links from the first Person.
+    const link = (parent: number, child: number) => ({
+      childId: seededPerson(child),
+      parentId: seededPerson(parent),
+    });
+    const links = [
+      ...Array.from({ length: 1999 }, (_, n) => link(n, n + 1)),
+      ...Array.from({ length: 1998 }, (_, n) => link(n, n + 2)),
+      link(0, 1997),
+      link(0, 1998),
+      link(0, 1999),
+    ];
+
+    await page.route('**/data/people', route =>
+      route.fulfill({ json: people })
+    );
+    await page.route('**/data/parent-links', route =>
+      route.fulfill({ json: links })
+    );
+    await page.goto('/');
+    await goTo(page, '1950-01-01');
+    await expect
+      .poll(async () => (await shownTypes(page)).length, {
+        timeout: FIRST_DRAW,
+      })
+      .toBeGreaterThan(0);
+    await page.getByRole('tab', { name: /^Filters/ }).click();
+    await expect(page.getByLabel('Branch')).toBeEnabled();
+    await page.getByLabel('Branch').selectOption({ label: 'Descendants of…' });
+    // The direction change is a filter change too. Wait for its measure, so the next one is the pick.
+    await page.waitForFunction(
+      () => performance.getEntriesByName('filter-redraw').length >= 1
+    );
+
+    const base = await page.evaluate(
+      () => performance.getEntriesByName('filter-redraw').length
+    );
+
+    await page
+      .getByRole('combobox', { exact: true, name: 'Descendants of' })
+      .selectOption({ value: seededPerson(0) });
+    await page.waitForFunction(
+      count => performance.getEntriesByName('filter-redraw').length > count,
+      base
+    );
+
+    const time = await page.evaluate(
+      () => performance.getEntriesByName('filter-redraw').at(-1)!.duration
+    );
+
+    console.log('filter redraw ms', Math.round(time));
+    expect(time).toBeLessThan(2500);
+    expect(await shownTypes(page)).not.toHaveLength(0);
+  }
+);
+
 // NFR-01, EXP-01: a pick of the Event window rebuilds the Pins source of about 10,000 Pins.
 test(
   'a pick of 25 years redraws about 10,000 Pins under 2500 ms',

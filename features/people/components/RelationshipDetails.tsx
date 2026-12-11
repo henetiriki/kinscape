@@ -24,6 +24,7 @@ import { Text } from '@ks/app/components/foundation/Text';
 import { Dialog } from '@ks/app/components/overlays/Dialog';
 import { FuzzyDateField } from '@ks/features/people/components/FuzzyDateField';
 import { messageOf } from '@ks/features/people/components/relationship-messages';
+import { useReloadParentLinks } from '@ks/features/people/query';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { uuidV7 } from '@ks/lib/domain/ids/ids.mts';
 import { checkRelationshipInput } from '@ks/lib/domain/relationships/form.mts';
@@ -130,6 +131,7 @@ const save = async (
 const useRelationshipForm = (props: RelationshipDetailsProps) => {
   const { existing, group, onClose, other, self } = props;
   const router = useRouter();
+  const reloadParentLinks = useReloadParentLinks();
   const [newId] = useState(() => uuidV7());
   const [values, setValues] = useState(() => startValues(existing));
   const [code, setCode] = useState<AlertCode>();
@@ -177,6 +179,7 @@ const useRelationshipForm = (props: RelationshipDetailsProps) => {
     setSaving(false);
 
     if (result?.ok) {
+      reloadParentLinks();
       onClose();
     } else {
       fail(result ? result.error : 'invalid', attempt);

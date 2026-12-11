@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -62,6 +63,9 @@ const spouse = {
 
 type Props = Partial<Parameters<typeof RelationshipDetails>[0]>;
 
+const client = new QueryClient();
+const invalidate = vi.spyOn(client, 'invalidateQueries');
+
 /** The dialog with stub actions; `props` changes any prop. */
 const open = (
   props: Props & { create?: () => Promise<unknown> } = {},
@@ -73,19 +77,21 @@ const open = (
   const onBack = vi.fn();
 
   render(
-    <RelationshipDetails
-      actions={{
-        create: create as never,
-        update: update as never,
-      }}
-      group={group}
-      onBack={onBack}
-      onClose={onClose}
-      open
-      other={other}
-      self={SELF}
-      {...props}
-    />
+    <QueryClientProvider client={client}>
+      <RelationshipDetails
+        actions={{
+          create: create as never,
+          update: update as never,
+        }}
+        group={group}
+        onBack={onBack}
+        onClose={onClose}
+        open
+        other={other}
+        self={SELF}
+        {...props}
+      />
+    </QueryClientProvider>
   );
 
   return { create, onBack, onClose, update };
@@ -165,6 +171,30 @@ describe('the add dialog', () => {
     });
     expect(screen.queryByRole('status')).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  // EXP-03 (D5)
+  it('marks the parent links as stale after a save that succeeds', async () => {
+    const { onClose } = open();
+
+    save();
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(invalidate).toHaveBeenCalledTimes(1);
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['parent-links'] });
+  });
+
+  // EXP-03 (D5)
+  it('does not mark the parent links as stale after a refusal', async () => {
+    const { create } = open({
+      create: async () => ({ error: 'cycle', ok: false }),
+    });
+
+    save();
+
+    await screen.findByRole('alert');
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(invalidate).not.toHaveBeenCalled();
   });
 
   it('saves a child: the other Person is the child', async () => {

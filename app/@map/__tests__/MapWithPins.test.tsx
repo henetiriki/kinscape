@@ -54,7 +54,10 @@ vi.mock('@ks/app/@map/useAddPin', () => ({ useAddPin: addPin }));
 
 import { MapWithPins } from '@ks/app/@map/MapWithPins';
 import { QueryProvider } from '@ks/app/QueryProvider';
-import { ReloadButton } from '@ks/features/people/__tests__/readers';
+import {
+  ReloadButton,
+  ReloadLinksButton,
+} from '@ks/features/people/__tests__/readers';
 import { useWritePin } from '@ks/features/pins';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { person } from '@ks/lib/domain/persons/__tests__/person';
@@ -108,12 +111,29 @@ const PEOPLE = [
     variants: ['Rossouw'],
   }),
 ];
-// `/data/pins` and the other URLs go to `fetchStub`, and `/data/people` to `peopleStub`, so each
-// test counts the requests of each.
+// Synthetic parent links: Person 1 is the parent of Person 2, and Person 2 of Person 3.
+const LINKS = [
+  {
+    childId: PEOPLE[1].id,
+    parentId: PEOPLE[0].id,
+  },
+  {
+    childId: PEOPLE[2].id,
+    parentId: PEOPLE[1].id,
+  },
+];
+// `/data/pins` and the other URLs go to `fetchStub`, `/data/people` to `peopleStub` and
+// `/data/parent-links` to `linksStub`, so each test counts the requests of each.
 const fetchStub = vi.fn();
 const peopleStub = vi.fn();
-const routedFetch = (url: string, ...rest: unknown[]) =>
-  url === '/data/people' ? peopleStub(url) : fetchStub(url, ...rest);
+const linksStub = vi.fn();
+const routedFetch = (url: string, ...rest: unknown[]) => {
+  if (url === '/data/people') return peopleStub(url);
+
+  return url === '/data/parent-links'
+    ? linksStub(url)
+    : fetchStub(url, ...rest);
+};
 // The row text of the Pins layer at 1850 and at 1860.
 const captions = () =>
   screen.queryAllByTestId('layer-row').find(row => row.dataset.layer === 'pins')
@@ -132,6 +152,8 @@ beforeEach(() => {
   fetchStub.mockReset();
   peopleStub.mockReset();
   peopleStub.mockImplementation(() => Promise.resolve(Response.json(PEOPLE)));
+  linksStub.mockReset();
+  linksStub.mockImplementation(() => Promise.resolve(Response.json(LINKS)));
   shell.mockClear();
   addPin.mockReset();
   addPin.mockReturnValue({});
@@ -940,6 +962,149 @@ describe('the filters', () => {
       );
       fireEvent.keyDown(screen.getByRole('alert'), { key: 'Escape' });
       expect(screen.queryByRole('alert')).toBeNull();
+    });
+  });
+
+  // EXP-03, PPL-02
+  describe('Branch', () => {
+    const branchReady = async () => {
+      await loaded();
+      await waitFor(() => {
+        expect(lastShell().filters.people.branchDisabled).toBe(false);
+      });
+    };
+    const branch = (extra: Partial<typeof NO_FILTERS>) =>
+      act(() => lastShell().filters.onChange({ ...NO_FILTERS, ...extra }));
+
+    it('keeps the Pins of X and of each descendant, and of X and each ancestor, with no other request', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      renderMap();
+      await branchReady();
+      branch({ branch: 'descendants', branchPerson: idOf(PEOPLE[1]) });
+      expect(captions()).toBe(
+        '0 of 3 shown on this date | 0 of 3 shown on this date'
+      );
+      branch({ branch: 'ancestors', branchPerson: idOf(PEOPLE[0]) });
+      expect(captions()).toBe(LOADED);
+      expect(fetchStub).toHaveBeenCalledExactlyOnceWith('/data/pins');
+      expect(linksStub).toHaveBeenCalledExactlyOnceWith('/data/parent-links');
+    });
+
+    it('lists "Choose a person" first in the choices of the second field', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      renderMap();
+      await branchReady();
+
+      expect(lastShell().filters.people.branchChoices[0]).toEqual({
+        label: 'Choose a person',
+        value: '',
+      });
+    });
+
+    // D4
+    it('disables Branch while the links load, with no message', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      linksStub.mockImplementation(() => new Promise(() => {}));
+      renderMap();
+      await loaded();
+      await waitFor(() => {
+        expect(lastShell().filters.people.disabled).toBe(false);
+      });
+
+      expect(lastShell().filters.people.branchDisabled).toBe(true);
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    // D4
+    it('disables Branch while the Persons fail, and leaves Person and Surname to the Persons', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      peopleStub.mockImplementation(() =>
+        Promise.resolve(new Response(null, { status: 401 }))
+      );
+      renderMap();
+
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        'Your people did not load.'
+      );
+      expect(lastShell().filters.people.branchDisabled).toBe(true);
+    });
+
+    // D4
+    it('shows the links toast after a failed load, and "Try again" enables Branch', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      linksStub
+        .mockImplementationOnce(() =>
+          Promise.resolve(new Response(null, { status: 401 }))
+        )
+        .mockImplementation(() => Promise.resolve(Response.json(LINKS)));
+      renderMap();
+
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        'Your family links did not load.'
+      );
+      expect(lastShell().filters.people.branchDisabled).toBe(true);
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      await waitFor(() => {
+        expect(lastShell().filters.people.branchDisabled).toBe(false);
+      });
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(linksStub).toHaveBeenCalledTimes(2);
+    });
+
+    it('shows the links toast after the Pins and the Persons toasts', async () => {
+      for (const stub of [fetchStub, peopleStub, linksStub]) {
+        stub.mockImplementation(() =>
+          Promise.resolve(new Response(null, { status: 401 }))
+        );
+      }
+      renderMap();
+
+      for (const text of [
+        'Your pins did not load.',
+        'Your people did not load.',
+        'Your family links did not load.',
+      ]) {
+        expect((await screen.findByRole('alert')).textContent).toContain(text);
+        fireEvent.keyDown(screen.getByRole('alert'), { key: 'Escape' });
+      }
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    // D5
+    it('asks again for the links that a saved link marks as stale', async () => {
+      fetchStub.mockResolvedValue(Response.json(PINS));
+      render(
+        <QueryProvider>
+          <MapWithPins {...props} />
+          <ReloadLinksButton />
+        </QueryProvider>
+      );
+      await branchReady();
+      branch({ branch: 'ancestors', branchPerson: idOf(PEOPLE[2]) });
+      expect(captions()).toBe(LOADED);
+      linksStub.mockImplementation(() => Promise.resolve(Response.json([])));
+      fireEvent.click(screen.getByRole('button', { name: 'Reload links' }));
+      await waitFor(() => {
+        expect(captions()).toBe(
+          '0 of 3 shown on this date | 0 of 3 shown on this date'
+        );
+      });
+      expect(linksStub).toHaveBeenCalledTimes(2);
+    });
+
+    it('closes the popup of a Pin that the branch hides', async () => {
+      fetchStub.mockImplementation((url: string) =>
+        Promise.resolve(
+          url === '/data/pins'
+            ? Response.json(PINS)
+            : Response.json({ eventType: 'residence', givenNames: 'A' })
+        )
+      );
+      renderMap();
+      await branchReady();
+      act(() => lastShell().onOpenPin(PINS[0].id));
+      branch({ branch: 'descendants', branchPerson: idOf(PEOPLE[1]) });
+      expect(lastShell().pin).toBeUndefined();
     });
   });
 

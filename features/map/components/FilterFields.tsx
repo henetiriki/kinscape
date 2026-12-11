@@ -7,8 +7,19 @@ import { TokenField } from '@ks/app/components/forms/TokenField';
 
 import styles from '@ks/features/map/components/FilterFields.module.css';
 
+type BranchPersonProps = {
+  /** The Persons of the second field. */
+  branchPeople: Choice[];
+  branchPerson: string;
+  /** The label of the second field, such as "Ancestors of". */
+  branchPersonLabel: string;
+  onBranchPersonChange: (value: string) => void;
+};
+
 type BranchProps = {
   branch: string;
+  /** True while the Persons or the parent links load or after one failed to load. */
+  branchDisabled?: boolean;
   branches: Choice[];
   onBranchChange: (value: string) => void;
 };
@@ -43,11 +54,13 @@ type SurnameProps = {
 };
 
 /**
- * The Filters tab, in order: Person, Surname, Event type, Branch. The caller holds every value. A
- * field shows only when the caller gives its props (M3.3.4 gives the Event type field only).
+ * The Filters tab, in order: Person, Surname, Event type, Branch and the second Person field of
+ * Branch. The caller holds every value. A field shows only when the caller gives its props (M3.3.4
+ * gives the Event type field only).
  */
 export const FilterFields = (
-  props: Optional<BranchProps> &
+  props: Optional<BranchPersonProps> &
+    Optional<BranchProps> &
     Optional<EventProps> &
     Optional<PersonProps> &
     Optional<SurnameProps>
@@ -82,10 +95,20 @@ export const FilterFields = (
     )}
     {props.branches && (
       <SelectField
+        disabled={props.branchDisabled}
         label='Branch'
         onChange={event => props.onBranchChange(event.target.value)}
         options={props.branches}
         value={props.branch}
+      />
+    )}
+    {props.branchPeople && (
+      <SelectField
+        disabled={props.branchDisabled}
+        label={props.branchPersonLabel}
+        onChange={event => props.onBranchPersonChange(event.target.value)}
+        options={props.branchPeople}
+        value={props.branchPerson}
       />
     )}
   </div>

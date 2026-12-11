@@ -371,6 +371,7 @@ const MapPane = ({ padding, phone, props, state }: PartArgs) => {
         <MapView
           clicked={click?.position}
           eventWindow={props.eventWindow?.value}
+          filterValue={props.filters?.value}
           handle={state.map}
           layers={props.layers}
           lookupSource={state.chain.lookupSource}
@@ -524,7 +525,26 @@ const endsOf = (eventWindow: ShellProps['eventWindow']): LayerProps['ends'] =>
     ),
   };
 
-export const MapShell = (props: ShellProps) => {
+/** The props with a mark in each `filters.onChange`. The mark starts the `filter-redraw` measure of `MapView`. */
+const withFilterMark = (props: ShellProps): ShellProps => {
+  const { filters } = props;
+
+  return filters
+    ? {
+        ...props,
+        filters: {
+          ...filters,
+          onChange: value => {
+            performance.mark('filter-change');
+            filters.onChange(value);
+          },
+        },
+      }
+    : props;
+};
+
+export const MapShell = (shellProps: ShellProps) => {
+  const props = withFilterMark(shellProps);
   const { eventWindow, layers, onClosePin, pin, sources } = props;
   const phone = usePhone();
   const state = useShellState(layers);

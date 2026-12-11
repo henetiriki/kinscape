@@ -4,7 +4,11 @@ import { useState } from 'react';
 
 import type { ChipOption, Tab } from '@ks/app/components/actions/types';
 import type { FilterPeople } from '@ks/features/map/types';
-import type { EventType, PinFilters } from '@ks/lib/domain/pins/types.ts';
+import type {
+  Branch,
+  EventType,
+  PinFilters,
+} from '@ks/lib/domain/pins/types.ts';
 
 import {
   ClearFilters,
@@ -15,7 +19,9 @@ import { parsePersonId } from '@ks/lib/domain/ids/ids.mts';
 import {
   activeFields,
   ALL_EVENTS,
+  BRANCHES,
   NO_FILTERS,
+  withBranch,
 } from '@ks/lib/domain/pins/filters.mts';
 import { EVENT_ORDER, eventLabel } from '@ks/lib/ui/EventGlyph';
 
@@ -47,7 +53,41 @@ const toggled = ({ events }: PinFilters, toggle: string): EventType[] =>
     event === toggle ? !events.includes(event) : events.includes(event)
   );
 
-/** The fields of the Filters tab. Person and Surname show only with `people`. */
+/** The label of each direction in the Branch field, and of its second field (M3.3.1 D3). */
+const BRANCH_TEXT: Record<Branch, { choice: string; label: string }> = {
+  ancestors: { choice: 'Ancestors of…', label: 'Ancestors of' },
+  descendants: { choice: 'Descendants of…', label: 'Descendants of' },
+};
+
+const BRANCH_CHOICES = [
+  { label: 'Everyone', value: '' },
+  ...BRANCHES.map(value => ({ label: BRANCH_TEXT[value].choice, value })),
+];
+
+/** The direction that `text` names, or `''` for "Everyone" and for text that is no direction. */
+const directionOf = (text: string): '' | Branch =>
+  BRANCHES.find(branch => branch === text) ?? '';
+
+/**
+ * The second field of Branch: it shows when Branch has a direction. "Choose a person" has the empty
+ * value, which is no Person id.
+ */
+const branchPersonProps = (
+  value: PinFilters,
+  { branchChoices }: FilterPeople,
+  onChange: (value: PinFilters) => void
+) =>
+  value.branch === ''
+    ? {}
+    : {
+        branchPeople: branchChoices,
+        branchPerson: value.branchPerson,
+        branchPersonLabel: BRANCH_TEXT[value.branch].label,
+        onBranchPersonChange: (text: string) =>
+          onChange({ ...value, branchPerson: parsePersonId(text) ?? '' }),
+      };
+
+/** The fields of the Filters tab. Person, Surname and Branch show only with `people`. */
 const Fields = ({
   onChange,
   people,
@@ -63,6 +103,11 @@ const Fields = ({
   return people ? (
     <FilterFields
       {...events}
+      {...branchPersonProps(value, people, onChange)}
+      branch={value.branch}
+      branchDisabled={people.branchDisabled}
+      branches={BRANCH_CHOICES}
+      onBranchChange={text => onChange(withBranch(value, directionOf(text)))}
       // "Anyone" has the empty value, which is no Person id.
       onPersonChange={text =>
         onChange({ ...value, person: parsePersonId(text) ?? '' })

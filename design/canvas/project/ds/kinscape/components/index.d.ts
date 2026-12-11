@@ -120,10 +120,17 @@ export type FanPin = {
     reading: string;
 };
 /**
- * What the Person and Surname fields need of the Persons. `choices` starts with "Anyone". `disabled`
- * is true while the Persons load and after a failed load. `helper` is the line under Surname.
+ * What the Person, Surname and Branch fields need of the Persons. `choices` starts with "Anyone".
+ * `branchChoices` starts with "Choose a person". `disabled` is true while the Persons load and
+ * after a failed load. `branchDisabled` is also true while the parent links load or after they
+ * failed. `helper` is the line under Surname.
  */
 export type FilterPeople = {
+    branchChoices: {
+        label: string;
+        value: string;
+    }[];
+    branchDisabled: boolean;
     choices: {
         label: string;
         value: string;
@@ -990,8 +997,18 @@ export declare const EventWindowField: ({ onChange, value, }: {
 }) => import("react").JSX.Element;
 export type EventWindowFieldProps = Parameters<typeof EventWindowField>[0];
 
+type BranchPersonProps = {
+    /** The Persons of the second field. */
+    branchPeople: Choice[];
+    branchPerson: string;
+    /** The label of the second field, such as "Ancestors of". */
+    branchPersonLabel: string;
+    onBranchPersonChange: (value: string) => void;
+};
 type BranchProps = {
     branch: string;
+    /** True while the Persons or the parent links load or after one failed to load. */
+    branchDisabled?: boolean;
     branches: Choice[];
     onBranchChange: (value: string) => void;
 };
@@ -1025,10 +1042,11 @@ type SurnameProps = {
     surnamesDisabled?: boolean;
 };
 /**
- * The Filters tab, in order: Person, Surname, Event type, Branch. The caller holds every value. A
- * field shows only when the caller gives its props (M3.3.4 gives the Event type field only).
+ * The Filters tab, in order: Person, Surname, Event type, Branch and the second Person field of
+ * Branch. The caller holds every value. A field shows only when the caller gives its props (M3.3.4
+ * gives the Event type field only).
  */
-export declare const FilterFields: (props: Optional<BranchProps> & Optional<EventProps> & Optional<PersonProps> & Optional<SurnameProps>) => import("react").JSX.Element;
+export declare const FilterFields: (props: Optional<BranchPersonProps> & Optional<BranchProps> & Optional<EventProps> & Optional<PersonProps> & Optional<SurnameProps>) => import("react").JSX.Element;
 /** The Panel's `end` node on the Filters tab: a button at the left of the body's end. */
 declare const ClearFilters: ({ onClear }: {
     onClear: () => void;

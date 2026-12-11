@@ -14,6 +14,23 @@
   border-radius: var(--radius-panel);
   display: inline-flex;
   padding: 0 var(--space-inset-xs) 0 var(--space-inset-s);
+  /* The anchor of the results list. */
+  position: relative;
+}
+
+/* The results hang under the form, on its left edge. The pill's list is as wide as the pill. */
+.results {
+  left: 0;
+  position: absolute;
+  top: calc(100% + var(--space-inset-2xs));
+}
+
+.results[data-form='bar'] {
+  width: var(--layout-person-list);
+}
+
+.results[data-form='pill'] {
+  width: 100%;
 }
 
 .pill {

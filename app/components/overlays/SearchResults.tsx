@@ -74,9 +74,9 @@ const Group = ({
 
 /**
  * The results of a search (EXP-04): a listbox of groups. Each group has a heading, its rows and an
- * optional "more" line. With no rows in any group, the list holds only the `empty` line. A caller
- * gives each row as data, and `activeId` is the option id of the row with the active look. The
- * caller sets the width and the place.
+ * optional "more" line. The list leaves out a group with no rows. With no rows in any group, the
+ * list holds only the `empty` line. A caller gives each row as data, and `activeId` is the option
+ * id of the row with the active look. The caller sets the width and the place.
  */
 export const SearchResults = ({
   activeId,
@@ -94,29 +94,33 @@ export const SearchResults = ({
   id: string;
   label: string;
   onPick: OnPick;
-}) => (
-  <div
-    aria-label={label}
-    className={styles.list}
-    id={id}
-    // A press on the list keeps the focus in the field.
-    onMouseDown={event => event.preventDefault()}
-    role='listbox'
-    tabIndex={-1}>
-    {groups.every(group => group.rows.length === 0) ? (
-      <p className={styles.line} role='status'>
-        <Text variant='small'>{empty}</Text>
-      </p>
-    ) : (
-      groups.map(group => (
-        <Group
-          activeId={activeId}
-          group={group}
-          id={id}
-          key={group.id}
-          onPick={onPick}
-        />
-      ))
-    )}
-  </div>
-);
+}) => {
+  const shown = groups.filter(group => group.rows.length > 0);
+
+  return (
+    <div
+      aria-label={label}
+      className={styles.list}
+      id={id}
+      // A press on the list keeps the focus in the field.
+      onMouseDown={event => event.preventDefault()}
+      role='listbox'
+      tabIndex={-1}>
+      {shown.length === 0 ? (
+        <p className={styles.line} role='status'>
+          <Text variant='small'>{empty}</Text>
+        </p>
+      ) : (
+        shown.map(group => (
+          <Group
+            activeId={activeId}
+            group={group}
+            id={id}
+            key={group.id}
+            onPick={onPick}
+          />
+        ))
+      )}
+    </div>
+  );
+};

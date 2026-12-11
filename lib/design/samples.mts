@@ -98,7 +98,8 @@ export const personRows = (query: string, count = Infinity) =>
     .slice(0, count)
     .map(({ match, person }) => ({ person, variant: match.variant }));
 
-const result = (
+/** A Person row of a results list: a deceased Person with readings for both dates. */
+export const personResult = (
   id: string,
   givenNames: string,
   surname: string,
@@ -143,11 +144,11 @@ export const ROSS_RESULTS: ResultGroup[] = [
     id: 'people',
     more: '3 more: type more letters',
     rows: [
-      result('p1', 'Maria', 'Rossouw', '1871', '1944'),
-      result('p2', 'Hester', 'Botha', '1862', '1931', {
+      personResult('p1', 'Maria', 'Rossouw', '1871', '1944'),
+      personResult('p2', 'Hester', 'Botha', '1862', '1931', {
         maidenName: 'Rossouw',
       }),
-      result('p3', 'Johannes', 'Rossau', '1838', '1899', {
+      personResult('p3', 'Johannes', 'Rossau', '1838', '1899', {
         matchedVariant: 'Rossouw',
       }),
     ],

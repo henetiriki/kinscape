@@ -1650,7 +1650,7 @@ export const CARDS: Card[] = [
     width: 736,
   },
   {
-    // The width that the caller gives the list in the bar.
+    // A sample width: the list fills the box that the caller sets. The Person field list uses the same token.
     box: 'var(--layout-person-list)',
     design: [],
     group: 'Overlays',

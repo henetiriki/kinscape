@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ResultGroup } from '@ks/app/components/overlays/types';
 
 import { SearchBar } from '@ks/features/map/components/SearchBar';
+import { personResult } from '@ks/lib/design/samples.mts';
 
 // EXP-04
 it('wraps a search input named "Search people and places" in a search form', () => {
@@ -110,19 +111,9 @@ const GROUPS: ResultGroup[] = [
   {
     heading: 'People',
     id: 'people',
-    rows: ['Maria', 'Pieter'].map(name => ({
-      id: name,
-      kind: 'person' as const,
-      props: {
-        born: '1871',
-        bornReading: 'In 1871',
-        deceased: true,
-        died: '1944',
-        diedReading: 'In 1944',
-        givenNames: name,
-        surname: 'Rossouw',
-      },
-    })),
+    rows: ['Maria', 'Pieter'].map(name =>
+      personResult(name, name, 'Rossouw', '1871', '1944')
+    ),
   },
   {
     heading: 'Places',

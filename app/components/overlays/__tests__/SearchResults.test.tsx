@@ -7,27 +7,18 @@ import {
   optionId,
   SearchResults,
 } from '@ks/app/components/overlays/SearchResults';
-
-const person = (id: string, givenNames: string, maidenName?: string) => ({
-  id,
-  kind: 'person' as const,
-  props: {
-    born: '1871',
-    bornReading: 'In 1871',
-    deceased: true,
-    died: '1944',
-    diedReading: 'In 1944',
-    givenNames,
-    maidenName,
-    surname: 'Rossouw',
-  },
-});
+import { personResult } from '@ks/lib/design/samples.mts';
 
 const people: ResultGroup = {
   heading: 'People',
   id: 'people',
   more: '3 more: type more letters',
-  rows: [person('p1', 'Maria', 'Fourie'), person('p2', 'Pieter')],
+  rows: [
+    personResult('p1', 'Maria', 'Rossouw', '1871', '1944', {
+      maidenName: 'Fourie',
+    }),
+    personResult('p2', 'Pieter', 'Rossouw', '1871', '1944'),
+  ],
 };
 const places: ResultGroup = {
   heading: 'Places',
@@ -111,6 +102,15 @@ describe('the search results list', () => {
     expect(screen.getByRole('status').textContent).toBe(
       'No people or places match'
     );
+  });
+
+  it('leaves out a group with no rows, with its heading', () => {
+    list({ groups: [people, { ...places, rows: [] }] });
+    expect(
+      screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent)
+    ).toEqual(['People']);
+    expect(screen.queryByRole('group', { name: 'Places' })).toBeNull();
+    expect(screen.getAllByRole('option')).toHaveLength(2);
   });
 
   it('draws a Person row as PickerRow draws it, with the maiden name', () => {

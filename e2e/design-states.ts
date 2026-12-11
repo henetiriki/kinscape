@@ -1,4 +1,10 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+
+/** Waits for the slide-in of a dialog, so a measure or a screenshot reads its resting place. */
+export const settled = (dialog: Locator) =>
+  dialog.evaluate(node =>
+    Promise.all(node.getAnimations().map(animation => animation.finished))
+  );
 
 /** Chooses "Add" in the group `title` of the Relationships page, as an Account does. */
 const add = (page: Page, title: 'Children' | 'Parents' | 'Spouses') =>
@@ -175,6 +181,7 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   },
   // The boards draw the phone sheet with no focus ring on a tab.
   'phone-sheet-filters': async page => {
+    await settled(page.getByRole('dialog'));
     await page
       .getByRole('dialog')
       .getByRole('tab', { name: /^Filters/ })
@@ -186,6 +193,7 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
       .blur();
   },
   'phone-sheet-layers': async page => {
+    await settled(page.getByRole('dialog'));
     await page.getByRole('dialog').getByRole('tab').first().blur();
   },
   // The board shows the form of a Pin at its own point: the precision is fixed.

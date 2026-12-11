@@ -4,6 +4,8 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
+import { settled } from '@ks/e2e/design-states';
+
 const drawnPolities = async (page: Page) => {
   await page.waitForFunction(() => 'kinscapeMap' in window);
 
@@ -23,12 +25,6 @@ const sheet = (page: Page) => page.getByRole('region', { name: 'Map date' });
 
 const box = async (locator: ReturnType<Page['locator']>) =>
   (await locator.boundingBox())!;
-
-/** Waits for the slide-in of a dialog, so a measure reads its resting place. */
-const settled = (dialog: ReturnType<Page['locator']>) =>
-  dialog.evaluate(node =>
-    Promise.all(node.getAnimations().map(animation => animation.finished))
-  );
 
 const typeDate = async (page: Page, text: string) => {
   await field(page).fill(text);

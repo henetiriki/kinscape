@@ -1,0 +1,59 @@
+<!-- @dsCard group="Overlays" height=1000 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+body { margin: 0; padding: 16px; font-family: var(--font-body); }
+#root { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-gap-m) var(--space-gap-l); }
+.ks-case { margin: 0; display: flex; flex-direction: column; gap: var(--space-gap-xs); padding: 0 0; width: var(--layout-person-list); }
+.ks-label { color: var(--ink-3); }
+.ks-case[data-form='running'] { display: block; }
+.ks-case[data-form='running'] > .ks-label { display: block; margin-bottom: var(--space-stack-xs); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function () {
+  var h = React.createElement;
+  var noop = function () {};
+  var Control = window.KinScape["SearchResults"];
+  var handlers = ["onPick"];
+  var states = [{"label":"SearchResults · results","props":{"activeId":"results-p1","empty":"No people or places match","groups":[{"heading":"People","id":"people","more":"3 more: type more letters","rows":[{"id":"p1","kind":"person","props":{"born":"1871","bornReading":"In 1871","deceased":true,"died":"1944","diedReading":"In 1944","givenNames":"Maria","surname":"Rossouw"}},{"id":"p2","kind":"person","props":{"born":"1862","bornReading":"In 1862","deceased":true,"died":"1931","diedReading":"In 1931","givenNames":"Hester","surname":"Botha","maidenName":"Rossouw"}},{"id":"p3","kind":"person","props":{"born":"1838","bornReading":"In 1838","deceased":true,"died":"1899","diedReading":"In 1899","givenNames":"Johannes","surname":"Rossau","matchedVariant":"Rossouw"}}]},{"heading":"Places","id":"places","rows":[{"id":"place-1","kind":"place","props":{"line":"Farm · Cape Colony","name":"Rossfontein"}},{"id":"place-2","kind":"place","props":{"line":"Hill · Natal","name":"Rosskop"}}]}],"id":"results","label":"Search results"}},{"label":"SearchResults · other name","props":{"activeId":"other-place-3","empty":"No people or places match","groups":[{"heading":"Places","id":"places","rows":[{"id":"place-3","kind":"place","props":{"also":"Port Elizabeth","line":"Town or city · Cape Colony","name":"Gqeberha"}}]}],"id":"other","label":"Search results"}},{"label":"SearchResults · no match","props":{"empty":"No people or places match","groups":[],"id":"none","label":"Search results"}}];
+  var give = function (props, names) {
+    names.forEach(function (name) {
+      var at = name.indexOf('.');
+      if (at < 0) { props[name] = noop; return; }
+      var prop = name.slice(0, at);
+      var key = name.slice(at + 1);
+      var withKey = function (item) {
+        var copy = Object.assign({}, item);
+        copy[key] = noop;
+        return copy;
+      };
+      if (props[prop] === undefined) return;
+      props[prop] = Array.isArray(props[prop]) ? props[prop].map(withKey) : withKey(props[prop]);
+    });
+  };
+  var make = function (slot, key) {
+    var props = Object.assign({ key: key }, slot.props);
+    give(props, slot.handlers || []);
+    var part = window.KinScape[slot.control];
+    return slot.children === undefined ? h(part, props) : h(part, props, slot.children);
+  };
+  var items = states.map(function (state, index) {
+    var props = Object.assign({ key: index }, state.props);
+    give(props, handlers);
+    Object.keys(state.slots || {}).forEach(function (name) { props[name] = make(state.slots[name], name); });
+    var children = Array.isArray(state.children) ? state.children.map(make) : state.children;
+    var control = children === undefined ? h(Control, props) : h(Control, props, children);
+    return h('figure', Object.assign({ className: 'ks-case', key: index }, state.form ? { 'data-form': state.form.name, style: { width: state.form.box } } : {}), h('figcaption', { className: 'small ks-label', id: 'ks-case-' + index }, state.label), control);
+  });
+  ReactDOM.flushSync(function () {
+    ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, items));
+  });
+})();
+</script>
+</body>
+</html>

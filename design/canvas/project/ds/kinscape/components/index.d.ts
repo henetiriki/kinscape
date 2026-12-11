@@ -1,4 +1,4 @@
-import type { ComponentProps, ComponentPropsWithoutRef, ComponentType, KeyboardEvent, ReactNode, Ref } from 'react';
+import type { ComponentProps, ComponentPropsWithoutRef, ComponentType, ElementType, KeyboardEvent, ReactNode, Ref } from 'react';
 import type { ExpressionSpecification, LayerSpecification, SourceSpecification } from 'maplibre-gl';
 import type { z } from 'zod';
 import { z } from 'zod';
@@ -101,6 +101,26 @@ export type PopupPin = {
     people: string;
     title: string;
 };
+/** A group of search results: a heading, its rows and an optional "more" line. */
+export type ResultGroup = {
+    heading: string;
+    id: string;
+    /** The line after the last row, such as "3 more: type more letters". */
+    more?: string;
+    rows: ResultRow[];
+};
+/** One row of a search results list: a Person row or a Place row. `id` is unique in the list. */
+export type ResultRow = {
+    id: string;
+} & ({
+    kind: 'person';
+    props: RowProps<typeof PickerRow>;
+} | {
+    kind: 'place';
+    props: RowProps<typeof PlaceRow>;
+});
+/** The props of a row, less the ones that the list sets. */
+type RowProps<Row extends ElementType> = Omit<ComponentProps<Row>, 'onClick' | 'state' | 'tabIndex'>;
 
 /**
  * The click popup of a click on empty map: floating at the `place` of `position` (longitude,
@@ -819,15 +839,30 @@ export declare const TokenField: ({ defaultValues, disabled, error, helper, labe
 }) => import("react").JSX.Element;
 export type TokenFieldProps = Parameters<typeof TokenField>[0];
 
+type InputProps = Omit<ComponentProps<'input'>, 'aria-label' | 'className' | 'id' | 'onKeyDown' | 'results' | 'size' | 'type'>;
+type Results = {
+    /** Starts the list open, as a card shows it. */
+    defaultOpen?: boolean;
+    empty: string;
+    onPick: (row: ResultRow) => void;
+    results: ResultGroup[];
+} | {
+    defaultOpen?: undefined;
+    empty?: undefined;
+    onPick?: undefined;
+    results?: undefined;
+};
 /**
  * The map's search. `bar` is the desktop form: the Wordmark, a divider and the field, which owns "/".
- * `pill` is the phone's: the icon, the bare field and an `account` slot. It has no results.
+ * `pill` is the phone's: the icon, the bare field and an `account` slot. With `results`, the field is
+ * a combobox and the list hangs under the form (EXP-04): Down and Up move the active row, Enter picks
+ * it. The first Esc closes the list, the next clears the text and the last leaves the field.
  */
-export declare const SearchBar: ({ account, form, ...rest }: {
+export declare const SearchBar: ({ account, defaultOpen, empty, form, onPick, results, ...rest }: {
     /** The pill's trailing slot: the Avatar. */
     account?: ReactNode;
     form: "bar" | "pill";
-} & Omit<ComponentProps<"input">, "aria-label" | "className" | "id" | "onKeyDown" | "size" | "type">) => import("react").JSX.Element;
+} & InputProps & Results) => import("react").JSX.Element;
 export type SearchBarProps = Parameters<typeof SearchBar>[0];
 
 /**
@@ -1450,6 +1485,41 @@ export declare const ChainRows: ({ rows, }: {
     }[];
 }) => import("react").JSX.Element;
 export type ChainRowsProps = Parameters<typeof ChainRows>[0];
+
+/**
+ * One Place in a picker. It shows the name, an optional "also {name}" note and a second line. The
+ * whole row is one button that picks the Place. It has the states of `PickerRow`.
+ */
+export declare const PlaceRow: ({ also, line, name, state, ...rest }: {
+    /** The name of the Place on the map date, when it differs from the name that matched. */
+    also?: string;
+    /** The second line, such as the precision and the innermost Polity. */
+    line: string;
+    name: string;
+    state?: ControlState;
+} & Omit<ComponentProps<"button">, "children" | "className" | "type">) => import("react").JSX.Element;
+export type PlaceRowProps = Parameters<typeof PlaceRow>[0];
+
+/** The id of the option of a row: the list's `id`, a hyphen and the row's id. */
+declare const optionId: (list: string, rowId: string) => string;
+type OnPick = (row: ResultRow) => void;
+/**
+ * The results of a search (EXP-04): a listbox of groups. Each group has a heading, its rows and an
+ * optional "more" line. With no rows in any group, the list holds only the `empty` line. A caller
+ * gives each row as data, and `activeId` is the option id of the row with the active look. The
+ * caller sets the width and the place.
+ */
+export declare const SearchResults: ({ activeId, empty, groups, id, label, onPick, }: {
+    /** The option id (`optionId`) of the active row. */
+    activeId?: string;
+    /** The line that shows when no group has a row. */
+    empty: string;
+    groups: ResultGroup[];
+    id: string;
+    label: string;
+    onPick: OnPick;
+}) => import("react").JSX.Element;
+export type SearchResultsProps = Parameters<typeof SearchResults>[0];
 
 /** The phone's non-modal date sheet: the map stays usable behind it. Collapsed or expanded; the grabber toggles it. */
 export declare const BottomSheet: ({ children, expanded, onExpandedChange, }: {

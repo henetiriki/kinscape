@@ -32,7 +32,7 @@ class Component extends DCLogic {
     if (!React || !K) return {};
 
     const h = React.createElement;
-    const { drawn, listBox, listHeading, listLine, mount, placeRow, toastBox } = window.KinScapeBoard;
+    const { drawn, mount, toastBox } = window.KinScapeBoard;
     const noop = () => {};
     const variant = this.props.variant ?? 'add-button';
     // The click popup, and the looks that start from it or from the default board: no panel form.
@@ -114,13 +114,14 @@ class Component extends DCLogic {
     const sources = h(K.TextAreaField, { defaultValue: errors ? LONG : values.sources, error: errors ? 'Use 10,000 characters or fewer.' : undefined, label: 'Sources', rows: 2 });
     const notes = h(K.TextAreaField, { defaultValue: errors ? LONG : values.notes, error: errors ? 'Use 10,000 characters or fewer.' : undefined, label: 'Notes', rows: 2 });
 
-    // The "Place name" field above Coordinates (EXP-04). Its list is the results list of M3.3.1 with the Places group only.
+    // The "Place name" field above Coordinates (EXP-04). Its list is `SearchResults` with the Places group only.
     // The rows read the precision and the innermost Polity on the Map date, 14 June 1901.
     const PLACE_TEXT = { 'edit-place': 'Example Farm', 'place-matches': 'Riet', 'place-new': 'Rietfontein', 'place-picked': 'Rietfontein' };
     const PLACE_HELPER = { 'edit-place': 'Farm · Orange Free State', 'place-matches': 'A new Place named Riet', 'place-new': 'A new Place named Rietfontein', 'place-picked': 'Farm · Cape Colony', 'place-unnamed': 'Name this place' };
+    const PLACE_ROW = (id, name, line) => ({ id, kind: 'place', props: { line, name } });
     const PLACE_LIST = {
-      'place-matches': [placeRow({ line: 'Farm · Cape Colony', name: 'Rietfontein' }), placeRow({ line: 'Farm · Orange Free State', name: 'Rietkuil' }), placeRow({ line: 'Town or city · Transvaal', name: 'Rietvlei' })],
-      'place-new': [listLine('No places match', 'status')]
+      'place-matches': [PLACE_ROW('place-1', 'Rietfontein', 'Farm · Cape Colony'), PLACE_ROW('place-2', 'Rietkuil', 'Farm · Orange Free State'), PLACE_ROW('place-3', 'Rietvlei', 'Town or city · Transvaal')],
+      'place-new': []
     };
     let placeName = null;
 
@@ -130,7 +131,7 @@ class Component extends DCLogic {
     } else if (variant.startsWith('place-') || variant === 'edit-place') {
       placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } },
         field(K.TextField, { defaultValue: PLACE_TEXT[variant] ?? '', helper: PLACE_HELPER[variant], label: 'Place name', placeholder: 'Search or name a place' }),
-        PLACE_LIST[variant] ? mount(listBox([listHeading('Places')].concat(PLACE_LIST[variant]), 'Places')) : null);
+        PLACE_LIST[variant] ? h(K.SearchResults, { empty: 'No places match', groups: [{ heading: 'Places', id: 'places', rows: PLACE_LIST[variant] }], id: 'place-results', label: 'Places', onPick: noop }) : null);
     }
 
     const loading = variant === 'edit-loading';

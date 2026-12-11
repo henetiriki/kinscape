@@ -56,34 +56,32 @@
   // The toast box of a Map board: bottom centre of the free map area, above the dock. The Pin-save toast and the search messages sit here.
   const toastBox = toast => window.React.createElement('div', { style: { position: 'absolute', left: 'var(--layout-dock-left)', right: 'var(--size-gutter)', bottom: 'calc(var(--layout-furniture-bottom) + var(--layout-dock-height) + var(--space-inset-m))', display: 'flex', justifyContent: 'center', zIndex: 'var(--z-furniture)' } }, toast);
 
-  // The search results list that hangs under the search bar (EXP-04), as markup for `mount`. A Person row is a PickerRow.
-  // Four parts have no component: the group heading, the Place row, the "more" line and the "no match" line.
-  // The Drafts board "Search results" draws them with these helpers, and M3.3.8 builds the list from that drawing.
-  // The caller sets the width of the box that holds the list.
-  const listHeading = text => `<h3 style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l) var(--space-inset-2xs); font-size: var(--type-overline-size); line-height: var(--type-overline-line); font-weight: var(--type-overline-weight); letter-spacing: var(--type-overline-tracking); text-transform: uppercase; color: var(--ink-3)">${text}</h3>`;
-  const personRow = (person, state) => `<x-import component-from-global-scope="KinScape.PickerRow" surname="${person.surname}" given-names="${person.givenNames}" born="${person.born}" born-reading="${person.born}" died="${person.died}" died-reading="${person.died}" deceased="true"${person.maidenName ? ` maiden-name="${person.maidenName}"` : ''}${person.variant ? ` matched-variant="${person.variant}"` : ''}${state ? ` state="${state}"` : ''}></x-import>`;
-  const placeRow = (place, state) => `<div role="option" style="display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: var(--size-row-l); padding: var(--space-inset-xs) var(--space-inset-l); background: ${state === 'hover' ? 'var(--surface-2)' : 'transparent'}"><span style="display: flex; align-items: baseline; gap: var(--space-gap-xs)">${TEXT('title', 'span', place.name)}${place.also ? `<span style="color: var(--ink-3); font-size: var(--type-small-size); line-height: var(--type-small-line)">also ${place.also}</span>` : ''}</span>${TEXT('small', 'span', place.line)}</div>`;
-  const listLine = (text, role) => `<p role="${role}" style="margin: 0; padding: var(--space-inset-xs) var(--space-inset-l); color: var(--ink-3); font-size: var(--type-small-size); line-height: var(--type-small-line)">${text}</p>`;
-  const listBox = (parts, label = 'Search results') => `<div role="listbox" aria-label="${label}" style="box-sizing: border-box; width: 100%; padding: var(--space-inset-2xs) 0; background: var(--surface); border-radius: var(--radius-panel); box-shadow: var(--shadow-floating); display: flex; flex-direction: column">${parts.join('')}</div>`;
+  // The rows of the search results list (EXP-04), as the groups that `KinScape.SearchBar` takes as `results`.
+  // `KinScape.SearchResults` draws the list. The first row is the active one, as the arrow keys leave it.
+  const person = (id, surname, givenNames, born, died, more) => ({ id, kind: 'person', props: { born, bornReading: `In ${born}`, deceased: true, died, diedReading: `In ${died}`, givenNames, surname, ...more } });
+  const place = (id, name, line, also) => ({ id, kind: 'place', props: { also, line, name } });
   // Synthetic people and places. The Results form of "Ross" has 5 of 8 people: 3 more.
-  const SEARCH_PEOPLE = [
-    { surname: 'Botha', givenNames: 'Hester', maidenName: 'Rossouw', born: '1862', died: '1931' },
-    { surname: 'Rossau', givenNames: 'Johannes', variant: 'Rossouw', born: '1838', died: '1899' },
-    { surname: 'Rossouw', givenNames: 'Maria', born: '1871', died: '1944' },
-    { surname: 'Rossouw', givenNames: 'Pieter', born: '1850', died: '1901' },
-    { surname: 'Rossouw', givenNames: 'Sarel', born: '1879', died: '1948' }
-  ];
-  const SEARCH_PLACES = [{ line: 'Farm · Cape Colony', name: 'Rossfontein' }, { line: 'Hill · Natal', name: 'Rosskop' }];
   const searchResults = {
-    // "Ross": the first row is the active one, as the arrow keys leave it.
-    results: () => listBox([
-      listHeading('People'), ...SEARCH_PEOPLE.map((person, at) => personRow(person, at === 0 ? 'hover' : undefined)), listLine('3 more: type more letters', 'status'),
-      listHeading('Places'), ...SEARCH_PLACES.map(place => placeRow(place))
-    ]),
+    results: [
+      {
+        heading: 'People',
+        id: 'people',
+        more: '3 more: type more letters',
+        rows: [
+          person('p1', 'Botha', 'Hester', '1862', '1931', { maidenName: 'Rossouw' }),
+          person('p2', 'Rossau', 'Johannes', '1838', '1899', { matchedVariant: 'Rossouw' }),
+          person('p3', 'Rossouw', 'Maria', '1871', '1944'),
+          person('p4', 'Rossouw', 'Pieter', '1850', '1901'),
+          person('p5', 'Rossouw', 'Sarel', '1879', '1948')
+        ]
+      },
+      { heading: 'Places', id: 'places', rows: [place('place-1', 'Rossfontein', 'Farm · Cape Colony'), place('place-2', 'Rosskop', 'Hill · Natal')] }
+    ],
     // "Gqeb": the Place has another name on the map date, so the row shows the name that matched and then the name on the date.
-    'other-name': () => listBox([listHeading('Places'), placeRow({ also: 'Port Elizabeth', line: 'Town or city · Cape Colony', name: 'Gqeberha' }, 'hover')]),
-    'no-match': () => listBox([listLine('No people or places match', 'status')])
+    'other-name': [{ heading: 'Places', id: 'places', rows: [place('place-3', 'Gqeberha', 'Town or city · Cape Colony', 'Port Elizabeth')] }],
+    'no-match': []
   };
+  const SEARCH_EMPTY = 'No people or places match';
 
   // The name row of the "Place names" dialog (EXP-04), as markup for `mount`: a name, an optional From and To, and Remove.
   // No component draws it. The Drafts board "Place name row" draws it, and M3.3.15 builds PlaceNameRow from that drawing.
@@ -111,5 +109,5 @@
     style: { display: 'contents' }
   }, child);
 
-  window.KinScapeBoard = { chainRows, drawn, keepSelected, listBox, listHeading, listLine, mount, personRow, phoneTap, placeNameRow, placeNamesBody, placeRow, searchPeople: SEARCH_PEOPLE, searchResults, text: TEXT, toastBox };
+  window.KinScapeBoard = { chainRows, drawn, keepSelected, mount, phoneTap, placeNameRow, placeNamesBody, searchEmpty: SEARCH_EMPTY, searchResults, text: TEXT, toastBox };
 })();

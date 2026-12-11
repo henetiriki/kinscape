@@ -135,7 +135,7 @@ class Component extends DCLogic {
     // Boundaries draws its rows 48 tall; Basemap and Pins pass 'm' for 44.
     const layerRows = (items, size) => items.map(item => ({ checked: item.on, description: item.sub, id: item.id, label: item.label, onChange: item.toggle, size }));
     const h = React.createElement;
-    const { drawn, keepSelected, mount, toastBox } = window.KinScapeBoard;
+    const { drawn, keepSelected, searchEmpty, searchResults, toastBox } = window.KinScapeBoard;
 
     const v = vals.v;
     const notice = v.emptyDate
@@ -172,8 +172,8 @@ class Component extends DCLogic {
       'search-place-filters-hide': { action: 'Clear filters', message: 'Your filters hide the pins at ' + PLACE + '.', text: PLACE }
     };
     const find = SEARCH[variant];
-    // The list hangs 4px under the bar, on its left edge.
-    const results = find && find.list ? h('div', { style: { position: 'absolute', left: 'var(--size-gutter)', top: 'calc(var(--layout-search-top) + var(--size-search) + var(--space-inset-2xs))', width: 'var(--layout-person-list)', zIndex: 'var(--z-popup)' } }, mount(window.KinScapeBoard.searchResults[find.list]())) : null;
+    // The search bar draws the list: it hangs 4px under the bar, on its left edge.
+    const results = find && find.list ? searchResults[find.list] : undefined;
     // The toast sits where the toast after a Pin save sits: bottom centre of the free map area, above the dock.
     const message = find && find.message ? toastBox(h(K.Toast, { action: find.action, tone: 'info' }, find.message)) : null;
     // The Filters badge counts the active fields of the state (D6).
@@ -343,7 +343,7 @@ class Component extends DCLogic {
     <circle cx="670" cy="494" r="17" fill="none" stroke="#264F29" stroke-width="2.5" vector-effect="non-scaling-stroke"></circle>
     <circle cx="670" cy="494" r="22" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2" vector-effect="non-scaling-stroke"></circle>
     </g>
-  </svg>`), popup, results, message),
+  </svg>`), popup, message),
       overlay: notice,
       overlayAt: notice ? 'top' : undefined,
       // The values are the Panel samples of lib/design/samples.mts. The board holds the state, so a click changes the picture.
@@ -377,7 +377,7 @@ class Component extends DCLogic {
           rows: layerRows(groups.pins, 'm')
         })
       ])) : undefined,
-      search: vals.chrome ? h(K.SearchBar, { defaultValue: find ? find.text : undefined, form: 'bar', key: variant }) : undefined,
+      search: vals.chrome ? h(K.SearchBar, { defaultOpen: results ? true : undefined, defaultValue: find ? find.text : undefined, empty: results ? searchEmpty : undefined, form: 'bar', key: variant, onPick: results ? () => {} : undefined, results }) : undefined,
       sourcesDialog: vals.sourcesDialog,
       v,
       zoom: vals.chrome ? h(K.ZoomControls) : undefined

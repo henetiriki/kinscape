@@ -20,7 +20,7 @@ body { margin: 0; padding: 16px; font-family: var(--font-body); }
   var noop = function () {};
   var Control = window.KinScape["SheetPanel"];
   var handlers = ["onClose"];
-  var states = [{"children":"Content","label":"SheetPanel · title","props":{"title":"Boards","titleId":"sheet-title"}},{"children":"Content","label":"SheetPanel · subtitle","props":{"subtitle":"Subtitle","title":"Sources","titleId":"sheet-subtitle"}},{"children":"Content","label":"SheetPanel · tabs","props":{"tabs":{"label":"Layers and filters","selected":"layers","tabs":[{"label":"Layers","value":"layers"},{"count":1,"label":"Filters","value":"filters"},{"label":"More","value":"more"}]},"titleId":"sheet-tabs"}}];
+  var states = [{"children":"Content","label":"SheetPanel · title","props":{"title":"Boards","titleId":"sheet-title"}},{"children":"Content","label":"SheetPanel · subtitle","props":{"subtitle":"Subtitle","title":"Sources","titleId":"sheet-subtitle"}},{"children":"Content","label":"SheetPanel · tabs","props":{"tabs":{"bodyId":"sheet-body","label":"Layers and filters","selected":"layers","tabs":[{"label":"Layers","value":"layers"},{"count":1,"label":"Filters","value":"filters"},{"label":"More","value":"more"}]},"titleId":"sheet-tabs"}}];
   var give = function (props, names) {
     names.forEach(function (name) {
       var at = name.indexOf('.');

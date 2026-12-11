@@ -184,8 +184,8 @@ class Component extends DCLogic {
     // pill keeps the picked name (D11), and the toast sits above the date sheet. It has no `placed` prop: that fixes it to the viewport, and the export fails on fixed content.
     const find = is('search') ? { text: 'Ross' } : is('search-place-no-pins') ? { text: 'Rietfontein' } : undefined;
     const { searchEmpty, searchResults } = window.KinScapeBoard;
-    // The pill draws the list: it is as wide as the pill and hangs 4px under it.
-    const results = is('search') ? searchResults.results : undefined;
+    // The list hangs 4px under the pill, inside the gutters. The active row is the one that the arrow keys leave.
+    const results = is('search') ? h('div', { style: { position: 'absolute', left: 'var(--size-gutter-phone)', right: 'var(--size-gutter-phone)', top: 'calc(var(--layout-phone-pill-top) + var(--size-search) + var(--space-inset-2xs))', zIndex: 'var(--z-popup)' } }, h(K.SearchResults, { activeId: searchResults.results.activeId, empty: searchEmpty, groups: searchResults.results.groups, id: 'search-results', label: 'Search results', onPick: noop })) : null;
     const message = is('search-place-no-pins') ? h('div', { style: { position: 'absolute', left: 'var(--size-gutter-phone)', right: 'var(--size-gutter-phone)', bottom: 'var(--layout-phone-date-message-bottom)', display: 'flex', justifyContent: 'center', zIndex: 'var(--z-furniture)' } },
       h(K.Toast, { action: 'Jump to 1898', tone: 'info' }, 'No pins at Rietfontein in 1901.')) : null;
 
@@ -244,10 +244,10 @@ class Component extends DCLogic {
       dock: chrome ? dock() : undefined,
       sheet,
       layers: chrome ? h(K.LayersButton) : undefined,
-      map: h(React.Fragment, null, map, message),
+      map: h(React.Fragment, null, map, results, message),
       overlay: notice,
       overlayAt: notice ? 'top' : undefined,
-      search: h(K.SearchBar, { account: h(K.Avatar, { expanded: v.account ? true : undefined, initial: 'R' }), defaultOpen: results ? true : undefined, defaultValue: find ? find.text : undefined, empty: results ? searchEmpty : undefined, form: 'pill', key: variant, onPick: results ? noop : undefined, results })
+      search: h(K.SearchBar, { account: h(K.Avatar, { expanded: v.account ? true : undefined, initial: 'R' }), defaultValue: find ? find.text : undefined, form: 'pill', key: variant })
     };
   }
 }

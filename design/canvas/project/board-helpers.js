@@ -56,30 +56,33 @@
   // The toast box of a Map board: bottom centre of the free map area, above the dock. The Pin-save toast and the search messages sit here.
   const toastBox = toast => window.React.createElement('div', { style: { position: 'absolute', left: 'var(--layout-dock-left)', right: 'var(--size-gutter)', bottom: 'calc(var(--layout-furniture-bottom) + var(--layout-dock-height) + var(--space-inset-m))', display: 'flex', justifyContent: 'center', zIndex: 'var(--z-furniture)' } }, toast);
 
-  // The rows of the search results list (EXP-04), as the groups that `KinScape.SearchBar` takes as `results`.
-  // `KinScape.SearchResults` draws the list. The first row is the active one, as the arrow keys leave it.
+  // The rows of the search results list (EXP-04), as the groups that `KinScape.SearchResults` takes. A board gives the list the id
+  // "search-results", so the option id of a row is "search-results-" and the row id. The first row is the active one, as the arrow keys leave it.
   const person = (id, surname, givenNames, born, died, more) => ({ id, kind: 'person', props: { born, bornReading: `In ${born}`, deceased: true, died, diedReading: `In ${died}`, givenNames, surname, ...more } });
   const place = (id, name, line, also) => ({ id, kind: 'place', props: { also, line, name } });
   // Synthetic people and places. The Results form of "Ross" has 5 of 8 people: 3 more.
   const searchResults = {
-    results: [
-      {
-        heading: 'People',
-        id: 'people',
-        more: '3 more: type more letters',
-        rows: [
-          person('p1', 'Botha', 'Hester', '1862', '1931', { maidenName: 'Rossouw' }),
-          person('p2', 'Rossau', 'Johannes', '1838', '1899', { matchedVariant: 'Rossouw' }),
-          person('p3', 'Rossouw', 'Maria', '1871', '1944'),
-          person('p4', 'Rossouw', 'Pieter', '1850', '1901'),
-          person('p5', 'Rossouw', 'Sarel', '1879', '1948')
-        ]
-      },
-      { heading: 'Places', id: 'places', rows: [place('place-1', 'Rossfontein', 'Farm · Cape Colony'), place('place-2', 'Rosskop', 'Hill · Natal')] }
-    ],
+    results: {
+      activeId: 'search-results-p1',
+      groups: [
+        {
+          heading: 'People',
+          id: 'people',
+          more: '3 more: type more letters',
+          rows: [
+            person('p1', 'Botha', 'Hester', '1862', '1931', { maidenName: 'Rossouw' }),
+            person('p2', 'Rossau', 'Johannes', '1838', '1899', { matchedVariant: 'Rossouw' }),
+            person('p3', 'Rossouw', 'Maria', '1871', '1944'),
+            person('p4', 'Rossouw', 'Pieter', '1850', '1901'),
+            person('p5', 'Rossouw', 'Sarel', '1879', '1948')
+          ]
+        },
+        { heading: 'Places', id: 'places', rows: [place('place-1', 'Rossfontein', 'Farm · Cape Colony'), place('place-2', 'Rosskop', 'Hill · Natal')] }
+      ]
+    },
     // "Gqeb": the Place has another name on the map date, so the row shows the name that matched and then the name on the date.
-    'other-name': [{ heading: 'Places', id: 'places', rows: [place('place-3', 'Gqeberha', 'Town or city · Cape Colony', 'Port Elizabeth')] }],
-    'no-match': []
+    'other-name': { activeId: 'search-results-place-3', groups: [{ heading: 'Places', id: 'places', rows: [place('place-3', 'Gqeberha', 'Town or city · Cape Colony', 'Port Elizabeth')] }] },
+    'no-match': { groups: [] }
   };
   const SEARCH_EMPTY = 'No people or places match';
 

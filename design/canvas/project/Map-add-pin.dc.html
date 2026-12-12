@@ -64,6 +64,8 @@ class Component extends DCLogic {
     const SAVED = Object.assign({}, FILLED, { coordinates: '-29.120000, 26.210000' });
     // The form after "Add a pin here" or a pick: the point and precision are the Place's own.
     const AT_PLACE = Object.assign({}, EMPTY, { coordinates: '-29.120000, 26.210000', precision: 'farm' });
+    // Rietfontein lies west of 25°E, in the Cape Colony (D7).
+    const PICKED = Object.assign({}, AT_PLACE, { coordinates: '-30.550000, 24.350000' });
     const values = {
       edit: SAVED,
       'edit-load-failed': EMPTY,
@@ -78,14 +80,14 @@ class Component extends DCLogic {
       'form-saving': FILLED,
       'edit-place': SAVED,
       'place-new': Object.assign({}, EMPTY, { coordinates: '-28.742600, 25.311800' }),
-      'place-picked': AT_PLACE,
+      'place-picked': PICKED,
       'place-fixed': AT_PLACE,
       'place-unnamed': AT_PLACE
     }[variant] || EMPTY;
     const editing = variant.startsWith('edit');
     const errors = variant === 'form-errors';
     // The point is the Place's own after "Add a pin here" on a Pin, and after a pick in the Place name field. An edit leaves the coordinates free (D10), and its precision is fixed until the point moves.
-    const coordinatesFixed = values === AT_PLACE;
+    const coordinatesFixed = values === AT_PLACE || values === PICKED;
     const fixedPlace = coordinatesFixed || variant === 'edit' || variant === 'edit-place';
     const saving = variant === 'form-saving';
 
@@ -128,7 +130,11 @@ class Component extends DCLogic {
     if (variant === 'place-fixed') {
       // After "Add a pin here" on a named Place, the name is text that the user cannot edit.
       placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } }, mount(TEXT('label', 'Place name') + TEXT('body', 'Example Farm', 'p')));
-    } else if (variant.startsWith('place-') || variant === 'edit-place') {
+    } else if (variant === 'form-existing-place') {
+      // A Place with no name shows an empty read-only field until M3.3.13 (D8).
+      placeName = field(K.TextField, { defaultValue: '', label: 'Place name', readOnly: true });
+    } else if (isForm) {
+      // Every other form has the field. Only the place-* variants and `edit-place` fill it (D8).
       placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } },
         field(K.TextField, { defaultValue: PLACE_TEXT[variant] ?? '', helper: PLACE_HELPER[variant], label: 'Place name', placeholder: 'Search or name a place' }),
         PLACE_LIST[variant] ? h(K.SearchResults, { empty: 'No places match', groups: [{ heading: 'Places', id: 'places', rows: PLACE_LIST[variant] }], id: 'place-results', label: 'Places', onPick: noop }) : null);
@@ -139,7 +145,7 @@ class Component extends DCLogic {
     let body;
 
     if (loading) {
-      body = [['Person', 'm'], ['Event type', 's'], ['Date', 's'], ['Coordinates', 'm'], ['Address as recorded', 'l'], ['Precision', 'xs']].map(([name, width]) => loadingField(name, width, false)).concat([loadingField('Sources', 'l', true), loadingField('Notes', 'l', true)]).join('');
+      body = [['Person', 'm'], ['Event type', 's'], ['Date', 's'], ['Place name', 'm'], ['Coordinates', 'm'], ['Address as recorded', 'l'], ['Precision', 'xs']].map(([name, width]) => loadingField(name, width, false)).concat([loadingField('Sources', 'l', true), loadingField('Notes', 'l', true)]).join('');
       body = mount(body);
     } else if (loadFailed) {
       body = h(React.Fragment, null,

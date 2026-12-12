@@ -580,11 +580,6 @@
       "viewport": { "height": 900, "width": 1440 }
     },
     {
-      "file": "Search-results-draft.dc.html",
-      "name": "search-results-draft",
-      "viewport": { "height": 900, "width": 1440 }
-    },
-    {
       "file": "Map-add-pin.dc.html",
       "name": "pin-form-place-empty",
       "props": { "variant": "place-empty" },

@@ -1,0 +1,18 @@
+/* A Place in a picker: the name, an optional "also" note and a second line. */
+.row {
+  composes: pick from '@ks/app/components/actions/pickRow.module.css';
+  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.top {
+  align-items: baseline;
+  display: flex;
+  gap: var(--space-gap-xs);
+}
+
+.also {
+  color: var(--ink-3);
+}

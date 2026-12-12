@@ -11,6 +11,7 @@ import type { PersonSummary } from '@ks/lib/domain/persons/types';
 import { PickerRow } from '@ks/app/components/actions/PickerRow';
 import { TextField } from '@ks/app/components/forms/TextField';
 import { Text } from '@ks/app/components/foundation/Text';
+import { useListKeys } from '@ks/app/components/overlays/useListKeys';
 import { datesOf } from '@ks/features/people/components/dates';
 import { findPeople } from '@ks/lib/domain/persons/list.mts';
 
@@ -235,36 +236,6 @@ const useCloseOutside = (
   }, [listId, open, setOpen, wrap]);
 };
 
-type KeyContext = {
-  activeRow?: Rows[number];
-  move: (step: -1 | 1) => void;
-  open: boolean;
-  pick: (person: PersonSummary) => void;
-  rows: Rows;
-  setOpen: (open: boolean) => void;
-};
-
-const handleKey = (
-  event: KeyboardEvent<HTMLInputElement>,
-  { activeRow, move, open, pick, rows, setOpen }: KeyContext
-) => {
-  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-    event.preventDefault();
-    if (rows.length > 0) move(event.key === 'ArrowDown' ? 1 : -1);
-    else setOpen(true);
-  } else if (event.key === 'Enter' && activeRow) {
-    // In a form, Enter would also submit.
-    event.preventDefault();
-    pick(activeRow.person);
-  } else if (event.key === 'Escape' && open) {
-    // The panel that holds the field stays open: a native listener on `document` reads
-    // `defaultPrevented`, and `stopPropagation` does not stop a listener on the same node.
-    event.preventDefault();
-    event.stopPropagation();
-    setOpen(false);
-  }
-};
-
 const usePersonPick = (
   {
     defaultPerson,
@@ -277,37 +248,38 @@ const usePersonPick = (
   const listId = `${id}-list`;
   const [text, setText] = useState(defaultPerson ? nameOf(defaultPerson) : '');
   const [picked, setPicked] = useState(defaultPerson);
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
   const rows = findPeople(people, text).map(({ match, person }) => ({
     person,
     variant: match.variant,
   }));
-  const activeRow = open ? rows[active] : undefined;
+  const choose = (person: PersonSummary) => {
+    setText(nameOf(person));
+    setPicked(person);
+    onChange(person);
+  };
+  const keys = useListKeys(rows.length, index => choose(rows[index]!.person));
+  const { open, setOpen } = keys;
+  const activeRow = rows[keys.active];
   const place = usePlace(wrap, listId, open, setOpen);
 
   useCloseOutside(wrap, listId, open, setOpen);
 
   const pick = (person: PersonSummary) => {
-    setText(nameOf(person));
-    setPicked(person);
+    choose(person);
     setOpen(false);
-    onChange(person);
   };
-  const move = (step: -1 | 1) => {
-    setOpen(true);
-    // On a closed list, Down starts at the first row and Up at the last.
-    const start = step === 1 ? -1 : 0;
-    const from = open && active >= 0 ? active : start;
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (keys.onKeyDown(event) || event.key !== 'Escape' || !open) return;
 
-    setActive((from + step + rows.length) % rows.length);
+    // The panel that holds the field stays open: a native listener on `document` reads
+    // `defaultPrevented`, and `stopPropagation` does not stop a listener on the same node.
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false);
   };
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) =>
-    handleKey(event, { activeRow, move, open, pick, rows, setOpen });
   const onType = (value: string) => {
     setText(value);
-    setActive(-1);
-    setOpen(true);
+    keys.onType();
     if (picked) {
       setPicked(undefined);
       onChange(undefined);

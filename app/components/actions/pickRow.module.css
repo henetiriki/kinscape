@@ -1,0 +1,31 @@
+/* The rules that a Person row and a Place row of a picker share: reset, padding, height and the hover and pressed states. */
+.pick {
+  composes: ring from '@ks/app/components/foundation/focus.module.css';
+  align-items: center;
+  background: transparent;
+  border: 0;
+  box-sizing: border-box;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  min-height: var(--size-row-l);
+  padding: var(--space-inset-xs) var(--space-inset-l);
+  /* The anchor of the hidden words: they stay inside the row. */
+  position: relative;
+  text-align: start;
+  width: 100%;
+}
+
+@media (hover: hover) {
+  .pick:hover {
+    background: var(--surface-2);
+  }
+}
+
+.pick[data-state='hover'] {
+  background: var(--surface-2);
+}
+
+.pick:is(:active, [data-state='active']) {
+  background: var(--segment);
+}

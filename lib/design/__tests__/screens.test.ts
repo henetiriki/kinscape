@@ -132,7 +132,6 @@ const NO_ENTRY = [
   'place-names-errors',
   'place-names-save-failed',
   'relationship-messages',
-  'search-results-draft',
   'sign-in-desktop-proposed',
   'sign-in-phone-error-proposed',
   'sign-in-phone-proposed',

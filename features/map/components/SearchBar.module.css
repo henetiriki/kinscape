@@ -14,6 +14,16 @@
   border-radius: var(--radius-panel);
   display: inline-flex;
   padding: 0 var(--space-inset-xs) 0 var(--space-inset-s);
+  /* The anchor of the results list. */
+  position: relative;
+}
+
+/* The results hang under the form, on its left edge, as wide as the form. */
+.results {
+  left: 0;
+  position: absolute;
+  top: calc(100% + var(--space-inset-2xs));
+  width: 100%;
 }
 
 .pill {

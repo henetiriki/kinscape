@@ -52,7 +52,9 @@ import { Dialog, DialogPanel } from '@ks/app/components/overlays/Dialog';
 import { Menu, MenuPanel } from '@ks/app/components/overlays/Menu';
 import { Modal } from '@ks/app/components/overlays/Modal';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
+import { PlaceRow } from '@ks/app/components/overlays/PlaceRow';
 import { PlacedPopup, Popup } from '@ks/app/components/overlays/Popup';
+import { SearchResults } from '@ks/app/components/overlays/SearchResults';
 import { Sheet, SheetPanel } from '@ks/app/components/overlays/Sheet';
 import sourceData from '@ks/data/sources.json';
 import { AddPinButton } from '@ks/features/map/components/AddPinButton';
@@ -91,6 +93,8 @@ import {
   LAYER_GROUPS,
   LONG_NOTES,
   MAP_DATE,
+  NO_RESULTS,
+  OTHER_NAME_RESULTS,
   panelTabs,
   personRows,
   PICK_PEOPLE,
@@ -98,6 +102,7 @@ import {
   PINS_GROUP,
   PLACED_X,
   PLACED_Y,
+  ROSS_RESULTS,
   SURNAME_HELPER,
   TODAY,
   TWELVE_PINS,
@@ -237,11 +242,13 @@ export const COMPONENTS = {
   PinPopup,
   PlacedPinPopup,
   PlacedPopup,
+  PlaceRow,
   Popup,
   ProgressBar,
   RelationshipRow,
   RemovableChip,
   SearchBar,
+  SearchResults,
   Segmented,
   SelectField,
   Sheet,
@@ -837,6 +844,18 @@ export const CASES: [string, ReactElement][] = [
     <SearchBar defaultValue='Kimberley' form='bar' key='bar-text' />,
   ],
   [
+    'SearchBar · bar with results',
+    <SearchBar
+      defaultOpen
+      defaultValue='Ross'
+      empty={NO_RESULTS}
+      form='bar'
+      key='bar-results'
+      onPick={noop}
+      results={ROSS_RESULTS}
+    />,
+  ],
+  [
     'SearchBar · pill',
     <SearchBar account={<Avatar initial='R' />} form='pill' key='pill' />,
   ],
@@ -847,6 +866,19 @@ export const CASES: [string, ReactElement][] = [
       defaultValue='Kimberley'
       form='pill'
       key='pill-text'
+    />,
+  ],
+  [
+    'SearchBar · pill with results',
+    <SearchBar
+      account={<Avatar initial='R' />}
+      defaultOpen
+      defaultValue='Ross'
+      empty={NO_RESULTS}
+      form='pill'
+      key='pill-results'
+      onPick={noop}
+      results={ROSS_RESULTS}
     />,
   ],
   ...links('ZoomControls', state => (
@@ -1372,6 +1404,49 @@ export const CASES: [string, ReactElement][] = [
     `ChainRows · ${label}`,
     <ChainRows key={label} rows={rows} />,
   ]),
+  ...links('PlaceRow', state => (
+    <PlaceRow
+      also='Port Elizabeth'
+      line='Town or city · Cape Colony'
+      name='Gqeberha'
+      state={state}
+    />
+  )),
+  [
+    'SearchResults · results',
+    <SearchResults
+      activeId='results-p1'
+      empty={NO_RESULTS}
+      groups={ROSS_RESULTS}
+      id='results'
+      key='results'
+      label='Search results'
+      onPick={noop}
+    />,
+  ],
+  [
+    'SearchResults · other name',
+    <SearchResults
+      activeId='other-place-3'
+      empty={NO_RESULTS}
+      groups={OTHER_NAME_RESULTS}
+      id='other'
+      key='other'
+      label='Search results'
+      onPick={noop}
+    />,
+  ],
+  [
+    'SearchResults · no match',
+    <SearchResults
+      empty={NO_RESULTS}
+      groups={[]}
+      id='none'
+      key='none'
+      label='Search results'
+      onPick={noop}
+    />,
+  ],
   [
     'PlacedPinPopup · placed',
     <PlacedPinPopup

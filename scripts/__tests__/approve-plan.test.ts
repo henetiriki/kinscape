@@ -131,6 +131,11 @@ describe('run', () => {
     ['a recommended Other', 'Recommended: A, because.', 'Recommended: Other.'],
     ['a letter that is no option', 'Recommended: A,', 'Recommended: C,'],
     ['no Recommended line', 'Recommended: A, because.', 'Because.'],
+    [
+      'a Blocking marker in the body',
+      'Recommended: A, because.',
+      'This one is **Blocking**.\n\nRecommended: A, because.',
+    ],
   ])('leaves %s open', (_name, from, to) => {
     writeFileSync(join(root, 'plan.md'), PLAN.replace(from, to));
 
@@ -138,6 +143,37 @@ describe('run', () => {
     expect(read()).not.toContain('@alex for the PO, recommended');
     expect(read()).toContain('Status:** draft');
     expect(errors).toEqual(['Open decisions: D1. Status stays draft.']);
+  });
+
+  describe('a decision that starts "If D1 is the recommended option"', () => {
+    const CONDITIONAL = PLAN.replace(
+      '## Files that change',
+      '**D3 · Third** · Decides: Tech lead\n\nIf D1 is the recommended option, what then?\n- **A.** Yes.\n- **B.** No.\n\nRecommended: B, because.\n\n## Files that change'
+    );
+
+    beforeEach(() => {
+      writeFileSync(join(root, 'plan.md'), CONDITIONAL);
+    });
+
+    it('takes its recommended option while D1 keeps its own', () => {
+      expect(run(root, ['plan.md', 'alex', 'D1=A', 'D2=A'])).toBe(0);
+      expect(read()).toContain('**Answer: B** (@alex, recommended)');
+    });
+
+    it('takes its recommended option when D1 is open and takes its own', () => {
+      expect(run(root, ['plan.md', 'alex', 'D2=A'])).toBe(0);
+      expect(read()).toContain('**Answer: A** (@alex for the PO, recommended)');
+      expect(read()).toContain('**Answer: B** (@alex, recommended)');
+    });
+
+    it.each(['D1=B', 'D1=other: my way'])(
+      'stays open when the review answers %s',
+      answer => {
+        expect(run(root, ['plan.md', 'alex', answer, 'D2=A'])).toBe(1);
+        expect(read()).toContain('Recommended: B, because.');
+        expect(errors).toEqual(['Open decisions: D3. Status stays draft.']);
+      }
+    );
   });
 
   it('approves a plan with no decisions', () => {

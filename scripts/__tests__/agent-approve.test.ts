@@ -355,6 +355,38 @@ describe('run', () => {
       expect(reply()).toContain(`[Run](${ENV.RUN_URL})`);
     });
 
+    it.each(['D2 B', '- D2 - B', 'D2: looks fine', 'D2: other'])(
+      'stops for the line "%s", which is no answer, and does not take the recommended option',
+      line => {
+        fakeGh({
+          reviews: [owner(`D1: A\n${line}`, '2026-11-02T10:00:00Z')],
+          text: plan().replace(
+            '- **Other:** your own.\n',
+            '- **Other:** your own.\n\nRecommended: A, because.\n'
+          ),
+        });
+
+        expect(run(['504'], ENV, gh, write)).toBe(0);
+        expect(put()).toEqual([]);
+        expect(written).toEqual(['go=false']);
+        expect(reply()).toContain('The answer to D2 is not `D<n>: <letter>`');
+        expect(reply()).toContain('the latest answer to a decision counts');
+      }
+    );
+
+    it('takes a later answer over a line that is no answer, and skips such a line for an unknown decision', () => {
+      fakeGh({
+        reviews: [
+          owner('D9 B\nD2 B\nD1: A', '2026-11-02T10:00:00Z'),
+          owner('D2: A', '2026-11-02T11:00:00Z'),
+        ],
+      });
+
+      expect(run(['504'], ENV, gh, write)).toBe(0);
+      expect(committed().text).toContain('Status:** approved');
+      expect(written).toEqual(['go=true', `head=${MADE}`]);
+    });
+
     it('stops for a Blocking decision, although it has a recommended option', () => {
       fakeGh({
         reviews: [owner('D1: B', '2026-11-02T10:00:00Z')],

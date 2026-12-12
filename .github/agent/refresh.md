@@ -28,15 +28,14 @@ If the prompt says this is a plan run and there is any drift, do these steps:
 1. Run `npm run plan:new`, and draft every section of the plan locally.
 2. Draft past each drift item with its recommended option. If a later item exists only under that option, start it with "If D<k> is the recommended option".
 3. Add each gap that the draft finds as a drift item, as refresh step 4 says. A value that Behaviour or Acceptance checks leave open is a gap, even if `main` did not cause it. A file name, a test place or the order of work is a plan choice, not a gap.
-4. Post all drift in the one comment of refresh step 5, after the draft.
-5. Do one of these:
+4. Do one of these:
    - If no drift item is Blocking, and each item has a recommended option, continue the plan run:
      - Write each drift item in the plan's `## Decisions` as an open decision, with its D number.
      - Draft the plan with the recommended option of each item.
      - Number the plan's own decisions after the highest drift item.
      - Open the draft plan PR.
      - Post the drift items in the one plan comment that `claude-plan.yml` asks for. Its `Open decisions:` line names each drift item. Write no closing line.
-   - If a drift item is Blocking or has no recommended option, push nothing and open no plan PR. End the comment with the line `Drafted the whole plan, with the recommended option of D<k> to D<m>. The run pushed nothing.`, after the Spec-check lines.
+   - If a drift item is Blocking or has no recommended option, push nothing and open no plan PR. Post all drift in the one comment of refresh step 5, after the draft. End the comment with the line `Drafted the whole plan, with the recommended option of D<k> to D<m>. The run pushed nothing.`, after the Spec-check lines.
 
 A run that continues changes no status label. For a run that stops, follow the [stale-facts rule](../../.claude/rules/topics/scope.md#stale-facts) for who fixes each item and which status label to set. With no drift, continue with the plan.
 

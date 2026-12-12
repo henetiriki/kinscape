@@ -17,7 +17,9 @@ Check only what the issue cites as existing: a file that the build makes is no m
 
 If a check fails, do these steps:
 
-- Stop, unless the refresh finds drift on a plan run. Then follow [`refresh.md` › _Plan run_](../../../.github/agent/refresh.md#plan-run). A plan run with drift that does not stop changes no status label.
+- If a Bug does not reproduce, stop.
+- If the refresh finds drift on a plan run, follow [`refresh.md` › _Plan run_](../../../.github/agent/refresh.md#plan-run). A plan run with drift that does not stop changes no status label.
+- In each other case, stop.
 - Do not edit the issue, except as the refresh does.
 - In `build-local`, report each mismatch only in the session. Comment nothing. Change no label.
 - In an unblock run, comment each mismatch. Change no label.
@@ -77,7 +79,8 @@ If a Spec builds a shared component, add it to `CONTROLS`. Run steps 2 to 7 of [
 
 A diff that will pass the line cap of `scripts/pr-checks.mts` is not a stop:
 
-- A plan run writes a size decision. Its options are "accept the size" and "split the Spec". It recommends "accept the size", drafts the whole plan and opens the plan PR.
+- A plan run writes a size decision. Its options are "accept the size" and "split the Spec". It recommends "accept the size".
+- The plan run then drafts the whole plan and opens the plan PR.
 - No build stops for the line cap. If the approved plan accepts the size, the build writes nothing more about it.
 - If the plan has no accepted size, and the diff passes the line cap, the build writes a "Big:" line that gives the size. The PR stays a draft.
 

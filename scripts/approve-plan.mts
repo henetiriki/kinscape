@@ -88,20 +88,55 @@ const optionsOf = (
 ): (string | undefined)[] =>
   lines.slice(start, end).map(line => /^- \*\*([A-Z])\.\*\*/.exec(line)?.[1]);
 
-// An open decision takes its `Recommended:` letter. A Blocking decision, a decision with no letter
-// and a letter that is no option stay open.
-const recommend = (lines: string[], login: string): Answer[] =>
-  findBlocks(lines).flatMap(block => {
-    const body = lines.slice(block.start, block.end);
-    const letter = /^Recommended: ([A-Z])\b/.exec(
-      body.find(line => line.startsWith('Recommended:')) ?? ''
-    )?.[1];
+// The first letter that a line of each decision gives: `Recommended: B` or `**Answer: B**`.
+const letters = (lines: string[], pattern: RegExp) =>
+  new Map(
+    findBlocks(lines).map(
+      ({ end, id, start }): [string, string | undefined] => [
+        id,
+        lines
+          .slice(start, end)
+          .map(line => pattern.exec(line)?.[1])
+          .find(letter => letter !== undefined),
+      ]
+    )
+  );
+
+const PREMISE = /^If (D\d+) is the recommended option/;
+
+// An open decision takes its `Recommended:` letter. These decisions stay open:
+// - a Blocking decision;
+// - a decision with no letter, or with a letter that is no option;
+// - a decision that starts "If D<k> is the recommended option", when the review answers D<k> with another option.
+// `lines` holds the `Recommended:` lines that `answered` has lost beside an answer.
+const recommend = (
+  lines: string[],
+  answered: string[],
+  login: string
+): Answer[] => {
+  const advised = letters(lines, /^Recommended: ([A-Z])\b/);
+  const chosen = letters(answered, /^\*\*Answer: ([A-Za-z]+)/);
+  const refused = (body: string[]): boolean =>
+    body.some(line => {
+      const id = PREMISE.exec(line)?.[1];
+
+      return (
+        id !== undefined &&
+        chosen.get(id) !== undefined &&
+        chosen.get(id) !== advised.get(id)
+      );
+    });
+
+  return findBlocks(answered).flatMap(block => {
+    const body = answered.slice(block.start, block.end);
+    const letter = advised.get(block.id);
 
     if (
       !letter ||
-      body.some(line => line.startsWith('**Answer')) ||
-      body[0].includes(' · **Blocking**') ||
-      !optionsOf(lines, block).includes(letter)
+      chosen.get(block.id) !== undefined ||
+      body.some(line => line.includes('**Blocking**')) ||
+      refused(body) ||
+      !optionsOf(answered, block).includes(letter)
     ) {
       return [];
     }
@@ -112,9 +147,10 @@ const recommend = (lines: string[], login: string): Answer[] =>
       { id: block.id, text: `**Answer: ${letter}** (@${who}, recommended)` },
     ];
   });
+};
 
 // Records the answers (`D1=A`, `D2=other: <text>`), then the recommended option of each decision
-// that is still open, and approves the plan if none is left open. With errors the text comes back unchanged.
+// that is still open. It approves the plan if no decision is left open. With errors, it returns the text as it was.
 export const approve = (
   text: string,
   login: string,
@@ -150,7 +186,7 @@ export const approve = (
     lines,
     answers.map(({ answer }) => answer as Answer)
   );
-  const recorded = record(answered, recommend(answered, login));
+  const recorded = record(answered, recommend(lines, answered, login));
   const open = findBlocks(recorded)
     .filter(
       ({ end, start }) =>

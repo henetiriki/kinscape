@@ -1200,17 +1200,19 @@ describe('the plan run', () => {
     const draft = at('1. Run `npm run plan:new`, and draft every section');
     const past = at('Draft past each drift item with its recommended option');
     const gaps = at('Add each gap that the draft finds as a drift item');
-    const post = at(
-      'Post all drift in the one comment of refresh step 5, after the draft'
-    );
     const next = at(
       'If no drift item is Blocking, and each item has a recommended option, continue the plan run'
     );
     const push = at('push nothing and open no plan PR');
-
-    expect([draft, past, gaps, post, next, push]).toEqual(
-      [draft, past, gaps, post, next, push].sort((a, b) => a - b)
+    const post = at(
+      'Post all drift in the one comment of refresh step 5, after the draft'
     );
+
+    expect([draft, past, gaps, next, push, post]).toEqual(
+      [draft, past, gaps, next, push, post].sort((a, b) => a - b)
+    );
+    // A run that continues posts its drift once, in the plan comment.
+    expect(section.match(/Post all drift/g)).toHaveLength(1);
     expect(section).toContain(
       'If a drift item is Blocking or has no recommended option, push nothing'
     );
@@ -1240,7 +1242,7 @@ describe('the plan run', () => {
   it('ends the comment of a plan run that stops with the closing line, after the Spec-check lines', () => {
     const section = agent('refresh.md').split('## Plan run')[1];
     const stop = section.indexOf(
-      'If a drift item is Blocking or has no recommended option, push nothing and open no plan PR. End the comment with the line `Drafted the whole plan, with the recommended option of D<k> to D<m>. The run pushed nothing.`'
+      'If a drift item is Blocking or has no recommended option, push nothing and open no plan PR. Post all drift in the one comment of refresh step 5, after the draft. End the comment with the line `Drafted the whole plan, with the recommended option of D<k> to D<m>. The run pushed nothing.`'
     );
 
     expect(stop).toBeGreaterThan(-1);
@@ -1255,7 +1257,7 @@ describe('the plan run', () => {
     );
 
     expect(scope).toContain(
-      'If a check fails, do these steps:\n\n- Stop, unless the refresh finds drift on a plan run. Then follow [`refresh.md` › _Plan run_](../../../.github/agent/refresh.md#plan-run). A plan run with drift that does not stop changes no status label.'
+      'If a check fails, do these steps:\n\n- If a Bug does not reproduce, stop.\n- If the refresh finds drift on a plan run, follow [`refresh.md` › _Plan run_](../../../.github/agent/refresh.md#plan-run). A plan run with drift that does not stop changes no status label.\n- In each other case, stop.\n'
     );
   });
 
@@ -1273,7 +1275,7 @@ describe('the plan run', () => {
       'A diff that will pass the line cap of `scripts/pr-checks.mts` is not a stop:'
     );
     expect(rule).toContain(
-      'A plan run writes a size decision. Its options are "accept the size" and "split the Spec". It recommends "accept the size", drafts the whole plan and opens the plan PR.'
+      'A plan run writes a size decision. Its options are "accept the size" and "split the Spec". It recommends "accept the size".\n- The plan run then drafts the whole plan and opens the plan PR.'
     );
     expect(rule).toContain(
       'No build stops for the line cap. If the approved plan accepts the size, the build writes nothing more about it.'

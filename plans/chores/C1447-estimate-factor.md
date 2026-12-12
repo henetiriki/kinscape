@@ -1,7 +1,7 @@
 # Plan: C1447: The Spec Estimate scales by the comparable Spec's overrun
 
 - **Spec:** #1447
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

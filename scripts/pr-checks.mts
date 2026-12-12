@@ -159,6 +159,20 @@ export const closedNumbers = (body: string): string[] => [
   ),
 ];
 
+type ClosedIssue = {
+  body: string;
+  issueType: { name: string } | null;
+  state: string;
+};
+
+/** The named fields of an issue, read with `gh issue view`. */
+export const readIssue = <K extends keyof ClosedIssue>(
+  gh: Gh,
+  number: string,
+  fields: K[]
+): Pick<ClosedIssue, K> =>
+  JSON.parse(gh(['issue', 'view', number, '--json', fields.join(',')]));
+
 const closes = ({ gh, view }: Ctx): string[] => {
   const numbers = closedNumbers(view.body);
 
@@ -169,11 +183,8 @@ const closes = ({ gh, view }: Ctx): string[] => {
   }
 
   const [number] = numbers;
-  const issue = attempt(
-    'Closes',
-    `reading issue #${number}`,
-    (): { issueType: { name: string } | null; state: string } =>
-      JSON.parse(gh(['issue', 'view', number, '--json', 'state,issueType']))
+  const issue = attempt('Closes', `reading issue #${number}`, () =>
+    readIssue(gh, number, ['state', 'issueType'])
   );
 
   if ('error' in issue) {

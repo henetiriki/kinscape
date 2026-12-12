@@ -2,7 +2,12 @@ import type { Changed, Gh } from '#ks/scripts/types.ts';
 
 import { execText, localGh } from '#ks/scripts/gh-fetch.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
-import { closedNumbers, counts, NUMBER } from '#ks/scripts/pr-checks.mts';
+import {
+  closedNumbers,
+  counts,
+  NUMBER,
+  readIssue,
+} from '#ks/scripts/pr-checks.mts';
 
 // Prints these values of a PR, for a Spec Estimate (plans/chores/C1293, plans/chores/C1447):
 // - the lines, as the Size check counts them;
@@ -45,9 +50,7 @@ const closedSpec = (gh: Gh, pr: string): string | undefined => {
     return undefined;
   }
 
-  const issue = JSON.parse(
-    gh(['issue', 'view', numbers[0], '--json', 'body,issueType'])
-  ) as { body: string; issueType: { name: string } | null };
+  const issue = readIssue(gh, numbers[0], ['body', 'issueType']);
 
   return issue.issueType?.name === 'Spec' ? issue.body : undefined;
 };

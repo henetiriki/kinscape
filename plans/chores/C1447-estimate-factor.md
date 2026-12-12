@@ -17,7 +17,7 @@ After the files call, the script makes two more calls through the same `localGh`
 
 The script finds the closed issue from the `Closes #n` lines of the PR body. The Closes check of `scripts/pr-checks.mts` reads the same lines. That check gets a new export, `closedNumbers(body)`, and both scripts import it. If the body holds no `Closes #n` line, or more than one number, or the issue Type is not `Spec`, the script prints `no factor`.
 
-The factor is the counted lines ÷ N, with `toFixed(2)`. N is the number in the first `Estimate: about N lines` match of the Spec body. N can hold commas (`1,200`). A body with no such match gives `no factor`.
+The factor is the counted lines ÷ N, with `toFixed(2)`. The script first divides N by the `factor <f>` of the same Estimate line (see Deviations). N is the number in the first `Estimate: about N lines` match of the Spec body. N can hold commas (`1,200`). A body with no such match gives `no factor`.
 
 A failed PR call or issue call goes to the `catch` that the files call uses now: the script prints the message and returns 1.
 
@@ -81,4 +81,5 @@ The `no comparable Spec` line does not change: it has no measured PR, so it has 
 
 ## Deviations
 
-- Big: `estimateOf` divides N by the `factor <f>` of the same Estimate line, so the factor measures the overrun of the raw table. Without it, the factor alternates between Specs (review finding). The tech lead decides whether `spec.md` keeps the `factor <f>` text that the script now reads.
+- Big: `estimateOf` divides N by the `factor <f>` of the same Estimate line, so the factor measures the overrun of the raw table. Without it, the factor alternates between about 1.0 and about 1.8 from Spec to Spec. The tech lead decides whether `spec.md` keeps the `factor <f>` text that the script now reads.
+- `pr-checks.mts` also exports `readIssue(gh, number, fields)`. `closes` and `closedSpec` both use it, so the `gh issue view` call and the issue type have one home.

@@ -1,0 +1,233 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { Gh } from '@ks/scripts/types.ts';
+
+import { run } from '@ks/scripts/agent-stop.mts';
+
+const REMOTE = 'a'.repeat(40);
+const STARTED = 1_000_000;
+const ENV = {
+  CLAUDE_STARTED: String(STARTED),
+  GH_REPO: 'owner/repo',
+  KIND: 'build',
+  OUTCOME: 'cancelled',
+  REF: 'chore/C1-x',
+  RUN_URL: 'https://github.com/owner/repo/actions/runs/1',
+};
+
+describe('run', () => {
+  let gh: ReturnType<typeof vi.fn<Gh>>;
+  let git: ReturnType<typeof vi.fn<(args: string[]) => string>>;
+  let errors: string[];
+  let pushed: string[][];
+
+  // A fake git: `ahead` is the count that rev-list prints, `subjects` the log lines.
+  const fakeGit = (ahead: number, push: () => void = () => undefined) => {
+    git = vi.fn((args: string[]) => {
+      if (args[0] === 'ls-remote') {
+        return `${REMOTE}\trefs/heads/chore/C1-x\n`;
+      }
+
+      if (args[0] === 'rev-list') {
+        return `${ahead}\n`;
+      }
+
+      if (args[0] === 'log') {
+        return 'build(C1): one.ts\nbuild(C1): two.ts\n';
+      }
+
+      pushed.push(args);
+      push();
+
+      return '';
+    });
+  };
+  const result = (
+    env: Record<string, string | undefined> = ENV,
+    now = STARTED + 60
+  ) => run(['7'], env, gh, git, () => now);
+  const body = () => gh.mock.calls[0][1] ?? '';
+
+  beforeEach(() => {
+    gh = vi.fn<Gh>(() => '');
+    errors = [];
+    pushed = [];
+    fakeGit(2);
+    vi.spyOn(console, 'error').mockImplementation((message: string) => {
+      errors.push(message);
+    });
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe.each(['fix', 'plan', 'respond', 'resolve'])('a %s run', kind => {
+    it('pushes and comments nothing', () => {
+      expect(result({ ...ENV, KIND: kind })).toBe(0);
+      expect(pushed).toEqual([]);
+      expect(gh).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('a build that succeeded', () => {
+    it('pushes and comments nothing', () => {
+      expect(result({ ...ENV, OUTCOME: 'success' })).toBe(0);
+      expect(pushed).toEqual([]);
+      expect(gh).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('a build that stopped with no commit to push', () => {
+    it('pushes and comments nothing', () => {
+      fakeGit(0);
+
+      expect(result()).toBe(0);
+      expect(pushed).toEqual([]);
+      expect(gh).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('a build that stopped with commits', () => {
+    it('pushes without force and comments once', () => {
+      expect(result()).toBe(0);
+      expect(pushed).toEqual([
+        ['push', 'origin', 'HEAD:refs/heads/chore/C1-x'],
+      ]);
+      expect(gh).toHaveBeenCalledTimes(1);
+      expect(gh.mock.calls[0][0]).toEqual([
+        'pr',
+        'comment',
+        '7',
+        '--body-file',
+        '-',
+      ]);
+    });
+
+    it('counts commits from the remote head', () => {
+      result();
+
+      expect(git).toHaveBeenCalledWith([
+        'rev-list',
+        '--count',
+        `${REMOTE}..HEAD`,
+      ]);
+    });
+
+    it('names the outcome, the commits, the next step and the run', () => {
+      result();
+
+      expect(body()).toContain('cancelled');
+      expect(body()).toContain('2 commits');
+      expect(body()).toContain('build(C1): one.ts');
+      expect(body()).toContain('build(C1): two.ts');
+      expect(body()).toContain('Approve the plan again');
+      expect(body()).toContain(`[Run](${ENV.RUN_URL})`);
+    });
+
+    it('says "1 commit" for one commit', () => {
+      fakeGit(1);
+      result();
+
+      expect(body()).toContain('1 commit');
+      expect(body()).not.toContain('1 commits');
+    });
+
+    it('names the limit when Claude ran 45 minutes', () => {
+      result(ENV, STARTED + 45 * 60);
+
+      expect(body()).toContain('The run reached the 45-minute limit.');
+    });
+
+    it('leaves the limit out when Claude ran less', () => {
+      result(ENV, STARTED + 45 * 60 - 1);
+
+      expect(body()).not.toContain('45-minute');
+    });
+
+    it('leaves the run link out when RUN_URL is not https', () => {
+      result({ ...ENV, RUN_URL: 'javascript:alert(1)' });
+
+      expect(body()).not.toContain('[Run]');
+    });
+
+    it('leaves the limit out when the start time is missing', () => {
+      result({ ...ENV, CLAUDE_STARTED: undefined });
+
+      expect(body()).not.toContain('45-minute');
+    });
+  });
+
+  describe('a push that fails', () => {
+    it('comments the failure and exits 1', () => {
+      fakeGit(2, () => {
+        throw new Error('rejected');
+      });
+
+      expect(result()).toBe(1);
+      expect(body()).toContain('The push failed');
+      expect(body()).toContain('rejected');
+      expect(errors.join()).toContain('rejected');
+    });
+
+    it('still exits 1 when the comment fails too', () => {
+      fakeGit(2, () => {
+        throw new Error('rejected');
+      });
+      gh.mockImplementation(() => {
+        throw new Error('no comment');
+      });
+
+      expect(result()).toBe(1);
+      expect(errors.join()).toContain('no comment');
+    });
+  });
+
+  describe('a remote head that git cannot read', () => {
+    it('comments the failure and exits 1', () => {
+      git = vi.fn(() => {
+        throw new Error('no remote');
+      });
+
+      expect(result()).toBe(1);
+      expect(body()).toContain('no remote');
+    });
+  });
+
+  describe('a branch that the remote lacks', () => {
+    it('pushes and comments nothing', () => {
+      git = vi.fn(() => '');
+
+      expect(result()).toBe(0);
+      expect(git).toHaveBeenCalledTimes(1);
+      expect(gh).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('a stop with no outcome and no run link', () => {
+    it('comments with empty values', () => {
+      expect(result({ ...ENV, OUTCOME: undefined, RUN_URL: undefined })).toBe(
+        0
+      );
+      expect(body()).not.toContain('[Run]');
+    });
+  });
+
+  describe('bad input', () => {
+    it('rejects a missing PR number and a missing environment', () => {
+      expect(run([], {}, gh, git, () => STARTED)).toBe(1);
+      expect(errors.join()).toContain('Usage');
+    });
+
+    it.each([
+      ['a PR number', ['x'], ENV],
+      ['a repository', ['7'], { ...ENV, GH_REPO: 'nope' }],
+      ['a branch', ['7'], { ...ENV, REF: '--force' }],
+    ])('rejects %s', (_name, args, env) => {
+      expect(run(args, env, gh, git, () => STARTED)).toBe(1);
+      expect(errors.join()).toContain('Usage');
+      expect(pushed).toEqual([]);
+    });
+  });
+});

@@ -2,7 +2,7 @@
 
 - **Spec:** #1443
 - **Requirement IDs:** [PIN-01](../../docs/requirements.md#pin-01), [PIN-02](../../docs/requirements.md#pin-02), [PIN-06](../../docs/requirements.md#pin-06), [EXP-03](../../docs/requirements.md#exp-03), [EXP-04](../../docs/requirements.md#exp-04), [NFR-01](../../docs/requirements.md#nfr-01), [NFR-03](../../docs/requirements.md#nfr-03), [NFR-10](../../docs/requirements.md#nfr-10)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -43,7 +43,7 @@ Acceptance check 1 says that the Pin shows after the load ends, with no reload. 
 - **B.** `useWritePin` waits for the in-flight first load. Then it puts the saved Pin in the result with `withMapPin`. Cost: no extra request; `useWritePin` gets a second path that awaits the fetch.
 - **Other:** your own.
 
-Recommended: A, because each save then shows the Pins of a load that started after the save, as a save with cached Pins does. B is cheaper by one request. Until the next page load, its list holds the client's copy of the Pin, not the server's copy.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

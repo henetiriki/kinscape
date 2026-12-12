@@ -111,3 +111,8 @@ The tech lead builds every row in one local session, as the Constraints of #1452
 
 - The fix review, which keeps its one push at the end.
 - A change to `setup-workspace` or to the checkout depth.
+
+## Deviations
+
+- `build.md`: the read of the earlier row commits is a bullet of step 3, not a new step. A new step renumbers the final comment to step 8, and `load-agent-files.test.ts` pins it as step 7. The plan does not list that test.
+- `claude-run.yml`: `Fetch the stop script` copies `scripts` of `main` with `git fetch` and `git archive`, not `actions/checkout` (D3 A keeps `main` as the source). `setup-workspace.test.ts` allows no checkout step in the `run` job, and the plan does not list that test. A test in `agent-stop.test.ts` keeps the script free of imports but Node modules and types.

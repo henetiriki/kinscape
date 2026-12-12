@@ -121,15 +121,19 @@ const Harness = ({
   return <>{result.toast}</>;
 };
 
-const pick = (id: string, map: SearchMap = MAP, kind = 'person') => {
-  let move;
+// The whole `SearchPick` of a pick, so a test can read `message` as well as `move`.
+const pickResult = (id: string, map: SearchMap = MAP, kind = 'person') => {
+  let result;
 
   act(() => {
-    move = latestOf().search.onPick(rowOf(id, kind), map);
+    result = latestOf().search.onPick(rowOf(id, kind), map);
   });
 
-  return move as ReturnType<Latest['search']['onPick']>;
+  return result as unknown as ReturnType<Latest['search']['onPick']>;
 };
+
+const pick = (id: string, map: SearchMap = MAP, kind = 'person') =>
+  pickResult(id, map, kind).move;
 
 const pickPlace = (map: SearchMap = MAP, id: string = PLACE.id) =>
   pick(id, map, 'place');
@@ -222,6 +226,16 @@ describe('usePersonSearch', () => {
     expect(screen.getByRole('status').textContent).toBe(
       'Anna Botha has no pins on the map.'
     );
+  });
+
+  // EXP-04, D5
+  it('tells the shell whether a pick shows a message', () => {
+    const { rerender } = render(<Harness pins={[BIRTH]} />);
+
+    expect(pickResult('anna').message).toBe(true);
+    expect(pickResult('jan').message).toBe(false);
+    rerender(<Harness keeps={() => false} />);
+    expect(pickResult('jan')).toMatchObject({ message: true, move: {} });
   });
 
   // D7

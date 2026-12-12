@@ -6,6 +6,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react';
 import { useCallback, useState } from 'react';
@@ -1731,13 +1732,19 @@ describe('the desktop search bar', () => {
   };
 
   const Controlled = ({
+    disabled = false,
+    message = false,
     move,
     onMapDay,
     onPick,
+    pin,
   }: {
+    disabled?: boolean;
+    message?: boolean;
     move?: SearchMove;
     onMapDay?: (day: Day) => void;
     onPick?: (map: SearchMap) => void;
+    pin?: Parameters<typeof MapShell>[0]['pin'];
   }) => {
     const [value, setValue] = useState('Ros');
     // The shell asks for the groups only when the `SearchMap` changes, so the function keeps its identity.
@@ -1752,8 +1759,9 @@ describe('the desktop search bar', () => {
         {...account}
         coverage={coverage}
         layers={[polityLayer, pinsLayer([])]}
+        pin={pin}
         search={{
-          disabled: false,
+          disabled,
           empty: 'No people or places match',
           onChange: setValue,
           onMapDay: onMapDayStable,
@@ -1761,7 +1769,7 @@ describe('the desktop search bar', () => {
             onPick?.(map);
             setValue('Maria Rossouw');
 
-            return move;
+            return { message, move };
           },
           results,
           value,
@@ -1786,18 +1794,126 @@ describe('the desktop search bar', () => {
     screen.getByRole('button', { name: 'Account menu' });
   });
 
-  it('leaves the Account pill on a phone', () => {
+  describe('on a phone', () => {
     const desktop = window.matchMedia;
+    const popup = vi.fn(() => <div data-testid='popup-inline' />);
+    const shown = { validFrom: asDay(dayOf(new Date()) - 100), validTo: null };
+    const pinOf = (id?: string) =>
+      id === undefined
+        ? undefined
+        : {
+            open: { id, position: [18.4, -33.9] as [number, number] },
+            popup,
+            shown,
+          };
+    const grabber = () =>
+      screen.getByRole('button', { name: /(Expand|Fold) the sheet/ });
 
-    window.matchMedia = (() => ({
-      addEventListener: () => {},
-      matches: true,
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
-    render(<Controlled />);
-    expect(screen.queryByRole('combobox')).toBeNull();
-    screen.getByRole('button', { name: 'Account menu' });
-    window.matchMedia = desktop;
+    beforeEach(() => {
+      window.matchMedia = (() => ({
+        addEventListener: () => {},
+        matches: true,
+        removeEventListener: () => {},
+      })) as unknown as typeof window.matchMedia;
+    });
+
+    afterEach(() => {
+      window.matchMedia = desktop;
+    });
+
+    it('puts the search field in the pill, with the Avatar, and not in the bar', () => {
+      render(<Controlled />);
+
+      const pill = screen.getByRole('search');
+
+      expect(pill).toContainElement(screen.getByRole('combobox'));
+      expect(pill).toContainElement(
+        screen.getByRole('button', { name: 'Account menu' })
+      );
+      expect(screen.queryByText('KinScape')).toBeNull();
+    });
+
+    it('lists the results of the search in the pill', () => {
+      render(<Controlled />);
+      fireEvent.change(screen.getByRole('combobox'), {
+        target: { value: 'Ross' },
+      });
+      expect(screen.getByRole('search')).toContainElement(
+        screen.getByText('Rossouw, Maria')
+      );
+    });
+
+    it('disables the pill field while the search is not ready', () => {
+      render(<Controlled disabled />);
+      expect(screen.getByRole('combobox')).toBeDisabled();
+    });
+
+    it('closes the keyboard after a pick, keeps the name, and selects it on the next focus (D3)', async () => {
+      render(<Controlled move={FIRST} />);
+      pick();
+
+      const input = screen.getByRole<HTMLInputElement>('combobox');
+
+      expect(input).not.toHaveFocus();
+      expect(input.value).toBe('Maria Rossouw');
+      input.focus();
+      await waitFor(() => {
+        expect(input.selectionStart).toBe(0);
+        expect(input.selectionEnd).toBe('Maria Rossouw'.length);
+      });
+    });
+
+    it('keeps the text that the user types after the next focus', async () => {
+      render(<Controlled move={FIRST} />);
+      pick();
+
+      const input = screen.getByRole<HTMLInputElement>('combobox');
+
+      fireEvent.change(input, { target: { value: 'Maria Ros' } });
+      input.focus();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      expect(input.selectionStart).toBe('Maria Ros'.length);
+    });
+
+    // D5
+    it('folds the open sheet when the pick shows a message', () => {
+      render(<Controlled message pin={pinOf('p1')} />);
+      fireEvent.click(grabber());
+      expect(grabber().getAttribute('aria-expanded')).toBe('true');
+      pick();
+      expect(grabber().getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('leaves the open sheet when the pick shows no message', () => {
+      render(<Controlled move={FIRST} pin={pinOf('p1')} />);
+      fireEvent.click(grabber());
+      pick();
+      expect(grabber().getAttribute('aria-expanded')).toBe('true');
+    });
+
+    // D7
+    it('expands the sheet when a pick opens a new Pin, with the popup in it', () => {
+      const { rerender } = render(<Controlled />);
+
+      expect(grabber().getAttribute('aria-expanded')).toBe('false');
+      rerender(<Controlled pin={pinOf('p1')} />);
+      expect(grabber().getAttribute('aria-expanded')).toBe('true');
+      screen.getByTestId('popup-inline');
+    });
+
+    it('does not expand the sheet for a Pin that is open when the shell mounts', () => {
+      render(<Controlled pin={pinOf('p1')} />);
+      expect(grabber().getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('does not expand the sheet when the Pin closes', () => {
+      const { rerender } = render(<Controlled pin={pinOf('p1')} />);
+
+      fireEvent.click(grabber());
+      fireEvent.click(grabber());
+      rerender(<Controlled />);
+      expect(grabber().getAttribute('aria-expanded')).toBe('false');
+    });
   });
 
   it('gives the pick the SearchMap, and selects the name in the field', () => {

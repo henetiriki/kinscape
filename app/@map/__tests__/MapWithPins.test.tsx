@@ -447,7 +447,7 @@ describe('the person search', () => {
       move = lastShell().search.onPick(
         { id: PINS[0].placeId, kind: 'place' },
         MAP
-      );
+      ).move;
     });
     expect(move!.position).toEqual([18.4, -33.9]);
     expect(lastShell().search.value).toBe('Rietfontein');
@@ -516,7 +516,7 @@ describe('the person search', () => {
       move = lastShell().search.onPick(
         { id: PEOPLE[0].id, kind: 'person' },
         MAP
-      );
+      ).move;
     });
     expect(lastShell().pin).toBeUndefined();
     act(() => move!.onEnd());

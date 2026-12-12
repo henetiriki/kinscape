@@ -298,6 +298,32 @@ describe('with results', () => {
     expect(screen.getAllByRole('listbox')).toHaveLength(1);
   });
 
+  it('caps the height of the pill list at the space above the bottom of the visual viewport (D4)', () => {
+    vi.stubGlobal('visualViewport', null);
+    vi.stubGlobal('innerHeight', 640);
+
+    const { input } = withResults('pill');
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(
+      screen
+        .getByTestId('results')
+        .style.getPropertyValue('--results-max-height')
+    ).toBe('640px');
+    vi.unstubAllGlobals();
+  });
+
+  it('sets no maximum height on the bar list', () => {
+    const { input } = withResults('bar');
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(
+      screen
+        .getByTestId('results')
+        .style.getPropertyValue('--results-max-height')
+    ).toBe('');
+  });
+
   it('leaves Down alone in a search with no results', () => {
     render(<SearchBar form='bar' />);
 

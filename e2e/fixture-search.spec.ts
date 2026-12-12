@@ -166,6 +166,133 @@ test.describe('the person search on the researcher Tree', () => {
     await expect.poll(() => drawnPins(page)).toBe(1);
   });
 
+  test.describe('on a phone', () => {
+    test.use({ viewport: { height: 844, width: 392 } });
+
+    const pill = (page: Page) =>
+      page.getByRole('combobox', { name: 'Search people and places' });
+    const grabber = (page: Page) =>
+      page.getByRole('button', { name: /(Expand|Fold) the sheet/ });
+    const sheet = (page: Page) =>
+      page.getByRole('region', { name: 'Map date' });
+
+    // EXP-04, NFR-05
+    test('lists a Person, and a Place under "Places"', async ({ page }) => {
+      await start(page);
+      await pill(page).fill('Ross');
+      await expect(
+        page.getByRole('option', { name: /Rossouw, Maria/ })
+      ).toBeVisible();
+      await pill(page).fill('Riet');
+      await expect(page.getByRole('listbox').getByText('Places')).toBeVisible();
+      await expect(
+        page.getByRole('option', { name: /Rietfontein/ })
+      ).toBeVisible();
+    });
+
+    // EXP-04, D3
+    test('a Person pick opens the sheet with the popup, closes the keyboard, and the next tap selects the name', async ({
+      page,
+    }) => {
+      await start(page);
+      await pickMaria(page);
+      await expect(pill(page)).toHaveValue('Maria Rossouw');
+      await expect(pill(page)).not.toBeFocused();
+      await expect(grabber(page)).toHaveAttribute('aria-expanded', 'true');
+      await expect(
+        sheet(page).getByText('Farm Example, district Example')
+      ).toBeVisible();
+      await pill(page).click();
+      await expect
+        .poll(() =>
+          pill(page).evaluate(
+            (input: HTMLInputElement) =>
+              input.selectionEnd! - input.selectionStart!
+          )
+        )
+        .toBe('Maria Rossouw'.length);
+    });
+
+    // EXP-04
+    test('a Place pick shows the toast with "Jump to"', async ({ page }) => {
+      await start(page);
+      await pickPlace(page);
+      await expect(
+        page
+          .getByRole('status')
+          .filter({
+            hasText: `No pins at Rietfontein in ${new Date().getFullYear()}.`,
+          })
+          .getByRole('button', { name: 'Jump to 1855' })
+      ).toBeVisible();
+    });
+
+    // D2, D5
+    test('the list shows over an open sheet, and a message folds the sheet', async ({
+      page,
+    }) => {
+      await start(page);
+      await grabber(page).click();
+      await expect(grabber(page)).toHaveAttribute('aria-expanded', 'true');
+      await pill(page).fill('Riet');
+
+      const option = page.getByRole('option', { name: /Rietfontein/ });
+      const box = (await option.boundingBox())!;
+
+      // The list is the top element at its own centre, so the sheet does not cover it.
+      expect(
+        await page.evaluate(
+          ({ x, y }) =>
+            document.elementFromPoint(x, y)?.closest('[role="listbox"]') !==
+            null,
+          { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+        )
+      ).toBe(true);
+      await option.click();
+      await expect(grabber(page)).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    // D6
+    test('a Person row puts its dates at the right padding, and the name has the rest', async ({
+      page,
+    }) => {
+      await start(page);
+      await pill(page).fill('Ross');
+
+      const row = (await page
+        .getByRole('option', { name: /Rossouw, Maria/ })
+        .boundingBox())!;
+      const dates = (await page.getByText('1850 – 1910').boundingBox())!;
+      const name = (await page.getByText('Rossouw, Maria').boundingBox())!;
+
+      expect(row.x + row.width - (dates.x + dates.width)).toBeLessThan(32);
+      expect(name.width).toBeGreaterThan(120);
+    });
+
+    test.describe('with a short viewport', () => {
+      test.use({ viewport: { height: 400, width: 392 } });
+
+      // D4
+      test('the list ends at the bottom of the viewport, and its last row scrolls into view', async ({
+        page,
+      }) => {
+        await start(page);
+        await pill(page).fill('R');
+
+        const list = page.getByRole('listbox').locator('..');
+        const last = page.getByRole('option').last();
+
+        await last.scrollIntoViewIfNeeded();
+
+        const listBox = (await list.boundingBox())!;
+        const lastBox = (await last.boundingBox())!;
+
+        expect(listBox.y + listBox.height).toBeLessThanOrEqual(400);
+        expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(400);
+      });
+    });
+  });
+
   test.describe('with reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
 

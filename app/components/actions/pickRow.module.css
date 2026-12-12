@@ -1,7 +1,6 @@
 /* The rules that a Person row and a Place row of a picker share: reset, padding, height and the hover and pressed states. */
 .pick {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
-  align-items: center;
   background: transparent;
   border: 0;
   box-sizing: border-box;

@@ -49,6 +49,11 @@ const SCREEN_ONLY: { blocker: string; folder: string }[] = [
     folder: 'map-phone-sheet',
   },
   {
+    blocker:
+      'The boards draw the phone pill with "Ross" and its list open, or the toast of a Place pick, over the sea colour, which `/` does not.',
+    folder: 'map-phone-search',
+  },
+  {
     blocker: 'No app route holds the loading state.',
     folder: 'people-loading',
   },
@@ -100,8 +105,6 @@ const NO_ENTRY = [
   'map-offline-phone',
   'map-phone',
   'map-phone-collapsed',
-  'map-phone-search',
-  'map-phone-search-place-no-pins',
   'map-search',
   'map-search-filters-hide',
   'map-search-no-match',

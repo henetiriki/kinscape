@@ -72,6 +72,20 @@ describe('a picker row', () => {
     expect(screen.getByRole('button').dataset.state).toBe('active');
   });
 
+  // EXP-04
+  it('sizes the Dates column to its text on a phone, and keeps the desktop column (D6)', () => {
+    const desktop = /\.row \{[^}]*\}/.exec(rowCss)![0];
+    const phone =
+      /@media[^{]*\/\* breakpoint: phone \*\/\s*\{\s*\.row \{[^}]*\}/.exec(
+        rowCss
+      )![0];
+
+    expect(desktop).toContain(
+      'grid-template-columns: minmax(0, 1fr) var(--size-people-dates)'
+    );
+    expect(phone).toContain('grid-template-columns: minmax(0, 1fr) auto');
+  });
+
   it('has the hover, pressed and focus states of the Person row', () => {
     expect(css).toContain('min-height: var(--size-row-l)');
     expect(css).toMatch(/hover[\s\S]*?background: var\(--surface-2\)/);

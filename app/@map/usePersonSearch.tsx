@@ -274,7 +274,7 @@ export const usePersonSearch = ({
     // A move leaves the open popup behind. A Place pick always moves, even if the camera stays.
     if (pick.move) onClose();
 
-    return pick.move;
+    return { message: pick.message !== undefined, move: pick.move };
   };
 
   return {

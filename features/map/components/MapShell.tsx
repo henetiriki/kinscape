@@ -3,6 +3,8 @@
 import type {
   ComponentProps,
   Dispatch,
+  FocusEvent,
+  MouseEvent,
   ReactNode,
   RefObject,
   SetStateAction,
@@ -22,6 +24,7 @@ import type {
   OpenPin,
   Padding,
   Search,
+  SearchFieldProps,
   SearchMap,
   SearchMove,
   ZoomLimits,
@@ -192,6 +195,27 @@ const useClosePin = (
 
     return () => document.removeEventListener('keydown', close);
   }, [onClosePin, shown]);
+};
+
+/**
+ * On a phone the popup is in the date sheet, so a Pin that opens with a new id expands the sheet, as
+ * a tap on a Pin does. A pick of the search and "Clear filters" open a Pin with no tap (D7). A Pin
+ * that is open at the first render, and a close, leave the sheet as it is.
+ */
+const useSheetOnNewPin = (
+  id: string | undefined,
+  phone: boolean,
+  setSheetExpanded: ShellState['setSheetExpanded']
+) => {
+  const last = useRef(id);
+
+  useEffect(() => {
+    if (phone && id !== undefined && id !== last.current) {
+      setSheetExpanded(true);
+    }
+
+    last.current = id;
+  }, [id, phone, setSheetExpanded]);
 };
 
 type DockArgs = {
@@ -392,7 +416,7 @@ type ShellProps = {
   panel?: ReactNode;
   /** The Pin whose popup is open. */
   pin?: PinProp;
-  /** The search bar of the desktop `search` slot. A phone keeps the Account pill. */
+  /** The search of the `search` slot: the bar on a desktop, the Account pill on a phone. */
   search?: Search;
   sources: Source[];
   /** A `Toast` for the result of an action, at the bottom centre above the dock. */
@@ -464,14 +488,19 @@ const MapPane = ({ padding, phone, props, state }: PartArgs) => {
 const Account = ({
   phone,
   props,
+  search,
   state,
-}: Pick<PartArgs, 'phone' | 'props' | 'state'>) => (
+}: { search?: SearchFieldProps } & Pick<
+  PartArgs,
+  'phone' | 'props' | 'state'
+>) => (
   <AccountMenu
     email={props.email}
     initial={props.initial}
     onOpenSources={() => state.setShowSources(true)}
     onSignOut={props.onSignOut}
     phone={phone}
+    search={search}
   />
 );
 
@@ -503,23 +532,74 @@ const LayersTab = ({
     </Panel>
   );
 
+type SearchState = Pick<
+  ShellState,
+  'chain' | 'lastDay' | 'mapDay' | 'setMapDay' | 'setSheetExpanded'
+>;
+
 /**
- * The desktop search bar. After each pick the field holds the name, and this selects the text, so a
- * letter starts a new search (D3). `SearchBar` has no ref, so the box finds the input. The box adds
- * no layout.
+ * Selects the name on the next focus of a phone field (D3). `arm` asks for it, and `clear` (a
+ * change of the text) cancels it. The handlers go on the input. React keeps the state of
+ * `useState`, so the flags survive each render.
  */
-const SearchSlot = ({
-  onMove,
-  search,
-  state,
-}: {
-  onMove: (move: SearchMove) => void;
-  search: Search;
-  state: Pick<ShellState, 'chain' | 'lastDay' | 'mapDay' | 'setMapDay'>;
-}) => {
-  const box = useRef<HTMLDivElement>(null);
+const useSelectOnFocus = () => {
+  const [focus] = useState(() => {
+    const selectOnFocus = { current: false };
+    const keepSelection = { current: false };
+
+    return {
+      arm: () => {
+        selectOnFocus.current = true;
+      },
+      clear: () => {
+        selectOnFocus.current = false;
+        keepSelection.current = false;
+      },
+      onBlur: () => {
+        keepSelection.current = false;
+      },
+      // iOS Safari can move the caret after `select()` in the focus handler, so the select waits one frame.
+      onFocus: (event: FocusEvent<HTMLInputElement>) => {
+        if (!selectOnFocus.current) return;
+
+        selectOnFocus.current = false;
+        keepSelection.current = true;
+
+        const input = event.currentTarget;
+
+        requestAnimationFrame(() => input.select());
+      },
+      // The mouseup of the tap that focused the field can also move the caret, so the hook cancels the first one.
+      onMouseUp: (event: MouseEvent<HTMLInputElement>) => {
+        if (!keepSelection.current) return;
+
+        keepSelection.current = false;
+        event.preventDefault();
+      },
+    };
+  });
+
+  return focus;
+};
+
+/**
+ * After each pick the field holds the name. The desktop keeps focus and selects the text, so a
+ * letter starts a new search. A phone blurs the field, so the keyboard closes, and
+ * selects the text on the next focus (D3); a change of the text ends that. A phone pick that
+ * shows a message folds the date sheet, so the toast sits above it (D5). `SearchBar` has no ref,
+ * so the caller's box finds the input.
+ */
+const useSearchField = (
+  box: RefObject<HTMLDivElement | null>,
+  search: Search,
+  state: SearchState,
+  phone: boolean,
+  onMove: (move: SearchMove) => void
+) => {
   const [picks, setPicks] = useState(0);
-  const { chain, lastDay, mapDay, setMapDay } = state;
+  const handled = useRef(0);
+  const focus = useSelectOnFocus();
+  const { chain, lastDay, mapDay, setMapDay, setSheetExpanded } = state;
   const { onMapDay, results } = search;
   const { polityAt } = chain;
   const map = useMemo<SearchMap>(
@@ -534,45 +614,82 @@ const SearchSlot = ({
   }, [mapDay, onMapDay]);
 
   useEffect(() => {
-    if (picks === 0) return;
+    if (picks === handled.current) return;
+
+    handled.current = picks;
 
     const input = box.current!.querySelector('input')!;
 
-    input.focus();
-    input.select();
-  }, [picks]);
+    if (phone) {
+      input.blur();
+      focus.arm();
+    } else {
+      input.focus();
+      input.select();
+    }
+  }, [box, focus, phone, picks]);
+
+  return {
+    disabled: search.disabled,
+    empty: search.empty,
+    onBlur: focus.onBlur,
+    onChange: event => {
+      focus.clear();
+      search.onChange(event.target.value);
+    },
+    onFocus: focus.onFocus,
+    onMouseUp: focus.onMouseUp,
+    onPick: row => {
+      const { message, move } = search.onPick(row, map);
+
+      if (move) onMove(move);
+
+      if (phone && message) setSheetExpanded(false);
+
+      setPicks(count => count + 1);
+    },
+    results: groups,
+    value: search.value,
+  } satisfies SearchFieldProps;
+};
+
+/** The search field in the `search` slot of `MapLayout`: the bar on a desktop, the Account pill on a phone. The box adds no layout. */
+const SearchSlot = ({
+  onMove,
+  phone,
+  props,
+  search,
+  state,
+}: {
+  onMove: (move: SearchMove) => void;
+  search: Search;
+} & Pick<PartArgs, 'phone' | 'props' | 'state'>) => {
+  const box = useRef<HTMLDivElement>(null);
+  const field = useSearchField(box, search, state, phone, onMove);
 
   return (
     <div className={styles.search} ref={box}>
-      <SearchBar
-        disabled={search.disabled}
-        empty={search.empty}
-        form='bar'
-        onChange={event => search.onChange(event.target.value)}
-        onPick={row => {
-          const move = search.onPick(row, map);
-
-          if (move) onMove(move);
-
-          setPicks(count => count + 1);
-        }}
-        results={groups}
-        value={search.value}
-      />
+      {phone ? (
+        <Account phone props={props} search={field} state={state} />
+      ) : (
+        <SearchBar {...field} form='bar' />
+      )}
     </div>
   );
 };
 
-/** The `search` slot of `MapLayout` on a desktop with a `search` prop. On a phone the Account pill fills it. */
-const searchSlot = (
-  phone: boolean,
-  search: Search | undefined,
-  state: ShellState
-) =>
-  !phone && search
+/** The `search` slot of `MapLayout` for a `search` prop. With none, a phone has the Account pill alone. */
+const searchSlot = (phone: boolean, props: ShellProps, state: ShellState) =>
+  props.search
     ? {
         search: (
-          <SearchSlot onMove={state.moveTo} search={search} state={state} />
+          <SearchSlot
+            onMove={state.moveTo}
+            phone={phone}
+            props={props}
+            search={props.search}
+            state={state}
+          />
         ),
       }
     : {};
@@ -588,7 +705,7 @@ const ShellLayout = ({
   layerProps: LayerProps;
   overlayRef: RefObject<HTMLDivElement | null>;
 } & PartArgs) => {
-  const { action, coverage, panel, pin, search, sources } = props;
+  const { action, coverage, panel, pin, sources } = props;
   const showPolities = state.visible[polityLayer.id] !== false;
   const credits = (
     <Credits
@@ -604,7 +721,7 @@ const ShellLayout = ({
   return (
     <MapLayout
       {...accountSlots(phone, account)}
-      {...searchSlot(phone, search, state)}
+      {...searchSlot(phone, props, state)}
       action={action}
       credits={phone ? undefined : credits}
       dock={
@@ -687,6 +804,7 @@ export const MapShell = (shellProps: ShellProps) => {
   };
 
   useClosePin(pin, state, onClosePin);
+  useSheetOnNewPin(pin?.open.id, phone, state.setSheetExpanded);
 
   return (
     <>

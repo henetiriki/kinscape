@@ -26,6 +26,14 @@
   width: 100%;
 }
 
+/* The pill list scrolls when it is taller than the space above the keyboard. */
+.pill .results {
+  /* SearchBar sets this to the space above the keyboard. */
+  --results-max-height: none;
+  max-height: var(--results-max-height);
+  overflow-y: auto;
+}
+
 .pill {
   border-radius: var(--radius-full);
   padding: 0 var(--space-inset-2xs) 0 var(--space-inset-s);

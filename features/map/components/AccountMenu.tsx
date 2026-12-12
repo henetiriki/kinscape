@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { startTransition, useEffect } from 'react';
 
 import type { MenuEntry } from '@ks/app/components/overlays/types';
+import type { SearchFieldProps } from '@ks/features/map/types';
 
 import { Menu } from '@ks/app/components/overlays/Menu';
 import { SearchBar } from '@ks/features/map/components/SearchBar';
@@ -37,12 +38,15 @@ export const AccountMenu = ({
   onOpenSources,
   onSignOut,
   phone,
+  search,
 }: {
   email: string;
   initial: string;
   onOpenSources: () => void;
   onSignOut: () => Promise<unknown>;
   phone?: boolean;
+  /** The field and the list of the phone pill. With none, the pill has no results. */
+  search?: SearchFieldProps;
 }) => {
   const router = useRouter();
 
@@ -71,5 +75,5 @@ export const AccountMenu = ({
     />
   );
 
-  return phone ? <SearchBar account={menu} form='pill' /> : menu;
+  return phone ? <SearchBar account={menu} form='pill' {...search} /> : menu;
 };

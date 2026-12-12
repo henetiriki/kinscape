@@ -9,7 +9,7 @@ The map's search.
 | `empty` | `string` | no |  |
 | `form` | `"bar" \| "pill"` | yes |  |
 | `onPick` | `((row: ResultRow) => void)` | no |  |
-| `results` | `ResultGroup[]` | no |  |
+| `results` | `import("@ks/app/components/overlays/types").ResultGroup[]` | no |  |
 
 It takes one of these forms. Required props: `empty`, `form`, `onPick`, `results`; or `form`.
 

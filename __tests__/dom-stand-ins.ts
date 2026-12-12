@@ -5,6 +5,24 @@ type Dom = {
 };
 
 /**
+ * Makes each media query match, as on a phone. It returns the call that puts the old `matchMedia`
+ * back.
+ */
+export const stubPhone = (): (() => void) => {
+  const desktop = window.matchMedia;
+
+  window.matchMedia = (() => ({
+    addEventListener: () => {},
+    matches: true,
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia;
+
+  return () => {
+    window.matchMedia = desktop;
+  };
+};
+
+/**
  * jsdom has no `showModal`, `close` or `matchMedia`: use the `open` attribute of the dialog that
  * the call names, and a desktop that never changes. A test swaps in its own `matchMedia`.
  */

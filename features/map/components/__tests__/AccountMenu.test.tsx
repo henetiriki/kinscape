@@ -7,6 +7,7 @@ const { push } = router;
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
 import { AccountMenu } from '@ks/features/map/components/AccountMenu';
+import { personResult } from '@ks/lib/design/samples.mts';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -101,6 +102,41 @@ describe('AccountMenu on a phone', () => {
     open();
     expect(pill.contains(screen.getByRole('menu'))).toBe(true);
     expect(screen.getAllByRole('menuitem')).toHaveLength(3);
+  });
+
+  // EXP-04, NFR-05
+  it('lists the results of the search in the pill, over the Avatar', () => {
+    const onPick = vi.fn();
+
+    render(
+      <AccountMenu
+        email='a@example.test'
+        initial='A'
+        onOpenSources={vi.fn()}
+        onSignOut={vi.fn(() => Promise.resolve())}
+        phone
+        search={{
+          empty: 'No people or places match',
+          onPick,
+          results: [
+            {
+              heading: 'People',
+              id: 'people',
+              rows: [personResult('maria', 'Maria', 'Rossouw', '1850', '1920')],
+            },
+          ],
+        }}
+      />
+    );
+    fireEvent.change(screen.getByRole('combobox'), {
+      target: { value: 'Ross' },
+    });
+    expect(screen.getByRole('search')).toContainElement(
+      screen.getByRole('listbox', { name: 'Search results' })
+    );
+    fireEvent.click(screen.getByText('Rossouw, Maria'));
+    expect(onPick).toHaveBeenCalledOnce();
+    screen.getByRole('button', { name: /account/i });
   });
 
   // PPL-01, NFR-05

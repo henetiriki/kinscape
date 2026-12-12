@@ -2,7 +2,7 @@
 
 import type {
   ChangeEvent,
-  ComponentProps,
+  CSSProperties,
   FocusEvent,
   KeyboardEvent,
   ReactNode,
@@ -11,7 +11,8 @@ import type {
 
 import { useId, useRef } from 'react';
 
-import type { ResultGroup, ResultRow } from '@ks/app/components/overlays/types';
+import type { ResultRow } from '@ks/app/components/overlays/types';
+import type { SearchFieldProps, SearchList } from '@ks/features/map/types';
 
 import { TextField } from '@ks/app/components/forms/TextField';
 import { Wordmark } from '@ks/app/components/foundation/Wordmark';
@@ -21,6 +22,7 @@ import {
 } from '@ks/app/components/overlays/SearchResults';
 import { useDismiss } from '@ks/app/components/overlays/useDismiss';
 import { useListKeys } from '@ks/app/components/overlays/useListKeys';
+import { useVisualBottom } from '@ks/features/map/components/useVisualBottom';
 
 import styles from '@ks/features/map/components/SearchBar.module.css';
 
@@ -45,26 +47,7 @@ const onEscape = (event: KeyboardEvent<HTMLInputElement>) => {
   } else input.blur();
 };
 
-type InputProps = Omit<
-  ComponentProps<'input'>,
-  // `results` is the Safari attribute of a search input; here it is the groups of the list.
-  'aria-label' | 'className' | 'id' | 'onKeyDown' | 'results' | 'size' | 'type'
->;
-
-type Results =
-  | {
-      /** Starts the list open, as a card shows it. */
-      defaultOpen?: boolean;
-      empty: string;
-      onPick: (row: ResultRow) => void;
-      results: ResultGroup[];
-    }
-  | {
-      defaultOpen?: undefined;
-      empty?: undefined;
-      onPick?: undefined;
-      results?: undefined;
-    };
+type InputProps = Omit<SearchFieldProps, keyof SearchList>;
 
 // The list state of the search: the keys, the close steps and the combobox attributes of the field.
 const useSearchList = (
@@ -72,7 +55,7 @@ const useSearchList = (
     defaultOpen,
     onPick,
     results,
-  }: Pick<Results, 'defaultOpen' | 'onPick' | 'results'>,
+  }: Pick<SearchList, 'defaultOpen' | 'onPick' | 'results'>,
   { onBlur, onChange }: Pick<InputProps, 'onBlur' | 'onChange'>,
   form: RefObject<HTMLFormElement | null>
 ) => {
@@ -195,15 +178,21 @@ export const SearchBar = ({
   /** The pill's trailing slot: the Avatar. */
   account?: ReactNode;
   form: 'bar' | 'pill';
-} & InputProps &
-  Results) => {
+} & SearchFieldProps) => {
   const formRef = useRef<HTMLFormElement>(null);
   const list = useSearchList(
-    { defaultOpen, onPick, results } as Results,
+    { defaultOpen, onPick, results } as SearchList,
     { onBlur: rest.onBlur, onChange: rest.onChange },
     formRef
   );
   const input = { ...rest, ...list.field, onKeyDown: list.onKeyDown };
+  const resultsRef = useRef<HTMLDivElement>(null);
+  // The pill list ends above the soft keyboard; the bar list keeps its height.
+  const space = useVisualBottom(resultsRef, list.open && form === 'pill');
+  const maxHeight =
+    form === 'pill' && space !== undefined
+      ? ({ '--results-max-height': `${space}px` } as CSSProperties)
+      : undefined;
 
   return (
     <form
@@ -213,7 +202,11 @@ export const SearchBar = ({
       role='search'>
       <Fields account={account} form={form} input={input} />
       {list.open && (
-        <div className={styles.results}>
+        <div
+          className={styles.results}
+          data-testid='results'
+          ref={resultsRef}
+          style={maxHeight}>
           <SearchResults
             activeId={list.activeId}
             empty={empty!}

@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { settled } from '@ks/e2e/settled';
+
 // NFR-03: the map renders under the Content-Security-Policy (next.config.ts), with no violation.
 test('the page loads and the map canvas renders', async ({ page }) => {
   const errors: Error[] = [];
@@ -39,7 +41,7 @@ test('the map loads its data files without a failed request', async ({
     if (response.status() >= 400) failed.push(response.url());
   });
   await page.goto('/');
-  await page.waitForLoadState('networkidle');
+  await settled(page);
 
   expect(failed).toEqual([]);
 });

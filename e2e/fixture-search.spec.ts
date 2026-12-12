@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
+import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
@@ -73,7 +74,7 @@ const start = async (page: Page) => {
   await expect(
     page.getByRole('combobox', { name: 'Search people and places' })
   ).toBeEnabled();
-  await page.waitForLoadState('networkidle');
+  await settled(page);
   page.on('request', request => {
     if (request.url().includes('/data/')) requests.push(request.url());
   });

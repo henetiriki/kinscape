@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
 
@@ -43,11 +44,11 @@ test('asks for /data/people once, with the map', async ({ page }) => {
   });
   await page.goto('/');
   await expect(addButton(page)).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  await settled(page);
   expect(asked).toHaveLength(1);
   await addButton(page).click();
   await expect(page.getByRole('combobox', { name: 'Person' })).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  await settled(page);
   expect(asked).toHaveLength(1);
 });
 

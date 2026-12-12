@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { colour } from '@ks/design/tokens.generated.ts';
+import { settled } from '@ks/e2e/settled';
 
 // NFR-03: fonts are fetched at build time, so no browser request leaves KinScape.
 test('no request goes to a Google domain, and text renders in Public Sans', async ({
@@ -14,7 +15,7 @@ test('no request goes to a Google domain, and text renders in Public Sans', asyn
     }
   });
   await page.goto('/');
-  await page.waitForLoadState('networkidle');
+  await settled(page);
 
   expect(external).toEqual([]);
   expect(

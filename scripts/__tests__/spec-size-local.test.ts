@@ -42,13 +42,64 @@ const lines = (rows: Row[]): string =>
 const git = () => 'https://github.com/example/repo.git\n';
 const token = { GH_TOKEN: 'secret' };
 
-// A fake `exec` that answers the `ghList` call of the `localGh` child process.
-const exec = (rows: Row[]) =>
-  vi.fn((_command: string, args: string[]) => {
-    expect(args).toContain('repos/{owner}/{repo}/pulls/1285/files');
+// The file list of PR #1442: 1,589 counted lines, 63% of them tests.
+const PR_1442: Row[] = [
+  ['app/@map/MapWithPins.tsx', 71, 29],
+  ['app/@map/__tests__/MapWithPins.test.tsx', 111, 0],
+  ['app/@map/__tests__/usePersonSearch.test.tsx', 247, 0],
+  ['app/@map/usePersonSearch.tsx', 174, 0],
+  ['design/canvas/VERSION', 1, 1],
+  ['design/canvas/project/canvas.json', 2, 2],
+  ['design/canvas/project/ds/kinscape/checksums.json', 2, 2],
+  ['design/canvas/project/ds/kinscape/components/bundle.js', 1, 1],
+  ['design/canvas/project/ds/kinscape/components/index.d.ts', 26, 0],
+  ['design/canvas/project/ds/kinscape/design-system.json', 4, 4],
+  ['e2e/fixture-search.spec.ts', 124, 0],
+  ['features/map/components/MapShell.module.css', 5, 0],
+  ['features/map/components/MapShell.tsx', 108, 4],
+  ['features/map/components/MapView.tsx', 18, 7],
+  ['features/map/components/__tests__/MapShell.test.tsx', 118, 1],
+  ['features/map/components/__tests__/MapView.test.tsx', 88, 3],
+  ['features/map/index.ts', 5, 2],
+  ['features/map/types.ts', 29, 0],
+  ['features/people/components/PersonField.tsx', 1, 4],
+  ['features/people/components/__tests__/nameOf.test.ts', 21, 0],
+  ['features/people/components/__tests__/searchRows.test.ts', 98, 0],
+  ['features/people/components/nameOf.ts', 5, 0],
+  ['features/people/components/searchRows.ts', 37, 0],
+  ['features/people/index.ts', 2, 0],
+  ['lib/domain/dates/fuzzy-date.mts', 2, 1],
+  ['lib/domain/map/view.mts', 6, 0],
+  ['lib/domain/pins/__tests__/first-pin.test.ts', 190, 0],
+  ['lib/domain/pins/first-pin.mts', 69, 0],
+  ['lib/domain/pins/types.ts', 7, 0],
+  ['plans/M3.3.9-person-search.md', 153, 0],
+  ['scripts/prepare-map-data.mts', 1, 1],
+];
 
-    return lines(rows);
+type Answers = { body?: null | string; issue?: string };
+
+const NO_CLOSES = 'No closing line.';
+const SPEC = { issueType: { name: 'Spec' } };
+
+// A fake `exec` that answers the three `gh` calls of the script by their arguments: the file
+// list, the PR (`pulls/<n>`) and the closed issue.
+const exec = (
+  rows: Row[],
+  { body = 'Closes #1415', issue = JSON.stringify(SPEC) }: Answers = {}
+) =>
+  vi.fn((_command: string, args: string[]) => {
+    // `args[0]` is the path of gh-fetch.mts.
+    if (args[1] === 'issue') {
+      return issue;
+    }
+
+    return args.some(arg => arg.endsWith('/files'))
+      ? lines(rows)
+      : JSON.stringify({ body });
   });
+
+const spec = (body: string): string => JSON.stringify({ body, ...SPEC });
 
 describe('spec-size-local', () => {
   const log = vi.spyOn(console, 'log');
@@ -84,11 +135,67 @@ describe('spec-size-local', () => {
     expect(error.mock.calls[0][0]).toContain('GH_TOKEN');
   });
 
-  it('prints the counts of PR 1285', () => {
-    expect(run(['1285'], token, { exec: exec(PR_1285), git })).toBe(0);
+  it('prints the counts of PR 1285 and no factor', () => {
+    const body = { body: NO_CLOSES };
+
+    expect(run(['1285'], token, { exec: exec(PR_1285, body), git })).toBe(0);
     expect(log).toHaveBeenCalledWith(
-      '1,336 counted lines, 692 test lines, test share 52%'
+      '1,336 counted lines, 692 test lines, test share 52%, no factor'
     );
+  });
+
+  it('prints the factor of the closed Spec', () => {
+    const answers = { issue: spec('Estimate: about 875 lines, measured.') };
+
+    expect(run(['1442'], token, { exec: exec(PR_1442, answers), git })).toBe(0);
+    expect(log).toHaveBeenCalledWith(
+      '1,589 counted lines, 1,001 test lines, test share 63%, factor 1.82'
+    );
+  });
+
+  it('prints a factor below 1 for an Estimate above the counted lines', () => {
+    const rows: Row[] = [['lib/a.mts', 1000, 0]];
+    const answers = { issue: spec('Estimate: about 2,000 lines') };
+
+    run(['1285'], token, { exec: exec(rows, answers), git });
+
+    expect(log).toHaveBeenCalledWith(
+      '1,000 counted lines, 0 test lines, test share 0%, factor 0.50'
+    );
+  });
+
+  it('prints no factor for a Chore, a Spec with no Estimate and no Closes line', () => {
+    const chore = {
+      body: 'Estimate: about 5 lines',
+      issueType: { name: 'Chore' },
+    };
+    const cases: Answers[] = [
+      { issue: JSON.stringify(chore) },
+      { issue: spec('No estimate here.') },
+      { body: 'Closes #1 and Closes #2' },
+      { body: null },
+    ];
+
+    for (const answers of cases) {
+      run(['1285'], token, { exec: exec(PR_1285, answers), git });
+    }
+
+    expect(
+      log.mock.calls.map(([text]) => String(text).split(', ').pop())
+    ).toEqual(Array(4).fill('no factor'));
+  });
+
+  it('prints the message of a failed PR call', () => {
+    const failing = vi.fn((_command: string, args: string[]) => {
+      if (args.some(arg => arg.endsWith('/files'))) {
+        return lines(PR_1285);
+      }
+
+      throw new Error('gh: Not Found (HTTP 404)');
+    });
+
+    expect(run(['1285'], token, { exec: failing, git })).toBe(1);
+    expect(error).toHaveBeenCalledWith('gh: Not Found (HTTP 404)');
   });
 
   it('prints the message of a failed read', () => {

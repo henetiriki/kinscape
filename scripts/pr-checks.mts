@@ -149,17 +149,22 @@ const bothCopies = <T,>(
   return 'error' in found ? [found.error] : found.value;
 };
 
-const closes = ({ gh, view }: Ctx): string[] => {
-  const numbers = new Set(
+/** The unique issue numbers of the `Closes #n` lines of a PR body, once comments are removed. */
+export const closedNumbers = (body: string): string[] => [
+  ...new Set(
     Array.from(
-      withoutComments(view.body).matchAll(/\bCloses\s+#(\d+)\b/gi),
+      withoutComments(body).matchAll(/\bCloses\s+#(\d+)\b/gi),
       ([, number]) => number
     )
-  );
+  ),
+];
 
-  if (numbers.size !== 1) {
+const closes = ({ gh, view }: Ctx): string[] => {
+  const numbers = closedNumbers(view.body);
+
+  if (numbers.length !== 1) {
     return [
-      `Closes: the PR body holds ${numbers.size} \`Closes #n\` lines; it needs exactly one.`,
+      `Closes: the PR body holds ${numbers.length} \`Closes #n\` lines; it needs exactly one.`,
     ];
   }
 

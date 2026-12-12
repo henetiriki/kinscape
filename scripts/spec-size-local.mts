@@ -1,11 +1,12 @@
-import type { Changed } from '#ks/scripts/types.ts';
+import type { Changed, Gh } from '#ks/scripts/types.ts';
 
 import { execText, localGh } from '#ks/scripts/gh-fetch.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
-import { counts, NUMBER } from '#ks/scripts/pr-checks.mts';
+import { closedNumbers, counts, NUMBER } from '#ks/scripts/pr-checks.mts';
 
-// Prints the lines of a PR as the Size check counts them, and the test share, for a Spec Estimate
-// (plans/chores/C1293). It uses the fetch adapter, for a sandboxed local session.
+// Prints the lines of a PR as the Size check counts them, the test share, and the factor (counted
+// lines ÷ the Estimate of the Spec that the PR closes), for a Spec Estimate (plans/chores/C1293,
+// plans/chores/C1447). It uses the fetch adapter, for a sandboxed local session.
 // Usage: npm run spec:size:local -- <PR number>, with GH_TOKEN set.
 
 type Deps = {
@@ -14,6 +15,32 @@ type Deps = {
 };
 
 const format = (n: number): string => n.toLocaleString('en-US');
+
+// N of the first `Estimate: about N lines` of a Spec body; N can hold commas.
+const estimateOf = (body: string | undefined): number | undefined => {
+  const match = /Estimate: about ([\d,]+) lines/.exec(body ?? '');
+
+  return match ? Number(match[1].replaceAll(',', '')) : undefined;
+};
+
+// The body of the one Spec that the PR closes; undefined for no `Closes #n`, two numbers or
+// another issue Type.
+const closedSpec = (gh: Gh, pr: string): string | undefined => {
+  const { body } = JSON.parse(
+    gh(['api', `repos/{owner}/{repo}/pulls/${pr}`])
+  ) as { body: null | string };
+  const numbers = closedNumbers(body ?? '');
+
+  if (numbers.length !== 1) {
+    return undefined;
+  }
+
+  const issue = JSON.parse(
+    gh(['issue', 'view', numbers[0], '--json', 'body,issueType'])
+  ) as { body: string; issueType: { name: string } | null };
+
+  return issue.issueType?.name === 'Spec' ? issue.body : undefined;
+};
 
 export const run = (
   args: string[],
@@ -42,9 +69,14 @@ export const run = (
     const { counted, tests } = counts(
       ghList<Changed>(local.gh, `repos/{owner}/{repo}/pulls/${pr}/files`)
     );
+    const estimate = estimateOf(closedSpec(local.gh, pr));
+    const factor =
+      estimate === undefined
+        ? 'no factor'
+        : `factor ${(counted / estimate).toFixed(2)}`;
 
     console.log(
-      `${format(counted)} counted lines, ${format(tests)} test lines, test share ${Math.round((100 * tests) / counted)}%`
+      `${format(counted)} counted lines, ${format(tests)} test lines, test share ${Math.round((100 * tests) / counted)}%, ${factor}`
     );
 
     return 0;

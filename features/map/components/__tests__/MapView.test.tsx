@@ -1,6 +1,6 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { createRef } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { buildStyle } from '@ks/features/map/style';
 import type { Layer, MapHandle } from '@ks/features/map/types';
@@ -13,6 +13,7 @@ const maplibre = vi.hoisted(() => {
   const map = {
     addControl: vi.fn(),
     addImage: vi.fn(),
+    easeTo: vi.fn(),
     fitBounds: vi.fn(),
     getMinZoom: vi.fn(() => 3),
     getSource: vi.fn(() => source),
@@ -44,6 +45,7 @@ const maplibre = vi.hoisted(() => {
       class {
         addControl = map.addControl;
         addImage = map.addImage;
+        easeTo = map.easeTo;
         fitBounds = map.fitBounds;
         getMinZoom = map.getMinZoom;
         getSource = map.getSource;
@@ -104,10 +106,10 @@ vi.mock('@ks/features/map/icons', () => ({
   })),
 }));
 
-import { MapView, MAX_BOUNDS } from '@ks/features/map/components/MapView';
+import { MapView } from '@ks/features/map/components/MapView';
 import { iconImage } from '@ks/features/map/icons';
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
-import { FIRST_VIEW } from '@ks/lib/domain/map/view.mts';
+import { FIRST_VIEW, MAX_BOUNDS } from '@ks/lib/domain/map/view.mts';
 import { coverZoom } from '@ks/lib/domain/map/zoom.mts';
 
 const FIVE = asDay(5);
@@ -256,6 +258,89 @@ describe('MapView', () => {
     expect(maplibre.map.zoomIn).toHaveBeenCalledOnce();
     expect(maplibre.map.zoomOut).toHaveBeenCalledOnce();
     expect(maplibre.map.fitBounds).toHaveBeenCalledWith(FIRST_VIEW);
+  });
+
+  describe('centreOn', () => {
+    const query = window.matchMedia;
+    const centred = (reduced: boolean) => {
+      window.matchMedia = (() => ({
+        matches: reduced,
+      })) as unknown as typeof window.matchMedia;
+
+      const handle = createRef<MapHandle>();
+      const onEnd = vi.fn();
+
+      render(
+        <MapView
+          handle={handle}
+          layers={layers}
+          mapDay={FIVE}
+          padding={padding}
+          visible={on}
+        />
+      );
+      handle.current!.centreOn([18.4, -33.9], onEnd);
+
+      return onEnd;
+    };
+
+    afterEach(() => {
+      window.matchMedia = query;
+    });
+
+    // EXP-04
+    it('eases to the point at the closest zoom', () => {
+      centred(false);
+
+      expect(maplibre.map.easeTo).toHaveBeenCalledWith({
+        center: [18.4, -33.9],
+        zoom: 10,
+      });
+    });
+
+    // EXP-04
+    it('moves with no animation under reduced motion', () => {
+      centred(true);
+
+      expect(maplibre.map.easeTo).toHaveBeenCalledWith({
+        center: [18.4, -33.9],
+        duration: 0,
+        zoom: 10,
+      });
+    });
+
+    // EXP-04
+    it('calls back once when the move ends', () => {
+      const onEnd = centred(false);
+      const [, end] = maplibre.map.once.mock.calls.find(
+        ([event]) => event === 'moveend'
+      )!;
+
+      expect(onEnd).not.toHaveBeenCalled();
+      end();
+      expect(onEnd).toHaveBeenCalledOnce();
+    });
+
+    // EXP-04
+    it('listens for no end when it has no callback', () => {
+      const handle = createRef<MapHandle>();
+
+      render(
+        <MapView
+          handle={handle}
+          layers={layers}
+          mapDay={FIVE}
+          padding={padding}
+          visible={on}
+        />
+      );
+      handle.current!.centreOn([18.4, -33.9]);
+
+      expect(maplibre.map.once).not.toHaveBeenCalledWith(
+        'moveend',
+        expect.anything()
+      );
+    });
   });
 
   // MAP-01

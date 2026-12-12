@@ -5,6 +5,7 @@ import type {
 } from 'maplibre-gl';
 import type { ReactNode } from 'react';
 
+import type { ResultGroup, ResultRow } from '@ks/app/components/overlays/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { EventType } from '@ks/lib/ui/types';
 
@@ -83,6 +84,11 @@ export type LayerId = string;
 
 /** What `MapShell` calls to drive the map from the zoom card. */
 export type MapHandle = {
+  /**
+   * Eases the map to `position` (longitude, latitude) at the closest zoom, with no animation under
+   * reduced motion. `onEnd` runs when the move ends.
+   */
+  centreOn: (position: [number, number], onEnd?: () => void) => void;
   fit: () => void;
   zoomIn: () => void;
   zoomOut: () => void;
@@ -97,6 +103,29 @@ export type Padding = {
   left: number;
   right: number;
   top: number;
+};
+
+/**
+ * The desktop search bar of the map, which the caller owns. `onPick` gets the row and the last day of
+ * the slider. It gives the move that the map makes, or `undefined` when the map stays.
+ */
+export type Search = {
+  disabled: boolean;
+  empty: string;
+  onChange: (text: string) => void;
+  onPick: (row: ResultRow, lastDay: Day) => SearchMove | undefined;
+  results: ResultGroup[];
+  value: string;
+};
+
+/**
+ * The move that a pick in the search asks of the map: the Map date, the point to centre on and what
+ * runs when the move ends, such as the opening of the popup.
+ */
+export type SearchMove = {
+  day: Day;
+  onEnd?: () => void;
+  position: [number, number];
 };
 
 /** Whether the map zoom is at its minimum or maximum. */

@@ -83,7 +83,7 @@ const LAYERS = [
   },
 ] as const;
 
-/** West, south, east, north: `MAX_BOUNDS` in `MapView` plus a margin. */
+/** West, south, east, north: `MAX_BOUNDS` in `lib/domain/map/view.mts` plus a margin. */
 const BBOX = '5,-45,45,-10';
 
 /** Metres. Every layer is simplified in one run so shared edges stay identical. */

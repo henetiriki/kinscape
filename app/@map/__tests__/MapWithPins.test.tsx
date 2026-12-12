@@ -44,6 +44,7 @@ vi.mock('@ks/features/map', async () => ({
       </div>
     );
   },
+  markFilterChange: vi.fn(),
   pinsLayer: (await import('@ks/features/map/layers/pins')).pinsLayer,
   polityLayer: (await import('@ks/features/map/layers/polities')).polityLayer,
 }));
@@ -330,6 +331,116 @@ describe('MapWithPins', () => {
       true
     );
     window.matchMedia = desktop;
+  });
+});
+
+// EXP-04. Data is synthetic.
+describe('the person search', () => {
+  const lastShell = () => shell.mock.calls.at(-1)![0];
+  const ANNA = PEOPLE[1];
+  // Only Person 1 has a Pin, so a pick of Anna gives "has no pins yet."
+  const ONE_PIN = [PINS[0]];
+  const ready = async () => {
+    await waitFor(() => {
+      expect(lastShell().search.disabled).toBe(false);
+    });
+  };
+  const pickAnna = async () => {
+    fetchStub.mockResolvedValue(Response.json(ONE_PIN));
+    renderMap();
+    await ready();
+    act(() => {
+      lastShell().search.onPick({ id: ANNA.id, kind: 'person' }, TODAY);
+    });
+  };
+
+  it('disables the field while the Pins load, and enables it after', async () => {
+    fetchStub.mockResolvedValue(Response.json(PINS));
+    renderMap();
+    expect(lastShell().search.disabled).toBe(true);
+    await ready();
+  });
+
+  it('keeps the field disabled after a failed Pin load', async () => {
+    fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
+    renderMap();
+    await screen.findByRole('alert');
+    expect(lastShell().search.disabled).toBe(true);
+  });
+
+  it('keeps the field disabled after a failed Persons load', async () => {
+    fetchStub.mockResolvedValue(Response.json(PINS));
+    peopleStub.mockResolvedValue(new Response(null, { status: 401 }));
+    renderMap();
+    await screen.findByText('Your people did not load.');
+    expect(lastShell().search.disabled).toBe(true);
+  });
+
+  it('shows the message of a pick in the toast slot', async () => {
+    await pickAnna();
+    expect(screen.getByRole('status').textContent).toBe(
+      'Anna Botha has no pins yet.'
+    );
+  });
+
+  // D15
+  it('closes the message on a Pin save, and shows the save toast', async () => {
+    await pickAnna();
+
+    const onSaved = addPin.mock.calls.at(-1)![0];
+
+    act(() =>
+      onSaved([
+        {
+          rows: [{ name: 'Transvaal', polity: 'Transvaal' }],
+          validFrom: toDay('1950-01-01'),
+          validTo: toDay('1951-01-01'),
+        },
+      ])
+    );
+    expect(screen.getByRole('status').textContent).toContain('Pin saved');
+    expect(screen.queryByText('Anna Botha has no pins yet.')).toBeNull();
+  });
+
+  // D16, D18
+  it('closes the message on a change of the filters', async () => {
+    await pickAnna();
+    act(() => lastShell().filters.onChange(NO_FILTERS));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  // D17
+  it('shows the error toast again when the message closes', async () => {
+    fetchStub.mockResolvedValue(Response.json(ONE_PIN));
+    linksStub.mockResolvedValue(new Response(null, { status: 401 }));
+    renderMap();
+    await screen.findByText('Your family links did not load.');
+    await ready();
+    act(() => {
+      lastShell().search.onPick({ id: ANNA.id, kind: 'person' }, TODAY);
+    });
+    expect(screen.queryByRole('alert')).toBeNull();
+    screen.getByText('Anna Botha has no pins yet.');
+    fireEvent.keyDown(screen.getByRole('status'), { key: 'Escape' });
+    screen.getByText('Your family links did not load.');
+  });
+
+  it('opens the popup of the first Pin when the move ends', async () => {
+    fetchStub.mockResolvedValue(Response.json(PINS));
+    renderMap();
+    await ready();
+
+    let move: { onEnd: () => void } | undefined;
+
+    act(() => {
+      move = lastShell().search.onPick(
+        { id: PEOPLE[0].id, kind: 'person' },
+        TODAY
+      );
+    });
+    expect(lastShell().pin).toBeUndefined();
+    act(() => move!.onEnd());
+    expect(lastShell().pin.open.id).toBe(PINS[0].id);
   });
 });
 

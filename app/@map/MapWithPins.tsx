@@ -9,6 +9,7 @@ import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
 import type { MapPin, PinFilters } from '@ks/lib/domain/pins/types.ts';
+import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 import type { ParentLink } from '@ks/lib/domain/relationships/types.ts';
 
 import { useAddPin } from '@ks/app/@map/useAddPin';
@@ -21,7 +22,7 @@ import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
 import { halosLayer, MapShell, pinsLayer, polityLayer } from '@ks/features/map';
-import { useParentLinks, usePeople } from '@ks/features/people';
+import { useParentLinks, usePeople, usePlaces } from '@ks/features/people';
 import { usePinDetails, usePins } from '@ks/features/pins';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
@@ -201,6 +202,23 @@ const usePeopleLoad = (phone: boolean) => {
   };
 };
 
+const NO_PLACES: NamedPlace[] = [];
+
+/**
+ * The named Places of the Tree, and the toast for a failed load. The search is ready only with
+ * Places that loaded, as the Persons are (D4, D13).
+ */
+const usePlacesLoad = (phone: boolean) => {
+  const query = usePlaces();
+  const { data, isError } = query;
+
+  return {
+    places: data ?? NO_PLACES,
+    ready: data !== undefined && !isError,
+    toast: useFailedToast(query, 'Your places did not load.', phone),
+  };
+};
+
 const NO_LINKS: ParentLink[] = [];
 
 /**
@@ -300,6 +318,24 @@ const closingFilters = <F extends { onChange: (value: PinFilters) => void }>(
   },
 });
 
+/**
+ * The Pin whose popup is open. `openPin` opens a Pin and closes the click popup, which `closeClick`
+ * closes.
+ */
+const useOpenPin = (data: MapPin[] | undefined, closeClick?: () => void) => {
+  const [openId, setOpenId] = useState<string>();
+  const close = useCallback(() => setOpenId(undefined), []);
+
+  return {
+    close,
+    open: data?.find(({ id }) => id === openId),
+    openPin: (id: string) => {
+      setOpenId(id);
+      closeClick?.();
+    },
+  };
+};
+
 /** The shell props that the route fills itself. */
 type MapWithPinsProps = Omit<
   ComponentProps<typeof MapShell>,
@@ -329,22 +365,17 @@ export const MapWithPins = (props: MapWithPinsProps) => {
   const pinsToast = useFailedToast(pins, 'Your pins did not load.', phone);
   const peopleLoad = usePeopleLoad(phone);
   const linksLoad = useLinksLoad(phone);
+  const placesLoad = usePlacesLoad(phone);
   const messages = useSearchMessage();
   const { onSaved, saved } = useSaveToast(phone, messages.close);
   const add = useAddPin(onSaved);
-  const [openId, setOpenId] = useState<string>();
   // Nothing saves the window, so each load starts at the default (MAP-10 can add the URL later).
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
-  const close = useCallback(() => setOpenId(undefined), []);
-  const open = data?.find(({ id }) => id === openId);
+  const { close, open, openPin } = useOpenPin(data, add.closeClick);
   const { filters, keeps, layers } = useFilteredPins(data, years, open, close, {
     links: linksLoad,
     people: peopleLoad,
   });
-  const openPin = (id: string) => {
-    setOpenId(id);
-    add.closeClick?.();
-  };
   const personSearch = usePersonSearch({
     filters: filters.onChange,
     keeps,
@@ -354,7 +385,12 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     people: peopleLoad.people,
     phone,
     pins: data,
-    ready: peopleLoad.ready && data !== undefined && !pins.isError,
+    places: placesLoad.places,
+    ready:
+      peopleLoad.ready &&
+      placesLoad.ready &&
+      data !== undefined &&
+      !pins.isError,
     years,
   });
   const shellFilters = closingFilters(filters, messages.close);
@@ -376,7 +412,7 @@ export const MapWithPins = (props: MapWithPinsProps) => {
       toast={
         saved ??
         personSearch.toast ??
-        (pinsToast || peopleLoad.toast || linksLoad.toast)
+        (pinsToast || peopleLoad.toast || linksLoad.toast || placesLoad.toast)
       }
     />
   );

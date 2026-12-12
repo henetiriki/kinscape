@@ -1,6 +1,7 @@
 import {
   useParentLinks,
   usePeople,
+  usePlaces,
   useReloadParentLinks,
   useReloadPeople,
 } from '@ks/features/people/query';
@@ -26,6 +27,13 @@ export const ReloadLinksButton = () => {
 /** A reader of the Persons, as the map is: it holds the query while it is mounted. */
 export const PeopleReader = ({ name }: { name: string }) => {
   const { data, isError } = usePeople();
+
+  return <p>{`${name}: ${isError ? 'error' : (data?.length ?? 'loading')}`}</p>;
+};
+
+/** A reader of the named Places, as the map is. */
+export const PlacesReader = ({ name }: { name: string }) => {
+  const { data, isError } = usePlaces();
 
   return <p>{`${name}: ${isError ? 'error' : (data?.length ?? 'loading')}`}</p>;
 };

@@ -83,6 +83,13 @@ const PINS = [
   pinOf(3, '1950-01-01', null),
 ];
 const TODAY = toDay('2026-10-21');
+// What the shell gives a pick: the Map date is today, and no Polity data has loaded.
+const MAP = {
+  lastDay: TODAY,
+  mapDay: TODAY,
+  polity: () => undefined,
+  setMapDay: vi.fn(),
+};
 const props = {
   coverage: [],
   email: 'a@example.test',
@@ -128,8 +135,10 @@ const LINKS = [
 const fetchStub = vi.fn();
 const peopleStub = vi.fn();
 const linksStub = vi.fn();
+const placesStub = vi.fn();
 const routedFetch = (url: string, ...rest: unknown[]) => {
   if (url === '/data/people') return peopleStub(url);
+  if (url === '/data/places') return placesStub(url);
 
   return url === '/data/parent-links'
     ? linksStub(url)
@@ -155,6 +164,8 @@ beforeEach(() => {
   peopleStub.mockImplementation(() => Promise.resolve(Response.json(PEOPLE)));
   linksStub.mockReset();
   linksStub.mockImplementation(() => Promise.resolve(Response.json(LINKS)));
+  placesStub.mockReset();
+  placesStub.mockImplementation(() => Promise.resolve(Response.json([])));
   shell.mockClear();
   addPin.mockReset();
   addPin.mockReturnValue({});
@@ -350,7 +361,7 @@ describe('the person search', () => {
     renderMap();
     await ready();
     act(() => {
-      lastShell().search.onPick({ id: ANNA.id, kind: 'person' }, TODAY);
+      lastShell().search.onPick({ id: ANNA.id, kind: 'person' }, MAP);
     });
   };
 
@@ -374,6 +385,75 @@ describe('the person search', () => {
     renderMap();
     await screen.findByText('Your people did not load.');
     expect(lastShell().search.disabled).toBe(true);
+  });
+
+  // D4, D13
+  it('keeps the field disabled after a failed Places load, and shows the toast with "Try again"', async () => {
+    fetchStub.mockResolvedValue(Response.json(PINS));
+    placesStub.mockResolvedValue(new Response(null, { status: 401 }));
+    renderMap();
+    await screen.findByText('Your places did not load.');
+    expect(lastShell().search.disabled).toBe(true);
+
+    placesStub.mockResolvedValue(Response.json([]));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await ready();
+    expect(placesStub).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the field disabled while the Places load', async () => {
+    fetchStub.mockResolvedValue(Response.json(PINS));
+    placesStub.mockImplementation(() => new Promise(() => {}));
+    renderMap();
+    await waitFor(() => {
+      expect(captions()).toBe(LOADED);
+    });
+    expect(lastShell().search.disabled).toBe(true);
+  });
+
+  // D13
+  it('shows the Places toast after the Family links toast', async () => {
+    fetchStub.mockResolvedValue(Response.json(PINS));
+    linksStub.mockResolvedValue(new Response(null, { status: 401 }));
+    placesStub.mockResolvedValue(new Response(null, { status: 401 }));
+    renderMap();
+    await screen.findByText('Your family links did not load.');
+    expect(screen.queryByText('Your places did not load.')).toBeNull();
+    fireEvent.keyDown(screen.getByRole('alert'), { key: 'Escape' });
+    await screen.findByText('Your places did not load.');
+  });
+
+  // D9, D4
+  it('picks a Place: the field gets its name and the message shows in the toast slot', async () => {
+    fetchStub.mockResolvedValue(Response.json(PINS));
+    placesStub.mockResolvedValue(
+      Response.json([
+        {
+          id: PINS[0].placeId,
+          latitude: -33.9,
+          longitude: 18.4,
+          names: [{ name: 'Rietfontein' }],
+          precision: 'farm',
+          version: 1,
+        },
+      ])
+    );
+    renderMap();
+    await ready();
+
+    let move: { position: number[] } | undefined;
+
+    act(() => {
+      move = lastShell().search.onPick(
+        { id: PINS[0].placeId, kind: 'place' },
+        MAP
+      );
+    });
+    expect(move!.position).toEqual([18.4, -33.9]);
+    expect(lastShell().search.value).toBe('Rietfontein');
+    expect(screen.getByRole('status').textContent).toContain(
+      'No pins at Rietfontein in 2026.'
+    );
   });
 
   it('shows the message of a pick in the toast slot', async () => {
@@ -417,7 +497,7 @@ describe('the person search', () => {
     await screen.findByText('Your family links did not load.');
     await ready();
     act(() => {
-      lastShell().search.onPick({ id: ANNA.id, kind: 'person' }, TODAY);
+      lastShell().search.onPick({ id: ANNA.id, kind: 'person' }, MAP);
     });
     expect(screen.queryByRole('alert')).toBeNull();
     screen.getByText('Anna Botha has no pins yet.');
@@ -435,7 +515,7 @@ describe('the person search', () => {
     act(() => {
       move = lastShell().search.onPick(
         { id: PEOPLE[0].id, kind: 'person' },
-        TODAY
+        MAP
       );
     });
     expect(lastShell().pin).toBeUndefined();

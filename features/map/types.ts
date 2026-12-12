@@ -5,7 +5,11 @@ import type {
 } from 'maplibre-gl';
 import type { ReactNode } from 'react';
 
-import type { ResultGroup, ResultRow } from '@ks/app/components/overlays/types';
+import type {
+  PolityAt,
+  ResultGroup,
+  ResultRow,
+} from '@ks/app/components/overlays/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { EventType } from '@ks/lib/ui/types';
 
@@ -106,26 +110,44 @@ export type Padding = {
 };
 
 /**
- * The desktop search bar of the map, which the caller owns. `onPick` gets the row and the last day of
- * the slider. It gives the move that the map makes, or `undefined` when the map stays.
+ * The desktop search bar of the map, which the caller owns. `results` and `onPick` get the
+ * `SearchMap`. `onPick` gives the move that the map makes, or `undefined` when the map stays.
+ * `onMapDay` runs after each change of the Map date.
  */
 export type Search = {
   disabled: boolean;
   empty: string;
   onChange: (text: string) => void;
-  onPick: (row: ResultRow, lastDay: Day) => SearchMove | undefined;
-  results: ResultGroup[];
+  onMapDay: (day: Day) => void;
+  onPick: (row: ResultRow, map: SearchMap) => SearchMove | undefined;
+  results: (map: SearchMap) => ResultGroup[];
   value: string;
 };
 
 /**
+ * What the shell tells the search about the map:
+ *
+ * - `lastDay`: the last day of the slider.
+ * - `mapDay`: the Map date.
+ * - `polity`: the name of the Polity at a point on the Map date.
+ * - `setMapDay`: sets the Map date.
+ */
+export type SearchMap = {
+  lastDay: Day;
+  mapDay: Day;
+  polity: PolityAt;
+  setMapDay: (day: Day) => void;
+};
+
+/**
  * The move that a pick in the search asks of the map: the Map date, the point to centre on and what
- * runs when the move ends, for example, a step that opens the popup.
+ * runs when the move ends, for example, a step that opens the popup. Each part is optional: no `day`
+ * leaves the Map date, and no `position` leaves the camera.
  */
 export type SearchMove = {
-  day: Day;
+  day?: Day;
   onEnd?: () => void;
-  position: [number, number];
+  position?: [number, number];
 };
 
 /** Whether the map zoom is at its minimum or maximum. */

@@ -11,4 +11,9 @@ export {
 export { halosLayer } from '@ks/features/map/layers/halos';
 export { pinsLayer } from '@ks/features/map/layers/pins';
 export { polityLayer } from '@ks/features/map/layers/polities';
-export type { ClickProp, Search, SearchMove } from '@ks/features/map/types';
+export type {
+  ClickProp,
+  Search,
+  SearchMap,
+  SearchMove,
+} from '@ks/features/map/types';

@@ -1,8 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
 import { centreOf } from '@ks/e2e/view';
-import { FIRST_VIEW } from '@ks/lib/domain/map/view.mts';
+import { FIRST_VIEW, inMaxBounds } from '@ks/lib/domain/map/view.mts';
 import { mercatorY } from '@ks/lib/domain/map/zoom.mts';
+
+// EXP-04
+describe('inMaxBounds', () => {
+  it('holds a point inside the box and on its edge', () => {
+    expect(inMaxBounds({ latitude: -33.9, longitude: 18.4 })).toBe(true);
+    expect(inMaxBounds({ latitude: -42, longitude: 8 })).toBe(true);
+    expect(inMaxBounds({ latitude: -14, longitude: 42 })).toBe(true);
+  });
+
+  it('refuses a point past each edge', () => {
+    expect(inMaxBounds({ latitude: -33, longitude: 7.9 })).toBe(false);
+    expect(inMaxBounds({ latitude: -33, longitude: 42.1 })).toBe(false);
+    expect(inMaxBounds({ latitude: -42.1, longitude: 18 })).toBe(false);
+    expect(inMaxBounds({ latitude: -13.9, longitude: 18 })).toBe(false);
+  });
+});
 
 // MAP-01
 describe('centreOf', () => {

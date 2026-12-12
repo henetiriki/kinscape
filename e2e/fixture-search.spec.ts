@@ -35,6 +35,15 @@ const BIRTH = {
   qualifier: 'EXACT',
   span: { validFrom: toDay('1850-03-01'), validTo: toDay('1850-03-02') },
 };
+// A synthetic named Place: the Place of the birth Pin.
+const PLACE = {
+  id: BIRTH.placeId,
+  latitude: BIRTH.latitude,
+  longitude: BIRTH.longitude,
+  names: [{ name: 'Rietfontein' }],
+  precision: 'farm',
+  version: 1,
+};
 const DETAILS = {
   address: 'Farm Example, district Example',
   chain: [],
@@ -47,12 +56,23 @@ const DETAILS = {
 const zoomOf = (page: Page) =>
   page.evaluate(() => (window as unknown as TestWindow).kinscapeMap.getZoom());
 
+/** The count of Pin symbols that the map draws now. */
+const drawnPins = (page: Page) =>
+  page.evaluate(
+    () =>
+      (window as unknown as TestWindow).kinscapeMap.queryRenderedFeatures(
+        undefined,
+        { layers: ['pins'] }
+      ).length
+  );
+
 // Serves the Persons and the Pins. It returns the requests to the data routes after the first load.
 const start = async (page: Page) => {
   const requests: string[] = [];
 
   await page.route('**/data/pins', route => route.fulfill({ json: [BIRTH] }));
   await page.route('**/data/people', route => route.fulfill({ json: [MARIA] }));
+  await page.route('**/data/places', route => route.fulfill({ json: [PLACE] }));
   await page.route('**/data/parent-links', route =>
     route.fulfill({ json: [] })
   );
@@ -84,6 +104,18 @@ const pickMaria = async (page: Page) => {
   return field;
 };
 
+const pickPlace = async (page: Page) => {
+  const field = page.getByRole('combobox', {
+    name: 'Search people and places',
+  });
+
+  await expect(field).toBeEnabled();
+  await field.fill('Riet');
+  await page.getByText('Rietfontein', { exact: true }).click();
+
+  return field;
+};
+
 test.describe('the person search on the researcher Tree', () => {
   test.use({ storageState: fixtureStateFor(researcher.email) });
 
@@ -109,8 +141,42 @@ test.describe('the person search on the researcher Tree', () => {
     expect(requests[0]).toContain(`/data/pins/${BIRTH.id}`);
   });
 
+  // EXP-04
+  test('a Place pick centres the map, offers "Jump to", and the jump closes the message', async ({
+    page,
+  }) => {
+    await start(page);
+
+    const field = await pickPlace(page);
+    // The "No pins in {year}" notice also has the role `status`, and a "Jump to" button.
+    const message = page
+      .getByRole('status')
+      .filter({ hasText: 'No pins at Rietfontein' });
+
+    await expect(field).toHaveValue('Rietfontein');
+    await expect.poll(() => zoomOf(page)).toBeCloseTo(10, 1);
+    await expect(message).toContainText(
+      `No pins at Rietfontein in ${new Date().getFullYear()}.`
+    );
+
+    await message.getByRole('button', { name: 'Jump to 1855' }).click();
+    await expect(message).toBeHidden();
+    await expect(field).toHaveValue('Rietfontein');
+    // The jump lands on a day when the Pin of the Place shows.
+    await expect.poll(() => drawnPins(page)).toBe(1);
+  });
+
   test.describe('with reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
+
+    // EXP-04
+    test('a Place pick moves the map at once', async ({ page }) => {
+      await start(page);
+      await pickPlace(page);
+      await expect
+        .poll(() => zoomOf(page), { timeout: 500 })
+        .toBeCloseTo(10, 1);
+    });
 
     // EXP-04
     test('a pick moves the map at once', async ({ page }) => {

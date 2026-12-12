@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
+import type { FoundPlace } from '@ks/lib/domain/places/types.ts';
 
-import { peopleGroup } from '@ks/features/people/components/searchRows';
+import {
+  peopleGroup,
+  placesGroup,
+} from '@ks/features/people/components/searchRows';
 import { person as blank } from '@ks/lib/domain/persons/__tests__/person';
 
 // EXP-04
@@ -94,5 +99,79 @@ describe('peopleGroup', () => {
 
   it('gives no rows for no match', () => {
     expect(peopleGroup([person('p1')], 'zzz').rows).toEqual([]);
+  });
+});
+
+const found = (
+  n: number,
+  fields: Partial<FoundPlace> = {},
+  precision: 'farm' | 'town' = 'farm'
+): FoundPlace => ({
+  name: `Riet ${n}`,
+  place: {
+    id: `place-${n}` as PlaceId,
+    latitude: -33,
+    longitude: 18,
+    names: [],
+    precision,
+    version: 1,
+  },
+  ...fields,
+});
+
+describe('placesGroup', () => {
+  it('gives the heading, the name, the "also" note and the line', () => {
+    const group = placesGroup([found(1, { also: 'Gqeberha' })], () => 'Cape');
+
+    expect(group).toMatchObject({ heading: 'Places', id: 'places' });
+    expect(group.more).toBeUndefined();
+    expect(group.rows).toEqual([
+      {
+        id: 'place-1',
+        kind: 'place',
+        props: { also: 'Gqeberha', line: 'Farm · Cape', name: 'Riet 1' },
+      },
+    ]);
+  });
+
+  it('shows the precision only when no Polity gives a name (D12)', () => {
+    const [row] = placesGroup([found(1, {}, 'town')], () => undefined).rows;
+
+    expect(row).toMatchObject({ props: { line: 'Town or city' } });
+  });
+
+  it('asks for the Polity at the point of each Place (D5)', () => {
+    const points: unknown[] = [];
+
+    placesGroup([found(1)], point => {
+      points.push(point);
+
+      return undefined;
+    });
+
+    expect(points).toMatchObject([{ latitude: -33, longitude: 18 }]);
+  });
+
+  it('shows 5 rows and a "more" line for 8 matches', () => {
+    const places = Array.from({ length: 8 }, (_, index) => found(index));
+    const group = placesGroup(places, () => undefined);
+
+    expect(group.rows).toHaveLength(5);
+    expect(group.more).toBe('3 more: type more letters');
+  });
+
+  it('asks for no Polity of a row that does not show', () => {
+    let calls = 0;
+
+    placesGroup(
+      Array.from({ length: 8 }, (_, index) => found(index)),
+      () => {
+        calls += 1;
+
+        return undefined;
+      }
+    );
+
+    expect(calls).toBe(5);
   });
 });

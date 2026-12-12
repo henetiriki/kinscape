@@ -117,6 +117,10 @@ export type PinFilters = {
 /** What a client saves for a Pin. */
 export type PinInput = z.output<typeof pinInputSchema>;
 
+/** What `placePinsOf` finds: `shown`, `jump` to the day of the nearest kept Pin, `hidden` by the filters, or `none` the map can show. */
+export type PlacePins =
+  { day: Day; kind: 'jump' } | { kind: 'hidden' | 'none' | 'shown' };
+
 /** What a save answers: the `MapPin` of the saved Pin and its chain of Polities (PIN-05). */
 export type SavedPin = { chain: PolityPart[]; pin: MapPin };
 

@@ -11,10 +11,15 @@ import { QueryProvider } from '@ks/app/QueryProvider';
 import {
   LinksReader,
   PeopleReader,
+  PlacesReader,
   ReloadButton,
   ReloadLinksButton,
 } from '@ks/features/people/__tests__/readers';
-import { fetchParentLinks, fetchPeople } from '@ks/features/people/query';
+import {
+  fetchParentLinks,
+  fetchPeople,
+  fetchPlaces,
+} from '@ks/features/people/query';
 
 // PIN-01, NFR-03. Data is synthetic.
 const PERSON = {
@@ -201,6 +206,59 @@ it('rejects fetchParentLinks with the status, and gives the links of a good resp
   fetchStub.mockResolvedValueOnce(Response.json([LINK]));
 
   await expect(fetchParentLinks()).resolves.toEqual([LINK]);
+});
+
+const PLACE = {
+  id: '01900000-0000-7000-a000-0000000000c1',
+  latitude: -33,
+  longitude: 18,
+  names: [{ name: 'Rietfontein' }],
+  precision: 'farm',
+  version: 1,
+};
+
+// EXP-04
+it('asks /data/places once when two readers mount together', async () => {
+  fetchStub.mockImplementation(async () => Response.json([PLACE]));
+
+  render(
+    <QueryProvider>
+      <PlacesReader name='one' />
+      <PlacesReader name='two' />
+    </QueryProvider>
+  );
+
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('two: 1');
+  });
+  expect(fetchStub).toHaveBeenCalledTimes(1);
+  expect(fetchStub.mock.calls[0][0]).toBe('/data/places');
+});
+
+// EXP-04
+it('shows the error state of the Places when the response is 401', async () => {
+  fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
+
+  render(
+    <QueryProvider>
+      <PlacesReader name='one' />
+    </QueryProvider>
+  );
+
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('one: error');
+  });
+});
+
+// EXP-04
+it('rejects fetchPlaces with the status, and gives the Places of a good response', async () => {
+  fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
+
+  await expect(fetchPlaces()).rejects.toMatchObject({ status: 401 });
+
+  fetchStub.mockResolvedValueOnce(Response.json([PLACE]));
+
+  await expect(fetchPlaces()).resolves.toEqual([PLACE]);
 });
 
 it('leaves no Person in local storage or session storage', async () => {

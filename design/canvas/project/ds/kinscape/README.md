@@ -141,7 +141,7 @@ Under `prefers-reduced-motion`, drop every transition except a colour change. Ma
 - **Dialog:** centred over a `--scrim`, `radius.panel`, close button top right.
 - **Alert:** 1px system border, system background and text, padding 12 16, gap 12, a filled 20px icon, a `type.label` title and one line in `type.small`.
 - **Toast:** white, popup shadow, bottom centre above the dock. A success toast leaves after 4 seconds. An error toast stays and offers a retry. An info toast stays and has an `info` icon in `--info-border`.
-- **Search messages:** info toasts: "{name} has no pins yet.", "{name} has no pins on the map.", "Your filters hide the pins of {name}." or "…at {place}." with "Clear filters", and "No pins at {place} in {year}." with "Jump to {year}".
+- **Search messages:** info toasts: "{name} has no pins yet.", "{name} has no pins on the map.", "Your filters hide the pins of {name}."/"…at {place}." with "Clear filters", "No pins at {place} in {year}." with "Jump to {year}", "No pins at {place}."
 - **Toast after a Pin save:** The toast reads "Pin saved. Transvaal" for one name, "Pin saved. 3 polities" for more names, and "Pin saved. No boundary known on its date" for none. It takes the `toast` slot.
 
 Every control has the five states on its component card.

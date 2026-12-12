@@ -34,7 +34,8 @@ export const firstDay = (date: string): string => {
   return `${year}-${month}-${day}`;
 };
 
-const lastDay = (date: string): string => {
+/** The last day of a date part: `1850` is `1850-12-31`. */
+export const lastDay = (date: string): string => {
   const [year, month = '12', day] = date.split('-');
 
   return `${year}-${month}-${day ?? pad(daysIn(Number(year), Number(month)), 2)}`;

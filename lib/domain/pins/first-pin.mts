@@ -4,18 +4,10 @@ import type { FirstPin, MapPin } from '#ks/lib/domain/pins/types.ts';
 import { asDay, toDay } from '#ks/lib/domain/boundaries/model.mts';
 import { firstDay } from '#ks/lib/domain/dates/fuzzy-date.mts';
 import { MIN_DAY } from '#ks/lib/domain/map/map-date.mts';
-import { MAX_BOUNDS } from '#ks/lib/domain/map/view.mts';
+import { inMaxBounds } from '#ks/lib/domain/map/view.mts';
 import { nearestShownDay, shownDays } from '#ks/lib/domain/pins/shown.mts';
 
 type Shown = { day: Day; pin: MapPin };
-
-const [[WEST, SOUTH], [EAST, NORTH]] = MAX_BOUNDS;
-
-const inBounds = ({ latitude, longitude }: MapPin) =>
-  longitude >= WEST &&
-  longitude <= EAST &&
-  latitude >= SOUTH &&
-  latitude <= NORTH;
 
 /** The order of the Pins: the start of the span, the end of the span, then the id (D1). */
 const byOrder = (a: MapPin, b: MapPin): number =>
@@ -42,7 +34,7 @@ const dayOf = (pin: MapPin, years: number, lastDay: Day): Day | undefined => {
 /** The Pins of one Person that the map can show, in order, with their Map dates. */
 const showable = (pins: MapPin[], years: number, lastDay: Day): Shown[] =>
   pins
-    .filter(inBounds)
+    .filter(inMaxBounds)
     .toSorted(byOrder)
     .flatMap(pin => {
       const day = dayOf(pin, years, lastDay);

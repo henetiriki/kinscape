@@ -8,7 +8,7 @@ import {
   screen,
   within,
 } from '@testing-library/react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ResultGroup } from '@ks/app/components/overlays/types';
@@ -16,6 +16,7 @@ import type {
   FilterPeople,
   Layer,
   MapHandle,
+  SearchMap,
   SearchMove,
 } from '@ks/features/map/types';
 import type { Day, Source } from '@ks/lib/domain/boundaries/types.ts';
@@ -1731,12 +1732,20 @@ describe('the desktop search bar', () => {
 
   const Controlled = ({
     move,
+    onMapDay,
     onPick,
   }: {
     move?: SearchMove;
-    onPick?: (day: Day) => void;
+    onMapDay?: (day: Day) => void;
+    onPick?: (map: SearchMap) => void;
   }) => {
     const [value, setValue] = useState('Ros');
+    // The shell asks for the groups only when the `SearchMap` changes, so the function keeps its identity.
+    const results = useCallback(() => [group], []);
+    const onMapDayStable = useCallback(
+      (day: Day) => onMapDay?.(day),
+      [onMapDay]
+    );
 
     return (
       <MapShell
@@ -1747,13 +1756,14 @@ describe('the desktop search bar', () => {
           disabled: false,
           empty: 'No people or places match',
           onChange: setValue,
-          onPick: (_row, lastDay) => {
-            onPick?.(lastDay);
+          onMapDay: onMapDayStable,
+          onPick: (_row, map) => {
+            onPick?.(map);
             setValue('Maria Rossouw');
 
             return move;
           },
-          results: [group],
+          results,
           value,
         }}
         sources={sources}
@@ -1790,12 +1800,18 @@ describe('the desktop search bar', () => {
     window.matchMedia = desktop;
   });
 
-  it('gives the pick the last day, and selects the name in the field', () => {
-    const onPick = vi.fn();
+  it('gives the pick the SearchMap, and selects the name in the field', () => {
+    const onPick = vi.fn<(map: SearchMap) => void>();
 
     render(<Controlled onPick={onPick} />);
     pick();
-    expect(onPick).toHaveBeenCalledWith(dayOf(new Date()));
+
+    const [map] = onPick.mock.calls[0];
+
+    expect(map.lastDay).toBe(dayOf(new Date()));
+    expect(map.mapDay).toBe(dayOf(new Date()));
+    // The polity data has not loaded in this test.
+    expect(map.polity({ latitude: -26, longitude: 28 })).toBeUndefined();
 
     const input = screen.getByRole<HTMLInputElement>('combobox');
 
@@ -1815,6 +1831,44 @@ describe('the desktop search bar', () => {
     expect(lastProps().mapDay).toBe(FIRST.day);
     expect(handle.centreOn).toHaveBeenCalledOnce();
     expect(handle.centreOn).toHaveBeenCalledWith(FIRST.position, FIRST.onEnd);
+  });
+
+  // D4, D8, D9
+  it('turns the Pins row on and keeps the Map date and the camera for a move with no parts', () => {
+    handle.centreOn.mockClear();
+    render(<Controlled move={{}} />);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pins' }));
+    pick();
+    expect(lastProps().visible[PINS_LAYER_ID]).toBe(true);
+    expect(lastProps().mapDay).toBe(dayOf(new Date()));
+    expect(handle.centreOn).not.toHaveBeenCalled();
+  });
+
+  it('centres the map with no new Map date for a move with a position only', () => {
+    handle.centreOn.mockClear();
+    render(<Controlled move={{ position: [18.4, -33.9] }} />);
+    pick();
+    expect(lastProps().mapDay).toBe(dayOf(new Date()));
+    expect(handle.centreOn).toHaveBeenCalledWith([18.4, -33.9], undefined);
+  });
+
+  it('lets the search set the Map date, as "Jump to" does', () => {
+    let map: SearchMap | undefined;
+
+    render(<Controlled onPick={value => (map = value)} />);
+    pick();
+    act(() => map!.setMapDay(FIRST.day!));
+    expect(lastProps().mapDay).toBe(FIRST.day);
+  });
+
+  // D16
+  it('tells the search of each Map date', () => {
+    const onMapDay = vi.fn();
+
+    render(<Controlled move={FIRST} onMapDay={onMapDay} />);
+    expect(onMapDay).toHaveBeenLastCalledWith(dayOf(new Date()));
+    pick();
+    expect(onMapDay).toHaveBeenLastCalledWith(FIRST.day);
   });
 
   it('moves nothing when the pick gives no move', () => {

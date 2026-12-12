@@ -10,6 +10,12 @@ import type {
 export type CoordinateError =
   'dms' | 'not-decimal' | 'out-of-range' | 'required';
 
+/**
+ * A Place that matched the search text: the `name` of its row, and `also`, the name on the Map date
+ * when the row shows another name.
+ */
+export type FoundPlace = { also?: string; name: string; place: NamedPlace };
+
 /** A Place with its names, as `/data/places` sends it. */
 export type NamedPlace = { names: PlaceName[] } & Place;
 

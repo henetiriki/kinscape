@@ -8,7 +8,7 @@ import type {
   SetStateAction,
 } from 'react';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { Tab } from '@ks/app/components/actions/types';
 import type { ClickPoint } from '@ks/app/components/overlays/types';
@@ -22,6 +22,7 @@ import type {
   OpenPin,
   Padding,
   Search,
+  SearchMap,
   SearchMove,
   ZoomLimits,
 } from '@ks/features/map/types';
@@ -99,12 +100,14 @@ const useSearchMove = ({
   const [move, setMove] = useState<SearchMove>();
 
   useEffect(() => {
-    if (move) map.current?.centreOn(move.position, move.onEnd);
+    if (move?.position) map.current?.centreOn(move.position, move.onEnd);
   }, [map, move]);
 
   return (next: SearchMove) => {
     setVisible(current => ({ ...current, [PINS_LAYER_ID]: true }));
-    setMapDay(next.day);
+
+    if (next.day !== undefined) setMapDay(next.day);
+
     setMove(next);
   };
 };
@@ -506,16 +509,29 @@ const LayersTab = ({
  * no layout.
  */
 const SearchSlot = ({
-  lastDay,
   onMove,
   search,
+  state,
 }: {
-  lastDay: Day;
   onMove: (move: SearchMove) => void;
   search: Search;
+  state: Pick<ShellState, 'chain' | 'lastDay' | 'mapDay' | 'setMapDay'>;
 }) => {
   const box = useRef<HTMLDivElement>(null);
   const [picks, setPicks] = useState(0);
+  const { chain, lastDay, mapDay, setMapDay } = state;
+  const { onMapDay, results } = search;
+  const { polityAt } = chain;
+  const map = useMemo<SearchMap>(
+    () => ({ lastDay, mapDay, polity: polityAt, setMapDay }),
+    [lastDay, mapDay, polityAt, setMapDay]
+  );
+  const groups = useMemo(() => results(map), [map, results]);
+
+  // The search closes a message that names the old Map date (D16).
+  useEffect(() => {
+    onMapDay(mapDay);
+  }, [mapDay, onMapDay]);
 
   useEffect(() => {
     if (picks === 0) return;
@@ -534,13 +550,13 @@ const SearchSlot = ({
         form='bar'
         onChange={event => search.onChange(event.target.value)}
         onPick={row => {
-          const move = search.onPick(row, lastDay);
+          const move = search.onPick(row, map);
 
           if (move) onMove(move);
 
           setPicks(count => count + 1);
         }}
-        results={search.results}
+        results={groups}
         value={search.value}
       />
     </div>
@@ -551,12 +567,12 @@ const SearchSlot = ({
 const searchSlot = (
   phone: boolean,
   search: Search | undefined,
-  { lastDay, moveTo }: Pick<ShellState, 'lastDay' | 'moveTo'>
+  state: ShellState
 ) =>
   !phone && search
     ? {
         search: (
-          <SearchSlot lastDay={lastDay} onMove={moveTo} search={search} />
+          <SearchSlot onMove={state.moveTo} search={search} state={state} />
         ),
       }
     : {};

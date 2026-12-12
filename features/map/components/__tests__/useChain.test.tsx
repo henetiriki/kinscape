@@ -73,6 +73,35 @@ describe('useChain', () => {
     expect(result.current.chainAt(INSIDE)).toBeUndefined();
   });
 
+  // EXP-04
+  it('gives no Polity name while the data loads or after a failed load', () => {
+    const { result } = renderHook(() => useChain(asDay(50)));
+
+    expect(result.current.polityAt(INSIDE)).toBeUndefined();
+
+    act(() => result.current.lookupSource.onError());
+
+    expect(result.current.polityAt(INSIDE)).toBeUndefined();
+  });
+
+  // EXP-04
+  it('gives the name of the first Polity at the point, or none (D5, D12)', () => {
+    const { rerender, result } = renderHook(({ day }) => useChain(day), {
+      initialProps: { day: asDay(50) },
+    });
+
+    act(() =>
+      result.current.lookupSource.onData(polityCollection(DATA) as never)
+    );
+
+    expect(result.current.polityAt(INSIDE)).toBe('Alpha');
+    expect(result.current.polityAt(OUTSIDE)).toBeUndefined();
+
+    rerender({ day: asDay(500) });
+
+    expect(result.current.polityAt(INSIDE)).toBeUndefined();
+  });
+
   it('names the polities source and keeps its handlers between renders', () => {
     const { rerender, result } = renderHook(() => useChain(asDay(50)));
     const first = result.current.lookupSource;

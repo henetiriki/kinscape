@@ -3,7 +3,9 @@ import { useEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ResultRow } from '@ks/app/components/overlays/types';
+import type { SearchMap } from '@ks/features/map';
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
+import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 
 const markFilterChange = vi.hoisted(() => vi.fn());
 
@@ -47,7 +49,35 @@ const BIRTH = pinOf('birth', 'jan', 'birth', '1850-03-01');
 const HOME = pinOf('home', 'jan', 'residence', '1860-01-01');
 const FAR = pinOf('far', 'anna', 'birth', '1850-03-01', 10);
 
-const rowOf = (id: string) => ({ id }) as ResultRow;
+const rowOf = (id: string, kind = 'person') => ({ id, kind }) as ResultRow;
+
+const setMapDay = vi.fn();
+const MAP: SearchMap = {
+  lastDay: LAST,
+  mapDay: LAST,
+  polity: () => undefined,
+  setMapDay,
+};
+
+const PLACE = {
+  id: 'place-rf',
+  latitude: -33.9,
+  longitude: 18.4,
+  names: [{ name: 'Rietfontein' }],
+  precision: 'farm',
+  version: 1,
+} as unknown as NamedPlace;
+const OUTSIDE_PLACE = {
+  ...PLACE,
+  id: 'place-out',
+  latitude: 10,
+} as unknown as NamedPlace;
+const PLACES = [PLACE, OUTSIDE_PLACE];
+// Pins at `PLACE`: "place-rf" is the `placeId` of `pinAt`.
+const pinAt = (id: string, date: string, placeId = PLACE.id): MapPin => ({
+  ...pinOf(id, 'jan', 'birth', date),
+  placeId: placeId as MapPin['placeId'],
+});
 
 type Latest = ReturnType<typeof usePersonSearch> &
   ReturnType<typeof useSearchMessage>;
@@ -61,10 +91,12 @@ const onOpen = vi.fn();
 const Harness = ({
   keeps = () => true,
   pins = [BIRTH, HOME, FAR],
+  places = PLACES,
   ready = true,
 }: {
   keeps?: (pin: MapPin) => boolean;
   pins?: MapPin[] | undefined;
+  places?: NamedPlace[];
   ready?: boolean;
 }) => {
   const messages = useSearchMessage();
@@ -77,6 +109,7 @@ const Harness = ({
     people: [JAN, ANNA],
     phone: false,
     pins,
+    places,
     ready,
     years: 5,
   });
@@ -88,18 +121,29 @@ const Harness = ({
   return <>{result.toast}</>;
 };
 
-const pick = (id: string) => {
+const pick = (id: string, map: SearchMap = MAP, kind = 'person') => {
   let move;
 
   act(() => {
-    move = latestOf().search.onPick(rowOf(id), LAST);
+    move = latestOf().search.onPick(rowOf(id, kind), map);
   });
 
   return move as ReturnType<Latest['search']['onPick']>;
 };
 
+const pickPlace = (map: SearchMap = MAP, id: string = PLACE.id) =>
+  pick(id, map, 'place');
+const groups = (map: SearchMap = MAP) => latestOf().search.results(map);
+
 beforeEach(() => {
-  for (const fn of [filters, markFilterChange, onClose, onOpen, seen]) {
+  for (const fn of [
+    filters,
+    markFilterChange,
+    onClose,
+    onOpen,
+    seen,
+    setMapDay,
+  ]) {
     fn.mockClear();
   }
 });
@@ -109,19 +153,31 @@ describe('usePersonSearch', () => {
     render(<Harness />);
     expect(latestOf().search.value).toBe('');
     expect(latestOf().search.empty).toBe('No people or places match');
-    expect(latestOf().search.results.map(({ heading }) => heading)).toEqual([
+    expect(groups().map(({ heading }) => heading)).toEqual([
       'People',
+      'Places',
     ]);
   });
 
   it('lists the Persons that match the text', () => {
     render(<Harness />);
     act(() => latestOf().search.onChange('ross'));
-    expect(latestOf().search.results[0].rows.map(({ id }) => id)).toEqual([
-      'jan',
-    ]);
+    expect(groups()[0].rows.map(({ id }) => id)).toEqual(['jan']);
     act(() => latestOf().search.onChange('zzz'));
-    expect(latestOf().search.results[0].rows).toEqual([]);
+    expect(groups()[0].rows).toEqual([]);
+  });
+
+  // EXP-04
+  it('lists the Places that match the text, under the People, with the Polity', () => {
+    render(<Harness />);
+    act(() => latestOf().search.onChange('riet'));
+
+    const [, places] = groups({ ...MAP, polity: () => 'Cape Colony' });
+
+    expect(places.rows.map(({ id }) => id)).toEqual(['place-out', 'place-rf']);
+    expect(places.rows[0]).toMatchObject({
+      props: { line: 'Farm · Cape Colony', name: 'Rietfontein' },
+    });
   });
 
   // EXP-04
@@ -233,6 +289,113 @@ describe('usePersonSearch', () => {
 
     pick('anna');
     expect(latestOf().message!.key).toBe(first + 1);
+  });
+
+  // EXP-04
+  describe('a Place pick', () => {
+    const recent = pinAt('recent', '2026-05-01');
+    const old = pinAt('old', '1850-03-01');
+
+    it('sets the field to the name, centres the map and keeps the Map date (D4)', () => {
+      render(<Harness pins={[recent]} />);
+
+      const move = pickPlace()!;
+
+      expect(latestOf().search.value).toBe('Rietfontein');
+      expect(move).toEqual({ position: [18.4, -33.9] });
+      expect(onClose).toHaveBeenCalledOnce();
+      expect(screen.queryByRole('status')).toBeNull();
+      expect(setMapDay).not.toHaveBeenCalled();
+    });
+
+    it('shows the name on the Map date in the field (D11)', () => {
+      const renamed = {
+        ...PLACE,
+        id: 'place-renamed',
+        names: [
+          { name: 'Old name', to: { date1: '1900' } },
+          { from: { date1: '1950' }, name: 'New name' },
+        ],
+      } as unknown as NamedPlace;
+
+      render(<Harness pins={[recent]} places={[renamed]} />);
+      pickPlace(MAP, renamed.id);
+
+      expect(latestOf().search.value).toBe('New name');
+    });
+
+    it('offers the year of the nearest kept Pin, and "Jump to" sets the Map date (D2, D3)', () => {
+      render(<Harness pins={[old]} />);
+      pickPlace();
+
+      expect(screen.getByRole('status').textContent).toContain(
+        'No pins at Rietfontein in 2026.'
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Jump to 1855' }));
+      expect(setMapDay).toHaveBeenCalledExactlyOnceWith(toDay('1855-03-01'));
+      expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it('says that the filters hide each Pin, and "Clear filters" clears them (D1, D3)', () => {
+      render(<Harness keeps={() => false} pins={[recent]} />);
+      pickPlace();
+
+      expect(screen.getByRole('status').textContent).toContain(
+        'Your filters hide the pins at Rietfontein.'
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+      expect(markFilterChange).toHaveBeenCalledOnce();
+      expect(filters).toHaveBeenCalledExactlyOnceWith(NO_FILTERS);
+      expect(onOpen).not.toHaveBeenCalled();
+      expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it('says that no Pin shows on the map, with no button (D8)', () => {
+      render(<Harness pins={[]} />);
+      pickPlace();
+
+      expect(screen.getByRole('status').textContent).toBe(
+        'No pins at Rietfontein.'
+      );
+      expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    it('keeps the map where it is for a Place outside the bounds (D8)', () => {
+      render(<Harness pins={[recent]} />);
+
+      const move = pickPlace(MAP, OUTSIDE_PLACE.id)!;
+
+      expect(move.position).toBeUndefined();
+      expect(move.day).toBeUndefined();
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    it('closes the year message on a new Map date, and keeps the other two (D16)', () => {
+      const { rerender } = render(<Harness pins={[old]} />);
+
+      pickPlace();
+      act(() => latestOf().search.onMapDay());
+      expect(screen.queryByRole('status')).toBeNull();
+
+      rerender(<Harness keeps={() => false} pins={[recent]} />);
+      pickPlace();
+      act(() => latestOf().search.onMapDay());
+      expect(screen.getByRole('status').textContent).toContain('filters hide');
+
+      rerender(<Harness pins={[]} />);
+      pickPlace();
+      act(() => latestOf().search.onMapDay());
+      expect(screen.getByRole('status').textContent).toContain('No pins at');
+    });
+
+    it('closes the message when the field is empty (D3)', () => {
+      render(<Harness pins={[]} />);
+      pickPlace();
+      act(() => latestOf().search.onChange(''));
+      expect(screen.queryByRole('status')).toBeNull();
+    });
   });
 
   it('sends no request: it reads the Pins that it has', () => {

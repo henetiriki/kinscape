@@ -3,12 +3,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
+import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 import type { ParentLink } from '@ks/lib/domain/relationships/types.ts';
 
 import { readJson } from '@ks/lib/domain/requests/read-json.mts';
 
 const PEOPLE_KEY = ['people'] as const;
 const PARENT_LINKS_KEY = ['parent-links'] as const;
+const PLACES_KEY = ['places'] as const;
 
 /**
  * The settings of each query of Tree data here. A reader that is mounted holds the data, so a form
@@ -38,6 +40,14 @@ export const fetchPeople = async (): Promise<PersonSummary[]> =>
  */
 export const fetchParentLinks = async (): Promise<ParentLink[]> =>
   readJson(await fetch('/data/parent-links'), 'Parent links');
+
+/** The named Places of the Viewer's Tree from `/data/places`. A response that is not OK throws. */
+export const fetchPlaces = async (): Promise<NamedPlace[]> =>
+  readJson(await fetch('/data/places'), 'Places');
+
+/** The named Places of the Tree, for the map search (EXP-04). */
+export const usePlaces = () =>
+  useQuery({ ...HELD, queryFn: fetchPlaces, queryKey: PLACES_KEY });
 
 /** Marks the parent links as stale after a Relationship save (EXP-03). */
 export const useReloadParentLinks = () => useReload(PARENT_LINKS_KEY);

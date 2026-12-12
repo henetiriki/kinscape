@@ -4,6 +4,21 @@ export const MAX_BOUNDS: [[number, number], [number, number]] = [
   [42, -14],
 ];
 
+const [[WEST, SOUTH], [EAST, NORTH]] = MAX_BOUNDS;
+
+/** Whether a point lies inside `MAX_BOUNDS`. */
+export const inMaxBounds = ({
+  latitude,
+  longitude,
+}: {
+  latitude: number;
+  longitude: number;
+}): boolean =>
+  longitude >= WEST &&
+  longitude <= EAST &&
+  latitude >= SOUTH &&
+  latitude <= NORTH;
+
 /** South Africa, Lesotho and eSwatini: west, south, east, north. */
 export const FIRST_VIEW: [[number, number], [number, number]] = [
   [16, -35.5],

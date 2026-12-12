@@ -48,5 +48,14 @@ export const useChain = (mapDay: Day) => {
     );
   };
 
-  return { chainAt, lookupSource };
+  /** The name of the first Polity at the point, or `undefined` while the data loads, after a failed load or with no Polity (D5, D12). */
+  const polityAt = useCallback(
+    (point: Point): string | undefined =>
+      typeof state === 'string'
+        ? undefined
+        : politiesAt(point, mapDay, state).at(0)?.name,
+    [mapDay, state]
+  );
+
+  return { chainAt, lookupSource, polityAt };
 };

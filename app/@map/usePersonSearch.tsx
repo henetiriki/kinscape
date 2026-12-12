@@ -1,52 +1,79 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 
-import type { Search, SearchMove } from '@ks/features/map';
+import type { PlaceMessage } from '@ks/app/@map/types';
+import type { Search, SearchMap, SearchMove } from '@ks/features/map';
+import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
 import type {
   FirstPin,
   MapPin,
   PinFilters,
 } from '@ks/lib/domain/pins/types.ts';
+import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 
+import { placePickOf } from '@ks/app/@map/placePick';
 import { Toast } from '@ks/app/components/feedback/Toast';
 import { markFilterChange } from '@ks/features/map';
-import { nameOf, peopleGroup } from '@ks/features/people';
+import { nameOf, peopleGroup, placesGroup } from '@ks/features/people';
 import { NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 import { firstPinOf } from '@ks/lib/domain/pins/first-pin.mts';
+import { findPlaces } from '@ks/lib/domain/places/find.mts';
 
-type SearchMessage = {
-  key: number;
+type NextMessage = PersonMessage | PlaceMessage;
+
+type PersonMessage = {
   kind: 'filters' | 'none' | 'off-map';
   name: string;
   /** The first Pin that the filters hide: "Clear filters" opens its popup. */
   pin?: MapPin;
 };
 
+type SearchMessage = { key: number } & NextMessage;
+
 /**
- * The message of the search: `show` sets it, `close` removes it. It lives apart from the search so
- * the Pin save, which `MapWithPins` makes first, can close it (D15).
+ * The message of the search: `show` sets it, `close` removes it. `closeYear` removes only a message
+ * that names the Map date (D16). It lives apart from the search so the Pin save, which
+ * `MapWithPins` makes first, can close it (D15).
  */
 export const useSearchMessage = () => {
   const [message, setMessage] = useState<SearchMessage>();
   const close = useCallback(() => setMessage(undefined), []);
+  const closeYear = useCallback(
+    () => setMessage(last => (last?.kind === 'place-jump' ? undefined : last)),
+    []
+  );
   const show = useCallback(
-    (next: Omit<SearchMessage, 'key'>) =>
+    (next: NextMessage) =>
       setMessage(last => ({ ...next, key: (last?.key ?? 0) + 1 })),
     []
   );
 
-  return { close, message, show };
+  return { close, closeYear, message, show };
 };
 
 type Messages = ReturnType<typeof useSearchMessage>;
 
-const TEXT = {
-  filters: (name: string) => `Your filters hide the pins of ${name}.`,
-  none: (name: string) => `${name} has no pins yet.`,
-  'off-map': (name: string) => `${name} has no pins on the map.`,
-} as const;
+/** The text of a message. */
+const textOf = (message: SearchMessage): string => {
+  const { name } = message;
+
+  switch (message.kind) {
+    case 'filters':
+      return `Your filters hide the pins of ${name}.`;
+    case 'none':
+      return `${name} has no pins yet.`;
+    case 'off-map':
+      return `${name} has no pins on the map.`;
+    case 'place-filters':
+      return `Your filters hide the pins at ${name}.`;
+    case 'place-jump':
+      return `No pins at ${name} in ${message.year}.`;
+    case 'place-none':
+      return `No pins at ${name}.`;
+  }
+};
 
 /**
  * What a pick does. A Person with no Pin the map can show gets a message and no move. Hidden Pins
@@ -56,7 +83,7 @@ const outcomeOf = (
   first: FirstPin,
   name: string,
   onOpen: (id: string) => void
-): { message?: Omit<SearchMessage, 'key'>; move?: SearchMove } => {
+): { message?: PersonMessage; move?: SearchMove } => {
   if (first.kind === 'none' || first.kind === 'off-map') {
     return { message: { kind: first.kind, name } };
   }
@@ -69,23 +96,110 @@ const outcomeOf = (
     : { move: { day, onEnd: () => onOpen(pin.id), position } };
 };
 
+/** What a pick of a Person does: the field text, the message if one shows, and the move if the map moves. */
+const personPickOf = ({
+  keeps,
+  lastDay,
+  onOpen,
+  person,
+  pins,
+  years,
+}: {
+  keeps: (pin: MapPin) => boolean;
+  lastDay: Day;
+  onOpen: (id: string) => void;
+  person: PersonSummary;
+  pins: MapPin[];
+  years: number;
+}) => {
+  const text = nameOf(person);
+
+  return {
+    text,
+    ...outcomeOf(
+      firstPinOf(
+        pins.filter(({ personId }) => personId === person.id),
+        keeps,
+        years,
+        lastDay
+      ),
+      text,
+      onOpen
+    ),
+  };
+};
+
+/** What a pick of a row does: the pick of a Place or of a Person. */
+const pickOf = (
+  row: Parameters<Search['onPick']>[0],
+  map: SearchMap,
+  {
+    keeps,
+    onOpen,
+    people,
+    pins,
+    places,
+    years,
+  }: {
+    pins: MapPin[];
+  } & Pick<Options, 'keeps' | 'onOpen' | 'people' | 'places' | 'years'>
+) =>
+  row.kind === 'place'
+    ? placePickOf({
+        keeps,
+        map,
+        pins,
+        place: places.find(({ id }) => id === row.id)!,
+        years,
+      })
+    : personPickOf({
+        keeps,
+        lastDay: map.lastDay,
+        onOpen,
+        person: people.find(({ id }) => id === row.id)!,
+        pins,
+        years,
+      });
+
+/** The button of a message and what it does, or none. */
+const actionOf = (
+  message: SearchMessage,
+  clearFilters: (pin?: MapPin) => void
+): { label: string; run: () => void } | undefined => {
+  switch (message.kind) {
+    case 'filters':
+      return { label: 'Clear filters', run: () => clearFilters(message.pin) };
+    case 'place-filters':
+      return { label: 'Clear filters', run: () => clearFilters() };
+    case 'place-jump':
+      return { label: `Jump to ${message.pinYear}`, run: message.jump };
+    default:
+      return undefined;
+  }
+};
+
 /** The `Toast` for the message, as the `map-search-*` boards draw it. */
 const messageToast = (
   { close, message }: Messages,
   phone: boolean,
-  clearFilters: (pin: MapPin) => void
-) =>
-  message && (
+  clearFilters: (pin?: MapPin) => void
+) => {
+  if (!message) return undefined;
+
+  const action = actionOf(message, clearFilters);
+
+  return (
     <Toast
-      action={message.kind === 'filters' ? 'Clear filters' : undefined}
+      action={action?.label}
       key={message.key}
-      onAction={() => clearFilters(message.pin!)}
+      onAction={action?.run}
       onDismiss={close}
       placed={phone}
       tone='info'>
-      {TEXT[message.kind](message.name)}
+      {textOf(message)}
     </Toast>
   );
+};
 
 type Options = {
   /** The filters change. It does not mark the change or close the message. */
@@ -99,15 +213,19 @@ type Options = {
   people: PersonSummary[];
   phone: boolean;
   pins: MapPin[] | undefined;
-  /** The Persons and the Pins loaded with no error (D9). */
+  /** The named Places of the Tree. */
+  places: NamedPlace[];
+  /** The Persons, the Places and the Pins loaded with no error (D4, D9). */
   ready: boolean;
   years: number;
 };
 
 /**
- * The search of Persons on the map (EXP-04). The text lives here. A pick finds the first Pin of the
- * Person, sets the field to the name and gives the move that the shell makes, or sets a message.
- * An empty field closes the message (D12, D19), and a typed letter keeps it (D11).
+ * The search of Persons and Places on the map (EXP-04). The text lives here. A pick of a Person
+ * finds the first Pin of the Person, sets the field to the name and gives the move that the shell
+ * makes, or sets a message. A pick of a Place centres the map and keeps the Map date (D4), with a
+ * message if no kept Pin shows on it. An empty field closes the message (D12, D19), and a typed
+ * letter keeps it (D11).
  */
 export const usePersonSearch = ({
   filters,
@@ -118,12 +236,19 @@ export const usePersonSearch = ({
   people,
   phone,
   pins,
+  places,
   ready,
   years,
 }: Options) => {
   const [text, setText] = useState('');
-  const { close, show } = messages;
-  const results = useMemo(() => [peopleGroup(people, text)], [people, text]);
+  const { close, closeYear, show } = messages;
+  const results = useCallback<Search['results']>(
+    map => [
+      peopleGroup(people, text),
+      placesGroup(findPlaces(places, text, map.mapDay), map.polity),
+    ],
+    [people, places, text]
+  );
 
   const onChange = (next: string) => {
     setText(next);
@@ -131,29 +256,25 @@ export const usePersonSearch = ({
     if (next === '') close();
   };
 
-  const onPick: Search['onPick'] = (row, lastDay) => {
-    const person = people.find(({ id }) => id === row.id)!;
-    const name = nameOf(person);
-    const { message, move } = outcomeOf(
-      firstPinOf(
-        pins!.filter(({ personId }) => personId === person.id),
-        keeps,
-        years,
-        lastDay
-      ),
-      name,
-      onOpen
-    );
+  const onPick: Search['onPick'] = (row, map) => {
+    const pick = pickOf(row, map, {
+      keeps,
+      onOpen,
+      people,
+      pins: pins!,
+      places,
+      years,
+    });
 
-    setText(name);
+    setText(pick.text);
 
-    if (message) show(message);
+    if (pick.message) show(pick.message);
     else close();
 
-    // A move leaves the open popup behind.
-    if (move) onClose();
+    // A move leaves the open popup behind. A Place pick always moves, even if the camera stays.
+    if (pick.move) onClose();
 
-    return move;
+    return pick.move;
   };
 
   return {
@@ -161,6 +282,7 @@ export const usePersonSearch = ({
       disabled: !ready,
       empty: 'No people or places match',
       onChange,
+      onMapDay: closeYear,
       onPick,
       results,
       value: text,
@@ -168,7 +290,8 @@ export const usePersonSearch = ({
     toast: messageToast(messages, phone, pin => {
       markFilterChange();
       filters(NO_FILTERS);
-      onOpen(pin.id);
+
+      if (pin) onOpen(pin.id);
     }),
   };
 };

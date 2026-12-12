@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { stubPhone } from '@ks/__tests__/dom-stand-ins';
 import Page, { metadata } from '@ks/app/screens/map-phone-search/page';
 import NoPinsPage, {
   metadata as noPinsMetadata,
@@ -11,17 +12,18 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ prefetch: vi.fn(), push: vi.fn() }),
 }));
 
-const phone = () => {
-  window.matchMedia = (() => ({
-    addEventListener: () => {},
-    matches: true,
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
-};
+let desktop: () => void;
+
+beforeEach(() => {
+  desktop = stubPhone();
+});
+
+afterEach(() => {
+  desktop();
+});
 
 // EXP-04
 it('shows "Ross" in the pill, with the open list of People and Places', async () => {
-  phone();
   render(await Page());
 
   const input = screen.getByRole<HTMLInputElement>('combobox');
@@ -35,7 +37,6 @@ it('shows "Ross" in the pill, with the open list of People and Places', async ()
 
 // EXP-04
 it('shows "Rietfontein" in the pill, a closed list and the toast, for place-no-pins', async () => {
-  phone();
   render(await NoPinsPage());
   expect(screen.getByRole<HTMLInputElement>('combobox').value).toBe(
     'Rietfontein'

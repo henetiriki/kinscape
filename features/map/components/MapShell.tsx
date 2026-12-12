@@ -3,6 +3,8 @@
 import type {
   ComponentProps,
   Dispatch,
+  FocusEvent,
+  MouseEvent,
   ReactNode,
   RefObject,
   SetStateAction,
@@ -536,6 +538,47 @@ type SearchState = Pick<
 >;
 
 /**
+ * The select of the name on the next focus of a phone field (D3). `arm` asks for it, and `clear`
+ * (a change of the text) cancels it. The handlers go on the input.
+ */
+const useSelectOnFocus = () =>
+  useMemo(() => {
+    const selectOnFocus = { current: false };
+    const keepSelection = { current: false };
+
+    return {
+      arm: () => {
+        selectOnFocus.current = true;
+      },
+      clear: () => {
+        selectOnFocus.current = false;
+        keepSelection.current = false;
+      },
+      onBlur: () => {
+        keepSelection.current = false;
+      },
+      // iOS Safari can move the caret after `select()` in the focus handler, so the select waits one frame.
+      onFocus: (event: FocusEvent<HTMLInputElement>) => {
+        if (!selectOnFocus.current) return;
+
+        selectOnFocus.current = false;
+        keepSelection.current = true;
+
+        const input = event.currentTarget;
+
+        requestAnimationFrame(() => input.select());
+      },
+      // The mouseup of the tap that focused the field can also move the caret, so the first one is cancelled.
+      onMouseUp: (event: MouseEvent<HTMLInputElement>) => {
+        if (!keepSelection.current) return;
+
+        keepSelection.current = false;
+        event.preventDefault();
+      },
+    };
+  }, []);
+
+/**
  * After each pick the field holds the name. The desktop keeps focus and selects the text, so a
  * letter starts a new search. A phone blurs the field, so the keyboard closes, and
  * selects the text on the next focus (D3); a change of the text ends that. A phone pick that
@@ -551,7 +594,7 @@ const useSearchField = (
 ) => {
   const [picks, setPicks] = useState(0);
   const handled = useRef(0);
-  const selectOnFocus = useRef(false);
+  const focus = useSelectOnFocus();
   const { chain, lastDay, mapDay, setMapDay, setSheetExpanded } = state;
   const { onMapDay, results } = search;
   const { polityAt } = chain;
@@ -575,30 +618,23 @@ const useSearchField = (
 
     if (phone) {
       input.blur();
-      selectOnFocus.current = true;
+      focus.arm();
     } else {
       input.focus();
       input.select();
     }
-  }, [box, phone, picks]);
+  }, [box, focus, phone, picks]);
 
   return {
     disabled: search.disabled,
     empty: search.empty,
+    onBlur: focus.onBlur,
     onChange: event => {
-      selectOnFocus.current = false;
+      focus.clear();
       search.onChange(event.target.value);
     },
-    // iOS Safari can move the caret after `select()` in the focus handler, so the select waits one frame.
-    onFocus: event => {
-      if (!selectOnFocus.current) return;
-
-      selectOnFocus.current = false;
-
-      const input = event.currentTarget;
-
-      requestAnimationFrame(() => input.select());
-    },
+    onFocus: focus.onFocus,
+    onMouseUp: focus.onMouseUp,
     onPick: row => {
       const { message, move } = search.onPick(row, map);
 

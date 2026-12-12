@@ -5,7 +5,7 @@ import { useLayoutEffect, useState } from 'react';
 /**
  * The space from the top of the element to the bottom of the visual viewport, while `open`. The
  * soft keyboard shrinks the visual viewport, so a list that fits this space has no row under the
- * keyboard. `offsetTop` is added because iOS Safari can scroll the layout viewport when the
+ * keyboard. The hook adds `offsetTop`, because iOS Safari can scroll the layout viewport when the
  * keyboard opens. With no `visualViewport`, the window height is the bottom.
  */
 export const useVisualBottom = (

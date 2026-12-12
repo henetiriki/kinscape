@@ -29,7 +29,8 @@ import {
   TODAY,
 } from '@ks/lib/design/samples.mts';
 
-const noop = () => {};
+/** The handler of a board: the boards have no handlers to run. */
+export const noop = () => {};
 
 /** Example Farm, in the pixels of the boards of each form. */
 export const FARM = { desktop: { x: 940, y: 400 }, phone: { x: 264, y: 310 } };

@@ -23,6 +23,7 @@ import type {
 import type { Day, Source } from '@ks/lib/domain/boundaries/types.ts';
 import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 
+import { stubPhone } from '@ks/__tests__/dom-stand-ins';
 import { personResult } from '@ks/lib/design/samples.mts';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { polityCollection } from '@ks/lib/domain/map/features.mts';
@@ -264,15 +265,10 @@ describe('the zoom card', () => {
   });
 
   it('shows no card on a phone', () => {
-    const query = window.matchMedia;
+    const desktop = stubPhone();
 
-    window.matchMedia = (() => ({
-      addEventListener: () => {},
-      matches: true,
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
     renderShell();
-    window.matchMedia = query;
+    desktop();
     expect(screen.queryByRole('button', { name: 'Zoom in' })).toBeNull();
   });
 });
@@ -951,19 +947,15 @@ it('puts `action` in the action slot and `panel` in the place of the Layers pane
 });
 
 describe('on a phone', () => {
-  const desktop = window.matchMedia;
+  let desktop: () => void;
 
   beforeEach(() => {
     overlayBox = PHONE_BOX;
-    window.matchMedia = (() => ({
-      addEventListener: () => {},
-      matches: true,
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
+    desktop = stubPhone();
   });
 
   afterEach(() => {
-    window.matchMedia = desktop;
+    desktop();
   });
 
   // EXP-01
@@ -1577,18 +1569,14 @@ describe('the Pin popup', () => {
 
   // NFR-05
   describe('on a phone', () => {
-    const desktop = window.matchMedia;
+    let desktop: () => void;
 
     beforeEach(() => {
-      window.matchMedia = (() => ({
-        addEventListener: () => {},
-        matches: true,
-        removeEventListener: () => {},
-      })) as unknown as typeof window.matchMedia;
+      desktop = stubPhone();
     });
 
     afterEach(() => {
-      window.matchMedia = desktop;
+      desktop();
     });
 
     it('floats no click popup', () => {
@@ -1795,7 +1783,7 @@ describe('the desktop search bar', () => {
   });
 
   describe('on a phone', () => {
-    const desktop = window.matchMedia;
+    let desktop: () => void;
     const popup = vi.fn(() => <div data-testid='popup-inline' />);
     const shown = { validFrom: asDay(dayOf(new Date()) - 100), validTo: null };
     const pinOf = (id?: string) =>
@@ -1810,15 +1798,11 @@ describe('the desktop search bar', () => {
       screen.getByRole('button', { name: /(Expand|Fold) the sheet/ });
 
     beforeEach(() => {
-      window.matchMedia = (() => ({
-        addEventListener: () => {},
-        matches: true,
-        removeEventListener: () => {},
-      })) as unknown as typeof window.matchMedia;
+      desktop = stubPhone();
     });
 
     afterEach(() => {
-      window.matchMedia = desktop;
+      desktop();
     });
 
     it('puts the search field in the pill, with the Avatar, and not in the bar', () => {
@@ -1873,6 +1857,41 @@ describe('the desktop search bar', () => {
       input.focus();
       await new Promise(resolve => requestAnimationFrame(resolve));
       expect(input.selectionStart).toBe('Maria Ros'.length);
+    });
+
+    // D3: iOS Safari can move the caret when the tap that focused the field ends.
+    it('cancels the first mouseup after the select, so the tap keeps the name selected', async () => {
+      render(<Controlled move={FIRST} />);
+      pick();
+
+      const input = screen.getByRole<HTMLInputElement>('combobox');
+
+      input.focus();
+      await waitFor(() => {
+        expect(input.selectionEnd).toBe('Maria Rossouw'.length);
+      });
+      expect(fireEvent.mouseUp(input)).toBe(false);
+      expect(fireEvent.mouseUp(input)).toBe(true);
+    });
+
+    it('leaves the mouseup alone when the field is not selected on focus', () => {
+      render(<Controlled move={FIRST} />);
+      screen.getByRole('combobox').focus();
+      expect(fireEvent.mouseUp(screen.getByRole('combobox'))).toBe(true);
+    });
+
+    it('leaves the mouseup alone after the field loses focus', async () => {
+      render(<Controlled move={FIRST} />);
+      pick();
+
+      const input = screen.getByRole<HTMLInputElement>('combobox');
+
+      input.focus();
+      await waitFor(() => {
+        expect(input.selectionEnd).toBe('Maria Rossouw'.length);
+      });
+      input.blur();
+      expect(fireEvent.mouseUp(input)).toBe(true);
     });
 
     // D5

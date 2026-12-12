@@ -110,8 +110,9 @@ export type Padding = {
 };
 
 /**
- * The desktop search bar of the map, which the caller owns. `results` and `onPick` get the
- * `SearchMap`. `onPick` gives a `SearchPick`. `onMapDay` runs after each change of the Map date.
+ * The search of the map, which the caller owns: the bar on a desktop, the Account pill on a phone.
+ * `results` and `onPick` get the `SearchMap`. `onPick` gives a `SearchPick`. `onMapDay` runs after
+ * each change of the Map date.
  */
 export type Search = {
   disabled: boolean;
@@ -123,7 +124,7 @@ export type Search = {
   value: string;
 };
 
-/** The props of the field and its list: what `AccountMenu` gives the phone pill. */
+/** The props of the field and its list, on each form of the search bar. */
 export type SearchFieldProps = SearchInput & SearchList;
 
 /** The list of the search bar: all of its props, or none. */

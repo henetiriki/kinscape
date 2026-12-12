@@ -1,11 +1,8 @@
 'use client';
 
 import { Toast } from '@ks/app/components/feedback/Toast';
-import { MapFrame } from '@ks/app/screens/map-frame';
+import { MapFrame, noop } from '@ks/app/screens/map-frame';
 import { NO_RESULTS, PHONE_ROSS_RESULTS } from '@ks/lib/design/samples.mts';
-
-/* v8 ignore next -- the boards have no handlers to run; the component tests prove them */
-const noop = () => {};
 
 const LIST = {
   defaultOpen: true,

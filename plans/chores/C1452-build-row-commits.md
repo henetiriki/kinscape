@@ -1,7 +1,7 @@
 # Plan: C1452: The build agent commits each plan row and pushes the commits when the run stops
 
 - **Spec:** #1452
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -47,7 +47,7 @@ A build commits each row and pushes once, after the last checks. A new step afte
 - **B.** Run `git fetch --unshallow origin <branch>` before `git log origin/main..HEAD`. Each build fetches the whole history.
 - **Other:** your own.
 
-Recommended: A, because it reads the PR's commits at any checkout depth.
+**Answer: A** (@henetiriki)
 
 **D2 · A stopped build with no commit to push** · Decides: Tech lead
 
@@ -56,7 +56,7 @@ Recommended: A, because it reads the PR's commits at any checkout depth.
 - **A.** Push nothing and post nothing. The safety net posts its comment, as on `main`.
 - **B.** Post the stop comment with "0 commits" and the 45-minute line. The step must also skip a run that the head check stopped, or that run gets two comments.
 
-Recommended: A, because the safety net already covers a run with no new commit.
+**Answer: A** (@henetiriki)
 
 **D3 · Where the stop step reads the script** · Decides: Tech lead
 
@@ -66,7 +66,7 @@ The checkout of `run` is the PR branch.
 - **B.** Run `scripts/agent-stop.mts` from the PR branch. A plan PR drafted before this merge has no script, so its step fails. The agent can also edit the script on the branch.
 - **Other:** your own.
 
-Recommended: A, because the token step then runs code that the branch cannot change.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

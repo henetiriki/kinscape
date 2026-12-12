@@ -11,8 +11,8 @@ export type CoordinateError =
   'dms' | 'not-decimal' | 'out-of-range' | 'required';
 
 /**
- * A Place that matched the search text: the `name` of its row, and `also`, the name on the Map date
- * when the row shows another name.
+ * A Place that matched the search text. `name` is the name of its row. `also` is the name on the
+ * Map date, when the row shows another name.
  */
 export type FoundPlace = { also?: string; name: string; place: NamedPlace };
 
@@ -24,6 +24,9 @@ export type Place = { version: number } & PlaceInput;
 
 /** What a client saves for a Place. */
 export type PlaceInput = z.output<typeof placeInputSchema>;
+
+/** A Place and the names of it that match the search text, in the saved order. */
+export type PlaceMatch = { matches: string[]; place: NamedPlace };
 
 /** One name of a Place, with optional From and To dates. */
 export type PlaceName = PlaceNamesInput['names'][number];

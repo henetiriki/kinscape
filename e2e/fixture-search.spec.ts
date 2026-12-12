@@ -56,6 +56,16 @@ const DETAILS = {
 const zoomOf = (page: Page) =>
   page.evaluate(() => (window as unknown as TestWindow).kinscapeMap.getZoom());
 
+/** The count of Pin symbols that the map draws now. */
+const drawnPins = (page: Page) =>
+  page.evaluate(
+    () =>
+      (window as unknown as TestWindow).kinscapeMap.queryRenderedFeatures(
+        undefined,
+        { layers: ['pins'] }
+      ).length
+  );
+
 // Serves the Persons and the Pins. It returns the requests to the data routes after the first load.
 const start = async (page: Page) => {
   const requests: string[] = [];
@@ -152,6 +162,8 @@ test.describe('the person search on the researcher Tree', () => {
     await message.getByRole('button', { name: 'Jump to 1855' }).click();
     await expect(message).toBeHidden();
     await expect(field).toHaveValue('Rietfontein');
+    // The jump lands on a day when the Pin of the Place shows.
+    await expect.poll(() => drawnPins(page)).toBe(1);
   });
 
   test.describe('with reduced motion', () => {
@@ -161,7 +173,9 @@ test.describe('the person search on the researcher Tree', () => {
     test('a Place pick moves the map at once', async ({ page }) => {
       await start(page);
       await pickPlace(page);
-      expect(await zoomOf(page)).toBeCloseTo(10, 1);
+      await expect
+        .poll(() => zoomOf(page), { timeout: 500 })
+        .toBeCloseTo(10, 1);
     });
 
     // EXP-04

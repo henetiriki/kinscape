@@ -5,7 +5,11 @@ import type {
 } from 'maplibre-gl';
 import type { ReactNode } from 'react';
 
-import type { ResultGroup, ResultRow } from '@ks/app/components/overlays/types';
+import type {
+  PolityName,
+  ResultGroup,
+  ResultRow,
+} from '@ks/app/components/overlays/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { EventType } from '@ks/lib/ui/types';
 
@@ -121,17 +125,17 @@ export type Search = {
 };
 
 /**
- * What the shell tells the search about the map: the last day of the slider, the Map date, the name
- * of the Polity at a point on the Map date (`undefined` while the data loads, after a failed load or
- * with no Polity) and a function that sets the Map date.
+ * What the shell tells the search about the map:
+ *
+ * - `lastDay`: the last day of the slider.
+ * - `mapDay`: the Map date.
+ * - `polity`: the name of the Polity at a point on the Map date.
+ * - `setMapDay`: sets the Map date.
  */
 export type SearchMap = {
   lastDay: Day;
   mapDay: Day;
-  polity: (point: {
-    latitude: number;
-    longitude: number;
-  }) => string | undefined;
+  polity: PolityName;
   setMapDay: (day: Day) => void;
 };
 

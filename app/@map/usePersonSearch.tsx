@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import type { PlaceMessage } from '@ks/app/@map/types';
 import type { Search, SearchMap, SearchMove } from '@ks/features/map';
@@ -19,7 +19,7 @@ import { markFilterChange } from '@ks/features/map';
 import { nameOf, peopleGroup, placesGroup } from '@ks/features/people';
 import { NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 import { firstPinOf } from '@ks/lib/domain/pins/first-pin.mts';
-import { findPlaces } from '@ks/lib/domain/places/find.mts';
+import { matchPlaces, rowsOn } from '@ks/lib/domain/places/find.mts';
 
 type NextMessage = PersonMessage | PlaceMessage;
 
@@ -222,8 +222,8 @@ type Options = {
 
 /**
  * The search of Persons and Places on the map (EXP-04). The text lives here. A pick of a Person
- * finds the first Pin of the Person, sets the field to the name and gives the move that the shell
- * makes, or sets a message. A pick of a Place centres the map and keeps the Map date (D4), with a
+ * finds the first Pin of the Person and sets the field to the name. It then gives the move that the
+ * shell makes, or sets a message. A pick of a Place centres the map and keeps the Map date (D4), with a
  * message if no kept Pin shows on it. An empty field closes the message (D12, D19), and a typed
  * letter keeps it (D11).
  */
@@ -242,12 +242,12 @@ export const usePersonSearch = ({
 }: Options) => {
   const [text, setText] = useState('');
   const { close, closeYear, show } = messages;
+  // The text matches wait for a new text, so a Map date change runs only `rowsOn` and the lookups.
+  const group = useMemo(() => peopleGroup(people, text), [people, text]);
+  const matched = useMemo(() => matchPlaces(places, text), [places, text]);
   const results = useCallback<Search['results']>(
-    map => [
-      peopleGroup(people, text),
-      placesGroup(findPlaces(places, text, map.mapDay), map.polity),
-    ],
-    [people, places, text]
+    map => [group, placesGroup(rowsOn(matched, map.mapDay), map.polity)],
+    [group, matched]
   );
 
   const onChange = (next: string) => {

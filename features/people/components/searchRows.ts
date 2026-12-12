@@ -1,4 +1,7 @@
-import type { ResultGroup } from '@ks/app/components/overlays/types';
+import type {
+  PolityName,
+  ResultGroup,
+} from '@ks/app/components/overlays/types';
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
 import type { FoundPlace } from '@ks/lib/domain/places/types.ts';
 
@@ -8,12 +11,6 @@ import { findPeople } from '@ks/lib/domain/persons/list.mts';
 
 /** The rows that the "People" group and the "Places" group show. */
 const MAX_ROWS = 5;
-
-/** The name of the Polity at a point, or `undefined` while the data loads, after a failed load or with no Polity. */
-type PolityName = (point: {
-  latitude: number;
-  longitude: number;
-}) => string | undefined;
 
 /**
  * The "Places" group of the map search: the first 5 of `found`, and a line that counts the rest. A

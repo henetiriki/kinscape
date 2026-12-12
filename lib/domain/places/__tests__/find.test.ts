@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
 import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { findPlaces } from '@ks/lib/domain/places/find.mts';
+import { matchPlaces, rowsOn } from '@ks/lib/domain/places/find.mts';
 import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 
 // EXP-04. Data is synthetic.
@@ -22,6 +23,8 @@ const placeOf = (
   version: 1,
 });
 const in2022 = asDay(toDay('2022-06-01'));
+const findPlaces = (places: NamedPlace[], text: string, day: Day) =>
+  rowsOn(matchPlaces(places, text), day);
 const rows = (places: NamedPlace[], text: string) =>
   findPlaces(places, text, in2022).map(({ also, name }) => ({ also, name }));
 

@@ -2,9 +2,8 @@ import type { PersonSummary } from '#ks/lib/domain/persons/types.ts';
 
 type NameOf = Pick<PersonSummary, 'givenNames' | 'surname'>;
 
+import { collator } from '#ks/lib/domain/text/collator.mts';
 import { plain } from '#ks/lib/domain/text/plain.mts';
-
-const collator = new Intl.Collator('en', { sensitivity: 'base' });
 
 /** Orders Persons by surname, then given names, ignoring case and accents. */
 export const byName = (a: NameOf, b: NameOf): number =>

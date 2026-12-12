@@ -149,26 +149,42 @@ const bothCopies = <T,>(
   return 'error' in found ? [found.error] : found.value;
 };
 
-const closes = ({ gh, view }: Ctx): string[] => {
-  const numbers = new Set(
+/** The unique issue numbers of the `Closes #n` lines of a PR body, after `withoutComments` removes the comments. */
+export const closedNumbers = (body: string): string[] => [
+  ...new Set(
     Array.from(
-      withoutComments(view.body).matchAll(/\bCloses\s+#(\d+)\b/gi),
+      withoutComments(body).matchAll(/\bCloses\s+#(\d+)\b/gi),
       ([, number]) => number
     )
-  );
+  ),
+];
 
-  if (numbers.size !== 1) {
+type ClosedIssue = {
+  body: string;
+  issueType: { name: string } | null;
+  state: string;
+};
+
+/** The named fields of an issue, read with `gh issue view`. */
+export const readIssue = <K extends keyof ClosedIssue>(
+  gh: Gh,
+  number: string,
+  fields: K[]
+): Pick<ClosedIssue, K> =>
+  JSON.parse(gh(['issue', 'view', number, '--json', fields.join(',')]));
+
+const closes = ({ gh, view }: Ctx): string[] => {
+  const numbers = closedNumbers(view.body);
+
+  if (numbers.length !== 1) {
     return [
-      `Closes: the PR body holds ${numbers.size} \`Closes #n\` lines; it needs exactly one.`,
+      `Closes: the PR body holds ${numbers.length} \`Closes #n\` lines; it needs exactly one.`,
     ];
   }
 
   const [number] = numbers;
-  const issue = attempt(
-    'Closes',
-    `reading issue #${number}`,
-    (): { issueType: { name: string } | null; state: string } =>
-      JSON.parse(gh(['issue', 'view', number, '--json', 'state,issueType']))
+  const issue = attempt('Closes', `reading issue #${number}`, () =>
+    readIssue(gh, number, ['state', 'issueType'])
   );
 
   if ('error' in issue) {

@@ -47,7 +47,7 @@ describe('PlaceMarker', () => {
     expect(fanned()).toBe(false);
   });
 
-  // PIN-06: a browser can skip the leave event when the button under the pointer is replaced as the fan opens (B1443).
+  // PIN-06: a browser can skip the leave event when the fan replaces the button under the pointer (B1443).
   it('folds the fan when the mouse moves outside it, with no leave event', () => {
     setup();
     fireEvent.pointerEnter(screen.getByTestId('place-marker'), {

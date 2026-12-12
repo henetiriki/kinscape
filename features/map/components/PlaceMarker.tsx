@@ -13,7 +13,7 @@ import styles from '@ks/features/map/components/PlaceMarker.module.css';
 
 /**
  * While the fan is open, folds it on a press outside the Place and on a mouse move outside it. The
- * count button is replaced as the fan opens, so a browser can lose the leave event: the move then
+ * fan replaces the count button as it opens, so a browser can lose the leave event. The move then
  * still folds the fan.
  */
 const useFoldOutside = (

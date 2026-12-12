@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import { QueryProvider } from '@ks/app/QueryProvider';
 
-// NFR-01: the marker is a test aid only. Data is synthetic.
+// The marker is a test aid only (B1443). Data is synthetic.
 const marker = () => document.querySelector('[data-e2e-settled]');
 
 const Slow = ({ release }: { release: Promise<string> }) => {

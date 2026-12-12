@@ -7,7 +7,7 @@ const subscribe = () => () => {};
 
 /**
  * A hidden marker for the browser tests: it shows once the page has hydrated and no query is in
- * flight. `NEXT_PUBLIC_E2E` is inlined at build time, so a production build renders nothing. The
+ * flight. Next inlines `NEXT_PUBLIC_E2E` at build time, so a production build renders nothing. The
  * server HTML and the hydration render have no marker; the render after the hydration has it. By
  * then each `useQuery` of a mounted component has started its fetch.
  */

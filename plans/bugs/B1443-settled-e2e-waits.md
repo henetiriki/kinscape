@@ -23,6 +23,7 @@ A local session builds this Bug (D1). The Bug has three parts.
 
 **3. The settled helper.** A new `e2e/settled.ts` exports `settled(page)`. It does these steps (D2, option A):
 
+0. Await two animation frames (see **Deviations**).
 1. Wait until `[data-e2e-settled]` is attached.
 2. Await `document.fonts.ready`.
 3. If `window.kinscapeMap` exists, poll `loaded()` each 100 ms. This loop moves from `openScreen` (`e2e/design-open.ts`).
@@ -125,5 +126,6 @@ Acceptance check 1 says that the Pin shows after the load ends, with no reload. 
 - The marker uses `useSyncExternalStore` for "has hydrated" in place of a mount effect: `react-hooks/set-state-in-effect` rejects the effect.
 - `eslint.config.mjs` also lists `QuerySettled.test.tsx` in the raw-markup block: the hidden marker has no Testing Library query.
 - Check 8: the `pins.spec.ts:444` failure is not the load race. Each request of the page ended 3.1 s after the navigation, and the pointer left the fan 4.3 s after it. The fan stayed open for 10 s. A test that leaves at once after the fan opens passed 24 of 24, at CPU 1×, 6× and 12×. The cause is not confirmed.
-- Big: the tech lead chose to fix `pins.spec.ts:444` here, not in a new Bug. `PlaceMarker` also folds the fan on a mouse move outside the Place. This guards a lost `pointerleave`, the likely cause: the count button is replaced as the fan opens. No test shows that cause.
+- Big: the tech lead chose to fix `pins.spec.ts:444` here, not in a new Bug. `PlaceMarker` also folds the fan on a mouse move outside the Place. This guards a lost `pointerleave`, the likely cause: the fan replaces the count button as it opens. No test shows that cause.
+- `settled` first awaits two animation frames. The CI `design` job failed on `people-list-phone`, and a review thread found that a click can leave the old marker in place. The queries and the font loads of the last render then start before the helper reads the marker and the fonts. This also covers the `fixture-pin-form.spec.ts:51` call, which follows a click.
 - Check 6: the 12× CPU throttle on `fixture-pin-form.spec.ts:36`, 5 runs each. `main` failed 5 of 5 (`Received length: 0`). The branch passed 5 of 5.

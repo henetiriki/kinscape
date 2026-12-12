@@ -23,7 +23,8 @@ export const fetchPins = (): Promise<MapPin[]> =>
 /**
  * The Pins of the Tree. The query loads once for the page (`staleTime: Infinity`) and keeps the
  * Pins in memory only (NFR-03). A save writes its Pin here at once, then reloads the query
- * (`useWritePin`).
+ * (`useWritePin`). A save during the first load writes nothing: it cancels that load and starts a
+ * new one.
  */
 export const usePins = () =>
   useQuery({ queryFn: fetchPins, queryKey: ['pins'], staleTime: Infinity });

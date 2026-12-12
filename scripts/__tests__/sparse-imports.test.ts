@@ -5,9 +5,9 @@ import { parse } from 'yaml';
 
 import type { Step } from '@ks/scripts/__tests__/types';
 
-// A job or action that fetches `main` with a sparse checkout holds only the paths it lists, and it
-// installs no packages. So each script it runs may import only files under those paths and Node's
-// own modules.
+// A job or action that fetches `main` with a sparse checkout, or copies paths of it with
+// `git archive`, holds only the paths it lists, and it installs no packages. So each script it
+// runs may import only files under those paths and Node's own modules.
 
 type Group = { scripts: string[]; sparse: string[] };
 type Reader = (file: string) => string | undefined;
@@ -17,19 +17,29 @@ const WORKFLOWS = '.github/workflows';
 const ACTIONS = '.github/actions';
 // A `node` command, with its flags before the file.
 const COMMAND = /\bnode\s+(?:-\S*\s+)*(\S+\.mts)\b/g;
+// `git archive <ref> <paths> | tar -x -C <folder>`: the copy holds the paths, in the folder.
+const ARCHIVE = /\bgit archive \S+ ([^|\n]+)\| ?tar -x -C (\S+)/g;
 // A `from` import and a side-effect import. Node erases `import type` and `export type` before it
 // runs the file, so they load nothing. A clause has no `=`, so the text of a template string that
 // holds an import stays out of the match.
 const IMPORT =
   /^(?:import|export)\s(?!type\b)[^;=]*?\bfrom\s+'([^']+)'|^import\s+'([^']+)'/gm;
 
-/** The scripts that each sparse checkout of the steps serves: the `node <file>.mts` commands under its folder. */
+/** The `node <file>.mts` commands under a folder, as paths from that folder. */
+const scriptsUnder = (commands: string[], folder: string): string[] => [
+  ...new Set(
+    commands
+      .filter(command => command.startsWith(`${folder}scripts/`))
+      .map(command => command.slice(folder.length))
+  ),
+];
+
+/** The scripts that each sparse checkout or `git archive` copy of the steps serves: the `node <file>.mts` commands under its folder. */
 const groupsOf = (steps: Step[]): Group[] => {
   const commands = steps.flatMap(step =>
     [...(step.run ?? '').matchAll(COMMAND)].map(match => match[1])
   );
-
-  return steps
+  const checkouts = steps
     .filter(step => step.uses?.startsWith('actions/checkout@'))
     .flatMap(step => {
       const list = step.with?.['sparse-checkout'];
@@ -43,13 +53,7 @@ const groupsOf = (steps: Step[]): Group[] => {
 
       return [
         {
-          scripts: [
-            ...new Set(
-              commands
-                .filter(command => command.startsWith(`${folder}scripts/`))
-                .map(command => command.slice(folder.length))
-            ),
-          ],
+          scripts: scriptsUnder(commands, folder),
           sparse: list
             .split('\n')
             .map(line => line.trim())
@@ -57,6 +61,14 @@ const groupsOf = (steps: Step[]): Group[] => {
         },
       ];
     });
+  const archives = steps.flatMap(step =>
+    [...(step.run ?? '').matchAll(ARCHIVE)].map(match => ({
+      scripts: scriptsUnder(commands, `${match[2]}/`),
+      sparse: match[1].trim().split(' '),
+    }))
+  );
+
+  return [...checkouts, ...archives];
 };
 
 const specifiersOf = (text: string): string[] =>
@@ -186,6 +198,7 @@ describe('the sparse checkouts of the workflows and actions', () => {
         'claude-build.yml › approve',
         'claude-run.yml › gate',
         'claude-run.yml › own',
+        'claude-run.yml › run',
         'claude-code-review.yml › claude-review',
         'claude-code-review.yml › count',
         'claude-recheck.yml › recheck',
@@ -243,6 +256,31 @@ describe('groupsOf', () => {
         { run: 'node --no-warnings --env-file=.env scripts/a.mts' },
       ])
     ).toEqual([{ scripts: ['scripts/a.mts'], sparse: ['scripts'] }]);
+  });
+
+  it('reads a `git archive` copy as a group with its paths and folder', () => {
+    expect(
+      groupsOf([
+        {
+          run: [
+            'git fetch --depth=1 origin main',
+            'mkdir .copy',
+            'git archive FETCH_HEAD scripts .nvmrc | tar -x -C .copy',
+          ].join('\n'),
+        },
+        { run: 'node .copy/scripts/a.mts "$NUMBER"' },
+        { run: 'node scripts/b.mts' },
+      ])
+    ).toEqual([{ scripts: ['scripts/a.mts'], sparse: ['scripts', '.nvmrc'] }]);
+  });
+
+  it('skips a step with no sparse checkout and no `git archive` copy', () => {
+    expect(
+      groupsOf([
+        { run: 'git fetch origin main' },
+        { uses: 'actions/cache@abc' },
+      ])
+    ).toEqual([]);
   });
 
   it('skips a checkout with no sparse list', () => {

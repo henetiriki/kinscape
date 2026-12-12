@@ -118,3 +118,8 @@ Acceptance check 1 says that the Pin shows after the load ends, with no reload. 
 - `pickMarker` in `pins.spec.ts` reads count markers, not Pins of `map-points.ts`. It changes only if step 1 finds the load race.
 
 ## Deviations
+
+- The check 1 test picks its empty point on a second page, not with `johannesburg`: a count marker covers Johannesburg in 1930, so no Pin symbol shows there. `route.fetch()` holds the response, not the request: a held request reaches the server after the save, and the server answer then holds the new Pin.
+- The marker uses `useSyncExternalStore` for "has hydrated" in place of a mount effect: `react-hooks/set-state-in-effect` rejects the effect.
+- `eslint.config.mjs` also lists `QuerySettled.test.tsx` in the raw-markup block: the hidden marker has no Testing Library query.
+- Not done in CI: the trace read (Order of work 1), the 12× CPU throttle runs (step 7) and the `tests.md` line (a hand-back path). The local session does these.

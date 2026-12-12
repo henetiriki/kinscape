@@ -11,7 +11,6 @@ import {
   FIRST_DRAW,
   gapBelowPrecision,
   goTo,
-  johannesburg,
   slot,
 } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
@@ -206,9 +205,19 @@ test('shows a Pin that is saved while the first Pins load is held', async ({
 
   await createPerson(page, family);
 
-  // Each repeat has its own year (1930 to 1939), apart from the years of the other tests. The
-  // point is Johannesburg, which holds no Pin, so the test reads no Pin before the release.
+  // Each repeat has its own year (1930 to 1939), apart from the years of the other tests. A second
+  // page, which holds nothing back, picks the empty point: the held page cannot read its Pins. A
+  // start that differs from the other tests gives this test a point of its own.
   const year = String(1930 + test.info().repeatEachIndex);
+  const scout = await page.context().newPage();
+
+  await scout.goto('/');
+  await goTo(scout, year);
+
+  const at = await emptyPoint(scout, { x: 0, y: 0 }, 400 - 60 * slot());
+
+  await scout.close();
+
   let release = () => {};
   const held = new Promise<void>(resolve => {
     release = resolve;
@@ -216,19 +225,22 @@ test('shows a Pin that is saved while the first Pins load is held', async ({
   let first = true;
 
   await page.route('**/data/pins', async route => {
-    if (first) {
-      first = false;
+    // The server answers at once, so the held response predates the save.
+    const hold = first;
+
+    first = false;
+
+    const response = await route.fetch();
+
+    if (hold) {
       await held;
     }
 
-    await route.continue();
+    await route.fulfill({ response });
   });
   await page.goto('/');
   await page.waitForFunction(() => 'kinscapeMap' in window);
   await goTo(page, year);
-
-  const at = await johannesburg(page);
-
   await page.mouse.click(at.x, at.y);
   await clickPopup(page)
     .getByRole('button', { exact: true, name: 'Add a pin here' })

@@ -1226,7 +1226,7 @@ describe('the plan run', () => {
     expect(section).toContain(
       'Its `Open decisions:` line names each drift item. Write no closing line.'
     );
-    expect(section).toContain('A run that continues changes no status label.');
+    expect(section).not.toContain('changes no status label');
     expect(section).toContain(
       'start it with "If D<k> is the recommended option"'
     );

@@ -37,7 +37,7 @@ If the prompt says this is a plan run and there is any drift, do these steps:
      - Post the drift items in the one plan comment that `claude-plan.yml` asks for. Its `Open decisions:` line names each drift item. Write no closing line.
    - If a drift item is Blocking or has no recommended option, push nothing and open no plan PR. Post all drift in the one comment of refresh step 5, after the draft. End the comment with the line `Drafted the whole plan, with the recommended option of D<k> to D<m>. The run pushed nothing.`, after the Spec-check lines.
 
-A run that continues changes no status label. For a run that stops, follow the [stale-facts rule](../../.claude/rules/topics/scope.md#stale-facts) for who fixes each item and which status label to set. With no drift, continue with the plan.
+For a run that stops, follow the [stale-facts rule](../../.claude/rules/topics/scope.md#stale-facts) for who fixes each item and which status label to set. With no drift, continue with the plan.
 
 ## Unblock run
 

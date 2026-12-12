@@ -39,6 +39,13 @@ ${extra}
 Nothing here.
 `;
 
+// Adds a recommended letter to D2 of a plan text.
+const withRecommended = (text: string) =>
+  text.replace(
+    '- **Other:** your own.\n',
+    '- **Other:** your own.\n\nRecommended: A, because.\n'
+  );
+
 type Item = {
   at: string;
   authorAssociation: string;
@@ -238,10 +245,7 @@ describe('run', () => {
     it('commits the recommended option of a decision that the review leaves open', () => {
       fakeGh({
         reviews: [owner('D1: A', '2026-11-02T10:00:00Z')],
-        text: plan().replace(
-          '- **Other:** your own.\n',
-          '- **Other:** your own.\n\nRecommended: A, because.\n'
-        ),
+        text: withRecommended(plan()),
       });
 
       expect(run(['504'], ENV, gh, write)).toBe(0);
@@ -360,10 +364,7 @@ describe('run', () => {
       line => {
         fakeGh({
           reviews: [owner(`D1: A\n${line}`, '2026-11-02T10:00:00Z')],
-          text: plan().replace(
-            '- **Other:** your own.\n',
-            '- **Other:** your own.\n\nRecommended: A, because.\n'
-          ),
+          text: withRecommended(plan()),
         });
 
         expect(run(['504'], ENV, gh, write)).toBe(0);
@@ -390,15 +391,12 @@ describe('run', () => {
     it('stops for a Blocking decision, although it has a recommended option', () => {
       fakeGh({
         reviews: [owner('D1: B', '2026-11-02T10:00:00Z')],
-        text: plan()
-          .replace(
+        text: withRecommended(
+          plan().replace(
             '**D2 · Second** · Decides: Tech lead',
             '**D2 · Second** · Decides: Tech lead · **Blocking**'
           )
-          .replace(
-            '- **Other:** your own.\n',
-            '- **Other:** your own.\n\nRecommended: A, because.\n'
-          ),
+        ),
       });
 
       expect(run(['504'], ENV, gh, write)).toBe(0);

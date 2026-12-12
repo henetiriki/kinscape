@@ -137,7 +137,10 @@ test.describe('the person search on the researcher Tree', () => {
     await start(page);
 
     const field = await pickPlace(page);
-    const message = page.getByRole('status');
+    // The "No pins in {year}" notice also has the role `status`, and a "Jump to" button.
+    const message = page
+      .getByRole('status')
+      .filter({ hasText: 'No pins at Rietfontein' });
 
     await expect(field).toHaveValue('Rietfontein');
     await expect.poll(() => zoomOf(page)).toBeCloseTo(10, 1);
@@ -145,7 +148,7 @@ test.describe('the person search on the researcher Tree', () => {
       `No pins at Rietfontein in ${new Date().getFullYear()}.`
     );
 
-    await page.getByRole('button', { name: 'Jump to 1855' }).click();
+    await message.getByRole('button', { name: 'Jump to 1855' }).click();
     await expect(message).toBeHidden();
     await expect(field).toHaveValue('Rietfontein');
   });

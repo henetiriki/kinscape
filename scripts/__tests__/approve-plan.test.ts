@@ -98,6 +98,48 @@ describe('run', () => {
     expect(errors).toEqual(['Open decisions: D2. Status stays draft.']);
   });
 
+  it('records the recommended option of an open decision for the PO', () => {
+    expect(run(root, ['plan.md', 'alex', 'D2=B'])).toBe(0);
+    expect(read()).toContain(
+      '- **Other:** your own.\n\n**Answer: A** (@alex for the PO, recommended)'
+    );
+    expect(read()).not.toContain('Recommended');
+    expect(read()).toContain('Status:** approved');
+  });
+
+  it('records the recommended option of a tech-lead decision', () => {
+    writeFileSync(
+      join(root, 'plan.md'),
+      PLAN.replace(
+        '- **B.** Two.\n\n## Files',
+        '- **B.** Two.\n\nRecommended: B, because.\n\n## Files'
+      )
+    );
+
+    expect(run(root, ['plan.md', 'alex', 'D1=A'])).toBe(0);
+    expect(read()).toContain('**Answer: B** (@alex, recommended)');
+  });
+
+  it('keeps an answer of the review over the recommended option', () => {
+    expect(run(root, ['plan.md', 'alex', 'D1=B', 'D2=A'])).toBe(0);
+    expect(read()).toContain('**Answer: B** (@alex)');
+    expect(read()).not.toContain('recommended)');
+  });
+
+  it.each([
+    ['a Blocking decision', '· Decides: PO', '· Decides: PO · **Blocking**'],
+    ['a recommended Other', 'Recommended: A, because.', 'Recommended: Other.'],
+    ['a letter that is no option', 'Recommended: A,', 'Recommended: C,'],
+    ['no Recommended line', 'Recommended: A, because.', 'Because.'],
+  ])('leaves %s open', (_name, from, to) => {
+    writeFileSync(join(root, 'plan.md'), PLAN.replace(from, to));
+
+    expect(run(root, ['plan.md', 'alex', 'D2=B'])).toBe(1);
+    expect(read()).not.toContain('@alex for the PO, recommended');
+    expect(read()).toContain('Status:** draft');
+    expect(errors).toEqual(['Open decisions: D1. Status stays draft.']);
+  });
+
   it('approves a plan with no decisions', () => {
     writeFileSync(join(root, 'plan.md'), '- **Status:** draft\n\n## Files\n');
 

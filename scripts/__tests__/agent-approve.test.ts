@@ -235,6 +235,24 @@ describe('run', () => {
       expect(written).toEqual(['go=true', `head=${MADE}`]);
     });
 
+    it('commits the recommended option of a decision that the review leaves open', () => {
+      fakeGh({
+        reviews: [owner('D1: A', '2026-11-02T10:00:00Z')],
+        text: plan().replace(
+          '- **Other:** your own.\n',
+          '- **Other:** your own.\n\nRecommended: A, because.\n'
+        ),
+      });
+
+      expect(run(['504'], ENV, gh, write)).toBe(0);
+      expect(committed().text).toContain('**Answer: A** (@tech-lead)');
+      expect(committed().text).toContain(
+        '**Answer: A** (@tech-lead, recommended)'
+      );
+      expect(committed().text).toContain('Status:** approved');
+      expect(written).toEqual(['go=true', `head=${MADE}`]);
+    });
+
     it('reads the plan at the PR head, not the branch name', () => {
       fakeGh({ reviews: [owner('D1: A\nD2: A', '2026-11-02T10:00:00Z')] });
       run(['504'], ENV, gh, write);
@@ -335,6 +353,25 @@ describe('run', () => {
       expect(reply()).not.toContain('D1,');
       expect(reply()).toContain('D1: B');
       expect(reply()).toContain(`[Run](${ENV.RUN_URL})`);
+    });
+
+    it('stops for a Blocking decision, although it has a recommended option', () => {
+      fakeGh({
+        reviews: [owner('D1: B', '2026-11-02T10:00:00Z')],
+        text: plan()
+          .replace(
+            '**D2 · Second** · Decides: Tech lead',
+            '**D2 · Second** · Decides: Tech lead · **Blocking**'
+          )
+          .replace(
+            '- **Other:** your own.\n',
+            '- **Other:** your own.\n\nRecommended: A, because.\n'
+          ),
+      });
+
+      expect(run(['504'], ENV, gh, write)).toBe(0);
+      expect(put()).toEqual([]);
+      expect(reply()).toContain('No answer yet for D2');
     });
 
     it.each([undefined, 'javascript:alert(1)'])(

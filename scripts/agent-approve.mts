@@ -12,6 +12,8 @@ import { PLAN } from '#ks/scripts/plan-path.mts';
 // from the approvers' reviews and PR comments
 // (`D1: B`, `D1=B`, `D2: other, <text>`; the later of two answers wins), writes them and
 // `Status: approved` into the plan, and commits `plan(<id>): approved by @<approver>` to the PR branch.
+// A decision that no answer covers takes its `Recommended:` option, marked `recommended`, unless it is
+// Blocking or has no letter (`approve` in approve-plan.mts).
 //   open decision: comment which, commit nothing, `go=false`
 //   plan already approved: change nothing, `go=true`
 // A `hand-back` PR (.claude/rules/topics/scope.md#hand-back) whose plan table has a row that is not a hand-back

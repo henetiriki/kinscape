@@ -25,8 +25,10 @@ const parseAnswer = (arg: string, login: string): Answer | undefined => {
   };
 };
 
+type Block = { end: number; id: string; start: number };
+
 // Each decision runs from its `**D<n> · …**` line to the next one or section.
-const findBlocks = (lines: string[]) => {
+const findBlocks = (lines: string[]): Block[] => {
   const start = lines.findIndex(line => line === '## Decisions');
   const end = lines.findIndex(
     (line, index) => index > start && line.startsWith('## ')
@@ -80,8 +82,39 @@ const record = (lines: string[], answers: Answer[]): string[] => {
   return result;
 };
 
-// Records the answers (`D1=A`, `D2=other: <text>`) and approves the plan if none is left open.
-// With errors the text comes back unchanged.
+const optionsOf = (
+  lines: string[],
+  { end, start }: Block
+): (string | undefined)[] =>
+  lines.slice(start, end).map(line => /^- \*\*([A-Z])\.\*\*/.exec(line)?.[1]);
+
+// An open decision takes its `Recommended:` letter. A Blocking decision, a decision with no letter
+// and a letter that is no option stay open.
+const recommend = (lines: string[], login: string): Answer[] =>
+  findBlocks(lines).flatMap(block => {
+    const body = lines.slice(block.start, block.end);
+    const letter = /^Recommended: ([A-Z])\b/.exec(
+      body.find(line => line.startsWith('Recommended:')) ?? ''
+    )?.[1];
+
+    if (
+      !letter ||
+      body.some(line => line.startsWith('**Answer')) ||
+      body[0].includes(' · **Blocking**') ||
+      !optionsOf(lines, block).includes(letter)
+    ) {
+      return [];
+    }
+
+    const who = body[0].includes('Decides: PO') ? `${login} for the PO` : login;
+
+    return [
+      { id: block.id, text: `**Answer: ${letter}** (@${who}, recommended)` },
+    ];
+  });
+
+// Records the answers (`D1=A`, `D2=other: <text>`), then the recommended option of each decision
+// that is still open, and approves the plan if none is left open. With errors the text comes back unchanged.
 export const approve = (
   text: string,
   login: string,
@@ -103,11 +136,8 @@ export const approve = (
     }
 
     const letter = /^\*\*Answer: ([A-Z])\*\*/.exec(answer.text)?.[1];
-    const options = lines
-      .slice(block.start, block.end)
-      .map(line => /^- \*\*([A-Z])\.\*\*/.exec(line)?.[1]);
 
-    return letter && !options.includes(letter)
+    return letter && !optionsOf(lines, block).includes(letter)
       ? [`${answer.id}: ${letter} is not an option`]
       : [];
   });
@@ -116,10 +146,11 @@ export const approve = (
     return { errors, open: [], text };
   }
 
-  const recorded = record(
+  const answered = record(
     lines,
     answers.map(({ answer }) => answer as Answer)
   );
+  const recorded = record(answered, recommend(answered, login));
   const open = findBlocks(recorded)
     .filter(
       ({ end, start }) =>

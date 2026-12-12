@@ -156,6 +156,27 @@ export const ROSS_RESULTS: ResultGroup[] = [
   { heading: 'Places', id: 'places', rows: ROSS_PLACES },
 ];
 
+/** The "Ross" results of the board `map-phone-search`: five People, a "more" line, then the two Places of `ROSS_PLACES`. */
+export const PHONE_ROSS_RESULTS: ResultGroup[] = [
+  {
+    heading: 'People',
+    id: 'people',
+    more: '3 more: type more letters',
+    rows: [
+      personResult('p1', 'Hester', 'Botha', '1862', '1931', {
+        maidenName: 'Rossouw',
+      }),
+      personResult('p2', 'Johannes', 'Rossau', '1838', '1899', {
+        matchedVariant: 'Rossouw',
+      }),
+      personResult('p3', 'Maria', 'Rossouw', '1871', '1944'),
+      personResult('p4', 'Pieter', 'Rossouw', '1850', '1901'),
+      personResult('p5', 'Sarel', 'Rossouw', '1879', '1948'),
+    ],
+  },
+  { heading: 'Places', id: 'places', rows: ROSS_PLACES },
+];
+
 /** A Place that matched on an older name: the row adds the name on the Map date. */
 export const OTHER_NAME_RESULTS: ResultGroup[] = [
   {

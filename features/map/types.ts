@@ -3,7 +3,7 @@ import type {
   LayerSpecification,
   SourceSpecification,
 } from 'maplibre-gl';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import type {
   PolityAt,
@@ -111,18 +111,36 @@ export type Padding = {
 
 /**
  * The desktop search bar of the map, which the caller owns. `results` and `onPick` get the
- * `SearchMap`. `onPick` gives the move that the map makes, or `undefined` when the map stays.
- * `onMapDay` runs after each change of the Map date.
+ * `SearchMap`. `onPick` gives a `SearchPick`. `onMapDay` runs after each change of the Map date.
  */
 export type Search = {
   disabled: boolean;
   empty: string;
   onChange: (text: string) => void;
   onMapDay: (day: Day) => void;
-  onPick: (row: ResultRow, map: SearchMap) => SearchMove | undefined;
+  onPick: (row: ResultRow, map: SearchMap) => SearchPick;
   results: (map: SearchMap) => ResultGroup[];
   value: string;
 };
+
+/** The props of the field and its list: what `AccountMenu` gives the phone pill. */
+export type SearchFieldProps = SearchInput & SearchList;
+
+/** The list of the search bar: all of its props, or none. */
+export type SearchList =
+  | {
+      /** Starts the list open, as a card shows it. */
+      defaultOpen?: boolean;
+      empty: string;
+      onPick: (row: ResultRow) => void;
+      results: ResultGroup[];
+    }
+  | {
+      defaultOpen?: undefined;
+      empty?: undefined;
+      onPick?: undefined;
+      results?: undefined;
+    };
 
 /**
  * What the shell tells the search about the map:
@@ -150,6 +168,15 @@ export type SearchMove = {
   position?: [number, number];
 };
 
+/**
+ * What a pick gives the shell: whether the pick shows a search message, and the move that the map
+ * makes. With no `move`, the map stays.
+ */
+export type SearchPick = {
+  message: boolean;
+  move?: SearchMove;
+};
+
 /** Whether the map zoom is at its minimum or maximum. */
 export type ZoomLimits = { atMax: boolean; atMin: boolean };
 
@@ -165,3 +192,17 @@ type MapMarker = {
   node: ReactNode;
   position: [number, number];
 };
+
+/** The props of the field of the search bar: those of an `input`, less the ones that the bar sets. */
+type SearchInput = Omit<
+  ComponentProps<'input'>,
+  // `results` is the Safari attribute of a search input; here it is the groups of the list.
+  | 'aria-label'
+  | 'className'
+  | 'form'
+  | 'id'
+  | 'onKeyDown'
+  | 'results'
+  | 'size'
+  | 'type'
+>;

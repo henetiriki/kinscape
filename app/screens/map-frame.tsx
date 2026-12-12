@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 
+import type { SearchFieldProps } from '@ks/features/map/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import { usePhone } from '@ks/app/components/foundation/usePhone';
@@ -127,6 +128,23 @@ const BoardPanel = () => (
   </Panel>
 );
 
+/** The Account menu of the sample Account, with the phone search pill when `search` is given. */
+const BoardMenu = ({
+  phone,
+  search,
+}: {
+  phone: boolean;
+  search?: SearchFieldProps;
+}) => (
+  <AccountMenu
+    {...SAMPLE_ACCOUNT}
+    onOpenSources={noop}
+    onSignOut={() => Promise.resolve()}
+    phone={phone}
+    search={search}
+  />
+);
+
 /**
  * The map screen's frame over the sea colour that stands in for the map, as the Pin boards draw it.
  * `children` sits on the map; on a phone, `details` fills the expanded Map date sheet. On a desktop,
@@ -142,6 +160,7 @@ export const MapFrame = ({
   day = MAP_DATE,
   details,
   panel,
+  search,
   toast,
 }: {
   action?: ReactNode;
@@ -150,17 +169,12 @@ export const MapFrame = ({
   day?: Day;
   details?: ReactNode;
   panel?: ReactNode;
+  /** The field and the list of the phone search pill. A desktop keeps the empty bar. */
+  search?: SearchFieldProps;
   toast?: (phone: boolean) => ReactNode;
 }) => {
   const phone = usePhone();
-  const menu = (
-    <AccountMenu
-      {...SAMPLE_ACCOUNT}
-      onOpenSources={noop}
-      onSignOut={() => Promise.resolve()}
-      phone={phone}
-    />
-  );
+  const menu = <BoardMenu phone={phone} search={search} />;
   const dock = (
     <Dock
       credits={phone ? credits?.(true) : undefined}

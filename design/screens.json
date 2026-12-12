@@ -168,6 +168,20 @@
       "mode": "blocking"
     },
     {
+      "name": "map-phone-search",
+      "route": "/screens/map-phone-search",
+      "width": 392,
+      "height": 844,
+      "mode": "blocking"
+    },
+    {
+      "name": "map-phone-search-place-no-pins",
+      "route": "/screens/map-phone-search?variant=place-no-pins",
+      "width": 392,
+      "height": 844,
+      "mode": "blocking"
+    },
+    {
       "name": "pin-popup-chain",
       "route": "/screens/map-pin-popup",
       "width": 1440,

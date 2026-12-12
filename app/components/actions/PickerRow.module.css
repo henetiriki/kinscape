@@ -6,6 +6,13 @@
   grid-template-columns: minmax(0, 1fr) var(--size-people-dates);
 }
 
+/* On a phone the Dates column is as wide as its text, so the name has the rest of the row. */
+@media (max-width: 639.98px), (max-height: 499.98px) /* breakpoint: phone */ {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
 .name {
   display: flex;
   flex-direction: column;

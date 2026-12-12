@@ -192,7 +192,7 @@ const panelOf = (
   saveEdit: (input: unknown) => Promise<{ ok: boolean }>
 ) => {
   if (flow.kind === 'panel') {
-    return (map: PanelMap) => (
+    const addPanel = (map: PanelMap) => (
       <PinForm
         key={flow.again}
         map={map}
@@ -203,21 +203,25 @@ const panelOf = (
         point={flow.point}
       />
     );
+
+    return addPanel;
   }
 
-  return flow.kind === 'edit'
-    ? (map: PanelMap) => (
-        <EditPanel
-          id={flow.id}
-          key={`edit-${flow.again}`}
-          map={map}
-          onCancel={close}
-          onSave={saveEdit}
-          onSaved={() => closeOwn(flow.again)}
-          placeId={flow.placeId}
-        />
-      )
-    : undefined;
+  if (flow.kind !== 'edit') return undefined;
+
+  const editPanel = (map: PanelMap) => (
+    <EditPanel
+      id={flow.id}
+      key={`edit-${flow.again}`}
+      map={map}
+      onCancel={close}
+      onSave={saveEdit}
+      onSaved={() => closeOwn(flow.again)}
+      placeId={flow.placeId}
+    />
+  );
+
+  return editPanel;
 };
 
 /**

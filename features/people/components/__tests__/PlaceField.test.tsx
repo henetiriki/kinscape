@@ -106,7 +106,7 @@ it('says "No places match" for a Tree with no named Places', () => {
   const { field } = setup([]);
 
   type(field, 'Riet');
-  screen.getByText('No places match');
+  expect(screen.getByText('No places match')).toBeInstanceOf(HTMLElement);
 });
 
 it('closes the list for an empty text', () => {
@@ -143,9 +143,7 @@ it('moves the active row with Down and Up, and Enter picks it', () => {
 
 it('closes the list on Esc and stops the Esc', () => {
   const { field } = setup();
-  const seen = vi.fn();
 
-  document.addEventListener('keydown', seen);
   type(field, 'Riet');
 
   const open = fireEvent.keyDown(field, { key: 'Escape' });
@@ -154,7 +152,6 @@ it('closes the list on Esc and stops the Esc', () => {
   expect(screen.queryByRole('listbox')).toBeNull();
   // A second Esc has nothing to close, so it goes on.
   expect(fireEvent.keyDown(field, { key: 'Escape' })).toBe(true);
-  document.removeEventListener('keydown', seen);
 });
 
 it('closes the list on a press outside and on blur', () => {
@@ -173,7 +170,7 @@ it('keeps the list for a press inside the field', () => {
 
   type(field, 'Riet');
   fireEvent.pointerDown(field);
-  expect(screen.getByRole('listbox')).toBeTruthy();
+  expect(screen.getByRole('listbox')).toBeInstanceOf(HTMLElement);
 });
 
 it('shows the helper, and a disabled field', () => {
@@ -182,7 +179,9 @@ it('shows the helper, and a disabled field', () => {
   const field = screen.getByRole('combobox', { name: 'Place name' });
 
   expect((field as HTMLInputElement).disabled).toBe(true);
-  screen.getByText('Pick a place from the list');
+  expect(screen.getByText('Pick a place from the list')).toBeInstanceOf(
+    HTMLElement
+  );
 });
 
 it('shows the name on the Map date', () => {
@@ -196,5 +195,5 @@ it('shows the name on the Map date', () => {
   const { field } = setup([named], { day: toDay('2022-06-01') });
 
   type(field, 'Gqe');
-  within(rows()[0]!).getByText('Gqeberha');
+  expect(within(rows()[0]!).getByText('Gqeberha')).toBeInstanceOf(HTMLElement);
 });

@@ -321,14 +321,42 @@ const placeView = ({
   };
 };
 
+// The Place name, Coordinates and Precision fields: the state of the field, the Place that a save
+// uses, and what Coordinates and Precision show.
+const usePlaceFields = (
+  { edit, map, place }: Pick<PinFormProps, 'edit' | 'map' | 'place'>,
+  editState: ReturnType<typeof useEditState>
+) => {
+  const [userPrecision, setPrecision] = useState<string>();
+  const placeName = usePlaceName({
+    edit,
+    fixed: place,
+    map,
+    stays: editState.stays,
+  });
+
+  return {
+    placeName,
+    setPrecision,
+    target: placeTarget(placeName.picked, edit, place),
+    view: placeView({
+      editFields: editState.fields,
+      picked: placeName.picked,
+      place,
+      stays: editState.stays,
+      text: editState.coordinates.text,
+      userPrecision,
+    }),
+  };
+};
+
 const usePinForm = (
   props: PinFormProps,
   form: RefObject<HTMLFormElement | null>
 ) => {
-  const { edit, map, onCancel, onSave, onSaved, place } = props;
+  const { edit, onCancel, onSave, onSaved } = props;
   const titleId = useId();
   const people = usePeople();
-  const [userPrecision, setPrecision] = useState<string>();
   const [ids] = useState(() => ({ pin: uuidV7(), place: uuidV7() }));
   const [picked, setPicked] = useState<{ person?: PersonSummary }>();
   const [messages, setMessages] = useState<PinMessages>({});
@@ -338,14 +366,10 @@ const usePinForm = (
   const defaultPerson = people.data?.find(
     ({ id }) => id === editState.fields?.personId
   );
-  const person = picked ? picked.person : defaultPerson;
-  const placeName = usePlaceName({
-    edit,
-    fixed: place,
-    map,
-    stays: editState.stays,
-  });
-  const target = placeTarget(placeName.picked, edit, place);
+  const { placeName, setPrecision, target, view } = usePlaceFields(
+    props,
+    editState
+  );
 
   useEscClose(form, onCancel);
 
@@ -365,7 +389,7 @@ const usePinForm = (
         },
         existing: target.existing,
       },
-      person
+      picked ? picked.person : defaultPerson
     );
 
     setMessages(next);
@@ -391,14 +415,7 @@ const usePinForm = (
     setPerson: (next?: PersonSummary) => setPicked({ person: next }),
     setPrecision,
     titleId,
-    view: placeView({
-      editFields: editState.fields,
-      picked: placeName.picked,
-      place,
-      stays: editState.stays,
-      text: coordinates.text,
-      userPrecision,
-    }),
+    view,
   };
 };
 

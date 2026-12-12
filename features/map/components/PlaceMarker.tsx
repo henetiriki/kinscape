@@ -1,6 +1,6 @@
 'use client';
 
-import type { PointerEvent } from 'react';
+import type { PointerEvent, RefObject } from 'react';
 
 import { useEffect, useRef, useState } from 'react';
 
@@ -10,6 +10,38 @@ import { CountMarker } from '@ks/features/map/components/CountMarker';
 import { PinFan } from '@ks/features/map/components/PinFan';
 
 import styles from '@ks/features/map/components/PlaceMarker.module.css';
+
+/**
+ * While the fan is open, folds it on a press outside the Place and on a mouse move outside it. The
+ * count button is replaced as the fan opens, so a browser can lose the leave event: the move then
+ * still folds the fan.
+ */
+const useFoldOutside = (
+  root: RefObject<HTMLElement | null>,
+  open: boolean,
+  setOpen: (open: boolean) => void
+) => {
+  useEffect(() => {
+    if (!open) return;
+
+    const outside = (event: globalThis.PointerEvent) =>
+      !root.current?.contains(event.target as Node);
+    const foldOnDown = (event: globalThis.PointerEvent) => {
+      if (outside(event)) setOpen(false);
+    };
+    const foldOnMove = (event: globalThis.PointerEvent) => {
+      if (event.pointerType === 'mouse' && outside(event)) setOpen(false);
+    };
+
+    document.addEventListener('pointerdown', foldOnDown);
+    document.addEventListener('pointermove', foldOnMove);
+
+    return () => {
+      document.removeEventListener('pointerdown', foldOnDown);
+      document.removeEventListener('pointermove', foldOnMove);
+    };
+  }, [open, root, setOpen]);
+};
 
 /**
  * The count marker of a Place that shows several Pins, and its fan (PIN-06). A mouse fans the Pins
@@ -32,17 +64,7 @@ export const PlaceMarker = ({
     if (event.pointerType === 'mouse') setOpen(show);
   };
 
-  useEffect(() => {
-    if (!open) return;
-
-    const fold = (event: globalThis.PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-
-    document.addEventListener('pointerdown', fold);
-
-    return () => document.removeEventListener('pointerdown', fold);
-  }, [open]);
+  useFoldOutside(root, open, setOpen);
 
   const marker = (
     <CountMarker

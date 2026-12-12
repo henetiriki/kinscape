@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
+import { settled } from '@ks/e2e/settled';
 import { JOHANNESBURG } from '@ks/lib/design/samples.mts';
 
 /** The click popup of a click on empty map. */
@@ -43,6 +44,7 @@ export const slot = () => test.info().parallelIndex % 3;
 
 /** The event type of each Pin symbol that the map draws now. */
 export const shownTypes = async (page: Page) => {
+  await settled(page);
   await page.waitForFunction(() => 'kinscapeMap' in window);
 
   return page.evaluate(() => {
@@ -56,6 +58,7 @@ export const shownTypes = async (page: Page) => {
 
 /** The halo step of each uncertainty halo that the map draws now. */
 export const shownHalos = async (page: Page) => {
+  await settled(page);
   await page.waitForFunction(() => 'kinscapeMap' in window);
 
   return page.evaluate(() => {
@@ -142,8 +145,10 @@ export const pickPin = async (page: Page, fromEnd?: number) => {
 };
 
 /** Where the Pin is on the page now, from the map. */
-export const pinPoint = (page: Page, id: string) =>
-  page.evaluate(wanted => {
+export const pinPoint = async (page: Page, id: string) => {
+  await settled(page);
+
+  return page.evaluate(wanted => {
     const { kinscapeMap: map } = window as unknown as TestWindow;
     const { left, top } = map.getContainer().getBoundingClientRect();
     const feature = map
@@ -153,6 +158,7 @@ export const pinPoint = (page: Page, id: string) =>
 
     return { x: left + point.x, y: top + point.y };
   }, id);
+};
 
 /**
  * Centres the map on Johannesburg and gives the page point of the city. The jump is synchronous, so
@@ -176,12 +182,14 @@ export const johannesburg = (page: Page) =>
  * A point on the empty map, at least `away` px from `from`. The map canvas is the top element there,
  * so no count marker, fan, popup or card covers it, and no Pin symbol is within 24 px.
  */
-export const emptyPoint = (
+export const emptyPoint = async (
   page: Page,
   from: { x: number; y: number },
   away = 60
-) =>
-  page.evaluate(
+) => {
+  await settled(page);
+
+  return page.evaluate(
     ({ away: distance, from: wanted }) => {
       const { kinscapeMap: map } = window as unknown as TestWindow;
       const { left, top } = map.getContainer().getBoundingClientRect();
@@ -213,3 +221,4 @@ export const emptyPoint = (
     },
     { away, from }
   );
+};

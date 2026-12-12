@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import screens from '@ks/design/screens.json';
 import { states } from '@ks/e2e/design-states';
+import { settled } from '@ks/e2e/settled';
 import { DESKTOP_SIZES, wideAt, wideNow } from '@ks/e2e/sideways';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { FIXTURES, MARIA } from '@ks/server/auth/fixtures.mts';
@@ -128,7 +129,7 @@ test.describe('the family Tree', () => {
         if (state) await states[state](page);
 
         await page.getByRole('dialog').waitFor();
-        await page.waitForLoadState('networkidle');
+        await settled(page);
         wide.push(
           ...(await wideNow(page, size)).map(text => `${name}: ${text}`)
         );

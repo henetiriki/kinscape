@@ -398,6 +398,35 @@ it('writes no partial list when the Pins have not loaded, and loads them once', 
   expect(callsTo('/data/pins')).toBe(2);
 });
 
+it('shows a Pin that is saved while the first load is in flight, after the load ends', async () => {
+  let release: (response: Response) => void = () => {};
+
+  fetchStub.mockImplementationOnce(
+    () =>
+      new Promise<Response>(resolve => {
+        release = resolve;
+      })
+  );
+
+  render(
+    <QueryProvider>
+      <Listed />
+      <Writer pin={SECOND} />
+    </QueryProvider>
+  );
+  write();
+  // The second load starts after the save, so the server answer holds the new Pin.
+  fetchStub.mockResolvedValue(Response.json([PIN, SECOND]));
+  release(Response.json([PIN]));
+
+  await waitFor(() => {
+    expect(document.body.textContent).toContain(
+      'listed: baptism@d1,baptism@d2'
+    );
+  });
+  expect(callsTo('/data/pins')).toBe(2);
+});
+
 it('sets the data, then invalidates once with the key of the Pins', async () => {
   fetchStub.mockResolvedValue(Response.json([PIN]));
 

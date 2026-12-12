@@ -8,10 +8,12 @@ import {
   clickPopup,
   coordinates,
   emptyPoint,
+  FIRST_DRAW,
   gapBelowPrecision,
   goTo,
   slot,
 } from '@ks/e2e/map-points';
+import { settled } from '@ks/e2e/settled';
 
 // PIN-01, PIN-02: the test saves its own Pin, then edits its date, its Person and its point. The
 // Pin is on the empty map at a Map date of its own repeat.
@@ -40,8 +42,10 @@ const textAt = (page: Page, at: Point) =>
   }, at);
 
 /** How many Pin symbols the map draws within 12 px of a page point. */
-const pinsAt = (page: Page, at: Point) =>
-  page.evaluate(({ x, y }) => {
+const pinsAt = async (page: Page, at: Point) => {
+  await settled(page);
+
+  return page.evaluate(({ x, y }) => {
     const { kinscapeMap: map } = window as unknown as TestWindow;
     const { left, top } = map.getContainer().getBoundingClientRect();
 
@@ -53,6 +57,7 @@ const pinsAt = (page: Page, at: Point) =>
       { layers: ['pins'] }
     ).length;
   }, at);
+};
 
 const editForm = (page: Page) => page.getByRole('form', { name: 'Edit a pin' });
 
@@ -190,6 +195,67 @@ test('edits the date, the Person and the point of a saved Pin', async ({
   await saveEdit(page);
   await expect.poll(() => pinsAt(page, second)).toBeGreaterThan(0);
   await expect.poll(() => pinsAt(page, first)).toBe(0);
+});
+
+// PIN-01: a Pin that the Viewer saves while the first Pins load is in flight shows after the load.
+test('shows a Pin that is saved while the first Pins load is held', async ({
+  page,
+}) => {
+  const family = surname();
+
+  await createPerson(page, family);
+
+  // Each repeat has its own year (1930 to 1939), apart from the years of the other tests. A second
+  // page, which holds nothing back, picks the empty point: the held page cannot read its Pins. A
+  // start that differs from the other tests gives this test a point of its own.
+  const year = String(1930 + test.info().repeatEachIndex);
+  const scout = await page.context().newPage();
+
+  await scout.goto('/');
+  await goTo(scout, year);
+
+  const at = await emptyPoint(scout, { x: 0, y: 0 }, 400 - 60 * slot());
+
+  await scout.close();
+
+  let release = () => {};
+  const held = new Promise<void>(resolve => {
+    release = resolve;
+  });
+  let first = true;
+
+  await page.route('**/data/pins', async route => {
+    // The server answers at once, so the held response predates the save.
+    const hold = first;
+
+    first = false;
+
+    const response = await route.fetch();
+
+    if (hold) {
+      await held;
+    }
+
+    await route.fulfill({ response });
+  });
+  await page.goto('/');
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+  await goTo(page, year);
+  await page.mouse.click(at.x, at.y);
+  await clickPopup(page)
+    .getByRole('button', { exact: true, name: 'Add a pin here' })
+    .click();
+  await page.getByRole('combobox', { name: 'Person' }).fill(family);
+  await page.getByRole('option').filter({ hasText: family }).click();
+  await page.getByLabel('Event type').selectOption('residence');
+  await page.getByLabel('Date', { exact: true }).fill(year);
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('form', { name: 'Add a pin' })).toHaveCount(0);
+
+  release();
+  await expect
+    .poll(() => pinsAt(page, at), { timeout: FIRST_DRAW })
+    .toBeGreaterThan(0);
 });
 
 test('sends no request for the fields of a Pin or the Persons before "Edit"', async ({

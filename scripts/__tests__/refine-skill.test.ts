@@ -82,9 +82,13 @@ describe('/refine skill text', () => {
     }
 
     expect(text).toContain(
-      'Estimate: about N lines, measured on <Spec> (#n), tests <p>%'
+      'Estimate: about N lines, measured on <Spec> (#n), tests <p>%, factor <f>'
     );
     expect(text).toContain('code lines × p ÷ (100 − p)');
+    expect(text).toContain('× the factor');
+    expect(text).toContain('rounded to 10');
+    expect(text).toContain('below 1');
+    expect(text).toContain('`no factor`');
     expect(text).toContain('no comparable Spec');
     expect(text).toContain('by hand');
   });

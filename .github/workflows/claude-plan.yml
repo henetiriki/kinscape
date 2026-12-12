@@ -77,7 +77,7 @@ jobs:
         The issues that blocked it are in `gh api repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/dependencies/blocked_by`.
         Run `npm run plan:new -- ${{ github.event.issue.number }} <slug>`. Pick a slug of two to four words. Read each issue that it lists (.claude/rules/topics/plans.md, related-issues rule).
         Add one line to your comment that lists the related issues you read. If you read none, write "Related issues read: none".
-        If a Chore needs a secret or is too big, open no plan PR (.claude/rules/topics/scope.md, hand-back rule).
+        If a Chore needs a secret, open no plan PR (.claude/rules/topics/scope.md, hand-back rule).
         Write each open choice as a decision in the format in docs/how-we-work.md.
         Put `Closes #${{ github.event.issue.number }}` in the plan PR's body, so the gates and the safety net can find it.
         Push before you stop, then comment on the Spec with a link to the plan PR.

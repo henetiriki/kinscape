@@ -157,8 +157,21 @@ describe('pinUpdateSchema', () => {
     });
   });
 
+  it('reads an existing Place (M3.3.12 D9)', () => {
+    const result = update({ place: { id: PLACE, kind: 'existing' } });
+
+    expect(result.success && result.data.place).toEqual({
+      id: PLACE,
+      kind: 'existing',
+    });
+  });
+
   it.each([
-    ['an existing Place', { id: PLACE, kind: 'existing' }],
+    [
+      'an existing Place with a point',
+      { id: PLACE, kind: 'existing', latitude: 1 },
+    ],
+    ['an existing Place with no id', { kind: 'existing' }],
     ['a stays Place with an id', { id: PLACE, kind: 'stays' }],
     ['no Place', undefined],
   ])('refuses %s', (_what, place) => {

@@ -6,8 +6,9 @@ import { useState } from 'react';
 
 /**
  * The open state and active row of a list that a text field drives. `onKeyDown` handles Down, Up
- * and Enter (a pick closes the list), and returns `true` for a key that it used. A field handles its own Esc. `onType`
- * resets the active row and opens the list. `active` is `-1` while the list is closed or has no
+ * and Enter (a pick closes the list), and returns `true` for a key that it used. `onEscape` closes
+ * an open list on Esc, for a field that sits in a panel; a field with its own Esc step skips it.
+ * `onType` resets the active row and opens the list. `active` is `-1` while the list is closed or has no
  * active row. `initialOpen` starts the list open, as a card shows it.
  */
 export const useListKeys = (
@@ -47,10 +48,22 @@ export const useListKeys = (
 
     return false;
   };
+  // Esc on an open list closes it and stops the key. The panel that holds the field stays open: its
+  // native `document` listener reads `defaultPrevented`, and `stopPropagation` does not stop a
+  // listener on the same node.
+  const onEscape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !open) return false;
+
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false);
+
+    return true;
+  };
   const onType = () => {
     setIndex(-1);
     setOpen(true);
   };
 
-  return { active, onKeyDown, onType, open, setOpen };
+  return { active, onEscape, onKeyDown, onType, open, setOpen };
 };

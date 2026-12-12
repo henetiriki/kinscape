@@ -72,7 +72,7 @@ export const createPinAction = treeAction(
 /**
  * Updates a Pin from the form (PIN-02, PIN-04). The raw input reaches `checkPinUpdate`. "Place
  * stays" keeps the saved Place and its precision. A new point saves its Place and the update
- * together, or neither. A Person or Pin in another Account's Tree gives `not-found`, as a missing
+ * together, or neither. An existing Place moves the Pin to that Place. A Person, Place or Pin in another Account's Tree gives `not-found`, as a missing
  * one does. A stale `version` gives `conflict`, so a repeat of a saved update saves no second Place.
  * The answer is the `MapPin` of the saved Pin and its chain.
  */
@@ -90,7 +90,7 @@ export const updatePinAction = treeAction(
       return checked;
     }
 
-    const { pin, place, version } = checked.value;
+    const { pin, place, placeId, version } = checked.value;
     let saved: Result<
       Pin,
       'conflict' | 'invalid' | 'not-found' | PinFieldErrors
@@ -102,6 +102,8 @@ export const updatePinAction = treeAction(
         place,
         version
       );
+    } else if (placeId !== undefined) {
+      saved = await tree.pins.update({ ...pin, placeId }, version);
     } else {
       const current = await tree.pins.get(pin.id);
 

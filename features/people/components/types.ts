@@ -3,6 +3,8 @@ import type { ComponentProps } from 'react';
 
 import type { RelationshipRow } from '@ks/app/components/actions/RelationshipRow';
 import type { PersonDates } from '@ks/app/components/actions/types';
+import type { PolityAt } from '@ks/app/components/overlays/types';
+import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type {
   PersonFieldErrors,
   PersonView,
@@ -44,11 +46,16 @@ export type OtherPerson = {
  */
 export type PinEdit = {
   id: string;
+  /** The id of the Pin's Place: the field shows its name while the point stays. */
+  placeId: Place['id'];
   query: Pick<
     UseQueryResult<PinEditFields>,
     'data' | 'isError' | 'isFetching' | 'isPending' | 'refetch'
   >;
 };
+
+/** What the Pin form reads from the map: the Map date, and the Polity at a point on it (D4, D10). */
+export type PinMap = { mapDay: Day; polity: PolityAt };
 
 /** The error text under each field of the Pin form that has one. */
 export type PinMessages = {

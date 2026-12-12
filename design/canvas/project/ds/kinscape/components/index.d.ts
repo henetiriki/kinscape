@@ -221,6 +221,8 @@ export type Padding = {
     right: number;
     top: number;
 };
+/** What the shell gives the `panel` of a desktop: the Map date and the Polity on it (M3.3.12 D10). */
+export type PanelMap = Pick<SearchMap, 'mapDay' | 'polity'>;
 /**
  * The search of the map, which the caller owns: the bar on a desktop, the Account pill on a phone.
  * `results` and `onPick` get the `SearchMap`. `onPick` gives a `SearchPick`. `onMapDay` runs after

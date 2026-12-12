@@ -5,7 +5,7 @@ import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { useCallback, useRef, useState } from 'react';
 
 import type { ClickPoint } from '@ks/app/components/overlays/types';
-import type { ClickProp } from '@ks/features/map';
+import type { ClickProp, PanelMap } from '@ks/features/map';
 import type { FixedPlace } from '@ks/features/people';
 import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
@@ -24,12 +24,13 @@ import { usePinEdit, useWritePin } from '@ks/features/pins';
  * gets a new key. A save that ends late closes only the panel with its own `again`.
  */
 type Flow =
-  | { again: number; id: PinId; kind: 'edit' }
+  | { again: number; id: PinId; kind: 'edit'; placeId: PlaceId }
   | { again: number; kind: 'panel'; place?: FixedPlace; point?: ClickPoint }
   | { kind: 'click'; point: ClickPoint }
   | { kind: 'closed' };
 
 type PinId = MapPin['id'];
+type PlaceId = MapPin['placeId'];
 
 const CLOSED: Flow = { kind: 'closed' };
 
@@ -41,14 +42,15 @@ type Result = {
   click?: ClickProp;
   /** Closes the click popup, and leaves an open panel alone. */
   closeClick?: () => void;
-  /** Opens the edit panel for a Pin, and replaces any open panel or click popup. */
-  edit?: (id: PinId) => void;
+  /** Opens the edit panel for a Pin at a Place, and replaces any open panel or click popup. */
+  edit?: (id: PinId, placeId: PlaceId) => void;
   /**
    * A click on empty map: opens the click popup, or sets the point of an open panel. A panel at an
    * existing Place keeps its Place, and an edit panel keeps its fields; neither opens a popup.
    */
   onEmptyClick?: (point: ClickPoint) => void;
-  panel?: ReactNode;
+  /** The panel of an open flow, made from the Map date and the Polity on it (M3.3.12 D10). */
+  panel?: (map: PanelMap) => ReactNode;
 };
 
 /**
@@ -97,20 +99,25 @@ const clickPopup = (
 /** The edit panel. It asks for the fields of the Pin when it mounts, so a closed panel sends no request. */
 const EditPanel = ({
   id,
+  map,
   onCancel,
   onSave,
   onSaved,
+  placeId,
 }: {
   id: PinId;
+  map: PanelMap;
   onCancel: () => void;
   onSave: (input: unknown) => Promise<{ ok: boolean }>;
   onSaved: () => void;
+  placeId: PlaceId;
 }) => {
   const query = usePinEdit(id);
 
   return (
     <PinForm
-      edit={{ id, query }}
+      edit={{ id, placeId, query }}
+      map={map}
       onCancel={onCancel}
       onSave={onSave}
       onSaved={onSaved}
@@ -156,9 +163,9 @@ const useFlowActions = (setFlow: Dispatch<SetStateAction<Flow>>) => {
       [setFlow]
     ),
     edit: useCallback(
-      (id: PinId) => {
+      (id: PinId, placeId: PlaceId) => {
         again.current += 1;
-        setFlow({ again: again.current, id, kind: 'edit' });
+        setFlow({ again: again.current, id, kind: 'edit', placeId });
       },
       [setFlow]
     ),
@@ -186,9 +193,10 @@ const panelOf = (
   saveEdit: (input: unknown) => Promise<{ ok: boolean }>
 ) => {
   if (flow.kind === 'panel') {
-    return (
+    const addPanel = (map: PanelMap) => (
       <PinForm
         key={flow.again}
+        map={map}
         onCancel={close}
         onSave={save}
         onSaved={() => closeOwn(flow.again)}
@@ -196,17 +204,25 @@ const panelOf = (
         point={flow.point}
       />
     );
+
+    return addPanel;
   }
 
-  return flow.kind === 'edit' ? (
+  if (flow.kind !== 'edit') return undefined;
+
+  const editPanel = (map: PanelMap) => (
     <EditPanel
       id={flow.id}
       key={`edit-${flow.again}`}
+      map={map}
       onCancel={close}
       onSave={saveEdit}
       onSaved={() => closeOwn(flow.again)}
+      placeId={flow.placeId}
     />
-  ) : undefined;
+  );
+
+  return editPanel;
 };
 
 /**

@@ -103,6 +103,16 @@ const saveEdit = async (page: Page) => {
   await expect(editForm(page)).toHaveCount(0);
 };
 
+/** A synthetic named Place, as `/data/places` sends it. The Tree names no Place until M3.3.13. */
+const RIETFONTEIN = {
+  id: '01900000-0000-7000-a000-0000000000c2',
+  latitude: -30.55,
+  longitude: 24.35,
+  names: [{ name: 'Rietfontein' }],
+  precision: 'farm',
+  version: 1,
+};
+
 test('edits the date, the Person and the point of a saved Pin', async ({
   page,
 }) => {
@@ -113,6 +123,10 @@ test('edits the date, the Person and the point of a saved Pin', async ({
   const family = surname();
   const other = surname();
 
+  // The edit form lists the Places of the Tree, and the Tree names none, so the test routes one.
+  await page.route('**/data/places', route =>
+    route.fulfill({ json: [RIETFONTEIN] })
+  );
   await createPerson(page, family);
   await createPerson(page, other);
 
@@ -179,6 +193,22 @@ test('edits the date, the Person and the point of a saved Pin', async ({
   const target = await textAt(page, second);
 
   await startEdit(page, first);
+
+  // EXP-04, M3.3.12: a pick of a named Place fixes its point and its precision, and an edit of the
+  // text drops the pick. The test stops before Save: `actions.test.ts` proves the save.
+  const placeName = editForm(page).getByLabel('Place name');
+
+  await placeName.fill('Riet');
+  await page
+    .getByRole('listbox', { name: 'Places' })
+    .getByRole('option')
+    .click();
+  await expect(placeName).toHaveValue('Rietfontein');
+  await expect(coordinates(page)).toHaveValue('-30.550000, 24.350000');
+  await expect(coordinates(page)).toBeDisabled();
+  await placeName.fill('Rietfontei');
+  await expect(coordinates(page)).toBeEnabled();
+
   await coordinates(page).fill(target);
   await expect(
     editForm(page).getByLabel('Precision', { exact: true })

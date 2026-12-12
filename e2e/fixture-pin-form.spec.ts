@@ -143,6 +143,97 @@ test('closes the Person list when the panel body scrolls', async ({ page }) => {
   await expect(page.getByRole('listbox', { name: 'People' })).toHaveCount(0);
 });
 
+/** A synthetic named Place, as `/data/places` sends it. */
+const place = (
+  id: string,
+  names: unknown[],
+  at: [number, number]
+): Record<string, unknown> => ({
+  id,
+  latitude: at[0],
+  longitude: at[1],
+  names,
+  precision: 'farm',
+  version: 1,
+});
+
+const RIETFONTEIN = place(
+  '01900000-0000-7000-a000-0000000000c2',
+  [{ name: 'Rietfontein' }],
+  [-30.55, 24.35]
+);
+
+/** Answers `/data/places` with `places`, and opens the panel with the Place name field enabled. */
+const openWithPlaces = async (page: Page, places: unknown[]) => {
+  await page.route('**/data/places', route => route.fulfill({ json: places }));
+  await page.goto('/');
+  await addButton(page).click();
+  await expect(panel(page).getByLabel('Place name')).toBeEnabled();
+};
+
+// EXP-04, PIN-01: a pick sets the point and the precision of the Place, and fixes both.
+test('lists a named Place under the field and fixes Coordinates and Precision on a pick', async ({
+  page,
+}) => {
+  await openWithPlaces(page, [RIETFONTEIN]);
+  await panel(page).getByLabel('Place name').fill('Riet');
+
+  const list = page.getByRole('listbox', { name: 'Places' });
+
+  await expect(list.getByRole('option')).toHaveCount(1);
+  await list.getByRole('option').click();
+  await expect(list).toHaveCount(0);
+  await expect(panel(page).getByLabel('Place name')).toHaveValue('Rietfontein');
+
+  const coordinates = panel(page).getByLabel('Coordinates');
+
+  await expect(coordinates).toHaveValue('-30.550000, 24.350000');
+  await expect(coordinates).toBeDisabled();
+  await expect(
+    panel(page).getByLabel('Precision', { exact: true })
+  ).toBeDisabled();
+
+  // An edit of the text drops the pick, and the fields come free.
+  await panel(page).getByLabel('Place name').fill('Rietfontei');
+  await expect(coordinates).toBeEnabled();
+  await expect(
+    panel(page).getByText('Pick a place from the list')
+  ).toBeVisible();
+});
+
+// EXP-04: the first Esc closes the list and leaves the panel open.
+test('closes only the Places list on the first Esc', async ({ page }) => {
+  await openWithPlaces(page, [RIETFONTEIN]);
+  await panel(page).getByLabel('Place name').fill('Riet');
+
+  const list = page.getByRole('listbox', { name: 'Places' });
+
+  await expect(list).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(list).toHaveCount(0);
+  await expect(panel(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toHaveCount(0);
+});
+
+// EXP-04, M3.3.12 D4: the row shows the name on the Map date.
+test('lists the name of the Place on the Map date', async ({ page }) => {
+  await openWithPlaces(page, [
+    place(
+      '01900000-0000-7000-a000-0000000000c4',
+      [
+        { name: 'Port Elizabeth', to: { date1: '2021' } },
+        { from: { date1: '2021' }, name: 'Gqeberha' },
+      ],
+      [-33.96, 25.6]
+    ),
+  ]);
+  await panel(page).getByLabel('Place name').fill('Gqe');
+  await expect(
+    page.getByRole('listbox', { name: 'Places' }).getByRole('option')
+  ).toContainText('Gqeberha');
+});
+
 // NFR-05
 test('shows no button and no panel on a phone', async ({ page }) => {
   await page.setViewportSize({ height: 844, width: 392 });

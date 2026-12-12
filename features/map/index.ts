@@ -13,6 +13,7 @@ export { pinsLayer } from '@ks/features/map/layers/pins';
 export { polityLayer } from '@ks/features/map/layers/polities';
 export type {
   ClickProp,
+  PanelMap,
   Search,
   SearchMap,
   SearchMove,

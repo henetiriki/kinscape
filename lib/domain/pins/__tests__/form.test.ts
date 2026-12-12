@@ -226,6 +226,19 @@ describe('checkPinUpdate', () => {
     expect(result.ok && result.value.version).toBe(3);
   });
 
+  // M3.3.12 D9
+  it('returns the Place id and no new Place for an existing Place', () => {
+    const result = checkPinUpdate({
+      ...update,
+      place: { id: PLACE, kind: 'existing' },
+    });
+
+    expect(result.ok && result.value.placeId).toBe(PLACE);
+    expect(result.ok && result.value.place).toBeUndefined();
+    expect(result.ok && 'placeId' in result.value.pin).toBe(false);
+    expect(result.ok && result.value.version).toBe(3);
+  });
+
   it.each([
     [
       'a missing Person',

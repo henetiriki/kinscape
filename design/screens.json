@@ -99,6 +99,42 @@
       "mode": "blocking"
     },
     {
+      "name": "pin-form-place-empty",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form",
+      "state": "pin-form-place-empty",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-form-place-picked",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form",
+      "state": "pin-form-place-picked",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-form-place-fixed",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form/existing-place",
+      "state": "pin-form-place-fixed",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-edit-place",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form/edit",
+      "state": "pin-edit-place",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
       "name": "pin-form-no-people",
       "account": "researcher@example.com",
       "route": "/screens/pin-form",

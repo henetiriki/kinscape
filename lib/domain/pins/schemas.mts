@@ -54,13 +54,16 @@ const newPointSchema = z.strictObject({
   kind: z.literal('new'),
 });
 
+/** A Place that the Tree holds: the Pin takes its id. */
+const existingPlaceSchema = z.strictObject({
+  id: idField(parsePlaceId),
+  kind: z.literal('existing'),
+});
+
 /** The Place of a form Pin (PIN-02). It is a new point or an existing Place. */
 const formPlaceSchema = z.discriminatedUnion('kind', [
   newPointSchema,
-  z.strictObject({
-    id: idField(parsePlaceId),
-    kind: z.literal('existing'),
-  }),
+  existingPlaceSchema,
 ]);
 
 /** What `createPinAction` takes: `pinInputSchema` with `place` in the place of `placeId`. */
@@ -71,13 +74,14 @@ export const pinFormSchema = z.strictObject({
 
 /**
  * What `updatePinAction` takes: `pinFormSchema` with the `version` that the client read, and a
- * Place that stays or is a new point. "Stays" carries no precision: an update never changes a
- * Place that other Pins hold.
+ * Place that stays, is an existing Place or is a new point. "Stays" carries no precision: an update
+ * never changes a Place that other Pins hold.
  */
 export const pinUpdateSchema = z.strictObject({
   ...pinInputSchema.omit({ placeId: true }).shape,
   place: z.discriminatedUnion('kind', [
     newPointSchema,
+    existingPlaceSchema,
     z.strictObject({ kind: z.literal('stays') }),
   ]),
   version: z.number().int().positive(),

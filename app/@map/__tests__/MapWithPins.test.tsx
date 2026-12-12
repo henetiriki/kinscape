@@ -809,7 +809,7 @@ describe('the Pin popup', () => {
     await screen.findByRole('heading', { name: 'Example Person' });
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
 
-    expect(edit).toHaveBeenCalledExactlyOnceWith(FIRST.id);
+    expect(edit).toHaveBeenCalledExactlyOnceWith(FIRST.id, FIRST.placeId);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(
       fetchStub.mock.calls.filter(([url]) => String(url).endsWith('/edit'))

@@ -266,13 +266,7 @@ const usePersonPick = (
     setOpen(false);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (keys.onKeyDown(event) || event.key !== 'Escape' || !open) return;
-
-    // The panel that holds the field stays open: a native listener on `document` reads
-    // `defaultPrevented`, and `stopPropagation` does not stop a listener on the same node.
-    event.preventDefault();
-    event.stopPropagation();
-    setOpen(false);
+    if (!keys.onKeyDown(event)) keys.onEscape(event);
   };
   const onType = (value: string) => {
     setText(value);

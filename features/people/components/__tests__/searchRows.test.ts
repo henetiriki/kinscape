@@ -6,6 +6,7 @@ import type { FoundPlace } from '@ks/lib/domain/places/types.ts';
 
 import {
   peopleGroup,
+  placeLine,
   placesGroup,
 } from '@ks/features/people/components/searchRows';
 import { person as blank } from '@ks/lib/domain/persons/__tests__/person';
@@ -117,6 +118,23 @@ const found = (
     version: 1,
   },
   ...fields,
+});
+
+// EXP-04 (M3.3.12)
+describe('placeLine', () => {
+  const at = { latitude: -33, longitude: 18 };
+
+  it('reads the precision, " · " and the Polity', () => {
+    expect(placeLine({ ...at, precision: 'farm' }, () => 'Cape Colony')).toBe(
+      'Farm · Cape Colony'
+    );
+  });
+
+  it('reads the precision alone with no Polity', () => {
+    expect(placeLine({ ...at, precision: 'town' }, () => undefined)).toBe(
+      'Town or city'
+    );
+  });
 });
 
 describe('placesGroup', () => {

@@ -223,17 +223,31 @@ export type Padding = {
 };
 /**
  * The desktop search bar of the map, which the caller owns. `results` and `onPick` get the
- * `SearchMap`. `onPick` gives the move that the map makes, or `undefined` when the map stays.
- * `onMapDay` runs after each change of the Map date.
+ * `SearchMap`. `onPick` gives a `SearchPick`. `onMapDay` runs after each change of the Map date.
  */
 export type Search = {
     disabled: boolean;
     empty: string;
     onChange: (text: string) => void;
     onMapDay: (day: Day) => void;
-    onPick: (row: ResultRow, map: SearchMap) => SearchMove | undefined;
+    onPick: (row: ResultRow, map: SearchMap) => SearchPick;
     results: (map: SearchMap) => ResultGroup[];
     value: string;
+};
+/** The props of the field and its list: what `AccountMenu` gives the phone pill. */
+export type SearchFieldProps = SearchInput & SearchList;
+/** The list of the search bar: all of its props, or none. */
+export type SearchList = {
+    /** Starts the list open, as a card shows it. */
+    defaultOpen?: boolean;
+    empty: string;
+    onPick: (row: ResultRow) => void;
+    results: ResultGroup[];
+} | {
+    defaultOpen?: undefined;
+    empty?: undefined;
+    onPick?: undefined;
+    results?: undefined;
 };
 /**
  * What the shell tells the search about the map:
@@ -259,6 +273,14 @@ export type SearchMove = {
     onEnd?: () => void;
     position?: [number, number];
 };
+/**
+ * What a pick gives the shell: whether the pick shows a search message, and the move that the map
+ * makes. With no `move`, the map stays.
+ */
+export type SearchPick = {
+    message: boolean;
+    move?: SearchMove;
+};
 /** Whether the map zoom is at its minimum or maximum. */
 export type ZoomLimits = {
     atMax: boolean;
@@ -275,6 +297,8 @@ type MapMarker = {
     node: ReactNode;
     position: [number, number];
 };
+/** The props of the field of the search bar: those of an `input`, less the ones that the bar sets. */
+type SearchInput = Omit<ComponentProps<'input'>, 'aria-label' | 'className' | 'form' | 'id' | 'onKeyDown' | 'results' | 'size' | 'type'>;
 
 declare const boundaryFeature: z.ZodObject<{
     geometry: z.ZodObject<{
@@ -884,19 +908,6 @@ export declare const TokenField: ({ defaultValues, disabled, error, helper, labe
 }) => import("react").JSX.Element;
 export type TokenFieldProps = Parameters<typeof TokenField>[0];
 
-type InputProps = Omit<ComponentProps<'input'>, 'aria-label' | 'className' | 'id' | 'onKeyDown' | 'results' | 'size' | 'type'>;
-type Results = {
-    /** Starts the list open, as a card shows it. */
-    defaultOpen?: boolean;
-    empty: string;
-    onPick: (row: ResultRow) => void;
-    results: ResultGroup[];
-} | {
-    defaultOpen?: undefined;
-    empty?: undefined;
-    onPick?: undefined;
-    results?: undefined;
-};
 /**
  * The map's search. `bar` is the desktop form: the Wordmark, a divider and the field, which owns "/".
  * `pill` is the phone's: the icon, the bare field and an `account` slot. With `results`, the field is
@@ -907,7 +918,7 @@ export declare const SearchBar: ({ account, defaultOpen, empty, form, onPick, re
     /** The pill's trailing slot: the Avatar. */
     account?: ReactNode;
     form: "bar" | "pill";
-} & InputProps & Results) => import("react").JSX.Element;
+} & SearchFieldProps) => import("react").JSX.Element;
 export type SearchBarProps = Parameters<typeof SearchBar>[0];
 
 /**

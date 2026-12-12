@@ -352,7 +352,7 @@ jobs:
       # A build commits each row and pushes once, at its end. A build that stopped before that push
       # (a timeout, a cancel or an error) keeps its row commits: scripts/agent-stop.mts pushes them
       # and comments. The script comes from main, like the gate's, so the PR branch can't change it.
-      # It is copied with git, not `actions/checkout`: the `Prepare the workspace` action owns the
+      # Git copies it, not `actions/checkout`: the `Prepare the workspace` action owns the
       # checkout of this job. The script has no import but a type, which Node erases.
       # These two steps come before the safety net, which counts the bot's comments, so it stays
       # quiet after the stop comment. A run that is not a build, or whose Claude step did not run

@@ -8,7 +8,7 @@ import type { Gh } from '#ks/scripts/types.ts';
 // It does nothing for a run that is not a build, for a step that succeeded, and for a stop with no
 // commit past the remote head (the safety net of claude-run.yml comments then).
 // It never forces the push, and it sends only commits: work that the agent did not commit stays on
-// the runner. A failed push is commented and the exit code is 1.
+// the runner. It comments a failed push and exits 1.
 // Usage: node scripts/agent-stop.mts <PR number>, with GH_REPO, KIND (the run kind), OUTCOME (the
 // outcome of the Claude step), REF (the PR branch) and CLAUDE_STARTED (epoch seconds) set. RUN_URL,
 // if set to an https URL, ends the comment.

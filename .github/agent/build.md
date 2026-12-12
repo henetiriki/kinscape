@@ -20,8 +20,8 @@ The plan is approved and its decisions are recorded: `scripts/agent-approve.mts`
    - In the PR body and your final comment, name each reworded, closed and failed issue, and each problem.
 2. **Stale facts.** Run the [stale-facts](../../.claude/rules/topics/scope.md#stale-facts) check. On a mismatch, stop before you write code.
 3. Build the rows that are not hand-back paths ([hand-back rule](../../.claude/rules/topics/scope.md#hand-back)):
-   - Run `gh pr view <n> --json commits`. Skip each row that has a `build(<id>): <row path>` commit.
-   - Commit each built row as `build(<id>): <row path>`. Commit a component and its test in one commit. A row commit does not mark the plan table.
+   - Run `gh pr view <n> --json commits`. Skip each row whose path a `build(<id>)` commit subject lists.
+   - Commit each built row as `build(<id>): <row path>`. A component and its test share one commit ([missing-components rule](../../.claude/rules/topics/scope.md#missing-components)). List both paths in its subject: `build(<id>): <component path>, <test path>`. A row commit does not mark the plan table.
    - Run the checks that the [checks-per-run table](../../.claude/rules/topics/tests.md#checks-per-run) gives a CI build, in its order.
    - Push once, after the last checks, whether they pass or fail. Do not push between rows.
 4. If every check passes, run the [ready check](../../.claude/rules/topics/pull-requests.md#ready-check).

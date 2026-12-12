@@ -24,7 +24,7 @@ describe('run', () => {
   let errors: string[];
   let pushed: string[][];
 
-  // A fake git: `ahead` is the count that rev-list prints, `subjects` the log lines.
+  // A fake git: `ahead` is the count that rev-list prints; `push` runs on a push.
   const fakeGit = (ahead: number, push: () => void = () => undefined) => {
     git = vi.fn((args: string[]) => {
       if (args[0] === 'ls-remote') {
@@ -303,13 +303,14 @@ describe('claude-run.yml, job run', () => {
       'node .agent-main/scripts/agent-stop.mts "$THREAD"'
     );
     expect(push.env).toMatchObject({
+      GH_REPO: '${{ github.repository }}',
       GH_TOKEN: '${{ steps.bot.outputs.token }}',
       KIND: "${{ inputs.kind || inputs.plan && 'plan' || 'build' }}",
       OUTCOME: '${{ steps.claude.outcome }}',
       REF: '${{ inputs.ref }}',
+      RUN_URL:
+        '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}',
     });
-    expect(push.env?.GH_REPO).toBeDefined();
-    expect(push.env?.RUN_URL).toBeDefined();
   });
 
   it.each(['Fetch the stop script', 'Push a stopped build'])(
@@ -326,31 +327,31 @@ describe('claude-run.yml, job run', () => {
   );
 });
 
-// The run job holds only `scripts` of main, in `.agent-main`, and installs no package.
-describe('the imports of agent-stop.mts', () => {
-  it('are Node modules and types, which Node erases', () => {
-    const source = readFileSync('scripts/agent-stop.mts', 'utf8');
-    const specifiers = [
-      ...source.matchAll(/^import\s(?!type\b)[^;=]*?\bfrom\s+'([^']+)'/gm),
-    ].map(match => match[1]);
-
-    expect(specifiers).toEqual(['node:child_process']);
-  });
-});
-
 describe('build.md, step 3', () => {
   const text = readFileSync('.github/agent/build.md', 'utf8');
   const stepThree = text.slice(text.indexOf('\n3. '), text.indexOf('\n4. '));
 
-  it('skips the rows that a commit of an earlier build covers', () => {
+  it('skips the rows that a commit subject of an earlier build lists', () => {
     expect(stepThree).toContain('gh pr view <n> --json commits');
+    expect(stepThree).toContain(
+      'Skip each row whose path a `build(<id>)` commit subject lists.'
+    );
+  });
+
+  it('names each row in its commit, and both paths of a component and its test', () => {
     expect(stepThree).toContain('`build(<id>): <row path>`');
+    expect(stepThree).toContain(
+      'List both paths in its subject: `build(<id>): <component path>, <test path>`.'
+    );
+    expect(stepThree).toContain(
+      '[missing-components rule](../../.claude/rules/topics/scope.md#missing-components)'
+    );
+    expect(stepThree).not.toContain(
+      'Commit a component and its test in one commit.'
+    );
   });
 
   it('commits each row, does not push between rows, and pushes once after the checks', () => {
-    expect(stepThree).toContain(
-      'Commit a component and its test in one commit.'
-    );
     expect(stepThree).toContain('Do not push between rows.');
     expect(stepThree).toContain(
       'Push once, after the last checks, whether they pass or fail.'

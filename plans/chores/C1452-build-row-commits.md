@@ -33,8 +33,8 @@ A build commits each row and pushes once, after the last checks. A new step afte
 
 **`.github/agent/build.md`.**
 
-- New step before step 3: run `gh pr view <n> --json commits` (D1). Build only the rows of _Files that change_ that have no `build(<id>): <row path>` commit.
-- Step 3: commit each built row as `build(<id>): <row path>`. Commit a component and its test in one commit. Do not push between rows. A row commit does not mark the plan table.
+- New step before step 3: run `gh pr view <n> --json commits` (D1). Skip each row of _Files that change_ whose path a `build(<id>)` commit subject lists.
+- Step 3: commit each built row as `build(<id>): <row path>`. A component and its test share one commit, as the missing-components rule says. Its subject lists both paths: `build(<id>): <component path>, <test path>`. Do not push between rows. A row commit does not mark the plan table.
 - Replace "Push before the last checks." with one push after the last checks, whether they pass or fail, before step 4.
 
 ## Decisions
@@ -70,12 +70,13 @@ The checkout of `run` is the PR branch.
 
 ## Files that change
 
-| File                                   | New / changed | What                                                      |
-| -------------------------------------- | ------------- | --------------------------------------------------------- |
-| `scripts/agent-stop.mts`               | New           | Push a stopped build and comment                          |
-| `scripts/__tests__/agent-stop.test.ts` | New           | The four cases, the comment, the push failure, the wiring |
-| `.github/workflows/claude-run.yml`     | Changed       | Limits, the start time, the two steps, the comments       |
-| `.github/agent/build.md`               | Changed       | Read the commits (D1), row commits, one push              |
+| File                                       | New / changed | What                                                      |
+| ------------------------------------------ | ------------- | --------------------------------------------------------- |
+| `scripts/agent-stop.mts`                   | New           | Push a stopped build and comment                          |
+| `scripts/__tests__/agent-stop.test.ts`     | New           | The four cases, the comment, the push failure, the wiring |
+| `scripts/__tests__/sparse-imports.test.ts` | Changed       | Read a `git archive` copy as a sparse group               |
+| `.github/workflows/claude-run.yml`         | Changed       | Limits, the start time, the two steps, the comments       |
+| `.github/agent/build.md`                   | Changed       | Read the commits (D1), row commits, one push              |
 
 ## Order of work
 
@@ -92,6 +93,7 @@ The tech lead builds every row in one local session, as the Constraints of #1452
 - `claude-build.yml`, `claude-plan.yml` and the other callers pin `claude-run.yml` by SHA. The change acts only after `actions-pin-update.yml` moves the pins.
 - `Run Claude Code` is a composite action. Its inner `Keep Claude's output` step can miss the transcript when the outer step reaches 45 minutes. Not checked: needs a dry run.
 - A step timeout can give `steps.claude.outcome` the value `failure` or `cancelled`. The script treats each value but `success` as a stop.
+- The steps before `Run Claude Code` count toward the 50-minute job limit. They took 58 seconds in the last build. A Playwright cache miss adds up to 3.5 minutes. If they take 5 minutes or more, the job limit cancels the job first. The `always()` steps then get only the cancel grace period, `OUTCOME` is `cancelled`, and the comment leaves out the 45-minute line. The tech lead kept 50 and 45.
 - `build.md` has a budget of 390 words. The new lines add about 50.
 - **Unlikely case:** another push lands on the branch between the agent's last push and the stop step. Failure: `git rev-list` does not know the remote head, or the push is not a fast-forward. Likelihood: the `thread-<n>` concurrency group stops other agent runs; only a person can push. Fix cost: a fetch and a rebase in the script. The script comments the failure and pushes nothing.
 
@@ -115,4 +117,4 @@ The tech lead builds every row in one local session, as the Constraints of #1452
 ## Deviations
 
 - `build.md`: the read of the earlier row commits is a bullet of step 3, not a new step. A new step renumbers the final comment to step 8, and `load-agent-files.test.ts` pins it as step 7. The plan does not list that test.
-- `claude-run.yml`: `Fetch the stop script` copies `scripts` of `main` with `git fetch` and `git archive`, not `actions/checkout` (D3 A keeps `main` as the source). `setup-workspace.test.ts` allows no checkout step in the `run` job, and the plan does not list that test. A test in `agent-stop.test.ts` keeps the script free of imports but Node modules and types.
+- `claude-run.yml`: `Fetch the stop script` copies `scripts` of `main` with `git fetch` and `git archive`, not `actions/checkout` (D3 A keeps `main` as the source). `setup-workspace.test.ts` allows no checkout step in the `run` job, and the plan does not list that test. `sparse-imports.test.ts` reads that step as a sparse group, so it checks the imports of the script. The test is in _Files that change_.

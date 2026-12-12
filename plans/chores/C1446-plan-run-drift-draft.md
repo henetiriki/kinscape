@@ -103,7 +103,7 @@ The first four rows after the plan are hand-back paths. The tech lead builds the
 
 ## Deviations
 
-- `scripts/__tests__/word-count.test.ts` pins the budgets of `scope.md` (938) and `refresh.md` (616). It joins the _Files that change_ table. `plans.md` fits its budget, so it has no raise.
+- `scripts/__tests__/word-count.test.ts` pins the budgets of `scope.md` (950) and `refresh.md` (616). It joins the _Files that change_ table. `plans.md` fits its budget, so it has no raise.
 - Fix review of #1449, answered by the tech lead: `recommend` also leaves open a decision that holds `**Blocking**` in any line, and a decision that starts "If D<k> is the recommended option" when the review answers D<k> with another option.
 - Fix review of #1449, answered by the tech lead: `scripts/agent-approve.mts` stops the approval for a decision whose latest review line starts with `D<n>` and is no answer (`D2 B`). `agent-approve.mts` is no longer a comment-only row.
 - Fix review of #1449: `scope.md` stale-facts names the Bug stop first, as the #1446 Constraint says.

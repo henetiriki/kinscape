@@ -57,7 +57,7 @@ describe('budgetFor', () => {
     ['.claude/rules/topics/git.md', 280],
     ['.claude/rules/topics/plans.md', 570],
     ['.claude/rules/topics/pull-requests.md', 620],
-    ['.claude/rules/topics/scope.md', 938],
+    ['.claude/rules/topics/scope.md', 950],
     ['.claude/rules/topics/tests.md', 600],
     ['.claude/rules/topics/new.md', 300],
     ['.claude/rules/topics/writing.md', 550],

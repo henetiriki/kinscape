@@ -149,7 +149,7 @@ const bothCopies = <T,>(
   return 'error' in found ? [found.error] : found.value;
 };
 
-/** The unique issue numbers of the `Closes #n` lines of a PR body, once comments are removed. */
+/** The unique issue numbers of the `Closes #n` lines of a PR body, after `withoutComments` removes the comments. */
 export const closedNumbers = (body: string): string[] => [
   ...new Set(
     Array.from(

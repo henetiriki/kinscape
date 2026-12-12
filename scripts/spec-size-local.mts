@@ -4,9 +4,12 @@ import { execText, localGh } from '#ks/scripts/gh-fetch.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
 import { closedNumbers, counts, NUMBER } from '#ks/scripts/pr-checks.mts';
 
-// Prints the lines of a PR as the Size check counts them, the test share, and the factor (counted
-// lines ÷ the Estimate of the Spec that the PR closes), for a Spec Estimate (plans/chores/C1293,
-// plans/chores/C1447). It uses the fetch adapter, for a sandboxed local session.
+// Prints these values of a PR, for a Spec Estimate (plans/chores/C1293, plans/chores/C1447):
+// - the lines, as the Size check counts them;
+// - the test share;
+// - the factor: the counted lines ÷ the Estimate of the Spec that the PR closes, with the
+//   factor of that Estimate removed.
+// It uses the fetch adapter, for a sandboxed local session.
 // Usage: npm run spec:size:local -- <PR number>, with GH_TOKEN set.
 
 type Deps = {
@@ -16,11 +19,18 @@ type Deps = {
 
 const format = (n: number): string => n.toLocaleString('en-US');
 
-// N of the first `Estimate: about N lines` of a Spec body; N can hold commas.
+// N of the first `Estimate: about N lines` of a Spec body, divided by the `factor <f>` of the same
+// line. The result is the table sum before the factor. N can hold commas. No `factor <f>` means 1.
 const estimateOf = (body: string | undefined): number | undefined => {
-  const match = /Estimate: about ([\d,]+) lines/.exec(body ?? '');
+  const match = /Estimate: about ([\d,]+) lines(.*)/.exec(body ?? '');
 
-  return match ? Number(match[1].replaceAll(',', '')) : undefined;
+  if (!match) {
+    return undefined;
+  }
+
+  const earlier = /factor (\d+(?:\.\d+)?)/.exec(match[2]);
+
+  return Number(match[1].replaceAll(',', '')) / Number(earlier?.[1] ?? 1);
 };
 
 // The body of the one Spec that the PR closes; undefined for no `Closes #n`, two numbers or

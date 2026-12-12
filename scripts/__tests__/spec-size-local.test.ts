@@ -82,21 +82,34 @@ type Answers = { body?: null | string; issue?: string };
 const NO_CLOSES = 'No closing line.';
 const SPEC = { issueType: { name: 'Spec' } };
 
-// A fake `exec` that answers the three `gh` calls of the script by their arguments: the file
-// list, the PR (`pulls/<n>`) and the closed issue.
+// A fake `exec` that answers only the three `gh` calls of the script for PR 1285 or 1442 and for
+// issue 1415: the file list, the PR (`pulls/<n>`) and the closed issue. Any other call throws.
 const exec = (
   rows: Row[],
   { body = 'Closes #1415', issue = JSON.stringify(SPEC) }: Answers = {}
 ) =>
   vi.fn((_command: string, args: string[]) => {
     // `args[0]` is the path of gh-fetch.mts.
-    if (args[1] === 'issue') {
+    const call = args.slice(1).join(' ');
+
+    for (const pr of ['1285', '1442']) {
+      if (
+        call ===
+        `api --paginate repos/{owner}/{repo}/pulls/${pr}/files --jq .[] | @json`
+      ) {
+        return lines(rows);
+      }
+
+      if (call === `api repos/{owner}/{repo}/pulls/${pr}`) {
+        return JSON.stringify({ body });
+      }
+    }
+
+    if (call === 'issue view 1415 --json body,issueType') {
       return issue;
     }
 
-    return args.some(arg => arg.endsWith('/files'))
-      ? lines(rows)
-      : JSON.stringify({ body });
+    throw new Error(`unexpected gh call: ${call}`);
   });
 
 const spec = (body: string): string => JSON.stringify({ body, ...SPEC });
@@ -161,6 +174,19 @@ describe('spec-size-local', () => {
 
     expect(log).toHaveBeenCalledWith(
       '1,000 counted lines, 0 test lines, test share 0%, factor 0.50'
+    );
+  });
+
+  it('removes the factor of the Estimate line before it divides', () => {
+    const rows: Row[] = [['lib/a.mts', 1000, 0]];
+    const answers = {
+      issue: spec('Estimate: about 500 lines, measured on X (#1), factor 2.50'),
+    };
+
+    run(['1285'], token, { exec: exec(rows, answers), git });
+
+    expect(log).toHaveBeenCalledWith(
+      '1,000 counted lines, 0 test lines, test share 0%, factor 5.00'
     );
   });
 

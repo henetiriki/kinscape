@@ -32,7 +32,7 @@ export type PinPlace = {
 export type PinPopupState = 'failed' | 'loaded' | 'loading';
 
 /** The name of the Polity at a point, or `undefined` while the data loads, after a failed load or with no Polity. */
-export type PolityName = (point: ClickPoint) => string | undefined;
+export type PolityAt = (point: ClickPoint) => string | undefined;
 
 export type PopupPin = {
   date: string;

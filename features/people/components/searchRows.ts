@@ -1,7 +1,4 @@
-import type {
-  PolityName,
-  ResultGroup,
-} from '@ks/app/components/overlays/types';
+import type { PolityAt, ResultGroup } from '@ks/app/components/overlays/types';
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
 import type { FoundPlace } from '@ks/lib/domain/places/types.ts';
 
@@ -19,7 +16,7 @@ const MAX_ROWS = 5;
  */
 export const placesGroup = (
   found: readonly FoundPlace[],
-  polity: PolityName
+  polity: PolityAt
 ): ResultGroup => {
   const rest = found.length - MAX_ROWS;
 

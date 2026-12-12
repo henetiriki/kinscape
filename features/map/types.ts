@@ -6,7 +6,7 @@ import type {
 import type { ReactNode } from 'react';
 
 import type {
-  PolityName,
+  PolityAt,
   ResultGroup,
   ResultRow,
 } from '@ks/app/components/overlays/types';
@@ -135,7 +135,7 @@ export type Search = {
 export type SearchMap = {
   lastDay: Day;
   mapDay: Day;
-  polity: PolityName;
+  polity: PolityAt;
   setMapDay: (day: Day) => void;
 };
 

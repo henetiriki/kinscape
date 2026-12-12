@@ -1203,11 +1203,28 @@ describe('the plan run', () => {
     const post = at(
       'Post all drift in the one comment of refresh step 5, after the draft'
     );
-    const push = at('Push nothing, and open no plan PR');
-
-    expect([draft, past, gaps, post, push]).toEqual(
-      [draft, past, gaps, post, push].sort((a, b) => a - b)
+    const next = at(
+      'If no drift item is Blocking, and each item has a recommended option, continue the plan run'
     );
+    const push = at('push nothing and open no plan PR');
+
+    expect([draft, past, gaps, post, next, push]).toEqual(
+      [draft, past, gaps, post, next, push].sort((a, b) => a - b)
+    );
+    expect(section).toContain(
+      'If a drift item is Blocking or has no recommended option, push nothing'
+    );
+    expect(section).toContain(
+      "Write each drift item in the plan's `## Decisions` as an open decision, with its D number."
+    );
+    expect(section).toContain('Open the draft plan PR.');
+    expect(section).toContain(
+      "Number the plan's own decisions after the highest drift item."
+    );
+    expect(section).toContain(
+      'Its `Open decisions:` line names each drift item. Write no closing line.'
+    );
+    expect(section).toContain('A run that continues changes no status label.');
     expect(section).toContain(
       'start it with "If D<k> is the recommended option"'
     );
@@ -1220,14 +1237,15 @@ describe('the plan run', () => {
     expect(section).not.toContain('Delete the local branch');
   });
 
-  it('ends the plan-run comment with the closing line, after the Spec-check lines', () => {
+  it('ends the comment of a plan run that stops with the closing line, after the Spec-check lines', () => {
     const section = agent('refresh.md').split('## Plan run')[1];
-    const closing = section.indexOf(
-      'End the comment with the line `Drafted the whole plan, with the recommended option of D<k> to D<m>. The run pushed nothing.`'
+    const stop = section.indexOf(
+      'If a drift item is Blocking or has no recommended option, push nothing and open no plan PR. End the comment with the line `Drafted the whole plan, with the recommended option of D<k> to D<m>. The run pushed nothing.`'
     );
 
-    expect(closing).toBeGreaterThan(-1);
-    expect(section.slice(closing)).toContain('after the Spec-check lines');
+    expect(stop).toBeGreaterThan(-1);
+    expect(section.slice(stop)).toContain('after the Spec-check lines');
+    expect(section.slice(0, stop)).not.toContain('The run pushed nothing.');
   });
 
   it('has stale-facts send a plan run with drift to refresh.md, and keep the stop', () => {
@@ -1237,7 +1255,55 @@ describe('the plan run', () => {
     );
 
     expect(scope).toContain(
-      'If a check fails, do these steps:\n\n- Stop.\n- If the refresh finds drift on a plan run, follow [`refresh.md` › _Plan run_](../../../.github/agent/refresh.md#plan-run).'
+      'If a check fails, do these steps:\n\n- Stop, unless the refresh finds drift on a plan run. Then follow [`refresh.md` › _Plan run_](../../../.github/agent/refresh.md#plan-run). A plan run with drift that does not stop changes no status label.'
+    );
+  });
+
+  it('has the too-big rule stop only for the word budget, and give a size decision for the line cap', () => {
+    const scope = readFileSync(
+      join(root, '.claude/rules/topics/scope.md'),
+      'utf8'
+    );
+    const rule = scope.split('<a id="too-big"></a>')[1].split('<a id=')[0];
+
+    expect(rule).toContain(
+      'A plan that passes its word budget is too big. Do these steps:\n\n- Stop.\n- Commit what works.\n- Ask the tech lead to split the Spec.'
+    );
+    expect(rule).toContain(
+      'A diff that will pass the line cap of `scripts/pr-checks.mts` is not a stop:'
+    );
+    expect(rule).toContain(
+      'A plan run writes a size decision. Its options are "accept the size" and "split the Spec". It recommends "accept the size", drafts the whole plan and opens the plan PR.'
+    );
+    expect(rule).toContain(
+      'No build stops for the line cap. If the approved plan accepts the size, the build writes nothing more about it.'
+    );
+    expect(rule).toContain(
+      'If the plan has no accepted size, and the diff passes the line cap, the build writes a "Big:" line that gives the size. The PR stays a draft.'
+    );
+    expect(scope).toContain(
+      'A Chore gets no plan PR if it needs a secret. Comment'
+    );
+    expect(scope).not.toContain('needs a secret or is too big');
+  });
+
+  it('has the plan prompt block a Chore plan PR for a secret only', () => {
+    const plan = read('claude-plan.yml');
+
+    expect(plan).toContain(
+      'If a Chore needs a secret, open no plan PR (.claude/rules/topics/scope.md, hand-back rule).'
+    );
+    expect(plan).not.toContain('or is too big');
+  });
+
+  it('has the Plan PR rule say that the approving review records the recommended options', () => {
+    const plans = readFileSync(
+      join(root, '.claude/rules/topics/plans.md'),
+      'utf8'
+    );
+
+    expect(plans).toContain(
+      'The approving review answers each open decision that it does not answer with its recommended option. A **Blocking** decision, or one with no `Recommended:` letter, stays open, and the approval stops.'
     );
   });
 

@@ -34,19 +34,21 @@ The drift decisions D1 to D5 on #1446 hold the other options.
 
 ## Files that change
 
-| File                                         | New / changed | What                                                                                                                                                                                                                                    |
-| -------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plans/chores/C1446-plan-run-drift-draft.md` | New           | This plan                                                                                                                                                                                                                               |
-| `.github/agent/refresh.md`                   | Changed       | _Plan run_: new step 5 (continue, or stop). The closing line is for a run that stops. The plan numbers its own decisions after the highest drift item                                                                                   |
+| File                                         | New / changed | What                                                                                                                                                                                                                                        |
+| -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plans/chores/C1446-plan-run-drift-draft.md` | New           | This plan                                                                                                                                                                                                                                   |
+| `.github/agent/refresh.md`                   | Changed       | _Plan run_: new step 5 (continue, or stop). The closing line is for a run that stops. The plan numbers its own decisions after the highest drift item                                                                                       |
 | `.claude/rules/topics/scope.md`              | Changed       | stale-facts: a plan run with drift that continues does not stop and changes no status label. too-big: the word budget stops; the line cap gives a size decision and a "Big:" line, and stops no build. Only a secret blocks a Chore plan PR |
-| `.claude/rules/topics/plans.md`              | Changed       | Plan PR: the approving review records the recommended option of each open decision that it does not answer                                                                                                                              |
-| `.github/workflows/claude-plan.yml`          | Changed       | The prompt line about a Chore names only a secret                                                                                                                                                                                       |
-| `scripts/approve-plan.mts`                   | Changed       | `approve` records the recommended answers (D1)                                                                                                                                                                                          |
-| `scripts/agent-approve.mts`                  | Changed       | Header comment only: the approval commit holds the recommended answers                                                                                                                                                                  |
-| `scripts/word-count.mts`                     | Changed       | Raise the budget of each changed file by no more than the words that the change adds                                                                                                                                                    |
-| `scripts/__tests__/approve-plan.test.ts`     | Changed       | Change the inputs of each test that relies on an open decision with a `Recommended:` line. Add cases for the new answers                                                                                                                |
-| `scripts/__tests__/agent-approve.test.ts`    | Changed       | Add a case: the approval commit holds the recommended answers. Change the inputs of each test that relies on such an open decision                                                                                                      |
-| `scripts/__tests__/load-agent-files.test.ts` | Changed       | Change the tests of the old _Plan run_ step 5, the closing line and the stale-facts stop. Add tests for the size decision, the "Big:" line, the `claude-plan.yml` line and the `plans.md` sentence                                       |
+| `.claude/rules/topics/plans.md`              | Changed       | Plan PR: the approving review records the recommended option of each open decision that it does not answer                                                                                                                                  |
+| `.github/workflows/claude-plan.yml`          | Changed       | The prompt line about a Chore names only a secret                                                                                                                                                                                           |
+| `scripts/approve-plan.mts`                   | Changed       | `approve` records the recommended answers (D1)                                                                                                                                                                                              |
+| `scripts/agent-approve.mts`                  | Changed       | Header comment only: the approval commit holds the recommended answers                                                                                                                                                                      |
+| `scripts/word-count.mts`                     | Changed       | Raise the budget of each changed file by no more than the words that the change adds                                                                                                                                                        |
+| `scripts/__tests__/approve-plan.test.ts`     | Changed       | Change the inputs of each test that relies on an open decision with a `Recommended:` line. Add cases for the new answers                                                                                                                    |
+| `scripts/__tests__/agent-approve.test.ts`    | Changed       | Add a case: the approval commit holds the recommended answers. Change the inputs of each test that relies on such an open decision                                                                                                          |
+| `scripts/__tests__/load-agent-files.test.ts` | Changed       | Change the tests of the old _Plan run_ step 5, the closing line and the stale-facts stop. Add tests for the size decision, the "Big:" line, the `claude-plan.yml` line and the `plans.md` sentence                                          |
+
+| `scripts/__tests__/word-count.test.ts` | Changed | Change the pinned budgets of `scope.md` and `refresh.md` to the new values |
 
 The first four rows after the plan are hand-back paths. The tech lead builds them in this session (D4).
 
@@ -71,17 +73,17 @@ The first four rows after the plan are hand-back paths. The tech lead builds the
 
 ## Proof
 
-| Acceptance check                                                                               | Proven by                                                                  |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| A plan run with drift, no Blocking item and a recommended option for each continues            | `load-agent-files.test.ts`: `refresh.md` _Plan run_                        |
-| The comment has the `Open decisions:` line, and no "The run pushed nothing" line               | `load-agent-files.test.ts`: `refresh.md`, `claude-plan.yml`                |
-| The plan numbers its own decisions after the highest drift item (D2)                           | `load-agent-files.test.ts`: `refresh.md`                                   |
-| A Blocking item, or an item with no recommended option, stops the run                          | `load-agent-files.test.ts`: `refresh.md`                                   |
-| A plan run over `CAP` writes a size decision and opens the plan PR; a Chore over `CAP` too     | `load-agent-files.test.ts`: `scope.md`, `claude-plan.yml`                  |
-| No build stops for `CAP`; with no accepted size it writes a "Big:" line (D5)                   | `load-agent-files.test.ts`: `scope.md`                                     |
-| `approve` records `(@<login>, recommended)`, and `for the PO` for a PO decision (D1)           | `approve-plan.test.ts`                                                     |
-| A Blocking decision, or one with no letter, stays open: "No answer yet for …"                  | `approve-plan.test.ts`, `agent-approve.test.ts`                            |
-| `npm test` passes with 100% coverage, `npm run words` passes, and each other check passes      | The checks of the build                                                    |
+| Acceptance check                                                                           | Proven by                                                   |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| A plan run with drift, no Blocking item and a recommended option for each continues        | `load-agent-files.test.ts`: `refresh.md` _Plan run_         |
+| The comment has the `Open decisions:` line, and no "The run pushed nothing" line           | `load-agent-files.test.ts`: `refresh.md`, `claude-plan.yml` |
+| The plan numbers its own decisions after the highest drift item (D2)                       | `load-agent-files.test.ts`: `refresh.md`                    |
+| A Blocking item, or an item with no recommended option, stops the run                      | `load-agent-files.test.ts`: `refresh.md`                    |
+| A plan run over `CAP` writes a size decision and opens the plan PR; a Chore over `CAP` too | `load-agent-files.test.ts`: `scope.md`, `claude-plan.yml`   |
+| No build stops for `CAP`; with no accepted size it writes a "Big:" line (D5)               | `load-agent-files.test.ts`: `scope.md`                      |
+| `approve` records `(@<login>, recommended)`, and `for the PO` for a PO decision (D1)       | `approve-plan.test.ts`                                      |
+| A Blocking decision, or one with no letter, stays open: "No answer yet for …"              | `approve-plan.test.ts`, `agent-approve.test.ts`             |
+| `npm test` passes with 100% coverage, `npm run words` passes, and each other check passes  | The checks of the build                                     |
 
 ## Out of scope
 
@@ -91,3 +93,5 @@ The first four rows after the plan are hand-back paths. The tech lead builds the
 - The `size: accepted` label. A collaborator adds it.
 
 ## Deviations
+
+- `scripts/__tests__/word-count.test.ts` pins the budgets of `scope.md` (924) and `refresh.md` (616). It joins the _Files that change_ table. `plans.md` fits its budget, so it has no raise.

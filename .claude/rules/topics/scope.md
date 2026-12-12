@@ -17,8 +17,7 @@ Check only what the issue cites as existing: a file that the build makes is no m
 
 If a check fails, do these steps:
 
-- Stop.
-- If the refresh finds drift on a plan run, follow [`refresh.md` › _Plan run_](../../../.github/agent/refresh.md#plan-run).
+- Stop, unless the refresh finds drift on a plan run. Then follow [`refresh.md` › _Plan run_](../../../.github/agent/refresh.md#plan-run). A plan run with drift that does not stop changes no status label.
 - Do not edit the issue, except as the refresh does.
 - In `build-local`, report each mismatch only in the session. Comment nothing. Change no label.
 - In an unblock run, comment each mismatch. Change no label.
@@ -46,7 +45,7 @@ In CI, if the plan's _Files that change_ table names a hand-back path, build the
 
 If a build needs a hand-back path that the table does not name, write a "Big:" line. In CI, also add its row to the table. In a local session, build it.
 
-A Chore gets no plan PR if it needs a secret or is too big ([too-big rule](#too-big)). Comment the reason on the issue. The tech lead plans that Chore.
+A Chore gets no plan PR if it needs a secret. Comment the reason on the issue. The tech lead plans that Chore.
 
 <a id="design-system"></a>**Design system.** If a plan changes a [design system input](../../../design/CANVAS.md#changing-the-design-system), only the tech lead or a local session that the tech lead starts runs steps 3 to 5, and step 7 if a board changed.
 
@@ -70,11 +69,17 @@ Build no stand-in. A style that you copy from another component is a stand-in.
 
 If a Spec builds a shared component, add it to `CONTROLS`. Run steps 2 to 7 of [Changing the design system](../../../design/CANVAS.md#changing-the-design-system) on the same branch ([`COMPONENTS.md`](../../../design/COMPONENTS.md)).
 
-<a id="too-big"></a>**Too big.** A plan is too big if it passes its word budget, or if its diff will pass the line cap of `scripts/pr-checks.mts`. If so, do these steps:
+<a id="too-big"></a>**Too big.** A plan that passes its word budget is too big. Do these steps:
 
 - Stop.
 - Commit what works.
 - Ask the tech lead to split the Spec.
+
+A diff that will pass the line cap of `scripts/pr-checks.mts` is not a stop:
+
+- A plan run writes a size decision. Its options are "accept the size" and "split the Spec". It recommends "accept the size", drafts the whole plan and opens the plan PR.
+- No build stops for the line cap. If the approved plan accepts the size, the build writes nothing more about it.
+- If the plan has no accepted size, and the diff passes the line cap, the build writes a "Big:" line that gives the size. The PR stays a draft.
 
 <a id="unlikely-cases"></a>**Unlikely cases.** A case is unlikely if no shown input, user path or past incident reaches it. For an unlikely case (a race, a security edge case or an extra guard), write no code. Write its three parts:
 

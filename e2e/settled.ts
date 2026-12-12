@@ -1,11 +1,13 @@
 import type { Page } from '@playwright/test';
 
 /**
- * Waits until the page has hydrated, no query is in flight, the fonts are ready and the map, if
- * the page has one, has loaded. A load-state wait returns before hydration, so a test that needs a
- * ready page calls this, or waits for a named response. Two animation frames come first: the
- * queries that a click or a hydration started, and the font loads of the last layout, then begin
- * before the helper reads the marker and the fonts.
+ * Waits until the page has hydrated, no query is in flight, React has revealed each streamed
+ * Suspense boundary, the fonts are ready and the map, if the page has one, has loaded. A load-state
+ * wait returns before hydration, so a test that needs a ready page calls this, or waits for a named
+ * response. Two animation frames come first, so a query that a click started has begun before the
+ * helper reads the marker. React reveals streamed content some time after the shell, while the
+ * marker already shows. Until then the DOM holds a `template` with the id "B:<n>" and a hidden
+ * element with the id "S:<n>".
  */
 export const settled = async (page: Page) => {
   await page.evaluate(
@@ -15,6 +17,9 @@ export const settled = async (page: Page) => {
       })
   );
   await page.locator('[data-e2e-settled]').waitFor({ state: 'attached' });
+  await page.waitForFunction(
+    () => !document.querySelector('template[id^="B:"], [hidden][id^="S:"]')
+  );
   await page.evaluate(async () => {
     await document.fonts.ready;
 

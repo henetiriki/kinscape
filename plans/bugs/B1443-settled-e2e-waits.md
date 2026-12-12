@@ -25,6 +25,7 @@ A local session builds this Bug (D1). The Bug has three parts.
 
 0. Await two animation frames (see **Deviations**).
 1. Wait until `[data-e2e-settled]` is attached.
+   1a. Wait until the DOM has no `template[id^="B:"]` and no `[hidden][id^="S:"]`: React has revealed each streamed Suspense boundary (see **Deviations**).
 2. Await `document.fonts.ready`.
 3. If `window.kinscapeMap` exists, poll `loaded()` each 100 ms. This loop moves from `openScreen` (`e2e/design-open.ts`).
 
@@ -61,6 +62,7 @@ Acceptance check 1 says that the Pin shows after the load ends, with no reload. 
 | `app/QueryProvider.tsx`                                  | changed       | Renders `QuerySettled` after `{children}`                                                                                                                          |
 | `app/__tests__/QuerySettled.test.tsx`                    | new           | No marker without `NEXT_PUBLIC_E2E=1`; no marker while a query is in flight; the marker when the last query ends (`vi.stubEnv`, as `MapView.test.tsx` does)        |
 | `e2e/settled.ts`                                         | new           | `settled(page)`                                                                                                                                                    |
+| `e2e/settled.spec.ts`                                    | new           | `settled` waits while a streamed Suspense boundary is pending                                                                                                      |
 | `e2e/design-open.ts`                                     | changed       | `openScreen` calls `settled`                                                                                                                                       |
 | `e2e/design.spec.ts`                                     | changed       | `settled` in place of `networkidle`                                                                                                                                |
 | `e2e/fixture-people.spec.ts`                             | changed       | `settled` in place of `networkidle`                                                                                                                                |
@@ -91,7 +93,7 @@ Acceptance check 1 says that the Pin shows after the load ends, with no reload. 
 
 ## Risks
 
-- **A Suspense boundary that hydrates late.** `app/people/(list)/loading.tsx` streams its segment. A component in a later boundary can start its query after the marker shows. The marker then shows too early on that route. `fixture-people.spec.ts` and `sideways.ts` read widths on `/people` routes after `settled`; a late query changes no width that they read. If a test fails on this, the build makes the marker also wait for `document.readyState === 'complete'`.
+- **A Suspense boundary that hydrates late.** `app/people/(list)/loading.tsx` streams its segment. A component in a later boundary can start its query after the marker shows. The marker then shows too early on that route. `fixture-people.spec.ts` and `sideways.ts` read widths on `/people` routes after `settled`; a late query changes no width that they read. If a test fails on this, the build makes the helper wait for the Suspense placeholders (step 1a).
 - **A held request and the helper.** The check 1 test holds `/data/pins`, so it cannot call `emptyPoint` before the release: `settled` would wait for the held load. The test picks its point with `johannesburg`, which reads no Pin, at a year of its own.
 - **A client move.** The marker of the last page stays through a client-side move until a new query starts. Each `settled` call follows a `page.goto` or `page.reload`, or a helper of check 5 that reads drawn Pins.
 
@@ -127,5 +129,6 @@ Acceptance check 1 says that the Pin shows after the load ends, with no reload. 
 - `eslint.config.mjs` also lists `QuerySettled.test.tsx` in the raw-markup block: the hidden marker has no Testing Library query.
 - Check 8: the `pins.spec.ts:444` failure is not the load race. Each request of the page ended 3.1 s after the navigation, and the pointer left the fan 4.3 s after it. The fan stayed open for 10 s. A test that leaves at once after the fan opens passed 24 of 24, at CPU 1×, 6× and 12×. The cause is not confirmed.
 - Big: the tech lead chose to fix `pins.spec.ts:444` here, not in a new Bug. `PlaceMarker` also folds the fan on a mouse move outside the Place. This guards a lost `pointerleave`, the likely cause: the fan replaces the count button as it opens. No test shows that cause.
-- `settled` first awaits two animation frames. The CI `design` job failed on `people-list-phone`, and a review thread found that a click can leave the old marker in place. The queries and the font loads of the last render then start before the helper reads the marker and the fonts. This also covers the `fixture-pin-form.spec.ts:51` call, which follows a click.
+- `settled` first awaits two animation frames. A review thread found that a click can leave the old marker in place. A query that the click started then begins before the helper reads the marker. This covers the `fixture-pin-form.spec.ts:51` call.
+- `settled` also waits for the Suspense placeholders (step 1a), not for `document.readyState`. The CI `design` job failed on `people-list-phone`: the screenshot showed the `loading.tsx` fallback. React reveals the streamed list some time after the shell, and the marker showed first. The `load` event had already fired, so `readyState` would not wait. The font loads were done at the screenshot. The failure did not occur locally, with the old or the new helper. `e2e/settled.spec.ts` proves the wait on a synthetic page.
 - Check 6: the 12× CPU throttle on `fixture-pin-form.spec.ts:36`, 5 runs each. `main` failed 5 of 5 (`Received length: 0`). The branch passed 5 of 5.

@@ -53,17 +53,19 @@ export const createPinAction = treeAction(
   async (
     tree,
     raw
-  ): Promise<Result<SavedPin, 'invalid' | 'not-found' | PinFieldErrors>> => {
+  ): Promise<
+    Result<SavedPin, 'conflict' | 'invalid' | 'not-found' | PinFieldErrors>
+  > => {
     const checked = checkPin(raw);
 
     if (!checked.ok) {
       return checked;
     }
 
-    const { pin, place } = checked.value;
+    const { name, pin, place } = checked.value;
     const saved = await (place === undefined
-      ? tree.pins.create(pin)
-      : tree.pins.createAt(pin, place));
+      ? tree.pins.create(pin, name)
+      : tree.pins.createAt(pin, place, name));
 
     return saved.ok ? mapPinOf(tree, saved.value) : saved;
   }
@@ -90,7 +92,7 @@ export const updatePinAction = treeAction(
       return checked;
     }
 
-    const { pin, place, placeId, version } = checked.value;
+    const { name, pin, place, placeId, version } = checked.value;
     let saved: Result<
       Pin,
       'conflict' | 'invalid' | 'not-found' | PinFieldErrors
@@ -100,11 +102,13 @@ export const updatePinAction = treeAction(
       saved = await tree.pins.updateAt(
         { ...pin, placeId: place.id },
         place,
-        version
+        version,
+        name
       );
     } else if (placeId !== undefined) {
-      saved = await tree.pins.update({ ...pin, placeId }, version);
+      saved = await tree.pins.update({ ...pin, placeId }, version, name);
     } else {
+      // "Stays" names the Place that the stored Pin holds.
       const current = await tree.pins.get(pin.id);
 
       saved =
@@ -112,7 +116,8 @@ export const updatePinAction = treeAction(
           ? err('not-found')
           : await tree.pins.update(
               { ...pin, placeId: current.placeId },
-              version
+              version,
+              name
             );
     }
 

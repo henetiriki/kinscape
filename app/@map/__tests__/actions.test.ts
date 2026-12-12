@@ -748,3 +748,136 @@ describe('updatePinAction', () => {
     expect((await a.pins.get(PIN as PinId))?.version).toBe(1);
   });
 });
+
+const RIETFONTEIN = { name: 'Rietfontein' };
+
+// EXP-04, PIN-01: M3.3.13
+describe('the name of a Place', () => {
+  it('names a new Place with the name of the form', async () => {
+    const { a } = await setup();
+    const saved = await createPinAction({
+      ...valid,
+      place: { ...point, name: ' Rietfontein ' },
+    });
+
+    expect(saved.ok).toBe(true);
+    expect(await a.places.listNames()).toEqual([
+      { names: [RIETFONTEIN], placeId: NEW_PLACE, version: 1 },
+    ]);
+  });
+
+  it('gives a new Place no name for no name', async () => {
+    const { a } = await setup();
+
+    await createPinAction(valid);
+
+    expect(await a.places.listNames()).toEqual([]);
+  });
+
+  it('names an existing Place with no names, and gives conflict for a named one', async () => {
+    const { a } = await setup();
+    const existing = { id: PLACE, kind: 'existing', name: 'Rietfontein' };
+
+    expect((await createPinAction({ ...valid, place: existing })).ok).toBe(
+      true
+    );
+    expect(await a.places.listNames()).toEqual([
+      { names: [RIETFONTEIN], placeId: PLACE, version: 2 },
+    ]);
+    expect(
+      await createPinAction({
+        ...valid,
+        id: PIN_2,
+        place: { ...existing, name: 'Other' },
+      })
+    ).toEqual({ error: 'conflict', ok: false });
+    expect(await a.pins.get(PIN_2 as PinId)).toBeUndefined();
+  });
+
+  it('gives a field error for a name of 201 characters, and saves nothing', async () => {
+    const { a } = await setup();
+
+    expect(
+      await createPinAction({
+        ...valid,
+        place: { ...point, name: 'x'.repeat(201) },
+      })
+    ).toEqual({ error: { fields: { name: 'too-long' } }, ok: false });
+    expect(await a.pins.list()).toEqual([]);
+    expect(await a.places.get(NEW_PLACE as PlaceId)).toBeUndefined();
+  });
+
+  it('names the Place that the stored Pin holds when the point stays', async () => {
+    const { a } = await setup();
+
+    await savePin(a);
+
+    const saved = await updatePinAction({
+      ...fields,
+      place: { kind: 'stays', name: 'Rietfontein' },
+      version: 1,
+    });
+
+    expect(saved.ok).toBe(true);
+    expect(await a.places.listNames()).toEqual([
+      { names: [RIETFONTEIN], placeId: PLACE, version: 2 },
+    ]);
+  });
+
+  it('names a Place that the Pin moves to, new or existing', async () => {
+    const { a } = await setup();
+
+    await savePin(a);
+    await updatePinAction({
+      ...fields,
+      place: { ...point, name: 'Rietfontein' },
+      version: 1,
+    });
+    await a.places.create(
+      placeInputSchema.parse({ id: PLACE_B, latitude: -1, longitude: 2 })
+    );
+    await updatePinAction({
+      ...fields,
+      place: { id: PLACE_B, kind: 'existing', name: 'Welgemoed' },
+      version: 2,
+    });
+
+    expect(await a.places.listNames()).toEqual([
+      { names: [{ name: 'Welgemoed' }], placeId: PLACE_B, version: 2 },
+      { names: [RIETFONTEIN], placeId: NEW_PLACE, version: 1 },
+    ]);
+  });
+
+  it('gives conflict for a "stays" name on a named Place', async () => {
+    const { a } = await setup();
+
+    await savePin(a);
+    await updatePinAction({
+      ...fields,
+      place: { kind: 'stays', name: 'Rietfontein' },
+      version: 1,
+    });
+
+    expect(
+      await updatePinAction({
+        ...fields,
+        place: { kind: 'stays', name: 'Other' },
+        version: 2,
+      })
+    ).toEqual({ error: 'conflict', ok: false });
+    expect((await a.pins.get(PIN as PinId))?.version).toBe(2);
+  });
+
+  it('gives not-found for a name on a Pin that is not saved', async () => {
+    const { a } = await setup();
+
+    expect(
+      await updatePinAction({
+        ...fields,
+        place: { kind: 'stays', name: 'Rietfontein' },
+        version: 1,
+      })
+    ).toEqual({ error: 'not-found', ok: false });
+    expect(await a.places.listNames()).toEqual([]);
+  });
+});

@@ -12,6 +12,8 @@ import { PLAN } from '#ks/scripts/plan-path.mts';
 // from the approvers' reviews and PR comments
 // (`D1: B`, `D1=B`, `D2: other, <text>`; the later of two answers wins), writes them and
 // `Status: approved` into the plan, and commits `plan(<id>): approved by @<approver>` to the PR branch.
+// A decision that no answer covers takes its `Recommended:` option, marked `recommended`, unless it is
+// Blocking or has no letter (`approve` in approve-plan.mts).
 //   open decision: comment which, commit nothing, `go=false`
 //   plan already approved: change nothing, `go=true`
 // A `hand-back` PR (.claude/rules/topics/scope.md#hand-back) whose plan table has a row that is not a hand-back
@@ -84,6 +86,9 @@ const AGENT = 'status: ready-for-agent';
 const DEV = 'status: ready-for-dev';
 const BLOCKED = 'status: blocked';
 const ANSWER = /^[\s>*-]*D(\d+)\s*[:=]\s*(?:([a-z])\b|other\b[\s,:]*(\S.*))/i;
+const START = /^[\s>*-]*D(\d+)\b/i;
+const AGAIN =
+  'Answer again in a new comment: the latest answer to a decision counts.';
 
 const json = <T,>(gh: Gh, args: string[], input?: string): T =>
   JSON.parse(gh(args, input));
@@ -101,9 +106,14 @@ export const counts = (
     approvers.toLowerCase().split(',').includes(author.login.toLowerCase()));
 
 // The answers in the approvers' text, oldest first so a later one replaces an earlier one, as the
-// arguments `approve` takes: `D1=B`, `D2=other: <text>`.
-const answersFrom = (pr: Pr, approvers: string): string[] => {
-  const answers = new Map<string, string>();
+// arguments `approve` takes: `D1=B`, `D2=other: <text>`. A line that starts with `D<n>` and is no
+// answer (`D2 B`) is `unreadable` until a later line answers D<n>: the decision must not take its
+// recommended option then.
+const answersFrom = (
+  pr: Pr,
+  approvers: string
+): { answers: string[]; unreadable: string[] } => {
+  const answers = new Map<string, string | undefined>();
 
   [
     ...pr.reviews.map(({ submittedAt, ...item }) => ({
@@ -120,16 +130,22 @@ const answersFrom = (pr: Pr, approvers: string): string[] => {
     .flatMap(({ body }) => body.split(/\r?\n/))
     .forEach(line => {
       const [, id, letter, other] = ANSWER.exec(line) ?? [];
+      const [, started] = START.exec(line) ?? [];
 
       if (id) {
         answers.set(
           `D${id}`,
           letter ? `D${id}=${letter}` : `D${id}=other: ${other.trim()}`
         );
+      } else if (started) {
+        answers.set(`D${started}`, undefined);
       }
     });
 
-  return [...answers.values()];
+  return {
+    answers: [...answers.values()].filter(answer => answer !== undefined),
+    unreadable: [...answers].filter(([, answer]) => !answer).map(([id]) => id),
+  };
 };
 
 const post = ({ footer, gh, raw }: Context, ...lines: string[]): void => {
@@ -327,9 +343,21 @@ const recordApproval = (context: Context, plan: Plan): number => {
   const decisions = new Set(
     [...text.matchAll(/^\*\*(D\d+) · /gm)].map(([, id]) => id)
   );
-  const answers = answersFrom(pr, context.approvers).filter(answer =>
+  const read = answersFrom(pr, context.approvers);
+  const unreadable = read.unreadable.filter(id => decisions.has(id));
+  const answers = read.answers.filter(answer =>
     decisions.has(answer.split('=')[0])
   );
+
+  if (unreadable.length > 0) {
+    return stop(
+      context,
+      `- The answer to ${list(unreadable)} is not \`D<n>: <letter>\` or \`D<n>: other, <text>\`.`,
+      '',
+      AGAIN
+    );
+  }
+
   const result = approve(text, approver, answers, file);
 
   if (result.errors.length > 0) {
@@ -337,7 +365,7 @@ const recordApproval = (context: Context, plan: Plan): number => {
       context,
       ...result.errors.map(error => `- ${error}`),
       '',
-      'Answer again in a new comment: the latest answer to a decision counts.'
+      AGAIN
     );
   }
 

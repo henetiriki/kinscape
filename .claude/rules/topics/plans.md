@@ -52,7 +52,7 @@ Plan in **plan mode**.
 - Open a draft PR with the plan PR title from the table.
 - Stop.
 
-Only the tech lead's approving review approves the plan. [`agent-approve.mts`](../../../scripts/agent-approve.mts) commits the approval as `plan(<id>): approved by @<tech-lead>`. A `@claude` comment on a draft plan PR is feedback. Put each revision and plan answer in the plan file only. The build rewords the issues ([reword step](../../../.github/agent/build.md#reword)).
+Only the tech lead's approving review approves the plan. [`agent-approve.mts`](../../../scripts/agent-approve.mts) commits the approval as `plan(<id>): approved by @<tech-lead>`. The approving review answers each open decision that it does not answer with its recommended option. A **Blocking** decision, or one with no `Recommended:` letter, stays open, and the approval stops. A `@claude` comment on a draft plan PR is feedback. Put each revision and plan answer in the plan file only. The build rewords the issues ([reword step](../../../.github/agent/build.md#reword)).
 
 After the approval, the build agent drops `(plan)` from the title and rewrites the PR body ([title-and-body rule](pull-requests.md#title-and-body)).
 

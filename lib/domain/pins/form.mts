@@ -137,8 +137,8 @@ export const checkPin = (
 
 /**
  * Checks a Pin update (PIN-02, PIN-04) with the field rules and errors of `checkPin`. A bad
- * `version` or a wrong `place.kind` gives `invalid`. A new point gives its Place, and "stays" gives
- * none.
+ * `version` or a wrong `place.kind` gives `invalid`. A new point gives its Place, an existing Place
+ * gives its id, and "stays" gives neither.
  */
 export const checkPinUpdate = (
   raw: unknown
@@ -153,6 +153,10 @@ export const checkPinUpdate = (
 
   if (place.kind === 'stays') {
     return ok({ pin, version });
+  }
+
+  if (place.kind === 'existing') {
+    return ok({ pin, placeId: place.id, version });
   }
 
   const { id, latitude, longitude, precision } = place;

@@ -537,6 +537,41 @@ describe('updatePinAction', () => {
     );
   });
 
+  // M3.3.12 D9
+  it('moves a Pin to an existing Place and saves no Place', async () => {
+    const { a } = await setup();
+
+    await a.places.create(
+      placeInputSchema.parse({ id: NEW_PLACE, latitude: -1, longitude: 2 })
+    );
+    await savePin(a);
+
+    const saved = await updatePinAction({
+      ...fields,
+      place: { id: NEW_PLACE, kind: 'existing' },
+      version: 1,
+    });
+
+    expect(saved.ok && saved.value.pin.placeId).toBe(NEW_PLACE);
+    expect((await a.pins.get(PIN as PinId))?.placeId).toBe(NEW_PLACE);
+    expect(await a.places.list()).toHaveLength(2);
+  });
+
+  it('gives not-found for an existing Place of another Tree', async () => {
+    const { a } = await setup();
+
+    await savePin(a);
+
+    expect(
+      await updatePinAction({
+        ...fields,
+        place: { id: PLACE_B, kind: 'existing' },
+        version: 1,
+      })
+    ).toEqual({ error: 'not-found', ok: false });
+    expect((await a.pins.get(PIN as PinId))?.placeId).toBe(PLACE);
+  });
+
   it('saves no Place when a new-point update fails', async () => {
     const { a } = await setup();
 

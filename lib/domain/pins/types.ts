@@ -21,12 +21,13 @@ export type ChainRow = { days?: string; name: string };
 export type CheckedPin = { pin: PinInput; place?: PlaceInput };
 
 /**
- * What `checkPinUpdate` returns: the Pin without a Place id, the new Place for a new point, and the
- * `version` that the client read.
+ * What `checkPinUpdate` returns: the Pin without a Place id, the new Place for a new point, the id
+ * of an existing Place, and the `version` that the client read.
  */
 export type CheckedPinUpdate = {
   pin: Omit<PinInput, 'placeId'>;
   place?: PlaceInput;
+  placeId?: PinInput['placeId'];
   version: number;
 };
 

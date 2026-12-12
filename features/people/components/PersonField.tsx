@@ -13,15 +13,12 @@ import { TextField } from '@ks/app/components/forms/TextField';
 import { Text } from '@ks/app/components/foundation/Text';
 import { useListKeys } from '@ks/app/components/overlays/useListKeys';
 import { datesOf } from '@ks/features/people/components/dates';
+import { nameOf } from '@ks/features/people/components/nameOf';
 import { findPeople } from '@ks/lib/domain/persons/list.mts';
 
 import styles from '@ks/features/people/components/PersonField.module.css';
 
 const VISIBLE_ROWS = 3;
-
-/** The text of a picked Person. */
-const nameOf = ({ givenNames, surname }: PersonSummary) =>
-  `${givenNames} ${surname}`;
 
 /** The id of the row of a Person, as `PersonField` names it in `aria-activedescendant`. */
 const rowId = (list: string, person: PersonSummary) => `${list}-${person.id}`;

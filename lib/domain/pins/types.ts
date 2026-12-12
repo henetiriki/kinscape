@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 
 import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
+import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { FuzzyDate, FuzzyDateError } from '@ks/lib/domain/dates/types.ts';
 import type { BRANCHES } from '@ks/lib/domain/pins/filters.mts';
 import type { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
@@ -31,6 +32,12 @@ export type CheckedPinUpdate = {
 
 /** The kind of life event a Pin records. `lib/ui/types.ts` has the same list for the UI. */
 export type EventType = PinInput['eventType'];
+
+/** What `firstPinOf` finds. `none`: the Person has no Pin. `off-map`: the map can show no Pin. `hidden`: the filters hide each Pin that the map can show; the Pin is the first of them. `kept`: the first Pin that the filters keep. `day` is the Map date for the Pin. */
+export type FirstPin =
+  | { day: Day; kind: 'hidden' | 'kept'; pin: MapPin }
+  | { kind: 'none' }
+  | { kind: 'off-map' };
 
 /** The size of the halo of an uncertain Pin: the larger the step, the less sure the date. */
 export type HaloStep = 'far' | 'month' | 'near' | 'year';

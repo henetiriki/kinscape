@@ -27,7 +27,8 @@ export const daysIn = (year: number, month: number): number =>
 const precisionOf = (date: string): Precision =>
   PRECISIONS[date.split('-').length - 1];
 
-const firstDay = (date: string): string => {
+/** The first day of a date part: `1850` is `1850-01-01`. */
+export const firstDay = (date: string): string => {
   const [year, month = '01', day = '01'] = date.split('-');
 
   return `${year}-${month}-${day}`;

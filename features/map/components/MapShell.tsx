@@ -1,6 +1,12 @@
 'use client';
 
-import type { ComponentProps, ReactNode, RefObject } from 'react';
+import type {
+  ComponentProps,
+  Dispatch,
+  ReactNode,
+  RefObject,
+  SetStateAction,
+} from 'react';
 
 import { useEffect, useRef, useState } from 'react';
 
@@ -15,6 +21,8 @@ import type {
   MapHandle,
   OpenPin,
   Padding,
+  Search,
+  SearchMove,
   ZoomLimits,
 } from '@ks/features/map/types';
 import type { Source } from '@ks/lib/domain/boundaries/types.ts';
@@ -43,6 +51,7 @@ import { MapView } from '@ks/features/map/components/MapView';
 import { NoPinsNotice } from '@ks/features/map/components/NoPinsNotice';
 import { Panel } from '@ks/features/map/components/Panel';
 import { PointDetails } from '@ks/features/map/components/PointDetails';
+import { SearchBar } from '@ks/features/map/components/SearchBar';
 import { SourcesDialog } from '@ks/features/map/components/SourcesDialog';
 import { useChain } from '@ks/features/map/components/useChain';
 import { useFreeArea } from '@ks/features/map/components/useFreeArea';
@@ -74,6 +83,32 @@ type PinProp = {
   shown: Validity;
 };
 
+/**
+ * A pick that moves the map: the Pins row turns on (D14) and the Map date changes. The camera
+ * moves after these commit, so a popup that opens when the move ends finds the new Map date.
+ */
+const useSearchMove = ({
+  map,
+  setMapDay,
+  setVisible,
+}: {
+  map: RefObject<MapHandle | null>;
+  setMapDay: (day: Day) => void;
+  setVisible: Dispatch<SetStateAction<Partial<Record<LayerId, boolean>>>>;
+}) => {
+  const [move, setMove] = useState<SearchMove>();
+
+  useEffect(() => {
+    if (move) map.current?.centreOn(move.position, move.onEnd);
+  }, [map, move]);
+
+  return (next: SearchMove) => {
+    setVisible(current => ({ ...current, [PINS_LAYER_ID]: true }));
+    setMapDay(next.day);
+    setMove(next);
+  };
+};
+
 const useShellState = (layers: Layer[]) => {
   // The Map date starts on today, which is also the last date.
   const [lastDay] = useState(todayDay);
@@ -98,6 +133,7 @@ const useShellState = (layers: Layer[]) => {
   // The point of the last tap on empty map on a phone. The Map date sheet shows it.
   const [tapped, setTapped] = useState<ClickPoint | null>(null);
   const chain = useChain(mapDay);
+  const moveTo = useSearchMove({ map, setMapDay, setVisible });
 
   return {
     chain,
@@ -105,6 +141,7 @@ const useShellState = (layers: Layer[]) => {
     limits,
     map,
     mapDay,
+    moveTo,
     point,
     setLimits,
     setMapDay,
@@ -352,6 +389,8 @@ type ShellProps = {
   panel?: ReactNode;
   /** The Pin whose popup is open. */
   pin?: PinProp;
+  /** The search bar of the desktop `search` slot. A phone keeps the Account pill. */
+  search?: Search;
   sources: Source[];
   /** A `Toast` for the result of an action, at the bottom centre above the dock. */
   toast?: ReactNode;
@@ -461,6 +500,67 @@ const LayersTab = ({
     </Panel>
   );
 
+/**
+ * The desktop search bar. After each pick the field holds the name, and this selects the text, so a
+ * letter starts a new search (D3). `SearchBar` has no ref, so the box finds the input. The box adds
+ * no layout.
+ */
+const SearchSlot = ({
+  lastDay,
+  onMove,
+  search,
+}: {
+  lastDay: Day;
+  onMove: (move: SearchMove) => void;
+  search: Search;
+}) => {
+  const box = useRef<HTMLDivElement>(null);
+  const [picks, setPicks] = useState(0);
+
+  useEffect(() => {
+    if (picks === 0) return;
+
+    const input = box.current!.querySelector('input')!;
+
+    input.focus();
+    input.select();
+  }, [picks]);
+
+  return (
+    <div className={styles.search} ref={box}>
+      <SearchBar
+        disabled={search.disabled}
+        empty={search.empty}
+        form='bar'
+        onChange={event => search.onChange(event.target.value)}
+        onPick={row => {
+          const move = search.onPick(row, lastDay);
+
+          if (move) onMove(move);
+
+          setPicks(count => count + 1);
+        }}
+        results={search.results}
+        value={search.value}
+      />
+    </div>
+  );
+};
+
+/** The `search` slot of `MapLayout` on a desktop with a `search` prop. On a phone the Account pill fills it. */
+const searchSlot = (
+  phone: boolean,
+  search: Search | undefined,
+  { lastDay, moveTo }: Pick<ShellState, 'lastDay' | 'moveTo'>
+) =>
+  !phone && search
+    ? {
+        search: (
+          <SearchSlot lastDay={lastDay} onMove={moveTo} search={search} />
+        ),
+      }
+    : {};
+
 const ShellLayout = ({
   layerProps,
   overlayRef,
@@ -472,7 +572,7 @@ const ShellLayout = ({
   layerProps: LayerProps;
   overlayRef: RefObject<HTMLDivElement | null>;
 } & PartArgs) => {
-  const { action, coverage, panel, pin, sources } = props;
+  const { action, coverage, panel, pin, search, sources } = props;
   const showPolities = state.visible[polityLayer.id] !== false;
   const credits = (
     <Credits
@@ -488,6 +588,7 @@ const ShellLayout = ({
   return (
     <MapLayout
       {...accountSlots(phone, account)}
+      {...searchSlot(phone, search, state)}
       action={action}
       credits={phone ? undefined : credits}
       dock={
@@ -532,7 +633,10 @@ const endsOf = (eventWindow: ShellProps['eventWindow']): LayerProps['ends'] =>
     ),
   };
 
-/** The props with a mark in each `filters.onChange`. The mark starts the `filter-redraw` measure of `MapView`. */
+/** The mark that starts the `filter-redraw` measure of `MapView`. Call it before each change of the filters. */
+export const markFilterChange = () => performance.mark('filter-change');
+
+/** The props with a mark in each `filters.onChange`. */
 const withFilterMark = (props: ShellProps): ShellProps => {
   const { filters } = props;
 
@@ -542,7 +646,7 @@ const withFilterMark = (props: ShellProps): ShellProps => {
         filters: {
           ...filters,
           onChange: value => {
-            performance.mark('filter-change');
+            markFilterChange();
             filters.onChange(value);
           },
         },

@@ -11,10 +11,17 @@ import {
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { FilterPeople, Layer, MapHandle } from '@ks/features/map/types';
+import type { ResultGroup } from '@ks/app/components/overlays/types';
+import type {
+  FilterPeople,
+  Layer,
+  MapHandle,
+  SearchMove,
+} from '@ks/features/map/types';
 import type { Day, Source } from '@ks/lib/domain/boundaries/types.ts';
 import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 
+import { personResult } from '@ks/lib/design/samples.mts';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { polityCollection } from '@ks/lib/domain/map/features.mts';
 import { dayOf, yearOf } from '@ks/lib/domain/map/map-date.mts';
@@ -23,6 +30,7 @@ import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
 
 const mapView = vi.hoisted(() => vi.fn());
 const handle = vi.hoisted(() => ({
+  centreOn: vi.fn(),
   fit: vi.fn(),
   zoomIn: vi.fn(),
   zoomOut: vi.fn(),
@@ -1706,5 +1714,114 @@ describe('the Pin popup', () => {
           .getAttribute('aria-expanded')
       ).toBe('false');
     });
+  });
+});
+
+// EXP-04
+describe('the desktop search bar', () => {
+  const rows = [
+    personResult('maria', 'Maria', 'Rossouw', '1850', '1920'),
+  ] as ResultGroup['rows'];
+  const group: ResultGroup = { heading: 'People', id: 'people', rows };
+  const FIRST: SearchMove = {
+    day: toDay('1850-01-01'),
+    onEnd: vi.fn(),
+    position: [18.4, -33.9],
+  };
+
+  const Controlled = ({
+    move,
+    onPick,
+  }: {
+    move?: SearchMove;
+    onPick?: (day: Day) => void;
+  }) => {
+    const [value, setValue] = useState('Ros');
+
+    return (
+      <MapShell
+        {...account}
+        coverage={coverage}
+        layers={[polityLayer, pinsLayer([])]}
+        search={{
+          disabled: false,
+          empty: 'No people or places match',
+          onChange: setValue,
+          onPick: (_row, lastDay) => {
+            onPick?.(lastDay);
+            setValue('Maria Rossouw');
+
+            return move;
+          },
+          results: [group],
+          value,
+        }}
+        sources={sources}
+      />
+    );
+  };
+
+  const pick = () => {
+    fireEvent.change(screen.getByRole('combobox'), {
+      target: { value: 'Ross' },
+    });
+    fireEvent.click(screen.getByText('Rossouw, Maria'));
+  };
+
+  it('shows the bar, with the Wordmark, in the search slot', () => {
+    render(<Controlled />);
+    expect(screen.getByRole('search')).toContainElement(
+      screen.getByRole('combobox', { name: 'Search people and places' })
+    );
+    screen.getByRole('button', { name: 'Account menu' });
+  });
+
+  it('leaves the Account pill on a phone', () => {
+    const desktop = window.matchMedia;
+
+    window.matchMedia = (() => ({
+      addEventListener: () => {},
+      matches: true,
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    render(<Controlled />);
+    expect(screen.queryByRole('combobox')).toBeNull();
+    screen.getByRole('button', { name: 'Account menu' });
+    window.matchMedia = desktop;
+  });
+
+  it('gives the pick the last day, and selects the name in the field', () => {
+    const onPick = vi.fn();
+
+    render(<Controlled onPick={onPick} />);
+    pick();
+    expect(onPick).toHaveBeenCalledWith(dayOf(new Date()));
+
+    const input = screen.getByRole<HTMLInputElement>('combobox');
+
+    expect(input.value).toBe('Maria Rossouw');
+    expect(input).toHaveFocus();
+    expect(input.selectionStart).toBe(0);
+    expect(input.selectionEnd).toBe('Maria Rossouw'.length);
+  });
+
+  it('turns the Pins row on, sets the Map date and centres the map on a move', () => {
+    handle.centreOn.mockClear();
+    render(<Controlled move={FIRST} />);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pins' }));
+    expect(lastProps().visible[PINS_LAYER_ID]).toBe(false);
+    pick();
+    expect(lastProps().visible[PINS_LAYER_ID]).toBe(true);
+    expect(lastProps().mapDay).toBe(FIRST.day);
+    expect(handle.centreOn).toHaveBeenCalledOnce();
+    expect(handle.centreOn).toHaveBeenCalledWith(FIRST.position, FIRST.onEnd);
+  });
+
+  it('moves nothing when the pick gives no move', () => {
+    handle.centreOn.mockClear();
+    render(<Controlled />);
+    pick();
+    expect(lastProps().mapDay).toBe(dayOf(new Date()));
+    expect(handle.centreOn).not.toHaveBeenCalled();
   });
 });

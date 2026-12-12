@@ -4,6 +4,11 @@
   text-align: right;
 }
 
+/* The box adds no layout: the bar sits in the search slot as if it had no wrapper. */
+.search {
+  display: contents;
+}
+
 /* The toast sits at the bottom centre of the free map area, above the dock. */
 .toast {
   bottom: calc(

@@ -12,6 +12,10 @@ import type { MapPin, PinFilters } from '@ks/lib/domain/pins/types.ts';
 import type { ParentLink } from '@ks/lib/domain/relationships/types.ts';
 
 import { useAddPin } from '@ks/app/@map/useAddPin';
+import {
+  usePersonSearch,
+  useSearchMessage,
+} from '@ks/app/@map/usePersonSearch';
 import { Toast } from '@ks/app/components/feedback/Toast';
 import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
@@ -125,14 +129,17 @@ const pinProp = (
 
 /**
  * The toast after a save (PIN-05). `onSaved` sets its text from the chain; `saved` is the toast while
- * it shows. Each save has a new key, so it gets its own 4 seconds.
+ * it shows. Each save has a new key, so it gets its own 4 seconds. A save calls `onSave` first: it
+ * closes the search message, so the save toast shows alone (D15).
  */
-const useSaveToast = (placed: boolean) => {
+const useSaveToast = (placed: boolean, onSave: () => void) => {
   const [text, setText] = useState<{ key: number; text: string }>();
   const onSaved = useCallback(
-    (chain: PolityPart[]) =>
-      setText(last => ({ key: (last?.key ?? 0) + 1, text: savedText(chain) })),
-    []
+    (chain: PolityPart[]) => {
+      onSave();
+      setText(last => ({ key: (last?.key ?? 0) + 1, text: savedText(chain) }));
+    },
+    [onSave]
   );
   const dismiss = useCallback(() => setText(undefined), []);
 
@@ -276,48 +283,81 @@ const useFilteredPins = (
       },
       value: filters,
     },
+    keeps,
     layers,
   };
 };
+
+/** The filters whose change also closes the search message, which the change can make false (D16, D18). */
+const closingFilters = <F extends { onChange: (value: PinFilters) => void }>(
+  filters: F,
+  closeMessage: () => void
+): F => ({
+  ...filters,
+  onChange: value => {
+    closeMessage();
+    filters.onChange(value);
+  },
+});
+
+/** The shell props that the route fills itself. */
+type MapWithPinsProps = Omit<
+  ComponentProps<typeof MapShell>,
+  | 'action'
+  | 'click'
+  | 'eventWindow'
+  | 'filters'
+  | 'layers'
+  | 'onClosePin'
+  | 'onEmptyClick'
+  | 'onOpenPin'
+  | 'panel'
+  | 'pin'
+  | 'search'
+  | 'toast'
+>;
 
 /**
  * The map with its Pins. The Pins load once; a failed load shows an error toast with "Try again".
  * Until the Pins load, the layer holds none, so the "Pins" row reads "0 of 0". A click on a Pin
  * opens its popup (PIN-02).
  */
-export const MapWithPins = (
-  props: Omit<
-    ComponentProps<typeof MapShell>,
-    | 'action'
-    | 'click'
-    | 'eventWindow'
-    | 'filters'
-    | 'layers'
-    | 'onClosePin'
-    | 'onEmptyClick'
-    | 'onOpenPin'
-    | 'panel'
-    | 'pin'
-    | 'toast'
-  >
-) => {
+export const MapWithPins = (props: MapWithPinsProps) => {
   const pins = usePins();
   const { data } = pins;
   const phone = usePhone();
   const pinsToast = useFailedToast(pins, 'Your pins did not load.', phone);
   const peopleLoad = usePeopleLoad(phone);
   const linksLoad = useLinksLoad(phone);
-  const { onSaved, saved } = useSaveToast(phone);
+  const messages = useSearchMessage();
+  const { onSaved, saved } = useSaveToast(phone, messages.close);
   const add = useAddPin(onSaved);
   const [openId, setOpenId] = useState<string>();
   // Nothing saves the window, so each load starts at the default (MAP-10 can add the URL later).
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
   const close = useCallback(() => setOpenId(undefined), []);
   const open = data?.find(({ id }) => id === openId);
-  const { filters, layers } = useFilteredPins(data, years, open, close, {
+  const { filters, keeps, layers } = useFilteredPins(data, years, open, close, {
     links: linksLoad,
     people: peopleLoad,
   });
+  const openPin = (id: string) => {
+    setOpenId(id);
+    add.closeClick?.();
+  };
+  const personSearch = usePersonSearch({
+    filters: filters.onChange,
+    keeps,
+    messages,
+    onClose: close,
+    onOpen: openPin,
+    people: peopleLoad.people,
+    phone,
+    pins: data,
+    ready: peopleLoad.ready && data !== undefined && !pins.isError,
+    years,
+  });
+  const shellFilters = closingFilters(filters, messages.close);
 
   return (
     <MapShell
@@ -325,17 +365,19 @@ export const MapWithPins = (
       action={add.action}
       click={add.click}
       eventWindow={{ onChange: setYears, value: years }}
-      filters={filters}
+      filters={shellFilters}
       layers={layers}
       onClosePin={close}
       onEmptyClick={add.onEmptyClick}
-      onOpenPin={id => {
-        setOpenId(id);
-        add.closeClick?.();
-      }}
+      onOpenPin={openPin}
       panel={add.panel}
       pin={open && pinProp(open, years, close, add)}
-      toast={saved ?? (pinsToast || peopleLoad.toast || linksLoad.toast)}
+      search={personSearch.search}
+      toast={
+        saved ??
+        personSearch.toast ??
+        (pinsToast || peopleLoad.toast || linksLoad.toast)
+      }
     />
   );
 };

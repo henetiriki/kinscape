@@ -27,7 +27,7 @@ import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import { iconImage } from '@ks/features/map/icons';
 import { buildStyle, isDrawn } from '@ks/features/map/style';
-import { FIRST_VIEW } from '@ks/lib/domain/map/view.mts';
+import { FIRST_VIEW, MAX_BOUNDS } from '@ks/lib/domain/map/view.mts';
 import { coverZoom } from '@ks/lib/domain/map/zoom.mts';
 
 // MapLibre looks for its worker next to its own module, which the bundle moves.
@@ -35,14 +35,9 @@ setWorkerUrl(
   new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href
 );
 
-/** Panning stops at the edge of this box, so the map can't be lost. */
-export const MAX_BOUNDS: [[number, number], [number, number]] = [
-  [8, -42],
-  [42, -14],
-];
-
 const MIN_ZOOM = 3;
 const MAX_ZOOM = 10;
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 /**
  * The map events that a marker keeps to itself. A drag or a pinch can still start on a marker,
@@ -112,6 +107,22 @@ const useLatest = ({
 
 const useMapHandle = (handle: Ref<MapHandle> | undefined, map: MapRef) => {
   useImperativeHandle(handle, () => ({
+    centreOn: (position, onEnd) => {
+      const current = map.current;
+
+      /* v8 ignore next -- the handle exists only while MapView is mounted, and the effect has created the map by then; the guard only narrows the type */
+      if (!current) return;
+
+      if (onEnd) current.once('moveend', onEnd);
+
+      const reduced = window.matchMedia(REDUCED_MOTION).matches;
+
+      current.easeTo({
+        center: position,
+        ...(reduced ? { duration: 0 } : {}),
+        zoom: MAX_ZOOM,
+      });
+    },
     fit: () => {
       // The map's own padding (set below) already leaves the free area; more would shift the view.
       map.current?.fitBounds(FIRST_VIEW);

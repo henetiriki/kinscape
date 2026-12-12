@@ -126,6 +126,17 @@ const envReads = (allowed = []) => {
   ];
 };
 
+// `networkidle` returns before hydration and before a query starts, so a test that waits on it
+// passes too early.
+const NETWORK_IDLE = [
+  {
+    message:
+      'Do not wait for networkidle. Call settled in e2e/settled.ts, or wait for a named response.',
+    selector:
+      "CallExpression[callee.property.name='waitForLoadState'][arguments.0.value='networkidle']",
+  },
+];
+
 // design/topics/components.md#in-the-repo: a page composes components. A Page under app/screens/ is exempt.
 const PAGE_LOOK = [
   {
@@ -280,6 +291,19 @@ export default defineConfig([
     },
   },
   {
+    // This block comes after the one above, and replaces its options for e2e/.
+    files: ['e2e/**'],
+    ignores: ['**/types.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...BASE_SYNTAX,
+        ...envReads(TEST_ONLY_VARIABLES),
+        ...NETWORK_IDLE,
+      ],
+    },
+  },
+  {
     // A Testing Library query finds an element as a user does; e2e/ uses Playwright locators.
     ...testingLibrary.configs['flat/react'],
     files: ['**/__tests__/**/*.tsx'],
@@ -291,8 +315,9 @@ export default defineConfig([
     settings: { 'testing-library/custom-renders': 'off' },
   },
   {
-    // These tests read raw markup (the exported preview page and the SignInHero drawings), and no user view exists to query.
+    // These tests read raw markup (the exported preview page, the SignInHero drawings and the hidden settled marker), and no user view exists to query.
     files: [
+      'app/__tests__/QuerySettled.test.tsx',
       'app/components/auth/__tests__/SignInHero.test.tsx',
       'lib/design/__tests__/react-18-bundle.test.tsx',
     ],

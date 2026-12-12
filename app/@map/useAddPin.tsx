@@ -15,7 +15,7 @@ import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { ClickPopup } from '@ks/app/components/overlays/ClickPopup';
 import { useDismiss } from '@ks/app/components/overlays/useDismiss';
 import { AddPinButton } from '@ks/features/map';
-import { PinForm } from '@ks/features/people';
+import { PinForm, useReloadPlaces } from '@ks/features/people';
 import { usePinEdit, useWritePin } from '@ks/features/pins';
 
 /**
@@ -54,14 +54,16 @@ type Result = {
 };
 
 /**
- * The save of both flows. An ok answer writes its `MapPin` to the cached Pins. It does not depend
- * on the open panel, so a save that ends after Cancel or Esc still writes.
+ * The save of both flows. An ok answer writes its `MapPin` to the cached Pins, and marks the named
+ * Places as stale, so place search lists a new name. It does not depend on the open panel, so a save
+ * that ends after Cancel or Esc still writes.
  */
 const useSave = (
   action: typeof createPinAction | typeof updatePinAction,
   onSaved: (chain: PolityPart[]) => void
 ) => {
   const write = useWritePin();
+  const reloadPlaces = useReloadPlaces();
 
   return useCallback(
     async (input: unknown) => {
@@ -69,12 +71,13 @@ const useSave = (
 
       if (result.ok) {
         write(result.value.pin);
+        reloadPlaces();
         onSaved(result.value.chain);
       }
 
       return result;
     },
-    [action, onSaved, write]
+    [action, onSaved, reloadPlaces, write]
   );
 };
 

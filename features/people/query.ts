@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
 import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
@@ -27,7 +28,11 @@ const HELD = { gcTime: 0, staleTime: Infinity } as const;
 const useReload = (queryKey: readonly string[]) => {
   const client = useQueryClient();
 
-  return () => void client.invalidateQueries({ queryKey });
+  // A stable function: `useSave` lists it as a dependency.
+  return useCallback(
+    () => void client.invalidateQueries({ queryKey }),
+    [client, queryKey]
+  );
 };
 
 /** The Persons of the Viewer's Tree from `/data/people`. A response that is not OK throws. */
@@ -44,6 +49,9 @@ export const fetchParentLinks = async (): Promise<ParentLink[]> =>
 /** The named Places of the Viewer's Tree from `/data/places`. A response that is not OK throws. */
 export const fetchPlaces = async (): Promise<NamedPlace[]> =>
   readJson(await fetch('/data/places'), 'Places');
+
+/** Marks the named Places as stale after a Pin save, which can name a Place (EXP-04). */
+export const useReloadPlaces = () => useReload(PLACES_KEY);
 
 /** The named Places of the Tree, for the map search (EXP-04). */
 export const usePlaces = () =>

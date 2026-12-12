@@ -4,6 +4,7 @@ import {
   usePlaces,
   useReloadParentLinks,
   useReloadPeople,
+  useReloadPlaces,
 } from '@ks/features/people/query';
 
 /** A reader of the parent links, as the map is. */
@@ -36,6 +37,17 @@ export const PlacesReader = ({ name }: { name: string }) => {
   const { data, isError } = usePlaces();
 
   return <p>{`${name}: ${isError ? 'error' : (data?.length ?? 'loading')}`}</p>;
+};
+
+/** A button that marks the named Places as stale, as a Pin save does. */
+export const ReloadPlacesButton = () => {
+  const reload = useReloadPlaces();
+
+  return (
+    <button onClick={reload} type='button'>
+      Reload places
+    </button>
+  );
 };
 
 /** A button that marks the Persons as stale, as a Person save does. */

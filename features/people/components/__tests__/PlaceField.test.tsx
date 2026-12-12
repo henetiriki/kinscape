@@ -184,6 +184,16 @@ it('shows the helper, and a disabled field', () => {
   );
 });
 
+// EXP-04, M3.3.13
+it('shows the error under the field', () => {
+  const { field } = setup(PLACES, { error: 'Use 200 characters or fewer.' });
+
+  expect(field.getAttribute('aria-invalid')).toBe('true');
+  expect(screen.getByText('Use 200 characters or fewer.')).toBeInstanceOf(
+    HTMLElement
+  );
+});
+
 it('shows the name on the Map date', () => {
   const named: NamedPlace = {
     ...place(1, 'Port Elizabeth'),

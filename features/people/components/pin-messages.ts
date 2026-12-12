@@ -3,7 +3,7 @@ import type { PinFieldErrors } from '@ks/lib/domain/pins/types.ts';
 import type { CoordinateError } from '@ks/lib/domain/places/types.ts';
 
 import { fuzzyDateMessage } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
-import { MAX_NOTES } from '@ks/lib/domain/persons/schemas.mts';
+import { MAX_NAME, MAX_NOTES } from '@ks/lib/domain/persons/schemas.mts';
 import { MAX_ADDRESS, MAX_SOURCES } from '@ks/lib/domain/pins/schemas.mts';
 
 /** The Event types as the form lists them, after the empty choice. A test keeps the list equal to `EVENT_TYPES`. */
@@ -63,6 +63,7 @@ export const pinMessages = (
       ? 'Enter a date.'
       : fuzzyDateMessage(fields.date, dateText)),
   eventType: fields.eventType && 'Choose an event type.',
+  name: fields.name && tooLong(MAX_NAME),
   notes: fields.notes && tooLong(MAX_NOTES),
   personId: fields.personId && 'Choose a person.',
   precision: fields.precision && 'Choose a precision.',

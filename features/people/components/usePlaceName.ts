@@ -31,7 +31,11 @@ export const atPinPoint = (
  * typed or that a pick set. With no `typed`, the field shows the name that the Pin's Place has on
  * the Map date. That Place is the fixed Place, or the Place of an edit while its point stays (D5).
  * A pick keeps the name, and the field stays editable. An edit of the text drops the pick (D2). A
- * new `point` from a map click also drops it. The text is never saved (M3.3.12 D1).
+ * new `point` from a map click also drops it.
+ *
+ * With no pick, the text names a Place (M3.3.13). That Place is a new point, or a fixed Place or the
+ * Place of an edit that has no name. `name` is the trimmed text for that Place, and undefined for an
+ * empty text or any other case. A Place has no name if the loaded named Places do not hold it.
  */
 export const usePlaceName = ({
   edit,
@@ -68,10 +72,20 @@ export const usePlaceName = ({
     if (point) setPicked(undefined);
   }
   const currentName = current ? nameOn(current.names, map.mapDay).name : '';
+  // The helper "Name this place" waits for the Places: before then, a named Place looks unnamed.
+  const unnamed =
+    places.data !== undefined &&
+    currentId !== undefined &&
+    !places.data.some(place => place.id === currentId);
+  const text = (typed ?? currentName).trim();
+  const newPoint = currentId === undefined;
   let helper: string | undefined;
 
   if (picked) helper = placeLine(picked, map.polity);
-  else if (typed !== undefined && typed.trim() !== '') {
+  else if (unnamed) helper = 'Name this place';
+  else if (newPoint && text !== '') {
+    helper = `A new Place named ${text}`;
+  } else if (typed !== undefined && typed.trim() !== '') {
     helper = 'Pick a place from the list';
   } else if (typed === undefined && current) {
     helper = placeLine(current, map.polity);
@@ -83,6 +97,8 @@ export const usePlaceName = ({
     helper,
     /** The field is disabled while the Places load, and after a failed load (D6). */
     loading: places.isPending || places.isError,
+    /** The name that a save gives its Place: the trimmed text of a Place that the text names. */
+    name: !picked && (newPoint || unnamed) && text !== '' ? text : undefined,
     onPick: (place: NamedPlace, name: string) => {
       setPicked(place);
       setTyped(name);
@@ -94,5 +110,7 @@ export const usePlaceName = ({
     picked,
     places: places.data ?? NO_PLACES,
     text: typed ?? currentName,
+    /** Whether the text names a fixed Place or the Place of an edit that has no name. */
+    unnamed,
   };
 };

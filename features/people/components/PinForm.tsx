@@ -126,24 +126,29 @@ const useEscClose = (
 type Target = {
   edit?: { id: string; stays: boolean; version: number };
   existing?: Pick<Place, 'id'>;
+  /** The name that the text gives the Place, if it names one. */
+  name?: string;
 };
 
-/** The `place` of the input: an existing Place, "stays", or a new point. */
+/** The `place` of the input: an existing Place, "stays", or a new point, each with the `name` if any. */
 const placeOf = (
   values: ReturnType<typeof readFields>,
   ids: { place: string },
-  { edit, existing }: Target,
+  { edit, existing, name }: Target,
   point?: ReturnType<typeof parseCoordinates>
 ) => {
-  if (existing) return { id: existing.id, kind: 'existing' };
+  const named = name === undefined ? {} : { name };
 
-  if (edit?.stays) return { kind: 'stays' };
+  if (existing) return { id: existing.id, kind: 'existing', ...named };
+
+  if (edit?.stays) return { kind: 'stays', ...named };
 
   return {
     id: ids.place,
     kind: 'new',
     precision: values.precision,
     ...(point?.ok ? point.value : { latitude: 0, longitude: 0 }),
+    ...named,
   };
 };
 
@@ -403,6 +408,7 @@ const usePinForm = (
           version: editState.fields!.version,
         },
         existing: target.existing,
+        name: placeName.name,
       },
       picked ? picked.person : defaultPerson
     );
@@ -527,18 +533,22 @@ const EventFields = ({
 
 /**
  * The "Place name" field (EXP-04). A fixed Place shows its name on the Map date as text, or an
- * empty read-only field if it has no name. Any other form lists the named Places of the Tree.
+ * editable field with no list if it has no name: the text names it. Any other form lists the named
+ * Places of the Tree.
  */
 const PlaceName = ({
+  error,
   map,
   place,
   placeName,
-}: Pick<Form, 'placeName'> & Pick<PinFormProps, 'map' | 'place'>) => {
+}: { error?: string } & Pick<Form, 'placeName'> &
+  Pick<PinFormProps, 'map' | 'place'>) => {
   if (place === undefined) {
     return (
       <PlaceField
         day={map.mapDay}
         disabled={placeName.loading}
+        error={error}
         helper={placeName.helper}
         onPick={placeName.onPick}
         onType={placeName.onType}
@@ -560,10 +570,14 @@ const PlaceName = ({
     // While the Places load, and after a failed load, a named Place looks unnamed: the field is
     // disabled then (D6).
     <TextField
+      autoComplete='off'
       disabled={placeName.loading}
+      error={error}
+      helper={placeName.helper}
       label='Place name'
-      readOnly
-      value=''
+      onChange={event => placeName.onType(event.target.value)}
+      spellCheck={false}
+      value={placeName.text}
     />
   );
 };
@@ -658,7 +672,12 @@ const Fields = ({
       setPerson={f.setPerson}
     />
     <EventFields editFields={f.editFields} messages={f.messages} />
-    <PlaceName map={map} place={place} placeName={f.placeName} />
+    <PlaceName
+      error={f.messages.name}
+      map={map}
+      place={place}
+      placeName={f.placeName}
+    />
     <PlaceFields
       coordinates={f.coordinates}
       editFields={f.editFields}

@@ -14,6 +14,7 @@ import {
   PlacesReader,
   ReloadButton,
   ReloadLinksButton,
+  ReloadPlacesButton,
 } from '@ks/features/people/__tests__/readers';
 import {
   fetchParentLinks,
@@ -233,6 +234,29 @@ it('asks /data/places once when two readers mount together', async () => {
   });
   expect(fetchStub).toHaveBeenCalledTimes(1);
   expect(fetchStub.mock.calls[0][0]).toBe('/data/places');
+});
+
+// EXP-04: M3.3.13
+it('asks again for the Places that a mounted reader holds after a reload', async () => {
+  fetchStub.mockImplementation(async () => Response.json([PLACE]));
+
+  render(
+    <QueryProvider>
+      <PlacesReader name='one' />
+      <ReloadPlacesButton />
+    </QueryProvider>
+  );
+
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('one: 1');
+  });
+  fetchStub.mockImplementation(async () => Response.json([PLACE, PLACE]));
+  fireEvent.click(screen.getByText('Reload places'));
+
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('one: 2');
+  });
+  expect(fetchStub).toHaveBeenCalledTimes(2);
 });
 
 // EXP-04

@@ -15,6 +15,8 @@ vi.mock('@ks/features/pins', () => ({
   usePinEdit: pinEdit,
   useWritePin: () => writePin,
 }));
+const reloadPlaces = vi.hoisted(() => vi.fn());
+
 vi.mock('@ks/features/people', () => ({
   PinForm: (props: {
     edit?: { id: string; placeId: string; query: unknown };
@@ -45,6 +47,7 @@ vi.mock('@ks/features/people', () => ({
       </div>
     );
   },
+  useReloadPlaces: () => reloadPlaces,
 }));
 
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
@@ -125,6 +128,7 @@ const slot = (name: string) => screen.getByTestId(name);
 
 beforeEach(() => {
   writePin.mockReset();
+  reloadPlaces.mockReset();
   onSaved.mockReset();
   form.mockReset();
   pinEdit.mockReset();
@@ -516,9 +520,12 @@ it('saves an edit with updatePinAction, and writes the MapPin of a saved Pin onl
   expect(updatePinAction).toHaveBeenCalledWith({ id: 'p' });
   expect(createPinAction).not.toHaveBeenCalled();
   expect(writePin).toHaveBeenCalledExactlyOnceWith(MAP_PIN);
+  // EXP-04: M3.3.13. A save can name a Place, so place search lists the name.
+  expect(reloadPlaces).toHaveBeenCalledTimes(1);
 
   await onSave({ id: 'p' });
   expect(writePin).toHaveBeenCalledTimes(1);
+  expect(reloadPlaces).toHaveBeenCalledTimes(1);
 });
 
 // PIN-02

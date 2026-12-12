@@ -18,6 +18,8 @@ import { err, ok } from '@ks/lib/domain/result/result.mts';
 import { treeAction } from '@ks/server/action.mts';
 import { appData } from '@ks/server/boundaries/app-data';
 
+type SaveError = 'conflict' | 'invalid' | 'not-found' | PinFieldErrors;
+
 /**
  * The saved Pin as the map holds it. It reads the Person and the Place by id. It builds the entry
  * with `spanOf` and `mapPins`, as `/data/pins` does, so the answer and the list are equal. A
@@ -50,12 +52,7 @@ const mapPinOf = async (
  */
 export const createPinAction = treeAction(
   z.unknown(),
-  async (
-    tree,
-    raw
-  ): Promise<
-    Result<SavedPin, 'conflict' | 'invalid' | 'not-found' | PinFieldErrors>
-  > => {
+  async (tree, raw): Promise<Result<SavedPin, SaveError>> => {
     const checked = checkPin(raw);
 
     if (!checked.ok) {
@@ -80,12 +77,7 @@ export const createPinAction = treeAction(
  */
 export const updatePinAction = treeAction(
   z.unknown(),
-  async (
-    tree,
-    raw
-  ): Promise<
-    Result<SavedPin, 'conflict' | 'invalid' | 'not-found' | PinFieldErrors>
-  > => {
+  async (tree, raw): Promise<Result<SavedPin, SaveError>> => {
     const checked = checkPinUpdate(raw);
 
     if (!checked.ok) {
@@ -93,10 +85,7 @@ export const updatePinAction = treeAction(
     }
 
     const { name, pin, place, placeId, version } = checked.value;
-    let saved: Result<
-      Pin,
-      'conflict' | 'invalid' | 'not-found' | PinFieldErrors
-    >;
+    let saved: Result<Pin, SaveError>;
 
     if (place !== undefined) {
       saved = await tree.pins.updateAt(

@@ -600,6 +600,33 @@ const placedPin = async <Refusal extends 'conflict' | 'not-found'>(
   return saved;
 };
 
+const savePinIn = async (
+  memory: Memory,
+  { pin, ...scope }: { pin: PinInput } & TreeScope
+): Promise<Result<Pin, 'not-found'>> => {
+  const pinned = pinnable(memory, scope, pin);
+
+  return savedOrNotFound(
+    added(memory, scope, pinsOf(memory, scope), pinned?.id, pinned ?? pin)
+  );
+};
+
+const replacePinIn = async (
+  memory: Memory,
+  { pin, version, ...scope }: { pin: PinInput; version: number } & TreeScope
+): Promise<Result<Pin, 'conflict' | 'not-found'>> => {
+  const pinned = pinnable(memory, scope, pin);
+
+  return updated(
+    memory,
+    scope,
+    pinsOf(memory, scope),
+    pinned?.id,
+    pinned ?? pin,
+    version
+  );
+};
+
 const pinMethods = (
   memory: Memory
 ): Pick<
@@ -612,34 +639,10 @@ const pinMethods = (
   | 'updatePin'
   | 'updatePinAt'
 > => {
-  const savePin = async ({
-    pin,
-    ...scope
-  }: { pin: PinInput } & TreeScope): Promise<Result<Pin, 'not-found'>> => {
-    const pinned = pinnable(memory, scope, pin);
-
-    return savedOrNotFound(
-      added(memory, scope, pinsOf(memory, scope), pinned?.id, pinned ?? pin)
-    );
-  };
-  const replacePin = async ({
-    pin,
-    version,
-    ...scope
-  }: { pin: PinInput; version: number } & TreeScope): Promise<
-    Result<Pin, 'conflict' | 'not-found'>
-  > => {
-    const pinned = pinnable(memory, scope, pin);
-
-    return updated(
-      memory,
-      scope,
-      pinsOf(memory, scope),
-      pinned?.id,
-      pinned ?? pin,
-      version
-    );
-  };
+  const savePin = (input: { pin: PinInput } & TreeScope) =>
+    savePinIn(memory, input);
+  const replacePin = (input: { pin: PinInput; version: number } & TreeScope) =>
+    replacePinIn(memory, input);
 
   return {
     addPin: async ({ name, pin, ...scope }) =>

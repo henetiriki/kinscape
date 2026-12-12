@@ -334,7 +334,11 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
     await field.and(page.locator(':enabled')).waitFor();
     await field.fill('Riet');
     await page.getByText('A new Place named Riet', { exact: true }).waitFor();
-    await page.getByRole('option').first().waitFor();
+    await page
+      .getByRole('listbox', { name: 'Places' })
+      .getByRole('option')
+      .first()
+      .waitFor();
   },
   // The board shows the point of the click and "Rietfontein": no Place of the Tree has that name.
   'pin-form-place-new': async page => {

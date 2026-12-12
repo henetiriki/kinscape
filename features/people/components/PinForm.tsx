@@ -386,10 +386,7 @@ const usePinForm = (
   const defaultPerson = people.data?.find(
     ({ id }) => id === editState.fields?.personId
   );
-  const { placeName, setPrecision, target, view } = usePlaceFields(
-    props,
-    editState
-  );
+  const place = usePlaceFields(props, editState);
 
   useEscClose(form, onCancel);
 
@@ -404,11 +401,11 @@ const usePinForm = (
       {
         edit: edit && {
           id: edit.id,
-          stays: editState.stays || target.own,
+          stays: editState.stays || place.target.own,
           version: editState.fields!.version,
         },
-        existing: target.existing,
-        name: placeName.name,
+        existing: place.target.existing,
+        name: place.placeName.name,
       },
       picked ? picked.person : defaultPerson
     );
@@ -430,13 +427,13 @@ const usePinForm = (
     loading,
     messages,
     people,
-    placeName,
+    placeName: place.placeName,
     save,
     saving,
     setPerson: (next?: PersonSummary) => setPicked({ person: next }),
-    setPrecision,
+    setPrecision: place.setPrecision,
     titleId,
-    view,
+    view: place.view,
   };
 };
 

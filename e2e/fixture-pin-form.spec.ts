@@ -197,7 +197,7 @@ test('lists a named Place under the field and fixes Coordinates and Precision on
   await panel(page).getByLabel('Place name').fill('Rietfontei');
   await expect(coordinates).toBeEnabled();
   await expect(
-    panel(page).getByText('Pick a place from the list')
+    panel(page).getByText('A new Place named Rietfontei')
   ).toBeVisible();
 });
 

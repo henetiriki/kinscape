@@ -104,6 +104,26 @@ describe('the KINSCAPE_ variable rule', () => {
   );
 });
 
+describe('the networkidle rule', () => {
+  const IDLE_MESSAGE = 'settled in e2e/settled.ts';
+
+  it.each([
+    "export const a = (page) => page.waitForLoadState('networkidle');",
+    'export const a = (page) => page.waitForLoadState("networkidle", { timeout: 1 });',
+  ])('flags %s in an e2e file and names the helper', async code => {
+    expect(await lint(code, 'e2e/x.spec.ts')).toEqual([
+      expect.stringContaining(IDLE_MESSAGE),
+    ]);
+  });
+
+  it.each([
+    'export const a = (page) => page.waitForLoadState();',
+    "export const a = (page) => page.waitForLoadState('load');",
+  ])('allows %s in an e2e file', async code => {
+    expect(await lint(code, 'e2e/x.spec.ts')).toEqual([]);
+  });
+});
+
 describe('TEST_ONLY_VARIABLES', () => {
   it('lists the Test-only KINSCAPE_ rows of docs/infrastructure.md', () => {
     const rows = readFileSync('docs/infrastructure.md', 'utf8')

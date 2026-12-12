@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { signOut } from '@ks/e2e/session';
+import { settled } from '@ks/e2e/settled';
 
 // The synthetic Account behind the test-only memory adapters (e2e/auth.setup.ts).
 const SYNTHETIC = {
@@ -235,7 +236,7 @@ test.describe('desktop, 1280 × 800', () => {
     );
     await page.goto('/people');
     await expect(page.getByRole('heading', { name: 'People' })).toBeVisible();
-    await page.waitForLoadState('networkidle');
+    await settled(page);
 
     expect(
       requests.filter(

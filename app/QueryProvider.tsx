@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { retryQuery } from '@ks/app/query-retry';
+import { QuerySettled } from '@ks/app/QuerySettled';
 
 /**
  * One `QueryClient` for each page load, so the map and later screens share one cache. It lives in
@@ -17,5 +18,10 @@ export const QueryProvider = ({ children }: { children: ReactNode }) => {
       new QueryClient({ defaultOptions: { queries: { retry: retryQuery } } })
   );
 
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      {children}
+      <QuerySettled />
+    </QueryClientProvider>
+  );
 };

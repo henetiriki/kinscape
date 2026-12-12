@@ -32,6 +32,7 @@ In a conflict resolution, never change a test to make a check pass. In a fix rev
 - Test how it behaves in its Vitest test.
 - In an e2e spec on an app route, test each behaviour that jsdom cannot prove.
 - Put an e2e test that needs a fixture Account in `e2e/fixture-*.spec.ts`.
+- Wait for `settled` or a named response, never `networkidle`.
 
 ## Checks per run
 

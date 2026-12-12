@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect } from '@playwright/test';
 
+import { settled } from '@ks/e2e/settled';
 import { inShard, shardFor } from '@ks/lib/design/check.mts';
 
 /** The screens that `DESIGN_SCREENS` names, or all of them, then the share of this `DESIGN_SHARD`. An unknown name throws. */
@@ -25,7 +26,7 @@ export const wantedScreens = <T extends { name: string }>(screens: T[]) => {
 export const runsScreenFree = () =>
   shardFor(process.env.DESIGN_SHARD).number === 1;
 
-/** Opens the route of a screen at `size` and waits until the network, the fonts and the map are idle. */
+/** Opens the route of a screen at `size` and waits until the page is settled. */
 export const openScreen = async (
   page: Page,
   screen: { name: string; route: string },
@@ -43,15 +44,5 @@ export const openScreen = async (
   expect(response?.status(), `${screen.name}: ${screen.route} status`).toBe(
     200
   );
-  await page.waitForLoadState('networkidle');
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-
-    const map = (window as unknown as { kinscapeMap?: { loaded(): boolean } })
-      .kinscapeMap;
-
-    while (map && !map.loaded()) {
-      await new Promise(done => setTimeout(done, 100));
-    }
-  });
+  await settled(page);
 };

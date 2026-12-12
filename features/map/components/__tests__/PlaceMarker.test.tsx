@@ -47,6 +47,36 @@ describe('PlaceMarker', () => {
     expect(fanned()).toBe(false);
   });
 
+  // PIN-06: a browser can skip the leave event when the fan replaces the button under the pointer (B1443).
+  it('folds the fan when the mouse moves outside it, with no leave event', () => {
+    setup();
+    fireEvent.pointerEnter(screen.getByTestId('place-marker'), {
+      pointerType: 'mouse',
+    });
+    expect(fanned()).toBe(true);
+
+    fireEvent.pointerMove(screen.getByText('Elsewhere'), {
+      pointerType: 'mouse',
+    });
+    expect(fanned()).toBe(false);
+  });
+
+  // PIN-06
+  it('keeps the fan open while the mouse moves over it, and when a touch moves elsewhere', () => {
+    const { marker } = setup();
+
+    fireEvent.pointerEnter(screen.getByTestId('place-marker'), {
+      pointerType: 'mouse',
+    });
+    fireEvent.pointerMove(marker(), { pointerType: 'mouse' });
+    expect(fanned()).toBe(true);
+
+    fireEvent.pointerMove(screen.getByText('Elsewhere'), {
+      pointerType: 'touch',
+    });
+    expect(fanned()).toBe(true);
+  });
+
   // PIN-06
   it('does not fan out when a touch enters it', () => {
     setup();

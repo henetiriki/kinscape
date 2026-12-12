@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
 
+import { settled } from '@ks/e2e/settled';
+
 // 320 to 1440, and a phone on its side.
 const SIZES = [
   { height: 900, width: 320 },
@@ -107,7 +109,7 @@ export const wideAt = async (page: Page, route: string) => {
   for (const size of SIZES) {
     await page.setViewportSize(size);
     await page.goto(route);
-    await page.waitForLoadState('networkidle');
+    await settled(page);
     wide.push(...(await wideNow(page, size)));
   }
 

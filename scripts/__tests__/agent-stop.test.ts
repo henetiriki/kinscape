@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { parse } from 'yaml';
 
+import type { Step } from '@ks/scripts/__tests__/types';
 import type { Gh } from '@ks/scripts/types.ts';
 
 import { run } from '@ks/scripts/agent-stop.mts';
@@ -229,5 +232,133 @@ describe('run', () => {
       expect(errors.join()).toContain('Usage');
       expect(pushed).toEqual([]);
     });
+  });
+});
+
+type RunJob = { steps: (Step & Timed)[] } & Timed;
+type Timed = { 'timeout-minutes'?: number };
+
+const workflow = (): RunJob =>
+  (
+    parse(readFileSync('.github/workflows/claude-run.yml', 'utf8')) as {
+      jobs: { run: RunJob };
+    }
+  ).jobs.run;
+
+describe('claude-run.yml, job run', () => {
+  const step = (name: string) => {
+    const found = workflow().steps.find(each => each.name === name);
+
+    expect(found, `needs a step "${name}"`).toBeDefined();
+
+    return found as Step & Timed;
+  };
+  const index = (name: string) =>
+    workflow().steps.findIndex(each => each.name === name);
+
+  it('stops the job at 50 minutes and Claude at 45', () => {
+    expect(workflow()['timeout-minutes']).toBe(50);
+    expect(step('Run Claude Code')['timeout-minutes']).toBe(45);
+  });
+
+  it('notes the Claude start time right before Claude runs', () => {
+    expect(index('Note the Claude start time')).toBe(
+      index('Run Claude Code') - 1
+    );
+    expect(step('Note the Claude start time').run).toContain(
+      'CLAUDE_STARTED=$(date +%s)'
+    );
+  });
+
+  it('fetches the stop script from main, then pushes, before the working comment and the safety net', () => {
+    const fetch = step('Fetch the stop script');
+
+    expect(fetch.uses).toBeUndefined();
+    expect(fetch.env).toMatchObject({
+      GH_TOKEN: '${{ steps.bot.outputs.token }}',
+    });
+    expect(fetch.run).toContain('git fetch --depth=1 origin main');
+    expect(fetch.run).toContain(
+      'git archive FETCH_HEAD scripts | tar -x -C .agent-main'
+    );
+    expect(index('Run Claude Code')).toBeLessThan(
+      index('Fetch the stop script')
+    );
+    expect(index('Fetch the stop script')).toBeLessThan(
+      index('Push a stopped build')
+    );
+    expect(index('Push a stopped build')).toBeLessThan(
+      index('Remove the working comment')
+    );
+    expect(index('Push a stopped build')).toBeLessThan(
+      index('If Claude left no comment, post one')
+    );
+  });
+
+  it('runs the script with the bot token and the Claude outcome', () => {
+    const push = step('Push a stopped build');
+
+    expect(push.run).toContain('gh auth setup-git');
+    expect(push.run).toContain(
+      'node .agent-main/scripts/agent-stop.mts "$THREAD"'
+    );
+    expect(push.env).toMatchObject({
+      GH_TOKEN: '${{ steps.bot.outputs.token }}',
+      KIND: "${{ inputs.kind || inputs.plan && 'plan' || 'build' }}",
+      OUTCOME: '${{ steps.claude.outcome }}',
+      REF: '${{ inputs.ref }}',
+    });
+    expect(push.env?.GH_REPO).toBeDefined();
+    expect(push.env?.RUN_URL).toBeDefined();
+  });
+
+  it.each(['Fetch the stop script', 'Push a stopped build'])(
+    'runs "%s" after a stopped build only',
+    name => {
+      const condition = step(name).if ?? '';
+
+      expect(condition).toContain('always()');
+      expect(condition).toContain("inputs.kind == ''");
+      expect(condition).toContain('!inputs.plan');
+      expect(condition).toContain("steps.claude.outcome != 'success'");
+      expect(condition).toContain("steps.claude.outcome != 'skipped'");
+    }
+  );
+});
+
+// The run job holds only `scripts` of main, in `.agent-main`, and installs no package.
+describe('the imports of agent-stop.mts', () => {
+  it('are Node modules and types, which Node erases', () => {
+    const source = readFileSync('scripts/agent-stop.mts', 'utf8');
+    const specifiers = [
+      ...source.matchAll(/^import\s(?!type\b)[^;=]*?\bfrom\s+'([^']+)'/gm),
+    ].map(match => match[1]);
+
+    expect(specifiers).toEqual(['node:child_process']);
+  });
+});
+
+describe('build.md, step 3', () => {
+  const text = readFileSync('.github/agent/build.md', 'utf8');
+  const stepThree = text.slice(text.indexOf('\n3. '), text.indexOf('\n4. '));
+
+  it('skips the rows that a commit of an earlier build covers', () => {
+    expect(stepThree).toContain('gh pr view <n> --json commits');
+    expect(stepThree).toContain('`build(<id>): <row path>`');
+  });
+
+  it('commits each row, does not push between rows, and pushes once after the checks', () => {
+    expect(stepThree).toContain(
+      'Commit a component and its test in one commit.'
+    );
+    expect(stepThree).toContain('Do not push between rows.');
+    expect(stepThree).toContain(
+      'Push once, after the last checks, whether they pass or fail.'
+    );
+    expect(stepThree).not.toContain('Push before the last checks');
+  });
+
+  it('leaves the plan table as approved', () => {
+    expect(stepThree).toContain('A row commit does not mark the plan table.');
   });
 });

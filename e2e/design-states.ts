@@ -105,6 +105,45 @@ const editPanel = async (page: Page, answer: 'fail' | 'hold' | 'ok') => {
   await page.reload();
 };
 
+/** A synthetic named Place, as `/data/places` sends it. */
+const place = (id: string, name: string, at: number[], precision = 'farm') => ({
+  id,
+  latitude: at[0],
+  longitude: at[1],
+  names: [{ name }],
+  precision,
+  version: 1,
+});
+
+/** The Place of the fixed and the edit boards: the dev pages give it to the panel. */
+const EXAMPLE_FARM = place(
+  '01900000-0000-7000-a000-0000000000c1',
+  'Example Farm',
+  [-29.12, 26.21]
+);
+
+/**
+ * Answers `/data/places` with `places` for the boards of the Place name field. A dev page that opens
+ * its panel on mount asks as it loads, so its state reloads the page after the route (`reload`).
+ */
+const placesRoute = async (page: Page, places: unknown[], reload: boolean) => {
+  await page.route('**/data/places', route => route.fulfill({ json: places }));
+
+  if (reload) await page.reload();
+};
+
+/** The Places that the `pin-form-place-picked` board lists for "Riet". Rietfontein lies in the Cape Colony. */
+const RIET_PLACES = [
+  place('01900000-0000-7000-a000-0000000000c2', 'Rietfontein', [-30.55, 24.35]),
+  place('01900000-0000-7000-a000-0000000000c3', 'Rietkuil', [-29.5, 26.1]),
+  place(
+    '01900000-0000-7000-a000-0000000000c4',
+    'Rietvlei',
+    [-29.6, 26.3],
+    'town'
+  ),
+];
+
 /** Waits until the edit panel has its Persons and its fields. */
 const editReady = async (page: Page) => {
   await page.getByRole('combobox', { name: 'Person' }).waitFor();
@@ -123,11 +162,15 @@ export const DESKTOP_ONLY = new Set([
   'pin-edit-load-failed',
   'pin-edit-loading',
   'pin-edit-moved',
+  'pin-edit-place',
   'pin-form',
   'pin-form-empty',
   'pin-form-errors',
   'pin-form-existing-place',
   'pin-form-no-people',
+  'pin-form-place-empty',
+  'pin-form-place-fixed',
+  'pin-form-place-picked',
   'pin-form-save-failed',
   'pin-form-saving',
   'relationship-cycle',
@@ -225,6 +268,13 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
       .selectOption('farm');
     await page.getByLabel('Coordinates').blur();
   },
+  // The board shows the form of a Pin at a named Place: the name and the helper of its Place.
+  'pin-edit-place': async page => {
+    await placesRoute(page, [EXAMPLE_FARM], false);
+    await editPanel(page, 'ok');
+    await page.getByLabel('Place name').and(page.locator(':enabled')).waitFor();
+    await editReady(page);
+  },
   'pin-form': async page => {
     await openPinForm(page);
     await fillPinForm(page);
@@ -257,6 +307,31 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   'pin-form-no-people': async page => {
     await page.getByRole('button', { name: 'Add a pin' }).click();
     await page.getByText('No people yet').waitFor();
+  },
+  // The board is the empty form with the "Place name" field above Coordinates.
+  'pin-form-place-empty': async page => {
+    await placesRoute(page, RIET_PLACES, false);
+    await openPinForm(page);
+    await page.getByLabel('Place name').and(page.locator(':enabled')).waitFor();
+  },
+  // The page opens the panel at Example Farm, which `/data/places` names.
+  'pin-form-place-fixed': async page => {
+    await placesRoute(page, [EXAMPLE_FARM], true);
+    await page.getByText('Example Farm', { exact: true }).waitFor();
+    await page.getByRole('combobox', { name: 'Person' }).waitFor();
+  },
+  // The board shows the pick of Rietfontein: its helper, and its point and precision, fixed.
+  'pin-form-place-picked': async page => {
+    await placesRoute(page, RIET_PLACES, false);
+    await openPinForm(page);
+
+    const field = page.getByLabel('Place name');
+
+    await field.and(page.locator(':enabled')).waitFor();
+    await field.fill('Riet');
+    await page.getByRole('option').filter({ hasText: 'Rietfontein' }).click();
+    await page.getByText('Farm · Cape Colony').waitFor();
+    await field.blur();
   },
   'pin-form-save-failed': async page => {
     await saveWith(page, 'abort');

@@ -23,6 +23,7 @@ import type {
   MapHandle,
   OpenPin,
   Padding,
+  PanelMap,
   Search,
   SearchFieldProps,
   SearchMap,
@@ -412,8 +413,11 @@ type ShellProps = {
   /** A click on a Pin, with its id. */
   onOpenPin?: (id: string) => void;
   onSignOut: () => Promise<unknown>;
-  /** The panel in the place of the Layers panel on a desktop. A phone shows none. */
-  panel?: ReactNode;
+  /**
+   * The panel in the place of the Layers panel on a desktop, made from the Map date and the Polity
+   * on it. With no node, the Layers panel shows. A phone shows none.
+   */
+  panel?: (map: PanelMap) => ReactNode;
   /** The Pin whose popup is open. */
   pin?: PinProp;
   /** The search of the `search` slot: the bar on a desktop, the Account pill on a phone. */
@@ -744,7 +748,10 @@ const ShellLayout = ({
       panel={
         phone
           ? undefined
-          : (panel ?? <LayersTab {...layerProps} filters={props.filters} />)
+          : (panel?.({
+              mapDay: state.mapDay,
+              polity: state.chain.polityAt,
+            }) ?? <LayersTab {...layerProps} filters={props.filters} />)
       }
       zoom={phone ? undefined : <Zoom limits={state.limits} map={state.map} />}>
       <MapPane padding={padding} phone={phone} props={props} state={state} />

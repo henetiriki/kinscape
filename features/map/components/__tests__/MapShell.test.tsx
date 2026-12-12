@@ -924,7 +924,7 @@ it('puts `action` in the action slot and `panel` in the place of the Layers pane
       action={<button type='button'>Add a pin</button>}
       coverage={coverage}
       layers={layers}
-      panel={<p>The form panel</p>}
+      panel={() => <p>The form panel</p>}
       sources={sources}
     />
   );
@@ -944,6 +944,29 @@ it('puts `action` in the action slot and `panel` in the place of the Layers pane
   expect(screen.queryByTestId('action-slot')).toBeNull();
   expect(screen.getByTestId('panel-slot').textContent).toContain('Polities');
   screen.getByRole('tab', { name: 'Layers' });
+});
+
+// M3.3.12 D10
+it('gives `panel` the Map date and the Polity on it', () => {
+  const panel = vi.fn(() => <p>The form panel</p>);
+
+  render(
+    <MapShell
+      {...account}
+      coverage={coverage}
+      layers={layers}
+      panel={panel}
+      sources={sources}
+    />
+  );
+
+  const [[map]] = panel.mock.calls as unknown as [
+    [{ mapDay: number; polity: (point: object) => string | undefined }],
+  ];
+
+  expect(map.mapDay).toBe(dayOf(new Date()));
+  // The polity data has not loaded in this test.
+  expect(map.polity({ latitude: -26, longitude: 28 })).toBeUndefined();
 });
 
 describe('on a phone', () => {
@@ -984,7 +1007,7 @@ describe('on a phone', () => {
         {...account}
         coverage={coverage}
         layers={layers}
-        panel={<p>The form panel</p>}
+        panel={() => <p>The form panel</p>}
         sources={sources}
       />
     );

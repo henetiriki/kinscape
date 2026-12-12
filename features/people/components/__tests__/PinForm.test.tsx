@@ -7,6 +7,7 @@ import {
   PRECISION_OPTIONS,
 } from '@ks/features/people/components/pin-messages.ts';
 import { PinForm } from '@ks/features/people/components/PinForm';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { parsePlaceId } from '@ks/lib/domain/ids/ids.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
 import { PLACE_PRECISIONS } from '@ks/lib/domain/places/schemas.mts';
@@ -27,13 +28,28 @@ const PERSON = {
 
 const fetchStub = vi.fn();
 
+// The Map date of the boards, and a Polity on each side of 25°E.
+const MAP = {
+  mapDay: toDay('1901-06-14'),
+  polity: ({ longitude }: { longitude: number }) =>
+    longitude < 25 ? 'Cape Colony' : 'Orange Free State',
+};
+
+/** Answers `/data/places` with `places` and each other request with `people`. */
+const answer = (people: unknown, places: unknown = []) =>
+  fetchStub.mockImplementation(async (url: string) =>
+    Response.json(url === '/data/places' ? places : people)
+  );
+
 const setup = (
   props: Partial<Parameters<typeof PinForm>[0]> = {},
-  people: unknown = [PERSON]
+  people: unknown = [PERSON],
+  places: unknown = []
 ) => {
-  fetchStub.mockImplementation(async () => Response.json(people));
+  answer(people, places);
 
   const handlers = {
+    map: MAP,
     onCancel: vi.fn(),
     onSave: vi.fn(async () => ({ ok: true })),
     onSaved: vi.fn(),
@@ -90,9 +106,14 @@ afterEach(() => {
 });
 
 const renderWithPoint = (point?: typeof POINT) => {
-  fetchStub.mockImplementation(async () => Response.json([PERSON]));
+  answer([PERSON]);
 
-  const props = { onCancel: vi.fn(), onSave: vi.fn(), onSaved: vi.fn() };
+  const props = {
+    map: MAP,
+    onCancel: vi.fn(),
+    onSave: vi.fn(),
+    onSaved: vi.fn(),
+  };
   const form = (at?: typeof POINT) => (
     <QueryProvider>
       <PinForm {...props} point={at} />
@@ -330,14 +351,19 @@ it('shows the loading look until the Persons arrive, with the Save button off', 
   fetchStub.mockImplementation(() => new Promise(() => {}));
   render(
     <QueryProvider>
-      <PinForm onCancel={vi.fn()} onSave={vi.fn()} onSaved={vi.fn()} />
+      <PinForm
+        map={MAP}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+        onSaved={vi.fn()}
+      />
     </QueryProvider>
   );
 
   expect(screen.getByRole('heading', { name: 'Add a pin' })).toBeInstanceOf(
     HTMLElement
   );
-  expect(screen.getAllByTestId('loading-bar')).toHaveLength(10);
+  expect(screen.getAllByTestId('loading-bar')).toHaveLength(11);
   for (const name of [
     'Address as recorded',
     'Coordinates',
@@ -345,6 +371,7 @@ it('shows the loading look until the Persons arrive, with the Save button off', 
     'Event type',
     'Notes',
     'Person',
+    'Place name',
     'Precision',
     'Sources',
   ]) {
@@ -360,11 +387,16 @@ it('shows the loading look until the Persons arrive, with the Save button off', 
 });
 
 it('shows an alert and "Try again" when the Persons do not load, and loads them again', async () => {
+  answer([PERSON]);
   fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
-  fetchStub.mockResolvedValue(Response.json([PERSON]));
   render(
     <QueryProvider>
-      <PinForm onCancel={vi.fn()} onSave={vi.fn()} onSaved={vi.fn()} />
+      <PinForm
+        map={MAP}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+        onSaved={vi.fn()}
+      />
     </QueryProvider>
   );
 
@@ -378,7 +410,8 @@ it('shows an alert and "Try again" when the Persons do not load, and loads them 
 
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await ready()).toBeInstanceOf(HTMLElement);
-  expect(fetchStub).toHaveBeenCalledTimes(2);
+  // The Persons twice, and the Places once.
+  expect(fetchStub).toHaveBeenCalledTimes(3);
 });
 
 it('shows the notice with a link to add a person when the Tree has none', async () => {
@@ -661,8 +694,19 @@ const query = (over: Partial<EditQuery> = {}): EditQuery =>
     ...over,
   }) as EditQuery;
 
-const setupEdit = (over: Partial<EditQuery> = {}, people: unknown = [PERSON]) =>
-  setup({ edit: { id: PIN_ID, query: query(over) } }, people);
+/** The Place of the edited Pin, at the point of `FIELDS`. */
+const PLACE_ID = '01900000-0000-7000-a000-0000000000c1';
+
+const setupEdit = (
+  over: Partial<EditQuery> = {},
+  people: unknown = [PERSON],
+  places: unknown = []
+) =>
+  setup(
+    { edit: { id: PIN_ID, placeId: PLACE_ID, query: query(over) } },
+    people,
+    places
+  );
 
 it('shows the title "Edit a pin" and the values of the Pin', async () => {
   setupEdit();
@@ -758,7 +802,7 @@ it('shows the loading look while the fields are pending, with Save off', async (
   expect(screen.getByRole('heading', { name: 'Edit a pin' })).toBeInstanceOf(
     HTMLElement
   );
-  expect(screen.getAllByTestId('loading-bar')).toHaveLength(10);
+  expect(screen.getAllByTestId('loading-bar')).toHaveLength(11);
   expect(
     (screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled
   ).toBe(true);
@@ -770,7 +814,8 @@ it('shows the loading look until the Persons arrive, when the fields are there',
   render(
     <QueryProvider>
       <PinForm
-        edit={{ id: PIN_ID, query: query() }}
+        edit={{ id: PIN_ID, placeId: PLACE_ID, query: query() }}
+        map={MAP}
         onCancel={vi.fn()}
         onSave={vi.fn()}
         onSaved={vi.fn()}
@@ -778,7 +823,7 @@ it('shows the loading look until the Persons arrive, when the fields are there',
     </QueryProvider>
   );
 
-  expect(screen.getAllByTestId('loading-bar')).toHaveLength(10);
+  expect(screen.getAllByTestId('loading-bar')).toHaveLength(11);
 });
 
 it('shows the Pin alert and asks again for the fields when they do not load', async () => {
@@ -793,28 +838,30 @@ it('shows the Pin alert and asks again for the fields when they do not load', as
 
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(refetch).toHaveBeenCalledTimes(1);
-  // The Persons loaded, so only the fields ask again.
-  expect(fetchStub).toHaveBeenCalledTimes(1);
+  // The Persons and the Places loaded, so only the fields ask again.
+  expect(fetchStub).toHaveBeenCalledTimes(2);
 });
 
 it('keeps the loading look while a failed query asks again', async () => {
   setupEdit({ data: undefined, isError: true, isFetching: true });
 
-  expect(screen.getAllByTestId('loading-bar')).toHaveLength(10);
+  expect(screen.getAllByTestId('loading-bar')).toHaveLength(11);
 });
 
 it('shows the Pin title when the fields and the Persons both fail, and asks again for both', async () => {
   const refetch = vi.fn();
 
+  answer([PERSON]);
   fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
-  fetchStub.mockResolvedValue(Response.json([PERSON]));
   render(
     <QueryProvider>
       <PinForm
         edit={{
           id: PIN_ID,
+          placeId: PLACE_ID,
           query: query({ data: undefined, isError: true, refetch }),
         }}
+        map={MAP}
         onCancel={vi.fn()}
         onSave={vi.fn()}
         onSaved={vi.fn()}
@@ -828,18 +875,19 @@ it('shows the Pin title when the fields and the Persons both fail, and asks agai
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(refetch).toHaveBeenCalledTimes(1);
   // The fake query stays failed, so the alert stays; the Persons asked again.
-  await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(3));
 });
 
 it('shows the Persons title when only the Persons fail, and asks again only for them', async () => {
   const refetch = vi.fn();
 
+  answer([PERSON]);
   fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
-  fetchStub.mockResolvedValue(Response.json([PERSON]));
   render(
     <QueryProvider>
       <PinForm
-        edit={{ id: PIN_ID, query: query({ refetch }) }}
+        edit={{ id: PIN_ID, placeId: PLACE_ID, query: query({ refetch }) }}
+        map={MAP}
         onCancel={vi.fn()}
         onSave={vi.fn()}
         onSaved={vi.fn()}

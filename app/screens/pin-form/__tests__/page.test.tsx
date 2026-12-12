@@ -16,6 +16,7 @@ import ExistingPlacePage, {
   metadata as existingMetadata,
 } from '@ks/app/screens/pin-form/existing-place/page';
 import Page, { metadata } from '@ks/app/screens/pin-form/page';
+import { MAP_DATE } from '@ks/lib/design/samples.mts';
 
 // PIN-01. Data is synthetic.
 it('puts the button of the add-pin hook in the action slot of the map frame', async () => {
@@ -36,10 +37,24 @@ it('puts the button of the add-pin hook in the action slot of the map frame', as
 });
 
 it('puts the panel of the hook in the place of the tabbed panel', async () => {
-  addPin.mockReturnValue({ panel: <p>The form panel</p> });
+  const panel = vi.fn(() => <p>The form panel</p>);
+
+  addPin.mockReturnValue({ panel });
   render(await Page());
 
   expect(screen.getByTestId('panel-slot').textContent).toBe('The form panel');
+  // The Map date of the boards, and a Polity on each side of 25°E.
+  const [[map]] = panel.mock.calls as unknown as [
+    [{ mapDay: number; polity: (point: object) => string }],
+  ];
+
+  expect(map.mapDay).toBe(MAP_DATE);
+  expect(map.polity({ latitude: -30.55, longitude: 24.35 })).toBe(
+    'Cape Colony'
+  );
+  expect(map.polity({ latitude: -29.12, longitude: 26.21 })).toBe(
+    'Orange Free State'
+  );
   expect(
     screen.queryByRole('complementary', { name: 'Layers and filters' })
   ).toBeNull();
@@ -77,7 +92,8 @@ it('opens the edit panel for a synthetic Pin on the edit page', async () => {
   render(await EditPage());
 
   expect(edit).toHaveBeenCalledExactlyOnceWith(
-    '01900000-0000-7000-b000-0000000000d1'
+    '01900000-0000-7000-b000-0000000000d1',
+    '01900000-0000-7000-a000-0000000000c1'
   );
   expect(editMetadata.title).toBe('Edit a pin');
 });

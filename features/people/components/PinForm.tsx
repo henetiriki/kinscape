@@ -8,10 +8,12 @@ import type { ClickPoint } from '@ks/app/components/overlays/types';
 import type {
   FixedPlace,
   PinEdit,
+  PinMap,
   PinMessages,
 } from '@ks/features/people/components/types.ts';
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
-import type { Place } from '@ks/lib/domain/places/types.ts';
+import type { PinEditFields } from '@ks/lib/domain/pins/types.ts';
+import type { NamedPlace, Place } from '@ks/lib/domain/places/types.ts';
 
 import { Button } from '@ks/app/components/actions/Button';
 import { Alert } from '@ks/app/components/feedback/Alert';
@@ -30,6 +32,8 @@ import {
   pinMessages,
   PRECISION_OPTIONS,
 } from '@ks/features/people/components/pin-messages.ts';
+import { PlaceField } from '@ks/features/people/components/PlaceField';
+import { usePlaceName } from '@ks/features/people/components/usePlaceName';
 import { usePeople } from '@ks/features/people/query';
 import { uuidV7 } from '@ks/lib/domain/ids/ids.mts';
 import { checkPin, checkPinUpdate } from '@ks/lib/domain/pins/form.mts';
@@ -44,6 +48,7 @@ const LOADING_FIELDS = [
   ['Person', ['m']],
   ['Event type', ['s']],
   ['Date', ['s']],
+  ['Place name', ['m']],
   ['Coordinates', ['m']],
   ['Address as recorded', ['l']],
   ['Precision', ['xs']],
@@ -73,6 +78,8 @@ type PinFormProps = {
    * sends an update with the `version`. The caller gives the form a new `key` for another Pin.
    */
   edit?: PinEdit;
+  /** The Map date and the Polity on it: the Place name field shows the names and Polities of that day (D4). */
+  map: PinMap;
   onCancel: () => void;
   onSave: (input: unknown) => Promise<{ ok: boolean }>;
   onSaved: () => void;
@@ -267,13 +274,61 @@ const useSend = (
   return { failed, saving, send };
 };
 
+/**
+ * The Place that a save uses, besides a new point. A fixed Place wins. A pick of another Place is an
+ * existing Place. A pick of the Pin's own Place (`own`) leaves it where it is (D9).
+ */
+const placeTarget = (
+  picked: NamedPlace | undefined,
+  edit: PinEdit | undefined,
+  fixed: FixedPlace | undefined
+) => {
+  const own = picked !== undefined && picked.id === edit?.placeId;
+
+  return { existing: fixed ?? (own ? undefined : picked), own };
+};
+
+/**
+ * What the Coordinates and Precision fields show. A fixed Place or a pick sets both and disables
+ * them. An edit that keeps its point shows the Precision of its Place, disabled. Otherwise the user
+ * sets them, and a pick that the user drops brings back the values from before it (D2).
+ */
+const placeView = ({
+  editFields,
+  picked,
+  place,
+  stays,
+  text,
+  userPrecision,
+}: {
+  editFields?: PinEditFields;
+  picked?: NamedPlace;
+  place?: FixedPlace;
+  stays: boolean;
+  text: string;
+  userPrecision?: string;
+}) => {
+  const own = place ?? picked;
+  const precision = stays
+    ? editFields!.precision
+    : (userPrecision ?? editFields?.precision ?? 'approximate');
+
+  return {
+    coordinates: picked ? pointText(picked) : text,
+    fixed: own !== undefined,
+    precision: own ? own.precision : precision,
+    precisionFixed: own !== undefined || stays,
+  };
+};
+
 const usePinForm = (
   props: PinFormProps,
   form: RefObject<HTMLFormElement | null>
 ) => {
-  const { edit, onCancel, onSave, onSaved, place } = props;
+  const { edit, map, onCancel, onSave, onSaved, place } = props;
   const titleId = useId();
   const people = usePeople();
+  const [userPrecision, setPrecision] = useState<string>();
   const [ids] = useState(() => ({ pin: uuidV7(), place: uuidV7() }));
   const [picked, setPicked] = useState<{ person?: PersonSummary }>();
   const [messages, setMessages] = useState<PinMessages>({});
@@ -284,6 +339,13 @@ const usePinForm = (
     ({ id }) => id === editState.fields?.personId
   );
   const person = picked ? picked.person : defaultPerson;
+  const placeName = usePlaceName({
+    edit,
+    fixed: place,
+    map,
+    stays: editState.stays,
+  });
+  const target = placeTarget(placeName.picked, edit, place);
 
   useEscClose(form, onCancel);
 
@@ -298,10 +360,10 @@ const usePinForm = (
       {
         edit: edit && {
           id: edit.id,
-          stays: editState.stays,
+          stays: editState.stays || target.own,
           version: editState.fields!.version,
         },
-        existing: place,
+        existing: target.existing,
       },
       person
     );
@@ -323,11 +385,20 @@ const usePinForm = (
     loading,
     messages,
     people,
+    placeName,
     save,
     saving,
     setPerson: (next?: PersonSummary) => setPicked({ person: next }),
-    stays: editState.stays,
+    setPrecision,
     titleId,
+    view: placeView({
+      editFields: editState.fields,
+      picked: placeName.picked,
+      place,
+      stays: editState.stays,
+      text: coordinates.text,
+      userPrecision,
+    }),
   };
 };
 
@@ -422,22 +493,60 @@ const EventFields = ({
   </>
 );
 
+/**
+ * The "Place name" field (EXP-04). A fixed Place shows its name on the Map date as text, or an
+ * empty read-only field if it has no name. Any other form lists the named Places of the Tree.
+ */
+const PlaceName = ({
+  map,
+  place,
+  placeName,
+}: Pick<Form, 'placeName'> & Pick<PinFormProps, 'map' | 'place'>) => {
+  if (place === undefined) {
+    return (
+      <PlaceField
+        day={map.mapDay}
+        disabled={placeName.loading}
+        helper={placeName.helper}
+        onPick={placeName.onPick}
+        onType={placeName.onType}
+        places={placeName.places}
+        polity={map.polity}
+        text={placeName.text}
+      />
+    );
+  }
+
+  return placeName.fixedName ? (
+    <div className={styles.stack}>
+      <Text variant='label'>Place name</Text>
+      <Text as='p' variant='body'>
+        {placeName.fixedName}
+      </Text>
+    </div>
+  ) : (
+    <TextField label='Place name' readOnly value='' />
+  );
+};
+
 const PlaceFields = ({
   coordinates,
   editFields,
   messages,
-  place,
-  stays,
-}: Pick<Form, 'coordinates' | 'editFields' | 'messages' | 'stays'> &
-  Pick<PinFormProps, 'place'>) => (
+  setPrecision,
+  view,
+}: Pick<
+  Form,
+  'coordinates' | 'editFields' | 'messages' | 'setPrecision' | 'view'
+>) => (
   <>
     <TextField
       aria-required='true'
       autoComplete='off'
-      disabled={place !== undefined}
+      disabled={view.fixed}
       error={messages.coordinates}
       helper={
-        place
+        view.fixed
           ? 'This Place is fixed. You cannot change its point.'
           : 'In decimal degrees, such as -33.93, 18.42.'
       }
@@ -445,7 +554,7 @@ const PlaceFields = ({
       name='coordinates'
       onChange={event => coordinates.setText(event.target.value)}
       spellCheck={false}
-      value={coordinates.text}
+      value={view.coordinates}
     />
     <TextField
       defaultValue={editFields?.address}
@@ -455,17 +564,15 @@ const PlaceFields = ({
     />
     <div className={styles.stack}>
       <SelectField
-        defaultValue={
-          place?.precision ?? editFields?.precision ?? 'approximate'
-        }
-        disabled={place !== undefined || stays}
+        disabled={view.precisionFixed}
         error={messages.precision}
-        key={stays ? 'fixed' : 'free'}
         label='Precision'
         name='precision'
+        onChange={event => setPrecision(event.target.value)}
         options={PRECISION_OPTIONS}
+        value={view.precision}
       />
-      {(place || stays) && (
+      {view.precisionFixed && (
         <Text variant='small'>This is the precision of the Place.</Text>
       )}
     </div>
@@ -494,7 +601,11 @@ const NoteFields = ({
   </>
 );
 
-const Fields = ({ f, place }: { f: Form } & Pick<PinFormProps, 'place'>) => (
+const Fields = ({
+  f,
+  map,
+  place,
+}: { f: Form } & Pick<PinFormProps, 'map' | 'place'>) => (
   <>
     {f.failed && (
       <Alert title="Couldn't save the pin" tone='error'>
@@ -508,12 +619,13 @@ const Fields = ({ f, place }: { f: Form } & Pick<PinFormProps, 'place'>) => (
       setPerson={f.setPerson}
     />
     <EventFields editFields={f.editFields} messages={f.messages} />
+    <PlaceName map={map} place={place} placeName={f.placeName} />
     <PlaceFields
       coordinates={f.coordinates}
       editFields={f.editFields}
       messages={f.messages}
-      place={place}
-      stays={f.stays}
+      setPrecision={f.setPrecision}
+      view={f.view}
     />
     <NoteFields editFields={f.editFields} messages={f.messages} />
   </>
@@ -523,8 +635,9 @@ const Fields = ({ f, place }: { f: Form } & Pick<PinFormProps, 'place'>) => (
 const Body = ({
   edit,
   f,
+  map,
   place,
-}: { f: Form } & Pick<PinFormProps, 'edit' | 'place'>) => {
+}: { f: Form } & Pick<PinFormProps, 'edit' | 'map' | 'place'>) => {
   if (f.loading) return <LoadingFields />;
   if (f.loadFailed) {
     return (
@@ -532,7 +645,7 @@ const Body = ({
     );
   }
 
-  return <Fields f={f} place={place} />;
+  return <Fields f={f} map={map} place={place} />;
 };
 
 /**
@@ -560,7 +673,7 @@ export const PinForm = (props: PinFormProps) => {
           </Text>
         </div>
         <div className={styles.body}>
-          <Body edit={props.edit} f={f} place={props.place} />
+          <Body edit={props.edit} f={f} map={props.map} place={props.place} />
         </div>
         <div className={styles.actions}>
           {!f.loadFailed && (

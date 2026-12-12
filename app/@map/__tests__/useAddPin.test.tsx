@@ -17,7 +17,7 @@ vi.mock('@ks/features/pins', () => ({
 }));
 vi.mock('@ks/features/people', () => ({
   PinForm: (props: {
-    edit?: { id: string; query: unknown };
+    edit?: { id: string; placeId: string; query: unknown };
     onCancel: () => void;
     onSave: (input: unknown) => Promise<{ ok: boolean }>;
     onSaved: () => void;
@@ -47,6 +47,7 @@ vi.mock('@ks/features/people', () => ({
   },
 }));
 
+import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { PinId, PlaceId } from '@ks/lib/domain/ids/types.ts';
 
 import { createPinAction, updatePinAction } from '@ks/app/@map/actions';
@@ -71,16 +72,18 @@ const PLACE_2 = {
   precision: 'town',
 } as const;
 
+const PANEL_MAP = { mapDay: 90_000 as Day, polity: () => 'Cape Colony' };
+
 const Probe = () => {
   const { action, addHere, click, closeClick, edit, onEmptyClick, panel } =
     useAddPin(onSaved);
 
   return (
     <>
-      <button onClick={() => edit?.(PIN_1)} type='button'>
+      <button onClick={() => edit?.(PIN_1, 'place-1')} type='button'>
         Edit 1
       </button>
-      <button onClick={() => edit?.(PIN_2)} type='button'>
+      <button onClick={() => edit?.(PIN_2, 'place-2')} type='button'>
         Edit 2
       </button>
       <button onClick={() => addHere?.(PLACE_1)} type='button'>
@@ -90,7 +93,7 @@ const Probe = () => {
         Here 2
       </button>
       <div data-testid='action'>{action}</div>
-      <div data-testid='panel'>{panel}</div>
+      <div data-testid='panel'>{panel?.(PANEL_MAP)}</div>
       <div data-testid='click'>
         {click && (
           <span data-testid='position'>{click.position.join(',')}</span>
@@ -139,6 +142,20 @@ it('gives the button while the panel is closed, and the panel while it is open',
   fireEvent.click(screen.getByRole('button', { name: 'Add a pin' }));
   expect(slot('action').textContent).toBe('');
   expect(slot('panel').textContent).toContain('Cancel form');
+});
+
+// M3.3.12 D10
+it('gives the add form and the edit form the Map date and the Polity, and the edit its Place', () => {
+  render(<Probe />);
+  fireEvent.click(screen.getByRole('button', { name: 'Add a pin' }));
+  expect(form.mock.lastCall![0].map).toBe(PANEL_MAP);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Edit 1' }));
+  expect(form.mock.lastCall![0].map).toBe(PANEL_MAP);
+  expect(form.mock.lastCall![0].edit).toMatchObject({
+    id: PIN_1,
+    placeId: 'place-1',
+  });
 });
 
 it('closes the panel on cancel and gives the button again', () => {

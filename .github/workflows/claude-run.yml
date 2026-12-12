@@ -179,8 +179,9 @@ jobs:
     if: ${{ !cancelled() && (inputs.kind == 'respond' || needs.gate.result == 'success' && needs.gate.outputs.go == 'true') }}
     # One run per thread at a time, so a reply, a revision and a build never overlap.
     concurrency: thread-${{ inputs.thread }}
-    # A stuck agent stops here; the longest build so far took 17 minutes.
-    timeout-minutes: 45
+    # A stuck agent stops here. `Run Claude Code` stops at 45 minutes; the five minutes left let the
+    # steps with `if: always()` push a stopped build and comment.
+    timeout-minutes: 50
     runs-on: ubuntu-latest
     env:
       THREAD: ${{ inputs.thread }}
@@ -188,7 +189,7 @@ jobs:
       CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
     steps:
       # First, because a respond run's checkout needs it; the job's timeout keeps it fresh: it lasts
-      # an hour and the job 45 minutes. The commit check below needs it too.
+      # an hour and the job 50 minutes. The commit check below needs it too.
       - name: Create the bot's token
         id: bot
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -322,11 +323,16 @@ jobs:
           [View run]($RUN_URL)" --jq .id)
           echo "WORKING_COMMENT_ID=$id" >> "$GITHUB_ENV"
 
+      # The stop step below tells from this time whether Claude ran to its limit.
+      - name: Note the Claude start time
+        run: echo "CLAUDE_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
       # Loads the agent files, runs Claude Code and uploads its output: see
       # .github/actions/run-claude/action.yml. It runs from main, so the checked-out branch can't
       # change it. The caller's prompt and model flags say what to do.
       - name: Run Claude Code
         id: claude
+        timeout-minutes: 45
         uses: henetiriki/kinscape/.github/actions/run-claude@ec1661ee7076b6e9863410a7c24576bef0c5a46e
         with:
           files: ${{ inputs.agent_files }}
@@ -342,6 +348,36 @@ jobs:
           main_files: ${{ inputs.main_files }}
           # 'false' only if the `own` job found the bot's own PR; a skipped or failed `own` gives 'true'.
           restrict_untrusted_prs: ${{ needs.own.outputs.own == 'true' && 'false' || 'true' }}
+
+      # A build commits each row and pushes once, at its end. A build that stopped before that push
+      # (a timeout, a cancel or an error) keeps its row commits: scripts/agent-stop.mts pushes them
+      # and comments. The script comes from main, like the gate's, so the PR branch can't change it.
+      # Git copies it, not `actions/checkout`: the `Prepare the workspace` action owns the
+      # checkout of this job. The script has no import but a type, which Node erases.
+      # These two steps come before the safety net, which counts the bot's comments, so it stays
+      # quiet after the stop comment. A run that is not a build, or whose Claude step did not run
+      # or succeeded, skips both.
+      - name: Fetch the stop script
+        if: always() && inputs.kind == '' && !inputs.plan && steps.claude.outcome != 'skipped' && steps.claude.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+        run: |
+          gh auth setup-git
+          git fetch --depth=1 origin main
+          mkdir .agent-main
+          git archive FETCH_HEAD scripts | tar -x -C .agent-main
+      - name: Push a stopped build
+        if: always() && inputs.kind == '' && !inputs.plan && steps.claude.outcome != 'skipped' && steps.claude.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          KIND: ${{ inputs.kind || inputs.plan && 'plan' || 'build' }}
+          OUTCOME: ${{ steps.claude.outcome }}
+          REF: ${{ inputs.ref }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh auth setup-git
+          node .agent-main/scripts/agent-stop.mts "$THREAD"
 
       # Before the safety net, which counts the bot's comments and would take this one for Claude's.
       - name: Remove the working comment

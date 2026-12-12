@@ -534,13 +534,48 @@ const placeNameMethods = (
 });
 
 /**
+ * Runs `write` for a Pin at a saved Place, and gives the Place `name` if the Pin saves. The result
+ * is `conflict`, and `write` does not run, if the Place has names. The name raises the Place
+ * `version` by 1.
+ */
+const namedPin = async <Refusal extends 'conflict' | 'not-found'>(
+  memory: Memory,
+  scope: TreeScope,
+  { name, placeId }: { name: string; placeId: string },
+  write: () => Promise<Result<Pin, Refusal>>
+): Promise<Result<Pin, 'conflict' | Refusal>> => {
+  const id = parsePlaceId(placeId);
+
+  if (
+    !frozen(memory, scope) &&
+    id !== undefined &&
+    placeNamesOf(memory, scope)?.has(id) === true
+  ) {
+    return err('conflict');
+  }
+
+  const saved = await write();
+
+  if (saved.ok) {
+    const places = placesOf(memory, scope)!;
+    const place = places.get(id!)!;
+
+    places.set(id!, { ...place, version: place.version + 1 });
+    placeNamesOf(memory, scope)!.set(id!, [{ name }]);
+  }
+
+  return saved;
+};
+
+/**
  * Saves `place`, then runs `write`. If `write` fails, the Place goes, unless it was saved before
- * the call.
+ * the call. A Place that the call makes gets `name` after the Pin saves. A Place saved before keeps
+ * its names.
  */
 const placedPin = async <Refusal extends 'conflict' | 'not-found'>(
   memory: Memory,
   scope: TreeScope,
-  place: PlaceInput,
+  { name, place }: { name: string | undefined; place: PlaceInput },
   write: () => Promise<Result<Pin, Refusal>>
 ): Promise<Result<Pin, 'not-found' | Refusal>> => {
   const placeId = parsePlaceId(place.id);
@@ -558,6 +593,10 @@ const placedPin = async <Refusal extends 'conflict' | 'not-found'>(
     placesOf(memory, scope)?.delete(placeId as PlaceId);
   }
 
+  if (saved.ok && !existed && name !== undefined) {
+    placeNamesOf(memory, scope)!.set(placeId!, [{ name }]);
+  }
+
   return saved;
 };
 
@@ -573,18 +612,23 @@ const pinMethods = (
   | 'updatePin'
   | 'updatePinAt'
 > => {
-  const addPin: TreeStore['addPin'] = async ({ pin, ...scope }) => {
+  const savePin = async ({
+    pin,
+    ...scope
+  }: { pin: PinInput } & TreeScope): Promise<Result<Pin, 'not-found'>> => {
     const pinned = pinnable(memory, scope, pin);
 
     return savedOrNotFound(
       added(memory, scope, pinsOf(memory, scope), pinned?.id, pinned ?? pin)
     );
   };
-  const updatePin: TreeStore['updatePin'] = async ({
+  const replacePin = async ({
     pin,
     version,
     ...scope
-  }) => {
+  }: { pin: PinInput; version: number } & TreeScope): Promise<
+    Result<Pin, 'conflict' | 'not-found'>
+  > => {
     const pinned = pinnable(memory, scope, pin);
 
     return updated(
@@ -598,10 +642,15 @@ const pinMethods = (
   };
 
   return {
-    addPin,
-    addPinAt: async ({ pin, place, ...scope }) =>
-      placedPin(memory, scope, place, () =>
-        addPin({ ...scope, pin: { ...pin, placeId: place.id } })
+    addPin: async ({ name, pin, ...scope }) =>
+      name === undefined
+        ? savePin({ ...scope, pin })
+        : namedPin(memory, scope, { name, placeId: pin.placeId }, () =>
+            savePin({ ...scope, pin })
+          ),
+    addPinAt: async ({ name, pin, place, ...scope }) =>
+      placedPin(memory, scope, { name, place }, () =>
+        savePin({ ...scope, pin: { ...pin, placeId: place.id } })
       ),
     findPin: async ({ pinId, ...scope }) =>
       structuredClone(pinsOf(memory, scope)?.get(parsePinId(pinId) as PinId)),
@@ -609,10 +658,15 @@ const pinMethods = (
       spanned(memory, scope).map(({ pin, span }) => ({ ...pin, span })),
     listPinsOn: async ({ day, ...scope }) =>
       spanned(memory, scope, day).map(({ pin }) => pin),
-    updatePin,
-    updatePinAt: async ({ pin, place, version, ...scope }) =>
-      placedPin(memory, scope, place, () =>
-        updatePin({
+    updatePin: async ({ name, pin, version, ...scope }) =>
+      name === undefined
+        ? replacePin({ ...scope, pin, version })
+        : namedPin(memory, scope, { name, placeId: pin.placeId }, () =>
+            replacePin({ ...scope, pin, version })
+          ),
+    updatePinAt: async ({ name, pin, place, version, ...scope }) =>
+      placedPin(memory, scope, { name, place }, () =>
+        replacePin({
           ...scope,
           pin: { ...pin, placeId: place.id },
           version,

@@ -171,6 +171,9 @@ describe('memoryStore seed', () => {
       ).toEqual(NOT_FOUND);
       expect(await store.listPlaceNames(scope)).toEqual([]);
       expect(await store.addPin({ ...scope, pin: PIN })).toEqual(NOT_FOUND);
+      expect(
+        await store.addPin({ ...scope, name: 'Gqeberha', pin: PIN })
+      ).toEqual(NOT_FOUND);
       expect(await store.updatePin({ ...scope, pin: PIN, version: 1 })).toEqual(
         NOT_FOUND
       );

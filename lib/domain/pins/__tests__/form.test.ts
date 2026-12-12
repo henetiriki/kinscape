@@ -144,6 +144,43 @@ describe('checkPin', () => {
     );
   });
 
+  // EXP-04: M3.3.13 D5
+  it.each([
+    ['a new point', point],
+    ['an existing Place', { id: PLACE, kind: 'existing' }],
+  ])('returns the trimmed name of %s', (_what, place) => {
+    const result = checkPin({
+      ...valid,
+      place: { ...place, name: ' Rietfontein ' },
+    });
+
+    expect(result.ok && result.value.name).toBe('Rietfontein');
+    expect(result.ok && 'name' in result.value.pin).toBe(false);
+    expect(
+      result.ok && result.value.place && 'name' in result.value.place
+    ).not.toBe(true);
+  });
+
+  it('returns no name when the client sends none', () => {
+    const result = checkPin(valid);
+
+    expect(result.ok && 'name' in result.value).toBe(false);
+  });
+
+  it('gives too-long for a name of 201 characters, and accepts 200', () => {
+    expect(checkPin(withPlace({ name: 'x'.repeat(201) }))).toEqual(
+      failed({ name: 'too-long' })
+    );
+    expect(checkPin(withPlace({ name: 'x'.repeat(200) })).ok).toBe(true);
+  });
+
+  it.each([
+    ['an empty name', withPlace({ name: '' })],
+    ['a NUL in the name', withPlace({ name: 'a\0b' })],
+  ])('gives invalid for %s', (_what, input) => {
+    expect(checkPin(input)).toEqual({ error: 'invalid', ok: false });
+  });
+
   it('gives every field error at once', () => {
     expect(
       checkPin({
@@ -237,6 +274,42 @@ describe('checkPinUpdate', () => {
     expect(result.ok && result.value.place).toBeUndefined();
     expect(result.ok && 'placeId' in result.value.pin).toBe(false);
     expect(result.ok && result.value.version).toBe(3);
+  });
+
+  // EXP-04: M3.3.13 D5
+  it.each([
+    ['a new point', update],
+    [
+      'an existing Place',
+      { ...update, place: { id: PLACE, kind: 'existing' } },
+    ],
+    ['"stays"', stays],
+  ])('returns the trimmed name of %s', (_what, input) => {
+    const result = checkPinUpdate({
+      ...input,
+      place: { ...input.place, name: ' Rietfontein ' },
+    });
+
+    expect(result.ok && result.value.name).toBe('Rietfontein');
+    expect(result.ok && 'name' in result.value.pin).toBe(false);
+    expect(
+      result.ok && result.value.place && 'name' in result.value.place
+    ).not.toBe(true);
+  });
+
+  it('returns no name when the client sends none', () => {
+    const result = checkPinUpdate(stays);
+
+    expect(result.ok && 'name' in result.value).toBe(false);
+  });
+
+  it('gives too-long for a name of 201 characters', () => {
+    expect(
+      checkPinUpdate({
+        ...stays,
+        place: { kind: 'stays', name: 'x'.repeat(201) },
+      })
+    ).toEqual(failed({ name: 'too-long' }));
   });
 
   it.each([

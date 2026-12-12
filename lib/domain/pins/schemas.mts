@@ -7,9 +7,9 @@ import {
   parsePlaceId,
 } from '#ks/lib/domain/ids/ids.mts';
 import { idField } from '#ks/lib/domain/ids/schemas.mts';
-import { MAX_NOTES } from '#ks/lib/domain/persons/schemas.mts';
+import { MAX_NAME, MAX_NOTES } from '#ks/lib/domain/persons/schemas.mts';
 import { placeInputSchema } from '#ks/lib/domain/places/schemas.mts';
-import { textField } from '#ks/lib/domain/text/schemas.mts';
+import { requiredText, textField } from '#ks/lib/domain/text/schemas.mts';
 
 /** The caps of a Pin's address and sources. A form uses them to set the same limit. */
 export const MAX_ADDRESS = 500;
@@ -48,16 +48,24 @@ export const pinInputSchema = z.strictObject({
   sources: textField(MAX_SOURCES).default(''),
 });
 
+/**
+ * The name that the form text gives a Place (EXP-04). The form sends none for an empty text, so an
+ * empty name is not valid.
+ */
+const placeName = requiredText(textField(MAX_NAME)).optional();
+
 /** A new point: the id that the client made, so a repeat saves no second Place, and the point. */
 const newPointSchema = z.strictObject({
   ...placeInputSchema.shape,
   kind: z.literal('new'),
+  name: placeName,
 });
 
 /** A Place that the Tree holds: the Pin takes its id. */
 const existingPlaceSchema = z.strictObject({
   id: idField(parsePlaceId),
   kind: z.literal('existing'),
+  name: placeName,
 });
 
 /** The Place of a form Pin (PIN-02). It is a new point or an existing Place. */
@@ -82,7 +90,7 @@ export const pinUpdateSchema = z.strictObject({
   place: z.discriminatedUnion('kind', [
     newPointSchema,
     existingPlaceSchema,
-    z.strictObject({ kind: z.literal('stays') }),
+    z.strictObject({ kind: z.literal('stays'), name: placeName }),
   ]),
   version: z.number().int().positive(),
 });

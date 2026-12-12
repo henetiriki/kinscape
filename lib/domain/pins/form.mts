@@ -24,7 +24,7 @@ const REQUIRED = new Set([
   'personId',
   'place',
 ]);
-const TOO_LONG = new Set(['address', 'notes', 'sources']);
+const TOO_LONG = new Set(['address', 'name', 'notes', 'sources']);
 
 /** Whether the client sent no value, or only blanks. */
 const isBlank = (value: unknown): boolean =>
@@ -124,10 +124,11 @@ export const checkPin = (
 
   if (parsed.success) {
     const { place, ...rest } = parsed.data;
-    const { kind, ...point } = place;
+    const { kind, name, ...point } = place;
 
     return ok({
       pin: { ...rest, placeId: place.id },
+      ...(name !== undefined && { name }),
       ...(kind === 'new' && { place: point as CheckedPin['place'] }),
     });
   }
@@ -150,16 +151,22 @@ export const checkPinUpdate = (
   }
 
   const { place, version, ...pin } = parsed.data;
+  const name = place.name === undefined ? {} : { name: place.name };
 
   if (place.kind === 'stays') {
-    return ok({ pin, version });
+    return ok({ pin, ...name, version });
   }
 
   if (place.kind === 'existing') {
-    return ok({ pin, placeId: place.id, version });
+    return ok({ pin, ...name, placeId: place.id, version });
   }
 
   const { id, latitude, longitude, precision } = place;
 
-  return ok({ pin, place: { id, latitude, longitude, precision }, version });
+  return ok({
+    pin,
+    ...name,
+    place: { id, latitude, longitude, precision },
+    version,
+  });
 };

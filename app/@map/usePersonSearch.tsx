@@ -12,7 +12,7 @@ import type {
 
 import { Toast } from '@ks/app/components/feedback/Toast';
 import { markFilterChange } from '@ks/features/map';
-import { peopleGroup } from '@ks/features/people';
+import { nameOf, peopleGroup } from '@ks/features/people';
 import { NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 import { firstPinOf } from '@ks/lib/domain/pins/first-pin.mts';
 
@@ -26,7 +26,7 @@ type SearchMessage = {
 
 /**
  * The message of the search: `show` sets it, `close` removes it. It lives apart from the search so
- * the Pin save, which `MapWithPins` sets up first, can close it (D15).
+ * the Pin save, which `MapWithPins` makes first, can close it (D15).
  */
 export const useSearchMessage = () => {
   const [message, setMessage] = useState<SearchMessage>();
@@ -47,9 +47,6 @@ const TEXT = {
   none: (name: string) => `${name} has no pins yet.`,
   'off-map': (name: string) => `${name} has no pins on the map.`,
 } as const;
-
-const nameOf = ({ givenNames, surname }: PersonSummary) =>
-  `${givenNames} ${surname}`.trim();
 
 /**
  * What a pick does. A Person with no Pin the map can show gets a message and no move. Hidden Pins
@@ -91,7 +88,7 @@ const messageToast = (
   );
 
 type Options = {
-  /** The change of the filters, with no mark and no close of the message. */
+  /** The filters change. It does not mark the change or close the message. */
   filters: (value: PinFilters) => void;
   keeps: (pin: MapPin) => boolean;
   messages: Messages;
@@ -110,7 +107,7 @@ type Options = {
 /**
  * The search of Persons on the map (EXP-04). The text lives here. A pick finds the first Pin of the
  * Person, sets the field to the name and gives the move that the shell makes, or sets a message.
- * An empty field closes the message (D12, D19), and typing keeps it (D11).
+ * An empty field closes the message (D12, D19), and a typed letter keeps it (D11).
  */
 export const usePersonSearch = ({
   filters,

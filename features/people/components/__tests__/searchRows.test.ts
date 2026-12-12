@@ -3,21 +3,18 @@ import { describe, expect, it } from 'vitest';
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
 
 import { peopleGroup } from '@ks/features/people/components/searchRows';
+import { person as blank } from '@ks/lib/domain/persons/__tests__/person';
 
 // EXP-04
-const person = (id: string, overrides: Partial<PersonSummary> = {}) => ({
-  born: '1850',
-  bornReading: 'In 1850',
-  deceased: false,
-  died: '',
-  diedReading: '',
-  givenNames: 'Maria',
-  id,
-  maidenName: '',
-  surname: 'Rossouw',
-  variants: [],
-  ...overrides,
-});
+const person = (id: string, fields: Partial<PersonSummary> = {}) =>
+  blank({
+    born: '1850',
+    bornReading: 'In 1850',
+    givenNames: 'Maria',
+    id,
+    surname: 'Rossouw',
+    ...fields,
+  });
 
 describe('peopleGroup', () => {
   it('matches part of a name', () => {

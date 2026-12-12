@@ -120,7 +120,7 @@ export type Search = {
 
 /**
  * The move that a pick in the search asks of the map: the Map date, the point to centre on and what
- * runs when the move ends, such as the opening of the popup.
+ * runs when the move ends, for example, a step that opens the popup.
  */
 export type SearchMove = {
   day: Day;

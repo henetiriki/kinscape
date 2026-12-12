@@ -46,7 +46,7 @@ const DETAILS = {
 const zoomOf = (page: Page) =>
   page.evaluate(() => (window as unknown as TestWindow).kinscapeMap.getZoom());
 
-// Serves the Persons and the Pins, and records each other request to the data routes.
+// Serves the Persons and the Pins. It returns the requests to the data routes after the first load.
 const start = async (page: Page) => {
   const requests: string[] = [];
 
@@ -55,13 +55,18 @@ const start = async (page: Page) => {
   await page.route('**/data/parent-links', route =>
     route.fulfill({ json: [] })
   );
-  await page.route(`**/data/pins/${BIRTH.id}`, route => {
-    requests.push(route.request().url());
-
-    return route.fulfill({ json: DETAILS });
-  });
+  await page.route(`**/data/pins/${BIRTH.id}`, route =>
+    route.fulfill({ json: DETAILS })
+  );
   await page.goto('/');
   await page.waitForFunction(() => 'kinscapeMap' in window);
+  await expect(
+    page.getByRole('combobox', { name: 'Search people and places' })
+  ).toBeEnabled();
+  await page.waitForLoadState('networkidle');
+  page.on('request', request => {
+    if (request.url().includes('/data/')) requests.push(request.url());
+  });
 
   return requests;
 };
@@ -100,6 +105,7 @@ test.describe('the person search on the researcher Tree', () => {
       page.getByText('Farm Example, district Example')
     ).toBeVisible();
     expect(requests).toHaveLength(1);
+    expect(requests[0]).toContain(`/data/pins/${BIRTH.id}`);
   });
 
   test.describe('with reduced motion', () => {

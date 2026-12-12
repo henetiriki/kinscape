@@ -538,11 +538,12 @@ type SearchState = Pick<
 >;
 
 /**
- * The select of the name on the next focus of a phone field (D3). `arm` asks for it, and `clear`
- * (a change of the text) cancels it. The handlers go on the input.
+ * Selects the name on the next focus of a phone field (D3). `arm` asks for it, and `clear` (a
+ * change of the text) cancels it. The handlers go on the input. React keeps the state of
+ * `useState`, so the flags survive each render.
  */
-const useSelectOnFocus = () =>
-  useMemo(() => {
+const useSelectOnFocus = () => {
+  const [focus] = useState(() => {
     const selectOnFocus = { current: false };
     const keepSelection = { current: false };
 
@@ -568,7 +569,7 @@ const useSelectOnFocus = () =>
 
         requestAnimationFrame(() => input.select());
       },
-      // The mouseup of the tap that focused the field can also move the caret, so the first one is cancelled.
+      // The mouseup of the tap that focused the field can also move the caret, so the hook cancels the first one.
       onMouseUp: (event: MouseEvent<HTMLInputElement>) => {
         if (!keepSelection.current) return;
 
@@ -576,7 +577,10 @@ const useSelectOnFocus = () =>
         event.preventDefault();
       },
     };
-  }, []);
+  });
+
+  return focus;
+};
 
 /**
  * After each pick the field holds the name. The desktop keeps focus and selects the text, so a

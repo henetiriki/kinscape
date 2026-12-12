@@ -1,6 +1,7 @@
 /* A Person in a picker: name and dates, in the states of PersonRow. */
 .row {
   composes: pick from '@ks/app/components/actions/pickRow.module.css';
+  align-items: center;
   display: grid;
   gap: var(--space-gap-m);
   grid-template-columns: minmax(0, 1fr) var(--size-people-dates);

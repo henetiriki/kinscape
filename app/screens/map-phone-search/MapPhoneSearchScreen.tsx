@@ -25,15 +25,11 @@ const PICKED = {
 
 /**
  * The boards `map-phone-search` and `map-phone-search-place-no-pins` on the phone map of 1901-06-14.
- * With no `variant`, the pill holds "Ross" and its list starts open. With `place-no-pins`, the pill
+ * With no `look`, the pill holds "Ross" and its list starts open. With `place-no-pins`, the pill
  * holds "Rietfontein", the list is closed and the toast offers "Jump to 1898". Synthetic data throughout.
  */
-export const MapPhoneSearchScreen = ({
-  variant,
-}: {
-  variant?: 'place-no-pins';
-}) =>
-  variant === 'place-no-pins' ? (
+export const MapPhoneSearchScreen = ({ look }: { look?: 'place-no-pins' }) =>
+  look === 'place-no-pins' ? (
     <MapFrame
       search={PICKED}
       toast={phone => (

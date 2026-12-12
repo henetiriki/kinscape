@@ -537,7 +537,7 @@ type SearchState = Pick<
 
 /**
  * After each pick the field holds the name. The desktop keeps focus and selects the text, so a
- * letter starts a new search (#1415 D3). A phone blurs the field, so the keyboard closes, and
+ * letter starts a new search. A phone blurs the field, so the keyboard closes, and
  * selects the text on the next focus (D3); a change of the text ends that. A phone pick that
  * shows a message folds the date sheet, so the toast sits above it (D5). `SearchBar` has no ref,
  * so the caller's box finds the input.

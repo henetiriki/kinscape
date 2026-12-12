@@ -2,6 +2,9 @@ import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import Page, { metadata } from '@ks/app/screens/map-phone-search/page';
+import NoPinsPage, {
+  metadata as noPinsMetadata,
+} from '@ks/app/screens/map-phone-search/place-no-pins/page';
 
 vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
 vi.mock('next/navigation', () => ({
@@ -19,7 +22,7 @@ const phone = () => {
 // EXP-04
 it('shows "Ross" in the pill, with the open list of People and Places', async () => {
   phone();
-  render(await Page({ searchParams: Promise.resolve({}) }));
+  render(await Page());
 
   const input = screen.getByRole<HTMLInputElement>('combobox');
 
@@ -33,9 +36,7 @@ it('shows "Ross" in the pill, with the open list of People and Places', async ()
 // EXP-04
 it('shows "Rietfontein" in the pill, a closed list and the toast, for place-no-pins', async () => {
   phone();
-  render(
-    await Page({ searchParams: Promise.resolve({ variant: 'place-no-pins' }) })
-  );
+  render(await NoPinsPage());
   expect(screen.getByRole<HTMLInputElement>('combobox').value).toBe(
     'Rietfontein'
   );
@@ -46,12 +47,7 @@ it('shows "Rietfontein" in the pill, a closed list and the toast, for place-no-p
   screen.getByRole('button', { name: 'Jump to 1898' });
 });
 
-it('ignores a variant that it does not know', async () => {
-  phone();
-  render(await Page({ searchParams: Promise.resolve({ variant: ['x'] }) }));
-  expect(screen.getByRole<HTMLInputElement>('combobox').value).toBe('Ross');
-});
-
-it('titles the page', () => {
+it('titles the pages', () => {
   expect(metadata.title).toBe('Map, phone search');
+  expect(noPinsMetadata.title).toBe('Map, phone search, Place with no pins');
 });

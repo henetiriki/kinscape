@@ -28,8 +28,9 @@
 
 /* The pill list scrolls when it is taller than the space above the keyboard. */
 .pill .results {
-  /* local: the space above the keyboard, set by SearchBar from the visual viewport */
-  max-height: var(--results-max-height, none);
+  /* SearchBar sets this to the space above the keyboard. */
+  --results-max-height: none;
+  max-height: var(--results-max-height);
   overflow-y: auto;
 }
 

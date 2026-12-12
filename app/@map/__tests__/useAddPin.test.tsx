@@ -80,10 +80,10 @@ const Probe = () => {
 
   return (
     <>
-      <button onClick={() => edit?.(PIN_1, 'place-1')} type='button'>
+      <button onClick={() => edit?.(PIN_1, PLACE_1.id)} type='button'>
         Edit 1
       </button>
-      <button onClick={() => edit?.(PIN_2, 'place-2')} type='button'>
+      <button onClick={() => edit?.(PIN_2, PLACE_2.id)} type='button'>
         Edit 2
       </button>
       <button onClick={() => addHere?.(PLACE_1)} type='button'>
@@ -144,7 +144,7 @@ it('gives the button while the panel is closed, and the panel while it is open',
   expect(slot('panel').textContent).toContain('Cancel form');
 });
 
-// M3.3.12 D10
+// PIN-01, EXP-04 (M3.3.12 D10)
 it('gives the add form and the edit form the Map date and the Polity, and the edit its Place', () => {
   render(<Probe />);
   fireEvent.click(screen.getByRole('button', { name: 'Add a pin' }));

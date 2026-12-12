@@ -16,7 +16,7 @@ const noop = () => {};
 
 /**
  * The Polity of the boards: west of 25°E is the Cape Colony, and east of it the Orange Free State.
- * The dev screens load no boundaries, so this stands in for `chain.polityAt` of the map.
+ * The dev screens load no boundaries, so this replaces `chain.polityAt` of the map.
  */
 export const boardPolity: PolityAt = ({ longitude }) =>
   longitude < 25 ? 'Cape Colony' : 'Orange Free State';
@@ -26,17 +26,15 @@ export const boardPolity: PolityAt = ({ longitude }) =>
  * `pin-edit*`. This page shows the real "Add a pin" button and panel in `MapFrame`. `MapFrame`
  * draws the search bar and the dock as the boards do. A `state` in `e2e/design-states.ts` opens and
  * fills the panel. With a `place`, the panel opens at that Place on mount, as "Add a pin here"
- * does. With a `pinId`, the edit panel opens on mount at the Pin's `placeId`, as "Edit" does. The
+ * does. With a `pin`, the edit panel opens on mount at the Pin's `placeId`, as "Edit" does. The
  * panel gets the `MAP_DATE` of the boards and `boardPolity`. All data is synthetic.
  */
 export const PinFormScreen = ({
-  pinId,
+  pin,
   place,
-  placeId,
 }: {
-  pinId?: MapPin['id'];
+  pin?: Pick<MapPin, 'id' | 'placeId'>;
   place?: FixedPlace;
-  placeId?: string;
 }) => {
   const { action, addHere, edit, panel } = useAddPin(noop);
 
@@ -45,8 +43,8 @@ export const PinFormScreen = ({
   }, [addHere, place]);
 
   useEffect(() => {
-    if (pinId) edit?.(pinId, placeId!);
-  }, [edit, pinId, placeId]);
+    if (pin) edit?.(pin.id, pin.placeId);
+  }, [edit, pin]);
 
   return (
     <MapFrame

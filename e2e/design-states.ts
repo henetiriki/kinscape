@@ -124,7 +124,8 @@ const EXAMPLE_FARM = place(
 
 /**
  * Answers `/data/places` with `places` for the boards of the Place name field. A dev page that opens
- * its panel on mount asks as it loads, so its state reloads the page after the route (`reload`).
+ * its panel on mount sends the request when it loads. Its state then reloads the page after the
+ * route (`reload`).
  */
 const placesRoute = async (page: Page, places: unknown[], reload: boolean) => {
   await page.route('**/data/places', route => route.fulfill({ json: places }));

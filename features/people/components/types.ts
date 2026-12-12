@@ -47,7 +47,7 @@ export type OtherPerson = {
 export type PinEdit = {
   id: string;
   /** The id of the Pin's Place: the field shows its name while the point stays. */
-  placeId: string;
+  placeId: Place['id'];
   query: Pick<
     UseQueryResult<PinEditFields>,
     'data' | 'isError' | 'isFetching' | 'isPending' | 'refetch'

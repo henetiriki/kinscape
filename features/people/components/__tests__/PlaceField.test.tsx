@@ -150,7 +150,7 @@ it('closes the list on Esc and stops the Esc', () => {
 
   expect(open).toBe(false);
   expect(screen.queryByRole('listbox')).toBeNull();
-  // A second Esc has nothing to close, so it goes on.
+  // A second Esc has nothing to close, so the panel gets it.
   expect(fireEvent.keyDown(field, { key: 'Escape' })).toBe(true);
 });
 

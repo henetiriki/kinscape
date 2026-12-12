@@ -6,7 +6,7 @@ import { useId, useMemo, useRef } from 'react';
 
 import type { PolityAt } from '@ks/app/components/overlays/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
-import type { FoundPlace, NamedPlace } from '@ks/lib/domain/places/types.ts';
+import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 
 import { TextField } from '@ks/app/components/forms/TextField';
 import {
@@ -38,15 +38,21 @@ type PlaceFieldProps = {
 // The list state: the matched rows, the keys and the close steps. The list sits in the flow under
 // the field, as the board draws it, so the scrolling panel body never clips it.
 const usePlaceList = (
-  { day, onPick, onType, places, text }: PlaceFieldProps,
+  { day, onPick, onType, places, polity, text }: PlaceFieldProps,
   wrap: RefObject<HTMLDivElement | null>
 ) => {
   const listId = useId();
   const matched = useMemo(() => matchPlaces(places, text), [places, text]);
   const found = useMemo(() => rowsOn(matched, day), [matched, day]);
-  const choose = (place: FoundPlace) => onPick(place.place, place.name);
-  const keys = useListKeys(Math.min(found.length, 5), index =>
-    choose(found[index]!)
+  // The group cuts the rows, so the keys count the rows that the list draws.
+  const group = useMemo(() => placesGroup(found, polity), [found, polity]);
+  const choose = (id: string) => {
+    const row = found.find(({ place }) => place.id === id)!;
+
+    onPick(row.place, row.name);
+  };
+  const keys = useListKeys(group.rows.length, index =>
+    choose(group.rows[index]!.id)
   );
   const { open, setOpen } = keys;
 
@@ -54,12 +60,7 @@ const usePlaceList = (
   useDismiss(open, () => setOpen(false), { outside: wrap });
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (keys.onKeyDown(event) || event.key !== 'Escape' || !open) return;
-
-    // The panel stays open: its Esc listener reads `defaultPrevented`.
-    event.preventDefault();
-    event.stopPropagation();
-    setOpen(false);
+    if (!keys.onKeyDown(event)) keys.onEscape(event);
   };
   const onChange = (value: string) => {
     // An empty text has nothing to list.
@@ -69,14 +70,14 @@ const usePlaceList = (
     onType(value);
   };
 
-  const pick = (row: FoundPlace) => {
-    choose(row);
+  const pick = (id: string) => {
+    choose(id);
     setOpen(false);
   };
 
   return {
     active: keys.active,
-    found,
+    group,
     listId,
     onChange,
     onKeyDown,
@@ -87,15 +88,16 @@ const usePlaceList = (
 };
 
 /**
- * The "Place name" field of the Pin form (EXP-04). Typing lists the named Places that match, as the
- * "Places" group of the map search does (5 rows and a "more" line). Down and Up move the active row,
- * Enter or a press picks it, and Esc closes the list. The text and the pick belong to the caller.
+ * The "Place name" field of the Pin form (EXP-04). The text in the field lists the named Places that
+ * match, as the "Places" group of the map search does (5 rows and a "more" line). Down and Up move
+ * the active row, Enter or a press picks it, and Esc closes the list. The text and the pick belong to
+ * the caller.
  */
 export const PlaceField = (props: PlaceFieldProps) => {
   const wrap = useRef<HTMLDivElement>(null);
   const list = usePlaceList(props, wrap);
-  const { disabled, helper, polity, text } = props;
-  const group = placesGroup(list.found, polity);
+  const { disabled, helper, text } = props;
+  const { group } = list;
   const activeRow = group.rows[list.active];
   const activeId = activeRow ? optionId(list.listId, activeRow.id) : undefined;
 
@@ -126,9 +128,7 @@ export const PlaceField = (props: PlaceFieldProps) => {
           groups={[group]}
           id={list.listId}
           label='Places'
-          onPick={row =>
-            list.pick(list.found.find(f => f.place.id === row.id)!)
-          }
+          onPick={row => list.pick(row.id)}
         />
       )}
     </div>

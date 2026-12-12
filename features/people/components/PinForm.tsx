@@ -33,7 +33,10 @@ import {
   PRECISION_OPTIONS,
 } from '@ks/features/people/components/pin-messages.ts';
 import { PlaceField } from '@ks/features/people/components/PlaceField';
-import { usePlaceName } from '@ks/features/people/components/usePlaceName';
+import {
+  atPinPoint,
+  usePlaceName,
+} from '@ks/features/people/components/usePlaceName';
 import { usePeople } from '@ks/features/people/query';
 import { uuidV7 } from '@ks/lib/domain/ids/ids.mts';
 import { checkPin, checkPinUpdate } from '@ks/lib/domain/pins/form.mts';
@@ -276,14 +279,19 @@ const useSend = (
 
 /**
  * The Place that a save uses, besides a new point. A fixed Place wins. A pick of another Place is an
- * existing Place. A pick of the Pin's own Place (`own`) leaves it where it is (D9).
+ * existing Place. A pick of the Pin's own Place (`own`) leaves it where it is (D9). The Place is
+ * the Pin's own only if the stored point of the Pin lies at it: another tab can move the Pin.
  */
 const placeTarget = (
   picked: NamedPlace | undefined,
   edit: PinEdit | undefined,
-  fixed: FixedPlace | undefined
+  fixed: FixedPlace | undefined,
+  editFields: PinEditFields | undefined
 ) => {
-  const own = picked !== undefined && picked.id === edit?.placeId;
+  const own =
+    picked !== undefined &&
+    picked.id === edit?.placeId &&
+    atPinPoint(picked, editFields);
 
   return { existing: fixed ?? (own ? undefined : picked), own };
 };
@@ -291,7 +299,7 @@ const placeTarget = (
 /**
  * What the Coordinates and Precision fields show. A fixed Place or a pick sets both and disables
  * them. An edit that keeps its point shows the Precision of its Place, disabled. Otherwise the user
- * sets them, and a pick that the user drops brings back the values from before it (D2).
+ * sets them, and a pick that the user drops restores the values from before it (D2).
  */
 const placeView = ({
   editFields,
@@ -324,21 +332,28 @@ const placeView = ({
 // The Place name, Coordinates and Precision fields: the state of the field, the Place that a save
 // uses, and what Coordinates and Precision show.
 const usePlaceFields = (
-  { edit, map, place }: Pick<PinFormProps, 'edit' | 'map' | 'place'>,
+  {
+    edit,
+    map,
+    place,
+    point,
+  }: Pick<PinFormProps, 'edit' | 'map' | 'place' | 'point'>,
   editState: ReturnType<typeof useEditState>
 ) => {
   const [userPrecision, setPrecision] = useState<string>();
   const placeName = usePlaceName({
     edit,
+    editPoint: editState.fields,
     fixed: place,
     map,
+    point,
     stays: editState.stays,
   });
 
   return {
     placeName,
     setPrecision,
-    target: placeTarget(placeName.picked, edit, place),
+    target: placeTarget(placeName.picked, edit, place, editState.fields),
     view: placeView({
       editFields: editState.fields,
       picked: placeName.picked,
@@ -542,7 +557,14 @@ const PlaceName = ({
       </Text>
     </div>
   ) : (
-    <TextField label='Place name' readOnly value='' />
+    // While the Places load, and after a failed load, a named Place looks unnamed: the field is
+    // disabled then (D6).
+    <TextField
+      disabled={placeName.loading}
+      label='Place name'
+      readOnly
+      value=''
+    />
   );
 };
 

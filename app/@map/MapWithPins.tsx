@@ -63,7 +63,7 @@ const OpenPinPopup = ({
   onAddHere?: (place: FixedPlace) => void;
   onClose: () => void;
   /** Opens the edit panel for the Pin, with the id of its Place. */
-  onEdit?: (id: MapPin['id'], placeId: string) => void;
+  onEdit?: (id: MapPin['id'], placeId: MapPin['placeId']) => void;
   pin: MapPin;
   /** The point of the Pin on a desktop; none on a phone, where the popup sits in the date sheet. */
   place?: { x: number; y: number };

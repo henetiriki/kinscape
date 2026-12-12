@@ -946,7 +946,7 @@ it('puts `action` in the action slot and `panel` in the place of the Layers pane
   screen.getByRole('tab', { name: 'Layers' });
 });
 
-// M3.3.12 D10
+// PIN-01, EXP-04 (M3.3.12 D10)
 it('gives `panel` the Map date and the Polity on it', () => {
   const panel = vi.fn(() => <p>The form panel</p>);
 

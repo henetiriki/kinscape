@@ -107,6 +107,50 @@ it('resets the active row and opens the list when the user types', () => {
   expect(result.current.active).toBe(-1);
 });
 
+const escape = (name = 'Escape') =>
+  ({
+    key: name,
+    preventDefault: vi.fn(),
+    stopPropagation: vi.fn(),
+  }) as unknown as KeyboardEvent;
+
+it('closes an open list on Esc and stops the key, so the panel that holds the field stays open', () => {
+  const { result } = setup();
+  const event = escape();
+  let used = false;
+
+  act(() => result.current.onType());
+  act(() => {
+    used = result.current.onEscape(event);
+  });
+
+  expect(used).toBe(true);
+  expect(event.preventDefault).toHaveBeenCalled();
+  expect(event.stopPropagation).toHaveBeenCalled();
+  expect(result.current.open).toBe(false);
+});
+
+it('leaves Esc alone on a closed list, and leaves other keys alone', () => {
+  const { result } = setup();
+  const closed = escape();
+  const other = escape('a');
+  let used = true;
+
+  act(() => {
+    used = result.current.onEscape(closed);
+  });
+  expect(used).toBe(false);
+  expect(closed.preventDefault).not.toHaveBeenCalled();
+
+  act(() => result.current.onType());
+  act(() => {
+    used = result.current.onEscape(other);
+  });
+  expect(used).toBe(false);
+  expect(other.stopPropagation).not.toHaveBeenCalled();
+  expect(result.current.open).toBe(true);
+});
+
 it('starts open when asked', () => {
   const { result } = renderHook(() => useListKeys(2, vi.fn(), true));
 

@@ -263,7 +263,10 @@ const NamesForm = ({
         {full && <Text variant='small'>Up to {MAX_PLACE_NAMES} names.</Text>}
       </div>
       <div className={styles.actions}>
-        <Button disabled={saved.saving} type='submit' variant='primary'>
+        <Button
+          busy={saved.saving ? 'Saving…' : undefined}
+          type='submit'
+          variant='primary'>
           Save
         </Button>
         <Button onClick={onCancel}>Cancel</Button>

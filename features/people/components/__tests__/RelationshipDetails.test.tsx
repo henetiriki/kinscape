@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { RelationshipSaveResult } from '@ks/features/people/components/types';
@@ -239,7 +245,7 @@ describe('the add dialog', () => {
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
   });
 
-  it('disables "Save" while the action runs', async () => {
+  it('shows "Saving…" and disables "Save" while the action runs', async () => {
     let finish: (result: RelationshipSaveResult) => void = () => {};
 
     open({
@@ -250,12 +256,12 @@ describe('the add dialog', () => {
     });
     save();
 
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty(
-        'disabled',
-        true
-      )
-    );
+    const busy = await screen.findByRole('button', { name: 'Saving…' });
+
+    expect(busy).toHaveProperty('disabled', true);
+    expect(
+      within(busy).getByRole('img', { hidden: true }).getAttribute('data-icon')
+    ).toBe('spinner');
     finish(saved());
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty(

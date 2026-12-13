@@ -157,7 +157,7 @@ class Component extends DCLogic {
 
     const footer = loadFailed
       ? `${BUTTON('Cancel', 'secondary')}`
-      : `${BUTTON('Save', 'primary', saving || loading ? ' disabled="true"' : '')}${BUTTON('Cancel', 'secondary')}`;
+      : `${BUTTON('Save', 'primary', saving ? ' busy="Saving…"' : loading ? ' disabled="true"' : '')}${BUTTON('Cancel', 'secondary')}`;
     const busy = saving || loading;
     // The panel is the Surface of the `panel` slot: it fills the slot, from furniture-top to furniture-bottom, as `PinForm.module.css` `.panel` does. Its body scrolls and its buttons stay.
     const formPanel = h(K.Surface, { className: 'pin-panel', level: 'raised' },

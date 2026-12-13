@@ -10,11 +10,12 @@ An action: primary for the one main action in a view, secondary for the rest.
 
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
+| `busy` | `string` | no | The busy text. While set, the Button shows a spinner and it, and is disabled. |
 | `children` | `ReactNode` | no |  |
 | `disabled` | `boolean` | no |  |
 | `full` | `boolean` | no | Fills the width of its container. |
 | `href` | `string` | no |  |
-| `icon` | `"menu" \| "search" \| "alert" \| "back" \| "chevronDown" \| "close" \| "cloudOff" \| "copy" \| "document" \| "done" \| "error" \| "export" \| "eye" \| "eyeOff" \| "fit" \| "forward" \| "info" \| "layers" \| "people" \| "place" \| "play" \| "signOut" \| "success" \| "warning" \| "zoomIn" \| "zoomOut"` | no | A leading icon, or the only content of an icon-only Button. |
+| `icon` | `"menu" \| "search" \| "alert" \| "back" \| "chevronDown" \| "close" \| "cloudOff" \| "copy" \| "document" \| "done" \| "error" \| "export" \| "eye" \| "eyeOff" \| "fit" \| "forward" \| "info" \| "layers" \| "people" \| "place" \| "play" \| "signOut" \| "spinner" \| "success" \| "warning" \| "zoomIn" \| "zoomOut"` | no | A leading icon, or the only content of an icon-only Button. |
 | `label` | `string` | no |  |
 | `round` | `boolean` | no | Fully round, as Play. |
 | `size` | `"s" \| "l" \| "m" \| "xs"` | no | Heights 48, 40, 28 and 28. |

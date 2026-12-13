@@ -38,7 +38,9 @@ const HIDE_MAP =
 // from a snapshot that draws the sheet in the page. Give the snapshot the same.
 const LAYER_DIALOGS = '[role="dialog"] { will-change: transform; }';
 
-const shoot = async (page: Page) => PNG.sync.read(await page.screenshot());
+// `animations: 'disabled'` draws an endless spin at its first frame, so a busy Button shoots the same each run.
+const shoot = async (page: Page) =>
+  PNG.sync.read(await page.screenshot({ animations: 'disabled' }));
 
 /** The screenshot, and the pixels that change when the map is hidden. */
 const shootWithMask = async (page: Page) => {

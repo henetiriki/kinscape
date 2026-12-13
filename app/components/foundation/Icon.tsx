@@ -89,6 +89,7 @@ export const PATHS = {
     </>
   ),
   signOut: <path d='M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10' />,
+  spinner: <path d='M12 3a9 9 0 1 1-9 9' />,
   success: (
     <>
       <circle cx='12' cy='12' r='9' />

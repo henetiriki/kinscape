@@ -98,10 +98,10 @@ describe('systemTokens', () => {
         value: follow(value),
       }))
     ).toEqual(expected.toSorted((a, b) => a.name.localeCompare(b.name)));
-    expect(all(system)).toHaveLength(244);
+    expect(all(system)).toHaveLength(245);
   });
 
-  it('shows the purpose names, the border widths and the 8 motion tokens, and no step or space-N', () => {
+  it('shows the purpose names, the border widths and the 9 motion tokens, and no step or space-N', () => {
     const names = all(system).map(({ name }) => name);
 
     expect(names.filter(name => /^space-\d+$/.test(name))).toEqual([]);
@@ -118,6 +118,7 @@ describe('systemTokens', () => {
       'motion-popup',
       'motion-sheet',
       'motion-read',
+      'motion-spin',
       'motion-press-offset',
       'motion-rise-offset',
       'motion-autofill-hold',
@@ -144,7 +145,7 @@ describe('systemTokens', () => {
     ]);
     expect(motion['rise-offset'].$value).toBe('{scale.space.100}');
 
-    for (const name of ['read', 'autofill-hold']) {
+    for (const name of ['read', 'spin', 'autofill-hold']) {
       expect(typeof motion[name].$value, name).toBe('object');
       expect(motion[name].$description, name).toContain('no step fits');
     }

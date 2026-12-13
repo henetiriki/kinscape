@@ -45,7 +45,7 @@ class Component extends DCLogic {
     if (!React || !K) return {};
 
     const h = React.createElement;
-    const { drawn, mount, placeNamesBody } = window.KinScapeBoard;
+    const { drawn, mount, personLink, placeNamesBody } = window.KinScapeBoard;
     const noop = () => {};
     const variant = this.props.variant ?? 'count';
     // The chain boards show the Pin popup with its rows, on the D10 dates: 1 January 1950 and 1 January 1995.
@@ -114,14 +114,12 @@ class Component extends DCLogic {
       'popup-place-unnamed': { onOpen: noop }
     };
     const place = hasPlace || dialog ? PLACES[variant] ?? PLACES['popup-place'] : undefined;
-    // The Person link (EXP-05): PinPopup takes a name as a string, so this form passes the link as the name. It keeps the h3 type of the name.
     const NAME = 'Example Person';
-    const personLink = h(K.TextLink, { 'data-own': 'drawing', href: '#', style: { fontFamily: 'inherit', fontSize: 'inherit', fontWeight: 'inherit', lineHeight: 'inherit' } }, NAME);
     const pinPopup = state => h(K.PlacedPinPopup, {
       address: SAMPLE.address,
       chain,
       event: SAMPLE.event,
-      name: variant === 'popup-person' ? personLink : NAME,
+      name: variant === 'popup-person' ? personLink(NAME) : NAME,
       onClose: noop,
       onRetry: noop,
       place,

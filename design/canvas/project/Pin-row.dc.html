@@ -28,9 +28,8 @@ class Component extends DCLogic {
     if (!React || !K) return { cards: null };
 
     const h = React.createElement;
-    const { people, pinRow } = window.KinScapeBoard;
+    const { column, people, pinRow } = window.KinScapeBoard;
     const maria = people.maria.pins;
-    const column = gap => ({ display: 'flex', flexDirection: 'column', gap });
     // A card is one state of the row, on the surface of the panel: its name, its rule and the row. The first four rows are the phone form, with no "Edit".
     const card = (name, rule, pin, options) => h('section', { 'aria-label': name, style: { ...column('var(--space-gap-xs)'), width: 'var(--size-panel)' } },
       h(K.Text, { as: 'h2', variant: 'overline' }, name),

@@ -152,6 +152,9 @@
   };
   const column = gap => ({ display: 'flex', flexDirection: 'column', gap });
 
+  // The Person link of the Pin popup (EXP-05). PinPopup takes a name as a string, so a form passes this link as the name. The link keeps the h3 type of the name.
+  const personLink = name => window.React.createElement(window.KinScape.TextLink, { 'data-own': 'drawing', href: '#', style: { fontFamily: 'inherit', fontSize: 'inherit', fontWeight: 'inherit', lineHeight: 'inherit' } }, name);
+
   // One Pin row. A row that the map shows is a button, so it has the hover, focus and pressed looks. A desktop row ends in "Edit".
   const pinRow = (pin, { edit = true, look = 'default' } = {}) => {
     const h = window.React.createElement;
@@ -197,5 +200,5 @@
       body ? h('div', { style: { borderTop: 'var(--border-hairline) solid var(--line)', display: 'flex', flexDirection: 'column', minHeight: 0 } }, body) : null);
   };
 
-  window.KinScapeBoard = { chainRows, drawn, keepSelected, mount, people: PERSON_PINS, personPanel, phoneTap, pinRow, placeNamesBody, searchEmpty: SEARCH_EMPTY, searchResults, sheetBody, text: TEXT, toastBox };
+  window.KinScapeBoard = { chainRows, column, drawn, keepSelected, mount, people: PERSON_PINS, personLink, personPanel, phoneTap, pinRow, placeNamesBody, searchEmpty: SEARCH_EMPTY, searchResults, sheetBody, text: TEXT, toastBox };
 })();

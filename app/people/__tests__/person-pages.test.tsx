@@ -155,6 +155,7 @@ describe('/people/{id}', () => {
 // PPL-01
 describe('the layout', () => {
   it('renders its page for a signed-in Account', async () => {
+    await setup();
     render(
       await PeopleLayout({
         children: <p>The page</p>,

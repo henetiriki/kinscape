@@ -1,0 +1,15 @@
+/* The name takes the free width. From and To are 180px, as the date fields of the map. */
+.row {
+  align-items: start;
+  display: grid;
+  gap: var(--space-gap-s);
+  grid-template-columns:
+    minmax(0, 1fr) var(--size-date-field) var(--size-date-field)
+    auto;
+}
+
+/* The remove button sits level with the inputs, under the label row. */
+.remove {
+  align-self: start;
+  padding-top: var(--space-gap-l);
+}

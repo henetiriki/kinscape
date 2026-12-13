@@ -323,6 +323,56 @@ describe('politiesAt and politiesOver on fixtures', () => {
     ]);
   });
 
+  describe('on the ends of the range', () => {
+    const lookupOf = (validFrom: number, validTo: null | number) => ({
+      boundaries: [
+        {
+          geometry: square(0, 0),
+          polity: 'a',
+          validFrom: day(validFrom),
+          validTo: validTo === null ? null : day(validTo),
+        },
+      ],
+      names: [
+        {
+          name: 'A',
+          polity: 'a',
+          validFrom: day(validFrom),
+          validTo: validTo === null ? null : day(validTo),
+        },
+      ],
+    });
+    const parts = (lookup: PolityLookup) =>
+      politiesOver(POINT, { validFrom: day(10), validTo: day(30) }, lookup).map(
+        ({ rows, validFrom, validTo }) => [
+          rows.map(({ name }) => name),
+          validFrom,
+          validTo,
+        ]
+      );
+
+    // MAP-07
+    it('gives no extra part for a row that starts or ends on the ends of the range', () => {
+      expect(parts(lookupOf(10, 30))).toEqual([[['A'], 10, 30]]);
+    });
+
+    // MAP-07
+    it('splits the range at a row that ends one day before the end', () => {
+      expect(parts(lookupOf(10, 29))).toEqual([
+        [['A'], 10, 29],
+        [[], 29, 30],
+      ]);
+    });
+
+    // MAP-07
+    it('splits the range at a row that starts one day after the start', () => {
+      expect(parts(lookupOf(11, 30))).toEqual([
+        [[], 10, 11],
+        [['A'], 11, 30],
+      ]);
+    });
+  });
+
   // MAP-07
   it('joins parts of equal names across a change of Polity and keeps the first row', () => {
     const lookup: PolityLookup = {

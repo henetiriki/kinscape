@@ -147,6 +147,38 @@ describe('nearestShownDay', () => {
   });
 });
 
+describe('nearestShownDay on the ends of a span', () => {
+  const nearest = (pins: ShownPin[], day: number, lastDay = 10_000) =>
+    nearestShownDay(pins, asDay(day), asDay(lastDay));
+
+  // EXP-03
+  it('gives the day on the first and the last day of the span', () => {
+    expect(nearest([shownPin(10, 20)], 10)).toBe(10);
+    expect(nearest([shownPin(10, 20)], 19)).toBe(19);
+  });
+
+  // EXP-03
+  it('gives the last day of the span for the day that the span ends on', () => {
+    expect(nearest([shownPin(10, 20)], 20)).toBe(19);
+  });
+
+  // EXP-03
+  it('gives the first day of the span for the day before it', () => {
+    expect(nearest([shownPin(10, 20)], 9)).toBe(10);
+  });
+
+  // EXP-03
+  it('gives undefined for a span that starts one day after the last day', () => {
+    expect(nearest([shownPin(201, 300)], 100, 200)).toBeUndefined();
+  });
+
+  // EXP-03
+  it('gives day 0 for a span that ends on day 1, and undefined for one that ends on day 0', () => {
+    expect(nearest([shownPin(-100, 1)], 100)).toBe(0);
+    expect(nearest([shownPin(-100, 0)], 100)).toBeUndefined();
+  });
+});
+
 describe('shownDays', () => {
   it('uses a 5-year window', () => {
     expect(EVENT_WINDOW_YEARS).toBe(5);

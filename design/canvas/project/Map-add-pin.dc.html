@@ -135,7 +135,7 @@ class Component extends DCLogic {
     } else if (isForm) {
       // Every other form has the field. Only the place-* variants and `edit-place` fill it (D8).
       placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } },
-        field(K.TextField, { defaultValue: PLACE_TEXT[variant] ?? '', helper: PLACE_HELPER[variant], label: 'Place name', placeholder: 'Search or name a place' }),
+        field(K.TextField, { defaultValue: PLACE_TEXT[variant] ?? '', helper: PLACE_HELPER[variant], label: 'Place name', placeholder: 'Search or name a place', state: PLACE_LIST[variant] ? 'focus' : undefined }),
         PLACE_LIST[variant] ? h(K.SearchResults, { empty: 'No places match', groups: [{ heading: 'Places', id: 'places', rows: PLACE_LIST[variant] }], id: 'place-results', label: 'Places', onPick: noop }) : null);
     }
 

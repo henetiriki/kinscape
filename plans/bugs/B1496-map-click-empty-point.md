@@ -2,7 +2,7 @@
 
 - **Spec:** #1496
 - **Requirement IDs:** [MAP-07](../../docs/requirements.md#map-07)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -27,7 +27,7 @@ The Bug has no "Acceptance checks" and no "Must not break". The ready check need
 - **B.** The PO writes the two parts before the build.
 - **Other:** your own.
 
-Recommended: A, because the three bullets already name an outcome that a test can prove.
+**Answer: A** (@henetiriki)
 
 **D2 · Which tests click near the city** · Decides: Tech lead
 
@@ -37,7 +37,7 @@ The Bug names only the test at `e2e/map-click.spec.ts:255`. Six other tests clic
 - **B.** Each caller of `johannesburg` that holds no load: four more tests in `e2e/map-click.spec.ts` and one `@perf` test in `e2e/date-dock.spec.ts`. The loading-bar test keeps the city point. The diff changes six tests and the helper.
 - **Other:** your own.
 
-Recommended: B, because a seeded Pin under the city point breaks each caller in the same way. A changes less, but five other tests keep the fault of this Bug.
+**Answer: B** (@henetiriki)
 
 **D3 · How near the click point is** · Decides: Tech lead
 
@@ -47,7 +47,7 @@ The Bug says "near the city" and gives no distance. How far from the city point 
 - **B.** 120 px, about 8 km. A point is easier to find, but the click is further from the city.
 - **Other:** your own.
 
-Recommended: A, because a 60 px circle has about 700 grid points and the seed puts no Place in it. B also stays inside the three Polities, but it moves the click further from the place that the test names.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

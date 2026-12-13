@@ -57,3 +57,5 @@ These readers of `docs/requirements.md` need no change:
 - The Place name in search, the Pin form and the Pin popup (#1416, #1418, #1420).
 
 ## Deviations
+
+- The three "(M6)" checks use short sentences, not the text of Behaviour step 2 of #1459. STE rule 2 sets the limit. The tech lead can update the Spec to match.

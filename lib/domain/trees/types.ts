@@ -51,19 +51,22 @@ export type TreeStore = {
   /**
    * Saves a new Pin at version 1 and returns it. A second call with the same id changes nothing and
    * returns the Pin already saved. `not-found` if the Person or the Place is not in the Tree, or the
-   * Account may not access the Tree, or an id is not a UUID.
+   * Account may not access the Tree, or an id is not a UUID. With a `name`, the Pin and the name save
+   * in one step, or neither. The name goes to the Place only if it has no names, and raises its
+   * `version` by 1. If the Place has names, the result is `conflict` and nothing changes.
    */
   addPin: (
-    input: { pin: PinInput } & TreeScope
-  ) => Promise<Result<Pin, 'not-found'>>;
+    input: { name?: string; pin: PinInput } & TreeScope
+  ) => Promise<Result<Pin, 'conflict' | 'not-found'>>;
   /**
    * Saves a new Place and a Pin at it, or neither. The Pin joins `place`, whatever `pin.placeId`
    * says. A second call with the same ids changes nothing and returns the Pin already saved.
    * `not-found` if the Person is not in the Tree, or the Account may not access the Tree, or an id
-   * is not a UUID. A Place saved before the call stays.
+   * is not a UUID. A Place saved before the call stays, and keeps its names. A Place that the call
+   * makes gets `name`, at version 1, in the same step.
    */
   addPinAt: (
-    input: { pin: PinInput; place: PlaceInput } & TreeScope
+    input: { name?: string; pin: PinInput; place: PlaceInput } & TreeScope
   ) => Promise<Result<Pin, 'not-found'>>;
   /**
    * Saves a new Place at version 1 and returns it. A second call with the same id changes nothing
@@ -151,18 +154,25 @@ export type TreeStore = {
    * Replaces every field of the Pin, including its Person and Place, if `version` is the one saved.
    * `conflict` for a stale version.
    * `not-found` for a missing Pin, a Person or Place that is not in the Tree, another Account's
-   * Tree or an id that isn't a UUID.
+   * Tree or an id that isn't a UUID. A `name` acts as in `addPin`: `conflict` if the Place of
+   * `pin.placeId` has names.
    */
   updatePin: (
-    input: { pin: PinInput; version: number } & TreeScope
+    input: { name?: string; pin: PinInput; version: number } & TreeScope
   ) => Promise<Result<Pin, 'conflict' | 'not-found'>>;
   /**
    * Saves a new Place and the update of a Pin at it, or neither. The Pin joins `place`, whatever
-   * `pin.placeId` says, as in `addPinAt`. Results as `updatePin`. A Place saved before the call
-   * stays, so a repeat of an update that saved gives `conflict` and saves no second Place.
+   * `pin.placeId` says, as in `addPinAt`, which also says how `name` acts. Results as `updatePin`. A
+   * Place saved before the call stays, so a repeat of an update that saved gives `conflict` and
+   * saves no second Place.
    */
   updatePinAt: (
-    input: { pin: PinInput; place: PlaceInput; version: number } & TreeScope
+    input: {
+      name?: string;
+      pin: PinInput;
+      place: PlaceInput;
+      version: number;
+    } & TreeScope
   ) => Promise<Result<Pin, 'conflict' | 'not-found'>>;
   /**
    * Replaces the latitude, longitude and precision if `version` is the one saved. `conflict` for a

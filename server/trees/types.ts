@@ -38,34 +38,46 @@ export type PersonGroup = {
 
 /** The Pins of the opened Tree. Each read passes `pinView`. */
 export type PinGroup = {
-  /** Saves a new Pin; `not-found` if its Person or Place is not in the Tree. */
-  create: (pin: PinInput) => Promise<Result<Pin, 'not-found'>>;
   /**
-   * Saves a new Place and a Pin at it, or neither; `not-found` if the Person is not in the Tree. A
-   * repeat of the same ids returns the Pin saved first.
+   * Saves a new Pin; `not-found` if its Person or Place is not in the Tree. A `name` goes to the
+   * Place in the same step, if the Place has no names. If it has names, the result is `conflict`.
+   */
+  create: (
+    pin: PinInput,
+    name?: string
+  ) => Promise<Result<Pin, 'conflict' | 'not-found'>>;
+  /**
+   * Saves a new Place, with `name` if given, and a Pin at it, or neither; `not-found` if the Person
+   * is not in the Tree. A repeat of the same ids returns the Pin saved first.
    */
   createAt: (
     pin: PinInput,
-    place: PlaceInput
+    place: PlaceInput,
+    name?: string
   ) => Promise<Result<Pin, 'not-found'>>;
   get: (id: PinId) => Promise<Pin | undefined>;
   /** Each Pin comes with its span (PIN-04). */
   list: () => Promise<SpannedPin[]>;
   /** The Pins current on `day`, as `listPinsOn` returns them. */
   listOn: (day: Day) => Promise<Pin[]>;
-  /** `version` is the one the client read; a stale one gives `conflict`. */
+  /**
+   * `version` is the one the client read; a stale one gives `conflict`. A `name` acts as in
+   * `create`.
+   */
   update: (
     pin: PinInput,
-    version: number
+    version: number,
+    name?: string
   ) => Promise<Result<Pin, 'conflict' | 'not-found'>>;
   /**
-   * Saves a new Place and updates the Pin to join it, or neither. `version` is the one the client
-   * read; a stale one gives `conflict` and saves no Place.
+   * Saves a new Place, with `name` if given, and updates the Pin to join it, or neither. `version`
+   * is the one the client read; a stale one gives `conflict` and saves no Place.
    */
   updateAt: (
     pin: PinInput,
     place: PlaceInput,
-    version: number
+    version: number,
+    name?: string
   ) => Promise<Result<Pin, 'conflict' | 'not-found'>>;
 };
 

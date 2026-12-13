@@ -1177,7 +1177,7 @@ it('an edit of the text drops the pick and restores Coordinates and Precision (D
   expect(coordinatesField().disabled).toBe(false);
   expect(precisionField().value).toBe('approximate');
   expect(precisionField().disabled).toBe(false);
-  screen.getByText('Pick a place from the list');
+  screen.getByText('A new Place named Rietfontei');
 });
 
 it('a map click during a pick drops the pick, so Coordinates shows the clicked point (D2)', async () => {
@@ -1205,16 +1205,18 @@ it('a map click during a pick drops the pick, so Coordinates shows the clicked p
   expect(coordinatesField().value).toBe('-33.930000, 18.420000');
   expect(coordinatesField().disabled).toBe(false);
   expect(precisionField().disabled).toBe(false);
-  screen.getByText('Pick a place from the list');
+  screen.getByText('A new Place named Rietfontein');
 });
 
-it('saves a typed text with no pick as a new point, and says so in the helper (D1)', async () => {
+// EXP-04, M3.3.13
+it('saves a typed text with no pick as a new point with that name, and says so in the helper', async () => {
   const { onSave, onSaved } = setup({}, [PERSON], [RIETFONTEIN]);
 
   await fill();
   await placeReady();
-  fireEvent.change(placeField(), { target: { value: 'Somewhere' } });
-  screen.getByText('Pick a place from the list');
+  fireEvent.change(placeField(), { target: { value: ' Somewhere ' } });
+  screen.getByText('A new Place named Somewhere');
+  screen.getByText('No places match');
   save();
 
   await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
@@ -1222,14 +1224,57 @@ it('saves a typed text with no pick as a new point, and says so in the helper (D
     kind: 'new',
     latitude: -33.93,
     longitude: 18.42,
+    name: 'Somewhere',
   });
+});
+
+// EXP-04, M3.3.13
+it('keeps the list of matches open under the helper of a new Place', async () => {
+  setup({}, [PERSON], [RIETFONTEIN, RIETKUIL]);
+  await typePlace('Riet');
+
+  screen.getByText('A new Place named Riet');
+  expect(placeRows()).toHaveLength(2);
+});
+
+// EXP-04, M3.3.13
+it('saves no name for an empty text or a text of spaces, and shows no helper', async () => {
+  const { onSave, onSaved } = setup({}, [PERSON], [RIETFONTEIN]);
+
+  await fill();
+  await placeReady();
+  fireEvent.change(placeField(), { target: { value: '  ' } });
+  expect(screen.queryByText(/A new Place named/)).toBeNull();
+  save();
+
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  expect(placeSaved(onSave)).not.toHaveProperty('name');
+});
+
+// EXP-04, M3.3.13
+it('shows the error and saves nothing for a name of 201 characters, and saves 200', async () => {
+  const { onSave, onSaved } = setup({}, [PERSON], [RIETFONTEIN]);
+
+  await fill();
+  await placeReady();
+  fireEvent.change(placeField(), { target: { value: 'x'.repeat(201) } });
+  save();
+
+  await screen.findByText('Use 200 characters or fewer.');
+  expect(onSave).not.toHaveBeenCalled();
+
+  fireEvent.change(placeField(), { target: { value: 'x'.repeat(200) } });
+  save();
+
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  expect(placeSaved(onSave)).toMatchObject({ name: 'x'.repeat(200) });
 });
 
 it('shows no helper for an emptied field', async () => {
   setup({}, [PERSON], [RIETFONTEIN]);
   await typePlace('Riet');
   fireEvent.change(placeField(), { target: { value: '  ' } });
-  expect(screen.queryByText('Pick a place from the list')).toBeNull();
+  expect(screen.queryByText(/A new Place named/)).toBeNull();
 });
 
 it('Fixed Place with a name: shows it as text on the Map date, and saves "existing"', async () => {
@@ -1244,12 +1289,60 @@ it('Fixed Place with a name: shows it as text on the Map date, and saves "existi
   expect(placeSaved(onSave)).toEqual({ id: PLACE_ID, kind: 'existing' });
 });
 
-it('Fixed Place with no name: an empty read-only field', async () => {
+// EXP-04, M3.3.13
+it('Fixed Place with no name: an editable field with the helper "Name this place"', async () => {
   setup({ place: FIXED });
   await ready();
+  await placeReady();
 
   expect(placeField().value).toBe('');
-  expect(placeField().readOnly).toBe(true);
+  expect(placeField().readOnly).toBe(false);
+  expect(screen.queryByRole('combobox', { name: 'Place name' })).toBeNull();
+  screen.getByText('Name this place');
+});
+
+// EXP-04, M3.3.13
+it('Fixed Place with no name: saves the text as the name of the existing Place', async () => {
+  const { onSave, onSaved } = setup({ place: FIXED }, [PERSON], [RIETFONTEIN]);
+
+  await fillFixed();
+  await placeReady();
+  fireEvent.change(placeField(), { target: { value: ' Rietfontein ' } });
+  screen.getByText('Name this place');
+  expect(screen.queryByRole('listbox')).toBeNull();
+  save();
+
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  expect(placeSaved(onSave)).toEqual({
+    id: PLACE_ID,
+    kind: 'existing',
+    name: 'Rietfontein',
+  });
+});
+
+// EXP-04, M3.3.13
+it('Fixed Place with no name: an empty text saves no name', async () => {
+  const { onSave, onSaved } = setup({ place: FIXED });
+
+  await fillFixed();
+  await placeReady();
+  save();
+
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  expect(placeSaved(onSave)).toEqual({ id: PLACE_ID, kind: 'existing' });
+});
+
+// EXP-04, M3.3.13
+it('Fixed Place with no name: shows the error and saves nothing for 201 characters', async () => {
+  const { onSave } = setup({ place: FIXED });
+
+  await fillFixed();
+  await placeReady();
+  fireEvent.change(placeField(), { target: { value: 'x'.repeat(201) } });
+  save();
+
+  await screen.findByText('Use 200 characters or fewer.');
+  expect(onSave).not.toHaveBeenCalled();
 });
 
 it('Fixed Place with a name: a disabled empty field while the Places load (D6)', async () => {
@@ -1364,12 +1457,74 @@ it('Edit: shows the name and the helper of the Place of the Pin', async () => {
   screen.getByText('Town or city · Orange Free State');
 });
 
-it('Edit: a Pin at a Place with no name shows an empty field', async () => {
+// EXP-04, M3.3.13 (D1 A, D7 A)
+it('Edit: a Pin at a Place with no name shows an empty field and the helper "Name this place"', async () => {
   setupEdit({}, [PERSON], [RIETFONTEIN]);
   await ready();
   await placeReady();
 
   expect(placeField().value).toBe('');
+  screen.getByText('Name this place');
+});
+
+// EXP-04, M3.3.13 (D1 A)
+it('Edit: the text names the Place with no name, and the helper stays', async () => {
+  const { onSave, onSaved } = setupEdit({}, [PERSON], [RIETFONTEIN]);
+
+  await ready();
+  await placeReady();
+  fireEvent.change(placeField(), { target: { value: 'Rietfontein' } });
+  screen.getByText('Name this place');
+  save();
+
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  expect(placeSaved(onSave)).toEqual({ kind: 'stays', name: 'Rietfontein' });
+});
+
+// EXP-04, M3.3.13 (D1 A)
+it('Edit: a moved point with a text saves a new Place with that name', async () => {
+  const { onSave, onSaved } = setupEdit({}, [PERSON], [RIETFONTEIN]);
+
+  await ready();
+  await placeReady();
+  fireEvent.change(coordinatesField(), { target: { value: '-30, 20' } });
+  fireEvent.change(placeField(), { target: { value: 'Rietfontein' } });
+  screen.getByText('A new Place named Rietfontein');
+  save();
+
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  expect(placeSaved(onSave)).toMatchObject({
+    kind: 'new',
+    latitude: -30,
+    longitude: 20,
+    name: 'Rietfontein',
+  });
+});
+
+// EXP-04, M3.3.13 (D1 A)
+it('Edit: the text of a Pin at a named Place sends no name', async () => {
+  const { onSave, onSaved } = setupEdit({}, [PERSON], [EXAMPLE_FARM]);
+
+  await ready();
+  await waitFor(() => expect(placeField().value).toBe('Example Farm'));
+  fireEvent.change(placeField(), { target: { value: 'Other' } });
+  save();
+
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  expect(placeSaved(onSave)).toEqual({ kind: 'stays' });
+});
+
+// EXP-04, M3.3.13
+it('Edit: shows the error and saves nothing for a name of 201 characters', async () => {
+  const { onSave } = setupEdit({}, [PERSON], [RIETFONTEIN]);
+
+  await ready();
+  await placeReady();
+  fireEvent.change(placeField(), { target: { value: 'x'.repeat(201) } });
+  save();
+
+  await screen.findByText('Use 200 characters or fewer.');
+  expect(onSave).not.toHaveBeenCalled();
 });
 
 it('Edit: a pick of another Place moves the Pin to it', async () => {

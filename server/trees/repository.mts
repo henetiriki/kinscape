@@ -121,13 +121,13 @@ const pinGroup = (
   const scope = { accountId: viewer.accountId, treeId };
 
   return {
-    create: async pin => {
-      const saved = await store.addPin({ ...scope, pin });
+    create: async (pin, name) => {
+      const saved = await store.addPin({ ...scope, name, pin });
 
       return saved.ok ? ok(pinView(viewer, saved.value)) : saved;
     },
-    createAt: async (pin, place) => {
-      const saved = await store.addPinAt({ ...scope, pin, place });
+    createAt: async (pin, place, name) => {
+      const saved = await store.addPinAt({ ...scope, name, pin, place });
 
       return saved.ok ? ok(pinView(viewer, saved.value)) : saved;
     },
@@ -145,13 +145,19 @@ const pinGroup = (
       (await store.listPinsOn({ ...scope, day })).map(row =>
         pinView(viewer, row)
       ),
-    update: async (pin, version) => {
-      const saved = await store.updatePin({ ...scope, pin, version });
+    update: async (pin, version, name) => {
+      const saved = await store.updatePin({ ...scope, name, pin, version });
 
       return saved.ok ? ok(pinView(viewer, saved.value)) : saved;
     },
-    updateAt: async (pin, place, version) => {
-      const saved = await store.updatePinAt({ ...scope, pin, place, version });
+    updateAt: async (pin, place, version, name) => {
+      const saved = await store.updatePinAt({
+        ...scope,
+        name,
+        pin,
+        place,
+        version,
+      });
 
       return saved.ok ? ok(pinView(viewer, saved.value)) : saved;
     },

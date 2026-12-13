@@ -133,14 +133,14 @@ const placesRoute = async (page: Page, places: unknown[], reload: boolean) => {
   if (reload) await page.reload();
 };
 
-/** The Places that the `pin-form-place-picked` board lists for "Riet". Rietfontein lies in the Cape Colony. */
+/** The Places that the boards list for "Riet". Rietfontein lies in the Cape Colony, Rietkuil in the Orange Free State and Rietvlei in the Transvaal. */
 const RIET_PLACES = [
   place('01900000-0000-7000-a000-0000000000c2', 'Rietfontein', [-30.55, 24.35]),
   place('01900000-0000-7000-a000-0000000000c3', 'Rietkuil', [-29.5, 26.1]),
   place(
     '01900000-0000-7000-a000-0000000000c4',
     'Rietvlei',
-    [-29.6, 26.3],
+    [-26.2, 28.0],
     'town'
   ),
 ];
@@ -171,7 +171,10 @@ export const DESKTOP_ONLY = new Set([
   'pin-form-no-people',
   'pin-form-place-empty',
   'pin-form-place-fixed',
+  'pin-form-place-matches',
+  'pin-form-place-new',
   'pin-form-place-picked',
+  'pin-form-place-unnamed',
   'pin-form-save-failed',
   'pin-form-saving',
   'relationship-cycle',
@@ -321,6 +324,38 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
     await page.getByText('Example Farm', { exact: true }).waitFor();
     await page.getByRole('combobox', { name: 'Person' }).waitFor();
   },
+  // The board shows "Riet" with no pick: the helper of a new Place, and the list of matches open.
+  'pin-form-place-matches': async page => {
+    await placesRoute(page, RIET_PLACES, false);
+    await openPinForm(page);
+
+    const field = page.getByLabel('Place name');
+
+    await field.and(page.locator(':enabled')).waitFor();
+    await field.fill('Riet');
+    await page.getByText('A new Place named Riet', { exact: true }).waitFor();
+    await page
+      .getByRole('listbox', { name: 'Places' })
+      .getByRole('option')
+      .first()
+      .waitFor();
+  },
+  // The board shows the point of the click and "Rietfontein": no Place of the Tree has that name.
+  'pin-form-place-new': async page => {
+    await placesRoute(page, RIET_PLACES.slice(1), false);
+    await openPinForm(page);
+
+    const field = page.getByLabel('Place name');
+
+    await field.and(page.locator(':enabled')).waitFor();
+    await page.getByLabel('Coordinates').fill('-28.742600, 25.311800');
+    await field.fill('Rietfontein');
+    await page
+      .getByText('A new Place named Rietfontein', { exact: true })
+      .waitFor();
+    // The list stays open while the field has focus, as the board draws it.
+    await page.getByText('No places match', { exact: true }).waitFor();
+  },
   // The board shows the pick of Rietfontein: its helper, and its point and precision, fixed.
   'pin-form-place-picked': async page => {
     await placesRoute(page, RIET_PLACES, false);
@@ -333,6 +368,13 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole('option').filter({ hasText: 'Rietfontein' }).click();
     await page.getByText('Farm · Cape Colony').waitFor();
     await field.blur();
+  },
+  // The board shows the form at a Place with no name: an editable field and "Name this place".
+  'pin-form-place-unnamed': async page => {
+    await placesRoute(page, [], true);
+    await page.getByRole('combobox', { name: 'Person' }).waitFor();
+    await page.getByLabel('Place name').and(page.locator(':enabled')).waitFor();
+    await page.getByText('Name this place', { exact: true }).waitFor();
   },
   'pin-form-save-failed': async page => {
     await saveWith(page, 'abort');

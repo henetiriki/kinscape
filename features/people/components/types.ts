@@ -63,6 +63,7 @@ export type PinMessages = {
   coordinates?: string;
   date?: string;
   eventType?: string;
+  name?: string;
   notes?: string;
   personId?: string;
   precision?: string;

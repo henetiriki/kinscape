@@ -126,6 +126,33 @@
       "mode": "blocking"
     },
     {
+      "name": "pin-form-place-matches",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form",
+      "state": "pin-form-place-matches",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-form-place-new",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form",
+      "state": "pin-form-place-new",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-form-place-unnamed",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form/existing-place",
+      "state": "pin-form-place-unnamed",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
       "name": "pin-edit-place",
       "account": "r.family@example.com",
       "route": "/screens/pin-form/edit",

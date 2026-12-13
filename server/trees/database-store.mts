@@ -423,26 +423,22 @@ const updated = async <Row, Entity>(
   return err((await exists()) === undefined ? 'not-found' : 'conflict');
 };
 
-/** `placedPin` throws this error to cancel the transaction. It carries the error of the refused write. */
+/** `atomic` throws this error to cancel the transaction. It carries the error of the refused write. */
 class PinRefused extends Error {
   refusal: 'conflict' | 'not-found' = 'not-found';
 }
 
 /**
- * Saves `place`, then runs `write` on the same transaction. If either fails, nothing saves, and the
- * result is the error of the failed step.
+ * Runs `body` in a transaction. If `body` returns an error, nothing saves, and the result is that
+ * error.
  */
-const placedPin = async <Refusal extends 'conflict' | 'not-found'>(
+const atomic = async <Refusal extends 'conflict' | 'not-found'>(
   db: Db,
-  scope: TreeScope,
-  place: PlaceInput,
-  write: (inner: TreeStore) => Promise<Result<Pin, Refusal>>
-): Promise<Result<Pin, 'not-found' | Refusal>> => {
+  body: (trx: Db) => Promise<Result<Pin, Refusal>>
+): Promise<Result<Pin, Refusal>> => {
   try {
     return await db.transaction().execute(async trx => {
-      const inner = databaseStore(trx);
-      const placed = await inner.addPlace({ ...scope, place });
-      const saved = placed.ok ? await write(inner) : placed;
+      const saved = await body(trx);
 
       if (!saved.ok) {
         throw Object.assign(new PinRefused(), { refusal: saved.error });
@@ -458,6 +454,86 @@ const placedPin = async <Refusal extends 'conflict' | 'not-found'>(
     throw error;
   }
 };
+
+/** Whether the Tree already holds the Place. A malformed id finds nothing, as `reaches` does. */
+const placeSaved = async (
+  db: Db,
+  scope: TreeScope,
+  placeId: PlaceId
+): Promise<boolean> =>
+  (await reaches(db, scope, placeId)) &&
+  (await db
+    .selectFrom('place')
+    .where('treeId', '=', scope.treeId)
+    .where('id', '=', placeId)
+    .select('id')
+    .executeTakeFirst()) !== undefined;
+
+/**
+ * Saves `place`, then runs `write` on the same transaction. If either fails, nothing saves, and the
+ * result is the error of the failed step. A Place that the call makes gets `name` at version 1. A
+ * Place saved before keeps its names.
+ */
+const placedPin = async <Refusal extends 'conflict' | 'not-found'>(
+  db: Db,
+  scope: TreeScope,
+  { name, place }: { name: string | undefined; place: PlaceInput },
+  write: (trx: Db) => Promise<Result<Pin, Refusal>>
+): Promise<Result<Pin, 'not-found' | Refusal>> =>
+  atomic<'not-found' | Refusal>(db, async trx => {
+    const existed = await placeSaved(trx, scope, place.id);
+    const placed = await databaseStore(trx).addPlace({ ...scope, place });
+
+    if (!placed.ok) {
+      return placed;
+    }
+
+    if (!existed && name !== undefined) {
+      await writePlaceNames(trx, scope, place.id, [{ name }]);
+    }
+
+    return write(trx);
+  });
+
+/**
+ * Names the saved Place and runs `write` on the same transaction. The version update runs first, so
+ * its row lock orders two saves. If the Place has names, the result is `conflict`, and nothing
+ * saves. A Place that is not in the Tree gets no name, and `write` gives its error.
+ */
+const namedPin = async <Refusal extends 'conflict' | 'not-found'>(
+  db: Db,
+  scope: TreeScope,
+  { name, placeId }: { name: string; placeId: PlaceId },
+  write: (trx: Db) => Promise<Result<Pin, Refusal>>
+): Promise<Result<Pin, 'conflict' | Refusal>> =>
+  atomic<'conflict' | Refusal>(db, async trx => {
+    const raised = (await reaches(trx, scope, placeId))
+      ? await trx
+          .updateTable('place')
+          .set({ updatedAt: sql`now()`, version: sql`version + 1` })
+          .where('treeId', '=', scope.treeId)
+          .where('id', '=', placeId)
+          .returning('id')
+          .executeTakeFirst()
+      : undefined;
+
+    if (raised !== undefined) {
+      const named = await trx
+        .selectFrom('placeName')
+        .where('treeId', '=', scope.treeId)
+        .where('placeId', '=', placeId)
+        .select('placeId')
+        .executeTakeFirst();
+
+      if (named !== undefined) {
+        return err('conflict');
+      }
+
+      await writePlaceNames(trx, scope, placeId, [{ name }]);
+    }
+
+    return write(trx);
+  });
 
 const accountStore = (
   db: Db
@@ -837,36 +913,45 @@ const relationshipUpdate = (db: Db): Pick<TreeStore, 'updateRelationship'> => ({
   },
 });
 
+const savePin = async (
+  db: Db,
+  scope: TreeScope,
+  pin: PinInput
+): Promise<Result<Pin, 'not-found'>> =>
+  savedOrNotFound(
+    await added(db, scope, {
+      check: () => pinnable(db, scope, pin),
+      ids: [pin.id, pin.personId, pin.placeId],
+      insert: () =>
+        db
+          .insertInto('pin')
+          .values({
+            ...pinFieldsOf(pin),
+            id: pin.id,
+            treeId: scope.treeId,
+          })
+          .onConflict(conflict =>
+            conflict.columns(['treeId', 'id']).doNothing()
+          )
+          .execute(),
+      map: pinOf,
+      read: () =>
+        selectPin(db, scope).where('id', '=', pin.id).executeTakeFirstOrThrow(),
+    })
+  );
+
 const pinStore = (
   db: Db
 ): Pick<TreeStore, 'addPin' | 'addPinAt' | 'findPin'> => ({
-  addPin: async ({ pin, ...scope }) =>
-    savedOrNotFound(
-      await added(db, scope, {
-        check: () => pinnable(db, scope, pin),
-        ids: [pin.id, pin.personId, pin.placeId],
-        insert: () =>
-          db
-            .insertInto('pin')
-            .values({
-              ...pinFieldsOf(pin),
-              id: pin.id,
-              treeId: scope.treeId,
-            })
-            .onConflict(conflict =>
-              conflict.columns(['treeId', 'id']).doNothing()
-            )
-            .execute(),
-        map: pinOf,
-        read: () =>
-          selectPin(db, scope)
-            .where('id', '=', pin.id)
-            .executeTakeFirstOrThrow(),
-      })
-    ),
-  addPinAt: ({ pin, place, ...scope }) =>
-    placedPin(db, scope, place, inner =>
-      inner.addPin({ ...scope, pin: { ...pin, placeId: place.id } })
+  addPin: async ({ name, pin, ...scope }) =>
+    name === undefined
+      ? savePin(db, scope, pin)
+      : namedPin(db, scope, { name, placeId: pin.placeId }, trx =>
+          savePin(trx, scope, pin)
+        ),
+  addPinAt: ({ name, pin, place, ...scope }) =>
+    placedPin(db, scope, { name, place }, trx =>
+      savePin(trx, scope, { ...pin, placeId: place.id })
     ),
   findPin: async ({ pinId, ...scope }) => {
     const row = (await reaches(db, scope, pinId))
@@ -901,39 +986,47 @@ const pinLists = (db: Db): Pick<TreeStore, 'listPins' | 'listPinsOn'> => ({
       : [],
 });
 
+const replacePin = (
+  db: Db,
+  scope: TreeScope,
+  pin: PinInput,
+  version: number
+): Promise<Result<Pin, 'conflict' | 'not-found'>> =>
+  updated(db, scope, {
+    check: () => pinnable(db, scope, pin),
+    exists: () =>
+      selectPin(db, scope)
+        .where('id', '=', pin.id)
+        .select('id')
+        .executeTakeFirst(),
+    ids: [pin.id, pin.personId, pin.placeId],
+    map: pinOf,
+    update: () =>
+      db
+        .updateTable('pin')
+        .set({
+          ...pinFieldsOf(pin),
+          updatedAt: sql`now()`,
+          version: sql`version + 1`,
+        })
+        .where('treeId', '=', scope.treeId)
+        .where('id', '=', pin.id)
+        .where('version', '=', version)
+        .returningAll()
+        .executeTakeFirst(),
+    version,
+  });
+
 const pinUpdate = (db: Db): Pick<TreeStore, 'updatePin' | 'updatePinAt'> => ({
-  updatePin: ({ pin, version, ...scope }) =>
-    updated(db, scope, {
-      check: () => pinnable(db, scope, pin),
-      exists: () =>
-        selectPin(db, scope)
-          .where('id', '=', pin.id)
-          .select('id')
-          .executeTakeFirst(),
-      ids: [pin.id, pin.personId, pin.placeId],
-      map: pinOf,
-      update: () =>
-        db
-          .updateTable('pin')
-          .set({
-            ...pinFieldsOf(pin),
-            updatedAt: sql`now()`,
-            version: sql`version + 1`,
-          })
-          .where('treeId', '=', scope.treeId)
-          .where('id', '=', pin.id)
-          .where('version', '=', version)
-          .returningAll()
-          .executeTakeFirst(),
-      version,
-    }),
-  updatePinAt: ({ pin, place, version, ...scope }) =>
-    placedPin(db, scope, place, inner =>
-      inner.updatePin({
-        ...scope,
-        pin: { ...pin, placeId: place.id },
-        version,
-      })
+  updatePin: ({ name, pin, version, ...scope }) =>
+    name === undefined
+      ? replacePin(db, scope, pin, version)
+      : namedPin(db, scope, { name, placeId: pin.placeId }, trx =>
+          replacePin(trx, scope, pin, version)
+        ),
+  updatePinAt: ({ name, pin, place, version, ...scope }) =>
+    placedPin(db, scope, { name, place }, trx =>
+      replacePin(trx, scope, { ...pin, placeId: place.id }, version)
     ),
 });
 

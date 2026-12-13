@@ -18,11 +18,15 @@ import { useListKeys } from '@ks/app/components/overlays/useListKeys';
 import { placesGroup } from '@ks/features/people/components/searchRows';
 import { matchPlaces, rowsOn } from '@ks/lib/domain/places/find.mts';
 
+import styles from '@ks/features/people/components/PinForm.module.css';
+
 type PlaceFieldProps = {
   /** The Map date: the rows show the name and the Polity on it (D4). */
   day: Day;
   /** The field is disabled while the Places load, and after a failed load (D6). */
   disabled?: boolean;
+  /** The error under the field. */
+  error?: string;
   /** The line under the field. */
   helper?: string;
   /** Called with the Place of the row that the user picks, and the name of the row. */
@@ -96,13 +100,14 @@ const usePlaceList = (
 export const PlaceField = (props: PlaceFieldProps) => {
   const wrap = useRef<HTMLDivElement>(null);
   const list = usePlaceList(props, wrap);
-  const { disabled, helper, text } = props;
+  const { disabled, error, helper, text } = props;
   const { group } = list;
   const activeRow = group.rows[list.active];
   const activeId = activeRow ? optionId(list.listId, activeRow.id) : undefined;
 
   return (
-    <div ref={wrap}>
+    // The `stack` gap sits between the field and its open list, as the board draws it.
+    <div className={styles.stack} ref={wrap}>
       <TextField
         aria-activedescendant={activeId}
         aria-autocomplete='list'
@@ -111,6 +116,7 @@ export const PlaceField = (props: PlaceFieldProps) => {
         aria-haspopup='listbox'
         autoComplete='off'
         disabled={disabled}
+        error={error}
         helper={helper}
         label='Place name'
         onBlur={() => list.setOpen(false)}

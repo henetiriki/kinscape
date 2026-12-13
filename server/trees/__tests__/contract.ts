@@ -12,7 +12,11 @@ import type { PersonInput } from '@ks/lib/domain/persons/types.ts';
 import type { PinInput } from '@ks/lib/domain/pins/types.ts';
 import type { PlaceInput } from '@ks/lib/domain/places/types.ts';
 import type { RelationshipInput } from '@ks/lib/domain/relationships/types.ts';
-import type { SeedAccount, TreeStore } from '@ks/lib/domain/trees/types.ts';
+import type {
+  SeedAccount,
+  TreeScope,
+  TreeStore,
+} from '@ks/lib/domain/trees/types.ts';
 
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { parseAccountId, parseTreeId } from '@ks/lib/domain/ids/ids.mts';
@@ -1897,6 +1901,272 @@ export const runTreeStoreContract = (
           expect(again).toEqual(first);
           expect(await store.listPlaces(a)).toHaveLength(3);
           expect(await store.listPins(a)).toHaveLength(1);
+        });
+      });
+
+      const RIET = { name: 'Rietfontein' };
+      const versionOf = async (store: TreeStore, a: TreeScope, id: PlaceId) =>
+        (await store.findPlace({ ...a, placeId: id }))?.version;
+      const namesOf = async (store: TreeStore, a: TreeScope) =>
+        (await store.listPlaceNames(a)).map(({ names, placeId, version }) => ({
+          names,
+          placeId,
+          version,
+        }));
+      /** A named Place 1 beside the Pins of `withRows`. */
+      const withNamedPlace = async (store: TreeStore) => {
+        const trees = await withRows(store);
+
+        await store.replacePlaceNames({
+          ...trees.a,
+          ...placeNamesInputSchema.parse({
+            names: [{ name: 'Old Farm' }],
+            placeId: PLACE_1,
+          }),
+          version: 1,
+        });
+
+        return trees;
+      };
+
+      // EXP-04, PIN-01: M3.3.13 D5
+      it('saves a new Place with its name at version 1, and its Pin', async () => {
+        await withStore(async store => {
+          const { a } = await withRows(store);
+
+          expect(
+            (
+              await store.addPinAt({
+                ...a,
+                name: 'Rietfontein',
+                pin: pinOf(PIN_1, { placeId: PLACE_4 }),
+                place: placeOf(PLACE_4, {}),
+              })
+            ).ok
+          ).toBe(true);
+          expect(await namesOf(store, a)).toEqual([
+            { names: [RIET], placeId: PLACE_4, version: 1 },
+          ]);
+          expect((await store.findPin({ ...a, pinId: PIN_1 }))?.placeId).toBe(
+            PLACE_4
+          );
+        });
+      });
+
+      // EXP-04, PIN-01: M3.3.13 D5
+      it('saves no Place, name or Pin when a new Place’s Pin is refused', async () => {
+        await withStore(async store => {
+          const { a } = await withRows(store);
+
+          expect(
+            await store.addPinAt({
+              ...a,
+              name: 'Rietfontein',
+              pin: pinOf(PIN_1, { personId: ID_4 }),
+              place: placeOf(PLACE_4, {}),
+            })
+          ).toEqual(NOT_FOUND);
+          expect(await store.listPlaces(a)).toHaveLength(2);
+          expect(await namesOf(store, a)).toEqual([]);
+          expect(await store.listPins(a)).toEqual([]);
+        });
+      });
+
+      // EXP-04: M3.3.13 D5
+      it('keeps the names of a Place saved before, and returns the Pin of a repeat', async () => {
+        await withStore(async store => {
+          const { a } = await withRows(store);
+          const input = {
+            ...a,
+            name: 'Rietfontein',
+            pin: pinOf(PIN_1, { placeId: PLACE_4 }),
+            place: placeOf(PLACE_4, {}),
+          };
+          const first = await store.addPinAt(input);
+
+          expect(await store.addPinAt({ ...input, name: 'Other' })).toEqual(
+            first
+          );
+          expect(await namesOf(store, a)).toEqual([
+            { names: [RIET], placeId: PLACE_4, version: 1 },
+          ]);
+          expect(
+            (
+              await store.addPinAt({
+                ...a,
+                name: 'Other',
+                pin: pinOf(PIN_2),
+                place: placeOf(PLACE_1, {}),
+              })
+            ).ok
+          ).toBe(true);
+          expect(await namesOf(store, a)).toEqual([
+            { names: [RIET], placeId: PLACE_4, version: 1 },
+          ]);
+          expect(await versionOf(store, a, PLACE_1)).toBe(1);
+        });
+      });
+
+      // EXP-04: M3.3.13 D5
+      it('names a Place with no names with the Pin, and raises its version by 1', async () => {
+        await withStore(async store => {
+          const { a } = await withRows(store);
+          const pin = pinOf(PIN_1);
+
+          expect(
+            await store.addPin({ ...a, name: 'Rietfontein', pin })
+          ).toEqual({ ok: true, value: { ...pin, version: 1 } });
+          expect(await namesOf(store, a)).toEqual([
+            { names: [RIET], placeId: PLACE_1, version: 2 },
+          ]);
+        });
+      });
+
+      // EXP-04: M3.3.13 D5
+      it('gives conflict for a Place with names, and changes nothing', async () => {
+        await withStore(async store => {
+          const { a } = await withNamedPlace(store);
+          const before = await namesOf(store, a);
+
+          expect(
+            await store.addPin({ ...a, name: 'Rietfontein', pin: pinOf(PIN_1) })
+          ).toEqual({ error: 'conflict', ok: false });
+          expect(await namesOf(store, a)).toEqual(before);
+          expect(await versionOf(store, a, PLACE_1)).toBe(2);
+          expect(await store.findPin({ ...a, pinId: PIN_1 })).toBeUndefined();
+        });
+      });
+
+      // EXP-04: M3.3.13 D5
+      it('saves no name when the Pin is refused', async () => {
+        await withStore(async store => {
+          const { a, b } = await withRows(store);
+          const cross = { accountId: b.accountId, treeId: a.treeId };
+
+          expect(
+            await store.addPin({
+              ...a,
+              name: 'Rietfontein',
+              pin: pinOf(PIN_1, { personId: ID_4 }),
+            })
+          ).toEqual(NOT_FOUND);
+          expect(
+            await store.addPin({
+              ...a,
+              name: 'Rietfontein',
+              pin: pinOf(PIN_1, { placeId: PLACE_3 }),
+            })
+          ).toEqual(NOT_FOUND);
+          expect(
+            await store.addPin({
+              ...cross,
+              name: 'Rietfontein',
+              pin: pinOf(PIN_1),
+            })
+          ).toEqual(NOT_FOUND);
+          expect(
+            await store.addPin({
+              ...a,
+              name: 'Rietfontein',
+              pin: { ...pinOf(PIN_1), placeId: 'not-a-uuid' as PlaceId },
+            })
+          ).toEqual(NOT_FOUND);
+          expect(await namesOf(store, a)).toEqual([]);
+          expect(await versionOf(store, a, PLACE_1)).toBe(1);
+          expect(await store.listPins(a)).toEqual([]);
+        });
+      });
+
+      // EXP-04: M3.3.13 D5
+      it('names the Place when it updates a Pin, and gives conflict for a named Place', async () => {
+        await withStore(async store => {
+          const { a } = await withRows(store);
+
+          await store.addPin({ ...a, pin: pinOf(PIN_1) });
+
+          const pin = pinOf(PIN_1, { eventType: 'death' });
+
+          expect(
+            await store.updatePin({
+              ...a,
+              name: 'Rietfontein',
+              pin,
+              version: 1,
+            })
+          ).toEqual({ ok: true, value: { ...pin, version: 2 } });
+          expect(await namesOf(store, a)).toEqual([
+            { names: [RIET], placeId: PLACE_1, version: 2 },
+          ]);
+          expect(
+            await store.updatePin({
+              ...a,
+              name: 'Other',
+              pin: pinOf(PIN_1),
+              version: 2,
+            })
+          ).toEqual({ error: 'conflict', ok: false });
+          expect((await store.findPin({ ...a, pinId: PIN_1 }))?.version).toBe(
+            2
+          );
+          expect(await namesOf(store, a)).toEqual([
+            { names: [RIET], placeId: PLACE_1, version: 2 },
+          ]);
+        });
+      });
+
+      // EXP-04: M3.3.13 D5
+      it('saves no name for a stale update', async () => {
+        await withStore(async store => {
+          const { a } = await withRows(store);
+
+          await store.addPin({ ...a, pin: pinOf(PIN_1) });
+
+          expect(
+            await store.updatePin({
+              ...a,
+              name: 'Rietfontein',
+              pin: pinOf(PIN_1),
+              version: 5,
+            })
+          ).toEqual({ error: 'conflict', ok: false });
+          expect(await namesOf(store, a)).toEqual([]);
+          expect(await versionOf(store, a, PLACE_1)).toBe(1);
+        });
+      });
+
+      // EXP-04: M3.3.13 D5
+      it('moves a Pin to a new Place with its name', async () => {
+        await withStore(async store => {
+          const { a } = await withRows(store);
+
+          await store.addPin({ ...a, pin: pinOf(PIN_1) });
+
+          expect(
+            (
+              await store.updatePinAt({
+                ...a,
+                name: 'Rietfontein',
+                pin: pinOf(PIN_1),
+                place: placeOf(PLACE_4, {}),
+                version: 1,
+              })
+            ).ok
+          ).toBe(true);
+          expect(await namesOf(store, a)).toEqual([
+            { names: [RIET], placeId: PLACE_4, version: 1 },
+          ]);
+          expect(
+            await store.updatePinAt({
+              ...a,
+              name: 'Other',
+              pin: pinOf(PIN_1),
+              place: placeOf(PLACE_2, {}),
+              version: 9,
+            })
+          ).toEqual({ error: 'conflict', ok: false });
+          expect(await namesOf(store, a)).toEqual([
+            { names: [RIET], placeId: PLACE_4, version: 1 },
+          ]);
         });
       });
 

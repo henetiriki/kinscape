@@ -20,4 +20,5 @@ export {
   useParentLinks,
   usePeople,
   usePlaces,
+  useReloadPlaces,
 } from '@ks/features/people/query';

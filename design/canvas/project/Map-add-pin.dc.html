@@ -119,7 +119,9 @@ class Component extends DCLogic {
     // The "Place name" field above Coordinates (EXP-04). Its list is `SearchResults` with the Places group only.
     // The rows read the precision and the innermost Polity on the Map date, 14 June 1901.
     const PLACE_TEXT = { 'edit-place': 'Example Farm', 'place-matches': 'Riet', 'place-new': 'Rietfontein', 'place-picked': 'Rietfontein' };
-    const PLACE_HELPER = { 'edit-place': 'Farm · Orange Free State', 'place-matches': 'A new Place named Riet', 'place-new': 'A new Place named Rietfontein', 'place-picked': 'Farm · Cape Colony', 'place-unnamed': 'Name this place' };
+    // A Place with no name shows an editable field and this helper, on a new pin and on an edit (D6, D7).
+    const NAME_IT = 'Name this place';
+    const PLACE_HELPER = { edit: NAME_IT, 'edit-place': 'Farm · Orange Free State', 'form-existing-place': NAME_IT, 'place-matches': 'A new Place named Riet', 'place-new': 'A new Place named Rietfontein', 'place-picked': 'Farm · Cape Colony', 'place-unnamed': NAME_IT };
     const PLACE_ROW = (id, name, line) => ({ id, kind: 'place', props: { line, name } });
     const PLACE_LIST = {
       'place-matches': [PLACE_ROW('place-1', 'Rietfontein', 'Farm · Cape Colony'), PLACE_ROW('place-2', 'Rietkuil', 'Farm · Orange Free State'), PLACE_ROW('place-3', 'Rietvlei', 'Town or city · Transvaal')],
@@ -130,13 +132,10 @@ class Component extends DCLogic {
     if (variant === 'place-fixed') {
       // After "Add a pin here" on a named Place, the name is text that the user cannot edit.
       placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } }, mount(TEXT('label', 'Place name') + TEXT('body', 'Example Farm', 'p')));
-    } else if (variant === 'form-existing-place') {
-      // A Place with no name shows an empty read-only field until M3.3.13 (D8).
-      placeName = field(K.TextField, { defaultValue: '', label: 'Place name', readOnly: true });
     } else if (isForm) {
       // Every other form has the field. Only the place-* variants and `edit-place` fill it (D8).
       placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } },
-        field(K.TextField, { defaultValue: PLACE_TEXT[variant] ?? '', helper: PLACE_HELPER[variant], label: 'Place name', placeholder: 'Search or name a place' }),
+        field(K.TextField, { defaultValue: PLACE_TEXT[variant] ?? '', helper: PLACE_HELPER[variant], label: 'Place name', placeholder: 'Search or name a place', state: PLACE_LIST[variant] ? 'focus' : undefined }),
         PLACE_LIST[variant] ? h(K.SearchResults, { empty: 'No places match', groups: [{ heading: 'Places', id: 'places', rows: PLACE_LIST[variant] }], id: 'place-results', label: 'Places', onPick: noop }) : null);
     }
 

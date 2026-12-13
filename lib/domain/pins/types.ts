@@ -17,14 +17,18 @@ export type Branch = (typeof BRANCHES)[number];
 /** A row of `ChainRows`. `days` is there only if the chain has more than one part. */
 export type ChainRow = { days?: string; name: string };
 
-/** What `checkPin` returns: the Pin, and its new Place for a new point. */
-export type CheckedPin = { pin: PinInput; place?: PlaceInput };
+/**
+ * What `checkPin` returns: the Pin, its new Place for a new point, and the `name` that the form
+ * gives its Place.
+ */
+export type CheckedPin = { name?: string; pin: PinInput; place?: PlaceInput };
 
 /**
- * What `checkPinUpdate` returns: the Pin without a Place id, the new Place for a new point, the id
- * of an existing Place, and the `version` that the client read.
+ * What `checkPinUpdate` returns: the Pin without a Place id, the `name` for its Place, the new
+ * Place for a new point, the id of an existing Place, and the `version` that the client read.
  */
 export type CheckedPinUpdate = {
+  name?: string;
   pin: Omit<PinInput, 'placeId'>;
   place?: PlaceInput;
   placeId?: PinInput['placeId'];
@@ -93,6 +97,7 @@ export type PinFieldErrors = {
     eventType?: 'required' | 'unknown';
     latitude?: 'not-a-number' | 'out-of-range' | 'required';
     longitude?: 'not-a-number' | 'out-of-range' | 'required';
+    name?: 'too-long';
     notes?: 'too-long';
     personId?: 'required';
     place?: 'required';

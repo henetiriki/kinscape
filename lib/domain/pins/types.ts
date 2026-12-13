@@ -74,6 +74,7 @@ export type PinDetails = {
   chain: PolityPart[];
   eventType: EventType;
   givenNames: string;
+  placeVersion: Place['version'];
   precision: Place['precision'];
   surname: string;
 };

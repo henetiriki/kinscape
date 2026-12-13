@@ -12,7 +12,7 @@ import { spanOf } from '#ks/lib/domain/pins/span.mts';
  * - the names of the Person;
  * - the event type;
  * - the address;
- * - the precision of the Place;
+ * - the precision and `version` of the Place, so a save of its names can check the `version`;
  * - the chain of Polities over the span.
  *
  * The function copies each field, so no source, note or id leaves with it. The chain carries only the
@@ -21,13 +21,14 @@ import { spanOf } from '#ks/lib/domain/pins/span.mts';
 export const pinDetails = (
   pin: Pin,
   person: PersonView,
-  place: Pick<Place, 'latitude' | 'longitude' | 'precision'>,
+  place: Pick<Place, 'latitude' | 'longitude' | 'precision' | 'version'>,
   lookup: PolityLookup
 ): PinDetails => ({
   address: pin.address,
   chain: chainOf(pin, spanOf(pin.date, person), place, lookup),
   eventType: pin.eventType,
   givenNames: person.givenNames,
+  placeVersion: place.version,
   precision: place.precision,
   surname: person.surname,
 });

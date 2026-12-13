@@ -117,6 +117,7 @@ describe('pinDetails', () => {
       'chain',
       'eventType',
       'givenNames',
+      'placeVersion',
       'precision',
       'surname',
     ]);
@@ -125,6 +126,7 @@ describe('pinDetails', () => {
       chain: details.chain,
       eventType: 'baptism',
       givenNames: 'Ana Maria',
+      placeVersion: 3,
       precision: 'town',
       surname: 'Smit',
     });

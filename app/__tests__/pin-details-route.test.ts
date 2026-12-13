@@ -53,6 +53,7 @@ describe('GET /data/pins/{id}', () => {
       'chain',
       'eventType',
       'givenNames',
+      'placeVersion',
       'precision',
       'surname',
     ]);
@@ -61,6 +62,7 @@ describe('GET /data/pins/{id}', () => {
       chain: expect.any(Array),
       eventType: 'baptism',
       givenNames: 'Ana',
+      placeVersion: expect.any(Number),
       precision: 'town',
       surname: 'Smit a',
     });

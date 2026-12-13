@@ -2,7 +2,7 @@
 
 - **Spec:** #1468
 - **Requirement IDs:** [PPL-01](../../docs/requirements.md#ppl-01), [PPL-02](../../docs/requirements.md#ppl-02), [PIN-02](../../docs/requirements.md#pin-02), [PIN-06](../../docs/requirements.md#pin-06), [EXP-03](../../docs/requirements.md#exp-03), [EXP-04](../../docs/requirements.md#exp-04)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -40,7 +40,7 @@ Each run takes about an hour. `Run Claude Code` in `.github/workflows/claude-run
 - **C.** Add a CI job that runs the mutation run and uploads `mutation.json`. Cost: a new workflow, outside the scope of the Chore.
 - **Other:** your own.
 
-Recommended: A, because the static part needs no run, and a run in a local session is the only way to meet both acceptance checks. B loses only the static part of the CI build.
+**Answer: A** (@henetiriki)
 
 **D2 · Where the reason for each equivalent mutant goes** · Decides: Tech lead
 
@@ -50,7 +50,7 @@ The issue asks for one line in the plan for each survivor that no test can kill.
 - **B.** Write one line for each survivor in the plan. Cost: the plan can pass its budget, and the [too-big rule](../../.claude/rules/topics/scope.md#too-big) then stops the build.
 - **Other:** your own.
 
-Recommended: A, because each survivor still has a reason in the plan, and the plan stays in its budget.
+**Answer: A** (@henetiriki)
 
 **D3 · Size of the diff** · Decides: Tech lead
 
@@ -60,7 +60,7 @@ Recommended: A, because each survivor still has a reason in the plan, and the pl
 - **B.** Split the Chore: one PR for each feature folder. Cost: three PRs and three score runs.
 - **Other:** your own.
 
-Recommended: A, because the change adds tests only, and the reviewer reads each test alone.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

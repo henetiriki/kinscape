@@ -65,7 +65,6 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Search, filters hide a place                      | [map-search-place-filters-hide.jpg](map-search-place-filters-hide.jpg)       |
 | Search, phone, results                            | [map-phone-search.jpg](map-phone-search.jpg)                                 |
 | Search, phone, a place has no pins on the date    | [map-phone-search-place-no-pins.jpg](map-phone-search-place-no-pins.jpg)     |
-| Place name row, draft                             | [place-name-row-draft.jpg](place-name-row-draft.jpg)                         |
 | Add a pin, click popup with the chain             | [pin-click-chain.jpg](pin-click-chain.jpg)                                   |
 | Add a pin, click popup, no boundary known         | [pin-click-no-boundary.jpg](pin-click-no-boundary.jpg)                       |
 | Map, phone, tap on empty map with the chain       | [pin-click-chain-phone.jpg](pin-click-chain-phone.jpg)                       |
@@ -101,6 +100,8 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Place names dialog, a Place with no name          | [place-names-empty.jpg](place-names-empty.jpg)                               |
 | Place names dialog, field errors                  | [place-names-errors.jpg](place-names-errors.jpg)                             |
 | Place names dialog, save failed                   | [place-names-save-failed.jpg](place-names-save-failed.jpg)                   |
+| Place names dialog, leave without saving          | [place-names-leave.jpg](place-names-leave.jpg)                               |
+| Place names dialog, conflict                      | [place-names-conflict.jpg](place-names-conflict.jpg)                         |
 | People list                                       | [people-list.jpg](people-list.jpg)                                           |
 | People list, filter finds nothing                 | [people-list-no-match.jpg](people-list-no-match.jpg)                         |
 | People list, no people yet                        | [people-empty.jpg](people-empty.jpg)                                         |

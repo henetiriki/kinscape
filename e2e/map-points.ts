@@ -184,6 +184,10 @@ export const johannesburg = (page: Page) =>
     return { x: left + x, y: top + y };
   }, JOHANNESBURG);
 
+/** The empty map point nearest the Johannesburg city point, out to 60 px (#1496 D3). */
+export const nearJohannesburg = async (page: Page) =>
+  emptyPoint(page, await johannesburg(page), 0, 60);
+
 /**
  * A point on the empty map, at least `away` px from `from`. The map canvas is the top element there,
  * so no count marker, fan, popup or card covers it, and no Pin symbol is within 24 px. With

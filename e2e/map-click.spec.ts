@@ -10,6 +10,7 @@ import {
   emptyPoint,
   goTo,
   johannesburg,
+  nearJohannesburg,
 } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 
@@ -224,7 +225,7 @@ const atJohannesburg = async (page: Page, date: string) => {
   await page.goto('/');
   await goTo(page, date);
 
-  return emptyPoint(page, await johannesburg(page), 0, 60);
+  return nearJohannesburg(page);
 };
 
 // MAP-07
@@ -267,7 +268,7 @@ test('the rows follow the Map date while the popup is open', async ({
   await slider.fill(String(dayOf('1994-04-26')));
   await page.waitForFunction(() => 'kinscapeMap' in window);
 
-  const city = await emptyPoint(page, await johannesburg(page), 0, 60);
+  const city = await nearJohannesburg(page);
 
   await page.mouse.click(city.x, city.y);
   await expect(clickPopup(page)).toContainText('Transvaal');

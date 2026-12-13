@@ -167,7 +167,8 @@ export const pinPoint = async (page: Page, id: string) => {
 
 /**
  * Centres the map on Johannesburg and gives the page point of the city. The jump is synchronous, so
- * the point holds when the call returns. The test data has no Pin within 24 px of it.
+ * the point holds when the call returns. A seeded Pin can lie under it, so a test that needs empty
+ * map takes `emptyPoint` with `within`.
  */
 export const johannesburg = (page: Page) =>
   // The callback runs in the browser, so the point goes in as its argument.
@@ -183,47 +184,75 @@ export const johannesburg = (page: Page) =>
     return { x: left + x, y: top + y };
   }, JOHANNESBURG);
 
+/** The empty map point nearest the Johannesburg city point, out to 60 px. At zoom 10 that is about 4 km, so the rows still match the city's Polity. */
+export const nearJohannesburg = async (page: Page) =>
+  emptyPoint(page, await johannesburg(page), 0, 60);
+
 /**
  * A point on the empty map, at least `away` px from `from`. The map canvas is the top element there,
- * so no count marker, fan, popup or card covers it, and no Pin symbol is within 24 px.
+ * so no count marker, fan, popup or card covers it, and no Pin symbol is within 24 px. With
+ * `within`, the helper takes the point nearest to `from`, out to `within` px, on a 4 px grid.
  */
 export const emptyPoint = async (
   page: Page,
   from: { x: number; y: number },
-  away = 60
+  away = 60,
+  within?: number
 ) => {
   await settled(page);
 
   return page.evaluate(
-    ({ away: distance, from: wanted }) => {
+    ({ away: distance, from: wanted, within: limit }) => {
       const { kinscapeMap: map } = window as unknown as TestWindow;
       const { left, top } = map.getContainer().getBoundingClientRect();
+      const isEmpty = (x: number, y: number) =>
+        document
+          .elementFromPoint(x, y)
+          ?.classList.contains('maplibregl-canvas') === true &&
+        map.queryRenderedFeatures(
+          [
+            [x - left - 24, y - top - 24],
+            [x - left + 24, y - top + 24],
+          ],
+          { layers: ['pins'] }
+        ).length === 0;
+      const gap = (point: { x: number; y: number }) =>
+        Math.hypot(point.x - wanted.x, point.y - wanted.y);
+      const gridPoints = () => {
+        const points: { x: number; y: number }[] = [];
 
-      for (let y = 100; y < window.innerHeight - 100; y += 20) {
-        for (let x = 20; x < window.innerWidth - 20; x += 20) {
-          const onCanvas = document
-            .elementFromPoint(x, y)
-            ?.classList.contains('maplibregl-canvas');
-          const near = map.queryRenderedFeatures(
-            [
-              [x - left - 24, y - top - 24],
-              [x - left + 24, y - top + 24],
-            ],
-            { layers: ['pins'] }
-          );
-
-          if (
-            onCanvas &&
-            near.length === 0 &&
-            Math.hypot(x - wanted.x, y - wanted.y) >= distance
-          ) {
-            return { x, y };
+        for (let y = 100; y < window.innerHeight - 100; y += 20) {
+          for (let x = 20; x < window.innerWidth - 20; x += 20) {
+            points.push({ x, y });
           }
         }
+
+        return points;
+      };
+      const nearPoints = (radius: number) => {
+        const points: { x: number; y: number }[] = [];
+
+        for (let dy = -radius; dy <= radius; dy += 4) {
+          for (let dx = -radius; dx <= radius; dx += 4) {
+            points.push({ x: wanted.x + dx, y: wanted.y + dy });
+          }
+        }
+
+        return points
+          .filter(point => gap(point) <= radius)
+          .sort((a, b) => gap(a) - gap(b));
+      };
+      const candidates = limit === undefined ? gridPoints() : nearPoints(limit);
+      const found = candidates.find(
+        point => gap(point) >= distance && isEmpty(point.x, point.y)
+      );
+
+      if (found === undefined) {
+        throw new Error('No empty point on the map');
       }
 
-      throw new Error('No empty point on the map');
+      return found;
     },
-    { away, from }
+    { away, from, within }
   );
 };

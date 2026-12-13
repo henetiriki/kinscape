@@ -80,6 +80,22 @@ it('puts Close first in the tab order and asks to close from it', () => {
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
+it('gives Esc to onCancel, which can keep the dialog open', () => {
+  const onClose = vi.fn();
+  const onCancel = vi.fn((event: { preventDefault: () => void }) =>
+    event.preventDefault()
+  );
+
+  renderDialog({ onCancel, onClose });
+
+  const event = new Event('cancel', { cancelable: true });
+
+  fireEvent(dialog(), event);
+  expect(onCancel).toHaveBeenCalledTimes(1);
+  expect(event.defaultPrevented).toBe(true);
+  expect(onClose).not.toHaveBeenCalled();
+});
+
 it('is centred on a desktop and a sheet on a phone, following the window', () => {
   const media = mockMedia(false);
   const { unmount } = renderDialog();

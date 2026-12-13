@@ -2356,6 +2356,14 @@
       },
       "$description": "How long a success Toast or a Map date notice stays on screen. A reading time: no step fits, because the steps are motions of 120 to 240ms."
     },
+    "spin": {
+      "$type": "duration",
+      "$value": {
+        "value": 1000,
+        "unit": "ms"
+      },
+      "$description": "One turn of the busy spinner of a Button. A calm loop: no step fits, because the steps are motions of 120 to 240ms."
+    },
     "press-offset": {
       "$type": "dimension",
       "$value": {

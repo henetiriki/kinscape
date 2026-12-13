@@ -357,6 +357,7 @@ export const motion = {
   "popup": "170ms",
   "sheet": "240ms",
   "read": "4000ms",
+  "spin": "1000ms",
   "press-offset": "1px",
   "rise-offset": "0.25rem",
   "autofill-hold": "600000s"
@@ -366,7 +367,8 @@ export const motionMs = {
   "press": 120,
   "popup": 170,
   "sheet": 240,
-  "read": 4000
+  "read": 4000,
+  "spin": 1000
 } as const;
 
 export const layout = {

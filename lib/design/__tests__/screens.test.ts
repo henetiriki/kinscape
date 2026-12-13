@@ -120,7 +120,6 @@ const NO_ENTRY = [
   'pin-popup-place',
   'pin-popup-place-1790',
   'pin-popup-place-2022',
-  'pin-popup-place-phone',
   'pin-popup-place-unnamed',
   'place-name-row-draft',
   'place-names',

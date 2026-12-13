@@ -8,6 +8,9 @@ import LoadingPage, {
   metadata as loading,
 } from '@ks/app/screens/map-pin-popup/loading/page';
 import Page, { metadata } from '@ks/app/screens/map-pin-popup/page';
+import PlacePage, {
+  metadata as place,
+} from '@ks/app/screens/map-pin-popup/place/page';
 import RangePage, {
   metadata as range,
 } from '@ks/app/screens/map-pin-popup/range/page';
@@ -136,11 +139,41 @@ it('puts the details and the rows in the date sheet on a phone, with the Layers 
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
+// EXP-04
+it('shows the Place line between the date and the address, as plain text, in the date sheet on a phone', async () => {
+  window.matchMedia = (() => ({
+    addEventListener: () => {},
+    matches: true,
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia;
+  await show(PlacePage as typeof Page);
+
+  const details = within(
+    within(screen.getByRole('region', { name: 'Map date' })).getByRole(
+      'group',
+      { name: 'Pin details' }
+    )
+  );
+
+  expect(details.getByText('Port Elizabeth').tagName).toBe('P');
+  expect(details.queryByRole('link')).toBeNull();
+  expect(details.queryByRole('button', { name: 'Port Elizabeth' })).toBeNull();
+  details.getByText('Example Street, Port Elizabeth');
+  details.getByText('Cape of Good Hope');
+});
+
 it('titles each page', () => {
-  expect([metadata.title, range.title, loading.title, failed.title]).toEqual([
+  expect([
+    metadata.title,
+    range.title,
+    loading.title,
+    failed.title,
+    place.title,
+  ]).toEqual([
     'Pin popup',
     'Pin popup, range',
     'Pin popup, loading',
     'Pin popup, failed',
+    'Pin popup, Place line',
   ]);
 });

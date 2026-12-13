@@ -79,9 +79,10 @@ const LAYERS_TABS: Tab[] = [
 
 type PinProp = {
   open: OpenPin;
-  /** `popup` draws the popup: floating at the `place` of the Pin on a desktop, `inline` in the date sheet on a phone. */
+  /** `popup` draws the popup on the Map date `day`: floating at the `place` of the Pin on a desktop, `inline` in the date sheet on a phone. */
   popup: (
     form: 'floating' | 'inline',
+    day: Day,
     place?: { x: number; y: number }
   ) => ReactNode;
   /** The days on which the map shows the Pin; the popup closes when the Map date leaves them. */
@@ -234,7 +235,7 @@ export const PhoneCredits = ({ children }: { children: ReactNode }) => (
 
 /** The details of the Map date sheet on a phone: the open Pin, else the tapped point. */
 const detailsOf = (pin: PinProp | undefined, state: ShellState) => {
-  if (pin) return pin.popup('inline');
+  if (pin) return pin.popup('inline', state.mapDay);
 
   const { tapped } = state;
 
@@ -481,7 +482,7 @@ const MapPane = ({ padding, phone, props, state }: PartArgs) => {
       )}
       {!phone &&
         state.point &&
-        (pin?.popup('floating', state.point) ??
+        (pin?.popup('floating', state.mapDay, state.point) ??
           (click &&
             click.popup(state.point, state.chain.chainAt(clickPoint(click)))))}
       {toast && <MapToast>{toast}</MapToast>}

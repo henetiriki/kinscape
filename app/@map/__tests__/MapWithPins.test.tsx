@@ -15,6 +15,8 @@ import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
 const shell = vi.hoisted(() => vi.fn());
+// The Map date that the shell mock passes to the popup callback.
+const mapDay = vi.hoisted(() => ({ value: 0 }));
 
 vi.mock('@ks/features/map', async () => ({
   halosLayer: (await import('@ks/features/map/layers/halos')).halosLayer,
@@ -23,6 +25,7 @@ vi.mock('@ks/features/map', async () => ({
     pin?: {
       popup: (
         form: 'floating' | 'inline',
+        day: never,
         place?: { x: number; y: number }
       ) => ReactNode;
     };
@@ -40,7 +43,7 @@ vi.mock('@ks/features/map', async () => ({
           </p>
         ))}
         {props.toast as never}
-        {props.pin?.popup('floating', { x: 10, y: 20 })}
+        {props.pin?.popup('floating', mapDay.value as never, { x: 10, y: 20 })}
       </div>
     );
   },
@@ -58,11 +61,13 @@ import { QueryProvider } from '@ks/app/QueryProvider';
 import {
   ReloadButton,
   ReloadLinksButton,
+  ReloadPlacesButton,
 } from '@ks/features/people/__tests__/readers';
 import { useWritePin } from '@ks/features/pins';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { person } from '@ks/lib/domain/persons/__tests__/person';
 import { ALL_EVENTS, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
+import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 
 // PIN-03, NFR-01. Data is synthetic.
 const pinOf = (id: number, from: string, to: null | string) => ({
@@ -167,6 +172,7 @@ beforeEach(() => {
   placesStub.mockReset();
   placesStub.mockImplementation(() => Promise.resolve(Response.json([])));
   shell.mockClear();
+  mapDay.value = TODAY;
   addPin.mockReset();
   addPin.mockReturnValue({});
   vi.stubGlobal('fetch', routedFetch);
@@ -872,6 +878,182 @@ describe('the Pin popup', () => {
     });
   });
 
+  describe('the Place line', () => {
+    // EXP-04
+    const PLACE_ID = FIRST.placeId;
+    const OTHER_ID = '01900000-0000-7000-a000-0000000000c9';
+    const ELIZABETH = [
+      {
+        id: PLACE_ID,
+        latitude: -33.9,
+        longitude: 25.6,
+        names: placeNamesInputSchema.parse({
+          names: [
+            { from: '1820', name: 'Port Elizabeth', to: '2021' },
+            { from: '2021', name: 'Gqeberha' },
+          ],
+          placeId: PLACE_ID,
+        }).names,
+        precision: 'town',
+        version: 1,
+      },
+    ];
+    const withPlaces = (places: unknown) =>
+      placesStub.mockImplementation(() =>
+        Promise.resolve(Response.json(places))
+      );
+    const openOn = async (year: string) => {
+      fetchStub.mockImplementation(answer);
+      mapDay.value = toDay(`${year}-01-01`);
+      renderMap();
+      await click(FIRST.id);
+      await screen.findByText('Farm Example, district Example');
+    };
+
+    it('reads the name on the Map date, with no span, as plain text', async () => {
+      withPlaces(ELIZABETH);
+      await openOn('1950');
+
+      expect((await screen.findByText('Port Elizabeth')).tagName).toBe('P');
+      expect(screen.queryByText('1820–2021')).toBeNull();
+      expect(screen.queryByRole('link', { name: 'Port Elizabeth' })).toBeNull();
+      expect(
+        screen.queryByRole('button', { name: 'Port Elizabeth' })
+      ).toBeNull();
+    });
+
+    it('reads the nearest name, then its span, when no name is valid', async () => {
+      withPlaces(ELIZABETH);
+      await openOn('1790');
+
+      await screen.findByText('Port Elizabeth');
+      expect(screen.getByText('1820–2021').className).toBe('small');
+    });
+
+    it('follows the Map date', async () => {
+      withPlaces(ELIZABETH);
+      await openOn('1950');
+      await screen.findByText('Port Elizabeth');
+      mapDay.value = toDay('2022-01-01');
+      act(() => lastShell().eventWindow.onChange(10));
+      await screen.findByText('Gqeberha');
+      expect(screen.queryByText('Port Elizabeth')).toBeNull();
+    });
+
+    // Settle the Places response and the re-render that follows it.
+    const loaded = async () => {
+      await waitFor(() => {
+        expect(placesStub).toHaveBeenCalled();
+      });
+      await act(async () => {
+        await placesStub.mock.results[0]?.value;
+        await new Promise(resolve => setTimeout(resolve, 20));
+      });
+    };
+
+    it('shows no line for a Place with no name', async () => {
+      withPlaces([{ ...ELIZABETH[0], names: [] }]);
+      await openOn('1950');
+      await loaded();
+      expect(screen.queryByText('Port Elizabeth')).toBeNull();
+      expect(screen.queryByText('Gqeberha')).toBeNull();
+    });
+
+    it('shows no line for the name of another Place', async () => {
+      withPlaces([{ ...ELIZABETH[0], id: OTHER_ID }]);
+      await openOn('1950');
+      await loaded();
+      expect(screen.queryByText('Port Elizabeth')).toBeNull();
+    });
+
+    it('shows no line while the Places load, then shows it', async () => {
+      let release: (response: Response) => void = () => {};
+
+      placesStub.mockImplementation(
+        () =>
+          new Promise<Response>(resolve => {
+            release = resolve;
+          })
+      );
+      await openOn('1950');
+      expect(screen.queryByText('Port Elizabeth')).toBeNull();
+      await act(async () => {
+        release(Response.json(ELIZABETH));
+      });
+      await screen.findByText('Port Elizabeth');
+    });
+
+    it('shows no line after a failed load', async () => {
+      placesStub.mockImplementation(() =>
+        Promise.resolve(new Response(null, { status: 401 }))
+      );
+      await openOn('1950');
+      await screen.findByText('Your places did not load.');
+      expect(screen.queryByText('Port Elizabeth')).toBeNull();
+    });
+
+    it('drops the line when a reload fails after a load that worked', async () => {
+      withPlaces(ELIZABETH);
+      fetchStub.mockImplementation(answer);
+      mapDay.value = toDay('1950-01-01');
+      render(
+        <QueryProvider>
+          <MapWithPins {...props} />
+          <ReloadPlacesButton />
+        </QueryProvider>
+      );
+      await click(FIRST.id);
+      await screen.findByText('Port Elizabeth');
+      placesStub.mockImplementation(() =>
+        Promise.resolve(new Response(null, { status: 401 }))
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Reload places' }));
+      await screen.findByText('Your places did not load.');
+      expect(screen.queryByText('Port Elizabeth')).toBeNull();
+    });
+
+    it('shows the same line in the inline form', async () => {
+      withPlaces(ELIZABETH);
+      await openOn('1790');
+      await screen.findByText('Port Elizabeth');
+
+      const { popup } = lastShell().pin;
+
+      render(
+        <div data-testid='inline'>{popup('inline', toDay('1790-01-01'))}</div>,
+        { wrapper: QueryProvider }
+      );
+
+      const inline = within(screen.getByTestId('inline'));
+
+      expect((await inline.findByText('Port Elizabeth')).textContent).toBe(
+        'Port Elizabeth'
+      );
+      expect(inline.getByText('1820–2021').className).toBe('small');
+    });
+
+    it('shows no line in the inline form for a Place with no name', async () => {
+      withPlaces([{ ...ELIZABETH[0], names: [] }]);
+      await openOn('1950');
+      await waitFor(() => {
+        expect(placesStub).toHaveBeenCalled();
+      });
+
+      const { popup } = lastShell().pin;
+
+      render(
+        <div data-testid='inline'>{popup('inline', toDay('1950-01-01'))}</div>,
+        { wrapper: QueryProvider }
+      );
+
+      const inline = within(screen.getByTestId('inline'));
+
+      await inline.findByText('Farm Example, district Example');
+      expect(inline.queryByText('Port Elizabeth')).toBeNull();
+      expect(inline.queryByText('Gqeberha')).toBeNull();
+    });
+  });
+
   // NFR-05
   it('draws the inline form when the shell gives no place', async () => {
     fetchStub.mockImplementation(answer);
@@ -880,7 +1062,7 @@ describe('the Pin popup', () => {
 
     const { popup } = lastShell().pin;
 
-    render(<div data-testid='inline'>{popup('inline')}</div>, {
+    render(<div data-testid='inline'>{popup('inline', TODAY)}</div>, {
       wrapper: QueryProvider,
     });
     expect(

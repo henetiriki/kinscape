@@ -28,6 +28,14 @@ const LOOKS = {
     rows: 'loading',
     state: 'loading',
   },
+  // The sample of the Place line lives here: only this screen reads it (D6).
+  place: {
+    day: CHAIN_DATE,
+    pin: { ...PIN_BLOEMFONTEIN, address: 'Example Street, Port Elizabeth' },
+    place: { name: 'Port Elizabeth' },
+    rows: [{ name: 'Cape of Good Hope' }],
+    state: 'loaded',
+  },
   range: {
     day: RANGE_DATE,
     pin: PIN_JOHANNESBURG,
@@ -42,10 +50,12 @@ const LOOKS = {
  * and `map-pin-popup-failed`. Synthetic data throughout.
  */
 export const MapPinPopupScreen = ({ look }: { look: keyof typeof LOOKS }) => {
-  const { day, pin, rows, state } = LOOKS[look];
+  const sample = LOOKS[look];
+  const { day, pin, rows, state } = sample;
   const popup = {
     ...pin,
     chain: rows && <ChainRows rows={rows} />,
+    place: 'place' in sample ? sample.place : undefined,
     state,
   };
 

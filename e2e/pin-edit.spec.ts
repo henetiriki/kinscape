@@ -103,7 +103,7 @@ const saveEdit = async (page: Page) => {
   await expect(editForm(page)).toHaveCount(0);
 };
 
-/** A synthetic named Place, as `/data/places` sends it. The Tree names no Place until M3.3.13. */
+/** A synthetic named Place, as `/data/places` sends it. */
 const RIETFONTEIN = {
   id: '01900000-0000-7000-a000-0000000000c2',
   latitude: -30.55,

@@ -133,14 +133,14 @@ const placesRoute = async (page: Page, places: unknown[], reload: boolean) => {
   if (reload) await page.reload();
 };
 
-/** The Places that the `pin-form-place-picked` board lists for "Riet". Rietfontein lies in the Cape Colony. */
+/** The Places that the boards list for "Riet". Rietfontein lies in the Cape Colony, Rietkuil in the Orange Free State and Rietvlei in the Transvaal. */
 const RIET_PLACES = [
   place('01900000-0000-7000-a000-0000000000c2', 'Rietfontein', [-30.55, 24.35]),
   place('01900000-0000-7000-a000-0000000000c3', 'Rietkuil', [-29.5, 26.1]),
   place(
     '01900000-0000-7000-a000-0000000000c4',
     'Rietvlei',
-    [-29.6, 26.3],
+    [-26.2, 28.0],
     'town'
   ),
 ];
@@ -353,7 +353,8 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
     await page
       .getByText('A new Place named Rietfontein', { exact: true })
       .waitFor();
-    await field.blur();
+    // The list stays open while the field has focus, as the board draws it.
+    await page.getByText('No places match', { exact: true }).waitFor();
   },
   // The board shows the pick of Rietfontein: its helper, and its point and precision, fixed.
   'pin-form-place-picked': async page => {

@@ -541,7 +541,7 @@ const placeNameMethods = (
 const namedPin = async <Refusal extends 'conflict' | 'not-found'>(
   memory: Memory,
   scope: TreeScope,
-  { name, placeId }: { name: string; placeId: string },
+  { name, placeId }: { name: string; placeId: PlaceId },
   write: () => Promise<Result<Pin, Refusal>>
 ): Promise<Result<Pin, 'conflict' | Refusal>> => {
   const id = parsePlaceId(placeId);

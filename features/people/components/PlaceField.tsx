@@ -18,6 +18,8 @@ import { useListKeys } from '@ks/app/components/overlays/useListKeys';
 import { placesGroup } from '@ks/features/people/components/searchRows';
 import { matchPlaces, rowsOn } from '@ks/lib/domain/places/find.mts';
 
+import styles from '@ks/features/people/components/PinForm.module.css';
+
 type PlaceFieldProps = {
   /** The Map date: the rows show the name and the Polity on it (D4). */
   day: Day;
@@ -104,7 +106,8 @@ export const PlaceField = (props: PlaceFieldProps) => {
   const activeId = activeRow ? optionId(list.listId, activeRow.id) : undefined;
 
   return (
-    <div ref={wrap}>
+    // The `stack` gap sits between the field and its open list, as the board draws it.
+    <div className={styles.stack} ref={wrap}>
       <TextField
         aria-activedescendant={activeId}
         aria-autocomplete='list'

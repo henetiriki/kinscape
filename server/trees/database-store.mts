@@ -423,7 +423,7 @@ const updated = async <Row, Entity>(
   return err((await exists()) === undefined ? 'not-found' : 'conflict');
 };
 
-/** `placedPin` throws this error to cancel the transaction. It carries the error of the refused write. */
+/** `atomic` throws this error to cancel the transaction. It carries the error of the refused write. */
 class PinRefused extends Error {
   refusal: 'conflict' | 'not-found' = 'not-found';
 }

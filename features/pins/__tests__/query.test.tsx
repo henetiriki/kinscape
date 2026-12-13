@@ -452,17 +452,26 @@ it('sets the data, then invalidates once with the key of the Pins', async () => 
   );
 });
 
-// EXP-04
-it('loads the details of one Pin again on request, and not its edit fields', async () => {
-  fetchStub.mockImplementation(async (path: string) =>
-    Response.json(path.endsWith('/edit') ? EDIT : DETAILS)
-  );
+// EXP-04: another Pin at the same Place holds the old names and `version` too.
+it('loads the details of each Pin again on request, and not the edit fields or the Pins', async () => {
+  const OTHER = '01900000-0000-7000-b000-0000000000d2' as MapPin['id'];
 
+  fetchStub.mockImplementation(async (path: string) => {
+    if (path === '/data/pins') return Response.json([PIN]);
+
+    return Response.json(path.endsWith('/edit') ? EDIT : DETAILS);
+  });
+
+  const OtherProbe = () => {
+    const { data } = usePinDetails(OTHER);
+
+    return <p>{`other: ${data?.surname ?? 'loading'}`}</p>;
+  };
   const Reloader = () => {
     const reload = useReloadPinDetails();
 
     return (
-      <button onClick={() => reload(PIN.id)} type='button'>
+      <button onClick={() => reload()} type='button'>
         reload
       </button>
     );
@@ -470,7 +479,9 @@ it('loads the details of one Pin again on request, and not its edit fields', asy
 
   render(
     <QueryProvider>
+      <Listed />
       <DetailsProbe name='details' />
+      <OtherProbe />
       <EditProbe />
       <Reloader />
     </QueryProvider>
@@ -478,12 +489,15 @@ it('loads the details of one Pin again on request, and not its edit fields', asy
   await waitFor(() => {
     expect(document.body.textContent).toContain('details: Smit');
   });
+  expect(document.body.textContent).toContain('other: Smit');
   fireEvent.click(screen.getByText('reload'));
 
   await waitFor(() => {
     expect(callsTo(`/data/pins/${PIN.id}`)).toBe(2);
+    expect(callsTo(`/data/pins/${OTHER}`)).toBe(2);
   });
   expect(callsTo(`/data/pins/${PIN.id}/edit`)).toBe(1);
+  expect(callsTo('/data/pins')).toBe(1);
 });
 
 it('loads the details again, and does not ask again for the fields of the open edit panel', async () => {

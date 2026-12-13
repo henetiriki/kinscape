@@ -1,65 +1,64 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { NamesTarget } from '@ks/app/@map/types';
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
 import { savePlaceNamesAction } from '@ks/app/@map/actions';
-import {
-  fetchPlaces,
-  PlaceNamesDialog,
-  useReloadPlaces,
-} from '@ks/features/people';
+import { PlaceNamesDialog, useReloadPlaces } from '@ks/features/people';
 import { fetchPinDetails, useReloadPinDetails } from '@ks/features/pins';
 
 /**
- * The "Place names" dialog of the open Pin (EXP-04). `onNames` opens it. Each close opens the popup of
- * the same Pin again (`reopen`). A save marks the named Places and the details of the Pin as stale, so
- * the popup line, the search and the next `version` are new.
+ * The "Place names" dialog of the open Pin (EXP-04). `onNames` opens it. Each close opens the popup
+ * of the same Pin again (`reopen`). A save marks the named Places and the details of each Pin as
+ * stale. The popup line, the search and the next `version` are then new.
  */
 export const usePlaceNames = (reopen: (pinId: MapPin['id']) => void) => {
   const reloadPlaces = useReloadPlaces();
   const reloadDetails = useReloadPinDetails();
-  const [target, setTarget] = useState<NamesTarget>();
+  const [open, setOpen] = useState<{ key: number; target: NamesTarget }>();
+  const opened = useRef(0);
 
-  const refresh = ({ pinId }: NamesTarget) => {
+  const refresh = () => {
     reloadPlaces();
-    reloadDetails(pinId);
+    reloadDetails();
   };
 
-  const dialog = target && (
+  const dialog = open && (
     <PlaceNamesDialog
+      // Each open mounts a new dialog, so no row of an earlier open stays.
+      key={open.key}
       onClose={() => {
-        setTarget(undefined);
-        reopen(target.pinId);
+        setOpen(undefined);
+        reopen(open.target.pinId);
       }}
-      placeId={target.placeId}
+      placeId={open.target.placeId}
       reload={async () => {
-        const places = await fetchPlaces();
-        const place = places.find(({ id }) => id === target.placeId);
+        // The names and the `version` of one read, as the details of the Pin give them.
+        const details = await fetchPinDetails(open.target.pinId);
 
-        refresh(target);
+        refresh();
 
-        // A Place with no name is not in the list, so its `version` is in the details of its Pin.
-        return place
-          ? { names: place.names, version: place.version }
-          : {
-              names: [],
-              version: (await fetchPinDetails(target.pinId)).placeVersion,
-            };
+        return { names: details.placeNames, version: details.placeVersion };
       }}
-      rows={target.rows}
+      rows={open.target.rows}
       save={async request => {
         const result = await savePlaceNamesAction(request);
 
-        if (result.ok) refresh(target);
+        if (result.ok) refresh();
 
         return result;
       }}
-      version={target.version}
+      version={open.target.version}
     />
   );
 
-  return { dialog, onNames: setTarget };
+  return {
+    dialog,
+    onNames: (target: NamesTarget) => {
+      opened.current += 1;
+      setOpen({ key: opened.current, target });
+    },
+  };
 };

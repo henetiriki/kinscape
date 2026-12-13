@@ -19,7 +19,6 @@ export type {
   SaveNamesResult,
 } from '@ks/features/people/components/types';
 export {
-  fetchPlaces,
   useParentLinks,
   usePeople,
   usePlaces,

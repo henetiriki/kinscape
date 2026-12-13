@@ -756,9 +756,55 @@ const readPlaceNames = async (
   return [...grouped.values()];
 };
 
+/**
+ * The names of one Place with its `version`. One statement reads both, so a save that sends the
+ * `version` conflicts if the names changed after the read. The left join keeps a Place with no name:
+ * its one row has no name.
+ */
+const readPlaceNamesOf = async (
+  db: Db,
+  scope: TreeScope,
+  placeId: PlaceId
+): Promise<PlaceNames | undefined> => {
+  const rows = await db
+    .selectFrom('place')
+    .leftJoin('placeName', join =>
+      join
+        .onRef('placeName.treeId', '=', 'place.treeId')
+        .onRef('placeName.placeId', '=', 'place.id')
+    )
+    .where('place.treeId', '=', scope.treeId)
+    .where('place.id', '=', placeId)
+    .select('place.version as placeVersion')
+    .selectAll('placeName')
+    .orderBy(sql`place_name.from_valid_from asc nulls first`)
+    .orderBy(sql`place_name.name collate "C"`)
+    .orderBy(sql`place_name.to_valid_to asc nulls last`)
+    .execute();
+
+  return rows.length === 0
+    ? undefined
+    : {
+        names: rows.flatMap(row =>
+          row.name === null
+            ? []
+            : [placeNameOf(row as Selectable<Database['placeName']>)]
+        ),
+        placeId,
+        version: rows[0].placeVersion,
+      };
+};
+
 const placeNameStore = (
   db: Db
-): Pick<TreeStore, 'listPlaceNames' | 'replacePlaceNames'> => ({
+): Pick<
+  TreeStore,
+  'findPlaceNames' | 'listPlaceNames' | 'replacePlaceNames'
+> => ({
+  findPlaceNames: async ({ placeId, ...scope }) =>
+    (await reaches(db, scope, placeId))
+      ? readPlaceNamesOf(db, scope, placeId)
+      : undefined,
   listPlaceNames: async scope =>
     (await reaches(db, scope)) ? readPlaceNames(db, scope) : [],
   replacePlaceNames: ({ names, placeId, version, ...scope }) =>

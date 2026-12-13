@@ -99,6 +99,14 @@ export type TreeStore = {
   findPlace: (
     input: { placeId: PlaceId } & TreeScope
   ) => Promise<Place | undefined>;
+  /**
+   * The names of one Place, in the order of `listPlaceNames`, with the Place `version` that one read
+   * gave with them. A Place with no name has no names. Undefined if the Place is missing, in another
+   * Tree or in a Tree the Account may not access.
+   */
+  findPlaceNames: (
+    input: { placeId: PlaceId } & TreeScope
+  ) => Promise<PlaceNames | undefined>;
   /** The Relationship, or undefined if missing, in another Tree or in a Tree the Account may not access. */
   findRelationship: (
     input: { relationshipId: RelationshipId } & TreeScope

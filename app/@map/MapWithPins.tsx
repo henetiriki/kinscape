@@ -15,7 +15,7 @@ import type {
   PinDetails,
   PinFilters,
 } from '@ks/lib/domain/pins/types.ts';
-import type { NamedPlace, NameRow } from '@ks/lib/domain/places/types.ts';
+import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 import type { ParentLink } from '@ks/lib/domain/relationships/types.ts';
 
 import { useAddPin } from '@ks/app/@map/useAddPin';
@@ -42,7 +42,7 @@ import {
   shownDays,
   shownPins,
 } from '@ks/lib/domain/pins/shown.mts';
-import { rowsOf } from '@ks/lib/domain/places/name-rows.mts';
+import { EMPTY_ROW, rowsOf } from '@ks/lib/domain/places/name-rows.mts';
 import { pinPlaceOn } from '@ks/lib/domain/places/pin-place.mts';
 
 /** The years of the Event window, from the props of its field. */
@@ -56,12 +56,11 @@ const popupStateOf = (loaded: boolean, failed: boolean) => {
   return failed ? ('failed' as const) : ('loading' as const);
 };
 
-const EMPTY_ROW: NameRow = { from: '', name: '', to: '' };
-
 /**
- * The Place line of the popup (EXP-04). On a desktop, once the Places load, it opens the dialog. A
- * Place with no name opens one empty row with the `version` of the details of the Pin. Until the
- * Places load, a named Place would read as no name, so the line has no `onOpen` then.
+ * The Place line of the popup (EXP-04). On a desktop, once the Places load, it opens the dialog. The
+ * rows and the `version` come from the details of the Pin: one read gave both. A Place with no name
+ * opens one empty row. Until the Places load, a named Place would read as no name, so the line has
+ * no `onOpen` then.
  */
 const placeLineOf = ({
   data,
@@ -79,10 +78,11 @@ const placeLineOf = ({
   places?: NamedPlace[];
 }): PinPlace | undefined => {
   const named = pinPlaceOn(places, pin.placeId, day);
-  const saved = places?.find(({ id }) => id === pin.placeId);
-  const target = saved?.names.length
-    ? { rows: rowsOf(saved.names), version: saved.version }
-    : places && data && { rows: [EMPTY_ROW], version: data.placeVersion };
+  const target = places &&
+    data && {
+      rows: data.placeNames.length ? rowsOf(data.placeNames) : [EMPTY_ROW],
+      version: data.placeVersion,
+    };
 
   if (!onNames || !target) return named;
 

@@ -548,17 +548,30 @@ describe('the Pin popup', () => {
     ],
     eventType: 'residence',
     givenNames: 'Example',
-    placeVersion: 4,
     precision: 'farm',
     surname: 'Person',
   };
+  // The names of the Place and the `version` of the one read that gave them: the details carry both (EXP-04).
+  let placeNames: unknown[] = [];
+  let placeVersion = 4;
+
+  beforeEach(() => {
+    placeNames = [];
+    placeVersion = 4;
+  });
+
   const answer = (url: string) => {
     if (url === '/data/pins') return Promise.resolve(Response.json(PINS));
 
     return Promise.resolve(
       url === `/data/pins/${FIRST.id}`
-        ? Response.json(DETAILS)
-        : Response.json({ ...DETAILS, givenNames: 'Other' })
+        ? Response.json({ ...DETAILS, placeNames, placeVersion })
+        : Response.json({
+            ...DETAILS,
+            givenNames: 'Other',
+            placeNames,
+            placeVersion,
+          })
     );
   };
   const lastShell = () => shell.mock.calls.at(-1)![0];
@@ -1063,13 +1076,17 @@ describe('the Pin popup', () => {
         fireEvent.click(screen.getByRole('button', { hidden: true, name }));
       const popupOpen = () =>
         screen.queryByRole('heading', { name: 'Example Person' });
-      const detailCalls = () =>
-        fetchStub.mock.calls.filter(([url]) => url === `/data/pins/${FIRST.id}`)
+      const detailCallsOf = (id: string) =>
+        fetchStub.mock.calls.filter(([url]) => url === `/data/pins/${id}`)
           .length;
+      const detailCalls = () => detailCallsOf(FIRST.id);
 
       beforeEach(() => {
         saveNames.mockReset();
         saveNames.mockResolvedValue({ ok: true, value: {} });
+        // Unless a test says otherwise, the Place has its two names at version 1.
+        placeNames = ELIZABETH[0].names;
+        placeVersion = 1;
       });
 
       it('opens with the names of the Place and closes the popup', async () => {
@@ -1084,7 +1101,9 @@ describe('the Pin popup', () => {
         expect(popupOpen()).toBeNull();
       });
 
-      it('opens one empty row for "Name this place", and saves with the version of the details', async () => {
+      it('opens one empty row for "Name this place", and saves the text of the rows with the version of the details', async () => {
+        placeNames = [];
+        placeVersion = 4;
         withPlaces([]);
         await openOn('1950');
         fireEvent.click(await screen.findByText('Name this place'));
@@ -1095,12 +1114,45 @@ describe('the Pin popup', () => {
 
         await waitFor(() => expect(saveNames).toHaveBeenCalledTimes(1));
         expect(saveNames).toHaveBeenCalledWith({
-          input: placeNamesInputSchema.parse({
-            names: [{ name: 'Rietfontein' }],
+          input: {
+            names: [{ from: '', name: 'Rietfontein', to: '' }],
             placeId: PLACE_ID,
-          }),
+          },
           version: 4,
         });
+      });
+
+      // EXP-04, D7: one read gives the rows and the version, so a stale held read of the Places cannot pair them.
+      it('takes the rows and the version from the details, not from the held Places', async () => {
+        placeNames = [{ name: 'Nelson Mandela Bay' }];
+        placeVersion = 2;
+        // The held Places still say that the Place has no name: another tab named it since.
+        withPlaces([]);
+        await openOn('1950');
+        fireEvent.click(await screen.findByText('Name this place'));
+
+        expect(field().map(input => (input as HTMLInputElement).value)).toEqual(
+          ['Nelson Mandela Bay']
+        );
+        press('Save');
+
+        await waitFor(() => expect(saveNames).toHaveBeenCalledTimes(1));
+        expect(saveNames.mock.calls[0][0].version).toBe(2);
+      });
+
+      // EXP-04: a second Pin at the same Place holds the old `version` too.
+      it('marks the details of every Pin as stale after a save', async () => {
+        withPlaces(ELIZABETH);
+        await openOn('1950');
+        act(() => lastShell().onOpenPin(SECOND.id));
+        await screen.findByRole('heading', { name: 'Other Person' });
+        act(() => lastShell().onOpenPin(FIRST.id));
+        fireEvent.click(await screen.findByText('Port Elizabeth'));
+        press('Save');
+        await screen.findByRole('heading', { name: 'Example Person' });
+        act(() => lastShell().onOpenPin(SECOND.id));
+
+        await waitFor(() => expect(detailCallsOf(SECOND.id)).toBe(2));
       });
 
       it('opens the popup of the same Pin again after a save, and loads the Places and the details again', async () => {
@@ -1147,9 +1199,9 @@ describe('the Pin popup', () => {
         press('Save');
         await screen.findByText('These names changed while you were editing');
         expect(popupOpen()).toBeNull();
-        withPlaces([
-          { ...ELIZABETH[0], names: [{ name: 'Nelson Mandela Bay' }] },
-        ]);
+        // Another save changed the names. The details give the saved names and their version.
+        placeNames = [{ name: 'Nelson Mandela Bay' }];
+        placeVersion = 2;
         press('Reload');
 
         await waitFor(() =>
@@ -1157,9 +1209,14 @@ describe('the Pin popup', () => {
             field().map(input => (input as HTMLInputElement).value)
           ).toEqual(['Nelson Mandela Bay'])
         );
+        press('Save');
+        await waitFor(() => expect(saveNames).toHaveBeenCalledTimes(2));
+        expect(saveNames.mock.calls[1][0].version).toBe(2);
       });
 
-      it('reads the version of a Place with no name from the details on Reload', async () => {
+      it('puts the names and the version of the details in the rows on Reload', async () => {
+        placeNames = [];
+        placeVersion = 4;
         withPlaces([]);
         await openOn('1950');
         fireEvent.click(await screen.findByText('Name this place'));
@@ -1170,7 +1227,7 @@ describe('the Pin popup', () => {
         fetchStub.mockImplementation((url: string) =>
           Promise.resolve(
             url === `/data/pins/${FIRST.id}`
-              ? Response.json({ ...DETAILS, placeVersion: 9 })
+              ? Response.json({ ...DETAILS, placeNames: [], placeVersion: 9 })
               : Response.json(PINS)
           )
         );

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { FanPin } from '@ks/features/map/types';
 
 import { fanPinName, PinFan } from '@ks/features/map/components/PinFan';
+import { fanRings } from '@ks/lib/domain/map/fan.mts';
 
 const PINS: FanPin[] = [
   { event: 'residence', id: 'p1', reading: 'From 1890 to 1905' },
@@ -80,6 +81,28 @@ describe('PinFan', () => {
     expect(rings.map(ring => ring.getAttribute('r'))).toEqual(['56', '104']);
     // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the lines and rings are inside an aria-hidden SVG; no query reaches them
     expect(container.querySelectorAll('line')).toHaveLength(7);
+  });
+
+  it('sizes --reach and the viewBox from the outer ring plus half a Pin target', () => {
+    const { container } = render(<PinFan pins={PINS} />);
+    const reach = fanRings(PINS.length).at(-1)!.radius + 22;
+
+    // eslint-disable-next-line testing-library/no-node-access -- the fan root and the SVG have no role
+    const fan = container.firstElementChild as HTMLElement;
+
+    expect(fan.style.getPropertyValue('--reach')).toBe(`${reach}px`);
+    // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the SVG is aria-hidden; no query reaches it
+    expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe(
+      `${-reach} ${-reach} ${reach * 2} ${reach * 2}`
+    );
+  });
+
+  it('draws no Place box without children', () => {
+    const { container } = render(<PinFan pins={PINS} />);
+
+    // The fan holds the reach disc, the SVG and one button for each Pin.
+    // eslint-disable-next-line testing-library/no-node-access -- the fan root has no role
+    expect(container.firstElementChild?.children).toHaveLength(2 + PINS.length);
   });
 
   it('opens the Pin that is clicked', () => {

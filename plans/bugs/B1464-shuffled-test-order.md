@@ -2,7 +2,7 @@
 
 - **Spec:** #1464
 - **Requirement IDs:** [NFR-09](../../docs/requirements.md#nfr-09) (the tag of the `db` test)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -24,7 +24,7 @@ The issue names two tests and says "Change only the inputs or the steps of these
 - **B.** Change only the two named tests. The three seeds pass. The third test fails on a later seed in the #1466 job, and a new Bug fixes it then.
 - **Other:** your own.
 
-Recommended: A, because the Bug expects each test to pass in any order, and #1466 needs that.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

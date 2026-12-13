@@ -1,4 +1,10 @@
-// Mutation testing: `npm run mutate`. A full run mutates each file that `npm test` covers.
+// Mutation testing: `npm run mutate`. A full run mutates each file that `npm test` covers, except
+// the SERVER_ONLY entry points and the ArrowFunction mutants. Two causes make the dry run fail:
+// - ArrowFunction rewrites `export const SheetPanel = (…) => …` to a union with `() => undefined`.
+//   `Pick<ComponentProps<typeof SheetPanel>, 'children'>` then gives `Sheet` a `children` prop with
+//   no declarations, and scripts/design-system.mts throws on it.
+// - Stryker puts its prelude before `import 'server-only'`, so scripts/__tests__/boundary.test.ts
+//   reports a break for each SERVER_ONLY entry point.
 //
 // To narrow a run, set KINSCAPE_MUTATE to one glob or a comma-separated list:
 //   KINSCAPE_MUTATE='lib/domain/**' npm run mutate
@@ -9,6 +15,7 @@
 // `npm run mutate -- --mutate <globs>` replaces the whole list, so the exclude globs no longer apply.
 import { execFileSync } from 'node:child_process';
 
+import { SERVER_ONLY } from '#ks/scripts/safety.mts';
 import vitestConfig from '#ks/vitest.config.mts';
 
 const { exclude, include } = vitestConfig.test.coverage;
@@ -63,9 +70,11 @@ const config = {
   mutate: [
     ...(narrowed.length > 0 ? narrowed : include),
     ...exclude.map(glob => `!${glob}`),
+    ...SERVER_ONLY.map(path => `!${path}`),
     // Not `!(*.@(ts|…))`: the minimatch of Stryker matches each file with that nested form.
     `!**/!(${typeGlobs})`,
   ],
+  mutator: { excludedMutations: ['ArrowFunction'] },
   testRunner: 'vitest',
 };
 

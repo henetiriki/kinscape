@@ -223,9 +223,13 @@ const usePlacesLoad = (phone: boolean) => {
   const query = usePlaces();
   const { data, isError } = query;
 
+  const ready = data !== undefined && !isError;
+
   return {
+    /** The Places for the popup line: none until they load, and none after a failed load (D7). */
+    loaded: ready ? data : undefined,
     places: data ?? NO_PLACES,
-    ready: data !== undefined && !isError,
+    ready,
     toast: useFailedToast(query, 'Your places did not load.', phone),
   };
 };
@@ -418,16 +422,7 @@ export const MapWithPins = (props: MapWithPinsProps) => {
       onEmptyClick={add.onEmptyClick}
       onOpenPin={openPin}
       panel={add.panel}
-      pin={
-        open &&
-        pinProp(
-          open,
-          years,
-          close,
-          add,
-          placesLoad.ready ? placesLoad.places : undefined
-        )
-      }
+      pin={open && pinProp(open, years, close, add, placesLoad.loaded)}
       search={personSearch.search}
       toast={
         saved ??

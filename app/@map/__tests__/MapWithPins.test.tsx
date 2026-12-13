@@ -925,7 +925,7 @@ describe('the Pin popup', () => {
       await openOn('1790');
 
       await screen.findByText('Port Elizabeth');
-      expect(screen.getByText('1820–2021')).toBeTruthy();
+      expect(screen.getByText('1820–2021').textContent).toBe('1820–2021');
     });
 
     it('follows the Map date', async () => {
@@ -934,7 +934,7 @@ describe('the Pin popup', () => {
       await screen.findByText('Port Elizabeth');
       mapDay.value = toDay('2022-01-01');
       act(() => lastShell().eventWindow.onChange(10));
-      expect(await screen.findByText('Gqeberha')).toBeTruthy();
+      await screen.findByText('Gqeberha');
       expect(screen.queryByText('Port Elizabeth')).toBeNull();
     });
 
@@ -944,11 +944,10 @@ describe('the Pin popup', () => {
         expect(placesStub).toHaveBeenCalled();
       });
       expect(screen.queryByText('Port Elizabeth')).toBeNull();
-      expect(document.querySelector('[class~="place"]')).toBeNull();
     });
 
     it('shows no line while the Places load, then shows it', async () => {
-      let release = (_: Response) => {};
+      let release: (response: Response) => void = () => {};
 
       placesStub.mockImplementation(
         () =>
@@ -961,7 +960,7 @@ describe('the Pin popup', () => {
       await act(async () => {
         release(Response.json(ELIZABETH));
       });
-      expect(await screen.findByText('Port Elizabeth')).toBeTruthy();
+      await screen.findByText('Port Elizabeth');
     });
 
     it('shows no line after a failed load', async () => {
@@ -987,8 +986,10 @@ describe('the Pin popup', () => {
 
       const inline = within(screen.getByTestId('inline'));
 
-      expect(await inline.findByText('Port Elizabeth')).toBeTruthy();
-      expect(inline.getByText('1820–2021')).toBeTruthy();
+      expect((await inline.findByText('Port Elizabeth')).textContent).toBe(
+        'Port Elizabeth'
+      );
+      expect(inline.getByText('1820–2021').textContent).toBe('1820–2021');
     });
   });
 

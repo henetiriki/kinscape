@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { runJob } from '@ks/scripts/__tests__/run-job';
+
 // The one file that the agent hooks let an agent write a PR or issue body to.
 // eslint-disable-next-line sonarjs/publicly-writable-directories -- the agent hooks allow this fixed path
 const BODY = '/tmp/agent-body.md';
@@ -147,6 +149,22 @@ describe('settings.json', () => {
 
   it('keeps the checkout credentials unread', () => {
     expect(deny).toContain('Read(./.git/**)');
+  });
+
+  // A build runs `npm run e2e:seeded` in one call, which needs more than 10 minutes. A limit that
+  // outlasts the `Run Claude Code` step kills the run before it pushes or comments.
+  it('gives one Bash call more than 10 minutes and less than the Run Claude Code step', () => {
+    const { env } = JSON.parse(
+      readFileSync(join(process.cwd(), '.github/agent/settings.json'), 'utf8')
+    ) as { env: Record<string, string | undefined> };
+    const stepMinutes = runJob().steps.find(
+      step => step.name === 'Run Claude Code'
+    )?.['timeout-minutes'];
+    const limit = Number(env.BASH_MAX_TIMEOUT_MS);
+
+    expect(env.BASH_DEFAULT_TIMEOUT_MS).toBe(env.BASH_MAX_TIMEOUT_MS);
+    expect(limit).toBeGreaterThan(10 * 60_000);
+    expect(limit).toBeLessThan((stepMinutes ?? 0) * 60_000);
   });
 
   // The action's tool saves a CI log in the runner temp folder, which DENIED keeps unread;

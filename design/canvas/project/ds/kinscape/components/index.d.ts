@@ -383,6 +383,31 @@ export type FuzzyDate = {
 export type FuzzyDateError = 'no-such-day' | 'reversed' | 'syntax' | 'year';
 export type Qualifier = 'ABT' | 'AFT' | 'BEF' | 'BET' | 'CAL' | 'EST' | 'EXACT' | 'FROM';
 
+/** An Account's id: a UUID, made only by `parseAccountId`. */
+export type AccountId = {
+    brand: 'AccountId';
+} & string;
+/** A Person's id: a UUIDv7 the client sends, made only by `parsePersonId`. */
+export type PersonId = {
+    brand: 'PersonId';
+} & string;
+/** A Pin's id: a UUID the client sends. Only `parsePinId` makes it. */
+export type PinId = {
+    brand: 'PinId';
+} & string;
+/** A Place's id: a UUID the client sends. Only `parsePlaceId` makes it. */
+export type PlaceId = {
+    brand: 'PlaceId';
+} & string;
+/** A Relationship's id: a UUID the client sends. Only `parseRelationshipId` makes it. */
+export type RelationshipId = {
+    brand: 'RelationshipId';
+} & string;
+/** A Tree's id: a UUID, made only by `parseTreeId`. */
+export type TreeId = {
+    brand: 'TreeId';
+} & string;
+
 /** A ring of a fan of Pins: its radius in px and the number of Pins on it. */
 export type FanRing = {
     count: number;
@@ -503,6 +528,97 @@ export type PersonView = {
 } & Person;
 /** GEDCOM 7 codes: male, female, intersex (X) and unknown. */
 export type Sex = PersonInput['sex'];
+
+/**
+ * The most Places a list returns. Each Pin may have its own Place, and the map checks 10,000 Pins,
+ * so this matches `MAX_RELATIONSHIPS`.
+ */
+declare const MAX_PLACES = 10000;
+/** The most names a save gives one Place, so a request has a known size. */
+declare const MAX_PLACE_NAMES = 20;
+/** How exactly a Place is known (PIN-02): `street` is street address and `town` is town or city. */
+declare const PLACE_PRECISIONS: readonly ["street", "building", "erf", "farm", "suburb", "town", "district", "province", "approximate"];
+/** The largest latitude and longitude in degrees, north or south and east or west of zero. */
+declare const MAX_LATITUDE = 90;
+declare const MAX_LONGITUDE = 180;
+/** What a client may save for a Place (PIN-02). A map click gives no precision, so it defaults. */
+declare const placeInputSchema: z.ZodObject<{
+    id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PlaceId, string>>;
+    latitude: z.ZodNumber;
+    longitude: z.ZodNumber;
+    precision: z.ZodDefault<z.ZodEnum<{
+        approximate: "approximate";
+        district: "district";
+        street: "street";
+        building: "building";
+        erf: "erf";
+        farm: "farm";
+        suburb: "suburb";
+        town: "town";
+        province: "province";
+    }>>;
+}, z.core.$strict>;
+/**
+ * What a client saves for the names of one Place (EXP-04): the whole list, so a save replaces the
+ * names. A name may start and end in one year (D9).
+ */
+declare const placeNamesInputSchema: z.ZodObject<{
+    names: z.ZodArray<z.ZodObject<{
+        from: z.ZodOptional<z.ZodPipe<z.ZodOptional<z.ZodString>, z.ZodTransform<import("../dates/types.ts").FuzzyDate | undefined, string | undefined>>>;
+        name: z.ZodString;
+        to: z.ZodOptional<z.ZodPipe<z.ZodOptional<z.ZodString>, z.ZodTransform<import("../dates/types.ts").FuzzyDate | undefined, string | undefined>>>;
+    }, z.core.$strict>>;
+    placeId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PlaceId, string>>;
+}, z.core.$strict>;
+
+/** Why a text is not a point: `dms` is degrees, minutes and seconds, which the form does not read. */
+export type CoordinateError = 'dms' | 'not-decimal' | 'out-of-range' | 'required';
+/**
+ * A Place that matched the search text. `name` is the name of its row. `also` is the name on the
+ * Map date, when the row shows another name.
+ */
+export type FoundPlace = {
+    also?: string;
+    name: string;
+    place: NamedPlace;
+};
+/** A Place with its names, as `/data/places` sends it. */
+export type NamedPlace = {
+    names: PlaceName[];
+} & Place;
+/** One row of the "Place names" dialog, as the text of its three fields. */
+export type NameRow = {
+    from: string;
+    name: string;
+    to: string;
+};
+/** The error of each field of one row. A field with no error has no key. */
+export type NameRowErrors = Partial<NameRow>;
+/** A saved Place. `version` starts at 1 and rises by 1 for each update. */
+export type Place = {
+    version: number;
+} & PlaceInput;
+/** What a client saves for a Place. */
+export type PlaceInput = z.output<typeof placeInputSchema>;
+/** A Place and the names of it that match the search text, in the saved order. */
+export type PlaceMatch = {
+    matches: string[];
+    place: NamedPlace;
+};
+/** One name of a Place, with optional From and To dates. */
+export type PlaceName = PlaceNamesInput['names'][number];
+/**
+ * The saved names of one Place, in the order of D8. `version` is the Place `version` that the store
+ * read with these names, so a save that sends it conflicts if the names changed since.
+ */
+export type PlaceNames = {
+    placeId: PlaceId;
+    version: number;
+} & Pick<PlaceNamesInput, 'names'>;
+/** What a client saves for the names of a Place: the whole list. */
+export type PlaceNamesInput = z.output<typeof placeNamesInputSchema>;
+/** How exactly a Place is known. Not the `Precision` of a date. */
+export type PlacePrecision = PlaceInput['precision'];
 
 /** The days a fact holds: `[validFrom, validTo)`, so `validTo` is exclusive; null = still current. */
 export type Validity = {
@@ -879,6 +995,22 @@ type PersonFieldArgs = {
 export declare const PersonField: ({ defaultPerson, error, onChange, people, state, }: PersonFieldArgs) => import("react").JSX.Element;
 export type PersonFieldProps = Parameters<typeof PersonField>[0];
 export type PersonFieldListProps = Parameters<typeof PersonFieldList>[0];
+
+type PlaceNameRowArgs = {
+    /**
+     * A count that the caller raises when it sets the dates of the row: a new count makes the date
+     * fields read `row` again.
+     */
+    checks?: number;
+    /** The message of each field that a check refused. */
+    errors?: NameRowErrors;
+    onChange: (row: NameRow) => void;
+    onRemove: () => void;
+    row: NameRow;
+};
+/** One name of a Place (EXP-04): the name, an optional From and To, and a button that removes it. */
+export declare const PlaceNameRow: ({ checks, errors, onChange, onRemove, row, }: PlaceNameRowArgs) => import("react").JSX.Element;
+export type PlaceNameRowProps = Parameters<typeof PlaceNameRow>[0];
 
 /** A native select with its label and a drawn chevron. The open list is the browser's. */
 export declare const SelectField: ({ error, hideLabel, label, options, state, ...rest }: {
@@ -1619,12 +1751,17 @@ export declare const DialogPanel: ({ children, footnote, form, onClose, subtitle
 type DialogArgs = Omit<DialogPanelArgs, 'form' | 'onClose' | 'titleId'> & {
     /** Forces a form; without it a phone gets the sheet and anything else the centred dialog. */
     form?: DialogForm;
+    /**
+     * Called when Esc asks the browser to close the dialog. `event.preventDefault()` keeps it open, so
+     * a caller with rows to lose can ask first.
+     */
+    onCancel?: ComponentProps<'dialog'>['onCancel'];
     /** Called when the Close button, the scrim or Esc dismisses the dialog. */
     onClose: () => void;
     open: boolean;
 };
 /** A modal for a task or a long read: centred over the scrim, or a bottom sheet on a phone. */
-export declare const Dialog: ({ form, onClose, open, ...panel }: DialogArgs) => import("react").JSX.Element;
+export declare const Dialog: ({ form, onCancel, onClose, open, ...panel }: DialogArgs) => import("react").JSX.Element;
 export type DialogProps = Parameters<typeof Dialog>[0];
 export type DialogPanelProps = Parameters<typeof DialogPanel>[0];
 

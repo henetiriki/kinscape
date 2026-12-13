@@ -19,6 +19,12 @@ export type FoundPlace = { also?: string; name: string; place: NamedPlace };
 /** A Place with its names, as `/data/places` sends it. */
 export type NamedPlace = { names: PlaceName[] } & Place;
 
+/** One row of the "Place names" dialog, as the text of its three fields. */
+export type NameRow = { from: string; name: string; to: string };
+
+/** The error of each field of one row. A field with no error has no key. */
+export type NameRowErrors = Partial<NameRow>;
+
 /** A saved Place. `version` starts at 1 and rises by 1 for each update. */
 export type Place = { version: number } & PlaceInput;
 

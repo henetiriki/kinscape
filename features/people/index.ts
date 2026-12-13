@@ -16,7 +16,6 @@ export type {
   FixedPlace,
   RelationshipEntry,
   RelationshipsPerson,
-  ReloadedNames,
   SaveNamesResult,
 } from '@ks/features/people/components/types';
 export {

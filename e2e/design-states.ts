@@ -177,7 +177,9 @@ export const DESKTOP_ONLY = new Set([
   'pin-form-place-unnamed',
   'pin-form-save-failed',
   'pin-form-saving',
+  'place-names',
   'place-names-conflict',
+  'place-names-empty',
   'place-names-errors',
   'place-names-leave',
   'place-names-save-failed',
@@ -396,6 +398,10 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
       .and(page.locator(':disabled'))
       .waitFor();
   },
+  // The dialog is open at load. The state only marks the screen as desktop-only for the 200% check.
+  'place-names': async page => {
+    await settled(page.getByRole('dialog', { name: 'Place names' }));
+  },
   // The stand-in save answers "conflict", so Save shows the alert. The boards show no focus ring.
   'place-names-conflict': async page => {
     await settled(page.getByRole('dialog', { name: 'Place names' }));
@@ -405,6 +411,9 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
       .filter({ hasText: 'changed while you were editing' })
       .waitFor();
     await page.getByRole('button', { name: 'Save' }).blur();
+  },
+  'place-names-empty': async page => {
+    await settled(page.getByRole('dialog', { name: 'Place names' }));
   },
   // The board has an empty name beside a To before its From: Save marks both.
   'place-names-errors': async page => {

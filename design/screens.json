@@ -317,6 +317,7 @@
     {
       "name": "place-names",
       "route": "/screens/place-names",
+      "state": "place-names",
       "width": 1440,
       "height": 900,
       "mode": "blocking"
@@ -324,6 +325,7 @@
     {
       "name": "place-names-empty",
       "route": "/screens/place-names/empty",
+      "state": "place-names-empty",
       "width": 1440,
       "height": 900,
       "mode": "blocking"

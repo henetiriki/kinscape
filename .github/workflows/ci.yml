@@ -258,6 +258,9 @@ jobs:
           path: .next/cache
           restore-keys: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
       # The design-shard jobs run the design check, so this run drops that project (playwright.config.ts).
+      # Playwright splits the tests by count, and the slow specs sort last. PWTEST_SHARD_WEIGHTS gives
+      # the last shard fewer tests. Playwright reads it but does not document it, and it throws unless
+      # the number of weights equals the shard total.
       - name: Run the end-to-end tests
         run: npm run e2e -- --project=chromium --project=fixture --shard=$((JOB_INDEX + 1))/$JOB_TOTAL
         env:
@@ -265,6 +268,7 @@ jobs:
           JOB_INDEX: ${{ strategy.job-index }}
           JOB_TOTAL: ${{ strategy.job-total }}
           KINSCAPE_MEMORY_SIGN_IN: '1'
+          PWTEST_SHARD_WEIGHTS: '3:3:3:2'
       # In CI a failed test leaves its trace and screenshot in test-results/ (scripts/playwright-failures.mts).
       # The artifact does not hold a saved session of the setup project.
       - name: Upload the failure traces and screenshots
@@ -349,7 +353,7 @@ jobs:
           SHARDS: ${{ needs.e2e-shard.result }}
 
   # Compares each built screen with its design snapshot, and opens each screen at 200% text, in parallel
-  # with e2e. One of three shards runs each screen (DESIGN_SHARD, see lib/design/check.mts). `matrix.shard`
+  # with e2e. One of four shards runs each screen (DESIGN_SHARD, see lib/design/check.mts). `matrix.shard`
   # only sets the number of shards: the shell takes the number of each from the job index.
   design-shard:
     needs: image
@@ -358,7 +362,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     # The image has the browser and its system packages, which the snapshot export and the design check
     # need. Its version must match @playwright/test (scripts/__tests__/playwright-image.test.ts). Bump
     # the tag and digest together in docker/playwright/Dockerfile. Then run the design-shots workflow on the branch.
@@ -379,7 +383,7 @@ jobs:
       # last shard only: the export is the same on each shard, and the last shard has the fewest tests.
       # Expressions have no arithmetic, so the index is the matrix size minus 1 (ci-shards.test.ts).
       - name: Check that the HTML snapshots match the canvas
-        if: ${{ strategy.job-index == 2 }}
+        if: ${{ strategy.job-index == 3 }}
         run: npm run design:export && node scripts/design-shots-ci.mts source
       # Only restores the cache that the e2e-shard jobs save, so the jobs do not save one key. The key is
       # the restore-keys prefix of e2e-shard, as in setup-workspace.

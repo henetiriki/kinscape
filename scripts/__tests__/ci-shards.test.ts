@@ -45,6 +45,18 @@ describe('the e2e jobs of ci.yml', () => {
     });
   });
 
+  // Playwright throws when the number of weights is not the shard total.
+  it('gives each e2e shard one weight, and the last shard the lowest', () => {
+    const weights = String(
+      run('e2e-shard', 'npm run e2e')?.env?.PWTEST_SHARD_WEIGHTS
+    )
+      .split(':')
+      .map(Number);
+
+    expect(weights).toHaveLength(shards('e2e-shard') ?? 0);
+    expect(weights.at(-1)).toBeLessThan(Math.min(...weights.slice(0, -1)));
+  });
+
   it('runs the perf tests alone, after setup, on one worker', () => {
     expect(run('e2e-perf', 'npm run e2e')?.run).toBe(
       'npm run e2e -- --project=setup --project=perf --no-deps --workers=1'
@@ -67,9 +79,9 @@ describe('the e2e jobs of ci.yml', () => {
 });
 
 describe('the design jobs of ci.yml', () => {
-  it('runs 3 shards that each set DESIGN_SHARD, and keeps the others running when one fails', () => {
+  it('runs 4 shards that each set DESIGN_SHARD, and keeps the others running when one fails', () => {
     expect(jobs['design-shard']?.strategy?.['fail-fast']).toBe(false);
-    expect(shards('design-shard')).toBe(3);
+    expect(shards('design-shard')).toBe(4);
 
     const step = run('design-shard', 'npm run design:check');
 

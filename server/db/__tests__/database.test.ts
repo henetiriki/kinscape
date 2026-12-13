@@ -129,10 +129,13 @@ describe('db', () => {
     vi.unstubAllEnvs();
   });
 
-  it('refuses to open a database under the memory adapters', () => {
+  it('refuses to open a database under the memory adapters', async () => {
     vi.stubEnv('KINSCAPE_MEMORY_ADAPTERS', '1');
+    // `db()` keeps one module-level handle; a fresh module has none.
+    vi.resetModules();
+    const fresh = await import('@ks/server/db/database.mts');
 
-    expect(() => db()).toThrow(/no database/);
+    expect(() => fresh.db()).toThrow(/no database/);
   });
 
   it('opens once from KINSCAPE_DATABASE_URL and reuses the handle', async () => {

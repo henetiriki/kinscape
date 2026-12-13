@@ -26,6 +26,18 @@
 
     <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">To add or edit people, use a computer.</x-import>
 
+    <sc-if value="{{showPinList}}" hint-placeholder-val="{{ false }}">
+    <ul aria-label="People, by surname" style="list-style: none; margin: 0; padding: 0; border-bottom: var(--border-hairline) solid var(--line)">
+      <sc-for list="{{rows}}" as="p" hint-placeholder-count="8">
+        <li style="position: relative">
+          <x-import component-from-global-scope="KinScape.PersonRow" form="phone" href="/" surname="{{p.surname}}" given-names="{{p.given}}" born="{{p.born}}" born-reading="{{p.bornReading}}" died="{{p.died}}" died-reading="{{p.diedReading}}" deceased="{{p.deceased}}" maiden-name="{{p.maiden}}" matched-variant="{{p.variant}}"></x-import>
+          <div style="position: absolute; top: 0; right: 0; bottom: 0; display: flex; align-items: center"><x-import component-from-global-scope="KinScape.TextLink" href="/">Pins</x-import></div>
+        </li>
+      </sc-for>
+    </ul>
+    </sc-if>
+
+    <sc-if value="{{showPlainList}}" hint-placeholder-val="{{ true }}">
     <ul aria-label="People, by surname" style="list-style: none; margin: 0; padding: 0; border-bottom: var(--border-hairline) solid var(--line)">
       <sc-for list="{{rows}}" as="p" hint-placeholder-count="8">
         <li>
@@ -33,6 +45,7 @@
         </li>
       </sc-for>
     </ul>
+    </sc-if>
 
     <sc-if value="{{noMatch}}" hint-placeholder-val="{{ false }}">
       <x-import component-from-global-scope="KinScape.NoticeCard" phone="{{ true }}" icon="search" title="{{noMatchTitle}}" actions="{{noMatchActions}}">Check the spelling, or try a variant.</x-import>
@@ -40,7 +53,7 @@
   </x-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":392,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["list","pins"],"default":"list"},"$preview":{"width":392,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -93,6 +106,9 @@ class Component extends DCLogic {
       query: this.state.query,
       onQuery: (e) => this.setState({ query: e.target.value }),
       rows: rows,
+      // The "Pins" form (EXP-05): each row has a "Pins" text link at its end.
+      showPinList: (this.props.variant ?? 'list') === 'pins',
+      showPlainList: (this.props.variant ?? 'list') !== 'pins',
       countText: q ? rows.length + ' of ' + all.length + ' people match' : all.length + ' people in this Tree, by surname',
       noMatch: rows.length === 0,
       noMatchTitle: 'No one matches “' + this.state.query.trim() + '”',

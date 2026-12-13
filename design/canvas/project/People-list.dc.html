@@ -50,6 +50,30 @@
         </section>
       </sc-if>
 
+      <sc-if value="{{showPinList}}" hint-placeholder-val="{{ false }}">
+        <section aria-label="People, by surname" style="background: var(--surface); border: var(--border-hairline) solid var(--line); border-radius: var(--radius-panel); overflow: hidden">
+          <div aria-hidden="true" style="display: grid; grid-template-columns: minmax(0, 1fr) var(--size-people-dates) var(--size-people-edit) max-content max-content; gap: var(--space-gap-m); padding: var(--space-inset-s) var(--space-inset-l); text-transform: uppercase; color: var(--ink-3)">
+            <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Name</x-import>
+            <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Dates</x-import>
+            <span></span>
+            <span class="link" style="padding-left: var(--space-inset-l); text-transform: none; visibility: hidden">Relationships</span>
+            <span class="link" style="text-transform: none; visibility: hidden">Pins</span>
+          </div>
+          <ul style="list-style: none; margin: 0; padding: 0">
+            <sc-for list="{{rows}}" as="p" hint-placeholder-count="8">
+              <li style="border-top: var(--border-hairline) solid var(--line)">
+                <div style="display: flex; align-items: center; gap: var(--space-gap-m); padding-right: var(--space-inset-l)">
+                  <div style="flex: 1; min-width: 0; margin-right: calc(-1 * var(--space-inset-l))">
+                    <x-import component-from-global-scope="KinScape.PersonRow" href="Person-edit.dc.html" relationships-href="Person-relationships.dc.html" surname="{{p.surname}}" given-names="{{p.givenNames}}" maiden-name="{{p.maidenName}}" matched-variant="{{p.matchedVariant}}" born="{{p.born}}" born-reading="{{p.bornReading}}" died="{{p.died}}" died-reading="{{p.diedReading}}" deceased="{{p.deceased}}"></x-import>
+                  </div>
+                  <x-import component-from-global-scope="KinScape.TextLink" href="/">Pins</x-import>
+                </div>
+              </li>
+            </sc-for>
+          </ul>
+        </section>
+      </sc-if>
+
       <sc-if value="{{showNoMatch}}" hint-placeholder-val="{{ false }}">
         <div style="width: var(--layout-people-no-match); align-self: flex-start"><x-import component-from-global-scope="KinScape.NoticeCard" icon="search" title="{{noMatchTitle}}" actions="{{noMatchActions}}">Check the spelling, or add them with Add a person.</x-import></div>
       </sc-if>
@@ -68,7 +92,7 @@
   </x-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["list","no-match","empty","failed"],"default":"list"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["list","no-match","empty","failed","pins"],"default":"list"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -127,7 +151,9 @@ class Component extends DCLogic {
       countText: q ? rows.length + ' of ' + all.length + ' people match' : all.length + ' people in this Tree, by surname',
       showFilter: view !== 'empty',
       filterOff: failed,
-      showList: !failed && rows.length > 0,
+      showList: !failed && rows.length > 0 && view !== 'pins',
+      // The "Pins" form (EXP-05): each row has a "Pins" text link after "Relationships", and the header holds a column for it.
+      showPinList: !failed && rows.length > 0 && view === 'pins',
       showNoMatch: !failed && all.length > 0 && rows.length === 0,
       noMatchTitle: 'No one matches “' + this.state.query.trim() + '”',
       noMatchActions: [{ label: 'Clear the filter', onClick: () => this.setState({ query: '' }) }],

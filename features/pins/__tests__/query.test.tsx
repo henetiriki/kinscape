@@ -9,6 +9,7 @@ import {
   usePinDetails,
   usePinEdit,
   usePins,
+  useReloadPinDetails,
   useWritePin,
 } from '@ks/features/pins';
 import {
@@ -449,6 +450,40 @@ it('sets the data, then invalidates once with the key of the Pins', async () => 
   expect(clientSpy.setQueryData.mock.invocationCallOrder[0]).toBeLessThan(
     clientSpy.invalidateQueries.mock.invocationCallOrder[0]!
   );
+});
+
+// EXP-04
+it('loads the details of one Pin again on request, and not its edit fields', async () => {
+  fetchStub.mockImplementation(async (path: string) =>
+    Response.json(path.endsWith('/edit') ? EDIT : DETAILS)
+  );
+
+  const Reloader = () => {
+    const reload = useReloadPinDetails();
+
+    return (
+      <button onClick={() => reload(PIN.id)} type='button'>
+        reload
+      </button>
+    );
+  };
+
+  render(
+    <QueryProvider>
+      <DetailsProbe name='details' />
+      <EditProbe />
+      <Reloader />
+    </QueryProvider>
+  );
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('details: Smit');
+  });
+  fireEvent.click(screen.getByText('reload'));
+
+  await waitFor(() => {
+    expect(callsTo(`/data/pins/${PIN.id}`)).toBe(2);
+  });
+  expect(callsTo(`/data/pins/${PIN.id}/edit`)).toBe(1);
 });
 
 it('loads the details again, and does not ask again for the fields of the open edit panel', async () => {

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
+import type { SaveNamesResult } from '@ks/features/people/components/types.ts';
 import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
 import type { NameRow } from '@ks/lib/domain/places/types.ts';
 
@@ -136,25 +137,24 @@ it('adds a row, and at 20 rows disables "Add a name" with its helper', () => {
 });
 
 it('disables Save while the save runs', async () => {
-  let finish: (value: unknown) => void = () => {};
-  const { onClose, save } = setup(NAMED, {
-    save: vi.fn(
-      () =>
-        new Promise(resolve => {
-          finish = resolve;
-        })
-    ),
-  });
+  let finish: (value: SaveNamesResult) => void = () => {};
+  const save = vi.fn(
+    () =>
+      new Promise<SaveNamesResult>(resolve => {
+        finish = resolve;
+      })
+  );
+  const { onClose } = setup(NAMED, { save });
 
   fireEvent.click(button('Save'));
 
   await waitFor(() => expect(button('Save')).toHaveProperty('disabled', true));
-  expect(save).not.toHaveBeenCalled();
+  expect(save).toHaveBeenCalledTimes(1);
   finish({ ok: true, value: {} });
   await waitFor(() => expect(onClose).toHaveBeenCalled());
 });
 
-it.each([
+it.each<[string, () => Promise<SaveNamesResult>]>([
   ['rejects', () => Promise.reject(new Error('down'))],
   ['answers invalid', () => Promise.resolve({ error: 'invalid', ok: false })],
 ])(
@@ -237,11 +237,7 @@ it('closes at once on Cancel or Close when no row changed', () => {
   fireEvent.click(closeOfNames());
 
   expect(onClose).toHaveBeenCalledTimes(2);
-  expect(
-    screen
-      .getByRole('heading', { hidden: true, name: 'Leave without saving?' })
-      .closest('dialog')
-  ).toHaveProperty('open', false);
+  expect(screen.queryByRole('button', { name: 'Keep editing' })).toBeNull();
 });
 
 it('closes at once on Esc when no row changed', () => {

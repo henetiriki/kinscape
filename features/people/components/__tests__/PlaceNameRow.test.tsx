@@ -60,7 +60,7 @@ it('names its remove button after the name, or "Remove name" with no name', () =
 it('names the remove button of an empty row "Remove name"', () => {
   setup({ row: { from: '', name: '  ', to: '' } });
 
-  screen.getByRole('button', { name: 'Remove name' });
+  expect(screen.getByRole('button', { name: 'Remove name' })).toBeVisible();
 });
 
 it('shows the error of each field', () => {
@@ -72,7 +72,7 @@ it('shows the error of each field', () => {
     },
   });
 
-  screen.getByText('Enter a name.');
-  screen.getByText('From problem');
-  screen.getByText('To problem');
+  expect(screen.getByText('Enter a name.')).toBeVisible();
+  expect(screen.getByText('From problem')).toBeVisible();
+  expect(screen.getByText('To problem')).toBeVisible();
 });

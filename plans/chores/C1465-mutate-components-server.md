@@ -2,7 +2,7 @@
 
 - **Spec:** #1465
 - **Requirement IDs:** None: test tooling
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -39,7 +39,7 @@ The Chore excludes `ArrowFunction` in every scope, and asks if a narrower exclus
 - **C.** In `Sheet.tsx`, write `Pick<SheetPanelArgs, 'children'>` in place of `Pick<ComponentProps<typeof SheetPanel>, 'children'>`. The same cost as B, with no Stryker comment.
 - **Other:** your own.
 
-Recommended: A, because it stops the whole class of type break, and the other mutators still test each arrow function's body. B keeps more mutants, but it only fixes the one known break.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

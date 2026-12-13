@@ -57,3 +57,7 @@ Answer: A, by approval of the recommended option.
 - The 45-minute step timeout in `claude-run.yml`.
 - The `e2e:seeded` rule in `.claude/rules/topics/tests.md`.
 - The `hooks` and `permissions` blocks of `.github/agent/settings.json`.
+
+## Deviations
+
+- The D1 test also checks that the limit is more than 10 minutes, so a revert to the old value fails it.

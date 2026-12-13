@@ -88,6 +88,7 @@ const ICONS = [
   'play',
   'search',
   'signOut',
+  'spinner',
   'success',
   'warning',
   'zoomIn',
@@ -321,6 +322,12 @@ export const CARDS: Card[] = [
         'Button · round',
         { icon: 'play', round: true, size: 'l', variant: 'primary' },
         'Play'
+      ),
+      one('Button · busy', { busy: 'Saving…', variant: 'primary' }, 'Save'),
+      one(
+        'Button secondary · busy',
+        { busy: 'Saving…', icon: 'copy' },
+        'Copy chain'
       ),
       ...linkGrid('Button link', state => ({
         children: 'See all people',

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KinScape — Pin row, states (draft)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/kinscape/tokens.css">
+<link rel="stylesheet" href="ds/kinscape/components/bundle.css">
+<script src="ds/kinscape/components/bundle.js"></script>
+<script src="./board-helpers.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@400;500&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div data-own="frame" style="width: 1440px; height: 900px; position: relative; overflow: hidden; box-sizing: border-box; padding: var(--space-inset-l); background: var(--surface-2); font-family: var(--font-body); color: var(--ink)">
+  <x-import component-from-global-scope="KinScape.Surface" level="base" children="{{cards}}"></x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const React = window.React;
+    const K = window.KinScape;
+
+    if (!React || !K) return { cards: null };
+
+    const h = React.createElement;
+    const { column, people, pinRow } = window.KinScapeBoard;
+    const maria = people.maria.pins;
+    // A card is one state of the row, on the surface of the panel: its name, its rule and the row. The first four rows are the phone form, with no "Edit".
+    const card = (name, rule, pin, options) => h('section', { 'aria-label': name, style: { ...column('var(--space-gap-xs)'), width: 'var(--size-panel)' } },
+      h(K.Text, { as: 'h2', variant: 'overline' }, name),
+      h(K.Text, { as: 'p', variant: 'small' }, rule),
+      h('div', { style: { background: 'var(--surface)', border: 'var(--border-hairline) solid var(--line)', borderRadius: 'var(--radius-panel)', padding: 'var(--space-inset-xs)' } }, pinRow(pin, options)));
+
+    return {
+      cards: h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 'var(--space-gap-l)', padding: 'var(--space-inset-l)' } },
+        card('Default', 'The row is a button. A phone row has no "Edit".', maria[0], { edit: false }),
+        card('Hover', 'The fill is --surface-2.', maria[0], { edit: false, look: 'hover' }),
+        card('Focus', 'The focus ring.', maria[0], { edit: false, look: 'focus' }),
+        card('Pressed', 'The fill is --segment.', maria[0], { edit: false, look: 'pressed' }),
+        card('With Edit', 'A desktop row ends in an "Edit" text link.', maria[1]),
+        card('Before 1652', 'Not a button. The line takes the place of the chain rows.', people.jan.pins[0]),
+        card('Outside the map', 'Not a button. The line takes the place of the chain rows.', maria[3]),
+        card('Outside the life', 'Not a button. The chain rows over the date follow the line.', maria[4]))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 
 import { lintConfig } from '@ks/scripts/__tests__/lint-config.ts';
@@ -8,9 +9,6 @@ const COMPOSITE = 'sonarjs/composite-assertions';
 
 const lint = async (code: string, path: string): Promise<string[]> =>
   (await lintConfig(code, path, [EMPTY, COMPOSITE])).map(m => m.ruleId ?? '');
-
-const contract = (name: string): string =>
-  `import { run${name}Contract } from '@ks/server/auth/__tests__/${name.toLowerCase()}-contract.ts';\n\nrun${name}Contract('memory', async () => ({}));\n`;
 
 describe('the sonarjs test rules', () => {
   it.each(['lib/x/__tests__/x.test.ts', 'e2e/x.spec.ts'])(
@@ -34,9 +32,9 @@ describe('the sonarjs test rules', () => {
   );
 
   it.each([
-    ['server/auth/__tests__/memory-sessions.test.ts', 'Session'],
-    ['server/auth/__tests__/memory-throttle.test.ts', 'Throttle'],
-  ])('allows the contract suite %s', async (path, name) => {
-    expect(await lint(contract(name), path)).toEqual([]);
+    'server/auth/__tests__/memory-sessions.test.ts',
+    'server/auth/__tests__/memory-throttle.test.ts',
+  ])('allows the contract suite %s', async path => {
+    expect(await lint(await readFile(path, 'utf8'), path)).toEqual([]);
   });
 });

@@ -102,6 +102,7 @@ test.describe('desktop, 1280 × 800', () => {
     page,
   }) => {
     await page.goto('/people/new');
+    await settled(page);
     await page.getByLabel('Given names').fill('Ana');
     await page.getByLabel('Surname').fill(`Nav${Date.now()}`);
     await page.getByRole('button', { name: 'Save' }).click();
@@ -128,6 +129,7 @@ test.describe('desktop, 1280 × 800', () => {
     page,
   }) => {
     await page.goto('/people');
+    await settled(page);
 
     const link = page.getByRole('link', { name: 'Map' });
 
@@ -287,6 +289,7 @@ test.describe('own session', () => {
 
     const signIn = async () => {
       await page.goto('/sign-in');
+      await settled(page);
       await page.getByLabel('Email').fill(SYNTHETIC.email);
       await page
         .getByLabel('Password', { exact: true })

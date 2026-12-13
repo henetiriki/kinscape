@@ -2,11 +2,14 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { settled } from '@ks/e2e/settled';
+
 // A name no other test uses, so the list has one row for it.
 const surname = () => `Synth${crypto.randomUUID().slice(0, 8)}`;
 
 const create = async (page: Page, family: string) => {
   await page.goto('/people/new');
+  await settled(page);
   await page.getByLabel('Given names').fill('Ana');
   await page.getByLabel('Surname').fill(family);
   await page.getByRole('button', { name: 'Save' }).click();
@@ -80,6 +83,7 @@ test('Cancel after a change leaves at once and drops the change', async ({
   const family = surname();
 
   await page.goto('/people/new');
+  await settled(page);
   await page.getByLabel('Given names').fill('Ana');
   await page.getByLabel('Surname').fill(family);
   await page.getByRole('link', { name: 'Cancel' }).click();
@@ -185,6 +189,7 @@ test('Cancel and the back link after an edit show no warning', async ({
   await page.getByRole('link', { name: 'Cancel' }).click();
   await page.waitForURL(url => url.pathname === '/people');
   await page.goto(edit);
+  await settled(page);
   await page.getByLabel('Maiden name').fill('Botha');
   await page.getByRole('link', { name: 'People' }).click();
   await page.waitForURL(url => url.pathname === '/people');

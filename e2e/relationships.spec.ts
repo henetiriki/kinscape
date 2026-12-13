@@ -2,12 +2,15 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { settled } from '@ks/e2e/settled';
+
 // A name no other test uses, so the list has one row for it.
 const surname = () => `Synth${crypto.randomUUID().slice(0, 8)}`;
 
 /** Saves a Person and returns the address of the Relationships page of that Person. */
 const create = async (page: Page, family: string, given: string) => {
   await page.goto('/people/new');
+  await settled(page);
   await page.getByLabel('Given names').fill(given);
   await page.getByLabel('Surname').fill(family);
   await page.getByRole('button', { name: 'Save' }).click();
@@ -27,6 +30,7 @@ test('an adoptive parent shows on both Relationships pages', async ({
   const parentPage = await create(page, family, 'Parent');
 
   await page.goto(childPage);
+  await settled(page);
   await page
     .getByRole('region', { name: 'Parents' })
     .getByRole('button', { name: 'Add' })
@@ -66,6 +70,7 @@ test('a link that would make a cycle shows its reason and saves nothing', async 
 
   await create(page, family, 'Parent');
   await page.goto(childPage);
+  await settled(page);
   await page
     .getByRole('region', { name: 'Parents' })
     .getByRole('button', { name: 'Add' })
@@ -99,6 +104,7 @@ test('a divorce edit stays after a reload', async ({ page }) => {
 
   await create(page, family, 'Husband');
   await page.goto(first);
+  await settled(page);
   await page
     .getByRole('region', { name: 'Spouses' })
     .getByRole('button', { name: 'Add' })
@@ -135,6 +141,7 @@ test('a divorce before the marriage shows the alert and saves nothing', async ({
 
   await create(page, family, 'Husband');
   await page.goto(first);
+  await settled(page);
   await page
     .getByRole('region', { name: 'Spouses' })
     .getByRole('button', { name: 'Add' })

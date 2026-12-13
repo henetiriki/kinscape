@@ -72,12 +72,13 @@ export const shownHalos = async (page: Page) => {
 
 /**
  * Types the Map date, as the date field takes it. Before hydration the field has no Enter handler,
- * and hydration puts back the date of the first render. So the helper waits for `settled` first.
+ * and hydration puts back the date of the first render. The map exists only after hydration, so
+ * the helper waits for it. It does not wait for `settled`: some tests hold a load on purpose.
  */
 export const goTo = async (page: Page, date: string) => {
   const field = page.getByRole('textbox', { name: 'Date shown' });
 
-  await settled(page);
+  await page.waitForFunction(() => 'kinscapeMap' in window);
   await field.fill(date);
   await field.press('Enter');
 };

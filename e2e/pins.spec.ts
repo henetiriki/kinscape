@@ -18,6 +18,7 @@ import {
   shownTypes,
   slot,
 } from '@ks/e2e/map-points';
+import { settled } from '@ks/e2e/settled';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
 
 // The seed (scripts/seed-ci.mts) adds 9,950 Pins to the SYNTHETIC Tree of the Postgres that the
@@ -593,6 +594,7 @@ test(
       }
     });
     await page.goto('/');
+    await settled(page);
     await page.getByRole('radio', { name: 'Day' }).click();
     await goTo(page, '1950-01-01');
     await expect

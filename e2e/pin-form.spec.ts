@@ -2,25 +2,19 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import { slot } from '@ks/e2e/map-points';
+import { goTo, slot } from '@ks/e2e/map-points';
+import { settled } from '@ks/e2e/settled';
 
 // A name no other test uses, so the Person field lists one row for it.
 const surname = () => `Synth${crypto.randomUUID().slice(0, 8)}`;
 
 const createPerson = async (page: Page, family: string) => {
   await page.goto('/people/new');
+  await settled(page);
   await page.getByLabel('Given names').fill('Ana');
   await page.getByLabel('Surname').fill(family);
   await page.getByRole('button', { name: 'Save' }).click();
   await page.waitForURL(url => url.pathname === '/people');
-};
-
-/** Types the Map date, as the date field takes it. */
-const goTo = async (page: Page, date: string) => {
-  const field = page.getByRole('textbox', { name: 'Date shown' });
-
-  await field.fill(date);
-  await field.press('Enter');
 };
 
 /** The two numbers of "N of M shown on this date": the Pins that the map shows on the Map date, and all Pins. */

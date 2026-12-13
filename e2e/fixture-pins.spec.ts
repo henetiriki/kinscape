@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { TestWindow } from '@ks/e2e/types';
 
 import { goTo } from '@ks/e2e/map-points';
+import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
@@ -186,6 +187,7 @@ test.describe('the add-pin panel on a Tree with no Person', () => {
     page,
   }) => {
     await page.goto('/');
+    await settled(page);
     await page.getByRole('button', { name: 'Add a pin' }).click();
     await expect(page.getByText('No people yet')).toBeVisible();
     await expect(
@@ -200,6 +202,7 @@ test.describe('the add-pin panel on the Account whose Tree fails to load', () =>
   // PIN-01: an alert and "Try again".
   test('shows the alert for the Persons, and "Try again"', async ({ page }) => {
     await page.goto('/');
+    await settled(page);
     await page.getByRole('button', { name: 'Add a pin' }).click();
     await expect(page.getByText("Couldn't load your people")).toBeVisible();
     await expect(

@@ -6,6 +6,7 @@ import type { TestWindow } from '@ks/e2e/types';
 
 import { LARGE_TEXT } from '@ks/e2e/large-text';
 import { clickPopup, johannesburg } from '@ks/e2e/map-points';
+import { settled } from '@ks/e2e/settled';
 
 // Fills, not labels: label collision can hide a Polity's name at small viewports.
 const drawnPolities = async (page: Page) => {
@@ -106,6 +107,7 @@ test(
       }
     });
     await page.goto('/');
+    await settled(page);
     await page.getByRole('radio', { name: 'Day' }).click();
     await expect.poll(() => drawnPolities(page)).toBe(11);
 
@@ -147,6 +149,7 @@ test(
 // MAP-03
 test('the step buttons stop at today', async ({ page }) => {
   await page.goto('/');
+  await settled(page);
   await expect(page.getByRole('button', { name: 'Forward' })).toBeDisabled();
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page.getByRole('button', { name: 'Forward' })).toBeEnabled();
@@ -170,6 +173,7 @@ test('an invalid date opens its callout above the dock, 360px wide', async ({
   page,
 }) => {
   await page.goto('/');
+  await settled(page);
 
   const field = page.getByRole('textbox', { name: 'Date shown' });
 
@@ -195,6 +199,7 @@ test('typing 1901-06 on Year switches to Month with a note', async ({
   page,
 }) => {
   await page.goto('/');
+  await settled(page);
 
   const field = page.getByRole('textbox', { name: 'Date shown' });
 
@@ -253,6 +258,7 @@ test('Esc after Tab restores the date and clears the error', async ({
   page,
 }) => {
   await page.goto('/');
+  await settled(page);
 
   const field = page.getByRole('textbox', { name: 'Date shown' });
   const good = await field.inputValue();
@@ -270,6 +276,7 @@ test('keyboard: Space on the checkbox, Tab order, arrows in Precision', async ({
   page,
 }) => {
   await page.goto('/');
+  await settled(page);
 
   const polities = page.getByRole('checkbox', { name: 'Polities' });
 

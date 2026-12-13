@@ -20,6 +20,7 @@ test('opens the panel from the button, and Cancel and Esc close it', async ({
   page,
 }) => {
   await page.goto('/');
+  await settled(page);
   await addButton(page).click();
   await expect(panel(page)).toBeVisible();
   await expect(addButton(page)).toHaveCount(0);
@@ -57,6 +58,7 @@ test('shows the field errors and saves nothing when the fields are empty', async
   page,
 }) => {
   await page.goto('/');
+  await settled(page);
   await addButton(page).click();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Choose a person.')).toBeVisible();
@@ -70,6 +72,7 @@ test('shows the field errors and saves nothing when the fields are empty', async
 test('draws the Person list above the date dock', async ({ page }) => {
   await page.setViewportSize({ height: 560, width: 1280 });
   await page.goto('/');
+  await settled(page);
   await addButton(page).click();
   await page.getByRole('combobox', { name: 'Person' }).fill('a');
 
@@ -102,6 +105,7 @@ test('draws the Person list above the date dock', async ({ page }) => {
 // PIN-01: an Esc that closes the Person list leaves the panel open, and the next Esc closes it.
 test('closes only the Person list on the first Esc', async ({ page }) => {
   await page.goto('/');
+  await settled(page);
   await addButton(page).click();
   await page.getByRole('combobox', { name: 'Person' }).fill('Maria');
 
@@ -120,6 +124,7 @@ test('keeps the panel open on an Esc in the date field of the dock', async ({
   page,
 }) => {
   await page.goto('/');
+  await settled(page);
   await addButton(page).click();
   await expect(panel(page)).toBeVisible();
   await page.getByRole('textbox', { name: 'Date shown' }).fill('1900');
@@ -131,6 +136,7 @@ test('keeps the panel open on an Esc in the date field of the dock', async ({
 test('closes the Person list when the panel body scrolls', async ({ page }) => {
   await page.setViewportSize({ height: 500, width: 1280 });
   await page.goto('/');
+  await settled(page);
   await addButton(page).click();
   await page.getByRole('combobox', { name: 'Person' }).fill('a');
   await expect(page.getByRole('listbox', { name: 'People' })).toBeVisible();
@@ -167,6 +173,7 @@ const RIETFONTEIN = place(
 const openWithPlaces = async (page: Page, places: unknown[]) => {
   await page.route('**/data/places', route => route.fulfill({ json: places }));
   await page.goto('/');
+  await settled(page);
   await addButton(page).click();
   await expect(panel(page).getByLabel('Place name')).toBeEnabled();
 };

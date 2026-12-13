@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { signOut } from '@ks/e2e/session';
+import { settled } from '@ks/e2e/settled';
 
 // The synthetic Account behind the test-only memory adapters (e2e/auth.setup.ts).
 const SYNTHETIC = {
@@ -16,6 +17,7 @@ const items = (page: Page) => page.getByRole('menuitem');
 
 const openMenu = async (page: Page) => {
   await page.goto('/');
+  await settled(page);
   await avatar(page).click();
   await expect(page.getByRole('menu', { name: 'Account' })).toBeVisible();
 };
@@ -85,6 +87,7 @@ test.describe('own session', () => {
     page,
   }) => {
     await page.goto('/sign-in');
+    await settled(page);
     await page.getByLabel('Email').fill(SYNTHETIC.email);
     await page.getByLabel('Password', { exact: true }).fill(SYNTHETIC.password);
     await page.getByRole('button', { name: 'Sign in' }).click();
@@ -105,6 +108,7 @@ test.describe('phone, 392 × 844', () => {
     page,
   }) => {
     await page.goto('/');
+    await settled(page);
     await page
       .getByRole('search')
       .getByRole('button', { name: 'Account menu' })

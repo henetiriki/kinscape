@@ -1,4 +1,4 @@
-# Plan: C1461: add one CI shard to the e2e and design jobs
+# Plan: C1461: make the CI e2e and design jobs faster and stable
 
 - **Spec:** #1461
 - **Requirement IDs:** none. `scripts/__tests__/ci-shards.test.ts` keeps its `// NFR-01` tag.
@@ -6,7 +6,7 @@
 
 ## Approach
 
-Change only the matrix sizes, the canvas-step condition and the text that names a shard count or number.
+Change the matrix sizes, the canvas-step condition and the text that names a shard count or number. Then add a hydration wait to each e2e test that acts after a page load.
 
 - **e2e.** Set the `e2e-shard` matrix to `[1, 2, 3, 4]`. The run step does not change: `--shard=$((JOB_INDEX + 1))/$JOB_TOTAL` takes the total from `strategy.job-total`.
 - **design.** Set the `design-shard` matrix to `[1, 2, 3, 4]`: 3 shards missed 3m, so the design fallback applies. `DESIGN_SHARD` takes the total in the same way. The `inShard` split of `lib/design/check.mts` does not change.
@@ -23,6 +23,11 @@ Change only the matrix sizes, the canvas-step condition and the text that names 
   - If 4 count shards miss 3m30s, set `PWTEST_SHARD_WEIGHTS: '3:3:3:2'` on the e2e run step. Then time 3 runs again.
   - If 3 design shards miss 3m, set the matrix to 4 shards and the condition to `== 3`. Then time 3 runs again.
   - If a fallback also misses, D1 and D2 apply.
+- **Hydration waits.** Before hydration, a click or key press has no handler, and hydration puts back the first render:
+  - After a `page.goto` or `page.reload` that a click, fill, key press or tap follows, await `settled`.
+  - `goTo` waits until `kinscapeMap` exists, then types the date. `settled` waits for each query, so a test that holds a load would wait forever.
+  - A wait for `kinscapeMap`, `mark` or a poll of the map already proves hydration. Those sites stay as they are.
+  - The keyboard-focus test checks the box border of a `search` field, as of a `text` field.
 
 ## Decisions
 
@@ -53,15 +58,16 @@ The weights gave no clear gain over the count split. Keep 4 count shards and dro
 
 ## Files that change
 
-| File                                   | New / changed | What                                                                                                                                                                                                                              |
-| -------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml`             | changed       | Hand-back path, built in a local session. `e2e-shard` and `design-shard` matrices to 4 shards. Canvas step `if:` to `strategy.job-index == 3`. Comments at the `e2e-shard`, `design-shard`, canvas-step, upload and `design` jobs |
-| `scripts/__tests__/ci-shards.test.ts`  | changed       | Expect 4 e2e shards and 4 design shards. Expect the canvas step on index `shards('design-shard') - 1`. Rename "shard 2" and "half" in the test names                                                                              |
-| `design/CANVAS.md`                     | changed       | "Shard 2 of the `design-shard` job" → "The last shard of the `design-shard` job"                                                                                                                                                  |
-| `e2e/design.spec.ts`                   | changed       | The keyboard-focus test waits for `settled` before the first Tab. It checks the box border of a `search` field, as of a `text` field                                                                                              |
-| `e2e/map-points.ts`                    | changed       | `goTo` waits for `settled` before it types the Map date                                                                                                                                                                           |
-| `e2e/large-text.spec.ts`               | changed       | Comment only: "Shard 2 does not list them" → "The other shards do not list them"                                                                                                                                                  |
-| `plans/chores/C1461-more-ci-shards.md` | changed       | Timings and deviations                                                                                                                                                                                                            |
+| File                                                                                                                                                                                                                                                           | New / changed | What                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`                                                                                                                                                                                                                                     | changed       | Hand-back path, built in a local session. `e2e-shard` and `design-shard` matrices to 4 shards. Canvas step `if:` to `strategy.job-index == 3`. Comments at the `e2e-shard`, `design-shard`, canvas-step, upload and `design` jobs |
+| `scripts/__tests__/ci-shards.test.ts`                                                                                                                                                                                                                          | changed       | Expect 4 e2e shards and 4 design shards. Expect the canvas step on index `shards('design-shard') - 1`. Rename "shard 2" and "half" in the test names                                                                              |
+| `design/CANVAS.md`                                                                                                                                                                                                                                             | changed       | "Shard 2 of the `design-shard` job" → "The last shard of the `design-shard` job"                                                                                                                                                  |
+| `e2e/design.spec.ts`                                                                                                                                                                                                                                           | changed       | The keyboard-focus test waits for `settled` before the first Tab. It checks the box border of a `search` field, as of a `text` field                                                                                              |
+| `e2e/map-points.ts`                                                                                                                                                                                                                                            | changed       | `goTo` waits for `kinscapeMap` before it types the Map date                                                                                                                                                                       |
+| `e2e/session.ts` and 16 specs: `account-menu`, `date-dock`, `dialog`, `fixture-accounts`, `fixture-people`, `fixture-pin-form`, `fixture-pins`, `map-click`, `map-zoom`, `navigation`, `person-form`, `pin-edit`, `pin-form`, `pins`, `relationships`, `smoke` | changed       | `await settled(page)` after each load that an action follows. `pin-form` drops its copy of `goTo`                                                                                                                                 |
+| `e2e/large-text.spec.ts`                                                                                                                                                                                                                                       | changed       | Comment only: "Shard 2 does not list them" → "The other shards do not list them"                                                                                                                                                  |
+| `plans/chores/C1461-more-ci-shards.md`                                                                                                                                                                                                                         | changed       | Timings and deviations                                                                                                                                                                                                            |
 
 ## Order of work
 
@@ -71,11 +77,13 @@ The weights gave no clear gain over the count split. Keep 4 count shards and dro
 4. Time 3 runs, as _Approach_ says.
 5. If a job misses its target, apply its fallback. Update the test. Then time 3 runs again.
 6. If a fallback misses, follow D1 and D2.
+7. Add the hydration waits. Push. Time 3 runs, as _Approach_ says.
 
 ## Risks
 
 - One run can be slow for reasons outside the repo, such as a busy runner. The 3 timed runs reduce this risk.
 - Each extra shard adds one runner with about 50 s of setup. A run then uses about 2 more runner minutes.
+- `settled` waits for each query. A later test that holds a load and calls `settled` hangs until the test timeout. The timeout names `settled.ts`.
 
 ## Proof
 
@@ -87,17 +95,21 @@ The weights gave no clear gain over the count split. Keep 4 count shards and dro
 | Only the last design shard runs the canvas step                               | `ci-shards.test.ts`                                                                                                                       |
 | Slowest `e2e-shard` under 3m30s, 3 runs in a row                              | Not met: the "Big:" line under _Deviations_                                                                                               |
 | Slowest `design-shard` under 3m, 3 runs in a row                              | Job times of 3 attempts under Evidence                                                                                                    |
+| Each action after a page load waits for hydration                             | The diff; a scan of `e2e/` for a load that an action follows with no wait                                                                 |
+| `e2e` and `design` pass 3 runs in a row with no rerun                         | The 3 timed runs under Evidence                                                                                                           |
 | A run with no shard runs every test                                           | `shardFor` test of `check.test.ts` (unchanged); no change to `package.json` or `scripts/ci-container.sh`                                  |
 
 ## Out of scope
 
 - `test-shard`, `e2e-perf`, the Playwright projects and the `DESIGN_SHARD` split.
 - The required checks and `scripts/github/ruleset-main.json`.
+- `dev-pages.spec.mts`: Node runs it, so it cannot import `settled.ts`. A follow-up can move `settled` to a `.mts` file.
 
 ## Deviations
 
 - Big: the slowest `e2e-shard` misses 3m30s. 4 count shards: 4m15s (run 49131698234). Weights `3:3:3:2`: 4m18s, 4m13s and 3m32s (run 49132387749, attempts 1 to 3). D1 and D2 keep 4 count shards.
 - The design fallback applies: 4 shards, canvas step on index 3 (e0a1776f). 3 shards took 3m20s in run 49131698234. 4 shards took 2m44s, 2m52s and 2m56s.
 - D2 drops the weights and their check in `ci-shards.test.ts`.
-- Big: at the tech lead's request, this PR fixes the keyboard-focus test of `e2e/design.spec.ts`, which adds to the scope. The test pressed Tab before the loads ended. It failed when the search field loaded first, because a `search` field shows focus as a box border (run 49135063542).
-- Big: at the tech lead's request, this PR also fixes `goTo` of `e2e/map-points.ts`. It typed the Map date before hydration, so the date stayed on today. `fixture-filters.spec.ts:365` then saw 3 of 10 Pins (run 49136249027).
+- At the tech lead's request, #1461 now covers the e2e waits. The keyboard-focus test of `e2e/design.spec.ts` pressed Tab before the loads ended. It failed when the search field loaded first, because a `search` field shows focus as a box border (run 49135063542).
+- `goTo` of `e2e/map-points.ts` typed the Map date before hydration, so the date stayed on today. `fixture-filters.spec.ts:365` then saw 3 of 10 Pins (run 49136249027).
+- `goTo` waits for `kinscapeMap`, not `settled`. With `settled`, `pin-edit.spec.ts:231` hung on its held load, and 3 `map-click` tests failed (run 49137137183). The old timing passed them.

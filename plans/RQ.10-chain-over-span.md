@@ -57,3 +57,5 @@ These readers of `docs/requirements.md` need no change:
 - The close of #1367. Its PO check reads EXP-05 after this Spec merges.
 
 ## Deviations
+
+- Big: the review found no sort rule for a Pin with an empty span (PIN-08 reaches it). The tech lead chose to add "(by its date, if the span is empty)" to the EXP-05 cell. The cell now differs from the D1 text of #1488. The "step 1 text" check and #1478 D2 need a PO look.

@@ -150,7 +150,9 @@ it('disables Save while the save runs', async () => {
 
   fireEvent.click(button('Save'));
 
-  await waitFor(() => expect(button('Save')).toHaveProperty('disabled', true));
+  await waitFor(() =>
+    expect(button('Saving…')).toHaveProperty('disabled', true)
+  );
   expect(save).toHaveBeenCalledTimes(1);
   finish({ ok: true, value: {} });
   await waitFor(() => expect(onClose).toHaveBeenCalled());

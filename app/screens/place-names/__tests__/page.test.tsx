@@ -92,7 +92,7 @@ it('keeps Save disabled while the save never answers', async () => {
   press('Save');
 
   expect(
-    await screen.findByRole('button', { hidden: true, name: 'Save' })
+    await screen.findByRole('button', { hidden: true, name: 'Saving…' })
   ).toHaveProperty('disabled', true);
 });
 

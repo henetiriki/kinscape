@@ -144,7 +144,7 @@ export const SignInForm = ({
       )}
       <div className={styles.submit}>
         <Button
-          disabled={form.pending}
+          busy={form.pending ? 'Signing in…' : undefined}
           full
           size='l'
           type='submit'

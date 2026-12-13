@@ -140,11 +140,10 @@ describe('SignInForm', () => {
     type('Email', 'a@example.com');
     type('Password', 'x');
     submit();
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Sign in' }).hasAttribute('disabled')
-      ).toBe(true)
-    );
+    const busy = await screen.findByRole('button', { name: 'Signing in…' });
+
+    expect(busy.hasAttribute('disabled')).toBe(true);
+    expect(busy.querySelector('svg[data-icon="spinner"]')).not.toBeNull();
 
     await act(async () => finish(undefined));
 

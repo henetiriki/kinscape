@@ -70,10 +70,14 @@ export const shownHalos = async (page: Page) => {
   });
 };
 
-/** Types the Map date, as the date field takes it. */
+/**
+ * Types the Map date, as the date field takes it. Before hydration the field has no Enter handler,
+ * and hydration puts back the date of the first render. So the helper waits for `settled` first.
+ */
 export const goTo = async (page: Page, date: string) => {
   const field = page.getByRole('textbox', { name: 'Date shown' });
 
+  await settled(page);
   await field.fill(date);
   await field.press('Enter');
 };

@@ -2,7 +2,7 @@
 
 - **Chore:** #1473
 - **Requirement IDs:** None: lint tooling
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -27,7 +27,7 @@ What the rules find on `main`:
 - **B.** Keep the check. Add a `no-restricted-syntax` selector for `expect(<&&>).toBe(true)` to the test and e2e blocks. Cost: a third rule that #1473 does not name, in two `BASE_SYNTAX` lists.
 - **Other:** your own.
 
-Recommended: A, because #1473 asks for two sonarjs rules, and B adds a hand-written copy of part of one of them.
+**Answer: A** (@henetiriki)
 
 **D2 · How the two contract-suite files skip `no-empty-test-file`** · Decides: Tech lead
 
@@ -38,7 +38,7 @@ Recommended: A, because #1473 asks for two sonarjs rules, and B adds a hand-writ
 - **C.** Move each `memory` contract call into another test file, and delete the two files. Cost: two deleted files, and test files that mix two adapters.
 - **Other:** your own.
 
-Recommended: A, because it skips only the one rule, and only for the two files that cannot meet it.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

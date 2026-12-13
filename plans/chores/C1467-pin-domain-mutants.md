@@ -1,7 +1,7 @@
 # Plan: C1467: Pin the surviving mutants of lib/domain with tests
 
 - **Spec:** #1467
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -39,7 +39,7 @@ The Chore says that the rerun score must be higher than 94.3%. #1476 merged afte
 - **B.** The bar stays 94.3%. If the baseline run on `main` is below 94.3%, the build must kill enough survivors to pass it.
 - **Other:** your own.
 
-Recommended: A, because both runs then use one config.
+**Answer: A** (@henetiriki)
 
 **D2 · Where the reason for an equivalent mutant goes** · Decides: Tech lead
 
@@ -49,7 +49,7 @@ The Chore asks for one line in the plan for each equivalent mutant. The plan bud
 - **B.** Write one line for each mutant. If the lines pass the budget, the [too-big rule](../../.claude/rules/topics/scope.md#too-big) stops the build.
 - **Other:** your own.
 
-Recommended: A, because one cause, such as a static schema, can cover many mutants.
+**Answer: A** (@henetiriki)
 
 **D3 · How the CI build runs Stryker** · Decides: Tech lead
 
@@ -59,7 +59,7 @@ The CI sandbox denies a `VAR=` prefix, so a CI build cannot set `KINSCAPE_MUTATE
 - **B.** The CI build writes no test. The tech lead builds the Chore in a local session with the Chore's command. Cost: one local session.
 - **Other:** your own.
 
-Recommended: A, because it mutates the same files with the same config.
+**Answer: A** (@henetiriki)
 
 **D4 · The size of the diff** · Decides: Tech lead
 
@@ -69,7 +69,7 @@ A test for each of up to 133 survivors can pass the cap of 660 changed lines in 
 - **B.** Split the Chore: one PR for the day boundaries, one for the other survivors. Cost: a second Chore, and a third Stryker run.
 - **Other:** your own.
 
-Recommended: A, because the tests are small and alike, and one rerun proves all of them.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

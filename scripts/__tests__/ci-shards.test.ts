@@ -142,6 +142,24 @@ describe('the test jobs of ci.yml', () => {
     expect(upload?.with?.overwrite).toBe(true);
   });
 
+  it('runs the whole suite once in a shuffled order, with the run id as the seed', () => {
+    const job = jobs['test-shuffle'];
+    const step = run('test-shuffle', 'npm test');
+
+    expect(step?.run).toBe(
+      'npm test -- --coverage.enabled=false --sequence.shuffle.files --sequence.shuffle.tests --sequence.seed=$SEED'
+    );
+    expect(step?.env).toEqual({
+      NO_COLOR: '1',
+      SEED: '${{ github.run_id }}',
+    });
+    expect(job?.if).toBe(jobs.image?.if);
+    expect(job).not.toHaveProperty('strategy');
+    expect(job).not.toHaveProperty('needs');
+    expect(job).not.toHaveProperty('permissions');
+    expect(JSON.stringify(job?.steps)).not.toContain('ci-postgres');
+  });
+
   it('merges the reports, so the 100% thresholds of vitest.config.mts apply to the whole', () => {
     const gate = jobs.test;
 

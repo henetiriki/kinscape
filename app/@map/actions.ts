@@ -70,9 +70,10 @@ export const createPinAction = treeAction(
 );
 
 /**
- * Replaces the names of a Place (EXP-04). `placeNamesInputSchema` checks the input. `version` is the
- * Place `version` that the client read: an old one gives `conflict`, and a Place of another Tree
- * gives `not-found`, as a missing one does. The answer is the Place with its new `version`.
+ * Replaces the names of a Place (EXP-04). `placeNamesInputSchema` checks the input, and the dates
+ * are text. `version` is the Place `version` that the client read. An old one gives `conflict`. A
+ * Place of another Tree gives `not-found`, as a missing one does. The answer is the Place with its
+ * new `version`.
  */
 export const savePlaceNamesAction = treeAction(
   z.strictObject({

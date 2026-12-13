@@ -146,16 +146,17 @@ The app saves a Pin dated before 1652-01-01, or a Pin with a Place outside the m
 
 The map date drives everything: only pins true on that date are shown, and uncertainty is visible rather than hidden.
 
-| ID                        | Requirement                                                                                                                                                                                                | Priority |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| <a id="exp-01"></a>EXP-01 | Range pins (residence, land ownership) show while the map date falls inside their range; point events (birth, marriage, death) show within a configurable window around their date                         | Must     |
-| <a id="exp-02"></a>EXP-02 | Fuzzy pins render faded or with a halo that grows with their uncertainty                                                                                                                                   | Must     |
-| <a id="exp-03"></a>EXP-03 | Filter pins by person, surname, event type, or branch (ancestors or descendants of a chosen person)                                                                                                        | Must     |
-| <a id="exp-04"></a>EXP-04 | Search people and places. The user can give a Place a Place name. Place search lists only the Places that have a Place name. Picking a person moves the map to their first pin and sets the map date to it | Must     |
-| <a id="exp-05"></a>EXP-05 | Person panel: their pins in date order, each with the jurisdiction chain on that date                                                                                                                      | Should   |
-| <a id="exp-06"></a>EXP-06 | Life trail: draw a person's pins as a dated path                                                                                                                                                           | Should   |
-| <a id="exp-07"></a>EXP-07 | Migration view: trails for all descendants of a chosen person, coloured by generation. Each trail also shows its generation number, so colour is not the only signal ([NFR-06](#nfr-06))                   | Should   |
-| <a id="exp-08"></a>EXP-08 | Cluster dense pins (e.g. Cape Town) and expand on zoom                                                                                                                                                     | Could    |
+| ID                        | Requirement                                                                                                                                                                                                                               | Priority |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| <a id="exp-01"></a>EXP-01 | Range pins (residence, land ownership) show while the map date falls inside their range; point events (birth, marriage, death) show within a configurable window around their date                                                        | Must     |
+| <a id="exp-02"></a>EXP-02 | Fuzzy pins render faded or with a halo that grows with their uncertainty                                                                                                                                                                  | Must     |
+| <a id="exp-03"></a>EXP-03 | Filter pins by person, surname, event type, or branch (ancestors or descendants of a chosen person)                                                                                                                                       | Must     |
+| <a id="exp-04"></a>EXP-04 | Search people and places. The user can give a Place a Place name. Place search lists only the Places that have a Place name. Picking a person moves the map to their first pin and sets the map date to it                                | Must     |
+| <a id="exp-05"></a>EXP-05 | Person panel: their pins in date order, each with the jurisdiction chain on that date                                                                                                                                                     | Should   |
+| <a id="exp-06"></a>EXP-06 | Life trail: draw a person's pins as a dated path                                                                                                                                                                                          | Should   |
+| <a id="exp-07"></a>EXP-07 | Migration view: trails for all descendants of a chosen person, coloured by generation. Each trail also shows its generation number, so colour is not the only signal ([NFR-06](#nfr-06))                                                  | Should   |
+| <a id="exp-08"></a>EXP-08 | Cluster dense pins (e.g. Cape Town) and expand on zoom                                                                                                                                                                                    | Could    |
+| <a id="exp-09"></a>EXP-09 | The map labels each named Place of the Tree with its Place name valid on the Map date, while one of its Pins shows. A Place gets one label, however many of its Pins show. A Place with no Place name valid on the Map date gets no label | Should   |
 
 **Acceptance checks**
 
@@ -164,6 +165,12 @@ The map date drives everything: only pins true on that date are shown, and uncer
 - With a life trail on, scrubbing the date control highlights the trail segment for the current map date.
 
 - Given a Pin dated "ABT 1850", it shows with an uncertainty halo from 1848 to 1852.
+
+- (M6) Given a Place of the Tree named "Rietfontein" with a residence Pin from 1840 to 1855. Then at Map date 1850 the map labels the Place "Rietfontein". At 1860 it shows no label for it.
+
+- (M6) Given a Place of the Tree named "Port Elizabeth" to 2021 and "Gqeberha" from 2021, with a residence Pin from 2019 to 2023. Then its label reads Port Elizabeth at Map date 2020. It reads Gqeberha at 2022.
+
+- (M6) Given a Place of the Tree named "Rietfontein" from 1850, with two residence Pins from 1840 to 1860. Then the map shows one "Rietfontein" label at Map date 1855. It shows no label for the Place at 1845.
 
 ## Data model
 

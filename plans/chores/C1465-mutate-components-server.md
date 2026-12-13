@@ -79,4 +79,6 @@ The Chore excludes `ArrowFunction` in every scope, and asks if a narrower exclus
 ## Deviations
 
 - The test imports `SERVER_ONLY` from `@ks/scripts/safety.mts`. Lint forbids `#ks/` in a `.ts` file.
-- Big: the CI build did not run the two dry runs (steps 3 and 4). The sandbox denies a `KINSCAPE_MUTATE=…` prefix. A local session must run them.
+- A local session ran the two dry runs (steps 3 and 4) with `BROWSERSLIST="node 24"`. The sandbox denies the `package.json` lookup of `browserslist` in a worktree.
+- The `app/components/**` dry run passes: 2429 tests.
+- Big: the `server/**` dry run fails one test in the sandbox of the local session. `scripts/__tests__/layers-config.test.ts` gets `EPERM` on `.claude/worktrees`. The test passes outside Stryker. A config that skips it makes the dry run pass: 1248 tests. Run `KINSCAPE_MUTATE='server/**' npm run mutate -- --dryRunOnly` in a normal checkout.

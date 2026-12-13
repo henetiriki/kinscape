@@ -733,7 +733,8 @@ export const PinForm = (props: PinFormProps) => {
         <div className={styles.actions}>
           {!f.loadFailed && (
             <Button
-              disabled={f.saving || f.loading}
+              busy={f.saving ? 'Saving…' : undefined}
+              disabled={f.loading}
               type='submit'
               variant='primary'>
               Save

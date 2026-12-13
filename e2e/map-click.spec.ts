@@ -219,12 +219,12 @@ test('a saved Pin sits on the clicked point', async ({ page }) => {
 
 const loadingBar = (page: Page) => clickPopup(page).getByTestId('loading-bar');
 
-/** Opens the map on `date`, centres it on Johannesburg and gives the page point of the city. */
+/** Opens the map on `date`, centres it on Johannesburg and gives the empty point nearest the city. */
 const atJohannesburg = async (page: Page, date: string) => {
   await page.goto('/');
   await goTo(page, date);
 
-  return johannesburg(page);
+  return emptyPoint(page, await johannesburg(page), 0, 60);
 };
 
 // MAP-07
@@ -267,7 +267,7 @@ test('the rows follow the Map date while the popup is open', async ({
   await slider.fill(String(dayOf('1994-04-26')));
   await page.waitForFunction(() => 'kinscapeMap' in window);
 
-  const city = await johannesburg(page);
+  const city = await emptyPoint(page, await johannesburg(page), 0, 60);
 
   await page.mouse.click(city.x, city.y);
   await expect(clickPopup(page)).toContainText('Transvaal');
@@ -292,7 +292,11 @@ test('the rows show the loading bar until the Polities load', async ({
     await route.continue();
   });
 
-  const city = await atJohannesburg(page, '1950');
+  // `emptyPoint` waits for `settled`, which the held load never allows.
+  await page.goto('/');
+  await goTo(page, '1950');
+
+  const city = await johannesburg(page);
 
   await page.mouse.click(city.x, city.y);
   await expect(loadingBar(page)).toBeVisible();

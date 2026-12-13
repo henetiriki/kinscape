@@ -30,9 +30,9 @@ const shards = (job: string) =>
   Object.values(jobs[job]?.strategy?.matrix ?? {})[0]?.length;
 
 describe('the e2e jobs of ci.yml', () => {
-  it('runs 3 shards of chromium and fixture, and keeps the others running when one fails', () => {
+  it('runs 4 shards of chromium and fixture, and keeps the others running when one fails', () => {
     expect(jobs['e2e-shard']?.strategy?.['fail-fast']).toBe(false);
-    expect(shards('e2e-shard')).toBe(3);
+    expect(shards('e2e-shard')).toBe(4);
 
     const step = run('e2e-shard', 'npm run e2e');
 
@@ -67,9 +67,9 @@ describe('the e2e jobs of ci.yml', () => {
 });
 
 describe('the design jobs of ci.yml', () => {
-  it('runs 2 shards that each set DESIGN_SHARD, and keeps the others running when one fails', () => {
+  it('runs 3 shards that each set DESIGN_SHARD, and keeps the others running when one fails', () => {
     expect(jobs['design-shard']?.strategy?.['fail-fast']).toBe(false);
-    expect(shards('design-shard')).toBe(2);
+    expect(shards('design-shard')).toBe(3);
 
     const step = run('design-shard', 'npm run design:check');
 
@@ -80,15 +80,17 @@ describe('the design jobs of ci.yml', () => {
     });
   });
 
-  it('checks the HTML snapshots on shard 2 only, the shard with fewer tests', () => {
+  it('checks the HTML snapshots on the last shard only, the shard with the fewest tests', () => {
     const step = jobs['design-shard']?.steps?.find(
       ({ name }) => name === 'Check that the HTML snapshots match the canvas'
     );
 
-    expect(step?.if).toBe('${{ strategy.job-index == 1 }}');
+    expect(step?.if).toBe(
+      `\${{ strategy.job-index == ${(shards('design-shard') ?? 0) - 1} }}`
+    );
   });
 
-  it('uploads each half under its own name, so a rerun replaces it', () => {
+  it('uploads each shard under its own name, so a rerun replaces it', () => {
     const upload = jobs['design-shard']?.steps?.find(
       ({ with: input }) => input?.path === 'test-results/design'
     );
@@ -98,7 +100,7 @@ describe('the design jobs of ci.yml', () => {
     expect(upload?.with?.overwrite).toBe(true);
   });
 
-  it('merges the halves in a gate that fails unless every shard succeeds', () => {
+  it('merges the shards in a gate that fails unless every shard succeeds', () => {
     const gate = jobs.design;
     const download = gate?.steps?.find(({ with: input }) =>
       String(input?.pattern).startsWith('design-part-')

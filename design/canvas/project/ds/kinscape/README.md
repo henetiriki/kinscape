@@ -147,7 +147,7 @@ Under `prefers-reduced-motion`, drop every transition except a colour change. Ma
 
 Every control has the five states on its component card.
 
-The states are default, hover, focus, pressed, disabled and busy. A link Button has no disabled or busy state. A disabled Text link is plain text.
+The states are default, hover, focus, pressed and disabled. A link Button has no disabled state. Buttons can be busy. A disabled Text link is plain text.
 
 Hover darkens or tints. Pressed goes a step darker (`--brand-pressed`, or `--brand-tint` for secondary controls). Disabled uses `--ink-disabled` on `--line` or `--surface-2`. Toggles keep their "on" look after release. Nothing important appears only on hover.
 

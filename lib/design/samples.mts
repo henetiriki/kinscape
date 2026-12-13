@@ -40,6 +40,13 @@ export const LONG_NOTES = Array.from(
 export const FUZZY_DATE_HELPER =
   'For example 1850, ABT 1850 or BET 1850 AND 1855.';
 
+/** One synthetic name of a Place, for the `PlaceNameRow` card. */
+export const PLACE_NAME_ROW = {
+  from: '1820',
+  name: 'Port Elizabeth',
+  to: '2021',
+};
+
 /** Four synthetic Persons for the `PersonField` and `PersonFieldList` cards: a maiden name, a variant and a fourth row to scroll to. */
 export const PICK_PEOPLE: PersonSummary[] = [
   {

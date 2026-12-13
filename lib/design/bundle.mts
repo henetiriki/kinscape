@@ -47,6 +47,10 @@ export const CONTROLS: Control[] = [
     name: 'PersonFieldList',
     path: 'features/people/components/PersonField.tsx',
   },
+  {
+    name: 'PlaceNameRow',
+    path: 'features/people/components/PlaceNameRow.tsx',
+  },
   { name: 'SelectField', path: 'app/components/forms/SelectField.tsx' },
   { name: 'TokenField', path: 'app/components/forms/TokenField.tsx' },
   { name: 'SearchBar', path: 'features/map/components/SearchBar.tsx' },

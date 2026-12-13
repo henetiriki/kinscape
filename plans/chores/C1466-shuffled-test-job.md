@@ -2,7 +2,7 @@
 
 - **Spec:** #1466
 - **Requirement IDs:** none
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -35,7 +35,7 @@ The issue says "with a seed", but does not say which seed. No related issue hold
 - **C.** One fixed seed, such as `20261213`. Each run gets the same order for the same files. A dependence that this seed does not expose stays hidden, and a failure appears only when a new test changes the order.
 - **Other:** your own.
 
-Recommended: A, because each run tries a new order and a rerun repeats the order that failed.
+**Answer: A** (@henetiriki)
 
 **D2 · A new job or the `test-shard` jobs** · Decides: Tech lead
 
@@ -45,7 +45,7 @@ The issue leaves this to the plan.
 - **B.** Add the flags to the `test-shard` run step. It adds no runner. CI then never runs the default order, and a shuffle failure fails the required `test` check. The shards also run the `database-postgres` project and a `--shard` split, so a local run with the seed does not give the CI order.
 - **Other:** your own.
 
-Recommended: A, because a local run with the CI seed then repeats the CI order, and the default order stays in CI.
+**Answer: A** (@henetiriki)
 
 **D3 · Whether `test-shuffle` is a required check** · Decides: Tech lead
 
@@ -55,7 +55,7 @@ The issue leaves this to the plan.
 - **B.** Required. Add `{ "context": "test-shuffle", "integration_id": 15368 }` to `scripts/github/ruleset-main.json`. The tech lead then runs `scripts/setup-github.sh`, which needs an admin token. If D1 is A, a new seed can expose an older dependence on a PR that did not add it, and that PR cannot merge until a fix lands.
 - **Other:** your own.
 
-Recommended: A, because a red result can come from a test that the PR did not touch. B stops each new dependence at merge.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

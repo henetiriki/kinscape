@@ -2,7 +2,7 @@
 
 - **Spec:** #1461
 - **Requirement IDs:** none. `scripts/__tests__/ci-shards.test.ts` keeps its `// NFR-01` tag.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -34,7 +34,7 @@ The issue gives one fallback for each job: the weights for e2e and a fourth shar
 - **B.** Add one more shard to the job that misses, and time 3 runs again, until the job meets its target. Each shard adds about 50 s of runner setup.
 - **Other:** your own.
 
-Recommended: A, because each extra shard is a new trade of runner minutes for time, and the issue's constraints allow only the steps that it names.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

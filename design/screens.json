@@ -280,6 +280,13 @@
       "mode": "blocking"
     },
     {
+      "name": "pin-popup-place-phone",
+      "route": "/screens/map-pin-popup/place",
+      "width": 392,
+      "height": 844,
+      "mode": "blocking"
+    },
+    {
       "name": "pin-saved-toast",
       "route": "/screens/pin-click-chain/saved-toast",
       "width": 1440,

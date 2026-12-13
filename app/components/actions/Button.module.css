@@ -125,3 +125,19 @@
   border-color: var(--line);
   color: var(--ink-disabled);
 }
+
+@keyframes spin {
+  from {
+    transform: rotate(0);
+  }
+
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn[aria-busy='true'] > svg {
+    animation: spin var(--motion-spin) linear infinite;
+  }
+}

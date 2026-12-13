@@ -100,6 +100,54 @@ it('rejects disabled on a link at type check', () => {
   );
 });
 
+// NFR-06
+it('shows the busy text and a spinner, and is disabled while busy', () => {
+  const onClick = vi.fn();
+
+  render(
+    <Button busy='Saving…' icon='copy' onClick={onClick}>
+      Save
+    </Button>
+  );
+
+  const button = screen.getByRole('button', {
+    name: 'Saving…',
+  }) as HTMLButtonElement;
+
+  expect(button.disabled).toBe(true);
+  expect(button.getAttribute('aria-busy')).toBe('true');
+  expect(button.textContent).toBe('Saving…');
+  expect(button.querySelectorAll('svg')).toHaveLength(1);
+  fireEvent.click(button);
+  expect(onClick).not.toHaveBeenCalled();
+});
+
+it('shows the label and no busy mark when it is not busy', () => {
+  render(<Button busy={undefined}>Save</Button>);
+
+  const button = screen.getByRole('button', {
+    name: 'Save',
+  }) as HTMLButtonElement;
+
+  expect(button.disabled).toBe(false);
+  expect(button.hasAttribute('aria-busy')).toBe(false);
+});
+
+it('rejects busy on a link and on an icon-only button at type check', () => {
+  render(
+    <>
+      {/* @ts-expect-error A link cannot be busy. */}
+      <Button busy='Saving…' href='/people'>
+        Cancel
+      </Button>
+      {/* @ts-expect-error An icon-only Button cannot be busy. */}
+      <Button busy='Saving…' icon='play' label='Play' />
+    </>
+  );
+
+  expect(screen.getByRole('link')).toHaveAttribute('href', '/people');
+});
+
 it('names an icon button and passes clicks on', () => {
   const onClick = vi.fn();
 

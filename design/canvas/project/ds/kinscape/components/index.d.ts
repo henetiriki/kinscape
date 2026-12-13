@@ -559,6 +559,15 @@ declare const placeInputSchema: z.ZodObject<{
     }>>;
 }, z.core.$strict>;
 /**
+ * One name of a Place with its optional dates, as text. A To before its From adds the issue
+ * `to-before-from` on `to`, which a date that does not read cannot add.
+ */
+declare const placeNameSchema: z.ZodObject<{
+    from: z.ZodOptional<z.ZodPipe<z.ZodOptional<z.ZodString>, z.ZodTransform<import("../dates/types.ts").FuzzyDate | undefined, string | undefined>>>;
+    name: z.ZodString;
+    to: z.ZodOptional<z.ZodPipe<z.ZodOptional<z.ZodString>, z.ZodTransform<import("../dates/types.ts").FuzzyDate | undefined, string | undefined>>>;
+}, z.core.$strict>;
+/**
  * What a client saves for the names of one Place (EXP-04): the whole list, so a save replaces the
  * names. A name may start and end in one year (D9).
  */
@@ -617,6 +626,8 @@ export type PlaceNames = {
 } & Pick<PlaceNamesInput, 'names'>;
 /** What a client saves for the names of a Place: the whole list. */
 export type PlaceNamesInput = z.output<typeof placeNamesInputSchema>;
+/** The text that a client sends for `PlaceNamesInput`: the dates are text, and the action parses them. */
+export type PlaceNamesRequest = z.input<typeof placeNamesInputSchema>;
 /** How exactly a Place is known. Not the `Precision` of a date. */
 export type PlacePrecision = PlaceInput['precision'];
 
@@ -1725,7 +1736,12 @@ type ModalArgs = {
     onClose: () => void;
     open: boolean;
 } & Omit<ComponentProps<'dialog'>, 'onClick' | 'onClose'>;
-/** A modal on a native `<dialog>`: the browser handles Esc, the inert page and focus return. */
+/**
+ * A modal on a native `<dialog>`: the browser handles Esc, the inert page and focus return. If the
+ * browser closes the dialog and the page still says `open`, the dialog opens again. Chrome lets a
+ * page cancel an Esc only after a key press or a click, so a page that keeps its rows has no other way
+ * to keep the dialog.
+ */
 export declare const Modal: ({ children, onClose, open, ...rest }: ModalArgs) => import("react").JSX.Element;
 /** The round 44 × 44 Close button that ends every Dialog and Sheet head. */
 declare const ModalClose: ({ onClick, }: {

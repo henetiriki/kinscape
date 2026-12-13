@@ -77,3 +77,6 @@ The Chore excludes `ArrowFunction` in every scope, and asks if a narrower exclus
 - The nightly mutation run (#1472).
 
 ## Deviations
+
+- The test imports `SERVER_ONLY` from `@ks/scripts/safety.mts`. Lint forbids `#ks/` in a `.ts` file.
+- Big: the CI build did not run the two dry runs (steps 3 and 4). The sandbox denies a `KINSCAPE_MUTATE=…` prefix. A local session must run them.

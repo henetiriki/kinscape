@@ -403,6 +403,18 @@ export const CASES: [string, ReactElement][] = [
       Play
     </Button>,
   ],
+  [
+    'Button · busy',
+    <Button busy='Saving…' key='busy' variant='primary'>
+      Save
+    </Button>,
+  ],
+  [
+    'Button secondary · busy',
+    <Button busy='Saving…' icon='copy' key='busy-secondary'>
+      Copy chain
+    </Button>,
+  ],
   ...links('Button link', state => (
     <Button href='/people' state={state} variant='primary'>
       See all people

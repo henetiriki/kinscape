@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import type { SaveNamesResult } from '@ks/features/people/components/types.ts';
@@ -150,7 +156,14 @@ it('disables Save while the save runs', async () => {
 
   fireEvent.click(button('Save'));
 
-  await waitFor(() => expect(button('Save')).toHaveProperty('disabled', true));
+  await waitFor(() =>
+    expect(button('Saving…')).toHaveProperty('disabled', true)
+  );
+  expect(
+    within(button('Saving…'))
+      .getByRole('img', { hidden: true })
+      .getAttribute('data-icon')
+  ).toBe('spinner');
   expect(save).toHaveBeenCalledTimes(1);
   finish({ ok: true, value: {} });
   await waitFor(() => expect(onClose).toHaveBeenCalled());

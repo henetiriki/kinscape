@@ -23,19 +23,27 @@ type Base = {
   variant?: 'primary' | 'secondary';
 };
 
-// With no children the Button is icon-only, so it must be named.
+type Busy = {
+  /** The busy text. While set, the Button shows a spinner and it, and is disabled. */
+  busy?: string;
+};
+
+// With no children the Button is icon-only, so it must be named and cannot be busy.
 type Content =
   | { children: ReactNode; label?: string }
-  | { children?: never; icon: IconName; label: string };
+  | ({ children?: never; icon: IconName; label: string } & NotBusy);
 
-// With an href the props are the anchor props, and `disabled` is a type error.
+// With an href the props are the anchor props, and `disabled` and `busy` are type errors.
 type ElementProps =
   | ({
       disabled?: never;
       href: string;
     } & Base &
+      NotBusy &
       Omit<ComponentProps<'a'>, 'href' | Omitted>)
-  | ({ href?: never } & Base & Omit<ComponentProps<'button'>, Omitted>);
+  | ({ href?: never } & Base & Busy & Omit<ComponentProps<'button'>, Omitted>);
+
+type NotBusy = { busy?: never };
 
 type Omitted = 'aria-label' | 'children' | 'className';
 
@@ -46,6 +54,7 @@ const ICON_SIZE = { l: 'm', m: 's', s: 's', xs: 's' } as const;
  * With an `href` it draws the `LinkContext` link with the same look and states.
  */
 export const Button = ({
+  busy,
   children,
   full,
   icon,
@@ -67,8 +76,13 @@ export const Button = ({
   };
   const content = (
     <>
-      {icon && <Icon name={icon} size={ICON_SIZE[size]} />}
-      {children}
+      {(busy !== undefined || icon) && (
+        <Icon
+          name={busy !== undefined ? 'spinner' : (icon as IconName)}
+          size={ICON_SIZE[size]}
+        />
+      )}
+      {busy ?? children}
     </>
   );
 
@@ -81,7 +95,12 @@ export const Button = ({
   }
 
   return (
-    <button {...shared} type='button' {...rest}>
+    <button
+      {...shared}
+      aria-busy={busy !== undefined || undefined}
+      type='button'
+      {...rest}
+      disabled={busy !== undefined || rest.disabled}>
       {content}
     </button>
   );

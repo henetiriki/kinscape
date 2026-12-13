@@ -388,9 +388,12 @@ it('shows the loading look until the Persons arrive, with the Save button off', 
   expect(
     screen.getByRole('form', { name: 'Add a pin' }).getAttribute('aria-busy')
   ).toBe('true');
-  expect(
-    (screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled
-  ).toBe(true);
+  const save = screen.getByRole('button', {
+    name: 'Save',
+  }) as HTMLButtonElement;
+
+  expect(save.disabled).toBe(true);
+  expect(within(save).queryByRole('img', { hidden: true })).toBeNull();
   expect(screen.queryByRole('combobox')).toBeNull();
 });
 
@@ -566,12 +569,13 @@ it('turns Save off while the save runs', async () => {
   await fill();
   save();
 
-  await waitFor(() =>
-    expect(
-      (screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement)
-        .disabled
-    ).toBe(true)
-  );
+  const busy = await screen.findByRole('button', { name: 'Saving…' });
+
+  expect((busy as HTMLButtonElement).disabled).toBe(true);
+  expect(busy.getAttribute('aria-busy')).toBe('true');
+  expect(
+    within(busy).getByRole('img', { hidden: true }).getAttribute('data-icon')
+  ).toBe('spinner');
   fireEvent.submit(screen.getByRole('form', { name: 'Add a pin' }));
   expect(onSave).toHaveBeenCalledTimes(1);
   finish({ ok: true });
@@ -811,9 +815,12 @@ it('shows the loading look while the fields are pending, with Save off', async (
     HTMLElement
   );
   expect(screen.getAllByTestId('loading-bar')).toHaveLength(11);
-  expect(
-    (screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled
-  ).toBe(true);
+  const save = screen.getByRole('button', {
+    name: 'Save',
+  }) as HTMLButtonElement;
+
+  expect(save.disabled).toBe(true);
+  expect(within(save).queryByRole('img', { hidden: true })).toBeNull();
   expect(screen.queryByRole('combobox')).toBeNull();
 });
 

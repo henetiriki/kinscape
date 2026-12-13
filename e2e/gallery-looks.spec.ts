@@ -696,6 +696,58 @@ test.describe('hover', () => {
   });
 });
 
+test.describe('a busy Button', () => {
+  const busy = (page: Page, label: string) =>
+    state(page, label).getByRole('button', { name: 'Saving…' });
+
+  test('its spinner turns once a second at a constant speed', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await open(page, 'Button');
+
+    const spinner = busy(page, 'Button · busy').locator('svg');
+
+    await expect(spinner).toHaveCSS('animation-duration', '1s');
+    await expect(spinner).toHaveCSS('animation-timing-function', 'linear');
+    await expect(spinner).toHaveCSS('animation-iteration-count', 'infinite');
+  });
+
+  test('with reduced motion, its spinner does not turn', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, 'Button');
+    await expect(busy(page, 'Button · busy').locator('svg')).toHaveCSS(
+      'animation-name',
+      'none'
+    );
+  });
+
+  for (const [busyLabel, disabledLabel] of [
+    ['Button · busy', 'Button · disabled'],
+    ['Button secondary · busy', 'Button secondary · disabled'],
+  ]) {
+    test(`${busyLabel} has the disabled colours of its variant`, async ({
+      page,
+    }) => {
+      await open(page, 'Button');
+
+      const look = (node: Locator) =>
+        node.evaluate(element => {
+          const style = getComputedStyle(element);
+
+          return [
+            style.backgroundColor,
+            style.borderTopColor,
+            style.color,
+          ].join(' ');
+        });
+      const disabled = state(page, disabledLabel).getByRole('button');
+
+      expect(await look(busy(page, busyLabel))).toBe(await look(disabled));
+    });
+  }
+});
+
 test.describe('at 1440px', () => {
   test.use({ viewport: { height: 900, width: 1440 } });
 

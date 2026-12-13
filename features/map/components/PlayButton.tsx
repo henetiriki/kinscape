@@ -4,7 +4,7 @@ import { Button } from '@ks/app/components/actions/Button';
 
 type Props = Omit<
   Extract<ComponentProps<typeof Button>, { href?: undefined }>,
-  'children' | 'icon' | 'label' | 'variant'
+  'busy' | 'children' | 'icon' | 'label' | 'variant'
 >;
 
 /** Play through time: a pill with the word, or `round` with the icon alone. Both are named "Play through time". */

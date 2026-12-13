@@ -394,7 +394,7 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   'pin-form-saving': async page => {
     await saveWith(page, 'hold');
     await page
-      .getByRole('button', { name: 'Save' })
+      .getByRole('button', { name: 'Saving…' })
       .and(page.locator(':disabled'))
       .waitFor();
   },

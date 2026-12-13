@@ -279,7 +279,7 @@ const Heading = ({ f, person }: PartArgs) => (
 const SaveActions = ({ saving }: { saving: boolean }) => (
   <>
     <Button
-      disabled={saving}
+      busy={saving ? 'Saving…' : undefined}
       form='person-form'
       type='submit'
       variant='primary'>

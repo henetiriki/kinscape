@@ -458,5 +458,23 @@ export default defineConfig([
     plugins: sonarjs.configs.recommended.plugins,
     rules: sonarjs.configs.recommended.rules,
   },
+  {
+    // The recommended config leaves both rules off. A helper in `__tests__/` or `e2e/` holds no
+    // test, so the block names only test and spec files.
+    files: ['**/*.test.{ts,tsx}', 'e2e/**/*.spec.{ts,mts}'],
+    rules: {
+      'sonarjs/composite-assertions': 'error',
+      'sonarjs/no-empty-test-file': 'error',
+    },
+  },
+  {
+    // Each file only calls a shared contract suite (`runSessionContract`, `runThrottleContract`).
+    // The rule cannot see its tests, and it reports at line 0, which no disable comment reaches.
+    files: [
+      'server/auth/__tests__/memory-sessions.test.ts',
+      'server/auth/__tests__/memory-throttle.test.ts',
+    ],
+    rules: { 'sonarjs/no-empty-test-file': 'off' },
+  },
   prettier,
 ]);

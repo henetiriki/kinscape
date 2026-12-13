@@ -301,7 +301,10 @@ export const RelationshipDetails = (props: RelationshipDetailsProps) => {
         </div>
         <Fields f={f} group={group} />
         <div className={styles.actions}>
-          <Button disabled={f.saving} type='submit' variant='primary'>
+          <Button
+            busy={f.saving ? 'Saving…' : undefined}
+            type='submit'
+            variant='primary'>
             Save
           </Button>
           {onBack ? (

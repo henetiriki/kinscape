@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { SaveResult } from '@ks/features/people/components/types.ts';
@@ -91,6 +97,30 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+// PPL-01
+it('shows "Saving…" with a spinner while the save runs', async () => {
+  let finish: (result: SaveResult) => void = () => {};
+
+  open({
+    create: () =>
+      new Promise<SaveResult>(resolve => {
+        finish = resolve;
+      }),
+  });
+  fill();
+  save();
+
+  const busy = await screen.findByRole('button', { name: 'Saving…' });
+
+  expect(busy).toHaveProperty('disabled', true);
+  expect(busy.getAttribute('aria-busy')).toBe('true');
+  expect(
+    within(busy).getByRole('img', { hidden: true }).getAttribute('data-icon')
+  ).toBe('spinner');
+  finish(ok());
+  await waitFor(() => expect(nav.push).toHaveBeenCalled());
 });
 
 // PPL-01

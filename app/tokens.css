@@ -231,6 +231,7 @@
   --motion-popup: 170ms;
   --motion-sheet: 240ms;
   --motion-read: 4000ms;
+  --motion-spin: 1000ms;
   --motion-press-offset: 1px;
   --motion-rise-offset: 0.25rem;
   --motion-autofill-hold: 600000s;

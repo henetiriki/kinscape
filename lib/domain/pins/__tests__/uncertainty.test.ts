@@ -38,6 +38,18 @@ describe('haloStepOf', () => {
     expect(stepOf('FROM 5 MAR 1840 TO MAR 1855')).toBe('month');
   });
 
+  it.each([
+    ['BET 14 MAR 1850 AND 15 MAR 1850', 'month'],
+    ['BET 1 MAR 1850 AND 31 MAR 1850', 'month'],
+    ['BET 1 MAR 1850 AND 1 APR 1850', 'year'],
+    ['BET 1 JAN 1852 AND 31 DEC 1852', 'year'],
+    ['BET 1 JAN 1852 AND 1 JAN 1853', 'near'],
+    ['BET 1855 AND 1860', 'near'],
+    ['BET 1 JAN 1855 AND 1 JAN 1861', 'far'],
+  ])('puts the span %s in the step %s', (text, step) => {
+    expect(stepOf(text)).toBe(step);
+  });
+
   it('puts each limit in its step', () => {
     expect(stepOf('FEB 1851')).toBe('month');
     expect(stepOf('1851')).toBe('year');

@@ -94,6 +94,28 @@ afterEach(() => {
 });
 
 // PPL-01
+it('shows "Saving…" with a spinner while the save runs', async () => {
+  let finish: (result: SaveResult) => void = () => {};
+
+  open({
+    create: () =>
+      new Promise<SaveResult>(resolve => {
+        finish = resolve;
+      }),
+  });
+  fill();
+  save();
+
+  const busy = await screen.findByRole('button', { name: 'Saving…' });
+
+  expect(busy).toHaveProperty('disabled', true);
+  expect(busy.getAttribute('aria-busy')).toBe('true');
+  expect(busy.querySelector('svg[data-icon="spinner"]')).not.toBeNull();
+  finish(ok());
+  await waitFor(() => expect(nav.push).toHaveBeenCalled());
+});
+
+// PPL-01
 describe('a new Person', () => {
   it('shows the title, the hint, the helpers and Unknown', () => {
     open();

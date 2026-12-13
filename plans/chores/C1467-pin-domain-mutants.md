@@ -120,4 +120,12 @@ The build adds no assertion to an existing test and changes no existing test.
 - Survivors outside `lib/domain/**`.
 - A CI job that runs Stryker.
 
+## Equivalent mutants
+
+- `polities-at.mts:92`: the `>` to `>=` and `true` mutants of `day > range.validFrom`. The set that follows drops the duplicate of `range.validFrom`.
+- `name-on.mts:17`: the `<` to `<=` mutant of `day < start`. At `day === start` the name is valid, so `gapOf` never runs for it.
+
 ## Deviations
+
+- Big: Stryker did not finish in the CI build. The 10-minute command limit ended the baseline run during the mutation phase, after the dry run (3 minutes). There is no baseline score, no survivor list and no rerun score. The build wrote tests for the files that the Chore names, from a read of the code. It wrote none for the other survivors (the `lib/domain/**/__tests__/*.test.ts` row). The tech lead runs the baseline and the rerun in a local session, then builds the rest.
+- The two `## Equivalent mutants` lines come from a read of the code, not from a report.

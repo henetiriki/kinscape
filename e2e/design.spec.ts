@@ -37,6 +37,9 @@ test('keyboard focus shows a 2px brand outline at the focus offset', async ({
   page,
 }) => {
   await page.goto('/');
+  // The map shows the search field only after the Pins, Persons and Places load. `settled` waits for
+  // them, so each run has the same Tab order.
+  await settled(page);
   await page.keyboard.press('Tab');
 
   // The ring offset of `:root`, in px.
@@ -70,8 +73,11 @@ test('keyboard focus shows a 2px brand outline at the focus offset', async ({
           ? parseFloat(style.paddingTop)
           : 0;
 
-      // A text field has no ring: its box takes a 2px brand border.
-      if (active instanceof HTMLInputElement && active.type === 'text') {
+      // A text or search field has no ring: its box takes a 2px brand border.
+      if (
+        active instanceof HTMLInputElement &&
+        (active.type === 'text' || active.type === 'search')
+      ) {
         const box = getComputedStyle(active.parentElement!);
 
         return {

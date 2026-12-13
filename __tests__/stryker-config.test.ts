@@ -11,6 +11,8 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { SERVER_ONLY } from '@ks/scripts/safety.mts';
+
 // Stryker loads the config in Node. In a jsdom test, Vite rewrites the `new URL('.', import.meta.url)`
 // of vitest.config.mts, so the test loads both configs in a Node child.
 const LOAD = `
@@ -35,6 +37,7 @@ const load = (
   ignorePatterns: string[];
   include: string[];
   mutate: string[];
+  mutator: { excludedMutations: string[] };
 } => {
   const env = { ...process.env, KINSCAPE_MUTATE: value };
 
@@ -63,8 +66,19 @@ describe('stryker.config.mjs', () => {
       expect(mutate).toEqual([
         ...include,
         ...exclude.map(glob => `!${glob}`),
+        ...SERVER_ONLY.map(path => `!${path}`),
         TYPES,
       ]);
+    }
+  );
+
+  it.each([
+    ['unset', undefined],
+    ['set', 'app/components/**'],
+  ])(
+    'excludes the ArrowFunction mutator when KINSCAPE_MUTATE is %s',
+    (_, value) => {
+      expect(load(value).mutator.excludedMutations).toEqual(['ArrowFunction']);
     }
   );
 
@@ -75,6 +89,7 @@ describe('stryker.config.mjs', () => {
       'lib/domain/**',
       'server/env.mts',
       ...exclude.map(glob => `!${glob}`),
+      ...SERVER_ONLY.map(path => `!${path}`),
       TYPES,
     ]);
   });

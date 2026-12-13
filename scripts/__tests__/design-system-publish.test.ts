@@ -331,6 +331,19 @@ describe('cli', () => {
     rmSync(dir, { force: true, recursive: true });
   });
 
+  /** Stamps the index of `dir` with the icon uploads, as a publish run does. */
+  const stampWithUploads = () => {
+    const uploads = join(dir, 'uploads.json');
+
+    writeFileSync(uploads, JSON.stringify(uploadsFor(icons)));
+
+    return cli(
+      ['stamp', '--by', 'Test Person', '--uploads', uploads],
+      root,
+      dir
+    );
+  };
+
   it('address prints the link, or nothing when there is none', () => {
     expect(cli(['address'], root, dir)).toEqual([LINK]);
 
@@ -350,6 +363,7 @@ describe('cli', () => {
   });
 
   it('changed lists everything with no published file, and only the index when it matches', () => {
+    cli(['checksums'], root, dir);
     const list = cli(['changed'], root, dir);
 
     expect(list.at(-1)).toBe(INDEX);
@@ -370,13 +384,7 @@ describe('cli', () => {
   });
 
   it('stamp writes the index with who ran it and the icon records', () => {
-    const uploads = join(dir, 'uploads.json');
-
-    writeFileSync(uploads, JSON.stringify(uploadsFor(icons)));
-
-    expect(
-      cli(['stamp', '--by', 'Test Person', '--uploads', uploads], root, dir)
-    ).toEqual([INDEX]);
+    expect(stampWithUploads()).toEqual([INDEX]);
 
     const index = JSON.parse(
       readFileSync(join(dir, INDEX), 'utf8')
@@ -389,6 +397,7 @@ describe('cli', () => {
   it('stamp reads icons the artifact already holds from --published', () => {
     const published = join(dir, 'published.json');
 
+    stampWithUploads();
     writeFileSync(published, readFileSync(join(dir, INDEX), 'utf8'));
 
     cli(['stamp', '--by', 'Again', '--published', published], root, dir);

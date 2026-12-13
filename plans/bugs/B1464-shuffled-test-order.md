@@ -10,7 +10,7 @@ Each failing test reads state that another test in its file leaves. Give each te
 
 - **`db` › "refuses to open a database under the memory adapters".** `db()` in `server/db/database.mts` keeps one module-level `instance`. If "opens once from KINSCAPE_DATABASE_URL" runs first, `db()` returns that handle and does not throw. The test calls `vi.resetModules()` and then imports `@ks/server/db/database.mts` again. The new module has no `instance`, so `db()` reads the stubbed environment. `server/__tests__/adapters.test.ts` uses the same pattern.
 - **`cli` › "changed lists everything with no published file, and only the index when it matches".** `cli(['changed'])` needs `project/checksums.json` in `dir`. Only the "checksums writes project/checksums.json" test writes it. The test calls `cli(['checksums'], root, dir)` as its first step. `checksums` skips the index, so no other `cli` test changes the result.
-- **`cli` › "stamp reads icons the artifact already holds from --published"** (D1). The test copies the index in `dir` as the published file. Only after "stamp writes the index with who ran it and the icon records" does that index hold icon records. Run alone, the test fails with "project/assets/Icons/kse-baptism-christening.svg: no upload and no published record". The test first writes `uploads.json` and runs `cli(['stamp', '--by', 'Test Person', '--uploads', uploads], root, dir)`. Then it copies the index.
+- **`cli` › "stamp reads icons the artifact already holds from --published"** (D1). The test copies the index in `dir` as the published file. Only after "stamp writes the index with who ran it and the icon records" does that index hold icon records. Run alone, the test fails with "project/assets/Icons/kse-baptism-christening.svg: no upload and no published record". The test first calls `stampWithUploads()`. Then it copies the index. The `cli` describe holds that helper. It writes `uploads.json` and runs `cli(['stamp', '--by', 'Test Person', '--uploads', uploads], root, dir)`. "stamp writes the index with who ran it and the icon records" calls the helper too, so the setup has one home (D3).
 - **`people` layout › "renders its page for a signed-in Account"** (D2). `PeopleLayout` calls `requireSession().catch(…)`. The `requireSession` mock returns `undefined` until `setup()` sets a resolved value. Run alone, the test fails with "Cannot read properties of undefined (reading 'catch')". The test calls `await setup()` as its first step.
 
 The change skips, deletes or loosens no test. Each assertion stays as it is.
@@ -37,13 +37,23 @@ With seed 2, the full suite fails `app/people/__tests__/person-pages.test.tsx` �
 
 **Answer: B** (@henetiriki)
 
+**D3 · One home for the stamp setup** · Decides: Tech lead
+
+A review thread finds that the third test copies three lines of "stamp writes the index with who ran it and the icon records": the `uploads` path, the `uploadsFor` write and the `stamp` call. The helper changes the steps of that test, which the plan did not name.
+
+- **A.** Accept the copy. Resolve the thread. No change to the unnamed test.
+- **B.** Extract `stampWithUploads` in the `cli` describe. Both tests call it. _Files that change_ names the unnamed test. #1464 names a fifth test. About six lines.
+- **Other:** your own.
+
+**Answer: B** (@henetiriki)
+
 ## Files that change
 
-| File                                              | New / changed | What                                                                                                                                               |
-| ------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `server/db/__tests__/database.test.ts`            | changed       | "refuses to open a database under the memory adapters" resets the modules and imports `database.mts` again                                         |
-| `scripts/__tests__/design-system-publish.test.ts` | changed       | "changed lists everything…" runs `checksums` first; "stamp reads icons the artifact already holds from --published" stamps with uploads first (D1) |
-| `app/people/__tests__/person-pages.test.tsx`      | changed       | "renders its page for a signed-in Account" calls `setup()` first (D2)                                                                              |
+| File                                              | New / changed | What                                                                                                                                                                                                         |
+| ------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `server/db/__tests__/database.test.ts`            | changed       | "refuses to open a database under the memory adapters" resets the modules and imports `database.mts` again                                                                                                   |
+| `scripts/__tests__/design-system-publish.test.ts` | changed       | "changed lists everything…" runs `checksums` first; "stamp reads icons the artifact already holds from --published" stamps with uploads first (D1); both stamp tests call one `stampWithUploads` helper (D3) |
+| `app/people/__tests__/person-pages.test.tsx`      | changed       | "renders its page for a signed-in Account" calls `setup()` first (D2)                                                                                                                                        |
 
 ## Order of work
 

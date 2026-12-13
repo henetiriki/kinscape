@@ -61,6 +61,7 @@ import { QueryProvider } from '@ks/app/QueryProvider';
 import {
   ReloadButton,
   ReloadLinksButton,
+  ReloadPlacesButton,
 } from '@ks/features/people/__tests__/readers';
 import { useWritePin } from '@ks/features/pins';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -880,6 +881,7 @@ describe('the Pin popup', () => {
   describe('the Place line', () => {
     // EXP-04
     const PLACE_ID = FIRST.placeId;
+    const OTHER_ID = '01900000-0000-7000-a000-0000000000c9';
     const ELIZABETH = [
       {
         id: PLACE_ID,
@@ -925,7 +927,7 @@ describe('the Pin popup', () => {
       await openOn('1790');
 
       await screen.findByText('Port Elizabeth');
-      expect(screen.getByText('1820–2021').textContent).toBe('1820–2021');
+      expect(screen.getByText('1820–2021').className).toBe('small');
     });
 
     it('follows the Map date', async () => {
@@ -939,6 +941,17 @@ describe('the Pin popup', () => {
     });
 
     it('shows no line for a Place with no name', async () => {
+      withPlaces([{ ...ELIZABETH[0], names: [] }]);
+      await openOn('1950');
+      await waitFor(() => {
+        expect(placesStub).toHaveBeenCalled();
+      });
+      expect(screen.queryByText('Port Elizabeth')).toBeNull();
+      expect(screen.queryByText('Gqeberha')).toBeNull();
+    });
+
+    it('shows no line for the name of another Place', async () => {
+      withPlaces([{ ...ELIZABETH[0], id: OTHER_ID }]);
       await openOn('1950');
       await waitFor(() => {
         expect(placesStub).toHaveBeenCalled();
@@ -972,6 +985,26 @@ describe('the Pin popup', () => {
       expect(screen.queryByText('Port Elizabeth')).toBeNull();
     });
 
+    it('drops the line when a reload fails after a load that worked', async () => {
+      withPlaces(ELIZABETH);
+      fetchStub.mockImplementation(answer);
+      mapDay.value = toDay('1950-01-01');
+      render(
+        <QueryProvider>
+          <MapWithPins {...props} />
+          <ReloadPlacesButton />
+        </QueryProvider>
+      );
+      await click(FIRST.id);
+      await screen.findByText('Port Elizabeth');
+      placesStub.mockImplementation(() =>
+        Promise.resolve(new Response(null, { status: 401 }))
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Reload places' }));
+      await screen.findByText('Your places did not load.');
+      expect(screen.queryByText('Port Elizabeth')).toBeNull();
+    });
+
     it('shows the same line in the inline form', async () => {
       withPlaces(ELIZABETH);
       await openOn('1790');
@@ -989,7 +1022,28 @@ describe('the Pin popup', () => {
       expect((await inline.findByText('Port Elizabeth')).textContent).toBe(
         'Port Elizabeth'
       );
-      expect(inline.getByText('1820–2021').textContent).toBe('1820–2021');
+      expect(inline.getByText('1820–2021').className).toBe('small');
+    });
+
+    it('shows no line in the inline form for a Place with no name', async () => {
+      withPlaces([{ ...ELIZABETH[0], names: [] }]);
+      await openOn('1950');
+      await waitFor(() => {
+        expect(placesStub).toHaveBeenCalled();
+      });
+
+      const { popup } = lastShell().pin;
+
+      render(
+        <div data-testid='inline'>{popup('inline', toDay('1950-01-01'))}</div>,
+        { wrapper: QueryProvider }
+      );
+
+      const inline = within(screen.getByTestId('inline'));
+
+      await inline.findByText('Farm Example, district Example');
+      expect(inline.queryByText('Port Elizabeth')).toBeNull();
+      expect(inline.queryByText('Gqeberha')).toBeNull();
     });
   });
 

@@ -14,11 +14,11 @@ const spanText = ({ from, to }: PlaceName): string => {
 
 /**
  * The Place line of a Pin popup on `day` (EXP-04): the name, and its span when no name is valid on
- * the day. It is `undefined` while the Places are not loaded and for a Place with no name.
+ * the day. It is `undefined` before the Places load and for a Place with no name.
  */
 export const pinPlaceOn = (
   places: readonly NamedPlace[] | undefined,
-  placeId: string,
+  placeId: NamedPlace['id'],
   day: Day
 ): { name: string; span?: string } | undefined => {
   const names = places?.find(({ id }) => id === placeId)?.names;

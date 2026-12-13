@@ -72,7 +72,7 @@ const OpenPinPopup = ({
   pin: MapPin;
   /** The point of the Pin on a desktop; none on a phone, where the popup sits in the date sheet. */
   place?: { x: number; y: number };
-  /** The named Places once they have loaded; none before, and none after a failed load (D7). */
+  /** The named Places once they load; none before, and none after a failed load (D7). */
   places?: NamedPlace[];
 }) => {
   const { data, isError, isFetching, refetch } = usePinDetails(pin.id);

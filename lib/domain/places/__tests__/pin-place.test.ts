@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
 import type { NamedPlace, PlaceName } from '@ks/lib/domain/places/types.ts';
 
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -8,12 +9,12 @@ import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 
 // EXP-04. Data is synthetic.
 
-const ID = '01900000-0000-7000-a000-0000000000c1';
-const OTHER = '01900000-0000-7000-a000-0000000000c2';
+const ID = '01900000-0000-7000-a000-0000000000c1' as PlaceId;
+const OTHER = '01900000-0000-7000-a000-0000000000c2' as PlaceId;
 const namesOf = (
   ...names: { from?: string; name: string; to?: string }[]
 ): PlaceName[] => placeNamesInputSchema.parse({ names, placeId: ID }).names;
-const placeOf = (id: string, names: PlaceName[]) =>
+const placeOf = (id: NamedPlace['id'], names: PlaceName[]) =>
   ({
     id,
     latitude: -33.9,

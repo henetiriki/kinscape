@@ -1626,7 +1626,7 @@ describe('the Pin popup', () => {
       ).toBe('no place');
       act(() => lastProps().onOpenPoint({ x: 400, y: 300 }));
       expect(screen.queryByTestId('popup-floating')).toBeNull();
-      expect(popup).toHaveBeenCalledWith('inline', expect.any(Number));
+      expect(popup).toHaveBeenCalledWith('inline', today);
     });
 
     it('gives the popup the new Map date when the date moves', () => {

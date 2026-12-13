@@ -7,6 +7,9 @@ export type Job = {
   steps?: Step[];
 };
 
+// The `run` job of claude-run.yml, as the tests read it from the YAML.
+export type RunJob = { steps: Step[]; 'timeout-minutes'?: number };
+
 // A step of a workflow job, as the tests read it from the YAML.
 export type Step = {
   'continue-on-error'?: boolean;
@@ -16,6 +19,7 @@ export type Step = {
   name?: string;
   run?: string;
   shell?: string;
+  'timeout-minutes'?: number;
   uses?: string;
   with?: Record<string, unknown>;
 };

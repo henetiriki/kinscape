@@ -2,9 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parse } from 'yaml';
 
-import type { Step } from '@ks/scripts/__tests__/types';
+import { runJob } from '@ks/scripts/__tests__/run-job';
 
 // The one file that the agent hooks let an agent write a PR or issue body to.
 // eslint-disable-next-line sonarjs/publicly-writable-directories -- the agent hooks allow this fixed path
@@ -158,20 +157,9 @@ describe('settings.json', () => {
     const { env } = JSON.parse(
       readFileSync(join(process.cwd(), '.github/agent/settings.json'), 'utf8')
     ) as { env: Record<string, string | undefined> };
-    const { jobs } = parse(
-      readFileSync(
-        join(process.cwd(), '.github/workflows/claude-run.yml'),
-        'utf8'
-      )
-    ) as {
-      jobs: Record<
-        string,
-        { steps?: ({ 'timeout-minutes'?: number } & Step)[] }
-      >;
-    };
-    const stepMinutes = Object.values(jobs)
-      .flatMap(job => job.steps ?? [])
-      .find(step => step.id === 'claude')?.['timeout-minutes'];
+    const stepMinutes = runJob().steps.find(
+      step => step.name === 'Run Claude Code'
+    )?.['timeout-minutes'];
     const limit = Number(env.BASH_MAX_TIMEOUT_MS);
 
     expect(env.BASH_DEFAULT_TIMEOUT_MS).toBe(env.BASH_MAX_TIMEOUT_MS);

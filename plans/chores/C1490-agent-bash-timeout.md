@@ -31,6 +31,9 @@ Answer: A, by approval of the recommended option.
 | ------------------------------------------ | ------------- | -------------------------------------------------------------------------- |
 | `.github/agent/settings.json`              | changed       | `BASH_DEFAULT_TIMEOUT_MS` and `BASH_MAX_TIMEOUT_MS` set to `1500000`       |
 | `scripts/__tests__/agent-settings.test.ts` | changed       | D1 option A: the two values are equal and less than the agent step timeout |
+| `scripts/__tests__/run-job.ts`             | new           | One parser of the `run` job of `claude-run.yml`, for the two tests         |
+| `scripts/__tests__/agent-stop.test.ts`     | changed       | Import the shared parser, not a copy                                       |
+| `scripts/__tests__/types.ts`               | changed       | `timeout-minutes` on `Step`                                                |
 
 `.github/agent/settings.json` is a hand-back path. The tech lead builds this Chore in a local session.
 
@@ -61,3 +64,4 @@ Answer: A, by approval of the recommended option.
 ## Deviations
 
 - The D1 test also checks that the limit is more than 10 minutes, so a revert to the old value fails it.
+- The test parser of the `run` job lives in `scripts/__tests__/run-job.ts`, shared with `agent-stop.test.ts`.

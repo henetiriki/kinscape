@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { parse } from 'yaml';
 
 import type { Step } from '@ks/scripts/__tests__/types';
 import type { Gh } from '@ks/scripts/types.ts';
 
+import { runJob } from '@ks/scripts/__tests__/run-job';
 import { run } from '@ks/scripts/agent-stop.mts';
 
 const REMOTE = 'a'.repeat(40);
@@ -235,15 +235,7 @@ describe('run', () => {
   });
 });
 
-type RunJob = { steps: (Step & Timed)[] } & Timed;
-type Timed = { 'timeout-minutes'?: number };
-
-const workflow = (): RunJob =>
-  (
-    parse(readFileSync('.github/workflows/claude-run.yml', 'utf8')) as {
-      jobs: { run: RunJob };
-    }
-  ).jobs.run;
+const workflow = runJob;
 
 describe('claude-run.yml, job run', () => {
   const step = (name: string) => {
@@ -251,7 +243,7 @@ describe('claude-run.yml, job run', () => {
 
     expect(found, `needs a step "${name}"`).toBeDefined();
 
-    return found as Step & Timed;
+    return found as Step;
   };
   const index = (name: string) =>
     workflow().steps.findIndex(each => each.name === name);

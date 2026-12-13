@@ -38,7 +38,7 @@
             <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Name</x-import>
             <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Dates</x-import>
             <span></span>
-            <span class="link" style="padding-left: var(--space-inset-l); text-transform: none; visibility: hidden">Relationships<sc-if value="{{showPins}}" hint-placeholder-val="{{ false }}"><span style="padding-left: var(--space-gap-m)">Pins</span></sc-if></span>
+            <span class="link" style="display: flex; padding-left: var(--space-inset-l); text-transform: none; visibility: hidden">Relationships<sc-if value="{{showPins}}" hint-placeholder-val="{{ false }}"><span style="padding-left: var(--space-gap-m)">Pins</span></sc-if></span>
           </div>
           <ul style="list-style: none; margin: 0; padding: 0">
             <sc-for list="{{rows}}" as="p" hint-placeholder-count="8">

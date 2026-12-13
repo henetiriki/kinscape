@@ -85,6 +85,8 @@ AssertionError: expected undefined to be 'npm test -- --coverage.enabled=false â
  â¯ scripts/__tests__/ci-shards.test.ts:149:23
 ```
 
+After the job exists (order of work, steps 2 and 3): `ci-shards.test.ts` and `workflows-diagram.test.ts` pass. The job command with seed `26121301` passes locally in 62 s: 358 files, 8617 tests, and the banner line `Running tests with seed "26121301"`.
+
 ## Risks
 
 - A seed can expose an older order dependence that #1464 did not find. The seed in the log lets a Bug name the order. D3 decides whether that blocks a merge.

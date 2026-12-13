@@ -258,9 +258,6 @@ jobs:
           path: .next/cache
           restore-keys: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
       # The design-shard jobs run the design check, so this run drops that project (playwright.config.ts).
-      # Playwright splits the tests by count, and the slow specs sort last. PWTEST_SHARD_WEIGHTS gives
-      # the last shard fewer tests. Playwright reads it but does not document it, and it throws unless
-      # the number of weights equals the shard total.
       - name: Run the end-to-end tests
         run: npm run e2e -- --project=chromium --project=fixture --shard=$((JOB_INDEX + 1))/$JOB_TOTAL
         env:
@@ -268,7 +265,6 @@ jobs:
           JOB_INDEX: ${{ strategy.job-index }}
           JOB_TOTAL: ${{ strategy.job-total }}
           KINSCAPE_MEMORY_SIGN_IN: '1'
-          PWTEST_SHARD_WEIGHTS: '3:3:3:2'
       # In CI a failed test leaves its trace and screenshot in test-results/ (scripts/playwright-failures.mts).
       # The artifact does not hold a saved session of the setup project.
       - name: Upload the failure traces and screenshots

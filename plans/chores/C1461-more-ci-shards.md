@@ -36,6 +36,12 @@ The issue gives one fallback for each job: the weights for e2e and a fourth shar
 
 **Answer: A** (@henetiriki)
 
+**D2 · Which e2e setting to keep under D1** · Decides: Tech lead
+
+The weights gave no clear gain over the count split. Keep 4 count shards and drop `PWTEST_SHARD_WEIGHTS`. The tech lead files a follow-up Chore for a split by test time.
+
+**Answer: drop the weights** (@henetiriki)
+
 ## Files that change
 
 | File                                   | New / changed | What                                                                                                                                                                                                                                                                                                 |
@@ -79,3 +85,7 @@ The issue gives one fallback for each job: the weights for e2e and a fourth shar
 - The required checks and `scripts/github/ruleset-main.json`.
 
 ## Deviations
+
+- Big: the slowest `e2e-shard` misses 3m30s. 4 count shards: 4m15s (run 49131698234). Weights `3:3:3:2`: 4m18s, 4m13s and 3m32s (run 49132387749, attempts 1 to 3). D1 and D2 keep 4 count shards.
+- The design fallback applies: 4 shards, canvas step on index 3 (e0a1776f). 3 shards took 3m20s. 4 shards took 2m44s, 2m52s and 2m56s.
+- D2 drops the weights and their check in `ci-shards.test.ts`.

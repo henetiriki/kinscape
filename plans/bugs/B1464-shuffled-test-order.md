@@ -63,3 +63,5 @@ The issue names two tests and says "Change only the inputs or the steps of these
 - `server/db/database.mts` and `scripts/design-system-publish.mts`: the code is correct; only the tests depend on order.
 
 ## Deviations
+
+- Big: with seed 2 the full suite fails `app/people/__tests__/person-pages.test.tsx` › "the layout" › "renders its page for a signed-in Account". `requireSession()` returns `undefined` there, so a mock that an earlier test sets is missing. The plan does not name this test, so the build leaves it. Seeds 20261213 and 1 pass. A new Bug or a tech-lead decision must cover it before the seed 2 check passes.

@@ -80,5 +80,4 @@ The Chore excludes `ArrowFunction` in every scope, and asks if a narrower exclus
 
 - The test imports `SERVER_ONLY` from `@ks/scripts/safety.mts`. Lint forbids `#ks/` in a `.ts` file.
 - A local session ran the two dry runs (steps 3 and 4) with `BROWSERSLIST="node 24"`. The sandbox denies the `package.json` lookup of `browserslist` in a worktree.
-- The `app/components/**` dry run passes: 2429 tests.
-- The `server/**` dry run fails one test in the sandbox of the local session. `scripts/__tests__/layers-config.test.ts` gets `EPERM` on `.claude/worktrees`. The tech lead ran the dry run outside the sandbox. It passes: 1316 tests.
+- The tech lead ran the `server/**` dry run (step 4) outside the sandbox: in the sandbox, `scripts/__tests__/layers-config.test.ts` gets `EPERM` on `.claude/worktrees`.

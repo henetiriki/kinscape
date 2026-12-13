@@ -350,6 +350,7 @@ describe('cli', () => {
   });
 
   it('changed lists everything with no published file, and only the index when it matches', () => {
+    cli(['checksums'], root, dir);
     const list = cli(['changed'], root, dir);
 
     expect(list.at(-1)).toBe(INDEX);
@@ -387,8 +388,11 @@ describe('cli', () => {
   });
 
   it('stamp reads icons the artifact already holds from --published', () => {
+    const uploads = join(dir, 'uploads.json');
     const published = join(dir, 'published.json');
 
+    writeFileSync(uploads, JSON.stringify(uploadsFor(icons)));
+    cli(['stamp', '--by', 'Test Person', '--uploads', uploads], root, dir);
     writeFileSync(published, readFileSync(join(dir, INDEX), 'utf8'));
 
     cli(['stamp', '--by', 'Again', '--published', published], root, dir);

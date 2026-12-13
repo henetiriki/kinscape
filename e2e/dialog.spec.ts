@@ -3,11 +3,13 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { layoutPx } from '@ks/design/tokens.generated.ts';
+import { settled } from '@ks/e2e/settled';
 
 // NFR-05, NFR-06, NFR-08: the Sources dialog on board 07's Dialog.
 
 const open = async (page: Page) => {
   await page.goto('/');
+  await settled(page);
   await page.getByRole('button', { name: 'Attributions' }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Sources and attributions' });

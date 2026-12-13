@@ -25,6 +25,7 @@ const surname = () => `Synth${crypto.randomUUID().slice(0, 8)}`;
 
 const createPerson = async (page: Page, family: string) => {
   await page.goto('/people/new');
+  await settled(page);
   await page.getByLabel('Given names').fill('Ana');
   await page.getByLabel('Surname').fill(family);
   await page.getByRole('button', { name: 'Save' }).click();
@@ -269,7 +270,6 @@ test('shows a Pin that is saved while the first Pins load is held', async ({
     await route.fulfill({ response });
   });
   await page.goto('/');
-  await page.waitForFunction(() => 'kinscapeMap' in window);
   await goTo(page, year);
   await page.mouse.click(at.x, at.y);
   await clickPopup(page)

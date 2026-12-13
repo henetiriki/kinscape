@@ -85,6 +85,7 @@ const creditsText = async (page: Page) => {
 // MAP-02
 test('the Polities row toggles and drops its credits', async ({ page }) => {
   await page.goto('/');
+  await settled(page);
 
   const row = page.getByRole('checkbox', { name: 'Polities' });
 
@@ -103,6 +104,7 @@ test('the credits line opens the sources and attributions dialog', async ({
   page,
 }) => {
   await page.goto('/');
+  await settled(page);
   await expect(await creditsText(page)).toContainText(
     'Made with Natural Earth'
   );

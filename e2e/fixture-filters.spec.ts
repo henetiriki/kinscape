@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { TestWindow } from '@ks/e2e/types';
 
 import { goTo, shownHalos } from '@ks/e2e/map-points';
+import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
@@ -275,6 +276,7 @@ test.describe('the Filters tab', () => {
     await chip(page, 'Birth').click();
     await expect(chip(page, 'Birth')).toHaveAttribute('aria-pressed', 'false');
     await page.reload();
+    await settled(page);
     await openFilters(page);
     await expect(chip(page, 'Birth')).toHaveAttribute('aria-pressed', 'true');
   });

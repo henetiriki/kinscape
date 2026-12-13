@@ -180,6 +180,7 @@ test.describe('the family Tree', () => {
     expect(failed).toHaveLength(1);
 
     await page.goto(`/people/${MARIA.id}`);
+    await settled(page);
     await page.getByLabel('Notes').fill('A note that must not be saved.');
     await states['person-saved-nothing'](page);
     await expect(

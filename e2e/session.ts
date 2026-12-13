@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect } from '@playwright/test';
 
+import { settled } from '@ks/e2e/settled';
+
 // Signs in through the form, waits for the map, and saves the session at `path`.
 export const signIn = async (
   page: Page,
@@ -9,6 +11,7 @@ export const signIn = async (
   path: string
 ) => {
   await page.goto('/sign-in');
+  await settled(page);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();

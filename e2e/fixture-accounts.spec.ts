@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { settled } from '@ks/e2e/settled';
 import { FIXTURES, MARIA } from '@ks/server/auth/fixtures.mts';
 
 const [researcher, family, alone] = FIXTURES;
@@ -14,6 +15,7 @@ const signInAs = async (
   { email, password }: { email: string; password: string }
 ) => {
   await page.goto('/sign-in');
+  await settled(page);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -32,6 +34,7 @@ test('the researcher fixture Account signs in and sees no People', async ({
   page,
 }) => {
   await page.goto('/sign-in');
+  await settled(page);
   await page.getByLabel('Email').fill(researcher.email);
   await page.getByLabel('Password', { exact: true }).fill(researcher.password);
   await page.getByRole('button', { name: 'Sign in' }).click();

@@ -265,6 +265,7 @@ test.describe('on a desktop, 1440 × 900', () => {
 
   test('the open account menu paints above the zoom card', async ({ page }) => {
     await page.goto('/');
+    await settled(page);
     await page.getByRole('button', { name: 'Account menu' }).click();
 
     const menu = page.getByRole('menu', { name: 'Account' });

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import ConflictPage, {
@@ -91,9 +91,15 @@ it('keeps Save disabled while the save never answers', async () => {
   await show(Page);
   press('Save');
 
+  const busy = await screen.findByRole('button', {
+    hidden: true,
+    name: 'Saving…',
+  });
+
+  expect(busy).toHaveProperty('disabled', true);
   expect(
-    await screen.findByRole('button', { hidden: true, name: 'Saving…' })
-  ).toHaveProperty('disabled', true);
+    within(busy).getByRole('img', { hidden: true }).getAttribute('data-icon')
+  ).toBe('spinner');
 });
 
 it('shows the failed save, with the rows kept, when the stand-in save fails', async () => {

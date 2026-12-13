@@ -163,6 +163,12 @@ it('rejects fetchPins on a response that is not OK', async () => {
   await expect(fetchPins()).rejects.toThrow('401');
 });
 
+it('names the Pins request in the error of fetchPins', async () => {
+  fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
+
+  await expect(fetchPins()).rejects.toThrow('Pins request failed: 401');
+});
+
 it('gives the Pins that fetchPins reads', async () => {
   fetchStub.mockResolvedValue(Response.json([PIN]));
 

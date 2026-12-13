@@ -2,7 +2,7 @@
 
 - **Spec:** #1459
 - **Requirement IDs:** EXP-09 (new: this Spec adds its anchor), [EXP-04](../docs/requirements.md#exp-04), [BND-08](../docs/requirements.md#bnd-08)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

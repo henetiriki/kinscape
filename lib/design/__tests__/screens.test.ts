@@ -122,7 +122,6 @@ const NO_ENTRY = [
   'map-sources-phone',
   'map-style',
   'map-style-phone',
-  'place-name-row-draft',
   'relationship-messages',
   'sign-in-desktop-proposed',
   'sign-in-phone-error-proposed',

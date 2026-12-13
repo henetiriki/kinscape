@@ -347,6 +347,22 @@
       "mode": "blocking"
     },
     {
+      "name": "place-names-leave",
+      "route": "/screens/place-names/leave",
+      "state": "place-names-leave",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "place-names-conflict",
+      "route": "/screens/place-names/conflict",
+      "state": "place-names-conflict",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
       "name": "pin-saved-toast",
       "route": "/screens/pin-click-chain/saved-toast",
       "width": 1440,

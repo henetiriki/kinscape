@@ -140,6 +140,30 @@ jobs:
         env:
           SHARDS: ${{ needs.test-shard.result }}
 
+  # Runs the whole suite once in a shuffled order, so a test that depends on the order of the others
+  # fails here. The seed is the run id, so a rerun keeps the order. Vitest prints the seed in its banner:
+  # `Running tests with seed "<seed>"`. To repeat a failure, run
+  # `npm test -- --coverage.enabled=false --sequence.shuffle.files --sequence.shuffle.tests --sequence.seed=<seed>`.
+  # It is not a required check. It runs without Postgres, so a local run gives the same order.
+  test-shuffle:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: npm
+          node-version-file: .nvmrc
+      - name: Install the dependencies
+        run: npm ci
+      - name: Run the tests in a shuffled order
+        run: npm test -- --coverage.enabled=false --sequence.shuffle.files --sequence.shuffle.tests --sequence.seed=$SEED
+        env:
+          NO_COLOR: '1'
+          SEED: ${{ github.run_id }}
+
   # Sends the test job's coverage report to Codecov, which trusts the job's own OIDC token: no
   # stored secret. Its own job, so the permission to mint that token is held where no project
   # script runs. Runs even if a test failed, so Codecov still reports.

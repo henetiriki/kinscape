@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from 'react';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Icon } from '@ks/app/components/foundation/Icon';
 
@@ -14,9 +14,16 @@ type ModalArgs = {
   open: boolean;
 } & Omit<ComponentProps<'dialog'>, 'onClick' | 'onClose'>;
 
-/** A modal on a native `<dialog>`: the browser handles Esc, the inert page and focus return. */
+/**
+ * A modal on a native `<dialog>`: the browser handles Esc, the inert page and focus return. If the
+ * browser closes the dialog and the page still says `open`, the dialog opens again. Chrome lets a
+ * page cancel an Esc only after a key press or a click, so a page that keeps its rows has no other way
+ * to keep the dialog.
+ */
 export const Modal = ({ children, onClose, open, ...rest }: ModalArgs) => {
   const dialog = useRef<HTMLDialogElement>(null);
+  // Each close of the browser runs the effect again, after `onClose` had its turn to set `open`.
+  const [closes, setCloses] = useState(0);
 
   useEffect(() => {
     const element = dialog.current!;
@@ -26,7 +33,7 @@ export const Modal = ({ children, onClose, open, ...rest }: ModalArgs) => {
     } else if (!open && element.open) {
       element.close();
     }
-  }, [open]);
+  }, [open, closes]);
 
   return (
     // The dialog is filled by its content, so a click on the dialog itself is a click on the scrim.
@@ -37,7 +44,10 @@ export const Modal = ({ children, onClose, open, ...rest }: ModalArgs) => {
           onClose();
         }
       }}
-      onClose={onClose}
+      onClose={() => {
+        setCloses(count => count + 1);
+        onClose();
+      }}
       ref={dialog}
       {...rest}>
       {children}

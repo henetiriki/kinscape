@@ -152,7 +152,7 @@ The map date drives everything: only pins true on that date are shown, and uncer
 | <a id="exp-02"></a>EXP-02 | Fuzzy pins render faded or with a halo that grows with their uncertainty                                                                                                                                                                  | Must     |
 | <a id="exp-03"></a>EXP-03 | Filter pins by person, surname, event type, or branch (ancestors or descendants of a chosen person)                                                                                                                                       | Must     |
 | <a id="exp-04"></a>EXP-04 | Search people and places. The user can give a Place a Place name. Place search lists only the Places that have a Place name. Picking a person moves the map to their first pin and sets the map date to it                                | Must     |
-| <a id="exp-05"></a>EXP-05 | Person panel: their pins in date order, each with the jurisdiction chain on that date                                                                                                                                                     | Should   |
+| <a id="exp-05"></a>EXP-05 | Person panel: their pins in date order, by the first day of each span and then the last, each with the jurisdiction chain over its span ([PIN-05](#pin-05))                                                                               | Should   |
 | <a id="exp-06"></a>EXP-06 | Life trail: draw a person's pins as a dated path                                                                                                                                                                                          | Should   |
 | <a id="exp-07"></a>EXP-07 | Migration view: trails for all descendants of a chosen person, coloured by generation. Each trail also shows its generation number, so colour is not the only signal ([NFR-06](#nfr-06))                                                  | Should   |
 | <a id="exp-08"></a>EXP-08 | Cluster dense pins (e.g. Cape Town) and expand on zoom                                                                                                                                                                                    | Could    |
@@ -165,6 +165,8 @@ The map date drives everything: only pins true on that date are shown, and uncer
 - With a life trail on, scrubbing the date control highlights the trail segment for the current map date.
 
 - Given a Pin dated "ABT 1850", it shows with an uncertainty halo from 1848 to 1852.
+
+- Given a residence Pin whose span crosses a border change, then the Person panel shows each polity of the span with its days.
 
 - (M6) Given a Place of the Tree named "Rietfontein" with a residence Pin from 1840 to 1855. Then at Map date 1850 the map labels the Place "Rietfontein". At 1860 it shows no label for it.
 

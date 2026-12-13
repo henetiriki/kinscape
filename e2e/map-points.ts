@@ -184,7 +184,7 @@ export const johannesburg = (page: Page) =>
     return { x: left + x, y: top + y };
   }, JOHANNESBURG);
 
-/** The empty map point nearest the Johannesburg city point, out to 60 px (#1496 D3). */
+/** The empty map point nearest the Johannesburg city point, out to 60 px. At zoom 10 that is about 4 km, so the rows still match the city's Polity. */
 export const nearJohannesburg = async (page: Page) =>
   emptyPoint(page, await johannesburg(page), 0, 60);
 
@@ -216,37 +216,36 @@ export const emptyPoint = async (
           ],
           { layers: ['pins'] }
         ).length === 0;
-      const candidates: { x: number; y: number }[] = [];
+      const gap = (point: { x: number; y: number }) =>
+        Math.hypot(point.x - wanted.x, point.y - wanted.y);
+      const gridPoints = () => {
+        const points: { x: number; y: number }[] = [];
 
-      if (limit === undefined) {
         for (let y = 100; y < window.innerHeight - 100; y += 20) {
           for (let x = 20; x < window.innerWidth - 20; x += 20) {
-            candidates.push({ x, y });
-          }
-        }
-      } else {
-        for (let dy = -limit; dy <= limit; dy += 4) {
-          for (let dx = -limit; dx <= limit; dx += 4) {
-            candidates.push({ x: wanted.x + dx, y: wanted.y + dy });
+            points.push({ x, y });
           }
         }
 
-        candidates.sort(
-          (a, b) =>
-            Math.hypot(a.x - wanted.x, a.y - wanted.y) -
-            Math.hypot(b.x - wanted.x, b.y - wanted.y)
-        );
-      }
+        return points;
+      };
+      const nearPoints = (radius: number) => {
+        const points: { x: number; y: number }[] = [];
 
-      const found = candidates.find(({ x, y }) => {
-        const gap = Math.hypot(x - wanted.x, y - wanted.y);
+        for (let dy = -radius; dy <= radius; dy += 4) {
+          for (let dx = -radius; dx <= radius; dx += 4) {
+            points.push({ x: wanted.x + dx, y: wanted.y + dy });
+          }
+        }
 
-        return (
-          gap >= distance &&
-          (limit === undefined || gap <= limit) &&
-          isEmpty(x, y)
-        );
-      });
+        return points
+          .filter(point => gap(point) <= radius)
+          .sort((a, b) => gap(a) - gap(b));
+      };
+      const candidates = limit === undefined ? gridPoints() : nearPoints(limit);
+      const found = candidates.find(
+        point => gap(point) >= distance && isEmpty(point.x, point.y)
+      );
 
       if (found === undefined) {
         throw new Error('No empty point on the map');

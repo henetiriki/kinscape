@@ -92,3 +92,5 @@ The tests in `e2e/map-click.spec.ts` and `e2e/date-dock.spec.ts` change only the
 - The `emptyPoint` callers that do not use `within`.
 
 ## Deviations
+
+- Small: an extra helper, `nearJohannesburg` in `e2e/map-points.ts`, holds the `emptyPoint(page, city, 0, 60)` call that three callers share.

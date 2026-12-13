@@ -35,6 +35,7 @@ import {
   shownDays,
   shownPins,
 } from '@ks/lib/domain/pins/shown.mts';
+import { pinPlaceOn } from '@ks/lib/domain/places/pin-place.mts';
 
 /** The years of the Event window, from the props of its field. */
 type EventWindow = NonNullable<
@@ -53,12 +54,16 @@ const popupStateOf = (loaded: boolean, failed: boolean) => {
  * from the Pin of the map.
  */
 const OpenPinPopup = ({
+  day,
   onAddHere,
   onClose,
   onEdit,
   pin,
   place,
+  places,
 }: {
+  /** The Map date, which picks the name of the Place line. */
+  day: Day;
   /** Opens the panel at the Place of the Pin, with the precision from its details. */
   onAddHere?: (place: FixedPlace) => void;
   onClose: () => void;
@@ -67,6 +72,8 @@ const OpenPinPopup = ({
   pin: MapPin;
   /** The point of the Pin on a desktop; none on a phone, where the popup sits in the date sheet. */
   place?: { x: number; y: number };
+  /** The named Places once they have loaded; none before, and none after a failed load (D7). */
+  places?: NamedPlace[];
 }) => {
   const { data, isError, isFetching, refetch } = usePinDetails(pin.id);
   const popupState = popupStateOf(Boolean(data), isError && !isFetching);
@@ -95,6 +102,7 @@ const OpenPinPopup = ({
         }
       : undefined,
     onRetry: () => void refetch(),
+    place: pinPlaceOn(places, pin.placeId, day),
     reading: readFuzzyDate(pin),
     recorded: formatFuzzyDate(pin),
     state: popupState,
@@ -112,17 +120,20 @@ const pinProp = (
   open: MapPin,
   years: number,
   close: () => void,
-  { addHere, edit }: Pick<ReturnType<typeof useAddPin>, 'addHere' | 'edit'>
+  { addHere, edit }: Pick<ReturnType<typeof useAddPin>, 'addHere' | 'edit'>,
+  places: NamedPlace[] | undefined
 ): NonNullable<ComponentProps<typeof MapShell>['pin']> => ({
   open: { id: open.id, position: [open.longitude, open.latitude] },
-  popup: (form, place) => (
+  popup: (form, day, place) => (
     <OpenPinPopup
+      day={day}
       key={open.id}
       onAddHere={addHere}
       onClose={close}
       onEdit={edit}
       pin={open}
       place={form === 'floating' ? place : undefined}
+      places={places}
     />
   ),
   shown: shownDays(open, years),
@@ -407,7 +418,16 @@ export const MapWithPins = (props: MapWithPinsProps) => {
       onEmptyClick={add.onEmptyClick}
       onOpenPin={openPin}
       panel={add.panel}
-      pin={open && pinProp(open, years, close, add)}
+      pin={
+        open &&
+        pinProp(
+          open,
+          years,
+          close,
+          add,
+          placesLoad.ready ? placesLoad.places : undefined
+        )
+      }
       search={personSearch.search}
       toast={
         saved ??

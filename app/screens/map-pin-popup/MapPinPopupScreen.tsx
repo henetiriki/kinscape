@@ -1,8 +1,10 @@
 'use client';
 
+import type { ComponentProps } from 'react';
+
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
-import { FARM, MapFrame } from '@ks/app/screens/map-frame';
+import { FARM, MapFrame, noop } from '@ks/app/screens/map-frame';
 import {
   CHAIN_DATE,
   CHAIN_DAYS,
@@ -12,6 +14,13 @@ import {
   PIN_POPUP,
   RANGE_DATE,
 } from '@ks/lib/design/samples.mts';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+
+/** The Pin of the Place line looks: a birth at Port Elizabeth, whose date and reading each look sets. */
+const PIN_PORT_ELIZABETH = {
+  ...PIN_BLOEMFONTEIN,
+  address: 'Example Street, Port Elizabeth',
+};
 
 /** The Map date, the Pin, the rows and the state of each look. Synthetic. */
 const LOOKS = {
@@ -28,11 +37,34 @@ const LOOKS = {
     rows: 'loading',
     state: 'loading',
   },
-  // The sample of the Place line lives here: only this screen reads it (D6).
+  // The samples of the Place line live here: only this screen reads them (D6).
   place: {
     day: CHAIN_DATE,
-    pin: { ...PIN_BLOEMFONTEIN, address: 'Example Street, Port Elizabeth' },
+    pin: PIN_PORT_ELIZABETH,
     place: { name: 'Port Elizabeth' },
+    rows: [{ name: 'Cape of Good Hope' }],
+    state: 'loaded',
+  },
+  // No name is valid in 1790, so the line shows the nearest name with its span.
+  'place-1790': {
+    day: toDay('1790-01-01'),
+    pin: { ...PIN_PORT_ELIZABETH, reading: 'In 1790', recorded: '1790' },
+    place: { name: 'Port Elizabeth', span: '1820–2021' },
+    rows: [],
+    state: 'loaded',
+  },
+  'place-2022': {
+    day: toDay('2022-01-01'),
+    pin: { ...PIN_PORT_ELIZABETH, reading: 'In 2022', recorded: '2022' },
+    place: { name: 'Gqeberha' },
+    rows: [{ name: 'Eastern Cape' }],
+    state: 'loaded',
+  },
+  // A Place with no name: a desktop reads "Name this place", and a phone has no line.
+  'place-unnamed': {
+    day: CHAIN_DATE,
+    pin: PIN_PORT_ELIZABETH,
+    place: {},
     rows: [{ name: 'Cape of Good Hope' }],
     state: 'loaded',
   },
@@ -44,25 +76,46 @@ const LOOKS = {
   },
 } as const;
 
+type Look = keyof typeof LOOKS;
+
 /**
- * The map screen's frame with the Pin popup open at Example Farm, and no map: the boards
- * `pin-popup-chain`, `pin-popup-chain-range`, `pin-popup-chain-loading`, `pin-popup-chain-phone`
- * and `map-pin-popup-failed`. Synthetic data throughout.
+ * The props of the popup of a look, with no Place line `onOpen`. A desktop adds `noop` to it,
+ * because only a desktop opens the dialog.
  */
-export const MapPinPopupScreen = ({ look }: { look: keyof typeof LOOKS }) => {
+export const popupOf = (
+  look: Look
+): Omit<ComponentProps<typeof PinPopup>, 'form'> => {
   const sample = LOOKS[look];
-  const { day, pin, rows, state } = sample;
-  const popup = {
+  const { pin, rows, state } = sample;
+
+  return {
     ...pin,
     chain: rows && <ChainRows rows={rows} />,
     place: 'place' in sample ? sample.place : undefined,
     state,
   };
+};
+
+/**
+ * The map screen's frame with the Pin popup open at Example Farm, and no map: the boards
+ * `pin-popup-chain`, `pin-popup-chain-range`, `pin-popup-chain-loading`, `pin-popup-chain-phone`,
+ * `map-pin-popup-failed` and the Place line boards. Synthetic data throughout.
+ */
+export const MapPinPopupScreen = ({ look }: { look: Look }) => {
+  const popup = popupOf(look);
 
   return (
-    <MapFrame day={day} details={<PinPopup {...popup} form='inline' />}>
+    <MapFrame
+      day={LOOKS[look].day}
+      details={<PinPopup {...popup} form='inline' />}>
       {phone =>
-        phone ? undefined : <PlacedPinPopup {...popup} {...FARM.desktop} />
+        phone ? undefined : (
+          <PlacedPinPopup
+            {...popup}
+            {...FARM.desktop}
+            place={popup.place && { ...popup.place, onOpen: noop }}
+          />
+        )
       }
     </MapFrame>
   );

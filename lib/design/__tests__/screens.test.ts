@@ -58,6 +58,11 @@ const SCREEN_ONLY: { blocker: string; folder: string }[] = [
     folder: 'people-loading',
   },
   {
+    blocker:
+      'The boards draw the dialog over the map on 1950-01-01 with this Pin, which `/` does not.',
+    folder: 'place-names',
+  },
+  {
     blocker: 'A conflict needs a save from a second tab.',
     folder: 'person-conflict',
   },
@@ -117,15 +122,7 @@ const NO_ENTRY = [
   'map-sources-phone',
   'map-style',
   'map-style-phone',
-  'pin-popup-place',
-  'pin-popup-place-1790',
-  'pin-popup-place-2022',
-  'pin-popup-place-unnamed',
   'place-name-row-draft',
-  'place-names',
-  'place-names-empty',
-  'place-names-errors',
-  'place-names-save-failed',
   'relationship-messages',
   'sign-in-desktop-proposed',
   'sign-in-phone-error-proposed',

@@ -177,6 +177,10 @@ export const DESKTOP_ONLY = new Set([
   'pin-form-place-unnamed',
   'pin-form-save-failed',
   'pin-form-saving',
+  'place-names-conflict',
+  'place-names-errors',
+  'place-names-leave',
+  'place-names-save-failed',
   'relationship-cycle',
   'relationship-details-parent',
   'relationship-details-spouse',
@@ -391,6 +395,40 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
       .getByRole('button', { name: 'Save' })
       .and(page.locator(':disabled'))
       .waitFor();
+  },
+  // The stand-in save answers "conflict", so Save shows the alert. The boards show no focus ring.
+  'place-names-conflict': async page => {
+    await settled(page.getByRole('dialog', { name: 'Place names' }));
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page
+      .getByRole('alert')
+      .filter({ hasText: 'changed while you were editing' })
+      .waitFor();
+    await page.getByRole('button', { name: 'Save' }).blur();
+  },
+  // The board has an empty name beside a To before its From: Save marks both.
+  'place-names-errors': async page => {
+    await settled(page.getByRole('dialog', { name: 'Place names' }));
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByText('Enter a name.').waitFor();
+    await page.getByRole('button', { name: 'Save' }).blur();
+  },
+  // A new row is a change, so Cancel asks "Leave without saving?".
+  'place-names-leave': async page => {
+    await settled(page.getByRole('dialog', { name: 'Place names' }));
+    await page.getByRole('button', { name: 'Add a name' }).click();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('dialog', { name: 'Leave without saving?' }).waitFor();
+  },
+  // The stand-in save fails, as a network failure does, so Save shows the alert with the rows kept.
+  'place-names-save-failed': async page => {
+    await settled(page.getByRole('dialog', { name: 'Place names' }));
+    await page.getByRole('button', { name: 'Save' }).click();
+    await page
+      .getByRole('alert')
+      .filter({ hasText: "Couldn't save the names" })
+      .waitFor();
+    await page.getByRole('button', { name: 'Save' }).blur();
   },
   // A child of Maria as her parent makes a cycle, so Save shows the alert.
   'relationship-cycle': async page => {

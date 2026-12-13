@@ -8,9 +8,18 @@ import LoadingPage, {
   metadata as loading,
 } from '@ks/app/screens/map-pin-popup/loading/page';
 import Page, { metadata } from '@ks/app/screens/map-pin-popup/page';
+import Place1790Page, {
+  metadata as place1790,
+} from '@ks/app/screens/map-pin-popup/place/1790/page';
+import Place2022Page, {
+  metadata as place2022,
+} from '@ks/app/screens/map-pin-popup/place/2022/page';
 import PlacePage, {
   metadata as place,
 } from '@ks/app/screens/map-pin-popup/place/page';
+import PlaceUnnamedPage, {
+  metadata as placeUnnamed,
+} from '@ks/app/screens/map-pin-popup/place/unnamed/page';
 import RangePage, {
   metadata as range,
 } from '@ks/app/screens/map-pin-popup/range/page';
@@ -140,6 +149,61 @@ it('puts the details and the rows in the date sheet on a phone, with the Layers 
 });
 
 // EXP-04
+it('shows the name as a link on a desktop, with the span when no name is valid', async () => {
+  await show(Place1790Page as typeof Page);
+
+  const popup = screen.getByRole('dialog', { name: 'Pin details' });
+
+  expect(within(popup).getByText('Port Elizabeth').tagName).toBe('BUTTON');
+  expect(within(popup).getByText('1820–2021').className).toBe('small');
+  within(popup).getByText('No boundary known on this date');
+  expect(dateShown()).toBe('1790');
+});
+
+// EXP-04
+it('shows the name on the Map date, with the Polity of the Place, in 2022', async () => {
+  await show(Place2022Page as typeof Page);
+
+  const popup = screen.getByRole('dialog', { name: 'Pin details' });
+
+  expect(within(popup).getByText('Gqeberha').tagName).toBe('BUTTON');
+  within(popup).getByText('Eastern Cape');
+  expect(dateShown()).toBe('2022');
+});
+
+// EXP-04
+it('shows "Name this place" as a link on a desktop for a Place with no name', async () => {
+  await show(PlaceUnnamedPage as typeof Page);
+
+  expect(
+    within(screen.getByRole('dialog', { name: 'Pin details' })).getByText(
+      'Name this place'
+    ).tagName
+  ).toBe('BUTTON');
+  fireEvent.click(screen.getByRole('button', { name: 'Name this place' }));
+});
+
+// EXP-04
+it('shows no line for a Place with no name in the date sheet on a phone', async () => {
+  window.matchMedia = (() => ({
+    addEventListener: () => {},
+    matches: true,
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia;
+  await show(PlaceUnnamedPage as typeof Page);
+
+  const details = within(
+    within(screen.getByRole('region', { name: 'Map date' })).getByRole(
+      'group',
+      { name: 'Pin details' }
+    )
+  );
+
+  expect(details.queryByText('Name this place')).toBeNull();
+  details.getByText('Example Street, Port Elizabeth');
+});
+
+// EXP-04
 it('shows the Place line between the date and the address, as plain text, in the date sheet on a phone', async () => {
   window.matchMedia = (() => ({
     addEventListener: () => {},
@@ -169,11 +233,17 @@ it('titles each page', () => {
     loading.title,
     failed.title,
     place.title,
+    place1790.title,
+    place2022.title,
+    placeUnnamed.title,
   ]).toEqual([
     'Pin popup',
     'Pin popup, range',
     'Pin popup, loading',
     'Pin popup, failed',
     'Pin popup, Place line',
+    'Pin popup, Place line, 1790',
+    'Pin popup, Place line, 2022',
+    'Pin popup, Place line, no name',
   ]);
 });

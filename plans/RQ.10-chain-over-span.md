@@ -8,7 +8,7 @@
 
 The change is docs-only. It edits one file, `docs/requirements.md`, in the section _Exploring the family over time_.
 
-1. Replace the requirement cell of the EXP-05 row with the D1 text of #1488, word for word. The ID cell and the priority (Should) keep their text.
+1. Replace the requirement cell of the EXP-05 row with the text of Behaviour step 1 of #1488 (D1 and the empty-span rule), word for word. The ID cell and the priority (Should) keep their text.
 2. Add the D2 check after the "ABT 1850" check and before the first "(M6)" check. It has no milestone tag. Put one blank line before it, as the other checks of the file have.
 3. Run `npm run format`. Prettier keeps the column width if the new EXP-05 text fits it. Keep the output of Prettier in each case.
 
@@ -58,4 +58,4 @@ These readers of `docs/requirements.md` need no change:
 
 ## Deviations
 
-- Big: the review found no sort rule for a Pin with an empty span (PIN-08 reaches it). The tech lead chose to add "(by its date, if the span is empty)" to the EXP-05 cell. The cell now differs from the D1 text of #1488. The "step 1 text" check and #1478 D2 need a PO look.
+- Big: the review found no sort rule for a Pin with an empty span (PIN-08 reaches it). The tech lead chose to add "(by its date, if the span is empty)" to the EXP-05 cell. The review fix rewords Behaviour step 1 and D1 option A of #1488 to the same text, with a cite. #1478 D2 needs a PO look.

@@ -36,7 +36,7 @@ These readers of `docs/requirements.md` need no change:
 
 ## Risks
 
-- The EXP-09 text can differ from the Spec by one word. Copy the text from the Spec body, and compare the diff with Behaviour step 1.
+- The EXP-09 text can differ from the Spec by one word. Copy the text from the Spec body. Compare the diff with Behaviour step 1.
 - A Prettier realignment hides a changed cell of another row. Check that the diff of each other row changes only spaces (`git diff --word-diff`).
 
 ## Proof

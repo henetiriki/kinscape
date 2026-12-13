@@ -166,11 +166,11 @@ The map date drives everything: only pins true on that date are shown, and uncer
 
 - Given a Pin dated "ABT 1850", it shows with an uncertainty halo from 1848 to 1852.
 
-- (M6) Given a Place of the Tree named "Rietfontein" with a residence Pin from 1840 to 1855, then the map labels the Place "Rietfontein" at map date 1850 and shows no label for it at 1860.
+- (M6) Given a Place of the Tree named "Rietfontein" with a residence Pin from 1840 to 1855. Then at Map date 1850 the map labels the Place "Rietfontein". At 1860 it shows no label for it.
 
-- (M6) Given a Place of the Tree named "Port Elizabeth" to 2021 and "Gqeberha" from 2021, with a residence Pin from 2019 to 2023, then its label reads Port Elizabeth at map date 2020 and Gqeberha at 2022.
+- (M6) Given a Place of the Tree named "Port Elizabeth" to 2021 and "Gqeberha" from 2021, with a residence Pin from 2019 to 2023. Then its label reads Port Elizabeth at Map date 2020. It reads Gqeberha at 2022.
 
-- (M6) Given a Place of the Tree named "Rietfontein" from 1850, with two residence Pins from 1840 to 1860, then the map shows one "Rietfontein" label at map date 1855 and no label for the Place at 1845.
+- (M6) Given a Place of the Tree named "Rietfontein" from 1850, with two residence Pins from 1840 to 1860. Then the map shows one "Rietfontein" label at Map date 1855. It shows no label for the Place at 1845.
 
 ## Data model
 

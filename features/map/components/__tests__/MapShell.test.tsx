@@ -1360,11 +1360,13 @@ describe('the pre-boundary notice', () => {
 describe('the Pin popup', () => {
   const today = dayOf(new Date());
   const open = { id: 'p1', position: [18.4, -33.9] as [number, number] };
-  const popup = vi.fn((form: string, place?: { x: number; y: number }) => (
-    <div data-testid={`popup-${form}`}>
-      {place ? `${place.x},${place.y}` : 'no place'}
-    </div>
-  ));
+  const popup = vi.fn(
+    (form: string, _day: number, place?: { x: number; y: number }) => (
+      <div data-testid={`popup-${form}`}>
+        {place ? `${place.x},${place.y}` : 'no place'}
+      </div>
+    )
+  );
   const renderPin = (
     props: Partial<Parameters<typeof MapShell>[0]> = {},
     shown = { validFrom: asDay(today - 100), validTo: null }
@@ -1624,7 +1626,15 @@ describe('the Pin popup', () => {
       ).toBe('no place');
       act(() => lastProps().onOpenPoint({ x: 400, y: 300 }));
       expect(screen.queryByTestId('popup-floating')).toBeNull();
-      expect(popup).toHaveBeenCalledWith('inline');
+      expect(popup).toHaveBeenCalledWith('inline', expect.any(Number));
+    });
+
+    it('gives the popup the new Map date when the date moves', () => {
+      renderPin({}, { validFrom: asDay(0), validTo: null });
+      const [, first] = popup.mock.lastCall!;
+
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+      expect(popup.mock.lastCall![1]).toBeLessThan(first);
     });
 
     it('expands the sheet when a Pin opens, and keeps it expanded after a close', () => {

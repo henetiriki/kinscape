@@ -87,6 +87,12 @@ AssertionError: expected undefined to be 'npm test -- --coverage.enabled=false â
 
 After the job exists (order of work, steps 2 and 3): `ci-shards.test.ts` and `workflows-diagram.test.ts` pass. The job command with seed `26121301` passes locally in 62 s: 358 files, 8617 tests, and the banner line `Running tests with seed "26121301"`.
 
+PR run (step 5): [`test-shuffle`](https://github.com/henetiriki/kinscape/actions/runs/49156808882/job/151216270745) passed in 2 min 38 s. Its log has `Running tests with seed "49156808882"`: 358 files, 8618 tests, 139 s.
+
+Scratch run (step 6): PR #1495 added `scripts/__tests__/scratch-order.test.ts`. [`test-shuffle`](https://github.com/henetiriki/kinscape/actions/runs/49158088451/job/151220243006) failed with seed `49158088451`: 4 of 5 scratch tests failed, and the other jobs passed. I closed the PR and deleted the branch.
+
+Step 7 stays open until the merge.
+
 ## Risks
 
 - A seed can expose an older order dependence that #1464 did not find. The seed in the log lets a Bug name the order. D3 decides whether that blocks a merge.

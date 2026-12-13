@@ -666,26 +666,33 @@ type Base = {
     state?: ControlState;
     variant?: 'primary' | 'secondary';
 };
+type Busy = {
+    /** The busy text. While set, the Button shows a spinner and it, and is disabled. */
+    busy?: string;
+};
 type Content = {
     children: ReactNode;
     label?: string;
-} | {
+} | ({
     children?: never;
     icon: IconName;
     label: string;
-};
+} & NotBusy);
 type ElementProps = ({
     disabled?: never;
     href: string;
-} & Base & Omit<ComponentProps<'a'>, 'href' | Omitted>) | ({
+} & Base & NotBusy & Omit<ComponentProps<'a'>, 'href' | Omitted>) | ({
     href?: never;
-} & Base & Omit<ComponentProps<'button'>, Omitted>);
+} & Base & Busy & Omit<ComponentProps<'button'>, Omitted>);
+type NotBusy = {
+    busy?: never;
+};
 type Omitted = 'aria-label' | 'children' | 'className';
 /**
  * An action: primary for the one main action in a view, secondary for the rest.
  * With an `href` it draws the `LinkContext` link with the same look and states.
  */
-export declare const Button: ({ children, full, icon, label, round, size, state, variant, ...rest }: Content & ElementProps) => import("react").JSX.Element;
+export declare const Button: ({ busy, children, full, icon, label, round, size, state, variant, ...rest }: Content & ElementProps) => import("react").JSX.Element;
 export type ButtonProps = Parameters<typeof Button>[0];
 
 /** An action shown only as an icon, such as zoom, close or step, named by its `label`. */
@@ -1459,6 +1466,7 @@ declare const PATHS: {
     play: import("react").JSX.Element;
     search: import("react").JSX.Element;
     signOut: import("react").JSX.Element;
+    spinner: import("react").JSX.Element;
     success: import("react").JSX.Element;
     warning: import("react").JSX.Element;
     zoomIn: import("react").JSX.Element;

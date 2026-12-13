@@ -64,6 +64,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
     </section>
   </sc-if>
 
+  <sc-if value="{{v.person}}" hint-placeholder-val="{{ false }}">
+    <section role="dialog" aria-labelledby="person-sheet-title" style="z-index: var(--z-modal); position: absolute; left: 0; right: 0; top: var(--layout-phone-sheet-top); bottom: 0; overflow: hidden; background: #FFFFFF; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; box-shadow: var(--shadow-sheet); display: grid; grid-template-rows: minmax(0, 1fr)">
+      <x-import component-from-global-scope="KinScape.SheetPanel" title="{{personSheet.title}}" subtitle="{{personSheet.subtitle}}" title-id="person-sheet-title" children="{{personSheet.body}}"></x-import>
+    </section>
+  </sc-if>
+
   <sc-if value="{{v.account}}" hint-placeholder-val="{{ false }}">
     <div style="z-index: var(--z-menu); position: absolute; right: var(--size-gutter-phone); top: calc(var(--layout-phone-pill-top) + var(--size-search) + var(--layout-menu-offset))"><x-import component-from-global-scope="KinScape.MenuPanel" email="researcher@example.com" groups="{{accountMenu.groups}}" hovered="people"></x-import></div>
   </sc-if>
@@ -77,7 +83,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["layers","filters","loading","empty-tree","empty-date","districts","offline","account","account-proposed","sources","date-invalid","search","search-place-no-pins"],"default":"layers"},"$preview":{"width":392,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["layers","filters","loading","empty-tree","empty-date","districts","offline","account","account-proposed","sources","date-invalid","search","search-place-no-pins","person"],"default":"layers"},"$preview":{"width":392,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     const variant = this.props.variant ?? 'layers';
@@ -90,7 +96,7 @@ class Component extends DCLogic {
     const vals = {
       accountMenu: { groups: [[{ icon: 'people', id: 'people', label: 'People', detail: 'Look up the people in your Tree' }], [{ icon: 'document', id: 'sources', label: 'Sources and attributions' }], [{ icon: 'signOut', id: 'sign-out', label: 'Sign out' }]] },
       v: {
-        panel: is('layers') || is('filters'), scrim: is('layers') || is('filters') || is('sources'),
+        panel: is('layers') || is('filters'), person: is('person'), scrim: is('layers') || is('filters') || is('person') || is('sources'),
         loading: loading, emptyTree: is('empty-tree'), emptyDate: is('empty-date'), offline: is('offline'),
         account: is('account'), accountProposed: is('account-proposed'), sources: is('sources'), dateError: dateError
       },
@@ -239,9 +245,14 @@ class Component extends DCLogic {
       }
     } : undefined;
 
+    // The Person panel on a phone (EXP-05): a modal sheet. The name is the title, the life dates are the subtitle, and no row has "Edit" (D10, D11).
+    const { people, sheetBody } = window.KinScapeBoard;
+    const personSheet = v.person ? { body: sheetBody('maria'), subtitle: people.maria.dates, title: people.maria.name } : undefined;
+
     return {
       ...vals,
       dock: chrome ? dock() : undefined,
+      personSheet,
       sheet,
       layers: chrome ? h(K.LayersButton) : undefined,
       map: h(React.Fragment, null, map, results, message),

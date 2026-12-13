@@ -239,7 +239,7 @@ describe('the add dialog', () => {
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
   });
 
-  it('disables "Save" while the action runs', async () => {
+  it('shows "Saving…" and disables "Save" while the action runs', async () => {
     let finish: (result: RelationshipSaveResult) => void = () => {};
 
     open({
@@ -251,7 +251,7 @@ describe('the add dialog', () => {
     save();
 
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty(
+      expect(screen.getByRole('button', { name: 'Saving…' })).toHaveProperty(
         'disabled',
         true
       )

@@ -8,8 +8,8 @@
     auto;
 }
 
-/* The remove button sits level with the inputs, under the label row. */
+/* The remove button is as tall as the inputs. It starts under the label line and its gap, so it sits level with them. */
 .remove {
   align-self: start;
-  padding-top: var(--space-gap-l);
+  padding-top: calc(var(--type-label-line) + var(--space-gap-xs));
 }

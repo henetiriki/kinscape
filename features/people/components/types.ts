@@ -10,7 +10,7 @@ import type {
   PersonView,
 } from '@ks/lib/domain/persons/types.ts';
 import type { PinEditFields } from '@ks/lib/domain/pins/types.ts';
-import type { Place } from '@ks/lib/domain/places/types.ts';
+import type { Place, PlaceNames } from '@ks/lib/domain/places/types.ts';
 import type {
   Relationship,
   RelationshipSaveError,
@@ -102,6 +102,15 @@ export type RelationshipsPerson = {
   id: string;
   surname: string;
 } & PersonDates;
+
+/** The saved names of a Place, with the Place `version` that the store read with them. */
+export type ReloadedNames = Pick<PlaceNames, 'names' | 'version'>;
+
+/** What the save of the Place names returns: the saved Place, or why nothing was saved. */
+export type SaveNamesResult = Result<
+  unknown,
+  'conflict' | 'invalid' | 'not-found'
+>;
 
 /** What a save action returns: the saved Person, or why nothing was saved. */
 export type SaveResult = Result<

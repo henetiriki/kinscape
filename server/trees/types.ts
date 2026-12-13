@@ -86,6 +86,8 @@ export type PlaceGroup = {
   /** Saves a new Place; a repeat of an id returns the Place saved first. */
   create: (place: PlaceInput) => Promise<Result<Place, 'not-found'>>;
   get: (id: PlaceId) => Promise<Place | undefined>;
+  /** The names of one Place with the `version` that one read gave with them; undefined for a missing Place. */
+  getNames: (id: PlaceId) => Promise<PlaceNames | undefined>;
   list: () => Promise<Place[]>;
   /** The names of each Place that has one, in the order of `listPlaceNames`. */
   listNames: () => Promise<PlaceNames[]>;

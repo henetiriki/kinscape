@@ -56,6 +56,10 @@ const addPin = vi.hoisted(() => vi.fn());
 
 vi.mock('@ks/app/@map/useAddPin', () => ({ useAddPin: addPin }));
 
+const saveNames = vi.hoisted(() => vi.fn());
+
+vi.mock('@ks/app/@map/actions', () => ({ savePlaceNamesAction: saveNames }));
+
 import { MapWithPins } from '@ks/app/@map/MapWithPins';
 import { QueryProvider } from '@ks/app/QueryProvider';
 import {
@@ -547,13 +551,27 @@ describe('the Pin popup', () => {
     precision: 'farm',
     surname: 'Person',
   };
+  // The names of the Place and the `version` of the one read that gave them: the details carry both (EXP-04).
+  let placeNames: unknown[] = [];
+  let placeVersion = 4;
+
+  beforeEach(() => {
+    placeNames = [];
+    placeVersion = 4;
+  });
+
   const answer = (url: string) => {
     if (url === '/data/pins') return Promise.resolve(Response.json(PINS));
 
     return Promise.resolve(
       url === `/data/pins/${FIRST.id}`
-        ? Response.json(DETAILS)
-        : Response.json({ ...DETAILS, givenNames: 'Other' })
+        ? Response.json({ ...DETAILS, placeNames, placeVersion })
+        : Response.json({
+            ...DETAILS,
+            givenNames: 'Other',
+            placeNames,
+            placeVersion,
+          })
     );
   };
   const lastShell = () => shell.mock.calls.at(-1)![0];
@@ -910,16 +928,14 @@ describe('the Pin popup', () => {
       await screen.findByText('Farm Example, district Example');
     };
 
-    it('reads the name on the Map date, with no span, as plain text', async () => {
+    it('reads the name on the Map date, with no span, as a link that opens the dialog', async () => {
       withPlaces(ELIZABETH);
       await openOn('1950');
 
-      expect((await screen.findByText('Port Elizabeth')).tagName).toBe('P');
+      expect((await screen.findByText('Port Elizabeth')).tagName).toBe(
+        'BUTTON'
+      );
       expect(screen.queryByText('1820–2021')).toBeNull();
-      expect(screen.queryByRole('link', { name: 'Port Elizabeth' })).toBeNull();
-      expect(
-        screen.queryByRole('button', { name: 'Port Elizabeth' })
-      ).toBeNull();
     });
 
     it('reads the nearest name, then its span, when no name is valid', async () => {
@@ -1051,6 +1067,247 @@ describe('the Pin popup', () => {
       await inline.findByText('Farm Example, district Example');
       expect(inline.queryByText('Port Elizabeth')).toBeNull();
       expect(inline.queryByText('Gqeberha')).toBeNull();
+    });
+
+    describe('the Place names dialog', () => {
+      // EXP-04, M3.3.15
+      const field = () => screen.getAllByLabelText('Name');
+      const press = (name: string) =>
+        fireEvent.click(screen.getByRole('button', { hidden: true, name }));
+      const popupOpen = () =>
+        screen.queryByRole('heading', { name: 'Example Person' });
+      const detailCallsOf = (id: string) =>
+        fetchStub.mock.calls.filter(([url]) => url === `/data/pins/${id}`)
+          .length;
+      const detailCalls = () => detailCallsOf(FIRST.id);
+
+      beforeEach(() => {
+        saveNames.mockReset();
+        saveNames.mockResolvedValue({ ok: true, value: {} });
+        // Unless a test says otherwise, the Place has its two names at version 1.
+        placeNames = ELIZABETH[0].names;
+        placeVersion = 1;
+      });
+
+      it('opens with the names of the Place and closes the popup', async () => {
+        withPlaces(ELIZABETH);
+        await openOn('1950');
+        fireEvent.click(await screen.findByText('Port Elizabeth'));
+
+        expect(field().map(input => (input as HTMLInputElement).value)).toEqual(
+          ['Port Elizabeth', 'Gqeberha']
+        );
+        screen.getByRole('heading', { hidden: true, name: 'Place names' });
+        expect(popupOpen()).toBeNull();
+      });
+
+      it('opens one empty row for "Name this place", and saves the text of the rows with the version of the details', async () => {
+        placeNames = [];
+        placeVersion = 4;
+        withPlaces([]);
+        await openOn('1950');
+        fireEvent.click(await screen.findByText('Name this place'));
+
+        expect(field()).toHaveLength(1);
+        fireEvent.change(field()[0], { target: { value: 'Rietfontein' } });
+        press('Save');
+
+        await waitFor(() => expect(saveNames).toHaveBeenCalledTimes(1));
+        expect(saveNames).toHaveBeenCalledWith({
+          input: {
+            names: [{ from: '', name: 'Rietfontein', to: '' }],
+            placeId: PLACE_ID,
+          },
+          version: 4,
+        });
+      });
+
+      // EXP-04, D7: one read gives the rows and the version, so a stale held read of the Places cannot pair them.
+      it('takes the rows and the version from the details, not from the held Places', async () => {
+        placeNames = [{ name: 'Nelson Mandela Bay' }];
+        placeVersion = 2;
+        // The held Places still say that the Place has no name: another tab named it since.
+        withPlaces([]);
+        await openOn('1950');
+        fireEvent.click(await screen.findByText('Name this place'));
+
+        expect(field().map(input => (input as HTMLInputElement).value)).toEqual(
+          ['Nelson Mandela Bay']
+        );
+        press('Save');
+
+        await waitFor(() => expect(saveNames).toHaveBeenCalledTimes(1));
+        expect(saveNames.mock.calls[0][0].version).toBe(2);
+      });
+
+      // EXP-04: a second Pin at the same Place holds the old `version` too.
+      it('marks the details of every Pin as stale after a save', async () => {
+        withPlaces(ELIZABETH);
+        await openOn('1950');
+        act(() => lastShell().onOpenPin(SECOND.id));
+        await screen.findByRole('heading', { name: 'Other Person' });
+        act(() => lastShell().onOpenPin(FIRST.id));
+        fireEvent.click(await screen.findByText('Port Elizabeth'));
+        press('Save');
+        await screen.findByRole('heading', { name: 'Example Person' });
+        act(() => lastShell().onOpenPin(SECOND.id));
+
+        await waitFor(() => expect(detailCallsOf(SECOND.id)).toBe(2));
+      });
+
+      it('opens the popup of the same Pin again after a save, and loads the Places and the details again', async () => {
+        withPlaces(ELIZABETH);
+        await openOn('1950');
+        fireEvent.click(await screen.findByText('Port Elizabeth'));
+        press('Save');
+
+        expect(
+          await screen.findByRole('heading', { name: 'Example Person' })
+        ).toBeVisible();
+        await waitFor(() => expect(placesStub).toHaveBeenCalledTimes(2));
+        await waitFor(() => expect(detailCalls()).toBe(2));
+      });
+
+      it('opens the popup again when the dialog closes with no change', async () => {
+        withPlaces(ELIZABETH);
+        await openOn('1950');
+        fireEvent.click(await screen.findByText('Port Elizabeth'));
+        press('Cancel');
+
+        await screen.findByRole('heading', { name: 'Example Person' });
+        expect(saveNames).not.toHaveBeenCalled();
+      });
+
+      it('opens the popup again after "Leave without saving"', async () => {
+        withPlaces(ELIZABETH);
+        await openOn('1950');
+        fireEvent.click(await screen.findByText('Port Elizabeth'));
+        fireEvent.change(field()[0], { target: { value: 'Algoa Bay' } });
+        press('Cancel');
+        press('Leave without saving');
+
+        expect(
+          await screen.findByRole('heading', { name: 'Example Person' })
+        ).toBeVisible();
+      });
+
+      it('keeps the dialog and loads nothing again when a save conflicts, then Reload puts the saved names in the rows', async () => {
+        withPlaces(ELIZABETH);
+        await openOn('1950');
+        fireEvent.click(await screen.findByText('Port Elizabeth'));
+        saveNames.mockResolvedValue({ error: 'conflict', ok: false });
+        press('Save');
+        await screen.findByText('These names changed while you were editing');
+        expect(popupOpen()).toBeNull();
+        // Another save changed the names. The details give the saved names and their version.
+        placeNames = [{ name: 'Nelson Mandela Bay' }];
+        placeVersion = 2;
+        press('Reload');
+
+        await waitFor(() =>
+          expect(
+            field().map(input => (input as HTMLInputElement).value)
+          ).toEqual(['Nelson Mandela Bay'])
+        );
+        press('Save');
+        await waitFor(() => expect(saveNames).toHaveBeenCalledTimes(2));
+        expect(saveNames.mock.calls[1][0].version).toBe(2);
+      });
+
+      it('puts the names and the version of the details in the rows on Reload', async () => {
+        placeNames = [];
+        placeVersion = 4;
+        withPlaces([]);
+        await openOn('1950');
+        fireEvent.click(await screen.findByText('Name this place'));
+        fireEvent.change(field()[0], { target: { value: 'Rietfontein' } });
+        saveNames.mockResolvedValueOnce({ error: 'conflict', ok: false });
+        press('Save');
+        await screen.findByText('These names changed while you were editing');
+        fetchStub.mockImplementation((url: string) =>
+          Promise.resolve(
+            url === `/data/pins/${FIRST.id}`
+              ? Response.json({ ...DETAILS, placeNames: [], placeVersion: 9 })
+              : Response.json(PINS)
+          )
+        );
+        press('Reload');
+        await waitFor(() =>
+          expect(screen.queryAllByLabelText('Name')).toHaveLength(0)
+        );
+        press('Add a name');
+        fireEvent.change(field()[0], { target: { value: 'Rietfontein' } });
+        press('Save');
+
+        await waitFor(() => expect(saveNames).toHaveBeenCalledTimes(2));
+        expect(saveNames.mock.calls[1][0].version).toBe(9);
+      });
+
+      it('shows the failed save when the action rejects', async () => {
+        withPlaces(ELIZABETH);
+        await openOn('1950');
+        fireEvent.click(await screen.findByText('Port Elizabeth'));
+        saveNames.mockRejectedValue(new Error('down'));
+        press('Save');
+
+        expect(
+          await screen.findByText("Couldn't save the names")
+        ).toBeVisible();
+      });
+
+      it('gives no link before the Places load, nor while the details load', async () => {
+        let release: (response: Response) => void = () => {};
+
+        placesStub.mockImplementation(
+          () =>
+            new Promise<Response>(resolve => {
+              release = resolve;
+            })
+        );
+        await openOn('1950');
+        expect(screen.queryByText('Name this place')).toBeNull();
+        await act(async () => {
+          release(Response.json([]));
+        });
+        await screen.findByText('Name this place');
+      });
+
+      it('gives no link while the details load', async () => {
+        withPlaces([]);
+        fetchStub.mockImplementation((url: string) =>
+          url === '/data/pins'
+            ? Promise.resolve(Response.json(PINS))
+            : new Promise<Response>(() => {})
+        );
+        mapDay.value = toDay('1950-01-01');
+        renderMap();
+        await click(FIRST.id);
+        await waitFor(() => expect(placesStub).toHaveBeenCalled());
+        await act(async () => {
+          await new Promise(resolve => setTimeout(resolve, 20));
+        });
+
+        expect(screen.queryByText('Name this place')).toBeNull();
+      });
+
+      it('gives the inline form no link', async () => {
+        withPlaces(ELIZABETH);
+        await openOn('1790');
+        await screen.findByText('Port Elizabeth');
+
+        const { popup } = lastShell().pin;
+
+        render(
+          <div data-testid='inline'>
+            {popup('inline', toDay('1790-01-01'))}
+          </div>,
+          { wrapper: QueryProvider }
+        );
+
+        const inline = within(screen.getByTestId('inline'));
+
+        expect((await inline.findByText('Port Elizabeth')).tagName).toBe('P');
+      });
     });
   });
 

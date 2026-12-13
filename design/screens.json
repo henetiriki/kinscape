@@ -280,10 +280,86 @@
       "mode": "blocking"
     },
     {
+      "name": "pin-popup-place",
+      "route": "/screens/map-pin-popup/place",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-popup-place-1790",
+      "route": "/screens/map-pin-popup/place/1790",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-popup-place-2022",
+      "route": "/screens/map-pin-popup/place/2022",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-popup-place-unnamed",
+      "route": "/screens/map-pin-popup/place/unnamed",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
       "name": "pin-popup-place-phone",
       "route": "/screens/map-pin-popup/place",
       "width": 392,
       "height": 844,
+      "mode": "blocking"
+    },
+    {
+      "name": "place-names",
+      "route": "/screens/place-names",
+      "state": "place-names",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "place-names-empty",
+      "route": "/screens/place-names/empty",
+      "state": "place-names-empty",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "place-names-errors",
+      "route": "/screens/place-names/errors",
+      "state": "place-names-errors",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "place-names-save-failed",
+      "route": "/screens/place-names/save-failed",
+      "state": "place-names-save-failed",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "place-names-leave",
+      "route": "/screens/place-names/leave",
+      "state": "place-names-leave",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "place-names-conflict",
+      "route": "/screens/place-names/conflict",
+      "state": "place-names-conflict",
+      "width": 1440,
+      "height": 900,
       "mode": "blocking"
     },
     {

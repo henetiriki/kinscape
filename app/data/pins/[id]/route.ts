@@ -17,10 +17,12 @@ const readDetails = treeAction(z.string(), async (tree, text) => {
   const pin = id && (await tree.pins.get(id));
   const person = pin && (await tree.persons.get(pin.personId));
   const place = pin && (await tree.places.get(pin.placeId));
+  // The names and the `version` of one read, so the dialog saves with the `version` of the names it shows.
+  const names = pin && (await tree.places.getNames(pin.placeId));
 
   return ok(
-    pin && person && place
-      ? pinDetails(pin, person, place, appData())
+    pin && person && place && names
+      ? pinDetails(pin, person, place, names, appData())
       : undefined
   );
 });

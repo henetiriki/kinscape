@@ -40,7 +40,11 @@ export const placeInputSchema = z.strictObject({
   precision: z.enum(PLACE_PRECISIONS).default('approximate'),
 });
 
-const placeNameSchema = z
+/**
+ * One name of a Place with its optional dates, as text. A To before its From adds the issue
+ * `to-before-from` on `to`, which a date that does not read cannot add.
+ */
+export const placeNameSchema = z
   .strictObject({
     from: fuzzyDateText,
     name: requiredText(textField(MAX_NAME)),
@@ -54,7 +58,7 @@ const placeNameSchema = z
     ) {
       context.addIssue({
         code: 'custom',
-        message: 'reversed',
+        message: 'to-before-from',
         path: ['to'],
       });
     }

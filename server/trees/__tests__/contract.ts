@@ -1509,6 +1509,46 @@ export const runTreeStoreContract = (
         });
       });
 
+      // EXP-04: the dialog takes its rows and its version from this one read.
+      it('finds the names of one Place with the version of the same read', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+
+          expect(
+            await store.findPlaceNames({ ...a, placeId: PLACE_1 })
+          ).toEqual({ names: [], placeId: PLACE_1, version: 1 });
+
+          const input = namesInput(PLACE_1, [GQEBERHA, PE]);
+
+          await store.replacePlaceNames({ ...a, ...input, version: 1 });
+
+          expect(
+            await store.findPlaceNames({ ...a, placeId: PLACE_1 })
+          ).toEqual({
+            names: [input.names[1], input.names[0]],
+            placeId: PLACE_1,
+            version: 2,
+          });
+        });
+      });
+
+      // EXP-04
+      it('finds no names for a missing Place, another Tree or an id that is not a UUID', async () => {
+        await withStore(async store => {
+          const { a, b } = await withPlace(store);
+
+          expect(
+            await store.findPlaceNames({ ...a, placeId: PLACE_2 })
+          ).toBeUndefined();
+          expect(
+            await store.findPlaceNames({ ...b, placeId: PLACE_1 })
+          ).toBeUndefined();
+          expect(
+            await store.findPlaceNames({ ...a, placeId: 'nope' as PlaceId })
+          ).toBeUndefined();
+        });
+      });
+
       // EXP-04
       it('saves a name that starts and ends in one year', async () => {
         await withStore(async store => {

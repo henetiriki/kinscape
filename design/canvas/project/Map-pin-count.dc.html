@@ -23,9 +23,20 @@ body{margin:0}
       <x-import component-from-global-scope="KinScape.DialogPanel" form="centred" title="Place names" title-id="place-names-title" children="{{dialogBody}}"></x-import>
     </div>
   </sc-if>
+  <sc-if value="{{showLeave}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: var(--z-modal); background: var(--scrim); display: flex; align-items: center; justify-content: center">
+      <x-import component-from-global-scope="KinScape.DialogPanel" form="centred" title="Leave without saving?" title-id="leave-dialog-title">
+        <x-import component-from-global-scope="KinScape.Text" variant="body" as="p">You changed these names. If you leave now, the changes are lost.</x-import>
+        <div style="display: flex; gap: var(--space-gap-s)">
+          <x-import component-from-global-scope="KinScape.Button" variant="primary">Keep editing</x-import>
+          <x-import component-from-global-scope="KinScape.Button" variant="secondary">Leave without saving</x-import>
+        </div>
+      </x-import>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["count","fan","failed","popup-chain","popup-chain-range","popup-chain-loading","popup-place","popup-place-2022","popup-place-1790","popup-place-unnamed","names","names-empty","names-errors","names-save-failed"],"default":"count"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["count","fan","failed","popup-chain","popup-chain-range","popup-chain-loading","popup-place","popup-place-2022","popup-place-1790","popup-place-unnamed","names","names-empty","names-errors","names-save-failed","names-leave","names-conflict"],"default":"count"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     const React = window.React;
@@ -140,14 +151,19 @@ class Component extends DCLogic {
       popup = pinPopup(hasPlace || dialog || variant === 'popup-chain' || variant === 'popup-chain-range' ? 'loaded' : variant === 'popup-chain-loading' ? 'loading' : variant);
     }
 
-    // The "Place names" dialog: two names, one empty row, the two errors, or the save failure. It opens over the popup that opened it.
+    // The "Place names" dialog: two names, one empty row, the two errors, the save failure, the leave question or the conflict. It opens over the popup that opened it.
+    // The leave question follows "Add a name" and Cancel, so its dialog holds a third, empty row and "Leave without saving?" opens over it.
+    // The conflict is the answer to Save on the two names: the Alert and Reload stand above the rows.
     const NAME_ROWS = [{ from: '1820', name: 'Port Elizabeth', to: '2021' }, { from: '2021', name: 'Gqeberha', to: '' }];
     const DIALOG_ROWS = {
       names: NAME_ROWS,
+      'names-conflict': NAME_ROWS,
       'names-empty': [{ from: '', name: '', to: '' }],
       'names-errors': [{ from: '', name: '', nameError: 'Enter a name.', to: '' }, { from: '1850', name: 'Gqeberha', to: '1820', toError: 'Enter a To date after the From date.' }],
+      'names-leave': [...NAME_ROWS, { from: '', name: '', to: '' }],
       'names-save-failed': NAME_ROWS
     };
+    const DIALOG_ALERT = { 'names-conflict': 'conflict', 'names-save-failed': 'failed' };
 
     const label = 'Map of South Africa on 1901 around Example Farm in the Orange Free State';
     const svg = `<svg viewBox="292.7 363.2 654.5 409.1" width="1440" height="900" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="${label}">
@@ -200,7 +216,7 @@ class Component extends DCLogic {
 
     return {
       account: h(K.Avatar, { initial: 'R' }),
-      dialogBody: dialog ? mount(placeNamesBody(DIALOG_ROWS[variant], variant === 'names-save-failed')) : null,
+      dialogBody: dialog ? placeNamesBody(DIALOG_ROWS[variant], DIALOG_ALERT[variant]) : null,
       dock: h(K.DateDock, {
         contestedCount: 2,
         contestedYears: [{ from: 1900, to: 1901 }],
@@ -229,6 +245,7 @@ class Component extends DCLogic {
       ),
       search: h(K.SearchBar, { form: 'bar' }),
       showDialog: dialog,
+      showLeave: variant === 'names-leave',
       zoom: h(K.ZoomControls)
     };
   }

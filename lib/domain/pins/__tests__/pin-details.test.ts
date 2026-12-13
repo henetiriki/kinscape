@@ -13,6 +13,7 @@ import {
   parsePlaceId,
 } from '@ks/lib/domain/ids/ids.mts';
 import { pinDetails } from '@ks/lib/domain/pins/pin-details.mts';
+import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 
 // PIN-02, NFR-10. Data is synthetic.
 const PERSON_ID = '01900000-0000-7000-8000-0000000000a1';
@@ -44,6 +45,15 @@ const place: Place = {
   longitude: 26.21,
   precision: 'town',
   version: 3,
+};
+
+// The names of the Place, and the `version` that the same read gave with them.
+const NAMES = {
+  names: placeNamesInputSchema.parse({
+    names: [{ from: '1820', name: 'Port Elizabeth', to: '2021' }],
+    placeId: place.id,
+  }).names,
+  version: 4,
 };
 
 const EMPTY: PolityLookup = { boundaries: [], names: [] };
@@ -84,8 +94,8 @@ const HOLDING: PolityLookup = {
 describe('pinDetails', () => {
   // PIN-05
   it('computes the chain on each read, so new boundary data shows with no edit of the Pin', () => {
-    const before = pinDetails(pin, person, place, EMPTY).chain;
-    const after = pinDetails(pin, person, place, HOLDING).chain;
+    const before = pinDetails(pin, person, place, NAMES, EMPTY).chain;
+    const after = pinDetails(pin, person, place, NAMES, HOLDING).chain;
 
     expect(before.flatMap(({ rows }) => rows)).toEqual([]);
     expect(after.flatMap(({ rows }) => rows.map(({ name }) => name))).toEqual([
@@ -103,20 +113,23 @@ describe('pinDetails', () => {
       { ...pin, date: fuzzyDateOf('BEF', '1850-03-04') },
       born,
       place,
+      NAMES,
       EMPTY
     ).chain;
 
     expect(first.validFrom).toBe(toDay('1849-01-01'));
   });
 
-  it('holds only the names, the event type, the address and the precision of the Place', () => {
-    const details = pinDetails(pin, person, place, EMPTY);
+  it('holds only the names, the event type, the address, the precision and the names of the Place with their version', () => {
+    const details = pinDetails(pin, person, place, NAMES, EMPTY);
 
     expect(Object.keys(details).sort()).toEqual([
       'address',
       'chain',
       'eventType',
       'givenNames',
+      'placeNames',
+      'placeVersion',
       'precision',
       'surname',
     ]);
@@ -125,6 +138,8 @@ describe('pinDetails', () => {
       chain: details.chain,
       eventType: 'baptism',
       givenNames: 'Ana Maria',
+      placeNames: NAMES.names,
+      placeVersion: 4,
       precision: 'town',
       surname: 'Smit',
     });

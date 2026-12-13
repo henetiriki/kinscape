@@ -5,7 +5,11 @@ import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { FuzzyDate, FuzzyDateError } from '@ks/lib/domain/dates/types.ts';
 import type { BRANCHES } from '@ks/lib/domain/pins/filters.mts';
 import type { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
-import type { Place, PlaceInput } from '@ks/lib/domain/places/types.ts';
+import type {
+  Place,
+  PlaceInput,
+  PlaceName,
+} from '@ks/lib/domain/places/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 /** The days on which a Pin is the only Pin that its Place shows. */
@@ -66,14 +70,17 @@ export type MapPin = {
 export type Pin = { version: number } & PinInput;
 
 /**
- * What the popup shows of a Pin beyond the Pin of the map (PIN-02), and the precision of its Place.
- * It holds no date.
+ * What the popup shows of a Pin beyond the Pin of the map (PIN-02), the precision of its Place, and
+ * the names of its Place with the `version` that one read gave with them (EXP-04). It holds no date
+ * of the Pin.
  */
 export type PinDetails = {
   address: PinInput['address'];
   chain: PolityPart[];
   eventType: EventType;
   givenNames: string;
+  placeNames: PlaceName[];
+  placeVersion: Place['version'];
   precision: Place['precision'];
   surname: string;
 };

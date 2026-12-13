@@ -676,8 +676,15 @@
       "viewport": { "height": 900, "width": 1440 }
     },
     {
-      "file": "Place-name-row-draft.dc.html",
-      "name": "place-name-row-draft",
+      "file": "Map-pin-count.dc.html",
+      "name": "place-names-leave",
+      "props": { "variant": "names-leave" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map-pin-count.dc.html",
+      "name": "place-names-conflict",
+      "props": { "variant": "names-conflict" },
       "viewport": { "height": 900, "width": 1440 }
     }
   ]

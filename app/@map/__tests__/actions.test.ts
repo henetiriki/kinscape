@@ -10,11 +10,16 @@ vi.mock('@ks/server/adapters.mts', () => ({
 
 import type { PersonId, PinId, PlaceId } from '@ks/lib/domain/ids/types.ts';
 
-import { createPinAction, updatePinAction } from '@ks/app/@map/actions';
+import {
+  createPinAction,
+  savePlaceNamesAction,
+  updatePinAction,
+} from '@ks/app/@map/actions';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { personInputSchema } from '@ks/lib/domain/persons/schemas.mts';
 import { mapPins } from '@ks/lib/domain/pins/map-pins.mts';
 import { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
+import { checkRows } from '@ks/lib/domain/places/name-rows.mts';
 import { placeInputSchema } from '@ks/lib/domain/places/schemas.mts';
 import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
 import { startSession } from '@ks/server/auth/sessions.mts';
@@ -750,6 +755,114 @@ describe('updatePinAction', () => {
 });
 
 const RIETFONTEIN = { name: 'Rietfontein' };
+
+// EXP-04, M3.3.15
+describe('savePlaceNamesAction', () => {
+  const input = (names: unknown[], placeId = PLACE) => ({
+    input: { names, placeId },
+    version: 1,
+  });
+
+  it('replaces the names of a Place and answers its new version', async () => {
+    const { a } = await setup();
+    const saved = await savePlaceNamesAction(
+      input([{ from: '1820', name: 'Port Elizabeth', to: '2021' }])
+    );
+
+    expect(saved.ok && saved.value.version).toBe(2);
+    expect((await a.places.listNames())[0]).toMatchObject({
+      names: [{ name: 'Port Elizabeth' }],
+      placeId: PLACE,
+      version: 2,
+    });
+  });
+
+  // The dialog sends what `checkRows` builds. A dated name once failed here, because it sent parsed dates.
+  it('saves the request that the dialog builds for a dated name', async () => {
+    const { a } = await setup();
+    const checked = checkRows(
+      [
+        { from: '1820', name: ' Port Elizabeth ', to: '2021' },
+        { from: '2021', name: 'Gqeberha', to: '' },
+      ],
+      PLACE as PlaceId
+    );
+    const saved = await savePlaceNamesAction({
+      input: checked.ok && checked.value,
+      version: 1,
+    });
+
+    expect(saved.ok).toBe(true);
+    expect(
+      (await a.places.listNames())[0].names.map(name => [
+        name.name,
+        name.from?.date1,
+        name.to?.date1,
+      ])
+    ).toEqual([
+      ['Port Elizabeth', '1820', '2021'],
+      ['Gqeberha', '2021', undefined],
+    ]);
+  });
+
+  it('removes each name for no names', async () => {
+    const { a } = await setup();
+
+    await savePlaceNamesAction(input([{ name: 'A' }]));
+
+    expect((await savePlaceNamesAction({ ...input([]), version: 2 })).ok).toBe(
+      true
+    );
+    expect(await a.places.listNames()).toEqual([]);
+  });
+
+  it('gives conflict for an old version and saves nothing', async () => {
+    const { a } = await setup();
+
+    await savePlaceNamesAction(input([{ name: 'A' }]));
+
+    expect(await savePlaceNamesAction(input([{ name: 'B' }]))).toEqual({
+      error: 'conflict',
+      ok: false,
+    });
+    expect((await a.places.listNames())[0].names).toEqual([{ name: 'A' }]);
+  });
+
+  it('gives not-found for a Place of another Tree', async () => {
+    const { b } = await setup();
+
+    expect(await savePlaceNamesAction(input([{ name: 'A' }], PLACE_B))).toEqual(
+      { error: 'not-found', ok: false }
+    );
+    expect(await b.places.listNames()).toEqual([]);
+  });
+
+  it.each([
+    ['an empty name', input([{ name: ' ' }])],
+    ['a version of 0', { ...input([]), version: 0 }],
+    ['an unknown key', { ...input([]), treeId: PIN }],
+    ['no input', {}],
+  ])('gives invalid for %s', async (_what, raw) => {
+    const { a } = await setup();
+
+    expect(await savePlaceNamesAction(raw)).toEqual({
+      error: 'invalid',
+      ok: false,
+    });
+    expect(await a.places.listNames()).toEqual([]);
+  });
+
+  it('gives not-found when signed out', async () => {
+    const { signedOut } = await setup();
+
+    signedOut();
+
+    expect(await savePlaceNamesAction(input([{ name: 'A' }]))).toEqual({
+      error: 'not-found',
+      ok: false,
+    });
+  });
+});
 
 // EXP-04, PIN-01: M3.3.13
 describe('the name of a Place', () => {

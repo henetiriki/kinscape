@@ -1,0 +1,32 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-m);
+}
+
+/* An alert, with the Reload button of the conflict beside it. */
+.alert {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-gap-s);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-m);
+}
+
+/* "Add a name" with the limit text under it. */
+.add {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-2xs);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap-s);
+}

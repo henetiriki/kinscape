@@ -479,9 +479,30 @@ const placeMethods = (
     ),
 });
 
+/** The names of one Place with its `version`, or undefined for a Place that the scope does not hold. */
+const namesOfPlace = (
+  memory: Memory,
+  { placeId, ...scope }: { placeId: PlaceId } & TreeScope
+) => {
+  const id = parsePlaceId(placeId) as PlaceId;
+  const place = placesOf(memory, scope)?.get(id);
+
+  return (
+    place && {
+      names: structuredClone(placeNamesOf(memory, scope)?.get(id) ?? []),
+      placeId: id,
+      version: place.version,
+    }
+  );
+};
+
 const placeNameMethods = (
   memory: Memory
-): Pick<TreeStore, 'listPlaceNames' | 'replacePlaceNames'> => ({
+): Pick<
+  TreeStore,
+  'findPlaceNames' | 'listPlaceNames' | 'replacePlaceNames'
+> => ({
+  findPlaceNames: async input => namesOfPlace(memory, input),
   listPlaceNames: async scope => {
     const names = placeNamesOf(memory, scope);
     const places = placesOf(memory, scope);

@@ -51,6 +51,29 @@ it('asks to close when the browser closes the dialog (Esc)', () => {
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
+// EXP-04: the browser can close a dialog that the page has not closed, as a third Esc does.
+it('opens the dialog again when the browser closes it and the page still says open', () => {
+  const onClose = vi.fn();
+  const { rerender } = renderModal(true, onClose);
+
+  modal().removeAttribute('open');
+  fireEvent(modal(), new Event('close'));
+
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(modal().hasAttribute('open')).toBe(true);
+
+  // A page that answers the close with open false keeps it closed.
+  modal().removeAttribute('open');
+  rerender(
+    <Modal aria-label='Example' onClose={onClose} open={false}>
+      <p>Content</p>
+    </Modal>
+  );
+  fireEvent(modal(), new Event('close'));
+
+  expect(modal().hasAttribute('open')).toBe(false);
+});
+
 it('has a Close button that clicks through, and one that only draws', () => {
   const onClick = vi.fn();
   const { rerender } = render(<ModalClose onClick={onClick} />);

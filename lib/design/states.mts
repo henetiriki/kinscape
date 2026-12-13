@@ -32,6 +32,7 @@ import {
   PIN_POPUP,
   PINS,
   PINS_GROUP,
+  PLACE_NAME_ROW,
   PLACED_X,
   PLACED_Y,
   ROSS_RESULTS,
@@ -844,6 +845,26 @@ export const CARDS: Card[] = [
         rows: personRows('Exemple'),
       }),
       one('PersonFieldList · no match', { id: 'none', query: 'Zzz', rows: [] }),
+    ],
+  },
+  {
+    design: ['Place name row'],
+    group: 'Forms',
+    handlers: ['onChange', 'onRemove'],
+    height: 600,
+    name: 'PlaceNameRow',
+    pad: 0,
+    states: [
+      one('PlaceNameRow · empty', { row: { from: '', name: '', to: '' } }),
+      one('PlaceNameRow · filled', { row: PLACE_NAME_ROW }),
+      one('PlaceNameRow · errors', {
+        errors: {
+          from: 'Use a year from 1000 to 2999.',
+          name: 'Enter a name.',
+          to: 'Enter a To date after the From date.',
+        },
+        row: { from: '3000', name: '', to: '1820' },
+      }),
     ],
   },
   {

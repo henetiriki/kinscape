@@ -80,6 +80,11 @@ const placeGroup = (
 
       return row === undefined ? undefined : placeView(viewer, row);
     },
+    getNames: async placeId => {
+      const row = await store.findPlaceNames({ ...scope, placeId });
+
+      return row === undefined ? undefined : placeNamesView(viewer, row);
+    },
     list: async () =>
       (await store.listPlaces(scope)).map(row => placeView(viewer, row)),
     listNames: async () =>

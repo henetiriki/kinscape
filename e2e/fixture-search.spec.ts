@@ -49,6 +49,8 @@ const DETAILS = {
   chain: [],
   eventType: 'birth',
   givenNames: 'Maria',
+  placeNames: PLACE.names,
+  placeVersion: PLACE.version,
   precision: 'farm',
   surname: 'Rossouw',
 };

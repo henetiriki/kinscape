@@ -14,6 +14,7 @@ import { chainOf } from '@ks/lib/domain/pins/chain.mts';
 import { checkPin, checkPinUpdate } from '@ks/lib/domain/pins/form.mts';
 import { mapPins } from '@ks/lib/domain/pins/map-pins.mts';
 import { spanOf } from '@ks/lib/domain/pins/span.mts';
+import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 import { err, ok } from '@ks/lib/domain/result/result.mts';
 import { treeAction } from '@ks/server/action.mts';
 import { appData } from '@ks/server/boundaries/app-data';
@@ -66,6 +67,20 @@ export const createPinAction = treeAction(
 
     return saved.ok ? mapPinOf(tree, saved.value) : saved;
   }
+);
+
+/**
+ * Replaces the names of a Place (EXP-04). `placeNamesInputSchema` checks the input, and the dates
+ * are text. `version` is the Place `version` that the client read. An old one gives `conflict`. A
+ * Place of another Tree gives `not-found`, as a missing one does. The answer is the Place with its
+ * new `version`.
+ */
+export const savePlaceNamesAction = treeAction(
+  z.strictObject({
+    input: placeNamesInputSchema,
+    version: z.number().int().min(1),
+  }),
+  (tree, { input, version }) => tree.places.saveNames(input, version)
 );
 
 /**

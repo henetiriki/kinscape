@@ -196,10 +196,22 @@ test('a saved Pin sits on the clicked point', async ({ page }) => {
 
   // EXP-04: the popup of the saved Pin shows the new Place name.
   await page.mouse.click(first.x, first.y);
+
+  const popup = page.getByRole('dialog', { name: 'Pin details' });
+
+  await expect(popup.getByText('Rietfontein', { exact: true })).toBeVisible();
+
+  // EXP-04: the Place line opens the dialog, and a save renames the Place in the popup.
+  await popup.getByRole('button', { exact: true, name: 'Rietfontein' }).click();
+
+  const names = page.getByRole('dialog', { name: 'Place names' });
+
+  await expect(popup).toHaveCount(0);
+  await names.getByLabel('Name').fill('Rietfontein Farm');
+  await names.getByRole('button', { name: 'Save' }).click();
+  await expect(names).toHaveCount(0);
   await expect(
-    page
-      .getByRole('dialog', { name: 'Pin details' })
-      .getByText('Rietfontein', { exact: true })
+    popup.getByText('Rietfontein Farm', { exact: true })
   ).toBeVisible();
 });
 

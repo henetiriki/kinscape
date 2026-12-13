@@ -6,6 +6,7 @@ export { PersonForm } from '@ks/features/people/components/PersonForm';
 export { PersonNotFound } from '@ks/features/people/components/PersonNotFound';
 export { PersonRelationships } from '@ks/features/people/components/PersonRelationships';
 export { PinForm } from '@ks/features/people/components/PinForm';
+export { PlaceNamesDialog } from '@ks/features/people/components/PlaceNamesDialog';
 export { SavedToast } from '@ks/features/people/components/SavedToast';
 export {
   peopleGroup,
@@ -15,6 +16,7 @@ export type {
   FixedPlace,
   RelationshipEntry,
   RelationshipsPerson,
+  SaveNamesResult,
 } from '@ks/features/people/components/types';
 export {
   useParentLinks,

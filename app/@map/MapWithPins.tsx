@@ -4,11 +4,17 @@ import type { ComponentProps } from 'react';
 
 import { useCallback, useMemo, useState } from 'react';
 
+import type { NamesTarget } from '@ks/app/@map/types';
+import type { PinPlace } from '@ks/app/components/overlays/types';
 import type { FixedPlace } from '@ks/features/people';
 import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
-import type { MapPin, PinFilters } from '@ks/lib/domain/pins/types.ts';
+import type {
+  MapPin,
+  PinDetails,
+  PinFilters,
+} from '@ks/lib/domain/pins/types.ts';
 import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 import type { ParentLink } from '@ks/lib/domain/relationships/types.ts';
 
@@ -17,6 +23,7 @@ import {
   usePersonSearch,
   useSearchMessage,
 } from '@ks/app/@map/usePersonSearch';
+import { usePlaceNames } from '@ks/app/@map/usePlaceNames';
 import { Toast } from '@ks/app/components/feedback/Toast';
 import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
@@ -35,6 +42,7 @@ import {
   shownDays,
   shownPins,
 } from '@ks/lib/domain/pins/shown.mts';
+import { EMPTY_ROW, rowsOf } from '@ks/lib/domain/places/name-rows.mts';
 import { pinPlaceOn } from '@ks/lib/domain/places/pin-place.mts';
 
 /** The years of the Event window, from the props of its field. */
@@ -49,6 +57,45 @@ const popupStateOf = (loaded: boolean, failed: boolean) => {
 };
 
 /**
+ * The Place line of the popup (EXP-04). On a desktop, once the Places load, it opens the dialog. The
+ * rows and the `version` come from the details of the Pin: one read gave both. A Place with no name
+ * opens one empty row. Until the Places load, a named Place would read as no name, so the line has
+ * no `onOpen` then.
+ */
+const placeLineOf = ({
+  data,
+  day,
+  onClose,
+  onNames,
+  pin,
+  places,
+}: {
+  data?: PinDetails;
+  day: Day;
+  onClose: () => void;
+  onNames?: (target: NamesTarget) => void;
+  pin: MapPin;
+  places?: NamedPlace[];
+}): PinPlace | undefined => {
+  const named = pinPlaceOn(places, pin.placeId, day);
+  const target = places &&
+    data && {
+      rows: data.placeNames.length ? rowsOf(data.placeNames) : [EMPTY_ROW],
+      version: data.placeVersion,
+    };
+
+  if (!onNames || !target) return named;
+
+  return {
+    ...named,
+    onOpen: () => {
+      onNames({ pinId: pin.id, placeId: pin.placeId, ...target });
+      onClose();
+    },
+  };
+};
+
+/**
  * The popup of the open Pin. It asks for the details when it mounts, so the popup sends no
  * request before a click. The loading and failed states show the event type and both date lines
  * from the Pin of the map.
@@ -58,6 +105,7 @@ const OpenPinPopup = ({
   onAddHere,
   onClose,
   onEdit,
+  onNames,
   pin,
   place,
   places,
@@ -69,6 +117,8 @@ const OpenPinPopup = ({
   onClose: () => void;
   /** Opens the edit panel for the Pin, with the id of its Place. */
   onEdit?: (id: MapPin['id'], placeId: MapPin['placeId']) => void;
+  /** Opens the "Place names" dialog on a desktop. A phone edits no name. */
+  onNames?: (target: NamesTarget) => void;
   pin: MapPin;
   /** The point of the Pin on a desktop; none on a phone, where the popup sits in the date sheet. */
   place?: { x: number; y: number };
@@ -102,7 +152,7 @@ const OpenPinPopup = ({
         }
       : undefined,
     onRetry: () => void refetch(),
-    place: pinPlaceOn(places, pin.placeId, day),
+    place: placeLineOf({ data, day, onClose, onNames, pin, places }),
     reading: readFuzzyDate(pin),
     recorded: formatFuzzyDate(pin),
     state: popupState,
@@ -121,7 +171,8 @@ const pinProp = (
   years: number,
   close: () => void,
   { addHere, edit }: Pick<ReturnType<typeof useAddPin>, 'addHere' | 'edit'>,
-  places: NamedPlace[] | undefined
+  places: NamedPlace[] | undefined,
+  onNames: (target: NamesTarget) => void
 ): NonNullable<ComponentProps<typeof MapShell>['pin']> => ({
   open: { id: open.id, position: [open.longitude, open.latitude] },
   popup: (form, day, place) => (
@@ -131,6 +182,7 @@ const pinProp = (
       onAddHere={addHere}
       onClose={close}
       onEdit={edit}
+      onNames={form === 'floating' ? onNames : undefined}
       pin={open}
       place={form === 'floating' ? place : undefined}
       places={places}
@@ -351,6 +403,26 @@ const useOpenPin = (data: MapPin[] | undefined, closeClick?: () => void) => {
   };
 };
 
+/**
+ * The loads that the map waits for. `ready` is for the search: it needs the Pins, the Persons and
+ * the Places, each loaded. `toast` is the error toast of the first load that failed.
+ */
+const useLoads = (pins: ReturnType<typeof usePins>, phone: boolean) => {
+  const links = useLinksLoad(phone);
+  const people = usePeopleLoad(phone);
+  const places = usePlacesLoad(phone);
+  const pinsToast = useFailedToast(pins, 'Your pins did not load.', phone);
+
+  return {
+    links,
+    people,
+    places,
+    ready:
+      people.ready && places.ready && pins.data !== undefined && !pins.isError,
+    toast: pinsToast || people.toast || links.toast || places.toast,
+  };
+};
+
 /** The shell props that the route fills itself. */
 type MapWithPinsProps = Omit<
   ComponentProps<typeof MapShell>,
@@ -377,19 +449,17 @@ export const MapWithPins = (props: MapWithPinsProps) => {
   const pins = usePins();
   const { data } = pins;
   const phone = usePhone();
-  const pinsToast = useFailedToast(pins, 'Your pins did not load.', phone);
-  const peopleLoad = usePeopleLoad(phone);
-  const linksLoad = useLinksLoad(phone);
-  const placesLoad = usePlacesLoad(phone);
+  const loads = useLoads(pins, phone);
   const messages = useSearchMessage();
   const { onSaved, saved } = useSaveToast(phone, messages.close);
   const add = useAddPin(onSaved);
   // Nothing saves the window, so each load starts at the default (MAP-10 can add the URL later).
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
   const { close, open, openPin } = useOpenPin(data, add.closeClick);
+  const names = usePlaceNames(openPin);
   const { filters, keeps, layers } = useFilteredPins(data, years, open, close, {
-    links: linksLoad,
-    people: peopleLoad,
+    links: loads.links,
+    people: loads.people,
   });
   const personSearch = usePersonSearch({
     filters: filters.onChange,
@@ -397,38 +467,36 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     messages,
     onClose: close,
     onOpen: openPin,
-    people: peopleLoad.people,
+    people: loads.people.people,
     phone,
     pins: data,
-    places: placesLoad.places,
-    ready:
-      peopleLoad.ready &&
-      placesLoad.ready &&
-      data !== undefined &&
-      !pins.isError,
+    places: loads.places.places,
+    ready: loads.ready,
     years,
   });
   const shellFilters = closingFilters(filters, messages.close);
 
   return (
-    <MapShell
-      {...props}
-      action={add.action}
-      click={add.click}
-      eventWindow={{ onChange: setYears, value: years }}
-      filters={shellFilters}
-      layers={layers}
-      onClosePin={close}
-      onEmptyClick={add.onEmptyClick}
-      onOpenPin={openPin}
-      panel={add.panel}
-      pin={open && pinProp(open, years, close, add, placesLoad.loaded)}
-      search={personSearch.search}
-      toast={
-        saved ??
-        personSearch.toast ??
-        (pinsToast || peopleLoad.toast || linksLoad.toast || placesLoad.toast)
-      }
-    />
+    <>
+      <MapShell
+        {...props}
+        action={add.action}
+        click={add.click}
+        eventWindow={{ onChange: setYears, value: years }}
+        filters={shellFilters}
+        layers={layers}
+        onClosePin={close}
+        onEmptyClick={add.onEmptyClick}
+        onOpenPin={openPin}
+        panel={add.panel}
+        pin={
+          open &&
+          pinProp(open, years, close, add, loads.places.loaded, names.onNames)
+        }
+        search={personSearch.search}
+        toast={saved ?? personSearch.toast ?? loads.toast}
+      />
+      {names.dialog}
+    </>
   );
 };

@@ -67,6 +67,25 @@ export const useWritePin = () => {
   );
 };
 
+/**
+ * A function that marks the details of each held Pin as stale, such as after a save of the names of
+ * a Place (EXP-04). Another Pin at that Place holds the old names and `version` too. It leaves the
+ * Pins list and the edit fields alone. A reader that is mounted asks again; with no reader, the next
+ * one does.
+ */
+export const useReloadPinDetails = () => {
+  const client = useQueryClient();
+
+  return useCallback(
+    () =>
+      void client.invalidateQueries({
+        predicate: ({ queryKey }) => queryKey.length === 2,
+        queryKey: ['pins'],
+      }),
+    [client]
+  );
+};
+
 /** The fields of one Pin for the edit form from `/data/pins/{id}/edit`. A response that is not OK throws. */
 export const fetchPinEdit = (id: MapPin['id']): Promise<PinEditFields> =>
   fetchPinsJson<PinEditFields>(`/data/pins/${id}/edit`);

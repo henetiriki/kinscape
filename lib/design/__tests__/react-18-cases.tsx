@@ -77,6 +77,7 @@ import {
   PersonField,
   PersonFieldList,
 } from '@ks/features/people/components/PersonField';
+import { PlaceNameRow } from '@ks/features/people/components/PlaceNameRow';
 import {
   CHAIN,
   CHAIN_DAYS,
@@ -242,6 +243,7 @@ export const COMPONENTS = {
   PinPopup,
   PlacedPinPopup,
   PlacedPopup,
+  PlaceNameRow,
   PlaceRow,
   Popup,
   ProgressBar,
@@ -679,6 +681,38 @@ export const CASES: [string, ReactElement][] = [
   [
     'DateField · notice',
     dateField({ notice: { text: 'Moved to 1652.', tone: 'warning' } }),
+  ],
+  [
+    'PlaceNameRow · empty',
+    <PlaceNameRow
+      key='m'
+      onChange={noop}
+      onRemove={noop}
+      row={{ from: '', name: '', to: '' }}
+    />,
+  ],
+  [
+    'PlaceNameRow · filled',
+    <PlaceNameRow
+      key='n'
+      onChange={noop}
+      onRemove={noop}
+      row={{ from: '1820', name: 'Port Elizabeth', to: '2021' }}
+    />,
+  ],
+  [
+    'PlaceNameRow · errors',
+    <PlaceNameRow
+      errors={{
+        from: 'Use a year from 1000 to 2999.',
+        name: 'Enter a name.',
+        to: 'Enter a To date after the From date.',
+      }}
+      key='e'
+      onChange={noop}
+      onRemove={noop}
+      row={{ from: '3000', name: '', to: '1820' }}
+    />,
   ],
   ['FuzzyDateField · empty', fuzzyDateField()],
   [

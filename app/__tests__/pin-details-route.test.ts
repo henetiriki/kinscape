@@ -12,6 +12,7 @@ import {
   NO_PIN,
   OTHER_PIN,
   PIN,
+  PLACE,
   setupRoute,
 } from '@ks/app/__tests__/pin-trees';
 import { GET } from '@ks/app/data/pins/[id]/route';
@@ -53,6 +54,8 @@ describe('GET /data/pins/{id}', () => {
       'chain',
       'eventType',
       'givenNames',
+      'placeNames',
+      'placeVersion',
       'precision',
       'surname',
     ]);
@@ -61,6 +64,8 @@ describe('GET /data/pins/{id}', () => {
       chain: expect.any(Array),
       eventType: 'baptism',
       givenNames: 'Ana',
+      placeNames: [],
+      placeVersion: expect.any(Number),
       precision: 'town',
       surname: 'Smit a',
     });
@@ -140,6 +145,45 @@ describe('GET /data/pins/{id}', () => {
 
     expect(response.status).toBe(404);
     expect(await response.text()).toBe('');
+  });
+
+  // EXP-04
+  it('answers 404 with no body when the names of the Place are missing', async () => {
+    const { signInAs, store } = await setup();
+
+    signInAs('a');
+    adapters.current = {
+      ...(adapters.current as object),
+      store: { ...store, findPlaceNames: async () => undefined },
+    };
+
+    const response = await ask(PIN);
+
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe('');
+  });
+
+  // EXP-04: the names and the version come from one read of the names.
+  it('sends the names of the Place with the version of the same read', async () => {
+    const { signInAs, store } = await setup();
+
+    signInAs('a');
+    adapters.current = {
+      ...(adapters.current as object),
+      store: {
+        ...store,
+        findPlaceNames: async () => ({
+          names: [{ name: 'Port Elizabeth' }],
+          placeId: PLACE,
+          version: 7,
+        }),
+      },
+    };
+
+    const body = (await (await ask(PIN)).json()) as Record<string, unknown>;
+
+    expect(body.placeNames).toEqual([{ name: 'Port Elizabeth' }]);
+    expect(body.placeVersion).toBe(7);
   });
 
   // NFR-03

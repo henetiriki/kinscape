@@ -1,0 +1,36 @@
+/*
+ * The name takes the free width. From and To are 180px, as the date fields of the map. The row ends
+ * short by the 2px that the 44px hit area of Remove reaches past its 40px button, so a dialog body that
+ * scrolls does not scroll sideways.
+ */
+.row {
+  align-items: start;
+  display: grid;
+  gap: var(--space-gap-s);
+  grid-template-columns:
+    minmax(0, 1fr) var(--size-date-field) var(--size-date-field)
+    auto;
+  padding-inline-end: calc((var(--size-touch) - var(--size-control)) / 2);
+}
+
+/* The remove button is as tall as the inputs. It starts under the label line and its gap, so it sits level with them. */
+.remove {
+  align-self: start;
+  padding-top: calc(var(--type-label-line) + var(--space-gap-xs));
+}
+
+/* A phone has no room for four columns: the name and Remove take the first line, and From and To share the second. */
+@media (max-width: 639.98px), (max-height: 499.98px) /* breakpoint: phone */ {
+  .row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .row > :first-child {
+    grid-column: 1 / 3;
+  }
+
+  .remove {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

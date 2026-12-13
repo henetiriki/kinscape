@@ -208,7 +208,7 @@ jobs:
         id: pin
         run: echo "image=$(sed -n 's/^FROM //p' docker/playwright/Dockerfile)" >> "$GITHUB_OUTPUT"
 
-  # Opens the app in a real browser and uses each screen, like a person. One of three shards runs
+  # Opens the app in a real browser and uses each screen, like a person. One of four shards runs
   # each chromium and fixture test. Playwright runs the setup projects in full on each shard. It runs
   # on the runner, not in the Playwright image: the Postgres script needs Docker, which the image
   # lacks. It signs in with the memory sign-in and reads and writes the Postgres of
@@ -220,7 +220,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - name: Fetch the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -349,7 +349,7 @@ jobs:
           SHARDS: ${{ needs.e2e-shard.result }}
 
   # Compares each built screen with its design snapshot, and opens each screen at 200% text, in parallel
-  # with e2e. One of two shards runs each screen (DESIGN_SHARD, see lib/design/check.mts). `matrix.shard`
+  # with e2e. One of three shards runs each screen (DESIGN_SHARD, see lib/design/check.mts). `matrix.shard`
   # only sets the number of shards: the shell takes the number of each from the job index.
   design-shard:
     needs: image
@@ -358,7 +358,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     # The image has the browser and its system packages, which the snapshot export and the design check
     # need. Its version must match @playwright/test (scripts/__tests__/playwright-image.test.ts). Bump
     # the tag and digest together in docker/playwright/Dockerfile. Then run the design-shots workflow on the branch.
@@ -375,10 +375,11 @@ jobs:
           node-version-file: .nvmrc
       - name: Install the dependencies
         run: npm ci
-      # Fails, naming the file, when a design/source snapshot differs from its design/canvas board. Shard 2
-      # only: the export is the same on each shard, and shard 2 has fewer tests than shard 1.
+      # Fails, naming the file, when a design/source snapshot differs from its design/canvas board. The
+      # last shard only: the export is the same on each shard, and the last shard has the fewest tests.
+      # Expressions have no arithmetic, so the index is the matrix size minus 1 (ci-shards.test.ts).
       - name: Check that the HTML snapshots match the canvas
-        if: ${{ strategy.job-index == 1 }}
+        if: ${{ strategy.job-index == 2 }}
         run: npm run design:export && node scripts/design-shots-ci.mts source
       # Only restores the cache that the e2e-shard jobs save, so the jobs do not save one key. The key is
       # the restore-keys prefix of e2e-shard, as in setup-workspace.
@@ -392,8 +393,8 @@ jobs:
         env:
           JOB_INDEX: ${{ strategy.job-index }}
           JOB_TOTAL: ${{ strategy.job-total }}
-      # Each half has its own name. A rerun of a failed shard replaces its half, and the design job merges
-      # the halves again.
+      # Each shard's part has its own name. A rerun of a failed shard replaces its part, and the design job
+      # merges the parts again.
       - name: Upload the design-check results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
@@ -415,7 +416,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The required check `design`. It merges the halves of the design shards into the one design-check
+  # The required check `design`. It merges the parts of the design shards into the one design-check
   # artifact, and passes only if every shard passed. It also runs when a shard failed, so the check
   # reports and does not stay pending. It runs no project code, so it has no checkout and no permissions.
   design:
@@ -424,7 +425,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      # Each screen has its own folder, so the halves do not clash.
+      # Each screen has its own folder, so the parts do not clash.
       - name: Download the design-check results
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: ${{ !cancelled() }}

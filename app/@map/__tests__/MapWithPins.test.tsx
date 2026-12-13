@@ -940,12 +940,21 @@ describe('the Pin popup', () => {
       expect(screen.queryByText('Port Elizabeth')).toBeNull();
     });
 
-    it('shows no line for a Place with no name', async () => {
-      withPlaces([{ ...ELIZABETH[0], names: [] }]);
-      await openOn('1950');
+    // Settle the Places response and the re-render that follows it.
+    const loaded = async () => {
       await waitFor(() => {
         expect(placesStub).toHaveBeenCalled();
       });
+      await act(async () => {
+        await placesStub.mock.results[0]?.value;
+        await new Promise(resolve => setTimeout(resolve, 20));
+      });
+    };
+
+    it('shows no line for a Place with no name', async () => {
+      withPlaces([{ ...ELIZABETH[0], names: [] }]);
+      await openOn('1950');
+      await loaded();
       expect(screen.queryByText('Port Elizabeth')).toBeNull();
       expect(screen.queryByText('Gqeberha')).toBeNull();
     });
@@ -953,9 +962,7 @@ describe('the Pin popup', () => {
     it('shows no line for the name of another Place', async () => {
       withPlaces([{ ...ELIZABETH[0], id: OTHER_ID }]);
       await openOn('1950');
-      await waitFor(() => {
-        expect(placesStub).toHaveBeenCalled();
-      });
+      await loaded();
       expect(screen.queryByText('Port Elizabeth')).toBeNull();
     });
 

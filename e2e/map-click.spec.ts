@@ -169,6 +169,7 @@ test('a saved Pin sits on the clicked point', async ({ page }) => {
   await page.getByRole('option').filter({ hasText: family }).click();
   await page.getByLabel('Event type').selectOption('residence');
   await page.getByLabel('Date', { exact: true }).fill('FROM 1940 TO 1960');
+  await page.getByLabel('Place name').fill('Rietfontein');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('form', { name: 'Add a pin' })).toHaveCount(0);
 
@@ -192,6 +193,14 @@ test('a saved Pin sits on the clicked point', async ({ page }) => {
       )
     )
     .toBeGreaterThan(0);
+
+  // EXP-04: the popup of the saved Pin shows the new Place name.
+  await page.mouse.click(first.x, first.y);
+  await expect(
+    page
+      .getByRole('dialog', { name: 'Pin details' })
+      .getByText('Rietfontein', { exact: true })
+  ).toBeVisible();
 });
 
 const loadingBar = (page: Page) => clickPopup(page).getByTestId('loading-bar');

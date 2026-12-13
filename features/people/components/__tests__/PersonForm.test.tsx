@@ -149,6 +149,20 @@ describe('a new Person', () => {
     ).toHaveLength(2);
   });
 
+  it('starts with empty text fields and an unticked Deceased', () => {
+    open();
+
+    for (const label of ['Given names', 'Surname', 'Maiden name', 'Notes']) {
+      expect(
+        (screen.getByLabelText(label) as HTMLInputElement | HTMLTextAreaElement)
+          .value
+      ).toBe('');
+    }
+    expect(
+      (screen.getByLabelText('Deceased') as HTMLInputElement).checked
+    ).toBe(false);
+  });
+
   it('creates with the typed values, tells the toast and goes to the list', async () => {
     const { create, update } = open();
 
@@ -370,6 +384,15 @@ describe('Deceased', () => {
 
     fireEvent.input(screen.getByLabelText('Death'), { target: { value: '' } });
     expect(box.checked).toBe(false);
+    expect(box.disabled).toBe(false);
+  });
+
+  it('starts ticked and enabled for a saved Person who has no death date', () => {
+    open({ person: { ...saved, death: undefined, deceased: true } });
+
+    const box = screen.getByLabelText('Deceased') as HTMLInputElement;
+
+    expect(box.checked).toBe(true);
     expect(box.disabled).toBe(false);
   });
 

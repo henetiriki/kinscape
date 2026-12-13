@@ -40,7 +40,7 @@ The issue gives one fallback for each job: the weights for e2e and a fourth shar
 
 The weights gave no clear gain over the count split. Keep 4 count shards and drop `PWTEST_SHARD_WEIGHTS`. The tech lead files a follow-up Chore for a split by test time.
 
-**Answer: drop the weights** (@henetiriki)
+**Answer: drop the weights** (@henetiriki). The PR stays ready, not a draft: CI runs about 50 s faster than before, so the tech lead merges it.
 
 ## Files that change
 

@@ -63,7 +63,7 @@ for (const screen of wantedScreens(config.screens)) {
   });
 }
 
-// These two tests open no screen, so only shard 1 defines them. Shard 2 does not list them.
+// These two tests open no screen, so only shard 1 defines them. The other shards do not list them.
 const defineScreenFree = () => {
   test('large text: each desktop-only name is a key of states', () => {
     expect(

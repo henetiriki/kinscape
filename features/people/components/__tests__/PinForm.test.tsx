@@ -393,7 +393,7 @@ it('shows the loading look until the Persons arrive, with the Save button off', 
   }) as HTMLButtonElement;
 
   expect(save.disabled).toBe(true);
-  expect(save.querySelector('svg')).toBeNull();
+  expect(within(save).queryByRole('img', { hidden: true })).toBeNull();
   expect(screen.queryByRole('combobox')).toBeNull();
 });
 
@@ -573,7 +573,9 @@ it('turns Save off while the save runs', async () => {
 
   expect((busy as HTMLButtonElement).disabled).toBe(true);
   expect(busy.getAttribute('aria-busy')).toBe('true');
-  expect(busy.querySelector('svg[data-icon="spinner"]')).not.toBeNull();
+  expect(
+    within(busy).getByRole('img', { hidden: true }).getAttribute('data-icon')
+  ).toBe('spinner');
   fireEvent.submit(screen.getByRole('form', { name: 'Add a pin' }));
   expect(onSave).toHaveBeenCalledTimes(1);
   finish({ ok: true });
@@ -818,7 +820,7 @@ it('shows the loading look while the fields are pending, with Save off', async (
   }) as HTMLButtonElement;
 
   expect(save.disabled).toBe(true);
-  expect(save.querySelector('svg')).toBeNull();
+  expect(within(save).queryByRole('img', { hidden: true })).toBeNull();
   expect(screen.queryByRole('combobox')).toBeNull();
 });
 

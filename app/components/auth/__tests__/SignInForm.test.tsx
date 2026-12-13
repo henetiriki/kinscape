@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -143,7 +144,9 @@ describe('SignInForm', () => {
     const busy = await screen.findByRole('button', { name: 'Signing in…' });
 
     expect(busy.hasAttribute('disabled')).toBe(true);
-    expect(busy.querySelector('svg[data-icon="spinner"]')).not.toBeNull();
+    expect(
+      within(busy).getByRole('img', { hidden: true }).getAttribute('data-icon')
+    ).toBe('spinner');
 
     await act(async () => finish(undefined));
 

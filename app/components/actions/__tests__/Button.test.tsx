@@ -117,7 +117,10 @@ it('shows the busy text and a spinner, and is disabled while busy', () => {
   expect(button.disabled).toBe(true);
   expect(button.getAttribute('aria-busy')).toBe('true');
   expect(button.textContent).toBe('Saving…');
-  expect(button.querySelectorAll('svg')).toHaveLength(1);
+  expect(within(button).getAllByRole('img', { hidden: true })).toHaveLength(1);
+  expect(within(button).getByRole('img', { hidden: true }).dataset.icon).toBe(
+    'spinner'
+  );
   fireEvent.click(button);
   expect(onClick).not.toHaveBeenCalled();
 });

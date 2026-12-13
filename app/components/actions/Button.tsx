@@ -23,25 +23,27 @@ type Base = {
   variant?: 'primary' | 'secondary';
 };
 
+type Busy = {
+  /** The busy text. While set, the Button shows a spinner and it, and is disabled. */
+  busy?: string;
+};
+
 // With no children the Button is icon-only, so it must be named and cannot be busy.
 type Content =
-  | { busy?: never; children?: never; icon: IconName; label: string }
-  | { children: ReactNode; label?: string };
+  | { children: ReactNode; label?: string }
+  | ({ children?: never; icon: IconName; label: string } & NotBusy);
 
 // With an href the props are the anchor props, and `disabled` and `busy` are type errors.
 type ElementProps =
   | ({
-      /** The busy text. While set, the Button shows a spinner and it, and is disabled. */
-      busy?: string;
-      href?: never;
-    } & Base &
-      Omit<ComponentProps<'button'>, Omitted>)
-  | ({
-      busy?: never;
       disabled?: never;
       href: string;
     } & Base &
-      Omit<ComponentProps<'a'>, 'href' | Omitted>);
+      NotBusy &
+      Omit<ComponentProps<'a'>, 'href' | Omitted>)
+  | ({ href?: never } & Base & Busy & Omit<ComponentProps<'button'>, Omitted>);
+
+type NotBusy = { busy?: never };
 
 type Omitted = 'aria-label' | 'children' | 'className';
 

@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { SaveResult } from '@ks/features/people/components/types.ts';
@@ -110,7 +116,9 @@ it('shows "Saving…" with a spinner while the save runs', async () => {
 
   expect(busy).toHaveProperty('disabled', true);
   expect(busy.getAttribute('aria-busy')).toBe('true');
-  expect(busy.querySelector('svg[data-icon="spinner"]')).not.toBeNull();
+  expect(
+    within(busy).getByRole('img', { hidden: true }).getAttribute('data-icon')
+  ).toBe('spinner');
   finish(ok());
   await waitFor(() => expect(nav.push).toHaveBeenCalled());
 });

@@ -10,7 +10,11 @@ vi.mock('@ks/server/adapters.mts', () => ({
 
 import type { PersonId, PinId, PlaceId } from '@ks/lib/domain/ids/types.ts';
 
-import { createPinAction, updatePinAction } from '@ks/app/@map/actions';
+import {
+  createPinAction,
+  savePlaceNamesAction,
+  updatePinAction,
+} from '@ks/app/@map/actions';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { personInputSchema } from '@ks/lib/domain/persons/schemas.mts';
 import { mapPins } from '@ks/lib/domain/pins/map-pins.mts';
@@ -750,6 +754,86 @@ describe('updatePinAction', () => {
 });
 
 const RIETFONTEIN = { name: 'Rietfontein' };
+
+// EXP-04, M3.3.15
+describe('savePlaceNamesAction', () => {
+  const input = (names: unknown[], placeId = PLACE) => ({
+    input: { names, placeId },
+    version: 1,
+  });
+
+  it('replaces the names of a Place and answers its new version', async () => {
+    const { a } = await setup();
+    const saved = await savePlaceNamesAction(
+      input([{ from: '1820', name: 'Port Elizabeth', to: '2021' }])
+    );
+
+    expect(saved.ok && saved.value.version).toBe(2);
+    expect((await a.places.listNames())[0]).toMatchObject({
+      names: [{ name: 'Port Elizabeth' }],
+      placeId: PLACE,
+      version: 2,
+    });
+  });
+
+  it('removes each name for no names', async () => {
+    const { a } = await setup();
+
+    await savePlaceNamesAction(input([{ name: 'A' }]));
+
+    expect((await savePlaceNamesAction({ ...input([]), version: 2 })).ok).toBe(
+      true
+    );
+    expect(await a.places.listNames()).toEqual([]);
+  });
+
+  it('gives conflict for an old version and saves nothing', async () => {
+    const { a } = await setup();
+
+    await savePlaceNamesAction(input([{ name: 'A' }]));
+
+    expect(await savePlaceNamesAction(input([{ name: 'B' }]))).toEqual({
+      error: 'conflict',
+      ok: false,
+    });
+    expect((await a.places.listNames())[0].names).toEqual([{ name: 'A' }]);
+  });
+
+  it('gives not-found for a Place of another Tree', async () => {
+    const { b } = await setup();
+
+    expect(await savePlaceNamesAction(input([{ name: 'A' }], PLACE_B))).toEqual(
+      { error: 'not-found', ok: false }
+    );
+    expect(await b.places.listNames()).toEqual([]);
+  });
+
+  it.each([
+    ['an empty name', input([{ name: ' ' }])],
+    ['a version of 0', { ...input([]), version: 0 }],
+    ['an unknown key', { ...input([]), treeId: PIN }],
+    ['no input', {}],
+  ])('gives invalid for %s', async (_what, raw) => {
+    const { a } = await setup();
+
+    expect(await savePlaceNamesAction(raw)).toEqual({
+      error: 'invalid',
+      ok: false,
+    });
+    expect(await a.places.listNames()).toEqual([]);
+  });
+
+  it('gives not-found when signed out', async () => {
+    const { signedOut } = await setup();
+
+    signedOut();
+
+    expect(await savePlaceNamesAction(input([{ name: 'A' }]))).toEqual({
+      error: 'not-found',
+      ok: false,
+    });
+  });
+});
 
 // EXP-04, PIN-01: M3.3.13
 describe('the name of a Place', () => {

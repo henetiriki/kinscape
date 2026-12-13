@@ -1,4 +1,4 @@
-# Plan: B1464: Two tests fail when the tests run in shuffled order
+# Plan: B1464: Four tests fail when the tests run in shuffled order
 
 - **Spec:** #1464
 - **Requirement IDs:** [NFR-09](../../docs/requirements.md#nfr-09) (the tag of the `db` test)
@@ -13,7 +13,7 @@ Each failing test reads state that another test in its file leaves. Give each te
 - **`cli` › "stamp reads icons the artifact already holds from --published"** (D1). The test copies the index in `dir` as the published file. Only after "stamp writes the index with who ran it and the icon records" does that index hold icon records. Run alone, the test fails with "project/assets/Icons/kse-baptism-christening.svg: no upload and no published record". The test first writes `uploads.json` and runs `cli(['stamp', '--by', 'Test Person', '--uploads', uploads], root, dir)`. Then it copies the index.
 - **`people` layout › "renders its page for a signed-in Account"** (D2). `PeopleLayout` calls `requireSession().catch(…)`. The `requireSession` mock returns `undefined` until `setup()` sets a resolved value. Run alone, the test fails with "Cannot read properties of undefined (reading 'catch')". The test calls `await setup()` as its first step.
 
-No test is skipped, deleted or loosened. Each assertion stays as it is.
+The change skips, deletes or loosens no test. Each assertion stays as it is.
 
 ## Decisions
 

@@ -6,6 +6,7 @@ import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
 import type { NameRow } from '@ks/lib/domain/places/types.ts';
 
 import { PlaceNamesDialog } from '@ks/features/people/components/PlaceNamesDialog';
+import { EMPTY_ROW } from '@ks/lib/domain/places/name-rows.mts';
 import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 
 // EXP-04. Data is synthetic.
@@ -14,7 +15,7 @@ const NAMED: NameRow[] = [
   { from: '1820', name: 'Port Elizabeth', to: '2021' },
   { from: '2021', name: 'Gqeberha', to: '' },
 ];
-const EMPTY: NameRow = { from: '', name: '', to: '' };
+const EMPTY = EMPTY_ROW;
 
 const setup = (
   rows: NameRow[] = NAMED,
@@ -56,13 +57,14 @@ it('saves the rows and the version that it read, then closes', async () => {
   fireEvent.click(button('Save'));
 
   await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  // The request holds the text of the rows. The action parses the dates itself, so a dated name saves.
   expect(save).toHaveBeenCalledWith({
-    input: placeNamesInputSchema.parse({
-      names: NAMED,
-      placeId: PLACE,
-    }),
+    input: { names: NAMED, placeId: PLACE },
     version: 3,
   });
+  expect(
+    placeNamesInputSchema.safeParse(save.mock.calls[0][0].input).success
+  ).toBe(true);
 });
 
 it('shows one empty row for a Place with no name', () => {

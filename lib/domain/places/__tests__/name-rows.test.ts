@@ -41,6 +41,36 @@ describe('checkRows', () => {
     ]);
   });
 
+  // The action parses the request with the same schema, so a dated name must survive that parse.
+  it('gives the trimmed text of each row, which the schema of the action parses with its dates', () => {
+    const result = checkRows(
+      [row(' Port Elizabeth ', ' 1820 ', '2021'), row('Gqeberha', '2021')],
+      PLACE
+    );
+
+    expect(result).toEqual({
+      ok: true,
+      value: {
+        names: [
+          { from: '1820', name: 'Port Elizabeth', to: '2021' },
+          { from: '2021', name: 'Gqeberha', to: '' },
+        ],
+        placeId: PLACE,
+      },
+    });
+
+    const parsed = placeNamesInputSchema.safeParse(result.ok && result.value);
+
+    expect(parsed.success && parsed.data.names[0].from?.date1).toBe('1820');
+  });
+
+  it('refuses a name with a NUL character, as the schema does, and does not throw', () => {
+    expect(checkRows([row('A\0B')], PLACE)).toEqual({
+      error: [{ name: 'Use a name with no hidden character.' }],
+      ok: false,
+    });
+  });
+
   it('accepts no rows', () => {
     expect(checkRows([], PLACE)).toEqual({
       ok: true,

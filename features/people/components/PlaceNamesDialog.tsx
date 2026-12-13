@@ -10,7 +10,7 @@ import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
 import type {
   NameRow,
   NameRowErrors,
-  PlaceNamesInput,
+  PlaceNamesRequest,
 } from '@ks/lib/domain/places/types.ts';
 
 import { Button } from '@ks/app/components/actions/Button';
@@ -18,7 +18,11 @@ import { Alert } from '@ks/app/components/feedback/Alert';
 import { Text } from '@ks/app/components/foundation/Text';
 import { Dialog } from '@ks/app/components/overlays/Dialog';
 import { PlaceNameRow } from '@ks/features/people/components/PlaceNameRow';
-import { checkRows, rowsOf } from '@ks/lib/domain/places/name-rows.mts';
+import {
+  checkRows,
+  EMPTY_ROW,
+  rowsOf,
+} from '@ks/lib/domain/places/name-rows.mts';
 import { MAX_PLACE_NAMES } from '@ks/lib/domain/places/schemas.mts';
 
 import styles from '@ks/features/people/components/PlaceNamesDialog.module.css';
@@ -35,7 +39,7 @@ type PlaceNamesDialogProps = {
   rows: NameRow[];
   /** Saves the names. A rejection reads as a failed save. */
   save: (request: {
-    input: PlaceNamesInput;
+    input: PlaceNamesRequest;
     version: number;
   }) => Promise<SaveNamesResult>;
   /** The Place `version` that the client read with `rows`. */
@@ -71,10 +75,7 @@ const useRows = (initial: readonly NameRow[], version: number) => {
 
   return {
     add: () => {
-      setEntries([
-        ...entries,
-        { key: next, row: { from: '', name: '', to: '' } },
-      ]);
+      setEntries([...entries, { key: next, row: EMPTY_ROW }]);
       setNext(next + 1);
     },
     change: (index: number, row: NameRow) => {

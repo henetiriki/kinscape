@@ -19,6 +19,7 @@ import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { personInputSchema } from '@ks/lib/domain/persons/schemas.mts';
 import { mapPins } from '@ks/lib/domain/pins/map-pins.mts';
 import { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
+import { checkRows } from '@ks/lib/domain/places/name-rows.mts';
 import { placeInputSchema } from '@ks/lib/domain/places/schemas.mts';
 import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
 import { startSession } from '@ks/server/auth/sessions.mts';
@@ -774,6 +775,34 @@ describe('savePlaceNamesAction', () => {
       placeId: PLACE,
       version: 2,
     });
+  });
+
+  // The dialog sends what `checkRows` builds. A dated name once failed here, because it sent parsed dates.
+  it('saves the request that the dialog builds for a dated name', async () => {
+    const { a } = await setup();
+    const checked = checkRows(
+      [
+        { from: '1820', name: ' Port Elizabeth ', to: '2021' },
+        { from: '2021', name: 'Gqeberha', to: '' },
+      ],
+      PLACE as PlaceId
+    );
+    const saved = await savePlaceNamesAction({
+      input: checked.ok && checked.value,
+      version: 1,
+    });
+
+    expect(saved.ok).toBe(true);
+    expect(
+      (await a.places.listNames())[0].names.map(name => [
+        name.name,
+        name.from?.date1,
+        name.to?.date1,
+      ])
+    ).toEqual([
+      ['Port Elizabeth', '1820', '2021'],
+      ['Gqeberha', '2021', undefined],
+    ]);
   });
 
   it('removes each name for no names', async () => {

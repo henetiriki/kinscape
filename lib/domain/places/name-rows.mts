@@ -1,22 +1,22 @@
+import type { FuzzyDateError } from '#ks/lib/domain/dates/types.ts';
+import type { FormIssue } from '#ks/lib/domain/forms/types.ts';
 import type { PlaceId } from '#ks/lib/domain/ids/types.ts';
 import type {
   NameRow,
   NameRowErrors,
   PlaceName,
-  PlaceNamesInput,
+  PlaceNamesRequest,
 } from '#ks/lib/domain/places/types.ts';
 import type { Result } from '#ks/lib/domain/result/types.ts';
 
 import { fuzzyDateMessage } from '#ks/lib/domain/dates/fuzzy-date-text.mts';
-import {
-  formatFuzzyDate,
-  parseFuzzyDate,
-} from '#ks/lib/domain/dates/fuzzy-date.mts';
+import { formatFuzzyDate } from '#ks/lib/domain/dates/fuzzy-date.mts';
 import { MAX_NAME } from '#ks/lib/domain/persons/schemas.mts';
-import { placeNamesInputSchema } from '#ks/lib/domain/places/schemas.mts';
+import { placeNameSchema } from '#ks/lib/domain/places/schemas.mts';
 import { err, ok } from '#ks/lib/domain/result/result.mts';
 
-const REVERSED = 'Enter a To date after the From date.';
+/** The row of a Place with no name, and the row that "Add a name" adds. */
+export const EMPTY_ROW: NameRow = { from: '', name: '', to: '' };
 
 /** The rows of the dialog for the saved names: the text of each name and date. */
 export const rowsOf = (names: readonly PlaceName[]): NameRow[] =>
@@ -26,47 +26,62 @@ export const rowsOf = (names: readonly PlaceName[]): NameRow[] =>
     to: to === undefined ? '' : formatFuzzyDate(to),
   }));
 
-/** The message of a date text that does not read, or undefined for a blank or a good date. */
-const dateProblem = (text: string): string | undefined => {
-  const trimmed = text.trim();
+/** The text of a row without the blanks at its ends: the input that `placeNameSchema` reads. */
+const trimmed = ({ from, name, to }: NameRow): NameRow => ({
+  from: from.trim(),
+  name: name.trim(),
+  to: to.trim(),
+});
 
-  if (trimmed === '') return undefined;
-  const parsed = parseFuzzyDate(trimmed);
+/** The message of an issue of `placeNameSchema` on `field`. `text` is the trimmed text of that field. */
+const messageOf = (
+  field: keyof NameRow,
+  { code, message }: FormIssue,
+  text: string
+): string => {
+  if (field === 'name') {
+    if (code === 'too_big') return `Use ${MAX_NAME} characters or fewer.`;
 
-  return parsed.ok ? undefined : fuzzyDateMessage(parsed.error, trimmed);
+    return message === 'required'
+      ? 'Enter a name.'
+      : 'Use a name with no hidden character.';
+  }
+
+  return message === 'to-before-from'
+    ? 'Enter a To date after the From date.'
+    : fuzzyDateMessage(message as FuzzyDateError, text);
 };
 
-/** The errors of one row. The checks match `placeNamesInputSchema` and give a message for each. */
-const errorsOf = ({ from, name, to }: NameRow): NameRowErrors => {
-  const text = name.trim();
-  const fromMessage = dateProblem(from);
-  const toMessage = dateProblem(to);
-  const first = parseFuzzyDate(from.trim());
-  const last = parseFuzzyDate(to.trim());
-  const reversed =
-    first.ok && last.ok && last.value.latestDay < first.value.earliestDay;
+/** The errors of one row: the message of each field that `placeNameSchema` refuses. */
+const errorsOf = (row: NameRow): NameRowErrors => {
+  const text = trimmed(row);
+  const parsed = placeNameSchema.safeParse(text);
+  const errors: NameRowErrors = {};
 
-  return {
-    ...(fromMessage && { from: fromMessage }),
-    ...(text === '' && { name: 'Enter a name.' }),
-    ...(text.length > MAX_NAME && {
-      name: `Use ${MAX_NAME} characters or fewer.`,
-    }),
-    ...((toMessage || reversed) && { to: toMessage ?? REVERSED }),
-  };
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      // `placeNameSchema` has the keys `from`, `name` and `to`, and the text has no other key.
+      const field = issue.path[0] as keyof NameRow;
+
+      errors[field] = messageOf(field, issue, text[field]);
+    }
+  }
+
+  return errors;
 };
 
 /**
- * Checks the rows of the dialog (EXP-04). It gives the input to save, or the errors of each row, in
- * row order, with `{}` for a row that has none.
+ * Checks the rows of the dialog (EXP-04). It gives the request to save, or the errors of each row, in
+ * row order, with `{}` for a row that has none. The request holds the trimmed text of each row, the
+ * shape that `placeNamesInputSchema` reads, so the action parses the dates itself.
  */
 export const checkRows = (
   rows: readonly NameRow[],
   placeId: PlaceId
-): Result<PlaceNamesInput, NameRowErrors[]> => {
+): Result<PlaceNamesRequest, NameRowErrors[]> => {
   const errors = rows.map(errorsOf);
 
   if (errors.some(error => Object.keys(error).length > 0)) return err(errors);
 
-  return ok(placeNamesInputSchema.parse({ names: rows, placeId }));
+  return ok({ names: rows.map(trimmed), placeId });
 };

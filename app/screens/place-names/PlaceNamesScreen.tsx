@@ -9,6 +9,7 @@ import { FARM, MapFrame, noop } from '@ks/app/screens/map-frame';
 import { popupOf } from '@ks/app/screens/map-pin-popup/MapPinPopupScreen';
 import { PlaceNamesDialog } from '@ks/features/people';
 import { CHAIN_DATE } from '@ks/lib/design/samples.mts';
+import { EMPTY_ROW } from '@ks/lib/domain/places/name-rows.mts';
 
 const PLACE = '01900000-0000-7000-a000-0000000000c1' as PlaceId;
 
@@ -34,12 +35,9 @@ const SAVES = {
 /** The rows and the save of each look. `empty` is a Place with no name: one empty row. */
 const LOOKS = {
   conflict: { rows: NAMED, save: SAVES.conflict },
-  empty: { rows: [{ from: '', name: '', to: '' }], save: SAVES.held },
+  empty: { rows: [EMPTY_ROW], save: SAVES.held },
   errors: {
-    rows: [
-      { from: '', name: '', to: '' },
-      { from: '1850', name: 'Gqeberha', to: '1820' },
-    ],
+    rows: [EMPTY_ROW, { from: '1850', name: 'Gqeberha', to: '1820' }],
     save: SAVES.held,
   },
   leave: { rows: NAMED, save: SAVES.held },

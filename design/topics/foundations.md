@@ -80,6 +80,7 @@ The `$description` of each `radius` and `shadow` token says where it goes.
 | `popup`         | Popups, menus: fade and 4px rise                                        |
 | `sheet`         | Phone sheet: slides; follows the finger while dragged                   |
 | `read`          | A wait, not a step: a success Toast and the date notice leave after 4 s |
+| `spin`          | One turn of the busy spinner of a Button, with no easing curve          |
 | `easing`        | The curve of each motion: write it after the duration                   |
 | `press-offset`  | Button press: 1px down                                                  |
 | `rise-offset`   | Toast: starts 4px low and rises                                         |

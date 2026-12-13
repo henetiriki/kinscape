@@ -76,6 +76,15 @@ The issue leaves this to the plan.
 6. Scratch check: branch `scratch/C1466-order-dependence` from the Chore branch. Add one test file with five tests that each add one to a shared counter and expect their own position. A shuffle passes all five only with a chance of 1 in 120. Open a ready PR to `main`, so that CI runs. Record the failed `test-shuffle` run and its seed. Close the PR and delete the branch.
 7. After the merge, record the first `test-shuffle` run on `main`.
 
+## Evidence
+
+Failing test before the job exists (order of work, step 1):
+
+```
+AssertionError: expected undefined to be 'npm test -- --coverage.enabled=false …' // Object.is equality
+ ❯ scripts/__tests__/ci-shards.test.ts:149:23
+```
+
 ## Risks
 
 - A seed can expose an older order dependence that #1464 did not find. The seed in the log lets a Bug name the order. D3 decides whether that blocks a merge.

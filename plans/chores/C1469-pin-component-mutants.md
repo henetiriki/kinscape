@@ -2,7 +2,7 @@
 
 - **Spec:** #1469
 - **Requirement IDs:** None: test tooling
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -45,7 +45,7 @@ The Chore asks for a rerun score "higher than 85.7%", from a run over 1,091 muta
 - **B.** Keep 85.7% as the bar. A rerun can pass it while new survivors stay, or fail it after the build kills each survivor of 1,091.
 - **Other:** your own.
 
-Recommended: A, because only two runs over the same mutants show what the new tests add.
+**Answer: A** (@henetiriki)
 
 **D2 · Who builds the Chore** · Decides: Tech lead
 
@@ -56,7 +56,7 @@ The Chore needs two runs of all of `app/components/**`, and one Stryker run for 
 - **C.** The CI build kills the survivors of the six files that the Chore names, with a Stryker run for each file. The tech lead runs phases 1 and 3 and the other files in a local session. The `MapLayout.tsx` run alone can pass 45 minutes.
 - **Other:** your own.
 
-Recommended: A, because only a local session can finish the two full runs.
+**Answer: A** (@henetiriki)
 
 **D3 · The size of the PR** · Decides: Tech lead
 
@@ -66,7 +66,7 @@ The Chore names 156 survivors. Three test lines for each survivor give about 470
 - **B.** Split the Chore, as D2 B does.
 - **Other:** your own.
 
-Recommended: A, because the tests of one Chore share one list run and one rerun.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

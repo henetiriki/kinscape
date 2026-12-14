@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { parseAccountId } from '@ks/lib/domain/ids/ids.mts';
 import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
 import {
   endedSessionCookie,
+  endSession,
+  resumeSession,
   sessionCookie,
   sessionOf,
   startSession,
@@ -38,6 +40,29 @@ describe('sessionOf', () => {
     };
 
     expect(await sessionOf(store, NOW, 'x'.repeat(43))).toBeUndefined();
+  });
+});
+
+// NFR-03
+describe('resumeSession', () => {
+  it('makes no store lookup for a malformed token', async () => {
+    const store = memorySessions();
+    const find = vi.spyOn(store, 'find');
+
+    expect(await resumeSession(store, NOW, 'nope')).toBeUndefined();
+    expect(find).not.toHaveBeenCalled();
+  });
+});
+
+// NFR-03
+describe('endSession', () => {
+  it('makes no store removal for a malformed token', async () => {
+    const store = memorySessions();
+    const remove = vi.spyOn(store, 'remove');
+
+    await endSession(store, 'nope');
+
+    expect(remove).not.toHaveBeenCalled();
   });
 });
 

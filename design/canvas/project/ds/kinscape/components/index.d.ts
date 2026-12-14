@@ -303,6 +303,19 @@ type MapMarker = {
 /** The props of the field of the search bar: those of an `input`, less the ones that the bar sets. */
 type SearchInput = Omit<ComponentProps<'input'>, 'aria-label' | 'className' | 'form' | 'id' | 'onKeyDown' | 'results' | 'size' | 'type'>;
 
+/** What `politiesAt` and `politiesOver` read. `BoundaryData` fits it with no change. */
+export type PolityLookup = {
+    boundaries: Pick<BoundaryData['boundaries'][number], 'geometry' | 'polity' | 'validFrom' | 'validTo'>[];
+    names: Pick<Name, 'name' | 'polity' | 'validFrom' | 'validTo'>[];
+};
+/** The days that a list of rows holds. A joined part holds the rows of its first day. */
+export type PolityPart = {
+    rows: PolityRow[];
+} & Validity;
+/** A Polity that holds a point, and its name on the day. */
+export type PolityRow = Pick<Name, 'name' | 'polity'>;
+type Name = BoundaryData['names'][number];
+
 declare const boundaryFeature: z.ZodObject<{
     geometry: z.ZodObject<{
         coordinates: z.ZodCustom<number[][][][], number[][][][]>;
@@ -315,8 +328,8 @@ declare const boundaryFeature: z.ZodObject<{
         }>;
         contested: z.ZodBoolean;
         level: z.ZodEnum<{
-            polity: "polity";
             district: "district";
+            polity: "polity";
         }>;
         polity: z.ZodString;
         source: z.ZodString;
@@ -529,6 +542,319 @@ export type PersonView = {
 /** GEDCOM 7 codes: male, female, intersex (X) and unknown. */
 export type Sex = PersonInput['sex'];
 
+/** Each Event type, in the order of `EVENT_TYPES`. */
+declare const ALL_EVENTS: PinEventType[];
+/** The directions of the Branch filter. */
+declare const BRANCHES: readonly ["ancestors", "descendants"];
+/**
+ * The filters with no filter active: each Event type is on, the Person is "Anyone", Branch is
+ * "Everyone" and no surname token is set. It is the start value, and the value of "Clear filters".
+ */
+declare const NO_FILTERS: PinFilters;
+/**
+ * The number of active fields, for the badge of the Filters tab. The Event type field is active
+ * when a chip is off, Person when one is picked and Surname when it holds a token. Branch is active
+ * when it has a direction and a Person (D2).
+ */
+declare const activeFields: ({ branch, branchPerson, events, person, surnames, }: PinFilters) => number;
+/**
+ * A test of a Pin against the filters: its Event type is on, it belongs to the picked Person, to a
+ * Person that a token keeps and to the branch. The tokens and the branch run over the Persons and
+ * the links once, so each Pin costs one `Set` lookup for each (NFR-01).
+ */
+declare const pinKeeper: ({ branch, branchPerson, events, person, surnames }: PinFilters, { links, people, }: {
+    links: readonly ParentLink[];
+    people: readonly PersonSummary[];
+}) => ((pin: Pick<MapPin, "eventType" | "personId">) => boolean);
+/**
+ * The filters with a new Branch direction. A change between the two directions keeps the Person; a
+ * change to "Everyone" clears it (D3).
+ */
+declare const withBranch: (filters: PinFilters, branch: "" | Branch) => PinFilters;
+
+/** The caps of a Pin's address and sources. A form uses them to set the same limit. */
+declare const MAX_ADDRESS = 500;
+declare const MAX_SOURCES = 10000;
+/** The most Pins that `listPins` and `listPinsOn` return, ordered by id (a Tree holds 10,000). */
+declare const MAX_PINS = 10000;
+/**
+ * The Event types (PIN-03), in the order of `EVENT_ORDER` in `lib/ui`: `lib/ui` may not import
+ * the domain, so a test keeps the two lists equal. `land` is land ownership and `baptism` is
+ * baptism or christening.
+ */
+declare const EVENT_TYPES: readonly ["birth", "baptism", "residence", "marriage", "divorce", "death", "burial", "land", "occupation", "other"];
+/** What a client may save for a Pin (PIN-03): a Person at a Place on a date. */
+declare const pinInputSchema: z.ZodObject<{
+    address: z.ZodDefault<z.ZodString>;
+    date: z.ZodPipe<z.ZodString, z.ZodTransform<import("../dates/types.ts").FuzzyDate, string>>;
+    eventType: z.ZodEnum<{
+        other: "other";
+        baptism: "baptism";
+        birth: "birth";
+        burial: "burial";
+        death: "death";
+        divorce: "divorce";
+        land: "land";
+        marriage: "marriage";
+        occupation: "occupation";
+        residence: "residence";
+    }>;
+    id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PinId, string>>;
+    notes: z.ZodDefault<z.ZodString>;
+    personId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PersonId, string>>;
+    placeId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PlaceId, string>>;
+    sources: z.ZodDefault<z.ZodString>;
+}, z.core.$strict>;
+/** What `createPinAction` takes: `pinInputSchema` with `place` in the place of `placeId`. */
+declare const pinFormSchema: z.ZodObject<{
+    place: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        kind: z.ZodLiteral<"new">;
+        name: z.ZodOptional<z.ZodString>;
+        id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PlaceId, string>>;
+        latitude: z.ZodNumber;
+        longitude: z.ZodNumber;
+        precision: z.ZodDefault<z.ZodEnum<{
+            approximate: "approximate";
+            street: "street";
+            building: "building";
+            erf: "erf";
+            farm: "farm";
+            suburb: "suburb";
+            town: "town";
+            district: "district";
+            province: "province";
+        }>>;
+    }, z.core.$strict>, z.ZodObject<{
+        id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PlaceId, string>>;
+        kind: z.ZodLiteral<"existing">;
+        name: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>], "kind">;
+    address: z.ZodDefault<z.ZodString>;
+    id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PinId, string>>;
+    date: z.ZodPipe<z.ZodString, z.ZodTransform<import("../dates/types.ts").FuzzyDate, string>>;
+    sources: z.ZodDefault<z.ZodString>;
+    notes: z.ZodDefault<z.ZodString>;
+    eventType: z.ZodEnum<{
+        other: "other";
+        baptism: "baptism";
+        birth: "birth";
+        burial: "burial";
+        death: "death";
+        divorce: "divorce";
+        land: "land";
+        marriage: "marriage";
+        occupation: "occupation";
+        residence: "residence";
+    }>;
+    personId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PersonId, string>>;
+}, z.core.$strict>;
+/**
+ * What `updatePinAction` takes: `pinFormSchema` with the `version` that the client read, and a
+ * Place that stays, is an existing Place or is a new point. "Stays" carries no precision: an update
+ * never changes a Place that other Pins hold.
+ */
+declare const pinUpdateSchema: z.ZodObject<{
+    place: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        kind: z.ZodLiteral<"new">;
+        name: z.ZodOptional<z.ZodString>;
+        id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PlaceId, string>>;
+        latitude: z.ZodNumber;
+        longitude: z.ZodNumber;
+        precision: z.ZodDefault<z.ZodEnum<{
+            approximate: "approximate";
+            street: "street";
+            building: "building";
+            erf: "erf";
+            farm: "farm";
+            suburb: "suburb";
+            town: "town";
+            district: "district";
+            province: "province";
+        }>>;
+    }, z.core.$strict>, z.ZodObject<{
+        id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PlaceId, string>>;
+        kind: z.ZodLiteral<"existing">;
+        name: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>, z.ZodObject<{
+        kind: z.ZodLiteral<"stays">;
+        name: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>], "kind">;
+    version: z.ZodNumber;
+    address: z.ZodDefault<z.ZodString>;
+    id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PinId, string>>;
+    date: z.ZodPipe<z.ZodString, z.ZodTransform<import("../dates/types.ts").FuzzyDate, string>>;
+    sources: z.ZodDefault<z.ZodString>;
+    notes: z.ZodDefault<z.ZodString>;
+    eventType: z.ZodEnum<{
+        other: "other";
+        baptism: "baptism";
+        birth: "birth";
+        burial: "burial";
+        death: "death";
+        divorce: "divorce";
+        land: "land";
+        marriage: "marriage";
+        occupation: "occupation";
+        residence: "residence";
+    }>;
+    personId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PersonId, string>>;
+}, z.core.$strict>;
+
+/** The days on which a Pin is the only Pin that its Place shows. */
+export type AlonePart = {
+    id: Pin['id'];
+} & Validity;
+/** The direction of the Branch filter. */
+export type Branch = (typeof BRANCHES)[number];
+/** A row of `ChainRows`. `days` is there only if the chain has more than one part. */
+export type ChainRow = {
+    days?: string;
+    name: string;
+};
+/**
+ * What `checkPin` returns: the Pin, its new Place for a new point, and the `name` that the form
+ * gives its Place.
+ */
+export type CheckedPin = {
+    name?: string;
+    pin: PinInput;
+    place?: PlaceInput;
+};
+/**
+ * What `checkPinUpdate` returns: the Pin without a Place id, the `name` for its Place, the new
+ * Place for a new point, the id of an existing Place, and the `version` that the client read.
+ */
+export type CheckedPinUpdate = {
+    name?: string;
+    pin: Omit<PinInput, 'placeId'>;
+    place?: PlaceInput;
+    placeId?: PinInput['placeId'];
+    version: number;
+};
+/** What `firstPinOf` finds. `none`: the Person has no Pin. `off-map`: the map can show no Pin. `hidden`: the filters hide each Pin that the map can show; the Pin is the first of them. `kept`: the first Pin that the filters keep. `day` is the Map date for the Pin. */
+export type FirstPin = {
+    day: Day;
+    kind: 'hidden' | 'kept';
+    pin: MapPin;
+} | {
+    kind: 'none';
+} | {
+    kind: 'off-map';
+};
+/** The size of the halo of an uncertain Pin: the larger the step, the less sure the date. */
+export type HaloStep = 'far' | 'month' | 'near' | 'year';
+/** A `MapPin` of one Person's list, with the name of its Place if it has one, and its chain (PIN-05). */
+export type ListedPin = {
+    chain: PolityPart[];
+    placeName?: string;
+} & MapPin;
+/**
+ * What the map needs of a Pin (NFR-03): the position of its Place, the span of its record, its event type and the
+ * parts of its date. `date2` is there only for a Pin with two dates. It holds the id of its
+ * Place, so "Add a pin here" can join that Place. It holds the Person id, so the filters can match
+ * a Person. It holds no address, source or note.
+ */
+export type MapPin = {
+    eventType: PinEventType;
+    id: Pin['id'];
+    personId: PinInput['personId'];
+    placeId: Place['id'];
+    span: Validity;
+} & Pick<FuzzyDate, 'date1' | 'date2' | 'qualifier'> & Pick<Place, 'latitude' | 'longitude'>;
+/** The reason that the map cannot show a Pin (D3, D5). The first that applies wins. */
+export type OffMapReason = 'before-map' | 'outside-life' | 'outside-map';
+/** What the route of one Person's Pins answers: the Person and their Pins in order (EXP-05). */
+export type PersonPins = {
+    person: PersonSummary;
+    pins: ListedPin[];
+};
+/** A saved Pin. `version` starts at 1 and rises by 1 for each update. */
+export type Pin = {
+    version: number;
+} & PinInput;
+/**
+ * What the popup shows of a Pin beyond the Pin of the map (PIN-02), the precision of its Place, and
+ * the names of its Place with the `version` that one read gave with them (EXP-04). It holds no date
+ * of the Pin.
+ */
+export type PinDetails = {
+    address: PinInput['address'];
+    chain: PolityPart[];
+    eventType: PinEventType;
+    givenNames: string;
+    placeNames: PlaceName[];
+    placeVersion: Place['version'];
+    precision: Place['precision'];
+    surname: string;
+};
+/**
+ * What the edit form needs of a Pin (PIN-02): the form fields, the date as text, the point and
+ * precision of its Place, and the `version`. It holds no Pin id or Place id.
+ */
+export type PinEditFields = {
+    date: string;
+    personId: PinInput['personId'];
+    version: number;
+} & Pick<PinInput, 'address' | 'eventType' | 'notes' | 'sources'> & Pick<Place, 'latitude' | 'longitude' | 'precision'>;
+/** The kind of life event a Pin records. `lib/ui/types.ts` has the same list for the UI, as `EventType`. The names differ because the design system bundle declares both in one file. */
+export type PinEventType = PinInput['eventType'];
+/** The error kind of each form field that failed. A kind never holds input text. */
+export type PinFieldErrors = {
+    fields: {
+        address?: 'too-long';
+        date?: 'required' | FuzzyDateError;
+        eventType?: 'required' | 'unknown';
+        latitude?: 'not-a-number' | 'out-of-range' | 'required';
+        longitude?: 'not-a-number' | 'out-of-range' | 'required';
+        name?: 'too-long';
+        notes?: 'too-long';
+        personId?: 'required';
+        place?: 'required';
+        precision?: 'unknown';
+        sources?: 'too-long';
+    };
+};
+/**
+ * The filters of the map's Filters tab. `events` holds the Event types whose chips are on. `person`
+ * is a Person id, and the empty string is "Anyone". `surnames` holds the tokens of the Surname field.
+ * `branch` is a direction, and the empty string is "Everyone". `branchPerson` is the Person of the
+ * branch. Branch is active only when both are set.
+ */
+export type PinFilters = {
+    branch: '' | Branch;
+    branchPerson: '' | PinInput['personId'];
+    events: PinEventType[];
+    person: '' | PinInput['personId'];
+    surnames: string[];
+};
+/** What a client saves for a Pin. */
+export type PinInput = z.output<typeof pinInputSchema>;
+/** What `placePinsOf` finds: `shown`, `jump` to the day of the nearest kept Pin, `hidden` by the filters, or `none` the map can show. */
+export type PlacePins = {
+    day: Day;
+    kind: 'jump';
+} | {
+    kind: 'hidden' | 'none' | 'shown';
+};
+/** What a save answers: the `MapPin` of the saved Pin and its chain of Polities (PIN-05). */
+export type SavedPin = {
+    chain: PolityPart[];
+    pin: MapPin;
+};
+/** A Place that shows two or more Pins on a day: its position, as longitude and latitude, and those Pins. */
+export type SharedPlace = {
+    pins: ShownPin[];
+    position: [number, number];
+};
+/** A `MapPin` with the days on which the map shows it (`shownDays`). */
+export type ShownPin = {
+    shown: Validity;
+} & MapPin;
+/** A Pin with the days of its record: its date clipped by the birth and death of its Person. */
+export type SpannedPin = {
+    span: Validity;
+} & Pin;
+
 /**
  * The most Places a list returns. Each Pin may have its own Place, and the map checks 10,000 Pins,
  * so this matches `MAX_RELATIONSHIPS`.
@@ -548,13 +874,13 @@ declare const placeInputSchema: z.ZodObject<{
     longitude: z.ZodNumber;
     precision: z.ZodDefault<z.ZodEnum<{
         approximate: "approximate";
-        district: "district";
         street: "street";
         building: "building";
         erf: "erf";
         farm: "farm";
         suburb: "suburb";
         town: "town";
+        district: "district";
         province: "province";
     }>>;
 }, z.core.$strict>;
@@ -630,6 +956,59 @@ export type PlaceNamesInput = z.output<typeof placeNamesInputSchema>;
 export type PlaceNamesRequest = z.input<typeof placeNamesInputSchema>;
 /** How exactly a Place is known. Not the `Precision` of a date. */
 export type PlacePrecision = PlaceInput['precision'];
+
+/**
+ * The most Relationships a list returns. A Tree holds about 2,000 Persons (NFR sizing) and about
+ * 4,000 Relationships, so this leaves 2.5 times headroom.
+ */
+declare const MAX_RELATIONSHIPS = 10000;
+/** The issue message of a divorce before the marriage; `checkRelationshipInput` reads it. */
+declare const DIVORCE_BEFORE_MARRIAGE = "divorce is before marriage";
+/** What a client saves for a Relationship (PPL-02): a parent has a subtype, a spouse has dates. */
+declare const relationshipInputSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
+    childId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PersonId, string>>;
+    id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").RelationshipId, string>>;
+    parentId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PersonId, string>>;
+    subtype: z.ZodEnum<{
+        step: "step";
+        adoptive: "adoptive";
+        biological: "biological";
+    }>;
+    type: z.ZodLiteral<"parent">;
+}, z.core.$strict>, z.ZodObject<{
+    divorce: z.ZodOptional<z.ZodPipe<z.ZodOptional<z.ZodString>, z.ZodTransform<import("../dates/types.ts").FuzzyDate | undefined, string | undefined>>>;
+    id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").RelationshipId, string>>;
+    marriage: z.ZodOptional<z.ZodPipe<z.ZodOptional<z.ZodString>, z.ZodTransform<import("../dates/types.ts").FuzzyDate | undefined, string | undefined>>>;
+    personAId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PersonId, string>>;
+    personBId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PersonId, string>>;
+    type: z.ZodLiteral<"spouse">;
+}, z.core.$strict>], "type">;
+
+/** A biological or adoptive parent link, as the Branch filter reads it. */
+export type ParentLink = Pick<Extract<RelationshipInput, {
+    type: 'parent';
+}>, 'childId' | 'parentId'>;
+/** How a parent is related to a child. */
+export type ParentSubtype = Extract<RelationshipInput, {
+    type: 'parent';
+}>['subtype'];
+/** Why `checkRelationship` refuses an input. */
+export type Refusal = 'cycle' | 'duplicate' | 'self' | 'third-biological-parent';
+/** A Relationship of one Person, with the Person at its other end. */
+export type RelatedPerson = {
+    person: PersonView;
+    relationship: Relationship;
+};
+/** A saved Relationship. */
+export type Relationship = {
+    version: number;
+} & RelationshipInput;
+/** The three groups of the Relationships of a Person. */
+export type RelationshipGroup = 'children' | 'parents' | 'spouses';
+/** What a client saves for a Relationship. */
+export type RelationshipInput = z.output<typeof relationshipInputSchema>;
+/** Every result code of the Relationship actions: a refusal, a store error or an input error. */
+export type RelationshipSaveError = 'conflict' | 'divorce-before-marriage' | 'invalid' | 'not-found' | 'tree-full' | Refusal;
 
 /** The days a fact holds: `[validFrom, validTo)`, so `validTo` is exclusive; null = still current. */
 export type Validity = {
@@ -1174,6 +1553,20 @@ export declare const PinFan: ({ children, looks, onOpen, pins, }: {
     pins: FanPin[];
 }) => import("react").JSX.Element;
 export type PinFanProps = Parameters<typeof PinFan>[0];
+
+/**
+ * One Pin of the Person panel (EXP-05). With no `reason` the content is one button that runs
+ * `onSelect`. With a `reason` the Pin is not on the map, so the content is plain text with no hover.
+ * `onEdit` adds an "Edit" link beside the content. Each handler gets the Pin.
+ */
+export declare const PinRow: ({ onEdit, onSelect, pin, reason, state, }: {
+    onEdit?: (pin: ListedPin) => void;
+    onSelect?: (pin: ListedPin) => void;
+    pin: ListedPin;
+    reason?: OffMapReason;
+    state?: ControlState;
+}) => import("react").JSX.Element;
+export type PinRowProps = Parameters<typeof PinRow>[0];
 
 /** Each Event type's path, copied from design/source/kse-*.svg (design/topics/map.md › Event glyphs). A test keeps them in step. */
 declare const EVENT_PATHS: {

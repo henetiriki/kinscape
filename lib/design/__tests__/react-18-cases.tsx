@@ -69,6 +69,7 @@ import { LayersButton } from '@ks/features/map/components/LayersButton';
 import { Legend } from '@ks/features/map/components/Legend';
 import { Panel } from '@ks/features/map/components/Panel';
 import { PinFan } from '@ks/features/map/components/PinFan';
+import { PinRow } from '@ks/features/map/components/PinRow';
 import { SearchBar } from '@ks/features/map/components/SearchBar';
 import { SourcesList } from '@ks/features/map/components/SourcesDialog';
 import { ZoomControls } from '@ks/features/map/components/ZoomControls';
@@ -92,6 +93,7 @@ import {
   FILTER_PEOPLE,
   FILTER_PEOPLE_WITH_ONE,
   LAYER_GROUPS,
+  LISTED_PINS,
   LONG_NOTES,
   MAP_DATE,
   NO_RESULTS,
@@ -241,6 +243,7 @@ export const COMPONENTS = {
   PickerRow,
   PinFan,
   PinPopup,
+  PinRow,
   PlacedPinPopup,
   PlacedPopup,
   PlaceNameRow,
@@ -1047,6 +1050,27 @@ export const CASES: [string, ReactElement][] = [
       {[<CountMarker count={12} key='marker' />]}
     </PinFan>,
   ],
+  ...(
+    [
+      { index: 0, name: 'default' },
+      { index: 0, name: 'hover', state: 'hover' },
+      { index: 0, name: 'focus', state: 'focus' },
+      { index: 0, name: 'pressed', state: 'active' },
+      { index: 1, name: 'with Edit' },
+      { index: 5, name: 'before 1652', reason: 'before-map' },
+      { index: 3, name: 'outside the map', reason: 'outside-map' },
+      { index: 4, name: 'outside the life', reason: 'outside-life' },
+    ] as const
+  ).map(({ index, name, ...look }): [string, ReactElement] => [
+    `PinRow · ${name}`,
+    <PinRow
+      key={name}
+      onEdit={noop}
+      onSelect={noop}
+      pin={LISTED_PINS[index]}
+      {...look}
+    />,
+  ]),
   ['Legend · default', <Legend key='legend' />],
   ['Legend · drawn marks', <Legend key='drawn' rows={DRAWN_LEGEND_ROWS} />],
   ...EVENT_TYPES.map((event): [string, ReactElement] => [

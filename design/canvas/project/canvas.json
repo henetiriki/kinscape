@@ -927,14 +927,6 @@
       "h": 844,
       "title": "Person panel — phone sheet",
       "page": "map"
-    },
-    "Pin-row.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 1440,
-      "h": 900,
-      "title": "Pin row — states (draft)",
-      "page": "drafts"
     }
   },
   "order": [
@@ -1032,8 +1024,7 @@
     "Place-names-leave.dc.html",
     "Place-names-conflict.dc.html",
     "Map-person.dc.html",
-    "Map-phone-person.dc.html",
-    "Pin-row.dc.html"
+    "Map-phone-person.dc.html"
   ],
   "notes": {
     "people-list-title": {
@@ -1090,8 +1081,8 @@
       "title": "KinScape design system",
       "namespace": "kinscape",
       "artifact": "https://claude.ai/artifact/3beQGzd1oHSga2LhPanAVi",
-      "version": "1797195083-a9e5",
-      "copiedAt": "2026-12-13T20:51:45Z"
+      "version": "1797275331-7c0e",
+      "copiedAt": "2026-12-14T19:09:43Z"
     }
   ]
 }

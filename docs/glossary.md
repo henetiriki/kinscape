@@ -20,7 +20,7 @@ The linked file owns each meaning.
 | Jurisdiction chain | The Polities that contain a point on a date, and their dated parents                      | [Key concepts](requirements.md#key-concepts)                    |
 | Map date           | The date that the date control shows                                                      | [Key concepts](requirements.md#key-concepts)                    |
 | Person             | An individual in the family tree                                                          | [Key concepts](requirements.md#key-concepts)                    |
-| Pin                | A Person tied to a Place for a date or date range                                         | [Key concepts](requirements.md#key-concepts)                    |
+| Pin                | A Person tied to a Place, or to no known Place, for a date or date range                  | [Key concepts](requirements.md#key-concepts)                    |
 | Place              | A physical location, separate from its names and rulers                                   | [Key concepts](requirements.md#key-concepts)                    |
 | Place name         | A name that a Place had for a period                                                      | [Key concepts](requirements.md#key-concepts)                    |
 | Plan               | How to build a Spec, Bug or Chore                                                         | [How we work](how-we-work.md#intent-spec-plan)                  |
@@ -30,6 +30,7 @@ The linked file owns each meaning.
 | Spec               | One slice of an Intent, small enough for one pull request                                 | [How we work](how-we-work.md#intent-spec-plan)                  |
 | Tech lead          | The person who decides how to build it                                                    | [How we work](how-we-work.md#roles-and-labels-whose-turn-is-it) |
 | Tree               | The people, relationships, pins, sources and places that Accounts work on                 | [Key concepts](requirements.md#key-concepts)                    |
+| Unmapped pin       | A Pin with a date and no Place, whose Person has no Pin with a Place                      | [Key concepts](requirements.md#key-concepts)                    |
 | Viewer             | Whoever reads a Tree                                                                      | [Key concepts](requirements.md#key-concepts)                    |
 
 ## Glossary terms

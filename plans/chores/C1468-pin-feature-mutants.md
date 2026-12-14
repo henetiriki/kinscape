@@ -101,6 +101,11 @@ The issue asks for one line in the plan for each survivor that no test can kill.
 
 Scores of `features/**`: 91.3% in #1468 (3,378 mutants). 90.89% on the first run here, with the static tests (288 survivors). 97.66% on the rerun (74 survivors, 3,162 valid mutants).
 
+## Deviations
+
+- Nine import lines of test files gain names. No assertion changes.
+- `DateDock.test.tsx` moves `hasBorders` and `Bordered` of an existing describe to file scope, so that two describes share them (review fix).
+
 ## Out of scope
 
 - Survivors outside `features/**`.

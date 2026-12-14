@@ -98,6 +98,18 @@ it('builds the hatch colour from map.hatch as an rgba() value, which the design 
 });
 
 // MAP-05
+it('dashes the line of the approximate border and no other', () => {
+  const { container } = render(<Legend />);
+  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the swatch SVG elements have no role or text to query
+  const lines = [...container.querySelectorAll('line')];
+
+  expect(lines.map(line => line.classList.contains('dashed'))).toEqual([
+    false,
+    true,
+  ]);
+});
+
+// MAP-05
 describe('with the `rows` prop', () => {
   it('draws only the rows it lists', () => {
     render(<Legend rows={['border', 'events']} />);

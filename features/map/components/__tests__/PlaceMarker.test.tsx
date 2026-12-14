@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import type { FanPin } from '@ks/features/map/types';
 
@@ -121,5 +121,32 @@ describe('PlaceMarker', () => {
     setup(true);
 
     expect(screen.getAllByTestId('ring')).toHaveLength(1);
+  });
+
+  // PIN-06
+  it('takes its page listeners off when the fan folds and when it unmounts', () => {
+    const add = vi.spyOn(document, 'addEventListener');
+    const remove = vi.spyOn(document, 'removeEventListener');
+
+    onTestFinished(() => {
+      add.mockRestore();
+      remove.mockRestore();
+    });
+
+    const { marker, view } = setup();
+    const listeners = (spy: typeof add) =>
+      spy.mock.calls
+        .filter(([type]) => type === 'pointerdown' || type === 'pointermove')
+        .map(([type, handler]) => [type, handler]);
+
+    fireEvent.click(marker());
+    expect(listeners(add)).toHaveLength(2);
+    fireEvent.pointerDown(screen.getByText('Elsewhere'));
+    expect(listeners(remove)).toEqual(listeners(add));
+
+    fireEvent.click(marker());
+    view.unmount();
+    expect(listeners(remove)).toHaveLength(4);
+    expect(listeners(remove).slice(2)).toEqual(listeners(add).slice(2));
   });
 });

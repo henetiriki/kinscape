@@ -207,3 +207,9 @@ it('shows the name on the Map date', () => {
   type(field, 'Gqe');
   expect(within(rows()[0]!).getByText('Gqeberha')).toBeInstanceOf(HTMLElement);
 });
+
+it('turns off the spell check of the name', () => {
+  const { field } = setup();
+
+  expect(field.getAttribute('spellcheck')).toBe('false');
+});

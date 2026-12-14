@@ -88,6 +88,19 @@ it('shows the Event type field only without people, and opens on the tab it is g
   expect(within(sheet()).queryByLabelText('Person')).toBeNull();
 });
 
+// EXP-03
+it('links each tab to the body of the sheet', () => {
+  render(<Sheet />);
+
+  const controls = screen
+    .getAllByRole('tab')
+    .map(tab => tab.getAttribute('aria-controls'));
+
+  expect(controls[0]).toBeTruthy();
+  expect(controls[1]).toBe(controls[0]);
+  expect(screen.getByRole('tabpanel').id).toBe(controls[0]);
+});
+
 // NFR-05
 it('closes from Close', () => {
   const onClose = vi.fn();

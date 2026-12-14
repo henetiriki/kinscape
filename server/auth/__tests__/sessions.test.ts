@@ -43,27 +43,41 @@ describe('sessionOf', () => {
   });
 });
 
+const MALFORMED = [
+  ['too short', 'nope'],
+  ['one character short', 'x'.repeat(42)],
+  ['one character long', 'x'.repeat(44)],
+  ['a bad first character', `!${'x'.repeat(43)}`],
+  ['a bad last character', `${'x'.repeat(43)}!`],
+];
+
 // NFR-03
 describe('resumeSession', () => {
-  it('makes no store lookup for a malformed token', async () => {
-    const store = memorySessions();
-    const find = vi.spyOn(store, 'find');
+  it.each(MALFORMED)(
+    'makes no store lookup for a token that is %s',
+    async (_what, token) => {
+      const store = memorySessions();
+      const find = vi.spyOn(store, 'find');
 
-    expect(await resumeSession(store, NOW, 'nope')).toBeUndefined();
-    expect(find).not.toHaveBeenCalled();
-  });
+      expect(await resumeSession(store, NOW, token)).toBeUndefined();
+      expect(find).not.toHaveBeenCalled();
+    }
+  );
 });
 
 // NFR-03
 describe('endSession', () => {
-  it('makes no store removal for a malformed token', async () => {
-    const store = memorySessions();
-    const remove = vi.spyOn(store, 'remove');
+  it.each(MALFORMED)(
+    'makes no store removal for a token that is %s',
+    async (_what, token) => {
+      const store = memorySessions();
+      const remove = vi.spyOn(store, 'remove');
 
-    await endSession(store, 'nope');
+      await endSession(store, token);
 
-    expect(remove).not.toHaveBeenCalled();
-  });
+      expect(remove).not.toHaveBeenCalled();
+    }
+  );
 });
 
 // NFR-03

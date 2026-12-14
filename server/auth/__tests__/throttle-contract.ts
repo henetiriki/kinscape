@@ -206,7 +206,9 @@ export const runThrottleContract = (
       }
 
       expect(await store.since(emailKey('a@example.test'), START)).toEqual(
-        [1, 2, 3, 4, 5].map(minute => new Date(START.getTime() + minute * MINUTE))
+        [1, 2, 3, 4, 5].map(
+          minute => new Date(START.getTime() + minute * MINUTE)
+        )
       );
     });
 

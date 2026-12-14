@@ -234,6 +234,47 @@ describe('supabaseSignIn', () => {
     );
   });
 
+  it('sends the body as JSON', async () => {
+    const fetch = vi.fn(reply(200, { user: { id: 'sub-ada' } }));
+
+    await supabase(fetch).verify(EMAIL, PASSWORD);
+
+    const [, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+
+    expect(new Headers(init.headers).get('content-type')).toBe(
+      'application/json'
+    );
+  });
+
+  it('says "could not be reached" for an abort that is not a timeout', async () => {
+    const fetch = async () => {
+      throw new DOMException('stopped', 'AbortError');
+    };
+
+    await expect(supabase(fetch).verify(EMAIL, PASSWORD)).rejects.toThrow(
+      /^Supabase Auth could not be reached$/
+    );
+  });
+
+  it('says "could not be reached" for a plain error named TimeoutError', async () => {
+    const fetch = async () => {
+      throw Object.assign(new Error('slow'), { name: 'TimeoutError' });
+    };
+
+    await expect(supabase(fetch).verify(EMAIL, PASSWORD)).rejects.toThrow(
+      /^Supabase Auth could not be reached$/
+    );
+  });
+
+  it('answers undefined for a 400 that has no body', async () => {
+    expect(
+      await supabase(async () => new Response(null, { status: 400 })).verify(
+        EMAIL,
+        'wrong'
+      )
+    ).toBeUndefined();
+  });
+
   it('logs nothing and leaks neither the email nor the password', async () => {
     const spies = (['error', 'info', 'log', 'warn'] as const).map(method =>
       vi.spyOn(console, method).mockImplementation(() => {})

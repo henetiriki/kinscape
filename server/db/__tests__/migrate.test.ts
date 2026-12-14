@@ -237,4 +237,12 @@ describe('migrate', () => {
       )
     ).toEqual(['0001_a.sql']);
   });
+
+  it('keeps the database error of a failing file as the cause', async () => {
+    write('0001_a.sql', 'select * from missing;');
+
+    await expect(migrate(db, dir)).rejects.toMatchObject({
+      cause: { message: expect.stringContaining('missing') },
+    });
+  });
 });

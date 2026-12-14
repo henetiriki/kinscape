@@ -170,6 +170,66 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
       expect(await resumeSession(store, now, 'a b')).toBeUndefined();
     });
 
+    it('deletes a row whose expiry is exactly the time a session starts', async () => {
+      const { day, now, store } = await setup();
+      const old = await startSession(store, now, {
+        accountId: OTHER,
+        email: 'o@example.test',
+      });
+      const oldHash = createHash('sha256').update(old).digest('hex');
+
+      day(30);
+      await startSession(store, now, {
+        accountId: ACCOUNT,
+        email: 'a@example.test',
+      });
+
+      expect(await store.find(oldHash)).toBeUndefined();
+    });
+
+    it('keeps a row that expires after the time a session starts', async () => {
+      const { now, store } = await setup();
+      const kept = await startSession(store, now, {
+        accountId: OTHER,
+        email: 'o@example.test',
+      });
+      const keptHash = createHash('sha256').update(kept).digest('hex');
+
+      await store.removeExpired(new Date(START.getTime() + 30 * DAY - 1));
+
+      expect(await store.find(keptHash)).toBeDefined();
+    });
+
+    it('refuses a session at the moment it expires', async () => {
+      const { day, now, store } = await setup();
+      const token = await startSession(store, now, {
+        accountId: ACCOUNT,
+        email: 'a@example.test',
+      });
+
+      day(30);
+      expect(await resumeSession(store, now, token)).toBeUndefined();
+    });
+
+    it('refuses a session at the moment it is 90 days old, whatever its expiry', async () => {
+      const { day, now, store } = await setup();
+      const token = 'a'.repeat(43);
+      const tokenHash = createHash('sha256').update(token).digest('hex');
+
+      await store.add({
+        accountId: ACCOUNT,
+        createdAt: START,
+        email: 'a@example.test',
+        expiresAt: new Date(START.getTime() + 200 * DAY),
+        tokenHash,
+      });
+
+      // No resume before day 90: a resume renews the expiry, and the cap would then end the session.
+      day(90);
+      expect(await resumeSession(store, now, token)).toBeUndefined();
+      expect(await store.find(tokenHash)).toBeUndefined();
+    });
+
     it('deletes every expired row when a session starts', async () => {
       const { day, now, store } = await setup();
       const old = await startSession(store, now, {

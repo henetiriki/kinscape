@@ -752,11 +752,6 @@
       "name": "people-list-pins-phone",
       "props": { "variant": "pins" },
       "viewport": { "height": 844, "width": 392 }
-    },
-    {
-      "file": "Pin-row.dc.html",
-      "name": "pin-row-states",
-      "viewport": { "height": 900, "width": 1440 }
     }
   ]
 }

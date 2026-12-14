@@ -1,5 +1,9 @@
 import type { Day } from '#ks/lib/domain/boundaries/types.ts';
-import type { EventType, MapPin, ShownPin } from '#ks/lib/domain/pins/types.ts';
+import type {
+  MapPin,
+  PinEventType,
+  ShownPin,
+} from '#ks/lib/domain/pins/types.ts';
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
 import { asDay, toDay } from '#ks/lib/domain/boundaries/model.mts';
@@ -10,7 +14,7 @@ import { MIN_DAY } from '#ks/lib/domain/map/map-date.mts';
 export const EVENT_WINDOW_YEARS = 5;
 
 /** The Event types that show for their span. Each other type is a Point event (#1365 D2). */
-export const RANGE_EVENTS: EventType[] = ['residence', 'land', 'occupation'];
+export const RANGE_EVENTS: PinEventType[] = ['residence', 'land', 'occupation'];
 
 /**
  * The days on which the map shows a Pin. A Range event shows for its span. A Point event shows from

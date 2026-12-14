@@ -11,7 +11,7 @@ import type {
 } from '@ks/lib/domain/ids/types.ts';
 import type { Precision } from '@ks/lib/domain/map/types.ts';
 import type { Sex } from '@ks/lib/domain/persons/types.ts';
-import type { EventType } from '@ks/lib/domain/pins/types.ts';
+import type { PinEventType } from '@ks/lib/domain/pins/types.ts';
 import type { PlacePrecision } from '@ks/lib/domain/places/types.ts';
 import type { ParentSubtype } from '@ks/lib/domain/relationships/types.ts';
 
@@ -46,7 +46,7 @@ export type Database = {
     dateQualifier: Qualifier;
     dateValidFrom: number;
     dateValidTo: number;
-    eventType: EventType;
+    eventType: PinEventType;
     id: PinId;
     notes: string;
     personId: PersonId;

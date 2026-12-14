@@ -40,9 +40,6 @@ export type CheckedPinUpdate = {
   version: number;
 };
 
-/** The kind of life event a Pin records. `lib/ui/types.ts` has the same list for the UI. */
-export type EventType = PinInput['eventType'];
-
 /** What `firstPinOf` finds. `none`: the Person has no Pin. `off-map`: the map can show no Pin. `hidden`: the filters hide each Pin that the map can show; the Pin is the first of them. `kept`: the first Pin that the filters keep. `day` is the Map date for the Pin. */
 export type FirstPin =
   | { day: Day; kind: 'hidden' | 'kept'; pin: MapPin }
@@ -65,7 +62,7 @@ export type ListedPin = {
  * a Person. It holds no address, source or note.
  */
 export type MapPin = {
-  eventType: EventType;
+  eventType: PinEventType;
   id: Pin['id'];
   personId: PinInput['personId'];
   placeId: Place['id'];
@@ -73,11 +70,7 @@ export type MapPin = {
 } & Pick<FuzzyDate, 'date1' | 'date2' | 'qualifier'> &
   Pick<Place, 'latitude' | 'longitude'>;
 
-/**
- * The reason that the map cannot show a Pin (D3, D5). The first that applies wins.
- *
- * @later #1480
- */
+/** The reason that the map cannot show a Pin (D3, D5). The first that applies wins. */
 export type OffMapReason = 'before-map' | 'outside-life' | 'outside-map';
 
 /** What the route of one Person's Pins answers: the Person and their Pins in order (EXP-05). */
@@ -94,7 +87,7 @@ export type Pin = { version: number } & PinInput;
 export type PinDetails = {
   address: PinInput['address'];
   chain: PolityPart[];
-  eventType: EventType;
+  eventType: PinEventType;
   givenNames: string;
   placeNames: PlaceName[];
   placeVersion: Place['version'];
@@ -112,6 +105,9 @@ export type PinEditFields = {
   version: number;
 } & Pick<PinInput, 'address' | 'eventType' | 'notes' | 'sources'> &
   Pick<Place, 'latitude' | 'longitude' | 'precision'>;
+
+/** The kind of life event a Pin records. `lib/ui/types.ts` has the same list for the UI, as `EventType`. The names differ because the design system bundle declares both in one file. */
+export type PinEventType = PinInput['eventType'];
 
 /** The error kind of each form field that failed. A kind never holds input text. */
 export type PinFieldErrors = {
@@ -139,7 +135,7 @@ export type PinFieldErrors = {
 export type PinFilters = {
   branch: '' | Branch;
   branchPerson: '' | PinInput['personId'];
-  events: EventType[];
+  events: PinEventType[];
   person: '' | PinInput['personId'];
   surnames: string[];
 };

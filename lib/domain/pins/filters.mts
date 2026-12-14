@@ -1,8 +1,8 @@
 import type { PersonSummary } from '#ks/lib/domain/persons/types.ts';
 import type {
   Branch,
-  EventType,
   MapPin,
+  PinEventType,
   PinFilters,
 } from '#ks/lib/domain/pins/types.ts';
 import type { ParentLink } from '#ks/lib/domain/relationships/types.ts';
@@ -12,7 +12,7 @@ import { EVENT_TYPES } from '#ks/lib/domain/pins/schemas.mts';
 import { branchOf } from '#ks/lib/domain/relationships/branch.mts';
 
 /** Each Event type, in the order of `EVENT_TYPES`. */
-export const ALL_EVENTS: EventType[] = [...EVENT_TYPES];
+export const ALL_EVENTS: PinEventType[] = [...EVENT_TYPES];
 
 /** The directions of the Branch filter. */
 export const BRANCHES = ['ancestors', 'descendants'] as const;

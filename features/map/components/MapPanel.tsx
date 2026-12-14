@@ -6,7 +6,7 @@ import type { ChipOption, Tab } from '@ks/app/components/actions/types';
 import type { FilterPeople } from '@ks/features/map/types';
 import type {
   Branch,
-  EventType,
+  PinEventType,
   PinFilters,
 } from '@ks/lib/domain/pins/types.ts';
 
@@ -48,7 +48,7 @@ type Props = {
 };
 
 /** The events with `toggled` flipped, in the order of `ALL_EVENTS`. */
-const toggled = ({ events }: PinFilters, toggle: string): EventType[] =>
+const toggled = ({ events }: PinFilters, toggle: string): PinEventType[] =>
   ALL_EVENTS.filter(event =>
     event === toggle ? !events.includes(event) : events.includes(event)
   );

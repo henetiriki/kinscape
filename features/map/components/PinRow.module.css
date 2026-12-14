@@ -1,0 +1,60 @@
+/*
+ * One Pin of the Person panel: the row, the static row of a Pin that is not on the map, and "Edit".
+ * The row and "Edit" share one grid cell. A button can't hold a link.
+ * So "Edit" lies over the end of the overline line, and every other line uses the full width of the row.
+ */
+.item {
+  display: grid;
+}
+
+.row {
+  composes: pick from '@ks/app/components/actions/pickRow.module.css';
+  border-radius: var(--radius-control);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-xs);
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: var(--space-inset-s);
+  width: auto;
+}
+
+/* "Edit" has a position and comes after the row in the DOM. So it paints above the row, and a click on "Edit" does not reach the row button. */
+.edit {
+  align-self: start;
+  grid-area: 1 / 1;
+  justify-self: end;
+  margin-inline-end: var(--space-inset-s);
+  position: relative;
+}
+
+/* A Pin that is not on the map is no control: no pointer, no hover and no pressed fill. */
+.row[data-static],
+.row[data-static]:active {
+  background: transparent;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .row[data-static]:hover {
+    background: transparent;
+  }
+}
+
+.overline {
+  align-items: center;
+  color: var(--ink-3);
+  display: flex;
+  /* The glyph is 1em square, so this sets its size whatever the font size of the panel. */
+  font-size: var(--size-icon-s);
+  gap: var(--space-gap-xs);
+}
+
+.chain {
+  display: block;
+}
+
+/* Names the "Edit" link for a screen reader. */
+.hidden {
+  composes: hidden from '@ks/app/components/actions/DateText.module.css';
+}

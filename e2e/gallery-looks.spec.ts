@@ -1638,6 +1638,94 @@ test.describe('at 1440px', () => {
     });
   });
 
+  // EXP-05
+  test('a Pin row has the fills and the ring of a pick row, and a row with a reason has no look', async ({
+    page,
+  }) => {
+    await open(page, 'PinRow');
+
+    const fill = (label: string) =>
+      style(
+        root(page, label).locator('[class*="row"]').first(),
+        'background-color'
+      );
+    const ring = (label: string) =>
+      style(
+        root(page, label).locator('[class*="row"]').first(),
+        'outline-style'
+      );
+
+    expect(await fill('PinRow · hover')).toBe(
+      await computed(page, 'div', 'background-color', 'var(--surface-2)')
+    );
+    expect(await fill('PinRow · pressed')).toBe(
+      await computed(page, 'div', 'background-color', 'var(--segment)')
+    );
+    expect(await ring('PinRow · focus')).toBe('solid');
+    expect(await ring('PinRow · default')).toBe('none');
+
+    for (const label of ['PinRow · before 1652', 'PinRow · outside the map']) {
+      expect(await fill(label), label).toBe(
+        await computed(page, 'div', 'background-color', 'transparent')
+      );
+      expect(
+        await style(state(page, label).getByText(/^Not on the map/), 'color'),
+        label
+      ).toBe(await computed(page, 'div', 'color', 'var(--ink-3)'));
+    }
+  });
+
+  // EXP-05
+  test('"Edit" sits at the end of the overline line of a Pin row, and the other lines use the width of the row', async ({
+    page,
+  }) => {
+    await open(page, 'PinRow');
+
+    const item = root(page, 'PinRow · with Edit');
+    const row = (await item
+      .getByRole('button', {
+        exact: true,
+        name: 'Residence, from 1870 to 1885',
+      })
+      .boundingBox())!;
+    const link = item.getByRole('button', { name: /^Edit/ });
+    const edit = (await link.boundingBox())!;
+    const days = item.getByText('18 October 1880 – 31 December 1885');
+
+    expect(edit.y).toBeLessThan(row.y + row.height / 4);
+    expect(edit.x).toBeGreaterThan(row.x + row.width / 2);
+    expect(edit.x + edit.width).toBeLessThanOrEqual(row.x + row.width);
+    // A trial click fails if the row button covers "Edit".
+    await link.click({ trial: true });
+    // The days of the last chain row are one line, as long as "Edit" does not narrow the column.
+    expect((await days.boundingBox())!.height).toBeLessThanOrEqual(
+      Number.parseFloat(await style(days, 'line-height'))
+    );
+  });
+
+  // EXP-05
+  test('a Pin row takes Enter and Space as a click', async ({ page }) => {
+    await open(page, 'PinRow');
+
+    const row = root(page, 'PinRow · default').getByRole('button', {
+      exact: true,
+      name: 'Birth, about 1850',
+    });
+
+    // jsdom does not turn a key into a click. `PinRow.test.tsx` proves that a click runs `onSelect`.
+    await row.evaluate(button => {
+      button.dataset.clicks = '0';
+      button.addEventListener('click', () => {
+        button.dataset.clicks = String(Number(button.dataset.clicks) + 1);
+      });
+    });
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
+
+    await expect(row).toHaveAttribute('data-clicks', '2');
+  });
+
   // MAP-05
   test('the "Place names" row of the Layers tab is 44px tall', async ({
     page,

@@ -98,7 +98,7 @@ The tech lead builds each row in a local session. `.github/workflows/**` is a ha
 5. Write `mutation.yml`. Run `npm run workflows:diagram`.
 6. Run `KINSCAPE_MUTATE='lib/domain/ids/**' KINSCAPE_MUTATE_FLOOR=100 npm run mutate -- --reporters json,html --disableBail`. Paste its exit code in the PR Evidence. Then run `node scripts/mutation-summary.mts reports/mutation/mutation.json`, and paste its table (D3).
 7. Run the checks of the `build-local` row.
-8. After the merge, the tech lead runs the manual runs of D3 and adds the times of D1.
+8. After the merge, the tech lead runs the manual runs of D3. No file records the times (D1).
 
 ## Risks
 
@@ -118,7 +118,7 @@ The tech lead builds each row in a local session. `.github/workflows/**` is a ha
 | A score under 95% fails its job                                                     | The `thresholds` tests of `__tests__/stryker-config.test.ts`        |
 | Not a required check; no `pull_request` trigger                                     | The README row of `mutation.yml`                                    |
 | Pins, `contents: read`, `env:` floor, 240 minutes, `fail-fast`, `concurrency`       | Review of `mutation.yml`                                            |
-| A README row, then `npm run workflows:diagram`                                      | `scripts/__tests__/workflows-diagram.test.ts`; the times as D1 says |
+| A README row, then `npm run workflows:diagram`                                      | `scripts/__tests__/workflows-diagram.test.ts`; no times (D1)        |
 
 ## Out of scope
 
@@ -127,3 +127,7 @@ The tech lead builds each row in a local session. `.github/workflows/**` is a ha
 - A Stryker incremental file (D4).
 
 ## Deviations
+
+- `docs/infrastructure.md` was 26 words over its budget. The build cut 13 words of other text and shortened the new rows.
+- The CI build leaves `.github/workflows/mutation.yml` and `.github/workflows/README.md` to a local session. They are hand-back paths.
+- The `scripts/mutation-summary.mts` row had its code before its test, so the run has no failing-test line for it.

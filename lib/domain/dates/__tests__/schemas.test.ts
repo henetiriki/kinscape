@@ -19,10 +19,11 @@ describe('requiredFuzzyDate', () => {
   });
 
   it.each(['', '   '])('refuses blank text %j', text => {
-    const result = requiredFuzzyDate.safeParse(text);
+    expect(requiredFuzzyDate.safeParse(text).success).toBe(false);
+  });
 
-    expect(result.success).toBe(false);
-    expect(messages(result)).toEqual(['required']);
+  it.each(['', '   '])('says required for blank text %j', text => {
+    expect(messages(requiredFuzzyDate.safeParse(text))).toEqual(['required']);
   });
 
   it('refuses a missing value', () => {

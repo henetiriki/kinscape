@@ -154,5 +154,4 @@ Each line names a cause, then each mutant as `file:line`. The local rerun report
 
 - The CI build did not finish Stryker (10-minute limit). A local session ran the baseline on `origin/main` and three reruns with `--incremental`, as D3 option A gives.
 - Two new test files hold survivors of files with no test: `lib/domain/dates/__tests__/months.test.ts` and `lib/domain/text/__tests__/plain.test.ts`.
-- `lib/domain/dates/__tests__/schemas.test.ts` also checks the issue message of the existing blank-text test. No assertion is removed.
 - The last rerun reports 58 survivors. Each one is named above.

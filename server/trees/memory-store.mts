@@ -199,11 +199,12 @@ const byFromNameTo = (x: PlaceName, y: PlaceName): number =>
 const spanned = (
   memory: Memory,
   scope: TreeScope,
-  day?: Day
+  { day, personId }: { day?: Day; personId?: Pin['personId'] } = {}
 ): { pin: Pin; span: Validity }[] =>
   structuredClone(
     failIfListed(memory, scope, [...(pinsOf(memory, scope)?.values() ?? [])])
   )
+    .filter(pin => personId === undefined || pin.personId === personId)
     .map(pin => ({
       pin,
       span: spanOf(pin.date, personsOf(memory, scope)!.get(pin.personId)!),
@@ -655,6 +656,7 @@ const pinMethods = (
   | 'addPin'
   | 'addPinAt'
   | 'findPin'
+  | 'listPersonPins'
   | 'listPins'
   | 'listPinsOn'
   | 'updatePin'
@@ -678,10 +680,15 @@ const pinMethods = (
       ),
     findPin: async ({ pinId, ...scope }) =>
       structuredClone(pinsOf(memory, scope)?.get(parsePinId(pinId) as PinId)),
+    listPersonPins: async ({ personId, ...scope }) =>
+      spanned(memory, scope, { personId }).map(({ pin, span }) => ({
+        ...pin,
+        span,
+      })),
     listPins: async scope =>
       spanned(memory, scope).map(({ pin, span }) => ({ ...pin, span })),
     listPinsOn: async ({ day, ...scope }) =>
-      spanned(memory, scope, day).map(({ pin }) => pin),
+      spanned(memory, scope, { day }).map(({ pin }) => pin),
     updatePin: async ({ name, pin, version, ...scope }) =>
       name === undefined
         ? replacePin({ ...scope, pin, version })

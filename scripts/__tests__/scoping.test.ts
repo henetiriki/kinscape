@@ -69,6 +69,7 @@ describe('treeMethods', () => {
       'findRelationship',
       'findTree',
       'findTrees',
+      'listPersonPins',
       'listPersons',
       'listPins',
       'listPinsOn',

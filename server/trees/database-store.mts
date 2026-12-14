@@ -1008,7 +1008,17 @@ const pinStore = (
   },
 });
 
-const pinLists = (db: Db): Pick<TreeStore, 'listPins' | 'listPinsOn'> => ({
+const pinLists = (
+  db: Db
+): Pick<TreeStore, 'listPersonPins' | 'listPins' | 'listPinsOn'> => ({
+  listPersonPins: async ({ personId, ...scope }) =>
+    (await reaches(db, scope))
+      ? (
+          await selectSpanned(db, scope)
+            .where('pin.personId', '=', personId)
+            .execute()
+        ).map(spannedPinOf)
+      : [],
   listPins: async scope =>
     (await reaches(db, scope))
       ? (await selectSpanned(db, scope).execute()).map(spannedPinOf)

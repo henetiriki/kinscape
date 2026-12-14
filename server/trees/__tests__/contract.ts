@@ -3023,6 +3023,90 @@ export const runTreeStoreContract = (
           });
         });
 
+        // EXP-05
+        it('lists the Pins of one Person with their spans, ordered by id', async () => {
+          await withStore(async store => {
+            const { a } = await withRows(store);
+
+            await store.updatePerson({
+              ...a,
+              person: personOf(ID_2, { birth: '1830', death: '1860' }),
+              version: 1,
+            });
+
+            const late = await pinned(store, a, 2, 'AFT 1850', ID_2);
+            const early = await pinned(store, a, 1, 'BEF 1850', ID_2);
+
+            await pinned(store, a, 3, '1850', ID_1);
+
+            const listed = await store.listPersonPins({
+              ...a,
+              personId: ID_2,
+            });
+
+            expect(listed.map(pin => pin.id)).toEqual([early, late]);
+            expect(listed.every(pin => pin.personId === ID_2)).toBe(true);
+            expect(listed[0].span).toEqual({
+              validFrom: toDay('1830-01-01'),
+              validTo: toDay('1850-01-01'),
+            });
+            expect(
+              await store.listPersonPins({ ...a, personId: ID_3 })
+            ).toEqual([]);
+          });
+        });
+
+        // NFR-09
+        it('lists no Pins of a Person for another Account’s Tree or an id that is not a UUID', async () => {
+          await withStore(async store => {
+            const { a, b } = await withRows(store);
+
+            await pinned(store, a, 1, '1850', ID_1);
+
+            for (const scope of [
+              { accountId: b.accountId, treeId: a.treeId },
+              { accountId: MISSING_ACCOUNT, treeId: a.treeId },
+              { accountId: a.accountId, treeId: MISSING_TREE },
+              { accountId: MALFORMED_ACCOUNT, treeId: a.treeId },
+              { accountId: a.accountId, treeId: MALFORMED_TREE },
+            ]) {
+              expect(
+                await store.listPersonPins({ ...scope, personId: ID_1 })
+              ).toEqual([]);
+            }
+
+            expect(
+              await store.listPersonPins({ ...a, personId: ID_1 })
+            ).toHaveLength(1);
+            expect(
+              await store.listPersonPins({ ...b, personId: ID_1 })
+            ).toEqual([]);
+          });
+        });
+
+        // NFR-09
+        it('lists no more than the cap of one Person’s Pins, ordered by id', async () => {
+          await withStore(async store => {
+            const { a } = await withRows(store);
+
+            for (let n = MAX_PINS; n >= 0; n -= 1) {
+              await store.addPin({
+                ...a,
+                pin: pinOf(pinIdOf(n), { date: '1850', personId: ID_1 }),
+              });
+            }
+
+            const listed = await store.listPersonPins({
+              ...a,
+              personId: ID_1,
+            });
+
+            expect(listed).toHaveLength(MAX_PINS);
+            expect(listed[0].id).toBe(pinIdOf(0));
+            expect(listed[MAX_PINS - 1].id).toBe(pinIdOf(MAX_PINS - 1));
+          });
+        }, 300_000);
+
         // NFR-09
         it('lists no more than the cap, ordered by id', async () => {
           await withStore(async store => {
@@ -3689,6 +3773,26 @@ export const runTreeStoreContract = (
             expect(listed).toHaveLength(2);
             expect(listed.every(pin => pin.span !== undefined)).toBe(true);
             expect(listed).toEqual(await store.listPins(a));
+          });
+        });
+
+        // EXP-05
+        it('lists the Pins of one Person as the store does', async () => {
+          await withStore(async store => {
+            const { a, a2 } = await openBoth(store);
+
+            await a2.places.create(placeOf(PLACE_1, {}));
+            await a2.pins.create(pinOf(PIN_1));
+            await a2.pins.create(pinOf(PIN_2, { date: '1900' }));
+
+            const personId = pinOf(PIN_1).personId;
+            const viaGroup = await a2.pins.listOf(personId);
+
+            expect(viaGroup.map(pin => pin.id)).toEqual([PIN_1, PIN_2]);
+            expect(viaGroup.every(pin => pin.span !== undefined)).toBe(true);
+            expect(viaGroup).toEqual(
+              await store.listPersonPins({ ...a, personId })
+            );
           });
         });
 

@@ -119,6 +119,13 @@ export type TreeStore = {
   /** The Account's Trees ordered by id; empty for an Account with none, an unknown id or an id that isn't a UUID. */
   findTrees: (accountId: AccountId) => Promise<Tree[]>;
   /**
+   * At most `MAX_PINS` Pins of one Person, ordered by id, each with its span (PIN-04). Empty if the
+   * Account may not access the Tree, or the Tree has no such Person.
+   */
+  listPersonPins: (
+    input: { personId: Person['id'] } & TreeScope
+  ) => Promise<SpannedPin[]>;
+  /**
    * At most `MAX_LISTED` Persons, ordered by surname, given names, then id. Empty if the Account
    * may not access the Tree.
    */

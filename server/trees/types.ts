@@ -58,6 +58,8 @@ export type PinGroup = {
   get: (id: PinId) => Promise<Pin | undefined>;
   /** Each Pin comes with its span (PIN-04). */
   list: () => Promise<SpannedPin[]>;
+  /** The Pins of one Person, each with its span, as `listPersonPins` returns them (EXP-05). */
+  listOf: (personId: PersonId) => Promise<SpannedPin[]>;
   /** The Pins current on `day`, as `listPinsOn` returns them. */
   listOn: (day: Day) => Promise<Pin[]>;
   /**

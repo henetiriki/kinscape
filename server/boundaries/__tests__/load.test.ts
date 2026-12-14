@@ -247,6 +247,7 @@ describe('loadBoundaryData', () => {
     );
   });
 
+  // BND-06
   it('loads each shipped feature as its properties, file and geometry', () => {
     const { data, errors } = loadBoundaryData(join(process.cwd(), 'data'));
     const expected = ['1910', '1994', 'today'].flatMap(name => {

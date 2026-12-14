@@ -153,5 +153,102 @@ export const runThrottleContract = (
         await store.since(emailKey('a@example.test'), new Date(START.getTime()))
       ).toEqual([]);
     });
+
+    it('keeps a failure that is exactly 30 minutes old', async () => {
+      const { at, now, store } = await setup();
+
+      await countFailure(store, now(), 'a@example.test');
+      at(30);
+      await countFailure(store, now(), 'b@example.test');
+
+      expect(await store.since(emailKey('a@example.test'), START)).toEqual([
+        START,
+      ]);
+    });
+
+    it('removes the failure of one email when two emails failed at the same time', async () => {
+      const { now, store } = await setup();
+
+      await countFailure(store, now(), 'b@example.test');
+      await countFailure(store, now(), 'a@example.test');
+      await store.remove(emailKey('a@example.test'), START);
+
+      expect(await store.since(emailKey('a@example.test'), START)).toEqual([]);
+      expect(await store.since(emailKey('b@example.test'), START)).toEqual([
+        START,
+      ]);
+    });
+
+    it('removes nothing when no row holds the failure', async () => {
+      const { at, now, store } = await setup();
+      const key = emailKey('a@example.test');
+
+      await countFailure(store, now(), 'a@example.test');
+      await countFailure(store, now(), 'b@example.test');
+      at(1);
+      await countFailure(store, now(), 'a@example.test');
+      await store.remove(key, new Date(START.getTime() + 5 * MINUTE));
+      await store.remove(emailKey('c@example.test'), START);
+
+      expect(await store.since(key, START)).toHaveLength(2);
+      expect(await store.since(emailKey('b@example.test'), START)).toHaveLength(
+        1
+      );
+    });
+
+    it('gives the failures in time order, whatever the order they were added', async () => {
+      const { at, now, store } = await setup();
+      const minutes = [3, 1, 5, 2, 4];
+
+      for (const minute of minutes) {
+        at(minute);
+        await countFailure(store, now(), 'a@example.test');
+      }
+
+      expect(await store.since(emailKey('a@example.test'), START)).toEqual(
+        [1, 2, 3, 4, 5].map(
+          minute => new Date(START.getTime() + minute * MINUTE)
+        )
+      );
+    });
+
+    it('gives only the failures at or after the date', async () => {
+      const { at, now, store } = await setup();
+      const key = emailKey('a@example.test');
+
+      for (const minute of [0, 5, 10]) {
+        at(minute);
+        await countFailure(store, now(), 'a@example.test');
+      }
+
+      expect(
+        await store.since(key, new Date(START.getTime() + 5 * MINUTE))
+      ).toEqual([
+        new Date(START.getTime() + 5 * MINUTE),
+        new Date(START.getTime() + 10 * MINUTE),
+      ]);
+      expect(
+        await store.since(key, new Date(START.getTime() + 11 * MINUTE))
+      ).toEqual([]);
+    });
+
+    it('keys an email by the SHA-256 of its trimmed, lower-cased text', () => {
+      expect(emailKey(' A@Example.test ')).toBe(
+        '16cf3de9fd08355b5c5d128e2ab1051836fe3c6ce88c76de8d2ad17649c3e3a7'
+      );
+    });
+
+    it('allows 5 failures whose first and fifth are exactly 15 minutes apart', async () => {
+      const { at, now, store } = await setup();
+
+      for (const minute of [0, 4, 8, 12, 15]) {
+        at(minute);
+        await countFailure(store, now(), 'a@example.test');
+      }
+
+      at(16);
+
+      expect(await mayTry(store, now(), 'a@example.test')).toBe(true);
+    });
   });
 };

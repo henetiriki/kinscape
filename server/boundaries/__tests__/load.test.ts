@@ -182,6 +182,37 @@ describe('loadBoundaryData', () => {
     ]);
   });
 
+  it('keeps no row from a list that is missing or not an array', () => {
+    write('polities.json', { names: {} });
+    write('sources.json', 'null');
+
+    expect(loadBoundaryData(root).data).toEqual({
+      boundaries: [],
+      names: [],
+      polities: [],
+      sources: [],
+    });
+  });
+
+  it('keeps no version from a boundary file that has a shape error', () => {
+    write('boundaries/a.geojson', '{ nope');
+    write('boundaries/b.geojson', 'null');
+    write('boundaries/c.geojson', { type: 'Feature' });
+    write('boundaries/d.geojson', { features: {}, type: 'FeatureCollection' });
+
+    expect(loadBoundaryData(root).data.boundaries).toEqual([]);
+  });
+
+  it('ignores a .geojson file outside boundaries/', () => {
+    write('stray.geojson', collection([feature]));
+    write('other/stray.geojson', collection([feature]));
+
+    expect(loadBoundaryData(root)).toEqual({
+      data: { boundaries: [], names: [], polities: [], sources: [] },
+      errors: [],
+    });
+  });
+
   it('reports invalid rows', () => {
     const polities = write('polities.json', {
       names: [{ name: 'N' }, null],

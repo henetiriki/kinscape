@@ -308,14 +308,18 @@ it('sets an empty data-detail only on an item with a detail', () => {
 
 // NFR-03
 it('draws the detail as its own line, and no detail line without one', () => {
-  const { container } = render(<MenuItem entry={GROUPS[0][1]} />);
+  render(
+    <>
+      <MenuItem entry={GROUPS[0][0]} />
+      <MenuItem entry={GROUPS[0][1]} />
+    </>
+  );
 
-  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the test checks that no detail line exists
-  expect(container.querySelector('.detail')).toBeNull();
+  const lines = (label: string) =>
+    screen.getByText(label).parentElement?.children.length;
 
-  render(<MenuItem entry={GROUPS[0][0]} />);
-
-  expect(screen.getByText('JSON and GeoJSON').className).toContain('detail');
+  expect(lines(GROUPS[0][0].label)).toBe(2);
+  expect(lines(GROUPS[0][1].label)).toBe(1);
 });
 
 // NFR-03

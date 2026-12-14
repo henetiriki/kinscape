@@ -127,7 +127,7 @@ it('presses an action that has no handlers', () => {
   expect(screen.getByRole('alert')).toBeVisible();
 });
 
-// Vitest keeps CSS module class names stable, and the stylesheet selects the look by them.
+// Vitest keeps the class names of a style module stable. The stylesheet selects the look by these names.
 it('keeps the shape, toast and tone classes', () => {
   render(<Toast tone='info'>Note.</Toast>);
 

@@ -307,7 +307,7 @@ it('draws the date look, and a fill look on request', () => {
   const { unmount } = render(<TextField date label='Date' />);
   const box = () => screen.getByTestId('field-box');
 
-  // The stable class names carry the date look in the CSS; a class mutant can only be seen there.
+  // The CSS reads the date look from the stable class names. Only a class assertion fails when a mutant empties them.
   expect(box().classList.contains('box')).toBe(true);
   expect(box().classList.contains('date')).toBe(true);
   expect(box().hasAttribute('data-fill')).toBe(false);

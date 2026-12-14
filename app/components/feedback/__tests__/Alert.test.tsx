@@ -70,7 +70,7 @@ it('marks a placed banner for its phone position', () => {
   expect(screen.getByRole('status').hasAttribute('data-placed')).toBe(true);
 });
 
-// Vitest keeps CSS module class names stable, and the stylesheet selects the look by them.
+// Vitest keeps the class names of a style module stable. The stylesheet selects the look by these names.
 it('keeps the shared class and the class of its tone', () => {
   render(<Alert tone='warning'>Careful</Alert>);
 

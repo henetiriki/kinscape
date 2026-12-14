@@ -1,25 +1,13 @@
 import { renderHook } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 
+import { mockMedia, restoreMedia } from '@ks/__tests__/mock-media';
 import { PHONE, usePhone } from '@ks/app/components/foundation/usePhone';
 
-const matchMedia = window.matchMedia;
-
-afterEach(() => {
-  window.matchMedia = matchMedia;
-});
+afterEach(restoreMedia);
 
 it('listens to the phone query for change events and stops on unmount', () => {
-  const add = vi.fn();
-  const remove = vi.fn();
-  const query = {
-    addEventListener: add,
-    matches: true,
-    removeEventListener: remove,
-  };
-  const media = vi.fn(() => query);
-
-  window.matchMedia = media as unknown as typeof window.matchMedia;
+  const { add, media, remove } = mockMedia(true);
 
   const { result, unmount } = renderHook(() => usePhone());
 

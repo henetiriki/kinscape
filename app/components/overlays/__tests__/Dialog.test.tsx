@@ -1,38 +1,11 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 
+import { mockMedia, restoreMedia } from '@ks/__tests__/mock-media';
 import { Dialog, DialogPanel } from '@ks/app/components/overlays/Dialog';
 
-const setup = window.matchMedia;
-
-afterEach(() => {
-  window.matchMedia = setup;
-});
-
-/** A phone query the test can flip. */
-const mockMedia = (matches: boolean) => {
-  let listener = () => {};
-  const remove = vi.fn();
-
-  const query = {
-    addEventListener: (_: string, next: () => void) => {
-      listener = next;
-    },
-    matches,
-    removeEventListener: remove,
-  };
-
-  window.matchMedia = (() => query) as unknown as typeof window.matchMedia;
-
-  return {
-    flip: (next: boolean) => {
-      query.matches = next;
-      act(() => listener());
-    },
-    remove,
-  };
-};
+afterEach(restoreMedia);
 
 const renderDialog = (props: Partial<Parameters<typeof Dialog>[0]> = {}) =>
   render(

@@ -78,17 +78,39 @@ A test for each of up to 133 survivors can pass the cap of 660 changed lines in 
 
 ## Files that change
 
-| File                                                  | New / changed | What                                                              |
-| ----------------------------------------------------- | ------------- | ----------------------------------------------------------------- |
-| `lib/domain/boundaries/__tests__/polities-at.test.ts` | Changed       | Day-boundary tests of `politiesOver`                              |
-| `lib/domain/pins/__tests__/shown.test.ts`             | Changed       | Day-boundary tests of `nearestShownDay`                           |
-| `lib/domain/places/__tests__/name-on.test.ts`         | Changed       | Gap tests of `nameIndexOn`                                        |
-| `lib/domain/pins/__tests__/uncertainty.test.ts`       | Changed       | Step-limit tests                                                  |
-| `lib/domain/map/__tests__/sdf.test.ts`                | Changed       | Exact-byte tests                                                  |
-| `lib/domain/ids/__tests__/schemas.test.ts`            | New           | Tests of `idField`                                                |
-| `lib/domain/relationships/__tests__/schemas.test.ts`  | Changed       | Refine and limit tests                                            |
-| `lib/domain/**/__tests__/*.test.ts`                   | Changed       | A new test for each other survivor that the baseline report names |
-| `plans/chores/C1467-pin-domain-mutants.md`            | Changed       | `## Equivalent mutants` (D2), and the two scores in `## Proof`    |
+| File                                                  | New / changed | What                                             |
+| ----------------------------------------------------- | ------------- | ------------------------------------------------ |
+| `lib/domain/boundaries/__tests__/polities-at.test.ts` | Changed       | Day-boundary tests of `politiesOver`             |
+| `lib/domain/pins/__tests__/shown.test.ts`             | Changed       | Day-boundary tests of `nearestShownDay`          |
+| `lib/domain/places/__tests__/name-on.test.ts`         | Changed       | Gap tests of `nameIndexOn`                       |
+| `lib/domain/pins/__tests__/uncertainty.test.ts`       | Changed       | Step-limit tests                                 |
+| `lib/domain/map/__tests__/sdf.test.ts`                | Changed       | Exact-byte tests                                 |
+| `lib/domain/ids/__tests__/schemas.test.ts`            | New           | Tests of `idField`                               |
+| `lib/domain/relationships/__tests__/schemas.test.ts`  | Changed       | Refine and limit tests                           |
+| `lib/domain/auth/__tests__/return-to.test.ts`         | Changed       | Survivor tests                                   |
+| `lib/domain/dates/__tests__/fuzzy-date-text.test.ts`  | Changed       | Survivor tests                                   |
+| `lib/domain/dates/__tests__/fuzzy-date.test.ts`       | Changed       | Survivor tests                                   |
+| `lib/domain/dates/__tests__/schemas.test.ts`          | Changed       | Survivor tests                                   |
+| `lib/domain/dates/__tests__/months.test.ts`           | New           | Survivor tests                                   |
+| `lib/domain/ids/__tests__/ids.test.ts`                | Changed       | Survivor tests                                   |
+| `lib/domain/map/__tests__/fan.test.ts`                | Changed       | Survivor tests                                   |
+| `lib/domain/map/__tests__/features.test.ts`           | Changed       | Survivor tests                                   |
+| `lib/domain/persons/__tests__/form.test.ts`           | Changed       | Survivor tests                                   |
+| `lib/domain/persons/__tests__/list.test.ts`           | Changed       | Survivor tests                                   |
+| `lib/domain/persons/__tests__/schemas.test.ts`        | Changed       | Survivor tests                                   |
+| `lib/domain/pins/__tests__/chain.test.ts`             | Changed       | Survivor tests                                   |
+| `lib/domain/pins/__tests__/filters.test.ts`           | Changed       | Survivor tests                                   |
+| `lib/domain/pins/__tests__/form.test.ts`              | Changed       | Survivor tests                                   |
+| `lib/domain/pins/__tests__/shared-places.test.ts`     | Changed       | Survivor tests                                   |
+| `lib/domain/places/__tests__/coordinates.test.ts`     | Changed       | Survivor tests                                   |
+| `lib/domain/places/__tests__/name-rows.test.ts`       | Changed       | Survivor tests                                   |
+| `lib/domain/places/__tests__/schemas.test.ts`         | Changed       | Survivor tests                                   |
+| `lib/domain/relationships/__tests__/branch.test.ts`   | Changed       | Survivor tests                                   |
+| `lib/domain/relationships/__tests__/form.test.ts`     | Changed       | Survivor tests                                   |
+| `lib/domain/relationships/__tests__/rules.test.ts`    | Changed       | Survivor tests                                   |
+| `lib/domain/text/__tests__/plain.test.ts`             | New           | Survivor tests                                   |
+| `lib/domain/text/__tests__/schemas.test.ts`           | Changed       | Survivor tests                                   |
+| `plans/chores/C1467-pin-domain-mutants.md`            | Changed       | `## Equivalent mutants` (D2) and `## Deviations` |
 
 The build adds no assertion to an existing test and changes no existing test.
 
@@ -122,9 +144,7 @@ The build adds no assertion to an existing test and changes no existing test.
 
 ## Equivalent mutants
 
-Each line names a cause, then each mutant as `file:line`. The local rerun reports each mutant here as a survivor.
-
-**Stryker artifact.** The mutant is on code that runs at import. Stryker reports it as a survivor. Applied by hand, each mutant fails its test.
+**Stryker artifact.** The mutant is on code that runs at import. Applied by hand, each mutant fails its test.
 
 - `dates/months.mts:10,13`, `dates/schemas.mts:31,34`, `persons/schemas.mts:27` (two), `text/schemas.mts:9`, `places/coordinates.mts:8` (two).
 
@@ -133,25 +153,23 @@ Each line names a cause, then each mutant as `file:line`. The local rerun report
 - `boundaries/schemas.mts:6` (four): `fromDay(toDay(value)) === value` refuses each text that the pattern refuses.
 - `auth/return-to.mts:19`: a path with one leading `/` and no backslash always has the base origin.
 - `dates/fuzzy-date-text.mts:86` (two anchors): the text already matched in full.
-- `dates/fuzzy-date-text.mts:91`: day 1 exists in each month, so `no-such-day` never holds it.
-- `pins/form.mts:53` (four), `:66` (two): a path has two keys only under `place`. A missing field gives `undefined` in the next step.
+- `dates/fuzzy-date-text.mts:91`: day 1 exists in each month.
+- `pins/form.mts:53` (four), `:66` (two): a path has two keys only under `place`. A missing field falls through to `undefined`.
 - `pins/form.mts:75` (two), `:76`: `eventType` and `precision` give only `invalid_value`. No other field gives that code.
 - `persons/form.mts:44`: only the two names give the message `required`.
-- `relationships/form.mts:26`: the issue of the divorce comes after the field issues, so it is the first issue only when it is alone.
-- `relationships/rules.mts:16,36,48`: a spouse link has no `parentId` or `childId`, so it matches no parent test.
+- `relationships/form.mts:26`: the divorce issue follows the field issues, so it is first only when alone.
+- `relationships/rules.mts:16,36,48`: a spouse link has no `parentId` or `childId`.
 
 **The result does not change.**
 
 - `boundaries/polities-at.mts:91,92,145,148`: `Set` drops a duplicate day, a null day counts as day 0, and `join` merges parts with equal names.
 - `dates/fuzzy-date-text.mts:34`, `dates/fuzzy-date.mts:175`: `MONTH_NAMES[NaN]` and `MONTHS[NaN]` are `undefined`.
 - `map/sdf.mts:33,37,51,72`: no grid up to 9 by 9 gives another output (400,000 random grids). A tie gives equal distances, and a write past the grid is dropped.
-- `map/features.mts:21`: `* 2` scales each area alike, so the largest polygon stays the same.
+- `map/features.mts:21`: `* 2` scales each area alike.
 - `map/date-input.mts:37,50`: `undefined` fills each missing group, and `undefined > last` is false.
 - `persons/list.mts:32` (two): `includes('')` is true for each name. `:59` (three), `:74`: a blank token matches no spelling, and `Set` drops a repeated spelling.
 - `pins/shown.mts:50,73,80`, `pins/shared-places.mts:55`, `pins/uncertainty.mts:13,18,21`, `places/name-on.mts:17`: a tie takes the same value, an `undefined` never wins, and each FROM…TO period keeps its step.
 
 ## Deviations
 
-- The CI build did not finish Stryker (10-minute limit). A local session ran the baseline on `origin/main` and three reruns with `--incremental`, as D3 option A gives.
-- Two new test files hold survivors of files with no test: `lib/domain/dates/__tests__/months.test.ts` and `lib/domain/text/__tests__/plain.test.ts`.
-- The last rerun reports 58 survivors. Each one is named above.
+- The CI build did not finish Stryker (10-minute limit). A local session ran the baseline on `origin/main` and three reruns with `--incremental`.

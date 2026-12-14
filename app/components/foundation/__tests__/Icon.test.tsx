@@ -83,3 +83,23 @@ it('fills play with no stroke', () => {
   expect(path.getAttribute('fill')).toBe('currentColor');
   expect(path.getAttribute('stroke')).toBe('none');
 });
+
+const MARK_PATHS = {
+  error: 'M12 6.5v6.5M12 16.5v.01',
+  info: 'M12 11v6M12 7.5v.01',
+  success: 'M7.5 12.5l3 3 6-6.5',
+  warning: 'M12 6.5v6.5M12 16.5v.01',
+} as const;
+
+it.each(Object.entries(MARK_PATHS))(
+  'draws the %s mark in white on the disc',
+  (name, d) => {
+    render(<FilledIcon name={name as keyof typeof MARK_PATHS} />);
+
+    // eslint-disable-next-line testing-library/no-node-access -- the test checks the mark of an aria-hidden svg; no query reaches it
+    const mark = svgOf().querySelector('path')!;
+
+    expect(mark.getAttribute('d')).toBe(d);
+    expect(mark.style.color).toBe('var(--white)');
+  }
+);

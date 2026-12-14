@@ -1,11 +1,17 @@
 import { act } from '@testing-library/react';
 import { vi } from 'vitest';
 
-const desktop = window.matchMedia;
+import { stubMedia } from '@ks/__tests__/dom-stand-ins';
 
-/** Puts back the `matchMedia` that the test setup gave. Run it in `afterEach`. */
+let restores: (() => void)[] = [];
+
+/** Puts back the `matchMedia` from before each `mockMedia` call. Run it in `afterEach`. */
 export const restoreMedia = () => {
-  window.matchMedia = desktop;
+  for (const restore of restores.reverse()) {
+    restore();
+  }
+
+  restores = [];
 };
 
 /**
@@ -25,7 +31,7 @@ export const mockMedia = (matches: boolean) => {
   };
   const media = vi.fn<(media: string) => typeof query>(() => query);
 
-  window.matchMedia = media as unknown as typeof window.matchMedia;
+  restores.push(stubMedia(media as unknown as Window['matchMedia']));
 
   return {
     add,

@@ -5,22 +5,29 @@ type Dom = {
 };
 
 /**
+ * Swaps `matchMedia` for `answer`. It returns the call that puts the old `matchMedia` back. The
+ * call reads the old one when it runs, because `standInDom` sets it after this module loads.
+ */
+export const stubMedia = (answer: Window['matchMedia']): (() => void) => {
+  const before = window.matchMedia;
+
+  window.matchMedia = answer;
+
+  return () => {
+    window.matchMedia = before;
+  };
+};
+
+/**
  * Makes each media query match, as on a phone. It returns the call that puts the old `matchMedia`
  * back.
  */
-export const stubPhone = (): (() => void) => {
-  const desktop = window.matchMedia;
-
-  window.matchMedia = (() => ({
+export const stubPhone = (): (() => void) =>
+  stubMedia((() => ({
     addEventListener: () => {},
     matches: true,
     removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
-
-  return () => {
-    window.matchMedia = desktop;
-  };
-};
+  })) as unknown as Window['matchMedia']);
 
 /**
  * jsdom has no `showModal`, `close` or `matchMedia`: use the `open` attribute of the dialog that

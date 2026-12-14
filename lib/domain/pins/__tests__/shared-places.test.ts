@@ -144,6 +144,26 @@ describe('sharedPlaces', () => {
     ]);
   });
 
+  it('puts a Pin with an earlier span start first, whatever its id', () => {
+    const later = pin('e1', 5, 20);
+    const earlier = pin('e2', 0, 20);
+
+    expect(ids(sharedPlaces([[later, earlier]], day(6))[0].pins)).toEqual([
+      'e2',
+      'e1',
+    ]);
+  });
+
+  it('puts the lower id first for two Pins with the same span start', () => {
+    const second = pin('f2', 0, 20);
+    const first = pin('f1', 0, 20);
+
+    expect(ids(sharedPlaces([[second, first]], day(6))[0].pins)).toEqual([
+      'f1',
+      'f2',
+    ]);
+  });
+
   it('counts only the Pins that the day shows (#863 D2)', () => {
     expect(ids(sharedPlaces(groups, day(2))[0].pins)).toEqual(['b1', 'b2']);
     expect(sharedPlaces(groups, day(25))).toEqual([]);

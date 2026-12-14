@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
+import * as ReactQuery from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
@@ -163,6 +164,12 @@ it('rejects fetchPins on a response that is not OK', async () => {
   await expect(fetchPins()).rejects.toThrow('401');
 });
 
+it('names the Pins request in the error of fetchPins', async () => {
+  fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
+
+  await expect(fetchPins()).rejects.toThrow('Pins request failed: 401');
+});
+
 it('gives the Pins that fetchPins reads', async () => {
   fetchStub.mockResolvedValue(Response.json([PIN]));
 
@@ -308,6 +315,7 @@ const Writer = ({ pin }: { pin: object }) => {
       </button>
       <button
         onClick={() => {
+          clientSpy.cancelQueries = vi.spyOn(client, 'cancelQueries');
           clientSpy.setQueryData = vi.spyOn(client, 'setQueryData');
           clientSpy.invalidateQueries = vi.spyOn(client, 'invalidateQueries');
         }}
@@ -319,6 +327,7 @@ const Writer = ({ pin }: { pin: object }) => {
 };
 
 const clientSpy = {} as {
+  cancelQueries: ReturnType<typeof vi.spyOn>;
   invalidateQueries: ReturnType<typeof vi.spyOn>;
   setQueryData: ReturnType<typeof vi.spyOn>;
 };
@@ -547,4 +556,156 @@ it('keeps the written Pin when the reload fails', async () => {
       'listed: baptism@d1,baptism@d2 error'
     );
   });
+});
+
+// PIN-02: when a save cancels a load, and which queries a reload marks as stale.
+it('cancels only the query of the Pins when a save comes during the first load', () => {
+  fetchStub.mockImplementation(() => new Promise(() => {}));
+
+  render(
+    <QueryProvider>
+      <Listed />
+      <Writer pin={SECOND} />
+    </QueryProvider>
+  );
+  fireEvent.click(screen.getByText('spy'));
+  write();
+
+  expect(clientSpy.cancelQueries).toHaveBeenCalledTimes(1);
+  expect(clientSpy.cancelQueries).toHaveBeenCalledWith({
+    exact: true,
+    queryKey: ['pins'],
+  });
+});
+
+it('cancels no load when the first load failed and a save comes', async () => {
+  fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
+
+  render(
+    <QueryProvider>
+      <Listed />
+      <Writer pin={SECOND} />
+    </QueryProvider>
+  );
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('listed: none error');
+  });
+  fetchStub.mockResolvedValue(Response.json([PIN]));
+  fireEvent.click(screen.getByText('spy'));
+  write();
+
+  expect(clientSpy.cancelQueries).not.toHaveBeenCalled();
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('listed: baptism@d1');
+  });
+});
+
+it('cancels no load when the Pins are there and a reload is in flight', async () => {
+  fetchStub.mockResolvedValue(Response.json([PIN]));
+
+  render(
+    <QueryProvider>
+      <Listed />
+      <Writer pin={SECOND} />
+    </QueryProvider>
+  );
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('listed: baptism@d1');
+  });
+  fetchStub.mockImplementation(() => new Promise(() => {}));
+  write();
+  await waitFor(() => {
+    expect(callsTo('/data/pins')).toBe(2);
+  });
+  fireEvent.click(screen.getByText('spy'));
+  write();
+
+  expect(clientSpy.cancelQueries).not.toHaveBeenCalled();
+});
+
+it('writes and asks for nothing when no part of the page reads the Pins', () => {
+  const errors: unknown[] = [];
+  const onError = (event: ErrorEvent) => {
+    event.preventDefault();
+    errors.push(event.error);
+  };
+
+  window.addEventListener('error', onError);
+  onTestFinished(() => window.removeEventListener('error', onError));
+  render(
+    <QueryProvider>
+      <Writer pin={SECOND} />
+    </QueryProvider>
+  );
+  write();
+
+  expect(errors).toEqual([]);
+  expect(fetchStub).not.toHaveBeenCalled();
+});
+
+it('marks no query outside the Pins as stale when the details load again', async () => {
+  fetchStub.mockImplementation(async (path: string) =>
+    Response.json(path === '/other' ? { other: true } : DETAILS)
+  );
+
+  const OtherProbe = () => {
+    const { data } = ReactQuery.useQuery({
+      queryFn: async () => (await fetch('/other')).json(),
+      queryKey: ['places', 'one'],
+      staleTime: Infinity,
+    });
+
+    return <p>{`other: ${data ? 'loaded' : 'loading'}`}</p>;
+  };
+  const ReloadDetails = () => (
+    <button onClick={useReloadPinDetails()} type='button'>
+      reload
+    </button>
+  );
+
+  render(
+    <QueryProvider>
+      <DetailsProbe name='details' />
+      <OtherProbe />
+      <ReloadDetails />
+    </QueryProvider>
+  );
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('details: Smit');
+  });
+  expect(document.body.textContent).toContain('other: loaded');
+  fireEvent.click(screen.getByText('reload'));
+
+  await waitFor(() => {
+    expect(callsTo(`/data/pins/${PIN.id}`)).toBe(2);
+  });
+  expect(callsTo('/other')).toBe(1);
+});
+
+it('keys the edit fields by the Pin id and "edit"', async () => {
+  fetchStub.mockResolvedValue(Response.json(EDIT));
+
+  const Keys = () => {
+    const client = useQueryClient();
+    const keys = client
+      .getQueryCache()
+      .getAll()
+      .map(({ queryKey }) => queryKey);
+
+    return <p>{`keys: ${JSON.stringify(keys)}`}</p>;
+  };
+
+  render(
+    <QueryProvider>
+      <EditProbe />
+      <Keys />
+    </QueryProvider>
+  );
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('edit: 2');
+  });
+
+  expect(document.body.textContent).toContain(
+    `keys: [["pins","${PIN.id}","edit"]]`
+  );
 });

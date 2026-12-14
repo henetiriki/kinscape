@@ -76,3 +76,19 @@ it('shows the error of each field', () => {
   expect(screen.getByText('From problem')).toBeVisible();
   expect(screen.getByText('To problem')).toBeVisible();
 });
+
+it('shows the new dates of the row when the count of checks changes', () => {
+  const props = { onChange: vi.fn(), onRemove: vi.fn() };
+  const { rerender } = render(<PlaceNameRow {...props} checks={0} row={ROW} />);
+
+  rerender(
+    <PlaceNameRow
+      {...props}
+      checks={1}
+      row={{ ...ROW, from: '1900', to: '1950' }}
+    />
+  );
+
+  expect(screen.getByLabelText('From')).toHaveProperty('value', '1900');
+  expect(screen.getByLabelText('To')).toHaveProperty('value', '1950');
+});

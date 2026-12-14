@@ -92,6 +92,22 @@ describe('branchOf', () => {
     expect(branchOf(links, id(7), 'descendants')).toEqual(new Set([id(7)]));
   });
 
+  // EXP-03
+  it('stops on links that form a cycle', () => {
+    const cycle = [
+      { childId: id(2), parentId: id(1) },
+      { childId: id(3), parentId: id(2) },
+      { childId: id(1), parentId: id(3) },
+    ];
+
+    expect(branchOf(cycle, id(1), 'descendants')).toEqual(
+      new Set([id(1), id(2), id(3)])
+    );
+    expect(branchOf(cycle, id(1), 'ancestors')).toEqual(
+      new Set([id(1), id(2), id(3)])
+    );
+  });
+
   // NFR-01
   it('walks a long line and a shared line once', () => {
     const line = Array.from({ length: 2000 }, (_, n) => ({

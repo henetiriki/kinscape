@@ -130,6 +130,18 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Relationship dialog, save failed                  | [relationship-save-failed.jpg](relationship-save-failed.jpg)                 |
 | Relationship messages                             | [relationship-messages.jpg](relationship-messages.jpg)                       |
 | Person form, edit, leave warning                  | [person-edit-leave.jpg](person-edit-leave.jpg)                               |
+| Person panel, five pins                           | [person-panel.jpg](person-panel.jpg)                                         |
+| Person panel, a pin before 1652                   | [person-panel-early.jpg](person-panel-early.jpg)                             |
+| Person panel, loading                             | [person-panel-loading.jpg](person-panel-loading.jpg)                         |
+| Person panel, pins failed to load                 | [person-panel-failed.jpg](person-panel-failed.jpg)                           |
+| Person panel, no pins                             | [person-panel-no-pins.jpg](person-panel-no-pins.jpg)                         |
+| Person panel, unknown person                      | [person-panel-unknown.jpg](person-panel-unknown.jpg)                         |
+| Person panel, phone                               | [person-panel-phone.jpg](person-panel-phone.jpg)                             |
+| Pin popup, name as a link                         | [pin-popup-person-link.jpg](pin-popup-person-link.jpg)                       |
+| Pin popup, phone, name as a link                  | [pin-popup-person-link-phone.jpg](pin-popup-person-link-phone.jpg)           |
+| People list, Pins link                            | [people-list-pins.jpg](people-list-pins.jpg)                                 |
+| People list, phone, Pins link                     | [people-list-pins-phone.jpg](people-list-pins-phone.jpg)                     |
+| Pin row, states (draft)                           | [pin-row-states.jpg](pin-row-states.jpg)                                     |
 
 ![Map, desktop](map-desktop.jpg)
 
@@ -164,7 +176,7 @@ These have no design: see `AGENTS.md`.
 
 - The screens that add or edit sources.
 - The popup for a click inside a contested area: how it shows both claims (BND-04, MAP-07).
-- Person panel, life trail and migration view (EXP-05 to EXP-07).
+- Life trail and migration view (EXP-06, EXP-07).
 - The changed-border flash (MAP-11).
 - The view that compares two dates (MAP-12).
 - Pin warnings (PIN-08) and source records on the map (PIN-07).

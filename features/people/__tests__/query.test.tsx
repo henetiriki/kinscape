@@ -322,6 +322,17 @@ it('rejects fetchPeople with the status of a response that is not OK', async () 
   await expect(fetchPeople()).rejects.toMatchObject({ status: 401 });
 });
 
+// EXP-03, EXP-04
+it.each([
+  ['People', fetchPeople],
+  ['Parent links', fetchParentLinks],
+  ['Places', fetchPlaces],
+] as const)('names the %s request in its error', async (label, fetcher) => {
+  fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
+
+  await expect(fetcher()).rejects.toThrow(`${label} request failed: 401`);
+});
+
 it('gives the Persons that fetchPeople reads', async () => {
   fetchStub.mockResolvedValue(Response.json([PERSON]));
 

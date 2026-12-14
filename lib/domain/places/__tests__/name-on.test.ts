@@ -25,6 +25,15 @@ describe('nameOn', () => {
     expect(nameOn(names, on('1940'))).toEqual({ name: 'New', valid: false });
   });
 
+  it('gives the nearer name even when it starts after the day and the other one ended', () => {
+    const names = namesOf(
+      { from: '1950', name: 'Soon' },
+      { name: 'Gone', to: '1900' }
+    );
+
+    expect(nameOn(names, on('1949'))).toEqual({ name: 'Soon', valid: false });
+  });
+
   it('gives the name from 1950 over a name with no dates (D6)', () => {
     const names = namesOf({ name: 'Plain' }, { from: '1950', name: 'Dated' });
 
@@ -55,6 +64,32 @@ describe('nameOn', () => {
 
     expect(Number.isInteger(day)).toBe(true);
     expect(nameOn(names, day).name).toBe('Before');
+  });
+
+  it('gives the name with the smaller gap, whatever the saved order', () => {
+    const near = { name: 'Near', to: '1900' };
+    const far = { name: 'Far', to: '1800' };
+
+    expect(nameOn(namesOf(far, near), on('1950')).name).toBe('Near');
+    expect(nameOn(namesOf(near, far), on('1950')).name).toBe('Near');
+
+    const soon = { from: '1960', name: 'Soon' };
+    const late = { from: '1990', name: 'Late' };
+
+    expect(nameOn(namesOf(late, soon), on('1950')).name).toBe('Soon');
+    expect(nameOn(namesOf(soon, late), on('1950')).name).toBe('Soon');
+  });
+
+  it('gives the earlier name when each name is one day from the day', () => {
+    const after = { from: '1 JAN 1960', name: 'After' };
+    const before = { name: 'Before', to: '30 DEC 1959' };
+    const day = asDay(toDay('1959-12-31'));
+
+    expect(nameOn(namesOf(after, before), day)).toEqual({
+      name: 'Before',
+      valid: false,
+    });
+    expect(nameOn(namesOf(before, after), day).name).toBe('Before');
   });
 
   it('gives the first saved name of two nearest names on one side', () => {

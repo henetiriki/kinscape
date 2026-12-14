@@ -60,6 +60,24 @@ it('marks Zoom in aria-disabled at the maximum, and shows a look on it', () => {
   expect(onZoomIn).not.toHaveBeenCalled();
 });
 
+// MAP-05
+it('keeps Zoom out and Zoom in apart: each limit disables only its own button', () => {
+  const [onZoomIn, onZoomOut] = [vi.fn(), vi.fn()];
+  const { rerender } = render(
+    <ZoomControls atMax onZoomIn={onZoomIn} onZoomOut={onZoomOut} />
+  );
+  const zoomIn = screen.getByRole('button', { name: 'Zoom in' });
+  const zoomOut = screen.getByRole('button', { name: 'Zoom out' });
+
+  expect(zoomOut.hasAttribute('aria-disabled')).toBe(false);
+  fireEvent.click(zoomOut);
+  expect(onZoomOut).toHaveBeenCalledOnce();
+
+  rerender(<ZoomControls atMin onZoomIn={onZoomIn} onZoomOut={onZoomOut} />);
+  expect(zoomIn.hasAttribute('aria-disabled')).toBe(false);
+  expect(zoomOut.getAttribute('aria-disabled')).toBe('true');
+});
+
 it('names the layers button and calls its handler', () => {
   const onClick = vi.fn();
 

@@ -130,6 +130,15 @@ describe('RelationshipPicker', () => {
     expect(names()).toHaveLength(2);
   });
 
+  it('names the filter with no space around it in the no-match notice', () => {
+    open([pieter, susanna]);
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: '  Pretorius  ' },
+    });
+
+    expect(screen.getByText('No one matches “Pretorius”')).toBeVisible();
+  });
+
   it('shows the no-other notice, with a link to add a person', () => {
     open([]);
 
@@ -138,6 +147,31 @@ describe('RelationshipPicker', () => {
       screen.getByRole('link', { name: 'Add a person' }).getAttribute('href')
     ).toBe('/people/new');
     expect(names()).toEqual([]);
+  });
+
+  it('shows the list and no notice while a Person matches', () => {
+    open([pieter, susanna]);
+
+    screen.getByRole('list');
+    expect(screen.queryByText(/No one matches/)).toBeNull();
+    expect(screen.queryByText('No other people in your Tree')).toBeNull();
+  });
+
+  it('shows no list and no no-other notice when nothing matches', () => {
+    open([pieter, susanna]);
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: 'Pretorius' },
+    });
+
+    expect(screen.queryByRole('list')).toBeNull();
+    expect(screen.queryByText('No other people in your Tree')).toBeNull();
+  });
+
+  it('shows no list and no no-match notice when the Tree has no other Person', () => {
+    open([]);
+
+    expect(screen.queryByRole('list')).toBeNull();
+    expect(screen.queryByText(/No one matches/)).toBeNull();
   });
 
   it('calls onPick with the Person of the row that the user clicks', () => {

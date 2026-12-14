@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { TestWindow } from '@ks/e2e/types';
 
 import { LARGE_TEXT } from '@ks/e2e/large-text';
-import { clickPopup, johannesburg } from '@ks/e2e/map-points';
+import { clickPopup, nearJohannesburg } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 
 // Fills, not labels: label collision can hide a Polity's name at small viewports.
@@ -112,7 +112,7 @@ test(
     await expect.poll(() => drawnPolities(page)).toBe(11);
 
     // MAP-07: the Click popup is open, so each redraw also moves its rows.
-    const city = await johannesburg(page);
+    const city = await nearJohannesburg(page);
 
     await page.mouse.click(city.x, city.y);
     await expect(clickPopup(page)).toContainText('Gauteng');

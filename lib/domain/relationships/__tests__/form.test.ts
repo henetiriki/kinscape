@@ -27,6 +27,17 @@ describe('checkRelationshipInput', () => {
     ).toEqual({ error: 'divorce-before-marriage', ok: false });
   });
 
+  it('gives invalid, not divorce-before-marriage, when a divorce before the marriage comes with another fault', () => {
+    expect(
+      checkRelationshipInput({
+        ...spouse,
+        divorce: '1890',
+        id: 'nope',
+        marriage: '1900',
+      })
+    ).toEqual({ error: 'invalid', ok: false });
+  });
+
   it.each([
     ['a bad id', { ...spouse, id: 'nope' }],
     ['an unknown type', { ...spouse, type: 'sibling' }],

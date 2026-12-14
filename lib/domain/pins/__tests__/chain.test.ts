@@ -64,6 +64,16 @@ describe('chainRowsOf', () => {
   });
 
   // PIN-05
+  it('gives an empty list if each of two parts has no row', () => {
+    expect(
+      chainRowsOf([
+        part('1850-01-01', '1851-01-01'),
+        part('1851-01-01', '1852-01-01'),
+      ])
+    ).toEqual([]);
+  });
+
+  // PIN-05
   it('gives each name of a part its own row with the days of the part, for a part with no end', () => {
     expect(
       chainRowsOf([
@@ -130,6 +140,18 @@ describe('chainOf', () => {
         validTo: toDay('1951-01-01'),
       },
     ]);
+  });
+
+  // PIN-05
+  it('uses a span with no end, not the date of the Pin', () => {
+    expect(
+      chainOf(
+        { date: dateOf('1950-01-01', '1951-01-01') },
+        { validFrom: toDay('1960-01-01'), validTo: null },
+        place,
+        lookup
+      )
+    ).toEqual([{ rows: [], validFrom: toDay('1960-01-01'), validTo: null }]);
   });
 });
 

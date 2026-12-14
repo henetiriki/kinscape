@@ -229,6 +229,25 @@ describe('checkPin', () => {
   });
 });
 
+// PIN-01, PIN-04
+describe('checkPin on input of the wrong type', () => {
+  it('gives unknown for an event type or a precision that is not text', () => {
+    expect(checkPin({ ...valid, eventType: 5 })).toEqual(
+      failed({ eventType: 'unknown' })
+    );
+    expect(checkPin(withPlace({ precision: 5 }))).toEqual(
+      failed({ precision: 'unknown' })
+    );
+  });
+
+  it.each([
+    ['a date that is not text', { ...valid, date: 5 }],
+    ['an address that is not text', { ...valid, address: 5 }],
+  ])('gives invalid for %s', (_what, input) => {
+    expect(checkPin(input)).toEqual({ error: 'invalid', ok: false });
+  });
+});
+
 const update = {
   date: 'ABT 1850',
   eventType: 'residence',

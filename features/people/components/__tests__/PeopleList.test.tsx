@@ -335,6 +335,89 @@ describe('PeopleList', () => {
       expect(screen.getByRole('alert')).toBeVisible();
       expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible();
     });
+
+    // PPL-01
+    it('shows the rows of a match and no list when nothing matches', () => {
+      open();
+      filter('hend');
+      expect(
+        within(
+          screen.getByRole('list', { name: 'People, by surname' })
+        ).getAllByRole('listitem')
+      ).toHaveLength(1);
+      expect(screen.queryByRole('region')).toBeNull();
+
+      filter('Zzz');
+      expect(screen.queryByRole('list')).toBeNull();
+      expect(screen.queryByRole('region')).toBeNull();
+    });
+  });
+
+  // PPL-01
+  it('treats a filter of spaces as no filter', () => {
+    open();
+    filter('   ');
+
+    expect(screen.getByRole('status').textContent).toBe(
+      '3 people in this Tree, by surname'
+    );
+  });
+
+  // PPL-01
+  it('says "0 of 1 people match" for one Person and no match', () => {
+    open({ people: [people[0]] });
+    filter('Zzz');
+
+    expect(screen.getAllByRole('status')[0].textContent).toBe(
+      '0 of 1 people match'
+    );
+  });
+
+  // PPL-01
+  it('names the filter with no space around it in the no-match notice', () => {
+    open();
+    filter('  Zzz  ');
+
+    expect(screen.getAllByRole('status')[1].textContent).toContain(
+      'No one matches “Zzz”'
+    );
+  });
+
+  // PPL-01
+  it('shows the rows of a match and no no-match notice or empty list', () => {
+    open();
+    filter('hend');
+
+    expect(screen.queryByText(/No one matches/)).toBeNull();
+    expect(
+      screen.getByRole('region', { name: 'People, by surname' })
+    ).toBeVisible();
+
+    filter('Zzz');
+
+    expect(screen.queryByRole('region')).toBeNull();
+    expect(screen.queryByTestId('header-row')).toBeNull();
+  });
+
+  // PPL-01
+  it.each([
+    ['the load failed', { failed: true, people: [] }],
+    ['the Tree has no Person', { people: [] }],
+  ])('shows no no-match notice when %s after a filter', (_, props) => {
+    const view = open();
+
+    filter('Zzz');
+    screen.getByText(/No one matches/);
+    view.rerender(
+      <PeopleList
+        email='a@example.test'
+        initial='A'
+        onSignOut={() => Promise.resolve()}
+        {...props}
+      />
+    );
+
+    expect(screen.queryByText(/No one matches/)).toBeNull();
   });
 
   it('opens the account menu and signs out', async () => {

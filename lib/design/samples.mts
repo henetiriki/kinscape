@@ -244,7 +244,8 @@ export const FAN_PINS = [
   { event: 'birth' as const, id: 'birth', reading: 'In 1901' },
 ];
 
-const polityPart = (
+/** One synthetic part of a Pin's chain: one polity from `from` to `to`. */
+export const polityPart = (
   from: string,
   to: null | string,
   name: string

@@ -1703,6 +1703,29 @@ test.describe('at 1440px', () => {
     );
   });
 
+  // EXP-05
+  test('a Pin row takes Enter and Space as a click', async ({ page }) => {
+    await open(page, 'PinRow');
+
+    const row = root(page, 'PinRow · default').getByRole('button', {
+      exact: true,
+      name: 'Birth, about 1850',
+    });
+
+    // jsdom does not turn a key into a click. `PinRow.test.tsx` proves that a click runs `onSelect`.
+    await row.evaluate(button => {
+      button.dataset.clicks = '0';
+      button.addEventListener('click', () => {
+        button.dataset.clicks = String(Number(button.dataset.clicks) + 1);
+      });
+    });
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
+
+    await expect(row).toHaveAttribute('data-clicks', '2');
+  });
+
   // MAP-05
   test('the "Place names" row of the Layers tab is 44px tall', async ({
     page,

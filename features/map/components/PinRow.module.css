@@ -1,12 +1,10 @@
 /*
  * One Pin of the Person panel: the row, the static row of a Pin that is not on the map, and "Edit".
- * The row and "Edit" share one grid cell. A button can't hold a link, so "Edit" lies over the end of the
- * overline line, and every other line uses the full width of the row.
+ * The row and "Edit" share one grid cell. A button can't hold a link.
+ * So "Edit" lies over the end of the overline line, and every other line uses the full width of the row.
  */
 .item {
   display: grid;
-  /* The anchor of the hidden words of "Edit". */
-  position: relative;
 }
 
 .row {
@@ -21,7 +19,7 @@
   width: auto;
 }
 
-/* Positioned and after the row in the DOM, so it paints above the row and a click on "Edit" does not reach the row button. */
+/* "Edit" has a position and comes after the row in the DOM. So it paints above the row, and a click on "Edit" does not reach the row button. */
 .edit {
   align-self: start;
   grid-area: 1 / 1;
@@ -47,6 +45,8 @@
   align-items: center;
   color: var(--ink-3);
   display: flex;
+  /* The glyph is 1em square, so this sets its size whatever the font size of the panel. */
+  font-size: var(--size-icon-s);
   gap: var(--space-gap-xs);
 }
 

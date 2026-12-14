@@ -1,32 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types';
-import type { PersonId, PinId, PlaceId } from '@ks/lib/domain/ids/types';
-import type { ListedPin } from '@ks/lib/domain/pins/types';
-
 import { PinRow } from '@ks/features/map/components/PinRow';
-import { asDay } from '@ks/lib/domain/boundaries/model.mts';
+import { LISTED_PINS, polityPart } from '@ks/lib/design/samples.mts';
 
-const part = (from: number, to: null | number, name: string): PolityPart => ({
-  rows: [{ name, polity: name } as PolityPart['rows'][number]],
-  validFrom: asDay(from),
-  validTo: to === null ? null : asDay(to),
-});
-
-const PIN: ListedPin = {
-  chain: [part(0, 100000, 'Cape Colony')],
-  date1: '1850',
-  eventType: 'birth',
-  id: 'p1' as PinId,
-  latitude: -33.9,
-  longitude: 18.4,
-  personId: 'a1' as PersonId,
-  placeId: 'pl1' as PlaceId,
-  placeName: 'Cape Town',
-  qualifier: 'ABT',
-  span: { validFrom: asDay(70000), validTo: asDay(70365) },
-};
+// A Birth, about 1850, at Wynberg, in the Cape Colony.
+const PIN = LISTED_PINS[0];
 
 describe('PinRow', () => {
   // EXP-05
@@ -34,7 +13,7 @@ describe('PinRow', () => {
     render(<PinRow pin={PIN} />);
 
     expect(screen.getByRole('button').textContent).toBe(
-      'BirthAbout 1850ABT 1850Cape TownCape Colony'
+      'BirthAbout 1850ABT 1850WynbergCape Colony'
     );
   });
 
@@ -44,7 +23,10 @@ describe('PinRow', () => {
       <PinRow
         pin={{
           ...PIN,
-          chain: [part(0, 10, 'Cape Colony'), part(10, null, 'Union')],
+          chain: [
+            polityPart('1652-01-01', '1652-01-11', 'Cape Colony'),
+            polityPart('1652-01-11', null, 'Union'),
+          ],
         }}
       />
     );
@@ -70,7 +52,7 @@ describe('PinRow', () => {
   it('has no Place line for a Place with no name', () => {
     render(<PinRow pin={{ ...PIN, placeName: undefined }} />);
 
-    expect(screen.queryByText('Cape Town')).toBeNull();
+    expect(screen.queryByText('Wynberg')).toBeNull();
   });
 
   // EXP-05
@@ -90,7 +72,7 @@ describe('PinRow', () => {
     render(<PinRow onSelect={() => {}} pin={PIN} />);
 
     expect(
-      screen.getAllByRole('button', { description: /Cape Town.*Cape Colony/ })
+      screen.getAllByRole('button', { description: /Wynberg.*Cape Colony/ })
     ).toHaveLength(1);
   });
 

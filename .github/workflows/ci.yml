@@ -144,7 +144,8 @@ jobs:
   # fails here. The seed is the run id, so a rerun keeps the order. Vitest prints the seed in its banner:
   # `Running tests with seed "<seed>"`. To repeat a failure, run
   # `npm test -- --coverage.enabled=false --sequence.shuffle.files --sequence.shuffle.tests --sequence.seed=<seed>`.
-  # It is not a required check. It runs without Postgres, so a local run gives the same order.
+  # It is a required check (`scripts/github/ruleset-main.json`). Fix the test it names: a rerun keeps the order.
+  # It runs without Postgres, so a local run gives the same order.
   test-shuffle:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest

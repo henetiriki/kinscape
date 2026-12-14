@@ -54,6 +54,17 @@ describe('iconImage', () => {
     expect(context.fill).toHaveBeenCalledWith(Path2D.mock.instances[0]);
   });
 
+  it('makes a canvas and asks for a 2D context that it reads back', () => {
+    const { canvas } = stub(1);
+
+    iconImage(path, 1);
+
+    expect(document.createElement).toHaveBeenCalledExactlyOnceWith('canvas');
+    expect(canvas.getContext).toHaveBeenCalledExactlyOnceWith('2d', {
+      willReadFrequently: true,
+    });
+  });
+
   it('scales the canvas by the device pixel ratio', () => {
     const { context } = stub(2);
     const image = iconImage(path, 2);

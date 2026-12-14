@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { DateField } from '@ks/features/map/components/DateField';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -433,4 +433,112 @@ it('marks a warning without blocking', () => {
   expect(screen.getByTestId('field-box').getAttribute('data-mark')).toBe(
     'warning'
   );
+});
+
+// MAP-03
+describe('the marks and the wiring of the field', () => {
+  it('does not mark an info notice', () => {
+    const { field } = setup({
+      notice: { text: 'Switched to month precision.', tone: 'info' },
+    });
+
+    const box = screen.getByTestId('field-box');
+
+    expect(box.getAttribute('data-mark')).toBeNull();
+    expect(field.getAttribute('aria-describedby')).toBe(
+      screen.getByRole('status').id
+    );
+  });
+
+  it('points to no message when there is no problem and no notice', () => {
+    const { field } = setup();
+
+    expect(field.getAttribute('aria-describedby')).toBeNull();
+  });
+
+  it('gives the field the date look, and the full width only with fill', () => {
+    const { unmount } = render(
+      <DateField
+        day={JUNE}
+        fill
+        max={TODAY}
+        min={MIN_DAY}
+        onChange={vi.fn()}
+        precision='day'
+      />
+    );
+
+    expect(screen.getByTestId('field-box').className).toContain('date');
+    expect(screen.getByTestId('field-box').dataset.fill).toBe('true');
+    expect(screen.getByTestId('date-anchor').dataset.fill).toBe('true');
+    unmount();
+    setup();
+    expect(screen.getByTestId('field-box').className).toContain('date');
+    expect(screen.getByTestId('field-box').dataset.fill).toBeUndefined();
+    expect(screen.getByTestId('date-anchor').dataset.fill).toBeUndefined();
+  });
+
+  it('draws the callout pointer only for a problem above the field', () => {
+    const { unmount } = render(
+      <DateField
+        day={JUNE}
+        max={TODAY}
+        min={MIN_DAY}
+        onChange={vi.fn()}
+        placement='above'
+        precision='day'
+      />
+    );
+    const field = screen.getByRole('textbox', { name: 'Date shown' });
+
+    expect(screen.queryByTestId('pointer')).toBeNull();
+    type(field as HTMLInputElement, '1901-02-30');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(screen.getAllByTestId('pointer')).toHaveLength(1);
+    unmount();
+
+    const below = setup().field;
+
+    type(below, '1901-02-30');
+    fireEvent.keyDown(below, { key: 'Enter' });
+    expect(screen.queryByTestId('pointer')).toBeNull();
+  });
+
+  it('puts the fix of a problem above the field in the phone fix box', () => {
+    const { field } = setup({ placement: 'above' });
+
+    type(field, '1901-02-30');
+    fireEvent.keyDown(field, { key: 'Enter' });
+
+    const fix = screen.getByRole('button', { name: 'Go to 1901-02-28' });
+
+    expect(fix.parentElement?.className).toBe('fix phoneFix');
+  });
+
+  it('checks on Enter and not on another key', () => {
+    const { field } = setup();
+
+    type(field, '1901-02-30');
+    fireEvent.keyDown(field, { key: 'a' });
+    expect(field.getAttribute('aria-invalid')).toBeNull();
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('keeps what was typed when Esc is pressed outside the field and nothing is wrong', () => {
+    const { field } = setup();
+
+    type(field, '1901-06-1');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(field.value).toBe('1901-06-1');
+  });
+
+  it('keeps the problem of the start text when Esc is pressed on the page', () => {
+    const { field } = setup({ defaultText: '1901-02-30' });
+
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(field.value).toBe('1901-02-30');
+  });
 });

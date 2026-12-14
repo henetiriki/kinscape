@@ -130,6 +130,15 @@ describe('RelationshipPicker', () => {
     expect(names()).toHaveLength(2);
   });
 
+  it('names the filter with no space around it in the no-match notice', () => {
+    open([pieter, susanna]);
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: '  Pretorius  ' },
+    });
+
+    expect(screen.getByText('No one matches “Pretorius”')).toBeVisible();
+  });
+
   it('shows the no-other notice, with a link to add a person', () => {
     open([]);
 

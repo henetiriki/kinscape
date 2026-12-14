@@ -536,6 +536,53 @@ describe('"Edit"', () => {
 });
 
 // PPL-02
+describe('the dialogs after a close or a new version', () => {
+  const rossouw = (subtype: 'biological' | 'step', version: number) => [
+    entry({
+      givenNames: 'Jacobus',
+      id: RELATION,
+      relationship: link({ subtype, version }),
+      subtype,
+      surname: 'Rossouw',
+    }),
+  ];
+
+  it('closes step 2 of "Add" with "Close"', async () => {
+    open();
+    fireEvent.click(group('Parents').getByRole('button', { name: 'Add' }));
+    fireEvent.click(screen.getByRole('button', { name: /Fourie, Pieter/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('shows the new type in the dialog of "Edit" when the Relationship has a new version', () => {
+    const props = {
+      edit: RELATION,
+      groups: { ...empty, parents: rossouw('step', 4) },
+    };
+    const { rerender } = open(props);
+
+    expect(screen.getByRole('radio', { name: 'Step' })).toHaveProperty(
+      'checked',
+      true
+    );
+
+    rerender(
+      page({
+        ...props,
+        groups: { ...empty, parents: rossouw('biological', 5) },
+      })
+    );
+
+    expect(screen.getByRole('radio', { name: 'Biological' })).toHaveProperty(
+      'checked',
+      true
+    );
+  });
+});
+
+// PPL-02
 describe('a load that failed', () => {
   it('shows the notice with "Try again" and no group', () => {
     open({ failed: true });

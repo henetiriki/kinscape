@@ -552,3 +552,68 @@ describe('defaultText', () => {
     );
   });
 });
+
+// MAP-08, MAP-09
+it('offers the speeds 1, 5 and 10, starts on 5, and plays at the one picked', () => {
+  const { onPlay } = full();
+  const radios = ['1', '5', '10'].map(
+    name => screen.getByRole('radio', { name }) as HTMLInputElement
+  );
+
+  expect(radios.map(radio => radio.checked)).toEqual([false, true, false]);
+
+  fireEvent.click(radios[0]);
+  fireEvent.click(screen.getByRole('button', { name: 'Play through time' }));
+  expect(onPlay).toHaveBeenLastCalledWith(1);
+});
+
+describe('the tone of a note', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  // MAP-03
+  it('marks the precision note as info, and the field not at all', () => {
+    setup(today);
+    typeDate('1901-06');
+
+    expect(screen.getByRole('status').className).toContain('info');
+    const box = screen.getByTestId('field-box');
+
+    expect(box.getAttribute('data-mark')).toBeNull();
+  });
+
+  // MAP-03
+  it('marks the no-borders note as a warning and marks the field', () => {
+    const Bordered = () => {
+      const [day, setDay] = useState(today);
+
+      return (
+        <DateDock
+          day={day}
+          hasBorders={at => at >= toDay('1910-05-31')}
+          lastDay={today}
+          onChange={setDay}
+        />
+      );
+    };
+
+    render(<Bordered />);
+    typeDate('1750');
+
+    expect(screen.getByRole('status').className).toContain('warning');
+    expect(screen.getByTestId('field-box').getAttribute('data-mark')).toBe(
+      'warning'
+    );
+  });
+
+  // MAP-03
+  it('keeps the precision note when a later date needs no note', () => {
+    setup(today);
+    typeDate('1901-06');
+    typeDate('1901-07');
+
+    expect(screen.getByRole('status').textContent).toBe(
+      'Switched to month precision.'
+    );
+  });
+});

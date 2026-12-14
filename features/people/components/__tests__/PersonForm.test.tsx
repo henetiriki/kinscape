@@ -626,3 +626,200 @@ describe('the leave warning', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
+
+// PPL-01
+describe('the first render', () => {
+  it('shows the maiden name of a saved Person', () => {
+    open({ person: saved });
+
+    expect(
+      (screen.getByLabelText('Maiden name') as HTMLInputElement).value
+    ).toBe('Rossouw');
+  });
+
+  it('lists the four sex options by their labels', () => {
+    open();
+
+    expect(
+      within(screen.getByLabelText('Sex'))
+        .getAllByRole('option')
+        .map(option => option.textContent)
+    ).toEqual(['Female', 'Male', 'Unknown', 'Intersex']);
+  });
+
+  it('shows no error alert, no conflict alert and no toast before a save', () => {
+    open();
+
+    expect(screen.queryByText(/fields? needs? fixing/)).toBeNull();
+    expect(screen.queryByText(/need fixing/)).toBeNull();
+    expect(
+      screen.queryByText('This person changed while you were editing')
+    ).toBeNull();
+    expect(
+      screen.queryByText("Couldn't save. Your changes are still here.")
+    ).toBeNull();
+  });
+
+  it('stops the browser from sending the form', () => {
+    open();
+
+    // eslint-disable-next-line testing-library/no-node-access -- the test sends the form element itself
+    const form = document.getElementById('person-form')!;
+
+    expect(fireEvent.submit(form)).toBe(false);
+  });
+});
+
+// PPL-01
+describe('the errors of a form', () => {
+  it('clears only the error of the field that the user fixes', async () => {
+    open();
+    save();
+    await screen.findByText('2 fields need fixing');
+
+    type('Given names', 'Ana');
+
+    expect(screen.queryByText('Enter the given names.')).toBeNull();
+    screen.getByText('Enter the surname.');
+    screen.getByText('1 field needs fixing');
+  });
+
+  it('keeps the error of a name while the user types only spaces', async () => {
+    open();
+    save();
+    await screen.findByText('2 fields need fixing');
+
+    type('Given names', '  ');
+
+    expect(screen.getByText('Enter the given names.')).toBeVisible();
+    expect(screen.getByText('2 fields need fixing')).toBeVisible();
+  });
+
+  it('clears the spelling error when the user removes a spelling', async () => {
+    open({
+      person: {
+        ...saved,
+        variants: Array.from({ length: 21 }, (_, i) => `v${i}`),
+      },
+    });
+    save();
+    await screen.findByText('Use at most 20 spellings.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove v0' }));
+
+    expect(screen.queryByText('Use at most 20 spellings.')).toBeNull();
+  });
+
+  it('clears the errors of an earlier save when the next save passes', async () => {
+    const { create } = open();
+
+    fill();
+    fireEvent.input(screen.getByLabelText('Birth'), {
+      target: { value: '31 FEB 1850' },
+    });
+    save();
+    await screen.findByText('1 field needs fixing');
+
+    fireEvent.input(screen.getByLabelText('Birth'), {
+      target: { value: '1850' },
+    });
+    save();
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/people'));
+
+    expect(create).toHaveBeenCalledOnce();
+    expect(screen.queryByText('1 field needs fixing')).toBeNull();
+  });
+
+  it.each(['Birth', 'Death'])(
+    'checks the text of %s again at the next save',
+    async label => {
+      open();
+      fill();
+      fireEvent.input(screen.getByLabelText(label), {
+        target: { value: '31 FEB 1850' },
+      });
+      save();
+      await screen.findByText('February 1850 has 28 days.');
+
+      fireEvent.input(screen.getByLabelText(label), {
+        target: { value: '14/03/1850' },
+      });
+      save();
+
+      await screen.findByText(
+        'Use a date like 1850, 14 MAR 1850, ABT 1850 or BET 1850 AND 1855.'
+      );
+      expect(screen.queryByText('February 1850 has 28 days.')).toBeNull();
+    }
+  );
+});
+
+// PPL-01
+describe('after a save', () => {
+  it('does not keep Save busy after the save fails', async () => {
+    open({ person: saved }, { error: 'conflict', ok: false });
+    save();
+    await screen.findByText('This person changed while you were editing');
+
+    expect(screen.queryByRole('button', { name: 'Saving…' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty(
+      'disabled',
+      false
+    );
+  });
+
+  it('hides the toast when Try again starts a save that succeeds', async () => {
+    let calls = 0;
+    const create = vi.fn((): Promise<SaveResult> => {
+      calls += 1;
+
+      return calls === 1
+        ? Promise.reject(new Error('offline'))
+        : Promise.resolve(ok());
+    });
+
+    open({ create });
+    fill();
+    save();
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/people'));
+
+    expect(
+      screen.queryByText("Couldn't save. Your changes are still here.")
+    ).toBeNull();
+  });
+
+  it('hides the toast when Save starts a save that succeeds', async () => {
+    let calls = 0;
+    const create = vi.fn((): Promise<SaveResult> => {
+      calls += 1;
+
+      return calls === 1
+        ? Promise.reject(new Error('offline'))
+        : Promise.resolve(ok());
+    });
+
+    open({ create });
+    fill();
+    save();
+    await screen.findByText("Couldn't save. Your changes are still here.");
+    save();
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/people'));
+
+    expect(
+      screen.queryByText("Couldn't save. Your changes are still here.")
+    ).toBeNull();
+  });
+
+  it('does not tick Deceased for a death of spaces', () => {
+    open();
+    fireEvent.input(screen.getByLabelText('Death'), {
+      target: { value: '   ' },
+    });
+
+    const box = screen.getByLabelText('Deceased') as HTMLInputElement;
+
+    expect(box.checked).toBe(false);
+    expect(box.disabled).toBe(false);
+  });
+});

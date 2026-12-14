@@ -95,6 +95,23 @@ it('says the board 07 words and has a list for a phone beside the table', () => 
   within(items[0]).getByText('Natural Earth land');
 });
 
+// NFR-08
+it('writes the author alone when a source has no processing, and the author then the processing when it has', () => {
+  renderDialog();
+
+  expect(
+    screen
+      .getAllByText(/^(Natural Earth|MapLibre) /)
+      .filter(detail => detail.className === 'detail')
+      .map(detail => detail.textContent)
+  ).toEqual([
+    'Natural Earth authors. Simplified to 500 m.',
+    'MapLibre contributors',
+    'Natural Earth authors. Simplified to 500 m.',
+    'MapLibre contributors',
+  ]);
+});
+
 it('is closed until open, and closes from the button', () => {
   const close = vi.fn();
   const { rerender } = renderDialog(close, false);

@@ -607,6 +607,45 @@ describe('the Filters tab', () => {
     });
   });
 
+  // EXP-03
+  it('puts the badge on the Filters tab only, and links both tabs to the body', () => {
+    render(<Filtered />);
+    openFilters();
+    fireEvent.click(chip('Birth'));
+
+    expect(screen.getByRole('tab', { name: 'Layers' }).textContent).toBe(
+      'Layers'
+    );
+
+    const controls = screen
+      .getAllByRole('tab')
+      .map(tab => tab.getAttribute('aria-controls'));
+
+    expect(controls[0]).toBeTruthy();
+    expect(controls[1]).toBe(controls[0]);
+    expect(screen.getByRole('tabpanel').id).toBe(controls[0]);
+  });
+
+  // EXP-03
+  it('clears the second field of Branch when the user picks "Choose a person"', () => {
+    render(<Filtered people={PEOPLE} />);
+    openFilters();
+    fireEvent.change(screen.getByLabelText('Branch'), {
+      target: { value: 'ancestors' },
+    });
+    fireEvent.change(screen.getByLabelText('Ancestors of'), {
+      target: { value: JAN },
+    });
+    expect(lastProps().filterValue).toMatchObject({ branchPerson: JAN });
+    fireEvent.change(screen.getByLabelText('Ancestors of'), {
+      target: { value: '' },
+    });
+    expect(lastProps().filterValue).toMatchObject({
+      branch: 'ancestors',
+      branchPerson: '',
+    });
+  });
+
   it('goes back to the Layers tab', () => {
     render(<Filtered />);
     openFilters();
@@ -860,6 +899,71 @@ it('shows what the page puts in the toast slot', () => {
     />
   );
   expect(screen.getByText('Your pins did not load.').tagName).toBe('P');
+});
+
+// PIN-03
+it('draws no toast box when the page gives no toast', () => {
+  const { container, rerender } = render(
+    <MapShell
+      {...account}
+      coverage={coverage}
+      layers={layers}
+      sources={sources}
+    />
+  );
+
+  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the box has no role
+  expect(container.querySelector('.toast')).toBeNull();
+  rerender(
+    <MapShell
+      {...account}
+      coverage={coverage}
+      layers={layers}
+      sources={sources}
+      toast={<p>Your pins did not load.</p>}
+    />
+  );
+  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the box has no role
+  expect(container.querySelector('.toast')).not.toBeNull();
+});
+
+// NFR-08, MAP-02
+it('credits the source of the Polities only while the Polities row is on', () => {
+  render(
+    <MapShell
+      {...account}
+      coverage={coverage}
+      layers={layers}
+      sources={sources}
+    />
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'Credits' }));
+  screen.getByText('Made with Natural Earth');
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Polities' }));
+  expect(screen.queryByText('Made with Natural Earth')).toBeNull();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Polities' }));
+  screen.getByText('Made with Natural Earth');
+});
+
+// MAP-05
+it('selects the tab Layers of the panel, and links it to the body', () => {
+  render(
+    <MapShell
+      {...account}
+      coverage={coverage}
+      layers={layers}
+      sources={sources}
+    />
+  );
+
+  const tab = screen.getByRole('tab', { name: 'Layers' });
+
+  expect(tab.getAttribute('aria-selected')).toBe('true');
+  expect(tab.getAttribute('aria-controls')).toBeTruthy();
+  expect(screen.getByRole('tabpanel').id).toBe(
+    tab.getAttribute('aria-controls')
+  );
 });
 
 // MAP-02
@@ -1149,6 +1253,36 @@ describe('on a phone', () => {
     ).toEqual(['Layers', 'Filters']);
     within(sheet).getByRole('group', { name: 'Boundaries' });
     within(sheet).getByRole('heading', { name: 'Reading the map' });
+  });
+
+  // NFR-05
+  it('starts with both Layers sheets closed', () => {
+    // jsdom gives the closed dialog no name, so a role query cannot find it.
+    const dialogOf = (element: HTMLElement) =>
+      // eslint-disable-next-line testing-library/no-node-access -- see above
+      element.closest('dialog') as HTMLDialogElement;
+    const { unmount } = render(<Filtered />);
+    const tab = () => screen.getByRole('tab', { hidden: true, name: 'Layers' });
+
+    expect(dialogOf(tab()).open).toBe(false);
+    openSheet();
+    expect(dialogOf(tab()).open).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(dialogOf(tab()).open).toBe(false);
+    unmount();
+
+    render(
+      <MapShell
+        {...account}
+        coverage={coverage}
+        layers={layers}
+        sources={sources}
+      />
+    );
+    expect(
+      dialogOf(screen.getByRole('heading', { hidden: true, name: 'Layers' }))
+        .open
+    ).toBe(false);
   });
 
   // EXP-03
@@ -1481,6 +1615,87 @@ describe('the Pin popup', () => {
     renderPin({ onClosePin, pin: undefined });
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClosePin).not.toHaveBeenCalled();
+  });
+
+  it('takes Esc when the page gives no handler', () => {
+    const failed = vi.fn();
+
+    window.addEventListener('error', failed);
+    renderPin({ onClosePin: undefined });
+    fireEvent.keyDown(document, { key: 'Escape' });
+    window.removeEventListener('error', failed);
+    expect(failed).not.toHaveBeenCalled();
+  });
+
+  it('calls the latest handler on Esc, and stops listening when the Pin closes', () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const shown = { validFrom: asDay(0), validTo: null };
+    const shell = (withPin: boolean, onClosePin: () => void) => (
+      <MapShell
+        {...account}
+        coverage={coverage}
+        layers={layers}
+        onClosePin={onClosePin}
+        pin={withPin ? { open, popup, shown } : undefined}
+        sources={sources}
+      />
+    );
+    const { rerender } = render(shell(false, first));
+
+    rerender(shell(true, first));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(first).toHaveBeenCalledOnce();
+    rerender(shell(true, second));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(second).toHaveBeenCalledOnce();
+    expect(first).toHaveBeenCalledOnce();
+    rerender(shell(false, second));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(second).toHaveBeenCalledOnce();
+  });
+
+  describe('a click on a desktop, then a phone', () => {
+    const grabber = () =>
+      screen.getByRole('button', { name: /(Expand|Fold) the sheet/ });
+    const shell = () => (
+      <MapShell
+        {...account}
+        coverage={coverage}
+        layers={layers}
+        sources={sources}
+      />
+    );
+    const tapOnDesktop = (tap: () => void) => {
+      const { rerender } = render(shell());
+
+      act(tap);
+      // The next render reads the phone query again.
+      const desktop = stubPhone();
+
+      rerender(shell());
+
+      return desktop;
+    };
+
+    // NFR-05
+    it('keeps a click on empty map out of the date sheet', () => {
+      const desktop = tapOnDesktop(() =>
+        lastProps().onEmptyClick({ latitude: -26, longitude: 28 })
+      );
+
+      expect(screen.queryByText('Point on the map')).toBeNull();
+      expect(grabber().getAttribute('aria-expanded')).toBe('false');
+      desktop();
+    });
+
+    // NFR-05
+    it('keeps the date sheet folded after a click on a Pin', () => {
+      const desktop = tapOnDesktop(() => lastProps().onOpenPin('p1'));
+
+      expect(grabber().getAttribute('aria-expanded')).toBe('false');
+      desktop();
+    });
   });
 
   it('closes the popup when the Map date hides its Pin, and not before', () => {
@@ -1892,6 +2107,49 @@ describe('the desktop search bar', () => {
       expect(input.selectionStart).toBe('Maria Ros'.length);
     });
 
+    it('blurs a field that has focus when a pick comes', () => {
+      render(<Controlled move={FIRST} />);
+
+      const input = screen.getByRole<HTMLInputElement>('combobox');
+
+      input.focus();
+      expect(input).toHaveFocus();
+      pick();
+      expect(input).not.toHaveFocus();
+    });
+
+    it('selects the name on the next focus only, not on each focus', async () => {
+      render(<Controlled move={FIRST} />);
+      pick();
+
+      const input = screen.getByRole<HTMLInputElement>('combobox');
+
+      input.focus();
+      await waitFor(() => {
+        expect(input.selectionEnd).toBe('Maria Rossouw'.length);
+      });
+      input.blur();
+      input.setSelectionRange(3, 3);
+      input.focus();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      expect(input.selectionStart).toBe(3);
+      expect(input.selectionEnd).toBe(3);
+    });
+
+    it('lets a mouseup through once the user has typed after the select', async () => {
+      render(<Controlled move={FIRST} />);
+      pick();
+
+      const input = screen.getByRole<HTMLInputElement>('combobox');
+
+      input.focus();
+      await waitFor(() => {
+        expect(input.selectionEnd).toBe('Maria Rossouw'.length);
+      });
+      fireEvent.change(input, { target: { value: 'Maria Ros' } });
+      expect(fireEvent.mouseUp(input)).toBe(true);
+    });
+
     // D3: iOS Safari can move the caret when the tap that focused the field ends.
     it('cancels the first mouseup after the select, so the tap keeps the name selected', async () => {
       render(<Controlled move={FIRST} />);
@@ -2037,6 +2295,63 @@ describe('the desktop search bar', () => {
     expect(onMapDay).toHaveBeenLastCalledWith(dayOf(new Date()));
     pick();
     expect(onMapDay).toHaveBeenLastCalledWith(FIRST.day);
+  });
+
+  describe('the results', () => {
+    const anna = [
+      personResult('anna', 'Anna', 'Botha', '1860', '1930'),
+    ] as ResultGroup['rows'];
+    const onMapDay = vi.fn();
+    const shell = (results: (map: SearchMap) => ResultGroup[]) => (
+      <MapShell
+        {...account}
+        coverage={coverage}
+        layers={[polityLayer, pinsLayer([])]}
+        search={{
+          disabled: false,
+          empty: 'No people or places match',
+          onChange: vi.fn(),
+          onMapDay,
+          onPick: () => ({ message: false }),
+          results,
+          value: 'Ros',
+        }}
+        sources={sources}
+      />
+    );
+
+    it('asks the search for the groups again when the Map date moves', () => {
+      const results = vi.fn<(map: SearchMap) => ResultGroup[]>(() => [group]);
+
+      render(shell(results));
+
+      const before = results.mock.calls.length;
+
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+      expect(results.mock.calls.length).toBeGreaterThan(before);
+      expect(results.mock.lastCall![0].mapDay).toBeLessThan(dayOf(new Date()));
+    });
+
+    it('lists the groups of the latest search', () => {
+      const { rerender } = render(shell(() => [group]));
+
+      fireEvent.change(screen.getByRole('combobox'), {
+        target: { value: 'Ross' },
+      });
+      screen.getByText('Rossouw, Maria');
+      rerender(shell(() => [{ heading: 'People', id: 'people', rows: anna }]));
+      screen.getByText('Botha, Anna');
+      expect(screen.queryByText('Rossouw, Maria')).toBeNull();
+    });
+
+    it('gives the pick the Map date that the user moved to', () => {
+      const onPick = vi.fn<(map: SearchMap) => void>();
+
+      render(<Controlled onPick={onPick} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+      pick();
+      expect(onPick.mock.lastCall![0].mapDay).toBeLessThan(dayOf(new Date()));
+    });
   });
 
   it('moves nothing when the pick gives no move', () => {

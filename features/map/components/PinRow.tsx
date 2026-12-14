@@ -111,10 +111,12 @@ export const PinRow = ({
         </button>
       )}
       {onEdit && (
-        <TextLink onClick={() => onEdit(pin)}>
-          Edit
-          <span className={styles.hidden}>, {name}</span>
-        </TextLink>
+        <span className={styles.edit}>
+          <TextLink onClick={() => onEdit(pin)}>
+            Edit
+            <span className={styles.hidden}>, {name}</span>
+          </TextLink>
+        </span>
       )}
     </div>
   );

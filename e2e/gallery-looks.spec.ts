@@ -1675,6 +1675,34 @@ test.describe('at 1440px', () => {
     }
   });
 
+  // EXP-05
+  test('"Edit" sits at the end of the overline line of a Pin row, and the other lines use the width of the row', async ({
+    page,
+  }) => {
+    await open(page, 'PinRow');
+
+    const item = root(page, 'PinRow · with Edit');
+    const row = (await item
+      .getByRole('button', {
+        exact: true,
+        name: 'Residence, from 1870 to 1885',
+      })
+      .boundingBox())!;
+    const link = item.getByRole('button', { name: /^Edit/ });
+    const edit = (await link.boundingBox())!;
+    const days = item.getByText('18 October 1880 – 31 December 1885');
+
+    expect(edit.y).toBeLessThan(row.y + row.height / 4);
+    expect(edit.x).toBeGreaterThan(row.x + row.width / 2);
+    expect(edit.x + edit.width).toBeLessThanOrEqual(row.x + row.width);
+    // A trial click fails if the row button covers "Edit".
+    await link.click({ trial: true });
+    // The days of the last chain row are one line, as long as "Edit" does not narrow the column.
+    expect((await days.boundingBox())!.height).toBeLessThanOrEqual(
+      Number.parseFloat(await style(days, 'line-height'))
+    );
+  });
+
   // MAP-05
   test('the "Place names" row of the Layers tab is 44px tall', async ({
     page,

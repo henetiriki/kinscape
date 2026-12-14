@@ -1,10 +1,11 @@
-/* One Pin of the Person panel: the row, the static row of a Pin that is not on the map, and "Edit". */
+/*
+ * One Pin of the Person panel: the row, the static row of a Pin that is not on the map, and "Edit".
+ * The row and "Edit" share one grid cell. A button can't hold a link, so "Edit" lies over the end of the
+ * overline line, and every other line uses the full width of the row.
+ */
 .item {
-  align-items: flex-start;
-  display: flex;
-  gap: var(--space-gap-m);
+  display: grid;
   /* The anchor of the hidden words of "Edit". */
-  padding-right: var(--space-inset-l);
   position: relative;
 }
 
@@ -12,12 +13,21 @@
   composes: pick from '@ks/app/components/actions/pickRow.module.css';
   border-radius: var(--radius-control);
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: var(--space-gap-xs);
+  grid-area: 1 / 1;
   min-width: 0;
   padding: var(--space-inset-s);
   width: auto;
+}
+
+/* Positioned and after the row in the DOM, so it paints above the row and a click on "Edit" does not reach the row button. */
+.edit {
+  align-self: start;
+  grid-area: 1 / 1;
+  justify-self: end;
+  margin-inline-end: var(--space-inset-s);
+  position: relative;
 }
 
 /* A Pin that is not on the map is no control: no pointer, no hover and no pressed fill. */

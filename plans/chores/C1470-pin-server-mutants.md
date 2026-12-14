@@ -2,7 +2,7 @@
 
 - **Spec:** #1470
 - **Requirement IDs:** None: test tooling. Each new test carries the tag of its neighbours in the file, such as `// NFR-03`.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -67,7 +67,7 @@ Phases 1 and 3 each run all of `server/**`: about 4 hours on a CI runner. `Run C
 - **C.** Split the Chore into one Chore for each `server/` folder. Cost: one plan and one PR for each folder. The two store files of `trees` hold 1,818 lines, so a run of that folder alone can still pass 45 minutes.
 - **Other:** your own.
 
-Recommended: A, because one session then owns the baseline, the tests and the rerun, as in #1469. B saves the tech lead the 10 auth tests, but it splits the work between two sessions.
+**Answer: A** (@henetiriki)
 
 **D3 · Where the reason for an equivalent mutant goes** · Decides: Tech lead
 
@@ -77,7 +77,7 @@ The Chore asks for one line in the plan for each equivalent mutant. The plan bud
 - **B.** Write one line for each mutant. Cost: the plan can pass its budget, and the [too-big rule](../../.claude/rules/topics/scope.md#too-big) then stops the build.
 - **Other:** your own.
 
-Recommended: A, because it keeps the plan in its budget and names each mutant.
+**Answer: A** (@henetiriki)
 
 **D4 · The size of the diff** · Decides: Tech lead
 
@@ -87,7 +87,7 @@ Recommended: A, because it keeps the plan in its budget and names each mutant.
 - **B.** Split the Chore, as D2 C does.
 - **Other:** your own.
 
-Recommended: A, because each test is small and the Chore has one purpose.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

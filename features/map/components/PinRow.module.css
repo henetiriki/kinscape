@@ -1,0 +1,43 @@
+/* One Pin of the Person panel: the row, the static row of a Pin that is not on the map, and "Edit". */
+.item {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-gap-m);
+  /* The anchor of the hidden words of "Edit". */
+  padding-right: var(--space-inset-l);
+  position: relative;
+}
+
+.row {
+  composes: pick from '@ks/app/components/actions/pickRow.module.css';
+  border-radius: var(--radius-control);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-gap-xs);
+  min-width: 0;
+  padding: var(--space-inset-s);
+  width: auto;
+}
+
+/* A Pin that is not on the map is no control: no pointer, no hover and no pressed fill. */
+.row[data-static] {
+  background: transparent;
+  cursor: default;
+}
+
+.overline {
+  align-items: center;
+  color: var(--ink-3);
+  display: flex;
+  gap: var(--space-gap-xs);
+}
+
+.chain {
+  display: block;
+}
+
+/* Names the "Edit" link for a screen reader. */
+.hidden {
+  composes: hidden from '@ks/app/components/actions/DateText.module.css';
+}

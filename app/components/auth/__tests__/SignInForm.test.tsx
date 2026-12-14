@@ -115,6 +115,60 @@ describe('SignInForm', () => {
     expect(screen.queryByText('Enter your password.')).toBeNull();
   });
 
+  it('is the desktop form when the viewport is not a phone', () => {
+    render(<SignInForm action={async () => undefined} />);
+
+    expect(
+      screen.getByRole('form', { name: 'Sign in' }).getAttribute('data-form')
+    ).toBe('desktop');
+  });
+
+  it('marks only the email when the password is filled, and does not call the action', async () => {
+    const action = vi.fn(async (): Promise<SignInState> => undefined);
+
+    render(<SignInForm action={action} />);
+    type('Password', 'x');
+    submit();
+    await screen.findByText('Enter your email.');
+
+    expect(action).not.toHaveBeenCalled();
+    expect(screen.queryByText('Enter your password.')).toBeNull();
+  });
+
+  it('marks only the password when the email is filled, and does not call the action', async () => {
+    const action = vi.fn(async (): Promise<SignInState> => undefined);
+
+    render(<SignInForm action={action} />);
+    type('Email', 'a@example.com');
+    submit();
+    await screen.findByText('Enter your password.');
+
+    expect(action).not.toHaveBeenCalled();
+    expect(screen.queryByText('Enter your email.')).toBeNull();
+  });
+
+  it('treats an email of only spaces as empty', async () => {
+    const action = vi.fn(async (): Promise<SignInState> => undefined);
+
+    render(<SignInForm action={action} />);
+    type('Email', '   ');
+    type('Password', 'x');
+    submit();
+    await screen.findByText('Enter your email.');
+
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  it('keeps the email error when only the password is typed', async () => {
+    render(<SignInForm action={async () => undefined} />);
+    submit();
+    await screen.findByText('Enter your email.');
+    type('Password', 'x');
+
+    expect(screen.queryByText('Enter your password.')).toBeNull();
+    screen.getByText('Enter your email.');
+  });
+
   it("shows the can't-sign-in state and keeps both fields", async () => {
     render(<SignInForm action={async () => 'unavailable'} />);
     type('Email', 'researcher@example.com');

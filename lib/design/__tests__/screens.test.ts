@@ -133,7 +133,6 @@ const NO_ENTRY = [
   'person-panel-unknown',
   'pin-popup-person-link',
   'pin-popup-person-link-phone',
-  'pin-row-states',
   'relationship-messages',
   'sign-in-desktop-proposed',
   'sign-in-phone-error-proposed',

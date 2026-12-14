@@ -141,7 +141,6 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Pin popup, phone, name as a link                  | [pin-popup-person-link-phone.jpg](pin-popup-person-link-phone.jpg)           |
 | People list, Pins link                            | [people-list-pins.jpg](people-list-pins.jpg)                                 |
 | People list, phone, Pins link                     | [people-list-pins-phone.jpg](people-list-pins-phone.jpg)                     |
-| Pin row, states (draft)                           | [pin-row-states.jpg](pin-row-states.jpg)                                     |
 
 ![Map, desktop](map-desktop.jpg)
 

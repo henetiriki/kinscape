@@ -131,3 +131,4 @@ The tech lead builds each row in a local session. `.github/workflows/**` is a ha
 - `docs/infrastructure.md` was 26 words over its budget. The build cut 13 words of other text and shortened the new rows.
 - The CI build leaves `.github/workflows/mutation.yml` and `.github/workflows/README.md` to a local session. They are hand-back paths.
 - The `scripts/mutation-summary.mts` row had its code before its test, so the run has no failing-test line for it.
+- The upload step of `mutation.yml` has `if-no-files-found: ignore`. A run with no report then shows only the "Stryker wrote no report" line, not a second error.

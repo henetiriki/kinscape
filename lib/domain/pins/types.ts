@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { FuzzyDate, FuzzyDateError } from '@ks/lib/domain/dates/types.ts';
+import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
 import type { BRANCHES } from '@ks/lib/domain/pins/filters.mts';
 import type { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
 import type {
@@ -51,6 +52,12 @@ export type FirstPin =
 /** The size of the halo of an uncertain Pin: the larger the step, the less sure the date. */
 export type HaloStep = 'far' | 'month' | 'near' | 'year';
 
+/** A `MapPin` of one Person's list, with the name of its Place if it has one, and its chain (PIN-05). */
+export type ListedPin = {
+  chain: PolityPart[];
+  placeName?: string;
+} & MapPin;
+
 /**
  * What the map needs of a Pin (NFR-03): the position of its Place, the span of its record, its event type and the
  * parts of its date. `date2` is there only for a Pin with two dates. It holds the id of its
@@ -65,6 +72,12 @@ export type MapPin = {
   span: Validity;
 } & Pick<FuzzyDate, 'date1' | 'date2' | 'qualifier'> &
   Pick<Place, 'latitude' | 'longitude'>;
+
+/** The reason that the map cannot show a Pin (D3, D5). The first that applies wins. */
+export type OffMapReason = 'before-map' | 'outside-life' | 'outside-map';
+
+/** What the route of one Person's Pins answers: the Person and their Pins in order (EXP-05). */
+export type PersonPins = { person: PersonSummary; pins: ListedPin[] };
 
 /** A saved Pin. `version` starts at 1 and rises by 1 for each update. */
 export type Pin = { version: number } & PinInput;

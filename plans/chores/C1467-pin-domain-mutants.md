@@ -144,31 +144,31 @@ The build adds no assertion to an existing test and changes no existing test.
 
 ## Equivalent mutants
 
-**Stryker artifact.** The mutant is on code that runs at import. Applied by hand, each mutant fails its test.
+**Stryker artifact.** The mutant is on code that runs at import. Applied by hand, each fails its test.
 
-- `dates/months.mts:10,13`, `dates/schemas.mts:31,34`, `persons/schemas.mts:27` (two), `text/schemas.mts:9`, `places/coordinates.mts:8` (two).
+- `dates/months.mts:10,13` StringLiteral. `dates/schemas.mts:31` MethodExpression. `dates/schemas.mts:34` StringLiteral. `persons/schemas.mts:27` StringLiteral (two). `text/schemas.mts:9` StringLiteral. `places/coordinates.mts:8` Regex (two).
 
 **Another check refuses the same input.**
 
-- `boundaries/schemas.mts:6` (four): `fromDay(toDay(value)) === value` refuses each text that the pattern refuses.
-- `auth/return-to.mts:19`: a path with one leading `/` and no backslash always has the base origin.
-- `dates/fuzzy-date-text.mts:86` (two anchors): the text already matched in full.
-- `dates/fuzzy-date-text.mts:91`: day 1 exists in each month.
-- `pins/form.mts:53` (four), `:66` (two): a path has two keys only under `place`. A missing field falls through to `undefined`.
-- `pins/form.mts:75` (two), `:76`: `eventType` and `precision` give only `invalid_value`. No other field gives that code.
-- `persons/form.mts:44`: only the two names give the message `required`.
-- `relationships/form.mts:26`: the divorce issue follows the field issues, so it is first only when alone.
-- `relationships/rules.mts:16,36,48`: a spouse link has no `parentId` or `childId`.
+- `boundaries/schemas.mts:6` ConditionalExpression, Regex (two), BlockStatement: `fromDay(toDay(value)) === value` refuses each text that the pattern refuses.
+- `auth/return-to.mts:19` ConditionalExpression: a path with one leading `/` and no backslash has the base origin.
+- `dates/fuzzy-date-text.mts:86` Regex (two): the text already matched in full.
+- `dates/fuzzy-date-text.mts:91` EqualityOperator: day 1 exists in each month.
+- `pins/form.mts:53` ConditionalExpression (three), LogicalOperator. `pins/form.mts:66` BlockStatement, ConditionalExpression: a path has two keys only under `place`. A missing field falls through to `undefined`.
+- `pins/form.mts:75` ConditionalExpression, LogicalOperator. `pins/form.mts:76` ConditionalExpression: `eventType` and `precision` give only `invalid_value`.
+- `persons/form.mts:44` ConditionalExpression: only the two names give `required`.
+- `relationships/form.mts:26` ConditionalExpression: the divorce issue follows the field issues.
+- `relationships/rules.mts:16,36` ConditionalExpression. `relationships/rules.mts:48` MethodExpression: a spouse link has no `parentId` or `childId`.
 
 **The result does not change.**
 
-- `boundaries/polities-at.mts:91,92,145,148`: `Set` drops a duplicate day, a null day counts as day 0, and `join` merges parts with equal names.
-- `dates/fuzzy-date-text.mts:34`, `dates/fuzzy-date.mts:175`: `MONTH_NAMES[NaN]` and `MONTHS[NaN]` are `undefined`.
-- `map/sdf.mts:33,37,51,72`: no grid up to 9 by 9 gives another output (400,000 random grids). A tie gives equal distances, and a write past the grid is dropped.
-- `map/features.mts:21`: `* 2` scales each area alike.
-- `map/date-input.mts:37,50`: `undefined` fills each missing group, and `undefined > last` is false.
-- `persons/list.mts:32` (two): `includes('')` is true for each name. `:59` (three), `:74`: a blank token matches no spelling, and `Set` drops a repeated spelling.
-- `pins/shown.mts:50,73,80`, `pins/shared-places.mts:55`, `pins/uncertainty.mts:13,18,21`, `places/name-on.mts:17`: a tie takes the same value, an `undefined` never wins, and each FROM…TO period keeps its step.
+- `boundaries/polities-at.mts:91` ConditionalExpression. `boundaries/polities-at.mts:92` EqualityOperator. `boundaries/polities-at.mts:145,148` MethodExpression: a null day counts as day 0, `Set` drops a duplicate day, and `join` merges equal names.
+- `dates/fuzzy-date-text.mts:34`, `dates/fuzzy-date.mts:175` ConditionalExpression: `MONTH_NAMES[NaN]` is `undefined`.
+- `map/sdf.mts:33,37,51,72` EqualityOperator: 400,000 random grids up to 9 by 9 give the same output.
+- `map/features.mts:21` ArithmeticOperator: `* 2` scales each area alike.
+- `map/date-input.mts:37` ArrayDeclaration. `map/date-input.mts:50` ConditionalExpression: `undefined > last` is false.
+- `persons/list.mts:32` ConditionalExpression, StringLiteral. `persons/list.mts:59` MethodExpression, ConditionalExpression, StringLiteral. `persons/list.mts:74` MethodExpression: `includes('')` is true, a blank token matches nothing, and `Set` drops a repeat.
+- `pins/shown.mts:50,80` EqualityOperator. `pins/shown.mts:73` ConditionalExpression. `pins/shared-places.mts:55` ArrayDeclaration. `pins/uncertainty.mts:13` StringLiteral. `pins/uncertainty.mts:18` EqualityOperator. `pins/uncertainty.mts:21` ArithmeticOperator. `places/name-on.mts:17` EqualityOperator: a tie takes the same value, and each FROM…TO period keeps its step.
 
 ## Deviations
 

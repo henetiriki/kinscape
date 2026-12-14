@@ -2,7 +2,7 @@
 
 - **Spec:** #1472
 - **Requirement IDs:** None: test tooling
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -41,7 +41,7 @@ The Chore asks for a row in `.github/workflows/README.md` that gives the time of
 - **C.** Add a time column to `scripts/workflows-diagram.mts`, read from a comment in each workflow. Cost: a generator change, its tests and a new column for 20 workflows.
 - **Other:** your own.
 
-Recommended: A, because the comment tells the reader why `timeout-minutes` is 240. B loses only that reason.
+**Answer: B** (@henetiriki)
 
 **D2 · How the `floor` input reaches Stryker** · Decides: Tech lead
 
@@ -51,7 +51,7 @@ The Chore says that `floor` replaces `thresholds.break` for a run, and that a sc
 - **B.** The workflow writes a temporary config that imports `stryker.config.mjs` and replaces `thresholds.break`. It then runs `npm run mutate -- <file>`. Cost: no new variable, but no unit test covers the code.
 - **Other:** your own.
 
-Recommended: A, because a unit test then proves each floor value. `KINSCAPE_MUTATE` is the same kind of variable.
+**Answer: A** (@henetiriki)
 
 **D3 · When the manual-run checks run** · Decides: Tech lead
 
@@ -61,7 +61,7 @@ GitHub runs a `workflow_dispatch` event only for a workflow file on the default 
 - **B.** The PR adds a temporary `push` trigger for its own branch and a fixed floor. The tech lead removes them before the merge. Cost: two more commits, two README regenerations and about four runner hours for each push.
 - **Other:** your own.
 
-Recommended: A, because the merged workflow then runs as the Chore says, with no temporary trigger.
+**Answer: A** (@henetiriki)
 
 **D4 · What "no cache" covers** · Decides: Tech lead
 
@@ -71,7 +71,7 @@ The Chore says that each job does a full run "with no `--incremental` and no cac
 - **B.** No cache of any kind: `setup-node` has no `cache: npm`. Cost: `npm ci` downloads each package in each job.
 - **Other:** your own.
 
-Recommended: A, because only a result cache can make a run less than full.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

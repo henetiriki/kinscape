@@ -183,6 +183,25 @@ const day = (value: number): Day => asDay(value);
 
 const POINT = { latitude: 0.5, longitude: 0.5 };
 
+/** The parts of `POINT` over days `validFrom` to `validTo`, as names and days. */
+const parts = (
+  lookup: PolityLookup,
+  validFrom: number,
+  validTo: null | number
+) =>
+  politiesOver(
+    POINT,
+    {
+      validFrom: day(validFrom),
+      validTo: validTo === null ? null : day(validTo),
+    },
+    lookup
+  ).map(({ rows, validFrom: from, validTo: to }) => [
+    rows.map(({ name }) => name),
+    from,
+    to,
+  ]);
+
 /** Three shapes on one day: two Polities share a name, so the sort reaches the Polity id. */
 const THREE_SHAPES: PolityLookup = {
   boundaries: ['b', 'a', 'c'].map(polity => ({
@@ -323,6 +342,48 @@ describe('politiesAt and politiesOver on fixtures', () => {
     ]);
   });
 
+  describe('on the ends of the range', () => {
+    const lookupOf = (validFrom: number, validTo: null | number) => ({
+      boundaries: [
+        {
+          geometry: square(0, 0),
+          polity: 'a',
+          validFrom: day(validFrom),
+          validTo: validTo === null ? null : day(validTo),
+        },
+      ],
+      names: [
+        {
+          name: 'A',
+          polity: 'a',
+          validFrom: day(validFrom),
+          validTo: validTo === null ? null : day(validTo),
+        },
+      ],
+    });
+
+    // MAP-07
+    it('gives no extra part for a row that starts or ends on the ends of the range', () => {
+      expect(parts(lookupOf(10, 30), 10, 30)).toEqual([[['A'], 10, 30]]);
+    });
+
+    // MAP-07
+    it('splits the range at a row that ends one day before the end', () => {
+      expect(parts(lookupOf(10, 29), 10, 30)).toEqual([
+        [['A'], 10, 29],
+        [[], 29, 30],
+      ]);
+    });
+
+    // MAP-07
+    it('splits the range at a row that starts one day after the start', () => {
+      expect(parts(lookupOf(11, 30), 10, 30)).toEqual([
+        [[], 10, 11],
+        [['A'], 11, 30],
+      ]);
+    });
+  });
+
   // MAP-07
   it('joins parts of equal names across a change of Polity and keeps the first row', () => {
     const lookup: PolityLookup = {
@@ -386,5 +447,100 @@ describe('politiesAt and politiesOver on fixtures', () => {
       lookup
     );
     expect(booleanPointInPolygon).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('politiesAt and politiesOver on the edges of a shape', () => {
+  const shapes = (
+    geometry: PolityLookup['boundaries'][number]['geometry']
+  ) => ({
+    boundaries: [{ geometry, polity: 'a', validFrom: day(0), validTo: null }],
+    names: [{ name: 'A', polity: 'a', validFrom: day(0), validTo: null }],
+  });
+
+  // MAP-07
+  it.each([
+    ['west', { latitude: 0.5, longitude: 0 }],
+    ['east', { latitude: 0.5, longitude: 1 }],
+    ['south', { latitude: 0, longitude: 0.5 }],
+    ['north', { latitude: 1, longitude: 0.5 }],
+  ])('finds a point on the %s edge of the bounding box', (_, point) => {
+    expect(politiesAt(point, day(5), shapes(square(0, 0)))).toEqual([
+      { name: 'A', polity: 'a' },
+    ]);
+  });
+
+  // NFR-01
+  it('reads the coordinates of a shape once, not once for each call', () => {
+    let reads = 0;
+    const geometry = {
+      type: 'MultiPolygon',
+    } as PolityLookup['boundaries'][number]['geometry'];
+
+    Object.defineProperty(geometry, 'coordinates', {
+      get: () => {
+        reads += 1;
+
+        return square(0, 0).coordinates;
+      },
+    });
+
+    const lookup = shapes(geometry);
+    const inside = vi.mocked(booleanPointInPolygon);
+
+    // The test of the point reads the coordinates too, so a stub keeps the count to the box alone.
+    inside.mockImplementationOnce(() => true);
+    inside.mockImplementationOnce(() => true);
+    politiesAt(POINT, day(5), lookup);
+    politiesAt(POINT, day(6), lookup);
+
+    expect(reads).toBe(1);
+  });
+});
+
+describe('politiesOver on ranges with no end and on parts that look alike', () => {
+  // MAP-07
+  it('splits a range with no end where a name changes', () => {
+    const lookup: PolityLookup = {
+      boundaries: [
+        {
+          geometry: square(0, 0),
+          polity: 'a',
+          validFrom: day(0),
+          validTo: null,
+        },
+      ],
+      names: [
+        { name: 'A', polity: 'a', validFrom: day(0), validTo: day(10) },
+        { name: 'A2', polity: 'a', validFrom: day(10), validTo: null },
+      ],
+    };
+
+    expect(parts(lookup, 2, null)).toEqual([
+      [['A'], 2, 10],
+      [['A2'], 10, null],
+    ]);
+  });
+
+  // MAP-07
+  it('keeps two parts apart when only one name of the list changes', () => {
+    const lookup: PolityLookup = {
+      boundaries: ['a', 'b'].map(polity => ({
+        geometry: square(0, 0),
+        polity,
+        validFrom: day(0),
+        validTo: null,
+      })),
+      names: [
+        { name: 'A', polity: 'a', validFrom: day(0), validTo: null },
+        { name: 'B', polity: 'b', validFrom: day(0), validTo: day(10) },
+        { name: 'C', polity: 'b', validFrom: day(10), validTo: null },
+      ],
+    };
+
+    expect(parts(lookup, 0, 20)).toEqual([
+      [['A', 'B'], 0, 10],
+      [['A', 'C'], 10, 20],
+    ]);
   });
 });

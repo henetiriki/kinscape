@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
 import type { EventType, MapPin, ShownPin } from '@ks/lib/domain/pins/types.ts';
 
@@ -60,11 +59,11 @@ describe('shownPins', () => {
   });
 });
 
-describe('nearestShownDay', () => {
-  // A last day that no Pin of these cases starts after.
-  const nearest = (pins: ShownPin[], day: Day) =>
-    nearestShownDay(pins, day, asDay(10_000));
+// The default last day is one that no Pin of the cases without a last day starts after.
+const nearest = (pins: ShownPin[], day: number, lastDay = 10_000) =>
+  nearestShownDay(pins, asDay(day), asDay(lastDay));
 
+describe('nearestShownDay', () => {
   // EXP-03
   it('gives the day when a Pin shows on it', () => {
     expect(nearest([shownPin(10, 20)], asDay(15))).toBe(15);
@@ -98,6 +97,13 @@ describe('nearestShownDay', () => {
     // 19 and 31 are each 6 days from 25.
     expect(nearest([shownPin(31, 40), shownPin(10, 20)], 25 as never)).toBe(19);
     expect(nearest([shownPin(10, 20), shownPin(31, 40)], 25 as never)).toBe(19);
+  });
+
+  // EXP-03
+  it('keeps the nearer day when a later Pin is further away and earlier', () => {
+    // 99 is 1 day from 100, and 50 is 50 days from it.
+    expect(nearest([shownPin(99, 100), shownPin(50, 51)], asDay(100))).toBe(99);
+    expect(nearest([shownPin(50, 51), shownPin(99, 100)], asDay(100))).toBe(99);
   });
 
   // EXP-03
@@ -144,6 +150,35 @@ describe('nearestShownDay', () => {
         100
       );
     });
+  });
+});
+
+describe('nearestShownDay on the ends of a span', () => {
+  // EXP-03
+  it('gives the day on the first and the last day of the span', () => {
+    expect(nearest([shownPin(10, 20)], 10)).toBe(10);
+    expect(nearest([shownPin(10, 20)], 19)).toBe(19);
+  });
+
+  // EXP-03
+  it('gives the last day of the span for the day that the span ends on', () => {
+    expect(nearest([shownPin(10, 20)], 20)).toBe(19);
+  });
+
+  // EXP-03
+  it('gives the first day of the span for the day before it', () => {
+    expect(nearest([shownPin(10, 20)], 9)).toBe(10);
+  });
+
+  // EXP-03
+  it('gives undefined for a span that starts one day after the last day', () => {
+    expect(nearest([shownPin(201, 300)], 100, 200)).toBeUndefined();
+  });
+
+  // EXP-03
+  it('gives day 0 for a span that ends on day 1, and undefined for one that ends on day 0', () => {
+    expect(nearest([shownPin(-100, 1)], 100)).toBe(0);
+    expect(nearest([shownPin(-100, 0)], 100)).toBeUndefined();
   });
 });
 
@@ -230,6 +265,15 @@ describe('shownDays', () => {
     expect(shownOn(pin, '1847-02-28')).toBe(true);
     expect(shownOn(pin, '1857-02-28')).toBe(true);
     expect(shownOn(pin, '1857-03-01')).toBe(false);
+  });
+
+  it('shows a Point event that ends on the first day of 1652, and none that ends the day before', () => {
+    const on = shownDays(pinOf('birth', 'EXACT', '1652-01-01'), 5);
+    const before = shownDays(pinOf('birth', 'EXACT', '1651-12-31'), 5);
+
+    expect(on.validFrom).toBe(toDay('1647-01-01'));
+    expect(on.validTo).toBe(toDay('1657-01-02'));
+    expect(before.validFrom).toBe(before.validTo);
   });
 
   it('shows on no day a Point event that ends before 1652', () => {

@@ -251,6 +251,16 @@ describe('pinKeeper', () => {
   });
 
   // EXP-03
+  it('keeps every Pin when a Person is chosen for Branch and the direction is "Everyone" (D2)', () => {
+    const keeps = pinKeeper(
+      { ...NO_FILTERS, branchPerson: idOf('p4') },
+      context
+    );
+
+    expect(keeps(pin('p3'))).toBe(true);
+  });
+
+  // EXP-03
   it('hides each Pin for a token while no Person is known', () => {
     expect(
       pinKeeper(

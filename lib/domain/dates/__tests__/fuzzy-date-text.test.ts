@@ -113,6 +113,21 @@ describe('fuzzyDateMessage', () => {
     expect(message(text)).toBe(expected);
   });
 
+  it('skips a date part that fails for another reason to name the part with no such day', () => {
+    expect(fuzzyDateMessage('no-such-day', 'BET XYZ AND 30 FEB 1850')).toBe(
+      'February 1850 has 28 days.'
+    );
+    expect(fuzzyDateMessage('no-such-day', 'BET 999 AND 30 FEB 1850')).toBe(
+      'February 1850 has 28 days.'
+    );
+  });
+
+  it('gives the syntax message for the syntax error, even for text that is a reversed range', () => {
+    expect(fuzzyDateMessage('syntax', 'BET 1855 AND 1850')).toBe(
+      'Use a date like 1850, 14 MAR 1850, ABT 1850 or BET 1850 AND 1855.'
+    );
+  });
+
   it('falls back to the syntax message when the text no longer matches the error', () => {
     const kinds: FuzzyDateError[] = ['no-such-day', 'reversed'];
 

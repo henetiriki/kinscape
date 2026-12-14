@@ -69,6 +69,10 @@ describe('personInputSchema', () => {
     ).toBe(true);
   });
 
+  it.each(['F', 'M', 'U', 'X'])('accepts the sex %s', sex => {
+    expect(personInputSchema.parse({ id: ID, sex }).sex).toBe(sex);
+  });
+
   it('accepts the limits', () => {
     expect(
       personInputSchema.safeParse({

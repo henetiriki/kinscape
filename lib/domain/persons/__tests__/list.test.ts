@@ -278,6 +278,14 @@ describe('personLabel', () => {
     ).toBe('Rossouw, Jan (c. 1850–1910)');
   });
 
+  it('keeps the death date of a deceased Person', () => {
+    expect(
+      personLabel(
+        person({ ...named, born: '1850', deceased: true, died: '1910' })
+      )
+    ).toBe('Rossouw, Jan (1850–1910)');
+  });
+
   it('shows "?" for an unknown birth', () => {
     expect(personLabel(person({ ...named, died: '1932' }))).toBe(
       'Rossouw, Jan (?–1932)'

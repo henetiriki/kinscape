@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { PLACE_PRECISIONS } from '@ks/lib/domain/places/schemas.mts';
-import { placeInputSchema } from '@ks/lib/domain/places/schemas.mts';
+import {
+  placeInputSchema,
+  placeNameSchema,
+} from '@ks/lib/domain/places/schemas.mts';
 
 const ID = '00000000-0000-4000-8000-0000000000a1';
 const place = (over: Record<string, unknown> = {}) => ({
@@ -89,5 +92,30 @@ describe('placeInputSchema', () => {
     expect(placeInputSchema.safeParse(place({ treeId: ID })).success).toBe(
       false
     );
+  });
+});
+
+// EXP-04
+describe('placeNameSchema', () => {
+  it('adds a custom issue to-before-from on To for a To before the From', () => {
+    const result = placeNameSchema.safeParse({
+      from: '1860',
+      name: 'A',
+      to: '1850',
+    });
+
+    expect(result.error?.issues).toMatchObject([
+      { code: 'custom', message: 'to-before-from', path: ['to'] },
+    ]);
+  });
+
+  it('accepts a To on the day that the From starts', () => {
+    expect(
+      placeNameSchema.safeParse({
+        from: '1 JAN 1850',
+        name: 'A',
+        to: '1 JAN 1850',
+      }).success
+    ).toBe(true);
   });
 });

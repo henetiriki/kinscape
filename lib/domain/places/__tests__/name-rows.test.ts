@@ -64,6 +64,12 @@ describe('checkRows', () => {
     expect(parsed.success && parsed.data.names[0].from?.date1).toBe('1820');
   });
 
+  it('trims the To text too', () => {
+    const result = checkRows([row('A', '1820', ' 2021 ')], PLACE);
+
+    expect(result.ok && result.value.names[0].to).toBe('2021');
+  });
+
   it('refuses a name with a NUL character, as the schema does, and does not throw', () => {
     expect(checkRows([row('A\0B')], PLACE)).toEqual({
       error: [{ name: 'Use a name with no hidden character.' }],

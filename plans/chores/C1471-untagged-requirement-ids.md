@@ -1,4 +1,4 @@
-# Plan: C1471: Check the 25 requirement IDs that no test tags
+# Plan: C1471: Check the 23 requirement IDs that no test tags
 
 - **Spec:** #1471
 - **Requirement IDs:** None: traceability. The plan maps the IDs in the table of [Milestone of each ID](#milestone-of-each-id) to their milestones ([requirements](../../docs/requirements.md)).
@@ -83,7 +83,7 @@ The Chore lists BND-02 and BND-06 as untagged. `main` tags them on lines with tw
 1. Add the `// BND-06` tag (D2).
 2. Run the checks of the tests rule for a CI build.
 3. Reword the Chore: add EXP-09 to its list, and change 24 to 25 (D1), also in its title.
-4. Reword the Chore for D2: a tag is a `// <ID>` line with one or more IDs, and 35 of the 58 IDs have a tag. Remove BND-02 and BND-06 from its list.
+4. Reword the Chore for D2: a tag is a `// <ID>` line with one or more IDs, and 35 of the 58 IDs have a tag. Remove BND-02 and BND-06 from its list. Change 25 to 23, also in its title.
 
 ## Risks
 

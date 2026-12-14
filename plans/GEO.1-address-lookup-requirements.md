@@ -38,6 +38,8 @@ The Spec says that the ocean group shows an Unmapped pin "while the Map date is 
 
 **Answer: B** (@henetiriki)
 
+**Reversal of RQ.5 D1.** This plan reverses [D1 of RQ.5](RQ.5-people-pins-and-dates.md#decisions) for PIN-10 (#878). RQ.5 D1 said that a Pin with no Pin with a Place is not a Pin and stays a note on the Person. PIN-10 now makes it an Unmapped pin. PIN-10 also changes "previous Pin" to "previous Pin with a Place".
+
 ## Alternatives considered
 
 - Put the PIN-10 rules in a list under the _Pins_ table. Rejected: each other requirement keeps its whole text in its row, and the Spec places the rules in PIN-10.
@@ -84,3 +86,5 @@ The Spec says that the ocean group shows an Unmapped pin "while the Map date is 
 - PIN-05, EXP-05 and _Build milestones_ keep their text.
 
 ## Deviations
+
+- The build split long sentences of PIN-01, PIN-10, NFR-08 and three new checks to follow STE. It uses "search for" in place of "look up". The meaning is the same as the Spec text.

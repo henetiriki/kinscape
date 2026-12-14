@@ -1,48 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
-import type { EventType, MapPin } from '@ks/lib/domain/pins/types.ts';
+import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
-import {
-  parsePersonId,
-  parsePinId,
-  parsePlaceId,
-} from '@ks/lib/domain/ids/ids.mts';
 import { MIN_DAY } from '@ks/lib/domain/map/map-date.mts';
+import { pinOf } from '@ks/lib/domain/pins/__tests__/map-pin.ts';
 import { firstPinOf } from '@ks/lib/domain/pins/first-pin.mts';
 import { EVENT_WINDOW_YEARS } from '@ks/lib/domain/pins/shown.mts';
-import { spanOf } from '@ks/lib/domain/pins/span.mts';
 
 const LAST = toDay('2026-06-01');
 const ALL = () => true;
-
-type Options = {
-  date2?: string;
-  id?: string;
-  latitude?: number;
-  life?: Parameters<typeof spanOf>[1];
-  longitude?: number;
-};
-
-const pinOf = (
-  eventType: EventType,
-  qualifier: Qualifier,
-  date1: string,
-  { date2, id = 'a1', latitude = -33, life = {}, longitude = 18 }: Options = {}
-): MapPin => ({
-  date1,
-  ...(date2 === undefined ? {} : { date2 }),
-  eventType,
-  id: parsePinId(`01900000-0000-7000-8000-0000000000${id}`)!,
-  latitude,
-  longitude,
-  personId: parsePersonId('01900000-0000-7000-9000-0000000000d1')!,
-  placeId: parsePlaceId('01900000-0000-7000-a000-0000000000c1')!,
-  qualifier,
-  span: spanOf(fuzzyDateOf(qualifier, date1, date2), life),
-});
 
 const first = (pins: MapPin[], keeps: (pin: MapPin) => boolean = ALL) =>
   firstPinOf(pins, keeps, EVENT_WINDOW_YEARS, LAST);
@@ -98,6 +66,7 @@ describe('firstPinOf', () => {
     expect(first([high, low])).toMatchObject({ kind: 'kept', pin: low });
   });
 
+  // EXP-05
   it.each([
     ['a1', 'a2'],
     ['a2', 'a1'],

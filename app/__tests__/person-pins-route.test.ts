@@ -95,7 +95,7 @@ describe('GET /data/people/{id}/pins', () => {
       '1850',
       '1850',
     ]);
-    expect(body.pins.map(({ chain }) => Array.isArray(chain))).toEqual([
+    expect(body.pins.map(({ chain }) => chain.length > 0)).toEqual([
       true,
       true,
       true,
@@ -234,7 +234,7 @@ describe('GET /data/people/{id}/pins', () => {
   });
 
   // Risks
-  it('leaves out a Pin whose Place is missing', async () => {
+  it('omits a Pin whose Place is missing', async () => {
     const { signInAs, store } = await setup();
 
     signInAs('a');

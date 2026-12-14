@@ -220,7 +220,7 @@ describe('listedPins', () => {
     expect('placeName' in listed).toBe(false);
   });
 
-  it('leaves out a Pin whose Place is not in the list', () => {
+  it('omits a Pin whose Place is not in the list', () => {
     const other = parsePlaceId('01900000-0000-7000-a000-0000000000c2')!;
 
     expect(

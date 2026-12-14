@@ -8,7 +8,7 @@ import { byPinOrder, orderDaysOf } from '#ks/lib/domain/pins/order.mts';
 import { nameOn } from '#ks/lib/domain/places/name-on.mts';
 
 /**
- * The Pins of one Person for their panel, in order (EXP-05): each `MapPin` with its chain (PIN-05) and
+ * The Pins of one Person for their panel, in order (EXP-05). Each `MapPin` has its chain (PIN-05) and
  * the name of its Place, if the Place has one. The name is the one valid on the first day of the Pin's
  * order days, so a row keeps its name when the slider moves. A Pin whose Place is not in `places` has
  * no position, so `mapPins` omits it.

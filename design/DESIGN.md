@@ -141,6 +141,31 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Pin popup, phone, name as a link                  | [pin-popup-person-link-phone.jpg](pin-popup-person-link-phone.jpg)           |
 | People list, Pins link                            | [people-list-pins.jpg](people-list-pins.jpg)                                 |
 | People list, phone, Pins link                     | [people-list-pins-phone.jpg](people-list-pins-phone.jpg)                     |
+| Lookup, busy                                      | [pin-form-lookup-busy.jpg](pin-form-lookup-busy.jpg)                         |
+| Lookup, results                                   | [pin-form-lookup-results.jpg](pin-form-lookup-results.jpg)                   |
+| Lookup, picked                                    | [pin-form-lookup-picked.jpg](pin-form-lookup-picked.jpg)                     |
+| Lookup, no match                                  | [pin-form-lookup-no-match.jpg](pin-form-lookup-no-match.jpg)                 |
+| Lookup, unavailable                               | [pin-form-lookup-unavailable.jpg](pin-form-lookup-unavailable.jpg)           |
+| Add a pin, no place, off                          | [pin-form-no-place-off.jpg](pin-form-no-place-off.jpg)                       |
+| Add a pin, no place, on                           | [pin-form-no-place.jpg](pin-form-no-place.jpg)                               |
+| Edit a pin, no place, off                         | [pin-edit-no-place-off.jpg](pin-edit-no-place-off.jpg)                       |
+| Edit a pin, no place, on                          | [pin-edit-no-place.jpg](pin-edit-no-place.jpg)                               |
+| Inferred Pin on the map                           | [map-pin-inferred.jpg](map-pin-inferred.jpg)                                 |
+| Inferred Pin popup                                | [pin-popup-inferred.jpg](pin-popup-inferred.jpg)                             |
+| Inferred Pin popup, phone                         | [pin-popup-inferred-phone.jpg](pin-popup-inferred-phone.jpg)                 |
+| Ocean group                                       | [map-ocean-group.jpg](map-ocean-group.jpg)                                   |
+| Ocean list                                        | [ocean-list.jpg](ocean-list.jpg)                                             |
+| Ocean list, 12 rows                               | [ocean-list-long.jpg](ocean-list-long.jpg)                                   |
+| Ocean list, phone                                 | [ocean-list-phone.jpg](ocean-list-phone.jpg)                                 |
+| Person panel, no place                            | [person-panel-no-place.jpg](person-panel-no-place.jpg)                       |
+| Legend, no place                                  | [map-legend-no-place.jpg](map-legend-no-place.jpg)                           |
+| Sources, lookup                                   | [map-sources-lookup.jpg](map-sources-lookup.jpg)                             |
+| Draft: Look up field                              | [draft-lookup-field.jpg](draft-lookup-field.jpg)                             |
+| Draft: credit line                                | [draft-lookup-credit.jpg](draft-lookup-credit.jpg)                           |
+| Draft: inferred Pin                               | [draft-inferred-pin.jpg](draft-inferred-pin.jpg)                             |
+| Draft: ocean group                                | [draft-ocean-group.jpg](draft-ocean-group.jpg)                               |
+| Draft: ocean list                                 | [draft-ocean-list.jpg](draft-ocean-list.jpg)                                 |
+| Draft: Pin row, no place                          | [draft-pin-row-no-place.jpg](draft-pin-row-no-place.jpg)                     |
 
 ![Map, desktop](map-desktop.jpg)
 

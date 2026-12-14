@@ -136,3 +136,54 @@ it('disables the input and the ×, and shows a state and placeholder', () => {
   screen.getByPlaceholderText('Add a surname');
   expect(screen.getByRole('group').dataset.state).toBe('focus');
 });
+
+it('cancels the Enter key so that a form around the field is not submitted', () => {
+  render(<TokenField label='Surname' />);
+
+  const input = screen.getByLabelText('Surname');
+
+  expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(false);
+  expect(fireEvent.keyDown(input, { key: 'a' })).toBe(true);
+});
+
+it('keeps the chips on a key other than Backspace in an empty input', () => {
+  render(<TokenField defaultValues={['A', 'B']} label='Surname' />);
+
+  fireEvent.keyDown(screen.getByLabelText('Surname'), { key: 'a' });
+  expect(chips()).toEqual(['Remove A', 'Remove B']);
+});
+
+it('starts with no chips when given no default values', () => {
+  render(<TokenField label='Surname' />);
+
+  expect(screen.queryAllByRole('button')).toHaveLength(0);
+});
+
+it('links the helper by an id of its own', () => {
+  render(<TokenField helper='Up to 20.' label='Surname' />);
+
+  const id = screen.getByText('Up to 20.').id;
+
+  expect(id).not.toBe('');
+  expect(
+    screen.getByLabelText('Surname').getAttribute('aria-describedby')
+  ).toBe(id);
+});
+
+it('keeps the box and token class names on the group', () => {
+  render(<TokenField label='Surname' />);
+
+  // The stable names carry the box and token look in the CSS.
+  expect(screen.getByRole('group').classList.contains('box')).toBe(true);
+  expect(screen.getByRole('group').classList.contains('tokens')).toBe(true);
+});
+
+it('shows the error icon only with an error', () => {
+  const { rerender } = render(<TokenField label='Surname' />);
+  const icons = () =>
+    screen.queryAllByRole('img', { hidden: true }).map(i => i.dataset.icon);
+
+  expect(icons()).toEqual([]);
+  rerender(<TokenField error='Too many.' label='Surname' />);
+  expect(icons()).toEqual(['error']);
+});

@@ -175,6 +175,65 @@ it('passes the other attributes to the button, except those only an anchor has',
   expect(button.hasAttribute('rel')).toBe(false);
 });
 
+it('is a link when it has an href, also with onClick', () => {
+  const onClick = vi.fn();
+
+  render(
+    <TextLink href='#sources' onClick={onClick}>
+      Attributions
+    </TextLink>
+  );
+
+  const link = screen.getByRole('link', { name: 'Attributions' });
+
+  fireEvent.click(link);
+  expect(onClick).toHaveBeenCalledOnce();
+  expect(link.getAttribute('href')).toBe('#sources');
+  expect(screen.queryByRole('button')).toBeNull();
+});
+
+// The CSS reads both names: `textLink` is the shared look, `button` and `anchor` the form.
+it('keeps the shared and the form class names on a button and on an anchor', () => {
+  render(
+    <>
+      <TextLink onClick={vi.fn()}>Go</TextLink>
+      <TextLink href='#a'>Live</TextLink>
+    </>
+  );
+
+  expect(screen.getByRole('button', { name: 'Go' }).className).toBe(
+    'textLink button'
+  );
+  expect(screen.getByRole('link', { name: 'Live' }).className).toBe(
+    'textLink anchor'
+  );
+});
+
+it('keeps each anchor-only attribute off the button', () => {
+  render(
+    <TextLink
+      download='a.txt'
+      hrefLang='af'
+      media='print'
+      onClick={vi.fn()}
+      ping='/ping'
+      referrerPolicy='no-referrer'>
+      Go to 1901
+    </TextLink>
+  );
+
+  const button = screen.getByRole('button', { name: 'Go to 1901' });
+
+  for (const name of [
+    'download',
+    'hreflang',
+    'media',
+    'ping',
+    'referrerpolicy',
+  ])
+    expect(button.hasAttribute(name)).toBe(false);
+});
+
 it('is plain text marked disabled when disabled', () => {
   render(<TextLink disabled>Attributions</TextLink>);
   expect(screen.queryByRole('link')).toBeNull();

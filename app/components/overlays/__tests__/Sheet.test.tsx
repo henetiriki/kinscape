@@ -108,6 +108,63 @@ it('puts the children in a body that is the tabpanel of a tabs head, and keeps t
   expect(onClose).not.toHaveBeenCalled();
 });
 
+/** The element that `Sheet.module.css` reads the head form from. */
+const content = () =>
+  // eslint-disable-next-line testing-library/no-node-access -- the content div has no role; the test reads its data-head
+  sheet().querySelector('[data-head]')!;
+
+/** The text of each child of the box that holds the title. */
+const titleBox = () => {
+  const heading = screen.getByRole('heading', { hidden: true, name: 'Menu' });
+  // eslint-disable-next-line testing-library/no-node-access -- the titles box has no role; the test reads its children
+  const box = heading.parentElement!;
+
+  // eslint-disable-next-line testing-library/no-node-access -- same box
+  return [...box.children].map(child => child.textContent);
+};
+
+it('marks a title head, and draws only the title in it', () => {
+  render(
+    <Sheet onClose={vi.fn()} open title='Menu'>
+      <p>Content</p>
+    </Sheet>
+  );
+
+  expect(content().getAttribute('data-head')).toBe('title');
+  expect(titleBox()).toEqual(['Menu']);
+});
+
+it('marks a title and subtitle head, and draws the subtitle after the title', () => {
+  render(
+    <Sheet onClose={vi.fn()} open subtitle='Under it' title='Menu'>
+      <p>Content</p>
+    </Sheet>
+  );
+
+  expect(content().getAttribute('data-head')).toBe('subtitle');
+  expect(titleBox()).toEqual(['Menu', 'Under it']);
+});
+
+it('marks a tabs head', () => {
+  render(
+    <Sheet
+      onClose={vi.fn()}
+      open
+      tabs={{
+        label: 'Layers and filters',
+        selected: 'layers',
+        tabs: [
+          { label: 'Layers', value: 'layers' },
+          { label: 'Filters', value: 'filters' },
+        ],
+      }}>
+      <p>Content</p>
+    </Sheet>
+  );
+
+  expect(content().getAttribute('data-head')).toBe('tabs');
+});
+
 it('has no tabpanel body without tabs', () => {
   render(
     <Sheet onClose={vi.fn()} open title='Menu'>

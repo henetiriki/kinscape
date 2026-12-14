@@ -50,3 +50,22 @@ it('draws the plain sign-in form, still named by its label', () => {
   expect(row.contains(box)).toBe(true);
   expect(row.dataset.plain).toBe('true');
 });
+
+it('marks the row of a disabled checkbox only', () => {
+  const { unmount } = render(<CheckboxField disabled label='Deceased' />);
+
+  expect(screen.getByTestId('field-row').dataset.disabled).toBe('true');
+  unmount();
+  render(<CheckboxField label='Deceased' />);
+  expect(screen.getByTestId('field-row').hasAttribute('data-disabled')).toBe(
+    false
+  );
+});
+
+it('does not mark the row as plain unless asked', () => {
+  render(<CheckboxField label='Deceased' />);
+
+  expect(screen.getByTestId('field-row').hasAttribute('data-plain')).toBe(
+    false
+  );
+});

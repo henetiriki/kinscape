@@ -84,3 +84,23 @@ it('ignores other keys, and arrows work without a handler', () => {
   fireEvent.keyDown(layers, { key: 'ArrowRight' });
   expect(filters).toHaveFocus();
 });
+
+it('stops the browser acting on an arrow key, and on no other key', () => {
+  render(<Tabs label='Panels' selected='layers' tabs={tabs} />);
+
+  const [layers] = screen.getAllByRole('tab');
+
+  // `fireEvent` returns false when the handler called preventDefault.
+  expect(fireEvent.keyDown(layers, { key: 'ArrowRight' })).toBe(false);
+  expect(fireEvent.keyDown(layers, { key: 'ArrowLeft' })).toBe(false);
+  expect(fireEvent.keyDown(layers, { key: 'a' })).toBe(true);
+});
+
+it('clicks a tab without a handler', () => {
+  render(<Tabs label='Panels' selected='layers' tabs={tabs} />);
+
+  const filters = screen.getByRole('tab', { name: 'Filters, 1 active' });
+
+  fireEvent.click(filters);
+  expect(filters.getAttribute('aria-selected')).toBe('false');
+});

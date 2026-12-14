@@ -145,6 +145,14 @@ describe('the search results list', () => {
     ).toBeUndefined();
   });
 
+  it('keeps the list and each row out of the tab order, for the field to drive', () => {
+    list();
+    expect(screen.getByRole('listbox').getAttribute('tabindex')).toBe('-1');
+    expect(
+      screen.getAllByRole('button').map(row => row.getAttribute('tabindex'))
+    ).toEqual(['-1', '-1', '-1']);
+  });
+
   it('picks the row that the user clicks', () => {
     const onPick = vi.fn();
 

@@ -75,6 +75,60 @@ it('gives each hero its own filter and clip ids', () => {
   expect(new Set(ids).size).toBe(6);
 });
 
+// NFR-06
+it('points each clip and filter reference at an id in the same drawing', () => {
+  const { container } = render(<SignInHero />);
+  const wide = container.querySelector('svg[data-art="wide"]') as SVGElement;
+  const target = (element: Element, name: string) => {
+    const value = element.getAttribute(name) ?? '';
+    const id = /^url\(#(.+)\)$/.exec(value)?.[1] ?? '';
+
+    return wide.querySelector(`[id="${id}"]`);
+  };
+  const clip = target(
+    wide.querySelector('g[clip-path]') as Element,
+    'clip-path'
+  );
+  const shade = target(wide.querySelector('rect[filter]') as Element, 'filter');
+  const halo = target(
+    wide.querySelector('circle[filter]') as Element,
+    'filter'
+  );
+
+  expect(clip?.tagName).toBe('clipPath');
+  expect(shade?.tagName).toBe('filter');
+  expect(halo?.tagName).toBe('filter');
+  expect(halo).not.toBe(shade);
+});
+
+// NFR-06
+it('gives each drawing and caption key both of its class names', () => {
+  const { container } = render(<SignInHero />);
+  const art = [...container.querySelectorAll('svg')];
+  const keys = [...container.querySelectorAll('span[aria-hidden="true"]')];
+
+  // A class list that lost a name would leave one entry or none.
+  expect(art.map(svg => svg.classList.length)).toEqual([2, 2]);
+  expect(keys.map(key => key.classList.length)).toEqual([1, 2]);
+});
+
+// NFR-06
+it('draws the rivers and borders of each drawing, each as a filled path', () => {
+  const { container } = render(<SignInHero />);
+  const count = (art: string) =>
+    [...container.querySelectorAll(`svg[data-art="${art}"] path`)].map(path =>
+      path.getAttribute('d')
+    );
+  const wide = count('wide');
+  const phone = count('phone');
+
+  // Wide: clip, land, 5 rivers, 5 borders, the dashed border. Phone: land, 3 rivers, 4 borders.
+  expect(wide).toHaveLength(13);
+  expect(phone).toHaveLength(8);
+  // An emptied path string draws nothing.
+  for (const d of [...wide, ...phone]) expect(d).toMatch(/^M\d/);
+});
+
 // NFR-05
 it('shows the phone crop and no text on a phone', () => {
   expect(media.slice(0, media.indexOf('{'))).toBe(

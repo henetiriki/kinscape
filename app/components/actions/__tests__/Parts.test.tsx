@@ -60,3 +60,18 @@ it('draws a removable chip without a handler', () => {
   fireEvent.click(remove);
   expect(remove).toBeVisible();
 });
+
+it('marks the removable chip disabled only when it is disabled', () => {
+  render(
+    <>
+      <RemovableChip disabled value='Rossouw' />
+      <RemovableChip value='Botha' />
+    </>
+  );
+
+  const off = screen.getByRole('button', { name: 'Remove Rossouw' });
+  const on = screen.getByRole('button', { name: 'Remove Botha' });
+
+  expect(off.parentElement?.dataset.disabled).toBe('true');
+  expect(on.parentElement?.hasAttribute('data-disabled')).toBe(false);
+});

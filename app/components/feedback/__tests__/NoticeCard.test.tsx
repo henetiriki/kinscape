@@ -100,3 +100,47 @@ it('announces politely in its loading form and follows the value', () => {
   );
   expect(bar().getAttribute('aria-valuenow')).toBe('80');
 });
+
+// NFR-06
+it('draws the first action primary and the second secondary', () => {
+  render(
+    <NoticeCard actions={[{ label: 'Go' }, { label: 'Hide' }]} title='Title'>
+      Line
+    </NoticeCard>
+  );
+
+  const first = screen.getByRole('button', { name: 'Go' });
+  const second = screen.getByRole('button', { name: 'Hide' });
+
+  expect(first.className).toContain('btnPrimary');
+  expect(first.className).not.toContain('btnSecondary');
+  expect(second.className).toContain('btnSecondary');
+  expect(second.className).not.toContain('btnPrimary');
+});
+
+it('marks the phone and loading forms by data attributes and leaves the plain form unmarked', () => {
+  const { rerender } = render(
+    <NoticeCard phone progress={10} title='Title'>
+      Line
+    </NoticeCard>
+  );
+
+  expect(screen.getByRole('status').getAttribute('data-phone')).toBe('true');
+  expect(screen.getByRole('status').getAttribute('data-progress')).toBe('true');
+
+  rerender(<NoticeCard title='Title'>Line</NoticeCard>);
+  expect(screen.getByRole('status').hasAttribute('data-phone')).toBe(false);
+  expect(screen.getByRole('status').hasAttribute('data-progress')).toBe(false);
+});
+
+it('draws a medium icon unless the card is large', () => {
+  render(
+    <NoticeCard icon='place' title='Title'>
+      Line
+    </NoticeCard>
+  );
+
+  expect(
+    screen.getByRole('img', { hidden: true }).getAttribute('data-size')
+  ).toBe('m');
+});

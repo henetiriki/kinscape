@@ -64,6 +64,17 @@ it('shows a segment state and works without a change handler', () => {
   ).toBe(true);
 });
 
+it('picks a segment without a change handler', () => {
+  render(
+    <Segmented label='Precision' name='r' options={options} value='year' />
+  );
+
+  const month = screen.getByRole('radio', { name: 'Month' });
+
+  fireEvent.click(month);
+  expect((month as HTMLInputElement).checked).toBe(false);
+});
+
 it('marks the selected tab and reports a selection', () => {
   const onSelect = vi.fn();
 

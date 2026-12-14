@@ -23,3 +23,18 @@ it('clamps the progress bar to 0 to 100 and names it', () => {
   rerender(<ProgressBar labelledBy='name' value={-3} />);
   expect(bar().getAttribute('aria-valuenow')).toBe('0');
 });
+
+// NFR-06
+it('fills the track to the clamped value', () => {
+  const { rerender } = render(<ProgressBar labelledBy='name' value={45} />);
+  const bar = () => screen.getByRole('progressbar');
+  // eslint-disable-next-line testing-library/no-node-access -- the fill span has no role; the test reads its inline width
+  const fill = () => bar().firstElementChild as HTMLElement;
+
+  expect(fill().style.width).toBe('45%');
+
+  rerender(<ProgressBar labelledBy='name' value={140} />);
+  expect(fill().style.width).toBe('100%');
+  rerender(<ProgressBar labelledBy='name' value={-3} />);
+  expect(fill().style.width).toBe('0%');
+});

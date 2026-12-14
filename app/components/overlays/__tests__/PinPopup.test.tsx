@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import {
+  Floating,
   PhoneNote,
   PinPopup,
   PlacedPinPopup,
@@ -397,6 +398,71 @@ it('shows the Place line of a placed popup', () => {
   );
 
   expect(screen.getByText('Port Elizabeth').textContent).toBe('Port Elizabeth');
+});
+
+// EXP-04
+it('draws no span line without a span, and none without a name', () => {
+  const { unmount } = show({ place: { name: 'Port Elizabeth' } });
+
+  /* eslint-disable testing-library/no-node-access -- the test counts the lines of the Place box */
+  const box = screen.getByText('Port Elizabeth').parentElement;
+
+  expect(box?.children).toHaveLength(1);
+  /* eslint-enable testing-library/no-node-access */
+
+  unmount();
+  show({ place: { onOpen: vi.fn(), span: '1820–2021' } });
+
+  screen.getByRole('button', { name: 'Name this place' });
+  expect(screen.queryByText('1820–2021')).toBeNull();
+});
+
+// NFR-05
+it('marks no loaded or failed form busy', () => {
+  const { unmount } = show();
+
+  expect(screen.getByRole('dialog').hasAttribute('aria-busy')).toBe(false);
+  expect(screen.queryAllByTestId('loading-bar')).toHaveLength(0);
+
+  unmount();
+  show({ form: 'sheet' });
+
+  expect(screen.getByRole('region').hasAttribute('aria-busy')).toBe(false);
+});
+
+// NFR-05
+it('marks a floating frame busy only when loading is set', () => {
+  const { rerender } = render(
+    <Floating label='Details'>
+      <p>Body</p>
+    </Floating>
+  );
+
+  expect(screen.getByRole('dialog').hasAttribute('aria-busy')).toBe(false);
+
+  rerender(
+    <Floating label='Details' loading>
+      <p>Body</p>
+    </Floating>
+  );
+
+  expect(screen.getByRole('dialog').getAttribute('aria-busy')).toBe('true');
+});
+
+// NFR-05
+it('ignores Esc without onClose', () => {
+  const errors = vi.fn();
+  const record = (event: ErrorEvent) => {
+    event.preventDefault();
+    errors(event.error);
+  };
+
+  show();
+  window.addEventListener('error', record);
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+  window.removeEventListener('error', record);
+
+  expect(errors).not.toHaveBeenCalled();
 });
 
 // NFR-05

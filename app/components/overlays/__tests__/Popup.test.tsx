@@ -80,6 +80,17 @@ it('lists the chain as an ordered list, smallest unit first, with the detail', (
   ]);
 });
 
+it('draws a detail line only for a level that has one', () => {
+  show({ place: 'Spot' });
+
+  const [plain, detailed] = screen.getAllByRole('listitem');
+
+  // eslint-disable-next-line testing-library/no-node-access -- the name box has no role; the test counts its children
+  expect(plain.lastElementChild!.children).toHaveLength(1);
+  // eslint-disable-next-line testing-library/no-node-access -- the name box has no role; the test counts its children
+  expect(detailed.lastElementChild!.children).toHaveLength(2);
+});
+
 it('makes a pin with an address a link and a pin without one plain text', () => {
   const { unmount } = show({ pins: [{ ...PIN, href: '/pins/p1' }] });
 
@@ -164,6 +175,22 @@ it('says so when the clipboard refuses, or is missing', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Copy chain' }));
   await waitFor(() => expect(onCopied).toHaveBeenCalledTimes(2));
   expect(onCopied).toHaveBeenLastCalledWith(false);
+});
+
+it('swallows a refused copy when no listener is given', async () => {
+  const rejected = vi.fn();
+  const writeText = vi.fn().mockRejectedValue(new Error('no'));
+
+  process.on('unhandledRejection', rejected);
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Copy chain' }));
+  await waitFor(() => expect(writeText).toHaveBeenCalled());
+  // An unhandled rejection reaches the process after the microtasks drain.
+  await new Promise(resolve => setTimeout(resolve, 0));
+  process.off('unhandledRejection', rejected);
+
+  expect(rejected).not.toHaveBeenCalled();
 });
 
 it('copies without a listener', async () => {

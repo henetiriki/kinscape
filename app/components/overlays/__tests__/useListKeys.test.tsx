@@ -151,6 +151,42 @@ it('leaves Esc alone on a closed list, and leaves other keys alone', () => {
   expect(result.current.open).toBe(true);
 });
 
+it('stops the browser from moving the caret on Down and on Up, with rows or none', () => {
+  const rows = setup();
+  const empty = setup(0);
+
+  expect(
+    press(rows.result, 'ArrowDown').event.preventDefault
+  ).toHaveBeenCalled();
+  expect(press(rows.result, 'ArrowUp').event.preventDefault).toHaveBeenCalled();
+  expect(
+    press(empty.result, 'ArrowUp').event.preventDefault
+  ).toHaveBeenCalled();
+});
+
+it('leaves a key other than Enter alone while a row is active', () => {
+  const { onPick, result } = setup();
+
+  press(result, 'ArrowDown');
+
+  const { event, used } = press(result, 'a');
+
+  expect(used).toBe(false);
+  expect(event.preventDefault).not.toHaveBeenCalled();
+  expect(onPick).not.toHaveBeenCalled();
+  expect(result.current.open).toBe(true);
+  expect(result.current.active).toBe(0);
+});
+
+it('has no active row when the rows shrink to the active index', () => {
+  const { rerender, result } = setup(3);
+
+  press(result, 'ArrowUp');
+  expect(result.current.active).toBe(2);
+  rerender({ rows: 2 });
+  expect(result.current.active).toBe(-1);
+});
+
 it('starts open when asked', () => {
   const { result } = renderHook(() => useListKeys(2, vi.fn(), true));
 

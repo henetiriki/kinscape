@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import { Menu, MenuItem, MenuPanel } from '@ks/app/components/overlays/Menu';
@@ -267,4 +267,95 @@ it('draws a lone item in a state, without a handler', () => {
   render(<MenuItem entry={GROUPS[0][1]} state='focus' />);
   fireEvent.click(screen.getByRole('menuitem'));
   expect(screen.getByRole('menuitem').getAttribute('data-state')).toBe('focus');
+});
+
+const follows = (first: HTMLElement, second: HTMLElement) =>
+  Boolean(
+    first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
+  );
+
+// NFR-05
+it('sets aria-disabled and tabindex -1 on an item, aria-disabled only when disabled', () => {
+  render(
+    <>
+      <MenuItem entry={GROUPS[0][1]} />
+      <MenuItem entry={GROUPS[1][0]} />
+    </>
+  );
+
+  const [enabled, disabled] = screen.getAllByRole('menuitem');
+
+  expect(enabled.hasAttribute('aria-disabled')).toBe(false);
+  expect(disabled.getAttribute('aria-disabled')).toBe('true');
+  expect(enabled.getAttribute('tabindex')).toBe('-1');
+  expect(disabled.getAttribute('tabindex')).toBe('-1');
+});
+
+// NFR-03
+it('sets an empty data-detail only on an item with a detail', () => {
+  render(
+    <>
+      <MenuItem entry={GROUPS[0][0]} />
+      <MenuItem entry={GROUPS[0][1]} />
+    </>
+  );
+
+  const [withDetail, without] = screen.getAllByRole('menuitem');
+
+  expect(withDetail.getAttribute('data-detail')).toBe('');
+  expect(without.hasAttribute('data-detail')).toBe(false);
+});
+
+// NFR-03
+it('draws the detail as its own line, and no detail line without one', () => {
+  render(
+    <>
+      <MenuItem entry={GROUPS[0][0]} />
+      <MenuItem entry={GROUPS[0][1]} />
+    </>
+  );
+
+  const lines = (label: string) =>
+    screen.getByText(label).parentElement?.children.length;
+
+  expect(lines(GROUPS[0][0].label)).toBe(2);
+  expect(lines(GROUPS[0][1].label)).toBe(1);
+});
+
+// NFR-03
+it('puts one divider between the groups, none before the first group', () => {
+  render(<MenuPanel {...MENU} />);
+
+  const dividers = within(screen.getByRole('menu')).getAllByRole('separator');
+
+  expect(dividers).toHaveLength(1);
+  expect(follows(item('Sources'), dividers[0])).toBe(true);
+  expect(follows(dividers[0], item('Sign out'))).toBe(true);
+});
+
+// NFR-03
+it('draws the footer in the caption and footer looks', () => {
+  render(<MenuPanel {...MENU} />);
+
+  const { className } = screen.getByText('Last backup: today, 02:00');
+
+  expect(className).toContain('caption');
+  expect(className).toContain('footer');
+});
+
+// NFR-03
+it('sets data-state hover on the hovered item only', () => {
+  render(<MenuPanel {...MENU} hovered='sources' />);
+
+  expect(item('Sources').getAttribute('data-state')).toBe('hover');
+  expect(item(EXPORT).hasAttribute('data-state')).toBe(false);
+});
+
+// NFR-05
+it('keeps the page from scrolling on ArrowDown and ArrowUp, not on other keys', () => {
+  open();
+
+  expect(fireEvent.keyDown(items()[0], { key: 'ArrowDown' })).toBe(false);
+  expect(fireEvent.keyDown(items()[1], { key: 'ArrowUp' })).toBe(false);
+  expect(fireEvent.keyDown(items()[0], { key: 'a' })).toBe(true);
 });

@@ -74,6 +74,18 @@ it('opens the dialog again when the browser closes it and the page still says op
   expect(modal().hasAttribute('open')).toBe(false);
 });
 
+// EXP-04
+it('keeps an open dialog open when it asks to close and the page says open', () => {
+  const onClose = vi.fn();
+
+  renderModal(true, onClose);
+  // The dialog stays open here, so only the effect's own check can tell it to stay.
+  fireEvent(modal(), new Event('close'));
+
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(modal().hasAttribute('open')).toBe(true);
+});
+
 it('has a Close button that clicks through, and one that only draws', () => {
   const onClick = vi.fn();
   const { rerender } = render(<ModalClose onClick={onClick} />);

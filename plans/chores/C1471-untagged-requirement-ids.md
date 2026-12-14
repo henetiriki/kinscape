@@ -2,7 +2,7 @@
 
 - **Spec:** #1471
 - **Requirement IDs:** None: traceability. The plan maps the IDs in the table of [Milestone of each ID](#milestone-of-each-id) to their milestones ([requirements](../../docs/requirements.md)).
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -58,7 +58,7 @@ The Chore lists 24 untagged IDs. `main` has 25: #1460 added EXP-09 on 2026-12-13
 - **B.** Leave EXP-09 out. A later Chore maps it. Cost: none now.
 - **Other:** your own.
 
-Recommended: A, because the done check wants a milestone for each untagged ID.
+**Answer: A** (@henetiriki)
 
 **D2 · Lines that tag two IDs** · Decides: Tech lead
 
@@ -69,7 +69,7 @@ The Chore counts BND-02 and BND-06 as untagged. `main` tags them on lines with t
 - **C.** Count only a line with one ID. Split each line with two IDs into two lines. Cost: five lines, and the tag style of the repo changes.
 - **Other:** your own.
 
-Recommended: A, because the load test is the test that proves BND-06. B loses that: the only BND-06 tag stays on a licence test.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

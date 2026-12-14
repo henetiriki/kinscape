@@ -201,3 +201,16 @@ The tech lead, or a local session that the tech lead starts, runs each step ([de
 
 - The build of each board: GEO.4, GEO.5 and GEO.8 to GEO.12.
 - A phone variant of the Person panel rows.
+
+## Deviations
+
+- The word limits of `design/DESIGN.md` (1152 to 1260) and `design/topics/components.md` (2950 to 3622) are higher, in `scripts/word-count.mts` and its test. The 25 Screens rows and the new parts do not fit the old limits. The tech lead chose this.
+- The `sources-lookup` variant puts the Photon row first, not last. The dialog shows three rows, so a last row does not show in the snapshot.
+- The Map date of the new boards is 14 June 1901, as in the base boards. The inferred popup reads "Residence, In 1901", and the ocean list dates are 1896 to 1906. A date of "about 1850" needs a change to a present line.
+- The inferred popup, the ocean list frame and the ocean group marker are drawn from tokens. `PinPopup` always draws "Add a pin here" and "Edit" when floating, and `Sheet` is modal.
+- The `legend-no-place` variant adds its two rows to `Legend` with a ref callback, because `Legend` has no slot for more rows. GEO.9 and GEO.10 add them in the component.
+- The `lookup-results` board draws 3 rows, not 5, so the address field stays in view. `Draft-lookup-credit.dc.html` draws 5.
+- The lookup unavailable message uses the warning tone of `Alert`: it does not stop a save.
+- The new variants copy their shared drawing code. `board-helpers.js` does not change.
+- The draft boards `Draft-inferred-pin`, `Draft-ocean-list` and `Draft-pin-row-no-place` are 1200 × 1120, 1200 × 880 and 1440 × 1200.
+- The `person-no-place` variant draws the panel frame itself, about 10 lines of `personPanel`. Both new rows are buttons. What a click does is open.

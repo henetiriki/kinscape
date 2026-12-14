@@ -42,6 +42,8 @@ What starts each GitHub Actions workflow, its jobs, and the reusable workflows i
 | Claude: Run (shared)<br>`claude-run.yml` | workflow_call | | gate · own · run · return · summary |
 | Claude: Unblock<br>`claude-unblock.yml` | issues | `closed` | unblock · refresh |
 | Design: Render snapshots<br>`design-agent-shots.yml` | workflow_dispatch | | setup · render · commit |
+| CI: Run mutation tests<br>`mutation.yml` | schedule | `17 23 * * 0` | mutate |
+| | workflow_dispatch | | |
 
 ## Pull requests
 
@@ -151,6 +153,7 @@ flowchart TB
   claude_denial_audit["Claude: Audit denials"]
   claude_plugin_pin_check["Claude: Check plugin pin"]
   design_agent_shots["Design: Render snapshots"]
+  mutation["CI: Run mutation tests"]
   on_push --> actions_pin_update
   on_push --> ci_playwright_cache
   on_push --> ci
@@ -158,6 +161,7 @@ flowchart TB
   on_schedule --> ci_playwright_cache
   on_schedule --> claude_denial_audit
   on_schedule --> claude_plugin_pin_check
+  on_schedule --> mutation
   on_workflow_dispatch --> actions_pin_update
   on_workflow_dispatch --> backlog_interaction_limit
   on_workflow_dispatch --> backlog_milestone
@@ -165,6 +169,7 @@ flowchart TB
   on_workflow_dispatch --> claude_denial_audit
   on_workflow_dispatch --> claude_plugin_pin_check
   on_workflow_dispatch --> design_agent_shots
+  on_workflow_dispatch --> mutation
   classDef actions fill:#fbedea,stroke:#b4412f
   classDef backlog fill:#fdf3dd,stroke:#b7791f
   classDef ci fill:#e8f1f7,stroke:#3e7fa6
@@ -172,7 +177,7 @@ flowchart TB
   classDef design fill:#f4f5f0,stroke:#c9cfc5
   class actions_pin_update actions
   class backlog_interaction_limit,backlog_milestone backlog
-  class ci_playwright_cache,ci ci
+  class ci_playwright_cache,ci,mutation ci
   class claude_denial_audit,claude_plugin_pin_check claude
   class design_agent_shots design
 ```

@@ -1,6 +1,6 @@
 name: 'CI: Run mutation tests'
 
-# Runs Stryker on four scopes once a week, so a test that gets weaker shows up. A scope with a score
+# Runs Stryker on four scopes once a week, so the run finds a test that gets weaker. A scope with a score
 # under the floor (95%, see stryker.config.mjs) fails its job, and GitHub sends an email. A manual
 # run can set `floor` to replace the 95. A failed job still uploads its report and writes its summary.
 # It is not a required check and has no `pull_request` trigger: a full run is too slow for a PR.
@@ -25,7 +25,7 @@ permissions:
 env:
   npm_config_cache: /tmp/npm-cache
 
-# One run at a time. A run that starts while another is active waits, and is never cancelled.
+# One run at a time. A run that starts while another is active waits. A third run cancels the run that waits.
 concurrency:
   group: mutation
   cancel-in-progress: false

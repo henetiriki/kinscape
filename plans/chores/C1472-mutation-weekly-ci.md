@@ -17,7 +17,7 @@
   3. `if: ${{ !cancelled() }}`: `node scripts/mutation-summary.mts reports/mutation/mutation.json`, with `MUTATION_SCOPE: ${{ matrix.scope }}`.
   4. `if: ${{ !cancelled() }}`: upload `reports/mutation/` as `mutation-${{ matrix.name }}`, with `retention-days: 14`.
 - **Threshold (D2).** `stryker.config.mjs` gets `thresholds: { break }`. `KINSCAPE_MUTATE_FLOOR` unset or empty gives 95. A number from 0 to 100 gives that number. Other text makes the config throw an error that names the variable. Stryker exits with code 1 under `break`. The header comment gives the default and the variable.
-- **Summary.** `scripts/mutation-summary.mts` follows `scripts/run-summary.mts`. It appends one table to `$GITHUB_STEP_SUMMARY`: scope, score, valid mutants, `Survived` and `NoCoverage`.
+- **Summary.** `scripts/mutation-summary.mts` follows `scripts/run-summary.mts`. Both call `writeSummary` of `scripts/step-summary.mts`. One table: scope, score, valid mutants, `Survived` and `NoCoverage`.
   - Score, as Stryker calculates it: `(Killed + Timeout) / (Killed + Timeout + Survived + NoCoverage)`, to two decimals. With no valid mutant, the score is "n/a".
   - A missing report gives the line "Stryker wrote no report", and exit code 0. The Stryker step already failed the job.
   - A zod schema reads only the fields that it uses. `package.json` does not list `mutation-testing-report-schema`.
@@ -73,6 +73,15 @@ The Chore says that each job does a full run "with no `--incremental` and no cac
 
 **Answer: A** (@henetiriki)
 
+**D5 · Word budget of `docs/infrastructure.md`** · Decides: Tech lead
+
+The file is over its budget. [C1352 D3](C1352-stryker-mutation-testing.md) raised the budget.
+
+- **A.** Raise it to 1260.
+- **B.** Cut 13 words of other text.
+
+**Answer: A** (@henetiriki)
+
 ## Files that change
 
 | File                                         | New / changed | What                                                                                                                                                                                 |
@@ -85,6 +94,12 @@ The Chore says that each job does a full run "with no `--incremental` and no cac
 | `scripts/__tests__/mutation-summary.test.ts` | New           | The score of a report with each status, two decimals, a report with no valid mutant, a missing report, and the `$GITHUB_STEP_SUMMARY` write                                          |
 | `eslint.config.mjs`                          | Changed       | `KINSCAPE_MUTATE_FLOOR` in `TEST_ONLY_VARIABLES`                                                                                                                                     |
 | `docs/infrastructure.md`                     | Changed       | A `KINSCAPE_MUTATE_FLOOR` row, marked "Test-only"; the `KINSCAPE_MUTATE` row names `mutation.yml`                                                                                    |
+| `scripts/word-count.mts`                     | Changed       | The budget of `docs/infrastructure.md`: 1260 (D5)                                                                                                                                    |
+| `scripts/__tests__/word-count.test.ts`       | Changed       | The same budget                                                                                                                                                                      |
+| `scripts/step-summary.mts`                   | New           | `writeSummary`, shared by both summary scripts                                                                                                                                       |
+| `scripts/__tests__/step-summary.test.ts`     | New           | Both destinations of `writeSummary`                                                                                                                                                  |
+| `scripts/run-summary.mts`                    | Changed       | Calls `writeSummary`                                                                                                                                                                 |
+| `scripts/__tests__/run-summary.test.ts`      | Changed       | The terminal case moves to `step-summary.test.ts`                                                                                                                                    |
 | `plans/chores/C1472-mutation-weekly-ci.md`   | Changed       | Status and deviations                                                                                                                                                                |
 
 ## Order of work
@@ -105,7 +120,8 @@ The tech lead builds each row in a local session. `.github/workflows/**` is a ha
 - **Run time.** The `features/**` rerun of #1498 took 102 minutes locally. Over 240 minutes, the job fails and GitHub sends an email.
 - **Local runs.** A narrowed local run under 95% now exits with code 1. The header comment names `KINSCAPE_MUTATE_FLOOR=0`.
 - **Unlikely case: a third queued run.** A concurrency group keeps one waiting run, so a third run cancels it. Likelihood: low, with one scheduled run each week. Fix: a lock step and its test.
-- **A paused schedule.** GitHub turns off a schedule after 60 days with no commit to a public repo.
+- **A paused schedule.** GitHub disables a schedule after 60 days with no commit to a public repo.
+- **Unlikely case: the failure email.** GitHub sends it to the person who last changed the `cron` line. A bot-owned squash commit sends it to nobody. Likelihood: low to medium. Fix: no code. If the first failed scheduled run sends no email, the tech lead commits a one-line change to `cron`.
 
 ## Proof
 
@@ -128,7 +144,8 @@ The tech lead builds each row in a local session. `.github/workflows/**` is a ha
 
 ## Deviations
 
-- `docs/infrastructure.md` was 26 words over its budget. The build cut 13 words of other text and shortened the new rows.
+- `docs/infrastructure.md` was 26 words over its budget. The new rows are short, and the budget is now 1260 (D5).
+- Fix review: both summary scripts share `writeSummary`.
 - The CI build leaves `.github/workflows/mutation.yml` and `.github/workflows/README.md` to a local session. They are hand-back paths.
 - The `scripts/mutation-summary.mts` row had its code before its test, so the run has no failing-test line for it.
 - The upload step of `mutation.yml` has `if-no-files-found: ignore`. A run with no report then shows only the "Stryker wrote no report" line, not a second error.

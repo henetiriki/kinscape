@@ -1,12 +1,14 @@
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { z } from 'zod';
+
+import { writeSummary } from '#ks/scripts/step-summary.mts';
 
 // Writes the summary page of one mutation.yml job from the JSON report of Stryker. The table has the
 // score and the survivor count of the job's scope, so nobody opens the HTML report to see them.
 // The score is the one that Stryker calculates: Killed and Timeout count as detected. A mutant that
 // failed to compile or run, or that Stryker ignored, is not valid and counts for nothing.
 // Usage: node scripts/mutation-summary.mts <mutation.json>, with MUTATION_SCOPE set.
-// The Markdown goes to $GITHUB_STEP_SUMMARY, or to the terminal when that is not set.
+// The Markdown goes to $GITHUB_STEP_SUMMARY, or to the terminal when the variable has no value.
 
 const report = z.object({
   files: z.record(
@@ -31,8 +33,10 @@ const count = (text: string): Counts => {
 };
 
 export const render = (scope: string, text: string | undefined): string => {
+  const heading = `### Mutation: \`${scope}\``;
+
   if (text === undefined) {
-    return `### Mutation: \`${scope}\`\n\nStryker wrote no report.`;
+    return `${heading}\n\nStryker wrote no report.`;
   }
 
   const counts = count(text);
@@ -44,7 +48,7 @@ export const render = (scope: string, text: string | undefined): string => {
     valid === 0 ? 'n/a' : `${((detected / valid) * 100).toFixed(2)}%`;
 
   return [
-    `### Mutation: \`${scope}\``,
+    heading,
     '',
     '| Scope | Score | Valid mutants | Survived | NoCoverage |',
     '| --- | ---: | ---: | ---: | ---: |',
@@ -71,11 +75,7 @@ export const run = (
     existsSync(path) ? readFileSync(path, 'utf8') : undefined
   );
 
-  if (env.GITHUB_STEP_SUMMARY) {
-    appendFileSync(env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
-  } else {
-    console.log(markdown);
-  }
+  writeSummary(env, markdown);
 
   return 0;
 };

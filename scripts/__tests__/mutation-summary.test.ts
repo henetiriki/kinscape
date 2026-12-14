@@ -101,13 +101,18 @@ describe('run', () => {
     );
   });
 
-  it('prints to the terminal when $GITHUB_STEP_SUMMARY is not set, and exits 0 with no report', () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  it('exits 0 and says that Stryker wrote no report when the file is missing', () => {
+    const summary = join(dir, 'summary.md');
 
     expect(
-      run([join(dir, 'missing.json')], { MUTATION_SCOPE: 'server/**' })
+      run([join(dir, 'missing.json')], {
+        GITHUB_STEP_SUMMARY: summary,
+        MUTATION_SCOPE: 'server/**',
+      })
     ).toBe(0);
-    expect(log).toHaveBeenCalledWith(render('server/**', undefined));
+    expect(readFileSync(summary, 'utf8')).toBe(
+      `${render('server/**', undefined)}\n`
+    );
   });
 
   it.each([

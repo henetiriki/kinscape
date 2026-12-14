@@ -30,3 +30,11 @@ it.each([
 ])('falls back to the map for %s', (_what, value) => {
   expect(safeReturnTo(value)).toBe('/');
 });
+
+// NFR-03
+it.each(['//', '//[', '//:', '//@'])(
+  'falls back to the map for the address %s, which a URL parser refuses',
+  value => {
+    expect(safeReturnTo(value)).toBe('/');
+  }
+);

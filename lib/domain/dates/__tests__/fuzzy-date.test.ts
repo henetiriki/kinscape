@@ -168,6 +168,32 @@ describe('parseFuzzyDate errors', () => {
   });
 });
 
+describe('parseFuzzyDate edges', () => {
+  it.each([
+    'BET 14 MAR 1850 AND 14 MAR 1850',
+    'FROM 14 MAR 1850 TO 14 MAR 1850',
+  ])('takes %s, a range of one day', text => {
+    expect(span(text)).toEqual(['1850-03-14', '1850-03-14']);
+  });
+
+  it.each(['ABT BET 1850 AND 1855', 'ABT FROM 1850 TO 1855'])(
+    '%s is a syntax error, because a range word counts only at the start',
+    text => {
+      expect(parseFuzzyDate(text)).toEqual({ error: 'syntax', ok: false });
+    }
+  );
+
+  it('needs a space after a qualifier word', () => {
+    expect(parseFuzzyDate('ABT1850')).toEqual({ error: 'syntax', ok: false });
+  });
+
+  it('has a date2 key only for a range', () => {
+    expect(Object.keys(parsed('1850'))).not.toContain('date2');
+    expect(Object.keys(parsed('ABT 1850'))).not.toContain('date2');
+    expect(Object.keys(parsed('BET 1850 AND 1851'))).toContain('date2');
+  });
+});
+
 describe('formatFuzzyDate', () => {
   it('writes the GEDCOM form in capitals', () => {
     expect(formatFuzzyDate(parsed('abt 15 mar 1850'))).toBe('ABT 15 MAR 1850');

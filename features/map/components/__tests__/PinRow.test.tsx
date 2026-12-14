@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types';
+import type { PersonId, PinId, PlaceId } from '@ks/lib/domain/ids/types';
 import type { ListedPin } from '@ks/lib/domain/pins/types';
 
 import { PinRow } from '@ks/features/map/components/PinRow';
@@ -17,11 +18,11 @@ const PIN: ListedPin = {
   chain: [part(0, 100000, 'Cape Colony')],
   date1: '1850',
   eventType: 'birth',
-  id: 'p1',
+  id: 'p1' as PinId,
   latitude: -33.9,
   longitude: 18.4,
-  personId: 'a1',
-  placeId: 'pl1',
+  personId: 'a1' as PersonId,
+  placeId: 'pl1' as PlaceId,
   placeName: 'Cape Town',
   qualifier: 'ABT',
   span: { validFrom: asDay(70000), validTo: asDay(70365) },
@@ -32,11 +33,9 @@ describe('PinRow', () => {
   it('shows the overline, the reading, the recorded date, the Place and the chain', () => {
     render(<PinRow pin={PIN} />);
 
-    expect(screen.getByText('Birth')).toBeTruthy();
-    expect(screen.getByText('About 1850')).toBeTruthy();
-    expect(screen.getByText('ABT 1850')).toBeTruthy();
-    expect(screen.getByText('Cape Town')).toBeTruthy();
-    expect(screen.getByText('Cape Colony')).toBeTruthy();
+    expect(screen.getByRole('button').textContent).toBe(
+      'BirthAbout 1850ABT 1850Cape TownCape Colony'
+    );
   });
 
   // PIN-05
@@ -50,16 +49,21 @@ describe('PinRow', () => {
       />
     );
 
-    expect(screen.getByText('Cape Colony')).toBeTruthy();
-    expect(screen.getByText('Union')).toBeTruthy();
-    expect(screen.getByText(/^From /)).toBeTruthy();
+    expect(
+      screen.getAllByRole('listitem').map(({ textContent }) => textContent)
+    ).toEqual([
+      'Cape Colony1 January 1652 – 10 January 1652',
+      'UnionFrom 11 January 1652',
+    ]);
   });
 
   // PIN-05
   it('reads "No boundary known on this date" for an empty chain', () => {
     render(<PinRow pin={{ ...PIN, chain: [] }} />);
 
-    expect(screen.getByText('No boundary known on this date')).toBeTruthy();
+    expect(screen.getAllByText('No boundary known on this date')).toHaveLength(
+      1
+    );
   });
 
   // EXP-05
@@ -74,11 +78,11 @@ describe('PinRow', () => {
     render(<PinRow onEdit={() => {}} onSelect={() => {}} pin={PIN} />);
 
     expect(
-      screen.getByRole('button', { name: 'Birth, about 1850' })
-    ).toBeTruthy();
+      screen.getAllByRole('button', { name: 'Birth, about 1850' })
+    ).toHaveLength(1);
     expect(
-      screen.getByRole('button', { name: 'Edit, Birth, about 1850' })
-    ).toBeTruthy();
+      screen.getAllByRole('button', { name: 'Edit, Birth, about 1850' })
+    ).toHaveLength(1);
   });
 
   // EXP-05
@@ -86,8 +90,8 @@ describe('PinRow', () => {
     render(<PinRow onSelect={() => {}} pin={PIN} />);
 
     expect(
-      screen.getByRole('button', { description: /Cape Town.*Cape Colony/ })
-    ).toBeTruthy();
+      screen.getAllByRole('button', { description: /Cape Town.*Cape Colony/ })
+    ).toHaveLength(1);
   });
 
   // EXP-05
@@ -145,14 +149,12 @@ describe('PinRow', () => {
         />
       );
 
-      expect(screen.getByText(text)).toBeTruthy();
+      screen.getByText(text);
       expect(screen.queryByText('Cape Colony') !== null).toBe(chain);
       expect(
         screen.queryByRole('button', { name: 'Birth, about 1850' })
       ).toBeNull();
-      expect(
-        screen.getByRole('button', { name: 'Edit, Birth, about 1850' })
-      ).toBeTruthy();
+      screen.getByRole('button', { name: 'Edit, Birth, about 1850' });
     }
   );
 

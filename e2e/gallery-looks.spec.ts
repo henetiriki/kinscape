@@ -1638,6 +1638,43 @@ test.describe('at 1440px', () => {
     });
   });
 
+  // EXP-05
+  test('a Pin row has the fills and the ring of a pick row, and a row with a reason has no look', async ({
+    page,
+  }) => {
+    await open(page, 'PinRow');
+
+    const fill = (label: string) =>
+      style(
+        root(page, label).locator('[class*="row"]').first(),
+        'background-color'
+      );
+    const ring = (label: string) =>
+      style(
+        root(page, label).locator('[class*="row"]').first(),
+        'outline-style'
+      );
+
+    expect(await fill('PinRow · hover')).toBe(
+      await computed(page, 'div', 'background-color', 'var(--surface-2)')
+    );
+    expect(await fill('PinRow · pressed')).toBe(
+      await computed(page, 'div', 'background-color', 'var(--segment)')
+    );
+    expect(await ring('PinRow · focus')).toBe('solid');
+    expect(await ring('PinRow · default')).toBe('none');
+
+    for (const label of ['PinRow · before 1652', 'PinRow · outside the map']) {
+      expect(await fill(label), label).toBe(
+        await computed(page, 'div', 'background-color', 'transparent')
+      );
+      expect(
+        await style(state(page, label).getByText(/^Not on the map/), 'color'),
+        label
+      ).toBe(await computed(page, 'div', 'color', 'var(--ink-3)'));
+    }
+  });
+
   // MAP-05
   test('the "Place names" row of the Layers tab is 44px tall', async ({
     page,

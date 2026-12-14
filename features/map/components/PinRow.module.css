@@ -21,9 +21,16 @@
 }
 
 /* A Pin that is not on the map is no control: no pointer, no hover and no pressed fill. */
-.row[data-static] {
+.row[data-static],
+.row[data-static]:active {
   background: transparent;
   cursor: default;
+}
+
+@media (hover: hover) {
+  .row[data-static]:hover {
+    background: transparent;
+  }
 }
 
 .overline {

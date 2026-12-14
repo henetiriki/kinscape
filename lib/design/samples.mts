@@ -4,7 +4,10 @@ import type {
   ResultGroup,
   ResultRow,
 } from '#ks/app/components/overlays/types.ts';
+import type { PolityPart } from '#ks/lib/domain/boundaries/lookup/types.ts';
+import type { PersonId, PinId, PlaceId } from '#ks/lib/domain/ids/types.ts';
 import type { PersonSummary } from '#ks/lib/domain/persons/types.ts';
+import type { ListedPin } from '#ks/lib/domain/pins/types.ts';
 import type { ContestedYears, Epoch } from '#ks/lib/ui/types.ts';
 
 import { toDay } from '#ks/lib/domain/boundaries/model.mts';
@@ -239,6 +242,102 @@ export const FAN_PINS = [
     reading: 'From 1890 to 1905',
   },
   { event: 'birth' as const, id: 'birth', reading: 'In 1901' },
+];
+
+const polityPart = (
+  from: string,
+  to: null | string,
+  name: string
+): PolityPart => ({
+  rows: [{ name, polity: name }],
+  validFrom: toDay(from),
+  validTo: to === null ? null : toDay(to),
+});
+
+const listedPin = (
+  fields: Partial<Pick<ListedPin, 'chain' | 'date2'>> &
+    Pick<ListedPin, 'date1' | 'eventType' | 'placeName' | 'qualifier'>,
+  year: number
+): ListedPin => ({
+  chain: [],
+  id: `${fields.eventType}-${year}` as PinId,
+  latitude: -33.9,
+  longitude: 18.4,
+  personId: 'sample' as PersonId,
+  placeId: `place-${year}` as PlaceId,
+  span: {
+    validFrom: toDay(`${year}-01-01`),
+    validTo: toDay(`${year + 1}-01-01`),
+  },
+  ...fields,
+});
+
+/**
+ * The Pins of the `PinRow` card, from the `Pin-row.dc.html` board: the five of Maria, then the one
+ * of Jan. The card gives the last three a reason: outside the map, outside the life, before 1652.
+ */
+export const LISTED_PINS: ListedPin[] = [
+  listedPin(
+    {
+      chain: [polityPart('1652-04-06', null, 'Cape Colony')],
+      date1: '1850',
+      eventType: 'birth',
+      placeName: 'Wynberg',
+      qualifier: 'ABT',
+    },
+    1850
+  ),
+  listedPin(
+    {
+      chain: [
+        polityPart('1870-01-01', '1880-10-18', 'Griqualand West'),
+        polityPart('1880-10-18', '1886-01-01', 'Cape Colony'),
+      ],
+      date1: '1870',
+      date2: '1885',
+      eventType: 'residence',
+      placeName: 'Kimberley',
+      qualifier: 'FROM',
+    },
+    1870
+  ),
+  listedPin(
+    {
+      date1: '1890',
+      eventType: 'residence',
+      placeName: 'Rietfontein',
+      qualifier: 'EXACT',
+    },
+    1890
+  ),
+  listedPin(
+    {
+      date1: '1895',
+      eventType: 'residence',
+      placeName: 'Windhoek',
+      qualifier: 'EXACT',
+    },
+    1895
+  ),
+  listedPin(
+    {
+      chain: [polityPart('1910-05-31', null, 'Cape of Good Hope')],
+      date1: '1930',
+      eventType: 'residence',
+      placeName: 'Cape Town',
+      qualifier: 'EXACT',
+    },
+    1930
+  ),
+  listedPin(
+    {
+      date1: '1640',
+      eventType: 'baptism',
+      placeName: 'Amsterdam',
+      qualifier: 'EXACT',
+    },
+    1640
+  ),
 ];
 
 /** Twelve Pins on one Place: a fan of two rings. */

@@ -20,6 +20,41 @@ const REASON_TEXT: Record<OffMapReason, string> = {
   'outside-map': 'Not on the map: this place is outside it.',
 };
 
+/** The parts of a row: the overline, the dates, the Place, the reason and the chain. `placeId` and `chainId` are the ids that the button's description names. */
+const Content = ({
+  chainId,
+  pin,
+  placeId,
+  reason,
+  showChain,
+}: {
+  chainId: string;
+  pin: ListedPin;
+  placeId: string;
+  reason?: OffMapReason;
+  showChain: boolean;
+}) => (
+  <>
+    <span className={styles.overline}>
+      <EventGlyph event={pin.eventType} />
+      <Text variant='overline'>{eventLabel(pin.eventType)}</Text>
+    </span>
+    <Text variant='title'>{readFuzzyDate(pin)}</Text>
+    <Text variant='monoCaption'>{formatFuzzyDate(pin)}</Text>
+    {pin.placeName && (
+      <Text as='span' id={placeId} variant='body'>
+        {pin.placeName}
+      </Text>
+    )}
+    {reason && <Text variant='small'>{REASON_TEXT[reason]}</Text>}
+    {showChain && (
+      <span className={styles.chain} id={chainId}>
+        <ChainRows rows={chainRowsOf(pin.chain)} />
+      </span>
+    )}
+  </>
+);
+
 /**
  * One Pin of the Person panel (EXP-05). With no `reason` the content is one button that runs
  * `onSelect`. With a `reason` the Pin is not on the map, so the content is plain text with no hover.
@@ -40,30 +75,19 @@ export const PinRow = ({
 }) => {
   const placeId = useId();
   const chainId = useId();
-  const reading = readFuzzyDate(pin);
-  const name = fanPinName({ event: pin.eventType, reading });
+  const name = fanPinName({
+    event: pin.eventType,
+    reading: readFuzzyDate(pin),
+  });
   const showChain = reason === undefined || reason === 'outside-life';
-
   const content = (
-    <>
-      <span className={styles.overline}>
-        <EventGlyph event={pin.eventType} />
-        <Text variant='overline'>{eventLabel(pin.eventType)}</Text>
-      </span>
-      <Text variant='title'>{reading}</Text>
-      <Text variant='monoCaption'>{formatFuzzyDate(pin)}</Text>
-      {pin.placeName && (
-        <Text as='span' id={placeId} variant='body'>
-          {pin.placeName}
-        </Text>
-      )}
-      {reason && <Text variant='small'>{REASON_TEXT[reason]}</Text>}
-      {showChain && (
-        <span className={styles.chain} id={chainId}>
-          <ChainRows rows={chainRowsOf(pin.chain)} />
-        </span>
-      )}
-    </>
+    <Content
+      chainId={chainId}
+      pin={pin}
+      placeId={placeId}
+      reason={reason}
+      showChain={showChain}
+    />
   );
   const describedBy = [pin.placeName && placeId, showChain && chainId]
     .filter(Boolean)

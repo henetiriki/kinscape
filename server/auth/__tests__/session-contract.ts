@@ -16,6 +16,9 @@ export const OTHER = parseAccountId('00000000-0000-4000-8000-0000000000a2')!;
 const DAY = 86_400_000;
 const START = new Date('2030-01-01T00:00:00Z');
 
+const hashOf = (token: string) =>
+  createHash('sha256').update(token).digest('hex');
+
 type Made = { close: () => Promise<void>; store: SessionStore };
 
 /** The session rules over any store; the factory seeds Accounts `ACCOUNT` and `OTHER`. */
@@ -49,7 +52,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
         accountId: ACCOUNT,
         email: 'a@example.test',
       });
-      const hash = createHash('sha256').update(token).digest('hex');
+      const hash = hashOf(token);
 
       expect(await store.find(token)).toBeUndefined();
       expect(await store.find(hash)).toMatchObject({
@@ -124,7 +127,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
         await resumeSession(store, now, token);
       }
 
-      const hash = createHash('sha256').update(token).digest('hex');
+      const hash = hashOf(token);
 
       expect((await store.find(hash))?.expiresAt).toEqual(
         new Date(START.getTime() + 90 * DAY)
@@ -176,7 +179,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
         accountId: OTHER,
         email: 'o@example.test',
       });
-      const oldHash = createHash('sha256').update(old).digest('hex');
+      const oldHash = hashOf(old);
 
       day(30);
       await startSession(store, now, {
@@ -187,17 +190,21 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
       expect(await store.find(oldHash)).toBeUndefined();
     });
 
-    it('keeps a row that expires after the time a session starts', async () => {
+    it('keeps a row that expires after the removal time', async () => {
       const { now, store } = await setup();
       const kept = await startSession(store, now, {
         accountId: OTHER,
         email: 'o@example.test',
       });
-      const keptHash = createHash('sha256').update(kept).digest('hex');
+      const keptHash = hashOf(kept);
 
       await store.removeExpired(new Date(START.getTime() + 30 * DAY - 1));
 
-      expect(await store.find(keptHash)).toBeDefined();
+      expect(await store.find(keptHash)).toMatchObject({
+        accountId: OTHER,
+        email: 'o@example.test',
+        tokenHash: keptHash,
+      });
     });
 
     it('refuses a session at the moment it expires', async () => {
@@ -214,7 +221,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
     it('refuses a session at the moment it is 90 days old, whatever its expiry', async () => {
       const { day, now, store } = await setup();
       const token = 'a'.repeat(43);
-      const tokenHash = createHash('sha256').update(token).digest('hex');
+      const tokenHash = hashOf(token);
 
       await store.add({
         accountId: ACCOUNT,
@@ -224,7 +231,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
         tokenHash,
       });
 
-      // No resume before day 90: a resume renews the expiry, and the cap would then end the session.
+      // No resume before day 90: a resume renews the expiry, and the 90-day cap then ends the session.
       day(90);
       expect(await resumeSession(store, now, token)).toBeUndefined();
       expect(await store.find(tokenHash)).toBeUndefined();
@@ -236,7 +243,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
         accountId: OTHER,
         email: 'o@example.test',
       });
-      const oldHash = createHash('sha256').update(old).digest('hex');
+      const oldHash = hashOf(old);
 
       day(40);
       await startSession(store, now, {

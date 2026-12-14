@@ -70,10 +70,15 @@ The Chore asks for one line in the plan for each equivalent mutant. The plan bud
 
 | File                                         | New / changed | What                                                        |
 | -------------------------------------------- | ------------- | ----------------------------------------------------------- |
-| `server/auth/__tests__/throttle-contract.ts` | Changed       | The 8 throttle tests of the table                           |
-| `server/auth/__tests__/session-contract.ts`  | Changed       | The 2 call-count tests of `sessions.mts`                    |
+| `server/auth/__tests__/throttle-contract.ts` | Changed       | The 7 throttle tests                                        |
+| `server/auth/__tests__/session-contract.ts`  | Changed       | The 4 boundary tests of `sessions.mts` and its stores       |
+| `server/auth/__tests__/sessions.test.ts`     | Changed       | The call-count tests of `sessions.mts`                      |
+| `server/auth/__tests__/sign-in.test.ts`      | Changed       | The tests of `supabase-sign-in.mts`                         |
+| `server/auth/__tests__/fixtures.test.ts`     | Changed       | The tests of `fixtures.mts` and `synthetic.mts`             |
+| `server/boundaries/__tests__/load.test.ts`   | Changed       | The tests of `load.mts`                                     |
+| `server/db/__tests__/database.test.ts`       | Changed       | The test of `createPgDb`                                    |
+| `server/db/__tests__/migrate.test.ts`        | Changed       | The test of the `cause` of a failed migration               |
 | `server/trees/__tests__/contract.ts`         | Changed       | Tests of the survivors of both tree stores                  |
-| `server/**/__tests__/*.test.ts`              | Changed       | Tests of the survivors of each other file                   |
 | `plans/chores/C1470-pin-server-mutants.md`   | Changed       | Status, `## Equivalent mutants`, the two scores, deviations |
 
 ## Order of work
@@ -136,5 +141,6 @@ The score of `KINSCAPE_MUTATE='server/**' npm run mutate` over 1,816 valid mutan
 - A run of `server/**` took 32 to 38 minutes in a local session, not 4 hours. The build ran the whole scope after each batch of tests, in place of one run for each file.
 - The sandbox denies the ESLint scan of `.claude/worktrees/`. `layers-config.test.ts` and `sonarjs-test-rules-config.test.ts` fail in the dry run for that reason. Both runs used an untracked config that skips those two files. It is not in the commit.
 - The throttle contract holds 7 new tests, not 8: lines 25 and 28 of `memory-throttle.mts` share one test.
+- The call-count tests of `sessions.mts` are in `sessions.test.ts`. `session-contract.ts` holds 4 boundary tests. The table of Files that change lists each edited test file, because `pr-checks` reads exact paths.
 - The build cut the survivor table and the CI measurements of Approach to fit the word budget. The tests and the reasons are in the diff and in **Equivalent mutants**.
 - Five worker crashes (`SIGTRAP`) happened in phase 3 and one in phase 1. Stryker restarted each worker, and no run ended with an error count.

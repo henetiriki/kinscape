@@ -18,6 +18,9 @@ describe('SYNTHETIC', () => {
 });
 
 describe('FIXTURES', () => {
+  const family = FIXTURES.find(fixture => fixture.email.includes('family'))!;
+  const personId = (n: number) => `01900000-0000-7000-8000-000000000${100 + n}`;
+
   it('has the emails and Trees of the Specs', () => {
     expect(FIXTURES.map(fixture => [fixture.email, fixture.treeName])).toEqual([
       ['researcher@example.com', 'Researcher Tree'],
@@ -42,8 +45,6 @@ describe('FIXTURES', () => {
   });
 
   it('holds 13 People and 8 Relationships in the Family Tree', () => {
-    const family = FIXTURES.find(fixture => fixture.email.includes('family'))!;
-
     expect(family.persons).toHaveLength(13);
     expect(family.relationships).toHaveLength(8);
     expect(family.persons).toContain(MARIA);
@@ -124,8 +125,6 @@ describe('FIXTURES', () => {
   });
 
   it('holds the 12 other People of the Family Tree, in order', () => {
-    const family = FIXTURES.find(fixture => fixture.email.includes('family'))!;
-    const id = (n: number) => `01900000-0000-7000-8000-000000000${100 + n}`;
     const day = (date1: string, qualifier = 'EXACT') => ({ date1, qualifier });
 
     expect(family.persons.slice(1)).toMatchObject([
@@ -133,49 +132,49 @@ describe('FIXTURES', () => {
         birth: day('1822'),
         death: day('1889'),
         givenNames: 'Jacobus',
-        id: id(1),
+        id: personId(1),
         surname: 'Rossouw',
       },
       {
         birth: day('1828', 'ABT'),
         death: day('1901'),
         givenNames: 'Johanna Petronella',
-        id: id(2),
+        id: personId(2),
         surname: 'Nel',
       },
       {
         birth: day('1819'),
         death: day('1890'),
         givenNames: 'Cornelis',
-        id: id(3),
+        id: personId(3),
         surname: 'Visser',
       },
       {
         birth: day('1878'),
         death: day('1951'),
         givenNames: 'Hendrik Willem',
-        id: id(4),
+        id: personId(4),
         surname: 'du Toit',
       },
       {
         birth: day('1881'),
         death: day('1948'),
         givenNames: 'Susanna',
-        id: id(5),
+        id: personId(5),
         surname: 'du Toit',
       },
       {
         birth: day('1845'),
         death: day('1910'),
         givenNames: 'Gerrit',
-        id: id(6),
+        id: personId(6),
         surname: 'van Wyk',
         variants: ['Van Wijk', 'Vanwyk'],
       },
       {
         birth: day('1840', 'BEF'),
         givenNames: 'Pieter',
-        id: id(7),
+        id: personId(7),
         surname: 'Fourie',
         variants: ['Fouri'],
       },
@@ -183,7 +182,7 @@ describe('FIXTURES', () => {
         birth: day('1832'),
         death: day('1899'),
         givenNames: 'Hendrik Willem',
-        id: id(8),
+        id: personId(8),
         surname: 'Botha',
         variants: ['Bota'],
       },
@@ -191,7 +190,7 @@ describe('FIXTURES', () => {
         birth: day('1835', 'ABT'),
         death: day('1901'),
         givenNames: 'Susanna',
-        id: id(9),
+        id: personId(9),
         maidenName: 'Fourie',
         surname: 'Botha',
       },
@@ -199,7 +198,7 @@ describe('FIXTURES', () => {
         birth: day('1858'),
         death: day('1933'),
         givenNames: 'Maria Elizabeth',
-        id: id(10),
+        id: personId(10),
         surname: 'Foury',
         variants: ['Fourie'],
       },
@@ -207,7 +206,7 @@ describe('FIXTURES', () => {
         birth: day('1871'),
         death: day('1948'),
         givenNames: 'Anna Catharina',
-        id: id(11),
+        id: personId(11),
         surname: 'le Roux',
         variants: ['Leroux', 'Le Rous'],
       },
@@ -215,7 +214,7 @@ describe('FIXTURES', () => {
         birth: day('1868'),
         death: day('1920', 'AFT'),
         givenNames: 'Cornelis Johannes',
-        id: id(12),
+        id: personId(12),
         surname: 'Nel',
         variants: ['Nell'],
       },
@@ -223,65 +222,68 @@ describe('FIXTURES', () => {
   });
 
   it('holds the 8 Relationships of Maria in the Family Tree, in order', () => {
-    const family = FIXTURES.find(fixture => fixture.email.includes('family'))!;
     const maria = MARIA.id;
-    const other = (n: number) => `01900000-0000-7000-8000-000000000${100 + n}`;
-    const id = (n: number) => `01900000-0000-7000-8000-000000000${200 + n}`;
-
+    const relationshipId = (n: number) =>
+      `01900000-0000-7000-8000-000000000${200 + n}`;
     const march = { date1: '1875-03', qualifier: 'EXACT' };
 
     expect(family.relationships).toMatchObject([
       {
         childId: maria,
-        id: id(1),
-        parentId: other(1),
+        id: relationshipId(1),
+        parentId: personId(1),
         subtype: 'biological',
         type: 'parent',
       },
       {
         childId: maria,
-        id: id(2),
-        parentId: other(2),
+        id: relationshipId(2),
+        parentId: personId(2),
         subtype: 'adoptive',
         type: 'parent',
       },
       {
         childId: maria,
-        id: id(3),
-        parentId: other(3),
+        id: relationshipId(3),
+        parentId: personId(3),
         subtype: 'step',
         type: 'parent',
       },
       {
-        childId: other(4),
-        id: id(11),
+        childId: personId(4),
+        id: relationshipId(11),
         parentId: maria,
         subtype: 'biological',
         type: 'parent',
       },
       {
-        childId: other(5),
-        id: id(12),
+        childId: personId(5),
+        id: relationshipId(12),
         parentId: maria,
         subtype: 'adoptive',
         type: 'parent',
       },
       {
         divorce: { date1: '1890', qualifier: 'EXACT' },
-        id: id(21),
+        id: relationshipId(21),
         marriage: march,
         personAId: maria,
-        personBId: other(6),
+        personBId: personId(6),
         type: 'spouse',
       },
       {
-        id: id(22),
+        id: relationshipId(22),
         marriage: march,
         personAId: maria,
-        personBId: other(7),
+        personBId: personId(7),
         type: 'spouse',
       },
-      { id: id(23), personAId: maria, personBId: other(8), type: 'spouse' },
+      {
+        id: relationshipId(23),
+        personAId: maria,
+        personBId: personId(8),
+        type: 'spouse',
+      },
     ]);
     expect(family.relationships[6]).not.toHaveProperty('divorce');
     expect(family.relationships[7]).not.toHaveProperty('marriage');

@@ -25,7 +25,19 @@ The component is correct, so it does not change.
 | `scripts/github/ruleset-main.json`                    | changed       | Add the required context `test-shuffle` (GitHub Actions app)                                                             |
 | `.github/workflows/ci.yml`                            | changed       | The comment above `test-shuffle` says it is a required check                                                             |
 
-Only a step of one test changes. The assertions after the second focus stay as they are. The last two rows follow the tech lead's instruction in the session (see Deviations).
+Only a step of one test changes. The assertions after the second focus stay as they are. The last two rows follow decision D1.
+
+## Decisions
+
+**D1 · Whether `test-shuffle` is a required check** · Decides: Tech lead
+
+[C1466 D3](../chores/C1466-shuffled-test-job.md) answered A. This plan reverses that answer.
+
+- **A.** Not required. A red job shows on the PR and on `main`. A merge can still go through with it red.
+- **B.** Required. Add `test-shuffle` to `scripts/github/ruleset-main.json`. A new seed can expose an older order dependence on a PR that did not add it.
+- **Other:** your own.
+
+**Answer: B** (@henetiriki)
 
 ## Order of work
 
@@ -38,7 +50,7 @@ Only a step of one test changes. The assertions after the second focus stay as t
 
 ## Risks
 
-- The first `waitFor` could pass too early again if `select()` stops running. Then `waitFor` times out and the test fails. That is the right failure.
+- If `select()` stops running, the first `waitFor` fails after its timeout. That is the right failure.
 - Other shuffle failures can hide behind this one. Step 6 runs three seeds to find them. A new failure gets its own Bug (#1464 is the same class).
 
 ## Proof
@@ -61,4 +73,4 @@ Only a step of one test changes. The assertions after the second focus stay as t
 
 ## Deviations
 
-- Big: the PR also makes `test-shuffle` a required check. The tech lead asked for it in the session, after the plan said "out of scope". It reverses D3 of [C1466](../chores/C1466-shuffled-test-job.md), which chose "not required". A new seed can now expose an older order dependence on a PR that did not add it, and that PR cannot merge until a fix lands. The tech lead runs `scripts/setup-github.sh` (admin token) after the merge, so the PR stays a draft until then.
+- Big: the PR also makes `test-shuffle` a required check (D1). It reverses D3 of [C1466](../chores/C1466-shuffled-test-job.md), which chose "not required". A new seed can now expose an older order dependence on a PR that did not add it. That PR cannot merge until someone fixes the dependence. The tech lead runs `scripts/setup-github.sh` (admin token) after the merge.

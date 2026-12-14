@@ -4,7 +4,13 @@ import { join } from 'node:path';
 import pg from 'pg';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createPool, db, poolConfig, rootCa } from '@ks/server/db/database.mts';
+import {
+  createPgDb,
+  createPool,
+  db,
+  poolConfig,
+  rootCa,
+} from '@ks/server/db/database.mts';
 
 const stubSupabase = () => {
   vi.stubEnv('KINSCAPE_SUPABASE_URL', 'https://example.supabase.co');
@@ -120,6 +126,19 @@ describe('createPool', () => {
       'The database closed an idle connection (unknown)'
     );
     await pool.end();
+  });
+});
+
+// NFR-09
+describe('createPgDb', () => {
+  it('queries through the pool of the connection string', async () => {
+    const pgDb = createPgDb('postgres://app@127.0.0.1:1/db');
+
+    // Nothing listens on port 1. A Kysely with no pool fails with a TypeError instead.
+    await expect(
+      pgDb.selectFrom('account').selectAll().execute()
+    ).rejects.toMatchObject({ code: 'ECONNREFUSED' });
+    await pgDb.destroy();
   });
 });
 

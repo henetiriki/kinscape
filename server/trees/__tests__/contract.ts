@@ -10,7 +10,7 @@ import type {
 } from '@ks/lib/domain/ids/types.ts';
 import type { PersonInput } from '@ks/lib/domain/persons/types.ts';
 import type { PinInput } from '@ks/lib/domain/pins/types.ts';
-import type { PlaceInput } from '@ks/lib/domain/places/types.ts';
+import type { PlaceInput, PlaceName } from '@ks/lib/domain/places/types.ts';
 import type { RelationshipInput } from '@ks/lib/domain/relationships/types.ts';
 import type {
   SeedAccount,
@@ -390,6 +390,40 @@ export const runTreeStoreContract = (
         });
       });
 
+      // PPL-01
+      it('leaves out the dates that a Person does not have', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+
+          await store.addPerson({ ...a, person: personOf(ID_1, {}) });
+          await store.addPerson({
+            ...a,
+            person: personOf(ID_2, { birth: '1850' }),
+          });
+          await store.addPerson({
+            ...a,
+            person: personOf(ID_3, { death: '1900' }),
+          });
+
+          const [none, born, died] = await Promise.all(
+            [ID_1, ID_2, ID_3].map(personId =>
+              store.findPerson({ ...a, personId })
+            )
+          );
+
+          expect([none, born, died].map(row => 'birth' in row!)).toEqual([
+            false,
+            true,
+            false,
+          ]);
+          expect([none, born, died].map(row => 'death' in row!)).toEqual([
+            false,
+            false,
+            true,
+          ]);
+        });
+      });
+
       // NFR-09
       it('gives Account B the result of a Person that does not exist', async () => {
         await withStore(async store => {
@@ -749,6 +783,41 @@ export const runTreeStoreContract = (
 
           expect(await store.listRelationships(a)).toEqual([
             { ...relationship, version: 1 },
+          ]);
+        });
+      });
+
+      // PPL-02
+      it('leaves out the marriage and the divorce that a spouse does not have', async () => {
+        await withStore(async store => {
+          const { a } = await withPersons(store);
+
+          for (const relationship of [
+            spouseOf(REL_1, ID_1, ID_2, { divorce: '1885' }),
+            spouseOf(REL_2, ID_1, ID_3, { marriage: '1870' }),
+            spouseOf(REL_3, ID_2, ID_3),
+          ]) {
+            await store.addRelationship({ ...a, relationship });
+          }
+
+          const rows = await Promise.all(
+            [REL_1, REL_2, REL_3].map(relationshipId =>
+              store.findRelationship({
+                ...a,
+                relationshipId: relationshipId as RelationshipId,
+              })
+            )
+          );
+
+          expect(rows.map(row => 'marriage' in row!)).toEqual([
+            false,
+            true,
+            false,
+          ]);
+          expect(rows.map(row => 'divorce' in row!)).toEqual([
+            true,
+            false,
+            false,
           ]);
         });
       });
@@ -1550,6 +1619,49 @@ export const runTreeStoreContract = (
       });
 
       // EXP-04
+      it('finds no names for a Place in a Tree of another Account', async () => {
+        await withStore(async store => {
+          const { a, b } = await withPlace(store);
+          const cross = { accountId: b.accountId, treeId: a.treeId };
+
+          expect(
+            await store.findPlaceNames({ ...cross, placeId: PLACE_1 })
+          ).toBeUndefined();
+          expect(await store.listPlaceNames(cross)).toEqual([]);
+        });
+      });
+
+      // EXP-04
+      it('leaves out the From and the To that a name does not have', async () => {
+        await withStore(async store => {
+          const { a } = await withPlace(store);
+          const input = namesInput(PLACE_1, [
+            { from: '2021', name: 'F' },
+            { name: 'T', to: '2021' },
+            { name: 'Only' },
+          ]);
+          const saved = await store.replacePlaceNames({
+            ...a,
+            ...input,
+            version: 1,
+          });
+          const keysOf = (names: PlaceName[]) =>
+            names.map(name => Object.keys(name).toSorted());
+          const expected = [['name'], ['name', 'to'], ['from', 'name']];
+
+          expect(saved.ok && keysOf(saved.value.names)).toEqual(expected);
+          expect(
+            keysOf(
+              (await store.findPlaceNames({ ...a, placeId: PLACE_1 }))!.names
+            )
+          ).toEqual(expected);
+          expect(keysOf((await store.listPlaceNames(a))[0].names)).toEqual(
+            expected
+          );
+        });
+      });
+
+      // EXP-04
       it('saves a name that starts and ends in one year', async () => {
         await withStore(async store => {
           const { a } = await withPlace(store);
@@ -1919,6 +2031,41 @@ export const runTreeStoreContract = (
           ).toEqual(NOT_FOUND);
           expect(await store.listPlaces(a)).toHaveLength(2);
           expect(await store.listPlaces(b)).toHaveLength(1);
+          expect(await store.listPins(a)).toEqual([]);
+        });
+      });
+
+      // NFR-09
+      it('saves and names nothing for a named Pin at a Place that cannot be saved', async () => {
+        await withStore(async store => {
+          const { a, b } = await withRows(store);
+          const cross = { accountId: b.accountId, treeId: a.treeId };
+          const places = [
+            [cross, placeOf(PLACE_4, {})],
+            [a, { ...placeOf(PLACE_4, {}), id: 'not-a-uuid' as PlaceId }],
+          ] as const;
+
+          for (const [scope, place] of places) {
+            expect(
+              await store.addPinAt({
+                ...scope,
+                name: 'Named',
+                pin: pinOf(PIN_1),
+                place,
+              })
+            ).toEqual(NOT_FOUND);
+            expect(
+              await store.updatePinAt({
+                ...scope,
+                name: 'Named',
+                pin: pinOf(PIN_1),
+                place,
+                version: 1,
+              })
+            ).toEqual(NOT_FOUND);
+          }
+
+          expect(await store.listPlaceNames(a)).toEqual([]);
           expect(await store.listPins(a)).toEqual([]);
         });
       });

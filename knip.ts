@@ -14,8 +14,6 @@ const config: KnipConfig = {
     'design/canvas/**',
     'design/tokens.generated.ts',
     '.claude/skills/**',
-    // No production file calls `offMapReasonOf` until the panel of #1480 does.
-    'lib/domain/pins/off-map.mts',
   ],
   ignoreDependencies: [
     '@fontsource-variable/bricolage-grotesque',

@@ -6,7 +6,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 
 import type { FixedPlace } from '@ks/features/people/components/types.ts';
 
@@ -1683,8 +1683,8 @@ it('stops the browser from sending the form', async () => {
   setup();
   await ready();
   document.addEventListener('submit', onSubmit);
+  onTestFinished(() => document.removeEventListener('submit', onSubmit));
   save();
-  document.removeEventListener('submit', onSubmit);
 
   expect(sent).toEqual([true]);
 });

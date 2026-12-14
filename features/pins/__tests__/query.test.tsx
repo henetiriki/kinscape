@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as ReactQuery from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
@@ -315,6 +315,7 @@ const Writer = ({ pin }: { pin: object }) => {
       </button>
       <button
         onClick={() => {
+          clientSpy.cancelQueries = vi.spyOn(client, 'cancelQueries');
           clientSpy.setQueryData = vi.spyOn(client, 'setQueryData');
           clientSpy.invalidateQueries = vi.spyOn(client, 'invalidateQueries');
         }}
@@ -326,6 +327,7 @@ const Writer = ({ pin }: { pin: object }) => {
 };
 
 const clientSpy = {} as {
+  cancelQueries: ReturnType<typeof vi.spyOn>;
   invalidateQueries: ReturnType<typeof vi.spyOn>;
   setQueryData: ReturnType<typeof vi.spyOn>;
 };
@@ -557,42 +559,20 @@ it('keeps the written Pin when the reload fails', async () => {
 });
 
 // PIN-02: when a save cancels a load, and which queries a reload marks as stale.
-const cancelSpy = {} as { cancelQueries: ReturnType<typeof vi.spyOn> };
-
-const CancelWriter = ({ pin }: { pin: object }) => {
-  const write = useWritePin();
-  const client = useQueryClient();
-
-  return (
-    <>
-      <button onClick={() => write(pin as MapPin)} type='button'>
-        write
-      </button>
-      <button
-        onClick={() => {
-          cancelSpy.cancelQueries = vi.spyOn(client, 'cancelQueries');
-        }}
-        type='button'>
-        spy cancel
-      </button>
-    </>
-  );
-};
-
 it('cancels only the query of the Pins when a save comes during the first load', () => {
   fetchStub.mockImplementation(() => new Promise(() => {}));
 
   render(
     <QueryProvider>
       <Listed />
-      <CancelWriter pin={SECOND} />
+      <Writer pin={SECOND} />
     </QueryProvider>
   );
-  fireEvent.click(screen.getByText('spy cancel'));
+  fireEvent.click(screen.getByText('spy'));
   write();
 
-  expect(cancelSpy.cancelQueries).toHaveBeenCalledTimes(1);
-  expect(cancelSpy.cancelQueries).toHaveBeenCalledWith({
+  expect(clientSpy.cancelQueries).toHaveBeenCalledTimes(1);
+  expect(clientSpy.cancelQueries).toHaveBeenCalledWith({
     exact: true,
     queryKey: ['pins'],
   });
@@ -604,17 +584,17 @@ it('cancels no load when the first load failed and a save comes', async () => {
   render(
     <QueryProvider>
       <Listed />
-      <CancelWriter pin={SECOND} />
+      <Writer pin={SECOND} />
     </QueryProvider>
   );
   await waitFor(() => {
     expect(document.body.textContent).toContain('listed: none error');
   });
   fetchStub.mockResolvedValue(Response.json([PIN]));
-  fireEvent.click(screen.getByText('spy cancel'));
+  fireEvent.click(screen.getByText('spy'));
   write();
 
-  expect(cancelSpy.cancelQueries).not.toHaveBeenCalled();
+  expect(clientSpy.cancelQueries).not.toHaveBeenCalled();
   await waitFor(() => {
     expect(document.body.textContent).toContain('listed: baptism@d1');
   });
@@ -626,7 +606,7 @@ it('cancels no load when the Pins are there and a reload is in flight', async ()
   render(
     <QueryProvider>
       <Listed />
-      <CancelWriter pin={SECOND} />
+      <Writer pin={SECOND} />
     </QueryProvider>
   );
   await waitFor(() => {
@@ -637,10 +617,10 @@ it('cancels no load when the Pins are there and a reload is in flight', async ()
   await waitFor(() => {
     expect(callsTo('/data/pins')).toBe(2);
   });
-  fireEvent.click(screen.getByText('spy cancel'));
+  fireEvent.click(screen.getByText('spy'));
   write();
 
-  expect(cancelSpy.cancelQueries).not.toHaveBeenCalled();
+  expect(clientSpy.cancelQueries).not.toHaveBeenCalled();
 });
 
 it('writes and asks for nothing when no part of the page reads the Pins', () => {
@@ -651,13 +631,13 @@ it('writes and asks for nothing when no part of the page reads the Pins', () => 
   };
 
   window.addEventListener('error', onError);
+  onTestFinished(() => window.removeEventListener('error', onError));
   render(
     <QueryProvider>
-      <CancelWriter pin={SECOND} />
+      <Writer pin={SECOND} />
     </QueryProvider>
   );
   write();
-  window.removeEventListener('error', onError);
 
   expect(errors).toEqual([]);
   expect(fetchStub).not.toHaveBeenCalled();

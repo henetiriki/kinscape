@@ -460,30 +460,31 @@ describe('the precision note', () => {
   });
 });
 
+const hasBorders = (day: number) => day >= toDay('1910-05-31');
+
+const Bordered = () => {
+  const [day, setDay] = useState(today);
+
+  return (
+    <>
+      <p data-testid='day'>{fromDay(day)}</p>
+      <DateDock
+        day={day}
+        hasBorders={hasBorders}
+        lastDay={today}
+        onChange={setDay}
+      />
+    </>
+  );
+};
+
 describe('the no-borders warning', () => {
-  const hasBorders = (day: number) => day >= toDay('1910-05-31');
   const text = 'No borders are mapped for 1750 yet.';
 
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
   // MAP-03
-  const Bordered = () => {
-    const [day, setDay] = useState(today);
-
-    return (
-      <>
-        <p data-testid='day'>{fromDay(day)}</p>
-        <DateDock
-          day={day}
-          hasBorders={hasBorders}
-          lastDay={today}
-          onChange={setDay}
-        />
-      </>
-    );
-  };
-
   it('shows as a warning, not an error, and moves the Map date', () => {
     render(<Bordered />);
     typeDate('1750');
@@ -584,19 +585,6 @@ describe('the tone of a note', () => {
 
   // MAP-03
   it('marks the no-borders note as a warning and marks the field', () => {
-    const Bordered = () => {
-      const [day, setDay] = useState(today);
-
-      return (
-        <DateDock
-          day={day}
-          hasBorders={at => at >= toDay('1910-05-31')}
-          lastDay={today}
-          onChange={setDay}
-        />
-      );
-    };
-
     render(<Bordered />);
     typeDate('1750');
 

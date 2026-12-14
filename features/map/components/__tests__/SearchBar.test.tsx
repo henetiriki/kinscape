@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import type { ResultGroup } from '@ks/app/components/overlays/types';
 
@@ -353,13 +353,13 @@ describe('with results', () => {
     const onPage = vi.fn();
 
     document.addEventListener('keydown', onPage);
+    onTestFinished(() => document.removeEventListener('keydown', onPage));
     fireEvent.keyDown(input, { key: 'ArrowDown' });
     fireEvent.keyDown(input, { key: 'Escape' });
     expect(onPage).toHaveBeenCalledTimes(1);
     expect(onPage.mock.calls[0][0].key).toBe('ArrowDown');
     fireEvent.keyDown(input, { key: 'Escape' });
     expect(onPage).toHaveBeenCalledTimes(2);
-    document.removeEventListener('keydown', onPage);
   });
 
   it('leaves Down alone in a search with no results', () => {

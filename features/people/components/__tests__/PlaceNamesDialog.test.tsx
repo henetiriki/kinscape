@@ -5,7 +5,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 
 import type { SaveNamesResult } from '@ks/features/people/components/types.ts';
 import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
@@ -342,8 +342,8 @@ it('stops the browser from sending the form', () => {
 
   setup();
   document.addEventListener('submit', onSubmit);
+  onTestFinished(() => document.removeEventListener('submit', onSubmit));
   fireEvent.click(button('Save'));
-  document.removeEventListener('submit', onSubmit);
 
   expect(sent).toEqual([true]);
 });
@@ -370,18 +370,19 @@ it('takes the saved names as the start after Reload, so Cancel closes at once', 
 it('gives each row its own key when the user adds rows', () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
+  onTestFinished(() => error.mockRestore());
   setup([EMPTY]);
   fireEvent.click(button('Add a name'));
   fireEvent.click(button('Add a name'));
 
   expect(nameFields()).toHaveLength(3);
   expect(error).not.toHaveBeenCalled();
-  error.mockRestore();
 });
 
 it('gives each row its own key when the user adds rows after Reload', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
+  onTestFinished(() => error.mockRestore());
   setup([EMPTY], {
     reload: vi
       .fn()
@@ -398,7 +399,6 @@ it('gives each row its own key when the user adds rows after Reload', async () =
 
   expect(nameFields()).toHaveLength(5);
   expect(error).not.toHaveBeenCalled();
-  error.mockRestore();
 });
 
 it('clears the conflict and the failed save alerts when the user saves again', async () => {

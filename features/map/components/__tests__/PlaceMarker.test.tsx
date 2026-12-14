@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import type { FanPin } from '@ks/features/map/types';
 
@@ -127,6 +127,12 @@ describe('PlaceMarker', () => {
   it('takes its page listeners off when the fan folds and when it unmounts', () => {
     const add = vi.spyOn(document, 'addEventListener');
     const remove = vi.spyOn(document, 'removeEventListener');
+
+    onTestFinished(() => {
+      add.mockRestore();
+      remove.mockRestore();
+    });
+
     const { marker, view } = setup();
     const listeners = (spy: typeof add) =>
       spy.mock.calls
@@ -142,7 +148,5 @@ describe('PlaceMarker', () => {
     view.unmount();
     expect(listeners(remove)).toHaveLength(4);
     expect(listeners(remove).slice(2)).toEqual(listeners(add).slice(2));
-    add.mockRestore();
-    remove.mockRestore();
   });
 });

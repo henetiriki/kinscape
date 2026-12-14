@@ -10,7 +10,15 @@ import {
   within,
 } from '@testing-library/react';
 import { useCallback, useState } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 
 import type { ResultGroup } from '@ks/app/components/overlays/types';
 import type {
@@ -1621,9 +1629,9 @@ describe('the Pin popup', () => {
     const failed = vi.fn();
 
     window.addEventListener('error', failed);
+    onTestFinished(() => window.removeEventListener('error', failed));
     renderPin({ onClosePin: undefined });
     fireEvent.keyDown(document, { key: 'Escape' });
-    window.removeEventListener('error', failed);
     expect(failed).not.toHaveBeenCalled();
   });
 
@@ -1684,17 +1692,17 @@ describe('the Pin popup', () => {
         lastProps().onEmptyClick({ latitude: -26, longitude: 28 })
       );
 
+      onTestFinished(desktop);
       expect(screen.queryByText('Point on the map')).toBeNull();
       expect(grabber().getAttribute('aria-expanded')).toBe('false');
-      desktop();
     });
 
     // NFR-05
     it('keeps the date sheet folded after a click on a Pin', () => {
       const desktop = tapOnDesktop(() => lastProps().onOpenPin('p1'));
 
+      onTestFinished(desktop);
       expect(grabber().getAttribute('aria-expanded')).toBe('false');
-      desktop();
     });
   });
 

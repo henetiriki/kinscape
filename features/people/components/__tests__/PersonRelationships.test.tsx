@@ -392,6 +392,13 @@ describe('step 2 of "Add"', () => {
 
     expect(screen.getByText('Step 1 of 2. Choose the person.')).toBeVisible();
   });
+
+  it('removes the dialog from the page after "Close"', async () => {
+    pick();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
 });
 
 // PPL-02
@@ -546,15 +553,6 @@ describe('the dialogs after a close or a new version', () => {
       surname: 'Rossouw',
     }),
   ];
-
-  it('closes step 2 of "Add" with "Close"', async () => {
-    open();
-    fireEvent.click(group('Parents').getByRole('button', { name: 'Add' }));
-    fireEvent.click(screen.getByRole('button', { name: /Fourie, Pieter/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-  });
 
   it('shows the new type in the dialog of "Edit" when the Relationship has a new version', () => {
     const props = {

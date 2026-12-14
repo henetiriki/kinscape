@@ -2133,7 +2133,9 @@ describe('the desktop search bar', () => {
       const input = screen.getByRole<HTMLInputElement>('combobox');
 
       input.focus();
+      // The caret is already at the end before the select runs, so the wait also needs the start.
       await waitFor(() => {
+        expect(input.selectionStart).toBe(0);
         expect(input.selectionEnd).toBe('Maria Rossouw'.length);
       });
       input.blur();

@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["default","loading","empty-tree","empty-date","empty-date-filters","districts","offline","account","account-proposed","sources","date-invalid","search","search-other-name","search-no-match","search-no-pins","search-filters-hide","search-place-no-pins","search-off-map","search-place-filters-hide"],"default":"default"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["default","loading","empty-tree","empty-date","empty-date-filters","districts","offline","account","account-proposed","sources","date-invalid","search","search-other-name","search-no-match","search-no-pins","search-filters-hide","search-place-no-pins","search-off-map","search-place-filters-hide","person","person-early","person-loading","person-failed","person-no-pins","person-unknown"],"default":"default"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -135,7 +135,9 @@ class Component extends DCLogic {
     // Boundaries draws its rows 48 tall; Basemap and Pins pass 'm' for 44.
     const layerRows = (items, size) => items.map(item => ({ checked: item.on, description: item.sub, id: item.id, label: item.label, onChange: item.toggle, size }));
     const h = React.createElement;
-    const { drawn, keepSelected, searchEmpty, searchResults, toastBox } = window.KinScapeBoard;
+    const { drawn, keepSelected, personPanel, searchEmpty, searchResults, toastBox } = window.KinScapeBoard;
+    // The Person panel forms (EXP-05). The panel takes the left slot in place of the Layers and Filters tabs: a Person and a state.
+    const PERSON = { person: ['maria', 'loaded'], 'person-early': ['jan', 'loaded'], 'person-failed': ['maria', 'failed'], 'person-loading': ['maria', 'loading'], 'person-no-pins': ['maria', 'no-pins'], 'person-unknown': ['maria', 'unknown'] }[variant];
 
     const v = vals.v;
     const notice = v.emptyDate
@@ -347,7 +349,7 @@ class Component extends DCLogic {
       overlay: notice,
       overlayAt: notice ? 'top' : undefined,
       // The values are the Panel samples of lib/design/samples.mts. The board holds the state, so a click changes the picture.
-      panel: vals.chrome ? h(K.Panel, {
+      panel: PERSON ? personPanel(...PERSON) : vals.chrome ? h(K.Panel, {
         bodyId: 'map-panel-body',
         end: tabs.filtersOn ? h(K.Button, null, 'Clear filters') : h(K.Legend),
         gap: tabs.filtersOn ? 'l' : 'm',

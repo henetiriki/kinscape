@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
-import type { EventType, MapPin, ShownPin } from '@ks/lib/domain/pins/types.ts';
+import type {
+  MapPin,
+  PinEventType,
+  ShownPin,
+} from '@ks/lib/domain/pins/types.ts';
 
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
@@ -21,7 +25,7 @@ import { spanOf } from '@ks/lib/domain/pins/span.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 
 const pinOf = (
-  eventType: EventType,
+  eventType: PinEventType,
   qualifier: Qualifier,
   date1: string,
   date2?: string,

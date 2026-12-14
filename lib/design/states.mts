@@ -21,6 +21,7 @@ import {
   FILTER_PEOPLE_WITH_ONE,
   FUZZY_DATE_HELPER,
   LAYER_GROUPS,
+  LISTED_PINS,
   LONG_NOTES,
   MAP_DATE,
   NO_RESULTS,
@@ -1087,6 +1088,34 @@ export const CARDS: Card[] = [
       one('PinFan · twelve Pins', { pins: TWELVE_PINS }, [
         { control: 'CountMarker', props: { count: 12 } },
       ]),
+    ],
+  },
+  {
+    box: PANEL_BOX,
+    design: ['Pin row', 'Pin row, not on the map'],
+    group: 'Map',
+    handlers: ['onEdit', 'onSelect'],
+    height: 520,
+    name: 'PinRow',
+    pad: 0,
+    states: [
+      one('PinRow · default', { pin: LISTED_PINS[0] }),
+      one('PinRow · hover', { pin: LISTED_PINS[0], state: 'hover' }),
+      one('PinRow · focus', { pin: LISTED_PINS[0], state: 'focus' }),
+      one('PinRow · pressed', { pin: LISTED_PINS[0], state: 'active' }),
+      one('PinRow · with Edit', { pin: LISTED_PINS[1] }),
+      one('PinRow · before 1652', {
+        pin: LISTED_PINS[5],
+        reason: 'before-map',
+      }),
+      one('PinRow · outside the map', {
+        pin: LISTED_PINS[3],
+        reason: 'outside-map',
+      }),
+      one('PinRow · outside the life', {
+        pin: LISTED_PINS[4],
+        reason: 'outside-life',
+      }),
     ],
   },
   {

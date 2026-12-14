@@ -1,5 +1,5 @@
 import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
-import type { EventType, MapPin } from '@ks/lib/domain/pins/types.ts';
+import type { MapPin, PinEventType } from '@ks/lib/domain/pins/types.ts';
 
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import {
@@ -19,7 +19,7 @@ type Options = {
 
 /** A synthetic `MapPin` in Cape Town. `id` is the last two characters of the Pin id. */
 export const pinOf = (
-  eventType: EventType,
+  eventType: PinEventType,
   qualifier: Qualifier,
   date1: string,
   { date2, id = 'a1', latitude = -33, life = {}, longitude = 18 }: Options = {}

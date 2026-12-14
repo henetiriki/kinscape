@@ -98,7 +98,22 @@ The six files that the Chore names have these tests:
 
 ## Equivalent mutants
 
-The build fills this section.
+The score of `KINSCAPE_MUTATE='app/components/**' npm run mutate` over 1,242 mutants:
+
+| Run                       | Score  | Killed | Timeout | Survived | Errors |
+| ------------------------- | ------ | ------ | ------- | -------- | ------ |
+| Phase 1, before the tests | 85.82% | 949    | 7       | 158      | 9      |
+| Phase 3, after the tests  | 98.83% | 1,063  | 37      | 13       | 10     |
+
+13 survivors stay after the tests. They are these:
+
+- **A start value that a later write or a reader makes the same** (2): `SignInForm.tsx:23` (`{}` for `{ email: false, password: false }`; each reader tests truthiness) and `Tabs.tsx:28` (a `useRef` array that the ref callbacks overwrite on mount).
+- **A default or fallback that the output does not show** (3): `Button.tsx:65` (`variant = ''` takes the secondary branch, as `'secondary'` does), `NoticeCard.tsx:19` (`''` for `'secondary'`, same reason) and `TextLink.tsx:18` (`'type'` leaves the anchor-only list, but `type='button'` after the spread overrides it).
+- **A branch that the other branch repeats** (4): `NoticeCard.tsx:21` (`href === undefined` as `false` still renders a `<button>`), `TextField.tsx:24` (the `!shortcut` guard; the handler also returns on `event.key`), `TextField.tsx:38` (`input.current?.focus()`; the input always renders) and `Popup.tsx:128` (`onCopied?.(true)`; the thrown `TypeError` is caught and nothing shows).
+- **A value that the platform makes the same** (1): `SignInForm.tsx:27` (`.trim()`; a `type='email'` input strips edge spaces from its value).
+- **A counter or guard whose change gives the same output** (3): `Modal.tsx:48` (`count - 1`; the counter only has to change to re-run the effect) and `useListKeys.ts:34` (`true` and `count >= 0`; with no rows `active` is `-1` for `NaN` too).
+
+The 16 survivors of `signInHeroPaths.ts` that the plan listed as likely equivalent are killed: `SignInHero.test.tsx` asserts that each `path` has data that starts with `M` and a digit, and the number of paths.
 
 ## Risks
 
@@ -123,3 +138,9 @@ The build fills this section.
 - The `ArrowFunction` mutants: `stryker.config.mjs` excludes them in every scope (#1465).
 
 ## Deviations
+
+- Stryker ran in a worktree with `BROWSERSLIST="node 24"`, as the Risks say.
+- `app/components/foundation/__tests__/usePhone.test.tsx` is a new file: `usePhone.ts` had no test file.
+- A test asserts a CSS module class name where only that can kill the mutant: `TextLink`, `Alert`, `Banner`, `Toast`, `NoticeCard` (secondary variant), `TextField` (`date`, `error`), `TokenField` and `Menu` (footer and detail). The mutants empty a `className` template, and the class names are stable (`classNameStrategy: 'non-scoped'`). `SignInHero.test.tsx` counts the classes only.
+- `Icon.test.tsx` holds a copy of the `MARKS` path strings. A value that it derives from `MARKS` would pass with a mutated `MARKS`.
+- The diff passes the 660-line cap of `scripts/pr-checks.mts`. D3 accepts the size.

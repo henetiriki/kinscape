@@ -70,20 +70,17 @@ The Chore names 156 survivors. Three test lines for each survivor give about 470
 
 ## Files that change
 
-| File                                               | New / changed | What                                                                                            |
-| -------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------- |
-| `app/components/overlays/__tests__/Sheet.test.tsx` | Changed       | Assert `data-head` for each head, and the title-only head                                       |
-| `app/components/*/__tests__/*.test.tsx`            | Changed       | New assertions or `it` blocks, one file for each source file with a survivor that phase 1 lists |
-| `plans/chores/C1469-pin-component-mutants.md`      | Changed       | Status, the equivalent mutants, the two scores and deviations                                   |
-
-The six files that the Chore names have these tests:
-
-- `app/components/forms/__tests__/TextField.test.tsx`
-- `app/components/layout/__tests__/MapLayout.test.tsx`
-- `app/components/feedback/__tests__/NoticeCard.test.tsx`
-- `app/components/actions/__tests__/TextLink.test.tsx`
-- `app/components/auth/__tests__/SignInHero.test.tsx`
-- `app/components/overlays/__tests__/Sheet.test.tsx`
+| File                                                                                                                                                                                                                                                                                                                                                                                                                                                | New / changed | What                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------- |
+| `app/components/overlays/__tests__/Sheet.test.tsx`                                                                                                                                                                                                                                                                                                                                                                                                  | Changed       | Assert `data-head` for each head, and the title-only head                             |
+| `app/components/actions/__tests__/Button.test.tsx`, `app/components/actions/__tests__/Parts.test.tsx`, `app/components/actions/__tests__/Tabs.test.tsx`, `app/components/actions/__tests__/TextLink.test.tsx`, `app/components/actions/__tests__/Toggles.test.tsx`                                                                                                                                                                                  | Changed       | Tests                                                                                 |
+| `app/components/auth/__tests__/SignInForm.test.tsx`, `app/components/auth/__tests__/SignInHero.test.tsx`                                                                                                                                                                                                                                                                                                                                            | Changed       | Tests                                                                                 |
+| `app/components/feedback/__tests__/Alert.test.tsx`, `app/components/feedback/__tests__/NoticeCard.test.tsx`, `app/components/feedback/__tests__/ProgressBar.test.tsx`, `app/components/feedback/__tests__/Toast.test.tsx`                                                                                                                                                                                                                           | Changed       | Tests                                                                                 |
+| `app/components/forms/__tests__/CheckboxField.test.tsx`, `app/components/forms/__tests__/TextField.test.tsx`, `app/components/forms/__tests__/TokenField.test.tsx`                                                                                                                                                                                                                                                                                  | Changed       | Tests                                                                                 |
+| `app/components/foundation/__tests__/Icon.test.tsx`, `app/components/layout/__tests__/MapLayout.test.tsx`                                                                                                                                                                                                                                                                                                                                           | Changed       | Tests                                                                                 |
+| `app/components/overlays/__tests__/ChainRows.test.tsx`, `app/components/overlays/__tests__/Dialog.test.tsx`, `app/components/overlays/__tests__/Menu.test.tsx`, `app/components/overlays/__tests__/Modal.test.tsx`, `app/components/overlays/__tests__/PinPopup.test.tsx`, `app/components/overlays/__tests__/Popup.test.tsx`, `app/components/overlays/__tests__/SearchResults.test.tsx`, `app/components/overlays/__tests__/useListKeys.test.tsx` | Changed       | Tests                                                                                 |
+| `app/components/foundation/__tests__/usePhone.test.tsx`, `__tests__/mock-media.ts`                                                                                                                                                                                                                                                                                                                                                                  | New           | A test of `usePhone`, and the `matchMedia` fake that it shares with `Dialog.test.tsx` |
+| `plans/chores/C1469-pin-component-mutants.md`                                                                                                                                                                                                                                                                                                                                                                                                       | Changed       | Status, the equivalent mutants, the two scores and deviations                         |
 
 ## Order of work
 
@@ -125,7 +122,7 @@ The score of `KINSCAPE_MUTATE='app/components/**' npm run mutate` over 1,242 mut
   - `Modal.tsx:48`: `count - 1`. The counter only has to change to run the effect again.
   - `useListKeys.ts:34`: `true` and `count >= 0`. With no rows, `active` is `-1` for `NaN` too.
 
-`SignInHero.test.tsx` kills the 16 survivors of `signInHeroPaths.ts`. The test asserts the number of paths. It also asserts that each path has data that starts with `M` and a digit.
+`SignInHero.test.tsx` kills the 16 survivors of `signInHeroPaths.ts`.
 
 ## Risks
 
@@ -152,16 +149,15 @@ The score of `KINSCAPE_MUTATE='app/components/**' npm run mutate` over 1,242 mut
 ## Deviations
 
 - Stryker ran in a worktree with `BROWSERSLIST="node 24"`, as the Risks say.
-- Stryker ran once over the 29 files that had survivors, not once for each file. A PR comment gives the survivor count of each file, before and after the tests.
-- `app/components/foundation/__tests__/usePhone.test.tsx` is a new file: `usePhone.ts` had no test file.
-- `__tests__/mock-media.ts` is a new file. It holds the `matchMedia` fake of `Dialog.test.tsx`. `usePhone.test.tsx` also uses it.
+- Stryker ran once over the 29 files, not once for each file. A PR comment gives the counts of each file.
+- The table lists two new files: `usePhone.test.tsx` and `mock-media.ts`.
 - A test asserts a class name of a style module where only that can kill the mutant. The mutants empty a `className` template. The class names are stable (`classNameStrategy: 'non-scoped'`). These files have such a test:
   - `TextLink.test.tsx`
-  - `Alert.test.tsx` (`Alert` and `Banner`)
+  - `Alert.test.tsx`
   - `Toast.test.tsx`
-  - `NoticeCard.test.tsx` (the secondary variant)
-  - `TextField.test.tsx` (`date` and `error`)
+  - `NoticeCard.test.tsx`
+  - `TextField.test.tsx`
   - `TokenField.test.tsx`
-  - `Menu.test.tsx` (the footer)
+  - `Menu.test.tsx`
 - `Icon.test.tsx` holds a copy of the `MARKS` path strings. A value that it derives from `MARKS` passes with a mutated `MARKS`.
 - The diff passes the 660-line cap of `scripts/pr-checks.mts`. D3 accepts the size.

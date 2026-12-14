@@ -122,10 +122,37 @@ The build adds no assertion to an existing test and changes no existing test.
 
 ## Equivalent mutants
 
-- `polities-at.mts:92`: the `>` to `>=` and `true` mutants of `day > range.validFrom`. The set that follows drops the duplicate of `range.validFrom`.
-- `name-on.mts:17`: the `<` to `<=` mutant of `day < start`. At `day === start` the name is valid, so `gapOf` never runs for it.
+Each line names a cause, then each mutant as `file:line`. The local rerun reports each mutant here as a survivor.
+
+**Stryker artifact.** The mutant is on code that runs at import. Stryker reports it as a survivor. Applied by hand, each mutant fails its test.
+
+- `dates/months.mts:10,13`, `dates/schemas.mts:31,34`, `persons/schemas.mts:27` (two), `text/schemas.mts:9`, `places/coordinates.mts:8` (two).
+
+**Another check refuses the same input.**
+
+- `boundaries/schemas.mts:6` (four): `fromDay(toDay(value)) === value` refuses each text that the pattern refuses.
+- `auth/return-to.mts:19`: a path with one leading `/` and no backslash always has the base origin.
+- `dates/fuzzy-date-text.mts:86` (two anchors): the text already matched in full.
+- `dates/fuzzy-date-text.mts:91`: day 1 exists in each month, so `no-such-day` never holds it.
+- `pins/form.mts:53` (four), `:66` (two): a path has two keys only under `place`. A missing field gives `undefined` in the next step.
+- `pins/form.mts:75` (two), `:76`: `eventType` and `precision` give only `invalid_value`. No other field gives that code.
+- `persons/form.mts:44`: only the two names give the message `required`.
+- `relationships/form.mts:26`: the issue of the divorce comes after the field issues, so it is the first issue only when it is alone.
+- `relationships/rules.mts:16,36,48`: a spouse link has no `parentId` or `childId`, so it matches no parent test.
+
+**The result does not change.**
+
+- `boundaries/polities-at.mts:91,92,145,148`: `Set` drops a duplicate day, a null day counts as day 0, and `join` merges parts with equal names.
+- `dates/fuzzy-date-text.mts:34`, `dates/fuzzy-date.mts:175`: `MONTH_NAMES[NaN]` and `MONTHS[NaN]` are `undefined`.
+- `map/sdf.mts:33,37,51,72`: no grid up to 9 by 9 gives another output (400,000 random grids). A tie gives equal distances, and a write past the grid is dropped.
+- `map/features.mts:21`: `* 2` scales each area alike, so the largest polygon stays the same.
+- `map/date-input.mts:37,50`: `undefined` fills each missing group, and `undefined > last` is false.
+- `persons/list.mts:32` (two): `includes('')` is true for each name. `:59` (three), `:74`: a blank token matches no spelling, and `Set` drops a repeated spelling.
+- `pins/shown.mts:50,73,80`, `pins/shared-places.mts:55`, `pins/uncertainty.mts:13,18,21`, `places/name-on.mts:17`: a tie takes the same value, an `undefined` never wins, and each FROM…TO period keeps its step.
 
 ## Deviations
 
-- Big: Stryker did not finish in the CI build. The 10-minute command limit ended the baseline run during the mutation phase, after the dry run (3 minutes). There is no baseline score, no survivor list and no rerun score. The build wrote tests for the files that the Chore names, from a read of the code. It wrote none for the other survivors (the `lib/domain/**/__tests__/*.test.ts` row). The tech lead runs the baseline and the rerun in a local session, then builds the rest.
-- The two `## Equivalent mutants` lines come from a read of the code, not from a report.
+- The CI build did not finish Stryker (10-minute limit). A local session ran the baseline on `origin/main` and three reruns with `--incremental`, as D3 option A gives.
+- Two new test files hold survivors of files with no test: `lib/domain/dates/__tests__/months.test.ts` and `lib/domain/text/__tests__/plain.test.ts`.
+- `lib/domain/dates/__tests__/schemas.test.ts` also checks the issue message of the existing blank-text test. No assertion is removed.
+- The last rerun reports 58 survivors. Each one is named above.

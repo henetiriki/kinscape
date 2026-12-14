@@ -38,6 +38,10 @@ describe('haloStepOf', () => {
     expect(stepOf('FROM 5 MAR 1840 TO MAR 1855')).toBe('month');
   });
 
+  it('uses the period of date1 for a FROM date with no date2', () => {
+    expect(haloStepOf({ date1: '1850', qualifier: 'FROM' })).toBe('year');
+  });
+
   it.each([
     ['BET 14 MAR 1850 AND 15 MAR 1850', 'month'],
     ['BET 1 MAR 1850 AND 31 MAR 1850', 'month'],

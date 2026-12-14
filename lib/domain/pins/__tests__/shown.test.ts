@@ -101,6 +101,13 @@ describe('nearestShownDay', () => {
   });
 
   // EXP-03
+  it('keeps the nearer day when a later Pin is further away and earlier', () => {
+    // 99 is 1 day from 100, and 50 is 50 days from it.
+    expect(nearest([shownPin(99, 100), shownPin(50, 51)], asDay(100))).toBe(99);
+    expect(nearest([shownPin(50, 51), shownPin(99, 100)], asDay(100))).toBe(99);
+  });
+
+  // EXP-03
   it('skips a Pin with no shown day', () => {
     expect(nearest([shownPin(30, 30), shownPin(60, 70)], asDay(5))).toBe(60);
   });
@@ -262,6 +269,15 @@ describe('shownDays', () => {
     expect(shownOn(pin, '1847-02-28')).toBe(true);
     expect(shownOn(pin, '1857-02-28')).toBe(true);
     expect(shownOn(pin, '1857-03-01')).toBe(false);
+  });
+
+  it('shows a Point event that ends on the first day of 1652, and none that ends the day before', () => {
+    const on = shownDays(pinOf('birth', 'EXACT', '1652-01-01'), 5);
+    const before = shownDays(pinOf('birth', 'EXACT', '1651-12-31'), 5);
+
+    expect(on.validFrom).toBe(toDay('1647-01-01'));
+    expect(on.validTo).toBe(toDay('1657-01-02'));
+    expect(before.validFrom).toBe(before.validTo);
   });
 
   it('shows on no day a Point event that ends before 1652', () => {

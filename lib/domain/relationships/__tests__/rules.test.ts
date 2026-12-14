@@ -106,6 +106,26 @@ describe('checkRelationship', () => {
     expect(checkRelationship(spouse(2, 1, 3), [spouse(1, 1, 2)]).ok).toBe(true);
   });
 
+  it('accepts a spouse whose partner has another spouse, in either place of the pair', () => {
+    expect(checkRelationship(spouse(2, 1, 2), [spouse(1, 3, 4)]).ok).toBe(true);
+    expect(checkRelationship(spouse(2, 1, 2), [spouse(1, 1, 3)]).ok).toBe(true);
+    expect(checkRelationship(spouse(2, 1, 2), [spouse(1, 3, 2)]).ok).toBe(true);
+    expect(checkRelationship(spouse(2, 1, 2), [spouse(1, 2, 3)]).ok).toBe(true);
+    expect(checkRelationship(spouse(2, 1, 2), [spouse(1, 3, 1)]).ok).toBe(true);
+  });
+
+  it('counts only biological parents toward the limit of two', () => {
+    const mixed = [parent(1, 1, 3), parent(2, 2, 3, 'adoptive')];
+
+    expect(checkRelationship(parent(3, 4, 3), mixed).ok).toBe(true);
+    expect(
+      checkRelationship(parent(3, 4, 3), [
+        parent(1, 1, 3, 'adoptive'),
+        parent(2, 2, 3, 'adoptive'),
+      ]).ok
+    ).toBe(true);
+  });
+
   it('refuses a biological parent added again as adoptive', () => {
     expect(refusal(parent(2, 1, 2, 'adoptive'), [parent(1, 1, 2)])).toBe(
       'duplicate'

@@ -38,6 +38,16 @@ describe('parseCoordinates', () => {
     }
   );
 
+  it.each(['x1, 2', '1x, 2', '1, x2', '1, 2x'])(
+    'refuses "%s", where a number has a stray character at one end',
+    text => {
+      expect(parseCoordinates(text)).toEqual({
+        error: 'not-decimal',
+        ok: false,
+      });
+    }
+  );
+
   it.each(['90.5, 18', '-91, 18', '-33, 181', '-33, -180.1'])(
     'refuses "%s" as out of range',
     text => {

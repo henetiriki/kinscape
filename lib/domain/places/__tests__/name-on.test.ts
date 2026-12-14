@@ -25,6 +25,15 @@ describe('nameOn', () => {
     expect(nameOn(names, on('1940'))).toEqual({ name: 'New', valid: false });
   });
 
+  it('gives the nearer name even when it starts after the day and the other one ended', () => {
+    const names = namesOf(
+      { from: '1950', name: 'Soon' },
+      { name: 'Gone', to: '1900' }
+    );
+
+    expect(nameOn(names, on('1949'))).toEqual({ name: 'Soon', valid: false });
+  });
+
   it('gives the name from 1950 over a name with no dates (D6)', () => {
     const names = namesOf({ name: 'Plain' }, { from: '1950', name: 'Dated' });
 

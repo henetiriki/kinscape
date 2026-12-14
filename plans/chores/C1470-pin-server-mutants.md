@@ -24,35 +24,7 @@ A survivor in one adapter file only gets a contract test too. The test then prov
 
 **`fixtures.mts`.** The Constraints let its survivors stay. Before a reason, read the `coveredBy` of each survivor in `reports/mutation/mutation.json`. If a test covers it, kill it. If no test covers it, record it as a Stryker artifact.
 
-**What the plan run measured on `main`.** A CI runner ran these:
-
-- A dry run of `server/**`: 2,034 mutants in 25 files. The first test run took 2 minutes 44 seconds.
-- A full run of `sessions.mts`, `memory-throttle.mts` and `throttle.mts`: 135 mutants in 16 minutes 23 seconds. Score 87.90%, with 15 survivors. At this rate, one run of all of `server/**` takes about 4 hours.
-
-**The known survivors of the three auth files.** 10 survivors are test gaps:
-
-| File:line                | Mutant                                     | Kill it with                                                                       |
-| ------------------------ | ------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `memory-throttle.mts:14` | `remove` ignores the email key             | Two emails fail at the same time. Forget one. The other still counts               |
-| `memory-throttle.mts:17` | `if (true)` before `splice`                | Forget a failure that no row holds. The other rows stay                            |
-| `memory-throttle.mts:22` | `>=` to `>` in `removeBefore`              | A failure exactly 30 minutes old stays after `removeBefore`                        |
-| `memory-throttle.mts:25` | no sort in `since`                         | Add failures out of time order. `since` gives them in time order                   |
-| `memory-throttle.mts:28` | `-` to `+` in the sort                     | The same test as line 25                                                           |
-| `memory-throttle.mts:26` | `since` ignores its date                   | A failure before the date is not in the result                                     |
-| `throttle.mts:12`        | `toLowerCase` to `toUpperCase`             | `emailKey(' A@Example.test ')` equals the SHA-256 hex of `a@example.test`          |
-| `throttle.mts:31`        | `< WINDOW` to `<= WINDOW`                  | Five failures with exactly 15 minutes from the first to the fifth: `mayTry` allows |
-| `sessions.mts:47`        | a malformed token reaches `store.find`     | `resumeSession` with a malformed token makes no `find` call                        |
-| `sessions.mts:91`        | `endSession` removes for a malformed token | `endSession` with a malformed token makes no `remove` call                         |
-
-The tests of `sessions.mts:47` and `91` count the calls on a store from `memorySessions()`. They wrap its `find` and `remove` with `vi.fn`, and use no hand-rolled store.
-
-5 survivors are likely equivalent. The build confirms each one before it records the reason:
-
-- `memory-throttle.mts:5`: a start row `"Stryker was here"` has no `emailKey` or `failedAt`, so no method returns it.
-- `sessions.mts:78`: `resumeSession` refuses `undefined`, because `TOKEN_FORMAT` does not match `"undefined"`.
-- `sessions.mts:84`: an empty `catch` also returns `undefined`.
-- `sessions.mts:114`: `endedSessionCookie` replaces the value with `''`.
-- `throttle.mts:27`: the extra loop steps read `undefined`, and each comparison with `NaN` is false.
+The tests of `sessions.mts:47` and `91` count the calls on a store from `memorySessions()`. They wrap its `find` and `remove` with `vi.spyOn`, and use no hand-rolled store.
 
 ## Decisions
 
@@ -115,6 +87,29 @@ The Chore asks for one line in the plan for each equivalent mutant. The plan bud
 4. Run phase 1 again. Paste the score table in the PR Evidence.
 5. Run the checks of the `build-local` row of `.claude/rules/topics/tests.md`.
 
+## Equivalent mutants
+
+The score of `KINSCAPE_MUTATE='server/**' npm run mutate` over 1,816 valid mutants:
+
+| Run                       | Score  | Killed | Timeout | Survived | Errors |
+| ------------------------- | ------ | ------ | ------- | -------- | ------ |
+| Phase 1, before the tests | 89.81% | 1,613  | 18      | 185      | 0      |
+| Phase 3, after the tests  | 97.08% | 1,734  | 29      | 53       | 0      |
+
+53 survivors stay. Each kind has its count, its places and its reason.
+
+- **An undefined id or key that finds nothing** (15): `memory-store.mts` 225, 227, 245 (5), 246, 247, 289, 293, 294, 530, 572, 604. `Map.get(undefined)` and `Set.has(undefined)` find nothing, and `added` and `updated` refuse an undefined id.
+- **A guard that a refusal makes the same** (8): `memory-store.mts` 607 (2). A refused Place gives a refused write with the same error. Also an optional chain on a value that exists whenever the code reaches it: 249, 343, 492, 511, 516, 614.
+- **A state that no call reaches** (5): `memory-store.mts` 571 (2), because a read-only Tree holds no Place names. Also a default that no read returns: `memory-store.mts` 710 and 711, `memory-throttle.mts` 5.
+- **A comparison that the other branch makes the same** (2): `memory-store.mts` 180, because equal values return earlier. `throttle.mts` 27, because the extra loop steps read `undefined` and `NaN` compares false.
+- **A view that returns its row** (4): `repository.mts` 81, 86, 142 and 211. `view(viewer, undefined)` returns `undefined`.
+- **A value that no reader uses** (2): `sessions.mts` 114, because `endedSessionCookie` sets the value to `''`. `database-store.mts` 428, because `Object.assign` replaces the default.
+- **A later step that gives the same result** (5): `sessions.mts` 78 (2) and 84, because `TOKEN_FORMAT` refuses `"undefined"` and an empty `catch` returns `undefined`. `attempt.mts` 65 (2), because `result.ok` throws and the outer `catch` gives `unavailable`.
+- **A column pair that stays consistent** (5): `database-store.mts` 67 (2), because a qualifier is null only with its date. Also 107 and 111, because a parent has no dates, and 113, because an update never changes the type.
+- **`selectAll('')`** (2): `database-store.mts` 169 and 779 select the same columns.
+- **A read that gives the same value** (3): `load.mts` 23 (a non-object gives the same error), 28 (`{}` has no `json`) and 32 (a Buffer parses as UTF-8).
+- **A helper argument that is only compared with `'child'`** (2): `fixtures.mts` 172 and 173.
+
 ## Risks
 
 - A Stryker worker can crash on a mutant. In the plan run, the mutant `''` for `'base64url'` in `sessions.mts:22` stopped a worker with `SIGTRAP`. Stryker restarts the worker. Compare the counts of the two runs, and name a crash in the PR Evidence.
@@ -137,3 +132,9 @@ The Chore asks for one line in the plan for each equivalent mutant. The plan bud
 - The nightly mutation run (#1472).
 
 ## Deviations
+
+- A run of `server/**` took 32 to 38 minutes in a local session, not 4 hours. The build ran the whole scope after each batch of tests, in place of one run for each file.
+- The sandbox denies the ESLint scan of `.claude/worktrees/`. `layers-config.test.ts` and `sonarjs-test-rules-config.test.ts` fail in the dry run for that reason. Both runs used an untracked config that skips those two files. It is not in the commit.
+- The throttle contract holds 7 new tests, not 8: lines 25 and 28 of `memory-throttle.mts` share one test.
+- The build cut the survivor table and the CI measurements of Approach to fit the word budget. The tests and the reasons are in the diff and in **Equivalent mutants**.
+- Five worker crashes (`SIGTRAP`) happened in phase 3 and one in phase 1. Stryker restarted each worker, and no run ended with an error count.

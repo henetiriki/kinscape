@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRef } from 'react';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import { MapLayout } from '@ks/app/components/layout/MapLayout';
 
@@ -60,6 +60,25 @@ it('gives the overlay box to overlayRef, with or without content', () => {
   rerender(<MapLayout overlay='o' overlayRef={ref} />);
   expect(ref.current).toBe(screen.getByTestId('overlay-slot'));
   expect(ref.current?.textContent).toBe('o');
+});
+
+// NFR-05
+it('marks only the overlay with the alignment it is given', () => {
+  render(<MapLayout overlayAt='top' search='s' />);
+
+  expect(screen.getByTestId('overlay-slot').dataset.at).toBe('top');
+  expect(screen.getByTestId('search-slot').dataset.at).toBeUndefined();
+});
+
+// NFR-05
+it('hands only the overlay box to a callback overlayRef', () => {
+  const ref = vi.fn();
+
+  render(<MapLayout overlayRef={ref} search='s' />);
+
+  const boxes = ref.mock.calls.map(([box]) => box).filter(Boolean);
+
+  expect(boxes).toEqual([screen.getByTestId('overlay-slot')]);
 });
 
 // jsdom computes no CSS, so these read the stylesheet.

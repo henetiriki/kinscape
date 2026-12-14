@@ -121,57 +121,35 @@
     style: { display: 'contents' }
   }, child);
 
-  // The Person panel (EXP-05) and its Pin row. No component draws them yet: M3.4.3 to M3.4.5 build them from these boards.
-  // The people and Pin spans are synthetic. A Pin is { event, reading, recorded, place?, chain?, off? }: `off` is why the map can't show it.
-  const OFF_MAP = {
-    'before-map': 'Not on the map: it starts in 1652.',
-    'outside-life': "Not on the map: its date is outside the person's life.",
-    'outside-map': 'Not on the map: this place is outside it.'
-  };
+  // The Person panel (EXP-05). `KinScape.PinRow` draws each Pin row. M3.4.4 and M3.4.5 build the panel and the sheet from these boards.
+  // The people and Pin spans are synthetic. A Pin is { pin, reason? }: `pin` is a ListedPin and `reason` is why the map can't show it.
+  // A Day counts days since 1652-01-01 (lib/domain/validity/), and a chain part ends the day after its last day.
+  const toDay = iso => Math.round((Date.parse(iso) - Date.parse('1652-01-01')) / 86400000);
+  const part = (from, to, name) => ({ rows: [{ name, polity: name }], validFrom: toDay(from), validTo: to === null ? null : toDay(to) });
+  const listed = (year, fields) => ({ chain: [], id: `${fields.eventType}-${year}`, latitude: -33.9, longitude: 18.4, personId: 'sample', placeId: `place-${year}`, span: { validFrom: toDay(`${year}-01-01`), validTo: toDay(`${year + 1}-01-01`) }, ...fields });
   const PERSON_PINS = {
     // A Pin starts no earlier than the birth of its Person (lib/domain/pins/span.mts), so only a Person born before 1652 has a Pin dated 1640.
-    jan: { dates: '1615 – 1680', name: 'Jan Rossouw', pins: [{ event: 'baptism', off: 'before-map', place: 'Amsterdam', reading: 'In 1640', recorded: '1640' }] },
+    jan: { dates: '1615 – 1680', name: 'Jan Rossouw', pins: [{ pin: listed(1640, { date1: '1640', eventType: 'baptism', placeName: 'Amsterdam', qualifier: 'EXACT' }), reason: 'before-map' }] },
     maria: {
       dates: '1850 – 1921',
       name: 'Maria Rossouw',
       pins: [
-        { chain: [{ name: 'Cape Colony' }], event: 'birth', place: 'Wynberg', reading: 'About 1850', recorded: 'ABOUT 1850' },
-        { chain: [{ days: '1 January 1870 – 17 October 1880', name: 'Griqualand West' }, { days: '18 October 1880 – 31 December 1885', name: 'Cape Colony' }], event: 'residence', place: 'Kimberley', reading: 'From 1870 to 1885', recorded: 'FROM 1870 TO 1885' },
-        { chain: [], event: 'residence', place: 'Rietfontein', reading: 'In 1890', recorded: '1890' },
-        { event: 'residence', off: 'outside-map', place: 'Windhoek', reading: 'In 1895', recorded: '1895' },
-        { chain: [{ name: 'Cape of Good Hope' }], event: 'residence', off: 'outside-life', place: 'Cape Town', reading: 'In 1930', recorded: '1930' }
+        { pin: listed(1850, { chain: [part('1652-04-06', null, 'Cape Colony')], date1: '1850', eventType: 'birth', placeName: 'Wynberg', qualifier: 'ABT' }) },
+        { pin: listed(1870, { chain: [part('1870-01-01', '1880-10-18', 'Griqualand West'), part('1880-10-18', '1886-01-01', 'Cape Colony')], date1: '1870', date2: '1885', eventType: 'residence', placeName: 'Kimberley', qualifier: 'FROM' }) },
+        { pin: listed(1890, { date1: '1890', eventType: 'residence', placeName: 'Rietfontein', qualifier: 'EXACT' }) },
+        { pin: listed(1895, { date1: '1895', eventType: 'residence', placeName: 'Windhoek', qualifier: 'EXACT' }), reason: 'outside-map' },
+        { pin: listed(1930, { chain: [part('1910-05-31', null, 'Cape of Good Hope')], date1: '1930', eventType: 'residence', placeName: 'Cape Town', qualifier: 'EXACT' }), reason: 'outside-life' }
       ]
     }
   };
   const noop = () => {};
-  const LOOKS = {
-    default: {},
-    focus: { outline: 'var(--focus-width) solid var(--focus-ring)', outlineOffset: 'var(--focus-offset)' },
-    hover: { background: 'var(--surface-2)' },
-    pressed: { background: 'var(--segment)' }
-  };
   const column = gap => ({ display: 'flex', flexDirection: 'column', gap });
 
   // The Person link of the Pin popup (EXP-05). PinPopup takes a name as a string, so a form passes this link as the name. The link keeps the h3 type of the name.
   const personLink = name => window.React.createElement(window.KinScape.TextLink, { 'data-own': 'drawing', href: '#', style: { fontFamily: 'inherit', fontSize: 'inherit', fontWeight: 'inherit', lineHeight: 'inherit' } }, name);
 
-  // One Pin row. A row that the map shows is a button, so it has the hover, focus and pressed looks. A desktop row ends in "Edit".
-  const pinRow = (pin, { edit = true, look = 'default' } = {}) => {
-    const h = window.React.createElement;
-    const K = window.KinScape;
-    const text = (variant, children) => h(K.Text, { as: 'span', variant }, children);
-
-    return h('div', { style: { ...column('var(--space-gap-xs)'), ...(pin.off ? {} : LOOKS[look]), borderRadius: 'var(--radius-control)', boxSizing: 'border-box', padding: 'var(--space-inset-s)' } },
-      h('span', { style: { alignItems: 'center', color: 'var(--pin)', display: 'flex', fontSize: 'var(--size-icon-s)', gap: 'var(--space-gap-xs)' } }, h(K.EventGlyph, { event: pin.event }), text('overline', pin.event[0].toUpperCase() + pin.event.slice(1))),
-      h('div', { style: column('var(--space-gap-2xs)') }, text('title', pin.reading), text('monoCaption', pin.recorded)),
-      pin.place ? h(K.Text, { as: 'span', variant: 'body' }, pin.place) : null,
-      pin.off ? h(K.Text, { as: 'p', variant: 'small' }, OFF_MAP[pin.off]) : null,
-      pin.chain ? h(K.ChainRows, { rows: pin.chain }) : null,
-      edit ? h('span', { style: { alignSelf: 'flex-start' } }, h(K.TextLink, { onClick: noop }, 'Edit')) : null);
-  };
-
-  // The rows of one person, as the desktop panel body and the phone sheet body draw them.
-  const pinRows = (who, options) => PERSON_PINS[who].pins.map((pin, index) => window.React.createElement(window.React.Fragment, { key: index }, pinRow(pin, options)));
+  // The rows of one person, as the desktop panel body and the phone sheet body draw them. A desktop row ends in "Edit"; a phone row has none.
+  const pinRows = (who, { edit = true } = {}) => PERSON_PINS[who].pins.map(({ pin, reason }, index) => window.React.createElement(window.KinScape.PinRow, { key: index, onEdit: edit ? noop : undefined, onSelect: noop, pin, reason }));
   const sheetBody = who => window.React.createElement('div', { style: column('var(--space-gap-2xs)') }, ...pinRows(who, { edit: false }));
 
   // The desktop panel: it takes the left slot in place of the Layers and Filters tabs. `look` is a state: loaded, loading, failed, no-pins or unknown.
@@ -200,5 +178,5 @@
       body ? h('div', { style: { borderTop: 'var(--border-hairline) solid var(--line)', display: 'flex', flexDirection: 'column', minHeight: 0 } }, body) : null);
   };
 
-  window.KinScapeBoard = { chainRows, column, drawn, keepSelected, mount, people: PERSON_PINS, personLink, personPanel, phoneTap, pinRow, placeNamesBody, searchEmpty: SEARCH_EMPTY, searchResults, sheetBody, text: TEXT, toastBox };
+  window.KinScapeBoard = { chainRows, column, drawn, keepSelected, mount, people: PERSON_PINS, personLink, personPanel, phoneTap, placeNamesBody, searchEmpty: SEARCH_EMPTY, searchResults, sheetBody, text: TEXT, toastBox };
 })();

@@ -73,7 +73,11 @@ export type MapPin = {
 } & Pick<FuzzyDate, 'date1' | 'date2' | 'qualifier'> &
   Pick<Place, 'latitude' | 'longitude'>;
 
-/** The reason that the map cannot show a Pin (D3, D5). The first that applies wins. */
+/**
+ * The reason that the map cannot show a Pin (D3, D5). The first that applies wins.
+ *
+ * @later #1480
+ */
 export type OffMapReason = 'before-map' | 'outside-life' | 'outside-map';
 
 /** What the route of one Person's Pins answers: the Person and their Pins in order (EXP-05). */

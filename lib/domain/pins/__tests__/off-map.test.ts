@@ -42,9 +42,9 @@ const died = (date: string) => ({ death: fuzzyDateOf('EXACT', date) });
 describe('offMapReasonOf', () => {
   // EXP-05
   it('gives no reason for a Pin that the map shows', () => {
-    expect(offMapReasonOf(pinOf('residence', 'EXACT', '1850-01-01'), 5)).toBe(
-      undefined
-    );
+    expect(
+      offMapReasonOf(pinOf('residence', 'EXACT', '1850-01-01'), 5)
+    ).toBeUndefined();
   });
 
   it('gives outside-life for a Residence after the death', () => {
@@ -60,7 +60,7 @@ describe('offMapReasonOf', () => {
       life: died('1921-01-01'),
     });
 
-    expect(offMapReasonOf(pin, 5)).toBe(undefined);
+    expect(offMapReasonOf(pin, 5)).toBeUndefined();
   });
 
   it.each(WINDOWS)(
@@ -82,9 +82,9 @@ describe('offMapReasonOf', () => {
   );
 
   it('gives no reason for a Baptism dated 1652', () => {
-    expect(offMapReasonOf(pinOf('baptism', 'EXACT', '1652-01-01'), 0)).toBe(
-      undefined
-    );
+    expect(
+      offMapReasonOf(pinOf('baptism', 'EXACT', '1652-01-01'), 0)
+    ).toBeUndefined();
   });
 
   it('gives outside-map for a Residence at a Place outside the bounds', () => {

@@ -15,8 +15,6 @@ const showsBeforeMap = (pin: MapPin, years: number): boolean => {
  * The reason that the map cannot show a Pin, or `undefined` if it can (EXP-05). `years` is the Event
  * window of the map. The first reason that applies wins (D5): `outside-life`, `before-map`, then
  * `outside-map`. A Point event outside the life of its Person has no reason, because the map shows it.
- *
- * @later #1480
  */
 export const offMapReasonOf = (
   pin: MapPin,

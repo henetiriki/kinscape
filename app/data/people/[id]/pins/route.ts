@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { PersonPins } from '@ks/lib/domain/pins/types.ts';
+
 import { answerOf, guarded } from '@ks/app/data/tree-route';
 import { parsePersonId } from '@ks/lib/domain/ids/ids.mts';
 import { personSummary } from '@ks/lib/domain/persons/dates.mts';
@@ -34,10 +36,12 @@ const readPersonPins = treeAction(z.string(), async (tree, text) => {
     )
   ).flat();
 
-  return ok({
+  const answer: PersonPins = {
     person: personSummary(person),
     pins: listedPins(pins, places, appData()),
-  });
+  };
+
+  return ok(answer);
 });
 
 /** A request with no session gets 401 and no body. An unknown Person gets 404 and no body. */

@@ -134,7 +134,7 @@ The build adds no assertion to an existing test and changes no existing test.
 | Acceptance check                                           | Proven by                                                                   |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Each listed survivor is killed, or the plan gives a reason | The rerun report has no survivor that `## Equivalent mutants` does not name |
-| The rerun score of `lib/domain/**` is higher than 94.3%    | The two scores in the PR Evidence (D1)                                      |
+| The rerun score of `lib/domain/**` beats the baseline (D1) | The two scores in the PR Evidence (D1)                                      |
 | `npm test` stays at 100% coverage                          | `npm test` thresholds in `vitest.config.mts`                                |
 
 ## Out of scope

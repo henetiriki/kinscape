@@ -22,6 +22,7 @@ describe('requiredFuzzyDate', () => {
     expect(requiredFuzzyDate.safeParse(text).success).toBe(false);
   });
 
+  // PIN-04
   it.each(['', '   '])('says required for blank text %j', text => {
     expect(messages(requiredFuzzyDate.safeParse(text))).toEqual(['required']);
   });
@@ -35,6 +36,7 @@ describe('requiredFuzzyDate', () => {
   });
 });
 
+// PIN-04
 describe('fuzzyDateText', () => {
   it('parses GEDCOM text to a FuzzyDate', () => {
     expect(fuzzyDateText.parse(' ABT 1850 ')?.qualifier).toBe('ABT');

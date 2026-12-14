@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
 import type { EventType, MapPin, ShownPin } from '@ks/lib/domain/pins/types.ts';
 
@@ -60,11 +59,11 @@ describe('shownPins', () => {
   });
 });
 
-describe('nearestShownDay', () => {
-  // A last day that no Pin of these cases starts after.
-  const nearest = (pins: ShownPin[], day: Day) =>
-    nearestShownDay(pins, day, asDay(10_000));
+// The default last day is one that no Pin of the cases without a last day starts after.
+const nearest = (pins: ShownPin[], day: number, lastDay = 10_000) =>
+  nearestShownDay(pins, asDay(day), asDay(lastDay));
 
+describe('nearestShownDay', () => {
   // EXP-03
   it('gives the day when a Pin shows on it', () => {
     expect(nearest([shownPin(10, 20)], asDay(15))).toBe(15);
@@ -155,9 +154,6 @@ describe('nearestShownDay', () => {
 });
 
 describe('nearestShownDay on the ends of a span', () => {
-  const nearest = (pins: ShownPin[], day: number, lastDay = 10_000) =>
-    nearestShownDay(pins, asDay(day), asDay(lastDay));
-
   // EXP-03
   it('gives the day on the first and the last day of the span', () => {
     expect(nearest([shownPin(10, 20)], 10)).toBe(10);

@@ -29,6 +29,18 @@ Likely equivalent mutants, which the report part checks:
 
 - The `useCallback` dependency lists of `useWritePin`, `useReloadPinDetails` and `useReload` to `[]`. `QueryProvider` gives one stable client, and each key is a module constant.
 
+### Survivors with a reason (D2)
+
+The rerun leaves 74 survivors in 5 groups. No test can kill one: each mutant gives the same behaviour. The two import-time survivors (`usePlaceName` 17, `groups.ts` 17) have an empty `coveredBy`. Their reasons hold.
+
+| Group                                         | Survivors (file, lines)                                                                                                                                                                                                                                                             | Reason                                                              |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Dependency list of a stable value             | `AccountMenu` 56; `MapView` 237; `useChain` 31, 33, 36; `pins/query` 66, 85; `people/query` 34                                                                                                                                                                                      | The value is one client, ref or module constant.                    |
+| Counter or key that only has to change        | `FuzzyDateField` 67; `PersonForm` 199, 368, 375; `PersonRelationships` 120, 271; `PlaceNamesDialog` 50, 73, 126; `MapShell` 654                                                                                                                                                     | A key that changes, up or down, remounts in the same way.           |
+| Null check on a value that code always sets   | `MapShell` 108, 360 to 362; `MapView` 165, 213, 246, 305, 335, 359, 370, 395, 508, 557; `PlaceMarker` 28; `PinForm` 150 (two); `usePlaceName` 97                                                                                                                                    | The map, container or point exists when the line runs.              |
+| Start or fallback value that no code reads    | `MapShell` 134, 552, 553; `MapView` 92 (two), 323, 551; `SearchBar` 63; `PersonForm` 105; `PlaceNamesDialog` 61, 72, 131; `PinForm` 266, 514; `PersonRelationships` 99, 103; `usePlaceName` 17; `AccountMenu` 24; `DateDock` 331; `DateField` 108; `PeopleList` 150; `groups.ts` 17 | The changed value gives the same result, or code never reads it.    |
+| Guard that another check repeats, empty catch | `DateDock` 64, 279; `DateField` 173, 183, 194 (two); `DateSlider` 89; `SearchBar` 191, 193 (three); `style.ts` 57, 81; `FuzzyDateField` 66; `PersonForm` 170; `RelationshipDetails` 126                                                                                             | Another check gives the same result, or the function returns alike. |
+
 ## Decisions
 
 **D1 · Who runs the mutation runs** · Decides: Tech lead
@@ -99,6 +111,12 @@ The issue asks for one line in the plan for each survivor that no test can kill.
 | The score of `features/**` is higher than 91.3% | The rerun score, pasted in the PR Evidence                                                         |
 | `npm test` stays at 100% coverage               | `npm test`                                                                                         |
 | No source file changes                          | `git diff --stat origin/main` lists only test files and the plan                                   |
+
+Scores of `features/**`: 91.3% in #1468 (3,378 mutants). 90.89% on the first run here, with the static tests (288 survivors). 97.66% on the rerun (74 survivors, 3,162 valid mutants).
+
+## Deviations
+
+- Two new test files, `NoPinsNotice.test.tsx` and `usePlaceName.test.ts`, join the `features/**/__tests__/*` row.
 
 ## Out of scope
 

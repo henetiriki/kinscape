@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
-import type { EventType, SpannedPin } from '@ks/lib/domain/pins/types.ts';
+import type { PinEventType, SpannedPin } from '@ks/lib/domain/pins/types.ts';
 import type { NamedPlace, PlaceName } from '@ks/lib/domain/places/types.ts';
 
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -26,7 +26,7 @@ type Options = {
 };
 
 const pinOf = (
-  eventType: EventType,
+  eventType: PinEventType,
   qualifier: Qualifier,
   date1: string,
   { date2, id = 'a1', life = {}, placeId = PLACE_ID }: Options = {}

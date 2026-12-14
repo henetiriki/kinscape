@@ -2,7 +2,7 @@
 
 - **Spec:** #1507
 - **Requirement IDs:** [PIN-01](../docs/requirements.md#pin-01), [PIN-02](../docs/requirements.md#pin-02), [PIN-10](../docs/requirements.md#pin-10), [NFR-05](../docs/requirements.md#nfr-05), [NFR-08](../docs/requirements.md#nfr-08), [EXP-05](../docs/requirements.md#exp-05)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -72,7 +72,7 @@ The screen boards draw each missing part as its draft does.
 - **B.** This Spec adds the row to `data/sources.json` and to the three board lines. The `sources` variants change, and the app lists Photon before lookup exists. GEO.5 changes.
 - **Other:** your own.
 
-Recommended: A, because the present variants and the app stay as they are.
+**Answer: A** (@henetiriki)
 
 **D11 · The Credits card and the lookup source** · Decides: Tech lead
 
@@ -82,7 +82,7 @@ Recommended: A, because the present variants and the app stay as they are.
 - **B.** The card lists it. `Map-credits-narrow-open.dc.html` changes in GEO.5.
 - **Other:** your own.
 
-Recommended: A, because D8 A puts the credit where the lookup data shows.
+**Answer: A** (@henetiriki)
 
 **D12 · The actions of the desktop popup of an inferred Place** · Decides: PO
 
@@ -92,7 +92,7 @@ A desktop Pin popup ends with "Add a pin here" and "Edit". GEO.9 D2 (#1514) asks
 - **B.** "Give a place", "Add a pin here" and "Edit".
 - **Other:** your own.
 
-Recommended: A, because a new Pin then never joins a Place that the user did not choose. A changes nothing in GEO.9 under its recommended option.
+**Answer: A** (@henetiriki)
 
 **D13 · The Person name in an ocean list row** · Decides: PO
 
@@ -102,7 +102,7 @@ GEO.11 D2 (#1516) asks the same and recommends A.
 - **B.** Plain text.
 - **Other:** your own.
 
-Recommended: A, because the list then acts as the popup does.
+**Answer: A** (@henetiriki)
 
 **D14 · The hint in the edit form of an inferred Place** · Decides: PO
 
@@ -112,7 +112,7 @@ GEO.8 D1 (#1513) asks the same and recommends A. The `pin-edit-no-place` board d
 - **B.** No hint.
 - **Other:** your own.
 
-Recommended: A, because the user then sees what Save of a Place changes.
+**Answer: A** (@henetiriki)
 
 **D15 · The Person panel row of an Unmapped pin** · Decides: PO
 
@@ -122,7 +122,7 @@ GEO.12 D1 (#1517) asks the same and recommends A.
 - **B.** "No known place".
 - **Other:** your own.
 
-Recommended: A, because the user then knows where to find the Pin.
+**Answer: Other:** - "No known place: shown off the coast" (@henetiriki)
 
 **D16 · Who builds the legend rows** · Decides: Tech lead
 
@@ -132,7 +132,7 @@ Item 14 draws two legend rows. No GEO Spec builds them.
 - **B.** GEO.12 (#1517) builds both.
 - **Other:** your own.
 
-Recommended: A, because each row then ships with its map look.
+**Answer: A** (@henetiriki)
 
 **D17 · The size** · Decides: Tech lead
 
@@ -142,7 +142,7 @@ The Spec estimates about 680 lines. The cap of `scripts/pr-checks.mts` is 660.
 - **B.** Split the Spec.
 - **Other:** your own.
 
-Recommended: A, because the steps of Changing the design system then run once.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

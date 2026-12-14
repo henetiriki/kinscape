@@ -151,6 +151,27 @@ it('rejects busy on a link and on an icon-only button at type check', () => {
   expect(screen.getByRole('link')).toHaveAttribute('href', '/people');
 });
 
+it('sets round only on request, and shows the given icon when it is not busy', () => {
+  render(
+    <>
+      <Button icon='copy'>Copy chain</Button>
+      <Button icon='play' round>
+        Play
+      </Button>
+    </>
+  );
+
+  const copy = screen.getByRole('button', { name: 'Copy chain' });
+
+  expect(copy.hasAttribute('data-round')).toBe(false);
+  expect(within(copy).getByRole('img', { hidden: true }).dataset.icon).toBe(
+    'copy'
+  );
+  expect(screen.getByRole('button', { name: 'Play' }).dataset.round).toBe(
+    'true'
+  );
+});
+
 it('names an icon button and passes clicks on', () => {
   const onClick = vi.fn();
 

@@ -5,15 +5,10 @@ import { asDay, toDay } from '#ks/lib/domain/boundaries/model.mts';
 import { firstDay } from '#ks/lib/domain/dates/fuzzy-date.mts';
 import { MIN_DAY } from '#ks/lib/domain/map/map-date.mts';
 import { inMaxBounds } from '#ks/lib/domain/map/view.mts';
+import { byPinOrder } from '#ks/lib/domain/pins/order.mts';
 import { nearestShownDay, shownDays } from '#ks/lib/domain/pins/shown.mts';
 
 type Shown = { day: Day; pin: MapPin };
-
-/** The order of the Pins: the start of the span, the end of the span, then the id (D1). */
-const byOrder = (a: MapPin, b: MapPin): number =>
-  a.span.validFrom - b.span.validFrom ||
-  (a.span.validTo ?? Infinity) - (b.span.validTo ?? Infinity) ||
-  a.id.localeCompare(b.id);
 
 /**
  * The Map date for a Pin: the first day of its date, from `MIN_DAY` to `lastDay`, moved to the
@@ -35,7 +30,7 @@ const dayOf = (pin: MapPin, years: number, lastDay: Day): Day | undefined => {
 const showable = (pins: MapPin[], years: number, lastDay: Day): Shown[] =>
   pins
     .filter(inMaxBounds)
-    .toSorted(byOrder)
+    .toSorted(byPinOrder)
     .flatMap(pin => {
       const day = dayOf(pin, years, lastDay);
 

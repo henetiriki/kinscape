@@ -1,0 +1,79 @@
+name: 'CI: Run mutation tests'
+
+# Runs Stryker on four scopes once a week, so the run finds a test that gets weaker. A scope with a score
+# under the floor (95%, see stryker.config.mjs) fails its job, and GitHub sends an email. A manual
+# run can set `floor` to replace the 95. A failed job still uploads its report and writes its summary.
+# It is not a required check and has no `pull_request` trigger: a full run is too slow for a PR.
+# The time of each scope is on the page of the run in the Actions tab.
+
+on:
+  schedule:
+    # Every Sunday at 23:17 UTC.
+    - cron: '17 23 * * 0'
+  # Lets a person run it by hand from the Actions tab.
+  workflow_dispatch:
+    inputs:
+      floor:
+        description: 'Fail a scope with a score under this number (0 to 100). Empty: 95.'
+        required: false
+        type: number
+
+permissions:
+  contents: read
+
+# The npm cache path shared with the other workflows (see ci.yml).
+env:
+  npm_config_cache: /tmp/npm-cache
+
+# One run at a time. A run that starts while another is active waits. A third run cancels the run that waits.
+concurrency:
+  group: mutation
+  cancel-in-progress: false
+
+jobs:
+  # `name` is the artifact name, which cannot hold `/` or `*`. `scope` is the KINSCAPE_MUTATE glob.
+  # A full run: no `--incremental` file and no `actions/cache` step.
+  mutate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: lib-domain
+            scope: 'lib/domain/**'
+          - name: features
+            scope: 'features/**'
+          - name: app-components
+            scope: 'app/components/**'
+          - name: server
+            scope: 'server/**'
+    steps:
+      - name: Fetch the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: npm
+          node-version-file: .nvmrc
+      - name: Install the dependencies
+        run: npm ci
+      # An empty `floor` (a scheduled run) gives the default of stryker.config.mjs.
+      - name: Run the mutation tests
+        run: npm run mutate -- --reporters json,html --disableBail
+        env:
+          KINSCAPE_MUTATE: ${{ matrix.scope }}
+          KINSCAPE_MUTATE_FLOOR: ${{ inputs.floor }}
+      - name: Write the score and the survivor count to the summary
+        if: ${{ !cancelled() }}
+        run: node scripts/mutation-summary.mts reports/mutation/mutation.json
+        env:
+          MUTATION_SCOPE: ${{ matrix.scope }}
+      - name: Upload the report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: mutation-${{ matrix.name }}
+          path: reports/mutation/
+          if-no-files-found: ignore
+          retention-days: 14

@@ -27,8 +27,13 @@ const git = (cwd: string, ...args: string[]): string =>
   // eslint-disable-next-line sonarjs/no-os-command-from-path -- git comes from the PATH of the developer or the CI runner, as in scripts/__tests__/tracked.ts
   execFileSync('git', args, { cwd, encoding: 'utf8' });
 
+type Variables = {
+  KINSCAPE_MUTATE?: string;
+  KINSCAPE_MUTATE_FLOOR?: string;
+};
+
 const load = (
-  value: string | undefined,
+  variables: Variables,
   cwd = process.cwd()
 ): {
   buildCommand: string;
@@ -38,11 +43,14 @@ const load = (
   include: string[];
   mutate: string[];
   mutator: { excludedMutations: string[] };
+  thresholds: { break: number };
 } => {
-  const env = { ...process.env, KINSCAPE_MUTATE: value };
+  const env: NodeJS.ProcessEnv = { ...process.env, ...variables };
 
-  if (value === undefined) {
-    delete env.KINSCAPE_MUTATE;
+  for (const name of ['KINSCAPE_MUTATE', 'KINSCAPE_MUTATE_FLOOR'] as const) {
+    if (variables[name] === undefined) {
+      delete env[name];
+    }
   }
 
   return JSON.parse(
@@ -61,7 +69,7 @@ describe('stryker.config.mjs', () => {
   ])(
     'mutates the coverage include, without the coverage exclude, when KINSCAPE_MUTATE is %s',
     (_, value) => {
-      const { exclude, include, mutate } = load(value);
+      const { exclude, include, mutate } = load({ KINSCAPE_MUTATE: value });
 
       expect(mutate).toEqual([
         ...include,
@@ -78,12 +86,41 @@ describe('stryker.config.mjs', () => {
   ])(
     'excludes the ArrowFunction mutator when KINSCAPE_MUTATE is %s',
     (_, value) => {
-      expect(load(value).mutator.excludedMutations).toEqual(['ArrowFunction']);
+      expect(
+        load({ KINSCAPE_MUTATE: value }).mutator.excludedMutations
+      ).toEqual(['ArrowFunction']);
+    }
+  );
+
+  // C1472
+  it.each([
+    ['unset', undefined, 95],
+    ['empty', '', 95],
+    ['0', '0', 0],
+    ['100', '100', 100],
+    ['a decimal', '97.5', 97.5],
+  ])(
+    'sets thresholds.break when KINSCAPE_MUTATE_FLOOR is %s',
+    (_, value, expected) => {
+      expect(load({ KINSCAPE_MUTATE_FLOOR: value }).thresholds.break).toBe(
+        expected
+      );
+    }
+  );
+
+  it.each(['abc', '101', '-1', '5%'])(
+    'fails the load, and names KINSCAPE_MUTATE_FLOOR, when it is %s',
+    value => {
+      expect(() => load({ KINSCAPE_MUTATE_FLOOR: value })).toThrow(
+        /KINSCAPE_MUTATE_FLOOR/
+      );
     }
   );
 
   it('mutates only the globs of KINSCAPE_MUTATE, without the coverage exclude, and only the include file types', () => {
-    const { exclude, mutate } = load('lib/domain/**, server/env.mts');
+    const { exclude, mutate } = load({
+      KINSCAPE_MUTATE: 'lib/domain/**, server/env.mts',
+    });
 
     expect(mutate).toEqual([
       'lib/domain/**',
@@ -124,7 +161,7 @@ describe('stryker.config.mjs', () => {
         writeFileSync(join(repo, dir, 'x'), '');
       }
 
-      expect(load(undefined, repo).ignorePatterns).toEqual([
+      expect(load({}, repo).ignorePatterns).toEqual([
         '/.env.local',
         '/.idea/',
         '/café/',
@@ -136,7 +173,7 @@ describe('stryker.config.mjs', () => {
       writeFileSync(join(repo, 'kept.ts'), '');
       git(repo, 'add', 'kept.ts');
 
-      const { buildCommand, gitDir } = load(undefined, repo);
+      const { buildCommand, gitDir } = load({}, repo);
       // Stryker splits the command at each space and runs it with no shell.
       const [command, ...args] = buildCommand.split(' ');
 

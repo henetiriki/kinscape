@@ -1,8 +1,9 @@
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 import type { Transcript } from '#ks/scripts/types.ts';
 
 import { inlineCode, readSummary } from '#ks/scripts/agent-transcript.mts';
+import { writeSummary } from '#ks/scripts/step-summary.mts';
 
 // Writes a Claude run's summary page from the summary it uploads (agent-transcript.mts). GitHub lists
 // no steps for a job in a called workflow, and a run's log ends where Claude starts, so this is what
@@ -97,11 +98,7 @@ export const run = (
     existsSync(path) ? readSummary(readFileSync(path, 'utf8')) : undefined
   );
 
-  if (env.GITHUB_STEP_SUMMARY) {
-    appendFileSync(env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
-  } else {
-    console.log(markdown);
-  }
+  writeSummary(env, markdown);
 
   return 0;
 };

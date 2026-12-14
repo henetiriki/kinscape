@@ -231,3 +231,101 @@ it('names a password input by its label, not by the eye button in its label box'
     'Password'
   );
 });
+
+it('follows a changed shortcut and drops the old one', () => {
+  const { rerender } = render(
+    <TextField hideLabel label='Search' shortcut='/' type='search' />
+  );
+
+  rerender(<TextField hideLabel label='Search' shortcut='k' type='search' />);
+
+  const search = screen.getByRole('searchbox');
+
+  fireEvent.keyDown(document.body, { key: '/' });
+  expect(search).not.toHaveFocus();
+  fireEvent.keyDown(document.body, { key: 'k' });
+  expect(search).toHaveFocus();
+});
+
+it('names a visibly labelled input by its label, not by aria-label', () => {
+  render(<TextField label='Place' />);
+
+  expect(
+    screen.getByRole('textbox', { name: 'Place' }).hasAttribute('aria-label')
+  ).toBe(false);
+});
+
+it('gives the input the type that it is asked for, as an attribute', () => {
+  const { unmount } = render(<TextField label='Place' />);
+
+  expect(screen.getByLabelText('Place').getAttribute('type')).toBe('text');
+  unmount();
+  render(<TextField defaultShown label='Password' type='password' />);
+  expect(screen.getByLabelText('Password').getAttribute('type')).toBe('text');
+  fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+  expect(screen.getByLabelText('Password').getAttribute('type')).toBe(
+    'password'
+  );
+});
+
+it('keeps the type of a field that is not a password, even with defaultShown', () => {
+  render(<TextField defaultShown label='Email' type='email' />);
+
+  expect(screen.getByLabelText('Email').getAttribute('type')).toBe('email');
+});
+
+it('shows the search look and icon only on a search field', () => {
+  const { unmount } = render(
+    <TextField hideLabel label='Search' type='search' />
+  );
+
+  expect(screen.getByTestId('field-box').dataset.type).toBe('search');
+  unmount();
+  render(<TextField label='Place' />);
+  expect(screen.getByTestId('field-box').hasAttribute('data-type')).toBe(false);
+  expect(screen.queryAllByRole('img', { hidden: true })).toHaveLength(0);
+});
+
+it('shows no key hint on a field that is not a search field', () => {
+  render(<TextField label='Place' shortcut='/' />);
+
+  expect(screen.queryByText('/')).toBeNull();
+});
+
+it('swaps the eye icon with the shown state of a password', () => {
+  render(<TextField label='Password' type='password' />);
+
+  const icons = () =>
+    screen.getAllByRole('img', { hidden: true }).map(icon => icon.dataset.icon);
+
+  expect(icons()).toEqual(['eye']);
+  fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+  expect(icons()).toEqual(['eyeOff']);
+});
+
+it('draws the date look, and a fill look on request', () => {
+  const { unmount } = render(<TextField date label='Date' />);
+  const box = () => screen.getByTestId('field-box');
+
+  // The stable class names carry the date look in the CSS; a class mutant can only be seen there.
+  expect(box().classList.contains('box')).toBe(true);
+  expect(box().classList.contains('date')).toBe(true);
+  expect(box().hasAttribute('data-fill')).toBe(false);
+  unmount();
+
+  const view = render(<TextField date='fill' label='Date' />);
+
+  expect(box().dataset.fill).toBe('true');
+  view.unmount();
+
+  render(<TextField label='Date' />);
+  expect(box().classList.contains('date')).toBe(false);
+  expect(box().hasAttribute('data-fill')).toBe(false);
+});
+
+it('tones an error message as an error', () => {
+  render(<TextField error='Add the rest.' label='Email' />);
+
+  // The tone only changes the stable `error` class of the message.
+  expect(screen.getByRole('alert').classList.contains('error')).toBe(true);
+});

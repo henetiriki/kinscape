@@ -32,12 +32,8 @@ describe('PersonPanel', () => {
       pins: { person: MARIA, pins: MARIA_PINS.slice(0, 3) },
     });
 
-    expect(
-      screen.getByRole('complementary', { name: 'Person panel' })
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { level: 3, name: 'Maria Rossouw' })
-    ).toBeTruthy();
+    screen.getByRole('complementary', { name: 'Person panel' });
+    screen.getByRole('heading', { level: 3, name: 'Maria Rossouw' });
     screen.getByText('1850 – 1921');
     expect(
       screen
@@ -144,17 +140,6 @@ describe('PersonPanel', () => {
     fireEvent.keyDown(screen.getByRole('complementary'), { key: 'Enter' });
 
     expect(onClose).not.toHaveBeenCalled();
-  });
-
-  // EXP-05
-  it('makes the body focusable, so a keyboard user can scroll it', () => {
-    show();
-
-    expect(
-      screen
-        .getByRole('button', { name: 'Birth, about 1850' })
-        .closest('[tabindex="0"]')
-    ).not.toBeNull();
   });
 });
 

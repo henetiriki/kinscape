@@ -63,6 +63,7 @@ export const PersonPanel = ({
   };
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Esc inside the panel closes it; the panel itself is not a tab stop
     <aside
       aria-label='Person panel'
       className={styles.panel}
@@ -80,6 +81,7 @@ export const PersonPanel = ({
           </IconButton>
         </span>
       </div>
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a keyboard user scrolls a list that has no button, such as one with only rows that carry a reason */}
       <div className={styles.body} tabIndex={0}>
         <PinList
           onEdit={onEdit}

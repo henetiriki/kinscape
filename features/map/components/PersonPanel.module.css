@@ -31,6 +31,10 @@
 
 .body {
   composes: body from '@ks/features/map/components/Panel.module.css';
+}
+
+/* One more class than the composed `body` rule, so these values win whatever the CSS order. */
+.panel .body {
   gap: var(--space-gap-2xs);
   padding: var(--space-inset-xs);
 }

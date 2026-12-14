@@ -1,4 +1,4 @@
-# Plan: C1471: Check the 24 requirement IDs that no test tags
+# Plan: C1471: Check the 25 requirement IDs that no test tags
 
 - **Spec:** #1471
 - **Requirement IDs:** None: traceability. The plan maps the IDs in the table of [Milestone of each ID](#milestone-of-each-id) to their milestones ([requirements](../../docs/requirements.md)).
@@ -8,7 +8,7 @@
 
 The plan run checked each untagged ID against `main`. It read the code, the data and the milestone Intents. Two IDs are built and tested. The other IDs are not built yet, so no Spec or Bug for a test gap is necessary. The build adds one tag comment and rewords the Chore.
 
-**What counts as a tag.** The Chore counts only a line with one ID. Under that count, 33 of the 58 IDs have a tag. Four lines in `app/__tests__/polities-route.test.ts` read `// MAP-06, BND-02`. One line in `server/boundaries/__tests__/app-data.test.ts` reads `// NFR-08, BND-06`. D2 decides whether these lines count.
+**What is a tag.** The Chore accepts only a line with one ID. Under that rule, 33 of the 58 IDs have a tag. Four lines in `app/__tests__/polities-route.test.ts` read `// MAP-06, BND-02`. One line in `server/boundaries/__tests__/app-data.test.ts` reads `// NFR-08, BND-06`. D2 decides whether to accept these lines. If it does, 35 of the 58 IDs have a tag.
 
 **The 58th ID.** `docs/requirements.md` has 58 IDs. EXP-09 is the 58th, and no test tags it. The Chore's list omits it. D1 decides whether the plan maps it.
 
@@ -54,19 +54,19 @@ The milestone of each ID comes from _Build milestones_ in `docs/requirements.md`
 
 The Chore lists 24 untagged IDs. `main` has 25: #1460 added EXP-09 on 2026-12-13, and no test tags it.
 
-- **A.** Map EXP-09 in the plan's table (M6). The build rewords the Chore's list and counts to 25. Cost: one row.
-- **B.** Leave EXP-09 out. A later Chore maps it. Cost: none now.
+- **A.** Map EXP-09 in the plan's table (M6). The build rewords the Chore's list and its number of IDs to 25. Cost: one row.
+- **B.** Do not map EXP-09. A later Chore maps it. Cost: none now.
 - **Other:** your own.
 
 **Answer: A** (@henetiriki)
 
 **D2 · Lines that tag two IDs** · Decides: Tech lead
 
-The Chore counts BND-02 and BND-06 as untagged. `main` tags them on lines with two IDs: `// MAP-06, BND-02` (four tests in `app/__tests__/polities-route.test.ts`) and `// NFR-08, BND-06` (one test in `server/boundaries/__tests__/app-data.test.ts`).
+The Chore lists BND-02 and BND-06 as untagged. `main` tags them on lines with two IDs: `// MAP-06, BND-02` (four tests in `app/__tests__/polities-route.test.ts`) and `// NFR-08, BND-06` (one test in `server/boundaries/__tests__/app-data.test.ts`).
 
-- **A.** Count a line with two IDs as a tag. Also tag `loads each shipped feature as its properties, file and geometry` in `server/boundaries/__tests__/load.test.ts` with `// BND-06`. That test reads the GeoJSON files in `data/boundaries/`. The current BND-06 tag is on a licence test, which proves NFR-08. Cost: one line.
-- **B.** Count a line with two IDs as a tag. Add nothing. Cost: none.
-- **C.** Count only a line with one ID. Split each line with two IDs into two lines. Cost: five lines, and the tag style of the repo changes.
+- **A.** Accept a line with two IDs as a tag. Also tag `loads each shipped feature as its properties, file and geometry` in `server/boundaries/__tests__/load.test.ts` with `// BND-06`. That test reads the GeoJSON files in `data/boundaries/`. The current BND-06 tag is on a licence test, which proves NFR-08. Cost: one line.
+- **B.** Accept a line with two IDs as a tag. Add nothing. Cost: none.
+- **C.** Accept only a line with one ID. Split each line with two IDs into two lines. Cost: five lines, and the tag style of the repo changes.
 - **Other:** your own.
 
 **Answer: A** (@henetiriki)
@@ -82,7 +82,8 @@ The Chore counts BND-02 and BND-06 as untagged. `main` tags them on lines with t
 
 1. Add the `// BND-06` tag (D2).
 2. Run the checks of the tests rule for a CI build.
-3. Reword the Chore: add EXP-09 to its list, and change 24 to 25 (D1).
+3. Reword the Chore: add EXP-09 to its list, and change 24 to 25 (D1), also in its title.
+4. Reword the Chore for D2: a tag is a `// <ID>` line with one or more IDs, and 35 of the 58 IDs have a tag. Remove BND-02 and BND-06 from its list.
 
 ## Risks
 

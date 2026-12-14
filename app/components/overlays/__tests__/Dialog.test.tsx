@@ -49,6 +49,11 @@ const renderDialog = (props: Partial<Parameters<typeof Dialog>[0]> = {}) =>
 
 const dialog = () => screen.getByRole('dialog', { hidden: true });
 
+/** How many children the parent of an element has, itself included. */
+const siblings = (element: HTMLElement) =>
+  // eslint-disable-next-line testing-library/no-node-access -- the boxes have no role; the test counts their children
+  element.parentElement!.children.length;
+
 // NFR-05, NFR-06
 it('is named by its title, with a subtitle, the body and a footnote', () => {
   renderDialog();
@@ -66,6 +71,9 @@ it('leaves out the subtitle and footnote it is not given', () => {
 
   expect(screen.queryByText('Sub')).toBeNull();
   expect(screen.queryByText('Foot')).toBeNull();
+  // The head and the body hold no empty line for what is not given.
+  expect(siblings(screen.getByRole('heading', { hidden: true }))).toBe(1);
+  expect(siblings(screen.getByText('Body'))).toBe(1);
 });
 
 it('puts Close first in the tab order and asks to close from it', () => {

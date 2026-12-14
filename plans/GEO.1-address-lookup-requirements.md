@@ -2,7 +2,7 @@
 
 - **Spec:** #1506
 - **Requirement IDs:** [PIN-01](../docs/requirements.md#pin-01), [PIN-10](../docs/requirements.md#pin-10), [NFR-08](../docs/requirements.md#nfr-08)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -36,7 +36,7 @@ The Spec says that the ocean group shows an Unmapped pin "while the Map date is 
 - **B.** Write "on each Map date on which [EXP-01](#exp-01) shows a Pin with its date and event type". The build rewords Behaviour item 2 of #1506. The new acceptance check of a residence Pin from 1840 to 1855 stays true.
 - **Other:** your own.
 
-Recommended: B, because an Unmapped pin then shows on the same Map dates as a Pin with a Place, as #878 says ("It follows the date slider") and #1515 checks.
+**Answer: B** (@henetiriki)
 
 ## Alternatives considered
 

@@ -146,6 +146,11 @@ const pinGroup = (
         ...pinView(viewer, row),
         span: row.span,
       })),
+    listOf: async personId =>
+      (await store.listPersonPins({ ...scope, personId })).map(row => ({
+        ...pinView(viewer, row),
+        span: row.span,
+      })),
     listOn: async day =>
       (await store.listPinsOn({ ...scope, day })).map(row =>
         pinView(viewer, row)

@@ -87,6 +87,16 @@ export const setupRoute = async (
   adapters.current = { sessions, store };
 
   return {
+    /** The opened Tree of `subject`, to add rows that the seed lacks. */
+    open: async (subject: 'a' | 'b') => {
+      const opened = await openTree({ sessions, store }, tokens[subject]);
+
+      if (!opened.ok) {
+        throw new Error('open failed');
+      }
+
+      return opened.value;
+    },
     signInAs: (subject: 'a' | 'b') =>
       jar.get.mockReturnValue({ value: tokens[subject] }),
     store,

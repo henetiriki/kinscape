@@ -3,6 +3,9 @@ import { expect, it, vi } from 'vitest';
 
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 
+/** How many lines a row draws: its name and its days. */
+const lines = (row: HTMLElement) => row.children.length;
+
 // MAP-07
 it('shows one row for each name, in order', () => {
   render(<ChainRows rows={[{ name: 'Transvaal' }, { name: 'Gauteng' }]} />);
@@ -38,6 +41,9 @@ it('shows the days of a row under its name', () => {
 
   expect(dated.textContent).toBe('Transvaal1 January 1990 – 26 April 1994');
   expect(plain.textContent).toBe('Gauteng');
+  expect(lines(dated)).toBe(2);
+  // A row with no days holds its name only, with no empty line under it.
+  expect(lines(plain)).toBe(1);
 });
 
 it('says that no boundary is known when the list is empty', () => {

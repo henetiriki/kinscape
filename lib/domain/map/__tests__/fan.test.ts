@@ -32,6 +32,12 @@ describe('fanSpots', () => {
     ]);
   });
 
+  it('gives 0, never -0, for an offset that rounds from a tiny negative', () => {
+    // The second of two Pins sits at the angle 3π/2, where cos is -1.8e-16, and the fourth of four at 2π, where sin is -2.4e-16.
+    expect(fanSpots(2)[1].x).toBe(0);
+    expect(fanSpots(4)[3].y).toBe(0);
+  });
+
   it('fills the inner ring first, and starts each ring below the Place', () => {
     const spots = fanSpots(12);
 

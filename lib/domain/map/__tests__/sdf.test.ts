@@ -48,6 +48,14 @@ describe('squaredDistances', () => {
     ]).toEqual([0, 1, 4, 4, 1, 0]);
   });
 
+  it('measures a column of three pixels with a target in the middle row of a 4 x 3 image', () => {
+    const targets = [...'011110011010'].map(bit => bit === '1');
+
+    expect([...squaredDistances(targets, 4, 3)]).toEqual([
+      1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 1,
+    ]);
+  });
+
   it('gives a very large value when there is no target', () => {
     expect(squaredDistances([false, false], 2, 1)[0]).toBeGreaterThan(1e10);
   });

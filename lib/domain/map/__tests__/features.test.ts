@@ -106,6 +106,35 @@ describe('polityCollection', () => {
     });
   });
 
+  it('labels the first of two polygons of the same area', () => {
+    const { features } = polityCollection(
+      data({
+        boundaries: [
+          version('a', 0, null, [polygon(0, 0, 4), polygon(10, 10, 4)]),
+        ],
+        names: [named('Alpha', 'a', 0, null)],
+      })
+    );
+    const label = features.find(f => f.properties.kind === 'label');
+
+    expect(label?.geometry).toEqual({ coordinates: [2, 2], type: 'Point' });
+  });
+
+  it('types the collection and each label as GeoJSON', () => {
+    const collection = polityCollection(
+      data({
+        boundaries: [version('a', 0, null)],
+        names: [named('Alpha', 'a', 0, null)],
+      })
+    );
+
+    expect(collection.type).toBe('FeatureCollection');
+    expect(collection.features.map(({ type }) => type)).toEqual([
+      'Feature',
+      'Feature',
+    ]);
+  });
+
   it('labels each name row from a Boundary version of its own dates', () => {
     const { features } = polityCollection(
       data({

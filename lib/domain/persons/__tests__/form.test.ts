@@ -93,6 +93,17 @@ describe('checkPerson', () => {
 });
 
 // PPL-01
+describe('checkPerson on input of the wrong type', () => {
+  it.each([
+    ['variants that are not a list', { ...valid, variants: 'x' }],
+    ['a birth that is not text', { ...valid, birth: 5 }],
+    ['a death that is not text', { ...valid, death: 5 }],
+  ])('gives invalid for %s', (_what, input) => {
+    expect(checkPerson(input)).toEqual({ error: 'invalid', ok: false });
+  });
+});
+
+// PPL-01
 describe('personFieldMessages', () => {
   it('words each kind of field error', () => {
     expect(

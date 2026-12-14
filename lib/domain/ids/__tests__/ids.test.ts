@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   parseAccountId,
@@ -56,6 +56,22 @@ describe('uuidV7', () => {
       Date.UTC(2026, 10, 14)
     );
     expect(parsePersonId(id)).toBe(id);
+  });
+
+  it('keeps the random bits of the byte that holds the version', () => {
+    const random = vi
+      .spyOn(crypto, 'getRandomValues')
+      .mockImplementation(array => {
+        (array as Uint8Array).fill(0xff);
+
+        return array;
+      });
+
+    try {
+      expect(uuidV7(0)).toBe('00000000-0000-7fff-bfff-ffffffffffff');
+    } finally {
+      random.mockRestore();
+    }
   });
 
   it('gives a new id at each call', () => {

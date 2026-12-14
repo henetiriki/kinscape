@@ -565,3 +565,87 @@ describe('any other failure', () => {
     expect(screen.queryByText(/Couldn't save the link/)).toBeNull();
   });
 });
+
+// PPL-02
+describe('the details of the alert and the dialog', () => {
+  const refused = (error: string) => ({
+    create: async () => ({ error, ok: false }),
+  });
+
+  it('hides the toast when "Try again" starts a save that succeeds', async () => {
+    const create = vi
+      .fn()
+      .mockResolvedValueOnce({ error: 'invalid', ok: false })
+      .mockResolvedValueOnce(saved());
+    const { onClose } = open({ create });
+
+    save();
+    await screen.findByText(
+      "Couldn't save the link. Your picks are still here."
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(/Couldn't save the link/)).toBeNull();
+  });
+
+  it('hides the toast when "Save" starts a save that succeeds', async () => {
+    const create = vi
+      .fn()
+      .mockResolvedValueOnce({ error: 'invalid', ok: false })
+      .mockResolvedValueOnce(saved());
+    const { onClose } = open({ create });
+
+    save();
+    await screen.findByText(
+      "Couldn't save the link. Your picks are still here."
+    );
+    save();
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(/Couldn't save the link/)).toBeNull();
+  });
+
+  it('gives "Reload" only to a conflict', async () => {
+    open(refused('conflict'));
+    save();
+
+    await screen.findByRole('button', { name: 'Reload' });
+    expect(screen.queryByRole('link', { name: 'Go to People' })).toBeNull();
+  });
+
+  it('gives "Go to People" only to a link that is gone', async () => {
+    open(refused('not-found'));
+    save();
+
+    await screen.findByRole('link', { name: 'Go to People' });
+    expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
+  });
+
+  it('gives no action to a refusal that needs none', async () => {
+    open(refused('cycle'));
+    save();
+
+    await screen.findByRole('alert');
+    expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Go to People' })).toBeNull();
+  });
+
+  it('says "Change the type." for the edit of a child', () => {
+    open(
+      { existing: { ...parent, parentId: parsePersonId(SELF)! } },
+      'children'
+    );
+
+    expect(screen.getByText('Change the type.')).toBeVisible();
+  });
+
+  it('stops the browser from sending the form', () => {
+    open();
+
+    // eslint-disable-next-line testing-library/no-node-access -- the test sends the form element itself
+    const form = screen.getByRole('button', { name: 'Save' }).closest('form')!;
+
+    expect(fireEvent.submit(form)).toBe(false);
+  });
+});

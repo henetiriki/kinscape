@@ -5,7 +5,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 
 import type { SaveNamesResult } from '@ks/features/people/components/types.ts';
 import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
@@ -309,4 +309,138 @@ it('treats a restored row as no change', () => {
   fireEvent.click(button('Cancel'));
 
   expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+const FAILED_TITLE = "Couldn't save the names";
+const CONFLICT_TITLE = 'These names changed while you were editing';
+// The leave question is the second dialog. A closed dialog has no name, so a name cannot find it.
+const leaveIsOpen = () =>
+  screen.getAllByRole('dialog', { hidden: true })[1]!.hasAttribute('open');
+
+it('shows no alert when the dialog opens', () => {
+  setup();
+
+  expect(screen.queryByText(FAILED_TITLE)).toBeNull();
+  expect(screen.queryByText(CONFLICT_TITLE)).toBeNull();
+});
+
+it('keeps the other errors of a row and of the other rows when the user changes one field', () => {
+  setup([{ from: '1850', name: '', to: '1820' }, EMPTY]);
+
+  fireEvent.click(button('Save'));
+  expect(screen.getAllByText('Enter a name.')).toHaveLength(2);
+  screen.getByText('Enter a To date after the From date.');
+  type(nameFields()[0], 'A');
+
+  expect(screen.getAllByText('Enter a name.')).toHaveLength(1);
+  screen.getByText('Enter a To date after the From date.');
+});
+
+it('stops the browser from sending the form', () => {
+  const sent: boolean[] = [];
+  const onSubmit = (event: Event) => sent.push(event.defaultPrevented);
+
+  setup();
+  document.addEventListener('submit', onSubmit);
+  onTestFinished(() => document.removeEventListener('submit', onSubmit));
+  fireEvent.click(button('Save'));
+
+  expect(sent).toEqual([true]);
+});
+
+it('takes the saved names as the start after Reload, so Cancel closes at once', async () => {
+  const { onClose } = setup(NAMED, {
+    reload: vi.fn().mockResolvedValue({
+      names: [{ name: 'Nelson Mandela Bay' }],
+      version: 6,
+    }),
+    save: vi.fn().mockResolvedValue({ error: 'conflict', ok: false }),
+  });
+
+  fireEvent.click(button('Save'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Reload' }));
+  await waitFor(() => expect(nameFields()).toHaveLength(1));
+  expect(screen.queryByText(FAILED_TITLE)).toBeNull();
+  fireEvent.click(button('Cancel'));
+
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(leaveIsOpen()).toBe(false);
+});
+
+it('gives each row its own key when the user adds rows', () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+  onTestFinished(() => error.mockRestore());
+  setup([EMPTY]);
+  fireEvent.click(button('Add a name'));
+  fireEvent.click(button('Add a name'));
+
+  expect(nameFields()).toHaveLength(3);
+  expect(error).not.toHaveBeenCalled();
+});
+
+it('gives each row its own key when the user adds rows after Reload', async () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+  onTestFinished(() => error.mockRestore());
+  setup([EMPTY], {
+    reload: vi
+      .fn()
+      .mockResolvedValue({ names: [{ name: 'A' }, { name: 'B' }], version: 6 }),
+    save: vi.fn().mockResolvedValue({ error: 'conflict', ok: false }),
+  });
+  type(nameFields()[0], 'A');
+  fireEvent.click(button('Save'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Reload' }));
+  await waitFor(() => expect(nameFields()).toHaveLength(2));
+  for (let count = 0; count < 3; count += 1) {
+    fireEvent.click(button('Add a name'));
+  }
+
+  expect(nameFields()).toHaveLength(5);
+  expect(error).not.toHaveBeenCalled();
+});
+
+it('clears the conflict and the failed save alerts when the user saves again', async () => {
+  const save = vi
+    .fn()
+    .mockResolvedValueOnce({ error: 'conflict', ok: false })
+    .mockResolvedValueOnce({ error: 'invalid', ok: false })
+    .mockResolvedValueOnce({ ok: true, value: {} });
+  const { onClose } = setup(NAMED, { save });
+
+  fireEvent.click(button('Save'));
+  await screen.findByText(CONFLICT_TITLE);
+  fireEvent.click(button('Save'));
+  await screen.findByText(FAILED_TITLE);
+  expect(screen.queryByText(CONFLICT_TITLE)).toBeNull();
+  fireEvent.click(button('Save'));
+
+  await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  expect(screen.queryByText(FAILED_TITLE)).toBeNull();
+});
+
+it('opens the leave question on Esc when a row changed', () => {
+  setup();
+
+  type(nameFields()[0], 'Algoa Bay');
+  expect(leaveIsOpen()).toBe(false);
+  fireEvent(dialog('Place names'), new Event('cancel', { cancelable: true }));
+
+  expect(leaveIsOpen()).toBe(true);
+});
+
+it('closes the leave question on "Keep editing" and on "Leave without saving"', () => {
+  const { onClose } = setup();
+
+  type(nameFields()[0], 'Algoa Bay');
+  fireEvent.click(button('Cancel'));
+  expect(leaveIsOpen()).toBe(true);
+  fireEvent.click(button('Keep editing'));
+  expect(leaveIsOpen()).toBe(false);
+
+  fireEvent.click(button('Cancel'));
+  fireEvent.click(button('Leave without saving'));
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(leaveIsOpen()).toBe(false);
 });

@@ -435,6 +435,17 @@ describe('pinsLayer', () => {
       expect(ringShows('pin-1', '1850-06-01')).toBe(false);
     });
 
+    it('matches the empty id when none is open, which no Pin has', () => {
+      const filters = layer.filters(toDay('1850-06-01'));
+
+      expect(filters['pins-selected']).toEqual([
+        'all',
+        expect.anything(),
+        ['==', ['get', 'id'], ''],
+      ]);
+      expect(filters['pins-halo']).toEqual(filters['pins-selected']);
+    });
+
     it('goes when the Map date hides the Pin', () => {
       expect(ringShows('pin-1', '1860-06-01', 'pin-1')).toBe(false);
     });

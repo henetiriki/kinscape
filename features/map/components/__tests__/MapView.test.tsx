@@ -1,5 +1,5 @@
 import { fireEvent, render, within } from '@testing-library/react';
-import { createRef } from 'react';
+import { createRef, useLayoutEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { buildStyle } from '@ks/features/map/style';
@@ -341,6 +341,142 @@ describe('MapView', () => {
         expect.anything()
       );
     });
+
+    // EXP-04
+    it('adds no listener for the end of the move when it has no callback', () => {
+      const handle = createRef<MapHandle>();
+
+      render(
+        <MapView
+          handle={handle}
+          layers={layers}
+          mapDay={FIVE}
+          padding={padding}
+          visible={on}
+        />
+      );
+      handle.current!.centreOn([18.4, -33.9]);
+
+      expect(
+        maplibre.map.once.mock.calls.filter(([event]) => event === 'moveend')
+      ).toEqual([]);
+    });
+
+    // EXP-04
+    it('reads the reduced-motion preference of the browser', () => {
+      window.matchMedia = ((query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+      })) as unknown as typeof window.matchMedia;
+
+      const handle = createRef<MapHandle>();
+
+      render(
+        <MapView
+          handle={handle}
+          layers={layers}
+          mapDay={FIVE}
+          padding={padding}
+          visible={on}
+        />
+      );
+      handle.current!.centreOn([18.4, -33.9]);
+
+      expect(maplibre.map.easeTo).toHaveBeenCalledWith({
+        center: [18.4, -33.9],
+        duration: 0,
+        zoom: 10,
+      });
+    });
+  });
+
+  // MAP-01
+  it('does nothing when the handle is used before the map exists', () => {
+    const handle = createRef<MapHandle>();
+    const Early = () => {
+      // The handle is set in the layout phase, and the map is created after it.
+      useLayoutEffect(() => {
+        handle.current!.zoomIn();
+        handle.current!.zoomOut();
+        handle.current!.fit();
+        handle.current!.centreOn([18.4, -33.9]);
+      }, []);
+
+      return null;
+    };
+
+    render(
+      <>
+        <MapView
+          handle={handle}
+          layers={layers}
+          mapDay={FIVE}
+          padding={padding}
+          visible={on}
+        />
+        <Early />
+      </>
+    );
+
+    expect(maplibre.map.zoomIn).not.toHaveBeenCalled();
+    expect(maplibre.map.zoomOut).not.toHaveBeenCalled();
+    expect(maplibre.map.fitBounds).not.toHaveBeenCalled();
+    expect(maplibre.map.easeTo).not.toHaveBeenCalled();
+  });
+
+  // MAP-01
+  it('counts a zoom within the tolerance of a limit as at the limit', () => {
+    const onZoomLimits = vi.fn();
+
+    render(
+      <MapView
+        layers={layers}
+        mapDay={FIVE}
+        onZoomLimits={onZoomLimits}
+        padding={padding}
+        visible={on}
+      />
+    );
+
+    const [, report] = maplibre.map.on.mock.calls[0];
+
+    maplibre.map.getZoom.mockReturnValueOnce(10 - 0.001);
+    report();
+    expect(onZoomLimits).toHaveBeenLastCalledWith({
+      atMax: true,
+      atMin: false,
+    });
+    maplibre.map.getZoom.mockReturnValueOnce(3 + 0.001);
+    report();
+    expect(onZoomLimits).toHaveBeenLastCalledWith({
+      atMax: false,
+      atMin: true,
+    });
+  });
+
+  // MAP-01
+  it('reports the zoom limits once the map has loaded', () => {
+    const onZoomLimits = vi.fn();
+
+    render(
+      <MapView
+        layers={layers}
+        mapDay={FIVE}
+        onZoomLimits={onZoomLimits}
+        padding={padding}
+        visible={on}
+      />
+    );
+
+    expect(onZoomLimits).not.toHaveBeenCalled();
+
+    for (const [event, onLoad] of maplibre.map.once.mock.calls) {
+      if (event === 'load') onLoad();
+    }
+
+    expect(onZoomLimits).toHaveBeenCalledExactlyOnceWith({
+      atMax: false,
+      atMin: false,
+    });
   });
 
   // MAP-01
@@ -601,6 +737,55 @@ describe('MapView', () => {
 
         rerender(at(NINE));
         expect(maplibre.markers[0].remove).toHaveBeenCalledOnce();
+      });
+
+      // PIN-06
+      it('makes a new marker when a key comes back after its marker was removed', () => {
+        const { rerender } = view({ layers: [marking] });
+
+        rerender(
+          <MapView
+            layers={[marking]}
+            mapDay={NINE}
+            padding={padding}
+            visible={on}
+          />
+        );
+        rerender(
+          <MapView
+            layers={[marking]}
+            mapDay={FIVE}
+            padding={padding}
+            visible={on}
+          />
+        );
+
+        expect(maplibre.Marker).toHaveBeenCalledTimes(2);
+        expect(maplibre.markers).toHaveLength(2);
+      });
+
+      // PIN-06
+      it('places no marker for a layer that has no markers', () => {
+        view({ layers: [picking] });
+
+        expect(maplibre.markers).toHaveLength(0);
+      });
+
+      // PIN-02
+      it('lets a marker ask to open a Pin when the page gives no handler', () => {
+        let open: (id: string) => void = () => {};
+        const asking: Layer = {
+          ...picking,
+          markers: (_day, _open, onOpen) => {
+            open = onOpen;
+
+            return [];
+          },
+        };
+
+        view({ layers: [asking] });
+
+        expect(() => open('p2')).not.toThrow();
       });
 
       it('places no marker of a layer that is switched off', () => {
@@ -1098,6 +1283,29 @@ describe('MapView', () => {
       expect(maplibre.map.addImage).not.toHaveBeenCalled();
     });
 
+    it('resolves the images of the layers of the latest render', async () => {
+      const { rerender } = render(
+        <MapView
+          layers={[testLayer]}
+          mapDay={FIVE}
+          padding={padding}
+          visible={on}
+        />
+      );
+
+      rerender(
+        <MapView
+          layers={[iconLayer]}
+          mapDay={FIVE}
+          padding={padding}
+          visible={on}
+        />
+      );
+      await missing()('pin-birth');
+
+      expect(maplibre.map.addImage).toHaveBeenCalledOnce();
+    });
+
     it('stops resolving images on unmount', () => {
       const { unmount } = render(
         <MapView
@@ -1186,6 +1394,32 @@ describe('MapView', () => {
           visible={on}
         />
       );
+      expect(maplibre.source.setData).not.toHaveBeenCalled();
+    });
+
+    it('sends no data to a source that is not GeoJSON', () => {
+      const raster = (data: object): Layer => ({
+        ...testLayer,
+        sources: { 'test-layer': { data, type: 'raster' } as never },
+      });
+      const { rerender } = render(
+        <MapView
+          layers={[raster(FIRST)]}
+          mapDay={FIVE}
+          padding={padding}
+          visible={on}
+        />
+      );
+
+      rerender(
+        <MapView
+          layers={[raster(SECOND)]}
+          mapDay={FIVE}
+          padding={padding}
+          visible={on}
+        />
+      );
+
       expect(maplibre.source.setData).not.toHaveBeenCalled();
     });
 
@@ -1310,6 +1544,40 @@ describe('MapView', () => {
 
       expect(onData).not.toHaveBeenCalled();
       expect(maplibre.map.off).toHaveBeenCalledWith('error', expect.anything());
+    });
+
+    // MAP-07
+    it('ignores an error of the source after it gave its data', async () => {
+      maplibre.source.getData.mockResolvedValue(DATA);
+
+      const { onData, onError } = show();
+
+      await vi.waitFor(() => expect(onData).toHaveBeenCalledOnce());
+      fireError('polities');
+
+      expect(onError).not.toHaveBeenCalled();
+    });
+
+    // MAP-07
+    it('reads the source again when the lookup source changes', async () => {
+      maplibre.source.getData.mockResolvedValue(DATA);
+
+      const onData = vi.fn();
+      const { rerender } = show(onData);
+
+      await vi.waitFor(() => expect(onData).toHaveBeenCalledOnce());
+      rerender(
+        <MapView
+          layers={layers}
+          lookupSource={{ id: 'other', onData, onError: vi.fn() }}
+          mapDay={FIVE}
+          padding={padding}
+          visible={on}
+        />
+      );
+
+      await vi.waitFor(() => expect(onData).toHaveBeenCalledTimes(2));
+      expect(maplibre.map.getSource).toHaveBeenLastCalledWith('other');
     });
 
     it('reads nothing and listens for no error without a lookup source', () => {

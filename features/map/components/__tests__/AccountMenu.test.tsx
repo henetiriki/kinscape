@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const router = vi.hoisted(() => ({ prefetch: vi.fn(), push: vi.fn() }));
@@ -162,5 +162,41 @@ describe('AccountMenu on a phone', () => {
       screen.getByRole('menuitem', { name: 'Sources and attributions' })
     );
     expect(onOpenSources).toHaveBeenCalledOnce();
+  });
+});
+
+// NFR-03
+describe('AccountMenu icons and form', () => {
+  it('draws one named icon for each item', () => {
+    setup();
+    open();
+
+    expect(
+      screen
+        .getAllByRole('menuitem')
+        .map(item =>
+          within(item)
+            .getByRole('img', { hidden: true })
+            .getAttribute('data-icon')
+        )
+    ).toStrictEqual(['people', 'document', 'signOut']);
+  });
+
+  // NFR-05
+  it('gives the menu the phone form on a phone and no form on desktop', () => {
+    const { unmount } = render(
+      <AccountMenu
+        email='a@example.test'
+        initial='A'
+        onOpenSources={vi.fn()}
+        onSignOut={vi.fn(() => Promise.resolve())}
+        phone
+      />
+    );
+
+    expect(screen.getByTestId('menu-anchor').dataset.form).toBe('phone');
+    unmount();
+    setup();
+    expect(screen.getByTestId('menu-anchor').dataset.form).toBeUndefined();
   });
 });

@@ -178,6 +178,12 @@ describe('placesGroup', () => {
     expect(group.more).toBe('3 more: type more letters');
   });
 
+  it('gives no "more" line for exactly 5 matches', () => {
+    const places = Array.from({ length: 5 }, (_, index) => found(index));
+
+    expect(placesGroup(places, () => undefined).more).toBeUndefined();
+  });
+
   it('asks for no Polity of a row that does not show', () => {
     let calls = 0;
 

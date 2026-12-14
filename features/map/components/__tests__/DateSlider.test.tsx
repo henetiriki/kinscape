@@ -122,3 +122,60 @@ it('leaves a plain arrow and other keys to the range', () => {
   fireEvent.keyDown(slider, { key: 'a', shiftKey: true });
   expect(onChange).not.toHaveBeenCalled();
 });
+
+// MAP-08
+it('keeps the browser from moving the thumb itself on Shift and an arrow', () => {
+  setup();
+  const slider = screen.getByRole('slider');
+
+  expect(fireEvent.keyDown(slider, { key: 'ArrowRight', shiftKey: true })).toBe(
+    false
+  );
+  expect(fireEvent.keyDown(slider, { key: 'ArrowRight' })).toBe(true);
+});
+
+// MAP-08
+it('puts a mark before the first year at the start of the track', () => {
+  setup({ ticks: [900] });
+
+  expect(f(screen.getByTestId('slider-tick'))).toBe(0);
+});
+
+// MAP-08
+it('keeps a year label that sits exactly at the gap from Today', () => {
+  // 2450 is 42 of the 840 years between 1652 and 2492: exactly the label gap.
+  render(
+    <DateSlider
+      day={toDay('2400-01-01')}
+      lastDay={toDay('2492-01-01')}
+      onChange={vi.fn()}
+      precision='year'
+    />
+  );
+
+  screen.getByText('2450');
+  expect(screen.queryByText('2500')).toBeNull();
+});
+
+// MAP-08
+it('keeps the hatched span of the same years when another span goes', () => {
+  const props = {
+    day: toDay('1902-01-01'),
+    lastDay: today,
+    onChange: vi.fn(),
+    precision: 'year' as const,
+  };
+  const { rerender } = render(
+    <DateSlider
+      {...props}
+      contested={[
+        { from: 1700, to: 1710 },
+        { from: 1800, to: 1810 },
+      ]}
+    />
+  );
+  const [, second] = screen.getAllByTestId('contested-span');
+
+  rerender(<DateSlider {...props} contested={[{ from: 1800, to: 1810 }]} />);
+  expect(screen.getByTestId('contested-span')).toBe(second);
+});

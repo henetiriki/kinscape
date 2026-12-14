@@ -1,5 +1,7 @@
+import type { ComponentProps } from 'react';
+
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import type { ResultGroup } from '@ks/app/components/overlays/types';
 
@@ -49,6 +51,28 @@ it('draws the pill as the named icon, the bare field and the account slot', () =
       .getByRole('searchbox', { name: 'Search people and places' })
       .hasAttribute('aria-keyshortcuts')
   ).toBe(false);
+});
+
+// NFR-05
+it('gives the form the look of its form', () => {
+  const { unmount } = render(<SearchBar form='bar' />);
+
+  expect(screen.getByRole('search').className).toBe('bar');
+  unmount();
+  render(<SearchBar form='pill' />);
+  expect(screen.getByRole('search').className).toBe('pill');
+});
+
+// EXP-04
+it('draws no list when it is asked to start open but has no results', () => {
+  // The props type forbids this state, so the cast builds it on purpose.
+  const props = { defaultOpen: true, form: 'bar' } as ComponentProps<
+    typeof SearchBar
+  >;
+
+  render(<SearchBar {...props} />);
+
+  expect(screen.queryByTestId('results')).toBeNull();
 });
 
 it('does not submit the page', () => {
@@ -322,6 +346,20 @@ describe('with results', () => {
         .getByTestId('results')
         .style.getPropertyValue('--results-max-height')
     ).toBe('');
+  });
+
+  it('keeps the first Esc from reaching the page, and lets the next one through', () => {
+    const { input } = withResults();
+    const onPage = vi.fn();
+
+    document.addEventListener('keydown', onPage);
+    onTestFinished(() => document.removeEventListener('keydown', onPage));
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(onPage).toHaveBeenCalledTimes(1);
+    expect(onPage.mock.calls[0][0].key).toBe('ArrowDown');
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(onPage).toHaveBeenCalledTimes(2);
   });
 
   it('leaves Down alone in a search with no results', () => {

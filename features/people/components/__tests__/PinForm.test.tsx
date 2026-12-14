@@ -1,11 +1,12 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
   waitFor,
   within,
 } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 
 import type { FixedPlace } from '@ks/features/people/components/types.ts';
 
@@ -1611,4 +1612,230 @@ it('Edit: a move of Coordinates empties the field, and the Place point brings th
 
   fireEvent.change(coordinatesField(), { target: { value: '-29.12, 26.21' } });
   expect(placeField().value).toBe('Example Farm');
+});
+
+// PIN-01, PIN-02, EXP-04. The new tests below pin the copy, the attributes and the state changes.
+it('lists the label of each Event type and of each Place precision', async () => {
+  setup();
+  await ready();
+
+  const labels = (name: string) =>
+    within(screen.getByLabelText(name))
+      .getAllByRole('option')
+      .map(option => option.textContent);
+
+  expect(labels('Event type')).toEqual([
+    'Choose an event type',
+    'Birth',
+    'Baptism or christening',
+    'Residence',
+    'Marriage',
+    'Divorce',
+    'Death',
+    'Burial',
+    'Land ownership',
+    'Occupation',
+    'Other',
+  ]);
+  expect(labels('Precision')).toEqual([
+    'Street address',
+    'Building',
+    'Erf',
+    'Farm',
+    'Suburb',
+    'Town or city',
+    'District',
+    'Province',
+    'Approximate',
+  ]);
+});
+
+it('shows the helper of the date and of the coordinates, and turns off the spell check of the coordinates', async () => {
+  setup();
+  await ready();
+
+  screen.getByText('For example 1850, ABT 1850 or BET 1850 AND 1855.');
+  screen.getByText('In decimal degrees, such as -33.93, 18.42.');
+  expect(coordinatesField().getAttribute('spellcheck')).toBe('false');
+});
+
+it('turns off the spell check of the name of a fixed Place with no name', async () => {
+  setup({ place: FIXED });
+  await ready();
+  await placeReady();
+
+  expect(placeField().getAttribute('spellcheck')).toBe('false');
+});
+
+it('marks the form busy only while it loads or saves', async () => {
+  setup();
+  await ready();
+
+  expect(
+    screen.getByRole('form', { name: 'Add a pin' }).hasAttribute('aria-busy')
+  ).toBe(false);
+});
+
+it('stops the browser from sending the form', async () => {
+  const sent: boolean[] = [];
+  const onSubmit = (event: Event) => sent.push(event.defaultPrevented);
+
+  setup();
+  await ready();
+  document.addEventListener('submit', onSubmit);
+  onTestFinished(() => document.removeEventListener('submit', onSubmit));
+  save();
+
+  expect(sent).toEqual([true]);
+});
+
+it('calls the latest onCancel on Esc', async () => {
+  answer([PERSON]);
+
+  const first = vi.fn();
+  const second = vi.fn();
+  const form = (onCancel: () => void) => (
+    <QueryProvider>
+      <PinForm
+        map={MAP}
+        onCancel={onCancel}
+        onSave={vi.fn()}
+        onSaved={vi.fn()}
+      />
+    </QueryProvider>
+  );
+  const { rerender } = render(form(first));
+
+  await ready();
+  rerender(form(second));
+  fireEvent.keyDown(document.body, { key: 'Escape' });
+
+  expect(second).toHaveBeenCalledTimes(1);
+  expect(first).not.toHaveBeenCalled();
+});
+
+it('keeps the loading look while the fields are pending after the Persons arrive, then shows their point', async () => {
+  answer([PERSON]);
+
+  const form = (over: Partial<EditQuery>) => (
+    <QueryProvider>
+      <PinForm
+        edit={{ id: PIN_ID, placeId: PLACE_ID, query: query(over) }}
+        map={MAP}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+        onSaved={vi.fn()}
+      />
+    </QueryProvider>
+  );
+  const { rerender } = render(form({ data: undefined, isPending: true }));
+
+  // The Persons and the Places load while the fields are still pending.
+  await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
+  await act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 20));
+  });
+  expect(screen.getAllByTestId('loading-bar')).toHaveLength(11);
+  rerender(form({}));
+  await ready();
+
+  expect(coordinates()).toBe('-29.120000, 26.210000');
+});
+
+it('keeps the loading look while a failed query of the fields asks again after the Persons arrive', async () => {
+  setupEdit({ data: undefined, isError: true, isFetching: true });
+
+  // The Persons and the Places load while the fields ask again.
+  await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
+  await act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 20));
+  });
+
+  expect(screen.getAllByTestId('loading-bar')).toHaveLength(11);
+});
+
+it('counts a point with only the latitude changed as moved', async () => {
+  setupEdit();
+  await ready();
+
+  fireEvent.change(coordinatesField(), { target: { value: '-30, 26.21' } });
+
+  expect(precisionField().disabled).toBe(false);
+});
+
+it('hides the failed alert when a retry saves', async () => {
+  const onSave = vi
+    .fn<(input: unknown) => Promise<{ ok: boolean }>>()
+    .mockResolvedValueOnce({ ok: false })
+    .mockResolvedValueOnce({ ok: true });
+  const { onSaved } = setup({ onSave });
+
+  await fill();
+  save();
+  await screen.findByText("Couldn't save the pin");
+  save();
+
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  expect(screen.queryByText("Couldn't save the pin")).toBeNull();
+});
+
+// EXP-04. Another Place can lie at the point of the Pin: a pick of it moves the Pin to that Place.
+it('Edit: a pick of another Place at the same point moves the Pin to it', async () => {
+  const annexId = '01900000-0000-7000-a000-0000000000c4';
+  const annex = named(annexId, 'Example Annex', [-29.12, 26.21]);
+  const { onSave, onSaved } = setupEdit({}, [PERSON], [EXAMPLE_FARM, annex]);
+
+  await ready();
+  await placeReady();
+  fireEvent.change(placeField(), { target: { value: 'Example An' } });
+  pickRow('Example Annex');
+  save();
+
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  expect(placeSaved(onSave)).toEqual({ id: annexId, kind: 'existing' });
+});
+
+it('asks for no pick when the text is only spaces', async () => {
+  setup({}, [PERSON], [RIETFONTEIN]);
+  await typePlace('Riet');
+  fireEvent.change(placeField(), { target: { value: '  ' } });
+  expect(screen.queryByText('Pick a place from the list')).toBeNull();
+});
+
+it('Edit: shows no helper after the user empties the field of a named Place', async () => {
+  setupEdit({}, [PERSON], [EXAMPLE_FARM]);
+  await ready();
+  await waitFor(() => expect(placeField().value).toBe('Example Farm'));
+
+  fireEvent.change(placeField(), { target: { value: '' } });
+
+  expect(screen.queryByText('Pick a place from the list')).toBeNull();
+  expect(screen.queryByText('Town or city · Orange Free State')).toBeNull();
+});
+
+it('keeps a pick when the point of the map click goes away', async () => {
+  answer([PERSON], [RIETFONTEIN]);
+
+  const props = {
+    map: MAP,
+    onCancel: vi.fn(),
+    onSave: vi.fn(),
+    onSaved: vi.fn(),
+  };
+  const { rerender } = render(
+    <QueryProvider>
+      <PinForm {...props} point={POINT} />
+    </QueryProvider>
+  );
+
+  await typePlace('Riet');
+  pickRow('Rietfontein');
+  rerender(
+    <QueryProvider>
+      <PinForm {...props} />
+    </QueryProvider>
+  );
+
+  expect(coordinatesField().value).toBe('-30.550000, 24.350000');
+  expect(coordinatesField().disabled).toBe(true);
 });

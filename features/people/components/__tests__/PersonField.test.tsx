@@ -455,3 +455,101 @@ it('draws the list part with a given row active, and the notice with no row', ()
   );
   screen.getByText('No one matches “Zzz”');
 });
+
+// PIN-01
+it('marks only the active row with the focus look, and keeps each row out of the tab order', () => {
+  render(
+    <PersonFieldList
+      activeId='list-2'
+      id='list'
+      onPick={vi.fn()}
+      query='Exa'
+      rows={[
+        { person: PEOPLE[0], variant: undefined },
+        { person: PEOPLE[1], variant: undefined },
+      ]}
+    />
+  );
+
+  const buttons = rows().map(row => within(row).getByRole('button'));
+
+  expect(buttons[0].getAttribute('data-state')).toBeNull();
+  expect(buttons[1].getAttribute('data-state')).toBe('focus');
+  expect(buttons.map(button => button.getAttribute('tabindex'))).toEqual([
+    '-1',
+    '-1',
+  ]);
+});
+
+// PIN-01
+it('marks an empty list and a fixed list, and keeps the list out of the tab order', () => {
+  const onPick = vi.fn();
+  const { rerender } = render(
+    <PersonFieldList
+      id='list'
+      onPick={onPick}
+      place={{ left: 1, top: 2 }}
+      query='Exa'
+      rows={[{ person: PEOPLE[0], variant: undefined }]}
+    />
+  );
+  const list = () => screen.getByRole('listbox');
+
+  expect(list().getAttribute('data-empty')).toBeNull();
+  expect(list().getAttribute('data-fixed')).toBe('true');
+  expect(list().getAttribute('tabindex')).toBe('-1');
+
+  rerender(<PersonFieldList id='list' onPick={onPick} query='Zzz' rows={[]} />);
+
+  expect(list().getAttribute('data-empty')).toBe('true');
+  expect(list().getAttribute('data-fixed')).toBeNull();
+});
+
+// PIN-01
+it('closes the list after a click on a row', () => {
+  const { field } = setup();
+
+  type(field, 'Exa');
+  fireEvent.click(within(rows()[0]).getByRole('button'));
+
+  expect(screen.queryByRole('listbox')).toBeNull();
+});
+
+// PIN-01
+it('clears the pick once: a second key after the pick does not call onChange again', () => {
+  const { field, onChange } = setup();
+
+  type(field, 'Exa');
+  fireEvent.keyDown(field, { key: 'ArrowDown' });
+  fireEvent.keyDown(field, { key: 'Enter' });
+  onChange.mockClear();
+  type(field, 'Anna Exampl');
+  type(field, 'Anna Examp');
+
+  expect(onChange).toHaveBeenCalledExactlyOnceWith(undefined);
+});
+
+// PIN-01
+it('listens to the page only while the list is open', () => {
+  const onWindow = vi.spyOn(window, 'addEventListener');
+  const onDocument = vi.spyOn(document, 'addEventListener');
+  const { field } = setup();
+  const names = (spy: typeof onWindow) => spy.mock.calls.map(([name]) => name);
+
+  expect(names(onWindow)).not.toContain('resize');
+  expect(names(onWindow)).not.toContain('scroll');
+  expect(names(onDocument)).not.toContain('mousedown');
+  expect(HTMLElement.prototype.getBoundingClientRect).not.toHaveBeenCalled();
+
+  type(field, 'Exa');
+
+  expect(names(onWindow)).toEqual(expect.arrayContaining(['resize', 'scroll']));
+  expect(names(onDocument)).toContain('mousedown');
+});
+
+// PIN-01
+it('turns spell checking off in the field', () => {
+  const { field } = setup();
+
+  expect(field.getAttribute('spellcheck')).toBe('false');
+});

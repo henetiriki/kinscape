@@ -148,3 +148,41 @@ it('watches the overlay box and the layout, and stops on unmount', () => {
   unmount();
   expect(disconnect).toHaveBeenCalledOnce();
 });
+
+// NFR-05
+it('watches the new box when the overlay changes', () => {
+  const first = setup({ bottom: 600, left: 368, right: 976, top: 88 });
+  const second = setup({ bottom: 500, left: 100, right: 900, top: 50 });
+  const { rerender, result } = renderHook(({ ref }) => useFreeArea(ref), {
+    initialProps: { ref: first.ref },
+  });
+
+  expect(result.current?.left).toBe(368);
+  rerender({ ref: second.ref });
+  expect(result.current?.left).toBe(100);
+  expect(observer.mock.instances[0]!.disconnect).toHaveBeenCalledOnce();
+});
+
+// NFR-05
+it('measures the left and top gaps from the layout, not from the page', () => {
+  const { overlay, parent, ref } = setup({
+    bottom: 650,
+    left: 468,
+    right: 1076,
+    top: 138,
+  });
+
+  vi.spyOn(parent, 'getBoundingClientRect').mockReturnValue(
+    boxOf({ bottom: 850, left: 100, right: 1100, top: 50 })
+  );
+  expect(overlay.parentElement).toBe(parent);
+
+  const { result } = renderHook(() => useFreeArea(ref));
+
+  expect(result.current).toEqual({
+    bottom: 200,
+    left: 368,
+    right: 24,
+    top: 88,
+  });
+});

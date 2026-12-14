@@ -203,6 +203,39 @@ it('does not check a default value in the focus state', () => {
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
+const errorIcon = () =>
+  within(screen.getByTestId('field-box')).queryByRole('img', { hidden: true });
+
+it('treats text of spaces as empty: no error at the first render or at a check', () => {
+  const field = setup({ defaultValue: '   ' });
+
+  expect(screen.queryByRole('alert')).toBeNull();
+  fireEvent.blur(field);
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(slot().textContent).toBe(HELPER);
+});
+
+it('keeps the error of the caller after a check of text of spaces', () => {
+  const field = setup({ error: 'Enter a date.' });
+
+  type(field, '   ');
+  fireEvent.blur(field);
+
+  expect(screen.getByRole('alert').textContent).toBe('Enter a date.');
+});
+
+it('draws the error icon in the box with an error, and no icon with none', () => {
+  const field = setup();
+
+  expect(errorIcon()).toBeNull();
+  type(field, '31 FEB 1850');
+  fireEvent.blur(field);
+  expect(errorIcon()?.getAttribute('data-icon')).toBe('error');
+  type(field, '28 FEB 1850');
+  fireEvent.blur(field);
+  expect(errorIcon()).toBeNull();
+});
+
 const cardState = (name: string) =>
   CARDS.find(card => card.name === 'FuzzyDateField')!.states.find(
     one => one.label === `FuzzyDateField · ${name}`

@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>KinScape — Draft, Pin row with no place</title>
+    <link rel="stylesheet" href="fonts.css" />
+
+    <style>
+      body{margin:0}
+    </style>
+    <style data-pseudo="">
+      [data-pseudo="1"]::before{min-width: 44px; content: ""; height: 44px; position: absolute; top: 22px; left: 15px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="2"]::before{min-width: 44px; content: ""; height: 44px; position: absolute; top: 22px; left: 15px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="3"]::before{min-width: 44px; content: ""; height: 44px; position: absolute; top: 22px; left: 15px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="4"]::before{min-width: 44px; content: ""; height: 44px; position: absolute; top: 22px; left: 15px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="5"]::before{min-width: 44px; content: ""; height: 44px; position: absolute; top: 22px; left: 15px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="6"]::before{min-width: 44px; content: ""; height: 44px; position: absolute; top: 22px; left: 15px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="7"]::before{min-width: 44px; content: ""; height: 44px; position: absolute; top: 22px; left: 15px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="8"]::before{min-width: 44px; content: ""; height: 44px; position: absolute; top: 22px; left: 15px; translate: -50% -50%; width: 44px;}
+    </style>
+  </head>
+  <body>
+    <div
+      data-own="frame"
+      style="width: 1440px; height: 1200px; box-sizing: border-box; padding: 2.75rem; display: flex; flex-direction: column; gap: 1.5rem; background: #f4f5f0; font-family: 'Public Sans', system-ui, sans-serif; color: #18211b">
+      <div style="display: flex; flex-direction: column; gap: 0.25rem">
+        <h1
+          class="_h1_v504w_12"
+          style='font-family: "Bricolage Grotesque", sans-serif; font-size: 39px; font-weight: 700; letter-spacing: -0.78px; line-height: 48px; margin: 0px;'>
+          Pin row with no place
+        </h1>
+        <p
+          class="_body_v504w_48"
+          style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+          Two looks of PinRow in the Person panel: the row of an inferred Place,
+          and the row of an Unmapped pin. Each look is drawn by hand from
+          tokens, close to PinRow.
+        </p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.75rem">
+        <h2
+          class="_title_v504w_39"
+          style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+          Row of an inferred Place
+        </h2>
+        <div
+          style="display: grid; grid-template-columns: repeat(4, 304px); gap: 1.5rem">
+          <div
+            class="_raised_1w41m_8 _base_1w41m_2"
+            style="background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 4px 0px, rgba(24, 33, 27, 0.12) 0px 6px 16px 0px;">
+            <div
+              style="display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem;">
+              <div style="padding: 0.25rem 0.75rem 0;">
+                <span
+                  class="_overline_v504w_76"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                  Default
+                </span>
+              </div>
+              <div style="display: grid;">
+                <button
+                  aria-describedby="inferred-default-place inferred-default-note"
+                  aria-label="Baptism, in 1851"
+                  type="button"
+                  style="background: none; border: 0px; border-radius: 8px; box-sizing: border-box; color: #18211b; cursor: pointer; display: flex; flex-direction: column; font: inherit; gap: 0.5rem; grid-area: 1 / 1; min-height: 52px; min-width: 0px; padding: 0.75rem; position: relative; text-align: start; width: auto;">
+                  <span
+                    style="align-items: center; color: #4a544c; display: flex; font-size: 1rem; gap: 0.5rem;">
+                    <svg
+                      aria-hidden="true"
+                      class="_glyph_gkn2y_1"
+                      data-event="baptism"
+                      fill="currentColor"
+                      role="img"
+                      viewBox="0 0 24 24"
+                      style="color: rgb(154, 59, 18); height: 16px; vertical-align: middle; width: 16px; flex: 0 0 auto; display: block;">
+                      <path
+                        d="M2.5 16.18V12.8Q2.5 10.49 3.77 9.15Q5.04 7.81 7.26 7.81Q8.84 7.81 9.91 8.47Q10.97 9.12 11.78 10.07Q12.59 11.02 13.31 11.99Q14.03 12.96 14.89 13.61Q15.75 14.26 16.96 14.26Q18.13 14.26 18.79 13.45Q19.44 12.64 19.44 11.2V7.82H21.5V11.2Q21.5 13.56 20.3 14.87Q19.09 16.19 16.96 16.19Q15.33 16.19 14.23 15.53Q13.12 14.88 12.31 13.91Q11.5 12.94 10.78 11.99Q10.05 11.04 9.24 10.39Q8.43 9.74 7.26 9.74Q6 9.74 5.28 10.55Q4.56 11.36 4.56 12.8V16.18Z"></path>
+                    </svg>
+                    <span
+                      class="_overline_v504w_76"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                      Baptism
+                    </span>
+                  </span>
+                  <span
+                    class="_title_v504w_39"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                    In 1851
+                  </span>
+                  <span
+                    class="_monoCaption_v504w_106"
+                    style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    1851
+                  </span>
+                  <span
+                    class="_body_v504w_48"
+                    id="inferred-default-place"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                    Wynberg
+                  </span>
+                  <span
+                    class="_small_v504w_66"
+                    id="inferred-default-note"
+                    style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    Place inferred from Birth, about 1850
+                  </span>
+                </button>
+                <span
+                  style="place-self: start end; grid-area: 1 / 1; margin-inline-end: 0.75rem; position: relative;">
+                  <button
+                    aria-label="Edit, Baptism, in 1851"
+                    class="_textLink_14lff_1 _hitAreaBox_jlw0r_12 _button_14lff_17 _ring_17j5c_3"
+                    type="button"
+                    data-pseudo="1"
+                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; min-height: 44px; text-align: left; background: 0px 0px; border: 0px rgb(38, 79, 41); padding: 0px;'>
+                    Edit
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div
+            class="_raised_1w41m_8 _base_1w41m_2"
+            style="background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 4px 0px, rgba(24, 33, 27, 0.12) 0px 6px 16px 0px;">
+            <div
+              style="display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem;">
+              <div style="padding: 0.25rem 0.75rem 0;">
+                <span
+                  class="_overline_v504w_76"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                  Hover
+                </span>
+              </div>
+              <div style="display: grid;">
+                <button
+                  aria-describedby="inferred-hover-place inferred-hover-note"
+                  aria-label="Baptism, in 1851"
+                  type="button"
+                  style="background: #f4f5f0; border: 0px; border-radius: 8px; box-sizing: border-box; color: #18211b; cursor: pointer; display: flex; flex-direction: column; font: inherit; gap: 0.5rem; grid-area: 1 / 1; min-height: 52px; min-width: 0px; padding: 0.75rem; position: relative; text-align: start; width: auto;">
+                  <span
+                    style="align-items: center; color: #4a544c; display: flex; font-size: 1rem; gap: 0.5rem;">
+                    <svg
+                      aria-hidden="true"
+                      class="_glyph_gkn2y_1"
+                      data-event="baptism"
+                      fill="currentColor"
+                      role="img"
+                      viewBox="0 0 24 24"
+                      style="color: rgb(154, 59, 18); height: 16px; vertical-align: middle; width: 16px; flex: 0 0 auto; display: block;">
+                      <path
+                        d="M2.5 16.18V12.8Q2.5 10.49 3.77 9.15Q5.04 7.81 7.26 7.81Q8.84 7.81 9.91 8.47Q10.97 9.12 11.78 10.07Q12.59 11.02 13.31 11.99Q14.03 12.96 14.89 13.61Q15.75 14.26 16.96 14.26Q18.13 14.26 18.79 13.45Q19.44 12.64 19.44 11.2V7.82H21.5V11.2Q21.5 13.56 20.3 14.87Q19.09 16.19 16.96 16.19Q15.33 16.19 14.23 15.53Q13.12 14.88 12.31 13.91Q11.5 12.94 10.78 11.99Q10.05 11.04 9.24 10.39Q8.43 9.74 7.26 9.74Q6 9.74 5.28 10.55Q4.56 11.36 4.56 12.8V16.18Z"></path>
+                    </svg>
+                    <span
+                      class="_overline_v504w_76"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                      Baptism
+                    </span>
+                  </span>
+                  <span
+                    class="_title_v504w_39"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                    In 1851
+                  </span>
+                  <span
+                    class="_monoCaption_v504w_106"
+                    style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    1851
+                  </span>
+                  <span
+                    class="_body_v504w_48"
+                    id="inferred-hover-place"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                    Wynberg
+                  </span>
+                  <span
+                    class="_small_v504w_66"
+                    id="inferred-hover-note"
+                    style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    Place inferred from Birth, about 1850
+                  </span>
+                </button>
+                <span
+                  style="place-self: start end; grid-area: 1 / 1; margin-inline-end: 0.75rem; position: relative;">
+                  <button
+                    aria-label="Edit, Baptism, in 1851"
+                    class="_textLink_14lff_1 _hitAreaBox_jlw0r_12 _button_14lff_17 _ring_17j5c_3"
+                    type="button"
+                    data-pseudo="2"
+                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; min-height: 44px; text-align: left; background: 0px 0px; border: 0px rgb(38, 79, 41); padding: 0px;'>
+                    Edit
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div
+            class="_raised_1w41m_8 _base_1w41m_2"
+            style="background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 4px 0px, rgba(24, 33, 27, 0.12) 0px 6px 16px 0px;">
+            <div
+              style="display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem;">
+              <div style="padding: 0.25rem 0.75rem 0;">
+                <span
+                  class="_overline_v504w_76"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                  Focus
+                </span>
+              </div>
+              <div style="display: grid;">
+                <button
+                  aria-describedby="inferred-focus-place inferred-focus-note"
+                  aria-label="Baptism, in 1851"
+                  type="button"
+                  style="background: none; border: 0px; border-radius: 8px; box-sizing: border-box; color: #18211b; cursor: pointer; display: flex; flex-direction: column; font: inherit; gap: 0.5rem; grid-area: 1 / 1; min-height: 52px; min-width: 0px; padding: 0.75rem; position: relative; text-align: start; width: auto; outline: 2px solid #264f29; outline-offset: 0.25rem;">
+                  <span
+                    style="align-items: center; color: #4a544c; display: flex; font-size: 1rem; gap: 0.5rem;">
+                    <svg
+                      aria-hidden="true"
+                      class="_glyph_gkn2y_1"
+                      data-event="baptism"
+                      fill="currentColor"
+                      role="img"
+                      viewBox="0 0 24 24"
+                      style="color: rgb(154, 59, 18); height: 16px; vertical-align: middle; width: 16px; flex: 0 0 auto; display: block;">
+                      <path
+                        d="M2.5 16.18V12.8Q2.5 10.49 3.77 9.15Q5.04 7.81 7.26 7.81Q8.84 7.81 9.91 8.47Q10.97 9.12 11.78 10.07Q12.59 11.02 13.31 11.99Q14.03 12.96 14.89 13.61Q15.75 14.26 16.96 14.26Q18.13 14.26 18.79 13.45Q19.44 12.64 19.44 11.2V7.82H21.5V11.2Q21.5 13.56 20.3 14.87Q19.09 16.19 16.96 16.19Q15.33 16.19 14.23 15.53Q13.12 14.88 12.31 13.91Q11.5 12.94 10.78 11.99Q10.05 11.04 9.24 10.39Q8.43 9.74 7.26 9.74Q6 9.74 5.28 10.55Q4.56 11.36 4.56 12.8V16.18Z"></path>
+                    </svg>
+                    <span
+                      class="_overline_v504w_76"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                      Baptism
+                    </span>
+                  </span>
+                  <span
+                    class="_title_v504w_39"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                    In 1851
+                  </span>
+                  <span
+                    class="_monoCaption_v504w_106"
+                    style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    1851
+                  </span>
+                  <span
+                    class="_body_v504w_48"
+                    id="inferred-focus-place"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                    Wynberg
+                  </span>
+                  <span
+                    class="_small_v504w_66"
+                    id="inferred-focus-note"
+                    style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    Place inferred from Birth, about 1850
+                  </span>
+                </button>
+                <span
+                  style="place-self: start end; grid-area: 1 / 1; margin-inline-end: 0.75rem; position: relative;">
+                  <button
+                    aria-label="Edit, Baptism, in 1851"
+                    class="_textLink_14lff_1 _hitAreaBox_jlw0r_12 _button_14lff_17 _ring_17j5c_3"
+                    type="button"
+                    data-pseudo="3"
+                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; min-height: 44px; text-align: left; background: 0px 0px; border: 0px rgb(38, 79, 41); padding: 0px;'>
+                    Edit
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div
+            class="_raised_1w41m_8 _base_1w41m_2"
+            style="background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 4px 0px, rgba(24, 33, 27, 0.12) 0px 6px 16px 0px;">
+            <div
+              style="display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem;">
+              <div style="padding: 0.25rem 0.75rem 0;">
+                <span
+                  class="_overline_v504w_76"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                  Pressed
+                </span>
+              </div>
+              <div style="display: grid;">
+                <button
+                  aria-describedby="inferred-pressed-place inferred-pressed-note"
+                  aria-label="Baptism, in 1851"
+                  type="button"
+                  style="background: #eef0ea; border: 0px; border-radius: 8px; box-sizing: border-box; color: #18211b; cursor: pointer; display: flex; flex-direction: column; font: inherit; gap: 0.5rem; grid-area: 1 / 1; min-height: 52px; min-width: 0px; padding: 0.75rem; position: relative; text-align: start; width: auto;">
+                  <span
+                    style="align-items: center; color: #4a544c; display: flex; font-size: 1rem; gap: 0.5rem;">
+                    <svg
+                      aria-hidden="true"
+                      class="_glyph_gkn2y_1"
+                      data-event="baptism"
+                      fill="currentColor"
+                      role="img"
+                      viewBox="0 0 24 24"
+                      style="color: rgb(154, 59, 18); height: 16px; vertical-align: middle; width: 16px; flex: 0 0 auto; display: block;">
+                      <path
+                        d="M2.5 16.18V12.8Q2.5 10.49 3.77 9.15Q5.04 7.81 7.26 7.81Q8.84 7.81 9.91 8.47Q10.97 9.12 11.78 10.07Q12.59 11.02 13.31 11.99Q14.03 12.96 14.89 13.61Q15.75 14.26 16.96 14.26Q18.13 14.26 18.79 13.45Q19.44 12.64 19.44 11.2V7.82H21.5V11.2Q21.5 13.56 20.3 14.87Q19.09 16.19 16.96 16.19Q15.33 16.19 14.23 15.53Q13.12 14.88 12.31 13.91Q11.5 12.94 10.78 11.99Q10.05 11.04 9.24 10.39Q8.43 9.74 7.26 9.74Q6 9.74 5.28 10.55Q4.56 11.36 4.56 12.8V16.18Z"></path>
+                    </svg>
+                    <span
+                      class="_overline_v504w_76"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                      Baptism
+                    </span>
+                  </span>
+                  <span
+                    class="_title_v504w_39"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                    In 1851
+                  </span>
+                  <span
+                    class="_monoCaption_v504w_106"
+                    style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    1851
+                  </span>
+                  <span
+                    class="_body_v504w_48"
+                    id="inferred-pressed-place"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                    Wynberg
+                  </span>
+                  <span
+                    class="_small_v504w_66"
+                    id="inferred-pressed-note"
+                    style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    Place inferred from Birth, about 1850
+                  </span>
+                </button>
+                <span
+                  style="place-self: start end; grid-area: 1 / 1; margin-inline-end: 0.75rem; position: relative;">
+                  <button
+                    aria-label="Edit, Baptism, in 1851"
+                    class="_textLink_14lff_1 _hitAreaBox_jlw0r_12 _button_14lff_17 _ring_17j5c_3"
+                    type="button"
+                    data-pseudo="4"
+                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; min-height: 44px; text-align: left; background: 0px 0px; border: 0px rgb(38, 79, 41); padding: 0px;'>
+                    Edit
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.75rem">
+        <h2
+          class="_title_v504w_39"
+          style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+          Row of an Unmapped pin
+        </h2>
+        <div
+          style="display: grid; grid-template-columns: repeat(4, 304px); gap: 1.5rem">
+          <div
+            class="_raised_1w41m_8 _base_1w41m_2"
+            style="background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 4px 0px, rgba(24, 33, 27, 0.12) 0px 6px 16px 0px;">
+            <div
+              style="display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem;">
+              <div style="padding: 0.25rem 0.75rem 0;">
+                <span
+                  class="_overline_v504w_76"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                  Default
+                </span>
+              </div>
+              <div style="display: grid;">
+                <button
+                  aria-describedby="unmapped-default-note"
+                  aria-label="Death, in 1921"
+                  type="button"
+                  style="background: none; border: 0px; border-radius: 8px; box-sizing: border-box; color: #18211b; cursor: pointer; display: flex; flex-direction: column; font: inherit; gap: 0.5rem; grid-area: 1 / 1; min-height: 52px; min-width: 0px; padding: 0.75rem; position: relative; text-align: start; width: auto;">
+                  <span
+                    style="align-items: center; color: #4a544c; display: flex; font-size: 1rem; gap: 0.5rem;">
+                    <svg
+                      aria-hidden="true"
+                      class="_glyph_gkn2y_1"
+                      data-event="death"
+                      fill="currentColor"
+                      role="img"
+                      viewBox="0 0 24 24"
+                      style="color: rgb(154, 59, 18); height: 16px; vertical-align: middle; width: 16px; flex: 0 0 auto; display: block;">
+                      <path
+                        d="M11.01 22V8.64H7.31V6.87H11.01V2H12.99V6.87H16.69V8.64H12.99V22Z"></path>
+                    </svg>
+                    <span
+                      class="_overline_v504w_76"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                      Death
+                    </span>
+                  </span>
+                  <span
+                    class="_title_v504w_39"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                    In 1921
+                  </span>
+                  <span
+                    class="_monoCaption_v504w_106"
+                    style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    1921
+                  </span>
+                  <span
+                    class="_small_v504w_66"
+                    id="unmapped-default-note"
+                    style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    No known place: shown off the coast
+                  </span>
+                </button>
+                <span
+                  style="place-self: start end; grid-area: 1 / 1; margin-inline-end: 0.75rem; position: relative;">
+                  <button
+                    aria-label="Edit, Death, in 1921"
+                    class="_textLink_14lff_1 _hitAreaBox_jlw0r_12 _button_14lff_17 _ring_17j5c_3"
+                    type="button"
+                    data-pseudo="5"
+                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; min-height: 44px; text-align: left; background: 0px 0px; border: 0px rgb(38, 79, 41); padding: 0px;'>
+                    Edit
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div
+            class="_raised_1w41m_8 _base_1w41m_2"
+            style="background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 4px 0px, rgba(24, 33, 27, 0.12) 0px 6px 16px 0px;">
+            <div
+              style="display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem;">
+              <div style="padding: 0.25rem 0.75rem 0;">
+                <span
+                  class="_overline_v504w_76"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                  Hover
+                </span>
+              </div>
+              <div style="display: grid;">
+                <button
+                  aria-describedby="unmapped-hover-note"
+                  aria-label="Death, in 1921"
+                  type="button"
+                  style="background: #f4f5f0; border: 0px; border-radius: 8px; box-sizing: border-box; color: #18211b; cursor: pointer; display: flex; flex-direction: column; font: inherit; gap: 0.5rem; grid-area: 1 / 1; min-height: 52px; min-width: 0px; padding: 0.75rem; position: relative; text-align: start; width: auto;">
+                  <span
+                    style="align-items: center; color: #4a544c; display: flex; font-size: 1rem; gap: 0.5rem;">
+                    <svg
+                      aria-hidden="true"
+                      class="_glyph_gkn2y_1"
+                      data-event="death"
+                      fill="currentColor"
+                      role="img"
+                      viewBox="0 0 24 24"
+                      style="color: rgb(154, 59, 18); height: 16px; vertical-align: middle; width: 16px; flex: 0 0 auto; display: block;">
+                      <path
+                        d="M11.01 22V8.64H7.31V6.87H11.01V2H12.99V6.87H16.69V8.64H12.99V22Z"></path>
+                    </svg>
+                    <span
+                      class="_overline_v504w_76"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                      Death
+                    </span>
+                  </span>
+                  <span
+                    class="_title_v504w_39"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                    In 1921
+                  </span>
+                  <span
+                    class="_monoCaption_v504w_106"
+                    style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    1921
+                  </span>
+                  <span
+                    class="_small_v504w_66"
+                    id="unmapped-hover-note"
+                    style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    No known place: shown off the coast
+                  </span>
+                </button>
+                <span
+                  style="place-self: start end; grid-area: 1 / 1; margin-inline-end: 0.75rem; position: relative;">
+                  <button
+                    aria-label="Edit, Death, in 1921"
+                    class="_textLink_14lff_1 _hitAreaBox_jlw0r_12 _button_14lff_17 _ring_17j5c_3"
+                    type="button"
+                    data-pseudo="6"
+                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; min-height: 44px; text-align: left; background: 0px 0px; border: 0px rgb(38, 79, 41); padding: 0px;'>
+                    Edit
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div
+            class="_raised_1w41m_8 _base_1w41m_2"
+            style="background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 4px 0px, rgba(24, 33, 27, 0.12) 0px 6px 16px 0px;">
+            <div
+              style="display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem;">
+              <div style="padding: 0.25rem 0.75rem 0;">
+                <span
+                  class="_overline_v504w_76"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                  Focus
+                </span>
+              </div>
+              <div style="display: grid;">
+                <button
+                  aria-describedby="unmapped-focus-note"
+                  aria-label="Death, in 1921"
+                  type="button"
+                  style="background: none; border: 0px; border-radius: 8px; box-sizing: border-box; color: #18211b; cursor: pointer; display: flex; flex-direction: column; font: inherit; gap: 0.5rem; grid-area: 1 / 1; min-height: 52px; min-width: 0px; padding: 0.75rem; position: relative; text-align: start; width: auto; outline: 2px solid #264f29; outline-offset: 0.25rem;">
+                  <span
+                    style="align-items: center; color: #4a544c; display: flex; font-size: 1rem; gap: 0.5rem;">
+                    <svg
+                      aria-hidden="true"
+                      class="_glyph_gkn2y_1"
+                      data-event="death"
+                      fill="currentColor"
+                      role="img"
+                      viewBox="0 0 24 24"
+                      style="color: rgb(154, 59, 18); height: 16px; vertical-align: middle; width: 16px; flex: 0 0 auto; display: block;">
+                      <path
+                        d="M11.01 22V8.64H7.31V6.87H11.01V2H12.99V6.87H16.69V8.64H12.99V22Z"></path>
+                    </svg>
+                    <span
+                      class="_overline_v504w_76"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                      Death
+                    </span>
+                  </span>
+                  <span
+                    class="_title_v504w_39"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                    In 1921
+                  </span>
+                  <span
+                    class="_monoCaption_v504w_106"
+                    style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    1921
+                  </span>
+                  <span
+                    class="_small_v504w_66"
+                    id="unmapped-focus-note"
+                    style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    No known place: shown off the coast
+                  </span>
+                </button>
+                <span
+                  style="place-self: start end; grid-area: 1 / 1; margin-inline-end: 0.75rem; position: relative;">
+                  <button
+                    aria-label="Edit, Death, in 1921"
+                    class="_textLink_14lff_1 _hitAreaBox_jlw0r_12 _button_14lff_17 _ring_17j5c_3"
+                    type="button"
+                    data-pseudo="7"
+                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; min-height: 44px; text-align: left; background: 0px 0px; border: 0px rgb(38, 79, 41); padding: 0px;'>
+                    Edit
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div
+            class="_raised_1w41m_8 _base_1w41m_2"
+            style="background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 4px 0px, rgba(24, 33, 27, 0.12) 0px 6px 16px 0px;">
+            <div
+              style="display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem;">
+              <div style="padding: 0.25rem 0.75rem 0;">
+                <span
+                  class="_overline_v504w_76"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                  Pressed
+                </span>
+              </div>
+              <div style="display: grid;">
+                <button
+                  aria-describedby="unmapped-pressed-note"
+                  aria-label="Death, in 1921"
+                  type="button"
+                  style="background: #eef0ea; border: 0px; border-radius: 8px; box-sizing: border-box; color: #18211b; cursor: pointer; display: flex; flex-direction: column; font: inherit; gap: 0.5rem; grid-area: 1 / 1; min-height: 52px; min-width: 0px; padding: 0.75rem; position: relative; text-align: start; width: auto;">
+                  <span
+                    style="align-items: center; color: #4a544c; display: flex; font-size: 1rem; gap: 0.5rem;">
+                    <svg
+                      aria-hidden="true"
+                      class="_glyph_gkn2y_1"
+                      data-event="death"
+                      fill="currentColor"
+                      role="img"
+                      viewBox="0 0 24 24"
+                      style="color: rgb(154, 59, 18); height: 16px; vertical-align: middle; width: 16px; flex: 0 0 auto; display: block;">
+                      <path
+                        d="M11.01 22V8.64H7.31V6.87H11.01V2H12.99V6.87H16.69V8.64H12.99V22Z"></path>
+                    </svg>
+                    <span
+                      class="_overline_v504w_76"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                      Death
+                    </span>
+                  </span>
+                  <span
+                    class="_title_v504w_39"
+                    style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                    In 1921
+                  </span>
+                  <span
+                    class="_monoCaption_v504w_106"
+                    style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    1921
+                  </span>
+                  <span
+                    class="_small_v504w_66"
+                    id="unmapped-pressed-note"
+                    style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
+                    No known place: shown off the coast
+                  </span>
+                </button>
+                <span
+                  style="place-self: start end; grid-area: 1 / 1; margin-inline-end: 0.75rem; position: relative;">
+                  <button
+                    aria-label="Edit, Death, in 1921"
+                    class="_textLink_14lff_1 _hitAreaBox_jlw0r_12 _button_14lff_17 _ring_17j5c_3"
+                    type="button"
+                    data-pseudo="8"
+                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 500; line-height: 24px; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; min-height: 44px; text-align: left; background: 0px 0px; border: 0px rgb(38, 79, 41); padding: 0px;'>
+                    Edit
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem">
+        <div
+          class="_raised_1w41m_8 _base_1w41m_2"
+          style="background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 4px 0px, rgba(24, 33, 27, 0.12) 0px 6px 16px 0px;">
+          <div
+            style="display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem;">
+            <h2
+              class="_title_v504w_39"
+              style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+              What differs from PinRow
+            </h2>
+            <ul
+              style="display: flex; flex-direction: column; gap: 0.5rem; margin: 0px; padding-inline-start: 1rem;">
+              <li>
+                <span
+                  class="_body_v504w_48"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                  Inferred Place: the Place name stays in type.body. One
+                  type.small line in --ink-3 takes the place of the chain rows.
+                  It names the Pin that gave the Place: "Place inferred from
+                  Birth, about 1850". The words after "from" are the fan name of
+                  that Pin. The row shows no chain.
+                </span>
+              </li>
+              <li>
+                <span
+                  class="_body_v504w_48"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                  Unmapped pin: the row has no Place name and no chain. One
+                  type.small line in --ink-3 reads "No known place: shown off
+                  the coast".
+                </span>
+              </li>
+              <li>
+                <span
+                  class="_body_v504w_48"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                  The glyph is the plain Event glyph of PinRow. The dashed
+                  outline of an inferred Place shows on the map only.
+                </span>
+              </li>
+              <li>
+                <span
+                  class="_body_v504w_48"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                  Both rows are buttons, as PinRow is, and both end the overline
+                  line with "Edit" on a desktop. A phone panel has no new
+                  variant.
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div
+          class="_raised_1w41m_8 _base_1w41m_2"
+          style="background: rgb(255, 255, 255); border-radius: 12px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 4px 0px, rgba(24, 33, 27, 0.12) 0px 6px 16px 0px;">
+          <div
+            style="display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem;">
+            <h2
+              class="_title_v504w_39"
+              style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+              Sizes, offsets, states and names
+            </h2>
+            <ul
+              style="display: flex; flex-direction: column; gap: 0.5rem; margin: 0px; padding-inline-start: 1rem;">
+              <li>
+                <span
+                  class="_body_v504w_48"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                  Row: --space-inset-s padding, --space-gap-xs between lines,
+                  --radius-control corner, --size-row-l minimum height (a 44px
+                  target). It is as wide as the panel body.
+                </span>
+              </li>
+              <li>
+                <span
+                  class="_body_v504w_48"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                  Overline: the Event glyph at --size-icon-s and the event type
+                  in type.overline, in --ink-3. Then the date reading in
+                  type.title and the recorded date in type.mono-caption.
+                </span>
+              </li>
+              <li>
+                <span
+                  class="_body_v504w_48"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                  "Edit" sits over the end of the overline line, --space-inset-s
+                  from the right edge. Its hit area is 44px high.
+                </span>
+              </li>
+              <li>
+                <span
+                  class="_body_v504w_48"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                  States: default has no fill. Hover has a --surface-2 fill.
+                  Pressed has a --segment fill. Focus has a --focus-width ring
+                  in --focus-ring, --focus-offset from the row.
+                </span>
+              </li>
+              <li>
+                <span
+                  class="_body_v504w_48"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                  Name of the button: "Baptism, in 1851" or "Death, in 1921":
+                  the event type and the date reading. Its description holds the
+                  Place name, if any, and the note line.
+                </span>
+              </li>
+              <li>
+                <span
+                  class="_body_v504w_48"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
+                  Name of the link: "Edit, Baptism, in 1851". A screen reader
+                  reads the name of the Pin after "Edit".
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -214,3 +214,5 @@ The tech lead, or a local session that the tech lead starts, runs each step ([de
 - The new variants copy their shared drawing code. `board-helpers.js` does not change.
 - The draft boards `Draft-inferred-pin`, `Draft-ocean-list` and `Draft-pin-row-no-place` are 1200 × 1120, 1200 × 880 and 1440 × 1200.
 - The `person-no-place` variant draws the panel frame itself, about 10 lines of `personPanel`. Both new rows are buttons. What a click does is open.
+- The `legend-no-place` variant leaves out the Boundaries layer group. With it, the panel slot clips the new rows.
+- `lib/design/shots.mts` and its test add `draft-inferred-pin` and `draft-pin-row-no-place` to `FULL_PAGE`. The JPG of each draft is taller than one screen, and the notes did not show.

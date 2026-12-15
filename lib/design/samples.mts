@@ -379,6 +379,12 @@ export const JAN: PersonSummary = {
   variants: [],
 };
 
+/** The five Pins of Maria, in the order of the `person-panel` board. */
+export const MARIA_PINS: ListedPin[] = LISTED_PINS.slice(0, 5);
+
+/** The one Pin of Jan, dated 1640, as the `person-panel-early` board draws it. */
+export const JAN_PINS: ListedPin[] = LISTED_PINS.slice(5);
+
 /** Twelve Pins on one Place: a fan of two rings. */
 export const TWELVE_PINS = [
   'residence',

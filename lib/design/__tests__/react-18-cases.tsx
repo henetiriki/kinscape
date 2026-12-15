@@ -94,11 +94,13 @@ import {
   FILTER_PEOPLE,
   FILTER_PEOPLE_WITH_ONE,
   JAN,
+  JAN_PINS,
   LAYER_GROUPS,
   LISTED_PINS,
   LONG_NOTES,
   MAP_DATE,
   MARIA,
+  MARIA_PINS,
   NO_RESULTS,
   OTHER_NAME_RESULTS,
   panelTabs,
@@ -1083,7 +1085,7 @@ export const CASES: [string, ReactElement][] = [
       onClose={noop}
       onEdit={noop}
       onSelect={noop}
-      pins={{ person: MARIA, pins: LISTED_PINS.slice(0, 5) }}
+      pins={{ person: MARIA, pins: MARIA_PINS }}
       years={EVENT_WINDOW_YEARS}
     />,
   ],
@@ -1094,7 +1096,7 @@ export const CASES: [string, ReactElement][] = [
       onClose={noop}
       onEdit={noop}
       onSelect={noop}
-      pins={{ person: JAN, pins: LISTED_PINS.slice(5) }}
+      pins={{ person: JAN, pins: JAN_PINS }}
       years={EVENT_WINDOW_YEARS}
     />,
   ],

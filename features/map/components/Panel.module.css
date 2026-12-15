@@ -35,6 +35,12 @@
   gap: var(--space-gap-m);
 }
 
+/* The Person panel list: Pin rows carry their own padding, so the body has less. */
+.body[data-density='dense'] {
+  gap: var(--space-gap-2xs);
+  padding: var(--space-inset-xs);
+}
+
 /* The legend or "Clear filters": the last block of the body, at its bottom edge. */
 .end {
   margin-top: auto;

@@ -4,12 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PersonSummary } from '@ks/lib/domain/persons/types';
 
 import { PersonPanel, PinList } from '@ks/features/map/components/PersonPanel';
-import { JAN, LISTED_PINS, MARIA } from '@ks/lib/design/samples.mts';
+import { JAN, JAN_PINS, MARIA, MARIA_PINS } from '@ks/lib/design/samples.mts';
 import { EVENT_WINDOW_YEARS } from '@ks/lib/domain/pins/shown.mts';
-
-// The five Pins of Maria, then the one of Jan, as the boards draw them.
-const MARIA_PINS = LISTED_PINS.slice(0, 5);
-const JAN_PINS = LISTED_PINS.slice(5);
 
 const show = (
   props: Partial<Parameters<typeof PersonPanel>[0]> = {},

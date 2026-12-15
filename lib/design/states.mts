@@ -21,11 +21,13 @@ import {
   FILTER_PEOPLE_WITH_ONE,
   FUZZY_DATE_HELPER,
   JAN,
+  JAN_PINS,
   LAYER_GROUPS,
   LISTED_PINS,
   LONG_NOTES,
   MAP_DATE,
   MARIA,
+  MARIA_PINS,
   NO_RESULTS,
   OTHER_NAME_RESULTS,
   panelTabs,
@@ -1131,11 +1133,11 @@ export const CARDS: Card[] = [
     pad: 0,
     states: [
       one('PersonPanel · Maria, five pins', {
-        pins: { person: MARIA, pins: LISTED_PINS.slice(0, 5) },
+        pins: { person: MARIA, pins: MARIA_PINS },
         years: EVENT_WINDOW_YEARS,
       }),
       one('PersonPanel · Jan, a pin before 1652', {
-        pins: { person: JAN, pins: LISTED_PINS.slice(5) },
+        pins: { person: JAN, pins: JAN_PINS },
         years: EVENT_WINDOW_YEARS,
       }),
     ],

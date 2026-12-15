@@ -82,7 +82,7 @@ export const PersonPanel = ({
         </span>
       </div>
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a keyboard user scrolls a list that has no button, such as one with only rows that carry a reason */}
-      <div className={styles.body} tabIndex={0}>
+      <div className={styles.body} data-density='dense' tabIndex={0}>
         <PinList
           onEdit={onEdit}
           onSelect={onSelect}

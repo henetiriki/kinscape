@@ -23,18 +23,11 @@
   margin: 0;
 }
 
-/* The 44px hit area of Close reaches past the padding, so the icon sits at the corner. */
+/* Close sits at the corner, as in the Pin popup. */
 .close {
-  flex: none;
-  margin: calc(-1 * var(--space-inset-xs)) calc(-1 * var(--space-inset-xs)) 0 0;
+  composes: close from '@ks/app/components/overlays/PinPopup.module.css';
 }
 
 .body {
   composes: body from '@ks/features/map/components/Panel.module.css';
-}
-
-/* One more class than the composed `body` rule, so these values win whatever the CSS order. */
-.panel .body {
-  gap: var(--space-gap-2xs);
-  padding: var(--space-inset-xs);
 }

@@ -121,24 +121,30 @@
     style: { display: 'contents' }
   }, child);
 
-  // The Person panel (EXP-05). `KinScape.PinRow` draws each Pin row. M3.4.4 and M3.4.5 build the panel and the sheet from these boards.
-  // The people and Pin spans are synthetic. A Pin is { pin, reason? }: `pin` is a ListedPin and `reason` is why the map can't show it.
+  // The Person panel (EXP-05). `KinScape.PersonPanel` draws the loaded desktop panel, and `KinScape.PinRow` draws each phone row.
+  // M3.4.5 and M3.4.10 build the other states and the sheet from these boards. The people and Pin spans are synthetic, and match MARIA, JAN and LISTED_PINS in lib/design/samples.mts.
+  // A Pin is { pin, reason? }: `pin` is a ListedPin. `reason` is why the map can't show it: the phone sheet takes it, and the panel works it out with `offMapReasonOf`.
   // A Day counts days since 1652-01-01 (lib/domain/validity/), and a chain part ends the day after its last day.
   const toDay = iso => Math.round((Date.parse(iso) - Date.parse('1652-01-01')) / 86400000);
   const part = (from, to, name) => ({ rows: [{ name, polity: name }], validFrom: toDay(from), validTo: to === null ? null : toDay(to) });
   const listed = (year, fields) => ({ chain: [], id: `${fields.eventType}-${year}`, latitude: -33.9, longitude: 18.4, personId: 'sample', placeId: `place-${year}`, span: { validFrom: toDay(`${year}-01-01`), validTo: toDay(`${year + 1}-01-01`) }, ...fields });
+  // A PersonSummary of a Person who died in `died` (lib/design/samples.mts).
+  const summary = (id, givenNames, born, died) => ({ born, bornReading: `In ${born}`, deceased: true, died, diedReading: `In ${died}`, givenNames, id, maidenName: '', surname: 'Rossouw', variants: [] });
   const PERSON_PINS = {
     // A Pin starts no earlier than the birth of its Person (lib/domain/pins/span.mts), so only a Person born before 1652 has a Pin dated 1640.
-    jan: { dates: '1615 – 1680', name: 'Jan Rossouw', pins: [{ pin: listed(1640, { date1: '1640', eventType: 'baptism', placeName: 'Amsterdam', qualifier: 'EXACT' }), reason: 'before-map' }] },
+    jan: { dates: '1615 – 1680', name: 'Jan Rossouw', person: summary('jan', 'Jan', '1615', '1680'), pins: [{ pin: listed(1640, { date1: '1640', eventType: 'baptism', placeName: 'Amsterdam', qualifier: 'EXACT' }), reason: 'before-map' }] },
     maria: {
       dates: '1850 – 1921',
       name: 'Maria Rossouw',
+      person: summary('maria', 'Maria', '1850', '1921'),
       pins: [
         { pin: listed(1850, { chain: [part('1652-04-06', null, 'Cape Colony')], date1: '1850', eventType: 'birth', placeName: 'Wynberg', qualifier: 'ABT' }) },
         { pin: listed(1870, { chain: [part('1870-01-01', '1880-10-18', 'Griqualand West'), part('1880-10-18', '1886-01-01', 'Cape Colony')], date1: '1870', date2: '1885', eventType: 'residence', placeName: 'Kimberley', qualifier: 'FROM' }) },
         { pin: listed(1890, { date1: '1890', eventType: 'residence', placeName: 'Rietfontein', qualifier: 'EXACT' }) },
-        { pin: listed(1895, { date1: '1895', eventType: 'residence', placeName: 'Windhoek', qualifier: 'EXACT' }), reason: 'outside-map' },
-        { pin: listed(1930, { chain: [part('1910-05-31', null, 'Cape of Good Hope')], date1: '1930', eventType: 'residence', placeName: 'Cape Town', qualifier: 'EXACT' }), reason: 'outside-life' }
+        // Luanda lies north of the map box (MAX_BOUNDS), so the Pin is outside the map.
+        { pin: listed(1895, { date1: '1895', eventType: 'residence', latitude: -8.8, longitude: 13.2, placeName: 'Luanda', qualifier: 'EXACT' }), reason: 'outside-map' },
+        // A Residence after the death has an empty span (lib/domain/pins/span.mts).
+        { pin: listed(1930, { chain: [part('1910-05-31', null, 'Cape of Good Hope')], date1: '1930', eventType: 'residence', placeName: 'Cape Town', qualifier: 'EXACT', span: { validFrom: toDay('1930-01-01'), validTo: toDay('1930-01-01') } }), reason: 'outside-life' }
       ]
     }
   };
@@ -158,6 +164,10 @@
     const h = window.React.createElement;
     const K = window.KinScape;
     const info = PERSON_PINS[who];
+
+    // The loaded look is the real component. `years` is EVENT_WINDOW_YEARS (lib/domain/pins/shown.mts). The other looks stay drawn until M3.4.5.
+    if (look === 'loaded') return h(K.PersonPanel, { onClose: noop, onEdit: noop, onSelect: noop, pins: { person: info.person, pins: info.pins.map(({ pin }) => pin) }, years: 5 });
+
     const close = h('span', { style: { flex: 'none', margin: 'calc(-1 * var(--space-inset-xs)) calc(-1 * var(--space-inset-xs)) 0 0' } }, h(K.IconButton, { label: 'Close', onClick: noop }, h(K.Icon, { name: 'close', size: 'm' })));
     const pad = { boxSizing: 'border-box', padding: 'var(--space-inset-m)' };
     const row = (...children) => h('div', { style: { alignItems: 'flex-start', display: 'flex', gap: 'var(--space-gap-xs)', justifyContent: 'space-between', ...pad } }, ...children);

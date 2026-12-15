@@ -76,6 +76,7 @@ The Bug says "Stryker did not finish in `<n>` minutes." A step that fails for an
 - **Run time.** M does not predict static mutants. A row may pass 180 minutes. The post-merge run shows it, and check 1 of the Bug says to file a Bug.
 - **Runner hours.** More rows repeat `npm ci` and the 4-minute dry run. The cost is small against about 12 runner hours for a full run.
 - **A killed Stryker.** A step timeout may leave child processes: the log of run 49392298704 lists orphans. They die with the runner after the upload.
+- **Dry-run limit.** Stryker stops a run if its first test run takes over 5 minutes. The whole of `lib/domain` took 4m 03s in CI. A local dry run of `map` passed 5 minutes, with 9 test runners in the sandbox. A row of `map` and `dates` may fail at the start if the CI runner is slow.
 - **Unchecked.** Whether Stryker writes any report before the last mutant. If not, a timed-out row uploads only the files that exist in `reports/mutation/` (`if-no-files-found: ignore`).
 
 ## Proof
@@ -97,3 +98,9 @@ The Bug says "Stryker did not finish in `<n>` minutes." A step that fails for an
 - A partial report from a timed-out Stryker run.
 - A change to the `floor` input or the 95% default.
 - A change to the closed Chore #1472.
+
+## Deviations
+
+- `lib/domain` has 15 folders, not 12 (D1). `trees` has no mutant.
+- The rows are `lib-domain-1` to `lib-domain-3`, with 839, 768 and 880 mutants of 2,487 (D1 A, from `--logLevel debug`). Row 1 holds `pins` and the small folders. Row 2 holds `map` and `dates`. Row 3 holds `boundaries`, `persons`, `places` and `relationships`.
+- The summary line names the limit only when `MUTATION_TIMEOUT_MINUTES` is a whole number above 0. Else it keeps "Stryker wrote no report."

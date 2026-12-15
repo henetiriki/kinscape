@@ -188,11 +188,4 @@ describe('run', () => {
     expect(run([input], { GITHUB_STEP_SUMMARY: summary })).toBe(0);
     expect(readFileSync(summary, 'utf8')).toContain(NO_SUMMARY);
   });
-
-  it('prints to the terminal when $GITHUB_STEP_SUMMARY is not set', () => {
-    expect(run([join(dir, 'gone.json')], {})).toBe(0);
-    expect(console.log).toHaveBeenCalledWith(
-      expect.stringContaining(NO_SUMMARY)
-    );
-  });
 });

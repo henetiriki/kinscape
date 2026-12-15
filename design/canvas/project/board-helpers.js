@@ -123,7 +123,7 @@
 
   // The Person panel (EXP-05). `KinScape.PersonPanel` draws the loaded desktop panel, and `KinScape.PinRow` draws each phone row.
   // M3.4.5 and M3.4.10 build the other states and the sheet from these boards. The people and Pin spans are synthetic, and match MARIA, JAN and LISTED_PINS in lib/design/samples.mts.
-  // A Pin is { pin, reason? }: `pin` is a ListedPin. `reason` is why the map can't show it: the phone sheet takes it, and the panel works it out with `offMapReasonOf`.
+  // A Pin is { pin, reason? }: `pin` is a ListedPin. `reason` is why the map can't show it: the phone sheet takes it, and the panel gets it from `offMapReasonOf`.
   // A Day counts days since 1652-01-01 (lib/domain/validity/), and a chain part ends the day after its last day.
   const toDay = iso => Math.round((Date.parse(iso) - Date.parse('1652-01-01')) / 86400000);
   const part = (from, to, name) => ({ rows: [{ name, polity: name }], validFrom: toDay(from), validTo: to === null ? null : toDay(to) });

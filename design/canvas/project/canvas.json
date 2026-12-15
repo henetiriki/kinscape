@@ -927,6 +927,206 @@
       "h": 844,
       "title": "Person panel — phone sheet",
       "page": "map"
+    },
+    "Pin-form-lookup-busy.dc.html": {
+      "x": 0,
+      "y": 18360,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — Look up, busy",
+      "page": "map"
+    },
+    "Pin-form-lookup-results.dc.html": {
+      "x": 1520,
+      "y": 18360,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — Look up, results",
+      "page": "map"
+    },
+    "Pin-form-lookup-picked.dc.html": {
+      "x": 3040,
+      "y": 18360,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — Look up, picked",
+      "page": "map"
+    },
+    "Pin-form-lookup-no-match.dc.html": {
+      "x": 4560,
+      "y": 18360,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — Look up, no match",
+      "page": "map"
+    },
+    "Pin-form-lookup-unavailable.dc.html": {
+      "x": 6080,
+      "y": 18360,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — Look up, not available",
+      "page": "map"
+    },
+    "Pin-form-no-place-off.dc.html": {
+      "x": 0,
+      "y": 19380,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — Place not known, off",
+      "page": "map"
+    },
+    "Pin-form-no-place.dc.html": {
+      "x": 1520,
+      "y": 19380,
+      "w": 1440,
+      "h": 900,
+      "title": "Add a pin — Place not known, on",
+      "page": "map"
+    },
+    "Pin-edit-no-place-off.dc.html": {
+      "x": 3040,
+      "y": 19380,
+      "w": 1440,
+      "h": 900,
+      "title": "Edit a pin — Place not known, off",
+      "page": "map"
+    },
+    "Pin-edit-no-place.dc.html": {
+      "x": 4560,
+      "y": 19380,
+      "w": 1440,
+      "h": 900,
+      "title": "Edit a pin — Place not known, on",
+      "page": "map"
+    },
+    "Map-pin-inferred.dc.html": {
+      "x": 0,
+      "y": 20400,
+      "w": 1440,
+      "h": 900,
+      "title": "Pins — a Pin with an inferred Place",
+      "page": "map"
+    },
+    "Pin-popup-inferred.dc.html": {
+      "x": 1520,
+      "y": 20400,
+      "w": 1440,
+      "h": 900,
+      "title": "Pin popup — inferred Place",
+      "page": "map"
+    },
+    "Map-ocean-group.dc.html": {
+      "x": 3040,
+      "y": 20400,
+      "w": 1440,
+      "h": 900,
+      "title": "Pins — ocean group",
+      "page": "map"
+    },
+    "Ocean-list.dc.html": {
+      "x": 4560,
+      "y": 20400,
+      "w": 1440,
+      "h": 900,
+      "title": "Ocean group — list",
+      "page": "map"
+    },
+    "Ocean-list-long.dc.html": {
+      "x": 0,
+      "y": 21420,
+      "w": 1440,
+      "h": 900,
+      "title": "Ocean group — list of 12 Pins",
+      "page": "map"
+    },
+    "Person-panel-no-place.dc.html": {
+      "x": 1520,
+      "y": 21420,
+      "w": 1440,
+      "h": 900,
+      "title": "Person panel — Pins with no place",
+      "page": "map"
+    },
+    "Map-legend-no-place.dc.html": {
+      "x": 3040,
+      "y": 21420,
+      "w": 1440,
+      "h": 900,
+      "title": "Legend — inferred and no known place",
+      "page": "map"
+    },
+    "Map-sources-lookup.dc.html": {
+      "x": 4560,
+      "y": 21420,
+      "w": 1440,
+      "h": 900,
+      "title": "Sources and attributions — address lookup",
+      "page": "map"
+    },
+    "Pin-popup-inferred-phone.dc.html": {
+      "x": 0,
+      "y": 22440,
+      "w": 392,
+      "h": 844,
+      "title": "Pin popup — inferred Place, phone",
+      "page": "map"
+    },
+    "Ocean-list-phone.dc.html": {
+      "x": 472,
+      "y": 22440,
+      "w": 392,
+      "h": 844,
+      "title": "Ocean group — list, phone",
+      "page": "map"
+    },
+    "Draft-lookup-field.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1200,
+      "h": 800,
+      "title": "Draft — Look up field",
+      "page": "drafts"
+    },
+    "Draft-lookup-credit.dc.html": {
+      "x": 0,
+      "y": 920,
+      "w": 1200,
+      "h": 800,
+      "title": "Draft — lookup credit line",
+      "page": "drafts"
+    },
+    "Draft-inferred-pin.dc.html": {
+      "x": 0,
+      "y": 1840,
+      "w": 1200,
+      "h": 1120,
+      "title": "Draft — inferred Pin",
+      "page": "drafts"
+    },
+    "Draft-ocean-group.dc.html": {
+      "x": 0,
+      "y": 3080,
+      "w": 1200,
+      "h": 800,
+      "title": "Draft — ocean group marker",
+      "page": "drafts"
+    },
+    "Draft-ocean-list.dc.html": {
+      "x": 0,
+      "y": 4000,
+      "w": 1200,
+      "h": 880,
+      "title": "Draft — ocean group list",
+      "page": "drafts"
+    },
+    "Draft-pin-row-no-place.dc.html": {
+      "x": 0,
+      "y": 5000,
+      "w": 1440,
+      "h": 1200,
+      "title": "Draft — Pin row with no place",
+      "page": "drafts"
     }
   },
   "order": [
@@ -1024,7 +1224,32 @@
     "Place-names-leave.dc.html",
     "Place-names-conflict.dc.html",
     "Map-person.dc.html",
-    "Map-phone-person.dc.html"
+    "Map-phone-person.dc.html",
+    "Pin-form-lookup-busy.dc.html",
+    "Pin-form-lookup-results.dc.html",
+    "Pin-form-lookup-picked.dc.html",
+    "Pin-form-lookup-no-match.dc.html",
+    "Pin-form-lookup-unavailable.dc.html",
+    "Pin-form-no-place-off.dc.html",
+    "Pin-form-no-place.dc.html",
+    "Pin-edit-no-place-off.dc.html",
+    "Pin-edit-no-place.dc.html",
+    "Map-pin-inferred.dc.html",
+    "Pin-popup-inferred.dc.html",
+    "Map-ocean-group.dc.html",
+    "Ocean-list.dc.html",
+    "Ocean-list-long.dc.html",
+    "Person-panel-no-place.dc.html",
+    "Map-legend-no-place.dc.html",
+    "Map-sources-lookup.dc.html",
+    "Pin-popup-inferred-phone.dc.html",
+    "Ocean-list-phone.dc.html",
+    "Draft-lookup-field.dc.html",
+    "Draft-lookup-credit.dc.html",
+    "Draft-inferred-pin.dc.html",
+    "Draft-ocean-group.dc.html",
+    "Draft-ocean-list.dc.html",
+    "Draft-pin-row-no-place.dc.html"
   ],
   "notes": {
     "people-list-title": {
@@ -1081,8 +1306,8 @@
       "title": "KinScape design system",
       "namespace": "kinscape",
       "artifact": "https://claude.ai/artifact/3beQGzd1oHSga2LhPanAVi",
-      "version": "1797275331-7c0e",
-      "copiedAt": "2026-12-14T19:09:43Z"
+      "version": "1797309170-933c",
+      "copiedAt": "2026-12-15T04:33:48Z"
     }
   ]
 }

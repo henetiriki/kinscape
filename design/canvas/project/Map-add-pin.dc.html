@@ -23,7 +23,7 @@ input[placeholder="Search or name a place"]::placeholder{color:#4A544C}
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" action="{{action}}" account="{{account}}" zoom="{{zoom}}" panel="{{panel}}" dock="{{dock}}"></x-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["add-button","click-chain","click-no-boundary","saved-toast","form-empty","form","form-errors","form-existing-place","form-saving","form-save-failed","form-no-people","edit","edit-moved","edit-loading","edit-load-failed","place-empty","place-matches","place-new","place-picked","place-fixed","place-unnamed","edit-place"],"default":"add-button"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["add-button","click-chain","click-no-boundary","saved-toast","form-empty","form","form-errors","form-existing-place","form-saving","form-save-failed","form-no-people","edit","edit-moved","edit-loading","edit-load-failed","place-empty","place-matches","place-new","place-picked","place-fixed","place-unnamed","edit-place","lookup-busy","lookup-results","lookup-picked","lookup-no-match","lookup-unavailable","no-place-off","no-place-on","edit-no-place-off","edit-no-place-on"],"default":"add-button"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     const React = window.React;
@@ -66,6 +66,11 @@ class Component extends DCLogic {
     const AT_PLACE = Object.assign({}, EMPTY, { coordinates: '-29.120000, 26.210000', precision: 'farm' });
     // Rietfontein lies west of 25°E, in the Cape Colony (D7).
     const PICKED = Object.assign({}, AT_PLACE, { coordinates: '-30.550000, 24.350000' });
+    // The address lookup forms (GEO.2): the user typed an address. Graaff-Reinet is the pick of the Picked form.
+    const TYPED = Object.assign({}, EMPTY, { address: 'Graaff-Reinet' });
+    const LOOKUP_PICKED = Object.assign({}, TYPED, { coordinates: '-32.252300, 24.540000', precision: 'town' });
+    // A Pin with no known place keeps its address. The off boards show the form before the box is ticked.
+    const NO_PLACE = Object.assign({}, EMPTY, { address: FILLED.address, date: FILLED.date, event: FILLED.event, person: FILLED.person });
     const values = {
       edit: SAVED,
       'edit-load-failed': EMPTY,
@@ -82,13 +87,25 @@ class Component extends DCLogic {
       'place-new': Object.assign({}, EMPTY, { coordinates: '-28.742600, 25.311800' }),
       'place-picked': PICKED,
       'place-fixed': AT_PLACE,
-      'place-unnamed': AT_PLACE
+      'place-unnamed': AT_PLACE,
+      'lookup-busy': TYPED,
+      'lookup-results': TYPED,
+      'lookup-picked': LOOKUP_PICKED,
+      'lookup-no-match': Object.assign({}, EMPTY, { address: 'Nowhere Road, Example' }),
+      'lookup-unavailable': TYPED,
+      'no-place-on': NO_PLACE,
+      'edit-no-place-off': SAVED,
+      'edit-no-place-on': Object.assign({}, SAVED, { coordinates: '' })
     }[variant] || EMPTY;
     const editing = variant.startsWith('edit');
     const errors = variant === 'form-errors';
     // The point is the Place's own after "Add a pin here" on a Pin, and after a pick in the Place name field. An edit leaves the coordinates free (D10), and its precision is fixed until the point moves.
     const coordinatesFixed = values === AT_PLACE || values === PICKED;
-    const fixedPlace = coordinatesFixed || variant === 'edit' || variant === 'edit-place';
+    const fixedPlace = coordinatesFixed || variant === 'edit' || variant === 'edit-place' || variant === 'edit-no-place-off';
+    // With "Place not known" ticked, the form leaves out the Place name, Look up, Coordinates and Precision (GEO.8). The address stays.
+    const noPlaceOn = variant === 'no-place-on' || variant === 'edit-no-place-on';
+    const hasNoPlaceBox = noPlaceOn || variant === 'no-place-off' || variant === 'edit-no-place-off';
+    const hasLookup = !noPlaceOn && (variant.startsWith('lookup-') || hasNoPlaceBox);
     const saving = variant === 'form-saving';
 
     // The Persons of the Tree that the Person field filters. The first one is the pick of the filled variants.
@@ -118,10 +135,10 @@ class Component extends DCLogic {
 
     // The "Place name" field above Coordinates (EXP-04). Its list is `SearchResults` with the Places group only.
     // The rows read the precision and the innermost Polity on the Map date, 14 June 1901.
-    const PLACE_TEXT = { 'edit-place': 'Example Farm', 'place-matches': 'Riet', 'place-new': 'Rietfontein', 'place-picked': 'Rietfontein' };
+    const PLACE_TEXT = { 'edit-no-place-off': 'Example Farm', 'edit-place': 'Example Farm', 'place-matches': 'Riet', 'place-new': 'Rietfontein', 'place-picked': 'Rietfontein' };
     // A Place with no name shows an editable field and this helper, on a new pin and on an edit (D6, D7).
     const NAME_IT = 'Name this place';
-    const PLACE_HELPER = { edit: NAME_IT, 'edit-place': 'Farm · Orange Free State', 'form-existing-place': NAME_IT, 'place-matches': 'A new Place named Riet', 'place-new': 'A new Place named Rietfontein', 'place-picked': 'Farm · Cape Colony', 'place-unnamed': NAME_IT };
+    const PLACE_HELPER = { edit: NAME_IT, 'edit-no-place-off': 'Farm · Orange Free State', 'edit-place': 'Farm · Orange Free State', 'form-existing-place': NAME_IT, 'place-matches': 'A new Place named Riet', 'place-new': 'A new Place named Rietfontein', 'place-picked': 'Farm · Cape Colony', 'place-unnamed': NAME_IT };
     const PLACE_ROW = (id, name, line) => ({ id, kind: 'place', props: { line, name } });
     const PLACE_LIST = {
       'place-matches': [PLACE_ROW('place-1', 'Rietfontein', 'Farm · Cape Colony'), PLACE_ROW('place-2', 'Rietkuil', 'Farm · Orange Free State'), PLACE_ROW('place-3', 'Rietvlei', 'Town or city · Transvaal')],
@@ -139,6 +156,49 @@ class Component extends DCLogic {
         PLACE_LIST[variant] ? h(K.SearchResults, { empty: 'No places match', groups: [{ heading: 'Places', id: 'places', rows: PLACE_LIST[variant] }], id: 'place-results', label: 'Places', onPick: noop }) : null);
     }
 
+    // The Picked form leaves the Place name empty. "Use this name" copies the name of the suggestion into it.
+    if (variant === 'lookup-picked') {
+      placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } }, placeName, h('div', { style: { display: 'flex' } }, h(K.TextLink, { onClick: noop }, 'Use this name')));
+    }
+
+    // "Place not known" sits where the Place name field is, and stays when the field is gone (D2). The edit form of an inferred Place says where the Pin shows (D14).
+    const noPlaceBox = hasNoPlaceBox
+      ? h(K.CheckboxField, { checked: noPlaceOn, description: variant === 'edit-no-place-on' ? 'Shown at Graaff-Reinet from your Birth of about 1850' : undefined, label: 'Place not known', onChange: noop, size: 'm' })
+      : null;
+    if (noPlaceOn) placeName = null;
+
+    // The address field with Look up at its end (D7 A, Draft-lookup-field). The field and the button are a row, with the label above it, so a message under the field never moves the button.
+    // The button is the Button: M 40px, as tall as the field. The list or the message opens under the row.
+    const LOOKUP_ROWS = [
+      ['place-1', 'Graaff-Reinet', 'Graaff-Reinet, Eastern Cape · Town'],
+      ['place-2', 'Graaff-Reinet Heights', 'Graaff-Reinet, Eastern Cape · Suburb'],
+      ['place-3', 'Graaff-Reinet Road', 'Aberdeen, Eastern Cape · Street'],
+      ['place-4', 'Graaff-Reinet Station', 'Graaff-Reinet, Eastern Cape · Building'],
+      ['place-5', 'Graaff-Reinet district', 'Eastern Cape · District']
+    ];
+    // The list is a floating surface of PlaceRow rows. The credit line ends it, inside the surface (Draft-lookup-credit).
+    const lookupList = h(K.Surface, { level: 'floating' },
+      h('div', { style: { display: 'flex', flexDirection: 'column' } },
+        h('div', { 'aria-label': 'Address matches', role: 'listbox', style: { display: 'flex', flexDirection: 'column', padding: 'var(--space-inset-2xs) 0' }, tabIndex: -1 },
+          // The panel body is about 620px tall and the Address field sits below the middle of it. Three rows and the credit line keep the address field in view when the body is scrolled to its end. The draft board shows all five rows.
+          LOOKUP_ROWS.slice(0, 3).map(([id, name, line], index) => h('div', { 'aria-selected': index === 0, key: id, role: 'option', style: { display: 'block' } }, h(K.PlaceRow, { line, name, state: index === 0 ? 'hover' : undefined, tabIndex: -1 })))),
+        h('p', { style: { borderTop: 'var(--border-hairline) solid var(--line)', color: 'var(--ink-3)', margin: 0, padding: 'var(--space-inset-xs) var(--space-inset-l)' } },
+          h(K.Text, { variant: 'small' }, 'Search by Photon · © ', h(K.TextLink, { href: 'https://www.openstreetmap.org/copyright', size: 'small' }, 'OpenStreetMap'), ' contributors'))));
+    const lookupBelow = {
+      'lookup-no-match': h(K.SearchResults, { empty: 'No places match this address', groups: [], id: 'address-results', label: 'Address matches', onPick: noop }),
+      'lookup-results': lookupList,
+      'lookup-unavailable': h(K.Alert, { tone: 'warning' }, 'Address lookup is not available now. Click the map or type coordinates.')
+    }[variant];
+    const lookupButton = variant === 'lookup-busy'
+      ? h(K.Button, { busy: 'Looking up…', variant: 'secondary' }, 'Look up')
+      : h(K.Button, { disabled: values.address === '', variant: 'secondary' }, 'Look up');
+    const addressWithLookup = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } },
+      h(K.Text, { as: 'span', variant: 'label' }, 'Address as recorded'),
+      h('div', { style: { alignItems: 'flex-start', display: 'flex', gap: 'var(--space-gap-xs)' } },
+        h('div', { style: { flex: 1, minWidth: 0 } }, field(K.TextField, { defaultValue: values.address, hideLabel: true, label: 'Address as recorded' })),
+        lookupButton),
+      lookupBelow ?? null);
+
     const loading = variant === 'edit-loading';
     const loadFailed = variant === 'edit-load-failed';
     let body;
@@ -152,7 +212,7 @@ class Component extends DCLogic {
     } else {
       body = h(React.Fragment, null,
         variant === 'form-save-failed' ? mount(`<x-import component-from-global-scope="KinScape.Alert" tone="error" title="Couldn't save the pin">Your values are still here. Try again.</x-import>`) : null,
-        person, event, date, placeName, coordinates, address, precision, sources, notes);
+        person, event, date, placeName, noPlaceBox, noPlaceOn ? null : coordinates, hasLookup ? addressWithLookup : address, noPlaceOn ? null : precision, sources, notes);
     }
 
     const footer = loadFailed
@@ -160,10 +220,11 @@ class Component extends DCLogic {
       : `${BUTTON('Save', 'primary', saving ? ' busy="Saving…"' : loading ? ' disabled="true"' : '')}${BUTTON('Cancel', 'secondary')}`;
     const busy = saving || loading;
     // The panel is the Surface of the `panel` slot: it fills the slot, from furniture-top to furniture-bottom, as `PinForm.module.css` `.panel` does. Its body scrolls and its buttons stay.
+    // The Results form shows the body scrolled to its end: a snapshot keeps no scroll offset, so the column keeps its end in view instead.
     const formPanel = h(K.Surface, { className: 'pin-panel', level: 'raised' },
       h('aside', { 'aria-busy': busy ? 'true' : undefined, 'aria-labelledby': 'pin-panel-title', style: { display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' } },
         mount(`<div style="padding: var(--space-inset-l) var(--space-inset-l) var(--space-inset-xs)">${TEXT('h2', editing ? 'Edit a pin' : 'Add a pin', 'h2', ' id="pin-panel-title"')}</div>`),
-        h('div', { style: { display: 'flex', flexDirection: 'column', flex: 1, gap: 'var(--space-gap-s)', minHeight: 0, overflowY: 'auto', padding: '0 var(--space-inset-l) var(--space-inset-m)' } }, body),
+        h('div', { style: { display: 'flex', flexDirection: 'column', flex: 1, gap: 'var(--space-gap-s)', justifyContent: variant === 'lookup-results' ? 'flex-end' : undefined, minHeight: 0, overflowY: 'auto', padding: '0 var(--space-inset-l) var(--space-inset-m)' } }, body),
         mount(`<div style="display: flex; gap: var(--space-gap-xs); padding: var(--space-inset-m) var(--space-inset-l) var(--space-inset-l); border-top: var(--border-hairline) solid var(--line)">${footer}</div>`)));
 
     // The Add a pin button sits in the `action` slot of MapLayout, 12px left of the account control. The panel has replaced it on the form variants.
@@ -184,8 +245,8 @@ class Component extends DCLogic {
 
     let below = others;
     let above = null;
-    const newPoint = variant === 'form' || variant === 'form-saving' || variant === 'form-save-failed' || variant === 'edit-moved' || variant === 'place-new';
-    const onPin = coordinatesFixed || (editing && variant !== 'edit-moved');
+    const newPoint = variant === 'form' || variant === 'form-saving' || variant === 'form-save-failed' || variant === 'edit-moved' || variant === 'place-new' || variant === 'lookup-picked';
+    const onPin = coordinatesFixed || (editing && variant !== 'edit-moved' && variant !== 'edit-no-place-on');
 
     if (clickLook) {
       above = clickPopup;

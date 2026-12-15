@@ -23,7 +23,7 @@ input[aria-label="Search people and places"]::placeholder{color:#4A544C}
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" layers="{{layers}}" dock="{{dock}}"></x-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["fan","popup-chain","click-chain","popup-person","popup-place"],"default":"fan"},"$preview":{"width":392,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["fan","popup-chain","click-chain","popup-person","popup-place","popup-inferred","ocean-list"],"default":"fan"},"$preview":{"width":392,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     const React = window.React;
@@ -41,6 +41,51 @@ class Component extends DCLogic {
     const P = { x: 264, y: 310 };
 
     const pin = (x, y) => `<path transform="translate(${x - 11} ${y - 11}) scale(0.9167)" d="M6 18V6H18V18Z" fill="#9A3B12" stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>`;
+    // GEO.2: the Pin popup of an inferred Place and the list of Pins with no known place. The phone shows both in the Map date sheet and has no "Give a place" link (NFR-05).
+    // No component draws the list or the group yet. The boards Draft-inferred-pin, Draft-ocean-group and Draft-ocean-list draw them the same way and list their sizes.
+    const inferred = variant === 'popup-inferred';
+    const ocean = variant === 'ocean-list';
+    const imp = (name, props, inner = '') => `<x-import component-from-global-scope="KinScape.${name}"${Object.entries(props).map(([key, value]) => ` ${key}="${value}"`).join('')}>${inner}</x-import>`;
+    const TEXT = (kind, text) => imp('Text', { as: 'span', variant: kind }, text);
+    const COLUMN = gap => `display: flex; flex-direction: column; gap: var(--space-gap-${gap})`;
+    const eventLine = (event, text) => `<span style="display: flex; align-items: center; gap: var(--space-gap-xs); font-size: var(--size-icon-s); color: var(--ink-3)">${imp('EventGlyph', { event })}${TEXT('overline', text)}</span>`;
+    // Close sits 8px up and right, as the Pin popup puts it.
+    const closeButton = `<span style="flex: none; margin: calc(-1 * var(--space-inset-xs)) calc(-1 * var(--space-inset-xs)) 0 0">${imp('IconButton', { label: 'Close' }, imp('Icon', { name: 'close', size: 'm' }))}</span>`;
+    // The Pin glyph with a dashed ring (D3 A). MapLibre draws no dashed circle, so the ring is a second image under the glyph: r 13, a 2px dash of 14 in --pin, a white 4.5px halo.
+    const inferredPin = (x, y) => `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#ffffff" stroke-width="4.5"></circle><circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#9A3B12" stroke-width="2" stroke-dasharray="3.5 2.33"></circle>${pin(x, y)}`;
+    // The Pins with no known place on the Map date, as the list sorts them: by date, then by surname (D6 A).
+    const NO_PLACE = [
+      ['Hester Botha', 'baptism', 'Baptism', 'In 1896', '1896'],
+      ['Johannes du Toit', 'marriage', 'Marriage', 'In 1897', '1897'],
+      ['Anna Joubert', 'residence', 'Residence', 'From 1897 to 1903', 'FROM 1897 TO 1903'],
+      ['Pieter Kruger', 'birth', 'Birth', 'About 1899', 'ABT 1899'],
+      ['Maria Rossouw', 'birth', 'Birth', 'About 1899', 'ABT 1899']
+    ];
+    // A row: the Person link, then the lines of a Pin row: event type, reading, recorded date.
+    const noPlaceRow = ([name, event, text, reading, recorded]) => `<li style="${COLUMN('xs')}; padding: var(--space-inset-s) 0; border-top: var(--border-hairline) solid var(--line)">${imp('TextLink', { href: '#' }, name)}${eventLine(event, text)}${TEXT('title', reading)}${TEXT('monoCaption', recorded)}</li>`;
+    // The heading scrolls with the rows, as the Pin popup scrolls in the sheet. The note stays at the foot.
+    const phoneList = `<div role="group" aria-label="Pins with no known place" style="${COLUMN('s')}"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-gap-xs)">${imp('Text', { as: 'h3', style: 'margin: 0', variant: 'h3' }, 'Pins with no known place')}${closeButton}</div><ul style="margin: 0; padding: 0; list-style: none">${NO_PLACE.map(noPlaceRow).join('')}</ul></div><p style="margin: auto 0 0; color: var(--ink-3); font-size: var(--type-small-size)">Look-up only on a phone. Add people and pins on a tablet or computer.</p>`;
+    // The ocean group (D4 A): a 44px target that holds a --pin pill, "No known place · {n}". The board shows the selected look: the ring of the open Pin.
+    const groupMarker = count => {
+      const edge = (offset, paint) => `position: absolute; top: calc(-1 * ${offset}); right: calc(-1 * ${offset}); bottom: calc(-1 * ${offset}); left: calc(-1 * ${offset}); border-radius: var(--radius-full); box-sizing: border-box; ${paint}`;
+      const ring = `<span aria-hidden="true" data-own="drawing" style="${edge('var(--space-inset-s) / 2 + var(--space-inset-2xs)', 'border: calc(var(--map-selected-halo-width) * 1px) solid var(--map-selected-halo-colour); opacity: var(--map-selected-halo-opacity)')}"></span><span aria-hidden="true" data-own="drawing" style="${edge('var(--space-inset-s) / 2', 'border: calc(var(--map-selected-width) * 1px) solid var(--map-selected-colour)')}"></span>`;
+      const pill = `<span data-own="drawing" style="position: relative; display: flex; align-items: center; box-sizing: border-box; height: 32px; padding: 0 var(--space-inset-s); border: var(--border-emphasis) solid var(--white); border-radius: var(--radius-full); background: var(--pin); color: var(--white); font-family: var(--type-label-font); font-size: var(--type-label-size); font-weight: var(--type-label-weight); line-height: var(--type-label-line); white-space: nowrap">No known place · ${count}</span>`;
+
+      return `<button type="button" aria-label="No known place · ${count} Pins" style="display: flex; align-items: center; justify-content: center; height: var(--size-touch); min-width: var(--size-touch); margin: 0; padding: 0; border: 0; background: transparent; font: inherit; outline: none; cursor: pointer"><span style="position: relative; display: flex">${ring}${pill}</span></button>`;
+    };
+    // The group sits at 16.5° east, 34.5° south (GEO.10 D1 A). The ocean board pans the map there: the point is 140px across and 260px down the board, 236.6 across and 839.6 down in the map drawing.
+    const O = { x: 140, y: 260 };
+    const OCEAN_VIEW = { x: 137, y: 653.8 };
+    const view = text => ocean ? text
+      .replace('viewBox="531 323 ', `viewBox="${OCEAN_VIEW.x} ${OCEAN_VIEW.y} `)
+      .replaceAll('x="500" y="300" width="360" height="660"', `x="${OCEAN_VIEW.x - 20}" y="${OCEAN_VIEW.y - 20}" width="320" height="660"`)
+      .replace('translate(531 323)', `translate(${OCEAN_VIEW.x} ${OCEAN_VIEW.y})`)
+      .replace('around Example Farm in the Orange Free State in 1901', 'with the group of Pins with no known place off the south-west coast in 1901') : text;
+    const atGroup = h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: '-50% -50%', '--point-x': `${O.x}px`, '--point-y': `${O.y}px` } }, mount(groupMarker(NO_PLACE.length)));
+    const added = inferred
+      ? h(K.PinPopup, { address: 'Farm Example, district Example', event: 'residence', form: 'inline', name: personLink('Maria Rossouw'), onClose: noop, onRetry: noop, place: { name: 'Place inferred from Birth, about 1850' }, reading: 'In 1901', recorded: '1901', state: 'loaded' })
+      : ocean ? mount(phoneList) : undefined;
+
     let below = pin(96, 300) + pin(345, 470);
     let above = '';
 
@@ -59,6 +104,15 @@ class Component extends DCLogic {
     // A tap on empty map selects no Pin, so the click look draws no ring.
     if (variant === 'popup-chain' || variant === 'popup-person' || variant === 'popup-place') {
       below += pin(P.x, P.y) + `<circle cx="${P.x}" cy="${P.y}" r="16" fill="none" stroke="#264F29" stroke-width="2.5"></circle><circle cx="${P.x}" cy="${P.y}" r="20.5" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"></circle>`;
+    }
+
+    if (inferred) {
+      below += inferredPin(P.x, P.y) + `<circle cx="${P.x}" cy="${P.y}" r="16" fill="none" stroke="#264F29" stroke-width="2.5"></circle><circle cx="${P.x}" cy="${P.y}" r="20.5" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"></circle>`;
+    }
+
+    if (ocean) {
+      // Cape Town and Worcester, then the ocean labels, in board pixels.
+      below = pin(281, 210) + pin(357, 187) + `<g data-own="drawing" font-family="Public Sans, sans-serif" font-style="italic" font-size="9" fill="#56615A" stroke="#C9D5D2" stroke-width="3" stroke-linejoin="round" paint-order="stroke" style="letter-spacing: 1.5px"><text x="100" y="360" text-anchor="middle">ATLANTIC OCEAN</text></g>`;
     }
 
     const svg = `<svg viewBox="531 323 279 603" width="392" height="844" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="Map around Example Farm in the Orange Free State in 1901">
@@ -116,11 +170,11 @@ class Component extends DCLogic {
     const tap = mount(phoneTap('-26.204100, 28.047300', [{ name: 'Transvaal' }]));
 
     return {
-      dock: dock(variant === 'popup-chain' || variant === 'popup-person' || placed ? popup : variant === 'click-chain' ? tap : undefined),
+      dock: dock(variant === 'popup-chain' || variant === 'popup-person' || placed ? popup : variant === 'click-chain' ? tap : added),
       layers: h(K.LayersButton),
       map: h(React.Fragment, null,
-        drawn(svg),
-        h('div', { 'data-own': 'frame', style: { position: 'absolute', left: 0, top: 0, width: 392, height: 844 } }, mount(above), variant === 'fan' ? fan : null)
+        drawn(view(svg)),
+        h('div', { 'data-own': 'frame', style: { position: 'absolute', left: 0, top: 0, width: 392, height: 844 } }, mount(above), variant === 'fan' ? fan : ocean ? atGroup : null)
       ),
       search: h(K.SearchBar, { account: h(K.Avatar, { initial: 'R' }), form: 'pill' })
     };

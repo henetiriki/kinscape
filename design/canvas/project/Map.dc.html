@@ -437,7 +437,8 @@ class Component extends DCLogic {
         surnameHelper: 'Matches spelling variants too (Rossouw, Rossau)',
         surnames: s.surnames
       })), branchField].filter(Boolean) : [
-        h(K.LayerGroup, { heading: 'Boundaries', rows: layerRows(groups.boundaries) }),
+        // The legend variant leaves out the Boundaries group, so the legend and its two new rows fit the panel.
+        variant === 'legend-no-place' ? null : h(K.LayerGroup, { heading: 'Boundaries', rows: layerRows(groups.boundaries) }),
         h(K.LayerGroup, { heading: 'Basemap', rows: layerRows(groups.basemap, 'm') }),
         h(K.LayerGroup, {
           end: h(K.EventWindowField, { onChange: eventWindow => this.setState({ eventWindow }), value: s.eventWindow }),

@@ -5,6 +5,15 @@ import type {
   placeInputSchema,
   placeNamesInputSchema,
 } from '@ks/lib/domain/places/schemas.mts';
+import type { Result } from '@ks/lib/domain/result/types.ts';
+
+/**
+ * The address lookup port (PIN-01). `find` gives the suggestions for an address, an empty list for
+ * no match, or `unavailable`. It never throws, and its result holds no address.
+ */
+export type AddressLookup = {
+  find: (address: string) => Promise<Result<Suggestion[], 'unavailable'>>;
+};
 
 /** Why a text is not a point: `dms` is degrees, minutes and seconds, which the form does not read. */
 export type CoordinateError =
@@ -54,3 +63,10 @@ export type PlaceNamesRequest = z.input<typeof placeNamesInputSchema>;
 
 /** How exactly a Place is known. Not the `Precision` of a date. */
 export type PlacePrecision = PlaceInput['precision'];
+
+/** One address match: a point inside the map bounds, its name, and where it lies. */
+export type Suggestion = {
+  name: string;
+  province?: string;
+  town?: string;
+} & Pick<PlaceInput, 'latitude' | 'longitude' | 'precision'>;

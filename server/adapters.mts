@@ -5,6 +5,7 @@ import type {
   SignInPort,
   ThrottleStore,
 } from '#ks/lib/domain/auth/types.ts';
+import type { AddressLookup } from '#ks/lib/domain/places/types.ts';
 import type { TreeStore } from '#ks/lib/domain/trees/types.ts';
 
 import { databaseSessions } from '#ks/server/auth/database-sessions.mts';
@@ -17,10 +18,13 @@ import { supabaseSignIn } from '#ks/server/auth/supabase-sign-in.mts';
 import { SYNTHETIC } from '#ks/server/auth/synthetic.mts';
 import { db } from '#ks/server/db/database.mts';
 import { parseEnv } from '#ks/server/env.mts';
+import { fakeLookup } from '#ks/server/lookup/fake-lookup.mts';
+import { photonLookup } from '#ks/server/lookup/photon.mts';
 import { databaseStore } from '#ks/server/trees/database-store.mts';
 import { memoryStore } from '#ks/server/trees/memory-store.mts';
 
 type Adapters = {
+  lookup: AddressLookup;
   sessions: SessionStore;
   signIn: SignInPort;
   store: TreeStore;
@@ -32,9 +36,11 @@ type Adapters = {
 const shared = globalThis as { kinscapeAdapters?: Adapters };
 
 /**
- * The sign-in port, session store, Tree store and throttle store. `KINSCAPE_MEMORY_ADAPTERS` makes all four
- * memory and adds the read-only fixture Accounts. Otherwise the database holds the sessions, Trees and throttle. Sign-in is memory under
- * `KINSCAPE_MEMORY_SIGN_IN` and Supabase if it is off. `parseEnv` refuses both flags on Vercel.
+ * The sign-in port, session store, Tree store, throttle store and address lookup.
+ * `KINSCAPE_MEMORY_ADAPTERS` makes the sign-in port and the three stores memory, adds the read-only fixture Accounts and
+ * uses the fake lookup. Otherwise the database holds the sessions, Trees and throttle. Sign-in is
+ * memory and the lookup is the fake under `KINSCAPE_MEMORY_SIGN_IN`. With it off, sign-in is
+ * Supabase and the lookup is Photon. `parseEnv` refuses both flags on Vercel.
  */
 export const appAdapters = (): Adapters => {
   if (shared.kinscapeAdapters === undefined) {
@@ -42,6 +48,7 @@ export const appAdapters = (): Adapters => {
 
     shared.kinscapeAdapters = env.memoryAdapters
       ? {
+          lookup: fakeLookup(),
           sessions: memorySessions(),
           signIn: memorySignIn([SYNTHETIC, ...FIXTURES]),
           store: memoryStore(
@@ -74,6 +81,7 @@ export const appAdapters = (): Adapters => {
           throttle: memoryThrottle(),
         }
       : {
+          lookup: env.memorySignIn ? fakeLookup() : photonLookup(),
           sessions: databaseSessions(db()),
           signIn: env.memorySignIn
             ? memorySignIn([SYNTHETIC])

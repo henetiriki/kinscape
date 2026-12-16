@@ -344,6 +344,25 @@ it('draws the Place name as a link that calls onOpen, between the dates and the 
   expect(screen.getByText('1820–2021').className).toContain('small');
 });
 
+// EXP-05
+it('draws the name as a link that calls onName, in the floating form only', () => {
+  const onName = vi.fn();
+
+  const { unmount } = show({ onName });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Example Person' }));
+  expect(onName).toHaveBeenCalledOnce();
+  unmount();
+
+  show({ form: 'inline', onName });
+  expect(screen.queryByRole('button', { name: 'Example Person' })).toBeNull();
+});
+
+it('draws the name as plain text with no onName', () => {
+  show();
+  expect(screen.queryByRole('button', { name: 'Example Person' })).toBeNull();
+});
+
 // EXP-04
 it('draws the Place name as plain text with no onOpen', () => {
   show({ place: { name: 'Port Elizabeth', span: '1820–2021' } });

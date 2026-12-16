@@ -333,7 +333,7 @@ jobs:
       - name: Run Claude Code
         id: claude
         timeout-minutes: 45
-        uses: henetiriki/kinscape/.github/actions/run-claude@ec1661ee7076b6e9863410a7c24576bef0c5a46e
+        uses: henetiriki/kinscape/.github/actions/run-claude@5ae264c696066f006d81ed1744b3ac3177be542e
         with:
           files: ${{ inputs.agent_files }}
           prompt: ${{ inputs.prompt }}${{ steps.setup.outputs.sentence }}

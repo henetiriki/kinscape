@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { SignInPort } from '@ks/lib/domain/auth/types.ts';
 
+import { consoleSpies } from '@ks/__tests__/console-spies';
 import { parseAccountId } from '@ks/lib/domain/ids/ids.mts';
 import { memorySignIn } from '@ks/server/auth/memory-sign-in.mts';
 import { signIn } from '@ks/server/auth/sign-in.mts';
@@ -125,6 +126,10 @@ describe('signIn', () => {
 
 // NFR-03
 describe('supabaseSignIn', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('posts the credentials to the password grant with the key', async () => {
     const fetch = vi.fn(reply(200, { user: { id: 'sub-ada' } }));
 
@@ -276,9 +281,7 @@ describe('supabaseSignIn', () => {
   });
 
   it('logs nothing and leaks neither the email nor the password', async () => {
-    const spies = (['error', 'info', 'log', 'warn'] as const).map(method =>
-      vi.spyOn(console, method).mockImplementation(() => {})
-    );
+    const spies = consoleSpies();
     const failures = await Promise.all(
       [reply(500, { msg: PASSWORD }), reply(200, { echo: EMAIL })].map(fetch =>
         supabase(fetch)
@@ -297,7 +300,6 @@ describe('supabaseSignIn', () => {
 
     for (const spy of spies) {
       expect(spy).not.toHaveBeenCalled();
-      spy.mockRestore();
     }
   });
 });

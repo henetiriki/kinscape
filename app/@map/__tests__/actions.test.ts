@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const jar = vi.hoisted(() => ({ get: vi.fn() }));
 const adapters = vi.hoisted(() => ({ current: undefined as unknown }));
@@ -10,8 +10,10 @@ vi.mock('@ks/server/adapters.mts', () => ({
 
 import type { PersonId, PinId, PlaceId } from '@ks/lib/domain/ids/types.ts';
 
+import { consoleSpies } from '@ks/__tests__/console-spies';
 import {
   createPinAction,
+  lookUpAddressAction,
   savePlaceNamesAction,
   updatePinAction,
 } from '@ks/app/@map/actions';
@@ -861,6 +863,106 @@ describe('savePlaceNamesAction', () => {
       error: 'not-found',
       ok: false,
     });
+  });
+});
+
+// PIN-01
+describe('lookUpAddressAction', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const withLookup = async (find: ReturnType<typeof vi.fn>) => {
+    const made = await setup();
+
+    adapters.current = { ...(adapters.current as object), lookup: { find } };
+
+    return made;
+  };
+
+  it('gives the suggestions of the fake for "Example Farm", with the address trimmed', async () => {
+    const { fakeLookup } = await import('@ks/server/lookup/fake-lookup.mts');
+    const find = vi.fn(fakeLookup().find);
+
+    await withLookup(find);
+
+    const found = await lookUpAddressAction({ address: '  Example Farm ' });
+
+    expect(find).toHaveBeenCalledWith('Example Farm');
+    expect(found.ok && found.value.map(item => item.name)).toEqual([
+      'Example Farm',
+    ]);
+  });
+
+  it('gives unavailable as the adapter does', async () => {
+    await withLookup(vi.fn(async () => ({ error: 'unavailable', ok: false })));
+
+    expect(await lookUpAddressAction({ address: 'x' })).toEqual({
+      error: 'unavailable',
+      ok: false,
+    });
+  });
+
+  it('refuses a signed-out call and calls no adapter', async () => {
+    const find = vi.fn();
+    const { signedOut } = await withLookup(find);
+
+    signedOut();
+
+    expect(await lookUpAddressAction({ address: 'x' })).toEqual({
+      error: 'not-found',
+      ok: false,
+    });
+    expect(find).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['an empty address', { address: '' }],
+    ['a blank address', { address: '   ' }],
+    ['an address of 501', { address: 'x'.repeat(501) }],
+    ['an address with a NUL character', { address: 'a\0b' }],
+    ['an unknown key', { address: 'x', treeId: PIN }],
+    ['no address', {}],
+  ])('gives invalid for %s and calls no adapter', async (_what, raw) => {
+    const find = vi.fn();
+
+    await withLookup(find);
+
+    expect(await lookUpAddressAction(raw)).toEqual({
+      error: 'invalid',
+      ok: false,
+    });
+    expect(find).not.toHaveBeenCalled();
+  });
+
+  it('accepts an address of 500', async () => {
+    const find = vi.fn(async () => ({ ok: true, value: [] }));
+
+    await withLookup(find);
+
+    expect((await lookUpAddressAction({ address: 'x'.repeat(500) })).ok).toBe(
+      true
+    );
+  });
+
+  it('puts the address in no log or error when Photon fails', async () => {
+    const { photonLookup } = await import('@ks/server/lookup/photon.mts');
+    const spies = consoleSpies();
+    const failing = photonLookup({
+      fetch: async () => {
+        throw new Error('connect failed');
+      },
+    });
+
+    await withLookup(vi.fn(failing.find));
+
+    const result = await lookUpAddressAction({ address: 'secret farm' });
+
+    expect(result).toEqual({ error: 'unavailable', ok: false });
+
+    for (const spy of spies) {
+      expect(spy).not.toHaveBeenCalled();
+    }
   });
 });
 

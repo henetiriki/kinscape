@@ -33,8 +33,9 @@ const count = (text: string): Counts => {
   return counts;
 };
 
-// A step that fails or passes its limit leaves no report, and GitHub gives no outcome that tells
-// the two apart. The line names the limit, which is true for both.
+// A step that crashes or passes its limit leaves no report. GitHub gives no outcome that tells the
+// two apart, so the line names the limit, which is true for both. A step that fails under the floor
+// writes its report, so it has a table.
 const noReport = (limit: string | undefined): string =>
   limit !== undefined && /^[1-9]\d*$/.test(limit)
     ? `Stryker did not finish. The step limit is ${limit} minutes. See the job log.`

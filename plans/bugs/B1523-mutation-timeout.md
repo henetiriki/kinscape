@@ -57,6 +57,9 @@ The Bug says "Stryker did not finish in `<n>` minutes." A step that fails for an
 | `scripts/mutation-summary.mts`                | Changed       | `render` and `run` take `MUTATION_TIMEOUT_MINUTES` and write the line of D2                             |
 | `scripts/__tests__/mutation-summary.test.ts`  | Changed       | The new line, and the old line when the variable is unset                                               |
 | `scripts/__tests__/mutation-workflow.test.ts` | New           | The two tests of _Approach_                                                                             |
+| `scripts/mutate-globs.mts`                    | New           | `splitGlobs`: the one split of a `KINSCAPE_MUTATE` value                                                |
+| `scripts/__tests__/mutate-globs.test.ts`      | New           | The split, the trim, the empty globs and the comma inside braces                                        |
+| `stryker.config.mjs`                          | Changed       | `narrowed` calls `splitGlobs`                                                                           |
 | `.github/workflows/README.md`                 | Changed       | Only if `npm run workflows:diagram` changes it                                                          |
 | `plans/bugs/B1523-mutation-timeout.md`        | New           | This plan                                                                                               |
 
@@ -104,3 +107,4 @@ The Bug says "Stryker did not finish in `<n>` minutes." A step that fails for an
 - `lib/domain` has 15 folders, not 12 (D1). `trees` has no mutant.
 - The rows are `lib-domain-1` to `lib-domain-3`, with 839, 768 and 880 mutants of 2,487 (D1 A, from `--logLevel debug`). Row 1 holds `pins` and the small folders. Row 2 holds `map` and `dates`. Row 3 holds `boundaries`, `persons`, `places` and `relationships`.
 - The summary line names the limit only when `MUTATION_TIMEOUT_MINUTES` is a whole number above 0. Else it keeps "Stryker wrote no report."
+- Fix review: `stryker.config.mjs` and `mutation-workflow.test.ts` share `splitGlobs`. The Bug #1523 text of D2 is reworded (#1524 plan D2).

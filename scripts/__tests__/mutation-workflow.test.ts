@@ -5,10 +5,11 @@ import { parse } from 'yaml';
 import { z } from 'zod';
 
 import { trackedFiles } from '@ks/scripts/__tests__/tracked';
+import { splitGlobs } from '@ks/scripts/mutate-globs.mts';
 
-// B1523: a scope that passes its limit must fail its job and still write the summary and the upload.
-// Stryker has no "partial report", so the workflow keeps a step limit under the job limit. The job
-// then ends after its last step, not by a cancel that skips the steps.
+// A scope that passes its limit must fail its job and still write the summary and the upload. The
+// workflow keeps a step limit under the job limit, so the job ends after its last step. A cancel by
+// the job limit skips the later steps.
 
 const step = z.object({
   env: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
@@ -38,9 +39,6 @@ const { mutate } = workflow.parse(
 ).jobs;
 const rows = mutate.strategy.matrix.include;
 
-// KINSCAPE_MUTATE splits at each comma, so a scope is a comma-separated list of globs.
-const globs = (scope: string) => scope.split(',').map(glob => glob.trim());
-
 describe('the lib/domain rows of mutation.yml', () => {
   const domainRows = rows.filter(({ scope }) => scope.includes('lib/domain/'));
 
@@ -51,7 +49,7 @@ describe('the lib/domain rows of mutation.yml', () => {
         file,
         rows: domainRows
           .filter(({ scope }) =>
-            globs(scope).some(glob => matchesGlob(file, glob))
+            splitGlobs(scope).some(glob => matchesGlob(file, glob))
           )
           .map(({ name }) => name),
       }))

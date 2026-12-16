@@ -75,6 +75,8 @@ Behaviour item 3 drops "a result with no valid point", but no part of the Spec s
 | `scripts/word-count.mts`                            | changed       | If D6 is A: the `docs/infrastructure.md` budget                                                                      |
 | `scripts/__tests__/word-count.test.ts`              | changed       | The `docs/infrastructure.md` budget of 1340 (D6)                                                                     |
 | `server/action.mts`                                 | changed       | `treeAction` gives its body the `lookup` port                                                                        |
+| `__tests__/console-spies.ts`                        | new           | `consoleSpies()`: the one home of the `console` spies                                                                |
+| `server/auth/__tests__/sign-in.test.ts`             | changed       | Uses `consoleSpies()` and restores the spies in `afterEach`                                                          |
 
 ## Order of work
 
@@ -130,3 +132,4 @@ Behaviour item 3 drops "a result with no valid point", but no part of the Spec s
 - The scoping test forbids `appAdapters` in `app/`. `treeAction` in `server/action.mts` now passes `{ lookup }` as a third argument to its body, and the action uses that.
 - `scripts/__tests__/word-count.test.ts` pins the budget of D6, so its value changes to 1340.
 - The Photon section of `docs/infrastructure.md` is short, to stay inside the 1340-word budget of D6.
+- A review finding moved the `console` spies of three tests into `__tests__/console-spies.ts`. `sign-in.test.ts` and `actions.test.ts` use it.

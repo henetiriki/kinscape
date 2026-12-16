@@ -2,7 +2,7 @@
 
 - **Spec:** #1510
 - **Requirement IDs:** [PIN-01](../docs/requirements.md#pin-01), [PIN-02](../docs/requirements.md#pin-02)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -59,7 +59,7 @@ D3 says that the map "shows it as a map click does". On `main`, a map click with
 - **C.** The map centres on the point and keeps its zoom.
 - **Other:** your own.
 
-Recommended: A, because Coordinates already shows the point, and zoom 10 matches a search pick.
+**Answer: A** (@henetiriki)
 
 **D7 · Enter in the address field** · Decides: PO
 
@@ -69,7 +69,7 @@ The Spec gives keys only for an open list. On `main`, Enter in a field saves the
 - **B.** Enter saves the form, as in the other fields.
 - **Other:** your own.
 
-Recommended: A, because the user types an address to look it up, and a Save with no point only gives a field error.
+**Answer: A** (@henetiriki)
 
 **D8 · The focus while the list is open** · Decides: PO
 
@@ -79,7 +79,7 @@ After a press, the focus is on Look up. The Place name list has its keys on its 
 - **B.** The focus stays on Look up, and the button owns the keys.
 - **Other:** your own.
 
-Recommended: A, because a screen reader then reads the list as it reads the Place name list.
+**Answer: A** (@henetiriki)
 
 **D9 · An address edit after a press** · Decides: PO
 
@@ -89,7 +89,7 @@ Recommended: A, because a screen reader then reads the list as it reads the Plac
 - **B.** The list stays, and a pending answer still opens it.
 - **Other:** your own.
 
-Recommended: A, because a list then always matches the text in the field.
+**Answer: A** (@henetiriki)
 
 **D10 · The active row when the list opens** · Decides: PO
 
@@ -99,7 +99,7 @@ Recommended: A, because a list then always matches the text in the field.
 - **B.** No row is active until Down.
 - **Other:** your own.
 
-Recommended: A, because the design draws it, and Enter then picks the best match.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

@@ -146,21 +146,23 @@ The Spec estimates about 680 lines. The cap of `scripts/pr-checks.mts` is 660.
 
 ## Files that change
 
-| File                                                                             | New / changed | What                                         |
-| -------------------------------------------------------------------------------- | ------------- | -------------------------------------------- |
-| `design/canvas/project/Map-add-pin.dc.html`                                      | changed       | 9 variants                                   |
-| `design/canvas/project/Map-pin-count.dc.html`                                    | changed       | 5 variants                                   |
-| `design/canvas/project/Map-pin-fan-phone.dc.html`                                | changed       | 2 variants                                   |
-| `design/canvas/project/Map.dc.html`                                              | changed       | 3 variants; the `LOOKUP_SOURCE` line (D10 A) |
-| `design/canvas/project/<wrapper>.dc.html`                                        | new           | 19 wrappers of the Approach table            |
-| `design/canvas/project/Draft-*.dc.html`                                          | new           | 6 draft boards on the Drafts page            |
-| `design/canvas/project/canvas.json`, `design/canvas/export.json`                 | changed       | An entry for each new board and snapshot     |
-| `design/DESIGN.md`                                                               | changed       | 25 Screens rows                              |
-| `design/topics/components.md`                                                    | changed       | Each new part, from its draft board          |
-| `design/topics/map.md`                                                           | changed       | The `sources-lookup` exception (D10 A)       |
-| `lib/design/__tests__/screens.test.ts`                                           | changed       | 25 names in `NO_ENTRY`                       |
-| `lib/design/__tests__/design.test.ts`, `scripts/__tests__/design-export.test.ts` | changed       | Snapshot count 129 → 154                     |
-| `design/canvas/project/ds/`, `design/canvas/VERSION`                             | changed       | Steps 4, 5 and 7.4                           |
+| File                                                                             | New / changed | What                                                  |
+| -------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------- |
+| `design/canvas/project/Map-add-pin.dc.html`                                      | changed       | 9 variants                                            |
+| `design/canvas/project/Map-pin-count.dc.html`                                    | changed       | 5 variants                                            |
+| `design/canvas/project/Map-pin-fan-phone.dc.html`                                | changed       | 2 variants                                            |
+| `design/canvas/project/Map.dc.html`                                              | changed       | 3 variants; the `LOOKUP_SOURCE` line (D10 A)          |
+| `design/canvas/project/<wrapper>.dc.html`                                        | new           | 19 wrappers of the Approach table                     |
+| `design/canvas/project/Draft-*.dc.html`                                          | new           | 6 draft boards on the Drafts page                     |
+| `design/canvas/project/canvas.json`, `design/canvas/export.json`                 | changed       | An entry for each new board and snapshot              |
+| `design/DESIGN.md`                                                               | changed       | 25 Screens rows                                       |
+| `design/topics/components.md`                                                    | changed       | Each new part, from its draft board                   |
+| `design/topics/map.md`                                                           | changed       | The `sources-lookup` exception (D10 A)                |
+| `lib/design/__tests__/screens.test.ts`                                           | changed       | 25 names in `NO_ENTRY`                                |
+| `lib/design/__tests__/design.test.ts`, `scripts/__tests__/design-export.test.ts` | changed       | Snapshot count 129 → 154                              |
+| `lib/design/shots.mts`, `lib/design/__tests__/shots.test.ts`                     | changed       | Two tall draft boards render as full pages            |
+| `scripts/word-count.mts`, `scripts/__tests__/word-count.test.ts`                 | changed       | Higher word limits of `DESIGN.md` and `components.md` |
+| `design/canvas/project/ds/`, `design/canvas/VERSION`                             | changed       | Steps 4, 5 and 7.4                                    |
 
 The workflow Design: Render snapshots writes `design/source/*.html`, `design/*.jpg` and `design/cards/`.
 

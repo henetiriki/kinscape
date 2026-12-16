@@ -18,7 +18,7 @@ Trim each bullet to its look and to the facts that no code or test holds. Rules:
 - Cut a use-case aside that the folder table or a screen already gives.
 - Write each changed line in STE.
 
-The file falls from 3,750 to about 3,140 words by `wc`. The 56 older bullets lose about 20%. The 15 unbuilt bullets stay whole, which is why the cut is smaller than 35%.
+The file falls from 3,750 to about 3,240 words by `wc`. The 56 older bullets lose about 17%. The 15 unbuilt bullets stay whole, which is why the cut is smaller than 35%.
 
 Then run steps 2 to 6 of [Changing the design system](../../design/CANVAS.md#changing-the-design-system) on this branch. No board shows the changed text, so step 7 does not run.
 
@@ -106,5 +106,5 @@ Answer: trim each in the plan of the Spec that builds its component. The new par
 ## Deviations
 
 - Big: the tech lead added the guard test and the `COMPONENTS.md` wording to this Chore after the trim. This changes the scope. The plan above holds the revised scope.
-- The cut is about 610 words, not about 1,000. GEO.2 added 10 unbuilt bullets after the plan draft. They stay whole.
+- The cut is about 510 words, not about 1,000. GEO.2 added 10 unbuilt bullets after the plan draft. They stay whole. The review added 12 file pointers, about 100 words.
 - The **Segmented control** bullet keeps its "(date precision, play speed)" aside. `lib/design/__tests__/cards.test.ts` matches that text.

@@ -2,7 +2,7 @@
 
 - **Spec:** #1508
 - **Requirement IDs:** [PIN-01](../docs/requirements.md#pin-01), [NFR-08](../docs/requirements.md#nfr-08)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -38,7 +38,7 @@ Behaviour item 3 drops "a result with no valid point", but no part of the Spec s
 - **B.** A GeoJSON `Point` with a longitude from −180 to 180 and a latitude from −90 to 90, as `placeInputSchema` checks.
 - **Other:** your own.
 
-Recommended: A, because the Summary promises suggestions inside the map bounds, and the camera moves only to a Place inside `MAX_BOUNDS`. B costs the same and keeps a point that `bbox` should have dropped.
+**Answer: A** (@henetiriki)
 
 **D6 · The word budget of `docs/infrastructure.md`** · Decides: Tech lead
 
@@ -48,7 +48,7 @@ Recommended: A, because the Summary promises suggestions inside the map bounds, 
 - **B.** Shorten other rows of `docs/infrastructure.md` to make room. Cost: edits of text that this Spec does not own.
 - **Other:** your own.
 
-Recommended: A, because the file must record each service, and a new service grows it. B costs no budget change, but it changes rows that other Specs own.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

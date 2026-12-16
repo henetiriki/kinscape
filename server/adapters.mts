@@ -37,7 +37,7 @@ const shared = globalThis as { kinscapeAdapters?: Adapters };
 
 /**
  * The sign-in port, session store, Tree store, throttle store and address lookup.
- * `KINSCAPE_MEMORY_ADAPTERS` makes all four stores memory, adds the read-only fixture Accounts and
+ * `KINSCAPE_MEMORY_ADAPTERS` makes the sign-in port and the three stores memory, adds the read-only fixture Accounts and
  * uses the fake lookup. Otherwise the database holds the sessions, Trees and throttle. Sign-in is
  * memory and the lookup is the fake under `KINSCAPE_MEMORY_SIGN_IN`. With it off, sign-in is
  * Supabase and the lookup is Photon. `parseEnv` refuses both flags on Vercel.

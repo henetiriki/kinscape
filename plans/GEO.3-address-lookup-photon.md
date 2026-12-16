@@ -123,7 +123,7 @@ Behaviour item 3 drops "a result with no valid point", but no part of the Spec s
 
 - The button, the list and the pick: GEO.4 (#1510).
 - The lookup states, "Use this name", the credit and the `data/sources.json` row: GEO.5 (#1511). If its e2e needs an "unavailable" answer, GEO.5 adds a set address to the fake.
-- Lookup as you type (#878 Q7).
+- Lookup as you type (#878).
 
 ## Deviations
 

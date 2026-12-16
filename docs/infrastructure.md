@@ -52,7 +52,7 @@ The address lookup (PIN-01) calls `https://photon.komoot.io/api/`, the public Ph
 
 - **Terms:** the [site](https://photon.komoot.io/) throttles extensive use and promises no uptime. A throttle or an outage gives "unavailable".
 - **Data:** OpenStreetMap, under the ODbL (NFR-08). GEO.5 records the credit.
-- **Self-hosting:** change only `URL_BASE` in `server/lookup/photon.mts`.
+- **A self-hosted Photon:** change only `URL_BASE` in `server/lookup/photon.mts`.
 
 ## Supabase
 

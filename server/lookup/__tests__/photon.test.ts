@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { consoleSpies } from '@ks/__tests__/console-spies';
 import { photonLookup } from '@ks/server/lookup/photon.mts';
 
 type Feature = {
@@ -201,9 +202,7 @@ describe('photonLookup', () => {
     ['a feature list that is not a list', answer({ features: 'x' })],
     ['a thrown fetch', new Error('connect failed')],
   ])('gives unavailable for %s, and logs nothing', async (_, response) => {
-    const spies = (['error', 'info', 'log', 'warn'] as const).map(method =>
-      vi.spyOn(console, method).mockImplementation(() => undefined)
-    );
+    const spies = consoleSpies();
     const { lookup } = lookupWith(response);
     const result = await lookup.find('secret address');
 

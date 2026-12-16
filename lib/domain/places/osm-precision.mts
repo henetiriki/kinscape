@@ -16,7 +16,7 @@ const PLACE_VALUES = new Map<string, PlacePrecision>([
 ]);
 
 /**
- * The precision of an OpenStreetMap result (#878 Q9, GEO.3 D3). It reads the `osm_key` and
+ * The precision of an OpenStreetMap result (GEO.3 D3). It reads the `osm_key` and
  * `osm_value` tags, so any OpenStreetMap service can use it. Any other pair gives `approximate`.
  */
 export const precisionOf = (key: string, value: string): PlacePrecision => {

@@ -66,10 +66,7 @@ export type PlacePrecision = PlaceInput['precision'];
 
 /** One address match: a point inside the map bounds, its name, and where it lies. */
 export type Suggestion = {
-  latitude: number;
-  longitude: number;
   name: string;
-  precision: PlacePrecision;
   province?: string;
   town?: string;
-};
+} & Pick<PlaceInput, 'latitude' | 'longitude' | 'precision'>;

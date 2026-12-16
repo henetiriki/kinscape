@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const jar = vi.hoisted(() => ({ get: vi.fn() }));
 const adapters = vi.hoisted(() => ({ current: undefined as unknown }));
@@ -10,6 +10,7 @@ vi.mock('@ks/server/adapters.mts', () => ({
 
 import type { PersonId, PinId, PlaceId } from '@ks/lib/domain/ids/types.ts';
 
+import { consoleSpies } from '@ks/__tests__/console-spies';
 import {
   createPinAction,
   lookUpAddressAction,
@@ -867,6 +868,10 @@ describe('savePlaceNamesAction', () => {
 
 // PIN-01
 describe('lookUpAddressAction', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   const withLookup = async (find: ReturnType<typeof vi.fn>) => {
     const made = await setup();
 
@@ -942,9 +947,7 @@ describe('lookUpAddressAction', () => {
 
   it('puts the address in no log or error when Photon fails', async () => {
     const { photonLookup } = await import('@ks/server/lookup/photon.mts');
-    const spies = (['error', 'info', 'log', 'warn'] as const).map(method =>
-      vi.spyOn(console, method).mockImplementation(() => undefined)
-    );
+    const spies = consoleSpies();
     const failing = photonLookup({
       fetch: async () => {
         throw new Error('connect failed');
@@ -960,8 +963,6 @@ describe('lookUpAddressAction', () => {
     for (const spy of spies) {
       expect(spy).not.toHaveBeenCalled();
     }
-
-    vi.restoreAllMocks();
   });
 });
 

@@ -2,7 +2,7 @@
 
 ## Design
 
-- **Jurisdiction popup:** "On this spot in {year}", the place name valid on that date, coordinates in mono, then the jurisdiction chain as level / name rows, then pins at that spot.
+- **Jurisdiction popup:** the place name valid on the Map date, coordinates in mono, then the jurisdiction chain as level / name rows, then pins at that spot.
 
 ## Props
 

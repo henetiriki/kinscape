@@ -2,7 +2,7 @@ The years before and after a point event in which its Pin shows.
 
 ## Design
 
-- **Event window field:** a name, a description, a Segmented control of 0, 1, 5, 10 and 25, and "yrs". It ends the Pins group.
+- **Event window field:** a name, a description, a Segmented control and the unit. It ends the Pins group.
 
 ## Props
 

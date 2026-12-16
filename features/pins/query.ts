@@ -90,12 +90,14 @@ export const useReloadPinDetails = () => {
 
 /**
  * The Person and their Pins from `/data/people/{id}/pins` (EXP-05). A 404 reads as an unknown
- * Person: the error has `status` 404, and `QueryProvider` does not retry it. The key starts with
+ * Person: the error has `status` 404, and `QueryProvider` does not retry it. With no `id` the query
+ * sends no request, so an id that fails validation costs none. The key starts with
  * `['pins']`, so a Pin save marks it as stale (`useWritePin`). The answer stays in memory only
  * (NFR-03).
  */
-export const usePersonPins = (id: string) =>
+export const usePersonPins = (id: string | undefined) =>
   useQuery({
+    enabled: id !== undefined,
     queryFn: () => fetchPinsJson<PersonPins>(`/data/people/${id}/pins`),
     queryKey: ['pins', 'person', id],
     staleTime: Infinity,

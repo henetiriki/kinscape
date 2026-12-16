@@ -79,7 +79,7 @@ const textOf = (message: SearchMessage): string => {
  * What a pick does. A Person with no Pin the map can show gets a message and no move. Hidden Pins
  * get a move and a message. A kept Pin gets a move that opens its popup when it ends.
  */
-const outcomeOf = (
+export const outcomeOf = (
   first: FirstPin,
   name: string,
   onOpen: (id: string) => void

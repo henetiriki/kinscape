@@ -18,6 +18,7 @@ import type {
 import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 import type { ParentLink } from '@ks/lib/domain/relationships/types.ts';
 
+import { usePersonPanel } from '@ks/app/@map/personPanel';
 import { useAddPin } from '@ks/app/@map/useAddPin';
 import {
   usePersonSearch,
@@ -106,6 +107,7 @@ const OpenPinPopup = ({
   onClose,
   onEdit,
   onNames,
+  onPerson,
   pin,
   place,
   places,
@@ -119,6 +121,8 @@ const OpenPinPopup = ({
   onEdit?: (id: MapPin['id'], placeId: MapPin['placeId']) => void;
   /** Opens the "Place names" dialog on a desktop. A phone edits no name. */
   onNames?: (target: NamesTarget) => void;
+  /** Opens the Person panel for the Person of the Pin, with their name, on a desktop. */
+  onPerson?: (id: string, name: string) => void;
   pin: MapPin;
   /** The point of the Pin on a desktop; none on a phone, where the popup sits in the date sheet. */
   place?: { x: number; y: number };
@@ -127,11 +131,12 @@ const OpenPinPopup = ({
 }) => {
   const { data, isError, isFetching, refetch } = usePinDetails(pin.id);
   const popupState = popupStateOf(Boolean(data), isError && !isFetching);
+  const personName = data && `${data.givenNames} ${data.surname}`.trim();
   const shared = {
     address: data?.address,
     chain: <ChainRows rows={data ? chainRowsOf(data.chain) : 'loading'} />,
     event: pin.eventType,
-    name: data && `${data.givenNames} ${data.surname}`.trim(),
+    name: personName,
     onAddHere:
       data && onAddHere
         ? () => {
@@ -151,6 +156,10 @@ const OpenPinPopup = ({
           onClose();
         }
       : undefined,
+    onName:
+      personName !== undefined && onPerson
+        ? () => onPerson(pin.personId, personName)
+        : undefined,
     onRetry: () => void refetch(),
     place: placeLineOf({ data, day, onClose, onNames, pin, places }),
     reading: readFuzzyDate(pin),
@@ -172,7 +181,8 @@ const pinProp = (
   close: () => void,
   { addHere, edit }: Pick<ReturnType<typeof useAddPin>, 'addHere' | 'edit'>,
   places: NamedPlace[] | undefined,
-  onNames: (target: NamesTarget) => void
+  onNames: (target: NamesTarget) => void,
+  onPerson: (id: string, name: string) => void
 ): NonNullable<ComponentProps<typeof MapShell>['pin']> => ({
   open: { id: open.id, position: [open.longitude, open.latitude] },
   popup: (form, day, place) => (
@@ -183,6 +193,7 @@ const pinProp = (
       onClose={close}
       onEdit={edit}
       onNames={form === 'floating' ? onNames : undefined}
+      onPerson={form === 'floating' ? onPerson : undefined}
       pin={open}
       place={form === 'floating' ? place : undefined}
       places={places}
@@ -475,6 +486,13 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     years,
   });
   const shellFilters = closingFilters(filters, messages.close);
+  const person = usePersonPanel({
+    closePopup: close,
+    keeps,
+    messages,
+    openPin,
+    years,
+  });
 
   return (
     <>
@@ -488,10 +506,18 @@ export const MapWithPins = (props: MapWithPinsProps) => {
         onClosePin={close}
         onEmptyClick={add.onEmptyClick}
         onOpenPin={openPin}
-        panel={add.panel}
+        panel={add.panel ?? person.panel}
         pin={
           open &&
-          pinProp(open, years, close, add, loads.places.loaded, names.onNames)
+          pinProp(
+            open,
+            years,
+            close,
+            add,
+            loads.places.loaded,
+            names.onNames,
+            person.show
+          )
         }
         search={personSearch.search}
         toast={saved ?? personSearch.toast ?? loads.toast}

@@ -47,6 +47,16 @@ it('moves the active row with Down, and Down twice then Enter picks the second r
   expect(result.current.open).toBe(false);
 });
 
+it('opens with the first row active on onShow, and Down then moves to the second', () => {
+  const { result } = setup();
+
+  act(() => result.current.onShow());
+  expect(result.current.open).toBe(true);
+  expect(result.current.active).toBe(0);
+  press(result, 'ArrowDown');
+  expect(result.current.active).toBe(1);
+});
+
 it('wraps from the last row to the first on Down, and from the first to the last on Up', () => {
   const { result } = setup(2);
 

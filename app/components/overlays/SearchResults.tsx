@@ -45,10 +45,15 @@ const Group = ({
   const headingId = `${optionId(id, group.id)}-heading`;
 
   return (
-    <div aria-labelledby={headingId} className={styles.group} role='group'>
-      <Text as='h3' id={headingId} variant='overline'>
-        {group.heading}
-      </Text>
+    <div
+      aria-labelledby={group.heading ? headingId : undefined}
+      className={styles.group}
+      role='group'>
+      {group.heading && (
+        <Text as='h3' id={headingId} variant='overline'>
+          {group.heading}
+        </Text>
+      )}
       {group.rows.map(row => {
         const rowId = optionId(id, row.id);
 

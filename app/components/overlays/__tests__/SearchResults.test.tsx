@@ -49,6 +49,17 @@ const list = (props: Partial<Parameters<typeof SearchResults>[0]> = {}) =>
   );
 
 // EXP-04, NFR-06
+describe('a group with no heading', () => {
+  it('draws no heading and has no name', () => {
+    list({ groups: [{ id: 'address', rows: places.rows }] });
+
+    expect(screen.queryByRole('heading')).toBeNull();
+    expect(screen.getByRole('group')).not.toHaveAttribute('aria-labelledby');
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+  });
+});
+
+// EXP-04, NFR-06
 describe('the search results list', () => {
   it('is a listbox of named groups, each with its heading and then its rows', () => {
     list();

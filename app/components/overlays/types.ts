@@ -44,9 +44,10 @@ export type PopupPin = {
   title: string;
 };
 
-/** A group of search results: a heading, its rows and an optional "more" line. */
+/** A group of search results: an optional heading, its rows and an optional "more" line. */
 export type ResultGroup = {
-  heading: string;
+  /** With no heading, the group draws none, and the list names it. */
+  heading?: string;
   id: string;
   /** The line after the last row, such as "3 more: type more letters". */
   more?: string;

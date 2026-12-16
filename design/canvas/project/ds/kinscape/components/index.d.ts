@@ -923,6 +923,13 @@ declare const placeNamesInputSchema: z.ZodObject<{
     placeId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PlaceId, string>>;
 }, z.core.$strict>;
 
+/**
+ * The address lookup port (PIN-01). `find` gives the suggestions for an address, an empty list for
+ * no match, or `unavailable`. It never throws, and its result holds no address.
+ */
+export type AddressLookup = {
+    find: (address: string) => Promise<Result<Suggestion[], 'unavailable'>>;
+};
 /** Why a text is not a point: `dms` is degrees, minutes and seconds, which the form does not read. */
 export type CoordinateError = 'dms' | 'not-decimal' | 'out-of-range' | 'required';
 /**
@@ -973,6 +980,12 @@ export type PlaceNamesInput = z.output<typeof placeNamesInputSchema>;
 export type PlaceNamesRequest = z.input<typeof placeNamesInputSchema>;
 /** How exactly a Place is known. Not the `Precision` of a date. */
 export type PlacePrecision = PlaceInput['precision'];
+/** One address match: a point inside the map bounds, its name, and where it lies. */
+export type Suggestion = {
+    name: string;
+    province?: string;
+    town?: string;
+} & Pick<PlaceInput, 'latitude' | 'longitude' | 'precision'>;
 
 /**
  * The most Relationships a list returns. A Tree holds about 2,000 Persons (NFR sizing) and about
@@ -1026,6 +1039,15 @@ export type RelationshipGroup = 'children' | 'parents' | 'spouses';
 export type RelationshipInput = z.output<typeof relationshipInputSchema>;
 /** Every result code of the Relationship actions: a refusal, a store error or an input error. */
 export type RelationshipSaveError = 'conflict' | 'divorce-before-marriage' | 'invalid' | 'not-found' | 'tree-full' | Refusal;
+
+/** An expected outcome: a value, or a named failure. Expected failures don't throw. */
+export type Result<T, E> = {
+    error: E;
+    ok: false;
+} | {
+    ok: true;
+    value: T;
+};
 
 /** The days a fact holds: `[validFrom, validTo)`, so `validTo` is exclusive; null = still current. */
 export type Validity = {

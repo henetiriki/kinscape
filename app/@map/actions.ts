@@ -13,11 +13,18 @@ import type { TreeRepository } from '@ks/server/trees/types.ts';
 import { chainOf } from '@ks/lib/domain/pins/chain.mts';
 import { checkPin, checkPinUpdate } from '@ks/lib/domain/pins/form.mts';
 import { mapPins } from '@ks/lib/domain/pins/map-pins.mts';
+import { MAX_ADDRESS } from '@ks/lib/domain/pins/schemas.mts';
 import { spanOf } from '@ks/lib/domain/pins/span.mts';
 import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 import { err, ok } from '@ks/lib/domain/result/result.mts';
+import { requiredText, textField } from '@ks/lib/domain/text/schemas.mts';
 import { treeAction } from '@ks/server/action.mts';
+import { appAdapters } from '@ks/server/adapters.mts';
 import { appData } from '@ks/server/boundaries/app-data';
+
+const lookupSchema = z.strictObject({
+  address: requiredText(textField(MAX_ADDRESS)),
+});
 
 type SaveError = 'conflict' | 'invalid' | 'not-found' | PinFieldErrors;
 
@@ -67,6 +74,17 @@ export const createPinAction = treeAction(
 
     return saved.ok ? mapPinOf(tree, saved.value) : saved;
   }
+);
+
+/**
+ * Looks up an address (PIN-01). `treeAction` checks the session before it parses, so a signed-out
+ * call gives `not-found` and an empty or too long address gives `invalid`, and neither calls the
+ * adapter. The answer is up to 5 suggestions or `unavailable`. It holds no Tree data.
+ * @later #1510
+ */
+export const lookUpAddressAction = treeAction(
+  lookupSchema,
+  (_tree, { address }) => appAdapters().lookup.find(address)
 );
 
 /**

@@ -52,6 +52,7 @@ describe('CONTROLS', () => {
       'CountMarker',
       'PinFan',
       'PinRow',
+      'PersonPanel',
       'EventGlyph',
       'Panel',
       'LayerGroup',

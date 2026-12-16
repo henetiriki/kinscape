@@ -20,10 +20,14 @@ import {
   FILTER_PEOPLE,
   FILTER_PEOPLE_WITH_ONE,
   FUZZY_DATE_HELPER,
+  JAN,
+  JAN_PINS,
   LAYER_GROUPS,
   LISTED_PINS,
   LONG_NOTES,
   MAP_DATE,
+  MARIA,
+  MARIA_PINS,
   NO_RESULTS,
   OTHER_NAME_RESULTS,
   panelTabs,
@@ -42,6 +46,7 @@ import {
   TWELVE_PINS,
 } from '#ks/lib/design/samples.mts';
 import { EVENT_TYPES } from '#ks/lib/domain/pins/schemas.mts';
+import { EVENT_WINDOW_YEARS } from '#ks/lib/domain/pins/shown.mts';
 import { DRAWN_LEGEND_ROWS } from '#ks/lib/ui/legend.mts';
 
 const FOCUS = ['active', 'focus', 'hover'] as const;
@@ -1115,6 +1120,25 @@ export const CARDS: Card[] = [
       one('PinRow · outside the life', {
         pin: LISTED_PINS[4],
         reason: 'outside-life',
+      }),
+    ],
+  },
+  {
+    box: PANEL_BOX,
+    design: ['Person panel'],
+    group: 'Map',
+    handlers: ['onClose', 'onEdit', 'onSelect'],
+    height: 1240,
+    name: 'PersonPanel',
+    pad: 0,
+    states: [
+      one('PersonPanel · Maria, five pins', {
+        pins: { person: MARIA, pins: MARIA_PINS },
+        years: EVENT_WINDOW_YEARS,
+      }),
+      one('PersonPanel · Jan, a pin before 1652', {
+        pins: { person: JAN, pins: JAN_PINS },
+        years: EVENT_WINDOW_YEARS,
       }),
     ],
   },

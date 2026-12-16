@@ -12,6 +12,9 @@
 // `include`. A comma inside braces also splits, so write 'lib/**/*.ts,lib/**/*.tsx', not
 // 'lib/**/*.{ts,tsx}'.
 //
+// A run with a score under 95% exits with code 1. To change the limit, set KINSCAPE_MUTATE_FLOOR
+// to a number from 0 to 100: KINSCAPE_MUTATE_FLOOR=0 never fails a narrowed local run.
+//
 // `npm run mutate -- --mutate <globs>` replaces the whole list, so the exclude globs no longer apply.
 import { execFileSync } from 'node:child_process';
 
@@ -60,6 +63,19 @@ const narrowed = (process.env.KINSCAPE_MUTATE ?? '')
   .map(glob => glob.trim())
   .filter(glob => glob !== '');
 
+// A score under this percentage fails the run: Stryker exits with code 1. mutation.yml sets
+// KINSCAPE_MUTATE_FLOOR from its `floor` input, and an empty value gives the default.
+const DEFAULT_FLOOR = 95;
+
+const floorText = (process.env.KINSCAPE_MUTATE_FLOOR ?? '').trim();
+const floor = floorText === '' ? DEFAULT_FLOOR : Number(floorText);
+
+if (!Number.isFinite(floor) || floor < 0 || floor > 100) {
+  throw new Error(
+    `KINSCAPE_MUTATE_FLOOR must be a number from 0 to 100, not "${floorText}"`
+  );
+}
+
 const gitFileText = JSON.stringify(gitFile).replaceAll(' ', '\\u0020');
 
 const config = {
@@ -76,6 +92,7 @@ const config = {
   ],
   mutator: { excludedMutations: ['ArrowFunction'] },
   testRunner: 'vitest',
+  thresholds: { break: floor },
 };
 
 export default config;

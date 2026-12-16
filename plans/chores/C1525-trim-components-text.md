@@ -22,6 +22,17 @@ The file falls from 3,750 to about 3,140 words by `wc`. The 56 older bullets los
 
 Then run steps 2 to 6 of [Changing the design system](../../design/CANVAS.md#changing-the-design-system) on this branch. No board shows the changed text, so step 7 does not run.
 
+### Added scope: stop the duplication coming back
+
+Nothing enforces the rule in `COMPONENTS.md`, and its step 2 asks for "each accessible name". The tech lead added two changes to this Chore:
+
+- **Guard test.** `lib/design/components-text.mts` holds `repeatedStrings`. It parses each source file under `app/`, `features/` and `lib/` (not tests, not `lib/design/`) with `ts.createSourceFile`. It collects string literals, template literals with no substitution and JSX text. A comment never counts. It reports each quoted string of a Components bullet that has 3 or more words and equals one of them. `lib/design/__tests__/components-text.test.ts` covers each branch with fixtures and runs the real bullets and files once.
+- **Wording.** Step 2 of `design/COMPONENTS.md` drops "accessible name" and names the guard test. A new paragraph says that a Spec that builds a component with an existing bullet lists the bullet in _Files that change_ and trims it.
+
+The test flagged 3 strings that the first trim left: "Add a name", "Address as recorded" and "Add a pin here". Each is cut from its bullet. Two are GEO.2 bullets.
+
+Known gap: the test does not flag a string that the code builds with a substitution (such as "{name} has no pins yet."), or text that sits only in a comment. Review catches these.
+
 ## Decisions
 
 **D1 · UI strings in the design system README** · Decides: Tech lead
@@ -36,16 +47,27 @@ Recommended: A, because `COMPONENTS.md` allows it and the code stays the one hom
 
 Answer: A, by approval of the recommended option.
 
+**D2 · What the guard test flags** · Decides: Tech lead
+
+Answer: a quoted string of 3 or more words that a source file holds as a whole string. No allowlist. Control labels of 1 or 2 words stay in the text.
+
+**D3 · The 10 GEO.2 bullets** · Decides: Tech lead
+
+Answer: trim each in the plan of the Spec that builds its component. The new paragraph of `COMPONENTS.md` records it.
+
 ## Files that change
 
 | File                                                                    | New / changed | What                                             |
 | ----------------------------------------------------------------------- | ------------- | ------------------------------------------------ |
 | `design/topics/components.md`                                           | changed       | The trim                                         |
 | `plans/chores/C1525-trim-components-text.md`                            | new           | This plan                                        |
+| `lib/design/components-text.mts`                                        | new           | `repeatedStrings`                                |
+| `lib/design/__tests__/components-text.test.ts`                          | new           | Fixture cases and the case of the real files     |
+| `design/COMPONENTS.md`                                                  | changed       | Step 2, and the paragraph for a built component  |
 | `design/canvas/project/ds/kinscape/README.md`, `components/*/README.md` | changed       | Copies of the trimmed bullets, from steps 3 to 5 |
 | `design/canvas/project/canvas.json`, `design/canvas/VERSION`            | changed       | Install refresh of steps 4 and 5                 |
 
-`design/topics/components.md` is a `DESIGN_FILES` file, so it is a hand-back path. The tech lead builds this Chore in a local session. No test changes: tests name the file by path, and `cards.test.ts` reads its bullets (see Deviations).
+`design/topics/components.md` is a `DESIGN_FILES` file, so it is a hand-back path. The tech lead builds this Chore in a local session. No existing test changes: tests name the file by path, and `cards.test.ts` reads its bullets (see Deviations). `COMPONENTS.md` and the new test are not design system inputs.
 
 ## Order of work
 
@@ -56,6 +78,7 @@ Answer: A, by approval of the recommended option.
 5. Run "Refreshing the canvas copy" (5.1 to 5.5).
 6. Push the branch. If the `design` or `gallery` job fails on a snapshot or a card image, run the workflow Design: Render snapshots on it.
 7. Open the pull request from the template with the title `C.1525: Trim the components text to the look`.
+8. Added scope: write the guard test first. Run it, and see it fail on the 3 strings. Cut the 3 strings. Edit `COMPONENTS.md`. Run steps 2 to 5 again, because `components.md` changed. Push.
 
 ## Risks
 
@@ -71,6 +94,7 @@ Answer: A, by approval of the recommended option.
 | Each file under `canvas/project/ds/kinscape/` has the sha256 of `.design-system/project/` | The README check of `design/CANVAS.md` (step 5)                        |
 | `npm run words` passes, and the word count of the file is lower                           | `npm run words`, and `wc -w design/topics/components.md`               |
 | `npm run design-system` finds each bullet name that `states.mts` uses                     | `npm run design-system`, and `lib/design/__tests__/cards.test.ts`      |
+| A Components bullet that quotes a string that the code holds fails a test                 | `lib/design/__tests__/components-text.test.ts`                         |
 
 ## Out of scope
 
@@ -80,5 +104,6 @@ Answer: A, by approval of the recommended option.
 
 ## Deviations
 
+- Big: the tech lead added the guard test and the `COMPONENTS.md` wording to this Chore after the trim. This changes the scope. The plan above holds the revised scope.
 - The cut is about 610 words, not about 1,000. GEO.2 added 10 unbuilt bullets after the plan draft. They stay whole.
 - The **Segmented control** bullet keeps its "(date precision, play speed)" aside. `lib/design/__tests__/cards.test.ts` matches that text.

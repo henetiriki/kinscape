@@ -113,6 +113,7 @@ export const MapPinPopupScreen = ({ look }: { look: Look }) => {
           <PlacedPinPopup
             {...popup}
             {...FARM.desktop}
+            onName={noop}
             place={popup.place && { ...popup.place, onOpen: noop }}
           />
         )

@@ -62,6 +62,7 @@ export const PlaceNamesScreen = ({ look }: { look: keyof typeof LOOKS }) => {
             <PlacedPinPopup
               {...popup}
               {...FARM.desktop}
+              onName={noop}
               place={{ onOpen: noop }}
             />
           ) : undefined

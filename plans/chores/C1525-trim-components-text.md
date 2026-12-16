@@ -57,15 +57,16 @@ Answer: trim each in the plan of the Spec that builds its component. The new par
 
 ## Files that change
 
-| File                                                                    | New / changed | What                                             |
-| ----------------------------------------------------------------------- | ------------- | ------------------------------------------------ |
-| `design/topics/components.md`                                           | changed       | The trim                                         |
-| `plans/chores/C1525-trim-components-text.md`                            | new           | This plan                                        |
-| `lib/design/components-text.mts`                                        | new           | `repeatedStrings`                                |
-| `lib/design/__tests__/components-text.test.ts`                          | new           | Fixture cases and the case of the real files     |
-| `design/COMPONENTS.md`                                                  | changed       | Step 2, and the paragraph for a built component  |
-| `design/canvas/project/ds/kinscape/README.md`, `components/*/README.md` | changed       | Copies of the trimmed bullets, from steps 3 to 5 |
-| `design/canvas/project/canvas.json`, `design/canvas/VERSION`            | changed       | Install refresh of steps 4 and 5                 |
+| File                                                                     | New / changed | What                                             |
+| ------------------------------------------------------------------------ | ------------- | ------------------------------------------------ |
+| `design/topics/components.md`                                            | changed       | The trim                                         |
+| `plans/chores/C1525-trim-components-text.md`                             | new           | This plan                                        |
+| `lib/design/components-text.mts`                                         | new           | `repeatedStrings`                                |
+| `lib/design/__tests__/components-text.test.ts`                           | new           | Fixture cases and the case of the real files     |
+| `design/COMPONENTS.md`                                                   | changed       | Step 2, and the paragraph for a built component  |
+| `design/canvas/project/ds/kinscape/README.md`, `components/*/README.md`  | changed       | Copies of the trimmed bullets, from steps 3 to 5 |
+| `design/canvas/project/ds/kinscape/checksums.json`, `design-system.json` | changed       | Hashes and stamp of steps 3 to 5                 |
+| `design/canvas/project/canvas.json`, `design/canvas/VERSION`             | changed       | Install refresh of steps 4 and 5                 |
 
 `design/topics/components.md` is a `DESIGN_FILES` file, so it is a hand-back path. The tech lead builds this Chore in a local session. No existing test changes: tests name the file by path, and `cards.test.ts` reads its bullets (see Deviations). `COMPONENTS.md` and the new test are not design system inputs.
 

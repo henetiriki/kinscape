@@ -15,7 +15,7 @@ Follow these steps in order:
 
 If the app has the component and the design system does not, do steps 2 and 3 above. Draw no draft board.
 
-When a Spec builds a component whose bullet is already in the Components text, list that bullet in _Files that change_ of the plan. Trim it to the look. Delete each string that the code holds and each behaviour that a test asserts. The guard test fails on a string that stays.
+When a Spec builds a component whose bullet is already in the Components text, list that bullet in _Files that change_ of the plan. Trim it to the look. Delete each string that the code holds and each behaviour that a test asserts.
 
 ## Board swap prompt
 

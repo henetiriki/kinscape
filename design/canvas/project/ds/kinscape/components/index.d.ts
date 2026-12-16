@@ -1597,9 +1597,9 @@ declare const PinList: ({ onEdit, onSelect, pins, years, }: {
 }) => import("react").JSX.Element[];
 /**
  * The left panel of the map for one Person: the name, the life dates and Close, over the list of
- * Pins that scrolls (EXP-05). `view` sets the state: loading, failed, loaded or unknown. Esc with
- * the focus in the panel calls `onClose` in each state and keeps the Esc from the document, so an
- * open Pin popup stays open.
+ * Pins that scrolls (EXP-05). `view` sets the state: loading, failed, loaded or unknown. In each
+ * state, Esc with the focus in the panel calls `onClose`. The panel keeps the Esc from the
+ * document, so an open Pin popup stays open.
  */
 export declare const PersonPanel: ({ onClose, onEdit, onSelect, view, years, }: {
     onClose: () => void;

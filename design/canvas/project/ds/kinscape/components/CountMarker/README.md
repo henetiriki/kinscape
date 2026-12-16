@@ -2,7 +2,7 @@ One marker for a Place that shows several Pins (PIN-06).
 
 ## Design
 
-- **Count marker:** A `--pin` circle with the count marks a Place with two or more Pins on the Map date.
+- **Count marker:** A `--pin` circle with the count marks a Place with two or more Pins on the Map date. `CountMarker.tsx` holds its name.
 
 ## Props
 

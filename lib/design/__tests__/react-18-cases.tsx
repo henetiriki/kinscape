@@ -8,6 +8,8 @@ import * as React from 'react';
 import { isValidElement } from 'react';
 import { afterEach, beforeEach, expect, vi } from 'vitest';
 
+import type { PersonPanelView } from '@ks/features/map/types';
+
 import { ActionBar } from '@ks/app/components/actions/ActionBar';
 import { ArrowLink } from '@ks/app/components/actions/ArrowLink';
 import { Button } from '@ks/app/components/actions/Button';
@@ -1085,7 +1087,7 @@ export const CASES: [string, ReactElement][] = [
       onClose={noop}
       onEdit={noop}
       onSelect={noop}
-      pins={{ person: MARIA, pins: MARIA_PINS }}
+      view={{ pins: { person: MARIA, pins: MARIA_PINS }, state: 'loaded' }}
       years={EVENT_WINDOW_YEARS}
     />,
   ],
@@ -1096,10 +1098,28 @@ export const CASES: [string, ReactElement][] = [
       onClose={noop}
       onEdit={noop}
       onSelect={noop}
-      pins={{ person: JAN, pins: JAN_PINS }}
+      view={{ pins: { person: JAN, pins: JAN_PINS }, state: 'loaded' }}
       years={EVENT_WINDOW_YEARS}
     />,
   ],
+  ...(
+    [
+      ['loading', { state: 'loading' }],
+      ['failed', { name: 'Maria Rossouw', onRetry: noop, state: 'failed' }],
+      ['no pins', { pins: { person: MARIA, pins: [] }, state: 'loaded' }],
+      ['unknown person', { state: 'unknown' }],
+    ] as [string, PersonPanelView][]
+  ).map(([name, view]): [string, ReactElement] => [
+    `PersonPanel · ${name}`,
+    <PersonPanel
+      key={name}
+      onClose={noop}
+      onEdit={noop}
+      onSelect={noop}
+      view={view}
+      years={EVENT_WINDOW_YEARS}
+    />,
+  ]),
   ['Legend · default', <Legend key='legend' />],
   ['Legend · drawn marks', <Legend key='drawn' rows={DRAWN_LEGEND_ROWS} />],
   ...EVENT_TYPES.map((event): [string, ReactElement] => [

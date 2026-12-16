@@ -11,5 +11,5 @@ The left panel of the map for one Person: the name, the life dates and Close, ov
 | `onClose` | `() => void` | yes |  |
 | `onEdit` | `((pin: ListedPin) => void)` | no |  |
 | `onSelect` | `(pin: ListedPin) => void` | yes |  |
-| `pins` | `PersonPins` | yes |  |
+| `view` | `PersonPanelView` | yes |  |
 | `years` | `number` | yes |  |

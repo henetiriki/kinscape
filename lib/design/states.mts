@@ -1127,17 +1127,33 @@ export const CARDS: Card[] = [
     box: PANEL_BOX,
     design: ['Person panel'],
     group: 'Map',
-    handlers: ['onClose', 'onEdit', 'onSelect'],
+    handlers: ['onClose', 'onEdit', 'onSelect', 'view.onRetry'],
     height: 1240,
     name: 'PersonPanel',
     pad: 0,
     states: [
       one('PersonPanel · Maria, five pins', {
-        pins: { person: MARIA, pins: MARIA_PINS },
+        view: { pins: { person: MARIA, pins: MARIA_PINS }, state: 'loaded' },
         years: EVENT_WINDOW_YEARS,
       }),
       one('PersonPanel · Jan, a pin before 1652', {
-        pins: { person: JAN, pins: JAN_PINS },
+        view: { pins: { person: JAN, pins: JAN_PINS }, state: 'loaded' },
+        years: EVENT_WINDOW_YEARS,
+      }),
+      one('PersonPanel · loading', {
+        view: { state: 'loading' },
+        years: EVENT_WINDOW_YEARS,
+      }),
+      one('PersonPanel · failed', {
+        view: { name: 'Maria Rossouw', state: 'failed' },
+        years: EVENT_WINDOW_YEARS,
+      }),
+      one('PersonPanel · no pins', {
+        view: { pins: { person: MARIA, pins: [] }, state: 'loaded' },
+        years: EVENT_WINDOW_YEARS,
+      }),
+      one('PersonPanel · unknown person', {
+        view: { state: 'unknown' },
         years: EVENT_WINDOW_YEARS,
       }),
     ],

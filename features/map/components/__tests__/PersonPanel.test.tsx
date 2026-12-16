@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { PersonPanelView } from '@ks/features/map/types';
 import type { PersonSummary } from '@ks/lib/domain/persons/types';
 
 import { PersonPanel, PinList } from '@ks/features/map/components/PersonPanel';
@@ -15,17 +16,121 @@ const show = (
     <PersonPanel
       onClose={() => {}}
       onSelect={() => {}}
-      pins={{ person, pins: MARIA_PINS }}
+      view={{ pins: { person, pins: MARIA_PINS }, state: 'loaded' }}
       years={EVENT_WINDOW_YEARS}
       {...props}
     />
   );
 
+const VIEWS: [string, PersonPanelView][] = [
+  ['loading', { state: 'loading' }],
+  ['failed', { onRetry: () => {}, state: 'failed' }],
+  ['no pins', { pins: { person: MARIA, pins: [] }, state: 'loaded' }],
+  ['unknown', { state: 'unknown' }],
+];
+
+/** The width step of each `LoadingBar`, in document order. */
+const widths = () =>
+  screen
+    .getAllByTestId('loading-bar')
+    .map(bar => bar.getAttribute('data-width'));
+
+describe('PersonPanel states', () => {
+  // EXP-05
+  it('loading with no name shows a bar in the header and three bars in the body', () => {
+    show({ view: { state: 'loading' } });
+
+    expect(widths()).toEqual(['m', 'l', 'l', 'l']);
+    expect(
+      // eslint-disable-next-line testing-library/no-node-access -- the busy part has no role to query
+      screen.getAllByTestId('loading-bar')[1].parentElement
+    ).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByRole('heading')).toBeNull();
+    expect(screen.queryByText(/\d{4}/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Wynberg/ })).toBeNull();
+  });
+
+  // EXP-05
+  it('loading with a name shows the name and no header bar', () => {
+    show({ view: { name: 'Maria Rossouw', state: 'loading' } });
+
+    screen.getByRole('heading', { level: 3, name: 'Maria Rossouw' });
+    expect(widths()).toEqual(['l', 'l', 'l']);
+  });
+
+  // EXP-05
+  it('failed shows the error and runs onRetry on "Try again"', () => {
+    const onRetry = vi.fn();
+
+    show({ view: { name: 'Maria Rossouw', onRetry, state: 'failed' } });
+    screen.getByRole('alert');
+    screen.getByText("Couldn't load the pins");
+    screen.getByText("The pins didn't load.");
+    screen.getByRole('heading', { level: 3, name: 'Maria Rossouw' });
+    expect(screen.queryByText(/\d{4}/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  // EXP-05
+  it('failed with no name shows only Close in the header', () => {
+    show({ view: { onRetry: () => {}, state: 'failed' } });
+
+    expect(screen.queryByRole('heading')).toBeNull();
+    screen.getByRole('button', { name: 'Close' });
+  });
+
+  // EXP-05
+  it('no pins shows the line and the life dates', () => {
+    show({ view: { pins: { person: MARIA, pins: [] }, state: 'loaded' } });
+
+    expect(screen.getByText('Maria Rossouw has no pins yet.')).toBeVisible();
+    expect(screen.getByText('1850 – 1921')).toBeVisible();
+  });
+
+  // EXP-05
+  it('trims the name of a Person with no surname in the header and the no-pins line', () => {
+    const person = { ...MARIA, surname: '' };
+
+    show({ view: { pins: { person, pins: [] }, state: 'loaded' } });
+
+    expect(screen.getByRole('heading').textContent).toBe('Maria');
+    expect(screen.getByText(/has no pins yet/).textContent).toBe(
+      'Maria has no pins yet.'
+    );
+  });
+
+  // EXP-05
+  it('unknown shows the line, no name and no body', () => {
+    show({ view: { state: 'unknown' } });
+
+    screen.getByText("This person isn't in the tree.");
+    expect(screen.queryByRole('heading')).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.queryByText(/no pins yet/)).toBeNull();
+  });
+
+  // EXP-05
+  it.each(VIEWS)('runs onClose on Close and on Esc when %s', (_, view) => {
+    const onClose = vi.fn();
+
+    show({ onClose, view });
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.keyDown(screen.getByRole('complementary'), { key: 'Escape' });
+
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('PersonPanel', () => {
   // EXP-05
   it('shows the name, the life dates and a row for each Pin in the order given', () => {
     show({
-      pins: { person: MARIA, pins: MARIA_PINS.slice(0, 3) },
+      view: {
+        pins: { person: MARIA, pins: MARIA_PINS.slice(0, 3) },
+        state: 'loaded',
+      },
     });
 
     screen.getByRole('complementary', { name: 'Person panel' });
@@ -62,7 +167,7 @@ describe('PersonPanel', () => {
 
   // EXP-05
   it('gives the 1640 row of Jan its reason', () => {
-    show({ pins: { person: JAN, pins: JAN_PINS } }, JAN);
+    show({ view: { pins: { person: JAN, pins: JAN_PINS }, state: 'loaded' } });
 
     screen.getByText('Not on the map: it starts in 1652.');
     expect(screen.queryByRole('button', { name: /Baptism/ })).toBeNull();

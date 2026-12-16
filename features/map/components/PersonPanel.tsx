@@ -1,9 +1,13 @@
 import type { KeyboardEvent } from 'react';
 
+import type { PersonPanelView } from '@ks/features/map/types';
 import type { ListedPin, PersonPins } from '@ks/lib/domain/pins/types';
 
+import { Button } from '@ks/app/components/actions/Button';
 import { DateText } from '@ks/app/components/actions/DateText';
 import { IconButton } from '@ks/app/components/actions/IconButton';
+import { Alert } from '@ks/app/components/feedback/Alert';
+import { LoadingBar } from '@ks/app/components/feedback/LoadingBar';
 import { Icon } from '@ks/app/components/foundation/Icon';
 import { Text } from '@ks/app/components/foundation/Text';
 import { isFreeEscape } from '@ks/app/components/overlays/useDismiss';
@@ -37,22 +41,106 @@ export const PinList = ({
     />
   ));
 
+const fullName = ({ givenNames, surname }: PersonPins['person']) =>
+  `${givenNames} ${surname}`.trim();
+
+/** The name for the header: the Person's, or the `name` that the caller gave. None if unknown. */
+const headName = (view: PersonPanelView) => {
+  if (view.state === 'loaded') return fullName(view.pins.person);
+
+  return view.state === 'unknown' ? undefined : view.name;
+};
+
+/** The header: the name and the life dates, a bar or no name, and Close at the right. */
+const Head = ({
+  onClose,
+  view,
+}: {
+  onClose: () => void;
+  view: PersonPanelView;
+}) => {
+  const name = headName(view);
+
+  return (
+    <div className={styles.head}>
+      <div className={styles.titles}>
+        {view.state === 'unknown' && (
+          <Text as='p' variant='body'>
+            This person isn&apos;t in the tree.
+          </Text>
+        )}
+        {name && (
+          <Text as='h3' variant='h3'>
+            {name}
+          </Text>
+        )}
+        {!name && view.state === 'loading' && <LoadingBar width='m' />}
+        {view.state === 'loaded' && <DateText dates={view.pins.person} />}
+      </div>
+      <span className={styles.close}>
+        <IconButton label='Close' onClick={onClose}>
+          <Icon name='close' size='m' />
+        </IconButton>
+      </span>
+    </div>
+  );
+};
+
+/** The body of the loading, failed and no-pins states. */
+const StateBody = ({ view }: { view: PersonPanelView }) => {
+  if (view.state === 'loading') {
+    return (
+      <div aria-busy='true' className={styles.state} data-state='loading'>
+        <LoadingBar width='l' />
+        <LoadingBar width='l' />
+        <LoadingBar width='l' />
+      </div>
+    );
+  }
+
+  if (view.state === 'failed') {
+    return (
+      <div className={styles.state} data-state='failed'>
+        <Alert title="Couldn't load the pins" tone='error'>
+          The pins didn&apos;t load.
+        </Alert>
+        <div className={styles.actions}>
+          <Button onClick={view.onRetry} variant='secondary'>
+            Try again
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (view.state === 'unknown') return null;
+
+  return (
+    <div className={styles.state}>
+      <Text as='p' variant='body'>
+        {`${fullName(view.pins.person)} has no pins yet.`}
+      </Text>
+    </div>
+  );
+};
+
 /**
  * The left panel of the map for one Person: the name, the life dates and Close, over the list of
- * Pins that scrolls (EXP-05). Esc with the focus in the panel calls `onClose` and keeps the Esc from
- * the document, so an open Pin popup stays open.
+ * Pins that scrolls (EXP-05). `view` sets the state: loading, failed, loaded or unknown. In each
+ * state, Esc with the focus in the panel calls `onClose`. The panel keeps the Esc from the
+ * document, so an open Pin popup stays open.
  */
 export const PersonPanel = ({
   onClose,
   onEdit,
   onSelect,
-  pins: { person, pins },
+  view,
   years,
 }: {
   onClose: () => void;
   onEdit?: (pin: ListedPin) => void;
   onSelect: (pin: ListedPin) => void;
-  pins: PersonPins;
+  view: PersonPanelView;
   years: number;
 }) => {
   const closeOnEscape = (event: KeyboardEvent) => {
@@ -67,29 +155,22 @@ export const PersonPanel = ({
     <aside
       aria-label='Person panel'
       className={styles.panel}
+      data-state={view.state}
       onKeyDown={closeOnEscape}>
-      <div className={styles.head}>
-        <div className={styles.titles}>
-          <Text as='h3' variant='h3'>
-            {`${person.givenNames} ${person.surname}`}
-          </Text>
-          <DateText dates={person} />
+      <Head onClose={onClose} view={view} />
+      {view.state === 'loaded' && view.pins.pins.length > 0 ? (
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a keyboard user scrolls a list that has no button, such as one with only rows that carry a reason
+        <div className={styles.body} data-density='dense' tabIndex={0}>
+          <PinList
+            onEdit={onEdit}
+            onSelect={onSelect}
+            pins={view.pins.pins}
+            years={years}
+          />
         </div>
-        <span className={styles.close}>
-          <IconButton label='Close' onClick={onClose}>
-            <Icon name='close' size='m' />
-          </IconButton>
-        </span>
-      </div>
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a keyboard user scrolls a list that has no button, such as one with only rows that carry a reason */}
-      <div className={styles.body} data-density='dense' tabIndex={0}>
-        <PinList
-          onEdit={onEdit}
-          onSelect={onSelect}
-          pins={pins}
-          years={years}
-        />
-      </div>
+      ) : (
+        <StateBody view={view} />
+      )}
     </aside>
   );
 };

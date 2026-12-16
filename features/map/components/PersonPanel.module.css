@@ -31,3 +31,29 @@
 .body {
   composes: body from '@ks/features/map/components/Panel.module.css';
 }
+
+/* The loading, failed and no-pins bodies. */
+.state {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-inset-m);
+}
+
+.state[data-state='loading'] {
+  gap: var(--space-gap-s);
+}
+
+.state[data-state='failed'] {
+  gap: var(--space-gap-m);
+}
+
+/* "Try again" keeps its own width. */
+.actions {
+  display: flex;
+  flex-direction: row;
+}
+
+/* The unknown state has no body, so the header has no rule under it. */
+.panel[data-state='unknown'] .head {
+  border-bottom: 0;
+}

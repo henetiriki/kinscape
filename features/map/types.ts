@@ -11,6 +11,7 @@ import type {
   ResultRow,
 } from '@ks/app/components/overlays/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
+import type { PersonPins } from '@ks/lib/domain/pins/types';
 import type { EventType } from '@ks/lib/ui/types';
 
 /**
@@ -111,6 +112,16 @@ export type Padding = {
 
 /** What the shell gives the `panel` of a desktop: the Map date and the Polity on it (M3.3.12 D10). */
 export type PanelMap = Pick<SearchMap, 'mapDay' | 'polity'>;
+
+/**
+ * What the Person panel shows (EXP-05). `name` is the Person's name if the caller has it before
+ * the Pins load. `onRetry` runs the load again.
+ */
+export type PersonPanelView =
+  | { name?: string; onRetry: () => void; state: 'failed' }
+  | { name?: string; state: 'loading' }
+  | { pins: PersonPins; state: 'loaded' }
+  | { state: 'unknown' };
 
 /**
  * The search of the map, which the caller owns: the bar on a desktop, the Account pill on a phone.

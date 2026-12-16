@@ -2,7 +2,7 @@ One Person in a picker.
 
 ## Design
 
-- **Picker row:** the whole row is a button that picks the Person. It shows the name, the same note as the Person row and the same line of dates. It has the Person row's default, hover, focus and pressed states. It has no phone form.
+- **Picker row:** the whole row is a button that picks the Person. It has the Person row's note, line of dates and states. It has no phone form.
 
 ## Props
 

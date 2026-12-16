@@ -2,7 +2,7 @@ A row of tabs that switches panels, such as Layers and Filters.
 
 ## Design
 
-- **Tabs** (Layers / Filters): the selected tab gets `--brand-tint`. A count badge in `--brand` shows active filters.
+- **Tabs:** the selected tab gets `--brand-tint`. A count badge in `--brand` shows active filters.
 
 ## Props
 

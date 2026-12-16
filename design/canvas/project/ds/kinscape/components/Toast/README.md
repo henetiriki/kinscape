@@ -2,7 +2,7 @@ The result of an action.
 
 ## Design
 
-- **Toast:** white, popup shadow, bottom centre above the dock. A success toast leaves after 4 seconds. An error toast stays and offers a retry. An info toast stays and has an `info` icon in `--info-border`.
+- **Toast:** white, popup shadow, bottom centre above the dock. An error toast stays and offers a retry. An info toast has an `info` icon in `--info-border`.
 
 ## Props
 

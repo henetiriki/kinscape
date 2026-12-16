@@ -137,7 +137,6 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Person panel, no pins                             | [person-panel-no-pins.jpg](person-panel-no-pins.jpg)                         |
 | Person panel, unknown person                      | [person-panel-unknown.jpg](person-panel-unknown.jpg)                         |
 | Person panel, phone                               | [person-panel-phone.jpg](person-panel-phone.jpg)                             |
-| Pin popup, name as a link                         | [pin-popup-person-link.jpg](pin-popup-person-link.jpg)                       |
 | Pin popup, phone, name as a link                  | [pin-popup-person-link-phone.jpg](pin-popup-person-link-phone.jpg)           |
 | People list, Pins link                            | [people-list-pins.jpg](people-list-pins.jpg)                                 |
 | People list, phone, Pins link                     | [people-list-pins-phone.jpg](people-list-pins-phone.jpg)                     |

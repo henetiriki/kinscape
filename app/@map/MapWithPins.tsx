@@ -96,6 +96,16 @@ const placeLineOf = ({
   };
 };
 
+const fullName = ({ givenNames, surname }: PinDetails) =>
+  `${givenNames} ${surname}`.trim();
+
+/** The press of the name in a loaded popup: it opens the panel of the Person (EXP-05). */
+const nameLinkOf = (
+  data: PinDetails | undefined,
+  personId: string,
+  onPerson?: (id: string, name: string) => void
+) => (data && onPerson ? () => onPerson(personId, fullName(data)) : undefined);
+
 /**
  * The popup of the open Pin. It asks for the details when it mounts, so the popup sends no
  * request before a click. The loading and failed states show the event type and both date lines
@@ -131,12 +141,11 @@ const OpenPinPopup = ({
 }) => {
   const { data, isError, isFetching, refetch } = usePinDetails(pin.id);
   const popupState = popupStateOf(Boolean(data), isError && !isFetching);
-  const personName = data && `${data.givenNames} ${data.surname}`.trim();
   const shared = {
     address: data?.address,
     chain: <ChainRows rows={data ? chainRowsOf(data.chain) : 'loading'} />,
     event: pin.eventType,
-    name: personName,
+    name: data && fullName(data),
     onAddHere:
       data && onAddHere
         ? () => {
@@ -156,10 +165,7 @@ const OpenPinPopup = ({
           onClose();
         }
       : undefined,
-    onName:
-      personName !== undefined && onPerson
-        ? () => onPerson(pin.personId, personName)
-        : undefined,
+    onName: nameLinkOf(data, pin.personId, onPerson),
     onRetry: () => void refetch(),
     place: placeLineOf({ data, day, onClose, onNames, pin, places }),
     reading: readFuzzyDate(pin),
@@ -181,8 +187,10 @@ const pinProp = (
   close: () => void,
   { addHere, edit }: Pick<ReturnType<typeof useAddPin>, 'addHere' | 'edit'>,
   places: NamedPlace[] | undefined,
-  onNames: (target: NamesTarget) => void,
-  onPerson: (id: string, name: string) => void
+  {
+    onNames,
+    onPerson,
+  }: Pick<ComponentProps<typeof OpenPinPopup>, 'onNames' | 'onPerson'>
 ): NonNullable<ComponentProps<typeof MapShell>['pin']> => ({
   open: { id: open.id, position: [open.longitude, open.latitude] },
   popup: (form, day, place) => (
@@ -486,13 +494,8 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     years,
   });
   const shellFilters = closingFilters(filters, messages.close);
-  const person = usePersonPanel({
-    closePopup: close,
-    keeps,
-    messages,
-    openPin,
-    years,
-  });
+  const person = usePersonPanel({ close, keeps, messages, openPin, years });
+  const popup = { onNames: names.onNames, onPerson: person.show };
 
   return (
     <>
@@ -508,16 +511,7 @@ export const MapWithPins = (props: MapWithPinsProps) => {
         onOpenPin={openPin}
         panel={add.panel ?? person.panel}
         pin={
-          open &&
-          pinProp(
-            open,
-            years,
-            close,
-            add,
-            loads.places.loaded,
-            names.onNames,
-            person.show
-          )
+          open && pinProp(open, years, close, add, loads.places.loaded, popup)
         }
         search={personSearch.search}
         toast={saved ?? personSearch.toast ?? loads.toast}

@@ -3,23 +3,30 @@
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
-/** The query parameter that holds the id of the Person of the open panel (D2 A). */
-const PARAM = 'person';
-
 type Open = {
   id: string;
   /** The name of a name press; none after a load from the URL, so the loading view shows a bar (#1481 D3). */
   name?: string;
 };
 
-/** Writes the parameter to the address bar with a history replace, which Next.js syncs with `useSearchParams`. */
+/**
+ * Writes `?person=<id>` to the address bar with a history replace, which Next.js syncs with
+ * `useSearchParams` (D2 A). The other parameters and the hash stay.
+ */
 const writeParam = (id: string | undefined) => {
-  const url = new URL(window.location.href);
+  const { hash, pathname, search } = window.location;
+  const query = new URLSearchParams(search);
 
-  if (id === undefined) url.searchParams.delete(PARAM);
-  else url.searchParams.set(PARAM, id);
+  if (id === undefined) query.delete('person');
+  else query.set('person', id);
 
-  window.history.replaceState(window.history.state, '', url);
+  const text = query.toString();
+
+  window.history.replaceState(
+    window.history.state,
+    '',
+    `${pathname}${text && `?${text}`}${hash}`
+  );
 };
 
 /**
@@ -29,7 +36,7 @@ const writeParam = (id: string | undefined) => {
  * the history replace and the update of `useSearchParams`. `id` is the raw text: a caller validates it.
  */
 export const usePersonParam = () => {
-  const fromUrl = useSearchParams().get(PARAM) ?? undefined;
+  const fromUrl = useSearchParams().get('person') ?? undefined;
   const [seen, setSeen] = useState(fromUrl);
   const [open, setOpen] = useState<Open | undefined>(
     fromUrl === undefined ? undefined : { id: fromUrl }

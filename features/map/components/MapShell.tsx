@@ -726,6 +726,32 @@ const searchSlot = (phone: boolean, props: ShellProps, state: ShellState) =>
       }
     : {};
 
+/** The tabs of the desktop panel, on the tab that the shell holds. */
+const tabsOf = (
+  layerProps: LayerProps,
+  { filters }: ShellProps,
+  state: ShellState
+) => (
+  <LayersTab
+    {...layerProps}
+    filters={filters}
+    onSelect={state.setSheetTab}
+    selected={state.sheetTab}
+  />
+);
+
+/** What the shell gives the `panel` prop of a desktop. */
+const shellMapOf = (state: ShellState): ShellMap => ({
+  afterClose: close => () => {
+    close();
+    state.setCloses(count => count + 1);
+  },
+  lastDay: state.lastDay,
+  mapDay: state.mapDay,
+  moveTo: state.moveTo,
+  polity: state.chain.polityAt,
+});
+
 const ShellLayout = ({
   layerProps,
   overlayRef,
@@ -776,23 +802,7 @@ const ShellLayout = ({
       panel={
         phone
           ? undefined
-          : (panel?.({
-              afterClose: close => () => {
-                close();
-                state.setCloses(count => count + 1);
-              },
-              lastDay: state.lastDay,
-              mapDay: state.mapDay,
-              moveTo: state.moveTo,
-              polity: state.chain.polityAt,
-            }) ?? (
-              <LayersTab
-                {...layerProps}
-                filters={props.filters}
-                onSelect={state.setSheetTab}
-                selected={state.sheetTab}
-              />
-            ))
+          : (panel?.(shellMapOf(state)) ?? tabsOf(layerProps, props, state))
       }
       zoom={phone ? undefined : <Zoom limits={state.limits} map={state.map} />}>
       <MapPane padding={padding} phone={phone} props={props} state={state} />

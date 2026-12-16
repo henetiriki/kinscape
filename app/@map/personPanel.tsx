@@ -83,14 +83,14 @@ export const pinMoveOf = ({
  * panel is open.
  */
 export const usePersonPanel = ({
-  closePopup,
+  close,
   keeps,
   messages,
   openPin,
   years,
 }: {
   /** Closes the open Pin popup, as a search move does. */
-  closePopup: () => void;
+  close: () => void;
   keeps: (pin: MapPin) => boolean;
   messages: ReturnType<typeof useSearchMessage>;
   openPin: (id: string) => void;
@@ -108,19 +108,18 @@ export const usePersonPanel = ({
           <PersonPanel
             onClose={map.afterClose(param.close)}
             onSelect={pin => {
-              const name =
-                view.state === 'loaded' ? nameOf(view.pins.person) : '';
+              // Only a loaded view has rows, so the data is there.
               const { message, move } = pinMoveOf({
                 keeps,
                 lastDay: map.lastDay,
-                name,
+                name: nameOf(query.data!.person),
                 onOpen: openPin,
                 pin,
                 years,
               });
 
               if (move) {
-                closePopup();
+                close();
                 map.moveTo(move);
               }
 

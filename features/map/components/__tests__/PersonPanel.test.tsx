@@ -29,14 +29,22 @@ const VIEWS: [string, PersonPanelView][] = [
   ['unknown', { state: 'unknown' }],
 ];
 
+/** The width step of each `LoadingBar`, in document order. */
+const widths = () =>
+  screen
+    .getAllByTestId('loading-bar')
+    .map(bar => bar.getAttribute('data-width'));
+
 describe('PersonPanel states', () => {
   // EXP-05
   it('loading with no name shows a bar in the header and three bars in the body', () => {
-    const { container } = show({ view: { state: 'loading' } });
+    show({ view: { state: 'loading' } });
 
-    expect(container.querySelectorAll('[data-width="m"]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-width="l"]')).toHaveLength(3);
-    expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
+    expect(widths()).toEqual(['m', 'l', 'l', 'l']);
+    expect(
+      // eslint-disable-next-line testing-library/no-node-access -- the busy part has no role to query
+      screen.getAllByTestId('loading-bar')[1].parentElement
+    ).toHaveAttribute('aria-busy', 'true');
     expect(screen.queryByRole('heading')).toBeNull();
     expect(screen.queryByText(/\d{4}/)).toBeNull();
     expect(screen.queryByRole('button', { name: /Wynberg/ })).toBeNull();
@@ -44,12 +52,10 @@ describe('PersonPanel states', () => {
 
   // EXP-05
   it('loading with a name shows the name and no header bar', () => {
-    const { container } = show({
-      view: { name: 'Maria Rossouw', state: 'loading' },
-    });
+    show({ view: { name: 'Maria Rossouw', state: 'loading' } });
 
     screen.getByRole('heading', { level: 3, name: 'Maria Rossouw' });
-    expect(container.querySelectorAll('[data-width="m"]')).toHaveLength(0);
+    expect(widths()).toEqual(['l', 'l', 'l']);
   });
 
   // EXP-05
@@ -79,17 +85,18 @@ describe('PersonPanel states', () => {
   it('no pins shows the line and the life dates', () => {
     show({ view: { pins: { person: MARIA, pins: [] }, state: 'loaded' } });
 
-    screen.getByText('Maria Rossouw has no pins yet.');
-    screen.getByText('1850 – 1921');
+    expect(screen.getByText('Maria Rossouw has no pins yet.')).toBeVisible();
+    expect(screen.getByText('1850 – 1921')).toBeVisible();
   });
 
   // EXP-05
   it('unknown shows the line, no name and no body', () => {
-    const { container } = show({ view: { state: 'unknown' } });
+    show({ view: { state: 'unknown' } });
 
     screen.getByText("This person isn't in the tree.");
     expect(screen.queryByRole('heading')).toBeNull();
-    expect(container.querySelector('[tabindex="0"]')).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.queryByText(/no pins yet/)).toBeNull();
   });
 
   // EXP-05

@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { useState } from 'react';
-
 import type { ChipOption, Tab } from '@ks/app/components/actions/types';
 import type { FilterPeople } from '@ks/features/map/types';
 import type {
@@ -42,8 +40,12 @@ type Props = {
   /** The end of the Layers tab. */
   legend: ReactNode;
   onChange: (value: PinFilters) => void;
+  /** Called with the tab that the user chose. */
+  onSelect: (value: ReturnType<typeof panelTab>) => void;
   /** The Persons. Without it, the Filters tab has the Event type field only. */
   people?: FilterPeople;
+  /** The selected tab. */
+  selected: ReturnType<typeof panelTab>;
   value: PinFilters;
 };
 
@@ -162,19 +164,19 @@ export const FiltersBody = ({
 );
 
 /**
- * The desktop panel: the tabs "Layers" and "Filters". It holds the selected tab, so it opens on
- * "Layers" each time it mounts. The badge of "Filters" counts the active fields.
+ * The desktop panel: the tabs "Layers" and "Filters". The caller holds the selected tab, so the
+ * panel opens on the same tab each time it mounts. The badge of "Filters" counts the active fields.
  */
 export const MapPanel = ({
   layers,
   legend,
   onChange,
+  onSelect,
   people,
+  selected,
   value,
 }: Props) => {
-  const [selected, setSelected] =
-    useState<ReturnType<typeof panelTab>>('layers');
-  const select = (tab: string) => setSelected(panelTab(tab));
+  const select = (tab: string) => onSelect(panelTab(tab));
   const tabs = panelTabs(value, BODY_ID);
 
   return selected === 'layers' ? (

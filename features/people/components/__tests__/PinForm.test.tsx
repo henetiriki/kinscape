@@ -1839,3 +1839,126 @@ it('keeps a pick when the point of the map click goes away', async () => {
   expect(coordinatesField().value).toBe('-30.550000, 24.350000');
   expect(coordinatesField().disabled).toBe(true);
 });
+
+// PIN-01, PIN-02 (GEO.4). The suggestion is synthetic.
+const SUGGESTION = {
+  latitude: -32.25,
+  longitude: 24.54,
+  name: 'Example Farm',
+  precision: 'town',
+  town: 'Example Town',
+} as const;
+
+const lookUpSetup = (
+  props: Partial<Parameters<typeof PinForm>[0]> = {},
+  places: unknown = []
+) => {
+  const onLookUp = vi.fn(async () => ({
+    ok: true as const,
+    value: [SUGGESTION],
+  }));
+  const showPoint = vi.fn();
+  const handlers = setup({ onLookUp, showPoint, ...props }, [PERSON], places);
+
+  return { ...handlers, onLookUp, showPoint };
+};
+
+const lookUpButton = () => screen.getByRole('button', { name: 'Look up' });
+const addressField = () =>
+  screen.getByRole('combobox', { name: 'Address as recorded' });
+/** Types an address, presses Look up and picks the first row. */
+const lookUpPick = async () => {
+  fireEvent.change(addressField(), { target: { value: 'Example Farm' } });
+  fireEvent.click(lookUpButton());
+  await screen.findByRole('listbox', { name: 'Address matches' });
+  fireEvent.keyDown(addressField(), { key: 'Enter' });
+};
+
+it('fills Coordinates and Precision on a Look up pick, keeps the address and shows the point', async () => {
+  const { showPoint } = lookUpSetup();
+
+  await ready();
+  await lookUpPick();
+
+  expect(coordinatesField().value).toBe('-32.250000, 24.540000');
+  expect(coordinatesField().disabled).toBe(false);
+  expect(precisionField().value).toBe('town');
+  expect(precisionField().disabled).toBe(false);
+  expect((addressField() as HTMLInputElement).value).toBe('Example Farm');
+  expect(showPoint).toHaveBeenCalledWith([24.54, -32.25]);
+});
+
+it('lets the user edit Coordinates and Precision after a pick', async () => {
+  lookUpSetup();
+  await ready();
+  await lookUpPick();
+  fireEvent.change(coordinatesField(), { target: { value: '-30, 20' } });
+  fireEvent.change(precisionField(), { target: { value: 'farm' } });
+
+  expect(coordinatesField().value).toBe('-30, 20');
+  expect(precisionField().value).toBe('farm');
+});
+
+it('empties the Place name field on a Look up pick, and a Place name pick then wins', async () => {
+  lookUpSetup({}, [RIETFONTEIN]);
+  await typePlace('Riet');
+  pickRow('Rietfontein');
+  expect(coordinatesField().disabled).toBe(true);
+
+  await lookUpPick();
+  expect(placeField().value).toBe('');
+  expect(coordinatesField().value).toBe('-32.250000, 24.540000');
+  expect(coordinatesField().disabled).toBe(false);
+
+  await typePlace('Riet');
+  pickRow('Rietfontein');
+  expect(coordinatesField().value).toBe('-30.550000, 24.350000');
+  expect(coordinatesField().disabled).toBe(true);
+  expect(precisionField().value).toBe('farm');
+});
+
+it('saves a new Place at the point of a Look up pick', async () => {
+  const onSave = vi.fn<(input: unknown) => Promise<{ ok: boolean }>>(
+    async () => ({ ok: true })
+  );
+  const { onSaved } = lookUpSetup({ onSave });
+
+  await fillFixed();
+  await lookUpPick();
+  save();
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+
+  expect(placeSaved(onSave)).toMatchObject({
+    kind: 'new',
+    latitude: -32.25,
+    longitude: 24.54,
+    precision: 'town',
+  });
+  expect(placeSaved(onSave)).not.toHaveProperty('name');
+});
+
+it('disables Look up for a fixed Place', async () => {
+  lookUpSetup({ place: FIXED });
+  await ready();
+  fireEvent.change(addressField(), { target: { value: 'Example Farm' } });
+  expect((lookUpButton() as HTMLButtonElement).disabled).toBe(true);
+});
+
+it('shows no Look up in the edit form', async () => {
+  lookUpSetup({ edit: { id: PIN_ID, placeId: PLACE_ID, query: query() } });
+  await ready();
+  expect(screen.queryByRole('button', { name: 'Look up' })).toBeNull();
+});
+
+it('shows no Look up with no lookup action', async () => {
+  setup();
+  await ready();
+  expect(screen.queryByRole('button', { name: 'Look up' })).toBeNull();
+});
+
+it('picks with no map callback', async () => {
+  lookUpSetup({ showPoint: undefined });
+  await ready();
+  await lookUpPick();
+  expect(coordinatesField().value).toBe('-32.250000, 24.540000');
+});

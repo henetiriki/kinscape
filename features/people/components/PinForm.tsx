@@ -7,13 +7,18 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ClickPoint } from '@ks/app/components/overlays/types';
 import type {
   FixedPlace,
+  LookUp,
   PinEdit,
   PinMap,
   PinMessages,
 } from '@ks/features/people/components/types.ts';
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
 import type { PinEditFields } from '@ks/lib/domain/pins/types.ts';
-import type { NamedPlace, Place } from '@ks/lib/domain/places/types.ts';
+import type {
+  NamedPlace,
+  Place,
+  Suggestion,
+} from '@ks/lib/domain/places/types.ts';
 
 import { Button } from '@ks/app/components/actions/Button';
 import { Alert } from '@ks/app/components/feedback/Alert';
@@ -25,6 +30,7 @@ import { TextField } from '@ks/app/components/forms/TextField';
 import { Surface } from '@ks/app/components/foundation/Surface';
 import { Text } from '@ks/app/components/foundation/Text';
 import { pointText } from '@ks/app/components/overlays/ClickPopup';
+import { AddressLookup } from '@ks/features/people/components/AddressLookup';
 import { FuzzyDateField } from '@ks/features/people/components/FuzzyDateField';
 import { PersonField } from '@ks/features/people/components/PersonField';
 import {
@@ -84,6 +90,8 @@ type PinFormProps = {
   /** The Map date and the Polity on it: the Place name field shows the names and Polities of that day (D4). */
   map: PinMap;
   onCancel: () => void;
+  /** Looks up an address (PIN-01). With none, or in the edit form, the address field has no Look up. */
+  onLookUp?: LookUp;
   onSave: (input: unknown) => Promise<{ ok: boolean }>;
   onSaved: () => void;
   /**
@@ -93,6 +101,8 @@ type PinFormProps = {
   place?: FixedPlace;
   /** A point for the coordinates field. A new point replaces the text of that field only. */
   point?: ClickPoint;
+  /** Shows a point on the map after a Look up pick: longitude, then latitude. */
+  showPoint?: (position: [number, number]) => void;
 };
 
 // Esc closes the panel only when it starts in the panel, or on the page when no control holds the
@@ -370,6 +380,29 @@ const usePlaceFields = (
   };
 };
 
+/**
+ * What the address field needs for Look up, or undefined for none. The edit form has none (D4). A
+ * pick sets Coordinates and Precision, drops a Place name pick and empties that field (D1, D2), and
+ * moves the map to the point (D3).
+ */
+const lookUpOf = (
+  { edit, onLookUp, place: fixed, showPoint }: PinFormProps,
+  coordinates: ReturnType<typeof useCoordinates>,
+  place: ReturnType<typeof usePlaceFields>
+) =>
+  onLookUp && !edit
+    ? {
+        disabled: fixed !== undefined,
+        onLookUp,
+        onPick: (suggestion: Suggestion) => {
+          coordinates.setText(pointText(suggestion));
+          place.setPrecision(suggestion.precision);
+          place.placeName.onType('');
+          showPoint?.([suggestion.longitude, suggestion.latitude]);
+        },
+      }
+    : undefined;
+
 const usePinForm = (
   props: PinFormProps,
   form: RefObject<HTMLFormElement | null>
@@ -425,6 +458,7 @@ const usePinForm = (
     failed,
     loadFailed,
     loading,
+    lookUp: lookUpOf(props, coordinates, place),
     messages,
     people,
     placeName: place.placeName,
@@ -582,12 +616,13 @@ const PlaceName = ({
 const PlaceFields = ({
   coordinates,
   editFields,
+  lookUp,
   messages,
   setPrecision,
   view,
 }: Pick<
   Form,
-  'coordinates' | 'editFields' | 'messages' | 'setPrecision' | 'view'
+  'coordinates' | 'editFields' | 'lookUp' | 'messages' | 'setPrecision' | 'view'
 >) => (
   <>
     <TextField
@@ -606,12 +641,21 @@ const PlaceFields = ({
       spellCheck={false}
       value={view.coordinates}
     />
-    <TextField
-      defaultValue={editFields?.address}
-      error={messages.address}
-      label='Address as recorded'
-      name='address'
-    />
+    {lookUp ? (
+      <AddressLookup
+        disabled={lookUp.disabled}
+        error={messages.address}
+        onLookUp={lookUp.onLookUp}
+        onPick={lookUp.onPick}
+      />
+    ) : (
+      <TextField
+        defaultValue={editFields?.address}
+        error={messages.address}
+        label='Address as recorded'
+        name='address'
+      />
+    )}
     <div className={styles.stack}>
       <SelectField
         disabled={view.precisionFixed}
@@ -678,6 +722,7 @@ const Fields = ({
     <PlaceFields
       coordinates={f.coordinates}
       editFields={f.editFields}
+      lookUp={f.lookUp}
       messages={f.messages}
       setPrecision={f.setPrecision}
       view={f.view}

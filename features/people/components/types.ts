@@ -10,7 +10,11 @@ import type {
   PersonView,
 } from '@ks/lib/domain/persons/types.ts';
 import type { PinEditFields } from '@ks/lib/domain/pins/types.ts';
-import type { Place, PlaceNames } from '@ks/lib/domain/places/types.ts';
+import type {
+  Place,
+  PlaceNames,
+  Suggestion,
+} from '@ks/lib/domain/places/types.ts';
 import type {
   Relationship,
   RelationshipSaveError,
@@ -25,6 +29,9 @@ export type FixedPlace = Pick<
   Place,
   'id' | 'latitude' | 'longitude' | 'precision'
 >;
+
+/** Looks up an address: up to 5 suggestions, or an error. */
+export type LookUp = (address: string) => Promise<Result<Suggestion[], string>>;
 
 /** The text of an alert. `action` is a button under it. */
 export type Message = {

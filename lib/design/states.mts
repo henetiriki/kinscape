@@ -636,6 +636,29 @@ export const CARDS: Card[] = [
     ],
   },
   {
+    design: ['Look up field'],
+    group: 'Forms',
+    handlers: ['onLookUp'],
+    height: 440,
+    name: 'LookupField',
+    pad: 0,
+    states: [
+      one('LookupField · default', {
+        defaultValue: 'Graaff-Reinet',
+        label: 'Address as recorded',
+      }),
+      one('LookupField · disabled', {
+        label: 'Address as recorded',
+        lookUpDisabled: true,
+      }),
+      one('LookupField · busy', {
+        busy: true,
+        defaultValue: 'Graaff-Reinet',
+        label: 'Address as recorded',
+      }),
+    ],
+  },
+  {
     design: ['Long text field'],
     group: 'Forms',
     handlers: [],

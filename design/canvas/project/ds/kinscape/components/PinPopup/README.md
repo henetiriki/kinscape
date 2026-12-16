@@ -20,6 +20,7 @@ The popup of a Pin (PIN-02): the Person, the event type, both date lines and the
 | `onAddHere` | `(() => void)` | no | "Add a pin here" in the floating popup calls it. |
 | `onClose` | `(() => void)` | no | Called by Close and by Esc inside the floating popup. |
 | `onEdit` | `(() => void)` | no | "Edit" in the floating popup calls it. |
+| `onName` | `(() => void)` | no | The name in the floating popup is a link that calls it: the Person panel opens (EXP-05). |
 | `onRetry` | `(() => void)` | no | Called by "Try again" in the failed state. |
 | `place` | `PinPlace` | no | The Place line, between the dates and the address box. Only the loaded state draws it. |
 | `reading` | `string` | yes | The reading of the date, such as "From 1890 to 1905". |

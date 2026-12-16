@@ -1,8 +1,10 @@
 name: 'CI: Run mutation tests'
 
-# Runs Stryker on four scopes once a week, so the run finds a test that gets weaker. A scope with a score
+# Runs Stryker on six scopes once a week, so the run finds a test that gets weaker. A scope with a score
 # under the floor (95%, see stryker.config.mjs) fails its job, and GitHub sends an email. A manual
 # run can set `floor` to replace the 95. A failed job still uploads its report and writes its summary.
+# The Stryker step has its own limit, below the job's. A step timeout fails the job but does not cancel
+# it, so the later steps still run and the summary names the limit.
 # It is not a required check and has no `pull_request` trigger: a full run is too slow for a PR.
 # The time of each scope is on the page of the run in the Actions tab.
 
@@ -31,8 +33,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # `name` is the artifact name, which cannot hold `/` or `*`. `scope` is the KINSCAPE_MUTATE glob.
-  # A full run: no `--incremental` file and no `actions/cache` step.
+  # `name` is the artifact name, which cannot hold `/` or `*`. `scope` is the KINSCAPE_MUTATE glob
+  # list: a comma splits it, so a scope has no braces. A full run: no `--incremental` file and no
+  # `actions/cache` step.
+  #
+  # Each row must finish in under 180 minutes. The three lib/domain rows have about equal mutants
+  # (plans/bugs/B1523-mutation-timeout.md). The test scripts/__tests__/mutation-workflow.test.ts
+  # fails if a file of lib/domain is in no row or in two.
   mutate:
     runs-on: ubuntu-latest
     timeout-minutes: 240
@@ -40,8 +47,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: lib-domain
-            scope: 'lib/domain/**'
+          - name: lib-domain-1
+            scope: 'lib/domain/pins/**,lib/domain/auth/**,lib/domain/forms/**,lib/domain/ids/**,lib/domain/requests/**,lib/domain/result/**,lib/domain/text/**,lib/domain/trees/**,lib/domain/validity/**'
+          - name: lib-domain-2
+            scope: 'lib/domain/map/**,lib/domain/dates/**'
+          - name: lib-domain-3
+            scope: 'lib/domain/boundaries/**,lib/domain/persons/**,lib/domain/places/**,lib/domain/relationships/**'
           - name: features
             scope: 'features/**'
           - name: app-components
@@ -59,7 +70,10 @@ jobs:
       - name: Install the dependencies
         run: npm ci
       # An empty `floor` (a scheduled run) gives the default of stryker.config.mjs.
+      # 15 minutes under the job limit, for the two steps after this one. The summary step has the same
+      # number in MUTATION_TIMEOUT_MINUTES, and mutation-workflow.test.ts keeps the two equal.
       - name: Run the mutation tests
+        timeout-minutes: 225
         run: npm run mutate -- --reporters json,html --disableBail
         env:
           KINSCAPE_MUTATE: ${{ matrix.scope }}
@@ -69,6 +83,7 @@ jobs:
         run: node scripts/mutation-summary.mts reports/mutation/mutation.json
         env:
           MUTATION_SCOPE: ${{ matrix.scope }}
+          MUTATION_TIMEOUT_MINUTES: 225
       - name: Upload the report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

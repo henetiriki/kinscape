@@ -18,6 +18,7 @@
 // `npm run mutate -- --mutate <globs>` replaces the whole list, so the exclude globs no longer apply.
 import { execFileSync } from 'node:child_process';
 
+import { splitGlobs } from '#ks/scripts/mutate-globs.mts';
 import { SERVER_ONLY } from '#ks/scripts/safety.mts';
 import vitestConfig from '#ks/vitest.config.mts';
 
@@ -58,10 +59,7 @@ const typeGlobs = include
   .map(type => `*.${type}`)
   .join('|');
 
-const narrowed = (process.env.KINSCAPE_MUTATE ?? '')
-  .split(',')
-  .map(glob => glob.trim())
-  .filter(glob => glob !== '');
+const narrowed = splitGlobs(process.env.KINSCAPE_MUTATE ?? '');
 
 // A score under this percentage fails the run: Stryker exits with code 1. mutation.yml sets
 // KINSCAPE_MUTATE_FLOOR from its `floor` input, and an empty value gives the default.

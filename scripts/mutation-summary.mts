@@ -7,7 +7,8 @@ import { writeSummary } from '#ks/scripts/step-summary.mts';
 // score and the survivor count of the job's scope, so nobody opens the HTML report to see them.
 // The score is the one that Stryker calculates: Killed and Timeout count as detected. A mutant that
 // failed to compile or run, or that Stryker ignored, is not valid and counts for nothing.
-// Usage: node scripts/mutation-summary.mts <mutation.json>, with MUTATION_SCOPE set.
+// Usage: node scripts/mutation-summary.mts <mutation.json>, with MUTATION_SCOPE set. With no report,
+// MUTATION_TIMEOUT_MINUTES (the limit of the Stryker step) goes into the line that says so.
 // The Markdown goes to $GITHUB_STEP_SUMMARY, or to the terminal when the variable has no value.
 
 const report = z.object({
@@ -32,11 +33,23 @@ const count = (text: string): Counts => {
   return counts;
 };
 
-export const render = (scope: string, text: string | undefined): string => {
+// A step that crashes or passes its limit leaves no report. GitHub gives no outcome that tells the
+// two apart, so the line names the limit, which is true for both. A step that fails under the floor
+// writes its report, so it has a table.
+const noReport = (limit: string | undefined): string =>
+  limit !== undefined && /^[1-9]\d*$/.test(limit)
+    ? `Stryker did not finish. The step limit is ${limit} minutes. See the job log.`
+    : 'Stryker wrote no report.';
+
+export const render = (
+  scope: string,
+  text: string | undefined,
+  limit?: string
+): string => {
   const heading = `### Mutation: \`${scope}\``;
 
   if (text === undefined) {
-    return `${heading}\n\nStryker wrote no report.`;
+    return `${heading}\n\n${noReport(limit)}`;
   }
 
   const counts = count(text);
@@ -72,7 +85,8 @@ export const run = (
 
   const markdown = render(
     env.MUTATION_SCOPE,
-    existsSync(path) ? readFileSync(path, 'utf8') : undefined
+    existsSync(path) ? readFileSync(path, 'utf8') : undefined,
+    env.MUTATION_TIMEOUT_MINUTES
   );
 
   writeSummary(env, markdown);

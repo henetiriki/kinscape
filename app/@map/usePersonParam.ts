@@ -21,11 +21,12 @@ const writeParam = (id: string | undefined) => {
   else query.set('person', id);
 
   const text = query.toString();
+  const queryPart = text === '' ? '' : `?${text}`;
 
   window.history.replaceState(
     window.history.state,
     '',
-    `${pathname}${text && `?${text}`}${hash}`
+    `${pathname}${queryPart}${hash}`
   );
 };
 

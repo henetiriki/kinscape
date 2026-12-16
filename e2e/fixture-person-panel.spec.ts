@@ -113,11 +113,7 @@ test.describe('the Person panel on the researcher Tree', () => {
   }) => {
     await start(page, `/?person=${MARIA.id}`);
     await expect(panelOf(page)).toBeVisible();
-    await panelOf(page)
-      .getByRole('button')
-      .filter({ hasNotText: 'Close' })
-      .first()
-      .click();
+    await panelOf(page).getByRole('button', { name: /birth/i }).click();
     await expect.poll(() => zoomOf(page)).toBeCloseTo(10, 1);
     await expect(
       page.getByText('Farm Example, district Example')

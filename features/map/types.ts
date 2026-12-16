@@ -110,8 +110,14 @@ export type Padding = {
   top: number;
 };
 
-/** What the shell gives the `panel` of a desktop: the Map date and the Polity on it (M3.3.12 D10). */
-export type PanelMap = Pick<SearchMap, 'mapDay' | 'polity'>;
+/**
+ * What the shell gives the `panel` of a desktop: the Map date and the Polity on it (M3.3.12 D10),
+ * and `showPoint`, which centres the map on a point (longitude, latitude). It keeps the Map date
+ * and the layers.
+ */
+export type PanelMap = Pick<SearchMap, 'mapDay' | 'polity'> & {
+  showPoint: (position: [number, number]) => void;
+};
 
 /**
  * What the Person panel shows (EXP-05). `name` is the Person's name if the caller has it before

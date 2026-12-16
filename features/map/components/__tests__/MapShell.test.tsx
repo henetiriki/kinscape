@@ -1081,6 +1081,30 @@ it('gives `panel` the Map date and the Polity on it', () => {
   expect(map.polity({ latitude: -26, longitude: 28 })).toBeUndefined();
 });
 
+// PIN-01 (GEO.4 D3, D6)
+it('lets `panel` centre the map on a point and keeps the Map date', () => {
+  const panel = vi.fn(() => <p>The form panel</p>);
+
+  render(
+    <MapShell
+      {...account}
+      coverage={coverage}
+      layers={layers}
+      panel={panel}
+      sources={sources}
+    />
+  );
+  handle.centreOn.mockClear();
+
+  const [[map]] = panel.mock.calls as unknown as [
+    [{ showPoint: (position: [number, number]) => void }],
+  ];
+
+  act(() => map.showPoint([18.4, -33.9]));
+
+  expect(handle.centreOn).toHaveBeenCalledWith([18.4, -33.9]);
+});
+
 describe('on a phone', () => {
   let desktop: () => void;
 

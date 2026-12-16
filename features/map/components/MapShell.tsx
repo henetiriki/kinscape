@@ -752,6 +752,7 @@ const ShellLayout = ({
           : (panel?.({
               mapDay: state.mapDay,
               polity: state.chain.polityAt,
+              showPoint: position => state.map.current?.centreOn(position),
             }) ?? <LayersTab {...layerProps} filters={props.filters} />)
       }
       zoom={phone ? undefined : <Zoom limits={state.limits} map={state.map} />}>

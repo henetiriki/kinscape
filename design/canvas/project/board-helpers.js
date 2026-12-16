@@ -122,7 +122,7 @@
   }, child);
 
   // The Person panel (EXP-05). `KinScape.PersonPanel` draws the loaded desktop panel, and `KinScape.PinRow` draws each phone row.
-  // M3.4.5 and M3.4.10 build the other states and the sheet from these boards. The people and Pin spans are synthetic, and match MARIA, JAN and LISTED_PINS in lib/design/samples.mts.
+  // The panel and the phone sheet draw from these people. The people and Pin spans are synthetic, and match MARIA, JAN and LISTED_PINS in lib/design/samples.mts.
   // A Pin is { pin, reason? }: `pin` is a ListedPin. `reason` is why the map can't show it: the phone sheet takes it, and the panel gets it from `offMapReasonOf`.
   // A Day counts days since 1652-01-01 (lib/domain/validity/), and a chain part ends the day after its last day.
   const toDay = iso => Math.round((Date.parse(iso) - Date.parse('1652-01-01')) / 86400000);
@@ -158,34 +158,20 @@
   const pinRows = (who, { edit = true } = {}) => PERSON_PINS[who].pins.map(({ pin, reason }, index) => window.React.createElement(window.KinScape.PinRow, { key: index, onEdit: edit ? noop : undefined, onSelect: noop, pin, reason }));
   const sheetBody = who => window.React.createElement('div', { style: column('var(--space-gap-2xs)') }, ...pinRows(who, { edit: false }));
 
-  // The desktop panel: it takes the left slot in place of the Layers and Filters tabs. `look` is a state: loaded, loading, failed, no-pins or unknown.
-  // The header holds the name, the life dates and Close, 8px up and right. The loading look puts a 180px bar in place of the name and drops the dates.
+  // The desktop panel: it takes the left slot in place of the Layers and Filters tabs. It draws the real component for each `look`: loaded, loading, failed, no-pins or unknown.
+  // `years` is EVENT_WINDOW_YEARS (lib/domain/pins/shown.mts). The failed look has the name, as a caller that knows it passes it.
   const personPanel = (who, look) => {
-    const h = window.React.createElement;
-    const K = window.KinScape;
     const info = PERSON_PINS[who];
-
-    // The loaded look is the real component. `years` is EVENT_WINDOW_YEARS (lib/domain/pins/shown.mts). The other looks stay drawn until M3.4.5.
-    if (look === 'loaded') return h(K.PersonPanel, { onClose: noop, onEdit: noop, onSelect: noop, pins: { person: info.person, pins: info.pins.map(({ pin }) => pin) }, years: 5 });
-
-    const close = h('span', { style: { flex: 'none', margin: 'calc(-1 * var(--space-inset-xs)) calc(-1 * var(--space-inset-xs)) 0 0' } }, h(K.IconButton, { label: 'Close', onClick: noop }, h(K.Icon, { name: 'close', size: 'm' })));
-    const pad = { boxSizing: 'border-box', padding: 'var(--space-inset-m)' };
-    const row = (...children) => h('div', { style: { alignItems: 'flex-start', display: 'flex', gap: 'var(--space-gap-xs)', justifyContent: 'space-between', ...pad } }, ...children);
-    const titles = (...children) => h('div', { style: { ...column('var(--space-gap-2xs)'), minWidth: 0 } }, ...children);
-    const name = h(K.Text, { as: 'h3', style: { margin: 0 }, variant: 'h3' }, info.name);
-    const dates = h(K.Text, { as: 'span', variant: 'monoCaption' }, info.dates);
-    const head = look === 'unknown' ? row(h(K.Text, { as: 'p', variant: 'body' }, "This person isn't in the tree."), close)
-      : row(titles(look === 'loading' ? h(K.LoadingBar, { width: 'm' }) : name, look === 'loading' ? null : dates), close);
-    const BODIES = {
-      failed: h('div', { style: { ...column('var(--space-gap-m)'), ...pad } }, h(K.Alert, { title: "Couldn't load the pins", tone: 'error' }, "The pins didn't load."), h('div', { style: { display: 'flex' } }, h(K.Button, { variant: 'secondary' }, 'Try again'))),
-      loading: h('div', { 'aria-busy': 'true', style: { ...column('var(--space-gap-s)'), ...pad } }, h(K.LoadingBar, { width: 'l' }), h(K.LoadingBar, { width: 'l' }), h(K.LoadingBar, { width: 'l' })),
-      'no-pins': h('div', { style: pad }, h(K.Text, { as: 'p', variant: 'body' }, `${info.name} has no pins yet.`))
+    const loaded = pins => ({ pins: { person: info.person, pins }, state: 'loaded' });
+    const VIEWS = {
+      failed: { name: info.name, onRetry: noop, state: 'failed' },
+      loaded: loaded(info.pins.map(({ pin }) => pin)),
+      loading: { state: 'loading' },
+      'no-pins': loaded([]),
+      unknown: { state: 'unknown' }
     };
-    const body = look === 'unknown' ? null : BODIES[look] ?? h('div', { style: { ...column('var(--space-gap-2xs)'), boxSizing: 'border-box', overflowY: 'auto', padding: 'var(--space-inset-xs)' } }, ...pinRows(who));
 
-    return h('aside', { 'aria-label': 'Person panel', style: { background: 'var(--surface)', borderRadius: 'var(--radius-panel)', boxShadow: 'var(--shadow-raised)', boxSizing: 'border-box', display: 'flex', flex: 1, flexDirection: 'column', maxHeight: '100%', width: '100%' } },
-      head,
-      body ? h('div', { style: { borderTop: 'var(--border-hairline) solid var(--line)', display: 'flex', flexDirection: 'column', minHeight: 0 } }, body) : null);
+    return window.React.createElement(window.KinScape.PersonPanel, { onClose: noop, onEdit: noop, onSelect: noop, view: VIEWS[look], years: 5 });
   };
 
   window.KinScapeBoard = { chainRows, column, drawn, keepSelected, mount, people: PERSON_PINS, personLink, personPanel, phoneTap, placeNamesBody, searchEmpty: SEARCH_EMPTY, searchResults, sheetBody, text: TEXT, toastBox };

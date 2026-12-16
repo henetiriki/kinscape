@@ -224,6 +224,23 @@ export type Padding = {
 /** What the shell gives the `panel` of a desktop: the Map date and the Polity on it (M3.3.12 D10). */
 export type PanelMap = Pick<SearchMap, 'mapDay' | 'polity'>;
 /**
+ * What the Person panel shows (EXP-05). `name` is the Person's name if the caller has it before
+ * the Pins load. `onRetry` runs the load again.
+ */
+export type PersonPanelView = {
+    name?: string;
+    onRetry: () => void;
+    state: 'failed';
+} | {
+    name?: string;
+    state: 'loading';
+} | {
+    pins: PersonPins;
+    state: 'loaded';
+} | {
+    state: 'unknown';
+};
+/**
  * The search of the map, which the caller owns: the bar on a desktop, the Account pill on a phone.
  * `results` and `onPick` get the `SearchMap`. `onPick` gives a `SearchPick`. `onMapDay` runs after
  * each change of the Map date.
@@ -1580,14 +1597,15 @@ declare const PinList: ({ onEdit, onSelect, pins, years, }: {
 }) => import("react").JSX.Element[];
 /**
  * The left panel of the map for one Person: the name, the life dates and Close, over the list of
- * Pins that scrolls (EXP-05). Esc with the focus in the panel calls `onClose` and keeps the Esc from
- * the document, so an open Pin popup stays open.
+ * Pins that scrolls (EXP-05). `view` sets the state: loading, failed, loaded or unknown. Esc with
+ * the focus in the panel calls `onClose` in each state and keeps the Esc from the document, so an
+ * open Pin popup stays open.
  */
-export declare const PersonPanel: ({ onClose, onEdit, onSelect, pins: { person, pins }, years, }: {
+export declare const PersonPanel: ({ onClose, onEdit, onSelect, view, years, }: {
     onClose: () => void;
     onEdit?: (pin: ListedPin) => void;
     onSelect: (pin: ListedPin) => void;
-    pins: PersonPins;
+    view: PersonPanelView;
     years: number;
 }) => import("react").JSX.Element;
 export type PersonPanelProps = Parameters<typeof PersonPanel>[0];

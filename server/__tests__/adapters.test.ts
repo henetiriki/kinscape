@@ -61,6 +61,22 @@ describe('appAdapters', () => {
     ).toHaveLength(1);
   });
 
+  // PIN-01
+  it('uses the fake lookup under the memory adapters, with no request', async () => {
+    vi.stubEnv('KINSCAPE_MEMORY_ADAPTERS', '1');
+
+    const { appAdapters } = await import('@ks/server/adapters.mts');
+    const fetch = vi.spyOn(globalThis, 'fetch');
+    const found = await appAdapters().lookup.find('Example Farm');
+
+    expect(found.ok && found.value.map(item => item.name)).toEqual([
+      'Example Farm',
+    ]);
+    expect(fetch).not.toHaveBeenCalled();
+
+    fetch.mockRestore();
+  });
+
   it('signs in each family fixture Account to its read-only Tree', async () => {
     vi.stubEnv('KINSCAPE_MEMORY_ADAPTERS', '1');
 
@@ -338,6 +354,11 @@ describe('appAdapters', () => {
       subject: SYNTHETIC.subject,
     });
     expect(await signIn.verify(SYNTHETIC.email, 'wrong')).toBeUndefined();
+
+    // PIN-01
+    const found = await appAdapters().lookup.find('Example Farm');
+
+    expect(found.ok && found.value).toHaveLength(1);
     expect(fetch).not.toHaveBeenCalled();
     // Port 1 refuses the connection; a memory adapter resolves.
     await expect(store.findAccount('x', 'x')).rejects.toThrow();
@@ -364,6 +385,15 @@ describe('appAdapters', () => {
     expect(fetch).toHaveBeenCalledWith(
       'https://example.supabase.co/auth/v1/token?grant_type=password',
       expect.anything()
+    );
+
+    // PIN-01: Photon answers 400, so the lookup is unavailable.
+    expect(await appAdapters().lookup.find('Example Farm')).toEqual({
+      error: 'unavailable',
+      ok: false,
+    });
+    expect(String(fetch.mock.lastCall?.[0])).toMatch(
+      /^https:\/\/photon\.komoot\.io\/api\/\?/
     );
     // Port 1 refuses the connection; a memory store would resolve `undefined`.
     await expect(store.findAccount('supabase', 'x')).rejects.toThrow();

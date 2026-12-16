@@ -147,7 +147,6 @@ const NO_ENTRY = [
   'person-panel-unknown',
   'pin-edit-no-place',
   'pin-edit-no-place-off',
-  'pin-form-lookup-busy',
   'pin-form-lookup-no-match',
   'pin-form-lookup-picked',
   'pin-form-lookup-results',

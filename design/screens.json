@@ -108,6 +108,15 @@
       "mode": "blocking"
     },
     {
+      "name": "pin-form-lookup-busy",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form",
+      "state": "pin-form-lookup-busy",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
       "name": "pin-form-place-picked",
       "account": "r.family@example.com",
       "route": "/screens/pin-form",

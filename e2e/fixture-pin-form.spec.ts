@@ -241,6 +241,57 @@ test('lists the name of the Place on the Map date', async ({ page }) => {
   ).toContainText('Gqeberha');
 });
 
+type ListedPin = { latitude: number; longitude: number; placeId: string };
+
+/** The Places that hold a Pin at the point of the fake suggestion "Example Farm". */
+const placesAt = async (page: Page) => {
+  const response = await page.request.get('/data/pins', { maxRetries: 3 });
+  const pins = (await response.json()) as ListedPin[];
+
+  return new Set(
+    pins
+      .filter(
+        ({ latitude, longitude }) =>
+          Math.abs(latitude + 32.1) < 1e-6 && Math.abs(longitude - 24.3) < 1e-6
+      )
+      .map(({ placeId }) => placeId)
+  ).size;
+};
+
+// PIN-01, PIN-02: a Look up pick sets the point, and Save makes one new Place there.
+test('saves a Pin at the point of a Look up pick with one new Place', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await settled(page);
+
+  const before = await placesAt(page);
+
+  await addButton(page).click();
+  await page.getByRole('combobox', { name: 'Person' }).fill('Maria Magdalena');
+  await page
+    .getByRole('option')
+    .filter({ hasText: 'Maria Magdalena' })
+    .first()
+    .click();
+  await panel(page).getByLabel('Event type').selectOption('residence');
+  await panel(page).getByLabel('Date', { exact: true }).fill('1890');
+
+  const address = panel(page).getByRole('combobox', {
+    name: 'Address as recorded',
+  });
+
+  await address.fill('Example Farm');
+  await panel(page).getByRole('button', { name: 'Look up' }).click();
+  await expect(
+    page.getByRole('listbox', { name: 'Address matches' })
+  ).toBeVisible();
+  await address.press('Enter');
+  await panel(page).getByRole('button', { name: 'Save' }).click();
+  await expect(panel(page)).toHaveCount(0);
+  await expect.poll(() => placesAt(page)).toBe(before + 1);
+});
+
 // NFR-05
 test('shows no button and no panel on a phone', async ({ page }) => {
   await page.setViewportSize({ height: 844, width: 392 });

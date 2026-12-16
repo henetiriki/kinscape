@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import type { TestWindow } from '@ks/e2e/types';
+
 import { goTo, slot } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 
@@ -53,6 +55,43 @@ const savedPins = async (
       pin.date2 === String(dates.to)
   ).length;
 };
+
+// PIN-01, PIN-02: the fake lookup answers "Example Farm" with one suggestion. A pick fills
+// Coordinates and Precision, keeps the address and centres the map on the point at zoom 10.
+test('looks up an address and picks the suggestion', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+  await page.getByRole('button', { name: 'Add a pin' }).click();
+
+  const form = page.getByRole('form', { name: 'Add a pin' });
+  const address = form.getByRole('combobox', { name: 'Address as recorded' });
+  const lookUp = form.getByRole('button', { name: 'Look up' });
+
+  await expect(lookUp).toBeDisabled();
+  await address.fill('Example Farm');
+  await lookUp.click();
+
+  const list = page.getByRole('listbox', { name: 'Address matches' });
+
+  await expect(list.getByRole('option')).toHaveCount(1);
+  await expect(address).toBeFocused();
+  await address.press('Enter');
+  await expect(list).toHaveCount(0);
+  await expect(form.getByLabel('Coordinates')).toHaveValue(
+    '-32.100000, 24.300000'
+  );
+  await expect(form.getByLabel('Precision', { exact: true })).toHaveValue(
+    'farm'
+  );
+  await expect(address).toHaveValue('Example Farm');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as unknown as TestWindow).kinscapeMap.getZoom()
+      )
+    )
+    .toBeCloseTo(10, 0);
+});
 
 // PIN-01, PIN-02: a new Person shows in the Person field, and a residence FROM 1840 TO 1855 shows at
 // 1850, hides at 1860 and stays after a reload. Each slot shifts the dates 30 years earlier, so

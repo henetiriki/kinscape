@@ -168,6 +168,7 @@ export const DESKTOP_ONLY = new Set([
   'pin-form-empty',
   'pin-form-errors',
   'pin-form-existing-place',
+  'pin-form-lookup-busy',
   'pin-form-no-people',
   'pin-form-place-empty',
   'pin-form-place-fixed',
@@ -312,6 +313,22 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   // The page opens the panel at a synthetic Place. The board shows the Persons loaded.
   'pin-form-existing-place': async page => {
     await page.getByRole('combobox', { name: 'Person' }).waitFor();
+  },
+  // The route holds the action request, so Look up stays busy. The board shows no focus ring.
+  'pin-form-lookup-busy': async page => {
+    await page.route('**/*', route =>
+      route.request().headers()['next-action']
+        ? new Promise<void>(() => {})
+        : route.continue()
+    );
+    await openPinForm(page);
+    await page.getByLabel('Address as recorded').fill('Graaff-Reinet');
+    await page.getByRole('button', { name: 'Look up' }).click();
+    await page
+      .getByRole('button', { name: 'Looking up…' })
+      .and(page.locator(':disabled'))
+      .waitFor();
+    await page.getByLabel('Address as recorded').blur();
   },
   // The Researcher Tree has no Person.
   'pin-form-no-people': async page => {

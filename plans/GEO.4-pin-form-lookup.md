@@ -159,6 +159,13 @@ After a press, the focus is on Look up. The Place name list has its keys on its 
 | Design system steps; `ds/kinscape/` sha256              | Steps 3 to 7; step 6 of Order of work            |
 | `npm test`, typecheck, lint, e2e, 100% coverage         | CI                                               |
 
+## Deviations
+
+- `useListKeys` gets `onShow`, which opens the list with the first row active (D10). The plan did not name this file.
+- `LookUp` lives in `features/people/components/types.ts`, as the lint rule on type exports needs.
+- The build also changed these count and list tests for the new control: `hover.test.ts`, `bundle.test.ts`, `cards.test.ts`, `react-18-cases.tsx`, `design.test.ts` (components 105) and `design-system.test.ts` (78 controls).
+- Hand-back rows not built: the draft board and its records, `design/DESIGN.md`, `design/topics/components.md`, the canvas files, `design-export.test.ts`, and the `draft-lookup-field` name in `screens.test.ts`. The tech lead builds these in a local session.
+
 ## Out of scope
 
 - No match, unavailable, "Use this name", the credit line and Look up in the edit form: GEO.5 (#1511).

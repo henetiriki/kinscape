@@ -90,6 +90,18 @@ describe('PersonPanel states', () => {
   });
 
   // EXP-05
+  it('trims the name of a Person with no surname in the header and the no-pins line', () => {
+    const person = { ...MARIA, surname: '' };
+
+    show({ view: { pins: { person, pins: [] }, state: 'loaded' } });
+
+    expect(screen.getByRole('heading').textContent).toBe('Maria');
+    expect(screen.getByText(/has no pins yet/).textContent).toBe(
+      'Maria has no pins yet.'
+    );
+  });
+
+  // EXP-05
   it('unknown shows the line, no name and no body', () => {
     show({ view: { state: 'unknown' } });
 

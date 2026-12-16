@@ -6,7 +6,7 @@
 
 ## Approach
 
-A local session that the tech lead starts builds every row ([CANVAS.md](../design/CANVAS.md)). It draws each board in `design/canvas/project/`, as [Drawing a board](../design/CANVAS.md#drawing-a-board) says. This plan uses the recommended option of D10 to D17.
+A local session that the tech lead starts builds every row ([CANVAS.md](../design/CANVAS.md)). It draws each board in `design/canvas/project/`, as [Drawing a board](../design/CANVAS.md#drawing-a-board) says. This plan uses the answers of D10 to D17.
 
 **Screen boards (D1 A).** Each form is a new variant of a base board and a wrapper board, as `Pin-form-place-picked.dc.html` is. The present variants do not change.
 
@@ -78,7 +78,7 @@ The screen boards draw each missing part as its draft does.
 
 `Credits` shows each source but the Polities when their layer is off. After GEO.5 (#1511 item 4), the card also credits Photon. `map.md` says that the card credits the sources on screen.
 
-- **A.** The card leaves out the lookup source: it draws nothing on the map. No board changes. GEO.5 filters it as `Credits` filters the Polities.
+- **A.** The card omits the lookup source: it draws nothing on the map. No board changes. GEO.5 filters it as `Credits` filters the Polities.
 - **B.** The card lists it. `Map-credits-narrow-open.dc.html` changes in GEO.5.
 - **Other:** your own.
 
@@ -209,12 +209,13 @@ The tech lead, or a local session that the tech lead starts, runs each step ([de
 - The word limits of `design/DESIGN.md` (1152 to 1260) and `design/topics/components.md` (2950 to 3622) are higher, in `scripts/word-count.mts` and its test. The 25 Screens rows and the new parts do not fit the old limits. The tech lead chose this.
 - The `sources-lookup` variant puts the Photon row first, not last. The dialog shows three rows, so a last row does not show in the snapshot.
 - The Map date of the new boards is 14 June 1901, as in the base boards. The inferred popup reads "Residence, In 1901", and the ocean list dates are 1896 to 1906. A date of "about 1850" needs a change to a present line.
-- The inferred popup, the ocean list frame and the ocean group marker are drawn from tokens. `PinPopup` always draws "Add a pin here" and "Edit" when floating, and `Sheet` is modal.
+- The inferred popup, the ocean list frame and the ocean group marker use markup that the board draws from tokens. A floating `PinPopup` always draws "Add a pin here" and "Edit". `Sheet` is modal.
 - The `legend-no-place` variant adds its two rows to `Legend` with a ref callback, because `Legend` has no slot for more rows. GEO.9 and GEO.10 add them in the component.
 - The `lookup-results` board draws 3 rows, not 5, so the address field stays in view. `Draft-lookup-credit.dc.html` draws 5.
 - The lookup unavailable message uses the warning tone of `Alert`: it does not stop a save.
 - The new variants copy their shared drawing code. `board-helpers.js` does not change.
 - The draft boards `Draft-inferred-pin`, `Draft-ocean-list` and `Draft-pin-row-no-place` are 1200 × 1120, 1200 × 880 and 1440 × 1200.
 - The `person-no-place` variant draws the panel frame itself, about 10 lines of `personPanel`. Both new rows are buttons. What a click does is open.
-- The `legend-no-place` variant leaves out the Boundaries layer group. With it, the panel slot clips the new rows.
+- The `legend-no-place` variant omits the Boundaries layer group. Without that, the panel slot clips the new rows.
 - `lib/design/shots.mts` and its test add `draft-inferred-pin` and `draft-pin-row-no-place` to `FULL_PAGE`. The JPG of each draft is taller than one screen, and the notes did not show.
+- The board rows of _Files that change_ reached `main` through #1520 (M3.4.4). Its refresh of the canvas copy took the boards that this build had put on the canvas. This PR adds the legend fix, the records, the docs and the tests.

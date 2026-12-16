@@ -256,7 +256,9 @@ export const polityPart = (
 });
 
 const listedPin = (
-  fields: Partial<Pick<ListedPin, 'chain' | 'date2'>> &
+  fields: Partial<
+    Pick<ListedPin, 'chain' | 'date2' | 'latitude' | 'longitude' | 'span'>
+  > &
     Pick<ListedPin, 'date1' | 'eventType' | 'placeName' | 'qualifier'>,
   year: number
 ): ListedPin => ({
@@ -315,7 +317,10 @@ export const LISTED_PINS: ListedPin[] = [
     {
       date1: '1895',
       eventType: 'residence',
-      placeName: 'Windhoek',
+      // Luanda lies north of `MAX_BOUNDS`, so `offMapReasonOf` gives `outside-map`.
+      latitude: -8.8,
+      longitude: 13.2,
+      placeName: 'Luanda',
       qualifier: 'EXACT',
     },
     1895
@@ -327,6 +332,11 @@ export const LISTED_PINS: ListedPin[] = [
       eventType: 'residence',
       placeName: 'Cape Town',
       qualifier: 'EXACT',
+      // `span.mts` clips a Residence after the death to an empty span, so the reason is `outside-life`.
+      span: {
+        validFrom: toDay('1930-01-01'),
+        validTo: toDay('1930-01-01'),
+      },
     },
     1930
   ),
@@ -340,6 +350,40 @@ export const LISTED_PINS: ListedPin[] = [
     1640
   ),
 ];
+
+/** Maria of the `person-panel` board: born 1850, died 1921. Her five Pins are the first five of `LISTED_PINS`. */
+export const MARIA: PersonSummary = {
+  born: '1850',
+  bornReading: 'In 1850',
+  deceased: true,
+  died: '1921',
+  diedReading: 'In 1921',
+  givenNames: 'Maria',
+  id: 'maria',
+  maidenName: '',
+  surname: 'Rossouw',
+  variants: [],
+};
+
+/** Jan of the `person-panel-early` board: born 1615, died 1680. His one Pin is the last of `LISTED_PINS`. */
+export const JAN: PersonSummary = {
+  born: '1615',
+  bornReading: 'In 1615',
+  deceased: true,
+  died: '1680',
+  diedReading: 'In 1680',
+  givenNames: 'Jan',
+  id: 'jan',
+  maidenName: '',
+  surname: 'Rossouw',
+  variants: [],
+};
+
+/** The five Pins of Maria, in the order of the `person-panel` board. */
+export const MARIA_PINS: ListedPin[] = LISTED_PINS.slice(0, 5);
+
+/** The one Pin of Jan, dated 1640, as the `person-panel-early` board draws it. */
+export const JAN_PINS: ListedPin[] = LISTED_PINS.slice(5);
 
 /** Twelve Pins on one Place: a fan of two rings. */
 export const TWELVE_PINS = [

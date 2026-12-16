@@ -1726,6 +1726,40 @@ test.describe('at 1440px', () => {
     await expect(row).toHaveAttribute('data-clicks', '2');
   });
 
+  // EXP-05
+  test('the body of the Person panel scrolls, the header stays, and the body takes the board padding', async ({
+    page,
+  }) => {
+    await open(page, 'PersonPanel');
+
+    const panel = root(page, 'PersonPanel · Maria, five pins');
+    const body = panel.locator('[tabindex="0"]');
+    const title = panel.getByRole('heading', { level: 3 });
+
+    // The card shows the whole panel. The slot of the map caps its height, so cap it here too.
+    await panel.evaluate(element => {
+      element.style.maxHeight = '400px';
+    });
+    const before = (await title.boundingBox())!;
+
+    // `jsdom` has no layout, so only a browser shows that the five rows pass the box.
+    expect(
+      await body.evaluate(
+        element => element.scrollHeight - element.clientHeight
+      )
+    ).toBeGreaterThan(0);
+    expect(await style(body, 'overflow-y')).toBe('auto');
+    await body.evaluate(element => element.scrollTo(0, element.scrollHeight));
+    expect(await body.evaluate(element => element.scrollTop)).toBeGreaterThan(
+      0
+    );
+    expect((await title.boundingBox())!.y).toBe(before.y);
+    // The override must win over the composed `body` rule of `Panel.module.css`.
+    expect(await style(body, 'padding-top')).toBe(
+      await computed(page, 'div', 'padding-top', 'var(--space-inset-xs)')
+    );
+  });
+
   // MAP-05
   test('the "Place names" row of the Layers tab is 44px tall', async ({
     page,

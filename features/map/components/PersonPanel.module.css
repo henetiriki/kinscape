@@ -1,0 +1,33 @@
+/* The Person panel: a name header over a scrolling list of Pin rows. */
+.panel {
+  composes: panel from '@ks/features/map/components/Panel.module.css';
+}
+
+.head {
+  align-items: flex-start;
+  border-bottom: var(--border-hairline) solid var(--line);
+  display: flex;
+  gap: var(--space-gap-xs);
+  justify-content: space-between;
+  padding: var(--space-inset-m);
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-2xs);
+  min-width: 0;
+}
+
+.titles h3 {
+  margin: 0;
+}
+
+/* Close sits at the corner, as in the Pin popup. */
+.close {
+  composes: close from '@ks/app/components/overlays/PinPopup.module.css';
+}
+
+.body {
+  composes: body from '@ks/features/map/components/Panel.module.css';
+}

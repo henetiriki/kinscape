@@ -68,6 +68,7 @@ import { LayerGroup } from '@ks/features/map/components/LayerGroup';
 import { LayersButton } from '@ks/features/map/components/LayersButton';
 import { Legend } from '@ks/features/map/components/Legend';
 import { Panel } from '@ks/features/map/components/Panel';
+import { PersonPanel } from '@ks/features/map/components/PersonPanel';
 import { PinFan } from '@ks/features/map/components/PinFan';
 import { PinRow } from '@ks/features/map/components/PinRow';
 import { SearchBar } from '@ks/features/map/components/SearchBar';
@@ -92,10 +93,14 @@ import {
   FILTER_EVENT_TYPES,
   FILTER_PEOPLE,
   FILTER_PEOPLE_WITH_ONE,
+  JAN,
+  JAN_PINS,
   LAYER_GROUPS,
   LISTED_PINS,
   LONG_NOTES,
   MAP_DATE,
+  MARIA,
+  MARIA_PINS,
   NO_RESULTS,
   OTHER_NAME_RESULTS,
   panelTabs,
@@ -112,6 +117,7 @@ import {
 } from '@ks/lib/design/samples.mts';
 import { MIN_DAY } from '@ks/lib/domain/map/map-date.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
+import { EVENT_WINDOW_YEARS } from '@ks/lib/domain/pins/shown.mts';
 import { EventGlyph } from '@ks/lib/ui/EventGlyph';
 import { DRAWN_LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
 
@@ -239,6 +245,7 @@ export const COMPONENTS = {
   Panel,
   PersonField,
   PersonFieldList,
+  PersonPanel,
   PersonRow,
   PickerRow,
   PinFan,
@@ -1071,6 +1078,28 @@ export const CASES: [string, ReactElement][] = [
       {...look}
     />,
   ]),
+  [
+    'PersonPanel · Maria, five pins',
+    <PersonPanel
+      key='maria'
+      onClose={noop}
+      onEdit={noop}
+      onSelect={noop}
+      pins={{ person: MARIA, pins: MARIA_PINS }}
+      years={EVENT_WINDOW_YEARS}
+    />,
+  ],
+  [
+    'PersonPanel · Jan, a pin before 1652',
+    <PersonPanel
+      key='jan'
+      onClose={noop}
+      onEdit={noop}
+      onSelect={noop}
+      pins={{ person: JAN, pins: JAN_PINS }}
+      years={EVENT_WINDOW_YEARS}
+    />,
+  ],
   ['Legend · default', <Legend key='legend' />],
   ['Legend · drawn marks', <Legend key='drawn' rows={DRAWN_LEGEND_ROWS} />],
   ...EVENT_TYPES.map((event): [string, ReactElement] => [

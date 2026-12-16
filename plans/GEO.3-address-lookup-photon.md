@@ -73,6 +73,8 @@ Behaviour item 3 drops "a result with no valid point", but no part of the Spec s
 | `app/@map/__tests__/actions.test.ts`                | changed       | Signed out, empty and too long refused with no adapter call; the fake answer; "unavailable" with no address in a log |
 | `docs/infrastructure.md`                            | changed       | `## Photon` section; `KINSCAPE_MEMORY_ADAPTERS` and `KINSCAPE_MEMORY_SIGN_IN` rows name the fake lookup              |
 | `scripts/word-count.mts`                            | changed       | If D6 is A: the `docs/infrastructure.md` budget                                                                      |
+| `scripts/__tests__/word-count.test.ts`              | changed       | The `docs/infrastructure.md` budget of 1340 (D6)                                                                     |
+| `server/action.mts`                                 | changed       | `treeAction` gives its body the `lookup` port                                                                        |
 
 ## Order of work
 
@@ -124,3 +126,7 @@ Behaviour item 3 drops "a result with no valid point", but no part of the Spec s
 - Lookup as you type (#878 Q7).
 
 ## Deviations
+
+- The scoping test forbids `appAdapters` in `app/`. `treeAction` in `server/action.mts` now passes `{ lookup }` as a third argument to its body, and the action uses that.
+- `scripts/__tests__/word-count.test.ts` pins the budget of D6, so its value changes to 1340.
+- The Photon section of `docs/infrastructure.md` is short, to stay inside the 1340-word budget of D6.

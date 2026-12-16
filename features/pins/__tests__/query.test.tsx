@@ -47,6 +47,16 @@ const DetailsProbe = ({ name }: { name: string }) => {
   );
 };
 
+const Reloader = () => {
+  const reload = useReloadPinDetails();
+
+  return (
+    <button onClick={() => reload()} type='button'>
+      reload
+    </button>
+  );
+};
+
 const fetchStub = vi.fn();
 
 const Probe = ({ name }: { name: string }) => {
@@ -477,15 +487,6 @@ it('loads the details of each Pin again on request, and not the edit fields or t
 
     return <p>{`other: ${data?.surname ?? 'loading'}`}</p>;
   };
-  const Reloader = () => {
-    const reload = useReloadPinDetails();
-
-    return (
-      <button onClick={() => reload()} type='button'>
-        reload
-      </button>
-    );
-  };
 
   render(
     <QueryProvider>
@@ -721,9 +722,12 @@ const PERSON_PINS = {
 const PersonProbe = ({ id = PERSON }: { id?: string }) => {
   const { data, error, isError } = usePersonPins(id);
 
-  return (
-    <p>{`person: ${isError ? `error ${(error as { status?: number }).status}` : (data?.person.surname ?? 'loading')}`}</p>
-  );
+  const status = (error as { status?: number } | null)?.status;
+  const text = isError
+    ? `error ${status}`
+    : (data?.person.surname ?? 'loading');
+
+  return <p>{`person: ${text}`}</p>;
 };
 
 it('asks the route of the Person for the Pins', async () => {
@@ -758,16 +762,6 @@ it('loads the list of a Person again after a Pin save and after a reload of the 
 
     return Response.json(path.includes('/people/') ? PERSON_PINS : DETAILS);
   });
-
-  const Reloader = () => {
-    const reload = useReloadPinDetails();
-
-    return (
-      <button onClick={() => reload()} type='button'>
-        reload
-      </button>
-    );
-  };
 
   render(
     <QueryProvider>

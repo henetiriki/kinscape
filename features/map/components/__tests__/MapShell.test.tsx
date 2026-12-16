@@ -1122,13 +1122,13 @@ describe('a panel in the place of the tabs', () => {
     const tab = screen.getByRole('tab', { name: 'Filters' });
 
     expect(tab.getAttribute('aria-selected')).toBe('true');
-    expect(document.activeElement).toBe(tab);
+    expect(tab).toHaveFocus();
   });
 
   it('moves no focus before a close', () => {
     render(<WithPanel />);
     fireEvent.click(screen.getByRole('button', { name: 'Open the panel' }));
-    expect(document.activeElement).toBe(document.body);
+    expect(document.body).toHaveFocus();
   });
 
   it('gives the last day and the move of a search pick', () => {

@@ -1862,7 +1862,9 @@ describe('the Person panel', () => {
       Promise.resolve(new Response(null, { status: 404 }))
     );
     renderMap();
-    await within(panel()!).findByText("This person isn't in the tree.");
+    expect(
+      await within(panel()!).findByText("This person isn't in the tree.")
+    ).toBeDefined();
   });
 
   it('shows the failed view, and asks again on "Try again"', async () => {
@@ -1954,7 +1956,30 @@ describe('the Person panel', () => {
     screen.getByRole('button', { name: 'Clear filters' });
   });
 
-  it('moves nothing, and shows no message, for a Pin that the map cannot show', async () => {
+  it('moves nothing, and shows no message, for a Pin that starts after the last day', async () => {
+    setUrl(OWNER.id);
+    personRoute.mockImplementation(() =>
+      Promise.resolve(
+        Response.json({
+          person: OWNER,
+          pins: [
+            {
+              ...LISTED[0],
+              date1: '2035',
+              span: { validFrom: toDay('2035-01-01'), validTo: null },
+            },
+          ],
+        })
+      )
+    );
+    renderMap();
+    await within(panel()!).findByText('Example Place');
+    fireEvent.click(within(panel()!).getAllByRole('button')[1]);
+    expect(shellMap.moveTo).not.toHaveBeenCalled();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('shows no button for a Pin that the map cannot show', async () => {
     setUrl(OWNER.id);
     personRoute.mockImplementation(() =>
       Promise.resolve(

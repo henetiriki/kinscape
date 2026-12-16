@@ -69,6 +69,29 @@ describe('render', () => {
       '### Mutation: `lib/domain/**`\n\nStryker wrote no report.'
     );
   });
+
+  it('gives the step limit when Stryker wrote no report and the limit is known', () => {
+    expect(render('lib/domain/**', undefined, '225')).toBe(
+      '### Mutation: `lib/domain/**`\n\nStryker did not finish. The step limit is 225 minutes. See the job log.'
+    );
+  });
+
+  it.each(['', 'abc', '0', '-5', '22.5'])(
+    'ignores the limit "%s" that is no whole number of minutes',
+    limit => {
+      expect(render('lib/domain/**', undefined, limit)).toBe(
+        render('lib/domain/**', undefined)
+      );
+    }
+  );
+
+  it('shows the table, not the limit, when Stryker wrote a report', () => {
+    const text = reportOf(['Killed']);
+
+    expect(render('lib/domain/**', text, '225')).toBe(
+      render('lib/domain/**', text)
+    );
+  });
 });
 
 describe('run', () => {
@@ -112,6 +135,21 @@ describe('run', () => {
     ).toBe(0);
     expect(readFileSync(summary, 'utf8')).toBe(
       `${render('server/**', undefined)}\n`
+    );
+  });
+
+  it('passes MUTATION_TIMEOUT_MINUTES to the line for a missing report', () => {
+    const summary = join(dir, 'summary.md');
+
+    expect(
+      run([join(dir, 'missing.json')], {
+        GITHUB_STEP_SUMMARY: summary,
+        MUTATION_SCOPE: 'server/**',
+        MUTATION_TIMEOUT_MINUTES: '225',
+      })
+    ).toBe(0);
+    expect(readFileSync(summary, 'utf8')).toBe(
+      '### Mutation: `server/**`\n\nStryker did not finish. The step limit is 225 minutes. See the job log.\n'
     );
   });
 

@@ -3,6 +3,7 @@ import * as ReactQuery from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 
+import type { PersonId } from '@ks/lib/domain/ids/types.ts';
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
 import { QueryProvider } from '@ks/app/QueryProvider';
@@ -713,13 +714,13 @@ it('keys the edit fields by the Pin id and "edit"', async () => {
 });
 
 // EXP-05
-const PERSON = '01900000-0000-7000-a000-0000000000a1';
+const PERSON = '01900000-0000-7000-a000-0000000000a1' as PersonId;
 const PERSON_PINS = {
   person: { givenNames: 'Ana', surname: 'Smit' },
   pins: [],
 };
 
-const PersonProbe = ({ id = PERSON }: { id?: string }) => {
+const PersonProbe = ({ id = PERSON }: { id?: PersonId }) => {
   const { data, error, isError } = usePersonPins(id);
 
   const status = (error as { status?: number } | null)?.status;

@@ -1827,8 +1827,8 @@ describe('the Person panel', () => {
     expect(window.location.search).toBe(`?person=${OWNER.id}`);
     expect(
       within(panel()!).getByRole('heading', { name: 'Jan Rossouw' })
-    ).toBeDefined();
-    expect(lastShell().pin).toBeDefined();
+    ).toHaveTextContent('Jan Rossouw');
+    expect(lastShell().pin.open.id).toBe(PINS[0].id);
   });
 
   it('opens from the URL, lists the Pins of the Person, and shows no name while it loads', async () => {
@@ -1864,7 +1864,7 @@ describe('the Person panel', () => {
     renderMap();
     expect(
       await within(panel()!).findByText("This person isn't in the tree.")
-    ).toBeDefined();
+    ).toBeVisible();
   });
 
   it('shows the failed view, and asks again on "Try again"', async () => {

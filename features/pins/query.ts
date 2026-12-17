@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
+import type { PersonId } from '@ks/lib/domain/ids/types.ts';
 import type {
   MapPin,
   PersonPins,
@@ -95,7 +96,7 @@ export const useReloadPinDetails = () => {
  * `['pins']`, so a Pin save marks it as stale (`useWritePin`). The answer stays in memory only
  * (NFR-03).
  */
-export const usePersonPins = (id: string | undefined) =>
+export const usePersonPins = (id: PersonId | undefined) =>
   useQuery({
     enabled: id !== undefined,
     queryFn: () => fetchPinsJson<PersonPins>(`/data/people/${id}/pins`),

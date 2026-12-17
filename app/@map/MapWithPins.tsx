@@ -30,7 +30,12 @@ import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
 import { halosLayer, MapShell, pinsLayer, polityLayer } from '@ks/features/map';
-import { useParentLinks, usePeople, usePlaces } from '@ks/features/people';
+import {
+  nameOf,
+  useParentLinks,
+  usePeople,
+  usePlaces,
+} from '@ks/features/people';
 import { usePinDetails, usePins } from '@ks/features/pins';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
@@ -96,15 +101,12 @@ const placeLineOf = ({
   };
 };
 
-const fullName = ({ givenNames, surname }: PinDetails) =>
-  `${givenNames} ${surname}`.trim();
-
 /** The press of the name in a loaded popup: it opens the panel of the Person (EXP-05). */
 const nameLinkOf = (
   data: PinDetails | undefined,
   personId: string,
   onPerson?: (id: string, name: string) => void
-) => (data && onPerson ? () => onPerson(personId, fullName(data)) : undefined);
+) => (data && onPerson ? () => onPerson(personId, nameOf(data)) : undefined);
 
 /**
  * The popup of the open Pin. It asks for the details when it mounts, so the popup sends no
@@ -145,7 +147,7 @@ const OpenPinPopup = ({
     address: data?.address,
     chain: <ChainRows rows={data ? chainRowsOf(data.chain) : 'loading'} />,
     event: pin.eventType,
-    name: data && fullName(data),
+    name: data && nameOf(data),
     onAddHere:
       data && onAddHere
         ? () => {

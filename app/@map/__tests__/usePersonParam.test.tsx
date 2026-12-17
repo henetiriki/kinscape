@@ -47,6 +47,19 @@ it('writes the id and keeps the name of a press, and keeps the other params', ()
   expect(window.location.search).toBe(`?layers=1&person=${ID}`);
 });
 
+// Next.js skips its URL sync for a state that holds `__NA`, which is the state of a page that the router wrote.
+it('writes with a null state, so Next.js syncs the URL', () => {
+  window.history.replaceState({ __NA: true }, '', '/');
+
+  const replace = vi.spyOn(window.history, 'replaceState');
+  const { result } = renderHook(() => usePersonParam());
+
+  act(() => result.current.show(ID));
+  act(() => result.current.close());
+  expect(replace.mock.calls.map(([state]) => state)).toEqual([null, null]);
+  replace.mockRestore();
+});
+
 it('removes the param on close, and keeps the other params', () => {
   window.history.replaceState(null, '', `/?layers=1&person=${ID}`);
 

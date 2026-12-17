@@ -1145,11 +1145,15 @@ describe('a panel in the place of the tabs', () => {
     );
 
     const [[map]] = panel.mock.calls as unknown as [
-      [{ lastDay: number; moveTo: unknown }],
+      [{ lastDay: number; moveTo: (move: SearchMove) => void }],
     ];
+    const onEnd = vi.fn();
 
+    handle.centreOn.mockClear();
     expect(map.lastDay).toBe(dayOf(new Date()));
-    expect(typeof map.moveTo).toBe('function');
+    act(() => map.moveTo({ onEnd, position: [18.4, -33.9] }));
+    expect(handle.centreOn).toHaveBeenCalledOnce();
+    expect(handle.centreOn).toHaveBeenCalledWith([18.4, -33.9], onEnd);
   });
 });
 

@@ -2,7 +2,7 @@
 
 import type { ChangeEvent, KeyboardEvent, RefObject } from 'react';
 
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import type { ResultGroup } from '@ks/app/components/overlays/types';
 import type { LookUp } from '@ks/features/people/components/types.ts';
@@ -47,9 +47,17 @@ const groupOf = (found: Suggestion[]): ResultGroup => ({
 });
 
 // The call and its answer. A call counter drops an answer that an edit of the address outdates (D9).
+// It also drops an answer that arrives after the form unmounts: the refs are then empty.
 const useCall = (onLookUp: LookUp, onAnswer: (found: Suggestion[]) => void) => {
   const calls = useRef(0);
   const [busy, setBusy] = useState(false);
+
+  useEffect(
+    () => () => {
+      calls.current += 1;
+    },
+    []
+  );
 
   return {
     busy,
@@ -93,18 +101,29 @@ const useAddressList = (
     }
 
     onShow();
-    wrap.current!.querySelector('input')!.focus();
+
+    // The focus moves to the field only from the button, the field or nowhere. A user who has gone on
+    // to another field keeps the caret there.
+    const { activeElement } = document;
+
+    if (
+      activeElement === document.body ||
+      wrap.current!.contains(activeElement)
+    ) {
+      wrap.current!.querySelector('input')!.focus();
+    }
   });
 
   useDismiss(keys.open, () => setOpen(false), { outside: wrap });
 
-  return { call, found, keys, setOpen };
+  return { call, clear: () => setFound([]), found, keys, setOpen };
 };
 
 // The text of the field, and what Look up and the keys do with it. An edit closes the list and drops
-// a pending answer (D9). With the list closed, Enter looks up the address and does not save the form (D7).
+// a pending answer and the rows of the last one (D9). With no rows, the arrow keys open no list. With
+// the list closed, Enter looks up the address and does not save the form (D7).
 const useAddressInput = (
-  { call, keys, setOpen }: ReturnType<typeof useAddressList>,
+  { call, clear, found, keys, setOpen }: ReturnType<typeof useAddressList>,
   disabled?: boolean
 ) => {
   const [text, setText] = useState('');
@@ -118,11 +137,14 @@ const useAddressInput = (
     lookUp,
     onChange: (event: ChangeEvent<HTMLInputElement>) => {
       call.drop();
+      clear();
       setOpen(false);
       setText(event.target.value);
     },
     onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
-      if (keys.onKeyDown(event) || keys.onEscape(event)) return;
+      if ((found.length > 0 && keys.onKeyDown(event)) || keys.onEscape(event)) {
+        return;
+      }
 
       if (event.key === 'Enter' && !keys.open) {
         event.preventDefault();
@@ -168,6 +190,7 @@ export const AddressLookup = ({
         label='Address as recorded'
         lookUpDisabled={disabled || input.empty}
         name='address'
+        onBlur={() => setOpen(false)}
         onChange={input.onChange}
         onKeyDown={input.onKeyDown}
         onLookUp={input.lookUp}

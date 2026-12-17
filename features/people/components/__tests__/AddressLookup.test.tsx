@@ -201,6 +201,99 @@ it('closes the list when the address is edited', async () => {
   expect(list()).toBeNull();
 });
 
+// PIN-01 (GEO.4 D7)
+it('opens no list on Down or Up with no rows, and Enter then looks up, not saves', async () => {
+  const { onLookUp } = setup(async () => ({ error: 'unavailable', ok: false }));
+
+  fireEvent.keyDown(field(), { key: 'ArrowDown' });
+  fireEvent.keyDown(field(), { key: 'ArrowUp' });
+  expect(list()).toBeNull();
+  expect(field().getAttribute('aria-expanded')).toBe('false');
+
+  type('Example Farm');
+  await press();
+  fireEvent.keyDown(field(), { key: 'ArrowDown' });
+  expect(list()).toBeNull();
+
+  const enter = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    key: 'Enter',
+  });
+
+  fireEvent(field(), enter);
+  expect(enter.defaultPrevented).toBe(true);
+  expect(onLookUp).toHaveBeenCalledTimes(2);
+});
+
+// PIN-01 (GEO.4 D9)
+it('drops the rows of the last answer on an edit, so Down and Enter pick nothing', async () => {
+  const { onPick } = setup();
+
+  type('Example Farm');
+  await press();
+  type('Graaff-Reinet');
+  fireEvent.keyDown(field(), { key: 'ArrowDown' });
+  fireEvent.keyDown(field(), { key: 'Enter' });
+
+  expect(list()).toBeNull();
+  expect(onPick).not.toHaveBeenCalled();
+});
+
+// PIN-01
+it('drops an answer that arrives after the form unmounts', async () => {
+  let finish: (answer: Answer) => void = () => {};
+  const { unmount } = render(
+    <AddressLookup
+      onLookUp={() => new Promise(resolve => (finish = resolve))}
+      onPick={vi.fn()}
+    />
+  );
+
+  type('Example Farm');
+  start();
+  unmount();
+  await act(async () => finish({ ok: true, value: [FARM] }));
+  expect(screen.queryByRole('combobox')).toBeNull();
+});
+
+// PIN-01, NFR-06
+it('closes the list when the focus leaves the field', async () => {
+  setup();
+  type('Example Farm');
+  await press();
+  expect(field().getAttribute('aria-expanded')).toBe('true');
+  fireEvent.blur(field());
+  expect(list()).toBeNull();
+  expect(field().getAttribute('aria-expanded')).toBe('false');
+});
+
+// PIN-01 (GEO.4 D8)
+it('moves the focus to the field only from the field, the button or nowhere', async () => {
+  let finish: (answer: Answer) => void = () => {};
+
+  setup(() => new Promise(resolve => (finish = resolve)));
+  type('Example Farm');
+
+  // The focus is in the field when the answer arrives.
+  field().focus();
+  fireEvent.keyDown(field(), { key: 'Enter' });
+  await act(async () => finish({ ok: true, value: [FARM] }));
+  expect(field()).toHaveFocus();
+  fireEvent.keyDown(field(), { key: 'Escape' });
+
+  // The user has gone on to another field.
+  type('Example Farm 2');
+  start();
+
+  const outside = screen.getByRole('button', { name: 'Outside' });
+
+  outside.focus();
+  await act(async () => finish({ ok: true, value: [FARM] }));
+  expect(outside).toHaveFocus();
+  expect(list()).not.toBeNull();
+});
+
 it('shows no list for an empty answer, unavailable or a thrown call', async () => {
   const answers: (() => Promise<Answer>)[] = [
     async () => ({ ok: true, value: [] }),

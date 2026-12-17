@@ -1,10 +1,4 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -248,13 +242,14 @@ describe('usePersonSearch', () => {
       expect(onPerson).toHaveBeenCalledExactlyOnceWith('jan', 'Jan Rossouw');
     });
 
-    it('shows no toast for no Pins or for Pins off the map', () => {
+    it('shows no toast for a Person with no Pins', () => {
       render(<Harness pins={[BIRTH]} />);
       expect(pickResult('anna').message).toBe(false);
       expect(screen.queryByRole('status')).toBeNull();
       expect(onPerson).toHaveBeenCalledExactlyOnceWith('anna', 'Anna Botha');
-      onPerson.mockClear();
-      cleanup();
+    });
+
+    it('shows no toast for a Person with Pins off the map', () => {
       render(<Harness />);
       expect(pickResult('anna').message).toBe(false);
       expect(screen.queryByRole('status')).toBeNull();

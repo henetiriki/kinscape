@@ -387,7 +387,22 @@ describe('the person search', () => {
       expect(lastShell().search.disabled).toBe(false);
     });
   };
+  // A desktop shows the panel for a pick, and the toasts of "no pins" are for a phone (EXP-04).
+  const desktop = window.matchMedia;
+  const phoneOn = () => {
+    window.matchMedia = (() => ({
+      addEventListener: () => {},
+      matches: true,
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+  };
+
+  afterEach(() => {
+    window.matchMedia = desktop;
+  });
+
   const pickAnna = async () => {
+    phoneOn();
     fetchStub.mockResolvedValue(Response.json(ONE_PIN));
     renderMap();
     await ready();
@@ -522,6 +537,7 @@ describe('the person search', () => {
 
   // D17
   it('shows the error toast again when the message closes', async () => {
+    phoneOn();
     fetchStub.mockResolvedValue(Response.json(ONE_PIN));
     linksStub.mockResolvedValue(new Response(null, { status: 401 }));
     renderMap();
@@ -1897,6 +1913,111 @@ describe('the Person panel', () => {
     expect(personRoute).toHaveBeenCalledWith(
       `/data/people/${PINS[1].personId}/pins`
     );
+  });
+
+  // The "person search" describe above holds the phone tests; here the viewport is a desktop.
+  const pickOf = (person: { id: string }, kind = 'person') =>
+    act(() => {
+      lastShell().search.onPick({ id: person.id, kind }, MAP);
+    });
+
+  it('opens the panel for a pick, with the name in the header before the route answers', async () => {
+    personRoute.mockImplementation(() => new Promise(() => {}));
+    renderMap();
+    await waitFor(() => {
+      expect(lastShell().search.disabled).toBe(false);
+    });
+    pickOf(OWNER);
+    expect(window.location.search).toBe(`?person=${OWNER.id}`);
+    expect(
+      within(panel()!).getByRole('heading', { name: 'Jan Rossouw' })
+    ).toBeVisible();
+  });
+
+  it('swaps the panel for a pick of another Person', async () => {
+    setUrl(OWNER.id);
+    renderMap();
+    await waitFor(() => {
+      expect(lastShell().search.disabled).toBe(false);
+    });
+    pickOf(PEOPLE[1]);
+    expect(window.location.search).toBe(`?person=${PEOPLE[1].id}`);
+    expect(personRoute).toHaveBeenCalledWith(
+      `/data/people/${PEOPLE[1].id}/pins`
+    );
+  });
+
+  it('keeps the Person for a Place pick', async () => {
+    setUrl(OWNER.id);
+    placesStub.mockResolvedValue(
+      Response.json([
+        {
+          id: PINS[0].placeId,
+          latitude: -33.9,
+          longitude: 18.4,
+          names: [{ name: 'Rietfontein' }],
+          precision: 'farm',
+          version: 1,
+        },
+      ])
+    );
+    renderMap();
+    await waitFor(() => {
+      expect(lastShell().search.disabled).toBe(false);
+    });
+    pickOf({ id: PINS[0].placeId }, 'place');
+    expect(window.location.search).toBe(`?person=${OWNER.id}`);
+  });
+
+  it('shows no toast for a Person with no Pins, and the panel opens', async () => {
+    fetchStub.mockImplementation((url: string) =>
+      url === '/data/pins'
+        ? Promise.resolve(Response.json([PINS[0]]))
+        : personRoute(url)
+    );
+    renderMap();
+    await waitFor(() => {
+      expect(lastShell().search.disabled).toBe(false);
+    });
+    pickOf(PEOPLE[1]);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(window.location.search).toBe(`?person=${PEOPLE[1].id}`);
+  });
+
+  it('opens the panel and shows the filters toast when the filters hide the Pins', async () => {
+    renderMap();
+    await waitFor(() => {
+      expect(captions()).toBe(LOADED);
+    });
+    act(() =>
+      lastShell().filters.onChange({ ...NO_FILTERS, person: idOf(PEOPLE[1]) })
+    );
+    pickOf(OWNER);
+    expect(window.location.search).toBe(`?person=${OWNER.id}`);
+    expect(screen.getByRole('status').textContent).toContain(
+      'Your filters hide the pins of Jan Rossouw.'
+    );
+    screen.getByRole('button', { name: 'Clear filters' });
+  });
+
+  it('sets the param under a form, and shows the panel after the form closes', async () => {
+    addPin.mockReturnValue({ panel: () => <p>The form</p> });
+
+    const { rerender } = renderMap();
+
+    await waitFor(() => {
+      expect(lastShell().search.disabled).toBe(false);
+    });
+    pickOf(OWNER);
+    screen.getByText('The form');
+    expect(window.location.search).toBe(`?person=${OWNER.id}`);
+    addPin.mockReturnValue({});
+    rerender(
+      <QueryProvider>
+        <MapWithPins {...props} />
+      </QueryProvider>
+    );
+    expect(panel()).not.toBeNull();
   });
 
   it('shows a form of the add-pin hook over the panel, and the panel again after it', async () => {

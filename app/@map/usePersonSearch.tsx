@@ -161,6 +161,10 @@ const pickOf = (
         years,
       });
 
+/** The message that a desktop shows. The panel says "no pins" and "off the map", so those two go. */
+const desktopMessage = (message?: NextMessage) =>
+  message?.kind === 'none' || message?.kind === 'off-map' ? undefined : message;
+
 /** The button of a message and what it does, or none. */
 const actionOf = (
   message: SearchMessage,
@@ -210,6 +214,8 @@ type Options = {
   onClose: () => void;
   /** Opens the popup of a Pin. */
   onOpen: (id: string) => void;
+  /** Opens the Person panel with the name of the pick, on a desktop (EXP-05). */
+  onPerson: (id: string, name: string) => void;
   people: PersonSummary[];
   phone: boolean;
   pins: MapPin[] | undefined;
@@ -233,6 +239,7 @@ export const usePersonSearch = ({
   messages,
   onClose,
   onOpen,
+  onPerson,
   people,
   phone,
   pins,
@@ -268,13 +275,17 @@ export const usePersonSearch = ({
 
     setText(pick.text);
 
-    if (pick.message) show(pick.message);
+    const message = phone ? pick.message : desktopMessage(pick.message);
+
+    if (message) show(message);
     else close();
+
+    if (!phone && row.kind === 'person') onPerson(row.id, pick.text);
 
     // A move leaves the open popup behind. A Place pick always moves, even if the camera stays.
     if (pick.move) onClose();
 
-    return { message: pick.message !== undefined, move: pick.move };
+    return { message: message !== undefined, move: pick.move };
   };
 
   return {

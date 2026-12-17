@@ -482,12 +482,14 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     links: loads.links,
     people: loads.people,
   });
+  const person = usePersonPanel({ close, keeps, messages, openPin, years });
   const personSearch = usePersonSearch({
     filters: filters.onChange,
     keeps,
     messages,
     onClose: close,
     onOpen: openPin,
+    onPerson: person.show,
     people: loads.people.people,
     phone,
     pins: data,
@@ -496,7 +498,6 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     years,
   });
   const shellFilters = closingFilters(filters, messages.close);
-  const person = usePersonPanel({ close, keeps, messages, openPin, years });
   const popup = { onNames: names.onNames, onPerson: person.show };
 
   return (

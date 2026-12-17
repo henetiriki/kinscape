@@ -86,12 +86,32 @@ const pickMaria = async (page: Page) => {
 test.describe('the Person panel on the researcher Tree', () => {
   test.use({ storageState: fixtureStateFor(researcher.email) });
 
+  // EXP-05, EXP-04
+  test('a pick opens the panel with the id in the URL and the popup of the first Pin', async ({
+    page,
+  }) => {
+    await start(page);
+    await pickMaria(page);
+    await expect(panelOf(page)).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`person=${MARIA.id}`));
+    await expect(
+      panelOf(page).getByRole('heading', { name: 'Maria Rossouw' })
+    ).toBeVisible();
+    await expect.poll(() => zoomOf(page)).toBeCloseTo(10, 1);
+    await expect(
+      page.getByText('Farm Example, district Example')
+    ).toBeVisible();
+  });
+
   // EXP-05, MAP-10
   test('a name press opens the panel, puts the id in the URL, keeps the popup, and a reload keeps the panel', async ({
     page,
   }) => {
     await start(page);
     await pickMaria(page);
+    // The pick opened the panel: close it, so the name press opens it again.
+    await panelOf(page).getByRole('button', { name: 'Close' }).click();
+    await expect(panelOf(page)).toBeHidden();
     await page.getByRole('button', { name: 'Maria Rossouw' }).click();
     await expect(panelOf(page)).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`person=${MARIA.id}`));

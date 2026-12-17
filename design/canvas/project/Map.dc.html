@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["default","loading","empty-tree","empty-date","empty-date-filters","districts","offline","account","account-proposed","sources","date-invalid","search","search-other-name","search-no-match","search-no-pins","search-filters-hide","search-place-no-pins","search-off-map","search-place-filters-hide","person","person-early","person-loading","person-failed","person-no-pins","person-unknown","person-no-place","sources-lookup","legend-no-place"],"default":"default"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["default","loading","empty-tree","empty-date","empty-date-filters","districts","offline","account","account-proposed","sources","date-invalid","search","search-other-name","search-no-match","search-filters-hide","search-place-no-pins","search-place-filters-hide","person","person-early","person-loading","person-failed","person-no-pins","person-unknown","person-no-place","sources-lookup","legend-no-place"],"default":"default"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -140,7 +140,8 @@ class Component extends DCLogic {
     const h = React.createElement;
     const { drawn, keepSelected, personPanel, searchEmpty, searchResults, toastBox } = window.KinScapeBoard;
     // The Person panel forms (EXP-05). The panel takes the left slot in place of the Layers and Filters tabs: a Person and a state.
-    const PERSON = { person: ['maria', 'loaded'], 'person-early': ['jan', 'loaded'], 'person-failed': ['maria', 'failed'], 'person-loading': ['maria', 'loading'], 'person-no-pins': ['maria', 'no-pins'], 'person-unknown': ['maria', 'unknown'] }[variant];
+    // A desktop pick opens the panel, so the filters-hide toast sits beside Maria's loaded panel (#1483 plan D4).
+    const PERSON = { person: ['maria', 'loaded'], 'search-filters-hide': ['maria', 'loaded'], 'person-early': ['jan', 'loaded'], 'person-failed': ['maria', 'failed'], 'person-loading': ['maria', 'loading'], 'person-no-pins': ['maria', 'no-pins'], 'person-unknown': ['maria', 'unknown'] }[variant];
 
     // The Person panel of a Person with an inferred Place and an Unmapped pin (GEO.12). KinScapeBoard.personPanel takes no custom rows,
     // so this draws its frame again. The two rows are hand drawn as Draft-pin-row-no-place.dc.html draws them: each has "Edit" and no chain.
@@ -233,10 +234,8 @@ class Component extends DCLogic {
       search: { list: 'results', text: 'Ross' },
       'search-other-name': { list: 'other-name', text: 'Gqeb' },
       'search-no-match': { list: 'no-match', text: 'Xyl' },
-      'search-no-pins': { message: NAME + ' has no pins yet.', text: NAME },
       'search-filters-hide': { action: 'Clear filters', message: 'Your filters hide the pins of ' + NAME + '.', text: NAME },
       'search-place-no-pins': { action: 'Jump to 1898', message: 'No pins at ' + PLACE + ' in 1901.', text: PLACE },
-      'search-off-map': { message: NAME + ' has no pins on the map.', text: NAME },
       'search-place-filters-hide': { action: 'Clear filters', message: 'Your filters hide the pins at ' + PLACE + '.', text: PLACE }
     };
     const find = SEARCH[variant];

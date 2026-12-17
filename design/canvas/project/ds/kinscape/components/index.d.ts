@@ -1100,6 +1100,8 @@ type Base = {
     size?: 'l' | 'm' | 's' | 'xs';
     state?: ControlState;
     variant?: 'primary' | 'secondary';
+    /** Lets the label wrap when the container is narrower than the Button, as at 200% text. The height grows from that of size m. */
+    wrap?: boolean;
 };
 type Busy = {
     /** The busy text. While set, the Button shows a spinner and it, and is disabled. */
@@ -1127,7 +1129,7 @@ type Omitted = 'aria-label' | 'children' | 'className';
  * An action: primary for the one main action in a view, secondary for the rest.
  * With an `href` it draws the `LinkContext` link with the same look and states.
  */
-export declare const Button: ({ busy, children, full, icon, label, round, size, state, variant, ...rest }: Content & ElementProps) => import("react").JSX.Element;
+export declare const Button: ({ busy, children, full, icon, label, round, size, state, variant, wrap, ...rest }: Content & ElementProps) => import("react").JSX.Element;
 export type ButtonProps = Parameters<typeof Button>[0];
 
 /** An action shown only as an icon, such as zoom, close or step, named by its `label`. */

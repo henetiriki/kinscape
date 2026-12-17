@@ -164,6 +164,8 @@ After a press, the focus is on Look up. The Place name list has its keys on its 
 - `useListKeys` gets `onShow`, which opens the list with the first row active (D10). The plan did not name this file.
 - `LookUp` lives in `features/people/components/types.ts`, as the lint rule on type exports needs.
 - The build also changed these count and list tests for the new control: `hover.test.ts`, `bundle.test.ts`, `cards.test.ts`, `react-18-cases.tsx`, `design.test.ts` (components 105) and `design-system.test.ts` (78 controls).
+- The save test of a Look up pick lives in `e2e/pin-form.spec.ts`, not `e2e/fixture-pin-form.spec.ts`. The fixture Accounts are read-only, so a save fails there.
+- `useAddPin` wraps `lookUpAddressAction`: the form sends the address text, and the action takes `{ address }`.
 - Hand-back rows not built: the draft board and its records, `design/DESIGN.md`, `design/topics/components.md`, the canvas files, `design-export.test.ts`, and the `draft-lookup-field` name in `screens.test.ts`. The tech lead builds these in a local session.
 
 ## Out of scope

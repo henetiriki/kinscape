@@ -191,6 +191,9 @@ const useFlowActions = (setFlow: Dispatch<SetStateAction<Flow>>) => {
   };
 };
 
+/** The form sends the address text. The action takes it as `{ address }`. */
+const lookUp = (address: string) => lookUpAddressAction({ address });
+
 /** The panel of an open flow: the add form or the edit form. */
 const panelOf = (
   flow: Flow,
@@ -205,7 +208,7 @@ const panelOf = (
         key={flow.again}
         map={map}
         onCancel={close}
-        onLookUp={lookUpAddressAction}
+        onLookUp={lookUp}
         onSave={save}
         onSaved={() => closeOwn(flow.again)}
         place={flow.place}

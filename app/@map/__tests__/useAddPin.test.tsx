@@ -150,13 +150,15 @@ afterEach(() => {
 });
 
 // PIN-01
-it('gives the add form the lookup action and the map point', () => {
+it('gives the add form the lookup action and the map point', async () => {
   render(<Probe />);
   fireEvent.click(screen.getByRole('button', { name: 'Add a pin' }));
 
   const [add] = form.mock.calls.at(-1)!;
 
-  expect(add.onLookUp).toBe(lookUpAddressAction);
+  vi.mocked(lookUpAddressAction).mockResolvedValue({ ok: true, value: [] });
+  await add.onLookUp('Example Farm');
+  expect(lookUpAddressAction).toHaveBeenCalledWith({ address: 'Example Farm' });
   expect(add.showPoint).toBe(showPoint);
 });
 

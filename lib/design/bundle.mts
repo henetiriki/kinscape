@@ -34,6 +34,7 @@ export const CONTROLS: Control[] = [
   },
   { name: 'PickerRow', path: 'app/components/actions/PickerRow.tsx' },
   { name: 'TextField', path: 'app/components/forms/TextField.tsx' },
+  { name: 'LookupField', path: 'app/components/forms/LookupField.tsx' },
   { name: 'TextAreaField', path: 'app/components/forms/TextAreaField.tsx' },
   { name: 'Checkbox', path: 'app/components/forms/Checkbox.tsx' },
   { name: 'CheckboxField', path: 'app/components/forms/CheckboxField.tsx' },

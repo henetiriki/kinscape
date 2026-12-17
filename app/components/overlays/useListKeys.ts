@@ -64,6 +64,11 @@ export const useListKeys = (
     setIndex(-1);
     setOpen(true);
   };
+  // A list that an answer opens, not a key: the first row is active.
+  const onShow = () => {
+    setIndex(0);
+    setOpen(true);
+  };
 
-  return { active, onEscape, onKeyDown, onType, open, setOpen };
+  return { active, onEscape, onKeyDown, onShow, onType, open, setOpen };
 };

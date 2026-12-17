@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import type { TestWindow } from '@ks/e2e/types';
+
 import { goTo, slot } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 
@@ -53,6 +55,103 @@ const savedPins = async (
       pin.date2 === String(dates.to)
   ).length;
 };
+
+// PIN-01, PIN-02: the fake lookup answers "Example Farm" with one suggestion. A pick fills
+// Coordinates and Precision, keeps the address and centres the map on the point at zoom 10.
+test('looks up an address and picks the suggestion', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+  await page.getByRole('button', { name: 'Add a pin' }).click();
+
+  const form = page.getByRole('form', { name: 'Add a pin' });
+  const address = form.getByRole('combobox', { name: 'Address as recorded' });
+  const lookUp = form.getByRole('button', { name: 'Look up' });
+
+  await expect(lookUp).toBeDisabled();
+  await address.fill('Example Farm');
+  await lookUp.click();
+
+  const list = page.getByRole('listbox', { name: 'Address matches' });
+
+  await expect(list.getByRole('option')).toHaveCount(1);
+  await expect(address).toBeFocused();
+  await address.press('Enter');
+  await expect(list).toHaveCount(0);
+  await expect(form.getByLabel('Coordinates')).toHaveValue(
+    '-32.100000, 24.300000'
+  );
+  await expect(form.getByLabel('Precision', { exact: true })).toHaveValue(
+    'farm'
+  );
+  await expect(address).toHaveValue('Example Farm');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as unknown as TestWindow).kinscapeMap.getZoom()
+      )
+    )
+    .toBeCloseTo(10, 0);
+});
+
+type PointPin = {
+  date1: string;
+  latitude: number;
+  longitude: number;
+  placeId: string;
+};
+
+/** The Pins at the point of the fake suggestion "Example Farm". */
+const pinsAtFarm = async (page: Page) => {
+  const response = await page.request.get('/data/pins', { maxRetries: 3 });
+  const pins = (await response.json()) as PointPin[];
+
+  return pins.filter(
+    ({ latitude, longitude }) =>
+      Math.abs(latitude + 32.1) < 1e-6 && Math.abs(longitude - 24.3) < 1e-6
+  );
+};
+
+// PIN-01, PIN-02: a Look up pick sets the point, and Save makes one new Place there. The fixture
+// Accounts are read-only, so this save runs on the synthetic Account. Each slot has its own year.
+test('saves a Pin at the point of a Look up pick with one new Place', async ({
+  page,
+}) => {
+  const year = String(1890 - slot());
+  const family = surname();
+
+  await createPerson(page, family);
+  await page.goto('/');
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+
+  const known = new Set((await pinsAtFarm(page)).map(({ placeId }) => placeId));
+
+  await page.getByRole('button', { name: 'Add a pin' }).click();
+  await page.getByRole('combobox', { name: 'Person' }).fill(family);
+  await page.getByRole('option').filter({ hasText: family }).click();
+  await page.getByLabel('Event type').selectOption('residence');
+  await page.getByLabel('Date', { exact: true }).fill(year);
+
+  const form = page.getByRole('form', { name: 'Add a pin' });
+  const address = form.getByRole('combobox', { name: 'Address as recorded' });
+
+  await address.fill('Example Farm');
+  await form.getByRole('button', { name: 'Look up' }).click();
+  await expect(
+    page.getByRole('listbox', { name: 'Address matches' })
+  ).toBeVisible();
+  await address.press('Enter');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(form).toHaveCount(0);
+  await expect
+    .poll(async () => {
+      const saved = (await pinsAtFarm(page)).filter(
+        ({ date1 }) => date1 === year
+      );
+
+      return saved.length === 1 && !known.has(saved[0]!.placeId);
+    })
+    .toBe(true);
+});
 
 // PIN-01, PIN-02: a new Person shows in the Person field, and a residence FROM 1840 TO 1855 shows at
 // 1850, hides at 1860 and stays after a reload. Each slot shifts the dates 30 years earlier, so

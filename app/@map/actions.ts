@@ -79,7 +79,6 @@ export const createPinAction = treeAction(
  * Looks up an address (PIN-01). `treeAction` checks the session before it parses the input. A
  * signed-out call gives `not-found`, and an empty or too long address gives `invalid`. Neither
  * calls the adapter. The answer is up to 5 suggestions or `unavailable`. It holds no Tree data.
- * @later #1510
  */
 export const lookUpAddressAction = treeAction(
   lookupSchema,

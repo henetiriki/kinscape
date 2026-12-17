@@ -103,9 +103,10 @@ export type PopupPin = {
     people: string;
     title: string;
 };
-/** A group of search results: a heading, its rows and an optional "more" line. */
+/** A group of search results: an optional heading, its rows and an optional "more" line. */
 export type ResultGroup = {
-    heading: string;
+    /** With no heading, the group draws none, and the list names it. */
+    heading?: string;
     id: string;
     /** The line after the last row, such as "3 more: type more letters". */
     more?: string;
@@ -221,8 +222,14 @@ export type Padding = {
     right: number;
     top: number;
 };
-/** What the shell gives the `panel` of a desktop: the Map date and the Polity on it (M3.3.12 D10). */
-export type PanelMap = Pick<SearchMap, 'mapDay' | 'polity'>;
+/**
+ * What the shell gives the `panel` of a desktop: the Map date and the Polity on it (M3.3.12 D10),
+ * and `showPoint`, which centres the map on a point (longitude, latitude). It keeps the Map date
+ * and the layers.
+ */
+export type PanelMap = Pick<SearchMap, 'mapDay' | 'polity'> & {
+    showPoint: (position: [number, number]) => void;
+};
 /**
  * What the Person panel shows (EXP-05). `name` is the Person's name if the caller has it before
  * the Pins load. `onRetry` runs the load again.
@@ -1093,6 +1100,8 @@ type Base = {
     size?: 'l' | 'm' | 's' | 'xs';
     state?: ControlState;
     variant?: 'primary' | 'secondary';
+    /** Lets the label wrap when the container is narrower than the Button, as at 200% text. The height grows from that of size m. */
+    wrap?: boolean;
 };
 type Busy = {
     /** The busy text. While set, the Button shows a spinner and it, and is disabled. */
@@ -1120,7 +1129,7 @@ type Omitted = 'aria-label' | 'children' | 'className';
  * An action: primary for the one main action in a view, secondary for the rest.
  * With an `href` it draws the `LinkContext` link with the same look and states.
  */
-export declare const Button: ({ busy, children, full, icon, label, round, size, state, variant, ...rest }: Content & ElementProps) => import("react").JSX.Element;
+export declare const Button: ({ busy, children, full, icon, label, round, size, state, variant, wrap, ...rest }: Content & ElementProps) => import("react").JSX.Element;
 export type ButtonProps = Parameters<typeof Button>[0];
 
 /** An action shown only as an icon, such as zoom, close or step, named by its `label`. */
@@ -1313,6 +1322,23 @@ export declare const TextField: ({ date, defaultShown, error, helper, hideLabel,
     type?: "email" | "password" | "search" | "text";
 } & Omit<ComponentProps<"input">, "className" | "id" | "size" | "type">) => import("react").JSX.Element;
 export type TextFieldProps = Parameters<typeof TextField>[0];
+
+type Lookup = {
+    /** Shows the busy state of the Look up button while a lookup runs. */
+    busy?: boolean;
+    /** The results list or a message, under the row. */
+    children?: ReactNode;
+    label: string;
+    /** Disables the Look up button. The button is also disabled while `busy`. */
+    lookUpDisabled?: boolean;
+    onLookUp: () => void;
+} & Omit<ComponentProps<typeof TextField>, 'hideLabel' | 'label' | 'size'>;
+/**
+ * A text field with a Look up button at its end. The label sits above the row, and the input takes
+ * its name from it. The button aligns to the top, so a message under the field never moves it.
+ */
+export declare const LookupField: ({ busy, children, label, lookUpDisabled, onLookUp, ...rest }: Lookup) => import("react").JSX.Element;
+export type LookupFieldProps = Parameters<typeof LookupField>[0];
 
 /** A multi-line field with its label and helper text. It resizes up and down only; long content scrolls inside it. */
 export declare const TextAreaField: ({ error, helper, label, state, ...rest }: {

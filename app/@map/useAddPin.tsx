@@ -10,7 +10,11 @@ import type { FixedPlace } from '@ks/features/people';
 import type { PolityPart } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
-import { createPinAction, updatePinAction } from '@ks/app/@map/actions';
+import {
+  createPinAction,
+  lookUpAddressAction,
+  updatePinAction,
+} from '@ks/app/@map/actions';
 import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { ClickPopup } from '@ks/app/components/overlays/ClickPopup';
 import { useDismiss } from '@ks/app/components/overlays/useDismiss';
@@ -187,6 +191,9 @@ const useFlowActions = (setFlow: Dispatch<SetStateAction<Flow>>) => {
   };
 };
 
+/** The form sends the address text. The action takes it as `{ address }`. */
+const lookUp = (address: string) => lookUpAddressAction({ address });
+
 /** The panel of an open flow: the add form or the edit form. */
 const panelOf = (
   flow: Flow,
@@ -201,10 +208,12 @@ const panelOf = (
         key={flow.again}
         map={map}
         onCancel={close}
+        onLookUp={lookUp}
         onSave={save}
         onSaved={() => closeOwn(flow.again)}
         place={flow.place}
         point={flow.point}
+        showPoint={map.showPoint}
       />
     );
 

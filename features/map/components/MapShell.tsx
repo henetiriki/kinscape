@@ -750,6 +750,7 @@ const shellMapOf = (state: ShellState): ShellMap => ({
   mapDay: state.mapDay,
   moveTo: state.moveTo,
   polity: state.chain.polityAt,
+  showPoint: position => state.map.current?.centreOn(position),
 });
 
 const ShellLayout = ({

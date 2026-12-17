@@ -94,7 +94,7 @@ Under `prefers-reduced-motion`, drop every transition except a colour change. Ma
 
 ## Components
 
-- **Buttons:** by height. L 48 (sign-in, full width): `type.control`. M 40: `type.control`, padding 16. S 28: `type.control-small`, padding 16. XS 28: `type.control-small`, padding 12.
+- **Buttons:** by height. L 48 (sign-in, full width): `type.control`. M 40: `type.control`, padding 16. S 28: `type.control-small`, padding 16. XS 28: `type.control-small`, padding 12. An M Button with `wrap` fits a container narrower than itself: the label wraps and the height grows from 40 (padding 8 above and below).
 - **Primary button:** `--brand` fill, white text.
 - **Secondary button:** white, 1px `--line-strong` border, `--ink` text.
 - **Icon button:** raised variant: 48px, `--radius-panel`, `--shadow-raised`, no border. Same states as the plain one.
@@ -150,7 +150,7 @@ Under `prefers-reduced-motion`, drop every transition except a colour change. Ma
 - **Toast:** white, popup shadow, bottom centre above the dock. An error toast stays and offers a retry. An info toast has an `info` icon in `--info-border`.
 - **Search messages:** info toasts. `usePersonSearch.tsx` holds the copy.
 - **Toast after a Pin save:** The toast names the polities of the Pin date. `chain.mts` holds the copy. It takes the `toast` slot.
-- **Look up field:** A label, then a row of the Text field and a secondary M `Button` "Look up", 8px apart. Both are 40px high and align to the top, so a message under the field never moves the button. The field fills the row. The button is disabled while the address is empty. While busy it reads "Looking up…". The list or message sits under the row, at its full width.
+- **Look up field:** A label, then a row of the Text field and a secondary M `Button` "Look up", 8px apart. Both are 40px high and align to the top, so a message under the field never moves the button. The field fills the row. The list or message sits under the row, at its full width.
 - **Lookup results:** A floating surface with the name "Address matches" holds up to 5 Place rows. The first row is active. "No places match this address" is the `empty` line of `SearchResults`. If the lookup is not available, a warning `Alert` reads "Address lookup is not available now. Click the map or type coordinates."
 - **Lookup credit line:** The last child of the results surface, under a 1px `--line` rule. It reads "Search by Photon · © OpenStreetMap contributors" in `type.small` and `--ink-3`, with 8px above and below and 24px at the sides. It wraps. "OpenStreetMap" is a small `TextLink` to https://www.openstreetmap.org/copyright. It is not an option, so the arrow keys skip it. Only a list with rows ends with it.
 - **Place not known:** A `CheckboxField` "Place not known" under the Place name field. When it is on, the form hides Place name, Look up, Coordinates and Precision, and keeps the address. On the edit form of a Pin with an inferred Place, its description reads "Shown at {Place} from your {event type} of {date reading}".

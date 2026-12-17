@@ -33,6 +33,7 @@ import { ProgressBar } from '@ks/app/components/feedback/ProgressBar';
 import { Toast } from '@ks/app/components/feedback/Toast';
 import { Checkbox } from '@ks/app/components/forms/Checkbox';
 import { CheckboxField } from '@ks/app/components/forms/CheckboxField';
+import { LookupField } from '@ks/app/components/forms/LookupField';
 import { SelectField } from '@ks/app/components/forms/SelectField';
 import { TextAreaField } from '@ks/app/components/forms/TextAreaField';
 import { TextField } from '@ks/app/components/forms/TextField';
@@ -238,6 +239,7 @@ export const COMPONENTS = {
   Legend,
   LoadingBar,
   LoadingField,
+  LookupField,
   MapLayout,
   Menu,
   MenuPanel,
@@ -425,6 +427,12 @@ export const CASES: [string, ReactElement][] = [
     'Button secondary · busy',
     <Button busy='Saving…' icon='copy' key='busy-secondary'>
       Copy chain
+    </Button>,
+  ],
+  [
+    'Button · wrap',
+    <Button busy='Looking up…' key='wrap' wrap>
+      Look up
     </Button>,
   ],
   ...links('Button link', state => (
@@ -643,6 +651,34 @@ export const CASES: [string, ReactElement][] = [
     <TextField key='p' label='Password' type='password' />,
   ],
   ['TextField · size l', <TextField key='l' label='Name' size='l' />],
+  [
+    'LookupField · default',
+    <LookupField
+      defaultValue='Graaff-Reinet'
+      key='d'
+      label='Address as recorded'
+      onLookUp={() => {}}
+    />,
+  ],
+  [
+    'LookupField · disabled',
+    <LookupField
+      key='x'
+      label='Address as recorded'
+      lookUpDisabled
+      onLookUp={() => {}}
+    />,
+  ],
+  [
+    'LookupField · busy',
+    <LookupField
+      busy
+      defaultValue='Graaff-Reinet'
+      key='b'
+      label='Address as recorded'
+      onLookUp={() => {}}
+    />,
+  ],
   ...(
     [
       ['default', {}],

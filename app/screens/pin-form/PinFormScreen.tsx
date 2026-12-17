@@ -49,7 +49,11 @@ export const PinFormScreen = ({
   return (
     <MapFrame
       action={action}
-      panel={panel?.({ mapDay: MAP_DATE, polity: boardPolity })}
+      panel={panel?.({
+        mapDay: MAP_DATE,
+        polity: boardPolity,
+        showPoint: noop,
+      })}
     />
   );
 };

@@ -7,6 +7,7 @@ const pinEdit = vi.hoisted(() => vi.fn());
 
 vi.mock('@ks/app/@map/actions', () => ({
   createPinAction: vi.fn(),
+  lookUpAddressAction: vi.fn(),
   updatePinAction: vi.fn(),
 }));
 const writePin = vi.hoisted(() => vi.fn());
@@ -53,7 +54,11 @@ vi.mock('@ks/features/people', () => ({
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { PinId, PlaceId } from '@ks/lib/domain/ids/types.ts';
 
-import { createPinAction, updatePinAction } from '@ks/app/@map/actions';
+import {
+  createPinAction,
+  lookUpAddressAction,
+  updatePinAction,
+} from '@ks/app/@map/actions';
 import { useAddPin } from '@ks/app/@map/useAddPin';
 
 // PIN-01, NFR-05
@@ -75,7 +80,12 @@ const PLACE_2 = {
   precision: 'town',
 } as const;
 
-const PANEL_MAP = { mapDay: 90_000 as Day, polity: () => 'Cape Colony' };
+const showPoint = vi.fn();
+const PANEL_MAP = {
+  mapDay: 90_000 as Day,
+  polity: () => 'Cape Colony',
+  showPoint,
+};
 
 const Probe = () => {
   const { action, addHere, click, closeClick, edit, onEmptyClick, panel } =
@@ -137,6 +147,19 @@ beforeEach(() => {
 
 afterEach(() => {
   window.matchMedia = desktop;
+});
+
+// PIN-01
+it('gives the add form the lookup action and the map point', async () => {
+  render(<Probe />);
+  fireEvent.click(screen.getByRole('button', { name: 'Add a pin' }));
+
+  const [add] = form.mock.calls.at(-1)!;
+
+  vi.mocked(lookUpAddressAction).mockResolvedValue({ ok: true, value: [] });
+  await add.onLookUp('Example Farm');
+  expect(lookUpAddressAction).toHaveBeenCalledWith({ address: 'Example Farm' });
+  expect(add.showPoint).toBe(showPoint);
 });
 
 it('gives the button while the panel is closed, and the panel while it is open', () => {

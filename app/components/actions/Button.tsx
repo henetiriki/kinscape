@@ -21,6 +21,8 @@ type Base = {
   size?: 'l' | 'm' | 's' | 'xs';
   state?: ControlState;
   variant?: 'primary' | 'secondary';
+  /** Lets the label wrap when the container is narrower than the Button, as at 200% text. The height grows from that of size m. */
+  wrap?: boolean;
 };
 
 type Busy = {
@@ -63,6 +65,7 @@ export const Button = ({
   size = 'm',
   state,
   variant = 'secondary',
+  wrap,
   ...rest
 }: Content & ElementProps) => {
   const shared = {
@@ -73,6 +76,7 @@ export const Button = ({
     'data-round': round || undefined,
     'data-size': size === 'm' ? undefined : size,
     'data-state': state,
+    'data-wrap': wrap || undefined,
   };
   const content = (
     <>

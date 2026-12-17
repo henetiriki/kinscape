@@ -90,7 +90,6 @@ const screenOnlyProblems = (
 const NO_ENTRY = [
   'draft-inferred-pin',
   'draft-lookup-credit',
-  'draft-lookup-field',
   'draft-ocean-group',
   'draft-ocean-list',
   'draft-pin-row-no-place',
@@ -145,7 +144,6 @@ const NO_ENTRY = [
   'person-panel-unknown',
   'pin-edit-no-place',
   'pin-edit-no-place-off',
-  'pin-form-lookup-busy',
   'pin-form-lookup-no-match',
   'pin-form-lookup-picked',
   'pin-form-lookup-results',

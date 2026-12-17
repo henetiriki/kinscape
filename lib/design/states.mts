@@ -335,6 +335,11 @@ export const CARDS: Card[] = [
         { busy: 'Saving…', icon: 'copy' },
         'Copy chain'
       ),
+      {
+        // A box of the licence column width is narrower than the busy Button, so its label wraps.
+        ...one('Button · wrap', { busy: 'Looking up…', wrap: true }, 'Look up'),
+        form: { box: 'var(--layout-sources-licence)', name: 'wrap' },
+      },
       ...linkGrid('Button link', state => ({
         children: 'See all people',
         props: { href: '/people', state, variant: 'primary' },
@@ -633,6 +638,29 @@ export const CARDS: Card[] = [
       }),
       one('TextField · password', { label: 'Password', type: 'password' }),
       one('TextField · size l', { label: 'Name', size: 'l' }),
+    ],
+  },
+  {
+    design: ['Look up field'],
+    group: 'Forms',
+    handlers: ['onLookUp'],
+    height: 440,
+    name: 'LookupField',
+    pad: 0,
+    states: [
+      one('LookupField · default', {
+        defaultValue: 'Graaff-Reinet',
+        label: 'Address as recorded',
+      }),
+      one('LookupField · disabled', {
+        label: 'Address as recorded',
+        lookUpDisabled: true,
+      }),
+      one('LookupField · busy', {
+        busy: true,
+        defaultValue: 'Graaff-Reinet',
+        label: 'Address as recorded',
+      }),
     ],
   },
   {

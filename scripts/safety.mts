@@ -333,7 +333,7 @@ export const JSON_EXEMPT: Record<string, string> = {
 export const ADDRESS_FOLDERS = ['[id]'];
 
 /** The search parameters a file under `app/` may read. */
-export const SEARCH_PARAMS = ['edit', 'returnTo'];
+export const SEARCH_PARAMS = ['edit', 'person', 'returnTo'];
 
 /** The files under `app/` or `features/` that may name browser storage, each with its reason. */
 const STORAGE_EXEMPT: Record<string, string> = {};

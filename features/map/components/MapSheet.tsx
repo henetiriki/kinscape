@@ -18,10 +18,7 @@ const BODY_ID = 'layers-sheet-body';
 
 type Props = ComponentProps<typeof MapPanel> & {
   onClose: () => void;
-  /** The tab that the user chose last. The caller owns it, so a reopen shows the same tab. */
-  onSelect: (value: ReturnType<typeof panelTab>) => void;
   open: boolean;
-  selected: ReturnType<typeof panelTab>;
 };
 
 /** The phone form of `MapPanel`: a sheet with the tabs "Layers" and "Filters". */

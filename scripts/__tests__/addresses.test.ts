@@ -9,7 +9,7 @@ import { readSources } from '@ks/scripts/sources.mts';
 
 // NFR-03. An address holds an id and the parameters on the list: the repo first, then fixtures.
 const PARAM = (name: string): string =>
-  `app/a/page.tsx: Address rule: the search parameter ${name} is not one of edit, returnTo.`;
+  `app/a/page.tsx: Address rule: the search parameter ${name} is not one of edit, person, returnTo.`;
 const BY_NAME = (file: string): string =>
   `${file}: Address rule: read a search parameter by name, from searchParams or useSearchParams().`;
 
@@ -19,7 +19,7 @@ describe('the repo', () => {
 
     expect(Object.keys(files)).toContain('app/people/[id]/page.tsx');
     expect(ADDRESS_FOLDERS).toEqual(['[id]']);
-    expect(SEARCH_PARAMS).toEqual(['edit', 'returnTo']);
+    expect(SEARCH_PARAMS).toEqual(['edit', 'person', 'returnTo']);
     expect(addressBreaks(files)).toEqual([]);
   });
 });

@@ -48,6 +48,17 @@
   margin: 0;
 }
 
+/* The name link keeps the h3 type. Padding gives it a 44px hit area, and the negative margin cancels the padding, so the row keeps its line height. */
+.header h3 button {
+  --line-box: 1em; /* local: shape */
+  font: inherit;
+  margin-block: calc(
+    -1 * round(up, (var(--size-touch) - var(--line-box)) / 2, 1px)
+  );
+  min-height: 0;
+  padding-block: round(up, (var(--size-touch) - var(--line-box)) / 2, 1px);
+}
+
 .event {
   align-items: center;
   color: var(--pin);

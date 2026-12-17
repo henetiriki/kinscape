@@ -38,6 +38,8 @@ type PinPopupArgs = {
   onClose?: () => void;
   /** "Edit" in the floating popup calls it. */
   onEdit?: () => void;
+  /** The name in the floating popup is a link that calls it: the Person panel opens (EXP-05). */
+  onName?: () => void;
   /** Called by "Try again" in the failed state. */
   onRetry?: () => void;
   /** The Place line, between the dates and the address box. Only the loaded state draws it. */
@@ -71,10 +73,11 @@ const Top = ({
   loading,
   name,
   onClose,
+  onName,
 }: {
   loaded: boolean;
   loading: boolean;
-} & Pick<PinPopupArgs, 'event' | 'name' | 'onClose'>) => (
+} & Pick<PinPopupArgs, 'event' | 'name' | 'onClose' | 'onName'>) => (
   <PopupTop onClose={onClose}>
     <span className={styles.event}>
       <EventGlyph event={event} />
@@ -82,7 +85,7 @@ const Top = ({
     </span>
     {loaded && (
       <Text as='h3' variant='h3'>
-        {name}
+        {onName ? <TextLink onClick={onName}>{name}</TextLink> : name}
       </Text>
     )}
     {loading && <LoadingBar width='m' />}
@@ -265,12 +268,14 @@ export const PinPopup = ({
   onAddHere,
   onClose,
   onEdit,
+  onName,
   onRetry,
   state,
   ...content
 }: PinPopupArgs) => {
   const loaded = state === 'loaded';
   const loading = state === 'loading';
+  const floating = form === 'floating';
 
   const top = (
     <Top
@@ -279,10 +284,10 @@ export const PinPopup = ({
       loading={loading}
       name={name}
       onClose={onClose}
+      onName={floating ? onName : undefined}
     />
   );
   const details = <Details {...content} state={state} />;
-  const floating = form === 'floating';
   const actions = (
     <Actions
       floating={floating}

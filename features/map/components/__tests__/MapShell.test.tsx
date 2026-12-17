@@ -1081,6 +1081,82 @@ it('gives `panel` the Map date and the Polity on it', () => {
   expect(map.polity({ latitude: -26, longitude: 28 })).toBeUndefined();
 });
 
+// EXP-05 (M3.4.6 D4, D7)
+describe('a panel in the place of the tabs', () => {
+  const WithPanel = () => {
+    const [value, setValue] = useState<PinFilters>(NO_FILTERS);
+    const [open, setOpen] = useState(false);
+
+    return (
+      <MapShell
+        {...account}
+        action={
+          <button onClick={() => setOpen(true)} type='button'>
+            Open the panel
+          </button>
+        }
+        coverage={coverage}
+        filters={{ onChange: setValue, value }}
+        layers={[polityLayer, pinsLayer([])]}
+        panel={
+          open
+            ? map => (
+                <button onClick={map.afterClose(() => setOpen(false))}>
+                  Close the panel
+                </button>
+              )
+            : undefined
+        }
+        sources={sources}
+      />
+    );
+  };
+
+  it('brings the tab back, and puts the focus on it', () => {
+    render(<WithPanel />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Filters' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open the panel' }));
+    expect(screen.queryByRole('tab', { name: 'Filters' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Close the panel' }));
+
+    const tab = screen.getByRole('tab', { name: 'Filters' });
+
+    expect(tab.getAttribute('aria-selected')).toBe('true');
+    expect(tab).toHaveFocus();
+  });
+
+  it('moves no focus before a close', () => {
+    render(<WithPanel />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open the panel' }));
+    expect(document.body).toHaveFocus();
+  });
+
+  it('gives the last day and the move of a search pick', () => {
+    const panel = vi.fn(() => <p>The panel</p>);
+
+    render(
+      <MapShell
+        {...account}
+        coverage={coverage}
+        layers={layers}
+        panel={panel}
+        sources={sources}
+      />
+    );
+
+    const [[map]] = panel.mock.calls as unknown as [
+      [{ lastDay: number; moveTo: (move: SearchMove) => void }],
+    ];
+    const onEnd = vi.fn();
+
+    handle.centreOn.mockClear();
+    expect(map.lastDay).toBe(dayOf(new Date()));
+    act(() => map.moveTo({ onEnd, position: [18.4, -33.9] }));
+    expect(handle.centreOn).toHaveBeenCalledOnce();
+    expect(handle.centreOn).toHaveBeenCalledWith([18.4, -33.9], onEnd);
+  });
+});
+
 describe('on a phone', () => {
   let desktop: () => void;
 

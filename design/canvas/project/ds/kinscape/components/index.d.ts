@@ -301,6 +301,16 @@ export type SearchPick = {
     message: boolean;
     move?: SearchMove;
 };
+/**
+ * What `MapShell` gives a panel that follows the map (EXP-05): a `PanelMap` and the means to move
+ * it. `moveTo` makes the move of a search pick. `afterClose` wraps the close of the panel, so the
+ * focus goes to the selected tab once the tabs come back (M3.4.6 D7).
+ */
+export type ShellMap = {
+    afterClose: (close: () => void) => () => void;
+    lastDay: Day;
+    moveTo: (move: SearchMove) => void;
+} & PanelMap;
 /** Whether the map zoom is at its minimum or maximum. */
 export type ZoomLimits = {
     atMax: boolean;
@@ -2085,6 +2095,8 @@ type PinPopupArgs = {
     onClose?: () => void;
     /** "Edit" in the floating popup calls it. */
     onEdit?: () => void;
+    /** The name in the floating popup is a link that calls it: the Person panel opens (EXP-05). */
+    onName?: () => void;
     /** Called by "Try again" in the failed state. */
     onRetry?: () => void;
     /** The Place line, between the dates and the address box. Only the loaded state draws it. */
@@ -2112,7 +2124,7 @@ declare const PhoneNote: ({ foot }: {
     foot?: boolean;
 }) => import("react").JSX.Element;
 /** The popup of a Pin (PIN-02): the Person, the event type, both date lines and the address. */
-export declare const PinPopup: ({ event, form, name, onAddHere, onClose, onEdit, onRetry, state, ...content }: PinPopupArgs) => import("react").JSX.Element;
+export declare const PinPopup: ({ event, form, name, onAddHere, onClose, onEdit, onName, onRetry, state, ...content }: PinPopupArgs) => import("react").JSX.Element;
 /** The floating popup at a map point, in pixels from the corner of the overlay area. */
 export declare const PlacedPinPopup: ({ x, y, ...rest }: {
     x: number;

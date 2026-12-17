@@ -1,5 +1,6 @@
 export {
   fetchPinDetails,
+  usePersonPins,
   usePinDetails,
   usePinEdit,
   usePins,

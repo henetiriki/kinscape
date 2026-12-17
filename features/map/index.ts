@@ -8,13 +8,16 @@ export {
   MapShell,
   markFilterChange,
 } from '@ks/features/map/components/MapShell';
+export { PersonPanel } from '@ks/features/map/components/PersonPanel';
 export { halosLayer } from '@ks/features/map/layers/halos';
 export { pinsLayer } from '@ks/features/map/layers/pins';
 export { polityLayer } from '@ks/features/map/layers/polities';
 export type {
   ClickProp,
   PanelMap,
+  PersonPanelView,
   Search,
   SearchMap,
   SearchMove,
+  ShellMap,
 } from '@ks/features/map/types';

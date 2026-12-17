@@ -16,13 +16,3 @@
   flex: 1 1 var(--layout-lookup-input);
   min-width: 0;
 }
-
-/* At 200% text the busy button ("Looking up…" and a spinner) is wider than the panel. Its label wraps and the button grows. At normal size the label is one line and the button keeps its height. */
-.row > button {
-  height: auto;
-  max-width: 100%;
-  min-height: var(--size-control);
-  padding-block: var(--space-inset-xs);
-  text-align: center;
-  white-space: normal;
-}

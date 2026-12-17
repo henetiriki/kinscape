@@ -335,6 +335,11 @@ export const CARDS: Card[] = [
         { busy: 'Saving…', icon: 'copy' },
         'Copy chain'
       ),
+      {
+        // A box of the licence column width is narrower than the busy Button, so its label wraps.
+        ...one('Button · wrap', { busy: 'Looking up…', wrap: true }, 'Look up'),
+        form: { box: 'var(--layout-sources-licence)', name: 'wrap' },
+      },
       ...linkGrid('Button link', state => ({
         children: 'See all people',
         props: { href: '/people', state, variant: 'primary' },

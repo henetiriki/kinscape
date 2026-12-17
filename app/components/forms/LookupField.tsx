@@ -42,7 +42,8 @@ export const LookupField = ({
         disabled={lookUpDisabled}
         onClick={onLookUp}
         type='button'
-        variant='secondary'>
+        variant='secondary'
+        wrap>
         Look up
       </Button>
     </div>

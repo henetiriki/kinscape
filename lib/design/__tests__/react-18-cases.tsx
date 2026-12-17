@@ -429,6 +429,12 @@ export const CASES: [string, ReactElement][] = [
       Copy chain
     </Button>,
   ],
+  [
+    'Button · wrap',
+    <Button busy='Looking up…' key='wrap' wrap>
+      Look up
+    </Button>,
+  ],
   ...links('Button link', state => (
     <Button href='/people' state={state} variant='primary'>
       See all people

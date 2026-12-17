@@ -51,6 +51,16 @@
   width: 100%;
 }
 
+/* The label wraps and the Button grows from the height of size m, so a busy Button fits a narrow container. */
+.btn[data-wrap] {
+  height: auto;
+  max-width: 100%;
+  min-height: var(--size-control);
+  padding-block: var(--space-inset-xs);
+  text-align: center;
+  white-space: normal;
+}
+
 .btn[data-round] {
   border-radius: var(--radius-full);
   padding: 0 var(--space-inset-m) 0 var(--space-inset-s);

@@ -51,6 +51,23 @@ it('sets the height, width, shape and icon of a button from its props', () => {
   expect(play.dataset.round).toBe('true');
 });
 
+// NFR-05, NFR-06
+it('lets the label wrap with `wrap`, and not otherwise', () => {
+  render(
+    <>
+      <Button wrap>Looking up…</Button>
+      <Button>Look up</Button>
+    </>
+  );
+
+  expect(screen.getByRole('button', { name: 'Looking up…' }).dataset.wrap).toBe(
+    'true'
+  );
+  expect(
+    screen.getByRole('button', { name: 'Look up' }).dataset.wrap
+  ).toBeUndefined();
+});
+
 it('names an icon-only button, and the type check rejects one without a name', () => {
   render(
     <Button icon='play' label='Play through time' round variant='primary' />

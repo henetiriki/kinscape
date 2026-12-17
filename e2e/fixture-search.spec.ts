@@ -81,6 +81,11 @@ const start = async (page: Page) => {
   await page.route(`**/data/pins/${BIRTH.id}`, route =>
     route.fulfill({ json: DETAILS })
   );
+  await page.route(`**/data/people/${MARIA.id}/pins`, route =>
+    route.fulfill({
+      json: { person: MARIA, pins: [{ ...BIRTH, chain: [], placeName: '' }] },
+    })
+  );
   await page.goto('/');
   await page.waitForFunction(() => 'kinscapeMap' in window);
   await expect(
@@ -127,8 +132,8 @@ test.describe('the person search on the researcher Tree', () => {
     await expect(page.getByRole('search')).toBeVisible();
   });
 
-  // EXP-04, NFR-01
-  test('a pick centres the map at zoom 10, opens the popup and sends no request but the details', async ({
+  // EXP-04, EXP-05, NFR-01
+  test('a pick centres the map at zoom 10, opens the popup and the panel, and sends no request but the details and the Pins of the Person', async ({
     page,
   }) => {
     const requests = await start(page);
@@ -139,8 +144,16 @@ test.describe('the person search on the researcher Tree', () => {
     await expect(
       page.getByText('Farm Example, district Example')
     ).toBeVisible();
-    expect(requests).toHaveLength(1);
-    expect(requests[0]).toContain(`/data/pins/${BIRTH.id}`);
+    await expect(
+      page.getByRole('complementary', { name: 'Person panel' })
+    ).toBeVisible();
+    expect(requests).toHaveLength(2);
+    expect(requests.some(url => url.includes(`/data/pins/${BIRTH.id}`))).toBe(
+      true
+    );
+    expect(
+      requests.some(url => url.includes(`/data/people/${MARIA.id}/pins`))
+    ).toBe(true);
   });
 
   // EXP-04

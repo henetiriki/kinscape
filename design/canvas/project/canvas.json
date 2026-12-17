@@ -1080,14 +1080,6 @@
       "title": "Ocean group — list, phone",
       "page": "map"
     },
-    "Draft-lookup-field.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 1200,
-      "h": 800,
-      "title": "Draft — Look up field",
-      "page": "drafts"
-    },
     "Draft-lookup-credit.dc.html": {
       "x": 0,
       "y": 920,
@@ -1244,7 +1236,6 @@
     "Map-sources-lookup.dc.html",
     "Pin-popup-inferred-phone.dc.html",
     "Ocean-list-phone.dc.html",
-    "Draft-lookup-field.dc.html",
     "Draft-lookup-credit.dc.html",
     "Draft-inferred-pin.dc.html",
     "Draft-ocean-group.dc.html",

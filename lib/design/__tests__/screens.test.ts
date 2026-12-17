@@ -90,7 +90,6 @@ const screenOnlyProblems = (
 const NO_ENTRY = [
   'draft-inferred-pin',
   'draft-lookup-credit',
-  'draft-lookup-field',
   'draft-ocean-group',
   'draft-ocean-list',
   'draft-pin-row-no-place',

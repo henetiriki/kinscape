@@ -498,7 +498,7 @@ describe('the design snapshots', () => {
   );
 
   it('are all checked', () => {
-    expect(snapshots).toHaveLength(153);
+    expect(snapshots).toHaveLength(152);
   });
 
   it.each(snapshots)('%s uses only token colours', name => {

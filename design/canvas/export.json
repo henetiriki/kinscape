@@ -862,11 +862,6 @@
       "viewport": { "height": 900, "width": 1440 }
     },
     {
-      "file": "Draft-lookup-field.dc.html",
-      "name": "draft-lookup-field",
-      "viewport": { "height": 800, "width": 1200 }
-    },
-    {
       "file": "Draft-lookup-credit.dc.html",
       "name": "draft-lookup-credit",
       "viewport": { "height": 800, "width": 1200 }

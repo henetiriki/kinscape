@@ -159,7 +159,6 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Person panel, no place                            | [person-panel-no-place.jpg](person-panel-no-place.jpg)                       |
 | Legend, no place                                  | [map-legend-no-place.jpg](map-legend-no-place.jpg)                           |
 | Sources, lookup                                   | [map-sources-lookup.jpg](map-sources-lookup.jpg)                             |
-| Draft: Look up field                              | [draft-lookup-field.jpg](draft-lookup-field.jpg)                             |
 | Draft: credit line                                | [draft-lookup-credit.jpg](draft-lookup-credit.jpg)                           |
 | Draft: inferred Pin                               | [draft-inferred-pin.jpg](draft-inferred-pin.jpg)                             |
 | Draft: ocean group                                | [draft-ocean-group.jpg](draft-ocean-group.jpg)                               |

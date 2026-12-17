@@ -122,8 +122,6 @@ const NO_ENTRY = [
   'map-search',
   'map-search-filters-hide',
   'map-search-no-match',
-  'map-search-no-pins',
-  'map-search-off-map',
   'map-search-other-name',
   'map-search-place-filters-hide',
   'map-search-place-no-pins',

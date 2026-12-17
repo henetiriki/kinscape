@@ -87,14 +87,17 @@ const latestOf = (): Latest => seen.mock.calls.at(-1)![0];
 const filters = vi.fn();
 const onClose = vi.fn();
 const onOpen = vi.fn();
+const onPerson = vi.fn();
 
 const Harness = ({
   keeps = () => true,
+  phone = false,
   pins = [BIRTH, HOME, FAR],
   places = PLACES,
   ready = true,
 }: {
   keeps?: (pin: MapPin) => boolean;
+  phone?: boolean;
   pins?: MapPin[] | undefined;
   places?: NamedPlace[];
   ready?: boolean;
@@ -106,8 +109,9 @@ const Harness = ({
     messages,
     onClose,
     onOpen,
+    onPerson,
     people: [JAN, ANNA],
-    phone: false,
+    phone,
     pins,
     places,
     ready,
@@ -145,6 +149,7 @@ beforeEach(() => {
     markFilterChange,
     onClose,
     onOpen,
+    onPerson,
     seen,
     setMapDay,
   ]) {
@@ -210,31 +215,76 @@ describe('usePersonSearch', () => {
     expect(onOpen).toHaveBeenCalledExactlyOnceWith('birth');
   });
 
-  it('says that a Person has no Pins, and moves nothing', () => {
-    render(<Harness pins={[BIRTH]} />);
+  it('says that a Person has no Pins on a phone, and moves nothing', () => {
+    render(<Harness phone pins={[BIRTH]} />);
     expect(pick('anna')).toBeUndefined();
     expect(screen.getByRole('status').textContent).toBe(
       'Anna Botha has no pins yet.'
     );
     expect(screen.queryByRole('button')).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
+    expect(onPerson).not.toHaveBeenCalled();
   });
 
-  it('says that the map can show no Pin, and moves nothing', () => {
-    render(<Harness />);
+  it('says that the map can show no Pin on a phone, and moves nothing', () => {
+    render(<Harness phone />);
     expect(pick('anna')).toBeUndefined();
     expect(screen.getByRole('status').textContent).toBe(
       'Anna Botha has no pins on the map.'
     );
   });
 
+  // EXP-05
+  describe('on a desktop', () => {
+    it('opens the panel of the Person with their name', () => {
+      render(<Harness />);
+      pick('jan');
+      expect(onPerson).toHaveBeenCalledExactlyOnceWith('jan', 'Jan Rossouw');
+    });
+
+    it('shows no toast for a Person with no Pins', () => {
+      render(<Harness pins={[BIRTH]} />);
+      expect(pickResult('anna').message).toBe(false);
+      expect(screen.queryByRole('status')).toBeNull();
+      expect(onPerson).toHaveBeenCalledExactlyOnceWith('anna', 'Anna Botha');
+    });
+
+    it('shows no toast for a Person with Pins off the map', () => {
+      render(<Harness />);
+      expect(pickResult('anna').message).toBe(false);
+      expect(screen.queryByRole('status')).toBeNull();
+      expect(onPerson).toHaveBeenCalledOnce();
+    });
+
+    it('keeps the filters toast and opens the panel', () => {
+      render(<Harness keeps={() => false} />);
+      expect(pickResult('jan').message).toBe(true);
+      expect(screen.getByRole('status').textContent).toContain(
+        'Your filters hide the pins of Jan Rossouw.'
+      );
+      expect(onPerson).toHaveBeenCalledOnce();
+    });
+
+    it('opens no panel for a Place pick', () => {
+      render(<Harness pins={[]} />);
+      pickPlace();
+      expect(onPerson).not.toHaveBeenCalled();
+    });
+  });
+
+  it('opens no panel on a phone', () => {
+    render(<Harness phone />);
+    pick('jan');
+    expect(onPerson).not.toHaveBeenCalled();
+  });
+
   // EXP-04, D5
   it('tells the shell whether a pick shows a message', () => {
-    const { rerender } = render(<Harness pins={[BIRTH]} />);
+    const { rerender } = render(<Harness phone pins={[BIRTH]} />);
 
     expect(pickResult('anna').message).toBe(true);
     expect(pickResult('jan').message).toBe(false);
-    rerender(<Harness keeps={() => false} />);
+    rerender(<Harness keeps={() => false} phone />);
     expect(pickResult('jan')).toMatchObject({ message: true, move: {} });
   });
 
@@ -278,7 +328,7 @@ describe('usePersonSearch', () => {
 
   // D11
   it('keeps a message while the user types, and replaces it on the next pick', () => {
-    render(<Harness pins={[BIRTH]} />);
+    render(<Harness phone pins={[BIRTH]} />);
     pick('anna');
     act(() => latestOf().search.onChange('Anna Botha, a'));
     expect(screen.getByRole('status').textContent).toContain('no pins yet');
@@ -288,7 +338,7 @@ describe('usePersonSearch', () => {
 
   // D12, D19
   it('closes the message when the field is empty', () => {
-    render(<Harness pins={[BIRTH]} />);
+    render(<Harness phone pins={[BIRTH]} />);
     pick('anna');
     act(() => latestOf().search.onChange(''));
     expect(latestOf().search.value).toBe('');
@@ -296,7 +346,7 @@ describe('usePersonSearch', () => {
   });
 
   it('gives each message its own toast', () => {
-    render(<Harness pins={[BIRTH]} />);
+    render(<Harness phone pins={[BIRTH]} />);
     pick('anna');
 
     const first = latestOf().message!.key;

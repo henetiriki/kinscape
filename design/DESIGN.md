@@ -58,10 +58,8 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Search, results                                   | [map-search.jpg](map-search.jpg)                                             |
 | Search, other name matched                        | [map-search-other-name.jpg](map-search-other-name.jpg)                       |
 | Search, nothing matches                           | [map-search-no-match.jpg](map-search-no-match.jpg)                           |
-| Search, a person has no pins                      | [map-search-no-pins.jpg](map-search-no-pins.jpg)                             |
 | Search, filters hide a person                     | [map-search-filters-hide.jpg](map-search-filters-hide.jpg)                   |
 | Search, a place has no pins on the date           | [map-search-place-no-pins.jpg](map-search-place-no-pins.jpg)                 |
-| Search, a person has no pins on the map           | [map-search-off-map.jpg](map-search-off-map.jpg)                             |
 | Search, filters hide a place                      | [map-search-place-filters-hide.jpg](map-search-place-filters-hide.jpg)       |
 | Search, phone, results                            | [map-phone-search.jpg](map-phone-search.jpg)                                 |
 | Search, phone, a place has no pins on the date    | [map-phone-search-place-no-pins.jpg](map-phone-search-place-no-pins.jpg)     |

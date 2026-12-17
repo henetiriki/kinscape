@@ -71,8 +71,8 @@ describe('the real canvas export', () => {
   const canvas = readCanvasExport('.');
   const names = canvas.snapshots.map(snapshot => snapshot.name).toSorted();
 
-  it('names the 152 snapshots of the Screens table and design/source', () => {
-    expect(names).toHaveLength(152);
+  it('names the 150 snapshots of the Screens table and design/source', () => {
+    expect(names).toHaveLength(150);
     expect(names).toEqual(snapshotNames('.'));
     expect(names).toEqual(
       screenNames(readFileSync('design/DESIGN.md', 'utf8')).toSorted()

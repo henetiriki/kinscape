@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 
 import { LookupField } from '@ks/app/components/forms/LookupField';
 
+// PIN-01, NFR-06
 it('names the input by its label and calls onLookUp on a press', () => {
   const onLookUp = vi.fn();
 
@@ -13,6 +14,7 @@ it('names the input by its label and calls onLookUp on a press', () => {
   expect(onLookUp).toHaveBeenCalledOnce();
 });
 
+// PIN-01
 it('disables the button with lookUpDisabled', () => {
   render(<LookupField label='Address' lookUpDisabled onLookUp={vi.fn()} />);
 
@@ -22,6 +24,7 @@ it('disables the button with lookUpDisabled', () => {
   ).toBe(true);
 });
 
+// PIN-01, NFR-05
 it('shows the busy text and the children under the row', () => {
   render(
     <LookupField busy label='Address' onLookUp={vi.fn()}>

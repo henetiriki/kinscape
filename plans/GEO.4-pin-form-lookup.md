@@ -166,7 +166,9 @@ After a press, the focus is on Look up. The Place name list has its keys on its 
 - The build also changed these count and list tests for the new control: `hover.test.ts`, `bundle.test.ts`, `cards.test.ts`, `react-18-cases.tsx`, `design.test.ts` (components 105) and `design-system.test.ts` (78 controls).
 - The save test of a Look up pick lives in `e2e/pin-form.spec.ts`, not `e2e/fixture-pin-form.spec.ts`. The fixture Accounts are read-only, so a save fails there.
 - `useAddPin` wraps `lookUpAddressAction`: the form sends the address text, and the action takes `{ address }`.
-- Hand-back rows not built: the draft board and its records, `design/DESIGN.md`, `design/topics/components.md`, the canvas files, `design-export.test.ts`, and the `draft-lookup-field` name in `screens.test.ts`. The tech lead builds these in a local session.
+- The branch merges `main` (M3.4.6). `shellMapOf` in `MapShell.tsx` now gives `showPoint`, and `PanelMap` keeps it. The snapshot count is 152, not 153, because `main` already dropped one snapshot.
+- Hand-back rows built in a local session: the draft board and its records, `design/DESIGN.md`, `design/topics/components.md`, `design-export.test.ts`, the `draft-lookup-field` name in `screens.test.ts`, and steps 2 to 5 of the design system (the canvas copy holds `LookupField`).
+- Hand-back rows not built: step 7 (`Map-add-pin.dc.html`, the export, the board publish, the workflow run). The session has no Chromium and no Docker, so `design:export` cannot run.
 
 ## Out of scope
 

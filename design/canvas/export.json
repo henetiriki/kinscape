@@ -142,12 +142,6 @@
     },
     {
       "file": "Map.dc.html",
-      "name": "map-search-no-pins",
-      "props": { "variant": "search-no-pins" },
-      "viewport": { "height": 900, "width": 1440 }
-    },
-    {
-      "file": "Map.dc.html",
       "name": "map-search-filters-hide",
       "props": { "variant": "search-filters-hide" },
       "viewport": { "height": 900, "width": 1440 }
@@ -156,12 +150,6 @@
       "file": "Map.dc.html",
       "name": "map-search-place-no-pins",
       "props": { "variant": "search-place-no-pins" },
-      "viewport": { "height": 900, "width": 1440 }
-    },
-    {
-      "file": "Map.dc.html",
-      "name": "map-search-off-map",
-      "props": { "variant": "search-off-map" },
       "viewport": { "height": 900, "width": 1440 }
     },
     {

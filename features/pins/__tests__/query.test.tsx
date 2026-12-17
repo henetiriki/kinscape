@@ -3,10 +3,12 @@ import * as ReactQuery from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 
+import type { PersonId } from '@ks/lib/domain/ids/types.ts';
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
 import { QueryProvider } from '@ks/app/QueryProvider';
 import {
+  usePersonPins,
   usePinDetails,
   usePinEdit,
   usePins,
@@ -43,6 +45,16 @@ const DetailsProbe = ({ name }: { name: string }) => {
 
   return (
     <p>{`${name}: ${isError ? 'error' : (data?.surname ?? 'loading')}`}</p>
+  );
+};
+
+const Reloader = () => {
+  const reload = useReloadPinDetails();
+
+  return (
+    <button onClick={() => reload()} type='button'>
+      reload
+    </button>
   );
 };
 
@@ -476,15 +488,6 @@ it('loads the details of each Pin again on request, and not the edit fields or t
 
     return <p>{`other: ${data?.surname ?? 'loading'}`}</p>;
   };
-  const Reloader = () => {
-    const reload = useReloadPinDetails();
-
-    return (
-      <button onClick={() => reload()} type='button'>
-        reload
-      </button>
-    );
-  };
 
   render(
     <QueryProvider>
@@ -708,4 +711,76 @@ it('keys the edit fields by the Pin id and "edit"', async () => {
   expect(document.body.textContent).toContain(
     `keys: [["pins","${PIN.id}","edit"]]`
   );
+});
+
+// EXP-05
+const PERSON = '01900000-0000-7000-a000-0000000000a1' as PersonId;
+const PERSON_PINS = {
+  person: { givenNames: 'Ana', surname: 'Smit' },
+  pins: [],
+};
+
+const PersonProbe = ({ id = PERSON }: { id?: PersonId }) => {
+  const { data, error, isError } = usePersonPins(id);
+
+  const status = (error as { status?: number } | null)?.status;
+  const text = isError
+    ? `error ${status}`
+    : (data?.person.surname ?? 'loading');
+
+  return <p>{`person: ${text}`}</p>;
+};
+
+it('asks the route of the Person for the Pins', async () => {
+  fetchStub.mockResolvedValue(Response.json(PERSON_PINS));
+  render(
+    <QueryProvider>
+      <PersonProbe />
+    </QueryProvider>
+  );
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('person: Smit');
+  });
+  expect(callsTo(`/data/people/${PERSON}/pins`)).toBe(1);
+});
+
+it('gives the error with status 404 for an unknown Person, after one request', async () => {
+  fetchStub.mockResolvedValue(new Response(null, { status: 404 }));
+  render(
+    <QueryProvider>
+      <PersonProbe />
+    </QueryProvider>
+  );
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('person: error 404');
+  });
+  expect(callsTo(`/data/people/${PERSON}/pins`)).toBe(1);
+});
+
+it('loads the list of a Person again after a Pin save and after a reload of the details', async () => {
+  fetchStub.mockImplementation(async (path: string) => {
+    if (path === '/data/pins') return Response.json([PIN]);
+
+    return Response.json(path.includes('/people/') ? PERSON_PINS : DETAILS);
+  });
+
+  render(
+    <QueryProvider>
+      <Listed />
+      <PersonProbe />
+      <Writer pin={EDITED} />
+      <Reloader />
+    </QueryProvider>
+  );
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('person: Smit');
+  });
+  write();
+  await waitFor(() => {
+    expect(callsTo(`/data/people/${PERSON}/pins`)).toBe(2);
+  });
+  fireEvent.click(screen.getByText('reload'));
+  await waitFor(() => {
+    expect(callsTo(`/data/people/${PERSON}/pins`)).toBe(3);
+  });
 });

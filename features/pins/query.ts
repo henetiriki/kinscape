@@ -3,8 +3,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
+import type { PersonId } from '@ks/lib/domain/ids/types.ts';
 import type {
   MapPin,
+  PersonPins,
   PinDetails,
   PinEditFields,
 } from '@ks/lib/domain/pins/types.ts';
@@ -69,9 +71,9 @@ export const useWritePin = () => {
 
 /**
  * A function that marks the details of each held Pin as stale, such as after a save of the names of
- * a Place (EXP-04). Another Pin at that Place holds the old names and `version` too. It leaves the
- * Pins list and the edit fields alone. A reader that is mounted asks again; with no reader, the next
- * one does.
+ * a Place (EXP-04). Another Pin at that Place holds the old names and `version` too. The list of a
+ * Person holds the Place names too (`['pins', 'person', id]`). It leaves the Pins list and the edit
+ * fields alone. A reader that is mounted asks again; with no reader, the next one does.
  */
 export const useReloadPinDetails = () => {
   const client = useQueryClient();
@@ -79,12 +81,28 @@ export const useReloadPinDetails = () => {
   return useCallback(
     () =>
       void client.invalidateQueries({
-        predicate: ({ queryKey }) => queryKey.length === 2,
+        predicate: ({ queryKey }) =>
+          queryKey.length === 2 || queryKey[1] === 'person',
         queryKey: ['pins'],
       }),
     [client]
   );
 };
+
+/**
+ * The Person and their Pins from `/data/people/{id}/pins` (EXP-05). A 404 reads as an unknown
+ * Person: the error has `status` 404, and `QueryProvider` does not retry it. With no `id` the query
+ * sends no request, so an id that fails validation costs none. The key starts with
+ * `['pins']`, so a Pin save marks it as stale (`useWritePin`). The answer stays in memory only
+ * (NFR-03).
+ */
+export const usePersonPins = (id: PersonId | undefined) =>
+  useQuery({
+    enabled: id !== undefined,
+    queryFn: () => fetchPinsJson<PersonPins>(`/data/people/${id}/pins`),
+    queryKey: ['pins', 'person', id],
+    staleTime: Infinity,
+  });
 
 /** The fields of one Pin for the edit form from `/data/pins/{id}/edit`. A response that is not OK throws. */
 export const fetchPinEdit = (id: MapPin['id']): Promise<PinEditFields> =>

@@ -198,6 +198,17 @@ export type SearchPick = {
   move?: SearchMove;
 };
 
+/**
+ * What `MapShell` gives a panel that follows the map (EXP-05): a `PanelMap` and the means to move
+ * it. `moveTo` makes the move of a search pick. `afterClose` wraps the close of the panel, so the
+ * focus goes to the selected tab once the tabs come back (M3.4.6 D7).
+ */
+export type ShellMap = {
+  afterClose: (close: () => void) => () => void;
+  lastDay: Day;
+  moveTo: (move: SearchMove) => void;
+} & PanelMap;
+
 /** Whether the map zoom is at its minimum or maximum. */
 export type ZoomLimits = { atMax: boolean; atMin: boolean };
 

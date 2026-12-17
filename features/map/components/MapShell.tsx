@@ -23,11 +23,11 @@ import type {
   MapHandle,
   OpenPin,
   Padding,
-  PanelMap,
   Search,
   SearchFieldProps,
   SearchMap,
   SearchMove,
+  ShellMap,
   ZoomLimits,
 } from '@ks/features/map/types';
 import type { Source } from '@ks/lib/domain/boundaries/types.ts';
@@ -127,9 +127,12 @@ const useShellState = (layers: Layer[]) => {
   const [showSources, setShowSources] = useState(false);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [showLayers, setShowLayers] = useState(false);
-  // The tab of the phone sheet. The shell stays mounted while the sheet closes, so a reopen shows the last tab.
+  // The selected tab of the desktop panel and the phone sheet. The shell stays mounted while a panel
+  // replaces the tabs or the sheet closes, so each return shows the last tab (M3.4.6 D4).
   const [sheetTab, setSheetTab] =
     useState<ReturnType<typeof panelTab>>('layers');
+  // Counts each close of a panel that has `afterClose`; each count moves the focus to the tab.
+  const [closes, setCloses] = useState(0);
   const map = useRef<MapHandle>(null);
   const [limits, setLimits] = useState<ZoomLimits>({
     atMax: false,
@@ -145,12 +148,14 @@ const useShellState = (layers: Layer[]) => {
 
   return {
     chain,
+    closes,
     lastDay,
     limits,
     map,
     mapDay,
     moveTo,
     point,
+    setCloses,
     setLimits,
     setMapDay,
     setPoint,
@@ -170,6 +175,22 @@ const useShellState = (layers: Layer[]) => {
 };
 
 type ShellState = ReturnType<typeof useShellState>;
+
+/**
+ * After a panel closes through `afterClose`, the focus goes to the selected tab of the panel that
+ * comes back (M3.4.6 D7). The effect runs after the commit, so the tab exists.
+ */
+const useFocusTab = (closes: number) => {
+  useEffect(() => {
+    if (closes === 0) return;
+
+    document
+      .querySelector<HTMLElement>(
+        `aside[aria-label="${PANEL_LABEL}"] [role="tab"][aria-selected="true"]`
+      )
+      ?.focus();
+  }, [closes]);
+};
 
 // A Pin that the Map date or the Pins row hides closes, and so does Esc.
 const useClosePin = (
@@ -418,7 +439,7 @@ type ShellProps = {
    * The panel in the place of the Layers panel on a desktop, made from the Map date and the Polity
    * on it. With no node, the Layers panel shows. A phone shows none.
    */
-  panel?: (map: PanelMap) => ReactNode;
+  panel?: (map: ShellMap) => ReactNode;
   /** The Pin whose popup is open. */
   pin?: PinProp;
   /** The search of the `search` slot: the bar on a desktop, the Account pill on a phone. */
@@ -515,14 +536,20 @@ const DrawnLegend = () => <Legend rows={DRAWN_LEGEND_ROWS} />;
 /** The desktop panel: one tab, "Layers", over the groups, and the legend at the end. With `filters` it also has the "Filters" tab. */
 const LayersTab = ({
   filters,
+  onSelect,
+  selected,
   ...props
-}: LayerProps & Pick<ShellProps, 'filters'>) =>
+}: LayerProps &
+  Pick<ComponentProps<typeof MapPanel>, 'onSelect' | 'selected'> &
+  Pick<ShellProps, 'filters'>) =>
   filters ? (
     <MapPanel
       layers={<LayersBody {...props} />}
       legend={<DrawnLegend />}
       onChange={filters.onChange}
+      onSelect={onSelect}
       people={filters.people}
+      selected={selected}
       value={filters.value}
     />
   ) : (
@@ -699,6 +726,33 @@ const searchSlot = (phone: boolean, props: ShellProps, state: ShellState) =>
       }
     : {};
 
+/** The tabs of the desktop panel, on the tab that the shell holds. */
+const tabsOf = (
+  layerProps: LayerProps,
+  { filters }: ShellProps,
+  state: ShellState
+) => (
+  <LayersTab
+    {...layerProps}
+    filters={filters}
+    onSelect={state.setSheetTab}
+    selected={state.sheetTab}
+  />
+);
+
+/** What the shell gives the `panel` prop of a desktop. */
+const shellMapOf = (state: ShellState): ShellMap => ({
+  afterClose: close => () => {
+    close();
+    state.setCloses(count => count + 1);
+  },
+  lastDay: state.lastDay,
+  mapDay: state.mapDay,
+  moveTo: state.moveTo,
+  polity: state.chain.polityAt,
+  showPoint: position => state.map.current?.centreOn(position),
+});
+
 const ShellLayout = ({
   layerProps,
   overlayRef,
@@ -749,11 +803,7 @@ const ShellLayout = ({
       panel={
         phone
           ? undefined
-          : (panel?.({
-              mapDay: state.mapDay,
-              polity: state.chain.polityAt,
-              showPoint: position => state.map.current?.centreOn(position),
-            }) ?? <LayersTab {...layerProps} filters={props.filters} />)
+          : (panel?.(shellMapOf(state)) ?? tabsOf(layerProps, props, state))
       }
       zoom={phone ? undefined : <Zoom limits={state.limits} map={state.map} />}>
       <MapPane padding={padding} phone={phone} props={props} state={state} />
@@ -813,6 +863,7 @@ export const MapShell = (shellProps: ShellProps) => {
   };
 
   useClosePin(pin, state, onClosePin);
+  useFocusTab(state.closes);
   useSheetOnNewPin(pin?.open.id, phone, state.setSheetExpanded);
 
   return (

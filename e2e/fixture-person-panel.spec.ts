@@ -1,0 +1,142 @@
+import type { Page } from '@playwright/test';
+
+import { expect, test } from '@playwright/test';
+
+import type { TestWindow } from '@ks/e2e/types';
+
+import { settled } from '@ks/e2e/settled';
+import { fixtureStateFor } from '@ks/lib/design/check.mts';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { FIXTURES } from '@ks/server/auth/fixtures.mts';
+
+const [researcher] = FIXTURES;
+
+// A synthetic Person with one Pin: a birth on 1 March 1850 at a point in the Western Cape.
+const MARIA = {
+  born: '1850',
+  bornReading: '1850',
+  deceased: true,
+  died: '1910',
+  diedReading: '1910',
+  givenNames: 'Maria',
+  id: '01900000-0000-7000-9000-0000000000a1',
+  maidenName: '',
+  surname: 'Rossouw',
+  variants: [],
+};
+const BIRTH = {
+  date1: '1850-03-01',
+  eventType: 'birth',
+  id: '01900000-0000-7000-b000-0000000000a1',
+  latitude: -33.9,
+  longitude: 18.4,
+  personId: MARIA.id,
+  placeId: '01900000-0000-7000-a000-0000000000a1',
+  qualifier: 'EXACT',
+  span: { validFrom: toDay('1850-03-01'), validTo: toDay('1850-03-02') },
+};
+const DETAILS = {
+  address: 'Farm Example, district Example',
+  chain: [],
+  eventType: 'birth',
+  givenNames: 'Maria',
+  placeNames: [],
+  placeVersion: 1,
+  precision: 'farm',
+  surname: 'Rossouw',
+};
+
+const zoomOf = (page: Page) =>
+  page.evaluate(() => (window as unknown as TestWindow).kinscapeMap.getZoom());
+
+const panelOf = (page: Page) =>
+  page.getByRole('complementary', { name: 'Person panel' });
+
+// Serves the Persons, the Pins and the Pins of Maria.
+const start = async (page: Page, path = '/') => {
+  await page.route('**/data/pins', route => route.fulfill({ json: [BIRTH] }));
+  await page.route('**/data/people', route => route.fulfill({ json: [MARIA] }));
+  await page.route('**/data/places', route => route.fulfill({ json: [] }));
+  await page.route('**/data/parent-links', route =>
+    route.fulfill({ json: [] })
+  );
+  await page.route(`**/data/pins/${BIRTH.id}`, route =>
+    route.fulfill({ json: DETAILS })
+  );
+  await page.route(`**/data/people/${MARIA.id}/pins`, route =>
+    route.fulfill({
+      json: { person: MARIA, pins: [{ ...BIRTH, chain: [] }] },
+    })
+  );
+  await page.goto(path);
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+  await settled(page);
+};
+
+const pickMaria = async (page: Page) => {
+  const field = page.getByRole('combobox', {
+    name: 'Search people and places',
+  });
+
+  await expect(field).toBeEnabled();
+  await field.fill('Ross');
+  await page.getByText('Rossouw, Maria').click();
+};
+
+test.describe('the Person panel on the researcher Tree', () => {
+  test.use({ storageState: fixtureStateFor(researcher.email) });
+
+  // EXP-05, MAP-10
+  test('a name press opens the panel, puts the id in the URL, keeps the popup, and a reload keeps the panel', async ({
+    page,
+  }) => {
+    await start(page);
+    await pickMaria(page);
+    await page.getByRole('button', { name: 'Maria Rossouw' }).click();
+    await expect(panelOf(page)).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`person=${MARIA.id}`));
+    await expect(
+      page.getByText('Farm Example, district Example')
+    ).toBeVisible();
+
+    await page.reload();
+    await page.waitForFunction(() => 'kinscapeMap' in window);
+    await expect(panelOf(page)).toBeVisible();
+    await expect(
+      panelOf(page).getByRole('heading', { name: 'Maria Rossouw' })
+    ).toBeVisible();
+  });
+
+  // EXP-05
+  test('the URL opens the panel, and a click on a row moves the map to the Pin and opens its popup', async ({
+    page,
+  }) => {
+    await start(page, `/?person=${MARIA.id}`);
+    await expect(panelOf(page)).toBeVisible();
+    await panelOf(page).getByRole('button', { name: /birth/i }).click();
+    await expect.poll(() => zoomOf(page)).toBeCloseTo(10, 1);
+    await expect(
+      page.getByText('Farm Example, district Example')
+    ).toBeVisible();
+    await expect(panelOf(page)).toBeVisible();
+  });
+
+  // EXP-05
+  test('Close removes the param and brings the tabs back with the focus on the tab', async ({
+    page,
+  }) => {
+    await start(page, `/?person=${MARIA.id}`);
+    await panelOf(page).getByRole('button', { name: 'Close' }).click();
+    await expect(panelOf(page)).toBeHidden();
+    await expect(page).not.toHaveURL(/person=/);
+    await expect(page.getByRole('tab', { name: 'Layers' })).toBeFocused();
+  });
+
+  // EXP-05
+  test('an id of no Person shows the unknown view', async ({ page }) => {
+    await start(page, '/?person=nope');
+    await expect(
+      panelOf(page).getByText("This person isn't in the tree.")
+    ).toBeVisible();
+  });
+});

@@ -1662,7 +1662,7 @@ export const CARDS: Card[] = [
       'Pin popup, loading and failed',
     ],
     group: 'Overlays',
-    handlers: ['onClose', 'onRetry', 'place.onOpen'],
+    handlers: ['onClose', 'onName', 'onRetry', 'place.onOpen'],
     height: 460,
     name: 'PinPopup',
     pad: 0,

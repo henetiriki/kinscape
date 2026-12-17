@@ -4,13 +4,25 @@
   gap: var(--space-gap-xs);
 }
 
+/* The button wraps under the input when the row is too narrow, as at 200% text in the panel. */
 .row {
   align-items: flex-start;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-gap-xs);
 }
 
 .field {
-  flex: 1;
+  flex: 1 1 var(--layout-lookup-input);
   min-width: 0;
+}
+
+/* At 200% text the busy button ("Looking up…" and a spinner) is wider than the panel. Its label wraps and the button grows. At normal size the label is one line and the button keeps its height. */
+.row > button {
+  height: auto;
+  max-width: 100%;
+  min-height: var(--size-control);
+  padding-block: var(--space-inset-xs);
+  text-align: center;
+  white-space: normal;
 }

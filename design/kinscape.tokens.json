@@ -2487,6 +2487,11 @@
       "$value": "{scale.length.300}",
       "$description": "Width that a token input in a field takes before it wraps."
     },
+    "lookup-input": {
+      "$type": "dimension",
+      "$value": "{scale.length.300}",
+      "$description": "Width that the input of a Look up field takes before the button wraps under it."
+    },
     "date-callout": {
       "$type": "dimension",
       "$value": "{scale.length.1000}",

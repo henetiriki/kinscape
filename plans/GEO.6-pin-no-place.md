@@ -2,7 +2,7 @@
 
 - **Spec:** #1509
 - **Requirement IDs:** [PIN-10](../docs/requirements.md#pin-10), [PIN-02](../docs/requirements.md#pin-02)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -27,7 +27,7 @@ The Place id of a Pin becomes optional from the schema to the database. Each rea
 - **B.** The build runs steps 2 to 6, and the Spec stays as it is. Cost: the Spec does not show the design system change.
 - **Other:** your own.
 
-Recommended: A, because #869 D1 set this path for a data change to the copied types.
+**Answer: A** (@henetiriki)
 
 **D7 · The cached Pins after an update removes a Place** · Decides: Tech lead
 
@@ -38,7 +38,7 @@ Behaviour 5 says that `useSave` writes no `MapPin` when the answer has none. It 
 - **C.** `useSave` does nothing for an answer with no `MapPin`. Cost: the map shows a stale Pin until the page loads again. GEO.8 must fix it.
 - **Other:** your own.
 
-Recommended: A, because it uses the reload that each save already runs and keeps the answer of D4.
+**Answer: A** (@henetiriki)
 
 **D8 · The Pin form for edit fields with no point** · Decides: Tech lead
 
@@ -48,7 +48,7 @@ Recommended: A, because it uses the reload that each save already runs and keeps
 - **B.** `PinForm` sends `stays` while the Coordinates text is empty, so a save keeps no Place. Cost: an empty Coordinates field saves with no error, and GEO.8 changes the rule again.
 - **Other:** your own.
 
-Recommended: A, because the form then needs a Place until GEO.8 adds a clear choice.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

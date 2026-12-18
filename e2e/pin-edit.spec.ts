@@ -369,8 +369,8 @@ test('looks up an address in the edit form, picks the suggestion and saves', asy
     .toHaveLength(1);
 });
 
-// EXP-05, PIN-02: "Edit" on a row of the Person panel opens the form. Cancel, Esc and Save bring
-// the panel back with the focus on "Edit" of the row, or on Close when the row left the panel.
+// EXP-05, PIN-02: "Edit" on a row of the Person panel opens the form. Cancel, Esc and Save show
+// the panel again with the focus on "Edit" of the row, or on Close when the row left the panel.
 test('edits a Pin from a row of the Person panel and gets the focus back', async ({
   page,
 }) => {
@@ -405,7 +405,7 @@ test('edits a Pin from a row of the Person panel and gets the focus back', async
   await expect(popup).toHaveCount(0);
   await expect(page.getByLabel('Date', { exact: true })).toHaveValue(year);
 
-  // Cancel, then Esc: the panel comes back with the focus on "Edit" of the row.
+  // Cancel, then Esc: the panel shows again with the focus on "Edit" of the row.
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(rowEdit).toBeFocused();
   await expect(rowEdit).toBeInViewport();
@@ -414,7 +414,7 @@ test('edits a Pin from a row of the Person panel and gets the focus back', async
   await page.keyboard.press('Escape');
   await expect(rowEdit).toBeFocused();
 
-  // A reload with the form open brings the panel of the same Person.
+  // A reload with the form open shows the panel of the same Person.
   await rowEdit.click();
   await page.getByRole('combobox', { name: 'Person' }).waitFor();
   await page.reload();
@@ -431,7 +431,7 @@ test('edits a Pin from a row of the Person panel and gets the focus back', async
   await expect(panel.getByRole('button', { name: 'Close' })).toBeFocused();
 });
 
-// EXP-05, PIN-02: Save from the panel shows the save toast. The panel comes back with the changed
+// EXP-05, PIN-02: Save from the panel shows the save toast. The panel shows again with the changed
 // Pin in its new place in the date order, and the focus on "Edit" of that row.
 test('saves a Pin from the Person panel into its new place in the date order', async ({
   page,

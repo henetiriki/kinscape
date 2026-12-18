@@ -2105,22 +2105,39 @@ describe('the Person panel', () => {
     const edit = vi.fn();
     const rowEdits = () =>
       within(panel()!).getAllByRole('button', { name: /^Edit, / });
+    // The "write" button starts the reload of each Pins query, as a Pin save does.
+    const Writer = () => {
+      const write = useWritePin();
+
+      return (
+        <button
+          onClick={() => write(pinOf(4, '1845-01-01', '1855-01-01') as never)}
+          type='button'>
+          write
+        </button>
+      );
+    };
+    // A new element each time: React skips the render of the same element.
+    const mapWithWriter = () => (
+      <QueryProvider>
+        <Writer />
+        <MapWithPins {...props} />
+      </QueryProvider>
+    );
     const rerenderMap = (result: ReturnType<typeof renderMap>) =>
-      result.rerender(
-        <QueryProvider>
-          <MapWithPins {...props} />
-        </QueryProvider>
+      result.rerender(mapWithWriter());
+    const openForm = () =>
+      // Like the real hook, "Edit" opens the form in the same update.
+      edit.mockImplementation(() =>
+        addPin.mockReturnValue({ edit, panel: () => <p>The form</p> })
       );
     const renderRows = async () => {
       setUrl(OWNER.id);
       addPin.mockReturnValue({ edit });
       edit.mockReset();
-      // Like the real hook, "Edit" opens the form in the same update.
-      edit.mockImplementation(() =>
-        addPin.mockReturnValue({ edit, panel: () => <p>The form</p> })
-      );
+      openForm();
 
-      const utils = renderMap();
+      const utils = render(mapWithWriter());
 
       await waitFor(() => {
         expect(captions()).toBe(LOADED);
@@ -2243,6 +2260,101 @@ describe('the Person panel', () => {
       rerenderMap(result);
       await within(panel()!).findByText('Example Place');
       expect(document.body).toHaveFocus();
+    });
+
+    it('leaves the focus alone when an add form opens while the list reloads', async () => {
+      const result = await renderRows();
+      const third = { ...LISTED[0], id: PINS[2].id, placeName: 'Third Place' };
+      let release = () => {};
+
+      personRoute.mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            release = () =>
+              resolve(
+                Response.json({ person: OWNER, pins: [...LISTED, third] })
+              );
+          })
+      );
+      fireEvent.click(rowEdits()[1]);
+      fireEvent.click(screen.getByText('write'));
+      await waitFor(() => {
+        expect(personRoute).toHaveBeenCalledTimes(2);
+      });
+
+      // The form of the row closes, then an add form opens and closes while the list loads.
+      addPin.mockReturnValue({ edit });
+      rerenderMap(result);
+      addPin.mockReturnValue({ edit, panel: () => <p>The add form</p> });
+      rerenderMap(result);
+      addPin.mockReturnValue({ edit });
+      rerenderMap(result);
+      act(() => release());
+      await within(panel()!).findByText('Third Place');
+      expect(document.body).toHaveFocus();
+    });
+
+    it('leaves the focus alone when the Person goes away while the form is open', async () => {
+      const result = await renderRows();
+
+      fireEvent.click(rowEdits()[0]);
+      window.history.replaceState(null, '', '/');
+      rerenderMap(result);
+      addPin.mockReturnValue({ edit });
+      rerenderMap(result);
+      setUrl(OWNER.id);
+      rerenderMap(result);
+      await within(panel()!).findByText('Example Place');
+      expect(document.body).toHaveFocus();
+    });
+
+    it('leaves the focus alone when the list of the other Person fails to load', async () => {
+      const result = await renderRows();
+
+      fireEvent.click(rowEdits()[0]);
+      personRoute.mockImplementationOnce(() =>
+        Promise.resolve(new Response(null, { status: 401 }))
+      );
+      pickOf(PEOPLE[1]);
+      addPin.mockReturnValue({ edit });
+      rerenderMap(result);
+      await within(panel()!).findByRole('button', { name: 'Try again' });
+      pickOf(OWNER);
+      await within(panel()!).findByText('Example Place');
+      expect(document.body).toHaveFocus();
+    });
+
+    it('waits for the first load of the Pins before the focus moves', async () => {
+      let release = () => {};
+
+      fetchStub.mockImplementation((url: string) => {
+        if (url === '/data/pins') {
+          return new Promise(resolve => {
+            release = () => resolve(Response.json(PINS));
+          });
+        }
+
+        return url.startsWith('/data/people/')
+          ? personRoute(url)
+          : Promise.resolve(Response.json(DETAILS));
+      });
+      setUrl(OWNER.id);
+      addPin.mockReturnValue({ edit });
+      edit.mockReset();
+      openForm();
+
+      const utils = render(mapWithWriter());
+
+      await within(panel()!).findByText('Example Place');
+      fireEvent.click(rowEdits()[0]);
+      addPin.mockReturnValue({ edit });
+      rerenderMap(utils);
+      await within(panel()!).findByText('Example Place');
+      expect(document.body).toHaveFocus();
+      act(() => release());
+      await waitFor(() => {
+        expect(rowEdits()[0]).toHaveFocus();
+      });
     });
   });
 

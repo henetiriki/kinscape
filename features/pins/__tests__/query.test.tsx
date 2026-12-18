@@ -12,6 +12,7 @@ import {
   usePinDetails,
   usePinEdit,
   usePins,
+  usePinsFetching,
   useReloadPinDetails,
   useWritePin,
 } from '@ks/features/pins';
@@ -782,5 +783,34 @@ it('loads the list of a Person again after a Pin save and after a reload of the 
   fireEvent.click(screen.getByText('reload'));
   await waitFor(() => {
     expect(callsTo(`/data/people/${PERSON}/pins`)).toBe(3);
+  });
+});
+
+// EXP-05: the focus of the Person panel waits for the end of each Pins load.
+const FetchingProbe = () => (
+  <p>{`fetching: ${usePinsFetching() ? 'yes' : 'no'}`}</p>
+);
+
+it('says that a query of the Pins loads, from the first load of the Pins to its end', async () => {
+  let release = () => {};
+
+  fetchStub.mockImplementation(
+    () =>
+      new Promise(resolve => {
+        release = () => resolve(Response.json([PIN]));
+      })
+  );
+  render(
+    <QueryProvider>
+      <Probe name='pins' />
+      <FetchingProbe />
+    </QueryProvider>
+  );
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('fetching: yes');
+  });
+  release();
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('fetching: no');
   });
 });

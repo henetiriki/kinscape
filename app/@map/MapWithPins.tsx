@@ -446,7 +446,7 @@ const useLoads = (pins: ReturnType<typeof usePins>, phone: boolean) => {
 
 /**
  * The Person panel with the add-pin flow. A form that the popup opens, not a row, wraps its handler
- * with `forget`, so the focus does not go back to a row.
+ * with `forget`, so the focus does not return to a row.
  */
 const usePersonForms = (
   add: ReturnType<typeof useAddPin>,

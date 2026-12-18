@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { useSearchMessage } from '@ks/app/@map/usePersonSearch';
 import type { PersonPanelView, ShellMap } from '@ks/features/map';
@@ -13,10 +13,10 @@ import type {
 } from '@ks/lib/domain/pins/types.ts';
 
 import { usePersonParam } from '@ks/app/@map/usePersonParam';
-import { outcomeOf } from '@ks/app/@map/usePersonSearch';
+import { moveOf, outcomeOf } from '@ks/app/@map/usePersonSearch';
 import { PersonPanel } from '@ks/features/map';
 import { nameOf } from '@ks/features/people';
-import { usePersonPins } from '@ks/features/pins';
+import { usePersonPins, usePinsFetching } from '@ks/features/pins';
 import { parsePersonId } from '@ks/lib/domain/ids/ids.mts';
 import { firstPinOf } from '@ks/lib/domain/pins/first-pin.mts';
 
@@ -97,18 +97,15 @@ export const editMoveOf = ({
   const first = firstPinOf([pin], keeps, years, lastDay);
 
   return first.kind === 'kept' || first.kind === 'hidden'
-    ? {
-        day: first.day,
-        position: [first.pin.longitude, first.pin.latitude] as [number, number],
-      }
+    ? moveOf(first)
     : undefined;
 };
 
 /** The row whose "Edit" opened the form. */
-type Back = { personId: PersonId; pinId: string };
+type Back = { personId: PersonId; pinId: PinId };
 
 /**
- * Where the focus goes when the panel comes back: the position of the row of the same Person, or
+ * Where the focus goes when the panel shows again: the position of the row of the same Person, or
  * `'close'` if the panel is of another Person or the Pin left the list.
  */
 export const focusOf = (
@@ -124,8 +121,48 @@ export const focusOf = (
 };
 
 /**
- * Puts the focus back when the form of a row closes and the list has loaded again (D6). The query
- * finds the panel by its label and the "Edit" button as the last button of the row (D5).
+ * Drops the row of `back` when the focus cannot reach it. It drops the row in these cases:
+ * - another form opens before the focus moves (the add form, for example);
+ * - the panel has no Person after the form of the row closes;
+ * - the list of the Person fails to load and holds no rows.
+ */
+const useDropBack = ({
+  back,
+  clear,
+  fetching,
+  formOpen,
+  id,
+  query,
+}: {
+  back: Back | undefined;
+  clear: () => void;
+  fetching: boolean;
+  formOpen: boolean;
+  id: PersonId | undefined;
+  query: PersonQuery;
+}) => {
+  // The row whose form has closed. A form that opens for that row later is not the form of the row.
+  const closed = useRef<Back>(undefined);
+  const { data, isError } = query;
+
+  useEffect(() => {
+    if (!back) return;
+
+    if (formOpen) {
+      if (closed.current === back) clear();
+
+      return;
+    }
+
+    closed.current = back;
+    if (id === undefined || (isError && !data && !fetching)) clear();
+  }, [back, clear, data, fetching, formOpen, id, isError]);
+};
+
+/**
+ * Moves the focus to the row when the form of a row closes and no Pins query loads (D6). A save
+ * loads the Pins and the list of the Person again, so the focus waits for both. The query finds the
+ * panel by its label and the "Edit" button as the last button of the row (D5).
  */
 const useFocusBack = ({
   back,
@@ -140,10 +177,12 @@ const useFocusBack = ({
   id: PersonId | undefined;
   query: PersonQuery;
 }) => {
-  const { data, isFetching } = query;
+  const fetching = usePinsFetching();
+  const { data } = query;
 
+  useDropBack({ back, clear, fetching, formOpen, id, query });
   useEffect(() => {
-    if (formOpen || !back || !data || isFetching) return;
+    if (formOpen || !back || !data || fetching) return;
 
     const panel = document.querySelector<HTMLElement>(
       'aside[aria-label="Person panel"]'
@@ -161,7 +200,7 @@ const useFocusBack = ({
       : panel?.querySelector<HTMLElement>('button[aria-label="Close"]')
     )?.focus();
     clear();
-  }, [back, clear, data, formOpen, id, isFetching]);
+  }, [back, clear, data, fetching, formOpen, id]);
 };
 
 /**
@@ -186,7 +225,7 @@ const rowActionsOf = (
     messages: ReturnType<typeof useSearchMessage>;
     name: () => string;
     openPin: (id: string) => void;
-    remember: (pinId: string) => void;
+    remember: (pinId: PinId) => void;
     years: number;
   }
 ) => ({

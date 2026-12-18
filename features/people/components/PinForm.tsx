@@ -226,6 +226,15 @@ const isLoading = (
 const hasFailed = (query: Pick<PinEdit['query'], 'isError' | 'isFetching'>) =>
   query.isError && !query.isFetching;
 
+/** The edit fields of a Pin with a Place: the point and precision are there. */
+type PointedFields = PinEditFields &
+  Required<Pick<PinEditFields, 'latitude' | 'longitude' | 'precision'>>;
+
+const hasPoint = (fields: PinEditFields): fields is PointedFields =>
+  fields.latitude !== undefined &&
+  fields.longitude !== undefined &&
+  fields.precision !== undefined;
+
 // The state of an edit: the fields of the Pin, and whether the text of the coordinates is still
 // the point of its Place. The text counts as unchanged if it equals what `pointText` writes.
 // A stored point with more than six decimals then stays at its Place until the user edits the text.
@@ -237,18 +246,24 @@ const useEditState = (
   >
 ) => {
   const fields = edit?.query.data;
-  const editPoint = useMemo(
-    () => fields && { latitude: fields.latitude, longitude: fields.longitude },
+  // Fields with no point read as an add form does: empty Coordinates, and never "stays" (GEO.6 D8).
+  const pointed = useMemo(
+    () => (fields && hasPoint(fields) ? fields : undefined),
     [fields]
+  );
+  const editPoint = useMemo(
+    () =>
+      pointed && { latitude: pointed.latitude, longitude: pointed.longitude },
+    [pointed]
   );
   const coordinates = useCoordinates(place ?? point ?? editPoint);
   const parsed = parseCoordinates(coordinates.text);
   const stays =
-    fields !== undefined &&
-    (coordinates.text === pointText(fields) ||
+    pointed !== undefined &&
+    (coordinates.text === pointText(pointed) ||
       (parsed.ok &&
-        parsed.value.latitude === fields.latitude &&
-        parsed.value.longitude === fields.longitude));
+        parsed.value.latitude === pointed.latitude &&
+        parsed.value.longitude === pointed.longitude));
   const editFailed = edit ? hasFailed(edit.query) : false;
 
   return {
@@ -257,6 +272,7 @@ const useEditState = (
     fields,
     loadFailed: hasFailed(people) || editFailed,
     loading: isLoading(people) || (edit ? isLoading(edit.query) : false),
+    pointed,
     stays,
   };
 };
@@ -302,7 +318,7 @@ const placeTarget = (
   picked: NamedPlace | undefined,
   edit: PinEdit | undefined,
   fixed: FixedPlace | undefined,
-  editFields: PinEditFields | undefined
+  editFields: PointedFields | undefined
 ) => {
   const own =
     picked !== undefined &&
@@ -325,7 +341,7 @@ const placeView = ({
   text,
   userPrecision,
 }: {
-  editFields?: PinEditFields;
+  editFields?: PointedFields;
   picked?: NamedPlace;
   place?: FixedPlace;
   stays: boolean;
@@ -359,7 +375,7 @@ const usePlaceFields = (
   const [userPrecision, setPrecision] = useState<string>();
   const placeName = usePlaceName({
     edit,
-    editPoint: editState.fields,
+    editPoint: editState.pointed,
     fixed: place,
     map,
     point,
@@ -369,9 +385,9 @@ const usePlaceFields = (
   return {
     placeName,
     setPrecision,
-    target: placeTarget(placeName.picked, edit, place, editState.fields),
+    target: placeTarget(placeName.picked, edit, place, editState.pointed),
     view: placeView({
-      editFields: editState.fields,
+      editFields: editState.pointed,
       picked: placeName.picked,
       place,
       stays: editState.stays,

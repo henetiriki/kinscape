@@ -100,6 +100,7 @@ export const CONTROLS: Control[] = [
   { name: 'ChainRows', path: 'app/components/overlays/ChainRows.tsx' },
   { name: 'PlaceRow', path: 'app/components/overlays/PlaceRow.tsx' },
   { name: 'SearchResults', path: 'app/components/overlays/SearchResults.tsx' },
+  { name: 'LookupCredit', path: 'app/components/overlays/LookupCredit.tsx' },
   { name: 'BottomSheet', path: 'app/components/overlays/BottomSheet.tsx' },
   { name: 'Modal', path: 'app/components/overlays/Modal.tsx' },
   { name: 'Dialog', path: 'app/components/overlays/Dialog.tsx' },

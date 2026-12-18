@@ -3,6 +3,13 @@ import { expect, it } from 'vitest';
 
 import { LookupCredit } from '@ks/app/components/overlays/LookupCredit';
 
+it('links to the page that href gives', () => {
+  render(<LookupCredit href='https://example.com/credit' />);
+  expect(
+    screen.getByRole('link', { name: 'OpenStreetMap' }).getAttribute('href')
+  ).toBe('https://example.com/credit');
+});
+
 // NFR-08
 it('reads "Search by Photon · © OpenStreetMap contributors"', () => {
   const { container } = render(<LookupCredit />);

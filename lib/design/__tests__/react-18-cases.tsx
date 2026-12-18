@@ -52,6 +52,7 @@ import { BottomSheet } from '@ks/app/components/overlays/BottomSheet';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { ClickPopup } from '@ks/app/components/overlays/ClickPopup';
 import { Dialog, DialogPanel } from '@ks/app/components/overlays/Dialog';
+import { LookupCredit } from '@ks/app/components/overlays/LookupCredit';
 import { Menu, MenuPanel } from '@ks/app/components/overlays/Menu';
 import { Modal } from '@ks/app/components/overlays/Modal';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
@@ -239,6 +240,7 @@ export const COMPONENTS = {
   Legend,
   LoadingBar,
   LoadingField,
+  LookupCredit,
   LookupField,
   MapLayout,
   Menu,
@@ -1602,6 +1604,20 @@ export const CASES: [string, ReactElement][] = [
       onPick={noop}
     />,
   ],
+  [
+    'SearchResults · with footer',
+    <SearchResults
+      activeId='results-p1'
+      empty={NO_RESULTS}
+      footer={<LookupCredit />}
+      groups={ROSS_RESULTS}
+      id='footed'
+      key='footed'
+      label='Search results'
+      onPick={noop}
+    />,
+  ],
+  ['LookupCredit · default', <LookupCredit key='credit' />],
   [
     'PlacedPinPopup · placed',
     <PlacedPinPopup

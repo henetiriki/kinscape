@@ -2,7 +2,7 @@
 
 - **Spec:** #1511
 - **Requirement IDs:** [PIN-01](../docs/requirements.md#pin-01), [EXP-04](../docs/requirements.md#exp-04), [NFR-08](../docs/requirements.md#nfr-08)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -52,7 +52,7 @@ The boards write "Graaff-Reinet, Eastern Cape · Town". `AddressLookup` on `main
 - **B.** The app writes the board text. Cost: a second label list and about 20 lines.
 - **Other:** your own.
 
-Recommended: A, because each precision then has one label in the whole form.
+**Answer: A** (@henetiriki)
 
 **D10 · When "Use this name" goes away** · Decides: PO
 
@@ -62,7 +62,7 @@ Item 4 shows the link "after a pick". It does not say what ends it.
 - **B.** The link stays until the next pick of either kind. A map click or a typed point keeps it.
 - **Other:** your own.
 
-Recommended: A, because the name then always belongs to the point that Save uses.
+**Answer: A** (@henetiriki)
 
 **D11 · The fourth board with the sources** · Decides: Tech lead
 
@@ -72,7 +72,7 @@ Item 6 names three boards. `Map-phone-landscape.dc.html` also holds a `SOURCES` 
 - **B.** That board keeps ten rows. Its Credits line looks the same.
 - **Other:** your own.
 
-Recommended: A, because the board says that it holds the rows of `data/sources.json`.
+**Answer: A** (@henetiriki)
 
 **D12 · How the results and picked screens match their boards** · Decides: Tech lead
 
@@ -83,7 +83,7 @@ Recommended: A, because the board says that it holds the rows of `data/sources.j
 - **C.** Each state answers the action request by hand, in a server action format that Next.js does not document.
 - **Other:** your own.
 
-Recommended: A, because the fake exists to answer as the boards draw.
+**Answer: A** (@henetiriki)
 
 **D13 · How the unavailable screen gets its answer** · Decides: Tech lead
 
@@ -93,7 +93,7 @@ The fake never gives "unavailable".
 - **B.** The fake gives "unavailable" for a set address. Step 7 puts that address in the `lookup-unavailable` variant.
 - **Other:** your own.
 
-Recommended: A, because the fake then holds no answer that only a screen uses. Unit tests prove the "unavailable" answer.
+**Answer: A** (@henetiriki)
 
 **D14 · The size** · Decides: Tech lead
 
@@ -103,7 +103,7 @@ The Spec estimates about 1,160 changed lines. The cap of `scripts/pr-checks.mts`
 - **B.** Split the Spec: the edit form and its three boards go to a new Spec.
 - **Other:** your own.
 
-Recommended: A, because the parts share the same boards.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

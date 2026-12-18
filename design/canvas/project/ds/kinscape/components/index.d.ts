@@ -2215,19 +2215,32 @@ type OnPick = (row: ResultRow) => void;
  * The results of a search (EXP-04): a listbox of groups. Each group has a heading, its rows and an
  * optional "more" line. The list leaves out a group with no rows. With no rows in any group, the
  * list holds only the `empty` line. A caller gives each row as data, and `activeId` is the option
- * id of the row with the active look. The caller sets the width and the place.
+ * id of the row with the active look. The caller sets the width and the place. A `footer` follows
+ * the listbox on the same surface, outside it, and shows only while a row shows.
  */
-export declare const SearchResults: ({ activeId, empty, groups, id, label, onPick, }: {
+export declare const SearchResults: ({ activeId, empty, footer, groups, id, label, onPick, }: {
     /** The option id (`optionId`) of the active row. */
     activeId?: string;
     /** The line that shows when no group has a row. */
     empty: string;
+    /** A line under the rows, such as a credit. The arrow keys skip it. */
+    footer?: ReactNode;
     groups: ResultGroup[];
     id: string;
     label: string;
     onPick: OnPick;
 }) => import("react").JSX.Element;
 export type SearchResultsProps = Parameters<typeof SearchResults>[0];
+
+/**
+ * The credit line that ends a list of address matches (NFR-08). It sits outside the listbox, so the
+ * arrow keys skip it, and its link takes Tab focus. It wraps and never truncates.
+ */
+export declare const LookupCredit: ({ href, }: {
+    /** The page that "OpenStreetMap" links to. */
+    href?: string;
+}) => import("react").JSX.Element;
+export type LookupCreditProps = Parameters<typeof LookupCredit>[0];
 
 /** The phone's non-modal date sheet: the map stays usable behind it. Collapsed or expanded; the grabber toggles it. */
 export declare const BottomSheet: ({ children, expanded, onExpandedChange, }: {

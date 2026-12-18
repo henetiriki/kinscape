@@ -89,6 +89,19 @@ test.describe('on a desktop', () => {
     ).toBeGreaterThan(0);
   });
 
+  // NFR-08
+  test('the last row is the Photon row, with its licence', async ({ page }) => {
+    const dialog = await open(page);
+    const last = dialog.getByRole('table').getByRole('row').last();
+
+    await expect(last).toContainText('Photon geocoder');
+    await expect(last).toContainText('ODbL 1.0');
+    await expect(last.getByRole('link', { name: 'ODbL 1.0' })).toHaveAttribute(
+      'href',
+      'https://opendatacommons.org/licenses/odbl/1-0/'
+    );
+  });
+
   test('a click on the scrim closes it', async ({ page }) => {
     const dialog = await open(page);
 

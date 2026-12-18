@@ -105,8 +105,8 @@ class Component extends DCLogic {
     // With "Place not known" ticked, the form leaves out the Place name, Look up, Coordinates and Precision (GEO.8). The address stays.
     const noPlaceOn = variant === 'no-place-on' || variant === 'edit-no-place-on';
     const hasNoPlaceBox = noPlaceOn || variant === 'no-place-off' || variant === 'edit-no-place-off';
-    // Every add form has Look up (GEO.4). The edit forms do not (D4), except the edit form with "Place not known", which GEO.8 drew.
-    const hasLookup = !noPlaceOn && ((isForm && !editing) || hasNoPlaceBox);
+    // Every form has Look up, except the one with "Place not known" ticked (GEO.4, GEO.5). The edit form takes the saved address as its text.
+    const hasLookup = !noPlaceOn && isForm;
     const saving = variant === 'form-saving';
 
     // The Persons of the Tree that the Person field filters. The first one is the pick of the filled variants.
@@ -171,21 +171,14 @@ class Component extends DCLogic {
 
     // The address field with Look up at its end (GEO.4): the LookupField. The label sits above the row, so a message under the field never moves the button.
     // The list or the message opens under the row, as the `children` of the LookupField.
+    // Each row's second line is the town, the province and the precision, as AddressLookup writes it (D9). The panel body is about 620px tall and the Address field sits below the middle of it. Three rows and the credit line keep the address field in view when the body is scrolled to its end.
     const LOOKUP_ROWS = [
-      ['place-1', 'Graaff-Reinet', 'Graaff-Reinet, Eastern Cape · Town'],
-      ['place-2', 'Graaff-Reinet Heights', 'Graaff-Reinet, Eastern Cape · Suburb'],
-      ['place-3', 'Graaff-Reinet Road', 'Aberdeen, Eastern Cape · Street'],
-      ['place-4', 'Graaff-Reinet Station', 'Graaff-Reinet, Eastern Cape · Building'],
-      ['place-5', 'Graaff-Reinet district', 'Eastern Cape · District']
+      ['0', 'Graaff-Reinet', 'Graaff-Reinet · Eastern Cape · Town or city'],
+      ['1', 'Graaff-Reinet Heights', 'Graaff-Reinet · Eastern Cape · Suburb'],
+      ['2', 'Graaff-Reinet Road', 'Aberdeen · Eastern Cape · Street address']
     ];
-    // The list is a floating surface of PlaceRow rows. The credit line ends it, inside the surface (Draft-lookup-credit).
-    const lookupList = h(K.Surface, { level: 'floating' },
-      h('div', { style: { display: 'flex', flexDirection: 'column' } },
-        h('div', { 'aria-label': 'Address matches', role: 'listbox', style: { display: 'flex', flexDirection: 'column', padding: 'var(--space-inset-2xs) 0' }, tabIndex: -1 },
-          // The panel body is about 620px tall and the Address field sits below the middle of it. Three rows and the credit line keep the address field in view when the body is scrolled to its end.
-          LOOKUP_ROWS.slice(0, 3).map(([id, name, line], index) => h('div', { 'aria-selected': index === 0, key: id, role: 'option', style: { display: 'block' } }, h(K.PlaceRow, { line, name, state: index === 0 ? 'hover' : undefined, tabIndex: -1 })))),
-        h('p', { style: { borderTop: 'var(--border-hairline) solid var(--line)', color: 'var(--ink-3)', margin: 0, padding: 'var(--space-inset-xs) var(--space-inset-l)' } },
-          h(K.Text, { variant: 'small' }, 'Search by Photon · © ', h(K.TextLink, { href: 'https://www.openstreetmap.org/copyright', size: 'small' }, 'OpenStreetMap'), ' contributors'))));
+    // The list ends with the credit line: the `footer` of SearchResults (GEO.5).
+    const lookupList = h(K.SearchResults, { activeId: 'address-results-0', empty: 'No places match this address', footer: h(K.LookupCredit), groups: [{ id: 'address', rows: LOOKUP_ROWS.map(([id, name, line]) => ({ id, kind: 'place', props: { line, name } })) }], id: 'address-results', label: 'Address matches', onPick: noop });
     const lookupBelow = {
       'lookup-no-match': h(K.SearchResults, { empty: 'No places match this address', groups: [], id: 'address-results', label: 'Address matches', onPick: noop }),
       'lookup-results': lookupList,

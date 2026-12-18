@@ -89,7 +89,6 @@ const screenOnlyProblems = (
 /** Images in `design/` that `screens.json` has no entry for: draft boards, and screens that the app has not built. Remove a name when its slice adds the entry, or when a PR deletes its draft board. */
 const NO_ENTRY = [
   'draft-inferred-pin',
-  'draft-lookup-credit',
   'draft-ocean-group',
   'draft-ocean-list',
   'draft-pin-row-no-place',
@@ -125,7 +124,6 @@ const NO_ENTRY = [
   'map-search-place-filters-hide',
   'map-search-place-no-pins',
   'map-sources',
-  'map-sources-lookup',
   'map-sources-phone',
   'map-style',
   'map-style-phone',
@@ -142,10 +140,6 @@ const NO_ENTRY = [
   'person-panel-unknown',
   'pin-edit-no-place',
   'pin-edit-no-place-off',
-  'pin-form-lookup-no-match',
-  'pin-form-lookup-picked',
-  'pin-form-lookup-results',
-  'pin-form-lookup-unavailable',
   'pin-form-no-place',
   'pin-form-no-place-off',
   'pin-popup-inferred',

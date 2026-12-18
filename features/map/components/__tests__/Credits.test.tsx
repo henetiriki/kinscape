@@ -21,6 +21,7 @@ const sources = [
   source('admin', 'Polities', 'Made with Natural Earth'),
   source('font', 'Polities', 'Public Sans'),
   source('lib', 'Map renderer', 'MapLibre'),
+  source('photon', 'Address lookup', '© OpenStreetMap contributors'),
 ];
 
 // NFR-08
@@ -32,6 +33,11 @@ it('joins the credits of what is on screen, once each, ending in a link', () => 
   expect(container.textContent).toBe(
     'Made with Natural Earth · Public Sans · MapLibre · Attributions'
   );
+});
+
+// NFR-08
+it('never credits the address lookup: its line ends the results list', () => {
+  expect(sourcesOnScreen(sources, true).map(s => s.id)).not.toContain('photon');
 });
 
 it('drops the credits of Polities while that layer is off', () => {

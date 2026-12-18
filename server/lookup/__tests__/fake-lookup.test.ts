@@ -14,7 +14,7 @@ describe('fakeLookup', () => {
     ]);
   });
 
-  it('gives the five rows of the lookup boards for "Graaff-Reinet"', async () => {
+  it('gives the three rows of the lookup boards for "Graaff-Reinet"', async () => {
     const result = await fakeLookup().find('graaff-reinet');
 
     expect(
@@ -23,16 +23,20 @@ describe('fakeLookup', () => {
       ['Graaff-Reinet', 'town'],
       ['Graaff-Reinet Heights', 'suburb'],
       ['Graaff-Reinet Road', 'street'],
-      ['Graaff-Reinet Station', 'building'],
-      ['Graaff-Reinet district', 'district'],
     ]);
     expect(result.ok && result.value.map(item => item.town)).toEqual([
       'Graaff-Reinet',
       'Graaff-Reinet',
       'Aberdeen',
-      'Graaff-Reinet',
-      undefined,
     ]);
+  });
+
+  it('gives the point of the picked board for the first row', async () => {
+    const result = await fakeLookup().find('graaff-reinet');
+
+    expect(
+      result.ok && [result.value[0]!.latitude, result.value[0]!.longitude]
+    ).toEqual([-32.2523, 24.54]);
   });
 
   it('keeps each point inside the map bounds and each precision valid', async () => {

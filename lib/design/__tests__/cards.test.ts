@@ -502,11 +502,11 @@ describe('CARDS', () => {
     );
   });
 
-  it('has the groups: 14 Actions, 8 Feedback, 12 Forms, 17 Map, 8 Foundation, 16 Overlays and 3 Layout', () => {
+  it('has the groups: 14 Actions, 8 Feedback, 12 Forms, 17 Map, 8 Foundation, 17 Overlays and 3 Layout', () => {
     const count = (group: string) =>
       CARDS.filter(card => card.group === group).length;
 
-    expect(GROUPS.map(count)).toEqual([14, 8, 12, 17, 8, 16, 3]);
+    expect(GROUPS.map(count)).toEqual([14, 8, 12, 17, 8, 17, 3]);
   });
 
   // EXP-01

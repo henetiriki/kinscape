@@ -832,17 +832,6 @@
       "viewport": { "height": 900, "width": 1440 }
     },
     {
-      "file": "Map.dc.html",
-      "name": "map-sources-lookup",
-      "props": { "variant": "sources-lookup" },
-      "viewport": { "height": 900, "width": 1440 }
-    },
-    {
-      "file": "Draft-lookup-credit.dc.html",
-      "name": "draft-lookup-credit",
-      "viewport": { "height": 800, "width": 1200 }
-    },
-    {
       "file": "Draft-inferred-pin.dc.html",
       "name": "draft-inferred-pin",
       "viewport": { "height": 1120, "width": 1200 }

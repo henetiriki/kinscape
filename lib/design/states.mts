@@ -1826,7 +1826,30 @@ export const CARDS: Card[] = [
         id: 'none',
         label: 'Search results',
       }),
+      one(
+        'SearchResults · with footer',
+        {
+          activeId: 'results-p1',
+          empty: NO_RESULTS,
+          groups: ROSS_RESULTS,
+          id: 'footed',
+          label: 'Search results',
+        },
+        undefined,
+        { footer: { control: 'LookupCredit', props: {} } }
+      ),
     ],
+  },
+  {
+    // A sample width: the line fills the list that the caller sets, as the Place name list does.
+    box: 'var(--layout-person-list)',
+    design: [],
+    group: 'Overlays',
+    handlers: [],
+    height: 120,
+    name: 'LookupCredit',
+    pad: 0,
+    states: [one('LookupCredit · default', {})],
   },
   {
     design: ['Phone date sheet'],

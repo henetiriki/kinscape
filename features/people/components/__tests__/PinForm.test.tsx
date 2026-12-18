@@ -1944,10 +1944,104 @@ it('disables Look up for a fixed Place', async () => {
   expect((lookUpButton() as HTMLButtonElement).disabled).toBe(true);
 });
 
-it('shows no Look up in the edit form', async () => {
+// PIN-01 (GEO.5 item 8)
+const editLookUp = () =>
   lookUpSetup({ edit: { id: PIN_ID, placeId: PLACE_ID, query: query() } });
+
+it('shows Look up in the edit form, with the saved address', async () => {
+  editLookUp();
   await ready();
-  expect(screen.queryByRole('button', { name: 'Look up' })).toBeNull();
+  expect((addressField() as HTMLInputElement).value).toBe('1 Church Street');
+  expect((lookUpButton() as HTMLButtonElement).disabled).toBe(false);
+});
+
+// PIN-01 (GEO.5 D8)
+it('empties the Place name field on a pick in the edit form, and a save gives the Pin a new Place', async () => {
+  const onSave = vi.fn<(input: unknown) => Promise<{ ok: boolean }>>(
+    async () => ({ ok: true })
+  );
+  const { onSaved, showPoint } = lookUpSetup({
+    edit: { id: PIN_ID, placeId: PLACE_ID, query: query() },
+    onSave,
+  });
+
+  await ready();
+  await lookUpPick();
+  expect(placeField().value).toBe('');
+  expect(coordinatesField().value).toBe('-32.250000, 24.540000');
+  expect(showPoint).toHaveBeenCalledWith([24.54, -32.25]);
+  save();
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+
+  expect(placeSaved(onSave)).toMatchObject({
+    kind: 'new',
+    latitude: -32.25,
+    longitude: 24.54,
+    precision: 'town',
+  });
+});
+
+// PIN-01, EXP-04 (GEO.5 item 4, D2, D10)
+const useThisName = () =>
+  screen.queryByRole('button', { name: 'Use this name' });
+
+it('shows "Use this name" after a pick, and a press fills the Place name field', async () => {
+  lookUpSetup();
+  await ready();
+  expect(useThisName()).toBeNull();
+  await lookUpPick();
+  fireEvent.click(useThisName()!);
+
+  expect(placeField().value).toBe('Example Farm');
+  expect(useThisName()).toBeNull();
+});
+
+it('saves the used name as the name of the new Place, with no dates', async () => {
+  const onSave = vi.fn<(input: unknown) => Promise<{ ok: boolean }>>(
+    async () => ({ ok: true })
+  );
+  const { onSaved } = lookUpSetup({ onSave });
+
+  await fillFixed();
+  await lookUpPick();
+  fireEvent.click(useThisName()!);
+  save();
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+
+  expect(placeSaved(onSave)).toMatchObject({
+    kind: 'new',
+    name: 'Example Farm',
+  });
+  expect(placeSaved(onSave)).not.toHaveProperty('from');
+});
+
+it('hides "Use this name" while the Place name field has text', async () => {
+  lookUpSetup({}, [RIETFONTEIN]);
+  await ready();
+  await lookUpPick();
+  await typePlace('Riet');
+  expect(useThisName()).toBeNull();
+});
+
+it('hides "Use this name" when the point is no longer the pick point, and when a Place name pick replaces it', async () => {
+  lookUpSetup({}, [RIETFONTEIN]);
+  await ready();
+  await lookUpPick();
+  fireEvent.change(coordinatesField(), { target: { value: '-30, 20' } });
+  expect(useThisName()).toBeNull();
+
+  await lookUpPick();
+  expect(useThisName()).not.toBeNull();
+  await typePlace('Riet');
+  pickRow('Rietfontein');
+  expect(useThisName()).toBeNull();
+});
+
+it('shows "Use this name" in the edit form after a pick', async () => {
+  editLookUp();
+  await ready();
+  await lookUpPick();
+  expect(useThisName()).not.toBeNull();
 });
 
 it('shows no Look up with no lookup action', async () => {

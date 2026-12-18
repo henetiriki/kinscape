@@ -1,3 +1,5 @@
+import type { MouseEvent, ReactNode } from 'react';
+
 import type { ControlState } from '@ks/app/components/foundation/types';
 import type { ResultGroup, ResultRow } from '@ks/app/components/overlays/types';
 
@@ -81,11 +83,13 @@ const Group = ({
  * The results of a search (EXP-04): a listbox of groups. Each group has a heading, its rows and an
  * optional "more" line. The list leaves out a group with no rows. With no rows in any group, the
  * list holds only the `empty` line. A caller gives each row as data, and `activeId` is the option
- * id of the row with the active look. The caller sets the width and the place.
+ * id of the row with the active look. The caller sets the width and the place. A `footer` follows
+ * the listbox on the same surface, outside it, and shows only while a row shows.
  */
 export const SearchResults = ({
   activeId,
   empty,
+  footer,
   groups,
   id,
   label,
@@ -95,20 +99,23 @@ export const SearchResults = ({
   activeId?: string;
   /** The line that shows when no group has a row. */
   empty: string;
+  /** A line under the rows, such as a credit. The arrow keys skip it. */
+  footer?: ReactNode;
   groups: ResultGroup[];
   id: string;
   label: string;
   onPick: OnPick;
 }) => {
   const shown = groups.filter(group => group.rows.length > 0);
-
-  return (
+  const framed = footer !== undefined && shown.length > 0;
+  // A press on the list or the footer keeps the focus in the field.
+  const keepFocus = (event: MouseEvent) => event.preventDefault();
+  const listbox = (
     <div
       aria-label={label}
-      className={styles.list}
+      className={framed ? styles.rows : styles.list}
       id={id}
-      // A press on the list keeps the focus in the field.
-      onMouseDown={event => event.preventDefault()}
+      onMouseDown={framed ? undefined : keepFocus}
       role='listbox'
       tabIndex={-1}>
       {shown.length === 0 ? (
@@ -127,5 +134,14 @@ export const SearchResults = ({
         ))
       )}
     </div>
+  );
+
+  return framed ? (
+    <div className={styles.framed} onMouseDown={keepFocus} role='presentation'>
+      {listbox}
+      {footer}
+    </div>
+  ) : (
+    listbox
   );
 };

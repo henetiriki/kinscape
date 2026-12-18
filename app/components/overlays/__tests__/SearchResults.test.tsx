@@ -180,3 +180,41 @@ describe('the search results list', () => {
     expect(fireEvent.mouseDown(screen.getByRole('listbox'))).toBe(false);
   });
 });
+
+// NFR-08
+describe('the footer', () => {
+  const footer = <a href='#credit'>Credit</a>;
+
+  it('follows the listbox, outside it, so the options do not include it', () => {
+    list({ footer });
+
+    const listbox = screen.getByRole('listbox');
+    const link = screen.getByRole('link', { name: 'Credit' });
+
+    expect(listbox.contains(link)).toBe(false);
+    expect(
+      listbox.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    // The surface is the wrapper, so the listbox leaves its own.
+    expect(listbox).toHaveClass('rows');
+    expect(screen.getAllByRole('option')).toHaveLength(3);
+  });
+
+  it('keeps the focus in the field when the user presses the footer', () => {
+    list({ footer });
+    expect(fireEvent.mouseDown(screen.getByRole('link'))).toBe(false);
+  });
+
+  it('is left out of the "no match" list', () => {
+    list({ footer, groups: [{ ...places, rows: [] }] });
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe(
+      'No people or places match'
+    );
+  });
+
+  it('adds no wrapper when there is no footer', () => {
+    list();
+    expect(screen.getByRole('listbox')).toHaveClass('list');
+  });
+});

@@ -1,0 +1,7 @@
+/* The credit line under a list of address matches: a hairline rule above, and the row padding. */
+.credit {
+  border-top: var(--border-hairline) solid var(--line);
+  color: var(--ink-3);
+  margin: 0;
+  padding: var(--space-inset-xs) var(--space-inset-l);
+}

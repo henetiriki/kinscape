@@ -20,7 +20,7 @@ paths:
 | `actions`    | Button, IconButton, TextLink, ArrowLink, PersonRow, RelationshipRow, PickerRow, Chip, ChipGroup, Segmented, Tabs, KeyHint, ActionBar, DateText |
 | `forms`      | TextField, TextAreaField, SelectField, TokenField, Checkbox, CheckboxField                                                                     |
 | `feedback`   | Alert, Banner, Toast, NoticeCard, ProgressBar, LoadingBar, LoadingField, Callout                                                               |
-| `overlays`   | Modal, Dialog, Sheet, BottomSheet, Menu, Popup, PinPopup, ClickPopup, ChainRows, PlaceRow, SearchResults, PlacedAt                             |
+| `overlays`   | Modal, Dialog, Sheet, BottomSheet, Menu, Popup, PinPopup, ClickPopup, ChainRows, PlaceRow, SearchResults, LookupCredit, PlacedAt               |
 | `layout`     | ColumnLayout, SignInLayout, MapLayout                                                                                                          |
 | `auth`       | What only sign-in uses: SignInHero, SignInForm                                                                                                 |
 
@@ -89,7 +89,7 @@ The design system also holds components from `features/map/components/`, `featur
 - **Search messages:** info toasts. `usePersonSearch.tsx` holds the copy.
 - **Toast after a Pin save:** The toast names the polities of the Pin date. `chain.mts` holds the copy. It takes the `toast` slot.
 - **Look up field:** A label, then a row of the Text field and a secondary M `Button` "Look up", 8px apart. Both are 40px high and align to the top, so a message under the field never moves the button. The field fills the row. The list or message sits under the row, at its full width.
-- **Lookup results:** A floating surface with the name "Address matches" holds up to 5 Place rows. The first row is active. "No places match this address" is the `empty` line of `SearchResults`. If the lookup is not available, a warning `Alert` reads "Address lookup is not available now. Click the map or type coordinates."
+- **Lookup results:** A floating surface with the name "Address matches" holds up to 5 Place rows. The first row is active. The `empty` line of `SearchResults` is the no-match message. If the lookup is not available, a warning `Alert` shows instead of the list. `AddressLookup.tsx` holds the copy of both.
 - **Lookup credit line:** The last child of the results surface, under a 1px `--line` rule. It reads "Search by Photon · © OpenStreetMap contributors" in `type.small` and `--ink-3`, with 8px above and below and 24px at the sides. It wraps. "OpenStreetMap" is a small `TextLink` to https://www.openstreetmap.org/copyright. It is not an option, so the arrow keys skip it. Only a list with rows ends with it.
 - **Place not known:** A `CheckboxField` "Place not known" under the Place name field. When it is on, the form hides Place name, Look up, Coordinates and Precision, and keeps the address. On the edit form of a Pin with an inferred Place, its description reads "Shown at {Place} from your {event type} of {date reading}".
 - **Inferred Pin:** The Pins layer draws a second image under the glyph. It is a ring of 13px radius with a 2px dashed `--pin` stroke (14 dashes) and a 4.5px white halo. The date rule and the uncertainty halo stay. Selected adds the Pin ring outside the dashed ring.

@@ -87,6 +87,7 @@ describe('CONTROLS', () => {
       'ChainRows',
       'PlaceRow',
       'SearchResults',
+      'LookupCredit',
       'BottomSheet',
       'Modal',
       'Dialog',

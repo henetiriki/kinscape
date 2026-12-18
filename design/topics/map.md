@@ -67,4 +67,3 @@ NFR-08 requires the app to credit every source. The design fixes the format. The
 - The scale bar sits under the Layers panel: left at the gutter, bottom at `credits-bottom`. It uses `type.credits` in `--credits` on `--white-60`, with a 1px `--credits` rule on the left, bottom and right. MapLibre sets the distance and the width. A phone hides it.
 - **Sources and attributions dialog** opens from the "Attributions" link or the account menu. It lists every source as layer, source (with its detail line), licence and date checked.
 - The boards show the rows of `data/sources.json`. A test keeps them in step.
-- Exception: the `sources-lookup` variant of `Map.dc.html` adds a Photon row from `LOOKUP_SOURCE`. GEO.5 moves it into `data/sources.json` and drops the exception.

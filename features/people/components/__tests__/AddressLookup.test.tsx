@@ -4,8 +4,9 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { Suggestion } from '@ks/lib/domain/places/types.ts';
 
@@ -226,6 +227,25 @@ it('opens no list on Down or Up with no rows, and Enter then looks up, not saves
   expect(onLookUp).toHaveBeenCalledTimes(2);
 });
 
+// PIN-01 (GEO.4 D7, GEO.5)
+it('looks up again on Enter while the "no match" line shows, and does not save', async () => {
+  const { onLookUp } = setup(async () => ({ ok: true, value: [] }));
+
+  type('Nowhere Road, Example');
+  await press();
+  screen.getByText('No places match this address');
+
+  const enter = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    key: 'Enter',
+  });
+
+  fireEvent(field(), enter);
+  expect(enter.defaultPrevented).toBe(true);
+  expect(onLookUp).toHaveBeenCalledTimes(2);
+});
+
 // PIN-01 (GEO.4 D9)
 it('drops the rows of the last answer on an edit, so Down and Enter pick nothing', async () => {
   const { onPick } = setup();
@@ -294,26 +314,143 @@ it('moves the focus to the field only from the field, the button or nowhere', as
   expect(list()).not.toBeNull();
 });
 
-it('shows no list for an empty answer, unavailable or a thrown call', async () => {
-  const answers: (() => Promise<Answer>)[] = [
-    async () => ({ ok: true, value: [] }),
-    async () => ({ error: 'unavailable', ok: false }),
-    async () => {
+const WARNING =
+  'Address lookup is not available now. Click the map or type coordinates.';
+
+// PIN-01
+it('shows the "no match" line for an empty answer, with no credit line and no rows', async () => {
+  setup(async () => ({ ok: true, value: [] }));
+  type('Nowhere Road, Example');
+  await press();
+
+  expect(list()).not.toBeNull();
+  expect(screen.getByRole('status').textContent).toBe(
+    'No places match this address'
+  );
+  expect(screen.queryAllByRole('option')).toEqual([]);
+  expect(screen.queryByRole('link')).toBeNull();
+  expect((lookUp() as HTMLButtonElement).disabled).toBe(false);
+});
+
+// PIN-01 (GEO.5 D6)
+it.each([
+  [
+    'unavailable',
+    async (): Promise<Answer> => ({ error: 'unavailable', ok: false }),
+  ],
+  [
+    'a thrown call',
+    async (): Promise<Answer> => {
       throw new Error('network');
     },
-  ];
+  ],
+])('shows the warning, and no list, for %s', async (_name, answer) => {
+  setup(answer);
+  type('Example Farm');
+  await press();
 
-  for (const answer of answers) {
-    const { unmount } = render(
-      <AddressLookup onLookUp={answer} onPick={vi.fn()} />
-    );
+  expect(list()).toBeNull();
+  screen.getByText(WARNING);
+  expect((lookUp() as HTMLButtonElement).disabled).toBe(false);
+  expect(field()).not.toBeDisabled();
+});
+
+// PIN-01 (GEO.5 D7)
+it.each([
+  [
+    'the "no match" line',
+    async (): Promise<Answer> => ({ ok: true, value: [] }),
+  ],
+  [
+    'the warning',
+    async (): Promise<Answer> => ({ error: 'unavailable', ok: false }),
+  ],
+])('hides %s when the address is edited', async (_name, answer) => {
+  setup(answer);
+  type('Example Farm');
+  await press();
+  type('Example Farm 2');
+
+  expect(list()).toBeNull();
+  expect(screen.queryByText(WARNING)).toBeNull();
+  expect(screen.queryByText('No places match this address')).toBeNull();
+});
+
+// NFR-08
+describe('the credit line', () => {
+  it('ends a list with rows, outside the listbox, and the arrow keys skip it', async () => {
+    const { onPick } = setup();
 
     type('Example Farm');
     await press();
+
+    expect(within(screen.getByRole('listbox')).queryByRole('link')).toBeNull();
+    screen.getByRole('link', { name: 'OpenStreetMap' });
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+    fireEvent.keyDown(field(), { key: 'ArrowDown' });
+    fireEvent.keyDown(field(), { key: 'ArrowDown' });
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    expect(onPick).toHaveBeenCalledWith(FARM);
+  });
+
+  it('keeps the list open when the focus moves to its link, and closes it when the focus leaves', async () => {
+    setup();
+    type('Example Farm');
+    await press();
+
+    const link = screen.getByRole('link', { name: 'OpenStreetMap' });
+
+    fireEvent.blur(field(), { relatedTarget: link });
+    expect(list()).not.toBeNull();
+    fireEvent.blur(link, { relatedTarget: field() });
+    expect(list()).not.toBeNull();
+    fireEvent.blur(link, {
+      relatedTarget: screen.getByRole('button', { name: 'Outside' }),
+    });
     expect(list()).toBeNull();
-    expect((lookUp() as HTMLButtonElement).disabled).toBe(false);
-    unmount();
-  }
+  });
+
+  // The Tab order is the field, Look up, then the link.
+  it('keeps the list open while the focus stays in the field, Look up or the link', async () => {
+    setup();
+    type('Example Farm');
+    await press();
+
+    const link = screen.getByRole('link', { name: 'OpenStreetMap' });
+
+    fireEvent.blur(field(), { relatedTarget: lookUp() });
+    expect(list()).not.toBeNull();
+    fireEvent.blur(lookUp(), { relatedTarget: link });
+    expect(list()).not.toBeNull();
+    fireEvent.blur(lookUp(), {
+      relatedTarget: screen.getByRole('button', { name: 'Outside' }),
+    });
+    expect(list()).toBeNull();
+  });
+});
+
+// PIN-01, NFR-06
+it('closes the "no match" list when the focus moves to another control', async () => {
+  setup(async () => ({ ok: true, value: [] }));
+  type('Nowhere Road, Example');
+  await press();
+  fireEvent.blur(field(), {
+    relatedTarget: screen.getByRole('button', { name: 'Outside' }),
+  });
+  expect(list()).toBeNull();
+});
+
+// PIN-01 (GEO.5 D8)
+it('starts with the text of `defaultValue`, and Look up is enabled', () => {
+  render(
+    <AddressLookup
+      defaultValue='Farm Example, district Example'
+      onLookUp={vi.fn()}
+      onPick={vi.fn()}
+    />
+  );
+  expect(field()).toHaveValue('Farm Example, district Example');
+  expect((lookUp() as HTMLButtonElement).disabled).toBe(false);
 });
 
 it('shows the error under the field and keeps the text as a form field', () => {

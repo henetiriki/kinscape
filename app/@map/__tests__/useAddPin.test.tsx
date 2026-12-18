@@ -162,6 +162,21 @@ it('gives the add form the lookup action and the map point', async () => {
   expect(add.showPoint).toBe(showPoint);
 });
 
+// PIN-01 (GEO.5 item 8)
+it('gives the edit form the lookup action and the map point', async () => {
+  render(<Probe />);
+  fireEvent.click(screen.getByRole('button', { name: 'Edit 1' }));
+
+  const [edit] = form.mock.calls.at(-1)!;
+
+  vi.mocked(lookUpAddressAction).mockResolvedValue({ ok: true, value: [] });
+  await edit.onLookUp('Example Farm');
+  expect(lookUpAddressAction).toHaveBeenLastCalledWith({
+    address: 'Example Farm',
+  });
+  expect(edit.showPoint).toBe(showPoint);
+});
+
 it('gives the button while the panel is closed, and the panel while it is open', () => {
   render(<Probe />);
 

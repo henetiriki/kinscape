@@ -9,10 +9,10 @@ import { BOARD_DIR } from '@ks/scripts/design-export.mts';
 // A board cannot import a file of the app, so each board holds its own copy of the Sources dialog's words and rows.
 const LINE = /^[ \t]*const SOURCES_DIALOG = (\{.*\});$/m;
 
-// The narrow credits board needs only the rows: its Credits reads the attribution of each source.
+// The narrow credits board and the landscape board need only the rows: their Credits reads the attribution of each source.
 const ROWS = /^[ \t]*const SOURCES = (\[.*\]);$/m;
 
-it.each(['Map-credits-narrow'])(
+it.each(['Map-credits-narrow', 'Map-phone-landscape'])(
   'the %s board holds the rows of the Sources dialog',
   name => {
     const board = readFileSync(

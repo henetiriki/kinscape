@@ -21,6 +21,7 @@ import type {
 } from '@ks/lib/domain/places/types.ts';
 
 import { Button } from '@ks/app/components/actions/Button';
+import { TextLink } from '@ks/app/components/actions/TextLink';
 import { Alert } from '@ks/app/components/feedback/Alert';
 import { LoadingField } from '@ks/app/components/feedback/LoadingField';
 import { NoticeCard } from '@ks/app/components/feedback/NoticeCard';
@@ -90,7 +91,7 @@ type PinFormProps = {
   /** The Map date and the Polity on it: the Place name field shows the names and Polities of that day (D4). */
   map: PinMap;
   onCancel: () => void;
-  /** Looks up an address (PIN-01). With none, or in the edit form, the address field has no Look up. */
+  /** Looks up an address (PIN-01). With none, the address field has no Look up. */
   onLookUp?: LookUp;
   onSave: (input: unknown) => Promise<{ ok: boolean }>;
   onSaved: () => void;
@@ -381,16 +382,18 @@ const usePlaceFields = (
 };
 
 /**
- * What the address field needs for Look up, or undefined for none. The edit form has none (D4). A
- * pick sets Coordinates and Precision, drops a Place name pick and empties that field (D1, D2), and
- * moves the map to the point (D3).
+ * What the address field needs for Look up, or undefined for none. A pick sets Coordinates and
+ * Precision, drops a Place name pick and empties that field (D1, D2, GEO.5 D8), and moves the map to
+ * the point (D3). In the edit form the new point also ends "stays", so a save gives the Pin a new
+ * Place. The pick stays for "Use this name".
  */
 const lookUpOf = (
-  { edit, onLookUp, place: fixed, showPoint }: PinFormProps,
+  { onLookUp, place: fixed, showPoint }: PinFormProps,
   coordinates: ReturnType<typeof useCoordinates>,
-  place: ReturnType<typeof usePlaceFields>
+  place: ReturnType<typeof usePlaceFields>,
+  setLookPick: (suggestion: Suggestion) => void
 ) =>
-  onLookUp && !edit
+  onLookUp
     ? {
         disabled: fixed !== undefined,
         onLookUp,
@@ -398,9 +401,27 @@ const lookUpOf = (
           coordinates.setText(pointText(suggestion));
           place.setPrecision(suggestion.precision);
           place.placeName.onType('');
+          setLookPick(suggestion);
           showPoint?.([suggestion.longitude, suggestion.latitude]);
         },
       }
+    : undefined;
+
+/**
+ * The name that "Use this name" offers, or undefined for none. It is the name of the last Look up
+ * pick, while that pick's point is in Coordinates, no Place name pick replaced it and the Place name
+ * field is empty (GEO.5 D2, D10).
+ */
+const offeredName = (
+  pick: Suggestion | undefined,
+  coordinatesText: string,
+  placeName: ReturnType<typeof usePlaceName>
+) =>
+  pick &&
+  coordinatesText === pointText(pick) &&
+  placeName.picked === undefined &&
+  placeName.text.trim() === ''
+    ? pick.name
     : undefined;
 
 const usePinForm = (
@@ -420,6 +441,7 @@ const usePinForm = (
     ({ id }) => id === editState.fields?.personId
   );
   const place = usePlaceFields(props, editState);
+  const [lookPick, setLookPick] = useState<Suggestion>();
 
   useEscClose(form, onCancel);
 
@@ -458,8 +480,9 @@ const usePinForm = (
     failed,
     loadFailed,
     loading,
-    lookUp: lookUpOf(props, coordinates, place),
+    lookUp: lookUpOf(props, coordinates, place, setLookPick),
     messages,
+    offeredName: offeredName(lookPick, place.view.coordinates, place.placeName),
     people,
     placeName: place.placeName,
     save,
@@ -570,23 +593,33 @@ const EventFields = ({
 const PlaceName = ({
   error,
   map,
+  offeredName,
   place,
   placeName,
-}: { error?: string } & Pick<Form, 'placeName'> &
+}: { error?: string } & Pick<Form, 'offeredName' | 'placeName'> &
   Pick<PinFormProps, 'map' | 'place'>) => {
   if (place === undefined) {
     return (
-      <PlaceField
-        day={map.mapDay}
-        disabled={placeName.loading}
-        error={error}
-        helper={placeName.helper}
-        onPick={placeName.onPick}
-        onType={placeName.onType}
-        places={placeName.places}
-        polity={map.polity}
-        text={placeName.text}
-      />
+      <div className={styles.stack}>
+        <PlaceField
+          day={map.mapDay}
+          disabled={placeName.loading}
+          error={error}
+          helper={placeName.helper}
+          onPick={placeName.onPick}
+          onType={placeName.onType}
+          places={placeName.places}
+          polity={map.polity}
+          text={placeName.text}
+        />
+        {offeredName !== undefined && (
+          <div>
+            <TextLink onClick={() => placeName.onType(offeredName)}>
+              Use this name
+            </TextLink>
+          </div>
+        )}
+      </div>
     );
   }
 
@@ -643,6 +676,7 @@ const PlaceFields = ({
     />
     {lookUp ? (
       <AddressLookup
+        defaultValue={editFields?.address}
         disabled={lookUp.disabled}
         error={messages.address}
         onLookUp={lookUp.onLookUp}
@@ -716,6 +750,7 @@ const Fields = ({
     <PlaceName
       error={f.messages.name}
       map={map}
+      offeredName={f.offeredName}
       place={place}
       placeName={f.placeName}
     />

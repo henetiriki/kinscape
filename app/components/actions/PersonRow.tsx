@@ -12,39 +12,79 @@ import { Text } from '@ks/app/components/foundation/Text';
 
 import styles from '@ks/app/components/actions/PersonRow.module.css';
 
-const PhoneRow = ({
-  dates,
-  name,
-  note,
-}: {
-  dates: ReactNode;
-  name: ReactNode;
-  note: ReactNode;
-}) => (
-  <div className={styles.phone}>
-    {name}
-    <span className={styles.line}>
-      {dates}
-      {note}
-    </span>
-  </div>
-);
-
-const WithLink = ({
+const SideLink = ({
   children,
   href,
   owner,
 }: {
-  children: ReactNode;
+  children: string;
   href: string;
   owner: string;
 }) => (
+  <TextLink href={href}>
+    {children}
+    <span className={styles.hidden}>, {owner}</span>
+  </TextLink>
+);
+
+const PhoneRow = ({
+  dates,
+  name,
+  note,
+  owner,
+  pinsHref,
+}: {
+  dates: ReactNode;
+  name: ReactNode;
+  note: ReactNode;
+  owner: string;
+  pinsHref?: string;
+}) => {
+  const body = (
+    <>
+      {name}
+      <span className={styles.line}>
+        {dates}
+        {note}
+      </span>
+    </>
+  );
+
+  if (!pinsHref) return <div className={styles.phone}>{body}</div>;
+
+  return (
+    <div className={styles.phone} data-pins=''>
+      <div className={styles.phoneText}>{body}</div>
+      <SideLink href={pinsHref} owner={owner}>
+        Pins
+      </SideLink>
+    </div>
+  );
+};
+
+const WithLink = ({
+  children,
+  owner,
+  pinsHref,
+  relationshipsHref,
+}: {
+  children: ReactNode;
+  owner: string;
+  pinsHref?: string;
+  relationshipsHref?: string;
+}) => (
   <div className={styles.withLink}>
     {children}
-    <TextLink href={href}>
-      Relationships
-      <span className={styles.hidden}>, {owner}</span>
-    </TextLink>
+    {relationshipsHref && (
+      <SideLink href={relationshipsHref} owner={owner}>
+        Relationships
+      </SideLink>
+    )}
+    {pinsHref && (
+      <SideLink href={pinsHref} owner={owner}>
+        Pins
+      </SideLink>
+    )}
   </div>
 );
 
@@ -65,6 +105,7 @@ export const PersonRow = ({
   href,
   maidenName,
   matchedVariant,
+  pinsHref,
   relationshipsHref,
   state,
   surname,
@@ -77,6 +118,8 @@ export const PersonRow = ({
   maidenName?: string;
   /** A spelling variant that matched the filter when the name did not. */
   matchedVariant?: string;
+  /** Adds a "Pins" link: after "Relationships" on a desktop, at the end of the row on a phone. */
+  pinsHref?: string;
   /** Adds a "Relationships" link beside the edit link. */
   relationshipsHref?: string;
   state?: ControlState;
@@ -94,8 +137,18 @@ export const PersonRow = ({
   );
   const noteLine = note && <Text variant='small'>{note}</Text>;
 
+  const owner = `${surname}, ${givenNames}`;
+
   if (form === 'phone') {
-    return <PhoneRow dates={dates} name={name} note={noteLine} />;
+    return (
+      <PhoneRow
+        dates={dates}
+        name={name}
+        note={noteLine}
+        owner={owner}
+        pinsHref={pinsHref}
+      />
+    );
   }
 
   const row = (
@@ -109,10 +162,13 @@ export const PersonRow = ({
     </KitLink>
   );
 
-  if (!relationshipsHref) return row;
+  if (!relationshipsHref && !pinsHref) return row;
 
   return (
-    <WithLink href={relationshipsHref} owner={`${surname}, ${givenNames}`}>
+    <WithLink
+      owner={owner}
+      pinsHref={pinsHref}
+      relationshipsHref={relationshipsHref}>
       {row}
     </WithLink>
   );

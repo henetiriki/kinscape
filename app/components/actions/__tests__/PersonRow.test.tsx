@@ -185,6 +185,42 @@ describe('with a Relationships link', () => {
   });
 });
 
+// EXP-05
+describe('with a Pins link', () => {
+  it('shows "Pins" after "Relationships", and names the Person', () => {
+    row({
+      pinsHref: '/?person=1',
+      relationshipsHref: '/people/1/relationships',
+    });
+
+    expect(screen.getAllByRole('link').map(link => link.textContent)).toEqual([
+      'Botha, Hendrik WillemBorn in 1832, died in 18991832 – 1899Edit',
+      'Relationships, Botha, Hendrik Willem',
+      'Pins, Botha, Hendrik Willem',
+    ]);
+    expect(
+      screen.getByRole('link', { name: /^Pins/ }).getAttribute('href')
+    ).toBe('/?person=1');
+  });
+
+  it('shows only "Pins" with no Relationships link', () => {
+    row({ pinsHref: '/?person=1' });
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+    expect(screen.queryByText(/Relationships/)).toBeNull();
+  });
+
+  it('shows one link at the end of a phone row, and the name stays text', () => {
+    row({ form: 'phone', pinsHref: '/?person=1' });
+
+    const link = screen.getByRole('link');
+
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(link.textContent).toBe('Pins, Botha, Hendrik Willem');
+    expect(link.getAttribute('href')).toBe('/?person=1');
+    expect(screen.queryByText('Botha, Hendrik Willem').closest('a')).toBeNull();
+  });
+});
+
 // PPL-01
 it('takes a state', () => {
   row({ state: 'hover' });

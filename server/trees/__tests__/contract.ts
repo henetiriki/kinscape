@@ -105,6 +105,15 @@ const pinOf = (id: string, fields: Record<string, unknown> = {}): PinInput =>
     id,
   });
 
+/** A Pin with no Place (PIN-10): no `placeId` key. */
+const unplacedPinOf = (
+  id: string,
+  fields: Record<string, unknown> = {}
+): PinInput =>
+  Object.fromEntries(
+    Object.entries(pinOf(id, fields)).filter(([key]) => key !== 'placeId')
+  ) as PinInput;
+
 export const NOT_FOUND = { error: 'not-found', ok: false };
 const NO_TREE: SeedAccount = {
   id: parseAccountId('00000000-0000-4000-8000-0000000000a1')!,
@@ -2654,6 +2663,140 @@ export const runTreeStoreContract = (
           expect(
             await store.updatePin({ ...a, pin: pinOf(PIN_2), version: 1 })
           ).toEqual(NOT_FOUND);
+        });
+      });
+
+      // PIN-10
+      describe('with no Place', () => {
+        it('saves, reads and lists a Pin with no Place id', async () => {
+          await withStore(async store => {
+            const { a } = await withRows(store);
+            const pin = unplacedPinOf(PIN_1);
+            const expected = { ...pin, version: 1 };
+            const day = toDay('1850-06-01');
+
+            expect(pin).not.toHaveProperty('placeId');
+            expect(await store.addPin({ ...a, pin })).toEqual({
+              ok: true,
+              value: expected,
+            });
+
+            const found = await store.findPin({ ...a, pinId: PIN_1 });
+
+            expect(found).toEqual(expected);
+            expect(found).not.toHaveProperty('placeId');
+            expect(await store.listPins(a)).toHaveLength(1);
+            expect(
+              await store.listPersonPins({ ...a, personId: ID_1 })
+            ).toHaveLength(1);
+            expect(await store.listPinsOn({ ...a, day })).toHaveLength(1);
+            expect(await store.addPin({ ...a, pin })).toEqual({
+              ok: true,
+              value: expected,
+            });
+          });
+        });
+
+        it('refuses a Pin with no Place for a Person of another Tree', async () => {
+          await withStore(async store => {
+            const { a } = await withRows(store);
+
+            expect(
+              await store.addPin({
+                ...a,
+                pin: unplacedPinOf(PIN_1, { personId: ID_4 }),
+              })
+            ).toEqual(NOT_FOUND);
+          });
+        });
+
+        it('removes the Place of a Pin and keeps the Place', async () => {
+          await withStore(async store => {
+            const { a } = await withRows(store);
+
+            await store.addPin({ ...a, pin: pinOf(PIN_1) });
+
+            const next = unplacedPinOf(PIN_1, { address: 'Moved' });
+
+            expect(
+              await store.updatePin({ ...a, pin: next, version: 1 })
+            ).toEqual({ ok: true, value: { ...next, version: 2 } });
+            expect(
+              await store.findPin({ ...a, pinId: PIN_1 })
+            ).not.toHaveProperty('placeId');
+            expect(
+              await store.findPlace({ ...a, placeId: PLACE_1 })
+            ).toBeDefined();
+          });
+        });
+
+        it('gives a Place to a Pin with none', async () => {
+          await withStore(async store => {
+            const { a } = await withRows(store);
+
+            await store.addPin({ ...a, pin: unplacedPinOf(PIN_1) });
+
+            const next = pinOf(PIN_1, { placeId: PLACE_2 });
+
+            expect(
+              await store.updatePin({ ...a, pin: next, version: 1 })
+            ).toEqual({ ok: true, value: { ...next, version: 2 } });
+          });
+        });
+
+        it('gives a new Place to a Pin with none', async () => {
+          await withStore(async store => {
+            const { a } = await withRows(store);
+
+            await store.addPin({ ...a, pin: unplacedPinOf(PIN_1) });
+
+            const saved = await store.updatePinAt({
+              ...a,
+              pin: unplacedPinOf(PIN_1),
+              place: placeOf(PLACE_3, {}),
+              version: 1,
+            });
+
+            expect(saved.ok && saved.value.placeId).toBe(PLACE_3);
+          });
+        });
+
+        it('ignores a name for a Pin with no Place', async () => {
+          await withStore(async store => {
+            const { a } = await withRows(store);
+            const pin = unplacedPinOf(PIN_1);
+
+            expect(
+              (await store.addPin({ ...a, name: 'Ignored', pin })).ok
+            ).toBe(true);
+            expect(
+              (
+                await store.updatePin({
+                  ...a,
+                  name: 'Ignored',
+                  pin,
+                  version: 1,
+                })
+              ).ok
+            ).toBe(true);
+            expect(await store.listPlaceNames(a)).toEqual([]);
+          });
+        });
+
+        it('refuses an update of a Pin with no Place from another Tree', async () => {
+          await withStore(async store => {
+            const { a, b } = await withRows(store);
+
+            await store.addPin({ ...a, pin: unplacedPinOf(PIN_1) });
+
+            expect(
+              await store.updatePin({
+                ...b,
+                pin: unplacedPinOf(PIN_1, { personId: ID_4 }),
+                version: 1,
+              })
+            ).toEqual(NOT_FOUND);
+          });
         });
       });
 

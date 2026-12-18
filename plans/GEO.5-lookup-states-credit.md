@@ -170,6 +170,15 @@ The Spec estimates about 1,160 changed lines. The cap of `scripts/pr-checks.mts`
 | Design system steps; `ds/kinscape/` sha256            | Steps 3 to 7; step 6 of Order of work             |
 | `npm test`, typecheck, lint, e2e, 100% coverage       | CI                                                |
 
+## Deviations
+
+- `LookupCredit` takes an optional `href`, because the design system script needs a props table for each control.
+- `e2e/smoke.spec.ts` counts 12 rows of the Sources dialog, not 11. It reads the new Photon row.
+- The edit form e2e test is in `e2e/pin-edit.spec.ts`, next to its Pin helpers.
+- `design/topics/components.md` loses the two quoted messages now, and `LookupCredit` joins its folder table. `components-text.test.ts` fails without this.
+- `NO_ENTRY` in `screens.test.ts` keeps `draft-lookup-credit` and `map-sources-lookup`, and `design-export.test.ts` keeps its counts. Both change with the deletion of the two boards (Order of work, step 4).
+- `sources-boards.test.ts` fails on the 4 boards that hold a source line until step 7 adds the Photon row.
+
 ## Out of scope
 
 - "No known place" in the form: GEO.8 (#1513).

@@ -18,6 +18,7 @@ One row of the people list, and one link to edit the Person.
 | `href` | `string` | yes |  |
 | `maidenName` | `string` | no |  |
 | `matchedVariant` | `string` | no | A spelling variant that matched the filter when the name did not. |
+| `pinsHref` | `string` | no | Adds a "Pins" link: after "Relationships" on a desktop, at the end of the row on a phone. |
 | `relationshipsHref` | `string` | no | Adds a "Relationships" link beside the edit link. |
 | `state` | `"active" \| "focus" \| "hover"` | no |  |
 | `surname` | `string` | yes |  |

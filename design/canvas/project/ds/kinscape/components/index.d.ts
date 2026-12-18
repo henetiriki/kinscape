@@ -1250,7 +1250,7 @@ export type ActionBarProps = Parameters<typeof ActionBar>[0];
  * "Relationships" link, so it is a `div` with two links. With `form='phone'` the row is a
  * read-only `div`: the name, then the line of dates and the note.
  */
-export declare const PersonRow: ({ born, bornReading, deceased, died, diedReading, form, givenNames, href, maidenName, matchedVariant, relationshipsHref, state, surname, ...rest }: {
+export declare const PersonRow: ({ born, bornReading, deceased, died, diedReading, form, givenNames, href, maidenName, matchedVariant, pinsHref, relationshipsHref, state, surname, ...rest }: {
     /** `phone`: a row that is no link. */
     form?: "phone";
     givenNames: string;
@@ -1258,6 +1258,8 @@ export declare const PersonRow: ({ born, bornReading, deceased, died, diedReadin
     maidenName?: string;
     /** A spelling variant that matched the filter when the name did not. */
     matchedVariant?: string;
+    /** Adds a "Pins" link: after "Relationships" on a desktop, at the end of the row on a phone. */
+    pinsHref?: string;
     /** Adds a "Relationships" link beside the edit link. */
     relationshipsHref?: string;
     state?: ControlState;

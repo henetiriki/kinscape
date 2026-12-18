@@ -76,6 +76,27 @@ const saveWith = async (page: Page, answer: 'abort' | 'hold') => {
   await page.getByRole('button', { name: 'Save' }).click();
 };
 
+/**
+ * Opens the add panel, types `address` and chooses Look up. It waits for the answer: the rows, the
+ * "no match" line or the warning. Then it scrolls the panel body to its end, as the boards draw it.
+ */
+const lookUp = async (page: Page, address = 'Graaff-Reinet') => {
+  await openPinForm(page);
+  await page.getByLabel('Address as recorded').fill(address);
+  await page.getByRole('button', { name: 'Look up' }).click();
+  await page
+    .getByRole('option')
+    .or(page.getByText('No places match this address'))
+    .or(page.getByText('Address lookup is not available now.'))
+    .first()
+    .waitFor();
+  await page.getByRole('form', { name: 'Add a pin' }).evaluate(form => {
+    for (const node of form.querySelectorAll('*')) {
+      node.scrollTop = node.scrollHeight;
+    }
+  });
+};
+
 /** The fields of the synthetic Pin of the edit boards. Its Person is Maria Magdalena du Toit. */
 const EDIT_FIELDS = {
   address: 'Farm Example, district Example',
@@ -169,6 +190,10 @@ export const DESKTOP_ONLY = new Set([
   'pin-form-errors',
   'pin-form-existing-place',
   'pin-form-lookup-busy',
+  'pin-form-lookup-no-match',
+  'pin-form-lookup-picked',
+  'pin-form-lookup-results',
+  'pin-form-lookup-unavailable',
   'pin-form-no-people',
   'pin-form-place-empty',
   'pin-form-place-fixed',
@@ -328,6 +353,33 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
       .getByRole('button', { name: 'Looking up…' })
       .and(page.locator(':disabled'))
       .waitFor();
+    await page.getByLabel('Address as recorded').blur();
+  },
+  // The fake gives an empty list for any address but its two.
+  'pin-form-lookup-no-match': async page => {
+    await lookUp(page, 'Nowhere Road, Example');
+  },
+  // The board shows the pick of the first row: its point and precision, and "Use this name".
+  'pin-form-lookup-picked': async page => {
+    await lookUp(page);
+    await page
+      .getByRole('listbox', { name: 'Address matches' })
+      .getByRole('option')
+      .first()
+      .click();
+    await page.getByRole('button', { name: 'Use this name' }).waitFor();
+    await page.getByLabel('Address as recorded').blur();
+  },
+  // The board shows the first 3 rows of the fake answer, and the panel body scrolled to its end. The list stays open while the field has focus.
+  'pin-form-lookup-results': lookUp,
+  // The route aborts the action request, so the call throws and the form shows the warning.
+  'pin-form-lookup-unavailable': async page => {
+    await page.route('**/*', route =>
+      route.request().headers()['next-action']
+        ? route.abort()
+        : route.continue()
+    );
+    await lookUp(page);
     await page.getByLabel('Address as recorded').blur();
   },
   // The Researcher Tree has no Person.

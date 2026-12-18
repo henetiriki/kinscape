@@ -117,6 +117,42 @@
       "mode": "blocking"
     },
     {
+      "name": "pin-form-lookup-results",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form",
+      "state": "pin-form-lookup-results",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-form-lookup-picked",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form",
+      "state": "pin-form-lookup-picked",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-form-lookup-no-match",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form",
+      "state": "pin-form-lookup-no-match",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-form-lookup-unavailable",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form",
+      "state": "pin-form-lookup-unavailable",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
       "name": "pin-form-place-picked",
       "account": "r.family@example.com",
       "route": "/screens/pin-form",

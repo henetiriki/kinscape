@@ -103,6 +103,9 @@ const clickPopup = (
   position: [point.longitude, point.latitude],
 });
 
+/** The form sends the address text. The action takes it as `{ address }`. */
+const lookUp = (address: string) => lookUpAddressAction({ address });
+
 /** The edit panel. It asks for the fields of the Pin when it mounts, so a closed panel sends no request. */
 const EditPanel = ({
   id,
@@ -126,8 +129,10 @@ const EditPanel = ({
       edit={{ id, placeId, query }}
       map={map}
       onCancel={onCancel}
+      onLookUp={lookUp}
       onSave={onSave}
       onSaved={onSaved}
+      showPoint={map.showPoint}
     />
   );
 };
@@ -190,9 +195,6 @@ const useFlowActions = (setFlow: Dispatch<SetStateAction<Flow>>) => {
     ),
   };
 };
-
-/** The form sends the address text. The action takes it as `{ address }`. */
-const lookUp = (address: string) => lookUpAddressAction({ address });
 
 /** The panel of an open flow: the add form or the edit form. */
 const panelOf = (

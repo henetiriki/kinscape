@@ -133,7 +133,10 @@ test.describe('the Person panel on the researcher Tree', () => {
   }) => {
     await start(page, `/?person=${MARIA.id}`);
     await expect(panelOf(page)).toBeVisible();
-    await panelOf(page).getByRole('button', { name: /birth/i }).click();
+    // The name of the row starts with "Birth". The name of its "Edit" button starts with "Edit".
+    await panelOf(page)
+      .getByRole('button', { name: /^birth/i })
+      .click();
     await expect.poll(() => zoomOf(page)).toBeCloseTo(10, 1);
     await expect(
       page.getByText('Farm Example, district Example')

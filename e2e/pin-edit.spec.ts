@@ -369,6 +369,118 @@ test('looks up an address in the edit form, picks the suggestion and saves', asy
     .toHaveLength(1);
 });
 
+// EXP-05, PIN-02: "Edit" on a row of the Person panel opens the form. Cancel, Esc and Save show
+// the panel again with the focus on "Edit" of the row, or on Close when the row left the panel.
+test('edits a Pin from a row of the Person panel and gets the focus back', async ({
+  page,
+}) => {
+  test.slow();
+
+  const family = surname();
+  const other = surname();
+
+  await createPerson(page, family);
+  await createPerson(page, other);
+
+  // Each repeat has its own year (1890 to 1899), apart from the years of the other tests.
+  const year = String(1890 + test.info().repeatEachIndex);
+
+  await page.goto('/');
+  await goTo(page, year);
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+
+  const at = await emptyPoint(page, { x: 0, y: 0 }, 700 - 60 * slot());
+
+  await addPin(page, family, at, year);
+
+  const panel = page.getByRole('complementary', { name: 'Person panel' });
+  const rowEdit = panel.getByRole('button', { name: /^Edit/ });
+
+  // The name of the popup opens the panel. "Edit" on the row then closes the popup.
+  const popup = await openPopup(page, at);
+
+  await popup.getByRole('button', { name: `Ana ${family}` }).click();
+  await expect(rowEdit).toHaveCount(1);
+  await rowEdit.click();
+  await expect(popup).toHaveCount(0);
+  await expect(page.getByLabel('Date', { exact: true })).toHaveValue(year);
+
+  // Cancel, then Esc: the panel shows again with the focus on "Edit" of the row.
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(rowEdit).toBeFocused();
+  await expect(rowEdit).toBeInViewport();
+  await rowEdit.click();
+  await page.getByRole('combobox', { name: 'Person' }).waitFor();
+  await page.keyboard.press('Escape');
+  await expect(rowEdit).toBeFocused();
+
+  // A reload with the form open shows the panel of the same Person.
+  await rowEdit.click();
+  await page.getByRole('combobox', { name: 'Person' }).waitFor();
+  await page.reload();
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText(family);
+
+  // Save with another Person: the row leaves the panel, and the focus goes to Close.
+  await expect(rowEdit).toHaveCount(1);
+  await rowEdit.click();
+  await page.getByRole('combobox', { name: 'Person' }).fill(other);
+  await page.getByRole('option').filter({ hasText: other }).click();
+  await saveEdit(page);
+  await expect(rowEdit).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: 'Close' })).toBeFocused();
+});
+
+// EXP-05, PIN-02: Save from the panel shows the save toast. The panel shows again with the changed
+// Pin in its new place in the date order, and the focus on "Edit" of that row.
+test('saves a Pin from the Person panel into its new place in the date order', async ({
+  page,
+}) => {
+  test.slow();
+
+  const family = surname();
+
+  await createPerson(page, family);
+
+  // Each repeat has its own year (1870 to 1879), apart from the years of the other tests. Both
+  // Pins start on the first day of the year, so the last day orders them.
+  const year = 1870 + test.info().repeatEachIndex;
+  const span = (end: number) => `FROM ${year} TO ${year + end}`;
+
+  await page.goto('/');
+  await goTo(page, String(year));
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+
+  const first = await emptyPoint(page, { x: 0, y: 0 }, 800 - 60 * slot());
+
+  await addPin(page, family, first, span(1));
+
+  // A point nearer the corner than the first, so the popup of the second fits in the window.
+  const second = await emptyPoint(page, { x: 0, y: 0 }, 500 - 60 * slot());
+
+  await addPin(page, family, second, span(2));
+
+  const panel = page.getByRole('complementary', { name: 'Person panel' });
+  const rows = panel.locator('[data-density="dense"] > *');
+  const dates = rows.getByText(/^FROM \d{4} TO \d{4}$/);
+
+  const popup = await openPopup(page, first);
+
+  await popup.getByRole('button', { name: `Ana ${family}` }).click();
+  await expect(dates).toHaveText([span(1), span(2)]);
+
+  // A later last day moves the first Pin below the second.
+  await rows.nth(0).getByRole('button', { name: /^Edit/ }).click();
+  await expect(page.getByLabel('Date', { exact: true })).toHaveValue(span(1));
+  await page.getByLabel('Date', { exact: true }).fill(span(3));
+  await saveEdit(page);
+  await expect(page.getByText(/^Pin saved\./)).toBeVisible();
+  await expect(dates).toHaveText([span(2), span(3)]);
+  await expect(
+    rows.nth(1).getByRole('button', { name: /^Edit/ })
+  ).toBeFocused();
+});
+
 test('sends no request for the fields of a Pin or the Persons before "Edit"', async ({
   page,
 }) => {

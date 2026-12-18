@@ -85,7 +85,9 @@ const lookUp = async (page: Page, address = 'Graaff-Reinet') => {
   await page.getByLabel('Address as recorded').fill(address);
   await page.getByRole('button', { name: 'Look up' }).click();
   await page
+    .getByRole('listbox', { name: 'Address matches' })
     .getByRole('option')
+    .first()
     .or(page.getByText('No places match this address'))
     .or(page.getByText('Address lookup is not available now.'))
     .first()

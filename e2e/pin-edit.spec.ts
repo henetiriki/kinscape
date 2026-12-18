@@ -394,7 +394,7 @@ test('edits a Pin from a row of the Person panel and gets the focus back', async
   await addPin(page, family, at, year);
 
   const panel = page.getByRole('complementary', { name: 'Person panel' });
-  const rowEdit = panel.getByRole('button', { name: /^Edit, / });
+  const rowEdit = panel.getByRole('button', { name: /^Edit/ });
 
   // The name of the popup opens the panel. "Edit" on the row then closes the popup.
   const popup = await openPopup(page, at);

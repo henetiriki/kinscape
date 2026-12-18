@@ -4,11 +4,11 @@ import { ok } from '#ks/lib/domain/result/result.mts';
 
 const EASTERN_CAPE = 'Eastern Cape';
 
-/** The rows of the GEO.2 lookup boards. The points are synthetic and lie inside `MAX_BOUNDS`. */
+/** The three rows of the lookup boards, so the address field stays in view. The points are synthetic and lie inside `MAX_BOUNDS`. */
 const GRAAFF_REINET: Suggestion[] = [
   {
-    latitude: -32.25,
-    longitude: 24.53,
+    latitude: -32.2523,
+    longitude: 24.54,
     name: 'Graaff-Reinet',
     precision: 'town',
     province: EASTERN_CAPE,
@@ -29,21 +29,6 @@ const GRAAFF_REINET: Suggestion[] = [
     precision: 'street',
     province: EASTERN_CAPE,
     town: 'Aberdeen',
-  },
-  {
-    latitude: -32.26,
-    longitude: 24.52,
-    name: 'Graaff-Reinet Station',
-    precision: 'building',
-    province: EASTERN_CAPE,
-    town: 'Graaff-Reinet',
-  },
-  {
-    latitude: -32.4,
-    longitude: 24.6,
-    name: 'Graaff-Reinet district',
-    precision: 'district',
-    province: EASTERN_CAPE,
   },
 ];
 

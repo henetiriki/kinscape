@@ -83,16 +83,25 @@ export const pinMoveOf = ({
  * The map move of "Edit" on a row: the move of a row click, with no `onEnd`, so no popup opens
  * (EXP-05). A Pin that the map cannot show gets none.
  */
-export const editMoveOf = (args: {
+export const editMoveOf = ({
+  keeps,
+  lastDay,
+  pin,
+  years,
+}: {
   keeps: (pin: MapPin) => boolean;
   lastDay: Day;
-  name: string;
   pin: ListedPin;
   years: number;
 }) => {
-  const { move } = pinMoveOf({ ...args, onOpen: () => undefined });
+  const first = firstPinOf([pin], keeps, years, lastDay);
 
-  return move && { day: move.day, position: move.position };
+  return first.kind === 'kept' || first.kind === 'hidden'
+    ? {
+        day: first.day,
+        position: [first.pin.longitude, first.pin.latitude] as [number, number],
+      }
+    : undefined;
 };
 
 /** The row whose "Edit" opened the form. */
@@ -187,7 +196,6 @@ const rowActionsOf = (
       const move = editMoveOf({
         keeps,
         lastDay: map.lastDay,
-        name: name(),
         pin,
         years,
       });

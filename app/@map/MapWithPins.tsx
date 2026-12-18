@@ -444,6 +444,29 @@ const useLoads = (pins: ReturnType<typeof usePins>, phone: boolean) => {
   };
 };
 
+/**
+ * The Person panel with the add-pin flow. A form that the popup opens, not a row, wraps its handler
+ * with `forget`, so the focus does not go back to a row.
+ */
+const usePersonForms = (
+  add: ReturnType<typeof useAddPin>,
+  args: Omit<Parameters<typeof usePersonPanel>[0], 'edit' | 'formOpen'>
+) => {
+  const person = usePersonPanel({
+    ...args,
+    edit: add.edit,
+    formOpen: add.panel !== undefined,
+  });
+
+  return {
+    forms: {
+      addHere: person.forget(add.addHere),
+      edit: person.forget(add.edit),
+    },
+    person,
+  };
+};
+
 /** The shell props that the route fills itself. */
 type MapWithPinsProps = Omit<
   ComponentProps<typeof MapShell>,
@@ -482,7 +505,13 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     links: loads.links,
     people: loads.people,
   });
-  const person = usePersonPanel({ close, keeps, messages, openPin, years });
+  const { forms, person } = usePersonForms(add, {
+    close,
+    keeps,
+    messages,
+    openPin,
+    years,
+  });
   const personSearch = usePersonSearch({
     filters: filters.onChange,
     keeps,
@@ -497,7 +526,6 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     ready: loads.ready,
     years,
   });
-  const shellFilters = closingFilters(filters, messages.close);
   const popup = { onNames: names.onNames, onPerson: person.show };
 
   return (
@@ -507,14 +535,14 @@ export const MapWithPins = (props: MapWithPinsProps) => {
         action={add.action}
         click={add.click}
         eventWindow={{ onChange: setYears, value: years }}
-        filters={shellFilters}
+        filters={closingFilters(filters, messages.close)}
         layers={layers}
         onClosePin={close}
         onEmptyClick={add.onEmptyClick}
         onOpenPin={openPin}
         panel={add.panel ?? person.panel}
         pin={
-          open && pinProp(open, years, close, add, loads.places.loaded, popup)
+          open && pinProp(open, years, close, forms, loads.places.loaded, popup)
         }
         search={personSearch.search}
         toast={saved ?? personSearch.toast ?? loads.toast}

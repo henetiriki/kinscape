@@ -521,7 +521,7 @@ export const CARDS: Card[] = [
     design: ['Person row'],
     group: 'Actions',
     handlers: [],
-    height: 340,
+    height: 420,
     name: 'PersonRow',
     pad: 0,
     states: [

@@ -6,6 +6,19 @@
   padding: var(--space-inset-2xs) 0;
 }
 
+/* A surface that holds the listbox and a footer. The listbox has the padding of the rows. */
+.framed {
+  composes: floating from '@ks/app/components/foundation/Surface.module.css';
+  display: flex;
+  flex-direction: column;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-inset-2xs) 0;
+}
+
 /* The group heading is an h3 in the overline style, with the row padding at the sides. */
 .group > h3 {
   color: var(--ink-3);

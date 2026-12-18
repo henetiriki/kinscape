@@ -78,7 +78,7 @@ const saveWith = async (page: Page, answer: 'abort' | 'hold') => {
 
 /**
  * Opens the add panel, types `address` and chooses Look up. It waits for the answer: the rows, the
- * "no match" line or the warning. Then it scrolls the panel body to its end, as the boards draw it.
+ * "no match" line or the warning.
  */
 const lookUp = async (page: Page, address = 'Graaff-Reinet') => {
   await openPinForm(page);
@@ -92,6 +92,10 @@ const lookUp = async (page: Page, address = 'Graaff-Reinet') => {
     .or(page.getByText('Address lookup is not available now.'))
     .first()
     .waitFor();
+};
+
+/** Scrolls the panel body to its end, as the results board draws it. The other lookup boards show its top. */
+const scrollPanelToEnd = async (page: Page) => {
   await page.getByRole('form', { name: 'Add a pin' }).evaluate(form => {
     for (const node of form.querySelectorAll('*')) {
       node.scrollTop = node.scrollHeight;
@@ -373,7 +377,10 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
     await page.getByLabel('Address as recorded').blur();
   },
   // The board shows the first 3 rows of the fake answer, and the panel body scrolled to its end. The list stays open while the field has focus.
-  'pin-form-lookup-results': lookUp,
+  'pin-form-lookup-results': async page => {
+    await lookUp(page);
+    await scrollPanelToEnd(page);
+  },
   // The route aborts the action request, so the call throws and the form shows the warning.
   'pin-form-lookup-unavailable': async page => {
     await page.route('**/*', route =>

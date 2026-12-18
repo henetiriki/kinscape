@@ -3,7 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PersonId } from '@ks/lib/domain/ids/types.ts';
 import type { ListedPin, PersonPins } from '@ks/lib/domain/pins/types.ts';
 
-import { personViewOf, pinMoveOf } from '@ks/app/@map/personPanel';
+import {
+  editMoveOf,
+  focusOf,
+  personViewOf,
+  pinMoveOf,
+} from '@ks/app/@map/personPanel';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 // EXP-05. Data is synthetic.
@@ -120,5 +125,74 @@ describe('pinMoveOf', () => {
     });
 
     expect(move).toBeUndefined();
+  });
+});
+
+describe('editMoveOf', () => {
+  const PIN = {
+    chain: [],
+    date1: '1850',
+    eventType: 'residence',
+    id: '01900000-0000-7000-b000-000000000001',
+    latitude: -33.9,
+    longitude: 18.4,
+    personId: ID,
+    placeId: '01900000-0000-7000-a000-000000000001',
+    qualifier: 'EXACT',
+    span: { validFrom: toDay('1850-01-01'), validTo: null },
+  } as unknown as ListedPin;
+  const base = {
+    lastDay: toDay('2026-10-21'),
+    name: 'Jan Botha',
+    pin: PIN,
+    years: 5,
+  };
+
+  it('moves to a kept Pin with no end step, so no popup opens', () => {
+    const move = editMoveOf({ ...base, keeps: () => true });
+
+    expect(move?.position).toEqual([18.4, -33.9]);
+    expect(move?.day).toBe(
+      pinMoveOf({ ...base, keeps: () => true, onOpen: vi.fn() }).move?.day
+    );
+    expect(move).not.toHaveProperty('onEnd');
+  });
+
+  it('moves to a hidden Pin the same way', () => {
+    expect(editMoveOf({ ...base, keeps: () => false })?.position).toEqual([
+      18.4, -33.9,
+    ]);
+  });
+
+  it('moves nothing for a Pin that the map cannot show', () => {
+    expect(
+      editMoveOf({
+        ...base,
+        keeps: () => true,
+        pin: { ...PIN, latitude: 10, longitude: 10 },
+      })
+    ).toBeUndefined();
+  });
+});
+
+describe('focusOf', () => {
+  const pins = [
+    { id: 'a' },
+    { id: 'b' },
+    { id: 'c' },
+  ] as unknown as ListedPin[];
+
+  it('gives the position of the row of the same Person', () => {
+    expect(focusOf({ personId: ID, pinId: 'b' }, ID, pins)).toBe(1);
+  });
+
+  it('gives Close when the Pin left the list', () => {
+    expect(focusOf({ personId: ID, pinId: 'x' }, ID, pins)).toBe('close');
+  });
+
+  it('gives Close when the panel is of another Person', () => {
+    expect(focusOf({ personId: ID, pinId: 'a' }, '02' as PersonId, pins)).toBe(
+      'close'
+    );
   });
 });

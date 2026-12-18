@@ -378,6 +378,31 @@ it('puts a new Pin at the end of the cached Pins and loads the Pins again', asyn
   expect(callsTo('/data/pins')).toBe(2);
 });
 
+// PIN-10 (GEO.6 D7)
+it('writes nothing for no Pin, and loads the Pins again so a removed Place leaves the map', async () => {
+  fetchStub.mockResolvedValue(Response.json([PIN, SECOND]));
+
+  render(
+    <QueryProvider>
+      <Listed />
+      <Writer pin={undefined as never} />
+    </QueryProvider>
+  );
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('baptism@d1,baptism@d2');
+  });
+  fetchStub.mockResolvedValue(Response.json([PIN]));
+  fireEvent.click(screen.getByText('spy'));
+  write();
+
+  await waitFor(() => {
+    expect(callsTo('/data/pins')).toBe(2);
+    expect(document.body.textContent).not.toContain('d2');
+  });
+  expect(document.body.textContent).toContain('listed: baptism@d1');
+  expect(clientSpy.setQueryData).not.toHaveBeenCalled();
+});
+
 it('replaces the Pin with the same id and keeps one', async () => {
   fetchStub.mockResolvedValue(Response.json([PIN, SECOND]));
 

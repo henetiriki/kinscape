@@ -34,7 +34,7 @@ export const usePins = () =>
 /**
  * A function that puts a saved Pin in the cached Pins, then loads the Pins again in the
  * background (PIN-01, PIN-02). With no cached Pins it writes nothing, so the cache never holds a
- * partial list. If the first load is still in flight, it cancels that load first: TanStack Query
+ * partial list. With no Pin it writes nothing and only loads again. If the first load is still in flight, it cancels that load first: TanStack Query
  * lets a reload join a load of a query that has no data, and that load may predate the save. The
  * new load starts after the save, so it holds the Pin. The reload marks each held `['pins', id]`
  * query as stale. The reload excludes the query of the edit fields: its panel is still mounted,
@@ -44,11 +44,14 @@ export const useWritePin = () => {
   const client = useQueryClient();
 
   return useCallback(
-    (pin: MapPin) => {
-      client.setQueryData<MapPin[]>(
-        ['pins'],
-        pins => pins && withMapPin(pins, pin)
-      );
+    (pin?: MapPin) => {
+      // A Pin with no Place has no `MapPin`: only the reload then drops its old entry (PIN-10).
+      if (pin !== undefined) {
+        client.setQueryData<MapPin[]>(
+          ['pins'],
+          pins => pins && withMapPin(pins, pin)
+        );
+      }
 
       const reload = () =>
         client.invalidateQueries({

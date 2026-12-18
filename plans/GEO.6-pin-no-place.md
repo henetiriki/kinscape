@@ -118,3 +118,10 @@ Behaviour 5 says that `useSave` writes no `MapPin` when the answer has none. It 
 - The details route of a Pin with an inferred Place: GEO.9 (#1514).
 
 ## Deviations
+
+- `app/@map/useAddPin.tsx` needs no change: `useSave` already passes `result.value.pin`, and `useWritePin` now takes an optional `MapPin` (D7). Only its test changed.
+- `app/data/pins/route.ts` needs no change: `mapPins` leaves out a Pin with no Place.
+- `ids` in both stores come from one `pinIds` helper in `database-store.mts`.
+- A store ignores `name` for a Pin with no `placeId`, as a name needs a Place. The action gives `invalid` first.
+- `PinForm.tsx` reads the point through `pointed`, the edit fields that have a point (D8).
+- Steps 6 to 9 of Order of work stay for the tech lead's local session: `design/canvas/` is a hand-back path (D6).

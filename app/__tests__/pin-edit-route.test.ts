@@ -16,6 +16,9 @@ import {
   setupRoute,
 } from '@ks/app/__tests__/pin-trees';
 import { GET } from '@ks/app/data/pins/[id]/edit/route';
+import { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
+
+const NO_PLACE_PIN = '01900000-0000-7000-b000-0000000000d3';
 
 // PIN-02, NFR-03, NFR-10. Data is synthetic.
 const ask = (id: string) =>
@@ -70,6 +73,35 @@ describe('GET /data/pins/{id}/edit', () => {
     });
     expect(JSON.stringify(body)).not.toContain(PIN);
     expect(JSON.stringify(body)).not.toContain('a000-0000000000c1');
+  });
+
+  // PIN-10
+  it('sends the fields of a Pin with no Place, with no point or precision', async () => {
+    const made = await setup();
+    const tree = await made.open('a');
+
+    await tree.pins.create(
+      pinInputSchema.parse({
+        date: '1851',
+        eventType: 'residence',
+        id: NO_PLACE_PIN,
+        personId: PERSON,
+      })
+    );
+    made.signInAs('a');
+
+    const response = await ask(NO_PLACE_PIN);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      address: '',
+      date: '1851',
+      eventType: 'residence',
+      notes: '',
+      personId: PERSON,
+      sources: '',
+      version: 1,
+    });
   });
 
   // NFR-10

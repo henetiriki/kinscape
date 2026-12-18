@@ -25,7 +25,10 @@ const readPersonPins = treeAction(z.string(), async (tree, text) => {
   const pins = await tree.pins.listOf(id);
   const places = (
     await Promise.all(
-      [...new Set(pins.map(({ placeId }) => placeId))].map(async placeId => {
+      // A Pin with no Place has none to join (PIN-10).
+      [
+        ...new Set(pins.flatMap(({ placeId }) => (placeId ? [placeId] : []))),
+      ].map(async placeId => {
         const [place, names] = await Promise.all([
           tree.places.get(placeId),
           tree.places.getNames(placeId),

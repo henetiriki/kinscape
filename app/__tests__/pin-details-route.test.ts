@@ -11,11 +11,13 @@ vi.mock('@ks/server/adapters.mts', () => ({
 import {
   NO_PIN,
   OTHER_PIN,
+  PERSON,
   PIN,
   PLACE,
   setupRoute,
 } from '@ks/app/__tests__/pin-trees';
 import { GET } from '@ks/app/data/pins/[id]/route';
+import { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
 
 // PIN-02, NFR-03, NFR-10. Data is synthetic.
 const ask = (id: string) =>
@@ -72,6 +74,28 @@ describe('GET /data/pins/{id}', () => {
     expect(JSON.stringify(body)).not.toMatch(
       /private note|parish register|1850|01900000/
     );
+  });
+
+  // PIN-10
+  it('answers 404 with no body for a Pin with no Place', async () => {
+    const made = await setup();
+
+    await (
+      await made.open('a')
+    ).pins.create(
+      pinInputSchema.parse({
+        date: '1851',
+        eventType: 'residence',
+        id: '01900000-0000-7000-b000-0000000000d3',
+        personId: PERSON,
+      })
+    );
+    made.signInAs('a');
+
+    const response = await ask('01900000-0000-7000-b000-0000000000d3');
+
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe('');
   });
 
   // NFR-10

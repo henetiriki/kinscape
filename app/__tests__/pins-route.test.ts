@@ -122,6 +122,30 @@ describe('GET /data/pins', () => {
     });
   });
 
+  // PIN-10
+  it('leaves out a Pin with no Place', async () => {
+    const { sessions, signInAs, store, tokens } = await setup();
+    const opened = await openTree({ sessions, store }, tokens.a);
+
+    if (!opened.ok) {
+      throw new Error('open failed');
+    }
+
+    await opened.value.pins.create(
+      pinInputSchema.parse({
+        date: '1851',
+        eventType: 'residence',
+        id: '01900000-0000-7000-b000-0000000000d3',
+        personId: PERSON,
+      })
+    );
+    signInAs('a');
+
+    const body = (await (await GET()).json()) as { id: string }[];
+
+    expect(body.map(({ id }) => id)).toEqual([PIN]);
+  });
+
   // NFR-10
   it('sends each Account only the Pins of its own Tree', async () => {
     const { signInAs } = await setup();

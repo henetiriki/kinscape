@@ -132,8 +132,6 @@ const NO_ENTRY = [
   'ocean-list',
   'ocean-list-long',
   'ocean-list-phone',
-  'people-list-pins',
-  'people-list-pins-phone',
   'person-panel',
   'person-panel-early',
   'person-panel-failed',

@@ -8,7 +8,9 @@ import type { ResultGroup } from '@ks/app/components/overlays/types';
 import type { LookUp } from '@ks/features/people/components/types.ts';
 import type { Suggestion } from '@ks/lib/domain/places/types.ts';
 
+import { Alert } from '@ks/app/components/feedback/Alert';
 import { LookupField } from '@ks/app/components/forms/LookupField';
+import { LookupCredit } from '@ks/app/components/overlays/LookupCredit';
 import {
   optionId,
   SearchResults,
@@ -18,6 +20,8 @@ import { useListKeys } from '@ks/app/components/overlays/useListKeys';
 import { PRECISION_OPTIONS } from '@ks/features/people/components/pin-messages.ts';
 
 type AddressLookupProps = {
+  /** The saved address that the field starts with. */
+  defaultValue?: string;
   /** The Look up button is disabled while the Place is fixed (D5). */
   disabled?: boolean;
   error?: string;
@@ -46,9 +50,20 @@ const groupOf = (found: Suggestion[]): ResultGroup => ({
   })),
 });
 
+/** What the last call answered with, when there are no rows: no match, or no answer (D6). */
+type Notice = 'none' | 'unavailable';
+
+const NO_MATCH = 'No places match this address';
+const UNAVAILABLE =
+  'Address lookup is not available now. Click the map or type coordinates.';
+
 // The call and its answer. A call counter drops an answer that an edit of the address outdates (D9).
-// It also drops an answer that arrives after the form unmounts: the refs are then empty.
-const useCall = (onLookUp: LookUp, onAnswer: (found: Suggestion[]) => void) => {
+// It also drops an answer that arrives after the form unmounts: the refs are then empty. A failed or
+// thrown call is `'unavailable'`.
+const useCall = (
+  onLookUp: LookUp,
+  onAnswer: (found: 'unavailable' | Suggestion[]) => void
+) => {
   const calls = useRef(0);
   const [busy, setBusy] = useState(false);
 
@@ -77,7 +92,7 @@ const useCall = (onLookUp: LookUp, onAnswer: (found: Suggestion[]) => void) => {
       if (own !== calls.current) return;
 
       setBusy(false);
-      onAnswer(answer?.ok ? answer.value : []);
+      onAnswer(answer?.ok ? answer.value : 'unavailable');
     },
   };
 };
@@ -88,18 +103,20 @@ const useAddressList = (
   wrap: RefObject<HTMLDivElement | null>
 ) => {
   const [found, setFound] = useState<Suggestion[]>([]);
+  const [notice, setNotice] = useState<Notice>();
   const keys = useListKeys(found.length, index => onPick(found[index]!));
   const { onShow, setOpen } = keys;
   const call = useCall(onLookUp, answer => {
-    setFound(answer);
-
-    // An empty answer and a failed call show no list (GEO.5 adds their messages).
-    if (answer.length === 0) {
+    if (answer === 'unavailable') {
+      setFound([]);
+      setNotice('unavailable');
       setOpen(false);
 
       return;
     }
 
+    setFound(answer);
+    setNotice(answer.length === 0 ? 'none' : undefined);
     onShow();
 
     // The focus moves to the field only from the button, the field or nowhere. A user who has gone on
@@ -116,7 +133,17 @@ const useAddressList = (
 
   useDismiss(keys.open, () => setOpen(false), { outside: wrap });
 
-  return { call, clear: () => setFound([]), found, keys, setOpen };
+  return {
+    call,
+    clear: () => {
+      setFound([]);
+      setNotice(undefined);
+    },
+    found,
+    keys,
+    notice,
+    setOpen,
+  };
 };
 
 // The text of the field, and what Look up and the keys do with it. An edit closes the list and drops
@@ -124,9 +151,10 @@ const useAddressList = (
 // the list closed, Enter looks up the address and does not save the form (D7).
 const useAddressInput = (
   { call, clear, found, keys, setOpen }: ReturnType<typeof useAddressList>,
-  disabled?: boolean
+  disabled?: boolean,
+  defaultValue = ''
 ) => {
-  const [text, setText] = useState('');
+  const [text, setText] = useState(defaultValue);
   const empty = text.trim() === '';
   const lookUp = () => {
     if (!disabled && !empty && !call.busy) void call.run(text.trim());
@@ -160,21 +188,29 @@ const useAddressInput = (
  * matches" (PIN-01). A press, or Enter with the list closed, sends the address. Down and Up move the
  * active row, Enter or a press picks it, and Esc or a press outside closes the list. An edit of the
  * address closes the list and drops a pending answer. The text stays a form field named `address`.
+ * An empty answer shows "No places match this address" in the list, and "unavailable" or a thrown
+ * call shows a warning (GEO.5). A list with rows ends with the credit line, which the arrow keys skip.
+ * A press or Tab on its link keeps the list open.
  */
 export const AddressLookup = ({
+  defaultValue,
   disabled,
   error,
   onLookUp,
   onPick,
 }: AddressLookupProps) => {
   const wrap = useRef<HTMLDivElement>(null);
+  const credit = useRef<HTMLDivElement>(null);
   const listId = useId();
   const list = useAddressList(onLookUp, onPick, wrap);
-  const { call, found, keys, setOpen } = list;
-  const input = useAddressInput(list, disabled);
+  const { call, found, keys, notice, setOpen } = list;
+  const input = useAddressInput(list, disabled, defaultValue);
   const group = groupOf(found);
   const active = keys.open ? group.rows[keys.active] : undefined;
   const activeId = active ? optionId(listId, active.id) : undefined;
+  const inCredit = (target: EventTarget | null) =>
+    target instanceof Node && credit.current!.contains(target);
+  const listed = keys.open && (found.length > 0 || notice === 'none');
 
   return (
     <div ref={wrap}>
@@ -190,16 +226,38 @@ export const AddressLookup = ({
         label='Address as recorded'
         lookUpDisabled={disabled || input.empty}
         name='address'
-        onBlur={() => setOpen(false)}
+        onBlur={event => {
+          if (!(found.length > 0 && inCredit(event.relatedTarget))) {
+            setOpen(false);
+          }
+        }}
         onChange={input.onChange}
         onKeyDown={input.onKeyDown}
         onLookUp={input.lookUp}
         role='combobox'
         value={input.text}>
-        {keys.open && (
+        {listed && (
           <SearchResults
             activeId={activeId}
-            empty='No addresses match'
+            empty={NO_MATCH}
+            footer={
+              found.length > 0 ? (
+                <div
+                  onBlur={event => {
+                    // The focus can go back to the field. Anywhere else closes the list.
+                    if (
+                      !inCredit(event.relatedTarget) &&
+                      event.relatedTarget !==
+                        wrap.current!.querySelector('input')
+                    ) {
+                      setOpen(false);
+                    }
+                  }}
+                  ref={credit}>
+                  <LookupCredit />
+                </div>
+              ) : undefined
+            }
             groups={[group]}
             id={listId}
             label='Address matches'
@@ -208,6 +266,9 @@ export const AddressLookup = ({
               setOpen(false);
             }}
           />
+        )}
+        {notice === 'unavailable' && (
+          <Alert tone='warning'>{UNAVAILABLE}</Alert>
         )}
       </LookupField>
     </div>

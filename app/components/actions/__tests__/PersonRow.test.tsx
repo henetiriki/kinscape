@@ -217,7 +217,7 @@ describe('with a Pins link', () => {
     expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(link.textContent).toBe('Pins, Botha, Hendrik Willem');
     expect(link.getAttribute('href')).toBe('/?person=1');
-    expect(screen.queryByText('Botha, Hendrik Willem').closest('a')).toBeNull();
+    expect(screen.getByText('Botha, Hendrik Willem').tagName).toBe('SPAN');
   });
 });
 

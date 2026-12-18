@@ -72,20 +72,41 @@ const WithLink = ({
   owner: string;
   pinsHref?: string;
   relationshipsHref?: string;
-}) => (
-  <div className={styles.withLink}>
-    {children}
-    {relationshipsHref && (
-      <SideLink href={relationshipsHref} owner={owner}>
-        Relationships
-      </SideLink>
-    )}
-    {pinsHref && (
-      <SideLink href={pinsHref} owner={owner}>
-        Pins
-      </SideLink>
-    )}
-  </div>
+}) =>
+  relationshipsHref || pinsHref ? (
+    <div className={styles.withLink}>
+      {children}
+      {relationshipsHref && (
+        <SideLink href={relationshipsHref} owner={owner}>
+          Relationships
+        </SideLink>
+      )}
+      {pinsHref && (
+        <SideLink href={pinsHref} owner={owner}>
+          Pins
+        </SideLink>
+      )}
+    </div>
+  ) : (
+    children
+  );
+
+const EditLink = ({
+  children,
+  dates,
+  state,
+  ...rest
+}: {
+  children: ReactNode;
+  dates: ReactNode;
+  href: string;
+  state?: ControlState;
+} & Omit<ComponentProps<'a'>, 'children' | 'className' | 'href'>) => (
+  <KitLink className={styles.row} data-state={state} {...rest}>
+    <span className={styles.name}>{children}</span>
+    {dates}
+    <ArrowLink>Edit</ArrowLink>
+  </KitLink>
 );
 
 /**
@@ -130,46 +151,27 @@ export const PersonRow = ({
   const dates = (
     <DateText dates={{ born, bornReading, deceased, died, diedReading }} />
   );
+  const owner = `${surname}, ${givenNames}`;
   const name = (
     <Text as='span' variant='title'>
-      {surname}, {givenNames}
+      {owner}
     </Text>
   );
   const noteLine = note && <Text variant='small'>{note}</Text>;
 
-  const owner = `${surname}, ${givenNames}`;
-
   if (form === 'phone') {
-    return (
-      <PhoneRow
-        dates={dates}
-        name={name}
-        note={noteLine}
-        owner={owner}
-        pinsHref={pinsHref}
-      />
-    );
+    return <PhoneRow {...{ dates, name, owner, pinsHref }} note={noteLine} />;
   }
-
-  const row = (
-    <KitLink className={styles.row} data-state={state} href={href} {...rest}>
-      <span className={styles.name}>
-        {name}
-        {noteLine}
-      </span>
-      {dates}
-      <ArrowLink>Edit</ArrowLink>
-    </KitLink>
-  );
-
-  if (!relationshipsHref && !pinsHref) return row;
 
   return (
     <WithLink
       owner={owner}
       pinsHref={pinsHref}
       relationshipsHref={relationshipsHref}>
-      {row}
+      <EditLink dates={dates} href={href} state={state} {...rest}>
+        {name}
+        {noteLine}
+      </EditLink>
     </WithLink>
   );
 };

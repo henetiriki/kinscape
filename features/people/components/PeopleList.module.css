@@ -48,9 +48,11 @@
   text-transform: uppercase;
 }
 
-/* An empty cell the width of a Relationships link, so Name and Dates stay above their columns.
-   The padding is the row's right padding, which sits before the link. */
+/* An empty cell the width of the Relationships and Pins links, so Name and Dates stay above their
+   columns. The padding is the row's right padding, which sits before the links. */
 .linkSlot {
+  column-gap: var(--space-gap-m);
+  display: flex;
   font-family: var(--type-link-font);
   font-size: var(--type-link-size);
   font-weight: var(--type-link-weight);
@@ -59,9 +61,17 @@
   text-transform: none;
 }
 
+.linkSlot::before,
 .linkSlot::after {
-  content: 'Relationships';
   visibility: hidden;
+}
+
+.linkSlot::before {
+  content: 'Relationships';
+}
+
+.linkSlot::after {
+  content: 'Pins';
 }
 
 .rows {

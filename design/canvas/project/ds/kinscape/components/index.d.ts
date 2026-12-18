@@ -1246,18 +1246,21 @@ export type ActionBarProps = Parameters<typeof ActionBar>[0];
 
 /**
  * One row of the people list, and one link to edit the Person. The page gives each date as short
- * text and as a reading (see `PersonDates`). With `relationshipsHref` the row also has a
- * "Relationships" link, so it is a `div` with two links. With `form='phone'` the row is a
- * read-only `div`: the name, then the line of dates and the note.
+ * text and as a reading (see `PersonDates`). With `relationshipsHref` or `pinsHref` the row also
+ * has a "Relationships" link, a "Pins" link, or both, so it is a `div` with up to three links.
+ * With `form='phone'` the row is a `div` with no edit link: the name, then the line of dates and
+ * the note. With `pinsHref` it also has a "Pins" link at its end.
  */
-export declare const PersonRow: ({ born, bornReading, deceased, died, diedReading, form, givenNames, href, maidenName, matchedVariant, relationshipsHref, state, surname, ...rest }: {
-    /** `phone`: a row that is no link. */
+export declare const PersonRow: ({ born, bornReading, deceased, died, diedReading, form, givenNames, href, maidenName, matchedVariant, pinsHref, relationshipsHref, state, surname, ...rest }: {
+    /** `phone`: a row with no edit link. */
     form?: "phone";
     givenNames: string;
     href: string;
     maidenName?: string;
     /** A spelling variant that matched the filter when the name did not. */
     matchedVariant?: string;
+    /** Adds a "Pins" link: after "Relationships" on a desktop, at the end of the row on a phone. */
+    pinsHref?: string;
     /** Adds a "Relationships" link beside the edit link. */
     relationshipsHref?: string;
     state?: ControlState;

@@ -150,6 +150,7 @@ const PhoneRows = ({ shown }: Pick<Search, 'shown'>) => (
           href={`/people/${person.id}`}
           maidenName={person.maidenName}
           matchedVariant={match.variant}
+          pinsHref={`/?person=${person.id}`}
           surname={person.surname}
         />
       </li>
@@ -174,6 +175,7 @@ const DesktopRows = ({ shown }: Pick<Search, 'shown'>) => (
             href={`/people/${person.id}`}
             maidenName={person.maidenName}
             matchedVariant={match.variant}
+            pinsHref={`/?person=${person.id}`}
             relationshipsHref={`/people/${person.id}/relationships`}
             surname={person.surname}
           />

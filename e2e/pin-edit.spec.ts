@@ -308,6 +308,27 @@ test('looks up an address in the edit form, picks the suggestion and saves', asy
 
   const at = await emptyPoint(page, { x: 0, y: 0 }, 600 - 60 * slot());
 
+  // The Pins at the fake point with this year: an earlier run can have left some.
+  const atFarm = async () => {
+    const response = await page.request.get('/data/pins', { maxRetries: 3 });
+    const pins = (await response.json()) as {
+      date1: string;
+      id: string;
+      latitude: number;
+      longitude: number;
+    }[];
+
+    return pins
+      .filter(
+        pin =>
+          pin.date1 === year &&
+          Math.abs(pin.latitude + 32.1) < 1e-6 &&
+          Math.abs(pin.longitude - 24.3) < 1e-6
+      )
+      .map(({ id }) => id);
+  };
+  const known = new Set(await atFarm());
+
   await addPin(page, family, at, year);
   await startEdit(page, at);
 
@@ -325,21 +346,7 @@ test('looks up an address in the edit form, picks the suggestion and saves', asy
   await saveEdit(page);
 
   await expect
-    .poll(async () => {
-      const response = await page.request.get('/data/pins', { maxRetries: 3 });
-      const pins = (await response.json()) as {
-        date1: string;
-        latitude: number;
-        longitude: number;
-      }[];
-
-      return pins.filter(
-        pin =>
-          pin.date1 === year &&
-          Math.abs(pin.latitude + 32.1) < 1e-6 &&
-          Math.abs(pin.longitude - 24.3) < 1e-6
-      ).length;
-    })
+    .poll(async () => (await atFarm()).filter(id => !known.has(id)).length)
     .toBe(1);
 });
 

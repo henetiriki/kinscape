@@ -207,7 +207,8 @@ type NamedPlace = {
 test('saves the new Place with the name that "Use this name" fills', async ({
   page,
 }) => {
-  const year = String(1890 - slot());
+  // A year of its own: the test above counts the Pins that it saves at the same point.
+  const year = String(1880 - slot());
   const family = surname();
 
   await createPerson(page, family);

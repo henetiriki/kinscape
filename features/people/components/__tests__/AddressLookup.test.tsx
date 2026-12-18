@@ -227,6 +227,25 @@ it('opens no list on Down or Up with no rows, and Enter then looks up, not saves
   expect(onLookUp).toHaveBeenCalledTimes(2);
 });
 
+// PIN-01 (GEO.4 D7, GEO.5)
+it('looks up again on Enter while the "no match" line shows, and does not save', async () => {
+  const { onLookUp } = setup(async () => ({ ok: true, value: [] }));
+
+  type('Nowhere Road, Example');
+  await press();
+  screen.getByText('No places match this address');
+
+  const enter = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    key: 'Enter',
+  });
+
+  fireEvent(field(), enter);
+  expect(enter.defaultPrevented).toBe(true);
+  expect(onLookUp).toHaveBeenCalledTimes(2);
+});
+
 // PIN-01 (GEO.4 D9)
 it('drops the rows of the last answer on an edit, so Down and Enter pick nothing', async () => {
   const { onPick } = setup();
@@ -386,6 +405,24 @@ describe('the credit line', () => {
     fireEvent.blur(link, { relatedTarget: field() });
     expect(list()).not.toBeNull();
     fireEvent.blur(link, {
+      relatedTarget: screen.getByRole('button', { name: 'Outside' }),
+    });
+    expect(list()).toBeNull();
+  });
+
+  // The Tab order is the field, Look up, then the link.
+  it('keeps the list open while the focus stays in the field, Look up or the link', async () => {
+    setup();
+    type('Example Farm');
+    await press();
+
+    const link = screen.getByRole('link', { name: 'OpenStreetMap' });
+
+    fireEvent.blur(field(), { relatedTarget: lookUp() });
+    expect(list()).not.toBeNull();
+    fireEvent.blur(lookUp(), { relatedTarget: link });
+    expect(list()).not.toBeNull();
+    fireEvent.blur(lookUp(), {
       relatedTarget: screen.getByRole('button', { name: 'Outside' }),
     });
     expect(list()).toBeNull();

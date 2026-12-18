@@ -289,7 +289,9 @@ test('shows a Pin that is saved while the first Pins load is held', async ({
 });
 
 // PIN-01 (GEO.5 item 8): the edit form has Look up. A pick empties the Place name field, and Save
-// moves the Pin to the point of the suggestion, with one new Place.
+// moves the Pin to the point of the suggestion, with one new Place. "Use this name" gives that Place
+// a name, so `/data/places` lists it. Other tests save named Places at the same point, so the test
+// follows the Place of its own Pin.
 test('looks up an address in the edit form, picks the suggestion and saves', async ({
   page,
 }) => {
@@ -316,18 +318,24 @@ test('looks up an address in the edit form, picks the suggestion and saves', asy
       id: string;
       latitude: number;
       longitude: number;
+      placeId: string;
     }[];
 
-    return pins
-      .filter(
-        pin =>
-          pin.date1 === year &&
-          Math.abs(pin.latitude + 32.1) < 1e-6 &&
-          Math.abs(pin.longitude - 24.3) < 1e-6
-      )
-      .map(({ id }) => id);
+    return pins.filter(
+      pin =>
+        pin.date1 === year &&
+        Math.abs(pin.latitude + 32.1) < 1e-6 &&
+        Math.abs(pin.longitude - 24.3) < 1e-6
+    );
   };
-  const known = new Set(await atFarm());
+  // The ids of the Places that have a name.
+  const placeIds = async () => {
+    const response = await page.request.get('/data/places', { maxRetries: 3 });
+
+    return ((await response.json()) as { id: string }[]).map(({ id }) => id);
+  };
+  const known = new Set((await atFarm()).map(({ id }) => id));
+  const knownPlaces = new Set(await placeIds());
 
   await addPin(page, family, at, year);
   await startEdit(page, at);
@@ -343,11 +351,22 @@ test('looks up an address in the edit form, picks the suggestion and saves', asy
   await address.press('Enter');
   await expect(form.getByLabel('Place name')).toHaveValue('');
   await expect(coordinates(page)).toHaveValue('-32.100000, 24.300000');
+  await form.getByRole('button', { name: 'Use this name' }).click();
+  await expect(form.getByLabel('Place name')).toHaveValue('Example Farm');
   await saveEdit(page);
 
+  const moved = () =>
+    atFarm().then(pins => pins.filter(({ id }) => !known.has(id)));
+
+  await expect.poll(async () => (await moved()).length).toBe(1);
+
+  // The Pin's Place is new: it was not in the Tree before the save, and the Tree lists it once.
+  const [pin] = await moved();
+
+  expect(knownPlaces.has(pin!.placeId)).toBe(false);
   await expect
-    .poll(async () => (await atFarm()).filter(id => !known.has(id)).length)
-    .toBe(1);
+    .poll(async () => (await placeIds()).filter(id => id === pin!.placeId))
+    .toHaveLength(1);
 });
 
 test('sends no request for the fields of a Pin or the Persons before "Edit"', async ({

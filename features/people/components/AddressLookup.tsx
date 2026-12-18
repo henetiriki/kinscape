@@ -148,7 +148,7 @@ const useAddressList = (
 
 // The text of the field, and what Look up and the keys do with it. An edit closes the list and drops
 // a pending answer and the rows of the last one (D9). With no rows, the arrow keys open no list. With
-// the list closed, Enter looks up the address and does not save the form (D7).
+// the list closed or with no rows, Enter looks up the address and does not save the form (D7).
 const useAddressInput = (
   { call, clear, found, keys, setOpen }: ReturnType<typeof useAddressList>,
   disabled?: boolean,
@@ -174,7 +174,7 @@ const useAddressInput = (
         return;
       }
 
-      if (event.key === 'Enter' && !keys.open) {
+      if (event.key === 'Enter' && (!keys.open || found.length === 0)) {
         event.preventDefault();
         lookUp();
       }
@@ -183,11 +183,9 @@ const useAddressInput = (
   };
 };
 
-/** Whether the element in `box` holds `target`. A list with no credit line has no box. */
-const holds = (
-  box: RefObject<HTMLElement | null>,
-  target: EventTarget | null
-) => target instanceof Node && box.current?.contains(target) === true;
+/** Whether the element `box` holds `target`. A focus with no target, such as a press on the page, is outside. */
+const holds = (box: HTMLElement, target: EventTarget | null) =>
+  target instanceof Node && box.contains(target);
 
 const Warning = () => <Alert tone='warning'>{UNAVAILABLE}</Alert>;
 
@@ -203,40 +201,14 @@ const pickRow = (
 };
 
 /**
- * The credit line under the rows. The focus can go back to the field from its link. Anywhere else
- * closes the list.
- */
-const Credit = ({
-  credit,
-  setOpen,
-  wrap,
-}: {
-  credit: RefObject<HTMLDivElement | null>;
-  setOpen: (open: boolean) => void;
-  wrap: RefObject<HTMLDivElement | null>;
-}) => (
-  <div
-    onBlur={event => {
-      if (
-        !holds(credit, event.relatedTarget) &&
-        event.relatedTarget !== wrap.current!.querySelector('input')
-      ) {
-        setOpen(false);
-      }
-    }}
-    ref={credit}>
-    <LookupCredit />
-  </div>
-);
-
-/**
  * The "Address as recorded" field of the add form, with its Look up button and the list "Address
  * matches" (PIN-01). A press, or Enter with the list closed, sends the address. Down and Up move the
  * active row, Enter or a press picks it, and Esc or a press outside closes the list. An edit of the
  * address closes the list and drops a pending answer. The text stays a form field named `address`.
  * An empty answer shows "No places match this address" in the list, and "unavailable" or a thrown
  * call shows a warning (GEO.5). A list with rows ends with the credit line, which the arrow keys skip.
- * A press or Tab on its link keeps the list open.
+ * The list stays open while the focus is in the field, on Look up or on the credit link, so Tab reaches
+ * the link. Focus anywhere else closes it.
  */
 export const AddressLookup = ({
   defaultValue,
@@ -246,7 +218,6 @@ export const AddressLookup = ({
   onPick,
 }: AddressLookupProps) => {
   const wrap = useRef<HTMLDivElement>(null);
-  const credit = useRef<HTMLDivElement>(null);
   const listId = useId();
   const list = useAddressList(onLookUp, onPick, wrap);
   const { call, found, keys, notice, setOpen } = list;
@@ -257,7 +228,11 @@ export const AddressLookup = ({
   const listed = keys.open && (found.length > 0 || notice === 'none');
 
   return (
-    <div ref={wrap}>
+    <div
+      onBlur={event => {
+        if (!holds(wrap.current!, event.relatedTarget)) setOpen(false);
+      }}
+      ref={wrap}>
       <LookupField
         aria-activedescendant={activeId}
         aria-autocomplete='list'
@@ -270,9 +245,6 @@ export const AddressLookup = ({
         label='Address as recorded'
         lookUpDisabled={disabled || input.empty}
         name='address'
-        onBlur={event => {
-          if (!holds(credit, event.relatedTarget)) setOpen(false);
-        }}
         onChange={input.onChange}
         onKeyDown={input.onKeyDown}
         onLookUp={input.lookUp}
@@ -282,11 +254,7 @@ export const AddressLookup = ({
           <SearchResults
             activeId={activeId}
             empty={NO_MATCH}
-            footer={
-              found.length > 0 ? (
-                <Credit credit={credit} setOpen={setOpen} wrap={wrap} />
-              ) : undefined
-            }
+            footer={found.length > 0 ? <LookupCredit /> : undefined}
             groups={[group]}
             id={listId}
             label='Address matches'

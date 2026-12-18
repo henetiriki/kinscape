@@ -135,6 +135,33 @@ test('ends the results list with the Photon credit line', async ({ page }) => {
   ).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
 });
 
+// NFR-08 (GEO.5): the Tab order is the field, Look up, then the credit link. The list stays open
+// through all three, and closes when the focus leaves the link.
+test('reaches the credit link with Tab and keeps the list open', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+  await page.getByRole('button', { name: 'Add a pin' }).click();
+
+  const form = page.getByRole('form', { name: 'Add a pin' });
+  const address = form.getByRole('combobox', { name: 'Address as recorded' });
+  const list = page.getByRole('listbox', { name: 'Address matches' });
+
+  await address.fill('Graaff-Reinet');
+  await form.getByRole('button', { name: 'Look up' }).click();
+  await expect(list.getByRole('option')).toHaveCount(3);
+  await expect(address).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(form.getByRole('button', { name: 'Look up' })).toBeFocused();
+  await expect(list).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(form.getByRole('link', { name: 'OpenStreetMap' })).toBeFocused();
+  await expect(list).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(list).toHaveCount(0);
+});
+
 type PointPin = {
   date1: string;
   latitude: number;

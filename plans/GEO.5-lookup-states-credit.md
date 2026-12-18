@@ -123,6 +123,7 @@ The Spec estimates about 1,160 changed lines. The cap of `scripts/pr-checks.mts`
 | `e2e/design-states.ts`, `design/screens.json`                                                                                                                                       | changed       | 4 states and entries                                                    |
 | `e2e/pin-form.spec.ts`                                                                                                                                                              | changed       | No match; Use this name, save, Place search; edit Look up and save      |
 | `e2e/dialog.spec.ts`                                                                                                                                                                | changed       | The last row is Photon                                                  |
+| `e2e/smoke.spec.ts`                                                                                                                                                                 | changed       | Sources dialog row count: 12                                            |
 | `lib/design/__tests__/screens.test.ts`                                                                                                                                              | changed       | Drop 6 names from `NO_ENTRY`                                            |
 | `scripts/__tests__/design-export.test.ts`                                                                                                                                           | changed       | Snapshot counts lowered by 2                                            |
 | `design/DESIGN.md`                                                                                                                                                                  | changed       | Drop the two board rows                                                 |
@@ -152,33 +153,35 @@ The Spec estimates about 1,160 changed lines. The cap of `scripts/pr-checks.mts`
 
 ## Proof
 
-| Acceptance check                                      | Proven by                                         |
-| ----------------------------------------------------- | ------------------------------------------------- |
-| No match line; Coordinates enabled // PIN-01          | `AddressLookup.test.tsx`; `e2e/pin-form.spec.ts`  |
-| Unavailable or thrown: the warning (D6)               | `AddressLookup.test.tsx`                          |
-| An address edit hides the message (D7)                | `AddressLookup.test.tsx`                          |
-| Use this name fills the field; hidden with text (D2)  | `PinForm.test.tsx`                                |
-| Saved name, no dates, Place search finds it // EXP-04 | `e2e/pin-form.spec.ts`                            |
-| Credit line text; the arrow keys skip it // NFR-08    | `LookupCredit.test.tsx`, `AddressLookup.test.tsx` |
-| Photon is the last row of the dialog // NFR-08        | `e2e/dialog.spec.ts`                              |
-| Credits omit the lookup source                        | `Credits.test.tsx`                                |
-| Edit form: a pick empties Place name (D8)             | `PinForm.test.tsx`                                |
-| Edit form: pick, save, one new Place                  | `e2e/pin-form.spec.ts`                            |
-| Board source lines match `data/sources.json`          | `sources-boards.test.ts`                          |
-| Boards and records gone                               | `screens.test.ts`, `design-export.test.ts`        |
-| `design:check` on the 7 screens                       | `design` job after step 7                         |
-| Design system steps; `ds/kinscape/` sha256            | Steps 3 to 7; step 6 of Order of work             |
-| `npm test`, typecheck, lint, e2e, 100% coverage       | CI                                                |
+| Acceptance check                                      | Proven by                                                                       |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------- |
+| No match line; Coordinates enabled // PIN-01          | `AddressLookup.test.tsx`; `e2e/pin-form.spec.ts`                                |
+| Unavailable or thrown: the warning (D6)               | `AddressLookup.test.tsx`                                                        |
+| An address edit hides the message (D7)                | `AddressLookup.test.tsx`                                                        |
+| Use this name fills the field; hidden with text (D2)  | `PinForm.test.tsx`                                                              |
+| Saved name, no dates, Place search finds it // EXP-04 | `e2e/pin-form.spec.ts`                                                          |
+| Credit line text; the arrow keys skip it // NFR-08    | `LookupCredit.test.tsx`, `AddressLookup.test.tsx`; `e2e/pin-form.spec.ts` (Tab) |
+| Photon is the last row of the dialog // NFR-08        | `e2e/dialog.spec.ts`                                                            |
+| Credits omit the lookup source                        | `Credits.test.tsx`                                                              |
+| Edit form: a pick empties Place name (D8)             | `PinForm.test.tsx`                                                              |
+| Edit form: pick, save, one new Place                  | `e2e/pin-form.spec.ts`                                                          |
+| Board source lines match `data/sources.json`          | `sources-boards.test.ts`                                                        |
+| Boards and records gone                               | `screens.test.ts`, `design-export.test.ts`                                      |
+| `design:check` on the 7 screens                       | `design` job after step 7                                                       |
+| Design system steps; `ds/kinscape/` sha256            | Steps 3 to 7; step 6 of Order of work                                           |
+| `npm test`, typecheck, lint, e2e, 100% coverage       | CI                                                                              |
 
 ## Deviations
 
 - `LookupCredit` takes an optional `href`, because the design system script needs a props table for each control.
-- `e2e/smoke.spec.ts` counts 12 rows of the Sources dialog, not 11. It reads the new Photon row.
 - The edit form e2e test is in `e2e/pin-edit.spec.ts`, next to its Pin helpers.
 - `design/topics/components.md` loses the two quoted messages now, and `LookupCredit` joins its folder table. `components-text.test.ts` fails without this.
 - A local session deleted the two boards, their generated files and their records (Order of work, step 4). `NO_ENTRY` and the snapshot counts follow: 148 after this Spec, 146 with the two snapshots that M3.4.8 deleted from `main`.
 - The session ran steps 2 to 5 after it merged `main`, which holds another design system change (PersonRow). It ran step 7.1 to 7.4 on the five boards. It deleted the two boards from the live canvas in the same publish.
 - `Map-add-pin.dc.html` mounts the real `SearchResults` with `footer` and `LookupCredit` for the results list. The edit variants `edit`, `edit-moved` and `edit-place` get Look up.
+- One blur handler on the `AddressLookup` wrapper closes the list when the focus leaves the field, Look up and the credit link. Tab then reaches the link through Look up. `e2e/pin-form.spec.ts` proves it with a real Tab.
+- Enter looks up the address while the "no match" line shows, as it does with the list closed (GEO.4 D7).
+- The edit form e2e test presses "Use this name", so the new Place has a name that `/data/places` lists. It follows the Place of its own Pin.
 - `sources-boards.test.ts` fails on the 4 boards that hold a source line until step 7 adds the Photon row.
 
 ## Out of scope

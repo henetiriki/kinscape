@@ -37,12 +37,12 @@
   min-width: 0;
 }
 
-/* The row with a Relationships link: the edit link takes the width, the link sits at its end. */
+/* The row with a Relationships link, a Pins link, or both: the edit link takes the width, the links sit at its end. */
 .withLink {
   align-items: center;
   display: flex;
   gap: var(--space-gap-m);
-  /* The anchor of the hidden text of the Relationships link. */
+  /* The anchor of the hidden text of the side links. */
   padding-right: var(--space-inset-l);
   position: relative;
 }
@@ -52,7 +52,7 @@
   min-width: 0;
 }
 
-/* The phone form: no link, so no hover, no Edit and no grid. */
+/* The phone form: no edit link, so no hover, no Edit and no grid. */
 .phone {
   border-top: var(--border-hairline) solid var(--line);
   box-sizing: border-box;
@@ -94,7 +94,7 @@
   gap: var(--space-gap-2xs) var(--space-gap-s);
 }
 
-/* Names the Relationships link for a screen reader. */
+/* Names a side link (Relationships or Pins) for a screen reader. */
 .hidden {
   composes: hidden from '@ks/app/components/actions/DateText.module.css';
 }

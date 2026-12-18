@@ -37,10 +37,11 @@ test.describe('the family Tree', () => {
     test('a tap on Pins gives the map URL of the Person', async ({ page }) => {
       await page.goto('/people');
       await page
-        .getByRole('link', { name: /^Pins\s*,/ })
-        .first()
+        .getByRole('link', {
+          name: new RegExp(`^Pins\\s*, ${MARIA.surname}, ${MARIA.givenNames}$`),
+        })
         .tap();
-      await expect(page).toHaveURL(/\/\?person=[^&]+$/);
+      await expect(page).toHaveURL(new RegExp(`/\\?person=${MARIA.id}$`));
     });
 
     // NFR-05

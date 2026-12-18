@@ -50,7 +50,7 @@ export type Database = {
     id: PinId;
     notes: string;
     personId: PersonId;
-    placeId: PlaceId;
+    placeId: null | PlaceId;
     sources: string;
     treeId: TreeId;
     updatedAt: Generated<Date>;

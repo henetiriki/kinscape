@@ -1,7 +1,13 @@
 import type { Kysely } from 'kysely';
 
 import { sql } from 'kysely';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -73,6 +79,7 @@ describe('migrate', () => {
       '0006_places.sql',
       '0007_pins.sql',
       '0008_place_names.sql',
+      '0009_pin_place_optional.sql',
     ]);
     expect(await tables()).toEqual([
       'account',
@@ -184,6 +191,63 @@ describe('migrate', () => {
     await db.deleteFrom('place').where('id', '=', place.id).execute();
 
     expect(await db.selectFrom('placeName').selectAll().execute()).toEqual([]);
+  });
+
+  // PIN-10
+  it('keeps the Place id of a Pin saved before 0009 and lets a Pin have none', async () => {
+    for (const name of readdirSync(MIGRATIONS).filter(
+      file => file.endsWith('.sql') && file < '0009'
+    )) {
+      copyFileSync(join(MIGRATIONS, name), join(dir, name));
+    }
+    await migrate(db, dir);
+
+    const tree = await db
+      .insertInto('tree')
+      .values({ name: 'T' })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    const place = await db
+      .insertInto('place')
+      .values({
+        id: '01900000-0000-7000-a000-0000000000c2' as PlaceId,
+        latitude: -33.9,
+        longitude: 18.4,
+        precision: 'town',
+        treeId: tree.id,
+      })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+
+    await sql`insert into person (tree_id, id) values (${tree.id}, '01900000-0000-7000-a000-0000000000d1')`.execute(
+      db
+    );
+    const pin = (id: string, placeId: null | string) => sql`
+      insert into pin (tree_id, id, person_id, place_id, event_type,
+        date_qualifier, date_date1, date_precision, date_valid_from, date_valid_to)
+      values (${tree.id}, ${id}, '01900000-0000-7000-a000-0000000000d1', ${placeId},
+        'birth', 'EXACT', '1850', 'year', 1850, 1851)`;
+
+    await pin('01900000-0000-7000-a000-0000000000e1', place.id).execute(db);
+    await expect(
+      pin('01900000-0000-7000-a000-0000000000e2', null).execute(db)
+    ).rejects.toThrow();
+
+    copyFileSync(
+      join(MIGRATIONS, '0009_pin_place_optional.sql'),
+      join(dir, '0009_pin_place_optional.sql')
+    );
+
+    expect(await migrate(db, dir)).toEqual(['0009_pin_place_optional.sql']);
+    expect(
+      (await db.selectFrom('pin').select('placeId').execute()).map(
+        row => row.placeId
+      )
+    ).toEqual([place.id]);
+
+    await pin('01900000-0000-7000-a000-0000000000e2', null).execute(db);
+
+    expect(await db.selectFrom('pin').select('id').execute()).toHaveLength(2);
   });
 
   it('changes nothing when run again', async () => {

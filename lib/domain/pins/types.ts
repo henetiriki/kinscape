@@ -30,10 +30,12 @@ export type CheckedPin = { name?: string; pin: PinInput; place?: PlaceInput };
 
 /**
  * What `checkPinUpdate` returns: the Pin without a Place id, the `name` for its Place, the new
- * Place for a new point, the id of an existing Place, and the `version` that the client read.
+ * Place for a new point, the id of an existing Place, `none` if the update removes the Place, and
+ * the `version` that the client read.
  */
 export type CheckedPinUpdate = {
   name?: string;
+  none?: true;
   pin: Omit<PinInput, 'placeId'>;
   place?: PlaceInput;
   placeId?: PinInput['placeId'];
@@ -103,8 +105,8 @@ export type PinEditFields = {
   date: string;
   personId: PinInput['personId'];
   version: number;
-} & Pick<PinInput, 'address' | 'eventType' | 'notes' | 'sources'> &
-  Pick<Place, 'latitude' | 'longitude' | 'precision'>;
+} & Partial<Pick<Place, 'latitude' | 'longitude' | 'precision'>> &
+  Pick<PinInput, 'address' | 'eventType' | 'notes' | 'sources'>;
 
 /** The kind of life event a Pin records. `lib/ui/types.ts` has the same list for the UI, as `EventType`. The names differ because the design system bundle declares both in one file. */
 export type PinEventType = PinInput['eventType'];
@@ -147,8 +149,8 @@ export type PinInput = z.output<typeof pinInputSchema>;
 export type PlacePins =
   { day: Day; kind: 'jump' } | { kind: 'hidden' | 'none' | 'shown' };
 
-/** What a save answers: the `MapPin` of the saved Pin and its chain of Polities (PIN-05). */
-export type SavedPin = { chain: PolityPart[]; pin: MapPin };
+/** What a save answers: the `MapPin` of the saved Pin and its chain of Polities (PIN-05). A Pin with no Place has no `pin` and an empty chain (PIN-10). */
+export type SavedPin = { chain: PolityPart[]; pin?: MapPin };
 
 /** A Place that shows two or more Pins on a day: its position, as longitude and latitude, and those Pins. */
 export type SharedPlace = { pins: ShownPin[]; position: [number, number] };

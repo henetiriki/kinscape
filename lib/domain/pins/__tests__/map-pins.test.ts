@@ -126,6 +126,17 @@ describe('mapPins', () => {
     ).toEqual([id('a1')]);
   });
 
+  // PIN-10
+  it('drops a Pin with no Place', () => {
+    const unplaced = { ...pin('a2', 'b1'), placeId: undefined };
+
+    expect(
+      mapPins([pin('a1', 'b1'), unplaced], [place('b1', -33.9, 18.4)]).map(
+        mapped => mapped.id
+      )
+    ).toEqual([id('a1')]);
+  });
+
   it('gives no Pin for an empty Tree', () => {
     expect(mapPins([], [])).toEqual([]);
     expect(mapPins([], [place('b1', -33.9, 18.4)])).toEqual([]);

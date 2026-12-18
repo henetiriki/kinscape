@@ -63,4 +63,19 @@ describe('pinEditFields', () => {
       version: 2,
     });
   });
+
+  // PIN-10
+  it('leaves out the point and precision for a Pin with no Place', () => {
+    const fields = pinEditFields({ ...pin, placeId: undefined });
+
+    expect(Object.keys(fields).sort()).toEqual([
+      'address',
+      'date',
+      'eventType',
+      'notes',
+      'personId',
+      'sources',
+      'version',
+    ]);
+  });
 });

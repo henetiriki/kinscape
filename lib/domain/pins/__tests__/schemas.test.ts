@@ -122,6 +122,11 @@ describe('pinFormSchema', () => {
     expect(form({ id: PLACE, kind: 'existing' }).success).toBe(true);
   });
 
+  // PIN-10
+  it('reads a Place of kind none', () => {
+    expect(form({ kind: 'none' }).success).toBe(true);
+  });
+
   it('refuses a placeId beside the place', () => {
     expect(
       pinFormSchema.safeParse({

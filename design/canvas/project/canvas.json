@@ -1056,14 +1056,6 @@
       "title": "Legend — inferred and no known place",
       "page": "map"
     },
-    "Map-sources-lookup.dc.html": {
-      "x": 4560,
-      "y": 21420,
-      "w": 1440,
-      "h": 900,
-      "title": "Sources and attributions — address lookup",
-      "page": "map"
-    },
     "Pin-popup-inferred-phone.dc.html": {
       "x": 0,
       "y": 22440,
@@ -1079,14 +1071,6 @@
       "h": 844,
       "title": "Ocean group — list, phone",
       "page": "map"
-    },
-    "Draft-lookup-credit.dc.html": {
-      "x": 0,
-      "y": 920,
-      "w": 1200,
-      "h": 800,
-      "title": "Draft — lookup credit line",
-      "page": "drafts"
     },
     "Draft-inferred-pin.dc.html": {
       "x": 0,
@@ -1233,10 +1217,8 @@
     "Ocean-list-long.dc.html",
     "Person-panel-no-place.dc.html",
     "Map-legend-no-place.dc.html",
-    "Map-sources-lookup.dc.html",
     "Pin-popup-inferred-phone.dc.html",
     "Ocean-list-phone.dc.html",
-    "Draft-lookup-credit.dc.html",
     "Draft-inferred-pin.dc.html",
     "Draft-ocean-group.dc.html",
     "Draft-ocean-list.dc.html",

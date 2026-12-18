@@ -176,7 +176,8 @@ The Spec estimates about 1,160 changed lines. The cap of `scripts/pr-checks.mts`
 - `e2e/smoke.spec.ts` counts 12 rows of the Sources dialog, not 11. It reads the new Photon row.
 - The edit form e2e test is in `e2e/pin-edit.spec.ts`, next to its Pin helpers.
 - `design/topics/components.md` loses the two quoted messages now, and `LookupCredit` joins its folder table. `components-text.test.ts` fails without this.
-- `NO_ENTRY` in `screens.test.ts` keeps `draft-lookup-credit` and `map-sources-lookup`, and `design-export.test.ts` keeps its counts. Both change with the deletion of the two boards (Order of work, step 4).
+- A local session deleted the two boards, their generated files and their records (Order of work, step 4). `NO_ENTRY` and the snapshot counts (150 to 148) follow.
+- That session published nothing to the canvas or the design system, because another branch holds a design system change that has not merged. Steps 2 to 5, step 7 and the render workflow stay open. The canvas still holds the two deleted boards.
 - `sources-boards.test.ts` fails on the 4 boards that hold a source line until step 7 adds the Photon row.
 
 ## Out of scope

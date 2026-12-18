@@ -288,6 +288,61 @@ test('shows a Pin that is saved while the first Pins load is held', async ({
     .toBeGreaterThan(0);
 });
 
+// PIN-01 (GEO.5 item 8): the edit form has Look up. A pick empties the Place name field, and Save
+// moves the Pin to the point of the suggestion, with one new Place.
+test('looks up an address in the edit form, picks the suggestion and saves', async ({
+  page,
+}) => {
+  test.slow();
+
+  const family = surname();
+
+  await createPerson(page, family);
+
+  // Each repeat has its own year (1910 to 1919), apart from the years of the other tests.
+  const year = String(1910 + test.info().repeatEachIndex);
+
+  await page.goto('/');
+  await goTo(page, year);
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+
+  const at = await emptyPoint(page, { x: 0, y: 0 }, 600 - 60 * slot());
+
+  await addPin(page, family, at, year);
+  await startEdit(page, at);
+
+  const form = editForm(page);
+  const address = form.getByRole('combobox', { name: 'Address as recorded' });
+
+  await address.fill('Example Farm');
+  await form.getByRole('button', { name: 'Look up' }).click();
+  await expect(
+    page.getByRole('listbox', { name: 'Address matches' }).getByRole('option')
+  ).toHaveCount(1);
+  await address.press('Enter');
+  await expect(form.getByLabel('Place name')).toHaveValue('');
+  await expect(coordinates(page)).toHaveValue('-32.100000, 24.300000');
+  await saveEdit(page);
+
+  await expect
+    .poll(async () => {
+      const response = await page.request.get('/data/pins', { maxRetries: 3 });
+      const pins = (await response.json()) as {
+        date1: string;
+        latitude: number;
+        longitude: number;
+      }[];
+
+      return pins.filter(
+        pin =>
+          pin.date1 === year &&
+          Math.abs(pin.latitude + 32.1) < 1e-6 &&
+          Math.abs(pin.longitude - 24.3) < 1e-6
+      ).length;
+    })
+    .toBe(1);
+});
+
 test('sends no request for the fields of a Pin or the Persons before "Edit"', async ({
   page,
 }) => {

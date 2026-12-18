@@ -93,6 +93,48 @@ test('looks up an address and picks the suggestion', async ({ page }) => {
     .toBeCloseTo(10, 0);
 });
 
+// PIN-01 (GEO.5): an address that the fake does not know gives the "no match" line, and
+// Coordinates stays enabled, so the user can click the map or type a point.
+test('shows "No places match this address" for an unknown address', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+  await page.getByRole('button', { name: 'Add a pin' }).click();
+
+  const form = page.getByRole('form', { name: 'Add a pin' });
+
+  await form
+    .getByRole('combobox', { name: 'Address as recorded' })
+    .fill('Nowhere Road, Example');
+  await form.getByRole('button', { name: 'Look up' }).click();
+  await expect(form.getByText('No places match this address')).toBeVisible();
+  await expect(form.getByLabel('Coordinates')).toBeEnabled();
+  await expect(form.getByRole('link', { name: 'OpenStreetMap' })).toHaveCount(
+    0
+  );
+});
+
+// NFR-08 (GEO.5): a list with rows ends with the credit line, and the arrow keys skip it.
+test('ends the results list with the Photon credit line', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+  await page.getByRole('button', { name: 'Add a pin' }).click();
+
+  const form = page.getByRole('form', { name: 'Add a pin' });
+  const address = form.getByRole('combobox', { name: 'Address as recorded' });
+
+  await address.fill('Graaff-Reinet');
+  await form.getByRole('button', { name: 'Look up' }).click();
+  await expect(
+    page.getByRole('listbox', { name: 'Address matches' }).getByRole('option')
+  ).toHaveCount(3);
+  await expect(form.getByText('Search by Photon')).toBeVisible();
+  await expect(
+    form.getByRole('link', { name: 'OpenStreetMap' })
+  ).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
+});
+
 type PointPin = {
   date1: string;
   latitude: number;
@@ -150,6 +192,61 @@ test('saves a Pin at the point of a Look up pick with one new Place', async ({
 
       return saved.length === 1 && !known.has(saved[0]!.placeId);
     })
+    .toBe(true);
+});
+
+type NamedPlace = {
+  id: string;
+  latitude: number;
+  longitude: number;
+  names: { name: string }[];
+};
+
+// EXP-04 (GEO.5): "Use this name" fills the Place name field, and Save gives the new Place that name
+// with no dates, so Place search lists it. The name is the fake suggestion "Example Farm".
+test('saves the new Place with the name that "Use this name" fills', async ({
+  page,
+}) => {
+  const year = String(1890 - slot());
+  const family = surname();
+
+  await createPerson(page, family);
+  await page.goto('/');
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+
+  const named = async () => {
+    const response = await page.request.get('/data/places', { maxRetries: 3 });
+
+    return ((await response.json()) as NamedPlace[]).filter(({ names }) =>
+      names.some(({ name }) => name === 'Example Farm')
+    );
+  };
+  const known = new Set((await named()).map(({ id }) => id));
+
+  await page.getByRole('button', { name: 'Add a pin' }).click();
+  await page.getByRole('combobox', { name: 'Person' }).fill(family);
+  await page.getByRole('option').filter({ hasText: family }).click();
+  await page.getByLabel('Event type').selectOption('residence');
+  await page.getByLabel('Date', { exact: true }).fill(year);
+
+  const form = page.getByRole('form', { name: 'Add a pin' });
+  const address = form.getByRole('combobox', { name: 'Address as recorded' });
+
+  await address.fill('Example Farm');
+  await form.getByRole('button', { name: 'Look up' }).click();
+  await expect(
+    page.getByRole('listbox', { name: 'Address matches' })
+  ).toBeVisible();
+  await address.press('Enter');
+  await form.getByRole('button', { name: 'Use this name' }).click();
+  await expect(form.getByLabel('Place name')).toHaveValue('Example Farm');
+  await expect(form.getByRole('button', { name: 'Use this name' })).toHaveCount(
+    0
+  );
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(form).toHaveCount(0);
+  await expect
+    .poll(async () => (await named()).some(({ id }) => !known.has(id)))
     .toBe(true);
 });
 

@@ -75,6 +75,14 @@ const textOf = (message: SearchMessage): string => {
   }
 };
 
+/** The move to a Pin that the map can show: its Map date and its point. A row click and "Edit" on a row both make it. */
+export const moveOf = (
+  first: Extract<FirstPin, { kind: 'hidden' | 'kept' }>
+): SearchMove => ({
+  day: first.day,
+  position: [first.pin.longitude, first.pin.latitude],
+});
+
 /**
  * What a pick does. A Person with no Pin the map can show gets a message and no move. Hidden Pins
  * get a move and a message. A kept Pin gets a move that opens its popup when it ends.
@@ -88,12 +96,12 @@ export const outcomeOf = (
     return { message: { kind: first.kind, name } };
   }
 
-  const { day, pin } = first;
-  const position: [number, number] = [pin.longitude, pin.latitude];
+  const { pin } = first;
+  const move = moveOf(first);
 
   return first.kind === 'hidden'
-    ? { message: { kind: 'filters', name, pin }, move: { day, position } }
-    : { move: { day, onEnd: () => onOpen(pin.id), position } };
+    ? { message: { kind: 'filters', name, pin }, move }
+    : { move: { ...move, onEnd: () => onOpen(pin.id) } };
 };
 
 /** What a pick of a Person does: the field text, the message if one shows, and the move if the map moves. */

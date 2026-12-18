@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import type { PersonId } from '@ks/lib/domain/ids/types.ts';
@@ -106,6 +106,13 @@ export const usePersonPins = (id: PersonId | undefined) =>
     queryKey: ['pins', 'person', id],
     staleTime: Infinity,
   });
+
+/**
+ * Whether any query of the Pins loads: the Pins, a list of a Person or the details of a Pin. A save
+ * cancels the first load of the Pins before it loads them again, so for a moment none of these
+ * loads. A reader that waits for the end of a save reload waits on this.
+ */
+export const usePinsFetching = () => useIsFetching({ queryKey: ['pins'] }) > 0;
 
 /** The fields of one Pin for the edit form from `/data/pins/{id}/edit`. A response that is not OK throws. */
 export const fetchPinEdit = (id: MapPin['id']): Promise<PinEditFields> =>

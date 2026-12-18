@@ -2100,6 +2100,264 @@ describe('the Person panel', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
+  // PIN-02, EXP-05
+  describe('"Edit" on a row', () => {
+    const edit = vi.fn();
+    const rowEdits = () =>
+      within(panel()!).getAllByRole('button', { name: /^Edit, / });
+    // The "write" button starts the reload of each Pins query, as a Pin save does.
+    const Writer = () => {
+      const write = useWritePin();
+
+      return (
+        <button
+          onClick={() => write(pinOf(4, '1845-01-01', '1855-01-01') as never)}
+          type='button'>
+          write
+        </button>
+      );
+    };
+    // A new element each time: React skips the render of the same element.
+    const mapWithWriter = () => (
+      <QueryProvider>
+        <Writer />
+        <MapWithPins {...props} />
+      </QueryProvider>
+    );
+    const rerenderMap = (result: ReturnType<typeof renderMap>) =>
+      result.rerender(mapWithWriter());
+    const openForm = () =>
+      // Like the real hook, "Edit" opens the form in the same update.
+      edit.mockImplementation(() =>
+        addPin.mockReturnValue({ edit, panel: () => <p>The form</p> })
+      );
+    const renderRows = async () => {
+      setUrl(OWNER.id);
+      addPin.mockReturnValue({ edit });
+      edit.mockReset();
+      openForm();
+
+      const utils = render(mapWithWriter());
+
+      await waitFor(() => {
+        expect(captions()).toBe(LOADED);
+      });
+      await within(panel()!).findByText('Example Place');
+
+      return utils;
+    };
+
+    it('opens the form with the Pin, moves the map as a row click does and opens no popup', async () => {
+      await renderRows();
+      act(() => lastShell().onOpenPin(PINS[1].id));
+      fireEvent.click(rowEdits()[0]);
+
+      expect(edit).toHaveBeenCalledExactlyOnceWith(PINS[0].id, PINS[0].placeId);
+      expect(lastShell().pin).toBeUndefined();
+      expect(shellMap.moveTo).toHaveBeenCalledOnce();
+
+      const [[move]] = shellMap.moveTo.mock.calls;
+
+      expect(move.position).toEqual([18.4, -33.9]);
+      expect(move.day).toBe(toDay('1840-01-01'));
+      expect(move).not.toHaveProperty('onEnd');
+      expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it('moves the map and shows no filters message for a Pin that the filters hide', async () => {
+      await renderRows();
+      act(() =>
+        lastShell().filters.onChange({
+          ...NO_FILTERS,
+          person: idOf(PEOPLE[1]),
+        })
+      );
+      fireEvent.click(rowEdits()[0]);
+
+      expect(edit).toHaveBeenCalledOnce();
+      expect(shellMap.moveTo).toHaveBeenCalledOnce();
+      expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it('opens the form and moves nothing for a Pin dated 1640', async () => {
+      setUrl(OWNER.id);
+      addPin.mockReturnValue({ edit });
+      edit.mockReset();
+      personRoute.mockImplementation(() =>
+        Promise.resolve(
+          Response.json({
+            person: OWNER,
+            pins: [
+              {
+                ...LISTED[0],
+                date1: '1640',
+                date2: undefined,
+                // A Point event before 1652 shows on no day.
+                eventType: 'birth',
+                qualifier: 'EXACT',
+                span: { validFrom: toDay('1640-01-01'), validTo: null },
+              },
+            ],
+          })
+        )
+      );
+      renderMap();
+      await within(panel()!).findByText('Example Place');
+      fireEvent.click(rowEdits()[0]);
+
+      expect(edit).toHaveBeenCalledOnce();
+      expect(shellMap.moveTo).not.toHaveBeenCalled();
+    });
+
+    it('gives a phone no "Edit"', async () => {
+      setUrl(OWNER.id);
+      addPin.mockReturnValue({});
+      renderMap();
+      await within(panel()!).findByText('Example Place');
+      expect(
+        within(panel()!).queryByRole('button', { name: /^Edit, / })
+      ).toBeNull();
+    });
+
+    it('puts the focus on "Edit" of the same row after the form closes', async () => {
+      const result = await renderRows();
+
+      fireEvent.click(rowEdits()[1]);
+      expect(panel()).toBeNull();
+      addPin.mockReturnValue({ edit });
+      rerenderMap(result);
+      await waitFor(() => {
+        expect(rowEdits()[1]).toHaveFocus();
+      });
+    });
+
+    it('puts the focus on Close when the panel is of another Person', async () => {
+      const result = await renderRows();
+
+      fireEvent.click(rowEdits()[0]);
+      pickOf(PEOPLE[1]);
+      addPin.mockReturnValue({ edit });
+      rerenderMap(result);
+      await within(panel()!).findByText('Example Place');
+      await waitFor(() => {
+        expect(
+          within(panel()!).getByRole('button', { name: 'Close' })
+        ).toHaveFocus();
+      });
+    });
+
+    it('leaves the focus alone for a form that the popup opened', async () => {
+      const result = await renderRows();
+
+      fireEvent.click(rowEdits()[0]);
+      act(() => lastShell().onOpenPin(PINS[0].id));
+      fireEvent.click(
+        await within(await screen.findByRole('dialog')).findByRole('button', {
+          name: 'Edit',
+        })
+      );
+      addPin.mockReturnValue({ edit });
+      rerenderMap(result);
+      await within(panel()!).findByText('Example Place');
+      expect(document.body).toHaveFocus();
+    });
+
+    it('leaves the focus alone when an add form opens while the list reloads', async () => {
+      const result = await renderRows();
+      const third = { ...LISTED[0], id: PINS[2].id, placeName: 'Third Place' };
+      let release = () => {};
+
+      personRoute.mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            release = () =>
+              resolve(
+                Response.json({ person: OWNER, pins: [...LISTED, third] })
+              );
+          })
+      );
+      fireEvent.click(rowEdits()[1]);
+      fireEvent.click(screen.getByText('write'));
+      await waitFor(() => {
+        expect(personRoute).toHaveBeenCalledTimes(2);
+      });
+
+      // The form of the row closes, then an add form opens and closes while the list loads.
+      addPin.mockReturnValue({ edit });
+      rerenderMap(result);
+      addPin.mockReturnValue({ edit, panel: () => <p>The add form</p> });
+      rerenderMap(result);
+      addPin.mockReturnValue({ edit });
+      rerenderMap(result);
+      act(() => release());
+      await within(panel()!).findByText('Third Place');
+      expect(document.body).toHaveFocus();
+    });
+
+    it('leaves the focus alone when the Person goes away while the form is open', async () => {
+      const result = await renderRows();
+
+      fireEvent.click(rowEdits()[0]);
+      window.history.replaceState(null, '', '/');
+      rerenderMap(result);
+      addPin.mockReturnValue({ edit });
+      rerenderMap(result);
+      setUrl(OWNER.id);
+      rerenderMap(result);
+      await within(panel()!).findByText('Example Place');
+      expect(document.body).toHaveFocus();
+    });
+
+    it('leaves the focus alone when the list of the other Person fails to load', async () => {
+      const result = await renderRows();
+
+      fireEvent.click(rowEdits()[0]);
+      personRoute.mockImplementationOnce(() =>
+        Promise.resolve(new Response(null, { status: 401 }))
+      );
+      pickOf(PEOPLE[1]);
+      addPin.mockReturnValue({ edit });
+      rerenderMap(result);
+      await within(panel()!).findByRole('button', { name: 'Try again' });
+      pickOf(OWNER);
+      await within(panel()!).findByText('Example Place');
+      expect(document.body).toHaveFocus();
+    });
+
+    it('waits for the first load of the Pins before the focus moves', async () => {
+      let release = () => {};
+
+      fetchStub.mockImplementation((url: string) => {
+        if (url === '/data/pins') {
+          return new Promise(resolve => {
+            release = () => resolve(Response.json(PINS));
+          });
+        }
+
+        return url.startsWith('/data/people/')
+          ? personRoute(url)
+          : Promise.resolve(Response.json(DETAILS));
+      });
+      setUrl(OWNER.id);
+      addPin.mockReturnValue({ edit });
+      edit.mockReset();
+      openForm();
+
+      const utils = render(mapWithWriter());
+
+      await within(panel()!).findByText('Example Place');
+      fireEvent.click(rowEdits()[0]);
+      addPin.mockReturnValue({ edit });
+      rerenderMap(utils);
+      await within(panel()!).findByText('Example Place');
+      expect(document.body).toHaveFocus();
+      act(() => release());
+      await waitFor(() => {
+        expect(rowEdits()[0]).toHaveFocus();
+      });
+    });
+  });
+
   it('shows no button for a Pin that the map cannot show', async () => {
     setUrl(OWNER.id);
     personRoute.mockImplementation(() =>

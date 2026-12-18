@@ -38,19 +38,12 @@
             <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Name</x-import>
             <x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Dates</x-import>
             <span></span>
-            <span class="link" style="display: flex; padding-left: var(--space-inset-l); text-transform: none; visibility: hidden">Relationships<sc-if value="{{showPins}}" hint-placeholder-val="{{ false }}"><span style="padding-left: var(--space-gap-m)">Pins</span></sc-if></span>
+            <span class="link" style="display: flex; padding-left: var(--space-inset-l); text-transform: none; visibility: hidden">Relationships<span style="padding-left: var(--space-gap-m)">Pins</span></span>
           </div>
           <ul style="list-style: none; margin: 0; padding: 0">
             <sc-for list="{{rows}}" as="p" hint-placeholder-count="8">
               <li style="border-top: var(--border-hairline) solid var(--line)">
-                <div style="display: flex; align-items: center; gap: var(--space-gap-m); padding-right: var(--space-inset-l)">
-                  <div style="flex: 1; min-width: 0; margin-right: calc(-1 * var(--space-inset-l))">
-                    <x-import component-from-global-scope="KinScape.PersonRow" href="Person-edit.dc.html" relationships-href="Person-relationships.dc.html" surname="{{p.surname}}" given-names="{{p.givenNames}}" maiden-name="{{p.maidenName}}" matched-variant="{{p.matchedVariant}}" born="{{p.born}}" born-reading="{{p.bornReading}}" died="{{p.died}}" died-reading="{{p.diedReading}}" deceased="{{p.deceased}}"></x-import>
-                  </div>
-                  <sc-if value="{{p.pins}}" hint-placeholder-val="{{ false }}">
-                    <x-import component-from-global-scope="KinScape.TextLink" href="/">Pins</x-import>
-                  </sc-if>
-                </div>
+                <x-import component-from-global-scope="KinScape.PersonRow" href="Person-edit.dc.html" relationships-href="Person-relationships.dc.html" pins-href="/" surname="{{p.surname}}" given-names="{{p.givenNames}}" maiden-name="{{p.maidenName}}" matched-variant="{{p.matchedVariant}}" born="{{p.born}}" born-reading="{{p.bornReading}}" died="{{p.died}}" died-reading="{{p.diedReading}}" deceased="{{p.deceased}}"></x-import>
               </li>
             </sc-for>
           </ul>
@@ -75,7 +68,7 @@
   </x-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["list","no-match","empty","failed","pins"],"default":"list"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["list","no-match","empty","failed"],"default":"list"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -122,7 +115,7 @@ class Component extends DCLogic {
         if (!byName && !byMaiden) matchedVariant = variant;
       }
       const dated = p.d !== '—' && p.d !== 'Deceased';
-      rows.push({ surname: p.s, givenNames: p.g, maidenName: p.m || undefined, matchedVariant: matchedVariant, born: p.b, bornReading: reading(p.b), died: dated ? p.d : '', diedReading: dated ? reading(p.d) : '', deceased: p.d === 'Deceased', pins: view === 'pins' });
+      rows.push({ surname: p.s, givenNames: p.g, maidenName: p.m || undefined, matchedVariant: matchedVariant, born: p.b, bornReading: reading(p.b), died: dated ? p.d : '', diedReading: dated ? reading(p.d) : '', deceased: p.d === 'Deceased' });
     });
     const failed = view === 'failed';
     return {
@@ -135,8 +128,6 @@ class Component extends DCLogic {
       showFilter: view !== 'empty',
       filterOff: failed,
       showList: !failed && rows.length > 0,
-      // The "Pins" form (EXP-05): each row has a "Pins" text link after "Relationships", and the header holds room for it.
-      showPins: view === 'pins',
       showNoMatch: !failed && all.length > 0 && rows.length === 0,
       noMatchTitle: 'No one matches “' + this.state.query.trim() + '”',
       noMatchActions: [{ label: 'Clear the filter', onClick: () => this.setState({ query: '' }) }],

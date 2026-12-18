@@ -724,18 +724,6 @@
       "viewport": { "height": 844, "width": 392 }
     },
     {
-      "file": "People-list.dc.html",
-      "name": "people-list-pins",
-      "props": { "variant": "pins" },
-      "viewport": { "height": 900, "width": 1440 }
-    },
-    {
-      "file": "People-list-phone.dc.html",
-      "name": "people-list-pins-phone",
-      "props": { "variant": "pins" },
-      "viewport": { "height": 844, "width": 392 }
-    },
-    {
       "file": "Map-add-pin.dc.html",
       "name": "pin-form-lookup-busy",
       "props": { "variant": "lookup-busy" },

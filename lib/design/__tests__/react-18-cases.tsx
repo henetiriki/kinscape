@@ -588,6 +588,36 @@ export const CASES: [string, ReactElement][] = [
     />,
   ],
   [
+    'PersonRow · pins link',
+    <PersonRow
+      born='1832'
+      bornReading='In 1832'
+      died='1899'
+      diedReading='In 1899'
+      givenNames='Hendrik Willem'
+      href='/people/1'
+      key='pins'
+      pinsHref='/?person=1'
+      relationshipsHref='/people/1/relationships'
+      surname='Botha'
+    />,
+  ],
+  [
+    'PersonRow · phone, pins link',
+    <PersonRow
+      born='1832'
+      bornReading='In 1832'
+      died='1899'
+      diedReading='In 1899'
+      form='phone'
+      givenNames='Hendrik Willem'
+      href='/people/1'
+      key='phone-pins'
+      pinsHref='/?person=1'
+      surname='Botha'
+    />,
+  ],
+  [
     'RelationshipRow · child',
     <RelationshipRow
       born='1871'

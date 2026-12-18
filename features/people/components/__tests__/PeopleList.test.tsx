@@ -93,18 +93,24 @@ describe('PeopleList', () => {
     expect(links.map(link => link.textContent)).toEqual([
       'Botha, HendrikBorn about 1832, died between 1880 and 1885c. 1832 – 1880–1885Edit',
       'Relationships, Botha, Hendrik',
+      'Pins, Botha, Hendrik',
       'Cloete, Annanée PretoriusBorn unknown, died unknown? – ?Edit',
       'Relationships, Cloete, Anna',
+      'Pins, Cloete, Anna',
       'du Toit, MariaBorn in 18501850 –Edit',
       'Relationships, du Toit, Maria',
+      'Pins, du Toit, Maria',
     ]);
     expect(links.map(link => link.getAttribute('href'))).toEqual([
       '/people/hendrik',
       '/people/hendrik/relationships',
+      '/?person=hendrik',
       '/people/anna',
       '/people/anna/relationships',
+      '/?person=anna',
       '/people/maria',
       '/people/maria/relationships',
+      '/?person=maria',
     ]);
   });
 
@@ -279,17 +285,27 @@ describe('PeopleList', () => {
     });
 
     // NFR-05
-    it('is a look-up: the note, no Add a person, no link and no Edit', () => {
+    it('is a look-up: the note, no Add a person, no Edit and one Pins link for each row', () => {
       open();
       screen.getByText('To add or edit people, use a computer.');
       expect(screen.queryByRole('link', { name: 'Add a person' })).toBeNull();
       expect(screen.queryByText('Edit')).toBeNull();
       expect(screen.queryByText(/Relationships/)).toBeNull();
-      expect(
-        within(
-          screen.getByRole('list', { name: 'People, by surname' })
-        ).queryAllByRole('link')
-      ).toHaveLength(0);
+
+      const links = within(
+        screen.getByRole('list', { name: 'People, by surname' })
+      ).getAllByRole('link');
+
+      expect(links.map(link => link.textContent)).toEqual([
+        'Pins, Botha, Hendrik',
+        'Pins, Cloete, Anna',
+        'Pins, du Toit, Maria',
+      ]);
+      expect(links.map(link => link.getAttribute('href'))).toEqual([
+        '/?person=hendrik',
+        '/?person=anna',
+        '/?person=maria',
+      ]);
     });
 
     // PPL-01
@@ -300,9 +316,9 @@ describe('PeopleList', () => {
           .getAllByRole('listitem')
           .map(item => item.textContent)
       ).toEqual([
-        'Botha, HendrikBorn about 1832, died between 1880 and 1885c. 1832 – 1880–1885',
-        'Cloete, AnnaBorn unknown, died unknown? – ?née Pretorius',
-        'du Toit, MariaBorn in 18501850 –',
+        'Botha, HendrikBorn about 1832, died between 1880 and 1885c. 1832 – 1880–1885Pins, Botha, Hendrik',
+        'Cloete, AnnaBorn unknown, died unknown? – ?née PretoriusPins, Cloete, Anna',
+        'du Toit, MariaBorn in 18501850 –Pins, du Toit, Maria',
       ]);
     });
 

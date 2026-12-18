@@ -28,6 +28,20 @@ test.describe('the family Tree', () => {
       ).toHaveCount(0);
       await expect(page.getByText('Edit', { exact: true })).toHaveCount(0);
       await expect(page.getByText('Relationships')).toHaveCount(0);
+      await expect(
+        page.getByRole('list', { name: 'People, by surname' }).getByRole('link')
+      ).toHaveCount(13);
+    });
+
+    // EXP-05
+    test('a tap on Pins gives the map URL of the Person', async ({ page }) => {
+      await page.goto('/people');
+      await page
+        .getByRole('link', {
+          name: new RegExp(`^Pins\\s*, ${MARIA.surname}, ${MARIA.givenNames}$`),
+        })
+        .tap();
+      await expect(page).toHaveURL(new RegExp(`/\\?person=${MARIA.id}$`));
     });
 
     // NFR-05
@@ -49,7 +63,7 @@ test.describe('the family Tree', () => {
     const rows = page
       .getByRole('region', { name: 'People, by surname' })
       .getByRole('link')
-      .filter({ hasNotText: 'Relationships' });
+      .filter({ hasNotText: /Relationships|^Pins/ });
 
     await expect(rows).toHaveCount(13);
 
@@ -80,6 +94,20 @@ test.describe('the family Tree', () => {
     // One text in each of the 13 rows: a count of 0 would pass the check below for nothing.
     expect(found.reduce((total, { labels }) => total + labels, 0)).toBe(13);
     expect(found.reduce((total, { outside }) => total + outside, 0)).toBe(0);
+  });
+
+  // EXP-05
+  test('Pins opens the map with the panel of the Person', async ({ page }) => {
+    await page.goto('/people');
+    await page
+      .getByRole('link', {
+        name: new RegExp(`^Pins\\s*, ${MARIA.surname}, ${MARIA.givenNames}$`),
+      })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`/\\?person=${MARIA.id}$`));
+    await expect(
+      page.getByRole('complementary', { name: 'Person panel' })
+    ).toBeVisible();
   });
 
   // NFR-05

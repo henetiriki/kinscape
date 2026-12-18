@@ -137,7 +137,7 @@ export const SearchResults = ({
   );
 
   return framed ? (
-    <div className={styles.framed} onMouseDown={keepFocus}>
+    <div className={styles.framed} onMouseDown={keepFocus} role='presentation'>
       {listbox}
       {footer}
     </div>

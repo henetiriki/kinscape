@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -330,7 +331,7 @@ it.each([
   await press();
 
   expect(list()).toBeNull();
-  expect(screen.getByText(WARNING)).toBeInTheDocument();
+  screen.getByText(WARNING);
   expect((lookUp() as HTMLButtonElement).disabled).toBe(false);
   expect(field()).not.toBeDisabled();
 });
@@ -364,9 +365,8 @@ describe('the credit line', () => {
     type('Example Farm');
     await press();
 
-    const link = screen.getByRole('link', { name: 'OpenStreetMap' });
-
-    expect(link.closest('[role=listbox]')).toBeNull();
+    expect(within(screen.getByRole('listbox')).queryByRole('link')).toBeNull();
+    screen.getByRole('link', { name: 'OpenStreetMap' });
     expect(screen.getAllByRole('option')).toHaveLength(2);
     fireEvent.keyDown(field(), { key: 'ArrowDown' });
     fireEvent.keyDown(field(), { key: 'ArrowDown' });
@@ -390,6 +390,17 @@ describe('the credit line', () => {
     });
     expect(list()).toBeNull();
   });
+});
+
+// PIN-01, NFR-06
+it('closes the "no match" list when the focus moves to another control', async () => {
+  setup(async () => ({ ok: true, value: [] }));
+  type('Nowhere Road, Example');
+  await press();
+  fireEvent.blur(field(), {
+    relatedTarget: screen.getByRole('button', { name: 'Outside' }),
+  });
+  expect(list()).toBeNull();
 });
 
 // PIN-01 (GEO.5 D8)

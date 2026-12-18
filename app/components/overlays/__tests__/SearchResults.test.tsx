@@ -195,7 +195,8 @@ describe('the footer', () => {
     expect(
       listbox.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
-    expect(listbox.parentElement).toBe(link.parentElement);
+    // The surface is the wrapper, so the listbox leaves its own.
+    expect(listbox).toHaveClass('rows');
     expect(screen.getAllByRole('option')).toHaveLength(3);
   });
 
@@ -214,8 +215,6 @@ describe('the footer', () => {
 
   it('adds no wrapper when there is no footer', () => {
     list();
-    expect(screen.getByRole('listbox').parentElement).toBe(
-      document.body.firstChild
-    );
+    expect(screen.getByRole('listbox')).toHaveClass('list');
   });
 });

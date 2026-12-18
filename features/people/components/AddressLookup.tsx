@@ -4,7 +4,7 @@ import type { ChangeEvent, KeyboardEvent, RefObject } from 'react';
 
 import { useEffect, useId, useRef, useState } from 'react';
 
-import type { ResultGroup } from '@ks/app/components/overlays/types';
+import type { ResultGroup, ResultRow } from '@ks/app/components/overlays/types';
 import type { LookUp } from '@ks/features/people/components/types.ts';
 import type { Suggestion } from '@ks/lib/domain/places/types.ts';
 
@@ -183,6 +183,52 @@ const useAddressInput = (
   };
 };
 
+/** Whether the element in `box` holds `target`. A list with no credit line has no box. */
+const holds = (
+  box: RefObject<HTMLElement | null>,
+  target: EventTarget | null
+) => target instanceof Node && box.current?.contains(target) === true;
+
+const Warning = () => <Alert tone='warning'>{UNAVAILABLE}</Alert>;
+
+/** A press on a row picks its suggestion and closes the list. */
+const pickRow = (
+  found: Suggestion[],
+  row: ResultRow,
+  onPick: (suggestion: Suggestion) => void,
+  setOpen: (open: boolean) => void
+) => {
+  onPick(found[Number(row.id)]!);
+  setOpen(false);
+};
+
+/**
+ * The credit line under the rows. The focus can go back to the field from its link. Anywhere else
+ * closes the list.
+ */
+const Credit = ({
+  credit,
+  setOpen,
+  wrap,
+}: {
+  credit: RefObject<HTMLDivElement | null>;
+  setOpen: (open: boolean) => void;
+  wrap: RefObject<HTMLDivElement | null>;
+}) => (
+  <div
+    onBlur={event => {
+      if (
+        !holds(credit, event.relatedTarget) &&
+        event.relatedTarget !== wrap.current!.querySelector('input')
+      ) {
+        setOpen(false);
+      }
+    }}
+    ref={credit}>
+    <LookupCredit />
+  </div>
+);
+
 /**
  * The "Address as recorded" field of the add form, with its Look up button and the list "Address
  * matches" (PIN-01). A press, or Enter with the list closed, sends the address. Down and Up move the
@@ -208,8 +254,6 @@ export const AddressLookup = ({
   const group = groupOf(found);
   const active = keys.open ? group.rows[keys.active] : undefined;
   const activeId = active ? optionId(listId, active.id) : undefined;
-  const inCredit = (target: EventTarget | null) =>
-    target instanceof Node && credit.current!.contains(target);
   const listed = keys.open && (found.length > 0 || notice === 'none');
 
   return (
@@ -227,9 +271,7 @@ export const AddressLookup = ({
         lookUpDisabled={disabled || input.empty}
         name='address'
         onBlur={event => {
-          if (!(found.length > 0 && inCredit(event.relatedTarget))) {
-            setOpen(false);
-          }
+          if (!holds(credit, event.relatedTarget)) setOpen(false);
         }}
         onChange={input.onChange}
         onKeyDown={input.onKeyDown}
@@ -242,34 +284,16 @@ export const AddressLookup = ({
             empty={NO_MATCH}
             footer={
               found.length > 0 ? (
-                <div
-                  onBlur={event => {
-                    // The focus can go back to the field. Anywhere else closes the list.
-                    if (
-                      !inCredit(event.relatedTarget) &&
-                      event.relatedTarget !==
-                        wrap.current!.querySelector('input')
-                    ) {
-                      setOpen(false);
-                    }
-                  }}
-                  ref={credit}>
-                  <LookupCredit />
-                </div>
+                <Credit credit={credit} setOpen={setOpen} wrap={wrap} />
               ) : undefined
             }
             groups={[group]}
             id={listId}
             label='Address matches'
-            onPick={row => {
-              onPick(found[Number(row.id)]!);
-              setOpen(false);
-            }}
+            onPick={row => pickRow(found, row, onPick, setOpen)}
           />
         )}
-        {notice === 'unavailable' && (
-          <Alert tone='warning'>{UNAVAILABLE}</Alert>
-        )}
+        {notice === 'unavailable' && <Warning />}
       </LookupField>
     </div>
   );

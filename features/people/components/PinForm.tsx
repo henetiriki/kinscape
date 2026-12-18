@@ -424,6 +424,20 @@ const offeredName = (
     ? pick.name
     : undefined;
 
+/** Look up and "Use this name": the address field's props, and the name that the last pick offers. */
+const useLookUp = (
+  props: PinFormProps,
+  coordinates: ReturnType<typeof useCoordinates>,
+  place: ReturnType<typeof usePlaceFields>
+) => {
+  const [lookPick, setLookPick] = useState<Suggestion>();
+
+  return {
+    lookUp: lookUpOf(props, coordinates, place, setLookPick),
+    offeredName: offeredName(lookPick, place.view.coordinates, place.placeName),
+  };
+};
+
 const usePinForm = (
   props: PinFormProps,
   form: RefObject<HTMLFormElement | null>
@@ -441,7 +455,7 @@ const usePinForm = (
     ({ id }) => id === editState.fields?.personId
   );
   const place = usePlaceFields(props, editState);
-  const [lookPick, setLookPick] = useState<Suggestion>();
+  const look = useLookUp(props, coordinates, place);
 
   useEscClose(form, onCancel);
 
@@ -480,9 +494,8 @@ const usePinForm = (
     failed,
     loadFailed,
     loading,
-    lookUp: lookUpOf(props, coordinates, place, setLookPick),
+    ...look,
     messages,
-    offeredName: offeredName(lookPick, place.view.coordinates, place.placeName),
     people,
     placeName: place.placeName,
     save,

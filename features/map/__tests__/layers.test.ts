@@ -771,7 +771,7 @@ describe('pinsLayer', () => {
 
   // EXP-03
   describe('with a keep predicate', () => {
-    const notBirth = ({ eventType }: MapPin) => eventType !== 'birth';
+    const notBirth = ({ eventType }: UnmappedPin) => eventType !== 'birth';
     const at = (
       id: number,
       eventType: MapPin['eventType'],
@@ -863,7 +863,7 @@ describe('pinsLayer', () => {
       layer.markers!(toDay(day), undefined, () => {}).filter(
         ({ key }) => key === 'ocean'
       );
-    const countOf = (marker: { node: ReactElement }) =>
+    const countOf = (marker: { node: unknown }) =>
       (marker.node as ReactElement<ComponentProps<typeof OceanGroup>>).props;
     // A residence from 1840 to 1855.
     const RESIDENT: UnmappedPin = {

@@ -60,12 +60,10 @@ describe('OceanGroup', () => {
   it('is no button, and takes no focus, with no handler', () => {
     render(<OceanGroup count={3} />);
 
+    const group = screen.getByRole('img', { name: 'No known place · 3 Pins' });
+
     expect(screen.queryByRole('button')).toBeNull();
-    expect(
-      screen
-        .queryByRole('img', { name: 'No known place · 3 Pins' })
-        .getAttribute('tabindex')
-    ).toBeNull();
+    expect(group.getAttribute('tabindex')).toBeNull();
   });
 
   it('is a button that calls its handler with a handler', () => {

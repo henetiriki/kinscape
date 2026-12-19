@@ -1120,11 +1120,11 @@ export type Validity = {
 };
 
 /** The rows of the Legend, in the order it draws them. */
-declare const LEGEND_ROWS: readonly ["border", "approximate", "contested", "uncertain", "inferred", "events"];
-/** The rows that `Legend` draws with no `rows` prop: each row but `inferred`, so a board that mounts it with no rows keeps its look. */
+declare const LEGEND_ROWS: readonly ["border", "approximate", "contested", "uncertain", "inferred", "noPlace", "events"];
+/** The rows that `Legend` draws with no `rows` prop: each row but `inferred` and `noPlace`, so a board that mounts it with no rows keeps its look. */
 declare const BASE_LEGEND_ROWS: ("border" | "approximate" | "contested" | "uncertain" | "events")[];
 /** The rows for the marks the live map draws. BND-04 adds `contested`. */
-declare const DRAWN_LEGEND_ROWS: ("border" | "approximate" | "uncertain" | "inferred" | "events")[];
+declare const DRAWN_LEGEND_ROWS: ("border" | "approximate" | "uncertain" | "inferred" | "noPlace" | "events")[];
 
 export type ContestedYears = {
     from: number;
@@ -1645,7 +1645,7 @@ export type DateDockProps = Parameters<typeof DateDock>[0];
  * "Reading the map": how borders, contested claims, uncertain dates and Event types are drawn. The
  * swatches are decoration. A line and a pin take percentages of their box, so they fill it when it
  * grows with the text. `rows` lists the rows to draw, and the default is all of them but
- * "Inferred place". The live map lists only the marks it draws.
+ * "Inferred place" and "No known place". The live map lists only the marks it draws.
  */
 export declare const Legend: ({ rows, }: {
     rows?: readonly LegendRow[];
@@ -1662,7 +1662,20 @@ export declare const CountMarker: ({ count, selected, state, ...rest }: {
     selected?: boolean;
     state?: ControlState;
 } & Omit<ComponentProps<"button">, "aria-label" | "children" | "className">) => import("react").JSX.Element;
+/**
+ * The ocean group (PIN-10): one pill, "No known place · {count}", for the Unmapped pins on the Map
+ * date. The name is "No known place · {count} Pins", or "· 1 Pin". With `onClick` it is a button
+ * with the five looks of the board. With none it is a `span` that has no hover, focus or pressed
+ * look, so no user meets a button with no action. `role="img"` gives that `span` its name.
+ */
+export declare const OceanGroup: ({ count, onClick, selected, state, }: {
+    count: number;
+    onClick?: () => void;
+    selected?: boolean;
+    state?: ControlState;
+}) => import("react").JSX.Element;
 export type CountMarkerProps = Parameters<typeof CountMarker>[0];
+export type OceanGroupProps = Parameters<typeof OceanGroup>[0];
 
 /**
  * The Pins of one Place, spread around it (PIN-06). Each Pin is a 44px target with its Event glyph.

@@ -48,18 +48,20 @@ Recommended: A, because the cut would reword rules that this Chore does not chan
 
 ## Files that change
 
-| File                                  | Origin  | New / changed | What                                                                                                                             |
-| ------------------------------------- | ------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/pr-checks.mts`               | planned | Changed       | `approved()` in Ctx, the approval commit, the new `TEST_FILE`, the label, the failure line                                       |
-| `scripts/__tests__/pr-checks.test.ts` | planned | Changed       | The fake `gh` answers the commits call. The `Edited tests` cases change to approved plans and the new line. New cases in _Proof_ |
-| `scripts/hand-back.mts`               | planned | Changed       | `tablePaths` skips a struck row                                                                                                  |
-| `scripts/__tests__/hand-back.test.ts` | planned | Changed       | A struck row gives no path and sets no label                                                                                     |
-| `scripts/github/labels.sh`            | planned | Changed       | `tests: accepted`, "The tech lead accepts an edited test that the approved plan does not list"                                   |
-| `scripts/word-count.mts`              | planned | Changed       | D1: the `plans.md` budget                                                                                                        |
-| `plans/TEMPLATE.md`                   | planned | Changed       | The `Origin` column, and the comment names the files-table rule                                                                  |
-| `.claude/rules/topics/plans.md`       | planned | Changed       | Hand-back path. The files-table paragraph                                                                                        |
-| `.claude/rules/topics/tests.md`       | planned | Changed       | Hand-back path. The link sentence                                                                                                |
-| `.github/agent/build.md`              | planned | Changed       | Hand-back path. The step before the push                                                                                         |
+| File                                            | Origin     | New / changed | What                                                                                                                             |
+| ----------------------------------------------- | ---------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/pr-checks.mts`                         | planned    | Changed       | `approved()` in Ctx, the approval commit, the new `TEST_FILE`, the label, the failure line                                       |
+| `scripts/__tests__/pr-checks.test.ts`           | planned    | Changed       | The fake `gh` answers the commits call. The `Edited tests` cases change to approved plans and the new line. New cases in _Proof_ |
+| `scripts/hand-back.mts`                         | planned    | Changed       | `tablePaths` skips a struck row                                                                                                  |
+| `scripts/__tests__/hand-back.test.ts`           | planned    | Changed       | A struck row gives no path and sets no label                                                                                     |
+| `scripts/github/labels.sh`                      | planned    | Changed       | `tests: accepted`, "The tech lead accepts an edited test that the approved plan does not list"                                   |
+| `scripts/word-count.mts`                        | planned    | Changed       | D1: the `plans.md` budget                                                                                                        |
+| `plans/TEMPLATE.md`                             | planned    | Changed       | The `Origin` column, and the comment names the files-table rule                                                                  |
+| `.claude/rules/topics/plans.md`                 | planned    | Changed       | Hand-back path. The files-table paragraph                                                                                        |
+| `.claude/rules/topics/tests.md`                 | planned    | Changed       | Hand-back path. The link sentence                                                                                                |
+| `.github/agent/build.md`                        | planned    | Changed       | Hand-back path. The step before the push                                                                                         |
+| `scripts/__tests__/plan-rule-citations.test.ts` | additional | Changed       | The new anchor `files-table` goes into the anchors that the test expects under _Before you draft_                                |
+| `scripts/__tests__/word-count.test.ts`          | additional | Changed       | D1 raises the `plans.md` budget, so the budget that the test expects is 610, not 570                                             |
 
 ## Order of work
 
@@ -99,4 +101,6 @@ Recommended: A, because the cut would reword rules that this Chore does not chan
 
 ## Deviations
 
+- Big: two existing tests change that the approved table did not list: `plan-rule-citations.test.ts` (the anchor `files-table`) and `word-count.test.ts` (the `plans.md` budget). The new `Edited tests` check fails this PR until the tech lead adds `tests: accepted`. No assertion is loosened: each expected value follows a change of this plan.
+- D1 sets the `plans.md` budget to 610, not 600: the new paragraph has 83 words.
 - `pr-checks.mts` keeps `TEST_FILE` and adds `TEST_NAME` for the edited-tests check: `counts` uses `TEST_FILE` for the Size estimate of `spec-size-local.mts`.

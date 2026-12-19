@@ -23,6 +23,7 @@ The plan is approved and its decisions are recorded: `scripts/agent-approve.mts`
    - Run `gh pr view <n> --json commits`. Skip each row whose path a `build(<id>)` commit subject lists.
    - Commit each built row as `build(<id>): <row path>`. A component and its test share one commit ([missing-components rule](../../.claude/rules/topics/scope.md#missing-components)). List both paths in its subject: `build(<id>): <component path>, <test path>`. A row commit does not mark the plan table.
    - Run the checks that the [checks-per-run table](../../.claude/rules/topics/tests.md#checks-per-run) gives a CI build, in its order.
+   - Compare `git diff --name-status origin/main...HEAD` with the plan table ([files-table rule](../../.claude/rules/topics/plans.md#files-table)).
    - Push once, after the last checks, whether they pass or fail. Do not push between rows.
 4. If every check passes, run the [ready check](../../.claude/rules/topics/pull-requests.md#ready-check).
 5. Set the PR title and body as the [title-and-body rule](../../.claude/rules/topics/pull-requests.md#title-and-body) says. Keep the reword line.

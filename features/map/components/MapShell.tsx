@@ -444,6 +444,8 @@ type ShellProps = {
   pin?: PinProp;
   /** The search of the `search` slot: the bar on a desktop, the Account pill on a phone. */
   search?: Search;
+  /** The modal sheet of a phone, such as the Person sheet. A desktop draws none. */
+  sheet?: (map: ShellMap) => ReactNode;
   sources: Source[];
   /** A `Toast` for the result of an action, at the bottom centre above the dock. */
   toast?: ReactNode;
@@ -746,6 +748,7 @@ const shellMapOf = (state: ShellState): ShellMap => ({
     close();
     state.setCloses(count => count + 1);
   },
+  foldSheet: () => state.setSheetExpanded(false),
   lastDay: state.lastDay,
   mapDay: state.mapDay,
   moveTo: state.moveTo,
@@ -898,6 +901,7 @@ export const MapShell = (shellProps: ShellProps) => {
             <DrawnLegend />
           </Sheet>
         ))}
+      {phone && props.sheet?.(shellMapOf(state))}
       <SourcesDialog
         onClose={() => state.setShowSources(false)}
         open={state.showSources}

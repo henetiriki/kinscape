@@ -41,9 +41,11 @@ it('shows the legend with "Inferred place" and each row, and no Boundaries group
 it('shows the legend row "No known place"', async () => {
   render(await LegendPage());
 
-  within(
+  const panel = within(
     screen.getByRole('complementary', { name: 'Layers and filters' })
-  ).getByText('No known place');
+  );
+
+  expect(panel.getByText('No known place').textContent).toBe('No known place');
 });
 
 // PIN-10

@@ -428,6 +428,29 @@ const useLinksLoad = (phone: boolean) => {
 };
 
 /**
+ * The function that gives the day on which a kept Pin or Unmapped pin shows nearest to a day. It is
+ * `undefined` until a Pin or an Unmapped pin has loaded, so a Tree with neither gets no notice.
+ */
+const useNearest = (
+  data: MapPin[] | undefined,
+  unmapped: undefined | UnmappedPin[],
+  keeps: (pin: UnmappedPin) => boolean,
+  years: number
+) => {
+  const kept = useMemo(
+    () => [
+      ...shownPins((data ?? []).filter(keeps), years),
+      ...shownPins((unmapped ?? []).filter(keeps), years),
+    ],
+    [data, keeps, unmapped, years]
+  );
+
+  return data?.length || unmapped?.length
+    ? (day: Day, lastDay: Day) => nearestShownDay(kept, day, lastDay)
+    : undefined;
+};
+
+/**
  * The filters, the layers they draw and the `filters` prop of the shell. The filters live in state,
  * so a reload turns each chip on (MAP-10 can add the URL later). A filter that hides the open Pin
  * closes its popup. `nearest` is the day on which a kept Pin shows nearest to a day; it is
@@ -437,7 +460,6 @@ const useLinksLoad = (phone: boolean) => {
  */
 const useFilteredPins = (
   data: MapPin[] | undefined,
-  unmapped: undefined | UnmappedPin[],
   years: number,
   open: MapPin | undefined,
   close: () => void,
@@ -449,6 +471,7 @@ const useFilteredPins = (
     people: ReturnType<typeof usePeopleLoad>;
   }
 ) => {
+  const { data: unmapped } = useUnmappedPins();
   const [filters, setFilters] = useState<PinFilters>(NO_FILTERS);
   const context = useMemo(
     () => ({ links: links.links, people: people.people }),
@@ -464,13 +487,7 @@ const useFilteredPins = (
     ],
     [data, keeps, unmapped, years]
   );
-  const kept = useMemo(
-    () => [
-      ...shownPins((data ?? []).filter(keeps), years),
-      ...shownPins((unmapped ?? []).filter(keeps), years),
-    ],
-    [data, keeps, unmapped, years]
-  );
+  const nearest = useNearest(data, unmapped, keeps, years);
   const choices = useMemo(() => peopleChoices(people.people), [people.people]);
   const branchChoices = useMemo(
     () => peopleChoices(people.people, 'Choose a person'),
@@ -483,10 +500,7 @@ const useFilteredPins = (
 
   return {
     filters: {
-      nearest:
-        data?.length || unmapped?.length
-          ? (day: Day, lastDay: Day) => nearestShownDay(kept, day, lastDay)
-          : undefined,
+      nearest,
       onChange: (value: PinFilters) => {
         setFilters(value);
 
@@ -614,8 +628,7 @@ export const MapWithPins = (props: MapWithPinsProps) => {
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
   const { close, open, openPin } = useOpenPin(data, add.closeClick);
   const names = usePlaceNames(openPin);
-  const { data: unmapped } = useUnmappedPins();
-  const filtered = useFilteredPins(data, unmapped, years, open, close, loads);
+  const filtered = useFilteredPins(data, years, open, close, loads);
   const { keeps } = filtered;
   const { forms, person } = usePersonForms(add, {
     close,

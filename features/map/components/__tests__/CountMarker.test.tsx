@@ -52,9 +52,9 @@ describe('OceanGroup', () => {
   it('has the name "No known place · 1 Pin" for one Pin', () => {
     render(<OceanGroup count={1} />);
 
-    expect(
-      screen.getByRole('img', { name: 'No known place · 1 Pin' })
-    ).toBeDefined();
+    const group = screen.getByRole('img', { name: 'No known place · 1 Pin' });
+
+    expect(group.textContent).toBe('No known place · 1');
   });
 
   it('is no button, and takes no focus, with no handler', () => {

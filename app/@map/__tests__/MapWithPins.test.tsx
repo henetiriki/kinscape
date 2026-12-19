@@ -122,6 +122,8 @@ const PINS = [
   pinOf(2, '1900-01-01', '1910-01-01'),
   pinOf(3, '1950-01-01', null),
 ];
+/** The answer of `/data/pins` for these Pins, with no Unmapped pin. */
+const treeOf = (pins: unknown[]) => Response.json({ pins, unmapped: [] });
 const TODAY = toDay('2026-10-21');
 // What the shell gives a pick: the Map date is today, and no Polity data has loaded.
 const MAP = {
@@ -226,7 +228,7 @@ afterEach(() => {
 describe('MapWithPins', () => {
   // EXP-02
   it('passes the shell its props, and the Polities row, the Pins row and the halo row in order', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
 
     expect(shell.mock.calls[0][0]).toMatchObject(props);
@@ -245,7 +247,7 @@ describe('MapWithPins', () => {
 
   // PIN-01
   it('passes the action and the panel of the add-pin hook', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     addPin.mockReturnValue({ action: 'ACTION', panel: 'PANEL' });
     renderMap();
 
@@ -260,7 +262,7 @@ describe('MapWithPins', () => {
   });
 
   it('shows "0 of 0" before the Pins load and counts them for the Map date after', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
 
     expect(captions()).toBe(EMPTY);
@@ -271,7 +273,7 @@ describe('MapWithPins', () => {
   });
 
   it('shows "0 of 0" and no message for a Tree with no Pins', async () => {
-    fetchStub.mockResolvedValue(Response.json([]));
+    fetchStub.mockResolvedValue(treeOf([]));
     renderMap();
 
     await waitFor(() => {
@@ -282,7 +284,7 @@ describe('MapWithPins', () => {
   });
 
   it('sends one request for the Pins', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
 
     await waitFor(() => {
@@ -295,7 +297,7 @@ describe('MapWithPins', () => {
   it('says the Pins did not load, and loads them again on "Try again"', async () => {
     fetchStub
       .mockResolvedValueOnce(new Response(null, { status: 401 }))
-      .mockResolvedValueOnce(Response.json(PINS));
+      .mockResolvedValueOnce(treeOf(PINS));
     renderMap();
 
     const alert = await screen.findByRole('alert');
@@ -429,7 +431,7 @@ describe('the person search', () => {
 
   const pickEmptyPlace = async () => {
     phoneOn();
-    fetchStub.mockResolvedValue(Response.json(ONE_PIN));
+    fetchStub.mockResolvedValue(treeOf(ONE_PIN));
     placesStub.mockResolvedValue(Response.json([EMPTY_PLACE]));
     renderMap();
     await ready();
@@ -439,7 +441,7 @@ describe('the person search', () => {
   };
 
   it('disables the field while the Pins load, and enables it after', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
     expect(lastShell().search.disabled).toBe(true);
     await ready();
@@ -453,7 +455,7 @@ describe('the person search', () => {
   });
 
   it('keeps the field disabled after a failed Persons load', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     peopleStub.mockResolvedValue(new Response(null, { status: 401 }));
     renderMap();
     await screen.findByText('Your people did not load.');
@@ -462,7 +464,7 @@ describe('the person search', () => {
 
   // D4, D13
   it('keeps the field disabled after a failed Places load, and shows the toast with "Try again"', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     placesStub.mockResolvedValue(new Response(null, { status: 401 }));
     renderMap();
     await screen.findByText('Your places did not load.');
@@ -475,7 +477,7 @@ describe('the person search', () => {
   });
 
   it('keeps the field disabled while the Places load', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     placesStub.mockImplementation(() => new Promise(() => {}));
     renderMap();
     await waitFor(() => {
@@ -486,7 +488,7 @@ describe('the person search', () => {
 
   // D13
   it('shows the Places toast after the Family links toast', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     linksStub.mockResolvedValue(new Response(null, { status: 401 }));
     placesStub.mockResolvedValue(new Response(null, { status: 401 }));
     renderMap();
@@ -498,7 +500,7 @@ describe('the person search', () => {
 
   // D9, D4
   it('picks a Place: the field gets its name and the message shows in the toast slot', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     placesStub.mockResolvedValue(
       Response.json([
         {
@@ -563,7 +565,7 @@ describe('the person search', () => {
   // D17
   it('shows the error toast again when the message closes', async () => {
     phoneOn();
-    fetchStub.mockResolvedValue(Response.json(ONE_PIN));
+    fetchStub.mockResolvedValue(treeOf(ONE_PIN));
     placesStub.mockResolvedValue(Response.json([EMPTY_PLACE]));
     linksStub.mockResolvedValue(new Response(null, { status: 401 }));
     renderMap();
@@ -579,7 +581,7 @@ describe('the person search', () => {
   });
 
   it('opens the popup of the first Pin when the move ends', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
     await ready();
 
@@ -624,7 +626,7 @@ describe('the Pin popup', () => {
   });
 
   const answer = (url: string) => {
-    if (url === '/data/pins') return Promise.resolve(Response.json(PINS));
+    if (url === '/data/pins') return Promise.resolve(treeOf(PINS));
 
     return Promise.resolve(
       url === `/data/pins/${FIRST.id}`
@@ -655,7 +657,7 @@ describe('the Pin popup', () => {
 
     fetchStub.mockImplementation((url: string) =>
       Promise.resolve(
-        url === '/data/pins' ? Response.json([birth]) : Response.json(DETAILS)
+        url === '/data/pins' ? treeOf([birth]) : Response.json(DETAILS)
       )
     );
     renderMap();
@@ -682,7 +684,7 @@ describe('the Pin popup', () => {
 
     fetchStub.mockImplementation((url: string) =>
       Promise.resolve(
-        url === '/data/pins' ? Response.json([birth]) : Response.json(DETAILS)
+        url === '/data/pins' ? treeOf([birth]) : Response.json(DETAILS)
       )
     );
     renderMap();
@@ -924,7 +926,7 @@ describe('the Pin popup', () => {
       );
 
     it('counts the written Pin while the reload of /data/pins has not answered', async () => {
-      fetchStub.mockResolvedValueOnce(Response.json(PINS));
+      fetchStub.mockResolvedValueOnce(treeOf(PINS));
       renderWithWriter();
       await waitFor(() => {
         expect(captions()).toBe(LOADED);
@@ -941,7 +943,7 @@ describe('the Pin popup', () => {
     });
 
     it('shows the toast of a failed reload and keeps the written Pin', async () => {
-      fetchStub.mockResolvedValueOnce(Response.json(PINS));
+      fetchStub.mockResolvedValueOnce(treeOf(PINS));
       renderWithWriter();
       await waitFor(() => {
         expect(captions()).toBe(LOADED);
@@ -1291,7 +1293,7 @@ describe('the Pin popup', () => {
           Promise.resolve(
             url === `/data/pins/${FIRST.id}`
               ? Response.json({ ...DETAILS, placeNames: [], placeVersion: 9 })
-              : Response.json(PINS)
+              : treeOf(PINS)
           )
         );
         press('Reload');
@@ -1339,7 +1341,7 @@ describe('the Pin popup', () => {
         withPlaces([]);
         fetchStub.mockImplementation((url: string) =>
           url === '/data/pins'
-            ? Promise.resolve(Response.json(PINS))
+            ? Promise.resolve(treeOf(PINS))
             : new Promise<Response>(() => {})
         );
         mapDay.value = toDay('1950-01-01');
@@ -1407,14 +1409,14 @@ describe('the filters', () => {
   };
 
   it('starts with each chip on', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
     await loaded();
     expect(lastShell().filters.value).toEqual(NO_FILTERS);
   });
 
   it('gives the layer the kept Pins only, and sends no request', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
     await loaded();
     act(() => lastShell().filters.onChange(withoutResidence));
@@ -1431,7 +1433,7 @@ describe('the filters', () => {
     fetchStub.mockImplementation((url: string) =>
       Promise.resolve(
         url === '/data/pins'
-          ? Response.json(PINS)
+          ? treeOf(PINS)
           : Response.json({ eventType: 'residence', givenNames: 'A' })
       )
     );
@@ -1449,7 +1451,7 @@ describe('the filters', () => {
     fetchStub.mockImplementation((url: string) =>
       Promise.resolve(
         url === '/data/pins'
-          ? Response.json(PINS)
+          ? treeOf(PINS)
           : Response.json({ eventType: 'residence', givenNames: 'A' })
       )
     );
@@ -1463,7 +1465,7 @@ describe('the filters', () => {
   });
 
   it('gives the shell no `nearest` before a Pin loads, or for a Tree with no Pins', async () => {
-    fetchStub.mockResolvedValue(Response.json([]));
+    fetchStub.mockResolvedValue(treeOf([]));
     renderMap();
     expect(lastShell().filters.nearest).toBeUndefined();
     await waitFor(() => {
@@ -1473,7 +1475,7 @@ describe('the filters', () => {
   });
 
   it('gives `nearest` the nearest day of a kept Pin', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
     await loaded();
     // Pin 1 shows from 1840-01-01 to 1855-01-01 (a Range event).
@@ -1498,7 +1500,7 @@ describe('the filters', () => {
     const NONE = '0 of 3 shown on this date | 0 of 3 shown on this date';
 
     it('lists Anyone, then each Person in the order of the names, with the labels', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       renderMap();
       await peopleLoaded();
 
@@ -1515,7 +1517,7 @@ describe('the filters', () => {
     });
 
     it('disables both fields while the Persons load, with no message', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       peopleStub.mockImplementation(() => new Promise(() => {}));
       renderMap();
       await loaded();
@@ -1528,7 +1530,7 @@ describe('the filters', () => {
     });
 
     it('shows only the Pins of the picked Person', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       renderMap();
       await peopleLoaded();
       only({ person: idOf(PEOPLE[0]) });
@@ -1538,7 +1540,7 @@ describe('the filters', () => {
     });
 
     it('shows the Pins of each Person that a token matches, and no request goes out', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       renderMap();
       await peopleLoaded();
       only({ surnames: ['rossouw'] });
@@ -1554,7 +1556,7 @@ describe('the filters', () => {
     });
 
     it('lists the spellings of the kept Persons in the line under Surname', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       renderMap();
       await peopleLoaded();
       only({ surnames: ['rossouw'] });
@@ -1571,7 +1573,7 @@ describe('the filters', () => {
       fetchStub.mockImplementation((url: string) =>
         Promise.resolve(
           url === '/data/pins'
-            ? Response.json(PINS)
+            ? treeOf(PINS)
             : Response.json({ eventType: 'residence', givenNames: 'A' })
         )
       );
@@ -1585,7 +1587,7 @@ describe('the filters', () => {
     });
 
     it('lists only Anyone for a Tree with no Persons, and nothing fails', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       peopleStub.mockImplementation(() => Promise.resolve(Response.json([])));
       renderMap();
       await peopleLoaded();
@@ -1598,7 +1600,7 @@ describe('the filters', () => {
 
     // D3
     it('disables both fields after a failed load, and "Try again" asks again', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       peopleStub
         .mockImplementationOnce(() =>
           Promise.resolve(new Response(null, { status: 401 }))
@@ -1620,7 +1622,7 @@ describe('the filters', () => {
 
     // D3: TanStack Query keeps the old Persons after a reload that fails.
     it('disables both fields after a reload that fails', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       render(
         <QueryProvider>
           <MapWithPins {...props} />
@@ -1670,7 +1672,7 @@ describe('the filters', () => {
       act(() => lastShell().filters.onChange({ ...NO_FILTERS, ...extra }));
 
     it('keeps the Pins of X and of each descendant, and of X and each ancestor, with no other request', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       renderMap();
       await branchReady();
       branch({ branch: 'descendants', branchPerson: idOf(PEOPLE[1]) });
@@ -1684,7 +1686,7 @@ describe('the filters', () => {
     });
 
     it('lists "Choose a person" first in the choices of the second field', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       renderMap();
       await branchReady();
 
@@ -1696,7 +1698,7 @@ describe('the filters', () => {
 
     // D4
     it('disables Branch while the links load, with no message', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       linksStub.mockImplementation(() => new Promise(() => {}));
       renderMap();
       await loaded();
@@ -1710,7 +1712,7 @@ describe('the filters', () => {
 
     // D4
     it('disables Branch while the Persons fail, and leaves Person and Surname to the Persons', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       peopleStub.mockImplementation(() =>
         Promise.resolve(new Response(null, { status: 401 }))
       );
@@ -1724,7 +1726,7 @@ describe('the filters', () => {
 
     // D4
     it('shows the links toast after a failed load, and "Try again" enables Branch', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       linksStub
         .mockImplementationOnce(() =>
           Promise.resolve(new Response(null, { status: 401 }))
@@ -1765,7 +1767,7 @@ describe('the filters', () => {
 
     // D5
     it('asks again for the links that a saved link marks as stale', async () => {
-      fetchStub.mockResolvedValue(Response.json(PINS));
+      fetchStub.mockResolvedValue(treeOf(PINS));
       render(
         <QueryProvider>
           <MapWithPins {...props} />
@@ -1789,7 +1791,7 @@ describe('the filters', () => {
       fetchStub.mockImplementation((url: string) =>
         Promise.resolve(
           url === '/data/pins'
-            ? Response.json(PINS)
+            ? treeOf(PINS)
             : Response.json({ eventType: 'residence', givenNames: 'A' })
         )
       );
@@ -1802,7 +1804,7 @@ describe('the filters', () => {
   });
 
   it('gives `nearest` no day after the last day', async () => {
-    fetchStub.mockResolvedValue(Response.json(PINS));
+    fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
     await loaded();
     // Each Pin starts in 1840 or later.
@@ -1845,7 +1847,7 @@ describe('the Person panel', () => {
       Promise.resolve(Response.json({ person: OWNER, pins: LISTED }))
     );
     fetchStub.mockImplementation((url: string) => {
-      if (url === '/data/pins') return Promise.resolve(Response.json(PINS));
+      if (url === '/data/pins') return Promise.resolve(treeOf(PINS));
 
       return url.startsWith('/data/people/')
         ? personRoute(url)
@@ -1998,7 +2000,7 @@ describe('the Person panel', () => {
   it('shows no toast for a Person with no Pins, and the panel opens', async () => {
     fetchStub.mockImplementation((url: string) =>
       url === '/data/pins'
-        ? Promise.resolve(Response.json([PINS[0]]))
+        ? Promise.resolve(treeOf([PINS[0]]))
         : personRoute(url)
     );
     renderMap();
@@ -2515,7 +2517,7 @@ describe('the Person panel', () => {
       fetchStub.mockImplementation((url: string) => {
         if (url === '/data/pins') {
           return new Promise(resolve => {
-            release = () => resolve(Response.json(PINS));
+            release = () => resolve(treeOf(PINS));
           });
         }
 

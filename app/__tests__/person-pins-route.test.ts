@@ -15,6 +15,7 @@ import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 
 // EXP-05, PIN-05, NFR-10. Data is synthetic.
 const NO_PINS = '01900000-0000-7000-8000-0000000000a2';
+const NO_PLACES = '01900000-0000-7000-8000-0000000000a5';
 const THREE = '01900000-0000-7000-8000-0000000000a3';
 const ONLY_IN_B = '01900000-0000-7000-8000-0000000000a4';
 const NO_PERSON = '01900000-0000-7000-8000-0000000000a9';
@@ -32,6 +33,7 @@ type Body = {
     id: string;
     placeName?: string;
   }[];
+  unmapped: { date1: string; id: string }[];
 };
 type Setup = Awaited<ReturnType<typeof setup>>;
 
@@ -161,6 +163,7 @@ describe('GET /data/people/{id}/pins', () => {
     expect(response.status).toBe(200);
     expect(body.person).toMatchObject({ givenNames: 'Carl', id: NO_PINS });
     expect(body.pins).toEqual([]);
+    expect(body.unmapped).toEqual([]);
   });
 
   // NFR-10
@@ -233,8 +236,8 @@ describe('GET /data/people/{id}/pins', () => {
     expect(await response.text()).toBe('');
   });
 
-  // PIN-10
-  it('leaves out a Pin with no Place and asks for no Place for it', async () => {
+  // PIN-05, PIN-10
+  it('gives a Pin with no Place the Place of the previous Pin, with an empty chain, and asks for no Place for it', async () => {
     const made = await setup();
     const tree = await made.open('a');
 
@@ -253,8 +256,72 @@ describe('GET /data/people/{id}/pins', () => {
 
     expect(body.pins.map(({ id }) => id)).toEqual([
       '01900000-0000-7000-b000-0000000000d1',
+      '01900000-0000-7000-b000-0000000000d3',
     ]);
+    expect(body.pins[1]).toMatchObject({
+      chain: [],
+      inferredFrom: '01900000-0000-7000-b000-0000000000d1',
+      placeId: PLACE,
+    });
+    expect(body.unmapped).toEqual([]);
     expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  // PIN-10
+  it('lists the Pins of a Person with no Pin with a Place as Unmapped pins, in date order', async () => {
+    const made = await setup();
+    const tree = await made.open('a');
+
+    await tree.persons.create({
+      givenNames: 'Carl',
+      id: NO_PLACES,
+      surname: 'Smit a',
+    } as never);
+
+    for (const [n, date] of ['1860', '1850'].entries()) {
+      await tree.pins.create(
+        pinInputSchema.parse({
+          date,
+          eventType: 'residence',
+          id: `01900000-0000-7000-b000-0000000000e${n}`,
+          personId: NO_PLACES,
+        })
+      );
+    }
+
+    made.signInAs('a');
+
+    const get = vi.spyOn(made.store, 'findPlace');
+    const body = (await (await ask(NO_PLACES)).json()) as Body;
+
+    expect(body.pins).toEqual([]);
+    expect(body.unmapped.map(({ date1 }) => date1)).toEqual(['1850', '1860']);
+    expect(JSON.stringify(body.unmapped)).not.toMatch(/placeId|latitude|chain/);
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  // PIN-10
+  it('lists a Pin as unmapped after an update removes the only Place of its Person', async () => {
+    const made = await setup();
+    const tree = await made.open('a');
+
+    await tree.pins.update(
+      pinInputSchema.parse({
+        date: '1850',
+        eventType: 'baptism',
+        id: '01900000-0000-7000-b000-0000000000d1',
+        personId: PERSON,
+      }),
+      1
+    );
+    made.signInAs('a');
+
+    const body = (await (await ask(PERSON)).json()) as Body;
+
+    expect(body.pins).toEqual([]);
+    expect(body.unmapped.map(({ id }) => id)).toEqual([
+      '01900000-0000-7000-b000-0000000000d1',
+    ]);
   });
 
   // Risks

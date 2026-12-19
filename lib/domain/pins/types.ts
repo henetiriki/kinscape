@@ -51,6 +51,9 @@ export type FirstPin =
 /** The size of the halo of an uncertain Pin: the larger the step, the less sure the date. */
 export type HaloStep = 'far' | 'month' | 'near' | 'year';
 
+/** What `inferPlaces` finds: the Pins that have a Place, own or inferred, and the Pins with none (PIN-10). */
+export type InferredPins = { placed: PlacedPin[]; unmapped: SpannedPin[] };
+
 /** A `MapPin` of one Person's list, with the name of its Place if it has one, and its chain (PIN-05). */
 export type ListedPin = {
   chain: PolityPart[];
@@ -61,11 +64,13 @@ export type ListedPin = {
  * What the map needs of a Pin (NFR-03): the position of its Place, the span of its record, its event type and the
  * parts of its date. `date2` is there only for a Pin with two dates. It holds the id of its
  * Place, so "Add a pin here" can join that Place. It holds the Person id, so the filters can match
- * a Person. It holds no address, source or note.
+ * a Person. It holds no address, source or note. `inferredFrom` is there only for a Pin with no Place
+ * of its own: it is the id of the Pin that gave the Place (PIN-10).
  */
 export type MapPin = {
   eventType: PinEventType;
   id: Pin['id'];
+  inferredFrom?: Pin['id'];
   personId: PinInput['personId'];
   placeId: Place['id'];
   span: Validity;
@@ -75,8 +80,15 @@ export type MapPin = {
 /** The reason that the map cannot show a Pin (D3, D5). The first that applies wins. */
 export type OffMapReason = 'before-map' | 'outside-life' | 'outside-map';
 
-/** What the route of one Person's Pins answers: the Person and their Pins in order (EXP-05). */
-export type PersonPins = { person: PersonSummary; pins: ListedPin[] };
+/**
+ * What the route of one Person's Pins answers: the Person, their Pins in order (EXP-05) and their
+ * Unmapped pins (PIN-10).
+ */
+export type PersonPins = {
+  person: PersonSummary;
+  pins: ListedPin[];
+  unmapped: UnmappedPin[];
+};
 
 /** A saved Pin. `version` starts at 1 and rises by 1 for each update. */
 export type Pin = { version: number } & PinInput;
@@ -145,6 +157,12 @@ export type PinFilters = {
 /** What a client saves for a Pin. */
 export type PinInput = z.output<typeof pinInputSchema>;
 
+/**
+ * A Pin with its Place. `inferredFrom` is there only if the Place is inferred: it is the id of the
+ * Pin that gave it, and `placeId` is the Place of that Pin (PIN-10).
+ */
+export type PlacedPin = { inferredFrom?: Pin['id'] } & SpannedPin;
+
 /** What `placePinsOf` finds: `shown`, `jump` to the day of the nearest kept Pin, `hidden` by the filters, or `none` the map can show. */
 export type PlacePins =
   { day: Day; kind: 'jump' } | { kind: 'hidden' | 'none' | 'shown' };
@@ -160,3 +178,15 @@ export type ShownPin = { shown: Validity } & MapPin;
 
 /** A Pin with the days of its record: its date clipped by the birth and death of its Person. */
 export type SpannedPin = { span: Validity } & Pin;
+
+/** What the Tree read answers: the Pins that have a Place, own or inferred, and the Unmapped pins (PIN-10). */
+export type TreePins = { pins: MapPin[]; unmapped: UnmappedPin[] };
+
+/**
+ * A Pin of a Person with no Pin that has a Place (PIN-10). It holds the fields of a `MapPin` except
+ * the Place and the Pin that gave it, so the filters and the order read it as they read a `MapPin`.
+ */
+export type UnmappedPin = Omit<
+  MapPin,
+  'inferredFrom' | 'latitude' | 'longitude' | 'placeId'
+>;

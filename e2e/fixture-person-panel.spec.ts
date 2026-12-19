@@ -54,7 +54,9 @@ const panelOf = (page: Page) =>
 
 // Serves the Persons, the Pins and the Pins of Maria.
 const start = async (page: Page, path = '/') => {
-  await page.route('**/data/pins', route => route.fulfill({ json: [BIRTH] }));
+  await page.route('**/data/pins', route =>
+    route.fulfill({ json: { pins: [BIRTH], unmapped: [] } })
+  );
   await page.route('**/data/people', route => route.fulfill({ json: [MARIA] }));
   await page.route('**/data/places', route => route.fulfill({ json: [] }));
   await page.route('**/data/parent-links', route =>

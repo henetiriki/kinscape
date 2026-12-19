@@ -1159,7 +1159,10 @@ export const CASES: [string, ReactElement][] = [
       onClose={noop}
       onEdit={noop}
       onSelect={noop}
-      view={{ pins: { person: MARIA, pins: MARIA_PINS }, state: 'loaded' }}
+      view={{
+        pins: { person: MARIA, pins: MARIA_PINS, unmapped: [] },
+        state: 'loaded',
+      }}
       years={EVENT_WINDOW_YEARS}
     />,
   ],
@@ -1170,7 +1173,10 @@ export const CASES: [string, ReactElement][] = [
       onClose={noop}
       onEdit={noop}
       onSelect={noop}
-      view={{ pins: { person: JAN, pins: JAN_PINS }, state: 'loaded' }}
+      view={{
+        pins: { person: JAN, pins: JAN_PINS, unmapped: [] },
+        state: 'loaded',
+      }}
       years={EVENT_WINDOW_YEARS}
     />,
   ],
@@ -1178,7 +1184,10 @@ export const CASES: [string, ReactElement][] = [
     [
       ['loading', { state: 'loading' }],
       ['failed', { name: 'Maria Rossouw', onRetry: noop, state: 'failed' }],
-      ['no pins', { pins: { person: MARIA, pins: [] }, state: 'loaded' }],
+      [
+        'no pins',
+        { pins: { person: MARIA, pins: [], unmapped: [] }, state: 'loaded' },
+      ],
       ['unknown person', { state: 'unknown' }],
     ] as [string, PersonPanelView][]
   ).map(([name, view]): [string, ReactElement] => [
@@ -1196,7 +1205,10 @@ export const CASES: [string, ReactElement][] = [
     [
       [
         'Maria, five pins',
-        { pins: { person: MARIA, pins: MARIA_PINS }, state: 'loaded' },
+        {
+          pins: { person: MARIA, pins: MARIA_PINS, unmapped: [] },
+          state: 'loaded',
+        },
       ],
       ['loading', { state: 'loading' }],
       ['unknown person', { state: 'unknown' }],

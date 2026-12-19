@@ -1183,11 +1183,17 @@ export const CARDS: Card[] = [
     pad: 0,
     states: [
       one('PersonPanel · Maria, five pins', {
-        view: { pins: { person: MARIA, pins: MARIA_PINS }, state: 'loaded' },
+        view: {
+          pins: { person: MARIA, pins: MARIA_PINS, unmapped: [] },
+          state: 'loaded',
+        },
         years: EVENT_WINDOW_YEARS,
       }),
       one('PersonPanel · Jan, a pin before 1652', {
-        view: { pins: { person: JAN, pins: JAN_PINS }, state: 'loaded' },
+        view: {
+          pins: { person: JAN, pins: JAN_PINS, unmapped: [] },
+          state: 'loaded',
+        },
         years: EVENT_WINDOW_YEARS,
       }),
       one('PersonPanel · loading', {
@@ -1199,7 +1205,10 @@ export const CARDS: Card[] = [
         years: EVENT_WINDOW_YEARS,
       }),
       one('PersonPanel · no pins', {
-        view: { pins: { person: MARIA, pins: [] }, state: 'loaded' },
+        view: {
+          pins: { person: MARIA, pins: [], unmapped: [] },
+          state: 'loaded',
+        },
         years: EVENT_WINDOW_YEARS,
       }),
       one('PersonPanel · unknown person', {
@@ -1218,7 +1227,10 @@ export const CARDS: Card[] = [
     states: [
       one('PersonSheet · Maria, five pins', {
         open: true,
-        view: { pins: { person: MARIA, pins: MARIA_PINS }, state: 'loaded' },
+        view: {
+          pins: { person: MARIA, pins: MARIA_PINS, unmapped: [] },
+          state: 'loaded',
+        },
         years: EVENT_WINDOW_YEARS,
       }),
       one('PersonSheet · loading', {

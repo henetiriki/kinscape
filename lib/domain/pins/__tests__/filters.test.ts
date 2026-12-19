@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { MapPin, PinFilters } from '@ks/lib/domain/pins/types.ts';
 
 import { person } from '@ks/lib/domain/persons/__tests__/person';
+import { pinOf, unmappedOf } from '@ks/lib/domain/pins/__tests__/map-pin.ts';
 import {
   activeFields,
   ALL_EVENTS,
@@ -33,6 +34,9 @@ const links = [
 ];
 
 const context = { links, people };
+
+const placedOf = (eventType: 'baptism' | 'birth', id: string) =>
+  pinOf(eventType, 'EXACT', '1850', { id });
 
 const pin = (personId: string, eventType: 'birth' | 'death' = 'death') => ({
   eventType,
@@ -258,6 +262,41 @@ describe('pinKeeper', () => {
     );
 
     expect(keeps(pin('p3'))).toBe(true);
+  });
+
+  // EXP-03, D5
+  it('keeps and drops a Pin with an inferred Place and an Unmapped pin as it does each other Pin', () => {
+    const giver = placedOf('birth', 'a1');
+    const inferred = { ...placedOf('baptism', 'a2'), inferredFrom: giver.id };
+    const unmapped = unmappedOf(placedOf('baptism', 'a3'));
+    const keeps = pinKeeper(withoutBirth, context);
+
+    expect(keeps(giver)).toBe(false);
+    expect(keeps(inferred)).toBe(true);
+    expect(keeps(unmapped)).toBe(true);
+  });
+
+  // EXP-03, PPL-01
+  it('hides the Pins of a Person that a surname token does not match, with an inferred Place or none', () => {
+    const inferred = {
+      ...placedOf('baptism', 'a2'),
+      inferredFrom: placedOf('birth', 'a1').id,
+    };
+    const unmapped = unmappedOf(placedOf('baptism', 'a3'));
+    const names = [person({ id: inferred.personId, surname: 'Rossouw' })];
+    const hides = pinKeeper(
+      { ...NO_FILTERS, surnames: ['Smit'] },
+      { links, people: names }
+    );
+    const keeps = pinKeeper(
+      { ...NO_FILTERS, surnames: ['Rossouw'] },
+      { links, people: names }
+    );
+
+    expect(hides(inferred)).toBe(false);
+    expect(hides(unmapped)).toBe(false);
+    expect(keeps(inferred)).toBe(true);
+    expect(keeps(unmapped)).toBe(true);
   });
 
   // EXP-03

@@ -20,7 +20,10 @@ const show = (
     <PersonPanel
       onClose={() => {}}
       onSelect={() => {}}
-      view={{ pins: { person, pins: MARIA_PINS }, state: 'loaded' }}
+      view={{
+        pins: { person, pins: MARIA_PINS, unmapped: [] },
+        state: 'loaded',
+      }}
       years={EVENT_WINDOW_YEARS}
       {...props}
     />
@@ -29,7 +32,10 @@ const show = (
 const VIEWS: [string, PersonPanelView][] = [
   ['loading', { state: 'loading' }],
   ['failed', { onRetry: () => {}, state: 'failed' }],
-  ['no pins', { pins: { person: MARIA, pins: [] }, state: 'loaded' }],
+  [
+    'no pins',
+    { pins: { person: MARIA, pins: [], unmapped: [] }, state: 'loaded' },
+  ],
   ['unknown', { state: 'unknown' }],
 ];
 
@@ -87,7 +93,12 @@ describe('PersonPanel states', () => {
 
   // EXP-05
   it('no pins shows the line and the life dates', () => {
-    show({ view: { pins: { person: MARIA, pins: [] }, state: 'loaded' } });
+    show({
+      view: {
+        pins: { person: MARIA, pins: [], unmapped: [] },
+        state: 'loaded',
+      },
+    });
 
     expect(screen.getByText('Maria Rossouw has no pins yet.')).toBeVisible();
     expect(screen.getByText('1850 – 1921')).toBeVisible();
@@ -97,7 +108,9 @@ describe('PersonPanel states', () => {
   it('trims the name of a Person with no surname in the header and the no-pins line', () => {
     const person = { ...MARIA, surname: '' };
 
-    show({ view: { pins: { person, pins: [] }, state: 'loaded' } });
+    show({
+      view: { pins: { person, pins: [], unmapped: [] }, state: 'loaded' },
+    });
 
     expect(screen.getByRole('heading').textContent).toBe('Maria');
     expect(screen.getByText(/has no pins yet/).textContent).toBe(
@@ -132,7 +145,7 @@ describe('PersonPanel', () => {
   it('shows the name, the life dates and a row for each Pin in the order given', () => {
     show({
       view: {
-        pins: { person: MARIA, pins: MARIA_PINS.slice(0, 3) },
+        pins: { person: MARIA, pins: MARIA_PINS.slice(0, 3), unmapped: [] },
         state: 'loaded',
       },
     });
@@ -171,7 +184,12 @@ describe('PersonPanel', () => {
 
   // EXP-05
   it('gives the 1640 row of Jan its reason', () => {
-    show({ view: { pins: { person: JAN, pins: JAN_PINS }, state: 'loaded' } });
+    show({
+      view: {
+        pins: { person: JAN, pins: JAN_PINS, unmapped: [] },
+        state: 'loaded',
+      },
+    });
 
     screen.getByText('Not on the map: it starts in 1652.');
     expect(screen.queryByRole('button', { name: /Baptism/ })).toBeNull();
@@ -251,7 +269,7 @@ describe('PersonPanel', () => {
 const sheet = (
   props: Partial<Parameters<typeof PersonSheet>[0]> = {},
   view: PersonPanelView = {
-    pins: { person: MARIA, pins: MARIA_PINS },
+    pins: { person: MARIA, pins: MARIA_PINS, unmapped: [] },
     state: 'loaded',
   }
 ) =>
@@ -325,7 +343,10 @@ describe('PersonSheet', () => {
 
   // EXP-05
   it('says that a Person has no pins', () => {
-    sheet({}, { pins: { person: MARIA, pins: [] }, state: 'loaded' });
+    sheet(
+      {},
+      { pins: { person: MARIA, pins: [], unmapped: [] }, state: 'loaded' }
+    );
 
     expect(screen.getByText('Maria Rossouw has no pins yet.')).toBeVisible();
     expect(screen.getByText('1850 – 1921')).toBeVisible();

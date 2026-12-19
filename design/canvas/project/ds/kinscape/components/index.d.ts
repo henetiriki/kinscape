@@ -636,7 +636,7 @@ declare const pinInputSchema: z.ZodObject<{
     id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PinId, string>>;
     notes: z.ZodDefault<z.ZodString>;
     personId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PersonId, string>>;
-    placeId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PlaceId, string>>;
+    placeId: z.ZodOptional<z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PlaceId, string>>>;
     sources: z.ZodDefault<z.ZodString>;
 }, z.core.$strict>;
 /** What `createPinAction` takes: `pinInputSchema` with `place` in the place of `placeId`. */
@@ -662,6 +662,8 @@ declare const pinFormSchema: z.ZodObject<{
         id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PlaceId, string>>;
         kind: z.ZodLiteral<"existing">;
         name: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>, z.ZodObject<{
+        kind: z.ZodLiteral<"none">;
     }, z.core.$strict>], "kind">;
     address: z.ZodDefault<z.ZodString>;
     id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PinId, string>>;
@@ -684,8 +686,8 @@ declare const pinFormSchema: z.ZodObject<{
 }, z.core.$strict>;
 /**
  * What `updatePinAction` takes: `pinFormSchema` with the `version` that the client read, and a
- * Place that stays, is an existing Place or is a new point. "Stays" carries no precision: an update
- * never changes a Place that other Pins hold.
+ * Place that stays, is an existing Place, is a new point or is none. "Stays" carries no precision:
+ * an update never changes a Place that other Pins hold.
  */
 declare const pinUpdateSchema: z.ZodObject<{
     place: z.ZodDiscriminatedUnion<[z.ZodObject<{
@@ -709,6 +711,8 @@ declare const pinUpdateSchema: z.ZodObject<{
         id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PlaceId, string>>;
         kind: z.ZodLiteral<"existing">;
         name: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>, z.ZodObject<{
+        kind: z.ZodLiteral<"none">;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"stays">;
         name: z.ZodOptional<z.ZodString>;
@@ -756,10 +760,12 @@ export type CheckedPin = {
 };
 /**
  * What `checkPinUpdate` returns: the Pin without a Place id, the `name` for its Place, the new
- * Place for a new point, the id of an existing Place, and the `version` that the client read.
+ * Place for a new point, the id of an existing Place, `none` if the update removes the Place, and
+ * the `version` that the client read.
  */
 export type CheckedPinUpdate = {
     name?: string;
+    none?: true;
     pin: Omit<PinInput, 'placeId'>;
     place?: PlaceInput;
     placeId?: PinInput['placeId'];
@@ -829,7 +835,7 @@ export type PinEditFields = {
     date: string;
     personId: PinInput['personId'];
     version: number;
-} & Pick<PinInput, 'address' | 'eventType' | 'notes' | 'sources'> & Pick<Place, 'latitude' | 'longitude' | 'precision'>;
+} & Partial<Pick<Place, 'latitude' | 'longitude' | 'precision'>> & Pick<PinInput, 'address' | 'eventType' | 'notes' | 'sources'>;
 /** The kind of life event a Pin records. `lib/ui/types.ts` has the same list for the UI, as `EventType`. The names differ because the design system bundle declares both in one file. */
 export type PinEventType = PinInput['eventType'];
 /** The error kind of each form field that failed. A kind never holds input text. */
@@ -870,10 +876,10 @@ export type PlacePins = {
 } | {
     kind: 'hidden' | 'none' | 'shown';
 };
-/** What a save answers: the `MapPin` of the saved Pin and its chain of Polities (PIN-05). */
+/** What a save answers: the `MapPin` of the saved Pin and its chain of Polities (PIN-05). A Pin with no Place has no `pin` and an empty chain (PIN-10). */
 export type SavedPin = {
     chain: PolityPart[];
-    pin: MapPin;
+    pin?: MapPin;
 };
 /** A Place that shows two or more Pins on a day: its position, as longitude and latitude, and those Pins. */
 export type SharedPlace = {

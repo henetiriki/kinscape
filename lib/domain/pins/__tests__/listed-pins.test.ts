@@ -107,7 +107,7 @@ describe('listedPins', () => {
       [pinOf('baptism', 'EXACT', '1850-03-04')],
       [placeOf()],
       EMPTY
-    );
+    ).pins;
 
     expect(Object.keys(listed).sort()).toEqual([
       'chain',
@@ -132,7 +132,7 @@ describe('listedPins', () => {
 
   it('gives a part for each polity of a span that crosses a border change', () => {
     const pin = pinOf('residence', 'FROM', '1850', { date2: '1870' });
-    const [listed] = listedPins([pin], [placeOf()], BORDER);
+    const [listed] = listedPins([pin], [placeOf()], BORDER).pins;
 
     expect(listed.chain).toHaveLength(2);
     expect(rowNames(listed.chain)).toEqual(['Sovereignty', 'Free State']);
@@ -142,7 +142,7 @@ describe('listedPins', () => {
     const pin = pinOf('residence', 'EXACT', '1930-01-01', {
       life: { death: fuzzyDateOf('EXACT', '1921-01-01') },
     });
-    const [listed] = listedPins([pin], [placeOf()], BORDER);
+    const [listed] = listedPins([pin], [placeOf()], BORDER).pins;
 
     expect(rowNames(listed.chain)).toEqual(['Free State']);
   });
@@ -155,7 +155,9 @@ describe('listedPins', () => {
     ];
 
     expect(
-      listedPins(pins, [placeOf()], EMPTY).map(({ qualifier }) => qualifier)
+      listedPins(pins, [placeOf()], EMPTY).pins.map(
+        ({ qualifier }) => qualifier
+      )
     ).toEqual(['BEF', 'EXACT', 'AFT']);
   });
 
@@ -176,7 +178,7 @@ describe('listedPins', () => {
       });
 
       expect(
-        listedPins([late, early], [placeOf()], EMPTY).map(({ id }) => id)
+        listedPins([late, early], [placeOf()], EMPTY).pins.map(({ id }) => id)
       ).toEqual([early.id, late.id]);
     }
   );
@@ -190,7 +192,7 @@ describe('listedPins', () => {
     const late = pinOf('baptism', 'EXACT', '1865-01-01', { id: 'a2' });
 
     expect(
-      listedPins([early, late], [placeOf(names)], EMPTY).map(
+      listedPins([early, late], [placeOf(names)], EMPTY).pins.map(
         ({ placeName }) => placeName
       )
     ).toEqual(['Old name', 'New name']);
@@ -205,7 +207,7 @@ describe('listedPins', () => {
       life: { death: fuzzyDateOf('EXACT', '1855-01-01') },
     });
 
-    expect(listedPins([pin], [placeOf(names)], EMPTY)[0].placeName).toBe(
+    expect(listedPins([pin], [placeOf(names)], EMPTY).pins[0].placeName).toBe(
       'New name'
     );
   });
@@ -215,7 +217,7 @@ describe('listedPins', () => {
       [pinOf('baptism', 'EXACT', '1850-03-04')],
       [placeOf()],
       EMPTY
-    );
+    ).pins;
 
     expect('placeName' in listed).toBe(false);
   });
@@ -229,6 +231,61 @@ describe('listedPins', () => {
         [placeOf()],
         EMPTY
       )
-    ).toEqual([]);
+    ).toEqual({ pins: [], unmapped: [] });
+  });
+
+  // PIN-05, PIN-10
+  it('gives a Pin with an inferred Place an empty chain, and the Pin that gave the Place', () => {
+    const giver = pinOf('residence', 'EXACT', '1840-01-01', { id: 'a1' });
+    const taker = {
+      ...pinOf('baptism', 'EXACT', '1850-01-01', { id: 'a2' }),
+      placeId: undefined,
+    };
+    const { pins, unmapped } = listedPins([giver, taker], [placeOf()], BORDER);
+
+    expect(unmapped).toEqual([]);
+    expect(pins.map(({ chain }) => rowNames(chain).length)).toEqual([1, 0]);
+    expect(pins[1]).toMatchObject({
+      chain: [],
+      inferredFrom: giver.id,
+      latitude: -29.5,
+      placeId: PLACE_ID,
+    });
+  });
+
+  // D9
+  it('gives a Pin with an inferred Place the name of that Place on its own first day', () => {
+    const names = [
+      { from: undefined, name: 'Old name', to: fuzzyDateOf('EXACT', '1859') },
+      { from: fuzzyDateOf('EXACT', '1860'), name: 'New name', to: undefined },
+    ] as unknown as PlaceName[];
+    const giver = pinOf('residence', 'EXACT', '1850-01-01', { id: 'a1' });
+    const taker = {
+      ...pinOf('baptism', 'EXACT', '1865-01-01', { id: 'a2' }),
+      placeId: undefined,
+    };
+
+    expect(
+      listedPins([giver, taker], [placeOf(names)], EMPTY).pins.map(
+        ({ placeName }) => placeName
+      )
+    ).toEqual(['Old name', 'New name']);
+  });
+
+  // PIN-10
+  it('gives the Pins of a Person with no Place as unmapped, in order, with no chain', () => {
+    const late = {
+      ...pinOf('baptism', 'EXACT', '1860-01-01', { id: 'a1' }),
+      placeId: undefined,
+    };
+    const early = {
+      ...pinOf('baptism', 'EXACT', '1850-01-01', { id: 'a2' }),
+      placeId: undefined,
+    };
+    const { pins, unmapped } = listedPins([late, early], [placeOf()], EMPTY);
+
+    expect(pins).toEqual([]);
+    expect(unmapped.map(({ id }) => id)).toEqual([early.id, late.id]);
+    expect(unmapped[0]).not.toHaveProperty('chain');
   });
 });

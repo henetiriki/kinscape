@@ -183,8 +183,8 @@ export type SpannedPin = { span: Validity } & Pin;
 export type TreePins = { pins: MapPin[]; unmapped: UnmappedPin[] };
 
 /**
- * A Pin of a Person with no Pin that has a Place (PIN-10). It holds the fields of a `MapPin` but the
- * Place and the Pin that gave it, so the filters and the order read it as they read a `MapPin`.
+ * A Pin of a Person with no Pin that has a Place (PIN-10). It holds the fields of a `MapPin` except
+ * the Place and the Pin that gave it, so the filters and the order read it as they read a `MapPin`.
  */
 export type UnmappedPin = Omit<
   MapPin,

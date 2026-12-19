@@ -2,18 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
+import type { spanOf } from '@ks/lib/domain/pins/span.mts';
 import type { PinEventType, SpannedPin } from '@ks/lib/domain/pins/types.ts';
 import type { NamedPlace, PlaceName } from '@ks/lib/domain/places/types.ts';
 
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
-import {
-  parsePersonId,
-  parsePinId,
-  parsePlaceId,
-} from '@ks/lib/domain/ids/ids.mts';
+import { parsePlaceId } from '@ks/lib/domain/ids/ids.mts';
+import { spannedPinOf } from '@ks/lib/domain/pins/__tests__/map-pin.ts';
 import { listedPins } from '@ks/lib/domain/pins/listed-pins.mts';
-import { spanOf } from '@ks/lib/domain/pins/span.mts';
 
 // EXP-05, PIN-05. Data is synthetic.
 const PLACE_ID = parsePlaceId('01900000-0000-7000-a000-0000000000c1')!;
@@ -29,23 +26,9 @@ const pinOf = (
   eventType: PinEventType,
   qualifier: Qualifier,
   date1: string,
-  { date2, id = 'a1', life = {}, placeId = PLACE_ID }: Options = {}
-): SpannedPin => {
-  const date = fuzzyDateOf(qualifier, date1, date2);
-
-  return {
-    address: '',
-    date,
-    eventType,
-    id: parsePinId(`01900000-0000-7000-8000-0000000000${id}`)!,
-    notes: 'A private note',
-    personId: parsePersonId('01900000-0000-7000-9000-0000000000d1')!,
-    placeId,
-    sources: 'A parish register',
-    span: spanOf(date, life),
-    version: 3,
-  };
-};
+  { placeId = PLACE_ID, ...rest }: Options = {}
+): SpannedPin =>
+  spannedPinOf(eventType, qualifier, date1, { ...rest, placeId });
 
 const placeOf = (names: PlaceName[] = []): NamedPlace => ({
   id: PLACE_ID,

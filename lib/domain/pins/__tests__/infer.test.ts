@@ -1,57 +1,34 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
-import type { PinEventType, SpannedPin } from '@ks/lib/domain/pins/types.ts';
+import type { SpannedPin } from '@ks/lib/domain/pins/types.ts';
 import type { Place } from '@ks/lib/domain/places/types.ts';
 
-import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import {
-  parsePersonId,
-  parsePinId,
-  parsePlaceId,
-} from '@ks/lib/domain/ids/ids.mts';
+  placeIdOf,
+  spannedPinOf,
+} from '@ks/lib/domain/pins/__tests__/map-pin.ts';
 import { inferPlaces, treePins } from '@ks/lib/domain/pins/infer.mts';
-import { spanOf } from '@ks/lib/domain/pins/span.mts';
 
 // PIN-10, PIN-04. Data is synthetic.
-const pinId = (last: string) =>
-  parsePinId(`01900000-0000-7000-8000-0000000000${last}`)!;
-const placeId = (last: string) =>
-  parsePlaceId(`01900000-0000-7000-a000-0000000000${last}`)!;
-const personId = (last: string) =>
-  parsePersonId(`01900000-0000-7000-9000-0000000000${last}`)!;
+type Options = { date2?: string; person?: string; place?: string };
 
-type Options = {
-  date2?: string;
-  eventType?: PinEventType;
-  person?: string;
-  place?: string;
-};
-
+/** A residence of the Person `person` with the Place `place`, if it has one. The ids are the last two characters. */
 const pinOf = (
   id: string,
   qualifier: Qualifier,
   date1: string,
-  { date2, eventType = 'residence', person = 'd1', place }: Options = {}
-): SpannedPin => {
-  const date = fuzzyDateOf(qualifier, date1, date2);
-
-  return {
-    address: '',
-    date,
-    eventType,
-    id: pinId(id),
-    notes: '',
-    personId: personId(person),
-    ...(place === undefined ? {} : { placeId: placeId(place) }),
-    sources: '',
-    span: spanOf(date, {}),
-    version: 1,
-  };
-};
+  { date2, person, place }: Options = {}
+): SpannedPin =>
+  spannedPinOf('residence', qualifier, date1, {
+    date2,
+    id,
+    person,
+    placeId: place === undefined ? undefined : placeIdOf(place),
+  });
 
 const placeOf = (last: string, latitude: number, longitude: number): Place => ({
-  id: placeId(last),
+  id: placeIdOf(last),
   latitude,
   longitude,
   precision: 'town',

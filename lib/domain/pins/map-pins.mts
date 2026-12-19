@@ -16,7 +16,7 @@ export const withMapPin = (pins: MapPin[], pin: MapPin): MapPin[] =>
     : [...pins, pin];
 
 /**
- * What the map needs of a Pin but its Place: the span, the event type, the Person id and the parts
+ * What the map needs of a Pin except its Place: the span, the event type, the Person id and the parts
  * of the date (PIN-10, NFR-03). `mapPins` adds the Place to it.
  */
 export const unmappedPin = (pin: SpannedPin): UnmappedPin => ({

@@ -58,9 +58,9 @@ const giversOf = (entries: Entry[]): Map<Pin['id'], SpannedPin> => {
 };
 
 /**
- * The Place of each Pin: its own, or the Place of the Pin that gives it (PIN-10). The Pins of each
- * Person go through one sort, so the cost is one sort of each group with no pairwise loop. The
- * function keeps the order of its input. A Pin with no giver is in `unmapped`.
+ * The Place of each Pin: its own, or the Place of the Pin that gives it (PIN-10). The function sorts
+ * the Pins of each Person once, so the cost is one sort of each group with no pairwise loop. The function keeps the
+ * order of its input. A Pin with no giver is in `unmapped`.
  */
 export const inferPlaces = (pins: SpannedPin[]): InferredPins => {
   const givers = new Map<Pin['id'], SpannedPin>();

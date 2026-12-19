@@ -457,6 +457,15 @@ it('starts with the text of `defaultValue`, and Look up is enabled', () => {
   expect((lookUp() as HTMLButtonElement).disabled).toBe(false);
 });
 
+// PIN-10 (GEO.8)
+it('gives each edit of the text to `onType`', () => {
+  const onType = vi.fn();
+
+  render(<AddressLookup onLookUp={vi.fn()} onPick={vi.fn()} onType={onType} />);
+  type('Example Farm');
+  expect(onType).toHaveBeenCalledWith('Example Farm');
+});
+
 it('shows the error under the field and keeps the text as a form field', () => {
   render(
     <form data-testid='form'>

@@ -28,6 +28,8 @@ type AddressLookupProps = {
   onLookUp: LookUp;
   /** Called with the suggestion that the user picks. */
   onPick: (suggestion: Suggestion) => void;
+  /** Called with the text after each edit, so the caller can give it back as `defaultValue` after a remount. */
+  onType?: (text: string) => void;
 };
 
 /** The second line of a row: the town, the province and the precision. */
@@ -152,7 +154,8 @@ const useAddressList = (
 const useAddressInput = (
   { call, clear, found, keys, setOpen }: ReturnType<typeof useAddressList>,
   disabled?: boolean,
-  defaultValue = ''
+  defaultValue = '',
+  onType?: (text: string) => void
 ) => {
   const [text, setText] = useState(defaultValue);
   const empty = text.trim() === '';
@@ -168,6 +171,7 @@ const useAddressInput = (
       clear();
       setOpen(false);
       setText(event.target.value);
+      onType?.(event.target.value);
     },
     onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
       if ((found.length > 0 && keys.onKeyDown(event)) || keys.onEscape(event)) {
@@ -216,12 +220,13 @@ export const AddressLookup = ({
   error,
   onLookUp,
   onPick,
+  onType,
 }: AddressLookupProps) => {
   const wrap = useRef<HTMLDivElement>(null);
   const listId = useId();
   const list = useAddressList(onLookUp, onPick, wrap);
   const { call, found, keys, notice, setOpen } = list;
-  const input = useAddressInput(list, disabled, defaultValue);
+  const input = useAddressInput(list, disabled, defaultValue, onType);
   const group = groupOf(found);
   const active = keys.open ? group.rows[keys.active] : undefined;
   const activeId = active ? optionId(listId, active.id) : undefined;

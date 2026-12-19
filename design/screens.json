@@ -207,6 +207,42 @@
       "mode": "blocking"
     },
     {
+      "name": "pin-form-no-place",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form",
+      "state": "pin-form-no-place",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-form-no-place-off",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form",
+      "state": "pin-form-no-place-off",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-edit-no-place",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form/edit",
+      "state": "pin-edit-no-place",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-edit-no-place-off",
+      "account": "r.family@example.com",
+      "route": "/screens/pin-form/edit",
+      "state": "pin-edit-no-place-off",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
       "name": "pin-form-no-people",
       "account": "researcher@example.com",
       "route": "/screens/pin-form",

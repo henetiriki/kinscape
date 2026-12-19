@@ -41,7 +41,7 @@ const ringRadius = ({ radius, width }: { radius: number; width: number }) =>
 /** The image id of an Event type is this prefix and its name; the style builds it the same way. */
 const PREFIX = 'pin-';
 
-/** The image of the dashed ring; it draws at `icon-size` 1, so its outer edge is 14px from the centre. */
+/** The image of the dashed ring; it draws at the default `icon-size` 1, so its outer edge is 14px from the centre. */
 const RING_IMAGE = `${PREFIX}inferred-ring`;
 
 /**
@@ -152,9 +152,11 @@ const STYLE_LAYERS: Layer['layers'] = [
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
       'icon-image': RING_IMAGE,
-      'icon-size': 1,
     },
-    paint: { 'icon-color': map.inferred.colour, 'icon-opacity': 1 },
+    paint: {
+      'icon-color': map.inferred.colour,
+      'icon-opacity': map.pin.opacity,
+    },
     source: 'pins',
     type: 'symbol',
   },

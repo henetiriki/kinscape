@@ -3501,8 +3501,7 @@
       },
       "dashes": {
         "$type": "number",
-        "$value": 14,
-        "$description": "Dash count of the ring; each dash and its gap share the circumference."
+        "$value": 14
       }
     },
     "hero-shade": {

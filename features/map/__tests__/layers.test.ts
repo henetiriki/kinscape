@@ -526,7 +526,6 @@ describe('pinsLayer', () => {
           'icon-allow-overlap': true,
           'icon-ignore-placement': true,
           'icon-image': 'pin-inferred-ring',
-          'icon-size': 1,
         },
         paint: { 'icon-color': '#9a3b12', 'icon-opacity': 1 },
         source: 'pins',

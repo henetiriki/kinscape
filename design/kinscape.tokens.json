@@ -3476,6 +3476,35 @@
         }
       }
     },
+    "inferred": {
+      "colour": {
+        "$type": "color",
+        "$value": "{map.pin.colour}",
+        "$description": "Dashed ring under a Pin with an inferred Place."
+      },
+      "halo": {
+        "$type": "color",
+        "$value": "{map.pin.halo}",
+        "$description": "White edge of the dashed ring."
+      },
+      "halo-width": {
+        "$type": "number",
+        "$value": 4.5
+      },
+      "width": {
+        "$type": "number",
+        "$value": 2
+      },
+      "radius": {
+        "$type": "number",
+        "$value": 13
+      },
+      "dashes": {
+        "$type": "number",
+        "$value": 14,
+        "$description": "Dash count of the ring; each dash and its gap share the circumference."
+      }
+    },
     "hero-shade": {
       "opacity": {
         "$type": "number",

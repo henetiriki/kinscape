@@ -395,8 +395,7 @@ describe('MapWithPins', () => {
 // EXP-04. Data is synthetic.
 describe('the person search', () => {
   const lastShell = () => shell.mock.calls.at(-1)![0];
-  const ANNA = PEOPLE[1];
-  // Only Person 1 has a Pin, so a pick of Anna gives "has no pins yet."
+  // Only Person 1 has a Pin.
   const ONE_PIN = [PINS[0]];
   const ready = async () => {
     await waitFor(() => {
@@ -2186,7 +2185,8 @@ describe('the Person panel', () => {
       fireEvent.click(
         await within(sheet()!).findByRole('button', { name: 'Try again' })
       );
-      await within(sheet()!).findByText('Example Place');
+      expect(await within(sheet()!).findByText('Example Place')).toBeVisible();
+      expect(personRoute).toHaveBeenCalledTimes(2);
     });
 
     it('gives each row no "Edit"', async () => {

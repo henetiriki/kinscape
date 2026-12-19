@@ -224,6 +224,31 @@ type Options = {
   years: number;
 };
 
+/** The result groups. The text matches wait for a new text, so a Map date change runs only `rowsOn` and the lookups. */
+const useResults = (
+  people: PersonSummary[],
+  places: NamedPlace[],
+  text: string
+) => {
+  const group = useMemo(() => peopleGroup(people, text), [people, text]);
+  const matched = useMemo(() => matchPlaces(places, text), [places, text]);
+
+  return useCallback<Search['results']>(
+    map => [group, placesGroup(rowsOn(matched, map.mapDay), map.polity)],
+    [group, matched]
+  );
+};
+
+/** "Clear filters" of the message: it clears every filter, and opens the popup of the first hidden Pin. */
+const clearOf =
+  (filters: Options['filters'], onOpen: Options['onOpen']) =>
+  (pin?: MapPin) => {
+    markFilterChange();
+    filters(NO_FILTERS);
+
+    if (pin) onOpen(pin.id);
+  };
+
 /**
  * The search of Persons and Places on the map (EXP-04). The text lives here. A pick of a Person
  * finds the first Pin of the Person and sets the field to the name. It then gives the move that the
@@ -247,13 +272,7 @@ export const usePersonSearch = ({
 }: Options) => {
   const [text, setText] = useState('');
   const { close, closeYear, show } = messages;
-  // The text matches wait for a new text, so a Map date change runs only `rowsOn` and the lookups.
-  const group = useMemo(() => peopleGroup(people, text), [people, text]);
-  const matched = useMemo(() => matchPlaces(places, text), [places, text]);
-  const results = useCallback<Search['results']>(
-    map => [group, placesGroup(rowsOn(matched, map.mapDay), map.polity)],
-    [group, matched]
-  );
+  const results = useResults(people, places, text);
 
   const onChange = (next: string) => {
     setText(next);
@@ -307,11 +326,6 @@ export const usePersonSearch = ({
       results,
       value: text,
     } satisfies Search,
-    toast: messageToast(messages, phone, pin => {
-      markFilterChange();
-      filters(NO_FILTERS);
-
-      if (pin) onOpen(pin.id);
-    }),
+    toast: messageToast(messages, phone, clearOf(filters, onOpen)),
   };
 };

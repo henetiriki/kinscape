@@ -299,15 +299,17 @@ describe('PersonSheet', () => {
   it('titles a loading view with its name', () => {
     sheet({}, { name: 'Maria Rossouw', state: 'loading' });
 
-    screen.getByRole('heading', { name: 'Maria Rossouw' });
+    expect(
+      screen.getByRole('heading', { name: 'Maria Rossouw' })
+    ).toBeVisible();
   });
 
   // EXP-05
   it('says that an unknown Person is not in the tree', () => {
     sheet({}, { state: 'unknown' });
 
-    screen.getByRole('heading', { name: 'Person' });
-    screen.getByText("This person isn't in the tree.");
+    expect(screen.getByRole('heading', { name: 'Person' })).toBeVisible();
+    expect(screen.getByText("This person isn't in the tree.")).toBeVisible();
   });
 
   // EXP-05
@@ -325,8 +327,8 @@ describe('PersonSheet', () => {
   it('says that a Person has no pins', () => {
     sheet({}, { pins: { person: MARIA, pins: [] }, state: 'loaded' });
 
-    screen.getByText('Maria Rossouw has no pins yet.');
-    screen.getByText('1850 – 1921');
+    expect(screen.getByText('Maria Rossouw has no pins yet.')).toBeVisible();
+    expect(screen.getByText('1850 – 1921')).toBeVisible();
   });
 
   // EXP-05

@@ -188,8 +188,6 @@ test.describe('the person search on the researcher Tree', () => {
       page.getByRole('combobox', { name: 'Search people and places' });
     const grabber = (page: Page) =>
       page.getByRole('button', { name: /(Expand|Fold) the sheet/ });
-    const sheet = (page: Page) =>
-      page.getByRole('region', { name: 'Map date' });
 
     // EXP-04, NFR-05
     test('lists a Person, and a Place under "Places"', async ({ page }) => {

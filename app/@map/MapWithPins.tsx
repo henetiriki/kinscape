@@ -488,7 +488,8 @@ type MapWithPinsProps = Omit<
 /**
  * The map with its Pins. The Pins load once; a failed load shows an error toast with "Try again".
  * Until the Pins load, the layer holds none, so the "Pins" row reads "0 of 0". A click on a Pin
- * opens its popup (PIN-02).
+ * opens its popup (PIN-02). Nothing saves the Event window, so each load starts at the default
+ * (MAP-10 can add the URL later).
  */
 export const MapWithPins = (props: MapWithPinsProps) => {
   const pins = usePins();
@@ -498,14 +499,11 @@ export const MapWithPins = (props: MapWithPinsProps) => {
   const messages = useSearchMessage();
   const { onSaved, saved } = useSaveToast(phone, messages.close);
   const add = useAddPin(onSaved);
-  // Nothing saves the window, so each load starts at the default (MAP-10 can add the URL later).
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
   const { close, open, openPin } = useOpenPin(data, add.closeClick);
   const names = usePlaceNames(openPin);
-  const { filters, keeps, layers } = useFilteredPins(data, years, open, close, {
-    links: loads.links,
-    people: loads.people,
-  });
+  const filtered = useFilteredPins(data, years, open, close, loads);
+  const { keeps } = filtered;
   const { forms, person } = usePersonForms(add, {
     close,
     keeps,
@@ -515,7 +513,7 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     years,
   });
   const personSearch = usePersonSearch({
-    filters: filters.onChange,
+    filters: filtered.filters.onChange,
     keeps,
     messages,
     onClose: close,
@@ -537,8 +535,8 @@ export const MapWithPins = (props: MapWithPinsProps) => {
         action={add.action}
         click={add.click}
         eventWindow={{ onChange: setYears, value: years }}
-        filters={closingFilters(filters, messages.close)}
-        layers={layers}
+        filters={closingFilters(filtered.filters, messages.close)}
+        layers={filtered.layers}
         onClosePin={close}
         onEmptyClick={add.onEmptyClick}
         onOpenPin={openPin}

@@ -203,8 +203,8 @@ const OpenPinPopup = ({
   /** Opens the panel at the Place of the Pin, with the precision from its details. */
   onAddHere?: (place: FixedPlace) => void;
   onClose: () => void;
-  /** Opens the edit panel for the Pin, with the id of its Place. */
-  onEdit?: (id: MapPin['id'], placeId: MapPin['placeId']) => void;
+  /** Opens the edit panel for the Pin, with the id of its own Place. */
+  onEdit?: (id: MapPin['id'], placeId?: MapPin['placeId']) => void;
   /** Opens the "Place names" dialog on a desktop. A phone edits no name. */
   onNames?: (target: NamesTarget) => void;
   /** Opens the Person panel or sheet for the Person of the Pin, with their name. */
@@ -219,7 +219,8 @@ const OpenPinPopup = ({
   const popupState = popupStateOf(Boolean(data), isError && !isFetching);
   const edit = onEdit
     ? () => {
-        onEdit(pin.id, pin.placeId);
+        // An inferred Place is not the Pin's own, so the form gets no Place id for it.
+        onEdit(pin.id, giver ? undefined : pin.placeId);
         onClose();
       }
     : undefined;

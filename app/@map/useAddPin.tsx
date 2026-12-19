@@ -28,7 +28,7 @@ import { usePinEdit, useWritePin } from '@ks/features/pins';
  * gets a new key. A save that ends late closes only the panel with its own `again`.
  */
 type Flow =
-  | { again: number; id: PinId; kind: 'edit'; placeId: PlaceId }
+  | { again: number; id: PinId; kind: 'edit'; placeId?: PlaceId }
   | { again: number; kind: 'panel'; place?: FixedPlace; point?: ClickPoint }
   | { kind: 'click'; point: ClickPoint }
   | { kind: 'closed' };
@@ -46,8 +46,8 @@ type Result = {
   click?: ClickProp;
   /** Closes the click popup, and leaves an open panel alone. */
   closeClick?: () => void;
-  /** Opens the edit panel for a Pin at a Place, and replaces any open panel or click popup. */
-  edit?: (id: PinId, placeId: PlaceId) => void;
+  /** Opens the edit panel for a Pin, with the id of its own Place, and replaces any open panel or click popup. */
+  edit?: (id: PinId, placeId?: PlaceId) => void;
   /**
    * A click on empty map: opens the click popup, or sets the point of an open panel. A panel at an
    * existing Place keeps its Place, and an edit panel keeps its fields; neither opens a popup.
@@ -120,7 +120,7 @@ const EditPanel = ({
   onCancel: () => void;
   onSave: (input: unknown) => Promise<{ ok: boolean }>;
   onSaved: () => void;
-  placeId: PlaceId;
+  placeId?: PlaceId;
 }) => {
   const query = usePinEdit(id);
 
@@ -175,7 +175,7 @@ const useFlowActions = (setFlow: Dispatch<SetStateAction<Flow>>) => {
       [setFlow]
     ),
     edit: useCallback(
-      (id: PinId, placeId: PlaceId) => {
+      (id: PinId, placeId?: PlaceId) => {
         again.current += 1;
         setFlow({ again: again.current, id, kind: 'edit', placeId });
       },

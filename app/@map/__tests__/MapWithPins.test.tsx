@@ -962,10 +962,8 @@ describe('the Pin popup', () => {
         })
       );
 
-      expect(edit).toHaveBeenCalledExactlyOnceWith(
-        INFERRED.id,
-        INFERRED.placeId
-      );
+      // The inferred Place is not the Pin's own, so the form gets no Place id.
+      expect(edit).toHaveBeenCalledExactlyOnceWith(INFERRED.id, undefined);
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 

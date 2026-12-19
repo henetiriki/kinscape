@@ -3,13 +3,15 @@ import { appendFileSync } from 'node:fs';
 
 import type { Gh } from '#ks/scripts/types.ts';
 
+import { TYPES } from '#ks/scripts/issue-status.mts';
+
 // Runs when an issue closes (claude-unblock.yml). For each issue it was blocking (GitHub's "blocked
 // by" links) that has no other open blocker left:
 //   - labelled `status: blocked`: say so, mention the repo owner, and swap the label for
-//     `status: ready-for-dev`; the tech lead then sets `status: ready-for-agent`
+//     `status: draft`, whatever its Type. The comment tells the owner to check the issue with
+//     `/refine <spec|bug|chore> <the issue's own number>`. An Intent or an issue with no Type gets no command.
 //   - a Spec (its issue Type) whose closed blocker's merged PR changed a path under
-//     `design/canvas/`: swap the label for `status: draft` instead. The comment tells the owner to run `/refine spec <the Spec's
-//     own number>`. A design change makes the Spec's size and checks stale.
+//     `design/canvas/`: the comment also says that the design change makes the Spec's size and checks stale.
 //   - with an open PR that closes it (a plan PR whose build the gate stopped): comment on the PR
 // Usage: node scripts/agent-unblock.mts <closed issue number>, with GH_REPO and GH_OWNER set.
 // KINSCAPE_BOT_LOGIN, the agent App's login (`kinscape-agent[bot]`), is optional. If it is unset, the
@@ -102,54 +104,40 @@ const waitLines = (owner: string): string[] => [
   `@${owner}: wait for its comment.`,
 ];
 
+// The `/refine` mode of a Spec, Bug or Chore is its Type in lowercase. Another Type has none.
+const refineStep = ({ number, type }: Linked): string =>
+  type && TYPES.includes(type.name)
+    ? `run \`/refine ${type.name.toLowerCase()} ${number}\` to check the issue`
+    : 'check the issue';
+
 // A trusted owner waits for the refresh comment, then acts; another owner acts at once.
-const nextLines = (
-  owner: string,
-  refresh: boolean,
-  then: string,
-  plain: string
-): string[] =>
-  refresh ? [...waitLines(owner), '', `Then ${then}`] : [`@${owner}: ${plain}`];
+const nextLines = (owner: string, refresh: boolean, step: string): string[] =>
+  refresh
+    ? [...waitLines(owner), '', `Then ${step}, and set the status.`]
+    : [`@${owner}: ${step}. Then set the status.`];
 
-const readyLines = (
-  closed: number,
-  owner: string,
-  refresh: boolean
-): string[] => [
-  `#${closed} is closed, so nothing blocks this any more. The label is now \`status: ready-for-dev\`.`,
-  '',
-  ...nextLines(
-    owner,
-    refresh,
-    'set `status: ready-for-agent` to start the plan.',
-    'set `status: ready-for-agent` to start the plan.'
-  ),
-];
-
-const draftLines = (
+const freedLines = (
   closed: number,
   design: number[],
   owner: string,
-  issue: number,
+  issue: Linked,
   refresh: boolean
 ): string[] => {
   const blockers = design.map(number => `#${number}`).join(', ');
 
   return [
-    `#${closed} is closed, so nothing blocks this any more.`,
-    `${blockers} changed the design in \`${DESIGN_PATH}\`, so this Spec needs a new size and a new check. The label is now \`status: draft\`.`,
+    `#${closed} is closed, so nothing blocks this any more. The label is now \`status: draft\`.`,
+    ...(design.length > 0
+      ? [
+          `${blockers} changed the design in \`${DESIGN_PATH}\`, so this Spec needs a new size and a new check.`,
+        ]
+      : []),
     '',
-    ...nextLines(
-      owner,
-      refresh,
-      `run \`/refine spec ${issue}\` and set the status.`,
-      `run \`/refine spec ${issue}\`. Then set the status.`
-    ),
+    ...nextLines(owner, refresh, refineStep(issue)),
   ];
 };
 
-// Comments on a freed issue and swaps its `status: blocked` label: `status: draft` if a blocker
-// changed the design, else `status: ready-for-dev`.
+// Comments on a freed issue and swaps its `status: blocked` label for `status: draft`.
 const swapLabel = (
   gh: Gh,
   comment: (thread: number, lines: string[]) => void,
@@ -167,14 +155,7 @@ const swapLabel = (
     refresh: boolean;
   }
 ): void => {
-  const draft = design.length > 0;
-
-  comment(
-    issue.number,
-    draft
-      ? draftLines(closed, design, owner, issue.number, refresh)
-      : readyLines(closed, owner, refresh)
-  );
+  comment(issue.number, freedLines(closed, design, owner, issue, refresh));
   gh([
     'issue',
     'edit',
@@ -182,7 +163,7 @@ const swapLabel = (
     '--remove-label',
     'status: blocked',
     '--add-label',
-    draft ? 'status: draft' : 'status: ready-for-dev',
+    'status: draft',
   ]);
 };
 

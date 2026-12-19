@@ -167,8 +167,11 @@ describe('run', () => {
 
     expect(args).toEqual(['issue', 'comment', '8', '--body-file', '-']);
     expect(body).toContain('#5 is closed');
-    expect(body).toContain('`status: ready-for-dev`');
-    expect(body).toContain('@tech-lead: set `status: ready-for-agent`');
+    expect(body).toContain('`status: draft`');
+    expect(body).not.toContain('ready-for-dev');
+    expect(body).toContain(
+      '@tech-lead: run `/refine spec 8` to check the issue. Then set the status.'
+    );
     expect(edits()[0][0]).toEqual([
       'issue',
       'edit',
@@ -176,7 +179,7 @@ describe('run', () => {
       '--remove-label',
       'status: blocked',
       '--add-label',
-      'status: ready-for-dev',
+      'status: draft',
     ]);
   });
 
@@ -503,7 +506,9 @@ describe('run', () => {
       expect(body).toContain('a new size and a new check');
       expect(body).toContain('`status: draft`');
       expect(body).not.toContain('ready-for-dev');
-      expect(body).toContain('Then run `/refine spec 8` and set the status.');
+      expect(body).toContain(
+        'Then run `/refine spec 8` to check the issue, and set the status.'
+      );
       expect(edits()[0][0]).toEqual([
         'issue',
         'edit',
@@ -617,7 +622,7 @@ describe('run', () => {
       });
       run(['5'], ENV, gh, append);
 
-      expect(comments()[0][1]).toContain('run `/refine spec 8`.');
+      expect(comments()[0][1]).toContain('run `/refine spec 8` to check');
       expect(comments()[0][1]).not.toContain('12');
     });
 
@@ -642,28 +647,44 @@ describe('run', () => {
           prFiles: { 61: ['design/canvas/a'] },
         },
       ],
-    ])('goes to ready-for-dev for %s', (_, world) => {
+    ])('goes to draft with no design line for %s', (_, world) => {
       fakeGh({ ...world, blocking: [{ ...SPEC, number: 8 }] });
       run(['5'], ENV, gh, append);
 
-      expect(comments()[0][1]).toContain('`status: ready-for-dev`');
-      expect(comments()[0][1]).toContain(
-        '@tech-lead: set `status: ready-for-agent`'
-      );
-      expect(edits()[0][0].at(-1)).toBe('status: ready-for-dev');
+      expect(comments()[0][1]).toContain('`status: draft`');
+      expect(comments()[0][1]).not.toContain('ready-for-dev');
+      expect(comments()[0][1]).not.toContain('changed the design');
+      expect(comments()[0][1]).toContain('run `/refine spec 8` to check');
+      expect(edits()[0][0].at(-1)).toBe('status: draft');
     });
 
-    it.each(['Bug', 'Chore'])(
-      'sends a freed %s to ready-for-dev and reads no PR',
+    it.each([
+      ['Bug', 'bug'],
+      ['Chore', 'chore'],
+    ])('sends a freed %s to draft and reads no PR', (type, mode) => {
+      fakeGh({
+        ...DESIGN,
+        blocking: [{ labels: ['status: blocked'], number: 8, type }],
+      });
+      run(['5'], ENV, gh, append);
+
+      expect(edits()[0][0].at(-1)).toBe('status: draft');
+      expect(comments()[0][1]).toContain(`run \`/refine ${mode} 8\` to check`);
+      expect(comments()[0][1]).not.toContain('ready-for-dev');
+      expect(prReads()).toHaveLength(0);
+    });
+
+    it.each([['Intent'], [undefined]])(
+      'sends a freed issue of Type %s to draft with no refine command',
       type => {
         fakeGh({
-          ...DESIGN,
           blocking: [{ labels: ['status: blocked'], number: 8, type }],
         });
         run(['5'], ENV, gh, append);
 
-        expect(edits()[0][0].at(-1)).toBe('status: ready-for-dev');
-        expect(prReads()).toHaveLength(0);
+        expect(edits()[0][0].at(-1)).toBe('status: draft');
+        expect(comments()[0][1]).toContain('@tech-lead: check the issue.');
+        expect(comments()[0][1]).not.toContain('/refine');
       }
     );
 
@@ -756,15 +777,15 @@ describe('run', () => {
       prFiles: { 60: ['design/canvas/a'] },
     };
     const READY_PLAIN = [
-      '#5 is closed, so nothing blocks this any more. The label is now `status: ready-for-dev`.',
+      '#5 is closed, so nothing blocks this any more. The label is now `status: draft`.',
       '',
-      '@tech-lead: set `status: ready-for-agent` to start the plan.',
+      '@tech-lead: check the issue. Then set the status.',
     ].join('\n');
     const DRAFT_PLAIN = [
-      '#5 is closed, so nothing blocks this any more.',
-      '#5 changed the design in `design/canvas/`, so this Spec needs a new size and a new check. The label is now `status: draft`.',
+      '#5 is closed, so nothing blocks this any more. The label is now `status: draft`.',
+      '#5 changed the design in `design/canvas/`, so this Spec needs a new size and a new check.',
       '',
-      '@tech-lead: run `/refine spec 8`. Then set the status.',
+      '@tech-lead: run `/refine spec 8` to check the issue. Then set the status.',
     ].join('\n');
 
     it.each([
@@ -773,7 +794,7 @@ describe('run', () => {
       ['COLLABORATOR', undefined],
       [undefined, 'kinscape-agent[bot]'],
     ])(
-      'puts them before the set line of a ready-for-dev comment (%s, %s)',
+      'puts them before the check line of a comment with no Type (%s, %s)',
       (association, login) => {
         fakeGh({
           blocking: [
@@ -794,11 +815,11 @@ describe('run', () => {
 
         expect(comments()[0][1]).toBe(
           [
-            '#5 is closed, so nothing blocks this any more. The label is now `status: ready-for-dev`.',
+            '#5 is closed, so nothing blocks this any more. The label is now `status: draft`.',
             '',
             ...WAIT,
             '',
-            'Then set `status: ready-for-agent` to start the plan.',
+            'Then check the issue, and set the status.',
           ].join('\n')
         );
       }
@@ -820,12 +841,12 @@ describe('run', () => {
 
       expect(comments()[0][1]).toBe(
         [
-          '#5 is closed, so nothing blocks this any more.',
-          '#5 changed the design in `design/canvas/`, so this Spec needs a new size and a new check. The label is now `status: draft`.',
+          '#5 is closed, so nothing blocks this any more. The label is now `status: draft`.',
+          '#5 changed the design in `design/canvas/`, so this Spec needs a new size and a new check.',
           '',
           ...WAIT,
           '',
-          'Then run `/refine spec 8` and set the status.',
+          'Then run `/refine spec 8` to check the issue, and set the status.',
         ].join('\n')
       );
     });

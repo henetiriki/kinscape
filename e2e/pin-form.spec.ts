@@ -45,7 +45,7 @@ const savedPins = async (
   // The server can close a connection while it is idle, and the last call comes after a reload.
   // `maxRetries` makes Playwright retry a reset connection (`ECONNRESET`).
   const response = await page.request.get('/data/pins', { maxRetries: 3 });
-  const pins = (await response.json()) as ListedPin[];
+  const { pins } = (await response.json()) as { pins: ListedPin[] };
 
   return pins.filter(
     pin =>
@@ -172,7 +172,7 @@ type PointPin = {
 /** The Pins at the point of the fake suggestion "Example Farm". */
 const pinsAtFarm = async (page: Page) => {
   const response = await page.request.get('/data/pins', { maxRetries: 3 });
-  const pins = (await response.json()) as PointPin[];
+  const { pins } = (await response.json()) as { pins: PointPin[] };
 
   return pins.filter(
     ({ latitude, longitude }) =>
@@ -302,7 +302,9 @@ test('saves a Pin for a new Person that shows inside its dates', async ({
 
   await page.goto('/');
 
-  const listed = (await (await pinsLoaded).json()) as ListedPin[];
+  const { pins: listed } = (await (await pinsLoaded).json()) as {
+    pins: ListedPin[];
+  };
   const loaded = listed.length;
   const known = new Set(listed.map(({ id }) => id));
 

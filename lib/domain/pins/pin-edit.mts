@@ -10,16 +10,19 @@ import { formatFuzzyDate } from '#ks/lib/domain/dates/fuzzy-date.mts';
  */
 export const pinEditFields = (
   pin: Pin,
-  place: Pick<Place, 'latitude' | 'longitude' | 'precision'>
+  place?: Pick<Place, 'latitude' | 'longitude' | 'precision'>
 ): PinEditFields => ({
   address: pin.address,
   date: formatFuzzyDate(pin.date),
   eventType: pin.eventType,
-  latitude: place.latitude,
-  longitude: place.longitude,
+  // A Pin with no Place has no point or precision (PIN-10).
+  ...(place && {
+    latitude: place.latitude,
+    longitude: place.longitude,
+    precision: place.precision,
+  }),
   notes: pin.notes,
   personId: pin.personId,
-  precision: place.precision,
   sources: pin.sources,
   version: pin.version,
 });

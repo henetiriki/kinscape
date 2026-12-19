@@ -69,6 +69,25 @@ describe('checkPin', () => {
     expect(result.ok && result.value.place).toBeUndefined();
   });
 
+  // PIN-10
+  it('returns a Pin with no Place id and no new Place for "none"', () => {
+    const result = checkPin({ ...valid, place: { kind: 'none' } });
+
+    expect(result.ok && 'placeId' in result.value.pin).toBe(false);
+    expect(result.ok && result.value.place).toBeUndefined();
+    expect(result.ok && 'name' in result.value).toBe(false);
+  });
+
+  it.each([
+    ['"none" with a name', { kind: 'none', name: 'Rietfontein' }],
+    ['"none" with an id', { id: PLACE, kind: 'none' }],
+  ])('gives invalid for %s', (_what, place) => {
+    expect(checkPin({ ...valid, place })).toEqual({
+      error: 'invalid',
+      ok: false,
+    });
+  });
+
   it.each([
     ['a missing Person', { ...valid, personId: undefined }, 'personId'],
     ['a blank Person', { ...valid, personId: ' ' }, 'personId'],
@@ -274,6 +293,22 @@ describe('checkPinUpdate', () => {
     expect(result.ok && 'kind' in result.value.place!).toBe(false);
   });
 
+  // PIN-10
+  it('returns `none` and no Place id for "none"', () => {
+    const result = checkPinUpdate({ ...update, place: { kind: 'none' } });
+
+    expect(result.ok && result.value.none).toBe(true);
+    expect(result.ok && result.value.place).toBeUndefined();
+    expect(result.ok && result.value.placeId).toBeUndefined();
+    expect(result.ok && 'placeId' in result.value.pin).toBe(false);
+  });
+
+  it('returns no `none` for "stays"', () => {
+    const result = checkPinUpdate(stays);
+
+    expect(result.ok && 'none' in result.value).toBe(false);
+  });
+
   it('returns no Place and no Place id for "stays"', () => {
     const result = checkPinUpdate(stays);
 
@@ -385,6 +420,11 @@ describe('checkPinUpdate', () => {
     ['a text version', { ...stays, version: '1' }],
     ['an unknown key', { ...stays, treeId: PIN }],
     ['a wrong kind', { ...update, place: { ...point, kind: 'existing' } }],
+    [
+      '"none" with a name',
+      { ...update, place: { kind: 'none', name: 'Rietfontein' } },
+    ],
+    ['"none" with an id', { ...update, place: { id: PLACE, kind: 'none' } }],
     ['"stays" with a point', { ...update, place: { ...point, kind: 'stays' } }],
     ['a bad Pin id', { ...stays, id: 'nope' }],
     ['no object', 'Ana'],

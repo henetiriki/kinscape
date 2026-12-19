@@ -38,10 +38,19 @@ const mapPinOf = async (
 ): Promise<Result<SavedPin, 'not-found'>> => {
   const [person, place] = await Promise.all([
     tree.persons.get(pin.personId),
-    tree.places.get(pin.placeId),
+    pin.placeId === undefined ? undefined : tree.places.get(pin.placeId),
   ]);
 
-  if (person === undefined || place === undefined) {
+  if (person === undefined) {
+    return err('not-found');
+  }
+
+  // A Pin with no Place has no `MapPin` and no chain (PIN-10).
+  if (pin.placeId === undefined) {
+    return ok({ chain: [] });
+  }
+
+  if (place === undefined) {
     return err('not-found');
   }
 
@@ -102,8 +111,9 @@ export const savePlaceNamesAction = treeAction(
 /**
  * Updates a Pin from the form (PIN-02, PIN-04). The raw input reaches `checkPinUpdate`. "Place
  * stays" keeps the saved Place and its precision. A new point saves its Place and the update
- * together, or neither. An existing Place moves the Pin to that Place. A Person, Place or Pin in another Account's Tree gives `not-found`, as a missing
- * one does. A stale `version` gives `conflict`, so a repeat of a saved update saves no second Place.
+ * together, or neither. An existing Place moves the Pin to that Place. "None" removes the Place of
+ * the Pin, and the Place stays (PIN-10). "Stays" with a name on a Pin with no Place gives `invalid`.
+ * A Person, Place or Pin in another Account's Tree gives `not-found`, as a missing one does. A stale `version` gives `conflict`, so a repeat of a saved update saves no second Place.
  * The answer is the `MapPin` of the saved Pin and its chain.
  */
 export const updatePinAction = treeAction(
@@ -115,10 +125,13 @@ export const updatePinAction = treeAction(
       return checked;
     }
 
-    const { name, pin, place, placeId, version } = checked.value;
+    const { name, none, pin, place, placeId, version } = checked.value;
     let saved: Result<Pin, SaveError>;
 
-    if (place !== undefined) {
+    if (none) {
+      // The Place stays in the Tree; only the Pin drops it (PIN-10).
+      saved = await tree.pins.update(pin, version);
+    } else if (place !== undefined) {
       saved = await tree.pins.updateAt(
         { ...pin, placeId: place.id },
         place,
@@ -131,14 +144,21 @@ export const updatePinAction = treeAction(
       // "Stays" names the Place that the stored Pin holds.
       const current = await tree.pins.get(pin.id);
 
-      saved =
-        current === undefined
-          ? err('not-found')
-          : await tree.pins.update(
-              { ...pin, placeId: current.placeId },
-              version,
-              name
-            );
+      if (current === undefined) {
+        saved = err('not-found');
+      } else if (current.placeId === undefined) {
+        // A Place name needs a Place, and the stored Pin has none.
+        saved =
+          name === undefined
+            ? await tree.pins.update(pin, version)
+            : err('invalid');
+      } else {
+        saved = await tree.pins.update(
+          { ...pin, placeId: current.placeId },
+          version,
+          name
+        );
+      }
     }
 
     return saved.ok ? mapPinOf(tree, saved.value) : saved;

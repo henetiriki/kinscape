@@ -53,7 +53,8 @@ export type TreeStore = {
    * returns the Pin already saved. `not-found` if the Person or the Place is not in the Tree, or the
    * Account may not access the Tree, or an id is not a UUID. With a `name`, the Pin and the name save
    * in one step, or neither. The name goes to the Place only if it has no names, and raises its
-   * `version` by 1. If the Place has names, the result is `conflict` and nothing changes.
+   * `version` by 1. If the Place has names, the result is `conflict` and nothing changes. A Pin
+   * with no `placeId` has no Place (PIN-10): the store needs no Place, and ignores `name`.
    */
   addPin: (
     input: { name?: string; pin: PinInput } & TreeScope
@@ -167,6 +168,7 @@ export type TreeStore = {
   ) => Promise<Result<Person, 'conflict' | 'not-found'>>;
   /**
    * Replaces every field of the Pin, including its Person and Place, if `version` is the one saved.
+   * A `pin` with no `placeId` removes the Place of the Pin, and the Place stays in the Tree.
    * `conflict` for a stale version.
    * `not-found` for a missing Pin, a Person or Place that is not in the Tree, another Account's
    * Tree or an id that isn't a UUID. A `name` acts as in `addPin`: `conflict` if the Place of

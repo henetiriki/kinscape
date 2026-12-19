@@ -241,14 +241,23 @@ const pinnable = (
 ): PinInput | undefined => {
   const id = parsePinId(input.id);
   const person = parsePersonId(input.personId);
-  const place = parsePlaceId(input.placeId);
+  const place =
+    input.placeId === undefined ? undefined : parsePlaceId(input.placeId);
+  // A Pin with no Place needs no Place in the Tree (PIN-10).
+  const placed =
+    input.placeId === undefined ||
+    (place !== undefined && placesOf(memory, scope)?.has(place) === true);
 
   return id !== undefined &&
     person !== undefined &&
-    place !== undefined &&
-    personsOf(memory, scope)?.has(person) &&
-    placesOf(memory, scope)?.has(place)
-    ? { ...input, id, personId: person, placeId: place }
+    placed &&
+    personsOf(memory, scope)?.has(person)
+    ? {
+        ...input,
+        id,
+        personId: person,
+        ...(place !== undefined && { placeId: place }),
+      }
     : undefined;
 };
 
@@ -669,7 +678,7 @@ const pinMethods = (
 
   return {
     addPin: async ({ name, pin, ...scope }) =>
-      name === undefined
+      name === undefined || pin.placeId === undefined
         ? savePin({ ...scope, pin })
         : namedPin(memory, scope, { name, placeId: pin.placeId }, () =>
             savePin({ ...scope, pin })
@@ -690,7 +699,7 @@ const pinMethods = (
     listPinsOn: async ({ day, ...scope }) =>
       spanned(memory, scope, { day }).map(({ pin }) => pin),
     updatePin: async ({ name, pin, version, ...scope }) =>
-      name === undefined
+      name === undefined || pin.placeId === undefined
         ? replacePin({ ...scope, pin, version })
         : namedPin(memory, scope, { name, placeId: pin.placeId }, () =>
             replacePin({ ...scope, pin, version })

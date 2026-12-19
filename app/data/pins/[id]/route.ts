@@ -16,9 +16,11 @@ const readDetails = treeAction(z.string(), async (tree, text) => {
   const id = parsePinId(text);
   const pin = id && (await tree.pins.get(id));
   const person = pin && (await tree.persons.get(pin.personId));
-  const place = pin && (await tree.places.get(pin.placeId));
+  // A Pin with no Place reads as none until GEO.9 (PIN-10).
+  const placeId = pin?.placeId;
+  const place = placeId && (await tree.places.get(placeId));
   // The names and the `version` of one read, so the dialog saves with the `version` of the names it shows.
-  const names = pin && (await tree.places.getNames(pin.placeId));
+  const names = placeId && (await tree.places.getNames(placeId));
 
   return ok(
     pin && person && place && names

@@ -124,6 +124,11 @@ export const checkPin = (
 
   if (parsed.success) {
     const { place, ...rest } = parsed.data;
+
+    if (place.kind === 'none') {
+      return ok({ pin: rest });
+    }
+
     const { kind, name, ...point } = place;
 
     return ok({
@@ -139,7 +144,7 @@ export const checkPin = (
 /**
  * Checks a Pin update (PIN-02, PIN-04) with the field rules and errors of `checkPin`. A bad
  * `version` or a wrong `place.kind` gives `invalid`. A new point gives its Place, an existing Place
- * gives its id, and "stays" gives neither.
+ * gives its id, "stays" gives neither, and "none" gives `none: true` and no Place id.
  */
 export const checkPinUpdate = (
   raw: unknown
@@ -151,6 +156,11 @@ export const checkPinUpdate = (
   }
 
   const { place, version, ...pin } = parsed.data;
+
+  if (place.kind === 'none') {
+    return ok({ none: true, pin, version });
+  }
+
   const name = place.name === undefined ? {} : { name: place.name };
 
   if (place.kind === 'stays') {

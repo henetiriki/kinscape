@@ -13,13 +13,13 @@ export const withMapPin = (pins: MapPin[], pin: MapPin): MapPin[] =>
 /**
  * What the map needs of each Pin: the position of its Place, joined by `placeId`, with the span and
  * the event type and the parts of the date (PIN-02, NFR-03). The Places go in a `Map`, so the join is one pass over each list.
- * A Pin whose Place is not in the list has no position, so the function omits it.
+ * A Pin with no Place, or whose Place is not in the list, has no position, so the function omits it.
  */
 export const mapPins = (pins: SpannedPin[], places: Place[]): MapPin[] => {
   const byId = new Map(places.map(place => [place.id, place]));
 
   return pins.flatMap(pin => {
-    const place = byId.get(pin.placeId);
+    const place = pin.placeId === undefined ? undefined : byId.get(pin.placeId);
 
     return place === undefined
       ? []

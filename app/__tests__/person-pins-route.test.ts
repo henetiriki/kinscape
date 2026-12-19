@@ -233,6 +233,30 @@ describe('GET /data/people/{id}/pins', () => {
     expect(await response.text()).toBe('');
   });
 
+  // PIN-10
+  it('leaves out a Pin with no Place and asks for no Place for it', async () => {
+    const made = await setup();
+    const tree = await made.open('a');
+
+    await tree.pins.create(
+      pinInputSchema.parse({
+        date: '1851',
+        eventType: 'residence',
+        id: '01900000-0000-7000-b000-0000000000d3',
+        personId: PERSON,
+      })
+    );
+    made.signInAs('a');
+
+    const get = vi.spyOn(made.store, 'findPlace');
+    const body = (await (await ask(PERSON)).json()) as Body;
+
+    expect(body.pins.map(({ id }) => id)).toEqual([
+      '01900000-0000-7000-b000-0000000000d1',
+    ]);
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
   // Risks
   it('omits a Pin whose Place is missing', async () => {
     const { signInAs, store } = await setup();

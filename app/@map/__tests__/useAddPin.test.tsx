@@ -566,6 +566,20 @@ it('saves an edit with updatePinAction, and writes the MapPin of a saved Pin onl
   expect(reloadPlaces).toHaveBeenCalledTimes(1);
 });
 
+// PIN-10 (GEO.6 D7)
+it('calls the write with no MapPin when the answer has none, so the Pins load again', async () => {
+  vi.mocked(updatePinAction).mockResolvedValueOnce({
+    ok: true,
+    value: { chain: [] },
+  } as never);
+  render(<Probe />);
+  fireEvent.click(screen.getByRole('button', { name: 'Edit 1' }));
+  await form.mock.calls[0][0].onSave({ id: 'p' });
+
+  expect(writePin).toHaveBeenCalledExactlyOnceWith(undefined);
+  expect(onSaved).toHaveBeenCalledExactlyOnceWith([]);
+});
+
 // PIN-02
 it('closes the edit panel after a save', () => {
   render(<Probe />);

@@ -9,14 +9,21 @@ import { currentSession } from '@ks/server/auth/current.mts';
 
 /**
  * The fields of a Pin for the edit form (PIN-02). An id that is no UUID, a missing Pin, a missing
- * Place and a Pin of another Tree all read as none.
+ * Place and a Pin of another Tree all read as none. A Pin with no Place gives its fields with no
+ * point.
  */
 const readFields = treeAction(z.string(), async (tree, text) => {
   const id = parsePinId(text);
   const pin = id && (await tree.pins.get(id));
-  const place = pin && (await tree.places.get(pin.placeId));
+  const placeId = pin ? pin.placeId : undefined;
+  const place = placeId ? await tree.places.get(placeId) : undefined;
 
-  return ok(pin && place ? pinEditFields(pin, place) : undefined);
+  // A Pin with no Place gives fields with no point (PIN-10). A Pin whose Place is missing reads as none.
+  return ok(
+    pin && (placeId === undefined || place)
+      ? pinEditFields(pin, place)
+      : undefined
+  );
 });
 
 /** A request with no session gets 401 and no body. An unknown Pin gets 404 and no body. */

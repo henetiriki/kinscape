@@ -274,7 +274,7 @@ const pinFieldsOf = (pin: PinInput) => ({
   eventType: pin.eventType,
   notes: pin.notes,
   personId: pin.personId,
-  placeId: pin.placeId,
+  placeId: pin.placeId ?? null,
   sources: pin.sources,
 });
 
@@ -289,7 +289,8 @@ const pinOf = (row: Selectable<Database['pin']>): Pin => ({
   id: row.id,
   notes: row.notes,
   personId: row.personId,
-  placeId: row.placeId,
+  // A Pin with no Place has no `placeId` key, as in memory (PIN-10).
+  ...(row.placeId !== null && { placeId: row.placeId }),
   sources: row.sources,
   version: row.version,
 });
@@ -326,7 +327,7 @@ const spannedPinOf = (
   return { ...pin, span: spanOf(pin.date, { birth, death }) };
 };
 
-/** Whether the Tree holds the Person and the Place of `pin`. */
+/** Whether the Tree holds the Person of `pin`, and its Place if it has one. */
 const pinnable = async (
   db: Db,
   { treeId }: TreeScope,
@@ -338,12 +339,19 @@ const pinnable = async (
     .where('id', '=', pin.personId)
     .select('id')
     .executeTakeFirst()) !== undefined &&
-  (await db
-    .selectFrom('place')
-    .where('treeId', '=', treeId)
-    .where('id', '=', pin.placeId)
-    .select('id')
-    .executeTakeFirst()) !== undefined;
+  (pin.placeId === undefined ||
+    (await db
+      .selectFrom('place')
+      .where('treeId', '=', treeId)
+      .where('id', '=', pin.placeId)
+      .select('id')
+      .executeTakeFirst()) !== undefined);
+
+/** The ids of `pin` that `added` and `updated` check, with no entry for a missing Place. */
+const pinIds = (pin: PinInput): string[] =>
+  pin.placeId === undefined
+    ? [pin.id, pin.personId]
+    : [pin.id, pin.personId, pin.placeId];
 
 const selectPerson = (db: Db, { treeId }: TreeScope) =>
   db.selectFrom('person').selectAll().where('treeId', '=', treeId);
@@ -967,7 +975,7 @@ const savePin = async (
   savedOrNotFound(
     await added(db, scope, {
       check: () => pinnable(db, scope, pin),
-      ids: [pin.id, pin.personId, pin.placeId],
+      ids: pinIds(pin),
       insert: () =>
         db
           .insertInto('pin')
@@ -990,7 +998,7 @@ const pinStore = (
   db: Db
 ): Pick<TreeStore, 'addPin' | 'addPinAt' | 'findPin'> => ({
   addPin: async ({ name, pin, ...scope }) =>
-    name === undefined
+    name === undefined || pin.placeId === undefined
       ? savePin(db, scope, pin)
       : namedPin(db, scope, { name, placeId: pin.placeId }, trx =>
           savePin(trx, scope, pin)
@@ -1055,7 +1063,7 @@ const replacePin = (
         .where('id', '=', pin.id)
         .select('id')
         .executeTakeFirst(),
-    ids: [pin.id, pin.personId, pin.placeId],
+    ids: pinIds(pin),
     map: pinOf,
     update: () =>
       db
@@ -1075,7 +1083,7 @@ const replacePin = (
 
 const pinUpdate = (db: Db): Pick<TreeStore, 'updatePin' | 'updatePinAt'> => ({
   updatePin: ({ name, pin, version, ...scope }) =>
-    name === undefined
+    name === undefined || pin.placeId === undefined
       ? replacePin(db, scope, pin, version)
       : namedPin(db, scope, { name, placeId: pin.placeId }, trx =>
           replacePin(trx, scope, pin, version)

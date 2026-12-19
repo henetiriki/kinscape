@@ -44,7 +44,7 @@ export const pinInputSchema = z.strictObject({
   id: idField(parsePinId),
   notes: textField(MAX_NOTES).default(''),
   personId: idField(parsePersonId),
-  placeId: idField(parsePlaceId),
+  placeId: idField(parsePlaceId).optional(),
   sources: textField(MAX_SOURCES).default(''),
 });
 
@@ -68,10 +68,14 @@ const existingPlaceSchema = z.strictObject({
   name: placeName,
 });
 
-/** The Place of a form Pin (PIN-02). It is a new point or an existing Place. */
+/** No Place (PIN-10): a Place name needs a Place, so this kind has no `name`. */
+const nonePlaceSchema = z.strictObject({ kind: z.literal('none') });
+
+/** The Place of a form Pin (PIN-02). It is a new point, an existing Place or none. */
 const formPlaceSchema = z.discriminatedUnion('kind', [
   newPointSchema,
   existingPlaceSchema,
+  nonePlaceSchema,
 ]);
 
 /** What `createPinAction` takes: `pinInputSchema` with `place` in the place of `placeId`. */
@@ -82,14 +86,15 @@ export const pinFormSchema = z.strictObject({
 
 /**
  * What `updatePinAction` takes: `pinFormSchema` with the `version` that the client read, and a
- * Place that stays, is an existing Place or is a new point. "Stays" carries no precision: an update
- * never changes a Place that other Pins hold.
+ * Place that stays, is an existing Place, is a new point or is none. "Stays" carries no precision:
+ * an update never changes a Place that other Pins hold.
  */
 export const pinUpdateSchema = z.strictObject({
   ...pinInputSchema.omit({ placeId: true }).shape,
   place: z.discriminatedUnion('kind', [
     newPointSchema,
     existingPlaceSchema,
+    nonePlaceSchema,
     z.strictObject({ kind: z.literal('stays'), name: placeName }),
   ]),
   version: z.number().int().positive(),

@@ -971,6 +971,41 @@ it('saves a changed point as a new point with the precision', async () => {
   expect(input.place.id).toMatch(/^[0-9a-f-]{36}$/);
 });
 
+// PIN-10 (GEO.6 D8)
+it('reads edit fields with no point as an add form does, and never sends "stays"', async () => {
+  const unplaced = {
+    ...FIELDS,
+    latitude: undefined,
+    longitude: undefined,
+    precision: undefined,
+  };
+  const { onSave, onSaved } = setupEdit({
+    data: unplaced as EditQuery['data'],
+  });
+
+  await ready();
+  expect(coordinates()).toBe('');
+  expect((screen.getByLabelText('Precision') as HTMLSelectElement).value).toBe(
+    'approximate'
+  );
+  expect(
+    (screen.getByLabelText('Precision') as HTMLSelectElement).disabled
+  ).toBe(false);
+  save();
+  await waitFor(() => expect(onSave).not.toHaveBeenCalled());
+
+  fireEvent.change(screen.getByLabelText('Coordinates'), {
+    target: { value: '-33.93, 18.42' },
+  });
+  save();
+
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  expect(
+    (vi.mocked(onSave).mock.calls[0] as unknown as [{ place: unknown }])[0]
+      .place
+  ).toMatchObject({ kind: 'new', latitude: -33.93, longitude: 18.42 });
+});
+
 it('keeps a point with more than six decimals at its Place until the text changes', async () => {
   const { onSave } = setupEdit({
     data: { ...FIELDS, latitude: -29.1234567 } as EditQuery['data'],

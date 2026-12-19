@@ -18,6 +18,9 @@ export const inMaxBounds = ({
   latitude >= SOUTH &&
   latitude <= NORTH;
 
+/** The point of the ocean group, in the Atlantic west of Cape Point: longitude and latitude (PIN-10). */
+export const OCEAN_POINT: [number, number] = [16.5, -34.5];
+
 /** South Africa, Lesotho and eSwatini: west, south, east, north. */
 export const FIRST_VIEW: [[number, number], [number, number]] = [
   [16, -35.5],

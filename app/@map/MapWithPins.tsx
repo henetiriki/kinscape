@@ -14,6 +14,7 @@ import type {
   MapPin,
   PinDetails,
   PinFilters,
+  UnmappedPin,
 } from '@ks/lib/domain/pins/types.ts';
 import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 import type { ParentLink } from '@ks/lib/domain/relationships/types.ts';
@@ -36,7 +37,7 @@ import {
   usePeople,
   usePlaces,
 } from '@ks/features/people';
-import { usePinDetails, usePins } from '@ks/features/pins';
+import { usePinDetails, usePins, useUnmappedPins } from '@ks/features/pins';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { peopleChoices, surnameLine } from '@ks/lib/domain/persons/list.mts';
@@ -436,6 +437,7 @@ const useLinksLoad = (phone: boolean) => {
  */
 const useFilteredPins = (
   data: MapPin[] | undefined,
+  unmapped: undefined | UnmappedPin[],
   years: number,
   open: MapPin | undefined,
   close: () => void,
@@ -455,12 +457,19 @@ const useFilteredPins = (
   const keeps = useMemo(() => pinKeeper(filters, context), [filters, context]);
   const layers = useMemo(
     // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
-    () => [polityLayer, pinsLayer(data ?? [], years, keeps), halosLayer],
-    [data, keeps, years]
+    () => [
+      polityLayer,
+      pinsLayer(data ?? [], years, keeps, unmapped),
+      halosLayer,
+    ],
+    [data, keeps, unmapped, years]
   );
   const kept = useMemo(
-    () => shownPins((data ?? []).filter(keeps), years),
-    [data, keeps, years]
+    () => [
+      ...shownPins((data ?? []).filter(keeps), years),
+      ...shownPins((unmapped ?? []).filter(keeps), years),
+    ],
+    [data, keeps, unmapped, years]
   );
   const choices = useMemo(() => peopleChoices(people.people), [people.people]);
   const branchChoices = useMemo(
@@ -474,9 +483,10 @@ const useFilteredPins = (
 
   return {
     filters: {
-      nearest: data?.length
-        ? (day: Day, lastDay: Day) => nearestShownDay(kept, day, lastDay)
-        : undefined,
+      nearest:
+        data?.length || unmapped?.length
+          ? (day: Day, lastDay: Day) => nearestShownDay(kept, day, lastDay)
+          : undefined,
       onChange: (value: PinFilters) => {
         setFilters(value);
 
@@ -604,7 +614,8 @@ export const MapWithPins = (props: MapWithPinsProps) => {
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
   const { close, open, openPin } = useOpenPin(data, add.closeClick);
   const names = usePlaceNames(openPin);
-  const filtered = useFilteredPins(data, years, open, close, loads);
+  const { data: unmapped } = useUnmappedPins();
+  const filtered = useFilteredPins(data, unmapped, years, open, close, loads);
   const { keeps } = filtered;
   const { forms, person } = usePersonForms(add, {
     close,

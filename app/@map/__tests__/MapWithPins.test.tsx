@@ -1612,6 +1612,117 @@ describe('the filters', () => {
     ).toBeUndefined();
   });
 
+  describe('the ocean group', () => {
+    // An Unmapped pin of Person 1: a residence from 1840 to 1855.
+    const placed = pinOf(1, '1840-01-01', '1855-01-01');
+    const UNMAPPED = {
+      date1: placed.date1,
+      date2: placed.date2,
+      eventType: placed.eventType,
+      id: '01900000-0000-7000-b000-0000000000f1',
+      personId: placed.personId,
+      qualifier: placed.qualifier,
+      span: placed.span,
+    };
+    const tree = (pins: unknown[], unmapped: unknown[]) =>
+      Response.json({ pins, unmapped });
+    const Reloader = () => {
+      const write = useWritePin();
+
+      return (
+        <button onClick={() => write()} type='button'>
+          reload
+        </button>
+      );
+    };
+    const renderWithReloader = () =>
+      render(
+        <QueryProvider>
+          <Reloader />
+          <MapWithPins {...props} />
+        </QueryProvider>
+      );
+    const groupsOn = (day: string) =>
+      lastShell()
+        .layers.find((layer: Layer) => layer.id === 'pins')
+        .markers(toDay(day), undefined, () => {})
+        .filter(({ key }: { key: string }) => key === 'ocean');
+
+    it('passes the Unmapped pins to the Pins row, and counts them in both numbers', async () => {
+      fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
+      renderMap();
+      await waitFor(() => {
+        expect(captions()).toBe(
+          '2 of 4 shown on this date | 0 of 4 shown on this date'
+        );
+      });
+      expect(groupsOn('1850-06-01')).toHaveLength(1);
+      expect(groupsOn('1860-06-01')).toHaveLength(0);
+      expect(fetchStub).toHaveBeenCalledExactlyOnceWith('/data/pins');
+    });
+
+    // EXP-03
+    it('counts the kept Unmapped pins only', async () => {
+      fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
+      renderMap();
+      await waitFor(() => {
+        expect(groupsOn('1850-06-01')).toHaveLength(1);
+      });
+      act(() =>
+        lastShell().filters.onChange({ ...NO_FILTERS, events: ['birth'] })
+      );
+      expect(groupsOn('1850-06-01')).toHaveLength(0);
+    });
+
+    it('gives `nearest` a day on which only an Unmapped pin shows', async () => {
+      fetchStub.mockResolvedValue(tree([], [UNMAPPED]));
+      renderMap();
+      await waitFor(() => {
+        expect(lastShell().filters.nearest).toBeDefined();
+      });
+      expect(lastShell().filters.nearest(toDay('1900-01-01'), TODAY)).toBe(
+        toDay('1854-12-31')
+      );
+    });
+
+    // PIN-10
+    it('counts a saved Pin with no Place after the reload', async () => {
+      fetchStub.mockResolvedValueOnce(tree(PINS, []));
+      renderWithReloader();
+      await waitFor(() => {
+        expect(captions()).toBe(LOADED);
+      });
+      fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
+      fireEvent.click(screen.getByText('reload'));
+      await waitFor(() => {
+        expect(groupsOn('1850-06-01')).toHaveLength(1);
+      });
+    });
+
+    it('keeps the group after a failed reload (D9)', async () => {
+      fetchStub.mockResolvedValueOnce(tree(PINS, [UNMAPPED]));
+      renderWithReloader();
+      await waitFor(() => {
+        expect(groupsOn('1850-06-01')).toHaveLength(1);
+      });
+      fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
+      fireEvent.click(screen.getByText('reload'));
+      await waitFor(() => {
+        expect(fetchStub).toHaveBeenCalledTimes(2);
+      });
+      expect(groupsOn('1850-06-01')).toHaveLength(1);
+    });
+
+    it('draws no group after a failed first load', async () => {
+      fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
+      renderMap();
+      await waitFor(() => {
+        expect(fetchStub).toHaveBeenCalled();
+      });
+      expect(groupsOn('1850-06-01')).toHaveLength(0);
+    });
+  });
+
   describe('Person and Surname', () => {
     const peopleLoaded = async () => {
       await loaded();

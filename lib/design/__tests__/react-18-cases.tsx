@@ -72,7 +72,10 @@ import { LayerGroup } from '@ks/features/map/components/LayerGroup';
 import { LayersButton } from '@ks/features/map/components/LayersButton';
 import { Legend } from '@ks/features/map/components/Legend';
 import { Panel } from '@ks/features/map/components/Panel';
-import { PersonPanel } from '@ks/features/map/components/PersonPanel';
+import {
+  PersonPanel,
+  PersonSheet,
+} from '@ks/features/map/components/PersonPanel';
 import { PinFan } from '@ks/features/map/components/PinFan';
 import { PinRow } from '@ks/features/map/components/PinRow';
 import { SearchBar } from '@ks/features/map/components/SearchBar';
@@ -253,6 +256,7 @@ export const COMPONENTS = {
   PersonFieldList,
   PersonPanel,
   PersonRow,
+  PersonSheet,
   PickerRow,
   PinFan,
   PinPopup,
@@ -1184,6 +1188,26 @@ export const CASES: [string, ReactElement][] = [
       onClose={noop}
       onEdit={noop}
       onSelect={noop}
+      view={view}
+      years={EVENT_WINDOW_YEARS}
+    />,
+  ]),
+  ...(
+    [
+      [
+        'Maria, five pins',
+        { pins: { person: MARIA, pins: MARIA_PINS }, state: 'loaded' },
+      ],
+      ['loading', { state: 'loading' }],
+      ['unknown person', { state: 'unknown' }],
+    ] as [string, PersonPanelView][]
+  ).map(([name, view]): [string, ReactElement] => [
+    `PersonSheet · ${name}`,
+    <PersonSheet
+      key={name}
+      onClose={noop}
+      onSelect={noop}
+      open
       view={view}
       years={EVENT_WINDOW_YEARS}
     />,

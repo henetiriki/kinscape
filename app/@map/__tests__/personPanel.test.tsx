@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import type { useSearchMessage } from '@ks/app/@map/usePersonSearch';
+import type { ShellMap } from '@ks/features/map';
 import type { PersonId, PinId } from '@ks/lib/domain/ids/types.ts';
 import type { ListedPin, PersonPins } from '@ks/lib/domain/pins/types.ts';
 
@@ -8,8 +10,11 @@ import {
   focusOf,
   personViewOf,
   pinMoveOf,
+  rowActionsOf,
 } from '@ks/app/@map/personPanel';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+
+type Messages = ReturnType<typeof useSearchMessage>;
 
 // EXP-05. Data is synthetic.
 const ID = '01900000-0000-7000-9000-000000000001' as PersonId;
@@ -154,6 +159,70 @@ describe('editMoveOf', () => {
         pin: { ...PIN, latitude: 10, longitude: 10 },
       })
     ).toBeUndefined();
+  });
+});
+
+describe('rowActionsOf', () => {
+  const setup = (phone: boolean, keeps: () => boolean) => {
+    const map = {
+      foldSheet: vi.fn(),
+      lastDay: toDay('2026-10-21'),
+      moveTo: vi.fn(),
+    } as unknown as ShellMap;
+    const args = {
+      close: vi.fn(),
+      keeps,
+      leave: vi.fn(),
+      messages: { close: vi.fn(), show: vi.fn() } as unknown as Messages,
+      name: () => 'Jan Botha',
+      openPin: vi.fn(),
+      phone,
+      remember: vi.fn(),
+      years: 5,
+    };
+
+    return { args, map, ...rowActionsOf(map, args) };
+  };
+
+  // EXP-05
+  it('closes the sheet and moves the map on a phone row tap', () => {
+    const { args, map, onSelect } = setup(true, () => true);
+
+    onSelect(PIN);
+
+    expect(args.leave).toHaveBeenCalledOnce();
+    expect(map.moveTo).toHaveBeenCalledOnce();
+    expect(map.foldSheet).not.toHaveBeenCalled();
+    expect(args.messages.close).toHaveBeenCalledOnce();
+  });
+
+  // EXP-05
+  it('shows the filters message and folds the date sheet for a hidden Pin on a phone', () => {
+    const { args, map, onSelect } = setup(true, () => false);
+
+    onSelect(PIN);
+
+    expect(args.leave).toHaveBeenCalledOnce();
+    expect(args.messages.show).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'filters' })
+    );
+    expect(map.foldSheet).toHaveBeenCalledOnce();
+  });
+
+  // EXP-05
+  it('leaves the panel open on a desktop row tap', () => {
+    const { args, map, onSelect } = setup(false, () => false);
+
+    onSelect(PIN);
+
+    expect(args.leave).not.toHaveBeenCalled();
+    expect(map.foldSheet).not.toHaveBeenCalled();
+    expect(map.moveTo).toHaveBeenCalledOnce();
+  });
+
+  // NFR-05
+  it('gives a phone no "Edit"', () => {
+    expect(setup(true, () => true).onEdit).toBeUndefined();
   });
 });
 

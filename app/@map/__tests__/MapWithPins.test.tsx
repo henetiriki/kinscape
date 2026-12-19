@@ -20,10 +20,16 @@ const mapDay = vi.hoisted(() => ({ value: 0 }));
 // What the shell gives a function `panel`: the move of a pick is a spy, and a close runs at once.
 const shellMap = vi.hoisted(() => ({
   afterClose: (close: () => void) => close,
+  foldSheet: vi.fn(),
   lastDay: 0,
   mapDay: 0,
   moveTo: vi.fn(),
   polity: () => undefined,
+}));
+
+// The form of the popup that the shell mock draws: a phone test sets `inline`.
+const popupForm = vi.hoisted(() => ({
+  value: 'floating' as 'floating' | 'inline',
 }));
 
 // The URL of the page is the source of `useSearchParams`: a test sets it with `history.replaceState`.
@@ -43,6 +49,7 @@ vi.mock('@ks/features/map', async () => ({
         place?: { x: number; y: number }
       ) => ReactNode;
     };
+    sheet?: (map: typeof shellMap) => ReactNode;
     toast?: unknown;
   }) => {
     shell(props);
@@ -58,13 +65,20 @@ vi.mock('@ks/features/map', async () => ({
         ))}
         {props.toast as never}
         {typeof props.panel === 'function' ? props.panel(shellMap) : null}
-        {props.pin?.popup('floating', mapDay.value as never, { x: 10, y: 20 })}
+        {props.pin?.popup(
+          popupForm.value,
+          mapDay.value as never,
+          popupForm.value === 'floating' ? { x: 10, y: 20 } : undefined
+        )}
+        {props.sheet?.(shellMap)}
       </div>
     );
   },
   markFilterChange: vi.fn(),
   PersonPanel: (await import('@ks/features/map/components/PersonPanel'))
     .PersonPanel,
+  PersonSheet: (await import('@ks/features/map/components/PersonPanel'))
+    .PersonSheet,
   pinsLayer: (await import('@ks/features/map/layers/pins')).pinsLayer,
   polityLayer: (await import('@ks/features/map/layers/polities')).polityLayer,
 }));
@@ -193,6 +207,8 @@ beforeEach(() => {
   placesStub.mockReset();
   placesStub.mockImplementation(() => Promise.resolve(Response.json([])));
   shell.mockClear();
+  popupForm.value = 'floating';
+  shellMap.foldSheet.mockReset();
   mapDay.value = TODAY;
   shellMap.lastDay = TODAY;
   shellMap.mapDay = TODAY;
@@ -379,8 +395,7 @@ describe('MapWithPins', () => {
 // EXP-04. Data is synthetic.
 describe('the person search', () => {
   const lastShell = () => shell.mock.calls.at(-1)![0];
-  const ANNA = PEOPLE[1];
-  // Only Person 1 has a Pin, so a pick of Anna gives "has no pins yet."
+  // Only Person 1 has a Pin.
   const ONE_PIN = [PINS[0]];
   const ready = async () => {
     await waitFor(() => {
@@ -401,13 +416,25 @@ describe('the person search', () => {
     window.matchMedia = desktop;
   });
 
-  const pickAnna = async () => {
+  // A Place that no Pin uses: a pick of it gives "No pins at Rietfontein."
+  const EMPTY_PLACE = {
+    id: '01900000-0000-7000-a000-0000000000f1',
+    latitude: -33.9,
+    longitude: 18.4,
+    names: [{ name: 'Rietfontein' }],
+    precision: 'farm',
+    version: 1,
+  };
+  const NO_PINS_AT = 'No pins at Rietfontein.';
+
+  const pickEmptyPlace = async () => {
     phoneOn();
     fetchStub.mockResolvedValue(Response.json(ONE_PIN));
+    placesStub.mockResolvedValue(Response.json([EMPTY_PLACE]));
     renderMap();
     await ready();
     act(() => {
-      lastShell().search.onPick({ id: ANNA.id, kind: 'person' }, MAP);
+      lastShell().search.onPick({ id: EMPTY_PLACE.id, kind: 'place' }, MAP);
     });
   };
 
@@ -503,15 +530,13 @@ describe('the person search', () => {
   });
 
   it('shows the message of a pick in the toast slot', async () => {
-    await pickAnna();
-    expect(screen.getByRole('status').textContent).toBe(
-      'Anna Botha has no pins yet.'
-    );
+    await pickEmptyPlace();
+    expect(screen.getByRole('status').textContent).toBe(NO_PINS_AT);
   });
 
   // D15
   it('closes the message on a Pin save, and shows the save toast', async () => {
-    await pickAnna();
+    await pickEmptyPlace();
 
     const onSaved = addPin.mock.calls.at(-1)![0];
 
@@ -525,12 +550,12 @@ describe('the person search', () => {
       ])
     );
     expect(screen.getByRole('status').textContent).toContain('Pin saved');
-    expect(screen.queryByText('Anna Botha has no pins yet.')).toBeNull();
+    expect(screen.queryByText(NO_PINS_AT)).toBeNull();
   });
 
   // D16, D18
   it('closes the message on a change of the filters', async () => {
-    await pickAnna();
+    await pickEmptyPlace();
     act(() => lastShell().filters.onChange(NO_FILTERS));
     expect(screen.queryByRole('status')).toBeNull();
   });
@@ -539,15 +564,16 @@ describe('the person search', () => {
   it('shows the error toast again when the message closes', async () => {
     phoneOn();
     fetchStub.mockResolvedValue(Response.json(ONE_PIN));
+    placesStub.mockResolvedValue(Response.json([EMPTY_PLACE]));
     linksStub.mockResolvedValue(new Response(null, { status: 401 }));
     renderMap();
     await screen.findByText('Your family links did not load.');
     await ready();
     act(() => {
-      lastShell().search.onPick({ id: ANNA.id, kind: 'person' }, MAP);
+      lastShell().search.onPick({ id: EMPTY_PLACE.id, kind: 'place' }, MAP);
     });
     expect(screen.queryByRole('alert')).toBeNull();
-    screen.getByText('Anna Botha has no pins yet.');
+    screen.getByText(NO_PINS_AT);
     fireEvent.keyDown(screen.getByRole('status'), { key: 'Escape' });
     screen.getByText('Your family links did not load.');
   });
@@ -2098,6 +2124,165 @@ describe('the Person panel', () => {
     fireEvent.click(within(panel()!).getAllByRole('button')[1]);
     expect(shellMap.moveTo).not.toHaveBeenCalled();
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  // EXP-05, NFR-05 (M3.4.10)
+  describe('the sheet on a phone', () => {
+    const desktop = window.matchMedia;
+    const sheet = () => screen.queryByRole('dialog', { name: /./ });
+    const heading = () => within(sheet()!).getByRole('heading');
+
+    beforeEach(() => {
+      window.matchMedia = (() => ({
+        addEventListener: () => {},
+        matches: true,
+        removeEventListener: () => {},
+      })) as unknown as typeof window.matchMedia;
+      popupForm.value = 'inline';
+    });
+
+    afterEach(() => {
+      window.matchMedia = desktop;
+    });
+
+    it('draws no panel, and a closed sheet with no param', () => {
+      renderMap();
+      expect(panel()).toBeNull();
+      expect(sheet()).toBeNull();
+    });
+
+    it('opens from the URL with the title "Person", then the name and the life dates', async () => {
+      setUrl(OWNER.id);
+      personRoute.mockImplementation(
+        () =>
+          new Promise(resolve =>
+            setTimeout(
+              () => resolve(Response.json({ person: OWNER, pins: LISTED })),
+              20
+            )
+          )
+      );
+      renderMap();
+      expect(heading()).toHaveTextContent('Person');
+      await within(sheet()!).findByText('Example Place');
+      expect(heading()).toHaveTextContent('Jan Rossouw');
+      within(sheet()!).getByText('1850 – 1910');
+    });
+
+    it('says that an unknown id is not in the tree', () => {
+      setUrl('nope');
+      renderMap();
+      expect(heading()).toHaveTextContent('Person');
+      within(sheet()!).getByText("This person isn't in the tree.");
+    });
+
+    it('shows the error and "Try again" on a failed load', async () => {
+      setUrl(OWNER.id);
+      personRoute.mockImplementationOnce(() =>
+        Promise.resolve(new Response(null, { status: 401 }))
+      );
+      renderMap();
+      fireEvent.click(
+        await within(sheet()!).findByRole('button', { name: 'Try again' })
+      );
+      expect(await within(sheet()!).findByText('Example Place')).toBeVisible();
+      expect(personRoute).toHaveBeenCalledTimes(2);
+    });
+
+    it('gives each row no "Edit"', async () => {
+      setUrl(OWNER.id);
+      addPin.mockReturnValue({});
+      renderMap();
+      await within(sheet()!).findByText('Example Place');
+      expect(
+        within(sheet()!).queryByRole('button', { name: /^Edit/ })
+      ).toBeNull();
+    });
+
+    it('opens from the name of the popup, and the popup stays open after Close', async () => {
+      await openPopup(PINS[0]);
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Jan Rossouw' })
+      );
+      expect(window.location.search).toBe(`?person=${OWNER.id}`);
+      await within(sheet()!).findByText('Example Place');
+      fireEvent.click(within(sheet()!).getByRole('button', { name: 'Close' }));
+      expect(window.location.search).toBe('');
+      expect(sheet()).toBeNull();
+      expect(lastShell().pin.open.id).toBe(PINS[0].id);
+    });
+
+    it('closes the sheet and moves the map on a row tap', async () => {
+      setUrl(OWNER.id);
+      renderMap();
+      await waitFor(() => {
+        expect(captions()).toBe(LOADED);
+      });
+      await within(sheet()!).findByText('Example Place');
+      fireEvent.click(
+        within(sheet()!).getByRole('button', { name: /from 1840/ })
+      );
+
+      const [[move]] = shellMap.moveTo.mock.calls;
+
+      expect(move.position).toEqual([18.4, -33.9]);
+      expect(move.day).toBe(toDay('1840-01-01'));
+      expect(window.location.search).toBe('');
+      expect(sheet()).toBeNull();
+      expect(shellMap.foldSheet).not.toHaveBeenCalled();
+    });
+
+    it('gives the filters toast and folds the date sheet for a row of a hidden Pin', async () => {
+      setUrl(OWNER.id);
+      renderMap();
+      await waitFor(() => {
+        expect(captions()).toBe(LOADED);
+      });
+      act(() =>
+        lastShell().filters.onChange({
+          ...NO_FILTERS,
+          person: idOf(PEOPLE[1]),
+        })
+      );
+      await within(sheet()!).findByText('Example Place');
+      fireEvent.click(
+        within(sheet()!).getByRole('button', { name: /from 1840/ })
+      );
+      expect((await screen.findByRole('status')).textContent).toContain(
+        'Your filters hide the pins of Jan Rossouw.'
+      );
+      screen.getByRole('button', { name: 'Clear filters' });
+      expect(shellMap.foldSheet).toHaveBeenCalledOnce();
+    });
+
+    it('opens from a search pick, and moves nothing', async () => {
+      renderMap();
+      await waitFor(() => {
+        expect(lastShell().search.disabled).toBe(false);
+      });
+      pickOf(OWNER);
+      expect(window.location.search).toBe(`?person=${OWNER.id}`);
+      expect(heading()).toHaveTextContent('Jan Rossouw');
+      expect(shellMap.moveTo).not.toHaveBeenCalled();
+      expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    // The browser closes the dialog on Esc and fires `close`.
+    it('removes the param on Esc', async () => {
+      setUrl(OWNER.id);
+      renderMap();
+      await within(sheet()!).findByText('Example Place');
+      fireEvent(sheet()!, new Event('close'));
+      expect(window.location.search).toBe('');
+    });
+
+    it('removes the param on a tap on the scrim', async () => {
+      setUrl(OWNER.id);
+      renderMap();
+      await within(sheet()!).findByText('Example Place');
+      fireEvent.click(sheet()!);
+      expect(window.location.search).toBe('');
+    });
   });
 
   // PIN-02, EXP-05

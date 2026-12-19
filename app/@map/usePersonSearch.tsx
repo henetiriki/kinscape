@@ -24,7 +24,7 @@ import { matchPlaces, rowsOn } from '@ks/lib/domain/places/find.mts';
 type NextMessage = PersonMessage | PlaceMessage;
 
 type PersonMessage = {
-  kind: 'filters' | 'none' | 'off-map';
+  kind: 'filters';
   name: string;
   /** The first Pin that the filters hide: "Clear filters" opens its popup. */
   pin?: MapPin;
@@ -62,10 +62,6 @@ const textOf = (message: SearchMessage): string => {
   switch (message.kind) {
     case 'filters':
       return `Your filters hide the pins of ${name}.`;
-    case 'none':
-      return `${name} has no pins yet.`;
-    case 'off-map':
-      return `${name} has no pins on the map.`;
     case 'place-filters':
       return `Your filters hide the pins at ${name}.`;
     case 'place-jump':
@@ -84,17 +80,15 @@ export const moveOf = (
 });
 
 /**
- * What a pick does. A Person with no Pin the map can show gets a message and no move. Hidden Pins
- * get a move and a message. A kept Pin gets a move that opens its popup when it ends.
+ * What a pick does. A Person with no Pin the map can show gets no move and no message: the panel
+ * says why. Hidden Pins get a move and a message. A kept Pin gets a move that opens its popup when it ends.
  */
 export const outcomeOf = (
   first: FirstPin,
   name: string,
   onOpen: (id: string) => void
 ): { message?: PersonMessage; move?: SearchMove } => {
-  if (first.kind === 'none' || first.kind === 'off-map') {
-    return { message: { kind: first.kind, name } };
-  }
+  if (first.kind === 'none' || first.kind === 'off-map') return {};
 
   const { pin } = first;
   const move = moveOf(first);
@@ -169,10 +163,6 @@ const pickOf = (
         years,
       });
 
-/** The message that a desktop shows. The panel says "no pins" and "off the map", so those two go. */
-const desktopMessage = (message?: NextMessage) =>
-  message?.kind === 'none' || message?.kind === 'off-map' ? undefined : message;
-
 /** The button of a message and what it does, or none. */
 const actionOf = (
   message: SearchMessage,
@@ -222,7 +212,7 @@ type Options = {
   onClose: () => void;
   /** Opens the popup of a Pin. */
   onOpen: (id: string) => void;
-  /** Opens the Person panel with the name of the pick, on a desktop (EXP-05). */
+  /** Opens the Person panel on a desktop, or the Person sheet on a phone, with the name of the pick (EXP-05). */
   onPerson: (id: string, name: string) => void;
   people: PersonSummary[];
   phone: boolean;
@@ -234,10 +224,36 @@ type Options = {
   years: number;
 };
 
+/** The result groups. The text matches wait for a new text, so a Map date change runs only `rowsOn` and the lookups. */
+const useResults = (
+  people: PersonSummary[],
+  places: NamedPlace[],
+  text: string
+) => {
+  const group = useMemo(() => peopleGroup(people, text), [people, text]);
+  const matched = useMemo(() => matchPlaces(places, text), [places, text]);
+
+  return useCallback<Search['results']>(
+    map => [group, placesGroup(rowsOn(matched, map.mapDay), map.polity)],
+    [group, matched]
+  );
+};
+
+/** "Clear filters" of the message: it clears every filter, and opens the popup of the first hidden Pin. */
+const clearOf =
+  (filters: Options['filters'], onOpen: Options['onOpen']) =>
+  (pin?: MapPin) => {
+    markFilterChange();
+    filters(NO_FILTERS);
+
+    if (pin) onOpen(pin.id);
+  };
+
 /**
  * The search of Persons and Places on the map (EXP-04). The text lives here. A pick of a Person
- * finds the first Pin of the Person and sets the field to the name. It then gives the move that the
- * shell makes, or sets a message. A pick of a Place centres the map and keeps the Map date (D4), with a
+ * sets the field to the name. On a desktop, it finds the first Pin of the Person. It then gives the
+ * move that the shell makes, or sets a message. On a phone, it opens the Person sheet and gives no
+ * move and no message (M3.4.10 D3). A pick of a Place centres the map and keeps the Map date (D4), with a
  * message if no kept Pin shows on it. An empty field closes the message (D12, D19), and a typed
  * letter keeps it (D11).
  */
@@ -257,13 +273,7 @@ export const usePersonSearch = ({
 }: Options) => {
   const [text, setText] = useState('');
   const { close, closeYear, show } = messages;
-  // The text matches wait for a new text, so a Map date change runs only `rowsOn` and the lookups.
-  const group = useMemo(() => peopleGroup(people, text), [people, text]);
-  const matched = useMemo(() => matchPlaces(places, text), [places, text]);
-  const results = useCallback<Search['results']>(
-    map => [group, placesGroup(rowsOn(matched, map.mapDay), map.polity)],
-    [group, matched]
-  );
+  const results = useResults(people, places, text);
 
   const onChange = (next: string) => {
     setText(next);
@@ -272,6 +282,17 @@ export const usePersonSearch = ({
   };
 
   const onPick: Search['onPick'] = (row, map) => {
+    // A phone Person pick opens the sheet and moves nothing (M3.4.10 D3): the sheet holds the rows.
+    if (phone && row.kind === 'person') {
+      const name = nameOf(people.find(({ id }) => id === row.id)!);
+
+      setText(name);
+      close();
+      onPerson(row.id, name);
+
+      return { message: false };
+    }
+
     const pick = pickOf(row, map, {
       keeps,
       onOpen,
@@ -283,12 +304,12 @@ export const usePersonSearch = ({
 
     setText(pick.text);
 
-    const message = phone ? pick.message : desktopMessage(pick.message);
+    const { message } = pick;
 
     if (message) show(message);
     else close();
 
-    if (!phone && row.kind === 'person') onPerson(row.id, pick.text);
+    if (row.kind === 'person') onPerson(row.id, pick.text);
 
     // A move leaves the open popup behind. A Place pick always moves, even if the camera stays.
     if (pick.move) onClose();
@@ -306,11 +327,6 @@ export const usePersonSearch = ({
       results,
       value: text,
     } satisfies Search,
-    toast: messageToast(messages, phone, pin => {
-      markFilterChange();
-      filters(NO_FILTERS);
-
-      if (pin) onOpen(pin.id);
-    }),
+    toast: messageToast(messages, phone, clearOf(filters, onOpen)),
   };
 };

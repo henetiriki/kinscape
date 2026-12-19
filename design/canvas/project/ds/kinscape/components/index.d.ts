@@ -315,6 +315,8 @@ export type SearchPick = {
  */
 export type ShellMap = {
     afterClose: (close: () => void) => () => void;
+    /** Folds the Map date sheet of a phone, so a toast sits above it. */
+    foldSheet: () => void;
     lastDay: Day;
     moveTo: (move: SearchMove) => void;
 } & PanelMap;
@@ -1663,6 +1665,18 @@ declare const PinList: ({ onEdit, onSelect, pins, years, }: {
     years: number;
 }) => import("react").JSX.Element[];
 /**
+ * The modal sheet of a phone for one Person (EXP-05, NFR-05): the same rows as the panel, with no
+ * "Edit". The title is the name, or "Person" while there is none. The subtitle is the life dates.
+ * The caller keeps the sheet mounted, so `Modal` returns the focus when `open` turns false.
+ */
+export declare const PersonSheet: ({ onClose, onSelect, open, view, years, }: {
+    onClose: () => void;
+    onSelect: (pin: ListedPin) => void;
+    open: boolean;
+    view: PersonPanelView;
+    years: number;
+}) => import("react").JSX.Element;
+/**
  * The left panel of the map for one Person: the name, the life dates and Close, over the list of
  * Pins that scrolls (EXP-05). `view` sets the state: loading, failed, loaded or unknown. In each
  * state, Esc with the focus in the panel calls `onClose`. The panel keeps the Esc from the
@@ -1676,6 +1690,7 @@ export declare const PersonPanel: ({ onClose, onEdit, onSelect, view, years, }: 
     years: number;
 }) => import("react").JSX.Element;
 export type PersonPanelProps = Parameters<typeof PersonPanel>[0];
+export type PersonSheetProps = Parameters<typeof PersonSheet>[0];
 
 /** Each Event type's path, copied from design/source/kse-*.svg (design/topics/map.md › Event glyphs). A test keeps them in step. */
 declare const EVENT_PATHS: {
@@ -2130,7 +2145,7 @@ type PinPopupArgs = {
     onClose?: () => void;
     /** "Edit" in the floating popup calls it. */
     onEdit?: () => void;
-    /** The name in the floating popup is a link that calls it: the Person panel opens (EXP-05). */
+    /** The name in the floating and inline forms is a link that calls it: the Person panel or sheet opens (EXP-05). */
     onName?: () => void;
     /** Called by "Try again" in the failed state. */
     onRetry?: () => void;

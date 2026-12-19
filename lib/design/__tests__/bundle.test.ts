@@ -54,6 +54,7 @@ describe('CONTROLS', () => {
       'PinFan',
       'PinRow',
       'PersonPanel',
+      'PersonSheet',
       'EventGlyph',
       'Panel',
       'LayerGroup',

@@ -1275,6 +1275,42 @@ test.describe('at 1440px', () => {
     ).toBe(true);
   });
 
+  // EXP-05, NFR-05 (M3.4.10)
+  test('the Person sheet at 392 × 844 is at most 768px tall, with the name and dates in its head and no "Edit"', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 844, width: 392 });
+    await open(page, 'PersonSheet');
+
+    const dialogOf = (label: string) => state(page, label).locator('dialog');
+    const loaded = dialogOf('PersonSheet · Maria, five pins');
+    const box = (await loaded.boundingBox())!;
+
+    await expect(
+      loaded.getByRole('heading', { name: 'Maria Rossouw' })
+    ).toBeVisible();
+    await expect(loaded.getByText('1850 – 1921')).toBeVisible();
+    await expect(loaded.getByRole('button', { name: /^Edit/ })).toHaveCount(0);
+    expect(Math.round(box.height)).toBeLessThanOrEqual(768);
+
+    // No name yet: the title is "Person" and there are no dates.
+    const loading = dialogOf('PersonSheet · loading');
+
+    await expect(
+      loading.getByRole('heading', { name: 'Person' })
+    ).toBeVisible();
+    await expect(loading.locator('[aria-busy="true"]')).toBeVisible();
+
+    const unknown = dialogOf('PersonSheet · unknown person');
+
+    await expect(
+      unknown.getByRole('heading', { name: 'Person' })
+    ).toBeVisible();
+    await expect(
+      unknown.getByText("This person isn't in the tree.")
+    ).toBeVisible();
+  });
+
   test('a large notice card is no wider than a 320px container', async ({
     page,
   }) => {

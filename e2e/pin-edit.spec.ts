@@ -228,6 +228,40 @@ test('edits the date, the Person and the point of a saved Pin', async ({
   await expect.poll(() => pinsAt(page, first)).toBe(0);
 });
 
+// PIN-10 (GEO.8): turning "Place not known" on in the edit form takes the Place from the Pin. A
+// Person with one Pin has no Place to infer, so the Pin leaves the map.
+test('takes the Place from a saved Pin with "Place not known"', async ({
+  page,
+}) => {
+  test.slow();
+
+  const family = surname();
+
+  await createPerson(page, family);
+
+  // Each repeat has its own five years, apart from the years of the other tests.
+  const base = 1700 + 5 * test.info().repeatEachIndex;
+  const range = `FROM ${base} TO ${base + 4}`;
+
+  await page.goto('/');
+  await goTo(page, String(base + 2));
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+
+  const at = await emptyPoint(page, { x: 0, y: 0 }, 360 - 60 * slot());
+
+  await addPin(page, family, at, range);
+  await startEdit(page, at);
+  await expect(
+    editForm(page).getByRole('checkbox', { name: 'Place not known' })
+  ).not.toBeChecked();
+  await editForm(page)
+    .getByRole('checkbox', { name: 'Place not known' })
+    .check();
+  await expect(coordinates(page)).toHaveCount(0);
+  await saveEdit(page);
+  await expect.poll(() => pinsAt(page, at)).toBe(0);
+});
+
 // PIN-01: a Pin that the Viewer saves while the first Pins load is in flight shows after the load.
 test('shows a Pin that is saved while the first Pins load is held', async ({
   page,

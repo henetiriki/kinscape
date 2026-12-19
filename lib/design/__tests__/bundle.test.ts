@@ -51,6 +51,7 @@ describe('CONTROLS', () => {
       'DateDock',
       'Legend',
       'CountMarker',
+      'OceanGroup',
       'PinFan',
       'PinRow',
       'PersonPanel',

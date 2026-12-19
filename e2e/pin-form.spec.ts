@@ -385,10 +385,12 @@ test('saves a Pin for a new Person that shows inside its dates', async ({
 
   await page.goto('/');
 
-  const { pins: listed } = (await (await pinsLoaded).json()) as {
+  const { pins: listed, unmapped } = (await (await pinsLoaded).json()) as {
     pins: ListedPin[];
+    unmapped: unknown[];
   };
-  const loaded = listed.length;
+  // The total also counts the Unmapped pins that other tests leave in the Tree (PIN-10).
+  const loaded = listed.length + unmapped.length;
   const known = new Set(listed.map(({ id }) => id));
 
   await page.waitForFunction(() => 'kinscapeMap' in window);

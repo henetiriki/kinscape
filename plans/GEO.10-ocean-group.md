@@ -99,6 +99,7 @@ Behaviour 5 shows no group "after a failed load". After a save, the Pins load ag
 | `design/DESIGN.md`, `design/canvas/export.json`, `lib/design/__tests__/design.test.ts`, `scripts/__tests__/design-export.test.ts`              | planned    | Changed       | Records of the draft board; 144 snapshots to 143                         |
 | `design/canvas/project/ds/`, `design/canvas/project/canvas.json`, `design/canvas/VERSION`                                                      | planned    | Changed       | Steps 3 to 5                                                             |
 | `lib/design/__tests__/cards.test.ts`, `scripts/__tests__/design-system.test.ts`                                                                | additional | Changed       | One more card: 19 Map cards and 81 cards                                 |
+| `e2e/pin-form.spec.ts`                                                                                                                         | additional | Changed       | The total of the Pins row counts `unmapped` too                          |
 | `plans/GEO.10-ocean-group.md`                                                                                                                  | planned    | Changed       | This table and Deviations                                                |
 
 ## Order of work
@@ -150,6 +151,7 @@ Behaviour 5 shows no group "after a failed load". After a save, the Pins load ag
 ## Deviations
 
 - Big: `lib/design/__tests__/cards.test.ts` and `scripts/__tests__/design-system.test.ts` count one more card, for `OceanGroup`. The approved plan did not list them.
+- Big: `e2e/pin-form.spec.ts` counts the Unmapped pins in the total of the Pins row, as Spec D3 does. The approved plan did not list it.
 - The halo of the selected ring also insets by the width of the ring's border, so it ends 4px past the ring, as the draft board drew it. `e2e/gallery-looks.spec.ts` checks it.
 - The `OceanGroup` card holds no "no handler" state: a card gives each state the same no-op `onClick`. Its Vitest test and `fixture-ocean-group.spec.ts` prove that look.
 - The `OceanGroup` card names the bullet "Ocean group marker" (`design:` field).

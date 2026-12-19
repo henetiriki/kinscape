@@ -2,7 +2,7 @@
 
 - **Spec:** #1560
 - **Requirement IDs:** none
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -30,7 +30,7 @@ D1 is the drift item of the plan run on #1560. D2 is the decision of this plan.
 - **C.** Keep the budget and the issue text. Delete about 55 words from other rules in `tests.md`. The Chore then changes rules that it does not name.
 - **Other:** your own.
 
-Recommended: A, because the issue gives the exact text, and `scripts/word-count.mts` says to raise a budget in a PR. B loses little: the meaning stays, but the words differ from the issue.
+**Answer: A** (@henetiriki)
 
 **D2 · The link to the local container setup** · Decides: Tech lead
 
@@ -40,7 +40,7 @@ The second sentence that edit 1 replaces links to `docs/infrastructure.md` › L
 - **B.** Write the paragraph as the issue gives it. The link drops from `tests.md`.
 - **Other:** your own.
 
-Recommended: A, because a local session needs the limits to read a `large-text` failure on Apple Silicon. B loses little: `AGENTS.md` › Commands links the same section.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

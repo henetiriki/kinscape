@@ -88,6 +88,8 @@
       "Bash(gh issue delete *)",
       "Bash(gh issue lock *)",
       "Bash(gh issue transfer *)",
+      "Bash(gh pr edit *--add-label*accepted*)",
+      "Bash(gh issue edit *--add-label*accepted*)",
       "Bash(gh api* -X*)",
       "Bash(gh api* --method*)",
       "Bash(gh api* -F*)",

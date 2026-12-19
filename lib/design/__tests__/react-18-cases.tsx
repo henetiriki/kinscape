@@ -1594,6 +1594,34 @@ export const CASES: [string, ReactElement][] = [
     />,
   ],
   [
+    'PinPopup · inferred',
+    <PinPopup
+      address='Farm Example, district Example'
+      event='residence'
+      form='floating'
+      inferred={{ from: 'Birth, about 1850', onGive: noop }}
+      key='pin-popup-inferred'
+      name='Example Person'
+      reading='From 1890 to 1905'
+      recorded='FROM 1890 TO 1905'
+      state='loaded'
+    />,
+  ],
+  [
+    'PinPopup · inferred sheet',
+    <PinPopup
+      address='Farm Example, district Example'
+      event='residence'
+      form='sheet'
+      inferred={{ from: 'Birth, about 1850' }}
+      key='pin-popup-inferred-sheet'
+      name='Example Person'
+      reading='From 1890 to 1905'
+      recorded='FROM 1890 TO 1905'
+      state='loaded'
+    />,
+  ],
+  [
     'PlacedPopup · placed',
     <PlacedPopup
       chain={CHAIN}

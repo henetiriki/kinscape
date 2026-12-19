@@ -1626,7 +1626,11 @@ test.describe('at 1440px', () => {
 
     // The uncertain row draws the halo and the pin, and the inferred row the ring and the pin: four circles.
     await expect(legend.locator('circle')).toHaveCount(4);
-    await expect(legend.locator('span[aria-hidden="true"]')).toHaveCount(0);
+    // The one decorated span is the pill of "No known place": no hatch.
+    await expect(legend.locator('span[aria-hidden="true"]')).toHaveCount(1);
+    await expect(
+      legend.getByText('No known place').locator('span[aria-hidden="true"]')
+    ).toHaveCount(1);
     // The two line swatches are 32 × 12px. The event glyphs are 1em square.
     await expect
       .poll(() =>
@@ -1641,6 +1645,33 @@ test.describe('at 1440px', () => {
       )
       .toBe(2);
     await expect(legend.getByText('Contested claim')).toHaveCount(0);
+  });
+
+  // PIN-10
+  test('the ocean group pill is 32px high, 36px on hover and 28px pressed, and the legend swatch is a 32 × 16 pill', async ({
+    page,
+  }) => {
+    await open(page, 'OceanGroup');
+
+    const pill = (label: string) =>
+      state(page, label).getByRole('button').locator('span').last();
+
+    expect((await round(pill('OceanGroup · default'))).height).toBe(32);
+    expect((await round(pill('OceanGroup · hover'))).height).toBe(36);
+    expect((await round(pill('OceanGroup · pressed'))).height).toBe(28);
+    await expect(
+      state(page, 'OceanGroup · 1 Pin').getByRole('button', {
+        name: 'No known place · 1 Pin',
+      })
+    ).toBeVisible();
+    await open(page, 'Legend');
+    expect(
+      await round(
+        state(page, 'Legend · drawn marks')
+          .getByText('No known place')
+          .locator('span[aria-hidden="true"]')
+      )
+    ).toEqual({ height: 16, width: 32 });
   });
 
   // NFR-06

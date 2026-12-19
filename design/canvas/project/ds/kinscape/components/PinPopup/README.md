@@ -17,7 +17,7 @@ The popup of a Pin (PIN-02): the Person, the event type, both date lines and the
 | `chain` | `ReactNode` | no | The jurisdiction rows, after the address box in each form. The failed state draws none. |
 | `event` | `"other" \| "baptism" \| "birth" \| "burial" \| "death" \| "divorce" \| "land" \| "marriage" \| "occupation" \| "residence"` | yes | The Event type of the Pin. |
 | `form` | `"inline" \| "floating" \| "sheet"` | no | A floating popup on a desktop; a sheet region on a phone; `inline` fills the details of the date sheet. |
-| `inferred` | `{ from: string; onGive?: () => void; }` | no | The Place is inferred from another Pin (PIN-10): the loaded state draws "Place inferred from {from}" in place of the Place line, and no chain. `onGive` adds "Give a place" to the floating popup. |
+| `inferred` | `{ from?: string; onGive?: () => void; }` | no | The Place is inferred from another Pin (PIN-10): the loaded state draws "Place inferred from {from}" in place of the Place line, and no chain. `onGive` adds "Give a place" to the floating popup. With no `from` (the Pins do not hold the Pin that gave the Place), the popup draws no line. |
 | `name` | `string` | no | The Person's name; the loaded state shows it. |
 | `onAddHere` | `(() => void)` | no | "Add a pin here" in the floating popup calls it. |
 | `onClose` | `(() => void)` | no | Called by Close and by Esc inside the floating popup. |

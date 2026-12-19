@@ -25,7 +25,7 @@ const SCREEN_ONLY: { blocker: string; folder: string }[] = [
   },
   {
     blocker:
-      'The boards draw the map over the sea colour with a Pin that has an inferred Place, and the legend with no Boundaries group, which `/` does not.',
+      'The boards draw the map over the sea colour with a Pin that has an inferred Place or the ocean group, and the legend with no Boundaries group, which `/` does not.',
     folder: 'map-no-place',
   },
   {
@@ -112,10 +112,8 @@ const NO_ENTRY = [
   'map-empty-date-phone',
   'map-empty-tree',
   'map-empty-tree-phone',
-  'map-legend-no-place',
   'map-loading',
   'map-loading-phone',
-  'map-ocean-group',
   'map-offline',
   'map-offline-phone',
   'map-phone',

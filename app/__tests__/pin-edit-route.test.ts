@@ -172,6 +172,28 @@ describe('GET /data/pins/{id}/edit', () => {
   });
 
   // PIN-10
+  it('sends no giving Pin when the names of its Place are missing', async () => {
+    const made = await setup();
+    const tree = await made.open('a');
+
+    await tree.pins.create(
+      pinInputSchema.parse({
+        date: '1860',
+        eventType: 'residence',
+        id: NO_PLACE_PIN,
+        personId: PERSON,
+      })
+    );
+    made.signInAs('a');
+    without(made.store, { findPlaceNames: async () => undefined });
+
+    const response = await ask(NO_PLACE_PIN);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).not.toHaveProperty('inferred');
+  });
+
+  // PIN-10
   it('sends no giving Pin for a Pin with its own Place', async () => {
     const { signInAs } = await setup();
 

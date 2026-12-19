@@ -354,7 +354,7 @@ test('saves a Pin with no Place that shows at the Place of the earlier Pin', asy
   );
 
   expect(early!.inferredFrom).toBeUndefined();
-  expect(late!.inferredFrom).toBeDefined();
+  expect(late!.inferredFrom).toBe(early!.id);
   expect([late!.latitude, late!.longitude]).toEqual([
     early!.latitude,
     early!.longitude,

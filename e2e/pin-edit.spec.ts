@@ -262,6 +262,63 @@ test('takes the Place from a saved Pin with "Place not known"', async ({
   await expect.poll(() => pinsAt(page, at)).toBe(0);
 });
 
+// PIN-10 (GEO.8): a Pin with no Place shows at the Place of the earlier Pin of its Person. "Edit"
+// on it turns "Place not known" off and gives it a point of its own.
+test('gives a Place to a Pin that shows at an inferred Place', async ({
+  page,
+}) => {
+  // A Person save, two Pin saves and two edits.
+  test.slow();
+
+  const family = surname();
+
+  await createPerson(page, family);
+
+  // Each repeat has its own five years, apart from the years of the other tests.
+  const base = 1750 + 5 * test.info().repeatEachIndex;
+  const later = String(base + 3);
+
+  await page.goto('/');
+  await goTo(page, String(base));
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+
+  const first = await emptyPoint(page, { x: 0, y: 0 }, 420 - 60 * slot());
+
+  await addPin(page, family, first, `FROM ${base} TO ${base + 1}`);
+  await goTo(page, later);
+
+  // Below the first point, so the click popup of the second point stays in the viewport.
+  const second = await emptyPoint(
+    page,
+    { x: first.x, y: first.y + 160 },
+    0,
+    100
+  );
+  const target = await textAt(page, second);
+
+  await addPin(page, family, second, `FROM ${later} TO ${base + 4}`);
+  await startEdit(page, second);
+  await editForm(page)
+    .getByRole('checkbox', { name: 'Place not known' })
+    .check();
+  await saveEdit(page);
+  await expect.poll(() => pinsAt(page, second)).toBe(0);
+  await expect.poll(() => pinsAt(page, first)).toBeGreaterThan(0);
+
+  // Only the later Pin shows at this date, so "Edit" at the first point opens it.
+  await startEdit(page, first);
+  await expect(
+    editForm(page).getByText(/^Shown at the place of your Residence of /)
+  ).toBeVisible();
+  await editForm(page)
+    .getByRole('checkbox', { name: 'Place not known' })
+    .uncheck();
+  await coordinates(page).fill(target);
+  await saveEdit(page);
+  await expect.poll(() => pinsAt(page, second)).toBeGreaterThan(0);
+  await expect.poll(() => pinsAt(page, first)).toBe(0);
+});
+
 // PIN-01: a Pin that the Viewer saves while the first Pins load is in flight shows after the load.
 test('shows a Pin that is saved while the first Pins load is held', async ({
   page,

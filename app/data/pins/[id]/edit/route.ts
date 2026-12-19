@@ -14,16 +14,21 @@ import { currentSession } from '@ks/server/auth/current.mts';
 /**
  * The Pin that gives the Place of a Pin with no Place, and the name of that Place on the first
  * order day of the Pin (PIN-10, GEO.8 D8). The read covers the Pins of one Person, not of the Tree.
- * An Unmapped pin has none. A Place with no name on that day gives no name.
+ * An Unmapped pin has none, and so has a Pin whose giving Place has no names row. A Place with no
+ * name on that day gives no name.
  */
 const giverOf = async (tree: TreeRepository, pin: Pin) => {
   const found = inferredOf(await tree.pins.listOf(pin.personId), pin.id);
 
   if (!found) return undefined;
 
-  // The giving Pin has a Place, and a Place of the Tree has a names row.
-  const { names } = (await tree.places.getNames(found.giver.placeId!))!;
-  const onDay = names.length > 0 ? nameOn(names, found.day) : undefined;
+  // The giving Pin has a Place.
+  const place = await tree.places.getNames(found.giver.placeId!);
+
+  if (!place) return undefined;
+
+  const onDay =
+    place.names.length > 0 ? nameOn(place.names, found.day) : undefined;
 
   return {
     giver: found.giver,

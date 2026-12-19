@@ -40,15 +40,18 @@ export const PRECISION_OPTIONS = [
 
 /**
  * The description of the "Place not known" control for a Pin that has an inferred Place: "Shown at
- * {Place} from your {event type} of {date}". The date reads with a lower-case first letter, and an
- * exact date drops "In" or "On" (GEO.8 D10). With no Place name on the day, it reads "Shown at the
- * place of your {event type} of {date}" (D11).
+ * {Place} from your {event type} of {date}". An exact date drops "In" or "On", and a month name
+ * then keeps its capital letter. Each other date reads with a lower-case first letter (GEO.8 D10).
+ * With no Place name on the day, it reads "Shown at the place of your {event type} of {date}" (D11).
  */
 export const inferredHint = ({ placeName, ...giver }: PinInferred): string => {
-  const reading = readFuzzyDate(giver).replace(/^(In|On) /, '');
+  const read = readFuzzyDate(giver);
+  const reading = /^(In|On) /.test(read)
+    ? read.slice(3)
+    : `${read[0].toLowerCase()}${read.slice(1)}`;
   const where = placeName === undefined ? 'the place of' : `${placeName} from`;
 
-  return `Shown at ${where} your ${eventLabel(giver.eventType)} of ${reading[0].toLowerCase()}${reading.slice(1)}`;
+  return `Shown at ${where} your ${eventLabel(giver.eventType)} of ${reading}`;
 };
 
 const DECIMAL = 'Use decimal degrees, such as -33.93, 18.42.';

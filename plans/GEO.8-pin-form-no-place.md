@@ -73,6 +73,26 @@ The Spec estimates about 1,460 changed lines. The cap in `scripts/pr-checks.mts`
 
 **Answer: A** (@henetiriki)
 
+**D15 · A giving Place with no names row** · Decides: Tech lead
+
+The edit route answers 500 for a Pin with no Place in this case. A foreign key and no Place delete make it unlikely.
+
+- **A.** Add no guard. Cost: none.
+- **B.** The route gives no hint. Cost: one guard and one test.
+- **Other:** your own.
+
+**Answer: B** (@henetiriki)
+
+**D16 · An exact month in the hint** · Decides: Tech lead
+
+The lower-case first letter of Spec D10 gives "of march 1850".
+
+- **A.** A month name keeps its capital letter. `components.md` says so.
+- **B.** Keep the rule of Spec D10.
+- **Other:** your own.
+
+**Answer: A** (@henetiriki)
+
 ## Alternatives considered
 
 - Hide the Place fields with CSS and keep them mounted. Rejected: a hidden field still sends its value, and the board leaves them out.
@@ -148,3 +168,4 @@ The Spec estimates about 1,460 changed lines. The cap in `scripts/pr-checks.mts`
 
 - The `pin-form-no-place-off` state opens the empty form, because its board holds no values.
 - The `pin-form-lookup-picked` state scrolls the panel to its top: the taller form scrolls on the pick.
+- The hint keeps the capital letter of a month name (D16).

@@ -37,6 +37,17 @@ describe('inferredHint', () => {
     ).toBe('Shown at Cradock from your Baptism of 14 March 1850');
   });
 
+  it('keeps the capital letter of an exact month', () => {
+    expect(
+      inferredHint({
+        date1: '1850-03',
+        eventType: 'baptism',
+        placeName: 'Cradock',
+        qualifier: 'EXACT',
+      })
+    ).toBe('Shown at Cradock from your Baptism of March 1850');
+  });
+
   it('lower-cases the first letter of a range', () => {
     expect(
       inferredHint({

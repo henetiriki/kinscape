@@ -149,6 +149,7 @@ Behaviour 5 shows no group "after a failed load". After a save, the Pins load ag
 
 ## Deviations
 
+- Big: `lib/design/__tests__/cards.test.ts` and `scripts/__tests__/design-system.test.ts` count one more card, for `OceanGroup`. The approved plan did not list them.
 - The halo of the selected ring also insets by the width of the ring's border, so it ends 4px past the ring, as the draft board drew it. `e2e/gallery-looks.spec.ts` checks it.
 - The `OceanGroup` card holds no "no handler" state: a card gives each state the same no-op `onClick`. Its Vitest test and `fixture-ocean-group.spec.ts` prove that look.
 - The `OceanGroup` card names the bullet "Ocean group marker" (`design:` field).

@@ -42,7 +42,8 @@ class Component extends DCLogic {
 
     const pin = (x, y) => `<path transform="translate(${x - 11} ${y - 11}) scale(0.9167)" d="M6 18V6H18V18Z" fill="#9A3B12" stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>`;
     // GEO.2: the Pin popup of an inferred Place and the list of Pins with no known place. The phone shows both in the Map date sheet and has no "Give a place" link (NFR-05).
-    // No component draws the list or the group yet. The boards Draft-ocean-group and Draft-ocean-list draw them the same way and list their sizes.
+    // No component draws the list yet. The board Draft-ocean-list draws it the same way and lists its sizes.
+    // The group is KinScape.OceanGroup, selected while its list is open.
     const inferred = variant === 'popup-inferred';
     const ocean = variant === 'ocean-list';
     const imp = (name, props, inner = '') => `<x-import component-from-global-scope="KinScape.${name}"${Object.entries(props).map(([key, value]) => ` ${key}="${value}"`).join('')}>${inner}</x-import>`;
@@ -65,14 +66,6 @@ class Component extends DCLogic {
     const noPlaceRow = ([name, event, text, reading, recorded]) => `<li style="${COLUMN('xs')}; padding: var(--space-inset-s) 0; border-top: var(--border-hairline) solid var(--line)">${imp('TextLink', { href: '#' }, name)}${eventLine(event, text)}${TEXT('title', reading)}${TEXT('monoCaption', recorded)}</li>`;
     // The heading scrolls with the rows, as the Pin popup scrolls in the sheet. The note stays at the foot.
     const phoneList = `<div role="group" aria-label="Pins with no known place" style="${COLUMN('s')}"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-gap-xs)">${imp('Text', { as: 'h3', style: 'margin: 0', variant: 'h3' }, 'Pins with no known place')}${closeButton}</div><ul style="margin: 0; padding: 0; list-style: none">${NO_PLACE.map(noPlaceRow).join('')}</ul></div><p style="margin: auto 0 0; color: var(--ink-3); font-size: var(--type-small-size)">Look-up only on a phone. Add people and pins on a tablet or computer.</p>`;
-    // The ocean group (D4 A): a 44px target that holds a --pin pill, "No known place · {n}". The board shows the selected look: the ring of the open Pin.
-    const groupMarker = count => {
-      const edge = (offset, paint) => `position: absolute; top: calc(-1 * ${offset}); right: calc(-1 * ${offset}); bottom: calc(-1 * ${offset}); left: calc(-1 * ${offset}); border-radius: var(--radius-full); box-sizing: border-box; ${paint}`;
-      const ring = `<span aria-hidden="true" data-own="drawing" style="${edge('var(--space-inset-s) / 2 + var(--space-inset-2xs)', 'border: calc(var(--map-selected-halo-width) * 1px) solid var(--map-selected-halo-colour); opacity: var(--map-selected-halo-opacity)')}"></span><span aria-hidden="true" data-own="drawing" style="${edge('var(--space-inset-s) / 2', 'border: calc(var(--map-selected-width) * 1px) solid var(--map-selected-colour)')}"></span>`;
-      const pill = `<span data-own="drawing" style="position: relative; display: flex; align-items: center; box-sizing: border-box; height: 32px; padding: 0 var(--space-inset-s); border: var(--border-emphasis) solid var(--white); border-radius: var(--radius-full); background: var(--pin); color: var(--white); font-family: var(--type-label-font); font-size: var(--type-label-size); font-weight: var(--type-label-weight); line-height: var(--type-label-line); white-space: nowrap">No known place · ${count}</span>`;
-
-      return `<button type="button" aria-label="No known place · ${count} Pins" style="display: flex; align-items: center; justify-content: center; height: var(--size-touch); min-width: var(--size-touch); margin: 0; padding: 0; border: 0; background: transparent; font: inherit; outline: none; cursor: pointer"><span style="position: relative; display: flex">${ring}${pill}</span></button>`;
-    };
     // The group sits at 16.5° east, 34.5° south (GEO.10 D1 A). The ocean board pans the map there: the point is 140px across and 260px down the board, 236.6 across and 839.6 down in the map drawing.
     const O = { x: 140, y: 260 };
     const OCEAN_VIEW = { x: 137, y: 653.8 };
@@ -81,7 +74,7 @@ class Component extends DCLogic {
       .replaceAll('x="500" y="300" width="360" height="660"', `x="${OCEAN_VIEW.x - 20}" y="${OCEAN_VIEW.y - 20}" width="320" height="660"`)
       .replace('translate(531 323)', `translate(${OCEAN_VIEW.x} ${OCEAN_VIEW.y})`)
       .replace('around Example Farm in the Orange Free State in 1901', 'with the group of Pins with no known place off the south-west coast in 1901') : text;
-    const atGroup = h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: '-50% -50%', '--point-x': `${O.x}px`, '--point-y': `${O.y}px` } }, mount(groupMarker(NO_PLACE.length)));
+    const atGroup = h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: '-50% -50%', '--point-x': `${O.x}px`, '--point-y': `${O.y}px` } }, h(K.OceanGroup, { count: NO_PLACE.length, onClick: noop, selected: true }));
     const added = inferred
       ? h(K.PinPopup, { address: 'Farm Example, district Example', event: 'residence', form: 'inline', name: personLink('Maria Rossouw'), onClose: noop, onRetry: noop, inferred: { from: 'Birth, about 1850' }, reading: 'In 1901', recorded: '1901', state: 'loaded' })
       : ocean ? mount(phoneList) : undefined;

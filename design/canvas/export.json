@@ -826,11 +826,6 @@
       "viewport": { "height": 900, "width": 1440 }
     },
     {
-      "file": "Draft-ocean-group.dc.html",
-      "name": "draft-ocean-group",
-      "viewport": { "height": 800, "width": 1200 }
-    },
-    {
       "file": "Draft-ocean-list.dc.html",
       "name": "draft-ocean-list",
       "viewport": { "height": 880, "width": 1200 }

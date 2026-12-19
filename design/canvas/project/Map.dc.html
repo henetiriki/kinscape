@@ -181,27 +181,8 @@ class Component extends DCLogic {
           h('div', { style: { ...column('var(--space-gap-2xs)'), boxSizing: 'border-box', overflowY: 'auto', padding: 'var(--space-inset-xs)' } }, ...rows)));
     };
 
-    // The legend of the "Inferred place" and "No known place" rows (GEO.9, GEO.10). KinScape.Legend draws "Inferred place" when `rows` names it.
-    // It takes no extra rows, so this adds "No known place" after that row, as Draft-ocean-group.dc.html draws it. A row takes the class of that row.
-    const ROWS_WITH_INFERRED = ['border', 'approximate', 'contested', 'uncertain', 'inferred', 'events'];
-    const LEGEND_ROWS = [
-      '<span aria-hidden="true" style="background: var(--pin); border: var(--border-emphasis) solid var(--white); border-radius: var(--radius-full); box-sizing: border-box; flex: none; height: var(--size-swatch); width: var(--size-swatch-wide)"></span>No known place'
-    ];
-    const addLegendRows = box => {
-      const legend = box && box.firstElementChild;
-
-      if (!legend || legend.dataset.noPlaceRows) return;
-
-      legend.dataset.noPlaceRows = 'true';
-      const footer = legend.lastElementChild;
-
-      for (const html of LEGEND_ROWS) {
-        const row = document.createElement('span');
-        row.className = footer.previousElementSibling.className;
-        row.innerHTML = html;
-        legend.insertBefore(row, footer);
-      }
-    };
+    // The legend of the "Inferred place" and "No known place" rows (GEO.9, GEO.10). KinScape.Legend draws them when `rows` names them.
+    const NO_PLACE_ROWS = ['border', 'approximate', 'contested', 'uncertain', 'inferred', 'noPlace', 'events'];
 
     const v = vals.v;
     const notice = v.emptyDate
@@ -413,7 +394,7 @@ class Component extends DCLogic {
       // The values are the Panel samples of lib/design/samples.mts. The board holds the state, so a click changes the picture.
       panel: variant === 'person-no-place' ? noPlacePanel() : PERSON ? personPanel(...PERSON) : vals.chrome ? h(K.Panel, {
         bodyId: 'map-panel-body',
-        end: tabs.filtersOn ? h(K.Button, null, 'Clear filters') : variant === 'legend-no-place' ? h('div', { ref: addLegendRows, style: { display: 'contents' } }, h(K.Legend, { rows: ROWS_WITH_INFERRED })) : h(K.Legend),
+        end: tabs.filtersOn ? h(K.Button, null, 'Clear filters') : variant === 'legend-no-place' ? h(K.Legend, { rows: NO_PLACE_ROWS }) : h(K.Legend),
         gap: tabs.filtersOn ? 'l' : 'm',
         label: 'Layers and filters',
         onSelect: tab => this.setState({ tab }),

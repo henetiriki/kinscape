@@ -2,7 +2,7 @@
 
 - **Spec:** #1515
 - **Requirement IDs:** [PIN-10](../docs/requirements.md#pin-10), [PIN-04](../docs/requirements.md#pin-04), [EXP-01](../docs/requirements.md#exp-01), [EXP-03](../docs/requirements.md#exp-03), [MAP-04](../docs/requirements.md#map-04), [NFR-05](../docs/requirements.md#nfr-05)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -55,7 +55,7 @@ Behaviour 4 gives the accessible name, and Spec D4 makes the group no button unt
 - **B.** The `span` holds the pill text and a hidden " Pins". A screen reader reads the text, with no role. Cost: the group has no name to test, only text.
 - **Other:** your own.
 
-Recommended: A, because the name then matches Behaviour 4 exactly and a test can find it by role.
+**Answer: A** (@henetiriki)
 
 **D9 · The group after a failed reload** · Decides: Tech lead
 
@@ -65,7 +65,7 @@ Behaviour 5 shows no group "after a failed load". After a save, the Pins load ag
 - **B.** The group goes after each failed load, and the Pins stay. Cost: the "Pins" row then counts Pins that the map does not draw.
 - **Other:** your own.
 
-Recommended: A, because the group, the Pins and the "Pins" row then read one answer.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

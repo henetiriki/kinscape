@@ -2713,6 +2713,7 @@ export const runTreeStoreContract = (
         it('removes the Place of a Pin and keeps the Place', async () => {
           await withStore(async store => {
             const { a } = await withRows(store);
+            const before = await store.findPlace({ ...a, placeId: PLACE_1 });
 
             await store.addPin({ ...a, pin: pinOf(PIN_1) });
 
@@ -2724,9 +2725,10 @@ export const runTreeStoreContract = (
             expect(
               await store.findPin({ ...a, pinId: PIN_1 })
             ).not.toHaveProperty('placeId');
-            expect(
-              await store.findPlace({ ...a, placeId: PLACE_1 })
-            ).toBeDefined();
+            expect(before).toMatchObject({ id: PLACE_1 });
+            expect(await store.findPlace({ ...a, placeId: PLACE_1 })).toEqual(
+              before
+            );
           });
         });
 

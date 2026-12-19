@@ -129,7 +129,7 @@ export const updatePinAction = treeAction(
     let saved: Result<Pin, SaveError>;
 
     if (none) {
-      // The Place stays in the Tree; only the Pin lets it go (PIN-10).
+      // The Place stays in the Tree; only the Pin drops it (PIN-10).
       saved = await tree.pins.update(pin, version);
     } else if (place !== undefined) {
       saved = await tree.pins.updateAt(

@@ -583,6 +583,7 @@ describe('updatePinAction', () => {
   // PIN-10
   it('removes the Place of a Pin for "none" and keeps the Place in the Tree', async () => {
     const { a } = await setup();
+    const before = await a.places.get(PLACE as PlaceId);
 
     await savePin(a);
 
@@ -591,7 +592,8 @@ describe('updatePinAction', () => {
     expect(saved).toEqual({ ok: true, value: { chain: [] } });
     expect(await a.pins.get(PIN as PinId)).not.toHaveProperty('placeId');
     expect((await a.pins.get(PIN as PinId))?.version).toBe(2);
-    expect(await a.places.get(PLACE as PlaceId)).toBeDefined();
+    expect(before).toMatchObject({ id: PLACE });
+    expect(await a.places.get(PLACE as PlaceId)).toEqual(before);
   });
 
   it('gives a Place to a Pin with none for a new point', async () => {
@@ -602,8 +604,19 @@ describe('updatePinAction', () => {
 
     const saved = await updatePinAction({ ...moves, version: 2 });
 
-    expect(saved.ok && saved.value.pin?.placeId).toBe(NEW_PLACE);
-    expect(saved.ok && saved.value.chain).toBeDefined();
+    expect(saved).toMatchObject({
+      ok: true,
+      value: {
+        chain: [
+          {
+            rows: [],
+            validFrom: toDay('1848-01-01'),
+            validTo: toDay('1853-01-01'),
+          },
+        ],
+        pin: { latitude: -33.93, longitude: 18.42, placeId: NEW_PLACE },
+      },
+    });
     expect((await a.pins.get(PIN as PinId))?.placeId).toBe(NEW_PLACE);
   });
 

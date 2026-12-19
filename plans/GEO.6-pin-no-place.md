@@ -10,10 +10,10 @@ The Place id of a Pin becomes optional from the schema to the database. Each rea
 
 1. **Schema and types.** `pinInputSchema.placeId` becomes optional. A Pin with no Place has no `placeId` key in both stores, so the contract tests compare one shape. `PinEditFields` gets an optional point and precision (Spec D5). `SavedPin.pin` becomes optional (Spec D4). `CheckedPin` and `CheckedPinUpdate` carry `none`.
 2. **Migration.** `0009_pin_place_optional.sql` drops `not null` from `pin.place_id`. The composite foreign key stays. Postgres skips the check of a row with a null `place_id`.
-3. **Stores.** `pinFieldsOf` writes `null` for no Place, and `pinOf` leaves out the key for `null`. `pinnable` checks the Place only if the Pin has one, in both stores. The `ids` lists of `savePin` and `replacePin` leave out a missing Place id.
+3. **Stores.** `pinFieldsOf` writes `null` for no Place, and `pinOf` omits the key for `null`. `pinnable` checks the Place only if the Pin has one, in both stores. The `ids` lists of `savePin` and `replacePin` omit a missing Place id.
 4. **Form check.** Both form schemas get `{ kind: 'none' }`, strict, with no `name` (Spec D3). A `name` on `none` then gives `invalid`. `checkPin` gives a Pin with no `placeId`. `checkPinUpdate` gives `none: true`, so the action can tell `none` from `stays`.
 5. **Actions.** `updatePinAction` saves `none` with no `placeId`. For `stays` with a `name` on a stored Pin with no Place, it gives `invalid` and saves nothing. `mapPinOf` answers `{ chain: [] }` for a Pin with no Place, after it checks the Person.
-6. **Map reads.** `/data/pins` and `/data/people/<id>/pins` filter out a Pin with no Place before they join Places (Spec D1). `mapPins` already omits it, but the Person route must not ask for a Place with no id.
+6. **Map reads.** `/data/pins` and `/data/people/<id>/pins` drop a Pin with no Place before they join Places (Spec D1). `mapPins` already omits it, but the Person route must not ask for a Place with no id.
 7. **Edit route.** `pinEditFields` takes an optional Place and copies its point only when it has one. The details route keeps its 404, because it needs a Place.
 8. **Client.** If D7 is the recommended option, `useWritePin` takes an optional `MapPin`. With none, it writes nothing and only reloads. If D8 is the recommended option, `PinForm` reads edit fields with no point as an add form does.
 
@@ -33,7 +33,7 @@ The Place id of a Pin becomes optional from the schema to the database. Each rea
 
 Behaviour 5 says that `useSave` writes no `MapPin` when the answer has none. It does not say what happens to the cached entry of that Pin. On `main`, `useWritePin` (`features/pins/query.ts`) writes the `MapPin` and then reloads every `['pins']` query but the edit fields. With no write and no reload, the map shows the Pin at its old Place until the page loads again. GEO.11 (#1516) item 3 needs the map and the list to follow a save.
 
-- **A.** `useSave` calls the reload of `useWritePin` with no `MapPin`. The reload leaves out the Pin (Spec D1). The old entry shows until the reload ends.
+- **A.** `useSave` calls the reload of `useWritePin` with no `MapPin`. The reload omits the Pin (Spec D1). The old entry shows until the reload ends.
 - **B.** The answer gets the Pin id, and `useSave` removes the entry at once. Cost: `SavedPin` gets a field that Spec D4 does not name.
 - **C.** `useSave` does nothing for an answer with no `MapPin`. Cost: the map shows a stale Pin until the page loads again. GEO.8 must fix it.
 - **Other:** your own.
@@ -53,30 +53,42 @@ Behaviour 5 says that `useSave` writes no `MapPin` when the answer has none. It 
 ## Alternatives considered
 
 - A new Pin type for a Pin with no Place, beside `Pin`. Each store method and reader would then match two shapes. An optional key keeps one shape, as the Data model row of `docs/requirements.md` says.
-- A `placeId: null` key in the memory store. The database store would then need the same, and the contract tests would compare `null`. No key matches how `MapPin` and `FuzzyDate` leave out an empty value.
+- A `placeId: null` key in the memory store. The database store would then need the same, and the contract tests would compare `null`. No key matches how `MapPin` and `FuzzyDate` omit an empty value.
 
 ## Files that change
 
-| File                                                                                                  | New / changed | What                                                                                                                                                |
-| ----------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `server/db/migrations/0009_pin_place_optional.sql`                                                    | New           | `alter table pin alter column place_id drop not null`                                                                                               |
-| `server/db/types.ts`                                                                                  | Changed       | `pin.placeId`: `null \| PlaceId`                                                                                                                    |
-| `server/db/__tests__/migrate.test.ts`                                                                 | Changed       | Lists `0009`. A Pin saved before `0009` keeps its Place id                                                                                          |
-| `lib/domain/pins/schemas.mts`                                                                         | Changed       | Optional `placeId`. `none` kind in both form schemas                                                                                                |
-| `lib/domain/pins/types.ts`                                                                            | Changed       | `SavedPin`, `PinEditFields`, `CheckedPinUpdate`                                                                                                     |
-| `lib/domain/pins/form.mts`                                                                            | Changed       | `none` in `checkPin` and `checkPinUpdate`                                                                                                           |
-| `lib/domain/pins/pin-edit.mts`                                                                        | Changed       | Optional Place                                                                                                                                      |
-| `lib/domain/trees/types.ts`                                                                           | Changed       | Doc text of the Pin methods for a Pin with no Place                                                                                                 |
-| `server/trees/database-store.mts`                                                                     | Changed       | `pinFieldsOf`, `pinOf`, `pinnable`, `savePin`, `replacePin`                                                                                         |
-| `server/trees/memory-store.mts`                                                                       | Changed       | `pinnable`                                                                                                                                          |
-| `server/trees/__tests__/contract.ts`                                                                  | Changed       | Save, read, list and update a Pin with no Place. Remove and give a Place                                                                            |
-| `app/@map/actions.ts`                                                                                 | Changed       | `none`, `stays` with a name, the answer with no `MapPin`                                                                                            |
-| `app/data/pins/route.ts`, `app/data/people/[id]/pins/route.ts`                                        | Changed       | Leave out a Pin with no Place                                                                                                                       |
-| `app/data/pins/[id]/edit/route.ts`                                                                    | Changed       | Fields of a Pin with no Place                                                                                                                       |
-| `app/@map/useAddPin.tsx`, `features/pins/query.ts`                                                    | Changed       | D7                                                                                                                                                  |
-| `features/people/components/PinForm.tsx`                                                              | Changed       | D8                                                                                                                                                  |
-| Tests beside each file above                                                                          | Changed       | `schemas`, `form`, `pin-edit`, `actions`, `pins-route`, `person-pins-route`, `pin-edit-route`, `pin-details-route`, `useAddPin`, `query`, `PinForm` |
-| `design/canvas/project/ds/kinscape/components/index.d.ts` and the rest of `design/canvas/project/ds/` | Changed       | Steps 3 to 5 of Changing the design system (D6)                                                                                                     |
+| File                                                                                                  | New / changed | What                                                                            |
+| ----------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------- |
+| `server/db/migrations/0009_pin_place_optional.sql`                                                    | New           | `alter table pin alter column place_id drop not null`                           |
+| `server/db/types.ts`                                                                                  | Changed       | `pin.placeId`: `null \| PlaceId`                                                |
+| `server/db/__tests__/migrate.test.ts`                                                                 | Changed       | Lists `0009`. A Pin saved before `0009` keeps its Place id                      |
+| `lib/domain/pins/schemas.mts`                                                                         | Changed       | Optional `placeId`. `none` kind in both form schemas                            |
+| `lib/domain/pins/types.ts`                                                                            | Changed       | `SavedPin`, `PinEditFields`, `CheckedPinUpdate`                                 |
+| `lib/domain/pins/form.mts`                                                                            | Changed       | `none` in `checkPin` and `checkPinUpdate`                                       |
+| `lib/domain/pins/pin-edit.mts`                                                                        | Changed       | Optional Place                                                                  |
+| `lib/domain/trees/types.ts`                                                                           | Changed       | Doc text of the Pin methods for a Pin with no Place                             |
+| `server/trees/database-store.mts`                                                                     | Changed       | `pinFieldsOf`, `pinOf`, `pinnable`, `savePin`, `replacePin`                     |
+| `server/trees/memory-store.mts`                                                                       | Changed       | `pinnable`                                                                      |
+| `server/trees/__tests__/contract.ts`                                                                  | Changed       | Save, read, list and update a Pin with no Place. Remove and give a Place        |
+| `app/@map/actions.ts`                                                                                 | Changed       | `none`, `stays` with a name, the answer with no `MapPin`                        |
+| `app/data/pins/route.ts`, `app/data/people/[id]/pins/route.ts`                                        | Changed       | Omit a Pin with no Place                                                        |
+| `app/data/pins/[id]/edit/route.ts`                                                                    | Changed       | Fields of a Pin with no Place                                                   |
+| `app/@map/useAddPin.tsx`, `features/pins/query.ts`                                                    | Changed       | D7                                                                              |
+| `features/people/components/PinForm.tsx`                                                              | Changed       | D8                                                                              |
+| `lib/domain/pins/map-pins.mts`                                                                        | Changed       | `mapPins` reads an optional `placeId` and omits a Pin with no Place (deviation) |
+| `lib/domain/pins/__tests__/map-pins.test.ts`                                                          | Changed       | A Pin with no Place has no `MapPin`                                             |
+| `lib/domain/pins/__tests__/schemas.test.ts`                                                           | Changed       | Optional `placeId`, `none` kind                                                 |
+| `lib/domain/pins/__tests__/form.test.ts`                                                              | Changed       | `none` in `checkPin` and `checkPinUpdate`                                       |
+| `lib/domain/pins/__tests__/pin-edit.test.ts`                                                          | Changed       | Edit fields with no point                                                       |
+| `app/@map/__tests__/actions.test.ts`                                                                  | Changed       | `none`, `stays` on a Pin with no Place, the answer with no `MapPin`             |
+| `app/@map/__tests__/useAddPin.test.tsx`                                                               | Changed       | `useSave` for an answer with no `MapPin` (D7)                                   |
+| `app/__tests__/pins-route.test.ts`                                                                    | Changed       | `/data/pins` omits a Pin with no Place                                          |
+| `app/__tests__/person-pins-route.test.ts`                                                             | Changed       | `/data/people/<id>/pins` omits a Pin with no Place                              |
+| `app/__tests__/pin-edit-route.test.ts`                                                                | Changed       | Edit fields with no point                                                       |
+| `app/__tests__/pin-details-route.test.ts`                                                             | Changed       | The details route answers 404                                                   |
+| `features/pins/__tests__/query.test.tsx`                                                              | Changed       | `useWritePin` with no `MapPin` (D7)                                             |
+| `features/people/components/__tests__/PinForm.test.tsx`                                               | Changed       | Edit fields with no point (D8)                                                  |
+| `design/canvas/project/ds/kinscape/components/index.d.ts` and the rest of `design/canvas/project/ds/` | Changed       | Steps 3 to 5 of Changing the design system (D6)                                 |
 
 ## Order of work
 
@@ -106,7 +118,7 @@ Behaviour 5 says that `useSave` writes no `MapPin` when the answer has none. It 
 | `none` or `stays` with a Place name: `invalid`              | `lib/domain/pins/__tests__/form.test.ts`, `actions.test.ts`         |
 | Each store case on both stores                              | `server/trees/__tests__/contract.ts`                                |
 | The migration keeps each Place id                           | `server/db/__tests__/migrate.test.ts`                               |
-| The two map reads leave out the Pin                         | `app/__tests__/pins-route.test.ts`, `person-pins-route.test.ts`     |
+| The two map reads omit the Pin                              | `app/__tests__/pins-route.test.ts`, `person-pins-route.test.ts`     |
 | Edit route fields with no point; details route 404          | `app/__tests__/pin-edit-route.test.ts`, `pin-details-route.test.ts` |
 | Another Tree's Pin with no Place: `not-found`               | `actions.test.ts`                                                   |
 | `npm test` at 100%                                          | CI                                                                  |
@@ -120,8 +132,8 @@ Behaviour 5 says that `useSave` writes no `MapPin` when the answer has none. It 
 ## Deviations
 
 - `app/@map/useAddPin.tsx` needs no change: `useSave` already passes `result.value.pin`, and `useWritePin` now takes an optional `MapPin` (D7). Only its test changed.
-- `app/data/pins/route.ts` needs no change: `mapPins` leaves out a Pin with no Place.
-- `ids` in both stores come from one `pinIds` helper in `database-store.mts`.
+- `app/data/pins/route.ts` needs no change: `mapPins` omits a Pin with no Place. `mapPins` itself changed, to read an optional `placeId`.
+- `savePin` and `replacePin` of `database-store.mts` take `ids` from one `pinIds` helper.
 - A store ignores `name` for a Pin with no `placeId`, as a name needs a Place. The action gives `invalid` first.
 - `PinForm.tsx` reads the point through `pointed`, the edit fields that have a point (D8).
 - Only `components/index.d.ts` of the design system changed. The canvas refresh (steps 4 and 5) sent that file, `checksums.json` and `design-system.json`.

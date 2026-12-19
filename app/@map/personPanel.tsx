@@ -14,7 +14,7 @@ import type {
 
 import { usePersonParam } from '@ks/app/@map/usePersonParam';
 import { moveOf, outcomeOf } from '@ks/app/@map/usePersonSearch';
-import { PersonPanel } from '@ks/features/map';
+import { PersonPanel, PersonSheet } from '@ks/features/map';
 import { nameOf } from '@ks/features/people';
 import { usePersonPins, usePinsFetching } from '@ks/features/pins';
 import { parsePersonId } from '@ks/lib/domain/ids/ids.mts';
@@ -207,24 +207,29 @@ const useFocusBack = ({
  * What a press on a row does. The row sets the map as a search pick does. "Edit" moves the map the
  * same way, opens no popup, remembers the row for the focus and opens the form.
  */
-const rowActionsOf = (
+export const rowActionsOf = (
   map: ShellMap,
   {
     close,
     edit,
     keeps,
+    leave,
     messages,
     name,
     openPin,
+    phone,
     remember,
     years,
   }: {
     close: () => void;
     edit?: (id: PinId, placeId: PlaceId) => void;
     keeps: (pin: MapPin) => boolean;
+    /** Closes the Person panel or sheet. A phone row tap calls it. */
+    leave: () => void;
     messages: ReturnType<typeof useSearchMessage>;
     name: () => string;
     openPin: (id: string) => void;
+    phone: boolean;
     remember: (pinId: PinId) => void;
     years: number;
   }
@@ -255,13 +260,18 @@ const rowActionsOf = (
       years,
     });
 
+    if (phone) leave();
+
     if (move) {
       close();
       map.moveTo(move);
     }
 
-    if (message?.kind === 'filters') messages.show(message);
-    else messages.close();
+    if (message?.kind === 'filters') {
+      messages.show(message);
+      // The toast sits above the date sheet only when the sheet is folded.
+      if (phone) map.foldSheet();
+    } else messages.close();
   },
 });
 
@@ -277,6 +287,7 @@ export const usePersonPanel = ({
   keeps,
   messages,
   openPin,
+  phone,
   years,
 }: {
   /** Closes the open Pin popup, as a search move does. */
@@ -287,6 +298,8 @@ export const usePersonPanel = ({
   keeps: (pin: MapPin) => boolean;
   messages: ReturnType<typeof useSearchMessage>;
   openPin: (id: string) => void;
+  /** A phone gets the modal `sheet`, and a row tap closes it. */
+  phone: boolean;
   years: number;
 }) => {
   const param = usePersonParam();
@@ -298,27 +311,44 @@ export const usePersonPanel = ({
 
   useFocusBack({ back, clear, formOpen, id, query });
 
+  const actionsOf = (map: ShellMap) =>
+    rowActionsOf(map, {
+      close,
+      edit,
+      keeps,
+      leave: param.close,
+      messages,
+      // Only a loaded view has rows, so the data is there.
+      name: () => nameOf(query.data!.person),
+      openPin,
+      phone,
+      remember: pinId => setBack({ personId: id!, pinId }),
+      years,
+    });
+
   const panel =
-    param.id === undefined
+    param.id === undefined || phone
       ? undefined
       : (map: ShellMap) => (
           <PersonPanel
             onClose={map.afterClose(param.close)}
-            {...rowActionsOf(map, {
-              close,
-              edit,
-              keeps,
-              messages,
-              // Only a loaded view has rows, so the data is there.
-              name: () => nameOf(query.data!.person),
-              openPin,
-              remember: pinId => setBack({ personId: id!, pinId }),
-              years,
-            })}
+            {...actionsOf(map)}
             view={view}
             years={years}
           />
         );
+  // The sheet stays mounted on a phone, so `Modal` returns the focus when it closes.
+  const sheet = phone
+    ? (map: ShellMap) => (
+        <PersonSheet
+          onClose={param.close}
+          onSelect={actionsOf(map).onSelect}
+          open={param.id !== undefined}
+          view={view}
+          years={years}
+        />
+      )
+    : undefined;
 
   return {
     forget: <A extends unknown[]>(fn?: (...args: A) => void) =>
@@ -328,6 +358,7 @@ export const usePersonPanel = ({
         fn(...args);
       }),
     panel,
+    sheet,
     show: param.show,
   };
 };

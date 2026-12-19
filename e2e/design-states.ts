@@ -64,6 +64,24 @@ const fillPinForm = async (page: Page) => {
   await panelField(page, 'Notes').blur();
 };
 
+/** What the boards `pin-form-no-place` and `pin-form-no-place-off` hold: the `NO_PLACE` of `Map-add-pin.dc.html`. */
+const fillNoPlace = async (page: Page) => {
+  await page.getByRole('combobox', { name: 'Person' }).fill('Maria Magdalena');
+  await page
+    .getByRole('option')
+    .filter({ hasText: 'Maria Magdalena' })
+    .first()
+    .click();
+  await page.getByLabel('Event type').selectOption('residence');
+  await page.getByLabel('Date', { exact: true }).fill('FROM 1890 TO 1905');
+  await page
+    .getByLabel('Address as recorded')
+    .fill('Farm Example, district Example');
+  await showTop(page);
+  // The boards show no focus border.
+  await panelField(page, 'Notes').blur();
+};
+
 /** Fills the panel and chooses "Save". The server action then never answers (`hold`) or fails as a network failure does (`abort`). */
 const saveWith = async (page: Page, answer: 'abort' | 'hold') => {
   await page.route('**/*', route => {
@@ -118,16 +136,41 @@ const EDIT_FIELDS = {
 };
 
 /**
+ * The fields of the Pin of `pin-edit-no-place`: no Place of its own. Its Place comes from a Birth of
+ * about 1850 at Graaff-Reinet, as the hint says.
+ */
+const NO_PLACE_FIELDS = {
+  address: EDIT_FIELDS.address,
+  date: EDIT_FIELDS.date,
+  eventType: EDIT_FIELDS.eventType,
+  inferred: {
+    date1: '1850',
+    eventType: 'birth',
+    placeName: 'Graaff-Reinet',
+    qualifier: 'ABT',
+  },
+  notes: EDIT_FIELDS.notes,
+  personId: EDIT_FIELDS.personId,
+  sources: EDIT_FIELDS.sources,
+  version: EDIT_FIELDS.version,
+};
+
+/**
  * The dev page asks for `/data/pins/{id}/edit` as it loads, before a state runs. The state routes
  * the request, then reloads the page, so the first request meets the route. `hold` never answers.
+ * `fields` are what `ok` answers with.
  */
-const editPanel = async (page: Page, answer: 'fail' | 'hold' | 'ok') => {
+const editPanel = async (
+  page: Page,
+  answer: 'fail' | 'hold' | 'ok',
+  fields: object = EDIT_FIELDS
+) => {
   await page.route('**/data/pins/*/edit', route => {
     if (answer === 'hold') return new Promise<void>(() => {});
 
     return answer === 'fail'
       ? route.fulfill({ status: 404 })
-      : route.fulfill({ json: EDIT_FIELDS });
+      : route.fulfill({ json: fields });
   });
   await page.reload();
 };
@@ -190,6 +233,8 @@ export const DESKTOP_ONLY = new Set([
   'pin-edit-load-failed',
   'pin-edit-loading',
   'pin-edit-moved',
+  'pin-edit-no-place',
+  'pin-edit-no-place-off',
   'pin-edit-place',
   'pin-form',
   'pin-form-empty',
@@ -201,6 +246,8 @@ export const DESKTOP_ONLY = new Set([
   'pin-form-lookup-results',
   'pin-form-lookup-unavailable',
   'pin-form-no-people',
+  'pin-form-no-place',
+  'pin-form-no-place-off',
   'pin-form-place-empty',
   'pin-form-place-fixed',
   'pin-form-place-matches',
@@ -310,6 +357,19 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
       .selectOption('farm');
     await page.getByLabel('Coordinates').blur();
   },
+  // The board shows a Pin with no Place of its own: the control is on, with the hint of its inferred Place.
+  'pin-edit-no-place': async page => {
+    await editPanel(page, 'ok', NO_PLACE_FIELDS);
+    await editReady(page);
+    await page.getByLabel('Address as recorded').blur();
+  },
+  // The board shows the form of `pin-edit-place` with the control off.
+  'pin-edit-no-place-off': async page => {
+    await placesRoute(page, [EXAMPLE_FARM], false);
+    await editPanel(page, 'ok');
+    await page.getByLabel('Place name').and(page.locator(':enabled')).waitFor();
+    await editReady(page);
+  },
   // The board shows the form of a Pin at a named Place: the name and the helper of its Place.
   'pin-edit-place': async page => {
     await placesRoute(page, [EXAMPLE_FARM], false);
@@ -395,6 +455,18 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   'pin-form-no-people': async page => {
     await page.getByRole('button', { name: 'Add a pin' }).click();
     await page.getByText('No people yet').waitFor();
+  },
+  // The board shows the control ticked: no Place name, Look up, Coordinates or Precision.
+  'pin-form-no-place': async page => {
+    await openPinForm(page);
+    await fillNoPlace(page);
+    await page.getByRole('checkbox', { name: 'Place not known' }).check();
+    await page.getByRole('checkbox', { name: 'Place not known' }).blur();
+  },
+  // The board shows the same fields before the control is ticked.
+  'pin-form-no-place-off': async page => {
+    await openPinForm(page);
+    await fillNoPlace(page);
   },
   // The board is the empty form with the "Place name" field above Coordinates.
   'pin-form-place-empty': async page => {

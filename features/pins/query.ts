@@ -10,6 +10,7 @@ import type {
   PinDetails,
   PinEditFields,
   TreePins,
+  UnmappedPin,
 } from '@ks/lib/domain/pins/types.ts';
 
 import { withMapPin } from '@ks/lib/domain/pins/map-pins.mts';
@@ -37,6 +38,21 @@ export const usePins = () =>
     queryFn: fetchPins,
     queryKey: ['pins'],
     select: pinsOf,
+    staleTime: Infinity,
+  });
+
+/** The Unmapped pins of the cached answer (PIN-10). */
+const unmappedOf = ({ unmapped }: TreePins): UnmappedPin[] => unmapped;
+
+/**
+ * The Unmapped pins of the Tree. It reads the query of `usePins`, so it shares that cache and sends
+ * no request of its own.
+ */
+export const useUnmappedPins = () =>
+  useQuery({
+    queryFn: fetchPins,
+    queryKey: ['pins'],
+    select: unmappedOf,
     staleTime: Infinity,
   });
 

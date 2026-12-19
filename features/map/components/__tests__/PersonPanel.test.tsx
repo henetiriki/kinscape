@@ -4,7 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PersonPanelView } from '@ks/features/map/types';
 import type { PersonSummary } from '@ks/lib/domain/persons/types';
 
-import { PersonPanel, PinList } from '@ks/features/map/components/PersonPanel';
+import {
+  PersonPanel,
+  PersonSheet,
+  PinList,
+} from '@ks/features/map/components/PersonPanel';
 import { JAN, JAN_PINS, MARIA, MARIA_PINS } from '@ks/lib/design/samples.mts';
 import { EVENT_WINDOW_YEARS } from '@ks/lib/domain/pins/shown.mts';
 
@@ -241,6 +245,105 @@ describe('PersonPanel', () => {
     fireEvent.keyDown(screen.getByRole('complementary'), { key: 'Enter' });
 
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+const sheet = (
+  props: Partial<Parameters<typeof PersonSheet>[0]> = {},
+  view: PersonPanelView = {
+    pins: { person: MARIA, pins: MARIA_PINS },
+    state: 'loaded',
+  }
+) =>
+  render(
+    <PersonSheet
+      onClose={() => {}}
+      onSelect={() => {}}
+      open
+      view={view}
+      years={EVENT_WINDOW_YEARS}
+      {...props}
+    />
+  );
+
+describe('PersonSheet', () => {
+  // EXP-05, NFR-05
+  it('shows the name, the life dates and the rows, with no "Edit"', () => {
+    sheet();
+
+    screen.getByRole('dialog', { name: 'Maria Rossouw' });
+    screen.getByText('1850 – 1921');
+    screen.getByRole('button', { name: 'Birth, about 1850' });
+    expect(screen.queryByRole('button', { name: /^Edit/ })).toBeNull();
+  });
+
+  // EXP-05
+  it('runs onSelect with the Pin of the clicked row', () => {
+    const onSelect = vi.fn();
+
+    sheet({ onSelect });
+    fireEvent.click(screen.getByRole('button', { name: 'Birth, about 1850' }));
+
+    expect(onSelect).toHaveBeenCalledWith(MARIA_PINS[0]);
+  });
+
+  // EXP-05
+  it('titles a view with no name "Person"', () => {
+    sheet({}, { state: 'loading' });
+
+    screen.getByRole('heading', { name: 'Person' });
+    expect(widths()).toEqual(['l', 'l', 'l']);
+  });
+
+  // EXP-05
+  it('titles a loading view with its name', () => {
+    sheet({}, { name: 'Maria Rossouw', state: 'loading' });
+
+    screen.getByRole('heading', { name: 'Maria Rossouw' });
+  });
+
+  // EXP-05
+  it('says that an unknown Person is not in the tree', () => {
+    sheet({}, { state: 'unknown' });
+
+    screen.getByRole('heading', { name: 'Person' });
+    screen.getByText("This person isn't in the tree.");
+  });
+
+  // EXP-05
+  it('shows the error and "Try again" on a failed load', () => {
+    const onRetry = vi.fn();
+
+    sheet({}, { onRetry, state: 'failed' });
+    screen.getByText("Couldn't load the pins");
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  // EXP-05
+  it('says that a Person has no pins', () => {
+    sheet({}, { pins: { person: MARIA, pins: [] }, state: 'loaded' });
+
+    screen.getByText('Maria Rossouw has no pins yet.');
+    screen.getByText('1850 – 1921');
+  });
+
+  // EXP-05
+  it('runs onClose on Close', () => {
+    const onClose = vi.fn();
+
+    sheet({ onClose });
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  // EXP-05
+  it('is closed with `open` false', () => {
+    sheet({ open: false });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 

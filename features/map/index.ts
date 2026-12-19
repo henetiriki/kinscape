@@ -8,7 +8,10 @@ export {
   MapShell,
   markFilterChange,
 } from '@ks/features/map/components/MapShell';
-export { PersonPanel } from '@ks/features/map/components/PersonPanel';
+export {
+  PersonPanel,
+  PersonSheet,
+} from '@ks/features/map/components/PersonPanel';
 export { halosLayer } from '@ks/features/map/layers/halos';
 export { pinsLayer } from '@ks/features/map/layers/pins';
 export { polityLayer } from '@ks/features/map/layers/polities';

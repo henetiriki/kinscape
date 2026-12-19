@@ -4,12 +4,14 @@ import type { PersonPanelView } from '@ks/features/map/types';
 import type { ListedPin, PersonPins } from '@ks/lib/domain/pins/types';
 
 import { Button } from '@ks/app/components/actions/Button';
+import { dateLine } from '@ks/app/components/actions/dates';
 import { DateText } from '@ks/app/components/actions/DateText';
 import { IconButton } from '@ks/app/components/actions/IconButton';
 import { Alert } from '@ks/app/components/feedback/Alert';
 import { LoadingBar } from '@ks/app/components/feedback/LoadingBar';
 import { Icon } from '@ks/app/components/foundation/Icon';
 import { Text } from '@ks/app/components/foundation/Text';
+import { Sheet } from '@ks/app/components/overlays/Sheet';
 import { isFreeEscape } from '@ks/app/components/overlays/useDismiss';
 import { PinRow } from '@ks/features/map/components/PinRow';
 import { offMapReasonOf } from '@ks/lib/domain/pins/off-map.mts';
@@ -51,6 +53,13 @@ const headName = (view: PersonPanelView) => {
   return view.state === 'unknown' ? undefined : view.name;
 };
 
+/** The line for an id that is not in the Tree. */
+const Unknown = () => (
+  <Text as='p' variant='body'>
+    This person isn&apos;t in the tree.
+  </Text>
+);
+
 /** The header: the name and the life dates, a bar or no name, and Close at the right. */
 const Head = ({
   onClose,
@@ -64,11 +73,7 @@ const Head = ({
   return (
     <div className={styles.head}>
       <div className={styles.titles}>
-        {view.state === 'unknown' && (
-          <Text as='p' variant='body'>
-            This person isn&apos;t in the tree.
-          </Text>
-        )}
+        {view.state === 'unknown' && <Unknown />}
         {name && (
           <Text as='h3' variant='h3'>
             {name}
@@ -87,7 +92,14 @@ const Head = ({
 };
 
 /** The body of the loading, failed and no-pins states. */
-const StateBody = ({ view }: { view: PersonPanelView }) => {
+const StateBody = ({
+  sheet = false,
+  view,
+}: {
+  /** The sheet puts the unknown line in the body, as it has no head line for it. */
+  sheet?: boolean;
+  view: PersonPanelView;
+}) => {
   if (view.state === 'loading') {
     return (
       <div aria-busy='true' className={styles.state} data-state='loading'>
@@ -113,7 +125,7 @@ const StateBody = ({ view }: { view: PersonPanelView }) => {
     );
   }
 
-  if (view.state === 'unknown') return null;
+  if (view.state === 'unknown') return sheet ? <Unknown /> : null;
 
   return (
     <div className={styles.state}>
@@ -123,6 +135,37 @@ const StateBody = ({ view }: { view: PersonPanelView }) => {
     </div>
   );
 };
+
+/**
+ * The modal sheet of a phone for one Person (EXP-05, NFR-05): the same rows as the panel, with no
+ * "Edit". The title is the name, or "Person" while there is none. The subtitle is the life dates.
+ * The caller keeps the sheet mounted, so `Modal` returns the focus when `open` turns false.
+ */
+export const PersonSheet = ({
+  onClose,
+  onSelect,
+  open,
+  view,
+  years,
+}: {
+  onClose: () => void;
+  onSelect: (pin: ListedPin) => void;
+  open: boolean;
+  view: PersonPanelView;
+  years: number;
+}) => (
+  <Sheet
+    onClose={onClose}
+    open={open}
+    subtitle={view.state === 'loaded' ? dateLine(view.pins.person) : undefined}
+    title={headName(view) || 'Person'}>
+    {view.state === 'loaded' && view.pins.pins.length > 0 ? (
+      <PinList onSelect={onSelect} pins={view.pins.pins} years={years} />
+    ) : (
+      <StateBody sheet view={view} />
+    )}
+  </Sheet>
+);
 
 /**
  * The left panel of the map for one Person: the name, the life dates and Close, over the list of

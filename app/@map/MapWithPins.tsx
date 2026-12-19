@@ -50,6 +50,7 @@ import {
 } from '@ks/lib/domain/pins/shown.mts';
 import { EMPTY_ROW, rowsOf } from '@ks/lib/domain/places/name-rows.mts';
 import { pinPlaceOn } from '@ks/lib/domain/places/pin-place.mts';
+import { fanPinName } from '@ks/lib/ui/EventGlyph';
 
 /** The years of the Event window, from the props of its field. */
 type EventWindow = NonNullable<
@@ -115,6 +116,7 @@ const nameLinkOf = (
  */
 const OpenPinPopup = ({
   day,
+  giver,
   onAddHere,
   onClose,
   onEdit,
@@ -126,6 +128,8 @@ const OpenPinPopup = ({
 }: {
   /** The Map date, which picks the name of the Place line. */
   day: Day;
+  /** The Pin that gave the Place of an inferred Pin; none for a Pin with its own Place. */
+  giver?: MapPin;
   /** Opens the panel at the Place of the Pin, with the precision from its details. */
   onAddHere?: (place: FixedPlace) => void;
   onClose: () => void;
@@ -143,37 +147,53 @@ const OpenPinPopup = ({
 }) => {
   const { data, isError, isFetching, refetch } = usePinDetails(pin.id);
   const popupState = popupStateOf(Boolean(data), isError && !isFetching);
-  const shared = {
+  const edit = onEdit
+    ? () => {
+        onEdit(pin.id, pin.placeId);
+        onClose();
+      }
+    : undefined;
+  const common = {
     address: data?.address,
-    chain: <ChainRows rows={data ? chainRowsOf(data.chain) : 'loading'} />,
     event: pin.eventType,
     name: data && nameOf(data),
-    onAddHere:
-      data && onAddHere
-        ? () => {
-            onAddHere({
-              id: pin.placeId,
-              latitude: pin.latitude,
-              longitude: pin.longitude,
-              precision: data.precision,
-            });
-            onClose();
-          }
-        : undefined,
     onClose,
-    onEdit: onEdit
-      ? () => {
-          onEdit(pin.id, pin.placeId);
-          onClose();
-        }
-      : undefined,
     onName: nameLinkOf(data, pin.personId, onPerson),
     onRetry: () => void refetch(),
-    place: placeLineOf({ data, day, onClose, onNames, pin, places }),
     reading: readFuzzyDate(pin),
     recorded: formatFuzzyDate(pin),
     state: popupState,
   };
+  // A Pin with an inferred Place has no chain, no Place line, no "Add a pin here" and no "Edit" (PIN-05).
+  const shared = giver
+    ? {
+        ...common,
+        inferred: {
+          from: fanPinName({
+            event: giver.eventType,
+            reading: readFuzzyDate(giver),
+          }),
+          onGive: place ? edit : undefined,
+        },
+      }
+    : {
+        ...common,
+        chain: <ChainRows rows={data ? chainRowsOf(data.chain) : 'loading'} />,
+        onAddHere:
+          data && onAddHere
+            ? () => {
+                onAddHere({
+                  id: pin.placeId,
+                  latitude: pin.latitude,
+                  longitude: pin.longitude,
+                  precision: data.precision,
+                });
+                onClose();
+              }
+            : undefined,
+        onEdit: edit,
+        place: placeLineOf({ data, day, onClose, onNames, pin, places }),
+      };
 
   return place ? (
     <PlacedPinPopup {...shared} {...place} />
@@ -181,6 +201,12 @@ const OpenPinPopup = ({
     <PinPopup {...shared} form='inline' />
   );
 };
+
+/** The Pin that gave the Place of `pin`, from the cached Pins (PIN-10). None for a Pin with its own Place. */
+const giverOf = (pin: MapPin, pins: MapPin[] | undefined) =>
+  pin.inferredFrom === undefined
+    ? undefined
+    : pins?.find(({ id }) => id === pin.inferredFrom);
 
 /** The `pin` prop of the shell for the open Pin. */
 const pinProp = (
@@ -192,12 +218,14 @@ const pinProp = (
   {
     onNames,
     onPerson,
-  }: Pick<ComponentProps<typeof OpenPinPopup>, 'onNames' | 'onPerson'>
+  }: Pick<ComponentProps<typeof OpenPinPopup>, 'onNames' | 'onPerson'>,
+  pins: MapPin[] | undefined
 ): NonNullable<ComponentProps<typeof MapShell>['pin']> => ({
   open: { id: open.id, position: [open.longitude, open.latitude] },
   popup: (form, day, place) => (
     <OpenPinPopup
       day={day}
+      giver={giverOf(open, pins)}
       key={open.id}
       onAddHere={addHere}
       onClose={close}
@@ -542,7 +570,8 @@ export const MapWithPins = (props: MapWithPinsProps) => {
         onOpenPin={openPin}
         panel={add.panel ?? person.panel}
         pin={
-          open && pinProp(open, years, close, forms, loads.places.loaded, popup)
+          open &&
+          pinProp(open, years, close, forms, loads.places.loaded, popup, data)
         }
         search={personSearch.search}
         sheet={person.sheet}

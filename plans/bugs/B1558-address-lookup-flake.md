@@ -2,7 +2,7 @@
 
 - **Spec:** #1558
 - **Requirement IDs:** [PIN-01](../../docs/requirements.md#pin-01)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -28,7 +28,7 @@ PR #1556 (Chore #1554, open) adds `await act(async () => {})` to the one test "c
 - **C.** Build nothing. Close the Bug after #1556 merges and the shard passes many times. Cost: the third acceptance check holds for one test only, not for each test that calls `press()`.
 - **Other:** your own.
 
-Recommended: A, because the fix then covers each test of the file, and it does not wait for a process Chore. B loses only time.
+**Answer: A** (@henetiriki)
 
 **D2 · How the build proves 100 runs under load** · Decides: Tech lead
 
@@ -39,7 +39,7 @@ The second acceptance check asks for 100 passes in a row of the shard under load
 - **C.** Add a CI job that repeats the shard. Cost: a workflow change, out of scope for a test Bug.
 - **Other:** your own.
 
-Recommended: A, because it is the largest load that one build run can finish. The plan run showed that A passes on `main` too, so A proves no regression, not the fix. The fix rests on the code path in _Approach_.
+**Answer: A** (@henetiriki)
 
 **D3 · Where the flush goes** · Decides: Tech lead
 
@@ -48,7 +48,7 @@ Recommended: A, because it is the largest load that one build run can finish. Th
 - **C.** `useDismiss` adds its listeners in `useLayoutEffect`, so they exist at commit. Cost: a change to a shared hook with seven callers (`useAddPin`, `Menu`, `Credits`, `DateField`, `SearchBar`, `AddressLookup`, `PlaceField`), and a run of their tests. The third acceptance check asks the test to flush, so C departs from its words.
 - **Other:** your own.
 
-Recommended: A, because one helper then holds the flush for the whole file, and the app code stays as it is.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

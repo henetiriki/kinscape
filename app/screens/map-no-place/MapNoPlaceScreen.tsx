@@ -1,6 +1,7 @@
 'use client';
 
-import { MapFrame, noop } from '@ks/app/screens/map-frame';
+import { AtPoint, MapFrame, noop } from '@ks/app/screens/map-frame';
+import { OceanGroup } from '@ks/features/map/components/CountMarker';
 import { EventWindowField } from '@ks/features/map/components/EventWindowField';
 import { LayerGroup } from '@ks/features/map/components/LayerGroup';
 import { Legend } from '@ks/features/map/components/Legend';
@@ -26,11 +27,26 @@ const LegendPanel = () => (
   </Panel>
 );
 
+/** Where the board `map-ocean-group` draws the group, in the pixels of the board. */
+const OCEAN = { x: 720, y: 240 };
+
 /**
- * The map frame of the boards `map-pin-inferred` and `map-legend-no-place`. The map svg of the
- * first board draws the ring; the design check masks it, so the first look is the frame alone.
- * Synthetic data throughout.
+ * The map frame of the boards `map-pin-inferred`, `map-legend-no-place` and `map-ocean-group`. The
+ * map svg of the first and the last board draws its marks; the design check masks it, so their
+ * look is the frame and, for `ocean`, the group of 3 at its point. Synthetic data throughout.
  */
-export const MapNoPlaceScreen = ({ look }: { look: 'legend' | 'map' }) => (
-  <MapFrame panel={look === 'legend' ? <LegendPanel /> : undefined} />
+export const MapNoPlaceScreen = ({
+  look,
+}: {
+  look: 'legend' | 'map' | 'ocean';
+}) => (
+  <MapFrame panel={look === 'legend' ? <LegendPanel /> : undefined}>
+    {look === 'ocean'
+      ? () => (
+          <AtPoint {...OCEAN}>
+            <OceanGroup count={3} />
+          </AtPoint>
+        )
+      : undefined}
+  </MapFrame>
 );

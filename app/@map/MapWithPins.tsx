@@ -133,7 +133,7 @@ const OpenPinPopup = ({
   onEdit?: (id: MapPin['id'], placeId: MapPin['placeId']) => void;
   /** Opens the "Place names" dialog on a desktop. A phone edits no name. */
   onNames?: (target: NamesTarget) => void;
-  /** Opens the Person panel for the Person of the Pin, with their name, on a desktop. */
+  /** Opens the Person panel or sheet for the Person of the Pin, with their name. */
   onPerson?: (id: string, name: string) => void;
   pin: MapPin;
   /** The point of the Pin on a desktop; none on a phone, where the popup sits in the date sheet. */
@@ -203,7 +203,7 @@ const pinProp = (
       onClose={close}
       onEdit={edit}
       onNames={form === 'floating' ? onNames : undefined}
-      onPerson={form === 'floating' ? onPerson : undefined}
+      onPerson={onPerson}
       pin={open}
       place={form === 'floating' ? place : undefined}
       places={places}
@@ -481,6 +481,7 @@ type MapWithPinsProps = Omit<
   | 'panel'
   | 'pin'
   | 'search'
+  | 'sheet'
   | 'toast'
 >;
 
@@ -510,6 +511,7 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     keeps,
     messages,
     openPin,
+    phone,
     years,
   });
   const personSearch = usePersonSearch({
@@ -545,6 +547,7 @@ export const MapWithPins = (props: MapWithPinsProps) => {
           open && pinProp(open, years, close, forms, loads.places.loaded, popup)
         }
         search={personSearch.search}
+        sheet={person.sheet}
         toast={saved ?? personSearch.toast ?? loads.toast}
       />
       {names.dialog}

@@ -57,4 +57,4 @@ In a CI build or a fix review, the prompt names each failed setup step:
 - If the prompt has no sentence about setup steps, run `npm run e2e` in place of `npm run e2e:seeded`.
 - Name the failed step and each e2e test that you did not run in the final comment.
 
-**Targeted runs.** In a local session, run `e2e` and `design:check` only to debug a failure or to prove a new or changed test. Run them with [`scripts/ci-container.sh`](../../../docs/infrastructure.md#local-container). Name the spec file or the screen. CI does the full runs. If the launcher prints "Docker did not answer" or does not run the command, say so under Evidence. Name the CI job as the check.
+**Targeted runs.** In a local session, run `e2e` and `design:check` only to debug a failure or to prove a new or changed test or screen. Run them with [`scripts/ci-container.sh`](../../../docs/infrastructure.md#local-container). Give the spec file or the screen to the launcher. CI does the full runs. If the launcher prints "Docker did not answer" or does not run the command, say so under Evidence. Name the CI job as the check.

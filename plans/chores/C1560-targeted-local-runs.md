@@ -21,6 +21,8 @@ The four edits take `tests.md` past its budget of 600 words (D1). The new paragr
 
 D1 is the drift item of the plan run on #1560. D2 is the decision of this plan.
 
+**Reverses a C1402 choice.** [C1402](C1402-seeded-agent-e2e.md) gave a local build the full `e2e` and `design:check` runs. #1560 reverses that choice.
+
 **D1 · The word budget of `tests.md`** · Decides: Tech lead
 
 "How we'll know it's done" says that `npm run words` passes. On `main`, `scripts/word-count.mts` gives `tests.md` a budget of 600 words, and the file has about 598. The four edits of "What to change" add about 53 words, so the file has about 651.
@@ -52,6 +54,7 @@ The second sentence that edit 1 replaces links to `docs/infrastructure.md` › L
 | `scripts/__tests__/word-count.test.ts`       | planned    | Changed       | `budgetFor`: the pinned `tests.md` value 600 → 660 (D1)                                 |
 | `scripts/__tests__/load-agent-files.test.ts` | additional | Changed       | The row assertion names `CI build`, not `CI build, build-local`: edit 2 splits that row |
 | `.claude/skills/build-local/SKILL.md`        | additional | Changed       | An override: `build-local` runs the checks of its own row                               |
+| `.claude/skills/match-design/SKILL.md`       | additional | Changed       | The `design:check` step runs in the container                                           |
 
 ## Order of work
 
@@ -63,7 +66,6 @@ The second sentence that edit 1 replaces links to `docs/infrastructure.md` › L
 ## Risks
 
 - A build in CI before the `tests.md` row merges has a budget of 660 for a file of about 598 words. The budget is a cap, so `npm run words` still passes.
-- `.claude/skills/match-design/SKILL.md` step 3 runs `npm run design:check -- -g "design: <screen>"` outside the container. It is a targeted run, so it does not break the new rule.
 
 ## Proof
 
@@ -83,4 +85,8 @@ The second sentence that edit 1 replaces links to `docs/infrastructure.md` › L
 
 Big: `scripts/__tests__/load-agent-files.test.ts` changes. The plan did not name it. It reads `tests.md` and expected the combined `CI build, build-local` row, which edit 2 splits.
 
-Big: `.claude/skills/build-local/SKILL.md` changes, which alters the scope. Step 3 of `build.md` gave a local build the checks of a CI build. @henetiriki chose to fix this here.
+Big: `.claude/skills/build-local/SKILL.md` changes, which alters the scope. Step 3 of `build.md` gave a local build the checks of a CI build. The skill now gives it the checks of the `build-local` row.
+
+Big: `.claude/skills/match-design/SKILL.md` changes, which alters the scope. It ran `design:check` outside the container. It now runs it with the launcher, and has no dev-server step.
+
+The **Targeted runs** paragraph differs from "What to change": it adds "or screen", and it says to give the spec file or the screen to the launcher.

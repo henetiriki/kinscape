@@ -32,6 +32,34 @@ const GLYPHS: [EventType, string][] = [
   ['death', 'Death'],
 ];
 
+const UncertainRow = () => (
+  <span className={styles.row}>
+    <svg aria-hidden='true' className={styles.pinBox} role='img'>
+      <circle className={styles.halo} cx='50%' cy='50%' r='11' />
+      <circle className={styles.pin} cx='50%' cy='50%' r='5' />
+    </svg>
+    Uncertain date (ABT, BEF, AFT…)
+  </span>
+);
+
+/** The row "Inferred place": the disc of "Uncertain date" inside the dashed ring of the map (PIN-10). */
+const InferredRow = () => (
+  <span className={styles.row}>
+    <svg aria-hidden='true' className={styles.pinBox} role='img'>
+      <circle
+        className={styles.ring}
+        cx='50%'
+        cy='50%'
+        r='10.5'
+        strokeDasharray='2.8 1.9'
+        strokeWidth='1.6'
+      />
+      <circle className={styles.pin} cx='50%' cy='50%' r='5' />
+    </svg>
+    Inferred place
+  </span>
+);
+
 /**
  * "Reading the map": how borders, contested claims, uncertain dates and Event types are drawn. The
  * swatches are decoration. A line and a pin take percentages of their box, so they fill it when it
@@ -78,31 +106,8 @@ export const Legend = ({
           Contested claim
         </span>
       )}
-      {has('uncertain') && (
-        <span className={styles.row}>
-          <svg aria-hidden='true' className={styles.pinBox} role='img'>
-            <circle className={styles.halo} cx='50%' cy='50%' r='11' />
-            <circle className={styles.pin} cx='50%' cy='50%' r='5' />
-          </svg>
-          Uncertain date (ABT, BEF, AFT…)
-        </span>
-      )}
-      {has('inferred') && (
-        <span className={styles.row}>
-          <svg aria-hidden='true' className={styles.pinBox} role='img'>
-            <circle
-              className={styles.ring}
-              cx='50%'
-              cy='50%'
-              r='10.5'
-              strokeDasharray='2.8 1.9'
-              strokeWidth='1.6'
-            />
-            <circle className={styles.pin} cx='50%' cy='50%' r='5' />
-          </svg>
-          Inferred place
-        </span>
-      )}
+      {has('uncertain') && <UncertainRow />}
+      {has('inferred') && <InferredRow />}
       {has('events') && (
         <span className={styles.glyphs}>
           {GLYPHS.map(([event, name]) => (

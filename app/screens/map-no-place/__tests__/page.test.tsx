@@ -17,6 +17,7 @@ it('shows the map frame with the tabbed panel of the boards', async () => {
 
   screen.getByRole('complementary', { name: 'Layers and filters' });
   screen.getByRole('region', { name: 'Map date' });
+  expect(screen.queryByText('Inferred place')).toBeNull();
 });
 
 // PIN-10

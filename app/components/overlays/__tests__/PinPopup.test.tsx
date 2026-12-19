@@ -528,6 +528,7 @@ it('reads "Place inferred from {from}" with no chain, span or Place link, and no
   expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
 });
 
+// PIN-10
 it('names "Give a place" with the event type and the reading, and calls onGive on a press', () => {
   const onGive = vi.fn();
 
@@ -537,6 +538,7 @@ it('names "Give a place" with the event type and the reading, and calls onGive o
   expect(onGive).toHaveBeenCalledTimes(1);
 });
 
+// PIN-10
 it('puts "Give a place" under the line', () => {
   show(inferredProps);
 
@@ -548,11 +550,26 @@ it('puts "Give a place" under the line', () => {
   ).toBeTruthy();
 });
 
+// PIN-10
 it('draws the line as plain text, with no link, when there is no onGive', () => {
   show({ ...inferredProps, inferred: { from: 'Birth, about 1850' } });
 
   screen.getByText(LINE);
   expect(screen.queryByRole('button', give)).toBeNull();
+});
+
+// PIN-05
+it('keeps "Give a place" and draws no line, when it has no name of the Pin that gave the Place', () => {
+  show({
+    ...inferredProps,
+    chain: <p>Chain row</p>,
+    inferred: { onGive: vi.fn() },
+  });
+
+  expect(screen.queryByText(/^Place inferred/)).toBeNull();
+  expect(screen.queryByText('Chain row')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+  screen.getByRole('button', give);
 });
 
 // NFR-05
@@ -563,6 +580,7 @@ it('draws the line as plain text, with no link, in the sheet form', () => {
   expect(screen.queryByRole('button', give)).toBeNull();
 });
 
+// NFR-05
 it('draws the line with no link, in the inline form', () => {
   show({ ...inferredProps, form: 'inline' });
 
@@ -570,7 +588,7 @@ it('draws the line with no link, in the inline form', () => {
   expect(screen.queryByRole('button', give)).toBeNull();
 });
 
-// D7
+// PIN-10
 it('draws no line, no link, no chain bars and no action row while loading', () => {
   show({ ...inferredProps, chain: <p>Chain row</p>, state: 'loading' });
 
@@ -581,6 +599,7 @@ it('draws no line, no link, no chain bars and no action row while loading', () =
   expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
 });
 
+// PIN-10
 it('draws no line and no link when failed, and keeps "Try again"', () => {
   show({ ...inferredProps, state: 'failed' });
 

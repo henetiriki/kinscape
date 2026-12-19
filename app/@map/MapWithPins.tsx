@@ -137,10 +137,33 @@ const commonOf = ({
 });
 
 /** The `inferred` prop of the popup: the name of the Pin that gave the Place, and "Give a place" on a desktop. */
-const inferredOf = (giver: MapPin, onGive?: () => void) => ({
-  from: fanPinName({ event: giver.eventType, reading: readFuzzyDate(giver) }),
+const inferredOf = (giver?: MapPin, onGive?: () => void) => ({
+  from:
+    giver &&
+    fanPinName({ event: giver.eventType, reading: readFuzzyDate(giver) }),
   onGive,
 });
+
+/** True when the Place of the Pin comes from another Pin (PIN-10). */
+const isInferred = (pin: MapPin) => pin.inferredFrom !== undefined;
+
+/** What "Edit" and "Give a place" do: open the edit panel for the Pin, and close the popup. */
+const editOf = ({
+  onClose,
+  onEdit,
+  pin,
+}: {
+  onClose: () => void;
+  onEdit?: (id: MapPin['id'], placeId?: MapPin['placeId']) => void;
+  pin: MapPin;
+}) =>
+  onEdit
+    ? () => {
+        // An inferred Place is not the Pin's own, so the form gets no Place id for it.
+        onEdit(pin.id, isInferred(pin) ? undefined : pin.placeId);
+        onClose();
+      }
+    : undefined;
 
 /** The props of a popup of a Pin with its own Place: the chain, the Place line, "Add a pin here" and "Edit". */
 const ownPlaceOf = ({
@@ -198,7 +221,7 @@ const OpenPinPopup = ({
 }: {
   /** The Map date, which picks the name of the Place line. */
   day: Day;
-  /** The Pin that gave the Place of an inferred Pin; none for a Pin with its own Place. */
+  /** The Pin that gave the Place of an inferred Pin; none for a Pin with its own Place, or when the Pins do not hold it. */
   giver?: MapPin;
   /** Opens the panel at the Place of the Pin, with the precision from its details. */
   onAddHere?: (place: FixedPlace) => void;
@@ -217,13 +240,7 @@ const OpenPinPopup = ({
 }) => {
   const { data, isError, isFetching, refetch } = usePinDetails(pin.id);
   const popupState = popupStateOf(Boolean(data), isError && !isFetching);
-  const edit = onEdit
-    ? () => {
-        // An inferred Place is not the Pin's own, so the form gets no Place id for it.
-        onEdit(pin.id, giver ? undefined : pin.placeId);
-        onClose();
-      }
-    : undefined;
+  const edit = editOf({ onClose, onEdit, pin });
   const common = commonOf({
     data,
     onClose,
@@ -233,7 +250,7 @@ const OpenPinPopup = ({
     refetch,
   });
   // A Pin with an inferred Place has no chain, no Place line, no "Add a pin here" and no "Edit" (PIN-05).
-  const shared = giver
+  const shared = isInferred(pin)
     ? { ...common, inferred: inferredOf(giver, place ? edit : undefined) }
     : {
         ...common,

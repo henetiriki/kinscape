@@ -7,6 +7,21 @@ const DASH_SHARE = 0.6;
 const point = (radius: number, angle: number) =>
   `${(CENTRE + radius * Math.cos(angle)).toFixed(3)} ${(CENTRE + radius * Math.sin(angle)).toFixed(3)}`;
 
+/** The `stroke-dasharray` of the ring on an svg circle: the dash and the gap of one period, to one decimal. */
+export const dashArray = ({
+  dashes,
+  radius,
+}: {
+  dashes: number;
+  radius: number;
+}): string => {
+  const period = (2 * Math.PI * radius) / dashes;
+
+  return [DASH_SHARE, 1 - DASH_SHARE]
+    .map(share => (period * share).toFixed(1))
+    .join(' ');
+};
+
 /**
  * The path of a dashed ring: one closed arc segment for each dash, around the centre of the box.
  * MapLibre cannot dash a circle paint, so the Pins layer draws this as a filled icon image. The

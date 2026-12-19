@@ -33,8 +33,9 @@ type PinPopupArgs = {
   /**
    * The Place is inferred from another Pin (PIN-10): the loaded state draws "Place inferred from
    * {from}" in place of the Place line, and no chain. `onGive` adds "Give a place" to the floating popup.
+   * With no `from` (the Pins do not hold the Pin that gave the Place), the popup draws no line.
    */
-  inferred?: { from: string; onGive?: () => void };
+  inferred?: { from?: string; onGive?: () => void };
   /** The Person's name; the loaded state shows it. */
   name?: string;
   /** "Add a pin here" in the floating popup calls it. */
@@ -261,7 +262,9 @@ const InferredLine = ({
 } & Pick<PinPopupArgs, 'event' | 'reading'> &
   Required<Pick<PinPopupArgs, 'inferred'>>) => (
   <div className={styles.place}>
-    <Text variant='body'>Place inferred from {inferred.from}</Text>
+    {inferred.from !== undefined && (
+      <Text variant='body'>Place inferred from {inferred.from}</Text>
+    )}
     {floating && inferred.onGive && (
       <TextLink
         aria-label={`Give a place, ${fanPinName({ event, reading })}`}

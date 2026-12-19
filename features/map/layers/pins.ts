@@ -123,6 +123,21 @@ const STYLE_LAYERS: Layer['layers'] = [
     source: 'pins',
     type: 'circle',
   },
+  // The ring of a Pin with an inferred Place (PIN-10): a white edge under the selection ring, and the dashed ring on the edge.
+  {
+    id: 'pins-inferred-halo',
+    paint: {
+      'circle-color': 'transparent',
+      'circle-radius': ringRadius({
+        radius: map.inferred.radius,
+        width: map.inferred['halo-width'],
+      }),
+      'circle-stroke-color': map.inferred.halo,
+      'circle-stroke-width': map.inferred['halo-width'],
+    },
+    source: 'pins',
+    type: 'circle',
+  },
   {
     id: 'pins-selected',
     paint: {
@@ -130,18 +145,6 @@ const STYLE_LAYERS: Layer['layers'] = [
       'circle-radius': ringRadius(map.selected),
       'circle-stroke-color': map.selected.colour,
       'circle-stroke-width': map.selected.width,
-    },
-    source: 'pins',
-    type: 'circle',
-  },
-  // The ring of a Pin with an inferred Place (PIN-10): a white edge, then the dashed ring on it.
-  {
-    id: 'pins-inferred-halo',
-    paint: {
-      'circle-color': 'transparent',
-      'circle-radius': map.inferred.radius,
-      'circle-stroke-color': map.inferred.halo,
-      'circle-stroke-width': map.inferred['halo-width'],
     },
     source: 'pins',
     type: 'circle',

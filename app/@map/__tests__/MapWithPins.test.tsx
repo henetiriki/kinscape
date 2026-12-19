@@ -967,6 +967,31 @@ describe('the Pin popup', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 
+    // PIN-05
+    it('shows no chain, no add and no edit, when the Pins do not hold the Pin that gave the Place', async () => {
+      fetchStub.mockImplementation(url =>
+        url === '/data/pins'
+          ? Promise.resolve(treeOf([INFERRED]))
+          : answerInferred(url)
+      );
+      addPin.mockReturnValue({ addHere: vi.fn(), edit: vi.fn() });
+      renderMap();
+      await waitFor(() => {
+        expect(captions()).not.toBe(EMPTY);
+      });
+      act(() => lastShell().onOpenPin(INFERRED.id));
+
+      await screen.findByRole('button', {
+        name: 'Give a place, Residence, from 1900 to 1909',
+      });
+      expect(screen.queryByText(/^Place inferred/)).toBeNull();
+      expect(screen.queryByText('Orange Free State')).toBeNull();
+      expect(
+        screen.queryByRole('button', { name: 'Add a pin here' })
+      ).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    });
+
     // NFR-05
     it('draws the line with no link in the inline form', async () => {
       addPin.mockReturnValue({ edit: vi.fn() });

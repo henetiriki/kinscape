@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dashedRing } from '@ks/lib/domain/map/ring.mts';
+import { dashArray, dashedRing } from '@ks/lib/domain/map/ring.mts';
 
 const RING = { dashes: 14, radius: 13, width: 2 };
 
@@ -30,5 +30,16 @@ describe('dashedRing', () => {
 
   it('draws the dash count that the token gives', () => {
     expect(dashedRing({ ...RING, dashes: 3 }).match(/M/g)).toHaveLength(3);
+  });
+});
+
+// PIN-10
+describe('dashArray', () => {
+  it('gives the dash and the gap of one period of the ring, to one decimal', () => {
+    expect(dashArray({ dashes: 14, radius: 10.5 })).toBe('2.8 1.9');
+  });
+
+  it('follows the dash count and the radius', () => {
+    expect(dashArray({ dashes: 7, radius: 21 })).toBe('11.3 7.5');
   });
 });

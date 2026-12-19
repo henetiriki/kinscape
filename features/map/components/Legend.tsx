@@ -4,6 +4,7 @@ import type { EventType, LegendRow } from '@ks/lib/ui/types';
 
 import { Text } from '@ks/app/components/foundation/Text';
 import { map } from '@ks/design/tokens.generated.ts';
+import { dashArray } from '@ks/lib/domain/map/ring.mts';
 import { EventGlyph } from '@ks/lib/ui/EventGlyph';
 import { HATCH_LINE } from '@ks/lib/ui/hatch';
 import { BASE_LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
@@ -42,6 +43,9 @@ const UncertainRow = () => (
   </span>
 );
 
+/** The radius of the ring on the swatch, smaller than the ring of the map. */
+const SWATCH_RADIUS = 10.5;
+
 /** The row "Inferred place": the disc of "Uncertain date" inside the dashed ring of the map (PIN-10). */
 const InferredRow = () => (
   <span className={styles.row}>
@@ -50,8 +54,11 @@ const InferredRow = () => (
         className={styles.ring}
         cx='50%'
         cy='50%'
-        r='10.5'
-        strokeDasharray='2.8 1.9'
+        r={SWATCH_RADIUS}
+        strokeDasharray={dashArray({
+          dashes: map.inferred.dashes,
+          radius: SWATCH_RADIUS,
+        })}
         strokeWidth='1.6'
       />
       <circle className={styles.pin} cx='50%' cy='50%' r='5' />

@@ -378,7 +378,7 @@ describe('pinsLayer', () => {
 
   // PIN-02, #862 D3
   describe('selection ring', () => {
-    const [halo, ring] = layer.layers;
+    const [halo, , ring] = layer.layers;
     const symbols = layer.layers.at(-1)!;
     const ringShows = (id: string, day: string, open?: string) => {
       const filter = layer.filters(toDay(day), open)['pins-selected'];
@@ -493,11 +493,11 @@ describe('pinsLayer', () => {
       expect(featuresOf(layer)[0].properties).not.toHaveProperty('inferred');
     });
 
-    it('draws a white halo, then the dashed ring, between the selection ring and the symbols', () => {
+    it('draws the white halo under the selection ring, and the dashed ring under the symbols', () => {
       expect(layer.layers.map(({ id }) => id)).toEqual([
         'pins-halo',
-        'pins-selected',
         'pins-inferred-halo',
+        'pins-selected',
         'pins-inferred',
         'pins',
       ]);
@@ -510,7 +510,7 @@ describe('pinsLayer', () => {
         id: 'pins-inferred-halo',
         paint: {
           'circle-color': 'transparent',
-          'circle-radius': 13,
+          'circle-radius': 10.75,
           'circle-stroke-color': '#ffffff',
           'circle-stroke-width': 4.5,
         },

@@ -12,7 +12,8 @@ import { currentSession } from '@ks/server/auth/current.mts';
 import { appData } from '@ks/server/boundaries/app-data';
 
 /**
- * The Person and their Pins in the Viewer's Tree, in order, each with its chain (EXP-05, PIN-05). An id
+ * The Person and their Pins in the Viewer's Tree, in order, each with its chain (EXP-05, PIN-05), and
+ * their Unmapped pins (PIN-10). An id
  * that is no UUID, a missing Person and a Person of another Tree all read as none. The Places come
  * one by one, for the distinct Places of this Person, so the read does not grow with the Tree.
  */
@@ -25,7 +26,8 @@ const readPersonPins = treeAction(z.string(), async (tree, text) => {
   const pins = await tree.pins.listOf(id);
   const places = (
     await Promise.all(
-      // A Pin with no Place has none to join (PIN-10).
+      // A Pin with no Place has none to join. A Pin that takes the Place of another Pin of this Person
+      // joins the Place of that Pin, which is in this set (PIN-10).
       [
         ...new Set(pins.flatMap(({ placeId }) => (placeId ? [placeId] : []))),
       ].map(async placeId => {
@@ -41,7 +43,7 @@ const readPersonPins = treeAction(z.string(), async (tree, text) => {
 
   const answer: PersonPins = {
     person: personSummary(person),
-    pins: listedPins(pins, places, appData()),
+    ...listedPins(pins, places, appData()),
   };
 
   return ok(answer);

@@ -107,7 +107,7 @@ export const MapPinPopupScreen = ({ look }: { look: Look }) => {
   return (
     <MapFrame
       day={LOOKS[look].day}
-      details={<PinPopup {...popup} form='inline' />}>
+      details={<PinPopup {...popup} form='inline' onName={noop} />}>
       {phone =>
         phone ? undefined : (
           <PlacedPinPopup

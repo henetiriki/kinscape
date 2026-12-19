@@ -101,7 +101,9 @@ The Spec estimate is about 1,180 lines. The cap of `scripts/pr-checks.mts` is 66
 | `app/screens/map-pin-popup/MapPinPopupScreen.tsx`, `app/screens/map-pin-popup/inferred/page.tsx`, its `page.test.tsx`                                                                           | Changed, new  | Look `inferred`                                                |
 | `app/screens/map-no-place/` (`page.tsx`, `legend/page.tsx`, `__tests__/page.test.tsx`)                                                                                                          | New           | `map-pin-inferred`, `map-legend-no-place`                      |
 | `design/screens.json`                                                                                                                                                                           | Changed       | Three blocking entries, one non-blocking                       |
-| `lib/design/__tests__/screens.test.ts`                                                                                                                                                          | Changed       | `NO_ENTRY` loses five names; `SCREEN_ONLY` gets `map-no-place` |
+| `lib/design/__tests__/screens.test.ts`                                                                                                                                                          | Changed       | `NO_ENTRY` loses four names; `SCREEN_ONLY` gets `map-no-place` |
+| `lib/design/__tests__/system.test.ts`                                                                                                                                                           | Changed       | Count of noted tokens: 246 to 248                              |
+| `features/map/layers/pins.ts` (`style.test.ts`)                                                                                                                                                 | Changed       | Ring layers between the selection ring and the symbols         |
 | `design/topics/components.md`                                                                                                                                                                   | Changed       | Trim three bullets to the look                                 |
 | `design/topics/map.md`                                                                                                                                                                          | Changed       | Row for `map.inferred`                                         |
 | `design/canvas/project/Map-pin-count.dc.html`, `Map-pin-fan-phone.dc.html`, `Map.dc.html`                                                                                                       | Changed       | Step 7 swaps                                                   |
@@ -152,3 +154,12 @@ The Spec estimate is about 1,180 lines. The cap of `scripts/pr-checks.mts` is 66
 - A ring in the fan (Spec D1).
 
 ## Deviations
+
+- Big: `lib/design/check.mts` and `lib/design/sweep.mts` accept only `"mode": "blocking"`. The Spec asks for a non-blocking `map-legend-no-place` entry (D3 B). The build adds no entry: a blocking entry would fail until GEO.10 adds "No known place". `map-legend-no-place` stays in `NO_ENTRY`. The dev screen `/screens/map-no-place/legend` exists. GEO.10 adds the entry.
+- Big: the plan asked the run to delete the draft board and its records. Those files are hand-back paths, so the local session deletes them (order of work, step 6). `draft-inferred-pin` stays in `NO_ENTRY` until then.
+- The dashed ring layer sets no `icon-size` and reads `map.pin.opacity` for its opacity: the map-sizes test bans a hand-typed size, and the default size is 1. Its image id is `pin-inferred-ring`.
+- `atPinPoint` needs no change: the edit fields of a Pin with no Place carry no point, so it already returns false.
+- `design/topics/components.md` also loses the quoted "Give a place" in the Ocean list bullet, because the test of C1525 bans a quoted string that the code holds.
+- `map.inferred` has colours with notes, so `system.test.ts` counts 248 noted tokens. The dash count has no note.
+- I wrote the `MapWithPins` code before its test; the test passes on the built code and was not seen to fail first.
+- Steps 3 to 5 and 7, and the draft board deletion, stay for the tech lead's local session. Step 2 (`npm run design-system`) ran.

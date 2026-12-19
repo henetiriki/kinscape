@@ -332,10 +332,11 @@ test('"Add a pin here" saves a Pin at the Place of the Pin', async ({
   ).toBe(8);
 
   const pinsData = async () =>
-    (await (await page.request.get('/data/pins')).json()) as {
-      id: string;
-      placeId: string;
-    }[];
+    (
+      (await (await page.request.get('/data/pins')).json()) as {
+        pins: { id: string; placeId: string }[];
+      }
+    ).pins;
   // The Pins at the Place of the picked Pin. Only this test saves a Pin at that Place.
   const atPlace = async () => {
     const all = await pinsData();

@@ -42,7 +42,7 @@ test.describe('the researcher Tree with a Pin of each Event type', () => {
   // The Tree has no Pins of its own, so the response is the test's own.
   test.beforeEach(async ({ page }) => {
     await page.route('**/data/pins', route =>
-      route.fulfill({ json: EACH_TYPE })
+      route.fulfill({ json: { pins: EACH_TYPE, unmapped: [] } })
     );
     await page.goto('/');
     // The Point events of 1797 show from 1792 to 1802, so 1800 shows all 10.

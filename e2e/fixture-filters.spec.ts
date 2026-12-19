@@ -91,7 +91,9 @@ const branchPerson = (page: Page, label: 'Ancestors of' | 'Descendants of') =>
 const LINKS = [{ childId: BOTHA.id, parentId: ROSSOUW.id }];
 
 const start = async (page: Page, pins: unknown[], date = '1800') => {
-  await page.route('**/data/pins', route => route.fulfill({ json: pins }));
+  await page.route('**/data/pins', route =>
+    route.fulfill({ json: { pins, unmapped: [] } })
+  );
   await page.route('**/data/people', route =>
     route.fulfill({ json: [ROSSOUW, BOTHA] })
   );

@@ -120,6 +120,20 @@ describe('pinDetails', () => {
     expect(first.validFrom).toBe(toDay('1849-01-01'));
   });
 
+  // PIN-05, PIN-10
+  it('gives a Pin with no Place of its own an empty chain, and the precision and names of the inferred Place', () => {
+    const inferred: Pin = { ...pin, placeId: undefined };
+    const details = pinDetails(inferred, person, place, NAMES, HOLDING);
+
+    expect(details.chain).toEqual([]);
+    expect(details).toMatchObject({
+      address: '1 Church Street',
+      placeNames: NAMES.names,
+      placeVersion: 4,
+      precision: 'town',
+    });
+  });
+
   it('holds only the names, the event type, the address, the precision and the names of the Place with their version', () => {
     const details = pinDetails(pin, person, place, NAMES, EMPTY);
 

@@ -72,7 +72,9 @@ const drawnPins = (page: Page) =>
 const start = async (page: Page) => {
   const requests: string[] = [];
 
-  await page.route('**/data/pins', route => route.fulfill({ json: [BIRTH] }));
+  await page.route('**/data/pins', route =>
+    route.fulfill({ json: { pins: [BIRTH], unmapped: [] } })
+  );
   await page.route('**/data/people', route => route.fulfill({ json: [MARIA] }));
   await page.route('**/data/places', route => route.fulfill({ json: [PLACE] }));
   await page.route('**/data/parent-links', route =>

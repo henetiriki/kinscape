@@ -313,13 +313,15 @@ test('looks up an address in the edit form, picks the suggestion and saves', asy
   // The Pins at the fake point with this year: an earlier run can have left some.
   const atFarm = async () => {
     const response = await page.request.get('/data/pins', { maxRetries: 3 });
-    const pins = (await response.json()) as {
-      date1: string;
-      id: string;
-      latitude: number;
-      longitude: number;
-      placeId: string;
-    }[];
+    const { pins } = (await response.json()) as {
+      pins: {
+        date1: string;
+        id: string;
+        latitude: number;
+        longitude: number;
+        placeId: string;
+      }[];
+    };
 
     return pins.filter(
       pin =>

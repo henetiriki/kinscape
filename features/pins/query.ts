@@ -9,6 +9,7 @@ import type {
   PersonPins,
   PinDetails,
   PinEditFields,
+  TreePins,
 } from '@ks/lib/domain/pins/types.ts';
 
 import { withMapPin } from '@ks/lib/domain/pins/map-pins.mts';
@@ -18,18 +19,26 @@ import { readJson } from '@ks/lib/domain/requests/read-json.mts';
 const fetchPinsJson = async <T>(path: string): Promise<T> =>
   readJson<T>(await fetch(path), 'Pins');
 
-/** The Pins of the Viewer's Tree from `/data/pins`. A response that is not OK throws. */
-export const fetchPins = (): Promise<MapPin[]> =>
-  fetchPinsJson<MapPin[]>('/data/pins');
+/** The Pins and the Unmapped pins of the Viewer's Tree from `/data/pins`. A response that is not OK throws. */
+export const fetchPins = (): Promise<TreePins> =>
+  fetchPinsJson<TreePins>('/data/pins');
+
+/** The Pins that have a Place, own or inferred, of the cached answer (PIN-10). */
+const pinsOf = ({ pins }: TreePins): MapPin[] => pins;
 
 /**
  * The Pins of the Tree. The query loads once for the page (`staleTime: Infinity`) and keeps the
- * Pins in memory only (NFR-03). A save writes its Pin here at once, then reloads the query
- * (`useWritePin`). A save during the first load writes nothing: it cancels that load and starts a
- * new one.
+ * whole answer in memory only (NFR-03): the Pins and the Unmapped pins (PIN-10). `usePins` gives the
+ * Pins. A save writes its Pin here at once, then reloads the query (`useWritePin`). A save during
+ * the first load writes nothing: it cancels that load and starts a new one.
  */
 export const usePins = () =>
-  useQuery({ queryFn: fetchPins, queryKey: ['pins'], staleTime: Infinity });
+  useQuery({
+    queryFn: fetchPins,
+    queryKey: ['pins'],
+    select: pinsOf,
+    staleTime: Infinity,
+  });
 
 /**
  * A function that puts a saved Pin in the cached Pins, then loads the Pins again in the
@@ -45,11 +54,16 @@ export const useWritePin = () => {
 
   return useCallback(
     (pin?: MapPin) => {
-      // A Pin with no Place has no `MapPin`: only the reload then drops its old entry (PIN-10).
+      // A Pin with no Place has no `MapPin`: only the reload then drops its old entry (PIN-10). A
+      // Pin with a Place leaves the Unmapped pins at once.
       if (pin !== undefined) {
-        client.setQueryData<MapPin[]>(
+        client.setQueryData<TreePins>(
           ['pins'],
-          pins => pins && withMapPin(pins, pin)
+          tree =>
+            tree && {
+              pins: withMapPin(tree.pins, pin),
+              unmapped: tree.unmapped.filter(({ id }) => id !== pin.id),
+            }
         );
       }
 

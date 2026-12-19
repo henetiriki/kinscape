@@ -5,8 +5,15 @@ import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
-import { pinOf as buildPin } from '@ks/lib/domain/pins/__tests__/map-pin.ts';
-import { byPinOrder, orderDaysOf } from '@ks/lib/domain/pins/order.mts';
+import {
+  pinOf as buildPin,
+  unmappedOf,
+} from '@ks/lib/domain/pins/__tests__/map-pin.ts';
+import {
+  byOrderDays,
+  byPinOrder,
+  orderDaysOf,
+} from '@ks/lib/domain/pins/order.mts';
 
 const pinOf = (
   qualifier: Qualifier,
@@ -44,6 +51,35 @@ describe('orderDaysOf', () => {
     };
 
     expect(orderDaysOf(pin)).toEqual(pin.span);
+  });
+});
+
+describe('byOrderDays', () => {
+  // EXP-05, PIN-10
+  it('gives 0 for two Pins on the same days, whatever their ids', () => {
+    const high = pinOf('EXACT', '1850-01-01', { id: 'a9' });
+    const low = pinOf('EXACT', '1850-01-01', { id: 'a1' });
+
+    expect(byOrderDays(high, low)).toBe(0);
+  });
+
+  // EXP-05, PIN-10
+  it('orders by the first day, then the last day', () => {
+    const early = pinOf('EXACT', '1849-01-01', { id: 'a9' });
+    const long = pinOf('FROM', '1850', { date2: '1900', id: 'a1' });
+    const short = pinOf('FROM', '1850', { date2: '1860', id: 'a2' });
+
+    expect(byOrderDays(early, short)).toBeLessThan(0);
+    expect(byOrderDays(long, short)).toBeGreaterThan(0);
+  });
+
+  // PIN-10
+  it('orders a Pin with no Place by its date', () => {
+    const unmapped = unmappedOf(pinOf('EXACT', '1850-05-02'));
+    const later = pinOf('EXACT', '1851-05-02');
+
+    expect(byOrderDays(unmapped, later)).toBeLessThan(0);
+    expect(orderDaysOf(unmapped)).toEqual(unmapped.span);
   });
 });
 

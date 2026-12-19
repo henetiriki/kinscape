@@ -38,7 +38,7 @@ type PinPopupArgs = {
   onClose?: () => void;
   /** "Edit" in the floating popup calls it. */
   onEdit?: () => void;
-  /** The name in the floating popup is a link that calls it: the Person panel opens (EXP-05). */
+  /** The name in the floating and inline forms is a link that calls it: the Person panel or sheet opens (EXP-05). */
   onName?: () => void;
   /** Called by "Try again" in the failed state. */
   onRetry?: () => void;
@@ -284,7 +284,7 @@ export const PinPopup = ({
       loading={loading}
       name={name}
       onClose={onClose}
-      onName={floating ? onName : undefined}
+      onName={form === 'sheet' ? undefined : onName}
     />
   );
   const details = <Details {...content} state={state} />;

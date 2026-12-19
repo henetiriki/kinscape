@@ -39,8 +39,10 @@ const group = (page: Page, name: string) =>
 const start = async (page: Page, unmapped: unknown[]) => {
   const requests: string[] = [];
 
-  page.on('request', ({ url }) => {
-    if (new URL(url()).pathname === '/data/pins') requests.push(url());
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/data/pins') {
+      requests.push(request.url());
+    }
   });
   await page.route('**/data/pins', route =>
     route.fulfill({ json: { pins: [], unmapped } })
@@ -97,7 +99,7 @@ test.describe('the ocean group on the researcher Tree', () => {
     await page.evaluate(
       ([longitude, latitude]) =>
         (window as unknown as TestWindow).kinscapeMap.jumpTo({
-          center: [longitude + 0.5, latitude],
+          center: [longitude + 0.3, latitude],
           zoom: 8,
         }),
       OCEAN_POINT
@@ -129,8 +131,8 @@ test.describe('the ocean group on the researcher Tree', () => {
   }) => {
     await start(page, [RESIDENCE]);
     await expect(page.getByText('No pins in 1850')).toHaveCount(0);
-    await goTo(page, '1900');
-    await expect(page.getByText('No pins in 1900')).toBeVisible();
+    await goTo(page, '1950');
+    await expect(page.getByText('No pins in 1950')).toBeVisible();
     await page.getByRole('button', { name: 'Jump to 1855' }).click();
     await expect(group(page, 'No known place · 1 Pin')).toBeVisible();
   });

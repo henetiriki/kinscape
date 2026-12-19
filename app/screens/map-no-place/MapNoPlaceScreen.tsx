@@ -6,7 +6,11 @@ import { EventWindowField } from '@ks/features/map/components/EventWindowField';
 import { LayerGroup } from '@ks/features/map/components/LayerGroup';
 import { Legend } from '@ks/features/map/components/Legend';
 import { Panel } from '@ks/features/map/components/Panel';
-import { panelTabs, PINS_GROUP } from '@ks/lib/design/samples.mts';
+import {
+  LAYER_GROUPS,
+  panelTabs,
+  PINS_GROUP,
+} from '@ks/lib/design/samples.mts';
 import { LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
 
 /** The panel of `map-legend-no-place`: the Pins group and the Legend with each row, and no Boundaries group. */
@@ -18,12 +22,23 @@ const LegendPanel = () => (
     label='Layers and filters'
     onSelect={noop}
     selected='layers'
-    tabs={panelTabs('map-panel-body')}>
-    <LayerGroup
-      end={<EventWindowField onChange={noop} value={5} />}
-      heading={PINS_GROUP.heading}
-      rows={PINS_GROUP.rows.map(row => ({ ...row, onChange: noop }))}
-    />
+    tabs={panelTabs('map-panel-body').map(tab =>
+      tab.count === undefined ? tab : { ...tab, count: 2 }
+    )}>
+    {LAYER_GROUPS.filter(({ heading }) => heading !== 'Boundaries').map(
+      group => (
+        <LayerGroup
+          end={
+            group === PINS_GROUP ? (
+              <EventWindowField onChange={noop} value={5} />
+            ) : undefined
+          }
+          heading={group.heading}
+          key={group.heading}
+          rows={group.rows.map(row => ({ ...row, onChange: noop }))}
+        />
+      )
+    )}
   </Panel>
 );
 

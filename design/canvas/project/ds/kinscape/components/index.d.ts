@@ -1120,9 +1120,11 @@ export type Validity = {
 };
 
 /** The rows of the Legend, in the order it draws them. */
-declare const LEGEND_ROWS: readonly ["border", "approximate", "contested", "uncertain", "events"];
+declare const LEGEND_ROWS: readonly ["border", "approximate", "contested", "uncertain", "inferred", "events"];
+/** The rows that `Legend` draws with no `rows` prop: each row but `inferred`, so a board that mounts it with no rows keeps its look. */
+declare const BASE_LEGEND_ROWS: ("border" | "approximate" | "contested" | "uncertain" | "events")[];
 /** The rows for the marks the live map draws. BND-04 adds `contested`. */
-declare const DRAWN_LEGEND_ROWS: LegendRow[];
+declare const DRAWN_LEGEND_ROWS: ("border" | "approximate" | "uncertain" | "inferred" | "events")[];
 
 export type ContestedYears = {
     from: number;
@@ -1642,8 +1644,8 @@ export type DateDockProps = Parameters<typeof DateDock>[0];
 /**
  * "Reading the map": how borders, contested claims, uncertain dates and Event types are drawn. The
  * swatches are decoration. A line and a pin take percentages of their box, so they fill it when it
- * grows with the text. `rows` lists the rows to draw, and the default is all of them. The live
- * map lists only the marks it draws.
+ * grows with the text. `rows` lists the rows to draw, and the default is all of them but
+ * "Inferred place". The live map lists only the marks it draws.
  */
 export declare const Legend: ({ rows, }: {
     rows?: readonly LegendRow[];
@@ -1662,8 +1664,6 @@ export declare const CountMarker: ({ count, selected, state, ...rest }: {
 } & Omit<ComponentProps<"button">, "aria-label" | "children" | "className">) => import("react").JSX.Element;
 export type CountMarkerProps = Parameters<typeof CountMarker>[0];
 
-/** The name of a fan Pin: its event type and the reading of its date, as "Birth, about 1850". */
-declare const fanPinName: ({ event, reading }: Omit<FanPin, "id">) => string;
 /**
  * The Pins of one Place, spread around it (PIN-06). Each Pin is a 44px target with its Event glyph.
  * Lines join the Pins of ring 1 to the Place; a fan of more than one ring also draws each ring.
@@ -1748,6 +1748,11 @@ declare const EVENT_PATHS: {
 declare const EVENT_ORDER: EventType[];
 /** The name of an Event type, as the UI writes it: "Residence". */
 declare const eventLabel: (event: EventType) => string;
+/** The name of a Pin: its event type and the reading of its date, as "Birth, about 1850". */
+declare const fanPinName: ({ event, reading, }: {
+    event: EventType;
+    reading: string;
+}) => string;
 /** An Event type's glyph, 1em square in `--pin`. Decorative: the Event's name sits beside it. */
 export declare const EventGlyph: ({ event }: {
     event: EventType;
@@ -2176,6 +2181,15 @@ type PinPopupArgs = {
     event: EventType;
     /** A floating popup on a desktop; a sheet region on a phone; `inline` fills the details of the date sheet. */
     form?: 'floating' | 'inline' | 'sheet';
+    /**
+     * The Place is inferred from another Pin (PIN-10): the loaded state draws "Place inferred from
+     * {from}" in place of the Place line, and no chain. `onGive` adds "Give a place" to the floating popup.
+     * With no `from` (the Pins do not hold the Pin that gave the Place), the popup draws no line.
+     */
+    inferred?: {
+        from?: string;
+        onGive?: () => void;
+    };
     /** The Person's name; the loaded state shows it. */
     name?: string;
     /** "Add a pin here" in the floating popup calls it. */

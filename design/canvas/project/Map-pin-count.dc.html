@@ -132,7 +132,7 @@ class Component extends DCLogic {
     });
 
     // GEO.2: a Pin with an inferred Place, the ocean group of Pins with no known place, and the list of the group.
-    // No component draws these parts yet. The boards Draft-inferred-pin, Draft-ocean-group and Draft-ocean-list draw them the same way and list their sizes.
+    // No component draws the dashed ring, the group or the list on a board yet. The boards Draft-ocean-group and Draft-ocean-list draw them the same way and list their sizes.
     const inferred = variant === 'inferred' || variant === 'popup-inferred';
     const ocean = variant.startsWith('ocean');
     const imp = (name, props, inner = '') => `<x-import component-from-global-scope="KinScape.${name}"${Object.entries(props).map(([key, value]) => ` ${key}="${value}"`).join('')}>${inner}</x-import>`;
@@ -144,17 +144,21 @@ class Component extends DCLogic {
     const popupFrame = (name, body) => imp('Surface', { level: 'floating' }, `<div role="dialog" aria-label="${name}" style="position: relative; box-sizing: border-box; ${COLUMN('s')}; padding: var(--space-inset-m); width: var(--layout-popup-width)"><span aria-hidden="true" data-own="drawing" style="position: absolute; left: 100%; top: var(--layout-popup-point-y); translate: -50% -50%; rotate: 45deg; width: var(--size-pointer); height: var(--size-pointer); background: var(--surface)"></span>${body}</div>`);
     // A box at a board point.
     const atPoint = (x, y, offset, html) => h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: offset, zIndex: 'var(--z-popup)', '--point-x': `${x}px`, '--point-y': `${y}px` } }, mount(html));
-    // The popup of a Pin at a point: its right edge sits pin-popup-gap left of the point, and the point is popup-point-y down that edge.
-    const popupAt = (x, y, html) => atPoint(x, y, 'none', `<div data-own="drawing" style="position: absolute; top: 0; right: 0; margin-right: var(--layout-pin-popup-gap); translate: 0 calc(-1 * var(--layout-popup-point-y))">${html}</div>`);
-    const personName = name => imp('Text', { as: 'h3', style: 'margin: 0', variant: 'h3' }, imp('TextLink', { 'data-own': 'drawing', href: '#', style: 'font-family: inherit; font-size: inherit; font-weight: inherit; line-height: inherit' }, name));
+    // The popup of a Pin with an inferred Place (PIN-10): the line names the Pin that gave the Place, with "Give a place" under it.
+    const inferredPopup = () => h(K.PlacedPinPopup, {
+      address: 'Farm Example, district Example',
+      event: 'residence',
+      inferred: { from: 'Birth, about 1850', onGive: noop },
+      name: personLink('Maria Rossouw'),
+      onClose: noop,
+      onRetry: noop,
+      reading: 'In 1901',
+      recorded: '1901',
+      state: 'loaded',
+      x: P.x,
+      y: P.y
+    });
 
-    // The popup of a Pin with an inferred Place: the Place line names the Pin that gave the Place, with "Give a place" under it. No chain, no "Add a pin here", no "Edit".
-    const inferredBody = [
-      `<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-gap-xs)"><div style="${COLUMN('2xs')}; min-width: 0">${eventLine('residence', 'Residence', 'var(--pin)')}${personName('Maria Rossouw')}</div>${closeButton}</div>`,
-      `<div style="${COLUMN('2xs')}">${TEXT('title', 'In 1901')}${TEXT('monoCaption', '1901')}</div>`,
-      `<div style="${COLUMN('2xs')}">${TEXT('body', 'Place inferred from Birth, about 1850')}${imp('TextLink', { 'aria-label': 'Give a place, Residence, in 1901', href: '#' }, 'Give a place')}</div>`,
-      `<div style="${COLUMN('2xs')}; padding: var(--space-inset-s); border-radius: var(--radius-control); background: var(--surface-2)">${TEXT('overline', 'Address as recorded')}${TEXT('body', 'Farm Example, district Example')}</div>`
-    ].join('');
     // The Pin glyph with a dashed ring (D3 A). MapLibre draws no dashed circle, so the ring is a second image under the glyph: r 13, a 2px dash of 14 in --pin, a white 4.5px halo.
     const inferredPin = (x, y) => `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#ffffff" stroke-width="4.5"></circle><circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#9A3B12" stroke-width="2" stroke-dasharray="3.5 2.33"></circle>${pin(x, y)}`;
 
@@ -225,7 +229,7 @@ class Component extends DCLogic {
     } else if (inferred) {
       // The Pin of an inferred Place sits alone at its Place, so the map date shows no Pin that gave the Place.
       below += inferredPin(P.x, P.y) + (variant === 'popup-inferred' ? selected : '');
-      popup = variant === 'popup-inferred' ? popupAt(P.x, P.y, popupFrame('Pin details', inferredBody)) : null;
+      popup = variant === 'popup-inferred' ? inferredPopup() : null;
     } else if (ocean) {
       const shown = NO_PLACE.slice(0, variant === 'ocean-list-long' ? 12 : 3);
       const listed = variant !== 'ocean';

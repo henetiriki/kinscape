@@ -905,6 +905,130 @@ describe('the Pin popup', () => {
     ).toHaveLength(0);
   });
 
+  // PIN-05, PIN-10
+  describe('a Pin with an inferred Place', () => {
+    const GIVER = {
+      ...pinOf(1, '1850-01-01', null),
+      date1: '1850',
+      eventType: 'birth',
+      qualifier: 'ABT',
+    };
+    const INFERRED = {
+      ...pinOf(2, '1900-01-01', '1910-01-01'),
+      inferredFrom: GIVER.id,
+      latitude: GIVER.latitude,
+      longitude: GIVER.longitude,
+      placeId: GIVER.placeId,
+    };
+    const answerInferred = (url: string) =>
+      Promise.resolve(
+        url === '/data/pins'
+          ? treeOf([GIVER, INFERRED])
+          : Response.json({ ...DETAILS, chain: [], placeNames: [] })
+      );
+    const openInferred = async () => {
+      fetchStub.mockImplementation(answerInferred);
+      renderMap();
+      await waitFor(() => {
+        expect(shell.mock.calls.at(-1)![0].layers).toBeDefined();
+      });
+      await waitFor(() => {
+        expect(captions()).not.toBe(EMPTY);
+      });
+      act(() => lastShell().onOpenPin(INFERRED.id));
+    };
+
+    it('reads the line with the name of the Pin that gave the Place, and shows no chain, no add and no edit', async () => {
+      await openInferred();
+
+      expect(
+        await screen.findByText('Place inferred from Birth, about 1850')
+      ).toBeVisible();
+      expect(screen.queryByText('Orange Free State')).toBeNull();
+      expect(
+        screen.queryByRole('button', { name: 'Add a pin here' })
+      ).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    });
+
+    it('opens the edit form of the Pin from "Give a place", and closes the popup', async () => {
+      const edit = vi.fn();
+
+      addPin.mockReturnValue({ edit });
+      await openInferred();
+      fireEvent.click(
+        await screen.findByRole('button', {
+          name: 'Give a place, Residence, from 1900 to 1909',
+        })
+      );
+
+      // The inferred Place is not the Pin's own, so the form gets no Place id.
+      expect(edit).toHaveBeenCalledExactlyOnceWith(INFERRED.id, undefined);
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    // PIN-05
+    it('shows no chain, no add and no edit, when the Pins do not hold the Pin that gave the Place', async () => {
+      fetchStub.mockImplementation(url =>
+        url === '/data/pins'
+          ? Promise.resolve(treeOf([INFERRED]))
+          : answerInferred(url)
+      );
+      addPin.mockReturnValue({ addHere: vi.fn(), edit: vi.fn() });
+      renderMap();
+      await waitFor(() => {
+        expect(captions()).not.toBe(EMPTY);
+      });
+      act(() => lastShell().onOpenPin(INFERRED.id));
+
+      await screen.findByRole('button', {
+        name: 'Give a place, Residence, from 1900 to 1909',
+      });
+      expect(screen.queryByText(/^Place inferred/)).toBeNull();
+      expect(screen.queryByText('Orange Free State')).toBeNull();
+      expect(
+        screen.queryByRole('button', { name: 'Add a pin here' })
+      ).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    });
+
+    // NFR-05
+    it('draws the line with no link in the inline form', async () => {
+      addPin.mockReturnValue({ edit: vi.fn() });
+      await openInferred();
+
+      const { popup } = lastShell().pin;
+
+      render(<div data-testid='inline'>{popup('inline', TODAY)}</div>, {
+        wrapper: QueryProvider,
+      });
+
+      const inline = within(screen.getByTestId('inline'));
+
+      expect(
+        await inline.findByText('Place inferred from Birth, about 1850')
+      ).toBeVisible();
+      expect(inline.queryByRole('button', { name: /Give a place/ })).toBeNull();
+    });
+
+    it('draws no line while the details load', async () => {
+      fetchStub.mockImplementation(url =>
+        url === '/data/pins'
+          ? Promise.resolve(treeOf([GIVER, INFERRED]))
+          : new Promise(() => undefined)
+      );
+      renderMap();
+      await waitFor(() => {
+        expect(captions()).not.toBe(EMPTY);
+      });
+      act(() => lastShell().onOpenPin(INFERRED.id));
+
+      expect(await screen.findByRole('dialog')).toBeVisible();
+      expect(screen.queryByText(/Place inferred from/)).toBeNull();
+      expect(screen.queryByRole('button', { name: /Give a place/ })).toBeNull();
+    });
+  });
+
   // PIN-01, PIN-02, NFR-03
   describe('after a write', () => {
     const NEW_PIN = pinOf(4, '1845-01-01', '1855-01-01');

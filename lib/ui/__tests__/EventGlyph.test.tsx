@@ -8,6 +8,7 @@ import {
   EVENT_PATHS,
   EventGlyph,
   eventLabel,
+  fanPinName,
 } from '@ks/lib/ui/EventGlyph';
 
 const css = readFileSync(
@@ -55,6 +56,19 @@ it('lists every Event type once, in the order the design draws them', () => {
 it('names an Event type with a capital first letter', () => {
   expect(eventLabel('residence')).toBe('Residence');
   expect(eventLabel('land')).toBe('Land');
+});
+
+// PIN-06
+it('names a Pin with its event type and the reading of its date (#863 D6)', () => {
+  expect(fanPinName({ event: 'residence', reading: 'From 1890 to 1905' })).toBe(
+    'Residence, from 1890 to 1905'
+  );
+  expect(fanPinName({ event: 'birth', reading: 'About 1850' })).toBe(
+    'Birth, about 1850'
+  );
+  expect(fanPinName({ event: 'marriage', reading: 'In 1899' })).toBe(
+    'Marriage, in 1899'
+  );
 });
 
 it('sizes a glyph 1em square in --pin, so it follows the text around it', () => {

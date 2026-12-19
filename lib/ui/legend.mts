@@ -1,18 +1,15 @@
-import type { LegendRow } from '#ks/lib/ui/types.ts';
-
 /** The rows of the Legend, in the order it draws them. */
 export const LEGEND_ROWS = [
   'border',
   'approximate',
   'contested',
   'uncertain',
+  'inferred',
   'events',
 ] as const;
 
+/** The rows that `Legend` draws with no `rows` prop: each row but `inferred`, so a board that mounts it with no rows keeps its look. */
+export const BASE_LEGEND_ROWS = LEGEND_ROWS.filter(row => row !== 'inferred');
+
 /** The rows for the marks the live map draws. BND-04 adds `contested`. */
-export const DRAWN_LEGEND_ROWS: LegendRow[] = [
-  'border',
-  'approximate',
-  'uncertain',
-  'events',
-];
+export const DRAWN_LEGEND_ROWS = LEGEND_ROWS.filter(row => row !== 'contested');

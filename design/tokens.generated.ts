@@ -634,6 +634,14 @@ export const map = {
       "radius": 20.5
     }
   },
+  "inferred": {
+    "colour": "#9a3b12",
+    "halo": "#ffffff",
+    "halo-width": 4.5,
+    "width": 2,
+    "radius": 13,
+    "dashes": 14
+  },
   "hero-shade": {
     "opacity": 0.28
   },

@@ -50,6 +50,7 @@ import {
 } from '@ks/lib/domain/pins/shown.mts';
 import { EMPTY_ROW, rowsOf } from '@ks/lib/domain/places/name-rows.mts';
 import { pinPlaceOn } from '@ks/lib/domain/places/pin-place.mts';
+import { fanPinName } from '@ks/lib/ui/EventGlyph';
 
 /** The years of the Event window, from the props of its field. */
 type EventWindow = NonNullable<
@@ -108,6 +109,99 @@ const nameLinkOf = (
   onPerson?: (id: string, name: string) => void
 ) => (data && onPerson ? () => onPerson(personId, nameOf(data)) : undefined);
 
+/** The props of each popup of a Pin: the dates, the Person, the address and the state. */
+const commonOf = ({
+  data,
+  onClose,
+  onPerson,
+  pin,
+  popupState,
+  refetch,
+}: {
+  data?: PinDetails;
+  onClose: () => void;
+  onPerson?: (id: string, name: string) => void;
+  pin: MapPin;
+  popupState: ReturnType<typeof popupStateOf>;
+  refetch: () => unknown;
+}) => ({
+  address: data?.address,
+  event: pin.eventType,
+  name: data && nameOf(data),
+  onClose,
+  onName: nameLinkOf(data, pin.personId, onPerson),
+  onRetry: () => void refetch(),
+  reading: readFuzzyDate(pin),
+  recorded: formatFuzzyDate(pin),
+  state: popupState,
+});
+
+/** The `inferred` prop of the popup: the name of the Pin that gave the Place, and "Give a place" on a desktop. */
+const inferredOf = (giver?: MapPin, onGive?: () => void) => ({
+  from:
+    giver &&
+    fanPinName({ event: giver.eventType, reading: readFuzzyDate(giver) }),
+  onGive,
+});
+
+/** True when the Place of the Pin comes from another Pin (PIN-10). */
+const isInferred = (pin: MapPin) => pin.inferredFrom !== undefined;
+
+/** What "Edit" and "Give a place" do: open the edit panel for the Pin, and close the popup. */
+const editOf = ({
+  onClose,
+  onEdit,
+  pin,
+}: {
+  onClose: () => void;
+  onEdit?: (id: MapPin['id'], placeId?: MapPin['placeId']) => void;
+  pin: MapPin;
+}) =>
+  onEdit
+    ? () => {
+        // An inferred Place is not the Pin's own, so the form gets no Place id for it.
+        onEdit(pin.id, isInferred(pin) ? undefined : pin.placeId);
+        onClose();
+      }
+    : undefined;
+
+/** The props of a popup of a Pin with its own Place: the chain, the Place line, "Add a pin here" and "Edit". */
+const ownPlaceOf = ({
+  data,
+  day,
+  edit,
+  onAddHere,
+  onClose,
+  onNames,
+  pin,
+  places,
+}: {
+  data?: PinDetails;
+  day: Day;
+  edit?: () => void;
+  onAddHere?: (place: FixedPlace) => void;
+  onClose: () => void;
+  onNames?: (target: NamesTarget) => void;
+  pin: MapPin;
+  places?: NamedPlace[];
+}) => ({
+  chain: <ChainRows rows={data ? chainRowsOf(data.chain) : 'loading'} />,
+  onAddHere:
+    data && onAddHere
+      ? () => {
+          onAddHere({
+            id: pin.placeId,
+            latitude: pin.latitude,
+            longitude: pin.longitude,
+            precision: data.precision,
+          });
+          onClose();
+        }
+      : undefined,
+  onEdit: edit,
+  place: placeLineOf({ data, day, onClose, onNames, pin, places }),
+});
+
 /**
  * The popup of the open Pin. It asks for the details when it mounts, so the popup sends no
  * request before a click. The loading and failed states show the event type and both date lines
@@ -115,6 +209,7 @@ const nameLinkOf = (
  */
 const OpenPinPopup = ({
   day,
+  giver,
   onAddHere,
   onClose,
   onEdit,
@@ -126,11 +221,13 @@ const OpenPinPopup = ({
 }: {
   /** The Map date, which picks the name of the Place line. */
   day: Day;
+  /** The Pin that gave the Place of an inferred Pin; none for a Pin with its own Place, or when the Pins do not hold it. */
+  giver?: MapPin;
   /** Opens the panel at the Place of the Pin, with the precision from its details. */
   onAddHere?: (place: FixedPlace) => void;
   onClose: () => void;
-  /** Opens the edit panel for the Pin, with the id of its Place. */
-  onEdit?: (id: MapPin['id'], placeId: MapPin['placeId']) => void;
+  /** Opens the edit panel for the Pin, with the id of its own Place. */
+  onEdit?: (id: MapPin['id'], placeId?: MapPin['placeId']) => void;
   /** Opens the "Place names" dialog on a desktop. A phone edits no name. */
   onNames?: (target: NamesTarget) => void;
   /** Opens the Person panel or sheet for the Person of the Pin, with their name. */
@@ -143,37 +240,31 @@ const OpenPinPopup = ({
 }) => {
   const { data, isError, isFetching, refetch } = usePinDetails(pin.id);
   const popupState = popupStateOf(Boolean(data), isError && !isFetching);
-  const shared = {
-    address: data?.address,
-    chain: <ChainRows rows={data ? chainRowsOf(data.chain) : 'loading'} />,
-    event: pin.eventType,
-    name: data && nameOf(data),
-    onAddHere:
-      data && onAddHere
-        ? () => {
-            onAddHere({
-              id: pin.placeId,
-              latitude: pin.latitude,
-              longitude: pin.longitude,
-              precision: data.precision,
-            });
-            onClose();
-          }
-        : undefined,
+  const edit = editOf({ onClose, onEdit, pin });
+  const common = commonOf({
+    data,
     onClose,
-    onEdit: onEdit
-      ? () => {
-          onEdit(pin.id, pin.placeId);
-          onClose();
-        }
-      : undefined,
-    onName: nameLinkOf(data, pin.personId, onPerson),
-    onRetry: () => void refetch(),
-    place: placeLineOf({ data, day, onClose, onNames, pin, places }),
-    reading: readFuzzyDate(pin),
-    recorded: formatFuzzyDate(pin),
-    state: popupState,
-  };
+    onPerson,
+    pin,
+    popupState,
+    refetch,
+  });
+  // A Pin with an inferred Place has no chain, no Place line, no "Add a pin here" and no "Edit" (PIN-05).
+  const shared = isInferred(pin)
+    ? { ...common, inferred: inferredOf(giver, place ? edit : undefined) }
+    : {
+        ...common,
+        ...ownPlaceOf({
+          data,
+          day,
+          edit,
+          onAddHere,
+          onClose,
+          onNames,
+          pin,
+          places,
+        }),
+      };
 
   return place ? (
     <PlacedPinPopup {...shared} {...place} />
@@ -181,6 +272,12 @@ const OpenPinPopup = ({
     <PinPopup {...shared} form='inline' />
   );
 };
+
+/** The Pin that gave the Place of `pin`, from the cached Pins (PIN-10). None for a Pin with its own Place. */
+const giverOf = (pin: MapPin, pins: MapPin[] | undefined) =>
+  pin.inferredFrom === undefined
+    ? undefined
+    : pins?.find(({ id }) => id === pin.inferredFrom);
 
 /** The `pin` prop of the shell for the open Pin. */
 const pinProp = (
@@ -192,12 +289,17 @@ const pinProp = (
   {
     onNames,
     onPerson,
-  }: Pick<ComponentProps<typeof OpenPinPopup>, 'onNames' | 'onPerson'>
+    pins,
+  }: {
+    /** The Pins of the Tree, where the giver of an inferred Place is. */
+    pins: MapPin[] | undefined;
+  } & Pick<ComponentProps<typeof OpenPinPopup>, 'onNames' | 'onPerson'>
 ): NonNullable<ComponentProps<typeof MapShell>['pin']> => ({
   open: { id: open.id, position: [open.longitude, open.latitude] },
   popup: (form, day, place) => (
     <OpenPinPopup
       day={day}
+      giver={giverOf(open, pins)}
       key={open.id}
       onAddHere={addHere}
       onClose={close}
@@ -526,7 +628,7 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     ready: loads.ready,
     years,
   });
-  const popup = { onNames: names.onNames, onPerson: person.show };
+  const popup = { onNames: names.onNames, onPerson: person.show, pins: data };
 
   return (
     <>

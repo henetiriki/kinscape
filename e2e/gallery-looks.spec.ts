@@ -1624,8 +1624,8 @@ test.describe('at 1440px', () => {
 
     const legend = state(page, 'Legend · drawn marks');
 
-    // The uncertain row draws the halo and the pin: two circles.
-    await expect(legend.locator('circle')).toHaveCount(2);
+    // The uncertain row draws the halo and the pin, and the inferred row the ring and the pin: four circles.
+    await expect(legend.locator('circle')).toHaveCount(4);
     await expect(legend.locator('span[aria-hidden="true"]')).toHaveCount(0);
     // The two line swatches are 32 × 12px. The event glyphs are 1em square.
     await expect

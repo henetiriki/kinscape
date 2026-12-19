@@ -4,6 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { map } from '@ks/design/tokens.generated.ts';
 import { Legend } from '@ks/features/map/components/Legend';
 import { HATCH_LINE } from '@ks/lib/ui/hatch';
+import {
+  BASE_LEGEND_ROWS,
+  DRAWN_LEGEND_ROWS,
+  LEGEND_ROWS,
+} from '@ks/lib/ui/legend.mts';
 
 // MAP-05
 it('names its heading and the four meanings, then the four Event glyphs', () => {
@@ -107,6 +112,61 @@ it('dashes the line of the approximate border and no other', () => {
     false,
     true,
   ]);
+});
+
+// PIN-10
+describe('the row "Inferred place"', () => {
+  it('is not in the default rows, so a board that mounts a Legend with no rows keeps its look', () => {
+    render(<Legend />);
+
+    expect(screen.queryByText('Inferred place')).toBeNull();
+  });
+
+  it('follows "Uncertain date" in the full list, and is in the live list with no "Contested claim"', () => {
+    expect(LEGEND_ROWS.indexOf('inferred')).toBe(
+      LEGEND_ROWS.indexOf('uncertain') + 1
+    );
+    expect(BASE_LEGEND_ROWS).toEqual(
+      LEGEND_ROWS.filter(row => row !== 'inferred')
+    );
+    expect(DRAWN_LEGEND_ROWS).toEqual(
+      LEGEND_ROWS.filter(row => row !== 'contested')
+    );
+  });
+
+  it('draws the disc of "Uncertain date" inside a dashed ring, under the text', () => {
+    const { container } = render(<Legend rows={['inferred']} />);
+    // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the swatch SVG elements have no role or text to query
+    const circles = [...container.querySelectorAll('circle')];
+
+    screen.getByText('Inferred place');
+    expect(circles.map(circle => circle.getAttribute('r'))).toEqual([
+      '10.5',
+      '5',
+    ]);
+    expect(circles.map(circle => circle.getAttribute('cx'))).toEqual([
+      '50%',
+      '50%',
+    ]);
+    expect(circles[0].classList.contains('ring')).toBe(true);
+    expect(circles[1].classList.contains('pin')).toBe(true);
+    expect(
+      screen.getByRole('img', { hidden: true }).getAttribute('aria-hidden')
+    ).toBe('true');
+  });
+
+  it('dashes the ring in as many dashes as map.inferred, as the board draws it: 2.8 on, 1.9 off', () => {
+    const { container } = render(<Legend rows={['inferred']} />);
+    // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the swatch SVG elements have no role or text to query
+    const ring = container.querySelector('circle')!;
+    const [on, off] = ring.getAttribute('stroke-dasharray')!.split(' ');
+
+    expect(Number(on) + Number(off)).toBeCloseTo(
+      (2 * Math.PI * 10.5) / map.inferred.dashes,
+      1
+    );
+    expect([on, off]).toEqual(['2.8', '1.9']);
+  });
 });
 
 // MAP-05

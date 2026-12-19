@@ -1072,14 +1072,6 @@
       "title": "Ocean group — list, phone",
       "page": "map"
     },
-    "Draft-inferred-pin.dc.html": {
-      "x": 0,
-      "y": 1840,
-      "w": 1200,
-      "h": 1120,
-      "title": "Draft — inferred Pin",
-      "page": "drafts"
-    },
     "Draft-ocean-group.dc.html": {
       "x": 0,
       "y": 3080,
@@ -1219,7 +1211,6 @@
     "Map-legend-no-place.dc.html",
     "Pin-popup-inferred-phone.dc.html",
     "Ocean-list-phone.dc.html",
-    "Draft-inferred-pin.dc.html",
     "Draft-ocean-group.dc.html",
     "Draft-ocean-list.dc.html",
     "Draft-pin-row-no-place.dc.html"
@@ -1279,8 +1270,8 @@
       "title": "KinScape design system",
       "namespace": "kinscape",
       "artifact": "https://claude.ai/artifact/3beQGzd1oHSga2LhPanAVi",
-      "version": "1797698838-6c78",
-      "copiedAt": "2026-12-19T16:47:40Z"
+      "version": "1797705837-e551",
+      "copiedAt": "2026-12-19T18:44:18Z"
     }
   ]
 }

@@ -396,6 +396,27 @@
       "mode": "blocking"
     },
     {
+      "name": "map-pin-inferred",
+      "route": "/screens/map-no-place",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-popup-inferred",
+      "route": "/screens/map-pin-popup/inferred",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "pin-popup-inferred-phone",
+      "route": "/screens/map-pin-popup/inferred",
+      "width": 392,
+      "height": 844,
+      "mode": "blocking"
+    },
+    {
       "name": "place-names",
       "route": "/screens/place-names",
       "state": "place-names",

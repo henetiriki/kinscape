@@ -335,10 +335,11 @@ describe('pinsLayer', () => {
   it('draws each event type with its own icon and lets Pins on one Place overlap', () => {
     const drawing = layer.layers.find(({ id }) => id === 'pins');
 
-    expect(Object.keys(layer.icons ?? {})).toEqual(
-      EVENT_ORDER.map(event => `pin-${event}`)
-    );
-    expect(layer.icons).toEqual(
+    expect(Object.keys(layer.icons ?? {})).toEqual([
+      ...EVENT_ORDER.map(event => `pin-${event}`),
+      'pin-inferred-ring',
+    ]);
+    expect(layer.icons).toMatchObject(
       Object.fromEntries(
         EVENT_ORDER.map(event => [`pin-${event}`, EVENT_PATHS[event]])
       )
@@ -377,7 +378,8 @@ describe('pinsLayer', () => {
 
   // PIN-02, #862 D3
   describe('selection ring', () => {
-    const [halo, ring, symbols] = layer.layers;
+    const [halo, , ring] = layer.layers;
+    const symbols = layer.layers.at(-1)!;
     const ringShows = (id: string, day: string, open?: string) => {
       const filter = layer.filters(toDay(day), open)['pins-selected'];
 
@@ -454,6 +456,109 @@ describe('pinsLayer', () => {
       const filters = layer.filters(toDay('1850-06-01'), 'pin-1');
 
       expect(filters['pins-halo']).toEqual(filters['pins-selected']);
+    });
+  });
+
+  // PIN-10
+  describe('inferred ring', () => {
+    const inferredPin: ShownPin = {
+      ...RESIDENCE,
+      id: 'pin-9' as MapPin['id'],
+      inferredFrom: 'pin-1' as NonNullable<MapPin['inferredFrom']>,
+    };
+    const withInferred = pinsLayer([inferredPin]);
+    const featuresOf = (pinLayer: typeof layer) =>
+      (pinLayer.sources.pins as { data: { features: Feature[] } }).data
+        .features;
+    const ringShows = (day: string) =>
+      featureFilter(
+        withInferred.filters(toDay(day))['pins-inferred'],
+        'filter'
+      ).filter(
+        { zoom: 0 },
+        {
+          geometry: [],
+          id: 1,
+          properties: {
+            inferred: true,
+            validFrom: inferredPin.shown.validFrom,
+            validTo: inferredPin.shown.validTo,
+          },
+          type: 1,
+        }
+      );
+
+    it('marks a Pin with an inferred Place and no other Pin', () => {
+      expect(featuresOf(withInferred)[0].properties?.inferred).toBe(true);
+      expect(featuresOf(layer)[0].properties).not.toHaveProperty('inferred');
+    });
+
+    it('draws the white halo under the selection ring, and the dashed ring under the symbols', () => {
+      expect(layer.layers.map(({ id }) => id)).toEqual([
+        'pins-halo',
+        'pins-inferred-halo',
+        'pins-selected',
+        'pins-inferred',
+        'pins',
+      ]);
+    });
+
+    it('draws the halo as a white circle at the ring radius, from the map.inferred tokens', () => {
+      expect(
+        layer.layers.find(({ id }) => id === 'pins-inferred-halo')
+      ).toEqual({
+        id: 'pins-inferred-halo',
+        paint: {
+          'circle-color': 'transparent',
+          'circle-radius': 10.75,
+          'circle-stroke-color': '#ffffff',
+          'circle-stroke-width': 4.5,
+        },
+        source: 'pins',
+        type: 'circle',
+      });
+    });
+
+    it('draws the ring as an icon in the Pin colour at full opacity, at icon size 1', () => {
+      expect(layer.layers.find(({ id }) => id === 'pins-inferred')).toEqual({
+        id: 'pins-inferred',
+        layout: {
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+          'icon-image': 'pin-inferred-ring',
+        },
+        paint: { 'icon-color': '#9a3b12', 'icon-opacity': 1 },
+        source: 'pins',
+        type: 'symbol',
+      });
+      expect(layer.icons?.['pin-inferred-ring']).toMatch(/^M /);
+    });
+
+    it('shows on the inferred Pin within its dates, and not outside them', () => {
+      expect(ringShows('1850-06-01')).toBe(true);
+      expect(ringShows('1860-06-01')).toBe(false);
+    });
+
+    it('filters on the inferred property, and on the span, for both layers', () => {
+      const filters = withInferred.filters(toDay('1850-06-01'));
+
+      expect(filters['pins-inferred-halo']).toEqual(filters['pins-inferred']);
+      expect(JSON.stringify(filters['pins-inferred'])).toContain('inferred');
+    });
+
+    it('draws no ring in the count marker: a Place with two Pins has no feature', () => {
+      const both = pinsLayer([
+        RESIDENCE,
+        {
+          ...inferredPin,
+          id: 'pin-2' as MapPin['id'],
+          placeId: 'place-1' as MapPin['placeId'],
+        },
+      ]);
+
+      expect(
+        featuresOf(both).filter(({ properties }) => properties?.inferred)
+      ).toEqual([]);
     });
   });
 

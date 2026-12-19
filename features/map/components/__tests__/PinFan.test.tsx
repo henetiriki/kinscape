@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { FanPin } from '@ks/features/map/types';
 
-import { fanPinName, PinFan } from '@ks/features/map/components/PinFan';
+import { PinFan } from '@ks/features/map/components/PinFan';
 import { fanRings } from '@ks/lib/domain/map/fan.mts';
 
 const PINS: FanPin[] = [
@@ -18,15 +18,6 @@ const many = (count: number): FanPin[] =>
     id: `p${index}`,
     reading: 'In 1900',
   }));
-
-describe('fanPinName', () => {
-  // PIN-06
-  it('gives the event type and the reading of the date (#863 D6)', () => {
-    expect(fanPinName(PINS[0])).toBe('Residence, from 1890 to 1905');
-    expect(fanPinName(PINS[1])).toBe('Birth, about 1850');
-    expect(fanPinName(PINS[2])).toBe('Marriage, in 1899');
-  });
-});
 
 describe('PinFan', () => {
   // PIN-06

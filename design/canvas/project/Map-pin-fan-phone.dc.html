@@ -42,7 +42,7 @@ class Component extends DCLogic {
 
     const pin = (x, y) => `<path transform="translate(${x - 11} ${y - 11}) scale(0.9167)" d="M6 18V6H18V18Z" fill="#9A3B12" stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>`;
     // GEO.2: the Pin popup of an inferred Place and the list of Pins with no known place. The phone shows both in the Map date sheet and has no "Give a place" link (NFR-05).
-    // No component draws the list or the group yet. The boards Draft-inferred-pin, Draft-ocean-group and Draft-ocean-list draw them the same way and list their sizes.
+    // No component draws the list or the group yet. The boards Draft-ocean-group and Draft-ocean-list draw them the same way and list their sizes.
     const inferred = variant === 'popup-inferred';
     const ocean = variant === 'ocean-list';
     const imp = (name, props, inner = '') => `<x-import component-from-global-scope="KinScape.${name}"${Object.entries(props).map(([key, value]) => ` ${key}="${value}"`).join('')}>${inner}</x-import>`;
@@ -83,7 +83,7 @@ class Component extends DCLogic {
       .replace('around Example Farm in the Orange Free State in 1901', 'with the group of Pins with no known place off the south-west coast in 1901') : text;
     const atGroup = h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: '-50% -50%', '--point-x': `${O.x}px`, '--point-y': `${O.y}px` } }, mount(groupMarker(NO_PLACE.length)));
     const added = inferred
-      ? h(K.PinPopup, { address: 'Farm Example, district Example', event: 'residence', form: 'inline', name: personLink('Maria Rossouw'), onClose: noop, onRetry: noop, place: { name: 'Place inferred from Birth, about 1850' }, reading: 'In 1901', recorded: '1901', state: 'loaded' })
+      ? h(K.PinPopup, { address: 'Farm Example, district Example', event: 'residence', form: 'inline', name: personLink('Maria Rossouw'), onClose: noop, onRetry: noop, inferred: { from: 'Birth, about 1850' }, reading: 'In 1901', recorded: '1901', state: 'loaded' })
       : ocean ? mount(phoneList) : undefined;
 
     let below = pin(96, 300) + pin(345, 470);

@@ -39,6 +39,15 @@ export const EVENT_ORDER: EventType[] = [
 export const eventLabel = (event: EventType) =>
   event[0].toUpperCase() + event.slice(1);
 
+/** The name of a Pin: its event type and the reading of its date, as "Birth, about 1850". */
+export const fanPinName = ({
+  event,
+  reading,
+}: {
+  event: EventType;
+  reading: string;
+}) => `${eventLabel(event)}, ${reading[0].toLowerCase()}${reading.slice(1)}`;
+
 /** An Event type's glyph, 1em square in `--pin`. Decorative: the Event's name sits beside it. */
 export const EventGlyph = ({ event }: { event: EventType }) => (
   <svg

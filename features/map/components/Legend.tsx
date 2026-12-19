@@ -4,9 +4,10 @@ import type { EventType, LegendRow } from '@ks/lib/ui/types';
 
 import { Text } from '@ks/app/components/foundation/Text';
 import { map } from '@ks/design/tokens.generated.ts';
+import { dashArray } from '@ks/lib/domain/map/ring.mts';
 import { EventGlyph } from '@ks/lib/ui/EventGlyph';
 import { HATCH_LINE } from '@ks/lib/ui/hatch';
-import { LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
+import { BASE_LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
 
 import styles from '@ks/features/map/components/Legend.module.css';
 
@@ -32,14 +33,48 @@ const GLYPHS: [EventType, string][] = [
   ['death', 'Death'],
 ];
 
+const UncertainRow = () => (
+  <span className={styles.row}>
+    <svg aria-hidden='true' className={styles.pinBox} role='img'>
+      <circle className={styles.halo} cx='50%' cy='50%' r='11' />
+      <circle className={styles.pin} cx='50%' cy='50%' r='5' />
+    </svg>
+    Uncertain date (ABT, BEF, AFT…)
+  </span>
+);
+
+/** The radius of the ring on the swatch, smaller than the ring of the map. */
+const SWATCH_RADIUS = 10.5;
+
+/** The row "Inferred place": the disc of "Uncertain date" inside the dashed ring of the map (PIN-10). */
+const InferredRow = () => (
+  <span className={styles.row}>
+    <svg aria-hidden='true' className={styles.pinBox} role='img'>
+      <circle
+        className={styles.ring}
+        cx='50%'
+        cy='50%'
+        r={SWATCH_RADIUS}
+        strokeDasharray={dashArray({
+          dashes: map.inferred.dashes,
+          radius: SWATCH_RADIUS,
+        })}
+        strokeWidth='1.6'
+      />
+      <circle className={styles.pin} cx='50%' cy='50%' r='5' />
+    </svg>
+    Inferred place
+  </span>
+);
+
 /**
  * "Reading the map": how borders, contested claims, uncertain dates and Event types are drawn. The
  * swatches are decoration. A line and a pin take percentages of their box, so they fill it when it
- * grows with the text. `rows` lists the rows to draw, and the default is all of them. The live
- * map lists only the marks it draws.
+ * grows with the text. `rows` lists the rows to draw, and the default is all of them but
+ * "Inferred place". The live map lists only the marks it draws.
  */
 export const Legend = ({
-  rows = LEGEND_ROWS,
+  rows = BASE_LEGEND_ROWS,
 }: {
   rows?: readonly LegendRow[];
 }) => {
@@ -78,15 +113,8 @@ export const Legend = ({
           Contested claim
         </span>
       )}
-      {has('uncertain') && (
-        <span className={styles.row}>
-          <svg aria-hidden='true' className={styles.pinBox} role='img'>
-            <circle className={styles.halo} cx='50%' cy='50%' r='11' />
-            <circle className={styles.pin} cx='50%' cy='50%' r='5' />
-          </svg>
-          Uncertain date (ABT, BEF, AFT…)
-        </span>
-      )}
+      {has('uncertain') && <UncertainRow />}
+      {has('inferred') && <InferredRow />}
       {has('events') && (
         <span className={styles.glyphs}>
           {GLYPHS.map(([event, name]) => (

@@ -181,10 +181,10 @@ class Component extends DCLogic {
           h('div', { style: { ...column('var(--space-gap-2xs)'), boxSizing: 'border-box', overflowY: 'auto', padding: 'var(--space-inset-xs)' } }, ...rows)));
     };
 
-    // The legend of the "Inferred place" and "No known place" rows (GEO.9, GEO.10). KinScape.Legend takes no extra rows, so this adds the two
-    // after its "Uncertain date" row, as Draft-inferred-pin.dc.html and Draft-ocean-group.dc.html draw them. A row takes the class of that row.
+    // The legend of the "Inferred place" and "No known place" rows (GEO.9, GEO.10). KinScape.Legend draws "Inferred place" when `rows` names it.
+    // It takes no extra rows, so this adds "No known place" after that row, as Draft-ocean-group.dc.html draws it. A row takes the class of that row.
+    const ROWS_WITH_INFERRED = ['border', 'approximate', 'contested', 'uncertain', 'inferred', 'events'];
     const LEGEND_ROWS = [
-      '<svg width="32" height="24" viewBox="0 0 32 24" role="img" aria-hidden="true" style="flex: none"><circle cx="16" cy="12" r="10.5" fill="none" stroke="#9A3B12" stroke-width="1.6" stroke-dasharray="2.8 1.9"></circle><circle cx="16" cy="12" r="5" fill="#9A3B12" stroke="#ffffff" stroke-width="2"></circle></svg>Inferred place',
       '<span aria-hidden="true" style="background: var(--pin); border: var(--border-emphasis) solid var(--white); border-radius: var(--radius-full); box-sizing: border-box; flex: none; height: var(--size-swatch); width: var(--size-swatch-wide)"></span>No known place'
     ];
     const addLegendRows = box => {
@@ -413,7 +413,7 @@ class Component extends DCLogic {
       // The values are the Panel samples of lib/design/samples.mts. The board holds the state, so a click changes the picture.
       panel: variant === 'person-no-place' ? noPlacePanel() : PERSON ? personPanel(...PERSON) : vals.chrome ? h(K.Panel, {
         bodyId: 'map-panel-body',
-        end: tabs.filtersOn ? h(K.Button, null, 'Clear filters') : variant === 'legend-no-place' ? h('div', { ref: addLegendRows, style: { display: 'contents' } }, h(K.Legend)) : h(K.Legend),
+        end: tabs.filtersOn ? h(K.Button, null, 'Clear filters') : variant === 'legend-no-place' ? h('div', { ref: addLegendRows, style: { display: 'contents' } }, h(K.Legend, { rows: ROWS_WITH_INFERRED })) : h(K.Legend),
         gap: tabs.filtersOn ? 'l' : 'm',
         label: 'Layers and filters',
         onSelect: tab => this.setState({ tab }),

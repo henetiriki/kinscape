@@ -502,3 +502,108 @@ it('draws the phone note alone, at the foot on request', () => {
 
   expect(screen.getByText(text).getAttribute('data-place')).toBe('foot');
 });
+
+const LINE = 'Place inferred from Birth, about 1850';
+const give = { name: 'Give a place, Residence, in 1901' };
+const inferredProps = {
+  event: 'residence',
+  inferred: { from: 'Birth, about 1850', onGive: vi.fn() },
+  reading: 'In 1901',
+  recorded: '1901',
+} as const;
+
+// PIN-05
+it('reads "Place inferred from {from}" with no chain, span or Place link, and no add or edit', () => {
+  show({
+    ...inferredProps,
+    chain: <p>Chain row</p>,
+    place: { name: 'Farm Example', onOpen: vi.fn(), span: 'since 1850' },
+  });
+
+  screen.getByText(LINE);
+  expect(screen.queryByText('Chain row')).toBeNull();
+  expect(screen.queryByText('Farm Example')).toBeNull();
+  expect(screen.queryByText('since 1850')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Add a pin here' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+});
+
+// PIN-10
+it('names "Give a place" with the event type and the reading, and calls onGive on a press', () => {
+  const onGive = vi.fn();
+
+  show({ ...inferredProps, inferred: { from: 'Birth, about 1850', onGive } });
+  fireEvent.click(screen.getByRole('button', give));
+
+  expect(onGive).toHaveBeenCalledTimes(1);
+});
+
+// PIN-10
+it('puts "Give a place" under the line', () => {
+  show(inferredProps);
+
+  expect(
+    screen
+      .getByText(LINE)
+      .compareDocumentPosition(screen.getByRole('button', give)) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+});
+
+// PIN-10
+it('draws the line as plain text, with no link, when there is no onGive', () => {
+  show({ ...inferredProps, inferred: { from: 'Birth, about 1850' } });
+
+  screen.getByText(LINE);
+  expect(screen.queryByRole('button', give)).toBeNull();
+});
+
+// PIN-05
+it('keeps "Give a place" and draws no line, when it has no name of the Pin that gave the Place', () => {
+  show({
+    ...inferredProps,
+    chain: <p>Chain row</p>,
+    inferred: { onGive: vi.fn() },
+  });
+
+  expect(screen.queryByText(/^Place inferred/)).toBeNull();
+  expect(screen.queryByText('Chain row')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+  screen.getByRole('button', give);
+});
+
+// NFR-05
+it('draws the line as plain text, with no link, in the sheet form', () => {
+  show({ ...inferredProps, form: 'sheet' });
+
+  screen.getByText(LINE);
+  expect(screen.queryByRole('button', give)).toBeNull();
+});
+
+// NFR-05
+it('draws the line with no link, in the inline form', () => {
+  show({ ...inferredProps, form: 'inline' });
+
+  screen.getByText(LINE);
+  expect(screen.queryByRole('button', give)).toBeNull();
+});
+
+// PIN-10
+it('draws no line, no link, no chain bars and no action row while loading', () => {
+  show({ ...inferredProps, chain: <p>Chain row</p>, state: 'loading' });
+
+  expect(screen.queryByText(LINE)).toBeNull();
+  expect(screen.queryByRole('button', give)).toBeNull();
+  expect(screen.queryByText('Chain row')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Add a pin here' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+});
+
+// PIN-10
+it('draws no line and no link when failed, and keeps "Try again"', () => {
+  show({ ...inferredProps, state: 'failed' });
+
+  expect(screen.queryByText(LINE)).toBeNull();
+  expect(screen.queryByRole('button', give)).toBeNull();
+  screen.getByRole('button', { name: 'Try again' });
+});

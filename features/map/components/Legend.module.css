@@ -61,6 +61,11 @@
   opacity: var(--legend-halo-opacity);
 }
 
+.ring {
+  fill: none;
+  stroke: var(--legend-pin);
+}
+
 .pin {
   fill: var(--legend-pin);
   fill-opacity: var(--legend-pin-opacity);

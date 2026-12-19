@@ -25,6 +25,11 @@ const SCREEN_ONLY: { blocker: string; folder: string }[] = [
   },
   {
     blocker:
+      'The boards draw the map over the sea colour with a Pin that has an inferred Place, and the legend with no Boundaries group, which `/` does not.',
+    folder: 'map-no-place',
+  },
+  {
+    blocker:
       'The boards draw the map on 1950-01-01 with the search bar, the tabbed panel and Play, which `/` does not.',
     folder: 'pin-click-chain',
   },
@@ -88,7 +93,6 @@ const screenOnlyProblems = (
 
 /** Images in `design/` that `screens.json` has no entry for: draft boards, and screens that the app has not built. Remove a name when its slice adds the entry, or when a PR deletes its draft board. */
 const NO_ENTRY = [
-  'draft-inferred-pin',
   'draft-ocean-group',
   'draft-ocean-list',
   'draft-pin-row-no-place',
@@ -116,7 +120,6 @@ const NO_ENTRY = [
   'map-offline-phone',
   'map-phone',
   'map-phone-collapsed',
-  'map-pin-inferred',
   'map-search',
   'map-search-filters-hide',
   'map-search-no-match',
@@ -138,8 +141,6 @@ const NO_ENTRY = [
   'person-panel-no-place',
   'person-panel-phone',
   'person-panel-unknown',
-  'pin-popup-inferred',
-  'pin-popup-inferred-phone',
   'relationship-messages',
   'sign-in-desktop-proposed',
   'sign-in-phone-error-proposed',

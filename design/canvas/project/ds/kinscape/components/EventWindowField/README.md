@@ -9,4 +9,4 @@ The years before and after a point event in which its Pin shows.
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
 | `onChange` | `(value: (typeof WINDOWS)[number]) => void` | yes |  |
-| `value` | `0 \| 5 \| 1 \| 10 \| 25` | yes |  |
+| `value` | `0 \| 1 \| 5 \| 10 \| 25` | yes |  |

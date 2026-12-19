@@ -262,8 +262,8 @@ test('takes the Place from a saved Pin with "Place not known"', async ({
   await expect.poll(() => pinsAt(page, at)).toBe(0);
 });
 
-// PIN-10 (GEO.8): a Pin with no Place shows at the Place of the earlier Pin of its Person. "Edit"
-// on it turns "Place not known" off and gives it a point of its own.
+// PIN-10 (GEO.8): a Pin with no Place shows at the Place of the earlier Pin of its Person. "Give a
+// place" on it opens the form, which turns "Place not known" off and gives it a point of its own.
 test('gives a Place to a Pin that shows at an inferred Place', async ({
   page,
 }) => {
@@ -305,8 +305,12 @@ test('gives a Place to a Pin that shows at an inferred Place', async ({
   await expect.poll(() => pinsAt(page, second)).toBe(0);
   await expect.poll(() => pinsAt(page, first)).toBeGreaterThan(0);
 
-  // Only the later Pin shows at this date, so "Edit" at the first point opens it.
-  await startEdit(page, first);
+  // Only the later Pin shows at this date, so the popup at the first point is its popup.
+  const inferred = await openPopup(page, first);
+
+  await inferred.getByRole('button', { name: /^Give a place/ }).click();
+  await expect(inferred).toHaveCount(0);
+  await page.getByRole('combobox', { name: 'Person' }).waitFor();
   await expect(
     editForm(page).getByText(/^Shown at the place of your Residence of /)
   ).toBeVisible();

@@ -4,6 +4,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 import FailedPage, {
   metadata as failed,
 } from '@ks/app/screens/map-pin-popup/failed/page';
+import InferredPage, {
+  metadata as inferred,
+} from '@ks/app/screens/map-pin-popup/inferred/page';
 import LoadingPage, {
   metadata as loading,
 } from '@ks/app/screens/map-pin-popup/loading/page';
@@ -226,8 +229,50 @@ it('shows the Place line between the date and the address, as plain text, in the
   details.getByText('Cape of Good Hope');
 });
 
+// PIN-05, PIN-10
+it('shows the inferred line and "Give a place" with no chain, add or edit on a desktop', async () => {
+  await show(InferredPage as typeof Page);
+
+  const popup = screen.getByRole('dialog', { name: 'Pin details' });
+
+  within(popup).getByText('Place inferred from Birth, about 1850');
+  within(popup).getByRole('button', {
+    name: 'Give a place, Residence, in 1901',
+  });
+  fireEvent.click(within(popup).getByRole('button', { name: /Give a place/ }));
+  expect(within(popup).queryByRole('button', { name: 'Edit' })).toBeNull();
+  expect(
+    within(popup).queryByRole('button', { name: 'Add a pin here' })
+  ).toBeNull();
+  expect(within(popup).queryByRole('list')).toBeNull();
+  expect(dateShown()).toBe('1901');
+});
+
+// NFR-05
+it('shows the inferred line as plain text in the date sheet on a phone, with no link', async () => {
+  window.matchMedia = (() => ({
+    addEventListener: () => {},
+    matches: true,
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia;
+  await show(InferredPage as typeof Page);
+
+  const details = within(
+    within(screen.getByRole('region', { name: 'Map date' })).getByRole(
+      'group',
+      { name: 'Pin details' }
+    )
+  );
+
+  expect(
+    details.getByText('Place inferred from Birth, about 1850').tagName
+  ).toBe('P');
+  expect(details.queryByRole('button', { name: /Give a place/ })).toBeNull();
+});
+
 it('titles each page', () => {
   expect([
+    inferred.title,
     metadata.title,
     range.title,
     loading.title,
@@ -237,6 +282,7 @@ it('titles each page', () => {
     place2022.title,
     placeUnnamed.title,
   ]).toEqual([
+    'Pin popup, inferred Place',
     'Pin popup',
     'Pin popup, range',
     'Pin popup, loading',

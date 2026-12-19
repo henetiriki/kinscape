@@ -110,7 +110,9 @@ describe('buildStyle', () => {
       'coastline',
       'pins-uncertainty',
       'pins-halo',
+      'pins-inferred-halo',
       'pins-selected',
+      'pins-inferred',
       'pins',
     ]);
 

@@ -1,5 +1,9 @@
 import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
-import type { MapPin, PinEventType } from '@ks/lib/domain/pins/types.ts';
+import type {
+  MapPin,
+  PinEventType,
+  UnmappedPin,
+} from '@ks/lib/domain/pins/types.ts';
 
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import {
@@ -34,4 +38,15 @@ export const pinOf = (
   placeId: parsePlaceId('01900000-0000-7000-a000-0000000000c1')!,
   qualifier,
   span: spanOf(fuzzyDateOf(qualifier, date1, date2), life),
+});
+
+/** The `UnmappedPin` of a `MapPin`: the same Pin with no Place. */
+export const unmappedOf = (pin: MapPin): UnmappedPin => ({
+  date1: pin.date1,
+  ...(pin.date2 === undefined ? {} : { date2: pin.date2 }),
+  eventType: pin.eventType,
+  id: pin.id,
+  personId: pin.personId,
+  qualifier: pin.qualifier,
+  span: pin.span,
 });

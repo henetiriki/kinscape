@@ -1,10 +1,14 @@
 import type { PinMessages } from '@ks/features/people/components/types.ts';
-import type { PinFieldErrors } from '@ks/lib/domain/pins/types.ts';
+import type { PinFieldErrors, PinInferred } from '@ks/lib/domain/pins/types.ts';
 import type { CoordinateError } from '@ks/lib/domain/places/types.ts';
 
-import { fuzzyDateMessage } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
+import {
+  fuzzyDateMessage,
+  readFuzzyDate,
+} from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { MAX_NAME, MAX_NOTES } from '@ks/lib/domain/persons/schemas.mts';
 import { MAX_ADDRESS, MAX_SOURCES } from '@ks/lib/domain/pins/schemas.mts';
+import { eventLabel } from '@ks/lib/ui/EventGlyph';
 
 /** The Event types as the form lists them, after the empty choice. A test keeps the list equal to `EVENT_TYPES`. */
 export const EVENT_OPTIONS = [
@@ -33,6 +37,19 @@ export const PRECISION_OPTIONS = [
   { label: 'Province', value: 'province' },
   { label: 'Approximate', value: 'approximate' },
 ];
+
+/**
+ * The description of the "Place not known" control for a Pin that has an inferred Place: "Shown at
+ * {Place} from your {event type} of {date}". The date reads with a lower-case first letter, and an
+ * exact date drops "In" or "On" (GEO.8 D10). With no Place name on the day, it reads "Shown at the
+ * place of your {event type} of {date}" (D11).
+ */
+export const inferredHint = ({ placeName, ...giver }: PinInferred): string => {
+  const reading = readFuzzyDate(giver).replace(/^(In|On) /, '');
+  const where = placeName === undefined ? 'the place of' : `${placeName} from`;
+
+  return `Shown at ${where} your ${eventLabel(giver.eventType)} of ${reading[0].toLowerCase()}${reading.slice(1)}`;
+};
 
 const DECIMAL = 'Use decimal degrees, such as -33.93, 18.42.';
 

@@ -11,7 +11,6 @@ const LANDSCAPE = new Set(['map-phone-landscape']);
 
 /** Boards taller than one screen. */
 const FULL_PAGE = new Set([
-  'draft-inferred-pin',
   'draft-pin-row-no-place',
   'fuzzy-date-readings',
   'map-style',

@@ -1,7 +1,7 @@
 /** The 24 × 24 box of an icon path (`GLYPH` in `features/map/icons.ts`); the ring centres in it. */
 const CENTRE = 12;
 
-/** The share of each dash period that a dash covers: 3.5 of the 5.83 px of `Draft-inferred-pin.dc.html`. */
+/** The share of each dash period that a dash covers: 3.5 of the 5.83 px of the ring on `Map-pin-count.dc.html`. */
 const DASH_SHARE = 0.6;
 
 const point = (radius: number, angle: number) =>

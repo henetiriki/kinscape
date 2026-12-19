@@ -10,7 +10,6 @@ describe('shotFor', () => {
     ['map-phone-landscape', 844, 392, 2, false],
     ['map-style', 1440, 900, 1, true],
     ['fuzzy-date-readings', 1440, 900, 1, true],
-    ['draft-inferred-pin', 1440, 900, 1, true],
     ['draft-pin-row-no-place', 1440, 900, 1, true],
     ['draft-ocean-list', 1440, 900, 1, false],
     ['map-desktop', 1440, 900, 1, false],

@@ -85,6 +85,8 @@
   --map-pin-halo-colour: var(--pin);
   --map-selected-colour: var(--brand);
   --map-selected-halo-colour: var(--white);
+  --map-inferred-colour: var(--map-pin-colour);
+  --map-inferred-halo: var(--map-pin-halo);
   --shadow-raised: 0 1px 4px rgb(24 33 27 / 0.08), 0 6px 16px rgb(24 33 27 / 0.12);
   --shadow-floating: 0 1px 4px rgb(24 33 27 / 0.1), 0 11px 32px rgb(24 33 27 / 0.2);
   --shadow-modal: 0 16px 45px rgb(24 33 27 / 0.3);

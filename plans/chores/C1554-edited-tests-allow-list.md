@@ -98,3 +98,5 @@ Recommended: A, because the cut would reword rules that this Chore does not chan
 - Who may write an approval commit (see _Risks_).
 
 ## Deviations
+
+- `pr-checks.mts` keeps `TEST_FILE` and adds `TEST_NAME` for the edited-tests check: `counts` uses `TEST_FILE` for the Size estimate of `spec-size-local.mts`.

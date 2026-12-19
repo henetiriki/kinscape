@@ -22,6 +22,7 @@ export const CAP = 660;
 type Check = (ctx: Ctx) => string[];
 
 type Ctx = {
+  approved: () => string[];
   files: () => Changed[];
   gh: Gh;
   plans: () => string[];
@@ -45,7 +46,13 @@ const SKIPPED_BRANCHES = [
   /^revert-/,
   /^dependabot\//,
 ];
+// The Size check counts each line under __tests__/ and e2e/ as test code.
 const TEST_FILE = /(?:^|\/)__tests__\/|^e2e\//;
+// The Edited tests check guards a test that can fail. A helper or a fixture has no assertion to weaken.
+const TEST_NAME = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
+// The first line of the commit that approves a plan (scripts/agent-approve.mts and a local session write it).
+const APPROVAL = /^plan\([^)]+\): approved by @\S+$/;
+const TESTS_ACCEPTED = 'tests: accepted';
 const EDITED = ['modified', 'removed', 'renamed', 'changed'];
 const SECTIONS = [
   'dependencies',
@@ -204,21 +211,26 @@ const closes = ({ gh, view }: Ctx): string[] => {
   ];
 };
 
-const editedTests = ({ plans }: Ctx, files: Changed[]): string[] => {
+// An edited test needs a row in the plan as the tech lead approved it. The head copy of the plan
+// does not count: the build agent can write a row into it.
+const editedTests = ({ approved, view }: Ctx, files: Changed[]): string[] => {
   const edited = files.filter(
     ({ filename, previous_filename, status }) =>
       EDITED.includes(status) &&
-      [filename, previous_filename].some(path => TEST_FILE.test(path ?? ''))
+      [filename, previous_filename].some(path => TEST_NAME.test(path ?? ''))
   );
 
-  if (edited.length === 0) {
+  if (
+    edited.length === 0 ||
+    view.labels.some(({ name }) => name === TESTS_ACCEPTED)
+  ) {
     return [];
   }
 
   const listed = attempt(
     'Edited tests',
     'reading the plans',
-    () => new Set(plans().flatMap(tablePaths))
+    () => new Set(approved().flatMap(tablePaths))
   );
 
   if ('error' in listed) {
@@ -229,7 +241,7 @@ const editedTests = ({ plans }: Ctx, files: Changed[]): string[] => {
     .filter(file => !paths(file).some(path => listed.value.has(path)))
     .map(
       ({ filename }) =>
-        `Edited tests: \`${filename}\` is edited, but the plan's Files that change table does not list it.`
+        `Edited tests: \`${filename}\` is edited, but the approved plan's Files that change table does not list it. The tech lead can accept it with the \`${TESTS_ACCEPTED}\` label.`
     );
 };
 
@@ -415,6 +427,37 @@ const skip = ({
     : undefined;
 };
 
+type PrCommit = { commit: { message: string }; sha: string };
+
+// A plan at the last approval commit of the PR, one text for each name. A PR with no approval
+// commit, or a plan that the commit lacks (a 404), gives an empty text: it approves no row.
+const approvedPlans = (
+  gh: Gh,
+  repo: string,
+  pr: string,
+  names: string[]
+): string[] => {
+  const approval = ghList<PrCommit>(gh, `repos/${repo}/pulls/${pr}/commits`)
+    .filter(({ commit }) => APPROVAL.test(commit.message.split(/\r?\n/)[0]))
+    .at(-1);
+
+  return names.map(name => {
+    if (approval === undefined) {
+      return '';
+    }
+
+    try {
+      return raw(gh, repo, name, approval.sha);
+    } catch (error) {
+      if (notFound(error)) {
+        return '';
+      }
+
+      throw error;
+    }
+  });
+};
+
 const context = (pr: string, repo: string, gh: Gh): Ctx | string => {
   const loaded = attempt('PR checks', 'reading the PR', (): View =>
     JSON.parse(
@@ -435,21 +478,24 @@ const context = (pr: string, repo: string, gh: Gh): Ctx | string => {
   const view = loaded.value;
   let changed: Changed[] | undefined;
   let cached: string[] | undefined;
+  let approved: string[] | undefined;
   const files = (): Changed[] =>
     (changed ??= ghList<Changed>(gh, `repos/${repo}/pulls/${pr}/files`));
+  const planNames = (): string[] =>
+    files()
+      .filter(
+        ({ filename, status }) => PLAN.test(filename) && status !== 'removed'
+      )
+      .map(({ filename }) => filename);
 
   return {
+    approved: () => (approved ??= approvedPlans(gh, repo, pr, planNames())),
     files,
     gh,
-    plans: () => {
-      cached ??= files()
-        .filter(
-          ({ filename, status }) => PLAN.test(filename) && status !== 'removed'
-        )
-        .map(({ filename }) => raw(gh, repo, filename, view.headRefOid));
-
-      return cached;
-    },
+    plans: () =>
+      (cached ??= planNames().map(name =>
+        raw(gh, repo, name, view.headRefOid)
+      )),
     repo,
     view,
   };

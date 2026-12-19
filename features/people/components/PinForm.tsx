@@ -25,6 +25,7 @@ import { TextLink } from '@ks/app/components/actions/TextLink';
 import { Alert } from '@ks/app/components/feedback/Alert';
 import { LoadingField } from '@ks/app/components/feedback/LoadingField';
 import { NoticeCard } from '@ks/app/components/feedback/NoticeCard';
+import { CheckboxField } from '@ks/app/components/forms/CheckboxField';
 import { SelectField } from '@ks/app/components/forms/SelectField';
 import { TextAreaField } from '@ks/app/components/forms/TextAreaField';
 import { TextField } from '@ks/app/components/forms/TextField';
@@ -36,6 +37,7 @@ import { FuzzyDateField } from '@ks/features/people/components/FuzzyDateField';
 import { PersonField } from '@ks/features/people/components/PersonField';
 import {
   EVENT_OPTIONS,
+  inferredHint,
   pinMessages,
   PRECISION_OPTIONS,
 } from '@ks/features/people/components/pin-messages.ts';
@@ -139,16 +141,20 @@ type Target = {
   existing?: Pick<Place, 'id'>;
   /** The name that the text gives the Place, if it names one. */
   name?: string;
+  /** The control "Place not known" is on: the Pin has no Place (PIN-10). */
+  none?: boolean;
 };
 
-/** The `place` of the input: an existing Place, "stays", or a new point, each with the `name` if any. */
+/** The `place` of the input: none, an existing Place, "stays", or a new point, each with the `name` if any. */
 const placeOf = (
   values: ReturnType<typeof readFields>,
   ids: { place: string },
-  { edit, existing, name }: Target,
+  { edit, existing, name, none }: Target,
   point?: ReturnType<typeof parseCoordinates>
 ) => {
   const named = name === undefined ? {} : { name };
+
+  if (none) return { kind: 'none' };
 
   if (existing) return { id: existing.id, kind: 'existing', ...named };
 
@@ -171,10 +177,13 @@ const checkFields = (
   person?: PersonSummary
 ) => {
   const values = readFields(form);
-  const { edit, existing } = target;
-  // A disabled field sends no form value, so an existing Place reads no coordinates.
+  const { edit, existing, none } = target;
+  // A disabled field sends no form value, so an existing Place reads no coordinates. With "Place
+  // not known" on, the coordinates field is not there.
   const point =
-    existing || edit?.stays ? undefined : parseCoordinates(values.coordinates);
+    existing || edit?.stays || none
+      ? undefined
+      : parseCoordinates(values.coordinates);
   // A point that does not read still lets the check read the other fields.
   const raw = {
     address: values.address,
@@ -454,6 +463,49 @@ const useLookUp = (
   };
 };
 
+/**
+ * The control "Place not known" (PIN-10) and the address text. The control is a user choice over a
+ * start value: on for edit fields with no point, off otherwise, so it is on when the fields load
+ * late. A fixed Place has no control (GEO.8 D5). The address text sits here so it outlives the swap
+ * between the Place fields and the plain address field (D2).
+ */
+const useNotKnown = (
+  { place }: Pick<PinFormProps, 'place'>,
+  editState: ReturnType<typeof useEditState>
+) => {
+  const [choice, setChoice] = useState<boolean>();
+  const [typed, setTyped] = useState<string>();
+  const start = editState.fields !== undefined && !editState.pointed;
+  const available = place === undefined;
+
+  return {
+    address: {
+      onType: setTyped,
+      text: typed ?? editState.fields?.address ?? '',
+    },
+    available,
+    on: available && (choice ?? start),
+    setOn: setChoice,
+  };
+};
+
+/** What the check needs to know of the Place at Save. */
+const targetOf = (
+  edit: PinEdit | undefined,
+  editState: ReturnType<typeof useEditState>,
+  place: ReturnType<typeof usePlaceFields>,
+  none: boolean
+): Target => ({
+  edit: edit && {
+    id: edit.id,
+    stays: editState.stays || place.target.own,
+    version: editState.fields!.version,
+  },
+  existing: place.target.existing,
+  name: place.placeName.name,
+  none,
+});
+
 const usePinForm = (
   props: PinFormProps,
   form: RefObject<HTMLFormElement | null>
@@ -472,6 +524,7 @@ const usePinForm = (
   );
   const place = usePlaceFields(props, editState);
   const look = useLookUp(props, coordinates, place);
+  const notKnown = useNotKnown(props, editState);
 
   useEscClose(form, onCancel);
 
@@ -483,15 +536,7 @@ const usePinForm = (
     const { checked, next, raw } = checkFields(
       event.currentTarget,
       ids,
-      {
-        edit: edit && {
-          id: edit.id,
-          stays: editState.stays || place.target.own,
-          version: editState.fields!.version,
-        },
-        existing: place.target.existing,
-        name: place.placeName.name,
-      },
+      targetOf(edit, editState, place, notKnown.on),
       picked ? picked.person : defaultPerson
     );
 
@@ -512,6 +557,7 @@ const usePinForm = (
     loading,
     ...look,
     messages,
+    notKnown,
     people,
     placeName: place.placeName,
     save,
@@ -675,16 +721,46 @@ const PlaceName = ({
   );
 };
 
-const PlaceFields = ({
-  coordinates,
+/** The plain "Address as recorded" field, which an add form with no Look up shows too. */
+const AddressField = ({
+  address,
+  messages,
+}: { address: Form['notKnown']['address'] } & Pick<Form, 'messages'>) => (
+  <TextField
+    defaultValue={address.text}
+    error={messages.address}
+    label='Address as recorded'
+    name='address'
+    onChange={event => address.onType(event.target.value)}
+  />
+);
+
+/** The "Place not known" control (PIN-10). Its description names the Pin that gives the Place. */
+const NotKnown = ({
   editFields,
+  notKnown,
+}: Pick<Form, 'editFields' | 'notKnown'>) => (
+  <CheckboxField
+    checked={notKnown.on}
+    description={editFields?.inferred && inferredHint(editFields.inferred)}
+    label='Place not known'
+    onChange={event => notKnown.setOn(event.target.checked)}
+    size='m'
+  />
+);
+
+const PlaceFields = ({
+  address,
+  coordinates,
   lookUp,
   messages,
   setPrecision,
   view,
-}: Pick<
+}: {
+  address: Form['notKnown']['address'];
+} & Pick<
   Form,
-  'coordinates' | 'editFields' | 'lookUp' | 'messages' | 'setPrecision' | 'view'
+  'coordinates' | 'lookUp' | 'messages' | 'setPrecision' | 'view'
 >) => (
   <>
     <TextField
@@ -705,19 +781,15 @@ const PlaceFields = ({
     />
     {lookUp ? (
       <AddressLookup
-        defaultValue={editFields?.address}
+        defaultValue={address.text}
         disabled={lookUp.disabled}
         error={messages.address}
         onLookUp={lookUp.onLookUp}
         onPick={lookUp.onPick}
+        onType={address.onType}
       />
     ) : (
-      <TextField
-        defaultValue={editFields?.address}
-        error={messages.address}
-        label='Address as recorded'
-        name='address'
-      />
+      <AddressField address={address} messages={messages} />
     )}
     <div className={styles.stack}>
       <SelectField
@@ -776,21 +848,30 @@ const Fields = ({
       setPerson={f.setPerson}
     />
     <EventFields editFields={f.editFields} messages={f.messages} />
-    <PlaceName
-      error={f.messages.name}
-      map={map}
-      offeredName={f.offeredName}
-      place={place}
-      placeName={f.placeName}
-    />
-    <PlaceFields
-      coordinates={f.coordinates}
-      editFields={f.editFields}
-      lookUp={f.lookUp}
-      messages={f.messages}
-      setPrecision={f.setPrecision}
-      view={f.view}
-    />
+    {!f.notKnown.on && (
+      <PlaceName
+        error={f.messages.name}
+        map={map}
+        offeredName={f.offeredName}
+        place={place}
+        placeName={f.placeName}
+      />
+    )}
+    {f.notKnown.available && (
+      <NotKnown editFields={f.editFields} notKnown={f.notKnown} />
+    )}
+    {f.notKnown.on ? (
+      <AddressField address={f.notKnown.address} messages={f.messages} />
+    ) : (
+      <PlaceFields
+        address={f.notKnown.address}
+        coordinates={f.coordinates}
+        lookUp={f.lookUp}
+        messages={f.messages}
+        setPrecision={f.setPrecision}
+        view={f.view}
+      />
+    )}
     <NoteFields editFields={f.editFields} messages={f.messages} />
   </>
 );

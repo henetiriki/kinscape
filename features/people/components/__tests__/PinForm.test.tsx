@@ -984,6 +984,8 @@ it('reads edit fields with no point as an add form does, and never sends "stays"
   });
 
   await ready();
+  // The control starts on for a Pin with no Place (GEO.8). Turn it off for the Place fields.
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Place not known' }));
   expect(coordinates()).toBe('');
   expect((screen.getByLabelText('Precision') as HTMLSelectElement).value).toBe(
     'approximate'
@@ -2090,4 +2092,247 @@ it('picks with no map callback', async () => {
   await ready();
   await lookUpPick();
   expect(coordinatesField().value).toBe('-32.250000, 24.540000');
+});
+
+// PIN-10 (GEO.8). The "Place not known" control.
+const control = () =>
+  screen.getByRole('checkbox', { name: 'Place not known' }) as HTMLInputElement;
+const toggle = () => fireEvent.click(control());
+
+/** The fields of a Pin with no Place, as the edit route sends them. */
+const UNPLACED = {
+  ...FIELDS,
+  latitude: undefined,
+  longitude: undefined,
+  precision: undefined,
+};
+const INFERRED = {
+  date1: '1850',
+  eventType: 'birth',
+  placeName: 'Graaff-Reinet',
+  qualifier: 'ABT',
+};
+const setupUnplaced = (over: Record<string, unknown> = {}) =>
+  setupEdit({ data: { ...UNPLACED, ...over } as EditQuery['data'] });
+
+it('shows the control off in the add form, under the Place name', async () => {
+  setup();
+  await ready();
+
+  expect(control().checked).toBe(false);
+  expect(
+    placeField().compareDocumentPosition(control()) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+});
+
+it('hides Place name, Coordinates, Look up and Precision with the control on, and shows the address', async () => {
+  lookUpSetup();
+  await ready();
+  toggle();
+
+  expect(screen.queryByLabelText('Place name')).toBeNull();
+  expect(screen.queryByLabelText('Coordinates')).toBeNull();
+  expect(screen.queryByLabelText('Precision')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Look up' })).toBeNull();
+  expect(
+    (screen.getByLabelText('Address as recorded') as HTMLInputElement).name
+  ).toBe('address');
+});
+
+it('saves a Pin with no Place with the control on, and no coordinates', async () => {
+  const { onSave, onSaved } = setup();
+
+  await fillFixed();
+  fireEvent.change(screen.getByLabelText('Address as recorded'), {
+    target: { value: 'Farm Example' },
+  });
+  toggle();
+  save();
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+
+  expect(
+    (vi.mocked(onSave).mock.calls[0] as unknown as [Record<string, unknown>])[0]
+  ).toMatchObject({ address: 'Farm Example', place: { kind: 'none' } });
+});
+
+it('shows no control in a form with a fixed Place', async () => {
+  setup({ place: FIXED });
+  await ready();
+  expect(
+    screen.queryByRole('checkbox', { name: 'Place not known' })
+  ).toBeNull();
+});
+
+it('asks for the coordinates with the control off and no point', async () => {
+  const { onSave } = setup();
+
+  await fillFixed();
+  save();
+  expect(await screen.findByText('Enter the coordinates.')).toBeInstanceOf(
+    HTMLElement
+  );
+  expect(onSave).not.toHaveBeenCalled();
+});
+
+it('asks for a date with the control on and no date', async () => {
+  const { onSave } = setup();
+
+  await ready();
+  toggle();
+  save();
+  expect(await screen.findByText('Enter a date.')).toBeInstanceOf(HTMLElement);
+  expect(onSave).not.toHaveBeenCalled();
+});
+
+it('brings back the Place fields with their values when the control goes off', async () => {
+  lookUpSetup({}, [RIETFONTEIN]);
+  await typePlace('Riet');
+  fireEvent.change(coordinatesField(), { target: { value: '-30, 20' } });
+  fireEvent.change(precisionField(), { target: { value: 'farm' } });
+  fireEvent.change(addressField(), { target: { value: 'Farm Example' } });
+  toggle();
+  toggle();
+
+  expect(placeField().value).toBe('Riet');
+  expect(coordinatesField().value).toBe('-30, 20');
+  expect(precisionField().value).toBe('farm');
+  expect((addressField() as HTMLInputElement).value).toBe('Farm Example');
+});
+
+it('keeps a map click made while the control is on, and shows it when the control goes off', async () => {
+  const change = renderWithPoint();
+
+  await ready();
+  toggle();
+  change(POINT);
+  toggle();
+
+  expect(coordinates()).toBe('-28.740000, 25.310000');
+});
+
+it('keeps the address in the plain field when it has no Look up', async () => {
+  setup();
+  await ready();
+  fireEvent.change(screen.getByLabelText('Address as recorded'), {
+    target: { value: 'Farm Example' },
+  });
+  toggle();
+  expect(
+    (screen.getByLabelText('Address as recorded') as HTMLInputElement).value
+  ).toBe('Farm Example');
+  fireEvent.change(screen.getByLabelText('Address as recorded'), {
+    target: { value: 'Farm Other' },
+  });
+  toggle();
+  expect(
+    (screen.getByLabelText('Address as recorded') as HTMLInputElement).value
+  ).toBe('Farm Other');
+});
+
+it('opens the edit form of a Pin with no Place with the control on', async () => {
+  setupUnplaced();
+  await ready();
+
+  expect(control().checked).toBe(true);
+  expect(screen.queryByLabelText('Coordinates')).toBeNull();
+  expect(
+    (screen.getByLabelText('Address as recorded') as HTMLInputElement).value
+  ).toBe('1 Church Street');
+});
+
+it('opens the edit form of a Pin with a Place with the control off', async () => {
+  setupEdit();
+  await ready();
+  expect(control().checked).toBe(false);
+});
+
+it('gives a Pin its own Place when the control goes off, a point is typed and the form saves', async () => {
+  const { onSave, onSaved } = setupUnplaced();
+
+  await ready();
+  toggle();
+  fireEvent.change(coordinatesField(), { target: { value: '-33.93, 18.42' } });
+  save();
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+
+  expect(placeSaved(onSave)).toMatchObject({
+    kind: 'new',
+    latitude: -33.93,
+    longitude: 18.42,
+  });
+});
+
+it('takes the Place from a Pin when the control goes on, and saves "none"', async () => {
+  const { onSave, onSaved } = setupEdit();
+
+  await ready();
+  toggle();
+  save();
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+
+  expect(placeSaved(onSave)).toEqual({ kind: 'none' });
+});
+
+it('keeps the Place of a Pin whose control goes on and then off', async () => {
+  const { onSave, onSaved } = setupEdit();
+
+  await ready();
+  toggle();
+  toggle();
+  save();
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+
+  expect(placeSaved(onSave)).toEqual({ kind: 'stays' });
+});
+
+it('shows the hint of an inferred Place under the control, on and off', async () => {
+  setupUnplaced({ inferred: INFERRED });
+  await ready();
+
+  const hint = 'Shown at Graaff-Reinet from your Birth of about 1850';
+
+  expect(control().getAttribute('aria-describedby')).toBeTruthy();
+  expect(screen.getByText(hint)).toBeInstanceOf(HTMLElement);
+  toggle();
+  expect(screen.getByText(hint)).toBeInstanceOf(HTMLElement);
+});
+
+it('reads "the place of" in the hint when the Place has no name on the day', async () => {
+  setupUnplaced({ inferred: { ...INFERRED, placeName: undefined } });
+  await ready();
+  expect(
+    screen.getByText('Shown at the place of your Birth of about 1850')
+  ).toBeInstanceOf(HTMLElement);
+});
+
+it('shows no hint for an Unmapped pin or a Pin with its own Place', async () => {
+  setupUnplaced();
+  await ready();
+  expect(control().getAttribute('aria-describedby')).toBeNull();
+});
+
+it('turns the control on when the fields of a Pin with no Place load late', async () => {
+  answer([PERSON]);
+
+  const form = (data?: EditQuery['data']) => (
+    <QueryProvider>
+      <PinForm
+        edit={{
+          id: PIN_ID,
+          placeId: PLACE_ID,
+          query: query({ data, isPending: data === undefined }),
+        }}
+        map={MAP}
+        onCancel={vi.fn()}
+        onSave={vi.fn()}
+        onSaved={vi.fn()}
+      />
+    </QueryProvider>
+  );
+  const { rerender } = render(form());
+
+  rerender(form(UNPLACED as EditQuery['data']));
+  await ready();
+  expect(control().checked).toBe(true);
 });

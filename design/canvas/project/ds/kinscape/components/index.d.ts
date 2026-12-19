@@ -846,6 +846,8 @@ export type PinDetails = {
  */
 export type PinEditFields = {
     date: string;
+    /** The Pin that gives this Pin its Place (PIN-10), for the hint of the form. */
+    inferred?: PinInferred;
     personId: PinInput['personId'];
     version: number;
 } & Partial<Pick<Place, 'latitude' | 'longitude' | 'precision'>> & Pick<PinInput, 'address' | 'eventType' | 'notes' | 'sources'>;
@@ -880,6 +882,15 @@ export type PinFilters = {
     person: '' | PinInput['personId'];
     surnames: string[];
 };
+/**
+ * What the hint of the edit form needs of the Pin that gives a Pin its Place: its event type, the
+ * parts of its date and the name of the Place on the first order day of the edited Pin. It holds no
+ * Pin id or Place id (NFR-10). `placeName` is absent if the Place has no name on that day.
+ */
+export type PinInferred = {
+    eventType: PinEventType;
+    placeName?: string;
+} & Pick<FuzzyDate, 'date1' | 'date2' | 'qualifier'>;
 /** What a client saves for a Pin. */
 export type PinInput = z.output<typeof pinInputSchema>;
 /**

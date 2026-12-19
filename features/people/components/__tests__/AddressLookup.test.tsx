@@ -62,6 +62,10 @@ const start = () => fireEvent.click(lookUp());
 const press = async () => {
   start();
   await waitFor(() => expect(lookUp().textContent).toBe('Look up'));
+  // `useDismiss` adds its pointerdown listener in an effect, which can run after the label changes,
+  // and a press before it is lost. The empty `act` runs the effect first.
+  // eslint-disable-next-line testing-library/no-unnecessary-act -- the act only flushes that effect
+  await act(async () => {});
 };
 const list = () => screen.queryByRole('listbox', { name: 'Address matches' });
 
@@ -148,10 +152,6 @@ it('closes the list with Esc or a press outside, with no pick', async () => {
   expect(list()).toBeNull();
 
   await press();
-  // `useDismiss` adds its pointerdown listener in an effect, which can run after the label changes,
-  // and a press before it is lost. The empty `act` runs the effect first.
-  // eslint-disable-next-line testing-library/no-unnecessary-act -- the act only flushes that effect
-  await act(async () => {});
   fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }));
   expect(list()).toBeNull();
   expect(onPick).not.toHaveBeenCalled();
@@ -455,6 +455,15 @@ it('starts with the text of `defaultValue`, and Look up is enabled', () => {
   );
   expect(field()).toHaveValue('Farm Example, district Example');
   expect((lookUp() as HTMLButtonElement).disabled).toBe(false);
+});
+
+// PIN-10 (GEO.8)
+it('gives each edit of the text to `onType`', () => {
+  const onType = vi.fn();
+
+  render(<AddressLookup onLookUp={vi.fn()} onPick={vi.fn()} onType={onType} />);
+  type('Example Farm');
+  expect(onType).toHaveBeenCalledWith('Example Farm');
 });
 
 it('shows the error under the field and keeps the text as a form field', () => {

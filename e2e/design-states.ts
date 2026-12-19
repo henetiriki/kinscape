@@ -64,7 +64,7 @@ const fillPinForm = async (page: Page) => {
   await panelField(page, 'Notes').blur();
 };
 
-/** What the boards `pin-form-no-place` and `pin-form-no-place-off` hold: the `NO_PLACE` of `Map-add-pin.dc.html`. */
+/** What the board `pin-form-no-place` holds in the fields: the `NO_PLACE` of `Map-add-pin.dc.html`. */
 const fillNoPlace = async (page: Page) => {
   await page.getByRole('combobox', { name: 'Person' }).fill('Maria Magdalena');
   await page
@@ -435,6 +435,8 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
       .click();
     await page.getByRole('button', { name: 'Use this name' }).waitFor();
     await page.getByLabel('Address as recorded').blur();
+    // The pick scrolls the panel body, and the board shows its top.
+    await showTop(page);
   },
   // The board shows the first 3 rows of the fake answer, and the panel body scrolled to its end. The list stays open while the field has focus.
   'pin-form-lookup-results': async page => {
@@ -463,11 +465,8 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole('checkbox', { name: 'Place not known' }).check();
     await page.getByRole('checkbox', { name: 'Place not known' }).blur();
   },
-  // The board shows the same fields before the control is ticked.
-  'pin-form-no-place-off': async page => {
-    await openPinForm(page);
-    await fillNoPlace(page);
-  },
+  // The board shows the empty form, with the control off.
+  'pin-form-no-place-off': openPinForm,
   // The board is the empty form with the "Place name" field above Coordinates.
   'pin-form-place-empty': async page => {
     await placesRoute(page, RIET_PLACES, false);

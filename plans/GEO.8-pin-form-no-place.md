@@ -145,3 +145,6 @@ The Spec estimates about 1,460 changed lines. The cap in `scripts/pr-checks.mts`
 - An edit flow with no Place id for an Unmapped pin: GEO.11 opens it.
 
 ## Deviations
+
+- The `pin-form-no-place-off` state opens the empty form, because its board holds no values.
+- The `pin-form-lookup-picked` state scrolls the panel to its top: the taller form scrolls on the pick.

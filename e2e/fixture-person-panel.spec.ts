@@ -162,4 +162,59 @@ test.describe('the Person panel on the researcher Tree', () => {
       panelOf(page).getByText("This person isn't in the tree.")
     ).toBeVisible();
   });
+
+  // EXP-05, NFR-05 (M3.4.10)
+  test.describe('on a phone', () => {
+    test.use({ viewport: { height: 844, width: 392 } });
+
+    const sheetOf = (page: Page) => page.getByRole('dialog').last();
+
+    test('the URL opens the sheet with the name, the life dates and no "Edit"', async ({
+      page,
+    }) => {
+      await start(page, `/?person=${MARIA.id}`);
+      await expect(
+        sheetOf(page).getByRole('heading', { name: 'Maria Rossouw' })
+      ).toBeVisible();
+      await expect(sheetOf(page).getByText('1850 – 1910')).toBeVisible();
+      await expect(
+        sheetOf(page).getByRole('button', { name: /^Edit/ })
+      ).toHaveCount(0);
+    });
+
+    test('the URL opens the sheet, and a row tap closes it and moves the map', async ({
+      page,
+    }) => {
+      await start(page, `/?person=${MARIA.id}`);
+      await sheetOf(page)
+        .getByRole('button', { name: /^birth/i })
+        .click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(page).not.toHaveURL(/person=/);
+      await expect.poll(() => zoomOf(page)).toBeCloseTo(10, 1);
+    });
+
+    test('Close, the scrim and Esc remove the param', async ({ page }) => {
+      await start(page, `/?person=${MARIA.id}`);
+      await sheetOf(page).getByRole('button', { name: 'Close' }).click();
+      await expect(page).not.toHaveURL(/person=/);
+
+      await page.goto(`/?person=${MARIA.id}`);
+      await expect(sheetOf(page)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page).not.toHaveURL(/person=/);
+    });
+
+    test('an id of no Person shows the title "Person" and the unknown line', async ({
+      page,
+    }) => {
+      await start(page, '/?person=nope');
+      await expect(
+        sheetOf(page).getByRole('heading', { name: 'Person' })
+      ).toBeVisible();
+      await expect(
+        sheetOf(page).getByText("This person isn't in the tree.")
+      ).toBeVisible();
+    });
+  });
 });

@@ -33,6 +33,9 @@ const PIN = {
   span: { validFrom: 1, validTo: 2 },
 };
 
+/** The answer of `/data/pins` for these Pins, with no Unmapped pin. */
+const treeOf = (...pins: unknown[]) => Response.json({ pins, unmapped: [] });
+
 const DETAILS = {
   address: '1 Church Street',
   chain: [],
@@ -79,7 +82,7 @@ afterEach(() => {
 });
 
 it('sends one request when two parts of the page ask for the Pins', async () => {
-  fetchStub.mockResolvedValue(Response.json([PIN]));
+  fetchStub.mockResolvedValue(treeOf(PIN));
 
   render(
     <QueryProvider>
@@ -97,7 +100,7 @@ it('sends one request when two parts of the page ask for the Pins', async () => 
 });
 
 it('loads the Pins once for the life of the page', async () => {
-  fetchStub.mockResolvedValue(Response.json([PIN]));
+  fetchStub.mockResolvedValue(treeOf(PIN));
 
   const { rerender } = render(
     <QueryProvider>
@@ -121,7 +124,7 @@ it('loads the Pins once for the life of the page', async () => {
 });
 
 it('leaves no Pin in local storage or session storage', async () => {
-  fetchStub.mockResolvedValue(Response.json([PIN]));
+  fetchStub.mockResolvedValue(treeOf(PIN));
 
   render(
     <QueryProvider>
@@ -139,7 +142,7 @@ it('leaves no Pin in local storage or session storage', async () => {
 it('retries a 503 and shows the Pins when the next response is OK', async () => {
   fetchStub
     .mockResolvedValueOnce(new Response(null, { status: 503 }))
-    .mockResolvedValueOnce(Response.json([PIN]));
+    .mockResolvedValueOnce(treeOf(PIN));
 
   render(
     <QueryProvider>
@@ -184,9 +187,9 @@ it('names the Pins request in the error of fetchPins', async () => {
 });
 
 it('gives the Pins that fetchPins reads', async () => {
-  fetchStub.mockResolvedValue(Response.json([PIN]));
+  fetchStub.mockResolvedValue(treeOf(PIN));
 
-  await expect(fetchPins()).resolves.toEqual([PIN]);
+  await expect(fetchPins()).resolves.toEqual({ pins: [PIN], unmapped: [] });
 });
 
 it('sends one request for the details when two parts ask, and none for a late third', async () => {
@@ -357,7 +360,7 @@ const Listed = () => {
 const write = () => fireEvent.click(screen.getByText('write'));
 
 it('puts a new Pin at the end of the cached Pins and loads the Pins again', async () => {
-  fetchStub.mockResolvedValue(Response.json([PIN]));
+  fetchStub.mockResolvedValue(treeOf(PIN));
 
   render(
     <QueryProvider>
@@ -379,9 +382,75 @@ it('puts a new Pin at the end of the cached Pins and loads the Pins again', asyn
   expect(callsTo('/data/pins')).toBe(2);
 });
 
+const UNMAPPED = {
+  date1: '1851',
+  eventType: 'residence',
+  id: '01900000-0000-7000-b000-0000000000d3' as MapPin['id'],
+  qualifier: 'EXACT',
+  span: { validFrom: 1, validTo: 2 },
+};
+
+/** The whole cached answer of `/data/pins`, with no `select`. */
+const Whole = () => {
+  const { data } = ReactQuery.useQuery({
+    queryFn: fetchPins,
+    queryKey: ['pins'],
+    staleTime: Infinity,
+  });
+  const ids = data?.unmapped.map(({ id }) => id.slice(-2)).join(',');
+
+  return <p>{`unmapped: ${ids || 'none'}`}</p>;
+};
+
+// PIN-10, #1548 plan D10
+it('keeps the Unmapped pins in the cache, and gives usePins the Pins only', async () => {
+  fetchStub.mockResolvedValue(
+    Response.json({ pins: [PIN], unmapped: [UNMAPPED] })
+  );
+
+  render(
+    <QueryProvider>
+      <Listed />
+      <Whole />
+    </QueryProvider>
+  );
+
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('listed: baptism@d1');
+  });
+  expect(document.body.textContent).toContain('unmapped: d3');
+  expect(document.body.textContent).not.toContain('residence');
+  expect(fetchStub).toHaveBeenCalledTimes(1);
+});
+
+// PIN-10
+it('takes a saved Pin out of the Unmapped pins at once', async () => {
+  fetchStub.mockResolvedValue(
+    Response.json({ pins: [PIN], unmapped: [UNMAPPED] })
+  );
+
+  render(
+    <QueryProvider>
+      <Listed />
+      <Whole />
+      <Writer pin={{ ...PIN, id: UNMAPPED.id }} />
+    </QueryProvider>
+  );
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('unmapped: d3');
+  });
+  fetchStub.mockImplementation(() => new Promise(() => {}));
+  write();
+
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('unmapped: none');
+  });
+  expect(document.body.textContent).toContain('listed: baptism@d1,baptism@d3');
+});
+
 // PIN-10 (GEO.6 D7)
 it('writes nothing for no Pin, and loads the Pins again so a removed Place leaves the map', async () => {
-  fetchStub.mockResolvedValue(Response.json([PIN, SECOND]));
+  fetchStub.mockResolvedValue(treeOf(PIN, SECOND));
 
   render(
     <QueryProvider>
@@ -392,7 +461,7 @@ it('writes nothing for no Pin, and loads the Pins again so a removed Place leave
   await waitFor(() => {
     expect(document.body.textContent).toContain('baptism@d1,baptism@d2');
   });
-  fetchStub.mockResolvedValue(Response.json([PIN]));
+  fetchStub.mockResolvedValue(treeOf(PIN));
   fireEvent.click(screen.getByText('spy'));
   write();
 
@@ -405,7 +474,7 @@ it('writes nothing for no Pin, and loads the Pins again so a removed Place leave
 });
 
 it('replaces the Pin with the same id and keeps one', async () => {
-  fetchStub.mockResolvedValue(Response.json([PIN, SECOND]));
+  fetchStub.mockResolvedValue(treeOf(PIN, SECOND));
 
   render(
     <QueryProvider>
@@ -436,7 +505,7 @@ it('writes no partial list when the Pins have not loaded, and loads them once', 
   await waitFor(() => {
     expect(document.body.textContent).toContain('listed: none error');
   });
-  fetchStub.mockResolvedValue(Response.json([PIN]));
+  fetchStub.mockResolvedValue(treeOf(PIN));
   write();
 
   await waitFor(() => {
@@ -464,8 +533,8 @@ it('shows a Pin that is saved while the first load is in flight, after the load 
   );
   write();
   // The second load starts after the save, so the server answer holds the new Pin.
-  fetchStub.mockResolvedValue(Response.json([PIN, SECOND]));
-  release(Response.json([PIN]));
+  fetchStub.mockResolvedValue(treeOf(PIN, SECOND));
+  release(treeOf(PIN));
 
   await waitFor(() => {
     expect(document.body.textContent).toContain(
@@ -476,7 +545,7 @@ it('shows a Pin that is saved while the first load is in flight, after the load 
 });
 
 it('sets the data, then invalidates once with the key of the Pins', async () => {
-  fetchStub.mockResolvedValue(Response.json([PIN]));
+  fetchStub.mockResolvedValue(treeOf(PIN));
 
   render(
     <QueryProvider>
@@ -504,7 +573,7 @@ it('loads the details of each Pin again on request, and not the edit fields or t
   const OTHER = '01900000-0000-7000-b000-0000000000d2' as MapPin['id'];
 
   fetchStub.mockImplementation(async (path: string) => {
-    if (path === '/data/pins') return Response.json([PIN]);
+    if (path === '/data/pins') return treeOf(PIN);
 
     return Response.json(path.endsWith('/edit') ? EDIT : DETAILS);
   });
@@ -540,7 +609,7 @@ it('loads the details of each Pin again on request, and not the edit fields or t
 
 it('loads the details again, and does not ask again for the fields of the open edit panel', async () => {
   fetchStub.mockImplementation(async (path: string) => {
-    if (path === '/data/pins') return Response.json([PIN]);
+    if (path === '/data/pins') return treeOf(PIN);
 
     return Response.json(path.endsWith('/edit') ? EDIT : DETAILS);
   });
@@ -566,7 +635,7 @@ it('loads the details again, and does not ask again for the fields of the open e
 });
 
 it('keeps the written Pin when the reload fails', async () => {
-  fetchStub.mockResolvedValue(Response.json([PIN]));
+  fetchStub.mockResolvedValue(treeOf(PIN));
 
   render(
     <QueryProvider>
@@ -619,7 +688,7 @@ it('cancels no load when the first load failed and a save comes', async () => {
   await waitFor(() => {
     expect(document.body.textContent).toContain('listed: none error');
   });
-  fetchStub.mockResolvedValue(Response.json([PIN]));
+  fetchStub.mockResolvedValue(treeOf(PIN));
   fireEvent.click(screen.getByText('spy'));
   write();
 
@@ -630,7 +699,7 @@ it('cancels no load when the first load failed and a save comes', async () => {
 });
 
 it('cancels no load when the Pins are there and a reload is in flight', async () => {
-  fetchStub.mockResolvedValue(Response.json([PIN]));
+  fetchStub.mockResolvedValue(treeOf(PIN));
 
   render(
     <QueryProvider>
@@ -785,7 +854,7 @@ it('gives the error with status 404 for an unknown Person, after one request', a
 
 it('loads the list of a Person again after a Pin save and after a reload of the details', async () => {
   fetchStub.mockImplementation(async (path: string) => {
-    if (path === '/data/pins') return Response.json([PIN]);
+    if (path === '/data/pins') return treeOf(PIN);
 
     return Response.json(path.includes('/people/') ? PERSON_PINS : DETAILS);
   });
@@ -822,7 +891,7 @@ it('says that a query of the Pins loads, from the first load of the Pins to its 
   fetchStub.mockImplementation(
     () =>
       new Promise(resolve => {
-        release = () => resolve(Response.json([PIN]));
+        release = () => resolve(treeOf(PIN));
       })
   );
   render(

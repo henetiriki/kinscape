@@ -1,0 +1,59 @@
+<!-- @dsCard group="Map" height=760 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+body { margin: 0; padding: 16px; font-family: var(--font-body); }
+#root { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-gap-m) var(--space-gap-l); }
+.ks-case { margin: 0; display: flex; flex-direction: column; gap: var(--space-gap-xs); padding: 0 0; }
+.ks-label { color: var(--ink-3); }
+.ks-case[data-form='running'] { display: block; }
+.ks-case[data-form='running'] > .ks-label { display: block; margin-bottom: var(--space-stack-xs); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function () {
+  var h = React.createElement;
+  var noop = function () {};
+  var Control = window.KinScape["PersonSheet"];
+  var handlers = ["onClose","onSelect","view.onRetry"];
+  var states = [{"label":"PersonSheet · Maria, five pins","props":{"open":true,"view":{"pins":{"person":{"born":"1850","bornReading":"In 1850","deceased":true,"died":"1921","diedReading":"In 1921","givenNames":"Maria","id":"maria","maidenName":"","surname":"Rossouw","variants":[]},"pins":[{"chain":[{"rows":[{"name":"Cape Colony","polity":"Cape Colony"}],"validFrom":96,"validTo":null}],"id":"birth-1850","latitude":-33.9,"longitude":18.4,"personId":"sample","placeId":"place-1850","span":{"validFrom":72318,"validTo":72683},"date1":"1850","eventType":"birth","placeName":"Wynberg","qualifier":"ABT"},{"chain":[{"rows":[{"name":"Griqualand West","polity":"Griqualand West"}],"validFrom":79623,"validTo":83566},{"rows":[{"name":"Cape Colony","polity":"Cape Colony"}],"validFrom":83566,"validTo":85467}],"id":"residence-1870","latitude":-33.9,"longitude":18.4,"personId":"sample","placeId":"place-1870","span":{"validFrom":79623,"validTo":79988},"date1":"1870","date2":"1885","eventType":"residence","placeName":"Kimberley","qualifier":"FROM"},{"chain":[],"id":"residence-1890","latitude":-33.9,"longitude":18.4,"personId":"sample","placeId":"place-1890","span":{"validFrom":86928,"validTo":87293},"date1":"1890","eventType":"residence","placeName":"Rietfontein","qualifier":"EXACT"},{"chain":[],"id":"residence-1895","latitude":-8.8,"longitude":13.2,"personId":"sample","placeId":"place-1895","span":{"validFrom":88754,"validTo":89119},"date1":"1895","eventType":"residence","placeName":"Luanda","qualifier":"EXACT"},{"chain":[{"rows":[{"name":"Cape of Good Hope","polity":"Cape of Good Hope"}],"validFrom":94382,"validTo":null}],"id":"residence-1930","latitude":-33.9,"longitude":18.4,"personId":"sample","placeId":"place-1930","span":{"validFrom":101537,"validTo":101537},"date1":"1930","eventType":"residence","placeName":"Cape Town","qualifier":"EXACT"}]},"state":"loaded"},"years":5}},{"label":"PersonSheet · loading","props":{"open":true,"view":{"state":"loading"},"years":5}},{"label":"PersonSheet · unknown person","props":{"open":true,"view":{"state":"unknown"},"years":5}}];
+  var give = function (props, names) {
+    names.forEach(function (name) {
+      var at = name.indexOf('.');
+      if (at < 0) { props[name] = noop; return; }
+      var prop = name.slice(0, at);
+      var key = name.slice(at + 1);
+      var withKey = function (item) {
+        var copy = Object.assign({}, item);
+        copy[key] = noop;
+        return copy;
+      };
+      if (props[prop] === undefined) return;
+      props[prop] = Array.isArray(props[prop]) ? props[prop].map(withKey) : withKey(props[prop]);
+    });
+  };
+  var make = function (slot, key) {
+    var props = Object.assign({ key: key }, slot.props);
+    give(props, slot.handlers || []);
+    var part = window.KinScape[slot.control];
+    return slot.children === undefined ? h(part, props) : h(part, props, slot.children);
+  };
+  var items = states.map(function (state, index) {
+    var props = Object.assign({ key: index }, state.props);
+    give(props, handlers);
+    Object.keys(state.slots || {}).forEach(function (name) { props[name] = make(state.slots[name], name); });
+    var children = Array.isArray(state.children) ? state.children.map(make) : state.children;
+    var control = children === undefined ? h(Control, props) : h(Control, props, children);
+    return h('figure', Object.assign({ className: 'ks-case', key: index }, state.form ? { 'data-form': state.form.name, style: { width: state.form.box } } : {}), h('figcaption', { className: 'small ks-label', id: 'ks-case-' + index }, state.label), control);
+  });
+  ReactDOM.flushSync(function () {
+    ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, items));
+  });
+})();
+</script>
+</body>
+</html>

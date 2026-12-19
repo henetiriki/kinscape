@@ -1669,7 +1669,7 @@ declare const PinList: ({ onEdit, onSelect, pins, years, }: {
  * "Edit". The title is the name, or "Person" while there is none. The subtitle is the life dates.
  * The caller keeps the sheet mounted, so `Modal` returns the focus when `open` turns false.
  */
-declare const PersonSheet: ({ onClose, onSelect, open, view, years, }: {
+export declare const PersonSheet: ({ onClose, onSelect, open, view, years, }: {
     onClose: () => void;
     onSelect: (pin: ListedPin) => void;
     open: boolean;
@@ -1690,6 +1690,7 @@ export declare const PersonPanel: ({ onClose, onEdit, onSelect, view, years, }: 
     years: number;
 }) => import("react").JSX.Element;
 export type PersonPanelProps = Parameters<typeof PersonPanel>[0];
+export type PersonSheetProps = Parameters<typeof PersonSheet>[0];
 
 /** Each Event type's path, copied from design/source/kse-*.svg (design/topics/map.md › Event glyphs). A test keeps them in step. */
 declare const EVENT_PATHS: {

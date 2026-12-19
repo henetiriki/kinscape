@@ -169,6 +169,14 @@ describe('tablePaths', () => {
     ).toEqual(['y.md']);
   });
 
+  it('skips a struck row, with or without a space after the bar', () => {
+    expect(
+      tablePaths(
+        PLAN_WITH('| ~~`a.md`~~ | x |\n|~~`b.md`~~| x |\n| `c.md` | x |')
+      )
+    ).toEqual(['c.md']);
+  });
+
   it('stops at the next heading', () => {
     expect(
       tablePaths(`${PLAN_WITH('| `a.md` | x |')}\n| \`later.md\` | x |\n`)
@@ -371,6 +379,20 @@ describe('run', () => {
         `repos/owner/repo/contents/plans/M1.4-a%20b.md?ref=${SHA}`,
       ],
     ]);
+  });
+
+  it('does not label for a hand-back path in a struck row', () => {
+    expect(
+      go({
+        files: [{ filename: 'plans/chores/C406-x.md', status: 'added' }],
+        plans: {
+          'plans/chores/C406-x.md': PLAN_WITH(
+            '| ~~`.github/actions/x/action.yml`~~ | x |'
+          ),
+        },
+      })
+    ).toBe(0);
+    expect(labelled()).toHaveLength(0);
   });
 
   it('does nothing when nothing matches', () => {

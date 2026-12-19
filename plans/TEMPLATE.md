@@ -29,11 +29,11 @@ Omit any section that would only say "none".
 
 ## Files that change
 
-<!-- List each test that the failing-tests rule (.claude/rules/topics/tests.md) names. -->
+<!-- List each test that the failing-tests rule (.claude/rules/topics/tests.md) names. Origin: `planned` or `additional` (.claude/rules/topics/plans.md#files-table). -->
 
-| File | New / changed | What |
-| ---- | ------------- | ---- |
-|      |               |      |
+| File | Origin  | New / changed | What |
+| ---- | ------- | ------------- | ---- |
+|      | planned |               |      |
 
 ## Order of work
 

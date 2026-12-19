@@ -161,11 +161,14 @@ const skipReason = (view: View): string | undefined => {
     : undefined;
 };
 
-// The backticked paths in the first column of a plan's Files that change table.
+// The backticked paths in the first column of a plan's Files that change table. A build marks a
+// row whose file it did not change with `~~`, and that row names no path.
 export const tablePaths = (plan: string): string[] =>
-  tableRows(plan).flatMap(([first]) =>
-    Array.from(first.matchAll(/`([^`]+)`/g), ([, path]) => path)
-  );
+  tableRows(plan)
+    .filter(([first]) => !first.trim().startsWith('~~'))
+    .flatMap(([first]) =>
+      Array.from(first.matchAll(/`([^`]+)`/g), ([, path]) => path)
+    );
 
 // The first path in the plan's table that needs a local session.
 const handBackPath = (plan: string, fonts: string[]): string | undefined =>

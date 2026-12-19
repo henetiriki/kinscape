@@ -1658,12 +1658,24 @@ test.describe('at 1440px', () => {
 
     expect((await round(pill('OceanGroup · default'))).height).toBe(32);
     expect((await round(pill('OceanGroup · hover'))).height).toBe(36);
-    expect((await round(pill('OceanGroup · pressed'))).height).toBe(28);
+    expect((await round(pill('OceanGroup · active'))).height).toBe(28);
     await expect(
       state(page, 'OceanGroup · 1 Pin').getByRole('button', {
         name: 'No known place · 1 Pin',
       })
     ).toBeVisible();
+    // The halo of the selected ring ends 4px past the ring, so a gap shows between the two, as the
+    // Pin ring has. A browser can snap the 2.5px ring border to 2px, which adds 0.5px.
+    const halo = await state(page, 'OceanGroup · selected')
+      .getByTestId('ring')
+      .evaluate(
+        element =>
+          -Number.parseFloat(getComputedStyle(element, '::after').top) -
+          Number.parseFloat(getComputedStyle(element).borderTopWidth)
+      );
+
+    expect(halo).toBeGreaterThanOrEqual(4);
+    expect(halo).toBeLessThanOrEqual(4.5);
     await open(page, 'Legend');
     expect(
       await round(

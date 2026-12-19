@@ -207,13 +207,14 @@
   position: absolute;
 }
 
+/* The inset starts inside the ring's border, so it adds that width to the 4px past the ring. */
 .groupRing::after {
   border: calc(var(--map-selected-halo-width) * 1px) solid
     var(--map-selected-halo-colour);
   border-radius: var(--radius-full);
   box-sizing: border-box;
   content: '';
-  inset: calc(-1 * var(--space-inset-2xs));
+  inset: calc(-1 * (var(--space-inset-2xs) + var(--map-selected-width) * 1px));
   opacity: var(--map-selected-halo-opacity);
   position: absolute;
 }

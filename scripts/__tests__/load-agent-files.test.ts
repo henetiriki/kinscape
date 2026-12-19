@@ -1933,7 +1933,7 @@ describe('the respond run of claude-run.yml', () => {
         'If you cannot run a failed e2e test, you can still change a named test.'
       );
       expect(text).toMatch(
-        /^\| CI build, `build-local` +\|.*`npm run e2e:seeded`.*`npm run design:check`/m
+        /^\| CI build +\|.*`npm run e2e:seeded`.*`npm run design:check`/m
       );
       expect(text).toMatch(
         /^\| Fix review, `fix-review-local` +\|.*`npm run e2e:seeded`.*before and after the fix/m

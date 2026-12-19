@@ -25,6 +25,11 @@ const SCREEN_ONLY: { blocker: string; folder: string }[] = [
   },
   {
     blocker:
+      'The boards draw the map over the sea colour with a Pin that has an inferred Place, and the legend with no Boundaries group, which `/` does not.',
+    folder: 'map-no-place',
+  },
+  {
+    blocker:
       'The boards draw the map on 1950-01-01 with the search bar, the tabbed panel and Play, which `/` does not.',
     folder: 'pin-click-chain',
   },
@@ -116,7 +121,6 @@ const NO_ENTRY = [
   'map-offline-phone',
   'map-phone',
   'map-phone-collapsed',
-  'map-pin-inferred',
   'map-search',
   'map-search-filters-hide',
   'map-search-no-match',
@@ -142,8 +146,6 @@ const NO_ENTRY = [
   'pin-edit-no-place-off',
   'pin-form-no-place',
   'pin-form-no-place-off',
-  'pin-popup-inferred',
-  'pin-popup-inferred-phone',
   'relationship-messages',
   'sign-in-desktop-proposed',
   'sign-in-phone-error-proposed',

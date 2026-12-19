@@ -31,6 +31,20 @@ const LOOKS = {
     state: 'loaded',
   },
   failed: { day: MAP_DATE, pin: PIN_POPUP, rows: undefined, state: 'failed' },
+  // A Residence of 1901 whose Place comes from a Birth of about 1850: no chain, no Place line (PIN-10).
+  inferred: {
+    day: MAP_DATE,
+    inferred: { from: 'Birth, about 1850' },
+    pin: {
+      address: 'Farm Example, district Example',
+      event: 'residence' as const,
+      name: 'Maria Rossouw',
+      reading: 'In 1901',
+      recorded: '1901',
+    },
+    rows: undefined,
+    state: 'loaded',
+  },
   loading: {
     day: CHAIN_DATE,
     pin: PIN_BLOEMFONTEIN,
@@ -91,6 +105,7 @@ export const popupOf = (
   return {
     ...pin,
     chain: rows && <ChainRows rows={rows} />,
+    inferred: 'inferred' in sample ? sample.inferred : undefined,
     place: 'place' in sample ? sample.place : undefined,
     state,
   };
@@ -113,6 +128,7 @@ export const MapPinPopupScreen = ({ look }: { look: Look }) => {
           <PlacedPinPopup
             {...popup}
             {...FARM.desktop}
+            inferred={popup.inferred && { ...popup.inferred, onGive: noop }}
             onName={noop}
             place={popup.place && { ...popup.place, onOpen: noop }}
           />

@@ -742,7 +742,7 @@ const tabsOf = (
   />
 );
 
-/** What the shell gives the `panel` prop of a desktop. */
+/** What the shell gives the `panel` prop of a desktop and the `sheet` prop of a phone. */
 const shellMapOf = (state: ShellState): ShellMap => ({
   afterClose: close => () => {
     close();

@@ -212,7 +212,7 @@ type Options = {
   onClose: () => void;
   /** Opens the popup of a Pin. */
   onOpen: (id: string) => void;
-  /** Opens the Person panel with the name of the pick, on a desktop (EXP-05). */
+  /** Opens the Person panel on a desktop, or the Person sheet on a phone, with the name of the pick (EXP-05). */
   onPerson: (id: string, name: string) => void;
   people: PersonSummary[];
   phone: boolean;
@@ -251,8 +251,9 @@ const clearOf =
 
 /**
  * The search of Persons and Places on the map (EXP-04). The text lives here. A pick of a Person
- * finds the first Pin of the Person and sets the field to the name. It then gives the move that the
- * shell makes, or sets a message. A pick of a Place centres the map and keeps the Map date (D4), with a
+ * sets the field to the name. On a desktop, it finds the first Pin of the Person. It then gives the
+ * move that the shell makes, or sets a message. On a phone, it opens the Person sheet and gives no
+ * move and no message (M3.4.10 D3). A pick of a Place centres the map and keeps the Map date (D4), with a
  * message if no kept Pin shows on it. An empty field closes the message (D12, D19), and a typed
  * letter keeps it (D11).
  */

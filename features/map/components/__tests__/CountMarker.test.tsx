@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { CountMarker } from '@ks/features/map/components/CountMarker';
+import {
+  CountMarker,
+  OceanGroup,
+} from '@ks/features/map/components/CountMarker';
 
 // PIN-06
 it('shows the number of Pins and has the name "{count} Pins" (#863 D5)', () => {
@@ -34,6 +37,71 @@ it('draws the selection ring only while selected (#862 D3)', () => {
   rerender(<CountMarker count={3} />);
 
   expect(screen.queryByTestId('ring')).toBeNull();
+});
+
+// PIN-10
+describe('OceanGroup', () => {
+  it('has the name "No known place · {n} Pins" and shows the label', () => {
+    render(<OceanGroup count={3} />);
+
+    const group = screen.getByRole('img', { name: 'No known place · 3 Pins' });
+
+    expect(group.textContent).toBe('No known place · 3');
+  });
+
+  it('has the name "No known place · 1 Pin" for one Pin', () => {
+    render(<OceanGroup count={1} />);
+
+    expect(
+      screen.getByRole('img', { name: 'No known place · 1 Pin' })
+    ).toBeDefined();
+  });
+
+  it('is no button, and takes no focus, with no handler', () => {
+    render(<OceanGroup count={3} />);
+
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(
+      screen
+        .queryByRole('img', { name: 'No known place · 3 Pins' })
+        .getAttribute('tabindex')
+    ).toBeNull();
+  });
+
+  it('is a button that calls its handler with a handler', () => {
+    const onClick = vi.fn();
+
+    render(<OceanGroup count={3} onClick={onClick} />);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'No known place · 3 Pins' })
+    );
+
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('img')).toBeNull();
+  });
+
+  it('shows a card look from its state, on the button only', () => {
+    const { rerender } = render(
+      <OceanGroup count={3} onClick={() => {}} state='hover' />
+    );
+
+    expect(screen.getByRole('button').dataset.state).toBe('hover');
+
+    rerender(<OceanGroup count={3} state='hover' />);
+
+    expect(screen.getByRole('img').dataset.state).toBeUndefined();
+  });
+
+  it('draws the selection ring only while selected', () => {
+    const { rerender } = render(<OceanGroup count={3} selected />);
+
+    expect(screen.getAllByTestId('ring')).toHaveLength(1);
+    expect(screen.getByTestId('ring').getAttribute('aria-hidden')).toBe('true');
+
+    rerender(<OceanGroup count={3} />);
+
+    expect(screen.queryByTestId('ring')).toBeNull();
+  });
 });
 
 it('shows a card look from its state', () => {

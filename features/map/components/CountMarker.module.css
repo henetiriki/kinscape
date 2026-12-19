@@ -1,19 +1,23 @@
 /* The count marker of `map-pin-count`: a 32px disc in --pin with a 2px white border, on a 44px target. */
-.marker {
-  --disc: 32px; /* local: shape */
-  --disc-hover: calc(var(--disc) + var(--space-inset-2xs));
-  --disc-pressed: calc(var(--disc) - var(--space-inset-2xs));
-  --halo-pressed: calc(var(--disc) + 2 * var(--space-inset-2xs));
+.target {
   align-items: center;
   background: transparent;
   border: 0;
-  cursor: pointer;
   display: flex;
   height: var(--size-touch);
   justify-content: center;
   outline: none;
   padding: 0;
   position: relative;
+}
+
+.marker {
+  composes: target;
+  --disc: 32px; /* local: shape */
+  --disc-hover: calc(var(--disc) + var(--space-inset-2xs));
+  --disc-pressed: calc(var(--disc) - var(--space-inset-2xs));
+  --halo-pressed: calc(var(--disc) + 2 * var(--space-inset-2xs));
+  cursor: pointer;
   width: var(--size-touch);
 }
 
@@ -105,6 +109,113 @@
     2 * var(--map-selected-radius) * 1px + var(--gap) * 2 +
       var(--map-selected-width) * 1px
   );
+}
+
+/*
+ * The ocean group of `Map-ocean-group`: a 32px pill in --pin with a 2px white edge, on a 44px
+ * target. Hover grows the pill 4px, pressed shrinks it 4px; each adds the halo of a Pin. Only the
+ * button (`.press`) has these looks.
+ */
+.group {
+  composes: target;
+  --pill-base: 32px; /* local: shape */
+  --pill-hover: calc(var(--pill-base) + var(--space-inset-2xs));
+  --pill-pressed: calc(var(--pill-base) - var(--space-inset-2xs));
+  --pill: var(--pill-base);
+  --pad: var(--space-inset-s);
+  min-width: var(--size-touch);
+}
+
+.press {
+  cursor: pointer;
+}
+
+.frame {
+  display: flex;
+  position: relative;
+}
+
+.pill {
+  align-items: center;
+  background: var(--pin);
+  border: var(--border-emphasis) solid var(--white);
+  border-radius: var(--radius-full);
+  box-sizing: border-box;
+  color: var(--white);
+  display: flex;
+  font-family: var(--type-label-font);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  height: var(--pill);
+  line-height: var(--type-label-line);
+  padding: 0 var(--pad);
+  position: relative;
+  white-space: nowrap;
+}
+
+.halo {
+  background: var(--map-pin-halo-colour);
+  border-radius: var(--radius-full);
+  display: none;
+  inset: calc(-1 * var(--space-inset-xs));
+  opacity: var(--map-pin-halo-opacity);
+  position: absolute;
+}
+
+@media (hover: hover) {
+  .press:hover {
+    --pad: calc(var(--space-inset-s) + var(--space-inset-2xs) / 2);
+    --pill: var(--pill-hover);
+  }
+
+  .press:hover .halo {
+    display: block;
+  }
+}
+
+.press[data-state='hover'] {
+  --pad: calc(var(--space-inset-s) + var(--space-inset-2xs) / 2);
+  --pill: var(--pill-hover);
+}
+
+.press[data-state='hover'] .halo {
+  display: block;
+}
+
+.press:is(:active, [data-state='active']) {
+  --pad: calc(var(--space-inset-s) - var(--space-inset-2xs) / 2);
+  --pill: var(--pill-pressed);
+}
+
+.press:is(:active, [data-state='active']) .halo {
+  display: block;
+  inset: calc(-1 * var(--space-inset-s) / 2);
+}
+
+.press:is(:focus-visible, [data-state='focus']) .pill {
+  box-shadow:
+    0 0 0 var(--focus-offset) var(--white),
+    0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus-ring);
+}
+
+/* The ring of the open Pin round the pill, with its halo. */
+.groupRing {
+  border: calc(var(--map-selected-width) * 1px) solid var(--map-selected-colour);
+  border-radius: var(--radius-full);
+  box-sizing: border-box;
+  inset: calc(-1 * var(--space-inset-s) / 2);
+  position: absolute;
+}
+
+.groupRing::after {
+  border: calc(var(--map-selected-halo-width) * 1px) solid
+    var(--map-selected-halo-colour);
+  border-radius: var(--radius-full);
+  box-sizing: border-box;
+  content: '';
+  inset: calc(-1 * var(--space-inset-2xs));
+  opacity: var(--map-selected-halo-opacity);
+  position: absolute;
 }
 
 /* The halo, placed from the inner edge of the ring. */

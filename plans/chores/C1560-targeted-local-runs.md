@@ -51,6 +51,7 @@ The second sentence that edit 1 replaces links to `docs/infrastructure.md` › L
 | `scripts/word-count.mts`                     | planned    | Changed       | The `tests.md` budget: 600 → 660 (D1)                                                   |
 | `scripts/__tests__/word-count.test.ts`       | planned    | Changed       | `budgetFor`: the pinned `tests.md` value 600 → 660 (D1)                                 |
 | `scripts/__tests__/load-agent-files.test.ts` | additional | Changed       | The row assertion names `CI build`, not `CI build, build-local`: edit 2 splits that row |
+| `.claude/skills/build-local/SKILL.md`        | additional | Changed       | An override: `build-local` runs the checks of its own row                               |
 
 ## Order of work
 
@@ -76,8 +77,10 @@ The second sentence that edit 1 replaces links to `docs/infrastructure.md` › L
 ## Out of scope
 
 - The `Fix review, fix-review-local` row.
-- `.github/agent/shared-local-pr.md`, `docs/infrastructure.md` and the skills.
+- `.github/agent/shared-local-pr.md`, `docs/infrastructure.md` and the other skills.
 
 ## Deviations
 
 Big: `scripts/__tests__/load-agent-files.test.ts` changes. The plan did not name it. It reads `tests.md` and expected the combined `CI build, build-local` row, which edit 2 splits.
+
+Big: `.claude/skills/build-local/SKILL.md` changes, which alters the scope. Step 3 of `build.md` gave a local build the checks of a CI build. @henetiriki chose to fix this here.

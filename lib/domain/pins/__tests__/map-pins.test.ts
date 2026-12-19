@@ -10,7 +10,11 @@ import {
   parsePinId,
   parsePlaceId,
 } from '@ks/lib/domain/ids/ids.mts';
-import { mapPins, withMapPin } from '@ks/lib/domain/pins/map-pins.mts';
+import {
+  mapPins,
+  unmappedPin,
+  withMapPin,
+} from '@ks/lib/domain/pins/map-pins.mts';
 
 // PIN-02, NFR-03.
 const id = (last: string) => `01900000-0000-7000-8000-0000000000${last}`;
@@ -140,6 +144,45 @@ describe('mapPins', () => {
   it('gives no Pin for an empty Tree', () => {
     expect(mapPins([], [])).toEqual([]);
     expect(mapPins([], [place('b1', -33.9, 18.4)])).toEqual([]);
+  });
+
+  // PIN-10
+  it('copies the id of the Pin that gave an inferred Place', () => {
+    const inferred = {
+      ...pin('a2', 'b1'),
+      inferredFrom: parsePinId(id('a1'))!,
+    };
+    const [own, taken] = mapPins(
+      [pin('a1', 'b1'), inferred],
+      [place('b1', -33.9, 18.4)]
+    );
+
+    expect(taken).toMatchObject({ id: id('a2'), inferredFrom: id('a1') });
+    expect(own).not.toHaveProperty('inferredFrom');
+  });
+});
+
+describe('unmappedPin', () => {
+  // PIN-10
+  it('holds the id, the span, the event type, the Person id and the date, and no Place', () => {
+    expect(unmappedPin(pin('a1', 'b1'))).toEqual({
+      date1: '1850-03-04',
+      eventType: 'baptism',
+      id: id('a1'),
+      personId: id('f1'),
+      qualifier: 'EXACT',
+      span: { validFrom: toDay('1850-03-04'), validTo: toDay('1850-03-05') },
+    });
+  });
+
+  // PIN-10
+  it('adds date2 for a Pin with two dates', () => {
+    const range: SpannedPin = {
+      ...pin('a1', 'b1'),
+      date: fuzzyDateOf('BET', '1890', '1905'),
+    };
+
+    expect(unmappedPin(range)).toMatchObject({ date1: '1890', date2: '1905' });
   });
 });
 

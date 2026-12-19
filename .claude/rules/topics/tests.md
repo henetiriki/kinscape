@@ -11,7 +11,7 @@
 - Delete it.
 - Loosen an assertion.
 
-List that test in the plan under _Files that change_. In each other case, leave a test that looks wrong as it is. Write a "Big:" line that names the test and the reason.
+List that test as the [files-table rule](plans.md#files-table) says. In each other case, leave a test that looks wrong as it is. Write a "Big:" line that names the test and the reason.
 
 In a conflict resolution, never change a test to make a check pass. In a fix review, if the plan's _Files that change_ table names a test, you can change it. Change no other test. Change only the inputs or the steps of a named test. Never skip, delete or loosen it. If you cannot run a failed e2e test, you can still change a named test. In a fix review, if you judge a finding wrong, change no code.
 

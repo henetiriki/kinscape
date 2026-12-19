@@ -8,7 +8,12 @@ const ENV = { GH_REPO: 'owner/repo' };
 const BASE = 'b'.repeat(40);
 const HEAD = 'a'.repeat(40);
 const MERGE = 'c'.repeat(40);
+const APPROVED = 'd'.repeat(40);
+const LATER = 'e'.repeat(40);
 const PLAN_PATH = 'plans/chores/C1-x.md';
+const APPROVAL = 'plan(C1): approved by @tech-lead';
+
+type Commit = { message: string; sha: string };
 
 type File = {
   additions?: number;
@@ -18,11 +23,15 @@ type File = {
   status?: string;
 };
 
+// `plans` is the plan at the head. `approvedPlans` is the plan at the approval commit: it
+// defaults to `plans`, and a null copy is a plan that does not exist at that commit.
 type World = {
+  approvedPlans?: Record<string, null | string>;
   basePackage?: string;
   baseSuppressions?: null | string;
   body?: string;
   branch?: string;
+  commits?: Commit[];
   failing?: string[];
   files?: File[];
   headPackage?: string;
@@ -48,6 +57,25 @@ ${deviations}
 const pkg = (dependencies: Record<string, string>) =>
   JSON.stringify({ dependencies, devDependencies: { vitest: '1' } });
 
+// A null copy is a file that does not exist at that commit. gh writes the 404 to stderr.
+const copy = (text: null | string | undefined): string | undefined => {
+  if (text === null) {
+    throw Object.assign(new Error('Command failed: gh api'), {
+      stderr: 'gh: Not Found (HTTP 404)',
+    });
+  }
+
+  return text;
+};
+
+// The plan at a ref: the approval commits read `approvedPlans`, and the head reads `plans`.
+const planAnswer = (world: World, plan: string, ref: string): string => {
+  const approved = ref === APPROVED || ref === LATER;
+  const text = approved ? copy(world.approvedPlans?.[plan]) : undefined;
+
+  return text ?? world.plans?.[plan] ?? '';
+};
+
 // The fake `gh` answer to a `contents/` call: a package.json, a suppressions file or a plan.
 const contentsAnswer = (
   world: World,
@@ -71,22 +99,15 @@ const contentsAnswer = (
   if (name === 'eslint-suppressions.json') {
     fail(ref === MERGE ? 'baseSup' : 'headSup');
 
-    // A null copy is a file that does not exist at that commit. gh writes the 404 to stderr.
-    const text =
-      ref === MERGE ? world.baseSuppressions : world.headSuppressions;
-
-    if (text === null) {
-      throw Object.assign(new Error('Command failed: gh api'), {
-        stderr: 'gh: Not Found (HTTP 404)',
-      });
-    }
-
-    return text ?? '{}';
+    return (
+      copy(ref === MERGE ? world.baseSuppressions : world.headSuppressions) ??
+      '{}'
+    );
   }
 
   fail('plan');
 
-  return world.plans?.[decodeURIComponent(name)] ?? '';
+  return planAnswer(world, decodeURIComponent(name), ref);
 };
 
 // A fake `gh` that answers from `world`; a name in `failing` throws.
@@ -119,6 +140,21 @@ const setup = (world: World = {}) => {
       return JSON.stringify(
         world.issue ?? { issueType: { name: 'Chore' }, state: 'OPEN' }
       );
+    }
+
+    // The PR commits, as `ghList` reads them: one JSON line for each commit. A real commit
+    // message keeps its trailers after the subject.
+    if (second === '--paginate' && call.includes('/commits')) {
+      fail('commits');
+
+      return (world.commits ?? [{ message: APPROVAL, sha: APPROVED }])
+        .map(({ message, sha }) =>
+          JSON.stringify({
+            commit: { message: `${message}\n\nCo-Authored-By: x` },
+            sha,
+          })
+        )
+        .join('\n');
     }
 
     if (second === '--paginate') {
@@ -289,9 +325,165 @@ describe('Edited tests', () => {
   it('fails each edit status without a row', () => {
     for (const status of ['modified', 'removed', 'renamed', 'changed']) {
       expect(check({ files: files(edited(status)) }).lines).toContain(
-        "- Edited tests: `lib/__tests__/a.test.ts` is edited, but the plan's Files that change table does not list it."
+        "- Edited tests: `lib/__tests__/a.test.ts` is edited, but the approved plan's Files that change table does not list it. The tech lead can accept it with the `tests: accepted` label."
       );
     }
+  });
+
+  it('fails a test that only the head table lists, not the approved plan', () => {
+    const { code, lines } = check({
+      approvedPlans: { [PLAN_PATH]: plan('') },
+      files: files(edited('modified')),
+      plans: listing('lib/__tests__/a.test.ts'),
+    });
+
+    expect(code).toBe(1);
+    expect(lines).toContain('`lib/__tests__/a.test.ts` is edited');
+  });
+
+  it('fails a test that only a struck row lists', () => {
+    const struck = {
+      [PLAN_PATH]: plan('| ~~`lib/__tests__/a.test.ts`~~ | Changed | x |'),
+    };
+
+    expect(
+      check({ files: files(edited('modified')), plans: struck }).code
+    ).toBe(1);
+  });
+
+  it('passes with the label tests: accepted, and reads no plan', () => {
+    const { code, gh } = check({
+      files: files(edited('modified')),
+      labels: ['tests: accepted'],
+    });
+
+    expect(code).toBe(0);
+    expect(gh).not.toHaveBeenCalledWith(
+      expect.arrayContaining([expect.stringContaining('/commits')])
+    );
+  });
+
+  it('does not count a helper or a fixture as a test', () => {
+    const helper = (filename: string) => [{ filename, status: 'modified' }];
+
+    for (const filename of [
+      'lib/domain/pins/__tests__/map-pin.ts',
+      'lib/design/__tests__/react-18-cases.tsx',
+      'e2e/gallery.config.ts',
+      'e2e/helpers/seed.ts',
+    ]) {
+      expect(check({ files: helper(filename) }).lines).toContain(
+        'Edited tests: pass.'
+      );
+    }
+  });
+
+  it('counts each test and spec file, whatever its extension', () => {
+    for (const filename of [
+      'a.test.tsx',
+      'e2e/a.spec.ts',
+      'lib/b.test.mts',
+      'lib/c.spec.cjs',
+    ]) {
+      expect(check({ files: [{ filename, status: 'modified' }] }).code).toBe(1);
+    }
+  });
+
+  it('counts a snapshot and a contract suite, which hold expected values', () => {
+    for (const filename of [
+      'features/map/__tests__/__snapshots__/style.test.ts.snap',
+      'server/trees/__tests__/contract.ts',
+      'server/auth/__tests__/session-contract.ts',
+      'server/auth/__tests__/throttle-contract.ts',
+    ]) {
+      expect(check({ files: [{ filename, status: 'modified' }] }).code).toBe(1);
+    }
+  });
+
+  it('does not count a file that only names a snapshot or a contract', () => {
+    for (const filename of [
+      'lib/snapshots/a.snap',
+      'lib/contract.ts',
+      'server/__tests__/contract-helper.mts',
+    ]) {
+      expect(
+        check({ files: [{ filename, status: 'modified' }] }).lines
+      ).toContain('Edited tests: pass.');
+    }
+  });
+
+  it('fails with no approval commit', () => {
+    const subjects = [
+      'plan(C1): draft',
+      'feat(C1): approved by @tech-lead',
+      'plan(C1): approved by',
+    ];
+    const commits = subjects.map((message, index) => ({
+      message,
+      sha: String(index).repeat(40),
+    }));
+
+    for (const list of [[], commits]) {
+      expect(
+        check({
+          commits: list,
+          files: files(edited('modified')),
+          plans: listing('lib/__tests__/a.test.ts'),
+        }).code
+      ).toBe(1);
+    }
+  });
+
+  it('reads the plan at the last approval commit', () => {
+    const { code, gh } = check({
+      commits: [
+        { message: APPROVAL, sha: APPROVED },
+        { message: 'build(C1): lib/a.ts', sha: 'f'.repeat(40) },
+        { message: APPROVAL, sha: LATER },
+      ],
+      files: files(edited('modified')),
+      plans: listing('lib/__tests__/a.test.ts'),
+    });
+    const refs = gh.mock.calls.map(([args]) => args.join(' '));
+
+    expect(code).toBe(0);
+    expect(refs.some(call => call.includes(`ref=${LATER}`))).toBe(true);
+    expect(refs.some(call => call.includes(`ref=${APPROVED}`))).toBe(false);
+  });
+
+  it('treats a plan that the approval commit lacks as empty, and still reads the others', () => {
+    const second = 'plans/chores/C2-y.md';
+    const both = [
+      edited('modified'),
+      { filename: PLAN_PATH },
+      { filename: second },
+    ];
+    const { code, lines } = check({
+      approvedPlans: { [PLAN_PATH]: null },
+      files: both,
+      plans: { [second]: listing('lib/__tests__/a.test.ts')[PLAN_PATH] },
+    });
+
+    // A 404 that threw would fail the check with "reading the plans failed", and so would the code.
+    expect(lines).not.toContain('failed');
+    expect(code).toBe(0);
+  });
+
+  it('fails a test when the only plan is missing at the approval commit', () => {
+    const { code, lines } = check({
+      approvedPlans: { [PLAN_PATH]: null },
+      files: files(edited('modified')),
+      plans: listing('lib/__tests__/a.test.ts'),
+    });
+
+    expect(code).toBe(1);
+    expect(lines).toContain('`lib/__tests__/a.test.ts` is edited');
+  });
+
+  it('fails with the reason when the commits cannot be read', () => {
+    expect(
+      check({ failing: ['commits'], files: files(edited('modified')) }).lines
+    ).toContain('- Edited tests: reading the plans failed: commits down');
   });
 
   it('fails an e2e edit and with no plan in the diff', () => {

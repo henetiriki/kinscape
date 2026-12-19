@@ -202,6 +202,12 @@ describe('settings.json', () => {
     'gh issue delete 5',
     'gh issue lock 5',
     'gh issue transfer 5 o/r',
+    // A person accepts a size or an edited test with a label: the agent must not pass the check alone.
+    'gh pr edit 5 --add-label "tests: accepted"',
+    'gh pr edit 5 --add-label "size: accepted"',
+    'gh issue edit 5 --add-label "tests: accepted"',
+    'gh pr edit 5 --add-label hand-back --add-label "tests: accepted"',
+    'gh pr edit 5 --add-label="size: accepted"',
     // Every author's comments; the prompts filter by author (.claude/rules/topics/data.md).
     'gh pr view 5 --comments',
     'gh issue view 5 --comments',
@@ -256,6 +262,8 @@ describe('settings.json', () => {
     'git add -A',
     'gh pr view 5',
     'gh pr ready 5',
+    'gh pr edit 5 --add-label hand-back',
+    'gh pr edit 5 --title "Sizes accepted"',
     'gh pr comment 5 --body-file /tmp/agent-body.md',
     'gh issue edit 5 --add-blocked-by 6',
     'gh issue edit 5 --remove-label "status: ready-for-agent" --add-label "status: blocked"',

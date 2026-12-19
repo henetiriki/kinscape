@@ -32,6 +32,8 @@ In a [decision's](../../../docs/how-we-work.md#decisions) question, name each re
 
 <a id="pattern-files"></a><a id="design-files"></a>**Pattern and design files.** Read each pattern file and design file that `npm run plan:new` lists. Read the pattern file for each other area in _Files that change_ ([`docs/architecture.md`](../../../docs/architecture.md#patterns) names them).
 
+<a id="files-table"></a>**Files that change.** Before you draft the table, find each existing test that imports a type or export that the plan changes. Give each test that must change a `planned` row. In a build, if a plan change breaks another existing test, add an `additional` row for it. Name that change in the row. Write a "Big:" line. The tech lead accepts the row with the `tests: accepted` label. Mark each `planned` row whose file did not change with `~~`.
+
 <a id="decisions"></a>**Decisions.** Never choose silently. Write each PO or tech-lead decision in the [decision format](../../../docs/how-we-work.md#decisions), under:
 
 - a Spec: **Decisions**;

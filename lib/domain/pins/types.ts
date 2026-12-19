@@ -51,6 +51,9 @@ export type FirstPin =
 /** The size of the halo of an uncertain Pin: the larger the step, the less sure the date. */
 export type HaloStep = 'far' | 'month' | 'near' | 'year';
 
+/** What `inferPlaces` finds: the Pins that have a Place, own or inferred, and the Pins with none (PIN-10). */
+export type InferredPins = { placed: PlacedPin[]; unmapped: SpannedPin[] };
+
 /** A `MapPin` of one Person's list, with the name of its Place if it has one, and its chain (PIN-05). */
 export type ListedPin = {
   chain: PolityPart[];
@@ -153,6 +156,12 @@ export type PinFilters = {
 
 /** What a client saves for a Pin. */
 export type PinInput = z.output<typeof pinInputSchema>;
+
+/**
+ * A Pin with its Place. `inferredFrom` is there only if the Place is inferred: it is the id of the
+ * Pin that gave it, and `placeId` is the Place of that Pin (PIN-10).
+ */
+export type PlacedPin = { inferredFrom?: Pin['id'] } & SpannedPin;
 
 /** What `placePinsOf` finds: `shown`, `jump` to the day of the nearest kept Pin, `hidden` by the filters, or `none` the map can show. */
 export type PlacePins =

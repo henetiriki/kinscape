@@ -44,12 +44,13 @@ The second sentence that edit 1 replaces links to `docs/infrastructure.md` › L
 
 ## Files that change
 
-| File                                        | Origin  | New / changed | What                                                                        |
-| ------------------------------------------- | ------- | ------------- | --------------------------------------------------------------------------- |
-| `plans/chores/C1560-targeted-local-runs.md` | planned | New           | This plan                                                                   |
-| `.claude/rules/topics/tests.md`             | planned | Changed       | _Checks per run_: the four edits of "What to change" (D2). A hand-back path |
-| `scripts/word-count.mts`                    | planned | Changed       | The `tests.md` budget: 600 → 660 (D1)                                       |
-| `scripts/__tests__/word-count.test.ts`      | planned | Changed       | `budgetFor`: the pinned `tests.md` value 600 → 660 (D1)                     |
+| File                                         | Origin     | New / changed | What                                                                                    |
+| -------------------------------------------- | ---------- | ------------- | --------------------------------------------------------------------------------------- |
+| `plans/chores/C1560-targeted-local-runs.md`  | planned    | New           | This plan                                                                               |
+| `.claude/rules/topics/tests.md`              | planned    | Changed       | _Checks per run_: the four edits of "What to change" (D2). A hand-back path             |
+| `scripts/word-count.mts`                     | planned    | Changed       | The `tests.md` budget: 600 → 660 (D1)                                                   |
+| `scripts/__tests__/word-count.test.ts`       | planned    | Changed       | `budgetFor`: the pinned `tests.md` value 600 → 660 (D1)                                 |
+| `scripts/__tests__/load-agent-files.test.ts` | additional | Changed       | The row assertion names `CI build`, not `CI build, build-local`: edit 2 splits that row |
 
 ## Order of work
 
@@ -78,3 +79,5 @@ The second sentence that edit 1 replaces links to `docs/infrastructure.md` › L
 - `.github/agent/shared-local-pr.md`, `docs/infrastructure.md` and the skills.
 
 ## Deviations
+
+Big: `scripts/__tests__/load-agent-files.test.ts` changes. The plan did not name it. It reads `tests.md` and expected the combined `CI build, build-local` row, which edit 2 splits.

@@ -2,7 +2,7 @@
 
 - **Spec:** #1513
 - **Requirement IDs:** [PIN-10](../docs/requirements.md#pin-10), [PIN-01](../docs/requirements.md#pin-01)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -51,7 +51,7 @@ Behaviour 4 lets the user give a Place in the edit form "by a map click". On `ma
 - **B.** Behaviour 4 drops "a map click". The edit form ignores a map click, as now. The user gives a Place by Look up, a named Place or Coordinates. Cost: none.
 - **Other:** your own.
 
-Recommended: B, because it keeps a past decision, and a click never moves a saved Pin by mistake. A gives "Give a place" the map click of #878 item 2.
+**Answer: B** (@henetiriki)
 
 **D13 · The hint while the control is off** · Decides: PO
 
@@ -61,7 +61,7 @@ Behaviour 6 does not say if the hint stays when the user turns the control off. 
 - **B.** The hint shows only while the control is on. Cost: one condition.
 - **Other:** your own.
 
-Recommended: A, because the user sees where the Pin shows now while they choose its new Place.
+**Answer: A** (@henetiriki)
 
 **D14 · The size** · Decides: Tech lead
 
@@ -71,7 +71,7 @@ The Spec estimates about 1,460 changed lines. The cap in `scripts/pr-checks.mts`
 - **B.** Split the Spec: the add form first, then the edit form and the hint.
 - **Other:** your own.
 
-Recommended: A, because the add and edit forms share the control, and one PR tests it once.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

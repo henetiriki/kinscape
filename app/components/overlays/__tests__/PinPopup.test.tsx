@@ -345,16 +345,22 @@ it('draws the Place name as a link that calls onOpen, between the dates and the 
 });
 
 // EXP-05
-it('draws the name as a link that calls onName, in the floating form only', () => {
-  const onName = vi.fn();
+it.each(['floating', 'inline'] as const)(
+  'draws the name as a link that calls onName, in the %s form',
+  form => {
+    const onName = vi.fn();
 
-  const { unmount } = show({ onName });
+    show({ form, onName });
+    fireEvent.click(screen.getByRole('button', { name: 'Example Person' }));
 
-  fireEvent.click(screen.getByRole('button', { name: 'Example Person' }));
-  expect(onName).toHaveBeenCalledOnce();
-  unmount();
+    expect(onName).toHaveBeenCalledOnce();
+  }
+);
 
-  show({ form: 'inline', onName });
+// EXP-05
+it('draws the name as plain text in the sheet form', () => {
+  show({ form: 'sheet', onName: vi.fn() });
+  screen.getByText('Example Person');
   expect(screen.queryByRole('button', { name: 'Example Person' })).toBeNull();
 });
 

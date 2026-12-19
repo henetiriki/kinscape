@@ -1209,6 +1209,31 @@ export const CARDS: Card[] = [
     ],
   },
   {
+    design: ['Person panel'],
+    group: 'Map',
+    handlers: ['onClose', 'onSelect', 'view.onRetry'],
+    height: 760,
+    name: 'PersonSheet',
+    pad: 0,
+    states: [
+      one('PersonSheet · Maria, five pins', {
+        open: true,
+        view: { pins: { person: MARIA, pins: MARIA_PINS }, state: 'loaded' },
+        years: EVENT_WINDOW_YEARS,
+      }),
+      one('PersonSheet · loading', {
+        open: true,
+        view: { state: 'loading' },
+        years: EVENT_WINDOW_YEARS,
+      }),
+      one('PersonSheet · unknown person', {
+        open: true,
+        view: { state: 'unknown' },
+        years: EVENT_WINDOW_YEARS,
+      }),
+    ],
+  },
+  {
     design: [],
     group: 'Map',
     handlers: [],

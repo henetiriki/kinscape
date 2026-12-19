@@ -205,6 +205,8 @@ export type SearchPick = {
  */
 export type ShellMap = {
   afterClose: (close: () => void) => () => void;
+  /** Folds the Map date sheet of a phone, so a toast sits above it. */
+  foldSheet: () => void;
   lastDay: Day;
   moveTo: (move: SearchMove) => void;
 } & PanelMap;

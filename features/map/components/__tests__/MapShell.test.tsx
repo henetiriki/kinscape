@@ -1105,6 +1105,24 @@ it('lets `panel` centre the map on a point and keeps the Map date', () => {
   expect(handle.centreOn).toHaveBeenCalledWith([18.4, -33.9]);
 });
 
+// EXP-05
+it('draws no `sheet` on a desktop', () => {
+  const sheet = vi.fn(() => <p>The person sheet</p>);
+
+  render(
+    <MapShell
+      {...account}
+      coverage={coverage}
+      layers={layers}
+      sheet={sheet}
+      sources={sources}
+    />
+  );
+
+  expect(sheet).not.toHaveBeenCalled();
+  expect(screen.queryByText('The person sheet')).toBeNull();
+});
+
 // EXP-05 (M3.4.6 D4, D7)
 describe('a panel in the place of the tabs', () => {
   const WithPanel = () => {
@@ -1225,6 +1243,31 @@ describe('on a phone', () => {
     );
 
     expect(screen.queryByTestId('panel-slot')).toBeNull();
+  });
+
+  // EXP-05
+  it('draws `sheet` after the layout, and folds the date sheet with `foldSheet`', () => {
+    render(
+      <MapShell
+        {...account}
+        coverage={coverage}
+        layers={layers}
+        sheet={map => (
+          <button onClick={map.foldSheet} type='button'>
+            The person sheet
+          </button>
+        )}
+        sources={sources}
+      />
+    );
+
+    const grabber = () =>
+      screen.getByRole('button', { name: /(Expand|Fold) the sheet/ });
+
+    fireEvent.click(grabber());
+    expect(grabber().getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'The person sheet' }));
+    expect(grabber().getAttribute('aria-expanded')).toBe('false');
   });
 
   // NFR-03

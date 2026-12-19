@@ -162,4 +162,116 @@ test.describe('the Person panel on the researcher Tree', () => {
       panelOf(page).getByText("This person isn't in the tree.")
     ).toBeVisible();
   });
+
+  // EXP-05, NFR-05 (M3.4.10)
+  test.describe('on a phone', () => {
+    test.use({ viewport: { height: 844, width: 392 } });
+
+    const sheetOf = (page: Page) => page.getByRole('dialog').last();
+
+    test('the URL opens the sheet with the name, the life dates and no "Edit"', async ({
+      page,
+    }) => {
+      await start(page, `/?person=${MARIA.id}`);
+      await expect(
+        sheetOf(page).getByRole('heading', { name: 'Maria Rossouw' })
+      ).toBeVisible();
+      await expect(sheetOf(page).getByText('1850 – 1910')).toBeVisible();
+      await expect(
+        sheetOf(page).getByRole('button', { name: /^Edit/ })
+      ).toHaveCount(0);
+    });
+
+    test('the URL opens the sheet, and a row tap closes it and moves the map', async ({
+      page,
+    }) => {
+      await start(page, `/?person=${MARIA.id}`);
+      await sheetOf(page)
+        .getByRole('button', { name: /^birth/i })
+        .click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(page).not.toHaveURL(/person=/);
+      await expect.poll(() => zoomOf(page)).toBeCloseTo(10, 1);
+    });
+
+    test('Close, the scrim and Esc remove the param', async ({ page }) => {
+      await start(page, `/?person=${MARIA.id}`);
+      await sheetOf(page).getByRole('button', { name: 'Close' }).click();
+      await expect(page).not.toHaveURL(/person=/);
+
+      // A tap on the map above the sheet hits the backdrop of the dialog: the scrim.
+      await page.goto(`/?person=${MARIA.id}`);
+      await expect(sheetOf(page)).toBeVisible();
+      await page.mouse.click(196, 40);
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(page).not.toHaveURL(/person=/);
+
+      await page.goto(`/?person=${MARIA.id}`);
+      await expect(sheetOf(page)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page).not.toHaveURL(/person=/);
+    });
+
+    test('a row tap of a Pin that the filters hide folds the date sheet and shows the toast above it', async ({
+      page,
+    }) => {
+      const grabber = page.getByRole('button', {
+        name: /(Expand|Fold) the sheet/,
+      });
+      const layers = page.getByRole('dialog', { name: 'Layers and filters' });
+
+      await start(page);
+      await page.getByRole('button', { name: 'Layers and filters' }).click();
+      await layers.getByRole('tab', { name: /^Filters/ }).click();
+      await layers.getByRole('button', { exact: true, name: 'Birth' }).click();
+      await layers.getByRole('button', { name: 'Close' }).click();
+      await expect(layers).toBeHidden();
+      await grabber.click();
+      await expect(grabber).toHaveAttribute('aria-expanded', 'true');
+
+      // The Branch field of the Filters tab holds an <option> of the same text, so pick by role.
+      await page
+        .getByRole('combobox', { name: 'Search people and places' })
+        .fill('Ross');
+      await page.getByRole('option', { name: /Rossouw, Maria/ }).click();
+      await sheetOf(page)
+        .getByRole('button', { name: /^birth/i })
+        .click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(grabber).toHaveAttribute('aria-expanded', 'false');
+
+      const toast = page
+        .getByRole('status')
+        .filter({ hasText: 'Your filters hide the pins of Maria Rossouw.' });
+
+      await expect(toast).toBeVisible();
+      await expect(
+        toast.getByRole('button', { name: 'Clear filters' })
+      ).toBeVisible();
+
+      // The toast is the top element at its own centre, so the folded sheet does not cover it.
+      const box = (await toast.boundingBox())!;
+
+      expect(
+        await page.evaluate(
+          ({ x, y }) =>
+            document.elementFromPoint(x, y)?.closest('[role="status"]') !==
+            null,
+          { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+        )
+      ).toBe(true);
+    });
+
+    test('an id of no Person shows the title "Person" and the unknown line', async ({
+      page,
+    }) => {
+      await start(page, '/?person=nope');
+      await expect(
+        sheetOf(page).getByRole('heading', { name: 'Person' })
+      ).toBeVisible();
+      await expect(
+        sheetOf(page).getByText("This person isn't in the tree.")
+      ).toBeVisible();
+    });
+  });
 });

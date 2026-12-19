@@ -188,8 +188,6 @@ test.describe('the person search on the researcher Tree', () => {
       page.getByRole('combobox', { name: 'Search people and places' });
     const grabber = (page: Page) =>
       page.getByRole('button', { name: /(Expand|Fold) the sheet/ });
-    const sheet = (page: Page) =>
-      page.getByRole('region', { name: 'Map date' });
 
     // EXP-04, NFR-05
     test('lists a Person, and a Place under "Places"', async ({ page }) => {
@@ -206,17 +204,21 @@ test.describe('the person search on the researcher Tree', () => {
     });
 
     // EXP-04, D3
-    test('a Person pick opens the sheet with the popup, closes the keyboard, and the next tap selects the name', async ({
+    test('a Person pick opens the Person sheet, closes the keyboard, and the next tap selects the name', async ({
       page,
     }) => {
       await start(page);
       await pickMaria(page);
       await expect(pill(page)).toHaveValue('Maria Rossouw');
-      await expect(pill(page)).not.toBeFocused();
-      await expect(grabber(page)).toHaveAttribute('aria-expanded', 'true');
       await expect(
-        sheet(page).getByText('Farm Example, district Example')
+        page.getByRole('dialog', { name: 'Maria Rossouw' })
       ).toBeVisible();
+      await expect(
+        page.getByRole('status').filter({ hasText: /^Your filters hide/ })
+      ).toHaveCount(0);
+      await page.getByRole('button', { name: 'Close' }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect(pill(page)).not.toBeFocused();
       await pill(page).click();
       await expect
         .poll(() =>

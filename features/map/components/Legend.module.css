@@ -73,6 +73,16 @@
   stroke-width: var(--legend-pin-stroke-width);
 }
 
+.pill {
+  background: var(--legend-pin);
+  border: var(--border-emphasis) solid var(--white);
+  border-radius: var(--radius-full);
+  box-sizing: border-box;
+  flex: none;
+  height: var(--size-swatch);
+  width: var(--size-swatch-wide);
+}
+
 .glyphs {
   border-top: var(--border-hairline) solid var(--line);
   display: flex;

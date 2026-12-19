@@ -67,11 +67,19 @@ const InferredRow = () => (
   </span>
 );
 
+/** The row "No known place": the pill of the ocean group, a `--pin` pill with a white edge (PIN-10). */
+const NoPlaceRow = () => (
+  <span className={styles.row}>
+    <span aria-hidden='true' className={styles.pill} />
+    No known place
+  </span>
+);
+
 /**
  * "Reading the map": how borders, contested claims, uncertain dates and Event types are drawn. The
  * swatches are decoration. A line and a pin take percentages of their box, so they fill it when it
  * grows with the text. `rows` lists the rows to draw, and the default is all of them but
- * "Inferred place". The live map lists only the marks it draws.
+ * "Inferred place" and "No known place". The live map lists only the marks it draws.
  */
 export const Legend = ({
   rows = BASE_LEGEND_ROWS,
@@ -115,6 +123,7 @@ export const Legend = ({
       )}
       {has('uncertain') && <UncertainRow />}
       {has('inferred') && <InferredRow />}
+      {has('noPlace') && <NoPlaceRow />}
       {has('events') && (
         <span className={styles.glyphs}>
           {GLYPHS.map(([event, name]) => (

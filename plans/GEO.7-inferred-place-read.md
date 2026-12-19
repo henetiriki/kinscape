@@ -2,7 +2,7 @@
 
 - **Spec:** #1512
 - **Requirement IDs:** [PIN-10](../docs/requirements.md#pin-10), [PIN-04](../docs/requirements.md#pin-04), [PIN-05](../docs/requirements.md#pin-05), [EXP-03](../docs/requirements.md#exp-03), [EXP-05](../docs/requirements.md#exp-05)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -26,7 +26,7 @@ On `main`, `mapPinOf` in `app/@map/actions.ts` answers `{ chain: [] }` for a Pin
 - **B.** The action answers the `MapPin` of the inferred Place. Cost: the action reads each Pin of the Person on each save. The other Pins of the Person still need the reload.
 - **Other:** your own.
 
-Recommended: A, because the reload already gives each changed Pin, and the action then reads no more Pins.
+**Answer: A** (@henetiriki)
 
 **D9 · The Place name in the row of a Pin with an inferred Place** · Decides: PO
 
@@ -36,7 +36,7 @@ Recommended: A, because the reload already gives each changed Pin, and the actio
 - **B.** The name on the first order day of the Pin that gave the Place. Cost: two rows at one Place can show different names on one day.
 - **Other:** your own.
 
-Recommended: A, because each row then names its Place as on its own date.
+**Answer: A** (@henetiriki)
 
 **D10 · The answer of `/data/pins` and its cache** · Decides: Tech lead
 
@@ -46,7 +46,7 @@ Spec D3 puts the Unmapped pins in a list of their own. `/data/pins` now answers 
 - **B.** The route answers `TreePins`, and `usePins` gives it whole. Cost: each reader in `MapWithPins` reads `.pins`.
 - **Other:** your own.
 
-Recommended: A, because the map code then reads the same `MapPin[]`, and only the stubs change.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

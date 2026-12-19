@@ -1,5 +1,5 @@
 {
-  "project/README.md": "6704dee095cd1d1beb8a139be79ae5aa3e57405cfa3760acfb7f5bc2aeeba8c9",
+  "project/README.md": "d5324e874a18624cd9c1891b1cec2d34db884572b82df0d79955727a7a22f23b",
   "project/assets/Icons/kse-baptism-christening.svg": "e0a5aaf6ea9f0f1377c5a9eb194ef176f3becee9b6490f812abb3070e35952d2",
   "project/assets/Icons/kse-birth.svg": "2d1265337a31dd47647c0207e3402add3b7be3b867b412f83f64984674c8f2d3",
   "project/assets/Icons/kse-burial.svg": "f8079c2778b1a8821b3807b4572914f4221cdd79bdfe6e39f938f2e22793ae21",
@@ -174,7 +174,7 @@
   "project/components/ZoomControls/preview.html": "68b883f0168e1acfc1909ee669cd866473b17015a0474a42208c8949abb9f7da",
   "project/components/bundle.css": "482fba73d93e4f87f8ca86c9dd929b1409496e3694489c99953e3c02a7eb1562",
   "project/components/bundle.js": "1cc69a09f9ccfb7b8fa96fe09dbf3a7327936e697e67986bd6ba22c81d6b5f74",
-  "project/components/index.d.ts": "ed8d8c3034ab43c60a01c236170dd794e6d94593a408765ba12e5faacfa636ca",
+  "project/components/index.d.ts": "94184208a2d1beca3e3e714da002f9456e6fceadd9528ecaede7acaf47889d3a",
   "project/fonts/bricolage-grotesque-latin-ext-wght-normal.woff2": "a64346ad14f795677589223b8f6466545391cd257cb2f054fc87c08eafe01b3b",
   "project/fonts/bricolage-grotesque-latin-wght-normal.woff2": "183c5d98c55eca732194a0ed8ffa9c41621d573e6ffc95a0117953c9f981ced4",
   "project/fonts/jetbrains-mono-latin-400-normal.woff2": "14425ba9c695763c1547f48a206b7aa60350a33ae23de09f0407877f3fcd89eb",

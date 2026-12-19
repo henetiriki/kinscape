@@ -104,7 +104,9 @@ class Component extends DCLogic {
     const fixedPlace = coordinatesFixed || variant === 'edit' || variant === 'edit-place' || variant === 'edit-no-place-off';
     // With "Place not known" ticked, the form leaves out the Place name, Look up, Coordinates and Precision (GEO.8). The address stays.
     const noPlaceOn = variant === 'no-place-on' || variant === 'edit-no-place-on';
-    const hasNoPlaceBox = noPlaceOn || variant === 'no-place-off' || variant === 'edit-no-place-off';
+    // A form at a fixed Place has no "Place not known" box (GEO.8 D5). Every other form has it.
+    const placeIsFixed = variant === 'form-existing-place' || variant === 'place-fixed' || variant === 'place-unnamed';
+    const hasNoPlaceBox = isForm && !placeIsFixed;
     // Every form has Look up, except the one with "Place not known" ticked (GEO.4, GEO.5). The edit form takes the saved address as its text.
     const hasLookup = !noPlaceOn && isForm;
     const saving = variant === 'form-saving';
@@ -185,7 +187,6 @@ class Component extends DCLogic {
       'lookup-unavailable': h(K.Alert, { tone: 'warning' }, 'Address lookup is not available now. Click the map or type coordinates.')
     }[variant];
     // Look up is disabled while the trimmed address is empty, and while the Place is fixed, as Coordinates is (D5).
-    const placeIsFixed = variant === 'form-existing-place' || variant === 'place-fixed' || variant === 'place-unnamed';
     const addressWithLookup = field(K.LookupField, {
       busy: variant === 'lookup-busy',
       children: lookupBelow ?? undefined,

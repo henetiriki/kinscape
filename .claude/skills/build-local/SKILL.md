@@ -42,4 +42,5 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
   - If a CI build ran, build the hand-back rows that the CI comment lists.
 - Then follow the `build-local` row of the [draft-state table](../../../.claude/rules/topics/pull-requests.md#draft-state).
 - Stop check 5 is the stale-facts step of `build.md`. Do not run it again. It runs before the reword step.
+- In step 3 of `build.md`, run the checks of the `build-local` row of the [checks-per-run table](../../../.claude/rules/topics/tests.md#checks-per-run).
 - Drop "(plan)" from the title.

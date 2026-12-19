@@ -278,6 +278,89 @@ test('saves the new Place with the name that "Use this name" fills', async ({
     .toBe(true);
 });
 
+type TreePin = {
+  date1: string;
+  id: string;
+  inferredFrom?: string;
+  latitude: number;
+  longitude: number;
+  qualifier: string;
+};
+
+// PIN-10 (GEO.8): a Pin saved with "Place not known" has no Place. The map shows it at the Place of
+// the earlier Pin of the same Person. Each slot has its own years.
+test('saves a Pin with no Place that shows at the Place of the earlier Pin', async ({
+  page,
+}) => {
+  const first = String(1795 - slot());
+  const second = String(1805 - slot());
+  const family = surname();
+
+  await createPerson(page, family);
+  await page.goto('/');
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+
+  // The Pins of earlier runs and of other tests that use the same years.
+  const before = await page.request.get('/data/pins', { maxRetries: 3 });
+  const known = new Set(
+    ((await before.json()) as { pins: ({ id: string } & TreePin)[] }).pins.map(
+      ({ id }) => id
+    )
+  );
+  const form = page.getByRole('form', { name: 'Add a pin' });
+  const open = async (year: string) => {
+    await page.getByRole('button', { name: 'Add a pin' }).click();
+    await page.getByRole('combobox', { name: 'Person' }).fill(family);
+    await page.getByRole('option').filter({ hasText: family }).click();
+    await page.getByLabel('Event type').selectOption('residence');
+    await page.getByLabel('Date', { exact: true }).fill(year);
+  };
+
+  await open(first);
+  await form
+    .getByRole('combobox', { name: 'Address as recorded' })
+    .fill('Graaff-Reinet');
+  await form.getByRole('button', { name: 'Look up' }).click();
+  await page
+    .getByRole('listbox', { name: 'Address matches' })
+    .getByRole('option')
+    .first()
+    .click();
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(form).toHaveCount(0);
+
+  await open(second);
+  await form.getByRole('checkbox', { name: 'Place not known' }).check();
+  await expect(form.getByLabel('Coordinates')).toHaveCount(0);
+  await expect(form.getByLabel('Place name')).toHaveCount(0);
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(form).toHaveCount(0);
+
+  const pinsOf = async () => {
+    const response = await page.request.get('/data/pins', { maxRetries: 3 });
+
+    return ((await response.json()) as { pins: TreePin[] }).pins.filter(
+      pin =>
+        !known.has(pin.id) &&
+        pin.qualifier === 'EXACT' &&
+        [first, second].includes(pin.date1)
+    );
+  };
+
+  await expect.poll(async () => (await pinsOf()).length).toBe(2);
+
+  const [early, late] = (await pinsOf()).toSorted((a, b) =>
+    a.date1.localeCompare(b.date1)
+  );
+
+  expect(early!.inferredFrom).toBeUndefined();
+  expect(late!.inferredFrom).toBe(early!.id);
+  expect([late!.latitude, late!.longitude]).toEqual([
+    early!.latitude,
+    early!.longitude,
+  ]);
+});
+
 // PIN-01, PIN-02: a new Person shows in the Person field, and a residence FROM 1840 TO 1855 shows at
 // 1850, hides at 1860 and stays after a reload. Each slot shifts the dates 30 years earlier, so
 // copies of this test side by side do not count each other's Pins.

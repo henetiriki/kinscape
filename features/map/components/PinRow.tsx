@@ -6,11 +6,10 @@ import type { ListedPin, OffMapReason } from '@ks/lib/domain/pins/types';
 import { TextLink } from '@ks/app/components/actions/TextLink';
 import { Text } from '@ks/app/components/foundation/Text';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
-import { fanPinName } from '@ks/features/map/components/PinFan';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
-import { EventGlyph, eventLabel } from '@ks/lib/ui/EventGlyph';
+import { EventGlyph, eventLabel, fanPinName } from '@ks/lib/ui/EventGlyph';
 
 import styles from '@ks/features/map/components/PinRow.module.css';
 

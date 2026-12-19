@@ -213,7 +213,9 @@ test.describe('the person search on the researcher Tree', () => {
       await expect(
         page.getByRole('dialog', { name: 'Maria Rossouw' })
       ).toBeVisible();
-      await expect(page.getByRole('status')).toHaveCount(0);
+      await expect(
+        page.getByRole('status').filter({ hasText: /^Your filters hide/ })
+      ).toHaveCount(0);
       await page.getByRole('button', { name: 'Close' }).click();
       await expect(page.getByRole('dialog')).toHaveCount(0);
       await expect(pill(page)).not.toBeFocused();

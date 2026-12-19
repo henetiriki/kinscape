@@ -161,8 +161,8 @@ const skipReason = (view: View): string | undefined => {
     : undefined;
 };
 
-// The backticked paths in the first column of a plan's Files that change table. A build strikes
-// through a row whose file it did not change (`~~`), and that row names no path.
+// The backticked paths in the first column of a plan's Files that change table. A build marks a
+// row whose file it did not change with `~~`, and that row names no path.
 export const tablePaths = (plan: string): string[] =>
   tableRows(plan)
     .filter(([first]) => !first.trim().startsWith('~~'))

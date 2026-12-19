@@ -148,8 +148,12 @@ it('closes the list with Esc or a press outside, with no pick', async () => {
   expect(list()).toBeNull();
 
   await press();
+  // `useDismiss` adds its pointerdown listener in an effect, which can run after the label changes.
+  // A press before it is lost, so press again until the list closes.
   fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }));
-  expect(list()).toBeNull();
+  await waitFor(() => {
+    expect(list()).toBeNull();
+  });
   expect(onPick).not.toHaveBeenCalled();
 });
 

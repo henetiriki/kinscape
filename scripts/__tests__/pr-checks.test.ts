@@ -389,6 +389,29 @@ describe('Edited tests', () => {
     }
   });
 
+  it('counts a snapshot and a contract suite, which hold expected values', () => {
+    for (const filename of [
+      'features/map/__tests__/__snapshots__/style.test.ts.snap',
+      'server/trees/__tests__/contract.ts',
+      'server/auth/__tests__/session-contract.ts',
+      'server/auth/__tests__/throttle-contract.ts',
+    ]) {
+      expect(check({ files: [{ filename, status: 'modified' }] }).code).toBe(1);
+    }
+  });
+
+  it('does not count a file that only names a snapshot or a contract', () => {
+    for (const filename of [
+      'lib/snapshots/a.snap',
+      'lib/contract.ts',
+      'server/__tests__/contract-helper.mts',
+    ]) {
+      expect(
+        check({ files: [{ filename, status: 'modified' }] }).lines
+      ).toContain('Edited tests: pass.');
+    }
+  });
+
   it('fails with no approval commit', () => {
     const subjects = [
       'plan(C1): draft',
@@ -428,14 +451,33 @@ describe('Edited tests', () => {
     expect(refs.some(call => call.includes(`ref=${APPROVED}`))).toBe(false);
   });
 
-  it('treats a plan that the approval commit lacks as empty', () => {
-    expect(
-      check({
-        approvedPlans: { [PLAN_PATH]: null },
-        files: files(edited('modified')),
-        plans: listing('lib/__tests__/a.test.ts'),
-      }).code
-    ).toBe(1);
+  it('treats a plan that the approval commit lacks as empty, and still reads the others', () => {
+    const second = 'plans/chores/C2-y.md';
+    const both = [
+      edited('modified'),
+      { filename: PLAN_PATH },
+      { filename: second },
+    ];
+    const { code, lines } = check({
+      approvedPlans: { [PLAN_PATH]: null },
+      files: both,
+      plans: { [second]: listing('lib/__tests__/a.test.ts')[PLAN_PATH] },
+    });
+
+    // A 404 that threw would fail the check with "reading the plans failed", and so would the code.
+    expect(lines).not.toContain('failed');
+    expect(code).toBe(0);
+  });
+
+  it('fails a test when the only plan is missing at the approval commit', () => {
+    const { code, lines } = check({
+      approvedPlans: { [PLAN_PATH]: null },
+      files: files(edited('modified')),
+      plans: listing('lib/__tests__/a.test.ts'),
+    });
+
+    expect(code).toBe(1);
+    expect(lines).toContain('`lib/__tests__/a.test.ts` is edited');
   });
 
   it('fails with the reason when the commits cannot be read', () => {

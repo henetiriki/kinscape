@@ -48,8 +48,13 @@ const SKIPPED_BRANCHES = [
 ];
 // The Size check counts each line under __tests__/ and e2e/ as test code.
 const TEST_FILE = /(?:^|\/)__tests__\/|^e2e\//;
-// The Edited tests check guards a test that can fail. A helper or a fixture has no assertion to weaken.
-const TEST_NAME = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
+// The Edited tests check guards each file that holds an expected value: a test or spec, its snapshot
+// (`vitest -u` rewrites it) and a contract suite that two adapters run. A helper or a fixture has none.
+const TEST_NAMES = [
+  /\.(?:test|spec)\.[cm]?[jt]sx?$/,
+  /(?:^|\/)__snapshots__\/[^/]+\.snap$/,
+  /(?:^|\/)__tests__\/[^/]*contract[^/]*\.ts$/,
+];
 // The first line of the commit that approves a plan (scripts/agent-approve.mts and a local session write it).
 const APPROVAL = /^plan\([^)]+\): approved by @\S+$/;
 const TESTS_ACCEPTED = 'tests: accepted';
@@ -217,7 +222,9 @@ const editedTests = ({ approved, view }: Ctx, files: Changed[]): string[] => {
   const edited = files.filter(
     ({ filename, previous_filename, status }) =>
       EDITED.includes(status) &&
-      [filename, previous_filename].some(path => TEST_NAME.test(path ?? ''))
+      [filename, previous_filename].some(path =>
+        TEST_NAMES.some(name => name.test(path ?? ''))
+      )
   );
 
   if (

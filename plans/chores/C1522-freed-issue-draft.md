@@ -78,3 +78,5 @@ Lines 4 to 7 of `.github/workflows/claude-unblock.yml` say that a freed issue be
 - `scripts/agent-approve.mts` and its label move.
 
 ## Deviations
+
+- `claude-unblock.yml`: lines 8 and 9 of the header comment also change, because they named only a Spec.

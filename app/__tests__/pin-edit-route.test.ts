@@ -13,10 +13,12 @@ import {
   OTHER_PIN,
   PERSON,
   PIN,
+  PLACE,
   setupRoute,
 } from '@ks/app/__tests__/pin-trees';
 import { GET } from '@ks/app/data/pins/[id]/edit/route';
 import { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
+import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 
 const NO_PLACE_PIN = '01900000-0000-7000-b000-0000000000d3';
 
@@ -97,11 +99,111 @@ describe('GET /data/pins/{id}/edit', () => {
       address: '',
       date: '1851',
       eventType: 'residence',
+      inferred: { date1: '1850', eventType: 'baptism', qualifier: 'EXACT' },
       notes: '',
       personId: PERSON,
       sources: '',
       version: 1,
     });
+  });
+
+  // PIN-10
+  it('sends the giving Pin and the Place name on the first day of a Pin with no Place', async () => {
+    const made = await setup();
+    const tree = await made.open('a');
+    const names = await tree.places.getNames(PLACE as never);
+
+    await tree.places.saveNames(
+      placeNamesInputSchema.parse({
+        names: [{ name: 'Graaff-Reinet' }],
+        placeId: PLACE,
+      }),
+      names!.version
+    );
+    await tree.pins.create(
+      pinInputSchema.parse({
+        date: '1860',
+        eventType: 'residence',
+        id: NO_PLACE_PIN,
+        personId: PERSON,
+      })
+    );
+    made.signInAs('a');
+
+    const body = (await (await ask(NO_PLACE_PIN)).json()) as Record<
+      string,
+      unknown
+    >;
+
+    expect(body.inferred).toEqual({
+      date1: '1850',
+      eventType: 'baptism',
+      placeName: 'Graaff-Reinet',
+      qualifier: 'EXACT',
+    });
+    expect(JSON.stringify(body)).not.toContain(PIN);
+    expect(JSON.stringify(body)).not.toContain(PLACE);
+  });
+
+  // PIN-10
+  it('sends no Place name when the Place has no name on that day', async () => {
+    const made = await setup();
+    const tree = await made.open('a');
+
+    await tree.pins.create(
+      pinInputSchema.parse({
+        date: '1860',
+        eventType: 'residence',
+        id: NO_PLACE_PIN,
+        personId: PERSON,
+      })
+    );
+    made.signInAs('a');
+
+    const body = (await (await ask(NO_PLACE_PIN)).json()) as {
+      inferred: Record<string, unknown>;
+    };
+
+    expect(body.inferred).toEqual({
+      date1: '1850',
+      eventType: 'baptism',
+      qualifier: 'EXACT',
+    });
+  });
+
+  // PIN-10
+  it('sends no giving Pin for a Pin with its own Place', async () => {
+    const { signInAs } = await setup();
+
+    signInAs('a');
+
+    expect(await (await ask(PIN)).json()).not.toHaveProperty('inferred');
+  });
+
+  // PIN-10
+  it('sends no giving Pin for an Unmapped pin', async () => {
+    const made = await setup();
+    const tree = await made.open('a');
+    const other = '01900000-0000-7000-8000-0000000000a2';
+
+    await tree.persons.create({
+      givenNames: 'Jan',
+      id: other,
+      surname: 'Smit a',
+    } as never);
+    await tree.pins.create(
+      pinInputSchema.parse({
+        date: '1860',
+        eventType: 'residence',
+        id: NO_PLACE_PIN,
+        personId: other,
+      })
+    );
+    made.signInAs('a');
+
+    expect(await (await ask(NO_PLACE_PIN)).json()).not.toHaveProperty(
+      'inferred'
+    );
   });
 
   // NFR-10

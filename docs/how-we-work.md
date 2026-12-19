@@ -97,7 +97,7 @@ Each issue has one Type (Intent, Spec, Bug, Chore) and one status label.
 
 | Label                     | Meaning                                                              | Ball is with                                             |
 | ------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------- |
-| `status: draft`           | Still being written                                                  | Author                                                   |
+| `status: draft`           | Still being written, or freed by a closed blocker                    | Author, or the tech lead for a freed issue               |
 | `status: ready-for-po`    | Needs the PO to read, answer, approve or try a preview               | **PO**                                                   |
 | `status: ready-for-dev`   | Approved; a person picks it up                                       | Tech lead                                                |
 | `status: ready-for-agent` | Claude's turn; the tech lead's label starts a plan                   | Claude                                                   |
@@ -107,7 +107,7 @@ An open decision is not `blocked`: the ball is with whoever decides it.
 
 ## Linking issues
 
-- If an open issue must close first, set GitHub's "blocked by" link. It stops the plan and build. When the blocker closes, `blocked` becomes `draft`. The owner checks the issue, then sets its status.
+- If an open issue must close first, set GitHub's "blocked by" link. It stops the plan and build. When the blocker closes, `blocked` becomes `draft`. The tech lead checks the issue, then sets its status.
 - On a blocked Bug or Chore, also set `status: blocked`. A draft Spec keeps `status: draft`.
 - If an earlier issue is the reason for this one, set the "relates to" link. For a Bug, it is the cause. For a Spec or Chore, it is the issue that it continues.
 - Write no `Blocked by #n` or `Relates to #n` in a body. If a reader would misuse a link, write the reason.

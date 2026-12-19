@@ -80,3 +80,6 @@ Lines 4 to 7 of `.github/workflows/claude-unblock.yml` say that a freed issue be
 ## Deviations
 
 - `claude-unblock.yml`: lines 8 and 9 of the header comment also change, because they named only a Spec.
+- One `build(C1522)` commit holds the rows for the script, its test and `docs/how-we-work.md`.
+- `refineStep` derives each mode from `TYPES` in `scripts/issue-status.mts`, so there is no `REFINE` map.
+- `docs/how-we-work.md`: the `status: draft` row also changes, and the _Linking issues_ line names the tech lead.

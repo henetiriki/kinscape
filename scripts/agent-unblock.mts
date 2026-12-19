@@ -3,6 +3,8 @@ import { appendFileSync } from 'node:fs';
 
 import type { Gh } from '#ks/scripts/types.ts';
 
+import { TYPES } from '#ks/scripts/issue-status.mts';
+
 // Runs when an issue closes (claude-unblock.yml). For each issue it was blocking (GitHub's "blocked
 // by" links) that has no other open blocker left:
 //   - labelled `status: blocked`: say so, mention the repo owner, and swap the label for
@@ -102,20 +104,11 @@ const waitLines = (owner: string): string[] => [
   `@${owner}: wait for its comment.`,
 ];
 
-// The `/refine` mode of each issue Type that has one. An Intent or an issue with no Type has none.
-const REFINE: Record<string, string> = {
-  Bug: 'bug',
-  Chore: 'chore',
-  Spec: 'spec',
-};
-
-const refineStep = ({ number, type }: Linked): string => {
-  const mode = type ? REFINE[type.name] : undefined;
-
-  return mode
-    ? `run \`/refine ${mode} ${number}\` to check the issue`
+// The `/refine` mode of a Spec, Bug or Chore is its Type in lowercase. Another Type has none.
+const refineStep = ({ number, type }: Linked): string =>
+  type && TYPES.includes(type.name)
+    ? `run \`/refine ${type.name.toLowerCase()} ${number}\` to check the issue`
     : 'check the issue';
-};
 
 // A trusted owner waits for the refresh comment, then acts; another owner acts at once.
 const nextLines = (owner: string, refresh: boolean, step: string): string[] =>

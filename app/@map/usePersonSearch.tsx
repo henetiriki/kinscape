@@ -24,7 +24,7 @@ import { matchPlaces, rowsOn } from '@ks/lib/domain/places/find.mts';
 type NextMessage = PersonMessage | PlaceMessage;
 
 type PersonMessage = {
-  kind: 'filters' | 'none' | 'off-map';
+  kind: 'filters';
   name: string;
   /** The first Pin that the filters hide: "Clear filters" opens its popup. */
   pin?: MapPin;
@@ -62,10 +62,6 @@ const textOf = (message: SearchMessage): string => {
   switch (message.kind) {
     case 'filters':
       return `Your filters hide the pins of ${name}.`;
-    case 'none':
-      return `${name} has no pins yet.`;
-    case 'off-map':
-      return `${name} has no pins on the map.`;
     case 'place-filters':
       return `Your filters hide the pins at ${name}.`;
     case 'place-jump':
@@ -84,17 +80,15 @@ export const moveOf = (
 });
 
 /**
- * What a pick does. A Person with no Pin the map can show gets a message and no move. Hidden Pins
- * get a move and a message. A kept Pin gets a move that opens its popup when it ends.
+ * What a pick does. A Person with no Pin the map can show gets no move and no message: the panel
+ * says why. Hidden Pins get a move and a message. A kept Pin gets a move that opens its popup when it ends.
  */
 export const outcomeOf = (
   first: FirstPin,
   name: string,
   onOpen: (id: string) => void
 ): { message?: PersonMessage; move?: SearchMove } => {
-  if (first.kind === 'none' || first.kind === 'off-map') {
-    return { message: { kind: first.kind, name } };
-  }
+  if (first.kind === 'none' || first.kind === 'off-map') return {};
 
   const { pin } = first;
   const move = moveOf(first);
@@ -168,10 +162,6 @@ const pickOf = (
         pins,
         years,
       });
-
-/** The message that a desktop shows. The panel says "no pins" and "off the map", so those two go. */
-const desktopMessage = (message?: NextMessage) =>
-  message?.kind === 'none' || message?.kind === 'off-map' ? undefined : message;
 
 /** The button of a message and what it does, or none. */
 const actionOf = (
@@ -272,6 +262,17 @@ export const usePersonSearch = ({
   };
 
   const onPick: Search['onPick'] = (row, map) => {
+    // A phone Person pick opens the sheet and moves nothing (M3.4.10 D3): the sheet holds the rows.
+    if (phone && row.kind === 'person') {
+      const name = nameOf(people.find(({ id }) => id === row.id)!);
+
+      setText(name);
+      close();
+      onPerson(row.id, name);
+
+      return { message: false };
+    }
+
     const pick = pickOf(row, map, {
       keeps,
       onOpen,
@@ -283,12 +284,12 @@ export const usePersonSearch = ({
 
     setText(pick.text);
 
-    const message = phone ? pick.message : desktopMessage(pick.message);
+    const { message } = pick;
 
     if (message) show(message);
     else close();
 
-    if (!phone && row.kind === 'person') onPerson(row.id, pick.text);
+    if (row.kind === 'person') onPerson(row.id, pick.text);
 
     // A move leaves the open popup behind. A Place pick always moves, even if the camera stays.
     if (pick.move) onClose();

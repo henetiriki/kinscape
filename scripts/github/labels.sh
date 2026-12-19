@@ -19,6 +19,8 @@ fix-review|FBCA04|Claude fixes the review's findings on this PR
 resolve-conflict|0E8A16|Claude merges main into this PR and resolves the conflicts
 # The tech lead adds it to a pull request over the line cap of pr-checks.mts
 size: accepted|5319E7|The tech lead accepts a PR over the line cap
+# The tech lead adds it to a pull request that edits a test which the approved plan does not list
+tests: accepted|1D76DB|The tech lead accepts an edited test that the approved plan does not list
 EOF
 }
 

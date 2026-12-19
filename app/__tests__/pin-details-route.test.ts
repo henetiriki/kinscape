@@ -18,8 +18,12 @@ import {
 } from '@ks/app/__tests__/pin-trees';
 import { GET } from '@ks/app/data/pins/[id]/route';
 import { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
+import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 
 // PIN-02, NFR-03, NFR-10. Data is synthetic.
+const NO_PLACE_PIN = '01900000-0000-7000-b000-0000000000d3';
+const LONELY = '01900000-0000-7000-8000-0000000000a3';
+
 const ask = (id: string) =>
   GET(new Request('https://x'), { params: Promise.resolve({ id }) });
 
@@ -76,23 +80,117 @@ describe('GET /data/pins/{id}', () => {
     );
   });
 
-  // PIN-10
-  it('answers 404 with no body for a Pin with no Place', async () => {
+  // PIN-05, PIN-10
+  it('answers a Pin with an inferred Place with its own address, the precision and names of that Place, and an empty chain', async () => {
     const made = await setup();
+    const tree = await made.open('a');
 
-    await (
-      await made.open('a')
-    ).pins.create(
+    await tree.pins.create(
       pinInputSchema.parse({
+        address: '2 Market Square',
         date: '1851',
         eventType: 'residence',
-        id: '01900000-0000-7000-b000-0000000000d3',
+        id: NO_PLACE_PIN,
         personId: PERSON,
       })
     );
     made.signInAs('a');
 
-    const response = await ask('01900000-0000-7000-b000-0000000000d3');
+    const response = await ask(NO_PLACE_PIN);
+    const body = (await response.json()) as Record<string, unknown>;
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual({
+      address: '2 Market Square',
+      chain: [],
+      eventType: 'residence',
+      givenNames: 'Ana',
+      placeNames: [],
+      placeVersion: expect.any(Number),
+      precision: 'town',
+      surname: 'Smit a',
+    });
+  });
+
+  // PIN-10
+  it('sends the names of the inferred Place', async () => {
+    const made = await setup();
+    const tree = await made.open('a');
+    const place = await tree.places.get(
+      PLACE as Parameters<typeof tree.places.get>[0]
+    );
+
+    await tree.places.saveNames(
+      placeNamesInputSchema.parse({
+        names: [{ name: 'Kaapstad' }],
+        placeId: PLACE,
+      }),
+      place!.version
+    );
+    await tree.pins.create(
+      pinInputSchema.parse({
+        date: '1851',
+        eventType: 'residence',
+        id: NO_PLACE_PIN,
+        personId: PERSON,
+      })
+    );
+    made.signInAs('a');
+
+    const body = (await (await ask(NO_PLACE_PIN)).json()) as {
+      placeNames: { name: string }[];
+    };
+
+    expect(body.placeNames).toMatchObject([{ name: 'Kaapstad' }]);
+  });
+
+  // PIN-10
+  it('reads the Pins of the Person of the Pin only, not of the Tree', async () => {
+    const made = await setup();
+    const tree = await made.open('a');
+
+    await tree.pins.create(
+      pinInputSchema.parse({
+        date: '1851',
+        eventType: 'residence',
+        id: NO_PLACE_PIN,
+        personId: PERSON,
+      })
+    );
+    made.signInAs('a');
+
+    const person = vi.spyOn(made.store, 'listPersonPins');
+    const all = vi.spyOn(made.store, 'listPins');
+
+    expect((await ask(NO_PLACE_PIN)).status).toBe(200);
+    expect(person).toHaveBeenCalledTimes(1);
+    expect(person).toHaveBeenCalledWith(
+      expect.objectContaining({ personId: PERSON })
+    );
+    expect(all).not.toHaveBeenCalled();
+  });
+
+  // PIN-10
+  it('answers 404 with no body for an Unmapped pin', async () => {
+    const made = await setup();
+    const tree = await made.open('a');
+
+    await tree.persons.create({
+      givenNames: 'Berta',
+      id: LONELY,
+      surname: 'Smit a',
+    } as never);
+    await tree.pins.create(
+      pinInputSchema.parse({
+        date: '1851',
+        eventType: 'residence',
+        id: NO_PLACE_PIN,
+        personId: LONELY,
+      })
+    );
+    made.signInAs('a');
+
+    const response = await ask(NO_PLACE_PIN);
 
     expect(response.status).toBe(404);
     expect(await response.text()).toBe('');

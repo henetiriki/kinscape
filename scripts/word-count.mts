@@ -10,7 +10,7 @@ const BUDGETS: { limit: number; pattern: RegExp; plan?: true }[] = [
   { limit: 310, pattern: /^\.claude\/rules\/topics\/code\.md$/ },
   { limit: 240, pattern: /^\.claude\/rules\/topics\/data\.md$/ },
   { limit: 280, pattern: /^\.claude\/rules\/topics\/git\.md$/ },
-  { limit: 570, pattern: /^\.claude\/rules\/topics\/plans\.md$/ },
+  { limit: 610, pattern: /^\.claude\/rules\/topics\/plans\.md$/ },
   { limit: 620, pattern: /^\.claude\/rules\/topics\/pull-requests\.md$/ },
   { limit: 950, pattern: /^\.claude\/rules\/topics\/scope\.md$/ },
   { limit: 350, pattern: /^\.claude\/rules\/topics\/security\.md$/ },

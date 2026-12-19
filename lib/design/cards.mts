@@ -252,6 +252,7 @@ export const PHONE_CARDS = [
   'Modal',
   'NoticeCard',
   'PageHeader',
+  'PersonSheet',
   'PickerRow',
   'PinPopup',
   'PlaceNameRow',

@@ -64,6 +64,7 @@ export const CONTROLS: Control[] = [
   { name: 'PinFan', path: 'features/map/components/PinFan.tsx' },
   { name: 'PinRow', path: 'features/map/components/PinRow.tsx' },
   { name: 'PersonPanel', path: 'features/map/components/PersonPanel.tsx' },
+  { name: 'PersonSheet', path: 'features/map/components/PersonPanel.tsx' },
   { name: 'EventGlyph', path: 'lib/ui/EventGlyph.tsx' },
   { name: 'Panel', path: 'features/map/components/Panel.tsx' },
   { name: 'LayerGroup', path: 'features/map/components/LayerGroup.tsx' },

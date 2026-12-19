@@ -1128,6 +1128,19 @@ export const CARDS: Card[] = [
     ],
   },
   {
+    design: ['Ocean group marker'],
+    group: 'Map',
+    handlers: ['onClick'],
+    height: 140,
+    name: 'OceanGroup',
+    pad: 0,
+    states: [
+      ...linkGrid('OceanGroup', state => ({ props: { count: 3, state } })),
+      one('OceanGroup · selected', { count: 3, selected: true }),
+      one('OceanGroup · 1 Pin', { count: 1 }),
+    ],
+  },
+  {
     design: ['Fan of Pins'],
     group: 'Map',
     handlers: ['onOpen'],

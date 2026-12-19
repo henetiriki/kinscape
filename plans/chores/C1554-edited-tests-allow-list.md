@@ -102,7 +102,7 @@ Recommended: A, because the cut would reword rules that this Chore does not chan
 
 - Big: five existing tests change that the approved table did not list: `plan-rule-citations.test.ts` (the anchor `files-table`), `word-count.test.ts` (the `plans.md` budget), `agent-settings.test.ts` (cases for the new deny rules), `AddressLookup.test.tsx` (an `act` runs the effect of `useDismiss` before the press outside, after the failed check `test-shard (2)`) and `pr-checks.test.ts` cases that the review named. The new `Edited tests` check fails this PR until the tech lead adds `tests: accepted`. No assertion is loosened.
 - D1 sets the `plans.md` budget to 610, not 600: the new paragraph has 83 words.
-- `TEST_NAME` also counts `__snapshots__/*.snap` and `__tests__/*contract*.ts` (review finding, tech lead's decision). The contract suites hold assertions that two adapters run.
+- `TEST_NAMES` also counts `__snapshots__/*.snap` and `__tests__/*contract*.ts` (review finding, tech lead's decision). The contract suites hold assertions that two adapters run.
 - `.github/agent/settings.json` denies `gh pr edit *--add-label*accepted*` and `gh issue edit *--add-label*accepted*`, so the build agent cannot add `tests: accepted` or `size: accepted` (review finding, tech lead's decision).
 - The text of the `plans.md` paragraph and the `build.md` step differs from the drafts that the approach first held: the files hold the text, and the approach links to them.
-- `pr-checks.mts` keeps `TEST_FILE` and adds `TEST_NAME` for the edited-tests check: `counts` uses `TEST_FILE` for the Size estimate of `spec-size-local.mts`.
+- `pr-checks.mts` keeps `TEST_FILE` and adds `TEST_NAMES` for the edited-tests check: `counts` uses `TEST_FILE` for the Size estimate of `spec-size-local.mts`.

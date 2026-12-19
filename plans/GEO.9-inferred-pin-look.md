@@ -2,7 +2,7 @@
 
 - **Spec:** #1514
 - **Requirement IDs:** [PIN-10](../docs/requirements.md#pin-10), [PIN-05](../docs/requirements.md#pin-05), [NFR-05](../docs/requirements.md#nfr-05)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -55,7 +55,7 @@ Behaviour 3 and Spec D6 keep the line and "Give a place" out of the loading stat
 - **B.** The loading popup draws the chain bars as now, with no action row. The bars go when the details load.
 - **Other:** your own.
 
-Recommended: A, because the popup then never draws a chain that the Pin cannot have (PIN-05).
+**Answer: A** (@henetiriki)
 
 **D8 · The ring of a Pin with an uncertain date** · Decides: PO
 
@@ -65,7 +65,7 @@ EXP-02 fades the glyph of a Pin with a Fuzzy date to `map.pin.fuzzy-opacity`. Be
 - **B.** The ring fades with the glyph.
 - **Other:** your own.
 
-Recommended: A, because the ring marks the Place, not the date, and the map then matches the legend.
+**Answer: A** (@henetiriki)
 
 **D9 · Size** · Decides: Tech lead
 
@@ -75,7 +75,7 @@ The Spec estimate is about 1,180 lines. The cap of `scripts/pr-checks.mts` is 66
 - **B.** Split the Spec: the legend row goes to a new Spec. Cost: the draft board stays until both merge.
 - **Other:** your own.
 
-Recommended: A, because step 4 of [A component that is not built](../design/COMPONENTS.md#a-component-that-is-not-built) deletes the draft board only when each of its notes is built.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

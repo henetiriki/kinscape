@@ -56,6 +56,7 @@ const RULE_FILES: {
           'related-issues',
           'pattern-files',
           'design-files',
+          'files-table',
           'decisions',
         ],
         heading: 'Before you draft',

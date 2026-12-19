@@ -17,7 +17,7 @@ import { Icon } from '@ks/app/components/foundation/Icon';
 import { Text } from '@ks/app/components/foundation/Text';
 import { PlacedAt } from '@ks/app/components/overlays/PlacedAt';
 import { PopupPointer } from '@ks/app/components/overlays/Popup';
-import { EventGlyph, eventLabel } from '@ks/lib/ui/EventGlyph';
+import { EventGlyph, eventLabel, fanPinName } from '@ks/lib/ui/EventGlyph';
 
 import styles from '@ks/app/components/overlays/PinPopup.module.css';
 
@@ -30,6 +30,11 @@ type PinPopupArgs = {
   event: EventType;
   /** A floating popup on a desktop; a sheet region on a phone; `inline` fills the details of the date sheet. */
   form?: 'floating' | 'inline' | 'sheet';
+  /**
+   * The Place is inferred from another Pin (PIN-10): the loaded state draws "Place inferred from
+   * {from}" in place of the Place line, and no chain. `onGive` adds "Give a place" to the floating popup.
+   */
+  inferred?: { from: string; onGive?: () => void };
   /** The Person's name; the loaded state shows it. */
   name?: string;
   /** "Add a pin here" in the floating popup calls it. */
@@ -141,6 +146,7 @@ const Body = ({ address, state }: Pick<PinPopupArgs, 'address' | 'state'>) =>
 
 const Actions = ({
   floating,
+  inferred,
   loaded,
   onAddHere,
   onEdit,
@@ -148,6 +154,8 @@ const Actions = ({
   state,
 }: {
   floating: boolean;
+  /** A Pin with an inferred Place has no "Add a pin here" and no "Edit" (the link is in the line). */
+  inferred: boolean;
   loaded: boolean;
 } & Pick<PinPopupArgs, 'onAddHere' | 'onEdit' | 'onRetry' | 'state'>) => {
   if (state === 'failed') {
@@ -161,7 +169,8 @@ const Actions = ({
   }
 
   return (
-    floating && (
+    floating &&
+    !inferred && (
       <div className={styles.actions}>
         <Button disabled={!loaded} onClick={onAddHere} variant='primary'>
           Add a pin here
@@ -241,22 +250,64 @@ const Docked = ({
     </section>
   );
 
+/** The line of a Pin with an inferred Place (PIN-10): where the Place comes from, and on a desktop "Give a place". */
+const InferredLine = ({
+  event,
+  floating,
+  inferred,
+  reading,
+}: {
+  floating: boolean;
+} & Pick<PinPopupArgs, 'event' | 'reading'> &
+  Required<Pick<PinPopupArgs, 'inferred'>>) => (
+  <div className={styles.place}>
+    <Text variant='body'>Place inferred from {inferred.from}</Text>
+    {floating && inferred.onGive && (
+      <TextLink
+        aria-label={`Give a place, ${fanPinName({ event, reading })}`}
+        onClick={inferred.onGive}>
+        Give a place
+      </TextLink>
+    )}
+  </div>
+);
+
 const Details = ({
   address,
   chain,
+  event,
+  floating,
+  inferred,
   place,
   reading,
   recorded,
   state,
-}: Pick<
+}: { floating: boolean } & Pick<
   PinPopupArgs,
-  'address' | 'chain' | 'place' | 'reading' | 'recorded' | 'state'
+  | 'address'
+  | 'chain'
+  | 'event'
+  | 'inferred'
+  | 'place'
+  | 'reading'
+  | 'recorded'
+  | 'state'
 >) => (
   <>
     <Dates reading={reading} recorded={recorded} />
-    {state === 'loaded' && <PlaceLine place={place} />}
+    {state === 'loaded' &&
+      (inferred ? (
+        <InferredLine
+          event={event}
+          floating={floating}
+          inferred={inferred}
+          reading={reading}
+        />
+      ) : (
+        <PlaceLine place={place} />
+      ))}
     <Body address={address} state={state} />
-    {state !== 'failed' && chain}
+    {state !== 'failed' && !inferred && chain}
   </>
 );
 
@@ -287,10 +338,13 @@ export const PinPopup = ({
       onName={form === 'sheet' ? undefined : onName}
     />
   );
-  const details = <Details {...content} state={state} />;
+  const details = (
+    <Details {...content} event={event} floating={floating} state={state} />
+  );
   const actions = (
     <Actions
       floating={floating}
+      inferred={content.inferred !== undefined}
       loaded={loaded}
       onAddHere={onAddHere}
       onEdit={onEdit}

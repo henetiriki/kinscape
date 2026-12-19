@@ -111,6 +111,8 @@ describe('buildStyle', () => {
       'pins-uncertainty',
       'pins-halo',
       'pins-selected',
+      'pins-inferred-halo',
+      'pins-inferred',
       'pins',
     ]);
 

@@ -16,6 +16,7 @@ import { PlaceMarker } from '@ks/features/map/components/PlaceMarker';
 import { spanFilter } from '@ks/features/map/filter';
 import { GLYPH } from '@ks/features/map/icons';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
+import { dashedRing } from '@ks/lib/domain/map/ring.mts';
 import {
   aloneParts,
   groupByPlace,
@@ -40,12 +41,15 @@ const ringRadius = ({ radius, width }: { radius: number; width: number }) =>
 /** The image id of an Event type is this prefix and its name; the style builds it the same way. */
 const PREFIX = 'pin-';
 
+/** The image of the dashed ring; it draws at `icon-size` 1, so its outer edge is 14px from the centre. */
+const RING_IMAGE = `${PREFIX}inferred-ring`;
+
 /**
  * A single Pin for the days of `part`, on which its Place shows no other Pin. An uncertain Pin has
  * a `step` (EXP-02); a Pin of one day has no `step` key.
  */
 const featureOf = (pin: MapPin, part: Validity): Feature<Point> => {
-  const { eventType, id, latitude, longitude } = pin;
+  const { eventType, id, inferredFrom, latitude, longitude } = pin;
   const step = haloStepOf(pin);
 
   return {
@@ -53,6 +57,7 @@ const featureOf = (pin: MapPin, part: Validity): Feature<Point> => {
     properties: {
       eventType,
       id,
+      ...(inferredFrom !== undefined && { inferred: true }),
       ...(step && { step }),
       validFrom: part.validFrom,
       validTo: part.validTo,
@@ -90,9 +95,17 @@ const pinFilters: Layer['filters'] = (day, open) => {
     ['==', ['get', 'id'], open ?? ''],
   ];
 
+  const inferred: ExpressionSpecification = [
+    'all',
+    spanFilter(day),
+    ['==', ['get', 'inferred'], true],
+  ];
+
   return {
     pins: spanFilter(day),
     'pins-halo': ring,
+    'pins-inferred': inferred,
+    'pins-inferred-halo': inferred,
     'pins-selected': ring,
   };
 };
@@ -120,6 +133,30 @@ const STYLE_LAYERS: Layer['layers'] = [
     },
     source: 'pins',
     type: 'circle',
+  },
+  // The ring of a Pin with an inferred Place (PIN-10): a white edge, then the dashed ring on it.
+  {
+    id: 'pins-inferred-halo',
+    paint: {
+      'circle-color': 'transparent',
+      'circle-radius': map.inferred.radius,
+      'circle-stroke-color': map.inferred.halo,
+      'circle-stroke-width': map.inferred['halo-width'],
+    },
+    source: 'pins',
+    type: 'circle',
+  },
+  {
+    id: 'pins-inferred',
+    layout: {
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+      'icon-image': RING_IMAGE,
+      'icon-size': 1,
+    },
+    paint: { 'icon-color': map.inferred.colour, 'icon-opacity': 1 },
+    source: 'pins',
+    type: 'symbol',
   },
   {
     id: 'pins',
@@ -187,9 +224,12 @@ export const pinsLayer = (
       `${pins.filter(({ shown }) => isCurrentOn(shown, day)).length} of ${mapPins.length} shown on this date`,
     filters: pinFilters,
     group: 'pins',
-    icons: Object.fromEntries(
-      EVENT_ORDER.map(event => [`${PREFIX}${event}`, EVENT_PATHS[event]])
-    ),
+    icons: {
+      ...Object.fromEntries(
+        EVENT_ORDER.map(event => [`${PREFIX}${event}`, EVENT_PATHS[event]])
+      ),
+      [RING_IMAGE]: dashedRing(map.inferred),
+    },
     id: PINS_LAYER_ID,
     label: 'Pins',
     layers: STYLE_LAYERS,

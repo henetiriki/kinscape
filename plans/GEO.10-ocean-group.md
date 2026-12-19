@@ -93,11 +93,11 @@ Behaviour 5 shows no group "after a failed load". After a save, the Pins load ag
 | `app/screens/map-no-place/MapNoPlaceScreen.tsx`, `app/screens/map-no-place/ocean/page.tsx`, `app/screens/map-no-place/__tests__/page.test.tsx` | planned    | Changed, new  | Look `ocean`                                                             |
 | `design/screens.json`                                                                                                                          | planned    | Changed       | Two blocking entries                                                     |
 | `lib/design/__tests__/screens.test.ts`                                                                                                         | planned    | Changed       | `NO_ENTRY` loses three names; the `map-no-place` blocker names the group |
-| ~~`design/topics/components.md`~~                                                                                                              | planned    | Changed       | Trim the group and legend bullets to the look                            |
-| ~~`design/canvas/project/Map-pin-count.dc.html`, `Map-pin-fan-phone.dc.html`, `Map.dc.html`~~                                                  | planned    | Changed       | Step 7 swaps                                                             |
-| ~~`design/canvas/project/Draft-ocean-group.dc.html`, `design/source/draft-ocean-group.html`, `design/draft-ocean-group.jpg`~~                  | planned    | Deleted       | Draft board                                                              |
-| ~~`design/DESIGN.md`, `design/canvas/export.json`, `lib/design/__tests__/design.test.ts`, `scripts/__tests__/design-export.test.ts`~~          | planned    | Changed       | Records of the draft board; 144 snapshots to 143                         |
-| ~~`design/canvas/project/ds/`, `design/canvas/project/canvas.json`, `design/canvas/VERSION`~~                                                  | planned    | Changed       | Steps 3 to 5                                                             |
+| `design/topics/components.md`                                                                                                                  | planned    | Changed       | Trim the group and legend bullets to the look                            |
+| `design/canvas/project/Map-pin-count.dc.html`, `Map-pin-fan-phone.dc.html`, `Map.dc.html`                                                      | planned    | Changed       | Step 7 swaps                                                             |
+| `design/canvas/project/Draft-ocean-group.dc.html`, `design/source/draft-ocean-group.html`, `design/draft-ocean-group.jpg`                      | planned    | Deleted       | Draft board                                                              |
+| `design/DESIGN.md`, `design/canvas/export.json`, `lib/design/__tests__/design.test.ts`, `scripts/__tests__/design-export.test.ts`              | planned    | Changed       | Records of the draft board; 144 snapshots to 143                         |
+| `design/canvas/project/ds/`, `design/canvas/project/canvas.json`, `design/canvas/VERSION`                                                      | planned    | Changed       | Steps 3 to 5                                                             |
 | `lib/design/__tests__/cards.test.ts`, `scripts/__tests__/design-system.test.ts`                                                                | additional | Changed       | One more card: 19 Map cards and 81 cards                                 |
 | `plans/GEO.10-ocean-group.md`                                                                                                                  | planned    | Changed       | This table and Deviations                                                |
 
@@ -149,8 +149,7 @@ Behaviour 5 shows no group "after a failed load". After a save, the Pins load ag
 
 ## Deviations
 
-- Big: the rows of `design/topics/components.md`, the canvas boards, the draft board, `design/DESIGN.md` and `ds/` are hand-back rows. A local session builds them. Until it trims the "Legend rows, no place" bullet of `components.md`, `lib/design/__tests__/components-text.test.ts` fails: the bullet quotes "No known place", which `Legend.tsx` holds. The bullet "Ocean group marker" quotes the name too.
-- Big: the plan names no `design/DESIGN.md` index change for the card `OceanGroup`. The local session adds it with steps 3 to 5.
+- The halo of the selected ring also insets by the width of the ring's border, so it ends 4px past the ring, as the draft board drew it. `e2e/gallery-looks.spec.ts` checks it.
 - The `OceanGroup` card holds no "no handler" state: a card gives each state the same no-op `onClick`. Its Vitest test and `fixture-ocean-group.spec.ts` prove that look.
 - The `OceanGroup` card names the bullet "Ocean group marker" (`design:` field).
 - `MapNoPlaceScreen` look `legend` now draws the Basemap group and the count 2 on Filters, as the board `map-legend-no-place` does.

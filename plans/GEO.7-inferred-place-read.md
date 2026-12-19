@@ -122,3 +122,13 @@ Spec D3 puts the Unmapped pins in a list of their own. `/data/pins` now answers 
 - The look of an inferred Place, and its popup actions: GEO.9 (#1514).
 - The ocean group and its list: GEO.10 (#1515) and GEO.11 (#1516).
 - The Person panel rows: GEO.12 (#1517).
+
+## Deviations
+
+- `types.ts` also holds `PlacedPin` and `InferredPins`, the result of `inferPlaces` (a0a33a40, 6475a460).
+- `map-pins.mts` exports `unmappedPin`. `mapPins` and `inferPlaces` share it, so the date fields have one home (5d6b76c5).
+- `inferPlaces` keeps the order of its input, and `treePins` takes the `unmapped` list from it (3c7c80df).
+- `listedPins` also sorts the Unmapped pins by `byPinOrder`, so the Person read is stable (1a583db9).
+- `pinDetails` gives an empty chain for a Pin with no `placeId` of its own. The details route finds the inferred Place before it calls `pinDetails` (459deb49, 86a40fc9).
+- The test helper `map-pin.ts` gains `unmappedOf` for the order, filter and infer tests (80b71ac1).
+- `PersonPanel.test.tsx` and `react-18-cases.tsx` are not in _Files that change_. Each `PersonPins` fixture gets `unmapped: []`, so `npm run typecheck` passes (6df9099a).

@@ -2,7 +2,7 @@
 
 - **Spec:** #1522
 - **Requirement IDs:** None: a process Chore.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -33,7 +33,7 @@ Lines 4 to 7 of `.github/workflows/claude-unblock.yml` say that a freed issue be
 - **B.** Change only the comment lines 4 to 7 in this Chore. The job steps, the `refresh` job and the `unblocked` output stay the same. The build rewords the two Constraints. The PR gets `hand-back`, and the tech lead edits the row in a local session. Cost: one local edit.
 - **Other:** your own.
 
-Recommended: B, because a workflow comment that names the wrong label misleads the next reader, and the Constraint's reason (the `refresh` job and the output shape) still holds. A is cheaper and loses only a correct comment for a time.
+**Answer: B** (@henetiriki)
 
 ## Alternatives considered
 

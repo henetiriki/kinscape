@@ -144,7 +144,6 @@ const NO_ENTRY = [
   'pin-form-no-place-off',
   'pin-popup-inferred',
   'pin-popup-inferred-phone',
-  'pin-popup-person-link-phone',
   'relationship-messages',
   'sign-in-desktop-proposed',
   'sign-in-phone-error-proposed',

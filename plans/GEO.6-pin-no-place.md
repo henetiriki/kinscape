@@ -124,4 +124,4 @@ Behaviour 5 says that `useSave` writes no `MapPin` when the answer has none. It 
 - `ids` in both stores come from one `pinIds` helper in `database-store.mts`.
 - A store ignores `name` for a Pin with no `placeId`, as a name needs a Place. The action gives `invalid` first.
 - `PinForm.tsx` reads the point through `pointed`, the edit fields that have a point (D8).
-- Steps 6 to 9 of Order of work stay for the tech lead's local session: `design/canvas/` is a hand-back path (D6).
+- Only `components/index.d.ts` of the design system changed. The canvas refresh (steps 4 and 5) sent that file, `checksums.json` and `design-system.json`.

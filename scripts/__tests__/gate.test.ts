@@ -45,7 +45,12 @@ describe('the repo', () => {
     const statics = staticPaths();
 
     expect(appRoutes(Object.keys(files)).map(route => route.path)).toEqual(
-      expect.arrayContaining(['/', '/data/polities', '/robots.txt', '/sign-in'])
+      expect.arrayContaining([
+        '/',
+        '/map/polities.geojson',
+        '/robots.txt',
+        '/sign-in',
+      ])
     );
     expect(statics).toEqual(
       expect.arrayContaining(['/map/land.geojson', '/favicon.ico'])

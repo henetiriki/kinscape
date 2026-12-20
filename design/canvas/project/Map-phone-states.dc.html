@@ -53,9 +53,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
   </sc-if>
 
   <sc-if value="{{v.panel}}" hint-placeholder-val="{{ false }}">
-    <section role="dialog" aria-label="Layers and filters" style="z-index: var(--z-modal); position: absolute; left: 0; right: 0; top: var(--layout-phone-sheet-top); bottom: 0; overflow: hidden; background: #FFFFFF; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; box-shadow: var(--shadow-sheet); display: grid; grid-template-rows: minmax(0, 1fr)">
-      <x-import component-from-global-scope="KinScape.SheetPanel" tabs="{{sheet.tabs}}" title-id="sheet-title" children="{{sheet.body}}"></x-import>
-    </section>
+    <div style="z-index: var(--z-modal); position: absolute; left: 0; right: 0; top: var(--layout-phone-sheet-top); bottom: 0; display: flex; flex-direction: column; justify-content: flex-end">
+      <section role="dialog" aria-label="Layers and filters" style="min-height: 0; overflow: hidden; background: #FFFFFF; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; box-shadow: var(--shadow-sheet); display: grid; grid-template-rows: minmax(0, 1fr)">
+        <x-import component-from-global-scope="KinScape.SheetPanel" tabs="{{sheet.tabs}}" title-id="sheet-title" children="{{sheet.body}}"></x-import>
+      </section>
+    </div>
   </sc-if>
 
   <sc-if value="{{v.person}}" hint-placeholder-val="{{ false }}">

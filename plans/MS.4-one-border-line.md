@@ -105,3 +105,6 @@ Each feature is a `LineString` with `kind: 'border'`, `confidence`, `validFrom` 
 - The coast on the boards: MS.2.
 
 ## Deviations
+
+- `CoastIndex` is in `borders/types.ts`, not `coast.mts`: lint needs each exported type in the types file.
+- `chainsOf` takes the edges of one style, so a node with two edges of one style passes the line through, as Approach step 4 says.

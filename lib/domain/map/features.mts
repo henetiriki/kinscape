@@ -7,12 +7,14 @@ import type {
   Day,
   Source,
 } from '#ks/lib/domain/boundaries/types.ts';
+import type { BorderFeature, Coast } from '#ks/lib/domain/map/borders/types.ts';
 import type {
   PolityCollection,
   PolityFeature,
 } from '#ks/lib/domain/map/types.ts';
 
 import { citedSources } from '#ks/lib/domain/boundaries/model.mts';
+import { borderLines } from '#ks/lib/domain/map/borders/borders.mts';
 import { overlaps } from '#ks/lib/domain/validity/validity.mts';
 
 /** A fraction of a degree, about 1 km. */
@@ -80,13 +82,26 @@ export const polityCollection = (data: BoundaryData): PolityCollection => ({
   type: 'FeatureCollection',
 });
 
-/** The public file of the map: the `polities` features and the credits of the sources that they cite. */
+/**
+ * The public file of the map: the `polities` features, the border lines that `borderLines` draws
+ * from the Boundary versions and the coast, and the credits of the sources that they cite.
+ */
 export const boundaryFile = (
-  data: BoundaryData
-): { sources: Source[] } & PolityCollection => ({
-  ...polityCollection(data),
-  sources: citedSources(data),
-});
+  data: BoundaryData,
+  coast: Coast
+): {
+  features: (BorderFeature | PolityFeature)[];
+  sources: Source[];
+  type: 'FeatureCollection';
+} => {
+  const { features, type } = polityCollection(data);
+
+  return {
+    features: [...features, ...borderLines(data.boundaries, coast)],
+    sources: citedSources(data),
+    type,
+  };
+};
 
 /**
  * The lookup that `politiesAt` reads, from the features of `polityCollection`. A label feature holds

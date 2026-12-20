@@ -23,6 +23,12 @@ describe('buildStyle', () => {
         [polityLayer.id]: show,
       }).layers.map(layer => [layer.id, layer])
     );
+  const polityFillColour = () =>
+    (
+      layers(0, true).get('polity-fills') as unknown as {
+        paint: { 'fill-color': unknown[] };
+      }
+    ).paint['fill-color'];
 
   it('builds the same style as before the Layer contract', () => {
     expect(buildStyle(asDay(7), [polityLayer])).toMatchSnapshot();
@@ -170,17 +176,26 @@ describe('buildStyle', () => {
   });
 
   it('tints each polity from map.polity, with the default as the fallback', () => {
-    const { paint } = layers(0, true).get('polity-fills') as unknown as {
-      paint: { 'fill-color': unknown[] };
-    };
     const { default: fallback, ...tints } = map.polity;
 
-    expect(paint['fill-color']).toEqual([
+    expect(polityFillColour()).toEqual([
       'match',
       ['get', 'polity'],
       ...Object.entries(tints).flat(),
       fallback,
     ]);
+  });
+
+  // BND-01
+  it.each([
+    ['cape-of-good-hope', '#d3dcc4'],
+    ['natal', '#dcd3bd'],
+    ['orange-free-state', '#e3d2b2'],
+    ['transvaal', '#d9cfba'],
+  ])('tints %s %s, as the Map board does', (polity, tint) => {
+    const match = polityFillColour();
+
+    expect(match[match.indexOf(polity) + 1]).toBe(tint);
   });
 });
 

@@ -3064,35 +3064,8 @@
         "$value": 9
       }
     },
-    "hillshade": {
-      "shadow": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [0.3569, 0.3882, 0.3333],
-          "hex": "#5b6355"
-        },
-        "$description": "Shaded side of the relief."
-      },
-      "highlight": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [1, 1, 1],
-          "hex": "#ffffff"
-        },
-        "$description": "Lit side of the relief."
-      },
-      "mid": {
-        "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [0.7255, 0.7412, 0.6902],
-          "hex": "#b9bdb0"
-        },
-        "$description": "Midtone of the relief."
-      },
-      "exaggeration": {
+    "texture": {
+      "opacity": {
         "$type": "number",
         "$value": 0.3
       }
@@ -3111,8 +3084,8 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.8471, 0.8196, 0.7216],
-          "hex": "#d8d1b8"
+          "components": [0.8275, 0.8627, 0.7686],
+          "hex": "#d3dcc4"
         },
         "$description": "Fill for the Cape of Good Hope Polity."
       },
@@ -3192,8 +3165,8 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.8627, 0.8118, 0.7373],
-          "hex": "#dccfbc"
+          "components": [0.8627, 0.8275, 0.7412],
+          "hex": "#dcd3bd"
         },
         "$description": "Fill for the Natal Polity."
       },
@@ -3219,8 +3192,8 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.8824, 0.8275, 0.7137],
-          "hex": "#e1d3b6"
+          "components": [0.8902, 0.8235, 0.698],
+          "hex": "#e3d2b2"
         },
         "$description": "Fill for the Orange Free State Polity."
       },
@@ -3228,8 +3201,8 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.8353, 0.8392, 0.749],
-          "hex": "#d5d6bf"
+          "components": [0.851, 0.8118, 0.7294],
+          "hex": "#d9cfba"
         },
         "$description": "Fill for the Transvaal Polity."
       },

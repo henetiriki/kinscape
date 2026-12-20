@@ -178,23 +178,6 @@
       "title": "State — districts on, phone",
       "page": "states"
     },
-    "Map-offline.dc.html": {
-      "x": 0,
-      "y": 4080,
-      "w": 1440,
-      "h": 900,
-      "title": "State — terrain failed to load",
-      "is_interactive": true,
-      "page": "states"
-    },
-    "Map-phone-offline.dc.html": {
-      "x": 1520,
-      "y": 4080,
-      "w": 392,
-      "h": 844,
-      "title": "State — terrain failed to load, phone",
-      "page": "states"
-    },
     "Map-account.dc.html": {
       "x": 0,
       "y": 5100,
@@ -1108,8 +1091,6 @@
     "Map-phone-empty-date.dc.html",
     "Map-districts.dc.html",
     "Map-phone-districts.dc.html",
-    "Map-offline.dc.html",
-    "Map-phone-offline.dc.html",
     "Map-account.dc.html",
     "Map-phone-account.dc.html",
     "Map-sources.dc.html",
@@ -1252,8 +1233,8 @@
       "title": "KinScape design system",
       "namespace": "kinscape",
       "artifact": "https://claude.ai/artifact/3beQGzd1oHSga2LhPanAVi",
-      "version": "1797773681-27d5",
-      "copiedAt": "2026-12-20T13:35:00Z"
+      "version": "1797778873-20f2",
+      "copiedAt": "2026-12-20T15:02:00Z"
     }
   ]
 }

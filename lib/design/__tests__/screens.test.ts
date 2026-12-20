@@ -111,8 +111,6 @@ const NO_ENTRY = [
   'map-empty-tree-phone',
   'map-loading',
   'map-loading-phone',
-  'map-offline',
-  'map-offline-phone',
   'map-phone',
   'map-phone-collapsed',
   'map-search',

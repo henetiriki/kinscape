@@ -98,7 +98,7 @@ describe('systemTokens', () => {
         value: follow(value),
       }))
     ).toEqual(expected.toSorted((a, b) => a.name.localeCompare(b.name)));
-    expect(all(system)).toHaveLength(248);
+    expect(all(system)).toHaveLength(245);
   });
 
   it('shows the purpose names, the border widths and the 9 motion tokens, and no step or space-N', () => {
@@ -275,7 +275,7 @@ describe('systemTokens', () => {
     );
 
     expect(colours.get('map-sea')).toBe('#c9d5d2');
-    expect(colours.get('map-polity-natal')).toBe('#dccfbc');
+    expect(colours.get('map-polity-natal')).toBe('#dcd3bd');
     expect(colours.get('focus-ring')).toBe('{brand}');
     expect(colours.get('map-changed-colour')).toBe('{brand}');
     expect(colours.get('map-river-label-colour')).toBe(

@@ -5,6 +5,7 @@ Follow these rules when you write code. The review flags a break of each.
 ## Code smells
 
 - **One home.** Give a helper, a test setup or a CSS block one home. Import it. In CSS, use `composes`, as the _Variants are data attributes_ row of [`docs/patterns/components.md`](../../../docs/patterns/components.md) says.
+  If `lint:copies` fails, merge the copies, those of the PR first. Do not raise a limit. Give an intended copy a `jscpd:ignore-start -- <reason>` marker, and end it with `jscpd:ignore-end`.
   Why: a fix to one copy misses the other copies.
   Example: `app/components/foundation/focus.module.css` › `ring`. Each control takes the focus ring with `composes`.
 - **Derive from the source.** Import or derive a constant, a type or a list from its source (a schema, a token or a union). Do not type it again.

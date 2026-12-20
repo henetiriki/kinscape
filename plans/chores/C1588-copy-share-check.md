@@ -97,3 +97,5 @@ Hand-back rows: `ci.yml`, `CODEOWNERS`, `code.md` and `AGENTS.md`. The package r
 - `design/topics/tokens.md` › Direct readers: a JSON config does not import the token file, and `tokens-page.test.ts` reads only code files.
 
 ## Deviations
+
+- `code.md` also says to end a marker with `jscpd:ignore-end`. A `jscpd:ignore-start` with no end marker skipped no lines in the Evidence run.

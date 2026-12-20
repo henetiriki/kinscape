@@ -296,8 +296,8 @@ const pinOf = (row: Selectable<Database['pin']>): Pin => ({
   version: row.version,
 });
 
-/** The Tree's Pins with the birth and death columns of each Pin's Person, ordered by id and capped. */
-const selectSpanned = (db: Db, { treeId }: TreeScope) =>
+/** The Tree's Pins with the birth and death columns of each Pin's Person. */
+const joinSpanned = (db: Db, { treeId }: TreeScope) =>
   db
     .selectFrom('pin')
     .innerJoin('person', join =>
@@ -314,12 +314,14 @@ const selectSpanned = (db: Db, { treeId }: TreeScope) =>
       'person.deathDate1',
       'person.deathDate2',
       'person.deathQualifier',
-    ])
-    .orderBy('pin.id')
-    .limit(MAX_PINS);
+    ]);
+
+/** The Pins of `joinSpanned`, ordered by id and capped. */
+const selectSpanned = (db: Db, scope: TreeScope) =>
+  joinSpanned(db, scope).orderBy('pin.id').limit(MAX_PINS);
 
 const spannedPinOf = (
-  row: Awaited<ReturnType<ReturnType<typeof selectSpanned>['execute']>>[number]
+  row: Awaited<ReturnType<ReturnType<typeof joinSpanned>['execute']>>[number]
 ): SpannedPin => {
   const pin = pinOf(row);
   const birth = dateOf(row.birthQualifier, row.birthDate1, row.birthDate2);
@@ -662,16 +664,30 @@ const paged = async <Row, Out>(
   db: Db,
   scope: TreeScope,
   after: string | undefined,
-  select: () => SelectQueryBuilder<Database, 'person' | 'relationship', Row>,
-  map: (row: Row) => Out
+  {
+    idColumn = 'id',
+    map,
+    select,
+  }: {
+    /** The column to compare and order by. The Pin join has two `id` columns, so it names `pin.id`. */
+    idColumn?: string;
+    map: (row: Row) => Out;
+    select: () => SelectQueryBuilder<
+      Database,
+      'person' | 'pin' | 'place' | 'relationship',
+      Row
+    >;
+  }
 ): Promise<Out[]> => {
   if (!(await reaches(db, scope, ...afterIds(after)))) {
     return [];
   }
 
   const rows = await select()
-    .$if(after !== undefined, query => query.where(sql`id`, '>', after!))
-    .orderBy('id')
+    .$if(after !== undefined, query =>
+      query.where(sql.ref(idColumn), '>', after!)
+    )
+    .orderBy(sql.ref(idColumn))
     .limit(PAGE_SIZE)
     .execute();
 
@@ -680,17 +696,31 @@ const paged = async <Row, Out>(
 
 const pageStore = (
   db: Db
-): Pick<TreeStore, 'pagePersons' | 'pageRelationships'> => ({
+): Pick<
+  TreeStore,
+  'pagePersons' | 'pagePins' | 'pagePlaces' | 'pageRelationships'
+> => ({
   pagePersons: ({ after, ...scope }) =>
-    paged(db, scope, after, () => selectPerson(db, scope), personOf),
+    paged(db, scope, after, {
+      map: personOf,
+      select: () => selectPerson(db, scope),
+    }),
+  pagePins: ({ after, ...scope }) =>
+    paged(db, scope, after, {
+      idColumn: 'pin.id',
+      map: spannedPinOf,
+      select: () => joinSpanned(db, scope),
+    }),
+  pagePlaces: ({ after, ...scope }) =>
+    paged(db, scope, after, {
+      map: placeOf,
+      select: () => selectPlace(db, scope),
+    }),
   pageRelationships: ({ after, ...scope }) =>
-    paged(
-      db,
-      scope,
-      after,
-      () => selectRelationship(db, scope),
-      relationshipOf
-    ),
+    paged(db, scope, after, {
+      map: relationshipOf,
+      select: () => selectRelationship(db, scope),
+    }),
 });
 
 const personUpdate = (db: Db): Pick<TreeStore, 'updatePerson'> => ({
@@ -763,14 +793,51 @@ const placeStore = (
       : [],
 });
 
+/** A subquery of one column of Place ids. */
+type PlaceIds = SelectQueryBuilder<
+  Database,
+  'place' | 'placeName',
+  Record<string, PlaceId>
+>;
+
+/** The Place ids of the first `MAX_PLACES` Places by id, as in `listPlaces`. */
+const firstPlaceIds = (db: Db, { treeId }: TreeScope): PlaceIds =>
+  db
+    .selectFrom('place')
+    .where('treeId', '=', treeId)
+    .select('id')
+    .orderBy('id')
+    .limit(MAX_PLACES);
+
 /**
- * The names of each Place of the Tree that has one, each list with the Place `version`. One
+ * The Place ids of one page of Place names: at most `PAGE_SIZE` Places that have a name, after
+ * `after`. `place_name_place_idx` serves it.
+ */
+const namedPlaceIds = (
+  db: Db,
+  { treeId }: TreeScope,
+  after: string | undefined
+): PlaceIds =>
+  db
+    .selectFrom('placeName')
+    .where('treeId', '=', treeId)
+    .$if(after !== undefined, query =>
+      query.where('placeId', '>', after as PlaceId)
+    )
+    .select('placeId')
+    .distinct()
+    .orderBy('placeId')
+    .limit(PAGE_SIZE);
+
+/**
+ * The names of each Place in `placeIds` that has one, each list with the Place `version`. One
  * statement reads both, so a save that sends the `version` conflicts if the names changed after
- * the read. Only the first `MAX_PLACES` Places by id count, as in `listPlaces`.
+ * the read.
  */
 const readPlaceNames = async (
   db: Db,
-  scope: TreeScope
+  scope: TreeScope,
+  placeIds: PlaceIds
 ): Promise<PlaceNames[]> => {
   const rows = await selectPlaceNames(db, scope)
     .innerJoin('place', join =>
@@ -779,16 +846,7 @@ const readPlaceNames = async (
         .onRef('place.id', '=', 'placeName.placeId')
     )
     .select('place.version as placeVersion')
-    .where(
-      'placeName.placeId',
-      'in',
-      db
-        .selectFrom('place')
-        .where('treeId', '=', scope.treeId)
-        .select('id')
-        .orderBy('id')
-        .limit(MAX_PLACES)
-    )
+    .where('placeName.placeId', 'in', placeIds)
     .execute();
   const grouped = new Map<PlaceId, PlaceNames>();
 
@@ -851,14 +909,20 @@ const placeNameStore = (
   db: Db
 ): Pick<
   TreeStore,
-  'findPlaceNames' | 'listPlaceNames' | 'replacePlaceNames'
+  'findPlaceNames' | 'listPlaceNames' | 'pagePlaceNames' | 'replacePlaceNames'
 > => ({
   findPlaceNames: async ({ placeId, ...scope }) =>
     (await reaches(db, scope, placeId))
       ? readPlaceNamesOf(db, scope, placeId)
       : undefined,
   listPlaceNames: async scope =>
-    (await reaches(db, scope)) ? readPlaceNames(db, scope) : [],
+    (await reaches(db, scope))
+      ? readPlaceNames(db, scope, firstPlaceIds(db, scope))
+      : [],
+  pagePlaceNames: async ({ after, ...scope }) =>
+    (await reaches(db, scope, ...afterIds(after)))
+      ? readPlaceNames(db, scope, namedPlaceIds(db, scope, after))
+      : [],
   replacePlaceNames: ({ names, placeId, version, ...scope }) =>
     db.transaction().execute(async trx => {
       // The update runs first, so a stale version or a missing Place changes nothing.

@@ -35,6 +35,28 @@ const BIRTH = {
   qualifier: 'EXACT',
   span: { validFrom: toDay('1850-03-01'), validTo: toDay('1850-03-02') },
 };
+// A synthetic Person with only an Unmapped pin (PIN-10): a residence from 1840 to 1855.
+const ANNA = {
+  born: '1800',
+  bornReading: '1800',
+  deceased: true,
+  died: '1870',
+  diedReading: '1870',
+  givenNames: 'Anna',
+  id: '01900000-0000-7000-9000-0000000000a2',
+  maidenName: '',
+  surname: 'Botha',
+  variants: [],
+};
+const ANNA_PIN = {
+  date1: '1840',
+  date2: '1855',
+  eventType: 'residence',
+  id: '01900000-0000-7000-b000-0000000000a2',
+  personId: ANNA.id,
+  qualifier: 'FROM',
+  span: { validFrom: toDay('1840-01-01'), validTo: toDay('1856-01-01') },
+};
 // A synthetic named Place: the Place of the birth Pin.
 const PLACE = {
   id: BIRTH.placeId,
@@ -73,9 +95,11 @@ const start = async (page: Page) => {
   const requests: string[] = [];
 
   await page.route('**/data/pins', route =>
-    route.fulfill({ json: { pins: [BIRTH], unmapped: [] } })
+    route.fulfill({ json: { pins: [BIRTH], unmapped: [ANNA_PIN] } })
   );
-  await page.route('**/data/people', route => route.fulfill({ json: [MARIA] }));
+  await page.route('**/data/people', route =>
+    route.fulfill({ json: [MARIA, ANNA] })
+  );
   await page.route('**/data/places', route => route.fulfill({ json: [PLACE] }));
   await page.route('**/data/parent-links', route =>
     route.fulfill({ json: [] })
@@ -85,8 +109,15 @@ const start = async (page: Page) => {
   );
   await page.route(`**/data/people/${MARIA.id}/pins`, route =>
     route.fulfill({
-      json: { person: MARIA, pins: [{ ...BIRTH, chain: [], placeName: '' }] },
+      json: {
+        person: MARIA,
+        pins: [{ ...BIRTH, chain: [], placeName: '' }],
+        unmapped: [],
+      },
     })
+  );
+  await page.route(`**/data/people/${ANNA.id}/pins`, route =>
+    route.fulfill({ json: { person: ANNA, pins: [], unmapped: [ANNA_PIN] } })
   );
   await page.goto('/');
   await page.waitForFunction(() => 'kinscapeMap' in window);
@@ -132,6 +163,27 @@ test.describe('the person search on the researcher Tree', () => {
   test('shows the search bar on the desktop map', async ({ page }) => {
     await start(page);
     await expect(page.getByRole('search')).toBeVisible();
+  });
+
+  // PIN-10, EXP-04
+  test('a pick of a Person with only Unmapped pins opens the panel and centres the map on the ocean group at zoom 6', async ({
+    page,
+  }) => {
+    await start(page);
+
+    const field = page.getByRole('combobox', {
+      name: 'Search people and places',
+    });
+
+    await field.fill('Bot');
+    await page.getByText('Botha, Anna').click();
+    await expect(
+      page.getByRole('complementary', { name: 'Person panel' })
+    ).toBeVisible();
+    await expect.poll(() => zoomOf(page)).toBeCloseTo(6, 1);
+    await expect(
+      page.getByRole('img', { exact: true, name: 'No known place · 1 Pin' })
+    ).toBeVisible();
   });
 
   // EXP-04, EXP-05, NFR-01

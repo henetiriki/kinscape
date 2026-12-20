@@ -53,20 +53,20 @@ These terms are used exactly as defined below throughout the spec and the code.
 
 The map is the main screen; changing the map date must feel instant, with no reload or spinner.
 
-| ID                        | Requirement                                                                                                                                                                                             | Priority |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| <a id="map-01"></a>MAP-01 | Pan and zoom a map of South Africa, with Lesotho, eSwatini and neighbouring border areas for context. Each neighbour is a polity with dated Boundary versions                                           | Must     |
-| <a id="map-02"></a>MAP-02 | Basemap shows terrain, coastline and major rivers but no modern borders, so present-day lines never leak into a historical view. Each border on the map, a neighbour's too, is a dated Boundary version | Must     |
-| <a id="map-03"></a>MAP-03 | Date control: a slider plus a typed date field, range 1652-01-01 to today. Steps by year by default; month and day precision on demand                                                                  | Must     |
-| <a id="map-04"></a>MAP-04 | Boundaries, labels and pins redraw live while the slider is dragged, not only on release                                                                                                                | Must     |
-| <a id="map-05"></a>MAP-05 | Boundary layers by level (polity, homeland, district), each toggled on or off independently. The toggle of a level arrives with the first data of that level                                            | Must     |
-| <a id="map-06"></a>MAP-06 | Every label shows the name valid on the map date                                                                                                                                                        | Must     |
-| <a id="map-07"></a>MAP-07 | Clicking anywhere shows the jurisdiction chain at that point on the map date                                                                                                                            | Should   |
-| <a id="map-08"></a>MAP-08 | Preset buttons for key epochs: 1652, 1806, 1854, 1880, 1902, 1910, 1976, 1994, today                                                                                                                    | Should   |
-| <a id="map-09"></a>MAP-09 | A play button animates through time at a chosen speed (e.g. 1, 5 or 10 years per second)                                                                                                                | Should   |
-| <a id="map-10"></a>MAP-10 | Map date, view and active layers are kept in the URL, so any view can be bookmarked                                                                                                                     | Should   |
-| <a id="map-11"></a>MAP-11 | Boundaries that changed since the previous step are briefly outlined                                                                                                                                    | Could    |
-| <a id="map-12"></a>MAP-12 | Swipe or side-by-side compare of two dates                                                                                                                                                              | Could    |
+| ID                        | Requirement                                                                                                                                                                                                                                                                                           | Priority |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| <a id="map-01"></a>MAP-01 | Pan and zoom a map of South Africa, with Lesotho, eSwatini and neighbouring border areas for context. Each neighbour is a polity with dated Boundary versions                                                                                                                                         | Must     |
+| <a id="map-02"></a>MAP-02 | Basemap shows the coastline and major rivers, with a paper texture on the land. The texture is decoration and shows no real relief. The basemap has no modern borders, so present-day lines never leak into a historical view. Each border on the map, a neighbour's too, is a dated Boundary version | Must     |
+| <a id="map-03"></a>MAP-03 | Date control: a slider plus a typed date field, range 1652-01-01 to today. Steps by year by default; month and day precision on demand                                                                                                                                                                | Must     |
+| <a id="map-04"></a>MAP-04 | Boundaries, labels and pins redraw live while the slider is dragged, not only on release                                                                                                                                                                                                              | Must     |
+| <a id="map-05"></a>MAP-05 | Boundary layers by level (polity, homeland, district), each toggled on or off independently. The toggle of a level arrives with the first data of that level                                                                                                                                          | Must     |
+| <a id="map-06"></a>MAP-06 | Every label shows the name valid on the map date                                                                                                                                                                                                                                                      | Must     |
+| <a id="map-07"></a>MAP-07 | Clicking anywhere shows the jurisdiction chain at that point on the map date                                                                                                                                                                                                                          | Should   |
+| <a id="map-08"></a>MAP-08 | Preset buttons for key epochs: 1652, 1806, 1854, 1880, 1902, 1910, 1976, 1994, today                                                                                                                                                                                                                  | Should   |
+| <a id="map-09"></a>MAP-09 | A play button animates through time at a chosen speed (e.g. 1, 5 or 10 years per second)                                                                                                                                                                                                              | Should   |
+| <a id="map-10"></a>MAP-10 | Map date, view and active layers are kept in the URL, so any view can be bookmarked                                                                                                                                                                                                                   | Should   |
+| <a id="map-11"></a>MAP-11 | Boundaries that changed since the previous step are briefly outlined                                                                                                                                                                                                                                  | Could    |
+| <a id="map-12"></a>MAP-12 | Swipe or side-by-side compare of two dates                                                                                                                                                                                                                                                            | Could    |
 
 **Acceptance checks**
 
@@ -75,6 +75,8 @@ The map is the main screen; changing the map date must feel instant, with no rel
 - (M4) Given map date 1900-01-01, when the user clicks on Bloemfontein, then the panel shows Orange Free State.
 
 - (M4) Given the user drags the slider from 1890 to 1915, then the Boer republics change to colonies and then to the four Union provinces, with no redraw longer than the target in [NFR-01](#nfr-01).
+
+- Given any Map date, then the land has the paper texture and the sea has none.
 
 ## Historical boundaries and names
 
@@ -86,7 +88,7 @@ Boundaries are data with dates attached, never hard-coded: each shape is valid f
 | <a id="bnd-02"></a>BND-02 | Polity names have their own dated history, separate from geometry (a renamed province keeps its shape)                                                                                                                                                                                                                                                  | Must     |
 | <a id="bnd-03"></a>BND-03 | Which polity sits inside which is dated too (a district moves from one colony to another)                                                                                                                                                                                                                                                               | Must     |
 | <a id="bnd-04"></a>BND-04 | Overlapping claims are allowed when flagged as contested (e.g. 1900–1902, British annexation vs. Boer governments) and drawn with hatching                                                                                                                                                                                                              | Must     |
-| <a id="bnd-05"></a>BND-05 | Approximate borders carry a low confidence and are drawn dashed                                                                                                                                                                                                                                                                                         | Must     |
+| <a id="bnd-05"></a>BND-05 | Approximate borders carry a low confidence and are drawn dashed. The coast is not a border: a Polity has no border line there, so the coast is never dashed                                                                                                                                                                                             | Must     |
 | <a id="bnd-06"></a>BND-06 | Boundary data lives as GeoJSON files in the repo, under version control                                                                                                                                                                                                                                                                                 | Must     |
 | <a id="bnd-07"></a>BND-07 | A validation script runs in CI: valid geometry, no overlap between two versions of one polity, no unflagged overlaps at the same level on any date. A polity may end and come back later, so a gap in its dates passes                                                                                                                                  | Must     |
 | <a id="bnd-08"></a>BND-08 | Place-name history for towns and features, shown on the map by date                                                                                                                                                                                                                                                                                     | Should   |
@@ -100,6 +102,8 @@ Boundaries are data with dates attached, never hard-coded: each shape is valid f
 - The validator fails a fixture where two provinces overlap on 1950-01-01 without a contested flag.
 
 - (M6) Given map date 2020 a label reads Port Elizabeth; given 2022 it reads Gqeberha.
+
+- Given map date 1910-07-01, then the coast of the Cape and of Natal has no border line and no dashes.
 
 ## People and pins
 
@@ -162,7 +166,7 @@ The map date drives everything: only pins true on that date are shown, and uncer
 | <a id="exp-05"></a>EXP-05 | Person panel: their pins in date order, by the first day of each span and then the last (by its date, if the span is empty), each with the jurisdiction chain over its span ([PIN-05](#pin-05))                                           | Should   |
 | <a id="exp-06"></a>EXP-06 | Life trail: draw a person's pins as a dated path                                                                                                                                                                                          | Should   |
 | <a id="exp-07"></a>EXP-07 | Migration view: trails for all descendants of a chosen person, coloured by generation. Each trail also shows its generation number, so colour is not the only signal ([NFR-06](#nfr-06))                                                  | Should   |
-| <a id="exp-08"></a>EXP-08 | Cluster dense pins (e.g. Cape Town) and expand on zoom                                                                                                                                                                                    | Could    |
+| <a id="exp-08"></a>EXP-08 | Pins that would overlap at the current zoom show as one marker. Its count holds only the Pins that show on the Map date. A press on the marker zooms in until the group splits. At the closest zoom, the Pins fan out                     | Could    |
 | <a id="exp-09"></a>EXP-09 | The map labels each named Place of the Tree with its Place name valid on the Map date, while one of its Pins shows. A Place gets one label, however many of its Pins show. A Place with no Place name valid on the Map date gets no label | Should   |
 
 **Acceptance checks**
@@ -180,6 +184,10 @@ The map date drives everything: only pins true on that date are shown, and uncer
 - (M6) Given a Place of the Tree named "Port Elizabeth" to 2021 and "Gqeberha" from 2021, with a residence Pin from 2019 to 2023. Then its label reads Port Elizabeth at Map date 2020. It reads Gqeberha at 2022.
 
 - (M6) Given a Place of the Tree named "Rietfontein" from 1850, with two residence Pins from 1840 to 1860. Then the map shows one "Rietfontein" label at Map date 1855. It shows no label for the Place at 1845.
+
+- Given two Pins at different points that would overlap at the current zoom, then the map shows one marker with the count 2. When the user presses it, then the map zooms in until both Pins show.
+
+- Given two Pins that still overlap at the closest zoom, when the user presses their marker there, then they fan out.
 
 ## Data model
 
@@ -304,7 +312,7 @@ The key to a live slider is loading every boundary version once and changing onl
 
 - **Hosting:** Vercel for the front end.
 
-- **Basemap:** hillshade, coastline and rivers only. Rivers matter: the Orange, Vaal, Great Fish and Tugela formed many historical borders.
+- **Basemap:** paper texture, coastline and rivers only. Rivers matter: the Orange, Vaal, Great Fish and Tugela formed many historical borders.
 
 - **Tests:** Vitest for date and jurisdiction logic, Playwright for the slider and acceptance checks, the boundary validator ([BND-07](#bnd-07)) in CI.
 

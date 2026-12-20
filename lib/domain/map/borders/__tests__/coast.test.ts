@@ -5,7 +5,7 @@ import {
   coastIndex,
   edgeKey,
   isCoast,
-} from '#ks/lib/domain/map/borders/coast.mts';
+} from '@ks/lib/domain/map/borders/coast.mts';
 
 // The coast runs along the equator from x 0 to x 1. One degree is about 111 km there.
 const index = () =>

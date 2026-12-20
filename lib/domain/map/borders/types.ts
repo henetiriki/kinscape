@@ -12,3 +12,10 @@ export type BorderFeature = {
 
 /** The coordinate list of each line of the coastline. */
 export type Coast = number[][][];
+
+/** The grid of the coastline segments, the memo of `isCoast` and the set of coastline points. */
+export type CoastIndex = {
+  grid: Map<string, [number[], number[]][]>;
+  near: Map<string, boolean>;
+  points: Set<string>;
+};

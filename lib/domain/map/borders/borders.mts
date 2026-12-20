@@ -1,6 +1,9 @@
 import type { BoundaryVersion } from '#ks/lib/domain/boundaries/types.ts';
-import type { CoastIndex } from '#ks/lib/domain/map/borders/coast.mts';
-import type { BorderFeature, Coast } from '#ks/lib/domain/map/borders/types.ts';
+import type {
+  BorderFeature,
+  Coast,
+  CoastIndex,
+} from '#ks/lib/domain/map/borders/types.ts';
 
 import {
   coastIndex,
@@ -81,8 +84,8 @@ const borderEdges = (versions: BoundaryVersion[], index: CoastIndex): Edge[] =>
 const otherEnd = (edge: Edge, node: string): Point =>
   pointKey(edge.a) === node ? edge.b : edge.a;
 
-/** Chains of edges of one style. A chain runs through a node of two edges, and stops at each other node. */
-export const chainsOf = (edges: Edge[]): Chain[] => {
+/** The edges that touch each node. */
+const touching = (edges: Edge[]): Map<string, Edge[]> => {
   const around = new Map<string, Edge[]>();
 
   for (const edge of edges) {
@@ -91,36 +94,51 @@ export const chainsOf = (edges: Edge[]): Chain[] => {
     }
   }
 
-  const passes = (node: string): boolean => around.get(node)?.length === 2;
+  return around;
+};
+
+/** Walks from `start` along `first` until a node that stops the chain, or an edge that the chain has. */
+const walk = (
+  around: Map<string, Edge[]>,
+  seen: Set<string>,
+  start: Point,
+  first: Edge
+): Chain => {
+  const points = [start];
+  let edge: Edge | undefined = first;
+  let node = pointKey(start);
+
+  while (edge && !seen.has(edge.key)) {
+    const here: Edge = edge;
+    const next = otherEnd(here, node);
+
+    seen.add(here.key);
+    points.push(next);
+    node = pointKey(next);
+    edge =
+      around.get(node)?.length === 2
+        ? around.get(node)?.find(({ key }) => key !== here.key)
+        : undefined;
+  }
+
+  return { low: first.low, points };
+};
+
+/** Chains of edges of one style. A chain runs through a node of two edges, and stops at each other node. */
+export const chainsOf = (edges: Edge[]): Chain[] => {
+  const around = touching(edges);
   const seen = new Set<string>();
   const chains: Chain[] = [];
-  const walk = (start: Point, first: Edge): void => {
-    const points = [start];
-    let edge: Edge | undefined = first;
-    let node = pointKey(start);
-
-    while (edge && !seen.has(edge.key)) {
-      seen.add(edge.key);
-
-      const next = otherEnd(edge, node);
-
-      points.push(next);
-      node = pointKey(next);
-      edge = passes(node)
-        ? around.get(node)?.find(({ key }) => key !== edge?.key)
-        : undefined;
-    }
-
-    chains.push({ low: first.low, points });
-  };
   const stops = [...around]
-    .filter(([node]) => !passes(node))
+    .filter(([, list]) => list.length !== 2)
     .sort(([p], [q]) => (p < q ? -1 : 1));
 
-  for (const [node, touching] of stops) {
-    for (const edge of touching) {
+  for (const [node, list] of stops) {
+    for (const edge of list) {
       if (!seen.has(edge.key)) {
-        walk(pointKey(edge.a) === node ? edge.a : edge.b, edge);
+        chains.push(
+          walk(around, seen, pointKey(edge.a) === node ? edge.a : edge.b, edge)
+        );
       }
     }
   }
@@ -128,7 +146,7 @@ export const chainsOf = (edges: Edge[]): Chain[] => {
   // Each edge left is on a closed ring.
   for (const edge of edges) {
     if (!seen.has(edge.key)) {
-      walk(edge.a, edge);
+      chains.push(walk(around, seen, edge.a, edge));
     }
   }
 

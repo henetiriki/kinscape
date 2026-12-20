@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import type { BoundaryVersion, Day } from '#ks/lib/domain/boundaries/types.ts';
+import type { BoundaryVersion, Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import {
   borderLines,
   chainsOf,
   edgesOn,
   periodsOf,
-} from '#ks/lib/domain/map/borders/borders.mts';
+} from '@ks/lib/domain/map/borders/borders.mts';
 
 const square = (x: number, y = 0, size = 1): number[][] => [
   [x, y],

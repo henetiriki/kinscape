@@ -7,6 +7,7 @@ import type {
   BoundaryData,
   BoundaryVersion,
 } from '#ks/lib/domain/boundaries/types.ts';
+import type { Coast } from '#ks/lib/domain/map/borders/types.ts';
 
 import {
   boundaryFeature,
@@ -130,6 +131,25 @@ const readBoundaryFile = (
   });
 
   return { errors, versions };
+};
+
+/** Reads a GeoJSON file of lines: the coordinate list of each `LineString` and `MultiLineString`. A null geometry is skipped. */
+export const loadCoastline = (path: string): Coast => {
+  const { features } = JSON.parse(readFileSync(path, 'utf8')) as {
+    features: {
+      geometry: { coordinates: number[][] | number[][][]; type: string } | null;
+    }[];
+  };
+
+  return features.flatMap(({ geometry }) => {
+    if (geometry?.type === 'LineString') {
+      return [geometry.coordinates as number[][]];
+    }
+
+    return geometry?.type === 'MultiLineString'
+      ? (geometry.coordinates as number[][][])
+      : [];
+  });
 };
 
 /** Reads `polities.json`, `sources.json` and every `.geojson` under `boundaries/` in `root`. */

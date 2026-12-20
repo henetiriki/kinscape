@@ -1679,6 +1679,8 @@ export declare const CountMarker: ({ count, selected, state, ...rest }: {
     selected?: boolean;
     state?: ControlState;
 } & Omit<ComponentProps<"button">, "aria-label" | "children" | "className">) => import("react").JSX.Element;
+/** The text of the ocean group, and the start of its name. The list finds the group by it. */
+declare const OCEAN_GROUP_NAME = "No known place";
 /**
  * The ocean group (PIN-10): one pill, "No known place · {count}", for the Unmapped pins on the Map
  * date. The name is "No known place · {count} Pins", or "· 1 Pin". With `onClick` it is a button
@@ -1778,6 +1780,8 @@ export declare const PersonSheet: ({ onClose, onSelect, open, view, years, }: {
     view: PersonPanelView;
     years: number;
 }) => import("react").JSX.Element;
+/** The name of the panel. `focusPanel` finds the panel by it. */
+declare const PERSON_PANEL_LABEL = "Person panel";
 /**
  * The left panel of the map for one Person: the name, the life dates and Close, over the list of
  * Pins that scrolls (EXP-05). `view` sets the state: loading, failed, loaded or unknown. In each
@@ -2278,6 +2282,8 @@ type PinPopupArgs = {
 declare const PopupTop: ({ children, onClose, }: {
     children: ReactNode;
 } & Pick<PinPopupArgs, "onClose">) => import("react").JSX.Element;
+/** Closes a popup on an Esc that starts inside it. */
+declare const escCloses: (onClose?: () => void) => (press: KeyboardEvent<HTMLElement>) => void;
 /** The frame of a floating popup: the surface, the pointer and Esc. `ClickPopup` shares it. */
 declare const Floating: ({ children, label, loading, onClose, pointer, }: {
     children: ReactNode;

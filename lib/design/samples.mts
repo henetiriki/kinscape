@@ -7,7 +7,7 @@ import type {
 import type { PolityPart } from '#ks/lib/domain/boundaries/lookup/types.ts';
 import type { PersonId, PinId, PlaceId } from '#ks/lib/domain/ids/types.ts';
 import type { PersonSummary } from '#ks/lib/domain/persons/types.ts';
-import type { ListedPin } from '#ks/lib/domain/pins/types.ts';
+import type { ListedPin, UnmappedPin } from '#ks/lib/domain/pins/types.ts';
 import type { ContestedYears, Epoch } from '#ks/lib/ui/types.ts';
 
 import { toDay } from '#ks/lib/domain/boundaries/model.mts';
@@ -384,6 +384,59 @@ export const MARIA_PINS: ListedPin[] = LISTED_PINS.slice(0, 5);
 
 /** The one Pin of Jan, dated 1640, as the `person-panel-early` board draws it. */
 export const JAN_PINS: ListedPin[] = LISTED_PINS.slice(5);
+
+/**
+ * The Death of Maria with an inferred Place: the Place of her Birth (PIN-10). It names Wynberg and
+ * has no chain. The `person-panel-no-place` board draws it after the Birth, `LISTED_PINS[0]`.
+ */
+export const MARIA_INFERRED: ListedPin = {
+  ...listedPin(
+    {
+      date1: '1921',
+      eventType: 'death',
+      placeName: 'Wynberg',
+      qualifier: 'EXACT',
+    },
+    1921
+  ),
+  inferredFrom: LISTED_PINS[0].id,
+  placeId: LISTED_PINS[0].placeId,
+};
+
+/** Anna of the `person-panel-unmapped` board: born 1790, died 1850. */
+export const ANNA: PersonSummary = {
+  born: '1790',
+  bornReading: 'In 1790',
+  deceased: true,
+  died: '1850',
+  diedReading: 'In 1850',
+  givenNames: 'Anna',
+  id: 'anna',
+  maidenName: '',
+  surname: 'Rossouw',
+  variants: [],
+};
+
+/** The two Unmapped pins of Anna: a Baptism in 1790 and a Residence from 1820 to 1835 (PIN-10). */
+export const ANNA_UNMAPPED: UnmappedPin[] = [
+  {
+    date1: '1790',
+    eventType: 'baptism',
+    id: 'baptism-1790' as PinId,
+    personId: 'anna' as PersonId,
+    qualifier: 'EXACT',
+    span: { validFrom: toDay('1790-01-01'), validTo: toDay('1791-01-01') },
+  },
+  {
+    date1: '1820',
+    date2: '1835',
+    eventType: 'residence',
+    id: 'residence-1820' as PinId,
+    personId: 'anna' as PersonId,
+    qualifier: 'FROM',
+    span: { validFrom: toDay('1820-01-01'), validTo: toDay('1836-01-01') },
+  },
+];
 
 /** Twelve Pins on one Place: a fan of two rings. */
 export const TWELVE_PINS = [

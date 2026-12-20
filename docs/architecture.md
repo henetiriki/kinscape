@@ -18,7 +18,7 @@ Built: Next.js App Router, React, TypeScript, MapLibre.
 | Tree data                       | `server/trees/`, behind `openTree`: its `TreeStore` methods, group and mapper                                  |
 | Design checks and token tooling | `lib/design/` (dev-only), with the Style Dictionary hooks                                                      |
 | A colour, size or font value    | `design/kinscape.tokens.json` + `$description`, then `npm run tokens` ([path](../design/topics/tokens.md))     |
-| Boundary and name data          | `data/`; basemap files in `public/map/` (`npm run map:prepare`)                                                |
+| Boundary and name data          | `data/`; basemap files in `public/map/` (`npm run map:prepare`, `map:texture`)                                 |
 | A tool, check or CI helper      | `scripts/`, tests in `__tests__/`                                                                              |
 | A browser test                  | `e2e/`                                                                                                         |
 | A type shared by two modules    | `types.ts` beside them (`import type`, also in `.mts`)                                                         |
@@ -50,7 +50,7 @@ Each area has a `docs/patterns/` file, which a session loads on a matching path.
 ## Enforcement
 
 - **Lint** (`eslint.config.mjs`): arrow functions only, exported types only in `types.ts`, alias imports by extension; the config lists more.
-- **knip** (`knip.ts`, in `npm run lint:knip`): unused files, exports, types and dependencies. `knip --production` also fails on an export that only a test uses. If a later slice wires an export, tag it `/** @later #<issue> */`.
+- **knip** (`knip.ts`, in `npm run lint:knip`): unused files, exports, types and dependencies. `knip --production` fails on an export that only a test uses. If a later slice wires an export, tag it `/** @later #<issue> */`.
 - **Fitness tests** (`scripts/__tests__/`): `vercel-imports` (undeployed imports), `later-tags` (`@later` tags, no issue), `sparse-imports` (checkouts).
 - **Layers** (`scripts/layers.mts`, ESLint rule `layers/imports`, test `layers.test.ts`): a layer may import only the layers in its row. `lib/domain` may not import Node built-ins or `maplibre-gl`. `features/` holds only feature folders, imported from outside through `index.ts`. Layer code may not import tests, `app/screens`, `scripts`, `e2e` or `lib/design`.
   | Layer             | Holds                                  | May import                                                                                   |

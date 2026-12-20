@@ -187,6 +187,18 @@ export type StyleHelpers = {
 /** One selector of a rule: what an element matches, and its pseudo-element if it has one. */
 export type StyleSelector = { base: string; pseudo?: string };
 
+/** The attributes of `<filter id="texture">` on the Map board. */
+export type TextureFilter = {
+  azimuth: string;
+  baseFrequency: string;
+  diffuseConstant: string;
+  elevation: string;
+  lightingColour: string;
+  numOctaves: string;
+  seed: string;
+  surfaceScale: string;
+};
+
 export type Transcript = {
   costUsd: number | undefined;
   denials: Denial[];

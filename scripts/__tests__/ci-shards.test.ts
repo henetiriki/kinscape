@@ -45,6 +45,15 @@ describe('the e2e jobs of ci.yml', () => {
     });
   });
 
+  it('sets one shard weight for each e2e shard', () => {
+    const weights = String(
+      run('e2e-shard', 'npm run e2e')?.env?.PWTEST_SHARD_WEIGHTS
+    ).split(':');
+
+    expect(weights).toHaveLength(shards('e2e-shard') ?? 0);
+    expect(weights.every(weight => /^\d+$/.test(weight))).toBe(true);
+  });
+
   it('runs the perf tests alone, after setup, on one worker', () => {
     expect(run('e2e-perf', 'npm run e2e')?.run).toBe(
       'npm run e2e -- --project=setup --project=perf --no-deps --workers=1'

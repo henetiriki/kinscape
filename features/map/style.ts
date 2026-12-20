@@ -7,6 +7,9 @@ import { map } from '@ks/design/tokens.generated.ts';
 
 // Every colour and width comes from the `map` export of design/tokens.generated.ts.
 
+/** The id of the tile image of the paper texture. */
+const LAND_TEXTURE = 'land-texture';
+
 const BASEMAP: LayerSpecification[] = [
   {
     id: 'background',
@@ -16,6 +19,16 @@ const BASEMAP: LayerSpecification[] = [
   {
     id: 'land',
     paint: { 'fill-color': map.land },
+    source: 'land',
+    type: 'fill',
+  },
+  // A basemap layer, not a `Layer`: the panel has no row for it, so "Polities" off keeps it.
+  {
+    id: 'land-texture',
+    paint: {
+      'fill-opacity': map.texture.opacity,
+      'fill-pattern': LAND_TEXTURE,
+    },
     source: 'land',
     type: 'fill',
   },
@@ -47,6 +60,15 @@ const BASEMAP: LayerSpecification[] = [
     type: 'line',
   },
 ];
+
+/** The images that basemap layers name: the image id and the URL of its file. */
+export const BASEMAP_IMAGES = {
+  [LAND_TEXTURE]: '/map/land-texture.png',
+} as const satisfies Record<string, string>;
+
+/** Whether a basemap layer names the image `id`. */
+export const isBasemapImage = (id: string): id is keyof typeof BASEMAP_IMAGES =>
+  Object.hasOwn(BASEMAP_IMAGES, id);
 
 /** Whether the map draws `layer`: its row and the row of its `parent` are not unchecked. */
 export const isDrawn = (

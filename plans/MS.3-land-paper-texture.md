@@ -102,4 +102,4 @@ Behaviour 5 makes the tile in the pinned Playwright image. Only `scripts/ci-cont
 ## Deviations
 
 - `docs/architecture.md` is at its word budget, so the row names `map:texture` with no `npm run`, and one "also" is gone from the knip line.
-- Big: `public/map/land-texture.png` is not built (D3 A). The three tile tests of `map-texture.test.ts` fail until the tech lead commits it.
+- `tileSvg` starts the noise square at 0,0, because Chromium does not join stitched noise elsewhere. A new test in `map-texture.test.ts` finds a line along the tile edges.

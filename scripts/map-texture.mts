@@ -51,7 +51,8 @@ export const tileSvg = (filter: TextureFilter): string => {
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}" viewBox="0 0 ${units} ${units}">`,
     `<filter id="t" filterUnits="userSpaceOnUse" x="0" y="0" width="${units}" height="${units}">`,
-    `<feTurbulence type="fractalNoise" baseFrequency="${filter.baseFrequency}" numOctaves="${filter.numOctaves}" seed="${filter.seed}" stitchTiles="stitch" x="${tile}" y="${tile}" width="${tile}" height="${tile}" result="noise"/>`,
+    // Chromium joins stitched noise only if its square starts at 0,0.
+    `<feTurbulence type="fractalNoise" baseFrequency="${filter.baseFrequency}" numOctaves="${filter.numOctaves}" seed="${filter.seed}" stitchTiles="stitch" x="0" y="0" width="${tile}" height="${tile}" result="noise"/>`,
     `<feTile in="noise" result="tiled"/>`,
     `<feDiffuseLighting in="tiled" surfaceScale="${filter.surfaceScale}" lighting-color="${filter.lightingColour}" diffuseConstant="${filter.diffuseConstant}"><feDistantLight azimuth="${filter.azimuth}" elevation="${filter.elevation}"/></feDiffuseLighting>`,
     `</filter>`,

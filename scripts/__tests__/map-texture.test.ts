@@ -52,6 +52,7 @@ describe('tileSvg', () => {
       svg.indexOf('feDiffuseLighting')
     );
     expect(svg).toContain('baseFrequency="0.011"');
+    expect(svg).toContain('stitchTiles="stitch" x="0" y="0"');
   });
 });
 
@@ -97,7 +98,27 @@ describe('the committed tile', () => {
       );
     }
 
-    return { edge: Math.max(...edge), inner: Math.max(...inner) };
+    // A spread of every inner step overflows the stack.
+    const largest = (values: number[]) =>
+      values.reduce((most, value) => Math.max(most, value), 0);
+
+    return { edge: largest(edge), inner: largest(inner) };
+  };
+  /** The mean alpha of each row, or of each column. */
+  const means = (across: boolean) => {
+    const picture = tile();
+    const line = Array.from({ length: TILE }, (_, a) => a);
+
+    return line.map(
+      a =>
+        line.reduce((sum, b) => {
+          const [x, y] = across ? [a, b] : [b, a];
+
+          return (
+            sum + (picture.data[(y * picture.width + x) * 4 + 3] as number)
+          );
+        }, 0) / TILE
+    );
   };
 
   it('is 512 × 512 px', () => {
@@ -116,6 +137,19 @@ describe('the committed tile', () => {
       const { edge, inner } = steps(across);
 
       expect(edge).toBeLessThanOrEqual(inner);
+    }
+  });
+
+  // A line along the edges shows as a grid on the land, though the two edges meet.
+  it('has no line along its edges', () => {
+    for (const across of [true, false]) {
+      const all = means(across);
+      const inner = all.slice(1, -1);
+
+      for (const edge of [all[0] as number, all[TILE - 1] as number]) {
+        expect(edge).toBeGreaterThanOrEqual(Math.min(...inner));
+        expect(edge).toBeLessThanOrEqual(Math.max(...inner));
+      }
     }
   });
 });

@@ -76,6 +76,8 @@ describe('treeMethods', () => {
       'listPlaceNames',
       'listPlaces',
       'listRelationships',
+      'pagePersons',
+      'pageRelationships',
       'replacePlaceNames',
       'updatePerson',
       'updatePin',

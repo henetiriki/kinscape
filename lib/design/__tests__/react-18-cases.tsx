@@ -91,6 +91,8 @@ import {
 } from '@ks/features/people/components/PersonField';
 import { PlaceNameRow } from '@ks/features/people/components/PlaceNameRow';
 import {
+  ANNA,
+  ANNA_UNMAPPED,
   CHAIN,
   CHAIN_DAYS,
   CLICK_POINT,
@@ -110,6 +112,7 @@ import {
   LONG_NOTES,
   MAP_DATE,
   MARIA,
+  MARIA_INFERRED,
   MARIA_PINS,
   NO_RESULTS,
   OTHER_NAME_RESULTS,
@@ -1172,6 +1175,26 @@ export const CASES: [string, ReactElement][] = [
       {...look}
     />,
   ]),
+  ...(
+    [
+      { giver: LISTED_PINS[0], name: 'inferred place', pin: MARIA_INFERRED },
+      {
+        giver: LISTED_PINS[0],
+        name: 'inferred place, outside the map',
+        pin: MARIA_INFERRED,
+        reason: 'outside-map',
+      },
+      { name: 'no place', pin: ANNA_UNMAPPED[0] },
+      {
+        name: 'no place, before 1652',
+        pin: ANNA_UNMAPPED[0],
+        reason: 'before-map',
+      },
+    ] as const
+  ).map(({ name, ...look }): [string, ReactElement] => [
+    `PinRow · ${name}`,
+    <PinRow key={name} onEdit={noop} onSelect={noop} {...look} />,
+  ]),
   [
     'PersonPanel · Maria, five pins',
     <PersonPanel
@@ -1202,6 +1225,24 @@ export const CASES: [string, ReactElement][] = [
   ],
   ...(
     [
+      [
+        'Maria, inferred place',
+        {
+          pins: {
+            person: MARIA,
+            pins: [LISTED_PINS[0], MARIA_INFERRED],
+            unmapped: [],
+          },
+          state: 'loaded',
+        },
+      ],
+      [
+        'Anna, no place',
+        {
+          pins: { person: ANNA, pins: [], unmapped: ANNA_UNMAPPED },
+          state: 'loaded',
+        },
+      ],
       ['loading', { state: 'loading' }],
       ['failed', { name: 'Maria Rossouw', onRetry: noop, state: 'failed' }],
       [
@@ -1227,6 +1268,13 @@ export const CASES: [string, ReactElement][] = [
         'Maria, five pins',
         {
           pins: { person: MARIA, pins: MARIA_PINS, unmapped: [] },
+          state: 'loaded',
+        },
+      ],
+      [
+        'Anna, no place',
+        {
+          pins: { person: ANNA, pins: [], unmapped: ANNA_UNMAPPED },
           state: 'loaded',
         },
       ],

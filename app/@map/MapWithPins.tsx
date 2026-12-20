@@ -718,7 +718,7 @@ const useOcean = (state: MapState) =>
   useOceanList({
     close: state.close,
     formOpen: state.add.panel !== undefined,
-    give: state.forms.edit && (id => state.forms.edit!(id, undefined, true)),
+    give: id => state.forms.edit!(id, undefined, true),
     keeps: state.filtered.keeps,
     loading: state.loads.people.loading,
     onPerson: state.person.show,

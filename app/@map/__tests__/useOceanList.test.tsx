@@ -172,6 +172,12 @@ describe('the list', () => {
     expect(close).toHaveBeenCalled();
   });
 
+  // PIN-10
+  it('closes when the Pins have not loaded', () => {
+    render(<Harness unmapped={undefined} />);
+    expect(close).toHaveBeenCalled();
+  });
+
   // EXP-03
   it('leaves out the Pins that the filters hide', () => {
     render(<Harness keeps={({ id }) => id !== pinIdOf('a1')} />);

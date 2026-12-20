@@ -7,10 +7,12 @@ import type {
   Day,
 } from '#ks/lib/domain/boundaries/types.ts';
 import type {
+  BoundaryFile,
   PolityCollection,
   PolityFeature,
 } from '#ks/lib/domain/map/types.ts';
 
+import { citedSources } from '#ks/lib/domain/boundaries/model.mts';
 import { overlaps } from '#ks/lib/domain/validity/validity.mts';
 
 /** A fraction of a degree, about 1 km. */
@@ -76,6 +78,12 @@ export const polityCollection = (data: BoundaryData): PolityCollection => ({
     ),
   ],
   type: 'FeatureCollection',
+});
+
+/** The features of `polityCollection` and the rows of the sources that a Boundary version cites. */
+export const boundaryFile = (data: BoundaryData): BoundaryFile => ({
+  ...polityCollection(data),
+  sources: citedSources(data),
 });
 
 /**

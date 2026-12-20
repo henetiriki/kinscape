@@ -7,7 +7,11 @@ import type {
 
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
 import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
-import { lookupOf, polityCollection } from '@ks/lib/domain/map/features.mts';
+import {
+  boundaryFile,
+  lookupOf,
+  polityCollection,
+} from '@ks/lib/domain/map/features.mts';
 
 const named = (
   name: string,
@@ -185,6 +189,27 @@ describe('polityCollection', () => {
       ['Open', 20, 30, { coordinates: [51, 51], type: 'Point' }],
       ['Open', 30, null, { coordinates: [71, 71], type: 'Point' }],
     ]);
+  });
+});
+
+describe('boundaryFile', () => {
+  it('holds the features of polityCollection and the cited sources', () => {
+    const cited = {
+      id: 's',
+      licence: 'CC0-1.0',
+      name: 'S',
+      processing: 'none',
+      url: 'https://example.org/s',
+    } as BoundaryData['sources'][number];
+    const input = data({
+      boundaries: [version('a', 0, null)],
+      sources: [cited, { ...cited, id: 'unused' }],
+    });
+
+    expect(boundaryFile(input)).toEqual({
+      ...polityCollection(input),
+      sources: [cited],
+    });
   });
 });
 

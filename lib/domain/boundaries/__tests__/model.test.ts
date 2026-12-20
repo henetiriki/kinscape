@@ -1,6 +1,48 @@
 import { describe, expect, it } from 'vitest';
 
-import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import type {
+  BoundaryData,
+  BoundaryVersion,
+  Source,
+} from '@ks/lib/domain/boundaries/types';
+
+import {
+  asDay,
+  citedSources,
+  fromDay,
+  toDay,
+} from '@ks/lib/domain/boundaries/model.mts';
+
+const source = (id: string): Source =>
+  ({
+    id,
+    licence: 'CC0-1.0',
+    name: id,
+    processing: 'none',
+    url: `https://example.org/${id}`,
+  }) as Source;
+
+const dataOf = (cited: string[], sources: Source[]): BoundaryData => ({
+  boundaries: cited.map(id => ({ source: id }) as BoundaryVersion),
+  names: [],
+  polities: [],
+  sources,
+});
+
+describe('citedSources', () => {
+  it('keeps the cited rows in the order of the source list', () => {
+    const rows = [source('b'), source('a'), source('c')];
+
+    expect(citedSources(dataOf(['c', 'b', 'c'], rows))).toEqual([
+      rows[0],
+      rows[2],
+    ]);
+  });
+
+  it('drops a cited id that has no row', () => {
+    expect(citedSources(dataOf(['x'], [source('a')]))).toEqual([]);
+  });
+});
 
 describe('day conversion', () => {
   it('counts days since 1652-01-01', () => {

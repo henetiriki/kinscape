@@ -154,7 +154,8 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Person panel, no place                            | [person-panel-no-place.jpg](person-panel-no-place.jpg)                       |
 | Person panel, unmapped pins                       | [person-panel-unmapped.jpg](person-panel-unmapped.jpg)                       |
 | Legend, no place                                  | [map-legend-no-place.jpg](map-legend-no-place.jpg)                           |
-| ![Map, desktop](map-desktop.jpg)                  |
+
+![Map, desktop](map-desktop.jpg)
 
 People, pins and boundary shapes in the JPGs are illustrative, not data.
 

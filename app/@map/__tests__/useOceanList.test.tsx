@@ -283,5 +283,59 @@ describe('the focus', () => {
     rerender(<Harness saves={1} unmapped={[]} />);
     expect(focusPanel).toHaveBeenCalledOnce();
   });
+
+  // D11: the row leaves at once, and the Pins then load again.
+  it('keeps the list while the Pins load after the last Save, then goes to the left panel', () => {
+    const { rerender } = render(<Harness />);
+
+    fireEvent.click(give1('a3'));
+    rerender(<Harness formOpen />);
+    fetching.value = true;
+    rerender(<Harness saves={1} unmapped={[]} />);
+    expect(close).not.toHaveBeenCalled();
+    fetching.value = false;
+    rerender(<Harness saves={1} unmapped={[]} />);
+    expect(focusPanel).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalled();
+  });
+
+  // D11
+  it('keeps the list while the form is open, though no row is left', () => {
+    const { rerender } = render(<Harness />);
+
+    fireEvent.click(give1('a3'));
+    rerender(<Harness formOpen unmapped={[]} />);
+    expect(close).not.toHaveBeenCalled();
+    rerender(<Harness saves={1} unmapped={[]} />);
+    expect(focusPanel).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalled();
+  });
+
+  // D14: the Save ends after Cancel.
+  it('goes to the next row when the row of a cancelled form leaves later', () => {
+    const { rerender } = render(<Harness />);
+
+    fireEvent.click(give1('a2'));
+    rerender(<Harness formOpen />);
+    rerender(<Harness />);
+    expect(document.activeElement).toBe(give1('a2'));
+    // Another row leaves first: the focus stays.
+    rerender(<Harness unmapped={[PINS[1], PINS[2]]} />);
+    expect(document.activeElement).toBe(give1('a2'));
+    rerender(<Harness saves={1} unmapped={[PINS[2]]} />);
+    expect(document.activeElement).toBe(give1('a3'));
+  });
+
+  it('leaves a focus that moved when the row of a cancelled form leaves later', () => {
+    const { rerender } = render(<Harness />);
+    const group = screen.getByRole('button', { name: 'Group' });
+
+    fireEvent.click(give1('a2'));
+    rerender(<Harness formOpen />);
+    rerender(<Harness />);
+    group.focus();
+    rerender(<Harness saves={1} unmapped={[PINS[0], PINS[2]]} />);
+    expect(document.activeElement).toBe(group);
+  });
 });
 /* eslint-enable testing-library/no-node-access */

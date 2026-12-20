@@ -70,27 +70,62 @@ type PopupArgs = {
   place?: { x: number; y: number };
 } & Omit<Args, 'open' | 'openPin' | 'phone'>;
 
-type Remembered = { id: string; later: string[]; saves: number };
+type Remembered = {
+  cancelled?: boolean;
+  id: string;
+  later: string[];
+  saves: number;
+};
 
-/** The row to focus after the form closes: the same row after Cancel, else the next row that stays (D14). */
-const afterForm = (kept: string[], remembered: Remembered, saved: boolean) => {
-  if (!saved) return kept.includes(remembered.id) ? remembered.id : undefined;
+/** Focuses "Give a place" of the next row that stays, else Close, else the left panel (D14). */
+const focusNext = ({ later }: Remembered, kept: string[]) => {
+  const next = later.find(id => kept.includes(id));
 
-  return remembered.later.find(id => kept.includes(id));
+  if (next !== undefined) focusOf(giveSelector(next));
+  else if (kept.length > 0) focusOf(CLOSE_SELECTOR);
+  else focusPanel();
 };
 
 /**
- * The focus of the list (D10, D11, D14). Once, on mount after a press on the group, Close. After a
- * form closes and the Pins stop loading: "Give a place" of the same row after Cancel; after a
- * Save, "Give a place" of the next row that stays, else Close, else the left panel.
+ * Moves the focus after the form of `target` closes. It returns the target that still waits:
+ * after Cancel, a Save in flight can still remove the row, and the focus with it.
+ */
+const afterForm = (
+  target: Remembered,
+  kept: string[],
+  saves: number
+): Remembered | undefined => {
+  const stays = kept.includes(target.id);
+
+  if (target.cancelled) {
+    if (stays) return target;
+
+    if (document.activeElement === document.body) focusNext(target, kept);
+  } else if (saves > target.saves) {
+    focusNext(target, kept);
+  } else if (stays) {
+    focusOf(giveSelector(target.id));
+
+    return { ...target, cancelled: true };
+  }
+
+  return undefined;
+};
+
+/**
+ * The focus and the end of the list (D10, D11, D14). Once, on mount after a press on the group, it
+ * focuses Close. After a form closes and the Pins stop loading, it focuses "Give a place" of the
+ * same row after Cancel, or the next place after a Save. It closes the list when no row is left.
  */
 const useListFocus = ({
+  close,
   consumePress,
   formOpen,
   rows,
   saves,
   settled,
 }: {
+  close: () => void;
   consumePress: () => boolean;
   formOpen: boolean;
   rows: { id: string }[];
@@ -106,19 +141,15 @@ const useListFocus = ({
   useEffect(() => {
     const target = remembered.current;
 
-    if (!target || formOpen || !settled) return;
+    // A "Give a place" in progress keeps the list, until the focus has a place to go.
+    if (target && (formOpen || !settled)) return;
 
-    remembered.current = undefined;
-
-    const saved = saves > target.saves;
     const kept = rows.map(({ id }) => id);
-    const next = afterForm(kept, target, saved);
 
-    if (next !== undefined) focusOf(giveSelector(next));
-    else if (!saved) return;
-    else if (kept.length > 0) focusOf(CLOSE_SELECTOR);
-    else focusPanel();
-  }, [formOpen, rows, saves, settled]);
+    if (target) remembered.current = afterForm(target, kept, saves);
+
+    if (kept.length === 0) close();
+  }, [close, formOpen, rows, saves, settled]);
 
   return (id: string, later: string[]) => {
     remembered.current = { id, later, saves };
@@ -155,10 +186,7 @@ const rowsOf = (
     };
   });
 
-/**
- * The popup of the ocean list. It closes the list when no row is left, and puts the focus where
- * the list says.
- */
+/** The popup of the ocean list. */
 const OceanPopup = ({
   close,
   consumePress,
@@ -186,16 +214,13 @@ const OceanPopup = ({
   );
   const settled = !usePinsFetching();
   const remember = useListFocus({
+    close,
     consumePress,
     formOpen,
     rows: pins,
     saves,
     settled,
   });
-
-  useEffect(() => {
-    if (pins.length === 0) close();
-  }, [close, pins.length]);
 
   const onClose = () => {
     close();

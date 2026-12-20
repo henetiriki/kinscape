@@ -6,10 +6,12 @@ import { TextLink } from '@ks/app/components/actions/TextLink';
 import { LoadingBar } from '@ks/app/components/feedback/LoadingBar';
 import { Text } from '@ks/app/components/foundation/Text';
 import {
+  escCloses,
   Floating,
   PhoneNote,
   PopupTop,
 } from '@ks/app/components/overlays/PinPopup';
+import { OCEAN_GROUP_NAME } from '@ks/features/map/components/CountMarker';
 import { PinLines } from '@ks/features/map/components/PinRow';
 import { fanPinName } from '@ks/lib/ui/EventGlyph';
 
@@ -19,7 +21,7 @@ import styles from '@ks/features/map/components/OceanList.module.css';
 export const OCEAN_LABEL = 'Pins with no known place';
 
 /** The selector of the ocean group, for the focus and for the place of the list. */
-export const GROUP_SELECTOR = 'button[aria-label^="No known place"]';
+export const GROUP_SELECTOR = `button[aria-label^="${OCEAN_GROUP_NAME}"]`;
 
 /** The selector of the "Give a place" link of a row, for the focus. */
 export const giveSelector = (id: string) =>
@@ -118,7 +120,12 @@ export const OceanList = ({
     </Floating>
   ) : (
     <>
-      <div aria-label={OCEAN_LABEL} className={styles.inline} role='group'>
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Esc inside the list closes it; the list itself is not a tab stop */}
+      <div
+        aria-label={OCEAN_LABEL}
+        className={styles.inline}
+        onKeyDown={escCloses(onClose)}
+        role='group'>
         {body}
       </div>
       <PhoneNote foot />

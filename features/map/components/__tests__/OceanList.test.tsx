@@ -60,6 +60,18 @@ it('closes on Esc inside the list', () => {
 });
 
 // PIN-10
+it('closes on Esc inside the sheet of a phone, and on no other key', () => {
+  const onClose = vi.fn();
+
+  render(<OceanList form='inline' onClose={onClose} rows={[row('p1')]} />);
+  const close = screen.getByRole('button', { name: 'Close' });
+
+  fireEvent.keyDown(close, { key: 'Enter' });
+  expect(onClose).not.toHaveBeenCalled();
+  fireEvent.keyDown(close, { key: 'Escape' });
+  expect(onClose).toHaveBeenCalledOnce();
+});
+
 it('draws a row with a loading bar, or with no name, and "Give a place" in both', () => {
   render(
     <OceanList

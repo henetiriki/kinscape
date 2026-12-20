@@ -55,6 +55,7 @@ import { MapSheet } from '@ks/features/map/components/MapSheet';
 import { MapView } from '@ks/features/map/components/MapView';
 import { NoPinsNotice } from '@ks/features/map/components/NoPinsNotice';
 import { Panel } from '@ks/features/map/components/Panel';
+import { PERSON_PANEL_LABEL } from '@ks/features/map/components/PersonPanel';
 import { PointDetails } from '@ks/features/map/components/PointDetails';
 import { SearchBar } from '@ks/features/map/components/SearchBar';
 import { SourcesDialog } from '@ks/features/map/components/SourcesDialog';
@@ -203,7 +204,7 @@ export const focusPanel = () => {
   (
     panel ??
     document.querySelector<HTMLElement>(
-      'aside[aria-label="Person panel"] button[aria-label="Close"]'
+      `aside[aria-label="${PERSON_PANEL_LABEL}"] button[aria-label="Close"]`
     )
   )?.focus();
 };

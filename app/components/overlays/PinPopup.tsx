@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 
 import type {
   PinPlace,
@@ -184,6 +184,12 @@ const Actions = ({
   );
 };
 
+/** Closes a popup on an Esc that starts inside it. */
+export const escCloses =
+  (onClose?: () => void) => (press: KeyboardEvent<HTMLElement>) => {
+    if (press.key === 'Escape') onClose?.();
+  };
+
 /** The frame of a floating popup: the surface, the pointer and Esc. `ClickPopup` shares it. */
 export const Floating = ({
   children,
@@ -205,11 +211,7 @@ export const Floating = ({
     aria-label={label}
     className={styles.popup}
     data-pointer={pointer}
-    onKeyDown={press => {
-      if (press.key === 'Escape') {
-        onClose?.();
-      }
-    }}
+    onKeyDown={escCloses(onClose)}
     role='dialog'>
     {pointer !== 'none' && <PopupPointer className={styles.pointer} />}
     {children}

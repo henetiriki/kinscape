@@ -223,6 +223,7 @@ describe('update-branch', () => {
       run({ BOT_TOKEN: 't', GH_REPO: 'bad' }, fakeGh([], {}), bot, log)
     ).toBe(1);
     expect(run({ GH_REPO: 'o/r' }, fakeGh([], {}), bot, log)).toBe(1);
+    expect(run({ BOT_TOKEN: 't' }, fakeGh([], {}), bot, log)).toBe(1);
     spy.mockRestore();
   });
 

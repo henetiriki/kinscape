@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 import type { Gh, RollupItem, UpdateBranchPr } from '#ks/scripts/types.ts';
 
-import ruleset from './github/ruleset-main.json' with { type: 'json' };
+import ruleset from '#ks/scripts/github/ruleset-main.json' with { type: 'json' };
 
 // Updates the branch of one ready auto-merge PR. `main` requires an up-to-date branch, and
 // auto-merge does not update one. The bot token makes the push start the required checks.
@@ -16,12 +16,14 @@ const FIELDS =
 const PASSED = new Set(['NEUTRAL', 'SKIPPED', 'SUCCESS']);
 const FAILED_STATE = new Set(['ERROR', 'FAILURE']);
 
-const REQUIRED: string[] = ruleset.rules
-  .flatMap(rule =>
-    rule.type === 'required_status_checks'
-      ? (rule.parameters?.required_status_checks ?? [])
-      : []
-  )
+type Rule = {
+  parameters?: { required_status_checks?: { context: string }[] };
+  type: string;
+};
+
+const REQUIRED: string[] = (ruleset.rules as Rule[])
+  .filter(rule => rule.type === 'required_status_checks')
+  .flatMap(rule => rule.parameters!.required_status_checks!)
   .map(check => check.context);
 
 const nameOf = (item: RollupItem): string =>
@@ -54,32 +56,18 @@ const isReady = (pr: UpdateBranchPr): boolean =>
 const hasOpenCheck = (pr: UpdateBranchPr): boolean =>
   requiredItems(pr).some(item => item === undefined || !done(item));
 
+// A ready PR always has auto-merge on.
 const enabledAt = (pr: UpdateBranchPr): string =>
-  pr.autoMergeRequest?.enabledAt ?? '';
+  (pr.autoMergeRequest as { enabledAt: string }).enabledAt;
 
 const exitStatus = (error: unknown): string =>
   String((error as { status?: number }).status ?? 'unknown');
 
-export const run = (
-  env: Record<string, string | undefined>,
-  gh: Gh,
-  bot: Gh,
-  log: (line: string) => void
-): number => {
-  const repo = env.GH_REPO ?? '';
+type Log = (line: string) => void;
 
-  if (!REPO.test(repo) || !env.BOT_TOKEN) {
-    console.error(
-      'Usage: update-branch, with GH_REPO=<owner>/<repo> and BOT_TOKEN set'
-    );
-
-    return 1;
-  }
-
-  let prs: UpdateBranchPr[];
-
+const listPrs = (gh: Gh, log: Log): undefined | UpdateBranchPr[] => {
   try {
-    prs = JSON.parse(
+    return JSON.parse(
       gh([
         'pr',
         'list',
@@ -98,31 +86,76 @@ export const run = (
       `Update branch: the list read failed (exit status ${exitStatus(error)}).`
     );
 
+    return undefined;
+  }
+};
+
+const isBehind = (
+  gh: Gh,
+  repo: string,
+  pr: UpdateBranchPr,
+  log: Log
+): boolean => {
+  try {
+    const out = gh([
+      'api',
+      `repos/${repo}/compare/main...${pr.headRefOid}`,
+      '--jq',
+      '.behind_by',
+    ]);
+
+    return Number(out.trim()) > 0;
+  } catch (error) {
+    log(
+      `Update branch: the compare read of #${pr.number} failed (exit status ${exitStatus(error)}).`
+    );
+
+    return false;
+  }
+};
+
+// Updates the PR with the earliest auto-merge. On a failure it tries the next PR.
+const updateFirst = (bot: Gh, behind: UpdateBranchPr[], log: Log): void => {
+  const order = [...behind].sort((a, b) =>
+    enabledAt(a).localeCompare(enabledAt(b))
+  );
+
+  for (const pr of order) {
+    try {
+      bot(['pr', 'update-branch', String(pr.number)]);
+      log(`Update branch: updated #${pr.number}.`);
+
+      return;
+    } catch (error) {
+      log(
+        `Update branch: the update of #${pr.number} failed (exit status ${exitStatus(error)}).`
+      );
+    }
+  }
+};
+
+export const run = (
+  env: Record<string, string | undefined>,
+  gh: Gh,
+  bot: Gh,
+  log: (line: string) => void
+): number => {
+  const repo = env.GH_REPO ?? '';
+
+  if (!REPO.test(repo) || !env.BOT_TOKEN) {
+    console.error(
+      'Usage: update-branch, with GH_REPO=<owner>/<repo> and BOT_TOKEN set'
+    );
+
     return 1;
   }
 
+  const prs = listPrs(gh, log);
+
+  if (prs === undefined) return 1;
+
   const ready = prs.filter(isReady);
-
-  const isBehind = (pr: UpdateBranchPr): boolean => {
-    try {
-      const out = gh([
-        'api',
-        `repos/${repo}/compare/main...${pr.headRefOid}`,
-        '--jq',
-        '.behind_by',
-      ]);
-
-      return Number(out.trim()) > 0;
-    } catch (error) {
-      log(
-        `Update branch: the compare read of #${pr.number} failed (exit status ${exitStatus(error)}).`
-      );
-
-      return false;
-    }
-  };
-
-  const behind = ready.filter(isBehind);
+  const behind = ready.filter(pr => isBehind(gh, repo, pr, log));
   const inFlight = ready.find(pr => !behind.includes(pr) && hasOpenCheck(pr));
 
   if (inFlight) {
@@ -133,24 +166,9 @@ export const run = (
     return 0;
   }
 
-  const order = [...behind].sort((a, b) =>
-    enabledAt(a).localeCompare(enabledAt(b))
-  );
+  if (behind.length === 0) log('No ready PR is behind main.');
 
-  for (const pr of order) {
-    try {
-      bot(['pr', 'update-branch', String(pr.number)]);
-      log(`Update branch: updated #${pr.number}.`);
-
-      return 0;
-    } catch (error) {
-      log(
-        `Update branch: the update of #${pr.number} failed (exit status ${exitStatus(error)}).`
-      );
-    }
-  }
-
-  if (order.length === 0) log('No ready PR is behind main.');
+  updateFirst(bot, behind, log);
 
   return 0;
 };

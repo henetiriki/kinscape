@@ -94,13 +94,15 @@ test.describe('the ocean list on the researcher Tree', () => {
   });
 
   // PIN-10
-  test('"Give a place" opens the Pin form with no "Not known" choice picked', async ({
+  test('"Give a place" opens the Pin form, and the list stays with no links', async ({
     page,
   }) => {
     await start(page, [RESIDENCE, BIRTH]);
     await group(page).click();
     await give(page).first().click();
-    await expect(page.getByRole('textbox').first()).toBeFocused();
+    await expect(page.getByRole('form', { name: 'Edit a pin' })).toBeVisible();
+    await expect(give(page)).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toBeVisible();
   });
 
   // PIN-10
@@ -119,7 +121,8 @@ test.describe('the ocean list on the researcher Tree', () => {
     test('a tap on the group shows the list in a sheet', async ({ page }) => {
       await start(page, [RESIDENCE, BIRTH]);
       await group(page).tap();
-      await expect(give(page)).toHaveCount(2);
+      await expect(page.getByText(/^Look-up only on a phone/)).toBeVisible();
+      await expect(give(page)).toHaveCount(0);
     });
   });
 

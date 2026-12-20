@@ -1,7 +1,7 @@
 # Plan: C1588: Fail CI when the share of copied lines passes a limit
 
 - **Spec:** #1588
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -33,7 +33,7 @@ The Chore lists four hand-back rows. The CI sandbox also denies `npm install`, s
 - **B.** The tech lead first merges a PR with the package, the script and the configs. #1588 is then blocked by that PR, and CI builds the rest. Cost: one more PR and a wait.
 - **Other:** your own.
 
-Recommended: A, because the hand-back rows already need a local session, and that session can run jscpd.
+**Answer: A** (@henetiriki)
 
 **D2 · Where the Dependabot limit rule lives** · Decides: Tech lead
 
@@ -43,7 +43,7 @@ The Constraints let the tech lead set a limit in a jscpd Dependabot PR. No file 
 - **B.** Keep the rule only in #1588. Cost: none now. The rule leaves the repo when the issue closes.
 - **Other:** your own.
 
-Recommended: A, because the tech lead reads that page for each Dependabot PR.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

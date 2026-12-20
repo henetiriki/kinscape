@@ -53,6 +53,11 @@
   pointer-events: auto;
 }
 
+/* The popup in the box shrinks with it, so its own rows scroll. */
+.box > * {
+  min-height: 0;
+}
+
 /* The pointer sits on the left edge of the column, at the point, whatever the spacer holds. */
 .placed > .pointer {
   left: 0;

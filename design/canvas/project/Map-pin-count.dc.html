@@ -172,8 +172,12 @@ class Component extends DCLogic {
     ].map(([event, name, year], index) => ({ event, id: `ocean-${index}`, name, onGive: noop, onName: noop, reading: `In ${year}`, recorded: String(year) }));
     // The group sits at 16.5° east, 34.5° south (GEO.10 D1 A). The ocean boards pan the map there: the point is 720px across and 240px down the board, 236.6 across and 839.6 down in the map drawing.
     const O = { x: 720, y: 240 };
-    // KinScape.OceanList on the right of the group, in the column that the app places it in. The spacer holds it popup-point-y above the group and shrinks first, so a long list moves up, then its rows scroll. The pointer stays at the group.
-    const placedList = rows => h('div', { 'data-own': 'drawing', style: { bottom: 'calc(var(--layout-furniture-bottom) + var(--layout-dock-height))', display: 'flex', flexDirection: 'column', left: 'var(--point-x)', pointerEvents: 'none', position: 'absolute', top: 'var(--layout-furniture-top)', translate: 'var(--layout-pin-popup-gap)', zIndex: 'var(--z-popup)', '--point-x': `${O.x}px`, '--point-y': `${O.y}px` } },
+    // KinScape.OceanList on the right of the group, in the column that the app places it in. It starts popup-gap past the edge of the group. The spacer holds it popup-point-y above the group and shrinks first, so a long list moves up, then its rows scroll.
+    const clearGroup = node => {
+      const group = node && node.parentElement.querySelector('button[aria-label^="No known place"]');
+      if (group) node.style.setProperty('--clear', `${group.offsetWidth / 2}px`);
+    };
+    const placedList = rows => h('div', { 'data-own': 'drawing', ref: clearGroup, style: { bottom: 'calc(var(--layout-furniture-bottom) + var(--layout-dock-height))', display: 'flex', flexDirection: 'column', left: 'var(--point-x)', pointerEvents: 'none', position: 'absolute', top: 'var(--layout-furniture-top)', translate: 'calc(var(--clear, 0px) + var(--layout-popup-gap))', zIndex: 'var(--z-popup)', '--point-x': `${O.x}px`, '--point-y': `${O.y}px` } },
       h('div', { style: { flex: '0 1 calc(var(--point-y) - var(--layout-popup-point-y) - var(--layout-furniture-top))', minHeight: 0 } }),
       h('div', { style: { display: 'grid', flex: '0 0 auto', gridTemplateRows: 'minmax(0, 1fr)', maxHeight: '100%', minHeight: 0, pointerEvents: 'auto' } }, h(K.OceanList, { onClose: noop, rows })),
       h('span', { 'aria-hidden': true, style: { background: 'var(--surface)', height: 'var(--size-pointer)', left: 0, position: 'absolute', rotate: '45deg', top: 'calc(var(--point-y) - var(--layout-furniture-top))', translate: '-50% -50%', width: 'var(--size-pointer)' } }));

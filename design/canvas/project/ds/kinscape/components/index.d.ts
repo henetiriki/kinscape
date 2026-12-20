@@ -1696,6 +1696,8 @@ export type OceanGroupProps = Parameters<typeof OceanGroup>[0];
 
 /** The heading of the list, and the name of its frame. */
 declare const OCEAN_LABEL = "Pins with no known place";
+/** The selector of the ocean group, for the focus and for the place of the list. */
+declare const GROUP_SELECTOR = "button[aria-label^=\"No known place\"]";
 /** The selector of the "Give a place" link of a row, for the focus. */
 declare const giveSelector: (id: string) => string;
 /** The selector of Close of the list, for the focus. */

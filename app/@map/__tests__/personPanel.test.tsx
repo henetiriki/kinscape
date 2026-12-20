@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import type { useSearchMessage } from '@ks/app/@map/usePersonSearch';
 import type { ShellMap } from '@ks/features/map';
 import type { PersonId, PinId } from '@ks/lib/domain/ids/types.ts';
-import type { ListedPin, PersonPins } from '@ks/lib/domain/pins/types.ts';
+import type {
+  ListedPin,
+  PersonPins,
+  UnmappedPin,
+} from '@ks/lib/domain/pins/types.ts';
 
 import {
   editMoveOf,
@@ -13,6 +17,7 @@ import {
   rowActionsOf,
 } from '@ks/app/@map/personPanel';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { OCEAN_POINT, OCEAN_ZOOM } from '@ks/lib/domain/map/view.mts';
 
 type Messages = ReturnType<typeof useSearchMessage>;
 
@@ -234,18 +239,95 @@ describe('focusOf', () => {
   ] as unknown as ListedPin[];
 
   const idOf = (id: string) => id as PinId;
+  const data = { pins, unmapped: [] };
 
   it('gives the position of the row of the same Person', () => {
-    expect(focusOf({ personId: ID, pinId: idOf('b') }, ID, pins)).toBe(1);
+    expect(focusOf({ personId: ID, pinId: idOf('b') }, ID, data)).toBe(1);
   });
 
   it('gives Close when the Pin left the list', () => {
-    expect(focusOf({ personId: ID, pinId: idOf('x') }, ID, pins)).toBe('close');
+    expect(focusOf({ personId: ID, pinId: idOf('x') }, ID, data)).toBe('close');
   });
 
   it('gives Close when the panel is of another Person', () => {
     expect(
-      focusOf({ personId: ID, pinId: idOf('a') }, '02' as PersonId, pins)
+      focusOf({ personId: ID, pinId: idOf('a') }, '02' as PersonId, data)
     ).toBe('close');
+  });
+
+  // PIN-10
+  it('gives the position of the row of an Unmapped pin, after the Pins', () => {
+    expect(
+      focusOf({ personId: ID, pinId: idOf('u') }, ID, {
+        pins: [],
+        unmapped: [{ id: idOf('t') }, { id: idOf('u') }] as UnmappedPin[],
+      })
+    ).toBe(1);
+  });
+});
+
+// PIN-10
+describe('an Unmapped pin', () => {
+  const UNMAPPED = {
+    date1: '1840',
+    eventType: 'residence',
+    id: '01900000-0000-7000-b000-000000000002',
+    personId: ID,
+    qualifier: 'EXACT',
+    span: { validFrom: toDay('1840-01-01'), validTo: toDay('1856-01-01') },
+  } as unknown as UnmappedPin;
+  const both = { ...base, pin: UNMAPPED };
+
+  it('moves to the ocean group at zoom 6, with no popup, on a press', () => {
+    const onOpen = vi.fn();
+    const { message, move } = pinMoveOf({
+      ...both,
+      keeps: () => true,
+      name: 'Jan Botha',
+      onOpen,
+    });
+
+    expect(message).toBeUndefined();
+    expect(move).toEqual({
+      day: toDay('1840-01-01'),
+      position: OCEAN_POINT,
+      zoom: OCEAN_ZOOM,
+    });
+  });
+
+  it('makes the same move on "Edit", and "Edit" gives no Place id', () => {
+    const edit = vi.fn();
+    const moveTo = vi.fn();
+    const map = { lastDay: base.lastDay, moveTo } as unknown as ShellMap;
+    const { onEdit } = rowActionsOf(map, {
+      close: vi.fn(),
+      edit,
+      keeps: () => true,
+      leave: vi.fn(),
+      messages: { close: vi.fn(), show: vi.fn() } as unknown as Messages,
+      name: () => 'Jan Botha',
+      openPin: vi.fn(),
+      phone: false,
+      remember: vi.fn(),
+      years: 5,
+    });
+
+    onEdit!(UNMAPPED);
+
+    expect(moveTo).toHaveBeenCalledWith(
+      expect.objectContaining({ position: OCEAN_POINT, zoom: OCEAN_ZOOM })
+    );
+    expect(edit).toHaveBeenCalledExactlyOnceWith(UNMAPPED.id, undefined);
+  });
+
+  it('shows the filters message with no Pin when the filters hide it', () => {
+    const { message } = pinMoveOf({
+      ...both,
+      keeps: () => false,
+      name: 'Jan Botha',
+      onOpen: vi.fn(),
+    });
+
+    expect(message).toEqual({ kind: 'filters', name: 'Jan Botha' });
   });
 });

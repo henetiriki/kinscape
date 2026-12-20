@@ -84,7 +84,7 @@ export const polityCollection = (data: BoundaryData): PolityCollection => ({
 
 /**
  * The public file of the map: the `polities` features, the border lines that `borderLines` draws
- * from the Boundary versions and the coast, and the credits of the sources that they cite.
+ * from the Polity-level Boundary versions and the coast, and the credits of the sources that they cite.
  */
 export const boundaryFile = (
   data: BoundaryData,
@@ -97,7 +97,13 @@ export const boundaryFile = (
   const { features, type } = polityCollection(data);
 
   return {
-    features: [...features, ...borderLines(data.boundaries, coast)],
+    features: [
+      ...features,
+      ...borderLines(
+        data.boundaries.filter(({ level }) => level === 'polity'),
+        coast
+      ),
+    ],
     sources: citedSources(data),
     type,
   };

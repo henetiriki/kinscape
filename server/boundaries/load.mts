@@ -11,6 +11,7 @@ import type { Coast } from '#ks/lib/domain/map/borders/types.ts';
 
 import {
   boundaryFeature,
+  coastFile,
   nameRow,
   polityRow,
   sourceRow,
@@ -133,22 +134,33 @@ const readBoundaryFile = (
   return { errors, versions };
 };
 
-/** Reads a GeoJSON file of lines: the coordinate list of each `LineString` and `MultiLineString`. `loadCoastline` skips a null geometry and each other geometry type. */
+/**
+ * Reads a GeoJSON file of lines: the coordinate list of each `LineString` and `MultiLineString`.
+ * `loadCoastline` skips a null geometry and each other geometry type, and throws on a file that is not valid.
+ */
 export const loadCoastline = (path: string): Coast => {
-  const { features } = JSON.parse(readFileSync(path, 'utf8')) as {
-    features: {
-      geometry: { coordinates: number[][] | number[][][]; type: string } | null;
-    }[];
-  };
+  const read = readJson(path);
 
-  return features.flatMap(({ geometry }) => {
-    if (geometry?.type === 'LineString') {
-      return [geometry.coordinates as number[][]];
+  if ('error' in read) {
+    throw new Error(read.error);
+  }
+
+  const parsed = coastFile.safeParse(read.json);
+
+  if (!parsed.success) {
+    throw new Error(`${path}: must be a GeoJSON file of lines`);
+  }
+
+  return parsed.data.features.flatMap(({ geometry }) => {
+    if (geometry === null) {
+      return [];
     }
 
-    return geometry?.type === 'MultiLineString'
-      ? (geometry.coordinates as number[][][])
-      : [];
+    if (geometry.type === 'LineString') {
+      return [geometry.coordinates];
+    }
+
+    return geometry.type === 'MultiLineString' ? geometry.coordinates : [];
   });
 };
 

@@ -40,27 +40,28 @@ Each feature is a `LineString` with `kind: 'border'`, `confidence`, `validFrom` 
 
 ## Files that change
 
-| File                                                      | Origin  | New / changed | What                                                                         |
-| --------------------------------------------------------- | ------- | ------------- | ---------------------------------------------------------------------------- |
-| `lib/domain/map/borders/types.ts`                         | planned | new           | `BorderFeature`, `Coast`                                                     |
-| `lib/domain/map/borders/coast.mts`                        | planned | new           | `COAST_KM`, the point set, the segment grid and `isCoast`                    |
-| `lib/domain/map/borders/borders.mts`                      | planned | new           | `borderLines` and its phases                                                 |
-| `lib/domain/map/borders/__tests__/coast.test.ts`          | planned | new           | Both rules, null geometry skipped, the memo, the edge at 1.75 km             |
-| `lib/domain/map/borders/__tests__/borders.test.ts`        | planned | new           | Shared edge once, outer edge, style, chain ends, rings, merge across periods |
-| `lib/domain/map/features.mts`                             | planned | changed       | `boundaryFile(data, coast)` appends the lines                                |
-| `lib/domain/map/__tests__/features.test.ts`               | planned | changed       | `boundaryFile` takes a coast and holds the lines                             |
-| `server/boundaries/load.mts`                              | planned | changed       | `loadCoastline`                                                              |
-| `server/boundaries/__tests__/load.test.ts`                | planned | changed       | `loadCoastline` reads lines and multi-lines and skips null geometry          |
-| `server/boundaries/app-data.ts`                           | planned | changed       | `appCoast`                                                                   |
-| `server/boundaries/__tests__/app-data.test.ts`            | planned | changed       | `appCoast` reads the file once                                               |
-| `app/map/polities.geojson/route.ts`                       | planned | changed       | Passes `appCoast()`                                                          |
-| `app/__tests__/polities-route.test.ts`                    | planned | changed       | The "holds the features" test compares with `boundaryFile`; the data checks  |
-| `features/map/filter.ts`                                  | planned | changed       | `dateFilter` takes `border`                                                  |
-| `features/map/layers/polities.ts`                         | planned | changed       | Both border layers filter `border`                                           |
-| `features/map/__tests__/layers.test.ts`                   | planned | changed       | The border filters equal `dateFilter(day, 'border', …)`                      |
-| `features/map/__tests__/__snapshots__/style.test.ts.snap` | planned | changed       | The kind of the two border filters                                           |
-| `e2e/map-borders.spec.ts`                                 | planned | new           | Coast, the date change, "Polities" off                                       |
-| `e2e/gate.spec.mts`                                       | planned | changed       | The boundary file holds `border` features                                    |
+| File                                                      | Origin     | New / changed | What                                                                         |
+| --------------------------------------------------------- | ---------- | ------------- | ---------------------------------------------------------------------------- |
+| `lib/domain/map/borders/types.ts`                         | planned    | new           | `BorderFeature`, `Coast`                                                     |
+| `lib/domain/boundaries/schemas.mts`                       | additional | changed       | `coastFile` and `coast`: the schema that `loadCoastline` parses with         |
+| `lib/domain/map/borders/coast.mts`                        | planned    | new           | `COAST_KM`, the point set, the segment grid and `isCoast`                    |
+| `lib/domain/map/borders/borders.mts`                      | planned    | new           | `borderLines` and its phases                                                 |
+| `lib/domain/map/borders/__tests__/coast.test.ts`          | planned    | new           | Both rules, null geometry skipped, the memo, the edge at 1.75 km             |
+| `lib/domain/map/borders/__tests__/borders.test.ts`        | planned    | new           | Shared edge once, outer edge, style, chain ends, rings, merge across periods |
+| `lib/domain/map/features.mts`                             | planned    | changed       | `boundaryFile(data, coast)` appends the lines                                |
+| `lib/domain/map/__tests__/features.test.ts`               | planned    | changed       | `boundaryFile` takes a coast and holds the lines                             |
+| `server/boundaries/load.mts`                              | planned    | changed       | `loadCoastline`                                                              |
+| `server/boundaries/__tests__/load.test.ts`                | planned    | changed       | `loadCoastline` reads lines and multi-lines and skips null geometry          |
+| `server/boundaries/app-data.ts`                           | planned    | changed       | `appCoast`                                                                   |
+| `server/boundaries/__tests__/app-data.test.ts`            | planned    | changed       | `appCoast` reads the file once                                               |
+| `app/map/polities.geojson/route.ts`                       | planned    | changed       | Passes `appCoast()`                                                          |
+| `app/__tests__/polities-route.test.ts`                    | planned    | changed       | The "holds the features" test compares with `boundaryFile`; the data checks  |
+| `features/map/filter.ts`                                  | planned    | changed       | `dateFilter` takes `border`                                                  |
+| `features/map/layers/polities.ts`                         | planned    | changed       | Both border layers filter `border`                                           |
+| `features/map/__tests__/layers.test.ts`                   | planned    | changed       | The border filters equal `dateFilter(day, 'border', …)`                      |
+| `features/map/__tests__/__snapshots__/style.test.ts.snap` | planned    | changed       | The kind of the two border filters                                           |
+| `e2e/map-borders.spec.ts`                                 | planned    | new           | Coast, the date change, "Polities" off                                       |
+| `e2e/gate.spec.mts`                                       | planned    | changed       | The boundary file holds `border` features                                    |
 
 ## Order of work
 
@@ -108,3 +109,6 @@ Each feature is a `LineString` with `kind: 'border'`, `confidence`, `validFrom` 
 
 - `CoastIndex` is in `borders/types.ts`, not `coast.mts`: lint needs each exported type in the types file.
 - `chainsOf` takes the edges of one style, so a node with two edges of one style passes the line through, as Approach step 4 says.
+- A Zod schema (`coastFile` in `schemas.mts`) parses the coastline, and `Coast` derives from it ([Schema first](../docs/patterns/domain.md)). `loadCoastline` throws on a file that is not valid.
+- A closed ring starts at the lower end of its lowest-key edge, so a change of winding over a period change keeps one line.
+- `boundaryFile` draws border lines from the Polity-level versions only, so a district version draws no line.

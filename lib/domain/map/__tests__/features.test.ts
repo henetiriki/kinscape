@@ -233,6 +233,20 @@ describe('boundaryFile', () => {
 
     expect(boundaryFile(input, coast).features).toHaveLength(1);
   });
+
+  // BND-05
+  it('draws the border lines of Polity versions only, not of a district', () => {
+    const district = {
+      ...version('a', 0, null, [polygon(0, 0, 1)]),
+      level: 'district' as const,
+    };
+    const input = data({ boundaries: [version('a', 0, null), district] });
+    const lines = boundaryFile(input, []).features.filter(
+      ({ properties }) => properties.kind === 'border'
+    );
+
+    expect(lines).toEqual(borderLines([version('a', 0, null)], []));
+  });
 });
 
 // MAP-07

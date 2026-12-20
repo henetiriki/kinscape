@@ -1,3 +1,6 @@
+import type { z } from 'zod';
+
+import type { coast } from '@ks/lib/domain/boundaries/schemas.mts';
 import type { BoundaryVersion } from '@ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
@@ -12,7 +15,7 @@ export type BorderFeature = {
 };
 
 /** The coordinate list of each line of the coastline. */
-export type Coast = Point[][];
+export type Coast = z.output<typeof coast>;
 
 /** The grid of the coastline segments, the memo of `isCoast` and the set of coastline points. */
 export type CoastIndex = {
@@ -22,4 +25,4 @@ export type CoastIndex = {
 };
 
 /** One coordinate pair of a line. */
-export type Point = number[];
+export type Point = Coast[number][number];

@@ -351,4 +351,32 @@ describe('loadBoundaryData', () => {
 
     expect(loadCoastline(path)).toEqual([line, line, line]);
   });
+
+  it('stops on a coastline file that is not valid JSON, or that is missing', () => {
+    const path = write('bad.geojson', '{');
+
+    expect(() => loadCoastline(path)).toThrow(`${path}: not valid JSON`);
+    expect(() => loadCoastline(join(root, 'none.geojson'))).toThrow(
+      'must be a GeoJSON file of lines'
+    );
+  });
+
+  it('stops on a coastline with a line that is not a list of points', () => {
+    const lines = [
+      collection([{ geometry: { coordinates: [0, 0], type: 'LineString' } }]),
+      collection([
+        { geometry: { coordinates: [[0, 0]], type: 'MultiLineString' } },
+      ]),
+      collection([{}]),
+      { type: 'FeatureCollection' },
+    ];
+
+    for (const [at, content] of lines.entries()) {
+      const path = write(`bad-${at}.geojson`, content);
+
+      expect(() => loadCoastline(path)).toThrow(
+        `${path}: must be a GeoJSON file of lines`
+      );
+    }
+  });
 });

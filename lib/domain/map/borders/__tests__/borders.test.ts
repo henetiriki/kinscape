@@ -106,6 +106,16 @@ describe('borderLines', () => {
     );
   });
 
+  it('keeps one line for a closed ring over a change of owner with the other winding', () => {
+    const lines = borderLines(
+      [version(square(0), 0, 5), version([...square(0)].reverse(), 5, null)],
+      []
+    );
+
+    expect(lines).toHaveLength(1);
+    expect(lines[0].properties).toMatchObject({ validFrom: 0, validTo: null });
+  });
+
   it('is solid if one owner has high confidence, else dashed', () => {
     const lines = borderLines(
       [version(square(0)), version(square(1), 0, null, 'high')],

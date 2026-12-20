@@ -120,6 +120,28 @@ const walk = (
   return { low: first.low, points };
 };
 
+/**
+ * The chains of the edges that no chain has: each is on a closed ring. A chain starts at the lower end
+ * of the lowest-key edge of its ring, so the winding of the owner does not change its key.
+ */
+const closedRings = (
+  edges: Edge[],
+  around: Map<string, Edge[]>,
+  seen: Set<string>
+): Chain[] => {
+  const chains: Chain[] = [];
+
+  for (const edge of edges) {
+    if (!seen.has(edge.key)) {
+      const start = pointKey(edge.a) < pointKey(edge.b) ? edge.a : edge.b;
+
+      chains.push(walk(around, seen, start, edge));
+    }
+  }
+
+  return chains;
+};
+
 /** Chains of edges of one style. A chain runs through a node of two edges, and stops at each other node. */
 export const chainsOf = (edges: Edge[]): Chain[] => {
   const around = touching(edges);
@@ -139,14 +161,7 @@ export const chainsOf = (edges: Edge[]): Chain[] => {
     }
   }
 
-  // Each edge left is on a closed ring.
-  for (const edge of edges) {
-    if (!seen.has(edge.key)) {
-      chains.push(walk(around, seen, edge.a, edge));
-    }
-  }
-
-  return chains;
+  return [...chains, ...closedRings(edges, around, seen)];
 };
 
 const chainKey = ({ low, points }: Chain): string =>

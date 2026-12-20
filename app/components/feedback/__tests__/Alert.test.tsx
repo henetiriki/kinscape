@@ -48,13 +48,11 @@ it('announces a banner politely and runs its one action', () => {
 
   render(
     <Banner action='Retry' icon='cloudOff' onAction={() => calls.push('retry')}>
-      Terrain didn&apos;t load.
+      You are offline.
     </Banner>
   );
 
-  expect(screen.getByRole('status').textContent).toBe(
-    "Terrain didn't load.Retry"
-  );
+  expect(screen.getByRole('status').textContent).toBe('You are offline.Retry');
   fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
   expect(calls).toEqual(['retry']);
 });
@@ -63,7 +61,7 @@ it('announces a banner politely and runs its one action', () => {
 it('marks a placed banner for its phone position', () => {
   render(
     <Banner action='Retry' icon='cloudOff' placed>
-      Terrain didn&apos;t load.
+      You are offline.
     </Banner>
   );
 
@@ -83,7 +81,7 @@ it('keeps the shared class and the class of its tone', () => {
 it('keeps the shape and banner classes on a banner and the action classes on its button', () => {
   render(
     <Banner action='Retry' icon='cloudOff'>
-      Terrain didn&apos;t load.
+      You are offline.
     </Banner>
   );
 
@@ -100,7 +98,7 @@ it('keeps the shape and banner classes on a banner and the action classes on its
 it('marks a placed banner with an empty attribute and leaves a plain one unmarked', () => {
   const { rerender } = render(
     <Banner action='Retry' icon='cloudOff' placed>
-      Terrain didn&apos;t load.
+      You are offline.
     </Banner>
   );
 
@@ -108,7 +106,7 @@ it('marks a placed banner with an empty attribute and leaves a plain one unmarke
 
   rerender(
     <Banner action='Retry' icon='cloudOff'>
-      Terrain didn&apos;t load.
+      You are offline.
     </Banner>
   );
   expect(screen.getByRole('status').hasAttribute('data-placed')).toBe(false);

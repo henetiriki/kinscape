@@ -182,6 +182,21 @@ describe('buildStyle', () => {
       fallback,
     ]);
   });
+
+  // BND-01
+  it.each([
+    ['cape-of-good-hope', '#d3dcc4'],
+    ['natal', '#dcd3bd'],
+    ['orange-free-state', '#e3d2b2'],
+    ['transvaal', '#d9cfba'],
+  ])('tints %s %s, as the Map board does', (polity, tint) => {
+    const { paint } = layers(0, true).get('polity-fills') as unknown as {
+      paint: { 'fill-color': unknown[] };
+    };
+    const match = paint['fill-color'];
+
+    expect(match[match.indexOf(polity) + 1]).toBe(tint);
+  });
 });
 
 describe('isDrawn', () => {

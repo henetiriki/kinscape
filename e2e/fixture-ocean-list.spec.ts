@@ -88,6 +88,8 @@ test.describe('the ocean list on the researcher Tree', () => {
     await expect(give(page)).toHaveCount(0);
     await expect(group(page)).toBeFocused();
     await group(page).click();
+    // Esc acts in the list, so the list must have the focus first.
+    await expect(page.getByRole('button', { name: 'Close' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(give(page)).toHaveCount(0);
     await expect(group(page)).toBeFocused();
@@ -112,6 +114,31 @@ test.describe('the ocean list on the researcher Tree', () => {
     await expect(give(page)).toHaveCount(2);
     await goTo(page, '1844');
     await expect(give(page)).toHaveCount(1);
+  });
+
+  // PIN-10
+  test.describe('on a desktop', () => {
+    test.use({ viewport: { height: 900, width: 1440 } });
+
+    test('a tall list moves up before its rows scroll', async ({ page }) => {
+      const second = { ...BIRTH, id: '01900000-0000-7000-b000-0000000000c3' };
+
+      await start(page, [RESIDENCE, BIRTH, second]);
+      await group(page).click();
+      await expect(give(page)).toHaveCount(3);
+
+      const list = page.getByRole('dialog');
+      const point = (await group(page).boundingBox())!;
+      const box = (await list.boundingBox())!;
+
+      // The popup puts its point 92px down its edge. A higher top means that the list moved up.
+      expect(box.y).toBeLessThan(point.y + point.height / 2 - 93);
+      expect(
+        await list
+          .getByRole('list')
+          .evaluate(rows => rows.scrollHeight - rows.clientHeight)
+      ).toBe(0);
+    });
   });
 
   // NFR-05

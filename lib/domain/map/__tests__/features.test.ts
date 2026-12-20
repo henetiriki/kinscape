@@ -218,6 +218,7 @@ describe('boundaryFile', () => {
     ]);
   });
 
+  // BND-05
   it('draws no line on the coast that it is given', () => {
     const input = data({ boundaries: [version('a', 0, null)] });
     const coast = [

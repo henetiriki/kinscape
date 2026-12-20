@@ -1,21 +1,25 @@
+import type { BoundaryVersion } from '@ks/lib/domain/boundaries/types.ts';
+import type { Validity } from '@ks/lib/domain/validity/types.ts';
+
 /** A border line of the `polities` source: one chain of edges that stays the same over its dates. */
 export type BorderFeature = {
-  geometry: { coordinates: number[][]; type: 'LineString' };
+  geometry: { coordinates: Point[]; type: 'LineString' };
   properties: {
-    confidence: 'high' | 'low';
+    confidence: BoundaryVersion['confidence'];
     kind: 'border';
-    validFrom: number;
-    validTo: null | number;
-  };
+  } & Validity;
   type: 'Feature';
 };
 
 /** The coordinate list of each line of the coastline. */
-export type Coast = number[][][];
+export type Coast = Point[][];
 
 /** The grid of the coastline segments, the memo of `isCoast` and the set of coastline points. */
 export type CoastIndex = {
-  grid: Map<string, [number[], number[]][]>;
+  grid: Map<string, [Point, Point][]>;
   near: Map<string, boolean>;
   points: Set<string>;
 };
+
+/** One coordinate pair of a line. */
+export type Point = number[];

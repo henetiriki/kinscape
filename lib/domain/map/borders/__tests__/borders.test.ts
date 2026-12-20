@@ -38,6 +38,7 @@ const version = (
 const lengths = (lines: ReturnType<typeof borderLines>): number[] =>
   lines.map(({ geometry }) => geometry.coordinates.length - 1).sort();
 
+// BND-05
 describe('periodsOf', () => {
   it('bounds a period by each two dates that follow each other, and ends the last at null', () => {
     expect(
@@ -50,6 +51,7 @@ describe('periodsOf', () => {
   });
 });
 
+// BND-05
 describe('edgesOn', () => {
   it('holds a shared edge once with both owners, and skips an edge of no length', () => {
     const a = version(square(0));
@@ -63,12 +65,14 @@ describe('edgesOn', () => {
   });
 });
 
+// BND-05
 describe('chainsOf', () => {
   it('has no chain for no edge', () => {
     expect(chainsOf([])).toEqual([]);
   });
 });
 
+// BND-05
 describe('borderLines', () => {
   it('draws a shared edge once, and ends lines where three edges meet', () => {
     const lines = borderLines([version(square(0)), version(square(1))], []);

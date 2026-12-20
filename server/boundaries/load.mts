@@ -133,7 +133,7 @@ const readBoundaryFile = (
   return { errors, versions };
 };
 
-/** Reads a GeoJSON file of lines: the coordinate list of each `LineString` and `MultiLineString`. A null geometry is skipped. */
+/** Reads a GeoJSON file of lines: the coordinate list of each `LineString` and `MultiLineString`. `loadCoastline` skips a null geometry and each other geometry type. */
 export const loadCoastline = (path: string): Coast => {
   const { features } = JSON.parse(readFileSync(path, 'utf8')) as {
     features: {

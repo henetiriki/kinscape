@@ -1,4 +1,8 @@
-import type { Coast, CoastIndex } from '#ks/lib/domain/map/borders/types.ts';
+import type {
+  Coast,
+  CoastIndex,
+  Point,
+} from '#ks/lib/domain/map/borders/types.ts';
 
 /** An edge within this distance of the coastline at both ends and its middle is coast. */
 export const COAST_KM = 1.75;
@@ -7,8 +11,6 @@ export const COAST_KM = 1.75;
 const CELL = 0.05;
 
 const KM_PER_DEGREE = 111.2;
-
-type Point = number[];
 
 export const pointKey = ([x, y]: Point): string => `${x},${y}`;
 

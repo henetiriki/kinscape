@@ -20,12 +20,14 @@ const index = () =>
     ],
   ]);
 
+// BND-05
 describe('edgeKey', () => {
   it('is the same for both directions', () => {
     expect(edgeKey([0, 1], [2, 3])).toBe(edgeKey([2, 3], [0, 1]));
   });
 });
 
+// BND-05
 describe('isCoast', () => {
   it('is true if both ends are coastline points, whoever owns the edge', () => {
     expect(isCoast(index(), [0, 0], [1, 0], 2)).toBe(true);

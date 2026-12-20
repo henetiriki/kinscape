@@ -1,8 +1,9 @@
-import type { BoundaryVersion } from '#ks/lib/domain/boundaries/types.ts';
+import type { BoundaryVersion, Day } from '#ks/lib/domain/boundaries/types.ts';
 import type {
   BorderFeature,
   Coast,
   CoastIndex,
+  Point,
 } from '#ks/lib/domain/map/borders/types.ts';
 
 import {
@@ -11,14 +12,13 @@ import {
   isCoast,
   pointKey,
 } from '#ks/lib/domain/map/borders/coast.mts';
+import { current } from '#ks/lib/domain/validity/validity.mts';
 
 type Chain = { low: boolean; points: Point[] };
 
 type Edge = { a: Point; b: Point; key: string; low: boolean };
 
-type Period = { from: number; to: null | number };
-
-type Point = number[];
+type Period = { from: Day; to: Day | null };
 
 /** Each two values that follow each other of the `validFrom` and `validTo` dates bound one period. */
 export const periodsOf = (boundaries: BoundaryVersion[]): Period[] => {
@@ -32,10 +32,6 @@ export const periodsOf = (boundaries: BoundaryVersion[]): Period[] => {
 
   return bounds.map((from, at) => ({ from, to: bounds[at + 1] ?? null }));
 };
-
-const isCurrent = (version: BoundaryVersion, from: number): boolean =>
-  version.validFrom <= from &&
-  (version.validTo === null || from < version.validTo);
 
 /** Each edge of each ring of the versions, with the versions that have it. */
 export const edgesOn = (
@@ -208,10 +204,7 @@ export const borderLines = (
 
   return mergeAcross(
     periodsOf(boundaries).map(period => {
-      const edges = borderEdges(
-        boundaries.filter(version => isCurrent(version, period.from)),
-        index
-      );
+      const edges = borderEdges(current(boundaries, period.from), index);
 
       return {
         chains: [

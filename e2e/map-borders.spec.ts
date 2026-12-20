@@ -9,7 +9,7 @@ import { settled } from '@ks/e2e/settled';
 
 // BND-05, MAP-04: one line for each border, none on the coast.
 
-// The coast of Natal at Durban, where each Polity had a dashed outline before.
+// The coast of Natal at Durban, which has no border line.
 const DURBAN_COAST: [number, number] = [31.05, -29.87];
 
 test.use({ viewport: { height: 900, width: 1440 } });

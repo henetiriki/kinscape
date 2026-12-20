@@ -13,14 +13,17 @@ import {
   toDay,
 } from '@ks/lib/domain/boundaries/model.mts';
 
-const source = (id: string): Source =>
-  ({
-    id,
-    licence: 'CC0-1.0',
-    name: id,
-    processing: 'none',
-    url: `https://example.org/${id}`,
-  }) as Source;
+const source = (id: string): Source => ({
+  attribution: 'a',
+  author: 'b',
+  dateChecked: '2026-01-01',
+  id,
+  layer: 'l',
+  licence: 'CC0-1.0',
+  licenceLink: 'https://example.org',
+  processing: 'none',
+  title: id,
+});
 
 const dataOf = (cited: string[], sources: Source[]): BoundaryData => ({
   boundaries: cited.map(id => ({ source: id }) as BoundaryVersion),

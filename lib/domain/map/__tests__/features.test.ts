@@ -194,13 +194,17 @@ describe('polityCollection', () => {
 
 describe('boundaryFile', () => {
   it('holds the features of polityCollection and the cited sources', () => {
-    const cited = {
+    const cited: BoundaryData['sources'][number] = {
+      attribution: 'a',
+      author: 'b',
+      dateChecked: '2026-01-01',
       id: 's',
+      layer: 'l',
       licence: 'CC0-1.0',
-      name: 'S',
+      licenceLink: 'https://example.org',
       processing: 'none',
-      url: 'https://example.org/s',
-    } as BoundaryData['sources'][number];
+      title: 'S',
+    };
     const input = data({
       boundaries: [version('a', 0, null)],
       sources: [cited, { ...cited, id: 'unused' }],

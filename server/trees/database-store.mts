@@ -34,6 +34,7 @@ import { MAX_PLACES } from '#ks/lib/domain/places/schemas.mts';
 import { endsOf } from '#ks/lib/domain/relationships/rules.mts';
 import { MAX_RELATIONSHIPS } from '#ks/lib/domain/relationships/schemas.mts';
 import { err, ok } from '#ks/lib/domain/result/result.mts';
+import { PAGE_SIZE } from '#ks/lib/domain/trees/page.mts';
 import { savedOrNotFound } from '#ks/server/trees/saved.mts';
 import { isVersion } from '#ks/server/trees/version.mts';
 
@@ -608,7 +609,10 @@ const accountStore = (
 
 const personStore = (
   db: Db
-): Pick<TreeStore, 'addPerson' | 'findPerson' | 'listPersons'> => ({
+): Pick<
+  TreeStore,
+  'addPerson' | 'findPerson' | 'listPersons' | 'pagePersons'
+> => ({
   addPerson: ({ person, ...scope }) =>
     added(db, scope, {
       ids: [person.id],
@@ -644,6 +648,17 @@ const personStore = (
             .orderBy(sql`given_names collate "C"`)
             .orderBy('id')
             .limit(MAX_LISTED)
+            .execute()
+        ).map(personOf)
+      : [],
+  // The primary key `(tree_id, id)` serves the range scan, so a page is one small query.
+  pagePersons: async ({ after, ...scope }) =>
+    (await reaches(db, scope, ...(after === undefined ? [] : [after])))
+      ? (
+          await selectPerson(db, scope)
+            .$if(after !== undefined, query => query.where('id', '>', after!))
+            .orderBy('id')
+            .limit(PAGE_SIZE)
             .execute()
         ).map(personOf)
       : [],
@@ -878,7 +893,10 @@ const relationshipStore = (
   db: Db
 ): Pick<
   TreeStore,
-  'addRelationship' | 'findRelationship' | 'listRelationships'
+  | 'addRelationship'
+  | 'findRelationship'
+  | 'listRelationships'
+  | 'pageRelationships'
 > => ({
   addRelationship: async ({ relationship, ...scope }) => {
     const ends = endsOf(relationship);
@@ -925,6 +943,16 @@ const relationshipStore = (
           await selectRelationship(db, scope)
             .orderBy('id')
             .limit(MAX_RELATIONSHIPS)
+            .execute()
+        ).map(relationshipOf)
+      : [],
+  pageRelationships: async ({ after, ...scope }) =>
+    (await reaches(db, scope, ...(after === undefined ? [] : [after])))
+      ? (
+          await selectRelationship(db, scope)
+            .$if(after !== undefined, query => query.where('id', '>', after!))
+            .orderBy('id')
+            .limit(PAGE_SIZE)
             .execute()
         ).map(relationshipOf)
       : [],

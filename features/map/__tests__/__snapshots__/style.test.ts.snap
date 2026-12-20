@@ -157,7 +157,7 @@ exports[`buildStyle > builds the same style as before the Layer contract 1`] = `
             "get",
             "kind",
           ],
-          "boundary",
+          "border",
         ],
         [
           "<=",
@@ -218,7 +218,7 @@ exports[`buildStyle > builds the same style as before the Layer contract 1`] = `
             "get",
             "kind",
           ],
-          "boundary",
+          "border",
         ],
         [
           "<=",

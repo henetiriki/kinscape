@@ -113,7 +113,7 @@ test('the boundary file needs no session, is cached by the build and lists its s
     maxRedirects: 0,
   });
   const body = (await response.json()) as {
-    features: unknown[];
+    features: { properties: { kind: string } }[];
     sources: { id: string }[];
   };
 
@@ -122,6 +122,10 @@ test('the boundary file needs no session, is cached by the build and lists its s
   expect(response.headers()['x-nextjs-cache']).toBe('HIT');
   expect(response.headers()['x-robots-tag']).toBe('noindex');
   expect(body.features.length).toBeGreaterThan(0);
+  expect(
+    body.features.filter(({ properties }) => properties.kind === 'border')
+      .length
+  ).toBeGreaterThan(0);
   expect(body.sources.map(row => row.id).toSorted()).toEqual([
     'afrith-provinces-1910',
     'afrith-provinces-1994',

@@ -1,7 +1,7 @@
 # Plan: C1584: Balance the CI e2e shards by test time
 
 - **Spec:** #1584
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -27,7 +27,7 @@ The build does these steps:
 - **B.** Yes. The build adds a test-only row to `docs/infrastructure.md`. Cost: one row, and the infrastructure page then also lists a variable that no KinScape code reads.
 - **Other:** your own.
 
-Recommended: A, because the variable needs no service, secret or Vercel setting, and the step comment is the one place that a reader of the weights looks.
+**Answer: A** (@henetiriki)
 
 **D2 · What does the build do if the slowest shard misses 5m?** · Decides: Tech lead
 
@@ -37,7 +37,7 @@ The Chore asks for under 5m in 3 runs in a row. It does not say what follows a m
 - **B.** Drop the weights. Keep the count split, as C1461 did. Write a "Big:" line. Cost: shard 4 stays between 5m30s and 6m30s.
 - **Other:** your own.
 
-Recommended: A, because the weights come from test times and one more cut from fresh logs fixes most of the error of an estimate. B is cheaper, but it keeps the slow shard 4.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

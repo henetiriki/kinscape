@@ -16,6 +16,7 @@ import {
   LAYER_GROUPS,
   LISTED_PINS,
   MARIA,
+  MARIA_BAPTISM_INFERRED,
   MARIA_INFERRED,
   panelTabs,
 } from '@ks/lib/design/samples.mts';
@@ -41,8 +42,8 @@ const LegendPanel = () => (
 );
 
 /**
- * The Person panel of `person-panel-no-place` (Maria: a Birth, and a Death with its Place inferred
- * from the Birth) and of `person-panel-unmapped` (Anna: two Unmapped pins).
+ * The Person panel of `person-panel-no-place` (Maria: a Birth, then a Baptism and a Death with the
+ * Place inferred from the Birth) and of `person-panel-unmapped` (Anna: two Unmapped pins).
  */
 const PersonLook = ({ look }: { look: 'person' | 'unmapped' }) => (
   <PersonPanel
@@ -54,7 +55,7 @@ const PersonLook = ({ look }: { look: 'person' | 'unmapped' }) => (
         look === 'person'
           ? {
               person: MARIA,
-              pins: [LISTED_PINS[0], MARIA_INFERRED],
+              pins: [LISTED_PINS[0], MARIA_BAPTISM_INFERRED, MARIA_INFERRED],
               unmapped: [],
             }
           : { person: ANNA, pins: [], unmapped: ANNA_UNMAPPED },

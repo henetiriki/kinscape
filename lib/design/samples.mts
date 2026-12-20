@@ -403,6 +403,21 @@ export const MARIA_INFERRED: ListedPin = {
   placeId: LISTED_PINS[0].placeId,
 };
 
+/** The Baptism of Maria with the same inferred Place. The board draws it between the two. */
+export const MARIA_BAPTISM_INFERRED: ListedPin = {
+  ...listedPin(
+    {
+      date1: '1851',
+      eventType: 'baptism',
+      placeName: 'Wynberg',
+      qualifier: 'EXACT',
+    },
+    1851
+  ),
+  inferredFrom: LISTED_PINS[0].id,
+  placeId: LISTED_PINS[0].placeId,
+};
+
 /** Anna of the `person-panel-unmapped` board: born 1790, died 1850. */
 export const ANNA: PersonSummary = {
   born: '1790',

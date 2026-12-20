@@ -73,7 +73,9 @@ it('shows the Person panel of Maria with a Death that has an inferred Place', as
   );
 
   panel.getByRole('heading', { name: 'Maria Rossouw' });
-  panel.getByText('Place inferred from Birth, about 1850');
+  expect(
+    panel.getAllByText('Place inferred from Birth, about 1850')
+  ).toHaveLength(2);
   expect(panel.queryByText('No known place', { exact: false })).toBeNull();
 });
 

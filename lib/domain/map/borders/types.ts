@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
-import type { coast } from '@ks/lib/domain/boundaries/schemas.mts';
 import type { BoundaryVersion } from '@ks/lib/domain/boundaries/types.ts';
+import type { coast } from '@ks/lib/domain/map/borders/schemas.mts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 /** A border line of the `polities` source: one chain of edges that stays the same over its dates. */

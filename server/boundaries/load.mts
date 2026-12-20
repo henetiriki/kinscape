@@ -11,11 +11,11 @@ import type { Coast } from '#ks/lib/domain/map/borders/types.ts';
 
 import {
   boundaryFeature,
-  coastFile,
   nameRow,
   polityRow,
   sourceRow,
 } from '#ks/lib/domain/boundaries/schemas.mts';
+import { coastFile } from '#ks/lib/domain/map/borders/schemas.mts';
 
 type LoadResult = { data: BoundaryData; errors: string[] };
 

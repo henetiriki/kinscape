@@ -43,7 +43,7 @@ Each feature is a `LineString` with `kind: 'border'`, `confidence`, `validFrom` 
 | File                                                      | Origin     | New / changed | What                                                                         |
 | --------------------------------------------------------- | ---------- | ------------- | ---------------------------------------------------------------------------- |
 | `lib/domain/map/borders/types.ts`                         | planned    | new           | `BorderFeature`, `Coast`                                                     |
-| `lib/domain/boundaries/schemas.mts`                       | additional | changed       | `coastFile` and `coast`: the schema that `loadCoastline` parses with         |
+| `lib/domain/map/borders/schemas.mts`                      | additional | new           | `coastFile` and `coast`: the schema that `loadCoastline` parses with         |
 | `lib/domain/map/borders/coast.mts`                        | planned    | new           | `COAST_KM`, the point set, the segment grid and `isCoast`                    |
 | `lib/domain/map/borders/borders.mts`                      | planned    | new           | `borderLines` and its phases                                                 |
 | `lib/domain/map/borders/__tests__/coast.test.ts`          | planned    | new           | Both rules, null geometry skipped, the memo, the edge at 1.75 km             |
@@ -109,6 +109,6 @@ Each feature is a `LineString` with `kind: 'border'`, `confidence`, `validFrom` 
 
 - `CoastIndex` is in `borders/types.ts`, not `coast.mts`: lint needs each exported type in the types file.
 - `chainsOf` takes the edges of one style, so a node with two edges of one style passes the line through, as Approach step 4 says.
-- A Zod schema (`coastFile` in `schemas.mts`) parses the coastline, and `Coast` derives from it ([Schema first](../docs/patterns/domain.md)). `loadCoastline` throws on a file that is not valid.
+- A Zod schema (`coastFile` in `borders/schemas.mts`) parses the coastline, and `Coast` derives from it ([Schema first](../docs/patterns/domain.md)). `loadCoastline` throws on a file that is not valid. The schema is not in `boundaries/schemas.mts`: a control reaches that file, so the design system copy would change (D7).
 - A closed ring starts at the lower end of its lowest-key edge, so a change of winding over a period change keeps one line.
 - `boundaryFile` draws border lines from the Polity-level versions only, so a district version draws no line.

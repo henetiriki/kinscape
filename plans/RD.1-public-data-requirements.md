@@ -2,7 +2,7 @@
 
 - **Spec:** #1575
 - **Requirement IDs:** [NFR-02](../docs/requirements.md#nfr-02), [NFR-03](../docs/requirements.md#nfr-03), [NFR-10](../docs/requirements.md#nfr-10)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

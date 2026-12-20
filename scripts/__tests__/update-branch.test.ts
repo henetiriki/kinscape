@@ -2,13 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gh, RollupItem, UpdateBranchPr } from '@ks/scripts/types.ts';
 
-import ruleset from '@ks/scripts/github/ruleset-main.json' with { type: 'json' };
-import { run } from '@ks/scripts/update-branch.mts';
-
-const REQUIRED: string[] = ruleset.rules
-  .filter(rule => rule.type === 'required_status_checks')
-  .flatMap(rule => rule.parameters?.required_status_checks ?? [])
-  .map(check => check.context);
+import { REQUIRED, run } from '@ks/scripts/update-branch.mts';
 
 const item = (name: string, result: string): RollupItem =>
   name.includes('/')
@@ -65,7 +59,7 @@ describe('update-branch', () => {
     bot.mockReturnValue('');
   });
 
-  it('updates only the PR whose auto-merge was turned on first (D1)', () => {
+  it('updates only the PR whose auto-merge started first (D1)', () => {
     const prs = [pr(1, '2026-01-02T00:00:00Z'), pr(2, '2026-01-01T00:00:00Z')];
 
     expect(run(env, fakeGh(prs, { 1: 3, 2: 5 }), bot, log)).toBe(0);
@@ -137,6 +131,20 @@ describe('update-branch', () => {
 
     expect(bot).not.toHaveBeenCalled();
     expect(log).toHaveBeenCalledWith(expect.stringContaining('#1'));
+  });
+
+  it('stops while a PR with an unknown mergeability is in flight', () => {
+    const prs = [
+      pr(1, '2026-01-01T00:00:00Z', {
+        mergeable: 'UNKNOWN',
+        statusCheckRollup: rollup({ test: 'PENDING' }),
+      }),
+      pr(2, '2026-01-02T00:00:00Z'),
+    ];
+
+    run(env, fakeGh(prs, { 1: 0, 2: 4 }), bot, log);
+
+    expect(bot).not.toHaveBeenCalled();
   });
 
   it('stops while a required check has not reported', () => {

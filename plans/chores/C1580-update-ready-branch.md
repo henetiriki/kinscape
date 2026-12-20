@@ -19,7 +19,7 @@ No new secret or variable: the job uses `KINSCAPE_APP_CLIENT_ID` and `KINSCAPE_A
 
 `scripts/update-branch.mts` exports `run(env, gh, bot, log)`, as `agent-own-pr.mts` does. `gh` reads with `GH_TOKEN`. `bot` writes with `BOT_TOKEN`. The phases are:
 
-1. **List.** `gh pr list --base main --state open --limit 100 --json number,createdAt,isDraft,isCrossRepository,autoMergeRequest,reviewDecision,mergeable,headRefOid,statusCheckRollup`.
+1. **List.** `gh pr list --base main --state open --limit 100 --json number,isDraft,isCrossRepository,autoMergeRequest,reviewDecision,mergeable,headRefOid,statusCheckRollup`.
 2. **Required checks.** Derive the names from `scripts/github/ruleset-main.json` (`required_status_checks[].context`), imported `with { type: 'json' }`. Do not type them again.
 3. **Ready** (pure). A PR is ready if each of these is true:
    - It is open, not a draft, and not from a fork (`isCrossRepository` is false).
@@ -28,7 +28,7 @@ No new secret or variable: the job uses `KINSCAPE_APP_CLIENT_ID` and `KINSCAPE_A
    - `mergeable` is `MERGEABLE`. GitHub returns `UNKNOWN` while it computes; the next run then sees the PR.
    - No required check failed. A check run fails on a conclusion other than `SUCCESS`, `NEUTRAL` or `SKIPPED`. A status fails on `FAILURE` or `ERROR`.
 4. **Behind.** For each ready PR, `gh api repos/<repo>/compare/main...<headRefOid> --jq .behind_by`. A failed read counts the PR as not behind and logs the exit status.
-5. **In flight** (pure). A ready PR that is not behind, with a required check that is pending or has not reported, is in flight. If one exists, log its number and stop.
+5. **In flight** (pure). A ready PR that is not behind, with a required check that is pending or has not reported, is in flight. A PR with `mergeable: UNKNOWN` that obeys each other rule counts too. If one exists, log its number and stop.
 6. **Order** (pure). Sort the ready PRs that are behind by D1.
 7. **Update.** For each PR in order, run `bot(['pr', 'update-branch', '<n>'])`, which merges `main` into the branch. On success, log it and stop. On failure, log the number and the exit status, then try the next PR.
 
@@ -41,7 +41,7 @@ The script exits 0 in each case, so one bad PR never fails the run. It exits 1 o
 "What to change" says "the oldest PR that is ready", but names no date.
 
 - **A.** The PR that was opened first (`createdAt`). `gh pr list` returns it. The PR number shows the order.
-- **B.** The PR whose auto-merge was turned on first (`autoMergeRequest.enabledAt`). `gh pr list` returns it too. The order then follows the order in which people asked to merge.
+- **B.** The PR whose auto-merge started first (`autoMergeRequest.enabledAt`). `gh pr list` returns it too. The order then follows the order in which people asked to merge.
 - **Other:** your own.
 
 **Answer: B** (@henetiriki)
@@ -109,7 +109,7 @@ The CI build cannot edit `.github/workflows/**` (`HAND_BACK` in `scripts/hand-ba
 | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | With two ready PRs behind `main`, one run updates the older          | `update-branch.test.ts` (D1 order, stop after one success); the tech lead's run in step 4 |
 | The required checks run, and it merges with no manual step           | The tech lead's run in step 4: the checks start on the bot's push                         |
-| After that merge, the workflow updates the next PR                   | The `push` trigger; `update-branch.test.ts` (no PR in flight, next PR updated)            |
+| After that merge, the workflow updates the next PR                   | The `push` trigger or the `CI` run on `main`; `update-branch.test.ts` (next PR updated)   |
 | If the updated PR fails a required check, the next PR gets an update | D3 trigger; `update-branch.test.ts` (a failed required check is not in flight)            |
 | A PR that becomes ready with no push to `main` gets an update        | D3 trigger; the tech lead's run in step 4                                                 |
 | The approval survives an update                                      | The tech lead confirms on the PR of step 4                                                |
@@ -130,3 +130,4 @@ The CI build cannot edit `.github/workflows/**` (`HAND_BACK` in `scripts/hand-ba
 - The workflow also has `workflow_dispatch`, so the tech lead can run step 4 by hand.
 - The Actions token also has `actions: read`, because `gh` asks for the workflow run of each check. Not checked: needs a run on GitHub.
 - Under D3 C, an approval or a Codecov status starts no run. Check 5 of #1580 now names the events that start an update. A failure of only a Codecov check can also wait for the next run.
+- A PR with `mergeable: UNKNOWN` can be in flight, but gets no update. A `push` run can thus update nothing. The run that follows `CI` on `main` then updates the next PR.

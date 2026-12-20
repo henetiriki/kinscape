@@ -16,14 +16,8 @@ const FIELDS =
 const PASSED = new Set(['NEUTRAL', 'SKIPPED', 'SUCCESS']);
 const FAILED_STATE = new Set(['ERROR', 'FAILURE']);
 
-type Rule = {
-  parameters?: { required_status_checks?: { context: string }[] };
-  type: string;
-};
-
-const REQUIRED: string[] = (ruleset.rules as Rule[])
-  .filter(rule => rule.type === 'required_status_checks')
-  .flatMap(rule => rule.parameters!.required_status_checks!)
+export const REQUIRED: string[] = ruleset.rules
+  .flatMap(rule => rule.parameters?.required_status_checks ?? [])
   .map(check => check.context);
 
 const nameOf = (item: RollupItem): string =>
@@ -44,12 +38,14 @@ const requiredItems = (pr: UpdateBranchPr): (RollupItem | undefined)[] =>
     pr.statusCheckRollup.find(item => nameOf(item) === name)
   );
 
-const isReady = (pr: UpdateBranchPr): boolean =>
+// Each ready rule, except that `mergeable` can be UNKNOWN. GitHub returns UNKNOWN while it computes
+// the value, such as just after an update. Such a PR can be in flight, but it gets no update.
+const canBeInFlight = (pr: UpdateBranchPr): boolean =>
   !pr.isDraft &&
   !pr.isCrossRepository &&
   pr.autoMergeRequest !== null &&
   pr.reviewDecision === 'APPROVED' &&
-  pr.mergeable === 'MERGEABLE' &&
+  pr.mergeable !== 'CONFLICTING' &&
   !requiredItems(pr).some(item => item !== undefined && failed(item));
 
 // A required check that is pending or has not reported.
@@ -154,9 +150,11 @@ export const run = (
 
   if (prs === undefined) return 1;
 
-  const ready = prs.filter(isReady);
-  const behind = ready.filter(pr => isBehind(gh, repo, pr, log));
-  const inFlight = ready.find(pr => !behind.includes(pr) && hasOpenCheck(pr));
+  const candidates = prs.filter(canBeInFlight);
+  const behind = candidates.filter(pr => isBehind(gh, repo, pr, log));
+  const inFlight = candidates.find(
+    pr => !behind.includes(pr) && hasOpenCheck(pr)
+  );
 
   if (inFlight) {
     log(
@@ -166,9 +164,11 @@ export const run = (
     return 0;
   }
 
-  if (behind.length === 0) log('No ready PR is behind main.');
+  const ready = behind.filter(pr => pr.mergeable === 'MERGEABLE');
 
-  updateFirst(bot, behind, log);
+  if (ready.length === 0) log('No ready PR is behind main.');
+
+  updateFirst(bot, ready, log);
 
   return 0;
 };

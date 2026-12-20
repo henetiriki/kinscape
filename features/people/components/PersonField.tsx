@@ -13,8 +13,8 @@ import { TextField } from '@ks/app/components/forms/TextField';
 import { Text } from '@ks/app/components/foundation/Text';
 import { useListKeys } from '@ks/app/components/overlays/useListKeys';
 import { datesOf } from '@ks/features/people/components/dates';
-import { nameOf } from '@ks/features/people/components/nameOf';
 import { findPeople } from '@ks/lib/domain/persons/list.mts';
+import { nameOf } from '@ks/lib/domain/persons/name.mts';
 
 import styles from '@ks/features/people/components/PersonField.module.css';
 

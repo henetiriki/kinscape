@@ -34,13 +34,15 @@ describe('treeUrlBreaks', () => {
     }
   );
 
-  it('passes a map source with /data/polities', () => {
+  it('names a map source with /data/polities', () => {
     expect(
       treeUrlBreaks({
         'features/map/layers/polities.ts':
           "export const sources = { polities: { data: '/data/polities', type: 'geojson' } };",
       })
-    ).toEqual([]);
+    ).toEqual([
+      'features/map/layers/polities.ts: Fetch rule: only the query layer names a Tree data URL.',
+    ]);
   });
 
   it('passes the query layer', () => {

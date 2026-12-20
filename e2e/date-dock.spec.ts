@@ -41,7 +41,7 @@ test('dragging to 1800 and back loads no more boundary data', async ({
   const polityRequests: string[] = [];
 
   page.on('request', request => {
-    if (request.url().includes('/data/polities')) {
+    if (request.url().includes('/map/polities.geojson')) {
       polityRequests.push(request.url());
     }
   });
@@ -102,7 +102,7 @@ test(
     const polityRequests: string[] = [];
 
     page.on('request', request => {
-      if (request.url().includes('/data/polities')) {
+      if (request.url().includes('/map/polities.geojson')) {
         polityRequests.push(request.url());
       }
     });

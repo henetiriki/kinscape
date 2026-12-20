@@ -32,7 +32,7 @@ describe('jsonRouteBreaks', () => {
       jsonRouteBreaks({
         'app/data/pins/route.ts':
           'export const GET = () => privateJson({});\n// Response.json({})',
-        'app/data/polities/route.ts':
+        'app/map/polities.geojson/route.ts':
           'export const GET = () => Response.json({});',
         'app/page.tsx': 'const a = Response.json({});',
       })

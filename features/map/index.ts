@@ -10,6 +10,11 @@ export {
   markFilterChange,
 } from '@ks/features/map/components/MapShell';
 export {
+  CLOSE_SELECTOR,
+  giveSelector,
+  OceanList,
+} from '@ks/features/map/components/OceanList';
+export {
   PersonPanel,
   PersonSheet,
 } from '@ks/features/map/components/PersonPanel';

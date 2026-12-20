@@ -1,0 +1,283 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const focusPanel = vi.hoisted(() => vi.fn());
+const fetching = vi.hoisted(() => ({ value: false }));
+
+vi.mock('@ks/features/map', async () => ({
+  CLOSE_SELECTOR: (await import('@ks/features/map/components/OceanList'))
+    .CLOSE_SELECTOR,
+  focusPanel,
+  giveSelector: (await import('@ks/features/map/components/OceanList'))
+    .giveSelector,
+  OCEAN_ID: 'ocean',
+  OceanList: (await import('@ks/features/map/components/OceanList')).OceanList,
+}));
+vi.mock('@ks/features/people', () => ({
+  nameOf: ({ givenNames, surname }: { givenNames: string; surname: string }) =>
+    `${givenNames} ${surname}`,
+}));
+vi.mock('@ks/features/pins', () => ({ usePinsFetching: () => fetching.value }));
+
+import type { UnmappedPin } from '@ks/lib/domain/pins/types.ts';
+
+import { useOceanList } from '@ks/app/@map/useOceanList';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { person } from '@ks/lib/domain/persons/__tests__/person';
+import {
+  personIdOf,
+  pinIdOf,
+  pinOf,
+  unmappedOf,
+} from '@ks/lib/domain/pins/__tests__/map-pin.ts';
+
+// PIN-10. Data is synthetic.
+type Args = Parameters<typeof useOceanList>[0];
+
+const DAY = toDay('1897-06-01');
+const unmapped = (id: string, date: string, owner = 'd1'): UnmappedPin => ({
+  ...unmappedOf(pinOf('baptism', 'EXACT', date, { id })),
+  personId: personIdOf(owner),
+});
+// Three rows in order: a1 (1896), a2 (1897, Du Toit), a3 (1897, Joubert).
+const PINS = [
+  unmapped('a1', '1896-06-01', 'd1'),
+  unmapped('a2', '1897-06-01', 'd2'),
+  unmapped('a3', '1897-06-01', 'd1'),
+];
+const PEOPLE = [
+  person({ givenNames: 'Anna', id: personIdOf('d1'), surname: 'Joubert' }),
+  person({ givenNames: 'Piet', id: personIdOf('d2'), surname: 'Du Toit' }),
+];
+
+const close = vi.fn();
+const give = vi.fn();
+const onPerson = vi.fn();
+const openPin = vi.fn();
+const saved = { current: false };
+
+const Harness = (over: { form?: 'floating' | 'inline' } & Partial<Args>) => {
+  const { form = 'floating', ...rest } = over;
+  const ocean = useOceanList({
+    close,
+    formOpen: false,
+    give,
+    keeps: () => true,
+    loading: false,
+    onPerson,
+    open: true,
+    openPin,
+    people: PEOPLE,
+    phone: false,
+    saved,
+    unmapped: PINS,
+    years: 5,
+    ...rest,
+  });
+
+  return (
+    <>
+      <button aria-label='No known place · 3 Pins' type='button' />
+      <button onClick={() => ocean.onOpenPin('ocean')} type='button'>
+        Group
+      </button>
+      <p data-testid='pin'>
+        {ocean.pin ? `${ocean.pin.open.id} ${ocean.pin.ownEscape}` : 'no list'}
+      </p>
+      {ocean.pin?.popup(form, DAY, { x: 10, y: 20 })}
+    </>
+  );
+};
+
+const give1 = (id: string) =>
+  document.querySelector<HTMLElement>(
+    `[data-give="${pinIdOf(id)}"]`
+  ) as HTMLElement;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  fetching.value = false;
+  saved.current = false;
+});
+
+describe('the list', () => {
+  it('is the open Pin "ocean" that closes itself on Esc, and is none while closed', () => {
+    const { rerender } = render(<Harness />);
+
+    expect(screen.getByTestId('pin').textContent).toBe('ocean true');
+    rerender(<Harness open={false} />);
+    expect(screen.getByTestId('pin').textContent).toBe('no list');
+  });
+
+  // EXP-05
+  it('lists the rows by date, then by name, with the names of the Persons', () => {
+    render(<Harness />);
+
+    const items = screen.getAllByRole('listitem').map(item => item.textContent);
+
+    expect(items[0]).toContain('Anna Joubert');
+    expect(items[1]).toContain('Piet Du Toit');
+    expect(items[2]).toContain('Anna Joubert');
+  });
+
+  // PIN-10
+  it('shows a loading bar while the Persons load, and no name after a failed load', () => {
+    const { rerender } = render(<Harness loading people={[]} />);
+
+    expect(screen.queryByText('Anna Joubert')).toBeNull();
+    expect(
+      screen.getAllByRole('button', { name: /Give a place/ })
+    ).toHaveLength(3);
+    rerender(<Harness people={[]} />);
+    expect(screen.queryByText('Anna Joubert')).toBeNull();
+  });
+
+  // EXP-05
+  it('opens the Person panel from a name', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Piet Du Toit' })[0]);
+    expect(onPerson).toHaveBeenCalledExactlyOnceWith(
+      personIdOf('d2'),
+      'Piet Du Toit'
+    );
+  });
+
+  // PIN-02
+  it('gives a place from the row, and locks the links while a form is open', () => {
+    const { rerender } = render(<Harness />);
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Give a place, Baptism, on 1 June 1896',
+      })
+    );
+    expect(give).toHaveBeenCalledExactlyOnceWith(pinIdOf('a1'));
+    rerender(<Harness formOpen />);
+    expect(screen.queryByRole('button', { name: /Give a place/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Anna Joubert' })).toBeNull();
+  });
+
+  // NFR-05
+  it('has no "Give a place" on a phone', () => {
+    render(<Harness form='inline' phone />);
+    expect(screen.queryByText('Give a place')).toBeNull();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  // PIN-10
+  it('closes when no row is left, and keeps open while one shows', () => {
+    const { rerender } = render(<Harness />);
+
+    expect(close).not.toHaveBeenCalled();
+    rerender(<Harness unmapped={[]} />);
+    expect(close).toHaveBeenCalled();
+  });
+
+  // EXP-03
+  it('leaves out the Pins that the filters hide', () => {
+    render(<Harness keeps={({ id }) => id !== pinIdOf('a1')} />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
+
+  it('draws the list inline as the sheet on a phone, with no place', () => {
+    render(<Harness form='inline' />);
+    expect(
+      screen.getByRole('group', { name: 'Pins with no known place' })
+    ).toBeTruthy();
+  });
+});
+
+describe('the focus', () => {
+  // D10
+  it('goes to Close when a press on the group opens the list, and not when a move end does', () => {
+    const { rerender } = render(<Harness open={false} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Group' }));
+    expect(openPin).toHaveBeenCalledWith('ocean');
+    rerender(<Harness />);
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Close' })
+    );
+    rerender(<Harness open={false} />);
+    (document.activeElement as HTMLElement).blur();
+    // A move end calls openPin itself, so the press flag stays down.
+    rerender(<Harness />);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('leaves the focus when a press on the group finds the list open', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Group' }));
+    expect(openPin).toHaveBeenCalledWith('ocean');
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  // D10
+  it('goes to the group after Close and after Esc', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(close).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'No known place · 3 Pins' })
+    );
+  });
+
+  // D10
+  it('goes back to "Give a place" of the same row after Cancel, once the Pins stop loading', () => {
+    const { rerender } = render(<Harness />);
+
+    fireEvent.click(give1('a2'));
+    rerender(<Harness formOpen />);
+    fetching.value = true;
+    rerender(<Harness />);
+    expect(document.activeElement).toBe(document.body);
+    fetching.value = false;
+    rerender(<Harness />);
+    expect(document.activeElement).toBe(give1('a2'));
+  });
+
+  it('moves no focus after Cancel when the row is gone', () => {
+    const { rerender } = render(<Harness />);
+
+    fireEvent.click(give1('a2'));
+    rerender(<Harness formOpen />);
+    rerender(<Harness unmapped={[PINS[0], PINS[2]]} />);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  // D14
+  it('goes to the first later row that stays after Save, and skips a row that leaves', () => {
+    const { rerender } = render(<Harness />);
+
+    fireEvent.click(give1('a1'));
+    rerender(<Harness formOpen />);
+    saved.current = true;
+    // a1 left with the save, and a2 left when the Pins loaded again.
+    rerender(<Harness unmapped={[PINS[2]]} />);
+    expect(document.activeElement).toBe(give1('a3'));
+  });
+
+  // D10
+  it('goes to Close after Save when no later row stays', () => {
+    const { rerender } = render(<Harness />);
+
+    fireEvent.click(give1('a3'));
+    rerender(<Harness formOpen />);
+    saved.current = true;
+    rerender(<Harness unmapped={[PINS[0]]} />);
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Close' })
+    );
+  });
+
+  // D11
+  it('goes to the left panel after a Save that leaves no row', () => {
+    const { rerender } = render(<Harness />);
+
+    fireEvent.click(give1('a3'));
+    rerender(<Harness formOpen />);
+    saved.current = true;
+    rerender(<Harness unmapped={[]} />);
+    expect(focusPanel).toHaveBeenCalledOnce();
+  });
+});

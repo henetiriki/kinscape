@@ -7,10 +7,7 @@ import { byName } from '#ks/lib/domain/persons/list.mts';
 import { byOrderDays } from '#ks/lib/domain/pins/order.mts';
 import { isCurrentOn } from '#ks/lib/domain/validity/validity.mts';
 
-type Names = ReadonlyMap<
-  UnmappedPin['personId'],
-  Pick<PersonSummary, 'givenNames' | 'surname'>
->;
+type Names = ReadonlyMap<string, Pick<PersonSummary, 'givenNames' | 'surname'>>;
 
 const NO_NAME = { givenNames: '', surname: '' };
 

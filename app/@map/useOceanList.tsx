@@ -1,0 +1,259 @@
+'use client';
+
+import type { ComponentProps, RefObject } from 'react';
+
+import { useEffect, useMemo, useRef } from 'react';
+
+import type { MapShell } from '@ks/features/map';
+import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
+import type { UnmappedPin } from '@ks/lib/domain/pins/types.ts';
+
+import { PlacedAt } from '@ks/app/components/overlays/PlacedAt';
+import {
+  CLOSE_SELECTOR,
+  focusPanel,
+  giveSelector,
+  OCEAN_ID,
+  OceanList,
+} from '@ks/features/map';
+import { nameOf } from '@ks/features/people';
+import { usePinsFetching } from '@ks/features/pins';
+import { asDay } from '@ks/lib/domain/boundaries/model.mts';
+import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
+import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
+import { OCEAN_POINT } from '@ks/lib/domain/map/view.mts';
+import { oceanRows } from '@ks/lib/domain/pins/ocean-list.mts';
+import { shownPins } from '@ks/lib/domain/pins/shown.mts';
+
+type Rows = ComponentProps<typeof OceanList>['rows'];
+type ShellPin = NonNullable<ComponentProps<typeof MapShell>['pin']>;
+
+/** The ocean group, which gets the focus when the list closes. */
+const GROUP_SELECTOR = 'button[aria-label^="No known place"]';
+
+const focusOf = (selector: string) =>
+  document.querySelector<HTMLElement>(selector)?.focus();
+
+type Args = {
+  /** Closes the list. */
+  close: () => void;
+  /** True while a Pin form is open: the names and "Give a place" are plain text (D9). */
+  formOpen: boolean;
+  /** Opens the edit form of a Pin with "Place not known" off. A phone has none. */
+  give?: (id: UnmappedPin['id']) => void;
+  keeps: (pin: UnmappedPin) => boolean;
+  /** True while the Persons load, so a row shows a loading bar. */
+  loading: boolean;
+  onPerson: (id: string, name: string) => void;
+  /** True while the list is open. */
+  open: boolean;
+  openPin: (id: string) => void;
+  people: PersonSummary[];
+  phone: boolean;
+  /** Set when a save ends; the list reads it to move the focus. */
+  saved: RefObject<boolean>;
+  unmapped: undefined | UnmappedPin[];
+  years: number;
+};
+
+type PopupArgs = {
+  day: number;
+  form: 'floating' | 'inline';
+  place?: { x: number; y: number };
+  pressed: RefObject<boolean>;
+} & Omit<Args, 'open' | 'openPin' | 'phone'>;
+
+/** The row to focus after the form closes: the same row after Cancel, else the next row that stays (D14). */
+const afterForm = (
+  kept: string[],
+  remembered: { id: string; later: string[] },
+  saved: boolean
+) => {
+  if (!saved) return kept.includes(remembered.id) ? remembered.id : undefined;
+
+  return remembered.later.find(id => kept.includes(id));
+};
+
+/**
+ * The focus of the list (D10, D11, D14). Once, on mount after a press on the group, Close. After a
+ * form closes and the Pins stop loading: "Give a place" of the same row after Cancel; after a
+ * Save, "Give a place" of the next row that stays, else Close, else the left panel.
+ */
+const useListFocus = ({
+  formOpen,
+  pressed,
+  rows,
+  saved,
+  settled,
+}: {
+  formOpen: boolean;
+  pressed: RefObject<boolean>;
+  rows: { id: string }[];
+  saved: RefObject<boolean>;
+  settled: boolean;
+}) => {
+  const remembered = useRef<{ id: string; later: string[] }>(undefined);
+
+  useEffect(() => {
+    if (pressed.current) {
+      pressed.current = false;
+      focusOf(CLOSE_SELECTOR);
+    }
+  }, [pressed]);
+
+  useEffect(() => {
+    const target = remembered.current;
+
+    if (!target || formOpen || !settled) return;
+
+    remembered.current = undefined;
+
+    const kept = rows.map(({ id }) => id);
+    const next = afterForm(kept, target, saved.current);
+
+    if (next !== undefined) focusOf(giveSelector(next));
+    else if (!saved.current) return;
+    else if (kept.length > 0) focusOf(CLOSE_SELECTOR);
+    else focusPanel();
+  }, [formOpen, rows, saved, settled]);
+
+  return (id: string, later: string[]) => {
+    saved.current = false;
+    remembered.current = { id, later };
+  };
+};
+
+const rowsOf = (
+  pins: ({ id: UnmappedPin['id'] } & UnmappedPin)[],
+  names: Map<PersonSummary['id'], PersonSummary>,
+  { give, loading, onPerson }: Pick<Args, 'give' | 'loading' | 'onPerson'>,
+  remember: (id: string, later: string[]) => void
+): Rows =>
+  pins.map((pin, index) => {
+    const person = names.get(pin.personId);
+    const name = person && nameOf(person);
+
+    return {
+      event: pin.eventType,
+      id: pin.id,
+      loading: loading && !person,
+      name,
+      onGive:
+        give &&
+        (() => {
+          remember(
+            pin.id,
+            pins.slice(index + 1).map(({ id }) => id)
+          );
+          give(pin.id);
+        }),
+      onName: person && (() => onPerson(person.id, name!)),
+      reading: readFuzzyDate(pin),
+      recorded: formatFuzzyDate(pin),
+    };
+  });
+
+/**
+ * The popup of the ocean list. It closes the list when no row is left, and puts the focus where
+ * the list says.
+ */
+const OceanPopup = ({
+  close,
+  day,
+  form,
+  formOpen,
+  keeps,
+  place,
+  pressed,
+  saved,
+  unmapped,
+  years,
+  ...args
+}: PopupArgs) => {
+  const shown = useMemo(
+    () => shownPins((unmapped ?? []).filter(keeps), years),
+    [keeps, unmapped, years]
+  );
+  const names = useMemo(
+    () => new Map(args.people.map(person => [person.id, person])),
+    [args.people]
+  );
+  const pins = useMemo(
+    () => oceanRows(shown, asDay(day), names),
+    [day, names, shown]
+  );
+  const settled = !usePinsFetching();
+  const remember = useListFocus({
+    formOpen,
+    pressed,
+    rows: pins,
+    saved,
+    settled,
+  });
+
+  useEffect(() => {
+    if (pins.length === 0) close();
+  }, [close, pins.length]);
+
+  const onClose = () => {
+    close();
+    focusOf(GROUP_SELECTOR);
+  };
+  const list = (
+    <OceanList
+      form={form}
+      locked={formOpen}
+      onClose={onClose}
+      rows={rowsOf(pins, names, args, remember)}
+    />
+  );
+
+  return form === 'floating' ? (
+    <PlacedAt fit gap='pin-popup-gap' side='right' x={place!.x} y={place!.y}>
+      {list}
+    </PlacedAt>
+  ) : (
+    list
+  );
+};
+
+/**
+ * The ocean list as the `pin` prop of the shell, while it is open (PIN-10). It is the open Pin with
+ * the id `OCEAN_ID` at the ocean group, so the shell gives it each rule of a popup. `onOpenPin`
+ * wraps the shell's: a press on the group focuses Close, and a move end does not (D10).
+ */
+export const useOceanList = ({
+  close,
+  open,
+  openPin,
+  phone,
+  ...rest
+}: Args): { onOpenPin: (id: string) => void; pin?: ShellPin } => {
+  const pressed = useRef(false);
+
+  return {
+    onOpenPin: (id: string) => {
+      if (id === OCEAN_ID && !open) pressed.current = true;
+
+      openPin(id);
+    },
+    pin: open
+      ? {
+          open: { id: OCEAN_ID, position: OCEAN_POINT },
+          ownEscape: true,
+          popup: (form, day, place) => (
+            <OceanPopup
+              {...rest}
+              close={close}
+              day={day}
+              form={form}
+              give={phone ? undefined : rest.give}
+              place={place}
+              pressed={pressed}
+            />
+          ),
+          shown: { validFrom: asDay(0), validTo: null },
+        }
+      : undefined,
+  };
+};

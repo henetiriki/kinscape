@@ -71,34 +71,36 @@ Behaviour 15 sends the focus after Save to "Give a place" of the next row. Behav
 
 ## Files that change
 
-| File                                                                                                                   | Origin  | New / changed | What                                                          |
-| ---------------------------------------------------------------------------------------------------------------------- | ------- | ------------- | ------------------------------------------------------------- |
-| `lib/domain/pins/ocean-list.mts`, `__tests__/ocean-list.test.ts`                                                       | planned | new           | `oceanRows`                                                   |
-| `features/map/layers/pins.ts`, `features/map/__tests__/layers.test.ts`                                                 | planned | changed       | `OCEAN_ID`, group button, Selected look                       |
-| `features/map/components/OceanList.tsx`, `OceanList.module.css`, `__tests__/OceanList.test.tsx`                        | planned | new           | Component                                                     |
-| `features/map/components/PinRow.tsx`                                                                                   | planned | changed       | Exports `PinLines`                                            |
-| `features/map/components/MapShell.tsx`, `__tests__/MapShell.test.tsx`                                                  | planned | changed       | `ownEscape`, `focusPanel`                                     |
-| `features/map/types.ts`, `features/map/index.ts`                                                                       | planned | changed       | `ownEscape`; exports                                          |
-| `app/components/overlays/PlacedAt.tsx`, `PlacedAt.module.css`, `__tests__/PlacedAt.test.tsx`                           | planned | changed       | `side`, `fit`                                                 |
-| `app/components/overlays/PinPopup.tsx`, `PinPopup.module.css`, `__tests__/PinPopup.test.tsx`                           | planned | changed       | Pointer on the left                                           |
-| `app/@map/usePersonSearch.tsx`, `__tests__/usePersonSearch.test.tsx`                                                   | planned | changed       | `onEnd` of an Unmapped pin; the exact move check changes      |
-| `app/@map/__tests__/personPanel.test.tsx`                                                                              | planned | changed       | The exact move check gets `onEnd`                             |
-| `app/@map/useOceanList.tsx`, `__tests__/useOceanList.test.tsx`                                                         | planned | new           | Rows, close, focus                                            |
-| `app/@map/MapWithPins.tsx`, `__tests__/MapWithPins.test.tsx`                                                           | planned | changed       | Wiring; `give` from the inferred popup                        |
-| `app/@map/useAddPin.tsx`, `__tests__/useAddPin.test.tsx`                                                               | planned | changed       | `give` in the flow                                            |
-| `features/people/components/PinForm.tsx`, `types.ts`, `__tests__/PinForm.test.tsx`                                     | planned | changed       | `give`, first field focus                                     |
-| `lib/design/bundle.mts`, `states.mts`, `samples.mts`, `__tests__/react-18-cases.tsx`                                   | planned | changed       | `OceanList` in `CONTROLS`, states, rows                       |
-| `app/screens/map-no-place/MapNoPlaceScreen.tsx`, `__tests__/page.test.tsx`, `list/page.tsx`, `list/long/page.tsx`      | planned | changed, new  | Looks `list`, `list-long`                                     |
-| `design/screens.json`, `lib/design/__tests__/screens.test.ts`                                                          | planned | changed       | Three entries; `NO_ENTRY` drops four names                    |
-| `lib/design/__tests__/shots.test.ts`                                                                                   | planned | changed       | Draft row gone                                                |
-| `lib/design/__tests__/design.test.ts`, `scripts/__tests__/design-export.test.ts`                                       | planned | changed       | 143 snapshots → 142; 106 components → 107                     |
-| `design/topics/components.md`, `design/DESIGN.md`                                                                      | planned | changed       | "Ocean list" on the right; draft row gone                     |
-| `docs/patterns/components.md`, `docs/architecture.md`                                                                  | planned | changed       | `OceanList.tsx` in the controls row and the paths (hand-back) |
-| `design/canvas/project/Map-pin-count.dc.html`, `Map-pin-fan-phone.dc.html`                                             | planned | changed       | Step 7: swap in `OceanList`; `ocean-list*` on the right (D5)  |
-| `design/canvas/project/Draft-ocean-list.dc.html`, `design/source/draft-ocean-list.html`, `design/draft-ocean-list.jpg` | planned | deleted       | Draft board                                                   |
-| `design/canvas/export.json`, `design/canvas/project/canvas.json`                                                       | planned | changed       | Draft records                                                 |
-| `e2e/fixture-ocean-group.spec.ts`, `e2e/fixture-person-panel.spec.ts`, `e2e/fixture-search.spec.ts`                    | planned | changed       | The group is a button; a press and a pick open the list       |
-| `e2e/fixture-ocean-list.spec.ts`                                                                                       | planned | new           | Place, pan, forms, focus, phone, no request                   |
+| File                                                                                                                   | Origin     | New / changed | What                                                          |
+| ---------------------------------------------------------------------------------------------------------------------- | ---------- | ------------- | ------------------------------------------------------------- |
+| `lib/domain/pins/ocean-list.mts`, `__tests__/ocean-list.test.ts`                                                       | planned    | new           | `oceanRows`                                                   |
+| `features/map/layers/pins.ts`, `features/map/__tests__/layers.test.ts`                                                 | planned    | changed       | `OCEAN_ID`, group button, Selected look                       |
+| `features/map/components/OceanList.tsx`, `OceanList.module.css`, `__tests__/OceanList.test.tsx`                        | planned    | new           | Component                                                     |
+| `features/map/components/PinRow.tsx`                                                                                   | planned    | changed       | Exports `PinLines`                                            |
+| `features/map/components/MapShell.tsx`, `__tests__/MapShell.test.tsx`                                                  | planned    | changed       | `ownEscape`, `focusPanel`                                     |
+| `features/map/types.ts`, `features/map/index.ts`                                                                       | planned    | changed       | `ownEscape`; exports                                          |
+| `app/components/overlays/PlacedAt.tsx`, `PlacedAt.module.css`, `__tests__/PlacedAt.test.tsx`                           | planned    | changed       | `side`, `fit`                                                 |
+| `app/components/overlays/PinPopup.tsx`, `PinPopup.module.css`, `__tests__/PinPopup.test.tsx`                           | planned    | changed       | Pointer on the left                                           |
+| `app/@map/usePersonSearch.tsx`, `__tests__/usePersonSearch.test.tsx`                                                   | planned    | changed       | `onEnd` of an Unmapped pin; the exact move check changes      |
+| `app/@map/__tests__/personPanel.test.tsx`                                                                              | planned    | changed       | The exact move check gets `onEnd`                             |
+| `app/@map/useOceanList.tsx`, `__tests__/useOceanList.test.tsx`                                                         | planned    | new           | Rows, close, focus                                            |
+| `app/@map/MapWithPins.tsx`, `__tests__/MapWithPins.test.tsx`                                                           | planned    | changed       | Wiring; `give` from the inferred popup                        |
+| `app/@map/useAddPin.tsx`, `__tests__/useAddPin.test.tsx`                                                               | planned    | changed       | `give` in the flow                                            |
+| `features/people/components/PinForm.tsx`, ~~`types.ts`~~, `__tests__/PinForm.test.tsx`                                 | planned    | changed       | `give`, first field focus                                     |
+| `lib/design/bundle.mts`, `states.mts`, `samples.mts`, `__tests__/react-18-cases.tsx`                                   | planned    | changed       | `OceanList` in `CONTROLS`, states, rows                       |
+| `app/screens/map-no-place/MapNoPlaceScreen.tsx`, `__tests__/page.test.tsx`, `list/page.tsx`, `list/long/page.tsx`      | planned    | changed, new  | Looks `list`, `list-long`                                     |
+| `design/screens.json`, `lib/design/__tests__/screens.test.ts`                                                          | planned    | changed       | Three entries; `NO_ENTRY` drops four names                    |
+| `lib/design/__tests__/shots.test.ts`                                                                                   | planned    | changed       | Draft row gone                                                |
+| `lib/design/__tests__/design.test.ts`, `scripts/__tests__/design-export.test.ts`                                       | planned    | changed       | 143 snapshots → 142; 106 components → 107                     |
+| `design/topics/components.md`, `design/DESIGN.md`                                                                      | planned    | changed       | "Ocean list" on the right; draft row gone                     |
+| `docs/patterns/components.md`, `docs/architecture.md`                                                                  | planned    | changed       | `OceanList.tsx` in the controls row and the paths (hand-back) |
+| `design/canvas/project/Map-pin-count.dc.html`, `Map-pin-fan-phone.dc.html`                                             | planned    | changed       | Step 7: swap in `OceanList`; `ocean-list*` on the right (D5)  |
+| `design/canvas/project/Draft-ocean-list.dc.html`, `design/source/draft-ocean-list.html`, `design/draft-ocean-list.jpg` | planned    | deleted       | Draft board                                                   |
+| `design/canvas/export.json`, `design/canvas/project/canvas.json`                                                       | planned    | changed       | Draft records                                                 |
+| `e2e/fixture-ocean-group.spec.ts`, `e2e/fixture-person-panel.spec.ts`, `e2e/fixture-search.spec.ts`                    | planned    | changed       | The group is a button; a press and a pick open the list       |
+| `e2e/fixture-ocean-list.spec.ts`                                                                                       | planned    | new           | Place, pan, forms, focus, phone, no request                   |
+| `app/components/__tests__/hover.test.ts`                                                                               | additional | changed       | Stylesheet count 91 → 92                                      |
+| `lib/design/__tests__/bundle.test.ts`, `lib/design/__tests__/cards.test.ts`, `scripts/__tests__/design-system.test.ts` | additional | changed       | `OceanList` and its card                                      |
 
 ## Order of work
 
@@ -146,4 +148,7 @@ Behaviour 15 sends the focus after Save to "Give a place" of the next row. Behav
 - `app/components/__tests__/hover.test.ts`: the stylesheet count goes from 91 to 92. It is an additional row.
 - `lib/design/__tests__/cards.test.ts` and `scripts/__tests__/design-system.test.ts`: the card counts go up by one. They are additional rows.
 - The `OceanList` card states show no "Give a place" links, because a card state holds no row handler.
-- Big: not built, because they are hand-back rows: `design/DESIGN.md`, `design/topics/components.md`, `docs/architecture.md`, `docs/patterns/components.md`, the boards, the draft-board deletion and its records. `components-text.test.ts` stays red until `design/topics/components.md` stops quoting "Pins with no known place".
+- `lib/design/__tests__/bundle.test.ts` lists `OceanList` in `CONTROLS`. It is an additional row.
+- The boards draw the `PlacedAt` column by hand, because `PlacedAt` is not in `CONTROLS`.
+- Big: the approved Files that change table does not list `hover.test.ts`, `bundle.test.ts`, `cards.test.ts` or `design-system.test.ts`.
+- Big: the diff is about 2,100 changed lines, over the cap of 660.

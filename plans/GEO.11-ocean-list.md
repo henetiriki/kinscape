@@ -138,3 +138,12 @@ Behaviour 15 sends the focus after Save to "Give a place" of the next row. Behav
 - The place of the Pin popup in the window.
 
 ## Deviations
+
+- `PinProp` and `ownEscape` stay in `MapShell.tsx`. Only `OceanRow` went to `features/map/types.ts`.
+- `PinLines` takes `event`, `reading` and `recorded`, not a Pin.
+- `Floating` has a `pointer` prop. `PlacedAt` draws the pointer in `fit` mode.
+- The focus after Save uses a `saves` counter, not a ref that the hook mutates.
+- `app/components/__tests__/hover.test.ts`: the stylesheet count goes from 91 to 92. It is an additional row.
+- `lib/design/__tests__/cards.test.ts` and `scripts/__tests__/design-system.test.ts`: the card counts go up by one. They are additional rows.
+- The `OceanList` card states show no "Give a place" links, because a card state holds no row handler.
+- Big: not built, because they are hand-back rows: `design/DESIGN.md`, `design/topics/components.md`, `docs/architecture.md`, `docs/patterns/components.md`, the boards, the draft-board deletion and its records. `components-text.test.ts` stays red until `design/topics/components.md` stops quoting "Pins with no known place".

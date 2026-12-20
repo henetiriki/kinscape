@@ -2,7 +2,7 @@
 
 - **Spec:** #1570
 - **Requirement IDs:** [BND-05](../docs/requirements.md#bnd-05), [MAP-04](../docs/requirements.md#map-04), [NFR-01](../docs/requirements.md#nfr-01)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -36,7 +36,7 @@ Each feature is a `LineString` with `kind: 'border'`, `confidence`, `validFrom` 
 - **B.** Widen the geometry of `PolityFeature` in `lib/domain/map/types.ts` with `LineString`. Cost: a local session runs steps 3 to 5 of Changing the design system, and the PR stays a draft.
 - **Other:** your own.
 
-Recommended: A, because a border feature is not a Polity, and readers of `PolityFeature` then never get a line.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

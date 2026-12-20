@@ -7,7 +7,7 @@
 
 Playwright 1.66.0 cuts the ordered list of shardable tests into blocks by count. `filterForShard` in `node_modules/playwright/lib/runner/index.js` gives shard `i` about `weight[i] × total ÷ sum` tests. `resolveShardWeightsOption` in `node_modules/playwright/lib/cli/testActions.js` reads the weights from `PWTEST_SHARD_WEIGHTS`. It accepts only non-negative integers.
 
-`playwright.config.ts` sets `fullyParallel: true`, so each test is its own group. The setup projects do not count: Playwright detaches them before it shards. On `main`, `npm run e2e:seeded -- --project=chromium --project=fixture --list` gives 402 tests: 5 setup tests and 397 shardable tests. The weights `93:173:56:75` add up to 397, so each weight is the exact test count of its shard.
+`playwright.config.ts` sets `fullyParallel: true`, so each test is its own group. The setup projects do not count: Playwright detaches them before it shards. On `main`, `npm run e2e:seeded -- --project=chromium --project=fixture --list` gives 402 tests: 5 setup tests and 397 shardable tests. The sum of the weights `65:153:97:82` is 397, so each weight is the exact test count of its shard.
 
 The build does these steps:
 
@@ -31,9 +31,9 @@ The build does these steps:
 
 **D2 · What does the build do if the slowest shard misses 5m?** · Decides: Tech lead
 
-The Chore asks for under 5m in 3 runs in a row. It does not say what follows a miss. The C1461 plan kept the count split after `3:3:3:2` missed its target. The estimate gives shard 1 about 4m35s (see Risks), and shard 1 took 4m48s in one cited run and 5m35s in the other.
+The Chore asks for under 5m in 3 runs in a row. It does not say what follows a miss. [C1461 D2](C1461-more-ci-shards.md#decisions) dropped the weights after `3:3:3:2` missed its target. It asks for this Chore, which sets weights again. The estimate gives shard 1 about 3m54s (see Risks). With the count split, shard 1 took 4m48s and 5m35s in the two cited runs.
 
-- **A.** Calculate the weights again, once, from the shard logs of the failed branch run. Time 3 more runs. If the slowest shard still misses 5m, keep the weights only if each run beats the slowest shard of the newest `main` run. Write a "Big:" line with the 4 job times of each run. The PR stays a draft. Cost: up to 3 more CI runs.
+- **A.** Calculate the weights again, once, from the shard logs of the failed branch run. Time 3 more runs. If the slowest shard still misses 5m, compare each run with the slowest shard of the newest `main` run. Keep the weights only if each run beats it. Write a "Big:" line with the 4 job times of each run. The PR stays a draft. Cost: up to 3 more CI runs.
 - **B.** Drop the weights. Keep the count split, as C1461 did. Write a "Big:" line. Cost: shard 4 stays between 5m30s and 6m30s.
 - **Other:** your own.
 
@@ -62,7 +62,7 @@ The Chore asks for under 5m in 3 runs in a row. It does not say what follows a m
 
 ## Risks
 
-- **Small margin.** A straight line through the shard times of run 50660919015 gives about 97 s of setup and 0.32 s of job time per second of test time. Shard 1, with an estimate of 560 s, then takes about 4m35s. One slow runner can pass 5m. D2 covers a miss.
+- **Margin.** In `main` run 50663935037, each new shard has 472 s to 476 s of test time. A straight line through the shard times of that run gives about 3m54s for each shard. One slow runner can pass 5m. D2 covers a miss.
 - **The suite grows.** Playwright scales each weight by the new count ÷ 397, so the cut points move a little with each new test. Each test still runs once. The step comment says how to calculate the weights again.
 - **An upgrade drops the variable.** Playwright then splits by count again, and each test still runs. The test of this plan still passes, because it reads only `ci.yml`.
 
@@ -78,7 +78,7 @@ The Chore asks for under 5m in 3 runs in a row. It does not say what follows a m
 ## Out of scope
 
 - `e2e-perf`, the `design-shard` jobs, the Playwright projects and the tests in `e2e/`.
-- A check that the weights add up to the `--list` count. The Chore does not ask for it.
+- A check that the sum of the weights equals the `--list` count. The Chore does not ask for it.
 
 ## Deviations
 

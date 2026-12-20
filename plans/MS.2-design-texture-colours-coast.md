@@ -130,3 +130,8 @@ The design system steps and the workflow also write `design/canvas/project/ds/`,
 - The texture of the sign-in boards.
 
 ## Deviations
+
+- In `design/topics/map.md`, the "Land texture" row does not repeat "a `fill-pattern` on the land". Two other repeats are shorter, for the word budget.
+- `system.test.ts` also lowers the note count from 248 to 245.
+- The `git grep` of _Proof_ also finds the test in `design.test.ts` that proves `map.hillshade` is gone.
+- The `land-texture` swatch of the two Map style boards holds an inline SVG with the `texture` filter.

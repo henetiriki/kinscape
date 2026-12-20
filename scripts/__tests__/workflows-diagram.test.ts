@@ -168,6 +168,22 @@ describe('the diagrams', () => {
     expect(readme).not.toContain('-->|');
   });
 
+  it('draws workflow runs as their own family and names what they follow', () => {
+    workflow(
+      'ci-update.yml',
+      "name: 'CI: Update'\non:\n  workflow_run:\n    workflows: [CI, 'Claude: Code review']\n    types: [completed]\njobs:\n  x: {}\n"
+    );
+
+    const readme = generate(root);
+
+    expect(readme).toContain(
+      `## Workflow runs\n\n${frontmatter}\n  on_workflow_run([workflow_run])\n  ci_update["CI: Update"]\n  on_workflow_run --> ci_update\n`
+    );
+    expect(readme).toContain(
+      '| workflow_run | `workflows: CI, Claude: Code review · completed` |'
+    );
+  });
+
   it('leaves out a family no workflow listens to', () => {
     workflow('ci.yml', 'name: CI\non: push\njobs:\n  x: {}\n');
 

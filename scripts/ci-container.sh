@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Runs a design command or the e2e tests in the CI Playwright image on a local machine.
 #
-# Usage: scripts/ci-container.sh [--wait] design:export|design:shots|design:gallery|design:check|e2e [args]
+# Usage: scripts/ci-container.sh [--wait] design:export|design:shots|design:gallery|design:check|map:texture|e2e [args]
 #   Each extra argument goes to the npm script after `--`: design:gallery --update-snapshots.
 #   One run at a time: a second run stops with a message. With --wait it waits for the first to end.
-#   A design command runs on linux/amd64, as the CI runner does. e2e runs on the platform of the host.
+#   A design command and map:texture run on linux/amd64, as the CI runner does. e2e runs on the platform of the host.
 #   e2e starts the Postgres of scripts/ci-postgres.sh and removes it when the launcher ends.
 #
 # CI is still the proof: the workflows decide what passes. If Docker does not answer, see docs/infrastructure.md#local-container.
@@ -27,9 +27,9 @@ fi
 script="${1:-}"
 
 case "$script" in
-  design:export | design:shots | design:gallery | design:check | e2e) shift ;;
+  design:export | design:shots | design:gallery | design:check | map:texture | e2e) shift ;;
   *)
-    echo "Usage: $0 [--wait] design:export|design:shots|design:gallery|design:check|e2e [args]" >&2
+    echo "Usage: $0 [--wait] design:export|design:shots|design:gallery|design:check|map:texture|e2e [args]" >&2
     exit 1
     ;;
 esac

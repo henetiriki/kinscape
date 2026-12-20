@@ -143,20 +143,23 @@ describe('scripts/ci-container.sh', () => {
     }
   );
 
-  it.each(['design:export', 'design:shots', 'design:gallery', 'design:check'])(
-    'runs %s on linux/amd64 with the image of the FROM line',
-    script => {
-      const { log, status } = launch(script, { arch: 'arm64' });
-      const run = mainRun(log);
+  it.each([
+    'design:export',
+    'design:shots',
+    'design:gallery',
+    'design:check',
+    'map:texture',
+  ])('runs %s on linux/amd64 with the image of the FROM line', script => {
+    const { log, status } = launch(script, { arch: 'arm64' });
+    const run = mainRun(log);
 
-      expect(status).toBe(0);
-      expect(run).toContain('--platform linux/amd64');
-      expect(run).toContain(IMAGE);
-      expect(run).toContain('--user 1001');
-      expect(run).toContain('--rm');
-      expect(log).not.toContain('ci-postgres');
-    }
-  );
+    expect(status).toBe(0);
+    expect(run).toContain('--platform linux/amd64');
+    expect(run).toContain(IMAGE);
+    expect(run).toContain('--user 1001');
+    expect(run).toContain('--rm');
+    expect(log).not.toContain('ci-postgres');
+  });
 
   it('runs the inside script with the npm script and its arguments', () => {
     expect(mainRun(launch('design:check').log)).toMatch(

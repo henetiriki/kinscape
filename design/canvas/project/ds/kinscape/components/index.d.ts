@@ -210,6 +210,20 @@ export type MapHandle = {
     zoomIn: () => void;
     zoomOut: () => void;
 };
+/**
+ * One Unmapped pin of the ocean list. `loading` draws a loading bar in place of `name`; with neither,
+ * the row has no name. `onName` opens the Person. `onGive` is "Give a place"; a phone row has none.
+ */
+export type OceanRow = {
+    event: EventType;
+    id: string;
+    loading?: boolean;
+    name?: string;
+    onGive?: () => void;
+    onName?: () => void;
+    reading: string;
+    recorded: string;
+};
 /** The Pin whose popup is open: its id and its position, as longitude and latitude. */
 export type OpenPin = {
     id: string;
@@ -1680,6 +1694,25 @@ export declare const OceanGroup: ({ count, onClick, selected, state, }: {
 export type CountMarkerProps = Parameters<typeof CountMarker>[0];
 export type OceanGroupProps = Parameters<typeof OceanGroup>[0];
 
+/** The heading of the list, and the name of its frame. */
+declare const OCEAN_LABEL = "Pins with no known place";
+/** The selector of the "Give a place" link of a row, for the focus. */
+declare const giveSelector: (id: string) => string;
+/** The selector of Close of the list, for the focus. */
+declare const CLOSE_SELECTOR = "[aria-label=\"Pins with no known place\"] button[aria-label=\"Close\"]";
+/**
+ * The list of the Unmapped pins that the ocean group counts (PIN-10). `floating` is the popup of a
+ * desktop, which `PlacedAt` places; `inline` fills the Map date sheet of a phone, with its note.
+ * `locked` draws the names and "Give a place" as plain text while a Pin form is open.
+ */
+export declare const OceanList: ({ form, locked, onClose, rows, }: {
+    form?: "floating" | "inline";
+    locked?: boolean;
+    onClose?: () => void;
+    rows: OceanRow[];
+}) => import("react").JSX.Element;
+export type OceanListProps = Parameters<typeof OceanList>[0];
+
 /**
  * The Pins of one Place, spread around it (PIN-06). Each Pin is a 44px target with its Event glyph.
  * Lines join the Pins of ring 1 to the Place; a fan of more than one ring also draws each ring.
@@ -1697,6 +1730,12 @@ export type PinFanProps = Parameters<typeof PinFan>[0];
 
 /** The Pin that gave an inferred Place: what its name needs. */
 type Giver = Pick<ListedPin, 'date1' | 'date2' | 'eventType' | 'qualifier'>;
+/** The first three lines of a Pin: the event type, the reading of its date and the date as recorded. The ocean list shares them. */
+declare const PinLines: ({ event, reading, recorded, }: {
+    event: EventType;
+    reading: string;
+    recorded: string;
+}) => import("react").JSX.Element;
 /**
  * One Pin of the Person panel (EXP-05). With no `reason` the content is one button that runs
  * `onSelect`. With a `reason` the Pin is not on the map, so the content is plain text with no hover.
@@ -2238,11 +2277,13 @@ declare const PopupTop: ({ children, onClose, }: {
     children: ReactNode;
 } & Pick<PinPopupArgs, "onClose">) => import("react").JSX.Element;
 /** The frame of a floating popup: the surface, the pointer and Esc. `ClickPopup` shares it. */
-declare const Floating: ({ children, label, loading, onClose, }: {
+declare const Floating: ({ children, label, loading, onClose, pointer, }: {
     children: ReactNode;
     /** The dialog name. */
     label: string;
     loading?: boolean;
+    /** The edge of the pointer: the popup on the left of its point has it on the right edge. `none` leaves the pointer to `PlacedAt`. */
+    pointer?: "left" | "none" | "right";
 } & Pick<PinPopupArgs, "onClose">) => import("react").JSX.Element;
 /** The note of a phone sheet. `foot` pushes it to the end of the date sheet. */
 declare const PhoneNote: ({ foot }: {

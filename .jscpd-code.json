@@ -1,0 +1,19 @@
+{
+  "format": ["typescript", "tsx", "javascript", "jsx", "css"],
+  "formatsExts": {
+    "typescript": ["ts", "mts", "cts"],
+    "javascript": ["js", "mjs", "cjs"]
+  },
+  "minTokens": 50,
+  "minLines": 5,
+  "mode": "weak",
+  "threshold": 1,
+  "ignore": [
+    "design/canvas/**",
+    "design/tokens.generated.ts",
+    "app/tokens.css",
+    "**/__tests__/**",
+    "e2e/**"
+  ],
+  "reporters": ["console"]
+}

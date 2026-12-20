@@ -131,7 +131,10 @@ The design system steps and the workflow also write `design/canvas/project/ds/`,
 
 ## Deviations
 
-- In `design/topics/map.md`, the "Land texture" row does not repeat "a `fill-pattern` on the land". Two other repeats are shorter, for the word budget.
+- For the word budget, the "Land texture" row of `design/topics/map.md` does not repeat "a `fill-pattern` on the land".
+- For the word budget, the SDF icon sentence of `map.md` does not say "in `--pin`".
+- For the word budget, the NFR-08 sentence of _Attributions_ in `map.md` is shorter.
+- The Layers and Filters sheet of `Map-phone-states` fits its content, as the app's `Sheet` does.
 - `system.test.ts` also lowers the note count from 248 to 245.
 - The `git grep` of _Proof_ also finds the test in `design.test.ts` that proves `map.hillshade` is gone.
 - The `land-texture` swatch of the two Map style boards holds an inline SVG with the `texture` filter.

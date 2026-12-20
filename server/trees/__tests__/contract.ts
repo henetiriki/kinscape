@@ -34,6 +34,7 @@ import {
   MAX_RELATIONSHIPS,
   relationshipInputSchema,
 } from '@ks/lib/domain/relationships/schemas.mts';
+import { PAGE_SIZE } from '@ks/lib/domain/trees/page.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
 import { startSession } from '@ks/server/auth/sessions.mts';
@@ -3280,6 +3281,131 @@ export const runTreeStoreContract = (
       });
     });
 
+    describe('export pages', () => {
+      const idOf = (n: number, group: string) =>
+        `01900000-0000-7000-${group}-${String(n).padStart(12, '0')}`;
+
+      /** Every id of a read, page by page, until a page is empty. */
+      const readAll = async <Id extends string>(
+        page: (after?: Id) => Promise<{ id: Id }[]>
+      ): Promise<Id[]> => {
+        const ids: Id[] = [];
+
+        for (let rows = await page(); rows.length > 0;) {
+          ids.push(...rows.map(row => row.id));
+          rows = await page(ids.at(-1));
+        }
+
+        return ids;
+      };
+
+      // NFR-04
+      it('pages 2,001 Persons, each once, with no total cap', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+          const ids = Array.from({ length: MAX_LISTED + 1 }, (_, n) =>
+            idOf(n, '8000')
+          );
+
+          for (const id of ids) {
+            await store.addPerson({ ...a, person: personOf(id, {}) });
+          }
+
+          const first = await store.pagePersons(a);
+
+          expect(first).toHaveLength(PAGE_SIZE);
+          expect(
+            await readAll(after => store.pagePersons({ ...a, after }))
+          ).toEqual(ids);
+        });
+      }, 60_000);
+
+      it('pages more Relationships than one page holds, each once', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+          const ids = Array.from({ length: PAGE_SIZE + 1 }, (_, n) =>
+            idOf(n, '9000')
+          );
+
+          await store.addPerson({ ...a, person: personOf(ID_1, {}) });
+          await store.addPerson({ ...a, person: personOf(ID_2, {}) });
+
+          for (const id of ids) {
+            await store.addRelationship({
+              ...a,
+              relationship: parentOf(id, ID_1, ID_2),
+            });
+          }
+
+          const first = await store.pageRelationships(a);
+
+          expect(first).toHaveLength(PAGE_SIZE);
+          expect(
+            await readAll(after => store.pageRelationships({ ...a, after }))
+          ).toEqual(ids);
+        });
+      }, 60_000);
+
+      it('gives an empty first page for a Tree with no rows', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+
+          expect(await store.pagePersons(a)).toEqual([]);
+          expect(await store.pageRelationships(a)).toEqual([]);
+        });
+      });
+
+      // NFR-10
+      it('gives an empty page to an Account that may not access the Tree', async () => {
+        await withStore(async store => {
+          const { a, b } = await twoTrees(store);
+
+          await store.addPerson({ ...a, person: personOf(ID_1, {}) });
+          await store.addPerson({ ...a, person: personOf(ID_2, {}) });
+          await store.addRelationship({
+            ...a,
+            relationship: parentOf(REL_1, ID_1, ID_2),
+          });
+
+          for (const scope of [
+            { accountId: b.accountId, treeId: a.treeId },
+            { accountId: MISSING_ACCOUNT, treeId: a.treeId },
+            { accountId: a.accountId, treeId: MISSING_TREE },
+          ]) {
+            expect(await store.pagePersons(scope)).toEqual([]);
+            expect(await store.pageRelationships(scope)).toEqual([]);
+          }
+        });
+      });
+
+      // NFR-03
+      it('gives an empty page for an id that is not a UUID', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+
+          await store.addPerson({ ...a, person: personOf(ID_1, {}) });
+
+          for (const scope of [
+            { ...a, accountId: MALFORMED_ACCOUNT },
+            { ...a, treeId: MALFORMED_TREE },
+          ]) {
+            expect(await store.pagePersons(scope)).toEqual([]);
+            expect(await store.pageRelationships(scope)).toEqual([]);
+          }
+
+          expect(
+            await store.pagePersons({ ...a, after: 'nope' as PersonId })
+          ).toEqual([]);
+          expect(
+            await store.pageRelationships({
+              ...a,
+              after: 'nope' as RelationshipId,
+            })
+          ).toEqual([]);
+        });
+      });
+    });
+
     describe('openTree', () => {
       /** Opens as a signed-in Account; `at` is the clock when opening. */
       const openAs = async (
@@ -3418,6 +3544,32 @@ export const runTreeStoreContract = (
           expect(
             await persons.update(personOf(ID_1, { deceased: false }), 1)
           ).toEqual({ error: 'conflict', ok: false });
+        });
+      });
+
+      // NFR-04, NFR-10
+      it('pages Persons with their living status, and Relationships', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+          const opened = await openAs(store, a.accountId, a.treeId);
+
+          if (!opened.ok) {
+            throw new Error('setup failed');
+          }
+
+          const { persons, relationships } = opened.value;
+
+          await persons.create(personOf(ID_1, {}));
+          await persons.create(personOf(ID_2, { deceased: true }));
+          await relationships.create(parentOf(REL_1, ID_1, ID_2));
+
+          expect((await persons.page()).map(p => [p.id, p.living])).toEqual([
+            [ID_1, true],
+            [ID_2, false],
+          ]);
+          expect((await persons.page(ID_1)).map(p => p.id)).toEqual([ID_2]);
+          expect((await relationships.page()).map(r => r.id)).toEqual([REL_1]);
+          expect(await relationships.page(REL_1 as RelationshipId)).toEqual([]);
         });
       });
 

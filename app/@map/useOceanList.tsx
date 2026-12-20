@@ -1,8 +1,8 @@
 'use client';
 
-import type { ComponentProps, RefObject } from 'react';
+import type { ComponentProps } from 'react';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import type { MapShell } from '@ks/features/map';
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
@@ -50,25 +50,24 @@ type Args = {
   openPin: (id: string) => void;
   people: PersonSummary[];
   phone: boolean;
-  /** Set when a save ends; the list reads it to move the focus. */
-  saved: RefObject<boolean>;
+  /** How many Pins have saved. A rise since "Give a place" marks a Save, not a Cancel. */
+  saves: number;
   unmapped: undefined | UnmappedPin[];
   years: number;
 };
 
 type PopupArgs = {
+  /** True once after a press on the group opened the list. */
+  consumePress: () => boolean;
   day: number;
   form: 'floating' | 'inline';
   place?: { x: number; y: number };
-  pressed: RefObject<boolean>;
 } & Omit<Args, 'open' | 'openPin' | 'phone'>;
 
+type Remembered = { id: string; later: string[]; saves: number };
+
 /** The row to focus after the form closes: the same row after Cancel, else the next row that stays (D14). */
-const afterForm = (
-  kept: string[],
-  remembered: { id: string; later: string[] },
-  saved: boolean
-) => {
+const afterForm = (kept: string[], remembered: Remembered, saved: boolean) => {
   if (!saved) return kept.includes(remembered.id) ? remembered.id : undefined;
 
   return remembered.later.find(id => kept.includes(id));
@@ -80,26 +79,23 @@ const afterForm = (
  * Save, "Give a place" of the next row that stays, else Close, else the left panel.
  */
 const useListFocus = ({
+  consumePress,
   formOpen,
-  pressed,
   rows,
-  saved,
+  saves,
   settled,
 }: {
+  consumePress: () => boolean;
   formOpen: boolean;
-  pressed: RefObject<boolean>;
   rows: { id: string }[];
-  saved: RefObject<boolean>;
+  saves: number;
   settled: boolean;
 }) => {
-  const remembered = useRef<{ id: string; later: string[] }>(undefined);
+  const remembered = useRef<Remembered>(undefined);
 
   useEffect(() => {
-    if (pressed.current) {
-      pressed.current = false;
-      focusOf(CLOSE_SELECTOR);
-    }
-  }, [pressed]);
+    if (consumePress()) focusOf(CLOSE_SELECTOR);
+  }, [consumePress]);
 
   useEffect(() => {
     const target = remembered.current;
@@ -108,18 +104,18 @@ const useListFocus = ({
 
     remembered.current = undefined;
 
+    const saved = saves > target.saves;
     const kept = rows.map(({ id }) => id);
-    const next = afterForm(kept, target, saved.current);
+    const next = afterForm(kept, target, saved);
 
     if (next !== undefined) focusOf(giveSelector(next));
-    else if (!saved.current) return;
+    else if (!saved) return;
     else if (kept.length > 0) focusOf(CLOSE_SELECTOR);
     else focusPanel();
-  }, [formOpen, rows, saved, settled]);
+  }, [formOpen, rows, saves, settled]);
 
   return (id: string, later: string[]) => {
-    saved.current = false;
-    remembered.current = { id, later };
+    remembered.current = { id, later, saves };
   };
 };
 
@@ -159,13 +155,13 @@ const rowsOf = (
  */
 const OceanPopup = ({
   close,
+  consumePress,
   day,
   form,
   formOpen,
   keeps,
   place,
-  pressed,
-  saved,
+  saves,
   unmapped,
   years,
   ...args
@@ -184,10 +180,10 @@ const OceanPopup = ({
   );
   const settled = !usePinsFetching();
   const remember = useListFocus({
+    consumePress,
     formOpen,
-    pressed,
     rows: pins,
-    saved,
+    saves,
     settled,
   });
 
@@ -230,6 +226,13 @@ export const useOceanList = ({
   ...rest
 }: Args): { onOpenPin: (id: string) => void; pin?: ShellPin } => {
   const pressed = useRef(false);
+  const consumePress = useCallback(() => {
+    const was = pressed.current;
+
+    pressed.current = false;
+
+    return was;
+  }, []);
 
   return {
     onOpenPin: (id: string) => {
@@ -245,11 +248,11 @@ export const useOceanList = ({
             <OceanPopup
               {...rest}
               close={close}
+              consumePress={consumePress}
               day={day}
               form={form}
               give={phone ? undefined : rest.give}
               place={place}
-              pressed={pressed}
             />
           ),
           shown: { validFrom: asDay(0), validTo: null },

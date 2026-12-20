@@ -1,3 +1,4 @@
+/* eslint-disable testing-library/no-node-access -- the tests read the focus, and find a "Give a place" link by the id of its row */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -54,7 +55,6 @@ const close = vi.fn();
 const give = vi.fn();
 const onPerson = vi.fn();
 const openPin = vi.fn();
-const saved = { current: false };
 
 const Harness = (over: { form?: 'floating' | 'inline' } & Partial<Args>) => {
   const { form = 'floating', ...rest } = over;
@@ -69,7 +69,7 @@ const Harness = (over: { form?: 'floating' | 'inline' } & Partial<Args>) => {
     openPin,
     people: PEOPLE,
     phone: false,
-    saved,
+    saves: 0,
     unmapped: PINS,
     years: 5,
     ...rest,
@@ -97,7 +97,6 @@ const give1 = (id: string) =>
 beforeEach(() => {
   vi.clearAllMocks();
   fetching.value = false;
-  saved.current = false;
 });
 
 describe('the list', () => {
@@ -181,9 +180,8 @@ describe('the list', () => {
 
   it('draws the list inline as the sheet on a phone, with no place', () => {
     render(<Harness form='inline' />);
-    expect(
-      screen.getByRole('group', { name: 'Pins with no known place' })
-    ).toBeTruthy();
+    screen.getByRole('group', { name: 'Pins with no known place' });
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 
@@ -251,9 +249,8 @@ describe('the focus', () => {
 
     fireEvent.click(give1('a1'));
     rerender(<Harness formOpen />);
-    saved.current = true;
     // a1 left with the save, and a2 left when the Pins loaded again.
-    rerender(<Harness unmapped={[PINS[2]]} />);
+    rerender(<Harness saves={1} unmapped={[PINS[2]]} />);
     expect(document.activeElement).toBe(give1('a3'));
   });
 
@@ -263,8 +260,7 @@ describe('the focus', () => {
 
     fireEvent.click(give1('a3'));
     rerender(<Harness formOpen />);
-    saved.current = true;
-    rerender(<Harness unmapped={[PINS[0]]} />);
+    rerender(<Harness saves={1} unmapped={[PINS[0]]} />);
     expect(document.activeElement).toBe(
       screen.getByRole('button', { name: 'Close' })
     );
@@ -276,8 +272,8 @@ describe('the focus', () => {
 
     fireEvent.click(give1('a3'));
     rerender(<Harness formOpen />);
-    saved.current = true;
-    rerender(<Harness unmapped={[]} />);
+    rerender(<Harness saves={1} unmapped={[]} />);
     expect(focusPanel).toHaveBeenCalledOnce();
   });
 });
+/* eslint-enable testing-library/no-node-access */

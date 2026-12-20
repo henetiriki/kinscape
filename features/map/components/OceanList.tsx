@@ -1,6 +1,6 @@
 'use client';
 
-import type { EventType } from '@ks/lib/ui/types';
+import type { OceanRow } from '@ks/features/map/types';
 
 import { TextLink } from '@ks/app/components/actions/TextLink';
 import { LoadingBar } from '@ks/app/components/feedback/LoadingBar';
@@ -17,21 +17,6 @@ import styles from '@ks/features/map/components/OceanList.module.css';
 
 /** The heading of the list, and the name of its frame. */
 export const OCEAN_LABEL = 'Pins with no known place';
-
-/**
- * One Unmapped pin of the list. `loading` draws a loading bar in place of `name`; with neither, the
- * row has no name. `onName` opens the Person. `onGive` is "Give a place"; a phone row has none.
- */
-export type OceanRow = {
-  event: EventType;
-  id: string;
-  loading?: boolean;
-  name?: string;
-  onGive?: () => void;
-  onName?: () => void;
-  reading: string;
-  recorded: string;
-};
 
 /** The selector of the "Give a place" link of a row, for the focus. */
 export const giveSelector = (id: string) =>

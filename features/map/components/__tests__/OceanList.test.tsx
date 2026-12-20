@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
-import type { OceanRow } from '@ks/features/map/components/OceanList';
+import type { OceanRow } from '@ks/features/map/types';
 
 import {
   CLOSE_SELECTOR,
@@ -34,12 +34,10 @@ it('draws the heading, Close and a row with its name, lines and "Give a place"',
     name: 'Pins with no known place',
   });
 
-  expect(
-    within(dialog).getByRole('heading', { name: 'Pins with no known place' })
-  ).toBeTruthy();
+  within(dialog).getByRole('heading', { name: 'Pins with no known place' });
   expect(within(dialog).getAllByRole('listitem')).toHaveLength(1);
-  expect(within(dialog).getByText('In 1896')).toBeTruthy();
-  expect(within(dialog).getByText('1896')).toBeTruthy();
+  within(dialog).getByText('In 1896');
+  within(dialog).getByText('1896');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Hester Botha' }));
   expect(onName).toHaveBeenCalledOnce();
   fireEvent.click(
@@ -62,8 +60,8 @@ it('closes on Esc inside the list', () => {
 });
 
 // PIN-10
-it('draws a loading bar in place of a name that loads, and no name after a failed load', () => {
-  const { container } = render(
+it('draws a row with a loading bar, or with no name, and "Give a place" in both', () => {
+  render(
     <OceanList
       rows={[
         row('p1', { loading: true, name: undefined }),
@@ -72,7 +70,7 @@ it('draws a loading bar in place of a name that loads, and no name after a faile
     />
   );
 
-  expect(container.querySelectorAll('li')).toHaveLength(2);
+  expect(screen.getAllByRole('listitem')).toHaveLength(2);
   expect(screen.getAllByRole('button', { name: /Give a place/ })).toHaveLength(
     2
   );
@@ -83,7 +81,7 @@ it('draws a loading bar in place of a name that loads, and no name after a faile
 it('draws a name with no press handler as text', () => {
   render(<OceanList rows={[row('p1', { onName: undefined })]} />);
   expect(screen.queryByRole('button', { name: 'Hester Botha' })).toBeNull();
-  expect(screen.getByText('Hester Botha')).toBeTruthy();
+  screen.getByText('Hester Botha');
 });
 
 // PIN-02
@@ -91,27 +89,29 @@ it('draws the names and "Give a place" as plain text while a form is open', () =
   render(<OceanList locked rows={[row('p1')]} />);
   expect(screen.queryByRole('button', { name: 'Hester Botha' })).toBeNull();
   expect(screen.queryByRole('button', { name: /Give a place/ })).toBeNull();
-  expect(screen.getByText('Hester Botha')).toBeTruthy();
-  expect(screen.getByText('Give a place')).toBeTruthy();
+  screen.getByText('Hester Botha');
+  screen.getByText('Give a place');
 });
 
 // NFR-05
 it('fills the sheet on a phone with no "Give a place", and ends with the note', () => {
   render(<OceanList form='inline' rows={[row('p1', { onGive: undefined })]} />);
   expect(screen.queryByRole('dialog')).toBeNull();
-  expect(
-    screen.getByRole('group', { name: 'Pins with no known place' })
-  ).toBeTruthy();
+  screen.getByRole('group', { name: 'Pins with no known place' });
   expect(screen.queryByText('Give a place')).toBeNull();
-  expect(
-    screen.getByText(
-      'Look-up only on a phone. Add people and pins on a tablet or computer.'
-    )
-  ).toBeTruthy();
+  screen.getByText(
+    'Look-up only on a phone. Add people and pins on a tablet or computer.'
+  );
 });
 
 it('names the elements that the focus finds', () => {
   render(<OceanList rows={[row('p1')]} />);
-  expect(document.querySelector(CLOSE_SELECTOR)).toBeTruthy();
-  expect(document.querySelector(giveSelector('p1'))).toBeTruthy();
+  /* eslint-disable testing-library/no-node-access -- the test checks the selectors that the focus uses */
+  expect(document.querySelector(CLOSE_SELECTOR)).toBe(
+    screen.getByRole('button', { name: 'Close' })
+  );
+  expect(document.querySelector(giveSelector('p1'))).toBe(
+    screen.getByRole('button', { name: /Give a place/ })
+  );
+  /* eslint-enable testing-library/no-node-access */
 });

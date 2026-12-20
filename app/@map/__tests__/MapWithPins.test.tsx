@@ -1723,9 +1723,7 @@ describe('the filters', () => {
       act(() => lastShell().onOpenPin('ocean'));
       expect(lastShell().pin.open.id).toBe('ocean');
       expect(lastShell().pin.ownEscape).toBe(true);
-      expect(
-        screen.getByRole('dialog', { name: 'Pins with no known place' })
-      ).toBeTruthy();
+      screen.getByRole('dialog', { name: 'Pins with no known place' });
       expect(screen.getAllByRole('listitem')).toHaveLength(1);
       act(() => lastShell().onOpenPin(PINS[0].id));
       expect(lastShell().pin.open.id).toBe(PINS[0].id);

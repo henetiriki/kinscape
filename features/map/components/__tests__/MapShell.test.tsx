@@ -2,7 +2,6 @@ import type { ReactNode, Ref } from 'react';
 
 import {
   act,
-  cleanup,
   createEvent,
   fireEvent,
   render,
@@ -1651,8 +1650,8 @@ describe('the pre-boundary notice', () => {
 
 // PIN-10
 describe('focusPanel', () => {
-  it('focuses the selected tab, else Close of the Person panel, else nothing', () => {
-    const { unmount } = render(
+  it('focuses the selected tab', () => {
+    render(
       <MapShell
         {...account}
         coverage={coverage}
@@ -1660,19 +1659,21 @@ describe('focusPanel', () => {
         sources={sources}
       />
     );
-
     focusPanel();
-    expect(document.activeElement?.getAttribute('role')).toBe('tab');
-    unmount();
+    expect(screen.getByRole('tab', { selected: true })).toHaveFocus();
+  });
 
+  it('focuses Close of the Person panel when no tab shows', () => {
     render(
       <aside aria-label='Person panel'>
         <button aria-label='Close' type='button' />
       </aside>
     );
     focusPanel();
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Close');
-    cleanup();
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+  });
+
+  it('focuses nothing when neither shows', () => {
     expect(() => focusPanel()).not.toThrow();
   });
 });

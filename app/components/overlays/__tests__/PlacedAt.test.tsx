@@ -43,7 +43,7 @@ it('fits the box in a column with its own pointer at the point', () => {
   const placed = screen.getByTestId('placed-at');
 
   expect(placed.dataset.fit).toBe('');
-  expect(screen.getByTestId('pointer')).toBeTruthy();
+  screen.getByTestId('pointer');
   expect(placed.textContent).toBe('List');
 });
 

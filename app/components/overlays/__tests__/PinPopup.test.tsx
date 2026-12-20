@@ -483,7 +483,7 @@ it('puts the pointer of a floating frame on the left edge, or draws none', () =>
   );
 
   expect(screen.getByRole('dialog').dataset.pointer).toBe('left');
-  expect(screen.getByTestId('pointer')).toBeTruthy();
+  screen.getByTestId('pointer');
 
   rerender(
     <Floating label='Details' pointer='none'>

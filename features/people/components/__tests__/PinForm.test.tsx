@@ -1,6 +1,5 @@
 import {
   act,
-  cleanup,
   fireEvent,
   render,
   screen,
@@ -2158,30 +2157,13 @@ it('saves a Pin with no Place with the control on, and no coordinates', async ()
 });
 
 // PIN-02, PIN-10 (GEO.11). "Give a place" starts the edit form with the control off.
-it('starts the control on for the edit of a Pin with no Place, and off with `give`', async () => {
+it('starts the control on for the edit of a Pin with no Place', async () => {
   setupUnplaced();
   await ready();
   expect(control().checked).toBe(true);
-  cleanup();
-
-  setup({
-    edit: {
-      id: PIN_ID,
-      placeId: undefined,
-      query: query({ data: UNPLACED as EditQuery['data'] }),
-    },
-    give: true,
-  });
-  await ready();
-  expect(control().checked).toBe(false);
-  expect(screen.getByLabelText('Coordinates')).toBeInstanceOf(HTMLElement);
 });
 
-const firstField = () =>
-  document.querySelector('form input, form select, form textarea');
-
-// PIN-02 (GEO.11). The focus.
-it('focuses the first field when the fields load with `give`, and not otherwise', async () => {
+const setupGive = () =>
   setup({
     edit: {
       id: PIN_ID,
@@ -2190,13 +2172,24 @@ it('focuses the first field when the fields load with `give`, and not otherwise'
     },
     give: true,
   });
-  await ready();
-  await waitFor(() => expect(document.activeElement).toBe(firstField()));
-  cleanup();
 
+it('starts the control off with `give`, so the Place fields show', async () => {
+  setupGive();
+  await ready();
+  expect(control().checked).toBe(false);
+  screen.getByLabelText('Coordinates');
+});
+
+// PIN-02 (GEO.11). The focus.
+it('focuses the first field when the fields load with `give`', async () => {
+  setupGive();
+  await waitFor(() => expect(screen.getByLabelText('Person')).toHaveFocus());
+});
+
+it('moves no focus when the edit has no `give`', async () => {
   setupUnplaced();
   await ready();
-  expect(document.activeElement).toBe(document.body);
+  expect(screen.getByLabelText('Person')).not.toHaveFocus();
 });
 
 it('shows no control in a form with a fixed Place', async () => {

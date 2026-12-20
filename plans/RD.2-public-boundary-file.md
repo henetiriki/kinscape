@@ -2,7 +2,7 @@
 
 - **Spec:** #1576
 - **Requirement IDs:** [NFR-03](../docs/requirements.md#nfr-03), [NFR-08](../docs/requirements.md#nfr-08), [BND-06](../docs/requirements.md#bnd-06), [BND-07](../docs/requirements.md#bnd-07), [NFR-01](../docs/requirements.md#nfr-01)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -37,7 +37,7 @@ Behaviour 2 and the fourth Acceptance check name the rows, not their order. The 
 - **B.** Sorted by id. Cost: one sort, and the file then lists the sources in a different order from the Sources dialog.
 - **Other:** your own.
 
-Recommended: A, because the one sources file then sets the order everywhere.
+**Answer: A** (@henetiriki)
 
 **D2 · The content type of the file** · Decides: Tech lead
 
@@ -47,7 +47,7 @@ Behaviour 1 names a `.geojson` address but no content type. `Response.json` send
 - **B.** `application/json`. Cost: none. A client that reads the type sees plain JSON.
 - **Other:** your own.
 
-Recommended: B, because each host compresses `application/json`, and no reader of the file checks its type. A gives the exact type, and loses only the certainty of compression.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

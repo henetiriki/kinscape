@@ -86,7 +86,10 @@ test('shows the map with no message when the image request fails', async ({
   await settled(page);
 
   expect(await imageLoaded(page)).toBe(false);
-  await expect(page.getByRole('alert')).toHaveCount(0);
+  // The route announcer of Next is an empty alert, so match an alert with text.
+  await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toHaveCount(
+    0
+  );
   await expect(page.getByRole('textbox', { name: 'Date shown' })).toBeVisible();
 });
 

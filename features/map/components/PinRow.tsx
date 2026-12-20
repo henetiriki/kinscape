@@ -1,11 +1,8 @@
 import { useId } from 'react';
 
 import type { ControlState } from '@ks/app/components/foundation/types';
-import type {
-  ListedPin,
-  OffMapReason,
-  UnmappedPin,
-} from '@ks/lib/domain/pins/types';
+import type { RowPin } from '@ks/features/map/types';
+import type { ListedPin, OffMapReason } from '@ks/lib/domain/pins/types';
 
 import { TextLink } from '@ks/app/components/actions/TextLink';
 import { Text } from '@ks/app/components/foundation/Text';
@@ -26,9 +23,6 @@ const REASON_TEXT: Record<OffMapReason, string> = {
 /** The Pin that gave an inferred Place: what its name needs. */
 type Giver = Pick<ListedPin, 'date1' | 'date2' | 'eventType' | 'qualifier'>;
 
-/** The pin of a row: a Pin with a Place, own or inferred, or an Unmapped pin (PIN-10). */
-type RowPin = ListedPin | UnmappedPin;
-
 /** The note under the Place name: where an inferred Place came from, or that the Place is not known (PIN-10). */
 const noteOf = (
   pin: RowPin,
@@ -45,6 +39,34 @@ const noteOf = (
 };
 
 type Ids = { chainId: string; noteId: string; placeId: string };
+
+/**
+ * What a row shows besides its dates: the note, the chain and the ids of what the button's
+ * description names. Only a Pin with its own Place shows a chain, and not while its reason says that
+ * the Pin is not on the map, unless the reason is `outside-life` (PIN-05).
+ */
+const partsOf = (
+  pin: RowPin,
+  giver: Giver | undefined,
+  reason: OffMapReason | undefined,
+  ids: Ids
+) => {
+  const note = noteOf(pin, giver, reason);
+  const own = 'chain' in pin && !pin.inferredFrom;
+  const chain =
+    own && (reason === undefined || reason === 'outside-life')
+      ? pin.chain
+      : undefined;
+  const describedBy = [
+    'placeName' in pin && pin.placeName && ids.placeId,
+    note && ids.noteId,
+    chain && ids.chainId,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return { chain, describedBy, note };
+};
 
 /** The parts of a row: the overline, the dates, the Place, the note, the reason and the chain. The ids are those that the button's description names. */
 const Content = ({
@@ -113,22 +135,10 @@ export const PinRow = ({
     event: pin.eventType,
     reading: readFuzzyDate(pin),
   });
-  const note = noteOf(pin, giver, reason);
-  const own = 'chain' in pin && !pin.inferredFrom;
-  const chain =
-    own && (reason === undefined || reason === 'outside-life')
-      ? pin.chain
-      : undefined;
+  const { chain, describedBy, note } = partsOf(pin, giver, reason, ids);
   const content = (
     <Content chain={chain} ids={ids} note={note} pin={pin} reason={reason} />
   );
-  const describedBy = [
-    'placeName' in pin && pin.placeName && ids.placeId,
-    note && ids.noteId,
-    chain && ids.chainId,
-  ]
-    .filter(Boolean)
-    .join(' ');
 
   return (
     <div className={styles.item}>

@@ -11,7 +11,11 @@ import type {
   ResultRow,
 } from '@ks/app/components/overlays/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
-import type { PersonPins } from '@ks/lib/domain/pins/types';
+import type {
+  ListedPin,
+  PersonPins,
+  UnmappedPin,
+} from '@ks/lib/domain/pins/types';
 import type { EventType } from '@ks/lib/ui/types';
 
 /**
@@ -132,6 +136,9 @@ export type PersonPanelView =
   | { name?: string; state: 'loading' }
   | { pins: PersonPins; state: 'loaded' }
   | { state: 'unknown' };
+
+/** A row of the Person panel: a Pin with a Place, own or inferred, or an Unmapped pin (PIN-10). */
+export type RowPin = ListedPin | UnmappedPin;
 
 /**
  * The search of the map, which the caller owns: the bar on a desktop, the Account pill on a phone.

@@ -408,7 +408,9 @@ describe('PinList', () => {
       />
     );
 
-    screen.getByText('Place inferred from Birth, about 1850');
+    expect(
+      screen.getByText('Place inferred from Birth, about 1850')
+    ).toBeVisible();
   });
 });
 

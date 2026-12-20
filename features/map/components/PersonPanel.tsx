@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from 'react';
 
-import type { PersonPanelView } from '@ks/features/map/types';
+import type { PersonPanelView, RowPin } from '@ks/features/map/types';
 import type {
   ListedPin,
   PersonPins,
@@ -23,9 +23,6 @@ import { offMapReasonOf } from '@ks/lib/domain/pins/off-map.mts';
 import styles from '@ks/features/map/components/PersonPanel.module.css';
 
 type LoadedView = Extract<PersonPanelView, { state: 'loaded' }>;
-
-/** A row of the list: a Pin with a Place, own or inferred, or an Unmapped pin (PIN-10). */
-type RowPin = ListedPin | UnmappedPin;
 
 /**
  * The Pin rows of one Person, in the order given (EXP-05). Each row gets its reason from

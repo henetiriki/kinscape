@@ -629,10 +629,9 @@ export const MapWithPins = (props: MapWithPinsProps) => {
   const { close, open, openPin } = useOpenPin(data, add.closeClick);
   const names = usePlaceNames(openPin);
   const filtered = useFilteredPins(data, years, open, close, loads);
-  const { keeps } = filtered;
   const { forms, person } = usePersonForms(add, {
     close,
-    keeps,
+    keeps: filtered.keeps,
     messages,
     openPin,
     phone,
@@ -640,7 +639,7 @@ export const MapWithPins = (props: MapWithPinsProps) => {
   });
   const personSearch = usePersonSearch({
     filters: filtered.filters.onChange,
-    keeps,
+    keeps: filtered.keeps,
     messages,
     onClose: close,
     onOpen: openPin,

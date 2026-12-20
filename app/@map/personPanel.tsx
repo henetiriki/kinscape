@@ -3,14 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { useSearchMessage } from '@ks/app/@map/usePersonSearch';
-import type { PersonPanelView, ShellMap } from '@ks/features/map';
+import type { PersonPanelView, RowPin, ShellMap } from '@ks/features/map';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { PersonId, PinId, PlaceId } from '@ks/lib/domain/ids/types.ts';
-import type {
-  ListedPin,
-  PersonPins,
-  UnmappedPin,
-} from '@ks/lib/domain/pins/types.ts';
+import type { PersonPins, UnmappedPin } from '@ks/lib/domain/pins/types.ts';
 
 import { usePersonParam } from '@ks/app/@map/usePersonParam';
 import { moveOf, outcomeOf } from '@ks/app/@map/usePersonSearch';
@@ -28,9 +24,6 @@ type PersonQuery = {
   isFetching: boolean;
   refetch: () => unknown;
 };
-
-/** A row of the panel: a Pin with a Place, own or inferred, or an Unmapped pin (PIN-10). */
-type RowPin = ListedPin | UnmappedPin;
 
 /**
  * The state of the panel (EXP-05). An id that fails validation and a 404 give the unknown view.

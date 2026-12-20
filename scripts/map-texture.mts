@@ -4,6 +4,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 
+import type { TextureFilter } from '#ks/scripts/types.ts';
+
 import { launch } from '#ks/scripts/design-shots.mts';
 
 /** The side of the tile in px. MapLibre takes a `fill-pattern` image up to 512 px. */
@@ -13,17 +15,6 @@ const REPEAT = 3;
 /** The board draws 1600 user units on 1440 px. */
 const BOARD_UNITS = 1600;
 const BOARD_PX = 1440;
-
-export type TextureFilter = {
-  azimuth: string;
-  baseFrequency: string;
-  diffuseConstant: string;
-  elevation: string;
-  lightingColour: string;
-  numOctaves: string;
-  seed: string;
-  surfaceScale: string;
-};
 
 const attribute = (block: string, name: string): string => {
   const found = new RegExp(`\\s${name}="([^"]*)"`).exec(block);

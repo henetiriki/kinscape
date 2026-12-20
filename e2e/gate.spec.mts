@@ -90,10 +90,11 @@ test('every response says noindex: a 401, a redirect, the sign-in page and a pub
   page,
 }) => {
   const urls = [
-    ['/data/polities', 401],
+    ['/data/pins', 401],
     ['/', 307],
     ['/sign-in', 200],
     ['/map/land.geojson', 200],
+    ['/map/polities.geojson', 200],
   ] as const;
 
   for (const [path, status] of urls) {
@@ -102,6 +103,32 @@ test('every response says noindex: a 401, a redirect, the sign-in page and a pub
     expect(response.status(), path).toBe(status);
     expect(response.headers()['x-robots-tag'], path).toBe('noindex');
   }
+});
+
+// NFR-03, NFR-08
+test('the boundary file needs no session, is cached by the build and lists its sources', async ({
+  page,
+}) => {
+  const response = await page.request.get('/map/polities.geojson', {
+    maxRedirects: 0,
+  });
+  const body = (await response.json()) as {
+    features: unknown[];
+    sources: { id: string }[];
+  };
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('application/geo+json');
+  expect(response.headers()['x-nextjs-cache']).toBe('HIT');
+  expect(response.headers()['x-robots-tag']).toBe('noindex');
+  expect(body.features.length).toBeGreaterThan(0);
+  expect(body.sources.map(row => row.id).toSorted()).toEqual([
+    'afrith-provinces-1910',
+    'afrith-provinces-1994',
+    'hdx-cod-ab-zaf',
+    'natural-earth-admin-1',
+    'natural-earth-admin-1-v4',
+  ]);
 });
 
 // NFR-03

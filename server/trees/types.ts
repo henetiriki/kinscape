@@ -29,6 +29,8 @@ export type PersonGroup = {
   create: (person: PersonInput) => Promise<Result<PersonView, 'not-found'>>;
   get: (id: PersonId) => Promise<PersonView | undefined>;
   list: () => Promise<PersonView[]>;
+  /** One page of at most `PAGE_SIZE` rows, after the id `after`. The read has no total cap. */
+  page: (after?: PersonId) => Promise<PersonView[]>;
   /** `version` is the one the client read; a stale one gives `conflict`. */
   update: (
     person: PersonInput,
@@ -116,6 +118,8 @@ export type RelationshipGroup = {
   ) => Promise<Result<Relationship, 'not-found' | 'tree-full' | Refusal>>;
   get: (id: RelationshipId) => Promise<Relationship | undefined>;
   list: () => Promise<Relationship[]>;
+  /** One page of at most `PAGE_SIZE` rows, after the id `after`. The read has no total cap. */
+  page: (after?: RelationshipId) => Promise<Relationship[]>;
   /**
    * `version` is the one the client read. A rule refusal shows before `conflict` or `not-found`.
    * `tree-full`: the Tree holds `MAX_RELATIONSHIPS`, so the rules cannot see every row.

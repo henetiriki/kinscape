@@ -126,8 +126,7 @@ test('the Polities route serves the 15 Polities and no other country', async ({
 }) => {
   await page.goto('/');
 
-  // The signed-in page's own request sends the cookie, as the map's fetch does.
-  const response = await page.request.get('/data/polities');
+  const response = await page.request.get('/map/polities.geojson');
   const { features } = await response.json();
   const of = (kind: string, key: 'name' | 'polity') =>
     new Set(
@@ -147,4 +146,12 @@ test('the Polities route serves the 15 Polities and no other country', async ({
   expect(names).toContain('eSwatini');
   expect(names).toContain('Swaziland');
   expect(names).not.toContain('Mozambique');
+});
+
+test('the old Polities route is gone for a signed-in Account', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  expect((await page.request.get('/data/polities')).status()).toBe(404);
 });

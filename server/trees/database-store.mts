@@ -1,4 +1,4 @@
-import type { Selectable } from 'kysely';
+import type { Selectable, SelectQueryBuilder } from 'kysely';
 
 import { sql } from 'kysely';
 
@@ -34,6 +34,7 @@ import { MAX_PLACES } from '#ks/lib/domain/places/schemas.mts';
 import { endsOf } from '#ks/lib/domain/relationships/rules.mts';
 import { MAX_RELATIONSHIPS } from '#ks/lib/domain/relationships/schemas.mts';
 import { err, ok } from '#ks/lib/domain/result/result.mts';
+import { PAGE_SIZE } from '#ks/lib/domain/trees/page.mts';
 import { savedOrNotFound } from '#ks/server/trees/saved.mts';
 import { isVersion } from '#ks/server/trees/version.mts';
 
@@ -649,6 +650,49 @@ const personStore = (
       : [],
 });
 
+/** The ids that `reaches` checks for a page read: `after`, if given. */
+const afterIds = (after: string | undefined): string[] =>
+  after === undefined ? [] : [after];
+
+/**
+ * One page of rows by id. The primary key `(tree_id, id)` serves the range scan, so a page is one
+ * small query. A malformed `after` gives an empty page and never reaches Postgres.
+ */
+const paged = async <Row, Out>(
+  db: Db,
+  scope: TreeScope,
+  after: string | undefined,
+  select: () => SelectQueryBuilder<Database, 'person' | 'relationship', Row>,
+  map: (row: Row) => Out
+): Promise<Out[]> => {
+  if (!(await reaches(db, scope, ...afterIds(after)))) {
+    return [];
+  }
+
+  const rows = await select()
+    .$if(after !== undefined, query => query.where(sql`id`, '>', after!))
+    .orderBy('id')
+    .limit(PAGE_SIZE)
+    .execute();
+
+  return rows.map(map);
+};
+
+const pageStore = (
+  db: Db
+): Pick<TreeStore, 'pagePersons' | 'pageRelationships'> => ({
+  pagePersons: ({ after, ...scope }) =>
+    paged(db, scope, after, () => selectPerson(db, scope), personOf),
+  pageRelationships: ({ after, ...scope }) =>
+    paged(
+      db,
+      scope,
+      after,
+      () => selectRelationship(db, scope),
+      relationshipOf
+    ),
+});
+
 const personUpdate = (db: Db): Pick<TreeStore, 'updatePerson'> => ({
   updatePerson: ({ person, version, ...scope }) =>
     updated(db, scope, {
@@ -1102,6 +1146,7 @@ export const databaseStore = (db: Db): TreeStore => ({
   ...accountStore(db),
   ...personStore(db),
   ...personUpdate(db),
+  ...pageStore(db),
   ...pinLists(db),
   ...pinStore(db),
   ...pinUpdate(db),

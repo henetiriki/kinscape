@@ -288,7 +288,7 @@ test('the rows show the loading bar until the Polities load', async ({
     release = resolve;
   });
 
-  await page.route('**/data/polities*', async route => {
+  await page.route('**/map/polities.geojson*', async route => {
     await held;
     await route.continue();
   });
@@ -309,7 +309,7 @@ test('the rows show the loading bar until the Polities load', async ({
 test('a failed load of the Polities leaves the popup with no rows and no bar', async ({
   page,
 }) => {
-  await page.route('**/data/polities*', route => route.abort());
+  await page.route('**/map/polities.geojson*', route => route.abort());
 
   const city = await atJohannesburg(page, '1950');
 

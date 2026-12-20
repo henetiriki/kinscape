@@ -274,6 +274,15 @@ describe('memoryStore seed', () => {
       await expect(store.pageRelationships(scope)).rejects.toThrow(
         'The fixture Tree failed to load.'
       );
+      await expect(store.pagePlaces(scope)).rejects.toThrow(
+        'The fixture Tree failed to load.'
+      );
+      await expect(store.pagePlaceNames(scope)).rejects.toThrow(
+        'The fixture Tree failed to load.'
+      );
+      await expect(store.pagePins(scope)).rejects.toThrow(
+        'The fixture Tree failed to load.'
+      );
       await expect(store.listPlaces(scope)).rejects.toThrow(
         'The fixture Tree failed to load.'
       );

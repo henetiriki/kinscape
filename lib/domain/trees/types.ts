@@ -157,6 +157,17 @@ export type TreeStore = {
    * may not access the Tree, or an id is not a UUID.
    */
   pagePersons: (input: { after?: PersonId } & TreeScope) => Promise<Person[]>;
+  /** As `pagePersons`, for Pins. Each Pin has its span, as `listPins` gives it. */
+  pagePins: (input: { after?: PinId } & TreeScope) => Promise<SpannedPin[]>;
+  /**
+   * As `pagePersons`, for Places. A page gives one row for each Place that has a name, ordered by Place
+   * id, with the names in the order of `listPlaceNames`. A Place with no name is no row.
+   */
+  pagePlaceNames: (
+    input: { after?: PlaceId } & TreeScope
+  ) => Promise<PlaceNames[]>;
+  /** As `pagePersons`, for Places. */
+  pagePlaces: (input: { after?: PlaceId } & TreeScope) => Promise<Place[]>;
   /** As `pagePersons`, for Relationships. */
   pageRelationships: (
     input: { after?: RelationshipId } & TreeScope

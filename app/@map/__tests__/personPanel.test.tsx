@@ -278,7 +278,8 @@ describe('an Unmapped pin', () => {
   } as unknown as UnmappedPin;
   const both = { ...base, pin: UNMAPPED };
 
-  it('moves to the ocean group at zoom 6, with no popup, on a press', () => {
+  // PIN-10
+  it('moves to the ocean group at zoom 6 on a press, and opens the list when the move ends', () => {
     const onOpen = vi.fn();
     const { message, move } = pinMoveOf({
       ...both,
@@ -290,9 +291,12 @@ describe('an Unmapped pin', () => {
     expect(message).toBeUndefined();
     expect(move).toEqual({
       day: toDay('1840-01-01'),
+      onEnd: expect.any(Function),
       position: OCEAN_POINT,
       zoom: OCEAN_ZOOM,
     });
+    move!.onEnd!();
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith('ocean');
   });
 
   it('makes the same move on "Edit", and "Edit" gives no Place id', () => {
@@ -314,9 +318,11 @@ describe('an Unmapped pin', () => {
 
     onEdit!(UNMAPPED);
 
-    expect(moveTo).toHaveBeenCalledWith(
-      expect.objectContaining({ position: OCEAN_POINT, zoom: OCEAN_ZOOM })
-    );
+    expect(moveTo).toHaveBeenCalledWith({
+      day: toDay('1840-01-01'),
+      position: OCEAN_POINT,
+      zoom: OCEAN_ZOOM,
+    });
     expect(edit).toHaveBeenCalledExactlyOnceWith(UNMAPPED.id, undefined);
   });
 

@@ -10,7 +10,10 @@ import {
 } from '@ks/app/screens/map-frame';
 import { OceanGroup } from '@ks/features/map/components/CountMarker';
 import { Legend } from '@ks/features/map/components/Legend';
-import { OceanList } from '@ks/features/map/components/OceanList';
+import {
+  GROUP_SELECTOR,
+  OceanList,
+} from '@ks/features/map/components/OceanList';
 import { Panel } from '@ks/features/map/components/Panel';
 import { PersonPanel } from '@ks/features/map/components/PersonPanel';
 import {
@@ -139,7 +142,12 @@ export const MapNoPlaceScreen = ({ look }: { look: Look }) => {
                 <OceanGroup count={count} onClick={noop} selected />
               </AtPoint>
               {!onPhone && (
-                <PlacedAt fit gap='pin-popup-gap' side='right' {...OCEAN}>
+                <PlacedAt
+                  clear={GROUP_SELECTOR}
+                  fit
+                  gap='popup-gap'
+                  side='right'
+                  {...OCEAN}>
                   <OceanList rows={rows} />
                 </PlacedAt>
               )}

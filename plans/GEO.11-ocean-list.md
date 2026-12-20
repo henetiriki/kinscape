@@ -150,5 +150,6 @@ Behaviour 15 sends the focus after Save to "Give a place" of the next row. Behav
 - The `OceanList` card states show no "Give a place" links, because a card state holds no row handler.
 - `lib/design/__tests__/bundle.test.ts` lists `OceanList` in `CONTROLS`. It is an additional row.
 - The boards draw the `PlacedAt` column by hand, because `PlacedAt` is not in `CONTROLS`.
+- `PlacedAt` has a `clear` prop. The list starts `popup-gap` past the edge of the group, so it covers none of it.
 - Big: the approved Files that change table does not list `hover.test.ts`, `bundle.test.ts`, `cards.test.ts` or `design-system.test.ts`.
 - Big: the diff is about 2,100 changed lines, over the cap of 660.

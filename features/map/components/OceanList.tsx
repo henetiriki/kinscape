@@ -18,6 +18,9 @@ import styles from '@ks/features/map/components/OceanList.module.css';
 /** The heading of the list, and the name of its frame. */
 export const OCEAN_LABEL = 'Pins with no known place';
 
+/** The selector of the ocean group, for the focus and for the place of the list. */
+export const GROUP_SELECTOR = 'button[aria-label^="No known place"]';
+
 /** The selector of the "Give a place" link of a row, for the focus. */
 export const giveSelector = (id: string) =>
   `[aria-label="${OCEAN_LABEL}"] [data-give="${id}"]`;

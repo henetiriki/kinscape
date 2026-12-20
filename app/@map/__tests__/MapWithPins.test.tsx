@@ -43,6 +43,8 @@ vi.mock('@ks/features/map', async () => ({
   focusPanel: vi.fn(),
   giveSelector: (await import('@ks/features/map/components/OceanList'))
     .giveSelector,
+  GROUP_SELECTOR: (await import('@ks/features/map/components/OceanList'))
+    .GROUP_SELECTOR,
   halosLayer: (await import('@ks/features/map/layers/halos')).halosLayer,
   MapShell: (props: {
     layers: Layer[];

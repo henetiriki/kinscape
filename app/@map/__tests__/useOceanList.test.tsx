@@ -11,6 +11,8 @@ vi.mock('@ks/features/map', async () => ({
   focusPanel,
   giveSelector: (await import('@ks/features/map/components/OceanList'))
     .giveSelector,
+  GROUP_SELECTOR: (await import('@ks/features/map/components/OceanList'))
+    .GROUP_SELECTOR,
   OCEAN_ID: 'ocean',
   OceanList: (await import('@ks/features/map/components/OceanList')).OceanList,
 }));

@@ -17,9 +17,12 @@
   z-index: var(--z-popup);
 }
 
-/* On the right of the point: the popup's left edge sits --gap right of it. */
+/*
+ * On the right of the point: the popup's left edge sits --gap right of it. --clear is half the width
+ * of an element at the point, which the popup starts past.
+ */
 .placed[data-side='right'] {
-  translate: var(--gap);
+  translate: calc(var(--clear, 0px) + var(--gap));
 }
 
 /*

@@ -12,6 +12,7 @@ export {
 export {
   CLOSE_SELECTOR,
   giveSelector,
+  GROUP_SELECTOR,
   OceanList,
 } from '@ks/features/map/components/OceanList';
 export {

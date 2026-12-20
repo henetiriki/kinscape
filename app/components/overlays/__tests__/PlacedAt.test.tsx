@@ -47,6 +47,36 @@ it('fits the box in a column with its own pointer at the point', () => {
   expect(placed.textContent).toBe('List');
 });
 
+// PIN-10
+it('starts past the element at the point that `clear` names', () => {
+  const group = document.createElement('button');
+
+  group.id = 'group';
+  Object.defineProperty(group, 'offsetWidth', { value: 150 });
+  document.body.append(group);
+  render(
+    <PlacedAt clear='#group' gap='popup-gap' side='right' x={0} y={0}>
+      <p>List</p>
+    </PlacedAt>
+  );
+  expect(
+    screen.getByTestId('placed-at').style.getPropertyValue('--clear')
+  ).toBe('75px');
+  group.remove();
+});
+
+// PIN-10
+it('keeps to the point when `clear` finds no element', () => {
+  render(
+    <PlacedAt clear='#group' gap='popup-gap' side='right' x={0} y={0}>
+      <p>List</p>
+    </PlacedAt>
+  );
+  expect(
+    screen.getByTestId('placed-at').style.getPropertyValue('--clear')
+  ).toBe('0px');
+});
+
 it('takes the other gap token for the Jurisdiction popup', () => {
   render(
     <PlacedAt gap='popup-gap' x={0} y={0}>

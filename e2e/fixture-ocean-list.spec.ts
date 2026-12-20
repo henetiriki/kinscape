@@ -120,6 +120,19 @@ test.describe('the ocean list on the researcher Tree', () => {
   test.describe('on a desktop', () => {
     test.use({ viewport: { height: 900, width: 1440 } });
 
+    test('the list starts right of the group and covers none of it', async ({
+      page,
+    }) => {
+      await start(page, [RESIDENCE, BIRTH]);
+      await group(page).click();
+      await expect(give(page)).toHaveCount(2);
+
+      const pill = (await group(page).boundingBox())!;
+      const box = (await page.getByRole('dialog').boundingBox())!;
+
+      expect(box.x).toBeGreaterThan(pill.x + pill.width);
+    });
+
     test('a tall list moves up before its rows scroll', async ({ page }) => {
       const second = { ...BIRTH, id: '01900000-0000-7000-b000-0000000000c3' };
 

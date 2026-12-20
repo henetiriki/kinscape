@@ -13,6 +13,7 @@ import {
   CLOSE_SELECTOR,
   focusPanel,
   giveSelector,
+  GROUP_SELECTOR,
   OCEAN_ID,
   OceanList,
 } from '@ks/features/map';
@@ -28,8 +29,13 @@ import { shownPins } from '@ks/lib/domain/pins/shown.mts';
 type Rows = ComponentProps<typeof OceanList>['rows'];
 type ShellPin = NonNullable<ComponentProps<typeof MapShell>['pin']>;
 
-/** The ocean group, which gets the focus when the list closes. */
-const GROUP_SELECTOR = 'button[aria-label^="No known place"]';
+/** The place of the floating list: right of the group, past its edge. */
+const AT_GROUP = {
+  clear: GROUP_SELECTOR,
+  fit: true,
+  gap: 'popup-gap',
+  side: 'right',
+} as const;
 
 const focusOf = (selector: string) =>
   document.querySelector<HTMLElement>(selector)?.focus();
@@ -205,7 +211,7 @@ const OceanPopup = ({
   );
 
   return form === 'floating' ? (
-    <PlacedAt fit gap='pin-popup-gap' side='right' x={place!.x} y={place!.y}>
+    <PlacedAt {...AT_GROUP} {...place!}>
       {list}
     </PlacedAt>
   ) : (

@@ -51,23 +51,24 @@ Behaviour 5 makes the tile in the pinned Playwright image. Only `scripts/ci-cont
 
 ## Files that change
 
-| File                                                      | Origin  | New / changed | What                                                                                |
-| --------------------------------------------------------- | ------- | ------------- | ----------------------------------------------------------------------------------- |
-| `features/map/style.ts`                                   | planned | changed       | `land-texture` layer; `BASEMAP_IMAGES`                                              |
-| `features/map/layers/polities.ts`                         | planned | changed       | `polity-fills` before `land-texture`                                                |
-| `features/map/components/MapView.tsx`                     | planned | changed       | The resolver loads a basemap image once                                             |
-| `features/map/__tests__/style.test.ts`                    | planned | changed       | Layer order lists get `land-texture`; the texture stays visible with "Polities" off |
-| `features/map/__tests__/__snapshots__/style.test.ts.snap` | planned | changed       | The new layer                                                                       |
-| `features/map/components/__tests__/MapView.test.tsx`      | planned | changed       | The fake gets `loadImage`; one load, `pixelRatio: 1`, a failed load adds nothing    |
-| `scripts/map-texture.mts`                                 | planned | new           | The tile script                                                                     |
-| `scripts/__tests__/map-texture.test.ts`                   | planned | new           | Filter parse, SVG, alpha; size and seams of the committed PNG                       |
-| `public/map/land-texture.png`                             | planned | new           | The tile, 512 × 512 px (D3)                                                         |
-| `package.json`                                            | planned | changed       | `map:texture` script                                                                |
-| `scripts/ci-container.sh`                                 | planned | changed       | Accepts `map:texture`; usage text                                                   |
-| `scripts/__tests__/ci-container.test.ts`                  | planned | changed       | `map:texture` runs on `linux/amd64`                                                 |
-| `e2e/map-texture.spec.ts`                                 | planned | new           | Land and sea, "Polities" off, panel rows, failed load, no request on a date change  |
-| `docs/infrastructure.md`                                  | planned | changed       | The launcher runs `map:texture`                                                     |
-| `docs/architecture.md`                                    | planned | changed       | _Where_ row of basemap files names `npm run map:texture`                            |
+| File                                                      | Origin     | New / changed | What                                                                                |
+| --------------------------------------------------------- | ---------- | ------------- | ----------------------------------------------------------------------------------- |
+| `features/map/style.ts`                                   | planned    | changed       | `land-texture` layer; `BASEMAP_IMAGES`                                              |
+| `features/map/layers/polities.ts`                         | planned    | changed       | `polity-fills` before `land-texture`                                                |
+| `features/map/components/MapView.tsx`                     | planned    | changed       | The resolver loads a basemap image once                                             |
+| `features/map/__tests__/style.test.ts`                    | planned    | changed       | Layer order lists get `land-texture`; the texture stays visible with "Polities" off |
+| `features/map/__tests__/__snapshots__/style.test.ts.snap` | planned    | changed       | The new layer                                                                       |
+| `features/map/components/__tests__/MapView.test.tsx`      | planned    | changed       | The fake gets `loadImage`; one load, `pixelRatio: 1`, a failed load adds nothing    |
+| `scripts/map-texture.mts`                                 | planned    | new           | The tile script                                                                     |
+| `scripts/__tests__/map-texture.test.ts`                   | planned    | new           | Filter parse, SVG, alpha; size and seams of the committed PNG                       |
+| `public/map/land-texture.png`                             | planned    | new           | The tile, 512 × 512 px (D3)                                                         |
+| `package.json`                                            | planned    | changed       | `map:texture` script                                                                |
+| `scripts/ci-container.sh`                                 | planned    | changed       | Accepts `map:texture`; usage text                                                   |
+| `scripts/__tests__/ci-container.test.ts`                  | planned    | changed       | `map:texture` runs on `linux/amd64`                                                 |
+| `e2e/map-texture.spec.ts`                                 | planned    | new           | Land and sea, "Polities" off, panel rows, failed load, no request on a date change  |
+| `docs/infrastructure.md`                                  | planned    | changed       | The launcher runs `map:texture`                                                     |
+| `docs/architecture.md`                                    | planned    | changed       | _Where_ row of basemap files names `npm run map:texture`                            |
+| `scripts/types.ts`                                        | additional | changed       | `TextureFilter`: lint needs each exported type here                                 |
 
 ## Order of work
 
@@ -99,3 +100,6 @@ Behaviour 5 makes the tile in the pinned Playwright image. Only `scripts/ci-cont
 | Checks pass, 100% coverage                          | CI                                                                                                   |
 
 ## Deviations
+
+- `docs/architecture.md` is at its word budget, so the row names `map:texture` with no `npm run`, and one "also" is gone from the knip line.
+- Big: `public/map/land-texture.png` is not built (D3 A). The three tile tests of `map-texture.test.ts` fail until the tech lead commits it.

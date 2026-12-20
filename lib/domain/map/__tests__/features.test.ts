@@ -8,6 +8,7 @@ import type {
 import { source } from '@ks/lib/domain/boundaries/__tests__/source';
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
 import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
+import { borderLines } from '@ks/lib/domain/map/borders/borders.mts';
 import {
   boundaryFile,
   lookupOf,
@@ -195,17 +196,41 @@ describe('polityCollection', () => {
 
 // NFR-08, BND-06
 describe('boundaryFile', () => {
-  it('holds the features of polityCollection and the cited sources', () => {
+  it('holds the features of polityCollection, the border lines and the cited sources', () => {
     const cited = source('s');
     const input = data({
       boundaries: [version('a', 0, null)],
       sources: [cited, source('unused')],
     });
+    const file = boundaryFile(input, []);
 
-    expect(boundaryFile(input)).toEqual({
+    expect(file).toEqual({
       ...polityCollection(input),
+      features: [
+        ...polityCollection(input).features,
+        ...borderLines(input.boundaries, []),
+      ],
       sources: [cited],
     });
+    expect(file.features.map(({ properties }) => properties.kind)).toEqual([
+      'boundary',
+      'border',
+    ]);
+  });
+
+  it('draws no line on the coast that it is given', () => {
+    const input = data({ boundaries: [version('a', 0, null)] });
+    const coast = [
+      [
+        [0, 0],
+        [2, 0],
+        [2, 2],
+        [0, 2],
+        [0, 0],
+      ],
+    ];
+
+    expect(boundaryFile(input, coast).features).toHaveLength(1);
   });
 });
 

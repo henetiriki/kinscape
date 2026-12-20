@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ResultRow } from '@ks/app/components/overlays/types';
 import type { SearchMap } from '@ks/features/map';
-import type { MapPin } from '@ks/lib/domain/pins/types.ts';
+import type { MapPin, UnmappedPin } from '@ks/lib/domain/pins/types.ts';
 import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 
 const markFilterChange = vi.hoisted(() => vi.fn());
@@ -17,6 +17,7 @@ import {
 } from '@ks/app/@map/usePersonSearch';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
+import { OCEAN_POINT, OCEAN_ZOOM } from '@ks/lib/domain/map/view.mts';
 import { person } from '@ks/lib/domain/persons/__tests__/person';
 import { NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 import { spanOf } from '@ks/lib/domain/pins/span.mts';
@@ -95,12 +96,14 @@ const Harness = ({
   pins = [BIRTH, HOME, FAR],
   places = PLACES,
   ready = true,
+  unmapped,
 }: {
-  keeps?: (pin: MapPin) => boolean;
+  keeps?: (pin: UnmappedPin) => boolean;
   phone?: boolean;
   pins?: MapPin[] | undefined;
   places?: NamedPlace[];
   ready?: boolean;
+  unmapped?: UnmappedPin[];
 }) => {
   const messages = useSearchMessage();
   const result = usePersonSearch({
@@ -115,6 +118,7 @@ const Harness = ({
     pins,
     places,
     ready,
+    unmapped,
     years: 5,
   });
 
@@ -305,6 +309,67 @@ describe('usePersonSearch', () => {
     expect(pickResult('jan').message).toBe(false);
     rerender(<Harness keeps={() => false} />);
     expect(pickResult('jan')).toMatchObject({ message: true, move: {} });
+  });
+
+  // PIN-10, EXP-04
+  describe('a Person with only Unmapped pins', () => {
+    const LATER = {
+      date1: '1900-01-01',
+      eventType: 'death',
+      id: 'u2',
+      personId: 'anna',
+      qualifier: 'EXACT',
+      span: spanOf(fuzzyDateOf('EXACT', '1900-01-01'), {}),
+    } as unknown as UnmappedPin;
+    const HOME_UNMAPPED = {
+      date1: '1840',
+      date2: '1855',
+      eventType: 'residence',
+      id: 'u1',
+      personId: 'anna',
+      qualifier: 'FROM',
+      span: spanOf(fuzzyDateOf('FROM', '1840', '1855'), {}),
+    } as unknown as UnmappedPin;
+    const UNMAPPED = [LATER, HOME_UNMAPPED];
+
+    it('goes to the ocean group at zoom 6 on the day of the first pin, with no popup', () => {
+      render(<Harness pins={[BIRTH]} unmapped={UNMAPPED} />);
+
+      const move = pick('anna')!;
+
+      expect(move).toEqual({
+        day: HOME_UNMAPPED.span.validFrom,
+        position: OCEAN_POINT,
+        zoom: OCEAN_ZOOM,
+      });
+      expect(onPerson).toHaveBeenCalledExactlyOnceWith('anna', 'Anna Botha');
+    });
+
+    it('moves nothing on a phone', () => {
+      render(<Harness phone pins={[BIRTH]} unmapped={UNMAPPED} />);
+
+      expect(pickResult('anna')).toEqual({ message: false, move: undefined });
+    });
+
+    it('shows the filters message with no Pin when the filters hide each pin, and "Clear filters" opens no popup', () => {
+      render(
+        <Harness keeps={() => false} pins={[BIRTH]} unmapped={UNMAPPED} />
+      );
+
+      expect(pick('anna')).toMatchObject({ position: OCEAN_POINT });
+      expect(screen.getByRole('status').textContent).toContain(
+        'Your filters hide the pins of Anna Botha.'
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+      expect(filters).toHaveBeenCalledExactlyOnceWith(NO_FILTERS);
+      expect(onOpen).not.toHaveBeenCalled();
+    });
+
+    it('moves nothing while the Unmapped pins load', () => {
+      render(<Harness pins={[BIRTH]} />);
+
+      expect(pick('anna')).toBeUndefined();
+    });
   });
 
   // D7

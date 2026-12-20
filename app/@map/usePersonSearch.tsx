@@ -10,6 +10,7 @@ import type {
   FirstPin,
   MapPin,
   PinFilters,
+  UnmappedPin,
 } from '@ks/lib/domain/pins/types.ts';
 import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 
@@ -17,6 +18,7 @@ import { placePickOf } from '@ks/app/@map/placePick';
 import { Toast } from '@ks/app/components/feedback/Toast';
 import { markFilterChange } from '@ks/features/map';
 import { nameOf, peopleGroup, placesGroup } from '@ks/features/people';
+import { OCEAN_POINT, OCEAN_ZOOM } from '@ks/lib/domain/map/view.mts';
 import { NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 import { firstPinOf } from '@ks/lib/domain/pins/first-pin.mts';
 import { matchPlaces, rowsOn } from '@ks/lib/domain/places/find.mts';
@@ -71,17 +73,24 @@ const textOf = (message: SearchMessage): string => {
   }
 };
 
-/** The move to a Pin that the map can show: its Map date and its point. A row click and "Edit" on a row both make it. */
+/**
+ * The move to a Pin that the map can show: its Map date and its point. An Unmapped pin goes to the
+ * ocean group at `OCEAN_ZOOM` (PIN-10). A row click and "Edit" on a row both make it.
+ */
 export const moveOf = (
   first: Extract<FirstPin, { kind: 'hidden' | 'kept' }>
-): SearchMove => ({
-  day: first.day,
-  position: [first.pin.longitude, first.pin.latitude],
-});
+): SearchMove =>
+  'latitude' in first.pin
+    ? {
+        day: first.day,
+        position: [first.pin.longitude, first.pin.latitude],
+      }
+    : { day: first.day, position: OCEAN_POINT, zoom: OCEAN_ZOOM };
 
 /**
  * What a pick does. A Person with no Pin the map can show gets no move and no message: the panel
- * says why. Hidden Pins get a move and a message. A kept Pin gets a move that opens its popup when it ends.
+ * says why. Hidden Pins get a move and a message. A kept Pin gets a move that opens its popup when
+ * it ends. An Unmapped pin has no popup, so its move has no end step and its message no Pin.
  */
 export const outcomeOf = (
   first: FirstPin,
@@ -92,10 +101,16 @@ export const outcomeOf = (
 
   const { pin } = first;
   const move = moveOf(first);
+  const mapped = 'latitude' in pin;
 
-  return first.kind === 'hidden'
-    ? { message: { kind: 'filters', name, pin }, move }
-    : { move: { ...move, onEnd: () => onOpen(pin.id) } };
+  if (first.kind === 'hidden') {
+    return {
+      message: { kind: 'filters', name, ...(mapped ? { pin } : {}) },
+      move,
+    };
+  }
+
+  return { move: mapped ? { ...move, onEnd: () => onOpen(pin.id) } : move };
 };
 
 /** What a pick of a Person does: the field text, the message if one shows, and the move if the map moves. */
@@ -105,30 +120,28 @@ const personPickOf = ({
   onOpen,
   person,
   pins,
+  unmapped,
   years,
 }: {
-  keeps: (pin: MapPin) => boolean;
+  keeps: (pin: UnmappedPin) => boolean;
   lastDay: Day;
   onOpen: (id: string) => void;
   person: PersonSummary;
   pins: MapPin[];
+  unmapped: UnmappedPin[];
   years: number;
 }) => {
   const text = nameOf(person);
+  const own = <P extends UnmappedPin>(list: P[]) =>
+    list.filter(({ personId }) => personId === person.id);
+  // A Person has Pins with a Place or Unmapped pins, never both (PIN-10).
+  const placed = own(pins);
+  const first =
+    placed.length > 0
+      ? firstPinOf(placed, keeps, years, lastDay)
+      : firstPinOf(own(unmapped), keeps, years, lastDay);
 
-  return {
-    text,
-    ...outcomeOf(
-      firstPinOf(
-        pins.filter(({ personId }) => personId === person.id),
-        keeps,
-        years,
-        lastDay
-      ),
-      text,
-      onOpen
-    ),
-  };
+  return { text, ...outcomeOf(first, text, onOpen) };
 };
 
 /** What a pick of a row does: the pick of a Place or of a Person. */
@@ -141,9 +154,11 @@ const pickOf = (
     people,
     pins,
     places,
+    unmapped,
     years,
   }: {
     pins: MapPin[];
+    unmapped: UnmappedPin[];
   } & Pick<Options, 'keeps' | 'onOpen' | 'people' | 'places' | 'years'>
 ) =>
   row.kind === 'place'
@@ -160,6 +175,7 @@ const pickOf = (
         onOpen,
         person: people.find(({ id }) => id === row.id)!,
         pins,
+        unmapped,
         years,
       });
 
@@ -206,7 +222,7 @@ const messageToast = (
 type Options = {
   /** The filters change. It does not mark the change or close the message. */
   filters: (value: PinFilters) => void;
-  keeps: (pin: MapPin) => boolean;
+  keeps: (pin: UnmappedPin) => boolean;
   messages: Messages;
   /** Closes the open popup. */
   onClose: () => void;
@@ -221,6 +237,8 @@ type Options = {
   places: NamedPlace[];
   /** The Persons, the Places and the Pins loaded with no error (D4, D9). */
   ready: boolean;
+  /** The Unmapped pins of the Tree (PIN-10). */
+  unmapped: undefined | UnmappedPin[];
   years: number;
 };
 
@@ -269,6 +287,7 @@ export const usePersonSearch = ({
   pins,
   places,
   ready,
+  unmapped,
   years,
 }: Options) => {
   const [text, setText] = useState('');
@@ -299,6 +318,7 @@ export const usePersonSearch = ({
       people,
       pins: pins!,
       places,
+      unmapped: unmapped ?? [],
       years,
     });
 

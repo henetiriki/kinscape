@@ -26,7 +26,7 @@ const source = {
   dateChecked: '2026-01-01',
   id: 's1',
   layer: 'l',
-  licence: 'CC0',
+  licence: 'CC0-1.0',
   licenceLink: 'https://example.com',
   title: 't',
 };
@@ -126,6 +126,35 @@ describe('validateBoundaries', () => {
   it('passes the shipped data files', () => {
     expect(validateBoundaries('data')).toEqual([]);
   }, 60_000);
+
+  // NFR-08, BND-07
+  it('fails a cited source whose licence is not on the list', () => {
+    setup([{}]);
+    write('sources.json', { sources: [{ ...source, licence: 'ODbL 1.0' }] });
+
+    expect(validateBoundaries(root)).toEqual([
+      'Source "s1": licence "ODbL 1.0" is not on the list in scripts/validate-boundaries.mts',
+    ]);
+  });
+
+  it('passes each listed licence', () => {
+    setup([{}]);
+
+    for (const licence of ['Public domain', 'CC0-1.0', 'CC BY-IGO']) {
+      write('sources.json', { sources: [{ ...source, licence }] });
+
+      expect(validateBoundaries(root)).toEqual([]);
+    }
+  });
+
+  it('does not check the licence of a source that no version cites', () => {
+    setup([{}]);
+    write('sources.json', {
+      sources: [source, { ...source, id: 's2', licence: 'ODbL 1.0' }],
+    });
+
+    expect(validateBoundaries(root)).toEqual([]);
+  });
 
   it('passes versions that meet end to start', () => {
     setup([

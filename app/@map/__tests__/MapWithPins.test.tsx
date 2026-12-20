@@ -2099,7 +2099,9 @@ describe('the Person panel', () => {
   beforeEach(() => {
     personRoute.mockReset();
     personRoute.mockImplementation(() =>
-      Promise.resolve(Response.json({ person: OWNER, pins: LISTED }))
+      Promise.resolve(
+        Response.json({ person: OWNER, pins: LISTED, unmapped: [] })
+      )
     );
     fetchStub.mockImplementation((url: string) => {
       if (url === '/data/pins') return Promise.resolve(treeOf(PINS));
@@ -2267,6 +2269,47 @@ describe('the Person panel', () => {
     expect(window.location.search).toBe(`?person=${PEOPLE[1].id}`);
   });
 
+  // PIN-10, EXP-04
+  it('sends the search pick of a Person with only Unmapped pins to the ocean group', async () => {
+    fetchStub.mockImplementation((url: string) =>
+      url === '/data/pins'
+        ? Promise.resolve(
+            Response.json({
+              pins: [PINS[0]],
+              unmapped: [
+                {
+                  date1: '1850',
+                  eventType: 'birth',
+                  id: '01900000-0000-7000-b000-0000000000f2',
+                  personId: PEOPLE[1].id,
+                  qualifier: 'EXACT',
+                  span: {
+                    validFrom: toDay('1850-01-01'),
+                    validTo: toDay('1851-01-01'),
+                  },
+                },
+              ],
+            })
+          )
+        : personRoute(url)
+    );
+    renderMap();
+    await waitFor(() => {
+      expect(lastShell().search.disabled).toBe(false);
+    });
+
+    let result: { move?: { position?: number[]; zoom?: number } } = {};
+
+    act(() => {
+      result = lastShell().search.onPick(
+        { id: PEOPLE[1].id, kind: 'person' },
+        MAP
+      );
+    });
+
+    expect(result.move).toMatchObject({ position: [16.5, -34.5], zoom: 6 });
+  });
+
   it('opens the panel and shows the filters toast when the filters hide the Pins', async () => {
     renderMap();
     await waitFor(() => {
@@ -2373,6 +2416,7 @@ describe('the Person panel', () => {
               span: { validFrom: toDay('2035-01-01'), validTo: null },
             },
           ],
+          unmapped: [],
         })
       )
     );
@@ -2414,7 +2458,10 @@ describe('the Person panel', () => {
         () =>
           new Promise(resolve =>
             setTimeout(
-              () => resolve(Response.json({ person: OWNER, pins: LISTED })),
+              () =>
+                resolve(
+                  Response.json({ person: OWNER, pins: LISTED, unmapped: [] })
+                ),
               20
             )
           )
@@ -2640,6 +2687,7 @@ describe('the Person panel', () => {
                 span: { validFrom: toDay('1640-01-01'), validTo: null },
               },
             ],
+            unmapped: [],
           })
         )
       );
@@ -2714,7 +2762,11 @@ describe('the Person panel', () => {
           new Promise(resolve => {
             release = () =>
               resolve(
-                Response.json({ person: OWNER, pins: [...LISTED, third] })
+                Response.json({
+                  person: OWNER,
+                  pins: [...LISTED, third],
+                  unmapped: [],
+                })
               );
           })
       );
@@ -2807,6 +2859,7 @@ describe('the Person panel', () => {
         Response.json({
           person: OWNER,
           pins: [{ ...LISTED[0], latitude: 10, longitude: 10 }],
+          unmapped: [],
         })
       )
     );

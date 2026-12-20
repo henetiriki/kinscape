@@ -516,6 +516,7 @@ const useFilteredPins = (
     },
     keeps,
     layers,
+    unmapped,
   };
 };
 
@@ -649,6 +650,7 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     pins: data,
     places: loads.places.places,
     ready: loads.ready,
+    unmapped: filtered.unmapped,
     years,
   });
   const popup = { onNames: names.onNames, onPerson: person.show, pins: data };

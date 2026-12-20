@@ -3315,7 +3315,7 @@ export const runTreeStoreContract = (
 
           expect(first).toHaveLength(PAGE_SIZE);
           expect(
-            await readAll(after => store.pagePersons({ ...a, after }))
+            await readAll<PersonId>(after => store.pagePersons({ ...a, after }))
           ).toEqual(ids);
         });
       }, 60_000);
@@ -3341,7 +3341,9 @@ export const runTreeStoreContract = (
 
           expect(first).toHaveLength(PAGE_SIZE);
           expect(
-            await readAll(after => store.pageRelationships({ ...a, after }))
+            await readAll<RelationshipId>(after =>
+              store.pageRelationships({ ...a, after })
+            )
           ).toEqual(ids);
         });
       }, 60_000);

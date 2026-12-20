@@ -609,10 +609,7 @@ const accountStore = (
 
 const personStore = (
   db: Db
-): Pick<
-  TreeStore,
-  'addPerson' | 'findPerson' | 'listPersons' | 'pagePersons'
-> => ({
+): Pick<TreeStore, 'addPerson' | 'findPerson' | 'listPersons'> => ({
   addPerson: ({ person, ...scope }) =>
     added(db, scope, {
       ids: [person.id],
@@ -651,17 +648,45 @@ const personStore = (
             .execute()
         ).map(personOf)
       : [],
-  // The primary key `(tree_id, id)` serves the range scan, so a page is one small query.
-  pagePersons: async ({ after, ...scope }) =>
-    (await reaches(db, scope, ...(after === undefined ? [] : [after])))
-      ? (
-          await selectPerson(db, scope)
-            .$if(after !== undefined, query => query.where('id', '>', after!))
-            .orderBy('id')
-            .limit(PAGE_SIZE)
-            .execute()
-        ).map(personOf)
-      : [],
+});
+
+/** The ids that `reaches` checks for a page read: `after`, if given. */
+const afterIds = (after: string | undefined): string[] =>
+  after === undefined ? [] : [after];
+
+/**
+ * One page of rows by id. The primary key `(tree_id, id)` serves the range scan, so a page is one
+ * small query. A malformed `after` gives an empty page and never reaches Postgres.
+ */
+const pageStore = (
+  db: Db
+): Pick<TreeStore, 'pagePersons' | 'pageRelationships'> => ({
+  pagePersons: async ({ after, ...scope }) => {
+    if (!(await reaches(db, scope, ...afterIds(after)))) {
+      return [];
+    }
+
+    const rows = await selectPerson(db, scope)
+      .$if(after !== undefined, query => query.where('id', '>', after!))
+      .orderBy('id')
+      .limit(PAGE_SIZE)
+      .execute();
+
+    return rows.map(personOf);
+  },
+  pageRelationships: async ({ after, ...scope }) => {
+    if (!(await reaches(db, scope, ...afterIds(after)))) {
+      return [];
+    }
+
+    const rows = await selectRelationship(db, scope)
+      .$if(after !== undefined, query => query.where('id', '>', after!))
+      .orderBy('id')
+      .limit(PAGE_SIZE)
+      .execute();
+
+    return rows.map(relationshipOf);
+  },
 });
 
 const personUpdate = (db: Db): Pick<TreeStore, 'updatePerson'> => ({
@@ -893,10 +918,7 @@ const relationshipStore = (
   db: Db
 ): Pick<
   TreeStore,
-  | 'addRelationship'
-  | 'findRelationship'
-  | 'listRelationships'
-  | 'pageRelationships'
+  'addRelationship' | 'findRelationship' | 'listRelationships'
 > => ({
   addRelationship: async ({ relationship, ...scope }) => {
     const ends = endsOf(relationship);
@@ -943,16 +965,6 @@ const relationshipStore = (
           await selectRelationship(db, scope)
             .orderBy('id')
             .limit(MAX_RELATIONSHIPS)
-            .execute()
-        ).map(relationshipOf)
-      : [],
-  pageRelationships: async ({ after, ...scope }) =>
-    (await reaches(db, scope, ...(after === undefined ? [] : [after])))
-      ? (
-          await selectRelationship(db, scope)
-            .$if(after !== undefined, query => query.where('id', '>', after!))
-            .orderBy('id')
-            .limit(PAGE_SIZE)
             .execute()
         ).map(relationshipOf)
       : [],
@@ -1130,6 +1142,7 @@ export const databaseStore = (db: Db): TreeStore => ({
   ...accountStore(db),
   ...personStore(db),
   ...personUpdate(db),
+  ...pageStore(db),
   ...pinLists(db),
   ...pinStore(db),
   ...pinUpdate(db),

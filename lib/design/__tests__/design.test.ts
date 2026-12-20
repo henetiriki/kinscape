@@ -67,6 +67,12 @@ describe('design/tokens.generated.ts', () => {
     expect(generatedTokens.hatchLine).toBe('rgba(139, 74, 28, 0.34)');
   });
 
+  // MAP-02
+  it('holds the land texture and no hillshade', () => {
+    expect(generatedTokens.map).toHaveProperty('texture.opacity', 0.3);
+    expect(generatedTokens.map).not.toHaveProperty('hillshade');
+  });
+
   it('holds no notes', () => {
     expect('notes' in generatedTokens).toBe(false);
   });
@@ -498,7 +504,7 @@ describe('the design snapshots', () => {
   );
 
   it('are all checked', () => {
-    expect(snapshots).toHaveLength(142);
+    expect(snapshots).toHaveLength(140);
   });
 
   it.each(snapshots)('%s uses only token colours', name => {

@@ -30,7 +30,7 @@ const tokens: DtcgTree = {
   layout: { 'dock-left': px(368) },
   map: {
     coastline: { colour: colour('#7e9a98'), width: num(0.9) },
-    hillshade: { exaggeration: num(0.3), shadow: colour('#5b6355') },
+    hatch: { colour: colour('#5b6355'), opacity: num(0.3) },
     land: colour('#e9ebe2'),
     pin: { halo: ref('color', 'colour.white'), 'halo-width': num(2) },
   },
@@ -67,7 +67,7 @@ const notes: Record<string, string> = {
   'font.body': 'All UI text.',
   'layout.dock-left': 'Left edge of the dock.',
   'map.coastline.colour': 'Coast line.',
-  'map.hillshade.shadow': 'Shaded slopes.',
+  'map.hatch.colour': 'Shaded slopes.',
   'map.land': 'Land fill.',
   'map.pin.halo': 'Ring round a Pin.',
   'motion.easing': 'The curve of each motion.',
@@ -184,13 +184,13 @@ describe('noteProblems', () => {
         withNotes({
           ...notes,
           'map.coastline.width': 'Line width.',
-          'map.hillshade.exaggeration': 'Relief.',
+          'map.hatch.opacity': 'Relief.',
           'map.pin.halo-width': 'Halo width.',
         })
       )
     ).toEqual([
       'map.coastline.width: a note where none is needed',
-      'map.hillshade.exaggeration: a note where none is needed',
+      'map.hatch.opacity: a note where none is needed',
       'map.pin.halo-width: a note where none is needed',
     ]);
   });

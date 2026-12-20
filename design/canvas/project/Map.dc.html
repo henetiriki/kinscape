@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["default","loading","empty-tree","empty-date","empty-date-filters","districts","offline","account","account-proposed","sources","date-invalid","search","search-other-name","search-no-match","search-filters-hide","search-place-no-pins","search-place-filters-hide","person","person-early","person-loading","person-failed","person-no-pins","person-unknown","person-no-place","person-unmapped","legend-no-place"],"default":"default"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["default","loading","empty-tree","empty-date","empty-date-filters","districts","account","account-proposed","sources","date-invalid","search","search-other-name","search-no-match","search-filters-hide","search-place-no-pins","search-place-filters-hide","person","person-early","person-loading","person-failed","person-no-pins","person-unknown","person-no-place","person-unmapped","legend-no-place"],"default":"default"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -75,7 +75,7 @@ class Component extends DCLogic {
     const only = !!(props && props.variant === 'empty-date-filters');
     this.state = {
       tab: 'layers',
-      layers: { polities: true, districts: !!(props && props.variant === 'districts'), names: true, rivers: true, terrain: true, pins: true, halos: true },
+      layers: { polities: true, districts: !!(props && props.variant === 'districts'), names: true, rivers: true, pins: true, halos: true },
       events: { birth: !only, baptism: true, residence: true, marriage: true, divorce: true, death: true, burial: true, land: true, occupation: true, other: true },
       person: '',
       surnames: only ? [] : ['Rossouw'],
@@ -103,13 +103,13 @@ class Component extends DCLogic {
       accountMenu: { groups: [[{ icon: 'people', id: 'people', label: 'People', detail: 'Add and edit people' }], [{ icon: 'document', id: 'sources', label: 'Sources and attributions' }], [{ icon: 'signOut', id: 'sign-out', label: 'Sign out' }]] },
       v: {
         popup: variant === 'default', emptyDate: emptyDate, emptyTree: variant === 'empty-tree',
-        loading: loading, offline: variant === 'offline', account: variant === 'account', accountProposed: variant === 'account-proposed', sources: variant === 'sources'
+        loading: loading, account: variant === 'account', accountProposed: variant === 'account-proposed', sources: variant === 'sources'
       },
       sourcesDialog: SOURCES_DIALOG,
       d: {
         base: show(!loading),
         polities: show(L.polities && !loading), districts: show(L.districts && !loading), names: show(L.names && !loading),
-        rivers: show(L.rivers && !loading), terrain: show(L.terrain && !loading && variant !== 'offline'),
+        rivers: show(L.rivers && !loading), texture: show(!loading),
         pins: show(L.pins && !noPins), halos: show(L.halos && L.pins && !noPins),
         // The Click popup selects no Pin, so the ring stays hidden. Its group stays in the markup: the built snapshots keep their bytes.
         sel: show(false)
@@ -120,7 +120,7 @@ class Component extends DCLogic {
       },
       groups: {
         boundaries: [row('polities', 'Polities', 'Colonies, republics, provinces, homelands'), row('districts', 'Districts', L.districts ? 'On this date: Cape Colony only' : 'Drostdy and magisterial districts')],
-        basemap: [row('names', 'Place names', 'As they were on the map date'), row('rivers', 'Rivers', 'Many early borders follow them'), row('terrain', 'Terrain', 'Hillshade, no modern borders')],
+        basemap: [row('names', 'Place names', 'As they were on the map date'), row('rivers', 'Rivers', 'Many early borders follow them')],
         pins: [row('pins', 'Pins', variant === 'empty-tree' ? 'None in your tree yet' : emptyDate ? '0 of 214 shown on this date' : loading ? 'Loading…' : '8 of 214 shown on this date'), row('halos', 'Uncertainty halos', 'Larger when a date is less sure')]
       },
     };
@@ -150,9 +150,7 @@ class Component extends DCLogic {
         ? h(K.NoticeCard, { icon: 'place', size: 'large', title: 'No pins yet' }, 'Pins show up here on the dates they were true. Until then the map works as an atlas: move the date and watch the borders change.')
         : v.loading
           ? h(K.NoticeCard, { progress: 45, title: 'Loading the map' }, 'Every border from 1652 to today loads once, up front, so the slider never has to wait.')
-          : v.offline
-            ? h(K.Banner, { action: 'Retry', icon: 'cloudOff' }, "Terrain didn't load. Borders and pins still work.")
-            : undefined;
+          : undefined;
     // The Click popup at Kimberley, drawn by KinScape.ClickPopup, with one chain row on 14 June 1901 (D7, D9).
     const popup = !v.popup ? null : h('div', { style: { position: 'absolute', inset: 0 } }, h(K.ClickPopup, {
       chain: h(K.ChainRows, { rows: [{ name: 'Cape Colony' }] }),
@@ -212,7 +210,7 @@ class Component extends DCLogic {
       map: h(React.Fragment, null, drawn(`  <svg viewBox="-289 89 1600 1000" width="1440" height="900" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="Map of South Africa on 1901: Cape Colony, Natal, Basutoland and Swaziland, with the Orange Free State and South African Republic shown as contested">
     <defs>
       <clipPath id="landClip"><path d="M63 0 L89 60 L126 114 L131 147 L136 210 L150 270 L163 348 L165 369 L173 408 L194 444 L220 474 L234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 Z"></path></clipPath>
-      <filter id="hillshade" x="0" y="0" width="100%" height="100%">
+      <filter id="texture" x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="5" seed="11"></feTurbulence>
         <feDiffuseLighting surfaceScale="4" lighting-color="#ffffff" diffuseConstant="1.1"><feDistantLight azimuth="315" elevation="38"></feDistantLight></feDiffuseLighting>
       </filter>
@@ -245,7 +243,7 @@ class Component extends DCLogic {
       </g>
     </g>
 
-    <g clip-path="url(#landClip)" style="display: ${d.terrain}"><rect x="-289" y="-100" width="1600" height="1200" filter="url(#hillshade)" style="mix-blend-mode: multiply" opacity="0.3"></rect></g>
+    <g clip-path="url(#landClip)" style="display: ${d.texture}"><rect x="-289" y="-100" width="1600" height="1200" filter="url(#texture)" style="mix-blend-mode: multiply" opacity="0.3"></rect></g>
 
     <path d="M63 0 L89 60 L126 114 L131 147 L136 210 L150 270 L163 348 L165 369 L173 408 L194 444 L220 474 L234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0" fill="none" stroke="#7E9A98" stroke-width="0.9" style="display: ${d.base}" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path>
 
@@ -268,7 +266,8 @@ class Component extends DCLogic {
     </g>
 
     <g fill="none" stroke="#3B3A2F" stroke-linejoin="round" stroke-width="1.5" vector-effect="non-scaling-stroke" style="display: ${d.polities}">
-      <path d="M714 312 L703 366 L690 414 L691 445 L694 472 L684 500 L634 547 L665 575 L706 608 L733 600 L772 611 L798 603 L808 600 L840 611 L877 594 L903 567 L924 594 L955 635 L945 645 L921 668 L892 699 L866 726 L835 751 L814 765 L782 786 L761 795 L722 798 L714 808 L682 809 L674 822 L640 817 L598 813 L580 815 L557 812 L532 821 L504 833 L478 834 L446 837 L420 860 L399 847 L381 835 L359 833 L360 816 L347 814 L340 831 L333 816 L339 804 L325 774 L315 753 L312 735 L328 726 L331 696 L318 666 L299 630 L278 594 L268 564 L256 525 L234 488 L283 495 L325 504 L368 507 L399 486 L420 474"></path>
+      <path d="M714 312 L703 366 L690 414 L691 445 L694 472 L684 500 L634 547 L665 575 L706 608 L733 600 L772 611 L798 603 L808 600 L840 611 L877 594 L903 567 L924 594 L955 635"></path>
+      <path d="M234 488 L283 495 L325 504 L368 507 L399 486 L420 474"></path>
       <path d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"></path>
       <path d="M691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L935 438 L961 456 L987 447 L1005 402 L990 378 L987 354 L998 324 L1018 313 L1048 327 L1049 294 L1047 240 L1026 180 L1013 115 L940 99 L892 102 L856 126 L824 174 L788 216 L756 255 L714 312 L703 366 L690 414 Z"></path>
       <path d="M1005 402 L1024 408 L1050 408 L1057 381 L1097 382"></path>

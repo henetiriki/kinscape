@@ -25,11 +25,11 @@ Each Event type is one 24 × 24 path. It uses `currentColor` (`--pin`) as its fi
 | Occupation | `kse-occupation.svg`          |
 | Other      | `kse-other.svg`               |
 
-On the map these are SDF icons in `--pin`, with a 2px white halo.
+On the map these are SDF icons with a 2px white halo.
 
 ## Map style
 
-Every map visual is something MapLibre GL can draw: flat fills, solid or dashed lines, one `fill-pattern` hatch, a hillshade layer, circles and SDF symbols. [map-style.jpg](../map-style.jpg) shows the full layer stack. The map colours:
+Every map visual is something MapLibre GL can draw: flat fills, solid or dashed lines, a `fill-pattern` hatch, a `fill-pattern` texture on the land, circles and SDF symbols. [map-style.jpg](../map-style.jpg) shows the full layer stack. The map colours:
 
 | Use                     | Value                                                                                               |
 | ----------------------- | --------------------------------------------------------------------------------------------------- |
@@ -37,12 +37,12 @@ Every map visual is something MapLibre GL can draw: flat fills, solid or dashed 
 | Land                    | `map.land`                                                                                          |
 | Coastline               | `map.coastline`                                                                                     |
 | Rivers                  | `map.river`, wider with zoom                                                                        |
-| Polity border           | `map.border`; dashed when confidence is low                                                         |
+| Polity border           | `map.border`; dashed when confidence is low; no line on the coast                                   |
 | District border         | `map.district`                                                                                      |
 | Changed border (MAP-11) | `map.changed` (`--brand`), fades out                                                                |
 | Polity fills            | `map.polity`, keyed by Polity id; `default` for any other (muted tints of similar lightness)        |
 | Contested hatch         | 45° stripes, 3px in 9px, `map.hatch`                                                                |
-| Hillshade               | `map.hillshade`                                                                                     |
+| Land texture            | `map.texture.opacity`; under the borders                                                            |
 | Polity label            | Public Sans SemiBold, uppercase; `map.polity-label`; contested note in italic `map.contested-label` |
 | Place label             | Public Sans Medium; `map.place-label`; dot `map.place-dot`                                          |
 | Water and river labels  | Public Sans Italic; `map.water-label`, `map.river-label`; sizes in tokens                           |
@@ -60,7 +60,7 @@ Each paint and layout size in `features/map/` reads a `map` token. `lib/design/m
 
 ## Attributions
 
-NFR-08 requires the app to credit every source. The design fixes the format. The licence checks (NFR-08, BND-06) supply the text.
+The design fixes the format of each credit (NFR-08). The licence checks (NFR-08, BND-06) supply the text.
 
 - One sources file in the repo lists each source: layer, title, author, licence, licence link, attribution text and the date of the check. After you check its licence, add a source to the map.
 - **Credits line** under the date dock is one line at every desktop width: a "Credits" button with the `info` icon, " · " and an "Attributions" link. `type.credits`, `--credits`.

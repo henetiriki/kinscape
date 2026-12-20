@@ -606,13 +606,6 @@ export const LAYER_GROUPS = [
         label: 'Rivers',
         size: 'm' as const,
       },
-      {
-        checked: true,
-        description: 'Hillshade, no modern borders',
-        id: 'terrain',
-        label: 'Terrain',
-        size: 'm' as const,
-      },
     ],
   },
   PINS_GROUP,

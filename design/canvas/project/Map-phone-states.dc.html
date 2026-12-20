@@ -24,12 +24,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
 <div data-own="frame" style="width: 392px; height: 844px; position: relative; overflow: hidden; background: #C9D5D2; font-family: 'Public Sans', system-ui, sans-serif; color: #18211B">
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" layers="{{layers}}" dock="{{dock}}" overlay="{{overlay}}" overlay-at="{{overlayAt}}"></x-import>
 
-  <sc-if value="{{v.offline}}" hint-placeholder-val="{{ false }}">
-    <div style="position: absolute; left: var(--size-gutter-phone); right: var(--size-gutter-phone); top: var(--layout-phone-banner-top)">
-      <x-import component-from-global-scope="KinScape.Banner" icon="cloudOff" action="Retry">Terrain didn't load. Borders and pins still work.</x-import>
-    </div>
-  </sc-if>
-
   <sc-if value="{{v.scrim}}" hint-placeholder-val="{{ false }}">
     <div style="z-index: var(--z-modal); position: absolute; inset: 0; background: rgba(24,33,27,0.45)"></div>
   </sc-if>
@@ -59,9 +53,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
   </sc-if>
 
   <sc-if value="{{v.panel}}" hint-placeholder-val="{{ false }}">
-    <section role="dialog" aria-label="Layers and filters" style="z-index: var(--z-modal); position: absolute; left: 0; right: 0; top: var(--layout-phone-sheet-top); bottom: 0; overflow: hidden; background: #FFFFFF; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; box-shadow: var(--shadow-sheet); display: grid; grid-template-rows: minmax(0, 1fr)">
-      <x-import component-from-global-scope="KinScape.SheetPanel" tabs="{{sheet.tabs}}" title-id="sheet-title" children="{{sheet.body}}"></x-import>
-    </section>
+    <div style="z-index: var(--z-modal); position: absolute; left: 0; right: 0; top: var(--layout-phone-sheet-top); bottom: 0; display: flex; flex-direction: column; justify-content: flex-end">
+      <section role="dialog" aria-label="Layers and filters" style="min-height: 0; overflow: hidden; background: #FFFFFF; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; box-shadow: var(--shadow-sheet); display: grid; grid-template-rows: minmax(0, 1fr)">
+        <x-import component-from-global-scope="KinScape.SheetPanel" tabs="{{sheet.tabs}}" title-id="sheet-title" children="{{sheet.body}}"></x-import>
+      </section>
+    </div>
   </sc-if>
 
   <sc-if value="{{v.person}}" hint-placeholder-val="{{ false }}">
@@ -83,7 +79,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["layers","filters","loading","empty-tree","empty-date","districts","offline","account","account-proposed","sources","date-invalid","search","search-place-no-pins","person"],"default":"layers"},"$preview":{"width":392,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["layers","filters","loading","empty-tree","empty-date","districts","account","account-proposed","sources","date-invalid","search","search-place-no-pins","person"],"default":"layers"},"$preview":{"width":392,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     const variant = this.props.variant ?? 'layers';
@@ -97,7 +93,7 @@ class Component extends DCLogic {
       accountMenu: { groups: [[{ icon: 'people', id: 'people', label: 'People', detail: 'Look up the people in your Tree' }], [{ icon: 'document', id: 'sources', label: 'Sources and attributions' }], [{ icon: 'signOut', id: 'sign-out', label: 'Sign out' }]] },
       v: {
         panel: is('layers') || is('filters'), person: is('person'), scrim: is('layers') || is('filters') || is('person') || is('sources'),
-        loading: loading, emptyTree: is('empty-tree'), emptyDate: is('empty-date'), offline: is('offline'),
+        loading: loading, emptyTree: is('empty-tree'), emptyDate: is('empty-date'),
         account: is('account'), accountProposed: is('account-proposed'), sources: is('sources'), dateError: dateError
       },
       sourcesDialog: SOURCES_DIALOG
@@ -114,7 +110,7 @@ class Component extends DCLogic {
     const v = vals.v;
     // The account menu covers the Layers button and the sheet, so that variant draws neither.
     const chrome = !v.account;
-    const d = { base: show(!loading), terrain: show(!v.offline), districts: show(is('districts')), pins: show(!noPins) };
+    const d = { base: show(!loading), texture: show(!loading), districts: show(is('districts')), pins: show(!noPins) };
     const map = drawn(`  <svg viewBox="531 323 279 603" width="392" height="844" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="Map around Kimberley in 1901">
     <defs>
       <filter id="hsS" x="0" y="0" width="100%" height="100%">
@@ -137,7 +133,7 @@ class Component extends DCLogic {
         <path d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"></path>
         <path d="M691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L935 438 L1005 402 L1048 327 L1047 240 L1013 115 L756 255 L714 312 L703 366 L690 414 Z"></path>
       </g>
-      <g clip-path="url(#landClipS)" style="display: ${d.terrain}"><rect x="500" y="300" width="360" height="660" filter="url(#hsS)" style="mix-blend-mode: multiply" opacity="0.28"></rect></g>
+      <g clip-path="url(#landClipS)" style="display: ${d.texture}"><rect x="500" y="300" width="360" height="660" filter="url(#hsS)" style="mix-blend-mode: multiply" opacity="0.28"></rect></g>
       <path d="M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699" fill="none" stroke="#7E9A98" stroke-width="1" vector-effect="non-scaling-stroke"></path>
       <g fill="none" stroke="#6E99A3" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round">
         <path d="M887 516 L877 546 L861 576 L835 600 L798 603 L772 611 L733 600 L706 608 L665 575 L634 547 L625 514 L598 534 L564 550 L525 504"></path>
@@ -205,7 +201,7 @@ class Component extends DCLogic {
     const column = (gap, ...children) => h('div', { style: { display: 'flex', flexDirection: 'column', gap, paddingTop: 'var(--space-inset-2xs)' } }, ...children);
     const layersBody = () => column('var(--space-gap-m)',
       h(K.LayerGroup, { heading: 'Boundaries', rows: layerRows([['polities', 'Polities', 'Colonies, republics, provinces, homelands', true], ['districts', 'Districts', 'Drostdy and magisterial districts', false]]) }),
-      h(K.LayerGroup, { heading: 'Basemap', rows: layerRows([['names', 'Place names', 'As they were on the map date', true], ['rivers', 'Rivers', 'Many early borders follow them', true], ['terrain', 'Terrain', 'Hillshade, no modern borders', true]], 'm') }),
+      h(K.LayerGroup, { heading: 'Basemap', rows: layerRows([['names', 'Place names', 'As they were on the map date', true], ['rivers', 'Rivers', 'Many early borders follow them', true]], 'm') }),
       h(K.LayerGroup, {
         end: h(K.EventWindowField, { onChange: noop, value: 5 }),
         heading: 'Pins',

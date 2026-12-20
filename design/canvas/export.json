@@ -81,12 +81,6 @@
     },
     {
       "file": "Map.dc.html",
-      "name": "map-offline",
-      "props": { "variant": "offline" },
-      "viewport": { "height": 900, "width": 1440 }
-    },
-    {
-      "file": "Map.dc.html",
       "name": "map-sources",
       "props": { "variant": "sources" },
       "viewport": { "height": 900, "width": 1440 }
@@ -236,12 +230,6 @@
       "file": "Map-phone-states.dc.html",
       "name": "map-districts-phone",
       "props": { "variant": "districts" },
-      "viewport": { "height": 844, "width": 392 }
-    },
-    {
-      "file": "Map-phone-states.dc.html",
-      "name": "map-offline-phone",
-      "props": { "variant": "offline" },
       "viewport": { "height": 844, "width": 392 }
     },
     {

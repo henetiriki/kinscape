@@ -1,0 +1,67 @@
+import { Zip, ZipDeflate } from 'fflate';
+
+import type { PolityLookup } from '#ks/lib/domain/boundaries/lookup/types.ts';
+import type { Day } from '#ks/lib/domain/boundaries/types.ts';
+import type { ExportReads } from '#ks/lib/domain/export/types.ts';
+
+import { fromDay } from '#ks/lib/domain/boundaries/model.mts';
+import { pinsGeojson } from '#ks/lib/domain/export/geojson.mts';
+import { treeJson } from '#ks/lib/domain/export/tree-json.mts';
+
+/**
+ * The name of the zip: `kinscape-<YYYY-MM-DD>.zip` (D4).
+ * @later #1553
+ */
+export const exportFileName = (day: Day): string =>
+  `kinscape-${fromDay(day)}.zip`;
+
+type Fill = (write: (chunk: string) => void) => Promise<void>;
+
+/** Adds one file to the zip, and fills it with the chunks of `fill`. The file ends before the next file starts. */
+const addFile = async (zip: Zip, name: string, fill: Fill): Promise<void> => {
+  const file = new ZipDeflate(name);
+  const encoder = new TextEncoder();
+
+  zip.add(file);
+  await fill(chunk => file.push(encoder.encode(chunk)));
+  file.push(new Uint8Array(0), true);
+};
+
+/**
+ * The zip of an export as a byte stream (NFR-04): `tree.json`, then `pins.geojson` (D8). The two files read
+ * the pages one after the other, so the zip holds the data of one file at a time. A failed read errors the stream.
+ * @later #1553
+ */
+export const exportZip = (
+  reads: ExportReads,
+  lookup: PolityLookup,
+  day: Day
+): ReadableStream<Uint8Array> =>
+  new ReadableStream({
+    start: async controller => {
+      const zip = new Zip((error, chunk, final) => {
+        if (error) {
+          controller.error(error);
+
+          return;
+        }
+
+        controller.enqueue(chunk);
+
+        if (final) {
+          controller.close();
+        }
+      });
+
+      try {
+        await addFile(zip, 'tree.json', write => treeJson(reads, day, write));
+        await addFile(zip, 'pins.geojson', write =>
+          pinsGeojson(reads, lookup, write)
+        );
+        zip.end();
+      } catch (error) {
+        zip.terminate();
+        controller.error(error);
+      }
+    },
+  });

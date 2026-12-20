@@ -51,11 +51,8 @@
   --map-district-colour: #6f7263;
   --map-changed-colour: var(--brand);
   --map-hatch-colour: #8b4a1c;
-  --map-hillshade-shadow: #5b6355;
-  --map-hillshade-highlight: #ffffff;
-  --map-hillshade-mid: #b9bdb0;
   --map-polity-default: #dcd3bd;
-  --map-polity-cape-of-good-hope: #d8d1b8;
+  --map-polity-cape-of-good-hope: #d3dcc4;
   --map-polity-eastern-cape: #d9d3bc;
   --map-polity-eswatini: #cbd6da;
   --map-polity-free-state: #e3d2b2;
@@ -64,11 +61,11 @@
   --map-polity-lesotho: #d9cfd9;
   --map-polity-limpopo: #d4d9c0;
   --map-polity-mpumalanga: #dad0b6;
-  --map-polity-natal: #dccfbc;
+  --map-polity-natal: #dcd3bd;
   --map-polity-north-west: #d9cfba;
   --map-polity-northern-cape: #ddd6be;
-  --map-polity-orange-free-state: #e1d3b6;
-  --map-polity-transvaal: #d5d6bf;
+  --map-polity-orange-free-state: #e3d2b2;
+  --map-polity-transvaal: #d9cfba;
   --map-polity-western-cape: #d3dcc4;
   --map-polity-label-colour: #2e2c22;
   --map-contested-label-colour: #6b3412;

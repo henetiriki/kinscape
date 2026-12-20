@@ -1,5 +1,6 @@
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -2154,6 +2155,48 @@ it('saves a Pin with no Place with the control on, and no coordinates', async ()
   expect(
     (vi.mocked(onSave).mock.calls[0] as unknown as [Record<string, unknown>])[0]
   ).toMatchObject({ address: 'Farm Example', place: { kind: 'none' } });
+});
+
+// PIN-02, PIN-10 (GEO.11). "Give a place" starts the edit form with the control off.
+it('starts the control on for the edit of a Pin with no Place, and off with `give`', async () => {
+  setupUnplaced();
+  await ready();
+  expect(control().checked).toBe(true);
+  cleanup();
+
+  setup({
+    edit: {
+      id: PIN_ID,
+      placeId: undefined,
+      query: query({ data: UNPLACED as EditQuery['data'] }),
+    },
+    give: true,
+  });
+  await ready();
+  expect(control().checked).toBe(false);
+  expect(screen.getByLabelText('Coordinates')).toBeInstanceOf(HTMLElement);
+});
+
+const firstField = () =>
+  document.querySelector('form input, form select, form textarea');
+
+// PIN-02 (GEO.11). The focus.
+it('focuses the first field when the fields load with `give`, and not otherwise', async () => {
+  setup({
+    edit: {
+      id: PIN_ID,
+      placeId: undefined,
+      query: query({ data: UNPLACED as EditQuery['data'] }),
+    },
+    give: true,
+  });
+  await ready();
+  await waitFor(() => expect(document.activeElement).toBe(firstField()));
+  cleanup();
+
+  setupUnplaced();
+  await ready();
+  expect(document.activeElement).toBe(document.body);
 });
 
 it('shows no control in a form with a fixed Place', async () => {

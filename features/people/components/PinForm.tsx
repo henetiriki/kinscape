@@ -90,6 +90,11 @@ type PinFormProps = {
    * sends an update with the `version`. The caller gives the form a new `key` for another Pin.
    */
   edit?: PinEdit;
+  /**
+   * The edit starts from "Give a place" (GEO.11 D8): "Place not known" starts off, so the Place
+   * fields show, and the first field takes the focus once the fields load.
+   */
+  give?: boolean;
   /** The Map date and the Polity on it: the Place name field shows the names and Polities of that day (D4). */
   map: PinMap;
   onCancel: () => void;
@@ -133,6 +138,20 @@ const useEscClose = (
 
     return () => document.removeEventListener('keydown', close);
   }, [form, onCancel]);
+};
+
+/** The first field takes the focus once, when `ready` turns true. */
+const useFocusFirst = (
+  form: RefObject<HTMLFormElement | null>,
+  ready: boolean
+) => {
+  useEffect(() => {
+    if (ready) {
+      form
+        .current!.querySelector<HTMLElement>('input, select, textarea')!
+        .focus();
+    }
+  }, [form, ready]);
 };
 
 /** What the check needs to know of the Place: an existing one, or an edit with its `version`. */
@@ -470,12 +489,12 @@ const useLookUp = (
  * between the Place fields and the plain address field (D2).
  */
 const useNotKnown = (
-  { place }: Pick<PinFormProps, 'place'>,
+  { give, place }: Pick<PinFormProps, 'give' | 'place'>,
   editState: ReturnType<typeof useEditState>
 ) => {
   const [choice, setChoice] = useState<boolean>();
   const [typed, setTyped] = useState<string>();
-  const start = editState.fields !== undefined && !editState.pointed;
+  const start = !give && editState.fields !== undefined && !editState.pointed;
   const available = place === undefined;
 
   return {
@@ -527,6 +546,7 @@ const usePinForm = (
   const notKnown = useNotKnown(props, editState);
 
   useEscClose(form, onCancel);
+  useFocusFirst(form, Boolean(props.give) && !loading && !loadFailed);
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

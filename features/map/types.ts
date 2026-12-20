@@ -90,10 +90,14 @@ export type LayerId = string;
 /** What `MapShell` calls to drive the map from the zoom card. */
 export type MapHandle = {
   /**
-   * Eases the map to `position` (longitude, latitude) at the closest zoom, with no animation under
-   * reduced motion. `onEnd` runs when the move ends.
+   * Eases the map to `position` (longitude, latitude) at `zoom`, or at the closest zoom, with no
+   * animation under reduced motion. `onEnd` runs when the move ends.
    */
-  centreOn: (position: [number, number], onEnd?: () => void) => void;
+  centreOn: (
+    position: [number, number],
+    onEnd?: () => void,
+    zoom?: number
+  ) => void;
   fit: () => void;
   zoomIn: () => void;
   zoomOut: () => void;
@@ -181,12 +185,13 @@ export type SearchMap = {
 /**
  * The move that a pick in the search asks of the map: the Map date, the point to centre on and what
  * runs when the move ends, for example, a step that opens the popup. Each part is optional: no `day`
- * leaves the Map date, and no `position` leaves the camera.
+ * leaves the Map date, and no `position` leaves the camera. No `zoom` gives the closest zoom.
  */
 export type SearchMove = {
   day?: Day;
   onEnd?: () => void;
   position?: [number, number];
+  zoom?: number;
 };
 
 /**

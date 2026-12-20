@@ -26,7 +26,12 @@ import type {
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import { iconImage } from '@ks/features/map/icons';
-import { BASEMAP_IMAGES, buildStyle, isDrawn } from '@ks/features/map/style';
+import {
+  BASEMAP_IMAGES,
+  buildStyle,
+  isBasemapImage,
+  isDrawn,
+} from '@ks/features/map/style';
 import { FIRST_VIEW, MAX_BOUNDS } from '@ks/lib/domain/map/view.mts';
 import { coverZoom } from '@ks/lib/domain/map/zoom.mts';
 
@@ -390,11 +395,11 @@ type BasemapPicture = Awaited<ReturnType<MapLibreMap['loadImage']>>['data'];
 const addBasemapImage = async (
   current: MapLibreMap,
   loads: Map<string, Promise<BasemapPicture | undefined>>,
-  id: string
+  id: keyof typeof BASEMAP_IMAGES
 ) => {
   const load =
     loads.get(id) ??
-    current.loadImage(BASEMAP_IMAGES[id] as string).then(
+    current.loadImage(BASEMAP_IMAGES[id]).then(
       ({ data }) => data,
       () => undefined
     );
@@ -403,7 +408,10 @@ const addBasemapImage = async (
 
   const data = await load;
 
-  if (data) current.addImage(id, data, { pixelRatio: 1 });
+  // Each call that waited for the one load comes here, and only the first adds the image.
+  if (data && !current.hasImage(id)) {
+    current.addImage(id, data, { pixelRatio: 1 });
+  }
 };
 
 // A symbol asks for its image by id; the layer that names the id draws it. The resolver runs
@@ -421,7 +429,7 @@ const useIconResolver = (map: MapRef, layers: Layer[]) => {
     if (!current) return;
 
     current.setMissingStyleImageResolver(async id => {
-      if (Object.hasOwn(BASEMAP_IMAGES, id)) {
+      if (isBasemapImage(id)) {
         await addBasemapImage(current, loads.current, id);
 
         return;

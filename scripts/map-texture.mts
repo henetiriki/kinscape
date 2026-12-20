@@ -62,8 +62,8 @@ export const tileSvg = (filter: TextureFilter): string => {
 };
 
 /**
- * Turns an RGBA picture into black with the alpha `255 − L`, where `L` is the red channel. At the
- * layer opacity, this gives the result of the `multiply` blend of the board.
+ * Makes each pixel of an RGBA picture black, with the alpha `255 − L`, where `L` is the red channel.
+ * At the layer opacity, this gives the result of the `multiply` blend of the board.
  */
 export const toAlphaTile = (picture: PNG): Buffer => {
   const out = new PNG({ height: picture.height, width: picture.width });

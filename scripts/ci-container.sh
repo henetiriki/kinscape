@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs a design command or the e2e tests in the CI Playwright image on a local machine.
+# Runs a design command, map:texture or the e2e tests in the CI Playwright image on a local machine.
 #
 # Usage: scripts/ci-container.sh [--wait] design:export|design:shots|design:gallery|design:check|map:texture|e2e [args]
 #   Each extra argument goes to the npm script after `--`: design:gallery --update-snapshots.

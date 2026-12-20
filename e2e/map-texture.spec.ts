@@ -16,8 +16,18 @@ const SEA: [number, number] = [32, -30];
 
 test.use({ viewport: { height: 900, width: 1440 } });
 
-// The number of texture features that the map draws at the centre of the view after a jump to `at`.
-const texturesAt = async (page: Page, at: [number, number]) => {
+// A synthetic Pin at Johannesburg that shows on 1910-07-01. The test serves it, so it needs no seed.
+const PIN = {
+  date1: '1910',
+  eventType: 'residence',
+  id: '01900000-0000-7000-b000-000000000000',
+  latitude: JOHANNESBURG.latitude,
+  longitude: JOHANNESBURG.longitude,
+  qualifier: 'EXACT',
+  span: { validFrom: 53_000, validTo: null },
+};
+
+const jumpTo = async (page: Page, at: [number, number]) => {
   await page.waitForFunction(() => 'kinscapeMap' in window);
   await page.evaluate(([longitude, latitude]) => {
     const { kinscapeMap } = window as unknown as TestWindow;
@@ -25,6 +35,25 @@ const texturesAt = async (page: Page, at: [number, number]) => {
     kinscapeMap.jumpTo({ center: [longitude, latitude], zoom: 7 });
   }, at);
   await settled(page);
+};
+
+/** A border draws in one of these layers, as its confidence says. */
+const BORDERS = ['polity-borders', 'polity-borders-low'];
+
+/** The number of features of `layers` that the map draws in the view. */
+const drawn = (page: Page, layers: string[]) =>
+  page.evaluate(
+    ids =>
+      (window as unknown as TestWindow).kinscapeMap.queryRenderedFeatures(
+        undefined,
+        { layers: ids }
+      ).length,
+    layers
+  );
+
+// The number of texture features that the map draws at the centre of the view after a jump to `at`.
+const texturesAt = async (page: Page, at: [number, number]) => {
+  await jumpTo(page, at);
 
   return page.evaluate(([longitude, latitude]) => {
     const { kinscapeMap } = window as unknown as TestWindow;
@@ -82,10 +111,21 @@ test('shows the map with no message when the image request fails', async ({
   page,
 }) => {
   await page.route(IMAGE, route => route.abort());
+  await page.route('**/data/pins', route =>
+    route.fulfill({ json: { pins: [PIN], unmapped: [] } })
+  );
   await page.goto('/');
-  await settled(page);
+  await goTo(page, '1910-07-01');
+  await jumpTo(page, [JOHANNESBURG.longitude, JOHANNESBURG.latitude]);
 
   expect(await imageLoaded(page)).toBe(false);
+
+  for (const layers of [['land'], BORDERS, ['pins']]) {
+    await expect
+      .poll(() => drawn(page, layers), layers.join())
+      .toBeGreaterThan(0);
+  }
+
   // The route announcer of Next is an empty alert, so match an alert with text.
   await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toHaveCount(
     0

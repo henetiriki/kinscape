@@ -26,7 +26,7 @@ The texture is a basemap layer, not a `Layer`. The Layers panel shows only the r
       The lighting then has no edge in the centre tile.
 
    3. The main block (v8 ignore) renders the SVG in Chromium with `launch` from `scripts/design-shots.mts`. It takes a screenshot of the centre 512 × 512 px.
-   4. `toAlphaTile` turns each grey value `L` into black with the alpha `255 − L`. A black pixel with that alpha, at `map.texture.opacity`, gives the result of the board's `multiply` at the same opacity. The PNG is grey and alpha (pngjs `colorType: 4`), so the grey channel compresses to almost nothing.
+   4. `toAlphaTile` makes each pixel black, with the alpha `255 − L` for its grey value `L`. A black pixel with that alpha, at `map.texture.opacity`, gives the result of the board's `multiply` at the same opacity. The PNG is grey and alpha (pngjs `colorType: 4`), so the grey channel compresses to almost nothing.
 
 4. **Pinned image.** `scripts/ci-container.sh` accepts `map:texture` and runs it on `linux/amd64` in the pinned Playwright image (D3).
 
@@ -69,6 +69,7 @@ Behaviour 5 makes the tile in the pinned Playwright image. Only `scripts/ci-cont
 | `docs/infrastructure.md`                                  | planned    | changed       | The launcher runs `map:texture`                                                     |
 | `docs/architecture.md`                                    | planned    | changed       | _Where_ row of basemap files names `npm run map:texture`                            |
 | `scripts/types.ts`                                        | additional | changed       | `TextureFilter`: lint needs each exported type here                                 |
+| `e2e/pins.spec.ts`                                        | additional | changed       | "Add a pin here" picks a seeded Person, not the first match for "a"                 |
 
 ## Order of work
 
@@ -103,3 +104,4 @@ Behaviour 5 makes the tile in the pinned Playwright image. Only `scripts/ci-cont
 
 - `docs/architecture.md` is at its word budget, so the row names `map:texture` with no `npm run`, and one "also" is gone from the knip line.
 - `tileSvg` starts the noise square at 0,0, because Chromium does not join stitched noise elsewhere. A new test in `map-texture.test.ts` finds a line along the tile edges.
+- Big: `e2e/pins.spec.ts` changes, to repair a test that also fails on `main`. It picked a Person that another test made, whose Pin with no Place could take the Place of the new Pin.

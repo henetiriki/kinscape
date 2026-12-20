@@ -18,6 +18,7 @@ const maplibre = vi.hoisted(() => {
     getMinZoom: vi.fn(() => 3),
     getSource: vi.fn(() => source),
     getZoom: vi.fn(() => 5),
+    hasImage: vi.fn(() => false),
     isStyleLoaded: vi.fn(() => true),
     loadImage: vi.fn(),
     off: vi.fn(),
@@ -51,6 +52,7 @@ const maplibre = vi.hoisted(() => {
         getMinZoom = map.getMinZoom;
         getSource = map.getSource;
         getZoom = map.getZoom;
+        hasImage = map.hasImage;
         isStyleLoaded = map.isStyleLoaded;
         loadImage = map.loadImage;
         off = map.off;
@@ -1343,14 +1345,21 @@ describe('MapView', () => {
 
       it('loads the tile once and adds it at one pixel per CSS pixel', async () => {
         maplibre.map.loadImage.mockResolvedValue({ data: picture });
+        // The map has the image after the first add.
+        maplibre.map.hasImage
+          .mockReturnValueOnce(false)
+          .mockReturnValueOnce(true);
         view();
-        await missing()('land-texture');
-        await missing()('land-texture');
+        // Two tiles can ask before the file arrives.
+        await Promise.all([
+          missing()('land-texture'),
+          missing()('land-texture'),
+        ]);
 
         expect(maplibre.map.loadImage).toHaveBeenCalledExactlyOnceWith(
           '/map/land-texture.png'
         );
-        expect(maplibre.map.addImage).toHaveBeenCalledWith(
+        expect(maplibre.map.addImage).toHaveBeenCalledExactlyOnceWith(
           'land-texture',
           picture,
           { pixelRatio: 1 }

@@ -346,8 +346,9 @@ test('"Add a pin here" saves a Pin at the Place of the Pin', async ({
   };
   const before = await atPlace();
 
-  // The list opens when the user types, not on a click.
-  await page.getByRole('combobox', { name: 'Person' }).fill('a');
+  // The list opens when the user types, not on a click. Each Pin of a seeded Person has a Place. A
+  // Pin with no Place takes the Place of the new Pin (PIN-10), and the count then rises by 2.
+  await page.getByRole('combobox', { name: 'Person' }).fill('Seed1');
   // The Event type select has options too, so the pick names the Person list.
   await page
     .getByRole('listbox', { name: 'People' })

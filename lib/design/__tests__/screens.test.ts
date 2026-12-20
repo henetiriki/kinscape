@@ -93,7 +93,6 @@ const screenOnlyProblems = (
 
 /** Images in `design/` that `screens.json` has no entry for: draft boards, and screens that the app has not built. Remove a name when its slice adds the entry, or when a PR deletes its draft board. */
 const NO_ENTRY = [
-  'draft-ocean-list',
   'fuzzy-date-readings',
   'map-account-menu-phone-proposed',
   'map-account-menu-proposed',
@@ -126,9 +125,6 @@ const NO_ENTRY = [
   'map-sources-phone',
   'map-style',
   'map-style-phone',
-  'ocean-list',
-  'ocean-list-long',
-  'ocean-list-phone',
   'person-panel',
   'person-panel-early',
   'person-panel-failed',

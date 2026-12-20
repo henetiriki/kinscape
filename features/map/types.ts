@@ -107,6 +107,21 @@ export type MapHandle = {
   zoomOut: () => void;
 };
 
+/**
+ * One Unmapped pin of the ocean list. `loading` draws a loading bar in place of `name`; with neither,
+ * the row has no name. `onName` opens the Person. `onGive` is "Give a place"; a phone row has none.
+ */
+export type OceanRow = {
+  event: EventType;
+  id: string;
+  loading?: boolean;
+  name?: string;
+  onGive?: () => void;
+  onName?: () => void;
+  reading: string;
+  recorded: string;
+};
+
 /** The Pin whose popup is open: its id and its position, as longitude and latitude. */
 export type OpenPin = { id: string; position: [number, number] };
 

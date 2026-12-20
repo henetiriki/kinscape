@@ -3,6 +3,7 @@ import { useId } from 'react';
 import type { ControlState } from '@ks/app/components/foundation/types';
 import type { RowPin } from '@ks/features/map/types';
 import type { ListedPin, OffMapReason } from '@ks/lib/domain/pins/types';
+import type { EventType } from '@ks/lib/ui/types';
 
 import { TextLink } from '@ks/app/components/actions/TextLink';
 import { Text } from '@ks/app/components/foundation/Text';
@@ -70,6 +71,26 @@ const partsOf = (
   return { chain, describedBy, note };
 };
 
+/** The first three lines of a Pin: the event type, the reading of its date and the date as recorded. The ocean list shares them. */
+export const PinLines = ({
+  event,
+  reading,
+  recorded,
+}: {
+  event: EventType;
+  reading: string;
+  recorded: string;
+}) => (
+  <>
+    <span className={styles.overline}>
+      <EventGlyph event={event} />
+      <Text variant='overline'>{eventLabel(event)}</Text>
+    </span>
+    <Text variant='title'>{reading}</Text>
+    <Text variant='monoCaption'>{recorded}</Text>
+  </>
+);
+
 /** The parts of a row: the overline, the dates, the Place, the note, the reason and the chain. The ids are those that the button's description names. */
 const Content = ({
   chain,
@@ -85,12 +106,11 @@ const Content = ({
   reason?: OffMapReason;
 }) => (
   <>
-    <span className={styles.overline}>
-      <EventGlyph event={pin.eventType} />
-      <Text variant='overline'>{eventLabel(pin.eventType)}</Text>
-    </span>
-    <Text variant='title'>{readFuzzyDate(pin)}</Text>
-    <Text variant='monoCaption'>{formatFuzzyDate(pin)}</Text>
+    <PinLines
+      event={pin.eventType}
+      reading={readFuzzyDate(pin)}
+      recorded={formatFuzzyDate(pin)}
+    />
     {isMapped(pin) && pin.placeName && (
       <Text as='span' id={ids.placeId} variant='body'>
         {pin.placeName}

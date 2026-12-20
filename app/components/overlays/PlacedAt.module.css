@@ -16,3 +16,57 @@
   translate: calc(-100% - var(--gap));
   z-index: var(--z-popup);
 }
+
+/*
+ * On the right of the point: the popup's left edge sits --gap right of it. --clear is half the width
+ * of an element at the point, which the popup starts past.
+ */
+.placed[data-side='right'] {
+  translate: calc(var(--clear, 0px) + var(--gap));
+}
+
+/*
+ * A column from furniture-top to the top of the dock. The spacer holds the box down to popup-point-y
+ * above the point, and shrinks first, so a tall box moves up, then scrolls inside the column. The
+ * column takes no pointer events, so the map under the empty part stays live.
+ */
+.placed[data-fit] {
+  bottom: calc(var(--layout-furniture-bottom) + var(--layout-dock-height));
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  top: var(--layout-furniture-top);
+}
+
+.placed[data-fit]::before {
+  content: '';
+  flex: 0 1
+    max(
+      0px,
+      calc(var(--y) - var(--layout-popup-point-y) - var(--layout-furniture-top))
+    );
+  min-height: 0;
+}
+
+/* The box does not shrink, so the spacer gives all its height first. Only then does the box stop at
+   the column. */
+.box {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  max-height: 100%;
+  min-height: 0;
+  pointer-events: auto;
+}
+
+/* The popup in the box shrinks with it, so its own rows scroll. */
+.box > * {
+  min-height: 0;
+}
+
+/* The pointer sits on the left edge of the column, at the point, whatever the spacer holds. */
+.placed > .pointer {
+  left: 0;
+  top: calc(var(--y) - var(--layout-furniture-top));
+  translate: -50% -50%;
+}

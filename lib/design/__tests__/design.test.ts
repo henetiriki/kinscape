@@ -498,7 +498,7 @@ describe('the design snapshots', () => {
   );
 
   it('are all checked', () => {
-    expect(snapshots).toHaveLength(143);
+    expect(snapshots).toHaveLength(142);
   });
 
   it.each(snapshots)('%s uses only token colours', name => {
@@ -522,7 +522,7 @@ describe('colour literals', () => {
   ).toSorted();
 
   it('finds the components and the CSS modules', () => {
-    expect(components).toHaveLength(106);
+    expect(components).toHaveLength(107);
     expect(modules.length).toBeGreaterThanOrEqual(9);
   });
 

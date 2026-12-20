@@ -5,15 +5,22 @@ export {
 export { AddPinButton } from '@ks/features/map/components/AddPinButton';
 export { LayersButton } from '@ks/features/map/components/LayersButton';
 export {
+  focusPanel,
   MapShell,
   markFilterChange,
 } from '@ks/features/map/components/MapShell';
+export {
+  CLOSE_SELECTOR,
+  giveSelector,
+  GROUP_SELECTOR,
+  OceanList,
+} from '@ks/features/map/components/OceanList';
 export {
   PersonPanel,
   PersonSheet,
 } from '@ks/features/map/components/PersonPanel';
 export { halosLayer } from '@ks/features/map/layers/halos';
-export { pinsLayer } from '@ks/features/map/layers/pins';
+export { OCEAN_ID, pinsLayer } from '@ks/features/map/layers/pins';
 export { polityLayer } from '@ks/features/map/layers/polities';
 export type {
   ClickProp,

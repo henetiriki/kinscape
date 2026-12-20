@@ -17,6 +17,7 @@ import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 import { placePickOf } from '@ks/app/@map/placePick';
 import { Toast } from '@ks/app/components/feedback/Toast';
 import { markFilterChange } from '@ks/features/map';
+import { OCEAN_ID } from '@ks/features/map';
 import { nameOf, peopleGroup, placesGroup } from '@ks/features/people';
 import { OCEAN_POINT, OCEAN_ZOOM } from '@ks/lib/domain/map/view.mts';
 import { NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
@@ -91,7 +92,8 @@ export const moveOf = (
 /**
  * What a pick does. A Person with no Pin the map can show gets no move and no message: the panel
  * says why. Hidden Pins get a move and a message. A kept Pin gets a move that opens its popup when
- * it ends. An Unmapped pin has no popup, so its move has no end step and its message no Pin.
+ * it ends. A kept Unmapped pin gets a move that opens the ocean list when it ends. A hidden Unmapped
+ * pin has no end step and its message no Pin.
  */
 export const outcomeOf = (
   first: FirstPin,
@@ -111,7 +113,10 @@ export const outcomeOf = (
   }
 
   return {
-    move: isMapped(pin) ? { ...move, onEnd: () => onOpen(pin.id) } : move,
+    move: {
+      ...move,
+      onEnd: () => onOpen(isMapped(pin) ? pin.id : OCEAN_ID),
+    },
   };
 };
 

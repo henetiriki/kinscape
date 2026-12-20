@@ -32,6 +32,7 @@ import {
   MARIA_INFERRED,
   MARIA_PINS,
   NO_RESULTS,
+  oceanSampleRows,
   OTHER_NAME_RESULTS,
   panelTabs,
   personRows,
@@ -1141,6 +1142,30 @@ export const CARDS: Card[] = [
       ...linkGrid('OceanGroup', state => ({ props: { count: 3, state } })),
       one('OceanGroup · selected', { count: 3, selected: true }),
       one('OceanGroup · 1 Pin', { count: 1 }),
+    ],
+  },
+  {
+    box: PANEL_BOX,
+    design: ['Ocean list'],
+    group: 'Map',
+    handlers: [],
+    height: 520,
+    name: 'OceanList',
+    pad: 0,
+    states: [
+      one('OceanList · desktop', { rows: oceanSampleRows(3) }),
+      one('OceanList · loading names', {
+        rows: oceanSampleRows(3).map(row => ({
+          ...row,
+          loading: true,
+          name: undefined,
+        })),
+      }),
+      one('OceanList · links off', {
+        locked: true,
+        rows: oceanSampleRows(3),
+      }),
+      one('OceanList · phone', { form: 'inline', rows: oceanSampleRows(3) }),
     ],
   },
   {

@@ -52,6 +52,7 @@ describe('CONTROLS', () => {
       'Legend',
       'CountMarker',
       'OceanGroup',
+      'OceanList',
       'PinFan',
       'PinRow',
       'PersonPanel',

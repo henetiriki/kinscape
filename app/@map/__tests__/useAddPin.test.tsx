@@ -21,6 +21,7 @@ const reloadPlaces = vi.hoisted(() => vi.fn());
 vi.mock('@ks/features/people', () => ({
   PinForm: (props: {
     edit?: { id: string; placeId: string; query: unknown };
+    give?: boolean;
     onCancel: () => void;
     onSave: (input: unknown) => Promise<{ ok: boolean }>;
     onSaved: () => void;
@@ -98,6 +99,9 @@ const Probe = () => {
       </button>
       <button onClick={() => edit?.(PIN_2, PLACE_2.id)} type='button'>
         Edit 2
+      </button>
+      <button onClick={() => edit?.(PIN_1, undefined, true)} type='button'>
+        Give 1
       </button>
       <button onClick={() => addHere?.(PLACE_1)} type='button'>
         Here 1
@@ -198,6 +202,17 @@ it('gives the add form and the edit form the Map date and the Polity, and the ed
     id: PIN_1,
     placeId: 'place-1',
   });
+});
+
+// PIN-02 (GEO.11 D8)
+it('starts the edit form from "Give a place" with `give`, and "Edit" without it', () => {
+  render(<Probe />);
+  fireEvent.click(screen.getByRole('button', { name: 'Give 1' }));
+  expect(form.mock.lastCall![0].give).toBe(true);
+  expect(form.mock.lastCall![0].edit).toMatchObject({ id: PIN_1 });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Edit 1' }));
+  expect(form.mock.lastCall![0].give).toBeUndefined();
 });
 
 it('closes the panel on cancel and gives the button again', () => {

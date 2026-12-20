@@ -74,6 +74,7 @@ import { FilterFields } from '@ks/features/map/components/FilterFields';
 import { LayerGroup } from '@ks/features/map/components/LayerGroup';
 import { LayersButton } from '@ks/features/map/components/LayersButton';
 import { Legend } from '@ks/features/map/components/Legend';
+import { OceanList } from '@ks/features/map/components/OceanList';
 import { Panel } from '@ks/features/map/components/Panel';
 import {
   PersonPanel,
@@ -115,6 +116,7 @@ import {
   MARIA_INFERRED,
   MARIA_PINS,
   NO_RESULTS,
+  oceanSampleRows,
   OTHER_NAME_RESULTS,
   panelTabs,
   personRows,
@@ -257,6 +259,7 @@ export const COMPONENTS = {
   Modal,
   NoticeCard,
   OceanGroup,
+  OceanList,
   PageHeader,
   Panel,
   PersonField,
@@ -1142,6 +1145,29 @@ export const CASES: [string, ReactElement][] = [
     <OceanGroup count={3} key='selected' onClick={noop} selected />,
   ],
   ['OceanGroup · 1 Pin', <OceanGroup count={1} key='one' onClick={noop} />],
+  [
+    'OceanList · desktop',
+    <OceanList key='desktop' rows={oceanSampleRows(3)} />,
+  ],
+  [
+    'OceanList · loading names',
+    <OceanList
+      key='loading'
+      rows={oceanSampleRows(3).map(row => ({
+        ...row,
+        loading: true,
+        name: undefined,
+      }))}
+    />,
+  ],
+  [
+    'OceanList · links off',
+    <OceanList key='locked' locked rows={oceanSampleRows(3)} />,
+  ],
+  [
+    'OceanList · phone',
+    <OceanList form='inline' key='phone' rows={oceanSampleRows(3)} />,
+  ],
   [
     'PinFan · three Pins, one under hover',
     <PinFan key='three' looks={{ birth: 'hover' }} pins={FAN_PINS}>

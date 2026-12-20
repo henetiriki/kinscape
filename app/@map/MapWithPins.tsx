@@ -21,6 +21,7 @@ import type { ParentLink } from '@ks/lib/domain/relationships/types.ts';
 
 import { usePersonPanel } from '@ks/app/@map/personPanel';
 import { useAddPin } from '@ks/app/@map/useAddPin';
+import { useOceanList } from '@ks/app/@map/useOceanList';
 import {
   usePersonSearch,
   useSearchMessage,
@@ -30,7 +31,13 @@ import { Toast } from '@ks/app/components/feedback/Toast';
 import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
-import { halosLayer, MapShell, pinsLayer, polityLayer } from '@ks/features/map';
+import {
+  halosLayer,
+  MapShell,
+  OCEAN_ID,
+  pinsLayer,
+  polityLayer,
+} from '@ks/features/map';
 import {
   nameOf,
   useParentLinks,
@@ -155,13 +162,21 @@ const editOf = ({
   pin,
 }: {
   onClose: () => void;
-  onEdit?: (id: MapPin['id'], placeId?: MapPin['placeId']) => void;
+  onEdit?: (
+    id: MapPin['id'],
+    placeId?: MapPin['placeId'],
+    give?: boolean
+  ) => void;
   pin: MapPin;
 }) =>
   onEdit
     ? () => {
-        // An inferred Place is not the Pin's own, so the form gets no Place id for it.
-        onEdit(pin.id, isInferred(pin) ? undefined : pin.placeId);
+        // An inferred Place is not the Pin's own, so the form gets no Place id for it. Its link is "Give a place" (D8).
+        onEdit(
+          pin.id,
+          isInferred(pin) ? undefined : pin.placeId,
+          isInferred(pin) || undefined
+        );
         onClose();
       }
     : undefined;
@@ -228,7 +243,11 @@ const OpenPinPopup = ({
   onAddHere?: (place: FixedPlace) => void;
   onClose: () => void;
   /** Opens the edit panel for the Pin, with the id of its own Place. */
-  onEdit?: (id: MapPin['id'], placeId?: MapPin['placeId']) => void;
+  onEdit?: (
+    id: MapPin['id'],
+    placeId?: MapPin['placeId'],
+    give?: boolean
+  ) => void;
   /** Opens the "Place names" dialog on a desktop. A phone edits no name. */
   onNames?: (target: NamesTarget) => void;
   /** Opens the Person panel or sheet for the Person of the Pin, with their name. */
@@ -383,6 +402,8 @@ const usePeopleLoad = (phone: boolean) => {
   const { data, isError } = query;
 
   return {
+    /** True until the first load ends, so the ocean list shows loading bars. */
+    loading: data === undefined && !isError,
     people: data ?? NO_PEOPLE,
     ready: data !== undefined && !isError,
     toast: useFailedToast(query, 'Your people did not load.', phone),
@@ -543,6 +564,7 @@ const useOpenPin = (data: MapPin[] | undefined, closeClick?: () => void) => {
   return {
     close,
     open: data?.find(({ id }) => id === openId),
+    openId,
     openPin: (id: string) => {
       setOpenId(id);
       closeClick?.();
@@ -612,21 +634,33 @@ type MapWithPinsProps = Omit<
 >;
 
 /**
- * The map with its Pins. The Pins load once; a failed load shows an error toast with "Try again".
- * Until the Pins load, the layer holds none, so the "Pins" row reads "0 of 0". A click on a Pin
- * opens its popup (PIN-02). Nothing saves the Event window, so each load starts at the default
- * (MAP-10 can add the URL later).
+ * The add-pin flow and the number of Pins that it saved. The ocean list reads a rise of the number
+ * since "Give a place" as a Save, not a Cancel (D14).
  */
-export const MapWithPins = (props: MapWithPinsProps) => {
+const useAddWithSaves = (onSaved: (chain: PolityPart[]) => void) => {
+  const [saves, setSaves] = useState(0);
+  const markSaved = useCallback(
+    (chain: PolityPart[]) => {
+      setSaves(count => count + 1);
+      onSaved(chain);
+    },
+    [onSaved]
+  );
+
+  return { add: useAddPin(markSaved), saves };
+};
+
+/** The loads, the add-pin flow, the open Pin, the filters and the Person panel that the map joins. */
+const useMapState = () => {
   const pins = usePins();
   const { data } = pins;
   const phone = usePhone();
   const loads = useLoads(pins, phone);
   const messages = useSearchMessage();
   const { onSaved, saved } = useSaveToast(phone, messages.close);
-  const add = useAddPin(onSaved);
+  const { add, saves } = useAddWithSaves(onSaved);
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
-  const { close, open, openPin } = useOpenPin(data, add.closeClick);
+  const { close, open, openId, openPin } = useOpenPin(data, add.closeClick);
   const names = usePlaceNames(openPin);
   const filtered = useFilteredPins(data, years, open, close, loads);
   const { forms, person } = usePersonForms(add, {
@@ -637,21 +671,91 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     phone,
     years,
   });
-  const personSearch = usePersonSearch({
-    filters: filtered.filters.onChange,
-    keeps: filtered.keeps,
+
+  return {
+    add,
+    close,
+    data,
+    filtered,
+    forms,
+    loads,
     messages,
-    onClose: close,
-    onOpen: openPin,
-    onPerson: person.show,
-    people: loads.people.people,
+    names,
+    open,
+    openId,
+    openPin,
+    person,
     phone,
-    pins: data,
-    places: loads.places.places,
-    ready: loads.ready,
-    unmapped: filtered.unmapped,
+    saved,
+    saves,
+    setYears,
     years,
+  };
+};
+
+type MapState = ReturnType<typeof useMapState>;
+
+/** The search of the map: a pick of a Person or a Place. */
+const usePersonPick = (state: MapState) =>
+  usePersonSearch({
+    filters: state.filtered.filters.onChange,
+    keeps: state.filtered.keeps,
+    messages: state.messages,
+    onClose: state.close,
+    onOpen: state.openPin,
+    onPerson: state.person.show,
+    people: state.loads.people.people,
+    phone: state.phone,
+    pins: state.data,
+    places: state.loads.places.places,
+    ready: state.loads.ready,
+    unmapped: state.filtered.unmapped,
+    years: state.years,
   });
+
+/** The ocean list: it opens with the open id `OCEAN_ID` (PIN-10). */
+const useOcean = (state: MapState) =>
+  useOceanList({
+    close: state.close,
+    formOpen: state.add.panel !== undefined,
+    give: id => state.forms.edit!(id, undefined, true),
+    keeps: state.filtered.keeps,
+    loading: state.loads.people.loading,
+    onPerson: state.person.show,
+    open: state.openId === OCEAN_ID,
+    openPin: state.openPin,
+    people: state.loads.people.people,
+    phone: state.phone,
+    saves: state.saves,
+    unmapped: state.filtered.unmapped,
+    years: state.years,
+  });
+
+/**
+ * The map with its Pins. The Pins load once; a failed load shows an error toast with "Try again".
+ * Until the Pins load, the layer holds none, so the "Pins" row reads "0 of 0". A click on a Pin
+ * opens its popup (PIN-02). Nothing saves the Event window, so each load starts at the default
+ * (MAP-10 can add the URL later).
+ */
+export const MapWithPins = (props: MapWithPinsProps) => {
+  const state = useMapState();
+  const {
+    add,
+    close,
+    data,
+    filtered,
+    forms,
+    loads,
+    messages,
+    names,
+    open,
+    person,
+    saved,
+    setYears,
+    years,
+  } = state;
+  const personSearch = usePersonPick(state);
+  const ocean = useOcean(state);
   const popup = { onNames: names.onNames, onPerson: person.show, pins: data };
 
   return (
@@ -665,10 +769,12 @@ export const MapWithPins = (props: MapWithPinsProps) => {
         layers={filtered.layers}
         onClosePin={close}
         onEmptyClick={add.onEmptyClick}
-        onOpenPin={openPin}
+        onOpenPin={ocean.onOpenPin}
         panel={add.panel ?? person.panel}
         pin={
-          open && pinProp(open, years, close, forms, loads.places.loaded, popup)
+          ocean.pin ??
+          (open &&
+            pinProp(open, years, close, forms, loads.places.loaded, popup))
         }
         search={personSearch.search}
         sheet={person.sheet}

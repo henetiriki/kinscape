@@ -190,6 +190,9 @@ export const PersonSheet = ({
   </Sheet>
 );
 
+/** The name of the panel. `focusPanel` finds the panel by it. */
+export const PERSON_PANEL_LABEL = 'Person panel';
+
 /**
  * The left panel of the map for one Person: the name, the life dates and Close, over the list of
  * Pins that scrolls (EXP-05). `view` sets the state: loading, failed, loaded or unknown. In each
@@ -219,7 +222,7 @@ export const PersonPanel = ({
   return (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Esc inside the panel closes it; the panel itself is not a tab stop
     <aside
-      aria-label='Person panel'
+      aria-label={PERSON_PANEL_LABEL}
       className={styles.panel}
       data-state={view.state}
       onKeyDown={closeOnEscape}>

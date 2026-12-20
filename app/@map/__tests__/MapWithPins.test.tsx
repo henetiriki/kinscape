@@ -38,6 +38,13 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('@ks/features/map', async () => ({
+  CLOSE_SELECTOR: (await import('@ks/features/map/components/OceanList'))
+    .CLOSE_SELECTOR,
+  focusPanel: vi.fn(),
+  giveSelector: (await import('@ks/features/map/components/OceanList'))
+    .giveSelector,
+  GROUP_SELECTOR: (await import('@ks/features/map/components/OceanList'))
+    .GROUP_SELECTOR,
   halosLayer: (await import('@ks/features/map/layers/halos')).halosLayer,
   MapShell: (props: {
     layers: Layer[];
@@ -75,6 +82,8 @@ vi.mock('@ks/features/map', async () => ({
     );
   },
   markFilterChange: vi.fn(),
+  OCEAN_ID: (await import('@ks/features/map/layers/pins')).OCEAN_ID,
+  OceanList: (await import('@ks/features/map/components/OceanList')).OceanList,
   PersonPanel: (await import('@ks/features/map/components/PersonPanel'))
     .PersonPanel,
   PersonSheet: (await import('@ks/features/map/components/PersonPanel'))
@@ -899,7 +908,11 @@ describe('the Pin popup', () => {
     await screen.findByRole('heading', { name: 'Example Person' });
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
 
-    expect(edit).toHaveBeenCalledExactlyOnceWith(FIRST.id, FIRST.placeId);
+    expect(edit).toHaveBeenCalledExactlyOnceWith(
+      FIRST.id,
+      FIRST.placeId,
+      undefined
+    );
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(
       fetchStub.mock.calls.filter(([url]) => String(url).endsWith('/edit'))
@@ -964,7 +977,11 @@ describe('the Pin popup', () => {
       );
 
       // The inferred Place is not the Pin's own, so the form gets no Place id.
-      expect(edit).toHaveBeenCalledExactlyOnceWith(INFERRED.id, undefined);
+      expect(edit).toHaveBeenCalledExactlyOnceWith(
+        INFERRED.id,
+        undefined,
+        true
+      );
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 
@@ -1695,6 +1712,59 @@ describe('the filters', () => {
         lastShell().filters.onChange({ ...NO_FILTERS, surnames: ['Botha'] })
       );
       expect(countOn('1850-06-01')).toBe(1);
+    });
+
+    // PIN-10
+    it('opens the list on a press on the group, as the open Pin "ocean", and closes it on a press on a Pin', async () => {
+      mapDay.value = toDay('1850-06-01');
+      fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
+      renderMap();
+      await waitFor(() => expect(groupsOn('1850-06-01')).toHaveLength(1));
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(lastShell().pin).toBeUndefined();
+      act(() => lastShell().onOpenPin('ocean'));
+      expect(lastShell().pin.open.id).toBe('ocean');
+      expect(lastShell().pin.ownEscape).toBe(true);
+      screen.getByRole('dialog', { name: 'Pins with no known place' });
+      expect(screen.getAllByRole('listitem')).toHaveLength(1);
+      act(() => lastShell().onOpenPin(PINS[0].id));
+      expect(lastShell().pin.open.id).toBe(PINS[0].id);
+      expect(
+        screen.queryByRole('dialog', { name: 'Pins with no known place' })
+      ).toBeNull();
+    });
+
+    // PIN-02
+    it('opens the edit form with "Place not known" off from "Give a place" of a row', async () => {
+      const edit = vi.fn();
+
+      mapDay.value = toDay('1850-06-01');
+      addPin.mockReturnValue({ edit });
+      fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
+      renderMap();
+      await waitFor(() => expect(groupsOn('1850-06-01')).toHaveLength(1));
+      act(() => lastShell().onOpenPin('ocean'));
+      fireEvent.click(screen.getByRole('button', { name: /Give a place/ }));
+      expect(edit).toHaveBeenCalledExactlyOnceWith(
+        UNMAPPED.id,
+        undefined,
+        true
+      );
+    });
+
+    // PIN-10
+    it('closes the list on a close of the Pin popup, and closes the click popup when it opens', async () => {
+      const closeClick = vi.fn();
+
+      mapDay.value = toDay('1850-06-01');
+      addPin.mockReturnValue({ closeClick });
+      fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
+      renderMap();
+      await waitFor(() => expect(groupsOn('1850-06-01')).toHaveLength(1));
+      act(() => lastShell().onOpenPin('ocean'));
+      expect(closeClick).toHaveBeenCalled();
+      act(() => lastShell().onClosePin());
+      expect(lastShell().pin).toBeUndefined();
     });
 
     // PIN-10

@@ -9,12 +9,13 @@ import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 
 const markFilterChange = vi.hoisted(() => vi.fn());
 
-vi.mock('@ks/features/map', () => ({ markFilterChange }));
+vi.mock('@ks/features/map', () => ({ markFilterChange, OCEAN_ID: 'ocean' }));
 
 import {
   usePersonSearch,
   useSearchMessage,
 } from '@ks/app/@map/usePersonSearch';
+import { OCEAN_ID } from '@ks/features/map/layers/pins';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { OCEAN_POINT, OCEAN_ZOOM } from '@ks/lib/domain/map/view.mts';
@@ -332,16 +333,20 @@ describe('usePersonSearch', () => {
     } as unknown as UnmappedPin;
     const UNMAPPED = [LATER, HOME_UNMAPPED];
 
-    it('goes to the ocean group at zoom 6 on the day of the first pin, with no popup', () => {
+    // PIN-10
+    it('goes to the ocean group at zoom 6 on the day of the first pin, and opens the list when the move ends', () => {
       render(<Harness pins={[BIRTH]} unmapped={UNMAPPED} />);
 
       const move = pick('anna')!;
 
       expect(move).toEqual({
         day: HOME_UNMAPPED.span.validFrom,
+        onEnd: expect.any(Function),
         position: OCEAN_POINT,
         zoom: OCEAN_ZOOM,
       });
+      move.onEnd!();
+      expect(onOpen).toHaveBeenCalledExactlyOnceWith(OCEAN_ID);
       expect(onPerson).toHaveBeenCalledExactlyOnceWith('anna', 'Anna Botha');
     });
 

@@ -132,16 +132,9 @@ class Component extends DCLogic {
     });
 
     // GEO.2: a Pin with an inferred Place, the ocean group of Pins with no known place, and the list of the group.
-    // No component draws the dashed ring or the list on a board yet. The board Draft-ocean-list draws the list the same way and lists its sizes.
+    // No component draws the dashed ring on a board yet.
     const inferred = variant === 'inferred' || variant === 'popup-inferred';
     const ocean = variant.startsWith('ocean');
-    const imp = (name, props, inner = '') => `<x-import component-from-global-scope="KinScape.${name}"${Object.entries(props).map(([key, value]) => ` ${key}="${value}"`).join('')}>${inner}</x-import>`;
-    const COLUMN = gap => `display: flex; flex-direction: column; gap: var(--space-gap-${gap})`;
-    const eventLine = (event, text, colour) => `<span style="display: flex; align-items: center; gap: var(--space-gap-xs); font-size: var(--size-icon-s); color: ${colour}">${imp('EventGlyph', { event })}${TEXT('overline', text)}</span>`;
-    // Close sits 8px up and right, as the Pin popup puts it.
-    const closeButton = `<span style="flex: none; margin: calc(-1 * var(--space-inset-xs)) calc(-1 * var(--space-inset-xs)) 0 0">${imp('IconButton', { label: 'Close' }, imp('Icon', { name: 'close', size: 'm' }))}</span>`;
-    // The frame of the Pin popup: a floating surface, 304px wide, with its pointer on the right edge, popup-point-y down.
-    const popupFrame = (name, body) => imp('Surface', { level: 'floating' }, `<div role="dialog" aria-label="${name}" style="position: relative; box-sizing: border-box; ${COLUMN('s')}; padding: var(--space-inset-m); width: var(--layout-popup-width)"><span aria-hidden="true" data-own="drawing" style="position: absolute; left: 100%; top: var(--layout-popup-point-y); translate: -50% -50%; rotate: 45deg; width: var(--size-pointer); height: var(--size-pointer); background: var(--surface)"></span>${body}</div>`);
     // A box at a board point.
     const atPoint = (x, y, offset, ...parts) => h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: offset, zIndex: 'var(--z-popup)', '--point-x': `${x}px`, '--point-y': `${y}px` } }, ...parts);
     // The popup of a Pin with an inferred Place (PIN-10): the line names the Pin that gave the Place, with "Give a place" under it.
@@ -164,30 +157,30 @@ class Component extends DCLogic {
 
     // The Pins with no known place on the Map date, as the list sorts them: by date, then by surname (D6 A).
     const NO_PLACE = [
-      ['Hester Botha', 'baptism', 'Baptism', 'In 1896', '1896'],
-      ['Johannes du Toit', 'marriage', 'Marriage', 'In 1897', '1897'],
-      ['Anna Joubert', 'residence', 'Residence', 'From 1897 to 1903', 'FROM 1897 TO 1903'],
-      ['Pieter Kruger', 'birth', 'Birth', 'About 1899', 'ABT 1899'],
-      ['Maria Rossouw', 'birth', 'Birth', 'About 1899', 'ABT 1899'],
-      ['Elsie Marais', 'occupation', 'Occupation', 'In 1900', '1900'],
-      ['Sarel Nel', 'land', 'Land', 'In 1900', '1900'],
-      ['Jacobus Coetzee', 'death', 'Death', 'In 1901', '1901'],
-      ['Susanna Pretorius', 'divorce', 'Divorce', 'In 1902', '1902'],
-      ['Willem Steyn', 'burial', 'Burial', 'In 1902', '1902'],
-      ['Johanna van der Merwe', 'other', 'Other', 'About 1903', 'ABT 1903'],
-      ['Daniel Visser', 'residence', 'Residence', 'From 1904 to 1906', 'FROM 1904 TO 1906']
-    ];
-    // A row: the Person link and "Give a place" on one line, then the lines of a Pin row: event type, reading, recorded date.
-    const noPlaceRow = ([name, event, text, reading, recorded]) => `<li style="${COLUMN('xs')}; padding: var(--space-inset-s) 0; border-top: var(--border-hairline) solid var(--line)"><div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-gap-xs)">${imp('TextLink', { href: '#' }, name)}${imp('TextLink', { 'aria-label': `Give a place, ${text}, ${reading.charAt(0).toLowerCase()}${reading.slice(1)}`, href: '#' }, 'Give a place')}</div>${eventLine(event, text, 'var(--ink-3)')}${TEXT('title', reading)}${TEXT('monoCaption', recorded)}</li>`;
-    // The heading stays; the rows scroll under it. A long list caps the rows at 456px.
-    const oceanList = (shown, scrolls) => {
-      const heading = `<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-gap-xs)">${imp('Text', { as: 'h3', style: 'margin: 0', variant: 'h3' }, 'Pins with no known place')}${closeButton}</div>`;
-      const list = `<ul${scrolls ? ' data-own="shape"' : ''} style="margin: 0; padding: 0; list-style: none; overflow-y: auto${scrolls ? '; max-height: 456px' : ''}">${shown.map(noPlaceRow).join('')}</ul>`;
-
-      return `<div data-own="drawing" style="position: absolute; right: 100%; top: 0; margin-right: var(--space-gap-l); translate: 0 calc(var(--size-touch) / 2 - var(--layout-popup-point-y))">${popupFrame('Pins with no known place', heading + list)}</div>`;
-    };
+      ['baptism', 'Hester Botha', 1896],
+      ['marriage', 'Johannes du Toit', 1897],
+      ['death', 'Maria Joubert', 1897],
+      ['residence', 'Pieter Rossouw', 1898],
+      ['birth', 'Anna Rossouw', 1899],
+      ['burial', 'Jan Botha', 1900],
+      ['baptism', 'Sara du Toit', 1901],
+      ['marriage', 'Willem Joubert', 1902],
+      ['death', 'Elsie Botha', 1903],
+      ['land', 'Hendrik Rossouw', 1904],
+      ['occupation', 'Susanna du Toit', 1905],
+      ['other', 'Gert Joubert', 1906]
+    ].map(([event, name, year], index) => ({ event, id: `ocean-${index}`, name, onGive: noop, onName: noop, reading: `In ${year}`, recorded: String(year) }));
     // The group sits at 16.5° east, 34.5° south (GEO.10 D1 A). The ocean boards pan the map there: the point is 720px across and 240px down the board, 236.6 across and 839.6 down in the map drawing.
     const O = { x: 720, y: 240 };
+    // KinScape.OceanList on the right of the group, in the column that the app places it in. It starts popup-gap past the edge of the group. The spacer holds it popup-point-y above the group and shrinks first, so a long list moves up, then its rows scroll.
+    const clearGroup = node => {
+      const group = node && node.parentElement.querySelector('button[aria-label^="No known place"]');
+      if (group) node.style.setProperty('--clear', `${group.offsetWidth / 2}px`);
+    };
+    const placedList = rows => h('div', { 'data-own': 'drawing', ref: clearGroup, style: { bottom: 'calc(var(--layout-furniture-bottom) + var(--layout-dock-height))', display: 'flex', flexDirection: 'column', left: 'var(--point-x)', pointerEvents: 'none', position: 'absolute', top: 'var(--layout-furniture-top)', translate: 'calc(var(--clear, 0px) + var(--layout-popup-gap))', zIndex: 'var(--z-popup)', '--point-x': `${O.x}px`, '--point-y': `${O.y}px` } },
+      h('div', { style: { flex: '0 1 calc(var(--point-y) - var(--layout-popup-point-y) - var(--layout-furniture-top))', minHeight: 0 } }),
+      h('div', { style: { display: 'grid', flex: '0 0 auto', gridTemplateRows: 'minmax(0, 1fr)', maxHeight: '100%', minHeight: 0, pointerEvents: 'auto' } }, h(K.OceanList, { onClose: noop, rows })),
+      h('span', { 'aria-hidden': true, style: { background: 'var(--surface)', height: 'var(--size-pointer)', left: 0, position: 'absolute', rotate: '45deg', top: 'calc(var(--point-y) - var(--layout-furniture-top))', translate: '-50% -50%', width: 'var(--size-pointer)' } }));
     const OCEAN_VIEW = { x: -90.6, y: 730.5 };
     const OCEAN_PINS = [pin(941, 162), pin(1060, 126), pin(1369, 197)].join('') + `<g data-own="drawing" font-family="Public Sans, sans-serif" font-style="italic" font-size="13" fill="#56615A" stroke="#C9D5D2" stroke-width="3" stroke-linejoin="round" paint-order="stroke" style="letter-spacing: 2px"><text x="500" y="600" text-anchor="middle">ATLANTIC OCEAN</text><text x="1250" y="580" text-anchor="middle">INDIAN OCEAN</text></g>`;
     const view = text => ocean ? text
@@ -222,7 +215,7 @@ class Component extends DCLogic {
       const listed = variant !== 'ocean';
       below = OCEAN_PINS;
       // The group is KinScape.OceanGroup with a press handler, so it is the button that opens the list.
-      popup = atPoint(O.x, O.y, '-50% -50%', h(K.OceanGroup, { count: shown.length, onClick: noop, selected: listed }), listed ? mount(oceanList(shown, variant === 'ocean-list-long')) : null);
+      popup = h(React.Fragment, null, atPoint(O.x, O.y, '-50% -50%', h(K.OceanGroup, { count: shown.length, onClick: noop, selected: listed })), listed ? placedList(shown) : null);
     } else {
       below += pin(P.x, P.y) + selected;
       popup = pinPopup(hasPlace || dialog || variant === 'popup-chain' || variant === 'popup-chain-range' ? 'loaded' : variant === 'popup-chain-loading' ? 'loading' : variant);

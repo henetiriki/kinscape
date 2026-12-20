@@ -473,6 +473,35 @@ export const TWELVE_PINS = [
   reading: `In ${1888 + index * 2}`,
 }));
 
+/** The Pins of the ocean list boards: a Baptism of 1896, then a Marriage, a Death and more of 1897 and later (PIN-10). Synthetic names. */
+const OCEAN_SAMPLES = [
+  ['baptism', 'Hester Botha', 1896],
+  ['marriage', 'Johannes du Toit', 1897],
+  ['death', 'Maria Joubert', 1897],
+  ['residence', 'Pieter Rossouw', 1898],
+  ['birth', 'Anna Rossouw', 1899],
+  ['burial', 'Jan Botha', 1900],
+  ['baptism', 'Sara du Toit', 1901],
+  ['marriage', 'Willem Joubert', 1902],
+  ['death', 'Elsie Botha', 1903],
+  ['land', 'Hendrik Rossouw', 1904],
+  ['occupation', 'Susanna du Toit', 1905],
+  ['other', 'Gert Joubert', 1906],
+] as const;
+
+/**
+ * The first `count` rows of the ocean list boards, with no press handler: the screens add the
+ * handlers they need. The synthetic Persons are not in the Tree.
+ */
+export const oceanSampleRows = (count: number) =>
+  OCEAN_SAMPLES.slice(0, count).map(([event, name, year], index) => ({
+    event: event as (typeof EVENT_TYPES)[number],
+    id: `ocean-${index}`,
+    name,
+    reading: `In ${year}`,
+    recorded: String(year),
+  }));
+
 /** What the details add to a loaded `PinPopup`. */
 export const PIN_DETAILS = {
   address: 'Farm Example, district Example',

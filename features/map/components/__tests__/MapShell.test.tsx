@@ -70,7 +70,7 @@ vi.mock('@ks/features/map/components/MapView', async () => {
 
 import { squareLookup } from '@ks/features/map/__tests__/square-lookup';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
-import { MapShell } from '@ks/features/map/components/MapShell';
+import { focusPanel, MapShell } from '@ks/features/map/components/MapShell';
 import { halosLayer } from '@ks/features/map/layers/halos';
 import { PINS_LAYER_ID, pinsLayer } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
@@ -1648,6 +1648,36 @@ describe('the pre-boundary notice', () => {
   });
 });
 
+// PIN-10
+describe('focusPanel', () => {
+  it('focuses the selected tab', () => {
+    render(
+      <MapShell
+        {...account}
+        coverage={coverage}
+        layers={layers}
+        sources={sources}
+      />
+    );
+    focusPanel();
+    expect(screen.getByRole('tab', { selected: true })).toHaveFocus();
+  });
+
+  it('focuses Close of the Person panel when no tab shows', () => {
+    render(
+      <aside aria-label='Person panel'>
+        <button aria-label='Close' type='button' />
+      </aside>
+    );
+    focusPanel();
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+  });
+
+  it('focuses nothing when neither shows', () => {
+    expect(() => focusPanel()).not.toThrow();
+  });
+});
+
 // PIN-02
 describe('the Pin popup', () => {
   const today = dayOf(new Date());
@@ -1743,6 +1773,23 @@ describe('the Pin popup', () => {
     expect(onClosePin).not.toHaveBeenCalled();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClosePin).toHaveBeenCalledOnce();
+  });
+
+  // PIN-10
+  it('leaves the Esc to a popup that closes itself', () => {
+    const onClosePin = vi.fn();
+
+    renderPin({
+      onClosePin,
+      pin: {
+        open,
+        ownEscape: true,
+        popup,
+        shown: { validFrom: asDay(today - 100), validTo: null },
+      },
+    });
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClosePin).not.toHaveBeenCalled();
   });
 
   it('keeps the popup when a dialog owns the Esc', () => {

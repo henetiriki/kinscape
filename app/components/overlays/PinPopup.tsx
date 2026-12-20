@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 
 import type {
   PinPlace,
@@ -184,30 +184,36 @@ const Actions = ({
   );
 };
 
+/** Closes a popup on an Esc that starts inside it. */
+export const escCloses =
+  (onClose?: () => void) => (press: KeyboardEvent<HTMLElement>) => {
+    if (press.key === 'Escape') onClose?.();
+  };
+
 /** The frame of a floating popup: the surface, the pointer and Esc. `ClickPopup` shares it. */
 export const Floating = ({
   children,
   label,
   loading = false,
   onClose,
+  pointer = 'right',
 }: {
   children: ReactNode;
   /** The dialog name. */
   label: string;
   loading?: boolean;
+  /** The edge of the pointer: the popup on the left of its point has it on the right edge. `none` leaves the pointer to `PlacedAt`. */
+  pointer?: 'left' | 'none' | 'right';
 } & Pick<PinPopupArgs, 'onClose'>) => (
   // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Esc inside the popup closes it; the popup itself is not a tab stop
   <div
     aria-busy={loading || undefined}
     aria-label={label}
     className={styles.popup}
-    onKeyDown={press => {
-      if (press.key === 'Escape') {
-        onClose?.();
-      }
-    }}
+    data-pointer={pointer}
+    onKeyDown={escCloses(onClose)}
     role='dialog'>
-    <PopupPointer className={styles.pointer} />
+    {pointer !== 'none' && <PopupPointer className={styles.pointer} />}
     {children}
   </div>
 );

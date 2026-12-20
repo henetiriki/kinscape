@@ -40,6 +40,9 @@ export const CountMarker = ({
   </button>
 );
 
+/** The text of the ocean group, and the start of its name. The list finds the group by it. */
+export const OCEAN_GROUP_NAME = 'No known place';
+
 /**
  * The ocean group (PIN-10): one pill, "No known place · {count}", for the Unmapped pins on the Map
  * date. The name is "No known place · {count} Pins", or "· 1 Pin". With `onClick` it is a button
@@ -57,7 +60,7 @@ export const OceanGroup = ({
   selected?: boolean;
   state?: ControlState;
 }) => {
-  const name = `No known place · ${count} ${count === 1 ? 'Pin' : 'Pins'}`;
+  const name = `${OCEAN_GROUP_NAME} · ${count} ${count === 1 ? 'Pin' : 'Pins'}`;
   const inner = (
     <span className={styles.frame}>
       {selected && (
@@ -68,7 +71,7 @@ export const OceanGroup = ({
           data-testid='ring'
         />
       )}
-      <span className={styles.pill}>No known place · {count}</span>
+      <span className={styles.pill}>{`${OCEAN_GROUP_NAME} · ${count}`}</span>
     </span>
   );
 

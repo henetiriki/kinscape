@@ -2156,6 +2156,42 @@ it('saves a Pin with no Place with the control on, and no coordinates', async ()
   ).toMatchObject({ address: 'Farm Example', place: { kind: 'none' } });
 });
 
+// PIN-02, PIN-10 (GEO.11). "Give a place" starts the edit form with the control off.
+it('starts the control on for the edit of a Pin with no Place', async () => {
+  setupUnplaced();
+  await ready();
+  expect(control().checked).toBe(true);
+});
+
+const setupGive = () =>
+  setup({
+    edit: {
+      id: PIN_ID,
+      placeId: undefined,
+      query: query({ data: UNPLACED as EditQuery['data'] }),
+    },
+    give: true,
+  });
+
+it('starts the control off with `give`, so the Place fields show', async () => {
+  setupGive();
+  await ready();
+  expect(control().checked).toBe(false);
+  screen.getByLabelText('Coordinates');
+});
+
+// PIN-02 (GEO.11). The focus.
+it('focuses the first field when the fields load with `give`', async () => {
+  setupGive();
+  await waitFor(() => expect(screen.getByLabelText('Person')).toHaveFocus());
+});
+
+it('moves no focus when the edit has no `give`', async () => {
+  setupUnplaced();
+  await ready();
+  expect(screen.getByLabelText('Person')).not.toHaveFocus();
+});
+
 it('shows no control in a form with a fixed Place', async () => {
   setup({ place: FIXED });
   await ready();

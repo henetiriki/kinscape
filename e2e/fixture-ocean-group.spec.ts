@@ -33,7 +33,7 @@ const BIRTH = {
 };
 
 const group = (page: Page, name: string) =>
-  page.getByRole('img', { exact: true, name });
+  page.getByRole('button', { exact: true, name });
 
 /** Loads the map with these Unmapped pins, and counts the requests for `/data/pins`. */
 const start = async (page: Page, unmapped: unknown[]) => {
@@ -111,13 +111,13 @@ test.describe('the ocean group on the researcher Tree', () => {
   });
 
   // PIN-10
-  test('is no button, and the "Pins" row hides it and counts it', async ({
+  test('is a button, and the "Pins" row hides it and counts it', async ({
     page,
   }) => {
     await start(page, [RESIDENCE]);
     await expect(
       page.getByRole('button', { name: /No known place/ })
-    ).toHaveCount(0);
+    ).toHaveCount(1);
     await expect(
       page.getByText('1 of 1 shown on this date', { exact: true })
     ).toBeVisible();

@@ -1,15 +1,13 @@
-import { beforeEach, expect, it, vi } from 'vitest';
-
-const session = vi.hoisted(() => vi.fn());
-
-vi.mock('@ks/server/auth/current.mts', () => ({ currentSession: session }));
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
 
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
-import { GET } from '@ks/app/data/polities/route';
+import { dynamic, GET } from '@ks/app/map/polities.geojson/route';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { polityCollection } from '@ks/lib/domain/map/features.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
-import { loadAppData } from '@ks/server/boundaries/app-data';
+import { appData, loadAppData } from '@ks/server/boundaries/app-data';
 
 type Feature = {
   properties: {
@@ -26,12 +24,8 @@ const UNION_ONLY = [
   'transvaal',
 ];
 
-beforeEach(() => {
-  session.mockResolvedValue({ accountId: 'a', email: 'a@example.test' });
-});
-
 const featuresOn = async (kind: string, isoDate: string) => {
-  const { features } = (await (await GET()).json()) as { features: Feature[] };
+  const { features } = (await GET().json()) as { features: Feature[] };
 
   return features.filter(
     ({ properties }) =>
@@ -43,13 +37,40 @@ const namesOn = async (isoDate: string) =>
   (await featuresOn('label', isoDate)).map(f => f.properties.name).toSorted();
 
 // NFR-03
-it('answers 401, with no data, when there is no valid session', async () => {
-  session.mockResolvedValue(undefined);
+it('is built once, with no session', () => {
+  expect(dynamic).toBe('force-static');
+  expect(GET().status).toBe(200);
+  expect(GET().headers.get('content-type')).toBe('application/geo+json');
+});
 
-  const response = await GET();
+// BND-06
+it('holds the features of polityCollection', async () => {
+  const { features } = (await GET().json()) as { features: unknown };
 
-  expect(response.status).toBe(401);
-  expect(await response.text()).toBe('');
+  expect(features).toEqual(
+    JSON.parse(JSON.stringify(polityCollection(appData()).features))
+  );
+});
+
+// NFR-08
+it('lists the five cited sources, each equal to its row in data/sources.json', async () => {
+  const { sources } = (await GET().json()) as { sources: { id: string }[] };
+  const raw = (
+    JSON.parse(readFileSync('data/sources.json', 'utf8')) as {
+      sources: { id: string }[];
+    }
+  ).sources;
+
+  expect(sources.map(row => row.id).toSorted()).toEqual([
+    'afrith-provinces-1910',
+    'afrith-provinces-1994',
+    'hdx-cod-ab-zaf',
+    'natural-earth-admin-1',
+    'natural-earth-admin-1-v4',
+  ]);
+  for (const row of sources) {
+    expect(row).toEqual(raw.find(({ id }) => id === row.id));
+  }
 });
 
 // MAP-01, MAP-05, BND-01
@@ -193,7 +214,7 @@ it('switches shapes on 2006-03-01 and 2009-04-03 with one label each day', async
 
 // MAP-06
 it('dates every feature inside the data and never past today', async () => {
-  const { features } = (await (await GET()).json()) as { features: Feature[] };
+  const { features } = (await GET().json()) as { features: Feature[] };
 
   for (const { properties } of features) {
     expect(properties.validFrom).toBeGreaterThanOrEqual(toDay('1910-05-31'));

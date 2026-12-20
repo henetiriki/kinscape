@@ -9,7 +9,7 @@ The left panel of the map for one Person: the name, the life dates and Close, ov
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
 | `onClose` | `() => void` | yes |  |
-| `onEdit` | `((pin: ListedPin) => void)` | no |  |
-| `onSelect` | `(pin: ListedPin) => void` | yes |  |
+| `onEdit` | `((pin: RowPin) => void)` | no |  |
+| `onSelect` | `(pin: RowPin) => void` | yes |  |
 | `view` | `PersonPanelView` | yes |  |
 | `years` | `number` | yes |  |

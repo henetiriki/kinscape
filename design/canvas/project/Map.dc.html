@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["default","loading","empty-tree","empty-date","empty-date-filters","districts","offline","account","account-proposed","sources","date-invalid","search","search-other-name","search-no-match","search-filters-hide","search-place-no-pins","search-place-filters-hide","person","person-early","person-loading","person-failed","person-no-pins","person-unknown","person-no-place","legend-no-place"],"default":"default"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["default","loading","empty-tree","empty-date","empty-date-filters","districts","offline","account","account-proposed","sources","date-invalid","search","search-other-name","search-no-match","search-filters-hide","search-place-no-pins","search-place-filters-hide","person","person-early","person-loading","person-failed","person-no-pins","person-unknown","person-no-place","person-unmapped","legend-no-place"],"default":"default"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -138,48 +138,7 @@ class Component extends DCLogic {
     const { drawn, keepSelected, personPanel, searchEmpty, searchResults, toastBox } = window.KinScapeBoard;
     // The Person panel forms (EXP-05). The panel takes the left slot in place of the Layers and Filters tabs: a Person and a state.
     // A desktop pick opens the panel, so the filters-hide toast sits beside Maria's loaded panel (#1483 plan D4).
-    const PERSON = { person: ['maria', 'loaded'], 'search-filters-hide': ['maria', 'loaded'], 'person-early': ['jan', 'loaded'], 'person-failed': ['maria', 'failed'], 'person-loading': ['maria', 'loading'], 'person-no-pins': ['maria', 'no-pins'], 'person-unknown': ['maria', 'unknown'] }[variant];
-
-    // The Person panel of a Person with an inferred Place and an Unmapped pin (GEO.12). KinScapeBoard.personPanel takes no custom rows,
-    // so this draws its frame again. The two rows are hand drawn as Draft-pin-row-no-place.dc.html draws them: each has "Edit" and no chain.
-    const NO_PLACE_PIN = (event, id, place, reading, recorded, note) => {
-      const name = `${event[0].toUpperCase()}${event.slice(1)}, ${reading[0].toLowerCase()}${reading.slice(1)}`;
-      const noop = () => {};
-      const described = [place && `${id}-place`, `${id}-note`].filter(Boolean).join(' ');
-
-      return h('div', { key: id, style: { display: 'grid' } },
-        h('button', {
-          'aria-describedby': described,
-          'aria-label': name,
-          style: { background: 'transparent', border: 0, borderRadius: 'var(--radius-control)', boxSizing: 'border-box', color: 'var(--ink)', cursor: 'pointer', display: 'flex', flexDirection: 'column', font: 'inherit', gap: 'var(--space-gap-xs)', gridArea: '1 / 1', minHeight: 'var(--size-row-l)', minWidth: 0, padding: 'var(--space-inset-s)', position: 'relative', textAlign: 'start', width: 'auto' },
-          type: 'button'
-        },
-        h('span', { style: { alignItems: 'center', color: 'var(--ink-3)', display: 'flex', fontSize: 'var(--size-icon-s)', gap: 'var(--space-gap-xs)' } }, h(K.EventGlyph, { event }), h(K.Text, { variant: 'overline' }, event[0].toUpperCase() + event.slice(1))),
-        h(K.Text, { variant: 'title' }, reading),
-        h(K.Text, { variant: 'monoCaption' }, recorded),
-        place ? h(K.Text, { as: 'span', id: `${id}-place`, variant: 'body' }, place) : null,
-        h(K.Text, { id: `${id}-note`, variant: 'small' }, note)),
-        h('span', { style: { alignSelf: 'start', gridArea: '1 / 1', justifySelf: 'end', marginInlineEnd: 'var(--space-inset-s)', position: 'relative' } }, h(K.TextLink, { 'aria-label': `Edit, ${name}`, onClick: noop }, 'Edit')));
-    };
-    const noPlacePanel = () => {
-      const noop = () => {};
-      const { column, people } = window.KinScapeBoard;
-      const maria = people.maria;
-      const close = h('span', { style: { flex: 'none', margin: 'calc(-1 * var(--space-inset-xs)) calc(-1 * var(--space-inset-xs)) 0 0' } }, h(K.IconButton, { label: 'Close', onClick: noop }, h(K.Icon, { name: 'close', size: 'm' })));
-      const head = h('div', { style: { alignItems: 'flex-start', boxSizing: 'border-box', display: 'flex', gap: 'var(--space-gap-xs)', justifyContent: 'space-between', padding: 'var(--space-inset-m)' } },
-        h('div', { style: { ...column('var(--space-gap-2xs)'), minWidth: 0 } }, h(K.Text, { as: 'h3', style: { margin: 0 }, variant: 'h3' }, maria.name), h(K.Text, { as: 'span', variant: 'monoCaption' }, maria.dates)),
-        close);
-      const rows = [
-        h(K.PinRow, { key: 'birth', onEdit: noop, onSelect: noop, pin: maria.pins[0].pin }),
-        NO_PLACE_PIN('baptism', 'inferred', 'Wynberg', 'In 1851', '1851', 'Place inferred from Birth, about 1850'),
-        NO_PLACE_PIN('death', 'unmapped', null, 'In 1921', '1921', 'No known place: shown off the coast')
-      ];
-
-      return h('aside', { 'aria-label': 'Person panel', style: { background: 'var(--surface)', borderRadius: 'var(--radius-panel)', boxShadow: 'var(--shadow-raised)', boxSizing: 'border-box', display: 'flex', flex: 1, flexDirection: 'column', maxHeight: '100%', width: '100%' } },
-        head,
-        h('div', { style: { borderTop: 'var(--border-hairline) solid var(--line)', display: 'flex', flexDirection: 'column', minHeight: 0 } },
-          h('div', { style: { ...column('var(--space-gap-2xs)'), boxSizing: 'border-box', overflowY: 'auto', padding: 'var(--space-inset-xs)' } }, ...rows)));
-    };
+    const PERSON = { person: ['maria', 'loaded'], 'search-filters-hide': ['maria', 'loaded'], 'person-early': ['jan', 'loaded'], 'person-failed': ['maria', 'failed'], 'person-loading': ['maria', 'loading'], 'person-no-pins': ['maria', 'no-pins'], 'person-no-place': ['mariaInferred', 'loaded'], 'person-unmapped': ['anna', 'loaded'], 'person-unknown': ['maria', 'unknown'] }[variant];
 
     // The legend of the "Inferred place" and "No known place" rows (GEO.9, GEO.10). KinScape.Legend draws them when `rows` names them.
     const NO_PLACE_ROWS = ['border', 'approximate', 'contested', 'uncertain', 'inferred', 'noPlace', 'events'];
@@ -392,7 +351,7 @@ class Component extends DCLogic {
       overlay: notice,
       overlayAt: notice ? 'top' : undefined,
       // The values are the Panel samples of lib/design/samples.mts. The board holds the state, so a click changes the picture.
-      panel: variant === 'person-no-place' ? noPlacePanel() : PERSON ? personPanel(...PERSON) : vals.chrome ? h(K.Panel, {
+      panel: PERSON ? personPanel(...PERSON) : vals.chrome ? h(K.Panel, {
         bodyId: 'map-panel-body',
         end: tabs.filtersOn ? h(K.Button, null, 'Clear filters') : variant === 'legend-no-place' ? h(K.Legend, { rows: NO_PLACE_ROWS }) : h(K.Legend),
         gap: tabs.filtersOn ? 'l' : 'm',

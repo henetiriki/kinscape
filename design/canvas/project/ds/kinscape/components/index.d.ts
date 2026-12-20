@@ -202,10 +202,10 @@ export type LayerId = string;
 /** What `MapShell` calls to drive the map from the zoom card. */
 export type MapHandle = {
     /**
-     * Eases the map to `position` (longitude, latitude) at the closest zoom, with no animation under
-     * reduced motion. `onEnd` runs when the move ends.
+     * Eases the map to `position` (longitude, latitude) at `zoom`, or at the closest zoom, with no
+     * animation under reduced motion. `onEnd` runs when the move ends.
      */
-    centreOn: (position: [number, number], onEnd?: () => void) => void;
+    centreOn: (position: [number, number], onEnd?: () => void, zoom?: number) => void;
     fit: () => void;
     zoomIn: () => void;
     zoomOut: () => void;
@@ -247,6 +247,8 @@ export type PersonPanelView = {
 } | {
     state: 'unknown';
 };
+/** A row of the Person panel: a Pin with a Place, own or inferred, or an Unmapped pin (PIN-10). */
+export type RowPin = ListedPin | UnmappedPin;
 /**
  * The search of the map, which the caller owns: the bar on a desktop, the Account pill on a phone.
  * `results` and `onPick` get the `SearchMap`. `onPick` gives a `SearchPick`. `onMapDay` runs after
@@ -293,12 +295,13 @@ export type SearchMap = {
 /**
  * The move that a pick in the search asks of the map: the Map date, the point to centre on and what
  * runs when the move ends, for example, a step that opens the popup. Each part is optional: no `day`
- * leaves the Map date, and no `position` leaves the camera.
+ * leaves the Map date, and no `position` leaves the camera. No `zoom` gives the closest zoom.
  */
 export type SearchMove = {
     day?: Day;
     onEnd?: () => void;
     position?: [number, number];
+    zoom?: number;
 };
 /**
  * What a pick gives the shell: whether the pick shows a search message, and the move that the map
@@ -670,8 +673,6 @@ declare const pinFormSchema: z.ZodObject<{
     address: z.ZodDefault<z.ZodString>;
     id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PinId, string>>;
     date: z.ZodPipe<z.ZodString, z.ZodTransform<import("../dates/types.ts").FuzzyDate, string>>;
-    sources: z.ZodDefault<z.ZodString>;
-    notes: z.ZodDefault<z.ZodString>;
     eventType: z.ZodEnum<{
         other: "other";
         baptism: "baptism";
@@ -685,6 +686,8 @@ declare const pinFormSchema: z.ZodObject<{
         residence: "residence";
     }>;
     personId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PersonId, string>>;
+    sources: z.ZodDefault<z.ZodString>;
+    notes: z.ZodDefault<z.ZodString>;
 }, z.core.$strict>;
 /**
  * What `updatePinAction` takes: `pinFormSchema` with the `version` that the client read, and a
@@ -723,8 +726,6 @@ declare const pinUpdateSchema: z.ZodObject<{
     address: z.ZodDefault<z.ZodString>;
     id: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PinId, string>>;
     date: z.ZodPipe<z.ZodString, z.ZodTransform<import("../dates/types.ts").FuzzyDate, string>>;
-    sources: z.ZodDefault<z.ZodString>;
-    notes: z.ZodDefault<z.ZodString>;
     eventType: z.ZodEnum<{
         other: "other";
         baptism: "baptism";
@@ -738,6 +739,8 @@ declare const pinUpdateSchema: z.ZodObject<{
         residence: "residence";
     }>;
     personId: z.ZodPipe<z.ZodString, z.ZodTransform<import("../ids/types.ts").PersonId, string>>;
+    sources: z.ZodDefault<z.ZodString>;
+    notes: z.ZodDefault<z.ZodString>;
 }, z.core.$strict>;
 
 /** The days on which a Pin is the only Pin that its Place shows. */
@@ -773,11 +776,11 @@ export type CheckedPinUpdate = {
     placeId?: PinInput['placeId'];
     version: number;
 };
-/** What `firstPinOf` finds. `none`: the Person has no Pin. `off-map`: the map can show no Pin. `hidden`: the filters hide each Pin that the map can show; the Pin is the first of them. `kept`: the first Pin that the filters keep. `day` is the Map date for the Pin. */
+/** What `firstPinOf` finds. `none`: the Person has no Pin. `off-map`: the map can show no Pin. `hidden`: the filters hide each Pin that the map can show; the Pin is the first of them. `kept`: the first Pin that the filters keep. `day` is the Map date for the Pin. An Unmapped pin shows in the ocean group. */
 export type FirstPin = {
     day: Day;
     kind: 'hidden' | 'kept';
-    pin: MapPin;
+    pin: MapPin | UnmappedPin;
 } | {
     kind: 'none';
 } | {
@@ -1692,15 +1695,20 @@ export declare const PinFan: ({ children, looks, onOpen, pins, }: {
 }) => import("react").JSX.Element;
 export type PinFanProps = Parameters<typeof PinFan>[0];
 
+/** The Pin that gave an inferred Place: what its name needs. */
+type Giver = Pick<ListedPin, 'date1' | 'date2' | 'eventType' | 'qualifier'>;
 /**
  * One Pin of the Person panel (EXP-05). With no `reason` the content is one button that runs
  * `onSelect`. With a `reason` the Pin is not on the map, so the content is plain text with no hover.
- * `onEdit` adds an "Edit" link beside the content. Each handler gets the Pin.
+ * `onEdit` adds an "Edit" link beside the content. Each handler gets the Pin. `giver` is the Pin that
+ * gave the Place of an inferred Place (PIN-10). A row with an inferred Place or with no Place shows
+ * no chain (PIN-05).
  */
-export declare const PinRow: ({ onEdit, onSelect, pin, reason, state, }: {
-    onEdit?: (pin: ListedPin) => void;
-    onSelect?: (pin: ListedPin) => void;
-    pin: ListedPin;
+export declare const PinRow: ({ giver, onEdit, onSelect, pin, reason, state, }: {
+    giver?: Giver;
+    onEdit?: (pin: RowPin) => void;
+    onSelect?: (pin: RowPin) => void;
+    pin: RowPin;
     reason?: OffMapReason;
     state?: ControlState;
 }) => import("react").JSX.Element;
@@ -1710,10 +1718,11 @@ export type PinRowProps = Parameters<typeof PinRow>[0];
  * The Pin rows of one Person, in the order given (EXP-05). Each row gets its reason from
  * `offMapReasonOf`, with `years` as the Event window of the map. The phone sheet shows the same list.
  */
-declare const PinList: ({ onEdit, onSelect, pins, years, }: {
-    onEdit?: (pin: ListedPin) => void;
-    onSelect: (pin: ListedPin) => void;
+declare const PinList: ({ onEdit, onSelect, pins, unmapped, years, }: {
+    onEdit?: (pin: RowPin) => void;
+    onSelect: (pin: RowPin) => void;
     pins: ListedPin[];
+    unmapped: UnmappedPin[];
     years: number;
 }) => import("react").JSX.Element[];
 /**
@@ -1723,7 +1732,7 @@ declare const PinList: ({ onEdit, onSelect, pins, years, }: {
  */
 export declare const PersonSheet: ({ onClose, onSelect, open, view, years, }: {
     onClose: () => void;
-    onSelect: (pin: ListedPin) => void;
+    onSelect: (pin: RowPin) => void;
     open: boolean;
     view: PersonPanelView;
     years: number;
@@ -1736,8 +1745,8 @@ export declare const PersonSheet: ({ onClose, onSelect, open, view, years, }: {
  */
 export declare const PersonPanel: ({ onClose, onEdit, onSelect, view, years, }: {
     onClose: () => void;
-    onEdit?: (pin: ListedPin) => void;
-    onSelect: (pin: ListedPin) => void;
+    onEdit?: (pin: RowPin) => void;
+    onSelect: (pin: RowPin) => void;
     view: PersonPanelView;
     years: number;
 }) => import("react").JSX.Element;

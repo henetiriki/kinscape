@@ -8,6 +8,8 @@
 .github/agent/** @henetiriki
 .github/claude-plugins/** @henetiriki
 .github/workflows/** @henetiriki
+.jscpd-code.json @henetiriki
+.jscpd-tests.json @henetiriki
 AGENTS.md @henetiriki
 CLAUDE.md @henetiriki
 docs/patterns/** @henetiriki

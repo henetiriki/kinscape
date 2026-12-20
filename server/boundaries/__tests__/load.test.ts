@@ -9,7 +9,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { loadBoundaryData } from '@ks/server/boundaries/load.mts';
+import {
+  loadBoundaryData,
+  loadCoastline,
+} from '@ks/server/boundaries/load.mts';
 
 const square = {
   coordinates: [
@@ -329,5 +332,23 @@ describe('loadBoundaryData', () => {
       `${path}: features[7] geometry must be a MultiPolygon`,
       `${path}: features[8] geometry must be a MultiPolygon`,
     ]);
+  });
+
+  it('reads the lines of a coastline and skips a null or another geometry', () => {
+    const line = [
+      [0, 0],
+      [1, 1],
+    ];
+    const path = write(
+      'coast.geojson',
+      collection([
+        { geometry: { coordinates: line, type: 'LineString' } },
+        { geometry: { coordinates: [line, line], type: 'MultiLineString' } },
+        { geometry: null },
+        { geometry: { coordinates: [0, 0], type: 'Point' } },
+      ])
+    );
+
+    expect(loadCoastline(path)).toEqual([line, line, line]);
   });
 });

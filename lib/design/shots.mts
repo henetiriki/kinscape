@@ -10,11 +10,7 @@ const PHONE_BOARD = 'map-style-phone';
 const LANDSCAPE = new Set(['map-phone-landscape']);
 
 /** Boards taller than one screen. */
-const FULL_PAGE = new Set([
-  'draft-pin-row-no-place',
-  'fuzzy-date-readings',
-  'map-style',
-]);
+const FULL_PAGE = new Set(['fuzzy-date-readings', 'map-style']);
 
 /** Phone screens and the tall boards each have their own size. */
 export const shotFor = (name: string): Shot => {

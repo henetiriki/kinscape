@@ -2,7 +2,7 @@
 
 - **Spec:** #1517
 - **Requirement IDs:** [PIN-10](../docs/requirements.md#pin-10), [PIN-05](../docs/requirements.md#pin-05), [EXP-04](../docs/requirements.md#exp-04), [EXP-05](../docs/requirements.md#exp-05), [NFR-05](../docs/requirements.md#nfr-05)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -41,7 +41,7 @@ Behaviour 13 names no Person, Pins or dates for the new board. `person-panel-no-
 - **B.** Maria Rossouw, with a Birth "ABT 1850" and a Death "1921", both with no Place. Cost: two boards then draw Maria with Pins that one Tree cannot hold together.
 - **Other:** your own.
 
-Recommended: A, because each board then draws a Person that one Tree can hold.
+**Answer: A** (@henetiriki)
 
 **D10 · Where the row gets the Pin that gave the Place** · Decides: Tech lead
 
@@ -51,7 +51,7 @@ A `ListedPin` holds only the id of that Pin (`inferredFrom` in `lib/domain/pins/
 - **B.** `listedPins` adds the event type and the date parts of the giver to each `ListedPin`. Cost: a change to the route answer, `PersonPins` and their tests.
 - **Other:** your own.
 
-Recommended: A, because the row then names the same Pin that the panel shows.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

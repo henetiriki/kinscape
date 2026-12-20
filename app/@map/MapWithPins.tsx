@@ -453,8 +453,7 @@ const useNearest = (
 /**
  * The filters, the layers they draw and the `filters` prop of the shell. The filters live in state,
  * so a reload turns each chip on (MAP-10 can add the URL later). A filter that hides the open Pin
- * closes its popup. `nearest` is the day on which a kept Pin shows nearest to a day; it is
- * `undefined` until a Pin has loaded, so a Tree with no Pins gets no "No pins in {year}" notice.
+ * closes its popup.
  * The keeper finds the Persons that the tokens and the branch keep once for each filter change, so
  * a filter change sends no request (NFR-01).
  */

@@ -1647,7 +1647,9 @@ describe('the filters', () => {
         .layers.find((layer: Layer) => layer.id === 'pins')
         .markers(toDay(day), undefined, () => {})
         .filter(({ key }: { key: string }) => key === 'ocean');
+    const countOn = (day: string) => groupsOn(day)[0]?.node.props.count;
 
+    // PIN-10
     it('passes the Unmapped pins to the Pins row, and counts them in both numbers', async () => {
       fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
       renderMap();
@@ -1674,15 +1676,35 @@ describe('the filters', () => {
       expect(groupsOn('1850-06-01')).toHaveLength(0);
     });
 
+    // EXP-03
+    it('counts the Unmapped pins of the Persons that a surname keeps', async () => {
+      const second = {
+        ...UNMAPPED,
+        id: '01900000-0000-7000-b000-0000000000f2',
+        personId: idOf(PEOPLE[1]),
+      };
+
+      fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED, second]));
+      renderMap();
+      await waitFor(() => {
+        expect(lastShell().filters.people.disabled).toBe(false);
+        expect(countOn('1850-06-01')).toBe(2);
+      });
+      act(() =>
+        lastShell().filters.onChange({ ...NO_FILTERS, surnames: ['Botha'] })
+      );
+      expect(countOn('1850-06-01')).toBe(1);
+    });
+
+    // PIN-10
     it('gives `nearest` a day on which only an Unmapped pin shows', async () => {
       fetchStub.mockResolvedValue(tree([], [UNMAPPED]));
       renderMap();
       await waitFor(() => {
-        expect(lastShell().filters.nearest).toBeDefined();
+        expect(lastShell().filters.nearest?.(toDay('1900-01-01'), TODAY)).toBe(
+          toDay('1854-12-31')
+        );
       });
-      expect(lastShell().filters.nearest(toDay('1900-01-01'), TODAY)).toBe(
-        toDay('1854-12-31')
-      );
     });
 
     // PIN-10
@@ -1699,6 +1721,7 @@ describe('the filters', () => {
       });
     });
 
+    // PIN-10
     it('keeps the group after a failed reload (D9)', async () => {
       fetchStub.mockResolvedValueOnce(tree(PINS, [UNMAPPED]));
       renderWithReloader();
@@ -1707,18 +1730,15 @@ describe('the filters', () => {
       });
       fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
       fireEvent.click(screen.getByText('reload'));
-      await waitFor(() => {
-        expect(fetchStub).toHaveBeenCalledTimes(2);
-      });
+      await screen.findByText('Your pins did not load.');
       expect(groupsOn('1850-06-01')).toHaveLength(1);
     });
 
+    // PIN-10
     it('draws no group after a failed first load', async () => {
       fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
       renderMap();
-      await waitFor(() => {
-        expect(fetchStub).toHaveBeenCalled();
-      });
+      await screen.findByText('Your pins did not load.');
       expect(groupsOn('1850-06-01')).toHaveLength(0);
     });
   });

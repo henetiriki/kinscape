@@ -100,6 +100,7 @@ Behaviour 5 shows no group "after a failed load". After a save, the Pins load ag
 | `design/canvas/project/ds/`, `design/canvas/project/canvas.json`, `design/canvas/VERSION`                                                      | planned    | Changed       | Steps 3 to 5                                                             |
 | `lib/design/__tests__/cards.test.ts`, `scripts/__tests__/design-system.test.ts`                                                                | additional | Changed       | One more card: 19 Map cards and 81 cards                                 |
 | `e2e/pin-form.spec.ts`                                                                                                                         | additional | Changed       | The total of the Pins row counts `unmapped` too                          |
+| `app/screens/map-frame.tsx`                                                                                                                    | additional | Changed       | `BoardGroups` takes `groups`, so the legend board imports it             |
 | `plans/GEO.10-ocean-group.md`                                                                                                                  | planned    | Changed       | This table and Deviations                                                |
 
 ## Order of work
@@ -125,7 +126,7 @@ Behaviour 5 shows no group "after a failed load". After a save, the Pins load ag
 | 1840–1855 residence: "· 1" at 1850, none at 1860    | `layers.test.ts` (`// PIN-10`), `fixture-ocean-group.spec.ts`         |
 | "ABT 1850" counts as a Pin with a Place             | `layers.test.ts` (`// PIN-04`)                                        |
 | Window 5: the four edge days                        | `layers.test.ts` (`// EXP-01`)                                        |
-| Window 0 removes the group                          | `MapWithPins.test.tsx` (`// EXP-01`)                                  |
+| Window 0 removes the group                          | `layers.test.ts` (`// EXP-01`)                                        |
 | Two Persons: "· 2"; surname filter: "· 1"           | `MapWithPins.test.tsx` (`// EXP-03`)                                  |
 | Drag: group goes, no `/data/pins` request           | `fixture-ocean-group.spec.ts` (`// MAP-04`)                           |
 | Point inside `MAX_BOUNDS`; stays on zoom and pan    | `view.test.ts`, `layers.test.ts`, `fixture-ocean-group.spec.ts`       |
@@ -153,6 +154,8 @@ Behaviour 5 shows no group "after a failed load". After a save, the Pins load ag
 - Big: `lib/design/__tests__/cards.test.ts` and `scripts/__tests__/design-system.test.ts` count one more card, for `OceanGroup`. The approved plan did not list them.
 - Big: `e2e/pin-form.spec.ts` counts the Unmapped pins in the total of the Pins row, as Spec D3 does. The approved plan did not list it.
 - The halo of the selected ring also insets by the width of the ring's border, so it ends 4px past the ring, as the draft board drew it. `e2e/gallery-looks.spec.ts` checks it.
+- The proof of "Window 0" is in `layers.test.ts`, which tests the group at each window.
+- `BoardGroups` takes a `groups` prop, so `MapNoPlaceScreen` copies no `LayerGroup` rows.
 - The `OceanGroup` card holds no "no handler" state: a card gives each state the same no-op `onClick`. Its Vitest test and `fixture-ocean-group.spec.ts` prove that look.
 - The `OceanGroup` card names the bullet "Ocean group marker" (`design:` field).
 - `MapNoPlaceScreen` look `legend` now draws the Basemap group and the count 2 on Filters, as the board `map-legend-no-place` does.

@@ -28,18 +28,19 @@ export const fetchPins = (): Promise<TreePins> =>
 const pinsOf = ({ pins }: TreePins): MapPin[] => pins;
 
 /**
- * The Pins of the Tree. The query loads once for the page (`staleTime: Infinity`) and keeps the
- * whole answer in memory only (NFR-03): the Pins and the Unmapped pins (PIN-10). `usePins` gives the
- * Pins. A save writes its Pin here at once, then reloads the query (`useWritePin`). A save during
- * the first load writes nothing: it cancels that load and starts a new one.
+ * The query of the Tree's Pins. It loads once for the page (`staleTime: Infinity`) and keeps the
+ * whole answer in memory only (NFR-03): the Pins and the Unmapped pins (PIN-10). A save writes its
+ * Pin here at once, then reloads the query (`useWritePin`). A save during the first load writes
+ * nothing: it cancels that load and starts a new one.
  */
-export const usePins = () =>
-  useQuery({
-    queryFn: fetchPins,
-    queryKey: ['pins'],
-    select: pinsOf,
-    staleTime: Infinity,
-  });
+const pinsQuery = {
+  queryFn: fetchPins,
+  queryKey: ['pins'],
+  staleTime: Infinity,
+};
+
+/** The Pins of the Tree. */
+export const usePins = () => useQuery({ ...pinsQuery, select: pinsOf });
 
 /** The Unmapped pins of the cached answer (PIN-10). */
 const unmappedOf = ({ unmapped }: TreePins): UnmappedPin[] => unmapped;
@@ -49,12 +50,7 @@ const unmappedOf = ({ unmapped }: TreePins): UnmappedPin[] => unmapped;
  * no request of its own.
  */
 export const useUnmappedPins = () =>
-  useQuery({
-    queryFn: fetchPins,
-    queryKey: ['pins'],
-    select: unmappedOf,
-    staleTime: Infinity,
-  });
+  useQuery({ ...pinsQuery, select: unmappedOf });
 
 /**
  * A function that puts a saved Pin in the cached Pins, then loads the Pins again in the

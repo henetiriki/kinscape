@@ -60,7 +60,6 @@ export const OceanGroup = ({
   const name = `No known place · ${count} ${count === 1 ? 'Pin' : 'Pins'}`;
   const inner = (
     <span className={styles.frame}>
-      <span aria-hidden='true' className={styles.halo} />
       {selected && (
         <span
           aria-hidden='true'

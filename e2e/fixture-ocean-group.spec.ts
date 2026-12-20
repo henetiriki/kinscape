@@ -121,6 +121,7 @@ test.describe('the ocean group on the researcher Tree', () => {
     await expect(
       page.getByText('1 of 1 shown on this date', { exact: true })
     ).toBeVisible();
+    await expect(group(page, 'No known place · 1 Pin')).toBeVisible();
     await page.getByRole('checkbox', { exact: true, name: 'Pins' }).uncheck();
     await expect(group(page, 'No known place · 1 Pin')).toHaveCount(0);
   });

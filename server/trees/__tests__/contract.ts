@@ -354,6 +354,20 @@ export const runTreeStoreContract = (
       return { a: a.value, b: b.value };
     };
 
+    /** Every id of a read, page by page, until a page is empty. */
+    const readAll = async <Id extends string>(
+      page: (after?: Id) => Promise<{ id: Id }[]>
+    ): Promise<Id[]> => {
+      const ids: Id[] = [];
+
+      for (let rows = await page(); rows.length > 0;) {
+        ids.push(...rows.map(row => row.id));
+        rows = await page(ids.at(-1));
+      }
+
+      return ids;
+    };
+
     describe('persons', () => {
       // PPL-01
       it('reads back every field of a Person born ABT 1850', async () => {
@@ -1357,6 +1371,11 @@ export const runTreeStoreContract = (
           expect(listed).toHaveLength(MAX_PLACES);
           expect(listed[0].id).toBe(idOf(0));
           expect(listed[MAX_PLACES - 1].id).toBe(idOf(MAX_PLACES - 1));
+
+          // NFR-04: the pages have no total cap.
+          expect(
+            await readAll<PlaceId>(after => store.pagePlaces({ ...a, after }))
+          ).toEqual(Array.from({ length: MAX_PLACES + 1 }, (_, n) => idOf(n)));
 
           // EXP-04: the name list covers only the Places that the Place list returns.
           for (const n of [0, MAX_PLACES]) {
@@ -3271,6 +3290,13 @@ export const runTreeStoreContract = (
               day: toDay('1850-06-01'),
             });
 
+            // NFR-04: the pages have no total cap.
+            expect(
+              await readAll<PinId>(after => store.pagePins({ ...a, after }))
+            ).toEqual(
+              Array.from({ length: MAX_PINS + 1 }, (_, n) => pinIdOf(n))
+            );
+
             for (const rows of [listed, found]) {
               expect(rows).toHaveLength(MAX_PINS);
               expect(rows[0].id).toBe(pinIdOf(0));
@@ -3284,20 +3310,6 @@ export const runTreeStoreContract = (
     describe('export pages', () => {
       const idOf = (n: number, group: string) =>
         `01900000-0000-7000-${group}-${String(n).padStart(12, '0')}`;
-
-      /** Every id of a read, page by page, until a page is empty. */
-      const readAll = async <Id extends string>(
-        page: (after?: Id) => Promise<{ id: Id }[]>
-      ): Promise<Id[]> => {
-        const ids: Id[] = [];
-
-        for (let rows = await page(); rows.length > 0;) {
-          ids.push(...rows.map(row => row.id));
-          rows = await page(ids.at(-1));
-        }
-
-        return ids;
-      };
 
       // NFR-04
       it('pages 2,001 Persons, each once, with no total cap', async () => {
@@ -3379,6 +3391,169 @@ export const runTreeStoreContract = (
             expect(await store.pagePersons(scope)).toEqual([]);
             expect(await store.pageRelationships(scope)).toEqual([]);
           }
+        });
+      });
+
+      /** Saves a Place with one name. */
+      const savePlaceNamed = async (
+        store: TreeStore,
+        scope: TreeScope,
+        id: string,
+        names: { name: string }[] = [{ name: 'Port Elizabeth' }]
+      ) => {
+        await store.addPlace({ ...scope, place: placeOf(id, {}) });
+        await store.replacePlaceNames({
+          ...scope,
+          ...placeNamesInputSchema.parse({ names, placeId: id }),
+          version: 1,
+        });
+      };
+
+      /** The Place ids of each page of Place names, in order. */
+      const pagedNames = async (store: TreeStore, scope: TreeScope) =>
+        readAll<PlaceId>(async after =>
+          (await store.pagePlaceNames({ ...scope, after })).map(row => ({
+            id: row.placeId,
+          }))
+        );
+
+      // NFR-04
+      it('pages more named Places than one page holds, each once', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+          const ids = Array.from({ length: PAGE_SIZE + 1 }, (_, n) =>
+            idOf(n, 'a100')
+          );
+
+          for (const id of ids) {
+            await savePlaceNamed(store, a, id);
+          }
+
+          expect(await store.pagePlaceNames(a)).toHaveLength(PAGE_SIZE);
+          expect(await pagedNames(store, a)).toEqual(ids);
+        });
+      }, 60_000);
+
+      // D2
+      it('counts only a Place with a name in a page of Place names', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+
+          for (let n = 0; n <= PAGE_SIZE; n += 1) {
+            await store.addPlace({ ...a, place: placeOf(idOf(n, 'a200'), {}) });
+          }
+
+          await savePlaceNamed(store, a, idOf(PAGE_SIZE + 1, 'a200'));
+
+          expect(
+            (await store.pagePlaceNames(a)).map(row => row.placeId)
+          ).toEqual([idOf(PAGE_SIZE + 1, 'a200')]);
+        });
+      }, 60_000);
+
+      it('keeps the names of one Place in one row, as listPlaceNames gives them', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+
+          await savePlaceNamed(store, a, PLACE_1, [
+            { name: 'Port Elizabeth' },
+            { name: 'Gqeberha' },
+            { name: 'Algoa Bay' },
+          ]);
+          await savePlaceNamed(store, a, PLACE_2);
+
+          const page = await store.pagePlaceNames(a);
+
+          expect(page).toHaveLength(2);
+          expect(page).toEqual(await store.listPlaceNames(a));
+          expect(page[0].names).toHaveLength(3);
+        });
+      });
+
+      it('pages Places in the order of their id, after an id', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+
+          for (const id of [PLACE_2, PLACE_1, PLACE_3]) {
+            await store.addPlace({ ...a, place: placeOf(id, {}) });
+          }
+
+          expect((await store.pagePlaces(a)).map(p => p.id)).toEqual([
+            PLACE_1,
+            PLACE_2,
+            PLACE_3,
+          ]);
+          expect(
+            (await store.pagePlaces({ ...a, after: PLACE_1 })).map(p => p.id)
+          ).toEqual([PLACE_2, PLACE_3]);
+        });
+      });
+
+      // PIN-04, PIN-10
+      it('pages Pins with the span of listPins, and a Pin with no Place has no Place id', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+
+          await store.addPerson({
+            ...a,
+            person: personOf(ID_1, { death: '1860' }),
+          });
+          await store.addPlace({ ...a, place: placeOf(PLACE_1, {}) });
+          await store.addPin({ ...a, pin: pinOf(PIN_1, { date: '1900' }) });
+          await store.addPin({ ...a, pin: unplacedPinOf(PIN_2) });
+
+          const page = await store.pagePins(a);
+
+          expect(page).toEqual(await store.listPins(a));
+          expect(page.map(pin => pin.id)).toEqual([PIN_1, PIN_2]);
+          expect('placeId' in page[1]).toBe(false);
+          expect(
+            (await store.pagePins({ ...a, after: PIN_1 })).map(pin => pin.id)
+          ).toEqual([PIN_2]);
+        });
+      });
+
+      // NFR-04
+      it('gives an empty first page of Places, Place names and Pins for a Tree with none', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+
+          expect(await store.pagePlaces(a)).toEqual([]);
+          expect(await store.pagePlaceNames(a)).toEqual([]);
+          expect(await store.pagePins(a)).toEqual([]);
+        });
+      });
+
+      // NFR-10
+      it('gives an empty page of Places, Place names and Pins to an Account that may not access the Tree', async () => {
+        await withStore(async store => {
+          const { a, b } = await twoTrees(store);
+
+          await store.addPerson({ ...a, person: personOf(ID_1, {}) });
+          await savePlaceNamed(store, a, PLACE_1);
+          await store.addPin({ ...a, pin: pinOf(PIN_1) });
+
+          for (const scope of [
+            { accountId: b.accountId, treeId: a.treeId },
+            { accountId: MISSING_ACCOUNT, treeId: a.treeId },
+            { accountId: a.accountId, treeId: MISSING_TREE },
+            { ...a, accountId: MALFORMED_ACCOUNT },
+            { ...a, treeId: MALFORMED_TREE },
+          ]) {
+            expect(await store.pagePlaces(scope)).toEqual([]);
+            expect(await store.pagePlaceNames(scope)).toEqual([]);
+            expect(await store.pagePins(scope)).toEqual([]);
+          }
+
+          expect(
+            await store.pagePlaces({ ...a, after: 'nope' as PlaceId })
+          ).toEqual([]);
+          expect(
+            await store.pagePlaceNames({ ...a, after: 'nope' as PlaceId })
+          ).toEqual([]);
+          expect(
+            await store.pagePins({ ...a, after: 'nope' as PinId })
+          ).toEqual([]);
         });
       });
 
@@ -3574,6 +3749,52 @@ export const runTreeStoreContract = (
           expect((await persons.page(ID_1)).map(p => p.id)).toEqual([ID_2]);
           expect((await relationships.page()).map(r => r.id)).toEqual([REL_1]);
           expect(await relationships.page(REL_1 as RelationshipId)).toEqual([]);
+        });
+      });
+
+      // NFR-04, NFR-10
+      it('pages Places, Place names and Pins through the groups', async () => {
+        await withStore(async store => {
+          const { a } = await twoTrees(store);
+          const opened = await openAs(store, a.accountId, a.treeId);
+
+          if (!opened.ok) {
+            throw new Error('setup failed');
+          }
+
+          const { persons, pins, places } = opened.value;
+
+          await persons.create(personOf(ID_1, {}));
+          await places.create(placeOf(PLACE_1, {}));
+          await places.create(placeOf(PLACE_2, {}));
+          await places.saveNames(
+            placeNamesInputSchema.parse({
+              names: [{ name: 'Gqeberha' }],
+              placeId: PLACE_2,
+            }),
+            1
+          );
+          await pins.create(pinOf(PIN_1, { placeId: PLACE_1 }));
+
+          expect((await places.page()).map(p => p.id)).toEqual([
+            PLACE_1,
+            PLACE_2,
+          ]);
+          expect((await places.page(PLACE_1)).map(p => p.id)).toEqual([
+            PLACE_2,
+          ]);
+          expect((await places.pageNames()).map(row => row.placeId)).toEqual([
+            PLACE_2,
+          ]);
+          expect(await places.pageNames(PLACE_2)).toEqual([]);
+
+          const [pin] = await pins.page();
+
+          expect([pin.id, pin.span]).toEqual([
+            PIN_1,
+            (await pins.list())[0].span,
+          ]);
+          expect(await pins.page(PIN_1)).toEqual([]);
         });
       });
 

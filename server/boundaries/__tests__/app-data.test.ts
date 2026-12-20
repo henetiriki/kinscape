@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { appData, loadAppData } from '@ks/server/boundaries/app-data';
+import { appCoast, appData, loadAppData } from '@ks/server/boundaries/app-data';
 
 const LICENSED = [
   'natural-earth-admin-1-v4',
@@ -16,6 +16,14 @@ describe('appData', () => {
   it('loads once and keeps the result', () => {
     expect(appData()).toBe(appData());
     expect(appData().boundaries).toHaveLength(38);
+  });
+});
+
+describe('appCoast', () => {
+  it('reads the coastline once and keeps the result', () => {
+    expect(appCoast()).toBe(appCoast());
+    expect(appCoast().length).toBeGreaterThan(0);
+    expect(appCoast()[0][0]).toHaveLength(2);
   });
 });
 

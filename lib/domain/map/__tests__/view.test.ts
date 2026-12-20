@@ -5,6 +5,7 @@ import {
   FIRST_VIEW,
   inMaxBounds,
   OCEAN_POINT,
+  OCEAN_ZOOM,
 } from '@ks/lib/domain/map/view.mts';
 import { mercatorY } from '@ks/lib/domain/map/zoom.mts';
 
@@ -18,6 +19,13 @@ describe('OCEAN_POINT', () => {
     const [longitude, latitude] = OCEAN_POINT;
 
     expect(inMaxBounds({ latitude, longitude })).toBe(true);
+  });
+});
+
+// PIN-10
+describe('OCEAN_ZOOM', () => {
+  it('is 6, so the Cape coast shows beside the group', () => {
+    expect(OCEAN_ZOOM).toBe(6);
   });
 });
 

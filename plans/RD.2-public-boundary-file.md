@@ -125,6 +125,5 @@ These readers of `/data/polities` stay: `__tests__/proxy.test.ts`, `e2e/sign-out
 
 ## Deviations
 
-- Big: `docs/patterns/data.md` is main's copy in CI (`git ls-files -v` shows `S`), so the run did not edit it. Its row, its `paths:` glob and the index line of `docs/architecture.md` still name `app/data/polities/route.ts`. `scripts/__tests__/pattern-files.test.ts` fails 2 tests until a local session edits the file.
 - `e2e/gate.spec.mts`: the noindex test uses `/data/pins` for its 401 row, because `/data/polities` no longer exists.
 - `app/map/polities.geojson/route.ts` sends `new Response(JSON.stringify(...))` with the D2 header, not `Response.json`.

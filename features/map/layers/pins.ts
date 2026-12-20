@@ -212,8 +212,16 @@ const pinMarkers = (
 /** The key of the ocean group: fixed, so a change of the Map date changes only its count (MAP-04). */
 const OCEAN_KEY = 'ocean';
 
-/** The ocean group while an Unmapped pin shows on `day`: one marker at `OCEAN_POINT`, with no press handler until GEO.11 (PIN-10). */
-const oceanMarkers = (unmapped: { shown: Validity }[], day: Day) => {
+/** The id of the open Pin while the ocean list is open. No Pin id can match it (PIN-10). */
+export const OCEAN_ID = 'ocean';
+
+/** The ocean group while an Unmapped pin shows on `day`: one marker at `OCEAN_POINT`. A press opens the list, as `onOpen(OCEAN_ID)`; it has its Selected look while `open` is `OCEAN_ID` (PIN-10). */
+const oceanMarkers = (
+  unmapped: { shown: Validity }[],
+  day: Day,
+  open: string | undefined,
+  onOpen: (id: string) => void
+) => {
   const count = unmapped.filter(({ shown }) => isCurrentOn(shown, day)).length;
 
   return count === 0
@@ -221,7 +229,11 @@ const oceanMarkers = (unmapped: { shown: Validity }[], day: Day) => {
     : [
         {
           key: OCEAN_KEY,
-          node: createElement(OceanGroup, { count }),
+          node: createElement(OceanGroup, {
+            count,
+            onClick: () => onOpen(OCEAN_ID),
+            selected: open === OCEAN_ID,
+          }),
           position: OCEAN_POINT,
         },
       ];
@@ -272,7 +284,7 @@ export const pinsLayer = (
     layers: STYLE_LAYERS,
     markers: (day, open, onOpen) => [
       ...pinMarkers(groups, day, open, onOpen),
-      ...oceanMarkers(unplaced, day),
+      ...oceanMarkers(unplaced, day, open, onOpen),
     ],
     select: ['pins'],
     sources: { pins: { data: pinData(pins, groups), type: 'geojson' } },

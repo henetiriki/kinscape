@@ -21,7 +21,11 @@ import { map } from '@ks/design/tokens.generated.ts';
 import { asEvaluated } from '@ks/features/map/__tests__/as-evaluated';
 import { dateFilter } from '@ks/features/map/filter';
 import { halosLayer } from '@ks/features/map/layers/halos';
-import { PINS_LAYER_ID, pinsLayer } from '@ks/features/map/layers/pins';
+import {
+  OCEAN_ID,
+  PINS_LAYER_ID,
+  pinsLayer,
+} from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
 import { PINS_GROUP } from '@ks/lib/design/samples.mts';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -872,15 +876,30 @@ describe('pinsLayer', () => {
     };
 
     // PIN-10
-    it('sits at OCEAN_POINT with a count, and has no press handler', () => {
-      const [group] = groupOn(
-        pinsLayer([], 5, () => true, [RESIDENT]),
-        '1850-06-01'
-      );
+    it('sits at OCEAN_POINT with a count, and a press opens the list', () => {
+      const onOpen = vi.fn();
+      const [group] = pinsLayer([], 5, () => true, [RESIDENT]).markers!(
+        toDay('1850-06-01'),
+        undefined,
+        onOpen
+      ).filter(({ key }) => key === 'ocean');
 
       expect(group.position).toEqual(OCEAN_POINT);
       expect(countOf(group).count).toBe(1);
-      expect(countOf(group).onClick).toBeUndefined();
+      expect(countOf(group).selected).toBe(false);
+      countOf(group).onClick!();
+      expect(onOpen).toHaveBeenCalledWith(OCEAN_ID);
+    });
+
+    // PIN-10
+    it('has its Selected look while the list is open', () => {
+      const [group] = pinsLayer([], 5, () => true, [RESIDENT]).markers!(
+        toDay('1850-06-01'),
+        OCEAN_ID,
+        () => {}
+      ).filter(({ key }) => key === 'ocean');
+
+      expect(countOf(group).selected).toBe(true);
     });
 
     // PIN-10

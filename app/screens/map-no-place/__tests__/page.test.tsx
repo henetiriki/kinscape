@@ -4,6 +4,9 @@ import { expect, it, vi } from 'vitest';
 import LegendPage, {
   metadata as legend,
 } from '@ks/app/screens/map-no-place/legend/page';
+import OceanPage, {
+  metadata as ocean,
+} from '@ks/app/screens/map-no-place/ocean/page';
 import Page, { metadata } from '@ks/app/screens/map-no-place/page';
 
 vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
@@ -34,9 +37,31 @@ it('shows the legend with "Inferred place" and each row, and no Boundaries group
   expect(panel.queryByRole('group', { name: 'Boundaries' })).toBeNull();
 });
 
+// PIN-10
+it('shows the legend row "No known place"', async () => {
+  render(await LegendPage());
+
+  const panel = within(
+    screen.getByRole('complementary', { name: 'Layers and filters' })
+  );
+
+  expect(panel.getByText('No known place').textContent).toBe('No known place');
+});
+
+// PIN-10
+it('shows the ocean group of 3 Pins on the map frame, as a span with no button', async () => {
+  render(await OceanPage());
+
+  screen.getByRole('img', { name: 'No known place · 3 Pins' });
+  expect(screen.queryByRole('button', { name: /No known place/ })).toBeNull();
+  expect(screen.getByTestId('placed-at').style.left).toBe('720px');
+  expect(screen.getByTestId('placed-at').style.top).toBe('240px');
+});
+
 it('titles each page', () => {
-  expect([metadata.title, legend.title]).toEqual([
+  expect([metadata.title, legend.title, ocean.title]).toEqual([
     'Map, inferred Pin',
     'Map, legend, inferred place',
+    'Map, ocean group',
   ]);
 });

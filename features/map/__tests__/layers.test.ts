@@ -8,9 +8,14 @@ import {
 import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { OceanGroup } from '@ks/features/map/components/CountMarker';
 import type { PlaceMarker } from '@ks/features/map/components/PlaceMarker';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
-import type { MapPin, ShownPin } from '@ks/lib/domain/pins/types.ts';
+import type {
+  MapPin,
+  ShownPin,
+  UnmappedPin,
+} from '@ks/lib/domain/pins/types.ts';
 
 import { map } from '@ks/design/tokens.generated.ts';
 import { asEvaluated } from '@ks/features/map/__tests__/as-evaluated';
@@ -21,6 +26,7 @@ import { polityLayer } from '@ks/features/map/layers/polities';
 import { PINS_GROUP } from '@ks/lib/design/samples.mts';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
+import { OCEAN_POINT } from '@ks/lib/domain/map/view.mts';
 import { EVENT_WINDOW_YEARS, shownDays } from '@ks/lib/domain/pins/shown.mts';
 import { spanOf } from '@ks/lib/domain/pins/span.mts';
 import { EVENT_ORDER, EVENT_PATHS } from '@ks/lib/ui/EventGlyph';
@@ -765,7 +771,7 @@ describe('pinsLayer', () => {
 
   // EXP-03
   describe('with a keep predicate', () => {
-    const notBirth = ({ eventType }: MapPin) => eventType !== 'birth';
+    const notBirth = ({ eventType }: UnmappedPin) => eventType !== 'birth';
     const at = (
       id: number,
       eventType: MapPin['eventType'],
@@ -832,6 +838,175 @@ describe('pinsLayer', () => {
 
     it('keeps each Pin with no predicate', () => {
       expect(featureIds(pinsLayer([at(2, 'birth')]))).toEqual(['pin-2']);
+    });
+  });
+
+  describe('the ocean group', () => {
+    const unmappedOn = (
+      id: number,
+      from: string,
+      to: null | string,
+      eventType: MapPin['eventType'] = 'residence'
+    ): UnmappedPin => {
+      const pin = pinOn(id, from, to, eventType);
+
+      return {
+        date1: pin.date1,
+        eventType: pin.eventType,
+        id: pin.id,
+        personId: pin.personId,
+        qualifier: pin.qualifier,
+        span: pin.span,
+      };
+    };
+    const groupOn = (layer: ReturnType<typeof pinsLayer>, day: string) =>
+      layer.markers!(toDay(day), undefined, () => {}).filter(
+        ({ key }) => key === 'ocean'
+      );
+    const countOf = (marker: { node: unknown }) =>
+      (marker.node as ReactElement<ComponentProps<typeof OceanGroup>>).props;
+    // A residence from 1840 to 1855.
+    const RESIDENT: UnmappedPin = {
+      ...unmappedOn(9, '1840-01-01', null),
+      span: spanOf(fuzzyDateOf('FROM', '1840', '1855'), {}),
+    };
+
+    // PIN-10
+    it('sits at OCEAN_POINT with a count, and has no press handler', () => {
+      const [group] = groupOn(
+        pinsLayer([], 5, () => true, [RESIDENT]),
+        '1850-06-01'
+      );
+
+      expect(group.position).toEqual(OCEAN_POINT);
+      expect(countOf(group).count).toBe(1);
+      expect(countOf(group).onClick).toBeUndefined();
+    });
+
+    // PIN-10
+    it('shows at 1850 and not at 1860 for a residence from 1840 to 1855', () => {
+      const layer = pinsLayer([], 5, () => true, [RESIDENT]);
+
+      expect(groupOn(layer, '1850-06-01')).toHaveLength(1);
+      expect(groupOn(layer, '1860-06-01')).toHaveLength(0);
+    });
+
+    // PIN-04
+    it('counts an ABT 1850 pin on the days of a Pin with a Place', () => {
+      const dated = (pin: MapPin): MapPin => ({
+        ...pin,
+        date1: '1850',
+        eventType: 'birth',
+        qualifier: 'ABT',
+        span: spanOf(fuzzyDateOf('ABT', '1850'), {}),
+      });
+      const placed = dated(pinOn(1, '1850-01-01', null));
+      const none = {
+        ...unmappedOn(2, '1850-01-01', null),
+        date1: '1850',
+        eventType: 'birth',
+        qualifier: 'ABT',
+        span: placed.span,
+      } as UnmappedPin;
+      const withPlace = pinsLayer([placed]).filters;
+      const group = pinsLayer([], 5, () => true, [none]);
+
+      for (const day of [
+        '1842-12-31',
+        '1843-01-01',
+        '1857-12-31',
+        '1858-01-01',
+      ]) {
+        const [filter] = Object.values(withPlace(toDay(day)));
+        const onMap = featureFilter(filter, 'filter').filter(
+          { zoom: 0 },
+          {
+            geometry: [],
+            id: 1,
+            properties: {
+              validFrom: shownDays(placed, 5).validFrom,
+              validTo: shownDays(placed, 5).validTo,
+            },
+            type: 1,
+          }
+        );
+
+        expect(groupOn(group, day).length === 1).toBe(onMap);
+      }
+    });
+
+    // EXP-01
+    it('shows a birth on the four edge days of a window of 5 years', () => {
+      const birth: UnmappedPin = {
+        ...unmappedOn(3, '1850-01-01', null, 'birth'),
+        date1: '1850',
+        qualifier: 'EXACT',
+        span: spanOf(fuzzyDateOf('EXACT', '1850'), {}),
+      };
+      const layer = pinsLayer([], 5, () => true, [birth]);
+
+      expect(groupOn(layer, '1845-01-01')).toHaveLength(1);
+      expect(groupOn(layer, '1855-12-31')).toHaveLength(1);
+      expect(groupOn(layer, '1844-12-31')).toHaveLength(0);
+      expect(groupOn(layer, '1856-01-01')).toHaveLength(0);
+    });
+
+    // EXP-01
+    it('goes at a window of 0 years on 1853-01-01', () => {
+      const birth: UnmappedPin = {
+        ...unmappedOn(3, '1850-01-01', null, 'birth'),
+        date1: '1850',
+        qualifier: 'EXACT',
+        span: spanOf(fuzzyDateOf('EXACT', '1850'), {}),
+      };
+
+      expect(
+        groupOn(
+          pinsLayer([], 5, () => true, [birth]),
+          '1853-01-01'
+        )
+      ).toHaveLength(1);
+      expect(
+        groupOn(
+          pinsLayer([], 0, () => true, [birth]),
+          '1853-01-01'
+        )
+      ).toHaveLength(0);
+    });
+
+    // EXP-03
+    it('counts the kept pins only, and gives each a fixed key', () => {
+      const other = {
+        ...unmappedOn(8, '1840-01-01', null),
+        personId: 'person-2' as MapPin['personId'],
+      };
+      const layer = pinsLayer(
+        [],
+        5,
+        ({ personId }) => personId === other.personId,
+        [RESIDENT, other]
+      );
+      const [group] = groupOn(layer, '1850-06-01');
+
+      expect(countOf(group).count).toBe(1);
+      expect(group.key).toBe('ocean');
+    });
+
+    // PIN-10
+    it('counts the group in both numbers of the row', () => {
+      const caption = pinsLayer(
+        [RESIDENCE, pinOn(2, '1900-01-01', '1910-01-01')],
+        5,
+        () => true,
+        [RESIDENT]
+      ).description as (day: Day) => string;
+
+      expect(caption(toDay('1850-06-01'))).toBe('2 of 3 shown on this date');
+    });
+
+    // PIN-10
+    it('draws no group with no Unmapped pin', () => {
+      expect(groupOn(pinsLayer([RESIDENCE]), '1850-06-01')).toHaveLength(0);
     });
   });
 

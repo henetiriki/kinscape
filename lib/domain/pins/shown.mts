@@ -1,9 +1,5 @@
 import type { Day } from '#ks/lib/domain/boundaries/types.ts';
-import type {
-  MapPin,
-  PinEventType,
-  ShownPin,
-} from '#ks/lib/domain/pins/types.ts';
+import type { PinEventType, UnmappedPin } from '#ks/lib/domain/pins/types.ts';
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
 import { asDay, toDay } from '#ks/lib/domain/boundaries/model.mts';
@@ -21,7 +17,7 @@ export const RANGE_EVENTS: PinEventType[] = ['residence', 'land', 'occupation'];
  * `years` before the first day of its own date to `years` after the last day, with no clip by the
  * life of its Person. A Point event that ends before 1652-01-01 shows on no day.
  */
-export const shownDays = (pin: MapPin, years: number): Validity => {
+export const shownDays = (pin: UnmappedPin, years: number): Validity => {
   if (RANGE_EVENTS.includes(pin.eventType)) return pin.span;
 
   const date = fuzzyDateOf(pin.qualifier, pin.date1, pin.date2);
@@ -36,8 +32,11 @@ export const shownDays = (pin: MapPin, years: number): Validity => {
   };
 };
 
-/** Each Pin with the days on which the map shows it. */
-export const shownPins = (pins: MapPin[], years: number): ShownPin[] =>
+/** Each Pin or Unmapped pin with the days on which the map shows it. */
+export const shownPins = <P extends UnmappedPin>(
+  pins: P[],
+  years: number
+): ({ shown: Validity } & P)[] =>
   pins.map(pin => ({ ...pin, shown: shownDays(pin, years) }));
 
 /** The shown day of `shown` that is nearest to `day`, or `undefined` if it has none from `MIN_DAY` to `lastDay`. */
@@ -65,7 +64,7 @@ const nearestIn = (
  * last day of the slider.
  */
 export const nearestShownDay = (
-  pins: ShownPin[],
+  pins: { shown: Validity }[],
   day: Day,
   lastDay: Day
 ): Day | undefined => {

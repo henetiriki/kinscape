@@ -8,15 +8,21 @@ import { createElement } from 'react';
 
 import type { FanPin, Layer } from '@ks/features/map/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
-import type { MapPin, ShownPin } from '@ks/lib/domain/pins/types.ts';
+import type {
+  MapPin,
+  ShownPin,
+  UnmappedPin,
+} from '@ks/lib/domain/pins/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { map } from '@ks/design/tokens.generated.ts';
+import { OceanGroup } from '@ks/features/map/components/CountMarker';
 import { PlaceMarker } from '@ks/features/map/components/PlaceMarker';
 import { spanFilter } from '@ks/features/map/filter';
 import { GLYPH } from '@ks/features/map/icons';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { dashedRing } from '@ks/lib/domain/map/ring.mts';
+import { OCEAN_POINT } from '@ks/lib/domain/map/view.mts';
 import {
   aloneParts,
   groupByPlace,
@@ -203,6 +209,24 @@ const pinMarkers = (
     position,
   }));
 
+/** The key of the ocean group: fixed, so a change of the Map date changes only its count (MAP-04). */
+const OCEAN_KEY = 'ocean';
+
+/** The ocean group while an Unmapped pin shows on `day`: one marker at `OCEAN_POINT`, with no press handler until GEO.11 (PIN-10). */
+const oceanMarkers = (unmapped: { shown: Validity }[], day: Day) => {
+  const count = unmapped.filter(({ shown }) => isCurrentOn(shown, day)).length;
+
+  return count === 0
+    ? []
+    : [
+        {
+          key: OCEAN_KEY,
+          node: createElement(OceanGroup, { count }),
+          position: OCEAN_POINT,
+        },
+      ];
+};
+
 /** The id of the "Pins" row, which the map shell reads to close the popup of a Pin that the row hides. */
 export const PINS_LAYER_ID = 'pins';
 
@@ -214,19 +238,27 @@ export const PINS_LAYER_ID = 'pins';
  * keeps only the open Pin (PIN-02), so no ring shows while none is open.
  * `keep` drops the Pins that the filters hide (EXP-03): the source, the halos and the markers hold
  * the kept Pins only, so a Place with one kept Pin shows it alone. The row counts the kept Pins
- * that show on the day, of all Pins.
+ * that show on the day, of all Pins. `unmapped` holds the Unmapped pins: `keep` filters them too,
+ * the row counts them, and one `OceanGroup` counts those that show on the day (PIN-10, EXP-03).
  */
 export const pinsLayer = (
   mapPins: MapPin[],
   years: number = EVENT_WINDOW_YEARS,
-  keep: (pin: MapPin) => boolean = () => true
+  keep: (pin: UnmappedPin) => boolean = () => true,
+  unmapped: UnmappedPin[] = []
 ): Layer => {
   const pins = shownPins(mapPins.filter(keep), years);
   const groups = groupByPlace(pins);
+  const unplaced = shownPins(unmapped.filter(keep), years);
 
   return {
-    description: (day: Day) =>
-      `${pins.filter(({ shown }) => isCurrentOn(shown, day)).length} of ${mapPins.length} shown on this date`,
+    description: (day: Day) => {
+      const count = [...pins, ...unplaced].filter(({ shown }) =>
+        isCurrentOn(shown, day)
+      ).length;
+
+      return `${count} of ${mapPins.length + unmapped.length} shown on this date`;
+    },
     filters: pinFilters,
     group: 'pins',
     icons: {
@@ -238,7 +270,10 @@ export const pinsLayer = (
     id: PINS_LAYER_ID,
     label: 'Pins',
     layers: STYLE_LAYERS,
-    markers: (day, open, onOpen) => pinMarkers(groups, day, open, onOpen),
+    markers: (day, open, onOpen) => [
+      ...pinMarkers(groups, day, open, onOpen),
+      ...oceanMarkers(unplaced, day),
+    ],
     select: ['pins'],
     sources: { pins: { data: pinData(pins, groups), type: 'geojson' } },
   };

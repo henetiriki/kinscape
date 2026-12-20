@@ -403,6 +403,20 @@
       "mode": "blocking"
     },
     {
+      "name": "map-ocean-group",
+      "route": "/screens/map-no-place/ocean",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "map-legend-no-place",
+      "route": "/screens/map-no-place/legend",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
       "name": "pin-popup-inferred",
       "route": "/screens/map-pin-popup/inferred",
       "width": 1440,

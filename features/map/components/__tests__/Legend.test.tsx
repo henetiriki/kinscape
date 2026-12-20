@@ -127,7 +127,7 @@ describe('the row "Inferred place"', () => {
       LEGEND_ROWS.indexOf('uncertain') + 1
     );
     expect(BASE_LEGEND_ROWS).toEqual(
-      LEGEND_ROWS.filter(row => row !== 'inferred')
+      LEGEND_ROWS.filter(row => row !== 'inferred' && row !== 'noPlace')
     );
     expect(DRAWN_LEGEND_ROWS).toEqual(
       LEGEND_ROWS.filter(row => row !== 'contested')
@@ -166,6 +166,32 @@ describe('the row "Inferred place"', () => {
       1
     );
     expect([on, off]).toEqual(['2.8', '1.9']);
+  });
+});
+
+// PIN-10
+describe('the row "No known place"', () => {
+  it('is not in the default rows', () => {
+    render(<Legend />);
+
+    expect(screen.queryByText('No known place')).toBeNull();
+  });
+
+  it('follows "Inferred place" in the full list and the live list', () => {
+    expect(LEGEND_ROWS.indexOf('noPlace')).toBe(
+      LEGEND_ROWS.indexOf('inferred') + 1
+    );
+    expect(DRAWN_LEGEND_ROWS).toContain('noPlace');
+  });
+
+  it('draws a pill swatch that assistive tech skips, before the text', () => {
+    render(<Legend rows={['noPlace']} />);
+
+    const row = screen.getByText('No known place');
+
+    expect(row.textContent).toBe('No known place');
+    expect(row.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
+    expect(row.firstElementChild?.classList.contains('pill')).toBe(true);
   });
 });
 

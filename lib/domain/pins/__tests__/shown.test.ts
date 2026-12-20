@@ -5,6 +5,7 @@ import type {
   MapPin,
   PinEventType,
   ShownPin,
+  UnmappedPin,
 } from '@ks/lib/domain/pins/types.ts';
 
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -55,6 +56,23 @@ const shownPin = (validFrom: number, validTo: null | number): ShownPin => ({
 });
 
 describe('shownPins', () => {
+  // PIN-10
+  it('gives an Unmapped pin the days of a Pin with the same date', () => {
+    const pin = pinOf('birth', 'ABT', '1850');
+    const unmapped: UnmappedPin = {
+      date1: pin.date1,
+      eventType: pin.eventType,
+      id: pin.id,
+      personId: pin.personId,
+      qualifier: pin.qualifier,
+      span: pin.span,
+    };
+    const [shown] = shownPins([unmapped], 5);
+
+    expect(shown.shown).toEqual(shownDays(pin, 5));
+    expect(shown.id).toBe(unmapped.id);
+  });
+
   // EXP-03
   it('adds the shown days of each Pin', () => {
     const pin = pinOf('birth', 'EXACT', '1850-03-14');

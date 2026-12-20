@@ -153,8 +153,9 @@ test.describe('a Pin with an inferred Place on the researcher Tree', () => {
   }) => {
     await start(page);
     await expect(page.getByText('Inferred place')).toBeVisible();
+    await expect(page.getByText('No known place')).toBeVisible();
     await goTo(page, '1950');
     await expect(page.getByText('Inferred place')).toBeVisible();
-    await expect(page.getByText('No known place')).toHaveCount(0);
+    await expect(page.getByText('No known place')).toBeVisible();
   });
 });

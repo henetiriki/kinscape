@@ -14,6 +14,7 @@ import type {
   MapPin,
   PinDetails,
   PinFilters,
+  UnmappedPin,
 } from '@ks/lib/domain/pins/types.ts';
 import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 import type { ParentLink } from '@ks/lib/domain/relationships/types.ts';
@@ -36,7 +37,7 @@ import {
   usePeople,
   usePlaces,
 } from '@ks/features/people';
-import { usePinDetails, usePins } from '@ks/features/pins';
+import { usePinDetails, usePins, useUnmappedPins } from '@ks/features/pins';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { peopleChoices, surnameLine } from '@ks/lib/domain/persons/list.mts';
@@ -427,10 +428,32 @@ const useLinksLoad = (phone: boolean) => {
 };
 
 /**
+ * The function that gives the day on which a kept Pin or Unmapped pin shows nearest to a day. It is
+ * `undefined` until a Pin or an Unmapped pin has loaded, so a Tree with neither gets no notice.
+ */
+const useNearest = (
+  data: MapPin[] | undefined,
+  unmapped: undefined | UnmappedPin[],
+  keeps: (pin: UnmappedPin) => boolean,
+  years: number
+) => {
+  const kept = useMemo(
+    () => [
+      ...shownPins((data ?? []).filter(keeps), years),
+      ...shownPins((unmapped ?? []).filter(keeps), years),
+    ],
+    [data, keeps, unmapped, years]
+  );
+
+  return data?.length || unmapped?.length
+    ? (day: Day, lastDay: Day) => nearestShownDay(kept, day, lastDay)
+    : undefined;
+};
+
+/**
  * The filters, the layers they draw and the `filters` prop of the shell. The filters live in state,
  * so a reload turns each chip on (MAP-10 can add the URL later). A filter that hides the open Pin
- * closes its popup. `nearest` is the day on which a kept Pin shows nearest to a day; it is
- * `undefined` until a Pin has loaded, so a Tree with no Pins gets no "No pins in {year}" notice.
+ * closes its popup.
  * The keeper finds the Persons that the tokens and the branch keep once for each filter change, so
  * a filter change sends no request (NFR-01).
  */
@@ -447,6 +470,7 @@ const useFilteredPins = (
     people: ReturnType<typeof usePeopleLoad>;
   }
 ) => {
+  const { data: unmapped } = useUnmappedPins();
   const [filters, setFilters] = useState<PinFilters>(NO_FILTERS);
   const context = useMemo(
     () => ({ links: links.links, people: people.people }),
@@ -455,13 +479,14 @@ const useFilteredPins = (
   const keeps = useMemo(() => pinKeeper(filters, context), [filters, context]);
   const layers = useMemo(
     // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
-    () => [polityLayer, pinsLayer(data ?? [], years, keeps), halosLayer],
-    [data, keeps, years]
+    () => [
+      polityLayer,
+      pinsLayer(data ?? [], years, keeps, unmapped),
+      halosLayer,
+    ],
+    [data, keeps, unmapped, years]
   );
-  const kept = useMemo(
-    () => shownPins((data ?? []).filter(keeps), years),
-    [data, keeps, years]
-  );
+  const nearest = useNearest(data, unmapped, keeps, years);
   const choices = useMemo(() => peopleChoices(people.people), [people.people]);
   const branchChoices = useMemo(
     () => peopleChoices(people.people, 'Choose a person'),
@@ -474,9 +499,7 @@ const useFilteredPins = (
 
   return {
     filters: {
-      nearest: data?.length
-        ? (day: Day, lastDay: Day) => nearestShownDay(kept, day, lastDay)
-        : undefined,
+      nearest,
       onChange: (value: PinFilters) => {
         setFilters(value);
 

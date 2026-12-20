@@ -316,9 +316,9 @@ it('mounts the Panel "Layers" with one tab, the two groups and the legend', () =
   );
   within(panel).getByRole('heading', { name: 'Reading the map' });
   expect(within(panel).queryByText('Contested claim')).toBeNull();
-  // PIN-10: the live legend names the ring of an inferred Place, and not the look of GEO.10
+  // PIN-10: the live legend names the ring of an inferred Place, then the ocean group
   within(panel).getByText('Inferred place');
-  expect(within(panel).queryByText('No known place')).toBeNull();
+  within(panel).getByText('No known place');
 });
 
 // EXP-02

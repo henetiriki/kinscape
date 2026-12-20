@@ -102,8 +102,12 @@ const Sea = () => (
 );
 
 /** The sample layer groups of the `Map` boards, with the Event window field at the end of Pins. */
-export const BoardGroups = () =>
-  LAYER_GROUPS.map(group => (
+export const BoardGroups = ({
+  groups = LAYER_GROUPS,
+}: {
+  groups?: typeof LAYER_GROUPS;
+}) =>
+  groups.map(group => (
     <LayerGroup
       end={
         group === PINS_GROUP ? (

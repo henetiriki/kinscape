@@ -1,8 +1,25 @@
 import { describe, expect, it } from 'vitest';
 
 import { centreOf } from '@ks/e2e/view';
-import { FIRST_VIEW, inMaxBounds } from '@ks/lib/domain/map/view.mts';
+import {
+  FIRST_VIEW,
+  inMaxBounds,
+  OCEAN_POINT,
+} from '@ks/lib/domain/map/view.mts';
 import { mercatorY } from '@ks/lib/domain/map/zoom.mts';
+
+// PIN-10
+describe('OCEAN_POINT', () => {
+  it('is 16.5° east and 34.5° south, as longitude and latitude', () => {
+    expect(OCEAN_POINT).toEqual([16.5, -34.5]);
+  });
+
+  it('lies inside MAX_BOUNDS', () => {
+    const [longitude, latitude] = OCEAN_POINT;
+
+    expect(inMaxBounds({ latitude, longitude })).toBe(true);
+  });
+});
 
 // EXP-04
 describe('inMaxBounds', () => {

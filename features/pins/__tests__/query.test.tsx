@@ -14,6 +14,7 @@ import {
   usePins,
   usePinsFetching,
   useReloadPinDetails,
+  useUnmappedPins,
   useWritePin,
 } from '@ks/features/pins';
 import {
@@ -97,6 +98,38 @@ it('sends one request when two parts of the page ask for the Pins', async () => 
   expect(document.body.textContent).toContain('two: 1');
   expect(fetchStub).toHaveBeenCalledTimes(1);
   expect(fetchStub.mock.calls[0][0]).toBe('/data/pins');
+});
+
+const UnmappedProbe = () => {
+  const { data } = useUnmappedPins();
+
+  return <p>{`unmapped: ${data?.length ?? 'loading'}`}</p>;
+};
+
+// PIN-10
+it('gives the Unmapped pins from the cache of the Pins, with no second request', async () => {
+  fetchStub.mockResolvedValue(
+    Response.json({
+      pins: [PIN],
+      unmapped: [
+        { ...PIN, id: 'a' },
+        { ...PIN, id: 'b' },
+      ],
+    })
+  );
+
+  render(
+    <QueryProvider>
+      <Probe name='one' />
+      <UnmappedProbe />
+    </QueryProvider>
+  );
+
+  await waitFor(() => {
+    expect(document.body.textContent).toContain('unmapped: 2');
+  });
+  expect(document.body.textContent).toContain('one: 1');
+  expect(fetchStub).toHaveBeenCalledTimes(1);
 });
 
 it('loads the Pins once for the life of the page', async () => {

@@ -1,48 +1,67 @@
 /* The count marker of `map-pin-count`: a 32px disc in --pin with a 2px white border, on a 44px target. */
-.marker {
-  --disc: 32px; /* local: shape */
-  --disc-hover: calc(var(--disc) + var(--space-inset-2xs));
-  --disc-pressed: calc(var(--disc) - var(--space-inset-2xs));
-  --halo-pressed: calc(var(--disc) + 2 * var(--space-inset-2xs));
+.target {
   align-items: center;
   background: transparent;
   border: 0;
-  cursor: pointer;
   display: flex;
   height: var(--size-touch);
   justify-content: center;
   outline: none;
   padding: 0;
   position: relative;
-  width: var(--size-touch);
 }
 
-.disc {
+/*
+ * The count marker and the ocean group share the look of the drawn shape (`.shape`), the halo of
+ * hover and pressed (`.haloed`), the focus ring (`.focusable`) and the ring of the open Pin
+ * (`.openRing`). Each places and sizes them.
+ */
+.shape {
   align-items: center;
   background: var(--pin);
   border: var(--border-emphasis) solid var(--white);
-  border-radius: 50%;
   box-sizing: border-box;
   color: var(--white);
   display: flex;
   font-family: var(--type-label-font);
   font-size: var(--type-label-size);
   font-weight: var(--type-label-weight);
-  height: var(--disc);
-  justify-content: center;
   line-height: var(--type-label-line);
   position: relative;
-  width: var(--disc);
 }
 
-/* The halo of hover and pressed: the halo of a Pin on the map. */
-.marker::before {
+/* The halo of a Pin on the map. It is hidden until a state shows it. */
+.haloed::before {
   background: var(--map-pin-halo-colour);
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   content: '';
   display: none;
   opacity: var(--map-pin-halo-opacity);
   position: absolute;
+}
+
+.focusable:is(:focus-visible, [data-state='focus']) .shape {
+  box-shadow:
+    0 0 0 var(--focus-offset) var(--white),
+    0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus-ring);
+}
+
+.marker {
+  composes: target haloed focusable;
+  --disc: 32px; /* local: shape */
+  --disc-hover: calc(var(--disc) + var(--space-inset-2xs));
+  --disc-pressed: calc(var(--disc) - var(--space-inset-2xs));
+  --halo-pressed: calc(var(--disc) + 2 * var(--space-inset-2xs));
+  cursor: pointer;
+  width: var(--size-touch);
+}
+
+.disc {
+  composes: shape;
+  border-radius: 50%;
+  height: var(--disc);
+  justify-content: center;
+  width: var(--disc);
 }
 
 @media (hover: hover) {
@@ -80,44 +99,122 @@
   width: var(--halo-pressed);
 }
 
-.marker:is(:focus-visible, [data-state='focus']) .disc {
-  box-shadow:
-    0 0 0 var(--focus-offset) var(--white),
-    0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus-ring);
+/* The ring of the open Pin and its halo, drawn with the `map.selected` tokens of a single Pin. */
+.openRing {
+  border: calc(var(--map-selected-width) * 1px) solid var(--map-selected-colour);
+  border-radius: var(--radius-full);
+  box-sizing: border-box;
+  position: absolute;
 }
 
-/*
- * The ring of the open Pin, drawn with the `map.selected` tokens of a single Pin's ring. The 32px
- * disc is wider than the 22px Pin, so `--gap` puts the ring and its halo that much further out.
- */
+.openRing::after {
+  border: calc(var(--map-selected-halo-width) * 1px) solid
+    var(--map-selected-halo-colour);
+  border-radius: var(--radius-full);
+  box-sizing: border-box;
+  content: '';
+  opacity: var(--map-selected-halo-opacity);
+  position: absolute;
+}
+
+/* The 32px disc is wider than the 22px Pin, so `--gap` puts the ring and its halo further out. */
 .ring {
+  composes: openRing;
   --gap: calc((var(--disc) - var(--map-pin-size) * 1px) / 2);
 
-  border: calc(var(--map-selected-width) * 1px) solid var(--map-selected-colour);
-  border-radius: 50%;
-  box-sizing: border-box;
   height: calc(
     2 * var(--map-selected-radius) * 1px + var(--gap) * 2 +
       var(--map-selected-width) * 1px
   );
-  position: absolute;
   width: calc(
     2 * var(--map-selected-radius) * 1px + var(--gap) * 2 +
       var(--map-selected-width) * 1px
   );
 }
 
+/*
+ * The ocean group of `Map-ocean-group`: a 32px pill in --pin with a 2px white edge, on a 44px
+ * target. Hover grows the pill 4px, pressed shrinks it 4px; each adds the halo of a Pin. Only the
+ * button (`.press`) has these looks.
+ */
+.group {
+  composes: target;
+  --pill-base: 32px; /* local: shape */
+  --pill-hover: calc(var(--pill-base) + var(--space-inset-2xs));
+  --pill-pressed: calc(var(--pill-base) - var(--space-inset-2xs));
+  --pill: var(--pill-base);
+  --pad: var(--space-inset-s);
+  min-width: var(--size-touch);
+}
+
+.press {
+  composes: focusable;
+  cursor: pointer;
+}
+
+.frame {
+  composes: haloed;
+  display: flex;
+  position: relative;
+}
+
+.frame::before {
+  inset: calc(-1 * var(--space-inset-xs));
+}
+
+.pill {
+  composes: shape;
+  border-radius: var(--radius-full);
+  height: var(--pill);
+  padding: 0 var(--pad);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .press:hover {
+    --pad: calc(var(--space-inset-s) + var(--space-inset-2xs) / 2);
+    --pill: var(--pill-hover);
+  }
+
+  .press:hover .frame::before {
+    display: block;
+  }
+}
+
+.press[data-state='hover'] {
+  --pad: calc(var(--space-inset-s) + var(--space-inset-2xs) / 2);
+  --pill: var(--pill-hover);
+}
+
+.press[data-state='hover'] .frame::before {
+  display: block;
+}
+
+.press:is(:active, [data-state='active']) {
+  --pad: calc(var(--space-inset-s) - var(--space-inset-2xs) / 2);
+  --pill: var(--pill-pressed);
+}
+
+.press:is(:active, [data-state='active']) .frame::before {
+  display: block;
+  inset: calc(-1 * var(--space-inset-s) / 2);
+}
+
+/* The ring of the open Pin round the pill. */
+.groupRing {
+  composes: openRing;
+  inset: calc(-1 * var(--space-inset-s) / 2);
+}
+
+/* The inset starts inside the ring's border, so it adds that width to the 4px past the ring. */
+.groupRing::after {
+  inset: calc(-1 * (var(--space-inset-2xs) + var(--map-selected-width) * 1px));
+}
+
 /* The halo, placed from the inner edge of the ring. */
 .ring::after {
-  border: calc(var(--map-selected-halo-width) * 1px) solid
-    var(--map-selected-halo-colour);
-  border-radius: 50%;
-  box-sizing: border-box;
-  content: '';
   inset: calc(
     (var(--map-selected-radius) - var(--map-selected-halo-radius)) * 1px -
       (var(--map-selected-halo-width) + var(--map-selected-width)) * 1px / 2
   );
-  opacity: var(--map-selected-halo-opacity);
-  position: absolute;
 }

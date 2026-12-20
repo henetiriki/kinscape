@@ -62,7 +62,10 @@ import { SearchResults } from '@ks/app/components/overlays/SearchResults';
 import { Sheet, SheetPanel } from '@ks/app/components/overlays/Sheet';
 import sourceData from '@ks/data/sources.json';
 import { AddPinButton } from '@ks/features/map/components/AddPinButton';
-import { CountMarker } from '@ks/features/map/components/CountMarker';
+import {
+  CountMarker,
+  OceanGroup,
+} from '@ks/features/map/components/CountMarker';
 import { Credits } from '@ks/features/map/components/Credits';
 import { DateDock } from '@ks/features/map/components/DateDock';
 import { DateField } from '@ks/features/map/components/DateField';
@@ -250,6 +253,7 @@ export const COMPONENTS = {
   MenuPanel,
   Modal,
   NoticeCard,
+  OceanGroup,
   PageHeader,
   Panel,
   PersonField,
@@ -1119,6 +1123,22 @@ export const CASES: [string, ReactElement][] = [
   ),
   ['CountMarker · selected', <CountMarker count={3} key='selected' selected />],
   ['CountMarker · 99 Pins', <CountMarker count={99} key='99' />],
+  ...([undefined, 'active', 'focus', 'hover'] as const).map(
+    (state): [string, ReactElement] => [
+      `OceanGroup · ${state ?? 'default'}`,
+      <OceanGroup
+        count={3}
+        key={state ?? 'default'}
+        onClick={noop}
+        state={state}
+      />,
+    ]
+  ),
+  [
+    'OceanGroup · selected',
+    <OceanGroup count={3} key='selected' onClick={noop} selected />,
+  ],
+  ['OceanGroup · 1 Pin', <OceanGroup count={1} key='one' onClick={noop} />],
   [
     'PinFan · three Pins, one under hover',
     <PinFan key='three' looks={{ birth: 'hover' }} pins={FAN_PINS}>

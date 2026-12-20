@@ -39,3 +39,51 @@ export const CountMarker = ({
     <span className={styles.disc}>{count}</span>
   </button>
 );
+
+/**
+ * The ocean group (PIN-10): one pill, "No known place · {count}", for the Unmapped pins on the Map
+ * date. The name is "No known place · {count} Pins", or "· 1 Pin". With `onClick` it is a button
+ * with the five looks of the board. With none it is a `span` that has no hover, focus or pressed
+ * look, so no user meets a button with no action. `role="img"` gives that `span` its name.
+ */
+export const OceanGroup = ({
+  count,
+  onClick,
+  selected,
+  state,
+}: {
+  count: number;
+  onClick?: () => void;
+  selected?: boolean;
+  state?: ControlState;
+}) => {
+  const name = `No known place · ${count} ${count === 1 ? 'Pin' : 'Pins'}`;
+  const inner = (
+    <span className={styles.frame}>
+      {selected && (
+        <span
+          aria-hidden='true'
+          className={styles.groupRing}
+          data-ring=''
+          data-testid='ring'
+        />
+      )}
+      <span className={styles.pill}>No known place · {count}</span>
+    </span>
+  );
+
+  return onClick === undefined ? (
+    <span aria-label={name} className={styles.group} role='img'>
+      {inner}
+    </span>
+  ) : (
+    <button
+      aria-label={name}
+      className={`${styles.group} ${styles.press}`}
+      data-state={state}
+      onClick={onClick}
+      type='button'>
+      {inner}
+    </button>
+  );
+};

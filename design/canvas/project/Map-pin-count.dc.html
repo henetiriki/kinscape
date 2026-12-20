@@ -132,7 +132,7 @@ class Component extends DCLogic {
     });
 
     // GEO.2: a Pin with an inferred Place, the ocean group of Pins with no known place, and the list of the group.
-    // No component draws the dashed ring, the group or the list on a board yet. The boards Draft-ocean-group and Draft-ocean-list draw them the same way and list their sizes.
+    // No component draws the dashed ring or the list on a board yet. The board Draft-ocean-list draws the list the same way and lists its sizes.
     const inferred = variant === 'inferred' || variant === 'popup-inferred';
     const ocean = variant.startsWith('ocean');
     const imp = (name, props, inner = '') => `<x-import component-from-global-scope="KinScape.${name}"${Object.entries(props).map(([key, value]) => ` ${key}="${value}"`).join('')}>${inner}</x-import>`;
@@ -143,7 +143,7 @@ class Component extends DCLogic {
     // The frame of the Pin popup: a floating surface, 304px wide, with its pointer on the right edge, popup-point-y down.
     const popupFrame = (name, body) => imp('Surface', { level: 'floating' }, `<div role="dialog" aria-label="${name}" style="position: relative; box-sizing: border-box; ${COLUMN('s')}; padding: var(--space-inset-m); width: var(--layout-popup-width)"><span aria-hidden="true" data-own="drawing" style="position: absolute; left: 100%; top: var(--layout-popup-point-y); translate: -50% -50%; rotate: 45deg; width: var(--size-pointer); height: var(--size-pointer); background: var(--surface)"></span>${body}</div>`);
     // A box at a board point.
-    const atPoint = (x, y, offset, html) => h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: offset, zIndex: 'var(--z-popup)', '--point-x': `${x}px`, '--point-y': `${y}px` } }, mount(html));
+    const atPoint = (x, y, offset, ...parts) => h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: offset, zIndex: 'var(--z-popup)', '--point-x': `${x}px`, '--point-y': `${y}px` } }, ...parts);
     // The popup of a Pin with an inferred Place (PIN-10): the line names the Pin that gave the Place, with "Give a place" under it.
     const inferredPopup = () => h(K.PlacedPinPopup, {
       address: 'Farm Example, district Example',
@@ -186,19 +186,6 @@ class Component extends DCLogic {
 
       return `<div data-own="drawing" style="position: absolute; right: 100%; top: 0; margin-right: var(--space-gap-l); translate: 0 calc(var(--size-touch) / 2 - var(--layout-popup-point-y))">${popupFrame('Pins with no known place', heading + list)}</div>`;
     };
-    // The ocean group (D4 A): a 44px target that holds a --pin pill, "No known place · {n}". Hover grows the pill 4px and adds the Pin halo, pressed shrinks it 4px with the halo, focus is the ring, selected is the ring of the open Pin.
-    const groupMarker = (look, count) => {
-      const grown = look === 'hover';
-      const pressed = look === 'pressed';
-      const pad = grown ? 'calc(var(--space-inset-s) + var(--space-inset-2xs) / 2)' : pressed ? 'calc(var(--space-inset-s) - var(--space-inset-2xs) / 2)' : 'var(--space-inset-s)';
-      const edge = (offset, paint) => `position: absolute; top: calc(-1 * ${offset}); right: calc(-1 * ${offset}); bottom: calc(-1 * ${offset}); left: calc(-1 * ${offset}); border-radius: var(--radius-full); box-sizing: border-box; ${paint}`;
-      const halo = grown || pressed ? `<span aria-hidden="true" data-own="drawing" style="${edge(grown ? 'var(--space-inset-xs)' : 'var(--space-inset-s) / 2', 'background: var(--map-pin-halo-colour); opacity: var(--map-pin-halo-opacity)')}"></span>` : '';
-      const ring = look === 'selected' ? `<span aria-hidden="true" data-own="drawing" style="${edge('var(--space-inset-s) / 2 + var(--space-inset-2xs)', 'border: calc(var(--map-selected-halo-width) * 1px) solid var(--map-selected-halo-colour); opacity: var(--map-selected-halo-opacity)')}"></span><span aria-hidden="true" data-own="drawing" style="${edge('var(--space-inset-s) / 2', 'border: calc(var(--map-selected-width) * 1px) solid var(--map-selected-colour)')}"></span>` : '';
-      const focus = look === 'focus' ? '; box-shadow: 0 0 0 var(--focus-offset) var(--white), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus-ring)' : '';
-      const pill = `<span data-own="drawing" style="position: relative; display: flex; align-items: center; box-sizing: border-box; height: ${grown ? '36px' : pressed ? '28px' : '32px'}; padding: 0 ${pad}; border: var(--border-emphasis) solid var(--white); border-radius: var(--radius-full); background: var(--pin); color: var(--white); font-family: var(--type-label-font); font-size: var(--type-label-size); font-weight: var(--type-label-weight); line-height: var(--type-label-line); white-space: nowrap${focus}">No known place · ${count}</span>`;
-
-      return `<button type="button" aria-label="No known place · ${count} Pins" style="display: flex; align-items: center; justify-content: center; height: var(--size-touch); min-width: var(--size-touch); margin: 0; padding: 0; border: 0; background: transparent; font: inherit; outline: none; cursor: pointer"><span style="position: relative; display: flex">${halo}${ring}${pill}</span></button>`;
-    };
     // The group sits at 16.5° east, 34.5° south (GEO.10 D1 A). The ocean boards pan the map there: the point is 720px across and 240px down the board, 236.6 across and 839.6 down in the map drawing.
     const O = { x: 720, y: 240 };
     const OCEAN_VIEW = { x: -90.6, y: 730.5 };
@@ -234,7 +221,8 @@ class Component extends DCLogic {
       const shown = NO_PLACE.slice(0, variant === 'ocean-list-long' ? 12 : 3);
       const listed = variant !== 'ocean';
       below = OCEAN_PINS;
-      popup = atPoint(O.x, O.y, '-50% -50%', `${groupMarker(listed ? 'selected' : 'default', shown.length)}${listed ? oceanList(shown, variant === 'ocean-list-long') : ''}`);
+      // The group is KinScape.OceanGroup with a press handler, so it is the button that opens the list.
+      popup = atPoint(O.x, O.y, '-50% -50%', h(K.OceanGroup, { count: shown.length, onClick: noop, selected: listed }), listed ? mount(oceanList(shown, variant === 'ocean-list-long')) : null);
     } else {
       below += pin(P.x, P.y) + selected;
       popup = pinPopup(hasPlace || dialog || variant === 'popup-chain' || variant === 'popup-chain-range' ? 'loaded' : variant === 'popup-chain-loading' ? 'loading' : variant);

@@ -2935,6 +2935,26 @@ describe('review.md', () => {
   });
 });
 
+// The agent learns each denied command from a denial, so one line names them (plan C1216).
+describe('the denied-commands line of the CI prompts', () => {
+  const denied = ['grep', 'cat', 'head', 'sed', '|', '>', 'git -C'];
+
+  it.each(['shared-ci.md', 'review.md'])(
+    'names each denied command and the read form to use, in %s',
+    file => {
+      const line = agent(file)
+        .split('\n')
+        .find(text => text.includes('`git grep`'));
+
+      expect(line, `${file} needs a line that names git grep`).toBeDefined();
+      for (const command of denied) {
+        expect(line).toContain(`\`${command}\``);
+      }
+      expect(line).toContain('Read');
+    }
+  );
+});
+
 // A stand-in for `gh api -H "Accept: application/vnd.github.raw"
 // "repos/owner/repo/contents/<path>?ref=main"`: fails for any other arguments, prints the local
 // file, and fails for one that is not there or for a path with `..`, as the API does with a 404

@@ -1,5 +1,7 @@
 'use client';
 
+import { usePhone } from '@ks/app/components/foundation/usePhone';
+import { PlacedAt } from '@ks/app/components/overlays/PlacedAt';
 import {
   AtPoint,
   BoardGroups,
@@ -8,6 +10,7 @@ import {
 } from '@ks/app/screens/map-frame';
 import { OceanGroup } from '@ks/features/map/components/CountMarker';
 import { Legend } from '@ks/features/map/components/Legend';
+import { OceanList } from '@ks/features/map/components/OceanList';
 import { Panel } from '@ks/features/map/components/Panel';
 import { PersonPanel } from '@ks/features/map/components/PersonPanel';
 import {
@@ -18,6 +21,7 @@ import {
   MARIA,
   MARIA_BAPTISM_INFERRED,
   MARIA_INFERRED,
+  oceanSampleRows,
   panelTabs,
 } from '@ks/lib/design/samples.mts';
 import { EVENT_WINDOW_YEARS } from '@ks/lib/domain/pins/shown.mts';
@@ -42,7 +46,30 @@ const LegendPanel = () => (
 );
 
 /** A state of the map that a board draws. */
-type Look = 'legend' | 'map' | 'ocean' | 'person' | 'unmapped';
+type Look =
+  'legend' | 'list-long' | 'list' | 'map' | 'ocean' | 'person' | 'unmapped';
+
+/** The rows of the list boards: 3 on a desktop and 5 on a phone for `list`, 12 for `list-long`. */
+const listCount = (look: Look, phone: boolean) => {
+  if (look === 'list-long') return 12;
+
+  return phone ? 5 : 3;
+};
+
+/**
+ * The ocean list of `ocean-list`, `ocean-list-long` and `ocean-list-phone`. A desktop has the
+ * group in its Selected look and the list on its right, with each link. A phone fills the expanded
+ * Map date sheet with the list, which has no "Give a place" (PIN-10, NFR-05).
+ */
+const listOf = (look: Look, phone: boolean) => {
+  const rows = oceanSampleRows(listCount(look, phone)).map(row => ({
+    ...row,
+    onGive: phone ? undefined : noop,
+    onName: noop,
+  }));
+
+  return { count: rows.length, rows };
+};
 
 /**
  * The Person panel of `person-panel-no-place` and of `person-panel-unmapped`. Maria has a Birth,
@@ -90,14 +117,37 @@ const OCEAN = { x: 720, y: 240 };
  * and the look of `ocean` adds the group of 3 at its point. `person` and `unmapped` fill the panel
  * with a Person panel. Synthetic data throughout.
  */
-export const MapNoPlaceScreen = ({ look }: { look: Look }) => (
-  <MapFrame panel={panelOf(look)}>
-    {look === 'ocean'
-      ? () => (
+export const MapNoPlaceScreen = ({ look }: { look: Look }) => {
+  const phone = usePhone();
+  const listed = look === 'list' || look === 'list-long';
+  const { count, rows } = listOf(look, phone);
+
+  return (
+    <MapFrame
+      details={
+        listed && phone ? <OceanList form='inline' rows={rows} /> : undefined
+      }
+      panel={panelOf(look)}>
+      {(onPhone: boolean) => {
+        if (listed && !onPhone) {
+          return (
+            <>
+              <AtPoint {...OCEAN}>
+                <OceanGroup count={count} onClick={noop} selected />
+              </AtPoint>
+              <PlacedAt fit gap='pin-popup-gap' side='right' {...OCEAN}>
+                <OceanList rows={rows} />
+              </PlacedAt>
+            </>
+          );
+        }
+
+        return look === 'ocean' ? (
           <AtPoint {...OCEAN}>
             <OceanGroup count={3} />
           </AtPoint>
-        )
-      : undefined}
-  </MapFrame>
-);
+        ) : undefined;
+      }}
+    </MapFrame>
+  );
+};

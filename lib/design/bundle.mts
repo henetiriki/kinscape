@@ -62,6 +62,7 @@ export const CONTROLS: Control[] = [
   { name: 'Legend', path: 'features/map/components/Legend.tsx' },
   { name: 'CountMarker', path: 'features/map/components/CountMarker.tsx' },
   { name: 'OceanGroup', path: 'features/map/components/CountMarker.tsx' },
+  { name: 'OceanList', path: 'features/map/components/OceanList.tsx' },
   { name: 'PinFan', path: 'features/map/components/PinFan.tsx' },
   { name: 'PinRow', path: 'features/map/components/PinRow.tsx' },
   { name: 'PersonPanel', path: 'features/map/components/PersonPanel.tsx' },

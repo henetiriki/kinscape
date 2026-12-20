@@ -410,6 +410,27 @@
       "mode": "blocking"
     },
     {
+      "name": "ocean-list",
+      "route": "/screens/map-no-place/list",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "ocean-list-long",
+      "route": "/screens/map-no-place/list/long",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "ocean-list-phone",
+      "route": "/screens/map-no-place/list",
+      "width": 392,
+      "height": 844,
+      "mode": "blocking"
+    },
+    {
       "name": "map-legend-no-place",
       "route": "/screens/map-no-place/legend",
       "width": 1440,

@@ -1198,7 +1198,11 @@ describe('a panel in the place of the tabs', () => {
     expect(map.lastDay).toBe(dayOf(new Date()));
     act(() => map.moveTo({ onEnd, position: [18.4, -33.9] }));
     expect(handle.centreOn).toHaveBeenCalledOnce();
-    expect(handle.centreOn).toHaveBeenCalledWith([18.4, -33.9], onEnd);
+    expect(handle.centreOn).toHaveBeenCalledWith(
+      [18.4, -33.9],
+      onEnd,
+      undefined
+    );
   });
 });
 
@@ -2412,7 +2416,11 @@ describe('the desktop search bar', () => {
     expect(lastProps().visible[PINS_LAYER_ID]).toBe(true);
     expect(lastProps().mapDay).toBe(FIRST.day);
     expect(handle.centreOn).toHaveBeenCalledOnce();
-    expect(handle.centreOn).toHaveBeenCalledWith(FIRST.position, FIRST.onEnd);
+    expect(handle.centreOn).toHaveBeenCalledWith(
+      FIRST.position,
+      FIRST.onEnd,
+      undefined
+    );
   });
 
   // D4, D8, D9
@@ -2431,7 +2439,19 @@ describe('the desktop search bar', () => {
     render(<Controlled move={{ position: [18.4, -33.9] }} />);
     pick();
     expect(lastProps().mapDay).toBe(dayOf(new Date()));
-    expect(handle.centreOn).toHaveBeenCalledWith([18.4, -33.9], undefined);
+    expect(handle.centreOn).toHaveBeenCalledWith(
+      [18.4, -33.9],
+      undefined,
+      undefined
+    );
+  });
+
+  // PIN-10
+  it('gives the zoom of a move to the map', () => {
+    handle.centreOn.mockClear();
+    render(<Controlled move={{ position: [16.5, -34.5], zoom: 6 }} />);
+    pick();
+    expect(handle.centreOn).toHaveBeenCalledWith([16.5, -34.5], undefined, 6);
   });
 
   it('lets the search set the Map date, as "Jump to" does', () => {

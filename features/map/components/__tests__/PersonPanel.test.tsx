@@ -3,15 +3,20 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { PersonPanelView } from '@ks/features/map/types';
 import type { PersonSummary } from '@ks/lib/domain/persons/types';
-import type { UnmappedPin } from '@ks/lib/domain/pins/types';
 
 import {
   PersonPanel,
   PersonSheet,
   PinList,
 } from '@ks/features/map/components/PersonPanel';
-import { JAN, JAN_PINS, MARIA, MARIA_PINS } from '@ks/lib/design/samples.mts';
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import {
+  ANNA,
+  ANNA_UNMAPPED,
+  JAN,
+  JAN_PINS,
+  MARIA,
+  MARIA_PINS,
+} from '@ks/lib/design/samples.mts';
 import { EVENT_WINDOW_YEARS } from '@ks/lib/domain/pins/shown.mts';
 
 const show = (
@@ -414,29 +419,9 @@ describe('PinList', () => {
   });
 });
 
-const UNMAPPED: UnmappedPin[] = [
-  {
-    date1: '1790',
-    eventType: 'baptism',
-    id: 'u1' as UnmappedPin['id'],
-    personId: MARIA_PINS[0].personId,
-    qualifier: 'EXACT',
-    span: { validFrom: toDay('1790-01-01'), validTo: toDay('1791-01-01') },
-  },
-  {
-    date1: '1820',
-    date2: '1835',
-    eventType: 'residence',
-    id: 'u2' as UnmappedPin['id'],
-    personId: MARIA_PINS[0].personId,
-    qualifier: 'FROM',
-    span: { validFrom: toDay('1820-01-01'), validTo: toDay('1836-01-01') },
-  },
-];
-
 describe('Unmapped pins', () => {
   const only: PersonPanelView = {
-    pins: { person: MARIA, pins: [], unmapped: UNMAPPED },
+    pins: { person: ANNA, pins: [], unmapped: ANNA_UNMAPPED },
     state: 'loaded',
   };
 
@@ -467,6 +452,6 @@ describe('Unmapped pins', () => {
     show({ onSelect, view: only });
     fireEvent.click(screen.getByRole('button', { name: /^Baptism/ }));
 
-    expect(onSelect).toHaveBeenCalledWith(UNMAPPED[0]);
+    expect(onSelect).toHaveBeenCalledWith(ANNA_UNMAPPED[0]);
   });
 });

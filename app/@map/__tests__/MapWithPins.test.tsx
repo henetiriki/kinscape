@@ -99,6 +99,7 @@ import {
   ReloadPlacesButton,
 } from '@ks/features/people/__tests__/readers';
 import { useWritePin } from '@ks/features/pins';
+import { polityPart } from '@ks/lib/design/samples.mts';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { person } from '@ks/lib/domain/persons/__tests__/person';
 import { ALL_EVENTS, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
@@ -2697,6 +2698,69 @@ describe('the Person panel', () => {
 
       expect(edit).toHaveBeenCalledOnce();
       expect(shellMap.moveTo).not.toHaveBeenCalled();
+    });
+
+    // PIN-10
+    it('shows the chain of a saved Place, and infers it for the other row, after a save', async () => {
+      const unmappedOf = (id: number, eventType: string, year: number) => ({
+        date1: String(year),
+        eventType,
+        id: `01900000-0000-7000-b000-0000000000f${id}`,
+        personId: OWNER.id,
+        qualifier: 'EXACT',
+        span: {
+          validFrom: toDay(`${year}-01-01`),
+          validTo: toDay(`${year + 1}-01-01`),
+        },
+      });
+      const baptism = unmappedOf(1, 'baptism', 1850);
+      const death = unmappedOf(2, 'death', 1900);
+      const answer = (rows: { pins: unknown[]; unmapped: unknown[] }) =>
+        personRoute.mockImplementation(() =>
+          Promise.resolve(Response.json({ person: OWNER, ...rows }))
+        );
+
+      answer({ pins: [], unmapped: [baptism, death] });
+      setUrl(OWNER.id);
+      addPin.mockReturnValue({ edit });
+      edit.mockReset();
+      openForm();
+
+      const view = render(mapWithWriter());
+
+      await waitFor(() => {
+        expect(
+          within(panel()!).getAllByText('No known place: shown off the coast')
+        ).toHaveLength(2);
+      });
+      fireEvent.click(rowEdits()[0]);
+
+      // The save gives the Baptism a Place, so the Death takes it.
+      const place = {
+        latitude: -33.9,
+        longitude: 18.4,
+        placeId: '01900000-0000-7000-a000-0000000000f1',
+        placeName: 'Example Place',
+      };
+
+      answer({
+        pins: [
+          {
+            ...baptism,
+            ...place,
+            chain: [polityPart('1652-01-01', null, 'Cape Colony')],
+          },
+          { ...death, ...place, chain: [], inferredFrom: baptism.id },
+        ],
+        unmapped: [],
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'write' }));
+      addPin.mockReturnValue({ edit });
+      rerenderMap(view);
+
+      await within(panel()!).findByText('Cape Colony');
+      within(panel()!).getByText('Place inferred from Baptism, in 1850');
+      expect(within(panel()!).queryByText(/No known place/)).toBeNull();
     });
 
     it('gives a phone no "Edit"', async () => {

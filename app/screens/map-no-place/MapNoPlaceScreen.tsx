@@ -41,11 +41,18 @@ const LegendPanel = () => (
   </Panel>
 );
 
+/** A state of the map that a board draws. */
+type Look = 'legend' | 'map' | 'ocean' | 'person' | 'unmapped';
+
 /**
- * The Person panel of `person-panel-no-place` (Maria: a Birth, then a Baptism and a Death with the
- * Place inferred from the Birth) and of `person-panel-unmapped` (Anna: two Unmapped pins).
+ * The Person panel of `person-panel-no-place` and of `person-panel-unmapped`. Maria has a Birth,
+ * then a Baptism and a Death that take its Place. Anna has two Unmapped pins.
  */
-const PersonLook = ({ look }: { look: 'person' | 'unmapped' }) => (
+const PersonLook = ({
+  look,
+}: {
+  look: Extract<Look, 'person' | 'unmapped'>;
+}) => (
   <PersonPanel
     onClose={noop}
     onEdit={noop}
@@ -65,7 +72,7 @@ const PersonLook = ({ look }: { look: 'person' | 'unmapped' }) => (
   />
 );
 
-const panelOf = (look: 'legend' | 'map' | 'ocean' | 'person' | 'unmapped') => {
+const panelOf = (look: Look) => {
   if (look === 'legend') return <LegendPanel />;
 
   return look === 'person' || look === 'unmapped' ? (
@@ -78,16 +85,12 @@ const OCEAN = { x: 720, y: 240 };
 
 /**
  * The map frame of the boards `map-pin-inferred`, `map-legend-no-place`, `map-ocean-group`,
- * `person-panel-no-place` and `person-panel-unmapped`. The map svg of the first and the last board
- * draws its marks, and the design check masks it. The look of `map` is the frame, and the look of
- * `ocean` adds the group of 3 at its point. `person` and `unmapped` fill the panel with a Person
- * panel. Synthetic data throughout.
+ * `person-panel-no-place` and `person-panel-unmapped`. The map svg of `map-pin-inferred` and
+ * `map-ocean-group` draws its marks, and the design check masks it. The look of `map` is the frame,
+ * and the look of `ocean` adds the group of 3 at its point. `person` and `unmapped` fill the panel
+ * with a Person panel. Synthetic data throughout.
  */
-export const MapNoPlaceScreen = ({
-  look,
-}: {
-  look: 'legend' | 'map' | 'ocean' | 'person' | 'unmapped';
-}) => (
+export const MapNoPlaceScreen = ({ look }: { look: Look }) => (
   <MapFrame panel={panelOf(look)}>
     {look === 'ocean'
       ? () => (

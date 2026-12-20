@@ -5,7 +5,7 @@ import type {
 } from '#ks/lib/domain/pins/types.ts';
 
 import { MIN_DAY } from '#ks/lib/domain/map/map-date.mts';
-import { inMaxBounds } from '#ks/lib/domain/map/view.mts';
+import { pinInBounds } from '#ks/lib/domain/map/view.mts';
 import { RANGE_EVENTS, shownDays } from '#ks/lib/domain/pins/shown.mts';
 
 /** Whether the days of `pin` hold no day on or after `MIN_DAY`. */
@@ -36,6 +36,5 @@ export const offMapReasonOf = (
 
   if (showsBeforeMap(pin, years)) return 'before-map';
 
-  // An Unmapped pin has no position, and the ocean group is inside the bounds.
-  return 'latitude' in pin && !inMaxBounds(pin) ? 'outside-map' : undefined;
+  return pinInBounds(pin) ? undefined : 'outside-map';
 };

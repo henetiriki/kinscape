@@ -1,4 +1,7 @@
+import type { MapPin, UnmappedPin } from '#ks/lib/domain/pins/types.ts';
 import type { Place } from '#ks/lib/domain/places/types.ts';
+
+import { isMapped } from '#ks/lib/domain/pins/map-pins.mts';
 
 /** Panning stops at the edge of this box, so the map can't be lost: west, south, east, north. */
 export const MAX_BOUNDS: [[number, number], [number, number]] = [
@@ -17,6 +20,10 @@ export const inMaxBounds = ({
   longitude <= EAST &&
   latitude >= SOUTH &&
   latitude <= NORTH;
+
+/** Whether the map can hold the Pin. An Unmapped pin goes to the ocean group, which is inside the bounds. */
+export const pinInBounds = (pin: MapPin | UnmappedPin): boolean =>
+  !isMapped(pin) || inMaxBounds(pin);
 
 /** The point of the ocean group, in the Atlantic west of Cape Point: longitude and latitude (PIN-10). */
 export const OCEAN_POINT: [number, number] = [16.5, -34.5];

@@ -15,6 +15,7 @@ import { nameOf } from '@ks/features/people';
 import { usePersonPins, usePinsFetching } from '@ks/features/pins';
 import { parsePersonId } from '@ks/lib/domain/ids/ids.mts';
 import { firstPinOf } from '@ks/lib/domain/pins/first-pin.mts';
+import { isMapped } from '@ks/lib/domain/pins/map-pins.mts';
 
 /** The parts of a query result that the view reads. */
 type PersonQuery = {
@@ -264,7 +265,7 @@ export const rowActionsOf = (map: ShellMap, args: RowArgs) => {
         messages.close();
         remember(pin.id);
         // An Unmapped pin has no Place id (PIN-10).
-        edit(pin.id, 'placeId' in pin ? pin.placeId : undefined);
+        edit(pin.id, isMapped(pin) ? pin.placeId : undefined);
       }),
     onSelect: selectOf(map, args),
   };

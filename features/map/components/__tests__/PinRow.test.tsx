@@ -185,6 +185,26 @@ describe('PinRow', () => {
       expect(screen.queryByRole('button')).toBeNull();
     });
 
+    // PIN-10, PIN-05
+    it('shows the note and the reason, and no chain, for a date outside the life', () => {
+      render(
+        <PinRow
+          giver={PIN}
+          onSelect={() => {}}
+          pin={{ ...inferred, chain: PIN.chain, eventType: 'residence' }}
+          reason='outside-life'
+        />
+      );
+
+      screen.getByText('Place inferred from Birth, about 1850');
+      screen.getByText(
+        "Not on the map: its date is outside the person's life."
+      );
+      expect(screen.queryByRole('listitem')).toBeNull();
+      expect(screen.queryByText('Cape Colony')).toBeNull();
+      expect(screen.queryByRole('button')).toBeNull();
+    });
+
     // PIN-10
     it('shows no note without the giver', () => {
       render(<PinRow pin={inferred} />);

@@ -21,6 +21,7 @@ import { nameOf, peopleGroup, placesGroup } from '@ks/features/people';
 import { OCEAN_POINT, OCEAN_ZOOM } from '@ks/lib/domain/map/view.mts';
 import { NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 import { firstPinOf } from '@ks/lib/domain/pins/first-pin.mts';
+import { isMapped } from '@ks/lib/domain/pins/map-pins.mts';
 import { matchPlaces, rowsOn } from '@ks/lib/domain/places/find.mts';
 
 type NextMessage = PersonMessage | PlaceMessage;
@@ -80,7 +81,7 @@ const textOf = (message: SearchMessage): string => {
 export const moveOf = (
   first: Extract<FirstPin, { kind: 'hidden' | 'kept' }>
 ): SearchMove =>
-  'latitude' in first.pin
+  isMapped(first.pin)
     ? {
         day: first.day,
         position: [first.pin.longitude, first.pin.latitude],
@@ -101,16 +102,17 @@ export const outcomeOf = (
 
   const { pin } = first;
   const move = moveOf(first);
-  const mapped = 'latitude' in pin;
 
   if (first.kind === 'hidden') {
     return {
-      message: { kind: 'filters', name, ...(mapped ? { pin } : {}) },
+      message: { kind: 'filters', name, ...(isMapped(pin) ? { pin } : {}) },
       move,
     };
   }
 
-  return { move: mapped ? { ...move, onEnd: () => onOpen(pin.id) } : move };
+  return {
+    move: isMapped(pin) ? { ...move, onEnd: () => onOpen(pin.id) } : move,
+  };
 };
 
 /** What a pick of a Person does: the field text, the message if one shows, and the move if the map moves. */

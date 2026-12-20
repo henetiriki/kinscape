@@ -10,6 +10,7 @@ import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
+import { isMapped } from '@ks/lib/domain/pins/map-pins.mts';
 import { EventGlyph, eventLabel, fanPinName } from '@ks/lib/ui/EventGlyph';
 
 import styles from '@ks/features/map/components/PinRow.module.css';
@@ -29,7 +30,7 @@ const noteOf = (
   giver: Giver | undefined,
   reason: OffMapReason | undefined
 ): string | undefined => {
-  if (!('chain' in pin)) {
+  if (!isMapped(pin)) {
     return reason ? 'No known place' : 'No known place: shown off the coast';
   }
 
@@ -42,8 +43,8 @@ type Ids = { chainId: string; noteId: string; placeId: string };
 
 /**
  * What a row shows besides its dates: the note, the chain and the ids of what the button's
- * description names. Only a Pin with its own Place shows a chain, and not while its reason says that
- * the Pin is not on the map, unless the reason is `outside-life` (PIN-05).
+ * description names. Only a Pin with its own Place shows a chain (PIN-05). A reason hides the
+ * chain, except `outside-life`.
  */
 const partsOf = (
   pin: RowPin,
@@ -52,13 +53,14 @@ const partsOf = (
   ids: Ids
 ) => {
   const note = noteOf(pin, giver, reason);
-  const own = 'chain' in pin && !pin.inferredFrom;
   const chain =
-    own && (reason === undefined || reason === 'outside-life')
+    isMapped(pin) &&
+    !pin.inferredFrom &&
+    (reason === undefined || reason === 'outside-life')
       ? pin.chain
       : undefined;
   const describedBy = [
-    'placeName' in pin && pin.placeName && ids.placeId,
+    isMapped(pin) && pin.placeName && ids.placeId,
     note && ids.noteId,
     chain && ids.chainId,
   ]
@@ -89,7 +91,7 @@ const Content = ({
     </span>
     <Text variant='title'>{readFuzzyDate(pin)}</Text>
     <Text variant='monoCaption'>{formatFuzzyDate(pin)}</Text>
-    {'placeName' in pin && pin.placeName && (
+    {isMapped(pin) && pin.placeName && (
       <Text as='span' id={ids.placeId} variant='body'>
         {pin.placeName}
       </Text>

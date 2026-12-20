@@ -65,6 +65,7 @@ A `ListedPin` holds only the id of that Pin (`inferredFrom` in `lib/domain/pins/
 | `lib/domain/pins/types.ts`                                                                                                               | planned    | changed       | `FirstPin` holds `MapPin \| UnmappedPin`                              |
 | `lib/domain/pins/off-map.mts`, `__tests__/off-map.test.ts`                                                                               | planned    | changed       | No bounds check with no position                                      |
 | `lib/domain/pins/first-pin.mts`, `__tests__/first-pin.test.ts`                                                                           | planned    | changed       | Unmapped pins                                                         |
+| `lib/domain/pins/map-pins.mts`                                                                                                           | additional | changed       | `isMapped`                                                            |
 | `lib/domain/map/view.mts`, `__tests__/view.test.ts`                                                                                      | planned    | changed       | `OCEAN_ZOOM`                                                          |
 | `features/map/types.ts`                                                                                                                  | planned    | changed       | `SearchMove.zoom`, `centreOn` zoom                                    |
 | `features/map/components/MapView.tsx`, `__tests__/MapView.test.tsx`                                                                      | planned    | changed       | Zoom of `centreOn`                                                    |
@@ -119,7 +120,7 @@ The snapshot counts in `lib/design/__tests__/design.test.ts` and `scripts/__test
 | Press, inferred Place                       | `personPanel.test.tsx`, `fixture-person-panel.spec.ts`                      |
 | Press, Unmapped pin: date, zoom 6, no popup | `first-pin.test.ts`, `personPanel.test.tsx`, `fixture-person-panel.spec.ts` |
 | Filters message, "Clear filters"            | `personPanel.test.tsx`, `fixture-person-panel.spec.ts`                      |
-| "Edit", Cancel focus, save                  | `personPanel.test.tsx`, `fixture-person-panel.spec.ts`                      |
+| "Edit", Cancel focus, save                  | `personPanel.test.tsx`, `MapWithPins.test.tsx` (the save)                   |
 | Search pick, desktop and phone              | `usePersonSearch.test.tsx`, `fixture-search.spec.ts`                        |
 | Phone rows and tap                          | `PersonPanel.test.tsx`, `fixture-person-panel.spec.ts`                      |
 | `design:check` on both boards               | `design` job                                                                |
@@ -135,6 +136,7 @@ The snapshot counts in `lib/design/__tests__/design.test.ts` and `scripts/__test
 - `RowPin` (`ListedPin | UnmappedPin`) lives in `features/map/types.ts` and `features/map/index.ts` exports it, so the rows, the panel and the actions share one type.
 - `PinRow` builds its note, chain and description ids in `partsOf`, to keep the component under the line cap.
 - `lib/design/samples.mts` holds the synthetic data of the new states and dev screens.
+- `isMapped` in `map-pins.mts` tells a Pin with a position from an Unmapped pin. `pinInBounds` in `view.mts` holds the bounds rule.
 - `design/canvas/project/board-helpers.js` holds the new synthetic Persons and passes `unmapped` to `PersonPanel`, which needs it.
 - `Map.dc.html` draws both panels with the real `PersonPanel`, so its hand-drawn rows are gone.
 - `PinRow.module.css` sets its padding and width from a selector that also names the parent. The app loaded `pickRow.module.css` after it, so the rows had the padding of a picker row.

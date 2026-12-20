@@ -20,6 +20,33 @@ it('sets the point and the gap token of its popup, and draws the child', () => {
   expect(placed.textContent).toBe('Popup');
 });
 
+// PIN-10
+it('puts the box on the right of the point with `side`', () => {
+  render(
+    <PlacedAt gap='pin-popup-gap' side='right' x={120} y={80}>
+      <p>List</p>
+    </PlacedAt>
+  );
+  expect(screen.getByTestId('placed-at').dataset.side).toBe('right');
+  expect(screen.getByTestId('placed-at').dataset.fit).toBeUndefined();
+  expect(screen.queryByTestId('pointer')).toBeNull();
+});
+
+// PIN-10
+it('fits the box in a column with its own pointer at the point', () => {
+  render(
+    <PlacedAt fit gap='pin-popup-gap' side='right' x={120} y={80}>
+      <p>List</p>
+    </PlacedAt>
+  );
+
+  const placed = screen.getByTestId('placed-at');
+
+  expect(placed.dataset.fit).toBe('');
+  expect(screen.getByTestId('pointer')).toBeTruthy();
+  expect(placed.textContent).toBe('List');
+});
+
 it('takes the other gap token for the Jurisdiction popup', () => {
   render(
     <PlacedAt gap='popup-gap' x={0} y={0}>

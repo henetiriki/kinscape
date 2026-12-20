@@ -16,3 +16,46 @@
   translate: calc(-100% - var(--gap));
   z-index: var(--z-popup);
 }
+
+/* On the right of the point: the popup's left edge sits --gap right of it. */
+.placed[data-side='right'] {
+  translate: var(--gap);
+}
+
+/*
+ * A column from furniture-top to the top of the dock. The spacer holds the box down to popup-point-y
+ * above the point, and shrinks first, so a tall box moves up, then scrolls inside the column. The
+ * column takes no pointer events, so the map under the empty part stays live.
+ */
+.placed[data-fit] {
+  bottom: calc(var(--layout-furniture-bottom) + var(--layout-dock-height));
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  top: var(--layout-furniture-top);
+}
+
+.placed[data-fit]::before {
+  content: '';
+  flex: 0 1
+    max(
+      0px,
+      calc(var(--y) - var(--layout-popup-point-y) - var(--layout-furniture-top))
+    );
+  min-height: 0;
+}
+
+.box {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  pointer-events: auto;
+}
+
+/* The pointer sits on the left edge of the column, at the point, whatever the spacer holds. */
+.placed > .pointer {
+  left: 0;
+  top: calc(var(--y) - var(--layout-furniture-top));
+  translate: -50% -50%;
+}

@@ -1,0 +1,95 @@
+import type { PolityLookup } from '#ks/lib/domain/boundaries/lookup/types.ts';
+import type { ExportReads, PinFeature } from '#ks/lib/domain/export/types.ts';
+import type { PersonId, PlaceId } from '#ks/lib/domain/ids/types.ts';
+import type { ChainRow, SpannedPin } from '#ks/lib/domain/pins/types.ts';
+import type { Place } from '#ks/lib/domain/places/types.ts';
+
+import { formatFuzzyDate } from '#ks/lib/domain/dates/fuzzy-date.mts';
+import { eachPage } from '#ks/lib/domain/export/pages.mts';
+import { nameOf } from '#ks/lib/domain/persons/name.mts';
+import { chainOf, chainRowsOf } from '#ks/lib/domain/pins/chain.mts';
+
+type Point = Pick<Place, 'latitude' | 'longitude'>;
+
+/** The text of the chain rows (D5): `name`, or `name (days)`, with "; " between rows. */
+export const polityText = (rows: ChainRow[]): string =>
+  rows
+    .map(({ days, name }) => (days === undefined ? name : `${name} (${days})`))
+    .join('; ');
+
+/**
+ * One Feature of a Pin (D1, D2). A Pin with no Place has `geometry: null` and an empty polity (PIN-10).
+ * The polity is the text of the chain over the span of the Pin, as the popup shows it (PIN-05).
+ */
+export const pinFeature = (
+  pin: SpannedPin,
+  name: string,
+  point: Point | undefined,
+  lookup: PolityLookup
+): PinFeature => ({
+  geometry: point
+    ? { coordinates: [point.longitude, point.latitude], type: 'Point' }
+    : null,
+  properties: {
+    date: formatFuzzyDate(pin.date),
+    eventType: pin.eventType,
+    person: name,
+    personId: pin.personId,
+    pinId: pin.id,
+    polity: point
+      ? polityText(chainRowsOf(chainOf(pin, pin.span, point, lookup)))
+      : '',
+  },
+  type: 'Feature',
+});
+
+/**
+ * Writes `pins.geojson` as text chunks: the Persons and Places first, to keep their names and points, then
+ * one chunk for each page of Pins (RFC 7946).
+ */
+export const pinsGeojson = async (
+  reads: ExportReads,
+  lookup: PolityLookup,
+  write: (chunk: string) => void
+): Promise<void> => {
+  const names = new Map<PersonId, string>();
+  const points = new Map<PlaceId, Point>();
+  let first = true;
+
+  await eachPage(
+    reads.persons,
+    row => row.id,
+    rows => rows.forEach(row => names.set(row.id, nameOf(row)))
+  );
+  await eachPage(
+    reads.places,
+    row => row.id,
+    rows => rows.forEach(row => points.set(row.id, row))
+  );
+  write('{"type":"FeatureCollection","features":[');
+  await eachPage(
+    reads.pins,
+    row => row.id,
+    rows => {
+      write(
+        (first ? '' : ',') +
+          rows
+            .map(pin =>
+              JSON.stringify(
+                pinFeature(
+                  pin,
+                  names.get(pin.personId) ?? '',
+                  pin.placeId === undefined
+                    ? undefined
+                    : points.get(pin.placeId),
+                  lookup
+                )
+              )
+            )
+            .join(',')
+      );
+      first = false;
+    }
+  );
+  write(']}');
+};

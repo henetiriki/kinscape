@@ -8,22 +8,22 @@
 
 The CI agent learns each denied command from a denial. A local session adds one line that names those commands to each prompt file that a run loads. This draft uses the recommended option of D1 to D3.
 
-**Why `grep` gets denied so often.** The Claude Code of the CI runs has no Grep or Glob tool. Plan run [50674086509](https://github.com/henetiriki/kinscape/actions/runs/50674086509) (`settings.json`) lists neither. Its system prompt warns against `cat`, `head`, `sed` and `awk` in Bash, but not against `grep`. So the agent reaches for `grep`, and the hook denies it (D2).
+**Why the hook denies `grep` so often.** The Claude Code of the CI runs has no Grep or Glob tool. Plan run [50674086509](https://github.com/henetiriki/kinscape/actions/runs/50674086509) (`settings.json`) lists neither. Its system prompt warns against `cat`, `head`, `sed` and `awk` in Bash, but not against `grep`. So the agent tries `grep`, and the hook denies it (D2).
 
 **The line.** It goes in two files (D1):
 
-- `.github/agent/shared-ci.md`: a bullet after the bullet at line 6, which already names `|`. Plan, build, respond, fix review, resolve conflict and the unblock refresh load it (`claude-*.yml` › `agent_files`, `claude-unblock.yml:102`).
+- `.github/agent/shared-ci.md`: a bullet after the bullet at line 6. Plan, build, respond, fix review, resolve conflict and the unblock refresh load it (`claude-*.yml` › `agent_files`, `claude-unblock.yml:102`).
 - `.github/agent/review.md` › `## Commands`: the code review loads only `review.md` and `review-code.md` (`claude-code-review.yml:81`).
 
 Draft text for `shared-ci.md`:
 
-> The settings deny `grep`, `cat`, `head`, `sed`, a redirect (`>`) and `git -C`. Search with `git grep`. In `node_modules`, add `--no-index`. Read a file, or an output that the run saved, with Read. In `gh api graphql`, give the query inline as `-f query='…'`, with a space between its arguments, not a comma.
+> The settings deny `grep`, `cat`, `head`, `sed` and `git -C`. Use no pipe (`|`) and no redirect (`>`). Search with `git grep`. In `node_modules`, add `--no-index`. Read a file, or an output that the run saved, with Read. In `gh api graphql`, give the query inline as `-f query='…'`. Separate its arguments with a space, not a comma.
 
-`review.md` gets the same line with a pipe (`|`) and with "not from a file" after the query form. It omits `--no-index`: `review-settings.json` denies `Bash(git * --no-index*)`.
+`review.md` gets the same line with "not from a file" after the query form. It omits `--no-index`: `review-settings.json` denies `Bash(git * --no-index*)`.
 
 **The hook.** With D2 A, no hook row changes. The `grep` reason already names `git grep`.
 
-**The step 3 examples.** Each was run in this plan run, with `settings.json`:
+**The step 3 examples.** This plan run ran each example with `settings.json`:
 
 | Example                                                              | Result in this run                                                                                       | Cause                                                                                                                                                                                   | Read form                                                                                     |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -112,5 +112,5 @@ The Chore's Constraint gives every hand-back row to the tech lead in a local ses
 
 ## Deviations
 
-- The `shared-ci.md` line names `|` too. The test and the Chore's first done check need `|` in both files.
-- Step 3 of _Order of work_ did not run. `claude -p --settings` needs a sign-in and `api.anthropic.com`, which the sandbox blocks. The causes in the _Approach_ table stay as the plan run found them. The tech lead accepted this in the session.
+- Both lines name `|`: the test and the Chore's first done check need it in each file. Both lines say "Use no" for `|` and `>`, not "The settings deny". No settings file denies `>`.
+- Big: step 3 of _Order of work_ did not run, so a done check is only partly met. `claude -p --settings` needs a sign-in and `api.anthropic.com`, which the sandbox blocks. The plan has no Claude Code version and no result for `review-settings.json`. The causes in the _Approach_ table stay as the plan run found them. The tech lead accepted this in the session.

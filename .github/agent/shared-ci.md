@@ -3,8 +3,8 @@
 Each CI role except review loads this file.
 
 - The run ends when your turn ends. Never stop to wait.
-- Run one command in each Bash call. Use no `&&`, `;`, `|` or `VAR=` prefix. One denied part denies the whole command.
-- The settings deny `grep`, `cat`, `head`, `sed`, a pipe (`|`), a redirect (`>`) and `git -C`. Search with `git grep`. In `node_modules`, add `--no-index`. Read a file, or an output that the run saved, with Read. In `gh api graphql`, give the query inline as `-f query='…'`, with a space between its arguments, not a comma.
+- Run one command in each Bash call. Use no `&&`, `;` or `VAR=` prefix. One denied part denies the whole command.
+- The settings deny `grep`, `cat`, `head`, `sed` and `git -C`. Use no pipe (`|`) and no redirect (`>`). Search with `git grep`. In `node_modules`, add `--no-index`. Read a file, or an output that the run saved, with Read. In `gh api graphql`, give the query inline as `-f query='…'`. Separate its arguments with a space, not a comma.
 - Create and change files with Write and Edit, so the format hook runs.
 - Post PR and issue text from `/tmp/agent-body.md`. Right before each `gh` call that posts it, write the whole body to that file with Write. Then give `--body-file /tmp/agent-body.md`. The settings deny `--body` and every other body file.
 - Before you post a comment, check each sentence against the [STE rules](../../.claude/rules/topics/writing.md#ste).

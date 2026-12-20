@@ -33,6 +33,7 @@ describe('the App token', () => {
     expect(bots.map(([file, job]) => `${file}:${job}`)).toEqual([
       'actions-pin-update.yml:update-pins',
       'backlog-interaction-limit.yml:remind',
+      'ci-update-branch.yml:update',
       'claude-build.yml:approve',
       'claude-denial-audit.yml:audit',
       'claude-run.yml:gate',

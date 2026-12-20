@@ -107,7 +107,7 @@ const useLatest = ({
 
 const useMapHandle = (handle: Ref<MapHandle> | undefined, map: MapRef) => {
   useImperativeHandle(handle, () => ({
-    centreOn: (position, onEnd) => {
+    centreOn: (position, onEnd, zoom = MAX_ZOOM) => {
       const current = map.current;
 
       /* v8 ignore next -- the handle exists only while MapView is mounted, and the effect has created the map by then; the guard only narrows the type */
@@ -120,7 +120,7 @@ const useMapHandle = (handle: Ref<MapHandle> | undefined, map: MapRef) => {
       current.easeTo({
         center: position,
         ...(reduced ? { duration: 0 } : {}),
-        zoom: MAX_ZOOM,
+        zoom,
       });
     },
     fit: () => {

@@ -1,7 +1,11 @@
 import type { KeyboardEvent } from 'react';
 
-import type { PersonPanelView } from '@ks/features/map/types';
-import type { ListedPin, PersonPins } from '@ks/lib/domain/pins/types';
+import type { PersonPanelView, RowPin } from '@ks/features/map/types';
+import type {
+  ListedPin,
+  PersonPins,
+  UnmappedPin,
+} from '@ks/lib/domain/pins/types';
 
 import { Button } from '@ks/app/components/actions/Button';
 import { dateLine } from '@ks/app/components/actions/dates';
@@ -18,6 +22,8 @@ import { offMapReasonOf } from '@ks/lib/domain/pins/off-map.mts';
 
 import styles from '@ks/features/map/components/PersonPanel.module.css';
 
+type LoadedView = Extract<PersonPanelView, { state: 'loaded' }>;
+
 /**
  * The Pin rows of one Person, in the order given (EXP-05). Each row gets its reason from
  * `offMapReasonOf`, with `years` as the Event window of the map. The phone sheet shows the same list.
@@ -26,15 +32,22 @@ export const PinList = ({
   onEdit,
   onSelect,
   pins,
+  unmapped,
   years,
 }: {
-  onEdit?: (pin: ListedPin) => void;
-  onSelect: (pin: ListedPin) => void;
+  onEdit?: (pin: RowPin) => void;
+  onSelect: (pin: RowPin) => void;
   pins: ListedPin[];
+  unmapped: UnmappedPin[];
   years: number;
 }) =>
-  pins.map(pin => (
+  [...pins, ...unmapped].map(pin => (
     <PinRow
+      giver={
+        'inferredFrom' in pin && pin.inferredFrom
+          ? pins.find(({ id }) => id === pin.inferredFrom)
+          : undefined
+      }
       key={pin.id}
       onEdit={onEdit}
       onSelect={onSelect}
@@ -42,6 +55,11 @@ export const PinList = ({
       reason={offMapReasonOf(pin, years)}
     />
   ));
+
+/** Whether a loaded view has a row. */
+const hasRows = (view: PersonPanelView): view is LoadedView =>
+  view.state === 'loaded' &&
+  (view.pins.pins.length > 0 || view.pins.unmapped.length > 0);
 
 const fullName = ({ givenNames, surname }: PersonPins['person']) =>
   `${givenNames} ${surname}`.trim();
@@ -149,7 +167,7 @@ export const PersonSheet = ({
   years,
 }: {
   onClose: () => void;
-  onSelect: (pin: ListedPin) => void;
+  onSelect: (pin: RowPin) => void;
   open: boolean;
   view: PersonPanelView;
   years: number;
@@ -159,8 +177,13 @@ export const PersonSheet = ({
     open={open}
     subtitle={view.state === 'loaded' ? dateLine(view.pins.person) : undefined}
     title={headName(view) || 'Person'}>
-    {view.state === 'loaded' && view.pins.pins.length > 0 ? (
-      <PinList onSelect={onSelect} pins={view.pins.pins} years={years} />
+    {hasRows(view) ? (
+      <PinList
+        onSelect={onSelect}
+        pins={view.pins.pins}
+        unmapped={view.pins.unmapped}
+        years={years}
+      />
     ) : (
       <StateBody sheet view={view} />
     )}
@@ -181,8 +204,8 @@ export const PersonPanel = ({
   years,
 }: {
   onClose: () => void;
-  onEdit?: (pin: ListedPin) => void;
-  onSelect: (pin: ListedPin) => void;
+  onEdit?: (pin: RowPin) => void;
+  onSelect: (pin: RowPin) => void;
   view: PersonPanelView;
   years: number;
 }) => {
@@ -201,13 +224,14 @@ export const PersonPanel = ({
       data-state={view.state}
       onKeyDown={closeOnEscape}>
       <Head onClose={onClose} view={view} />
-      {view.state === 'loaded' && view.pins.pins.length > 0 ? (
+      {hasRows(view) ? (
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a keyboard user scrolls a list that has no button, such as one with only rows that carry a reason
         <div className={styles.body} data-density='dense' tabIndex={0}>
           <PinList
             onEdit={onEdit}
             onSelect={onSelect}
             pins={view.pins.pins}
+            unmapped={view.pins.unmapped}
             years={years}
           />
         </div>

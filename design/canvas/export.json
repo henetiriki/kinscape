@@ -821,6 +821,12 @@
     },
     {
       "file": "Map.dc.html",
+      "name": "person-panel-unmapped",
+      "props": { "variant": "person-unmapped" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map.dc.html",
       "name": "map-legend-no-place",
       "props": { "variant": "legend-no-place" },
       "viewport": { "height": 900, "width": 1440 }
@@ -829,11 +835,6 @@
       "file": "Draft-ocean-list.dc.html",
       "name": "draft-ocean-list",
       "viewport": { "height": 880, "width": 1200 }
-    },
-    {
-      "file": "Draft-pin-row-no-place.dc.html",
-      "name": "draft-pin-row-no-place",
-      "viewport": { "height": 1200, "width": 1440 }
     }
   ]
 }

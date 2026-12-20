@@ -9,8 +9,9 @@ One Pin of the Person panel (EXP-05).
 
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
-| `onEdit` | `((pin: ListedPin) => void)` | no |  |
-| `onSelect` | `((pin: ListedPin) => void)` | no |  |
-| `pin` | `ListedPin` | yes |  |
+| `giver` | `Giver` | no |  |
+| `onEdit` | `((pin: RowPin) => void)` | no |  |
+| `onSelect` | `((pin: RowPin) => void)` | no |  |
+| `pin` | `RowPin` | yes |  |
 | `reason` | `"before-map" \| "outside-life" \| "outside-map"` | no |  |
 | `state` | `"active" \| "focus" \| "hover"` | no |  |

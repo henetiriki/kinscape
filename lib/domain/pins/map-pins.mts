@@ -6,6 +6,11 @@ import type {
 } from '#ks/lib/domain/pins/types.ts';
 import type { Place } from '#ks/lib/domain/places/types.ts';
 
+/** Whether the Pin has a position. An Unmapped pin has none (PIN-10). */
+export const isMapped = <P extends UnmappedPin>(
+  pin: P
+): pin is Extract<P, MapPin> => 'latitude' in pin;
+
 /**
  * The list with the Pin in place of the entry with the same id, or at the end if none has it. The
  * input list stays as it is (PIN-01, PIN-02).

@@ -42,9 +42,9 @@ export type CheckedPinUpdate = {
   version: number;
 };
 
-/** What `firstPinOf` finds. `none`: the Person has no Pin. `off-map`: the map can show no Pin. `hidden`: the filters hide each Pin that the map can show; the Pin is the first of them. `kept`: the first Pin that the filters keep. `day` is the Map date for the Pin. */
+/** What `firstPinOf` finds. `none`: the Person has no Pin. `off-map`: the map can show no Pin. `hidden`: the filters hide each Pin that the map can show; the Pin is the first of them. `kept`: the first Pin that the filters keep. `day` is the Map date for the Pin. An Unmapped pin shows in the ocean group. */
 export type FirstPin =
-  | { day: Day; kind: 'hidden' | 'kept'; pin: MapPin }
+  | { day: Day; kind: 'hidden' | 'kept'; pin: MapPin | UnmappedPin }
   | { kind: 'none' }
   | { kind: 'off-map' };
 

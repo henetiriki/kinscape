@@ -9,7 +9,14 @@ import {
   PersonSheet,
   PinList,
 } from '@ks/features/map/components/PersonPanel';
-import { JAN, JAN_PINS, MARIA, MARIA_PINS } from '@ks/lib/design/samples.mts';
+import {
+  ANNA,
+  ANNA_UNMAPPED,
+  JAN,
+  JAN_PINS,
+  MARIA,
+  MARIA_PINS,
+} from '@ks/lib/design/samples.mts';
 import { EVENT_WINDOW_YEARS } from '@ks/lib/domain/pins/shown.mts';
 
 const show = (
@@ -374,10 +381,77 @@ describe('PinList', () => {
   // EXP-05
   it('draws the rows alone, with the reasons of the map', () => {
     render(
-      <PinList onSelect={() => {}} pins={JAN_PINS} years={EVENT_WINDOW_YEARS} />
+      <PinList
+        onSelect={() => {}}
+        pins={JAN_PINS}
+        unmapped={[]}
+        years={EVENT_WINDOW_YEARS}
+      />
     );
 
     screen.getByText('Not on the map: it starts in 1652.');
     expect(screen.queryByRole('complementary')).toBeNull();
+  });
+
+  // PIN-10
+  it('gives the giver of an inferred Place to its row', () => {
+    const [birth] = MARIA_PINS;
+    const baptism = {
+      ...birth,
+      chain: [],
+      eventType: 'baptism' as const,
+      id: 'baptism' as typeof birth.id,
+      inferredFrom: birth.id,
+    };
+
+    render(
+      <PinList
+        onSelect={() => {}}
+        pins={[birth, baptism]}
+        unmapped={[]}
+        years={EVENT_WINDOW_YEARS}
+      />
+    );
+
+    expect(
+      screen.getByText('Place inferred from Birth, about 1850')
+    ).toBeVisible();
+  });
+});
+
+describe('Unmapped pins', () => {
+  const only: PersonPanelView = {
+    pins: { person: ANNA, pins: [], unmapped: ANNA_UNMAPPED },
+    state: 'loaded',
+  };
+
+  // PIN-10, EXP-05
+  it('shows a row for each Unmapped pin, in order, and not "has no pins yet"', () => {
+    show({ view: only });
+
+    expect(
+      screen.getAllByText('No known place: shown off the coast')
+    ).toHaveLength(2);
+    expect(screen.queryByText(/has no pins yet/)).toBeNull();
+  });
+
+  // PIN-10, NFR-05
+  it('shows the same rows on the sheet, with no "Edit"', () => {
+    sheet({}, only);
+
+    expect(
+      screen.getAllByText('No known place: shown off the coast')
+    ).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: /^Edit/ })).toBeNull();
+  });
+
+  // PIN-10
+  it('runs onSelect with the Unmapped pin', () => {
+    const onSelect = vi.fn();
+
+    show({ onSelect, view: only });
+    fireEvent.click(screen.getByRole('button', { name: /^Baptism/ }));
+
+    expect(onSelect).toHaveBeenCalledWith(ANNA_UNMAPPED[0]);
   });
 });

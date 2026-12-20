@@ -7,6 +7,8 @@ import { COLUMNS } from '#ks/app/components/layout/columns.mts';
 import { SLOTS } from '#ks/app/components/layout/slots.mts';
 import sources from '#ks/data/sources.json' with { type: 'json' };
 import {
+  ANNA,
+  ANNA_UNMAPPED,
   CHAIN,
   CHAIN_DAYS,
   CLICK_POINT,
@@ -27,6 +29,7 @@ import {
   LONG_NOTES,
   MAP_DATE,
   MARIA,
+  MARIA_INFERRED,
   MARIA_PINS,
   NO_RESULTS,
   OTHER_NAME_RESULTS,
@@ -1184,6 +1187,20 @@ export const CARDS: Card[] = [
         pin: LISTED_PINS[4],
         reason: 'outside-life',
       }),
+      one('PinRow · inferred place', {
+        giver: LISTED_PINS[0],
+        pin: MARIA_INFERRED,
+      }),
+      one('PinRow · inferred place, outside the map', {
+        giver: LISTED_PINS[0],
+        pin: MARIA_INFERRED,
+        reason: 'outside-map',
+      }),
+      one('PinRow · no place', { pin: ANNA_UNMAPPED[0] }),
+      one('PinRow · no place, before 1652', {
+        pin: ANNA_UNMAPPED[0],
+        reason: 'before-map',
+      }),
     ],
   },
   {
@@ -1205,6 +1222,24 @@ export const CARDS: Card[] = [
       one('PersonPanel · Jan, a pin before 1652', {
         view: {
           pins: { person: JAN, pins: JAN_PINS, unmapped: [] },
+          state: 'loaded',
+        },
+        years: EVENT_WINDOW_YEARS,
+      }),
+      one('PersonPanel · Maria, inferred place', {
+        view: {
+          pins: {
+            person: MARIA,
+            pins: [LISTED_PINS[0], MARIA_INFERRED],
+            unmapped: [],
+          },
+          state: 'loaded',
+        },
+        years: EVENT_WINDOW_YEARS,
+      }),
+      one('PersonPanel · Anna, no place', {
+        view: {
+          pins: { person: ANNA, pins: [], unmapped: ANNA_UNMAPPED },
           state: 'loaded',
         },
         years: EVENT_WINDOW_YEARS,
@@ -1242,6 +1277,14 @@ export const CARDS: Card[] = [
         open: true,
         view: {
           pins: { person: MARIA, pins: MARIA_PINS, unmapped: [] },
+          state: 'loaded',
+        },
+        years: EVENT_WINDOW_YEARS,
+      }),
+      one('PersonSheet · Anna, no place', {
+        open: true,
+        view: {
+          pins: { person: ANNA, pins: [], unmapped: ANNA_UNMAPPED },
           state: 'loaded',
         },
         years: EVENT_WINDOW_YEARS,

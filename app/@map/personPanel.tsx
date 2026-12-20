@@ -3,14 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { useSearchMessage } from '@ks/app/@map/usePersonSearch';
-import type { PersonPanelView, ShellMap } from '@ks/features/map';
+import type { PersonPanelView, RowPin, ShellMap } from '@ks/features/map';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { PersonId, PinId, PlaceId } from '@ks/lib/domain/ids/types.ts';
-import type {
-  ListedPin,
-  MapPin,
-  PersonPins,
-} from '@ks/lib/domain/pins/types.ts';
+import type { PersonPins, UnmappedPin } from '@ks/lib/domain/pins/types.ts';
 
 import { usePersonParam } from '@ks/app/@map/usePersonParam';
 import { moveOf, outcomeOf } from '@ks/app/@map/usePersonSearch';
@@ -19,6 +15,7 @@ import { nameOf } from '@ks/features/people';
 import { usePersonPins, usePinsFetching } from '@ks/features/pins';
 import { parsePersonId } from '@ks/lib/domain/ids/ids.mts';
 import { firstPinOf } from '@ks/lib/domain/pins/first-pin.mts';
+import { isMapped } from '@ks/lib/domain/pins/map-pins.mts';
 
 /** The parts of a query result that the view reads. */
 type PersonQuery = {
@@ -71,11 +68,11 @@ export const pinMoveOf = ({
   pin,
   years,
 }: {
-  keeps: (pin: MapPin) => boolean;
+  keeps: (pin: UnmappedPin) => boolean;
   lastDay: Day;
   name: string;
   onOpen: (id: string) => void;
-  pin: ListedPin;
+  pin: RowPin;
   years: number;
 }) => outcomeOf(firstPinOf([pin], keeps, years, lastDay), name, onOpen);
 
@@ -89,9 +86,9 @@ export const editMoveOf = ({
   pin,
   years,
 }: {
-  keeps: (pin: MapPin) => boolean;
+  keeps: (pin: UnmappedPin) => boolean;
   lastDay: Day;
-  pin: ListedPin;
+  pin: RowPin;
   years: number;
 }) => {
   const first = firstPinOf([pin], keeps, years, lastDay);
@@ -111,11 +108,14 @@ type Back = { personId: PersonId; pinId: PinId };
 export const focusOf = (
   back: Back,
   id: PersonId | undefined,
-  pins: ListedPin[]
+  { pins, unmapped }: Pick<PersonPins, 'pins' | 'unmapped'>
 ): 'close' | number => {
   if (back.personId !== id) return 'close';
 
-  const index = pins.findIndex(({ id: pinId }) => pinId === back.pinId);
+  // The rows are the Pins, then the Unmapped pins (PIN-10).
+  const index = [...pins, ...unmapped].findIndex(
+    ({ id: pinId }) => pinId === back.pinId
+  );
 
   return index < 0 ? 'close' : index;
 };
@@ -187,7 +187,7 @@ const useFocusBack = ({
     const panel = document.querySelector<HTMLElement>(
       'aside[aria-label="Person panel"]'
     );
-    const at = focusOf(back, id, data.pins);
+    const at = focusOf(back, id, data);
     const row =
       at === 'close'
         ? undefined
@@ -205,8 +205,8 @@ const useFocusBack = ({
 
 type RowArgs = {
   close: () => void;
-  edit?: (id: PinId, placeId: PlaceId) => void;
-  keeps: (pin: MapPin) => boolean;
+  edit?: (id: PinId, placeId?: PlaceId) => void;
+  keeps: (pin: UnmappedPin) => boolean;
   /** Closes the Person panel or sheet. A phone row tap calls it. */
   leave: () => void;
   messages: ReturnType<typeof useSearchMessage>;
@@ -223,7 +223,7 @@ const selectOf =
     map: ShellMap,
     { close, keeps, leave, messages, name, openPin, phone, years }: RowArgs
   ) =>
-  (pin: ListedPin) => {
+  (pin: RowPin) => {
     const { message, move } = pinMoveOf({
       keeps,
       lastDay: map.lastDay,
@@ -257,14 +257,15 @@ export const rowActionsOf = (map: ShellMap, args: RowArgs) => {
   return {
     onEdit:
       edit &&
-      ((pin: ListedPin) => {
+      ((pin: RowPin) => {
         const move = editMoveOf({ keeps, lastDay: map.lastDay, pin, years });
 
         close();
         if (move) map.moveTo(move);
         messages.close();
         remember(pin.id);
-        edit(pin.id, pin.placeId);
+        // An Unmapped pin has no Place id (PIN-10).
+        edit(pin.id, isMapped(pin) ? pin.placeId : undefined);
       }),
     onSelect: selectOf(map, args),
   };
@@ -331,9 +332,9 @@ export const usePersonPanel = ({
   /** Closes the open Pin popup, as a search move does. */
   close: () => void;
   /** Opens the edit form. A phone has none, so a phone row has no "Edit". */
-  edit?: (id: PinId, placeId: PlaceId) => void;
+  edit?: (id: PinId, placeId?: PlaceId) => void;
   formOpen: boolean;
-  keeps: (pin: MapPin) => boolean;
+  keeps: (pin: UnmappedPin) => boolean;
   messages: ReturnType<typeof useSearchMessage>;
   openPin: (id: string) => void;
   /** A phone gets the modal `sheet`, and a row tap closes it. */

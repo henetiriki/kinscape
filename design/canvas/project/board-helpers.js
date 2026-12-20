@@ -124,13 +124,26 @@
   // The Person panel (EXP-05). `KinScape.PersonPanel` draws the loaded desktop panel, and `KinScape.PinRow` draws each phone row.
   // The panel and the phone sheet draw from these people. The people and Pin spans are synthetic, and match MARIA, JAN and LISTED_PINS in lib/design/samples.mts.
   // A Pin is { pin, reason? }: `pin` is a ListedPin. `reason` is why the map can't show it: the phone sheet takes it, and the panel gets it from `offMapReasonOf`.
+  // `unmapped` holds the Unmapped pins of a person, which have no Place (PIN-10).
   // A Day counts days since 1652-01-01 (lib/domain/validity/), and a chain part ends the day after its last day.
   const toDay = iso => Math.round((Date.parse(iso) - Date.parse('1652-01-01')) / 86400000);
   const part = (from, to, name) => ({ rows: [{ name, polity: name }], validFrom: toDay(from), validTo: to === null ? null : toDay(to) });
   const listed = (year, fields) => ({ chain: [], id: `${fields.eventType}-${year}`, latitude: -33.9, longitude: 18.4, personId: 'sample', placeId: `place-${year}`, span: { validFrom: toDay(`${year}-01-01`), validTo: toDay(`${year + 1}-01-01`) }, ...fields });
   // A PersonSummary of a Person who died in `died` (lib/design/samples.mts).
   const summary = (id, givenNames, born, died) => ({ born, bornReading: `In ${born}`, deceased: true, died, diedReading: `In ${died}`, givenNames, id, maidenName: '', surname: 'Rossouw', variants: [] });
+  const mariaBirth = listed(1850, { chain: [part('1652-04-06', null, 'Cape Colony')], date1: '1850', eventType: 'birth', placeName: 'Wynberg', qualifier: 'ABT' });
+  const unmapped = (id, fields, from, to) => ({ id, personId: 'anna', span: { validFrom: toDay(from), validTo: toDay(to) }, ...fields });
   const PERSON_PINS = {
+    // ANNA_UNMAPPED in lib/design/samples.mts.
+    anna: {
+      name: 'Anna Rossouw',
+      person: summary('anna', 'Anna', '1790', '1850'),
+      pins: [],
+      unmapped: [
+        unmapped('baptism-1790', { date1: '1790', eventType: 'baptism', qualifier: 'EXACT' }, '1790-01-01', '1791-01-01'),
+        unmapped('residence-1820', { date1: '1820', date2: '1835', eventType: 'residence', qualifier: 'FROM' }, '1820-01-01', '1836-01-01')
+      ]
+    },
     // A Pin starts no earlier than the birth of its Person (lib/domain/pins/span.mts), so only a Person born before 1652 has a Pin dated 1640.
     jan: { dates: '1615 – 1680', name: 'Jan Rossouw', person: summary('jan', 'Jan', '1615', '1680'), pins: [{ pin: listed(1640, { date1: '1640', eventType: 'baptism', placeName: 'Amsterdam', qualifier: 'EXACT' }), reason: 'before-map' }] },
     maria: {
@@ -138,13 +151,23 @@
       name: 'Maria Rossouw',
       person: summary('maria', 'Maria', '1850', '1921'),
       pins: [
-        { pin: listed(1850, { chain: [part('1652-04-06', null, 'Cape Colony')], date1: '1850', eventType: 'birth', placeName: 'Wynberg', qualifier: 'ABT' }) },
+        { pin: mariaBirth },
         { pin: listed(1870, { chain: [part('1870-01-01', '1880-10-18', 'Griqualand West'), part('1880-10-18', '1886-01-01', 'Cape Colony')], date1: '1870', date2: '1885', eventType: 'residence', placeName: 'Kimberley', qualifier: 'FROM' }) },
         { pin: listed(1890, { date1: '1890', eventType: 'residence', placeName: 'Rietfontein', qualifier: 'EXACT' }) },
         // Luanda lies north of the map box (MAX_BOUNDS), so the Pin is outside the map.
         { pin: listed(1895, { date1: '1895', eventType: 'residence', latitude: -8.8, longitude: 13.2, placeName: 'Luanda', qualifier: 'EXACT' }), reason: 'outside-map' },
         // A Residence after the death has an empty span (lib/domain/pins/span.mts).
         { pin: listed(1930, { chain: [part('1910-05-31', null, 'Cape of Good Hope')], date1: '1930', eventType: 'residence', placeName: 'Cape Town', qualifier: 'EXACT', span: { validFrom: toDay('1930-01-01'), validTo: toDay('1930-01-01') } }), reason: 'outside-life' }
+      ]
+    },
+    // Maria as `person-panel-no-place` draws her: her Birth, then her Baptism and Death with the Place of the Birth (lib/design/samples.mts).
+    mariaInferred: {
+      name: 'Maria Rossouw',
+      person: summary('maria', 'Maria', '1850', '1921'),
+      pins: [
+        { pin: mariaBirth },
+        { pin: listed(1851, { date1: '1851', eventType: 'baptism', inferredFrom: mariaBirth.id, placeId: mariaBirth.placeId, placeName: 'Wynberg', qualifier: 'EXACT' }) },
+        { pin: listed(1921,{ date1: '1921', eventType: 'death', inferredFrom: mariaBirth.id, placeId: mariaBirth.placeId, placeName: 'Wynberg', qualifier: 'EXACT' }) }
       ]
     }
   };
@@ -162,10 +185,10 @@
   // `years` is EVENT_WINDOW_YEARS (lib/domain/pins/shown.mts). The failed look has the name, as a caller that knows it passes it.
   const personPanel = (who, look) => {
     const info = PERSON_PINS[who];
-    const loaded = pins => ({ pins: { person: info.person, pins }, state: 'loaded' });
+    const loaded = (pins, unmapped = []) => ({ pins: { person: info.person, pins, unmapped }, state: 'loaded' });
     const VIEWS = {
       failed: { name: info.name, onRetry: noop, state: 'failed' },
-      loaded: loaded(info.pins.map(({ pin }) => pin)),
+      loaded: loaded(info.pins.map(({ pin }) => pin), info.unmapped),
       loading: { state: 'loading' },
       'no-pins': loaded([]),
       unknown: { state: 'unknown' }

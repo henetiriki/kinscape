@@ -9,7 +9,7 @@ The modal sheet of a phone for one Person (EXP-05, NFR-05): the same rows as the
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
 | `onClose` | `() => void` | yes |  |
-| `onSelect` | `(pin: ListedPin) => void` | yes |  |
+| `onSelect` | `(pin: RowPin) => void` | yes |  |
 | `open` | `boolean` | yes |  |
 | `view` | `PersonPanelView` | yes |  |
 | `years` | `number` | yes |  |

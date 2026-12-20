@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
-import { pinOf } from '@ks/lib/domain/pins/__tests__/map-pin.ts';
+import { pinOf, unmappedOf } from '@ks/lib/domain/pins/__tests__/map-pin.ts';
 import { offMapReasonOf } from '@ks/lib/domain/pins/off-map.mts';
 
 const WINDOWS = [0, 1, 5, 10, 25];
@@ -75,6 +75,20 @@ describe('offMapReasonOf', () => {
     });
 
     expect(offMapReasonOf(pin, 5)).toBe('outside-life');
+  });
+
+  // PIN-10, EXP-05
+  it('gives no outside-map for an Unmapped pin', () => {
+    const pin = unmappedOf(pinOf('residence', 'EXACT', '1900'));
+
+    expect(offMapReasonOf(pin, 5)).toBeUndefined();
+  });
+
+  // PIN-10, EXP-05
+  it('gives before-map for an Unmapped residence dated 1640', () => {
+    const pin = unmappedOf(pinOf('residence', 'EXACT', '1640'));
+
+    expect(offMapReasonOf(pin, 5)).toBe('before-map');
   });
 
   // EXP-05

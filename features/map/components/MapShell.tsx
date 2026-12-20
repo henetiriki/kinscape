@@ -105,7 +105,8 @@ const useSearchMove = ({
   const [move, setMove] = useState<SearchMove>();
 
   useEffect(() => {
-    if (move?.position) map.current?.centreOn(move.position, move.onEnd);
+    if (move?.position)
+      map.current?.centreOn(move.position, move.onEnd, move.zoom);
   }, [map, move]);
 
   return (next: SearchMove) => {

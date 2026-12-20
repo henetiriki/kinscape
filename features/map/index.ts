@@ -19,6 +19,7 @@ export type {
   ClickProp,
   PanelMap,
   PersonPanelView,
+  RowPin,
   Search,
   SearchMap,
   SearchMove,

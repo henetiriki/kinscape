@@ -8,6 +8,12 @@ import OceanPage, {
   metadata as ocean,
 } from '@ks/app/screens/map-no-place/ocean/page';
 import Page, { metadata } from '@ks/app/screens/map-no-place/page';
+import PersonPage, {
+  metadata as person,
+} from '@ks/app/screens/map-no-place/person/page';
+import UnmappedPage, {
+  metadata as unmapped,
+} from '@ks/app/screens/map-no-place/unmapped/page';
 
 vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
 vi.mock('next/navigation', () => ({
@@ -58,10 +64,47 @@ it('shows the ocean group of 3 Pins on the map frame, as a span with no button',
   expect(screen.getByTestId('placed-at').style.top).toBe('240px');
 });
 
+// PIN-10
+it('shows the Person panel of Maria with a Death that has an inferred Place', async () => {
+  render(await PersonPage());
+
+  const panel = within(
+    screen.getByRole('complementary', { name: 'Person panel' })
+  );
+
+  panel.getByRole('heading', { name: 'Maria Rossouw' });
+  expect(
+    panel.getAllByText('Place inferred from Birth, about 1850')
+  ).toHaveLength(2);
+  expect(panel.queryByText('No known place', { exact: false })).toBeNull();
+});
+
+// PIN-10
+it('shows the Person panel of Anna with two Unmapped pins', async () => {
+  render(await UnmappedPage());
+
+  const panel = within(
+    screen.getByRole('complementary', { name: 'Person panel' })
+  );
+
+  panel.getByRole('heading', { name: 'Anna Rossouw' });
+  expect(
+    panel.getAllByText('No known place: shown off the coast')
+  ).toHaveLength(2);
+});
+
 it('titles each page', () => {
-  expect([metadata.title, legend.title, ocean.title]).toEqual([
+  expect([
+    metadata.title,
+    legend.title,
+    ocean.title,
+    person.title,
+    unmapped.title,
+  ]).toEqual([
     'Map, inferred Pin',
     'Map, legend, inferred place',
     'Map, ocean group',
+    'Map, Person panel, inferred place',
+    'Map, Person panel, Unmapped pins',
   ]);
 });

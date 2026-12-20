@@ -298,6 +298,26 @@ describe('MapView', () => {
       });
     });
 
+    // PIN-10
+    it('eases to the zoom that it gets', () => {
+      const handle = createRef<MapHandle>();
+
+      render(
+        <MapView
+          handle={handle}
+          layers={layers}
+          mapDay={FIVE}
+          padding={padding}
+          visible={on}
+        />
+      );
+      handle.current!.centreOn([16.5, -34.5], undefined, 6);
+
+      expect(maplibre.map.easeTo).toHaveBeenCalledWith(
+        expect.objectContaining({ center: [16.5, -34.5], zoom: 6 })
+      );
+    });
+
     // EXP-04
     it('moves with no animation under reduced motion', () => {
       centred(true);

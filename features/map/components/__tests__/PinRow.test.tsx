@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { ListedPin, UnmappedPin } from '@ks/lib/domain/pins/types';
+
 import { PinRow } from '@ks/features/map/components/PinRow';
 import { LISTED_PINS, polityPart } from '@ks/lib/design/samples.mts';
 
@@ -139,6 +141,117 @@ describe('PinRow', () => {
       screen.getByRole('button', { name: 'Edit, Birth, about 1850' });
     }
   );
+
+  describe('with an inferred Place', () => {
+    const inferred: ListedPin = { ...PIN, chain: [], inferredFrom: PIN.id };
+
+    // PIN-10, PIN-05
+    it('names the Place and the giver, with no chain', () => {
+      render(<PinRow giver={PIN} onSelect={() => {}} pin={inferred} />);
+
+      expect(screen.getByRole('button').textContent).toBe(
+        'BirthAbout 1850ABT 1850WynbergPlace inferred from Birth, about 1850'
+      );
+      expect(screen.queryByText('Cape Colony')).toBeNull();
+    });
+
+    // PIN-10
+    it('has no Place name for an unnamed Place', () => {
+      render(
+        <PinRow giver={PIN} pin={{ ...inferred, placeName: undefined }} />
+      );
+
+      screen.getByText('Place inferred from Birth, about 1850');
+      expect(screen.queryByText('Wynberg')).toBeNull();
+    });
+
+    // PIN-10
+    it('describes the button with the Place and the note', () => {
+      render(<PinRow giver={PIN} onSelect={() => {}} pin={inferred} />);
+
+      expect(
+        screen.getAllByRole('button', {
+          description: 'Wynberg Place inferred from Birth, about 1850',
+        })
+      ).toHaveLength(1);
+    });
+
+    // PIN-10
+    it('shows the note and no chain with a reason', () => {
+      render(<PinRow giver={PIN} pin={inferred} reason='outside-map' />);
+
+      screen.getByText('Place inferred from Birth, about 1850');
+      screen.getByText('Not on the map: this place is outside it.');
+      expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    // PIN-10, PIN-05
+    it('shows the note and the reason, and no chain, for a date outside the life', () => {
+      render(
+        <PinRow
+          giver={PIN}
+          onSelect={() => {}}
+          pin={{ ...inferred, chain: PIN.chain, eventType: 'residence' }}
+          reason='outside-life'
+        />
+      );
+
+      screen.getByText('Place inferred from Birth, about 1850');
+      screen.getByText(
+        "Not on the map: its date is outside the person's life."
+      );
+      expect(screen.queryByRole('listitem')).toBeNull();
+      expect(screen.queryByText('Cape Colony')).toBeNull();
+      expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    // PIN-10
+    it('shows no note without the giver', () => {
+      render(<PinRow pin={inferred} />);
+
+      expect(screen.queryByText(/Place inferred from/)).toBeNull();
+    });
+  });
+
+  describe('with an Unmapped pin', () => {
+    const unmapped: UnmappedPin = {
+      date1: PIN.date1,
+      eventType: PIN.eventType,
+      id: PIN.id,
+      personId: PIN.personId,
+      qualifier: PIN.qualifier,
+      span: PIN.span,
+    };
+
+    // PIN-10
+    it('reads "No known place: shown off the coast", with no Place and no chain', () => {
+      render(<PinRow onSelect={() => {}} pin={unmapped} />);
+
+      expect(screen.getByRole('button').textContent).toBe(
+        'BirthAbout 1850ABT 1850No known place: shown off the coast'
+      );
+    });
+
+    // PIN-10
+    it('describes the button with the note', () => {
+      render(<PinRow onSelect={() => {}} pin={unmapped} />);
+
+      expect(
+        screen.getAllByRole('button', {
+          description: 'No known place: shown off the coast',
+        })
+      ).toHaveLength(1);
+    });
+
+    // PIN-10, EXP-05
+    it('reads "No known place" and the reason, and is not a button', () => {
+      render(<PinRow pin={unmapped} reason='before-map' />);
+
+      screen.getByText('No known place');
+      screen.getByText('Not on the map: it starts in 1652.');
+      expect(screen.queryByRole('button')).toBeNull();
+    });
+  });
 
   // EXP-05
   it('has no button with a reason and no onEdit', () => {

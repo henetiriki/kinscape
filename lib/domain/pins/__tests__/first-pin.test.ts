@@ -5,7 +5,7 @@ import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { MIN_DAY } from '@ks/lib/domain/map/map-date.mts';
-import { pinOf } from '@ks/lib/domain/pins/__tests__/map-pin.ts';
+import { pinOf, unmappedOf } from '@ks/lib/domain/pins/__tests__/map-pin.ts';
 import { firstPinOf } from '@ks/lib/domain/pins/first-pin.mts';
 import { EVENT_WINDOW_YEARS } from '@ks/lib/domain/pins/shown.mts';
 
@@ -167,6 +167,32 @@ describe('firstPinOf', () => {
       day: toDay('1800-01-01'),
       kind: 'hidden',
       pin: birth,
+    });
+  });
+
+  // PIN-10
+  it('gives the first Unmapped pin, with a day on which the group counts it', () => {
+    const later = unmappedOf(
+      pinOf('death', 'EXACT', '1900-01-01', { id: 'a1' })
+    );
+    const earlier = unmappedOf(
+      pinOf('residence', 'FROM', '1840', { date2: '1855', id: 'a2' })
+    );
+    const result = firstPinOf([later, earlier], ALL, EVENT_WINDOW_YEARS, LAST);
+
+    expect(result).toEqual({
+      day: earlier.span.validFrom,
+      kind: 'kept',
+      pin: earlier,
+    });
+  });
+
+  // PIN-10
+  it('gives off-map for an Unmapped pin that shows on no day', () => {
+    const pin = unmappedOf(pinOf('residence', 'EXACT', '1640'));
+
+    expect(firstPinOf([pin], ALL, EVENT_WINDOW_YEARS, LAST)).toEqual({
+      kind: 'off-map',
     });
   });
 

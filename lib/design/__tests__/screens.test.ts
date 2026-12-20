@@ -135,7 +135,6 @@ const NO_ENTRY = [
   'person-panel-failed',
   'person-panel-loading',
   'person-panel-no-pins',
-  'person-panel-no-place',
   'person-panel-phone',
   'person-panel-unknown',
   'relationship-messages',

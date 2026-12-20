@@ -1,0 +1,207 @@
+import type { BoundaryVersion } from '#ks/lib/domain/boundaries/types.ts';
+import type { CoastIndex } from '#ks/lib/domain/map/borders/coast.mts';
+import type { BorderFeature, Coast } from '#ks/lib/domain/map/borders/types.ts';
+
+import {
+  coastIndex,
+  edgeKey,
+  isCoast,
+  pointKey,
+} from '#ks/lib/domain/map/borders/coast.mts';
+
+type Chain = { low: boolean; points: Point[] };
+
+type Edge = { a: Point; b: Point; key: string; low: boolean };
+
+type Period = { from: number; to: null | number };
+
+type Point = number[];
+
+/** Each two values that follow each other of the `validFrom` and `validTo` dates bound one period. */
+export const periodsOf = (boundaries: BoundaryVersion[]): Period[] => {
+  const bounds = [
+    ...new Set(
+      boundaries.flatMap(({ validFrom, validTo }) =>
+        validTo === null ? [validFrom] : [validFrom, validTo]
+      )
+    ),
+  ].sort((p, q) => p - q);
+
+  return bounds.map((from, at) => ({ from, to: bounds[at + 1] ?? null }));
+};
+
+const isCurrent = (version: BoundaryVersion, from: number): boolean =>
+  version.validFrom <= from &&
+  (version.validTo === null || from < version.validTo);
+
+/** Each edge of each ring of the versions, with the versions that have it. */
+export const edgesOn = (
+  versions: BoundaryVersion[]
+): Map<string, { a: Point; b: Point; owners: Set<BoundaryVersion> }> => {
+  const edges = new Map<
+    string,
+    { a: Point; b: Point; owners: Set<BoundaryVersion> }
+  >();
+
+  for (const version of versions) {
+    for (const polygon of version.geometry.coordinates) {
+      for (const ring of polygon) {
+        ring.slice(1).forEach((b, at) => {
+          const a = ring[at];
+
+          if (pointKey(a) === pointKey(b)) {
+            return;
+          }
+
+          const key = edgeKey(a, b);
+          const edge = edges.get(key) ?? { a, b, owners: new Set() };
+
+          edge.owners.add(version);
+          edges.set(key, edge);
+        });
+      }
+    }
+  }
+
+  return edges;
+};
+
+/** The edges that are not coast. An edge is `low` if each owner has low confidence. */
+const borderEdges = (versions: BoundaryVersion[], index: CoastIndex): Edge[] =>
+  [...edgesOn(versions).entries()]
+    .filter(([, { a, b, owners }]) => !isCoast(index, a, b, owners.size))
+    .map(([key, { a, b, owners }]) => ({
+      a,
+      b,
+      key,
+      low: [...owners].every(({ confidence }) => confidence === 'low'),
+    }))
+    .sort((p, q) => (p.key < q.key ? -1 : 1));
+
+const otherEnd = (edge: Edge, node: string): Point =>
+  pointKey(edge.a) === node ? edge.b : edge.a;
+
+/** Chains of edges of one style. A chain runs through a node of two edges, and stops at each other node. */
+export const chainsOf = (edges: Edge[]): Chain[] => {
+  const around = new Map<string, Edge[]>();
+
+  for (const edge of edges) {
+    for (const node of [pointKey(edge.a), pointKey(edge.b)]) {
+      around.set(node, [...(around.get(node) ?? []), edge]);
+    }
+  }
+
+  const passes = (node: string): boolean => around.get(node)?.length === 2;
+  const seen = new Set<string>();
+  const chains: Chain[] = [];
+  const walk = (start: Point, first: Edge): void => {
+    const points = [start];
+    let edge: Edge | undefined = first;
+    let node = pointKey(start);
+
+    while (edge && !seen.has(edge.key)) {
+      seen.add(edge.key);
+
+      const next = otherEnd(edge, node);
+
+      points.push(next);
+      node = pointKey(next);
+      edge = passes(node)
+        ? around.get(node)?.find(({ key }) => key !== edge?.key)
+        : undefined;
+    }
+
+    chains.push({ low: first.low, points });
+  };
+  const stops = [...around]
+    .filter(([node]) => !passes(node))
+    .sort(([p], [q]) => (p < q ? -1 : 1));
+
+  for (const [node, touching] of stops) {
+    for (const edge of touching) {
+      if (!seen.has(edge.key)) {
+        walk(pointKey(edge.a) === node ? edge.a : edge.b, edge);
+      }
+    }
+  }
+
+  // Each edge left is on a closed ring.
+  for (const edge of edges) {
+    if (!seen.has(edge.key)) {
+      walk(edge.a, edge);
+    }
+  }
+
+  return chains;
+};
+
+const chainKey = ({ low, points }: Chain): string =>
+  `${low ? 'low' : 'high'}:${points.map(pointKey).join(' ')}`;
+
+/** Extends the line of an equal chain of the period before, else starts a new line (one line over a change in part). */
+const mergeAcross = (
+  periods: { chains: Chain[]; period: Period }[]
+): BorderFeature[] => {
+  const features: BorderFeature[] = [];
+  let open = new Map<string, BorderFeature>();
+
+  for (const { chains, period } of periods) {
+    const next = new Map<string, BorderFeature>();
+
+    for (const chain of chains) {
+      const key = chainKey(chain);
+      const kept = open.get(key);
+
+      if (kept) {
+        kept.properties.validTo = period.to;
+        next.set(key, kept);
+      } else {
+        const feature: BorderFeature = {
+          geometry: { coordinates: chain.points, type: 'LineString' },
+          properties: {
+            confidence: chain.low ? 'low' : 'high',
+            kind: 'border',
+            validFrom: period.from,
+            validTo: period.to,
+          },
+          type: 'Feature',
+        };
+
+        features.push(feature);
+        next.set(key, feature);
+      }
+    }
+
+    open = next;
+  }
+
+  return features;
+};
+
+/**
+ * One line for each border and none on the coast. Each period of the Boundary versions gives
+ * chains of the edges that are not coast; an equal chain over two periods is one line.
+ */
+export const borderLines = (
+  boundaries: BoundaryVersion[],
+  coast: Coast
+): BorderFeature[] => {
+  const index = coastIndex(coast);
+
+  return mergeAcross(
+    periodsOf(boundaries).map(period => {
+      const edges = borderEdges(
+        boundaries.filter(version => isCurrent(version, period.from)),
+        index
+      );
+
+      return {
+        chains: [
+          ...chainsOf(edges.filter(({ low }) => low)),
+          ...chainsOf(edges.filter(({ low }) => !low)),
+        ],
+        period,
+      };
+    })
+  );
+};

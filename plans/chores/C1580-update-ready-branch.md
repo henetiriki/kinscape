@@ -1,7 +1,7 @@
 # Plan: C1580: Update the branch of one ready auto-merge PR at a time
 
 - **Spec:** #1580
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -44,7 +44,7 @@ The script exits 0 in each case, so one bad PR never fails the run. It exits 1 o
 - **B.** The PR whose auto-merge was turned on first (`autoMergeRequest.enabledAt`). `gh pr list` returns it too. The order then follows the order in which people asked to merge.
 - **Other:** your own.
 
-Recommended: A, because it is the plain meaning of "oldest" and the Chore needs no new words.
+**Answer: B** (@henetiriki)
 
 **D2 · An update that brings a workflow change from main** · Decides: Tech lead
 
@@ -54,7 +54,7 @@ If `main` changed a file in `.github/workflows/`, a merge of `main` into a branc
 - **B.** The job does not ask for it. That update fails, and the run tries the next PR, as the Constraints say. A person clicks **Update branch** on that PR. The test stays as it is.
 - **Other:** your own.
 
-Recommended: A, because with B each PR behind a workflow change waits for a person, which is the problem of the Chore. B is one test line cheaper.
+**Answer: B** (@henetiriki)
 
 **D3 · What starts the workflow** · Decides: Tech lead
 
@@ -65,7 +65,7 @@ Checks 4 and 5 of "How we'll know it's done" need a run when no push reaches `ma
 - **C.** Events only: `push`, `workflow_run` and `pull_request_target` (`auto_merge_enabled`). An approval or a Codecov status starts no run, so checks 4 and 5 can fail.
 - **Other:** your own.
 
-Recommended: A, because it meets each check with the fewest triggers. B saves up to 10 minutes on a failure; it costs a generator change.
+**Answer: C** (@henetiriki)
 
 ## Alternatives considered
 

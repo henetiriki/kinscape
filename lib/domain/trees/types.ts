@@ -152,6 +152,16 @@ export type TreeStore = {
   /** At most `MAX_RELATIONSHIPS` of the Tree's Relationships, ordered by id. Empty if the Account may not access the Tree. */
   listRelationships: (scope: TreeScope) => Promise<Relationship[]>;
   /**
+   * At most `PAGE_SIZE` Persons, ordered by id, with an id after `after` (from the first id with
+   * none). The read has no total cap: a caller reads until a page is empty. Empty if the Account
+   * may not access the Tree, or an id is not a UUID.
+   */
+  pagePersons: (input: { after?: PersonId } & TreeScope) => Promise<Person[]>;
+  /** As `pagePersons`, for Relationships. */
+  pageRelationships: (
+    input: { after?: RelationshipId } & TreeScope
+  ) => Promise<Relationship[]>;
+  /**
    * Replaces the names of the Place and raises its `version` by 1, if `version` is the one saved.
    * No names leaves the Place with none. `conflict` for a stale version and nothing changes;
    * `not-found` for a missing Place, another Account's Tree or an id that isn't a UUID.

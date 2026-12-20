@@ -53,6 +53,10 @@ const personGroup = (
     },
     list: async () =>
       (await store.listPersons(scope)).map(row => view(viewer, row)),
+    page: async after =>
+      (await store.pagePersons({ ...scope, after })).map(row =>
+        view(viewer, row)
+      ),
     update: async (person, version) => {
       const saved = await store.updatePerson({ ...scope, person, version });
 
@@ -217,6 +221,10 @@ const relationshipGroup = (
     },
     list: async () =>
       (await store.listRelationships(scope)).map(row =>
+        relationshipView(viewer, row)
+      ),
+    page: async after =>
+      (await store.pageRelationships({ ...scope, after })).map(row =>
         relationshipView(viewer, row)
       ),
     update: async (relationship, version) => {

@@ -44,6 +44,7 @@ import { MAX_PLACES } from '#ks/lib/domain/places/schemas.mts';
 import { endsOf } from '#ks/lib/domain/relationships/rules.mts';
 import { MAX_RELATIONSHIPS } from '#ks/lib/domain/relationships/schemas.mts';
 import { err, ok } from '#ks/lib/domain/result/result.mts';
+import { PAGE_SIZE } from '#ks/lib/domain/trees/page.mts';
 import { isCurrentOn } from '#ks/lib/domain/validity/validity.mts';
 import { savedOrNotFound } from '#ks/server/trees/saved.mts';
 
@@ -213,6 +214,32 @@ const spanned = (
     .sort((x, y) => compare(x.pin.id, y.pin.id))
     .slice(0, MAX_PINS);
 
+/**
+ * Up to `PAGE_SIZE` copies of the rows whose id is after `after`, ordered by id. Empty for a Tree
+ * the Account may not access, and for an `after` that is not a UUID. A Tree in `failing` throws.
+ */
+const pageOf = <Id extends string, Row extends { id: Id }>(
+  memory: Memory,
+  scope: TreeScope,
+  rows: Map<Id, Row> | undefined,
+  after: Id | undefined,
+  parse: (id: string) => Id | undefined
+): Row[] => {
+  const all = failIfListed(memory, scope, [...(rows?.values() ?? [])]);
+  const from = after === undefined ? undefined : parse(after);
+
+  if (after !== undefined && from === undefined) {
+    return [];
+  }
+
+  return structuredClone(
+    all
+      .filter(row => from === undefined || compare(row.id, from) > 0)
+      .sort((x, y) => compare(x.id, y.id))
+      .slice(0, PAGE_SIZE)
+  );
+};
+
 /** The id of the Relationship, if the ids are UUIDs and both Persons are in the Tree. */
 const joinable = (
   memory: Memory,
@@ -366,7 +393,7 @@ const personMethods = (
   memory: Memory
 ): Pick<
   TreeStore,
-  'addPerson' | 'findPerson' | 'listPersons' | 'updatePerson'
+  'addPerson' | 'findPerson' | 'listPersons' | 'pagePersons' | 'updatePerson'
 > => ({
   // `findPerson` and `updatePerson` look up the id as sent, so a Person keeps that id.
   addPerson: async ({ person, ...scope }) =>
@@ -392,6 +419,8 @@ const personMethods = (
           compare(x.id, y.id)
       )
       .slice(0, MAX_LISTED),
+  pagePersons: async ({ after, ...scope }) =>
+    pageOf(memory, scope, personsOf(memory, scope), after, parsePersonId),
   updatePerson: async ({ person, version, ...scope }) =>
     updated(
       memory,
@@ -410,6 +439,7 @@ const relationshipMethods = (
   | 'addRelationship'
   | 'findRelationship'
   | 'listRelationships'
+  | 'pageRelationships'
   | 'updateRelationship'
 > => ({
   addRelationship: async ({ relationship, ...scope }) =>
@@ -436,6 +466,14 @@ const relationshipMethods = (
     )
       .sort((x, y) => compare(x.id, y.id))
       .slice(0, MAX_RELATIONSHIPS),
+  pageRelationships: async ({ after, ...scope }) =>
+    pageOf(
+      memory,
+      scope,
+      relationshipsOf(memory, scope),
+      after,
+      parseRelationshipId
+    ),
   updateRelationship: async ({ relationship, version, ...scope }) =>
     updated(
       memory,
@@ -718,8 +756,8 @@ const pinMethods = (
 /**
  * A TreeStore in memory, for tests and the test-only adapters. `seed` Accounts may have no Tree.
  * A seed Tree may hold People and Relationships, saved at version 1. The eleven writes refuse a Tree
- * in `readOnly` as they refuse a Tree the Account may not access. The list reads of a Tree in
- * `failing` throw.
+ * in `readOnly` as they refuse a Tree the Account may not access. The list reads and page reads of
+ * a Tree in `failing` throw.
  */
 export const memoryStore = (
   seed: SeedAccount[] = [],

@@ -81,3 +81,5 @@ The Chore asks for under 5m in 3 runs in a row. It does not say what follows a m
 - A check that the weights add up to the `--list` count. The Chore does not ask for it.
 
 ## Deviations
+
+- The weights are `65:153:97:82`, not the `93:173:56:75` of the Chore: the test times of `main` run 50663935037 give other cut points.

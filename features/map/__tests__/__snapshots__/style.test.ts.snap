@@ -106,6 +106,15 @@ exports[`buildStyle > builds the same style as before the Layer contract 1`] = `
       "type": "fill",
     },
     {
+      "id": "land-texture",
+      "paint": {
+        "fill-opacity": 0.3,
+        "fill-pattern": "land-texture",
+      },
+      "source": "land",
+      "type": "fill",
+    },
+    {
       "id": "rivers",
       "layout": {
         "line-cap": "round",

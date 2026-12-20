@@ -42,7 +42,7 @@ export const polityLayer: Layer = {
   label: 'Polities',
   layers: [
     {
-      before: 'rivers',
+      before: 'land-texture',
       id: 'polity-fills',
       paint: { 'fill-color': fillColour },
       source: POLITIES_SOURCE,

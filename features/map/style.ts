@@ -19,6 +19,16 @@ const BASEMAP: LayerSpecification[] = [
     source: 'land',
     type: 'fill',
   },
+  // A basemap layer, not a `Layer`: the panel has no row for it, so "Polities" off keeps it.
+  {
+    id: 'land-texture',
+    paint: {
+      'fill-opacity': map.texture.opacity,
+      'fill-pattern': 'land-texture',
+    },
+    source: 'land',
+    type: 'fill',
+  },
   {
     id: 'rivers',
     layout: { 'line-cap': 'round', 'line-join': 'round' },
@@ -47,6 +57,11 @@ const BASEMAP: LayerSpecification[] = [
     type: 'line',
   },
 ];
+
+/** The images that basemap layers name: the image id and the URL of its file. */
+export const BASEMAP_IMAGES: Record<string, string> = {
+  'land-texture': '/map/land-texture.png',
+};
 
 /** Whether the map draws `layer`: its row and the row of its `parent` are not unchecked. */
 export const isDrawn = (

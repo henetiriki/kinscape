@@ -6,7 +6,7 @@ import { colour, map } from '@ks/design/tokens.generated.ts';
 import { halosLayer } from '@ks/features/map/layers/halos';
 import { pinsLayer } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
-import { buildStyle, isDrawn } from '@ks/features/map/style';
+import { BASEMAP_IMAGES, buildStyle, isDrawn } from '@ks/features/map/style';
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
 
 const POLITY_IDS = [
@@ -48,6 +48,7 @@ describe('buildStyle', () => {
       'background',
       'land',
       'polity-fills',
+      'land-texture',
       'rivers',
       'coastline',
       'polity-borders',
@@ -92,6 +93,7 @@ describe('buildStyle', () => {
       'background',
       'first',
       'land',
+      'land-texture',
       'rivers',
       'coastline',
       'last',
@@ -112,6 +114,7 @@ describe('buildStyle', () => {
     expect(at({}).map(layer => layer.id)).toEqual([
       'background',
       'land',
+      'land-texture',
       'rivers',
       'coastline',
       'pins-uncertainty',
@@ -135,6 +138,22 @@ describe('buildStyle', () => {
       pins: 'none',
       'pins-uncertainty': 'none',
     });
+  });
+
+  // MAP-02
+  it('draws the texture on the land, after the polity fills, and keeps it with "Polities" off', () => {
+    const off = layers(0, false).get('land-texture');
+
+    expect(off).toMatchObject({
+      paint: {
+        'fill-opacity': map.texture.opacity,
+        'fill-pattern': 'land-texture',
+      },
+      source: 'land',
+      type: 'fill',
+    });
+    expect(off?.layout?.visibility).toBeUndefined();
+    expect(BASEMAP_IMAGES['land-texture']).toBe('/map/land-texture.png');
   });
 
   it('labels in Public Sans SemiBold', () => {

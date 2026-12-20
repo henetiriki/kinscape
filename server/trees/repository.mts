@@ -136,6 +136,12 @@ const pinGroup = (
   treeId: TreeId
 ): PinGroup => {
   const scope = { accountId: viewer.accountId, treeId };
+  const spannedView = (
+    row: Awaited<ReturnType<TreeStore['listPins']>>[number]
+  ) => ({
+    ...pinView(viewer, row),
+    span: row.span,
+  });
 
   return {
     create: async (pin, name) => {
@@ -153,25 +159,15 @@ const pinGroup = (
 
       return row === undefined ? undefined : pinView(viewer, row);
     },
-    list: async () =>
-      (await store.listPins(scope)).map(row => ({
-        ...pinView(viewer, row),
-        span: row.span,
-      })),
+    list: async () => (await store.listPins(scope)).map(spannedView),
     listOf: async personId =>
-      (await store.listPersonPins({ ...scope, personId })).map(row => ({
-        ...pinView(viewer, row),
-        span: row.span,
-      })),
+      (await store.listPersonPins({ ...scope, personId })).map(spannedView),
     listOn: async day =>
       (await store.listPinsOn({ ...scope, day })).map(row =>
         pinView(viewer, row)
       ),
     page: async after =>
-      (await store.pagePins({ ...scope, after })).map(row => ({
-        ...pinView(viewer, row),
-        span: row.span,
-      })),
+      (await store.pagePins({ ...scope, after })).map(spannedView),
     update: async (pin, version, name) => {
       const saved = await store.updatePin({ ...scope, name, pin, version });
 

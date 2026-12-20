@@ -591,23 +591,23 @@ const placeNameMethods = (
         .sort(compare)
         .slice(0, MAX_PLACES)
     ),
-  pagePlaceNames: async ({ after, ...scope }) => {
-    const from = after === undefined ? undefined : parsePlaceId(after);
-    const named = failIfListed(memory, scope, [
-      ...(placeNamesOf(memory, scope)?.keys() ?? []),
-    ]);
-
-    return after !== undefined && from === undefined
-      ? []
-      : namesRows(
-          memory,
-          scope,
-          named
-            .filter(id => from === undefined || compare(id, from) > 0)
-            .sort(compare)
-            .slice(0, PAGE_SIZE)
-        );
-  },
+  pagePlaceNames: async ({ after, ...scope }) =>
+    namesRows(
+      memory,
+      scope,
+      pageOf(
+        memory,
+        scope,
+        new Map(
+          [...(placeNamesOf(memory, scope)?.keys() ?? [])].map(id => [
+            id,
+            { id },
+          ])
+        ),
+        after,
+        parsePlaceId
+      ).map(({ id }) => id)
+    ),
   replacePlaceNames: async ({ names, placeId, version, ...scope }) => {
     const id = parsePlaceId(placeId);
     const places = placesOf(memory, scope);

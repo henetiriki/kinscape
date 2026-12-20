@@ -2,7 +2,7 @@
 
 - **Spec:** #1516
 - **Requirement IDs:** [PIN-10](../docs/requirements.md#pin-10), [PIN-02](../docs/requirements.md#pin-02), [EXP-03](../docs/requirements.md#exp-03), [EXP-05](../docs/requirements.md#exp-05), [NFR-05](../docs/requirements.md#nfr-05)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -62,7 +62,7 @@ Behaviour 15 sends the focus after Save to "Give a place" of the next row. Behav
 - **B.** The focus goes to the row that is now at the place of the saved row. Cost: if an earlier row also leaves, the focus skips a row.
 - **Other:** your own.
 
-Recommended: A, because the user then continues down the list.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

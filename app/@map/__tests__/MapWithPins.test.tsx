@@ -1732,6 +1732,24 @@ describe('the filters', () => {
       ).toBeNull();
     });
 
+    // PIN-02
+    it('opens the edit form with "Place not known" off from "Give a place" of a row', async () => {
+      const edit = vi.fn();
+
+      mapDay.value = toDay('1850-06-01');
+      addPin.mockReturnValue({ edit });
+      fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
+      renderMap();
+      await waitFor(() => expect(groupsOn('1850-06-01')).toHaveLength(1));
+      act(() => lastShell().onOpenPin('ocean'));
+      fireEvent.click(screen.getByRole('button', { name: /Give a place/ }));
+      expect(edit).toHaveBeenCalledExactlyOnceWith(
+        UNMAPPED.id,
+        undefined,
+        true
+      );
+    });
+
     // PIN-10
     it('closes the list on a close of the Pin popup, and closes the click popup when it opens', async () => {
       const closeClick = vi.fn();

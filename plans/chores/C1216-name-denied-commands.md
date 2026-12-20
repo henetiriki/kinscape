@@ -2,7 +2,7 @@
 
 - **Spec:** #1216
 - **Requirement IDs:** None: a process Chore.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -45,7 +45,7 @@ The Chore puts the line in `refresh.md` for the unblock refresh. On `main`, each
 - **B.** Add the line to `shared-ci.md` and `review.md` only. The Chore drops `refresh.md` from step 1, from the first done check and from the budget done check. `refresh.md` does not change.
 - **Other:** your own.
 
-Recommended: B, because each fact has one home (writing rule), and both runs that read `refresh.md` get the line once from `shared-ci.md`.
+**Answer: B** (@henetiriki)
 
 **D2 · The CI runs have no Grep tool** · Decides: Tech lead
 
@@ -56,7 +56,7 @@ The Chore tells the agent to search with the Grep tool, and the hook reason name
 - **C.** Turn on the Grep tool in CI with a Claude Code setting, if one exists, then do as the Chore says. The build first finds the setting and the doc sentence on `Read` rules. This adds a tool to every run.
 - **Other:** your own.
 
-Recommended: A, because it names only tools that the run has. C loses nothing if a setting exists, but no file on `main` names one.
+**Answer: A** (@henetiriki)
 
 **D3 · The `git grep -L` example does not reproduce** · Decides: Tech lead
 
@@ -66,7 +66,7 @@ The Chore wants the cause of each step 3 example. The `git grep -L -E …` examp
 - **B.** Leave the Chore open until a run shows the denial again, then read that run's transcript.
 - **Other:** your own.
 
-Recommended: A, because the example is a read that both settings files allow. B waits on a denial that may not come again.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

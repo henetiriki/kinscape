@@ -8,10 +8,7 @@ import { fromDay } from '#ks/lib/domain/boundaries/model.mts';
 import { pinsGeojson } from '#ks/lib/domain/export/geojson.mts';
 import { treeJson } from '#ks/lib/domain/export/tree-json.mts';
 
-/**
- * The name of the zip: `kinscape-<YYYY-MM-DD>.zip` (D4).
- * @later #1553
- */
+/** The name of the zip: `kinscape-<YYYY-MM-DD>.zip` (D4). */
 export const exportFileName = (day: Day): string =>
   `kinscape-${fromDay(day)}.zip`;
 
@@ -30,7 +27,6 @@ const addFile = async (zip: Zip, name: string, fill: Fill): Promise<void> => {
 /**
  * The zip of an export as a byte stream (NFR-04): `tree.json`, then `pins.geojson` (D8). The two files read
  * the pages one after the other, so the zip holds the data of one file at a time. A failed read errors the stream.
- * @later #1553
  */
 export const exportZip = (
   reads: ExportReads,
@@ -40,6 +36,7 @@ export const exportZip = (
   new ReadableStream({
     start: async controller => {
       const zip = new Zip((error, chunk, final) => {
+        /* v8 ignore next 4 -- fflate reports an error only for a misuse of the zip (a file added after the end); this code adds each file once, in order */
         if (error) {
           controller.error(error);
 

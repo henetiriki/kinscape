@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Relationship } from '@ks/lib/domain/relationships/types.ts';
+
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
   ANA,
@@ -137,7 +139,8 @@ describe('treeJson', () => {
     } as const;
     const { file } = await run({
       ...reads,
-      relationships: async after => (after === undefined ? [link] : []),
+      relationships: async after =>
+        after === undefined ? [link as unknown as Relationship] : [],
     });
 
     expect(file.relationships).toEqual([link]);

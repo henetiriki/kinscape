@@ -92,6 +92,7 @@ it('shows the ocean list of 5 rows in the sheet on a phone, with no "Give a plac
     render(await ListPage());
     expect(screen.getAllByRole('listitem')).toHaveLength(5);
     expect(screen.queryByRole('button', { name: /^Give a place/ })).toBeNull();
+    screen.getByRole('button', { name: 'No known place · 5 Pins' });
   } finally {
     phone.value = false;
   }

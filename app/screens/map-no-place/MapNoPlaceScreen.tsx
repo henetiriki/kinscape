@@ -57,9 +57,9 @@ const listCount = (look: Look, phone: boolean) => {
 };
 
 /**
- * The ocean list of `ocean-list`, `ocean-list-long` and `ocean-list-phone`. A desktop has the
- * group in its Selected look and the list on its right, with each link. A phone fills the expanded
- * Map date sheet with the list, which has no "Give a place" (PIN-10, NFR-05).
+ * The ocean list of `ocean-list`, `ocean-list-long` and `ocean-list-phone`, with the group in its
+ * Selected look. A desktop has the list on the right of the group, with each link. A phone fills the
+ * expanded Map date sheet with the list, which has no "Give a place" (PIN-10, NFR-05).
  */
 const listOf = (look: Look, phone: boolean) => {
   const rows = oceanSampleRows(listCount(look, phone)).map(row => ({
@@ -110,6 +110,9 @@ const panelOf = (look: Look) => {
 /** Where the board `map-ocean-group` draws the group, in the pixels of the board. */
 const OCEAN = { x: 720, y: 240 };
 
+/** Where the board `ocean-list-phone` draws the group. */
+const PHONE_OCEAN = { x: 140, y: 260 };
+
 /**
  * The map frame of the boards `map-pin-inferred`, `map-legend-no-place`, `map-ocean-group`,
  * `person-panel-no-place` and `person-panel-unmapped`. The map svg of `map-pin-inferred` and
@@ -129,15 +132,17 @@ export const MapNoPlaceScreen = ({ look }: { look: Look }) => {
       }
       panel={panelOf(look)}>
       {(onPhone: boolean) => {
-        if (listed && !onPhone) {
+        if (listed) {
           return (
             <>
-              <AtPoint {...OCEAN}>
+              <AtPoint {...(onPhone ? PHONE_OCEAN : OCEAN)}>
                 <OceanGroup count={count} onClick={noop} selected />
               </AtPoint>
-              <PlacedAt fit gap='pin-popup-gap' side='right' {...OCEAN}>
-                <OceanList rows={rows} />
-              </PlacedAt>
+              {!onPhone && (
+                <PlacedAt fit gap='pin-popup-gap' side='right' {...OCEAN}>
+                  <OceanList rows={rows} />
+                </PlacedAt>
+              )}
             </>
           );
         }

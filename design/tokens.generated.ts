@@ -541,15 +541,12 @@ export const map = {
     "stripe": 3,
     "period": 9
   },
-  "hillshade": {
-    "shadow": "#5b6355",
-    "highlight": "#ffffff",
-    "mid": "#b9bdb0",
-    "exaggeration": 0.3
+  "texture": {
+    "opacity": 0.3
   },
   "polity": {
     "default": "#dcd3bd",
-    "cape-of-good-hope": "#d8d1b8",
+    "cape-of-good-hope": "#d3dcc4",
     "eastern-cape": "#d9d3bc",
     "eswatini": "#cbd6da",
     "free-state": "#e3d2b2",
@@ -558,11 +555,11 @@ export const map = {
     "lesotho": "#d9cfd9",
     "limpopo": "#d4d9c0",
     "mpumalanga": "#dad0b6",
-    "natal": "#dccfbc",
+    "natal": "#dcd3bd",
     "north-west": "#d9cfba",
     "northern-cape": "#ddd6be",
-    "orange-free-state": "#e1d3b6",
-    "transvaal": "#d5d6bf",
+    "orange-free-state": "#e3d2b2",
+    "transvaal": "#d9cfba",
     "western-cape": "#d3dcc4"
   },
   "polity-label": {

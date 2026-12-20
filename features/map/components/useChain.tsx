@@ -26,7 +26,7 @@ type State = 'failed' | 'loading' | PolityLookup;
 export const useChain = (mapDay: Day) => {
   const [state, setState] = useState<State>('loading');
   const onData = useCallback(
-    // The `polities` source holds what `polityCollection` built, so its data has this shape.
+    // The `polities` source holds what `boundaryFile` built: `polityCollection` and `sources`. `lookupOf` reads only the features.
     (data: GeoJSON.GeoJSON) => setState(lookupOf(data as PolityCollection)),
     []
   );

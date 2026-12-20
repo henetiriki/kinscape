@@ -37,6 +37,7 @@ const FAMILIES: [string, string[]][] = [
   ],
   ['Issues', ['issues', 'issue_comment']],
   ['Push, schedule and manual runs', ['push', 'schedule', 'workflow_dispatch']],
+  ['Workflow runs', ['workflow_run']],
 ];
 
 // Fill and stroke per name prefix, as `design/kinscape.tokens.json` colour names; a prefix outside them fails the generator.
@@ -85,6 +86,7 @@ const cell = (text: string) =>
 
 // Types and branches are shown bare; the other filters carry their key.
 const FILTERS = [
+  'workflows',
   'types',
   'branches',
   'branches-ignore',

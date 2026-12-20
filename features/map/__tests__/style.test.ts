@@ -42,7 +42,7 @@ describe('buildStyle', () => {
       '/map/land.geojson'
     );
     expect((style.sources.polities as { data: string }).data).toBe(
-      '/data/polities'
+      '/map/polities.geojson'
     );
     expect(style.layers.map(layer => layer.id)).toEqual([
       'background',

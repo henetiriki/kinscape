@@ -87,6 +87,6 @@ export const polityLayer: Layer = {
     },
   ],
   sources: {
-    [POLITIES_SOURCE]: { data: '/data/polities', type: 'geojson' },
+    [POLITIES_SOURCE]: { data: '/map/polities.geojson', type: 'geojson' },
   },
 };

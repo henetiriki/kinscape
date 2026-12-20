@@ -344,7 +344,7 @@ exports[`buildStyle > builds the same style as before the Layer contract 1`] = `
       "type": "geojson",
     },
     "polities": {
-      "data": "/data/polities",
+      "data": "/map/polities.geojson",
       "type": "geojson",
     },
     "rivers": {

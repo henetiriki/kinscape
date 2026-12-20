@@ -1,0 +1,73 @@
+name: 'CI: Update the next ready branch'
+
+# `main` requires an up-to-date branch, and auto-merge does not update one. This runs
+# scripts/update-branch.mts, which merges `main` into the branch of one ready auto-merge PR. The
+# App token does the update: a push with the workflow token starts no required check. The token has
+# no `workflows: write`, so an update that brings a workflow change from `main` fails, and the run
+# tries the next PR.
+#
+# It runs when `main` moves, when `CI` or `Claude: Code review` ends, when a PR gets auto-merge, and
+# when a person starts it by hand. `pull_request_target` runs main's copy of this file. It is safe here because the job runs only
+# main's script, and no code from the PR.
+#
+# The title shown for each run in the Actions tab: "Update branch: <event>". The job has no `if:`,
+# so there is no "Skipped" form.
+run-name: 'Update branch: ${{ github.event_name }}'
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [CI, 'Claude: Code review']
+    types: [completed]
+  pull_request_target:
+    types: [auto_merge_enabled]
+    branches: [main]
+  workflow_dispatch:
+
+# The workflow token reads the PRs and their checks.
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  pull-requests: read
+  statuses: read
+
+# One group, and no cancel: two runs then never update two PRs at once.
+concurrency:
+  group: ci-update-branch
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update one branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The script uses only Node's own modules, so no `npm ci`.
+      - name: Fetch the script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts
+            .nvmrc
+          persist-credentials: false
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Create the bot's token
+        id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.KINSCAPE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.KINSCAPE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Update the next ready branch
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          BOT_TOKEN: ${{ steps.bot.outputs.token }}
+        run: node scripts/update-branch.mts

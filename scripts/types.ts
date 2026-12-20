@@ -143,6 +143,16 @@ export type PrepareMapDataDeps = {
   ) => Promise<Uint8Array>;
 };
 
+/** A check run or a commit status in `statusCheckRollup` of `gh pr list`. */
+export type RollupItem =
+  | {
+      __typename: 'CheckRun';
+      conclusion: string;
+      name: string;
+      status: string;
+    }
+  | { __typename: 'StatusContext'; context: string; state: string };
+
 /** The helpers that `defineRootHelpers` in `design-export.mts` puts on `window` for `inlineStyles`. */
 export type RootHelpers = {
   keepRootNames: (names: RootName[]) => void;
@@ -204,6 +214,18 @@ export type Transcript = {
   // Tool calls by name; a Bash call is counted by the command it starts with (`Bash:npm`).
   tools: Record<string, number>;
   turns: number | undefined;
+};
+
+/** The `gh pr list` fields that `update-branch.mts` reads. */
+export type UpdateBranchPr = {
+  autoMergeRequest: { enabledAt: string } | null;
+  headRefOid: string;
+  isCrossRepository: boolean;
+  isDraft: boolean;
+  mergeable: string;
+  number: number;
+  reviewDecision: string;
+  statusCheckRollup: RollupItem[];
 };
 
 /** The helper that `defineValueHelpers` in `design-export.mts` puts on `window` for `pageHtml`. */

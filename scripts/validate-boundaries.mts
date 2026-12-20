@@ -10,7 +10,11 @@ import type {
 } from '#ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
-import { asDay, fromDay } from '#ks/lib/domain/boundaries/model.mts';
+import {
+  asDay,
+  citedSources,
+  fromDay,
+} from '#ks/lib/domain/boundaries/model.mts';
 import {
   isCurrentOn,
   merge,
@@ -171,6 +175,17 @@ const checkReferences = (data: BoundaryData): string[] => {
   ];
 };
 
+/** A new licence needs an edit here, in a PR (NFR-08, BND-07). */
+const LICENCES: readonly string[] = ['Public domain', 'CC0-1.0', 'CC BY-IGO'];
+
+const checkLicences = (data: BoundaryData): string[] =>
+  citedSources(data)
+    .filter(row => !LICENCES.includes(row.licence))
+    .map(
+      row =>
+        `Source "${row.id}": licence "${row.licence}" is not on the list in scripts/validate-boundaries.mts`
+    );
+
 export const validateBoundaries = (root: string): string[] => {
   const { data, errors } = loadBoundaryData(root);
   const kinked = data.boundaries.filter(hasKinks);
@@ -179,6 +194,7 @@ export const validateBoundaries = (root: string): string[] => {
     ...errors,
     ...kinked.map(version => `${describe(version)}: invalid geometry`),
     ...checkReferences(data),
+    ...checkLicences(data),
     ...checkDateOrder(data.boundaries, 'Boundary version'),
     ...checkDateOrder(data.names, 'Name'),
     ...checkNoOverlap(data.boundaries, 'Boundary versions'),

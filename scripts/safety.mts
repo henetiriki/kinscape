@@ -43,7 +43,11 @@ export const SERVER_ONLY = [
 ];
 
 /** The routes served without a session. */
-export const PUBLIC_PATHS = ['/sign-in', '/robots.txt'];
+export const PUBLIC_PATHS = [
+  '/sign-in',
+  '/robots.txt',
+  '/map/polities.geojson',
+];
 
 /**
  * The calls that check the session. Each page and route handler makes one itself: a layout's
@@ -326,7 +330,8 @@ export const boundaryBreaks = (files: Record<string, string>): string[] => [
 
 /** The route handlers that may send JSON without `privateJson()`, each with its reason. */
 export const JSON_EXEMPT: Record<string, string> = {
-  'app/data/polities/route.ts': 'Reference data: no Tree data in the body.',
+  'app/map/polities.geojson/route.ts':
+    'Reference data: no Tree data in the body.',
 };
 
 /** The dynamic folders `app/` may hold. */
@@ -716,19 +721,13 @@ export const fetchBreaks = (files: Record<string, string>): string[] =>
     .filter(([path, source]) => readsFetch(path, source))
     .map(([path]) => `${path}: Fetch rule: only the query layer reads fetch.`);
 
-/** The URLs of the route handlers that send no Tree data: the ones a file may name. */
-const referenceUrls = (): string[] =>
-  appRoutes(Object.keys(JSON_EXEMPT)).map(({ path }) => path);
-
-/** Whether a source holds a string, or the start of a template, that starts with `/data/` and is not a reference URL. */
+/** Whether a source holds a string, or the start of a template, that starts with `/data/`. */
 const namesTreeUrl = (path: string, source: string): boolean => {
-  const reference = referenceUrls();
   let found = false;
   const visit = (node: ts.Node): void => {
     found ||=
       (ts.isStringLiteralLike(node) || ts.isTemplateHead(node)) &&
-      node.text.startsWith('/data/') &&
-      !reference.includes(node.text);
+      node.text.startsWith('/data/');
     ts.forEachChild(node, visit);
   };
 

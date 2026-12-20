@@ -19,6 +19,7 @@ const maplibre = vi.hoisted(() => {
     getSource: vi.fn(() => source),
     getZoom: vi.fn(() => 5),
     isStyleLoaded: vi.fn(() => true),
+    loadImage: vi.fn(),
     off: vi.fn(),
     on: vi.fn(),
     once: vi.fn(),
@@ -51,6 +52,7 @@ const maplibre = vi.hoisted(() => {
         getSource = map.getSource;
         getZoom = map.getZoom;
         isStyleLoaded = map.isStyleLoaded;
+        loadImage = map.loadImage;
         off = map.off;
         on = map.on;
         once = map.once;
@@ -1324,6 +1326,72 @@ describe('MapView', () => {
       await missing()('pin-birth');
 
       expect(maplibre.map.addImage).toHaveBeenCalledOnce();
+    });
+
+    // MAP-02
+    describe('the basemap image', () => {
+      const picture = { height: 512, width: 512 };
+      const view = () =>
+        render(
+          <MapView
+            layers={[testLayer]}
+            mapDay={FIVE}
+            padding={padding}
+            visible={on}
+          />
+        );
+
+      it('loads the tile once and adds it at one pixel per CSS pixel', async () => {
+        maplibre.map.loadImage.mockResolvedValue({ data: picture });
+        view();
+        await missing()('land-texture');
+        await missing()('land-texture');
+
+        expect(maplibre.map.loadImage).toHaveBeenCalledExactlyOnceWith(
+          '/map/land-texture.png'
+        );
+        expect(maplibre.map.addImage).toHaveBeenCalledWith(
+          'land-texture',
+          picture,
+          { pixelRatio: 1 }
+        );
+      });
+
+      it('keeps the one load after a rerender', async () => {
+        maplibre.map.loadImage.mockResolvedValue({ data: picture });
+
+        const { rerender } = view();
+
+        await missing()('land-texture');
+        rerender(
+          <MapView
+            layers={[polityLayer]}
+            mapDay={NINE}
+            padding={padding}
+            visible={on}
+          />
+        );
+        await missing()('land-texture');
+
+        expect(maplibre.map.loadImage).toHaveBeenCalledOnce();
+      });
+
+      it('adds nothing and sends no second request after a failed load', async () => {
+        maplibre.map.loadImage.mockRejectedValue(new Error('404'));
+        view();
+        await missing()('land-texture');
+        await missing()('land-texture');
+
+        expect(maplibre.map.loadImage).toHaveBeenCalledOnce();
+        expect(maplibre.map.addImage).not.toHaveBeenCalled();
+      });
+
+      it('does not treat the name of an Object method as an image', async () => {
+        view();
+        await missing()('constructor');
+
+        expect(maplibre.map.loadImage).not.toHaveBeenCalled();
+      });
     });
 
     it('stops resolving images on unmount', () => {

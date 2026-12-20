@@ -26,7 +26,7 @@ import type {
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import { iconImage } from '@ks/features/map/icons';
-import { buildStyle, isDrawn } from '@ks/features/map/style';
+import { BASEMAP_IMAGES, buildStyle, isDrawn } from '@ks/features/map/style';
 import { FIRST_VIEW, MAX_BOUNDS } from '@ks/lib/domain/map/view.mts';
 import { coverZoom } from '@ks/lib/domain/map/zoom.mts';
 
@@ -384,10 +384,36 @@ const useLookup = (
   }, [id, latest, loaded, map]);
 };
 
+type BasemapPicture = Awaited<ReturnType<MapLibreMap['loadImage']>>['data'];
+
+// One tile pixel is one CSS pixel at each zoom and on each screen, so `pixelRatio` is 1.
+const addBasemapImage = async (
+  current: MapLibreMap,
+  loads: Map<string, Promise<BasemapPicture | undefined>>,
+  id: string
+) => {
+  const load =
+    loads.get(id) ??
+    current.loadImage(BASEMAP_IMAGES[id] as string).then(
+      ({ data }) => data,
+      () => undefined
+    );
+
+  loads.set(id, load);
+
+  const data = await load;
+
+  if (data) current.addImage(id, data, { pixelRatio: 1 });
+};
+
 // A symbol asks for its image by id; the layer that names the id draws it. The resolver runs
 // before the tile is laid out, so the first draw already has the icon (`styleimagemissing` fires
 // after the layout, which leaves the symbol out).
 const useIconResolver = (map: MapRef, layers: Layer[]) => {
+  // One request for each basemap image and map, kept as a promise. A failed load stays failed, so
+  // the resolver sends no second request and adds nothing.
+  const loads = useRef(new Map<string, Promise<BasemapPicture | undefined>>());
+
   useEffect(() => {
     const current = map.current;
 
@@ -395,6 +421,12 @@ const useIconResolver = (map: MapRef, layers: Layer[]) => {
     if (!current) return;
 
     current.setMissingStyleImageResolver(async id => {
+      if (Object.hasOwn(BASEMAP_IMAGES, id)) {
+        await addBasemapImage(current, loads.current, id);
+
+        return;
+      }
+
       const path = layers.map(layer => layer.icons?.[id]).find(Boolean);
 
       if (path === undefined) return;

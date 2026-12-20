@@ -95,6 +95,14 @@ const placeGroup = (
       (await store.listPlaceNames(scope)).map(row =>
         placeNamesView(viewer, row)
       ),
+    page: async after =>
+      (await store.pagePlaces({ ...scope, after })).map(row =>
+        placeView(viewer, row)
+      ),
+    pageNames: async after =>
+      (await store.pagePlaceNames({ ...scope, after })).map(row =>
+        placeNamesView(viewer, row)
+      ),
     saveNames: async (input, version) => {
       const saved = await store.replacePlaceNames({
         ...scope,
@@ -159,6 +167,11 @@ const pinGroup = (
       (await store.listPinsOn({ ...scope, day })).map(row =>
         pinView(viewer, row)
       ),
+    page: async after =>
+      (await store.pagePins({ ...scope, after })).map(row => ({
+        ...pinView(viewer, row),
+        span: row.span,
+      })),
     update: async (pin, version, name) => {
       const saved = await store.updatePin({ ...scope, name, pin, version });
 

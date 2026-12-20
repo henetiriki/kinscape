@@ -64,6 +64,8 @@ export type PinGroup = {
   listOf: (personId: PersonId) => Promise<SpannedPin[]>;
   /** The Pins current on `day`, as `listPinsOn` returns them. */
   listOn: (day: Day) => Promise<Pin[]>;
+  /** One page of at most `PAGE_SIZE` Pins, each with its span, after the id `after`. The read has no total cap. */
+  page: (after?: PinId) => Promise<SpannedPin[]>;
   /**
    * `version` is the one the client read; a stale one gives `conflict`. A `name` acts as in
    * `create`.
@@ -95,6 +97,10 @@ export type PlaceGroup = {
   list: () => Promise<Place[]>;
   /** The names of each Place that has one, in the order of `listPlaceNames`. */
   listNames: () => Promise<PlaceNames[]>;
+  /** One page of at most `PAGE_SIZE` Places, after the id `after`. The read has no total cap. */
+  page: (after?: PlaceId) => Promise<Place[]>;
+  /** One page of at most `PAGE_SIZE` rows of `PlaceNames`, after the Place id `after`. A Place with no name is no row. */
+  pageNames: (after?: PlaceId) => Promise<PlaceNames[]>;
   /**
    * Replaces the names of one Place and raises its `version`. `version` is the one the client read;
    * a stale one gives `conflict`.

@@ -5,9 +5,9 @@ import type {
   BoundaryData,
   BoundaryVersion,
   Day,
+  Source,
 } from '#ks/lib/domain/boundaries/types.ts';
 import type {
-  BoundaryFile,
   PolityCollection,
   PolityFeature,
 } from '#ks/lib/domain/map/types.ts';
@@ -80,8 +80,10 @@ export const polityCollection = (data: BoundaryData): PolityCollection => ({
   type: 'FeatureCollection',
 });
 
-/** The features of `polityCollection` and the rows of the sources that a Boundary version cites. */
-export const boundaryFile = (data: BoundaryData): BoundaryFile => ({
+/** The public file of the map: the `polities` features and the credits of the sources that they cite. */
+export const boundaryFile = (
+  data: BoundaryData
+): { sources: Source[] } & PolityCollection => ({
   ...polityCollection(data),
   sources: citedSources(data),
 });

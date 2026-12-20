@@ -5,6 +5,7 @@ import type {
   BoundaryVersion,
 } from '@ks/lib/domain/boundaries/types.ts';
 
+import { source } from '@ks/lib/domain/boundaries/__tests__/source';
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
 import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
 import {
@@ -192,22 +193,13 @@ describe('polityCollection', () => {
   });
 });
 
+// NFR-08, BND-06
 describe('boundaryFile', () => {
   it('holds the features of polityCollection and the cited sources', () => {
-    const cited: BoundaryData['sources'][number] = {
-      attribution: 'a',
-      author: 'b',
-      dateChecked: '2026-01-01',
-      id: 's',
-      layer: 'l',
-      licence: 'CC0-1.0',
-      licenceLink: 'https://example.org',
-      processing: 'none',
-      title: 'S',
-    };
+    const cited = source('s');
     const input = data({
       boundaries: [version('a', 0, null)],
-      sources: [cited, { ...cited, id: 'unused' }],
+      sources: [cited, source('unused')],
     });
 
     expect(boundaryFile(input)).toEqual({

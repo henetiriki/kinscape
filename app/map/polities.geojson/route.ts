@@ -5,6 +5,6 @@ import { appData } from '@ks/server/boundaries/app-data';
 export const dynamic = 'force-static';
 
 export const GET = () =>
-  new Response(JSON.stringify(boundaryFile(appData())), {
+  Response.json(boundaryFile(appData()), {
     headers: { 'content-type': 'application/geo+json' },
   });

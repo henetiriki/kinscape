@@ -6,24 +6,13 @@ import type {
   Source,
 } from '@ks/lib/domain/boundaries/types';
 
+import { source } from '@ks/lib/domain/boundaries/__tests__/source';
 import {
   asDay,
   citedSources,
   fromDay,
   toDay,
 } from '@ks/lib/domain/boundaries/model.mts';
-
-const source = (id: string): Source => ({
-  attribution: 'a',
-  author: 'b',
-  dateChecked: '2026-01-01',
-  id,
-  layer: 'l',
-  licence: 'CC0-1.0',
-  licenceLink: 'https://example.org',
-  processing: 'none',
-  title: id,
-});
 
 const dataOf = (cited: string[], sources: Source[]): BoundaryData => ({
   boundaries: cited.map(id => ({ source: id }) as BoundaryVersion),
@@ -32,6 +21,7 @@ const dataOf = (cited: string[], sources: Source[]): BoundaryData => ({
   sources,
 });
 
+// NFR-08
 describe('citedSources', () => {
   it('keeps the cited rows in the order of the source list', () => {
     const rows = [source('b'), source('a'), source('c')];

@@ -137,6 +137,7 @@ describe('validateBoundaries', () => {
     ]);
   });
 
+  // BND-07
   it('passes each listed licence', () => {
     setup([{}]);
 
@@ -147,6 +148,7 @@ describe('validateBoundaries', () => {
     }
   });
 
+  // NFR-08, BND-07
   it('does not check the licence of a source that no version cites', () => {
     setup([{}]);
     write('sources.json', {

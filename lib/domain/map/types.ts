@@ -1,11 +1,4 @@
-import type {
-  BoundaryVersion,
-  Day,
-  Source,
-} from '@ks/lib/domain/boundaries/types';
-
-/** The public file of the map: the `polities` features and the credits of the sources that they cite. */
-export type BoundaryFile = { sources: Source[] } & PolityCollection;
+import type { BoundaryVersion, Day } from '@ks/lib/domain/boundaries/types';
 
 /** A ring of a fan of Pins: its radius in px and the number of Pins on it. */
 export type FanRing = { count: number; radius: number };

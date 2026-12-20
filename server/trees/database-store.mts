@@ -1,4 +1,4 @@
-import type { Selectable } from 'kysely';
+import type { Selectable, SelectQueryBuilder } from 'kysely';
 
 import { sql } from 'kysely';
 
@@ -658,35 +658,39 @@ const afterIds = (after: string | undefined): string[] =>
  * One page of rows by id. The primary key `(tree_id, id)` serves the range scan, so a page is one
  * small query. A malformed `after` gives an empty page and never reaches Postgres.
  */
+const paged = async <Row, Out>(
+  db: Db,
+  scope: TreeScope,
+  after: string | undefined,
+  select: () => SelectQueryBuilder<Database, 'person' | 'relationship', Row>,
+  map: (row: Row) => Out
+): Promise<Out[]> => {
+  if (!(await reaches(db, scope, ...afterIds(after)))) {
+    return [];
+  }
+
+  const rows = await select()
+    .$if(after !== undefined, query => query.where(sql`id`, '>', after!))
+    .orderBy('id')
+    .limit(PAGE_SIZE)
+    .execute();
+
+  return rows.map(map);
+};
+
 const pageStore = (
   db: Db
 ): Pick<TreeStore, 'pagePersons' | 'pageRelationships'> => ({
-  pagePersons: async ({ after, ...scope }) => {
-    if (!(await reaches(db, scope, ...afterIds(after)))) {
-      return [];
-    }
-
-    const rows = await selectPerson(db, scope)
-      .$if(after !== undefined, query => query.where('id', '>', after!))
-      .orderBy('id')
-      .limit(PAGE_SIZE)
-      .execute();
-
-    return rows.map(personOf);
-  },
-  pageRelationships: async ({ after, ...scope }) => {
-    if (!(await reaches(db, scope, ...afterIds(after)))) {
-      return [];
-    }
-
-    const rows = await selectRelationship(db, scope)
-      .$if(after !== undefined, query => query.where('id', '>', after!))
-      .orderBy('id')
-      .limit(PAGE_SIZE)
-      .execute();
-
-    return rows.map(relationshipOf);
-  },
+  pagePersons: ({ after, ...scope }) =>
+    paged(db, scope, after, () => selectPerson(db, scope), personOf),
+  pageRelationships: ({ after, ...scope }) =>
+    paged(
+      db,
+      scope,
+      after,
+      () => selectRelationship(db, scope),
+      relationshipOf
+    ),
 });
 
 const personUpdate = (db: Db): Pick<TreeStore, 'updatePerson'> => ({

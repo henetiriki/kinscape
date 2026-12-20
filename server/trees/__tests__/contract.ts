@@ -3320,6 +3320,7 @@ export const runTreeStoreContract = (
         });
       }, 60_000);
 
+      // NFR-04
       it('pages more Relationships than one page holds, each once', async () => {
         await withStore(async store => {
           const { a } = await twoTrees(store);
@@ -3348,6 +3349,7 @@ export const runTreeStoreContract = (
         });
       }, 60_000);
 
+      // NFR-04
       it('gives an empty first page for a Tree with no rows', async () => {
         await withStore(async store => {
           const { a } = await twoTrees(store);

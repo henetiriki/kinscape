@@ -151,5 +151,9 @@ Behaviour 15 sends the focus after Save to "Give a place" of the next row. Behav
 - `lib/design/__tests__/bundle.test.ts` lists `OceanList` in `CONTROLS`. It is an additional row.
 - The boards draw the `PlacedAt` column by hand, because `PlacedAt` is not in `CONTROLS`.
 - `PlacedAt` has a `clear` prop. The list starts `popup-gap` past the edge of the group, so it covers none of it.
+- After Cancel, the list keeps the row in mind. If a Save in flight then removes it, the focus moves on.
+- `CountMarker.tsx` and `PersonPanel.tsx` export the names that the two focus selectors use.
+- `PinPopup.tsx` exports `escCloses`, so the phone list and the popup close on Esc in one way.
+- `docs/architecture.md`: the line about pattern files says "a `docs/patterns/` file", to stay in the word budget.
 - Big: the approved Files that change table does not list `hover.test.ts`, `bundle.test.ts`, `cards.test.ts` or `design-system.test.ts`.
 - Big: the diff is about 2,100 changed lines, over the cap of 660.

@@ -22,6 +22,10 @@ What starts each GitHub Actions workflow, its jobs, and the reusable workflows i
 | | schedule | `0 5 * * 1,4` | |
 | | workflow_dispatch | | |
 | CI: PR checks<br>`ci-pr-checks.yml` | pull_request | `opened, synchronize, reopened, edited, labeled, unlabeled` | pr-checks |
+| CI: Update the next ready branch<br>`ci-update-branch.yml` | push | `main` | update |
+| | workflow_run | `workflows: CI, Claude: Code review · completed` | |
+| | pull_request_target | `auto_merge_enabled · main` | |
+| | workflow_dispatch | | |
 | CI<br>`ci.yml` | pull_request | `opened, synchronize, reopened, ready_for_review` | quality · test-shard · test · test-shuffle · coverage · boundaries · words · image · e2e-shard · e2e-perf · e2e · design-shard · design · gallery |
 | | push | `main` | |
 | Claude: Build<br>`claude-build.yml` · calls Claude: Run (shared) | pull_request_review | `submitted` | approve · build |
@@ -63,6 +67,7 @@ flowchart TB
   backlog_milestone["Backlog: Inherit milestone"]
   ci_cache_cleanup["CI: Delete PR caches"]
   ci_pr_checks["CI: PR checks"]
+  ci_update_branch["CI: Update the next ready branch"]
   ci["CI"]
   claude_build["Claude: Build"]
   claude_code_review["Claude: Code review"]
@@ -83,6 +88,7 @@ flowchart TB
   on_pull_request_review --> claude_build
   on_pull_request_review --> claude_respond
   on_pull_request_review_comment --> claude_respond
+  on_pull_request_target --> ci_update_branch
   on_pull_request_target --> claude_resolve_conflict
   claude_build -.->|calls| claude_run
   claude_fix_review -.->|calls| claude_run
@@ -92,7 +98,7 @@ flowchart TB
   classDef ci fill:#e8f1f7,stroke:#3e7fa6
   classDef claude fill:#e6eee4,stroke:#264f29
   class backlog_issue_status,backlog_milestone backlog
-  class ci_cache_cleanup,ci_pr_checks,ci ci
+  class ci_cache_cleanup,ci_pr_checks,ci_update_branch,ci ci
   class claude_build,claude_code_review,claude_fix_review,claude_hand_back,claude_resolve_conflict,claude_respond,claude_run claude
 ```
 
@@ -149,6 +155,7 @@ flowchart TB
   backlog_interaction_limit["Backlog: Warn of interaction limit"]
   backlog_milestone["Backlog: Inherit milestone"]
   ci_playwright_cache["CI: Seed Playwright cache"]
+  ci_update_branch["CI: Update the next ready branch"]
   ci["CI"]
   claude_denial_audit["Claude: Audit denials"]
   claude_plugin_pin_check["Claude: Check plugin pin"]
@@ -156,6 +163,7 @@ flowchart TB
   mutation["CI: Run mutation tests"]
   on_push --> actions_pin_update
   on_push --> ci_playwright_cache
+  on_push --> ci_update_branch
   on_push --> ci
   on_schedule --> backlog_interaction_limit
   on_schedule --> ci_playwright_cache
@@ -166,6 +174,7 @@ flowchart TB
   on_workflow_dispatch --> backlog_interaction_limit
   on_workflow_dispatch --> backlog_milestone
   on_workflow_dispatch --> ci_playwright_cache
+  on_workflow_dispatch --> ci_update_branch
   on_workflow_dispatch --> claude_denial_audit
   on_workflow_dispatch --> claude_plugin_pin_check
   on_workflow_dispatch --> design_agent_shots
@@ -177,7 +186,24 @@ flowchart TB
   classDef design fill:#f4f5f0,stroke:#c9cfc5
   class actions_pin_update actions
   class backlog_interaction_limit,backlog_milestone backlog
-  class ci_playwright_cache,ci,mutation ci
+  class ci_playwright_cache,ci_update_branch,ci,mutation ci
   class claude_denial_audit,claude_plugin_pin_check claude
   class design_agent_shots design
+```
+
+## Workflow runs
+
+```mermaid
+---
+config:
+  theme: redux-color
+  look: neo
+  layout: elk
+---
+flowchart TB
+  on_workflow_run([workflow_run])
+  ci_update_branch["CI: Update the next ready branch"]
+  on_workflow_run --> ci_update_branch
+  classDef ci fill:#e8f1f7,stroke:#3e7fa6
+  class ci_update_branch ci
 ```

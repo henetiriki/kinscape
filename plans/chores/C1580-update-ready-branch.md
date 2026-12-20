@@ -78,15 +78,17 @@ Checks 4 and 5 of "How we'll know it's done" need a run when no push reaches `ma
 
 The CI build cannot edit `.github/workflows/**` (`HAND_BACK` in `scripts/hand-back.mts`). The tech lead builds those rows in a local session.
 
-| File                                      | Origin  | New / changed | What                                                                                                                                                 |
-| ----------------------------------------- | ------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/update-branch.mts`               | planned | New           | The script of _Approach_                                                                                                                             |
-| `scripts/__tests__/update-branch.test.ts` | planned | New           | Each ready rule, the fork rule, in flight, the D1 order, continue on a failed update and a failed compare, bad environment; fakes for `gh` and `bot` |
-| `scripts/types.ts`                        | planned | Changed       | `UpdateBranchPr`: the `gh pr list` fields that the script reads                                                                                      |
-| `docs/repo-settings.md`                   | planned | Changed       | _Suggest updating PR branches, auto-merge_ row: name the workflow and that it updates one ready auto-merge PR at a time                              |
-| `.github/workflows/ci-update-branch.yml`  | planned | New           | Hand-back. The workflow of _Approach_                                                                                                                |
-| `.github/workflows/README.md`             | planned | Changed       | Hand-back. `npm run workflows:diagram`                                                                                                               |
-| `scripts/__tests__/app-token.test.ts`     | planned | Changed       | Add `ci-update-branch.yml:update` to the bot jobs. If D2 is the recommended option, add the file to the `permission-workflows` allow-list too        |
+| File                                          | Origin     | New / changed | What                                                                                                                                                 |
+| --------------------------------------------- | ---------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/update-branch.mts`                   | planned    | New           | The script of _Approach_                                                                                                                             |
+| `scripts/__tests__/update-branch.test.ts`     | planned    | New           | Each ready rule, the fork rule, in flight, the D1 order, continue on a failed update and a failed compare, bad environment; fakes for `gh` and `bot` |
+| `scripts/types.ts`                            | planned    | Changed       | `UpdateBranchPr`: the `gh pr list` fields that the script reads                                                                                      |
+| `docs/repo-settings.md`                       | planned    | Changed       | _Suggest updating PR branches, auto-merge_ row: name the workflow and that it updates one ready auto-merge PR at a time                              |
+| `.github/workflows/ci-update-branch.yml`      | planned    | New           | Hand-back. The workflow of _Approach_                                                                                                                |
+| `.github/workflows/README.md`                 | planned    | Changed       | Hand-back. `npm run workflows:diagram`                                                                                                               |
+| `scripts/__tests__/app-token.test.ts`         | planned    | Changed       | Add `ci-update-branch.yml:update` to the bot jobs. If D2 is the recommended option, add the file to the `permission-workflows` allow-list too        |
+| `scripts/workflows-diagram.mts`               | additional | Changed       | A `Workflow runs` family for `workflow_run`, and the `workflows` filter in the table                                                                 |
+| `scripts/__tests__/workflows-diagram.test.ts` | additional | Changed       | A new test for that family; no existing test changes                                                                                                 |
 
 ## Order of work
 
@@ -123,3 +125,8 @@ The CI build cannot edit `.github/workflows/**` (`HAND_BACK` in `scripts/hand-ba
 - An update of a PR that has no auto-merge.
 
 ## Deviations
+
+- D3 C needs a diagram family for `workflow_run`, so `scripts/workflows-diagram.mts` and its test change.
+- The workflow also has `workflow_dispatch`, so the tech lead can run step 4 by hand.
+- The Actions token also has `actions: read`, because `gh` asks for the workflow run of each check. Not checked: needs a run on GitHub.
+- Under D3 C, an approval or a Codecov status starts no run. Check 5 of #1580 now names the events that start an update. A failure of only a Codecov check can also wait for the next run.

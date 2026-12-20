@@ -2,7 +2,7 @@
 
 - **Spec:** #1569
 - **Requirement IDs:** [MAP-02](../docs/requirements.md#map-02), [NFR-01](../docs/requirements.md#nfr-01), [NFR-02](../docs/requirements.md#nfr-02)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -41,7 +41,7 @@ Behaviour 5 makes the tile in the pinned Playwright image. Only `scripts/ci-cont
 - **C.** `design-agent-shots.yml` gets a step that runs the script in the image and commits the PNG. Cost: a workflow edit is a hand-back path, and each run of the workflow runs the script.
 - **Other:** your own.
 
-Recommended: A, because the file then comes from the pinned image, as Behaviour 5 says, with no workflow change. B loses only the byte match with the image.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

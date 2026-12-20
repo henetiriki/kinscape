@@ -246,7 +246,7 @@
             <span
               role="cell"
               style="font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; line-height: 1.25rem; color: #2E3A33">
-              fill-color match polity_id → tint · fill-opacity 0.6
+              fill-color match polity_id → tint
             </span>
             <span
               role="cell"
@@ -304,24 +304,56 @@
             <span
               role="cell"
               data-own="drawing"
-              style="display: flex; align-items: center; justify-content: center; width: 80px; height: 36px; border-radius: 6px; box-sizing: border-box; background: radial-gradient(circle at 30% 30%, #F4F5F0, #B9BDB0)"></span>
+              style="display: flex; align-items: center; justify-content: center; width: 80px; height: 36px; border-radius: 6px; box-sizing: border-box; background: #E9EBE2; overflow: hidden">
+              <svg
+                width="80"
+                height="36"
+                viewBox="0 0 80 36"
+                aria-hidden="true"
+                style="display: block">
+                <filter id="texture" x="0" y="0" width="100%" height="100%">
+                  <feTurbulence
+                    type="fractalNoise"
+                    baseFrequency="0.011"
+                    numOctaves="5"
+                    seed="11"></feTurbulence>
+                  <feDiffuseLighting
+                    surfaceScale="4"
+                    lighting-color="#ffffff"
+                    diffuseConstant="1.1">
+                    <feDistantLight
+                      azimuth="315"
+                      elevation="38"></feDistantLight>
+                  </feDiffuseLighting>
+                </filter>
+                <rect width="80" height="36" fill="#E9EBE2"></rect>
+                <rect
+                  width="80"
+                  height="36"
+                  filter="url(#texture)"
+                  style="mix-blend-mode: multiply"
+                  opacity="0.3"></rect>
+              </svg>
+            </span>
             <span
               role="cell"
               style="font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; line-height: 1.25rem; color: #18211B">
-              hillshade
+              land-texture
             </span>
             <span role="cell">
               <span
                 style="display: inline-block; padding: 0.25rem 0.5rem; border-radius: 4px; background: #EEF0EA; font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; line-height: 1.25rem">
-                hillshade
+                fill
               </span>
             </span>
-            <span role="cell" style="color: #2E3A33">raster-dem tiles</span>
+            <span role="cell" style="color: #2E3A33">
+              Coastline polygon (land only)
+            </span>
             <span
               role="cell"
               style="font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; line-height: 1.25rem; color: #2E3A33">
-              shadow #5B6355 · highlight #FFFFFF · exaggeration 0.3 ·
-              illumination 315°
+              fill-pattern "land-texture" · fill-opacity map.texture.opacity
+              (0.3)
             </span>
             <span
               role="cell"
@@ -464,7 +496,8 @@
               </span>
             </span>
             <span role="cell" style="color: #2E3A33">
-              boundaries · confidence != low
+              Border lines · onDate · a Polity on it has high confidence · none
+              on the coast
             </span>
             <span
               role="cell"
@@ -502,7 +535,8 @@
               </span>
             </span>
             <span role="cell" style="color: #2E3A33">
-              boundaries · confidence == low
+              Border lines · onDate · each Polity on it has low confidence ·
+              none on the coast
             </span>
             <span
               role="cell"
@@ -905,16 +939,16 @@
             <span role="cell">
               <span
                 style="display: inline-block; padding: 0.25rem 0.5rem; border-radius: 4px; background: #EEF0EA; font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; line-height: 1.25rem">
-                circle + symbol
+                HTML marker
               </span>
             </span>
             <span role="cell" style="color: #2E3A33">
-              pins source, cluster: true, clusterRadius 40
+              Pins of the Map date closer than 40px · no MapLibre cluster
             </span>
             <span
               role="cell"
               style="font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; line-height: 1.25rem; color: #2E3A33">
-              circle-color #9A3B12 · text-field point_count_abbreviated
+              count marker · count of the group
             </span>
             <span
               role="cell"

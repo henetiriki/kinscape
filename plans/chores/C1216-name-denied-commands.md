@@ -111,3 +111,6 @@ The Chore's Constraint gives every hand-back row to the tech lead in a local ses
 - A change to any other hook row or deny rule.
 
 ## Deviations
+
+- The `shared-ci.md` line names `|` too. The test and the Chore's first done check need `|` in both files.
+- Step 3 of _Order of work_ did not run. `claude -p --settings` needs a sign-in and `api.anthropic.com`, which the sandbox blocks. The causes in the _Approach_ table stay as the plan run found them. The tech lead accepted this in the session.

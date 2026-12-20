@@ -206,6 +206,12 @@ describe('polityLayer', () => {
     );
     expect(filters['polity-fills']).toEqual(dateFilter(day, 'boundary'));
     expect(filters['polity-labels']).toEqual(dateFilter(day, 'label'));
+    expect(filters['polity-borders']).toEqual(
+      dateFilter(day, 'border', ['!', ['==', ['get', 'confidence'], 'low']])
+    );
+    expect(filters['polity-borders-low']).toEqual(
+      dateFilter(day, 'border', ['==', ['get', 'confidence'], 'low'])
+    );
   });
 
   it('names and describes its panel row, and keeps its layer id', () => {

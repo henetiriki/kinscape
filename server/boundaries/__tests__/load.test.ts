@@ -9,7 +9,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { loadBoundaryData } from '@ks/server/boundaries/load.mts';
+import {
+  loadBoundaryData,
+  loadCoastline,
+} from '@ks/server/boundaries/load.mts';
 
 const square = {
   coordinates: [
@@ -329,5 +332,51 @@ describe('loadBoundaryData', () => {
       `${path}: features[7] geometry must be a MultiPolygon`,
       `${path}: features[8] geometry must be a MultiPolygon`,
     ]);
+  });
+
+  it('reads the lines of a coastline and skips a null or another geometry', () => {
+    const line = [
+      [0, 0],
+      [1, 1],
+    ];
+    const path = write(
+      'coast.geojson',
+      collection([
+        { geometry: { coordinates: line, type: 'LineString' } },
+        { geometry: { coordinates: [line, line], type: 'MultiLineString' } },
+        { geometry: null },
+        { geometry: { coordinates: [0, 0], type: 'Point' } },
+      ])
+    );
+
+    expect(loadCoastline(path)).toEqual([line, line, line]);
+  });
+
+  it('stops on a coastline file that is not valid JSON, or that is missing', () => {
+    const path = write('bad.geojson', '{');
+
+    expect(() => loadCoastline(path)).toThrow(`${path}: not valid JSON`);
+    expect(() => loadCoastline(join(root, 'none.geojson'))).toThrow(
+      'must be a GeoJSON file of lines'
+    );
+  });
+
+  it('stops on a coastline with a line that is not a list of points', () => {
+    const lines = [
+      collection([{ geometry: { coordinates: [0, 0], type: 'LineString' } }]),
+      collection([
+        { geometry: { coordinates: [[0, 0]], type: 'MultiLineString' } },
+      ]),
+      collection([{}]),
+      { type: 'FeatureCollection' },
+    ];
+
+    for (const [at, content] of lines.entries()) {
+      const path = write(`bad-${at}.geojson`, content);
+
+      expect(() => loadCoastline(path)).toThrow(
+        `${path}: must be a GeoJSON file of lines`
+      );
+    }
   });
 });

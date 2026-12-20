@@ -1,13 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
+import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { dynamic, GET } from '@ks/app/map/polities.geojson/route';
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { polityCollection } from '@ks/lib/domain/map/features.mts';
+import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { edgesOn } from '@ks/lib/domain/map/borders/borders.mts';
+import {
+  coastIndex,
+  edgeKey,
+  isCoast,
+  pointKey,
+} from '@ks/lib/domain/map/borders/coast.mts';
+import { boundaryFile } from '@ks/lib/domain/map/features.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
-import { appData, loadAppData } from '@ks/server/boundaries/app-data';
+import { appCoast, appData, loadAppData } from '@ks/server/boundaries/app-data';
 
 type Feature = {
   properties: {
@@ -44,11 +52,176 @@ it('is built once, with no session', () => {
 });
 
 // BND-06
-it('holds the features of polityCollection', async () => {
+it('holds the features of boundaryFile', async () => {
   const { features } = (await GET().json()) as { features: unknown };
 
   expect(features).toEqual(
-    JSON.parse(JSON.stringify(polityCollection(appData()).features))
+    JSON.parse(JSON.stringify(boundaryFile(appData(), appCoast()).features))
+  );
+});
+
+type Line = {
+  geometry: { coordinates: number[][] };
+  properties: { confidence: string } & Validity;
+};
+
+const linesOn = async (isoDate: string) =>
+  ((await featuresOn('border', isoDate)) as unknown as Line[]).map(
+    ({ geometry, properties }) => ({
+      confidence: properties.confidence,
+      points: geometry.coordinates,
+    })
+  );
+
+const edgesOfLines = (lines: { points: number[][] }[]) =>
+  lines.flatMap(({ points }) =>
+    points.slice(1).map((point, at) => edgeKey(points[at], point))
+  );
+
+const versionsOn = (day: Day) =>
+  appData().boundaries.filter(version => isCurrentOn(version, day));
+
+const FIRST_DAYS = [
+  ...new Set(appData().boundaries.map(({ validFrom }) => validFrom)),
+].sort((p, q) => p - q);
+
+// BND-05
+it('draws each edge between two Polities in one line only on 1910-07-01', async () => {
+  const edges = edgesOfLines(await linesOn('1910-07-01'));
+
+  expect(edges.length).toBeGreaterThan(0);
+  expect(new Set(edges).size).toBe(edges.length);
+});
+
+// BND-05
+it('draws no coast and each other edge once, on each first day of a version', async () => {
+  const index = coastIndex(appCoast());
+
+  for (const day of FIRST_DAYS) {
+    const lines = await linesOn(fromDay(day));
+    const wanted = [...edgesOn(versionsOn(day)).entries()]
+      .filter(([, { a, b, owners }]) => !isCoast(index, a, b, owners.size))
+      .map(([key]) => key)
+      .sort();
+
+    expect(edgesOfLines(lines).sort(), fromDay(day)).toEqual(wanted);
+    expect(
+      lines.flatMap(({ points }) =>
+        points
+          .slice(1)
+          .filter(
+            (point, at) =>
+              index.points.has(pointKey(point)) &&
+              index.points.has(pointKey(points[at]))
+          )
+      ),
+      fromDay(day)
+    ).toEqual([]);
+  }
+});
+
+// BND-05
+it('ends two lines at one point only where three border edges meet', async () => {
+  for (const day of FIRST_DAYS) {
+    const lines = (await linesOn(fromDay(day))).filter(
+      ({ points }) => pointKey(points[0]) !== pointKey(points.at(-1) ?? [])
+    );
+    const ends = new Map<string, number>();
+    const edgesAt = new Map<string, number>();
+
+    for (const { points } of lines) {
+      for (const point of [points[0], points.at(-1) ?? []]) {
+        ends.set(pointKey(point), (ends.get(pointKey(point)) ?? 0) + 1);
+      }
+    }
+    for (const { points } of await linesOn(fromDay(day))) {
+      points.slice(1).forEach((point, at) => {
+        for (const end of [point, points[at]]) {
+          edgesAt.set(pointKey(end), (edgesAt.get(pointKey(end)) ?? 0) + 1);
+        }
+      });
+    }
+
+    expect(
+      [...ends]
+        .filter(([key, count]) => count >= 2 && (edgesAt.get(key) ?? 0) < 3)
+        .map(([key]) => key),
+      fromDay(day)
+    ).toEqual([]);
+  }
+});
+
+// BND-05
+it('draws no line on the coast of Walvis Bay on 1910-07-01, and one on its land border', async () => {
+  const day = toDay('1910-07-01');
+  const index = coastIndex(appCoast());
+  const enclave = versionsOn(day)
+    .flatMap(version => version.geometry.coordinates)
+    .filter(([ring]) =>
+      ring.every(([x, y]) => x > 14 && x < 15.2 && y > -24 && y < -22)
+    );
+  const edges = [
+    ...edgesOn([
+      {
+        ...versionsOn(day)[0],
+        geometry: { coordinates: enclave, type: 'MultiPolygon' },
+      },
+    ]).entries(),
+  ];
+  const drawn = new Set(edgesOfLines(await linesOn('1910-07-01')));
+  const coast = edges.filter(([, { a, b }]) => isCoast(index, a, b, 1));
+  const land = edges.filter(([, { a, b }]) => !isCoast(index, a, b, 1));
+
+  expect(coast.length).toBeGreaterThan(0);
+  expect(land.length).toBeGreaterThan(0);
+  expect(coast.filter(([key]) => drawn.has(key))).toEqual([]);
+  expect(land.every(([key]) => drawn.has(key))).toBe(true);
+});
+
+const confidenceBetween = async (
+  isoDate: string,
+  first: string,
+  second: string
+) => {
+  const lines = await linesOn(isoDate);
+  const shared = [...edgesOn(versionsOn(toDay(isoDate))).entries()].filter(
+    ([, { owners }]) =>
+      [...owners]
+        .map(({ polity }) => polity)
+        .sort()
+        .join() === [first, second].sort().join()
+  );
+
+  return shared.map(
+    ([key]) =>
+      lines.find(line => edgesOfLines([line]).includes(key))?.confidence
+  );
+};
+
+it('draws the border of the Free State and Lesotho solid, and that of the Free State and the Northern Cape dashed, on 2007-01-01', async () => {
+  const lesotho = await confidenceBetween(
+    '2007-01-01',
+    'free-state',
+    'lesotho'
+  );
+  const cape = await confidenceBetween(
+    '2007-01-01',
+    'free-state',
+    'northern-cape'
+  );
+
+  expect(lesotho.length).toBeGreaterThan(0);
+  expect(new Set(lesotho)).toEqual(new Set(['high']));
+  expect(cape.length).toBeGreaterThan(0);
+  expect(new Set(cape)).toEqual(new Set(['low']));
+});
+
+it('draws each border solid on 2010-01-01', async () => {
+  const lines = await linesOn('2010-01-01');
+
+  expect(lines.length).toBeGreaterThan(0);
+  expect(new Set(lines.map(({ confidence }) => confidence))).toEqual(
+    new Set(['high'])
   );
 });
 

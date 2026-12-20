@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from 'react';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import type { NamesTarget } from '@ks/app/@map/types';
 import type { PinPlace } from '@ks/app/components/overlays/types';
@@ -21,6 +21,7 @@ import type { ParentLink } from '@ks/lib/domain/relationships/types.ts';
 
 import { usePersonPanel } from '@ks/app/@map/personPanel';
 import { useAddPin } from '@ks/app/@map/useAddPin';
+import { useOceanList } from '@ks/app/@map/useOceanList';
 import {
   usePersonSearch,
   useSearchMessage,
@@ -30,7 +31,13 @@ import { Toast } from '@ks/app/components/feedback/Toast';
 import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
-import { halosLayer, MapShell, pinsLayer, polityLayer } from '@ks/features/map';
+import {
+  halosLayer,
+  MapShell,
+  OCEAN_ID,
+  pinsLayer,
+  polityLayer,
+} from '@ks/features/map';
 import {
   nameOf,
   useParentLinks,
@@ -155,13 +162,21 @@ const editOf = ({
   pin,
 }: {
   onClose: () => void;
-  onEdit?: (id: MapPin['id'], placeId?: MapPin['placeId']) => void;
+  onEdit?: (
+    id: MapPin['id'],
+    placeId?: MapPin['placeId'],
+    give?: boolean
+  ) => void;
   pin: MapPin;
 }) =>
   onEdit
     ? () => {
-        // An inferred Place is not the Pin's own, so the form gets no Place id for it.
-        onEdit(pin.id, isInferred(pin) ? undefined : pin.placeId);
+        // An inferred Place is not the Pin's own, so the form gets no Place id for it. Its link is "Give a place" (D8).
+        onEdit(
+          pin.id,
+          isInferred(pin) ? undefined : pin.placeId,
+          isInferred(pin) || undefined
+        );
         onClose();
       }
     : undefined;
@@ -228,7 +243,11 @@ const OpenPinPopup = ({
   onAddHere?: (place: FixedPlace) => void;
   onClose: () => void;
   /** Opens the edit panel for the Pin, with the id of its own Place. */
-  onEdit?: (id: MapPin['id'], placeId?: MapPin['placeId']) => void;
+  onEdit?: (
+    id: MapPin['id'],
+    placeId?: MapPin['placeId'],
+    give?: boolean
+  ) => void;
   /** Opens the "Place names" dialog on a desktop. A phone edits no name. */
   onNames?: (target: NamesTarget) => void;
   /** Opens the Person panel or sheet for the Person of the Pin, with their name. */
@@ -383,6 +402,8 @@ const usePeopleLoad = (phone: boolean) => {
   const { data, isError } = query;
 
   return {
+    /** True until the first load ends, so the ocean list shows loading bars. */
+    loading: data === undefined && !isError,
     people: data ?? NO_PEOPLE,
     ready: data !== undefined && !isError,
     toast: useFailedToast(query, 'Your people did not load.', phone),
@@ -543,6 +564,7 @@ const useOpenPin = (data: MapPin[] | undefined, closeClick?: () => void) => {
   return {
     close,
     open: data?.find(({ id }) => id === openId),
+    openId,
     openPin: (id: string) => {
       setOpenId(id);
       closeClick?.();
@@ -624,9 +646,18 @@ export const MapWithPins = (props: MapWithPinsProps) => {
   const loads = useLoads(pins, phone);
   const messages = useSearchMessage();
   const { onSaved, saved } = useSaveToast(phone, messages.close);
-  const add = useAddPin(onSaved);
+  // A save marks the flag, so the ocean list moves the focus as after a Save (D14).
+  const savedMark = useRef(false);
+  const markSaved = useCallback(
+    (chain: PolityPart[]) => {
+      savedMark.current = true;
+      onSaved(chain);
+    },
+    [onSaved]
+  );
+  const add = useAddPin(markSaved);
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
-  const { close, open, openPin } = useOpenPin(data, add.closeClick);
+  const { close, open, openId, openPin } = useOpenPin(data, add.closeClick);
   const names = usePlaceNames(openPin);
   const filtered = useFilteredPins(data, years, open, close, loads);
   const { forms, person } = usePersonForms(add, {
@@ -653,6 +684,21 @@ export const MapWithPins = (props: MapWithPinsProps) => {
     years,
   });
   const popup = { onNames: names.onNames, onPerson: person.show, pins: data };
+  const ocean = useOceanList({
+    close,
+    formOpen: add.panel !== undefined,
+    give: forms.edit && (id => forms.edit!(id, undefined, true)),
+    keeps: filtered.keeps,
+    loading: loads.people.loading,
+    onPerson: person.show,
+    open: openId === OCEAN_ID,
+    openPin,
+    people: loads.people.people,
+    phone,
+    saved: savedMark,
+    unmapped: filtered.unmapped,
+    years,
+  });
 
   return (
     <>
@@ -665,10 +711,12 @@ export const MapWithPins = (props: MapWithPinsProps) => {
         layers={filtered.layers}
         onClosePin={close}
         onEmptyClick={add.onEmptyClick}
-        onOpenPin={openPin}
+        onOpenPin={ocean.onOpenPin}
         panel={add.panel ?? person.panel}
         pin={
-          open && pinProp(open, years, close, forms, loads.places.loaded, popup)
+          ocean.pin ??
+          (open &&
+            pinProp(open, years, close, forms, loads.places.loaded, popup))
         }
         search={personSearch.search}
         sheet={person.sheet}

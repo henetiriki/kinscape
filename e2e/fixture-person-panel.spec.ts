@@ -201,8 +201,11 @@ test.describe('the Person panel on the researcher Tree', () => {
       .click();
     await expect.poll(() => zoomOf(page)).toBeCloseTo(6, 1);
     await expect(
-      page.getByRole('img', { exact: true, name: 'No known place · 1 Pin' })
+      page.getByRole('button', { exact: true, name: 'No known place · 1 Pin' })
     ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /^Give a place/ })
+    ).toHaveCount(1);
     await expect(page.getByText('Farm Example, district Example')).toHaveCount(
       0
     );
@@ -269,7 +272,10 @@ test.describe('the Person panel on the researcher Tree', () => {
       await expect(page.getByRole('dialog')).toHaveCount(0);
       await expect.poll(() => zoomOf(page)).toBeCloseTo(6, 1);
       await expect(
-        page.getByRole('img', { exact: true, name: 'No known place · 1 Pin' })
+        page.getByRole('button', {
+          exact: true,
+          name: 'No known place · 1 Pin',
+        })
       ).toBeVisible();
     });
 

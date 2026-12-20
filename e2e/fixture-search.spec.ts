@@ -182,8 +182,11 @@ test.describe('the person search on the researcher Tree', () => {
     ).toBeVisible();
     await expect.poll(() => zoomOf(page)).toBeCloseTo(6, 1);
     await expect(
-      page.getByRole('img', { exact: true, name: 'No known place · 1 Pin' })
+      page.getByRole('button', { exact: true, name: 'No known place · 1 Pin' })
     ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /^Give a place/ })
+    ).toHaveCount(1);
   });
 
   // EXP-04, EXP-05, NFR-01

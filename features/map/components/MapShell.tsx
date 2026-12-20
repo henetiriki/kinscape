@@ -79,6 +79,8 @@ const LAYERS_TABS: Tab[] = [
 
 type PinProp = {
   open: OpenPin;
+  /** True when the popup closes itself on an Esc inside it, so the shell skips the page Esc. */
+  ownEscape?: boolean;
   /** `popup` draws the popup on the Map date `day`: floating at the `place` of the Pin on a desktop, `inline` in the date sheet on a phone. */
   popup: (
     form: 'floating' | 'inline',
@@ -185,12 +187,25 @@ const useFocusTab = (closes: number) => {
   useEffect(() => {
     if (closes === 0) return;
 
-    document
-      .querySelector<HTMLElement>(
-        `aside[aria-label="${PANEL_LABEL}"] [role="tab"][aria-selected="true"]`
-      )
-      ?.focus();
+    focusPanel();
   }, [closes]);
+};
+
+/**
+ * Focuses the selected tab of the left panel, or Close of the Person panel if that shows in its
+ * place (D11).
+ */
+export const focusPanel = () => {
+  const panel = document.querySelector<HTMLElement>(
+    `aside[aria-label="${PANEL_LABEL}"] [role="tab"][aria-selected="true"]`
+  );
+
+  (
+    panel ??
+    document.querySelector<HTMLElement>(
+      'aside[aria-label="Person panel"] button[aria-label="Close"]'
+    )
+  )?.focus();
 };
 
 // A Pin that the Map date or the Pins row hides closes, and so does Esc.
@@ -199,7 +214,7 @@ const useClosePin = (
   { mapDay, visible }: Pick<ShellState, 'mapDay' | 'visible'>,
   onClosePin?: () => void
 ) => {
-  const shown = pin !== undefined;
+  const shown = pin !== undefined && !pin.ownEscape;
   const hidden =
     pin !== undefined &&
     (!isCurrentOn(pin.shown, mapDay) || visible[PINS_LAYER_ID] === false);

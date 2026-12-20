@@ -54,3 +54,5 @@ Each priority cell stays: Should, Must, Must. No code, test or screen changes.
 - Map tiles (PMTiles): M4 (#292).
 
 ## Deviations
+
+- Big: NFR-03 says "Each data file carries each credit that its licence asks for", because "The file" named no file. Behaviour 2 of #1575 has the same text.

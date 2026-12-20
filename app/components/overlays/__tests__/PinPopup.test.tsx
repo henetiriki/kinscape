@@ -474,6 +474,25 @@ it('marks a floating frame busy only when loading is set', () => {
   expect(screen.getByRole('dialog').getAttribute('aria-busy')).toBe('true');
 });
 
+// PIN-10
+it('puts the pointer of a floating frame on the left edge, or draws none', () => {
+  const { rerender } = render(
+    <Floating label='Details' pointer='left'>
+      <p>Body</p>
+    </Floating>
+  );
+
+  expect(screen.getByRole('dialog').dataset.pointer).toBe('left');
+  expect(screen.getByTestId('pointer')).toBeTruthy();
+
+  rerender(
+    <Floating label='Details' pointer='none'>
+      <p>Body</p>
+    </Floating>
+  );
+  expect(screen.queryByTestId('pointer')).toBeNull();
+});
+
 // NFR-05
 it('ignores Esc without onClose', () => {
   const errors = vi.fn();

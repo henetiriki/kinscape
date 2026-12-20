@@ -190,24 +190,28 @@ export const Floating = ({
   label,
   loading = false,
   onClose,
+  pointer = 'right',
 }: {
   children: ReactNode;
   /** The dialog name. */
   label: string;
   loading?: boolean;
+  /** The edge of the pointer: the popup on the left of its point has it on the right edge. `none` leaves the pointer to `PlacedAt`. */
+  pointer?: 'left' | 'none' | 'right';
 } & Pick<PinPopupArgs, 'onClose'>) => (
   // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Esc inside the popup closes it; the popup itself is not a tab stop
   <div
     aria-busy={loading || undefined}
     aria-label={label}
     className={styles.popup}
+    data-pointer={pointer}
     onKeyDown={press => {
       if (press.key === 'Escape') {
         onClose?.();
       }
     }}
     role='dialog'>
-    <PopupPointer className={styles.pointer} />
+    {pointer !== 'none' && <PopupPointer className={styles.pointer} />}
     {children}
   </div>
 );

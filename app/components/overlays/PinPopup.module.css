@@ -118,3 +118,7 @@
   top: var(--pointer-y, var(--layout-popup-point-y));
   translate: -50% -50%;
 }
+
+.popup[data-pointer='left'] > .pointer {
+  left: 0;
+}

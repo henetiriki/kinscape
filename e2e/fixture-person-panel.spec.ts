@@ -35,6 +35,38 @@ const BIRTH = {
   qualifier: 'EXACT',
   span: { validFrom: toDay('1850-03-01'), validTo: toDay('1850-03-02') },
 };
+// A synthetic Person with only Unmapped pins (PIN-10): a baptism in 1790 and a residence from 1820 to 1835.
+const ANNA = {
+  born: '1790',
+  bornReading: '1790',
+  deceased: true,
+  died: '1850',
+  diedReading: '1850',
+  givenNames: 'Anna',
+  id: '01900000-0000-7000-9000-0000000000a2',
+  maidenName: '',
+  surname: 'Rossouw',
+  variants: [],
+};
+const ANNA_PINS = [
+  {
+    date1: '1790',
+    eventType: 'baptism',
+    id: '01900000-0000-7000-b000-0000000000a2',
+    personId: ANNA.id,
+    qualifier: 'EXACT',
+    span: { validFrom: toDay('1790-01-01'), validTo: toDay('1791-01-01') },
+  },
+  {
+    date1: '1820',
+    date2: '1835',
+    eventType: 'residence',
+    id: '01900000-0000-7000-b000-0000000000a3',
+    personId: ANNA.id,
+    qualifier: 'FROM',
+    span: { validFrom: toDay('1820-01-01'), validTo: toDay('1836-01-01') },
+  },
+];
 const DETAILS = {
   address: 'Farm Example, district Example',
   chain: [],
@@ -52,12 +84,17 @@ const zoomOf = (page: Page) =>
 const panelOf = (page: Page) =>
   page.getByRole('complementary', { name: 'Person panel' });
 
-// Serves the Persons, the Pins and the Pins of Maria.
+// Serves the Persons, the Pins and the Pins of Maria and of Anna.
 const start = async (page: Page, path = '/') => {
   await page.route('**/data/pins', route =>
-    route.fulfill({ json: { pins: [BIRTH], unmapped: [] } })
+    route.fulfill({ json: { pins: [BIRTH], unmapped: ANNA_PINS } })
   );
-  await page.route('**/data/people', route => route.fulfill({ json: [MARIA] }));
+  await page.route('**/data/people', route =>
+    route.fulfill({ json: [MARIA, ANNA] })
+  );
+  await page.route(`**/data/people/${ANNA.id}/pins`, route =>
+    route.fulfill({ json: { person: ANNA, pins: [], unmapped: ANNA_PINS } })
+  );
   await page.route('**/data/places', route => route.fulfill({ json: [] }));
   await page.route('**/data/parent-links', route =>
     route.fulfill({ json: [] })
@@ -67,7 +104,11 @@ const start = async (page: Page, path = '/') => {
   );
   await page.route(`**/data/people/${MARIA.id}/pins`, route =>
     route.fulfill({
-      json: { person: MARIA, pins: [{ ...BIRTH, chain: [] }] },
+      json: {
+        person: MARIA,
+        pins: [{ ...BIRTH, chain: [] }],
+        unmapped: [],
+      },
     })
   );
   await page.goto(path);
@@ -146,6 +187,27 @@ test.describe('the Person panel on the researcher Tree', () => {
     await expect(panelOf(page)).toBeVisible();
   });
 
+  // PIN-10, EXP-05
+  test('a row of an Unmapped pin centres the map on the ocean group at zoom 6, with no popup', async ({
+    page,
+  }) => {
+    await start(page, `/?person=${ANNA.id}`);
+    await expect(
+      panelOf(page).getByText('No known place: shown off the coast')
+    ).toHaveCount(2);
+    await panelOf(page)
+      .getByRole('button', { name: /^residence/i })
+      .first()
+      .click();
+    await expect.poll(() => zoomOf(page)).toBeCloseTo(6, 1);
+    await expect(
+      page.getByRole('img', { exact: true, name: 'No known place · 1 Pin' })
+    ).toBeVisible();
+    await expect(page.getByText('Farm Example, district Example')).toHaveCount(
+      0
+    );
+  });
+
   // EXP-05
   test('Close removes the param and brings the tabs back with the focus on the tab', async ({
     page,
@@ -194,6 +256,21 @@ test.describe('the Person panel on the researcher Tree', () => {
       await expect(page.getByRole('dialog')).toHaveCount(0);
       await expect(page).not.toHaveURL(/person=/);
       await expect.poll(() => zoomOf(page)).toBeCloseTo(10, 1);
+    });
+
+    // PIN-10, NFR-05
+    test('a tap on the row of an Unmapped pin closes the sheet and shows the ocean group', async ({
+      page,
+    }) => {
+      await start(page, `/?person=${ANNA.id}`);
+      await sheetOf(page)
+        .getByRole('button', { name: /^residence/i })
+        .click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect.poll(() => zoomOf(page)).toBeCloseTo(6, 1);
+      await expect(
+        page.getByRole('img', { exact: true, name: 'No known place · 1 Pin' })
+      ).toBeVisible();
     });
 
     test('Close, the scrim and Esc remove the param', async ({ page }) => {

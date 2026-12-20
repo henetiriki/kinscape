@@ -38,8 +38,6 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | No pins on this date, with filters                | [map-empty-date-filters.jpg](map-empty-date-filters.jpg)                     |
 | Districts layer on                                | [map-districts.jpg](map-districts.jpg)                                       |
 | Districts layer on, phone                         | [map-districts-phone.jpg](map-districts-phone.jpg)                           |
-| Terrain failed to load                            | [map-offline.jpg](map-offline.jpg)                                           |
-| Terrain failed to load, phone                     | [map-offline-phone.jpg](map-offline-phone.jpg)                               |
 | Account menu (M2)                                 | [map-account-menu.jpg](map-account-menu.jpg)                                 |
 | Account menu, phone (M2)                          | [map-account-menu-phone.jpg](map-account-menu-phone.jpg)                     |
 | Sources and attributions                          | [map-sources.jpg](map-sources.jpg)                                           |

@@ -20,7 +20,7 @@ body { margin: 0; padding: 16px; font-family: var(--font-body); }
   var noop = function () {};
   var Control = window.KinScape["CountMarker"];
   var handlers = ["onClick"];
-  var states = [{"label":"CountMarker · default","props":{"count":3}},{"label":"CountMarker · active","props":{"count":3,"state":"active"}},{"label":"CountMarker · focus","props":{"count":3,"state":"focus"}},{"label":"CountMarker · hover","props":{"count":3,"state":"hover"}},{"label":"CountMarker · selected","props":{"count":3,"selected":true}},{"label":"CountMarker · 99 Pins","props":{"count":99}}];
+  var states = [{"label":"CountMarker · default","props":{"count":3}},{"label":"CountMarker · active","props":{"count":3,"state":"active"}},{"label":"CountMarker · focus","props":{"count":3,"state":"focus"}},{"label":"CountMarker · hover","props":{"count":3,"state":"hover"}},{"label":"CountMarker · selected","props":{"count":3,"selected":true}},{"label":"CountMarker · 99 Pins","props":{"count":99}},{"label":"CountMarker · zoom in","props":{"count":3,"zoom":true}}];
   var give = function (props, names) {
     names.forEach(function (name) {
       var at = name.indexOf('.');

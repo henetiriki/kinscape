@@ -2,7 +2,7 @@ The Pins of one Place, spread around it (PIN-06).
 
 ## Design
 
-- **Fan of Pins:** Hover or a first tap spreads the Pins in rings, from below the Place, clockwise in date order. `PinFan.tsx` holds its name.
+- **Fan of Pins:** Hover or a first tap on a marker that does not zoom in spreads the Pins in rings, from below the Place, clockwise in date order. `PinFan.tsx` holds its name.
 
 ## Props
 

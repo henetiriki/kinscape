@@ -171,8 +171,11 @@ export type IconImage = {
 export type Layer = {
     /** The help text under the layer's row in the Layers panel; a function gives it for the Map date. */
     description: ((day: Day) => string) | string;
-    /** The filter for each drawing layer id on `day`. `open` is the id of the Pin whose popup is open. */
-    filters: (day: Day, open?: string) => Record<string, ExpressionSpecification>;
+    /**
+     * The filter for each drawing layer id on `day`. `open` is the id of the Pin whose popup is open.
+     * `zoom` is the map zoom, which sets the groups of Pins; none before the map has a zoom.
+     */
+    filters: (day: Day, open?: string, zoom?: number) => Record<string, ExpressionSpecification>;
     /** The group of the Layers panel that holds the layer's row. */
     group: LayerGroupId;
     /**
@@ -187,8 +190,9 @@ export type Layer = {
     /**
      * The HTML markers the layer places on the map on `day`, such as the count marker of a shared
      * Place. `open` is the id of the open Pin; `onOpen` opens a Pin, as a click on a feature does.
+     * `zoom` is the map zoom. `onZoom` zooms the map in on a group (EXP-08).
      */
-    markers?: (day: Day, open: string | undefined, onOpen: (id: string) => void) => MapMarker[];
+    markers?: (day: Day, open: string | undefined, onOpen: (id: string) => void, zoom: number, onZoom: ZoomTo) => MapMarker[];
     /** The id of the layer whose row also hides this layer: it draws only while both rows are checked. */
     parent?: LayerId;
     /** The ids of the drawing layers a click can pick. The `id` property of the picked feature is what a click reports. */
@@ -261,6 +265,10 @@ export type PersonPanelView = {
 } | {
     state: 'unknown';
 };
+/** The `pins` layer and its `single` filter, which the halos layer shares. */
+export type PinsLayer = {
+    single: Single;
+} & Layer;
 /** A row of the Person panel: a Pin with a Place, own or inferred, or an Unmapped pin (PIN-10). */
 export type RowPin = ListedPin | UnmappedPin;
 /**
@@ -337,11 +345,21 @@ export type ShellMap = {
     lastDay: Day;
     moveTo: (move: SearchMove) => void;
 } & PanelMap;
+/**
+ * The filter that keeps the features of single Places on `day` at `zoom`: a Pin in a group has no
+ * symbol, ring or dashed ring (EXP-08). Before the map has a zoom, no Place is single.
+ */
+export type Single = (day: Day, zoom: number | undefined) => ExpressionSpecification;
 /** Whether the map zoom is at its minimum or maximum. */
 export type ZoomLimits = {
     atMax: boolean;
     atMin: boolean;
 };
+/**
+ * Eases the map to `position` (longitude, latitude) at `zoom`, with no animation under reduced
+ * motion. `keyboard` is true for a press by keyboard: the focus then goes to the map (EXP-08 D8).
+ */
+export type ZoomTo = (position: [number, number], zoom: number, keyboard: boolean) => void;
 /** A MapLibre layer that can name the basemap layer it draws in front of. */
 type DrawingLayer = {
     /** The id of the basemap layer this one is placed ahead of; the end of the stack if absent. */
@@ -474,6 +492,18 @@ export type TreeId = {
     brand: 'TreeId';
 } & string;
 
+/** Places that overlap: the keys of the Places, the Pins they hold, and the mean of the Pin points. */
+export type CloseGroup = {
+    count: number;
+    keys: string[];
+    middle: [number, number];
+};
+/** A Place that shows Pins: how many, and where, as longitude and latitude. */
+export type ClosePoint = {
+    count: number;
+    key: string;
+    position: [number, number];
+};
 /** A ring of a fan of Pins: its radius in px and the number of Pins on it. */
 export type FanRing = {
     count: number;
@@ -757,10 +787,6 @@ declare const pinUpdateSchema: z.ZodObject<{
     notes: z.ZodDefault<z.ZodString>;
 }, z.core.$strict>;
 
-/** The days on which a Pin is the only Pin that its Place shows. */
-export type AlonePart = {
-    id: Pin['id'];
-} & Validity;
 /** The direction of the Branch filter. */
 export type Branch = (typeof BRANCHES)[number];
 /** A row of `ChainRows`. `days` is there only if the chain has more than one part. */
@@ -900,6 +926,23 @@ export type PinFilters = {
     surnames: string[];
 };
 /**
+ * Places whose Pins show as one marker on a day and a zoom (EXP-08). `key` is the first Place key,
+ * `middle` the mean of the Pin points (longitude, latitude) and `places` the Place keys. `pins` is in
+ * time order. `zoomTo` is the zoom that a press goes to; with none, the Pins fan out.
+ */
+export type PinGroup = {
+    key: string;
+    middle: [number, number];
+    pins: ShownPin[];
+    places: string[];
+    zoomTo?: number;
+};
+/** What `pinGroups` gives: the groups, and the key of each Place that shows one Pin and is far from the rest. */
+export type PinGroups = {
+    groups: PinGroup[];
+    single: string[];
+};
+/**
  * What the hint of the edit form needs of the Pin that gives a Pin its Place: its event type, the
  * parts of its date and the name of the Place on the first order day of the edited Pin. It holds no
  * Pin id or Place id (NFR-10). `placeName` is absent if the Place has no name on that day.
@@ -928,11 +971,6 @@ export type PlacePins = {
 export type SavedPin = {
     chain: PolityPart[];
     pin?: MapPin;
-};
-/** A Place that shows two or more Pins on a day: its position, as longitude and latitude, and those Pins. */
-export type SharedPlace = {
-    pins: ShownPin[];
-    position: [number, number];
 };
 /** A `MapPin` with the days on which the map shows it (`shownDays`). */
 export type ShownPin = {
@@ -1670,14 +1708,16 @@ export declare const Legend: ({ rows, }: {
 export type LegendProps = Parameters<typeof Legend>[0];
 
 /**
- * One marker for a Place that shows several Pins (PIN-06). It shows the number of Pins and has the
- * name "{count} Pins". `selected` draws the ring of the open Pin. `state`
- * shows a look for the component card.
+ * One marker for Pins that overlap (PIN-06, EXP-08). It shows the number of Pins and has the
+ * name "{count} Pins". With `zoom`, a press zooms in on the group and the name is
+ * "{count} Pins, zoom in". `selected` draws the ring of the open Pin. `state` shows a look for the
+ * component card.
  */
-export declare const CountMarker: ({ count, selected, state, ...rest }: {
+export declare const CountMarker: ({ count, selected, state, zoom, ...rest }: {
     count: number;
     selected?: boolean;
     state?: ControlState;
+    zoom?: boolean;
 } & Omit<ComponentProps<"button">, "aria-label" | "children" | "className">) => import("react").JSX.Element;
 /** The text of the ocean group, and the start of its name. The list finds the group by it. */
 declare const OCEAN_GROUP_NAME = "No known place";

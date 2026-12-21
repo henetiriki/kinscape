@@ -78,18 +78,17 @@ describe('AccountMenu on desktop', () => {
     const { onOpenSources, onSignOut } = setup();
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
-      .mockImplementation(function (this: HTMLAnchorElement) {
-        clicked.push([
-          this.getAttribute('href'),
-          this.hasAttribute('download'),
-        ]);
-      });
-    const clicked: [null | string, boolean][] = [];
+      .mockImplementation(() => undefined);
 
     open();
     fireEvent.click(screen.getByRole('menuitem', { name: /^Export all data/ }));
-    expect(clicked).toEqual([['/data/export', true]]);
-    expect(document.querySelector('a[href="/data/export"]')).toBeNull();
+    expect(click).toHaveBeenCalledOnce();
+
+    const link = click.mock.contexts[0] as HTMLAnchorElement;
+
+    expect(link.getAttribute('href')).toBe('/data/export');
+    expect(link.hasAttribute('download')).toBe(true);
+    expect(link.isConnected).toBe(false);
     expect(onOpenSources).not.toHaveBeenCalled();
     expect(onSignOut).not.toHaveBeenCalled();
     click.mockRestore();

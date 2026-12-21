@@ -2,14 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
+import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
 import type { ExportReads } from '@ks/lib/domain/export/types.ts';
-import type { SpannedPin } from '@ks/lib/domain/pins/types.ts';
 
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { parseFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import {
   ANA,
   BEN,
+  PLACE,
   PLACED_PIN,
   seedExport,
   UNPLACED_PIN,
@@ -19,6 +18,12 @@ import {
   pinsGeojson,
   polityText,
 } from '@ks/lib/domain/export/geojson.mts';
+import { parsePinId } from '@ks/lib/domain/ids/ids.mts';
+import {
+  personIdOf,
+  pinIdOf,
+  spannedPinOf,
+} from '@ks/lib/domain/pins/__tests__/map-pin.ts';
 import { PAGE_SIZE } from '@ks/lib/domain/trees/page.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
 
@@ -47,26 +52,13 @@ const featureCollection = z.strictObject({
   type: z.literal('FeatureCollection'),
 });
 
-/** A synthetic Pin with a date as GEDCOM text and the span of that date. */
-const pinOf = (date: string, from: string, to: null | string): SpannedPin => {
-  const parsed = parseFuzzyDate(date);
-
-  if (!parsed.ok) {
-    throw new Error('bad date');
-  }
-
-  return {
-    address: '',
-    date: parsed.value,
-    eventType: 'residence',
-    id: PLACED_PIN,
-    notes: '',
-    personId: ANA,
-    sources: '',
-    span: { validFrom: toDay(from), validTo: to === null ? null : toDay(to) },
-    version: 1,
-  } as SpannedPin;
-};
+/** A synthetic Pin with the ids of the placed Pin of `seedExport`. Its span is its date. */
+const residenceOf = (qualifier: Qualifier, date1: string, date2?: string) =>
+  spannedPinOf('residence', qualifier, date1, {
+    date2,
+    id: 'd1',
+    person: 'a1',
+  });
 
 const run = async (reads: ExportReads, lookup = EMPTY) => {
   const chunks: string[] = [];
@@ -98,12 +90,7 @@ describe('polityText', () => {
 describe('pinFeature', () => {
   it('gives a Point at the longitude and latitude, and the properties', () => {
     expect(
-      pinFeature(
-        pinOf('1950', '1950-01-01', '1951-01-01'),
-        'Ana Smit',
-        JOHANNESBURG,
-        DATA
-      )
+      pinFeature(residenceOf('EXACT', '1950'), 'Ana Smit', JOHANNESBURG, DATA)
     ).toEqual({
       geometry: { coordinates: [28.0473, -26.2041], type: 'Point' },
       properties: {
@@ -121,12 +108,7 @@ describe('pinFeature', () => {
   // PIN-10
   it('gives null geometry and an empty polity for a Pin with no Place', () => {
     expect(
-      pinFeature(
-        pinOf('1950', '1950-01-01', '1951-01-01'),
-        'Ana Smit',
-        undefined,
-        DATA
-      )
+      pinFeature(residenceOf('EXACT', '1950'), 'Ana Smit', undefined, DATA)
     ).toMatchObject({
       geometry: null,
       properties: { polity: '' },
@@ -137,7 +119,7 @@ describe('pinFeature', () => {
   // PIN-05
   it('names each Polity with its days for a Residence that crosses a border change', () => {
     const feature = pinFeature(
-      pinOf('FROM 1990 TO 2000', '1990-01-01', '2001-01-01'),
+      residenceOf('FROM', '1990', '2000'),
       'Ana Smit',
       JOHANNESBURG,
       DATA
@@ -196,9 +178,11 @@ describe('pinsGeojson', () => {
     const [first] = await reads.pins();
     const pins = Array.from({ length: PAGE_SIZE + 1 }, (_, index) => ({
       ...first,
-      id: `01900000-0000-7000-b000-${String(index).padStart(12, '0')}`,
-      personId: '01900000-0000-7000-8000-0000000000ff',
-    })) as SpannedPin[];
+      id: parsePinId(
+        `01900000-0000-7000-b000-${String(index).padStart(12, '0')}`
+      )!,
+      personId: personIdOf('ff'),
+    }));
     const { chunks, file } = await run({
       ...reads,
       pins: async after => {
@@ -212,5 +196,42 @@ describe('pinsGeojson', () => {
     expect(file.features).toHaveLength(PAGE_SIZE + 1);
     expect(file.features[0].properties.person).toBe('');
     expect(chunks).toHaveLength(4);
+  });
+
+  // PIN-05
+  it('gives each Pin of one Place the polity text of the whole lookup', async () => {
+    const reads = await seedExport();
+    const [seeded] = await reads.places();
+    const place = { ...seeded, ...JOHANNESBURG };
+    const first = spannedPinOf('residence', 'EXACT', '1950', {
+      id: 'd1',
+      person: 'a1',
+      placeId: PLACE,
+    });
+    const expected = pinFeature(first, 'Ana Smit', place, DATA).properties
+      .polity;
+    const { file } = await run(
+      {
+        ...reads,
+        pins: async after =>
+          after === undefined
+            ? [
+                first,
+                { ...first, id: pinIdOf('d3') },
+                { ...first, id: pinIdOf('d4') },
+              ]
+            : [],
+        places: async after => (after === undefined ? [place] : []),
+      },
+      DATA
+    );
+
+    expect(expected).not.toBe('');
+    expect(
+      file.features.map(
+        (feature: { properties: { polity: string } }) =>
+          feature.properties.polity
+      )
+    ).toEqual([expected, expected, expected]);
   });
 });

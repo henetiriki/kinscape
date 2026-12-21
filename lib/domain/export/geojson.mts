@@ -4,6 +4,7 @@ import type { PersonId, PlaceId } from '#ks/lib/domain/ids/types.ts';
 import type { ChainRow, SpannedPin } from '#ks/lib/domain/pins/types.ts';
 import type { Place } from '#ks/lib/domain/places/types.ts';
 
+import { lookupFor } from '#ks/lib/domain/boundaries/polities-at.mts';
 import { formatFuzzyDate } from '#ks/lib/domain/dates/fuzzy-date.mts';
 import { eachPage } from '#ks/lib/domain/export/pages.mts';
 import { nameOf } from '#ks/lib/domain/persons/name.mts';
@@ -54,7 +55,21 @@ export const pinsGeojson = async (
 ): Promise<void> => {
   const names = new Map<PersonId, string>();
   const points = new Map<PlaceId, Point>();
+  const narrowed = new WeakMap<Point, PolityLookup>();
   let first = true;
+
+  // A Place gives the same shapes to each of its Pins, so one scan of the Boundary versions serves them all.
+  const lookupAt = (point: Point | undefined): PolityLookup => {
+    if (point === undefined) {
+      return lookup;
+    }
+
+    const known = narrowed.get(point) ?? lookupFor(point, lookup);
+
+    narrowed.set(point, known);
+
+    return known;
+  };
 
   await eachPage(
     reads.persons,
@@ -74,18 +89,19 @@ export const pinsGeojson = async (
       write(
         (first ? '' : ',') +
           rows
-            .map(pin =>
-              JSON.stringify(
+            .map(pin => {
+              const point =
+                pin.placeId === undefined ? undefined : points.get(pin.placeId);
+
+              return JSON.stringify(
                 pinFeature(
                   pin,
                   names.get(pin.personId) ?? '',
-                  pin.placeId === undefined
-                    ? undefined
-                    : points.get(pin.placeId),
-                  lookup
+                  point,
+                  lookupAt(point)
                 )
-              )
-            )
+              );
+            })
             .join(',')
       );
       first = false;

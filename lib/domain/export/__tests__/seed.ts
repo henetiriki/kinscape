@@ -1,6 +1,12 @@
 import type { ExportReads } from '@ks/lib/domain/export/types.ts';
 
+import { parseRelationshipId } from '@ks/lib/domain/ids/ids.mts';
 import { personInputSchema } from '@ks/lib/domain/persons/schemas.mts';
+import {
+  personIdOf,
+  pinIdOf,
+  placeIdOf,
+} from '@ks/lib/domain/pins/__tests__/map-pin.ts';
 import { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
 import {
   placeInputSchema,
@@ -12,12 +18,14 @@ import { startSession } from '@ks/server/auth/sessions.mts';
 import { memoryStore } from '@ks/server/trees/memory-store.mts';
 import { openTree } from '@ks/server/trees/repository.mts';
 
-export const ANA = '01900000-0000-7000-8000-0000000000a1';
-export const BEN = '01900000-0000-7000-8000-0000000000a2';
-export const PLACE = '01900000-0000-7000-a000-0000000000c1';
-export const PLACED_PIN = '01900000-0000-7000-b000-0000000000d1';
-export const UNPLACED_PIN = '01900000-0000-7000-b000-0000000000d2';
-export const SPOUSES = '01900000-0000-7000-9000-0000000000e1';
+export const ANA = personIdOf('a1');
+export const BEN = personIdOf('a2');
+export const PLACE = placeIdOf('c1');
+export const PLACED_PIN = pinIdOf('d1');
+export const UNPLACED_PIN = pinIdOf('d2');
+export const SPOUSES = parseRelationshipId(
+  '01900000-0000-7000-9000-0000000000e1'
+)!;
 
 /**
  * A synthetic Tree: two Persons, one Relationship, one Place with one name, a Pin at the Place and a Pin with

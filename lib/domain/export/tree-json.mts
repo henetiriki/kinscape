@@ -6,7 +6,7 @@ import { fromDay } from '#ks/lib/domain/boundaries/model.mts';
 import { formatFuzzyDate } from '#ks/lib/domain/dates/fuzzy-date.mts';
 import { eachPage } from '#ks/lib/domain/export/pages.mts';
 
-/** A date as GEDCOM text (D7). A missing date stays missing, so `JSON.stringify` leaves the key out. */
+/** A date as GEDCOM text (D7). A missing date stays missing, so `JSON.stringify` omits the key. */
 const dateText = (date: FuzzyDate | undefined): string | undefined =>
   date && formatFuzzyDate(date);
 

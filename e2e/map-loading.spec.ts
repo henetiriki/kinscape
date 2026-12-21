@@ -2,7 +2,14 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import { dateField, drawnPolities, goTo, typeDate } from '@ks/e2e/map-points';
+import {
+  clickPopup,
+  dateField,
+  drawnPolities,
+  goTo,
+  nearJohannesburg,
+  typeDate,
+} from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 
 // NFR-02, NFR-01, NFR-05: the "Loading the map" card shows while the first load holds the boundary
@@ -130,6 +137,14 @@ test('a failed boundary file shows no card and a toast; "Try again" loads the bo
   await expect(toast(page)).toBeHidden();
   await expect(card(page)).toHaveCount(0);
   await expect.poll(() => drawnPolities(page)).toBeGreaterThan(0);
+
+  // The popup reads the reloaded file too (MAP-07).
+  await goTo(page, '1950');
+
+  const city = await nearJohannesburg(page);
+
+  await page.mouse.click(city.x, city.y);
+  await expect(clickPopup(page)).toContainText('Transvaal');
 });
 
 // NFR-05

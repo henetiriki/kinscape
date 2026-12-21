@@ -9,6 +9,7 @@ import {
   coordinates,
   emptyPoint,
   goTo,
+  hideSeededPins,
   johannesburg,
   nearJohannesburg,
   panMap,
@@ -58,6 +59,7 @@ const dotOffset = (page: Page, at: { x: number; y: number }) =>
   );
 
 const start = async (page: Page) => {
+  await hideSeededPins(page);
   await page.goto('/');
   await goTo(page, '1950');
   await page.waitForFunction(() => 'kinscapeMap' in window);

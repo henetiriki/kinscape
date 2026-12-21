@@ -34,18 +34,8 @@ export const groupByPlace = (pins: ShownPin[]): ShownPin[][] => {
 const byStart = (a: ShownPin, b: ShownPin) =>
   a.span.validFrom - b.span.validFrom || a.id.localeCompare(b.id);
 
-/**
- * What the map draws on `day` at `zoom` (EXP-08): the Places whose Pins show close together join one
- * group. A Place that shows one Pin and no other Place is near is single, and the map draws its
- * Pin. A group of several Places zooms in on a press, to the zoom of its first split, or to the
- * closest zoom if it never splits. A group of one Place, or one at the closest zoom, has no `zoomTo`:
- * its Pins fan out (PIN-06). A grid finds the near Places, so no loop is pairwise (NFR-01).
- */
-export const pinGroups = (
-  places: ShownPin[][],
-  day: Day,
-  zoom: number
-): PinGroups => {
+/** The Places that show a Pin on `day`: the Pins of each by its key, and its point to group. */
+const shownPlaces = (places: ShownPin[][], day: Day) => {
   const shown = new Map<string, ShownPin[]>();
   const points: ClosePoint[] = [];
 
@@ -64,6 +54,23 @@ export const pinGroups = (
     });
   }
 
+  return { points, shown };
+};
+
+/**
+ * What the map draws on `day` at `zoom` (EXP-08): the Places whose Pins show close together join one
+ * group. A Place that shows one Pin and no other Place is near is single, and the map draws its
+ * Pin. A group of several Places zooms in on a press: `zoomTo` gives the zoom of its first split,
+ * or the closest zoom if it never splits. Only a press calls it, because it groups the Places again
+ * at each step. A group of one Place, or one at the closest zoom, has no `zoomTo`: its Pins fan out
+ * (PIN-06). A grid finds the near Places, so no loop is pairwise (NFR-01).
+ */
+export const pinGroups = (
+  places: ShownPin[][],
+  day: Day,
+  zoom: number
+): PinGroups => {
+  const { points, shown } = shownPlaces(places, day);
   const byKey = new Map(points.map(point => [point.key, point]));
   const canZoom = zoom < MAX_ZOOM - ZOOM_TOLERANCE;
   const result: PinGroups = { groups: [], single: [] };
@@ -86,10 +93,11 @@ export const pinGroups = (
       places: keys,
       ...(keys.length > 1 &&
         canZoom && {
-          zoomTo: splitZoom(
-            keys.map(key => byKey.get(key)!),
-            zoom
-          ),
+          zoomTo: () =>
+            splitZoom(
+              keys.map(key => byKey.get(key)!),
+              zoom
+            ),
         }),
     });
   }

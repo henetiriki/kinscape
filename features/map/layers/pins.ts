@@ -208,7 +208,7 @@ const pinMarkers = (
       pins: pins.map(fanPinOf),
       selected: pins.some(({ id }) => id === open),
       ...(zoomTo !== undefined && {
-        onZoom: (keyboard: boolean) => onZoom(middle, zoomTo, keyboard),
+        onZoom: (keyboard: boolean) => onZoom(middle, zoomTo(), keyboard),
       }),
     }),
     position: middle,
@@ -262,7 +262,7 @@ export const PINS_LAYER_ID = 'pins';
 
 /**
  * The "Pins" row: one symbol for each Pin of a single Place, at the position of its Place. A Pin
- * shows on its shown days (`shownDays`). Pins that would overlap show as one count marker with a
+ * shows on its shown days (`shownDays`). Pins that overlap show as one count marker with a
  * fan of its Pins (EXP-08, PIN-06): `pinGroups` groups them for the day and the zoom, and keeps the
  * result of the last pair, so the filters, the markers and the halos share one grouping.
  * The Map date only changes the filters and the markers, so the source holds every Pin once and

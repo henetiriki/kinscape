@@ -100,7 +100,9 @@ Behaviour 1 does not say whether a chain of close Pins forms one group. `scripts
 | `app/@map/__tests__/MapWithPins.test.tsx`                | planned    | changed       | The `halosLayer` mock and the `markers` call                          |
 | `e2e/fixture-pin-groups.spec.ts`                         | planned    | new           | Acceptance checks on routed synthetic Pins                            |
 | `e2e/map-points.ts`                                      | planned    | changed       | `pickPin` zooms in until a single Pin shows                           |
-| ~~`e2e/pins.spec.ts`~~                                   | planned    | changed       | Count marker tests, `@perf` tests                                     |
+| `e2e/pins.spec.ts`                                       | planned    | changed       | Count marker tests, `@perf` tests                                     |
+| `e2e/pin-steps.ts`                                       | additional | changed       | `startAt` removes the seeded Pins, so a saved Pin joins no group      |
+| `e2e/map-click.spec.ts`                                  | additional | changed       | `start` removes the seeded Pins, so a saved Pin joins no group        |
 | `lib/design/__tests__/react-18-cases.tsx`                | additional | changed       | Case "CountMarker · zoom in" for the new state in `states.mts`        |
 | `e2e/fixture-filters.spec.ts`                            | additional | changed       | Its Pins now group at the first view                                  |
 
@@ -157,8 +159,10 @@ The design system steps also change `design/canvas/project/ds/`, `design/canvas/
 
 ## Deviations
 
-- Big: the build adds a case to `react-18-cases.tsx`, which the new state breaks. Run `tests: accepted` on it.
-- Big: `e2e/pins.spec.ts` is not changed. Its count-marker and `@perf` tests did not run in CI build, so the tests of the new behaviour sit in `fixture-pin-groups.spec.ts`.
+- Big: the new state breaks `react-18-cases.tsx`, so the build adds a case. It needs the `tests: accepted` label.
+- Big: a saved Pin near a seeded Pin joins its group, which breaks `pin-edit.spec.ts` and `map-click.spec.ts`. Both now run without the seeded Pins. This needs the `tests: accepted` label.
+- `PinGroup.zoomTo` is a function, not a number. Only a press calls `splitZoom`, so a date step does less work.
+- `pickPin` zooms in only if the first view has no free single Pin. The `@perf` tests stay at the first view, where the groups make the most work.
 - `lib/domain/map/types.ts` gains the types `CloseGroup` and `ClosePoint` of `close.mts`. `lib/domain/map/zoom.mts` exports `WORLD_PX`.
 - A local session built the design system steps 2 to 5. The session used the `claude-artifacts` tools in place of the `Artifact` tool. No board shows the change, so step 7 did not run.
 - A local session ran no e2e spec and no `design:check`: `scripts/ci-container.sh` found no Docker. The CI jobs are the check.

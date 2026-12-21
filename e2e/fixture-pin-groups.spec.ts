@@ -48,6 +48,14 @@ const pinOf = (
   ...where,
 });
 
+// A second synthetic Person, for the surname filter.
+const BOTHA = {
+  ...PERSON,
+  givenNames: 'Anna',
+  id: '01900000-0000-7000-9000-0000000000a2',
+  surname: 'Botha',
+};
+
 /** A Pin `px` px east of the centre of the map at ZOOM. */
 const east = (index: number, px: number, date1?: string, eventType?: string) =>
   pinOf(
@@ -58,7 +66,7 @@ const east = (index: number, px: number, date1?: string, eventType?: string) =>
   );
 
 const start = async (page: Page, pins: unknown[], date = '1800') => {
-  await stubTree(page, { people: [PERSON], pins }, date);
+  await stubTree(page, { people: [PERSON, BOTHA], pins }, date);
   await atZoom(page, ZOOM);
 };
 
@@ -205,6 +213,29 @@ test.describe('Pins that overlap', () => {
     await expect(markers(page)).toHaveCount(0);
   });
 
+  // EXP-03, EXP-08
+  test('count the Pins that a surname filter keeps', async ({ page }) => {
+    await start(page, [
+      east(0, 0),
+      east(1, 20),
+      { ...east(2, 30), personId: BOTHA.id },
+    ]);
+    await expect(
+      page.getByRole('button', { name: '3 Pins, zoom in' })
+    ).toHaveCount(1);
+    await page.getByRole('tab', { name: /^Filters/ }).click();
+    await page.getByLabel('Surname').fill('Rossouw');
+    await page.getByLabel('Surname').press('Enter');
+    await expect(
+      page.getByRole('button', { name: '2 Pins, zoom in' })
+    ).toHaveCount(1);
+    await page.getByRole('button', { name: 'Remove Rossouw' }).click();
+    await page.getByLabel('Surname').fill('Botha');
+    await page.getByLabel('Surname').press('Enter');
+    await expect(markers(page)).toHaveCount(0);
+    await expect.poll(() => drawnPins(page)).toBe(1);
+  });
+
   // EXP-08
   test('zoom in on Enter and put the focus on the map', async ({ page }) => {
     await start(page, [east(0, 0), east(1, 30)]);
@@ -220,9 +251,7 @@ test.describe('Pins that overlap', () => {
   }) => {
     await start(page, [east(0, 0), east(1, 39)]);
     await atZoom(page, ZOOM + 1);
-    await page.getByRole('button', { exact: true, name: 'Pins' }).waitFor({
-      state: 'detached',
-    });
+    await expect(markers(page)).toHaveCount(0);
 
     const point = await page.evaluate(() => {
       const { kinscapeMap: map } = window as unknown as TestWindow;

@@ -4,7 +4,14 @@ import { expect } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
-import { clickPopup, emptyPoint, goTo, slot } from '@ks/e2e/map-points';
+import {
+  clickPopup,
+  emptyPoint,
+  goTo,
+  hideSeededPins,
+  lngLatAt,
+  slot,
+} from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 
 /** The "Add a pin here" button of the click popup. */
@@ -12,14 +19,11 @@ export const addHere = (page: Page) =>
   clickPopup(page).getByRole('button', { exact: true, name: 'Add a pin here' });
 
 /** The text that a popup and the Coordinates field show for the map point under a page point. */
-export const textAt = (page: Page, at: { x: number; y: number }) =>
-  page.evaluate(({ x, y }) => {
-    const { kinscapeMap: map } = window as unknown as TestWindow;
-    const { left, top } = map.getContainer().getBoundingClientRect();
-    const { lat, lng } = map.unproject([x - left, y - top]);
+export const textAt = async (page: Page, at: { x: number; y: number }) => {
+  const { lat, lng } = await lngLatAt(page, at);
 
-    return `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-  }, at);
+  return `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+};
 
 /** How many Pin symbols the map draws within 12 px of a page point. */
 export const pinsAt = async (page: Page, at: { x: number; y: number }) => {
@@ -39,8 +43,9 @@ export const pinsAt = async (page: Page, at: { x: number; y: number }) => {
   }, at);
 };
 
-/** Opens the map on `date` and gives an empty point `away` px from the corner, less 60 px for each worker slot. */
+/** Opens the map on `date`, without the seeded Pins, and gives an empty point `away` px from the corner, less 60 px for each worker slot. */
 export const startAt = async (page: Page, date: string, away: number) => {
+  await hideSeededPins(page);
   await page.goto('/');
   await goTo(page, date);
   await page.waitForFunction(() => 'kinscapeMap' in window);

@@ -137,8 +137,8 @@ describe('pinGroups', () => {
     expect(groups[0].places).toEqual(near.map(placeKey));
     expect(groups[0].key).toBe(placeKey(near[0]));
     expect(ids(groups[0].pins)).toEqual(['a3', 'a4']);
-    expect(groups[0].zoomTo).toBeGreaterThan(5.4);
-    expect(groups[0].zoomTo).toBeLessThan(5.5);
+    expect(groups[0].zoomTo!()).toBeGreaterThan(5.4);
+    expect(groups[0].zoomTo!()).toBeLessThan(5.5);
   });
 
   it('keeps Places that are 40px apart as single Places', () => {
@@ -153,9 +153,9 @@ describe('pinGroups', () => {
   it('gives the closest zoom to Places that never split', () => {
     const touching = [pin('c3', 0, 20), pin('c4', 0, 20, [26.1 + 1e-7, -29.1])];
 
-    expect(pinGroups(groupByPlace(touching), day(5), 5).groups[0].zoomTo).toBe(
-      MAX_ZOOM
-    );
+    expect(
+      pinGroups(groupByPlace(touching), day(5), 5).groups[0].zoomTo!()
+    ).toBe(MAX_ZOOM);
   });
 
   it('gives no zoom at the closest zoom, so the Pins fan out', () => {

@@ -56,7 +56,7 @@ const cellGrid = (items: Item[], scale: number) => {
   return around;
 };
 
-/** One pass: each free item takes in the free items that are closer than `CLOSE_PX`. A grid of cells makes the pass linear. */
+/** One pass: each free item adds the free items that are closer than `CLOSE_PX` to its group. A grid of cells makes the pass linear. */
 const seedPass = (items: Item[], zoom: number): Item[] => {
   const scale = 2 ** zoom;
   const limit = (CLOSE_PX - EDGE) ** 2;

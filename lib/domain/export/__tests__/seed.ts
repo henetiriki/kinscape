@@ -15,6 +15,7 @@ import {
 import { relationshipInputSchema } from '@ks/lib/domain/relationships/schemas.mts';
 import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
 import { startSession } from '@ks/server/auth/sessions.mts';
+import { exportReads } from '@ks/server/trees/export.mts';
 import { memoryStore } from '@ks/server/trees/memory-store.mts';
 import { openTree } from '@ks/server/trees/repository.mts';
 
@@ -118,11 +119,5 @@ export const seedExport = async (): Promise<ExportReads> => {
     })
   );
 
-  return {
-    persons: tree.persons.page,
-    pins: tree.pins.page,
-    placeNames: tree.places.pageNames,
-    places: tree.places.page,
-    relationships: tree.relationships.page,
-  };
+  return exportReads(tree);
 };

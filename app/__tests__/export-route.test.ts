@@ -3,7 +3,16 @@ import { describe, expect, it } from 'vitest';
 
 import { adapters, jar } from '@ks/__tests__/cookie-mocks';
 import { addTreeAccounts } from '@ks/__tests__/tree-accounts';
-import { PERSON, PIN, PLACE, setupRoute } from '@ks/app/__tests__/pin-trees';
+import {
+  addPerson,
+  nameThePlace,
+  NO_PLACE_PIN,
+  PERSON,
+  PIN,
+  PLACE,
+  setupPlacelessPin,
+  setupRoute,
+} from '@ks/app/__tests__/pin-trees';
 import {
   noSessionCase,
   noStoreCase,
@@ -54,6 +63,31 @@ describe('GET /data/export', () => {
     expect(tree.places.map(row => row.id)).toEqual([PLACE]);
     expect(tree.pins.map(row => row.id)).toEqual([PIN]);
     expect(geojson.features.map(f => f.properties.pinId)).toEqual([PIN]);
+  });
+
+  // NFR-04
+  it('sends each Relationship and Place name, and a Pin with no Place with no point', async () => {
+    const { tree: repository } = await setupPlacelessPin('1860');
+    const child = '01900000-0000-7000-8000-0000000000a2';
+    const link = '01900000-0000-7000-d000-0000000000f1';
+
+    await addPerson(repository, child, 'Ben');
+    await repository.relationships.create({
+      childId: child,
+      id: link,
+      parentId: PERSON,
+      subtype: 'biological',
+      type: 'parent',
+    } as never);
+    await nameThePlace(repository, 'Example Farm');
+
+    const { geojson, tree } = await filesOf(await GET());
+
+    expect(tree.relationships.map(row => row.id)).toEqual([link]);
+    expect(JSON.stringify(tree.placeNames)).toContain('Example Farm');
+    expect(
+      geojson.features.find(f => f.properties.pinId === NO_PLACE_PIN)!.geometry
+    ).toBeNull();
   });
 
   // NFR-04

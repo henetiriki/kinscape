@@ -33,7 +33,7 @@ const YEAR_STEP = 7919;
 const BATCH = 100;
 
 /** A fixed UUID for the `n`th row of a `kind`, so a second run finds the same rows. */
-const idOf = (kind: 'a' | 'b' | 'c', n: number) =>
+export const idOf = (kind: 'a' | 'b' | 'c', n: number) =>
   `01900000-0000-7000-${kind}000-${n.toString(16).padStart(12, '0')}`;
 
 /** The GEDCOM date of the `n`th Pin. The first is the residence that the acceptance checks use. */
@@ -50,7 +50,8 @@ const personOf = (n: number) =>
   personInputSchema.parse({
     givenNames: `Seed${n}`,
     id: idOf('a', n),
-    surname: 'Synthetic',
+    // It sorts after each `Synth<hex>` surname that e2e adds, so the list cap drops a seeded Person.
+    surname: 'Synthseed',
   });
 
 const placeOf = (n: number) =>

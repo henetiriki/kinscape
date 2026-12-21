@@ -10,7 +10,7 @@ import { treeAction } from '@ks/server/action.mts';
 import { currentSession } from '@ks/server/auth/current.mts';
 import { appData } from '@ks/server/boundaries/app-data';
 
-/** The zip of the Viewer's Tree, as a stream. The pages are read while the browser takes the bytes (NFR-04). */
+/** The zip of the Viewer's Tree, as a stream. The route reads the pages while the browser takes the bytes (NFR-04). */
 const exportOfTree = treeAction(z.undefined(), async tree => {
   const day = todayDay();
 

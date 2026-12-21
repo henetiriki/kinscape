@@ -149,7 +149,12 @@ const openPinPopup = async (page: Page) => {
   await page.goto('/');
   await goTo(page, '1950');
 
-  const pin = await pickPin(page);
+  let pin!: Awaited<ReturnType<typeof pickPin>>;
+
+  // A busy runner can draw the Pin symbols late after the zoom of `pickPin`, so the pick runs again.
+  await expect(async () => {
+    pin = await pickPin(page);
+  }).toPass({ timeout: FIRST_DRAW });
 
   await page.mouse.click(pin.x, pin.y);
   await expect(popup(page)).toBeVisible();
@@ -657,6 +662,8 @@ test.describe('on a phone', () => {
       })
       .toBe(true);
     await page.touchscreen.tap(again.x, again.y);
+    // `boundingBox` gives null for a fan Pin that the map does not show yet.
+    await expect(fanPins(page).first()).toBeVisible();
 
     const pin = (await fanPins(page).first().boundingBox())!;
 
@@ -731,7 +738,7 @@ test(
       givenNames: `Seed${n}`,
       id: seededPerson(n),
       maidenName: '',
-      surname: 'Synthetic',
+      surname: 'Synthseed',
       variants: [],
     }));
     // A line of 1,999 links, 1,998 links that skip one Person and 3 links from the first Person.

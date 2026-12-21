@@ -26,7 +26,7 @@ it('puts the menu in the account slot on desktop, with no Layers button', async 
   expect(screen.getByText('Signed in as').parentElement?.textContent).toContain(
     'researcher@example.com'
   );
-  expect(screen.getAllByRole('menuitem')).toHaveLength(3);
+  expect(screen.getAllByRole('menuitem')).toHaveLength(4);
   // The items do nothing on this sample screen but close the menu.
   fireEvent.click(
     screen.getByRole('menuitem', { name: 'Sources and attributions' })

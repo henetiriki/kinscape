@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { TreeRepository } from '@ks/server/trees/types.ts';
 
-import { exportReads } from '@ks/server/trees/export.mts';
+import { exportReads } from '@ks/lib/domain/export/reads.mts';
 
 // NFR-04. Each export read is the page read of its group.
 describe('exportReads', () => {

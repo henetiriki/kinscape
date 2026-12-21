@@ -1,5 +1,6 @@
 import type { ExportReads } from '@ks/lib/domain/export/types.ts';
 
+import { exportReads } from '@ks/lib/domain/export/reads.mts';
 import { parseRelationshipId } from '@ks/lib/domain/ids/ids.mts';
 import { personInputSchema } from '@ks/lib/domain/persons/schemas.mts';
 import {
@@ -15,7 +16,6 @@ import {
 import { relationshipInputSchema } from '@ks/lib/domain/relationships/schemas.mts';
 import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
 import { startSession } from '@ks/server/auth/sessions.mts';
-import { exportReads } from '@ks/server/trees/export.mts';
 import { memoryStore } from '@ks/server/trees/memory-store.mts';
 import { openTree } from '@ks/server/trees/repository.mts';
 

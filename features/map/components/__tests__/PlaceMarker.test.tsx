@@ -26,6 +26,63 @@ const setup = (selected?: boolean) => {
   return { marker, onOpen, view };
 };
 
+// EXP-08
+describe('PlaceMarker that zooms in', () => {
+  const zooming = () => {
+    const onZoom = vi.fn();
+
+    render(<PlaceMarker onOpen={vi.fn()} onZoom={onZoom} pins={PINS} />);
+
+    return {
+      marker: () => screen.getByRole('button', { name: '3 Pins, zoom in' }),
+      onZoom,
+    };
+  };
+
+  it('has the name "3 Pins, zoom in"', () => {
+    expect(zooming().marker().textContent).toBe('3');
+  });
+
+  it('fans no Pin out on hover', () => {
+    zooming();
+    fireEvent.pointerEnter(screen.getByTestId('place-marker'), {
+      pointerType: 'mouse',
+    });
+
+    expect(fanned()).toBe(false);
+  });
+
+  it('zooms in on a press, and fans no Pin out', () => {
+    const { marker, onZoom } = zooming();
+
+    fireEvent.click(marker(), { detail: 1 });
+
+    expect(onZoom).toHaveBeenCalledExactlyOnceWith(false);
+    expect(fanned()).toBe(false);
+  });
+
+  it('tells a press by keyboard from a press by mouse', () => {
+    const { marker, onZoom } = zooming();
+
+    fireEvent.click(marker(), { detail: 0 });
+
+    expect(onZoom).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  // NFR-05
+  it('zooms in on a tap', () => {
+    const { marker, onZoom } = zooming();
+
+    fireEvent.pointerEnter(screen.getByTestId('place-marker'), {
+      pointerType: 'touch',
+    });
+    fireEvent.click(marker(), { detail: 1 });
+
+    expect(onZoom).toHaveBeenCalledOnce();
+    expect(fanned()).toBe(false);
+  });
+});
+
 describe('PlaceMarker', () => {
   // PIN-06
   it('shows one marker with the count and no fan at first', () => {

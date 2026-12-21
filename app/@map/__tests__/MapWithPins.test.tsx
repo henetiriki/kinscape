@@ -98,6 +98,8 @@ vi.mock('@ks/features/map', async () => ({
     .PersonSheet,
   pinsLayer: (await import('@ks/features/map/layers/pins')).pinsLayer,
   polityLayer: (await import('@ks/features/map/layers/polities')).polityLayer,
+  useErrorToast: (await import('@ks/features/map/components/useErrorToast'))
+    .useErrorToast,
 }));
 
 const addPin = vi.hoisted(() => vi.fn());

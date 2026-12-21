@@ -71,7 +71,7 @@ test('a Map date that is set while the file is held shows the boundaries of that
 });
 
 test('a map that is ready before the delay shows no card', async ({ page }) => {
-  // The app waits 500 ms with a timer. The test keeps that timer back until the map is ready.
+  // The app waits 500 ms with a timer. The test holds that timer until the map is ready.
   await page.addInitScript(() => {
     const held: (() => void)[] = [];
     const original = window.setTimeout.bind(window);
@@ -102,6 +102,8 @@ test('a map that is ready before the delay shows no card', async ({ page }) => {
       callback();
     }
   });
+  // The held callbacks set state. `settled` waits for the render that would show the card.
+  await settled(page);
   await expect(card(page)).toHaveCount(0);
 });
 

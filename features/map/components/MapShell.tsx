@@ -36,7 +36,6 @@ import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { NoticeCard } from '@ks/app/components/feedback/NoticeCard';
-import { Toast } from '@ks/app/components/feedback/Toast';
 import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { MapLayout } from '@ks/app/components/layout/MapLayout';
 import { Sheet } from '@ks/app/components/overlays/Sheet';
@@ -62,6 +61,7 @@ import { PointDetails } from '@ks/features/map/components/PointDetails';
 import { SearchBar } from '@ks/features/map/components/SearchBar';
 import { SourcesDialog } from '@ks/features/map/components/SourcesDialog';
 import { useChain } from '@ks/features/map/components/useChain';
+import { useErrorToast } from '@ks/features/map/components/useErrorToast';
 import { useFirstLoad } from '@ks/features/map/components/useFirstLoad';
 import { useFreeArea } from '@ks/features/map/components/useFreeArea';
 import { ZoomControls } from '@ks/features/map/components/ZoomControls';
@@ -369,7 +369,7 @@ const pinsNoticeOf = ({
   );
 };
 
-/** The loading card while the first load shows it, else the notice card for a Map date with no borders, else for one with no Pins, or nothing. Each earlier card wins. */
+/** The notice card that shows, or nothing. The loading card wins, then the borders notice, then the Pins notice. */
 const noticeOf = (args: NoticeArgs) => {
   const {
     phone,
@@ -489,33 +489,23 @@ export const MapToast = ({ children }: { children: ReactNode }) => (
   <div className={styles.toast}>{children}</div>
 );
 
-/**
- * The error toast of a failed boundary file, with "Try again". It shows only when no other toast
- * does. A dismissed toast stays hidden; a retry that fails again has a new attempt, so it shows again.
- */
+/** The error toast of a failed boundary file. A retry that fails again has a new attempt, so the toast shows again. */
 const useBordersToast = (
   { chain, map }: Pick<ShellState, 'chain' | 'map'>,
   phone: boolean
-) => {
-  const [dismissed, setDismissed] = useState(-1);
-
-  return (
-    chain.failed &&
-    chain.attempt !== dismissed && (
-      <Toast
-        action='Try again'
-        onAction={() => {
-          chain.retry();
-          map.current?.reload(POLITIES_SOURCE);
-        }}
-        onDismiss={() => setDismissed(chain.attempt)}
-        placed={phone}
-        tone='error'>
-        The borders did not load.
-      </Toast>
-    )
+) =>
+  useErrorToast(
+    {
+      failed: chain.failed,
+      key: chain.attempt,
+      retry: () => {
+        chain.retry();
+        map.current?.reload(POLITIES_SOURCE);
+      },
+    },
+    'The borders did not load.',
+    phone
   );
-};
 
 const MapPane = ({ padding, phone, props, state }: PartArgs) => {
   const { click, onClosePin, onEmptyClick, onOpenPin, pin, toast } = props;

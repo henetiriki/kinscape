@@ -1903,6 +1903,20 @@ describe('MapView', () => {
       expect(onLoad.mock.calls).toEqual([[{ done: 1, total: 5 }]]);
     });
 
+    it('counts the texture of a land file that fails, and so reaches ready', () => {
+      show();
+      act(() => handlers('error')[0]({ sourceId: 'land' }));
+      expect(onLoad.mock.calls).toEqual([
+        [{ done: 1, total: 5 }],
+        [{ done: 2, total: 5 }],
+      ]);
+
+      for (const part of ['coastline', 'rivers', 'polities']) loaded(part);
+
+      idle();
+      expect(onLoad).toHaveBeenLastCalledWith('ready');
+    });
+
     it('counts the texture when its image settles', async () => {
       maplibre.map.loadImage.mockResolvedValue({ data: new Uint8Array(1) });
       show();

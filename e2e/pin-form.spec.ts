@@ -345,7 +345,7 @@ test('saves a Pin for a new Person that shows inside its dates', async ({
 
   await createPerson(page, family);
 
-  // Until the Pins arrive, the caption reads "0 of 0", so the first count waits for them.
+  // Until the Pins arrive, the caption reads "Loading…", so the first count waits for them.
   const pinsLoaded = page.waitForResponse(
     response => new URL(response.url()).pathname === '/data/pins'
   );

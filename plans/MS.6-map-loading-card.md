@@ -13,11 +13,11 @@ The plan follows the recommended option of D5 to D8.
    - A source is done on its first `sourcedata` event with `isSourceLoaded`, or on its first `error` event. The texture is done when its `loadImage` promise settles.
    - `'ready'` comes on the first `idle` after each source is done. The labels then show with their glyphs (Behaviour 4, NFR-02).
    - `MapView` names no layer. It counts each URL source.
-2. **Card.** A new hook `useFirstLoad` in `features/map/components/useFirstLoad.ts` holds the state of the first load. A timer of `motionMs['loading-delay']` (D5) starts at the mount. When it fires, the card shows if the map is not ready. The card goes on `'ready'` or on a failed boundary file. After the first load the hook never shows the card again, so a Map date change, a layer switch, a filter and a return from People show none (Behaviour 9). The `@map` slot stays mounted, so the hook keeps its state.
+2. **Card.** A new hook `useFirstLoad` in `features/map/components/useFirstLoad.ts` holds the state of the first load. A timer of `motionMs['loading-delay']` (D5) starts at the mount. When it fires, the card shows if the map is not ready. The card goes on `'ready'` or on a failed boundary file. After the first load the hook never shows the card again. A Map date change, a layer switch, a filter and a return from People show none (Behaviour 9). The `@map` slot stays mounted, so the hook keeps its state.
 3. **Percent.** The bar is `done / total × 100`. The count only rises, so the bar never moves back (Behaviour 3).
 4. **Notice.** A new `LoadingNotice` in `features/map/components/LoadingNotice.tsx` draws `NoticeCard` with `progress`, `phone`, the title and the line (Behaviour 10). It exports the two texts. `noticeOf` in `MapShell` gives the card first, so no other notice shows (Behaviour 6). Each file draws when it arrives (D6).
-5. **Failed boundaries.** `useChain` already reads the failure of the `polities` source. `MapShell` shows a `Toast` with `tone='error'`, the text "The borders did not load." and "Try again" (D3). It shows only when the `toast` prop gives none (D8). It hides on dismiss and shows again on a new failure, as `useFailedToast` does.
-6. **Try again.** `MapHandle` gets `reload(id)`. It calls `setData` with the URL of the source again. `useChain` gets `retry`: it sets the state to `'loading'` and adds one to an attempt count. The count is in `lookupSource`, so `useLookup` reads the new data after the source loads again (D7). The toast goes when the data arrives. No card shows on a retry (Behaviour 9).
+5. **Failed boundaries.** `useChain` already reads the failure of the `polities` source. `MapShell` shows a `Toast` with `tone='error'`, the text "The borders did not load." and "Try again" (D3). It shows only when the `toast` prop gives none (D8). The hook `useErrorToast` draws it, and `MapWithPins` shares it.
+6. **Try again.** `MapHandle` gets `reload(id)`. It calls `setData` with the URL of the source again. `useChain` gets `retry`: it sets the state to `'loading'` and adds one to an attempt count. The count is in `lookupSource`, so `useLookup` reads the new data after the source loads again (D7). The toast goes at the click. No card shows on a retry (Behaviour 9).
 7. **Pins row.** `MapWithPins` gives the "Pins" row the description "Loading…" while the Pins query has no data and no error (Behaviour 7). After a failed load, the row keeps `pinsLayer`'s count.
 8. **Token.** A new `motion.loading-delay` of 500ms in `design/kinscape.tokens.json`, with its `$description` (D5). `npm run tokens` writes `app/tokens.css` and `design/tokens.generated.ts`.
 9. **Boards.** A local session sets the line of the card on `Map.dc.html` and `Map-phone-states.dc.html` to the D4 text.
@@ -92,10 +92,13 @@ The map shows one toast at a time. On `main`, a save toast, then a search toast,
 | `features/map/components/__tests__/useFirstLoad.test.tsx`  | planned    | new           | Delay, percent, end, first load only                               |
 | `features/map/components/__tests__/LoadingNotice.test.tsx` | planned    | new           | Texts; the two boards hold the same texts                          |
 | `features/map/components/__tests__/MapShell.test.tsx`      | planned    | changed       | The `MapView` mock takes `onLoad` and `reload`; card, toast, retry |
-| `features/map/style.ts`                                    | planned    | changed       | `loadParts`: the files that the first load counts                  |
-| `lib/design/__tests__/design.test.ts`                      | additional | changed       | Component count 108 to 109 for `LoadingNotice.tsx`                 |
+| `features/map/style.ts`                                    | planned    | changed       | `loadParts`: the files that the first load counts; `imagesOf`      |
+| `features/map/components/useErrorToast.tsx`                | additional | new           | The error toast with "Try again", for `MapShell` and `MapWithPins` |
+| `features/map/index.ts`                                    | additional | changed       | Exports `useErrorToast`                                            |
+| `e2e/pin-form.spec.ts`                                     | additional | changed       | A comment names the "Loading…" caption                             |
+| `lib/design/__tests__/design.test.ts`                      | additional | changed       | Component count 108 to 110, with `useErrorToast.tsx`               |
 | `features/map/components/__tests__/useChain.test.tsx`      | planned    | changed       | `retry` reads the new data                                         |
-| `app/@map/__tests__/MapWithPins.test.tsx`                  | planned    | changed       | "Loading…", then "0 of 0 shown on this date"                       |
+| `app/@map/__tests__/MapWithPins.test.tsx`                  | planned    | changed       | "Loading…", then "0 of 0 shown on this date"; mocks the hook       |
 | `e2e/map-loading.spec.ts`                                  | planned    | new           | Held, failed and fast loads; desktop and phone                     |
 | `design/topics/foundations.md`                             | additional | changed       | `loading-delay` in the Motion table (design system input)          |
 | `design/topics/tokens.md`                                  | additional | changed       | `useFirstLoad.ts` as a module that reads a token file              |
@@ -112,8 +115,7 @@ The design system steps also edit `design/canvas/project/ds/`, `design/canvas/pr
 
 ## Risks
 
-- On software WebGL in CI, a first load can pass 500 ms. The card then shows in other e2e tests until the borders show. A test that clicks the top of the map while it holds the boundary file can hit the card, such as "the rows show the loading bar until the Polities load" in `e2e/map-click.spec.ts`. If one fails, the build adds an `additional` row.
-- The "ready in less than 500 ms" check needs a fixed clock. `e2e/map-loading.spec.ts` installs the Playwright clock and moves it 500 ms only after the map is ready.
+- On software WebGL in CI, a first load can pass 500 ms. The card then shows in other e2e tests until the borders show. A test that clicks the top of the map while it holds the boundary file can hit the card. An example is "the rows show the loading bar until the Polities load" in `e2e/map-click.spec.ts`. If one fails, the build adds an `additional` row.
 - Not checked: `getData` after `setData(url)` gives the new data. The build reads only after the next loaded `sourcedata` event of the source.
 - Until step 4, the board test of `LoadingNotice.test.tsx` fails. The PR stays a draft until then.
 - Unlikely case: the land, coast or rivers file fails and the boundaries load. The bar counts that file as done, and no message shows. Likelihood: low, the files are static. Cost of a fix: a toast for each basemap file, about 20 lines.
@@ -147,5 +149,8 @@ The design system steps also edit `design/canvas/project/ds/`, `design/canvas/pr
 - Big: the existing test `system.test.ts` changes, because it counts and lists each motion token.
 - `foundations.md` and `tokens.md` must name the new token and its reader (additional rows).
 - `features/map/style.ts` gets `loadParts`, so the file count comes from the style (additional row).
-- `lib/design/__tests__/design.test.ts` counts one more component, `LoadingNotice.tsx` (additional row).
+- `lib/design/__tests__/design.test.ts` counts two more components, `LoadingNotice.tsx` and `useErrorToast.tsx` (additional row).
+- The borders toast goes at the "Try again" click, not when the data arrives. A slow second load shows no card.
+- `MapShell` and `MapWithPins` share `useErrorToast` (additional rows).
+- A failed land file counts its texture as done, so the first load ends (`imagesOf`).
 - The "ready in less than 500 ms" e2e test holds the 500 ms timer of the app with an init script. The Playwright clock also fakes `requestAnimationFrame`, which the map needs to become ready.

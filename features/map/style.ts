@@ -14,6 +14,9 @@ import { map } from '@ks/design/tokens.generated.ts';
 /** The id of the tile image of the paper texture. */
 const LAND_TEXTURE = 'land-texture';
 
+/** The id of the source of the land shapes. */
+const LAND = 'land';
+
 const BASEMAP: LayerSpecification[] = [
   {
     id: 'background',
@@ -23,7 +26,7 @@ const BASEMAP: LayerSpecification[] = [
   {
     id: 'land',
     paint: { 'fill-color': map.land },
-    source: 'land',
+    source: LAND,
     type: 'fill',
   },
   // A basemap layer, not a `Layer`: the panel has no row for it, so "Polities" off keeps it.
@@ -33,7 +36,7 @@ const BASEMAP: LayerSpecification[] = [
       'fill-opacity': map.texture.opacity,
       'fill-pattern': LAND_TEXTURE,
     },
-    source: 'land',
+    source: LAND,
     type: 'fill',
   },
   {
@@ -70,6 +73,17 @@ export const BASEMAP_IMAGES = {
   [LAND_TEXTURE]: '/map/land-texture.png',
 } as const satisfies Record<string, string>;
 
+/** The source of the layer that draws each basemap image. */
+const IMAGE_SOURCES: Record<keyof typeof BASEMAP_IMAGES, string> = {
+  [LAND_TEXTURE]: LAND,
+};
+
+/** The basemap images that the layers of the source `sourceId` draw. A failed source never asks for them. */
+export const imagesOf = (sourceId: string): string[] =>
+  Object.entries(IMAGE_SOURCES)
+    .filter(([, source]) => source === sourceId)
+    .map(([image]) => image);
+
 /** Whether a basemap layer names the image `id`. */
 export const isBasemapImage = (id: string): id is keyof typeof BASEMAP_IMAGES =>
   Object.hasOwn(BASEMAP_IMAGES, id);
@@ -84,7 +98,7 @@ export const isDrawn = (
 
 const sourcesOf = (layers: Layer[]): Record<string, SourceSpecification> => ({
   coastline: { data: '/map/coastline.geojson', type: 'geojson' },
-  land: { data: '/map/land.geojson', type: 'geojson' },
+  [LAND]: { data: '/map/land.geojson', type: 'geojson' },
   rivers: { data: '/map/rivers.geojson', type: 'geojson' },
   ...Object.assign({}, ...layers.map(layer => layer.sources)),
 });

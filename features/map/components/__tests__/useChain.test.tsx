@@ -110,7 +110,8 @@ describe('useChain', () => {
     expect(result.current.failed).toBe(false);
     expect(result.current.attempt).toBe(1);
     expect(result.current.lookupSource.attempt).toBe(1);
-    expect(result.current.chainAt(INSIDE)).toBeDefined();
+    render(<>{result.current.chainAt(INSIDE)}</>);
+    screen.getByTestId('loading-bar');
     expect(result.current.polityAt(INSIDE)).toBeUndefined();
     act(() =>
       result.current.lookupSource.onData(polityCollection(DATA) as never)

@@ -35,6 +35,7 @@ import { iconImage } from '@ks/features/map/icons';
 import {
   BASEMAP_IMAGES,
   buildStyle,
+  imagesOf,
   isBasemapImage,
   isDrawn,
   loadParts,
@@ -493,7 +494,11 @@ const useLoadSteps = (
       if (isSourceLoaded) mark(sourceId);
     };
     const onError = (event: ErrorEvent) => {
-      mark((event as { sourceId?: string } & ErrorEvent).sourceId ?? '');
+      const id = (event as { sourceId?: string } & ErrorEvent).sourceId ?? '';
+
+      mark(id);
+      // No layer draws from a failed source, so the resolver never gets a request for its images.
+      imagesOf(id).forEach(mark);
     };
     const onIdle = () => {
       if (done.size < parts.length) return;

@@ -37,6 +37,7 @@ import {
   OCEAN_ID,
   pinsLayer,
   polityLayer,
+  useErrorToast,
 } from '@ks/features/map';
 import {
   nameOf,
@@ -360,10 +361,7 @@ const useSaveToast = (placed: boolean, onSave: () => void) => {
   };
 };
 
-/**
- * The error toast of a failed load, with "Try again". It stays hidden once dismissed; a new failure
- * has a new time, so it shows again.
- */
+/** The error toast of a failed query. A new failure has a new time, so the toast shows again after a dismiss. */
 const useFailedToast = (
   {
     errorUpdatedAt,
@@ -372,23 +370,12 @@ const useFailedToast = (
   }: { errorUpdatedAt: number; isError: boolean; refetch: () => unknown },
   text: string,
   placed: boolean
-) => {
-  const [dismissedAt, setDismissedAt] = useState(0);
-
-  return (
-    isError &&
-    errorUpdatedAt !== dismissedAt && (
-      <Toast
-        action='Try again'
-        onAction={() => void refetch()}
-        onDismiss={() => setDismissedAt(errorUpdatedAt)}
-        placed={placed}
-        tone='error'>
-        {text}
-      </Toast>
-    )
+) =>
+  useErrorToast(
+    { failed: isError, key: errorUpdatedAt, retry: () => void refetch() },
+    text,
+    placed
   );
-};
 
 const NO_PEOPLE: PersonSummary[] = [];
 

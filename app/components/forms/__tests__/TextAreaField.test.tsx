@@ -9,6 +9,11 @@ const css = readFileSync(
   join(process.cwd(), 'app/components/forms/TextAreaField.module.css'),
   'utf8'
 );
+// The body type of the textarea lives in `.bare`, which `.area` composes.
+const bare = readFileSync(
+  join(process.cwd(), 'app/components/forms/bare-input.module.css'),
+  'utf8'
+);
 
 // PPL-01
 it('is a textarea named by its label, with helper text and a state', () => {
@@ -123,6 +128,9 @@ it('takes the text field box, block padding inset xs less the border, and 16 / 2
   expect(css).toMatch(
     /padding:\s*calc\(var\(--space-inset-xs\) - var\(--border-hairline\)\)\s+var\(--space-inset-s\)/
   );
-  expect(css).toContain('var(--type-body-size)');
+  expect(css).toContain(
+    "composes: bare from '@ks/app/components/forms/bare-input.module.css'"
+  );
+  expect(bare).toContain('var(--type-body-size)');
   expect(css).not.toContain('@media');
 });

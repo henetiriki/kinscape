@@ -528,7 +528,7 @@ describe('colour literals', () => {
   ).toSorted();
 
   it('finds the components and the CSS modules', () => {
-    expect(components).toHaveLength(107);
+    expect(components).toHaveLength(108);
     expect(modules.length).toBeGreaterThanOrEqual(9);
   });
 

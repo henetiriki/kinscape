@@ -1,0 +1,19 @@
+/* The parts that the Legend and the contested note share. */
+
+/* A line of small text with its swatch; the line sets its colour. */
+.noteLine {
+  align-items: center;
+  display: inline-flex;
+  font-size: var(--type-small-size);
+  gap: var(--space-gap-xs);
+  line-height: var(--type-small-line);
+}
+
+/* The box of a hatched swatch; the swatch sets its fill and border. */
+.swatchBox {
+  border-radius: var(--radius-small);
+  box-sizing: border-box;
+  flex: none;
+  height: var(--size-swatch);
+  width: var(--size-swatch-wide);
+}

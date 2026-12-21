@@ -1,30 +1,11 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
+import { ACCOUNT } from '@ks/app/components/overlays/account-sample.mts';
 import { Menu, MenuItem, MenuPanel } from '@ks/app/components/overlays/Menu';
 
-const GROUPS = [
-  [
-    {
-      detail: 'JSON and GeoJSON',
-      icon: 'export',
-      id: 'export',
-      label: 'Export',
-    },
-    { icon: 'document', id: 'sources', label: 'Sources' },
-  ],
-  [
-    { disabled: true, icon: 'signOut', id: 'out', label: 'Sign out' },
-    { icon: 'info', id: 'about', label: 'About' },
-  ],
-] as const;
-
-const MENU = {
-  email: 'researcher@example.com',
-  footer: 'Last backup: today, 02:00',
-  groups: GROUPS.map(group => [...group]),
-  initial: 'R',
-};
+const GROUPS = ACCOUNT.groups;
+const MENU = { ...ACCOUNT, initial: 'R' };
 
 const FORMS = [undefined, 'phone'] as const;
 
@@ -209,27 +190,25 @@ it('opens a Menu with no footer and the same items', () => {
   expect(screen.getByRole('menu').nextElementSibling).toBeNull();
 });
 
+/** Opens the menu of `form`, and gives its anchor and its drop. */
+const openedParts = (form?: Form) => {
+  open(form);
+
+  return ['menu-anchor', 'menu-drop'].map(id => screen.getByTestId(id));
+};
+
 // NFR-03
 it('sets data-form on the anchor and the drop only in the phone form', () => {
-  render(<Menu {...MENU} form='phone' onSelect={vi.fn()} />);
-
-  fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
   expect(
-    ['menu-anchor', 'menu-drop'].map(id =>
-      screen.getByTestId(id).getAttribute('data-form')
-    )
+    openedParts('phone').map(part => part.getAttribute('data-form'))
   ).toEqual(['phone', 'phone']);
 });
 
 it('sets no data-form without a form', () => {
-  render(<Menu {...MENU} onSelect={vi.fn()} />);
-
-  fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
-  expect(
-    ['menu-anchor', 'menu-drop'].map(id =>
-      screen.getByTestId(id).hasAttribute('data-form')
-    )
-  ).toEqual([false, false]);
+  expect(openedParts().map(part => part.hasAttribute('data-form'))).toEqual([
+    false,
+    false,
+  ]);
 });
 
 it.each(FORMS)(

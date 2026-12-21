@@ -1,49 +1,22 @@
 import type { Kysely } from 'kysely';
 
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { Database } from '@ks/server/db/types.ts';
 
+import { scriptDb } from '@ks/scripts/__tests__/script-db';
 import { run } from '@ks/scripts/account-add.mts';
-import { sharedTestDb } from '@ks/server/db/__tests__/pglite.ts';
 
 const env = { KINSCAPE_DATABASE_DIRECT_URL: 'postgres://direct@localhost/db' };
 const SUBJECT_A = '11111111-1111-4111-8111-111111111111';
 const SUBJECT_B = '22222222-2222-4222-8222-222222222222';
 
-const shared = sharedTestDb();
+const { migrated } = scriptDb();
 
 const snapshot = async (db: Kysely<Database>) => ({
   accounts: await db.selectFrom('account').selectAll().orderBy('id').execute(),
   links: await db.selectFrom('treeAccount').selectAll().execute(),
   trees: await db.selectFrom('tree').selectAll().orderBy('id').execute(),
-});
-
-const migrated = async () => {
-  const db = await shared.fresh();
-
-  vi.spyOn(db, 'destroy').mockResolvedValue();
-
-  return db;
-};
-
-beforeEach(() => {
-  vi.spyOn(console, 'log').mockImplementation(() => {});
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-});
-
-afterAll(() => shared.close());
-
-afterEach(() => {
-  vi.restoreAllMocks();
 });
 
 // NFR-09

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { pressEscThenAction } from '@ks/app/components/feedback/__tests__/toast-steps';
 import { Toast } from '@ks/app/components/feedback/Toast';
 
 beforeEach(() => {
@@ -66,12 +67,7 @@ it('keeps an error toast, announced at once, until Esc or its action', () => {
 
   fireEvent.keyDown(toast, { key: 'Enter' });
   expect(onDismiss).not.toHaveBeenCalled();
-  fireEvent.keyDown(toast, { key: 'Escape' });
-  expect(onDismiss).toHaveBeenCalledTimes(1);
-
-  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-  expect(onAction).toHaveBeenCalledTimes(1);
-  expect(onDismiss).toHaveBeenCalledTimes(2);
+  expect(pressEscThenAction(toast, onAction, onDismiss)).toEqual([1, 1, 2]);
 });
 
 it('has no button without an action, and tolerates having no owner', () => {

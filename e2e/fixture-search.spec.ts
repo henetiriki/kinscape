@@ -4,37 +4,18 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
+import {
+  BIRTH,
+  expectOceanGroup,
+  MARIA,
+  pickMaria,
+  RESEARCHER_STATE,
+  routeMaria,
+  zoomOf,
+} from '@ks/e2e/maria-pin';
 import { settled } from '@ks/e2e/settled';
-import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { FIXTURES } from '@ks/server/auth/fixtures.mts';
 
-const [researcher] = FIXTURES;
-
-// A synthetic Person with one Pin: a birth on 1 March 1850 at a point in the Western Cape.
-const MARIA = {
-  born: '1850',
-  bornReading: '1850',
-  deceased: true,
-  died: '1910',
-  diedReading: '1910',
-  givenNames: 'Maria',
-  id: '01900000-0000-7000-9000-0000000000a1',
-  maidenName: '',
-  surname: 'Rossouw',
-  variants: [],
-};
-const BIRTH = {
-  date1: '1850-03-01',
-  eventType: 'birth',
-  id: '01900000-0000-7000-b000-0000000000a1',
-  latitude: -33.9,
-  longitude: 18.4,
-  personId: MARIA.id,
-  placeId: '01900000-0000-7000-a000-0000000000a1',
-  qualifier: 'EXACT',
-  span: { validFrom: toDay('1850-03-01'), validTo: toDay('1850-03-02') },
-};
 // A synthetic Person with only an Unmapped pin (PIN-10): a residence from 1840 to 1855.
 const ANNA = {
   born: '1800',
@@ -77,9 +58,6 @@ const DETAILS = {
   surname: 'Rossouw',
 };
 
-const zoomOf = (page: Page) =>
-  page.evaluate(() => (window as unknown as TestWindow).kinscapeMap.getZoom());
-
 /** The count of Pin symbols that the map draws now. */
 const drawnPins = (page: Page) =>
   page.evaluate(
@@ -101,21 +79,7 @@ const start = async (page: Page) => {
     route.fulfill({ json: [MARIA, ANNA] })
   );
   await page.route('**/data/places', route => route.fulfill({ json: [PLACE] }));
-  await page.route('**/data/parent-links', route =>
-    route.fulfill({ json: [] })
-  );
-  await page.route(`**/data/pins/${BIRTH.id}`, route =>
-    route.fulfill({ json: DETAILS })
-  );
-  await page.route(`**/data/people/${MARIA.id}/pins`, route =>
-    route.fulfill({
-      json: {
-        person: MARIA,
-        pins: [{ ...BIRTH, chain: [], placeName: '' }],
-        unmapped: [],
-      },
-    })
-  );
+  await routeMaria(page, DETAILS, { placeName: '' });
   await page.route(`**/data/people/${ANNA.id}/pins`, route =>
     route.fulfill({ json: { person: ANNA, pins: [], unmapped: [ANNA_PIN] } })
   );
@@ -132,18 +96,6 @@ const start = async (page: Page) => {
   return requests;
 };
 
-const pickMaria = async (page: Page) => {
-  const field = page.getByRole('combobox', {
-    name: 'Search people and places',
-  });
-
-  await expect(field).toBeEnabled();
-  await field.fill('Ross');
-  await page.getByText('Rossouw, Maria').click();
-
-  return field;
-};
-
 const pickPlace = async (page: Page) => {
   const field = page.getByRole('combobox', {
     name: 'Search people and places',
@@ -157,7 +109,7 @@ const pickPlace = async (page: Page) => {
 };
 
 test.describe('the person search on the researcher Tree', () => {
-  test.use({ storageState: fixtureStateFor(researcher.email) });
+  test.use({ storageState: RESEARCHER_STATE });
 
   // EXP-04
   test('shows the search bar on the desktop map', async ({ page }) => {
@@ -180,13 +132,7 @@ test.describe('the person search on the researcher Tree', () => {
     await expect(
       page.getByRole('complementary', { name: 'Person panel' })
     ).toBeVisible();
-    await expect.poll(() => zoomOf(page)).toBeCloseTo(6, 1);
-    await expect(
-      page.getByRole('button', { exact: true, name: 'No known place · 1 Pin' })
-    ).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: /^Give a place/ })
-    ).toHaveCount(1);
+    await expectOceanGroup(page);
   });
 
   // EXP-04, EXP-05, NFR-01

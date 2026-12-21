@@ -1,26 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
+import { phoneScreen } from '@ks/app/screens/__tests__/dev-screen';
 import Page, { metadata } from '@ks/app/screens/map-phone-landscape/page';
-
-vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ prefetch: vi.fn(), push: vi.fn() }),
-}));
-
-const desktop = window.matchMedia;
-
-afterEach(() => {
-  window.matchMedia = desktop;
-});
 
 // NFR-05, NFR-08
 it('shows the credits text above the collapsed sheet in the dock on a phone', async () => {
-  window.matchMedia = (() => ({
-    addEventListener: () => {},
-    matches: true,
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
+  phoneScreen();
   render(await Page());
 
   const dock = screen.getByTestId('dock-slot');

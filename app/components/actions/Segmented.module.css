@@ -16,6 +16,7 @@
 .segItem {
   composes: ringWithin from '@ks/app/components/foundation/focus.module.css';
   composes: hitAreaFill from '@ks/app/components/foundation/hit-area.module.css';
+  composes: chip from '@ks/app/components/foundation/type-face.module.css';
   --seg-min: calc(var(--size-touch) - var(--space-gap-2xs));
   align-items: center;
   border-radius: calc(var(--radius-segment) - var(--space-inset-2xs));
@@ -23,12 +24,9 @@
   color: var(--ink-3);
   cursor: pointer;
   display: inline-flex;
-  font-family: var(--font-body);
-  font-size: var(--type-chip-size);
   font-weight: var(--type-chip-weight);
   height: var(--size-chip);
   justify-content: center;
-  line-height: var(--type-chip-line);
   /* The Map snapshot draws each speed segment at least 40px wide. With the 4px gap, each 44px hit area then meets the next. */
   min-width: var(--seg-min);
   padding: 0 var(--space-inset-s);

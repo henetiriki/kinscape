@@ -1,14 +1,9 @@
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { writeFixture } from '@ks/server/boundaries/__tests__/write-fixture.ts';
 import {
   loadBoundaryData,
   loadCoastline,
@@ -55,17 +50,8 @@ const source = {
 describe('loadBoundaryData', () => {
   let root: string;
 
-  const write = (name: string, content: unknown) => {
-    const path = join(root, name);
-
-    mkdirSync(join(path, '..'), { recursive: true });
-    writeFileSync(
-      path,
-      typeof content === 'string' ? content : JSON.stringify(content)
-    );
-
-    return path;
-  };
+  const write = (name: string, content: unknown) =>
+    writeFixture(root, name, content);
 
   const collection = (features: unknown[]) => ({
     features,

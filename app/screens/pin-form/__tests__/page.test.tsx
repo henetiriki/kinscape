@@ -4,11 +4,8 @@ import { expect, it, vi } from 'vitest';
 const addPin = vi.hoisted(() => vi.fn());
 
 vi.mock('@ks/app/@map/useAddPin', () => ({ useAddPin: addPin }));
-vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ prefetch: vi.fn(), push: vi.fn() }),
-}));
 
+import '@ks/app/screens/__tests__/dev-screen';
 import EditPage, {
   metadata as editMetadata,
 } from '@ks/app/screens/pin-form/edit/page';

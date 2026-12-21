@@ -1,0 +1,27 @@
+/* A round Close button in ink-3: the popups, a Dialog and a Sheet share it. Each sets its size. */
+.roundClose {
+  composes: ring from '@ks/app/components/foundation/focus.module.css';
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-full);
+  box-sizing: border-box;
+  color: var(--ink-3);
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: 0;
+}
+
+@media (hover: hover) {
+  .roundClose:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+}
+
+.roundClose:active {
+  background: var(--segment);
+  color: var(--ink);
+}

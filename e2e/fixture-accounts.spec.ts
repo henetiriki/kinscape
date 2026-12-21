@@ -1,26 +1,12 @@
-import type { Page } from '@playwright/test';
-
 import { expect, test } from '@playwright/test';
 
-import { settled } from '@ks/e2e/settled';
+import { SIGNED_OUT, submitSignIn } from '@ks/e2e/session';
 import { FIXTURES, MARIA } from '@ks/server/auth/fixtures.mts';
 
 const [researcher, family, alone] = FIXTURES;
 
 // These start signed out: a signed-in visitor never sees the form.
-test.use({ storageState: { cookies: [], origins: [] } });
-
-const signInAs = async (
-  page: Page,
-  { email, password }: { email: string; password: string }
-) => {
-  await page.goto('/sign-in');
-  await settled(page);
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL(url => url.pathname === '/');
-};
+test.use({ storageState: SIGNED_OUT });
 
 // The fixture server hides the screens, as production does.
 test('the fixture server gives 404 for a screen', async ({ page }) => {
@@ -33,12 +19,7 @@ test('the fixture server gives 404 for a screen', async ({ page }) => {
 test('the researcher fixture Account signs in and sees no People', async ({
   page,
 }) => {
-  await page.goto('/sign-in');
-  await settled(page);
-  await page.getByLabel('Email').fill(researcher.email);
-  await page.getByLabel('Password', { exact: true }).fill(researcher.password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL(url => url.pathname === '/');
+  await submitSignIn(page, researcher);
   await page.goto('/people');
 
   await expect(page.getByText('No people yet')).toBeVisible();
@@ -48,7 +29,7 @@ test('the researcher fixture Account signs in and sees no People', async ({
 test('the family fixture Account sees 13 People, the Relationships and the form of Maria', async ({
   page,
 }) => {
-  await signInAs(page, family);
+  await submitSignIn(page, family);
   await page.goto('/people');
 
   await expect(
@@ -93,7 +74,7 @@ test('the family fixture Account sees 13 People, the Relationships and the form 
 test('the alone fixture Account sees one Person and no Relationship', async ({
   page,
 }) => {
-  await signInAs(page, alone);
+  await submitSignIn(page, alone);
   await page.goto('/people');
 
   await expect(

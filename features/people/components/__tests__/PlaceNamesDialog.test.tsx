@@ -54,6 +54,22 @@ const dialog = (name: string) =>
 const closeOfNames = () =>
   screen.getAllByRole('button', { hidden: true, name: 'Close' })[0];
 const nameFields = () => screen.getAllByLabelText('Name');
+const conflict = () =>
+  vi.fn().mockResolvedValue({ error: 'conflict', ok: false });
+/** Opens the dialog with a save that conflicts, and a reload that gives one named Place. */
+const setupConflict = () =>
+  setup(NAMED, {
+    reload: vi.fn().mockResolvedValue({
+      names: [{ name: 'Nelson Mandela Bay' }],
+      version: 6,
+    }),
+    save: conflict(),
+  });
+/** Saves, then presses Reload on the conflict. */
+const saveThenReload = async () => {
+  fireEvent.click(button('Save'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Reload' }));
+};
 const type = (field: HTMLElement, value: string) =>
   fireEvent.change(field, { target: { value } });
 
@@ -188,13 +204,7 @@ it.each<[string, () => Promise<SaveNamesResult>]>([
 );
 
 it('shows the conflict and puts the saved names in the rows on Reload', async () => {
-  const { reload } = setup(NAMED, {
-    reload: vi.fn().mockResolvedValue({
-      names: [{ name: 'Nelson Mandela Bay' }],
-      version: 6,
-    }),
-    save: vi.fn().mockResolvedValue({ error: 'conflict', ok: false }),
-  });
+  const { reload } = setupConflict();
 
   fireEvent.click(button('Save'));
   await screen.findByText('These names changed while you were editing');
@@ -219,8 +229,7 @@ it('keeps no row after Reload when the Place has no name, and saves the new vers
   });
 
   type(nameFields()[0], 'A');
-  fireEvent.click(button('Save'));
-  fireEvent.click(await screen.findByRole('button', { name: 'Reload' }));
+  await saveThenReload();
   await waitFor(() =>
     expect(screen.queryAllByLabelText('Name')).toHaveLength(0)
   );
@@ -233,11 +242,10 @@ it('keeps no row after Reload when the Place has no name, and saves the new vers
 it('shows the failed save when Reload fails', async () => {
   setup(NAMED, {
     reload: vi.fn().mockRejectedValue(new Error('down')),
-    save: vi.fn().mockResolvedValue({ error: 'conflict', ok: false }),
+    save: conflict(),
   });
 
-  fireEvent.click(button('Save'));
-  fireEvent.click(await screen.findByRole('button', { name: 'Reload' }));
+  await saveThenReload();
 
   await screen.findByText("Couldn't save the names");
   expect(
@@ -349,16 +357,9 @@ it('stops the browser from sending the form', () => {
 });
 
 it('takes the saved names as the start after Reload, so Cancel closes at once', async () => {
-  const { onClose } = setup(NAMED, {
-    reload: vi.fn().mockResolvedValue({
-      names: [{ name: 'Nelson Mandela Bay' }],
-      version: 6,
-    }),
-    save: vi.fn().mockResolvedValue({ error: 'conflict', ok: false }),
-  });
+  const { onClose } = setupConflict();
 
-  fireEvent.click(button('Save'));
-  fireEvent.click(await screen.findByRole('button', { name: 'Reload' }));
+  await saveThenReload();
   await waitFor(() => expect(nameFields()).toHaveLength(1));
   expect(screen.queryByText(FAILED_TITLE)).toBeNull();
   fireEvent.click(button('Cancel'));
@@ -387,11 +388,10 @@ it('gives each row its own key when the user adds rows after Reload', async () =
     reload: vi
       .fn()
       .mockResolvedValue({ names: [{ name: 'A' }, { name: 'B' }], version: 6 }),
-    save: vi.fn().mockResolvedValue({ error: 'conflict', ok: false }),
+    save: conflict(),
   });
   type(nameFields()[0], 'A');
-  fireEvent.click(button('Save'));
-  fireEvent.click(await screen.findByRole('button', { name: 'Reload' }));
+  await saveThenReload();
   await waitFor(() => expect(nameFields()).toHaveLength(2));
   for (let count = 0; count < 3; count += 1) {
     fireEvent.click(button('Add a name'));

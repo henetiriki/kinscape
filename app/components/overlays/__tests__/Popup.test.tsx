@@ -25,6 +25,13 @@ const PIN = {
   title: 'Marriage',
 } as const;
 
+/** Gives the page a clipboard that writes with `writeText`, shows the popup and clicks "Copy chain". */
+const copyChain = (writeText: () => Promise<void>) => {
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Copy chain' }));
+};
+
 const show = (props: Partial<Parameters<typeof Popup>[0]> = {}) =>
   render(
     <Popup
@@ -182,9 +189,7 @@ it('swallows a refused copy when no listener is given', async () => {
   const writeText = vi.fn().mockRejectedValue(new Error('no'));
 
   process.on('unhandledRejection', rejected);
-  vi.stubGlobal('navigator', { clipboard: { writeText } });
-  show();
-  fireEvent.click(screen.getByRole('button', { name: 'Copy chain' }));
+  copyChain(writeText);
   await waitFor(() => expect(writeText).toHaveBeenCalled());
   // An unhandled rejection reaches the process after the microtasks drain.
   await new Promise(resolve => setTimeout(resolve, 0));
@@ -196,9 +201,7 @@ it('swallows a refused copy when no listener is given', async () => {
 it('copies without a listener', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
 
-  vi.stubGlobal('navigator', { clipboard: { writeText } });
-  show();
-  fireEvent.click(screen.getByRole('button', { name: 'Copy chain' }));
+  copyChain(writeText);
   await waitFor(() => expect(writeText).toHaveBeenCalled());
 });
 

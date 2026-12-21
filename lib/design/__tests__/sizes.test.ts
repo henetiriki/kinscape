@@ -18,7 +18,7 @@ import {
   offTokenProblems,
   sizesIn,
 } from '@ks/lib/design/sizes.mts';
-import { trackedFiles } from '@ks/scripts/__tests__/tracked';
+import { trackedFiles } from '@ks/scripts/tracked-files.mts';
 
 const root = join(import.meta.dirname, '../../..');
 const real = JSON.parse(

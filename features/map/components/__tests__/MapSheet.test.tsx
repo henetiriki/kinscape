@@ -6,6 +6,7 @@ import type { panelTab } from '@ks/features/map/components/MapPanel';
 import type { FilterPeople } from '@ks/features/map/types';
 import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 
+import { expectTabsShareBody } from '@ks/features/map/components/__tests__/tab-links';
 import { MapSheet } from '@ks/features/map/components/MapSheet';
 import { NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 
@@ -92,13 +93,7 @@ it('shows the Event type field only without people, and opens on the tab it is g
 it('links each tab to the body of the sheet', () => {
   render(<Sheet />);
 
-  const controls = screen
-    .getAllByRole('tab')
-    .map(tab => tab.getAttribute('aria-controls'));
-
-  expect(controls[0]).toBeTruthy();
-  expect(controls[1]).toBe(controls[0]);
-  expect(screen.getByRole('tabpanel').id).toBe(controls[0]);
+  expect(expectTabsShareBody()).toHaveLength(2);
 });
 
 // NFR-05

@@ -1,7 +1,9 @@
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 import type { Gh } from '#ks/scripts/types.ts';
+
+import { ghCli } from '#ks/scripts/gh-cli.mts';
+import { guarded, isTarget, repoOf } from '#ks/scripts/review-args.mts';
 
 // Reads, resolves and answers a PR's review threads for the fix-review run (.github/agent/fix-review.md).
 // GraphQL is the only way to see whether a thread is resolved, to resolve one, or to reply on one,
@@ -32,8 +34,6 @@ type Thread = {
 
 // The review posts with the workflow token: its author is `github-actions` of type Bot.
 const REVIEWER = 'github-actions';
-const NUMBER = /^[1-9]\d*$/;
-const REPO = /^[\w.-]+\/[\w.-]+$/;
 // A GraphQL node id, as `list` prints it.
 const ID = /^[\w=-]+$/;
 
@@ -184,13 +184,12 @@ export const run = (
   readBody: () => string = () => ''
 ): number => {
   const [command, raw, id] = args;
-  const repo = env.GH_REPO || env.GITHUB_REPOSITORY || '';
+  const repo = repoOf(env);
   const onThread = command === 'resolve' || command === 'reply';
 
   if (
     (command !== 'list' && !onThread) ||
-    !NUMBER.test(raw ?? '') ||
-    !REPO.test(repo) ||
+    !isTarget(raw, repo) ||
     onThread !== (id !== undefined) ||
     (id !== undefined && !ID.test(id))
   ) {
@@ -202,7 +201,7 @@ export const run = (
   const [owner, name] = repo.split('/');
   const pr = { name, number: Number(raw), owner };
 
-  try {
+  return guarded(raw, () => {
     const text = command === 'reply' ? readBody().trim() : '';
 
     if (command === 'reply' && text === '') {
@@ -232,25 +231,15 @@ export const run = (
     );
 
     return 0;
-  } catch (error) {
-    console.error(`#${raw}: ${(error as Error).message}`);
-
-    return 1;
-  }
+  });
 };
 
-/* v8 ignore next 11 -- only true when run directly with node, not when imported */
+/* v8 ignore next 9 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
   process.exitCode = run(
     process.argv.slice(2),
     process.env,
-    (args, input) =>
-      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
-      execFileSync('gh', args, {
-        encoding: 'utf8',
-        input,
-        maxBuffer: 16 * 1024 * 1024,
-      }),
+    ghCli,
     text => console.log(text),
     () => readFileSync(0, 'utf8')
   );

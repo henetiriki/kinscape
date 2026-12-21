@@ -49,6 +49,32 @@ const reader = (text: string | undefined) => (): string => {
 const list = (...items: { body: string; path: string }[]) =>
   JSON.stringify(items);
 
+// A run that fails: it exits 1, logs an error, and returns the posts that it made.
+const failedRun = (text: string | undefined) => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const { gh, posts } = fake(['a.ts']);
+
+  expect(run(['7', 'f.json'], ENV, gh, vi.fn(), reader(text))).toBe(1);
+  expect(error).toHaveBeenCalled();
+
+  return posts;
+};
+
+// The post of a finding on a file outside the diff `files`.
+const movedPost = (files: string[]) => {
+  const { gh, posts } = fake(files);
+
+  run(
+    ['7', 'f.json'],
+    ENV,
+    gh,
+    vi.fn(),
+    reader(list({ body: 'Gap.', path: 'lib/other.ts' }))
+  );
+
+  return posts[0];
+};
+
 describe('review-findings run', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -86,12 +112,7 @@ describe('review-findings run', () => {
   });
 
   it('exits 1 for a missing file', () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { gh, posts } = fake(['a.ts']);
-
-    expect(run(['7', 'f.json'], ENV, gh, vi.fn(), reader(undefined))).toBe(1);
-    expect(error).toHaveBeenCalled();
-    expect(posts).toHaveLength(0);
+    expect(failedRun(undefined)).toHaveLength(0);
   });
 
   it.each([
@@ -104,12 +125,7 @@ describe('review-findings run', () => {
     ['an empty body', '[{"body":"","path":"a.ts"}]'],
     ['a number body', '[{"body":1,"path":"a.ts"}]'],
   ])('exits 1 and posts nothing for %s', (_name, text) => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { gh, posts } = fake(['a.ts']);
-
-    expect(run(['7', 'f.json'], ENV, gh, vi.fn(), reader(text))).toBe(1);
-    expect(error).toHaveBeenCalled();
-    expect(posts).toHaveLength(0);
+    expect(failedRun(text)).toHaveLength(0);
   });
 
   it('ignores other keys', () => {
@@ -134,33 +150,17 @@ describe('review-findings run', () => {
   });
 
   it('moves a finding on a file outside the diff to the plan file', () => {
-    const { gh, posts } = fake(['a.ts', PLAN]);
+    const post = movedPost(['a.ts', PLAN]);
 
-    run(
-      ['7', 'f.json'],
-      ENV,
-      gh,
-      vi.fn(),
-      reader(list({ body: 'Gap.', path: 'lib/other.ts' }))
-    );
-
-    expect(posts[0].args).toContain(`path=${PLAN}`);
-    expect(posts[0].input).toBe('On `lib/other.ts`:\n\nGap.');
+    expect(post.args).toContain(`path=${PLAN}`);
+    expect(post.input).toBe('On `lib/other.ts`:\n\nGap.');
   });
 
   it('moves a finding to the first diff path when the diff has no plan', () => {
-    const { gh, posts } = fake(['a.ts', 'b.ts']);
+    const post = movedPost(['a.ts', 'b.ts']);
 
-    run(
-      ['7', 'f.json'],
-      ENV,
-      gh,
-      vi.fn(),
-      reader(list({ body: 'Gap.', path: 'lib/other.ts' }))
-    );
-
-    expect(posts[0].args).toContain('path=a.ts');
-    expect(posts[0].input).toBe('On `lib/other.ts`:\n\nGap.');
+    expect(post.args).toContain('path=a.ts');
+    expect(post.input).toBe('On `lib/other.ts`:\n\nGap.');
   });
 
   it('exits 1 on the first failed post', () => {

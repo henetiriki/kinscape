@@ -22,6 +22,23 @@
   top: var(--space-inset-s);
 }
 
+/* Each mark sits at its fraction `--f` of the track between the thumb centres. */
+.contested,
+.tick,
+.years > span {
+  left: calc(
+    var(--layout-slider-thumb) / 2 + (100% - var(--layout-slider-thumb)) *
+      var(--f)
+  );
+  position: absolute;
+}
+
+.contested,
+.tick {
+  height: var(--mark-height);
+  top: var(--space-inset-xs);
+}
+
 .contested {
   background: repeating-linear-gradient(
     45deg,
@@ -29,45 +46,23 @@
     transparent var(--size-hatch-stripe-s) var(--size-hatch-period-s)
   );
   border-radius: var(--radius-small);
-  height: var(--mark-height);
-  left: calc(
-    var(--layout-slider-thumb) / 2 + (100% - var(--layout-slider-thumb)) *
-      var(--f)
-  );
-  position: absolute;
-  top: var(--space-inset-xs);
   width: calc((100% - var(--layout-slider-thumb)) * (var(--g) - var(--f)));
 }
 
 .tick {
   background: var(--ink-3);
-  height: var(--mark-height);
-  left: calc(
-    var(--layout-slider-thumb) / 2 + (100% - var(--layout-slider-thumb)) *
-      var(--f)
-  );
-  position: absolute;
-  top: var(--space-inset-xs);
   translate: -50% 0;
   width: var(--border-emphasis);
 }
 
 .years {
+  composes: monoCaption from '@ks/app/components/foundation/type-face.module.css';
   color: var(--ink-3);
-  font-family: var(--type-mono-caption-font);
-  font-size: var(--type-mono-caption-size);
-  font-variant-ligatures: none;
   inset: var(--space-inset-l) 0 auto;
-  line-height: var(--type-mono-caption-line);
   position: absolute;
 }
 
 .years > span {
-  left: calc(
-    var(--layout-slider-thumb) / 2 + (100% - var(--layout-slider-thumb)) *
-      var(--f)
-  );
-  position: absolute;
   translate: -50% 0;
 }
 
@@ -122,11 +117,11 @@
 }
 
 .slider input::-moz-range-thumb {
+  box-sizing: border-box;
+  height: var(--layout-slider-thumb);
+  width: var(--layout-slider-thumb);
   background: var(--brand);
   border: var(--border-emphasis) solid var(--surface);
   border-radius: 50%;
   box-shadow: var(--shadow-thumb);
-  box-sizing: border-box;
-  height: var(--layout-slider-thumb);
-  width: var(--layout-slider-thumb);
 }

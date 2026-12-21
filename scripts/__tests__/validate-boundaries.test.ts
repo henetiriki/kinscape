@@ -1,10 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { run, validateBoundaries } from '@ks/scripts/validate-boundaries.mts';
+import { writeFixture } from '@ks/server/boundaries/__tests__/write-fixture.ts';
 
 const D1950 = toDay('1950-01-01');
 
@@ -61,14 +62,8 @@ const version = (v: Version) => ({
 describe('validateBoundaries', () => {
   let root: string;
 
-  const write = (name: string, content: unknown) => {
-    const path = join(root, name);
-
-    mkdirSync(join(path, '..'), { recursive: true });
-    writeFileSync(path, JSON.stringify(content));
-
-    return path;
-  };
+  const write = (name: string, content: unknown) =>
+    writeFixture(root, name, content);
 
   /** One name for each known Polity, from its first version to its last end. */
   const nameEach = (versions: Version[], polities: string[]) =>

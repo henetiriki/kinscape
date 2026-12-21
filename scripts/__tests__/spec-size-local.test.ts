@@ -211,25 +211,31 @@ describe('spec-size-local', () => {
     ).toEqual(Array(4).fill('no factor'));
   });
 
+  const notFound = (): never => {
+    throw new Error('gh: Not Found (HTTP 404)');
+  };
+
+  // The exit code of a run for PR 1285 whose `exec` is `failing`.
+  const exitWith = (failing: Parameters<typeof run>[2]['exec']) =>
+    run(['1285'], token, { exec: failing, git });
+
   it('prints the message of a failed PR call', () => {
     const failing = vi.fn((_command: string, args: string[]) => {
       if (args.some(arg => arg.endsWith('/files'))) {
         return lines(PR_1285);
       }
 
-      throw new Error('gh: Not Found (HTTP 404)');
+      return notFound();
     });
 
-    expect(run(['1285'], token, { exec: failing, git })).toBe(1);
+    expect(exitWith(failing)).toBe(1);
     expect(error).toHaveBeenCalledWith('gh: Not Found (HTTP 404)');
   });
 
   it('prints the message of a failed read', () => {
-    const failing = vi.fn(() => {
-      throw new Error('gh: Not Found (HTTP 404)');
-    });
+    const failing = vi.fn(notFound);
 
-    expect(run(['1285'], token, { exec: failing, git })).toBe(1);
+    expect(exitWith(failing)).toBe(1);
     expect(error).toHaveBeenCalledWith('gh: Not Found (HTTP 404)');
   });
 

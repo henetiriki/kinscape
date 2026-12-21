@@ -2,7 +2,6 @@ import { lstatSync, readdirSync, readFileSync, readlinkSync } from 'node:fs';
 import { posix } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { trackedFiles } from '@ks/scripts/__tests__/tracked';
 import {
   citedPaths,
   globsOf,
@@ -10,6 +9,7 @@ import {
   patternFiles,
   patternsFor,
 } from '@ks/scripts/pattern-files.mts';
+import { trackedFiles } from '@ks/scripts/tracked-files.mts';
 
 const FILES = {
   list: (dir: string) => readdirSync(dir),

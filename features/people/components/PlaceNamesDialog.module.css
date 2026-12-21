@@ -4,11 +4,8 @@
   gap: var(--space-gap-m);
 }
 
-/* An alert, with the Reload button of the conflict beside it. */
 .alert {
-  align-items: flex-start;
-  display: flex;
-  gap: var(--space-gap-s);
+  composes: alert from '@ks/features/people/components/people-parts.module.css';
 }
 
 .rows {

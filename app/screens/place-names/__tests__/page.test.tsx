@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
+import { phoneScreen } from '@ks/app/screens/__tests__/dev-screen';
 import ConflictPage, {
   metadata as conflict,
 } from '@ks/app/screens/place-names/conflict/page';
@@ -17,17 +18,6 @@ import Page, { metadata } from '@ks/app/screens/place-names/page';
 import SaveFailedPage, {
   metadata as saveFailed,
 } from '@ks/app/screens/place-names/save-failed/page';
-
-vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ prefetch: vi.fn(), push: vi.fn() }),
-}));
-
-const desktop = window.matchMedia;
-
-afterEach(() => {
-  window.matchMedia = desktop;
-});
 
 const show = async (page: typeof Page) => render(await page());
 const press = (name: string) =>
@@ -64,11 +54,7 @@ it('shows one empty row, and the popup of the unnamed Place behind it, on a desk
 });
 
 it('shows only the dialog for a Place with no name on a phone', async () => {
-  window.matchMedia = (() => ({
-    addEventListener: () => {},
-    matches: true,
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
+  phoneScreen();
   await show(EmptyPage as typeof Page);
 
   expect(names()).toEqual(['']);

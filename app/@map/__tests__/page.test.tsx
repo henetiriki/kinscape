@@ -2,18 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const shell = vi.hoisted(() => vi.fn());
-const session = vi.hoisted(() => vi.fn());
-const redirect = vi.hoisted(() =>
-  vi.fn((to: string) => {
-    throw new Error(`redirect:${to}`);
-  })
-);
 
-vi.mock('next/navigation', () => ({ redirect }));
-vi.mock('@ks/server/auth/current.mts', () => ({
-  currentSession: session,
-  signOut: vi.fn(),
-}));
 vi.mock('@ks/app/@map/MapWithPins', () => ({
   MapWithPins: (props: {
     coverage: unknown[];
@@ -28,6 +17,7 @@ vi.mock('@ks/app/@map/MapWithPins', () => ({
   },
 }));
 
+import { session } from '@ks/__tests__/session-page-mocks';
 import MapSlot from '@ks/app/@map/page';
 import { signOutAction } from '@ks/app/sign-in/actions';
 

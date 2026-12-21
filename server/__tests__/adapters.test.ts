@@ -1,6 +1,53 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { SessionStore, ThrottleStore } from '@ks/lib/domain/auth/types.ts';
+import type { PersonInput } from '@ks/lib/domain/persons/types.ts';
+import type { TreeScope, TreeStore } from '@ks/lib/domain/trees/types.ts';
+
 import { parseRelationshipId } from '@ks/lib/domain/ids/ids.mts';
+
+const memoryFixtures = async () => {
+  vi.stubEnv('KINSCAPE_MEMORY_ADAPTERS', '1');
+
+  const { appAdapters } = await import('@ks/server/adapters.mts');
+  const { FIXTURES, MARIA } = await import('@ks/server/auth/fixtures.mts');
+  const { signIn } = await import('@ks/server/auth/sign-in.mts');
+
+  return { adapters: appAdapters(), FIXTURES, MARIA, signIn };
+};
+
+const expectPersonWritesRefused = async (
+  store: TreeStore,
+  scope: TreeScope,
+  person: PersonInput
+) => {
+  expect(await store.addPerson({ ...scope, person })).toBeUndefined();
+  expect(
+    await store.updatePerson({
+      ...scope,
+      person: { ...person, givenNames: 'Changed' },
+      version: 1,
+    })
+  ).toMatchObject({ ok: false });
+};
+
+// Port 1 refuses the connection, so each database adapter rejects where a memory adapter resolves.
+const closeDatabaseAdapters = async (
+  adapters: {
+    sessions: SessionStore;
+    store: TreeStore;
+    throttle: ThrottleStore;
+  },
+  fetch: { mockRestore: () => void },
+  issuer: string
+) => {
+  await expect(adapters.store.findAccount(issuer, 'x')).rejects.toThrow();
+  await expect(adapters.sessions.find('x')).rejects.toThrow();
+  await expect(adapters.throttle.since('x', new Date())).rejects.toThrow();
+
+  fetch.mockRestore();
+  await (await import('@ks/server/db/database.mts')).db().destroy();
+};
 
 // NFR-03
 describe('appAdapters', () => {
@@ -78,12 +125,7 @@ describe('appAdapters', () => {
   });
 
   it('signs in each family fixture Account to its read-only Tree', async () => {
-    vi.stubEnv('KINSCAPE_MEMORY_ADAPTERS', '1');
-
-    const { appAdapters } = await import('@ks/server/adapters.mts');
-    const { FIXTURES, MARIA } = await import('@ks/server/auth/fixtures.mts');
-    const { signIn } = await import('@ks/server/auth/sign-in.mts');
-    const adapters = appAdapters();
+    const { adapters, FIXTURES, MARIA, signIn } = await memoryFixtures();
     const [, family, alone] = FIXTURES;
 
     for (const [fixture, people, links] of [
@@ -107,16 +149,7 @@ describe('appAdapters', () => {
       });
 
       // The store refuses each write, and the lists do not change.
-      expect(
-        await adapters.store.addPerson({ ...scope, person: MARIA })
-      ).toBeUndefined();
-      expect(
-        await adapters.store.updatePerson({
-          ...scope,
-          person: { ...MARIA, givenNames: 'Changed' },
-          version: 1,
-        })
-      ).toMatchObject({ ok: false });
+      await expectPersonWritesRefused(adapters.store, scope, MARIA);
       expect(await adapters.store.listPersons(scope)).toEqual(persons);
 
       // Both ends of each row are in the Tree, so only the read-only check refuses the add.
@@ -154,12 +187,7 @@ describe('appAdapters', () => {
   });
 
   it('signs in the failing fixture Account to a Tree whose two lists throw', async () => {
-    vi.stubEnv('KINSCAPE_MEMORY_ADAPTERS', '1');
-
-    const { appAdapters } = await import('@ks/server/adapters.mts');
-    const { FIXTURES, MARIA } = await import('@ks/server/auth/fixtures.mts');
-    const { signIn } = await import('@ks/server/auth/sign-in.mts');
-    const adapters = appAdapters();
+    const { adapters, FIXTURES, MARIA, signIn } = await memoryFixtures();
     const fixture = FIXTURES.find(row => row.failing)!;
 
     expect(fixture.email).toBe('r.failing@example.com');
@@ -181,16 +209,7 @@ describe('appAdapters', () => {
     );
 
     // The Tree refuses each write.
-    expect(
-      await adapters.store.addPerson({ ...scope, person: MARIA })
-    ).toBeUndefined();
-    expect(
-      await adapters.store.updatePerson({
-        ...scope,
-        person: { ...MARIA, givenNames: 'Changed' },
-        version: 1,
-      })
-    ).toMatchObject({ ok: false });
+    await expectPersonWritesRefused(adapters.store, scope, MARIA);
     expect(
       await adapters.store.findPerson({ ...scope, personId: MARIA.id })
     ).toMatchObject({ givenNames: MARIA.givenNames, version: 1 });
@@ -345,7 +364,6 @@ describe('appAdapters', () => {
 
     const { appAdapters } = await import('@ks/server/adapters.mts');
     const { SYNTHETIC } = await import('@ks/server/auth/synthetic.mts');
-    const { db } = await import('@ks/server/db/database.mts');
     const fetch = vi.spyOn(globalThis, 'fetch');
     const { sessions, signIn, store, throttle } = appAdapters();
 
@@ -360,13 +378,8 @@ describe('appAdapters', () => {
 
     expect(found.ok && found.value).toHaveLength(1);
     expect(fetch).not.toHaveBeenCalled();
-    // Port 1 refuses the connection; a memory adapter resolves.
-    await expect(store.findAccount('x', 'x')).rejects.toThrow();
-    await expect(sessions.find('x')).rejects.toThrow();
-    await expect(throttle.since('x', new Date())).rejects.toThrow();
 
-    fetch.mockRestore();
-    await db().destroy();
+    await closeDatabaseAdapters({ sessions, store, throttle }, fetch, 'x');
   });
 
   it('uses Supabase and the database otherwise', async () => {
@@ -375,7 +388,6 @@ describe('appAdapters', () => {
     vi.stubEnv('KINSCAPE_SUPABASE_PUBLISHABLE_KEY', 'publishable-key');
 
     const { appAdapters } = await import('@ks/server/adapters.mts');
-    const { db } = await import('@ks/server/db/database.mts');
     const fetch = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response('{}', { status: 400 }));
@@ -395,12 +407,11 @@ describe('appAdapters', () => {
     expect(String(fetch.mock.lastCall?.[0])).toMatch(
       /^https:\/\/photon\.komoot\.io\/api\/\?/
     );
-    // Port 1 refuses the connection; a memory store would resolve `undefined`.
-    await expect(store.findAccount('supabase', 'x')).rejects.toThrow();
-    await expect(sessions.find('x')).rejects.toThrow();
-    await expect(throttle.since('x', new Date())).rejects.toThrow();
 
-    fetch.mockRestore();
-    await db().destroy();
+    await closeDatabaseAdapters(
+      { sessions, store, throttle },
+      fetch,
+      'supabase'
+    );
   });
 });

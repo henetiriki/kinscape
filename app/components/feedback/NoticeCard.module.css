@@ -1,5 +1,8 @@
 .card {
   composes: raised from '@ks/app/components/foundation/Surface.module.css';
+  --action-line: var(--type-control-small-line);
+  --action-min: var(--size-control-s);
+  --action-size: var(--type-control-small-size);
   display: flex;
   flex-direction: column;
   gap: var(--space-gap-s);
@@ -88,10 +91,12 @@
   gap: var(--space-gap-xs);
 }
 
-/* A label can wrap. At the default size, one line keeps the control height. The `.card` prefix wins over `.btn[data-size='s']` of Button. */
+/* A label can wrap. At the default size, one line keeps the control height. The `.card` prefix wins over `.btn[data-size='s']` of Button. The type and the height read `--action-*`, so the phone sample and a phone each set three values. */
 .card .actions > :is(button, a) {
+  font-size: var(--action-size);
   height: auto;
-  min-height: var(--size-control-s);
+  line-height: var(--action-line);
+  min-height: var(--action-min);
   padding-block: calc(var(--space-inset-2xs) - var(--border-hairline));
   white-space: normal;
 }
@@ -104,24 +109,18 @@
 
 /* The phone sample of its component card: 44 buttons. */
 .card[data-phone] {
+  --action-line: var(--type-control-line);
+  --action-min: var(--size-touch);
+  --action-size: var(--type-control-size);
   width: var(--layout-phone-sample);
-}
-
-.card[data-phone] .actions > :is(button, a) {
-  font-size: var(--type-control-size);
-  line-height: var(--type-control-line);
-  min-height: var(--size-touch);
 }
 
 @media (max-width: 639.98px), (max-height: 499.98px) /* breakpoint: phone */ {
   .card {
+    --action-line: var(--type-control-line);
+    --action-min: var(--size-touch);
+    --action-size: var(--type-control-size);
     max-width: 100%;
     width: 100%;
-  }
-
-  .card .actions > :is(button, a) {
-    font-size: var(--type-control-size);
-    line-height: var(--type-control-line);
-    min-height: var(--size-touch);
   }
 }

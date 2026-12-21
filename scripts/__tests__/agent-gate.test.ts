@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gh } from '@ks/scripts/types.ts';
 
+import { muteConsole } from '@ks/scripts/__tests__/console';
 import { run } from '@ks/scripts/agent-gate.mts';
 
 const ENV = { GH_REPO: 'owner/repo' };
@@ -25,6 +26,8 @@ type World = {
 };
 
 describe('run', () => {
+  muteConsole();
+
   let gh: ReturnType<typeof vi.fn<Gh>>;
   let write: ReturnType<typeof vi.fn<(line: string) => void>>;
   let summary: ReturnType<typeof vi.fn<(markdown: string) => void>>;
@@ -84,6 +87,22 @@ describe('run', () => {
     });
   };
 
+  // Plan #5 has an open blocker, and an open PR closes it.
+  const planBlockedAndOpen = () => {
+    fakeGh({
+      blockers: { 5: [{ number: 2, state: 'open' }] },
+      openPrs: [{ closingIssuesReferences: [{ number: 5 }], number: 41 }],
+    });
+    run(['plan', '5'], ENV, gh, write, summary);
+  };
+
+  // The run asks no blocker (no `api` call) and comments and edits nothing.
+  const expectNoBlockerCheck = () => {
+    expect(gh.mock.calls.map(([call]) => call[0])).not.toContain('api');
+    expect(posted()).toHaveLength(0);
+    expect(edited()).toHaveLength(0);
+  };
+
   const posted = () => gh.mock.calls.filter(([args]) => args[1] === 'comment');
   const edited = () =>
     gh.mock.calls.filter(([args]) => args[0] === 'issue' && args[1] === 'edit');
@@ -91,12 +110,6 @@ describe('run', () => {
   beforeEach(() => {
     write = vi.fn();
     summary = vi.fn();
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe('usage', () => {
@@ -159,11 +172,7 @@ describe('run', () => {
     });
 
     it('names the PRs and blockers that stopped a plan', () => {
-      fakeGh({
-        blockers: { 5: [{ number: 2, state: 'open' }] },
-        openPrs: [{ closingIssuesReferences: [{ number: 5 }], number: 41 }],
-      });
-      run(['plan', '5'], ENV, gh, write, summary);
+      planBlockedAndOpen();
 
       expect(logged()).toContain('Open PRs that close #5: #41.');
       expect(logged()).toContain('Open issues #5 is blocked by: #2.');
@@ -462,11 +471,7 @@ describe('run', () => {
     });
 
     it('gives both reasons when both apply', () => {
-      fakeGh({
-        blockers: { 5: [{ number: 2, state: 'open' }] },
-        openPrs: [{ closingIssuesReferences: [{ number: 5 }], number: 41 }],
-      });
-      run(['plan', '5'], ENV, gh, write, summary);
+      planBlockedAndOpen();
 
       const input = posted()[0][1] as string;
 
@@ -525,9 +530,7 @@ describe('run', () => {
       run(['fix', '50'], ENV, gh, write, summary);
 
       expect(write).toHaveBeenCalledWith('go=true');
-      expect(gh.mock.calls.map(([call]) => call[0])).not.toContain('api');
-      expect(posted()).toHaveLength(0);
-      expect(edited()).toHaveLength(0);
+      expectNoBlockerCheck();
     });
   });
 
@@ -556,9 +559,7 @@ describe('run', () => {
       run(['resolve', '50'], ENV, gh, write, summary);
 
       expect(write).toHaveBeenCalledWith('go=true');
-      expect(gh.mock.calls.map(([call]) => call[0])).not.toContain('api');
-      expect(posted()).toHaveLength(0);
-      expect(edited()).toHaveLength(0);
+      expectNoBlockerCheck();
     });
   });
 

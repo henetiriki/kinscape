@@ -48,6 +48,7 @@ import { Wordmark } from '@ks/app/components/foundation/Wordmark';
 import { ColumnLayout } from '@ks/app/components/layout/ColumnLayout';
 import { MapLayout } from '@ks/app/components/layout/MapLayout';
 import { SignInLayout } from '@ks/app/components/layout/SignInLayout';
+import { ACCOUNT } from '@ks/app/components/overlays/account-sample.mts';
 import { BottomSheet } from '@ks/app/components/overlays/BottomSheet';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { ClickPopup } from '@ks/app/components/overlays/ClickPopup';
@@ -185,27 +186,7 @@ const links = (
     make(state),
   ]);
 
-const GROUPS = [
-  [
-    {
-      detail: 'JSON and GeoJSON',
-      icon: 'export',
-      id: 'export',
-      label: 'Export',
-    },
-    { icon: 'document', id: 'sources', label: 'Sources' },
-  ],
-  [
-    { disabled: true, icon: 'signOut', id: 'out', label: 'Sign out' },
-    { icon: 'info', id: 'about', label: 'About' },
-  ],
-] as const;
-
-export const ACCOUNT = {
-  email: 'researcher@example.com',
-  footer: 'Last backup: today, 02:00',
-  groups: GROUPS.map(group => [...group]),
-};
+export { ACCOUNT };
 const HEADINGS = [
   ['display', 'h1'],
   ['h1', 'h1'],
@@ -406,6 +387,35 @@ const fuzzyDateField = (
     {...props}
   />
 );
+
+const MARIA_VIEW: PersonPanelView = {
+  pins: { person: MARIA, pins: MARIA_PINS, unmapped: [] },
+  state: 'loaded',
+};
+
+const ANNA_VIEW: PersonPanelView = {
+  pins: { person: ANNA, pins: [], unmapped: ANNA_UNMAPPED },
+  state: 'loaded',
+};
+
+// The text of each slot is the name of the slot.
+const MAP_SLOTS = {
+  account: <Text variant='small'>account</Text>,
+  action: <Text variant='small'>action</Text>,
+  credits: <Text variant='small'>credits</Text>,
+  dock: <Text variant='small'>dock</Text>,
+  layers: <Text variant='small'>layers</Text>,
+  overlay: <Text variant='small'>overlay</Text>,
+  panel: <Text variant='small'>panel</Text>,
+  search: <Text variant='small'>search</Text>,
+  zoom: <Text variant='small'>zoom</Text>,
+};
+
+const MAP_CONTENT = [
+  <Text key='map' variant='small'>
+    The map
+  </Text>,
+];
 
 export const CASES: [string, ReactElement][] = [
   ...states('Button', (state, disabled) => (
@@ -1228,10 +1238,7 @@ export const CASES: [string, ReactElement][] = [
       onClose={noop}
       onEdit={noop}
       onSelect={noop}
-      view={{
-        pins: { person: MARIA, pins: MARIA_PINS, unmapped: [] },
-        state: 'loaded',
-      }}
+      view={MARIA_VIEW}
       years={EVENT_WINDOW_YEARS}
     />,
   ],
@@ -1262,13 +1269,7 @@ export const CASES: [string, ReactElement][] = [
           state: 'loaded',
         },
       ],
-      [
-        'Anna, no place',
-        {
-          pins: { person: ANNA, pins: [], unmapped: ANNA_UNMAPPED },
-          state: 'loaded',
-        },
-      ],
+      ['Anna, no place', ANNA_VIEW],
       ['loading', { state: 'loading' }],
       ['failed', { name: 'Maria Rossouw', onRetry: noop, state: 'failed' }],
       [
@@ -1290,20 +1291,8 @@ export const CASES: [string, ReactElement][] = [
   ]),
   ...(
     [
-      [
-        'Maria, five pins',
-        {
-          pins: { person: MARIA, pins: MARIA_PINS, unmapped: [] },
-          state: 'loaded',
-        },
-      ],
-      [
-        'Anna, no place',
-        {
-          pins: { person: ANNA, pins: [], unmapped: ANNA_UNMAPPED },
-          state: 'loaded',
-        },
-      ],
+      ['Maria, five pins', MARIA_VIEW],
+      ['Anna, no place', ANNA_VIEW],
       ['loading', { state: 'loading' }],
       ['unknown person', { state: 'unknown' }],
     ] as [string, PersonPanelView][]
@@ -1981,43 +1970,14 @@ export const CASES: [string, ReactElement][] = [
   ],
   [
     'MapLayout · text in each slot',
-    <MapLayout
-      account={<Text variant='small'>account</Text>}
-      action={<Text variant='small'>action</Text>}
-      credits={<Text variant='small'>credits</Text>}
-      dock={<Text variant='small'>dock</Text>}
-      key='map'
-      layers={<Text variant='small'>layers</Text>}
-      overlay={<Text variant='small'>overlay</Text>}
-      panel={<Text variant='small'>panel</Text>}
-      search={<Text variant='small'>search</Text>}
-      zoom={<Text variant='small'>zoom</Text>}>
-      {[
-        <Text key='map' variant='small'>
-          The map
-        </Text>,
-      ]}
+    <MapLayout {...MAP_SLOTS} key='map'>
+      {MAP_CONTENT}
     </MapLayout>,
   ],
   [
     'MapLayout · overlay at the top',
-    <MapLayout
-      account={<Text variant='small'>account</Text>}
-      action={<Text variant='small'>action</Text>}
-      credits={<Text variant='small'>credits</Text>}
-      dock={<Text variant='small'>dock</Text>}
-      key='map-top'
-      layers={<Text variant='small'>layers</Text>}
-      overlay={<Text variant='small'>overlay</Text>}
-      overlayAt='top'
-      panel={<Text variant='small'>panel</Text>}
-      search={<Text variant='small'>search</Text>}
-      zoom={<Text variant='small'>zoom</Text>}>
-      {[
-        <Text key='map' variant='small'>
-          The map
-        </Text>,
-      ]}
+    <MapLayout {...MAP_SLOTS} key='map-top' overlayAt='top'>
+      {MAP_CONTENT}
     </MapLayout>,
   ],
 ];

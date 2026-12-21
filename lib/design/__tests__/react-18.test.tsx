@@ -9,6 +9,7 @@ import { ChipGroup } from '@ks/app/components/actions/ChipGroup';
 import { IconButton } from '@ks/app/components/actions/IconButton';
 import { Segmented } from '@ks/app/components/actions/Segmented';
 import { Tabs } from '@ks/app/components/actions/Tabs';
+import { pressEscThenAction } from '@ks/app/components/feedback/__tests__/toast-steps';
 import { Alert } from '@ks/app/components/feedback/Alert';
 import { Banner } from '@ks/app/components/feedback/Banner';
 import { NoticeCard } from '@ks/app/components/feedback/NoticeCard';
@@ -21,7 +22,7 @@ import { TextField } from '@ks/app/components/forms/TextField';
 import { TokenField } from '@ks/app/components/forms/TokenField';
 import { DialogPanel } from '@ks/app/components/overlays/Dialog';
 import { Menu } from '@ks/app/components/overlays/Menu';
-import { EventWindowField } from '@ks/features/map/components/EventWindowField';
+import { pickTenFromFive } from '@ks/features/map/components/__tests__/event-window-steps';
 import {
   ACCOUNT,
   CASES,
@@ -142,11 +143,7 @@ describe('interactions', () => {
   });
 
   it('EventWindowField reports the picked number', () => {
-    const onChange = vi.fn();
-
-    render(<EventWindowField onChange={onChange} value={5} />);
-    fireEvent.click(screen.getByRole('radio', { name: '10' }));
-    expect(onChange).toHaveBeenCalledWith(10);
+    expect(pickTenFromFive()).toHaveBeenCalledWith(10);
     quiet();
   });
 
@@ -224,11 +221,9 @@ describe('interactions', () => {
         Failed.
       </Toast>
     );
-    fireEvent.keyDown(screen.getByRole('alert'), { key: 'Escape' });
-    expect(onDismiss).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(onAction).toHaveBeenCalledTimes(1);
-    expect(onDismiss).toHaveBeenCalledTimes(2);
+    expect(
+      pressEscThenAction(screen.getByRole('alert'), onAction, onDismiss)
+    ).toEqual([1, 1, 2]);
     quiet();
   });
 

@@ -1,36 +1,31 @@
-import { execFileSync } from 'node:child_process';
-import {
-  mkdirSync,
-  mkdtempSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import {
+  gitIn,
+  makeRoot,
+  removeRoot,
+  writeUnder,
+} from '@ks/scripts/__tests__/temp-root';
 import { ALLOWLIST, checkDocLinks, docFiles } from '@ks/scripts/doc-links.mts';
 
 describe('checkDocLinks', () => {
   let root: string;
 
   const write = (name: string, content: string) => {
-    const path = join(root, name);
-
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, content);
+    writeUnder(root, name, content);
   };
 
   const check = (files: string[], allowlist: string[][] = []) =>
     checkDocLinks(root, files, allowlist);
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'doc-links-'));
+    root = makeRoot('doc-links-');
   });
 
   afterEach(() => {
-    rmSync(root, { force: true, recursive: true });
+    removeRoot(root);
   });
 
   it('passes a link to a file and to a heading', () => {
@@ -179,13 +174,12 @@ describe('docFiles', () => {
   let root: string;
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'doc-links-'));
-    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
-    execFileSync('git', ['init', '--quiet'], { cwd: root });
+    root = makeRoot('doc-links-');
+    gitIn(root, 'init', '--quiet');
   });
 
   afterEach(() => {
-    rmSync(root, { force: true, recursive: true });
+    removeRoot(root);
   });
 
   it('lists tracked Markdown files except plans and the design copies', () => {
@@ -198,12 +192,10 @@ describe('docFiles', () => {
       'design/DESIGN.md',
       'notes.txt',
     ]) {
-      mkdirSync(dirname(join(root, name)), { recursive: true });
-      writeFileSync(join(root, name), 'x');
+      writeUnder(root, name, 'x');
     }
 
-    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
-    execFileSync('git', ['add', '-A'], { cwd: root });
+    gitIn(root, 'add', '-A');
 
     expect(docFiles(root)).toEqual([
       'README.md',
@@ -216,8 +208,7 @@ describe('docFiles', () => {
   it('leaves out a tracked file that is gone from disk', () => {
     writeFileSync(join(root, 'a.md'), 'x');
     writeFileSync(join(root, 'b.md'), 'x');
-    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
-    execFileSync('git', ['add', '-A'], { cwd: root });
+    gitIn(root, 'add', '-A');
     rmSync(join(root, 'b.md'));
 
     expect(docFiles(root)).toEqual(['a.md']);
@@ -230,8 +221,7 @@ describe('docFiles', () => {
     mkdirSync(join(root, '.claude/rules'), { recursive: true });
     writeFileSync(join(root, 'docs/patterns/a.md'), 'x');
     symlinkSync('../../docs/patterns/a.md', join(root, '.claude/rules/a.md'));
-    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
-    execFileSync('git', ['add', '-A'], { cwd: root });
+    gitIn(root, 'add', '-A');
 
     expect(docFiles(root)).toEqual(['docs/patterns/a.md']);
   });

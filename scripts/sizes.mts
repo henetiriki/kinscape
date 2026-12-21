@@ -1,5 +1,4 @@
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
@@ -8,6 +7,7 @@ import {
   typedLines,
 } from '#ks/lib/design/exceptions.mts';
 import { isSizeFile } from '#ks/lib/design/sizes.mts';
+import { trackedFiles } from '#ks/scripts/tracked-files.mts';
 
 const TOKENS = 'design/kinscape.tokens.json';
 const BOARD = /^design\/canvas\/project\/[^/]+\.dc\.html$/;
@@ -33,12 +33,7 @@ export const run = (
   }
 };
 
-/* v8 ignore next 8 -- only true when run directly with node, not when imported */
+/* v8 ignore next 3 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
-  // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
-  const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
-    .split('\0')
-    .filter(path => path !== '' && existsSync(path));
-
-  run(process.cwd(), files);
+  run(process.cwd(), trackedFiles());
 }

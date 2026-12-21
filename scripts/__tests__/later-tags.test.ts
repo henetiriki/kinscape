@@ -1,20 +1,13 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { tracked } from '@ks/scripts/__tests__/tracked';
+import { linesWhere, readAll, tracked } from '@ks/scripts/__tests__/tracked';
 
 // The test builds the tag from parts, so this file does not match itself.
 const TAG = ['@', 'later'].join('');
 
 /** Each `path:line` where the tag has no ` #<number>` after it. */
 const untagged = (files: Record<string, string>): string[] =>
-  Object.entries(files).flatMap(([path, text]) =>
-    text
-      .split('\n')
-      .flatMap((line, index) =>
-        new RegExp(`${TAG}(?! #\\d)`).test(line) ? [`${path}:${index + 1}`] : []
-      )
-  );
+  linesWhere(files, line => new RegExp(`${TAG}(?! #\\d)`).test(line));
 
 describe('untagged', () => {
   it('flags the tag with no number', () => {
@@ -32,9 +25,7 @@ describe('untagged', () => {
 
 describe('the tracked source', () => {
   it('tags each unused export with an issue number', () => {
-    const files = Object.fromEntries(
-      tracked().map(path => [path, readFileSync(path, 'utf8')])
-    );
+    const files = readAll(tracked());
 
     expect(Object.keys(files)).toContain('app/@map/actions.ts');
     expect(untagged(files)).toEqual([]);

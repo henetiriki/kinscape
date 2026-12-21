@@ -1,27 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
+import { config } from '@ks/e2e/design-config';
 import { openScreen, runsScreenFree, wantedScreens } from '@ks/e2e/design-open';
 import { DESKTOP_ONLY, states } from '@ks/e2e/design-states';
 import { cutOffNow, LARGE_TEXT } from '@ks/e2e/large-text';
 import { wideNow } from '@ks/e2e/sideways';
-import { authStateFor, parseConfig } from '@ks/lib/design/check.mts';
+import { authStateFor } from '@ks/lib/design/check.mts';
 import { SIZES, verdictFor } from '@ks/lib/design/large-text.mts';
-import { FIXTURES } from '@ks/server/auth/fixtures.mts';
 
 // NFR-05, NFR-06: each screen holds at 200% root text size.
-const root = process.cwd();
-const config = parseConfig(
-  JSON.parse(readFileSync(join(root, 'design/screens.json'), 'utf8')),
-  {
-    accounts: FIXTURES.map(({ email }) => email),
-    snapshots: readdirSync(join(root, 'design/source'))
-      .filter(file => file.endsWith('.html'))
-      .map(file => file.slice(0, -'.html'.length)),
-    states: Object.keys(states),
-  }
-);
 
 for (const screen of wantedScreens(config.screens)) {
   test.describe(`large text: ${screen.name}`, () => {

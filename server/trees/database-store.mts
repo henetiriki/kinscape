@@ -27,14 +27,16 @@ import {
   parsePersonId,
   parseTreeId,
 } from '#ks/lib/domain/ids/ids.mts';
-import { MAX_LISTED } from '#ks/lib/domain/persons/schemas.mts';
-import { MAX_PINS } from '#ks/lib/domain/pins/schemas.mts';
 import { spanOf } from '#ks/lib/domain/pins/span.mts';
-import { MAX_PLACES } from '#ks/lib/domain/places/schemas.mts';
 import { endsOf } from '#ks/lib/domain/relationships/rules.mts';
-import { MAX_RELATIONSHIPS } from '#ks/lib/domain/relationships/schemas.mts';
 import { err, ok } from '#ks/lib/domain/result/result.mts';
-import { PAGE_SIZE } from '#ks/lib/domain/trees/page.mts';
+import {
+  MAX_LISTED,
+  MAX_PINS,
+  MAX_PLACES,
+  MAX_RELATIONSHIPS,
+  PAGE_SIZE,
+} from '#ks/server/trees/caps.mts';
 import { savedOrNotFound } from '#ks/server/trees/saved.mts';
 import { isVersion } from '#ks/server/trees/version.mts';
 

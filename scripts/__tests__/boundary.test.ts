@@ -1,19 +1,16 @@
 import { RuleTester } from 'eslint';
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { repoSources } from '@ks/scripts/__tests__/repo-sources';
 import {
   boundaryBreaks,
   clientImportsRule,
   isClient,
   SERVER_ONLY,
-  TOP_LEVEL,
 } from '@ks/scripts/safety.mts';
-import { readSources } from '@ks/scripts/sources.mts';
 
 // NFR-10. The server entry points open with `server-only`, and a `'use client'` file imports no
 // value from server/: the repo first, then fixtures.
-const ROOTS = ['app', 'features', 'lib', 'server'];
 
 const ENTRY = "import 'server-only';\nexport const a = 1;";
 
@@ -26,12 +23,7 @@ const CLIENT =
 
 describe('the repo', () => {
   it('keeps the boundary', () => {
-    const files = {
-      ...readSources(ROOTS),
-      ...Object.fromEntries(
-        TOP_LEVEL.map(path => [path, readFileSync(path, 'utf8')])
-      ),
-    };
+    const files = repoSources();
 
     expect(Object.keys(files)).toEqual(
       expect.arrayContaining([

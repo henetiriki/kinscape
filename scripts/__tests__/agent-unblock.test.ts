@@ -1,7 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gh } from '@ks/scripts/types.ts';
 
+import { muteConsole } from '@ks/scripts/__tests__/console';
+import { failWhen } from '@ks/scripts/__tests__/fail-when';
 import { run } from '@ks/scripts/agent-unblock.mts';
 
 const ENV = { GH_OWNER: 'tech-lead', GH_REPO: 'owner/repo' };
@@ -31,6 +33,8 @@ type World = {
 };
 
 describe('run', () => {
+  muteConsole();
+
   let append: ReturnType<typeof vi.fn<(file: string, text: string) => void>>;
   let gh: ReturnType<typeof vi.fn<Gh>>;
 
@@ -87,6 +91,39 @@ describe('run', () => {
 
   const comments = () =>
     gh.mock.calls.filter(([args]) => args[1] === 'comment');
+  // Runs for #5, which blocks the blocked issue #8 of this Type.
+  const freeBlocked8 = (type: string | undefined, world: World = {}) => {
+    fakeGh({
+      ...world,
+      blocking: [{ labels: ['status: blocked'], number: 8, type }],
+    });
+    run(['5'], ENV, gh, append);
+  };
+  const expectDraftEdit = () => {
+    expect(edits()[0][0]).toEqual([
+      'issue',
+      'edit',
+      '8',
+      '--remove-label',
+      'status: blocked',
+      '--add-label',
+      'status: draft',
+    ]);
+  };
+  // Runs for #5 and checks that its one comment goes to #8 and sends the issue to draft.
+  // Returns the comment body.
+  const commentOn8 = (env: Record<string, string>) => {
+    expect(run(['5'], env, gh, append)).toBe(0);
+
+    const [args, body] = comments()[0];
+
+    expect(args).toEqual(['issue', 'comment', '8', '--body-file', '-']);
+    expect(body).toContain('#5 is closed');
+    expect(body).toContain('`status: draft`');
+    expect(body).not.toContain('ready-for-dev');
+
+    return body as string;
+  };
   const edits = () => gh.mock.calls.filter(([args]) => args[1] === 'edit');
   const prReads = () =>
     gh.mock.calls.filter(
@@ -101,12 +138,6 @@ describe('run', () => {
 
   beforeEach(() => {
     append = vi.fn();
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe('usage', () => {
@@ -161,26 +192,12 @@ describe('run', () => {
       blocking: [{ labels: ['status: blocked'], number: 8, type: 'Spec' }],
     });
 
-    expect(run(['5'], ENV, gh, append)).toBe(0);
+    const body = commentOn8(ENV);
 
-    const [args, body] = comments()[0];
-
-    expect(args).toEqual(['issue', 'comment', '8', '--body-file', '-']);
-    expect(body).toContain('#5 is closed');
-    expect(body).toContain('`status: draft`');
-    expect(body).not.toContain('ready-for-dev');
     expect(body).toContain(
       '@tech-lead: run `/refine spec 8` to check the issue. Then set the status.'
     );
-    expect(edits()[0][0]).toEqual([
-      'issue',
-      'edit',
-      '8',
-      '--remove-label',
-      'status: blocked',
-      '--add-label',
-      'status: draft',
-    ]);
+    expectDraftEdit();
   });
 
   it('leaves an issue alone while another blocker is open', () => {
@@ -456,15 +473,7 @@ describe('run', () => {
         ],
       });
 
-      const working = gh.getMockImplementation() as Gh;
-
-      gh.mockImplementation((args, input) => {
-        if (args[1] === 'edit' && args[2] === '8') {
-          throw new Error('HTTP 502');
-        }
-
-        return working(args, input);
-      });
+      failWhen(gh, args => args[1] === 'edit' && args[2] === '8', 'HTTP 502');
 
       expect(run(['5'], WITH_OUTPUT, gh, append)).toBe(1);
       expect(console.error).toHaveBeenCalledWith('#8: HTTP 502');
@@ -496,28 +505,14 @@ describe('run', () => {
         ],
       });
 
-      expect(run(['5'], WITH_OUTPUT, gh, append)).toBe(0);
+      const body = commentOn8(WITH_OUTPUT);
 
-      const [args, body] = comments()[0];
-
-      expect(args).toEqual(['issue', 'comment', '8', '--body-file', '-']);
-      expect(body).toContain('#5 is closed');
       expect(body).toContain('#5 changed the design');
       expect(body).toContain('a new size and a new check');
-      expect(body).toContain('`status: draft`');
-      expect(body).not.toContain('ready-for-dev');
       expect(body).toContain(
         'Then run `/refine spec 8` to check the issue, and set the status.'
       );
-      expect(edits()[0][0]).toEqual([
-        'issue',
-        'edit',
-        '8',
-        '--remove-label',
-        'status: blocked',
-        '--add-label',
-        'status: draft',
-      ]);
+      expectDraftEdit();
       expect(unblocked()).toEqual([{ blockers: [5], number: 8 }]);
     });
 
@@ -662,11 +657,7 @@ describe('run', () => {
       ['Bug', 'bug'],
       ['Chore', 'chore'],
     ])('sends a freed %s to draft and reads no PR', (type, mode) => {
-      fakeGh({
-        ...DESIGN,
-        blocking: [{ labels: ['status: blocked'], number: 8, type }],
-      });
-      run(['5'], ENV, gh, append);
+      freeBlocked8(type, DESIGN);
 
       expect(edits()[0][0].at(-1)).toBe('status: draft');
       expect(comments()[0][1]).toContain(`run \`/refine ${mode} 8\` to check`);
@@ -677,10 +668,7 @@ describe('run', () => {
     it.each([['Intent'], [undefined]])(
       'sends a freed issue of Type %s to draft with no refine command',
       type => {
-        fakeGh({
-          blocking: [{ labels: ['status: blocked'], number: 8, type }],
-        });
-        run(['5'], ENV, gh, append);
+        freeBlocked8(type);
 
         expect(edits()[0][0].at(-1)).toBe('status: draft');
         expect(comments()[0][1]).toContain('@tech-lead: check the issue.');
@@ -708,15 +696,7 @@ describe('run', () => {
         ],
       });
 
-      const working = gh.getMockImplementation() as Gh;
-
-      gh.mockImplementation((args, input) => {
-        if (args.includes('merged')) {
-          throw new Error('HTTP 502');
-        }
-
-        return working(args, input);
-      });
+      failWhen(gh, args => args.includes('merged'), 'HTTP 502');
 
       expect(run(['5'], WITH_OUTPUT, gh, append)).toBe(1);
       expect(console.error).toHaveBeenCalledWith('#8: HTTP 502');
@@ -746,15 +726,7 @@ describe('run', () => {
         prFiles: { 60: ['design/canvas/a'] },
       });
 
-      const working = gh.getMockImplementation() as Gh;
-
-      gh.mockImplementation((args, input) => {
-        if (args[1]?.includes('/pulls/61/')) {
-          throw new Error('HTTP 404');
-        }
-
-        return working(args, input);
-      });
+      failWhen(gh, args => !!args[1]?.includes('/pulls/61/'), 'HTTP 404');
 
       expect(run(['5'], WITH_OUTPUT, gh, append)).toBe(1);
       expect(console.error).toHaveBeenCalledWith('#8: HTTP 404');

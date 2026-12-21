@@ -9,6 +9,13 @@ const css = readFileSync(
   join(process.cwd(), 'app/components/actions/PersonRow.module.css'),
   'utf8'
 );
+// The frame of a row (height, inset and anchor) lives in `.frame`, which `.cells` composes and `.row` takes.
+const rows = readFileSync(
+  join(process.cwd(), 'app/components/actions/row.module.css'),
+  'utf8'
+);
+const ROW_COMPOSES =
+  "composes: cells from '@ks/app/components/actions/row.module.css'";
 
 const row = (props: Partial<Parameters<typeof PersonRow>[0]> = {}) =>
   render(
@@ -114,7 +121,9 @@ it('anchors the hidden words to the row, so they add no scroll height to a list'
     'utf8'
   );
 
-  expect(/\.row \{[^}]*\}/.exec(css)![0]).toContain('position: relative');
+  expect(/\.row \{[^}]*\}/.exec(css)![0]).toContain(ROW_COMPOSES);
+  expect(/\.cells \{[^}]*\}/.exec(rows)![0]).toContain('composes: frame;');
+  expect(/\.frame \{[^}]*\}/.exec(rows)![0]).toContain('position: relative');
   expect(/\.withLink \{[^}]*\}/.exec(css)![0]).toContain('position: relative');
   expect(/\.phone \{[^}]*\}/.exec(css)![0]).toContain('position: relative');
   expect(/\.hidden \{[^}]*\}/.exec(dates)![0]).toContain('position: absolute');
@@ -246,7 +255,8 @@ it('shows Edit as an ArrowLink label, with no rule of its own', () => {
 
 // PPL-01
 it('is at least 52px tall on the People-list grid, and tints hover and pressed', () => {
-  expect(css).toContain('min-height: var(--size-row-l)');
+  expect(css).toContain(ROW_COMPOSES);
+  expect(rows).toContain('min-height: var(--size-row-l)');
   expect(css.replaceAll(/\s+/g, ' ')).toContain(
     'grid-template-columns: minmax(0, 1fr) var(--size-people-dates) var(--size-people-edit);'
   );

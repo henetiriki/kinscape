@@ -1,10 +1,11 @@
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 import type { Gh } from '#ks/scripts/types.ts';
 
+import { ghCli } from '#ks/scripts/gh-cli.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
 import { PLAN } from '#ks/scripts/plan-path.mts';
+import { guarded, isTarget, repoOf } from '#ks/scripts/review-args.mts';
 
 // Posts the findings of a review as file-level comments on a PR.
 // Usage: node scripts/review-findings.mts <PR number> <findings file>. GH_REPO or GITHUB_REPOSITORY
@@ -17,8 +18,6 @@ import { PLAN } from '#ks/scripts/plan-path.mts';
 
 type Finding = { body: string; path: string };
 
-const NUMBER = /^[1-9]\d*$/;
-const REPO = /^[\w.-]+\/[\w.-]+$/;
 const USAGE =
   'Usage: review-findings <PR number> <findings file>, with GH_REPO or GITHUB_REPOSITORY=<owner>/<repo> set';
 
@@ -81,15 +80,15 @@ export const run = (
   readFile: (path: string) => string
 ): number => {
   const [raw, file] = args;
-  const repo = env.GH_REPO || env.GITHUB_REPOSITORY || '';
+  const repo = repoOf(env);
 
-  if (!NUMBER.test(raw ?? '') || file === undefined || !REPO.test(repo)) {
+  if (!isTarget(raw, repo) || file === undefined) {
     console.error(USAGE);
 
     return 1;
   }
 
-  try {
+  return guarded(raw, () => {
     const findings = parse(readFile(file));
 
     if (findings.length === 0) {
@@ -111,25 +110,15 @@ export const run = (
     out(`Posted ${findings.length} findings.`);
 
     return 0;
-  } catch (error) {
-    console.error(`#${raw}: ${(error as Error).message}`);
-
-    return 1;
-  }
+  });
 };
 
-/* v8 ignore next 11 -- only true when run directly with node, not when imported */
+/* v8 ignore next 9 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
   process.exitCode = run(
     process.argv.slice(2),
     process.env,
-    (args, input) =>
-      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
-      execFileSync('gh', args, {
-        encoding: 'utf8',
-        input,
-        maxBuffer: 16 * 1024 * 1024,
-      }),
+    ghCli,
     text => console.log(text),
     file => readFileSync(file, 'utf8')
   );

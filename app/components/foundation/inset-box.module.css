@@ -1,0 +1,7 @@
+/* A recessed box of stacked lines on surface-2; the box sets its gap and padding. */
+.inset {
+  background: var(--surface-2);
+  border-radius: var(--radius-control);
+  display: flex;
+  flex-direction: column;
+}

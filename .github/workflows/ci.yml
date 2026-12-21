@@ -27,7 +27,7 @@ concurrency:
 # The automated checks that every change must pass.
 # Drafts are mostly plan PRs: only words runs on them. Every job runs on a push to main.
 jobs:
-  # Lints the code, finds unused code, checks the types and checks the format, with one `npm ci` for the four. A type
+  # Lints the code, finds unused and copied code, checks the types and checks the format, with one `npm ci` for the five. A type
   # error fails here and not late in e2e's build. Each check runs after an earlier one fails, so one
   # run shows every failure.
   quality:
@@ -48,6 +48,9 @@ jobs:
       - name: Find unused code
         if: ${{ !cancelled() }}
         run: npm run lint:knip
+      - name: Find copied code
+        if: ${{ !cancelled() }}
+        run: npm run lint:copies
       - name: Check the types
         if: ${{ !cancelled() }}
         run: npm run typecheck

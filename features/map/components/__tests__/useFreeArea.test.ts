@@ -1,3 +1,5 @@
+import type { RefObject } from 'react';
+
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -50,6 +52,12 @@ const setup = (overlayBox: Box) => {
   };
 };
 
+// The gaps of an overlay box 368px from the left of the layout, 88px from its top and 200px from its bottom.
+const BOX_GAPS = { bottom: 200, left: 368, right: 24, top: 88 };
+
+const gapsOf = (ref: RefObject<HTMLElement | null>) =>
+  renderHook(() => useFreeArea(ref)).result.current;
+
 beforeEach(() => {
   observer.mockClear();
   vi.stubGlobal('ResizeObserver', observer);
@@ -62,14 +70,8 @@ afterEach(() => {
 // NFR-05
 it('gives the gaps between each edge of the overlay box and the layout', () => {
   const { ref } = setup({ bottom: 600, left: 368, right: 976, top: 88 });
-  const { result } = renderHook(() => useFreeArea(ref));
 
-  expect(result.current).toEqual({
-    bottom: 200,
-    left: 368,
-    right: 24,
-    top: 88,
-  });
+  expect(gapsOf(ref)).toEqual(BOX_GAPS);
 });
 
 // NFR-05, NFR-06
@@ -177,12 +179,5 @@ it('measures the left and top gaps from the layout, not from the page', () => {
   );
   expect(overlay.parentElement).toBe(parent);
 
-  const { result } = renderHook(() => useFreeArea(ref));
-
-  expect(result.current).toEqual({
-    bottom: 200,
-    left: 368,
-    right: 24,
-    top: 88,
-  });
+  expect(gapsOf(ref)).toEqual(BOX_GAPS);
 });

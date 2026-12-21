@@ -44,6 +44,19 @@ const MAP = {
     longitude < 25 ? 'Cape Colony' : 'Orange Free State',
 };
 
+/** The form in its provider, with stub handlers that `props` can replace. */
+const inForm = (props: Partial<Parameters<typeof PinForm>[0]> = {}) => (
+  <QueryProvider>
+    <PinForm
+      map={MAP}
+      onCancel={vi.fn()}
+      onSave={vi.fn()}
+      onSaved={vi.fn()}
+      {...props}
+    />
+  </QueryProvider>
+);
+
 /** Answers `/data/places` with `places` and each other request with `people`. */
 const answer = (people: unknown, places: unknown = []) =>
   fetchStub.mockImplementation(async (url: string) =>
@@ -65,11 +78,7 @@ const setup = (
     ...props,
   };
 
-  render(
-    <QueryProvider>
-      <PinForm {...handlers} />
-    </QueryProvider>
-  );
+  render(inForm(handlers));
 
   return handlers;
 };
@@ -80,30 +89,78 @@ const NEXT_POINT = { latitude: -33.93, longitude: 18.42 };
 const coordinates = () =>
   (screen.getByLabelText('Coordinates') as HTMLInputElement).value;
 
+const precisionField = () =>
+  screen.getByLabelText('Precision') as HTMLSelectElement;
+const coordinatesField = () =>
+  screen.getByLabelText('Coordinates') as HTMLInputElement;
+
 const ready = () => screen.findByRole('combobox', { name: 'Person' });
 
-const fill = async (over: Record<string, string> = {}) => {
+/** Types "Maria" in the Person field and picks the first row. */
+const pickPerson = async () => {
   const person = await ready();
 
-  fireEvent.change(person, { target: { value: 'Maria' } });
+  edit(person, 'Maria');
   fireEvent.keyDown(person, { key: 'ArrowDown' });
   fireEvent.keyDown(person, { key: 'Enter' });
-  fireEvent.change(screen.getByLabelText('Event type'), {
-    target: { value: over.eventType ?? 'residence' },
-  });
-  fireEvent.change(screen.getByLabelText('Date'), {
-    target: { value: over.date ?? 'FROM 1840 TO 1855' },
-  });
-  fireEvent.change(screen.getByLabelText('Coordinates'), {
-    target: { value: over.coordinates ?? '-33.93, 18.42' },
-  });
-  fireEvent.change(screen.getByLabelText('Address as recorded'), {
-    target: { value: over.address ?? 'Farm Example, district Example' },
-  });
+};
+
+const fill = async (over: Record<string, string> = {}) => {
+  await pickPerson();
+  setField('Event type', over.eventType ?? 'residence');
+  setField('Date', over.date ?? 'FROM 1840 TO 1855');
+  setField('Coordinates', over.coordinates ?? '-33.93, 18.42');
+  setField(
+    'Address as recorded',
+    over.address ?? 'Farm Example, district Example'
+  );
+};
+
+const edit = (field: HTMLElement, value: string) =>
+  fireEvent.change(field, { target: { value } });
+
+const setField = (label: string, value: string) =>
+  edit(screen.getByLabelText(label), value);
+
+/** Checks the loading look of the Save button: off, with no spinner, and no Person field. */
+const expectSaveOff = () => {
+  const saveButton = screen.getByRole('button', {
+    name: 'Save',
+  }) as HTMLButtonElement;
+
+  expect(saveButton.disabled).toBe(true);
+  expect(within(saveButton).queryByRole('img', { hidden: true })).toBeNull();
+  expect(screen.queryByRole('combobox')).toBeNull();
+};
+
+/** Opens the form with a first load of the Persons that fails. */
+const renderPersonsFail = (
+  props: Partial<Parameters<typeof PinForm>[0]> = {}
+) => {
+  answer([PERSON]);
+  fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
+  render(inForm(props));
 };
 
 const save = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+const okSave = () =>
+  vi.fn<(input: unknown) => Promise<{ ok: boolean }>>(async () => ({
+    ok: true,
+  }));
+
+/** Saves and waits until the form tells the page that the save is done. */
+const saveAndWait = async (onSaved: unknown) => {
+  save();
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+};
+
+/** Saves and waits until the form tells the page that a save is done, at least once. */
+const saveUntilSaved = async (onSaved: unknown) => {
+  save();
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+};
 
 beforeEach(() => {
   fetchStub.mockReset();
@@ -114,8 +171,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const renderWithPoint = (point?: typeof POINT) => {
-  answer([PERSON]);
+/** Waits for the Persons and the Places, then lets the form render what they bring. */
+const settleLoads = async () => {
+  await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
+  await act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 20));
+  });
+};
+
+const renderWithPoint = (point?: typeof POINT, places: unknown = []) => {
+  answer([PERSON], places);
 
   const props = {
     map: MAP,
@@ -123,11 +188,7 @@ const renderWithPoint = (point?: typeof POINT) => {
     onSave: vi.fn(),
     onSaved: vi.fn(),
   };
-  const form = (at?: typeof POINT) => (
-    <QueryProvider>
-      <PinForm {...props} point={at} />
-    </QueryProvider>
-  );
+  const form = (at?: typeof POINT) => inForm({ ...props, point: at });
   const { rerender } = render(form(point));
 
   return (at?: typeof POINT) => rerender(form(at));
@@ -170,9 +231,7 @@ it('keeps typed coordinates when the point goes away, and lets the user type ove
   const change = renderWithPoint(POINT);
 
   await ready();
-  fireEvent.change(screen.getByLabelText('Coordinates'), {
-    target: { value: '-30, 20' },
-  });
+  setField('Coordinates', '-30, 20');
   expect(coordinates()).toBe('-30, 20');
   change(undefined);
   expect(coordinates()).toBe('-30, 20');
@@ -203,14 +262,11 @@ it('fixes the point and the precision of an existing Place', async () => {
 
 // PIN-01, PIN-06
 it('saves a Pin with the existing Place and sends no coordinates', async () => {
-  const onSave = vi.fn<(input: unknown) => Promise<{ ok: boolean }>>(
-    async () => ({ ok: true })
-  );
+  const onSave = okSave();
   const { onSaved } = setup({ onSave, place: PLACE });
 
   await fill({ coordinates: '' });
-  save();
-  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  await saveUntilSaved(onSaved);
 
   const sent = onSave.mock.calls[0]![0] as { place: Record<string, unknown> };
 
@@ -270,15 +326,9 @@ it('saves the precision, the sources and the notes', async () => {
   const { onSave } = setup();
 
   await fill();
-  fireEvent.change(screen.getByLabelText('Precision'), {
-    target: { value: 'farm' },
-  });
-  fireEvent.change(screen.getByLabelText('Sources'), {
-    target: { value: 'Deeds office, 1890' },
-  });
-  fireEvent.change(screen.getByLabelText('Notes'), {
-    target: { value: 'Moved here after the war.' },
-  });
+  setField('Precision', 'farm');
+  setField('Sources', 'Deeds office, 1890');
+  setField('Notes', 'Moved here after the war.');
   save();
 
   await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
@@ -307,12 +357,8 @@ it('shows an error and saves nothing for sources or notes over 10,000 characters
   const { onSave } = setup();
 
   await fill();
-  fireEvent.change(screen.getByLabelText('Sources'), {
-    target: { value: 'x'.repeat(10_001) },
-  });
-  fireEvent.change(screen.getByLabelText('Notes'), {
-    target: { value: 'y'.repeat(10_001) },
-  });
+  setField('Sources', 'x'.repeat(10_001));
+  setField('Notes', 'y'.repeat(10_001));
   save();
 
   expect(
@@ -335,7 +381,7 @@ it('shows an error and saves nothing for a precision outside the nine', async ()
   const precision = screen.getByLabelText('Precision') as HTMLSelectElement;
 
   precision.add(new Option('Planet', 'planet'));
-  fireEvent.change(precision, { target: { value: 'planet' } });
+  edit(precision, 'planet');
   save();
 
   await screen.findByText('Choose a precision.');
@@ -347,9 +393,7 @@ it('saves nothing when "Cancel" follows filled fields', async () => {
   const { onCancel, onSave } = setup();
 
   await fill();
-  fireEvent.change(screen.getByLabelText('Sources'), {
-    target: { value: 'Deeds office' },
-  });
+  setField('Sources', 'Deeds office');
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
   expect(onCancel).toHaveBeenCalledTimes(1);
@@ -358,16 +402,7 @@ it('saves nothing when "Cancel" follows filled fields', async () => {
 
 it('shows the loading look until the Persons arrive, with the Save button off', async () => {
   fetchStub.mockImplementation(() => new Promise(() => {}));
-  render(
-    <QueryProvider>
-      <PinForm
-        map={MAP}
-        onCancel={vi.fn()}
-        onSave={vi.fn()}
-        onSaved={vi.fn()}
-      />
-    </QueryProvider>
-  );
+  render(inForm());
 
   expect(screen.getByRole('heading', { name: 'Add a pin' })).toBeInstanceOf(
     HTMLElement
@@ -389,28 +424,11 @@ it('shows the loading look until the Persons arrive, with the Save button off', 
   expect(
     screen.getByRole('form', { name: 'Add a pin' }).getAttribute('aria-busy')
   ).toBe('true');
-  const save = screen.getByRole('button', {
-    name: 'Save',
-  }) as HTMLButtonElement;
-
-  expect(save.disabled).toBe(true);
-  expect(within(save).queryByRole('img', { hidden: true })).toBeNull();
-  expect(screen.queryByRole('combobox')).toBeNull();
+  expectSaveOff();
 });
 
 it('shows an alert and "Try again" when the Persons do not load, and loads them again', async () => {
-  answer([PERSON]);
-  fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
-  render(
-    <QueryProvider>
-      <PinForm
-        map={MAP}
-        onCancel={vi.fn()}
-        onSave={vi.fn()}
-        onSaved={vi.fn()}
-      />
-    </QueryProvider>
-  );
+  renderPersonsFail();
 
   expect((await screen.findByRole('alert')).textContent).toContain(
     "Couldn't load your people"
@@ -500,9 +518,7 @@ it('shows the error of a date that does not read, and of an address over 500 cha
 it('shows the live reading of "ABT 1850"', async () => {
   setup();
 
-  fireEvent.change(await screen.findByLabelText('Date'), {
-    target: { value: 'ABT 1850' },
-  });
+  edit(await screen.findByLabelText('Date'), 'ABT 1850');
 
   expect(document.body.textContent).toContain('Reads as');
 });
@@ -511,18 +527,10 @@ it('sends the checked input to onSave, then calls onSaved', async () => {
   const { onSave, onSaved } = setup();
 
   await fill();
-  fireEvent.change(screen.getByLabelText('Precision'), {
-    target: { value: 'farm' },
-  });
-  fireEvent.change(screen.getByLabelText('Sources'), {
-    target: { value: 'Deeds office, 1890' },
-  });
-  fireEvent.change(screen.getByLabelText('Notes'), {
-    target: { value: 'Moved here after the war.' },
-  });
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  setField('Precision', 'farm');
+  setField('Sources', 'Deeds office, 1890');
+  setField('Notes', 'Moved here after the war.');
+  await saveAndWait(onSaved);
 
   const [[input]] = vi.mocked(onSave).mock.calls as unknown as [
     [
@@ -673,7 +681,7 @@ it('leaves an Esc that closes the Person list to the list', async () => {
   const { onCancel } = setup();
   const person = await ready();
 
-  fireEvent.change(person, { target: { value: 'Maria' } });
+  edit(person, 'Maria');
   fireEvent.keyDown(person, { key: 'Escape' });
 
   expect(onCancel).not.toHaveBeenCalled();
@@ -753,11 +761,8 @@ it('fixes the precision with its note while the point is unchanged, and frees bo
   setupEdit();
   await ready();
 
-  const precision = () =>
-    screen.getByLabelText('Precision') as HTMLSelectElement;
-
-  expect(precision().value).toBe('town');
-  expect(precision().disabled).toBe(true);
+  expect(precisionField().value).toBe('town');
+  expect(precisionField().disabled).toBe(true);
   expect(
     screen.getByText('This is the precision of the Place.')
   ).toBeInstanceOf(HTMLElement);
@@ -765,10 +770,8 @@ it('fixes the precision with its note while the point is unchanged, and frees bo
     (screen.getByLabelText('Coordinates') as HTMLInputElement).disabled
   ).toBe(false);
 
-  fireEvent.change(screen.getByLabelText('Coordinates'), {
-    target: { value: '-30, 20' },
-  });
-  expect(precision().disabled).toBe(false);
+  setField('Coordinates', '-30, 20');
+  expect(precisionField().disabled).toBe(false);
   expect(screen.queryByText('This is the precision of the Place.')).toBeNull();
 });
 
@@ -776,37 +779,23 @@ it('shows the precision of the Place again when the typed point returns to the p
   setupEdit();
   await ready();
 
-  const precision = () =>
-    screen.getByLabelText('Precision') as HTMLSelectElement;
+  setField('Coordinates', '-30, 20');
+  edit(precisionField(), 'farm');
+  expect(precisionField().value).toBe('farm');
+  setField('Coordinates', '-29.12, 26.21');
 
-  fireEvent.change(screen.getByLabelText('Coordinates'), {
-    target: { value: '-30, 20' },
-  });
-  fireEvent.change(precision(), { target: { value: 'farm' } });
-  expect(precision().value).toBe('farm');
-  fireEvent.change(screen.getByLabelText('Coordinates'), {
-    target: { value: '-29.12, 26.21' },
-  });
-
-  expect(precision().disabled).toBe(true);
-  expect(precision().value).toBe('town');
+  expect(precisionField().disabled).toBe(true);
+  expect(precisionField().value).toBe('town');
 });
 
 it('counts a typed point that equals the point of the Place as unchanged, and a point with only the longitude changed as moved', async () => {
   setupEdit();
   await ready();
 
-  const precision = () =>
-    screen.getByLabelText('Precision') as HTMLSelectElement;
-
-  fireEvent.change(screen.getByLabelText('Coordinates'), {
-    target: { value: '-29.12, 26.21' },
-  });
-  expect(precision().disabled).toBe(true);
-  fireEvent.change(screen.getByLabelText('Coordinates'), {
-    target: { value: '-29.12, 26.5' },
-  });
-  expect(precision().disabled).toBe(false);
+  setField('Coordinates', '-29.12, 26.21');
+  expect(precisionField().disabled).toBe(true);
+  setField('Coordinates', '-29.12, 26.5');
+  expect(precisionField().disabled).toBe(false);
 });
 
 it('shows the loading look while the fields are pending, with Save off', async () => {
@@ -816,28 +805,12 @@ it('shows the loading look while the fields are pending, with Save off', async (
     HTMLElement
   );
   expect(screen.getAllByTestId('loading-bar')).toHaveLength(11);
-  const save = screen.getByRole('button', {
-    name: 'Save',
-  }) as HTMLButtonElement;
-
-  expect(save.disabled).toBe(true);
-  expect(within(save).queryByRole('img', { hidden: true })).toBeNull();
-  expect(screen.queryByRole('combobox')).toBeNull();
+  expectSaveOff();
 });
 
 it('shows the loading look until the Persons arrive, when the fields are there', () => {
   fetchStub.mockImplementation(() => new Promise(() => {}));
-  render(
-    <QueryProvider>
-      <PinForm
-        edit={{ id: PIN_ID, placeId: PLACE_ID, query: query() }}
-        map={MAP}
-        onCancel={vi.fn()}
-        onSave={vi.fn()}
-        onSaved={vi.fn()}
-      />
-    </QueryProvider>
-  );
+  render(inForm({ edit: { id: PIN_ID, placeId: PLACE_ID, query: query() } }));
 
   expect(screen.getAllByTestId('loading-bar')).toHaveLength(11);
 });
@@ -867,23 +840,13 @@ it('keeps the loading look while a failed query asks again', async () => {
 it('shows the Pin title when the fields and the Persons both fail, and asks again for both', async () => {
   const refetch = vi.fn();
 
-  answer([PERSON]);
-  fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
-  render(
-    <QueryProvider>
-      <PinForm
-        edit={{
-          id: PIN_ID,
-          placeId: PLACE_ID,
-          query: query({ data: undefined, isError: true, refetch }),
-        }}
-        map={MAP}
-        onCancel={vi.fn()}
-        onSave={vi.fn()}
-        onSaved={vi.fn()}
-      />
-    </QueryProvider>
-  );
+  renderPersonsFail({
+    edit: {
+      id: PIN_ID,
+      placeId: PLACE_ID,
+      query: query({ data: undefined, isError: true, refetch }),
+    },
+  });
 
   expect((await screen.findByRole('alert')).textContent).toContain(
     "Couldn't load this Pin"
@@ -897,19 +860,9 @@ it('shows the Pin title when the fields and the Persons both fail, and asks agai
 it('shows the Persons title when only the Persons fail, and asks again only for them', async () => {
   const refetch = vi.fn();
 
-  answer([PERSON]);
-  fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
-  render(
-    <QueryProvider>
-      <PinForm
-        edit={{ id: PIN_ID, placeId: PLACE_ID, query: query({ refetch }) }}
-        map={MAP}
-        onCancel={vi.fn()}
-        onSave={vi.fn()}
-        onSaved={vi.fn()}
-      />
-    </QueryProvider>
-  );
+  renderPersonsFail({
+    edit: { id: PIN_ID, placeId: PLACE_ID, query: query({ refetch }) },
+  });
 
   expect((await screen.findByRole('alert')).textContent).toContain(
     "Couldn't load your people"
@@ -923,12 +876,8 @@ it('saves an unchanged point as "stays" with the id and the version, and no prec
   const { onSave, onSaved } = setupEdit();
 
   await ready();
-  fireEvent.change(screen.getByLabelText('Date'), {
-    target: { value: 'FROM 1840 TO 1845' },
-  });
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  setField('Date', 'FROM 1840 TO 1845');
+  await saveAndWait(onSaved);
   expect(onSave).toHaveBeenCalledWith({
     address: '1 Church Street',
     date: 'FROM 1840 TO 1845',
@@ -946,15 +895,9 @@ it('saves a changed point as a new point with the precision', async () => {
   const { onSave, onSaved } = setupEdit();
 
   await ready();
-  fireEvent.change(screen.getByLabelText('Coordinates'), {
-    target: { value: '-33.93, 18.42' },
-  });
-  fireEvent.change(screen.getByLabelText('Precision'), {
-    target: { value: 'farm' },
-  });
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  setField('Coordinates', '-33.93, 18.42');
+  setField('Precision', 'farm');
+  await saveAndWait(onSaved);
 
   const [[input]] = vi.mocked(onSave).mock.calls as unknown as [
     [{ id: string; place: Record<string, unknown>; version: number }],
@@ -996,12 +939,8 @@ it('reads edit fields with no point as an add form does, and never sends "stays"
   save();
   await waitFor(() => expect(onSave).not.toHaveBeenCalled());
 
-  fireEvent.change(screen.getByLabelText('Coordinates'), {
-    target: { value: '-33.93, 18.42' },
-  });
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  setField('Coordinates', '-33.93, 18.42');
+  await saveAndWait(onSaved);
   expect(
     (vi.mocked(onSave).mock.calls[0] as unknown as [{ place: unknown }])[0]
       .place
@@ -1037,7 +976,7 @@ it('saves the Person that the user picks', async () => {
   const { onSave } = setupEdit({}, [PERSON, other]);
   const person = await ready();
 
-  fireEvent.change(person, { target: { value: 'Anna' } });
+  edit(person, 'Anna');
   fireEvent.keyDown(person, { key: 'ArrowDown' });
   fireEvent.keyDown(person, { key: 'Enter' });
   save();
@@ -1053,9 +992,7 @@ it('shows the error of an invalid date and saves nothing', async () => {
   const { onSave } = setupEdit();
 
   await ready();
-  fireEvent.change(screen.getByLabelText('Date'), {
-    target: { value: '31 FEB 1850' },
-  });
+  setField('Date', '31 FEB 1850');
   save();
 
   expect(
@@ -1069,9 +1006,7 @@ it('shows an alert and keeps the values when the edit save fails', async () => {
 
   vi.mocked(onSave).mockResolvedValue({ ok: false });
   await ready();
-  fireEvent.change(screen.getByLabelText('Date'), {
-    target: { value: '1851' },
-  });
+  setField('Date', '1851');
   save();
 
   expect(await screen.findByText("Couldn't save the pin")).toBeInstanceOf(
@@ -1113,10 +1048,13 @@ const placeField = () =>
   screen.getByLabelText('Place name') as HTMLInputElement;
 const placeReady = () =>
   waitFor(() => expect(placeField().disabled).toBe(false));
-const typePlace = async (text: string) => {
+const readyWithPlaces = async () => {
   await ready();
   await placeReady();
-  fireEvent.change(placeField(), { target: { value: text } });
+};
+const typePlace = async (text: string) => {
+  await readyWithPlaces();
+  edit(placeField(), text);
 };
 /** The rows of the Places list. The form has other options, such as the event types. */
 const placeRows = () =>
@@ -1129,10 +1067,12 @@ const pickRow = (name: string) =>
       'button'
     )
   );
-const precisionField = () =>
-  screen.getByLabelText('Precision') as HTMLSelectElement;
-const coordinatesField = () =>
-  screen.getByLabelText('Coordinates') as HTMLInputElement;
+/** Waits for the name of the edited Pin's Place, then types another name over it. */
+const typeOverEditedName = async () => {
+  await ready();
+  await waitFor(() => expect(placeField().value).toBe('Example Farm'));
+  edit(placeField(), 'Other');
+};
 const placeSaved = (onSave: (input: unknown) => Promise<{ ok: boolean }>) =>
   (
     vi.mocked(onSave).mock.calls[0] as unknown as [
@@ -1142,17 +1082,9 @@ const placeSaved = (onSave: (input: unknown) => Promise<{ ok: boolean }>) =>
 
 /** Fills what a fixed Place leaves to the user: the Person, the event type and the date. */
 const fillFixed = async () => {
-  const person = await ready();
-
-  fireEvent.change(person, { target: { value: 'Maria' } });
-  fireEvent.keyDown(person, { key: 'ArrowDown' });
-  fireEvent.keyDown(person, { key: 'Enter' });
-  fireEvent.change(screen.getByLabelText('Event type'), {
-    target: { value: 'residence' },
-  });
-  fireEvent.change(screen.getByLabelText('Date'), {
-    target: { value: '1850' },
-  });
+  await pickPerson();
+  setField('Event type', 'residence');
+  setField('Date', '1850');
 };
 
 it('lists a named Place with its precision and its Polity on the Map date', async () => {
@@ -1204,11 +1136,9 @@ it('pick and Save: saves the existing Place and no new point', async () => {
 
   await fill();
   await placeReady();
-  fireEvent.change(placeField(), { target: { value: 'Riet' } });
+  edit(placeField(), 'Riet');
   pickRow('Rietfontein');
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ id: RIET_ID, kind: 'existing' });
 });
 
@@ -1216,7 +1146,7 @@ it('an edit of the text drops the pick and restores Coordinates and Precision (D
   setup({ point: POINT }, [PERSON], [RIETFONTEIN]);
   await typePlace('Riet');
   pickRow('Rietfontein');
-  fireEvent.change(placeField(), { target: { value: 'Rietfontei' } });
+  edit(placeField(), 'Rietfontei');
 
   expect(coordinatesField().value).toBe('-28.740000, 25.310000');
   expect(coordinatesField().disabled).toBe(false);
@@ -1226,26 +1156,13 @@ it('an edit of the text drops the pick and restores Coordinates and Precision (D
 });
 
 it('a map click during a pick drops the pick, so Coordinates shows the clicked point (D2)', async () => {
-  answer([PERSON], [RIETFONTEIN]);
-
-  const props = {
-    map: MAP,
-    onCancel: vi.fn(),
-    onSave: vi.fn(),
-    onSaved: vi.fn(),
-  };
-  const form = (point: typeof POINT) => (
-    <QueryProvider>
-      <PinForm {...props} point={point} />
-    </QueryProvider>
-  );
-  const { rerender } = render(form(POINT));
+  const change = renderWithPoint(POINT, [RIETFONTEIN]);
 
   await typePlace('Riet');
   pickRow('Rietfontein');
   expect(coordinatesField().value).toBe('-30.550000, 24.350000');
 
-  rerender(form(NEXT_POINT));
+  change(NEXT_POINT);
 
   expect(coordinatesField().value).toBe('-33.930000, 18.420000');
   expect(coordinatesField().disabled).toBe(false);
@@ -1259,12 +1176,10 @@ it('saves a typed text with no pick as a new point with that name, and says so i
 
   await fill();
   await placeReady();
-  fireEvent.change(placeField(), { target: { value: ' Somewhere ' } });
+  edit(placeField(), ' Somewhere ');
   screen.getByText('A new Place named Somewhere');
   screen.getByText('No places match');
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toMatchObject({
     kind: 'new',
     latitude: -33.93,
@@ -1288,11 +1203,9 @@ it('saves no name for an empty text or a text of spaces, and shows no helper', a
 
   await fill();
   await placeReady();
-  fireEvent.change(placeField(), { target: { value: '  ' } });
+  edit(placeField(), ' ');
   expect(screen.queryByText(/A new Place named/)).toBeNull();
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).not.toHaveProperty('name');
 });
 
@@ -1302,23 +1215,21 @@ it('shows the error and saves nothing for a name of 201 characters, and saves 20
 
   await fill();
   await placeReady();
-  fireEvent.change(placeField(), { target: { value: 'x'.repeat(201) } });
+  edit(placeField(), 'x'.repeat(201));
   save();
 
   await screen.findByText('Use 200 characters or fewer.');
   expect(onSave).not.toHaveBeenCalled();
 
-  fireEvent.change(placeField(), { target: { value: 'x'.repeat(200) } });
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  edit(placeField(), 'x'.repeat(200));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toMatchObject({ name: 'x'.repeat(200) });
 });
 
 it('shows no helper for an emptied field', async () => {
   setup({}, [PERSON], [RIETFONTEIN]);
   await typePlace('Riet');
-  fireEvent.change(placeField(), { target: { value: '  ' } });
+  edit(placeField(), ' ');
   expect(screen.queryByText(/A new Place named/)).toBeNull();
 });
 
@@ -1328,17 +1239,14 @@ it('Fixed Place with a name: shows it as text on the Map date, and saves "existi
   await fillFixed();
   await screen.findByText('Example Farm');
   expect(screen.queryByRole('combobox', { name: 'Place name' })).toBeNull();
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ id: PLACE_ID, kind: 'existing' });
 });
 
 // EXP-04, M3.3.13
 it('Fixed Place with no name: an editable field with the helper "Name this place"', async () => {
   setup({ place: FIXED });
-  await ready();
-  await placeReady();
+  await readyWithPlaces();
 
   expect(placeField().value).toBe('');
   expect(placeField().readOnly).toBe(false);
@@ -1352,12 +1260,10 @@ it('Fixed Place with no name: saves the text as the name of the existing Place',
 
   await fillFixed();
   await placeReady();
-  fireEvent.change(placeField(), { target: { value: ' Rietfontein ' } });
+  edit(placeField(), ' Rietfontein ');
   screen.getByText('Name this place');
   expect(screen.queryByRole('listbox')).toBeNull();
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({
     id: PLACE_ID,
     kind: 'existing',
@@ -1371,9 +1277,7 @@ it('Fixed Place with no name: an empty text saves no name', async () => {
 
   await fillFixed();
   await placeReady();
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ id: PLACE_ID, kind: 'existing' });
 });
 
@@ -1383,7 +1287,7 @@ it('Fixed Place with no name: shows the error and saves nothing for 201 characte
 
   await fillFixed();
   await placeReady();
-  fireEvent.change(placeField(), { target: { value: 'x'.repeat(201) } });
+  edit(placeField(), 'x'.repeat(201));
   save();
 
   await screen.findByText('Use 200 characters or fewer.');
@@ -1394,17 +1298,7 @@ it('Fixed Place with a name: a disabled empty field while the Places load (D6)',
   fetchStub.mockImplementation(async (url: string) =>
     url === '/data/places' ? new Promise(() => {}) : Response.json([PERSON])
   );
-  render(
-    <QueryProvider>
-      <PinForm
-        map={MAP}
-        onCancel={vi.fn()}
-        onSave={vi.fn()}
-        onSaved={vi.fn()}
-        place={FIXED}
-      />
-    </QueryProvider>
-  );
+  render(inForm({ place: FIXED }));
   await ready();
 
   expect(placeField().disabled).toBe(true);
@@ -1417,17 +1311,7 @@ it('Fixed Place with a name: a disabled field after a failed load of the Places 
       ? new Response(null, { status: 401 })
       : Response.json([PERSON])
   );
-  render(
-    <QueryProvider>
-      <PinForm
-        map={MAP}
-        onCancel={vi.fn()}
-        onSave={vi.fn()}
-        onSaved={vi.fn()}
-        place={FIXED}
-      />
-    </QueryProvider>
-  );
+  render(inForm({ place: FIXED }));
   await ready();
 
   await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
@@ -1455,16 +1339,7 @@ it('disables the field while the Places load, and keeps Coordinates enabled (D6)
   fetchStub.mockImplementation(async (url: string) =>
     url === '/data/places' ? new Promise(() => {}) : Response.json([PERSON])
   );
-  render(
-    <QueryProvider>
-      <PinForm
-        map={MAP}
-        onCancel={vi.fn()}
-        onSave={vi.fn()}
-        onSaved={vi.fn()}
-      />
-    </QueryProvider>
-  );
+  render(inForm());
   await ready();
 
   expect(placeField().disabled).toBe(true);
@@ -1477,16 +1352,7 @@ it('disables the field after a failed load of the Places (D6)', async () => {
       ? new Response(null, { status: 401 })
       : Response.json([PERSON])
   );
-  render(
-    <QueryProvider>
-      <PinForm
-        map={MAP}
-        onCancel={vi.fn()}
-        onSave={vi.fn()}
-        onSaved={vi.fn()}
-      />
-    </QueryProvider>
-  );
+  render(inForm());
   await ready();
 
   await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
@@ -1505,8 +1371,7 @@ it('Edit: shows the name and the helper of the Place of the Pin', async () => {
 // EXP-04, M3.3.13 (D1 A, D7 A)
 it('Edit: a Pin at a Place with no name shows an empty field and the helper "Name this place"', async () => {
   setupEdit({}, [PERSON], [RIETFONTEIN]);
-  await ready();
-  await placeReady();
+  await readyWithPlaces();
 
   expect(placeField().value).toBe('');
   screen.getByText('Name this place');
@@ -1516,13 +1381,10 @@ it('Edit: a Pin at a Place with no name shows an empty field and the helper "Nam
 it('Edit: the text names the Place with no name, and the helper stays', async () => {
   const { onSave, onSaved } = setupEdit({}, [PERSON], [RIETFONTEIN]);
 
-  await ready();
-  await placeReady();
-  fireEvent.change(placeField(), { target: { value: 'Rietfontein' } });
+  await readyWithPlaces();
+  edit(placeField(), 'Rietfontein');
   screen.getByText('Name this place');
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ kind: 'stays', name: 'Rietfontein' });
 });
 
@@ -1530,14 +1392,11 @@ it('Edit: the text names the Place with no name, and the helper stays', async ()
 it('Edit: a moved point with a text saves a new Place with that name', async () => {
   const { onSave, onSaved } = setupEdit({}, [PERSON], [RIETFONTEIN]);
 
-  await ready();
-  await placeReady();
-  fireEvent.change(coordinatesField(), { target: { value: '-30, 20' } });
-  fireEvent.change(placeField(), { target: { value: 'Rietfontein' } });
+  await readyWithPlaces();
+  edit(coordinatesField(), '-30, 20');
+  edit(placeField(), 'Rietfontein');
   screen.getByText('A new Place named Rietfontein');
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toMatchObject({
     kind: 'new',
     latitude: -30,
@@ -1550,12 +1409,8 @@ it('Edit: a moved point with a text saves a new Place with that name', async () 
 it('Edit: the text of a Pin at a named Place sends no name', async () => {
   const { onSave, onSaved } = setupEdit({}, [PERSON], [EXAMPLE_FARM]);
 
-  await ready();
-  await waitFor(() => expect(placeField().value).toBe('Example Farm'));
-  fireEvent.change(placeField(), { target: { value: 'Other' } });
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await typeOverEditedName();
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ kind: 'stays' });
 });
 
@@ -1563,9 +1418,8 @@ it('Edit: the text of a Pin at a named Place sends no name', async () => {
 it('Edit: shows the error and saves nothing for a name of 201 characters', async () => {
   const { onSave } = setupEdit({}, [PERSON], [RIETFONTEIN]);
 
-  await ready();
-  await placeReady();
-  fireEvent.change(placeField(), { target: { value: 'x'.repeat(201) } });
+  await readyWithPlaces();
+  edit(placeField(), 'x'.repeat(201));
   save();
 
   await screen.findByText('Use 200 characters or fewer.');
@@ -1575,28 +1429,22 @@ it('Edit: shows the error and saves nothing for a name of 201 characters', async
 it('Edit: a pick of another Place moves the Pin to it', async () => {
   const { onSave, onSaved } = setupEdit({}, [PERSON], [EXAMPLE_FARM, RIETKUIL]);
 
-  await ready();
-  await placeReady();
-  fireEvent.change(placeField(), { target: { value: 'Rietk' } });
+  await readyWithPlaces();
+  edit(placeField(), 'Rietk');
   pickRow('Rietkuil');
   expect(coordinatesField().value).toBe('-29.500000, 26.100000');
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ id: RIETKUIL_ID, kind: 'existing' });
 });
 
 it('Edit: a pick of the own Place of the Pin sends "stays", also after the point moved', async () => {
   const { onSave, onSaved } = setupEdit({}, [PERSON], [EXAMPLE_FARM]);
 
-  await ready();
-  await placeReady();
-  fireEvent.change(coordinatesField(), { target: { value: '-30, 20' } });
-  fireEvent.change(placeField(), { target: { value: 'Example' } });
+  await readyWithPlaces();
+  edit(coordinatesField(), '-30, 20');
+  edit(placeField(), 'Example');
   pickRow('Example Farm');
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ kind: 'stays' });
 });
 
@@ -1614,27 +1462,20 @@ it('Edit: a Place id that does not match the point of the fields shows no name, 
     [RIETFONTEIN]
   );
 
-  await ready();
-  await placeReady();
+  await readyWithPlaces();
   expect(placeField().value).toBe('');
-  fireEvent.change(placeField(), { target: { value: 'Riet' } });
+  edit(placeField(), 'Riet');
   pickRow('Rietfontein');
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ id: RIET_ID, kind: 'existing' });
 });
 
 it('Edit: text with no pick changes nothing', async () => {
   const { onSave, onSaved } = setupEdit({}, [PERSON], [EXAMPLE_FARM]);
 
-  await ready();
-  await waitFor(() => expect(placeField().value).toBe('Example Farm'));
-  fireEvent.change(placeField(), { target: { value: 'Other' } });
+  await typeOverEditedName();
   screen.getByText('Pick a place from the list');
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ kind: 'stays' });
 });
 
@@ -1643,11 +1484,11 @@ it('Edit: a move of Coordinates empties the field, and the Place point brings th
   await ready();
   await waitFor(() => expect(placeField().value).toBe('Example Farm'));
 
-  fireEvent.change(coordinatesField(), { target: { value: '-30, 20' } });
+  edit(coordinatesField(), '-30, 20');
   expect(placeField().value).toBe('');
   expect(screen.queryByText('Town or city · Orange Free State')).toBeNull();
 
-  fireEvent.change(coordinatesField(), { target: { value: '-29.12, 26.21' } });
+  edit(coordinatesField(), '-29.12, 26.21');
   expect(placeField().value).toBe('Example Farm');
 });
 
@@ -1698,8 +1539,7 @@ it('shows the helper of the date and of the coordinates, and turns off the spell
 
 it('turns off the spell check of the name of a fixed Place with no name', async () => {
   setup({ place: FIXED });
-  await ready();
-  await placeReady();
+  await readyWithPlaces();
 
   expect(placeField().getAttribute('spellcheck')).toBe('false');
 });
@@ -1731,16 +1571,7 @@ it('calls the latest onCancel on Esc', async () => {
 
   const first = vi.fn();
   const second = vi.fn();
-  const form = (onCancel: () => void) => (
-    <QueryProvider>
-      <PinForm
-        map={MAP}
-        onCancel={onCancel}
-        onSave={vi.fn()}
-        onSaved={vi.fn()}
-      />
-    </QueryProvider>
-  );
+  const form = (onCancel: () => void) => inForm({ onCancel });
   const { rerender } = render(form(first));
 
   await ready();
@@ -1754,24 +1585,12 @@ it('calls the latest onCancel on Esc', async () => {
 it('keeps the loading look while the fields are pending after the Persons arrive, then shows their point', async () => {
   answer([PERSON]);
 
-  const form = (over: Partial<EditQuery>) => (
-    <QueryProvider>
-      <PinForm
-        edit={{ id: PIN_ID, placeId: PLACE_ID, query: query(over) }}
-        map={MAP}
-        onCancel={vi.fn()}
-        onSave={vi.fn()}
-        onSaved={vi.fn()}
-      />
-    </QueryProvider>
-  );
+  const form = (over: Partial<EditQuery>) =>
+    inForm({ edit: { id: PIN_ID, placeId: PLACE_ID, query: query(over) } });
   const { rerender } = render(form({ data: undefined, isPending: true }));
 
   // The Persons and the Places load while the fields are still pending.
-  await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
-  await act(async () => {
-    await new Promise(resolve => setTimeout(resolve, 20));
-  });
+  await settleLoads();
   expect(screen.getAllByTestId('loading-bar')).toHaveLength(11);
   rerender(form({}));
   await ready();
@@ -1783,10 +1602,7 @@ it('keeps the loading look while a failed query of the fields asks again after t
   setupEdit({ data: undefined, isError: true, isFetching: true });
 
   // The Persons and the Places load while the fields ask again.
-  await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
-  await act(async () => {
-    await new Promise(resolve => setTimeout(resolve, 20));
-  });
+  await settleLoads();
 
   expect(screen.getAllByTestId('loading-bar')).toHaveLength(11);
 });
@@ -1795,7 +1611,7 @@ it('counts a point with only the latitude changed as moved', async () => {
   setupEdit();
   await ready();
 
-  fireEvent.change(coordinatesField(), { target: { value: '-30, 26.21' } });
+  edit(coordinatesField(), '-30, 26.21');
 
   expect(precisionField().disabled).toBe(false);
 });
@@ -1810,9 +1626,7 @@ it('hides the failed alert when a retry saves', async () => {
   await fill();
   save();
   await screen.findByText("Couldn't save the pin");
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(screen.queryByText("Couldn't save the pin")).toBeNull();
 });
 
@@ -1822,20 +1636,17 @@ it('Edit: a pick of another Place at the same point moves the Pin to it', async 
   const annex = named(annexId, 'Example Annex', [-29.12, 26.21]);
   const { onSave, onSaved } = setupEdit({}, [PERSON], [EXAMPLE_FARM, annex]);
 
-  await ready();
-  await placeReady();
-  fireEvent.change(placeField(), { target: { value: 'Example An' } });
+  await readyWithPlaces();
+  edit(placeField(), 'Example An');
   pickRow('Example Annex');
-  save();
-
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ id: annexId, kind: 'existing' });
 });
 
 it('asks for no pick when the text is only spaces', async () => {
   setup({}, [PERSON], [RIETFONTEIN]);
   await typePlace('Riet');
-  fireEvent.change(placeField(), { target: { value: '  ' } });
+  edit(placeField(), ' ');
   expect(screen.queryByText('Pick a place from the list')).toBeNull();
 });
 
@@ -1844,34 +1655,18 @@ it('Edit: shows no helper after the user empties the field of a named Place', as
   await ready();
   await waitFor(() => expect(placeField().value).toBe('Example Farm'));
 
-  fireEvent.change(placeField(), { target: { value: '' } });
+  edit(placeField(), '');
 
   expect(screen.queryByText('Pick a place from the list')).toBeNull();
   expect(screen.queryByText('Town or city · Orange Free State')).toBeNull();
 });
 
 it('keeps a pick when the point of the map click goes away', async () => {
-  answer([PERSON], [RIETFONTEIN]);
-
-  const props = {
-    map: MAP,
-    onCancel: vi.fn(),
-    onSave: vi.fn(),
-    onSaved: vi.fn(),
-  };
-  const { rerender } = render(
-    <QueryProvider>
-      <PinForm {...props} point={POINT} />
-    </QueryProvider>
-  );
+  const change = renderWithPoint(POINT, [RIETFONTEIN]);
 
   await typePlace('Riet');
   pickRow('Rietfontein');
-  rerender(
-    <QueryProvider>
-      <PinForm {...props} />
-    </QueryProvider>
-  );
+  change();
 
   expect(coordinatesField().value).toBe('-30.550000, 24.350000');
   expect(coordinatesField().disabled).toBe(true);
@@ -1905,7 +1700,7 @@ const addressField = () =>
   screen.getByRole('combobox', { name: 'Address as recorded' });
 /** Types an address, presses Look up and picks the first row. */
 const lookUpPick = async () => {
-  fireEvent.change(addressField(), { target: { value: 'Example Farm' } });
+  edit(addressField(), 'Example Farm');
   fireEvent.click(lookUpButton());
   await screen.findByRole('listbox', { name: 'Address matches' });
   fireEvent.keyDown(addressField(), { key: 'Enter' });
@@ -1929,8 +1724,8 @@ it('lets the user edit Coordinates and Precision after a pick', async () => {
   lookUpSetup();
   await ready();
   await lookUpPick();
-  fireEvent.change(coordinatesField(), { target: { value: '-30, 20' } });
-  fireEvent.change(precisionField(), { target: { value: 'farm' } });
+  edit(coordinatesField(), '-30, 20');
+  edit(precisionField(), 'farm');
 
   expect(coordinatesField().value).toBe('-30, 20');
   expect(precisionField().value).toBe('farm');
@@ -1955,15 +1750,12 @@ it('empties the Place name field on a Look up pick, and a Place name pick then w
 });
 
 it('saves a new Place at the point of a Look up pick', async () => {
-  const onSave = vi.fn<(input: unknown) => Promise<{ ok: boolean }>>(
-    async () => ({ ok: true })
-  );
+  const onSave = okSave();
   const { onSaved } = lookUpSetup({ onSave });
 
   await fillFixed();
   await lookUpPick();
-  save();
-  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  await saveUntilSaved(onSaved);
 
   expect(placeSaved(onSave)).toMatchObject({
     kind: 'new',
@@ -1977,7 +1769,7 @@ it('saves a new Place at the point of a Look up pick', async () => {
 it('disables Look up for a fixed Place', async () => {
   lookUpSetup({ place: FIXED });
   await ready();
-  fireEvent.change(addressField(), { target: { value: 'Example Farm' } });
+  edit(addressField(), 'Example Farm');
   expect((lookUpButton() as HTMLButtonElement).disabled).toBe(true);
 });
 
@@ -1994,9 +1786,7 @@ it('shows Look up in the edit form, with the saved address', async () => {
 
 // PIN-01 (GEO.5 D8)
 it('empties the Place name field on a pick in the edit form, and a save gives the Pin a new Place', async () => {
-  const onSave = vi.fn<(input: unknown) => Promise<{ ok: boolean }>>(
-    async () => ({ ok: true })
-  );
+  const onSave = okSave();
   const { onSaved, showPoint } = lookUpSetup({
     edit: { id: PIN_ID, placeId: PLACE_ID, query: query() },
     onSave,
@@ -2007,8 +1797,7 @@ it('empties the Place name field on a pick in the edit form, and a save gives th
   expect(placeField().value).toBe('');
   expect(coordinatesField().value).toBe('-32.250000, 24.540000');
   expect(showPoint).toHaveBeenCalledWith([24.54, -32.25]);
-  save();
-  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  await saveUntilSaved(onSaved);
 
   expect(placeSaved(onSave)).toMatchObject({
     kind: 'new',
@@ -2034,16 +1823,13 @@ it('shows "Use this name" after a pick, and a press fills the Place name field',
 });
 
 it('saves the used name as the name of the new Place, with no dates', async () => {
-  const onSave = vi.fn<(input: unknown) => Promise<{ ok: boolean }>>(
-    async () => ({ ok: true })
-  );
+  const onSave = okSave();
   const { onSaved } = lookUpSetup({ onSave });
 
   await fillFixed();
   await lookUpPick();
   fireEvent.click(useThisName()!);
-  save();
-  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  await saveUntilSaved(onSaved);
 
   expect(placeSaved(onSave)).toMatchObject({
     kind: 'new',
@@ -2064,7 +1850,7 @@ it('hides "Use this name" when the point is no longer the pick point, and when a
   lookUpSetup({}, [RIETFONTEIN]);
   await ready();
   await lookUpPick();
-  fireEvent.change(coordinatesField(), { target: { value: '-30, 20' } });
+  edit(coordinatesField(), '-30, 20');
   expect(useThisName()).toBeNull();
 
   await lookUpPick();
@@ -2144,12 +1930,9 @@ it('saves a Pin with no Place with the control on, and no coordinates', async ()
   const { onSave, onSaved } = setup();
 
   await fillFixed();
-  fireEvent.change(screen.getByLabelText('Address as recorded'), {
-    target: { value: 'Farm Example' },
-  });
+  setField('Address as recorded', 'Farm Example');
   toggle();
-  save();
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
 
   expect(
     (vi.mocked(onSave).mock.calls[0] as unknown as [Record<string, unknown>])[0]
@@ -2224,9 +2007,9 @@ it('asks for a date with the control on and no date', async () => {
 it('brings back the Place fields with their values when the control goes off', async () => {
   lookUpSetup({}, [RIETFONTEIN]);
   await typePlace('Riet');
-  fireEvent.change(coordinatesField(), { target: { value: '-30, 20' } });
-  fireEvent.change(precisionField(), { target: { value: 'farm' } });
-  fireEvent.change(addressField(), { target: { value: 'Farm Example' } });
+  edit(coordinatesField(), '-30, 20');
+  edit(precisionField(), 'farm');
+  edit(addressField(), 'Farm Example');
   toggle();
   toggle();
 
@@ -2250,16 +2033,12 @@ it('keeps a map click made while the control is on, and shows it when the contro
 it('keeps the address in the plain field when it has no Look up', async () => {
   setup();
   await ready();
-  fireEvent.change(screen.getByLabelText('Address as recorded'), {
-    target: { value: 'Farm Example' },
-  });
+  setField('Address as recorded', 'Farm Example');
   toggle();
   expect(
     (screen.getByLabelText('Address as recorded') as HTMLInputElement).value
   ).toBe('Farm Example');
-  fireEvent.change(screen.getByLabelText('Address as recorded'), {
-    target: { value: 'Farm Other' },
-  });
+  setField('Address as recorded', 'Farm Other');
   toggle();
   expect(
     (screen.getByLabelText('Address as recorded') as HTMLInputElement).value
@@ -2288,9 +2067,8 @@ it('gives a Pin its own Place when the control goes off, a point is typed and th
 
   await ready();
   toggle();
-  fireEvent.change(coordinatesField(), { target: { value: '-33.93, 18.42' } });
-  save();
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  edit(coordinatesField(), '-33.93, 18.42');
+  await saveAndWait(onSaved);
 
   expect(placeSaved(onSave)).toMatchObject({
     kind: 'new',
@@ -2304,8 +2082,7 @@ it('takes the Place from a Pin when the control goes on, and saves "none"', asyn
 
   await ready();
   toggle();
-  save();
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
 
   expect(placeSaved(onSave)).toEqual({ kind: 'none' });
 });
@@ -2316,8 +2093,7 @@ it('keeps the Place of a Pin whose control goes on and then off', async () => {
   await ready();
   toggle();
   toggle();
-  save();
-  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await saveAndWait(onSaved);
 
   expect(placeSaved(onSave)).toEqual({ kind: 'stays' });
 });
@@ -2351,21 +2127,14 @@ it('shows no hint for an Unmapped pin or a Pin with its own Place', async () => 
 it('turns the control on when the fields of a Pin with no Place load late', async () => {
   answer([PERSON]);
 
-  const form = (data?: EditQuery['data']) => (
-    <QueryProvider>
-      <PinForm
-        edit={{
-          id: PIN_ID,
-          placeId: PLACE_ID,
-          query: query({ data, isPending: data === undefined }),
-        }}
-        map={MAP}
-        onCancel={vi.fn()}
-        onSave={vi.fn()}
-        onSaved={vi.fn()}
-      />
-    </QueryProvider>
-  );
+  const form = (data?: EditQuery['data']) =>
+    inForm({
+      edit: {
+        id: PIN_ID,
+        placeId: PLACE_ID,
+        query: query({ data, isPending: data === undefined }),
+      },
+    });
   const { rerender } = render(form());
 
   rerender(form(UNPLACED as EditQuery['data']));

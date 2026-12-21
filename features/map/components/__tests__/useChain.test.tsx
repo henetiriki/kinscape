@@ -14,6 +14,19 @@ const DATA = squareLookup(asDay(10), asDay(100));
 const shown = (node: unknown) =>
   render(<>{node as never}</>).container.textContent;
 
+// A chain whose polities source holds the data, on the given Map date.
+const loadedChain = (day: number) => {
+  const chain = renderHook(({ day: shownDay }) => useChain(shownDay), {
+    initialProps: { day: asDay(day) },
+  });
+
+  act(() =>
+    chain.result.current.lookupSource.onData(polityCollection(DATA) as never)
+  );
+
+  return chain;
+};
+
 describe('useChain', () => {
   // MAP-07
   it('shows the loading bar until the data arrives, then the names at the point', () => {
@@ -30,13 +43,7 @@ describe('useChain', () => {
   });
 
   it('says that no boundary is known at a point that no shape holds, and on a day with none', () => {
-    const { rerender, result } = renderHook(({ day }) => useChain(day), {
-      initialProps: { day: asDay(50) },
-    });
-
-    act(() =>
-      result.current.lookupSource.onData(polityCollection(DATA) as never)
-    );
+    const { rerender, result } = loadedChain(50);
 
     expect(shown(result.current.chainAt(OUTSIDE))).toBe(
       'No boundary known on this date'
@@ -50,13 +57,8 @@ describe('useChain', () => {
   });
 
   it('gives the rows of the new Map date', () => {
-    const { rerender, result } = renderHook(({ day }) => useChain(day), {
-      initialProps: { day: asDay(5) },
-    });
+    const { rerender, result } = loadedChain(5);
 
-    act(() =>
-      result.current.lookupSource.onData(polityCollection(DATA) as never)
-    );
     expect(shown(result.current.chainAt(INSIDE))).toBe(
       'No boundary known on this date'
     );
@@ -86,13 +88,7 @@ describe('useChain', () => {
 
   // EXP-04
   it('gives the name of the first Polity at the point, or none (D5, D12)', () => {
-    const { rerender, result } = renderHook(({ day }) => useChain(day), {
-      initialProps: { day: asDay(50) },
-    });
-
-    act(() =>
-      result.current.lookupSource.onData(polityCollection(DATA) as never)
-    );
+    const { rerender, result } = loadedChain(50);
 
     expect(result.current.polityAt(INSIDE)).toBe('Alpha');
     expect(result.current.polityAt(OUTSIDE)).toBeUndefined();

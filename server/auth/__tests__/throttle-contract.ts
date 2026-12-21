@@ -7,6 +7,16 @@ import { countFailure, emailKey, mayTry } from '@ks/server/auth/throttle.mts';
 const MINUTE = 60_000;
 const START = new Date('2030-01-01T00:00:00Z');
 
+const countFailures = async (
+  store: ThrottleStore,
+  now: () => Date,
+  times: number
+) => {
+  for (let i = 0; i < times; i += 1) {
+    await countFailure(store, now(), 'a@example.test');
+  }
+};
+
 type Made = { close: () => Promise<void>; store: ThrottleStore };
 
 /** The throttle rules over any store, with a fake clock. */
@@ -40,9 +50,7 @@ export const runThrottleContract = (
     it('allows an email with 4 failures in 15 minutes', async () => {
       const { now, store } = await setup();
 
-      for (let i = 0; i < 4; i += 1) {
-        await countFailure(store, now(), 'a@example.test');
-      }
+      await countFailures(store, now, 4);
 
       expect(await mayTry(store, now(), 'a@example.test')).toBe(true);
     });
@@ -50,9 +58,7 @@ export const runThrottleContract = (
     it('refuses at the fifth failure and allows again 15 minutes later', async () => {
       const { at, now, store } = await setup();
 
-      for (let i = 0; i < 5; i += 1) {
-        await countFailure(store, now(), 'a@example.test');
-      }
+      await countFailures(store, now, 5);
 
       expect(await mayTry(store, now(), 'a@example.test')).toBe(false);
 
@@ -96,9 +102,7 @@ export const runThrottleContract = (
     it('does not refuse another email', async () => {
       const { now, store } = await setup();
 
-      for (let i = 0; i < 5; i += 1) {
-        await countFailure(store, now(), 'a@example.test');
-      }
+      await countFailures(store, now, 5);
 
       expect(await mayTry(store, now(), 'b@example.test')).toBe(true);
     });
@@ -142,9 +146,7 @@ export const runThrottleContract = (
     it('forgets failures older than 30 minutes', async () => {
       const { at, now, store } = await setup();
 
-      for (let i = 0; i < 5; i += 1) {
-        await countFailure(store, now(), 'a@example.test');
-      }
+      await countFailures(store, now, 5);
 
       at(31);
       await countFailure(store, now(), 'b@example.test');

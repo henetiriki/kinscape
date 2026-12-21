@@ -1,18 +1,15 @@
 .btn {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
   composes: hitAreaBordered from '@ks/app/components/foundation/hit-area.module.css';
+  composes: control from '@ks/app/components/foundation/type-face.module.css';
   align-items: center;
   border-radius: var(--radius-control);
   box-sizing: border-box;
   cursor: pointer;
   display: inline-flex;
-  font-family: var(--type-control-font);
-  font-size: var(--type-control-size);
-  font-weight: var(--type-control-weight);
   gap: var(--space-gap-xs);
   height: var(--size-control);
   justify-content: center;
-  line-height: var(--type-control-line);
   padding: 0 var(--space-inset-m);
   position: relative;
   text-decoration: none;

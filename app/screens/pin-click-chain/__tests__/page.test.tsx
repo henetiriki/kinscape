@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
+import { phoneScreen } from '@ks/app/screens/__tests__/dev-screen';
 import NoBoundary, {
   metadata as noBoundary,
 } from '@ks/app/screens/pin-click-chain/no-boundary/page';
@@ -8,25 +9,6 @@ import Page, { metadata } from '@ks/app/screens/pin-click-chain/page';
 import SavedToast, {
   metadata as savedToast,
 } from '@ks/app/screens/pin-click-chain/saved-toast/page';
-
-vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ prefetch: vi.fn(), push: vi.fn() }),
-}));
-
-const desktop = window.matchMedia;
-
-const phoneScreen = () => {
-  window.matchMedia = (() => ({
-    addEventListener: () => {},
-    matches: true,
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
-};
-
-afterEach(() => {
-  window.matchMedia = desktop;
-});
 
 // MAP-07. Data is synthetic.
 it('shows the chain rows in the click popup, on 1950-01-01', async () => {

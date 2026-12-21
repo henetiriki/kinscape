@@ -1,42 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Relationship } from '@ks/lib/domain/relationships/types';
-
-import { parsePersonId } from '@ks/lib/domain/ids/ids.mts';
+import {
+  id,
+  parent,
+  spouse,
+} from '@ks/lib/domain/relationships/__tests__/link-builders';
 import {
   branchOf,
   parentLinksOf,
 } from '@ks/lib/domain/relationships/branch.mts';
-
-const id = (n: number) =>
-  parsePersonId(`01900000-0000-7000-8000-${String(n).padStart(12, '0')}`)!;
-
-const rid = (n: number) =>
-  `01900000-0000-7000-9000-${String(n).padStart(12, '0')}` as Relationship['id'];
-
-const parent = (
-  n: number,
-  parentId: number,
-  childId: number,
-  subtype: 'adoptive' | 'biological' | 'step' = 'biological'
-): Relationship => ({
-  childId: id(childId),
-  id: rid(n),
-  parentId: id(parentId),
-  subtype,
-  type: 'parent',
-  version: 1,
-});
-
-const spouse = (n: number, a: number, b: number): Relationship => ({
-  divorce: undefined,
-  id: rid(n),
-  marriage: undefined,
-  personAId: id(a),
-  personBId: id(b),
-  type: 'spouse',
-  version: 1,
-});
 
 describe('parentLinksOf', () => {
   // EXP-03

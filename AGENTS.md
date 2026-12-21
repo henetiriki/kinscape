@@ -38,6 +38,7 @@ Node 24 (`.nvmrc`).
 - Checks:
   - `npm run lint`
   - `npm run lint:knip`
+  - `npm run lint:copies`
   - `npm run typecheck`
   - `npm run format:check`
   - `npm run words`

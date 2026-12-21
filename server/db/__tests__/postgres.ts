@@ -1,11 +1,13 @@
 import { sql } from 'kysely';
 import { randomUUID } from 'node:crypto';
-import { join } from 'node:path';
 import { inject } from 'vitest';
 
-import { sharedTestDb } from '@ks/server/db/__tests__/pglite.ts';
+import {
+  migratedFrom,
+  resetPublicSchema,
+  sharedTestDb,
+} from '@ks/server/db/__tests__/pglite.ts';
 import { createPgDb } from '@ks/server/db/database.mts';
-import { migrate } from '@ks/server/db/migrate.mts';
 
 /**
  * One database of its own on the Postgres container, for one test file (NFR-09). Parallel files
@@ -50,21 +52,10 @@ const containerDb = (adminUrl: string): ReturnType<typeof sharedTestDb> => {
   const empty = async () => {
     created ??= create();
 
-    const db = track(createPgDb(await created));
-
-    await sql`drop schema public cascade`.execute(db);
-    await sql`create schema public`.execute(db);
-
-    return db;
+    return resetPublicSchema(track(createPgDb(await created)));
   };
 
-  const fresh = async () => {
-    const db = await empty();
-
-    await migrate(db, join(import.meta.dirname, '../migrations'));
-
-    return db;
-  };
+  const fresh = migratedFrom(empty);
 
   const close = async () => {
     // A database that was never made needs no drop, and a second error would hide the first.

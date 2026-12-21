@@ -3,6 +3,10 @@
 .chip {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
   composes: hitAreaBordered from '@ks/app/components/foundation/hit-area.module.css';
+  composes: chip from '@ks/app/components/foundation/type-face.module.css';
+  --hover-background: var(--surface-2);
+  --hover-border: var(--field-border);
+  --hover-ink: var(--ink);
   align-items: center;
   background: var(--surface);
   border: var(--border-hairline) solid var(--line-strong);
@@ -11,17 +15,18 @@
   color: var(--ink-3);
   cursor: pointer;
   display: inline-flex;
-  font-family: var(--font-body);
-  font-size: var(--type-chip-size);
   font-weight: var(--type-chip-off-weight);
   gap: var(--space-gap-xs);
   height: var(--size-chip);
-  line-height: var(--type-chip-line);
   padding: 0 var(--space-inset-s);
   position: relative;
 }
 
+/* The hover look reads `--hover-*`, so the on state sets three values, not two more rules. */
 .chip[aria-pressed='true'] {
+  --hover-background: var(--brand-tint-hover);
+  --hover-border: var(--brand-hover);
+  --hover-ink: var(--brand-hover);
   background: var(--brand-tint);
   border-color: var(--brand);
   color: var(--brand-hover);
@@ -30,28 +35,16 @@
 
 @media (hover: hover) {
   .chip:hover:not(:disabled) {
-    background: var(--surface-2);
-    border-color: var(--field-border);
-    color: var(--ink);
-  }
-
-  .chip[aria-pressed='true']:hover:not(:disabled) {
-    background: var(--brand-tint-hover);
-    border-color: var(--brand-hover);
-    color: var(--brand-hover);
+    background: var(--hover-background);
+    border-color: var(--hover-border);
+    color: var(--hover-ink);
   }
 }
 
 .chip[data-state='hover']:not(:disabled) {
-  background: var(--surface-2);
-  border-color: var(--field-border);
-  color: var(--ink);
-}
-
-.chip[aria-pressed='true'][data-state='hover']:not(:disabled) {
-  background: var(--brand-tint-hover);
-  border-color: var(--brand-hover);
-  color: var(--brand-hover);
+  background: var(--hover-background);
+  border-color: var(--hover-border);
+  color: var(--hover-ink);
 }
 
 .chip:is(:active:not(:disabled), [data-state='active']) {
@@ -80,18 +73,16 @@
 
 /* A chosen value: 28px, brand tint, with a 26px × inside a 44px hit area. */
 .removable {
+  composes: chip from '@ks/app/components/foundation/type-face.module.css';
   align-items: center;
   background: var(--brand-tint);
   border-radius: var(--radius-full);
   box-sizing: border-box;
   color: var(--brand-hover);
   display: inline-flex;
-  font-family: var(--font-body);
-  font-size: var(--type-chip-size);
   font-weight: var(--type-chip-weight);
   gap: var(--space-gap-2xs);
   height: var(--size-chip-s);
-  line-height: var(--type-chip-line);
   padding: 0 var(--space-inset-2xs) 0 var(--space-inset-s);
 }
 

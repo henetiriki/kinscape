@@ -13,12 +13,9 @@
 }
 
 .label {
+  composes: label from '@ks/app/components/foundation/type-face.module.css';
   color: var(--ink);
   cursor: pointer;
-  font-family: var(--type-label-font);
-  font-size: var(--type-label-size);
-  font-weight: var(--type-label-weight);
-  line-height: var(--type-label-line);
 }
 
 .description {

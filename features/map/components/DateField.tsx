@@ -212,6 +212,22 @@ const useDateText = ({
   return { commit, goTo, messageId, onKeyDown, problem, setText, shown, text };
 };
 
+const FixLink = ({
+  className,
+  fix,
+  goTo,
+}: {
+  className: string;
+  fix: NonNullable<Problem['fix']>;
+  goTo: GoTo;
+}) => (
+  <span className={className}>
+    <TextLink onClick={() => goTo(fix.day, fix.precision)} size='small'>
+      {fix.label}
+    </TextLink>
+  </span>
+);
+
 const ProblemCallout = ({
   goTo,
   messageId,
@@ -229,13 +245,11 @@ const ProblemCallout = ({
       <span className={styles.esc}> Press Esc to go back to it.</span>
     </span>
     {problem.fix && (
-      <span className={`${styles.fix} ${styles.phoneFix}`}>
-        <TextLink
-          onClick={() => goTo(problem.fix!.day, problem.fix!.precision)}
-          size='small'>
-          {problem.fix.label}
-        </TextLink>
-      </span>
+      <FixLink
+        className={`${styles.fix} ${styles.phoneFix}`}
+        fix={problem.fix}
+        goTo={goTo}
+      />
     )}
   </Callout>
 );
@@ -260,13 +274,7 @@ const Below = ({
       </Text>
     )}
     {problem?.fix && !above && (
-      <span className={styles.fix}>
-        <TextLink
-          onClick={() => goTo(problem.fix!.day, problem.fix!.precision)}
-          size='small'>
-          {problem.fix.label}
-        </TextLink>
-      </span>
+      <FixLink className={styles.fix} fix={problem.fix} goTo={goTo} />
     )}
     {!problem && notice && (
       <Text id={messageId} role='status' tone={notice.tone} variant='small'>

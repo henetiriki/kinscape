@@ -60,16 +60,9 @@
 
 /* The bare phone field: 16px so the browser doesn't zoom, 44 tall. */
 .input {
-  background: transparent;
-  border: 0;
+  composes: bare from '@ks/app/components/forms/bare-input.module.css';
   color: var(--ink);
-  flex: 1;
-  font-family: var(--type-body-font);
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line);
   min-height: var(--size-touch);
-  min-width: 0;
-  outline: 0;
   padding: 0;
 }
 

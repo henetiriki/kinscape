@@ -36,6 +36,10 @@ Dependabot doesn't update these `package.json` `overrides`. Bump them by hand.
 | `react-dom-18`                                                          | `react` 18 peer conflict                                           | The gallery and the boards no longer load React 18              |
 | `typed-rest-client` › `qs`                                              | GHSA-q8mj-m7cp-5q26, GHSA-6pq8-jhm2-2vcw                           | `@stryker-mutator/core` accepts `typed-rest-client` 3           |
 
+## jscpd
+
+A jscpd update can find a copy that the old version missed. Merge that copy in the Dependabot PR. Keep `threshold` in `.jscpd.json` at 0.
+
 ## The review plugin
 
 Dependabot can't track the code-review plugin pin in `.github/claude-plugins`. A Monday workflow files an issue for newer changes. The tech lead bumps the pin by hand.

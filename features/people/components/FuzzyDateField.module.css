@@ -19,6 +19,10 @@
 
 .input {
   composes: input from '@ks/app/components/forms/TextField.module.css';
+}
+
+/* The design system bundle puts `bare-input.module.css` after this file, so the mono type needs more than one class to win. */
+.box .input {
   font-family: var(--type-mono-font);
   font-size: var(--type-mono-size);
   font-variant-ligatures: none;

@@ -5,6 +5,7 @@ import type { Card, Slot, State } from '#ks/lib/design/types.ts';
 
 import { COLUMNS } from '#ks/app/components/layout/columns.mts';
 import { SLOTS } from '#ks/app/components/layout/slots.mts';
+import { ACCOUNT } from '#ks/app/components/overlays/account-sample.mts';
 import sources from '#ks/data/sources.json' with { type: 'json' };
 import {
   ANNA,
@@ -121,26 +122,6 @@ const OTHERS = [
   'small',
   'title',
 ];
-const ACCOUNT = {
-  email: 'researcher@example.com',
-  footer: 'Last backup: today, 02:00',
-  groups: [
-    [
-      {
-        detail: 'JSON and GeoJSON',
-        icon: 'export',
-        id: 'export',
-        label: 'Export',
-      },
-      { icon: 'document', id: 'sources', label: 'Sources' },
-    ],
-    [
-      { disabled: true, icon: 'signOut', id: 'out', label: 'Sign out' },
-      { icon: 'info', id: 'about', label: 'About' },
-    ],
-  ],
-};
-
 const PANEL = {
   footnote: 'Footnote',
   subtitle: 'Subtitle',

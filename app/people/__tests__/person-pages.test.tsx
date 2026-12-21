@@ -1,90 +1,38 @@
 import { render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const jar = vi.hoisted(() => ({ get: vi.fn() }));
-const adapters = vi.hoisted(() => ({ current: undefined as unknown }));
-const session = vi.hoisted(() => vi.fn());
-
-vi.mock('next/headers', () => ({ cookies: async () => jar }));
-// Next's own errors pass through; here that is the redirect.
-vi.mock('next/navigation', () => ({
-  unstable_rethrow: (error: unknown) => {
-    if (error instanceof Error && error.message.startsWith('redirect:')) {
-      throw error;
-    }
-  },
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
-}));
-vi.mock('@ks/server/adapters.mts', () => ({
-  appAdapters: () => adapters.current,
-}));
-vi.mock('@ks/server/auth/current.mts', () => ({
-  requireSession: session,
-  signOut: vi.fn(),
-}));
-
+import '@ks/app/people/__tests__/people-page-mocks';
+import { phoneViewport } from '@ks/__tests__/phone-viewport';
+import {
+  addPerson,
+  jar,
+  seedAccounts,
+  session,
+  signInFirst,
+} from '@ks/app/people/__tests__/people-page-setup';
 import EditPerson, { viewport as editViewport } from '@ks/app/people/[id]/page';
 import PeopleLayout from '@ks/app/people/layout';
 import NewPerson, { viewport as newViewport } from '@ks/app/people/new/page';
 import { QueryProvider } from '@ks/app/QueryProvider';
-import { personInputSchema } from '@ks/lib/domain/persons/schemas.mts';
-import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
-import { startSession } from '@ks/server/auth/sessions.mts';
-import { memoryStore } from '@ks/server/trees/memory-store.mts';
 
 const MINE = '01900000-0000-7000-8000-0000000000a1';
 const OTHERS = '01900000-0000-7000-8000-0000000000b1';
 
 /** Two Accounts, each with a Tree and one Person; the cookie is the first Account's. */
 const setup = async () => {
-  const store = memoryStore();
-  const sessions = memorySessions();
-  const accounts = [];
+  const seed = await seedAccounts();
 
-  for (const subject of ['a', 'b']) {
-    const added = await store.addAccount({
-      issuer: 'test',
-      subject,
-      treeName: `Tree ${subject}`,
-    });
-
-    if (!added.ok) throw new Error('setup failed');
-    accounts.push(added.value);
-  }
-
-  const [a, b] = accounts;
-
-  const scope = (account: unknown) =>
-    account as { accountId: never; treeId: never };
-
-  await store.addPerson({
-    ...scope(a),
-    person: personInputSchema.parse({
-      givenNames: 'Hendrik',
-      id: MINE,
-      surname: 'Botha',
-    }),
+  await addPerson(seed.store, seed.a, {
+    givenNames: 'Hendrik',
+    id: MINE,
+    surname: 'Botha',
   });
-  await store.addPerson({
-    ...scope(b),
-    person: personInputSchema.parse({
-      givenNames: 'Stranger',
-      id: OTHERS,
-      surname: 'Nel',
-    }),
+  await addPerson(seed.store, seed.b, {
+    givenNames: 'Stranger',
+    id: OTHERS,
+    surname: 'Nel',
   });
-  adapters.current = { sessions, store };
-
-  const token = await startSession(sessions, () => new Date(), {
-    accountId: a.accountId,
-    email: 'ada@example.test',
-  });
-
-  jar.get.mockReturnValue({ value: token });
-  session.mockResolvedValue({
-    accountId: a.accountId,
-    email: 'ada@example.test',
-  });
+  await signInFirst(seed);
 };
 
 const edit = async (id: string) =>
@@ -186,19 +134,7 @@ describe('the layout', () => {
 
 // NFR-05
 describe('on a phone', () => {
-  const desktop = window.matchMedia;
-
-  beforeEach(() => {
-    window.matchMedia = (() => ({
-      addEventListener: () => {},
-      matches: true,
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
-  });
-
-  afterEach(() => {
-    window.matchMedia = desktop;
-  });
+  phoneViewport();
 
   it('/people/new shows the notice and no form', async () => {
     await setup();

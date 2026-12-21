@@ -63,6 +63,50 @@ const runNameCondition = (runName: string) => {
   return before.replace(/^\$\{\{ /, '');
 };
 
+// A job of a workflow that a PR label starts, as the tests read it from the YAML.
+type LabelJob = {
+  if?: string;
+  needs?: string;
+  permissions?: Record<string, string>;
+  steps?: Step[];
+  uses?: string;
+  with?: Record<string, unknown>;
+};
+// The parsed workflow of a run that a PR label starts, and the condition of its run-name.
+const labelRun = (file: string) => {
+  const workflow = () =>
+    parse(read(file)) as {
+      jobs: Record<string, LabelJob>;
+      on: Record<string, { types?: string[] }>;
+      'run-name': string;
+    };
+
+  return {
+    condition: () => runNameCondition(workflow()['run-name']),
+    jobs: () => workflow().jobs,
+    workflow,
+  };
+};
+// The title, the body and the comments of an event come from outside the team.
+const UNTRUSTED_EVENT_TEXT =
+  /github\.event\.pull_request\.(title|body)|github\.event\.(comment|review)/;
+// The job that removes the label runs after the run (passed or failed), not after a skip, and a
+// label that is already gone (a 404) is no failure. Returns the script of its step.
+const unlabelScript = (job: LabelJob, run: string) => {
+  const [step] = job.steps ?? [];
+
+  expect(job.needs).toBe(run);
+  expect(job.if).toBe(`always() && needs.${run}.result != 'skipped'`);
+  expect(job.permissions).toEqual({ 'pull-requests': 'write' });
+  expect(step.env).toMatchObject({
+    GH_TOKEN: '${{ github.token }}',
+    PR: '${{ github.event.pull_request.number }}',
+  });
+  expect(step.run).toContain('404');
+
+  return step.run;
+};
+
 // The review loads these files from main besides .github/agent/ (plans/chores/C588-review-config-from-main.md):
 // - The files that CLAUDE.md imports. Claude reads them from the checkout, so the action copies
 //   main's files there. The action restores the topic files with .claude/.
@@ -563,6 +607,13 @@ describe('the main_files input of the run-claude action', () => {
           GIT_COMMITTER_NAME: 'A',
         },
       });
+    // The step wrote main's docs/writing.md, and `git add -A` stages nothing.
+    const expectCopiedAndUnstaged = (repo: string, dir: string) => {
+      expect(readFileSync(join(repo, 'docs/writing.md'), 'utf8')).toBe('new\n');
+      git(repo, 'add', '-A');
+      expect(git(repo, 'diff', '--cached', '--name-only').stdout).toBe('');
+      rmSync(dir, { force: true, recursive: true });
+    };
     // Every CLAUDE.md import but docs/writing.md, which the checkout below changes on main.
     const otherImports = () =>
       imports().filter(file => file !== 'docs/writing.md');
@@ -618,10 +669,7 @@ describe('the main_files input of the run-claude action', () => {
       expect(result.status).toBe(0);
       expect(result.stdout).toContain('M docs/writing.md');
       expect(result.stdout).not.toContain('AGENTS.md');
-      expect(readFileSync(join(repo, 'docs/writing.md'), 'utf8')).toBe('new\n');
-      git(repo, 'add', '-A');
-      expect(git(repo, 'diff', '--cached', '--name-only').stdout).toBe('');
-      rmSync(dir, { force: true, recursive: true });
+      expectCopiedAndUnstaged(repo, dir);
     });
 
     // A file that main lacks has no rule text to trust, so the checkout loses it, and `git add -A`
@@ -642,10 +690,7 @@ describe('the main_files input of the run-claude action', () => {
 
       expect(result.status).toBe(0);
       expect(existsSync(join(repo, 'docs/patterns/x.md'))).toBe(false);
-      expect(readFileSync(join(repo, 'docs/writing.md'), 'utf8')).toBe('new\n');
-      git(repo, 'add', '-A');
-      expect(git(repo, 'diff', '--cached', '--name-only').stdout).toBe('');
-      rmSync(dir, { force: true, recursive: true });
+      expectCopiedAndUnstaged(repo, dir);
     });
 
     // resolve-conflict.md merges main into the branch. A copy that the branch does not track would
@@ -750,6 +795,24 @@ describe('the main_files input of the run-claude action', () => {
           expect(git(repo, 'ls-files', '-v', file).stdout, file).toMatch(/^S /);
           expect(textOf(repo, file), file).toBe(mainText(file));
         }
+      };
+      // The agent adds other.md and commits. Returns the files of its commit.
+      const agentCommit = (repo: string) => {
+        writeFileSync(join(repo, 'other.md'), 'two\n');
+        git(repo, 'add', '-A');
+        git(repo, 'commit', '-q', '-m', 'agent work');
+
+        const { stdout } = git(
+          repo,
+          'show',
+          '--name-only',
+          '--format=',
+          'HEAD'
+        );
+
+        rmSync(repo, { force: true, recursive: true });
+
+        return stdout;
       };
       // A PR branch whose imports differ from main's, with main's ref where the action reads it.
       const branch = () => {
@@ -905,26 +968,14 @@ describe('the main_files input of the run-claude action', () => {
         for (const file of old) {
           expect(git(repo, 'ls-files', '-v', file).stdout, file).toMatch(/^S /);
         }
-        writeFileSync(join(repo, 'other.md'), 'two\n');
-        git(repo, 'add', '-A');
-        git(repo, 'commit', '-q', '-m', 'agent work');
-        expect(
-          git(repo, 'show', '--name-only', '--format=', 'HEAD').stdout
-        ).toBe('other.md\n');
-        rmSync(repo, { force: true, recursive: true });
+        expect(agentCommit(repo)).toBe('other.md\n');
       });
 
       it('keeps AGENTS.md out of the commit', () => {
         const repo = restored();
 
         runHook(repo);
-        writeFileSync(join(repo, 'other.md'), 'two\n');
-        git(repo, 'add', '-A');
-        git(repo, 'commit', '-q', '-m', 'agent work');
-        expect(
-          git(repo, 'show', '--name-only', '--format=', 'HEAD').stdout
-        ).toBe('other.md\n');
-        rmSync(repo, { force: true, recursive: true });
+        expect(agentCommit(repo)).toBe('other.md\n');
       });
 
       // claude-code-action restores .claude/, CLAUDE.md and AGENTS.md from the PR base and leaves git
@@ -2516,22 +2567,7 @@ describe('the item lines of shared-spec-checks.md', () => {
 // Adding the label `fix-review` to a PR has Claude fix the review's findings
 // (plans/chores/C467-fix-review-label.md). The run-name repeats the job's `if:`.
 describe('the fix-review workflow', () => {
-  type Job = {
-    if?: string;
-    needs?: string;
-    permissions?: Record<string, string>;
-    steps?: Step[];
-    uses?: string;
-    with?: Record<string, unknown>;
-  };
-  const workflow = () =>
-    parse(read('claude-fix-review.yml')) as {
-      jobs: Record<string, Job>;
-      on: Record<string, { types?: string[] }>;
-      'run-name': string;
-    };
-  const jobs = () => workflow().jobs;
-  const condition = () => runNameCondition(workflow()['run-name']);
+  const { condition, jobs, workflow } = labelRun('claude-fix-review.yml');
 
   it('starts when a label is added to a pull request, and on nothing else', () => {
     expect(workflow().on).toEqual({ pull_request: { types: ['labeled'] } });
@@ -2583,7 +2619,7 @@ describe('the fix-review workflow', () => {
   // KIND the gate checks for a draft plan PR and stops every ready PR, without VERB the run says "Building".
   const expectFixRunner = (text: string) => {
     const runner = parse(text) as {
-      jobs: Record<string, Job>;
+      jobs: Record<string, LabelJob>;
       on: { workflow_call: { inputs: Record<string, unknown> } };
     };
     const step = (job: string, find: (step: Step) => boolean) =>
@@ -2619,25 +2655,11 @@ describe('the fix-review workflow', () => {
     const prompt = String(jobs().fix.with?.prompt);
 
     expect(prompt).toContain('${{ github.event.pull_request.number }}');
-    expect(prompt).not.toMatch(
-      /github\.event\.pull_request\.(title|body)|github\.event\.(comment|review)/
-    );
+    expect(prompt).not.toMatch(UNTRUSTED_EVENT_TEXT);
   });
 
   it('removes the label after the run, passed or failed, but not after a skip', () => {
-    const { unlabel } = jobs();
-    const [step] = unlabel.steps ?? [];
-
-    expect(unlabel.needs).toBe('fix');
-    expect(unlabel.if).toBe("always() && needs.fix.result != 'skipped'");
-    expect(unlabel.permissions).toEqual({ 'pull-requests': 'write' });
-    expect(step.env).toMatchObject({
-      GH_TOKEN: '${{ github.token }}',
-      PR: '${{ github.event.pull_request.number }}',
-    });
-    expect(step.run).toContain('labels/fix-review');
-    // A label already gone (a 404) is not a failure.
-    expect(step.run).toContain('404');
+    expect(unlabelScript(jobs().unlabel, 'fix')).toContain('labels/fix-review');
   });
 
   it('tells Claude to leave test changes and comment text alone, in fix-review.md', () => {
@@ -2813,22 +2835,7 @@ describe('the fix-review workflow', () => {
 // Adding the label `resolve-conflict` to a PR has Claude merge main into its branch
 // (plans/chores/C641-resolve-conflict-label.md). The run-name repeats the job's `if:`.
 describe('the resolve-conflict workflow', () => {
-  type Job = {
-    if?: string;
-    needs?: string;
-    permissions?: Record<string, string>;
-    steps?: Step[];
-    uses?: string;
-    with?: Record<string, unknown>;
-  };
-  const workflow = () =>
-    parse(read('claude-resolve-conflict.yml')) as {
-      jobs: Record<string, Job>;
-      on: Record<string, { types?: string[] }>;
-      'run-name': string;
-    };
-  const jobs = () => workflow().jobs;
-  const condition = () => runNameCondition(workflow()['run-name']);
+  const { condition, jobs, workflow } = labelRun('claude-resolve-conflict.yml');
 
   // `pull_request` never runs on a PR with a merge conflict.
   it('starts when a label is added to a pull request, even a conflicted one, and on nothing else', () => {
@@ -2882,24 +2889,13 @@ describe('the resolve-conflict workflow', () => {
     const prompt = String(jobs().resolve.with?.prompt);
 
     expect(prompt).toContain('${{ github.event.pull_request.number }}');
-    expect(prompt).not.toMatch(
-      /github\.event\.pull_request\.(title|body)|github\.event\.(comment|review)/
-    );
+    expect(prompt).not.toMatch(UNTRUSTED_EVENT_TEXT);
   });
 
   it('removes the label after the run, passed or failed, but not after a skip', () => {
-    const { unlabel } = jobs();
-    const [step] = unlabel.steps ?? [];
-
-    expect(unlabel.needs).toBe('resolve');
-    expect(unlabel.if).toBe("always() && needs.resolve.result != 'skipped'");
-    expect(unlabel.permissions).toEqual({ 'pull-requests': 'write' });
-    expect(step.env).toMatchObject({
-      GH_TOKEN: '${{ github.token }}',
-      PR: '${{ github.event.pull_request.number }}',
-    });
-    expect(step.run).toContain('labels/resolve-conflict');
-    expect(step.run).toContain('404');
+    expect(unlabelScript(jobs().unlabel, 'resolve')).toContain(
+      'labels/resolve-conflict'
+    );
   });
 
   it('tells Claude to merge, never rebase or force-push, and to abort when unsure, in resolve-conflict.md', () => {

@@ -1,7 +1,7 @@
-import { execFileSync } from 'node:child_process';
-
 import type { Gh } from '#ks/scripts/types.ts';
 
+import { ghCli } from '#ks/scripts/gh-cli.mts';
+import { guarded, isTarget, repoOf } from '#ks/scripts/review-args.mts';
 import { byReviewer, graphql } from '#ks/scripts/review-threads.mts';
 
 // Counts the unresolved review threads that the reviewer started. The Review check fails above zero.
@@ -19,8 +19,6 @@ type Page = {
   pageInfo: { endCursor: null | string; hasNextPage: boolean };
 };
 
-const NUMBER = /^[1-9]\d*$/;
-const REPO = /^[\w.-]+\/[\w.-]+$/;
 const USAGE =
   'Usage: review-count <PR number>, with GH_REPO or GITHUB_REPOSITORY=<owner>/<repo> set';
 
@@ -74,9 +72,9 @@ export const run = (
   out: (text: string) => void
 ): number => {
   const [raw] = args;
-  const repo = env.GH_REPO || env.GITHUB_REPOSITORY || '';
+  const repo = repoOf(env);
 
-  if (!NUMBER.test(raw ?? '') || !REPO.test(repo)) {
+  if (!isTarget(raw, repo)) {
     console.error(USAGE);
 
     return 1;
@@ -84,7 +82,7 @@ export const run = (
 
   const [owner, name] = repo.split('/');
 
-  try {
+  return guarded(raw, () => {
     const count = countOpen(gh, { name, number: Number(raw), owner });
 
     if (count === null) {
@@ -106,25 +104,12 @@ export const run = (
     out('The review has no open findings.');
 
     return 0;
-  } catch (error) {
-    console.error(`#${raw}: ${(error as Error).message}`);
-
-    return 1;
-  }
+  });
 };
 
-/* v8 ignore next 11 -- only true when run directly with node, not when imported */
+/* v8 ignore next 5 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
-  process.exitCode = run(
-    process.argv.slice(2),
-    process.env,
-    (args, input) =>
-      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
-      execFileSync('gh', args, {
-        encoding: 'utf8',
-        input,
-        maxBuffer: 16 * 1024 * 1024,
-      }),
-    text => console.log(text)
+  process.exitCode = run(process.argv.slice(2), process.env, ghCli, text =>
+    console.log(text)
   );
 }

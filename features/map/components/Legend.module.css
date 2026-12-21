@@ -42,6 +42,7 @@
 }
 
 .hatch {
+  composes: swatchBox from '@ks/features/map/components/legend-parts.module.css';
   background: repeating-linear-gradient(
     45deg,
     var(--legend-hatch) 0 calc(var(--map-hatch-stripe) * 1px),
@@ -49,11 +50,6 @@
       calc(var(--map-hatch-period) * 1px)
   );
   border: var(--border-hairline) solid var(--legend-border);
-  border-radius: var(--radius-small);
-  box-sizing: border-box;
-  flex: none;
-  height: var(--size-swatch);
-  width: var(--size-swatch-wide);
 }
 
 .halo {

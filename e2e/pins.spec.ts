@@ -12,11 +12,14 @@ import {
   FIRST_DRAW,
   gapBelowPrecision,
   goTo,
+  panMap,
   pickPin,
   pinPoint,
   shownHalos,
   shownTypes,
   slot,
+  waitForPins,
+  zoomMapIn,
 } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
@@ -30,6 +33,13 @@ const SEEDED = 9_950;
 // each to the same Tree, and a repeat run adds one for each copy. After they run, a count reads up
 // to 49 more. The seed leaves room for 50 more Pins.
 const ALL = `(?:${Array.from({ length: 50 }, (_, n) => SEEDED + n).join('|')})`;
+
+/** Opens the map at `date` and waits for the first draw of the Pins. */
+const openWithPins = async (page: Page, date = '1950') => {
+  await page.goto('/');
+  await goTo(page, date);
+  await waitForPins(page);
+};
 
 const hasImage = (page: Page, eventType: string) =>
   page.evaluate(
@@ -45,11 +55,7 @@ const caption = (page: Page) =>
 test('draws the Pins of the Map date, each with the glyph of its event type', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1950');
-  await expect
-    .poll(async () => (await shownTypes(page)).length, { timeout: FIRST_DRAW })
-    .toBeGreaterThan(0);
+  await openWithPins(page);
 
   const types = new Set(await shownTypes(page));
 
@@ -83,11 +89,7 @@ test('the Pins row counts the Pins that the map shows on the Map date', async ({
 test('switching the Pins row off hides every Pin, and on shows them again', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1950');
-  await expect
-    .poll(async () => (await shownTypes(page)).length, { timeout: FIRST_DRAW })
-    .toBeGreaterThan(0);
+  await openWithPins(page);
 
   const row = page.getByRole('checkbox', { name: 'Pins' });
 
@@ -133,6 +135,19 @@ const popup = (page: Page) =>
     }
   );
 
+/** Opens the map at 1950 and gives the Pin that a click picks, with its popup open. */
+const openPinPopup = async (page: Page) => {
+  await page.goto('/');
+  await goTo(page, '1950');
+
+  const pin = await pickPin(page);
+
+  await page.mouse.click(pin.x, pin.y);
+  await expect(popup(page)).toBeVisible();
+
+  return pin;
+};
+
 /** The rows of the chain after the details load: one name or more, or the line that says no boundary is known. */
 const chainRows = (page: Page) =>
   popup(page)
@@ -177,13 +192,7 @@ test('a click on a Pin opens its popup, and asks for its details once', async ({
 test('the popup stays at its Pin after a pan and after a zoom', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1950');
-
-  const pin = await pickPin(page);
-
-  await page.mouse.click(pin.x, pin.y);
-  await expect(popup(page)).toBeVisible();
+  const pin = await openPinPopup(page);
 
   // The popup's right edge sits 32 px left of the Pin (`space.inset.2xl`).
   const gap = async () => {
@@ -195,18 +204,9 @@ test('the popup stays at its Pin after a pan and after a zoom', async ({
 
   expect((await gap()).dx).toBeCloseTo(32, 0);
 
-  await page.evaluate(() => {
-    const { kinscapeMap: map } = window as unknown as TestWindow;
-    const { lat, lng } = map.getCenter();
-
-    map.jumpTo({ center: [lng + 0.2, lat - 0.1] });
-  });
+  await panMap(page);
   await expect.poll(async () => (await gap()).dx).toBeCloseTo(32, 0);
-  await page.evaluate(() => {
-    const { kinscapeMap: map } = window as unknown as TestWindow;
-
-    map.jumpTo({ zoom: map.getZoom() + 0.5 });
-  });
+  await zoomMapIn(page);
   await expect.poll(async () => (await gap()).dx).toBeCloseTo(32, 0);
 });
 
@@ -240,13 +240,7 @@ test('Close, Esc and a click on empty map close the popup', async ({
 test('a click on empty map after a Pin popup closes it and opens the click popup', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1950');
-
-  const pin = await pickPin(page);
-
-  await page.mouse.click(pin.x, pin.y);
-  await expect(popup(page)).toBeVisible();
+  const pin = await openPinPopup(page);
 
   const empty = await emptyPoint(page, pin);
 
@@ -386,29 +380,36 @@ test('"Add a pin here" saves a Pin at the Place of the Pin', async ({
 
 // PIN-02, MAP-02: the Pins row hides the Pin, so the popup closes.
 test('switching the Pins row off closes the popup', async ({ page }) => {
-  await page.goto('/');
-  await goTo(page, '1950');
-
-  const pin = await pickPin(page);
-
-  await page.mouse.click(pin.x, pin.y);
-  await expect(popup(page)).toBeVisible();
+  await openPinPopup(page);
   await page.getByRole('checkbox', { name: 'Pins' }).uncheck();
   await expect(popup(page)).toBeHidden();
 });
 
 // PIN-02: the Map date hides the Pin, so the popup closes.
 test('a Map date that hides the Pin closes its popup', async ({ page }) => {
-  await page.goto('/');
-  await goTo(page, '1950');
-
-  const pin = await pickPin(page);
-
-  await page.mouse.click(pin.x, pin.y);
-  await expect(popup(page)).toBeVisible();
+  await openPinPopup(page);
   await goTo(page, '2020');
   await expect(popup(page)).toBeHidden();
 });
+
+/** The centre of the first count marker inside `area` (page px), and its count. */
+const markerIn = (
+  page: Page,
+  area: { maxX: number; maxY: number; minX: number; minY: number }
+) =>
+  page.evaluate(({ maxX, maxY, minX, minY }) => {
+    for (const marker of document.querySelectorAll('.maplibregl-marker')) {
+      const { height, left, top, width } = marker.getBoundingClientRect();
+      const x = left + width / 2;
+      const y = top + height / 2;
+
+      if (x > minX && x < maxX && y > minY && y < maxY) {
+        return { count: Number(marker.textContent), x, y };
+      }
+    }
+
+    throw new Error('No count marker is in the free area');
+  }, area);
 
 /**
  * A count marker in the free area: its centre on the page and its count. The seed puts 20 Pins on
@@ -419,23 +420,13 @@ const pickMarker = async (page: Page) => {
     timeout: FIRST_DRAW,
   });
 
-  return page.evaluate(() => {
-    for (const marker of document.querySelectorAll('.maplibregl-marker')) {
-      const { height, left, top, width } = marker.getBoundingClientRect();
-      const x = left + width / 2;
-      const y = top + height / 2;
+  const { height, width } = page.viewportSize()!;
 
-      if (
-        x > window.innerWidth / 2 &&
-        x < window.innerWidth - 160 &&
-        y > 200 &&
-        y < window.innerHeight - 340
-      ) {
-        return { count: Number(marker.textContent), x, y };
-      }
-    }
-
-    throw new Error('No count marker is in the free area');
+  return markerIn(page, {
+    maxX: width - 160,
+    maxY: height - 340,
+    minX: width / 2,
+    minY: 200,
   });
 };
 
@@ -528,20 +519,13 @@ test.describe('on a phone', () => {
     await page.goto('/');
     await goTo(page, '1950');
 
+    // The window is the free map area: the map centre follows the 128px collapsed sheet, so a marker rests near y 420.
     const pickPhoneMarker = () =>
-      page.evaluate(() => {
-        for (const marker of document.querySelectorAll('.maplibregl-marker')) {
-          const { height, left, top, width } = marker.getBoundingClientRect();
-          const x = left + width / 2;
-          const y = top + height / 2;
-
-          // The window is the free map area: the map centre follows the 128px collapsed sheet, so a marker rests near y 420.
-          if (x > 120 && x < window.innerWidth - 120 && y > 232 && y < 432) {
-            return { x, y };
-          }
-        }
-
-        throw new Error('No count marker is in the free area');
+      markerIn(page, {
+        maxX: page.viewportSize()!.width - 120,
+        maxY: 432,
+        minX: 120,
+        minY: 232,
       });
 
     await expect(page.locator('.maplibregl-marker').first()).toBeAttached({
@@ -673,13 +657,7 @@ test(
     await page.route('**/data/parent-links', route =>
       route.fulfill({ json: links })
     );
-    await page.goto('/');
-    await goTo(page, '1950-01-01');
-    await expect
-      .poll(async () => (await shownTypes(page)).length, {
-        timeout: FIRST_DRAW,
-      })
-      .toBeGreaterThan(0);
+    await openWithPins(page, '1950-01-01');
     await page.getByRole('tab', { name: /^Filters/ }).click();
     await expect(page.getByLabel('Branch')).toBeEnabled();
     await page.getByLabel('Branch').selectOption({ label: 'Descendants of…' });
@@ -715,13 +693,7 @@ test(
   'a pick of 25 years redraws about 10,000 Pins under 2500 ms',
   { tag: '@perf' },
   async ({ page }) => {
-    await page.goto('/');
-    await goTo(page, '1950-01-01');
-    await expect
-      .poll(async () => (await shownTypes(page)).length, {
-        timeout: FIRST_DRAW,
-      })
-      .toBeGreaterThan(0);
+    await openWithPins(page, '1950-01-01');
     await page.getByRole('radio', { exact: true, name: '25' }).click();
     await page.waitForFunction(
       () => performance.getEntriesByName('event-window-redraw').length >= 1

@@ -1,7 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gh } from '@ks/scripts/types.ts';
 
+import { muteConsole } from '@ks/scripts/__tests__/console';
+import { failWhen } from '@ks/scripts/__tests__/fail-when';
+import { labelsJson } from '@ks/scripts/__tests__/issue-labels';
 import { run } from '@ks/scripts/agent-return.mts';
 
 const ENV = { GH_REPO: 'owner/repo' };
@@ -25,14 +28,14 @@ type World = {
 
 describe('run', () => {
   let gh: ReturnType<typeof vi.fn<Gh>>;
-  let errors: string[];
+  const errors: string[] = [];
+
+  muteConsole(errors);
 
   const fakeGh = ({ issues = {}, openPrs = [], pr = {} }: World = {}) => {
     gh = vi.fn<Gh>(args => {
       if (args[0] === 'issue' && args[1] === 'view') {
-        return JSON.stringify({
-          labels: (issues[Number(args[2])] ?? [AGENT]).map(name => ({ name })),
-        });
+        return labelsJson(issues[Number(args[2])] ?? [AGENT]);
       }
 
       if (args[0] === 'pr' && args[1] === 'list') {
@@ -77,17 +80,7 @@ describe('run', () => {
     DEV,
   ];
 
-  beforeEach(() => {
-    errors = [];
-    vi.spyOn(console, 'error').mockImplementation((message: string) => {
-      errors.push(message);
-    });
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
+  beforeEach(() => {});
 
   describe('usage', () => {
     it.each([
@@ -214,15 +207,7 @@ describe('run', () => {
     it('is caught when the label edit fails', () => {
       fakeGh();
 
-      const base = gh.getMockImplementation()!;
-
-      gh.mockImplementation((args, input) => {
-        if (args[1] === 'edit') {
-          throw new Error('HTTP 403');
-        }
-
-        return base(args, input);
-      });
+      failWhen(gh, args => args[1] === 'edit', 'HTTP 403');
 
       expect(run(['build', '20'], ENV, gh)).toBe(1);
       expect(errors).toEqual(['#8: HTTP 403']);
@@ -231,15 +216,7 @@ describe('run', () => {
     it('goes on to the next issue after one fails', () => {
       fakeGh({ pr: { closes: [{ number: 8 }, { number: 9 }] } });
 
-      const base = gh.getMockImplementation()!;
-
-      gh.mockImplementation((args, input) => {
-        if (args[1] === 'edit' && args[2] === '8') {
-          throw new Error('HTTP 403');
-        }
-
-        return base(args, input);
-      });
+      failWhen(gh, args => args[1] === 'edit' && args[2] === '8', 'HTTP 403');
 
       expect(run(['build', '20'], ENV, gh)).toBe(1);
       expect(errors).toEqual(['#8: HTTP 403']);

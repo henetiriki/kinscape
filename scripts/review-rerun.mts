@@ -1,6 +1,7 @@
-import { execFileSync } from 'node:child_process';
-
 import type { Gh } from '#ks/scripts/types.ts';
+
+import { ghCli } from '#ks/scripts/gh-cli.mts';
+import { isTarget, repoOf } from '#ks/scripts/review-args.mts';
 
 // Re-runs the failed `Review` job of the latest review run for a PR's head commit, when a re-run can
 // help. The caller's `GH_TOKEN` is the only login: an empty one exits 1.
@@ -10,8 +11,6 @@ import type { Gh } from '#ks/scripts/types.ts';
 
 type Job = { conclusion: null | string; id: number; name: string };
 
-const NUMBER = /^[1-9]\d*$/;
-const REPO = /^[\w.-]+\/[\w.-]+$/;
 const WORKFLOW = 'claude-code-review.yml';
 const CLAUDE_JOB = 'Run Claude';
 const REVIEW_JOB = 'Review';
@@ -67,10 +66,10 @@ export const run = (
   gh: Gh,
   out: (text: string) => void
 ): number => {
+  const repo = repoOf(env);
   const [raw] = args;
-  const repo = env.GH_REPO || env.GITHUB_REPOSITORY || '';
 
-  if (!NUMBER.test(raw ?? '') || !REPO.test(repo) || !env.GH_TOKEN) {
+  if (!isTarget(raw, repo) || !env.GH_TOKEN) {
     console.error(USAGE);
 
     return 1;
@@ -104,14 +103,9 @@ export const run = (
   }
 };
 
-/* v8 ignore next 10 -- only true when run directly with node, not when imported */
+/* v8 ignore next 5 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
-  process.exitCode = run(
-    process.argv.slice(2),
-    process.env,
-    (args, input) =>
-      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
-      execFileSync('gh', args, { encoding: 'utf8', input }),
-    text => console.log(text)
+  process.exitCode = run(process.argv.slice(2), process.env, ghCli, text =>
+    console.log(text)
   );
 }

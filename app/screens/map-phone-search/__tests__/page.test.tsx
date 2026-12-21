@@ -1,16 +1,12 @@
 import { render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it } from 'vitest';
 
+import '@ks/app/screens/__tests__/dev-screen';
 import { stubPhone } from '@ks/__tests__/dom-stand-ins';
 import Page, { metadata } from '@ks/app/screens/map-phone-search/page';
 import NoPinsPage, {
   metadata as noPinsMetadata,
 } from '@ks/app/screens/map-phone-search/place-no-pins/page';
-
-vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ prefetch: vi.fn(), push: vi.fn() }),
-}));
 
 let desktop: () => void;
 

@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { z } from 'zod';
 
-import { trackedFiles } from '@ks/scripts/__tests__/tracked';
 import { splitGlobs } from '@ks/scripts/mutate-globs.mts';
+import { trackedFiles } from '@ks/scripts/tracked-files.mts';
 
 // A scope that passes its limit must fail its job and still write the summary and the upload. The
 // workflow keeps a step limit under the job limit, so the job ends after its last step. A cancel by

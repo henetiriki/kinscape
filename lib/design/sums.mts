@@ -4,7 +4,7 @@ import type { DtcgTree, SumPart } from '#ks/lib/design/types.ts';
 
 import { cssName } from '#ks/lib/design/css.mts';
 import {
-  isTree,
+  nodeAt,
   referenceIn,
   resolvedText,
   tokenLeaves,
@@ -27,18 +27,6 @@ const partCss = ({ times = 1, token }: SumPart): string =>
 /** The sum as CSS: it follows the reader's text size. */
 export const sumCss = (parts: SumPart[]): string =>
   `calc(${parts.map(partCss).join(' + ')})`;
-
-const nodeAt = (tree: DtcgTree, path: string): Carrier => {
-  const node = path
-    .split('.')
-    .reduce<unknown>((at, key) => (isTree(at) ? at[key] : undefined), tree);
-
-  if (!isTree(node) || !('$value' in node)) {
-    throw new Error(`Unknown token reference {${path}}`);
-  }
-
-  return node;
-};
 
 /** The px of the parts of the sum at the end of `trail`, the paths that lead to it. */
 const sumPx = (tree: DtcgTree, parts: SumPart[], trail: string[]): number =>

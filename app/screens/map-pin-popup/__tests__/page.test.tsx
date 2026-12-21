@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
+import { phoneScreen } from '@ks/app/screens/__tests__/dev-screen';
 import FailedPage, {
   metadata as failed,
 } from '@ks/app/screens/map-pin-popup/failed/page';
@@ -27,18 +28,12 @@ import RangePage, {
   metadata as range,
 } from '@ks/app/screens/map-pin-popup/range/page';
 
-vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ prefetch: vi.fn(), push: vi.fn() }),
-}));
-
-const desktop = window.matchMedia;
-
-afterEach(() => {
-  window.matchMedia = desktop;
-});
-
 const show = async (page: typeof Page) => render(await page());
+
+const sheetGroup = () =>
+  within(screen.getByRole('region', { name: 'Map date' })).getByRole('group', {
+    name: 'Pin details',
+  });
 
 const dateShown = () =>
   (screen.getByRole('textbox', { name: 'Date shown' }) as HTMLInputElement)
@@ -129,19 +124,10 @@ it('shows the failed state on its own route', async () => {
 
 // NFR-05
 it('puts the details and the rows in the date sheet on a phone, with the Layers button and no Add button', async () => {
-  window.matchMedia = (() => ({
-    addEventListener: () => {},
-    matches: true,
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
+  phoneScreen();
   await show(Page);
 
-  const details = within(
-    within(screen.getByRole('region', { name: 'Map date' })).getByRole(
-      'group',
-      { name: 'Pin details' }
-    )
-  );
+  const details = within(sheetGroup());
 
   expect(details.getByText('Orange Free State').textContent).toBe(
     'Orange Free State'
@@ -188,19 +174,10 @@ it('shows "Name this place" as a link on a desktop for a Place with no name', as
 
 // EXP-04
 it('shows no line for a Place with no name in the date sheet on a phone', async () => {
-  window.matchMedia = (() => ({
-    addEventListener: () => {},
-    matches: true,
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
+  phoneScreen();
   await show(PlaceUnnamedPage as typeof Page);
 
-  const details = within(
-    within(screen.getByRole('region', { name: 'Map date' })).getByRole(
-      'group',
-      { name: 'Pin details' }
-    )
-  );
+  const details = within(sheetGroup());
 
   expect(details.queryByText('Name this place')).toBeNull();
   details.getByText('Example Street, Port Elizabeth');
@@ -208,19 +185,10 @@ it('shows no line for a Place with no name in the date sheet on a phone', async 
 
 // EXP-04
 it('shows the Place line between the date and the address, as plain text, in the date sheet on a phone', async () => {
-  window.matchMedia = (() => ({
-    addEventListener: () => {},
-    matches: true,
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
+  phoneScreen();
   await show(PlacePage as typeof Page);
 
-  const details = within(
-    within(screen.getByRole('region', { name: 'Map date' })).getByRole(
-      'group',
-      { name: 'Pin details' }
-    )
-  );
+  const details = within(sheetGroup());
 
   expect(details.getByText('Port Elizabeth').tagName).toBe('P');
   expect(details.queryByRole('link')).toBeNull();
@@ -250,19 +218,10 @@ it('shows the inferred line and "Give a place" with no chain, add or edit on a d
 
 // NFR-05
 it('shows the inferred line as plain text in the date sheet on a phone, with no link', async () => {
-  window.matchMedia = (() => ({
-    addEventListener: () => {},
-    matches: true,
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
+  phoneScreen();
   await show(InferredPage as typeof Page);
 
-  const details = within(
-    within(screen.getByRole('region', { name: 'Map date' })).getByRole(
-      'group',
-      { name: 'Pin details' }
-    )
-  );
+  const details = within(sheetGroup());
 
   expect(
     details.getByText('Place inferred from Birth, about 1850').tagName

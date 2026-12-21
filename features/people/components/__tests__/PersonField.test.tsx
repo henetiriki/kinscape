@@ -51,6 +51,28 @@ const type = (field: HTMLElement, text: string) =>
 
 const rows = () => screen.queryAllByRole('option');
 
+/** Types "Exa", then picks the first row with Down and Enter. */
+const pickFirst = (field: HTMLElement) => {
+  type(field, 'Exa');
+  fireEvent.keyDown(field, { key: 'ArrowDown' });
+  fireEvent.keyDown(field, { key: 'Enter' });
+};
+
+/** Dispatches a cancelable keydown and gives the event, so a test can read `defaultPrevented`. */
+const dispatchKey = (field: HTMLElement, key: string) => {
+  const keyDown = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    key,
+  });
+
+  act(() => {
+    field.dispatchEvent(keyDown);
+  });
+
+  return keyDown;
+};
+
 const rect = (left: number, bottom: number) =>
   ({ bottom, left, right: left + 280, top: bottom - 44 }) as DOMRect;
 
@@ -145,15 +167,8 @@ it('picks the active row on Enter, fills the field and prevents the default', ()
   fireEvent.keyDown(field, { key: 'ArrowDown' });
   fireEvent.keyDown(field, { key: 'ArrowDown' });
 
-  const keyDown = new KeyboardEvent('keydown', {
-    bubbles: true,
-    cancelable: true,
-    key: 'Enter',
-  });
+  const keyDown = dispatchKey(field, 'Enter');
 
-  act(() => {
-    field.dispatchEvent(keyDown);
-  });
   expect(keyDown.defaultPrevented).toBe(true);
   expect(onChange).toHaveBeenCalledWith(PEOPLE[1]);
   expect(field.value).toBe('Johan Example');
@@ -165,15 +180,8 @@ it('lets Enter through when no row is active', () => {
 
   type(field, 'Exa');
 
-  const keyDown = new KeyboardEvent('keydown', {
-    bubbles: true,
-    cancelable: true,
-    key: 'Enter',
-  });
+  const keyDown = dispatchKey(field, 'Enter');
 
-  act(() => {
-    field.dispatchEvent(keyDown);
-  });
   expect(keyDown.defaultPrevented).toBe(false);
   expect(onChange).not.toHaveBeenCalled();
 });
@@ -183,17 +191,12 @@ it('closes the list on Esc, stops and prevents the event, and keeps the text', (
 
   type(field, 'Exa');
 
-  const keyDown = new KeyboardEvent('keydown', {
-    bubbles: true,
-    cancelable: true,
-    key: 'Escape',
-  });
   const outer = vi.fn();
 
   document.body.addEventListener('keydown', outer);
-  act(() => {
-    field.dispatchEvent(keyDown);
-  });
+
+  const keyDown = dispatchKey(field, 'Escape');
+
   document.body.removeEventListener('keydown', outer);
   expect(screen.queryByRole('listbox')).toBeNull();
   expect(field.value).toBe('Exa');
@@ -236,9 +239,7 @@ it('picks a row on a click, and a press on a row keeps the focus in the field', 
 it('clears the pick and opens the list when the user types after a pick', () => {
   const { field, onChange } = setup();
 
-  type(field, 'Exa');
-  fireEvent.keyDown(field, { key: 'ArrowDown' });
-  fireEvent.keyDown(field, { key: 'Enter' });
+  pickFirst(field);
   expect(screen.queryByRole('listbox')).toBeNull();
   onChange.mockClear();
   type(field, 'Person Exampl');
@@ -257,9 +258,7 @@ it('starts with a given Person picked and the list closed', () => {
 it('closes the list on a press outside, and keeps the text and the pick', () => {
   const { field, onChange } = setup();
 
-  type(field, 'Exa');
-  fireEvent.keyDown(field, { key: 'ArrowDown' });
-  fireEvent.keyDown(field, { key: 'Enter' });
+  pickFirst(field);
   expect(field.value).toBe('Anna Example');
   onChange.mockClear();
   // Down opens the list again with no typing, so the pick stays.

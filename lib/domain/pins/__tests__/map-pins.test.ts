@@ -40,6 +40,12 @@ const pin = (last: string, placeLast: string): SpannedPin => ({
   version: 2,
 });
 
+// A Pin dated between 1890 and 1905.
+const betweenPin = (): SpannedPin => ({
+  ...pin('a1', 'b1'),
+  date: fuzzyDateOf('BET', '1890', '1905'),
+});
+
 describe('mapPins', () => {
   it('holds only the id, the position, the span, the event type and the date of a single-date Pin', () => {
     const [mapped] = mapPins([pin('a1', 'b1')], [place('b1', -33.9, 18.4)]);
@@ -69,10 +75,7 @@ describe('mapPins', () => {
   });
 
   it('adds date2 for a Pin with two dates', () => {
-    const range: SpannedPin = {
-      ...pin('a1', 'b1'),
-      date: fuzzyDateOf('BET', '1890', '1905'),
-    };
+    const range = betweenPin();
     const [mapped] = mapPins([range], [place('b1', -33.9, 18.4)]);
 
     expect(Object.keys(mapped).sort()).toEqual([
@@ -177,10 +180,7 @@ describe('unmappedPin', () => {
 
   // PIN-10
   it('adds date2 for a Pin with two dates', () => {
-    const range: SpannedPin = {
-      ...pin('a1', 'b1'),
-      date: fuzzyDateOf('BET', '1890', '1905'),
-    };
+    const range = betweenPin();
 
     expect(unmappedPin(range)).toMatchObject({ date1: '1890', date2: '1905' });
   });

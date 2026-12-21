@@ -1,17 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-const jar = vi.hoisted(() => ({ get: vi.fn() }));
-const adapters = vi.hoisted(() => ({ current: undefined as unknown }));
 const revalidate = vi.hoisted(() => vi.fn());
 
-vi.mock('next/headers', () => ({ cookies: async () => jar }));
 vi.mock('next/cache', () => ({ revalidatePath: revalidate }));
-vi.mock('@ks/server/adapters.mts', () => ({
-  appAdapters: () => adapters.current,
-}));
 
-import type { TreeScope } from '@ks/lib/domain/trees/types.ts';
-
+import { adapters, jar } from '@ks/__tests__/cookie-mocks';
+import { addTreeAccounts } from '@ks/__tests__/tree-accounts';
 import {
   createPersonAction,
   createRelationshipAction,
@@ -20,75 +14,31 @@ import {
 } from '@ks/app/people/actions';
 import { checkRelationshipInput } from '@ks/lib/domain/relationships/form.mts';
 import { MAX_RELATIONSHIPS } from '@ks/lib/domain/relationships/schemas.mts';
-import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
-import { startSession } from '@ks/server/auth/sessions.mts';
-import { memoryStore } from '@ks/server/trees/memory-store.mts';
-import { openTree } from '@ks/server/trees/repository.mts';
 
 const ID = '01900000-0000-7000-8000-0000000000a1';
 const person = { givenNames: 'Ana', id: ID, surname: 'Smit' };
 
 const setup = async () => {
-  const store = memoryStore();
-  const sessions = memorySessions();
-  const tokens: Record<string, string> = {};
-  let scopeA: TreeScope | undefined;
-
-  for (const subject of ['a', 'b']) {
-    const added = await store.addAccount({
-      issuer: 'test',
-      subject,
-      treeName: `Tree ${subject}`,
-    });
-
-    if (!added.ok) {
-      throw new Error('setup failed');
-    }
-
-    if (subject === 'a') {
-      scopeA = added.value;
-    }
-
-    tokens[subject] = await startSession(sessions, () => new Date(), {
-      accountId: added.value.accountId,
-      email: `${subject}@example.test`,
-    });
-  }
+  const { open, scopes, sessions, store, tokens } = await addTreeAccounts([
+    'a',
+    'b',
+  ]);
 
   adapters.current = { sessions, store };
   jar.get.mockReturnValue({ value: tokens.a });
 
   return {
     /** The Persons that an Account's Tree holds, read outside the actions. */
-    listFor: async (subject: 'a' | 'b') => {
-      const opened = await openTree({ sessions, store }, tokens[subject]);
-
-      if (!opened.ok) {
-        throw new Error('open failed');
-      }
-
-      return opened.value.persons.list();
-    },
+    listFor: async (subject: 'a' | 'b') => (await open(subject)).persons.list(),
     /** The Relationships that an Account's Tree holds, read outside the actions. */
-    relationshipsFor: async (subject: 'a' | 'b') => {
-      const opened = await openTree({ sessions, store }, tokens[subject]);
-
-      if (!opened.ok) {
-        throw new Error('open failed');
-      }
-
-      return opened.value.relationships.list();
-    },
-    scopeA: scopeA as TreeScope,
+    relationshipsFor: async (subject: 'a' | 'b') =>
+      (await open(subject)).relationships.list(),
+    scopeA: scopes.a,
     signInAs: (subject: 'a' | 'b') =>
       jar.get.mockReturnValue({ value: tokens[subject] }),
     store,
   };
 };
-
-beforeEach(() => {
-  vi.clearAllMocks();
-});
 
 // PPL-01, NFR-09
 describe('createPersonAction', () => {

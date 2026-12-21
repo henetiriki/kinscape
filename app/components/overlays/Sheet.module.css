@@ -1,6 +1,7 @@
 /* A modal bottom sheet: scrim, handle, head and the slide */
 
 .sheet {
+  composes: rise from '@ks/app/components/overlays/sheet-rise.module.css';
   background: var(--surface);
   border: 0;
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
@@ -23,22 +24,6 @@
 
 .sheet::backdrop {
   background: var(--scrim);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .sheet[open] {
-    animation: rise var(--motion-sheet) var(--motion-easing);
-  }
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(100%);
-  }
-
-  to {
-    transform: translateY(0);
-  }
 }
 
 .content {
@@ -64,11 +49,7 @@
 }
 
 .handle {
-  align-self: center;
-  background: var(--line-strong);
-  border-radius: var(--radius-full);
-  height: var(--size-handle-height);
-  width: var(--size-handle);
+  composes: handle from '@ks/app/components/overlays/popup-parts.module.css';
 }
 
 .head {

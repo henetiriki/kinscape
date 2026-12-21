@@ -7,10 +7,11 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gh, Settings, Transcript } from '@ks/scripts/types.ts';
 
+import { muteConsole } from '@ks/scripts/__tests__/console';
 import {
   artifactReader,
   ISSUE_TITLE,
@@ -67,6 +68,25 @@ const summarise = (
     })),
     settings
   );
+
+// Two runs of one workflow, each denied `rm a`: the group they make, and the settings files asked.
+const twoRunsOf = (workflow: string) => {
+  const asked: string[] = [];
+  const [group] = summarise(
+    [1, 2].map(id => ({
+      id,
+      transcript: transcript([bash('rm a')]),
+      workflow,
+    })),
+    file => {
+      asked.push(file);
+
+      return NO_RULES;
+    }
+  ).groups;
+
+  return { asked: new Set(asked), group };
+};
 
 const REAL_SETTINGS = settingsReader('.github/agent');
 
@@ -258,21 +278,9 @@ describe('summarise', () => {
     });
 
     it('judges the code review by review-settings.json', () => {
-      const asked: string[] = [];
-      const [group] = summarise(
-        [1, 2].map(id => ({
-          id,
-          transcript: transcript([bash('rm a')]),
-          workflow: 'claude-code-review.yml',
-        })),
-        file => {
-          asked.push(file);
+      const { asked, group } = twoRunsOf('claude-code-review.yml');
 
-          return NO_RULES;
-        }
-      ).groups;
-
-      expect(new Set(asked)).toEqual(new Set(['review-settings.json']));
+      expect(asked).toEqual(new Set(['review-settings.json']));
       expect(group.settings).toBe('review-settings.json: no rule');
     });
 
@@ -377,22 +385,10 @@ describe('summarise', () => {
 
   describe('the refresh of claude-unblock.yml', () => {
     it('names the workflow refresh, and judges it by refresh-settings.json', () => {
-      const asked: string[] = [];
-      const [group] = summarise(
-        [1, 2].map(id => ({
-          id,
-          transcript: transcript([bash('rm a')]),
-          workflow: 'claude-unblock.yml',
-        })),
-        file => {
-          asked.push(file);
-
-          return NO_RULES;
-        }
-      ).groups;
+      const { asked, group } = twoRunsOf('claude-unblock.yml');
 
       expect(group.workflows).toEqual(['refresh']);
-      expect(new Set(asked)).toEqual(new Set(['refresh-settings.json']));
+      expect(asked).toEqual(new Set(['refresh-settings.json']));
       expect(group.settings).toBe('refresh-settings.json: no rule');
     });
 
@@ -848,6 +844,13 @@ describe('run', () => {
   // A run's artifacts: none, one text, or several.
   const read = (id: number) => [artifacts[id] ?? []].flat();
 
+  // Two respond runs that each hit one pattern.
+  const twoRespondRuns = () => {
+    runs['claude-respond.yml'] = [make(1), make(2)];
+    artifacts[1] = artifact('cat a');
+    artifacts[2] = artifact('cat b');
+  };
+
   const audit = (env: Record<string, string> = ENV) =>
     run(
       {
@@ -862,6 +865,8 @@ describe('run', () => {
 
   const calls = (verb: string) =>
     gh.mock.calls.filter(([args]) => args[0] === 'issue' && args[1] === verb);
+
+  muteConsole();
 
   beforeEach(() => {
     runs = {
@@ -896,12 +901,6 @@ describe('run', () => {
 
       return args[1] === 'list' ? JSON.stringify(open) : '';
     });
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   it('needs GH_REPO', () => {
@@ -1019,9 +1018,7 @@ describe('run', () => {
   });
 
   it('shows the run page the issue body and the new issue', () => {
-    runs['claude-respond.yml'] = [make(1), make(2)];
-    artifacts[1] = artifact('cat a');
-    artifacts[2] = artifact('cat b');
+    twoRespondRuns();
     created = 'https://github.com/o/r/issues/9\n';
     audit();
 
@@ -1039,9 +1036,7 @@ describe('run', () => {
   });
 
   it('shows the run page the issue it updated', () => {
-    runs['claude-respond.yml'] = [make(1), make(2)];
-    artifacts[1] = artifact('cat a');
-    artifacts[2] = artifact('cat b');
+    twoRespondRuns();
     open = [{ number: 9, title: ISSUE_TITLE }];
     audit();
 
@@ -1049,9 +1044,7 @@ describe('run', () => {
   });
 
   it('still says it opened an issue when gh prints no URL', () => {
-    runs['claude-respond.yml'] = [make(1), make(2)];
-    artifacts[1] = artifact('cat a');
-    artifacts[2] = artifact('cat b');
+    twoRespondRuns();
     audit();
 
     expect(summary.mock.calls[1][0]).toMatch(/^\nOpened an issue\.$/);
@@ -1109,9 +1102,7 @@ describe('run', () => {
   });
 
   it('shows the run page before it calls GitHub for the issue', () => {
-    runs['claude-respond.yml'] = [make(1), make(2)];
-    artifacts[1] = artifact('cat a');
-    artifacts[2] = artifact('cat b');
+    twoRespondRuns();
     audit();
 
     expect(summary.mock.invocationCallOrder[0]).toBeLessThan(
@@ -1268,9 +1259,7 @@ describe('run', () => {
   });
 
   it('rewrites the open issue instead of opening another', () => {
-    runs['claude-respond.yml'] = [make(1), make(2)];
-    artifacts[1] = artifact('cat a');
-    artifacts[2] = artifact('cat b');
+    twoRespondRuns();
     open = [
       { number: 5, title: 'Something else' },
       { number: 9, title: ISSUE_TITLE },

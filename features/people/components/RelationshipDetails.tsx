@@ -19,11 +19,11 @@ import { Button } from '@ks/app/components/actions/Button';
 import { DateText } from '@ks/app/components/actions/DateText';
 import { Segmented } from '@ks/app/components/actions/Segmented';
 import { Alert } from '@ks/app/components/feedback/Alert';
-import { Toast } from '@ks/app/components/feedback/Toast';
 import { Text } from '@ks/app/components/foundation/Text';
 import { Dialog } from '@ks/app/components/overlays/Dialog';
 import { FuzzyDateField } from '@ks/features/people/components/FuzzyDateField';
 import { messageOf } from '@ks/features/people/components/relationship-messages';
+import { RetryToast } from '@ks/features/people/components/RetryToast';
 import { useReloadParentLinks } from '@ks/features/people/query';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { uuidV7 } from '@ks/lib/domain/ids/ids.mts';
@@ -249,17 +249,14 @@ const Fields = ({
   );
 
 const FailedToast = ({ f }: { f: Form }) => (
-  <div className={styles.toast}>
-    <Toast
-      action='Try again'
-      onAction={() => void f.submit()}
-      onDismiss={() =>
-        f.setFailed(current => (current === f.failed ? 0 : current))
-      }
-      tone='error'>
-      {"Couldn't save the link. Your picks are still here."}
-    </Toast>
-  </div>
+  <RetryToast
+    className={styles.toast}
+    onDismiss={() =>
+      f.setFailed(current => (current === f.failed ? 0 : current))
+    }
+    onRetry={() => void f.submit()}>
+    {"Couldn't save the link. Your picks are still here."}
+  </RetryToast>
 );
 
 /**

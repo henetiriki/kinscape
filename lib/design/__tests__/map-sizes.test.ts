@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { isMapFile, mapSizeProblems } from '@ks/lib/design/map-sizes.mts';
-import { trackedFiles } from '@ks/scripts/__tests__/tracked';
+import { trackedFiles } from '@ks/scripts/tracked-files.mts';
 
 const problems = (text: string) => mapSizeProblems('features/map/a.ts', text);
 

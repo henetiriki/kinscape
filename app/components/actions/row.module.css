@@ -1,0 +1,16 @@
+/* The frame of a list row: the height and inset of a People-list row, and an anchor for its hidden labels. */
+.frame {
+  min-height: var(--size-row-l);
+  padding: var(--space-inset-xs) var(--space-inset-l);
+  position: relative;
+}
+
+/* The frame as a grid of cells in ink; the row sets `grid-template-columns`. */
+.cells {
+  composes: frame;
+  align-items: center;
+  box-sizing: border-box;
+  color: var(--ink);
+  display: grid;
+  gap: var(--space-gap-m);
+}

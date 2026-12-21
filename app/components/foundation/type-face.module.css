@@ -1,0 +1,51 @@
+/*
+ * The font, size and line of a type role, with no tracking and no margin, for a control that sets its own.
+ * A control takes one with `composes: <role> from '@ks/app/components/foundation/type-face.module.css'`.
+ * `Text.module.css` holds the styles of the Typography board.
+ */
+
+.control {
+  font-family: var(--type-control-font);
+  font-size: var(--type-control-size);
+  font-weight: var(--type-control-weight);
+  line-height: var(--type-control-line);
+}
+
+.label {
+  font-family: var(--type-label-font);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line);
+}
+
+/* The chip roles set no weight: a chip is regular off and bold on. */
+.chip {
+  font-family: var(--font-body);
+  font-size: var(--type-chip-size);
+  line-height: var(--type-chip-line);
+}
+
+.monoCaption {
+  font-family: var(--type-mono-caption-font);
+  font-size: var(--type-mono-caption-size);
+  font-variant-ligatures: none;
+  line-height: var(--type-mono-caption-line);
+}
+
+.link {
+  font-family: var(--type-link-font);
+  font-size: var(--type-link-size);
+  font-weight: var(--type-link-weight);
+  line-height: var(--type-link-line);
+}
+
+/* The family and weight of the mono roles of `Text.module.css`. */
+.monoFont {
+  font-family: var(--type-mono-font);
+  font-weight: var(--type-mono-weight);
+}
+
+.monoTitleFont {
+  font-family: var(--type-mono-title-font);
+  font-weight: var(--type-mono-title-weight);
+}

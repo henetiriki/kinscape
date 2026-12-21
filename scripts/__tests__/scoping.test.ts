@@ -1,17 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { repoSources } from '@ks/scripts/__tests__/repo-sources';
 import {
   ADAPTERS_PATTERN,
   APP_SERVER_PATTERN,
   scopingBreaks,
-  TOP_LEVEL,
   treeMethods,
 } from '@ks/scripts/safety.mts';
-import { readSources } from '@ks/scripts/sources.mts';
 
 // NFR-10. Tree data is reached only through server/trees/: the repo first, then fixtures.
-const ROOTS = ['app', 'features', 'lib', 'server'];
 const METHODS = treeMethods(readFileSync('lib/domain/trees/types.ts', 'utf8'));
 
 const ADAPTERS =
@@ -36,12 +34,7 @@ const THROWAWAY = {
 
 describe('the repo', () => {
   it('reaches Tree data only through server/trees/', () => {
-    const files = {
-      ...readSources(ROOTS),
-      ...Object.fromEntries(
-        TOP_LEVEL.map(path => [path, readFileSync(path, 'utf8')])
-      ),
-    };
+    const files = repoSources();
 
     expect(Object.keys(files)).toEqual(
       expect.arrayContaining([

@@ -1,14 +1,12 @@
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  makeRoot,
+  removeRoot,
+  writeUnder,
+} from '@ks/scripts/__tests__/temp-root';
 import {
   findProblems,
   launch,
@@ -20,8 +18,7 @@ import {
 let root: string;
 
 const put = (path: string, content: string) => {
-  mkdirSync(join(root, path, '..'), { recursive: true });
-  writeFileSync(join(root, path), content);
+  writeUnder(root, path, content);
 };
 
 const screens = (...names: string[]) => {
@@ -34,11 +31,11 @@ const screens = (...names: string[]) => {
 };
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'design-shots-'));
+  root = makeRoot('design-shots-');
 });
 
 afterEach(() => {
-  rmSync(root, { force: true, recursive: true });
+  removeRoot(root);
 });
 
 describe('the real snapshots', () => {

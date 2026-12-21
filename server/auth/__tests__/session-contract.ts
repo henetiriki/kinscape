@@ -19,6 +19,37 @@ const START = new Date('2030-01-01T00:00:00Z');
 const hashOf = (token: string) =>
   createHash('sha256').update(token).digest('hex');
 
+const startAccount = (store: SessionStore, now: () => Date) =>
+  startSession(store, now, { accountId: ACCOUNT, email: 'a@example.test' });
+
+/** Starts a session for `OTHER`, runs `wait`, then starts one for `ACCOUNT`. Returns the first row's hash. */
+const startOtherThenAccount = async (
+  store: SessionStore,
+  now: () => Date,
+  wait: () => void
+) => {
+  const old = await startSession(store, now, {
+    accountId: OTHER,
+    email: 'o@example.test',
+  });
+
+  wait();
+  await startAccount(store, now);
+
+  return hashOf(old);
+};
+
+/** Runs `step` on days 20, 40, 60 and 80. */
+const atEachStep = async (
+  day: (n: number) => void,
+  step: () => Promise<unknown>
+) => {
+  for (const n of [20, 40, 60, 80]) {
+    day(n);
+    await step();
+  }
+};
+
 type Made = { close: () => Promise<void>; store: SessionStore };
 
 /** The session rules over any store; the factory seeds Accounts `ACCOUNT` and `OTHER`. */
@@ -48,10 +79,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
 
     it('stores the token’s SHA-256, not the token', async () => {
       const { now, store } = await setup();
-      const token = await startSession(store, now, {
-        accountId: ACCOUNT,
-        email: 'a@example.test',
-      });
+      const token = await startAccount(store, now);
       const hash = hashOf(token);
 
       expect(await store.find(token)).toBeUndefined();
@@ -75,10 +103,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
 
     it('accepts a session used within 30 days, and renews it', async () => {
       const { day, now, store } = await setup();
-      const token = await startSession(store, now, {
-        accountId: ACCOUNT,
-        email: 'a@example.test',
-      });
+      const token = await startAccount(store, now);
 
       day(29);
       expect(await resumeSession(store, now, token)).toBeDefined();
@@ -88,10 +113,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
 
     it('refuses a session last used 31 days ago and deletes its row', async () => {
       const { day, now, store } = await setup();
-      const token = await startSession(store, now, {
-        accountId: ACCOUNT,
-        email: 'a@example.test',
-      });
+      const token = await startAccount(store, now);
 
       day(31);
       expect(await resumeSession(store, now, token)).toBeUndefined();
@@ -101,15 +123,11 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
 
     it('refuses a session created 91 days ago, however often used', async () => {
       const { day, now, store } = await setup();
-      const token = await startSession(store, now, {
-        accountId: ACCOUNT,
-        email: 'a@example.test',
-      });
+      const token = await startAccount(store, now);
 
-      for (const n of [20, 40, 60, 80]) {
-        day(n);
+      await atEachStep(day, async () => {
         expect(await resumeSession(store, now, token)).toBeDefined();
-      }
+      });
 
       day(91);
       expect(await resumeSession(store, now, token)).toBeUndefined();
@@ -117,15 +135,9 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
 
     it('does not let renewal pass the 90-day cap', async () => {
       const { day, now, store } = await setup();
-      const token = await startSession(store, now, {
-        accountId: ACCOUNT,
-        email: 'a@example.test',
-      });
+      const token = await startAccount(store, now);
 
-      for (const n of [20, 40, 60, 80]) {
-        day(n);
-        await resumeSession(store, now, token);
-      }
+      await atEachStep(day, () => resumeSession(store, now, token));
 
       const hash = hashOf(token);
 
@@ -136,10 +148,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
 
     it('refuses an ended session', async () => {
       const { now, store } = await setup();
-      const token = await startSession(store, now, {
-        accountId: ACCOUNT,
-        email: 'a@example.test',
-      });
+      const token = await startAccount(store, now);
 
       await endSession(store, token);
       expect(await resumeSession(store, now, token)).toBeUndefined();
@@ -147,10 +156,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
 
     it('ends a session once, and ending a malformed token does nothing', async () => {
       const { now, store } = await setup();
-      const token = await startSession(store, now, {
-        accountId: ACCOUNT,
-        email: 'a@example.test',
-      });
+      const token = await startAccount(store, now);
 
       await endSession(store, token);
       await endSession(store, token);
@@ -175,17 +181,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
 
     it('deletes a row whose expiry is exactly the time a session starts', async () => {
       const { day, now, store } = await setup();
-      const old = await startSession(store, now, {
-        accountId: OTHER,
-        email: 'o@example.test',
-      });
-      const oldHash = hashOf(old);
-
-      day(30);
-      await startSession(store, now, {
-        accountId: ACCOUNT,
-        email: 'a@example.test',
-      });
+      const oldHash = await startOtherThenAccount(store, now, () => day(30));
 
       expect(await store.find(oldHash)).toBeUndefined();
     });
@@ -209,10 +205,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
 
     it('refuses a session at the moment it expires', async () => {
       const { day, now, store } = await setup();
-      const token = await startSession(store, now, {
-        accountId: ACCOUNT,
-        email: 'a@example.test',
-      });
+      const token = await startAccount(store, now);
 
       day(30);
       expect(await resumeSession(store, now, token)).toBeUndefined();
@@ -239,17 +232,7 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
 
     it('deletes every expired row when a session starts', async () => {
       const { day, now, store } = await setup();
-      const old = await startSession(store, now, {
-        accountId: OTHER,
-        email: 'o@example.test',
-      });
-      const oldHash = hashOf(old);
-
-      day(40);
-      await startSession(store, now, {
-        accountId: ACCOUNT,
-        email: 'a@example.test',
-      });
+      const oldHash = await startOtherThenAccount(store, now, () => day(40));
 
       expect(await store.find(oldHash)).toBeUndefined();
     });

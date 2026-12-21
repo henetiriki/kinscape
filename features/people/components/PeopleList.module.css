@@ -51,12 +51,9 @@
 /* An empty cell the width of the Relationships and Pins links, so Name and Dates stay above their
    columns. The padding is the row's right padding, which sits before the links. */
 .linkSlot {
+  composes: link from '@ks/app/components/foundation/type-face.module.css';
   column-gap: var(--space-gap-m);
   display: flex;
-  font-family: var(--type-link-font);
-  font-size: var(--type-link-size);
-  font-weight: var(--type-link-weight);
-  line-height: var(--type-link-line);
   padding-left: var(--space-inset-l);
   text-transform: none;
 }

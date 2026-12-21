@@ -2,33 +2,23 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import type { TestWindow } from '@ks/e2e/types';
-
 import { LARGE_TEXT } from '@ks/e2e/large-text';
-import { clickPopup, nearJohannesburg } from '@ks/e2e/map-points';
+import {
+  clickPopup,
+  dateField,
+  drawnPolities,
+  nearJohannesburg,
+  trackPolityRequests,
+  typeDate,
+} from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
-
-// Fills, not labels: label collision can hide a Polity's name at small viewports.
-const drawnPolities = async (page: Page) => {
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-
-  return page.evaluate(() => {
-    const { kinscapeMap } = window as unknown as TestWindow;
-
-    return new Set(
-      kinscapeMap
-        .queryRenderedFeatures(undefined, { layers: ['polity-fills'] })
-        .map(feature => feature.properties.polity)
-    ).size;
-  });
-};
 
 const slider = (page: Page) => page.getByRole('slider', { name: 'Map date' });
 
 // MAP-03: the Map date starts on today and the eleven Polities are drawn.
 test('loads on today with the eleven Polities', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('textbox', { name: 'Date shown' })).toHaveValue(
+  await expect(dateField(page)).toHaveValue(
     new Date().toISOString().slice(0, 4)
   );
   await expect.poll(() => drawnPolities(page)).toBe(11);
@@ -38,13 +28,8 @@ test('loads on today with the eleven Polities', async ({ page }) => {
 test('dragging to 1800 and back loads no more boundary data', async ({
   page,
 }) => {
-  const polityRequests: string[] = [];
+  const polityRequests = trackPolityRequests(page);
 
-  page.on('request', request => {
-    if (request.url().includes('/map/polities.geojson')) {
-      polityRequests.push(request.url());
-    }
-  });
   await page.goto('/');
   await expect.poll(() => drawnPolities(page)).toBe(11);
 
@@ -52,9 +37,7 @@ test('dragging to 1800 and back loads no more boundary data', async ({
   const max = Number(await input.getAttribute('max'));
 
   await input.fill('148');
-  await expect(page.getByRole('textbox', { name: 'Date shown' })).toHaveValue(
-    '1800'
-  );
+  await expect(dateField(page)).toHaveValue('1800');
   await expect.poll(() => drawnPolities(page)).toBe(0);
   await input.fill(String(max));
   await expect.poll(() => drawnPolities(page)).toBe(11);
@@ -99,13 +82,8 @@ test(
   'each redraw across 1910-05-31, 1994-04-27 and 2006-03-01 stays under 2500 ms',
   { tag: '@perf' },
   async ({ page }) => {
-    const polityRequests: string[] = [];
+    const polityRequests = trackPolityRequests(page);
 
-    page.on('request', request => {
-      if (request.url().includes('/map/polities.geojson')) {
-        polityRequests.push(request.url());
-      }
-    });
     await page.goto('/');
     await settled(page);
     await page.getByRole('radio', { name: 'Day' }).click();
@@ -160,10 +138,7 @@ test('typing 1800 moves the slider and draws no Polities', async ({ page }) => {
   await page.goto('/');
   await expect.poll(() => drawnPolities(page)).toBe(11);
 
-  const field = page.getByRole('textbox', { name: 'Date shown' });
-
-  await field.fill('1800');
-  await field.press('Enter');
+  await typeDate(page, '1800');
   await expect(slider(page)).toHaveValue('148');
   await expect.poll(() => drawnPolities(page)).toBe(0);
 });
@@ -175,10 +150,9 @@ test('an invalid date opens its callout above the dock, 360px wide', async ({
   await page.goto('/');
   await settled(page);
 
-  const field = page.getByRole('textbox', { name: 'Date shown' });
+  const field = dateField(page);
 
-  await field.fill('1901-02-30');
-  await field.press('Enter');
+  await typeDate(page, '1901-02-30');
   await expect(field).toHaveAttribute('aria-invalid', 'true');
 
   const callout = page.getByRole('alert').filter({ hasText: 'has 28 days' });
@@ -201,10 +175,7 @@ test('typing 1901-06 on Year switches to Month with a note', async ({
   await page.goto('/');
   await settled(page);
 
-  const field = page.getByRole('textbox', { name: 'Date shown' });
-
-  await field.fill('2001-06');
-  await field.press('Enter');
+  await typeDate(page, '2001-06');
   await expect(page.getByRole('radio', { name: 'Month' })).toBeChecked();
   await expect(page.getByRole('status')).toHaveText(
     'Switched to month precision.'
@@ -221,10 +192,9 @@ test('typing 1750 warns, shows the card and Jump to the first year draws Politie
   await page.goto('/');
   await expect.poll(() => drawnPolities(page)).toBe(11);
 
-  const field = page.getByRole('textbox', { name: 'Date shown' });
+  const field = dateField(page);
 
-  await field.fill('1750');
-  await field.press('Enter');
+  await typeDate(page, '1750');
   await expect(slider(page)).toHaveValue('98');
   await expect(field).not.toHaveAttribute('aria-invalid', 'true');
   await expect(
@@ -260,7 +230,7 @@ test('Esc after Tab restores the date and clears the error', async ({
   await page.goto('/');
   await settled(page);
 
-  const field = page.getByRole('textbox', { name: 'Date shown' });
+  const field = dateField(page);
   const good = await field.inputValue();
 
   await field.fill('1650');
@@ -288,7 +258,7 @@ test('keyboard: Space on the checkbox, Tab order, arrows in Precision', async ({
 
   await page.getByRole('button', { name: 'Back' }).focus();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('textbox', { name: 'Date shown' })).toBeFocused();
+  await expect(dateField(page)).toBeFocused();
   // Forward is disabled on today, so the next stop is the Precision group.
   await page.keyboard.press('Tab');
   await expect(page.getByRole('radio', { name: 'Year' })).toBeFocused();

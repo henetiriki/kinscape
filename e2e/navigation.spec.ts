@@ -2,14 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import { signOut } from '@ks/e2e/session';
+import { OWN_SESSION, signOut, submitSignIn, SYNTHETIC } from '@ks/e2e/session';
 import { settled } from '@ks/e2e/settled';
-
-// The synthetic Account behind the test-only memory adapters (e2e/auth.setup.ts).
-const SYNTHETIC = {
-  email: 'synthetic@example.test',
-  password: 'synthetic-password',
-};
 
 // The map is on window only in builds made with NEXT_PUBLIC_E2E=1 (playwright.config.ts).
 type MarkedWindow = { kinscapeMap?: unknown; kinscapeMarker?: unknown };
@@ -274,10 +268,7 @@ test.describe('phone, 392 × 844', () => {
 });
 
 test.describe('own session', () => {
-  test.use({
-    storageState: { cookies: [], origins: [] },
-    viewport: { height: 800, width: 1280 },
-  });
+  test.use(OWN_SESSION);
 
   // NFR-03: sign-out loads a new document, so this proves the result a user sees. `MapHost.test.tsx`
   // proves that `MapHost` drops the map off its routes.
@@ -287,24 +278,13 @@ test.describe('own session', () => {
     // This test starts the map twice. It takes up to 26 s on a CI runner, against a 30 s limit.
     test.slow();
 
-    const signIn = async () => {
-      await page.goto('/sign-in');
-      await settled(page);
-      await page.getByLabel('Email').fill(SYNTHETIC.email);
-      await page
-        .getByLabel('Password', { exact: true })
-        .fill(SYNTHETIC.password);
-      await page.getByRole('button', { name: 'Sign in' }).click();
-      await page.waitForURL(url => url.pathname === '/');
-    };
-
-    await signIn();
+    await submitSignIn(page, SYNTHETIC);
     await field(page).fill('1900');
     await field(page).press('Enter');
     await layers(page).getByRole('checkbox').first().uncheck();
     await openPeople(page);
     await signOut(page);
-    await signIn();
+    await submitSignIn(page, SYNTHETIC);
 
     await expect(field(page)).toHaveValue(String(new Date().getFullYear()));
 

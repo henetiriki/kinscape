@@ -3,6 +3,15 @@ import { expect, it, vi } from 'vitest';
 
 import { Sheet } from '@ks/app/components/overlays/Sheet';
 
+const TABS = {
+  label: 'Layers and filters',
+  selected: 'layers',
+  tabs: [
+    { label: 'Layers', value: 'layers' },
+    { label: 'Filters', value: 'filters' },
+  ],
+};
+
 const sheet = () => screen.getByRole('dialog', { hidden: true });
 
 const close = () => screen.getByRole('button', { hidden: true, name: 'Close' });
@@ -45,18 +54,7 @@ it('has a tabs head named by the tabs, which switch by click and arrow key', () 
   const onClose = vi.fn();
 
   render(
-    <Sheet
-      onClose={onClose}
-      open
-      tabs={{
-        label: 'Layers and filters',
-        onSelect,
-        selected: 'layers',
-        tabs: [
-          { label: 'Layers', value: 'layers' },
-          { label: 'Filters', value: 'filters' },
-        ],
-      }}>
+    <Sheet onClose={onClose} open tabs={{ ...TABS, onSelect }}>
       <p>Content</p>
     </Sheet>
   );
@@ -147,17 +145,7 @@ it('marks a title and subtitle head, and draws the subtitle after the title', ()
 
 it('marks a tabs head', () => {
   render(
-    <Sheet
-      onClose={vi.fn()}
-      open
-      tabs={{
-        label: 'Layers and filters',
-        selected: 'layers',
-        tabs: [
-          { label: 'Layers', value: 'layers' },
-          { label: 'Filters', value: 'filters' },
-        ],
-      }}>
+    <Sheet onClose={vi.fn()} open tabs={TABS}>
       <p>Content</p>
     </Sheet>
   );

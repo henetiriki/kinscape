@@ -1,11 +1,6 @@
 /* The Jurisdiction popup: 304 wide on a desktop, a region of the bottom sheet on a phone */
 .popup {
-  composes: floating from '@ks/app/components/foundation/Surface.module.css';
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap-s);
-  padding: var(--space-inset-m);
-  width: var(--layout-popup-width);
+  composes: popup from '@ks/app/components/overlays/popup-parts.module.css';
 }
 
 .popup > button {
@@ -13,36 +8,20 @@
 }
 
 .sheet {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap-s);
+  composes: stack from '@ks/app/components/overlays/popup-parts.module.css';
   padding: var(--space-inset-xs) var(--space-inset-m) var(--space-inset-m);
 }
 
 .handle {
-  align-self: center;
-  background: var(--line-strong);
-  border-radius: var(--radius-full);
-  height: var(--size-handle-height);
-  width: var(--size-handle);
+  composes: handle from '@ks/app/components/overlays/popup-parts.module.css';
 }
 
 .top {
-  align-items: flex-start;
-  display: flex;
-  gap: var(--space-gap-xs);
-  justify-content: space-between;
+  composes: top from '@ks/app/components/overlays/popup-parts.module.css';
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap-2xs);
-  min-width: 0;
-}
-
-.header h3 {
-  margin: 0;
+  composes: header from '@ks/app/components/overlays/popup-parts.module.css';
 }
 
 .place {
@@ -77,35 +56,12 @@
 
 /* Close is 36 round, pulled 8 up and right; a 44 × 44 hit area sits over it. */
 .close {
-  composes: ring from '@ks/app/components/foundation/focus.module.css';
+  composes: roundClose from '@ks/app/components/overlays/round-close.module.css';
   composes: hitArea from '@ks/app/components/foundation/hit-area.module.css';
-  align-items: center;
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-full);
-  box-sizing: border-box;
-  color: var(--ink-3);
-  cursor: pointer;
-  display: flex;
-  flex: none;
   height: var(--size-control-xs);
-  justify-content: center;
   margin: calc(-1 * var(--space-inset-xs)) calc(-1 * var(--space-inset-xs)) 0 0;
-  padding: 0;
   position: relative;
   width: var(--size-control-xs);
-}
-
-@media (hover: hover) {
-  .close:hover {
-    background: var(--surface-2);
-    color: var(--ink);
-  }
-}
-
-.close:active {
-  background: var(--segment);
-  color: var(--ink);
 }
 
 .chain {
@@ -149,10 +105,7 @@
 }
 
 .inset {
-  background: var(--surface-2);
-  border-radius: var(--radius-control);
-  display: flex;
-  flex-direction: column;
+  composes: inset from '@ks/app/components/foundation/inset-box.module.css';
   gap: var(--space-gap-xs);
   padding: var(--space-inset-s);
 }

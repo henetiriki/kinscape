@@ -327,11 +327,12 @@ describe('MapWithPins', () => {
     expect(fetchStub).toHaveBeenCalledTimes(1);
   });
 
-  it('shows "0 of 0" before the Pins load and counts them for the Map date after', async () => {
+  // NFR-02
+  it('shows "Loading…" before the Pins load and counts them for the Map date after', async () => {
     fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
 
-    expect(captions()).toBe(EMPTY);
+    expect(captions()).toBe('Loading…');
 
     await waitFor(() => {
       expect(captions()).toBe(LOADED);
@@ -343,10 +344,9 @@ describe('MapWithPins', () => {
     renderMap();
 
     await waitFor(() => {
-      expect(fetchStub).toHaveBeenCalledOnce();
+      expect(captions()).toBe(EMPTY);
     });
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(captions()).toBe(EMPTY);
   });
 
   it('sends one request for the Pins', async () => {

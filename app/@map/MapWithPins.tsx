@@ -486,9 +486,12 @@ const useFilteredPins = (
   {
     links,
     people,
+    pinsLoading,
   }: {
     links: ReturnType<typeof useLinksLoad>;
     people: ReturnType<typeof usePeopleLoad>;
+    /** True until the first load of the Pins ends: the "Pins" row then reads "Loading…". */
+    pinsLoading: boolean;
   }
 ) => {
   const { data: unmapped } = useUnmappedPins();
@@ -499,11 +502,14 @@ const useFilteredPins = (
   );
   const keeps = useMemo(() => pinKeeper(filters, context), [filters, context]);
   const layers = useMemo(() => {
-    const pins = pinsLayer(data ?? [], years, keeps, unmapped);
+    const counted = pinsLayer(data ?? [], years, keeps, unmapped);
+    const pins = pinsLoading
+      ? { ...counted, description: 'Loading…' }
+      : counted;
 
     // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
     return [polityLayer, pins, halosLayer(pins.single)];
-  }, [data, keeps, unmapped, years]);
+  }, [data, keeps, pinsLoading, unmapped, years]);
   const nearest = useNearest(data, unmapped, keeps, years);
   const choices = useMemo(() => peopleChoices(people.people), [people.people]);
   const branchChoices = useMemo(
@@ -659,7 +665,10 @@ const useMapState = () => {
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
   const { close, open, openId, openPin } = useOpenPin(data, add.closeClick);
   const names = usePlaceNames(openPin);
-  const filtered = useFilteredPins(data, years, open, close, loads);
+  const filtered = useFilteredPins(data, years, open, close, {
+    ...loads,
+    pinsLoading: data === undefined && !pins.isError,
+  });
   const { forms, person } = usePersonForms(add, {
     close,
     keeps: filtered.keeps,
@@ -730,7 +739,7 @@ const useOcean = (state: MapState) =>
 
 /**
  * The map with its Pins. The Pins load once; a failed load shows an error toast with "Try again".
- * Until the Pins load, the layer holds none, so the "Pins" row reads "0 of 0". A click on a Pin
+ * Until the Pins load, the layer holds none and the "Pins" row reads "Loading…". A click on a Pin
  * opens its popup (PIN-02). Nothing saves the Event window, so each load starts at the default
  * (MAP-10 can add the URL later).
  */

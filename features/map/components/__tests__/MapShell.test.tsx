@@ -292,7 +292,9 @@ it('mounts the Panel "Layers" with one tab, the two groups and the legend', () =
 
 // EXP-02
 it('puts the checked "Uncertainty halos" row under the Pins row, and the legend row in the panel', () => {
-  renderMapShell({ layers: [polityLayer, pinsLayer([]), halosLayer] });
+  const pins = pinsLayer([]);
+
+  renderMapShell({ layers: [polityLayer, pins, halosLayer(pins.single)] });
 
   const panel = screen.getByRole('complementary', {
     name: 'Layers and filters',

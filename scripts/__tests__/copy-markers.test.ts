@@ -7,46 +7,41 @@ import {
 } from '@ks/scripts/__tests__/tracked';
 
 // The test builds the marker from parts, so this file does not match itself.
-const MARKER = ['jscpd', ':ignore-start'].join('');
+const MARKER = ['jscpd', ':ignore'].join('');
 
-/** Each `path:line` where the marker has no text after ` -- `. The end of a CSS or JSX comment is no text. */
-const unexplained = (files: Record<string, string>): string[] =>
-  linesWhere(
-    files,
-    line =>
-      line.includes(MARKER) &&
-      !new RegExp(`${MARKER}\\s+--\\s+(?!\\*/)\\S`).test(line)
-  );
+/** Each `path:line` that holds a jscpd ignore comment, with a reason or without one. */
+const marked = (files: Record<string, string>): string[] =>
+  linesWhere(files, line => line.includes(MARKER));
 
-describe('unexplained', () => {
-  it('flags a marker with no reason in a .ts sample', () => {
-    expect(unexplained({ 'a.ts': `x\n// ${MARKER}\ny` })).toEqual(['a.ts:2']);
+describe('marked', () => {
+  it('flags a start marker in a .ts sample', () => {
+    expect(marked({ 'a.ts': `x\n// ${MARKER}-start\ny` })).toEqual(['a.ts:2']);
   });
 
-  it('flags a marker with no reason in a .css sample', () => {
-    expect(unexplained({ 'a.css': `/* ${MARKER} */` })).toEqual(['a.css:1']);
+  it('flags a start marker in a .css sample', () => {
+    expect(marked({ 'a.css': `/* ${MARKER}-start */` })).toEqual(['a.css:1']);
   });
 
-  it('flags a marker with an empty reason', () => {
-    expect(unexplained({ 'a.ts': `// ${MARKER} -- ` })).toEqual(['a.ts:1']);
-  });
-
-  it('flags a marker with an empty reason in a .css sample', () => {
-    expect(unexplained({ 'a.css': `/* ${MARKER} -- */` })).toEqual(['a.css:1']);
-  });
-
-  it('accepts a marker with a reason', () => {
+  it('flags a marker with a reason', () => {
     expect(
-      unexplained({
-        'a.css': `/* ${MARKER} -- the two forms must match */`,
-        'a.ts': `// ${MARKER} -- the two forms must match`,
+      marked({
+        'a.css': `/* ${MARKER}-start -- the two forms must match */`,
+        'a.ts': `// ${MARKER}-start -- the two forms must match`,
       })
-    ).toEqual([]);
+    ).toEqual(['a.css:1', 'a.ts:1']);
+  });
+
+  it('flags an end marker', () => {
+    expect(marked({ 'a.ts': `// ${MARKER}-end` })).toEqual(['a.ts:1']);
+  });
+
+  it('accepts text with no marker', () => {
+    expect(marked({ 'a.ts': 'const copy = 1;' })).toEqual([]);
   });
 });
 
 describe('the tracked source', () => {
-  it('gives each marker a reason', () => {
+  it('holds no marker', () => {
     const files = readAll(
       trackedFiles().filter(
         path =>
@@ -56,6 +51,6 @@ describe('the tracked source', () => {
     );
 
     expect(Object.keys(files)).toContain('app/@map/actions.ts');
-    expect(unexplained(files)).toEqual([]);
+    expect(marked(files)).toEqual([]);
   });
 });

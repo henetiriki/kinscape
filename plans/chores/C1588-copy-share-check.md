@@ -19,10 +19,12 @@ One jscpd 5.4.4 run gives the check, `npm run lint:copies`. Its config is `.jscp
 The build merges each copy that the first run finds, in three groups: CSS, tests, then the rest. Each group is one commit.
 
 - CSS: the project has no Sass. A shared rule gets its own `*.module.css`, which a component takes with `composes` ([`components.md`](../../docs/patterns/components.md)).
-- Tests: a shared helper goes in the nearest `__tests__/` folder. A data table or a loop replaces repeated cases. A copy that cannot merge gets a `jscpd:ignore-start -- <reason>` marker, with `jscpd:ignore-end`. `vi.mock` is one such case: it is hoisted per file.
+- Tests: a shared helper goes in the nearest `__tests__/` folder. A data table or a loop replaces repeated cases.
 - Rest: a shared function in the nearest module of the layer.
 
-The marker test follows `later-tags.test.ts`. It builds the marker text from parts, so the test file does not match itself. A pure function returns each `path:line` with a `jscpd:ignore-start` that has no reason after `--`. Unit cases give a `.ts` and a `.css` sample. A last case runs the function on each tracked TypeScript, JavaScript and CSS file from `trackedFiles()`, outside `design/canvas/`.
+No `jscpd:ignore` comment is allowed, with a reason or not. Each copy merges.
+
+The marker test follows `later-tags.test.ts`. It builds the marker text from parts, so the test file does not match itself. A pure function returns each `path:line` with a `jscpd:ignore` comment. Unit cases give a `.ts` and a `.css` sample, a comment with a reason, and an end comment. A last case runs the function on each tracked TypeScript, JavaScript and CSS file from `trackedFiles()`, outside `design/canvas/`.
 
 `docs/architecture.md` › Enforcement gets a **Copies** line, and `copy-markers` joins the fitness tests. The plan raises the page budget to the new count. A cut would reword rules that other pages link to.
 
@@ -59,7 +61,7 @@ Hand-back rows: `ci.yml`, `CODEOWNERS`, `code.md` and `AGENTS.md`. The package r
 | `package.json`                           | planned    | changed       | Local session (D1). jscpd 5.4.4 as a dev dependency; the `lint:copies` script                                                              |
 | `package-lock.json`                      | planned    | changed       | Local session (D1). jscpd and its platform packages                                                                                        |
 | `.jscpd.json`                            | planned    | new           | The one run: `format`, `formatsExts`, `ignore`, `threshold` 0                                                                              |
-| `scripts/__tests__/copy-markers.test.ts` | planned    | new           | Fails on a marker with no reason; samples and the tracked files                                                                            |
+| `scripts/__tests__/copy-markers.test.ts` | planned    | new           | Fails on any `jscpd:ignore` comment; samples and the tracked files                                                                         |
 | `.github/workflows/ci.yml`               | planned    | changed       | Hand-back. `quality`: "Find copied code" step after "Find unused code", with `if: ${{ !cancelled() }}`; the job comment counts five checks |
 | `.github/CODEOWNERS`                     | planned    | changed       | Hand-back. A tech-lead line for `.jscpd.json`                                                                                              |
 | `.claude/rules/topics/code.md`           | planned    | changed       | Hand-back. "One home": the `lint:copies` sentence of the Chore                                                                             |
@@ -85,7 +87,7 @@ Hand-back rows: `ci.yml`, `CODEOWNERS`, `code.md` and `AGENTS.md`. The package r
 
 ## Risks
 
-- The marker check reads the jscpd source on its default branch: `contains("jscpd:ignore-start")`. Release 5.4.4 can differ. The Evidence of step 5 shows that a marker with a reason still skips a copy.
+- The ban leaves no escape for a copy that resists a merge, such as a `vi.mock` block. The session names each such copy to the tech lead.
 - `formatsExts` can replace the default extensions of a format. The Evidence of step 3 shows the file count of the run, and a `.tsx` file in it.
 - An unanchored `ignore` glob can match a deeper path. Check 3 proves that `lib/design/` counts.
 - `code.md` has a 310-word budget. The local session runs `npm run words` after the edit.
@@ -116,4 +118,4 @@ Hand-back rows: `ci.yml`, `CODEOWNERS`, `code.md` and `AGENTS.md`. The package r
 - Big: the `docs/dependencies.md` rule no longer sets a limit above the new share. Its text now tells the session to merge a new copy and keep `threshold` 0.
 - Big: `later-tags.test.ts` is not in the table. The review found that `copy-markers.test.ts` copied its scan, so the fix moves the scan to `tracked.ts` and changes both tests. The tech lead chose this fix.
 - The word budgets of `docs/architecture.md` and `docs/dependencies.md` are the counts after the review fixes.
-- `code.md` also says to end a marker with `jscpd:ignore-end`. A `jscpd:ignore-start` with no end marker skipped no lines in the Evidence run.
+- Big: the marker test fails on any `jscpd:ignore` comment, not only on one with no reason. Done check 4 changes. The tech lead chose this.

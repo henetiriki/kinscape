@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
+import { strFromU8, unzipSync } from 'fflate';
 
 import type { TestWindow } from '@ks/e2e/types';
 
@@ -685,6 +686,37 @@ test(
     console.log('filter redraw ms', Math.round(time));
     expect(time).toBeLessThan(2500);
     expect(await shownTypes(page)).not.toHaveLength(0);
+  }
+);
+
+// NFR-04: the seeded Tree holds 2,000 Persons and about 10,000 Pins. The export starts and ends well inside 10 s.
+test(
+  'the export of about 10,000 Pins and 2,000 Persons arrives within 10 s with every record',
+  { tag: '@perf' },
+  async ({ page }) => {
+    await page.goto('/');
+    await settled(page);
+
+    const started = Date.now();
+    const response = await page.request.get('/data/export');
+    const body = new Uint8Array(await response.body());
+    const seconds = (Date.now() - started) / 1000;
+    const files = unzipSync(body);
+    const tree = JSON.parse(strFromU8(files['tree.json'])) as {
+      persons: unknown[];
+      pins: unknown[];
+    };
+    const geojson = JSON.parse(strFromU8(files['pins.geojson'])) as {
+      features: unknown[];
+    };
+
+    console.log('export s', seconds.toFixed(1));
+    expect(response.status()).toBe(200);
+    expect(seconds).toBeLessThan(10);
+    // Other e2e tests add Persons to the same Tree.
+    expect(tree.persons.length).toBeGreaterThanOrEqual(2000);
+    expect(tree.pins.length).toBeGreaterThanOrEqual(SEEDED);
+    expect(geojson.features).toHaveLength(tree.pins.length);
   }
 );
 

@@ -20,9 +20,30 @@ const groups = (phone?: boolean): MenuEntry[][] => [
       label: 'People',
     },
   ],
-  [{ icon: 'document', id: 'sources', label: 'Sources and attributions' }],
+  [
+    ...(phone
+      ? []
+      : [
+          {
+            detail: 'JSON and GeoJSON',
+            icon: 'export',
+            id: 'export',
+            label: 'Export all data',
+          } as const,
+        ]),
+    { icon: 'document', id: 'sources', label: 'Sources and attributions' },
+  ],
   [{ icon: 'signOut', id: 'sign-out', label: 'Sign out' }],
 ];
+
+/** Starts the download with a link that the page never shows. The browser shows the progress and any failure (D1). */
+const downloadExport = () => {
+  const link = document.createElement('a');
+
+  link.href = '/data/export';
+  link.download = '';
+  link.click();
+};
 
 /** The `MapLayout` slot for the account menu: `search` on a phone, `account` on desktop. */
 export const accountSlots = (phone: boolean, menu: ReactNode) =>
@@ -64,6 +85,8 @@ export const AccountMenu = ({
       onSelect={id => {
         if (id === 'people') {
           router.push('/people');
+        } else if (id === 'export') {
+          downloadExport();
         } else if (id === 'sources') {
           onOpenSources();
         } else {

@@ -736,9 +736,16 @@ const namesTreeUrl = (path: string, source: string): boolean => {
   return found;
 };
 
+/** The files that may name a Tree data URL without the query layer, each with its reason. */
+export const TREE_URL_EXEMPT: Record<string, string> = {
+  'features/map/components/AccountMenu.tsx':
+    'A download link: the browser saves the file, and the app keeps no Tree data.',
+};
+
 /** Each `file: rule` line where a file outside the query layer names a Tree data URL. */
 export const treeUrlBreaks = (files: Record<string, string>): string[] =>
   outsideQuery(files)
+    .filter(([path]) => !(path in TREE_URL_EXEMPT))
     .filter(([path, source]) => namesTreeUrl(path, source))
     .map(
       ([path]) =>

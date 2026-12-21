@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { treeUrlBreaks } from '@ks/scripts/safety.mts';
+import { TREE_URL_EXEMPT, treeUrlBreaks } from '@ks/scripts/safety.mts';
 import { readSources } from '@ks/scripts/sources.mts';
 
 // NFR-01, NFR-03. A Tree data URL appears only in the query layer. The repo first, then fixtures.
@@ -49,6 +49,17 @@ describe('treeUrlBreaks', () => {
     expect(
       treeUrlBreaks({ 'features/pins/query.ts': "fetch('/data/pins');" })
     ).toEqual([]);
+  });
+
+  it('passes each exempt file, and names it again when its exemption goes', () => {
+    const [path] = Object.keys(TREE_URL_EXEMPT);
+    const files = { [path]: "link.href = '/data/export';" };
+
+    expect(path).toBe('features/map/components/AccountMenu.tsx');
+    expect(treeUrlBreaks(files)).toEqual([]);
+    expect(treeUrlBreaks({ 'features/map/other.ts': files[path] })).toEqual([
+      'features/map/other.ts: Fetch rule: only the query layer names a Tree data URL.',
+    ]);
   });
 
   it('passes a test, a comment and a string that does not start with /data/', () => {

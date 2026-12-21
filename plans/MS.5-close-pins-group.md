@@ -74,33 +74,35 @@ Behaviour 1 does not say whether a chain of close Pins forms one group. `scripts
 
 ## Files that change
 
-| File                                                     | Origin  | New / changed | What                                                                  |
-| -------------------------------------------------------- | ------- | ------------- | --------------------------------------------------------------------- |
-| `lib/domain/map/close.mts`                               | planned | new           | `worldPoint`, `closeGroups`, `splitZoom`, `CLOSE_PX`                  |
-| `lib/domain/map/__tests__/close.test.ts`                 | planned | new           | 39px and 40px, joins, middle, split zoom, closest zoom                |
-| `lib/domain/map/view.mts`                                | planned | changed       | `MAX_ZOOM` and the zoom tolerance                                     |
-| `lib/domain/pins/shared-places.mts`                      | planned | changed       | `pinGroups` replaces `aloneParts` and `sharedPlaces`                  |
-| `lib/domain/pins/types.ts`                               | planned | changed       | `PinGroup` replaces `SharedPlace` and `AlonePart`                     |
-| `lib/domain/pins/__tests__/shared-places.test.ts`        | planned | changed       | Tests of `pinGroups` replace those of `aloneParts` and `sharedPlaces` |
-| `features/map/types.ts`                                  | planned | changed       | Zoom in `filters` and `markers`; `onZoom`                             |
-| `features/map/layers/pins.ts`                            | planned | changed       | Source, single-Place filter, group markers, `single`                  |
-| `features/map/layers/halos.ts`                           | planned | changed       | `halosLayer(single)`                                                  |
-| `features/map/components/MapView.tsx`                    | planned | changed       | Zoom state, `onZoom`, focus                                           |
-| `features/map/components/PlaceMarker.tsx`                | planned | changed       | `onZoom`: no hover fan, press zooms                                   |
-| `features/map/components/CountMarker.tsx`                | planned | changed       | `zoom` and its name                                                   |
-| `app/@map/MapWithPins.tsx`                               | planned | changed       | `halosLayer(single)`                                                  |
-| `lib/design/states.mts`                                  | planned | changed       | "CountMarker · zoom in"                                               |
-| `design/topics/components.md`                            | planned | changed       | Count marker and Fan of Pins texts                                    |
-| `features/map/__tests__/layers.test.ts`                  | planned | changed       | New source and filters, groups, `halosLayer(single)`                  |
-| `features/map/__tests__/style.test.ts`                   | planned | changed       | `halosLayer(single)`                                                  |
-| `features/map/components/__tests__/MapView.test.tsx`     | planned | changed       | Zoom state, `onZoom`, reduced motion, focus; the list of events       |
-| `features/map/components/__tests__/MapShell.test.tsx`    | planned | changed       | `halosLayer(single)`                                                  |
-| `features/map/components/__tests__/PlaceMarker.test.tsx` | planned | changed       | No hover fan with `onZoom`; tap                                       |
-| `features/map/components/__tests__/CountMarker.test.tsx` | planned | changed       | The zoom-in name                                                      |
-| `app/@map/__tests__/MapWithPins.test.tsx`                | planned | changed       | The `halosLayer` mock and the `markers` call                          |
-| `e2e/fixture-pin-groups.spec.ts`                         | planned | new           | Acceptance checks on routed synthetic Pins                            |
-| `e2e/map-points.ts`                                      | planned | changed       | `pickPin` zooms in until a single Pin shows                           |
-| `e2e/pins.spec.ts`                                       | planned | changed       | Count marker tests, `@perf` tests                                     |
+| File                                                     | Origin     | New / changed | What                                                                  |
+| -------------------------------------------------------- | ---------- | ------------- | --------------------------------------------------------------------- |
+| `lib/domain/map/close.mts`                               | planned    | new           | `worldPoint`, `closeGroups`, `splitZoom`, `CLOSE_PX`                  |
+| `lib/domain/map/__tests__/close.test.ts`                 | planned    | new           | 39px and 40px, joins, middle, split zoom, closest zoom                |
+| `lib/domain/map/view.mts`                                | planned    | changed       | `MAX_ZOOM` and the zoom tolerance                                     |
+| `lib/domain/pins/shared-places.mts`                      | planned    | changed       | `pinGroups` replaces `aloneParts` and `sharedPlaces`                  |
+| `lib/domain/pins/types.ts`                               | planned    | changed       | `PinGroup` replaces `SharedPlace` and `AlonePart`                     |
+| `lib/domain/pins/__tests__/shared-places.test.ts`        | planned    | changed       | Tests of `pinGroups` replace those of `aloneParts` and `sharedPlaces` |
+| `features/map/types.ts`                                  | planned    | changed       | Zoom in `filters` and `markers`; `onZoom`                             |
+| `features/map/layers/pins.ts`                            | planned    | changed       | Source, single-Place filter, group markers, `single`                  |
+| `features/map/layers/halos.ts`                           | planned    | changed       | `halosLayer(single)`                                                  |
+| `features/map/components/MapView.tsx`                    | planned    | changed       | Zoom state, `onZoom`, focus                                           |
+| `features/map/components/PlaceMarker.tsx`                | planned    | changed       | `onZoom`: no hover fan, press zooms                                   |
+| `features/map/components/CountMarker.tsx`                | planned    | changed       | `zoom` and its name                                                   |
+| `app/@map/MapWithPins.tsx`                               | planned    | changed       | `halosLayer(single)`                                                  |
+| `lib/design/states.mts`                                  | planned    | changed       | "CountMarker · zoom in"                                               |
+| `design/topics/components.md`                            | planned    | changed       | Count marker and Fan of Pins texts                                    |
+| `features/map/__tests__/layers.test.ts`                  | planned    | changed       | New source and filters, groups, `halosLayer(single)`                  |
+| `features/map/__tests__/style.test.ts`                   | planned    | changed       | `halosLayer(single)`                                                  |
+| `features/map/components/__tests__/MapView.test.tsx`     | planned    | changed       | Zoom state, `onZoom`, reduced motion, focus; the list of events       |
+| `features/map/components/__tests__/MapShell.test.tsx`    | planned    | changed       | `halosLayer(single)`                                                  |
+| `features/map/components/__tests__/PlaceMarker.test.tsx` | planned    | changed       | No hover fan with `onZoom`; tap                                       |
+| `features/map/components/__tests__/CountMarker.test.tsx` | planned    | changed       | The zoom-in name                                                      |
+| `app/@map/__tests__/MapWithPins.test.tsx`                | planned    | changed       | The `halosLayer` mock and the `markers` call                          |
+| `e2e/fixture-pin-groups.spec.ts`                         | planned    | new           | Acceptance checks on routed synthetic Pins                            |
+| `e2e/map-points.ts`                                      | planned    | changed       | `pickPin` zooms in until a single Pin shows                           |
+| `e2e/pins.spec.ts`                                       | planned    | changed       | Count marker tests, `@perf` tests                                     |
+| `lib/design/__tests__/react-18-cases.tsx`                | additional | changed       | Case "CountMarker · zoom in" for the new state in `states.mts`        |
+| `e2e/fixture-filters.spec.ts`                            | additional | changed       | Its Pins now group at the first view                                  |
 
 The design system steps also change `design/canvas/project/ds/`, `design/canvas/project/canvas.json`, `design/canvas/VERSION` and the CountMarker card image.
 
@@ -154,3 +156,6 @@ The design system steps also change `design/canvas/project/ds/`, `design/canvas/
 - Place labels (EXP-09).
 
 ## Deviations
+
+- Big: the build adds a case to `react-18-cases.tsx`, which the new state breaks. Run `tests: accepted` on it.
+- Big: `e2e/pins.spec.ts` is not changed. Its count-marker and `@perf` tests did not run in CI build, so the tests of the new behaviour sit in `fixture-pin-groups.spec.ts`.

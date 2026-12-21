@@ -103,6 +103,25 @@ export const goTo = async (page: Page, date: string) => {
   await field.press('Enter');
 };
 
+/** Answers the Tree reads with synthetic data, opens the map and sets the Map date to `date`. */
+export const stubTree = async (
+  page: Page,
+  tree: { links?: unknown[]; people: unknown[]; pins: unknown[] },
+  date: string
+) => {
+  await page.route('**/data/pins', route =>
+    route.fulfill({ json: { pins: tree.pins, unmapped: [] } })
+  );
+  await page.route('**/data/people', route =>
+    route.fulfill({ json: tree.people })
+  );
+  await page.route('**/data/parent-links', route =>
+    route.fulfill({ json: tree.links ?? [] })
+  );
+  await page.goto('/');
+  await goTo(page, date);
+};
+
 /**
  * A Pin the click picks at its own point, away from the furniture: the page point to click and the
  * id the app reads from the click. `fromEnd` takes the free Pin that many places from the end of

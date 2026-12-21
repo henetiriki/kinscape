@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
-import { goTo } from '@ks/e2e/map-points';
+import { goTo, stubTree } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
@@ -58,17 +58,7 @@ const east = (index: number, px: number, date1?: string, eventType?: string) =>
   );
 
 const start = async (page: Page, pins: unknown[], date = '1800') => {
-  await page.route('**/data/pins', route =>
-    route.fulfill({ json: { pins, unmapped: [] } })
-  );
-  await page.route('**/data/people', route =>
-    route.fulfill({ json: [PERSON] })
-  );
-  await page.route('**/data/parent-links', route =>
-    route.fulfill({ json: [] })
-  );
-  await page.goto('/');
-  await goTo(page, date);
+  await stubTree(page, { people: [PERSON], pins }, date);
   await atZoom(page, ZOOM);
 };
 

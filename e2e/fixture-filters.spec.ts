@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
-import { goTo, shownHalos } from '@ks/e2e/map-points';
+import { goTo, shownHalos, stubTree } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
@@ -99,17 +99,7 @@ const branchPerson = (page: Page, label: 'Ancestors of' | 'Descendants of') =>
 const LINKS = [{ childId: BOTHA.id, parentId: ROSSOUW.id }];
 
 const start = async (page: Page, pins: unknown[], date = '1800') => {
-  await page.route('**/data/pins', route =>
-    route.fulfill({ json: { pins, unmapped: [] } })
-  );
-  await page.route('**/data/people', route =>
-    route.fulfill({ json: [ROSSOUW, BOTHA] })
-  );
-  await page.route('**/data/parent-links', route =>
-    route.fulfill({ json: LINKS })
-  );
-  await page.goto('/');
-  await goTo(page, date);
+  await stubTree(page, { links: LINKS, people: [ROSSOUW, BOTHA], pins }, date);
 };
 
 test.describe('the Filters tab', () => {

@@ -11,6 +11,7 @@ import type { BoundaryData, Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
+  lookupFor,
   politiesAt,
   politiesOver,
 } from '@ks/lib/domain/boundaries/polities-at.mts';
@@ -542,5 +543,47 @@ describe('politiesOver on ranges with no end and on parts that look alike', () =
       [['A', 'B'], 0, 10],
       [['A', 'C'], 10, 20],
     ]);
+  });
+});
+
+describe('lookupFor', () => {
+  // MAP-07
+  it('keeps the versions whose shape holds the point, and the names of their Polities', () => {
+    const lookup: PolityLookup = {
+      boundaries: [
+        {
+          geometry: square(0, 0),
+          polity: 'a',
+          validFrom: day(0),
+          validTo: null,
+        },
+        {
+          geometry: square(5, 5),
+          polity: 'b',
+          validFrom: day(0),
+          validTo: null,
+        },
+      ],
+      names: [
+        { name: 'A', polity: 'a', validFrom: day(0), validTo: null },
+        { name: 'B', polity: 'b', validFrom: day(0), validTo: null },
+      ],
+    };
+
+    expect(lookupFor(POINT, lookup)).toEqual({
+      boundaries: [lookup.boundaries[0]],
+      names: [lookup.names[0]],
+    });
+  });
+
+  // PIN-05
+  it('gives the same parts over a range as the whole lookup, on the data of main', () => {
+    const narrow = lookupFor(JOHANNESBURG, DATA);
+    const days = range('1900-01-01', '2001-01-01');
+
+    expect(narrow.boundaries.length).toBeLessThan(DATA.boundaries.length);
+    expect(politiesOver(JOHANNESBURG, days, narrow)).toEqual(
+      politiesOver(JOHANNESBURG, days, DATA)
+    );
   });
 });

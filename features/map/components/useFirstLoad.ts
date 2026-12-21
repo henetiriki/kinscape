@@ -4,9 +4,6 @@ import type { LoadState } from '@ks/features/map/types';
 
 import { motionMs } from '@ks/design/tokens.generated.ts';
 
-/** The wait before the card shows: 500 ms. */
-const DELAY = motionMs.read * 0.125;
-
 /**
  * The state of the first load of the map. `percent` is the share of files that have loaded while
  * the "Loading the map" card shows, else `undefined`. The card shows if the map is not ready after
@@ -20,7 +17,7 @@ export const useFirstLoad = (boundariesFailed: boolean) => {
   const ready = load === 'ready';
 
   useEffect(() => {
-    const timer = setTimeout(() => setWaited(true), DELAY);
+    const timer = setTimeout(() => setWaited(true), motionMs['loading-delay']);
 
     return () => clearTimeout(timer);
   }, []);

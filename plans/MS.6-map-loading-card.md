@@ -97,8 +97,11 @@ The map shows one toast at a time. On `main`, a save toast, then a search toast,
 | `features/map/components/__tests__/useChain.test.tsx`      | planned    | changed       | `retry` reads the new data                                         |
 | `app/@map/__tests__/MapWithPins.test.tsx`                  | planned    | changed       | "Loading…", then "0 of 0 shown on this date"                       |
 | `e2e/map-loading.spec.ts`                                  | planned    | new           | Held, failed and fast loads; desktop and phone                     |
+| `design/topics/foundations.md`                             | additional | changed       | `loading-delay` in the Motion table (design system input)          |
+| `design/topics/tokens.md`                                  | additional | changed       | `useFirstLoad.ts` as a module that reads a token file              |
+| `lib/design/__tests__/system.test.ts`                      | additional | changed       | Token count 245 to 246; `motion-loading-delay` in the motion list  |
 
-If D5 is the recommended option, the design system steps also edit `design/canvas/project/ds/`, `design/canvas/project/canvas.json` and `design/canvas/VERSION`. The workflow renders `design/source/map-loading*.html` and their JPGs.
+The design system steps also edit `design/canvas/project/ds/`, `design/canvas/project/canvas.json` and `design/canvas/VERSION`. The workflow renders `design/source/map-loading*.html` and their JPGs.
 
 ## Order of work
 
@@ -140,8 +143,8 @@ If D5 is the recommended option, the design system steps also edit `design/canva
 
 ## Deviations
 
-- Big: the CI build did not build the token rows, because the tokens file is a hand-back path. `useFirstLoad.ts` reads `motionMs.read * 0.125` (500 ms, the form of D5 option B) until a local session adds `motion.loading-delay`. That session swaps the read to `motionMs['loading-delay']` and runs `npm run tokens`.
+- Big: the existing test `system.test.ts` changes, because it counts and lists each motion token.
+- `foundations.md` and `tokens.md` must name the new token and its reader (additional rows).
 - `features/map/style.ts` gets `loadParts`, so the file count comes from the style (additional row).
 - `lib/design/__tests__/design.test.ts` counts one more component, `LoadingNotice.tsx` (additional row).
 - The "ready in less than 500 ms" e2e test holds the 500 ms timer of the app with an init script. The Playwright clock also fakes `requestAnimationFrame`, which the map needs to become ready.
-- The two board checks of `LoadingNotice.test.tsx` fail until a local session edits the boards (step 9).

@@ -70,11 +70,14 @@ Hand-back rows: `ci.yml`, `CODEOWNERS`, `code.md` and `AGENTS.md`. The package r
 | `scripts/word-count.mts`                 | planned    | changed       | The `docs/architecture.md` and `docs/dependencies.md` budgets become the new counts                                                        |
 | `scripts/__tests__/word-count.test.ts`   | planned    | changed       | The two rows take the new budgets                                                                                                          |
 | `docs/dependencies.md`                   | planned    | changed       | If D2 is A: the jscpd rule                                                                                                                 |
-| `scripts/__tests__/tracked.ts`           | additional | changed       | `linesWhere` and `readAll`: the scan that `copy-markers` and `later-tags` shared as copies                                                 |
+| `scripts/__tests__/tracked.ts`           | additional | changed       | `linesWhere` and `readAll`: the scan that `copy-markers` and `later-tags` shared as copies. `trackedFiles` moves to `scripts/`             |
 | `scripts/__tests__/later-tags.test.ts`   | additional | changed       | Calls `linesWhere` and `readAll`. Its cases stay the same                                                                                  |
 | Each `*.module.css` with a copy          | additional | changed       | CSS group. A shared `*.module.css` holds the merged rule                                                                                   |
 | Each test or helper file with a copy     | additional | changed       | Tests group. `__tests__/`, `e2e/` and `lib/design/__tests__/`. Same cases and assertions; a helper file holds the merged setup             |
-| Each other file with a copy              | additional | changed       | Rest group. `scripts/`, `server/`, `features/`, `lib/` and `next.config.ts`                                                                |
+| Each other file with a copy              | additional | changed       | Rest group. `scripts/`, `server/`, `features/`, `lib/`, `app/components/overlays/account-sample.mts` and `next.config.ts`                  |
+| `server/trees/caps.mts`                  | additional | new           | The list caps of `TreeStore`. Both stores import them here, not as two copies of one import block                                          |
+| `design/canvas/VERSION`                  | additional | changed       | Design system step 5: the canvas version                                                                                                   |
+| `design/canvas/project/canvas.json`      | additional | changed       | Design system step 4.5: the `version` and `copiedAt` of the `designSystems` entry                                                          |
 
 ## Order of work
 
@@ -117,5 +120,6 @@ Hand-back rows: `ci.yml`, `CODEOWNERS`, `code.md` and `AGENTS.md`. The package r
 - Big: this PR merges each existing copy. The Constraints said "No merge of an existing copy". The tech lead chose this.
 - Big: the `docs/dependencies.md` rule no longer sets a limit above the new share. Its text now tells the session to merge a new copy and keep `threshold` 0.
 - Big: `later-tags.test.ts` is not in the table. The review found that `copy-markers.test.ts` copied its scan, so the fix moves the scan to `tracked.ts` and changes both tests. The tech lead chose this fix.
+- Big: `server/trees/caps.mts` only re-exports the list caps, so that both stores share one import. The tech lead kept it.
 - The word budgets of `docs/architecture.md` and `docs/dependencies.md` are the counts after the review fixes.
 - Big: the marker test fails on any `jscpd:ignore` comment, not only on one with no reason. Done check 4 changes. The tech lead chose this.

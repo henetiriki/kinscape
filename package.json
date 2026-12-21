@@ -19,7 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
-    "lint:copies": "jscpd --config .jscpd-code.json && jscpd --config .jscpd-tests.json",
+    "lint:copies": "jscpd",
     "lint:fix": "eslint . --max-warnings 0 --fix",
     "lint:knip": "knip && knip --production",
     "map:prepare": "node scripts/prepare-map-data.mts",

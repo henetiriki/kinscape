@@ -4,16 +4,11 @@
     "typescript": ["ts", "mts", "cts"],
     "javascript": ["js", "mjs", "cjs"]
   },
-  "minTokens": 50,
-  "minLines": 5,
-  "mode": "weak",
-  "threshold": 1,
+  "threshold": 0,
   "ignore": [
     "design/canvas/**",
     "design/tokens.generated.ts",
-    "app/tokens.css",
-    "**/__tests__/**",
-    "e2e/**"
+    "app/tokens.css"
   ],
   "reporters": ["console"]
 }

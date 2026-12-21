@@ -38,7 +38,7 @@ Dependabot doesn't update these `package.json` `overrides`. Bump them by hand.
 
 ## jscpd
 
-A jscpd update can alone move a copy share over its limit. Then the tech lead sets the limit just above the new share in the Dependabot PR. Any other limit change needs its own PR.
+A jscpd update can find a copy that the old version missed. Merge that copy in the Dependabot PR. Keep `threshold` in `.jscpd.json` at 0.
 
 ## The review plugin
 

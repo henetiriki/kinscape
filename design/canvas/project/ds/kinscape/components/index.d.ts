@@ -928,14 +928,14 @@ export type PinFilters = {
 /**
  * Places whose Pins show as one marker on a day and a zoom (EXP-08). `key` is the first Place key,
  * `middle` the mean of the Pin points (longitude, latitude) and `places` the Place keys. `pins` is in
- * time order. `zoomTo` is the zoom that a press goes to; with none, the Pins fan out.
+ * time order. `zoomTo` gives the zoom that a press goes to; with none, the Pins fan out.
  */
 export type PinGroup = {
     key: string;
     middle: [number, number];
     pins: ShownPin[];
     places: string[];
-    zoomTo?: number;
+    zoomTo?: () => number;
 };
 /** What `pinGroups` gives: the groups, and the key of each Place that shows one Pin and is far from the rest. */
 export type PinGroups = {

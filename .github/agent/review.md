@@ -5,6 +5,7 @@
 ## Commands
 
 - Run one command per Bash call. One denied part denies the whole call.
+- The settings deny `grep`, `cat`, `head`, `sed` and `git -C`. Use no pipe (`|`) and no redirect (`>`). Search with `git grep`. Read a file, or an output that the run saved, with Read. In `gh api graphql`, give the query inline as `-f query='…'`, not from a file. Separate its arguments with a space, not a comma.
 - `npm` is off: a PR can hold a hostile script.
 - Write the whole body to `/tmp/agent-body.md` with Write. Then post it with `gh pr comment <n> --body-file /tmp/agent-body.md`.
 

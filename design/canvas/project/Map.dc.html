@@ -30,7 +30,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
   </sc-if>
 
   <sc-if value="{{v.accountProposed}}" hint-placeholder-val="{{ false }}">
-    <div style="z-index: var(--z-menu); position: absolute; right: var(--size-gutter); top: calc(var(--space-inset-l) + var(--size-touch) + var(--space-inset-xs))"><x-import component-from-global-scope="KinScape.MenuPanel" email="researcher@example.com" groups="{{proposedMenu.groups}}" footer="Last backup: today, 02:00" hovered="people"></x-import></div>
+    <div style="z-index: var(--z-menu); position: absolute; right: var(--size-gutter); top: calc(var(--space-inset-l) + var(--size-touch) + var(--space-inset-xs))"><x-import component-from-global-scope="KinScape.MenuPanel" email="researcher@example.com" groups="{{accountMenu.groups}}" footer="Last backup: today, 02:00" hovered="people"></x-import></div>
   </sc-if>
 
   <sc-if value="{{v.account}}" hint-placeholder-val="{{ false }}">
@@ -80,7 +80,7 @@ class Component extends DCLogic {
       ks: { loadingProgress: 45, emptyDateActions: [{ label: 'Jump to 1898' }, { label: 'Clear filters' }] },
       chrome: variant !== 'account',
       avatarExpanded: variant === 'account' ? true : undefined,
-      accountMenu: { groups: [[{ icon: 'people', id: 'people', label: 'People', detail: 'Add and edit people' }], [{ icon: 'document', id: 'sources', label: 'Sources and attributions' }], [{ icon: 'signOut', id: 'sign-out', label: 'Sign out' }]] },
+      accountMenu: { groups: [[{ icon: 'people', id: 'people', label: 'People', detail: 'Add and edit people' }], [{ icon: 'export', id: 'export', label: 'Export all data', detail: 'JSON and GeoJSON' }, { icon: 'document', id: 'sources', label: 'Sources and attributions' }], [{ icon: 'signOut', id: 'sign-out', label: 'Sign out' }]] },
       v: {
         popup: variant === 'default', emptyDate: emptyDate, emptyTree: variant === 'empty-tree',
         loading: loading, account: variant === 'account', accountProposed: variant === 'account-proposed', sources: variant === 'sources'
@@ -124,10 +124,6 @@ class Component extends DCLogic {
     const NO_PLACE_ROWS = ['border', 'approximate', 'contested', 'uncertain', 'inferred', 'noPlace', 'events'];
 
     const v = vals.v;
-    // The proposed menu adds the Export row first in the Sources group (NFR-04).
-    const [peopleGroup, sourcesGroup, signOutGroup] = vals.accountMenu.groups;
-    const exportRow = { icon: 'export', id: 'export', label: 'Export all data', detail: 'JSON and GeoJSON' };
-    const proposedMenu = { groups: [peopleGroup, [exportRow, ...sourcesGroup], signOutGroup] };
     const notice = v.emptyDate
       ? h(K.NoticeCard, { actions: [{ label: 'Jump to 1898' }, { label: 'Clear filters' }], icon: 'place', title: 'No pins in 1901' }, 'Nobody in your filters is pinned to this date.')
       : v.emptyTree
@@ -176,7 +172,6 @@ class Component extends DCLogic {
     return {
       account: h(K.Avatar, { expanded: vals.avatarExpanded, initial: 'R' }),
       accountMenu: vals.accountMenu,
-      proposedMenu,
       chrome: vals.chrome,
       credits: !vals.chrome ? undefined : h(K.Credits, { collapsible: true, onOpenAttributions: () => {}, showPolities: true, sources: SOURCES_DIALOG.sources }),
       // The values are the DateDock samples of lib/design/samples.mts. The key mounts a new dock for each

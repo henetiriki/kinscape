@@ -1,5 +1,6 @@
 import type { ExportReads } from '@ks/lib/domain/export/types.ts';
 
+import { exportReads } from '@ks/lib/domain/export/reads.mts';
 import { parseRelationshipId } from '@ks/lib/domain/ids/ids.mts';
 import { personInputSchema } from '@ks/lib/domain/persons/schemas.mts';
 import {
@@ -118,11 +119,5 @@ export const seedExport = async (): Promise<ExportReads> => {
     })
   );
 
-  return {
-    persons: tree.persons.page,
-    pins: tree.pins.page,
-    placeNames: tree.places.pageNames,
-    places: tree.places.page,
-    relationships: tree.relationships.page,
-  };
+  return exportReads(tree);
 };

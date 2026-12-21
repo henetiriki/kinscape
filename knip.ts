@@ -9,8 +9,6 @@ const config: KnipConfig = {
     'lib/design/*.mts!',
     'server/db/migrate.mts!',
     ...CONTROLS.map(({ path }) => `${path}!`),
-    // No route imports the export yet. M3.5.5 (#1553) wires it; delete this entry then.
-    'lib/domain/export/zip.mts!',
   ],
   ignore: [
     'design/canvas/**',

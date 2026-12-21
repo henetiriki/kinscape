@@ -20,7 +20,7 @@ test.describe('desktop, 1280 × 800', () => {
   test.use({ viewport: { height: 800, width: 1280 } });
 
   // NFR-03
-  test('the menu shows the email and three items, and no Export or backup', async ({
+  test('the menu shows the email and four items, and no backup', async ({
     page,
   }) => {
     await openMenu(page);
@@ -28,10 +28,23 @@ test.describe('desktop, 1280 × 800', () => {
     await expect(page.getByText(SYNTHETIC.email)).toBeVisible();
     await expect(items(page)).toHaveText([
       'PeopleAdd and edit people',
+      'Export all dataJSON and GeoJSON',
       'Sources and attributions',
       'Sign out',
     ]);
-    await expect(page.getByText(/export|backup/i)).toHaveCount(0);
+    await expect(page.getByText(/backup/i)).toHaveCount(0);
+  });
+
+  // NFR-04
+  test('Export all data downloads one zip file', async ({ page }) => {
+    await openMenu(page);
+
+    const download = page.waitForEvent('download');
+
+    await page.getByRole('menuitem', { name: /^Export all data/ }).click();
+    expect((await download).suggestedFilename()).toMatch(
+      /^kinscape-\d{4}-\d{2}-\d{2}\.zip$/
+    );
   });
 
   // NFR-03
@@ -51,6 +64,7 @@ test.describe('desktop, 1280 × 800', () => {
   }) => {
     await openMenu(page);
     await expect(items(page).first()).toBeFocused();
+    await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
 
@@ -103,6 +117,8 @@ test.describe('phone, 392 × 844', () => {
       page.getByRole('search').getByRole('menu', { name: 'Account' })
     ).toBeVisible();
     await expect(items(page)).toHaveCount(3);
+    // NFR-04
+    await expect(page.getByText(/export/i)).toHaveCount(0);
   });
 
   // PPL-01, NFR-05

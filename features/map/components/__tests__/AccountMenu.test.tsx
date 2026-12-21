@@ -35,7 +35,8 @@ const setup = (props: { phone?: boolean } = {}) => {
 
 // NFR-03
 describe('AccountMenu on desktop', () => {
-  it('shows the email, Sources and attributions, and Sign out, and no Export or backup', () => {
+  // NFR-04
+  it('shows the email, People, Export all data, Sources and attributions, and Sign out, and no backup', () => {
     setup();
     open();
 
@@ -47,8 +48,9 @@ describe('AccountMenu on desktop', () => {
         .getAllByRole('menuitem')
         .map(item => item.textContent)
         .join('|')
-    ).toBe('PeopleAdd and edit people|Sources and attributions|Sign out');
-    expect(screen.queryByText(/export/i)).toBeNull();
+    ).toBe(
+      'PeopleAdd and edit people|Export all dataJSON and GeoJSON|Sources and attributions|Sign out'
+    );
     expect(screen.queryByText(/backup/i)).toBeNull();
     expect(screen.queryByRole('search')).toBeNull();
   });
@@ -69,6 +71,27 @@ describe('AccountMenu on desktop', () => {
     expect(push).toHaveBeenCalledExactlyOnceWith('/people');
     expect(onOpenSources).not.toHaveBeenCalled();
     expect(onSignOut).not.toHaveBeenCalled();
+  });
+
+  // NFR-04
+  it('clicks a detached download link to /data/export from Export all data', () => {
+    const { onOpenSources, onSignOut } = setup();
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+
+    open();
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Export all data/ }));
+    expect(click).toHaveBeenCalledOnce();
+
+    const link = click.mock.contexts[0] as HTMLAnchorElement;
+
+    expect(link.getAttribute('href')).toBe('/data/export');
+    expect(link.hasAttribute('download')).toBe(true);
+    expect(link.isConnected).toBe(false);
+    expect(onOpenSources).not.toHaveBeenCalled();
+    expect(onSignOut).not.toHaveBeenCalled();
+    click.mockRestore();
   });
 
   it('opens the Sources dialog from Sources and attributions', () => {
@@ -102,6 +125,8 @@ describe('AccountMenu on a phone', () => {
     open();
     expect(pill.contains(screen.getByRole('menu'))).toBe(true);
     expect(screen.getAllByRole('menuitem')).toHaveLength(3);
+    // NFR-04
+    expect(screen.queryByText(/export/i)).toBeNull();
   });
 
   // EXP-04, NFR-05
@@ -179,7 +204,7 @@ describe('AccountMenu icons and form', () => {
             .getByRole('img', { hidden: true })
             .getAttribute('data-icon')
         )
-    ).toStrictEqual(['people', 'document', 'signOut']);
+    ).toStrictEqual(['people', 'export', 'document', 'signOut']);
   });
 
   // NFR-05

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
+import { strFromU8, unzipSync } from 'fflate';
 
 import type { TestWindow } from '@ks/e2e/types';
 
@@ -148,7 +149,12 @@ const openPinPopup = async (page: Page) => {
   await page.goto('/');
   await goTo(page, '1950');
 
-  const pin = await pickPin(page);
+  let pin!: Awaited<ReturnType<typeof pickPin>>;
+
+  // A busy runner can draw the Pin symbols late after the zoom of `pickPin`, so the pick runs again.
+  await expect(async () => {
+    pin = await pickPin(page);
+  }).toPass({ timeout: FIRST_DRAW });
 
   await page.mouse.click(pin.x, pin.y);
   await expect(popup(page)).toBeVisible();
@@ -656,6 +662,8 @@ test.describe('on a phone', () => {
       })
       .toBe(true);
     await page.touchscreen.tap(again.x, again.y);
+    // `boundingBox` gives null for a fan Pin that the map does not show yet.
+    await expect(fanPins(page).first()).toBeVisible();
 
     const pin = (await fanPins(page).first().boundingBox())!;
 
@@ -730,7 +738,7 @@ test(
       givenNames: `Seed${n}`,
       id: seededPerson(n),
       maidenName: '',
-      surname: 'Synthetic',
+      surname: 'Synthseed',
       variants: [],
     }));
     // A line of 1,999 links, 1,998 links that skip one Person and 3 links from the first Person.
@@ -780,6 +788,37 @@ test(
     console.log('filter redraw ms', Math.round(time));
     expect(time).toBeLessThan(2500);
     await waitForPins(page);
+  }
+);
+
+// NFR-04: the seeded Tree holds 2,000 Persons and about 10,000 Pins. The export starts and ends well inside 10 s.
+test(
+  'the export of about 10,000 Pins and 2,000 Persons arrives within 10 s with every record',
+  { tag: '@perf' },
+  async ({ page }) => {
+    await page.goto('/');
+    await settled(page);
+
+    const started = Date.now();
+    const response = await page.request.get('/data/export');
+    const body = new Uint8Array(await response.body());
+    const seconds = (Date.now() - started) / 1000;
+    const files = unzipSync(body);
+    const tree = JSON.parse(strFromU8(files['tree.json'])) as {
+      persons: unknown[];
+      pins: unknown[];
+    };
+    const geojson = JSON.parse(strFromU8(files['pins.geojson'])) as {
+      features: unknown[];
+    };
+
+    console.log('export s', seconds.toFixed(1));
+    expect(response.status()).toBe(200);
+    expect(seconds).toBeLessThan(10);
+    // Other e2e tests add Persons to the same Tree.
+    expect(tree.persons.length).toBeGreaterThanOrEqual(2000);
+    expect(tree.pins.length).toBeGreaterThanOrEqual(SEEDED);
+    expect(geojson.features).toHaveLength(tree.pins.length);
   }
 );
 

@@ -9,9 +9,16 @@ import { databaseStore } from '#ks/server/trees/database-store.mts';
 /**
  * How many Persons, Places and Pins the seed adds. The map `@perf` check needs about 10,000 Pins on
  * 500 Places (NFR-01). A Pins list holds 10,000 Pins at most, so the seed leaves 50 free places
- * for the Pins that the e2e save tests add, with room for 10 repeats of each.
+ * for the Pins that the e2e save tests add, with room for 10 repeats of each. The export `@perf`
+ * check needs 2,000 Persons (NFR-04), and only the first `pinOwners` of them own Pins, so the Pin
+ * lists of the other e2e tests keep the same Persons.
  */
-export const SEED = { persons: 10, pins: 9_950, places: 500 };
+export const SEED = {
+  persons: 2_000,
+  pinOwners: 10,
+  pins: 9_950,
+  places: 500,
+};
 
 type Size = typeof SEED;
 
@@ -26,7 +33,7 @@ const YEAR_STEP = 7919;
 const BATCH = 100;
 
 /** A fixed UUID for the `n`th row of a `kind`, so a second run finds the same rows. */
-const idOf = (kind: 'a' | 'b' | 'c', n: number) =>
+export const idOf = (kind: 'a' | 'b' | 'c', n: number) =>
   `01900000-0000-7000-${kind}000-${n.toString(16).padStart(12, '0')}`;
 
 /** The GEDCOM date of the `n`th Pin. The first is the residence that the acceptance checks use. */
@@ -43,7 +50,8 @@ const personOf = (n: number) =>
   personInputSchema.parse({
     givenNames: `Seed${n}`,
     id: idOf('a', n),
-    surname: 'Synthetic',
+    // It sorts after each `Synth<hex>` surname that e2e adds, so the list cap drops a seeded Person.
+    surname: 'Synthseed',
   });
 
 const placeOf = (n: number) =>
@@ -53,13 +61,13 @@ const placeOf = (n: number) =>
     longitude: 17 + Math.floor(n / ROWS) * 0.8,
   });
 
-const pinOf = (n: number, { persons, places }: Size) =>
+const pinOf = (n: number, { pinOwners, places }: Size) =>
   pinInputSchema.parse({
     date: dateOf(n),
     eventType: n === 0 ? 'residence' : EVENT_TYPES[n % EVENT_TYPES.length],
     id: idOf('c', n),
-    // With no Person added, the id still names Person 0, so the store refuses the Pin.
-    personId: idOf('a', n % Math.max(persons, 1)),
+    // With no owner, the id still names Person 0, so a store with no Person refuses the Pin.
+    personId: idOf('a', n % Math.max(pinOwners, 1)),
     placeId: idOf('b', n % Math.max(places, 1)),
   });
 

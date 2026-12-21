@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { EVENT_TYPES, MAX_PINS } from '@ks/lib/domain/pins/schemas.mts';
 import { scriptDb } from '@ks/scripts/__tests__/script-db';
-import { run, SEED } from '@ks/scripts/seed-ci.mts';
+import { idOf, run, SEED } from '@ks/scripts/seed-ci.mts';
 import { SYNTHETIC } from '@ks/server/auth/synthetic.mts';
 import { databaseStore } from '@ks/server/trees/database-store.mts';
 
@@ -11,7 +11,7 @@ const env = { KINSCAPE_DATABASE_DIRECT_URL: 'postgres://direct@localhost/db' };
 
 const { migrated, shared } = scriptDb();
 // The default size takes minutes on PGlite, so a test that checks only the Account adds no rows.
-const NONE = { persons: 0, pins: 0, places: 0 };
+const NONE = { persons: 0, pinOwners: 0, pins: 0, places: 0 };
 
 // NFR-09
 describe('seed-ci run', () => {
@@ -55,15 +55,52 @@ describe('seed-ci run', () => {
 
   // PIN-03: the `@perf` check of the map needs these Pins.
   describe('the Persons, Places and Pins', () => {
-    const small = { persons: 3, pins: 12, places: 4 };
+    const small = { persons: 3, pinOwners: 3, pins: 12, places: 4 };
     const scope = {
       accountId: SYNTHETIC.accountId,
       treeId: SYNTHETIC.treeId,
     };
 
     it('sets the size that the perf check needs, and leaves fifty places under the Pins list cap', () => {
-      expect(SEED).toEqual({ persons: 10, pins: 9_950, places: 500 });
+      expect(SEED).toEqual({
+        persons: 2_000,
+        pinOwners: 10,
+        pins: 9_950,
+        places: 500,
+      });
       expect(MAX_PINS - SEED.pins).toBe(50);
+    });
+
+    // NFR-04
+    it('gives the Pins to the first pinOwners Persons only', async () => {
+      const db = await migrated();
+
+      await run(env, () => db, {
+        persons: 5,
+        pinOwners: 2,
+        pins: 8,
+        places: 2,
+      });
+
+      const store = databaseStore(db);
+      const owners = new Set(
+        (await store.listPins(scope)).map(({ personId }) => personId)
+      );
+
+      expect(await store.listPersons(scope)).toHaveLength(5);
+      expect([...owners].sort()).toEqual([idOf('a', 0), idOf('a', 1)].sort());
+    });
+
+    // The Persons list sorts by surname and stops at its cap. It must drop a seeded Person,
+    // not one that an e2e test adds: `surname()` in e2e gives `Synth` and 8 hex digits.
+    it('gives the Persons a surname that sorts after each e2e surname', async () => {
+      const db = await migrated();
+
+      await run(env, () => db, small);
+
+      const persons = await databaseStore(db).listPersons(scope);
+
+      expect(persons.filter(p => p.surname > 'Synthffffffff')).toHaveLength(3);
     });
 
     it('adds the counts that it is given, with no birth or death on a Person', async () => {
@@ -147,7 +184,7 @@ describe('seed-ci run', () => {
 
       // Pins need a Person, and no Person is added.
       await expect(
-        run(env, () => db, { persons: 0, pins: 1, places: 1 })
+        run(env, () => db, { persons: 0, pinOwners: 0, pins: 1, places: 1 })
       ).rejects.toThrow('Seed: a Pin was not saved');
       expect(db.destroy).toHaveBeenCalledOnce();
     });

@@ -50,7 +50,7 @@ jobs:
           - name: lib-domain-1
             scope: 'lib/domain/pins/**,lib/domain/auth/**,lib/domain/forms/**,lib/domain/ids/**,lib/domain/requests/**,lib/domain/result/**,lib/domain/text/**,lib/domain/trees/**,lib/domain/validity/**'
           - name: lib-domain-2
-            scope: 'lib/domain/map/**,lib/domain/dates/**'
+            scope: 'lib/domain/map/**,lib/domain/dates/**,lib/domain/export/**'
           - name: lib-domain-3
             scope: 'lib/domain/boundaries/**,lib/domain/persons/**,lib/domain/places/**,lib/domain/relationships/**'
           - name: features

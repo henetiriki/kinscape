@@ -49,21 +49,23 @@ The Constraints let the tech lead set a limit in a jscpd Dependabot PR. No file 
 
 Hand-back rows: `ci.yml`, `CODEOWNERS`, `code.md` and `AGENTS.md`. The package rows go to the same local session (D1).
 
-| File                                     | Origin  | New / changed | What                                                                                                                                       |
-| ---------------------------------------- | ------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `package.json`                           | planned | changed       | Local session (D1). jscpd 5.4.4 as a dev dependency; the `lint:copies` script                                                              |
-| `package-lock.json`                      | planned | changed       | Local session (D1). jscpd and its platform packages                                                                                        |
-| `.jscpd-code.json`                       | planned | new           | The code run: the shared options, the test skips, `threshold` 1                                                                            |
-| `.jscpd-tests.json`                      | planned | new           | The tests run: the shared options, the test `pattern`, `threshold` 4                                                                       |
-| `scripts/__tests__/copy-markers.test.ts` | planned | new           | Fails on a marker with no reason; samples and the tracked files                                                                            |
-| `.github/workflows/ci.yml`               | planned | changed       | Hand-back. `quality`: "Find copied code" step after "Find unused code", with `if: ${{ !cancelled() }}`; the job comment counts five checks |
-| `.github/CODEOWNERS`                     | planned | changed       | Hand-back. A tech-lead line for each jscpd config                                                                                          |
-| `.claude/rules/topics/code.md`           | planned | changed       | Hand-back. "One home": the `lint:copies` sentence of the Chore                                                                             |
-| `AGENTS.md`                              | planned | changed       | Hand-back. Commands › Checks: `npm run lint:copies` after `lint:knip`                                                                      |
-| `docs/architecture.md`                   | planned | changed       | Enforcement: a **Copies** line; `copy-markers` in **Fitness tests**                                                                        |
-| `scripts/word-count.mts`                 | planned | changed       | The `docs/architecture.md` budget becomes the new count                                                                                    |
-| `scripts/__tests__/word-count.test.ts`   | planned | changed       | The `docs/architecture.md` row takes the new budget                                                                                        |
-| `docs/dependencies.md`                   | planned | changed       | If D2 is A: the jscpd limit rule                                                                                                           |
+| File                                     | Origin     | New / changed | What                                                                                                                                       |
+| ---------------------------------------- | ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `package.json`                           | planned    | changed       | Local session (D1). jscpd 5.4.4 as a dev dependency; the `lint:copies` script                                                              |
+| `package-lock.json`                      | planned    | changed       | Local session (D1). jscpd and its platform packages                                                                                        |
+| `.jscpd-code.json`                       | planned    | new           | The code run: the shared options, the test skips, `threshold` 1                                                                            |
+| `.jscpd-tests.json`                      | planned    | new           | The tests run: the shared options, the test `pattern`, `threshold` 4                                                                       |
+| `scripts/__tests__/copy-markers.test.ts` | planned    | new           | Fails on a marker with no reason; samples and the tracked files                                                                            |
+| `.github/workflows/ci.yml`               | planned    | changed       | Hand-back. `quality`: "Find copied code" step after "Find unused code", with `if: ${{ !cancelled() }}`; the job comment counts five checks |
+| `.github/CODEOWNERS`                     | planned    | changed       | Hand-back. A tech-lead line for each jscpd config                                                                                          |
+| `.claude/rules/topics/code.md`           | planned    | changed       | Hand-back. "One home": the `lint:copies` sentence of the Chore                                                                             |
+| `AGENTS.md`                              | planned    | changed       | Hand-back. Commands › Checks: `npm run lint:copies` after `lint:knip`                                                                      |
+| `docs/architecture.md`                   | planned    | changed       | Enforcement: a **Copies** line; `copy-markers` in **Fitness tests**                                                                        |
+| `scripts/word-count.mts`                 | planned    | changed       | The `docs/architecture.md` budget becomes the new count                                                                                    |
+| `scripts/__tests__/word-count.test.ts`   | planned    | changed       | The `docs/architecture.md` row takes the new budget                                                                                        |
+| `docs/dependencies.md`                   | planned    | changed       | If D2 is A: the jscpd limit rule                                                                                                           |
+| `scripts/__tests__/tracked.ts`           | additional | changed       | `linesWhere` and `readAll`: the scan that `copy-markers` and `later-tags` shared as copies                                                 |
+| `scripts/__tests__/later-tags.test.ts`   | additional | changed       | Calls `linesWhere` and `readAll`. Its cases stay the same                                                                                  |
 
 ## Order of work
 
@@ -98,4 +100,6 @@ Hand-back rows: `ci.yml`, `CODEOWNERS`, `code.md` and `AGENTS.md`. The package r
 
 ## Deviations
 
+- Big: `later-tags.test.ts` is not in the table. The review found that `copy-markers.test.ts` copied its scan, so the fix moves the scan to `tracked.ts` and changes both tests. The tech lead chose this fix.
+- The word budgets of `docs/architecture.md` and `docs/dependencies.md` are 716 and 309, the counts after the review fixes.
 - `code.md` also says to end a marker with `jscpd:ignore-end`. A `jscpd:ignore-start` with no end marker skipped no lines in the Evidence run.

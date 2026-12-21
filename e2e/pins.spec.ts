@@ -519,10 +519,12 @@ const middleMarker = (page: Page) =>
 /**
  * Zooms in until each Place stands alone, and centres the count marker of one Place, away from the
  * furniture. The seed puts 20 Pins on each Place, so some Places show two or more on a Map date.
+ * The zoom is one level past `PLACES_ZOOM`: the next marker is then past the fan, so the pointer
+ * is over no other marker when the fan folds.
  */
 const pickMarker = async (page: Page) => {
   await waitForPins(page);
-  await zoomPinsTo(page, PLACES_ZOOM);
+  await zoomPinsTo(page, PLACES_ZOOM + 1);
 
   const { lat, lng } = await lngLatAt(page, await middleMarker(page));
 

@@ -35,6 +35,12 @@ import { EVENT_WINDOW_YEARS, shownDays } from '@ks/lib/domain/pins/shown.mts';
 import { spanOf } from '@ks/lib/domain/pins/span.mts';
 import { EVENT_ORDER, EVENT_PATHS } from '@ks/lib/ui/EventGlyph';
 
+/** A zoom at which the Pins of the tests, which are far apart or at one Place, do not overlap. */
+const ZOOM = 5;
+
+/** The Place filter of a layer that has no single Place. */
+const NO_SINGLE = ['in', ['get', 'place'], ['literal', []]];
+
 // EXP-02, NFR-01
 describe('halosLayer', () => {
   const dated = (
@@ -59,9 +65,11 @@ describe('halosLayer', () => {
   const featureOf = (pin: ShownPin): Feature =>
     (pinsLayer([pin]).sources.pins as { data: { features: Feature[] } }).data
       .features[0];
+  // A Place that is always single, so only the span and the step decide.
+  const halos = halosLayer(() => ['literal', true]);
   const haloShows = (pin: ShownPin, day: string) =>
     featureFilter(
-      halosLayer.filters(toDay(day))['pins-uncertainty'],
+      halos.filters(toDay(day))['pins-uncertainty'],
       'filter'
     ).filter({ zoom: 0 }, asEvaluated(featureOf(pin).properties));
   const evaluate = (expression: unknown, pin: ShownPin) => {
@@ -78,7 +86,7 @@ describe('halosLayer', () => {
   };
   const radiusOf = (pin: ShownPin) =>
     evaluate(
-      (halosLayer.layers[0].paint as Record<string, unknown>)['circle-radius'],
+      (halos.layers[0].paint as Record<string, unknown>)['circle-radius'],
       pin
     );
   const fadeOf = (pin: ShownPin) =>
@@ -91,7 +99,7 @@ describe('halosLayer', () => {
     );
 
   it('is the second row of the Pins group, under the Pins row', () => {
-    expect(halosLayer).toMatchObject({
+    expect(halos).toMatchObject({
       description: PINS_GROUP.rows[1].description,
       group: 'pins',
       id: PINS_GROUP.rows[1].id,
@@ -102,8 +110,8 @@ describe('halosLayer', () => {
   });
 
   it('draws one circle layer before the selection ring, from the pins source', () => {
-    expect(halosLayer.layers).toHaveLength(1);
-    expect(halosLayer.layers[0]).toMatchObject({
+    expect(halos.layers).toHaveLength(1);
+    expect(halos.layers[0]).toMatchObject({
       before: 'pins-halo',
       id: 'pins-uncertainty',
       paint: {
@@ -145,6 +153,22 @@ describe('halosLayer', () => {
     }
   );
 
+  // EXP-08
+  it('draws no halo on a Pin of a group', () => {
+    const pin = dated('ABT', '1850');
+    const inGroup = halosLayer(() => ['literal', false]).filters(
+      toDay('1850-06-01')
+    )['pins-uncertainty'];
+
+    expect(haloShows(pin, '1850-06-01')).toBe(true);
+    expect(
+      featureFilter(inGroup, 'filter').filter(
+        { zoom: 0 },
+        asEvaluated(featureOf(pin).properties)
+      )
+    ).toBe(false);
+  });
+
   it('draws no halo on a sure Pin', () => {
     expect(haloShows(dated('EXACT', '1850-03-14'), '1850-03-14')).toBe(false);
   });
@@ -181,18 +205,12 @@ describe('halosLayer', () => {
       placeId: birth.placeId,
     };
     const layer = pinsLayer([birth, residence]);
-    const features = (layer.sources.pins as { data: { features: Feature[] } })
-      .data.features;
-    const covers = features.some(
-      ({ properties }) =>
-        properties!.validFrom <= toDay('1850-06-01') &&
-        toDay('1850-06-01') < properties!.validTo
-    );
+    const day = toDay('1850-06-01');
 
-    expect(covers).toBe(false);
-    expect(
-      layer.markers!(toDay('1850-06-01'), undefined, vi.fn())
-    ).toHaveLength(1);
+    expect(layer.single(day, ZOOM)).toEqual(NO_SINGLE);
+    expect(layer.markers!(day, undefined, vi.fn(), ZOOM, vi.fn())).toHaveLength(
+      1
+    );
   });
 });
 
@@ -267,7 +285,7 @@ type PinsLayer = ReturnType<typeof pinsLayer>;
 const pinFeatures = (layer: PinsLayer) =>
   (layer.sources.pins as { data: { features: Feature[] } }).data.features;
 const drawnOnDay = (layer: PinsLayer, day: string) => {
-  const [filter] = Object.values(layer.filters(toDay(day)));
+  const [filter] = Object.values(layer.filters(toDay(day), undefined, ZOOM));
 
   return featureFilter(filter, 'filter').filter(
     { zoom: 0 },
@@ -290,7 +308,9 @@ const drawnSpans = (layer: PinsLayer) =>
 describe('pinsLayer', () => {
   const layer = pinsLayer([RESIDENCE]);
   const shown = (day: string, pins = [RESIDENCE]) => {
-    const [filter] = Object.values(pinsLayer(pins).filters(toDay(day)));
+    const [filter] = Object.values(
+      pinsLayer(pins).filters(toDay(day), undefined, ZOOM)
+    );
 
     return featureFilter(filter, 'filter').filter(
       { zoom: 0 },
@@ -298,6 +318,7 @@ describe('pinsLayer', () => {
         geometry: [],
         id: 1,
         properties: {
+          place: '18.4,-33.9',
           validFrom: pins[0].shown.validFrom,
           validTo: pins[0].shown.validTo,
         },
@@ -323,6 +344,7 @@ describe('pinsLayer', () => {
             properties: {
               eventType: 'residence',
               id: 'pin-1',
+              place: '18.4,-33.9',
               step: 'year',
               validFrom: RESIDENCE.shown.validFrom,
               validTo: RESIDENCE.shown.validTo,
@@ -406,9 +428,11 @@ describe('pinsLayer', () => {
     expect(layer.label).toBe('Pins');
     expect(layer.group).toBe('pins');
     expect(layer.id).toBe('pins');
-    expect(Object.keys(layer.filters(toDay('1850-01-01'))).toSorted()).toEqual(
-      layer.layers.map(({ id }) => id).toSorted()
-    );
+    expect(
+      Object.keys(
+        layer.filters(toDay('1850-01-01'), undefined, ZOOM)
+      ).toSorted()
+    ).toEqual(layer.layers.map(({ id }) => id).toSorted());
   });
 
   // PIN-02: a click picks the Pin symbol, not its ring
@@ -421,7 +445,7 @@ describe('pinsLayer', () => {
     const [halo, , ring] = layer.layers;
     const symbols = layer.layers.at(-1)!;
     const ringShows = (id: string, day: string, open?: string) => {
-      const filter = layer.filters(toDay(day), open)['pins-selected'];
+      const filter = layer.filters(toDay(day), open, ZOOM)['pins-selected'];
 
       return featureFilter(filter, 'filter').filter(
         { zoom: 0 },
@@ -430,6 +454,7 @@ describe('pinsLayer', () => {
           id: 1,
           properties: {
             id,
+            place: '18.4,-33.9',
             validFrom: RESIDENCE.span.validFrom,
             validTo: RESIDENCE.span.validTo,
           },
@@ -478,10 +503,11 @@ describe('pinsLayer', () => {
     });
 
     it('matches the empty id when none is open, which no Pin has', () => {
-      const filters = layer.filters(toDay('1850-06-01'));
+      const filters = layer.filters(toDay('1850-06-01'), undefined, ZOOM);
 
       expect(filters['pins-selected']).toEqual([
         'all',
+        expect.anything(),
         expect.anything(),
         ['==', ['get', 'id'], ''],
       ]);
@@ -493,7 +519,7 @@ describe('pinsLayer', () => {
     });
 
     it('filters both circles the same way', () => {
-      const filters = layer.filters(toDay('1850-06-01'), 'pin-1');
+      const filters = layer.filters(toDay('1850-06-01'), 'pin-1', ZOOM);
 
       expect(filters['pins-halo']).toEqual(filters['pins-selected']);
     });
@@ -512,7 +538,7 @@ describe('pinsLayer', () => {
         .features;
     const ringShows = (day: string) =>
       featureFilter(
-        withInferred.filters(toDay(day))['pins-inferred'],
+        withInferred.filters(toDay(day), undefined, ZOOM)['pins-inferred'],
         'filter'
       ).filter(
         { zoom: 0 },
@@ -521,6 +547,7 @@ describe('pinsLayer', () => {
           id: 1,
           properties: {
             inferred: true,
+            place: '18.4,-33.9',
             validFrom: inferredPin.shown.validFrom,
             validTo: inferredPin.shown.validTo,
           },
@@ -586,7 +613,7 @@ describe('pinsLayer', () => {
       expect(JSON.stringify(filters['pins-inferred'])).toContain('inferred');
     });
 
-    it('draws no ring in the count marker: a Place with two Pins has no feature', () => {
+    it('draws no ring in the count marker: a Place with two Pins is not single', () => {
       const both = pinsLayer([
         RESIDENCE,
         {
@@ -596,9 +623,7 @@ describe('pinsLayer', () => {
         },
       ]);
 
-      expect(
-        featuresOf(both).filter(({ properties }) => properties?.inferred)
-      ).toEqual([]);
+      expect(both.single(toDay('1850-06-01'), ZOOM)).toEqual(NO_SINGLE);
     });
   });
 
@@ -702,15 +727,33 @@ describe('pinsLayer', () => {
     ];
     const marked = pinsLayer(shared);
     const markersOn = (day: string, open?: string) =>
-      marked.markers!(toDay(day), open, () => {});
+      marked.markers!(toDay(day), open, () => {}, ZOOM, vi.fn());
+    const only = (place: string) => [
+      'in',
+      ['get', 'place'],
+      ['literal', [place]],
+    ];
 
-    it('draws a single Pin only on the days its Place shows no other Pin', () => {
-      const features = drawnSpans(marked);
-
-      expect(features).toEqual([
-        ['pin-2', toDay('1890-01-01'), toDay('1894-01-01')],
-        ['pin-4', toDay('1906-01-01'), toDay('1907-01-01')],
+    it('holds each Pin once, on its shown days', () => {
+      expect(drawnSpans(marked)).toEqual([
+        ['pin-2', toDay('1890-01-01'), toDay('1906-01-01')],
+        ['pin-3', toDay('1894-01-01'), toDay('1905-01-01')],
+        ['pin-4', toDay('1896-01-01'), toDay('1907-01-01')],
       ]);
+    });
+
+    it('is single only on the days its Place shows one Pin', () => {
+      expect(marked.single(toDay('1892-06-01'), ZOOM)).toEqual(
+        only('18.4,-33.9')
+      );
+      expect(marked.single(toDay('1899-06-01'), ZOOM)).toEqual(NO_SINGLE);
+      expect(marked.single(toDay('1906-06-01'), ZOOM)).toEqual(
+        only('18.4,-33.9')
+      );
+    });
+
+    it('has no single Place before the map has a zoom', () => {
+      expect(marked.single(toDay('1892-06-01'), undefined)).toEqual(NO_SINGLE);
     });
 
     it('places a count marker with the Pins of the Map date, in date order (#863 D2)', () => {
@@ -741,13 +784,12 @@ describe('pinsLayer', () => {
       };
       const layer = pinsLayer([birth, residence]);
       const markers = (day: string) =>
-        layer.markers!(toDay(day), undefined, () => {});
-      const alone = drawnSpans(layer);
+        layer.markers!(toDay(day), undefined, () => {}, ZOOM, vi.fn());
+      const singleOn = (day: string) => layer.single(toDay(day), ZOOM);
 
-      expect(alone).toEqual([
-        ['pin-5', toDay('1845-01-01'), toDay('1852-01-01')],
-        ['pin-6', toDay('1856-01-01'), toDay('1861-01-01')],
-      ]);
+      expect(singleOn('1849-06-01')).toEqual(only('18.4,-33.9'));
+      expect(singleOn('1854-06-01')).toEqual(NO_SINGLE);
+      expect(singleOn('1858-06-01')).toEqual(only('18.4,-33.9'));
       expect(markers('1849-06-01')).toEqual([]);
       expect(markers('1854-06-01')).toHaveLength(1);
       expect(markers('1858-06-01')).toEqual([]);
@@ -760,7 +802,13 @@ describe('pinsLayer', () => {
     // PIN-02
     it('selects the marker whose Place holds the open Pin, and passes on an open (#863 D4)', () => {
       const onOpen = vi.fn();
-      const [marker] = marked.markers!(toDay('1901-06-01'), 'pin-4', onOpen);
+      const [marker] = marked.markers!(
+        toDay('1901-06-01'),
+        'pin-4',
+        onOpen,
+        ZOOM,
+        vi.fn()
+      );
       const { props } = marker.node as ReactElement<
         ComponentProps<typeof PlaceMarker>
       >;
@@ -768,6 +816,96 @@ describe('pinsLayer', () => {
       expect(props.selected).toBe(true);
       props.onOpen('pin-2');
       expect(onOpen).toHaveBeenCalledWith('pin-2');
+    });
+  });
+
+  // EXP-08
+  describe('Places that overlap', () => {
+    // 0.659° east is about 30px at zoom 5, and about 240px at zoom 8.
+    const near = [
+      pinOn(2, '1890-01-01', '1900-01-01'),
+      { ...pinOn(3, '1890-01-01', '1900-01-01'), longitude: 19.059 },
+    ];
+    const joined = pinsLayer(near);
+    const day = toDay('1895-06-01');
+    const markers = (zoom: number, onZoom = vi.fn(), pins = joined) =>
+      pins.markers!(day, undefined, vi.fn(), zoom, onZoom);
+
+    it('makes one marker at the middle of the Pins, and no single Place', () => {
+      const [marker] = markers(ZOOM);
+
+      expect(markers(ZOOM)).toHaveLength(1);
+      expect(marker.position[0]).toBeCloseTo(18.7295, 3);
+      expect(joined.single(day, ZOOM)).toEqual(NO_SINGLE);
+    });
+
+    it('has the key of its first Place', () => {
+      expect(markers(ZOOM)[0].key).toBe('18.4,-33.9');
+    });
+
+    it('zooms in on a press, to the middle and the split zoom', () => {
+      const onZoom = vi.fn();
+      const { props } = markers(ZOOM, onZoom)[0].node as ReactElement<
+        ComponentProps<typeof PlaceMarker>
+      >;
+
+      props.onZoom!(true);
+      expect(onZoom).toHaveBeenCalledWith(
+        markers(ZOOM)[0].position,
+        expect.any(Number),
+        true
+      );
+      expect(onZoom.mock.calls[0][1]).toBeGreaterThan(ZOOM);
+      expect(onZoom.mock.calls[0][1]).toBeLessThanOrEqual(10);
+    });
+
+    it('splits into two single Places at a closer zoom', () => {
+      expect(markers(8)).toEqual([]);
+      expect(joined.single(day, 8)).toEqual([
+        'in',
+        ['get', 'place'],
+        ['literal', ['18.4,-33.9', '19.059,-33.9']],
+      ]);
+    });
+
+    it('fans out a group of one Place, with no zoom on a press', () => {
+      const same = pinsLayer([
+        pinOn(2, '1890-01-01', '1900-01-01'),
+        pinOn(3, '1890-01-01', '1900-01-01'),
+      ]);
+      const { props } = markers(ZOOM, vi.fn(), same)[0].node as ReactElement<
+        ComponentProps<typeof PlaceMarker>
+      >;
+
+      expect(props.onZoom).toBeUndefined();
+    });
+
+    it('keeps the ocean group apart from a group of Pins', () => {
+      const withOcean = pinsLayer(near, 5, () => true, [
+        {
+          date1: '1895',
+          eventType: 'residence',
+          id: 'pin-9' as MapPin['id'],
+          personId: 'person-1' as MapPin['personId'],
+          qualifier: 'EXACT',
+          span: { validFrom: toDay('1890-01-01'), validTo: null },
+        },
+      ]);
+
+      expect(markers(ZOOM, vi.fn(), withOcean).map(({ key }) => key)).toEqual([
+        '18.4,-33.9',
+        'ocean',
+      ]);
+    });
+
+    it('keeps the grouping for a repeat of the same day and zoom', () => {
+      const keys = (zoom: number) =>
+        (
+          joined.single(day, zoom) as [string, unknown, [string, string[]]]
+        )[2][1];
+
+      expect(keys(ZOOM)).toBe(keys(ZOOM));
+      expect(keys(8)).not.toBe(keys(ZOOM));
     });
   });
 
@@ -804,9 +942,9 @@ describe('pinsLayer', () => {
       const layer = pinsLayer(pins, undefined, notBirth);
 
       expect(featureIds(layer)).toEqual(['pin-3']);
-      expect(layer.markers!(toDay('1892-06-01'), undefined, () => [])).toEqual(
-        []
-      );
+      expect(
+        layer.markers!(toDay('1892-06-01'), undefined, vi.fn(), ZOOM, vi.fn())
+      ).toEqual([]);
     });
 
     it('counts the kept Pins in the count marker', () => {
@@ -819,7 +957,9 @@ describe('pinsLayer', () => {
       const [marker] = pinsLayer(pins, undefined, notBirth).markers!(
         toDay('1892-06-01'),
         undefined,
-        () => {}
+        () => {},
+        ZOOM,
+        vi.fn()
       );
       const { props } = marker.node as ReactElement<
         ComponentProps<typeof PlaceMarker>
@@ -862,7 +1002,7 @@ describe('pinsLayer', () => {
       };
     };
     const groupOn = (layer: ReturnType<typeof pinsLayer>, day: string) =>
-      layer.markers!(toDay(day), undefined, () => {}).filter(
+      layer.markers!(toDay(day), undefined, () => {}, ZOOM, vi.fn()).filter(
         ({ key }) => key === 'ocean'
       );
     const countOf = (marker: { node: unknown }) =>
@@ -879,7 +1019,9 @@ describe('pinsLayer', () => {
       const [group] = pinsLayer([], 5, () => true, [RESIDENT]).markers!(
         toDay('1850-06-01'),
         undefined,
-        onOpen
+        onOpen,
+        ZOOM,
+        vi.fn()
       ).filter(({ key }) => key === 'ocean');
 
       expect(group.position).toEqual(OCEAN_POINT);
@@ -894,7 +1036,9 @@ describe('pinsLayer', () => {
       const [group] = pinsLayer([], 5, () => true, [RESIDENT]).markers!(
         toDay('1850-06-01'),
         OCEAN_ID,
-        () => {}
+        () => {},
+        ZOOM,
+        vi.fn()
       ).filter(({ key }) => key === 'ocean');
 
       expect(countOf(group).selected).toBe(true);
@@ -934,13 +1078,14 @@ describe('pinsLayer', () => {
         '1857-12-31',
         '1858-01-01',
       ]) {
-        const [filter] = Object.values(withPlace(toDay(day)));
+        const [filter] = Object.values(withPlace(toDay(day), undefined, ZOOM));
         const onMap = featureFilter(filter, 'filter').filter(
           { zoom: 0 },
           {
             geometry: [],
             id: 1,
             properties: {
+              place: '18.4,-33.9',
               validFrom: shownDays(placed, 5).validFrom,
               validTo: shownDays(placed, 5).validTo,
             },

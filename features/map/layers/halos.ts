@@ -3,7 +3,7 @@
 
 import type { ExpressionSpecification } from 'maplibre-gl';
 
-import type { Layer } from '@ks/features/map/types';
+import type { Layer, Single } from '@ks/features/map/types';
 import type { HaloStep } from '@ks/lib/domain/pins/types.ts';
 
 import { map } from '@ks/design/tokens.generated.ts';
@@ -19,11 +19,17 @@ const HALOS_LAYER_ID = 'halos';
  * The "Uncertainty halos" row (EXP-02): a soft circle under each uncertain Pin. It draws from the
  * `pins` source, so the Map date only changes its filter and it sends no request (NFR-01). It sits
  * before the selection ring, so the ring and the symbols draw over it. The Pins row also hides it.
+ * `single` is the Place filter of the Pins layer: a Pin in a group has no halo (EXP-08).
  */
-export const halosLayer: Layer = {
+export const halosLayer = (single: Single): Layer => ({
   description: 'Larger when a date is less sure',
-  filters: day => ({
-    'pins-uncertainty': ['all', spanFilter(day), ['has', 'step']],
+  filters: (day, _open, zoom) => ({
+    'pins-uncertainty': [
+      'all',
+      spanFilter(day),
+      single(day, zoom),
+      ['has', 'step'],
+    ],
   }),
   group: 'pins',
   id: HALOS_LAYER_ID,
@@ -50,4 +56,4 @@ export const halosLayer: Layer = {
   ],
   parent: PINS_LAYER_ID,
   sources: {},
-};
+});

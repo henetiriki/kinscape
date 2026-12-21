@@ -67,11 +67,65 @@ export const shownTypes = (page: Page) =>
 export const shownHalos = (page: Page) =>
   shownProperty(page, 'pins-uncertainty', 'step');
 
-/** Waits for the first draw of the Pins on the map. */
+/** Waits for the first draw of the Pins on the map: a Pin symbol or a count marker. */
 export const waitForPins = (page: Page) =>
   expect
-    .poll(async () => (await shownTypes(page)).length, { timeout: FIRST_DRAW })
+    .poll(
+      async () => {
+        // The markers first: `shownTypes` then waits for the symbols of the same groups.
+        const markers = await page.locator('.maplibregl-marker').count();
+
+        return markers + (await shownTypes(page)).length;
+      },
+      { timeout: FIRST_DRAW }
+    )
     .toBeGreaterThan(0);
+
+/** From this zoom each seeded Place stands alone: they are 44px apart or more (`scripts/seed-ci.mts`). */
+export const PLACES_ZOOM = 6;
+
+/** The map point under a page point. */
+export const lngLatAt = (page: Page, at: { x: number; y: number }) =>
+  page.evaluate(({ x, y }) => {
+    const { kinscapeMap: map } = window as unknown as TestWindow;
+    const { left, top } = map.getContainer().getBoundingClientRect();
+    const { lat, lng } = map.unproject([x - left, y - top]);
+
+    return { lat, lng };
+  }, at);
+
+/** Jumps to `zoom` and waits for the groups of Pins of that zoom. */
+export const zoomPinsTo = async (page: Page, zoom: number) => {
+  await page.evaluate(level => {
+    (window as unknown as TestWindow).kinscapeMap.jumpTo({ zoom: level });
+  }, zoom);
+  // `settled` waits two frames, in which React gives the map the new groups, then for their tiles.
+  await settled(page);
+};
+
+/** The start of the id of each seeded Pin (`scripts/seed-ci.mts`). */
+const SEEDED_PIN = '01900000-0000-7000-c000-';
+
+/**
+ * Takes the seeded Pins out of each Pins response of `page`. A saved Pin closer than 40px to a
+ * seeded Pin joins its group (EXP-08), and the map then draws no symbol for it.
+ */
+export const hideSeededPins = (page: Page) =>
+  page.route('**/data/pins', async route => {
+    const response = await route.fetch();
+    const { pins, unmapped } = (await response.json()) as {
+      pins: { id: string }[];
+      unmapped: unknown[];
+    };
+
+    await route.fulfill({
+      json: {
+        pins: pins.filter(({ id }) => !id.startsWith(SEEDED_PIN)),
+        unmapped,
+      },
+      response,
+    });
+  });
 
 /** Moves the map centre by a fixed step, without animation. */
 export const panMap = (page: Page) =>
@@ -103,15 +157,28 @@ export const goTo = async (page: Page, date: string) => {
   await field.press('Enter');
 };
 
-/**
- * A Pin the click picks at its own point, away from the furniture: the page point to click and the
- * id the app reads from the click. `fromEnd` takes the free Pin that many places from the end of
- * the list, so a test that adds a Pin at its Place leaves the first Pin to the other tests.
- */
-export const pickPin = async (page: Page, fromEnd?: number) => {
-  await waitForPins(page);
+/** Answers the Tree reads with synthetic data, opens the map and sets the Map date to `date`. */
+export const stubTree = async (
+  page: Page,
+  tree: { links?: unknown[]; people: unknown[]; pins: unknown[] },
+  date: string
+) => {
+  await page.route('**/data/pins', route =>
+    route.fulfill({ json: { pins: tree.pins, unmapped: [] } })
+  );
+  await page.route('**/data/people', route =>
+    route.fulfill({ json: tree.people })
+  );
+  await page.route('**/data/parent-links', route =>
+    route.fulfill({ json: tree.links ?? [] })
+  );
+  await page.goto('/');
+  await goTo(page, date);
+};
 
-  return page.evaluate(wanted => {
+/** The free Pin that `pickPin` wants in the view of the map now, if the view has it. */
+const freePin = (page: Page, fromEnd?: number) =>
+  page.evaluate(wanted => {
     const { kinscapeMap: map } = window as unknown as TestWindow;
     const { left, top } = map.getContainer().getBoundingClientRect();
     const free: { id: string; x: number; y: number }[] = [];
@@ -157,14 +224,31 @@ export const pickPin = async (page: Page, fromEnd?: number) => {
       }
     }
 
-    const pin = free[want];
-
-    if (pin === undefined) {
-      throw new Error('No Pin is in the free area');
-    }
-
-    return pin;
+    return free[want];
   }, fromEnd);
+
+/**
+ * A Pin the click picks at its own point, away from the furniture: the page point to click and the
+ * id the app reads from the click. If the first view has no such Pin, its Places are in groups
+ * (EXP-08), so the map zooms in until each stands alone. `fromEnd` takes the free Pin that many
+ * places from the end of the list, so a test that adds a Pin at its Place leaves the first Pin to
+ * the other tests.
+ */
+export const pickPin = async (page: Page, fromEnd?: number) => {
+  await waitForPins(page);
+
+  let pin = await freePin(page, fromEnd);
+
+  if (pin === undefined) {
+    await zoomPinsTo(page, PLACES_ZOOM);
+    pin = await freePin(page, fromEnd);
+  }
+
+  if (pin === undefined) {
+    throw new Error('No Pin is in the free area');
+  }
+
+  return pin;
 };
 
 /** Where the Pin is on the page now, from the map. */

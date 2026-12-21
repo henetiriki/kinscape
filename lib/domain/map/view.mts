@@ -25,6 +25,12 @@ export const inMaxBounds = ({
 export const pinInBounds = (pin: MapPin | UnmappedPin): boolean =>
   !isMapped(pin) || inMaxBounds(pin);
 
+/** The closest zoom of the map. */
+export const MAX_ZOOM = 10;
+
+/** The map zoom is a float, so "at a limit" allows this much slack. */
+export const ZOOM_TOLERANCE = 0.001;
+
 /** The point of the ocean group, in the Atlantic west of Cape Point: longitude and latitude (PIN-10). */
 export const OCEAN_POINT: [number, number] = [16.5, -34.5];
 

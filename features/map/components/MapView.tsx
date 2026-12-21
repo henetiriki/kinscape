@@ -22,6 +22,7 @@ import type {
   OpenPin,
   Padding,
   ZoomLimits,
+  ZoomTo,
 } from '@ks/features/map/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
@@ -32,7 +33,12 @@ import {
   isBasemapImage,
   isDrawn,
 } from '@ks/features/map/style';
-import { FIRST_VIEW, MAX_BOUNDS } from '@ks/lib/domain/map/view.mts';
+import {
+  FIRST_VIEW,
+  MAX_BOUNDS,
+  MAX_ZOOM,
+  ZOOM_TOLERANCE,
+} from '@ks/lib/domain/map/view.mts';
 import { coverZoom } from '@ks/lib/domain/map/zoom.mts';
 
 // MapLibre looks for its worker next to its own module, which the bundle moves.
@@ -41,7 +47,6 @@ setWorkerUrl(
 );
 
 const MIN_ZOOM = 3;
-const MAX_ZOOM = 10;
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 /**
@@ -49,9 +54,6 @@ const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
  * because the map gets its mouse and touch events.
  */
 const MAP_EVENTS = ['click', 'dblclick'] as const;
-
-/** The map zoom is a float, so "at a limit" allows this much slack. */
-const ZOOM_TOLERANCE = 0.001;
 
 /** The callbacks and the pick list from the latest render, which the map events read. */
 type Latest = {
@@ -110,6 +112,41 @@ const useLatest = ({
   return latest;
 };
 
+/** Eases the map to `position` at `zoom`, with no animation under reduced motion. */
+const easeToZoom = (
+  current: MapLibreMap,
+  position: [number, number],
+  zoom: number
+) => {
+  const reduced = window.matchMedia(REDUCED_MOTION).matches;
+
+  current.easeTo({
+    center: position,
+    ...(reduced ? { duration: 0 } : {}),
+    zoom,
+  });
+};
+
+/**
+ * The press of a group marker (EXP-08): eases the map to the group at its zoom. After a press by
+ * keyboard, the marker goes when the group splits, so the focus goes to the map first (D8).
+ */
+const useZoomTo = (map: MapRef): ZoomTo => {
+  // One function for the life of the view: the markers effect lists it, so a new one would rerun it.
+  const [zoomTo] = useState((): ZoomTo => (position, zoom, keyboard) => {
+    const current = map.current;
+
+    /* v8 ignore next -- a marker exists only while the map does; the guard only narrows the type */
+    if (!current) return;
+
+    if (keyboard) current.getCanvas().focus();
+
+    easeToZoom(current, position, zoom);
+  });
+
+  return zoomTo;
+};
+
 const useMapHandle = (handle: Ref<MapHandle> | undefined, map: MapRef) => {
   useImperativeHandle(handle, () => ({
     centreOn: (position, onEnd, zoom = MAX_ZOOM) => {
@@ -120,13 +157,7 @@ const useMapHandle = (handle: Ref<MapHandle> | undefined, map: MapRef) => {
 
       if (onEnd) current.once('moveend', onEnd);
 
-      const reduced = window.matchMedia(REDUCED_MOTION).matches;
-
-      current.easeTo({
-        center: position,
-        ...(reduced ? { duration: 0 } : {}),
-        zoom,
-      });
+      easeToZoom(current, position, zoom);
     },
     fit: () => {
       // The map's own padding (set below) already leaves the free area; more would shift the view.
@@ -208,7 +239,8 @@ const useCreateMap = (
   mapRef: MapRef,
   loadedRef: RefObject<boolean>,
   initialArgs: Initial,
-  latestRef: LatestRef
+  latestRef: LatestRef,
+  setZoom: (zoom: number) => void
 ) => {
   // The first style uses the values from the first render; later changes go through the effects.
   const initial = useRef(initialArgs);
@@ -225,10 +257,15 @@ const useCreateMap = (
     });
 
     const report = () => reportLimits(created, containerRef, latestRef);
+    // The groups of Pins follow the zoom when it stops, so a pan changes none (EXP-08 D7).
+    const reportZoom = () => {
+      report();
+      setZoom(created.getZoom());
+    };
 
-    created.on('zoomend', report);
+    created.on('zoomend', reportZoom);
     created.on('resize', report);
-    created.once('load', report);
+    created.once('load', reportZoom);
     onMapClick(created, latestRef);
     mapRef.current = created;
 
@@ -239,7 +276,7 @@ const useCreateMap = (
     }
 
     return () => created.remove();
-  }, [containerRef, latestRef, loadedRef, mapRef]);
+  }, [containerRef, latestRef, loadedRef, mapRef, setZoom]);
 };
 
 const usePadding = (map: MapRef, padding: Padding) => {
@@ -469,16 +506,19 @@ const useLayerData = (
 type View = {
   layers: Layer[];
   mapDay: Day;
+  onZoom: ZoomTo;
   openId: string | undefined;
   visible: Partial<Record<LayerId, boolean>>;
+  /** The zoom when the map last stopped; none before the map loads. */
+  zoom: number | undefined;
 };
 
 const applyFilters = (
   current: MapLibreMap,
-  { layers, mapDay, openId, visible }: View
+  { layers, mapDay, openId, visible, zoom }: View
 ) => {
   for (const layer of layers) {
-    const filters = layer.filters(mapDay, openId);
+    const filters = layer.filters(mapDay, openId, zoom);
 
     for (const { id } of layer.layers) {
       current.setFilter(id, filters[id] ?? null);
@@ -508,6 +548,9 @@ const syncMarkers = (
   return wanted.map(({ key, node, position }) => {
     let marker = markers.get(key);
 
+    // A group keeps its key while its middle moves with the Map date and the zoom.
+    marker?.setLngLat(position);
+
     if (!marker) {
       const element = document.createElement('div');
 
@@ -533,7 +576,7 @@ const useFiltersAndMarkers = (
   latest: LatestRef,
   view: View
 ) => {
-  const { layers, mapDay, openId, visible } = view;
+  const { layers, mapDay, onZoom, openId, visible, zoom } = view;
   /** The Map date that the last NFR-01 timing started for. */
   const timedDay = useRef<Day>(undefined);
   /** The MapLibre marker of each layer marker on the map, by its key. */
@@ -557,23 +600,31 @@ const useFiltersAndMarkers = (
         });
       }
 
-      applyFilters(current, { layers, mapDay, openId, visible });
+      applyFilters(current, { layers, mapDay, onZoom, openId, visible, zoom });
 
-      // The markers change after the mark, so the NFR-01 timing covers them too.
-      const wanted = layers
-        .filter(layer => isDrawn(layer, visible))
-        .flatMap(
-          layer =>
-            layer.markers?.(mapDay, openId, id =>
-              latest.current.onOpenPin?.(id)
-            ) ?? []
-        );
+      // The markers change after the mark, so the NFR-01 timing covers them too. Without a zoom
+      // the groups are not known, so no marker shows.
+      const wanted =
+        zoom === undefined
+          ? []
+          : layers
+              .filter(layer => isDrawn(layer, visible))
+              .flatMap(
+                layer =>
+                  layer.markers?.(
+                    mapDay,
+                    openId,
+                    id => latest.current.onOpenPin?.(id),
+                    zoom,
+                    onZoom
+                  ) ?? []
+              );
 
       setPlaced(syncMarkers(current, markers.current, wanted));
     };
 
     return whenLoaded(current, loaded, apply);
-  }, [latest, layers, loaded, map, mapDay, openId, visible]);
+  }, [latest, layers, loaded, map, mapDay, onZoom, openId, visible, zoom]);
 
   return placed;
 };
@@ -673,14 +724,16 @@ export const MapView = ({
     onZoomLimits,
   });
   const initial = { layers, mapDay, padding, visible };
+  const [zoom, setZoom] = useState<number>();
+  const onZoom = useZoomTo(map);
 
   useMapHandle(handle, map);
-  useCreateMap(container, map, loaded, initial, latest);
+  useCreateMap(container, map, loaded, initial, latest, setZoom);
   usePadding(map, padding);
   useLayerData(map, loaded, layers, { eventWindow, filterValue });
   useLookup(map, loaded, latest, lookupSource?.id);
 
-  const view = { layers, mapDay, openId: open?.id, visible };
+  const view = { layers, mapDay, onZoom, openId: open?.id, visible, zoom };
   const placed = useFiltersAndMarkers(map, loaded, latest, view);
 
   useOpenPoint(map, latest, open, clicked);

@@ -108,8 +108,12 @@ describe('buildStyle', () => {
 
   // EXP-02
   it('draws the halos before the selection ring, and hides them with the Pins row', () => {
-    const at = (visible: Record<string, boolean>) =>
-      buildStyle(asDay(0), [pinsLayer([]), halosLayer], visible).layers;
+    const at = (visible: Record<string, boolean>) => {
+      const pins = pinsLayer([]);
+
+      return buildStyle(asDay(0), [pins, halosLayer(pins.single)], visible)
+        .layers;
+    };
 
     expect(at({}).map(layer => layer.id)).toEqual([
       'background',

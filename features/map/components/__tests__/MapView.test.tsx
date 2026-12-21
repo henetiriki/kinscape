@@ -1,20 +1,22 @@
-import { fireEvent, render, within } from '@testing-library/react';
+import { act, fireEvent, render, within } from '@testing-library/react';
 import { createRef, useLayoutEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { buildStyle } from '@ks/features/map/style';
-import type { Layer, MapHandle } from '@ks/features/map/types';
+import type { Layer, MapHandle, ZoomTo } from '@ks/features/map/types';
 
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
 import { polityLayer } from '@ks/features/map/layers/polities';
 
 const maplibre = vi.hoisted(() => {
+  const canvasFocus = vi.fn();
   const source = { getData: vi.fn(), setData: vi.fn() };
   const map = {
     addControl: vi.fn(),
     addImage: vi.fn(),
     easeTo: vi.fn(),
     fitBounds: vi.fn(),
+    getCanvas: vi.fn(() => ({ focus: canvasFocus })),
     getMinZoom: vi.fn(() => 3),
     getSource: vi.fn(() => source),
     getZoom: vi.fn(() => 5),
@@ -43,12 +45,14 @@ const maplibre = vi.hoisted(() => {
   }[] = [];
 
   return {
+    canvasFocus,
     Map: vi.fn(
       class {
         addControl = map.addControl;
         addImage = map.addImage;
         easeTo = map.easeTo;
         fitBounds = map.fitBounds;
+        getCanvas = map.getCanvas;
         getMinZoom = map.getMinZoom;
         getSource = map.getSource;
         getZoom = map.getZoom;
@@ -685,9 +689,24 @@ describe('MapView', () => {
         maplibre.Marker.mockClear();
       });
 
+      // The map fires `load` and the zoom is then known (EXP-08): markers wait for it.
+      const load = () =>
+        act(() => {
+          for (const [event, onLoad] of maplibre.map.once.mock.calls) {
+            if (event === 'load') onLoad();
+          }
+        });
+      const shown = (props: Partial<Parameters<typeof MapView>[0]> = {}) => {
+        const utils = view(props);
+
+        load();
+
+        return utils;
+      };
+
       // PIN-06
       it('places each marker of a layer at its point and draws its node there', () => {
-        view({ layers: [marking], open: { id: 'p1', position: [0, 0] } });
+        shown({ layers: [marking], open: { id: 'p1', position: [0, 0] } });
 
         expect(maplibre.markers).toHaveLength(1);
         expect(maplibre.markers[0].lngLat).toEqual([26.1, -29.1]);
@@ -697,7 +716,7 @@ describe('MapView', () => {
       });
 
       it('keeps a marker from day to day, and removes it when the day has none', () => {
-        const { rerender } = view({ layers: [marking] });
+        const { rerender } = shown({ layers: [marking] });
         const at = (mapDay: typeof FIVE) => (
           <MapView
             layers={[marking]}
@@ -707,6 +726,7 @@ describe('MapView', () => {
           />
         );
 
+        expect(maplibre.Marker).toHaveBeenCalledOnce();
         rerender(at(asDay(6)));
         expect(maplibre.Marker).toHaveBeenCalledOnce();
         expect(maplibre.markers[0].element.textContent).toBe(
@@ -719,7 +739,7 @@ describe('MapView', () => {
 
       // PIN-06
       it('makes a new marker when a key comes back after its marker was removed', () => {
-        const { rerender } = view({ layers: [marking] });
+        const { rerender } = shown({ layers: [marking] });
 
         rerender(
           <MapView
@@ -766,6 +786,123 @@ describe('MapView', () => {
         expect(() => open('p2')).not.toThrow();
       });
 
+      // EXP-08
+      describe('the zoom', () => {
+        const query = window.matchMedia;
+        let zoomed: number[] = [];
+        let zoomTo: ZoomTo;
+        const watching: Layer = {
+          ...picking,
+          markers: (_day, _open, _onOpen, zoom, onZoom) => {
+            zoomed.push(zoom);
+            zoomTo = onZoom;
+
+            return [];
+          },
+        };
+        const reduced = (matches: boolean) => {
+          window.matchMedia = (() => ({
+            matches,
+          })) as unknown as typeof window.matchMedia;
+        };
+
+        beforeEach(() => {
+          zoomed = [];
+        });
+
+        afterEach(() => {
+          window.matchMedia = query;
+          maplibre.map.getZoom.mockReturnValue(5);
+        });
+
+        it('places no marker until the map has a zoom', () => {
+          view({ layers: [watching] });
+
+          expect(zoomed).toEqual([]);
+        });
+
+        it('gives the markers the zoom of the map once it has loaded', () => {
+          shown({ layers: [watching] });
+
+          expect(zoomed).toEqual([5]);
+        });
+
+        it('changes the groups once, when the zoom stops, and not on a pan', () => {
+          shown({ layers: [watching] });
+          zoomed = [];
+          maplibre.map.getZoom.mockReturnValue(7);
+          act(() => handler('zoomend')());
+
+          expect(zoomed).toEqual([7]);
+
+          // A pan fires `moveend` and `move`, which the view does not follow.
+          expect(
+            maplibre.map.on.mock.calls
+              .map(([event]) => event)
+              .filter(event => event === 'moveend')
+          ).toEqual([]);
+        });
+
+        it('eases to the group at its zoom when a marker asks', () => {
+          reduced(false);
+          shown({ layers: [watching] });
+          zoomTo([18.4, -33.9], 8, false);
+
+          expect(maplibre.map.easeTo).toHaveBeenCalledWith({
+            center: [18.4, -33.9],
+            zoom: 8,
+          });
+          expect(maplibre.canvasFocus).not.toHaveBeenCalled();
+        });
+
+        it('moves with no animation under reduced motion', () => {
+          reduced(true);
+          shown({ layers: [watching] });
+          zoomTo([18.4, -33.9], 8, false);
+
+          expect(maplibre.map.easeTo).toHaveBeenCalledWith({
+            center: [18.4, -33.9],
+            duration: 0,
+            zoom: 8,
+          });
+        });
+
+        it('puts the focus on the map after a press by keyboard', () => {
+          reduced(false);
+          shown({ layers: [watching] });
+          zoomTo([18.4, -33.9], 8, true);
+
+          expect(maplibre.canvasFocus).toHaveBeenCalledOnce();
+          expect(maplibre.map.easeTo).toHaveBeenCalledOnce();
+        });
+
+        it('moves a marker that keeps its key', () => {
+          const moving: Layer = {
+            ...picking,
+            markers: (day: number) => [
+              {
+                key: 'farm',
+                node: <span />,
+                position: [26 + day, -29.1],
+              },
+            ],
+          };
+          const { rerender } = shown({ layers: [moving] });
+
+          rerender(
+            <MapView
+              layers={[moving]}
+              mapDay={asDay(6)}
+              padding={padding}
+              visible={on}
+            />
+          );
+
+          expect(maplibre.Marker).toHaveBeenCalledOnce();
+          expect(maplibre.markers[0].lngLat).toEqual([32, -29.1]);
+        });
+      });
+
       it('places no marker of a layer that is switched off', () => {
         view({ layers: [marking], visible: { [picking.id]: false } });
 
@@ -776,7 +913,7 @@ describe('MapView', () => {
       it('opens the Pin a marker asks for', () => {
         const onOpenPin = vi.fn();
 
-        view({ layers: [marking], onOpenPin });
+        shown({ layers: [marking], onOpenPin });
         fireEvent.click(
           within(maplibre.markers[0].element).getByRole('button')
         );
@@ -786,7 +923,7 @@ describe('MapView', () => {
 
       // PIN-06: a fold removes the clicked Pin, so the map must not read the click as one on empty map.
       it('keeps the clicks of a marker from the map, and lets its presses and touches bubble', () => {
-        view({ layers: [marking] });
+        shown({ layers: [marking] });
 
         const { element } = maplibre.markers[0];
         const parent = document.createElement('div');

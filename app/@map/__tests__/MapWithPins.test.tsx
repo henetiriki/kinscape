@@ -1646,7 +1646,7 @@ describe('the filters', () => {
     const groupsOn = (day: string) =>
       lastShell()
         .layers.find((layer: Layer) => layer.id === 'pins')
-        .markers(toDay(day), undefined, () => {})
+        .markers(toDay(day), undefined, () => {}, 5, vi.fn())
         .filter(({ key }: { key: string }) => key === 'ocean');
     const countOn = (day: string) => groupsOn(day)[0]?.node.props.count;
     // Opens the ocean group of the Unmapped pin on 1850, with the add-pin hook that the test gives.

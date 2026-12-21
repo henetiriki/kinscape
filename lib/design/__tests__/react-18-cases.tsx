@@ -1139,6 +1139,7 @@ export const CASES: [string, ReactElement][] = [
   ),
   ['CountMarker · selected', <CountMarker count={3} key='selected' selected />],
   ['CountMarker · 99 Pins', <CountMarker count={99} key='99' />],
+  ['CountMarker · zoom in', <CountMarker count={3} key='zoom' zoom />],
   ...([undefined, 'active', 'focus', 'hover'] as const).map(
     (state): [string, ReactElement] => [
       `OceanGroup · ${state ?? 'default'}`,

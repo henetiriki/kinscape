@@ -44,16 +44,21 @@ const useFoldOutside = (
 };
 
 /**
- * The count marker of a Place that shows several Pins, and its fan (PIN-06). A mouse fans the Pins
+ * The count marker of Pins that overlap, and its fan (PIN-06, EXP-08). A mouse fans the Pins
  * out on hover and folds them when it leaves. On touch, the first tap fans them out and a tap
  * elsewhere folds them. A click on a fan Pin opens it and folds the fan.
+ * With `onZoom`, the marker zooms in: hover shows only its hover look, and a press calls `onZoom`.
+ * A press by keyboard is a `click` with `detail` 0.
  */
 export const PlaceMarker = ({
   onOpen,
+  onZoom,
   pins,
   selected,
 }: {
   onOpen: (id: string) => void;
+  /** Zooms in on the group. `keyboard` is true for a press by keyboard. With none, the Pins fan out. */
+  onZoom?: (keyboard: boolean) => void;
   pins: FanPin[];
   /** The open Pin is one of these Pins. */
   selected?: boolean;
@@ -61,7 +66,7 @@ export const PlaceMarker = ({
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const hover = (show: boolean) => (event: PointerEvent) => {
-    if (event.pointerType === 'mouse') setOpen(show);
+    if (event.pointerType === 'mouse' && !onZoom) setOpen(show);
   };
 
   useFoldOutside(root, open, setOpen);
@@ -69,8 +74,9 @@ export const PlaceMarker = ({
   const marker = (
     <CountMarker
       count={pins.length}
-      onClick={() => setOpen(true)}
+      onClick={event => (onZoom ? onZoom(event.detail === 0) : setOpen(true))}
       selected={selected}
+      zoom={onZoom !== undefined}
     />
   );
 

@@ -5,25 +5,28 @@ import type { ControlState } from '@ks/app/components/foundation/types';
 import styles from '@ks/features/map/components/CountMarker.module.css';
 
 /**
- * One marker for a Place that shows several Pins (PIN-06). It shows the number of Pins and has the
- * name "{count} Pins". `selected` draws the ring of the open Pin. `state`
- * shows a look for the component card.
+ * One marker for Pins that overlap (PIN-06, EXP-08). It shows the number of Pins and has the
+ * name "{count} Pins". With `zoom`, a press zooms in on the group and the name is
+ * "{count} Pins, zoom in". `selected` draws the ring of the open Pin. `state` shows a look for the
+ * component card.
  */
 export const CountMarker = ({
   count,
   selected,
   state,
+  zoom,
   ...rest
 }: {
   count: number;
   selected?: boolean;
   state?: ControlState;
+  zoom?: boolean;
 } & Omit<
   ComponentProps<'button'>,
   'aria-label' | 'children' | 'className'
 >) => (
   <button
-    aria-label={`${count} Pins`}
+    aria-label={`${count} Pins${zoom ? ', zoom in' : ''}`}
     className={styles.marker}
     data-state={state}
     type='button'

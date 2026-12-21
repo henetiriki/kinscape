@@ -16,6 +16,14 @@ it('shows the number of Pins and has the name "{count} Pins" (#863 D5)', () => {
   expect(marker.getAttribute('type')).toBe('button');
 });
 
+// EXP-08
+it('has the name "{count} Pins, zoom in" when a press zooms in', () => {
+  render(<CountMarker count={3} zoom />);
+
+  screen.getByRole('button', { name: '3 Pins, zoom in' });
+  expect(screen.queryByRole('button', { name: '3 Pins' })).toBeNull();
+});
+
 it('calls its click handler', () => {
   const onClick = vi.fn();
 

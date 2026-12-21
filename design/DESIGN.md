@@ -163,7 +163,7 @@ People, pins and boundary shapes in the JPGs are illustrative, not data.
 
 ### Proposed screens
 
-Not built. The sign-in rows show Google sign-in: see [Components](topics/components.md#components). The account menu rows show the last backup time (M6). The desktop rows also show "Export all data" (M3).
+Not built. The sign-in rows show Google sign-in: see [Components](topics/components.md#components). The account menu rows show the last backup time (M6).
 
 | Screen                                   | File                                                                       |
 | ---------------------------------------- | -------------------------------------------------------------------------- |

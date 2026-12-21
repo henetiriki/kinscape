@@ -13,9 +13,6 @@ import type {
 } from '@ks/lib/domain/places/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
-/** The days on which a Pin is the only Pin that its Place shows. */
-export type AlonePart = { id: Pin['id'] } & Validity;
-
 /** The direction of the Branch filter. */
 export type Branch = (typeof BRANCHES)[number];
 
@@ -157,6 +154,22 @@ export type PinFilters = {
 };
 
 /**
+ * Places whose Pins show as one marker on a day and a zoom (EXP-08). `key` is the first Place key,
+ * `middle` the mean of the Pin points (longitude, latitude) and `places` the Place keys. `pins` is in
+ * time order. `zoomTo` gives the zoom that a press goes to; with none, the Pins fan out.
+ */
+export type PinGroup = {
+  key: string;
+  middle: [number, number];
+  pins: ShownPin[];
+  places: string[];
+  zoomTo?: () => number;
+};
+
+/** What `pinGroups` gives: the groups, and the key of each Place that shows one Pin and is far from the rest. */
+export type PinGroups = { groups: PinGroup[]; single: string[] };
+
+/**
  * What the hint of the edit form needs of the Pin that gives a Pin its Place: its event type, the
  * parts of its date and the name of the Place on the first order day of the edited Pin. It holds no
  * Pin id or Place id (NFR-10). `placeName` is absent if the Place has no name on that day.
@@ -181,9 +194,6 @@ export type PlacePins =
 
 /** What a save answers: the `MapPin` of the saved Pin and its chain of Polities (PIN-05). A Pin with no Place has no `pin` and an empty chain (PIN-10). */
 export type SavedPin = { chain: PolityPart[]; pin?: MapPin };
-
-/** A Place that shows two or more Pins on a day: its position, as longitude and latitude, and those Pins. */
-export type SharedPlace = { pins: ShownPin[]; position: [number, number] };
 
 /** A `MapPin` with the days on which the map shows it (`shownDays`). */
 export type ShownPin = { shown: Validity } & MapPin;

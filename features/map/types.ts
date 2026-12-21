@@ -55,8 +55,15 @@ export type IconImage = {
 export type Layer = {
   /** The help text under the layer's row in the Layers panel; a function gives it for the Map date. */
   description: ((day: Day) => string) | string;
-  /** The filter for each drawing layer id on `day`. `open` is the id of the Pin whose popup is open. */
-  filters: (day: Day, open?: string) => Record<string, ExpressionSpecification>;
+  /**
+   * The filter for each drawing layer id on `day`. `open` is the id of the Pin whose popup is open.
+   * `zoom` is the map zoom, which sets the groups of Pins; none before the map has a zoom.
+   */
+  filters: (
+    day: Day,
+    open?: string,
+    zoom?: number
+  ) => Record<string, ExpressionSpecification>;
   /** The group of the Layers panel that holds the layer's row. */
   group: LayerGroupId;
   /**
@@ -71,11 +78,14 @@ export type Layer = {
   /**
    * The HTML markers the layer places on the map on `day`, such as the count marker of a shared
    * Place. `open` is the id of the open Pin; `onOpen` opens a Pin, as a click on a feature does.
+   * `zoom` is the map zoom. `onZoom` zooms the map in on a group (EXP-08).
    */
   markers?: (
     day: Day,
     open: string | undefined,
-    onOpen: (id: string) => void
+    onOpen: (id: string) => void,
+    zoom: number,
+    onZoom: ZoomTo
   ) => MapMarker[];
   /** The id of the layer whose row also hides this layer: it draws only while both rows are checked. */
   parent?: LayerId;
@@ -151,6 +161,9 @@ export type PersonPanelView =
   | { name?: string; state: 'loading' }
   | { pins: PersonPins; state: 'loaded' }
   | { state: 'unknown' };
+
+/** The `pins` layer and its `single` filter, which the halos layer shares. */
+export type PinsLayer = { single: Single } & Layer;
 
 /** A row of the Person panel: a Pin with a Place, own or inferred, or an Unmapped pin (PIN-10). */
 export type RowPin = ListedPin | UnmappedPin;
@@ -238,8 +251,27 @@ export type ShellMap = {
   moveTo: (move: SearchMove) => void;
 } & PanelMap;
 
+/**
+ * The filter that keeps the features of single Places on `day` at `zoom`: a Pin in a group has no
+ * symbol, ring or dashed ring (EXP-08). Before the map has a zoom, no Place is single.
+ */
+export type Single = (
+  day: Day,
+  zoom: number | undefined
+) => ExpressionSpecification;
+
 /** Whether the map zoom is at its minimum or maximum. */
 export type ZoomLimits = { atMax: boolean; atMin: boolean };
+
+/**
+ * Eases the map to `position` (longitude, latitude) at `zoom`, with no animation under reduced
+ * motion. `keyboard` is true for a press by keyboard: the focus then goes to the map (EXP-08 D8).
+ */
+export type ZoomTo = (
+  position: [number, number],
+  zoom: number,
+  keyboard: boolean
+) => void;
 
 /** A MapLibre layer that can name the basemap layer it draws in front of. */
 type DrawingLayer = {

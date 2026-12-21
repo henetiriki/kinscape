@@ -415,7 +415,8 @@ test('edits a Pin from a row of the Person panel and gets the focus back', async
   // Each repeat has its own year (1890 to 1899), apart from the years of the other tests.
   const year = String(1890 + test.info().repeatEachIndex);
 
-  const at = await startAt(page, year, 700);
+  // 800 px from the corner, so the popup of the Pin does not cover the Person panel.
+  const at = await startAt(page, year, 800);
 
   await addPin(page, family, at, year);
 

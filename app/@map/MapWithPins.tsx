@@ -498,15 +498,12 @@ const useFilteredPins = (
     [links.links, people.people]
   );
   const keeps = useMemo(() => pinKeeper(filters, context), [filters, context]);
-  const layers = useMemo(
+  const layers = useMemo(() => {
+    const pins = pinsLayer(data ?? [], years, keeps, unmapped);
+
     // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
-    () => [
-      polityLayer,
-      pinsLayer(data ?? [], years, keeps, unmapped),
-      halosLayer,
-    ],
-    [data, keeps, unmapped, years]
-  );
+    return [polityLayer, pins, halosLayer(pins.single)];
+  }, [data, keeps, unmapped, years]);
   const nearest = useNearest(data, unmapped, keeps, years);
   const choices = useMemo(() => peopleChoices(people.people), [people.people]);
   const branchChoices = useMemo(

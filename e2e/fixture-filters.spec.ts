@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
-import { goTo, shownHalos } from '@ks/e2e/map-points';
+import { goTo, shownHalos, stubTree } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
@@ -56,6 +56,14 @@ const EACH_TYPE = EVENT_TYPES.map((eventType, index) =>
   })
 );
 
+// Three Pins far enough apart that a phone map draws each alone (EXP-08: Pins closer than 40px group).
+const FAR_APART = ['birth', 'death', 'marriage'].map((eventType, index) =>
+  pinOf(index, eventType, {
+    latitude: -33 + index * 3,
+    longitude: 19 + index * 4,
+  })
+);
+
 // Three Pins at one Place, one of them a Birth.
 const HERE = { latitude: -30, longitude: 25 };
 const SHARED = ['birth', 'death', 'marriage'].map((eventType, index) => ({
@@ -91,17 +99,7 @@ const branchPerson = (page: Page, label: 'Ancestors of' | 'Descendants of') =>
 const LINKS = [{ childId: BOTHA.id, parentId: ROSSOUW.id }];
 
 const start = async (page: Page, pins: unknown[], date = '1800') => {
-  await page.route('**/data/pins', route =>
-    route.fulfill({ json: { pins, unmapped: [] } })
-  );
-  await page.route('**/data/people', route =>
-    route.fulfill({ json: [ROSSOUW, BOTHA] })
-  );
-  await page.route('**/data/parent-links', route =>
-    route.fulfill({ json: LINKS })
-  );
-  await page.goto('/');
-  await goTo(page, date);
+  await stubTree(page, { links: LINKS, people: [ROSSOUW, BOTHA], pins }, date);
 };
 
 test.describe('the Filters tab', () => {
@@ -369,8 +367,8 @@ test.describe('the Filters tab on a phone', () => {
   test('hides the Birth Pin, keeps it hidden after a close and reopens on Filters', async ({
     page,
   }) => {
-    await start(page, EACH_TYPE);
-    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
+    await start(page, FAR_APART);
+    await expect.poll(() => drawnPins(page)).toBe(FAR_APART.length);
     await page.getByRole('button', { name: 'Layers and filters' }).click();
 
     const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
@@ -382,7 +380,7 @@ test.describe('the Filters tab on a phone', () => {
     ).toBeVisible();
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
-    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length - 1);
+    await expect.poll(() => drawnPins(page)).toBe(FAR_APART.length - 1);
     await page.getByRole('button', { name: 'Layers and filters' }).click();
     await expect(
       dialog.getByRole('tab', { name: 'Filters, 1 active' })

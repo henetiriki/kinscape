@@ -12,14 +12,17 @@ import {
   FIRST_DRAW,
   gapBelowPrecision,
   goTo,
+  lngLatAt,
   panMap,
   pickPin,
   pinPoint,
+  PLACES_ZOOM,
   shownHalos,
   shownTypes,
   slot,
   waitForPins,
   zoomMapIn,
+  zoomPinsTo,
 } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
@@ -41,6 +44,12 @@ const openWithPins = async (page: Page, date = '1950') => {
   await waitForPins(page);
 };
 
+/** `openWithPins`, at a zoom where the map draws a symbol for each seeded Pin that is alone. */
+const openWithSinglePins = async (page: Page, date?: string) => {
+  await openWithPins(page, date);
+  await zoomPinsTo(page, PLACES_ZOOM);
+};
+
 const hasImage = (page: Page, eventType: string) =>
   page.evaluate(
     id => (window as unknown as TestWindow).kinscapeMap.hasImage(id),
@@ -55,7 +64,7 @@ const caption = (page: Page) =>
 test('draws the Pins of the Map date, each with the glyph of its event type', async ({
   page,
 }) => {
-  await openWithPins(page);
+  await openWithSinglePins(page);
 
   const types = new Set(await shownTypes(page));
 
@@ -89,7 +98,7 @@ test('the Pins row counts the Pins that the map shows on the Map date', async ({
 test('switching the Pins row off hides every Pin, and on shows them again', async ({
   page,
 }) => {
-  await openWithPins(page);
+  await openWithSinglePins(page);
 
   const row = page.getByRole('checkbox', { name: 'Pins' });
 
@@ -105,8 +114,7 @@ test('switching the Pins row off hides every Pin, and on shows them again', asyn
 test('the halo row hides the halos only, and the Pins row hides them too', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1950');
+  await openWithSinglePins(page);
   await expect
     .poll(async () => (await shownHalos(page)).length, { timeout: FIRST_DRAW })
     .toBeGreaterThan(0);
@@ -186,6 +194,87 @@ test('a click on a Pin opens its popup, and asks for its details once', async ({
   ).toBeVisible();
   expect(detailRequests).toHaveLength(1);
   expect(detailRequests[0]).toContain(pin.id);
+});
+
+/** The count of all markers and Pin symbols, and the least distance between two of them in px. */
+const drawnGroups = (page: Page) =>
+  page.evaluate(() => {
+    const { kinscapeMap: map } = window as unknown as TestWindow;
+    const { left, top } = map.getContainer().getBoundingClientRect();
+    const points: { x: number; y: number }[] = [];
+    let total = 0;
+
+    for (const marker of document.querySelectorAll('.maplibregl-marker')) {
+      const name =
+        marker
+          .querySelector('[aria-label*=" Pin"]')
+          ?.getAttribute('aria-label') ?? '';
+
+      // The count is the word before "Pin". A marker with no name yet counts 0.
+      total += Number(name.split(' Pin')[0].split(' ').at(-1));
+
+      // The ocean group stays apart from the groups (EXP-08).
+      if (name !== '' && !name.startsWith('No known place')) {
+        const box = marker.getBoundingClientRect();
+
+        points.push({
+          x: box.left + box.width / 2 - left,
+          y: box.top + box.height / 2 - top,
+        });
+      }
+    }
+
+    // The filter of the `pins` layer keeps the Places that show one Pin, in view or not.
+    const filtered = map as unknown as {
+      getFilter: (
+        layer: string
+      ) => [string, unknown, [string, unknown, [string, string[]]]];
+    };
+    const [, , [, , [, single]]] = filtered.getFilter('pins');
+
+    total += single.length;
+    points.push(
+      ...single.map(key =>
+        map.project(key.split(',').map(Number) as [number, number])
+      )
+    );
+
+    const closest = Math.min(
+      ...points.flatMap((a, index) =>
+        points.slice(index + 1).map(b => Math.hypot(a.x - b.x, a.y - b.y))
+      )
+    );
+
+    return { closest, total };
+  });
+
+// EXP-08, at three zooms and dates. No save test uses these years.
+test('draws no two markers or Pins closer than 40px, and counts each shown Pin', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await goTo(page, '1730');
+  await waitForPins(page);
+
+  const first = await page.evaluate(() =>
+    (window as unknown as TestWindow).kinscapeMap.getZoom()
+  );
+
+  for (const [date, zoom] of [
+    ['1730', first],
+    ['1830', PLACES_ZOOM],
+    ['2012', 8],
+  ] as const) {
+    await goTo(page, date);
+    await zoomPinsTo(page, zoom);
+
+    const shown = Number(/^\d+/.exec(await caption(page).innerText())![0]);
+
+    expect(shown).toBeGreaterThan(0);
+    await expect.poll(async () => (await drawnGroups(page)).total).toBe(shown);
+    // MapLibre puts each marker on a whole pixel, so a distance of 40px can read 2px less.
+    expect((await drawnGroups(page)).closest).toBeGreaterThanOrEqual(38);
+  }
 });
 
 // PIN-02: the popup stays at its Pin.
@@ -392,47 +481,69 @@ test('a Map date that hides the Pin closes its popup', async ({ page }) => {
   await expect(popup(page)).toBeHidden();
 });
 
-/** The centre of the first count marker inside `area` (page px), and its count. */
-const markerIn = (
-  page: Page,
-  area: { maxX: number; maxY: number; minX: number; minY: number }
-) =>
-  page.evaluate(({ maxX, maxY, minX, minY }) => {
-    for (const marker of document.querySelectorAll('.maplibregl-marker')) {
-      const { height, left, top, width } = marker.getBoundingClientRect();
-      const x = left + width / 2;
-      const y = top + height / 2;
+/** The page point and the count of the marker of one Place that is nearest to the map centre. */
+const middleMarker = (page: Page) =>
+  page.evaluate(() => {
+    const { kinscapeMap: map } = window as unknown as TestWindow;
+    const { left, top } = map.getContainer().getBoundingClientRect();
+    const middle = map.project(map.getCenter());
+    const gap = ({ x, y }: { x: number; y: number }) =>
+      Math.hypot(x - left - middle.x, y - top - middle.y);
+    const [nearest] = [...document.querySelectorAll('.maplibregl-marker')]
+      .flatMap(marker => {
+        const name = marker
+          .querySelector('[aria-label$=" Pins"]')
+          ?.getAttribute('aria-label');
+        const count = /^(\d+) Pins$/.exec(name ?? '')?.[1];
+        const box = marker.getBoundingClientRect();
 
-      if (x > minX && x < maxX && y > minY && y < maxY) {
-        return { count: Number(marker.textContent), x, y };
-      }
+        return count === undefined
+          ? []
+          : [
+              {
+                count: Number(count),
+                x: box.left + box.width / 2,
+                y: box.top + box.height / 2,
+              },
+            ];
+      })
+      .sort((a, b) => gap(a) - gap(b));
+
+    if (nearest === undefined) {
+      throw new Error('No count marker of one Place is on the map');
     }
 
-    throw new Error('No count marker is in the free area');
-  }, area);
+    return nearest;
+  });
 
 /**
- * A count marker in the free area: its centre on the page and its count. The seed puts 20 Pins on
- * each Place, so some Places show two or more on a Map date.
+ * Zooms in until each Place stands alone, and centres the count marker of one Place, away from the
+ * furniture. The seed puts 20 Pins on each Place, so some Places show two or more on a Map date.
+ * The zoom is one level past `PLACES_ZOOM`: the next marker is then past the fan, so the pointer
+ * is over no other marker when the fan folds.
  */
 const pickMarker = async (page: Page) => {
-  await expect(page.locator('.maplibregl-marker').first()).toBeAttached({
-    timeout: FIRST_DRAW,
-  });
+  await waitForPins(page);
+  await zoomPinsTo(page, PLACES_ZOOM + 1);
 
-  const { height, width } = page.viewportSize()!;
+  const { lat, lng } = await lngLatAt(page, await middleMarker(page));
 
-  return markerIn(page, {
-    maxX: width - 160,
-    maxY: height - 340,
-    minX: width / 2,
-    minY: 200,
-  });
+  await page.evaluate(
+    center => {
+      (window as unknown as TestWindow).kinscapeMap.jumpTo({ center });
+    },
+    [lng, lat] as [number, number]
+  );
+  await settled(page);
+
+  return middleMarker(page);
 };
 
 /** The Pins of the open fan. */
 const fanPins = (page: Page) =>
-  page.locator('.maplibregl-marker button:not([aria-label$=" Pins"])');
+  page.locator(
+    '.maplibregl-marker button:not([aria-label$=" Pins"]):not([aria-label$=", zoom in"])'
+  );
 
 // PIN-06: one marker with the count; hover fans the Pins out and leaving folds them.
 test('a count marker fans its Pins out on hover and folds them when the pointer leaves', async ({
@@ -519,20 +630,7 @@ test.describe('on a phone', () => {
     await page.goto('/');
     await goTo(page, '1950');
 
-    // The window is the free map area: the map centre follows the 128px collapsed sheet, so a marker rests near y 420.
-    const pickPhoneMarker = () =>
-      markerIn(page, {
-        maxX: page.viewportSize()!.width - 120,
-        maxY: 432,
-        minX: 120,
-        minY: 232,
-      });
-
-    await expect(page.locator('.maplibregl-marker').first()).toBeAttached({
-      timeout: FIRST_DRAW,
-    });
-
-    const marker = await pickPhoneMarker();
+    const marker = await pickMarker(page);
 
     await page.touchscreen.tap(marker.x, marker.y);
     await expect(fanPins(page).first()).toBeVisible();
@@ -545,11 +643,11 @@ test.describe('on a phone', () => {
     // the markers. The grabber collapses the sheet; the map then moves to its old place, so wait for a marker to stay still.
     await page.getByRole('button', { name: 'Expand the sheet' }).click();
 
-    let again = await pickPhoneMarker();
+    let again = await middleMarker(page);
 
     await expect
       .poll(async () => {
-        const next = await pickPhoneMarker();
+        const next = await middleMarker(page);
         const still = next.x === again.x && next.y === again.y;
 
         again = next;
@@ -583,11 +681,8 @@ test(
     await settled(page);
     await page.getByRole('radio', { name: 'Day' }).click();
     await goTo(page, '1950-01-01');
-    await expect
-      .poll(async () => (await shownTypes(page)).length, {
-        timeout: FIRST_DRAW,
-      })
-      .toBeGreaterThan(0);
+    // The first view stays: it draws every Pin in groups, the most work of a redraw.
+    await waitForPins(page);
 
     const input = page.getByRole('slider', { name: 'Map date' });
     const start = Number(await input.inputValue());
@@ -684,7 +779,7 @@ test(
 
     console.log('filter redraw ms', Math.round(time));
     expect(time).toBeLessThan(2500);
-    expect(await shownTypes(page)).not.toHaveLength(0);
+    await waitForPins(page);
   }
 );
 

@@ -1,5 +1,19 @@
 import type { BoundaryVersion, Day } from '@ks/lib/domain/boundaries/types';
 
+/** Places that overlap: the keys of the Places, the Pins they hold, and the mean of the Pin points. */
+export type CloseGroup = {
+  count: number;
+  keys: string[];
+  middle: [number, number];
+};
+
+/** A Place that shows Pins: how many, and where, as longitude and latitude. */
+export type ClosePoint = {
+  count: number;
+  key: string;
+  position: [number, number];
+};
+
 /** A ring of a fan of Pins: its radius in px and the number of Pins on it. */
 export type FanRing = { count: number; radius: number };
 

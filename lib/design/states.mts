@@ -1110,6 +1110,7 @@ export const CARDS: Card[] = [
       ...linkGrid('CountMarker', state => ({ props: { count: 3, state } })),
       one('CountMarker · selected', { count: 3, selected: true }),
       one('CountMarker · 99 Pins', { count: 99 }),
+      one('CountMarker · zoom in', { count: 3, zoom: true }),
     ],
   },
   {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { nameOf } from '@ks/features/people/components/nameOf';
 import { person } from '@ks/lib/domain/persons/__tests__/person';
+import { nameOf } from '@ks/lib/domain/persons/name.mts';
 
 // EXP-04
 describe('nameOf', () => {

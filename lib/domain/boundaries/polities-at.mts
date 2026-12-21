@@ -117,6 +117,24 @@ const join = (parts: readonly PolityPart[]): PolityPart[] => {
 };
 
 /**
+ * The lookup that holds only the versions whose shape holds `point`, and the names of their Polities.
+ * `politiesOver` gives the same parts on it as on `lookup`, and scans only those versions. Use it for
+ * many ranges at one point.
+ */
+export const lookupFor = (
+  point: Point,
+  { boundaries, names }: PolityLookup
+): PolityLookup => {
+  const held = holders(point, boundaries);
+  const polities = new Set(held.map(({ polity }) => polity));
+
+  return {
+    boundaries: held,
+    names: names.filter(({ polity }) => polities.has(polity)),
+  };
+};
+
+/**
  * The Polities whose shape holds `point` on `day`, each with its name on that day. They sort by name,
  * then by Polity id. The list is empty if no shape holds the point.
  */

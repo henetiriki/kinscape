@@ -1,5 +1,4 @@
 export { EditOnComputer } from '@ks/features/people/components/EditOnComputer';
-export { nameOf } from '@ks/features/people/components/nameOf';
 export { PeopleList } from '@ks/features/people/components/PeopleList';
 export { PeopleLoading } from '@ks/features/people/components/PeopleLoading';
 export { PersonForm } from '@ks/features/people/components/PersonForm';
@@ -24,3 +23,4 @@ export {
   usePlaces,
   useReloadPlaces,
 } from '@ks/features/people/query';
+export { nameOf } from '@ks/lib/domain/persons/name.mts';

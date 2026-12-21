@@ -15,6 +15,7 @@ import type {
   Place,
   PlaceInput,
   PlaceName,
+  PlaceNames,
 } from '#ks/lib/domain/places/types.ts';
 import type {
   Relationship,
@@ -193,6 +194,12 @@ const byFromNameTo = (x: PlaceName, y: PlaceName): number =>
     y.to?.validTo ?? Number.POSITIVE_INFINITY
   );
 
+/** The Pin with its span from the Person as saved now (PIN-04). */
+const withSpan = (memory: Memory, scope: TreeScope, pin: Pin) => ({
+  pin,
+  span: spanOf(pin.date, personsOf(memory, scope)!.get(pin.personId)!),
+});
+
 /**
  * At most `MAX_PINS` copies of the Tree's Pins, ordered by id, each with its span from the Person
  * as saved now. A Tree in `failing` throws. The day query filters before it caps, as the SQL does.
@@ -206,10 +213,7 @@ const spanned = (
     failIfListed(memory, scope, [...(pinsOf(memory, scope)?.values() ?? [])])
   )
     .filter(pin => personId === undefined || pin.personId === personId)
-    .map(pin => ({
-      pin,
-      span: spanOf(pin.date, personsOf(memory, scope)!.get(pin.personId)!),
-    }))
+    .map(pin => withSpan(memory, scope, pin))
     .filter(({ span }) => day === undefined || isCurrentOn(span, day))
     .sort((x, y) => compare(x.pin.id, y.pin.id))
     .slice(0, MAX_PINS);
@@ -492,7 +496,7 @@ const placeMethods = (
   memory: Memory
 ): Pick<
   TreeStore,
-  'addPlace' | 'findPlace' | 'listPlaces' | 'updatePlace'
+  'addPlace' | 'findPlace' | 'listPlaces' | 'pagePlaces' | 'updatePlace'
 > => ({
   addPlace: async ({ place, ...scope }) =>
     savedOrNotFound(
@@ -516,6 +520,8 @@ const placeMethods = (
     )
       .sort((x, y) => compare(x.id, y.id))
       .slice(0, MAX_PLACES),
+  pagePlaces: async ({ after, ...scope }) =>
+    pageOf(memory, scope, placesOf(memory, scope), after, parsePlaceId),
   updatePlace: async ({ place, version, ...scope }) =>
     updated(
       memory,
@@ -544,34 +550,64 @@ const namesOfPlace = (
   );
 };
 
+/** The `PlaceNames` row of each Place in `ids` that has a name, in the order of `ids`. */
+const namesRows = (
+  memory: Memory,
+  scope: TreeScope,
+  ids: PlaceId[]
+): PlaceNames[] => {
+  const names = placeNamesOf(memory, scope);
+  const places = placesOf(memory, scope);
+
+  return ids.flatMap(placeId =>
+    names?.has(placeId)
+      ? [
+          {
+            names: structuredClone(names.get(placeId)!),
+            placeId,
+            version: places!.get(placeId)!.version,
+          },
+        ]
+      : []
+  );
+};
+
 const placeNameMethods = (
   memory: Memory
 ): Pick<
   TreeStore,
-  'findPlaceNames' | 'listPlaceNames' | 'replacePlaceNames'
+  'findPlaceNames' | 'listPlaceNames' | 'pagePlaceNames' | 'replacePlaceNames'
 > => ({
   findPlaceNames: async input => namesOfPlace(memory, input),
-  listPlaceNames: async scope => {
-    const names = placeNamesOf(memory, scope);
-    const places = placesOf(memory, scope);
-
-    return structuredClone(
-      failIfListed(memory, scope, [...(places?.keys() ?? [])])
-    )
-      .sort(compare)
-      .slice(0, MAX_PLACES)
-      .flatMap(placeId =>
-        names?.has(placeId)
-          ? [
-              {
-                names: structuredClone(names.get(placeId)!),
-                placeId,
-                version: places!.get(placeId)!.version,
-              },
-            ]
-          : []
-      );
-  },
+  listPlaceNames: async scope =>
+    namesRows(
+      memory,
+      scope,
+      structuredClone(
+        failIfListed(memory, scope, [
+          ...(placesOf(memory, scope)?.keys() ?? []),
+        ])
+      )
+        .sort(compare)
+        .slice(0, MAX_PLACES)
+    ),
+  pagePlaceNames: async ({ after, ...scope }) =>
+    namesRows(
+      memory,
+      scope,
+      pageOf(
+        memory,
+        scope,
+        new Map(
+          [...(placeNamesOf(memory, scope)?.keys() ?? [])].map(id => [
+            id,
+            { id },
+          ])
+        ),
+        after,
+        parsePlaceId
+      ).map(({ id }) => id)
+    ),
   replacePlaceNames: async ({ names, placeId, version, ...scope }) => {
     const id = parsePlaceId(placeId);
     const places = placesOf(memory, scope);
@@ -706,6 +742,7 @@ const pinMethods = (
   | 'listPersonPins'
   | 'listPins'
   | 'listPinsOn'
+  | 'pagePins'
   | 'updatePin'
   | 'updatePinAt'
 > => {
@@ -736,6 +773,10 @@ const pinMethods = (
       spanned(memory, scope).map(({ pin, span }) => ({ ...pin, span })),
     listPinsOn: async ({ day, ...scope }) =>
       spanned(memory, scope, { day }).map(({ pin }) => pin),
+    pagePins: async ({ after, ...scope }) =>
+      pageOf(memory, scope, pinsOf(memory, scope), after, parsePinId).map(
+        pin => ({ ...pin, span: withSpan(memory, scope, pin).span })
+      ),
     updatePin: async ({ name, pin, version, ...scope }) =>
       name === undefined || pin.placeId === undefined
         ? replacePin({ ...scope, pin, version })

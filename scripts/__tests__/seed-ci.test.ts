@@ -11,7 +11,9 @@ const env = { KINSCAPE_DATABASE_DIRECT_URL: 'postgres://direct@localhost/db' };
 
 const { migrated, shared } = scriptDb();
 // The default size takes minutes on PGlite, so a test that checks only the Account adds no rows.
-const NONE = { persons: 0, pins: 0, places: 0 };
+const idOf = (n: number) =>
+  `01900000-0000-7000-a000-${n.toString(16).padStart(12, '0')}`;
+const NONE = { persons: 0, pinOwners: 0, pins: 0, places: 0 };
 
 // NFR-09
 describe('seed-ci run', () => {
@@ -55,15 +57,40 @@ describe('seed-ci run', () => {
 
   // PIN-03: the `@perf` check of the map needs these Pins.
   describe('the Persons, Places and Pins', () => {
-    const small = { persons: 3, pins: 12, places: 4 };
+    const small = { persons: 3, pinOwners: 3, pins: 12, places: 4 };
     const scope = {
       accountId: SYNTHETIC.accountId,
       treeId: SYNTHETIC.treeId,
     };
 
     it('sets the size that the perf check needs, and leaves fifty places under the Pins list cap', () => {
-      expect(SEED).toEqual({ persons: 10, pins: 9_950, places: 500 });
+      expect(SEED).toEqual({
+        persons: 2_000,
+        pinOwners: 10,
+        pins: 9_950,
+        places: 500,
+      });
       expect(MAX_PINS - SEED.pins).toBe(50);
+    });
+
+    // NFR-04
+    it('gives the Pins to the first pinOwners Persons only', async () => {
+      const db = await migrated();
+
+      await run(env, () => db, {
+        persons: 5,
+        pinOwners: 2,
+        pins: 8,
+        places: 2,
+      });
+
+      const store = databaseStore(db);
+      const owners = new Set(
+        (await store.listPins(scope)).map(({ personId }) => personId)
+      );
+
+      expect(await store.listPersons(scope)).toHaveLength(5);
+      expect([...owners].sort()).toEqual([idOf(0), idOf(1)].sort());
     });
 
     it('adds the counts that it is given, with no birth or death on a Person', async () => {
@@ -147,7 +174,7 @@ describe('seed-ci run', () => {
 
       // Pins need a Person, and no Person is added.
       await expect(
-        run(env, () => db, { persons: 0, pins: 1, places: 1 })
+        run(env, () => db, { persons: 0, pinOwners: 0, pins: 1, places: 1 })
       ).rejects.toThrow('Seed: a Pin was not saved');
       expect(db.destroy).toHaveBeenCalledOnce();
     });

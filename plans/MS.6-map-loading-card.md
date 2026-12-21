@@ -143,6 +143,7 @@ The design system steps also edit `design/canvas/project/ds/`, `design/canvas/pr
 
 ## Deviations
 
+- Big: the diff has 965 counted lines, over the cap of 660.
 - Big: the existing test `system.test.ts` changes, because it counts and lists each motion token.
 - `foundations.md` and `tokens.md` must name the new token and its reader (additional rows).
 - `features/map/style.ts` gets `loadParts`, so the file count comes from the style (additional row).

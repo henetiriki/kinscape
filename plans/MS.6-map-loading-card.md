@@ -74,27 +74,29 @@ The map shows one toast at a time. On `main`, a save toast, then a search toast,
 
 ## Files that change
 
-| File                                                       | Origin  | New / changed | What                                                               |
-| ---------------------------------------------------------- | ------- | ------------- | ------------------------------------------------------------------ |
-| `features/map/components/MapView.tsx`                      | planned | changed       | `onLoad` steps and ready; `reload` on the handle                   |
-| `features/map/types.ts`                                    | planned | changed       | `MapHandle.reload`, the load state type                            |
-| `features/map/components/useFirstLoad.ts`                  | planned | new           | Delay, percent and end of the first load                           |
-| `features/map/components/LoadingNotice.tsx`                | planned | new           | The card and its two texts                                         |
-| `features/map/components/MapShell.tsx`                     | planned | changed       | Card first in `noticeOf`, borders toast, "Try again"               |
-| `features/map/components/useChain.tsx`                     | planned | changed       | `retry` and the attempt count                                      |
-| `app/@map/MapWithPins.tsx`                                 | planned | changed       | "Loading…" in the "Pins" row                                       |
-| `design/kinscape.tokens.json`                              | planned | changed       | `motion.loading-delay` (D5)                                        |
-| `app/tokens.css`, `design/tokens.generated.ts`             | planned | changed       | `npm run tokens`                                                   |
-| `design/canvas/project/Map.dc.html`                        | planned | changed       | Card line (D4), local session                                      |
-| `design/canvas/project/Map-phone-states.dc.html`           | planned | changed       | Card line (D4), local session                                      |
-| `design/canvas/VERSION`                                    | planned | changed       | Line 2 after the publish, local session                            |
-| `features/map/components/__tests__/MapView.test.tsx`       | planned | changed       | Steps, ready, a failed source, `reload`                            |
-| `features/map/components/__tests__/useFirstLoad.test.tsx`  | planned | new           | Delay, percent, end, first load only                               |
-| `features/map/components/__tests__/LoadingNotice.test.tsx` | planned | new           | Texts; the two boards hold the same texts                          |
-| `features/map/components/__tests__/MapShell.test.tsx`      | planned | changed       | The `MapView` mock takes `onLoad` and `reload`; card, toast, retry |
-| `features/map/components/__tests__/useChain.test.tsx`      | planned | changed       | `retry` reads the new data                                         |
-| `app/@map/__tests__/MapWithPins.test.tsx`                  | planned | changed       | "Loading…", then "0 of 0 shown on this date"                       |
-| `e2e/map-loading.spec.ts`                                  | planned | new           | Held, failed and fast loads; desktop and phone                     |
+| File                                                       | Origin     | New / changed | What                                                               |
+| ---------------------------------------------------------- | ---------- | ------------- | ------------------------------------------------------------------ |
+| `features/map/components/MapView.tsx`                      | planned    | changed       | `onLoad` steps and ready; `reload` on the handle                   |
+| `features/map/types.ts`                                    | planned    | changed       | `MapHandle.reload`, the load state type                            |
+| `features/map/components/useFirstLoad.ts`                  | planned    | new           | Delay, percent and end of the first load                           |
+| `features/map/components/LoadingNotice.tsx`                | planned    | new           | The card and its two texts                                         |
+| `features/map/components/MapShell.tsx`                     | planned    | changed       | Card first in `noticeOf`, borders toast, "Try again"               |
+| `features/map/components/useChain.tsx`                     | planned    | changed       | `retry` and the attempt count                                      |
+| `app/@map/MapWithPins.tsx`                                 | planned    | changed       | "Loading…" in the "Pins" row                                       |
+| `design/kinscape.tokens.json`                              | planned    | changed       | `motion.loading-delay` (D5)                                        |
+| `app/tokens.css`, `design/tokens.generated.ts`             | planned    | changed       | `npm run tokens`                                                   |
+| `design/canvas/project/Map.dc.html`                        | planned    | changed       | Card line (D4), local session                                      |
+| `design/canvas/project/Map-phone-states.dc.html`           | planned    | changed       | Card line (D4), local session                                      |
+| `design/canvas/VERSION`                                    | planned    | changed       | Line 2 after the publish, local session                            |
+| `features/map/components/__tests__/MapView.test.tsx`       | planned    | changed       | Steps, ready, a failed source, `reload`                            |
+| `features/map/components/__tests__/useFirstLoad.test.tsx`  | planned    | new           | Delay, percent, end, first load only                               |
+| `features/map/components/__tests__/LoadingNotice.test.tsx` | planned    | new           | Texts; the two boards hold the same texts                          |
+| `features/map/components/__tests__/MapShell.test.tsx`      | planned    | changed       | The `MapView` mock takes `onLoad` and `reload`; card, toast, retry |
+| `features/map/style.ts`                                    | planned    | changed       | `loadParts`: the files that the first load counts                  |
+| `lib/design/__tests__/design.test.ts`                      | additional | changed       | Component count 108 to 109 for `LoadingNotice.tsx`                 |
+| `features/map/components/__tests__/useChain.test.tsx`      | planned    | changed       | `retry` reads the new data                                         |
+| `app/@map/__tests__/MapWithPins.test.tsx`                  | planned    | changed       | "Loading…", then "0 of 0 shown on this date"                       |
+| `e2e/map-loading.spec.ts`                                  | planned    | new           | Held, failed and fast loads; desktop and phone                     |
 
 If D5 is the recommended option, the design system steps also edit `design/canvas/project/ds/`, `design/canvas/project/canvas.json` and `design/canvas/VERSION`. The workflow renders `design/source/map-loading*.html` and their JPGs.
 
@@ -137,3 +139,9 @@ If D5 is the recommended option, the design system steps also edit `design/canva
 - A message for an offline user: M6 (#60).
 
 ## Deviations
+
+- Big: the CI build did not build the token rows, because the tokens file is a hand-back path. `useFirstLoad.ts` reads `motionMs.read * 0.125` (500 ms, the form of D5 option B) until a local session adds `motion.loading-delay`. That session swaps the read to `motionMs['loading-delay']` and runs `npm run tokens`.
+- `features/map/style.ts` gets `loadParts`, so the file count comes from the style (additional row).
+- `lib/design/__tests__/design.test.ts` counts one more component, `LoadingNotice.tsx` (additional row).
+- The "ready in less than 500 ms" e2e test holds the 500 ms timer of the app with an init script. The Playwright clock also fakes `requestAnimationFrame`, which the map needs to become ready.
+- The two board checks of `LoadingNotice.test.tsx` fail until a local session edits the boards (step 9).

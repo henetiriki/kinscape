@@ -47,22 +47,23 @@ label.box::before {
   border-color: var(--ink-3);
 }
 
-/* The 2px border takes 1px from the padding, so the text stays still. */
+/* The 2px border takes 1px from the padding, so the text stays still. A list with `:has` gets wrapped in `:is()` at the highest specificity of its selectors, so no list here holds one. */
 .box:is(:focus-within, [data-state='focus']),
-.box:has(select)[data-state='active'],
 .box[data-mark] {
   padding: 0
     calc(var(--space-inset-s) - var(--border-emphasis) + var(--border-hairline));
 }
 
-.box:is(:focus-within, [data-state='focus']),
-.box:has(select)[data-state='active'] {
+.box:is(:focus-within, [data-state='focus']) {
   border: var(--border-emphasis) solid var(--brand);
 }
 
 /* A pressed select is the open list: the focus border on surface-2. */
 .box:has(select)[data-state='active'] {
   background: var(--surface-2);
+  border: var(--border-emphasis) solid var(--brand);
+  padding: 0
+    calc(var(--space-inset-s) - var(--border-emphasis) + var(--border-hairline));
 }
 
 .box[data-mark] {

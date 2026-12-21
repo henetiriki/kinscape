@@ -2,7 +2,7 @@
 
 - **Spec:** #1579
 - **Requirement IDs:** [NFR-02](../docs/requirements.md#nfr-02), [NFR-01](../docs/requirements.md#nfr-01), [NFR-05](../docs/requirements.md#nfr-05), [MAP-01](../docs/requirements.md#map-01)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -40,7 +40,7 @@ The plan follows the recommended option of D5 to D8.
 - **B.** `motionMs.read * 0.125`. Cost: a change of the toast read time also changes the card delay, with no error.
 - **Other:** your own.
 
-Recommended: A, because the value then has one home and a name.
+**Answer: A** (@henetiriki)
 
 **D6 · The map under the card** · Decides: PO
 
@@ -50,7 +50,7 @@ The boards hide the land, the rivers and the texture while the card shows. On `m
 - **B.** The map stays empty until it is ready. Cost: about 25 more lines, and the land shows later.
 - **Other:** your own.
 
-Recommended: A, because the user sees the land as soon as it loads.
+**Answer: A** (@henetiriki)
 
 **D7 · The popup and the search after "Try again"** · Decides: PO
 
@@ -60,7 +60,7 @@ After a failed boundary file, the click popup has no rows, and the search finds 
 - **B.** They stay empty until a page reload. Cost: the map shows borders that the popup does not name.
 - **Other:** your own.
 
-Recommended: A, because the map and the popup then agree.
+**Answer: A** (@henetiriki)
 
 **D8 · Two toasts at once** · Decides: PO
 
@@ -70,7 +70,7 @@ The map shows one toast at a time. On `main`, a save toast, then a search toast,
 - **B.** The borders toast wins over each failed-load toast, but not over a save or a search toast. Cost: `MapWithPins` must know of the boundary failure, about 15 more lines.
 - **Other:** your own.
 
-Recommended: A, because a toast that the user acts on stays until the user closes it.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

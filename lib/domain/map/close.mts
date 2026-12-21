@@ -1,3 +1,5 @@
+import type { CloseGroup, ClosePoint } from '#ks/lib/domain/map/types.ts';
+
 import { MAX_ZOOM } from '#ks/lib/domain/map/view.mts';
 import { mercatorY, WORLD_PX } from '#ks/lib/domain/map/zoom.mts';
 
@@ -12,20 +14,6 @@ const ZOOM_STEP = 0.05;
  * longitude must not join two points that are 40px apart.
  */
 const EDGE = 1e-9;
-
-/** Places that overlap: the keys of the Places, the Pins they hold, and the mean of the Pin points. */
-export type CloseGroup = {
-  count: number;
-  keys: string[];
-  middle: [number, number];
-};
-
-/** A Place that shows Pins: how many, and where, as longitude and latitude. */
-export type ClosePoint = {
-  count: number;
-  key: string;
-  position: [number, number];
-};
 
 /** A group in px of the world at zoom 0, before it joins others. */
 type Item = { count: number; keys: string[]; x: number; y: number };
@@ -46,10 +34,8 @@ const fromWorld = (x: number, y: number): [number, number] => [
     Math.PI,
 ];
 
-/** One pass: each free item takes in the free items that are closer than `CLOSE_PX`. A grid of cells makes the pass linear. */
-const seedPass = (items: Item[], zoom: number): Item[] => {
-  const scale = 2 ** zoom;
-  const limit = (CLOSE_PX - EDGE) ** 2;
+/** The cells of `CLOSE_PX` px at `scale`, each with the indexes of the items in it. */
+const cellGrid = (items: Item[], scale: number) => {
   const cell = (value: number) => Math.floor((value * scale) / CLOSE_PX);
   const grid = new Map<string, number[]>();
 
@@ -59,6 +45,22 @@ const seedPass = (items: Item[], zoom: number): Item[] => {
     grid.set(key, [...(grid.get(key) ?? []), index]);
   }
 
+  /** The indexes in the cell of `seed` and the eight around it: the only items that can be closer than `CLOSE_PX`. */
+  const around = (seed: Item): number[] =>
+    [-1, 0, 1].flatMap(dx =>
+      [-1, 0, 1].flatMap(
+        dy => grid.get(`${cell(seed.x) + dx},${cell(seed.y) + dy}`) ?? []
+      )
+    );
+
+  return around;
+};
+
+/** One pass: each free item takes in the free items that are closer than `CLOSE_PX`. A grid of cells makes the pass linear. */
+const seedPass = (items: Item[], zoom: number): Item[] => {
+  const scale = 2 ** zoom;
+  const limit = (CLOSE_PX - EDGE) ** 2;
+  const around = cellGrid(items, scale);
   const taken = new Set<number>();
   const groups: Item[] = [];
 
@@ -67,29 +69,17 @@ const seedPass = (items: Item[], zoom: number): Item[] => {
 
     taken.add(index);
 
-    const members = [seed];
+    const near = around(seed).filter(
+      other =>
+        !taken.has(other) &&
+        ((items[other].x - seed.x) * scale) ** 2 +
+          ((items[other].y - seed.y) * scale) ** 2 <
+          limit
+    );
 
-    for (let dx = -1; dx <= 1; dx += 1) {
-      for (let dy = -1; dy <= 1; dy += 1) {
-        for (const other of grid.get(
-          `${cell(seed.x) + dx},${cell(seed.y) + dy}`
-        ) ?? []) {
-          const near = items[other];
+    for (const other of near) taken.add(other);
 
-          if (
-            !taken.has(other) &&
-            ((near.x - seed.x) * scale) ** 2 +
-              ((near.y - seed.y) * scale) ** 2 <
-              limit
-          ) {
-            taken.add(other);
-            members.push(near);
-          }
-        }
-      }
-    }
-
-    groups.push(merge(members));
+    groups.push(merge([seed, ...near.map(other => items[other])]));
   }
 
   return groups;

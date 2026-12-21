@@ -162,6 +162,9 @@ export type PersonPanelView =
   | { pins: PersonPins; state: 'loaded' }
   | { state: 'unknown' };
 
+/** The `pins` layer and its `single` filter, which the halos layer shares. */
+export type PinsLayer = { single: Single } & Layer;
+
 /** A row of the Person panel: a Pin with a Place, own or inferred, or an Unmapped pin (PIN-10). */
 export type RowPin = ListedPin | UnmappedPin;
 
@@ -247,6 +250,15 @@ export type ShellMap = {
   lastDay: Day;
   moveTo: (move: SearchMove) => void;
 } & PanelMap;
+
+/**
+ * The filter that keeps the features of single Places on `day` at `zoom`: a Pin in a group has no
+ * symbol, ring or dashed ring (EXP-08). Before the map has a zoom, no Place is single.
+ */
+export type Single = (
+  day: Day,
+  zoom: number | undefined
+) => ExpressionSpecification;
 
 /** Whether the map zoom is at its minimum or maximum. */
 export type ZoomLimits = { atMax: boolean; atMin: boolean };

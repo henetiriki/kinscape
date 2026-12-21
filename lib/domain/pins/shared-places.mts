@@ -1,5 +1,5 @@
 import type { Day } from '#ks/lib/domain/boundaries/types.ts';
-import type { ClosePoint } from '#ks/lib/domain/map/close.mts';
+import type { ClosePoint } from '#ks/lib/domain/map/types.ts';
 import type { PinGroups, ShownPin } from '#ks/lib/domain/pins/types.ts';
 
 import { closeGroups, splitZoom } from '#ks/lib/domain/map/close.mts';

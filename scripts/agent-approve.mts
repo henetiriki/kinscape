@@ -1,9 +1,8 @@
-import { execFileSync } from 'node:child_process';
-import { appendFileSync } from 'node:fs';
-
 import type { Gh } from '#ks/scripts/types.ts';
 
 import { approve } from '#ks/scripts/approve-plan.mts';
+import { ghCli } from '#ks/scripts/gh-cli.mts';
+import { outputLine } from '#ks/scripts/github-output.mts';
 import { isHandBack, LABEL, tablePaths } from '#ks/scripts/hand-back.mts';
 import { PLAN } from '#ks/scripts/plan-path.mts';
 
@@ -498,20 +497,7 @@ export const run = (
   }
 };
 
-/* v8 ignore next 11 -- only true when run directly with node, not when imported */
+/* v8 ignore next 3 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
-  const output = process.env.GITHUB_OUTPUT;
-
-  process.exitCode = run(
-    process.argv.slice(2),
-    process.env,
-    (args, input) =>
-      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
-      execFileSync('gh', args, {
-        encoding: 'utf8',
-        input,
-        maxBuffer: 16 * 1024 * 1024,
-      }),
-    line => (output ? appendFileSync(output, `${line}\n`) : console.log(line))
-  );
+  process.exitCode = run(process.argv.slice(2), process.env, ghCli, outputLine);
 }

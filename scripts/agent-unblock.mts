@@ -1,8 +1,8 @@
-import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 
 import type { Gh } from '#ks/scripts/types.ts';
 
+import { ghCli } from '#ks/scripts/gh-cli.mts';
 import { TYPES } from '#ks/scripts/issue-status.mts';
 
 // Runs when an issue closes (claude-unblock.yml). For each issue it was blocking (GitHub's "blocked
@@ -321,18 +321,12 @@ export const run = (
   return failed ? 1 : 0;
 };
 
-/* v8 ignore next 13 -- only true when run directly with node, not when imported */
+/* v8 ignore next 7 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
   process.exitCode = run(
     process.argv.slice(2),
     process.env,
-    (args, input) =>
-      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
-      execFileSync('gh', args, {
-        encoding: 'utf8',
-        input,
-        maxBuffer: 16 * 1024 * 1024,
-      }),
+    ghCli,
     appendFileSync
   );
 }

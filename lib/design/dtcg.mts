@@ -155,6 +155,19 @@ export const tokenText = (token: DtcgToken): string => {
   return reference === undefined ? cssText(token) : `{${reference}}`;
 };
 
+/** The token node at `path` (`colour.brand`). A path that names no token throws. */
+export const nodeAt = (tree: DtcgTree, path: string): DtcgTree => {
+  const node = path
+    .split('.')
+    .reduce<unknown>((at, key) => (isTree(at) ? at[key] : undefined), tree);
+
+  if (!isTree(node) || !('$value' in node)) {
+    throw new Error(`Unknown token reference {${path}}`);
+  }
+
+  return node;
+};
+
 /** The CSS text of the token at `path` (`colour.brand`), after each reference it names. */
 export const resolvedText = (
   tree: DtcgTree,
@@ -166,15 +179,7 @@ export const resolvedText = (
   }
 
   const keys = path.split('.');
-  const node = keys.reduce<unknown>(
-    (at, key) => (isTree(at) ? at[key] : undefined),
-    tree
-  );
-
-  if (!isTree(node) || !('$value' in node)) {
-    throw new Error(`Unknown token reference {${path}}`);
-  }
-
+  const node = nodeAt(tree, path);
   const reference = referenceIn(node.$value);
 
   return reference === undefined

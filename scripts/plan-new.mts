@@ -305,7 +305,14 @@ export const run = (args: string[], deps: PlanNewDeps): number => {
   }
 };
 
-/* v8 ignore next 21 -- only true when run directly with node, not when imported */
+/** The files of the working directory. A directory that does not exist lists no file. */
+export const diskFiles: PlanNewDeps['files'] = {
+  list: dir => (existsSync(dir) ? readdirSync(dir) : []),
+  read: path => readFileSync(path, 'utf8'),
+  write: (path, text) => writeFileSync(path, text),
+};
+
+/* v8 ignore next 17 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
   // Piped stderr keeps a 404 off the terminal. The thrown error still holds it as `stderr`.
   const exec = (command: string, args: string[], input?: string) =>
@@ -317,11 +324,7 @@ if (import.meta.main) {
     });
 
   process.exitCode = run(process.argv.slice(2), {
-    files: {
-      list: dir => (existsSync(dir) ? readdirSync(dir) : []),
-      read: path => readFileSync(path, 'utf8'),
-      write: (path, text) => writeFileSync(path, text),
-    },
+    files: diskFiles,
     gh: (args, input) => exec('gh', args, input),
     git: args => exec('git', args),
   });

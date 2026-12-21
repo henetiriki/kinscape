@@ -1,8 +1,9 @@
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 import type { Changed, Gh } from '#ks/scripts/types.ts';
 
+import { attempter } from '#ks/scripts/attempter.mts';
+import { ghCli } from '#ks/scripts/gh-cli.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
 import { invisible } from '#ks/scripts/vercel-ignore.mts';
 
@@ -252,19 +253,9 @@ export const run = (
     return 0;
   }
 
-  let failed = false;
-  const attempt = <T,>(what: string, action: () => T): T | undefined => {
-    try {
-      return action();
-    } catch (error) {
-      failed = true;
-      console.error(
-        `Issue status: ${what} failed: ${(error as Error).message}`
-      );
-
-      return undefined;
-    }
-  };
+  const { attempt, hasFailed } = attempter(
+    (what: string, message) => `Issue status: ${what} failed: ${message}`
+  );
   const closing = attempt('reading the closing issues', () =>
     closingIssues(gh, repo, pull.number)
   );
@@ -293,7 +284,7 @@ export const run = (
     relabel(gh, attempt, issue, targetFor(move, visibleType, visible));
   }
 
-  return failed ? 1 : 0;
+  return hasFailed() ? 1 : 0;
 };
 
 /* v8 ignore next 11 -- only true when run directly with node, not when imported */
@@ -301,12 +292,6 @@ if (import.meta.main) {
   process.exitCode = run(
     process.env,
     JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH ?? '', 'utf8')),
-    (args, input) =>
-      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
-      execFileSync('gh', args, {
-        encoding: 'utf8',
-        input,
-        maxBuffer: 16 * 1024 * 1024,
-      })
+    ghCli
   );
 }

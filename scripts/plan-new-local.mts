@@ -1,7 +1,5 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-
 import { execText, localGh } from '#ks/scripts/gh-fetch.mts';
-import { run } from '#ks/scripts/plan-new.mts';
+import { diskFiles, run } from '#ks/scripts/plan-new.mts';
 
 // plan-new.mts with the fetch adapter, for a sandboxed local session (plans/chores/C1219).
 // Usage: npm run plan:new:local -- <issue number> <slug>, with GH_TOKEN set.
@@ -21,11 +19,7 @@ if (typeof local === 'string') {
   process.exitCode = 1;
 } else {
   process.exitCode = run(process.argv.slice(2), {
-    files: {
-      list: dir => (existsSync(dir) ? readdirSync(dir) : []),
-      read: path => readFileSync(path, 'utf8'),
-      write: (path, text) => writeFileSync(path, text),
-    },
+    files: diskFiles,
     gh: local.gh,
     git: args => exec('git', args),
   });

@@ -1,7 +1,6 @@
 import type { DesignTokens } from 'style-dictionary/types';
 
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { format, resolveConfig } from 'prettier';
 
@@ -14,6 +13,7 @@ import { dtcgProblems } from '#ks/lib/design/dtcg.mts';
 import { withSteps } from '#ks/lib/design/scales.mts';
 import { buildTokens } from '#ks/lib/design/style-dictionary.mts';
 import { withSums } from '#ks/lib/design/sums.mts';
+import { trackedFiles } from '#ks/scripts/tracked-files.mts';
 
 const SOURCE = 'design/kinscape.tokens.json';
 
@@ -76,12 +76,7 @@ export const run = async (
   return 0;
 };
 
-/* v8 ignore next 8 -- only true when run directly with node, not when imported */
+/* v8 ignore next 3 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
-  // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
-  const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
-    .split('\0')
-    .filter(path => path !== '' && existsSync(path));
-
-  process.exitCode = await run(process.cwd(), files);
+  process.exitCode = await run(process.cwd(), trackedFiles());
 }

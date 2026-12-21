@@ -7,6 +7,11 @@ const CSP =
   "img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self'; " +
   "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'";
 
+const noStore = (source: string) => ({
+  headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
+  source,
+});
+
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -22,18 +27,7 @@ describe('next.config', () => {
         ],
         source: '/:path*',
       },
-      {
-        headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
-        source: '/',
-      },
-      {
-        headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
-        source: '/screens/pin-form/:path*',
-      },
-      {
-        headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
-        source: '/people/:path*',
-      },
+      ...['/', '/screens/pin-form/:path*', '/people/:path*'].map(noStore),
     ]);
   });
 

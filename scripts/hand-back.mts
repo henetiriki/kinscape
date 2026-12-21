@@ -1,10 +1,11 @@
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 
 import type { Changed, Gh } from '#ks/scripts/types.ts';
 
 import { DESIGN_FILES, fontFiles } from '#ks/lib/design/system.mts';
+import { attempter } from '#ks/scripts/attempter.mts';
+import { ghCli } from '#ks/scripts/gh-cli.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
 
 // This script runs on a pull request (claude-hand-back.yml): the marker of .claude/rules/topics/scope.md#hand-back.
@@ -230,22 +231,14 @@ export const run = (
     return 1;
   }
 
-  let failed = false;
-  const attempt = <T,>(what: string, action: () => T): T | undefined => {
-    try {
-      return action();
-    } catch (error) {
-      failed = true;
-      console.error(`Hand back: ${what} failed: ${(error as Error).message}`);
-
-      return undefined;
-    }
-  };
+  const { attempt, hasFailed } = attempter(
+    (what: string, message) => `Hand back: ${what} failed: ${message}`
+  );
   const label = (found: string): number => {
     console.log(`Hand back: ${found}.`);
     attempt('adding the label', () => addLabel(gh, repo, pr));
 
-    return failed ? 1 : 0;
+    return hasFailed() ? 1 : 0;
   };
   const view = attempt('reading the PR', () => readView(gh, pr));
 
@@ -291,21 +284,12 @@ export const run = (
 
   console.log('Hand back: no hand-back path.');
 
-  return failed ? 1 : 0;
+  return hasFailed() ? 1 : 0;
 };
 
-/* v8 ignore next 13 -- only true when run directly with node, not when imported */
+/* v8 ignore next 5 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
-  process.exitCode = run(
-    process.argv.slice(2),
-    process.env,
-    (args, input) =>
-      // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
-      execFileSync('gh', args, {
-        encoding: 'utf8',
-        input,
-        maxBuffer: 16 * 1024 * 1024,
-      }),
-    () => readFileSync('app/layout.tsx', 'utf8')
+  process.exitCode = run(process.argv.slice(2), process.env, ghCli, () =>
+    readFileSync('app/layout.tsx', 'utf8')
   );
 }

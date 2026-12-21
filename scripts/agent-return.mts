@@ -1,6 +1,7 @@
-import { execFileSync } from 'node:child_process';
-
 import type { Gh } from '#ks/scripts/types.ts';
+
+import { attempter } from '#ks/scripts/attempter.mts';
+import { ghCli } from '#ks/scripts/gh-cli.mts';
 
 // Hands an issue back to the tech lead when a plan or build run ends on Claude's turn (see
 // claude-run.yml, whose `return` job calls this once the run, or the gate that stops it, has ended).
@@ -110,24 +111,16 @@ export const run = (
   }
 
   const thread = Number(raw);
-  let failed = false;
-  const attempt = <T,>(number: number, action: () => T): T | undefined => {
-    try {
-      return action();
-    } catch (error) {
-      failed = true;
-      console.error(`#${number}: ${(error as Error).message}`);
-
-      return undefined;
-    }
-  };
+  const { attempt, hasFailed } = attempter(
+    (number: number, message) => `#${number}: ${message}`
+  );
 
   if (kind === 'plan') {
     attempt(thread, () =>
       handBack(gh, thread, () => !closedByOpenPr(gh, thread))
     );
 
-    return failed ? 1 : 0;
+    return hasFailed() ? 1 : 0;
   }
 
   const issues = attempt(thread, () => planIssues(gh, thread, repo));
@@ -136,17 +129,10 @@ export const run = (
     attempt(issue, () => handBack(gh, issue, () => true))
   );
 
-  return failed ? 1 : 0;
+  return hasFailed() ? 1 : 0;
 };
 
-/* v8 ignore next 9 -- only true when run directly with node, not when imported */
+/* v8 ignore next 3 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
-  process.exitCode = run(process.argv.slice(2), process.env, (args, input) =>
-    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep gh in a different folder
-    execFileSync('gh', args, {
-      encoding: 'utf8',
-      input,
-      maxBuffer: 16 * 1024 * 1024,
-    })
-  );
+  process.exitCode = run(process.argv.slice(2), process.env, ghCli);
 }

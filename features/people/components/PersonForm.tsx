@@ -13,7 +13,6 @@ import type {
 import { Button } from '@ks/app/components/actions/Button';
 import { TextLink } from '@ks/app/components/actions/TextLink';
 import { Alert } from '@ks/app/components/feedback/Alert';
-import { Toast } from '@ks/app/components/feedback/Toast';
 import { CheckboxField } from '@ks/app/components/forms/CheckboxField';
 import { SelectField } from '@ks/app/components/forms/SelectField';
 import { TextAreaField } from '@ks/app/components/forms/TextAreaField';
@@ -25,6 +24,7 @@ import { ColumnLayout } from '@ks/app/components/layout/ColumnLayout';
 import { Dialog } from '@ks/app/components/overlays/Dialog';
 import { AccountMenu } from '@ks/features/people/components/AccountMenu';
 import { FuzzyDateField } from '@ks/features/people/components/FuzzyDateField';
+import { RetryToast } from '@ks/features/people/components/RetryToast';
 import { useSavedToast } from '@ks/features/people/components/SavedToast';
 import { useReloadPeople } from '@ks/features/people/query';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
@@ -422,15 +422,12 @@ const LeaveDialog = ({ f, person }: { f: Form; person: PersonView }) => (
 );
 
 const FailedToast = ({ f }: { f: Form }) => (
-  <div className={styles.toast}>
-    <Toast
-      action='Try again'
-      onAction={() => void f.submit()}
-      onDismiss={() => f.setFailed(false)}
-      tone='error'>
-      {"Couldn't save. Your changes are still here."}
-    </Toast>
-  </div>
+  <RetryToast
+    className={styles.toast}
+    onDismiss={() => f.setFailed(false)}
+    onRetry={() => void f.submit()}>
+    {"Couldn't save. Your changes are still here."}
+  </RetryToast>
 );
 
 /**

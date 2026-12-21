@@ -520,7 +520,8 @@ const useBordersToast = (
 const MapPane = ({ padding, phone, props, state }: PartArgs) => {
   const { click, onClosePin, onEmptyClick, onOpenPin, pin, toast } = props;
   const bordersToast = useBordersToast(state, phone);
-  const shownToast = toast ?? bordersToast;
+  // `toast` is `false` or `undefined` while no other toast shows, so `||` and not `??`.
+  const shownToast = toast || bordersToast;
 
   return (
     <>

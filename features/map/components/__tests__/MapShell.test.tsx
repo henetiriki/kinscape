@@ -2454,6 +2454,12 @@ describe('the first load', () => {
       expect(screen.queryByRole('alert')).toBeNull();
     });
 
+    it('shows the toast when the caller gives `false` for its own toast', () => {
+      renderMapShell({ toast: false });
+      act(() => lastProps().lookupSource.onError());
+      screen.getByText('The borders did not load.');
+    });
+
     it('shows the toast only when no other toast shows', () => {
       renderMapShell({ toast: <p>Your pins did not load.</p> });
       act(() => lastProps().lookupSource.onError());

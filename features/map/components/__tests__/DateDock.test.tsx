@@ -245,17 +245,20 @@ it('labels the desktop slider every 50 years', () => {
   expect(screen.getAllByText(/^(1700|2000)$/)).toHaveLength(2);
 });
 
-// PIN-02 (#862)
-it('shows the details under the slider in an expanded phone sheet', () => {
+const detailsSheet = (expanded: boolean) =>
   render(
     <DateDock
       day={today}
       details={<p>Pin details</p>}
       lastDay={today}
       onChange={vi.fn()}
-      sheet={{ expanded: true, onExpandedChange: vi.fn() }}
+      sheet={{ expanded, onExpandedChange: vi.fn() }}
     />
   );
+
+// PIN-02 (#862)
+it('shows the details under the slider in an expanded phone sheet', () => {
+  detailsSheet(true);
 
   const slider = screen.getByRole('slider', { name: 'Map date' });
   const details = screen.getByText('Pin details');
@@ -272,15 +275,7 @@ it('shows the details under the slider in an expanded phone sheet', () => {
 
 // PIN-02, NFR-05: the sheet is a fixed height. The slider keeps its size and the details scroll.
 it('puts the slider and the details of the phone sheet in boxes of their own', () => {
-  render(
-    <DateDock
-      day={today}
-      details={<p>Pin details</p>}
-      lastDay={today}
-      onChange={vi.fn()}
-      sheet={{ expanded: true, onExpandedChange: vi.fn() }}
-    />
-  );
+  detailsSheet(true);
 
   const slider = screen.getByRole('slider', { name: 'Map date' });
   // eslint-disable-next-line testing-library/no-node-access -- the box has no role; the test checks its class
@@ -293,15 +288,7 @@ it('puts the slider and the details of the phone sheet in boxes of their own', (
 });
 
 it('keeps a collapsed phone sheet collapsed when it has details', () => {
-  render(
-    <DateDock
-      day={today}
-      details={<p>Pin details</p>}
-      lastDay={today}
-      onChange={vi.fn()}
-      sheet={{ expanded: false, onExpandedChange: vi.fn() }}
-    />
-  );
+  detailsSheet(false);
 
   expect(
     screen

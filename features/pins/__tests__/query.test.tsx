@@ -1,12 +1,21 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as ReactQuery from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { expect, it, onTestFinished, vi } from 'vitest';
 
 import type { PersonId } from '@ks/lib/domain/ids/types.ts';
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
-import { QueryProvider } from '@ks/app/QueryProvider';
+import {
+  expectNoStoredData,
+  expectOneRequestTo,
+  fetchStub,
+  inProvider,
+  renderInProvider,
+  renderTwoReaders,
+  stubFetch,
+  waitForText,
+} from '@ks/features/people/__tests__/query-helpers';
 import {
   usePersonPins,
   usePinDetails,
@@ -63,41 +72,22 @@ const Reloader = () => {
   );
 };
 
-const fetchStub = vi.fn();
-
 const Probe = ({ name }: { name: string }) => {
   const { data, isError } = usePins();
 
   return <p>{`${name}: ${isError ? 'error' : (data?.length ?? 'loading')}`}</p>;
 };
 
-beforeEach(() => {
-  fetchStub.mockReset();
-  vi.stubGlobal('fetch', fetchStub);
-  localStorage.clear();
-  sessionStorage.clear();
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+stubFetch();
 
 it('sends one request when two parts of the page ask for the Pins', async () => {
   fetchStub.mockResolvedValue(treeOf(PIN));
 
-  render(
-    <QueryProvider>
-      <Probe name='one' />
-      <Probe name='two' />
-    </QueryProvider>
-  );
+  renderTwoReaders(Probe);
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('one: 1');
-  });
+  await waitForText('one: 1');
   expect(document.body.textContent).toContain('two: 1');
-  expect(fetchStub).toHaveBeenCalledTimes(1);
-  expect(fetchStub.mock.calls[0][0]).toBe('/data/pins');
+  expectOneRequestTo('/data/pins');
 });
 
 const UnmappedProbe = () => {
@@ -118,16 +108,14 @@ it('gives the Unmapped pins from the cache of the Pins, with no second request',
     })
   );
 
-  render(
-    <QueryProvider>
+  renderInProvider(
+    <>
       <Probe name='one' />
       <UnmappedProbe />
-    </QueryProvider>
+    </>
   );
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('unmapped: 2');
-  });
+  await waitForText('unmapped: 2');
   expect(document.body.textContent).toContain('one: 1');
   expect(fetchStub).toHaveBeenCalledTimes(1);
 });
@@ -135,21 +123,17 @@ it('gives the Unmapped pins from the cache of the Pins, with no second request',
 it('loads the Pins once for the life of the page', async () => {
   fetchStub.mockResolvedValue(treeOf(PIN));
 
-  const { rerender } = render(
-    <QueryProvider>
-      <Probe name='one' />
-    </QueryProvider>
-  );
+  const { rerender } = renderInProvider(<Probe name='one' />);
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('one: 1');
-  });
+  await waitForText('one: 1');
 
   rerender(
-    <QueryProvider>
-      <Probe name='one' />
-      <Probe name='late' />
-    </QueryProvider>
+    inProvider(
+      <>
+        <Probe name='one' />
+        <Probe name='late' />
+      </>
+    )
   );
 
   expect(document.body.textContent).toContain('late: 1');
@@ -159,17 +143,12 @@ it('loads the Pins once for the life of the page', async () => {
 it('leaves no Pin in local storage or session storage', async () => {
   fetchStub.mockResolvedValue(treeOf(PIN));
 
-  render(
-    <QueryProvider>
-      <Probe name='one' />
-    </QueryProvider>
-  );
+  renderInProvider(<Probe name='one' />);
 
   await waitFor(() => {
     expect(document.body.textContent).toContain('one: 1');
   });
-  expect(localStorage).toHaveLength(0);
-  expect(sessionStorage).toHaveLength(0);
+  expectNoStoredData();
 });
 
 it('retries a 503 and shows the Pins when the next response is OK', async () => {
@@ -177,33 +156,18 @@ it('retries a 503 and shows the Pins when the next response is OK', async () => 
     .mockResolvedValueOnce(new Response(null, { status: 503 }))
     .mockResolvedValueOnce(treeOf(PIN));
 
-  render(
-    <QueryProvider>
-      <Probe name='one' />
-    </QueryProvider>
-  );
+  renderInProvider(<Probe name='one' />);
 
-  await waitFor(
-    () => {
-      expect(document.body.textContent).toContain('one: 1');
-    },
-    { timeout: 5000 }
-  );
+  await waitForText('one: 1', { timeout: 5000 });
   expect(fetchStub).toHaveBeenCalledTimes(2);
 });
 
 it('shows the error state after one request when the response is 401', async () => {
   fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
 
-  render(
-    <QueryProvider>
-      <Probe name='one' />
-    </QueryProvider>
-  );
+  renderInProvider(<Probe name='one' />);
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('one: error');
-  });
+  await waitForText('one: error');
   expect(fetchStub).toHaveBeenCalledTimes(1);
 });
 
@@ -228,24 +192,24 @@ it('gives the Pins that fetchPins reads', async () => {
 it('sends one request for the details when two parts ask, and none for a late third', async () => {
   fetchStub.mockResolvedValue(Response.json(DETAILS));
 
-  const { rerender } = render(
-    <QueryProvider>
+  const { rerender } = renderInProvider(
+    <>
       <DetailsProbe name='one' />
       <DetailsProbe name='two' />
-    </QueryProvider>
+    </>
   );
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('one: Smit');
-  });
+  await waitForText('one: Smit');
   expect(document.body.textContent).toContain('two: Smit');
 
   rerender(
-    <QueryProvider>
-      <DetailsProbe name='one' />
-      <DetailsProbe name='two' />
-      <DetailsProbe name='late' />
-    </QueryProvider>
+    inProvider(
+      <>
+        <DetailsProbe name='one' />
+        <DetailsProbe name='two' />
+        <DetailsProbe name='late' />
+      </>
+    )
   );
 
   expect(document.body.textContent).toContain('late: Smit');
@@ -256,15 +220,9 @@ it('sends one request for the details when two parts ask, and none for a late th
 it('shows the error state of the details after one request when the response is 404', async () => {
   fetchStub.mockResolvedValue(new Response(null, { status: 404 }));
 
-  render(
-    <QueryProvider>
-      <DetailsProbe name='one' />
-    </QueryProvider>
-  );
+  renderInProvider(<DetailsProbe name='one' />);
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('one: error');
-  });
+  await waitForText('one: error');
   expect(fetchStub).toHaveBeenCalledTimes(1);
 });
 
@@ -285,15 +243,9 @@ const EditProbe = () => {
 it('asks for the edit fields by the key of the Pin and shows the version', async () => {
   fetchStub.mockResolvedValue(Response.json(EDIT));
 
-  render(
-    <QueryProvider>
-      <EditProbe />
-    </QueryProvider>
-  );
+  renderInProvider(<EditProbe />);
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('edit: 2');
-  });
+  await waitForText('edit: 2');
   expect(fetchStub).toHaveBeenCalledTimes(1);
   expect(fetchStub.mock.calls[0][0]).toBe(`/data/pins/${PIN.id}/edit`);
 });
@@ -301,26 +253,14 @@ it('asks for the edit fields by the key of the Pin and shows the version', async
 it('asks again for the edit fields when the form mounts again', async () => {
   fetchStub.mockImplementation(async () => Response.json(EDIT));
 
-  const { rerender } = render(
-    <QueryProvider>
-      <EditProbe />
-    </QueryProvider>
-  );
+  const { rerender } = renderInProvider(<EditProbe />);
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('edit: 2');
-  });
-  rerender(<QueryProvider>{null}</QueryProvider>);
+  await waitForText('edit: 2');
+  rerender(inProvider(null));
   // `gcTime: 0` drops the query on the next timer tick.
   await new Promise(resolve => setTimeout(resolve, 10));
-  rerender(
-    <QueryProvider>
-      <EditProbe />
-    </QueryProvider>
-  );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('edit: 2');
-  });
+  rerender(inProvider(<EditProbe />));
+  await waitForText('edit: 2');
   expect(fetchStub).toHaveBeenCalledTimes(2);
 });
 
@@ -390,28 +330,30 @@ const Listed = () => {
   return <p>{`listed: ${pins ?? 'none'}${isError ? ' error' : ''}`}</p>;
 };
 
+/** Mounts the list of the cached Pins and a button that writes `pin`. */
+const renderWriter = (pin: object) =>
+  renderInProvider(
+    <>
+      <Listed />
+      <Writer pin={pin} />
+    </>
+  );
+
 const write = () => fireEvent.click(screen.getByText('write'));
 
-it('puts a new Pin at the end of the cached Pins and loads the Pins again', async () => {
-  fetchStub.mockResolvedValue(treeOf(PIN));
-
-  render(
-    <QueryProvider>
-      <Listed />
-      <Writer pin={SECOND} />
-    </QueryProvider>
-  );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('listed: baptism@d1');
-  });
+/** Loads `cached` Pins, then writes `pin` while the next load of the Pins never ends. */
+const writeWhileReloadHangs = async (pin: object, ...cached: unknown[]) => {
+  fetchStub.mockResolvedValue(treeOf(...cached));
+  renderWriter(pin);
+  await waitForText('listed: baptism@d1');
   fetchStub.mockImplementation(() => new Promise(() => {}));
   write();
+};
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain(
-      'listed: baptism@d1,baptism@d2'
-    );
-  });
+it('puts a new Pin at the end of the cached Pins and loads the Pins again', async () => {
+  await writeWhileReloadHangs(SECOND, PIN);
+
+  await waitForText('listed: baptism@d1,baptism@d2');
   expect(callsTo('/data/pins')).toBe(2);
 });
 
@@ -441,16 +383,14 @@ it('keeps the Unmapped pins in the cache, and gives usePins the Pins only', asyn
     Response.json({ pins: [PIN], unmapped: [UNMAPPED] })
   );
 
-  render(
-    <QueryProvider>
+  renderInProvider(
+    <>
       <Listed />
       <Whole />
-    </QueryProvider>
+    </>
   );
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('listed: baptism@d1');
-  });
+  await waitForText('listed: baptism@d1');
   expect(document.body.textContent).toContain('unmapped: d3');
   expect(document.body.textContent).not.toContain('residence');
   expect(fetchStub).toHaveBeenCalledTimes(1);
@@ -462,22 +402,18 @@ it('takes a saved Pin out of the Unmapped pins at once', async () => {
     Response.json({ pins: [PIN], unmapped: [UNMAPPED] })
   );
 
-  render(
-    <QueryProvider>
+  renderInProvider(
+    <>
       <Listed />
       <Whole />
       <Writer pin={{ ...PIN, id: UNMAPPED.id }} />
-    </QueryProvider>
+    </>
   );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('unmapped: d3');
-  });
+  await waitForText('unmapped: d3');
   fetchStub.mockImplementation(() => new Promise(() => {}));
   write();
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('unmapped: none');
-  });
+  await waitForText('unmapped: none');
   expect(document.body.textContent).toContain('listed: baptism@d1,baptism@d3');
 });
 
@@ -485,15 +421,8 @@ it('takes a saved Pin out of the Unmapped pins at once', async () => {
 it('writes nothing for no Pin, and loads the Pins again so a removed Place leaves the map', async () => {
   fetchStub.mockResolvedValue(treeOf(PIN, SECOND));
 
-  render(
-    <QueryProvider>
-      <Listed />
-      <Writer pin={undefined as never} />
-    </QueryProvider>
-  );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('baptism@d1,baptism@d2');
-  });
+  renderWriter(undefined as never);
+  await waitForText('baptism@d1,baptism@d2');
   fetchStub.mockResolvedValue(treeOf(PIN));
   fireEvent.click(screen.getByText('spy'));
   write();
@@ -509,12 +438,7 @@ it('writes nothing for no Pin, and loads the Pins again so a removed Place leave
 it('replaces the Pin with the same id and keeps one', async () => {
   fetchStub.mockResolvedValue(treeOf(PIN, SECOND));
 
-  render(
-    <QueryProvider>
-      <Listed />
-      <Writer pin={EDITED} />
-    </QueryProvider>
-  );
+  renderWriter(EDITED);
   await waitFor(() => {
     expect(document.body.textContent).toContain('listed: baptism@d1');
   });
@@ -529,21 +453,12 @@ it('replaces the Pin with the same id and keeps one', async () => {
 it('writes no partial list when the Pins have not loaded, and loads them once', async () => {
   fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
 
-  render(
-    <QueryProvider>
-      <Listed />
-      <Writer pin={SECOND} />
-    </QueryProvider>
-  );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('listed: none error');
-  });
+  renderWriter(SECOND);
+  await waitForText('listed: none error');
   fetchStub.mockResolvedValue(treeOf(PIN));
   write();
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('listed: baptism@d1');
-  });
+  await waitForText('listed: baptism@d1');
   expect(document.body.textContent).not.toContain('d2');
   expect(callsTo('/data/pins')).toBe(2);
 });
@@ -558,37 +473,21 @@ it('shows a Pin that is saved while the first load is in flight, after the load 
       })
   );
 
-  render(
-    <QueryProvider>
-      <Listed />
-      <Writer pin={SECOND} />
-    </QueryProvider>
-  );
+  renderWriter(SECOND);
   write();
   // The second load starts after the save, so the server answer holds the new Pin.
   fetchStub.mockResolvedValue(treeOf(PIN, SECOND));
   release(treeOf(PIN));
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain(
-      'listed: baptism@d1,baptism@d2'
-    );
-  });
+  await waitForText('listed: baptism@d1,baptism@d2');
   expect(callsTo('/data/pins')).toBe(2);
 });
 
 it('sets the data, then invalidates once with the key of the Pins', async () => {
   fetchStub.mockResolvedValue(treeOf(PIN));
 
-  render(
-    <QueryProvider>
-      <Listed />
-      <Writer pin={SECOND} />
-    </QueryProvider>
-  );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('listed: baptism@d1');
-  });
+  renderWriter(SECOND);
+  await waitForText('listed: baptism@d1');
   fireEvent.click(screen.getByText('spy'));
   write();
 
@@ -617,18 +516,16 @@ it('loads the details of each Pin again on request, and not the edit fields or t
     return <p>{`other: ${data?.surname ?? 'loading'}`}</p>;
   };
 
-  render(
-    <QueryProvider>
+  renderInProvider(
+    <>
       <Listed />
       <DetailsProbe name='details' />
       <OtherProbe />
       <EditProbe />
       <Reloader />
-    </QueryProvider>
+    </>
   );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('details: Smit');
-  });
+  await waitForText('details: Smit');
   expect(document.body.textContent).toContain('other: Smit');
   fireEvent.click(screen.getByText('reload'));
 
@@ -647,17 +544,15 @@ it('loads the details again, and does not ask again for the fields of the open e
     return Response.json(path.endsWith('/edit') ? EDIT : DETAILS);
   });
 
-  render(
-    <QueryProvider>
+  renderInProvider(
+    <>
       <Listed />
       <DetailsProbe name='details' />
       <EditProbe />
       <Writer pin={EDITED} />
-    </QueryProvider>
+    </>
   );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('details: Smit');
-  });
+  await waitForText('details: Smit');
   expect(document.body.textContent).toContain('edit: 2');
   write();
 
@@ -670,12 +565,7 @@ it('loads the details again, and does not ask again for the fields of the open e
 it('keeps the written Pin when the reload fails', async () => {
   fetchStub.mockResolvedValue(treeOf(PIN));
 
-  render(
-    <QueryProvider>
-      <Listed />
-      <Writer pin={SECOND} />
-    </QueryProvider>
-  );
+  renderWriter(SECOND);
   await waitFor(() => {
     expect(document.body.textContent).toContain('listed: baptism@d1');
   });
@@ -693,12 +583,7 @@ it('keeps the written Pin when the reload fails', async () => {
 it('cancels only the query of the Pins when a save comes during the first load', () => {
   fetchStub.mockImplementation(() => new Promise(() => {}));
 
-  render(
-    <QueryProvider>
-      <Listed />
-      <Writer pin={SECOND} />
-    </QueryProvider>
-  );
+  renderWriter(SECOND);
   fireEvent.click(screen.getByText('spy'));
   write();
 
@@ -712,39 +597,18 @@ it('cancels only the query of the Pins when a save comes during the first load',
 it('cancels no load when the first load failed and a save comes', async () => {
   fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
 
-  render(
-    <QueryProvider>
-      <Listed />
-      <Writer pin={SECOND} />
-    </QueryProvider>
-  );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('listed: none error');
-  });
+  renderWriter(SECOND);
+  await waitForText('listed: none error');
   fetchStub.mockResolvedValue(treeOf(PIN));
   fireEvent.click(screen.getByText('spy'));
   write();
 
   expect(clientSpy.cancelQueries).not.toHaveBeenCalled();
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('listed: baptism@d1');
-  });
+  await waitForText('listed: baptism@d1');
 });
 
 it('cancels no load when the Pins are there and a reload is in flight', async () => {
-  fetchStub.mockResolvedValue(treeOf(PIN));
-
-  render(
-    <QueryProvider>
-      <Listed />
-      <Writer pin={SECOND} />
-    </QueryProvider>
-  );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('listed: baptism@d1');
-  });
-  fetchStub.mockImplementation(() => new Promise(() => {}));
-  write();
+  await writeWhileReloadHangs(SECOND, PIN);
   await waitFor(() => {
     expect(callsTo('/data/pins')).toBe(2);
   });
@@ -763,11 +627,7 @@ it('writes and asks for nothing when no part of the page reads the Pins', () => 
 
   window.addEventListener('error', onError);
   onTestFinished(() => window.removeEventListener('error', onError));
-  render(
-    <QueryProvider>
-      <Writer pin={SECOND} />
-    </QueryProvider>
-  );
+  renderInProvider(<Writer pin={SECOND} />);
   write();
 
   expect(errors).toEqual([]);
@@ -794,16 +654,14 @@ it('marks no query outside the Pins as stale when the details load again', async
     </button>
   );
 
-  render(
-    <QueryProvider>
+  renderInProvider(
+    <>
       <DetailsProbe name='details' />
       <OtherProbe />
       <ReloadDetails />
-    </QueryProvider>
+    </>
   );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('details: Smit');
-  });
+  await waitForText('details: Smit');
   expect(document.body.textContent).toContain('other: loaded');
   fireEvent.click(screen.getByText('reload'));
 
@@ -826,15 +684,13 @@ it('keys the edit fields by the Pin id and "edit"', async () => {
     return <p>{`keys: ${JSON.stringify(keys)}`}</p>;
   };
 
-  render(
-    <QueryProvider>
+  renderInProvider(
+    <>
       <EditProbe />
       <Keys />
-    </QueryProvider>
+    </>
   );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('edit: 2');
-  });
+  await waitForText('edit: 2');
 
   expect(document.body.textContent).toContain(
     `keys: [["pins","${PIN.id}","edit"]]`
@@ -861,27 +717,15 @@ const PersonProbe = ({ id = PERSON }: { id?: PersonId }) => {
 
 it('asks the route of the Person for the Pins', async () => {
   fetchStub.mockResolvedValue(Response.json(PERSON_PINS));
-  render(
-    <QueryProvider>
-      <PersonProbe />
-    </QueryProvider>
-  );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('person: Smit');
-  });
+  renderInProvider(<PersonProbe />);
+  await waitForText('person: Smit');
   expect(callsTo(`/data/people/${PERSON}/pins`)).toBe(1);
 });
 
 it('gives the error with status 404 for an unknown Person, after one request', async () => {
   fetchStub.mockResolvedValue(new Response(null, { status: 404 }));
-  render(
-    <QueryProvider>
-      <PersonProbe />
-    </QueryProvider>
-  );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('person: error 404');
-  });
+  renderInProvider(<PersonProbe />);
+  await waitForText('person: error 404');
   expect(callsTo(`/data/people/${PERSON}/pins`)).toBe(1);
 });
 
@@ -892,17 +736,15 @@ it('loads the list of a Person again after a Pin save and after a reload of the 
     return Response.json(path.includes('/people/') ? PERSON_PINS : DETAILS);
   });
 
-  render(
-    <QueryProvider>
+  renderInProvider(
+    <>
       <Listed />
       <PersonProbe />
       <Writer pin={EDITED} />
       <Reloader />
-    </QueryProvider>
+    </>
   );
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('person: Smit');
-  });
+  await waitForText('person: Smit');
   write();
   await waitFor(() => {
     expect(callsTo(`/data/people/${PERSON}/pins`)).toBe(2);
@@ -927,11 +769,11 @@ it('says that a query of the Pins loads, from the first load of the Pins to its 
         release = () => resolve(treeOf(PIN));
       })
   );
-  render(
-    <QueryProvider>
+  renderInProvider(
+    <>
       <Probe name='pins' />
       <FetchingProbe />
-    </QueryProvider>
+    </>
   );
   await waitFor(() => {
     expect(document.body.textContent).toContain('fetching: yes');

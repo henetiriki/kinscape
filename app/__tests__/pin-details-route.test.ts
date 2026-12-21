@@ -1,60 +1,44 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-const jar = vi.hoisted(() => ({ get: vi.fn() }));
-const adapters = vi.hoisted(() => ({ current: undefined as unknown }));
-
-vi.mock('next/headers', () => ({ cookies: async () => jar }));
-vi.mock('@ks/server/adapters.mts', () => ({
-  appAdapters: () => adapters.current,
-}));
+import { describe, expect, it, vi } from 'vitest';
 
 import {
-  NO_PIN,
-  OTHER_PIN,
+  addPerson,
+  addResidence,
+  nameThePlace,
+  NO_PLACE_PIN,
+  overrideStore,
   PERSON,
   PIN,
   PLACE,
+  setupPlacelessPin,
   setupRoute,
 } from '@ks/app/__tests__/pin-trees';
+import {
+  bodyForA,
+  missingRowCase,
+  noSessionCase,
+  noStoreCase,
+  noTreeCase,
+  readThrowsCase,
+  readThrowsNonErrorCase,
+  sameNotFoundCase,
+} from '@ks/app/__tests__/route-cases';
 import { GET } from '@ks/app/data/pins/[id]/route';
 import { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
-import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 
 // PIN-02, NFR-03, NFR-10. Data is synthetic.
-const NO_PLACE_PIN = '01900000-0000-7000-b000-0000000000d3';
 const LONELY = '01900000-0000-7000-8000-0000000000a3';
 
 const ask = (id: string) =>
   GET(new Request('https://x'), { params: Promise.resolve({ id }) });
 
-const setup = () => setupRoute(adapters, jar);
-
-beforeEach(() => {
-  vi.clearAllMocks();
-  jar.get.mockReturnValue(undefined);
-});
-
 describe('GET /data/pins/{id}', () => {
   // NFR-03
-  it('answers 401 with no body when there is no session', async () => {
-    await setup();
-
-    const response = await ask(PIN);
-
-    expect(response.status).toBe(401);
-    expect(await response.text()).toBe('');
-  });
+  noSessionCase(() => ask(PIN));
 
   // PIN-02, PIN-05, NFR-10
   it('sends only the names, the event type, the address, the precision and the chain', async () => {
-    const { signInAs } = await setup();
+    const body = await bodyForA(() => ask(PIN));
 
-    signInAs('a');
-
-    const response = await ask(PIN);
-    const body = (await response.json()) as Record<string, unknown>;
-
-    expect(response.status).toBe(200);
     expect(Object.keys(body).sort()).toEqual([
       'address',
       'chain',
@@ -82,7 +66,7 @@ describe('GET /data/pins/{id}', () => {
 
   // PIN-05, PIN-10
   it('answers a Pin with an inferred Place with its own address, the precision and names of that Place, and an empty chain', async () => {
-    const made = await setup();
+    const made = await setupRoute();
     const tree = await made.open('a');
 
     await tree.pins.create(
@@ -114,27 +98,15 @@ describe('GET /data/pins/{id}', () => {
 
   // PIN-10
   it('sends the names of the inferred Place', async () => {
-    const made = await setup();
+    const made = await setupRoute();
     const tree = await made.open('a');
-    const place = await tree.places.get(
-      PLACE as Parameters<typeof tree.places.get>[0]
-    );
 
-    await tree.places.saveNames(
-      placeNamesInputSchema.parse({
-        names: [{ name: 'Kaapstad' }],
-        placeId: PLACE,
-      }),
-      place!.version
-    );
-    await tree.pins.create(
-      pinInputSchema.parse({
-        date: '1851',
-        eventType: 'residence',
-        id: NO_PLACE_PIN,
-        personId: PERSON,
-      })
-    );
+    await nameThePlace(tree, 'Kaapstad');
+    await addResidence(tree, {
+      date: '1851',
+      id: NO_PLACE_PIN,
+      personId: PERSON,
+    });
     made.signInAs('a');
 
     const body = (await (await ask(NO_PLACE_PIN)).json()) as {
@@ -146,18 +118,7 @@ describe('GET /data/pins/{id}', () => {
 
   // PIN-10
   it('reads the Pins of the Person of the Pin only, not of the Tree', async () => {
-    const made = await setup();
-    const tree = await made.open('a');
-
-    await tree.pins.create(
-      pinInputSchema.parse({
-        date: '1851',
-        eventType: 'residence',
-        id: NO_PLACE_PIN,
-        personId: PERSON,
-      })
-    );
-    made.signInAs('a');
+    const made = await setupPlacelessPin('1851');
 
     const person = vi.spyOn(made.store, 'listPersonPins');
     const all = vi.spyOn(made.store, 'listPins');
@@ -172,22 +133,15 @@ describe('GET /data/pins/{id}', () => {
 
   // PIN-10
   it('answers 404 with no body for an Unmapped pin', async () => {
-    const made = await setup();
+    const made = await setupRoute();
     const tree = await made.open('a');
 
-    await tree.persons.create({
-      givenNames: 'Berta',
-      id: LONELY,
-      surname: 'Smit a',
-    } as never);
-    await tree.pins.create(
-      pinInputSchema.parse({
-        date: '1851',
-        eventType: 'residence',
-        id: NO_PLACE_PIN,
-        personId: LONELY,
-      })
-    );
+    await addPerson(tree, LONELY, 'Berta');
+    await addResidence(tree, {
+      date: '1851',
+      id: NO_PLACE_PIN,
+      personId: LONELY,
+    });
     made.signInAs('a');
 
     const response = await ask(NO_PLACE_PIN);
@@ -197,110 +151,39 @@ describe('GET /data/pins/{id}', () => {
   });
 
   // NFR-10
-  it('answers the same 404 with no body for no UUID, no Pin and a Pin of another Tree', async () => {
-    const { signInAs } = await setup();
-
-    signInAs('a');
-
-    for (const id of ['not-a-uuid', NO_PIN, OTHER_PIN]) {
-      const response = await ask(id);
-
-      expect(response.status).toBe(404);
-      expect(await response.text()).toBe('');
-    }
-  });
+  sameNotFoundCase(ask);
 
   // NFR-03
-  it('sets Cache-Control to private, no-store', async () => {
-    const { signInAs } = await setup();
-
-    signInAs('a');
-
-    expect((await ask(PIN)).headers.get('Cache-Control')).toBe(
-      'private, no-store'
-    );
-  });
+  noStoreCase(() => ask(PIN));
 
   // #538 plan D3
-  it('answers 401 with no body when the session has no Tree', async () => {
-    const { signInAs, store } = await setup();
-
-    signInAs('a');
-    adapters.current = {
-      ...(adapters.current as object),
-      store: { ...store, findTrees: async () => [] },
-    };
-
-    const response = await ask(PIN);
-
-    expect(response.status).toBe(401);
-    expect(await response.text()).toBe('');
-  });
+  noTreeCase(() => ask(PIN));
 
   // Risks
-  it('answers 404 with no body when the Person of the Pin is missing', async () => {
-    const { signInAs, store } = await setup();
-
-    signInAs('a');
-    adapters.current = {
-      ...(adapters.current as object),
-      store: { ...store, findPerson: async () => undefined },
-    };
-
-    const response = await ask(PIN);
-
-    expect(response.status).toBe(404);
-    expect(await response.text()).toBe('');
-  });
+  missingRowCase(() => ask(PIN), 'the Person of the Pin is', 'findPerson');
 
   // Risks
-  it('answers 404 with no body when the Place of the Pin is missing', async () => {
-    const { signInAs, store } = await setup();
-
-    signInAs('a');
-    adapters.current = {
-      ...(adapters.current as object),
-      store: { ...store, findPlace: async () => undefined },
-    };
-
-    const response = await ask(PIN);
-
-    expect(response.status).toBe(404);
-    expect(await response.text()).toBe('');
-  });
+  missingRowCase(() => ask(PIN), 'the Place of the Pin is', 'findPlace');
 
   // EXP-04
-  it('answers 404 with no body when the names of the Place are missing', async () => {
-    const { signInAs, store } = await setup();
-
-    signInAs('a');
-    adapters.current = {
-      ...(adapters.current as object),
-      store: { ...store, findPlaceNames: async () => undefined },
-    };
-
-    const response = await ask(PIN);
-
-    expect(response.status).toBe(404);
-    expect(await response.text()).toBe('');
-  });
+  missingRowCase(
+    () => ask(PIN),
+    'the names of the Place are',
+    'findPlaceNames'
+  );
 
   // EXP-04: the names and the version come from one read of the names.
   it('sends the names of the Place with the version of the same read', async () => {
-    const { signInAs, store } = await setup();
+    const { signInAs, store } = await setupRoute();
 
     signInAs('a');
-    adapters.current = {
-      ...(adapters.current as object),
-      store: {
-        ...store,
-        findPlaceNames: async () => ({
-          names: [{ name: 'Port Elizabeth' }],
-          placeId: PLACE,
-          version: 7,
-        }),
-      },
-    };
+    overrideStore(store, {
+      findPlaceNames: async () => ({
+        names: [{ name: 'Port Elizabeth' }],
+        placeId: PLACE,
+        version: 7,
+      }),
+    });
 
     const body = (await (await ask(PIN)).json()) as Record<string, unknown>;
 
@@ -309,46 +192,12 @@ describe('GET /data/pins/{id}', () => {
   });
 
   // NFR-03
-  it('answers 500 with no body and logs the error name only when a read throws', async () => {
-    const { signInAs, store } = await setup();
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-
-    signInAs('a');
-    adapters.current = {
-      ...(adapters.current as object),
-      store: {
-        ...store,
-        findPin: async () => {
-          throw new TypeError('Ana Smit, born 1820');
-        },
-      },
-    };
-
-    const response = await ask(PIN);
-
-    expect(response.status).toBe(500);
-    expect(await response.text()).toBe('');
-    expect(JSON.stringify(error.mock.calls)).not.toMatch(/Ana|Smit|1820/);
-    expect(JSON.stringify(error.mock.calls)).toContain('TypeError');
-  });
+  readThrowsCase(() => ask(PIN), 'findPin');
 
   // NFR-03
-  it('logs "unknown" when a read throws a value that is not an Error', async () => {
-    const { signInAs, store } = await setup();
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-
-    signInAs('a');
-    adapters.current = {
-      ...(adapters.current as object),
-      store: {
-        ...store,
-        findPin: async () => {
-          throw 'Ana Smit, born 1820';
-        },
-      },
-    };
-
-    expect((await ask(PIN)).status).toBe(500);
-    expect(error).toHaveBeenCalledWith('Pin details route failed:', 'unknown');
-  });
+  readThrowsNonErrorCase(
+    () => ask(PIN),
+    'findPin',
+    'Pin details route failed:'
+  );
 });

@@ -1,18 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
+import { phoneScreen } from '@ks/app/screens/__tests__/dev-screen';
 import Page, { metadata } from '@ks/app/screens/map-pin-fan/page';
-
-vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ prefetch: vi.fn(), push: vi.fn() }),
-}));
-
-const desktop = window.matchMedia;
-
-afterEach(() => {
-  window.matchMedia = desktop;
-});
 
 const NAMES = [
   'Marriage, in 1899',
@@ -20,39 +10,39 @@ const NAMES = [
   'Birth, in 1901',
 ];
 
+const fan = () => {
+  const marker = screen.getByRole('button', { name: '3 Pins' });
+  const placed = screen.getByTestId('placed-at');
+
+  expect(placed.contains(marker)).toBe(true);
+
+  return {
+    left: placed.style.left,
+    states: NAMES.map(
+      name => screen.getByRole('button', { name }).dataset.state
+    ),
+  };
+};
+
 // PIN-06. Data is synthetic.
 it('fans the three Pins of Example Farm out, with the pointer on Birth', async () => {
   render(await Page());
 
-  const marker = screen.getByRole('button', { name: '3 Pins' });
+  const { left, states } = fan();
 
-  expect(
-    NAMES.map(name => screen.getByRole('button', { name }).dataset.state)
-  ).toEqual([undefined, undefined, 'hover']);
-  const placed = screen.getByTestId('placed-at');
-
-  expect(placed.contains(marker)).toBe(true);
-  expect(placed.style.left).toBe('940px');
+  expect(states).toEqual([undefined, undefined, 'hover']);
+  expect(left).toBe('940px');
 });
 
 // NFR-05
 it('fans them out at the phone point with no hover look on a phone', async () => {
-  window.matchMedia = (() => ({
-    addEventListener: () => {},
-    matches: true,
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
+  phoneScreen();
   render(await Page());
 
-  const marker = screen.getByRole('button', { name: '3 Pins' });
+  const { left, states } = fan();
 
-  expect(
-    NAMES.map(name => screen.getByRole('button', { name }).dataset.state)
-  ).toEqual([undefined, undefined, undefined]);
-  const placed = screen.getByTestId('placed-at');
-
-  expect(placed.contains(marker)).toBe(true);
-  expect(placed.style.left).toBe('264px');
+  expect(states).toEqual([undefined, undefined, undefined]);
+  expect(left).toBe('264px');
   screen.getByRole('button', { name: 'Layers and filters' });
 });
 

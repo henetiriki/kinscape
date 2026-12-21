@@ -106,6 +106,19 @@ const open = (
 const save = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
+/** Saves, then waits for the toast of a failed save. */
+const saveToToast = async () => {
+  save();
+  await screen.findByText("Couldn't save the link. Your picks are still here.");
+};
+
+/** A `create` that answers `invalid` once, then saves. */
+const invalidThenSaved = () =>
+  vi
+    .fn()
+    .mockResolvedValueOnce({ error: 'invalid', ok: false })
+    .mockResolvedValueOnce(saved());
+
 beforeEach(() => {
   vi.clearAllMocks();
 });
@@ -476,16 +489,10 @@ describe('a refusal or an error', () => {
 // PPL-02
 describe('any other failure', () => {
   it('shows the error toast for `invalid`, with "Try again" that repeats the same create', async () => {
-    const create = vi
-      .fn()
-      .mockResolvedValueOnce({ error: 'invalid', ok: false })
-      .mockResolvedValueOnce(saved());
+    const create = invalidThenSaved();
     const { onClose } = open({ create });
 
-    save();
-    await screen.findByText(
-      "Couldn't save the link. Your picks are still here."
-    );
+    await saveToToast();
     expect(onClose).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -503,11 +510,7 @@ describe('any other failure', () => {
       },
     });
 
-    save();
-
-    await screen.findByText(
-      "Couldn't save the link. Your picks are still here."
-    );
+    await saveToToast();
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -517,11 +520,7 @@ describe('any other failure', () => {
     fireEvent.input(screen.getByLabelText('Marriage'), {
       target: { value: 'soon' },
     });
-    save();
-
-    await screen.findByText(
-      "Couldn't save the link. Your picks are still here."
-    );
+    await saveToToast();
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -553,10 +552,7 @@ describe('any other failure', () => {
     fireEvent.input(screen.getByLabelText('Marriage'), {
       target: { value: 'soon' },
     });
-    save();
-    await screen.findByText(
-      "Couldn't save the link. Your picks are still here."
-    );
+    await saveToToast();
 
     fireEvent.keyDown(screen.getByRole('button', { name: 'Try again' }), {
       key: 'Escape',
@@ -573,16 +569,10 @@ describe('the details of the alert and the dialog', () => {
   });
 
   it('hides the toast when "Try again" starts a save that succeeds', async () => {
-    const create = vi
-      .fn()
-      .mockResolvedValueOnce({ error: 'invalid', ok: false })
-      .mockResolvedValueOnce(saved());
+    const create = invalidThenSaved();
     const { onClose } = open({ create });
 
-    save();
-    await screen.findByText(
-      "Couldn't save the link. Your picks are still here."
-    );
+    await saveToToast();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
@@ -590,16 +580,10 @@ describe('the details of the alert and the dialog', () => {
   });
 
   it('hides the toast when "Save" starts a save that succeeds', async () => {
-    const create = vi
-      .fn()
-      .mockResolvedValueOnce({ error: 'invalid', ok: false })
-      .mockResolvedValueOnce(saved());
+    const create = invalidThenSaved();
     const { onClose } = open({ create });
 
-    save();
-    await screen.findByText(
-      "Couldn't save the link. Your picks are still here."
-    );
+    await saveToToast();
     save();
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));

@@ -32,6 +32,22 @@ const buttonHeight = async (page: Page, label: string, name: string) =>
       .height
   );
 
+// The px from the box top of `node` to the top of its first line of text. It runs in the browser.
+// With `last`, the text is the last child: an icon, if any, comes first.
+const firstLineOffset = (node: Element, last: boolean) => {
+  const range = document.createRange();
+
+  range.selectNodeContents(last ? node.lastChild! : node);
+
+  const text = range.getBoundingClientRect();
+  const line = parseFloat(getComputedStyle(node).lineHeight);
+
+  // The range is the font box. The line box starts half the leading above it.
+  return Math.round(
+    text.top - (line - text.height) / 2 - node.getBoundingClientRect().top
+  );
+};
+
 // The --ink token, as the browser computes it.
 const INK = 'rgb(24, 33, 27)';
 
@@ -972,22 +988,7 @@ test.describe('at 1440px', () => {
     const offset = async (label: string) =>
       state(page, label)
         .getByRole('button', { name: 'Copy chain' })
-        .evaluate(node => {
-          const range = document.createRange();
-
-          // The label is the last child: the icon, if any, comes first.
-          range.selectNodeContents(node.lastChild!);
-
-          const text = range.getBoundingClientRect();
-          const line = parseFloat(getComputedStyle(node).lineHeight);
-
-          // The range is the font box. The line box starts half the leading above it.
-          return Math.round(
-            text.top -
-              (line - text.height) / 2 -
-              node.getBoundingClientRect().top
-          );
-        });
+        .evaluate(firstLineOffset, true);
 
     expect(await offset('Button · size l')).toBe(12);
     expect(await offset('Button secondary · default')).toBe(8);
@@ -1195,21 +1196,7 @@ test.describe('at 1440px', () => {
 
     expect(Math.round((await button.boundingBox())!.height)).toBe(28);
     // The first line starts a multiple of 4px below the box top.
-    expect(
-      await button.evaluate(node => {
-        const range = document.createRange();
-
-        range.selectNodeContents(node);
-
-        const text = range.getBoundingClientRect();
-        const line = parseFloat(getComputedStyle(node).lineHeight);
-
-        // The range is the font box. The line box starts half the leading above it.
-        return Math.round(
-          text.top - (line - text.height) / 2 - node.getBoundingClientRect().top
-        );
-      })
-    ).toBe(4);
+    expect(await button.evaluate(firstLineOffset, false)).toBe(4);
     expect(Math.round((await first.boundingBox())!.width)).toBe(360);
     expect(
       Math.round(

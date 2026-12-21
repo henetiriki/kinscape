@@ -4,11 +4,25 @@ import { expect } from '@playwright/test';
 
 import { settled } from '@ks/e2e/settled';
 
-// Signs in through the form, waits for the map, and saves the session at `path`.
-export const signIn = async (
+/** The synthetic Account behind the test-only memory adapters (e2e/auth.setup.ts). */
+export const SYNTHETIC = {
+  email: 'synthetic@example.test',
+  password: 'synthetic-password',
+};
+
+/** A browser with no session: a signed-in visitor never sees the sign-in form. */
+export const SIGNED_OUT = { cookies: [], origins: [] };
+
+/** The `test.use` options of a test that signs in on its own, so it does not end the shared session. */
+export const OWN_SESSION = {
+  storageState: SIGNED_OUT,
+  viewport: { height: 800, width: 1280 },
+};
+
+// Signs in through the form and waits for the map route.
+export const submitSignIn = async (
   page: Page,
-  { email, password }: { email: string; password: string },
-  path: string
+  { email, password }: { email: string; password: string }
 ) => {
   await page.goto('/sign-in');
   await settled(page);
@@ -16,6 +30,15 @@ export const signIn = async (
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(url => url.pathname === '/');
+};
+
+// Signs in through the form, waits for the map, and saves the session at `path`.
+export const signIn = async (
+  page: Page,
+  credentials: { email: string; password: string },
+  path: string
+) => {
+  await submitSignIn(page, credentials);
   await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible();
   await page.context().storageState({ path });
 };

@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { Gh } from '@ks/scripts/types.ts';
 
+import { muteConsole } from '@ks/scripts/__tests__/console';
 import { run } from '@ks/scripts/issue-status.mts';
 
 const REPO = 'owner/repo';
@@ -58,6 +59,8 @@ const SPEC = ['Spec', DEV];
 const TYPE_NAMES = ['Intent', 'Spec', 'Bug', 'Chore'];
 
 describe('run', () => {
+  muteConsole();
+
   let gh: ReturnType<typeof vi.fn<Gh>>;
 
   const fakeGh = ({
@@ -114,15 +117,6 @@ describe('run', () => {
   const edits = () => gh.mock.calls.filter(([args]) => args[1] === 'edit');
 
   const edited = () => edits().map(([args]) => args);
-
-  beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
 
   describe('usage', () => {
     it.each(['', 'no-slash', 'a/b/c'])('rejects GH_REPO %j', repo => {

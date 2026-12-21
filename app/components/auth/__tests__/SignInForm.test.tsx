@@ -6,10 +6,11 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { SignInState } from '@ks/app/components/auth/types';
 
+import { phoneViewport } from '@ks/__tests__/phone-viewport';
 import { SignInForm } from '@ks/app/components/auth/SignInForm';
 
 const type = (label: string, value: string) =>
@@ -211,19 +212,7 @@ describe('SignInForm', () => {
 });
 
 describe('on a phone', () => {
-  const desktop = window.matchMedia;
-
-  beforeEach(() => {
-    window.matchMedia = (() => ({
-      addEventListener: () => {},
-      matches: true,
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
-  });
-
-  afterEach(() => {
-    window.matchMedia = desktop;
-  });
+  phoneViewport();
 
   // NFR-05
   it('is the phone form with the phone title', () => {

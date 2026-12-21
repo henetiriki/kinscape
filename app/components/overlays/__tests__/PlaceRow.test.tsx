@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
+import { onlyButton } from '@ks/__tests__/row-button';
 import { PlaceRow } from '@ks/app/components/overlays/PlaceRow';
 
 const css = readFileSync(
@@ -14,11 +15,7 @@ const css = readFileSync(
 describe('a place row', () => {
   it('is one button with the name and the second line', () => {
     render(<PlaceRow line='Farm · Cape Colony' name='Rossfontein' />);
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(screen.getByRole('button').getAttribute('type')).toBe('button');
-    expect(screen.getByRole('button').textContent).toBe(
-      'RossfonteinFarm · Cape Colony'
-    );
+    expect(onlyButton().textContent).toBe('RossfonteinFarm · Cape Colony');
     expect(screen.queryByText(/also/)).toBeNull();
   });
 

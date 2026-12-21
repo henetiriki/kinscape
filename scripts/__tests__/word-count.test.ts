@@ -1,15 +1,14 @@
-import { execFileSync } from 'node:child_process';
-import {
-  mkdirSync,
-  mkdtempSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { rmSync, symlinkSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { muteConsole } from '@ks/scripts/__tests__/console';
+import {
+  gitIn,
+  makeRoot,
+  removeRoot,
+  writeUnder,
+} from '@ks/scripts/__tests__/temp-root';
 import {
   budgetFor,
   checkFiles,
@@ -115,30 +114,22 @@ describe('budgetFor', () => {
 describe('checkFiles and run', () => {
   let root: string;
 
-  const write = (name: string, content: string) => {
-    const path = join(root, name);
+  muteConsole();
 
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, content);
-
-    return path;
-  };
+  const write = (name: string, content: string) =>
+    writeUnder(root, name, content);
 
   const track = () => {
-    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
-    execFileSync('git', ['add', '-A'], { cwd: root });
+    gitIn(root, 'add', '-A');
   };
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'word-count-'));
-    // eslint-disable-next-line sonarjs/no-os-command-from-path -- CI and each local machine keep git in a different folder
-    execFileSync('git', ['init', '--quiet'], { cwd: root });
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    root = makeRoot('word-count-');
+    gitIn(root, 'init', '--quiet');
   });
 
   afterEach(() => {
-    rmSync(root, { force: true, recursive: true });
-    vi.restoreAllMocks();
+    removeRoot(root);
   });
 
   it('passes a file at its budget', () => {

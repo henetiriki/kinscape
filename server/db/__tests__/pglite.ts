@@ -18,6 +18,27 @@ import { join } from 'node:path';
 import { createDb } from '@ks/server/db/database.mts';
 import { migrate } from '@ks/server/db/migrate.mts';
 
+type Db = ReturnType<typeof createDb>;
+
+/** Drops every table and returns the same handle. */
+export const resetPublicSchema = async <D extends Db>(db: D) => {
+  await sql`drop schema public cascade`.execute(db);
+  await sql`create schema public`.execute(db);
+
+  return db;
+};
+
+/** A function that runs the migrations on the empty database that `empty` makes. */
+export const migratedFrom =
+  <D extends Db>(empty: () => Promise<D>) =>
+  async () => {
+    const db = await empty();
+
+    await migrate(db, join(import.meta.dirname, '../migrations'));
+
+    return db;
+  };
+
 /** One connection, lent to one caller at a time, over an in-process Postgres. */
 const pgliteDriver = (client: PGlite): Driver => {
   let lock: Promise<void> = Promise.resolve();
@@ -103,22 +124,8 @@ export const sharedTestDb = () => {
   // The handle's `destroy()` must not close the shared client.
   const keepOpen: Driver = { ...driver, destroy: async () => {} };
 
-  const empty = async () => {
-    const db = createDb(dialectFor(keepOpen));
-
-    await sql`drop schema public cascade`.execute(db);
-    await sql`create schema public`.execute(db);
-
-    return db;
-  };
-
-  const fresh = async () => {
-    const db = await empty();
-
-    await migrate(db, join(import.meta.dirname, '../migrations'));
-
-    return db;
-  };
+  const empty = async () => resetPublicSchema(createDb(dialectFor(keepOpen)));
+  const fresh = migratedFrom(empty);
 
   return { close: () => client.close(), empty, fresh };
 };

@@ -1,100 +1,31 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const jar = vi.hoisted(() => ({ get: vi.fn() }));
-const adapters = vi.hoisted(() => ({ current: undefined as unknown }));
-const session = vi.hoisted(() => vi.fn());
-const redirect = vi.hoisted(() =>
-  vi.fn((to: string) => {
-    throw new Error(`redirect:${to}`);
-  })
-);
-// Next's own errors pass through; here that is the redirect.
-const rethrow = vi.hoisted(() =>
-  vi.fn((error: unknown) => {
-    if (error instanceof Error && error.message.startsWith('redirect:')) {
-      throw error;
-    }
-  })
-);
-
-vi.mock('next/headers', () => ({ cookies: async () => jar }));
-vi.mock('next/navigation', () => ({
-  redirect,
-  unstable_rethrow: rethrow,
-  useRouter: () => ({ refresh: vi.fn() }),
-}));
-vi.mock('@ks/server/adapters.mts', () => ({
-  appAdapters: () => adapters.current,
-}));
-vi.mock('@ks/server/auth/current.mts', () => ({
-  requireSession: session,
-  signOut: vi.fn(),
-}));
-
+import '@ks/app/people/__tests__/people-page-mocks';
+import {
+  addPerson,
+  jar,
+  seedAccounts,
+  session,
+  signInFirst,
+} from '@ks/app/people/__tests__/people-page-setup';
 import People from '@ks/app/people/(list)/page';
-import { personInputSchema } from '@ks/lib/domain/persons/schemas.mts';
-import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
-import { startSession } from '@ks/server/auth/sessions.mts';
-import { memoryStore } from '@ks/server/trees/memory-store.mts';
-
-const savePerson = async (
-  store: ReturnType<typeof memoryStore>,
-  scope: { accountId: never; treeId: never },
-  fields: Record<string, unknown>
-) => {
-  await store.addPerson({
-    ...scope,
-    person: personInputSchema.parse({ id: crypto.randomUUID(), ...fields }),
-  });
-};
 
 /** Two Accounts, each with a Tree and one Person; the cookie is the first Account's. */
 const setup = async () => {
-  const store = memoryStore();
-  const sessions = memorySessions();
-  const accounts = [];
+  const seed = await seedAccounts();
+  const { a, b, store } = seed;
 
-  for (const subject of ['a', 'b']) {
-    const added = await store.addAccount({
-      issuer: 'test',
-      subject,
-      treeName: `Tree ${subject}`,
-    });
-
-    if (!added.ok) throw new Error('setup failed');
-    accounts.push(added.value);
-  }
-
-  const [a, b] = accounts;
-
-  await savePerson(store, a as never, {
+  await addPerson(store, a, {
     birth: 'ABT 1832',
     death: 'BET 1880 AND 1885',
     givenNames: 'Hendrik',
     notes: 'A private note',
     surname: 'Botha',
   });
-  await savePerson(store, a as never, {
-    givenNames: 'Anna',
-    surname: 'Cloete',
-  });
-  await savePerson(store, b as never, {
-    givenNames: 'Stranger',
-    surname: 'Nel',
-  });
-  adapters.current = { sessions, store };
-
-  const token = await startSession(sessions, () => new Date(), {
-    accountId: a.accountId,
-    email: 'ada@example.test',
-  });
-
-  jar.get.mockReturnValue({ value: token });
-  session.mockResolvedValue({
-    accountId: a.accountId,
-    email: 'ada@example.test',
-  });
+  await addPerson(store, a, { givenNames: 'Anna', surname: 'Cloete' });
+  await addPerson(store, b, { givenNames: 'Stranger', surname: 'Nel' });
+  await signInFirst(seed);
 
   return { store };
 };

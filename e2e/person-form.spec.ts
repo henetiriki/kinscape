@@ -2,25 +2,14 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { createPerson, surname } from '@ks/e2e/person-steps';
 import { settled } from '@ks/e2e/settled';
-
-// A name no other test uses, so the list has one row for it.
-const surname = () => `Synth${crypto.randomUUID().slice(0, 8)}`;
-
-const create = async (page: Page, family: string) => {
-  await page.goto('/people/new');
-  await settled(page);
-  await page.getByLabel('Given names').fill('Ana');
-  await page.getByLabel('Surname').fill(family);
-  await page.getByRole('button', { name: 'Save' }).click();
-  await page.waitForURL(url => url.pathname === '/people');
-};
 
 // PPL-01
 test('creating a Person shows the toast and lists them', async ({ page }) => {
   const family = surname();
 
-  await create(page, family);
+  await createPerson(page, family);
 
   await expect(
     page.getByRole('status').filter({ hasText: 'Saved' })
@@ -32,7 +21,7 @@ test('creating a Person shows the toast and lists them', async ({ page }) => {
 test('an edit stays after a reload', async ({ page }) => {
   const family = surname();
 
-  await create(page, family);
+  await createPerson(page, family);
   await page.getByText(`${family}, Ana`, { exact: true }).click();
   await page.waitForURL(/\/people\/[0-9a-f-]{36}$/);
 
@@ -57,7 +46,7 @@ test('Back to an edit page after a save shows the saved values and saves again',
 }) => {
   const family = surname();
 
-  await create(page, family);
+  await createPerson(page, family);
   await page.getByText(`${family}, Ana`, { exact: true }).click();
   await page.waitForURL(/\/people\/[0-9a-f-]{36}$/);
   await page.getByLabel('Maiden name').fill('Botha');
@@ -100,7 +89,7 @@ test('the Relationships link of a list row and of the edit page reach the page',
 }) => {
   const family = surname();
 
-  await create(page, family);
+  await createPerson(page, family);
   await page
     .getByRole('link', { name: new RegExp(`^Relationships.*${family}, Ana$`) })
     .click();
@@ -120,7 +109,7 @@ test('the Relationships link of a list row and of the edit page reach the page',
 });
 
 const openEdit = async (page: Page, family: string) => {
-  await create(page, family);
+  await createPerson(page, family);
   await page.getByText(`${family}, Ana`, { exact: true }).click();
   await page.waitForURL(/\/people\/[0-9a-f-]{36}$/);
 
@@ -138,13 +127,21 @@ test('Relationships after no edit reaches the page with no warning', async ({
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+/** Opens the edit form of a new Person and types a maiden name that is not saved. Returns the address of the form. */
+const editMaiden = async (page: Page) => {
+  const edit = await openEdit(page, surname());
+
+  await page.getByLabel('Maiden name').fill('Botha');
+
+  return edit;
+};
+
 // PPL-02, NFR-05
 test('Relationships after an edit warns, and Keep editing keeps the change', async ({
   page,
 }) => {
-  const edit = await openEdit(page, surname());
+  const edit = await editMaiden(page);
 
-  await page.getByLabel('Maiden name').fill('Botha');
   await page.getByRole('link', { name: 'Relationships' }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Leave without saving?' });
@@ -168,9 +165,8 @@ test('Relationships after an edit warns, and Keep editing keeps the change', asy
 test('Leave without saving reaches the page and drops the change', async ({
   page,
 }) => {
-  const edit = await openEdit(page, surname());
+  const edit = await editMaiden(page);
 
-  await page.getByLabel('Maiden name').fill('Botha');
   await page.getByRole('link', { name: 'Relationships' }).click();
   await page.getByRole('link', { name: 'Leave without saving' }).click();
   await page.waitForURL(/\/people\/[0-9a-f-]{36}\/relationships$/);
@@ -183,9 +179,8 @@ test('Leave without saving reaches the page and drops the change', async ({
 test('Cancel and the back link after an edit show no warning', async ({
   page,
 }) => {
-  const edit = await openEdit(page, surname());
+  const edit = await editMaiden(page);
 
-  await page.getByLabel('Maiden name').fill('Botha');
   await page.getByRole('link', { name: 'Cancel' }).click();
   await page.waitForURL(url => url.pathname === '/people');
   await page.goto(edit);

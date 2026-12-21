@@ -5,31 +5,12 @@ import { expect, test } from '@playwright/test';
 import type { TestWindow } from '@ks/e2e/types';
 
 import { settled } from '@ks/e2e/design-states';
+import { dateField, drawnPolities, typeDate } from '@ks/e2e/map-points';
 
-const drawnPolities = async (page: Page) => {
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-
-  return page.evaluate(() => {
-    const { kinscapeMap } = window as unknown as TestWindow;
-
-    return new Set(
-      kinscapeMap
-        .queryRenderedFeatures(undefined, { layers: ['polity-fills'] })
-        .map(feature => feature.properties.polity)
-    ).size;
-  });
-};
-
-const field = (page: Page) => page.getByRole('textbox', { name: 'Date shown' });
 const sheet = (page: Page) => page.getByRole('region', { name: 'Map date' });
 
 const box = async (locator: ReturnType<Page['locator']>) =>
   (await locator.boundingBox())!;
-
-const typeDate = async (page: Page, text: string) => {
-  await field(page).fill(text);
-  await field(page).press('Enter');
-};
 
 test.describe('phone, 392 × 844', () => {
   test.use({ viewport: { height: 844, width: 392 } });
@@ -95,10 +76,10 @@ test.describe('phone, 392 × 844', () => {
     await expect(page.getByRole('slider')).toHaveCount(0);
     await page.getByRole('button', { name: 'Expand the sheet' }).click();
     await page.getByRole('slider', { name: 'Map date' }).fill('148');
-    await expect(field(page)).toHaveValue('1800');
+    await expect(dateField(page)).toHaveValue('1800');
     await expect.poll(() => drawnPolities(page)).toBe(0);
     await page.getByRole('button', { name: 'Forward' }).click();
-    await expect(field(page)).toHaveValue('1801');
+    await expect(dateField(page)).toHaveValue('1801');
   });
 
   // NFR-05
@@ -224,9 +205,9 @@ test.describe('phone, 392 × 844', () => {
     page,
   }) => {
     await typeDate(page, '1901-06');
-    await expect(field(page)).toHaveValue('1901');
+    await expect(dateField(page)).toHaveValue('1901');
     await page.getByRole('button', { name: 'Forward' }).click();
-    await expect(field(page)).toHaveValue('1902');
+    await expect(dateField(page)).toHaveValue('1902');
   });
 
   // MAP-03 (M1.7)
@@ -274,7 +255,7 @@ test.describe('phone, 392 × 844', () => {
     // The message ends 8px above the grabber, which reaches 22px above the sheet.
     expect(calloutBox.y + calloutBox.height).toBeCloseTo(sheetBox.y - 30, 0);
     await page.getByRole('button', { name: 'Go to 1901-02-28' }).click();
-    await expect(field(page)).toHaveValue('1901');
+    await expect(dateField(page)).toHaveValue('1901');
   });
 
   // MAP-03: the credits sit above the sheet, and its error callout opens over them.
@@ -337,7 +318,7 @@ test.describe('phone, 392 × 844', () => {
   }) => {
     for (const control of [
       page.getByRole('button', { name: 'Back' }),
-      field(page),
+      dateField(page),
       page.getByRole('button', { name: 'Forward' }),
     ]) {
       const { width, x, y } = await box(control);

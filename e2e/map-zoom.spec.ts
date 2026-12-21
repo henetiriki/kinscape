@@ -38,6 +38,20 @@ const settled = async (page: Page) => {
   });
 };
 
+/** Opens the map and jumps to its minimum or maximum zoom. */
+const atZoomLimit = async (page: Page, limit: 'max' | 'min') => {
+  await page.goto('/');
+  await settled(page);
+  await page.evaluate(wanted => {
+    const { kinscapeMap } = window as unknown as TestWindow;
+
+    kinscapeMap.jumpTo({
+      zoom:
+        wanted === 'min' ? kinscapeMap.getMinZoom() : kinscapeMap.getMaxZoom(),
+    });
+  }, limit);
+};
+
 test.describe('on a desktop, 1440 × 900', () => {
   test.use({ viewport: { height: 900, width: 1440 } });
 
@@ -141,13 +155,7 @@ test.describe('on a desktop, 1440 × 900', () => {
   test('Zoom out is aria-disabled at the minimum, stays in the Tab order and does nothing', async ({
     page,
   }) => {
-    await page.goto('/');
-    await settled(page);
-    await page.evaluate(() => {
-      const { kinscapeMap } = window as unknown as TestWindow;
-
-      kinscapeMap.jumpTo({ zoom: kinscapeMap.getMinZoom() });
-    });
+    await atZoomLimit(page, 'min');
     await expect(zoomOut(page)).toHaveAttribute('aria-disabled', 'true');
 
     const before = await zoomOf(page);
@@ -163,13 +171,7 @@ test.describe('on a desktop, 1440 × 900', () => {
   test('Zoom in is aria-disabled at the maximum and does nothing', async ({
     page,
   }) => {
-    await page.goto('/');
-    await settled(page);
-    await page.evaluate(() => {
-      const { kinscapeMap } = window as unknown as TestWindow;
-
-      kinscapeMap.jumpTo({ zoom: kinscapeMap.getMaxZoom() });
-    });
+    await atZoomLimit(page, 'max');
     await expect(zoomIn(page)).toHaveAttribute('aria-disabled', 'true');
 
     const before = await zoomOf(page);

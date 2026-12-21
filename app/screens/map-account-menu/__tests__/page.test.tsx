@@ -1,19 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
+import { phoneScreen } from '@ks/app/screens/__tests__/dev-screen';
 import Page, { metadata } from '@ks/app/screens/map-account-menu/page';
 import { accountInitial } from '@ks/lib/domain/auth/initial.mts';
-
-vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ prefetch: vi.fn(), push: vi.fn() }),
-}));
-
-const desktop = window.matchMedia;
-
-afterEach(() => {
-  window.matchMedia = desktop;
-});
 
 const open = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
@@ -48,11 +38,7 @@ it('puts the menu in the account slot on desktop, with no Layers button', async 
 });
 
 it('puts the menu in the search pill on a phone, with the Layers button', async () => {
-  window.matchMedia = (() => ({
-    addEventListener: () => {},
-    matches: true,
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
+  phoneScreen();
 
   render(await Page());
 

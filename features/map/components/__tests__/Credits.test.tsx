@@ -77,6 +77,20 @@ const collapsible = (open = vi.fn()) =>
     />
   );
 
+// The card holds the credits text and is the button's controlled element. A press closes it.
+// It gives `aria-expanded` of the open card, whether the card is the controlled element, and `aria-expanded` after the press.
+const pressThroughOpenCard = (button: HTMLElement) => {
+  const open = button.getAttribute('aria-expanded');
+  const linked =
+    screen.getByText('Made with Natural Earth · Public Sans · MapLibre').id ===
+    button.getAttribute('aria-controls');
+
+  fireEvent.click(button);
+
+  return { closed: button.getAttribute('aria-expanded'), linked, open };
+};
+const PRESSED_THROUGH = { closed: 'false', linked: true, open: 'true' };
+
 // NFR-08
 it('collapsed, shows one line: a Credits button and the Attributions link', () => {
   const { container } = collapsible();
@@ -97,13 +111,7 @@ it('opens the credits text in a card, once each, and closes it on a second press
   const button = screen.getByRole('button', { name: 'Credits' });
 
   fireEvent.click(button);
-  expect(button.getAttribute('aria-expanded')).toBe('true');
-  expect(
-    screen.getByText('Made with Natural Earth · Public Sans · MapLibre').id
-  ).toBe(button.getAttribute('aria-controls'));
-
-  fireEvent.click(button);
-  expect(button.getAttribute('aria-expanded')).toBe('false');
+  expect(pressThroughOpenCard(button)).toEqual(PRESSED_THROUGH);
   expect(screen.queryByText(/Public Sans/)).toBeNull();
 });
 
@@ -174,13 +182,7 @@ it('opens the card at the first render with defaultOpen, and a second press clos
 
   const button = screen.getByRole('button', { name: 'Credits' });
 
-  expect(button.getAttribute('aria-expanded')).toBe('true');
-  expect(
-    screen.getByText('Made with Natural Earth · Public Sans · MapLibre').id
-  ).toBe(button.getAttribute('aria-controls'));
-
-  fireEvent.click(button);
-  expect(button.getAttribute('aria-expanded')).toBe('false');
+  expect(pressThroughOpenCard(button)).toEqual(PRESSED_THROUGH);
 });
 
 it('opens the dialog from the Attributions link while collapsed', () => {

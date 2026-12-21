@@ -274,11 +274,18 @@ it('ignores other keys after focus has left the field', () => {
   expect(field.getAttribute('aria-invalid')).toBe('true');
 });
 
-it('does not listen for Esc on a problem from defaultText', () => {
+// Starts with a date that does not exist, then presses Esc outside the field.
+const escOnPageWithBadStartText = () => {
   const { field } = setup({ defaultText: '1901-02-30' });
 
   expect(field.getAttribute('aria-invalid')).toBe('true');
   fireEvent.keyDown(document.body, { key: 'Escape' });
+
+  return field;
+};
+
+it('does not listen for Esc on a problem from defaultText', () => {
+  const field = escOnPageWithBadStartText();
 
   expect(field.value).toBe('1901-02-30');
 });
@@ -534,10 +541,8 @@ describe('the marks and the wiring of the field', () => {
   });
 
   it('keeps the problem of the start text when Esc is pressed on the page', () => {
-    const { field } = setup({ defaultText: '1901-02-30' });
+    const field = escOnPageWithBadStartText();
 
-    expect(field.getAttribute('aria-invalid')).toBe('true');
-    fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(field.getAttribute('aria-invalid')).toBe('true');
     expect(field.value).toBe('1901-02-30');
   });

@@ -5,6 +5,7 @@ import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
 import type { ExportReads } from '@ks/lib/domain/export/types.ts';
 
+import { EMPTY_READS } from '@ks/lib/domain/export/__tests__/empty-reads';
 import {
   ANA,
   BEN,
@@ -158,14 +159,7 @@ describe('pinsGeojson', () => {
   });
 
   it('gives a FeatureCollection with no Features for a Tree with no Pins', async () => {
-    const empty = async () => [];
-    const { file } = await run({
-      persons: empty,
-      pins: empty,
-      placeNames: empty,
-      places: empty,
-      relationships: empty,
-    });
+    const { file } = await run(EMPTY_READS);
 
     expect(featureCollection.parse(file)).toEqual({
       features: [],

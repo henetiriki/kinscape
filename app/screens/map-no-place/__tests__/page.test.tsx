@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
+import '@ks/app/screens/__tests__/dev-screen';
 import LegendPage, {
   metadata as legend,
 } from '@ks/app/screens/map-no-place/legend/page';
@@ -26,10 +27,6 @@ const phone = vi.hoisted(() => ({ value: false }));
 vi.mock('@ks/app/components/foundation/usePhone', () => ({
   PHONE: '(max-width: 767px)',
   usePhone: () => phone.value,
-}));
-vi.mock('@ks/server/auth/current.mts', () => ({ requireDevPage: vi.fn() }));
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ prefetch: vi.fn(), push: vi.fn() }),
 }));
 
 // PIN-10

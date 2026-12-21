@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
+import { phoneViewport } from '@ks/__tests__/phone-viewport';
 import { EditOnComputer } from '@ks/features/people/components/EditOnComputer';
 
 const setup = () =>
@@ -24,19 +25,7 @@ describe('on desktop', () => {
 
 // NFR-05
 describe('on a phone', () => {
-  const desktop = window.matchMedia;
-
-  beforeEach(() => {
-    window.matchMedia = (() => ({
-      addEventListener: () => {},
-      matches: true,
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
-  });
-
-  afterEach(() => {
-    window.matchMedia = desktop;
-  });
+  phoneViewport();
 
   it('shows the notice, with no form, and a link to the list', () => {
     setup();

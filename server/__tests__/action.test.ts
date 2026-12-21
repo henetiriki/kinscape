@@ -1,34 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import type { TreeRepository } from '@ks/server/trees/types.ts';
 
-const jar = vi.hoisted(() => ({ get: vi.fn() }));
-const adapters = vi.hoisted(() => ({ current: undefined as unknown }));
-
-vi.mock('next/headers', () => ({ cookies: async () => jar }));
-vi.mock('@ks/server/adapters.mts', () => ({
-  appAdapters: () => adapters.current,
-}));
-
+import { adapters, jar } from '@ks/__tests__/cookie-mocks';
+import { addTreeAccounts } from '@ks/__tests__/tree-accounts';
 import { err, ok } from '@ks/lib/domain/result/result.mts';
 import { treeAction } from '@ks/server/action.mts';
-import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
-import { SESSION_COOKIE, startSession } from '@ks/server/auth/sessions.mts';
-import { memoryStore } from '@ks/server/trees/memory-store.mts';
+import { SESSION_COOKIE } from '@ks/server/auth/sessions.mts';
 
 const setup = async () => {
-  const store = memoryStore();
-  const sessions = memorySessions();
-  const a = await store.addAccount({
-    issuer: 'test',
-    subject: 'a',
-    treeName: 'Tree A',
-  });
-
-  if (!a.ok) {
-    throw new Error('setup failed');
-  }
+  const { scopes, sessions, store, tokens } = await addTreeAccounts(['A']);
 
   adapters.current = { sessions, store };
 
@@ -42,23 +24,15 @@ const setup = async () => {
             viewer: repository.viewer,
           })
   );
-  const token = await startSession(sessions, () => new Date(), {
-    accountId: a.value.accountId,
-    email: 'x@example.test',
-  });
 
-  jar.get.mockReturnValue({ value: token });
+  jar.get.mockReturnValue({ value: tokens.A });
 
   return {
-    a: a.value,
+    a: scopes.A,
     action: treeAction(z.object({ n: z.number() }), body),
     body,
   };
 };
-
-beforeEach(() => {
-  vi.clearAllMocks();
-});
 
 // NFR-09, NFR-10
 describe('treeAction', () => {

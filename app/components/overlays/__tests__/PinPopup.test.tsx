@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
+import { expectNoAddOrEdit } from '@ks/app/__tests__/pin-popup-asserts';
 import {
   Floating,
   PhoneNote,
@@ -243,8 +244,7 @@ it('has "Add a pin here" and "Edit" on a desktop, and neither on a phone', () =>
   unmount();
   show({ form: 'sheet' });
 
-  expect(screen.queryByRole('button', { name: 'Add a pin here' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+  expectNoAddOrEdit();
   expect(
     screen.getByText(
       'Look-up only on a phone. Add people and pins on a tablet or computer.'
@@ -543,8 +543,7 @@ it('reads "Place inferred from {from}" with no chain, span or Place link, and no
   expect(screen.queryByText('Chain row')).toBeNull();
   expect(screen.queryByText('Farm Example')).toBeNull();
   expect(screen.queryByText('since 1850')).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Add a pin here' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+  expectNoAddOrEdit();
 });
 
 // PIN-10
@@ -614,8 +613,7 @@ it('draws no line, no link, no chain bars and no action row while loading', () =
   expect(screen.queryByText(LINE)).toBeNull();
   expect(screen.queryByRole('button', give)).toBeNull();
   expect(screen.queryByText('Chain row')).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Add a pin here' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+  expectNoAddOrEdit();
 });
 
 // PIN-10

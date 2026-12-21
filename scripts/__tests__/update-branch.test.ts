@@ -59,6 +59,16 @@ describe('update-branch', () => {
     bot.mockReturnValue('');
   });
 
+  // PR 1 is up to date and has these fields. PR 2 is behind main and started auto-merge later.
+  const runBehindOne = (extra: Partial<UpdateBranchPr>) => {
+    const prs = [
+      pr(1, '2026-01-01T00:00:00Z', extra),
+      pr(2, '2026-01-02T00:00:00Z'),
+    ];
+
+    run(env, fakeGh(prs, { 1: 0, 2: 4 }), bot, log);
+  };
+
   it('updates only the PR whose auto-merge started first (D1)', () => {
     const prs = [pr(1, '2026-01-02T00:00:00Z'), pr(2, '2026-01-01T00:00:00Z')];
 
@@ -120,55 +130,31 @@ describe('update-branch', () => {
   });
 
   it('stops while a ready PR that is up to date has a pending check', () => {
-    const prs = [
-      pr(1, '2026-01-01T00:00:00Z', {
-        statusCheckRollup: rollup({ test: 'PENDING' }),
-      }),
-      pr(2, '2026-01-02T00:00:00Z'),
-    ];
-
-    run(env, fakeGh(prs, { 1: 0, 2: 4 }), bot, log);
+    runBehindOne({ statusCheckRollup: rollup({ test: 'PENDING' }) });
 
     expect(bot).not.toHaveBeenCalled();
     expect(log).toHaveBeenCalledWith(expect.stringContaining('#1'));
   });
 
   it('stops while a PR with an unknown mergeability is in flight', () => {
-    const prs = [
-      pr(1, '2026-01-01T00:00:00Z', {
-        mergeable: 'UNKNOWN',
-        statusCheckRollup: rollup({ test: 'PENDING' }),
-      }),
-      pr(2, '2026-01-02T00:00:00Z'),
-    ];
-
-    run(env, fakeGh(prs, { 1: 0, 2: 4 }), bot, log);
+    runBehindOne({
+      mergeable: 'UNKNOWN',
+      statusCheckRollup: rollup({ test: 'PENDING' }),
+    });
 
     expect(bot).not.toHaveBeenCalled();
   });
 
   it('stops while a required check has not reported', () => {
-    const prs = [
-      pr(1, '2026-01-01T00:00:00Z', {
-        statusCheckRollup: rollup().slice(1),
-      }),
-      pr(2, '2026-01-02T00:00:00Z'),
-    ];
-
-    run(env, fakeGh(prs, { 1: 0, 2: 4 }), bot, log);
+    runBehindOne({ statusCheckRollup: rollup().slice(1) });
 
     expect(bot).not.toHaveBeenCalled();
   });
 
   it('does not count a PR with a failed required check as in flight', () => {
-    const prs = [
-      pr(1, '2026-01-01T00:00:00Z', {
-        statusCheckRollup: rollup({ quality: 'FAILURE', test: 'PENDING' }),
-      }),
-      pr(2, '2026-01-02T00:00:00Z'),
-    ];
-
-    run(env, fakeGh(prs, { 1: 0, 2: 4 }), bot, log);
+    runBehindOne({
+      statusCheckRollup: rollup({ quality: 'FAILURE', test: 'PENDING' }),
+    });
 
     expect(bot).toHaveBeenCalledWith(['pr', 'update-branch', '2']);
   });

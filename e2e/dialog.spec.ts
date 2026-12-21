@@ -23,15 +23,22 @@ const open = async (page: Page) => {
   return dialog;
 };
 
+/** Opens the dialog and measures its panel, the `[data-form]` element that is a modal or a sheet. */
+const openPanel = async (page: Page) => {
+  const dialog = await open(page);
+  const panel = dialog.locator('[data-form]');
+  const box = (await panel.boundingBox())!;
+
+  return { box, dialog, panel };
+};
+
 test.describe('on a desktop', () => {
   test.use({ viewport: { height: 900, width: 1280 } });
 
   test(`is a centred modal, ${layoutPx['dialog-width']} wide, with Close focused; Esc closes and returns focus`, async ({
     page,
   }) => {
-    const dialog = await open(page);
-    const panel = dialog.locator('[data-form]');
-    const box = (await panel.boundingBox())!;
+    const { box, dialog, panel } = await openPanel(page);
 
     await expect(panel).toHaveAttribute('data-form', 'centred');
     expect(Math.round(box.width)).toBe(layoutPx['dialog-width']);
@@ -116,9 +123,7 @@ test.describe('on a phone', () => {
   test('is a bottom sheet with a list, and Close stays in view after scrolling', async ({
     page,
   }) => {
-    const dialog = await open(page);
-    const panel = dialog.locator('[data-form]');
-    const box = (await panel.boundingBox())!;
+    const { box, dialog, panel } = await openPanel(page);
 
     await expect(panel).toHaveAttribute('data-form', 'sheet');
     expect(Math.round(box.y + box.height)).toBe(844);

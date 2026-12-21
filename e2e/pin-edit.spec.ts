@@ -2,10 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import type { TestWindow } from '@ks/e2e/types';
-
 import {
-  clickPopup,
   coordinates,
   emptyPoint,
   FIRST_DRAW,
@@ -13,52 +10,22 @@ import {
   goTo,
   slot,
 } from '@ks/e2e/map-points';
-import { settled } from '@ks/e2e/settled';
+import { createPerson, surname } from '@ks/e2e/person-steps';
+import {
+  fillPin,
+  lookUpFarm,
+  openPanelAt,
+  pickPerson,
+  pinsAt,
+  saveNewPin,
+  startAt,
+  textAt,
+} from '@ks/e2e/pin-steps';
 
 // PIN-01, PIN-02: the test saves its own Pin, then edits its date, its Person and its point. The
 // Pin is on the empty map at a Map date of its own repeat.
 
 type Point = { x: number; y: number };
-
-// A name no other test uses, so the Person field lists one row for it.
-const surname = () => `Synth${crypto.randomUUID().slice(0, 8)}`;
-
-const createPerson = async (page: Page, family: string) => {
-  await page.goto('/people/new');
-  await settled(page);
-  await page.getByLabel('Given names').fill('Ana');
-  await page.getByLabel('Surname').fill(family);
-  await page.getByRole('button', { name: 'Save' }).click();
-  await page.waitForURL(url => url.pathname === '/people');
-};
-
-/** The text that the field shows for the map point under a page point. */
-const textAt = (page: Page, at: Point) =>
-  page.evaluate(({ x, y }) => {
-    const { kinscapeMap: map } = window as unknown as TestWindow;
-    const { left, top } = map.getContainer().getBoundingClientRect();
-    const { lat, lng } = map.unproject([x - left, y - top]);
-
-    return `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-  }, at);
-
-/** How many Pin symbols the map draws within 12 px of a page point. */
-const pinsAt = async (page: Page, at: Point) => {
-  await settled(page);
-
-  return page.evaluate(({ x, y }) => {
-    const { kinscapeMap: map } = window as unknown as TestWindow;
-    const { left, top } = map.getContainer().getBoundingClientRect();
-
-    return map.queryRenderedFeatures(
-      [
-        [x - left - 12, y - top - 12],
-        [x - left + 12, y - top + 12],
-      ],
-      { layers: ['pins'] }
-    ).length;
-  }, at);
-};
 
 const editForm = (page: Page) => page.getByRole('form', { name: 'Edit a pin' });
 
@@ -86,22 +53,22 @@ const startEdit = async (page: Page, at: Point) => {
 
 /** Saves a Pin of a Person at a page point on the empty map, with a date such as `FROM 1940 TO 1960`. */
 const addPin = async (page: Page, family: string, at: Point, date: string) => {
-  await page.mouse.click(at.x, at.y);
-  await clickPopup(page)
-    .getByRole('button', { exact: true, name: 'Add a pin here' })
-    .click();
-  await page.getByRole('combobox', { name: 'Person' }).fill(family);
-  await page.getByRole('option').filter({ hasText: family }).click();
-  await page.getByLabel('Event type').selectOption('residence');
-  await page.getByLabel('Date', { exact: true }).fill(date);
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('form', { name: 'Add a pin' })).toHaveCount(0);
+  await openPanelAt(page, at);
+  await fillPin(page, family, date);
+  await saveNewPin(page);
   await expect.poll(() => pinsAt(page, at)).toBeGreaterThan(0);
 };
 
 const saveEdit = async (page: Page) => {
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(editForm(page)).toHaveCount(0);
+};
+
+/** Saves the edit of a Pin that moved from one page point to another, and waits for the map to follow. */
+const saveAndExpectMoved = async (page: Page, from: Point, to: Point) => {
+  await saveEdit(page);
+  await expect.poll(() => pinsAt(page, to)).toBeGreaterThan(0);
+  await expect.poll(() => pinsAt(page, from)).toBe(0);
 };
 
 /** A synthetic named Place, as `/data/places` sends it. */
@@ -137,14 +104,10 @@ test('edits the date, the Person and the point of a saved Pin', async ({
   const base = 1960 + 5 * test.info().repeatEachIndex;
   const year = (offset: number) => String(base + offset);
 
-  await page.goto('/');
-  await goTo(page, year(3));
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-
   // `map-click.spec.ts` and `pins.spec.ts` start at 800 px from the corner, and their Pins show at
   // 1950. A nearer start gives this test another point, so a Pin of a parallel test is not on it.
   // Each slot starts 60 px nearer, so copies of this test side by side use other points.
-  const first = await emptyPoint(page, { x: 0, y: 0 }, 300 - 60 * slot());
+  const first = await startAt(page, year(3), 300);
   const added = `FROM ${year(0)} TO ${year(4)}`;
 
   await addPin(page, family, first, added);
@@ -177,8 +140,7 @@ test('edits the date, the Person and the point of a saved Pin', async ({
   // A new Person: the popup shows it after a reload.
   await goTo(page, year(1));
   await startEdit(page, first);
-  await page.getByRole('combobox', { name: 'Person' }).fill(other);
-  await page.getByRole('option').filter({ hasText: other }).click();
+  await pickPerson(page, other);
   await saveEdit(page);
   await page.reload();
   await goTo(page, year(1));
@@ -223,9 +185,7 @@ test('edits the date, the Person and the point of a saved Pin', async ({
       editForm(page).getByText('Sources', { exact: true })
     )
   ).toBe(12);
-  await saveEdit(page);
-  await expect.poll(() => pinsAt(page, second)).toBeGreaterThan(0);
-  await expect.poll(() => pinsAt(page, first)).toBe(0);
+  await saveAndExpectMoved(page, first, second);
 });
 
 // PIN-10 (GEO.8): turning "Place not known" on in the edit form takes the Place from the Pin. A
@@ -243,11 +203,7 @@ test('takes the Place from a saved Pin with "Place not known"', async ({
   const base = 1700 + 5 * test.info().repeatEachIndex;
   const range = `FROM ${base} TO ${base + 4}`;
 
-  await page.goto('/');
-  await goTo(page, String(base + 2));
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-
-  const at = await emptyPoint(page, { x: 0, y: 0 }, 360 - 60 * slot());
+  const at = await startAt(page, String(base + 2), 360);
 
   await addPin(page, family, at, range);
   await startEdit(page, at);
@@ -278,11 +234,7 @@ test('gives a Place to a Pin that shows at an inferred Place', async ({
   const base = 1750 + 5 * test.info().repeatEachIndex;
   const later = String(base + 3);
 
-  await page.goto('/');
-  await goTo(page, String(base));
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-
-  const first = await emptyPoint(page, { x: 0, y: 0 }, 420 - 60 * slot());
+  const first = await startAt(page, String(base), 420);
 
   await addPin(page, family, first, `FROM ${base} TO ${base + 1}`);
   await goTo(page, later);
@@ -318,9 +270,7 @@ test('gives a Place to a Pin that shows at an inferred Place', async ({
     .getByRole('checkbox', { name: 'Place not known' })
     .uncheck();
   await coordinates(page).fill(target);
-  await saveEdit(page);
-  await expect.poll(() => pinsAt(page, second)).toBeGreaterThan(0);
-  await expect.poll(() => pinsAt(page, first)).toBe(0);
+  await saveAndExpectMoved(page, first, second);
 });
 
 // PIN-01: a Pin that the Viewer saves while the first Pins load is in flight shows after the load.
@@ -366,16 +316,9 @@ test('shows a Pin that is saved while the first Pins load is held', async ({
   });
   await page.goto('/');
   await goTo(page, year);
-  await page.mouse.click(at.x, at.y);
-  await clickPopup(page)
-    .getByRole('button', { exact: true, name: 'Add a pin here' })
-    .click();
-  await page.getByRole('combobox', { name: 'Person' }).fill(family);
-  await page.getByRole('option').filter({ hasText: family }).click();
-  await page.getByLabel('Event type').selectOption('residence');
-  await page.getByLabel('Date', { exact: true }).fill(year);
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('form', { name: 'Add a pin' })).toHaveCount(0);
+  await openPanelAt(page, at);
+  await fillPin(page, family, year);
+  await saveNewPin(page);
 
   release();
   await expect
@@ -399,11 +342,7 @@ test('looks up an address in the edit form, picks the suggestion and saves', asy
   // Each repeat has its own year (1910 to 1919), apart from the years of the other tests.
   const year = String(1910 + test.info().repeatEachIndex);
 
-  await page.goto('/');
-  await goTo(page, year);
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-
-  const at = await emptyPoint(page, { x: 0, y: 0 }, 600 - 60 * slot());
+  const at = await startAt(page, year, 600);
 
   // The Pins at the fake point with this year: an earlier run can have left some.
   const atFarm = async () => {
@@ -438,14 +377,8 @@ test('looks up an address in the edit form, picks the suggestion and saves', asy
   await startEdit(page, at);
 
   const form = editForm(page);
-  const address = form.getByRole('combobox', { name: 'Address as recorded' });
 
-  await address.fill('Example Farm');
-  await form.getByRole('button', { name: 'Look up' }).click();
-  await expect(
-    page.getByRole('listbox', { name: 'Address matches' }).getByRole('option')
-  ).toHaveCount(1);
-  await address.press('Enter');
+  await lookUpFarm(form);
   await expect(form.getByLabel('Place name')).toHaveValue('');
   await expect(coordinates(page)).toHaveValue('-32.100000, 24.300000');
   await form.getByRole('button', { name: 'Use this name' }).click();
@@ -482,11 +415,7 @@ test('edits a Pin from a row of the Person panel and gets the focus back', async
   // Each repeat has its own year (1890 to 1899), apart from the years of the other tests.
   const year = String(1890 + test.info().repeatEachIndex);
 
-  await page.goto('/');
-  await goTo(page, year);
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-
-  const at = await emptyPoint(page, { x: 0, y: 0 }, 700 - 60 * slot());
+  const at = await startAt(page, year, 700);
 
   await addPin(page, family, at, year);
 
@@ -521,8 +450,7 @@ test('edits a Pin from a row of the Person panel and gets the focus back', async
   // Save with another Person: the row leaves the panel, and the focus goes to Close.
   await expect(rowEdit).toHaveCount(1);
   await rowEdit.click();
-  await page.getByRole('combobox', { name: 'Person' }).fill(other);
-  await page.getByRole('option').filter({ hasText: other }).click();
+  await pickPerson(page, other);
   await saveEdit(page);
   await expect(rowEdit).toHaveCount(0);
   await expect(panel.getByRole('button', { name: 'Close' })).toBeFocused();
@@ -544,11 +472,7 @@ test('saves a Pin from the Person panel into its new place in the date order', a
   const year = 1870 + test.info().repeatEachIndex;
   const span = (end: number) => `FROM ${year} TO ${year + end}`;
 
-  await page.goto('/');
-  await goTo(page, String(year));
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-
-  const first = await emptyPoint(page, { x: 0, y: 0 }, 800 - 60 * slot());
+  const first = await startAt(page, String(year), 800);
 
   await addPin(page, family, first, span(1));
 
@@ -590,13 +514,9 @@ test('sends no request for the fields of a Pin or the Persons before "Edit"', as
   // these years. In `chromium` the year is 1920.
   const year = String(1920 + test.info().repeatEachIndex);
 
-  await page.goto('/');
-  await goTo(page, year);
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-
   // A start that differs from the other tests of this file, so each one gets its own point. Each
   // slot starts 60 px nearer, so copies of this test side by side do not save on one Place.
-  const at = await emptyPoint(page, { x: 0, y: 0 }, 500 - 60 * slot());
+  const at = await startAt(page, year, 500);
 
   await addPin(page, family, at, year);
 

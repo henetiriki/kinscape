@@ -1,10 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const root = process.cwd();
-const read = (file: string) =>
-  readFileSync(join(root, '.github/workflows', file), 'utf8');
+import { readWorkflow } from '@ks/scripts/__tests__/workflow-file';
 
 // The workflows write "A draft plan PR that an approver approved" four times: in the `run-name` and the job's
 // `if:` of claude-respond.yml (which skips it) and of claude-build.yml (which runs on it). The title can't
@@ -24,7 +20,9 @@ const START =
   /github\.event\.issue\.state == 'open'[\s\S]*?github\.actor == github\.repository_owner(?=\s*(?:&&\s*format\('Plan|uses:))/g;
 
 const copies = (file: string, pattern: RegExp) =>
-  (read(file).match(pattern) ?? []).map(copy => copy.replace(/\s+/g, ' '));
+  (readWorkflow(file).match(pattern) ?? []).map(copy =>
+    copy.replace(/\s+/g, ' ')
+  );
 
 describe('the plan-PR condition', () => {
   const [reference] = copies('claude-build.yml', PLAN_PR);

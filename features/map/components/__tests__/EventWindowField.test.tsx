@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
+import { pickTenFromFive } from '@ks/features/map/components/__tests__/event-window-steps';
 import { EventWindowField } from '@ks/features/map/components/EventWindowField';
 
 // EXP-01
@@ -29,9 +30,5 @@ it('names the radio group "Event window"', () => {
 });
 
 it('reports the picked option as a number', () => {
-  const onChange = vi.fn();
-
-  render(<EventWindowField onChange={onChange} value={5} />);
-  fireEvent.click(screen.getByRole('radio', { name: '10' }));
-  expect(onChange).toHaveBeenCalledWith(10);
+  expect(pickTenFromFive()).toHaveBeenCalledWith(10);
 });

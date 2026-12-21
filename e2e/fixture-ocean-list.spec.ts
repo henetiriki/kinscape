@@ -2,67 +2,17 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import type { TestWindow } from '@ks/e2e/types';
-
 import { goTo } from '@ks/e2e/map-points';
-import { settled } from '@ks/e2e/settled';
+import { BIRTH, RESIDENCE, startOcean } from '@ks/e2e/ocean-pins';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { OCEAN_POINT } from '@ks/lib/domain/map/view.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
 
 const [researcher] = FIXTURES;
-
-// Synthetic: a residence and a birth with no Place.
-const RESIDENCE = {
-  date1: '1840',
-  date2: '1855',
-  eventType: 'residence',
-  id: '01900000-0000-7000-b000-0000000000c1',
-  personId: '01900000-0000-7000-9000-0000000000c1',
-  qualifier: 'FROM',
-  span: { validFrom: toDay('1840-01-01'), validTo: toDay('1856-01-01') },
-};
-const BIRTH = {
-  date1: '1850',
-  eventType: 'birth',
-  id: '01900000-0000-7000-b000-0000000000c2',
-  personId: '01900000-0000-7000-9000-0000000000c2',
-  qualifier: 'EXACT',
-  span: { validFrom: toDay('1850-01-01'), validTo: toDay('1851-01-01') },
-};
 
 const group = (page: Page) =>
   page.getByRole('button', { name: /^No known place · \d+ Pins?$/ });
 const give = (page: Page) =>
   page.getByRole('button', { name: /^Give a place/ });
-
-/** Loads the map with these Unmapped pins, and counts the requests for `/data/pins`. */
-const start = async (page: Page, unmapped: unknown[]) => {
-  const requests: string[] = [];
-
-  page.on('request', request => {
-    if (new URL(request.url()).pathname === '/data/pins') {
-      requests.push(request.url());
-    }
-  });
-  await page.route('**/data/pins', route =>
-    route.fulfill({ json: { pins: [], unmapped } })
-  );
-  await page.goto('/');
-  await goTo(page, '1850');
-  await settled(page);
-  await page.evaluate(
-    ([longitude, latitude]) =>
-      (window as unknown as TestWindow).kinscapeMap.jumpTo({
-        center: [longitude + 1, latitude],
-        zoom: 7,
-      }),
-    OCEAN_POINT
-  );
-
-  return requests;
-};
 
 test.describe('the ocean list on the researcher Tree', () => {
   test.use({ storageState: fixtureStateFor(researcher.email) });
@@ -71,7 +21,7 @@ test.describe('the ocean list on the researcher Tree', () => {
   test('a press on the group opens the list, with no request for the Pins', async ({
     page,
   }) => {
-    const requests = await start(page, [RESIDENCE, BIRTH]);
+    const requests = await startOcean(page, [RESIDENCE, BIRTH]);
 
     await group(page).click();
     await expect(give(page)).toHaveCount(2);
@@ -82,7 +32,7 @@ test.describe('the ocean list on the researcher Tree', () => {
   test('Close and Esc close the list and return the focus to the group', async ({
     page,
   }) => {
-    await start(page, [RESIDENCE, BIRTH]);
+    await startOcean(page, [RESIDENCE, BIRTH]);
     await group(page).click();
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(give(page)).toHaveCount(0);
@@ -99,7 +49,7 @@ test.describe('the ocean list on the researcher Tree', () => {
   test('"Give a place" opens the Pin form, and the list stays with no links', async ({
     page,
   }) => {
-    await start(page, [RESIDENCE, BIRTH]);
+    await startOcean(page, [RESIDENCE, BIRTH]);
     await group(page).click();
     await give(page).first().click();
     await expect(page.getByRole('form', { name: 'Edit a pin' })).toBeVisible();
@@ -109,7 +59,7 @@ test.describe('the ocean list on the researcher Tree', () => {
 
   // PIN-10
   test('the list follows the Map date', async ({ page }) => {
-    await start(page, [RESIDENCE, BIRTH]);
+    await startOcean(page, [RESIDENCE, BIRTH]);
     await group(page).click();
     await expect(give(page)).toHaveCount(2);
     await goTo(page, '1844');
@@ -123,7 +73,7 @@ test.describe('the ocean list on the researcher Tree', () => {
     test('the list starts right of the group and covers none of it', async ({
       page,
     }) => {
-      await start(page, [RESIDENCE, BIRTH]);
+      await startOcean(page, [RESIDENCE, BIRTH]);
       await group(page).click();
       await expect(give(page)).toHaveCount(2);
 
@@ -136,7 +86,7 @@ test.describe('the ocean list on the researcher Tree', () => {
     test('a tall list moves up before its rows scroll', async ({ page }) => {
       const second = { ...BIRTH, id: '01900000-0000-7000-b000-0000000000c3' };
 
-      await start(page, [RESIDENCE, BIRTH, second]);
+      await startOcean(page, [RESIDENCE, BIRTH, second]);
       await group(page).click();
       await expect(give(page)).toHaveCount(3);
 
@@ -159,7 +109,7 @@ test.describe('the ocean list on the researcher Tree', () => {
     test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
 
     test('a tap on the group shows the list in a sheet', async ({ page }) => {
-      await start(page, [RESIDENCE, BIRTH]);
+      await startOcean(page, [RESIDENCE, BIRTH]);
       await group(page).tap();
       await expect(page.getByText(/^Look-up only on a phone/)).toBeVisible();
       await expect(give(page)).toHaveCount(0);
@@ -171,7 +121,7 @@ test.describe('the ocean list on the researcher Tree', () => {
     test.use({ viewport: { height: 1180, width: 820 } });
 
     test('the list stays inside the window', async ({ page }) => {
-      await start(page, [RESIDENCE, BIRTH]);
+      await startOcean(page, [RESIDENCE, BIRTH]);
       await group(page).click();
       await expect(give(page).first()).toBeInViewport();
     });

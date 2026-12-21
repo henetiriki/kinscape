@@ -80,8 +80,43 @@ const open = (
 const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
+/** Sets a date field with `input`, as the field listens to it. */
+const enter = (label: string, value: string) =>
+  fireEvent.input(screen.getByLabelText(label), { target: { value } });
+
+/** A `create` that rejects the first call, saves the next, and records each input. */
+const offlineOnce = () => {
+  const sent: unknown[] = [];
+  const create = vi.fn((input?: unknown): Promise<SaveResult> => {
+    sent.push(input);
+
+    return sent.length === 1
+      ? Promise.reject(new Error('offline'))
+      : Promise.resolve(ok());
+  });
+
+  return { create, sent };
+};
+
 const save = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+/** Opens a new form, fills it and saves with a `create` that fails once. */
+const saveOffline = () => {
+  const offline = offlineOnce();
+
+  open({ create: offline.create });
+  fill();
+  save();
+
+  return offline;
+};
+
+/** Presses Try again on the toast and waits for the list. */
+const tryAgain = async () => {
+  fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+  await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/people'));
+};
 
 const fill = () => {
   type('Given names', 'Ana');
@@ -169,9 +204,7 @@ describe('a new Person', () => {
     fill();
     type('Maiden name', 'Botha');
     type('Sex', 'F');
-    fireEvent.input(screen.getByLabelText('Birth'), {
-      target: { value: 'ABT 1850' },
-    });
+    enter('Birth', 'ABT 1850');
     type('Notes', 'Note');
     fireEvent.change(screen.getByLabelText('Spelling variants'), {
       target: { value: 'Smith' },
@@ -227,23 +260,14 @@ describe('a new Person', () => {
   });
 
   it('repeats the same id when Try again sends the create again', async () => {
-    const sent: string[] = [];
-    const create = vi.fn((input: unknown): Promise<SaveResult> => {
-      sent.push((input as { id: string }).id);
+    const { sent } = saveOffline();
 
-      return sent.length === 1
-        ? Promise.reject(new Error('offline'))
-        : Promise.resolve(ok());
-    });
+    await tryAgain();
 
-    open({ create });
-    fill();
-    save();
-    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
-    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/people'));
+    const ids = sent.map(input => (input as { id: string }).id);
 
-    expect(sent).toHaveLength(2);
-    expect(sent[1]).toBe(sent[0]);
+    expect(ids).toHaveLength(2);
+    expect(ids[1]).toBe(ids[0]);
     expect(nav.push).toHaveBeenCalledWith('/people');
   });
 });
@@ -300,9 +324,7 @@ describe('validation', () => {
     const { create } = open();
 
     fill();
-    fireEvent.input(screen.getByLabelText('Birth'), {
-      target: { value: '31 FEB 1850' },
-    });
+    enter('Birth', '31 FEB 1850');
     fireEvent.blur(screen.getByLabelText('Birth'));
     save();
     await screen.findByText('1 field needs fixing');
@@ -312,39 +334,26 @@ describe('validation', () => {
     screen.getByText('1 field needs fixing');
   });
 
-  it('shows the message of a bad birth that never lost focus when Save checks it', async () => {
-    const { create } = open();
+  it.each([
+    ['birth', 'Birth'],
+    ['death', 'Death'],
+  ])(
+    'shows the message of a bad %s that never lost focus when Save checks it',
+    async (_name, label) => {
+      const { create } = open();
 
-    fill();
-    fireEvent.input(screen.getByLabelText('Birth'), {
-      target: { value: '31 FEB 1850' },
-    });
-    save();
-    await screen.findByText('1 field needs fixing');
+      fill();
+      enter(label, '31 FEB 1850');
+      save();
+      await screen.findByText('1 field needs fixing');
 
-    expect(create).not.toHaveBeenCalled();
-    expect(screen.getAllByText('February 1850 has 28 days.')).toHaveLength(1);
-    expect(screen.getByLabelText('Birth').getAttribute('aria-invalid')).toBe(
-      'true'
-    );
-  });
-
-  it('shows the message of a bad death that never lost focus when Save checks it', async () => {
-    const { create } = open();
-
-    fill();
-    fireEvent.input(screen.getByLabelText('Death'), {
-      target: { value: '31 FEB 1850' },
-    });
-    save();
-    await screen.findByText('1 field needs fixing');
-
-    expect(create).not.toHaveBeenCalled();
-    expect(screen.getAllByText('February 1850 has 28 days.')).toHaveLength(1);
-    expect(screen.getByLabelText('Death').getAttribute('aria-invalid')).toBe(
-      'true'
-    );
-  });
+      expect(create).not.toHaveBeenCalled();
+      expect(screen.getAllByText('February 1850 has 28 days.')).toHaveLength(1);
+      expect(screen.getByLabelText(label).getAttribute('aria-invalid')).toBe(
+        'true'
+      );
+    }
+  );
 
   it('shows 21 spelling variants as an error with aria-invalid', async () => {
     const { update } = open({
@@ -375,14 +384,12 @@ describe('Deceased', () => {
     expect(box.checked).toBe(false);
     screen.getByText("Tick if this person has died but the date isn't known.");
 
-    fireEvent.input(screen.getByLabelText('Death'), {
-      target: { value: '1930' },
-    });
+    enter('Death', '1930');
     expect(box.checked).toBe(true);
     expect(box.disabled).toBe(true);
     screen.getByText('Ticked because a death date is entered.');
 
-    fireEvent.input(screen.getByLabelText('Death'), { target: { value: '' } });
+    enter('Death', '');
     expect(box.checked).toBe(false);
     expect(box.disabled).toBe(false);
   });
@@ -572,9 +579,7 @@ describe('the leave warning', () => {
 
   it('warns after an input to a date field', () => {
     open({ person: saved });
-    fireEvent.input(screen.getByLabelText('Birth'), {
-      target: { value: '1850' },
-    });
+    enter('Birth', '1850');
 
     expect(fireEvent.click(link())).toBe(false);
     screen.getByRole('dialog');
@@ -714,15 +719,11 @@ describe('the errors of a form', () => {
     const { create } = open();
 
     fill();
-    fireEvent.input(screen.getByLabelText('Birth'), {
-      target: { value: '31 FEB 1850' },
-    });
+    enter('Birth', '31 FEB 1850');
     save();
     await screen.findByText('1 field needs fixing');
 
-    fireEvent.input(screen.getByLabelText('Birth'), {
-      target: { value: '1850' },
-    });
+    enter('Birth', '1850');
     save();
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/people'));
 
@@ -735,15 +736,11 @@ describe('the errors of a form', () => {
     async label => {
       open();
       fill();
-      fireEvent.input(screen.getByLabelText(label), {
-        target: { value: '31 FEB 1850' },
-      });
+      enter(label, '31 FEB 1850');
       save();
       await screen.findByText('February 1850 has 28 days.');
 
-      fireEvent.input(screen.getByLabelText(label), {
-        target: { value: '14/03/1850' },
-      });
+      enter(label, '14/03/1850');
       save();
 
       await screen.findByText(
@@ -769,20 +766,9 @@ describe('after a save', () => {
   });
 
   it('hides the toast when Try again starts a save that succeeds', async () => {
-    let calls = 0;
-    const create = vi.fn((): Promise<SaveResult> => {
-      calls += 1;
+    saveOffline();
 
-      return calls === 1
-        ? Promise.reject(new Error('offline'))
-        : Promise.resolve(ok());
-    });
-
-    open({ create });
-    fill();
-    save();
-    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
-    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/people'));
+    await tryAgain();
 
     expect(
       screen.queryByText("Couldn't save. Your changes are still here.")
@@ -790,18 +776,7 @@ describe('after a save', () => {
   });
 
   it('hides the toast when Save starts a save that succeeds', async () => {
-    let calls = 0;
-    const create = vi.fn((): Promise<SaveResult> => {
-      calls += 1;
-
-      return calls === 1
-        ? Promise.reject(new Error('offline'))
-        : Promise.resolve(ok());
-    });
-
-    open({ create });
-    fill();
-    save();
+    saveOffline();
     await screen.findByText("Couldn't save. Your changes are still here.");
     save();
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/people'));
@@ -813,9 +788,7 @@ describe('after a save', () => {
 
   it('does not tick Deceased for a death of spaces', () => {
     open();
-    fireEvent.input(screen.getByLabelText('Death'), {
-      target: { value: '   ' },
-    });
+    enter('Death', '   ');
 
     const box = screen.getByLabelText('Deceased') as HTMLInputElement;
 

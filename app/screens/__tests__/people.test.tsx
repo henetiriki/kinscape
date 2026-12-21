@@ -1,15 +1,7 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-vi.mock('@ks/server/auth/current.mts', () => ({
-  requireDevPage: vi.fn(),
-  signOut: vi.fn(),
-}));
-vi.mock('next/navigation', () => ({
-  redirect: vi.fn(),
-  useRouter: () => ({ refresh: vi.fn() }),
-}));
-
+import '@ks/app/screens/__tests__/dev-page-mocks';
 import Loading from '@ks/app/screens/people-loading/page';
 
 // PPL-01

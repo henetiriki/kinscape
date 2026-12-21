@@ -184,6 +184,20 @@ const day = (value: number): Day => asDay(value);
 
 const POINT = { latitude: 0.5, longitude: 0.5 };
 
+/** Polity `a` holds the square from day 0 with no end. */
+const A_FOREVER: PolityLookup['boundaries'][number] = {
+  geometry: square(0, 0),
+  polity: 'a',
+  validFrom: day(0),
+  validTo: null,
+};
+
+/** Polity `a` is named `A` until day 10, then `A2`. */
+const A_RENAMED_AT_10: PolityLookup['names'] = [
+  { name: 'A', polity: 'a', validFrom: day(0), validTo: day(10) },
+  { name: 'A2', polity: 'a', validFrom: day(10), validTo: null },
+];
+
 /** The parts of `POINT` over days `validFrom` to `validTo`, as names and days. */
 const parts = (
   lookup: PolityLookup,
@@ -286,14 +300,7 @@ describe('politiesAt and politiesOver on fixtures', () => {
   // MAP-07
   it('gives no row for a holder with no name on the day', () => {
     const lookup: PolityLookup = {
-      boundaries: [
-        {
-          geometry: square(0, 0),
-          polity: 'a',
-          validFrom: day(0),
-          validTo: null,
-        },
-      ],
+      boundaries: [A_FOREVER],
       names: [{ name: 'A', polity: 'a', validFrom: day(10), validTo: null }],
     };
 
@@ -307,12 +314,7 @@ describe('politiesAt and politiesOver on fixtures', () => {
   it('splits a range where a name changes and where the number of rows changes', () => {
     const lookup: PolityLookup = {
       boundaries: [
-        {
-          geometry: square(0, 0),
-          polity: 'a',
-          validFrom: day(0),
-          validTo: null,
-        },
+        A_FOREVER,
         {
           geometry: square(0, 0),
           polity: 'b',
@@ -321,8 +323,7 @@ describe('politiesAt and politiesOver on fixtures', () => {
         },
       ],
       names: [
-        { name: 'A', polity: 'a', validFrom: day(0), validTo: day(10) },
-        { name: 'A2', polity: 'a', validFrom: day(10), validTo: null },
+        ...A_RENAMED_AT_10,
         { name: 'B', polity: 'b', validFrom: day(15), validTo: day(18) },
       ],
     };
@@ -503,18 +504,8 @@ describe('politiesOver on ranges with no end and on parts that look alike', () =
   // MAP-07
   it('splits a range with no end where a name changes', () => {
     const lookup: PolityLookup = {
-      boundaries: [
-        {
-          geometry: square(0, 0),
-          polity: 'a',
-          validFrom: day(0),
-          validTo: null,
-        },
-      ],
-      names: [
-        { name: 'A', polity: 'a', validFrom: day(0), validTo: day(10) },
-        { name: 'A2', polity: 'a', validFrom: day(10), validTo: null },
-      ],
+      boundaries: [A_FOREVER],
+      names: [...A_RENAMED_AT_10],
     };
 
     expect(parts(lookup, 2, null)).toEqual([
@@ -551,12 +542,7 @@ describe('lookupFor', () => {
   it('keeps the versions whose shape holds the point, and the names of their Polities', () => {
     const lookup: PolityLookup = {
       boundaries: [
-        {
-          geometry: square(0, 0),
-          polity: 'a',
-          validFrom: day(0),
-          validTo: null,
-        },
+        A_FOREVER,
         {
           geometry: square(5, 5),
           polity: 'b',

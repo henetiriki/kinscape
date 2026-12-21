@@ -8,7 +8,15 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 
 import type { Layer } from '@ks/features/map/types';
 import type { PersonSummary } from '@ks/lib/domain/persons/types.ts';
@@ -100,6 +108,8 @@ const saveNames = vi.hoisted(() => vi.fn());
 
 vi.mock('@ks/app/@map/actions', () => ({ savePlaceNamesAction: saveNames }));
 
+import { stubPhone } from '@ks/__tests__/dom-stand-ins';
+import { expectNoAddOrEdit } from '@ks/app/__tests__/pin-popup-asserts';
 import { MapWithPins } from '@ks/app/@map/MapWithPins';
 import { QueryProvider } from '@ks/app/QueryProvider';
 import {
@@ -209,6 +219,52 @@ const renderMap = () =>
       <MapWithPins {...props} />
     </QueryProvider>
   );
+
+// Makes each media query match, as on a phone. The test puts the desktop back when it ends.
+const phoneOn = () => {
+  onTestFinished(stubPhone());
+};
+// Holds the answer of `/data/places`. The returned call gives the answer.
+const holdPlaces = () => {
+  let release: (response: Response) => void = () => {};
+
+  placesStub.mockImplementation(
+    () =>
+      new Promise<Response>(resolve => {
+        release = resolve;
+      })
+  );
+
+  return (response: Response) => release(response);
+};
+// A Pin that Person 1 holds, with the details of a residence.
+const stubPinDetails = () => {
+  fetchStub.mockImplementation((url: string) =>
+    Promise.resolve(
+      url === '/data/pins'
+        ? treeOf(PINS)
+        : Response.json({ eventType: 'residence', givenNames: 'A' })
+    )
+  );
+};
+// A Place at the farm of the first Pin, with one name.
+const rietfontein = (id: string) => ({
+  id,
+  latitude: -33.9,
+  longitude: 18.4,
+  names: [{ name: 'Rietfontein' }],
+  precision: 'farm',
+  version: 1,
+});
+// The first Pin as the move of a pick or of a row click shows it.
+const expectMovedToFirstPin = () => {
+  const [[move]] = shellMap.moveTo.mock.calls;
+
+  expect(move.position).toEqual([18.4, -33.9]);
+  expect(move.day).toBe(toDay('1840-01-01'));
+
+  return move;
+};
 
 beforeEach(() => {
   fetchStub.mockReset();
@@ -387,20 +443,13 @@ describe('MapWithPins', () => {
 
   // NFR-05
   it('places the message above the date sheet on a phone', async () => {
-    const desktop = window.matchMedia;
-
-    window.matchMedia = (() => ({
-      addEventListener: () => {},
-      matches: true,
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
+    phoneOn();
     fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
     renderMap();
 
     expect((await screen.findByRole('alert')).hasAttribute('data-placed')).toBe(
       true
     );
-    window.matchMedia = desktop;
   });
 });
 
@@ -415,28 +464,8 @@ describe('the person search', () => {
     });
   };
   // A desktop shows the panel for a pick, and the toasts of "no pins" are for a phone (EXP-04).
-  const desktop = window.matchMedia;
-  const phoneOn = () => {
-    window.matchMedia = (() => ({
-      addEventListener: () => {},
-      matches: true,
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
-  };
-
-  afterEach(() => {
-    window.matchMedia = desktop;
-  });
-
   // A Place that no Pin uses: a pick of it gives "No pins at Rietfontein."
-  const EMPTY_PLACE = {
-    id: '01900000-0000-7000-a000-0000000000f1',
-    latitude: -33.9,
-    longitude: 18.4,
-    names: [{ name: 'Rietfontein' }],
-    precision: 'farm',
-    version: 1,
-  };
+  const EMPTY_PLACE = rietfontein('01900000-0000-7000-a000-0000000000f1');
   const NO_PINS_AT = 'No pins at Rietfontein.';
 
   const pickEmptyPlace = async () => {
@@ -511,18 +540,7 @@ describe('the person search', () => {
   // D9, D4
   it('picks a Place: the field gets its name and the message shows in the toast slot', async () => {
     fetchStub.mockResolvedValue(treeOf(PINS));
-    placesStub.mockResolvedValue(
-      Response.json([
-        {
-          id: PINS[0].placeId,
-          latitude: -33.9,
-          longitude: 18.4,
-          names: [{ name: 'Rietfontein' }],
-          precision: 'farm',
-          version: 1,
-        },
-      ])
-    );
+    placesStub.mockResolvedValue(Response.json([rietfontein(PINS[0].placeId)]));
     renderMap();
     await ready();
 
@@ -656,9 +674,8 @@ describe('the Pin popup', () => {
     });
     act(() => lastShell().onOpenPin(id));
   };
-
-  // EXP-01
-  it('keeps a birth Pin open for 5 years after its date', async () => {
+  // A birth Pin with the details of a residence.
+  const stubBirth = () => {
     const birth = {
       ...pinOf(4, '1850-01-01', '1851-01-01'),
       eventType: 'birth',
@@ -670,6 +687,31 @@ describe('the Pin popup', () => {
         url === '/data/pins' ? treeOf([birth]) : Response.json(DETAILS)
       )
     );
+
+    return birth;
+  };
+  // The Pins load and the details never do.
+  const openPending = async () => {
+    fetchStub.mockImplementation((url: string) =>
+      url === '/data/pins' ? answer(url) : new Promise(() => {})
+    );
+    renderMap();
+    await click(FIRST.id);
+  };
+  const expectDateLines = () => {
+    expect(screen.getByText('Residence').textContent).toBe('Residence');
+    expect(screen.getByText('From 1840 to 1854').textContent).toBe(
+      'From 1840 to 1854'
+    );
+    expect(screen.getByText('FROM 1840 TO 1854').textContent).toBe(
+      'FROM 1840 TO 1854'
+    );
+  };
+
+  // EXP-01
+  it('keeps a birth Pin open for 5 years after its date', async () => {
+    const birth = stubBirth();
+
     renderMap();
     await waitFor(() => {
       expect(captions()).toMatch(/^1 of 1 shown/);
@@ -686,17 +728,8 @@ describe('the Pin popup', () => {
 
   // EXP-01
   it('starts the Event window at 5 and follows a pick in the layer and the open Pin', async () => {
-    const birth = {
-      ...pinOf(4, '1850-01-01', '1851-01-01'),
-      eventType: 'birth',
-      qualifier: 'EXACT',
-    };
+    const birth = stubBirth();
 
-    fetchStub.mockImplementation((url: string) =>
-      Promise.resolve(
-        url === '/data/pins' ? treeOf([birth]) : Response.json(DETAILS)
-      )
-    );
     renderMap();
     await waitFor(() => {
       expect(captions()).toBe(
@@ -739,13 +772,7 @@ describe('the Pin popup', () => {
     await click(FIRST.id);
 
     await screen.findByRole('heading', { name: 'Example Person' });
-    expect(screen.getByText('Residence').textContent).toBe('Residence');
-    expect(screen.getByText('From 1840 to 1854').textContent).toBe(
-      'From 1840 to 1854'
-    );
-    expect(screen.getByText('FROM 1840 TO 1854').textContent).toBe(
-      'FROM 1840 TO 1854'
-    );
+    expectDateLines();
     screen.getByText('Farm Example, district Example');
     // PIN-05
     screen.getByText('Orange Free State');
@@ -759,30 +786,16 @@ describe('the Pin popup', () => {
 
   // PIN-05
   it('shows a bar in place of the rows while the details load', async () => {
-    fetchStub.mockImplementation((url: string) =>
-      url === '/data/pins' ? answer(url) : new Promise(() => {})
-    );
-    renderMap();
-    await click(FIRST.id);
+    await openPending();
 
     // The header, the address and the rows each show a bar.
     expect(await screen.findAllByTestId('loading-bar')).toHaveLength(3);
   });
 
   it('shows the event type and both date lines before the details arrive', async () => {
-    fetchStub.mockImplementation((url: string) =>
-      url === '/data/pins' ? answer(url) : new Promise(() => {})
-    );
-    renderMap();
-    await click(FIRST.id);
+    await openPending();
 
-    expect(screen.getByText('Residence').textContent).toBe('Residence');
-    expect(screen.getByText('From 1840 to 1854').textContent).toBe(
-      'From 1840 to 1854'
-    );
-    expect(screen.getByText('FROM 1840 TO 1854').textContent).toBe(
-      'FROM 1840 TO 1854'
-    );
+    expectDateLines();
     expect(screen.queryByRole('heading')).toBeNull();
   });
 
@@ -959,10 +972,7 @@ describe('the Pin popup', () => {
         await screen.findByText('Place inferred from Birth, about 1850')
       ).toBeVisible();
       expect(screen.queryByText('Orange Free State')).toBeNull();
-      expect(
-        screen.queryByRole('button', { name: 'Add a pin here' })
-      ).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+      expectNoAddOrEdit();
     });
 
     it('opens the edit form of the Pin from "Give a place", and closes the popup', async () => {
@@ -1004,10 +1014,7 @@ describe('the Pin popup', () => {
       });
       expect(screen.queryByText(/^Place inferred/)).toBeNull();
       expect(screen.queryByText('Orange Free State')).toBeNull();
-      expect(
-        screen.queryByRole('button', { name: 'Add a pin here' })
-      ).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+      expectNoAddOrEdit();
     });
 
     // NFR-05
@@ -1190,14 +1197,8 @@ describe('the Pin popup', () => {
     });
 
     it('shows no line while the Places load, then shows it', async () => {
-      let release: (response: Response) => void = () => {};
+      const release = holdPlaces();
 
-      placesStub.mockImplementation(
-        () =>
-          new Promise<Response>(resolve => {
-            release = resolve;
-          })
-      );
       await openOn('1950');
       expect(screen.queryByText('Port Elizabeth')).toBeNull();
       await act(async () => {
@@ -1463,14 +1464,8 @@ describe('the Pin popup', () => {
       });
 
       it('gives no link before the Places load, nor while the details load', async () => {
-        let release: (response: Response) => void = () => {};
+        const release = holdPlaces();
 
-        placesStub.mockImplementation(
-          () =>
-            new Promise<Response>(resolve => {
-              release = resolve;
-            })
-        );
         await openOn('1950');
         expect(screen.queryByText('Name this place')).toBeNull();
         await act(async () => {
@@ -1572,13 +1567,7 @@ describe('the filters', () => {
   });
 
   it('closes the popup of a Pin that the filters hide, and keeps one that they keep', async () => {
-    fetchStub.mockImplementation((url: string) =>
-      Promise.resolve(
-        url === '/data/pins'
-          ? treeOf(PINS)
-          : Response.json({ eventType: 'residence', givenNames: 'A' })
-      )
-    );
+    stubPinDetails();
     renderMap();
     await loaded();
     act(() => lastShell().onOpenPin(PINS[0].id));
@@ -1590,13 +1579,7 @@ describe('the filters', () => {
   });
 
   it('keeps the popup of a Pin that the filters keep', async () => {
-    fetchStub.mockImplementation((url: string) =>
-      Promise.resolve(
-        url === '/data/pins'
-          ? treeOf(PINS)
-          : Response.json({ eventType: 'residence', givenNames: 'A' })
-      )
-    );
+    stubPinDetails();
     renderMap();
     await loaded();
     act(() => lastShell().onOpenPin(PINS[0].id));
@@ -1666,6 +1649,14 @@ describe('the filters', () => {
         .markers(toDay(day), undefined, () => {})
         .filter(({ key }: { key: string }) => key === 'ocean');
     const countOn = (day: string) => groupsOn(day)[0]?.node.props.count;
+    // Opens the ocean group of the Unmapped pin on 1850, with the add-pin hook that the test gives.
+    const openOcean = async (hook: object) => {
+      addPin.mockReturnValue(hook);
+      fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
+      renderMap();
+      await waitFor(() => expect(groupsOn('1850-06-01')).toHaveLength(1));
+      act(() => lastShell().onOpenPin('ocean'));
+    };
 
     // PIN-10
     it('passes the Unmapped pins to the Pins row, and counts them in both numbers', async () => {
@@ -1739,11 +1730,7 @@ describe('the filters', () => {
       const edit = vi.fn();
 
       mapDay.value = toDay('1850-06-01');
-      addPin.mockReturnValue({ edit });
-      fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
-      renderMap();
-      await waitFor(() => expect(groupsOn('1850-06-01')).toHaveLength(1));
-      act(() => lastShell().onOpenPin('ocean'));
+      await openOcean({ edit });
       fireEvent.click(screen.getByRole('button', { name: /Give a place/ }));
       expect(edit).toHaveBeenCalledExactlyOnceWith(
         UNMAPPED.id,
@@ -1757,11 +1744,7 @@ describe('the filters', () => {
       const closeClick = vi.fn();
 
       mapDay.value = toDay('1850-06-01');
-      addPin.mockReturnValue({ closeClick });
-      fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
-      renderMap();
-      await waitFor(() => expect(groupsOn('1850-06-01')).toHaveLength(1));
-      act(() => lastShell().onOpenPin('ocean'));
+      await openOcean({ closeClick });
       expect(closeClick).toHaveBeenCalled();
       act(() => lastShell().onClosePin());
       expect(lastShell().pin).toBeUndefined();
@@ -1815,6 +1798,7 @@ describe('the filters', () => {
   });
 
   describe('Person and Surname', () => {
+    const ANYONE_ONLY = [{ label: 'Anyone', value: '' }];
     const peopleLoaded = async () => {
       await loaded();
       await waitFor(() => {
@@ -1849,9 +1833,7 @@ describe('the filters', () => {
       await loaded();
 
       expect(lastShell().filters.people.disabled).toBe(true);
-      expect(lastShell().filters.people.choices).toEqual([
-        { label: 'Anyone', value: '' },
-      ]);
+      expect(lastShell().filters.people.choices).toEqual(ANYONE_ONLY);
       expect(screen.queryByRole('alert')).toBeNull();
     });
 
@@ -1896,13 +1878,7 @@ describe('the filters', () => {
     });
 
     it('closes the popup of a Pin that a token hides', async () => {
-      fetchStub.mockImplementation((url: string) =>
-        Promise.resolve(
-          url === '/data/pins'
-            ? treeOf(PINS)
-            : Response.json({ eventType: 'residence', givenNames: 'A' })
-        )
-      );
+      stubPinDetails();
       renderMap();
       await peopleLoaded();
       act(() => lastShell().onOpenPin(PINS[0].id));
@@ -1918,9 +1894,7 @@ describe('the filters', () => {
       renderMap();
       await peopleLoaded();
 
-      expect(lastShell().filters.people.choices).toEqual([
-        { label: 'Anyone', value: '' },
-      ]);
+      expect(lastShell().filters.people.choices).toEqual(ANYONE_ONLY);
       expect(screen.queryByRole('alert')).toBeNull();
     });
 
@@ -2114,13 +2088,7 @@ describe('the filters', () => {
     });
 
     it('closes the popup of a Pin that the branch hides', async () => {
-      fetchStub.mockImplementation((url: string) =>
-        Promise.resolve(
-          url === '/data/pins'
-            ? treeOf(PINS)
-            : Response.json({ eventType: 'residence', givenNames: 'A' })
-        )
-      );
+      stubPinDetails();
       renderMap();
       await branchReady();
       act(() => lastShell().onOpenPin(PINS[0].id));
@@ -2166,6 +2134,22 @@ describe('the Person panel', () => {
     screen.queryByRole('complementary', { name: 'Person panel' });
   const setUrl = (id: string) =>
     window.history.replaceState(null, '', `/?person=${id}`);
+  const renderReady = async () => {
+    renderMap();
+    await waitFor(() => {
+      expect(lastShell().search.disabled).toBe(false);
+    });
+  };
+  // The filters hide the Pins of Person 2, so a pick of Person 1 gives the filters message.
+  const renderHidden = async () => {
+    renderMap();
+    await waitFor(() => {
+      expect(captions()).toBe(LOADED);
+    });
+    act(() =>
+      lastShell().filters.onChange({ ...NO_FILTERS, person: idOf(PEOPLE[1]) })
+    );
+  };
 
   beforeEach(() => {
     personRoute.mockReset();
@@ -2279,10 +2263,7 @@ describe('the Person panel', () => {
 
   it('opens the panel for a pick, with the name in the header before the route answers', async () => {
     personRoute.mockImplementation(() => new Promise(() => {}));
-    renderMap();
-    await waitFor(() => {
-      expect(lastShell().search.disabled).toBe(false);
-    });
+    await renderReady();
     pickOf(OWNER);
     expect(window.location.search).toBe(`?person=${OWNER.id}`);
     expect(
@@ -2292,10 +2273,7 @@ describe('the Person panel', () => {
 
   it('swaps the panel for a pick of another Person', async () => {
     setUrl(OWNER.id);
-    renderMap();
-    await waitFor(() => {
-      expect(lastShell().search.disabled).toBe(false);
-    });
+    await renderReady();
     pickOf(PEOPLE[1]);
     expect(window.location.search).toBe(`?person=${PEOPLE[1].id}`);
     expect(personRoute).toHaveBeenCalledWith(
@@ -2305,22 +2283,8 @@ describe('the Person panel', () => {
 
   it('keeps the Person for a Place pick', async () => {
     setUrl(OWNER.id);
-    placesStub.mockResolvedValue(
-      Response.json([
-        {
-          id: PINS[0].placeId,
-          latitude: -33.9,
-          longitude: 18.4,
-          names: [{ name: 'Rietfontein' }],
-          precision: 'farm',
-          version: 1,
-        },
-      ])
-    );
-    renderMap();
-    await waitFor(() => {
-      expect(lastShell().search.disabled).toBe(false);
-    });
+    placesStub.mockResolvedValue(Response.json([rietfontein(PINS[0].placeId)]));
+    await renderReady();
     pickOf({ id: PINS[0].placeId }, 'place');
     expect(window.location.search).toBe(`?person=${OWNER.id}`);
   });
@@ -2331,10 +2295,7 @@ describe('the Person panel', () => {
         ? Promise.resolve(treeOf([PINS[0]]))
         : personRoute(url)
     );
-    renderMap();
-    await waitFor(() => {
-      expect(lastShell().search.disabled).toBe(false);
-    });
+    await renderReady();
     pickOf(PEOPLE[1]);
     expect(screen.queryByRole('status')).toBeNull();
     expect(window.location.search).toBe(`?person=${PEOPLE[1].id}`);
@@ -2364,10 +2325,7 @@ describe('the Person panel', () => {
           )
         : personRoute(url)
     );
-    renderMap();
-    await waitFor(() => {
-      expect(lastShell().search.disabled).toBe(false);
-    });
+    await renderReady();
 
     let result: { move?: { position?: number[]; zoom?: number } } = {};
 
@@ -2382,13 +2340,7 @@ describe('the Person panel', () => {
   });
 
   it('opens the panel and shows the filters toast when the filters hide the Pins', async () => {
-    renderMap();
-    await waitFor(() => {
-      expect(captions()).toBe(LOADED);
-    });
-    act(() =>
-      lastShell().filters.onChange({ ...NO_FILTERS, person: idOf(PEOPLE[1]) })
-    );
+    await renderHidden();
     pickOf(OWNER);
     expect(window.location.search).toBe(`?person=${OWNER.id}`);
     expect(screen.getByRole('status').textContent).toContain(
@@ -2444,10 +2396,8 @@ describe('the Person panel', () => {
     await within(panel()!).findByText('Example Place');
     fireEvent.click(within(panel()!).getAllByRole('button')[1]);
 
-    const [[move]] = shellMap.moveTo.mock.calls;
+    const move = expectMovedToFirstPin();
 
-    expect(move.position).toEqual([18.4, -33.9]);
-    expect(move.day).toBe(toDay('1840-01-01'));
     act(() => move.onEnd());
     expect(lastShell().pin.open.id).toBe(PINS[0].id);
     expect(panel()).not.toBeNull();
@@ -2455,16 +2405,7 @@ describe('the Person panel', () => {
 
   it('moves the map and says that the filters hide the Pins, when they hide the Pin of the row', async () => {
     setUrl(OWNER.id);
-    renderMap();
-    await waitFor(() => {
-      expect(captions()).toBe(LOADED);
-    });
-    act(() =>
-      lastShell().filters.onChange({
-        ...NO_FILTERS,
-        person: idOf(PEOPLE[1]),
-      })
-    );
+    await renderHidden();
     await within(panel()!).findByText('Example Place');
     fireEvent.click(within(panel()!).getAllByRole('button')[1]);
     expect(shellMap.moveTo).toHaveBeenCalledOnce();
@@ -2500,21 +2441,12 @@ describe('the Person panel', () => {
 
   // EXP-05, NFR-05 (M3.4.10)
   describe('the sheet on a phone', () => {
-    const desktop = window.matchMedia;
     const sheet = () => screen.queryByRole('dialog', { name: /./ });
     const heading = () => within(sheet()!).getByRole('heading');
 
     beforeEach(() => {
-      window.matchMedia = (() => ({
-        addEventListener: () => {},
-        matches: true,
-        removeEventListener: () => {},
-      })) as unknown as typeof window.matchMedia;
+      phoneOn();
       popupForm.value = 'inline';
-    });
-
-    afterEach(() => {
-      window.matchMedia = desktop;
     });
 
     it('draws no panel, and a closed sheet with no param', () => {
@@ -2598,10 +2530,7 @@ describe('the Person panel', () => {
         within(sheet()!).getByRole('button', { name: /from 1840/ })
       );
 
-      const [[move]] = shellMap.moveTo.mock.calls;
-
-      expect(move.position).toEqual([18.4, -33.9]);
-      expect(move.day).toBe(toDay('1840-01-01'));
+      expectMovedToFirstPin();
       expect(window.location.search).toBe('');
       expect(sheet()).toBeNull();
       expect(shellMap.foldSheet).not.toHaveBeenCalled();
@@ -2609,16 +2538,7 @@ describe('the Person panel', () => {
 
     it('gives the filters toast and folds the date sheet for a row of a hidden Pin', async () => {
       setUrl(OWNER.id);
-      renderMap();
-      await waitFor(() => {
-        expect(captions()).toBe(LOADED);
-      });
-      act(() =>
-        lastShell().filters.onChange({
-          ...NO_FILTERS,
-          person: idOf(PEOPLE[1]),
-        })
-      );
+      await renderHidden();
       await within(sheet()!).findByText('Example Place');
       fireEvent.click(
         within(sheet()!).getByRole('button', { name: /from 1840/ })
@@ -2631,10 +2551,7 @@ describe('the Person panel', () => {
     });
 
     it('opens from a search pick, and moves nothing', async () => {
-      renderMap();
-      await waitFor(() => {
-        expect(lastShell().search.disabled).toBe(false);
-      });
+      await renderReady();
       pickOf(OWNER);
       expect(window.location.search).toBe(`?person=${OWNER.id}`);
       expect(heading()).toHaveTextContent('Jan Rossouw');
@@ -2716,10 +2633,8 @@ describe('the Person panel', () => {
       expect(lastShell().pin).toBeUndefined();
       expect(shellMap.moveTo).toHaveBeenCalledOnce();
 
-      const [[move]] = shellMap.moveTo.mock.calls;
+      const move = expectMovedToFirstPin();
 
-      expect(move.position).toEqual([18.4, -33.9]);
-      expect(move.day).toBe(toDay('1840-01-01'));
       expect(move).not.toHaveProperty('onEnd');
       expect(screen.queryByRole('status')).toBeNull();
     });

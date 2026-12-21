@@ -42,33 +42,53 @@ export const FIRST_DRAW = 20_000;
  */
 export const slot = () => test.info().parallelIndex % 3;
 
-/** The event type of each Pin symbol that the map draws now. */
-export const shownTypes = async (page: Page) => {
+/** The `property` of each feature that the map draws now in `layer`. */
+const shownProperty = async (page: Page, layer: string, property: string) => {
   await settled(page);
   await page.waitForFunction(() => 'kinscapeMap' in window);
 
-  return page.evaluate(() => {
-    const { kinscapeMap } = window as unknown as TestWindow;
+  return page.evaluate(
+    ([layerId, key]) => {
+      const { kinscapeMap } = window as unknown as TestWindow;
 
-    return kinscapeMap
-      .queryRenderedFeatures(undefined, { layers: ['pins'] })
-      .map(feature => feature.properties.eventType);
-  });
+      return kinscapeMap
+        .queryRenderedFeatures(undefined, { layers: [layerId] })
+        .map(feature => feature.properties[key]);
+    },
+    [layer, property]
+  );
 };
+
+/** The event type of each Pin symbol that the map draws now. */
+export const shownTypes = (page: Page) =>
+  shownProperty(page, 'pins', 'eventType');
 
 /** The halo step of each uncertainty halo that the map draws now. */
-export const shownHalos = async (page: Page) => {
-  await settled(page);
-  await page.waitForFunction(() => 'kinscapeMap' in window);
+export const shownHalos = (page: Page) =>
+  shownProperty(page, 'pins-uncertainty', 'step');
 
-  return page.evaluate(() => {
-    const { kinscapeMap } = window as unknown as TestWindow;
+/** Waits for the first draw of the Pins on the map. */
+export const waitForPins = (page: Page) =>
+  expect
+    .poll(async () => (await shownTypes(page)).length, { timeout: FIRST_DRAW })
+    .toBeGreaterThan(0);
 
-    return kinscapeMap
-      .queryRenderedFeatures(undefined, { layers: ['pins-uncertainty'] })
-      .map(feature => feature.properties.step);
+/** Moves the map centre by a fixed step, without animation. */
+export const panMap = (page: Page) =>
+  page.evaluate(() => {
+    const { kinscapeMap: map } = window as unknown as TestWindow;
+    const { lat, lng } = map.getCenter();
+
+    map.jumpTo({ center: [lng + 0.2, lat - 0.1] });
   });
-};
+
+/** Zooms the map in by half a level, without animation. */
+export const zoomMapIn = (page: Page) =>
+  page.evaluate(() => {
+    const { kinscapeMap: map } = window as unknown as TestWindow;
+
+    map.jumpTo({ zoom: map.getZoom() + 0.5 });
+  });
 
 /**
  * Types the Map date, as the date field takes it. Before hydration the field has no Enter handler,
@@ -89,9 +109,7 @@ export const goTo = async (page: Page, date: string) => {
  * the list, so a test that adds a Pin at its Place leaves the first Pin to the other tests.
  */
 export const pickPin = async (page: Page, fromEnd?: number) => {
-  await expect
-    .poll(async () => (await shownTypes(page)).length, { timeout: FIRST_DRAW })
-    .toBeGreaterThan(0);
+  await waitForPins(page);
 
   return page.evaluate(wanted => {
     const { kinscapeMap: map } = window as unknown as TestWindow;
@@ -255,4 +273,42 @@ export const emptyPoint = async (
     },
     { away, from, within }
   );
+};
+
+/** The count of Polities that the map fills now. A fill, not a label: label collision can hide a Polity's name at small viewports. */
+export const drawnPolities = async (page: Page) => {
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+
+  return page.evaluate(() => {
+    const { kinscapeMap } = window as unknown as TestWindow;
+
+    return new Set(
+      kinscapeMap
+        .queryRenderedFeatures(undefined, { layers: ['polity-fills'] })
+        .map(feature => feature.properties.polity)
+    ).size;
+  });
+};
+
+/** The Map date field of the date dock. */
+export const dateField = (page: Page) =>
+  page.getByRole('textbox', { name: 'Date shown' });
+
+/** Types a date in the date field and presses Enter. */
+export const typeDate = async (page: Page, text: string) => {
+  await dateField(page).fill(text);
+  await dateField(page).press('Enter');
+};
+
+/** The URLs of the requests for the Polity boundary data, from now on. The array fills as requests go out. */
+export const trackPolityRequests = (page: Page) => {
+  const urls: string[] = [];
+
+  page.on('request', request => {
+    if (request.url().includes('/map/polities.geojson')) {
+      urls.push(request.url());
+    }
+  });
+
+  return urls;
 };

@@ -5,18 +5,33 @@ import { expect, test } from '@playwright/test';
 import type { TestWindow } from '@ks/e2e/types';
 
 import { goTo, slot } from '@ks/e2e/map-points';
-import { settled } from '@ks/e2e/settled';
+import { createPerson, surname } from '@ks/e2e/person-steps';
+import { fillPin, lookUpFarm } from '@ks/e2e/pin-steps';
 
-// A name no other test uses, so the Person field lists one row for it.
-const surname = () => `Synth${crypto.randomUUID().slice(0, 8)}`;
+/** Opens the map and the "Add a pin" panel, and gives the panel and its address field. */
+const openAddForm = async (page: Page) => {
+  await page.goto('/');
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+  await page.getByRole('button', { name: 'Add a pin' }).click();
 
-const createPerson = async (page: Page, family: string) => {
-  await page.goto('/people/new');
-  await settled(page);
-  await page.getByLabel('Given names').fill('Ana');
-  await page.getByLabel('Surname').fill(family);
-  await page.getByRole('button', { name: 'Save' }).click();
-  await page.waitForURL(url => url.pathname === '/people');
+  const form = page.getByRole('form', { name: 'Add a pin' });
+
+  return {
+    address: form.getByRole('combobox', { name: 'Address as recorded' }),
+    form,
+  };
+};
+
+/** Opens the "Add a pin" panel, fills a Pin of the Person and picks the fake suggestion "Example Farm". Gives the panel. */
+const fillFarmPin = async (page: Page, family: string, year: string) => {
+  await page.getByRole('button', { name: 'Add a pin' }).click();
+  await fillPin(page, family, year);
+
+  const form = page.getByRole('form', { name: 'Add a pin' });
+
+  await lookUpFarm(form);
+
+  return form;
 };
 
 /** The two numbers of "N of M shown on this date": the Pins that the map shows on the Map date, and all Pins. */
@@ -59,12 +74,7 @@ const savedPins = async (
 // PIN-01, PIN-02: the fake lookup answers "Example Farm" with one suggestion. A pick fills
 // Coordinates and Precision, keeps the address and centres the map on the point at zoom 10.
 test('looks up an address and picks the suggestion', async ({ page }) => {
-  await page.goto('/');
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-  await page.getByRole('button', { name: 'Add a pin' }).click();
-
-  const form = page.getByRole('form', { name: 'Add a pin' });
-  const address = form.getByRole('combobox', { name: 'Address as recorded' });
+  const { address, form } = await openAddForm(page);
   const lookUp = form.getByRole('button', { name: 'Look up' });
 
   await expect(lookUp).toBeDisabled();
@@ -98,11 +108,7 @@ test('looks up an address and picks the suggestion', async ({ page }) => {
 test('shows "No places match this address" for an unknown address', async ({
   page,
 }) => {
-  await page.goto('/');
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-  await page.getByRole('button', { name: 'Add a pin' }).click();
-
-  const form = page.getByRole('form', { name: 'Add a pin' });
+  const { form } = await openAddForm(page);
 
   await form
     .getByRole('combobox', { name: 'Address as recorded' })
@@ -117,12 +123,7 @@ test('shows "No places match this address" for an unknown address', async ({
 
 // NFR-08 (GEO.5): a list with rows ends with the credit line, and the arrow keys skip it.
 test('ends the results list with the Photon credit line', async ({ page }) => {
-  await page.goto('/');
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-  await page.getByRole('button', { name: 'Add a pin' }).click();
-
-  const form = page.getByRole('form', { name: 'Add a pin' });
-  const address = form.getByRole('combobox', { name: 'Address as recorded' });
+  const { address, form } = await openAddForm(page);
 
   await address.fill('Graaff-Reinet');
   await form.getByRole('button', { name: 'Look up' }).click();
@@ -140,12 +141,7 @@ test('ends the results list with the Photon credit line', async ({ page }) => {
 test('reaches the credit link with Tab and keeps the list open', async ({
   page,
 }) => {
-  await page.goto('/');
-  await page.waitForFunction(() => 'kinscapeMap' in window);
-  await page.getByRole('button', { name: 'Add a pin' }).click();
-
-  const form = page.getByRole('form', { name: 'Add a pin' });
-  const address = form.getByRole('combobox', { name: 'Address as recorded' });
+  const { address, form } = await openAddForm(page);
   const list = page.getByRole('listbox', { name: 'Address matches' });
 
   await address.fill('Graaff-Reinet');
@@ -194,21 +190,8 @@ test('saves a Pin at the point of a Look up pick with one new Place', async ({
 
   const known = new Set((await pinsAtFarm(page)).map(({ placeId }) => placeId));
 
-  await page.getByRole('button', { name: 'Add a pin' }).click();
-  await page.getByRole('combobox', { name: 'Person' }).fill(family);
-  await page.getByRole('option').filter({ hasText: family }).click();
-  await page.getByLabel('Event type').selectOption('residence');
-  await page.getByLabel('Date', { exact: true }).fill(year);
+  const form = await fillFarmPin(page, family, year);
 
-  const form = page.getByRole('form', { name: 'Add a pin' });
-  const address = form.getByRole('combobox', { name: 'Address as recorded' });
-
-  await address.fill('Example Farm');
-  await form.getByRole('button', { name: 'Look up' }).click();
-  await expect(
-    page.getByRole('listbox', { name: 'Address matches' })
-  ).toBeVisible();
-  await address.press('Enter');
   await form.getByRole('button', { name: 'Save' }).click();
   await expect(form).toHaveCount(0);
   await expect
@@ -251,21 +234,8 @@ test('saves the new Place with the name that "Use this name" fills', async ({
   };
   const known = new Set((await named()).map(({ id }) => id));
 
-  await page.getByRole('button', { name: 'Add a pin' }).click();
-  await page.getByRole('combobox', { name: 'Person' }).fill(family);
-  await page.getByRole('option').filter({ hasText: family }).click();
-  await page.getByLabel('Event type').selectOption('residence');
-  await page.getByLabel('Date', { exact: true }).fill(year);
+  const form = await fillFarmPin(page, family, year);
 
-  const form = page.getByRole('form', { name: 'Add a pin' });
-  const address = form.getByRole('combobox', { name: 'Address as recorded' });
-
-  await address.fill('Example Farm');
-  await form.getByRole('button', { name: 'Look up' }).click();
-  await expect(
-    page.getByRole('listbox', { name: 'Address matches' })
-  ).toBeVisible();
-  await address.press('Enter');
   await form.getByRole('button', { name: 'Use this name' }).click();
   await expect(form.getByLabel('Place name')).toHaveValue('Example Farm');
   await expect(form.getByRole('button', { name: 'Use this name' })).toHaveCount(
@@ -310,10 +280,7 @@ test('saves a Pin with no Place that shows at the Place of the earlier Pin', asy
   const form = page.getByRole('form', { name: 'Add a pin' });
   const open = async (year: string) => {
     await page.getByRole('button', { name: 'Add a pin' }).click();
-    await page.getByRole('combobox', { name: 'Person' }).fill(family);
-    await page.getByRole('option').filter({ hasText: family }).click();
-    await page.getByLabel('Event type').selectOption('residence');
-    await page.getByLabel('Date', { exact: true }).fill(year);
+    await fillPin(page, family, year);
   };
 
   await open(first);
@@ -404,12 +371,7 @@ test('saves a Pin for a new Person that shows inside its dates', async ({
   const beforeLater = await counts(page);
 
   await page.getByRole('button', { name: 'Add a pin' }).click();
-  await page.getByRole('combobox', { name: 'Person' }).fill(family);
-  await page.getByRole('option').filter({ hasText: family }).click();
-  await page.getByLabel('Event type').selectOption('residence');
-  await page
-    .getByLabel('Date', { exact: true })
-    .fill(`FROM ${dates.from} TO ${dates.to}`);
+  await fillPin(page, family, `FROM ${dates.from} TO ${dates.to}`);
   await page.getByLabel('Coordinates').fill('-33.93, 18.42');
 
   // The reload after the save waits until the test releases it. The save writes its Pin to the cache

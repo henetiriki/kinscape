@@ -1,37 +1,23 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const jar = vi.hoisted(() => ({ get: vi.fn() }));
-const adapters = vi.hoisted(() => ({ current: undefined as unknown }));
-const session = vi.hoisted(() => vi.fn());
+import '@ks/app/people/__tests__/people-page-mocks';
+import type { memoryStore } from '@ks/server/trees/memory-store.mts';
 
-vi.mock('next/headers', () => ({ cookies: async () => jar }));
-// Next's own errors continue; here that is the redirect.
-vi.mock('next/navigation', () => ({
-  unstable_rethrow: (error: unknown) => {
-    if (error instanceof Error && error.message.startsWith('redirect:')) {
-      throw error;
-    }
-  },
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
-}));
-vi.mock('@ks/server/adapters.mts', () => ({
-  appAdapters: () => adapters.current,
-}));
-vi.mock('@ks/server/auth/current.mts', () => ({
-  requireSession: session,
-  signOut: vi.fn(),
-}));
-
+import { phoneViewport } from '@ks/__tests__/phone-viewport';
+import {
+  addPerson,
+  jar,
+  overrideStore,
+  seedAccounts,
+  session,
+  signInFirst,
+} from '@ks/app/people/__tests__/people-page-setup';
 import Relationships, {
   metadata,
 } from '@ks/app/people/[id]/relationships/page';
 import { QueryProvider } from '@ks/app/QueryProvider';
-import { personInputSchema } from '@ks/lib/domain/persons/schemas.mts';
 import { relationshipInputSchema } from '@ks/lib/domain/relationships/schemas.mts';
-import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
-import { startSession } from '@ks/server/auth/sessions.mts';
-import { memoryStore } from '@ks/server/trees/memory-store.mts';
 
 const uuid = (kind: number, n: number) =>
   `01900000-0000-7000-${kind}000-${String(n).padStart(12, '0')}`;
@@ -56,51 +42,27 @@ type Seed = { store: ReturnType<typeof memoryStore>; token: string };
  * must never show. The cookie is the first Account's.
  */
 const setup = async ({ relationships = true } = {}): Promise<Seed> => {
-  const store = memoryStore();
-  const sessions = memorySessions();
-  const accounts = [];
-
-  for (const subject of ['a', 'b']) {
-    const added = await store.addAccount({
-      issuer: 'test',
-      subject,
-      treeName: `Tree ${subject}`,
-    });
-
-    if (!added.ok) throw new Error('setup failed');
-    accounts.push(added.value);
-  }
-
-  const [a, b] = accounts as { accountId: never; treeId: never }[];
-  const scope = (account: { accountId: never; treeId: never }) => ({
-    accountId: account.accountId,
-    treeId: account.treeId,
-  });
+  const seed = await seedAccounts();
+  const { a, b, store } = seed;
 
   for (const [n, surname, givenNames, dates] of PEOPLE) {
-    await store.addPerson({
-      ...scope(a),
-      person: personInputSchema.parse({
-        givenNames,
-        id: uuid(8, n),
-        surname,
-        ...dates,
-      }),
+    await addPerson(store, a, {
+      givenNames,
+      id: uuid(8, n),
+      surname,
+      ...dates,
     });
   }
 
-  await store.addPerson({
-    ...scope(b),
-    person: personInputSchema.parse({
-      givenNames: 'Stranger',
-      id: OTHERS,
-      surname: 'Pretorius',
-    }),
+  await addPerson(store, b, {
+    givenNames: 'Stranger',
+    id: OTHERS,
+    surname: 'Pretorius',
   });
 
   const add = (relationship: object) =>
     store.addRelationship({
-      ...scope(a),
+      ...a,
       relationship: relationshipInputSchema.parse(relationship),
     });
   const parentRelationship = (
@@ -129,21 +91,15 @@ const setup = async ({ relationships = true } = {}): Promise<Seed> => {
     });
   }
 
-  adapters.current = { sessions, store };
-
-  const token = await startSession(sessions, () => new Date(), {
-    accountId: a.accountId,
-    email: 'ada@example.test',
-  });
-
-  jar.get.mockReturnValue({ value: token });
-  session.mockResolvedValue({
-    accountId: a.accountId,
-    email: 'ada@example.test',
-  });
+  const token = await signInFirst(seed);
 
   return { store, token };
 };
+
+/** Reads each Person of the Tree but one. */
+const listWithout =
+  (store: Seed['store'], id: string) => async (scope: never) =>
+    (await store.listPersons(scope)).filter(person => person.id !== id);
 
 const open = async (id = ME, edit?: string | string[]) =>
   render(
@@ -216,20 +172,13 @@ describe('/people/{id}/relationships', () => {
   it('omits a Relationship when no read finds the Person at its other end', async () => {
     const { store } = await setup();
 
-    adapters.current = {
-      ...(adapters.current as object),
-      store: {
-        ...store,
-        findPerson: async (scope: { personId: string }) =>
-          scope.personId === uuid(8, 3)
-            ? undefined
-            : store.findPerson(scope as never),
-        listPersons: async (scope: never) =>
-          (await store.listPersons(scope)).filter(
-            person => person.id !== uuid(8, 3)
-          ),
-      },
-    };
+    overrideStore(store, {
+      findPerson: async (scope: { personId: string }) =>
+        scope.personId === uuid(8, 3)
+          ? undefined
+          : store.findPerson(scope as never),
+      listPersons: listWithout(store, uuid(8, 3)),
+    });
     await open();
 
     expect(rows('Parents')).toEqual([
@@ -241,16 +190,7 @@ describe('/people/{id}/relationships', () => {
   it('reads a related Person that the list of Persons lacks, as in a Tree past the list cap', async () => {
     const { store } = await setup();
 
-    adapters.current = {
-      ...(adapters.current as object),
-      store: {
-        ...store,
-        listPersons: async (scope: never) =>
-          (await store.listPersons(scope)).filter(
-            person => person.id !== uuid(8, 3)
-          ),
-      },
-    };
+    overrideStore(store, { listPersons: listWithout(store, uuid(8, 3)) });
     await open();
 
     expect(rows('Parents')).toEqual([
@@ -281,14 +221,10 @@ describe('/people/{id}/relationships', () => {
   it('shows the no-other notice in the picker of a Tree with one Person', async () => {
     const { store } = await setup();
 
-    adapters.current = {
-      ...(adapters.current as object),
-      store: {
-        ...store,
-        listPersons: async (scope: never) =>
-          (await store.listPersons(scope)).filter(person => person.id === ME),
-      },
-    };
+    overrideStore(store, {
+      listPersons: async (scope: never) =>
+        (await store.listPersons(scope)).filter(person => person.id === ME),
+    });
     await open();
     fireEvent.click(group('Spouses').getByRole('button', { name: 'Add' }));
 
@@ -354,92 +290,76 @@ describe('/people/{id}/relationships', () => {
 
 // PPL-02
 describe('a read that fails', () => {
+  const quietLog = () =>
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+  /** Checks the notice and the log, and gives the line under the title. */
+  const shownFailure = (log: ReturnType<typeof quietLog>) => {
+    screen.getByText("Relationships didn't load");
+    expect(log.mock.calls).toEqual([['Relationships page failed:', 'Error']]);
+    log.mockRestore();
+
+    return screen.getByText(/Each change saves at once\./).textContent;
+  };
+
   const failing = async (
     read: 'findPerson' | 'listPersons' | 'listRelationships'
   ) => {
     const { store } = await setup();
 
-    adapters.current = {
-      ...(adapters.current as object),
-      store: {
-        ...store,
-        [read]: async () => {
-          throw new Error('secret Botha');
-        },
+    overrideStore(store, {
+      [read]: async () => {
+        throw new Error('secret Botha');
       },
-    };
+    });
   };
 
   it('shows the notice with the name when the Relationships do not load, and logs the error name only', async () => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const log = quietLog();
 
     await failing('listRelationships');
     await open();
 
-    screen.getByText("Relationships didn't load");
     screen.getByRole('button', { name: 'Try again' });
     expect(screen.queryByRole('region')).toBeNull();
-    expect(screen.getByText(/Each change saves at once\./).textContent).toMatch(
-      /^Maria du Toit\./
-    );
-    expect(log.mock.calls).toEqual([['Relationships page failed:', 'Error']]);
-    log.mockRestore();
+    expect(shownFailure(log)).toMatch(/^Maria du Toit\./);
   });
 
   it('shows the notice with the name when the list of Persons does not load', async () => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const log = quietLog();
 
     await failing('listPersons');
     await open();
 
-    screen.getByText("Relationships didn't load");
-    expect(screen.getByText(/Each change saves at once\./).textContent).toMatch(
-      /^Maria du Toit\./
-    );
-    expect(log.mock.calls).toEqual([['Relationships page failed:', 'Error']]);
-    log.mockRestore();
+    expect(shownFailure(log)).toMatch(/^Maria du Toit\./);
   });
 
   it('shows the notice with no name when the Person does not load', async () => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const log = quietLog();
 
     await failing('findPerson');
     await open();
 
-    screen.getByText("Relationships didn't load");
-    expect(screen.getByText(/Each change saves at once\./).textContent).toBe(
-      'Each change saves at once.'
-    );
-    expect(log.mock.calls).toEqual([['Relationships page failed:', 'Error']]);
-    log.mockRestore();
+    expect(shownFailure(log)).toMatch(/^Each change saves at once\.$/);
   });
 
   it('shows the notice with no name when the read of the session throws', async () => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const log = quietLog();
 
     await setup();
     session.mockRejectedValue(new Error('secret Botha'));
     await open();
 
-    screen.getByText("Relationships didn't load");
-    expect(screen.getByText(/Each change saves at once\./).textContent).toBe(
-      'Each change saves at once.'
-    );
-    expect(log.mock.calls).toEqual([['Relationships page failed:', 'Error']]);
-    log.mockRestore();
+    expect(shownFailure(log)).toMatch(/^Each change saves at once\.$/);
   });
 
   it('logs "unknown" for a thrown value that is no Error', async () => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const log = quietLog();
     const { store } = await setup();
 
-    adapters.current = {
-      ...(adapters.current as object),
-      store: {
-        ...store,
-        listRelationships: () => Promise.reject('secret Botha'),
-      },
-    };
+    overrideStore(store, {
+      listRelationships: () => Promise.reject('secret Botha'),
+    });
     await open();
 
     expect(log.mock.calls).toEqual([['Relationships page failed:', 'unknown']]);
@@ -449,13 +369,9 @@ describe('a read that fails', () => {
   it('rethrows a redirect of Next', async () => {
     const { store } = await setup();
 
-    adapters.current = {
-      ...(adapters.current as object),
-      store: {
-        ...store,
-        findPerson: () => Promise.reject(new Error('redirect:/sign-in')),
-      },
-    };
+    overrideStore(store, {
+      findPerson: () => Promise.reject(new Error('redirect:/sign-in')),
+    });
 
     await expect(open()).rejects.toThrow('redirect:/sign-in');
   });
@@ -463,19 +379,7 @@ describe('a read that fails', () => {
 
 // NFR-05
 describe('on a phone', () => {
-  const desktop = window.matchMedia;
-
-  beforeEach(() => {
-    window.matchMedia = (() => ({
-      addEventListener: () => {},
-      matches: true,
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
-  });
-
-  afterEach(() => {
-    window.matchMedia = desktop;
-  });
+  phoneViewport();
 
   it('shows the notice and no Relationships', async () => {
     await setup();

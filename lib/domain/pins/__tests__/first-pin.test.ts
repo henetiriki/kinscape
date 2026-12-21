@@ -5,6 +5,10 @@ import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { MIN_DAY } from '@ks/lib/domain/map/map-date.mts';
+import {
+  BAPTISM_ID_ORDERS,
+  baptismsBeforeBirth,
+} from '@ks/lib/domain/pins/__tests__/baptisms';
 import { pinOf, unmappedOf } from '@ks/lib/domain/pins/__tests__/map-pin.ts';
 import { firstPinOf } from '@ks/lib/domain/pins/first-pin.mts';
 import { EVENT_WINDOW_YEARS } from '@ks/lib/domain/pins/shown.mts';
@@ -67,21 +71,14 @@ describe('firstPinOf', () => {
   });
 
   // EXP-05
-  it.each([
-    ['a1', 'a2'],
-    ['a2', 'a1'],
-  ])(
+  it.each(BAPTISM_ID_ORDERS)(
     'puts the earlier of two Baptisms before the birth first, for ids %s and %s',
     (idOf1848, idOf1849) => {
-      const life = { birth: fuzzyDateOf('EXACT', '1850-01-01') };
-      const early = pinOf('baptism', 'EXACT', '1848-03-01', {
-        id: idOf1848,
-        life,
-      });
-      const late = pinOf('baptism', 'EXACT', '1849-03-01', {
-        id: idOf1849,
-        life,
-      });
+      const { early, late } = baptismsBeforeBirth(
+        (id, date, life) => pinOf('baptism', 'EXACT', date, { id, life }),
+        idOf1848,
+        idOf1849
+      );
 
       expect(first([late, early])).toMatchObject({ pin: early });
       expect(first([early, late])).toMatchObject({ pin: early });

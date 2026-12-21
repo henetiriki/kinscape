@@ -8,6 +8,14 @@ const FULL = {
   KINSCAPE_SUPABASE_URL: 'https://example.supabase.co',
 };
 
+// Each of these makes `parseEnv` see a Vercel build.
+const ON_VERCEL = [
+  ['VERCEL', '1'],
+  ['VERCEL', ''],
+  ['VERCEL_ENV', 'production'],
+  ['VERCEL_ENV', ''],
+];
+
 // NFR-09
 describe('parseEnv', () => {
   it('returns the database and Supabase settings', () => {
@@ -160,12 +168,7 @@ describe('parseEnv with KINSCAPE_MEMORY_ADAPTERS', () => {
     );
   });
 
-  it.each([
-    ['VERCEL', '1'],
-    ['VERCEL', ''],
-    ['VERCEL_ENV', 'production'],
-    ['VERCEL_ENV', ''],
-  ])('refuses to start with %s=%j', (name, value) => {
+  it.each(ON_VERCEL)('refuses to start with %s=%j', (name, value) => {
     expect(() =>
       parseEnv({ KINSCAPE_MEMORY_ADAPTERS: '1', [name]: value })
     ).toThrow(/KINSCAPE_MEMORY_ADAPTERS/);
@@ -218,12 +221,7 @@ describe('parseEnv with KINSCAPE_MEMORY_SIGN_IN', () => {
     });
   });
 
-  it.each([
-    ['VERCEL', '1'],
-    ['VERCEL', ''],
-    ['VERCEL_ENV', 'production'],
-    ['VERCEL_ENV', ''],
-  ])('refuses to start with %s=%j', (name, value) => {
+  it.each(ON_VERCEL)('refuses to start with %s=%j', (name, value) => {
     expect(() => parseEnv({ ...ON, [name]: value })).toThrow(
       /KINSCAPE_MEMORY_SIGN_IN/
     );
@@ -267,12 +265,7 @@ describe('parseCaFile', () => {
     );
   });
 
-  it.each([
-    ['VERCEL', '1'],
-    ['VERCEL', ''],
-    ['VERCEL_ENV', 'production'],
-    ['VERCEL_ENV', ''],
-  ])('refuses to return it with %s=%j', (name, value) => {
+  it.each(ON_VERCEL)('refuses to return it with %s=%j', (name, value) => {
     expect(() =>
       parseCaFile({ KINSCAPE_DATABASE_CA_FILE: 'certs/ca.crt', [name]: value })
     ).toThrow(/KINSCAPE_DATABASE_CA_FILE/);

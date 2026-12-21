@@ -2,23 +2,44 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { createPerson, surname } from '@ks/e2e/person-steps';
 import { settled } from '@ks/e2e/settled';
-
-// A name no other test uses, so the list has one row for it.
-const surname = () => `Synth${crypto.randomUUID().slice(0, 8)}`;
 
 /** Saves a Person and returns the address of the Relationships page of that Person. */
 const create = async (page: Page, family: string, given: string) => {
-  await page.goto('/people/new');
-  await settled(page);
-  await page.getByLabel('Given names').fill(given);
-  await page.getByLabel('Surname').fill(family);
-  await page.getByRole('button', { name: 'Save' }).click();
-  await page.waitForURL(url => url.pathname === '/people');
+  await createPerson(page, family, given);
   await page.getByText(`${family}, ${given}`, { exact: true }).click();
   await page.waitForURL(/\/people\/[0-9a-f-]{36}$/);
 
   return `${new URL(page.url()).pathname}/relationships`;
+};
+
+/** Opens the "Add" dialog of a group and picks the Person `family, given`. */
+const pickRelative = async (
+  page: Page,
+  group: 'Children' | 'Parents' | 'Spouses',
+  family: string,
+  given: string
+) => {
+  await page
+    .getByRole('region', { name: group })
+    .getByRole('button', { name: 'Add' })
+    .click();
+  await page.getByLabel('Find a person').fill(family);
+  await page
+    .getByRole('button', { name: new RegExp(`${family}, ${given}`) })
+    .click();
+};
+
+/** Saves a Wife and a Husband, opens the Spouses dialog of the Wife and picks the Husband. */
+const pickHusband = async (page: Page) => {
+  const family = surname();
+  const first = await create(page, family, 'Wife');
+
+  await create(page, family, 'Husband');
+  await page.goto(first);
+  await settled(page);
+  await pickRelative(page, 'Spouses', family, 'Husband');
 };
 
 // PPL-02
@@ -31,14 +52,7 @@ test('an adoptive parent shows on both Relationships pages', async ({
 
   await page.goto(childPage);
   await settled(page);
-  await page
-    .getByRole('region', { name: 'Parents' })
-    .getByRole('button', { name: 'Add' })
-    .click();
-  await page.getByLabel('Find a person').fill(family);
-  await page
-    .getByRole('button', { name: new RegExp(`${family}, Parent`) })
-    .click();
+  await pickRelative(page, 'Parents', family, 'Parent');
   await page.getByRole('radio', { name: 'Adoptive' }).click();
   await page.getByRole('button', { name: 'Save' }).click();
 
@@ -71,26 +85,12 @@ test('a link that would make a cycle shows its reason and saves nothing', async 
   await create(page, family, 'Parent');
   await page.goto(childPage);
   await settled(page);
-  await page
-    .getByRole('region', { name: 'Parents' })
-    .getByRole('button', { name: 'Add' })
-    .click();
-  await page.getByLabel('Find a person').fill(family);
-  await page
-    .getByRole('button', { name: new RegExp(`${family}, Parent`) })
-    .click();
+  await pickRelative(page, 'Parents', family, 'Parent');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
 
   // The Parent now has the Child as a parent too: that makes the Child their own ancestor.
-  await page
-    .getByRole('region', { name: 'Children' })
-    .getByRole('button', { name: 'Add' })
-    .click();
-  await page.getByLabel('Find a person').fill(family);
-  await page
-    .getByRole('button', { name: new RegExp(`${family}, Parent`) })
-    .click();
+  await pickRelative(page, 'Children', family, 'Parent');
   await page.getByRole('button', { name: 'Save' }).click();
 
   await expect(page.getByText("This link isn't possible")).toBeVisible();
@@ -99,20 +99,7 @@ test('a link that would make a cycle shows its reason and saves nothing', async 
 
 // PPL-02
 test('a divorce edit stays after a reload', async ({ page }) => {
-  const family = surname();
-  const first = await create(page, family, 'Wife');
-
-  await create(page, family, 'Husband');
-  await page.goto(first);
-  await settled(page);
-  await page
-    .getByRole('region', { name: 'Spouses' })
-    .getByRole('button', { name: 'Add' })
-    .click();
-  await page.getByLabel('Find a person').fill(family);
-  await page
-    .getByRole('button', { name: new RegExp(`${family}, Husband`) })
-    .click();
+  await pickHusband(page);
   await page.getByLabel('Marriage').fill('1875');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -136,20 +123,7 @@ test('a divorce edit stays after a reload', async ({ page }) => {
 test('a divorce before the marriage shows the alert and saves nothing', async ({
   page,
 }) => {
-  const family = surname();
-  const first = await create(page, family, 'Wife');
-
-  await create(page, family, 'Husband');
-  await page.goto(first);
-  await settled(page);
-  await page
-    .getByRole('region', { name: 'Spouses' })
-    .getByRole('button', { name: 'Add' })
-    .click();
-  await page.getByLabel('Find a person').fill(family);
-  await page
-    .getByRole('button', { name: new RegExp(`${family}, Husband`) })
-    .click();
+  await pickHusband(page);
   await page.getByLabel('Marriage').fill('1890');
   await page.getByLabel('Divorce').fill('1875');
   await page.getByRole('button', { name: 'Save' }).click();

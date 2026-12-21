@@ -1,11 +1,12 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
 
+import { config, root } from '@ks/e2e/design-config';
 import { openScreen, wantedScreens } from '@ks/e2e/design-open';
 import { states } from '@ks/e2e/design-states';
 import {
@@ -13,22 +14,8 @@ import {
   changedPixels,
   compare,
   outcomeFor,
-  parseConfig,
   unionMask,
 } from '@ks/lib/design/check.mts';
-import { FIXTURES } from '@ks/server/auth/fixtures.mts';
-
-const root = process.cwd();
-const config = parseConfig(
-  JSON.parse(readFileSync(join(root, 'design/screens.json'), 'utf8')),
-  {
-    accounts: FIXTURES.map(({ email }) => email),
-    snapshots: readdirSync(join(root, 'design/source'))
-      .filter(file => file.endsWith('.html'))
-      .map(file => file.slice(0, -'.html'.length)),
-    states: Object.keys(states),
-  }
-);
 
 // The built page draws its map on a canvas, the snapshot in an svg.
 const HIDE_MAP =

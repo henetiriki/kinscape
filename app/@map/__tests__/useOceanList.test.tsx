@@ -96,6 +96,16 @@ const give1 = (id: string) =>
     `[data-give="${pinIdOf(id)}"]`
   ) as HTMLElement;
 
+// Presses "Give a place" of a row, and gives back the `rerender` of the Harness with the form open.
+const openFormFrom = (id: string) => {
+  const { rerender } = render(<Harness />);
+
+  fireEvent.click(give1(id));
+  rerender(<Harness formOpen />);
+
+  return rerender;
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   fetching.value = false;
@@ -230,10 +240,8 @@ describe('the focus', () => {
 
   // D10
   it('goes back to "Give a place" of the same row after Cancel, once the Pins stop loading', () => {
-    const { rerender } = render(<Harness />);
+    const rerender = openFormFrom('a2');
 
-    fireEvent.click(give1('a2'));
-    rerender(<Harness formOpen />);
     fetching.value = true;
     rerender(<Harness />);
     expect(document.activeElement).toBe(document.body);
@@ -243,20 +251,16 @@ describe('the focus', () => {
   });
 
   it('moves no focus after Cancel when the row is gone', () => {
-    const { rerender } = render(<Harness />);
+    const rerender = openFormFrom('a2');
 
-    fireEvent.click(give1('a2'));
-    rerender(<Harness formOpen />);
     rerender(<Harness unmapped={[PINS[0], PINS[2]]} />);
     expect(document.activeElement).toBe(document.body);
   });
 
   // D14
   it('goes to the first later row that stays after Save, and skips a row that leaves', () => {
-    const { rerender } = render(<Harness />);
+    const rerender = openFormFrom('a1');
 
-    fireEvent.click(give1('a1'));
-    rerender(<Harness formOpen />);
     // a1 left with the save, and a2 left when the Pins loaded again.
     rerender(<Harness saves={1} unmapped={[PINS[2]]} />);
     expect(document.activeElement).toBe(give1('a3'));
@@ -264,10 +268,8 @@ describe('the focus', () => {
 
   // D10
   it('goes to Close after Save when no later row stays', () => {
-    const { rerender } = render(<Harness />);
+    const rerender = openFormFrom('a3');
 
-    fireEvent.click(give1('a3'));
-    rerender(<Harness formOpen />);
     rerender(<Harness saves={1} unmapped={[PINS[0]]} />);
     expect(document.activeElement).toBe(
       screen.getByRole('button', { name: 'Close' })
@@ -276,20 +278,16 @@ describe('the focus', () => {
 
   // D11
   it('goes to the left panel after a Save that leaves no row', () => {
-    const { rerender } = render(<Harness />);
+    const rerender = openFormFrom('a3');
 
-    fireEvent.click(give1('a3'));
-    rerender(<Harness formOpen />);
     rerender(<Harness saves={1} unmapped={[]} />);
     expect(focusPanel).toHaveBeenCalledOnce();
   });
 
   // D11: the row leaves at once, and the Pins then load again.
   it('keeps the list while the Pins load after the last Save, then goes to the left panel', () => {
-    const { rerender } = render(<Harness />);
+    const rerender = openFormFrom('a3');
 
-    fireEvent.click(give1('a3'));
-    rerender(<Harness formOpen />);
     fetching.value = true;
     rerender(<Harness saves={1} unmapped={[]} />);
     expect(close).not.toHaveBeenCalled();
@@ -313,10 +311,8 @@ describe('the focus', () => {
 
   // D14: the Save ends after Cancel.
   it('goes to the next row when the row of a cancelled form leaves later', () => {
-    const { rerender } = render(<Harness />);
+    const rerender = openFormFrom('a2');
 
-    fireEvent.click(give1('a2'));
-    rerender(<Harness formOpen />);
     rerender(<Harness />);
     expect(document.activeElement).toBe(give1('a2'));
     // Another row leaves first: the focus stays.

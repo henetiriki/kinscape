@@ -3,6 +3,17 @@ import { expect, it } from 'vitest';
 
 import { PlacedAt } from '@ks/app/components/overlays/PlacedAt';
 
+/** Draws a list that starts past the element `#group`, and gives its `--clear`. */
+const clearOffset = () => {
+  render(
+    <PlacedAt clear='#group' gap='popup-gap' side='right' x={0} y={0}>
+      <p>List</p>
+    </PlacedAt>
+  );
+
+  return screen.getByTestId('placed-at').style.getPropertyValue('--clear');
+};
+
 // PIN-02, MAP-05
 it('sets the point and the gap token of its popup, and draws the child', () => {
   render(
@@ -54,27 +65,13 @@ it('starts past the element at the point that `clear` names', () => {
   group.id = 'group';
   Object.defineProperty(group, 'offsetWidth', { value: 150 });
   document.body.append(group);
-  render(
-    <PlacedAt clear='#group' gap='popup-gap' side='right' x={0} y={0}>
-      <p>List</p>
-    </PlacedAt>
-  );
-  expect(
-    screen.getByTestId('placed-at').style.getPropertyValue('--clear')
-  ).toBe('75px');
+  expect(clearOffset()).toBe('75px');
   group.remove();
 });
 
 // PIN-10
 it('keeps to the point when `clear` finds no element', () => {
-  render(
-    <PlacedAt clear='#group' gap='popup-gap' side='right' x={0} y={0}>
-      <p>List</p>
-    </PlacedAt>
-  );
-  expect(
-    screen.getByTestId('placed-at').style.getPropertyValue('--clear')
-  ).toBe('0px');
+  expect(clearOffset()).toBe('0px');
 });
 
 it('takes the other gap token for the Jurisdiction popup', () => {

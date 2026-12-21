@@ -1,15 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const session = vi.hoisted(() => vi.fn());
-const redirect = vi.hoisted(() =>
-  vi.fn((to: string) => {
-    throw new Error(`redirect:${to}`);
-  })
-);
-
-vi.mock('next/navigation', () => ({ redirect }));
-vi.mock('@ks/server/auth/current.mts', () => ({ currentSession: session }));
-
+import { session } from '@ks/__tests__/session-page-mocks';
 import Home from '@ks/app/page';
 
 beforeEach(() => {

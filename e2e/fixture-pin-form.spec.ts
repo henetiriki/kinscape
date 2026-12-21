@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
@@ -15,13 +15,26 @@ const addButton = (page: Page) =>
 
 const panel = (page: Page) => page.getByRole('form', { name: 'Add a pin' });
 
+const openPanel = async (page: Page) => {
+  await page.goto('/');
+  await settled(page);
+  await addButton(page).click();
+};
+
+/** Presses Esc twice: the first closes the open `list` and leaves the panel open, the second closes the panel. */
+const escClosesListFirst = async (page: Page, list: Locator) => {
+  await page.keyboard.press('Escape');
+  await expect(list).toHaveCount(0);
+  await expect(panel(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toHaveCount(0);
+};
+
 // PIN-01
 test('opens the panel from the button, and Cancel and Esc close it', async ({
   page,
 }) => {
-  await page.goto('/');
-  await settled(page);
-  await addButton(page).click();
+  await openPanel(page);
   await expect(panel(page)).toBeVisible();
   await expect(addButton(page)).toHaveCount(0);
   await page.getByRole('button', { name: 'Cancel' }).click();
@@ -57,9 +70,7 @@ test('asks for /data/people once, with the map', async ({ page }) => {
 test('shows the field errors and saves nothing when the fields are empty', async ({
   page,
 }) => {
-  await page.goto('/');
-  await settled(page);
-  await addButton(page).click();
+  await openPanel(page);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Choose a person.')).toBeVisible();
   await expect(page.getByText('Choose an event type.')).toBeVisible();
@@ -71,9 +82,7 @@ test('shows the field errors and saves nothing when the fields are empty', async
 // PIN-01: the list of the Person field paints above the date dock.
 test('draws the Person list above the date dock', async ({ page }) => {
   await page.setViewportSize({ height: 560, width: 1280 });
-  await page.goto('/');
-  await settled(page);
-  await addButton(page).click();
+  await openPanel(page);
   await page.getByRole('combobox', { name: 'Person' }).fill('a');
 
   const list = page.getByRole('listbox', { name: 'People' });
@@ -104,28 +113,20 @@ test('draws the Person list above the date dock', async ({ page }) => {
 
 // PIN-01: an Esc that closes the Person list leaves the panel open, and the next Esc closes it.
 test('closes only the Person list on the first Esc', async ({ page }) => {
-  await page.goto('/');
-  await settled(page);
-  await addButton(page).click();
+  await openPanel(page);
   await page.getByRole('combobox', { name: 'Person' }).fill('Maria');
 
   const list = page.getByRole('listbox', { name: 'People' });
 
   await expect(list).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(list).toHaveCount(0);
-  await expect(panel(page)).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(panel(page)).toHaveCount(0);
+  await escClosesListFirst(page, list);
 });
 
 // PIN-01: the date field of the dock owns its Esc, which undoes an edit.
 test('keeps the panel open on an Esc in the date field of the dock', async ({
   page,
 }) => {
-  await page.goto('/');
-  await settled(page);
-  await addButton(page).click();
+  await openPanel(page);
   await expect(panel(page)).toBeVisible();
   await page.getByRole('textbox', { name: 'Date shown' }).fill('1900');
   await page.keyboard.press('Escape');
@@ -135,9 +136,7 @@ test('keeps the panel open on an Esc in the date field of the dock', async ({
 // PIN-01: a scroll of the panel body closes the Person list.
 test('closes the Person list when the panel body scrolls', async ({ page }) => {
   await page.setViewportSize({ height: 500, width: 1280 });
-  await page.goto('/');
-  await settled(page);
-  await addButton(page).click();
+  await openPanel(page);
   await page.getByRole('combobox', { name: 'Person' }).fill('a');
   await expect(page.getByRole('listbox', { name: 'People' })).toBeVisible();
   await panel(page)
@@ -172,20 +171,23 @@ const RIETFONTEIN = place(
 /** Answers `/data/places` with `places`, and opens the panel with the Place name field enabled. */
 const openWithPlaces = async (page: Page, places: unknown[]) => {
   await page.route('**/data/places', route => route.fulfill({ json: places }));
-  await page.goto('/');
-  await settled(page);
-  await addButton(page).click();
+  await openPanel(page);
   await expect(panel(page).getByLabel('Place name')).toBeEnabled();
+};
+
+/** Opens the panel with Rietfontein as the one Place, types "Riet" and gives the list of Places. */
+const typeRiet = async (page: Page) => {
+  await openWithPlaces(page, [RIETFONTEIN]);
+  await panel(page).getByLabel('Place name').fill('Riet');
+
+  return page.getByRole('listbox', { name: 'Places' });
 };
 
 // EXP-04, PIN-01: a pick sets the point and the precision of the Place, and fixes both.
 test('lists a named Place under the field and fixes Coordinates and Precision on a pick', async ({
   page,
 }) => {
-  await openWithPlaces(page, [RIETFONTEIN]);
-  await panel(page).getByLabel('Place name').fill('Riet');
-
-  const list = page.getByRole('listbox', { name: 'Places' });
+  const list = await typeRiet(page);
 
   await expect(list.getByRole('option')).toHaveCount(1);
   await list.getByRole('option').click();
@@ -210,17 +212,10 @@ test('lists a named Place under the field and fixes Coordinates and Precision on
 
 // EXP-04: the first Esc closes the list and leaves the panel open.
 test('closes only the Places list on the first Esc', async ({ page }) => {
-  await openWithPlaces(page, [RIETFONTEIN]);
-  await panel(page).getByLabel('Place name').fill('Riet');
-
-  const list = page.getByRole('listbox', { name: 'Places' });
+  const list = await typeRiet(page);
 
   await expect(list).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(list).toHaveCount(0);
-  await expect(panel(page)).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(panel(page)).toHaveCount(0);
+  await escClosesListFirst(page, list);
 });
 
 // EXP-04, M3.3.12 D4: the row shows the name on the Map date.

@@ -123,6 +123,79 @@ const NO_TREE: SeedAccount = {
   trees: [],
 };
 
+/** Adds an Account with one Tree. Throws if the store refuses. */
+const addTree = async (store: TreeStore, subject: string, treeName: string) => {
+  const added = await store.addAccount({ issuer: 'test', subject, treeName });
+
+  if (!added.ok) {
+    throw new Error('setup failed');
+  }
+
+  return added.value;
+};
+
+const oneTree = (store: TreeStore) => addTree(store, 'a', 'Tree A');
+
+const twoTrees = async (store: TreeStore) => ({
+  a: await oneTree(store),
+  b: await addTree(store, 'b', 'Tree B'),
+});
+
+/** The ids that a client can send and no UUID matches: an Account or a Tree that is not a UUID. */
+const malformedScopes = (a: TreeScope) => ({
+  bad: { accountId: MALFORMED_ACCOUNT, treeId: a.treeId },
+  badTree: { accountId: a.accountId, treeId: MALFORMED_TREE },
+});
+
+/** Two Trees; Tree A holds Persons 1 to 3 and Tree B holds Person 4. */
+const withPersons = async (store: TreeStore) => {
+  const trees = await twoTrees(store);
+
+  for (const id of [ID_1, ID_2, ID_3]) {
+    await store.addPerson({ ...trees.a, person: personOf(id, {}) });
+  }
+
+  await store.addPerson({ ...trees.b, person: personOf(ID_4, {}) });
+
+  return trees;
+};
+
+/** Pins Persons 1 to 3 to Place 1, one Pin each. Returns each save. */
+const pinThree = async (store: TreeStore, a: TreeScope) => {
+  const saved = [];
+
+  for (const [pinId, personId] of [
+    [PIN_1, ID_1],
+    [PIN_2, ID_2],
+    [PIN_3, ID_3],
+  ]) {
+    saved.push(await store.addPin({ ...a, pin: pinOf(pinId, { personId }) }));
+  }
+
+  return saved;
+};
+
+/** `addPinAt` refuses a Pin for Person 4, who is in the other Tree. */
+const expectPinAtRefused = async (
+  store: TreeStore,
+  a: TreeScope,
+  place: PlaceInput
+) => {
+  expect(
+    await store.addPinAt({
+      ...a,
+      pin: pinOf(PIN_1, { personId: ID_4 }),
+      place,
+    })
+  ).toEqual(NOT_FOUND);
+};
+
+/** What `updatePin` returns for a Pin that it saved at version 2. */
+const savedAtTwo = (pin: PinInput) => ({
+  ok: true,
+  value: { ...pin, version: 2 },
+});
+
 /** The suite every TreeStore adapter passes (NFR-09, NFR-10). Data is synthetic. */
 export const runTreeStoreContract = (
   name: string,
@@ -142,6 +215,30 @@ export const runTreeStoreContract = (
       } finally {
         await close();
       }
+    };
+
+    /** An update with a version that is no positive integer that fits a column gives `conflict`. */
+    const itConflictsOnBadVersion = (
+      setup: (store: TreeStore) => Promise<{ a: TreeScope }>,
+      write: (
+        store: TreeStore,
+        a: TreeScope,
+        version: number
+      ) => Promise<unknown>
+    ) => {
+      it.each([0, 1.5, Number.NaN, 2 ** 31, -1])(
+        'gives conflict for the version %s',
+        async version => {
+          await withStore(async store => {
+            const { a } = await setup(store);
+
+            expect(await write(store, a, version)).toEqual({
+              error: 'conflict',
+              ok: false,
+            });
+          });
+        }
+      );
     };
 
     // NFR-09
@@ -169,27 +266,14 @@ export const runTreeStoreContract = (
     // NFR-09
     it('treats another Account’s Tree as a Tree that does not exist', async () => {
       await withStore(async store => {
-        const a = await store.addAccount({
-          issuer: 'test',
-          subject: 'a',
-          treeName: 'Tree A',
-        });
-        const b = await store.addAccount({
-          issuer: 'test',
-          subject: 'b',
-          treeName: 'Tree B',
-        });
-
-        if (!a.ok || !b.ok) {
-          throw new Error('setup failed');
-        }
+        const { a, b } = await twoTrees(store);
 
         const cross = await store.findTree({
-          accountId: b.value.accountId,
-          treeId: a.value.treeId,
+          accountId: b.accountId,
+          treeId: a.treeId,
         });
         const missing = await store.findTree({
-          accountId: b.value.accountId,
+          accountId: b.accountId,
           treeId: MISSING_TREE,
         });
 
@@ -198,7 +282,7 @@ export const runTreeStoreContract = (
         expect(
           await store.findTree({
             accountId: MISSING_ACCOUNT,
-            treeId: a.value.treeId,
+            treeId: a.treeId,
           })
         ).toBeUndefined();
       });
@@ -226,18 +310,10 @@ export const runTreeStoreContract = (
     // NFR-03
     it('finds an Account by issuer and subject', async () => {
       await withStore(async store => {
-        const added = await store.addAccount({
-          issuer: 'test',
-          subject: 'a',
-          treeName: 'Tree A',
-        });
-
-        if (!added.ok) {
-          throw new Error('setup failed');
-        }
+        const added = await oneTree(store);
 
         expect(await store.findAccount('test', 'a')).toEqual({
-          id: added.value.accountId,
+          id: added.accountId,
         });
         expect(await store.findAccount('other', 'a')).toBeUndefined();
         expect(await store.findAccount('test', 'b')).toBeUndefined();
@@ -247,26 +323,13 @@ export const runTreeStoreContract = (
     // NFR-03
     it('finds only the Trees of the Account asked about', async () => {
       await withStore(async store => {
-        const a = await store.addAccount({
-          issuer: 'test',
-          subject: 'a',
-          treeName: 'Tree A',
-        });
-        const b = await store.addAccount({
-          issuer: 'test',
-          subject: 'b',
-          treeName: 'Tree B',
-        });
+        const { a, b } = await twoTrees(store);
 
-        if (!a.ok || !b.ok) {
-          throw new Error('setup failed');
-        }
-
-        expect(await store.findTrees(a.value.accountId)).toEqual([
-          { id: a.value.treeId, name: 'Tree A' },
+        expect(await store.findTrees(a.accountId)).toEqual([
+          { id: a.treeId, name: 'Tree A' },
         ]);
-        expect(await store.findTrees(b.value.accountId)).toEqual([
-          { id: b.value.treeId, name: 'Tree B' },
+        expect(await store.findTrees(b.accountId)).toEqual([
+          { id: b.treeId, name: 'Tree B' },
         ]);
         expect(await store.findTrees(MISSING_ACCOUNT)).toEqual([]);
       });
@@ -275,26 +338,18 @@ export const runTreeStoreContract = (
     // NFR-03
     it('treats an id that is not a UUID as one that matches nothing', async () => {
       await withStore(async store => {
-        const added = await store.addAccount({
-          issuer: 'test',
-          subject: 'a',
-          treeName: 'Tree A',
-        });
-
-        if (!added.ok) {
-          throw new Error('setup failed');
-        }
+        const added = await oneTree(store);
 
         expect(await store.findTrees(MALFORMED_ACCOUNT)).toEqual([]);
         expect(
           await store.findTree({
             accountId: MALFORMED_ACCOUNT,
-            treeId: added.value.treeId,
+            treeId: added.treeId,
           })
         ).toBeUndefined();
         expect(
           await store.findTree({
-            accountId: added.value.accountId,
+            accountId: added.accountId,
             treeId: MALFORMED_TREE,
           })
         ).toBeUndefined();
@@ -334,25 +389,6 @@ export const runTreeStoreContract = (
         expect(one.ok && two.ok).toBe(true);
       });
     });
-
-    const twoTrees = async (store: TreeStore) => {
-      const a = await store.addAccount({
-        issuer: 'test',
-        subject: 'a',
-        treeName: 'Tree A',
-      });
-      const b = await store.addAccount({
-        issuer: 'test',
-        subject: 'b',
-        treeName: 'Tree B',
-      });
-
-      if (!a.ok || !b.ok) {
-        throw new Error('setup failed');
-      }
-
-      return { a: a.value, b: b.value };
-    };
 
     /** Every id of a read, page by page, until a page is empty. */
     const readAll = async <Id extends string>(
@@ -627,8 +663,7 @@ export const runTreeStoreContract = (
       it('treats an id that is not a UUID as one that matches nothing', async () => {
         await withStore(async store => {
           const { a } = await twoTrees(store);
-          const bad = { accountId: MALFORMED_ACCOUNT, treeId: a.treeId };
-          const badTree = { accountId: a.accountId, treeId: MALFORMED_TREE };
+          const { bad, badTree } = malformedScopes(a);
 
           expect(await store.listPersons(bad)).toEqual([]);
           expect(await store.listPersons(badTree)).toEqual([]);
@@ -680,24 +715,15 @@ export const runTreeStoreContract = (
       });
 
       // NFR-09
-      it.each([0, 1.5, Number.NaN, 2 ** 31, -1])(
-        'gives conflict for the version %s',
-        async version => {
-          await withStore(async store => {
-            const { a } = await twoTrees(store);
+      itConflictsOnBadVersion(twoTrees, async (store, a, version) => {
+        await store.addPerson({ ...a, person: personOf(ID_1, {}) });
 
-            await store.addPerson({ ...a, person: personOf(ID_1, {}) });
-
-            expect(
-              await store.updatePerson({
-                ...a,
-                person: personOf(ID_1, { surname: 'New' }),
-                version,
-              })
-            ).toEqual({ error: 'conflict', ok: false });
-          });
-        }
-      );
+        return store.updatePerson({
+          ...a,
+          person: personOf(ID_1, { surname: 'New' }),
+          version,
+        });
+      });
 
       // NFR-09
       it('returns copies that a caller may change', async () => {
@@ -750,19 +776,6 @@ export const runTreeStoreContract = (
     });
 
     describe('relationships', () => {
-      /** Two Trees; Tree A holds Persons 1 to 3 and Tree B holds Person 4. */
-      const withPersons = async (store: TreeStore) => {
-        const trees = await twoTrees(store);
-
-        for (const id of [ID_1, ID_2, ID_3]) {
-          await store.addPerson({ ...trees.a, person: personOf(id, {}) });
-        }
-
-        await store.addPerson({ ...trees.b, person: personOf(ID_4, {}) });
-
-        return trees;
-      };
-
       // PPL-02
       it('reads back a spouse married ABT 1870 and divorced 1885', async () => {
         await withStore(async store => {
@@ -1082,8 +1095,7 @@ export const runTreeStoreContract = (
       it('treats an id that is not a UUID as one that matches nothing', async () => {
         await withStore(async store => {
           const { a } = await withPersons(store);
-          const bad = { accountId: MALFORMED_ACCOUNT, treeId: a.treeId };
-          const badTree = { accountId: a.accountId, treeId: MALFORMED_TREE };
+          const { bad, badTree } = malformedScopes(a);
           const badId = {
             ...parentOf(REL_1, ID_1, ID_2),
             id: 'nope',
@@ -1158,27 +1170,18 @@ export const runTreeStoreContract = (
       });
 
       // NFR-09
-      it.each([0, 1.5, Number.NaN, 2 ** 31, -1])(
-        'gives conflict for the version %s',
-        async version => {
-          await withStore(async store => {
-            const { a } = await withPersons(store);
+      itConflictsOnBadVersion(withPersons, async (store, a, version) => {
+        await store.addRelationship({
+          ...a,
+          relationship: parentOf(REL_1, ID_1, ID_2),
+        });
 
-            await store.addRelationship({
-              ...a,
-              relationship: parentOf(REL_1, ID_1, ID_2),
-            });
-
-            expect(
-              await store.updateRelationship({
-                ...a,
-                relationship: parentOf(REL_1, ID_1, ID_2),
-                version,
-              })
-            ).toEqual({ error: 'conflict', ok: false });
-          });
-        }
-      );
+        return store.updateRelationship({
+          ...a,
+          relationship: parentOf(REL_1, ID_1, ID_2),
+          version,
+        });
+      });
 
       // NFR-09
       it('returns copies that a caller may change', async () => {
@@ -1401,8 +1404,7 @@ export const runTreeStoreContract = (
       it('treats an id that is not a UUID as one that matches nothing', async () => {
         await withStore(async store => {
           const { a } = await twoTrees(store);
-          const bad = { accountId: MALFORMED_ACCOUNT, treeId: a.treeId };
-          const badTree = { accountId: a.accountId, treeId: MALFORMED_TREE };
+          const { bad, badTree } = malformedScopes(a);
           const badId = { ...placeOf(PLACE_1, {}), id: 'nope' } as PlaceInput;
 
           expect(await store.listPlaces(bad)).toEqual([]);
@@ -1451,24 +1453,15 @@ export const runTreeStoreContract = (
       });
 
       // NFR-09
-      it.each([0, 1.5, Number.NaN, 2 ** 31, -1])(
-        'gives conflict for the version %s',
-        async version => {
-          await withStore(async store => {
-            const { a } = await twoTrees(store);
+      itConflictsOnBadVersion(twoTrees, async (store, a, version) => {
+        await store.addPlace({ ...a, place: placeOf(PLACE_1, {}) });
 
-            await store.addPlace({ ...a, place: placeOf(PLACE_1, {}) });
-
-            expect(
-              await store.updatePlace({
-                ...a,
-                place: placeOf(PLACE_1, {}),
-                version,
-              })
-            ).toEqual({ error: 'conflict', ok: false });
-          });
-        }
-      );
+        return store.updatePlace({
+          ...a,
+          place: placeOf(PLACE_1, {}),
+          version,
+        });
+      });
 
       // NFR-09
       it('returns copies that a caller may change', async () => {
@@ -1504,6 +1497,19 @@ export const runTreeStoreContract = (
         const trees = await twoTrees(store);
 
         await store.addPlace({ ...trees.a, place: placeOf(PLACE_1, {}) });
+
+        return trees;
+      };
+
+      /** `withPlace`, with Place 1 named `PE` at version 1. */
+      const withPeName = async (store: TreeStore) => {
+        const trees = await withPlace(store);
+
+        await store.replacePlaceNames({
+          ...trees.a,
+          ...namesInput(PLACE_1, [PE]),
+          version: 1,
+        });
 
         return trees;
       };
@@ -1587,13 +1593,7 @@ export const runTreeStoreContract = (
       // EXP-04: a save with this version conflicts if the names changed after the read.
       it('lists the Place version that it read with the names', async () => {
         await withStore(async store => {
-          const { a } = await withPlace(store);
-
-          await store.replacePlaceNames({
-            ...a,
-            ...namesInput(PLACE_1, [PE]),
-            version: 1,
-          });
+          const { a } = await withPeName(store);
 
           expect((await store.listPlaceNames(a))[0].version).toBe(2);
 
@@ -1768,13 +1768,7 @@ export const runTreeStoreContract = (
       // EXP-04
       it('gives conflict for an old version and changes nothing', async () => {
         await withStore(async store => {
-          const { a } = await withPlace(store);
-
-          await store.replacePlaceNames({
-            ...a,
-            ...namesInput(PLACE_1, [PE]),
-            version: 1,
-          });
+          const { a } = await withPeName(store);
 
           for (const version of [1, 0, 1.5, Number.NaN, 2 ** 31, -1]) {
             expect(
@@ -1900,17 +1894,12 @@ export const runTreeStoreContract = (
     describe('pins', () => {
       /** Two Trees; Tree A holds Persons 1 to 3 and Places 1 and 2. Tree B holds Person 4 and Place 3. */
       const withRows = async (store: TreeStore) => {
-        const trees = await twoTrees(store);
-
-        for (const id of [ID_1, ID_2, ID_3]) {
-          await store.addPerson({ ...trees.a, person: personOf(id, {}) });
-        }
+        const trees = await withPersons(store);
 
         for (const id of [PLACE_1, PLACE_2]) {
           await store.addPlace({ ...trees.a, place: placeOf(id, {}) });
         }
 
-        await store.addPerson({ ...trees.b, person: personOf(ID_4, {}) });
         await store.addPlace({ ...trees.b, place: placeOf(PLACE_3, {}) });
 
         return trees;
@@ -1943,16 +1932,7 @@ export const runTreeStoreContract = (
         await withStore(async store => {
           const { a } = await withRows(store);
 
-          for (const [pinId, personId] of [
-            [PIN_1, ID_1],
-            [PIN_2, ID_2],
-            [PIN_3, ID_3],
-          ]) {
-            const added = await store.addPin({
-              ...a,
-              pin: pinOf(pinId, { personId }),
-            });
-
+          for (const added of await pinThree(store, a)) {
             expect(added.ok).toBe(true);
           }
 
@@ -2005,13 +1985,7 @@ export const runTreeStoreContract = (
         await withStore(async store => {
           const { a } = await withRows(store);
 
-          expect(
-            await store.addPinAt({
-              ...a,
-              pin: pinOf(PIN_1, { personId: ID_4 }),
-              place: placeOf(PLACE_4, {}),
-            })
-          ).toEqual(NOT_FOUND);
+          await expectPinAtRefused(store, a, placeOf(PLACE_4, {}));
           expect(
             await store.findPlace({ ...a, placeId: PLACE_4 })
           ).toBeUndefined();
@@ -2025,13 +1999,7 @@ export const runTreeStoreContract = (
         await withStore(async store => {
           const { a } = await withRows(store);
 
-          expect(
-            await store.addPinAt({
-              ...a,
-              pin: pinOf(PIN_1, { personId: ID_4 }),
-              place: placeOf(PLACE_1, {}),
-            })
-          ).toEqual(NOT_FOUND);
+          await expectPinAtRefused(store, a, placeOf(PLACE_1, {}));
           expect(
             (await store.findPlace({ ...a, placeId: PLACE_1 }))?.version
           ).toBe(1);
@@ -2129,6 +2097,12 @@ export const runTreeStoreContract = (
           placeId,
           version,
         }));
+      /** Only Place 4 has names, at version 1: the name `RIET`. */
+      const expectOnlyRiet = async (store: TreeStore, a: TreeScope) => {
+        expect(await namesOf(store, a)).toEqual([
+          { names: [RIET], placeId: PLACE_4, version: 1 },
+        ]);
+      };
       /** A named Place 1 beside the Pins of `withRows`. */
       const withNamedPlace = async (store: TreeStore) => {
         const trees = await withRows(store);
@@ -2160,9 +2134,7 @@ export const runTreeStoreContract = (
               })
             ).ok
           ).toBe(true);
-          expect(await namesOf(store, a)).toEqual([
-            { names: [RIET], placeId: PLACE_4, version: 1 },
-          ]);
+          await expectOnlyRiet(store, a);
           expect((await store.findPin({ ...a, pinId: PIN_1 }))?.placeId).toBe(
             PLACE_4
           );
@@ -2203,9 +2175,7 @@ export const runTreeStoreContract = (
           expect(await store.addPinAt({ ...input, name: 'Other' })).toEqual(
             first
           );
-          expect(await namesOf(store, a)).toEqual([
-            { names: [RIET], placeId: PLACE_4, version: 1 },
-          ]);
+          await expectOnlyRiet(store, a);
           expect(
             (
               await store.addPinAt({
@@ -2216,9 +2186,7 @@ export const runTreeStoreContract = (
               })
             ).ok
           ).toBe(true);
-          expect(await namesOf(store, a)).toEqual([
-            { names: [RIET], placeId: PLACE_4, version: 1 },
-          ]);
+          await expectOnlyRiet(store, a);
           expect(await versionOf(store, a, PLACE_1)).toBe(1);
         });
       });
@@ -2368,9 +2336,7 @@ export const runTreeStoreContract = (
               })
             ).ok
           ).toBe(true);
-          expect(await namesOf(store, a)).toEqual([
-            { names: [RIET], placeId: PLACE_4, version: 1 },
-          ]);
+          await expectOnlyRiet(store, a);
           expect(
             await store.updatePinAt({
               ...a,
@@ -2380,9 +2346,7 @@ export const runTreeStoreContract = (
               version: 9,
             })
           ).toEqual({ error: 'conflict', ok: false });
-          expect(await namesOf(store, a)).toEqual([
-            { names: [RIET], placeId: PLACE_4, version: 1 },
-          ]);
+          await expectOnlyRiet(store, a);
         });
       });
 
@@ -2391,13 +2355,7 @@ export const runTreeStoreContract = (
         await withStore(async store => {
           const { a } = await withRows(store);
 
-          for (const [pinId, personId] of [
-            [PIN_1, ID_1],
-            [PIN_2, ID_2],
-            [PIN_3, ID_3],
-          ]) {
-            await store.addPin({ ...a, pin: pinOf(pinId, { personId }) });
-          }
+          await pinThree(store, a);
 
           const place = placeOf(PLACE_4, { precision: 'farm' });
           const pin = pinOf(PIN_1, { eventType: 'death', placeId: PLACE_1 });
@@ -2668,7 +2626,7 @@ export const runTreeStoreContract = (
 
           expect(
             await store.updatePin({ ...a, pin: next, version: 1 })
-          ).toEqual({ ok: true, value: { ...next, version: 2 } });
+          ).toEqual(savedAtTwo(next));
           expect(
             await store.updatePin({
               ...a,
@@ -2741,7 +2699,7 @@ export const runTreeStoreContract = (
 
             expect(
               await store.updatePin({ ...a, pin: next, version: 1 })
-            ).toEqual({ ok: true, value: { ...next, version: 2 } });
+            ).toEqual(savedAtTwo(next));
             expect(
               await store.findPin({ ...a, pinId: PIN_1 })
             ).not.toHaveProperty('placeId');
@@ -2762,7 +2720,7 @@ export const runTreeStoreContract = (
 
             expect(
               await store.updatePin({ ...a, pin: next, version: 1 })
-            ).toEqual({ ok: true, value: { ...next, version: 2 } });
+            ).toEqual(savedAtTwo(next));
           });
         });
 
@@ -2850,7 +2808,7 @@ export const runTreeStoreContract = (
       it('treats an id that is not a UUID as one that matches nothing', async () => {
         await withStore(async store => {
           const { a } = await withRows(store);
-          const badTree = { accountId: a.accountId, treeId: MALFORMED_TREE };
+          const { badTree } = malformedScopes(a);
           const badId = { ...pinOf(PIN_1), id: 'nope' } as PinInput;
           const badPerson = { ...pinOf(PIN_1), personId: 'nope' } as PinInput;
           const badPlace = { ...pinOf(PIN_1), placeId: 'nope' } as PinInput;
@@ -2918,20 +2876,11 @@ export const runTreeStoreContract = (
       });
 
       // NFR-09
-      it.each([0, 1.5, Number.NaN, 2 ** 31, -1])(
-        'gives conflict for the version %s',
-        async version => {
-          await withStore(async store => {
-            const { a } = await withRows(store);
+      itConflictsOnBadVersion(withRows, async (store, a, version) => {
+        await store.addPin({ ...a, pin: pinOf(PIN_1) });
 
-            await store.addPin({ ...a, pin: pinOf(PIN_1) });
-
-            expect(
-              await store.updatePin({ ...a, pin: pinOf(PIN_1), version })
-            ).toEqual({ error: 'conflict', ok: false });
-          });
-        }
-      );
+        return store.updatePin({ ...a, pin: pinOf(PIN_1), version });
+      });
 
       // NFR-09
       it('returns copies that a caller may change', async () => {
@@ -2980,6 +2929,43 @@ export const runTreeStoreContract = (
           return pinIdOf(n);
         };
 
+        /** Saves one Pin more than the cap, from the last id to the first. */
+        const addPastCap = async (
+          store: TreeStore,
+          scope: Scope,
+          fields: Record<string, unknown>
+        ) => {
+          for (let n = MAX_PINS; n >= 0; n -= 1) {
+            await store.addPin({ ...scope, pin: pinOf(pinIdOf(n), fields) });
+          }
+        };
+
+        /** `withRows`, with Person 2 born in 1830 and dead in 1860. */
+        const withLifeOfTwo = async (store: TreeStore) => {
+          const trees = await withRows(store);
+
+          await store.updatePerson({
+            ...trees.a,
+            person: personOf(ID_2, { birth: '1830', death: '1860' }),
+            version: 1,
+          });
+
+          return trees;
+        };
+
+        /** `withLifeOfTwo`, with Person 3 born in 1900. */
+        const withLives = async (store: TreeStore) => {
+          const trees = await withLifeOfTwo(store);
+
+          await store.updatePerson({
+            ...trees.a,
+            person: personOf(ID_3, { birth: '1900' }),
+            version: 1,
+          });
+
+          return trees;
+        };
+
         // PIN-04
         it('returns a Pin on the days of its date and no other', async () => {
           await withStore(async store => {
@@ -3003,18 +2989,7 @@ export const runTreeStoreContract = (
         // PIN-04
         it('clips a Pin by the birth and death of its Person', async () => {
           await withStore(async store => {
-            const { a } = await withRows(store);
-
-            await store.updatePerson({
-              ...a,
-              person: personOf(ID_2, { birth: '1830', death: '1860' }),
-              version: 1,
-            });
-            await store.updatePerson({
-              ...a,
-              person: personOf(ID_3, { birth: '1900' }),
-              version: 1,
-            });
+            const { a } = await withLives(store);
 
             const after = await pinned(store, a, 1, 'AFT 1850', ID_2);
             const before = await pinned(store, a, 2, 'BEF 1850', ID_2);
@@ -3106,18 +3081,7 @@ export const runTreeStoreContract = (
         // PIN-04, PIN-06
         it('holds a day in the list span if and only if the day query returns the Pin', async () => {
           await withStore(async store => {
-            const { a } = await withRows(store);
-
-            await store.updatePerson({
-              ...a,
-              person: personOf(ID_2, { birth: '1830', death: '1860' }),
-              version: 1,
-            });
-            await store.updatePerson({
-              ...a,
-              person: personOf(ID_3, { birth: '1900' }),
-              version: 1,
-            });
+            const { a } = await withLives(store);
 
             let n = 0;
 
@@ -3169,8 +3133,7 @@ export const runTreeStoreContract = (
             await pinned(store, a, 1, 'FROM 1840 TO 1855');
 
             const day = toDay('1850-01-01');
-            const bad = { accountId: MALFORMED_ACCOUNT, treeId: a.treeId };
-            const badTree = { accountId: a.accountId, treeId: MALFORMED_TREE };
+            const { bad, badTree } = malformedScopes(a);
 
             for (const scope of [
               { accountId: b.accountId, treeId: a.treeId },
@@ -3191,13 +3154,7 @@ export const runTreeStoreContract = (
         // EXP-05
         it('lists the Pins of one Person with their spans, ordered by id', async () => {
           await withStore(async store => {
-            const { a } = await withRows(store);
-
-            await store.updatePerson({
-              ...a,
-              person: personOf(ID_2, { birth: '1830', death: '1860' }),
-              version: 1,
-            });
+            const { a } = await withLifeOfTwo(store);
 
             const late = await pinned(store, a, 2, 'AFT 1850', ID_2);
             const early = await pinned(store, a, 1, 'BEF 1850', ID_2);
@@ -3254,12 +3211,7 @@ export const runTreeStoreContract = (
           await withStore(async store => {
             const { a } = await withRows(store);
 
-            for (let n = MAX_PINS; n >= 0; n -= 1) {
-              await store.addPin({
-                ...a,
-                pin: pinOf(pinIdOf(n), { date: '1850', personId: ID_1 }),
-              });
-            }
+            await addPastCap(store, a, { date: '1850', personId: ID_1 });
 
             const listed = await store.listPersonPins({
               ...a,
@@ -3277,12 +3229,7 @@ export const runTreeStoreContract = (
           await withStore(async store => {
             const { a } = await withRows(store);
 
-            for (let n = MAX_PINS; n >= 0; n -= 1) {
-              await store.addPin({
-                ...a,
-                pin: pinOf(pinIdOf(n), { date: '1850' }),
-              });
-            }
+            await addPastCap(store, a, { date: '1850' });
 
             const listed = await store.listPins(a);
             const found = await store.listPinsOn({
@@ -3602,18 +3549,48 @@ export const runTreeStoreContract = (
         return openTree({ now: () => at, sessions, store }, token, treeId);
       };
 
+      /** Two Trees, and Tree A opened as its own Account. Throws if the open is refused. */
+      const openOwnTree = async (store: TreeStore, at = NOW) => {
+        const { a } = await twoTrees(store);
+        const opened = await openAs(store, a.accountId, a.treeId, at);
+
+        if (!opened.ok) {
+          throw new Error('setup failed');
+        }
+
+        return { a, opened };
+      };
+
+      /** Two Trees, each opened as its own Account. Throws if either open is refused. */
+      const openBothAccounts = async (store: TreeStore) => {
+        const { a, b } = await twoTrees(store);
+        const asA = await openAs(store, a.accountId, a.treeId);
+        const asB = await openAs(store, b.accountId, b.treeId);
+
+        if (!asA.ok || !asB.ok) {
+          throw new Error('setup failed');
+        }
+
+        return { a, asA, asB, b };
+      };
+
+      /** What opening Tree A as its own Account returns. */
+      const ownTreeOpened = (a: TreeScope) => ({
+        ok: true,
+        value: expect.objectContaining({
+          tree: { id: a.treeId, name: 'Tree A' },
+          viewer: { accountId: a.accountId },
+        }),
+      });
+
       // NFR-09, NFR-10
       it('opens the signed-in Account’s own Tree for that Viewer', async () => {
         await withStore(async store => {
           const { a } = await twoTrees(store);
 
-          expect(await openAs(store, a.accountId, a.treeId)).toEqual({
-            ok: true,
-            value: expect.objectContaining({
-              tree: { id: a.treeId, name: 'Tree A' },
-              viewer: { accountId: a.accountId },
-            }),
-          });
+          expect(await openAs(store, a.accountId, a.treeId)).toEqual(
+            ownTreeOpened(a)
+          );
         });
       });
 
@@ -3622,25 +3599,14 @@ export const runTreeStoreContract = (
         await withStore(async store => {
           const { a } = await twoTrees(store);
 
-          expect(await openAs(store, a.accountId)).toEqual({
-            ok: true,
-            value: expect.objectContaining({
-              tree: { id: a.treeId, name: 'Tree A' },
-              viewer: { accountId: a.accountId },
-            }),
-          });
+          expect(await openAs(store, a.accountId)).toEqual(ownTreeOpened(a));
         });
       });
 
       // PPL-01, NFR-10
       it('gives each Person a living status from the death date and the deceased mark', async () => {
         await withStore(async store => {
-          const { a } = await twoTrees(store);
-          const opened = await openAs(store, a.accountId, a.treeId);
-
-          if (!opened.ok) {
-            throw new Error('setup failed');
-          }
+          const { opened } = await openOwnTree(store);
 
           const { persons } = opened.value;
           const created = await persons.create(personOf(ID_1, {}));
@@ -3662,17 +3628,10 @@ export const runTreeStoreContract = (
       // PPL-01, NFR-10
       it('counts a Person born more than 110 years before today as not living', async () => {
         await withStore(async store => {
-          const { a } = await twoTrees(store);
-          const opened = await openAs(
+          const { opened } = await openOwnTree(
             store,
-            a.accountId,
-            a.treeId,
             new Date('2026-12-05T00:00:00Z')
           );
-
-          if (!opened.ok) {
-            throw new Error('setup failed');
-          }
 
           const { persons } = opened.value;
           const cases: [PersonId, Record<string, unknown>, boolean][] = [
@@ -3701,12 +3660,7 @@ export const runTreeStoreContract = (
       // PPL-01
       it('updates through the group, and refuses a stale version', async () => {
         await withStore(async store => {
-          const { a } = await twoTrees(store);
-          const opened = await openAs(store, a.accountId, a.treeId);
-
-          if (!opened.ok) {
-            throw new Error('setup failed');
-          }
+          const { opened } = await openOwnTree(store);
 
           const { persons } = opened.value;
 
@@ -3729,12 +3683,7 @@ export const runTreeStoreContract = (
       // NFR-04, NFR-10
       it('pages Persons with their living status, and Relationships', async () => {
         await withStore(async store => {
-          const { a } = await twoTrees(store);
-          const opened = await openAs(store, a.accountId, a.treeId);
-
-          if (!opened.ok) {
-            throw new Error('setup failed');
-          }
+          const { opened } = await openOwnTree(store);
 
           const { persons, relationships } = opened.value;
 
@@ -3755,12 +3704,7 @@ export const runTreeStoreContract = (
       // NFR-04, NFR-10
       it('pages Places, Place names and Pins through the groups', async () => {
         await withStore(async store => {
-          const { a } = await twoTrees(store);
-          const opened = await openAs(store, a.accountId, a.treeId);
-
-          if (!opened.ok) {
-            throw new Error('setup failed');
-          }
+          const { opened } = await openOwnTree(store);
 
           const { persons, pins, places } = opened.value;
 
@@ -3801,18 +3745,23 @@ export const runTreeStoreContract = (
       describe('relationships', () => {
         /** Opens Tree A with Persons 1 to 5. */
         const openWithPersons = async (store: TreeStore) => {
-          const { a } = await twoTrees(store);
-          const opened = await openAs(store, a.accountId, a.treeId);
-
-          if (!opened.ok) {
-            throw new Error('setup failed');
-          }
+          const { opened } = await openOwnTree(store);
 
           for (const id of [ID_1, ID_2, ID_3, ID_4, ID_5]) {
             await opened.value.persons.create(personOf(id, {}));
           }
 
           return opened.value;
+        };
+
+        /** `openWithPersons`, with Persons 1 and 2 as the parents of Person 4. */
+        const openWithParents = async (store: TreeStore) => {
+          const groups = await openWithPersons(store);
+
+          await groups.relationships.create(parentOf(REL_1, ID_1, ID_4));
+          await groups.relationships.create(parentOf(REL_2, ID_2, ID_4));
+
+          return groups;
         };
 
         // PPL-02
@@ -3851,10 +3800,7 @@ export const runTreeStoreContract = (
         // PPL-02
         it('refuses a third biological parent, and saves an adoptive one', async () => {
           await withStore(async store => {
-            const { relationships } = await openWithPersons(store);
-
-            await relationships.create(parentOf(REL_1, ID_1, ID_4));
-            await relationships.create(parentOf(REL_2, ID_2, ID_4));
+            const { relationships } = await openWithParents(store);
 
             const before = await relationships.list();
 
@@ -3875,10 +3821,8 @@ export const runTreeStoreContract = (
         // PPL-02
         it('refuses an update to a third biological parent', async () => {
           await withStore(async store => {
-            const { relationships } = await openWithPersons(store);
+            const { relationships } = await openWithParents(store);
 
-            await relationships.create(parentOf(REL_1, ID_1, ID_4));
-            await relationships.create(parentOf(REL_2, ID_2, ID_4));
             await relationships.create(parentOf(REL_3, ID_3, ID_4, 'adoptive'));
 
             const before = await relationships.list();
@@ -3945,12 +3889,7 @@ export const runTreeStoreContract = (
         // PPL-02
         it('lists no more than the cap, and refuses a write when the list is full', async () => {
           await withStore(async store => {
-            const { a } = await twoTrees(store);
-            const opened = await openAs(store, a.accountId, a.treeId);
-
-            if (!opened.ok) {
-              throw new Error('setup failed');
-            }
+            const { a, opened } = await openOwnTree(store);
 
             const { persons, relationships } = opened.value;
 
@@ -4008,13 +3947,7 @@ export const runTreeStoreContract = (
         // NFR-09
         it('keeps a Relationship of Tree A out of Account B’s Tree', async () => {
           await withStore(async store => {
-            const { a, b } = await twoTrees(store);
-            const asA = await openAs(store, a.accountId, a.treeId);
-            const asB = await openAs(store, b.accountId, b.treeId);
-
-            if (!asA.ok || !asB.ok) {
-              throw new Error('setup failed');
-            }
+            const { asA, asB } = await openBothAccounts(store);
 
             for (const id of [ID_1, ID_2]) {
               await asA.value.persons.create(personOf(id, {}));
@@ -4035,13 +3968,7 @@ export const runTreeStoreContract = (
       describe('places and pins', () => {
         /** Opens Tree A with Persons 1 and 2, and Tree B with Person 4 and Place 3. */
         const openBoth = async (store: TreeStore) => {
-          const { a, b } = await twoTrees(store);
-          const asA = await openAs(store, a.accountId, a.treeId);
-          const asB = await openAs(store, b.accountId, b.treeId);
-
-          if (!asA.ok || !asB.ok) {
-            throw new Error('setup failed');
-          }
+          const { a, asA, asB } = await openBothAccounts(store);
 
           for (const id of [ID_1, ID_2]) {
             await asA.value.persons.create(personOf(id, {}));
@@ -4051,6 +3978,16 @@ export const runTreeStoreContract = (
           await asB.value.places.create(placeOf(PLACE_3, {}));
 
           return { a, a2: asA.value, b2: asB.value };
+        };
+
+        /** `openBoth`, with Place 1 and Pin 1 in Tree A. */
+        const openWithPin = async (store: TreeStore) => {
+          const both = await openBoth(store);
+
+          await both.a2.places.create(placeOf(PLACE_1, {}));
+          await both.a2.pins.create(pinOf(PIN_1));
+
+          return both;
         };
 
         // PIN-06
@@ -4152,10 +4089,7 @@ export const runTreeStoreContract = (
         // PIN-02
         it('adds a Pin to an existing Place and adds no Place', async () => {
           await withStore(async store => {
-            const { a2 } = await openBoth(store);
-
-            await a2.places.create(placeOf(PLACE_1, {}));
-            await a2.pins.create(pinOf(PIN_1));
+            const { a2 } = await openWithPin(store);
 
             const second = await a2.pins.create(
               pinOf(PIN_2, { personId: ID_2 })
@@ -4173,10 +4107,7 @@ export const runTreeStoreContract = (
         // PIN-06
         it('updates a Place and a Pin, and refuses a stale version', async () => {
           await withStore(async store => {
-            const { a2 } = await openBoth(store);
-
-            await a2.places.create(placeOf(PLACE_1, {}));
-            await a2.pins.create(pinOf(PIN_1));
+            const { a2 } = await openWithPin(store);
 
             const moved = await a2.places.update(
               placeOf(PLACE_1, { latitude: -26.2 }),
@@ -4284,10 +4215,8 @@ export const runTreeStoreContract = (
         // PIN-04
         it('lists each Pin with its span', async () => {
           await withStore(async store => {
-            const { a, a2 } = await openBoth(store);
+            const { a, a2 } = await openWithPin(store);
 
-            await a2.places.create(placeOf(PLACE_1, {}));
-            await a2.pins.create(pinOf(PIN_1));
             await a2.pins.create(pinOf(PIN_2, { date: '1900' }));
 
             const listed = await a2.pins.list();
@@ -4301,10 +4230,8 @@ export const runTreeStoreContract = (
         // EXP-05
         it('lists the Pins of one Person as the store does', async () => {
           await withStore(async store => {
-            const { a, a2 } = await openBoth(store);
+            const { a, a2 } = await openWithPin(store);
 
-            await a2.places.create(placeOf(PLACE_1, {}));
-            await a2.pins.create(pinOf(PIN_1));
             await a2.pins.create(pinOf(PIN_2, { date: '1900' }));
 
             const personId = pinOf(PIN_1).personId;
@@ -4321,10 +4248,7 @@ export const runTreeStoreContract = (
         // NFR-09
         it('keeps a Place and a Pin of Tree A out of Account B’s Tree', async () => {
           await withStore(async store => {
-            const { a2, b2 } = await openBoth(store);
-
-            await a2.places.create(placeOf(PLACE_1, {}));
-            await a2.pins.create(pinOf(PIN_1));
+            const { b2 } = await openWithPin(store);
 
             expect(await b2.places.get(PLACE_1)).toEqual(
               await b2.places.get(PLACE_2)
@@ -4342,12 +4266,7 @@ export const runTreeStoreContract = (
       // NFR-09
       it('gives not-found when the store refuses a create', async () => {
         await withStore(async store => {
-          const { a } = await twoTrees(store);
-          const opened = await openAs(store, a.accountId, a.treeId);
-
-          if (!opened.ok) {
-            throw new Error('setup failed');
-          }
+          const { opened } = await openOwnTree(store);
 
           vi.spyOn(store, 'addPerson').mockResolvedValue(undefined);
 
@@ -4360,13 +4279,7 @@ export const runTreeStoreContract = (
       // NFR-09
       it('keeps a Person of Tree A out of Account B’s Tree', async () => {
         await withStore(async store => {
-          const { a, b } = await twoTrees(store);
-          const asA = await openAs(store, a.accountId, a.treeId);
-          const asB = await openAs(store, b.accountId, b.treeId);
-
-          if (!asA.ok || !asB.ok) {
-            throw new Error('setup failed');
-          }
+          const { asA, asB } = await openBothAccounts(store);
 
           await asA.value.persons.create(personOf(ID_1, {}));
 

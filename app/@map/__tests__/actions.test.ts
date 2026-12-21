@@ -1,16 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-const jar = vi.hoisted(() => ({ get: vi.fn() }));
-const adapters = vi.hoisted(() => ({ current: undefined as unknown }));
-
-vi.mock('next/headers', () => ({ cookies: async () => jar }));
-vi.mock('@ks/server/adapters.mts', () => ({
-  appAdapters: () => adapters.current,
-}));
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { PersonId, PinId, PlaceId } from '@ks/lib/domain/ids/types.ts';
+import type { TreeRepository } from '@ks/server/trees/types.ts';
 
 import { consoleSpies } from '@ks/__tests__/console-spies';
+import { adapters, jar } from '@ks/__tests__/cookie-mocks';
+import { addTreeAccounts } from '@ks/__tests__/tree-accounts';
 import {
   createPinAction,
   lookUpAddressAction,
@@ -23,10 +18,6 @@ import { mapPins } from '@ks/lib/domain/pins/map-pins.mts';
 import { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
 import { checkRows } from '@ks/lib/domain/places/name-rows.mts';
 import { placeInputSchema } from '@ks/lib/domain/places/schemas.mts';
-import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
-import { startSession } from '@ks/server/auth/sessions.mts';
-import { memoryStore } from '@ks/server/trees/memory-store.mts';
-import { openTree } from '@ks/server/trees/repository.mts';
 
 const PIN = '01900000-0000-7000-b000-0000000000d1';
 const PIN_2 = '01900000-0000-7000-b000-0000000000d2';
@@ -50,42 +41,50 @@ const valid = {
   place: point,
 };
 
+// Rows of the tables that name each text field that is too long.
+const LONG_TEXT_ROWS: [
+  string,
+  Record<string, string>,
+  Record<string, string>,
+][] = [
+  ['an address of 501', { address: 'x'.repeat(501) }, { address: 'too-long' }],
+  [
+    'sources of 10,001',
+    { sources: 'x'.repeat(10_001) },
+    { sources: 'too-long' },
+  ],
+  ['notes of 10,001', { notes: 'x'.repeat(10_001) }, { notes: 'too-long' }],
+];
+
+const TRANSVAAL_CHAIN = [
+  {
+    rows: [{ name: 'Transvaal', polity: 'transvaal' }],
+    validFrom: toDay('1950-01-01'),
+    validTo: toDay('1951-01-01'),
+  },
+];
+
+const createIn1950 = () =>
+  createPinAction({
+    ...valid,
+    date: '1950',
+    place: { ...point, latitude: -26.2041, longitude: 28.0473 },
+  });
+
+/** A Pin with no Place answers an empty chain, and its row has no Place. */
+const expectPlaceless = async (a: TreeRepository, saved: unknown) => {
+  expect(saved).toEqual({ ok: true, value: { chain: [] } });
+  expect(await a.pins.get(PIN as PinId)).not.toHaveProperty('placeId');
+};
+
 const setup = async () => {
-  const store = memoryStore();
-  const sessions = memorySessions();
-  const tokens: Record<string, string> = {};
-
-  for (const subject of ['a', 'b']) {
-    const added = await store.addAccount({
-      issuer: 'test',
-      subject,
-      treeName: `Tree ${subject}`,
-    });
-
-    if (!added.ok) {
-      throw new Error('setup failed');
-    }
-
-    tokens[subject] = await startSession(sessions, () => new Date(), {
-      accountId: added.value.accountId,
-      email: `${subject}@example.test`,
-    });
-  }
+  const { open, sessions, store, tokens } = await addTreeAccounts(['a', 'b']);
 
   adapters.current = { sessions, store };
   jar.get.mockReturnValue({ value: tokens.a });
 
-  const tree = async (subject: 'a' | 'b') => {
-    const opened = await openTree({ sessions, store }, tokens[subject]);
-
-    if (!opened.ok) {
-      throw new Error('open failed');
-    }
-
-    return opened.value;
-  };
-  const a = await tree('a');
-  const b = await tree('b');
+  const a = await open('a');
+  const b = await open('b');
 
   for (const id of [PERSON, OTHER_PERSON]) {
     await a.persons.create(
@@ -114,10 +113,6 @@ const setup = async () => {
     tokens,
   };
 };
-
-beforeEach(() => {
-  vi.clearAllMocks();
-});
 
 // PIN-01, PIN-02, PIN-04, NFR-10
 describe('createPinAction', () => {
@@ -249,17 +244,7 @@ describe('createPinAction', () => {
         place: 'required',
       },
     ],
-    [
-      'an address of 501',
-      { address: 'x'.repeat(501) },
-      { address: 'too-long' },
-    ],
-    [
-      'sources of 10,001',
-      { sources: 'x'.repeat(10_001) },
-      { sources: 'too-long' },
-    ],
-    ['notes of 10,001', { notes: 'x'.repeat(10_001) }, { notes: 'too-long' }],
+    ...LONG_TEXT_ROWS,
   ])(
     'gives the field error for %s and saves nothing',
     async (_what, over, fields) => {
@@ -357,19 +342,9 @@ describe('createPinAction', () => {
   it('answers the chain over the span of the Pin', async () => {
     await setup();
 
-    const saved = await createPinAction({
-      ...valid,
-      date: '1950',
-      place: { ...point, latitude: -26.2041, longitude: 28.0473 },
-    });
+    const saved = await createIn1950();
 
-    expect(saved.ok && saved.value.chain).toEqual([
-      {
-        rows: [{ name: 'Transvaal', polity: 'transvaal' }],
-        validFrom: toDay('1950-01-01'),
-        validTo: toDay('1951-01-01'),
-      },
-    ]);
+    expect(saved.ok && saved.value.chain).toEqual(TRANSVAAL_CHAIN);
     expect(saved.ok && saved.value.pin!.span).toEqual({
       validFrom: toDay('1950-01-01'),
       validTo: toDay('1951-01-01'),
@@ -391,19 +366,9 @@ describe('createPinAction', () => {
       person!.version
     );
 
-    const saved = await createPinAction({
-      ...valid,
-      date: '1950',
-      place: { ...point, latitude: -26.2041, longitude: 28.0473 },
-    });
+    const saved = await createIn1950();
 
-    expect(saved.ok && saved.value.chain).toEqual([
-      {
-        rows: [{ name: 'Transvaal', polity: 'transvaal' }],
-        validFrom: toDay('1950-01-01'),
-        validTo: toDay('1951-01-01'),
-      },
-    ]);
+    expect(saved.ok && saved.value.chain).toEqual(TRANSVAAL_CHAIN);
   });
 
   it('clips the span by the birth and the death of the Person', async () => {
@@ -475,8 +440,7 @@ describe('createPinAction', () => {
     const { a } = await setup();
     const saved = await createPinAction({ ...valid, place: { kind: 'none' } });
 
-    expect(saved).toEqual({ ok: true, value: { chain: [] } });
-    expect(await a.pins.get(PIN as PinId)).not.toHaveProperty('placeId');
+    await expectPlaceless(a, saved);
     expect(await a.places.list()).toHaveLength(1);
   });
 
@@ -589,8 +553,7 @@ describe('updatePinAction', () => {
 
     const saved = await updatePinAction({ ...stays, place: { kind: 'none' } });
 
-    expect(saved).toEqual({ ok: true, value: { chain: [] } });
-    expect(await a.pins.get(PIN as PinId)).not.toHaveProperty('placeId');
+    await expectPlaceless(a, saved);
     expect((await a.pins.get(PIN as PinId))?.version).toBe(2);
     expect(before).toMatchObject({ id: PLACE });
     expect(await a.places.get(PLACE as PlaceId)).toEqual(before);
@@ -628,8 +591,7 @@ describe('updatePinAction', () => {
 
     const saved = await updatePinAction({ ...stays, version: 2 });
 
-    expect(saved).toEqual({ ok: true, value: { chain: [] } });
-    expect(await a.pins.get(PIN as PinId)).not.toHaveProperty('placeId');
+    await expectPlaceless(a, saved);
     expect((await a.pins.get(PIN as PinId))?.version).toBe(3);
   });
 
@@ -811,17 +773,7 @@ describe('updatePinAction', () => {
       { date: '', eventType: undefined, personId: undefined },
       { date: 'required', eventType: 'required', personId: 'required' },
     ],
-    [
-      'an address of 501',
-      { address: 'x'.repeat(501) },
-      { address: 'too-long' },
-    ],
-    [
-      'sources of 10,001',
-      { sources: 'x'.repeat(10_001) },
-      { sources: 'too-long' },
-    ],
-    ['notes of 10,001', { notes: 'x'.repeat(10_001) }, { notes: 'too-long' }],
+    ...LONG_TEXT_ROWS,
   ])('gives the field error for %s and saves nothing', async (_w, over, f) => {
     const { a } = await setup();
 

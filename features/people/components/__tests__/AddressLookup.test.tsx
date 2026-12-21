@@ -68,6 +68,27 @@ const press = async () => {
   await act(async () => {});
 };
 const list = () => screen.queryByRole('listbox', { name: 'Address matches' });
+/** Sets up a lookup whose answer stays pending until the returned function gives it. */
+const setupPending = () => {
+  let finish: (answer: Answer) => void = () => {};
+
+  setup(() => new Promise(resolve => (finish = resolve)));
+  type('Example Farm');
+
+  return (answer: Answer) => finish(answer);
+};
+/** Presses Enter in the field and gives the event, so a test can read `defaultPrevented`. */
+const pressEnter = () => {
+  const enter = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    key: 'Enter',
+  });
+
+  fireEvent(field(), enter);
+
+  return enter;
+};
 
 it('disables Look up for an empty or blank address, and enables it for text', () => {
   setup();
@@ -106,10 +127,8 @@ it('sends the trimmed address and lists the rows with the first active and the f
 });
 
 it('shows the busy state while the call runs', async () => {
-  let finish: (answer: Answer) => void = () => {};
+  const finish = setupPending();
 
-  setup(() => new Promise(resolve => (finish = resolve)));
-  type('Example Farm');
   start();
   expect(lookUp().textContent).toContain('Looking up');
   expect(lookUp().getAttribute('aria-busy')).toBe('true');
@@ -187,10 +206,8 @@ it('runs no second call while one is pending', () => {
 });
 
 it('closes the list on an edit, and drops a pending answer', async () => {
-  let finish: (answer: Answer) => void = () => {};
+  const finish = setupPending();
 
-  setup(() => new Promise(resolve => (finish = resolve)));
-  type('Example Farm');
   start();
   type('Example Farm 2');
   await act(async () => finish({ ok: true, value: [FARM] }));
@@ -220,14 +237,7 @@ it('opens no list on Down or Up with no rows, and Enter then looks up, not saves
   fireEvent.keyDown(field(), { key: 'ArrowDown' });
   expect(list()).toBeNull();
 
-  const enter = new KeyboardEvent('keydown', {
-    bubbles: true,
-    cancelable: true,
-    key: 'Enter',
-  });
-
-  fireEvent(field(), enter);
-  expect(enter.defaultPrevented).toBe(true);
+  expect(pressEnter().defaultPrevented).toBe(true);
   expect(onLookUp).toHaveBeenCalledTimes(2);
 });
 
@@ -239,14 +249,7 @@ it('looks up again on Enter while the "no match" line shows, and does not save',
   await press();
   screen.getByText('No places match this address');
 
-  const enter = new KeyboardEvent('keydown', {
-    bubbles: true,
-    cancelable: true,
-    key: 'Enter',
-  });
-
-  fireEvent(field(), enter);
-  expect(enter.defaultPrevented).toBe(true);
+  expect(pressEnter().defaultPrevented).toBe(true);
   expect(onLookUp).toHaveBeenCalledTimes(2);
 });
 
@@ -294,10 +297,7 @@ it('closes the list when the focus leaves the field', async () => {
 
 // PIN-01 (GEO.4 D8)
 it('moves the focus to the field only from the field, the button or nowhere', async () => {
-  let finish: (answer: Answer) => void = () => {};
-
-  setup(() => new Promise(resolve => (finish = resolve)));
-  type('Example Farm');
+  const finish = setupPending();
 
   // The focus is in the field when the answer arrives.
   field().focus();

@@ -1,44 +1,17 @@
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { EVENT_TYPES, MAX_PINS } from '@ks/lib/domain/pins/schemas.mts';
+import { scriptDb } from '@ks/scripts/__tests__/script-db';
 import { run, SEED } from '@ks/scripts/seed-ci.mts';
 import { SYNTHETIC } from '@ks/server/auth/synthetic.mts';
-import { sharedTestDb } from '@ks/server/db/__tests__/pglite.ts';
 import { databaseStore } from '@ks/server/trees/database-store.mts';
 
 const env = { KINSCAPE_DATABASE_DIRECT_URL: 'postgres://direct@localhost/db' };
 
-const shared = sharedTestDb();
+const { migrated, shared } = scriptDb();
 // The default size takes minutes on PGlite, so a test that checks only the Account adds no rows.
 const NONE = { persons: 0, pins: 0, places: 0 };
-
-const migrated = async () => {
-  const db = await shared.fresh();
-
-  vi.spyOn(db, 'destroy').mockResolvedValue();
-
-  return db;
-};
-
-beforeEach(() => {
-  vi.spyOn(console, 'log').mockImplementation(() => {});
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-});
-
-afterAll(() => shared.close());
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
 
 // NFR-09
 describe('seed-ci run', () => {

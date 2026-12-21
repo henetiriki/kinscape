@@ -42,8 +42,8 @@ const showTop = (page: Page) =>
     for (const node of form.querySelectorAll('*')) node.scrollTop = 0;
   });
 
-/** What the boards `pin-form`, `pin-form-saving` and `pin-form-save-failed` hold in the fields. */
-const fillPinForm = async (page: Page) => {
+/** Fills the Person, the event type and the date that the boards of the add panel hold. */
+const fillWho = async (page: Page) => {
   await page.getByRole('combobox', { name: 'Person' }).fill('Maria Magdalena');
   await page
     .getByRole('option')
@@ -52,34 +52,34 @@ const fillPinForm = async (page: Page) => {
     .click();
   await page.getByLabel('Event type').selectOption('residence');
   await page.getByLabel('Date', { exact: true }).fill('FROM 1890 TO 1905');
-  await page.getByLabel('Coordinates').fill('-28.742600, 25.311800');
-  await page
-    .getByLabel('Address as recorded')
-    .fill('Farm Example, district Example');
-  await panelField(page, 'Precision').selectOption('farm');
-  await panelField(page, 'Sources').fill('Example parish register, 1890.');
-  await panelField(page, 'Notes').fill('Lived here with the Example family.');
+};
+
+const fillAddress = (page: Page) =>
+  page.getByLabel('Address as recorded').fill('Farm Example, district Example');
+
+/** Shows the start of the panel, and removes the focus border that the boards lack. */
+const finishForm = async (page: Page) => {
   await showTop(page);
   // The boards show no focus border.
   await panelField(page, 'Notes').blur();
 };
 
+/** What the boards `pin-form`, `pin-form-saving` and `pin-form-save-failed` hold in the fields. */
+const fillPinForm = async (page: Page) => {
+  await fillWho(page);
+  await page.getByLabel('Coordinates').fill('-28.742600, 25.311800');
+  await fillAddress(page);
+  await panelField(page, 'Precision').selectOption('farm');
+  await panelField(page, 'Sources').fill('Example parish register, 1890.');
+  await panelField(page, 'Notes').fill('Lived here with the Example family.');
+  await finishForm(page);
+};
+
 /** What the board `pin-form-no-place` holds in the fields: the `NO_PLACE` of `Map-add-pin.dc.html`. */
 const fillNoPlace = async (page: Page) => {
-  await page.getByRole('combobox', { name: 'Person' }).fill('Maria Magdalena');
-  await page
-    .getByRole('option')
-    .filter({ hasText: 'Maria Magdalena' })
-    .first()
-    .click();
-  await page.getByLabel('Event type').selectOption('residence');
-  await page.getByLabel('Date', { exact: true }).fill('FROM 1890 TO 1905');
-  await page
-    .getByLabel('Address as recorded')
-    .fill('Farm Example, district Example');
-  await showTop(page);
-  // The boards show no focus border.
-  await panelField(page, 'Notes').blur();
+  await fillWho(page);
+  await fillAddress(page);
+  await finishForm(page);
 };
 
 /** Fills the panel and chooses "Save". The server action then never answers (`hold`) or fails as a network failure does (`abort`). */
@@ -272,6 +272,34 @@ export const DESKTOP_ONLY = new Set([
 ]);
 
 /** Puts the page in the state a screen in `design/screens.json` names, before the screenshot. */
+/** Opens the edit form of a Pin at the named Place Example Farm, once the Place name field is on. */
+const editAtNamedPlace = async (page: Page) => {
+  await placesRoute(page, [EXAMPLE_FARM], false);
+  await editPanel(page, 'ok');
+  await page.getByLabel('Place name').and(page.locator(':enabled')).waitFor();
+  await editReady(page);
+};
+
+/** Opens the add panel with these Places in the Tree, and gives the Place name field once it is on. */
+const openPlaceField = async (page: Page, places: unknown[]) => {
+  await placesRoute(page, places, false);
+  await openPinForm(page);
+
+  const field = page.getByLabel('Place name');
+
+  await field.and(page.locator(':enabled')).waitFor();
+
+  return field;
+};
+
+/** Chooses "Save" in the dialog of Place names, waits for its alert, and takes the focus off Save. */
+const saveToAlert = async (page: Page, text: string) => {
+  await settled(page.getByRole('dialog', { name: 'Place names' }));
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('alert').filter({ hasText: text }).waitFor();
+  await page.getByRole('button', { name: 'Save' }).blur();
+};
+
 export const states: Record<string, (page: Page) => Promise<void>> = {
   // The board draws the menu open with People hovered.
   'account-menu-open': async page => {
@@ -364,19 +392,9 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
     await page.getByLabel('Address as recorded').blur();
   },
   // The board shows the form of `pin-edit-place` with the control off.
-  'pin-edit-no-place-off': async page => {
-    await placesRoute(page, [EXAMPLE_FARM], false);
-    await editPanel(page, 'ok');
-    await page.getByLabel('Place name').and(page.locator(':enabled')).waitFor();
-    await editReady(page);
-  },
+  'pin-edit-no-place-off': editAtNamedPlace,
   // The board shows the form of a Pin at a named Place: the name and the helper of its Place.
-  'pin-edit-place': async page => {
-    await placesRoute(page, [EXAMPLE_FARM], false);
-    await editPanel(page, 'ok');
-    await page.getByLabel('Place name').and(page.locator(':enabled')).waitFor();
-    await editReady(page);
-  },
+  'pin-edit-place': editAtNamedPlace,
   'pin-form': async page => {
     await openPinForm(page);
     await fillPinForm(page);
@@ -469,9 +487,7 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   'pin-form-no-place-off': openPinForm,
   // The board is the empty form with the "Place name" field above Coordinates.
   'pin-form-place-empty': async page => {
-    await placesRoute(page, RIET_PLACES, false);
-    await openPinForm(page);
-    await page.getByLabel('Place name').and(page.locator(':enabled')).waitFor();
+    await openPlaceField(page, RIET_PLACES);
   },
   // The page opens the panel at Example Farm, which `/data/places` names.
   'pin-form-place-fixed': async page => {
@@ -481,12 +497,8 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   },
   // The board shows "Riet" with no pick: the helper of a new Place, and the list of matches open.
   'pin-form-place-matches': async page => {
-    await placesRoute(page, RIET_PLACES, false);
-    await openPinForm(page);
+    const field = await openPlaceField(page, RIET_PLACES);
 
-    const field = page.getByLabel('Place name');
-
-    await field.and(page.locator(':enabled')).waitFor();
     await field.fill('Riet');
     await page.getByText('A new Place named Riet', { exact: true }).waitFor();
     await page
@@ -497,12 +509,8 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   },
   // The board shows the point of the click and "Rietfontein": no Place of the Tree has that name.
   'pin-form-place-new': async page => {
-    await placesRoute(page, RIET_PLACES.slice(1), false);
-    await openPinForm(page);
+    const field = await openPlaceField(page, RIET_PLACES.slice(1));
 
-    const field = page.getByLabel('Place name');
-
-    await field.and(page.locator(':enabled')).waitFor();
     await page.getByLabel('Coordinates').fill('-28.742600, 25.311800');
     await field.fill('Rietfontein');
     await page
@@ -513,12 +521,8 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   },
   // The board shows the pick of Rietfontein: its helper, and its point and precision, fixed.
   'pin-form-place-picked': async page => {
-    await placesRoute(page, RIET_PLACES, false);
-    await openPinForm(page);
+    const field = await openPlaceField(page, RIET_PLACES);
 
-    const field = page.getByLabel('Place name');
-
-    await field.and(page.locator(':enabled')).waitFor();
     await field.fill('Riet');
     await page.getByRole('option').filter({ hasText: 'Rietfontein' }).click();
     await page.getByText('Farm · Cape Colony').waitFor();
@@ -553,13 +557,7 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   },
   // The stand-in save answers "conflict", so Save shows the alert. The boards show no focus ring.
   'place-names-conflict': async page => {
-    await settled(page.getByRole('dialog', { name: 'Place names' }));
-    await page.getByRole('button', { name: 'Save' }).click();
-    await page
-      .getByRole('alert')
-      .filter({ hasText: 'changed while you were editing' })
-      .waitFor();
-    await page.getByRole('button', { name: 'Save' }).blur();
+    await saveToAlert(page, 'changed while you were editing');
   },
   'place-names-empty': async page => {
     await settled(page.getByRole('dialog', { name: 'Place names' }));
@@ -580,13 +578,7 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   },
   // The stand-in save fails, as a network failure does, so Save shows the alert with the rows kept.
   'place-names-save-failed': async page => {
-    await settled(page.getByRole('dialog', { name: 'Place names' }));
-    await page.getByRole('button', { name: 'Save' }).click();
-    await page
-      .getByRole('alert')
-      .filter({ hasText: "Couldn't save the names" })
-      .waitFor();
-    await page.getByRole('button', { name: 'Save' }).blur();
+    await saveToAlert(page, "Couldn't save the names");
   },
   // A child of Maria as her parent makes a cycle, so Save shows the alert.
   'relationship-cycle': async page => {

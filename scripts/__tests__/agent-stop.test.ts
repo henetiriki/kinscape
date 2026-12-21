@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Step } from '@ks/scripts/__tests__/types';
 import type { Gh } from '@ks/scripts/types.ts';
 
+import { muteConsole } from '@ks/scripts/__tests__/console';
 import { runJob } from '@ks/scripts/__tests__/run-job';
 import { run } from '@ks/scripts/agent-stop.mts';
 
@@ -21,7 +22,9 @@ const ENV = {
 describe('run', () => {
   let gh: ReturnType<typeof vi.fn<Gh>>;
   let git: ReturnType<typeof vi.fn<(args: string[]) => string>>;
-  let errors: string[];
+  const errors: string[] = [];
+
+  muteConsole(errors);
   let pushed: string[][];
 
   // A fake git: `ahead` is the count that rev-list prints; `push` runs on a push.
@@ -53,17 +56,8 @@ describe('run', () => {
 
   beforeEach(() => {
     gh = vi.fn<Gh>(() => '');
-    errors = [];
     pushed = [];
     fakeGit(2);
-    vi.spyOn(console, 'error').mockImplementation((message: string) => {
-      errors.push(message);
-    });
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe.each(['fix', 'plan', 'respond', 'resolve'])('a %s run', kind => {

@@ -5,7 +5,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
   RelationshipEntry,
@@ -13,6 +13,7 @@ import type {
 } from '@ks/features/people/components/types';
 import type { Relationship } from '@ks/lib/domain/relationships/types';
 
+import { phoneViewport } from '@ks/__tests__/phone-viewport';
 import { QueryProvider } from '@ks/app/QueryProvider';
 import { PersonRelationships } from '@ks/features/people/components/PersonRelationships';
 
@@ -100,6 +101,14 @@ const page = (props: Record<string, unknown> = {}) => (
 const open = (props: Record<string, unknown> = {}) => render(page(props));
 
 const group = (name: string) => within(screen.getByRole('region', { name }));
+
+/** Opens the picker of the Parents group, and types `text` in its filter. */
+const filterParentsFor = (text: string) => {
+  fireEvent.click(group('Parents').getByRole('button', { name: 'Add' }));
+  fireEvent.change(screen.getByRole('searchbox'), {
+    target: { value: text },
+  });
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -279,10 +288,7 @@ describe('the groups', () => {
   it('clears the filter when "Add" opens the picker again', () => {
     open();
 
-    fireEvent.click(group('Parents').getByRole('button', { name: 'Add' }));
-    fireEvent.change(screen.getByRole('searchbox'), {
-      target: { value: 'Pretorius' },
-    });
+    filterParentsFor('Pretorius');
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     fireEvent.click(group('Parents').getByRole('button', { name: 'Add' }));
 
@@ -292,10 +298,7 @@ describe('the groups', () => {
   it('shows the no-match notice when the filter matches no one', () => {
     open();
 
-    fireEvent.click(group('Parents').getByRole('button', { name: 'Add' }));
-    fireEvent.change(screen.getByRole('searchbox'), {
-      target: { value: 'Pretorius' },
-    });
+    filterParentsFor('Pretorius');
 
     expect(screen.getByText('No one matches “Pretorius”')).toBeVisible();
   });
@@ -600,19 +603,7 @@ describe('a load that failed', () => {
 
 // NFR-05
 describe('on a phone', () => {
-  const desktop = window.matchMedia;
-
-  beforeEach(() => {
-    window.matchMedia = (() => ({
-      addEventListener: () => {},
-      matches: true,
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
-  });
-
-  afterEach(() => {
-    window.matchMedia = desktop;
-  });
+  phoneViewport();
 
   it('shows the notice and no Relationships', () => {
     open({

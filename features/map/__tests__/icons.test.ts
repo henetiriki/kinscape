@@ -36,6 +36,15 @@ describe('iconImage', () => {
     return { canvas, context, Path2D, size };
   };
 
+  // Stubs the canvas, draws the glyph at the ratio and returns a reader of its alpha channel.
+  const alphaReader = (ratio: number) => {
+    stub(ratio);
+
+    const { data, width } = iconImage(path, ratio);
+
+    return (x: number, y: number) => data[(y * width + x) * 4 + 3];
+  };
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -75,10 +84,7 @@ describe('iconImage', () => {
   });
 
   it('returns a signed distance field in the alpha channel', () => {
-    stub(1);
-
-    const { data, width } = iconImage(path, 1);
-    const alphaAt = (x: number, y: number) => data[(y * width + x) * 4 + 3];
+    const alphaAt = alphaReader(1);
 
     expect(alphaAt(16, 16)).toBeGreaterThan(191);
     expect(alphaAt(0, 0)).toBe(0);
@@ -87,10 +93,7 @@ describe('iconImage', () => {
 
   // MapLibre sets the halo edge in units of SDF_PX = 8, so 1 px must be 1/8 of the alpha range.
   it('falls one alpha range in 8 CSS pixels, the scale of the MapLibre halo', () => {
-    stub(1);
-
-    const { data, width } = iconImage(path, 1);
-    const alphaAt = (x: number, y: number) => data[(y * width + x) * 4 + 3];
+    const alphaAt = alphaReader(1);
 
     // The block ends at row 21. The pixel centres of rows 23 and 24 are 1.5 and 2.5 px outside it.
     expect(alphaAt(16, 23)).toBe(143);
@@ -98,10 +101,7 @@ describe('iconImage', () => {
   });
 
   it('keeps the 8 px scale on a dense screen', () => {
-    stub(2);
-
-    const { data, width } = iconImage(path, 2);
-    const alphaAt = (x: number, y: number) => data[(y * width + x) * 4 + 3];
+    const alphaAt = alphaReader(2);
 
     // At ratio 2 the block ends at row 37. The centres of rows 40 and 42 are 2.5 and 4.5 device px
     // outside it. The field radius is 16 device px.

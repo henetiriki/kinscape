@@ -9,6 +9,11 @@ import type { NamedPlace, PlaceName } from '@ks/lib/domain/places/types.ts';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { parsePlaceId } from '@ks/lib/domain/ids/ids.mts';
+import {
+  BAPTISM_ID_ORDERS,
+  baptismsBeforeBirth,
+} from '@ks/lib/domain/pins/__tests__/baptisms';
+import { HOLDING_SQUARE } from '@ks/lib/domain/pins/__tests__/detail-fixtures';
 import { spannedPinOf } from '@ks/lib/domain/pins/__tests__/map-pin.ts';
 import { listedPins } from '@ks/lib/domain/pins/listed-pins.mts';
 
@@ -43,24 +48,17 @@ const POLITY = (name: string) =>
   name as PolityLookup['names'][number]['polity'];
 
 const square = (polity: string, from: string, to: null | string) => ({
-  geometry: {
-    coordinates: [
-      [
-        [
-          [26, -30],
-          [27, -30],
-          [27, -29],
-          [26, -29],
-          [26, -30],
-        ],
-      ],
-    ],
-    type: 'MultiPolygon' as const,
-  },
+  geometry: HOLDING_SQUARE,
   polity: POLITY(polity),
   validFrom: toDay(from),
   validTo: to === null ? null : toDay(to),
 });
+
+// The Place is called "Old name" until 1859 and "New name" from 1860.
+const OLD_THEN_NEW_NAME = [
+  { from: undefined, name: 'Old name', to: fuzzyDateOf('EXACT', '1859') },
+  { from: fuzzyDateOf('EXACT', '1860'), name: 'New name', to: undefined },
+] as unknown as PlaceName[];
 
 const EMPTY: PolityLookup = { boundaries: [], names: [] };
 
@@ -144,21 +142,14 @@ describe('listedPins', () => {
     ).toEqual(['BEF', 'EXACT', 'AFT']);
   });
 
-  it.each([
-    ['a1', 'a2'],
-    ['a2', 'a1'],
-  ])(
+  it.each(BAPTISM_ID_ORDERS)(
     'lists the Baptism of 1848 first for a Person born in 1850, ids %s and %s',
     (idOf1848, idOf1849) => {
-      const life = { birth: fuzzyDateOf('EXACT', '1850-01-01') };
-      const early = pinOf('baptism', 'EXACT', '1848-03-01', {
-        id: idOf1848,
-        life,
-      });
-      const late = pinOf('baptism', 'EXACT', '1849-03-01', {
-        id: idOf1849,
-        life,
-      });
+      const { early, late } = baptismsBeforeBirth(
+        (id, date, life) => pinOf('baptism', 'EXACT', date, { id, life }),
+        idOf1848,
+        idOf1849
+      );
 
       expect(
         listedPins([late, early], [placeOf()], EMPTY).pins.map(({ id }) => id)
@@ -182,10 +173,7 @@ describe('listedPins', () => {
   });
 
   it('gives the name valid on the date of a Pin with an empty span', () => {
-    const names = [
-      { from: undefined, name: 'Old name', to: fuzzyDateOf('EXACT', '1859') },
-      { from: fuzzyDateOf('EXACT', '1860'), name: 'New name', to: undefined },
-    ] as unknown as PlaceName[];
+    const names = OLD_THEN_NEW_NAME;
     const pin = pinOf('residence', 'EXACT', '1865-01-01', {
       life: { death: fuzzyDateOf('EXACT', '1855-01-01') },
     });
@@ -238,10 +226,7 @@ describe('listedPins', () => {
 
   // D9
   it('gives a Pin with an inferred Place the name of that Place on its own first day', () => {
-    const names = [
-      { from: undefined, name: 'Old name', to: fuzzyDateOf('EXACT', '1859') },
-      { from: fuzzyDateOf('EXACT', '1860'), name: 'New name', to: undefined },
-    ] as unknown as PlaceName[];
+    const names = OLD_THEN_NEW_NAME;
     const giver = pinOf('residence', 'EXACT', '1850-01-01', { id: 'a1' });
     const taker = {
       ...pinOf('baptism', 'EXACT', '1865-01-01', { id: 'a2' }),

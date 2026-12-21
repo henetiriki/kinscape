@@ -262,6 +262,30 @@ const RESIDENCE: ShownPin = withShown({
   span: spanOf(fuzzyDateOf('FROM', '1840', '1855'), {}),
 });
 
+type PinsLayer = ReturnType<typeof pinsLayer>;
+
+const pinFeatures = (layer: PinsLayer) =>
+  (layer.sources.pins as { data: { features: Feature[] } }).data.features;
+const drawnOnDay = (layer: PinsLayer, day: string) => {
+  const [filter] = Object.values(layer.filters(toDay(day)));
+
+  return featureFilter(filter, 'filter').filter(
+    { zoom: 0 },
+    {
+      geometry: [],
+      id: 1,
+      properties: pinFeatures(layer)[0].properties!,
+      type: 1,
+    }
+  );
+};
+const drawnSpans = (layer: PinsLayer) =>
+  pinFeatures(layer).map(({ properties }) => [
+    properties!.id,
+    properties!.validFrom,
+    properties!.validTo,
+  ]);
+
 // PIN-03, PIN-06
 describe('pinsLayer', () => {
   const layer = pinsLayer([RESIDENCE]);
@@ -614,17 +638,7 @@ describe('pinsLayer', () => {
   // EXP-01
   it('draws a Point event only within 5 years of its date', () => {
     const layer = pinsLayer([pinOn(1, '1850-01-01', null, 'birth')]);
-    const { properties } = (
-      layer.sources.pins as { data: { features: Feature[] } }
-    ).data.features[0];
-    const drawn = (day: string) => {
-      const [filter] = Object.values(layer.filters(toDay(day)));
-
-      return featureFilter(filter, 'filter').filter(
-        { zoom: 0 },
-        { geometry: [], id: 1, properties: properties!, type: 1 }
-      );
-    };
+    const drawn = (day: string) => drawnOnDay(layer, day);
 
     expect(drawn('1855-06-01')).toBe(true);
     expect(drawn('1856-06-01')).toBe(false);
@@ -638,18 +652,8 @@ describe('pinsLayer', () => {
       date2,
       qualifier: 'EXACT',
     });
-    const drawnOn = (pin: MapPin, years: number, day: string) => {
-      const layer = pinsLayer([pin], years);
-      const { properties } = (
-        layer.sources.pins as { data: { features: Feature[] } }
-      ).data.features[0];
-      const [filter] = Object.values(layer.filters(toDay(day)));
-
-      return featureFilter(filter, 'filter').filter(
-        { zoom: 0 },
-        { geometry: [], id: 1, properties: properties!, type: 1 }
-      );
-    };
+    const drawnOn = (pin: MapPin, years: number, day: string) =>
+      drawnOnDay(pinsLayer([pin], years), day);
 
     it('shows a birth on 14 March 1850 on its days only at 0 years', () => {
       const pin = birth('1850-03-14');
@@ -701,13 +705,7 @@ describe('pinsLayer', () => {
       marked.markers!(toDay(day), open, () => {});
 
     it('draws a single Pin only on the days its Place shows no other Pin', () => {
-      const features = (
-        marked.sources.pins as { data: { features: Feature[] } }
-      ).data.features.map(({ properties }) => [
-        properties!.id,
-        properties!.validFrom,
-        properties!.validTo,
-      ]);
+      const features = drawnSpans(marked);
 
       expect(features).toEqual([
         ['pin-2', toDay('1890-01-01'), toDay('1894-01-01')],
@@ -744,13 +742,7 @@ describe('pinsLayer', () => {
       const layer = pinsLayer([birth, residence]);
       const markers = (day: string) =>
         layer.markers!(toDay(day), undefined, () => {});
-      const alone = (
-        layer.sources.pins as { data: { features: Feature[] } }
-      ).data.features.map(({ properties }) => [
-        properties!.id,
-        properties!.validFrom,
-        properties!.validTo,
-      ]);
+      const alone = drawnSpans(layer);
 
       expect(alone).toEqual([
         ['pin-5', toDay('1845-01-01'), toDay('1852-01-01')],

@@ -2,14 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import { signOut } from '@ks/e2e/session';
+import { OWN_SESSION, signOut, submitSignIn, SYNTHETIC } from '@ks/e2e/session';
 import { settled } from '@ks/e2e/settled';
-
-// The synthetic Account behind the test-only memory adapters (e2e/auth.setup.ts).
-const SYNTHETIC = {
-  email: 'synthetic@example.test',
-  password: 'synthetic-password',
-};
 
 const avatar = (page: Page) =>
   page.getByRole('button', { name: 'Account menu' });
@@ -77,21 +71,13 @@ test.describe('desktop, 1280 × 800', () => {
 });
 
 test.describe('own session', () => {
-  test.use({
-    storageState: { cookies: [], origins: [] },
-    viewport: { height: 800, width: 1280 },
-  });
+  test.use(OWN_SESSION);
 
   // NFR-03: it signs in on its own, so the sign-out does not end the shared session.
   test('Sign out shows the sign-in page and the map is no longer reachable', async ({
     page,
   }) => {
-    await page.goto('/sign-in');
-    await settled(page);
-    await page.getByLabel('Email').fill(SYNTHETIC.email);
-    await page.getByLabel('Password', { exact: true }).fill(SYNTHETIC.password);
-    await page.getByRole('button', { name: 'Sign in' }).click();
-    await page.waitForURL(url => url.pathname === '/');
+    await submitSignIn(page, SYNTHETIC);
     await signOut(page);
 
     await page.goto('/');

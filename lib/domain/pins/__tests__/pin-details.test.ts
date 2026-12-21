@@ -3,32 +3,21 @@ import { describe, expect, it } from 'vitest';
 import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { PersonView } from '@ks/lib/domain/persons/types.ts';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
-import type { Place } from '@ks/lib/domain/places/types.ts';
 
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
+import { parsePersonId } from '@ks/lib/domain/ids/ids.mts';
 import {
-  parsePersonId,
-  parsePinId,
-  parsePlaceId,
-} from '@ks/lib/domain/ids/ids.mts';
+  BAPTISM_PIN,
+  HOLDING_SQUARE,
+  PERSON_ID,
+  TOWN_PLACE,
+} from '@ks/lib/domain/pins/__tests__/detail-fixtures';
 import { pinDetails } from '@ks/lib/domain/pins/pin-details.mts';
 import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 
 // PIN-02, NFR-10. Data is synthetic.
-const PERSON_ID = '01900000-0000-7000-8000-0000000000a1';
-
-const pin: Pin = {
-  address: '1 Church Street',
-  date: fuzzyDateOf('EXACT', '1850-03-04'),
-  eventType: 'baptism',
-  id: parsePinId('01900000-0000-7000-b000-0000000000d1')!,
-  notes: 'A private note',
-  personId: parsePersonId(PERSON_ID)!,
-  placeId: parsePlaceId('01900000-0000-7000-a000-0000000000c1')!,
-  sources: 'A parish register',
-  version: 2,
-};
+const pin = BAPTISM_PIN;
 
 const person = {
   givenNames: 'Ana Maria',
@@ -39,13 +28,7 @@ const person = {
   version: 4,
 } as unknown as PersonView;
 
-const place: Place = {
-  id: parsePlaceId('01900000-0000-7000-a000-0000000000c1')!,
-  latitude: -29.12,
-  longitude: 26.21,
-  precision: 'town',
-  version: 3,
-};
+const place = TOWN_PLACE;
 
 // The names of the Place, and the `version` that the same read gave with them.
 const NAMES = {
@@ -62,20 +45,7 @@ const EMPTY: PolityLookup = { boundaries: [], names: [] };
 const HOLDING: PolityLookup = {
   boundaries: [
     {
-      geometry: {
-        coordinates: [
-          [
-            [
-              [26, -30],
-              [27, -30],
-              [27, -29],
-              [26, -29],
-              [26, -30],
-            ],
-          ],
-        ],
-        type: 'MultiPolygon',
-      },
+      geometry: HOLDING_SQUARE,
       polity: 'p1' as PolityLookup['names'][number]['polity'],
       validFrom: toDay('1840-01-01'),
       validTo: null,

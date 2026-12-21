@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import type { ComponentProps, ReactNode, Ref } from 'react';
 
 import {
   act,
@@ -70,6 +70,7 @@ vi.mock('@ks/features/map/components/MapView', async () => {
 
 import { squareLookup } from '@ks/features/map/__tests__/square-lookup';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
+import { expectTabsShareBody } from '@ks/features/map/components/__tests__/tab-links';
 import { focusPanel, MapShell } from '@ks/features/map/components/MapShell';
 import { halosLayer } from '@ks/features/map/layers/halos';
 import { PINS_LAYER_ID, pinsLayer } from '@ks/features/map/layers/pins';
@@ -93,6 +94,17 @@ const layers: Layer[] = [polityLayer];
 
 const onSignOut = vi.fn(() => Promise.resolve());
 const account = { email: 'a@example.test', initial: 'A', onSignOut };
+
+const renderMapShell = (props: Partial<ComponentProps<typeof MapShell>> = {}) =>
+  render(
+    <MapShell
+      {...account}
+      coverage={coverage}
+      layers={layers}
+      sources={sources}
+      {...props}
+    />
+  );
 
 const lastProps = () => mapView.mock.calls.at(-1)?.[0];
 
@@ -157,14 +169,7 @@ const gapsOf = ({ bottom, left, right, top }: Box) => ({
 
 // NFR-03
 it('opens the Sources dialog from the account menu', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  renderMapShell();
 
   fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
   expect(screen.getByText('Signed in as').parentElement?.textContent).toContain(
@@ -179,14 +184,7 @@ it('opens the Sources dialog from the account menu', () => {
 
 // NFR-03
 it('signs out from the account menu', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  renderMapShell();
 
   fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
@@ -194,14 +192,7 @@ it('signs out from the account menu', () => {
 });
 
 it('shows the map for today with the Polities on', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  renderMapShell();
 
   screen.getByTestId('map-view');
   expect(lastProps()).toMatchObject({
@@ -217,14 +208,7 @@ it('shows the map for today with the Polities on', () => {
 
 // NFR-05
 it('moves the map padding with the overlay box', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  renderMapShell();
 
   const next = { bottom: 560, left: 368, right: 960, top: 100 };
 
@@ -235,15 +219,7 @@ it('moves the map padding with the overlay box', () => {
 
 // MAP-01
 describe('the zoom card', () => {
-  const renderShell = () =>
-    render(
-      <MapShell
-        {...account}
-        coverage={coverage}
-        layers={layers}
-        sources={sources}
-      />
-    );
+  const renderShell = () => renderMapShell();
 
   it('drives the map from its three buttons', () => {
     renderShell();
@@ -283,14 +259,7 @@ describe('the zoom card', () => {
 
 // MAP-05
 it('mounts the Panel "Layers" with one tab, the two groups and the legend', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={[polityLayer, pinsLayer([])]}
-      sources={sources}
-    />
-  );
+  renderMapShell({ layers: [polityLayer, pinsLayer([])] });
 
   const panel = screen.getByRole('complementary', {
     name: 'Layers and filters',
@@ -323,14 +292,7 @@ it('mounts the Panel "Layers" with one tab, the two groups and the legend', () =
 
 // EXP-02
 it('puts the checked "Uncertainty halos" row under the Pins row, and the legend row in the panel', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={[polityLayer, pinsLayer([]), halosLayer]}
-      sources={sources}
-    />
-  );
+  renderMapShell({ layers: [polityLayer, pinsLayer([]), halosLayer] });
 
   const panel = screen.getByRole('complementary', {
     name: 'Layers and filters',
@@ -628,13 +590,7 @@ describe('the Filters tab', () => {
       'Layers'
     );
 
-    const controls = screen
-      .getAllByRole('tab')
-      .map(tab => tab.getAttribute('aria-controls'));
-
-    expect(controls[0]).toBeTruthy();
-    expect(controls[1]).toBe(controls[0]);
-    expect(screen.getByRole('tabpanel').id).toBe(controls[0]);
+    expectTabsShareBody();
   });
 
   // EXP-03
@@ -815,14 +771,7 @@ describe('the Event window field', () => {
   });
 
   it('draws no field without the prop', () => {
-    render(
-      <MapShell
-        {...account}
-        coverage={coverage}
-        layers={[polityLayer, pinsLayer([])]}
-        sources={sources}
-      />
-    );
+    renderMapShell({ layers: [polityLayer, pinsLayer([])] });
 
     expect(screen.queryByRole('radio', { name: '10' })).toBeNull();
     expect(lastProps().eventWindow).toBeUndefined();
@@ -831,14 +780,7 @@ describe('the Event window field', () => {
 
 // MAP-05: a layer is one file and one line in the list.
 it('gives a second layer its own row and toggle', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={[polityLayer, testLayer]}
-      sources={sources}
-    />
-  );
+  renderMapShell({ layers: [polityLayer, testLayer] });
 
   fireEvent.click(screen.getByRole('checkbox', { name: 'Test layer' }));
   expect(lastProps().visible).toEqual({
@@ -851,14 +793,7 @@ it('gives a second layer its own row and toggle', () => {
 
 // MAP-03
 it('moves the Map date from the date dock', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  renderMapShell();
   fireEvent.click(screen.getByRole('button', { name: 'Back' }));
   expect(lastProps().mapDay).toBeLessThan(dayOf(new Date()));
 });
@@ -870,14 +805,7 @@ it('gives a layer the Map date for its row text, and again when the date moves',
     description: day => `Shows day ${day}`,
   };
 
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={[dated]}
-      sources={sources}
-    />
-  );
+  renderMapShell({ layers: [dated] });
   // The row text is the description of the checkbox.
   const checkbox = (rowText: string) =>
     screen.getByRole('checkbox', { description: rowText, name: 'Test layer' });
@@ -890,14 +818,7 @@ it('gives a layer the Map date for its row text, and again when the date moves',
 
 // PIN-03
 it('shows what the page puts in the toast slot', () => {
-  const { rerender } = render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  const { rerender } = renderMapShell();
 
   expect(screen.queryByText('Your pins did not load.')).toBeNull();
   rerender(
@@ -914,14 +835,7 @@ it('shows what the page puts in the toast slot', () => {
 
 // PIN-03
 it('draws no toast box when the page gives no toast', () => {
-  const { container, rerender } = render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  const { container, rerender } = renderMapShell();
 
   // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the box has no role
   expect(container.querySelector('.toast')).toBeNull();
@@ -940,14 +854,7 @@ it('draws no toast box when the page gives no toast', () => {
 
 // NFR-08, MAP-02
 it('credits the source of the Polities only while the Polities row is on', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  renderMapShell();
 
   fireEvent.click(screen.getByRole('button', { name: 'Credits' }));
   screen.getByText('Made with Natural Earth');
@@ -959,14 +866,7 @@ it('credits the source of the Polities only while the Polities row is on', () =>
 
 // MAP-05
 it('selects the tab Layers of the panel, and links it to the body', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  renderMapShell();
 
   const tab = screen.getByRole('tab', { name: 'Layers' });
 
@@ -979,14 +879,7 @@ it('selects the tab Layers of the panel, and links it to the body', () => {
 
 // MAP-02
 it('hides and restores the Polities from the Layers panel', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  renderMapShell();
 
   const row = screen.getByRole('checkbox', { name: 'Polities' });
 
@@ -997,14 +890,7 @@ it('hides and restores the Polities from the Layers panel', () => {
 });
 
 it('opens and closes the sources dialog from the credits line', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  renderMapShell();
 
   expect(screen.queryByRole('dialog')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Attributions' }));
@@ -1015,14 +901,7 @@ it('opens and closes the sources dialog from the credits line', () => {
 
 // NFR-05, NFR-08
 it('collapses the credits to one line on desktop', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  renderMapShell();
 
   expect(
     screen
@@ -1065,15 +944,7 @@ it('puts `action` in the action slot and `panel` in the place of the Layers pane
 it('gives `panel` the Map date and the Polity on it', () => {
   const panel = vi.fn(() => <p>The form panel</p>);
 
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      panel={panel}
-      sources={sources}
-    />
-  );
+  renderMapShell({ panel });
 
   const [[map]] = panel.mock.calls as unknown as [
     [{ mapDay: number; polity: (point: object) => string | undefined }],
@@ -1088,15 +959,7 @@ it('gives `panel` the Map date and the Polity on it', () => {
 it('lets `panel` centre the map on a point and keeps the Map date', () => {
   const panel = vi.fn(() => <p>The form panel</p>);
 
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      panel={panel}
-      sources={sources}
-    />
-  );
+  renderMapShell({ panel });
   handle.centreOn.mockClear();
 
   const [[map]] = panel.mock.calls as unknown as [
@@ -1112,15 +975,7 @@ it('lets `panel` centre the map on a point and keeps the Map date', () => {
 it('draws no `sheet` on a desktop', () => {
   const sheet = vi.fn(() => <p>The person sheet</p>);
 
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sheet={sheet}
-      sources={sources}
-    />
-  );
+  renderMapShell({ sheet });
 
   expect(sheet).not.toHaveBeenCalled();
   expect(screen.queryByText('The person sheet')).toBeNull();
@@ -1179,15 +1034,7 @@ describe('a panel in the place of the tabs', () => {
   it('gives the last day and the move of a search pick', () => {
     const panel = vi.fn(() => <p>The panel</p>);
 
-    render(
-      <MapShell
-        {...account}
-        coverage={coverage}
-        layers={layers}
-        panel={panel}
-        sources={sources}
-      />
-    );
+    renderMapShell({ panel });
 
     const [[map]] = panel.mock.calls as unknown as [
       [{ lastDay: number; moveTo: (move: SearchMove) => void }],
@@ -1279,14 +1126,7 @@ describe('on a phone', () => {
 
   // NFR-03
   it('puts the account menu in the search pill', () => {
-    render(
-      <MapShell
-        {...account}
-        coverage={coverage}
-        layers={layers}
-        sources={sources}
-      />
-    );
+    renderMapShell();
 
     expect(
       within(screen.getByRole('search')).getAllByRole('button', {
@@ -1297,14 +1137,7 @@ describe('on a phone', () => {
 
   // NFR-05
   it('draws the date sheet, the Layers button and the credits, and no panel or dock', () => {
-    render(
-      <MapShell
-        {...account}
-        coverage={coverage}
-        layers={layers}
-        sources={sources}
-      />
-    );
+    renderMapShell();
 
     screen.getByRole('region', { name: 'Map date' });
     screen.getByRole('button', { name: 'Layers and filters' });
@@ -1319,14 +1152,7 @@ describe('on a phone', () => {
 
   // MAP-03
   it('expands the sheet to the slider, which moves the Map date', () => {
-    render(
-      <MapShell
-        {...account}
-        coverage={coverage}
-        layers={layers}
-        sources={sources}
-      />
-    );
+    renderMapShell();
     expect(screen.queryByRole('slider')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Expand the sheet' }));
 
@@ -1338,14 +1164,7 @@ describe('on a phone', () => {
 
   // MAP-05
   it('opens the Layers sheet with the groups and the legend, and no tab list', () => {
-    render(
-      <MapShell
-        {...account}
-        coverage={coverage}
-        layers={[polityLayer, pinsLayer([])]}
-        sources={sources}
-      />
-    );
+    renderMapShell({ layers: [polityLayer, pinsLayer([])] });
     fireEvent.click(screen.getByRole('button', { name: 'Layers and filters' }));
 
     const sheet = screen.getByRole('dialog');
@@ -1359,14 +1178,7 @@ describe('on a phone', () => {
 
   // MAP-02
   it('opens Layers in a sheet, turns the Polities off and closes it', () => {
-    render(
-      <MapShell
-        {...account}
-        coverage={coverage}
-        layers={layers}
-        sources={sources}
-      />
-    );
+    renderMapShell();
     fireEvent.click(screen.getByRole('button', { name: 'Layers and filters' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Polities' }));
     expect(lastProps().visible[polityLayer.id]).toBe(false);
@@ -1396,6 +1208,13 @@ describe('on a phone', () => {
   };
   const openSheet = () =>
     fireEvent.click(screen.getByRole('button', { name: 'Layers and filters' }));
+  // Renders the filtered shell, opens its sheet on Filters and turns the Birth chip off.
+  const pickBirthOnFilters = () => {
+    render(<Filtered />);
+    openSheet();
+    fireEvent.click(screen.getByRole('tab', { name: 'Filters' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Birth' }));
+  };
 
   // EXP-03
   it('opens the sheet "Layers and filters" on Layers, with the groups and the legend', () => {
@@ -1429,14 +1248,7 @@ describe('on a phone', () => {
     expect(dialogOf(tab()).open).toBe(false);
     unmount();
 
-    render(
-      <MapShell
-        {...account}
-        coverage={coverage}
-        layers={layers}
-        sources={sources}
-      />
-    );
+    renderMapShell();
     expect(
       dialogOf(screen.getByRole('heading', { hidden: true, name: 'Layers' }))
         .open
@@ -1445,10 +1257,7 @@ describe('on a phone', () => {
 
   // EXP-03
   it('keeps the filters after a close, and reopens on the last tab', () => {
-    render(<Filtered />);
-    openSheet();
-    fireEvent.click(screen.getByRole('tab', { name: 'Filters' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Birth' }));
+    pickBirthOnFilters();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     openSheet();
     expect(
@@ -1492,10 +1301,7 @@ describe('on a phone', () => {
 
   // EXP-03
   it('resets every filter from "Clear filters"', () => {
-    render(<Filtered />);
-    openSheet();
-    fireEvent.click(screen.getByRole('tab', { name: 'Filters' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Birth' }));
+    pickBirthOnFilters();
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
     expect(screen.getByRole('tab', { name: 'Filters' }).textContent).toBe(
       'Filters'
@@ -1512,14 +1318,7 @@ const typeDate = (text: string) => {
 
 // MAP-03
 it('moves the Map date, slider and map to a typed day', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  renderMapShell();
   fireEvent.click(screen.getByRole('radio', { name: 'Day' }));
   typeDate('1995-06-15');
   expect(lastProps().mapDay).toBe(toDay('1995-06-15'));
@@ -1529,14 +1328,7 @@ it('moves the Map date, slider and map to a typed day', () => {
 });
 
 it('keeps an impossible day in the field and the map where it was', () => {
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-    />
-  );
+  renderMapShell();
   fireEvent.click(screen.getByRole('radio', { name: 'Day' }));
   typeDate('1901-02-28');
 
@@ -1651,14 +1443,7 @@ describe('the pre-boundary notice', () => {
 // PIN-10
 describe('focusPanel', () => {
   it('focuses the selected tab', () => {
-    render(
-      <MapShell
-        {...account}
-        coverage={coverage}
-        layers={layers}
-        sources={sources}
-      />
-    );
+    renderMapShell();
     focusPanel();
     expect(screen.getByRole('tab', { selected: true })).toHaveFocus();
   });
@@ -2227,6 +2012,26 @@ describe('the desktop search bar', () => {
     fireEvent.click(screen.getByText('Rossouw, Maria'));
   };
 
+  // The search field after a pick that moves the map.
+  const pickedInput = () => {
+    render(<Controlled move={FIRST} />);
+    pick();
+
+    return screen.getByRole<HTMLInputElement>('combobox');
+  };
+
+  // The search field once the pick has selected the name on focus.
+  const focusSelected = async () => {
+    const input = pickedInput();
+
+    input.focus();
+    await waitFor(() => {
+      expect(input.selectionEnd).toBe('Maria Rossouw'.length);
+    });
+
+    return input;
+  };
+
   it('shows the bar, with the Wordmark, in the search slot', () => {
     render(<Controlled />);
     expect(screen.getByRole('search')).toContainElement(
@@ -2286,10 +2091,7 @@ describe('the desktop search bar', () => {
     });
 
     it('closes the keyboard after a pick, keeps the name, and selects it on the next focus (D3)', async () => {
-      render(<Controlled move={FIRST} />);
-      pick();
-
-      const input = screen.getByRole<HTMLInputElement>('combobox');
+      const input = pickedInput();
 
       expect(input).not.toHaveFocus();
       expect(input.value).toBe('Maria Rossouw');
@@ -2301,10 +2103,7 @@ describe('the desktop search bar', () => {
     });
 
     it('keeps the text that the user types after the next focus', async () => {
-      render(<Controlled move={FIRST} />);
-      pick();
-
-      const input = screen.getByRole<HTMLInputElement>('combobox');
+      const input = pickedInput();
 
       fireEvent.change(input, { target: { value: 'Maria Ros' } });
       input.focus();
@@ -2324,10 +2123,7 @@ describe('the desktop search bar', () => {
     });
 
     it('selects the name on the next focus only, not on each focus', async () => {
-      render(<Controlled move={FIRST} />);
-      pick();
-
-      const input = screen.getByRole<HTMLInputElement>('combobox');
+      const input = pickedInput();
 
       input.focus();
       // The caret is already at the end before `select()` runs, so the wait also needs the start.
@@ -2344,30 +2140,16 @@ describe('the desktop search bar', () => {
     });
 
     it('lets a mouseup through once the user has typed after the select', async () => {
-      render(<Controlled move={FIRST} />);
-      pick();
+      const input = await focusSelected();
 
-      const input = screen.getByRole<HTMLInputElement>('combobox');
-
-      input.focus();
-      await waitFor(() => {
-        expect(input.selectionEnd).toBe('Maria Rossouw'.length);
-      });
       fireEvent.change(input, { target: { value: 'Maria Ros' } });
       expect(fireEvent.mouseUp(input)).toBe(true);
     });
 
     // D3: iOS Safari can move the caret when the tap that focused the field ends.
     it('cancels the first mouseup after the select, so the tap keeps the name selected', async () => {
-      render(<Controlled move={FIRST} />);
-      pick();
+      const input = await focusSelected();
 
-      const input = screen.getByRole<HTMLInputElement>('combobox');
-
-      input.focus();
-      await waitFor(() => {
-        expect(input.selectionEnd).toBe('Maria Rossouw'.length);
-      });
       expect(fireEvent.mouseUp(input)).toBe(false);
       expect(fireEvent.mouseUp(input)).toBe(true);
     });
@@ -2379,15 +2161,8 @@ describe('the desktop search bar', () => {
     });
 
     it('leaves the mouseup alone after the field loses focus', async () => {
-      render(<Controlled move={FIRST} />);
-      pick();
+      const input = await focusSelected();
 
-      const input = screen.getByRole<HTMLInputElement>('combobox');
-
-      input.focus();
-      await waitFor(() => {
-        expect(input.selectionEnd).toBe('Maria Rossouw'.length);
-      });
       input.blur();
       expect(fireEvent.mouseUp(input)).toBe(true);
     });

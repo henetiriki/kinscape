@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { TreeId } from '@ks/lib/domain/ids/types.ts';
+import type { TreeScope, TreeStore } from '@ks/lib/domain/trees/types.ts';
 
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
 import { parseAccountId, parseTreeId } from '@ks/lib/domain/ids/ids.mts';
@@ -20,6 +21,9 @@ import { memoryStore } from '@ks/server/trees/memory-store.mts';
 const ACCOUNT = parseAccountId('00000000-0000-4000-8000-0000000000a1')!;
 const TREE_A = parseTreeId('00000000-0000-4000-8000-0000000000b1')!;
 const TREE_B = parseTreeId('00000000-0000-4000-8000-0000000000b2')!;
+
+const personIds = async (store: TreeStore, scope: TreeScope) =>
+  (await store.listPersons(scope)).map(person => person.id);
 
 runTreeStoreContract('memory', async seed => ({
   close: async () => {},
@@ -215,13 +219,8 @@ describe('memoryStore seed', () => {
       const store = build();
       const own = { accountId: OTHER, treeId: TREE_B };
 
-      expect((await store.listPersons(own)).map(p => p.id)).toEqual([
-        NEW_PERSON.id,
-      ]);
-      expect((await store.listPersons(scope)).map(p => p.id)).toEqual([
-        SECOND.id,
-        PERSON.id,
-      ]);
+      expect(await personIds(store, own)).toEqual([NEW_PERSON.id]);
+      expect(await personIds(store, scope)).toEqual([SECOND.id, PERSON.id]);
       expect(
         await store.listPersons({ accountId: OTHER, treeId: TREE_A })
       ).toEqual([]);
@@ -319,9 +318,7 @@ describe('memoryStore seed', () => {
       const store = build();
       const own = { accountId: OTHER, treeId: TREE_B };
 
-      expect((await store.listPersons(own)).map(p => p.id)).toEqual([
-        PERSON.id,
-      ]);
+      expect(await personIds(store, own)).toEqual([PERSON.id]);
       expect(await store.listRelationships(own)).toEqual([]);
     });
   });

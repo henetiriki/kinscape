@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gh } from '@ks/scripts/types.ts';
 
+import { muteConsole } from '@ks/scripts/__tests__/console';
 import { run } from '@ks/scripts/review-threads.mts';
 
 const ENV = { GH_REPO: 'owner/repo' };
@@ -67,10 +68,23 @@ type Options = {
   pageSize?: number;
 };
 
+// Ids that the reviewer did not start a thread with, and the options for a lookup that misses.
+const NOT_THE_REVIEWERS: [string, Options, string][] = [
+  ['PRRT_9', {}, 'an unknown id'],
+  ['PR_1', {}, 'a node that is no thread'],
+  ['PRRT_1', { on: { number: 7, repo: 'owner/repo' } }, 'another PR'],
+  ['PRRT_1', { on: { number: 5, repo: 'owner/fork' } }, 'another repo'],
+  ['PRRT_2', {}, 'a thread of another bot'],
+  ['PRRT_3', {}, 'a thread of a deleted account'],
+  ['PRRT_4', {}, 'a thread that a person started'],
+];
+
 describe('run', () => {
   let gh: ReturnType<typeof vi.fn<Gh>>;
   let out: ReturnType<typeof vi.fn<(text: string) => void>>;
-  let errors: string[];
+  const errors: string[] = [];
+
+  muteConsole(errors);
 
   // Serves the threads `pageSize` at a time: a query with `after=c<n>` gets page n + 1. A thread
   // asked by id answers the PR it is on; an unknown id answers no node, another kind of node an
@@ -168,14 +182,6 @@ describe('run', () => {
 
   beforeEach(() => {
     out = vi.fn();
-    errors = [];
-    vi.spyOn(console, 'error').mockImplementation((message: string) => {
-      errors.push(message);
-    });
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe('usage', () => {
@@ -328,24 +334,19 @@ describe('run', () => {
       expect(out).toHaveBeenCalledWith('Resolved PRRT_1 on #5.');
     });
 
-    it.each<[string, Options, string]>([
-      ['PRRT_9', {}, 'an unknown id'],
-      ['PR_1', {}, 'a node that is no thread'],
-      ['PRRT_1', { on: { number: 7, repo: 'owner/repo' } }, 'another PR'],
-      ['PRRT_1', { on: { number: 5, repo: 'owner/fork' } }, 'another repo'],
-      ['PRRT_2', {}, 'a thread of another bot'],
-      ['PRRT_3', {}, 'a thread of a deleted account'],
-      ['PRRT_4', {}, 'a thread that a person started'],
-    ])('resolves nothing for %s (%s)', (id, options) => {
-      fakeGh(THREADS, options);
+    it.each(NOT_THE_REVIEWERS)(
+      'resolves nothing for %s (%s)',
+      (id, options) => {
+        fakeGh(THREADS, options);
 
-      expect(run(['resolve', '5', id], ENV, gh, out)).toBe(1);
-      expect(mutations()).toEqual([]);
-      expect(errors).toEqual([
-        `#5 has no review thread ${id} that the reviewer started.`,
-      ]);
-      expect(out).not.toHaveBeenCalled();
-    });
+        expect(run(['resolve', '5', id], ENV, gh, out)).toBe(1);
+        expect(mutations()).toEqual([]);
+        expect(errors).toEqual([
+          `#5 has no review thread ${id} that the reviewer started.`,
+        ]);
+        expect(out).not.toHaveBeenCalled();
+      }
+    );
   });
 
   describe('reply', () => {
@@ -404,24 +405,19 @@ describe('run', () => {
       expect(read).not.toHaveBeenCalled();
     });
 
-    it.each<[string, Options, string]>([
-      ['PRRT_9', {}, 'an unknown id'],
-      ['PR_1', {}, 'a node that is no thread'],
-      ['PRRT_1', { on: { number: 7, repo: 'owner/repo' } }, 'another PR'],
-      ['PRRT_1', { on: { number: 5, repo: 'owner/fork' } }, 'another repo'],
-      ['PRRT_2', {}, 'a thread of another bot'],
-      ['PRRT_3', {}, 'a thread of a deleted account'],
-      ['PRRT_4', {}, 'a thread that a person started'],
-    ])('replies on nothing for %s (%s)', (id, options) => {
-      fakeGh(THREADS, options);
+    it.each(NOT_THE_REVIEWERS)(
+      'replies on nothing for %s (%s)',
+      (id, options) => {
+        fakeGh(THREADS, options);
 
-      expect(run(['reply', '5', id], ENV, gh, out, () => 'Fixed.')).toBe(1);
-      expect(replies()).toEqual([]);
-      expect(errors).toEqual([
-        `#5 has no review thread ${id} that the reviewer started.`,
-      ]);
-      expect(out).not.toHaveBeenCalled();
-    });
+        expect(run(['reply', '5', id], ENV, gh, out, () => 'Fixed.')).toBe(1);
+        expect(replies()).toEqual([]);
+        expect(errors).toEqual([
+          `#5 has no review thread ${id} that the reviewer started.`,
+        ]);
+        expect(out).not.toHaveBeenCalled();
+      }
+    );
 
     it('logs a failed reply and exits 1', () => {
       fakeGh();

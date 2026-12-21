@@ -5,20 +5,11 @@ import type { PersonSummary } from '@ks/lib/domain/persons/types';
 import type { RelationshipGroup } from '@ks/lib/domain/relationships/types';
 
 import { RelationshipPicker } from '@ks/features/people/components/RelationshipPicker';
+import { person as summary } from '@ks/lib/domain/persons/__tests__/person';
 
-const person = (fields: Partial<PersonSummary>): PersonSummary => ({
-  born: '',
-  bornReading: '',
-  deceased: false,
-  died: '',
-  diedReading: '',
-  givenNames: 'Given',
-  id: 'p',
-  maidenName: '',
-  surname: 'Surname',
-  variants: [],
-  ...fields,
-});
+// The names of a Person that a test leaves out.
+const person = (fields: Partial<PersonSummary>) =>
+  summary({ givenNames: 'Given', surname: 'Surname', ...fields });
 
 const pieter = person({
   givenNames: 'Pieter',

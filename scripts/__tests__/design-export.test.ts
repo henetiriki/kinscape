@@ -1,14 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { format } from 'prettier';
@@ -18,6 +10,11 @@ import type { BoardStyle } from '@ks/lib/design/types.ts';
 import type { CanvasSnapshot } from '@ks/scripts/types.ts';
 
 import { boardSizeProblems } from '@ks/lib/design/sizes.mts';
+import {
+  makeRoot,
+  removeRoot,
+  writeUnder,
+} from '@ks/scripts/__tests__/temp-root';
 import {
   boardStyles,
   clipPage,
@@ -51,19 +48,41 @@ import { screenNames, snapshotNames } from '@ks/scripts/design-shots.mts';
 
 const DESKTOP = { height: 900, width: 1440 };
 
+const reactNow = () =>
+  (
+    window as unknown as {
+      React: { createElement: (type: string, props: object) => unknown };
+    }
+  ).React;
+
+// Defines the board component `Card`. It runs `before`, then draws the first function of its
+// `list` prop.
+const defineCard = (before: () => void = () => undefined) => {
+  Object.assign((window as unknown as { KinScape: object }).KinScape, {
+    Card: (props: { list: { render: () => unknown }[] }) => {
+      before();
+      props.list[0].render();
+
+      return document.createElement('section');
+    },
+  });
+};
+
+// A board function prop that draws `<i>` with an off-token size through the mount's React.
+const drawsTop = () => reactNow().createElement('i', { style: { top: 3 } });
+
 let root: string;
 
 const put = (path: string, content: string) => {
-  mkdirSync(join(root, path, '..'), { recursive: true });
-  writeFileSync(join(root, path), content);
+  writeUnder(root, path, content);
 };
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'design-export-'));
+  root = makeRoot('design-export-');
 });
 
 afterEach(() => {
-  rmSync(root, { force: true, recursive: true });
+  removeRoot(root);
   vi.restoreAllMocks();
 });
 
@@ -701,20 +720,7 @@ describe('mountImports', () => {
 
   it("records the style that a board's function prop draws in the mount, not the component's own", async () => {
     install();
-    Object.assign((window as unknown as { KinScape: object }).KinScape, {
-      Card: (props: { list: { render: () => unknown }[] }) => {
-        const react = (
-          window as unknown as {
-            React: { createElement: (type: string, props: object) => unknown };
-          }
-        ).React;
-
-        react.createElement('div', { style: { gap: 9 } });
-        props.list[0].render();
-
-        return document.createElement('section');
-      },
-    });
+    defineCard(() => reactNow().createElement('div', { style: { gap: 9 } }));
     board('<x-import component-from-global-scope="KinScape.Card"></x-import>');
     recordBoardStyles();
     boardStyles();
@@ -727,18 +733,7 @@ describe('mountImports', () => {
       props: {
         element,
         empty: null,
-        list: [
-          {
-            render: () =>
-              (
-                window as unknown as {
-                  React: {
-                    createElement: (type: string, props: object) => unknown;
-                  };
-                }
-              ).React.createElement('i', { style: { top: 3 } }),
-          },
-        ],
+        list: [{ render: drawsTop }],
         when,
       },
     });
@@ -765,13 +760,7 @@ describe('mountImports', () => {
   // NFR-05, NFR-06
   it("collects a board function's off-token size from the mount, and the board check names it", async () => {
     install();
-    Object.assign((window as unknown as { KinScape: object }).KinScape, {
-      Card: (props: { list: { render: () => unknown }[] }) => {
-        props.list[0].render();
-
-        return document.createElement('section');
-      },
-    });
+    defineCard();
     document.head.innerHTML = '<title>T</title>';
     document.body.innerHTML =
       '<x-dc><x-import component-from-global-scope="KinScape.Card" list="{{ list }}"></x-import></x-dc><script type="text/x-dc" data-dc-script>class Component extends DCLogic { renderVals() { return this.props; } }</script>';
@@ -782,18 +771,7 @@ describe('mountImports', () => {
     } as unknown as Pick<Page, 'evaluate'>;
     const styles = await collectStyles(page, {
       props: {
-        list: [
-          {
-            render: () =>
-              (
-                window as unknown as {
-                  React: {
-                    createElement: (type: string, props: object) => unknown;
-                  };
-                }
-              ).React.createElement('i', { style: { top: 3 } }),
-          },
-        ],
+        list: [{ render: drawsTop }],
       },
       state: {},
     });
@@ -1371,13 +1349,6 @@ describe('defineClosure', () => {
     when: Date;
   };
   type ClosedElement = { props: { label: string; popup: () => unknown } };
-
-  const reactNow = () =>
-    (
-      window as unknown as {
-        React: { createElement: (type: string, props: object) => unknown };
-      }
-    ).React;
 
   const closer = (): Close => {
     Object.assign(window, {

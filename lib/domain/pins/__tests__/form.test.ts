@@ -23,6 +23,26 @@ const failed = (fields: Record<string, string>) => ({
   ok: false,
 });
 
+// What an update gives for the Place: a new Place, a Place id on the Pin, and the version.
+const placeChangeOf = (result: ReturnType<typeof checkPinUpdate>) =>
+  result.ok && {
+    newPlace: result.value.place,
+    placeIdOnPin: 'placeId' in result.value.pin,
+    version: result.value.version,
+  };
+const NO_NEW_PLACE = { newPlace: undefined, placeIdOnPin: false, version: 3 };
+
+// The name is trimmed and sits on neither the Pin nor the new Place.
+const expectNameTrimmed = (
+  result: ReturnType<typeof checkPin> | ReturnType<typeof checkPinUpdate>
+) => {
+  expect(result.ok && result.value.name).toBe('Rietfontein');
+  expect(result.ok && 'name' in result.value.pin).toBe(false);
+  expect(
+    result.ok && result.value.place && 'name' in result.value.place
+  ).not.toBe(true);
+};
+
 // PIN-01, PIN-02, PIN-04
 describe('checkPin', () => {
   it('returns the Pin and the new Place for a new point', () => {
@@ -173,11 +193,7 @@ describe('checkPin', () => {
       place: { ...place, name: ' Rietfontein ' },
     });
 
-    expect(result.ok && result.value.name).toBe('Rietfontein');
-    expect(result.ok && 'name' in result.value.pin).toBe(false);
-    expect(
-      result.ok && result.value.place && 'name' in result.value.place
-    ).not.toBe(true);
+    expectNameTrimmed(result);
   });
 
   it('returns no name when the client sends none', () => {
@@ -312,9 +328,7 @@ describe('checkPinUpdate', () => {
   it('returns no Place and no Place id for "stays"', () => {
     const result = checkPinUpdate(stays);
 
-    expect(result.ok && result.value.place).toBeUndefined();
-    expect(result.ok && 'placeId' in result.value.pin).toBe(false);
-    expect(result.ok && result.value.version).toBe(3);
+    expect(placeChangeOf(result)).toEqual(NO_NEW_PLACE);
   });
 
   // M3.3.12 D9
@@ -325,9 +339,7 @@ describe('checkPinUpdate', () => {
     });
 
     expect(result.ok && result.value.placeId).toBe(PLACE);
-    expect(result.ok && result.value.place).toBeUndefined();
-    expect(result.ok && 'placeId' in result.value.pin).toBe(false);
-    expect(result.ok && result.value.version).toBe(3);
+    expect(placeChangeOf(result)).toEqual(NO_NEW_PLACE);
   });
 
   // EXP-04: M3.3.13 D5
@@ -344,11 +356,7 @@ describe('checkPinUpdate', () => {
       place: { ...input.place, name: ' Rietfontein ' },
     });
 
-    expect(result.ok && result.value.name).toBe('Rietfontein');
-    expect(result.ok && 'name' in result.value.pin).toBe(false);
-    expect(
-      result.ok && result.value.place && 'name' in result.value.place
-    ).not.toBe(true);
+    expectNameTrimmed(result);
   });
 
   it('returns no name when the client sends none', () => {

@@ -1,19 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
 import type { PersonView } from '@ks/lib/domain/persons/types';
-import type { Relationship } from '@ks/lib/domain/relationships/types';
 
-import { parsePersonId } from '@ks/lib/domain/ids/ids.mts';
+import {
+  id,
+  parent,
+  spouse,
+} from '@ks/lib/domain/relationships/__tests__/link-builders';
 import {
   groupRelationships,
   relatedPersonIds,
 } from '@ks/lib/domain/relationships/groups.mts';
-
-const id = (n: number) =>
-  parsePersonId(`01900000-0000-7000-8000-${String(n).padStart(12, '0')}`)!;
-
-const rid = (n: number) =>
-  `01900000-0000-7000-9000-${String(n).padStart(12, '0')}` as Relationship['id'];
 
 const person = (n: number, surname: string, givenNames: string): PersonView =>
   ({
@@ -22,29 +19,6 @@ const person = (n: number, surname: string, givenNames: string): PersonView =>
     living: false,
     surname,
   }) as PersonView;
-
-const parent = (
-  n: number,
-  parentId: number,
-  childId: number
-): Relationship => ({
-  childId: id(childId),
-  id: rid(n),
-  parentId: id(parentId),
-  subtype: 'biological',
-  type: 'parent',
-  version: 1,
-});
-
-const spouse = (n: number, a: number, b: number): Relationship => ({
-  divorce: undefined,
-  id: rid(n),
-  marriage: undefined,
-  personAId: id(a),
-  personBId: id(b),
-  type: 'spouse',
-  version: 1,
-});
 
 const people = new Map(
   [

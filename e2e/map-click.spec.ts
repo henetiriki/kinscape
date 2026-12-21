@@ -11,37 +11,36 @@ import {
   goTo,
   johannesburg,
   nearJohannesburg,
+  panMap,
+  zoomMapIn,
 } from '@ks/e2e/map-points';
+import { createPerson, surname } from '@ks/e2e/person-steps';
+import {
+  addHere,
+  fillPin,
+  openPanelAt,
+  pinsAt,
+  saveNewPin,
+  textAt,
+} from '@ks/e2e/pin-steps';
 import { settled } from '@ks/e2e/settled';
 
 // PIN-01, NFR-05: a click on empty map opens the click popup; "Add a pin here" opens the panel with
 // the point. The tests use 1950, as `pins.spec.ts` does. MAP-07: the popup and the phone sheet show
 // the Polity at the point on the Map date.
 
-const addHere = (page: Page) =>
-  clickPopup(page).getByRole('button', { exact: true, name: 'Add a pin here' });
 const addButton = (page: Page) =>
   page.getByRole('button', { exact: true, name: 'Add a pin' });
-/** The text that the popup and the field show for the map point under a page point. */
-const textAt = (page: Page, at: { x: number; y: number }) =>
-  page.evaluate(({ x, y }) => {
-    const { kinscapeMap: map } = window as unknown as TestWindow;
-    const { left, top } = map.getContainer().getBoundingClientRect();
-    const { lat, lng } = map.unproject([x - left, y - top]);
-
-    return `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-  }, at);
-
 /** The point on the page of the dot minus the point on the page of the map position of `at`. */
 const dotOffset = (page: Page, at: { x: number; y: number }) =>
   page.evaluate(
-    ({ x, y }) => {
+    point => {
       const { kinscapeMap: map } = window as unknown as TestWindow;
       const { left, top } = map.getContainer().getBoundingClientRect();
       const lngLat = (
         window as unknown as { clicked?: ReturnType<typeof map.unproject> }
       ).clicked;
-      const target = lngLat ?? map.unproject([x - left, y - top]);
+      const target = lngLat ?? map.unproject([point.x - left, point.y - top]);
 
       (window as unknown as { clicked?: typeof target }).clicked = target;
 
@@ -93,20 +92,11 @@ test('the popup stays at its point after a pan and after a zoom', async ({
 
   const before = await dotOffset(page, first);
 
-  await page.evaluate(() => {
-    const { kinscapeMap: map } = window as unknown as TestWindow;
-    const { lat, lng } = map.getCenter();
-
-    map.jumpTo({ center: [lng + 0.2, lat - 0.1] });
-  });
+  await panMap(page);
   await expect
     .poll(async () => (await dotOffset(page, first)).x)
     .toBeCloseTo(before.x, 0);
-  await page.evaluate(() => {
-    const { kinscapeMap: map } = window as unknown as TestWindow;
-
-    map.jumpTo({ zoom: map.getZoom() + 0.5 });
-  });
+  await zoomMapIn(page);
   await expect
     .poll(async () => (await dotOffset(page, first)).y)
     .toBeCloseTo(before.y, 0);
@@ -129,8 +119,7 @@ test('"Add a pin here" opens the panel with the point, and a click with the pane
 }) => {
   const first = await start(page);
 
-  await page.mouse.click(first.x, first.y);
-  await addHere(page).click();
+  await openPanelAt(page, first);
   await expect(clickPopup(page)).toHaveCount(0);
   await expect(coordinates(page)).toHaveValue(await textAt(page, first));
 
@@ -155,47 +144,19 @@ test('"Add a pin" with the popup open closes it and opens the panel empty', asyn
 
 // D7 A: the save puts the Pin on the clicked point.
 test('a saved Pin sits on the clicked point', async ({ page }) => {
-  const family = `Synth${crypto.randomUUID().slice(0, 8)}`;
+  const family = surname();
 
-  await page.goto('/people/new');
-  await settled(page);
-  await page.getByLabel('Given names').fill('Ana');
-  await page.getByLabel('Surname').fill(family);
-  await page.getByRole('button', { name: 'Save' }).click();
-  await page.waitForURL(url => url.pathname === '/people');
+  await createPerson(page, family);
 
   const first = await start(page);
 
-  await page.mouse.click(first.x, first.y);
-  await addHere(page).click();
-  await page.getByRole('combobox', { name: 'Person' }).fill(family);
-  await page.getByRole('option').filter({ hasText: family }).click();
-  await page.getByLabel('Event type').selectOption('residence');
-  await page.getByLabel('Date', { exact: true }).fill('FROM 1940 TO 1960');
+  await openPanelAt(page, first);
+  await fillPin(page, family, 'FROM 1940 TO 1960');
   await page.getByLabel('Place name').fill('Rietfontein');
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('form', { name: 'Add a pin' })).toHaveCount(0);
+  await saveNewPin(page);
 
   // No other Pin is within 24 px of the point, so a Pin under it is the new one.
-  await expect
-    .poll(() =>
-      page.evaluate(
-        ({ x, y }) => {
-          const { kinscapeMap: map } = window as unknown as TestWindow;
-          const { left, top } = map.getContainer().getBoundingClientRect();
-
-          return map.queryRenderedFeatures(
-            [
-              [x - left - 12, y - top - 12],
-              [x - left + 12, y - top + 12],
-            ],
-            { layers: ['pins'] }
-          ).length;
-        },
-        { x: first.x, y: first.y }
-      )
-    )
-    .toBeGreaterThan(0);
+  await expect.poll(() => pinsAt(page, first)).toBeGreaterThan(0);
 
   // EXP-04: the popup of the saved Pin shows the new Place name.
   await page.mouse.click(first.x, first.y);

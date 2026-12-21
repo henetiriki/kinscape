@@ -55,6 +55,7 @@ vi.mock('@ks/features/people', () => ({
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { PinId, PlaceId } from '@ks/lib/domain/ids/types.ts';
 
+import { stubPhone } from '@ks/__tests__/dom-stand-ins';
 import {
   createPinAction,
   lookUpAddressAction,
@@ -139,6 +140,22 @@ const emptyClick = () =>
 
 const desktop = window.matchMedia;
 const slot = (name: string) => screen.getByTestId(name);
+const addButton = () => screen.getByRole('button', { name: 'Add a pin' });
+const typeValue = () =>
+  fireEvent.change(screen.getByLabelText('Typed'), {
+    target: { value: 'typed' },
+  });
+// Opens the add panel, and gives back the `onSaved` of that panel after the panel closes on cancel.
+const openAndCancel = () => {
+  render(<Probe />);
+  fireEvent.click(addButton());
+
+  const older = form.mock.calls.at(-1)![0].onSaved as () => void;
+
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel form' }));
+
+  return older;
+};
 
 beforeEach(() => {
   writePin.mockReset();
@@ -215,15 +232,17 @@ it('starts the edit form from "Give a place" with `give`, and "Edit" without it'
   expect(form.mock.lastCall![0].give).toBeUndefined();
 });
 
-it('closes the panel on cancel and gives the button again', () => {
+// PIN-02
+it.each([
+  ['closes the panel on cancel and gives the button again', 'Add a pin'],
+  ['closes the edit panel on cancel, and gives the button again', 'Edit 1'],
+])('%s', (_title, opener) => {
   render(<Probe />);
-  fireEvent.click(screen.getByRole('button', { name: 'Add a pin' }));
+  fireEvent.click(screen.getByRole('button', { name: opener }));
   fireEvent.click(screen.getByRole('button', { name: 'Cancel form' }));
 
   expect(slot('panel').textContent).toBe('');
-  expect(screen.getByRole('button', { name: 'Add a pin' })).toBeInstanceOf(
-    HTMLElement
-  );
+  expect(addButton()).toBeInstanceOf(HTMLElement);
   expect(writePin).not.toHaveBeenCalled();
 });
 
@@ -286,9 +305,7 @@ it('opens the click popup at the point of a click on empty map, and keeps the bu
     HTMLElement
   );
   expect(screen.getByText('-28.500000, 25.500000')).toBeInstanceOf(HTMLElement);
-  expect(screen.getByRole('button', { name: 'Add a pin' })).toBeInstanceOf(
-    HTMLElement
-  );
+  expect(addButton()).toBeInstanceOf(HTMLElement);
   expect(slot('panel').textContent).toBe('');
 });
 
@@ -394,9 +411,7 @@ it('gives the button again after the panel of a click closes', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Add a pin here' }));
   fireEvent.click(screen.getByRole('button', { name: 'Cancel form' }));
   expect(slot('panel').textContent).toBe('');
-  expect(screen.getByRole('button', { name: 'Add a pin' })).toBeInstanceOf(
-    HTMLElement
-  );
+  expect(addButton()).toBeInstanceOf(HTMLElement);
 });
 
 // PIN-01, PIN-06
@@ -423,9 +438,7 @@ it('keeps the Place and opens no popup on a click on empty map', () => {
 it('switches to another Place and clears the typed values', () => {
   render(<Probe />);
   fireEvent.click(screen.getByRole('button', { name: 'Here 1' }));
-  fireEvent.change(screen.getByLabelText('Typed'), {
-    target: { value: 'typed' },
-  });
+  typeValue();
   fireEvent.click(screen.getByRole('button', { name: 'Here 2' }));
 
   expect(slot('form-place').textContent).toBe('place-2');
@@ -436,9 +449,7 @@ it('switches to another Place and clears the typed values', () => {
 it('clears the typed values for the same Place chosen again', () => {
   render(<Probe />);
   fireEvent.click(screen.getByRole('button', { name: 'Here 1' }));
-  fireEvent.change(screen.getByLabelText('Typed'), {
-    target: { value: 'typed' },
-  });
+  typeValue();
   fireEvent.click(screen.getByRole('button', { name: 'Here 1' }));
 
   expect((screen.getByLabelText('Typed') as HTMLInputElement).value).toBe('');
@@ -474,17 +485,13 @@ it('asks for no fields before "Edit"', () => {
 it('switches to another Pin and clears the typed values, and does the same for the same Pin', () => {
   render(<Probe />);
   fireEvent.click(screen.getByRole('button', { name: 'Edit 1' }));
-  fireEvent.change(screen.getByLabelText('Typed'), {
-    target: { value: 'typed' },
-  });
+  typeValue();
   fireEvent.click(screen.getByRole('button', { name: 'Edit 2' }));
 
   expect(slot('form-edit').textContent).toBe(PIN_2);
   expect((screen.getByLabelText('Typed') as HTMLInputElement).value).toBe('');
 
-  fireEvent.change(screen.getByLabelText('Typed'), {
-    target: { value: 'typed' },
-  });
+  typeValue();
   fireEvent.click(screen.getByRole('button', { name: 'Edit 2' }));
   expect((screen.getByLabelText('Typed') as HTMLInputElement).value).toBe('');
 });
@@ -493,9 +500,7 @@ it('switches to another Pin and clears the typed values, and does the same for t
 it('replaces an open add panel with the edit panel, and drops the typed values', () => {
   render(<Probe />);
   fireEvent.click(screen.getByRole('button', { name: 'Add a pin' }));
-  fireEvent.change(screen.getByLabelText('Typed'), {
-    target: { value: 'typed' },
-  });
+  typeValue();
   fireEvent.click(screen.getByRole('button', { name: 'Edit 1' }));
 
   expect(slot('form-edit').textContent).toBe(PIN_1);
@@ -506,9 +511,7 @@ it('replaces an open add panel with the edit panel, and drops the typed values',
 it('replaces an open edit panel with the add panel at a Place, and drops the typed values', () => {
   render(<Probe />);
   fireEvent.click(screen.getByRole('button', { name: 'Edit 1' }));
-  fireEvent.change(screen.getByLabelText('Typed'), {
-    target: { value: 'typed' },
-  });
+  typeValue();
   fireEvent.click(screen.getByRole('button', { name: 'Here 1' }));
 
   expect(slot('form-edit').textContent).toBe('');
@@ -528,9 +531,7 @@ it('keeps the edit panel on a Pin click', () => {
 it('changes nothing on a click on empty map while the edit panel is open', () => {
   render(<Probe />);
   fireEvent.click(screen.getByRole('button', { name: 'Edit 1' }));
-  fireEvent.change(screen.getByLabelText('Typed'), {
-    target: { value: 'typed' },
-  });
+  typeValue();
   emptyClick();
 
   expect(slot('click').textContent).toBe('');
@@ -539,19 +540,6 @@ it('changes nothing on a click on empty map while the edit panel is open', () =>
   expect((screen.getByLabelText('Typed') as HTMLInputElement).value).toBe(
     'typed'
   );
-});
-
-// PIN-02
-it('closes the edit panel on cancel, and gives the button again', () => {
-  render(<Probe />);
-  fireEvent.click(screen.getByRole('button', { name: 'Edit 1' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel form' }));
-
-  expect(slot('panel').textContent).toBe('');
-  expect(screen.getByRole('button', { name: 'Add a pin' })).toBeInstanceOf(
-    HTMLElement
-  );
-  expect(writePin).not.toHaveBeenCalled();
 });
 
 // PIN-02
@@ -613,9 +601,7 @@ it('keeps the newer panel open when the save of an older panel ends', () => {
   const older = form.mock.calls.at(-1)![0].onSaved as () => void;
 
   fireEvent.click(screen.getByRole('button', { name: 'Here 1' }));
-  fireEvent.change(screen.getByLabelText('Typed'), {
-    target: { value: 'typed' },
-  });
+  typeValue();
   act(() => older());
 
   expect(slot('form-place').textContent).toBe(PLACE_1.id);
@@ -626,12 +612,8 @@ it('keeps the newer panel open when the save of an older panel ends', () => {
 
 // PIN-01
 it('keeps the click popup open when the save of an older panel ends', () => {
-  render(<Probe />);
-  fireEvent.click(screen.getByRole('button', { name: 'Add a pin' }));
+  const older = openAndCancel();
 
-  const older = form.mock.calls.at(-1)![0].onSaved as () => void;
-
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel form' }));
   emptyClick();
   act(() => older());
 
@@ -640,12 +622,8 @@ it('keeps the click popup open when the save of an older panel ends', () => {
 
 // PIN-01
 it('leaves a closed flow closed when the save of an older panel ends', () => {
-  render(<Probe />);
-  fireEvent.click(screen.getByRole('button', { name: 'Add a pin' }));
+  const older = openAndCancel();
 
-  const older = form.mock.calls.at(-1)![0].onSaved as () => void;
-
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel form' }));
   act(() => older());
 
   expect(slot('panel').textContent).toBe('');
@@ -653,12 +631,8 @@ it('leaves a closed flow closed when the save of an older panel ends', () => {
 
 // PIN-01
 it('keeps a new add panel open when the save of an older add panel ends', () => {
-  render(<Probe />);
-  fireEvent.click(screen.getByRole('button', { name: 'Add a pin' }));
+  const older = openAndCancel();
 
-  const older = form.mock.calls.at(-1)![0].onSaved as () => void;
-
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel form' }));
   fireEvent.click(screen.getByRole('button', { name: 'Add a pin' }));
   act(() => older());
 
@@ -666,11 +640,7 @@ it('keeps a new add panel open when the save of an older add panel ends', () => 
 });
 
 it('opens nothing on a click on a phone', () => {
-  window.matchMedia = (() => ({
-    addEventListener: () => {},
-    matches: true,
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
+  stubPhone();
   render(<Probe />);
   emptyClick();
 
@@ -706,17 +676,11 @@ it('starts closed when the screen goes back to a desktop width after a phone wid
   resize(true);
   resize(false);
   expect(slot('panel').textContent).toBe('');
-  expect(screen.getByRole('button', { name: 'Add a pin' })).toBeInstanceOf(
-    HTMLElement
-  );
+  expect(addButton()).toBeInstanceOf(HTMLElement);
 });
 
 it('gives neither the button nor the panel on a phone', () => {
-  window.matchMedia = (() => ({
-    addEventListener: () => {},
-    matches: true,
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
+  stubPhone();
   render(<Probe />);
 
   expect(slot('action').textContent).toBe('');

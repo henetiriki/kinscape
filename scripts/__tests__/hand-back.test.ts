@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gh } from '@ks/scripts/types.ts';
 
+import { muteConsole } from '@ks/scripts/__tests__/console';
 import {
   HAND_BACK,
   isDesignInput,
@@ -202,6 +203,8 @@ describe('tablePaths', () => {
 });
 
 describe('run', () => {
+  muteConsole();
+
   let gh: ReturnType<typeof vi.fn<Gh>>;
 
   const fakeGh = ({
@@ -260,15 +263,6 @@ describe('run', () => {
 
     return run(['7'], ENV, gh, () => LAYOUT);
   };
-
-  beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
 
   describe('usage', () => {
     it.each([

@@ -1,20 +1,12 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { scriptDb } from '@ks/scripts/__tests__/script-db';
 import { run } from '@ks/scripts/db-migrate.mts';
-import { sharedTestDb } from '@ks/server/db/__tests__/pglite.ts';
 
-const shared = sharedTestDb();
+const { shared } = scriptDb();
 
 const env = {
   KINSCAPE_DATABASE_DIRECT_URL: 'postgres://direct@localhost/db',
@@ -26,15 +18,10 @@ let dir = '';
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'db-migrate-'));
   writeFileSync(join(dir, '0001_a.sql'), 'create table a (id int);');
-  vi.spyOn(console, 'log').mockImplementation(() => {});
-  vi.spyOn(console, 'error').mockImplementation(() => {});
 });
-
-afterAll(() => shared.close());
 
 afterEach(() => {
   rmSync(dir, { force: true, recursive: true });
-  vi.restoreAllMocks();
 });
 
 // NFR-09

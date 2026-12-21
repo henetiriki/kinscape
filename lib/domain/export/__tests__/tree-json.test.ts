@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Relationship } from '@ks/lib/domain/relationships/types.ts';
 
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { EMPTY_READS } from '@ks/lib/domain/export/__tests__/empty-reads';
 import {
   ANA,
   BEN,
@@ -147,14 +148,7 @@ describe('treeJson', () => {
   });
 
   it('writes an empty array for an empty Tree', async () => {
-    const empty = async () => [];
-    const { file } = await run({
-      persons: empty,
-      pins: empty,
-      placeNames: empty,
-      places: empty,
-      relationships: empty,
-    });
+    const { file } = await run(EMPTY_READS);
 
     expect(file.pins).toEqual([]);
     expect(file.persons).toEqual([]);

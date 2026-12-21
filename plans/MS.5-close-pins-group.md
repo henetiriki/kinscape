@@ -2,7 +2,7 @@
 
 - **Spec:** #1571
 - **Requirement IDs:** [EXP-08](../docs/requirements.md#exp-08), [PIN-06](../docs/requirements.md#pin-06), [MAP-04](../docs/requirements.md#map-04), [EXP-03](../docs/requirements.md#exp-03), [NFR-01](../docs/requirements.md#nfr-01), [NFR-05](../docs/requirements.md#nfr-05)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -47,7 +47,7 @@ D2 puts the marker "in the middle of its Pins". The Spec does not say which midd
 - **B.** The centre of the box around the Pins. Cost: one Pin at the edge moves the marker as far as a Place of 20 Pins does.
 - **Other:** your own.
 
-Recommended: A, because the marker then sits where most of its Pins are.
+**Answer: A** (@henetiriki)
 
 **D12 · How a group forms** · Decides: PO
 
@@ -57,7 +57,7 @@ Behaviour 1 does not say whether a chain of close Pins forms one group. `scripts
 - **B.** Chains. A Pin closer than 40px to any Pin of a group joins it. Cost: at the first view, each column of the seed grid becomes one marker, from the south coast to the north border.
 - **Other:** your own.
 
-Recommended: A, because each group then covers a small area.
+**Answer: A** (@henetiriki)
 
 **D13 · How the map hides a Pin in a group** · Decides: Tech lead
 
@@ -65,7 +65,7 @@ Recommended: A, because each group then covers a small area.
 - **B.** The app gives the `pins` source new data with the single Pins on each date change and zoom end. Cost: MapLibre parses the data again on each step of the slider.
 - **Other:** your own.
 
-Recommended: A, because a Map date change then sets only filters, as the "Load once, filter by expression" pattern says (NFR-01).
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

@@ -288,7 +288,7 @@ it('passes other attributes to the input', () => {
 });
 
 it('sets the input in 16 / 24 Mono from a token, ligatures off', () => {
-  const input = /^\.input \{[^}]*\}/m.exec(css)![0];
+  const input = /^\.box \.input \{[^}]*\}/m.exec(css)![0];
 
   expect(css).toContain("composes: box from '@ks/app/components/forms/");
   expect(input).toContain('font-size: var(--type-mono-size)');

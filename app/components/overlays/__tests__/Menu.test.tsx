@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
-import { ACCOUNT, GROUPS } from '@ks/__tests__/account-menu-items';
+import { ACCOUNT } from '@ks/app/components/overlays/account-sample.mts';
 import { Menu, MenuItem, MenuPanel } from '@ks/app/components/overlays/Menu';
 
+const GROUPS = ACCOUNT.groups;
 const MENU = { ...ACCOUNT, initial: 'R' };
 
 const FORMS = [undefined, 'phone'] as const;

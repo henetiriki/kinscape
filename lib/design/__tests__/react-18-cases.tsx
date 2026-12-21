@@ -10,7 +10,6 @@ import { afterEach, beforeEach, expect, vi } from 'vitest';
 
 import type { PersonPanelView } from '@ks/features/map/types';
 
-import { ACCOUNT } from '@ks/__tests__/account-menu-items';
 import { ActionBar } from '@ks/app/components/actions/ActionBar';
 import { ArrowLink } from '@ks/app/components/actions/ArrowLink';
 import { Button } from '@ks/app/components/actions/Button';
@@ -49,6 +48,7 @@ import { Wordmark } from '@ks/app/components/foundation/Wordmark';
 import { ColumnLayout } from '@ks/app/components/layout/ColumnLayout';
 import { MapLayout } from '@ks/app/components/layout/MapLayout';
 import { SignInLayout } from '@ks/app/components/layout/SignInLayout';
+import { ACCOUNT } from '@ks/app/components/overlays/account-sample.mts';
 import { BottomSheet } from '@ks/app/components/overlays/BottomSheet';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { ClickPopup } from '@ks/app/components/overlays/ClickPopup';

@@ -121,5 +121,6 @@ Hand-back rows: `ci.yml`, `CODEOWNERS`, `code.md` and `AGENTS.md`. The package r
 - Big: the `docs/dependencies.md` rule no longer sets a limit above the new share. Its text now tells the session to merge a new copy and keep `threshold` 0.
 - Big: `later-tags.test.ts` is not in the table. The review found that `copy-markers.test.ts` copied its scan, so the fix moves the scan to `tracked.ts` and changes both tests. The tech lead chose this fix.
 - Big: `server/trees/caps.mts` only re-exports the list caps, so that both stores share one import. The tech lead kept it.
+- `CountMarker.module.css` names the label font in `.disc` and `.pill`, not in `.shape`. The app build drops a `composes ... from` that a local composed class holds.
 - The word budgets of `docs/architecture.md` and `docs/dependencies.md` are the counts after the review fixes.
 - Big: the marker test fails on any `jscpd:ignore` comment, not only on one with no reason. Done check 4 changes. The tech lead chose this.

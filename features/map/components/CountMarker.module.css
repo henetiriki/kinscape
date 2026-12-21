@@ -17,7 +17,6 @@
  * (`.openRing`). Each places and sizes them.
  */
 .shape {
-  composes: label from '@ks/app/components/foundation/type-face.module.css';
   align-items: center;
   background: var(--pin);
   border: var(--border-emphasis) solid var(--white);
@@ -53,8 +52,10 @@
   width: var(--size-touch);
 }
 
+/* `.disc` and `.pill` take the label font themselves: the app build drops a `composes ... from` that a local composed class holds. */
 .disc {
   composes: shape;
+  composes: label from '@ks/app/components/foundation/type-face.module.css';
   border-radius: 50%;
   height: var(--disc);
   justify-content: center;
@@ -161,6 +162,7 @@
 
 .pill {
   composes: shape;
+  composes: label from '@ks/app/components/foundation/type-face.module.css';
   border-radius: var(--radius-full);
   height: var(--pill);
   padding: 0 var(--pad);

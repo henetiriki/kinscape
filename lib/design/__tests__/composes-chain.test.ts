@@ -13,7 +13,7 @@ const classesOf = (css: string): Map<string, Held> => {
   const classes = new Map<string, Held>();
   const rules = css
     .replace(/\/\*[\s\S]*?\*\//g, '')
-    .matchAll(/(?<=^|\})\s*\.([\w-]+)\s*\{([^{}]*)\}/g);
+    .matchAll(/(?<=^|[{}])\s*\.([\w-]+)\s*\{([^{}]*)\}/g);
 
   for (const [, name, body] of rules) {
     const held = classes.get(name) ?? { cross: false, local: [] };
@@ -81,6 +81,24 @@ describe('chainProblems', () => {
       '.b composes .a, and .a holds a composes from another file: compose it in .b',
       '.c composes .b, and .b holds a composes from another file: compose it in .c',
     ]);
+  });
+
+  it('reads a class that is the first rule inside a block', () => {
+    expect(
+      chainProblems(
+        "@media (hover: hover) { .a { composes: label from './type.module.css'; } }\n.b { composes: a; }"
+      )
+    ).toEqual([
+      '.b composes .a, and .a holds a composes from another file: compose it in .b',
+    ]);
+  });
+
+  it('does not read a class that only ends a compound selector', () => {
+    expect(
+      chainProblems(
+        ".a .b { composes: label from './type.module.css'; }\n.c { composes: b; }"
+      )
+    ).toEqual([]);
   });
 
   it('passes a class that composes from another file itself', () => {

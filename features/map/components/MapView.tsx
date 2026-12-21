@@ -1,6 +1,10 @@
 'use client';
 
-import type { ErrorEvent, GeoJSONSource } from 'maplibre-gl';
+import type {
+  ErrorEvent,
+  GeoJSONSource,
+  MapSourceDataEvent,
+} from 'maplibre-gl';
 import type { ReactNode, Ref, RefObject } from 'react';
 
 import {
@@ -18,6 +22,7 @@ import type { ClickPoint } from '@ks/app/components/overlays/types';
 import type {
   Layer,
   LayerId,
+  LoadState,
   MapHandle,
   OpenPin,
   Padding,
@@ -32,6 +37,7 @@ import {
   buildStyle,
   isBasemapImage,
   isDrawn,
+  loadParts,
 } from '@ks/features/map/style';
 import {
   FIRST_VIEW,
@@ -59,6 +65,7 @@ const MAP_EVENTS = ['click', 'dblclick'] as const;
 type Latest = {
   lookup?: Omit<LookupSource, 'id'>;
   onEmptyClick?: (point: ClickPoint) => void;
+  onLoad?: (state: LoadState) => void;
   onOpenPin?: (id: string) => void;
   onOpenPoint?: (point: Point) => void;
   onZoomLimits?: (limits: ZoomLimits) => void;
@@ -69,6 +76,8 @@ type LatestRef = RefObject<Latest>;
 
 /** A source whose data the app reads once the source has loaded, such as the Boundary versions for a point lookup. */
 type LookupSource = {
+  /** Counts the loads of the source after a failed one. A new count reads the data again, once the source has loaded. */
+  attempt: number;
   id: string;
   /** Called once with the data that the source holds. */
   onData: (data: GeoJSON.GeoJSON) => void;
@@ -84,6 +93,7 @@ const useLatest = ({
   layers,
   lookupSource,
   onEmptyClick,
+  onLoad,
   onOpenPin,
   onOpenPoint,
   onZoomLimits,
@@ -92,6 +102,7 @@ const useLatest = ({
   | 'layers'
   | 'lookupSource'
   | 'onEmptyClick'
+  | 'onLoad'
   | 'onOpenPin'
   | 'onOpenPoint'
   | 'onZoomLimits'
@@ -102,6 +113,7 @@ const useLatest = ({
     latest.current = {
       lookup: lookupSource,
       onEmptyClick,
+      onLoad,
       onOpenPin,
       onOpenPoint,
       onZoomLimits,
@@ -162,6 +174,12 @@ const useMapHandle = (handle: Ref<MapHandle> | undefined, map: MapRef) => {
     fit: () => {
       // The map's own padding (set below) already leaves the free area; more would shift the view.
       map.current?.fitBounds(FIRST_VIEW);
+    },
+    reload: id => {
+      const source = map.current?.getSource<GeoJSONSource>(id);
+
+      // `serialize` gives the URL that the source loaded from.
+      if (source) source.setData(source.serialize().data as string);
     },
     zoomIn: () => {
       map.current?.zoomIn();
@@ -386,8 +404,11 @@ const useLookup = (
   map: MapRef,
   loaded: RefObject<boolean>,
   latest: LatestRef,
-  id: string | undefined
+  lookup: LookupSource | undefined
 ) => {
+  const id = lookup?.id;
+  const attempt = lookup?.attempt ?? 0;
+
   useEffect(() => {
     const current = map.current;
 
@@ -414,16 +435,85 @@ const useLookup = (
       }, fail);
     };
 
+    // After a retry the source still holds its old data until `setData` loads the file again.
+    const onLoaded = (event: MapSourceDataEvent) => {
+      if (event.sourceId === id && event.isSourceLoaded) {
+        current.off('sourcedata', onLoaded);
+        read();
+      }
+    };
+
     current.on('error', onError);
 
-    const stop = whenLoaded(current, loaded, read);
+    let stop: (() => void) | undefined;
+
+    if (attempt === 0) {
+      stop = whenLoaded(current, loaded, read);
+    } else {
+      current.on('sourcedata', onLoaded);
+    }
 
     return () => {
       done = true;
       current.off('error', onError);
+      current.off('sourcedata', onLoaded);
       stop?.();
     };
-  }, [id, latest, loaded, map]);
+  }, [attempt, id, latest, loaded, map]);
+};
+
+/** Marks a file of the first load as done. `useLoadSteps` sets it; the image resolver calls it. */
+type StepRef = RefObject<((part: string) => void) | undefined>;
+
+// A file is done on its first load or its first error. `onLoad` gets the count after each file, then
+// 'ready' on the first idle frame after the last: by then the labels have their glyphs. With no
+// `onLoad` at mount, the hook listens for nothing.
+const useLoadSteps = (
+  map: MapRef,
+  latest: LatestRef,
+  layers: Layer[],
+  stepRef: StepRef
+) => {
+  const [parts] = useState(() => loadParts(layers));
+
+  useEffect(() => {
+    const current = map.current;
+
+    /* v8 ignore next -- the effect above has created the map by now; the guard only narrows the type */
+    if (!current || !latest.current.onLoad) return;
+
+    const done = new Set<string>();
+    const mark = (part: string) => {
+      if (!parts.includes(part) || done.has(part)) return;
+
+      done.add(part);
+      latest.current.onLoad?.({ done: done.size, total: parts.length });
+    };
+    const onSource = ({ isSourceLoaded, sourceId }: MapSourceDataEvent) => {
+      if (isSourceLoaded) mark(sourceId);
+    };
+    const onError = (event: ErrorEvent) => {
+      mark((event as { sourceId?: string } & ErrorEvent).sourceId ?? '');
+    };
+    const onIdle = () => {
+      if (done.size < parts.length) return;
+
+      current.off('idle', onIdle);
+      latest.current.onLoad?.('ready');
+    };
+
+    stepRef.current = mark;
+    current.on('sourcedata', onSource);
+    current.on('error', onError);
+    current.on('idle', onIdle);
+
+    return () => {
+      stepRef.current = undefined;
+      current.off('sourcedata', onSource);
+      current.off('error', onError);
+      current.off('idle', onIdle);
+    };
+  }, [latest, map, parts, stepRef]);
 };
 
 type BasemapPicture = Awaited<ReturnType<MapLibreMap['loadImage']>>['data'];
@@ -454,7 +544,7 @@ const addBasemapImage = async (
 // A symbol asks for its image by id; the layer that names the id draws it. The resolver runs
 // before the tile is laid out, so the first draw already has the icon (`styleimagemissing` fires
 // after the layout, which leaves the symbol out).
-const useIconResolver = (map: MapRef, layers: Layer[]) => {
+const useIconResolver = (map: MapRef, layers: Layer[], stepRef: StepRef) => {
   // One request for each basemap image and map, kept as a promise. A failed load stays failed, so
   // the resolver sends no second request and adds nothing.
   const loads = useRef(new Map<string, Promise<BasemapPicture | undefined>>());
@@ -468,6 +558,7 @@ const useIconResolver = (map: MapRef, layers: Layer[]) => {
     current.setMissingStyleImageResolver(async id => {
       if (isBasemapImage(id)) {
         await addBasemapImage(current, loads.current, id);
+        stepRef.current?.(id);
 
         return;
       }
@@ -487,20 +578,23 @@ const useIconResolver = (map: MapRef, layers: Layer[]) => {
     return () => {
       current.setMissingStyleImageResolver(null);
     };
-  }, [layers, map]);
+  }, [layers, map, stepRef]);
 };
 
-/** What the layers hold: the data, the icons and the measures of an Event window pick and a filter change. */
+/** What the layers hold: the data, the icons, the first load and the measures of an Event window pick and a filter change. */
 const useLayerData = (
   map: MapRef,
-  loaded: RefObject<boolean>,
+  { latest, loaded }: { latest: LatestRef; loaded: RefObject<boolean> },
   layers: Layer[],
   changes: { eventWindow: number | undefined; filterValue: unknown }
 ) => {
+  const stepRef: StepRef = useRef(undefined);
+
   useRedrawTiming(map, changes.eventWindow, 'event-window');
   useRedrawTiming(map, changes.filterValue, 'filter');
   useSourceData(map, loaded, layers);
-  useIconResolver(map, layers);
+  useLoadSteps(map, latest, layers, stepRef);
+  useIconResolver(map, layers, stepRef);
 };
 
 type View = {
@@ -668,22 +762,7 @@ const useOpenPoint = (
   }, [following, latest, map, openLatitude, openLongitude]);
 };
 
-export const MapView = ({
-  clicked,
-  eventWindow,
-  filterValue,
-  handle,
-  layers,
-  lookupSource,
-  mapDay,
-  onEmptyClick,
-  onOpenPin,
-  onOpenPoint,
-  onZoomLimits,
-  open,
-  padding,
-  visible,
-}: {
+type MapViewProps = {
   /** The longitude and latitude of the click popup. `onOpenPoint` follows it when no Pin is open. */
   clicked?: [number, number];
   /** The Event window in years. A change starts the `event-window-redraw` measure, from the mark that the pick set. */
@@ -699,6 +778,8 @@ export const MapView = ({
   mapDay: Day;
   /** A click that picks no feature, with its point. */
   onEmptyClick?: (point: ClickPoint) => void;
+  /** The first load: the count of files that have loaded after each file, then `'ready'` once. Read at mount: with none, the view listens for nothing. */
+  onLoad?: (state: LoadState) => void;
   /** A click on a feature of a layer's `select` ids, with the feature's `id` property. */
   onOpenPin?: (id: string) => void;
   /** The pixel point of the open Pin, or of `clicked` when no Pin is open, now and after each move; `null` when neither is set. */
@@ -711,7 +792,25 @@ export const MapView = ({
   padding: Padding;
   /** Each layer is on unless its entry is `false`. */
   visible: Partial<Record<LayerId, boolean>>;
-}) => {
+};
+
+export const MapView = ({
+  clicked,
+  eventWindow,
+  filterValue,
+  handle,
+  layers,
+  lookupSource,
+  mapDay,
+  onEmptyClick,
+  onLoad,
+  onOpenPin,
+  onOpenPoint,
+  onZoomLimits,
+  open,
+  padding,
+  visible,
+}: MapViewProps) => {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const loaded = useRef(false);
@@ -719,6 +818,7 @@ export const MapView = ({
     layers,
     lookupSource,
     onEmptyClick,
+    onLoad,
     onOpenPin,
     onOpenPoint,
     onZoomLimits,
@@ -730,8 +830,8 @@ export const MapView = ({
   useMapHandle(handle, map);
   useCreateMap(container, map, loaded, initial, latest, setZoom);
   usePadding(map, padding);
-  useLayerData(map, loaded, layers, { eventWindow, filterValue });
-  useLookup(map, loaded, latest, lookupSource?.id);
+  useLayerData(map, { latest, loaded }, layers, { eventWindow, filterValue });
+  useLookup(map, loaded, latest, lookupSource);
 
   const view = { layers, mapDay, onZoom, openId: open?.id, visible, zoom };
   const placed = useFiltersAndMarkers(map, loaded, latest, view);

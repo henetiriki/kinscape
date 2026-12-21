@@ -10,7 +10,11 @@ import { polityLayer } from '@ks/features/map/layers/polities';
 
 const maplibre = vi.hoisted(() => {
   const canvasFocus = vi.fn();
-  const source = { getData: vi.fn(), setData: vi.fn() };
+  const source = {
+    getData: vi.fn(),
+    serialize: vi.fn(() => ({ data: '/map/polities.geojson' })),
+    setData: vi.fn(),
+  };
   const map = {
     addControl: vi.fn(),
     addImage: vi.fn(),
@@ -1640,7 +1644,7 @@ describe('MapView', () => {
       ...render(
         <MapView
           layers={layers}
-          lookupSource={{ id: 'polities', onData, onError }}
+          lookupSource={{ attempt: 0, id: 'polities', onData, onError }}
           mapDay={FIVE}
           padding={padding}
           visible={on}
@@ -1747,7 +1751,12 @@ describe('MapView', () => {
       rerender(
         <MapView
           layers={layers}
-          lookupSource={{ id: 'other', onData, onError: vi.fn() }}
+          lookupSource={{
+            attempt: 0,
+            id: 'other',
+            onData,
+            onError: vi.fn(),
+          }}
           mapDay={FIVE}
           padding={padding}
           visible={on}
@@ -1758,6 +1767,67 @@ describe('MapView', () => {
       expect(maplibre.map.getSource).toHaveBeenLastCalledWith('other');
     });
 
+    // MAP-07
+    describe('after a retry', () => {
+      const retried = () => {
+        maplibre.source.getData.mockResolvedValue(DATA);
+
+        const onData = vi.fn();
+        const onError = vi.fn();
+        const view = (attempt: number) => (
+          <MapView
+            layers={layers}
+            lookupSource={{ attempt, id: 'polities', onData, onError }}
+            mapDay={FIVE}
+            padding={padding}
+            visible={on}
+          />
+        );
+        const { rerender, unmount } = render(view(0));
+
+        return { onData, onError, rerender: () => rerender(view(1)), unmount };
+      };
+      const sourceLoaded = (sourceId: string, isSourceLoaded: boolean) => {
+        const [, handler] = maplibre.map.on.mock.calls.findLast(
+          ([name]) => name === 'sourcedata'
+        )!;
+
+        handler({ isSourceLoaded, sourceId });
+      };
+
+      it('reads the data only after the source has loaded again', async () => {
+        const { onData, rerender } = retried();
+
+        await vi.waitFor(() => expect(onData).toHaveBeenCalledOnce());
+        maplibre.source.getData.mockClear();
+        rerender();
+        sourceLoaded('pins', true);
+        sourceLoaded('polities', false);
+        expect(maplibre.source.getData).not.toHaveBeenCalled();
+        sourceLoaded('polities', true);
+        expect(maplibre.source.getData).toHaveBeenCalledOnce();
+        await vi.waitFor(() => expect(onData).toHaveBeenCalledTimes(2));
+      });
+
+      it('calls onError when the file fails again, and stops listening on unmount', () => {
+        const { onError, rerender, unmount } = retried();
+
+        rerender();
+
+        const [, handler] = maplibre.map.on.mock.calls.findLast(
+          ([name]) => name === 'error'
+        )!;
+
+        handler({ sourceId: 'polities' });
+        expect(onError).toHaveBeenCalledOnce();
+        unmount();
+        expect(maplibre.map.off).toHaveBeenCalledWith(
+          'sourcedata',
+          expect.anything()
+        );
+      });
+    });
+
     it('reads nothing and listens for no error without a lookup source', () => {
       render(viewAt());
 
@@ -1765,6 +1835,122 @@ describe('MapView', () => {
       expect(maplibre.map.on.mock.calls.map(([name]) => name)).not.toContain(
         'error'
       );
+    });
+  });
+
+  describe('reload', () => {
+    it('sets the URL of the source as its data again', () => {
+      const handle = mountedHandle();
+
+      handle.current!.reload('polities');
+      expect(maplibre.map.getSource).toHaveBeenCalledWith('polities');
+      expect(maplibre.source.setData).toHaveBeenCalledExactlyOnceWith(
+        '/map/polities.geojson'
+      );
+    });
+
+    it('does nothing for a source that the map lacks', () => {
+      const handle = mountedHandle();
+
+      maplibre.map.getSource.mockReturnValueOnce(
+        undefined as unknown as typeof maplibre.source
+      );
+      handle.current!.reload('none');
+      expect(maplibre.source.setData).not.toHaveBeenCalled();
+    });
+  });
+
+  // NFR-02
+  describe('the first load', () => {
+    const PARTS = ['coastline', 'land', 'rivers', 'polities', 'land-texture'];
+    const onLoad = vi.fn();
+    const handlers = (name: string) =>
+      maplibre.map.on.mock.calls
+        .filter(([event]) => event === name)
+        .map(([, handler]) => handler);
+    const loaded = (sourceId: string, isSourceLoaded = true) =>
+      act(() => handlers('sourcedata')[0]({ isSourceLoaded, sourceId }));
+    const idle = () => act(() => handlers('idle')[0]());
+    const show = () =>
+      render(
+        <MapView
+          layers={layers}
+          mapDay={FIVE}
+          onLoad={onLoad}
+          padding={padding}
+          visible={on}
+        />
+      );
+
+    beforeEach(() => onLoad.mockClear());
+
+    it('counts each source that loads, once', () => {
+      show();
+      loaded('land', false);
+      expect(onLoad).not.toHaveBeenCalled();
+      loaded('land');
+      loaded('land');
+      loaded('pins');
+      expect(onLoad.mock.calls).toEqual([[{ done: 1, total: PARTS.length }]]);
+      loaded('polities');
+      expect(onLoad).toHaveBeenLastCalledWith({ done: 2, total: 5 });
+    });
+
+    it('counts a source that fails as done', () => {
+      show();
+      act(() => handlers('error')[0]({ sourceId: 'rivers' }));
+      act(() => handlers('error')[0]({ error: new Error('no style') }));
+      expect(onLoad.mock.calls).toEqual([[{ done: 1, total: 5 }]]);
+    });
+
+    it('counts the texture when its image settles', async () => {
+      maplibre.map.loadImage.mockResolvedValue({ data: new Uint8Array(1) });
+      show();
+
+      const [resolver] = maplibre.map.setMissingStyleImageResolver.mock
+        .calls[0] as unknown as [(id: string) => Promise<void>];
+
+      await act(() => resolver('land-texture'));
+      expect(onLoad).toHaveBeenLastCalledWith({ done: 1, total: 5 });
+    });
+
+    it('is not ready on an idle frame while a file is missing', () => {
+      show();
+      idle();
+      for (const part of ['coastline', 'land', 'rivers', 'polities']) {
+        loaded(part);
+      }
+
+      idle();
+      expect(onLoad).not.toHaveBeenCalledWith('ready');
+      expect(onLoad).toHaveBeenLastCalledWith({ done: 4, total: 5 });
+    });
+
+    it('listens for nothing without onLoad', () => {
+      render(viewAt());
+      expect(handlers('sourcedata')).toEqual([]);
+      expect(handlers('idle')).toEqual([]);
+    });
+
+    it('reports ready once, and removes its listeners on unmount', async () => {
+      maplibre.map.loadImage.mockResolvedValue({ data: new Uint8Array(1) });
+
+      const { unmount } = show();
+      const [resolver] = maplibre.map.setMissingStyleImageResolver.mock
+        .calls[0] as unknown as [(id: string) => Promise<void>];
+
+      for (const part of PARTS.slice(0, 4)) loaded(part);
+
+      await act(() => resolver('land-texture'));
+      idle();
+      expect(onLoad).toHaveBeenLastCalledWith('ready');
+      expect(maplibre.map.off).toHaveBeenCalledWith('idle', expect.anything());
+      unmount();
+      expect(maplibre.map.off).toHaveBeenCalledWith(
+        'sourcedata',
+        expect.anything()
+      );
+      expect(maplibre.map.off).toHaveBeenCalledWith('error', expect.anything());
     });
   });
 

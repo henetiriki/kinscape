@@ -1,4 +1,8 @@
-import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import type {
+  LayerSpecification,
+  SourceSpecification,
+  StyleSpecification,
+} from 'maplibre-gl';
 
 import type { Layer, LayerId } from '@ks/features/map/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
@@ -78,6 +82,24 @@ export const isDrawn = (
   visible[layer.id] !== false &&
   (layer.parent === undefined || visible[layer.parent] !== false);
 
+const sourcesOf = (layers: Layer[]): Record<string, SourceSpecification> => ({
+  coastline: { data: '/map/coastline.geojson', type: 'geojson' },
+  land: { data: '/map/land.geojson', type: 'geojson' },
+  rivers: { data: '/map/rivers.geojson', type: 'geojson' },
+  ...Object.assign({}, ...layers.map(layer => layer.sources)),
+});
+
+/** The ids of the sources whose data is a URL, and of the basemap images: the files that the first load fetches. */
+export const loadParts = (layers: Layer[]): string[] => [
+  ...Object.entries(sourcesOf(layers))
+    .filter(
+      ([, source]) =>
+        source.type === 'geojson' && typeof source.data === 'string'
+    )
+    .map(([id]) => id),
+  ...Object.keys(BASEMAP_IMAGES),
+];
+
 /** The map's style: the basemap and each layer's drawing layers, filtered to `day`. */
 export const buildStyle = (
   day: Day,
@@ -110,12 +132,7 @@ export const buildStyle = (
   return {
     glyphs: '/glyphs/{fontstack}/{range}.pbf',
     layers: stack,
-    sources: {
-      coastline: { data: '/map/coastline.geojson', type: 'geojson' },
-      land: { data: '/map/land.geojson', type: 'geojson' },
-      rivers: { data: '/map/rivers.geojson', type: 'geojson' },
-      ...Object.assign({}, ...layers.map(layer => layer.sources)),
-    },
+    sources: sourcesOf(layers),
     version: 8,
   };
 };

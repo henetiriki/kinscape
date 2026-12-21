@@ -22,11 +22,6 @@
   padding: 0;
 }
 
-.field > .box:is(:focus-within, [data-state='focus']) .area {
-  padding: calc(var(--space-inset-xs) - var(--border-emphasis))
-    calc(var(--space-inset-s) - var(--border-emphasis) + var(--border-hairline));
-}
-
 /* In error the text takes the focus padding. The box keeps a 39px gutter on the right: 11px, the icon and an 8px gap.
    The textarea, and so its scrollbar, ends before the gutter. */
 .field > .box[data-mark] {
@@ -39,6 +34,7 @@
     0 0;
 }
 
+.field > .box:is(:focus-within, [data-state='focus']) .area,
 .field > .box[data-mark] .area {
   padding: calc(var(--space-inset-xs) - var(--border-emphasis))
     calc(var(--space-inset-s) - var(--border-emphasis) + var(--border-hairline));
@@ -54,16 +50,9 @@
 
 /* Only a vertical resize; content past the height scrolls inside the box. */
 .area {
-  background: transparent;
-  border: 0;
+  composes: bare from '@ks/app/components/forms/bare-input.module.css';
   box-sizing: border-box;
   color: inherit;
-  flex: 1;
-  font-family: var(--type-body-font);
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line);
-  min-width: 0;
-  outline: 0;
   overflow-y: auto;
   padding: calc(var(--space-inset-xs) - var(--border-hairline))
     var(--space-inset-s);

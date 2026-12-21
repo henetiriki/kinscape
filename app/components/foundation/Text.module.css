@@ -55,11 +55,8 @@
 }
 
 .label {
-  font-family: var(--type-label-font);
-  font-size: var(--type-label-size);
-  font-weight: var(--type-label-weight);
+  composes: label from '@ks/app/components/foundation/type-face.module.css';
   letter-spacing: var(--type-label-tracking);
-  line-height: var(--type-label-line);
   margin: 0;
 }
 
@@ -84,20 +81,18 @@
 }
 
 .monoTitle {
-  font-family: var(--type-mono-title-font);
+  composes: monoTitleFont from '@ks/app/components/foundation/type-face.module.css';
   font-size: var(--type-mono-title-size);
   font-variant-ligatures: none;
-  font-weight: var(--type-mono-title-weight);
   letter-spacing: var(--type-mono-title-tracking);
   line-height: var(--type-mono-title-line);
   margin: 0;
 }
 
 .mono {
-  font-family: var(--type-mono-font);
+  composes: monoFont from '@ks/app/components/foundation/type-face.module.css';
   font-size: var(--type-mono-size);
   font-variant-ligatures: none;
-  font-weight: var(--type-mono-weight);
   letter-spacing: var(--type-mono-tracking);
   line-height: var(--type-mono-line);
   margin: 0;
@@ -159,24 +154,21 @@
   margin: 0;
 }
 
-.link {
-  color: var(--brand);
-  text-decoration: underline;
-  text-decoration-thickness: var(--border-hairline);
-  text-underline-offset: var(--space-gap-2xs);
-  font-family: var(--type-link-font);
-  font-size: var(--type-link-size);
-  font-weight: var(--type-link-weight);
-  letter-spacing: var(--type-link-tracking);
-  line-height: var(--type-link-line);
-  margin: 0;
-}
-
+.link,
 .linkSmall {
   color: var(--brand);
   text-decoration: underline;
   text-decoration-thickness: var(--border-hairline);
   text-underline-offset: var(--space-gap-2xs);
+}
+
+.link {
+  composes: link from '@ks/app/components/foundation/type-face.module.css';
+  letter-spacing: var(--type-link-tracking);
+  margin: 0;
+}
+
+.linkSmall {
   font-family: var(--type-link-small-font);
   font-size: var(--type-link-small-size);
   font-weight: var(--type-link-small-weight);

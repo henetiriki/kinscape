@@ -1,0 +1,40 @@
+/* The parts that the Jurisdiction popup, the Pin popup, a Dialog and a Sheet share. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-s);
+}
+
+.popup {
+  composes: stack;
+  composes: floating from '@ks/app/components/foundation/Surface.module.css';
+  padding: var(--space-inset-m);
+  width: var(--layout-popup-width);
+}
+
+.handle {
+  align-self: center;
+  background: var(--line-strong);
+  border-radius: var(--radius-full);
+  height: var(--size-handle-height);
+  width: var(--size-handle);
+}
+
+.top {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-gap-xs);
+  justify-content: space-between;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap-2xs);
+  min-width: 0;
+}
+
+.header h3 {
+  margin: 0;
+}

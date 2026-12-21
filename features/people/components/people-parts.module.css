@@ -1,0 +1,8 @@
+/* The parts that the Person form and the place names dialog share. */
+
+/* An alert, with the Reload button of the conflict beside it. */
+.alert {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-gap-s);
+}

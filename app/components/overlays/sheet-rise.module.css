@@ -1,0 +1,16 @@
+/* The slide of a bottom sheet: a Sheet always, a Dialog in its sheet form. A shared `rise` keyframe name would not cross modules, so it lives here. */
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise[open]:is([data-form='sheet'], :not([data-form])) {
+    animation: rise var(--motion-sheet) var(--motion-easing);
+  }
+}

@@ -1,17 +1,9 @@
 /* A relationship of a Person: name, dates, Edit. The border between rows belongs to the page. */
 .row {
-  align-items: center;
-  box-sizing: border-box;
-  color: var(--ink);
-  display: grid;
-  gap: var(--space-gap-m);
+  composes: cells from '@ks/app/components/actions/row.module.css';
   grid-template-columns: minmax(0, 1fr) var(--layout-relationship-dates) var(
       --size-people-edit
     );
-  min-height: var(--size-row-l);
-  padding: var(--space-inset-xs) var(--space-inset-l);
-  /* The anchor of the hidden words: they stay inside the row. */
-  position: relative;
 }
 
 .name {

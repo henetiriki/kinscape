@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { onlyButton } from '@ks/__tests__/row-button';
 import { PickerRow } from '@ks/app/components/actions/PickerRow';
 
 const read = (file: string) =>
@@ -10,6 +11,8 @@ const read = (file: string) =>
 const rowCss = read('PickerRow.module.css');
 // The shared rules of a picker row live in `.pick`, which `.row` takes with `composes`.
 const css = read('pickRow.module.css');
+// The height, inset and anchor of the row live in `.frame`, which `.pick` composes.
+const frameCss = read('row.module.css');
 
 const row = (props: Partial<Parameters<typeof PickerRow>[0]> = {}) =>
   render(
@@ -28,9 +31,7 @@ const row = (props: Partial<Parameters<typeof PickerRow>[0]> = {}) =>
 describe('a picker row', () => {
   it('is one button with the name, the line and the words for the dates', () => {
     row();
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(screen.getByRole('button').getAttribute('type')).toBe('button');
-    expect(screen.getByRole('button').textContent).toBe(
+    expect(onlyButton().textContent).toBe(
       'Botha, Hendrik WillemBorn in 1832, died in 18991832 – 1899'
     );
     expect(screen.getByText('1832 – 1899').getAttribute('aria-hidden')).toBe(
@@ -87,13 +88,18 @@ describe('a picker row', () => {
   });
 
   it('has the hover, pressed and focus states of the Person row', () => {
-    expect(css).toContain('min-height: var(--size-row-l)');
+    expect(css).toContain(
+      "composes: frame from '@ks/app/components/actions/row.module.css'"
+    );
+    expect(frameCss).toContain('min-height: var(--size-row-l)');
     expect(css).toMatch(/hover[\s\S]*?background: var\(--surface-2\)/);
     expect(css).toMatch(/active[\s\S]*?background: var\(--segment\)/);
     expect(css).toContain(
       "composes: ring from '@ks/app/components/foundation/focus.module.css'"
     );
-    expect(/\.pick \{[^}]*\}/.exec(css)![0]).toContain('position: relative');
+    expect(/\.frame \{[^}]*\}/.exec(frameCss)![0]).toContain(
+      'position: relative'
+    );
     expect(rowCss).toContain(
       "composes: pick from '@ks/app/components/actions/pickRow.module.css'"
     );

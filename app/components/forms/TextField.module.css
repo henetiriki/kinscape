@@ -47,24 +47,26 @@ label.box::before {
   border-color: var(--ink-3);
 }
 
-.box:is(:focus-within, [data-state='focus']) {
-  border: var(--border-emphasis) solid var(--brand);
+/* The 2px border takes 1px from the padding, so the text stays still. */
+.box:is(:focus-within, [data-state='focus']),
+.box:has(select)[data-state='active'],
+.box[data-mark] {
   padding: 0
     calc(var(--space-inset-s) - var(--border-emphasis) + var(--border-hairline));
+}
+
+.box:is(:focus-within, [data-state='focus']),
+.box:has(select)[data-state='active'] {
+  border: var(--border-emphasis) solid var(--brand);
 }
 
 /* A pressed select is the open list: the focus border on surface-2. */
 .box:has(select)[data-state='active'] {
   background: var(--surface-2);
-  border: var(--border-emphasis) solid var(--brand);
-  padding: 0
-    calc(var(--space-inset-s) - var(--border-emphasis) + var(--border-hairline));
 }
 
 .box[data-mark] {
   border: var(--border-emphasis) solid var(--error-border);
-  padding: 0
-    calc(var(--space-inset-s) - var(--border-emphasis) + var(--border-hairline));
 }
 
 .box[data-mark='warning'] {
@@ -91,17 +93,10 @@ label.box::before {
 
 /* The input fills the box and reaches over its 1px and 2px borders, so the whole field height is its target. */
 .input {
+  composes: bare from '@ks/app/components/forms/bare-input.module.css';
   align-self: stretch;
-  background: transparent;
-  margin-block: calc(-1 * var(--border-hairline));
-  border: 0;
   color: inherit;
-  flex: 1;
-  font-family: var(--type-body-font);
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line);
-  min-width: 0;
-  outline: 0;
+  margin-block: calc(-1 * var(--border-hairline));
   padding: 0;
 }
 

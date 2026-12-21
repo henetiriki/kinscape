@@ -17,16 +17,13 @@
  * (`.openRing`). Each places and sizes them.
  */
 .shape {
+  composes: label from '@ks/app/components/foundation/type-face.module.css';
   align-items: center;
   background: var(--pin);
   border: var(--border-emphasis) solid var(--white);
   box-sizing: border-box;
   color: var(--white);
   display: flex;
-  font-family: var(--type-label-font);
-  font-size: var(--type-label-size);
-  font-weight: var(--type-label-weight);
-  line-height: var(--type-label-line);
   position: relative;
 }
 

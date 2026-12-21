@@ -1,8 +1,4 @@
 .hints {
-  align-items: center;
+  composes: noteLine from '@ks/features/map/components/legend-parts.module.css';
   color: var(--ink-3);
-  display: inline-flex;
-  font-size: var(--type-small-size);
-  gap: var(--space-gap-xs);
-  line-height: var(--type-small-line);
 }

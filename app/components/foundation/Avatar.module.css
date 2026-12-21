@@ -1,6 +1,7 @@
 /* The account Menu's trigger: 44 round, brand, a white initial, the raised shadow and no border */
 .avatar {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
+  composes: control from '@ks/app/components/foundation/type-face.module.css';
   align-items: center;
   background: var(--brand);
   border: 0;
@@ -10,12 +11,8 @@
   color: var(--white);
   cursor: pointer;
   display: inline-flex;
-  font-family: var(--type-control-font);
-  font-size: var(--type-control-size);
-  font-weight: var(--type-control-weight);
   height: var(--size-touch);
   justify-content: center;
-  line-height: var(--type-control-line);
   padding: 0;
   width: var(--size-touch);
 }

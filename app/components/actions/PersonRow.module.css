@@ -1,19 +1,11 @@
 /* The People-list row: name, Dates and Edit. Its border and the list's header belong to the page. */
 .row {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
-  align-items: center;
-  box-sizing: border-box;
-  color: var(--ink);
+  composes: cells from '@ks/app/components/actions/row.module.css';
   cursor: pointer;
-  display: grid;
-  gap: var(--space-gap-m);
   grid-template-columns:
     minmax(0, 1fr) var(--size-people-dates)
     var(--size-people-edit);
-  min-height: var(--size-row-l);
-  padding: var(--space-inset-xs) var(--space-inset-l);
-  /* The anchor of the hidden labels: they stay inside the row. */
-  position: relative;
   text-decoration: none;
 }
 

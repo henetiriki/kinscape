@@ -1,12 +1,9 @@
 .textLink {
   composes: hitAreaBox from '@ks/app/components/foundation/hit-area.module.css';
+  composes: link from '@ks/app/components/foundation/type-face.module.css';
   border-radius: var(--radius-link);
   color: var(--brand);
   cursor: pointer;
-  font-family: var(--type-link-font);
-  font-size: var(--type-link-size);
-  font-weight: var(--type-link-weight);
-  line-height: var(--type-link-line);
   position: relative;
   text-decoration: underline;
   text-decoration-thickness: var(--border-hairline);

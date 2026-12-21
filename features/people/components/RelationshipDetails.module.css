@@ -16,11 +16,8 @@
 }
 
 .other {
-  background: var(--surface-2);
+  composes: inset from '@ks/app/components/foundation/inset-box.module.css';
   border: var(--border-hairline) solid var(--line);
-  border-radius: var(--radius-control);
-  display: flex;
-  flex-direction: column;
   gap: var(--space-gap-2xs);
   padding: var(--space-inset-s) var(--space-inset-m);
 }

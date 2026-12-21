@@ -1,51 +1,28 @@
 /* The Pin popup: 304 wide on a desktop, a region of the bottom sheet on a phone */
 .popup {
-  composes: floating from '@ks/app/components/foundation/Surface.module.css';
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap-s);
-  padding: var(--space-inset-m);
+  composes: popup from '@ks/app/components/overlays/popup-parts.module.css';
   position: relative;
-  width: var(--layout-popup-width);
 }
 
 .sheet {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap-s);
+  composes: stack from '@ks/app/components/overlays/popup-parts.module.css';
   padding: var(--space-inset-xs) var(--space-inset-m) var(--space-inset-s);
 }
 
 .inline {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap-s);
+  composes: stack from '@ks/app/components/overlays/popup-parts.module.css';
 }
 
 .handle {
-  align-self: center;
-  background: var(--line-strong);
-  border-radius: var(--radius-full);
-  height: var(--size-handle-height);
-  width: var(--size-handle);
+  composes: handle from '@ks/app/components/overlays/popup-parts.module.css';
 }
 
 .top {
-  align-items: flex-start;
-  display: flex;
-  gap: var(--space-gap-xs);
-  justify-content: space-between;
+  composes: top from '@ks/app/components/overlays/popup-parts.module.css';
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap-2xs);
-  min-width: 0;
-}
-
-.header h3 {
-  margin: 0;
+  composes: header from '@ks/app/components/overlays/popup-parts.module.css';
 }
 
 /* The name link keeps the h3 type. Padding gives it a 44px hit area, and the negative margin cancels the padding, so the row keeps its line height. */
@@ -88,10 +65,7 @@
 }
 
 .address {
-  background: var(--surface-2);
-  border-radius: var(--radius-control);
-  display: flex;
-  flex-direction: column;
+  composes: inset from '@ks/app/components/foundation/inset-box.module.css';
   gap: var(--space-gap-2xs);
   padding: var(--space-inset-s);
 }

@@ -1,0 +1,11 @@
+/* The input of a field box: no chrome, the body type and the width that is left. The field sets its padding and colour. */
+.bare {
+  background: transparent;
+  border: 0;
+  flex: 1;
+  font-family: var(--type-body-font);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  min-width: 0;
+  outline: 0;
+}

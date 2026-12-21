@@ -23,7 +23,7 @@ import {
   systemTokens,
   unicodeRange,
 } from '@ks/lib/design/system.mts';
-import { trackedFiles } from '@ks/scripts/__tests__/tracked';
+import { trackedFiles } from '@ks/scripts/tracked-files.mts';
 
 const raw = JSON.parse(
   readFileSync('design/kinscape.tokens.json', 'utf8')

@@ -11,7 +11,7 @@ import {
   withQueries,
 } from '@ks/lib/design/breakpoints.mts';
 import { withSteps } from '@ks/lib/design/scales.mts';
-import { trackedFiles } from '@ks/scripts/__tests__/tracked';
+import { trackedFiles } from '@ks/scripts/tracked-files.mts';
 
 const px = (value: number) => ({ unit: 'px', value });
 

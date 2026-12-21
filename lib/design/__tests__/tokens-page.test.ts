@@ -2,8 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { REASONS } from '@ks/lib/design/reasons.mts';
-import { trackedFiles } from '@ks/scripts/__tests__/tracked';
 import { patternFiles, patternsFor } from '@ks/scripts/pattern-files.mts';
+import { trackedFiles } from '@ks/scripts/tracked-files.mts';
 
 type Source = { path: string; text: string };
 

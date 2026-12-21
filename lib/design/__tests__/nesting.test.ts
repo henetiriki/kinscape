@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { trackedFiles } from '@ks/scripts/__tests__/tracked';
+import { trackedFiles } from '@ks/scripts/tracked-files.mts';
 
 const root = join(import.meta.dirname, '../../..');
 

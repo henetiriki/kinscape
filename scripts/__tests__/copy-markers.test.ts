@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  linesWhere,
-  readAll,
-  trackedFiles,
-} from '@ks/scripts/__tests__/tracked';
+import { linesWhere, readAll } from '@ks/scripts/__tests__/tracked';
+import { trackedFiles } from '@ks/scripts/tracked-files.mts';
 
 // The test builds the marker from parts, so this file does not match itself.
 const MARKER = ['jscpd', ':ignore'].join('');

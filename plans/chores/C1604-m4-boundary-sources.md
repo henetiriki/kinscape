@@ -2,7 +2,7 @@
 
 - **Spec:** #1604
 - **Requirement IDs:** [NFR-08](../../docs/requirements.md#nfr-08), [BND-06](../../docs/requirements.md#bnd-06), [BND-07](../../docs/requirements.md#bnd-07), [BND-11](../../docs/requirements.md#bnd-11), [MAP-01](../../docs/requirements.md#map-01)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -51,7 +51,7 @@ Four layers have no source with a clear licence: the polities of 1652–1836, 18
 - **B.** A Chore allows `WebFetch` in `.github/agent/settings.json` for the plan run. Then the plan run runs again. Cost: one Chore, and web text enters a CI run.
 - **Other:** your own.
 
-Recommended: A, because the check needs a browser once and the tech lead approves this plan anyway. B helps if more source Chores follow, but it widens what a CI run can read.
+**Answer: A** (@henetiriki)
 
 **D2 · OpenHistoricalMap features with a licence tag** · Decides: Tech lead
 
@@ -61,7 +61,7 @@ OpenHistoricalMap is a fallback for three layers. A feature with a `license=*` t
 - **B.** The era child that needs a tagged feature adds its licence to `LICENCES`, through its own decision. Cost: credits for each author, and share-alike for CC BY-SA.
 - **Other:** your own.
 
-Recommended: A, because each OpenHistoricalMap row then stays CC0 and `LICENCES` stays as it is.
+**Answer: A** (@henetiriki)
 
 **D3 · The public-domain claim of za-judicial-maps** · Decides: Tech lead
 
@@ -71,7 +71,7 @@ The README releases the data only "as far as I have any copyright claim". It cit
 - **B.** Treat the licence as unclear. Draw today's districts from the Government Notices that the README lists. Cost: each district of the chosen regions by hand.
 - **Other:** your own.
 
-Recommended: A, because the author drew the shapes from official notices and released his own part.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

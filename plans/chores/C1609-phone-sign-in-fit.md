@@ -10,7 +10,7 @@ On a phone, the form pane gets the height of its form, and the hero takes the re
 
 `app/components/layout/SignInLayout.module.css`:
 
-- `.layout`: `min-height: 100dvh`, with `min-height: 100vh` before it for a browser with no `dvh`. On desktop, the two are equal, so the desktop layout does not change.
+- `.layout`: `min-height: 100vh`, then `min-height: 100dvh` in an `@supports` block, because the build drops a repeated property. On desktop, the two are equal, so the desktop layout does not change.
 - Phone `.hero`: `flex: 1 0 auto` and `min-height: var(--layout-sign-in-hero-phone)`. The `height` and `min-height: 0` lines go.
 - Phone `.pane`: `flex: none` replaces `flex: 1`.
 
@@ -57,7 +57,7 @@ On a phone on its side, the hero is 180px tall, so the whole country shows small
 
 | File                                                           | Origin     | New / changed | What                                                                            |
 | -------------------------------------------------------------- | ---------- | ------------- | ------------------------------------------------------------------------------- |
-| `app/components/layout/SignInLayout.module.css`                | planned    | changed       | `100dvh`; the phone hero grows from its minimum; the phone pane does not grow   |
+| `app/components/layout/SignInLayout.module.css`                | planned    | changed       | `100vh` and `@supports` `100dvh`; the phone hero grows; the pane does not       |
 | `app/components/layout/__tests__/SignInLayout.test.tsx`        | planned    | changed       | The phone test reads `min-height`, `flex: 1 0 auto` and the pane's `flex: none` |
 | `app/components/auth/SignInHero.module.css`                    | planned    | changed       | D1: the phone `.hero` fills its slot                                            |
 | `app/components/auth/__tests__/SignInHero.test.tsx`            | planned    | changed       | New tests: `.hero` fills its slot; D2: the crop and the pin                     |
@@ -122,5 +122,5 @@ These are the steps of [Changing the design system](../../design/CANVAS.md#chang
 
 - Big: the export also changes the `sign-in-desktop` and `sign-in-unavailable` snapshots, which the acceptance check on step 5.4 does not allow. They get new CSS class names and lose a redundant hero `height`. Their JPGs do not change (5ae02018).
 - Big: D2 replaces the issue's constraint that the drawing keeps its centred crop. It adds `SignInHero.tsx` and the three M2 boards, and changes the drawing of the two proposed boards too (f6cacd3c, 15d3974d).
-- `min-height: 100vh` comes before `100dvh`, for an old browser. It runs the design system steps again.
+- An old browser keeps `min-height: 100vh`, and an `@supports` block sets `100dvh`. It runs the design system steps again.
 - `box` moves to `e2e/box.ts`, so two map specs that the plan did not name now import it.

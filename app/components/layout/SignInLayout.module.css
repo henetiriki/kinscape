@@ -3,7 +3,7 @@
   color: var(--ink);
   display: flex;
   flex-wrap: wrap;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .hero {
@@ -48,9 +48,8 @@
   }
 
   .hero {
-    flex: none;
-    height: var(--layout-sign-in-hero-phone);
-    min-height: 0;
+    flex: 1 0 auto;
+    min-height: var(--layout-sign-in-hero-phone);
   }
 
   .phoneMark {
@@ -66,7 +65,7 @@
 
   .pane {
     align-items: stretch;
-    flex: 1;
+    flex: none;
     padding: var(--space-inset-l) var(--space-inset-m) var(--space-inset-l);
   }
 }

@@ -100,4 +100,4 @@ These are the steps of [Changing the design system](../../design/CANVAS.md#chang
 
 ## Deviations
 
-<!-- Add these during the build. One line each: what changed, why, the commit. -->
+- Big: the export also changes the `sign-in-desktop` and `sign-in-unavailable` snapshots, which the acceptance check on step 5.4 does not allow. They get new CSS class names and lose a redundant hero `height`. Their JPGs do not change (5ae02018).

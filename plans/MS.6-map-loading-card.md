@@ -95,7 +95,9 @@ The map shows one toast at a time. On `main`, a save toast, then a search toast,
 | `features/map/style.ts`                                    | planned    | changed       | `loadParts`: the files that the first load counts; `imagesOf`      |
 | `features/map/components/useErrorToast.tsx`                | additional | new           | The error toast with "Try again", for `MapShell` and `MapWithPins` |
 | `features/map/index.ts`                                    | additional | changed       | Exports `useErrorToast`                                            |
-| `e2e/pin-form.spec.ts`                                     | additional | changed       | A comment names the "Loading…" caption                             |
+| `e2e/pin-form.spec.ts`                                     | additional | changed       | Comment: the "Loading…" caption                                    |
+| `features/map/__tests__/style.test.ts`                     | additional | changed       | `imagesOf`                                                         |
+| `e2e/widths.spec.ts`                                       | additional | changed       | `test.slow()` for the size loop                                    |
 | `lib/design/__tests__/design.test.ts`                      | additional | changed       | Component count 108 to 110, with `useErrorToast.tsx`               |
 | `features/map/components/__tests__/useChain.test.tsx`      | planned    | changed       | `retry` reads the new data                                         |
 | `app/@map/__tests__/MapWithPins.test.tsx`                  | planned    | changed       | "Loading…", then "0 of 0 shown on this date"; mocks the hook       |
@@ -118,7 +120,7 @@ The design system steps also edit `design/canvas/project/ds/`, `design/canvas/pr
 - On software WebGL in CI, a first load can pass 500 ms. The card then shows in other e2e tests until the borders show. A test that clicks the top of the map while it holds the boundary file can hit the card. An example is "the rows show the loading bar until the Polities load" in `e2e/map-click.spec.ts`. If one fails, the build adds an `additional` row.
 - Not checked: `getData` after `setData(url)` gives the new data. The build reads only after the next loaded `sourcedata` event of the source.
 - Until step 4, the board test of `LoadingNotice.test.tsx` fails. The PR stays a draft until then.
-- Unlikely case: the land, coast or rivers file fails and the boundaries load. The bar counts that file as done, and no message shows. Likelihood: low, the files are static. Cost of a fix: a toast for each basemap file, about 20 lines.
+- Unlikely case: the coast or rivers file fails and the boundaries load. The bar counts that file as done, and no message shows. Likelihood: low. Cost of a fix: a toast for each file, about 20 lines.
 
 ## Proof
 
@@ -153,4 +155,5 @@ The design system steps also edit `design/canvas/project/ds/`, `design/canvas/pr
 - The borders toast goes at the "Try again" click, not when the data arrives. A slow second load shows no card.
 - `MapShell` and `MapWithPins` share `useErrorToast` (additional rows).
 - A failed land file counts its texture as done, so the first load ends (`imagesOf`).
+- Big: the existing test `widths.spec.ts` gets `test.slow()`. Its `/people` test took 26.5 s of 30 s on `main`, and failed twice here at 8 loads.
 - The "ready in less than 500 ms" e2e test holds the 500 ms timer of the app with an init script. The Playwright clock also fakes `requestAnimationFrame`, which the map needs to become ready.

@@ -73,16 +73,15 @@ export const BASEMAP_IMAGES = {
   [LAND_TEXTURE]: '/map/land-texture.png',
 } as const satisfies Record<string, string>;
 
-/** The source of the layer that draws each basemap image. */
-const IMAGE_SOURCES: Record<keyof typeof BASEMAP_IMAGES, string> = {
-  [LAND_TEXTURE]: LAND,
-};
-
 /** The basemap images that the layers of the source `sourceId` draw. A failed source never asks for them. */
 export const imagesOf = (sourceId: string): string[] =>
-  Object.entries(IMAGE_SOURCES)
-    .filter(([, source]) => source === sourceId)
-    .map(([image]) => image);
+  BASEMAP.flatMap(layer => {
+    if (!('source' in layer) || layer.source !== sourceId) return [];
+
+    const pattern = (layer.paint as Record<string, unknown>)['fill-pattern'];
+
+    return typeof pattern === 'string' ? [pattern] : [];
+  });
 
 /** Whether a basemap layer names the image `id`. */
 export const isBasemapImage = (id: string): id is keyof typeof BASEMAP_IMAGES =>

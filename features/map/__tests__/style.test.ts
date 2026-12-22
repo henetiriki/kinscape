@@ -6,7 +6,12 @@ import { colour, map } from '@ks/design/tokens.generated.ts';
 import { halosLayer } from '@ks/features/map/layers/halos';
 import { pinsLayer } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
-import { BASEMAP_IMAGES, buildStyle, isDrawn } from '@ks/features/map/style';
+import {
+  BASEMAP_IMAGES,
+  buildStyle,
+  imagesOf,
+  isDrawn,
+} from '@ks/features/map/style';
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
 
 const POLITY_IDS = [
@@ -158,6 +163,13 @@ describe('buildStyle', () => {
     });
     expect(off?.layout?.visibility).toBeUndefined();
     expect(BASEMAP_IMAGES['land-texture']).toBe('/map/land-texture.png');
+  });
+
+  // NFR-02
+  it('names the image of each basemap layer that draws from a source', () => {
+    expect(imagesOf('land')).toEqual(['land-texture']);
+    expect(imagesOf('rivers')).toEqual([]);
+    expect(imagesOf('none')).toEqual([]);
   });
 
   it('labels in Public Sans SemiBold', () => {

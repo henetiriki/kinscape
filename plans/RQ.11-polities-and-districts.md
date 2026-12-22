@@ -2,7 +2,7 @@
 
 - **Spec:** #1606
 - **Requirement IDs:** [BND-03](../docs/requirements.md#bnd-03), [BND-11](../docs/requirements.md#bnd-11)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

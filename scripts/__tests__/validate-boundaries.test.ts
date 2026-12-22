@@ -573,6 +573,15 @@ describe('validateBoundaries', () => {
     });
 
     // BND-07
+    it('fails a parent that has no name at all', () => {
+      setup([], [], ['p1', 'p2'], { parents: [parent('p1', 'p2', 3)] });
+
+      expect(validateBoundaries(root)).toEqual([
+        'Parent of p1 from 1652-01-04: p2 has no name on 1652-01-04',
+      ]);
+    });
+
+    // BND-07
     it('fails a Polity with a Boundary version and no type', () => {
       const path = setup(
         [{ validFrom: 0, validTo: 30 }],

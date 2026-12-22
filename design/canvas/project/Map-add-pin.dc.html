@@ -230,11 +230,11 @@ class Component extends DCLogic {
 
     // The click popup draws its own dot at the point, and sits popup-gap left of it. The chain boards take the D10 points.
     const POINTS = { 'click-chain': { latitude: -26.2041, longitude: 28.0473 }, 'click-no-boundary': { latitude: -34.5, longitude: 17 } };
-    const chain = variant === 'click-chain' ? h(K.ChainRows, { rows: [{ name: 'Transvaal' }] }) : variant === 'click-no-boundary' ? h(K.ChainRows, { rows: [] }) : undefined;
+    const chain = variant === 'click-chain' ? h(K.ChainRows, { rows: [{ name: 'Transvaal', type: 'Province' }, { name: 'Union of South Africa', type: 'Country' }] }) : variant === 'click-no-boundary' ? h(K.ChainRows, { rows: [] }) : undefined;
     const clickPopup = h(K.ClickPopup, { chain, onAdd: noop, onClose: noop, point: POINTS[variant] ?? { latitude: -28.74, longitude: 25.31 }, x: E.x, y: E.y });
 
-    // The toast after a Pin save, where the `toast` slot of MapShell puts it: bottom centre of the free map area, above the dock. One row shows its name.
-    const toast = toastBox(h(K.Toast, { tone: 'success' }, 'Pin saved. Transvaal'));
+    // The toast after a Pin save, where the `toast` slot of MapShell puts it: bottom centre of the free map area, above the dock. It names the Polity of each chain row.
+    const toast = toastBox(h(K.Toast, { tone: 'success' }, 'Pin saved. Transvaal, Union of South Africa'));
 
     // A single Pin on the map, as the layer draws it: the glyph in --pin with a white halo.
     const pin = (x, y) => `<path transform="translate(${x - 11} ${y - 11}) scale(0.9167)" d="M6 18V6H18V18Z" fill="#9A3B12" stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>`;

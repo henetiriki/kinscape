@@ -12,6 +12,7 @@ import {
   ANNA_UNMAPPED,
   CHAIN,
   CHAIN_DAYS,
+  CHAIN_NAMES,
   CLICK_POINT,
   CONTESTED_COUNT,
   CONTESTED_YEARS,
@@ -1885,13 +1886,11 @@ export const CARDS: Card[] = [
     design: ['Chain rows'],
     group: 'Overlays',
     handlers: [],
-    height: 160,
+    height: 220,
     name: 'ChainRows',
     pad: 0,
     states: [
-      one('ChainRows · names', {
-        rows: [{ name: 'Transvaal' }, { name: 'Gauteng' }],
-      }),
+      one('ChainRows · names', { rows: CHAIN_NAMES }),
       one('ChainRows · days', { rows: CHAIN_DAYS }),
       one('ChainRows · no boundary', { rows: [] }),
       one('ChainRows · loading', { rows: 'loading' }),

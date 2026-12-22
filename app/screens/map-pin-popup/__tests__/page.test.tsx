@@ -76,9 +76,10 @@ it('shows three rows, each a name with its days under it, on 1995-01-01', async 
       .getAllByRole('listitem')
       .map(row => row.textContent)
   ).toEqual([
-    'Transvaal1 January 1990 – 26 April 1994',
-    'Pretoria-Witwatersrand-Vereeniging27 April 1994 – 2 July 1995',
-    'Gauteng3 July 1995 – 31 December 2000',
+    'TransvaalProvince · 1 January 1990 – 26 April 1994',
+    'Pretoria-Witwatersrand-VereenigingProvince · 27 April 1994 – 2 July 1995',
+    'GautengProvince · 3 July 1995 – 31 December 2000',
+    'Republic of South AfricaCountry · 1 January 1990 – 31 December 2000',
   ]);
   expect(dateShown()).toBe('1995');
 });
@@ -129,9 +130,10 @@ it('puts the details and the rows in the date sheet on a phone, with the Layers 
 
   const details = within(sheetGroup());
 
-  expect(details.getByText('Orange Free State').textContent).toBe(
-    'Orange Free State'
-  );
+  expect(details.getAllByRole('listitem').map(row => row.textContent)).toEqual([
+    'Orange Free StateProvince',
+    'Union of South AfricaCountry',
+  ]);
   screen.getByRole('button', { name: 'Layers and filters' });
   expect(screen.queryByRole('button', { name: 'Add a pin here' })).toBeNull();
   expect(screen.queryByRole('dialog')).toBeNull();
@@ -194,7 +196,7 @@ it('shows the Place line between the date and the address, as plain text, in the
   expect(details.queryByRole('link')).toBeNull();
   expect(details.queryByRole('button', { name: 'Port Elizabeth' })).toBeNull();
   details.getByText('Example Street, Port Elizabeth');
-  details.getByText('Cape of Good Hope');
+  details.getByText('Cape of Good Hope/Cape Province');
 });
 
 // PIN-05, PIN-10

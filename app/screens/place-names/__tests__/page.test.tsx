@@ -43,6 +43,15 @@ it('shows the two names of Port Elizabeth in the dialog over the map on 1950', a
   ).toBe('1950');
 });
 
+it('draws the popup of Port Elizabeth behind the dialog on a desktop', async () => {
+  await show(Page);
+
+  expect(
+    screen.getByRole('button', { hidden: true, name: 'Port Elizabeth' }).tagName
+  ).toBe('BUTTON');
+  screen.getByText('Union of South Africa');
+});
+
 it('shows one empty row, and the popup of the unnamed Place behind it, on a desktop', async () => {
   await show(EmptyPage as typeof Page);
 

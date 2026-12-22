@@ -8,6 +8,7 @@ import { AddPinButton } from '@ks/features/map/components/AddPinButton';
 import { PointDetails } from '@ks/features/map/components/PointDetails';
 import {
   CHAIN_DATE,
+  CHAIN_NAMES,
   JOHANNESBURG,
   SEA_POINT,
 } from '@ks/lib/design/samples.mts';
@@ -20,7 +21,7 @@ const BOARD_POINT = { x: 760, y: 330 };
 
 /** The rows and the point of each look: Johannesburg on 1950-01-01, and a point in the sea. */
 const LOOKS = {
-  chain: { point: JOHANNESBURG, rows: [{ name: 'Transvaal' }] },
+  chain: { point: JOHANNESBURG, rows: CHAIN_NAMES },
   none: { point: SEA_POINT, rows: [] },
 };
 
@@ -53,7 +54,7 @@ const SavedLook = () => (
     day={CHAIN_DATE}
     toast={phone => (
       <Toast placed={phone} tone='success'>
-        Pin saved. Transvaal
+        Pin saved. Transvaal, Union of South Africa
       </Toast>
     )}
   />

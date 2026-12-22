@@ -126,6 +126,12 @@
 }
 
 @media (max-width: 639.98px), (max-height: 499.98px) /* breakpoint: phone */ {
+  /* The layout's phone hero has no fixed height, so min-height: 100% gives 0. */
+  .hero {
+    inset: 0;
+    position: absolute;
+  }
+
   .wide,
   .copy,
   .caption {

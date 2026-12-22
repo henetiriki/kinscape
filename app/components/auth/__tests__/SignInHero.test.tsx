@@ -139,6 +139,13 @@ it('shows the phone crop and no text on a phone', () => {
 });
 
 // NFR-05
+it('fills the phone hero slot with the drawing', () => {
+  expect(media).toMatch(
+    /\.hero \{\s*inset: 0;\s*position: absolute;|\.hero \{\s*position: absolute;\s*inset: 0;/
+  );
+});
+
+// NFR-05
 it('reads its colours from the map tokens', () => {
   const vars = HERO_VARS as Record<string, unknown>;
 

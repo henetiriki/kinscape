@@ -905,20 +905,13 @@ describe('inlinePseudoStyles and inlineStyles', () => {
     document.body.innerHTML =
       '<x-import><i class="a"></i><b class="a"></b></x-import>';
 
-    let writes = 0;
-
     // A write to the first element grows what the second reads, as a flex basis does.
     vi.spyOn(window, 'getComputedStyle').mockImplementation(
       () =>
         ({
-          getPropertyValue: () => `${10 + writes * 5}px`,
+          getPropertyValue: () =>
+            `${10 + document.querySelectorAll('[style]').length * 5}px`,
         }) as unknown as CSSStyleDeclaration
-    );
-    vi.spyOn(CSSStyleDeclaration.prototype, 'setProperty').mockImplementation(
-      function (this: CSSStyleDeclaration, name, value) {
-        writes += 1;
-        this.cssText += `${name}: ${value};`;
-      }
     );
 
     inlineStyles([]);

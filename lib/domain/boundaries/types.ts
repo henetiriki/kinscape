@@ -3,15 +3,19 @@ import type { z } from 'zod';
 import type {
   boundaryFeature,
   nameRow,
+  parentRow,
   polityRow,
   sourceRow,
+  typeRow,
 } from '@ks/lib/domain/boundaries/schemas.mts';
 
 export type BoundaryData = {
   boundaries: BoundaryVersion[];
   names: PolityName[];
+  parents: PolityParent[];
   polities: Polity[];
   sources: Source[];
+  types: PolityType[];
 };
 
 export type BoundaryVersion = { file: string } & Pick<
@@ -29,3 +33,7 @@ export type Source = z.output<typeof sourceRow>;
 type Polity = z.output<typeof polityRow>;
 
 type PolityName = z.output<typeof nameRow>;
+
+type PolityParent = z.output<typeof parentRow>;
+
+type PolityType = z.output<typeof typeRow>;

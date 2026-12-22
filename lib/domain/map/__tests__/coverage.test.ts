@@ -23,8 +23,10 @@ const version = (from: string, to: null | string): BoundaryVersion => ({
 const dataOf = (...boundaries: BoundaryVersion[]): BoundaryData => ({
   boundaries,
   names: [],
+  parents: [],
   polities: [],
   sources: [],
+  types: [],
 });
 
 describe('boundaryCoverage', () => {

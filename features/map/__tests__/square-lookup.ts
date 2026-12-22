@@ -35,6 +35,8 @@ export const squareLookup = (
     },
   ],
   names: [{ name: 'Alpha', polity: 'a', validFrom, validTo }],
+  parents: [],
   polities: [],
   sources: [],
+  types: [],
 });

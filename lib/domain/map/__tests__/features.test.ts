@@ -57,8 +57,10 @@ const version = (
 const data = (overrides: Partial<BoundaryData>): BoundaryData => ({
   boundaries: [],
   names: [],
+  parents: [],
   polities: [],
   sources: [],
+  types: [],
   ...overrides,
 });
 

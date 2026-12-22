@@ -130,11 +130,10 @@ it('puts the details and the rows in the date sheet on a phone, with the Layers 
 
   const details = within(sheetGroup());
 
-  expect(
-    within(details.getByText('Orange Free State').closest('li')!).getByText(
-      'Province'
-    ).textContent
-  ).toBe('Province');
+  expect(details.getAllByRole('listitem').map(row => row.textContent)).toEqual([
+    'Orange Free StateProvince',
+    'Union of South AfricaCountry',
+  ]);
   screen.getByRole('button', { name: 'Layers and filters' });
   expect(screen.queryByRole('button', { name: 'Add a pin here' })).toBeNull();
   expect(screen.queryByRole('dialog')).toBeNull();

@@ -12,8 +12,10 @@ import type { Coast } from '#ks/lib/domain/map/borders/types.ts';
 import {
   boundaryFeature,
   nameRow,
+  parentRow,
   polityRow,
   sourceRow,
+  typeRow,
 } from '#ks/lib/domain/boundaries/schemas.mts';
 import { coastFile } from '#ks/lib/domain/map/borders/schemas.mts';
 
@@ -174,13 +176,17 @@ export const loadBoundaryData = (root: string): LoadResult => {
   const data: BoundaryData = {
     boundaries: [],
     names: [],
+    parents: [],
     polities: [],
     sources: [],
+    types: [],
   };
 
   for (const [read, path, key, schema, target] of [
     [politiesRead, politiesPath, 'polities', polityRow, 'polities'],
     [politiesRead, politiesPath, 'names', nameRow, 'names'],
+    [politiesRead, politiesPath, 'types', typeRow, 'types'],
+    [politiesRead, politiesPath, 'parents', parentRow, 'parents'],
     [sourcesRead, sourcesPath, 'sources', sourceRow, 'sources'],
   ] as const) {
     if ('error' in read) {

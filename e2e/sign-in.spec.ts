@@ -34,6 +34,77 @@ test('wrong details show the error, keep the email and empty the password', asyn
   await expect(page).toHaveURL(/\/sign-in$/);
 });
 
+const box = async (page: Page, selector: string) => {
+  const found = await page.locator(selector).boundingBox();
+
+  if (!found) throw new Error(`No box for ${selector}`);
+
+  return found;
+};
+const PHONE_ART = 'svg[data-art="phone"]';
+const HERO = '[data-slot="hero"]';
+const BUTTON = 'button:has-text("Sign in")';
+
+// NFR-05
+test('a 392 × 844 phone gets a 420px hero, no scroll and the button 80px above the bottom', async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 844, width: 392 });
+  await page.goto('/sign-in');
+
+  const hero = await box(page, HERO);
+  const art = await box(page, PHONE_ART);
+  const button = await box(page, BUTTON);
+  const scrolls = await page.evaluate(
+    () => document.documentElement.scrollHeight > window.innerHeight
+  );
+
+  expect(hero.height).toBe(420);
+  expect(art.height).toBe(hero.height);
+  expect(scrolls).toBe(false);
+  expect(844 - (button.y + button.height)).toBe(80);
+});
+
+// NFR-05
+test('after a wrong password the hero shrinks to 310px and the button stays', async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 844, width: 392 });
+  await page.goto('/sign-in');
+
+  const before = await box(page, BUTTON);
+
+  await signIn(page, 'researcher@example.com', 'not-the-password');
+  await expect(
+    page.getByRole('alert').filter({ hasText: "don't match" })
+  ).toBeVisible();
+
+  const hero = await box(page, HERO);
+  const art = await box(page, PHONE_ART);
+  const after = await box(page, BUTTON);
+
+  expect(hero.height).toBe(310);
+  expect(art.height).toBe(hero.height);
+  expect(after.y + after.height).toBe(before.y + before.height);
+});
+
+// NFR-05
+test('a 844 × 390 phone keeps a 180px hero and scrolls to the button', async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 390, width: 844 });
+  await page.goto('/sign-in');
+
+  const hero = await box(page, HERO);
+  const art = await box(page, PHONE_ART);
+
+  await page.locator(BUTTON).scrollIntoViewIfNeeded();
+  await expect(page.locator(BUTTON)).toBeInViewport();
+
+  expect(hero.height).toBe(180);
+  expect(art.height).toBe(hero.height);
+});
+
 // NFR-03
 test('the right details open the map and set the session cookie', async ({
   context,

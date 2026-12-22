@@ -22,7 +22,7 @@ const PIN_PORT_ELIZABETH = {
   address: 'Example Street, Port Elizabeth',
 };
 
-/** The rows of the looks `place` and `place-unnamed`: a Pin at Port Elizabeth in 1910. */
+/** The rows of the looks `place` and `place-unnamed`: a Pin at Port Elizabeth in 1950. */
 const CAPE_ROWS = [
   { name: 'Cape of Good Hope/Cape Province', type: 'Province' },
   { name: 'Union of South Africa', type: 'Country' },

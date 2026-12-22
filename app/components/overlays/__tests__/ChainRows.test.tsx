@@ -78,6 +78,25 @@ it('shows the type and the days on one small line', () => {
   expect(lines(row)).toBe(2);
 });
 
+// BND-03
+it('shows no type on a "No boundary known" row', () => {
+  render(
+    <ChainRows
+      rows={[
+        { name: 'Transvaal', type: 'Province' },
+        { days: '1 January 1905 – 30 May 1910', name: 'No boundary known' },
+      ]}
+    />
+  );
+
+  const [, none] = screen.getAllByRole('listitem');
+
+  expect(none.textContent).toBe(
+    'No boundary known1 January 1905 – 30 May 1910'
+  );
+  expect(lines(none)).toBe(2);
+});
+
 it('says that no boundary is known when the list is empty', () => {
   render(<ChainRows rows={[]} />);
 

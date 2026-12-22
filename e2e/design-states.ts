@@ -480,8 +480,12 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   'pin-form-no-place': async page => {
     await openPinForm(page);
     await fillNoPlace(page);
-    await page.getByRole('checkbox', { name: 'Place not known' }).check();
-    await page.getByRole('checkbox', { name: 'Place not known' }).blur();
+    // The keyboard ticks the box. A click moves the address box under the mouse, so it gets a hover border.
+    const unknown = page.getByRole('checkbox', { name: 'Place not known' });
+
+    await unknown.focus();
+    await unknown.press(' ');
+    await unknown.blur();
   },
   // The board shows the empty form, with the control off.
   'pin-form-no-place-off': openPinForm,

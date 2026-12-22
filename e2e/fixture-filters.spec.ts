@@ -2,9 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import type { TestWindow } from '@ks/e2e/types';
-
-import { goTo, shownHalos, stubTree } from '@ks/e2e/map-points';
+import { drawnPins, goTo, shownHalos, stubTree } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
@@ -70,15 +68,6 @@ const SHARED = ['birth', 'death', 'marriage'].map((eventType, index) => ({
   ...pinOf(index, eventType, HERE),
   placeId: '01900000-0000-7000-a000-000000000200',
 }));
-
-const drawnPins = (page: Page) =>
-  page.evaluate(
-    () =>
-      (window as unknown as TestWindow).kinscapeMap.queryRenderedFeatures(
-        undefined,
-        { layers: ['pins'] }
-      ).length
-  );
 
 const haloCount = async (page: Page) => (await shownHalos(page)).length;
 

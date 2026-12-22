@@ -16,6 +16,7 @@ import {
   outcomeFor,
   unionMask,
 } from '@ks/lib/design/check.mts';
+import { settleSnapshot } from '@ks/lib/design/shots.mts';
 
 // The built page draws its map on a canvas, the snapshot in an svg.
 const HIDE_MAP =
@@ -74,7 +75,7 @@ for (const screen of wantedScreens(config.screens)) {
       await page.goto(
         pathToFileURL(join(root, 'design/source', `${screen.name}.html`)).href
       );
-      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(settleSnapshot);
       await page.addStyleTag({ content: LAYER_DIALOGS });
 
       const design = await shootWithMask(page);

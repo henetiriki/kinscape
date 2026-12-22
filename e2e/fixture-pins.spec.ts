@@ -1,10 +1,8 @@
-import type { Page } from '@playwright/test';
-
 import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
-import { goTo } from '@ks/e2e/map-points';
+import { drawnPins, goTo } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
@@ -25,16 +23,6 @@ const EACH_TYPE = EVENT_TYPES.map((eventType, index) => ({
   qualifier: 'EXACT',
   span: { validFrom: 53_000, validTo: null },
 }));
-
-/** The count of Pin symbols that the map draws now. */
-const drawnPins = (page: Page) =>
-  page.evaluate(
-    () =>
-      (window as unknown as TestWindow).kinscapeMap.queryRenderedFeatures(
-        undefined,
-        { layers: ['pins'] }
-      ).length
-  );
 
 test.describe('the researcher Tree with a Pin of each Event type', () => {
   test.use({ storageState: fixtureStateFor(researcher.email) });

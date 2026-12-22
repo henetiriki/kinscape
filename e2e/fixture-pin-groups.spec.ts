@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
-import { goTo, stubTree } from '@ks/e2e/map-points';
+import { drawnPins, goTo, stubTree } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
@@ -86,15 +86,6 @@ const atZoom = async (page: Page, zoom: number) => {
 
 const zoomOf = (page: Page) =>
   page.evaluate(() => (window as unknown as TestWindow).kinscapeMap.getZoom());
-
-const drawnPins = (page: Page) =>
-  page.evaluate(
-    () =>
-      (window as unknown as TestWindow).kinscapeMap.queryRenderedFeatures(
-        undefined,
-        { layers: ['pins'] }
-      ).length
-  );
 
 const markers = (page: Page) => page.getByRole('button', { name: /^\d+ Pins/ });
 

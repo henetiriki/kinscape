@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 import type { Shot } from '#ks/lib/design/types.ts';
 
-import { LAUNCH_ARGS, shotFor } from '#ks/lib/design/shots.mts';
+import { LAUNCH_ARGS, settleSnapshot, shotFor } from '#ks/lib/design/shots.mts';
 
 type Deps = {
   /** Renders the page at `url` to JPG bytes; rejects on any non-`file:` request. */
@@ -154,7 +154,7 @@ if (import.meta.main) {
           }
         );
         await page.goto(url);
-        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(settleSnapshot);
 
         const bytes = await page.screenshot({
           fullPage,

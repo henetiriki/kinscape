@@ -1,6 +1,64 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { shotFor } from '@ks/lib/design/shots.mts';
+import { settleSnapshot, shotFor } from '@ks/lib/design/shots.mts';
+
+describe('settleSnapshot', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(document, 'fonts');
+  });
+
+  // PIN-10
+  it('asks for the fonts, then calculates each select again and keeps its display', async () => {
+    document.body.innerHTML =
+      '<select style="display: block"></select><select></select>';
+
+    let loaded = false;
+
+    // jsdom has no font set. The fonts load only when the function awaits `ready`.
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: {
+        ready: {
+          then: (resolve: () => void) => {
+            loaded = true;
+            resolve();
+          },
+        },
+      },
+    });
+
+    const layouts: [string, boolean][] = [];
+
+    vi.spyOn(document.body, 'getBoundingClientRect').mockImplementation(() => {
+      layouts.push(['body', loaded]);
+
+      return new DOMRect();
+    });
+
+    for (const select of document.querySelectorAll('select')) {
+      vi.spyOn(select, 'getBoundingClientRect').mockImplementation(() => {
+        layouts.push([select.style.display, loaded]);
+
+        return new DOMRect();
+      });
+    }
+
+    await settleSnapshot();
+
+    expect(layouts).toEqual([
+      ['body', false],
+      ['none', true],
+      ['none', true],
+    ]);
+    expect(
+      Array.from(
+        document.querySelectorAll('select'),
+        select => select.style.display
+      )
+    ).toEqual(['block', '']);
+  });
+});
 
 describe('shotFor', () => {
   it.each([

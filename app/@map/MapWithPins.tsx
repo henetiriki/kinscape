@@ -229,6 +229,7 @@ const OpenPinPopup = ({
   giver,
   onAddHere,
   onClose,
+  onCloseX = onClose,
   onEdit,
   onNames,
   onPerson,
@@ -243,6 +244,8 @@ const OpenPinPopup = ({
   /** Opens the panel at the Place of the Pin, with the precision from its details. */
   onAddHere?: (place: FixedPlace) => void;
   onClose: () => void;
+  /** What the X does; on a phone it also folds the date sheet. Defaults to `onClose`. */
+  onCloseX?: () => void;
   /** Opens the edit panel for the Pin, with the id of its own Place. */
   onEdit?: (
     id: MapPin['id'],
@@ -264,7 +267,7 @@ const OpenPinPopup = ({
   const edit = editOf({ onClose, onEdit, pin });
   const common = commonOf({
     data,
-    onClose,
+    onClose: onCloseX,
     onPerson,
     pin,
     popupState,
@@ -317,13 +320,20 @@ const pinProp = (
   } & Pick<ComponentProps<typeof OpenPinPopup>, 'onNames' | 'onPerson'>
 ): NonNullable<ComponentProps<typeof MapShell>['pin']> => ({
   open: { id: open.id, position: [open.longitude, open.latitude] },
-  popup: (form, day, place) => (
+  popup: (form, day, place, fold) => (
     <OpenPinPopup
       day={day}
       giver={giverOf(open, pins)}
       key={open.id}
       onAddHere={addHere}
       onClose={close}
+      onCloseX={
+        fold &&
+        (() => {
+          close();
+          fold();
+        })
+      }
       onEdit={edit}
       onNames={form === 'floating' ? onNames : undefined}
       onPerson={onPerson}

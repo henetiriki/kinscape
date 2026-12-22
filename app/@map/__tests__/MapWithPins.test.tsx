@@ -61,7 +61,8 @@ vi.mock('@ks/features/map', async () => ({
       popup: (
         form: 'floating' | 'inline',
         day: never,
-        place?: { x: number; y: number }
+        place?: { x: number; y: number },
+        fold?: () => void
       ) => ReactNode;
     };
     sheet?: (map: typeof shellMap) => ReactNode;
@@ -1563,6 +1564,28 @@ describe('the Pin popup', () => {
         expect((await inline.findByText('Port Elizabeth')).tagName).toBe('P');
       });
     });
+  });
+
+  // NFR-05
+  it('closes the Pin and then folds the sheet from the inline Close', async () => {
+    fetchStub.mockImplementation(answer);
+    renderMap();
+    await click(FIRST.id);
+
+    const fold = vi.fn();
+    const { popup } = lastShell().pin;
+
+    render(
+      <div data-testid='inline'>{popup('inline', TODAY, undefined, fold)}</div>,
+      { wrapper: QueryProvider }
+    );
+    fireEvent.click(
+      await within(screen.getByTestId('inline')).findByRole('button', {
+        name: 'Close',
+      })
+    );
+    expect(fold).toHaveBeenCalledOnce();
+    expect(lastShell().pin).toBeUndefined();
   });
 
   // NFR-05

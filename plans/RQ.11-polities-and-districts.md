@@ -59,3 +59,6 @@ These readers of `docs/requirements.md` need no change:
 - The _District layers, in suggested order_ list and the open question on district order. They keep their text.
 
 ## Deviations
+
+- The text of two new rows differs from #1606 so that it follows the STE rules: Queen Adelaide Province and Ohrigstad. The tech lead decides if #1606 gets the same reword.
+- The build ran no `e2e:seeded`, lint, knip, copies, typecheck or boundaries check. The change edits only a doc. The CI jobs of the same names run them.

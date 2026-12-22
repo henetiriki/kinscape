@@ -98,6 +98,27 @@ describe('useChain', () => {
     expect(result.current.polityAt(INSIDE)).toBeUndefined();
   });
 
+  // MAP-07
+  it('reads the new data after a retry', () => {
+    const { result } = renderHook(() => useChain(asDay(50)));
+
+    act(() => result.current.lookupSource.onError());
+    expect(result.current.failed).toBe(true);
+    expect(result.current.attempt).toBe(0);
+
+    act(() => result.current.retry());
+    expect(result.current.failed).toBe(false);
+    expect(result.current.attempt).toBe(1);
+    expect(result.current.lookupSource.attempt).toBe(1);
+    render(<>{result.current.chainAt(INSIDE)}</>);
+    screen.getByTestId('loading-bar');
+    expect(result.current.polityAt(INSIDE)).toBeUndefined();
+    act(() =>
+      result.current.lookupSource.onData(polityCollection(DATA) as never)
+    );
+    expect(result.current.polityAt(INSIDE)).toBe('Alpha');
+  });
+
   it('names the polities source and keeps its handlers between renders', () => {
     const { rerender, result } = renderHook(() => useChain(asDay(50)));
     const first = result.current.lookupSource;

@@ -21,10 +21,12 @@ type State = 'failed' | 'loading' | PolityLookup;
 /**
  * The chain rows of a point on the Map date (MAP-07). `lookupSource` goes to `MapView`, which gives
  * `onData` the `polities` data once it loads. `chainAt` gives the rows for a point: the `LoadingBar`
- * while the data loads, and no node if the load failed.
+ * while the data loads, and no node if the load failed. `failed` is true after a failed load until
+ * `retry`, which the caller pairs with a new load of the file; `attempt` counts the retries.
  */
 export const useChain = (mapDay: Day) => {
   const [state, setState] = useState<State>('loading');
+  const [attempt, setAttempt] = useState(0);
   const onData = useCallback(
     // The `polities` source holds what `boundaryFile` built: `polityCollection` and `sources`. `lookupOf` reads only the features.
     (data: GeoJSON.GeoJSON) => setState(lookupOf(data as PolityCollection)),
@@ -32,9 +34,14 @@ export const useChain = (mapDay: Day) => {
   );
   const onError = useCallback(() => setState('failed'), []);
   const lookupSource = useMemo(
-    () => ({ id: POLITIES_SOURCE, onData, onError }),
-    [onData, onError]
+    () => ({ attempt, id: POLITIES_SOURCE, onData, onError }),
+    [attempt, onData, onError]
   );
+  /** Waits for the data of a new load. The caller loads the file again. */
+  const retry = useCallback(() => {
+    setState('loading');
+    setAttempt(count => count + 1);
+  }, []);
 
   const chainAt = (point: Point): ReactNode => {
     if (state === 'failed') return undefined;
@@ -57,5 +64,12 @@ export const useChain = (mapDay: Day) => {
     [mapDay, state]
   );
 
-  return { chainAt, lookupSource, polityAt };
+  return {
+    attempt,
+    chainAt,
+    failed: state === 'failed',
+    lookupSource,
+    polityAt,
+    retry,
+  };
 };

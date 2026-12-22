@@ -43,6 +43,7 @@ const mapView = vi.hoisted(() => vi.fn());
 const handle = vi.hoisted(() => ({
   centreOn: vi.fn(),
   fit: vi.fn(),
+  reload: vi.fn(),
   zoomIn: vi.fn(),
   zoomOut: vi.fn(),
 }));
@@ -2360,5 +2361,112 @@ describe('the desktop search bar', () => {
     pick();
     expect(lastProps().mapDay).toBe(dayOf(new Date()));
     expect(handle.centreOn).not.toHaveBeenCalled();
+  });
+});
+
+// NFR-02
+describe('the first load', () => {
+  const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows the loading card after 500 ms, with the bar at the share of files loaded', () => {
+    renderMapShell();
+    advance(499);
+    expect(screen.queryByText('Loading the map')).toBeNull();
+    advance(1);
+    screen.getByText('Loading the map');
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe(
+      '0'
+    );
+    act(() => lastProps().onLoad({ done: 4, total: 5 }));
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe(
+      '80'
+    );
+  });
+
+  it('removes the card when the map is ready', () => {
+    renderMapShell();
+    advance(500);
+    screen.getByText('Loading the map');
+    act(() => lastProps().onLoad('ready'));
+    expect(screen.queryByText('Loading the map')).toBeNull();
+  });
+
+  it('never shows the card for a map that is ready in less than 500 ms', () => {
+    renderMapShell();
+    act(() => lastProps().onLoad('ready'));
+    advance(1000);
+    expect(screen.queryByText('Loading the map')).toBeNull();
+  });
+
+  it('shows the card in place of the notice of a Map date with no borders', () => {
+    renderMapShell({ coverage: [{ validFrom: asDay(1), validTo: asDay(2) }] });
+    screen.getByText(/No borders are mapped for/);
+    advance(500);
+    screen.getByText('Loading the map');
+    expect(screen.queryByText(/No borders are mapped for/)).toBeNull();
+  });
+
+  it('shows the card with the phone form on a phone', () => {
+    const desktop = stubPhone();
+
+    renderMapShell();
+    advance(500);
+    screen.getByText('Loading the map');
+    expect(
+      within(screen.getByRole('status')).getByText('Loading the map')
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('status').getAttribute('data-phone')
+    ).not.toBeNull();
+    desktop();
+  });
+
+  describe('a boundary file that fails', () => {
+    it('removes the card and shows the toast, and a retry shows no card', () => {
+      renderMapShell();
+      advance(500);
+      act(() => lastProps().lookupSource.onError());
+      expect(screen.queryByText('Loading the map')).toBeNull();
+      expect(screen.getByRole('alert').textContent).toContain(
+        'The borders did not load.'
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      expect(handle.reload).toHaveBeenCalledWith('polities');
+      expect(lastProps().lookupSource.attempt).toBe(1);
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.queryByText('Loading the map')).toBeNull();
+    });
+
+    it('shows the toast again when the retry fails, and keeps it hidden after a dismiss', () => {
+      renderMapShell();
+      act(() => lastProps().lookupSource.onError());
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      act(() => lastProps().lookupSource.onError());
+      fireEvent.keyDown(screen.getByRole('alert'), { key: 'Escape' });
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('shows the toast when the caller gives `false` for its own toast', () => {
+      renderMapShell({ toast: false });
+      act(() => lastProps().lookupSource.onError());
+      expect(screen.getByRole('alert').textContent).toContain(
+        'The borders did not load.'
+      );
+    });
+
+    it('shows the toast only when no other toast shows', () => {
+      renderMapShell({ toast: <p>Your pins did not load.</p> });
+      act(() => lastProps().lookupSource.onError());
+      screen.getByText('Your pins did not load.');
+      expect(screen.queryByText('The borders did not load.')).toBeNull();
+    });
   });
 });

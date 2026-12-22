@@ -1,7 +1,7 @@
 # Plan: B1621: A map click right after a data change can throw and do nothing
 
 - **Spec:** #1621
-- **Requirement IDs:** [PIN-01](../../docs/requirements.md#pin-01), [PIN-02](../../docs/requirements.md#pin-02)
+- **Requirement IDs:** [PIN-01](../../docs/requirements.md#pin-01), [PIN-02](../../docs/requirements.md#pin-02), [PIN-05](../../docs/requirements.md#pin-05)
 - **Status:** approved
 
 ## Approach
@@ -52,13 +52,14 @@ The Bug says the click opens "the Pin or the point under it". It does not say ho
 
 ## Order of work
 
-1. Add a test to the click tests of `MapView.test.tsx` (`// PIN-02`). The `queryRenderedFeatures` mock throws `new Error('feature index out of bounds')` once, then gives `{ properties: { id: 'p1' } }`. A spy on `requestAnimationFrame` runs the frame on demand. Expect no callback before the frame and `onOpenPin('p1')` after it. Expect the second query at the point that `project` gives.
+1. Add a test to the click tests of `MapView.test.tsx` (`// PIN-02`). The `queryRenderedFeatures` mock throws `new Error('feature index out of bounds')` once, then gives `{ properties: { id: 'p1' } }`. `vi.useFakeTimers({ toFake: ['requestAnimationFrame'] })` runs the frame on demand. Expect no callback before the frame and `onOpenPin('p1')` after it. Expect the second query at the point that `project` gives.
 2. Run the test file. See the test fail on the thrown error. Paste the line in Evidence.
 3. Add `pickAt` and the frame loop to `MapView.tsx`. Run the test file.
-4. Add three more tests:
+4. Add four more tests:
    - The mock throws once, then gives `[]`. After the frame, `onEmptyClick` gets the `lngLat` of the click (`// PIN-01`).
    - The mock throws on each call. After 10 frames, no callback runs and no frame waits.
    - The mock throws another error. The listener throws that error.
+   - A newer click comes while an older click waits. After the frame, only the newer click opens.
 5. Run the checks of the CI build row in [tests.md](../../.claude/rules/topics/tests.md#checks-per-run).
 
 ## Risks
@@ -74,4 +75,6 @@ The Bug says the click opens "the Pin or the point under it". It does not say ho
 | The click opens the Pin under it after the throw          | New test in `MapView.test.tsx` (`onOpenPin('p1')` after a frame)   |
 | The click opens the point under it after the throw        | New test in `MapView.test.tsx`: the mock throws, then gives `[]`   |
 | Another error still throws                                | New test in `MapView.test.tsx`                                     |
+| A newer click drops an older click that waits             | New test in `MapView.test.tsx`                                     |
+| A toast removes only itself (PIN-05)                      | Two new tests in `MapWithPins.test.tsx`                            |
 | The existing clicks still work                            | The existing click tests of `MapView.test.tsx`, `e2e/pins.spec.ts` |

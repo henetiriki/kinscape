@@ -2736,7 +2736,7 @@
       "hero-phone": {
         "$type": "dimension",
         "$value": "{scale.length.600}",
-        "$description": "Height of the sign-in hero on a phone."
+        "$description": "Smallest height of the sign-in hero on a phone."
       },
       "pane": {
         "$type": "dimension",

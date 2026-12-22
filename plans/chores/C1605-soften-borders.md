@@ -2,7 +2,7 @@
 
 - **Spec:** #1605
 - **Requirement IDs:** [BND-05](../../docs/requirements.md#bnd-05), [MAP-05](../../docs/requirements.md#map-05)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -40,7 +40,7 @@ The Chore edits only the boards that the plan lists. After the token change, the
 - **C.** List no board. Steps 2 to 6 run. The snapshots change only where a board reads a `var()` or mounts the Legend.
 - **Other:** your own.
 
-Recommended: A, because each map and sign-in snapshot then matches the app, and a later token change reaches the boards with no edit. B costs less now but leaves a known difference between the app and the snapshots.
+**Answer: A** (@henetiriki)
 
 **D2 · Border line widths on the boards** · Decides: Tech lead
 
@@ -50,7 +50,7 @@ If D1 is the recommended option: the boards draw Polity lines at widths that dif
 - **B.** Change only the widths that equal the old token (`Map.dc.html` 1.5 and the caption keys). Keep 1.2 and 1.6.
 - **Other:** your own.
 
-Recommended: A, because the app draws every Polity line at `map.border.width`, and the hero snapshot then shows the new width. B edits fewer lines but keeps the hero board at 1.2.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

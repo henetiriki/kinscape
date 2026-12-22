@@ -120,7 +120,7 @@ These are the steps of [Changing the design system](../../design/CANVAS.md#chang
 
 ## Deviations
 
-- Big: the export also changes the `sign-in-desktop` and `sign-in-unavailable` snapshots, which the acceptance check on step 5.4 does not allow. They get new CSS class names and lose a redundant hero `height`. Their JPGs do not change (5ae02018).
-- Big: D2 replaces the issue's constraint that the drawing keeps its centred crop. It adds `SignInHero.tsx` and the three M2 boards, and changes the drawing of the two proposed boards too (f6cacd3c, 15d3974d).
+- Big: the export also changes the `sign-in-desktop` and `sign-in-unavailable` snapshots, which the acceptance check on step 5.4 does not allow. They get new CSS class names and lose a redundant hero `height`. Their JPGs do not change.
+- Big: D2 replaces the issue's constraint that the drawing keeps its centred crop. It adds `SignInHero.tsx` and the three M2 boards, and changes the drawing of the two proposed boards too.
 - An old browser keeps `min-height: 100vh`, and an `@supports` block sets `100dvh`. It runs the design system steps again.
 - `box` moves to `e2e/box.ts`, so two map specs that the plan did not name now import it.

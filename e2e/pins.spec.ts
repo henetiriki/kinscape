@@ -624,6 +624,27 @@ test.describe('on a phone', () => {
     ).toHaveCount(0);
   });
 
+  // NFR-05: the X closes the popup and folds the sheet back to the date stepper.
+  test('Close in the sheet closes the popup and folds the sheet to 128px', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await goTo(page, '2020');
+
+    const pin = await pickPin(page);
+    const sheet = page.getByRole('region', { name: 'Map date' });
+    const height = async () => (await sheet.boundingBox())!.height;
+
+    await page.touchscreen.tap(pin.x, pin.y);
+    await expect(popup(page).getByRole('heading', { level: 3 })).toBeVisible();
+    await expect.poll(height).toBeGreaterThan(128);
+    await sheet.getByRole('button', { name: 'Close' }).tap();
+    await expect(sheet.getByRole('group', { name: 'Pin details' })).toHaveCount(
+      0
+    );
+    await expect.poll(height).toBe(128);
+  });
+
   // PIN-06: the first tap fans the Pins out, a tap elsewhere folds them, and a tap on a Pin opens it.
   test('a tap fans a count marker out, a tap elsewhere folds it, and a tap on a Pin opens it', async ({
     page,

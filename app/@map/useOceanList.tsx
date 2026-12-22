@@ -66,6 +66,8 @@ type PopupArgs = {
   /** True once after a press on the group opened the list. */
   consumePress: () => boolean;
   day: number;
+  /** Folds the date sheet on a phone; the inline X calls it. */
+  fold?: () => void;
   form: 'floating' | 'inline';
   place?: { x: number; y: number };
 } & Omit<Args, 'open' | 'openPin' | 'phone'>;
@@ -191,6 +193,7 @@ const OceanPopup = ({
   close,
   consumePress,
   day,
+  fold,
   form,
   formOpen,
   keeps,
@@ -224,6 +227,7 @@ const OceanPopup = ({
 
   const onClose = () => {
     close();
+    fold?.();
     focusOf(GROUP_SELECTOR);
   };
   const list = (
@@ -275,12 +279,13 @@ export const useOceanList = ({
       ? {
           open: { id: OCEAN_ID, position: OCEAN_POINT },
           ownEscape: true,
-          popup: (form, day, place) => (
+          popup: (form, day, place, fold) => (
             <OceanPopup
               {...rest}
               close={close}
               consumePress={consumePress}
               day={day}
+              fold={fold}
               form={form}
               give={phone ? undefined : rest.give}
               place={place}

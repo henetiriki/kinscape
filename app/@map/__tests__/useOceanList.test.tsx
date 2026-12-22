@@ -112,6 +112,38 @@ beforeEach(() => {
 });
 
 describe('the list', () => {
+  // NFR-05
+  it('calls `fold` after `close` when the inline X closes the list', () => {
+    const calls: string[] = [];
+    const fold = vi.fn(() => calls.push('fold'));
+
+    close.mockImplementation(() => calls.push('close'));
+
+    const Inline = () => {
+      const ocean = useOceanList({
+        close,
+        formOpen: false,
+        give,
+        keeps: () => true,
+        loading: false,
+        onPerson,
+        open: true,
+        openPin,
+        people: PEOPLE,
+        phone: true,
+        saves: 0,
+        unmapped: PINS,
+        years: 5,
+      });
+
+      return ocean.pin?.popup('inline', DAY, undefined, fold);
+    };
+
+    render(<Inline />);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(calls).toEqual(['close', 'fold']);
+  });
+
   it('is the open Pin "ocean" that closes itself on Esc, and is none while closed', () => {
     const { rerender } = render(<Harness />);
 

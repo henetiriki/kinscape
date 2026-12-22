@@ -861,9 +861,15 @@ describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
   });
 
   it('keys the map polity tints by the ids in data/polities.json, plus default', () => {
-    const ids = JSON.parse(read('data/polities.json')).names.map(
-      (entry: { polity: string }) => entry.polity
-    );
+    const ids = readdirSync(join(root, 'data/boundaries'))
+      .filter(name => name.endsWith('.geojson'))
+      .flatMap(
+        name =>
+          JSON.parse(read(`data/boundaries/${name}`)).features as {
+            properties: { polity: string };
+          }[]
+      )
+      .map(feature => feature.properties.polity);
 
     expect(Object.keys(generatedTokens.map.polity).toSorted()).toEqual(
       [...new Set<string>(ids), 'default'].toSorted()

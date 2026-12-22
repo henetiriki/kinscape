@@ -89,9 +89,10 @@ class Component extends DCLogic {
     // The Pin popup, drawn by KinScape.PlacedPinPopup at the Pin. Loading and failed show the event type and both date lines only.
     // The chain looks change the sample text of D10 and add the rows. The loading look puts a bar in their place.
     const RANGE = [
-      { days: '1 January 1990 – 26 April 1994', name: 'Transvaal' },
-      { days: '27 April 1994 – 2 July 1995', name: 'Pretoria-Witwatersrand-Vereeniging' },
-      { days: '3 July 1995 – 31 December 2000', name: 'Gauteng' }
+      { days: '1 January 1990 – 26 April 1994', name: 'Transvaal', type: 'Province' },
+      { days: '27 April 1994 – 2 July 1995', name: 'Pretoria-Witwatersrand-Vereeniging', type: 'Province' },
+      { days: '3 July 1995 – 31 December 2000', name: 'Gauteng', type: 'Province' },
+      { days: '1 January 1990 – 31 December 2000', name: 'Republic of South Africa', type: 'Country' }
     ];
     const SAMPLE = hasPlace || dialog
       ? { address: 'Example Street, Port Elizabeth', event: 'birth', reading: `In ${year}`, recorded: year }
@@ -100,11 +101,13 @@ class Component extends DCLogic {
         ? { address: 'Example Street, Johannesburg', event: 'residence', reading: 'From 1990 to 2000', recorded: 'FROM 1990 TO 2000' }
         : { address: 'Example Street, Bloemfontein', event: 'birth', reading: 'In 1950', recorded: '1950' }
       : { address: 'Farm Example, district Example', event: 'residence', reading: 'From 1890 to 1905', recorded: 'FROM 1890 TO 1905' };
-    // The chain rows are the Polity of data/polities.json at Port Elizabeth on the Map date. `data/polities.json` has no boundary there before 1820.
-    const PLACE_CHAIN = { 'popup-place-1790': [], 'popup-place-2022': [{ name: 'Eastern Cape' }] };
-    const chain = hasPlace || dialog ? h(K.ChainRows, { rows: PLACE_CHAIN[variant] ?? [{ name: 'Cape of Good Hope' }] })
+    // The chain rows are sample rows for Port Elizabeth on the Map date: the Polity, then its country. There is no boundary there before 1820.
+    const CAPE = [{ name: 'Cape of Good Hope/Cape Province', type: 'Province' }, { name: 'Union of South Africa', type: 'Country' }];
+    const PLACE_CHAIN = { 'popup-place-1790': [], 'popup-place-2022': [{ name: 'Eastern Cape', type: 'Province' }, { name: 'Republic of South Africa', type: 'Country' }] };
+    const FREE_STATE = [{ name: 'Orange Free State', type: 'Province' }, { name: 'Union of South Africa', type: 'Country' }];
+    const chain = hasPlace || dialog ? h(K.ChainRows, { rows: PLACE_CHAIN[variant] ?? CAPE })
       : !chained ? undefined
-      : h(K.ChainRows, { rows: variant === 'popup-chain-loading' ? 'loading' : variant === 'popup-chain-range' ? RANGE : [{ name: 'Orange Free State' }] });
+      : h(K.ChainRows, { rows: variant === 'popup-chain-loading' ? 'loading' : variant === 'popup-chain-range' ? RANGE : FREE_STATE });
     // The Place line: the name on the Map date, with its span when only another name is nearest. A Place with no name reads "Name this place".
     const PLACES = {
       'names-empty': { onOpen: noop },

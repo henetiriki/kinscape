@@ -90,7 +90,7 @@
     "eslint-config-next": "16.5.1",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-jsx-a11y": "6.10.2",
-    "eslint-plugin-package-json": "1.15.0",
+    "eslint-plugin-package-json": "1.15.1",
     "eslint-plugin-perfectionist": "5.14.0",
     "eslint-plugin-sonarjs": "4.2.3",
     "eslint-plugin-testing-library": "7.16.3",

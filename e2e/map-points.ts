@@ -30,8 +30,8 @@ export const gapBelowPrecision = async (form: Locator, next: Locator) => {
 };
 
 /**
- * The wait for the first draw after a page load. The first draw of about 10,000 Pins in software
- * WebGL can pass the 10 s `expect` limit of `ciLimits` on a busy runner.
+ * The wait for a draw of the Pins, after a page load or a zoom. A draw of about 10,000 Pins in
+ * software WebGL can pass the 10 s `expect` limit of `ciLimits` on a busy runner.
  */
 export const FIRST_DRAW = 20_000;
 
@@ -241,14 +241,14 @@ export const pickPin = async (page: Page, fromEnd?: number) => {
 
   if (pin === undefined) {
     await zoomPinsTo(page, PLACES_ZOOM);
-    pin = await freePin(page, fromEnd);
+    // A busy runner can place the Pin symbols after the map reports that it has loaded.
+    await expect(async () => {
+      pin = await freePin(page, fromEnd);
+      expect(pin, 'No Pin is in the free area').toBeDefined();
+    }).toPass({ timeout: FIRST_DRAW });
   }
 
-  if (pin === undefined) {
-    throw new Error('No Pin is in the free area');
-  }
-
-  return pin;
+  return pin!;
 };
 
 /** Where the Pin is on the page now, from the map. */

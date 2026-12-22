@@ -74,37 +74,38 @@ The map shows one toast at a time. On `main`, a save toast, then a search toast,
 
 ## Files that change
 
-| File                                                       | Origin     | New / changed | What                                                               |
-| ---------------------------------------------------------- | ---------- | ------------- | ------------------------------------------------------------------ |
-| `features/map/components/MapView.tsx`                      | planned    | changed       | `onLoad` steps and ready; `reload` on the handle                   |
-| `features/map/types.ts`                                    | planned    | changed       | `MapHandle.reload`, the load state type                            |
-| `features/map/components/useFirstLoad.ts`                  | planned    | new           | Delay, percent and end of the first load                           |
-| `features/map/components/LoadingNotice.tsx`                | planned    | new           | The card and its two texts                                         |
-| `features/map/components/MapShell.tsx`                     | planned    | changed       | Card first in `noticeOf`, borders toast, "Try again"               |
-| `features/map/components/useChain.tsx`                     | planned    | changed       | `retry` and the attempt count                                      |
-| `app/@map/MapWithPins.tsx`                                 | planned    | changed       | "Loading…" in the "Pins" row                                       |
-| `design/kinscape.tokens.json`                              | planned    | changed       | `motion.loading-delay` (D5)                                        |
-| `app/tokens.css`, `design/tokens.generated.ts`             | planned    | changed       | `npm run tokens`                                                   |
-| `design/canvas/project/Map.dc.html`                        | planned    | changed       | Card line (D4), local session                                      |
-| `design/canvas/project/Map-phone-states.dc.html`           | planned    | changed       | Card line (D4), local session                                      |
-| `design/canvas/VERSION`                                    | planned    | changed       | Line 2 after the publish, local session                            |
-| `features/map/components/__tests__/MapView.test.tsx`       | planned    | changed       | Steps, ready, a failed source, `reload`                            |
-| `features/map/components/__tests__/useFirstLoad.test.tsx`  | planned    | new           | Delay, percent, end, first load only                               |
-| `features/map/components/__tests__/LoadingNotice.test.tsx` | planned    | new           | Texts; the two boards hold the same texts                          |
-| `features/map/components/__tests__/MapShell.test.tsx`      | planned    | changed       | The `MapView` mock takes `onLoad` and `reload`; card, toast, retry |
-| `features/map/style.ts`                                    | planned    | changed       | `loadParts`: the files that the first load counts; `imagesOf`      |
-| `features/map/components/useErrorToast.tsx`                | additional | new           | The error toast with "Try again", for `MapShell` and `MapWithPins` |
-| `features/map/index.ts`                                    | additional | changed       | Exports `useErrorToast`                                            |
-| `e2e/pin-form.spec.ts`                                     | additional | changed       | Comment: the "Loading…" caption                                    |
-| `features/map/__tests__/style.test.ts`                     | additional | changed       | `imagesOf`                                                         |
-| `e2e/widths.spec.ts`                                       | additional | changed       | `test.slow()` for the size loop                                    |
-| `lib/design/__tests__/design.test.ts`                      | additional | changed       | Component count 108 to 110, with `useErrorToast.tsx`               |
-| `features/map/components/__tests__/useChain.test.tsx`      | planned    | changed       | `retry` reads the new data                                         |
-| `app/@map/__tests__/MapWithPins.test.tsx`                  | planned    | changed       | "Loading…", then "0 of 0 shown on this date"; mocks the hook       |
-| `e2e/map-loading.spec.ts`                                  | planned    | new           | Held, failed and fast loads; desktop and phone                     |
-| `design/topics/foundations.md`                             | additional | changed       | `loading-delay` in the Motion table (design system input)          |
-| `design/topics/tokens.md`                                  | additional | changed       | `useFirstLoad.ts` as a module that reads a token file              |
-| `lib/design/__tests__/system.test.ts`                      | additional | changed       | Token count 245 to 246; `motion-loading-delay` in the motion list  |
+| File                                                       | Origin     | New / changed | What                                                              |
+| ---------------------------------------------------------- | ---------- | ------------- | ----------------------------------------------------------------- |
+| `features/map/components/MapView.tsx`                      | planned    | changed       | `onLoad` steps and ready; `reload` on the handle                  |
+| `features/map/types.ts`                                    | planned    | changed       | `MapHandle.reload`, the load state type                           |
+| `features/map/components/useFirstLoad.ts`                  | planned    | new           | Delay, percent and end of the first load                          |
+| `features/map/components/LoadingNotice.tsx`                | planned    | new           | The card and its two texts                                        |
+| `features/map/components/MapShell.tsx`                     | planned    | changed       | Card first in `noticeOf`, borders toast, "Try again"              |
+| `features/map/components/useChain.tsx`                     | planned    | changed       | `retry` and the attempt count                                     |
+| `app/@map/MapWithPins.tsx`                                 | planned    | changed       | "Loading…" in the "Pins" row                                      |
+| `design/kinscape.tokens.json`                              | planned    | changed       | `motion.loading-delay` (D5)                                       |
+| `app/tokens.css`, `design/tokens.generated.ts`             | planned    | changed       | `npm run tokens`                                                  |
+| `design/canvas/project/Map.dc.html`                        | planned    | changed       | Card line (D4), local session                                     |
+| `design/canvas/project/Map-phone-states.dc.html`           | planned    | changed       | Card line (D4), local session                                     |
+| `design/canvas/VERSION`                                    | planned    | changed       | Line 2 after the publish, local session                           |
+| `features/map/components/__tests__/MapView.test.tsx`       | planned    | changed       | Steps, ready, a failed source, `reload`                           |
+| `features/map/components/__tests__/useFirstLoad.test.tsx`  | planned    | new           | Delay, percent, end, first load only                              |
+| `features/map/components/__tests__/LoadingNotice.test.tsx` | planned    | new           | Texts; the two boards hold the same texts                         |
+| `features/map/components/__tests__/MapShell.test.tsx`      | planned    | changed       | `onLoad` and `reload` mocks; card, toast, retry                   |
+| `features/map/style.ts`                                    | planned    | changed       | `loadParts`: the files that the first load counts; `imagesOf`     |
+| `features/map/components/useErrorToast.tsx`                | additional | new           | The shared "Try again" error toast                                |
+| `features/map/index.ts`                                    | additional | changed       | Exports `useErrorToast`                                           |
+| `e2e/pin-form.spec.ts`                                     | additional | changed       | Comment: the "Loading…" caption                                   |
+| `features/map/__tests__/style.test.ts`                     | additional | changed       | `imagesOf`                                                        |
+| `e2e/widths.spec.ts`                                       | additional | changed       | `test.slow()` for the size loop                                   |
+| `e2e/map-points.ts`, `e2e/pins.spec.ts`                    | additional | changed       | `pickPin` retries after its zoom                                  |
+| `lib/design/__tests__/design.test.ts`                      | additional | changed       | Component count 108 to 110, with `useErrorToast.tsx`              |
+| `features/map/components/__tests__/useChain.test.tsx`      | planned    | changed       | `retry` reads the new data                                        |
+| `app/@map/__tests__/MapWithPins.test.tsx`                  | planned    | changed       | "Loading…", then "0 of 0 shown on this date"; mocks the hook      |
+| `e2e/map-loading.spec.ts`                                  | planned    | new           | Held, failed and fast loads; desktop and phone                    |
+| `design/topics/foundations.md`                             | additional | changed       | `loading-delay` in the Motion table (design system input)         |
+| `design/topics/tokens.md`                                  | additional | changed       | `useFirstLoad.ts` reads a token file                              |
+| `lib/design/__tests__/system.test.ts`                      | additional | changed       | Token count 245 to 246; `motion-loading-delay` in the motion list |
 
 The design system steps also edit `design/canvas/project/ds/`, `design/canvas/project/canvas.json` and `design/canvas/VERSION`. The workflow renders `design/source/map-loading*.html` and their JPGs.
 
@@ -156,4 +157,5 @@ The design system steps also edit `design/canvas/project/ds/`, `design/canvas/pr
 - `MapShell` and `MapWithPins` share `useErrorToast` (additional rows).
 - A failed land file counts its texture as done, so the first load ends (`imagesOf`).
 - Big: the existing test `widths.spec.ts` gets `test.slow()`. Its `/people` test took 26.5 s of 30 s on `main`, and failed twice here at 8 loads.
+- Big: the existing e2e helper `pickPin` retries after its zoom, and `pins.spec.ts` loses its own retry. A busy runner placed the Pin symbols late.
 - The "ready in less than 500 ms" e2e test holds the 500 ms timer of the app with an init script. The Playwright clock also fakes `requestAnimationFrame`, which the map needs to become ready.

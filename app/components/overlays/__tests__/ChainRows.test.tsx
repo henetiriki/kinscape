@@ -46,6 +46,38 @@ it('shows the days of a row under its name', () => {
   expect(lines(plain)).toBe(1);
 });
 
+// BND-03
+it('shows the type of a row under its name when the row has no days', () => {
+  render(<ChainRows rows={[{ name: 'Transvaal', type: 'Province' }]} />);
+
+  const [row] = screen.getAllByRole('listitem');
+
+  expect(row.textContent).toBe('TransvaalProvince');
+  expect(lines(row)).toBe(2);
+});
+
+// PIN-05
+it('shows the type and the days on one small line', () => {
+  render(
+    <ChainRows
+      rows={[
+        {
+          days: '1 January 1990 – 26 April 1994',
+          name: 'Transvaal',
+          type: 'Province',
+        },
+      ]}
+    />
+  );
+
+  const [row] = screen.getAllByRole('listitem');
+
+  expect(row.textContent).toBe(
+    'TransvaalProvince · 1 January 1990 – 26 April 1994'
+  );
+  expect(lines(row)).toBe(2);
+});
+
 it('says that no boundary is known when the list is empty', () => {
   render(<ChainRows rows={[]} />);
 

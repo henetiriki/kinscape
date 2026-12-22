@@ -26,6 +26,7 @@ type Feature = {
 };
 
 const UNION_ONLY = [
+  'south-africa',
   'cape-of-good-hope',
   'natal',
   'orange-free-state',
@@ -304,7 +305,7 @@ it('draws no Polity before 1910-05-31', async () => {
   expect(await featuresOn('boundary', '1910-05-31')).toHaveLength(6);
   expect(await namesOn('1910-05-31')).toEqual([
     'Basutoland',
-    'Cape of Good Hope',
+    'Cape of Good Hope/Cape Province',
     'Natal',
     'Orange Free State',
     'Swaziland',
@@ -316,7 +317,7 @@ it('draws no Polity before 1910-05-31', async () => {
 it('draws the four Union provinces with Basutoland and Swaziland in 1950', async () => {
   expect(await namesOn('1950-01-01')).toEqual([
     'Basutoland',
-    'Cape of Good Hope',
+    'Cape of Good Hope/Cape Province',
     'Natal',
     'Orange Free State',
     'Swaziland',
@@ -338,13 +339,19 @@ it('calls it Basutoland until 1966-10-03 and Lesotho from 1966-10-04', async () 
 it('gives way to the 1994 provinces on 1994-04-27 with no gap or overlap', async () => {
   expect(await featuresOn('boundary', '1994-04-26')).toHaveLength(6);
   expect(await namesOn('1994-04-26')).toEqual([
-    'Cape of Good Hope',
+    'Cape of Good Hope/Cape Province',
     'Lesotho',
     'Natal',
     'Orange Free State',
     'Swaziland',
     'Transvaal',
   ]);
+  expect(await namesOn('1994-04-27')).toEqual(
+    expect.arrayContaining(['Western Cape', 'Eastern Cape', 'Northern Cape'])
+  );
+  expect(await namesOn('1994-04-27')).not.toContain(
+    'Cape of Good Hope/Cape Province'
+  );
   expect(await featuresOn('boundary', '1994-04-27')).toHaveLength(11);
   expect(await featuresOn('label', '1994-04-27')).toHaveLength(11);
 });

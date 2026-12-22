@@ -2,7 +2,7 @@
 
 - **Spec:** #1621
 - **Requirement IDs:** [PIN-01](../../docs/requirements.md#pin-01), [PIN-02](../../docs/requirements.md#pin-02)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -28,7 +28,7 @@ The Bug says the click opens "the Pin or the point under it". It does not say ho
 - **C.** Treat a stale index as a click on empty map at once. A Pin under the click then opens the click popup in place of the Pin popup. Cost: the least code.
 - **Other:** your own.
 
-Recommended: A, because the e2e helper shows that the next frame reads a good index, and 10 frames stay too short for a user to see a delay.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

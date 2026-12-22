@@ -50,6 +50,7 @@ import { EventWindowField } from '@ks/features/map/components/EventWindowField';
 import { LayersBody } from '@ks/features/map/components/LayersBody';
 import { LayersButton } from '@ks/features/map/components/LayersButton';
 import { Legend } from '@ks/features/map/components/Legend';
+import { LoadingNotice } from '@ks/features/map/components/LoadingNotice';
 import { MapPanel, PANEL_LABEL } from '@ks/features/map/components/MapPanel';
 import { MapSheet } from '@ks/features/map/components/MapSheet';
 import { MapView } from '@ks/features/map/components/MapView';
@@ -60,10 +61,12 @@ import { PointDetails } from '@ks/features/map/components/PointDetails';
 import { SearchBar } from '@ks/features/map/components/SearchBar';
 import { SourcesDialog } from '@ks/features/map/components/SourcesDialog';
 import { useChain } from '@ks/features/map/components/useChain';
+import { useErrorToast } from '@ks/features/map/components/useErrorToast';
+import { useFirstLoad } from '@ks/features/map/components/useFirstLoad';
 import { useFreeArea } from '@ks/features/map/components/useFreeArea';
 import { ZoomControls } from '@ks/features/map/components/ZoomControls';
 import { PINS_LAYER_ID } from '@ks/features/map/layers/pins';
-import { polityLayer } from '@ks/features/map/layers/polities';
+import { POLITIES_SOURCE, polityLayer } from '@ks/features/map/layers/polities';
 import { hasBorders } from '@ks/lib/domain/map/coverage.mts';
 import { todayDay, yearOf } from '@ks/lib/domain/map/map-date.mts';
 import { activeFields, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
@@ -148,11 +151,13 @@ const useShellState = (layers: Layer[]) => {
   // The point of the last tap on empty map on a phone. The Map date sheet shows it.
   const [tapped, setTapped] = useState<ClickPoint | null>(null);
   const chain = useChain(mapDay);
+  const firstLoad = useFirstLoad(chain.failed);
   const moveTo = useSearchMove({ map, setMapDay, setVisible });
 
   return {
     chain,
     closes,
+    firstLoad,
     lastDay,
     limits,
     map,
@@ -364,7 +369,7 @@ const pinsNoticeOf = ({
   );
 };
 
-/** The notice card for a Map date with no borders, else for one with no Pins, or nothing. The borders notice wins. */
+/** The notice card that shows, or nothing. The loading card wins, then the borders notice, then the Pins notice. */
 const noticeOf = (args: NoticeArgs) => {
   const {
     phone,
@@ -373,6 +378,11 @@ const noticeOf = (args: NoticeArgs) => {
   } = args;
   const first = coverage.at(0)?.validFrom;
   const { mapDay } = state;
+  const { percent } = state.firstLoad;
+
+  if (percent !== undefined) {
+    return <LoadingNotice percent={percent} phone={phone} />;
+  }
 
   return state.visible[polityLayer.id] !== false &&
     first !== undefined &&
@@ -479,8 +489,29 @@ export const MapToast = ({ children }: { children: ReactNode }) => (
   <div className={styles.toast}>{children}</div>
 );
 
+/** The error toast of a failed boundary file. A retry that fails again has a new attempt, so the toast shows again. */
+const useBordersToast = (
+  { chain, map }: Pick<ShellState, 'chain' | 'map'>,
+  phone: boolean
+) =>
+  useErrorToast(
+    {
+      failed: chain.failed,
+      key: chain.attempt,
+      retry: () => {
+        chain.retry();
+        map.current?.reload(POLITIES_SOURCE);
+      },
+    },
+    'The borders did not load.',
+    phone
+  );
+
 const MapPane = ({ padding, phone, props, state }: PartArgs) => {
   const { click, onClosePin, onEmptyClick, onOpenPin, pin, toast } = props;
+  const bordersToast = useBordersToast(state, phone);
+  // `toast` is `false` or `undefined` while no other toast shows, so `||` and not `??`.
+  const shownToast = toast || bordersToast;
 
   return (
     <>
@@ -504,6 +535,7 @@ const MapPane = ({ padding, phone, props, state }: PartArgs) => {
               state.setSheetExpanded(true);
             }
           }}
+          onLoad={state.firstLoad.onLoad}
           onOpenPin={id => {
             // A tap on a Pin opens the date sheet on a phone, so a close leaves it open under the finger.
             if (phone) {
@@ -525,7 +557,7 @@ const MapPane = ({ padding, phone, props, state }: PartArgs) => {
         (pin?.popup('floating', state.mapDay, state.point) ??
           (click &&
             click.popup(state.point, state.chain.chainAt(clickPoint(click)))))}
-      {toast && <MapToast>{toast}</MapToast>}
+      {shownToast && <MapToast>{shownToast}</MapToast>}
     </>
   );
 };

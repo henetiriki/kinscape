@@ -149,12 +149,7 @@ const openPinPopup = async (page: Page) => {
   await page.goto('/');
   await goTo(page, '1950');
 
-  let pin!: Awaited<ReturnType<typeof pickPin>>;
-
-  // A busy runner can draw the Pin symbols late after the zoom of `pickPin`, so the pick runs again.
-  await expect(async () => {
-    pin = await pickPin(page);
-  }).toPass({ timeout: FIRST_DRAW });
+  const pin = await pickPin(page);
 
   await page.mouse.click(pin.x, pin.y);
   await expect(popup(page)).toBeVisible();

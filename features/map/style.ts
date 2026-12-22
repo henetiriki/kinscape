@@ -1,4 +1,8 @@
-import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import type {
+  LayerSpecification,
+  SourceSpecification,
+  StyleSpecification,
+} from 'maplibre-gl';
 
 import type { Layer, LayerId } from '@ks/features/map/types';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
@@ -10,6 +14,9 @@ import { map } from '@ks/design/tokens.generated.ts';
 /** The id of the tile image of the paper texture. */
 const LAND_TEXTURE = 'land-texture';
 
+/** The id of the source of the land shapes. */
+const LAND = 'land';
+
 const BASEMAP: LayerSpecification[] = [
   {
     id: 'background',
@@ -19,7 +26,7 @@ const BASEMAP: LayerSpecification[] = [
   {
     id: 'land',
     paint: { 'fill-color': map.land },
-    source: 'land',
+    source: LAND,
     type: 'fill',
   },
   // A basemap layer, not a `Layer`: the panel has no row for it, so "Polities" off keeps it.
@@ -29,7 +36,7 @@ const BASEMAP: LayerSpecification[] = [
       'fill-opacity': map.texture.opacity,
       'fill-pattern': LAND_TEXTURE,
     },
-    source: 'land',
+    source: LAND,
     type: 'fill',
   },
   {
@@ -66,6 +73,16 @@ export const BASEMAP_IMAGES = {
   [LAND_TEXTURE]: '/map/land-texture.png',
 } as const satisfies Record<string, string>;
 
+/** The basemap images that the layers of the source `sourceId` draw. A failed source never asks for them. */
+export const imagesOf = (sourceId: string): string[] =>
+  BASEMAP.flatMap(layer => {
+    if (!('source' in layer) || layer.source !== sourceId) return [];
+
+    const pattern = (layer.paint as Record<string, unknown>)['fill-pattern'];
+
+    return typeof pattern === 'string' ? [pattern] : [];
+  });
+
 /** Whether a basemap layer names the image `id`. */
 export const isBasemapImage = (id: string): id is keyof typeof BASEMAP_IMAGES =>
   Object.hasOwn(BASEMAP_IMAGES, id);
@@ -77,6 +94,24 @@ export const isDrawn = (
 ): boolean =>
   visible[layer.id] !== false &&
   (layer.parent === undefined || visible[layer.parent] !== false);
+
+const sourcesOf = (layers: Layer[]): Record<string, SourceSpecification> => ({
+  coastline: { data: '/map/coastline.geojson', type: 'geojson' },
+  [LAND]: { data: '/map/land.geojson', type: 'geojson' },
+  rivers: { data: '/map/rivers.geojson', type: 'geojson' },
+  ...Object.assign({}, ...layers.map(layer => layer.sources)),
+});
+
+/** The ids of the sources whose data is a URL, and of the basemap images: the files that the first load fetches. */
+export const loadParts = (layers: Layer[]): string[] => [
+  ...Object.entries(sourcesOf(layers))
+    .filter(
+      ([, source]) =>
+        source.type === 'geojson' && typeof source.data === 'string'
+    )
+    .map(([id]) => id),
+  ...Object.keys(BASEMAP_IMAGES),
+];
 
 /** The map's style: the basemap and each layer's drawing layers, filtered to `day`. */
 export const buildStyle = (
@@ -110,12 +145,7 @@ export const buildStyle = (
   return {
     glyphs: '/glyphs/{fontstack}/{range}.pbf',
     layers: stack,
-    sources: {
-      coastline: { data: '/map/coastline.geojson', type: 'geojson' },
-      land: { data: '/map/land.geojson', type: 'geojson' },
-      rivers: { data: '/map/rivers.geojson', type: 'geojson' },
-      ...Object.assign({}, ...layers.map(layer => layer.sources)),
-    },
+    sources: sourcesOf(layers),
     version: 8,
   };
 };

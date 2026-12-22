@@ -101,6 +101,12 @@ export type LayerGroupId = 'boundaries' | 'pins';
 // eslint-disable-next-line sonarjs/redundant-type-aliases -- the design bundle's types export this name
 export type LayerId = string;
 
+/**
+ * The first load of the map: `done` of `total` files have loaded, then `'ready'` once, on the first
+ * idle frame after each file is done, when the boundaries and their names show.
+ */
+export type LoadState = 'ready' | { done: number; total: number };
+
 /** What `MapShell` calls to drive the map from the zoom card. */
 export type MapHandle = {
   /**
@@ -113,6 +119,8 @@ export type MapHandle = {
     zoom?: number
   ) => void;
   fit: () => void;
+  /** Loads the file of the GeoJSON source `id` again, such as after a failed load. */
+  reload: (id: string) => void;
   zoomIn: () => void;
   zoomOut: () => void;
 };

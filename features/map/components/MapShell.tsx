@@ -86,9 +86,10 @@ type PinProp = {
   /** True when the popup closes itself on an Esc inside it, so the shell skips the page Esc. */
   ownEscape?: boolean;
   /**
-   * `popup` draws the popup on the Map date `day`: floating at the `place` of the Pin on a desktop,
-   * `inline` in the date sheet on a phone. The inline call gives `fold`, which the X of the popup
-   * calls to fold the sheet. Other closes (Esc, a hidden Pin, a search pick) leave the sheet as it is.
+   * `popup` draws the popup on the Map date `day`. On a desktop it floats at the `place` of the Pin.
+   * On a phone it is `inline` in the date sheet.
+   * The inline call gives `fold`. The X of the popup calls it to fold the sheet.
+   * Esc, a hidden Pin and a search pick leave the sheet as it is.
    */
   popup: (
     form: 'floating' | 'inline',
@@ -547,7 +548,7 @@ const MapPane = ({ padding, phone, props, state }: PartArgs) => {
           }}
           onLoad={state.firstLoad.onLoad}
           onOpenPin={id => {
-            // A tap on a Pin opens the date sheet on a phone, so a close leaves it open under the finger.
+            // A tap on a Pin opens the date sheet on a phone. Esc and a hidden Pin leave it open under the finger. Only the X folds it.
             if (phone) {
               state.setSheetExpanded(true);
               state.setTapped(null);

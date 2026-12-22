@@ -14,7 +14,7 @@ On a phone, the details of the Map date sheet are one of three parts (`detailsOf
 
 Each X removes its part and leaves `sheetExpanded` true. `.sheet[data-expanded]` keeps the expanded height (`BottomSheet.module.css`), so the empty space shows white.
 
-The fix gives the X of each part a call that folds the sheet. Only the X folds it (D2). The shell cannot tell an X from other closes of the open Pin: Esc, a Map date that hides the Pin and a search pick all call the same `close`. So the shell gives the fold to the popup (D3):
+The fix gives the X of each part a call that folds the sheet. Only the X folds it (D2). The shell cannot tell an X from other closes of the open Pin. Esc, a Map date that hides the Pin and a search pick all call the same `close`. So the shell passes the fold to the popup (D3):
 
 1. `PinProp.popup` gets a fourth, optional parameter `fold`. The shell passes `() => setSheetExpanded(false)` on the `inline` call only. The floating call passes none.
 2. `pinProp` gives the inline `OpenPinPopup` an `onClose` that calls `close`, then `fold`. The floating call keeps the plain `close`.
@@ -37,10 +37,10 @@ The Bug says that the collapsed sheet "shows only the date stepper and Play". `d
 
 **D2 · Which closes fold the sheet** · Decides: PO
 
-The Bug names the X. Other actions also remove the details: Esc, a Map date that hides the open Pin, the Pins row switched off, and a search pick. Today each leaves the sheet as it is. `MapShell.tsx` says why for a Pin: "a close leaves it open under the finger".
+The Bug names the X. Other actions also remove the details: Esc, a Map date that hides the open Pin, the Pins row when the user turns it off, and a search pick. Today each leaves the sheet as it is. `MapShell.tsx` says why for a Pin: "a close leaves it open under the finger".
 
 - **A.** Only the X folds the sheet. Each other close leaves the sheet as it is. The slider stays under the finger while the Map date moves. No extra cost.
-- **B.** Each close that leaves no details folds the sheet. A drag of the slider that hides the open Pin then folds the sheet, and the slider goes away under the finger. This needs an effect on the details and a guard for the drag.
+- **B.** Each close that leaves no details folds the sheet. If the user drags the slider and the Pin hides, the sheet folds, and the slider disappears under the finger. This needs an effect on the details and a guard that checks for a drag.
 - **Other:** your own.
 
 **Answer: A** (@henetiriki)
@@ -51,7 +51,7 @@ The Pin popup and the ocean list come from the caller of `MapShell`. Their X cal
 
 - **A.** `PinProp.popup` gets an optional fourth parameter `fold`, which the shell passes on the inline call. Each caller's inline X calls it. The two `popup` builders and one test check change.
 - **B.** `popup` takes one options object (`{ fold?, place? }`) in place of `place`. The floating call and each test call that gives a place also change.
-- **C.** The details box of `SheetDock` folds the sheet on a click of a button named "Close" inside it. No caller changes, but the fold depends on a label.
+- **C.** The details box of `SheetDock` folds the sheet on a click of a button named "Close" inside it. No caller changes, but the fold relies on a label.
 - **Other:** your own.
 
 **Answer: A** (@henetiriki)
@@ -81,7 +81,8 @@ The Pin popup and the ocean list come from the caller of `MapShell`. Their X cal
 
 ## Risks
 
-- **Focus after the X.** The X goes away with its part, so the focus falls to the page. This is true on `main` too. The ocean list X still moves the focus to the ocean group.
+- **Focus after the X.** The X disappears with its part, so the focus falls to the page. This is true on `main` too. The ocean list X still moves the focus to the ocean group.
+- **Inline `onClose` for each user.** `editOf`, `ownPlaceOf` and `placeLineOf` also call the inline `onClose`, so each would close and fold. The inline form draws none of them.
 
 ## Proof
 
@@ -98,7 +99,3 @@ The Pin popup and the ocean list come from the caller of `MapShell`. Their X cal
 
 - Play in the phone sheet (D1).
 - Closes other than the X (D2).
-
-## Deviations
-
-- `OpenPinPopup` takes no new prop (the function passes the line cap of lint). The inline `onClose` closes and folds for each user of it, and the inline form draws no "Edit" or "Add a pin here".

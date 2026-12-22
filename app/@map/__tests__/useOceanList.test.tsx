@@ -58,8 +58,10 @@ const give = vi.fn();
 const onPerson = vi.fn();
 const openPin = vi.fn();
 
-const Harness = (over: { form?: 'floating' | 'inline' } & Partial<Args>) => {
-  const { form = 'floating', ...rest } = over;
+const Harness = (
+  over: { fold?: () => void; form?: 'floating' | 'inline' } & Partial<Args>
+) => {
+  const { fold, form = 'floating', ...rest } = over;
   const ocean = useOceanList({
     close,
     formOpen: false,
@@ -86,7 +88,7 @@ const Harness = (over: { form?: 'floating' | 'inline' } & Partial<Args>) => {
       <p data-testid='pin'>
         {ocean.pin ? `${ocean.pin.open.id} ${ocean.pin.ownEscape}` : 'no list'}
       </p>
-      {ocean.pin?.popup(form, DAY, { x: 10, y: 20 })}
+      {ocean.pin?.popup(form, DAY, { x: 10, y: 20 }, fold)}
     </>
   );
 };
@@ -119,27 +121,7 @@ describe('the list', () => {
 
     close.mockImplementation(() => calls.push('close'));
 
-    const Inline = () => {
-      const ocean = useOceanList({
-        close,
-        formOpen: false,
-        give,
-        keeps: () => true,
-        loading: false,
-        onPerson,
-        open: true,
-        openPin,
-        people: PEOPLE,
-        phone: true,
-        saves: 0,
-        unmapped: PINS,
-        years: 5,
-      });
-
-      return ocean.pin?.popup('inline', DAY, undefined, fold);
-    };
-
-    render(<Inline />);
+    render(<Harness fold={fold} form='inline' phone />);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(calls).toEqual(['close', 'fold']);
   });

@@ -20,9 +20,9 @@ The column then works as the issue says:
 - After a wrong password, the alert makes the pane taller and the hero shorter. The pane ends at the bottom edge, so the Sign in button stays in the same place.
 - At 844 × 390, the hero stays at its 180px minimum, and the page scrolls.
 
-`SignInHero` takes its height from `min-height: 100%`. The phone hero has no fixed height now, so this resolves to `auto`, and the drawing collapses to 0px. D1 decides the fix. With the recommended option, the phone block of `app/components/auth/SignInHero.module.css` sets `.hero` to `position: absolute; inset: 0`. The layout's `.hero` is `position: relative`, so the drawing fills it. The phone wordmark comes after the hero in the markup, so it stays on top. The drawing keeps `preserveAspectRatio='xMidYMid slice'` and its paths, so the centred crop stays.
+`SignInHero` takes its height from `min-height: 100%`. The phone hero has no fixed height now, so this resolves to `auto`, and the drawing collapses to 0px. D1 decides the fix. With the recommended option, the phone block of `app/components/auth/SignInHero.module.css` sets `.hero` to `position: absolute; inset: 0`. The layout's `.hero` is `position: relative`, so the drawing fills it. The phone wordmark comes after the hero in the markup, so it stays on top. D2 sets the crop and the pin. The drawing keeps its paths.
 
-The M2 phone boards (`Sign-in-phone-default.dc.html`, `Sign-in-phone.dc.html`, `Sign-in-phone-unavailable.dc.html`) mount `KinScape.SignInLayout` with an absolute SVG. They take the new layout from the bundle with no board edit. The two proposed boards draw their own frame. Step 7.1 gives them the same layout:
+The M2 phone boards (`Sign-in-phone-default.dc.html`, `Sign-in-phone.dc.html`, `Sign-in-phone-unavailable.dc.html`) mount `KinScape.SignInLayout` with an absolute SVG. They take the new layout from the bundle. D2 changes their drawing. The two proposed boards draw their own frame. Step 7.1 gives them the same layout:
 
 - The hero `div`: `flex: 1 0 auto; min-height: var(--layout-sign-in-hero-phone)` replaces `height: var(--layout-sign-in-hero-phone); flex: none`.
 - The `form`: `flex: none` replaces `flex: 1`.
@@ -41,22 +41,36 @@ The layout's phone `.hero` grows by flex. Its height is not definite, so `SignIn
 
 **Answer: A** (@henetiriki)
 
+**D2 · How much of the country the phone drawing shows** · Decides: Tech lead
+
+On a tall phone, the centred crop cuts the west coast, so the reader cannot easily know the country.
+
+- **A.** Show both coasts: `xMidYMin meet` on the viewBox `126 0 1044 890`. The land takes two thirds of a tall hero, and the sea takes the rest. The pin grows to 32 units.
+- **B.** Keep the centred crop.
+- **Other:** your own.
+
+**Answer: A** (@henetiriki)
+
 ## Files that change
 
-| File                                                           | Origin  | New / changed | What                                                                            |
-| -------------------------------------------------------------- | ------- | ------------- | ------------------------------------------------------------------------------- |
-| `app/components/layout/SignInLayout.module.css`                | planned | changed       | `100dvh`; the phone hero grows from its minimum; the phone pane does not grow   |
-| `app/components/layout/__tests__/SignInLayout.test.tsx`        | planned | changed       | The phone test reads `min-height`, `flex: 1 0 auto` and the pane's `flex: none` |
-| `app/components/auth/SignInHero.module.css`                    | planned | changed       | D1: the phone `.hero` fills its slot                                            |
-| `app/components/auth/__tests__/SignInHero.test.tsx`            | planned | changed       | New test: the phone block sets `.hero` to `position: absolute` and `inset: 0`   |
-| `e2e/sign-in.spec.ts`                                          | planned | changed       | Three new tests: 392 × 844, the wrong password at 392 × 844, and 844 × 390      |
-| `design/kinscape.tokens.json`                                  | planned | changed       | Hand-back. The `layout.sign-in.hero-phone` description only                     |
-| `design/topics/layout.md`                                      | planned | changed       | Hand-back. The `SignInLayout` line: the phone hero grows from 180px             |
-| `design/canvas/project/ds/kinscape/**`                         | planned | changed       | Step 5: `tokens.json`, `README.md`, `components/bundle.css` and each new copy   |
-| `design/canvas/project/canvas.json`                            | planned | changed       | Step 4.5: `version` and `copiedAt` of the `designSystems` entry                 |
-| `design/canvas/VERSION`                                        | planned | changed       | Line 2, in steps 5.3 and 7.4                                                    |
-| `design/canvas/project/Sign-in-phone-default-proposed.dc.html` | planned | changed       | Step 7.1: the hero grows from its minimum, and the form does not grow           |
-| `design/canvas/project/Sign-in-phone-proposed.dc.html`         | planned | changed       | Step 7.1: the hero grows from its minimum, and the form does not grow           |
+| File                                                           | Origin     | New / changed | What                                                                            |
+| -------------------------------------------------------------- | ---------- | ------------- | ------------------------------------------------------------------------------- |
+| `app/components/layout/SignInLayout.module.css`                | planned    | changed       | `100dvh`; the phone hero grows from its minimum; the phone pane does not grow   |
+| `app/components/layout/__tests__/SignInLayout.test.tsx`        | planned    | changed       | The phone test reads `min-height`, `flex: 1 0 auto` and the pane's `flex: none` |
+| `app/components/auth/SignInHero.module.css`                    | planned    | changed       | D1: the phone `.hero` fills its slot                                            |
+| `app/components/auth/__tests__/SignInHero.test.tsx`            | planned    | changed       | New tests: `.hero` fills its slot; D2: the crop and the pin                     |
+| `e2e/sign-in.spec.ts`                                          | planned    | changed       | New tests: 392 × 844, a wrong password, 844 × 390 and D2 at 427 × 952           |
+| `app/components/auth/SignInHero.tsx`                           | additional | changed       | D2: the crop and the pin of the phone drawing                                   |
+| `design/canvas/project/Sign-in-phone.dc.html`                  | additional | changed       | D2: the crop and the pin                                                        |
+| `design/canvas/project/Sign-in-phone-default.dc.html`          | additional | changed       | D2: the crop and the pin                                                        |
+| `design/canvas/project/Sign-in-phone-unavailable.dc.html`      | additional | changed       | D2: the crop and the pin                                                        |
+| `design/kinscape.tokens.json`                                  | planned    | changed       | Hand-back. The `layout.sign-in.hero-phone` description only                     |
+| `design/topics/layout.md`                                      | planned    | changed       | Hand-back. The `SignInLayout` line: the phone hero grows from 180px             |
+| `design/canvas/project/ds/kinscape/**`                         | planned    | changed       | Step 5: `tokens.json`, `README.md`, `components/bundle.css` and each new copy   |
+| `design/canvas/project/canvas.json`                            | planned    | changed       | Step 4.5: `version` and `copiedAt` of the `designSystems` entry                 |
+| `design/canvas/VERSION`                                        | planned    | changed       | Line 2, in steps 5.3 and 7.4                                                    |
+| `design/canvas/project/Sign-in-phone-default-proposed.dc.html` | planned    | changed       | Step 7.1: the hero grows from its minimum, and the form does not grow           |
+| `design/canvas/project/Sign-in-phone-proposed.dc.html`         | planned    | changed       | Step 7.1: the hero grows from its minimum, and the form does not grow           |
 
 The workflow Design: Render snapshots commits the changed `design/source/*.html`, `design/*.jpg` and `design/cards/` files.
 
@@ -92,6 +106,7 @@ These are the steps of [Changing the design system](../../design/CANVAS.md#chang
 | Steps 2 to 7 are done                                                                              | The PR comment of each step; the `design` and `gallery` jobs                                |
 | `canvas/project/ds/kinscape/` matches `.design-system/project/`                                    | The sha256 report of steps 4.6 and 5.2, in the PR                                           |
 | Step 5.4 changes only the five phone sign-in snapshots                                             | The step 5.4 output, in the PR                                                              |
+| D2: at 427 × 952, the land takes two thirds of the hero                                            | `e2e/sign-in.spec.ts`                                                                       |
 
 ## Out of scope
 
@@ -101,3 +116,4 @@ These are the steps of [Changing the design system](../../design/CANVAS.md#chang
 ## Deviations
 
 - Big: the export also changes the `sign-in-desktop` and `sign-in-unavailable` snapshots, which the acceptance check on step 5.4 does not allow. They get new CSS class names and lose a redundant hero `height`. Their JPGs do not change (5ae02018).
+- Big: D2 replaces the issue's constraint that the drawing keeps its centred crop. It adds `SignInHero.tsx` and three boards (f6cacd3c, 15d3974d).

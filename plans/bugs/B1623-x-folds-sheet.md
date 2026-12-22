@@ -2,7 +2,7 @@
 
 - **Spec:** #1623
 - **Requirement IDs:** [NFR-05](../../docs/requirements.md#nfr-05), [MAP-07](../../docs/requirements.md#map-07), [PIN-02](../../docs/requirements.md#pin-02), [PIN-10](../../docs/requirements.md#pin-10)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -33,7 +33,7 @@ The Bug says that the collapsed sheet "shows only the date stepper and Play". `d
 - **B.** Add Play to the phone sheet in this Bug. The app has no playback, so this needs a new Spec first.
 - **Other:** your own.
 
-Recommended: A, because playback is a separate feature, and the Bug is about the white gap.
+**Answer: A** (@henetiriki)
 
 **D2 · Which closes fold the sheet** · Decides: PO
 
@@ -43,7 +43,7 @@ The Bug names the X. Other actions also remove the details: Esc, a Map date that
 - **B.** Each close that leaves no details folds the sheet. A drag of the slider that hides the open Pin then folds the sheet, and the slider goes away under the finger. This needs an effect on the details and a guard for the drag.
 - **Other:** your own.
 
-Recommended: A, because B hides the slider during a drag.
+**Answer: A** (@henetiriki)
 
 **D3 · How the X reaches the shell** · Decides: Tech lead
 
@@ -54,7 +54,7 @@ The Pin popup and the ocean list come from the caller of `MapShell`. Their X cal
 - **C.** The details box of `SheetDock` folds the sheet on a click of a button named "Close" inside it. No caller changes, but the fold depends on a label.
 - **Other:** your own.
 
-Recommended: A, because it types the fold and changes the fewest callers. B loses little but changes more tests.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

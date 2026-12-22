@@ -524,13 +524,13 @@ export const map = {
     "zoom-max": 8
   },
   "border": {
-    "colour": "#3b3a2f",
-    "width": 1.5,
+    "colour": "#6f7263",
+    "width": 1,
     "dash-on": 4,
     "dash-off": 2.6
   },
   "district": {
-    "colour": "#6f7263",
+    "colour": "#8a8575",
     "width": 0.8
   },
   "changed": {

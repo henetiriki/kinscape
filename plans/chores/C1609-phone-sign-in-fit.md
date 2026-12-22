@@ -10,7 +10,7 @@ On a phone, the form pane gets the height of its form, and the hero takes the re
 
 `app/components/layout/SignInLayout.module.css`:
 
-- `.layout`: `min-height: 100dvh` replaces `min-height: 100vh`. On desktop, `100dvh` equals `100vh`, so the desktop layout does not change.
+- `.layout`: `min-height: 100dvh`, with `min-height: 100vh` before it for a browser with no `dvh`. On desktop, the two are equal, so the desktop layout does not change.
 - Phone `.hero`: `flex: 1 0 auto` and `min-height: var(--layout-sign-in-hero-phone)`. The `height` and `min-height: 0` lines go.
 - Phone `.pane`: `flex: none` replaces `flex: 1`.
 
@@ -51,6 +51,8 @@ On a tall phone, the centred crop cuts the west coast, so the reader cannot easi
 
 **Answer: A** (@henetiriki)
 
+On a phone on its side, the hero is 180px tall, so the whole country shows small in the middle of the sea. @henetiriki keeps this.
+
 ## Files that change
 
 | File                                                           | Origin     | New / changed | What                                                                            |
@@ -60,6 +62,9 @@ On a tall phone, the centred crop cuts the west coast, so the reader cannot easi
 | `app/components/auth/SignInHero.module.css`                    | planned    | changed       | D1: the phone `.hero` fills its slot                                            |
 | `app/components/auth/__tests__/SignInHero.test.tsx`            | planned    | changed       | New tests: `.hero` fills its slot; D2: the crop and the pin                     |
 | `e2e/sign-in.spec.ts`                                          | planned    | changed       | New tests: 392 × 844, a wrong password, 844 × 390 and D2 at 427 × 952           |
+| `e2e/box.ts`                                                   | additional | new           | One home for the bounding box helper of three specs                             |
+| `e2e/map-desktop.spec.ts`                                      | additional | changed       | Imports `box`                                                                   |
+| `e2e/map-phone.spec.ts`                                        | additional | changed       | Imports `box`                                                                   |
 | `app/components/auth/SignInHero.tsx`                           | additional | changed       | D2: the crop and the pin of the phone drawing                                   |
 | `design/canvas/project/Sign-in-phone.dc.html`                  | additional | changed       | D2: the crop and the pin                                                        |
 | `design/canvas/project/Sign-in-phone-default.dc.html`          | additional | changed       | D2: the crop and the pin                                                        |
@@ -116,4 +121,6 @@ These are the steps of [Changing the design system](../../design/CANVAS.md#chang
 ## Deviations
 
 - Big: the export also changes the `sign-in-desktop` and `sign-in-unavailable` snapshots, which the acceptance check on step 5.4 does not allow. They get new CSS class names and lose a redundant hero `height`. Their JPGs do not change (5ae02018).
-- Big: D2 replaces the issue's constraint that the drawing keeps its centred crop. It adds `SignInHero.tsx` and three boards (f6cacd3c, 15d3974d).
+- Big: D2 replaces the issue's constraint that the drawing keeps its centred crop. It adds `SignInHero.tsx` and the three M2 boards, and changes the drawing of the two proposed boards too (f6cacd3c, 15d3974d).
+- `min-height: 100vh` comes before `100dvh`, for an old browser. It runs the design system steps again.
+- `box` moves to `e2e/box.ts`, so two map specs that the plan did not name now import it.

@@ -1,8 +1,7 @@
-import type { Locator } from '@playwright/test';
-
 import { expect, test } from '@playwright/test';
 
 import { breakpointPx } from '@ks/design/tokens.generated.ts';
+import { box } from '@ks/e2e/box';
 import { hitsControl } from '@ks/e2e/hits';
 
 // A viewport width is a whole pixel, so the first desktop width rounds the phone width up.
@@ -14,8 +13,6 @@ const WIDTHS = [
   1440,
   1920,
 ];
-
-const box = async (locator: Locator) => (await locator.boundingBox())!;
 
 const apart = (
   a: { height: number; width: number; x: number; y: number },

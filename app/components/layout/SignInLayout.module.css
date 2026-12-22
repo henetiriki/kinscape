@@ -3,6 +3,8 @@
   color: var(--ink);
   display: flex;
   flex-wrap: wrap;
+  /* A browser with no `dvh` drops the second line and keeps the first. */
+  min-height: 100vh;
   min-height: 100dvh;
 }
 

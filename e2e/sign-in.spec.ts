@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { box } from '@ks/e2e/box';
 import { settled } from '@ks/e2e/settled';
 
 const SESSION_COOKIE = '__Host-kinscape-session';
@@ -36,54 +37,56 @@ test('wrong details show the error, keep the email and empty the password', asyn
   await expect(page).toHaveURL(/\/sign-in$/);
 });
 
-const box = async (page: Page, selector: string) => {
-  const found = await page.locator(selector).boundingBox();
-
-  if (!found) throw new Error(`No box for ${selector}`);
-
-  return found;
-};
 const PHONE_ART = 'svg[data-art="phone"]';
 const HERO = '[data-slot="hero"]';
 const BUTTON = 'button:has-text("Sign in")';
+
+const open = async (page: Page, width: number, height: number) => {
+  await page.setViewportSize({ height, width });
+  await page.goto('/sign-in');
+  await settled(page);
+};
+
+const scrolls = (page: Page) =>
+  page.evaluate(
+    () => document.documentElement.scrollHeight > window.innerHeight
+  );
 
 // NFR-05
 test('a 392 × 844 phone gets a 420px hero, no scroll and the button 80px above the bottom', async ({
   page,
 }) => {
-  await page.setViewportSize({ height: 844, width: 392 });
-  await page.goto('/sign-in');
+  await open(page, 392, 844);
 
-  const hero = await box(page, HERO);
-  const art = await box(page, PHONE_ART);
-  const button = await box(page, BUTTON);
-  const scrolls = await page.evaluate(
-    () => document.documentElement.scrollHeight > window.innerHeight
-  );
+  const hero = await box(page.locator(HERO));
+  const art = await box(page.locator(PHONE_ART));
+  const button = await box(page.locator(BUTTON));
+  const note = await box(page.getByText("There's no sign-up."));
 
   expect(hero.height).toBe(420);
   expect(art.height).toBe(hero.height);
-  expect(scrolls).toBe(false);
+  expect(await scrolls(page)).toBe(false);
   expect(844 - (button.y + button.height)).toBe(80);
+  // The note is the last line: only the pane's padding, `space.inset.l`, is under it.
+  expect(844 - (note.y + note.height)).toBe(24);
 });
 
 // NFR-05
 test('after a wrong password the hero shrinks to 310px and the button stays', async ({
   page,
 }) => {
-  await page.setViewportSize({ height: 844, width: 392 });
-  await page.goto('/sign-in');
+  await open(page, 392, 844);
 
-  const before = await box(page, BUTTON);
+  const before = await box(page.locator(BUTTON));
 
   await signIn(page, 'researcher@example.com', 'not-the-password');
   await expect(
     page.getByRole('alert').filter({ hasText: "don't match" })
   ).toBeVisible();
 
-  const hero = await box(page, HERO);
-  const art = await box(page, PHONE_ART);
-  const after = await box(page, BUTTON);
+  const hero = await box(page.locator(HERO));
+  const art = await box(page.locator(PHONE_ART));
+  const after = await box(page.locator(BUTTON));
 
   expect(hero.height).toBe(310);
   expect(art.height).toBe(hero.height);
@@ -94,12 +97,12 @@ test('after a wrong password the hero shrinks to 310px and the button stays', as
 test('a 844 × 390 phone keeps a 180px hero and scrolls to the button', async ({
   page,
 }) => {
-  await page.setViewportSize({ height: 390, width: 844 });
-  await page.goto('/sign-in');
+  await open(page, 844, 390);
 
-  const hero = await box(page, HERO);
-  const art = await box(page, PHONE_ART);
+  const hero = await box(page.locator(HERO));
+  const art = await box(page.locator(PHONE_ART));
 
+  expect(await scrolls(page)).toBe(true);
   await page.locator(BUTTON).scrollIntoViewIfNeeded();
   await expect(page.locator(BUTTON)).toBeInViewport();
 
@@ -109,13 +112,11 @@ test('a 844 × 390 phone keeps a 180px hero and scrolls to the button', async ({
 
 // NFR-05
 test('a tall phone gives the land two thirds of the hero', async ({ page }) => {
-  await page.setViewportSize({ height: 952, width: 427 });
-  await page.goto('/sign-in');
-  await settled(page);
+  await open(page, 427, 952);
 
-  const hero = await box(page, HERO);
+  const hero = await box(page.locator(HERO));
   // The land is the only path that is a direct child of the drawing.
-  const land = await box(page, `${PHONE_ART} > path`);
+  const land = await box(page.locator(`${PHONE_ART} > path`));
 
   expect((land.y + land.height - hero.y) / hero.height).toBeCloseTo(2 / 3, 2);
 });

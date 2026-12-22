@@ -47,7 +47,8 @@ it('stacks a hero of at least 180px above a form pane that does not grow', () =>
   expect(media.slice(0, media.indexOf('{'))).toBe(
     `@media ${breakpointQuery.phone} /* breakpoint: phone */ `
   );
-  expect(css).toContain('min-height: 100dvh');
+  // A browser with no `dvh` takes the `vh` line.
+  expect(css).toMatch(/min-height: 100vh;\s*min-height: 100dvh;/);
   expect(media).toMatch(/\.hero \{\s*flex: 1 0 auto/);
   expect(media).toContain('min-height: var(--layout-sign-in-hero-phone)');
   expect(media).toMatch(/\.pane \{[^}]*flex: none/);

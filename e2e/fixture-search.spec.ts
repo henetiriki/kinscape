@@ -2,8 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import type { TestWindow } from '@ks/e2e/types';
-
+import { drawnPins } from '@ks/e2e/map-points';
 import {
   BIRTH,
   expectOceanGroup,
@@ -57,16 +56,6 @@ const DETAILS = {
   precision: 'farm',
   surname: 'Rossouw',
 };
-
-/** The count of Pin symbols that the map draws now. */
-const drawnPins = (page: Page) =>
-  page.evaluate(
-    () =>
-      (window as unknown as TestWindow).kinscapeMap.queryRenderedFeatures(
-        undefined,
-        { layers: ['pins'] }
-      ).length
-  );
 
 // Serves the Persons and the Pins. It returns the requests to the data routes after the first load.
 const start = async (page: Page) => {

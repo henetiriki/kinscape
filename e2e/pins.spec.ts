@@ -642,7 +642,8 @@ test.describe('on a phone', () => {
 
     // MAP-07: the tap on empty map set a point and expanded the sheet, and the credits line rose over
     // the markers. The grabber collapses the sheet; the map then moves to its old place, so wait for a marker to stay still.
-    await page.getByRole('button', { name: 'Expand the sheet' }).click();
+    // Tap the grabber: a click leaves a mouse over the marker, and its hover opens the fan.
+    await page.getByRole('button', { name: 'Expand the sheet' }).tap();
 
     let again = await middleMarker(page);
 

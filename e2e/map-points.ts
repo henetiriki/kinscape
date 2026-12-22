@@ -42,26 +42,42 @@ export const FIRST_DRAW = 20_000;
  */
 export const slot = () => test.info().parallelIndex % 3;
 
-/** The `property` of each feature that the map draws now in `layer`. */
+/**
+ * The `property` of each feature that the map draws now in `layer`. After the data of a layer
+ * changes, MapLibre can read an index of the old tile and throw. The next frame reads again.
+ */
 const shownProperty = async (page: Page, layer: string, property: string) => {
   await settled(page);
   await page.waitForFunction(() => 'kinscapeMap' in window);
 
-  return page.evaluate(
+  const read = await page.waitForFunction(
     ([layerId, key]) => {
       const { kinscapeMap } = window as unknown as TestWindow;
 
-      return kinscapeMap
-        .queryRenderedFeatures(undefined, { layers: [layerId] })
-        .map(feature => feature.properties[key]);
+      try {
+        return {
+          values: kinscapeMap
+            .queryRenderedFeatures(undefined, { layers: [layerId] })
+            .map(feature => feature.properties[key]),
+        };
+      } catch (error) {
+        if (!String(error).includes('feature index out of bounds')) throw error;
+
+        return null;
+      }
     },
     [layer, property]
   );
+
+  return (await read.jsonValue())!.values;
 };
 
 /** The event type of each Pin symbol that the map draws now. */
 export const shownTypes = (page: Page) =>
   shownProperty(page, 'pins', 'eventType');
+
+/** The count of the Pin symbols that the map draws now. */
+export const drawnPins = async (page: Page) => (await shownTypes(page)).length;
 
 /** The halo step of each uncertainty halo that the map draws now. */
 export const shownHalos = (page: Page) =>

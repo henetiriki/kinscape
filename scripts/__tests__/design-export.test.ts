@@ -899,6 +899,30 @@ describe('inlinePseudoStyles and inlineStyles', () => {
     expect(document.querySelector('style')).toBeNull();
   });
 
+  it('reads every value before it writes one, so a write does not change what a later element reads', () => {
+    document.head.innerHTML =
+      '<title>T</title><style data-bundle>.a{height:1px}</style>';
+    document.body.innerHTML =
+      '<x-import><i class="a"></i><b class="a"></b></x-import>';
+
+    // A write to the first element grows what the second reads, as a flex basis does.
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(
+      () =>
+        ({
+          getPropertyValue: () =>
+            `${10 + document.querySelectorAll('[style]').length * 5}px`,
+        }) as unknown as CSSStyleDeclaration
+    );
+
+    inlineStyles([]);
+
+    expect(
+      Array.from(document.querySelectorAll('.a'), node =>
+        node.getAttribute('style')
+      )
+    ).toEqual(['height: 10px;', 'height: 10px;']);
+  });
+
   it('keeps a bundle :root name that :root lacks in <style data-root>', () => {
     document.head.innerHTML =
       '<title>T</title><style data-bundle>:root{--type-body-size:0.9375rem;--space-gap-m:1rem}.a{width:1px}</style>';

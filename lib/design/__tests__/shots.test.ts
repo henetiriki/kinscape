@@ -9,7 +9,7 @@ describe('settleSnapshot', () => {
   });
 
   // PIN-10
-  it('calculates each select again after the fonts load, and keeps its display', async () => {
+  it('asks for the fonts, then calculates each select again and keeps its display', async () => {
     document.body.innerHTML =
       '<select style="display: block"></select><select></select>';
 
@@ -30,6 +30,12 @@ describe('settleSnapshot', () => {
 
     const layouts: [string, boolean][] = [];
 
+    vi.spyOn(document.body, 'getBoundingClientRect').mockImplementation(() => {
+      layouts.push(['body', loaded]);
+
+      return new DOMRect();
+    });
+
     for (const select of document.querySelectorAll('select')) {
       vi.spyOn(select, 'getBoundingClientRect').mockImplementation(() => {
         layouts.push([select.style.display, loaded]);
@@ -41,6 +47,7 @@ describe('settleSnapshot', () => {
     await settleSnapshot();
 
     expect(layouts).toEqual([
+      ['body', false],
       ['none', true],
       ['none', true],
     ]);

@@ -94,7 +94,7 @@ The workflow writes `design/source/*.html` and `design/*.jpg`. The build edits n
 | -------------------------------------------------------------- | ------------------------------------------------------------------ |
 | The exporter writes the layout of the board before any write   | New test in `scripts/__tests__/design-export.test.ts`              |
 | `pin-form-no-place` and `pin-edit-no-place` meet the D2 target | The `design` job after the workflow run, and the build agent's run |
-| The other Pin form screens still pass                          | The `design` job after the workflow run                            |
+| The other Pin form screens score 0.27% or less                 | The `design` job after the workflow run                            |
 
 ## Deviations
 

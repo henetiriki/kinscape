@@ -1284,9 +1284,9 @@ export const inlineStyles = (tokens: string[]): void => {
     window as unknown as { kinscapeRoot: RootHelpers }
   ).kinscapeRoot;
   const elements = Array.from(document.querySelectorAll<HTMLElement>('body *'));
-  // Phase 1: the computed value of each property that `style` declares on `element`. A computed
-  // style is live, so each value is copied before any write changes the layout (a grown flex
-  // item that is written first becomes the flex basis of its sibling).
+  // Phase 1: copy the computed value of each property that `style` declares on `element`.
+  // A computed style is live. A write changes the layout: a grown flex item that the phase
+  // writes first becomes the flex basis of its sibling.
   const read = (element: HTMLElement, style: CSSStyleDeclaration) => {
     const computed = getComputedStyle(element);
 

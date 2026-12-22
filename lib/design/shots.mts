@@ -3,6 +3,26 @@ import type { Shot } from '#ks/lib/design/types.ts';
 /** One raster thread: several threads can tile a page in a different order on each run, which changes the image bytes. */
 export const LAUNCH_ARGS = ['--num-raster-threads=1'];
 
+/**
+ * Prepares a snapshot page for a screenshot. Chromium keeps the text position of a `<select>` that
+ * it calculated before the font loaded, so the text sits 1px high. The function waits for the fonts.
+ * Then it makes Chromium calculate each `<select>` again. `page.evaluate` runs it in the page, so it
+ * uses no import.
+ */
+export const settleSnapshot = async (): Promise<void> => {
+  // The first layout asks for the fonts. Without it, `ready` can resolve before a font loads.
+  document.body.getBoundingClientRect();
+  await document.fonts.ready;
+
+  for (const select of document.querySelectorAll('select')) {
+    const { display } = select.style;
+
+    select.style.display = 'none';
+    select.getBoundingClientRect();
+    select.style.display = display;
+  }
+};
+
 /** The map style phone board is a long page; every other phone file is one screen. */
 const PHONE_BOARD = 'map-style-phone';
 

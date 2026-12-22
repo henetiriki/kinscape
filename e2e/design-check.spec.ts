@@ -16,6 +16,7 @@ import {
   outcomeFor,
   unionMask,
 } from '@ks/lib/design/check.mts';
+import { settleSnapshot } from '@ks/lib/design/shots.mts';
 
 // The built page draws its map on a canvas, the snapshot in an svg.
 const HIDE_MAP =
@@ -24,24 +25,6 @@ const HIDE_MAP =
 // A built <dialog> draws its text on its own layer, so letter edges differ
 // from a snapshot that draws the sheet in the page. Give the snapshot the same.
 const LAYER_DIALOGS = '[role="dialog"] { will-change: transform; }';
-
-/**
- * Waits for the fonts of a snapshot, then lays out each `<select>` again. Chromium keeps the text
- * position of a select that it laid out before its font loaded, so the text sits 1px high.
- */
-const settleSnapshot = async () => {
-  // The layout asks for the fonts, so `ready` waits for them.
-  document.body.getBoundingClientRect();
-  await document.fonts.ready;
-
-  for (const select of document.querySelectorAll('select')) {
-    const { display } = select.style;
-
-    select.style.display = 'none';
-    select.getBoundingClientRect();
-    select.style.display = display;
-  }
-};
 
 // `animations: 'disabled'` draws an endless spin at its first frame, so a busy Button shoots the same each run.
 const shoot = async (page: Page) =>

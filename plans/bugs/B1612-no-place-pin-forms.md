@@ -24,9 +24,11 @@ The fix splits `inlineStyles` into two phases:
 
 The snapshot then holds the layout of the board before any write.
 
-**The darker "Address as recorded" border is a hover.** The state `pin-form-no-place` clicks "Place not known". The click removes the Place name field, so the address box moves up under the mouse. The box takes its hover border. The checkbox row centre was about 102px below the top of the Place name field. After the click, the address box spans about 84px to 124px from that line. `pin-edit-no-place` opens with the box ticked and clicks nothing, so it has no such difference. The state ticks the box with the keyboard (`press(' ')`) and then blurs it, so the mouse does not move.
+**The darker "Address as recorded" border is a hover.** The state `pin-form-no-place` clicks "Place not known". The click removes the Place name field, so the address box rises under the mouse. The box takes its hover border. The checkbox row centre was about 102px below the top of the Place name field. After the click, the address box spans about 84px to 124px from that line.
 
-**"Residence" 1px lower** is also on `pin-edit`, at 0.04%. The fault is in the design check, not in the app. Chromium keeps the text position of a `<select>` that it laid out before its font loaded. A snapshot can lay out first, so its text sits 1px high. The check now waits for the fonts, then lays out each `<select>` again.
+`pin-edit-no-place` opens with the box ticked and clicks nothing, so it has no such difference. The state ticks the box with the keyboard (`press(' ')`) and then blurs it, so the mouse does not move.
+
+**"Residence" 1px lower** is also on `pin-edit`, at 0.04%. The fault is in the snapshot render, not in the app. Chromium keeps the text position of a `<select>` that it calculated before the font loaded. So the text of a snapshot can sit 1px high. The design check and the JPG render share one step, `settleSnapshot`. It waits for the fonts, then makes Chromium calculate each `<select>` again.
 
 After the build, the workflow Design: Render snapshots exports every snapshot again. Only the tech lead runs it (see Order of work).
 
@@ -54,7 +56,7 @@ The issue asks for "a clear margin on each machine" and gives no number. It says
 
 ## Alternatives considered
 
-- **Skip `height` for an element that grows.** The snapshot would then lay out the boxes again, offline. This drops a written value that the `design-shard` check and `snapshotProblems` expect. It also leaves the order fault for each other property, such as `width`.
+- **Skip `height` for an element that grows.** The snapshot then calculates the layout of the boxes again, offline. This drops a written value that the `design-shard` check and `snapshotProblems` expect. It also leaves the order fault for each other property, such as `width`.
 - **Give Sources and Notes no grow in the board.** This changes the board and the app, though neither is wrong. The issue says to change a board only if the board is wrong.
 - **Move the mouse away with `page.mouse.move`.** Each point of the page shows a control or the map, so a point can take its own hover look. The keyboard moves no mouse.
 
@@ -65,7 +67,10 @@ The issue asks for "a clear margin on each machine" and gives no number. It says
 | `scripts/design-export.mts`               | planned    | changed       | `inlineStyles` reads every value before it writes one. Its comment names the reason                            |
 | `scripts/__tests__/design-export.test.ts` | planned    | changed       | New test: a value that changes after the first write still goes in as the value before it. Existing tests stay |
 | `e2e/design-states.ts`                    | planned    | changed       | `pin-form-no-place` ticks "Place not known" with the keyboard                                                  |
-| `e2e/design-check.spec.ts`                | additional | changed       | A snapshot lays out each `<select>` again after its fonts load (D1)                                            |
+| `lib/design/shots.mts`                    | additional | changed       | `settleSnapshot`: wait for the fonts, then calculate each `<select>` again (D1)                                |
+| `lib/design/__tests__/shots.test.ts`      | additional | changed       | New test of `settleSnapshot`                                                                                   |
+| `e2e/design-check.spec.ts`                | additional | changed       | Calls `settleSnapshot` after a snapshot loads                                                                  |
+| `scripts/design-shots.mts`                | additional | changed       | Calls `settleSnapshot`, so the JPGs agree with the check                                                       |
 
 The workflow writes `design/source/*.html` and `design/*.jpg`. The build edits none of them.
 
@@ -93,4 +98,4 @@ The workflow writes `design/source/*.html` and `design/*.jpg`. The build edits n
 
 ## Deviations
 
-- D1 adds `e2e/design-check.spec.ts`. A probe with a late font put the text at row 13 after `fonts.ready`, and at row 14 after a new layout.
+- Big: D1 changes the steps of the design check and of the JPG render. A probe with a late font put the text at row 13 after `fonts.ready`, and at row 14 after `settleSnapshot`.

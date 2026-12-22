@@ -2,7 +2,7 @@
 
 - **Spec:** #1609
 - **Requirement IDs:** [NFR-05](../../docs/requirements.md#nfr-05)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -39,7 +39,7 @@ The layout's phone `.hero` grows by flex. Its height is not definite, so `SignIn
 - **B.** Make the layout's phone `.hero` a flex column, and give `SignInHero`'s `.hero` `flex: 1`. Both files change. `SignInLayout` then sets how its `hero` child sizes.
 - **Other:** your own.
 
-Recommended: A, because the hero fills its slot with no rule in `SignInLayout` that only `SignInHero` needs.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

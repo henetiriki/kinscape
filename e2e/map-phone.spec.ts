@@ -4,13 +4,11 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
+import { box } from '@ks/e2e/box';
 import { settled } from '@ks/e2e/design-states';
 import { dateField, drawnPolities, typeDate } from '@ks/e2e/map-points';
 
 const sheet = (page: Page) => page.getByRole('region', { name: 'Map date' });
-
-const box = async (locator: ReturnType<Page['locator']>) =>
-  (await locator.boundingBox())!;
 
 test.describe('phone, 392 × 844', () => {
   test.use({ viewport: { height: 844, width: 392 } });

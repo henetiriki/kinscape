@@ -139,6 +139,32 @@ it('shows the phone crop and no text on a phone', () => {
 });
 
 // NFR-05
+it('fits the whole coastline in the phone hero, with the sea under it', () => {
+  const { container } = render(<SignInHero />);
+  const art = container.querySelector('svg[data-art="phone"]')!;
+
+  // `meet` keeps the whole viewBox; `YMin` leaves the spare height below the land.
+  expect(art.getAttribute('preserveAspectRatio')).toBe('xMidYMin meet');
+  expect(art.getAttribute('viewBox')).toBe('126 0 1044 890');
+});
+
+// NFR-05
+it('draws a pin that stays visible on the small phone drawing', () => {
+  const { container } = render(<SignInHero />);
+  const pin = container.querySelector('svg[data-art="phone"] rect')!;
+
+  expect(pin.getAttribute('width')).toBe('32');
+  expect(pin.getAttribute('height')).toBe('32');
+});
+
+// NFR-05
+it('fills the phone hero slot with the drawing', () => {
+  expect(media).toMatch(
+    /\.hero \{\s*inset: 0;\s*position: absolute;|\.hero \{\s*position: absolute;\s*inset: 0;/
+  );
+});
+
+// NFR-05
 it('reads its colours from the map tokens', () => {
   const vars = HERO_VARS as Record<string, unknown>;
 

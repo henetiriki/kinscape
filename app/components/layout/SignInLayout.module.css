@@ -3,7 +3,14 @@
   color: var(--ink);
   display: flex;
   flex-wrap: wrap;
+  /* A browser with no `dvh` keeps `vh`. The build drops a repeated property, so `dvh` has its own block. */
   min-height: 100vh;
+}
+
+@supports (min-height: 100dvh) {
+  .layout {
+    min-height: 100dvh;
+  }
 }
 
 .hero {
@@ -48,9 +55,8 @@
   }
 
   .hero {
-    flex: none;
-    height: var(--layout-sign-in-hero-phone);
-    min-height: 0;
+    flex: 1 0 auto;
+    min-height: var(--layout-sign-in-hero-phone);
   }
 
   .phoneMark {
@@ -66,7 +72,7 @@
 
   .pane {
     align-items: stretch;
-    flex: 1;
+    flex: none;
     padding: var(--space-inset-l) var(--space-inset-m) var(--space-inset-l);
   }
 }

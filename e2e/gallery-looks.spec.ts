@@ -1839,6 +1839,27 @@ test.describe('at 1440px', () => {
     expect((await round(row)).height).toBe(44);
   });
 
+  // BND-03
+  test('the type of a chain row is a small line right under its name', async ({
+    page,
+  }) => {
+    await open(page, 'ChainRows');
+
+    const row = state(page, 'ChainRows · names').getByRole('listitem').first();
+    const name = row.getByText('Transvaal', { exact: true });
+    const type = row.getByText('Province', { exact: true });
+
+    expect(await style(type, 'font-size')).toBe(
+      await computed(page, 'div', 'font-size', 'var(--type-small-size)')
+    );
+    const nameBox = (await name.boundingBox())!;
+
+    expect((await type.boundingBox())!.y).toBeCloseTo(
+      nameBox.y + nameBox.height,
+      0
+    );
+  });
+
   // NFR-05
   test('a column layout has the header, the column and the action bar in slots, in that order', async ({
     page,

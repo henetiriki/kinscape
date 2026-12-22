@@ -99,7 +99,7 @@
     "jscpd": "5.4.4",
     "jsdom": "31.3.0",
     "knip": "6.55.0",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "mapshaper": "0.8.22",
     "pixelmatch": "8.0.0",
     "pngjs": "7.0.0",

@@ -81,7 +81,7 @@
     "@turf/intersect": "7.5.1",
     "@turf/kinks": "7.5.1",
     "@types/geojson": "7946.0.16",
-    "@types/node": "24.19.5",
+    "@types/node": "26.6.12",
     "@types/pngjs": "6.0.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

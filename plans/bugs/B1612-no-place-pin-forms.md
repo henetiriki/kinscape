@@ -26,7 +26,7 @@ The snapshot then holds the layout of the board before any write.
 
 **The darker "Address as recorded" border is a hover.** The state `pin-form-no-place` clicks "Place not known". The click removes the Place name field, so the address box moves up under the mouse. The box takes its hover border. The checkbox row centre was about 102px below the top of the Place name field. After the click, the address box spans about 84px to 124px from that line. `pin-edit-no-place` opens with the box ticked and clicks nothing, so it has no such difference. The state ticks the box with the keyboard (`press(' ')`) and then blurs it, so the mouse does not move.
 
-**"Residence" 1px lower** is also on `pin-edit`, at 0.04%. D1 asks whether this Bug fixes it.
+**"Residence" 1px lower** is also on `pin-edit`, at 0.04%. The fault is in the design check, not in the app. Chromium keeps the text position of a `<select>` that it laid out before its font loaded. A snapshot can lay out first, so its text sits 1px high. The check now waits for the fonts, then lays out each `<select>` again.
 
 After the build, the workflow Design: Render snapshots exports every snapshot again. Only the tech lead runs it (see Order of work).
 
@@ -60,11 +60,12 @@ The issue asks for "a clear margin on each machine" and gives no number. It says
 
 ## Files that change
 
-| File                                      | Origin  | New / changed | What                                                                                                           |
-| ----------------------------------------- | ------- | ------------- | -------------------------------------------------------------------------------------------------------------- |
-| `scripts/design-export.mts`               | planned | changed       | `inlineStyles` reads every value before it writes one. Its comment names the reason                            |
-| `scripts/__tests__/design-export.test.ts` | planned | changed       | New test: a value that changes after the first write still goes in as the value before it. Existing tests stay |
-| `e2e/design-states.ts`                    | planned | changed       | `pin-form-no-place` ticks "Place not known" with the keyboard                                                  |
+| File                                      | Origin     | New / changed | What                                                                                                           |
+| ----------------------------------------- | ---------- | ------------- | -------------------------------------------------------------------------------------------------------------- |
+| `scripts/design-export.mts`               | planned    | changed       | `inlineStyles` reads every value before it writes one. Its comment names the reason                            |
+| `scripts/__tests__/design-export.test.ts` | planned    | changed       | New test: a value that changes after the first write still goes in as the value before it. Existing tests stay |
+| `e2e/design-states.ts`                    | planned    | changed       | `pin-form-no-place` ticks "Place not known" with the keyboard                                                  |
+| `e2e/design-check.spec.ts`                | additional | changed       | A snapshot lays out each `<select>` again after its fonts load (D1)                                            |
 
 The workflow writes `design/source/*.html` and `design/*.jpg`. The build edits none of them.
 
@@ -90,8 +91,6 @@ The workflow writes `design/source/*.html` and `design/*.jpg`. The build edits n
 | `pin-form-no-place` and `pin-edit-no-place` meet the D2 target | The `design` job after the workflow run, and the build agent's run |
 | The other Pin form screens still pass                          | The `design` job after the workflow run                            |
 
-## Out of scope
-
-- If D1 is A: the 1px offset of the Event type text.
-
 ## Deviations
+
+- D1 adds `e2e/design-check.spec.ts`. A probe with a late font put the text at row 13 after `fonts.ready`, and at row 14 after a new layout.

@@ -25,6 +25,24 @@ const HIDE_MAP =
 // from a snapshot that draws the sheet in the page. Give the snapshot the same.
 const LAYER_DIALOGS = '[role="dialog"] { will-change: transform; }';
 
+/**
+ * Waits for the fonts of a snapshot, then lays out each `<select>` again. Chromium keeps the text
+ * position of a select that it laid out before its font loaded, so the text sits 1px high.
+ */
+const settleSnapshot = async () => {
+  // The layout asks for the fonts, so `ready` waits for them.
+  document.body.getBoundingClientRect();
+  await document.fonts.ready;
+
+  for (const select of document.querySelectorAll('select')) {
+    const { display } = select.style;
+
+    select.style.display = 'none';
+    select.getBoundingClientRect();
+    select.style.display = display;
+  }
+};
+
 // `animations: 'disabled'` draws an endless spin at its first frame, so a busy Button shoots the same each run.
 const shoot = async (page: Page) =>
   PNG.sync.read(await page.screenshot({ animations: 'disabled' }));
@@ -74,7 +92,7 @@ for (const screen of wantedScreens(config.screens)) {
       await page.goto(
         pathToFileURL(join(root, 'design/source', `${screen.name}.html`)).href
       );
-      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(settleSnapshot);
       await page.addStyleTag({ content: LAYER_DIALOGS });
 
       const design = await shootWithMask(page);

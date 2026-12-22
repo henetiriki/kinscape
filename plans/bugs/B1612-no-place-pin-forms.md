@@ -72,6 +72,11 @@ The issue asks for "a clear margin on each machine" and gives no number. It says
 | `e2e/design-check.spec.ts`                | additional | changed       | Calls `settleSnapshot` after a snapshot loads                                                                  |
 | `scripts/design-shots.mts`                | additional | changed       | Calls `settleSnapshot`, so the JPGs agree with the check                                                       |
 | `e2e/pins.spec.ts`                        | additional | changed       | The phone test of the fan taps the grabber in place of a click                                                 |
+| `e2e/map-points.ts`                       | additional | changed       | A map query reads again when MapLibre throws `feature index out of bounds`. It exports `drawnPins`             |
+| `e2e/fixture-filters.spec.ts`             | additional | changed       | Imports `drawnPins` in place of its copy                                                                       |
+| `e2e/fixture-pin-groups.spec.ts`          | additional | changed       | Imports `drawnPins` in place of its copy                                                                       |
+| `e2e/fixture-pins.spec.ts`                | additional | changed       | Imports `drawnPins` in place of its copy                                                                       |
+| `e2e/fixture-search.spec.ts`              | additional | changed       | Imports `drawnPins` in place of its copy                                                                       |
 
 The workflow writes `design/source/*.html` and `design/*.jpg`. The build edits none of them.
 
@@ -101,3 +106,4 @@ The workflow writes `design/source/*.html` and `design/*.jpg`. The build edits n
 
 - Big: D1 changes the steps of the design check and of the JPG render. A probe with a late font put the text at row 13 after `fonts.ready`, and at row 14 after `settleSnapshot`.
 - Big: the branch also fixes a flaky test in `e2e/pins.spec.ts`. A click left a mouse over the count marker, and its hover opened the fan before the tap.
+- Big: the branch also fixes a second flaky test, in `e2e/fixture-filters.spec.ts`. A map query after a data change threw, and `expect.poll` stops on a throw.

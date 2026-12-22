@@ -85,11 +85,16 @@ type PinProp = {
   open: OpenPin;
   /** True when the popup closes itself on an Esc inside it, so the shell skips the page Esc. */
   ownEscape?: boolean;
-  /** `popup` draws the popup on the Map date `day`: floating at the `place` of the Pin on a desktop, `inline` in the date sheet on a phone. */
+  /**
+   * `popup` draws the popup on the Map date `day`: floating at the `place` of the Pin on a desktop,
+   * `inline` in the date sheet on a phone. The inline call gives `fold`, which the X of the popup
+   * calls to fold the sheet. Other closes (Esc, a hidden Pin, a search pick) leave the sheet as it is.
+   */
   popup: (
     form: 'floating' | 'inline',
     day: Day,
-    place?: { x: number; y: number }
+    place?: { x: number; y: number },
+    fold?: () => void
   ) => ReactNode;
   /** The days on which the map shows the Pin; the popup closes when the Map date leaves them. */
   shown: Validity;
@@ -278,7 +283,9 @@ export const PhoneCredits = ({ children }: { children: ReactNode }) => (
 
 /** The details of the Map date sheet on a phone: the open Pin, else the tapped point. */
 const detailsOf = (pin: PinProp | undefined, state: ShellState) => {
-  if (pin) return pin.popup('inline', state.mapDay);
+  const fold = () => state.setSheetExpanded(false);
+
+  if (pin) return pin.popup('inline', state.mapDay, undefined, fold);
 
   const { tapped } = state;
 
@@ -288,7 +295,10 @@ const detailsOf = (pin: PinProp | undefined, state: ShellState) => {
   return (
     <PointDetails
       chain={state.chain.chainAt(tapped)}
-      onClose={() => state.setTapped(null)}
+      onClose={() => {
+        state.setTapped(null);
+        fold();
+      }}
       point={tapped}
     />
   );

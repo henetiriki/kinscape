@@ -46,26 +46,27 @@ const LOOKS = {
 };
 
 /**
- * The map screen's frame on 1950-01-01 with the "Place names" dialog open over the sea colour. The
- * `empty` look also draws the popup of the unnamed Place behind it, as its board does. A state of
- * `e2e/design-states.ts` presses Save or Cancel for the looks that need it. Synthetic data throughout.
+ * The map screen's frame on 1950-01-01 with the "Place names" dialog open over the sea colour. A
+ * desktop draws the popup of the Place behind it, as each board does. The `empty` look has the
+ * unnamed Place. A state of `e2e/design-states.ts` presses Save or Cancel for the looks that need
+ * it. Synthetic data throughout.
  */
 export const PlaceNamesScreen = ({ look }: { look: keyof typeof LOOKS }) => {
   const { rows, save } = LOOKS[look];
-  const popup = popupOf('place-unnamed');
+  const popup = popupOf(look === 'empty' ? 'place-unnamed' : 'place');
 
   return (
     <>
       <MapFrame day={CHAIN_DATE}>
         {phone =>
-          look === 'empty' && !phone ? (
+          phone ? undefined : (
             <PlacedPinPopup
               {...popup}
               {...FARM.desktop}
               onName={noop}
-              place={{ onOpen: noop }}
+              place={{ ...popup.place, onOpen: noop }}
             />
-          ) : undefined
+          )
         }
       </MapFrame>
       <PlaceNamesDialog

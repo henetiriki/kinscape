@@ -97,6 +97,7 @@ import {
   ANNA_UNMAPPED,
   CHAIN,
   CHAIN_DAYS,
+  CHAIN_NAMES,
   CLICK_POINT,
   CONTESTED_COUNT,
   CONTESTED_YEARS,
@@ -1730,7 +1731,7 @@ export const CASES: [string, ReactElement][] = [
   ],
   ...(
     [
-      ['names', [{ name: 'Transvaal' }, { name: 'Gauteng' }]],
+      ['names', CHAIN_NAMES],
       ['days', CHAIN_DAYS],
       ['no boundary', []],
       ['loading', 'loading'],

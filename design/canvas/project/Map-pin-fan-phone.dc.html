@@ -147,9 +147,9 @@ class Component extends DCLogic {
     // The Place line board (EXP-04) draws the sample of Example Farm at Port Elizabeth. The phone line is plain text: it has no action.
     const placed = variant === 'popup-place';
     const NAME = 'Example Person';
-    const popup = h(K.PinPopup, { address: placed ? 'Example Street, Port Elizabeth' : 'Example Street, Bloemfontein', chain: h(K.ChainRows, { rows: [{ name: placed ? 'Cape of Good Hope' : 'Orange Free State' }] }), event: 'birth', form: 'inline', name: NAME, onClose: noop, onName: noop, onRetry: noop, place: placed ? { name: 'Port Elizabeth' } : undefined, reading: 'In 1950', recorded: '1950', state: 'loaded' });
+    const popup = h(K.PinPopup, { address: placed ? 'Example Street, Port Elizabeth' : 'Example Street, Bloemfontein', chain: h(K.ChainRows, { rows: [{ name: placed ? 'Cape of Good Hope/Cape Province' : 'Orange Free State', type: 'Province' }, { name: 'Union of South Africa', type: 'Country' }] }), event: 'birth', form: 'inline', name: NAME, onClose: noop, onName: noop, onRetry: noop, place: placed ? { name: 'Port Elizabeth' } : undefined, reading: 'In 1950', recorded: '1950', state: 'loaded' });
     // No component draws the sheet of a tap on empty map (D13), so the helper draws it from Text.
-    const tap = mount(phoneTap('-26.204100, 28.047300', [{ name: 'Transvaal' }]));
+    const tap = mount(phoneTap('-26.204100, 28.047300', [{ name: 'Transvaal', type: 'Province' }, { name: 'Union of South Africa', type: 'Country' }]));
 
     return {
       dock: dock(variant === 'popup-chain' || placed ? popup : variant === 'click-chain' ? tap : added),

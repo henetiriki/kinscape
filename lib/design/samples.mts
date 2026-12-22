@@ -23,14 +23,34 @@ export const CHAIN = [
   },
 ];
 
-/** The three dated rows of the board `pin-popup-chain-range`: a residence Pin at Johannesburg, 1990 to 2000. */
+/** The four typed, dated rows of the board `pin-popup-chain-range`: a residence Pin at Johannesburg, 1990 to 2000. */
 export const CHAIN_DAYS = [
-  { days: '1 January 1990 – 26 April 1994', name: 'Transvaal' },
+  {
+    days: '1 January 1990 – 26 April 1994',
+    name: 'Transvaal',
+    type: 'Province',
+  },
   {
     days: '27 April 1994 – 2 July 1995',
     name: 'Pretoria-Witwatersrand-Vereeniging',
+    type: 'Province',
   },
-  { days: '3 July 1995 – 31 December 2000', name: 'Gauteng' },
+  {
+    days: '3 July 1995 – 31 December 2000',
+    name: 'Gauteng',
+    type: 'Province',
+  },
+  {
+    days: '1 January 1990 – 31 December 2000',
+    name: 'Republic of South Africa',
+    type: 'Country',
+  },
+];
+
+/** The typed rows of the board `pin-click-chain` and of the "names" state of the `ChainRows` card. */
+export const CHAIN_NAMES = [
+  { name: 'Transvaal', type: 'Province' },
+  { name: 'Union of South Africa', type: 'Country' },
 ];
 
 /** Seven lines, so the box of a long text field's long content state scrolls. */

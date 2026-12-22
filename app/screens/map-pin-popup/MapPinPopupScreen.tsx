@@ -22,12 +22,21 @@ const PIN_PORT_ELIZABETH = {
   address: 'Example Street, Port Elizabeth',
 };
 
+/** The rows of the looks `place` and `place-unnamed`: a Pin at Port Elizabeth in 1950. */
+const CAPE_ROWS = [
+  { name: 'Cape of Good Hope/Cape Province', type: 'Province' },
+  { name: 'Union of South Africa', type: 'Country' },
+];
+
 /** The Map date, the Pin, the rows and the state of each look. Synthetic. */
 const LOOKS = {
   chain: {
     day: CHAIN_DATE,
     pin: PIN_BLOEMFONTEIN,
-    rows: [{ name: 'Orange Free State' }],
+    rows: [
+      { name: 'Orange Free State', type: 'Province' },
+      { name: 'Union of South Africa', type: 'Country' },
+    ],
     state: 'loaded',
   },
   failed: { day: MAP_DATE, pin: PIN_POPUP, rows: undefined, state: 'failed' },
@@ -56,7 +65,7 @@ const LOOKS = {
     day: CHAIN_DATE,
     pin: PIN_PORT_ELIZABETH,
     place: { name: 'Port Elizabeth' },
-    rows: [{ name: 'Cape of Good Hope' }],
+    rows: CAPE_ROWS,
     state: 'loaded',
   },
   // No name is valid in 1790, so the line shows the nearest name with its span.
@@ -71,7 +80,10 @@ const LOOKS = {
     day: toDay('2022-01-01'),
     pin: { ...PIN_PORT_ELIZABETH, reading: 'In 2022', recorded: '2022' },
     place: { name: 'Gqeberha' },
-    rows: [{ name: 'Eastern Cape' }],
+    rows: [
+      { name: 'Eastern Cape', type: 'Province' },
+      { name: 'Republic of South Africa', type: 'Country' },
+    ],
     state: 'loaded',
   },
   // A Place with no name: a desktop reads "Name this place", and a phone has no line.
@@ -79,7 +91,7 @@ const LOOKS = {
     day: CHAIN_DATE,
     pin: PIN_PORT_ELIZABETH,
     place: {},
-    rows: [{ name: 'Cape of Good Hope' }],
+    rows: CAPE_ROWS,
     state: 'loaded',
   },
   range: {

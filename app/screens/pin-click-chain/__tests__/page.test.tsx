@@ -19,7 +19,11 @@ it('shows the chain rows in the click popup, on 1950-01-01', async () => {
   expect(popup.parentElement?.style.getPropertyValue('--x')).toBe('760px');
   expect(popup.parentElement?.style.getPropertyValue('--y')).toBe('330px');
   within(popup).getByText('-26.204100, 28.047300');
-  expect(within(popup).getByText('Transvaal').textContent).toBe('Transvaal');
+  expect(
+    within(popup)
+      .getAllByRole('listitem')
+      .map(row => row.textContent)
+  ).toEqual(['TransvaalProvince', 'Union of South AfricaCountry']);
   within(popup).getByRole('button', { name: 'Add a pin here' });
   expect(
     (screen.getByRole('textbox', { name: 'Date shown' }) as HTMLInputElement)
@@ -43,9 +47,9 @@ it('says that no boundary is known at the point in the sea', async () => {
 it('shows the save toast over the map on 1950-01-01, with no popup', async () => {
   render(await SavedToast());
 
-  expect(screen.getByText('Pin saved. Transvaal').textContent).toBe(
-    'Pin saved. Transvaal'
-  );
+  expect(
+    screen.getByText('Pin saved. Transvaal, Union of South Africa').textContent
+  ).toBe('Pin saved. Transvaal, Union of South Africa');
   screen.getByRole('button', { name: 'Add a pin' });
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(

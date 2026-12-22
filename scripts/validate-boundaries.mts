@@ -289,7 +289,10 @@ const checkReferences = (data: BoundaryData): string[] => {
       .map(row => `Name "${row.name}": unknown Polity ${row.polity}`),
     ...data.types
       .filter(row => !polities.has(row.polity))
-      .map(row => `Type "${row.type}": unknown Polity ${row.polity}`),
+      .map(
+        row =>
+          `Type "${row.type}" from ${fromDay(row.validFrom)}: unknown Polity ${row.polity}`
+      ),
     ...data.parents.flatMap(row =>
       [row.child, row.parent]
         .filter(id => !polities.has(id))

@@ -482,7 +482,7 @@ describe('validateBoundaries', () => {
       });
 
       expect(validateBoundaries(root)).toEqual([
-        'Type "colony": unknown Polity ghost',
+        'Type "colony" from 1652-01-01: unknown Polity ghost',
         'Parent of ghost from 1652-01-01: unknown Polity ghost',
         'Parent of p1 from 1652-01-01: unknown Polity spook',
       ]);

@@ -50,6 +50,28 @@ export const nameRow = z.object({
   validTo: day.nullable(),
 });
 
+export const typeRow = z.object({
+  polity: text,
+  type: z.enum([
+    'colony',
+    'republic',
+    'province',
+    'protectorate',
+    'homeland',
+    'district',
+    'country',
+  ]),
+  validFrom: day,
+  validTo: day.nullable(),
+});
+
+export const parentRow = z.object({
+  child: text,
+  parent: text,
+  validFrom: day,
+  validTo: day.nullable(),
+});
+
 export const sourceRow = z.object({
   attribution: text,
   author: text,

@@ -1284,28 +1284,33 @@ export const inlineStyles = (tokens: string[]): void => {
     window as unknown as { kinscapeRoot: RootHelpers }
   ).kinscapeRoot;
   const elements = Array.from(document.querySelectorAll<HTMLElement>('body *'));
-  // Writes the computed value of each property that `style` declares on `element`.
-  const inline = (element: HTMLElement, style: CSSStyleDeclaration): void => {
+  // Phase 1: the computed value of each property that `style` declares on `element`. A computed
+  // style is live, so each value is copied before any write changes the layout (a grown flex
+  // item that is written first becomes the flex basis of its sibling).
+  const read = (element: HTMLElement, style: CSSStyleDeclaration) => {
     const computed = getComputedStyle(element);
 
-    for (const name of Array.from(style)) {
+    return Array.from(style).flatMap(name => {
       const value = written(tokens, computed, name);
 
-      if (value !== undefined) {
-        element.style.setProperty(name, value);
-      }
-    }
+      return value === undefined ? [] : [{ element, name, value }];
+    });
   };
+  const values = styleRules(bundle.sheet.cssRules).flatMap(
+    ({ selectorText, style }) =>
+      // A selector with a pseudo-element belongs to `inlinePseudoStyles`.
+      selectors(selectorText)
+        .filter(({ pseudo }) => pseudo === undefined)
+        .flatMap(({ base }) =>
+          elements
+            .filter(item => item.matches(base))
+            .flatMap(element => read(element, style))
+        )
+  );
 
-  for (const { selectorText, style } of styleRules(bundle.sheet.cssRules)) {
-    // A selector with a pseudo-element belongs to `inlinePseudoStyles`.
-    for (const { base } of selectors(selectorText).filter(
-      ({ pseudo }) => pseudo === undefined
-    )) {
-      elements
-        .filter(item => item.matches(base))
-        .forEach(element => inline(element, style));
-    }
+  // Phase 2: write the values.
+  for (const { element, name, value } of values) {
+    element.style.setProperty(name, value);
   }
 
   // The bundle gives the names (`--type-*`) that `:root` lacks. Read them before the bundle goes.

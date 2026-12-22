@@ -106,3 +106,6 @@ These are the steps of [Changing the design system](../../design/CANVAS.md#chang
 - River, coastline and fan lines.
 
 ## Deviations
+
+- The local session also ran steps 1 and 2 of the order of work, because CI built no row.
+- The session merged `origin/main` before step 3, because MS.6 changed the design system and two listed boards.

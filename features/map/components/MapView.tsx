@@ -4,6 +4,7 @@ import type {
   ErrorEvent,
   GeoJSONSource,
   MapSourceDataEvent,
+  PointLike,
 } from 'maplibre-gl';
 import type { ReactNode, Ref, RefObject } from 'react';
 
@@ -234,23 +235,56 @@ const reportLimits = (
   });
 };
 
+// MapLibre throws this from `queryRenderedFeatures` when a tile's feature index is older than its
+// data, for a short time after a data change. `e2e/map-points.ts` reads again for the same reason.
+const STALE = Symbol('stale feature index');
+const STALE_ERROR = 'feature index out of bounds';
+const PICK_FRAMES = 10;
+
+type Hit = ReturnType<MapLibreMap['queryRenderedFeatures']>[number];
+
+const pickAt = (
+  created: MapLibreMap,
+  point: PointLike,
+  layers: string[]
+): Hit | typeof STALE | undefined => {
+  if (layers.length === 0) return undefined;
+
+  try {
+    return created.queryRenderedFeatures(point, { layers })[0];
+  } catch (error) {
+    if (error instanceof Error && error.message.includes(STALE_ERROR)) {
+      return STALE;
+    }
+
+    throw error;
+  }
+};
+
 // A click on a pickable feature opens it; a click that picks none is a click on empty map.
+// A stale index asks again on each next frame, then drops the click.
 const onMapClick = (created: MapLibreMap, latest: LatestRef) =>
   created.on('click', ({ lngLat, point }) => {
-    const pickable = latest.current.select;
-    const hit =
-      pickable.length === 0
-        ? undefined
-        : created.queryRenderedFeatures(point, { layers: pickable })[0];
+    const open = (asks: number, at: PointLike) => {
+      const hit = pickAt(created, at, latest.current.select);
 
-    if (hit) {
-      latest.current.onOpenPin?.(String(hit.properties.id));
-    } else {
-      latest.current.onEmptyClick?.({
-        latitude: lngLat.lat,
-        longitude: lngLat.lng,
-      });
-    }
+      if (hit === STALE) {
+        if (asks < PICK_FRAMES) {
+          requestAnimationFrame(() => {
+            open(asks + 1, created.project(lngLat));
+          });
+        }
+      } else if (hit) {
+        latest.current.onOpenPin?.(String(hit.properties.id));
+      } else {
+        latest.current.onEmptyClick?.({
+          latitude: lngLat.lat,
+          longitude: lngLat.lng,
+        });
+      }
+    };
+
+    open(1, point);
   });
 
 const useCreateMap = (

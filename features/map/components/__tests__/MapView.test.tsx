@@ -978,6 +978,103 @@ describe('MapView', () => {
       expect(onEmptyClick).not.toHaveBeenCalled();
     });
 
+    describe('a stale feature index', () => {
+      const stale = () => {
+        throw new Error('feature index out of bounds');
+      };
+      const click = () =>
+        handler('click')({
+          lngLat: { lat: -33.9, lng: 18.4 },
+          originalEvent: { target: document.body },
+          point: { x: 3, y: 4 },
+        });
+      const frames = () => {
+        const queue: FrameRequestCallback[] = [];
+
+        vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback =>
+          queue.push(callback)
+        );
+
+        return {
+          pending: () => queue.length,
+          run: () => queue.splice(0).forEach(callback => callback(0)),
+        };
+      };
+
+      afterEach(() => {
+        vi.restoreAllMocks();
+        maplibre.map.queryRenderedFeatures.mockReset();
+      });
+
+      // PIN-02
+      it('asks again on the next frame, then opens the Pin', () => {
+        const onOpenPin = vi.fn();
+        const frame = frames();
+
+        view({ onOpenPin });
+        maplibre.map.project.mockReturnValue({ x: 7, y: 8 });
+        maplibre.map.queryRenderedFeatures
+          .mockImplementationOnce(stale)
+          .mockReturnValueOnce([{ properties: { id: 'p1' } }]);
+        click();
+
+        expect(onOpenPin).not.toHaveBeenCalled();
+
+        frame.run();
+
+        expect(onOpenPin).toHaveBeenCalledExactlyOnceWith('p1');
+        expect(maplibre.map.queryRenderedFeatures).toHaveBeenLastCalledWith(
+          { x: 7, y: 8 },
+          { layers: ['pick-symbols'] }
+        );
+      });
+
+      // PIN-01
+      it('reports empty map when the next ask finds no feature', () => {
+        const onEmptyClick = vi.fn();
+        const frame = frames();
+
+        view({ onEmptyClick });
+        maplibre.map.queryRenderedFeatures
+          .mockImplementationOnce(stale)
+          .mockReturnValueOnce([]);
+        click();
+        frame.run();
+
+        expect(onEmptyClick).toHaveBeenCalledExactlyOnceWith({
+          latitude: -33.9,
+          longitude: 18.4,
+        });
+      });
+
+      it('drops the click after 10 stale asks', () => {
+        const onEmptyClick = vi.fn();
+        const onOpenPin = vi.fn();
+        const frame = frames();
+
+        view({ onEmptyClick, onOpenPin });
+        maplibre.map.queryRenderedFeatures.mockImplementation(stale);
+        click();
+
+        for (let ask = 1; ask < 10; ask += 1) frame.run();
+
+        expect(frame.pending()).toBe(0);
+        expect(onOpenPin).not.toHaveBeenCalled();
+        expect(onEmptyClick).not.toHaveBeenCalled();
+        expect(maplibre.map.queryRenderedFeatures).toHaveBeenCalledTimes(10);
+      });
+
+      it('throws another error again', () => {
+        frames();
+        view({});
+        maplibre.map.queryRenderedFeatures.mockImplementationOnce(() => {
+          throw new Error('layer missing');
+        });
+
+        expect(click).toThrow('layer missing');
+      });
+    });
+
     it('reports a click on empty map, and ignores a click when nothing listens', () => {
       const onEmptyClick = vi.fn();
       const { rerender } = view({ onEmptyClick });

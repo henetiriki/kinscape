@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { settled } from '@ks/e2e/settled';
+
 const SESSION_COOKIE = '__Host-kinscape-session';
 // The synthetic Account behind the test-only memory sign-in (server/auth/synthetic.mts).
 const SYNTHETIC = {
@@ -103,6 +105,19 @@ test('a 844 × 390 phone keeps a 180px hero and scrolls to the button', async ({
 
   expect(hero.height).toBe(180);
   expect(art.height).toBe(hero.height);
+});
+
+// NFR-05
+test('a tall phone gives the land two thirds of the hero', async ({ page }) => {
+  await page.setViewportSize({ height: 952, width: 427 });
+  await page.goto('/sign-in');
+  await settled(page);
+
+  const hero = await box(page, HERO);
+  // The land is the only path that is a direct child of the drawing.
+  const land = await box(page, `${PHONE_ART} > path`);
+
+  expect((land.y + land.height - hero.y) / hero.height).toBeCloseTo(2 / 3, 2);
 });
 
 // NFR-03

@@ -125,9 +125,9 @@ const PhoneArt = () => (
     aria-hidden='true'
     className={`${styles.art} ${styles.phone}`}
     data-art='phone'
-    preserveAspectRatio='xMidYMid slice'
+    preserveAspectRatio='xMidYMin meet'
     role='img'
-    viewBox='200 90 960 790'>
+    viewBox='126 0 1044 890'>
     <path className={styles.land} d={LAND} />
     <g className={styles.rivers}>
       <Lines d={RIVERS.both} />
@@ -137,11 +137,11 @@ const PhoneArt = () => (
     </g>
     <rect
       className={styles.pin}
-      height='18'
-      rx='2.5'
-      width='18'
-      x='631'
-      y='684'
+      height='32'
+      rx='4.5'
+      width='32'
+      x='624'
+      y='677'
     />
   </svg>
 );
@@ -172,7 +172,9 @@ const Caption = () => (
 /**
  * The sign-in hero: an illustrated map, the headline, tagline and a caption saying how borders are drawn.
  * The illustration is decoration and loads nothing; each line in the caption is drawn as well as coloured (NFR-06).
- * Two drawings share the path data: the wide one with a label, the phone crop without (the `@media` block shows one).
+ * Two drawings share the path data: the wide one with a label, the phone one without (the `@media` block shows one).
+ * The phone one is not cropped to fill the hero, so both coasts show and the country is easy to know.
+ * Its viewBox gives the land about two thirds of a tall hero; the sea fills the rest.
  */
 export const SignInHero = () => {
   const id = useId();

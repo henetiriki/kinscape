@@ -1475,9 +1475,9 @@ describe('the Pin popup', () => {
       form: string,
       _day: number,
       place?: { x: number; y: number },
-      _fold?: () => void
+      fold?: () => void
     ) => (
-      <div data-testid={`popup-${form}`}>
+      <div data-fold={fold ? 'yes' : 'no'} data-testid={`popup-${form}`}>
         {place ? `${place.x},${place.y}` : 'no place'}
       </div>
     )

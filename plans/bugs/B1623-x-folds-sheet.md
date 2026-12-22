@@ -17,7 +17,7 @@ Each X removes its part and leaves `sheetExpanded` true. `.sheet[data-expanded]`
 The fix gives the X of each part a call that folds the sheet. Only the X folds it (D2). The shell cannot tell an X from other closes of the open Pin: Esc, a Map date that hides the Pin and a search pick all call the same `close`. So the shell gives the fold to the popup (D3):
 
 1. `PinProp.popup` gets a fourth, optional parameter `fold`. The shell passes `() => setSheetExpanded(false)` on the `inline` call only. The floating call passes none.
-2. `pinProp` gives the inline `OpenPinPopup` an `onClose` that calls `close`, then `fold`. "Edit", "Add a pin here" and the Place line keep the plain `close`; the inline form does not draw them.
+2. `pinProp` gives the inline `OpenPinPopup` an `onClose` that calls `close`, then `fold`. The floating call keeps the plain `close`.
 3. `OceanPopup` calls `fold` in its `onClose`, after `close` and before the focus move.
 4. `PointDetails` in `detailsOf` gets an `onClose` that clears `tapped` and folds the sheet.
 
@@ -100,3 +100,5 @@ The Pin popup and the ocean list come from the caller of `MapShell`. Their X cal
 - Closes other than the X (D2).
 
 ## Deviations
+
+- `OpenPinPopup` takes no new prop (the function passes the line cap of lint). The inline `onClose` closes and folds for each user of it, and the inline form draws no "Edit" or "Add a pin here".

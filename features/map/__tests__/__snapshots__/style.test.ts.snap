@@ -203,8 +203,8 @@ exports[`buildStyle > builds the same style as before the Layer contract 1`] = `
         "visibility": "visible",
       },
       "paint": {
-        "line-color": "#3b3a2f",
-        "line-width": 1.5,
+        "line-color": "#6f7263",
+        "line-width": 1,
       },
       "source": "polities",
       "type": "line",
@@ -261,12 +261,12 @@ exports[`buildStyle > builds the same style as before the Layer contract 1`] = `
         "visibility": "visible",
       },
       "paint": {
-        "line-color": "#3b3a2f",
+        "line-color": "#6f7263",
         "line-dasharray": [
           4,
           2.6,
         ],
-        "line-width": 1.5,
+        "line-width": 1,
       },
       "source": "polities",
       "type": "line",

@@ -44,7 +44,7 @@ a{color:#264F29}a:hover{color:#1D3E20}
     <div style="display: flex; gap: var(--space-gap-m); font-size: var(--type-small-size); line-height: var(--type-small-line); color: #2E3A33">
       <span style="display: inline-flex; align-items: center; gap: var(--space-gap-xs)"><span style="width: var(--size-swatch); height: var(--size-swatch); border-radius: var(--radius-small); background: #264F29"></span>Brand #264F29</span>
       <span style="display: inline-flex; align-items: center; gap: var(--space-gap-xs)"><span style="width: var(--size-swatch); height: var(--size-swatch); border-radius: var(--radius-small); background: #9A3B12"></span>Pins #9A3B12</span>
-      <span style="display: inline-flex; align-items: center; gap: var(--space-gap-xs)"><span style="width: var(--size-swatch); height: var(--size-swatch); border-radius: var(--radius-small); background: #3B3A2F"></span>Borders #3B3A2F</span>
+      <span style="display: inline-flex; align-items: center; gap: var(--space-gap-xs)"><span style="width: var(--size-swatch); height: var(--size-swatch); border-radius: var(--radius-small); background: var(--map-border-colour)"></span>Borders #6F7263</span>
     </div>
   </header>
 
@@ -109,9 +109,9 @@ class Component extends DCLogic {
       ['land-texture', 'fill', 'Coastline polygon (land only)', 'fill-pattern "land-texture" · fill-opacity map.texture.opacity (0.3)', 'MAP-02', box + 'background: #E9EBE2; overflow: hidden', ''],
       ['coastline', 'line', 'Coastline line', 'line-color #7E9A98 · line-width 0.9', 'MAP-02', box + 'background: linear-gradient(to bottom, #E9EBE2 0 50%, #C9D5D2 50%)', ''],
       ['rivers', 'line', 'rivers.geojson', 'line-color #6E99A3 · line-width interpolate zoom 4→1, 9→3', 'MAP-02', box + 'background: linear-gradient(to bottom, #E9EBE2 0 44%, #6E99A3 44% 53%, #E9EBE2 53%)', ''],
-      ['district-line', 'line', 'districts.geojson · onDate · off by default', 'line-color #6F7263 · line-width 0.8', 'MAP-05', box + 'background: linear-gradient(to bottom, #E9EBE2 0 47%, #6F7263 47% 50%, #E9EBE2 50%)', ''],
-      ['polity-line', 'line', 'Border lines · onDate · a Polity on it has high confidence · none on the coast', 'line-color #3B3A2F · line-width 1.5 · line-join round', 'BND-01', box + 'background: linear-gradient(to bottom, #E9EBE2 0 47%, #3B3A2F 47% 53%, #E9EBE2 53%)', ''],
-      ['polity-line-approx', 'line', 'Border lines · onDate · each Polity on it has low confidence · none on the coast', 'as above · line-dasharray [4, 2.6]', 'BND-05', box + 'background: repeating-linear-gradient(90deg, #3B3A2F 0 10%, transparent 10% 16%) 0 50% / 100% 6% no-repeat, #E9EBE2', ''],
+      ['district-line', 'line', 'districts.geojson · onDate · off by default', 'line-color #8A8575 · line-width 0.8', 'MAP-05', box + 'background: linear-gradient(to bottom, #E9EBE2 0 47%, var(--map-district-colour) 47% 50%, #E9EBE2 50%)', ''],
+      ['polity-line', 'line', 'Border lines · onDate · a Polity on it has high confidence · none on the coast', 'line-color #6F7263 · line-width 1 · line-join round', 'BND-01', box + 'background: linear-gradient(to bottom, #E9EBE2 0 47%, var(--map-border-colour) 47% 53%, #E9EBE2 53%)', ''],
+      ['polity-line-approx', 'line', 'Border lines · onDate · each Polity on it has low confidence · none on the coast', 'as above · line-dasharray [4, 2.6]', 'BND-05', box + 'background: repeating-linear-gradient(90deg, var(--map-border-colour) 0 10%, transparent 10% 16%) 0 50% / 100% 6% no-repeat, #E9EBE2', ''],
       ['boundary-changed', 'line', 'boundaries · id in changedIds', 'line-color #264F29 · line-width 4 · line-opacity faded in JS', 'MAP-11', box + 'background: linear-gradient(to bottom, #E9EBE2 0 42%, #264F29 42% 56%, #E9EBE2 56%)', ''],
       ['water-label', 'symbol', 'Ocean label points', 'text-font Italic · text-letter-spacing 0.2 · text-color #3F646C', 'MAP-06', box + 'background: #C9D5D2; font: italic 11px Public Sans, sans-serif; letter-spacing: 1.5px; color: #3F646C', 'OCEAN'],
       ['river-label', 'symbol', 'rivers.geojson', 'symbol-placement line · text-font Italic', 'MAP-06', box + 'background: #E9EBE2; font: italic 12px Public Sans, sans-serif; color: #3F646C', 'Vaal'],

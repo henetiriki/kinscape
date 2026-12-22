@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from 'react';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import type { NamesTarget } from '@ks/app/@map/types';
 import type { PinPlace } from '@ks/app/components/overlays/types';
@@ -337,19 +337,26 @@ const pinProp = (
 
 /**
  * The toast after a save (PIN-05). `onSaved` sets its text from the chain; `saved` is the toast while
- * it shows. Each save has a new key, so it gets its own 4 seconds. A save calls `onSave` first: it
+ * it shows. No two saves share a key, so each gets its own 4 seconds. A toast removes only itself:
+ * its timer can fire after the next save and before the render. A save calls `onSave` first: it
  * closes the search message, so the save toast shows alone (D15).
  */
 const useSaveToast = (placed: boolean, onSave: () => void) => {
   const [text, setText] = useState<{ key: number; text: string }>();
+  const saves = useRef(0);
   const onSaved = useCallback(
     (chain: PolityPart[]) => {
       onSave();
-      setText(last => ({ key: (last?.key ?? 0) + 1, text: savedText(chain) }));
+      saves.current += 1;
+      setText({ key: saves.current, text: savedText(chain) });
     },
     [onSave]
   );
-  const dismiss = useCallback(() => setText(undefined), []);
+  const key = text?.key;
+  const dismiss = useCallback(
+    () => setText(last => (last?.key === key ? undefined : last)),
+    [key]
+  );
 
   return {
     onSaved,

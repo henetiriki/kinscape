@@ -3,9 +3,14 @@
   color: var(--ink);
   display: flex;
   flex-wrap: wrap;
-  /* A browser with no `dvh` drops the second line and keeps the first. */
+  /* A browser with no `dvh` keeps `vh`. The build drops a repeated property, so `dvh` has its own block. */
   min-height: 100vh;
-  min-height: 100dvh;
+}
+
+@supports (min-height: 100dvh) {
+  .layout {
+    min-height: 100dvh;
+  }
 }
 
 .hero {

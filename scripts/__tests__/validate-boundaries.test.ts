@@ -65,8 +65,12 @@ describe('validateBoundaries', () => {
   const write = (name: string, content: unknown) =>
     writeFixture(root, name, content);
 
-  /** One name for each known Polity, from its first version to its last end. */
-  const nameEach = (versions: Version[], polities: string[]) =>
+  /** One row for each known Polity, from its first version to its last end. */
+  const spanEach = (
+    versions: Version[],
+    polities: string[],
+    make: (polity: string) => object
+  ) =>
     polities.flatMap(polity => {
       const own = versions
         .map(v => version(v).properties)
@@ -80,7 +84,7 @@ describe('validateBoundaries', () => {
 
       return [
         {
-          name: `Name of ${polity}`,
+          ...make(polity),
           polity,
           validFrom: Math.min(...own.map(row => row.validFrom)),
           validTo: open ? null : Math.max(...own.map(row => row.validTo ?? 0)),
@@ -91,11 +95,17 @@ describe('validateBoundaries', () => {
   const setup = (
     versions: Version[],
     names?: unknown[],
-    polities: string[] = ['p1', 'p2']
+    polities: string[] = ['p1', 'p2'],
+    lists: { parents?: unknown[]; types?: unknown[] } = {}
   ) => {
     write('polities.json', {
-      names: names ?? nameEach(versions, polities),
+      names:
+        names ??
+        spanEach(versions, polities, polity => ({ name: `Name of ${polity}` })),
+      parents: lists.parents ?? [],
       polities: polities.map(id => ({ id })),
+      types:
+        lists.types ?? spanEach(versions, polities, () => ({ type: 'colony' })),
     });
     write('sources.json', { sources: [source] });
 
@@ -383,7 +393,9 @@ describe('validateBoundaries', () => {
   it('fails valid-from that is not before valid-to', () => {
     setup(
       [{ validFrom: 5, validTo: 5 }],
-      [{ name: 'N', polity: 'p1', validFrom: 9, validTo: 3 }]
+      [{ name: 'N', polity: 'p1', validFrom: 9, validTo: 3 }],
+      undefined,
+      { types: [] }
     );
 
     expect(validateBoundaries(root)).toEqual([
@@ -437,6 +449,202 @@ describe('validateBoundaries', () => {
     expect(validateBoundaries(root)).toEqual([
       'Name "N": unknown Polity ghost',
     ]);
+  });
+
+  describe('types and parents', () => {
+    const row = (polity: string, type: string, from = 0, to?: number) => ({
+      polity,
+      type,
+      validFrom: from,
+      validTo: to ?? null,
+    });
+
+    const parent = (child: string, of: string, from = 0, to?: number) => ({
+      child,
+      parent: of,
+      validFrom: from,
+      validTo: to ?? null,
+    });
+
+    const named = (...polities: string[]) =>
+      polities.map(polity => ({
+        name: `Name of ${polity}`,
+        polity,
+        validFrom: 0,
+        validTo: null,
+      }));
+
+    // BND-07
+    it('fails a type row or a parent row of an unknown Polity', () => {
+      setup([], named('p1'), ['p1'], {
+        parents: [parent('ghost', 'p1'), parent('p1', 'spook')],
+        types: [row('ghost', 'colony')],
+      });
+
+      expect(validateBoundaries(root)).toEqual([
+        'Type "colony": unknown Polity ghost',
+        'Parent of ghost from 1652-01-01: unknown Polity ghost',
+        'Parent of p1 from 1652-01-01: unknown Polity spook',
+      ]);
+    });
+
+    // BND-07
+    it('fails a type row or a parent row whose valid-from is not before valid-to', () => {
+      setup([], named('p1', 'p2'), ['p1', 'p2'], {
+        parents: [parent('p1', 'p2', 9, 3)],
+        types: [row('p1', 'colony', 9, 3)],
+      });
+
+      expect(validateBoundaries(root)).toEqual([
+        'Type p1 from 1652-01-10: valid-from must be before valid-to',
+        'Parent p1 from 1652-01-10: valid-from must be before valid-to',
+      ]);
+    });
+
+    // BND-07
+    it('fails two types of one Polity on one day', () => {
+      setup([], undefined, ['p1'], {
+        types: [row('p1', 'colony'), row('p1', 'country', 12)],
+      });
+
+      expect(validateBoundaries(root)).toEqual([
+        'Types for p1 overlap on 1652-01-13',
+      ]);
+    });
+
+    // BND-07
+    it('fails two parents of one Polity on one day', () => {
+      setup([], named('p2', 'p3'), ['p1', 'p2', 'p3'], {
+        parents: [parent('p1', 'p2'), parent('p1', 'p3', 12)],
+      });
+
+      expect(validateBoundaries(root)).toEqual([
+        'Parents for p1 overlap on 1652-01-13',
+      ]);
+    });
+
+    // BND-07
+    it('fails a loop of parents once, naming a Polity and the first day', () => {
+      setup([], named('p1', 'p2', 'p3', 'p4'), ['p1', 'p2', 'p3', 'p4'], {
+        parents: [
+          parent('p1', 'p2'),
+          parent('p2', 'p1'),
+          parent('p3', 'p4', 5),
+        ],
+      });
+
+      expect(validateBoundaries(root)).toEqual([
+        'Parents of p1 form a loop on 1652-01-01',
+      ]);
+    });
+
+    // BND-07
+    it('fails a Polity that is its own parent', () => {
+      setup([], named('p1'), ['p1'], { parents: [parent('p1', 'p1', 5)] });
+
+      expect(validateBoundaries(root)).toEqual([
+        'Parents of p1 form a loop on 1652-01-06',
+      ]);
+    });
+
+    // BND-07
+    it('fails a loop that starts on a later day', () => {
+      setup([], named('p1', 'p2'), ['p1', 'p2'], {
+        parents: [parent('p1', 'p2'), parent('p2', 'p1', 5)],
+      });
+
+      expect(validateBoundaries(root)).toEqual([
+        'Parents of p1 form a loop on 1652-01-06',
+      ]);
+    });
+
+    // BND-07
+    it('fails a parent with no name on a day of its parent row', () => {
+      setup(
+        [],
+        [{ name: 'N', polity: 'p2', validFrom: 0, validTo: 10 }],
+        ['p1', 'p2'],
+        { parents: [parent('p1', 'p2')] }
+      );
+
+      expect(validateBoundaries(root)).toEqual([
+        'Parent of p1 from 1652-01-01: p2 has no name on 1652-01-11',
+      ]);
+    });
+
+    // BND-07
+    it('fails a Polity with a Boundary version and no type', () => {
+      const path = setup(
+        [{ validFrom: 0, validTo: 30 }],
+        undefined,
+        undefined,
+        {
+          types: [row('p1', 'colony', 0, 10)],
+        }
+      );
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: p1 from 1652-01-01: no type on 1652-01-11`,
+      ]);
+    });
+
+    // BND-07
+    it('fails a province with a Boundary version and no parent', () => {
+      const path = setup(
+        [{ validFrom: 0, validTo: 30 }],
+        [...named('p1'), ...named('p2')],
+        undefined,
+        {
+          parents: [parent('p1', 'p2', 0, 10)],
+          types: [row('p1', 'province')],
+        }
+      );
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: p1 from 1652-01-01: province with no parent on 1652-01-11`,
+      ]);
+    });
+
+    // BND-07
+    it('looks for the parent of a province only on the days of its province type', () => {
+      const path = setup(
+        [{ validFrom: 0, validTo: 30 }],
+        undefined,
+        undefined,
+        {
+          types: [row('p1', 'colony', 0, 5), row('p1', 'province', 5, 20)],
+        }
+      );
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: p1 from 1652-01-01: no type on 1652-01-21`,
+        `${path}: p1 from 1652-01-01: province with no parent on 1652-01-06`,
+      ]);
+    });
+
+    // BND-07
+    it('passes types and parents that cover each Boundary version', () => {
+      setup(
+        [{ validFrom: 0, validTo: 10 }],
+        [...named('p2'), ...named('p1')],
+        undefined,
+        {
+          parents: [parent('p1', 'p2')],
+          types: [row('p1', 'province', 0, 20), row('p1', 'country', 20)],
+        }
+      );
+
+      expect(validateBoundaries(root)).toEqual([]);
+    });
+
+    // BND-07
+    it('ignores a province row that starts after a Boundary version ends', () => {
+      setup([{ validFrom: 0, validTo: 10 }], undefined, undefined, {
+        types: [row('p1', 'colony', 0, 10), row('p1', 'province', 10)],
+      });
+
+      expect(validateBoundaries(root)).toEqual([]);
+    });
   });
 
   it('reports loader errors', () => {

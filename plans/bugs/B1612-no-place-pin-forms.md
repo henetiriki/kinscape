@@ -2,7 +2,7 @@
 
 - **Spec:** #1612
 - **Requirement IDs:** [PIN-10](../../docs/requirements.md#pin-10)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -40,7 +40,7 @@ Both screens draw the Event type text 1px lower than the snapshot. `pin-edit` ha
 - **B.** Find and fix its cause in this Bug. The cause is not known, so this adds an unknown amount of work to the build.
 - **Other:** your own.
 
-Recommended: A, because the offset is the same on a screen that passes with a wide margin, and the other two causes explain the failures.
+**Answer: B** (@henetiriki)
 
 **D2 · The score that "a clear margin" means** · Decides: Tech lead
 
@@ -50,7 +50,7 @@ The issue asks for "a clear margin on each machine" and gives no number. It says
 - **B.** Both screens pass on both machines, with no score target.
 - **Other:** your own.
 
-Recommended: A, because 0.27% is the score of the other Pin form screens, which pass on both machines.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

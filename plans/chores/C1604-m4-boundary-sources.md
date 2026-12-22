@@ -27,7 +27,7 @@ The counts are estimates, with the D6 answer. For 1652–1836, the notes of Walk
 - **afrith** `fbdf94d`: [CC0 1.0](https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/LICENSE).
 - **Natural Earth** v5.1.2 and v4.1.0: public domain ([v5.1.2](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md), [v4.1.0](https://github.com/nvkelso/natural-earth-vector/blob/v4.1.0/LICENSE.md)).
 - **OHM:** [CC0-1.0](https://www.openhistoricalmap.org/copyright), "except where otherwise noted".
-- **Gazette notices and state maps:** the [Copyright Act](https://www.thedtic.gov.za/wp-content/uploads/copyright_act.pdf). Section 12(8)(a) gives official texts no copyright. Section 5(3) ends state copyright 50 years after the first publication. The [UMN data note](https://conservancy.umn.edu/server/api/core/bitstreams/a7419a65-d088-480b-b9ac-a2b2a615fe84/content) cites state maps of 1937, 1951, 1965 and 1967. This session did not read those maps.
+- **Gazette notices and state maps:** the [Copyright Act](https://www.thedtic.gov.za/wp-content/uploads/copyright_act.pdf). Section 12(8)(a) gives official texts no copyright. Section 5(3) ends state copyright 50 years after the first publication. The [UMN data note](https://conservancy.umn.edu/server/api/core/bitstreams/a7419a65-d088-480b-b9ac-a2b2a615fe84/content) cites state maps of 1937, 1951, 1965 and 1967. This session did not read those maps. The [notice list](https://github.com/afrith/za-judicial-maps/blob/49d61771f614fae77629aece5985345efca9c78d/README.md) starts at 2018.
 
 **OHM content.**
 
@@ -174,5 +174,6 @@ Most OpenHistoricalMap polities record no source.
 ## Deviations
 
 - Big: most version counts are lower bounds, not exact numbers. An exact count needs the research of each era child.
+- Some fallbacks name more than one map, because no one map covers the period.
 - D3 changed from A to B: the Department of Justice terms allow only non-commercial use.
 - D4 to D6 record the answers of the D1 session.

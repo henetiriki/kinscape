@@ -380,20 +380,70 @@ describe('MapWithPins', () => {
     expect(fetchStub).toHaveBeenCalledTimes(2);
   });
 
-  // PIN-05
-  it('shows the save toast over the failed-load toast, then the failed-load toast again', async () => {
+  const part = (name?: string) => ({
+    rows: name ? [{ name, polity: name }] : [],
+    validFrom: toDay('1950-01-01'),
+    validTo: toDay('1951-01-01'),
+  });
+
+  /**
+   * Renders the map with a failed load, so the alert shows that it is ready. Fakes the toast timer and
+   * gives the save callback.
+   */
+  const renderForSaves = async () => {
     fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
     renderMap();
     await screen.findByRole('alert');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
-    const onSaved = addPin.mock.calls.at(-1)![0];
-    const part = (name?: string) => ({
-      rows: name ? [{ name, polity: name }] : [],
-      validFrom: toDay('1950-01-01'),
-      validTo: toDay('1951-01-01'),
+    return addPin.mock.calls.at(-1)![0];
+  };
+
+  /** Shows one save toast and stops 1 ms before its 4 seconds end. Gives the save callback. */
+  const nearTheEndOfAToast = async () => {
+    const onSaved = await renderForSaves();
+
+    act(() => onSaved([part('Transvaal')]));
+    act(() => vi.advanceTimersByTime(3999));
+
+    return onSaved;
+  };
+
+  // PIN-05: one `act` renders after both steps, as a busy browser can.
+  it('keeps a new save toast when the last one ends before the render', async () => {
+    const onSaved = await nearTheEndOfAToast();
+
+    act(() => {
+      onSaved([part('Gauteng')]);
+      vi.advanceTimersByTime(1);
     });
 
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const shown = screen.queryByRole('status')?.textContent ?? '';
+
+    vi.useRealTimers();
+    expect(shown).toContain('Pin saved. Gauteng');
+  });
+
+  // PIN-05
+  it('gives a save that lands as the last toast ends its own 4 seconds', async () => {
+    const onSaved = await nearTheEndOfAToast();
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+      onSaved([part('Gauteng')]);
+    });
+    act(() => vi.advanceTimersByTime(4000));
+
+    const shown = screen.queryByRole('status');
+
+    vi.useRealTimers();
+    expect(shown).toBeNull();
+  });
+
+  // PIN-05
+  it('shows the save toast over the failed-load toast, then the failed-load toast again', async () => {
+    const onSaved = await renderForSaves();
+
     act(() => onSaved([part('Transvaal')]));
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByRole('status').textContent).toContain(

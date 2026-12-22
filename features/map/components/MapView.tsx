@@ -262,16 +262,20 @@ const pickAt = (
 };
 
 // A click on a pickable feature opens it; a click that picks none is a click on empty map.
-// A stale index asks again on each next frame, then drops the click.
-const onMapClick = (created: MapLibreMap, latest: LatestRef) =>
+// A stale index asks again on each next frame, then drops the click. A newer click also drops it,
+// so an older click never replaces what the newer one opened.
+const onMapClick = (created: MapLibreMap, latest: LatestRef) => {
+  let clicks = 0;
+
   created.on('click', ({ lngLat, point }) => {
+    const click = ++clicks;
     const open = (asks: number, at: PointLike) => {
       const hit = pickAt(created, at, latest.current.select);
 
       if (hit === STALE) {
         if (asks < PICK_FRAMES) {
           requestAnimationFrame(() => {
-            open(asks + 1, created.project(lngLat));
+            if (click === clicks) open(asks + 1, created.project(lngLat));
           });
         }
       } else if (hit) {
@@ -286,6 +290,7 @@ const onMapClick = (created: MapLibreMap, latest: LatestRef) =>
 
     open(1, point);
   });
+};
 
 const useCreateMap = (
   containerRef: RefObject<HTMLDivElement | null>,

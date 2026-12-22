@@ -988,28 +988,19 @@ describe('MapView', () => {
           originalEvent: { target: document.body },
           point: { x: 3, y: 4 },
         });
-      const frames = () => {
-        const queue: FrameRequestCallback[] = [];
 
-        vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback =>
-          queue.push(callback)
-        );
-
-        return {
-          pending: () => queue.length,
-          run: () => queue.splice(0).forEach(callback => callback(0)),
-        };
-      };
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['requestAnimationFrame'] });
+      });
 
       afterEach(() => {
-        vi.restoreAllMocks();
+        vi.useRealTimers();
         maplibre.map.queryRenderedFeatures.mockReset();
       });
 
       // PIN-02
       it('asks again on the next frame, then opens the Pin', () => {
         const onOpenPin = vi.fn();
-        const frame = frames();
 
         view({ onOpenPin });
         maplibre.map.project.mockReturnValue({ x: 7, y: 8 });
@@ -1020,7 +1011,7 @@ describe('MapView', () => {
 
         expect(onOpenPin).not.toHaveBeenCalled();
 
-        frame.run();
+        vi.advanceTimersToNextFrame();
 
         expect(onOpenPin).toHaveBeenCalledExactlyOnceWith('p1');
         expect(maplibre.map.queryRenderedFeatures).toHaveBeenLastCalledWith(
@@ -1032,14 +1023,13 @@ describe('MapView', () => {
       // PIN-01
       it('reports empty map when the next ask finds no feature', () => {
         const onEmptyClick = vi.fn();
-        const frame = frames();
 
         view({ onEmptyClick });
         maplibre.map.queryRenderedFeatures
           .mockImplementationOnce(stale)
           .mockReturnValueOnce([]);
         click();
-        frame.run();
+        vi.advanceTimersToNextFrame();
 
         expect(onEmptyClick).toHaveBeenCalledExactlyOnceWith({
           latitude: -33.9,
@@ -1047,25 +1037,41 @@ describe('MapView', () => {
         });
       });
 
+      // PIN-01
       it('drops the click after 10 stale asks', () => {
         const onEmptyClick = vi.fn();
         const onOpenPin = vi.fn();
-        const frame = frames();
 
         view({ onEmptyClick, onOpenPin });
         maplibre.map.queryRenderedFeatures.mockImplementation(stale);
         click();
 
-        for (let ask = 1; ask < 10; ask += 1) frame.run();
+        for (let ask = 1; ask < 10; ask += 1) vi.advanceTimersToNextFrame();
 
-        expect(frame.pending()).toBe(0);
+        expect(vi.getTimerCount()).toBe(0);
         expect(onOpenPin).not.toHaveBeenCalled();
         expect(onEmptyClick).not.toHaveBeenCalled();
         expect(maplibre.map.queryRenderedFeatures).toHaveBeenCalledTimes(10);
       });
 
+      // PIN-02
+      it('drops a click that still waits when a newer click comes', () => {
+        const onOpenPin = vi.fn();
+
+        view({ onOpenPin });
+        maplibre.map.queryRenderedFeatures
+          .mockImplementationOnce(stale)
+          .mockReturnValueOnce([{ properties: { id: 'newer' } }])
+          .mockReturnValue([{ properties: { id: 'older' } }]);
+        click();
+        click();
+        vi.advanceTimersToNextFrame();
+
+        expect(onOpenPin).toHaveBeenCalledExactlyOnceWith('newer');
+      });
+
+      // PIN-01
       it('throws another error again', () => {
-        frames();
         view({});
         maplibre.map.queryRenderedFeatures.mockImplementationOnce(() => {
           throw new Error('layer missing');

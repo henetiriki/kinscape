@@ -14,6 +14,7 @@
 2. The click listener holds the open phase. On `STALE` it calls `requestAnimationFrame` and asks again. Each new ask reads `latest.current.select` and gets the point from `created.project(lngLat)`, so a move of the map between frames keeps the clicked place.
 3. A feature calls `onOpenPin`. `undefined` calls `onEmptyClick` with the `lngLat` of the click.
 4. After `PICK_FRAMES` (10) asks that each return `STALE`, the listener drops the click. It opens nothing and throws nothing.
+5. The listener counts the clicks. A click that waits asks no more after a newer click.
 
 `STALE` and `PICK_FRAMES` are module constants in `MapView.tsx`. A comment names the MapLibre error and the e2e helper that reads again for the same reason.
 
@@ -24,7 +25,7 @@
 The Bug says the click opens "the Pin or the point under it". It does not say how long the click waits for a good index, or what it does if the index stays stale. No related issue holds a value for it.
 
 - **A.** Ask again on each next frame, up to 10 frames (about 170 ms at 60 Hz). Then drop the click. Cost: one small loop and three unit tests.
-- **B.** Wait for the next `idle` event, then ask once more. Then drop the click. The wait has no upper limit: a long tile load or a playing Map date can hold the popup back for seconds. Cost: as A, plus a listener to remove on unmount.
+- **B.** Wait for the next `idle` event, then ask once more. Then drop the click. The wait has no upper limit: a long tile load, or a Map date that plays, can delay the popup for seconds. Cost: as A, plus a listener to remove on unmount.
 - **C.** Treat a stale index as a click on empty map at once. A Pin under the click then opens the click popup in place of the Pin popup. Cost: the least code.
 - **Other:** your own.
 
@@ -37,10 +38,17 @@ The Bug says the click opens "the Pin or the point under it". It does not say ho
 
 ## Files that change
 
-| File                                                 | Origin  | New / changed | What                                                                  |
-| ---------------------------------------------------- | ------- | ------------- | --------------------------------------------------------------------- |
-| `features/map/components/MapView.tsx`                | planned | changed       | `pickAt` and the frame loop of `onMapClick`, as the Approach says     |
-| `features/map/components/__tests__/MapView.test.tsx` | planned | changed       | New tests of a stale index. The existing click tests stay as they are |
+| File                                                 | Origin     | New / changed | What                                                                  |
+| ---------------------------------------------------- | ---------- | ------------- | --------------------------------------------------------------------- |
+| `features/map/components/MapView.tsx`                | planned    | changed       | `pickAt` and the frame loop of `onMapClick`, as the Approach says     |
+| `features/map/components/__tests__/MapView.test.tsx` | planned    | changed       | New tests of a stale index. The existing click tests stay as they are |
+| `app/@map/MapWithPins.tsx`                           | additional | changed       | `useSaveToast`: a toast removes only itself                           |
+| `app/@map/__tests__/MapWithPins.test.tsx`            | additional | changed       | Two new tests of the toast. The `part` helper moves up a level        |
+
+## Deviations
+
+- Big: the PR also fixes the "Pin saved." toast (PIN-05). The timer of one toast could remove the next one, which failed an e2e test of this PR. The tech lead chose to fix it here.
+- A newer click drops an older click that still waits. The tech lead chose to build this unlikely case.
 
 ## Order of work
 

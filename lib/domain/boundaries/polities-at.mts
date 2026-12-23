@@ -96,7 +96,7 @@ const rowsOn = (
     .flatMap(({ polity }) => rowOn(day, polity, lookup))
     .sort(byName);
 
-/** The parents of `rows` on `day`, once for each parent. They sort by name. */
+/** The parents of `rows` on `day` that are not rows too, once for each parent. They sort by name. */
 const parentsOn = (
   day: Day,
   rows: readonly PolityRow[],
@@ -105,7 +105,9 @@ const parentsOn = (
   const children = new Set(rows.map(({ polity }) => polity));
   const parents = new Set(
     current(lookup.parents, day)
-      .filter(({ child }) => children.has(child))
+      .filter(
+        ({ child, parent }) => children.has(child) && !children.has(parent)
+      )
       .map(({ parent }) => parent)
   );
 

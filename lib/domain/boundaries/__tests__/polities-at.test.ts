@@ -586,6 +586,22 @@ describe('politiesOver on types and parents', () => {
   });
 
   // PIN-05
+  it('shows a parent once if its shape also holds the point', () => {
+    const lookup: PolityLookup = {
+      ...A_AND_PARENT,
+      boundaries: [A_FOREVER, { ...A_FOREVER, polity: 'p' }],
+    };
+    const [part] = politiesOver(
+      POINT,
+      { validFrom: day(0), validTo: day(5) },
+      lookup
+    );
+
+    expect(part.rows.map(({ name }) => name)).toEqual(['A', 'P']);
+    expect(part.parents).toEqual([]);
+  });
+
+  // PIN-05
   it('gives a row with no type if the Polity has none on the day', () => {
     const lookup: PolityLookup = { ...A_AND_PARENT, types: [] };
 

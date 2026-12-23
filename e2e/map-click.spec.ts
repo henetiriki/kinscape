@@ -203,6 +203,18 @@ test('a click at Johannesburg on 1950-01-01 shows Transvaal before the line abou
   );
 });
 
+// MAP-07, BND-03: the map file carries the parents and the types, so the click shows the country.
+test('a click at Johannesburg on 1950-01-01 shows the province and the country, each with its type', async ({
+  page,
+}) => {
+  const city = await atJohannesburg(page, '1950');
+
+  await page.mouse.click(city.x, city.y);
+  await expect(clickPopup(page)).toContainText(
+    /Transvaal\s*Province\s*Union of South Africa\s*Country/
+  );
+});
+
 test('a click at Johannesburg on 1850-01-01 says that no boundary is known and still offers "Add a pin here"', async ({
   page,
 }) => {
@@ -299,7 +311,9 @@ test.describe('on a phone', () => {
     await page.touchscreen.tap(city.x, city.y);
     await expect(details).toContainText('Point on the map');
     await expect(details).toContainText(/-26\.\d{6}, 28\.\d{6}/);
-    await expect(details).toContainText('Transvaal');
+    await expect(details).toContainText(
+      /Transvaal\s*Province\s*Union of South Africa\s*Country/
+    );
     await expect(sheet).toContainText(
       'Look-up only on a phone. Add people and pins on a tablet or computer.'
     );

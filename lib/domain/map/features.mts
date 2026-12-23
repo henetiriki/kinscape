@@ -5,7 +5,6 @@ import type {
   BoundaryData,
   BoundaryVersion,
   Day,
-  Source,
 } from '#ks/lib/domain/boundaries/types.ts';
 import type { BorderFeature, Coast } from '#ks/lib/domain/map/borders/types.ts';
 import type {
@@ -85,15 +84,16 @@ export const polityCollection = (data: BoundaryData): PolityCollection => ({
 /**
  * The public file of the map: the `polities` features, the border lines that `borderLines` draws
  * from the Polity-level Boundary versions and the coast, and the credits of the sources that they cite.
+ * The `names`, `parents` and `types` members hold the whole lists of the data, so a click can show the
+ * parents of a Polity. The map draws no shape and no label for a Polity with no Boundary version.
  */
 export const boundaryFile = (
   data: BoundaryData,
   coast: Coast
 ): {
   features: (BorderFeature | PolityFeature)[];
-  sources: Source[];
   type: 'FeatureCollection';
-} => {
+} & Pick<BoundaryData, 'names' | 'parents' | 'sources' | 'types'> => {
   const { features, type } = polityCollection(data);
 
   return {
@@ -104,16 +104,25 @@ export const boundaryFile = (
         coast
       ),
     ],
+    names: data.names,
+    parents: data.parents,
     sources: citedSources(data),
     type,
+    types: data.types,
   };
 };
 
 /**
- * The lookup that `politiesAt` reads, from the features of `polityCollection`. A label feature holds
- * a name row clipped to one Boundary version, so the rows match those of the `BoundaryData`.
+ * The lookup that `politiesAt` and `politiesOver` read, from the file of `boundaryFile`. The
+ * boundaries come from the boundary features; the names, parents and types come from the members.
  */
-export const lookupOf = ({ features }: PolityCollection): PolityLookup => ({
+export const lookupOf = ({
+  features,
+  names,
+  parents,
+  types,
+}: Pick<BoundaryData, 'names' | 'parents' | 'types'> &
+  PolityCollection): PolityLookup => ({
   boundaries: features
     .filter(({ properties }) => properties.kind === 'boundary')
     .map(({ geometry, properties }) => ({
@@ -122,14 +131,7 @@ export const lookupOf = ({ features }: PolityCollection): PolityLookup => ({
       validFrom: properties.validFrom as Day,
       validTo: properties.validTo as Day | null,
     })),
-  names: features
-    .filter(({ properties }) => properties.kind === 'label')
-    .map(({ properties }) => ({
-      name: String(properties.name),
-      polity: String(properties.polity),
-      validFrom: properties.validFrom as Day,
-      validTo: properties.validTo as Day | null,
-    })),
-  parents: [],
-  types: [],
+  names,
+  parents,
+  types,
 });

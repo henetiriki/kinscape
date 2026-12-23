@@ -5,8 +5,9 @@ import type {
   BoundaryVersion,
 } from '@ks/lib/domain/boundaries/types.ts';
 
+import { BLOEMFONTEIN } from '@ks/lib/domain/boundaries/__tests__/points';
 import { source } from '@ks/lib/domain/boundaries/__tests__/source';
-import { asDay } from '@ks/lib/domain/boundaries/model.mts';
+import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
 import { borderLines } from '@ks/lib/domain/map/borders/borders.mts';
 import {
@@ -14,6 +15,8 @@ import {
   lookupOf,
   polityCollection,
 } from '@ks/lib/domain/map/features.mts';
+import { chainOn } from '@ks/lib/domain/pins/chain.mts';
+import { loadAppData } from '@ks/server/boundaries/app-data';
 
 const named = (
   name: string,
@@ -212,7 +215,10 @@ describe('boundaryFile', () => {
         ...polityCollection(input).features,
         ...borderLines(input.boundaries, []),
       ],
+      names: input.names,
+      parents: input.parents,
       sources: [cited],
+      types: input.types,
     });
     expect(file.features.map(({ properties }) => properties.kind)).toEqual([
       'boundary',
@@ -258,9 +264,12 @@ describe('lookupOf', () => {
     names: [named('Old', 'a', 0, 10), named('New', 'a', 10, null)],
   });
   const here = { latitude: 1, longitude: 1 };
+  // The file holds border lines too, and `MapView` gives it to `onData` as GeoJSON, so the cast matches `useChain`.
+  const lookupFrom = (input: BoundaryData) =>
+    lookupOf(boundaryFile(input, []) as Parameters<typeof lookupOf>[0]);
 
-  it('gives politiesAt the same rows as the data that made the collection', () => {
-    const lookup = lookupOf(polityCollection(source));
+  it('gives politiesAt the same rows as the data that made the file', () => {
+    const lookup = lookupFrom(source);
 
     for (const day of [5, 10, 50]) {
       expect(politiesAt(here, asDay(day), lookup)).toEqual(
@@ -272,8 +281,8 @@ describe('lookupOf', () => {
     ]);
   });
 
-  it('reads boundary features as boundaries and label features as names', () => {
-    const lookup = lookupOf(polityCollection(source));
+  it('reads boundary features as boundaries and the names member as names', () => {
+    const lookup = lookupFrom(source);
 
     expect(lookup.boundaries).toHaveLength(2);
     expect(lookup.boundaries[0]).toEqual({
@@ -288,5 +297,32 @@ describe('lookupOf', () => {
     ]);
     expect(lookup.parents).toEqual([]);
     expect(lookup.types).toEqual([]);
+  });
+
+  // MAP-07, BND-03
+  it('gives chainOn the rows of the data on the file of loadAppData()', () => {
+    const app = loadAppData();
+    const lookup = lookupFrom(app);
+    const day = toDay('1950-06-01');
+
+    expect(chainOn(BLOEMFONTEIN, day, lookup)).toEqual([
+      { name: 'Orange Free State', type: 'Province' },
+      { name: 'Union of South Africa', type: 'Country' },
+    ]);
+    expect(chainOn(BLOEMFONTEIN, day, lookup)).toEqual(
+      chainOn(BLOEMFONTEIN, day, app)
+    );
+  });
+
+  // MAP-06
+  it('keeps a country name out of the label features', () => {
+    const { features } = boundaryFile(loadAppData(), []);
+
+    expect(
+      features.filter(
+        ({ properties }) =>
+          'polity' in properties && properties.polity === 'south-africa'
+      )
+    ).toEqual([]);
   });
 });

@@ -10,7 +10,12 @@ import {
   MASERU,
 } from '@ks/lib/domain/boundaries/__tests__/points';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { chainOf, chainRowsOf, savedText } from '@ks/lib/domain/pins/chain.mts';
+import {
+  chainOf,
+  chainOn,
+  chainRowsOf,
+  savedText,
+} from '@ks/lib/domain/pins/chain.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
 
 /** The date of a Pin that shows from `from` to the day before `to`. */
@@ -408,5 +413,56 @@ describe('the chain on the data of main', () => {
     expect(savedText(parts)).toBe(
       'Pin saved. Transvaal, Union of South Africa'
     );
+  });
+});
+
+describe('chainOn', () => {
+  const DATA = loadAppData();
+  const SEA = { latitude: -40, longitude: 10 };
+
+  // MAP-07, BND-03
+  it('gives the province and the country of Bloemfontein in 1950', () => {
+    expect(chainOn(BLOEMFONTEIN, toDay('1950-06-01'), DATA)).toEqual([
+      { name: 'Orange Free State', type: 'Province' },
+      { name: 'Union of South Africa', type: 'Country' },
+    ]);
+  });
+
+  // MAP-07
+  it('gives the rows of a Pin popup at the same point and day', () => {
+    const day = toDay('1950-06-01');
+
+    expect(chainOn(BLOEMFONTEIN, day, DATA)).toEqual(
+      chainRowsOf(
+        chainOf(
+          { date: dateOf('1950-06-01', '1950-06-02') },
+          { validFrom: day, validTo: (day + 1) as typeof day },
+          BLOEMFONTEIN,
+          DATA
+        )
+      )
+    );
+  });
+
+  // BND-03
+  it('gives Basutoland as a Colony and no other row at Maseru in 1950', () => {
+    expect(chainOn(MASERU, toDay('1950-06-01'), DATA)).toEqual([
+      { name: 'Basutoland', type: 'Colony' },
+    ]);
+  });
+
+  // MAP-07
+  it('changes the country on 31 May 1961', () => {
+    expect(
+      chainOn(BLOEMFONTEIN, toDay('1961-05-30'), DATA).map(({ name }) => name)
+    ).toEqual(['Orange Free State', 'Union of South Africa']);
+    expect(
+      chainOn(BLOEMFONTEIN, toDay('1961-05-31'), DATA).map(({ name }) => name)
+    ).toEqual(['Orange Free State', 'Republic of South Africa']);
+  });
+
+  // MAP-07
+  it('gives no row at sea', () => {
+    expect(chainOn(SEA, toDay('1950-06-01'), DATA)).toEqual([]);
   });
 });

@@ -46,6 +46,19 @@ export const chainOf = (
     lookup
   );
 
+/**
+ * The rows of a Click popup: the Polities that hold `point` on `day`, then their parents, each with its
+ * type and with no days. The list is empty if no shape holds the point.
+ */
+export const chainOn = (
+  point: Pick<Place, 'latitude' | 'longitude'>,
+  day: Day,
+  lookup: PolityLookup
+): ChainRow[] =>
+  chainRowsOf(
+    politiesOver(point, { validFrom: day, validTo: (day + 1) as Day }, lookup)
+  );
+
 /** The data type with a capital first letter, such as "Province". A row with no type gives none. */
 const typeText = ({ type }: PolityRow): { type?: string } =>
   type ? { type: capitalised(type) } : {};

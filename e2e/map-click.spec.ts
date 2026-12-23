@@ -311,10 +311,9 @@ test.describe('on a phone', () => {
     await page.touchscreen.tap(city.x, city.y);
     await expect(details).toContainText('Point on the map');
     await expect(details).toContainText(/-26\.\d{6}, 28\.\d{6}/);
-    await expect(details).toContainText('Transvaal');
-    await expect(details).toContainText('Province');
-    await expect(details).toContainText('Union of South Africa');
-    await expect(details).toContainText('Country');
+    await expect(details).toContainText(
+      /Transvaal\s*Province\s*Union of South Africa\s*Country/
+    );
     await expect(sheet).toContainText(
       'Look-up only on a phone. Add people and pins on a tablet or computer.'
     );

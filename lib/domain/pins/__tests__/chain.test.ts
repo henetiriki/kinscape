@@ -435,8 +435,8 @@ describe('chainOn', () => {
     expect(chainOn(BLOEMFONTEIN, day, DATA)).toEqual(
       chainRowsOf(
         chainOf(
-          { date: dateOf('1950-06-01', '1950-06-02') },
-          { validFrom: day, validTo: (day + 1) as typeof day },
+          { date: dateOf('1950-01-01', '1951-01-01') },
+          { validFrom: toDay('1950-01-01'), validTo: toDay('1951-01-01') },
           BLOEMFONTEIN,
           DATA
         )

@@ -264,7 +264,7 @@ describe('lookupOf', () => {
     names: [named('Old', 'a', 0, 10), named('New', 'a', 10, null)],
   });
   const here = { latitude: 1, longitude: 1 };
-  // The file holds border lines too, and `MapView` hands it over as GeoJSON, so the cast matches `useChain`.
+  // The file holds border lines too, and `MapView` gives it to `onData` as GeoJSON, so the cast matches `useChain`.
   const lookupFrom = (input: BoundaryData) =>
     lookupOf(boundaryFile(input, []) as Parameters<typeof lookupOf>[0]);
 

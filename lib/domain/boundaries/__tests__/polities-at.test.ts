@@ -9,6 +9,11 @@ import type {
 } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { BoundaryData, Day } from '@ks/lib/domain/boundaries/types.ts';
 
+import {
+  BLOEMFONTEIN,
+  JOHANNESBURG,
+  MASERU,
+} from '@ks/lib/domain/boundaries/__tests__/points';
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
   lookupFor,
@@ -28,9 +33,6 @@ vi.mock('@turf/boolean-point-in-polygon', async importOriginal => {
 
 const DATA = loadAppData();
 
-const JOHANNESBURG = { latitude: -26.2041, longitude: 28.0473 };
-const BLOEMFONTEIN = { latitude: -29.0852, longitude: 26.1596 };
-const MASERU = { latitude: -29.3167, longitude: 27.4833 };
 const SEA = { latitude: -34.5, longitude: 17 };
 
 /** A part as the date strings and names of the Spec. */
@@ -520,22 +522,23 @@ describe('politiesAt and politiesOver on the edges of a shape', () => {
   });
 });
 
-describe('politiesOver on types and parents', () => {
-  const A_AND_PARENT: PolityLookup = {
-    boundaries: [A_FOREVER],
-    names: [
-      { name: 'A', polity: 'a', validFrom: day(0), validTo: null },
-      { name: 'P', polity: 'p', validFrom: day(0), validTo: day(20) },
-      { name: 'P2', polity: 'p', validFrom: day(20), validTo: null },
-    ],
-    parents: [{ child: 'a', parent: 'p', validFrom: day(0), validTo: null }],
-    types: [
-      { polity: 'a', type: 'province', validFrom: day(0), validTo: day(10) },
-      { polity: 'a', type: 'colony', validFrom: day(10), validTo: null },
-      { polity: 'p', type: 'country', validFrom: day(0), validTo: null },
-    ],
-  };
+/** Polity `a` has a type that changes on day 10, and the parent `p`, which is renamed on day 20. */
+const A_AND_PARENT: PolityLookup = {
+  boundaries: [A_FOREVER],
+  names: [
+    { name: 'A', polity: 'a', validFrom: day(0), validTo: null },
+    { name: 'P', polity: 'p', validFrom: day(0), validTo: day(20) },
+    { name: 'P2', polity: 'p', validFrom: day(20), validTo: null },
+  ],
+  parents: [{ child: 'a', parent: 'p', validFrom: day(0), validTo: null }],
+  types: [
+    { polity: 'a', type: 'province', validFrom: day(0), validTo: day(10) },
+    { polity: 'a', type: 'colony', validFrom: day(10), validTo: null },
+    { polity: 'p', type: 'country', validFrom: day(0), validTo: null },
+  ],
+};
 
+describe('politiesOver on types and parents', () => {
   // BND-03
   it('gives each row its type and each part its parents', () => {
     expect(
@@ -665,28 +668,16 @@ describe('lookupFor', () => {
 
   // PIN-05
   it('keeps the parent rows of the held Polities, and the names and types of their parents', () => {
+    const other = { validFrom: day(0), validTo: null };
     const lookup: PolityLookup = {
-      boundaries: [A_FOREVER],
-      names: [
-        { name: 'A', polity: 'a', validFrom: day(0), validTo: null },
-        { name: 'P', polity: 'p', validFrom: day(0), validTo: null },
-        { name: 'Q', polity: 'q', validFrom: day(0), validTo: null },
-      ],
-      parents: [
-        { child: 'a', parent: 'p', validFrom: day(0), validTo: null },
-        { child: 'q', parent: 'p', validFrom: day(0), validTo: null },
-      ],
-      types: [
-        { polity: 'a', type: 'province', validFrom: day(0), validTo: null },
-        { polity: 'p', type: 'country', validFrom: day(0), validTo: null },
-        { polity: 'q', type: 'province', validFrom: day(0), validTo: null },
-      ],
+      ...A_AND_PARENT,
+      names: [...A_AND_PARENT.names, { ...other, name: 'Q', polity: 'q' }],
+      parents: [...A_AND_PARENT.parents, { ...other, child: 'q', parent: 'p' }],
+      types: [...A_AND_PARENT.types, { ...other, polity: 'q', type: 'colony' }],
     };
     const narrow = lookupFor(POINT, lookup);
 
-    expect(narrow.parents).toEqual([lookup.parents[0]]);
-    expect(narrow.names.map(({ polity }) => polity)).toEqual(['a', 'p']);
-    expect(narrow.types.map(({ polity }) => polity)).toEqual(['a', 'p']);
+    expect(narrow).toEqual(A_AND_PARENT);
   });
 
   // PIN-05

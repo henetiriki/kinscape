@@ -3,6 +3,12 @@ import { describe, expect, it } from 'vitest';
 import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
+import { CHAIN_DAYS } from '@ks/lib/design/samples.mts';
+import {
+  BLOEMFONTEIN,
+  JOHANNESBURG,
+  MASERU,
+} from '@ks/lib/domain/boundaries/__tests__/points';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { chainOf, chainRowsOf, savedText } from '@ks/lib/domain/pins/chain.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
@@ -37,6 +43,25 @@ const typed = (
   validFrom: toDay(from),
   validTo: to === null ? null : toDay(to),
 });
+
+/** The rows of a Pin at Bloemfontein from 1955 to 1965: the Union becomes the Republic. */
+const FREE_STATE_1955_TO_1965 = [
+  {
+    days: '1 January 1955 – 31 December 1965',
+    name: 'Orange Free State',
+    type: 'Province',
+  },
+  {
+    days: '1 January 1955 – 30 May 1961',
+    name: 'Union of South Africa',
+    type: 'Country',
+  },
+  {
+    days: '31 May 1961 – 31 December 1965',
+    name: 'Republic of South Africa',
+    type: 'Country',
+  },
+];
 
 describe('chainRowsOf', () => {
   // PIN-05
@@ -93,23 +118,7 @@ describe('chainRowsOf', () => {
           ['Republic of South Africa', 'country']
         ),
       ])
-    ).toEqual([
-      {
-        days: '1 January 1955 – 31 December 1965',
-        name: 'Orange Free State',
-        type: 'Province',
-      },
-      {
-        days: '1 January 1955 – 30 May 1961',
-        name: 'Union of South Africa',
-        type: 'Country',
-      },
-      {
-        days: '31 May 1961 – 31 December 1965',
-        name: 'Republic of South Africa',
-        type: 'Country',
-      },
-    ]);
+    ).toEqual(FREE_STATE_1955_TO_1965);
   });
 
   // PIN-05
@@ -282,9 +291,6 @@ describe('chainOf', () => {
 
 describe('the chain on the data of main', () => {
   const DATA = loadAppData();
-  const JOHANNESBURG = { latitude: -26.2041, longitude: 28.0473 };
-  const BLOEMFONTEIN = { latitude: -29.0852, longitude: 26.1596 };
-  const MASERU = { latitude: -29.3167, longitude: 27.4833 };
   const MBABANE = { latitude: -26.3167, longitude: 31.1333 };
 
   /** The chain of a Pin that shows from `from` to the day before `to`. */
@@ -341,28 +347,7 @@ describe('the chain on the data of main', () => {
   it('gives four rows for a Pin at Johannesburg from 1990 to 2000', () => {
     const parts = over(JOHANNESBURG, '1990-01-01', '2001-01-01');
 
-    expect(chainRowsOf(parts)).toEqual([
-      {
-        days: '1 January 1990 – 26 April 1994',
-        name: 'Transvaal',
-        type: 'Province',
-      },
-      {
-        days: '27 April 1994 – 2 July 1995',
-        name: 'Pretoria-Witwatersrand-Vereeniging',
-        type: 'Province',
-      },
-      {
-        days: '3 July 1995 – 31 December 2000',
-        name: 'Gauteng',
-        type: 'Province',
-      },
-      {
-        days: '1 January 1990 – 31 December 2000',
-        name: 'Republic of South Africa',
-        type: 'Country',
-      },
-    ]);
+    expect(chainRowsOf(parts)).toEqual(CHAIN_DAYS);
     expect(savedText(parts)).toBe('Pin saved. 3 polities');
   });
 
@@ -370,23 +355,7 @@ describe('the chain on the data of main', () => {
   it('gives three rows for a Pin at Bloemfontein from 1955 to 1965', () => {
     const parts = over(BLOEMFONTEIN, '1955-01-01', '1966-01-01');
 
-    expect(chainRowsOf(parts)).toEqual([
-      {
-        days: '1 January 1955 – 31 December 1965',
-        name: 'Orange Free State',
-        type: 'Province',
-      },
-      {
-        days: '1 January 1955 – 30 May 1961',
-        name: 'Union of South Africa',
-        type: 'Country',
-      },
-      {
-        days: '31 May 1961 – 31 December 1965',
-        name: 'Republic of South Africa',
-        type: 'Country',
-      },
-    ]);
+    expect(chainRowsOf(parts)).toEqual(FREE_STATE_1955_TO_1965);
     expect(savedText(parts)).toBe('Pin saved. Orange Free State');
   });
 

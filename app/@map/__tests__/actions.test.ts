@@ -58,7 +58,14 @@ const LONG_TEXT_ROWS: [
 
 const TRANSVAAL_CHAIN = [
   {
-    rows: [{ name: 'Transvaal', polity: 'transvaal' }],
+    parents: [
+      {
+        name: 'Union of South Africa',
+        polity: 'south-africa',
+        type: 'country',
+      },
+    ],
+    rows: [{ name: 'Transvaal', polity: 'transvaal', type: 'province' }],
     validFrom: toDay('1950-01-01'),
     validTo: toDay('1951-01-01'),
   },
@@ -572,6 +579,7 @@ describe('updatePinAction', () => {
       value: {
         chain: [
           {
+            parents: [],
             rows: [],
             validFrom: toDay('1848-01-01'),
             validTo: toDay('1853-01-01'),

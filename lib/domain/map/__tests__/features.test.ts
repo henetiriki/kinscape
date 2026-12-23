@@ -264,9 +264,12 @@ describe('lookupOf', () => {
     names: [named('Old', 'a', 0, 10), named('New', 'a', 10, null)],
   });
   const here = { latitude: 1, longitude: 1 };
+  // The file holds border lines too, and `MapView` hands it over as GeoJSON, so the cast matches `useChain`.
+  const lookupFrom = (input: BoundaryData) =>
+    lookupOf(boundaryFile(input, []) as Parameters<typeof lookupOf>[0]);
 
   it('gives politiesAt the same rows as the data that made the file', () => {
-    const lookup = lookupOf(boundaryFile(source, []));
+    const lookup = lookupFrom(source);
 
     for (const day of [5, 10, 50]) {
       expect(politiesAt(here, asDay(day), lookup)).toEqual(
@@ -279,7 +282,7 @@ describe('lookupOf', () => {
   });
 
   it('reads boundary features as boundaries and the names member as names', () => {
-    const lookup = lookupOf(boundaryFile(source, []));
+    const lookup = lookupFrom(source);
 
     expect(lookup.boundaries).toHaveLength(2);
     expect(lookup.boundaries[0]).toEqual({
@@ -299,7 +302,7 @@ describe('lookupOf', () => {
   // MAP-07, BND-03
   it('gives chainOn the rows of the data on the file of loadAppData()', () => {
     const app = loadAppData();
-    const lookup = lookupOf(boundaryFile(app, []));
+    const lookup = lookupFrom(app);
     const day = toDay('1950-06-01');
 
     expect(chainOn(BLOEMFONTEIN, day, lookup)).toEqual([
@@ -316,7 +319,10 @@ describe('lookupOf', () => {
     const { features } = boundaryFile(loadAppData(), []);
 
     expect(
-      features.filter(({ properties }) => properties.polity === 'south-africa')
+      features.filter(
+        ({ properties }) =>
+          'polity' in properties && properties.polity === 'south-africa'
+      )
     ).toEqual([]);
   });
 });

@@ -5,7 +5,6 @@ import type {
   BoundaryData,
   BoundaryVersion,
   Day,
-  Source,
 } from '#ks/lib/domain/boundaries/types.ts';
 import type { BorderFeature, Coast } from '#ks/lib/domain/map/borders/types.ts';
 import type {

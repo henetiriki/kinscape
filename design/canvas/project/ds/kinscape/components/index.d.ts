@@ -428,6 +428,26 @@ declare const nameRow: z.ZodObject<{
     validFrom: z.ZodPipe<z.ZodNumber, z.ZodTransform<import("./types.ts").Day, number>>;
     validTo: z.ZodNullable<z.ZodPipe<z.ZodNumber, z.ZodTransform<import("./types.ts").Day, number>>>;
 }, z.core.$strip>;
+declare const typeRow: z.ZodObject<{
+    polity: z.ZodString;
+    type: z.ZodEnum<{
+        district: "district";
+        province: "province";
+        country: "country";
+        colony: "colony";
+        republic: "republic";
+        protectorate: "protectorate";
+        homeland: "homeland";
+    }>;
+    validFrom: z.ZodPipe<z.ZodNumber, z.ZodTransform<import("./types.ts").Day, number>>;
+    validTo: z.ZodNullable<z.ZodPipe<z.ZodNumber, z.ZodTransform<import("./types.ts").Day, number>>>;
+}, z.core.$strip>;
+declare const parentRow: z.ZodObject<{
+    child: z.ZodString;
+    parent: z.ZodString;
+    validFrom: z.ZodPipe<z.ZodNumber, z.ZodTransform<import("./types.ts").Day, number>>;
+    validTo: z.ZodNullable<z.ZodPipe<z.ZodNumber, z.ZodTransform<import("./types.ts").Day, number>>>;
+}, z.core.$strip>;
 declare const sourceRow: z.ZodObject<{
     attribution: z.ZodString;
     author: z.ZodString;
@@ -443,8 +463,10 @@ declare const sourceRow: z.ZodObject<{
 export type BoundaryData = {
     boundaries: BoundaryVersion[];
     names: PolityName[];
+    parents: PolityParent[];
     polities: Polity[];
     sources: Source[];
+    types: PolityType[];
 };
 export type BoundaryVersion = {
     file: string;
@@ -457,6 +479,8 @@ export type Day = {
 export type Source = z.output<typeof sourceRow>;
 type Polity = z.output<typeof polityRow>;
 type PolityName = z.output<typeof nameRow>;
+type PolityParent = z.output<typeof parentRow>;
+type PolityType = z.output<typeof typeRow>;
 
 /**
  * A GEDCOM date. `date1` and `date2` are `1850`, `1850-03` or `1850-03-15`.

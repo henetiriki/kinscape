@@ -17,8 +17,10 @@ import {
 const dataOf = (cited: string[], sources: Source[]): BoundaryData => ({
   boundaries: cited.map(id => ({ source: id }) as BoundaryVersion),
   names: [],
+  parents: [],
   polities: [],
   sources,
+  types: [],
 });
 
 // NFR-08

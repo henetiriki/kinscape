@@ -66,21 +66,55 @@ const holders = <T extends Pick<Version, 'geometry'>>(
 const byName = (a: PolityRow, b: PolityRow): number =>
   a.name.localeCompare(b.name, 'en') || a.polity.localeCompare(b.polity, 'en');
 
+type Held = readonly Pick<Version, 'polity' | 'validFrom' | 'validTo'>[];
+
+/** The row of `polity` on `day`. A Polity with no name on that day gives none. */
+const rowOn = (
+  day: Day,
+  polity: string,
+  { names, types }: Pick<PolityLookup, 'names' | 'types'>
+): PolityRow[] => {
+  const name = names.find(
+    row => row.polity === polity && isCurrentOn(row, day)
+  );
+  const type = types.find(
+    row => row.polity === polity && isCurrentOn(row, day)
+  );
+
+  return name
+    ? [{ name: name.name, polity, ...(type && { type: type.type }) }]
+    : [];
+};
+
 /** A row for each holder that is current on `day`. A holder with no name on that day gives none. */
 const rowsOn = (
   day: Day,
-  held: readonly Pick<Version, 'polity' | 'validFrom' | 'validTo'>[],
-  names: PolityLookup['names']
+  held: Held,
+  lookup: Pick<PolityLookup, 'names' | 'types'>
 ): PolityRow[] =>
   current(held, day)
-    .flatMap(({ polity }) => {
-      const row = names.find(
-        name => name.polity === polity && isCurrentOn(name, day)
-      );
-
-      return row ? [{ name: row.name, polity }] : [];
-    })
+    .flatMap(({ polity }) => rowOn(day, polity, lookup))
     .sort(byName);
+
+/** The parents of `rows` on `day` that are not rows too, once for each parent. They sort by name. */
+const parentsOn = (
+  day: Day,
+  rows: readonly PolityRow[],
+  lookup: Pick<PolityLookup, 'names' | 'parents' | 'types'>
+): PolityRow[] => {
+  const children = new Set(rows.map(({ polity }) => polity));
+  const parents = new Set(
+    current(lookup.parents, day)
+      .filter(
+        ({ child, parent }) => children.has(child) && !children.has(parent)
+      )
+      .map(({ parent }) => parent)
+  );
+
+  return [...parents]
+    .flatMap(polity => rowOn(day, polity, lookup))
+    .sort(byName);
+};
 
 /** `range.validFrom`, and each day inside `range` on which a row starts or ends. */
 const changeDays = (range: Validity, rows: readonly Validity[]): Day[] => {
@@ -96,17 +130,24 @@ const changeDays = (range: Validity, rows: readonly Validity[]): Day[] => {
   return [...new Set([range.validFrom, ...inside])].sort((a, b) => a - b);
 };
 
-const sameNames = (a: readonly PolityRow[], b: readonly PolityRow[]) =>
-  a.length === b.length && a.every((row, index) => row.name === b[index].name);
+const sameRows = (a: readonly PolityRow[], b: readonly PolityRow[]) =>
+  a.length === b.length &&
+  a.every(
+    (row, index) => row.name === b[index].name && row.type === b[index].type
+  );
 
-/** Joins each two next parts whose name lists are equal. The joined part keeps the rows of its first day. */
+/** Joins each two next parts whose rows and parents have equal names and types. The joined part keeps the rows of its first day. */
 const join = (parts: readonly PolityPart[]): PolityPart[] => {
   const joined: PolityPart[] = [];
 
   for (const part of parts) {
     const last = joined.at(-1);
 
-    if (last && sameNames(last.rows, part.rows)) {
+    if (
+      last &&
+      sameRows(last.rows, part.rows) &&
+      sameRows(last.parents, part.parents)
+    ) {
       last.validTo = part.validTo;
     } else {
       joined.push({ ...part });
@@ -116,23 +157,33 @@ const join = (parts: readonly PolityPart[]): PolityPart[] => {
   return joined;
 };
 
-/**
- * The lookup that holds only the versions whose shape holds `point`, and the names of their Polities.
- * `politiesOver` gives the same parts on it as on `lookup`, and scans only those versions. Use it for
- * many ranges at one point.
- */
-export const lookupFor = (
-  point: Point,
-  { boundaries, names }: PolityLookup
+/** `held`, with the names, types and parent rows of its Polities, and the names and types of those parents. */
+const narrow = (
+  held: PolityLookup['boundaries'],
+  { names, parents, types }: PolityLookup
 ): PolityLookup => {
-  const held = holders(point, boundaries);
   const polities = new Set(held.map(({ polity }) => polity));
+  const ownParents = parents.filter(({ child }) => polities.has(child));
+  const known = new Set([
+    ...polities,
+    ...ownParents.map(({ parent }) => parent),
+  ]);
 
   return {
     boundaries: held,
-    names: names.filter(({ polity }) => polities.has(polity)),
+    names: names.filter(({ polity }) => known.has(polity)),
+    parents: ownParents,
+    types: types.filter(({ polity }) => known.has(polity)),
   };
 };
+
+/**
+ * The lookup that holds only the versions whose shape holds `point`. It also holds the names, types and
+ * parent rows of their Polities, and the names and types of those parents. `politiesOver` gives the same
+ * parts on it as on `lookup`, and scans only those versions. Use it for many ranges at one point.
+ */
+export const lookupFor = (point: Point, lookup: PolityLookup): PolityLookup =>
+  narrow(holders(point, lookup.boundaries), lookup);
 
 /**
  * The Polities whose shape holds `point` on `day`, each with its name on that day. They sort by name,
@@ -141,18 +192,19 @@ export const lookupFor = (
 export const politiesAt = (
   point: Point,
   day: Day,
-  { boundaries, names }: PolityLookup
-): PolityRow[] => rowsOn(day, holders(point, current(boundaries, day)), names);
+  { boundaries, names, types }: PolityLookup
+): PolityRow[] =>
+  rowsOn(day, holders(point, current(boundaries, day)), { names, types });
 
 /**
  * The Polities that hold `point` over `range`, as parts in date order. A part has the rows of its first
- * day. Two next parts with equal name lists join, even if the Polity changes. The parts cover the whole
- * range. An empty range gives no part.
+ * day, and their parents. Two next parts join if their rows and parents have equal names and types, even
+ * if the Polity changes. The parts cover the whole range. An empty range gives no part.
  */
 export const politiesOver = (
   point: Point,
   range: Validity,
-  { boundaries, names }: PolityLookup
+  lookup: PolityLookup
 ): PolityPart[] => {
   if (range.validTo !== null && range.validTo <= range.validFrom) {
     return [];
@@ -160,17 +212,26 @@ export const politiesOver = (
 
   const held = holders(
     point,
-    boundaries.filter(version => overlaps(version, range))
+    lookup.boundaries.filter(version => overlaps(version, range))
   );
-  const polities = new Set(held.map(({ polity }) => polity));
-  const named = names.filter(({ polity }) => polities.has(polity));
-  const starts = changeDays(range, [...held, ...named]);
+  const own = narrow(held, lookup);
+  const starts = changeDays(range, [
+    ...held,
+    ...own.names,
+    ...own.types,
+    ...own.parents,
+  ]);
 
   return join(
-    starts.map((validFrom, index) => ({
-      rows: rowsOn(validFrom, held, named),
-      validFrom,
-      validTo: starts[index + 1] ?? range.validTo,
-    }))
+    starts.map((validFrom, index) => {
+      const rows = rowsOn(validFrom, held, own);
+
+      return {
+        parents: parentsOn(validFrom, rows, own),
+        rows,
+        validFrom,
+        validTo: starts[index + 1] ?? range.validTo,
+      };
+    })
   );
 };

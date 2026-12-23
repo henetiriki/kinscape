@@ -3,6 +3,12 @@ import { describe, expect, it } from 'vitest';
 import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
+import { CHAIN_DAYS, polityPart } from '@ks/lib/design/samples.mts';
+import {
+  BLOEMFONTEIN,
+  JOHANNESBURG,
+  MASERU,
+} from '@ks/lib/domain/boundaries/__tests__/points';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { chainOf, chainRowsOf, savedText } from '@ks/lib/domain/pins/chain.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
@@ -19,10 +25,30 @@ const dateOf = (from: string, to: string) =>
 
 const row = (name: string) => ({ name, polity: name });
 const part = (from: string, to: null | string, ...names: string[]) => ({
+  parents: [],
   rows: names.map(row),
   validFrom: toDay(from),
   validTo: to === null ? null : toDay(to),
 });
+
+/** The rows of a Pin at Bloemfontein from 1955 to 1965: the Union becomes the Republic. */
+const FREE_STATE_1955_TO_1965 = [
+  {
+    days: '1 January 1955 – 31 December 1965',
+    name: 'Orange Free State',
+    type: 'Province',
+  },
+  {
+    days: '1 January 1955 – 30 May 1961',
+    name: 'Union of South Africa',
+    type: 'Country',
+  },
+  {
+    days: '31 May 1961 – 31 December 1965',
+    name: 'Republic of South Africa',
+    type: 'Country',
+  },
+];
 
 describe('chainRowsOf', () => {
   // PIN-05
@@ -30,6 +56,24 @@ describe('chainRowsOf', () => {
     expect(
       chainRowsOf([part('1950-01-01', '1951-01-01', 'Orange Free State')])
     ).toEqual([{ name: 'Orange Free State' }]);
+  });
+
+  // PIN-05, BND-03
+  it('gives the rows of one part, then its parents, with their types and no days', () => {
+    expect(
+      chainRowsOf([
+        polityPart(
+          '1950-01-01',
+          '1951-01-01',
+          'Orange Free State',
+          'province',
+          { name: 'Union of South Africa', type: 'country' }
+        ),
+      ])
+    ).toEqual([
+      { name: 'Orange Free State', type: 'Province' },
+      { name: 'Union of South Africa', type: 'Country' },
+    ]);
   });
 
   // PIN-05
@@ -42,6 +86,48 @@ describe('chainRowsOf', () => {
     ).toEqual([
       { days: '1 January 1990 – 26 April 1994', name: 'Transvaal' },
       { days: '27 April 1994 – 2 July 1995', name: 'Gauteng' },
+    ]);
+  });
+
+  // PIN-05
+  it('joins a row and a parent that keep their name and type over neighbouring parts', () => {
+    expect(
+      chainRowsOf([
+        polityPart(
+          '1955-01-01',
+          '1961-05-31',
+          'Orange Free State',
+          'province',
+          { name: 'Union of South Africa', type: 'country' }
+        ),
+        polityPart(
+          '1961-05-31',
+          '1966-01-01',
+          'Orange Free State',
+          'province',
+          { name: 'Republic of South Africa', type: 'country' }
+        ),
+      ])
+    ).toEqual(FREE_STATE_1955_TO_1965);
+  });
+
+  // PIN-05
+  it('keeps two rows of one name apart if their types differ', () => {
+    expect(
+      chainRowsOf([
+        polityPart('1960-01-01', '1968-09-06', 'Swaziland', 'province', {
+          name: 'X',
+          type: 'country',
+        }),
+        polityPart('1968-09-06', '1971-01-01', 'Swaziland', 'country', {
+          name: 'X',
+          type: 'country',
+        }),
+      ]).map(({ name, type }) => [name, type])
+    ).toEqual([
+      ['Swaziland', 'Province'],
+      ['Swaziland', 'Country'],
+      ['X', 'Country'],
     ]);
   });
 
@@ -100,6 +186,21 @@ describe('savedText', () => {
   });
 
   // PIN-05
+  it('names the row and its parents for one part with one row', () => {
+    expect(
+      savedText([
+        polityPart(
+          '1950-01-01',
+          '1951-01-01',
+          'Orange Free State',
+          'province',
+          { name: 'Union of South Africa', type: 'country' }
+        ),
+      ])
+    ).toBe('Pin saved. Orange Free State, Union of South Africa');
+  });
+
+  // PIN-05
   it('counts different names', () => {
     expect(
       savedText([
@@ -112,6 +213,13 @@ describe('savedText', () => {
   });
 
   // PIN-05
+  it('counts the rows, not the parents, for one part with two rows', () => {
+    expect(savedText([part('1990-01-01', '1991-01-01', 'A', 'B')])).toBe(
+      'Pin saved. 2 polities'
+    );
+  });
+
+  // PIN-05
   it('says that no boundary is known', () => {
     expect(savedText([part('1850-01-01', '1851-01-01')])).toBe(
       'Pin saved. No boundary known on its date'
@@ -121,7 +229,12 @@ describe('savedText', () => {
 });
 
 describe('chainOf', () => {
-  const lookup: PolityLookup = { boundaries: [], names: [] };
+  const lookup: PolityLookup = {
+    boundaries: [],
+    names: [],
+    parents: [],
+    types: [],
+  };
   const place = { latitude: -26, longitude: 28 };
 
   // PIN-05
@@ -135,6 +248,7 @@ describe('chainOf', () => {
       )
     ).toEqual([
       {
+        parents: [],
         rows: [],
         validFrom: toDay('1950-01-01'),
         validTo: toDay('1951-01-01'),
@@ -151,14 +265,20 @@ describe('chainOf', () => {
         place,
         lookup
       )
-    ).toEqual([{ rows: [], validFrom: toDay('1960-01-01'), validTo: null }]);
+    ).toEqual([
+      {
+        parents: [],
+        rows: [],
+        validFrom: toDay('1960-01-01'),
+        validTo: null,
+      },
+    ]);
   });
 });
 
 describe('the chain on the data of main', () => {
   const DATA = loadAppData();
-  const JOHANNESBURG = { latitude: -26.2041, longitude: 28.0473 };
-  const BLOEMFONTEIN = { latitude: -29.0852, longitude: 26.1596 };
+  const MBABANE = { latitude: -26.3167, longitude: 31.1333 };
 
   /** The chain of a Pin that shows from `from` to the day before `to`. */
   const over = (place: typeof JOHANNESBURG, from: string, to: string) =>
@@ -169,33 +289,102 @@ describe('the chain on the data of main', () => {
       DATA
     );
 
-  // PIN-05
-  it('names the Orange Free State for a Pin at Bloemfontein dated 1950', () => {
+  // PIN-05, BND-03
+  it('names the Orange Free State and the Union for a Pin at Bloemfontein dated 1950', () => {
     const parts = over(BLOEMFONTEIN, '1950-01-01', '1951-01-01');
 
-    expect(chainRowsOf(parts)).toEqual([{ name: 'Orange Free State' }]);
+    expect(chainRowsOf(parts)).toEqual([
+      { name: 'Orange Free State', type: 'Province' },
+      { name: 'Union of South Africa', type: 'Country' },
+    ]);
+    expect(savedText(parts)).toBe(
+      'Pin saved. Orange Free State, Union of South Africa'
+    );
+  });
+
+  // PIN-05
+  it('names the Republic for a Pin at Bloemfontein dated 1970', () => {
+    expect(
+      chainRowsOf(over(BLOEMFONTEIN, '1970-01-01', '1971-01-01')).map(
+        ({ name }) => name
+      )
+    ).toEqual(['Orange Free State', 'Republic of South Africa']);
+  });
+
+  // PIN-05
+  it('names the Free State for a Pin at Bloemfontein dated 2000', () => {
+    expect(
+      chainRowsOf(over(BLOEMFONTEIN, '2000-01-01', '2001-01-01')).map(
+        ({ name }) => name
+      )
+    ).toEqual(['Free State', 'Republic of South Africa']);
+  });
+
+  // BND-03
+  it('gives Basutoland as a Colony and no other row for a Pin at Maseru dated 1950', () => {
+    const parts = over(MASERU, '1950-01-01', '1951-01-01');
+
+    expect(chainRowsOf(parts)).toEqual([
+      { name: 'Basutoland', type: 'Colony' },
+    ]);
+    expect(savedText(parts)).toBe('Pin saved. Basutoland');
+  });
+
+  // PIN-05
+  it('gives four rows for a Pin at Johannesburg from 1990 to 2000', () => {
+    const parts = over(JOHANNESBURG, '1990-01-01', '2001-01-01');
+
+    expect(chainRowsOf(parts)).toEqual(CHAIN_DAYS);
+    expect(savedText(parts)).toBe('Pin saved. 3 polities');
+  });
+
+  // PIN-05
+  it('gives three rows for a Pin at Bloemfontein from 1955 to 1965', () => {
+    const parts = over(BLOEMFONTEIN, '1955-01-01', '1966-01-01');
+
+    expect(chainRowsOf(parts)).toEqual(FREE_STATE_1955_TO_1965);
     expect(savedText(parts)).toBe('Pin saved. Orange Free State');
   });
 
   // PIN-05
-  it('gives three rows, each with its days, for a Pin at Johannesburg from 1990 to 2000', () => {
-    const parts = over(JOHANNESBURG, '1990-01-01', '2001-01-01');
-
-    expect(chainRowsOf(parts)).toEqual([
-      { days: '1 January 1990 – 26 April 1994', name: 'Transvaal' },
+  it('gives Swaziland twice for a Pin at Mbabane from 1960 to 1970', () => {
+    expect(chainRowsOf(over(MBABANE, '1960-01-01', '1971-01-01'))).toEqual([
       {
-        days: '27 April 1994 – 2 July 1995',
-        name: 'Pretoria-Witwatersrand-Vereeniging',
+        days: '1 January 1960 – 5 September 1968',
+        name: 'Swaziland',
+        type: 'Protectorate',
       },
-      { days: '3 July 1995 – 31 December 2000', name: 'Gauteng' },
+      {
+        days: '6 September 1968 – 31 December 1970',
+        name: 'Swaziland',
+        type: 'Country',
+      },
     ]);
-    expect(savedText(parts)).toBe('Pin saved. 3 polities');
   });
 
   // PIN-05
   it('names Transvaal in the toast for a Pin at Johannesburg from 1900 to 1920', () => {
     expect(savedText(over(JOHANNESBURG, '1900-01-01', '1921-01-01'))).toBe(
       'Pin saved. Transvaal'
+    );
+  });
+
+  // PIN-05
+  it('gives the days of Transvaal and the Union for a Pin at Johannesburg from 1900 to 1920', () => {
+    expect(chainRowsOf(over(JOHANNESBURG, '1900-01-01', '1921-01-01'))).toEqual(
+      [
+        { days: '1 January 1900 – 30 May 1910', name: 'No boundary known' },
+        {
+          days: '31 May 1910 – 31 December 1920',
+          name: 'Transvaal',
+          type: 'Province',
+        },
+        {
+          days: '31 May 1910 – 31 December 1920',
+          name: 'Union of South Africa',
+          type: 'Country',
+        },
+      ]
     );
   });
 
@@ -208,16 +397,6 @@ describe('the chain on the data of main', () => {
   });
 
   // PIN-05
-  it('shows "No boundary known" and then Transvaal for a Pin at Johannesburg from 1905 to 1911', () => {
-    expect(chainRowsOf(over(JOHANNESBURG, '1905-01-01', '1912-01-01'))).toEqual(
-      [
-        { days: '1 January 1905 – 30 May 1910', name: 'No boundary known' },
-        { days: '31 May 1910 – 31 December 1911', name: 'Transvaal' },
-      ]
-    );
-  });
-
-  // PIN-05
   it('names Transvaal for a Pin dated 1950 of a Person born in 1960 (D1)', () => {
     const parts = chainOf(
       { date: dateOf('1950-01-01', '1951-01-01') },
@@ -226,6 +405,8 @@ describe('the chain on the data of main', () => {
       DATA
     );
 
-    expect(savedText(parts)).toBe('Pin saved. Transvaal');
+    expect(savedText(parts)).toBe(
+      'Pin saved. Transvaal, Union of South Africa'
+    );
   });
 });

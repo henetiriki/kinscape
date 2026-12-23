@@ -65,7 +65,7 @@ import { useAddPin } from '@ks/app/@map/useAddPin';
 
 // PIN-01, NFR-05
 const MAP_PIN = { id: 'mapped' };
-const CHAIN = [{ rows: [], validFrom: 1, validTo: 2 }];
+const CHAIN = [{ parents: [], rows: [], validFrom: 1, validTo: 2 }];
 const onSaved = vi.fn();
 const PIN_1 = '01900000-0000-7000-b000-0000000000d1' as PinId;
 const PIN_2 = '01900000-0000-7000-b000-0000000000d2' as PinId;

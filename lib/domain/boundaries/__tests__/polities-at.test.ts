@@ -9,6 +9,11 @@ import type {
 } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { BoundaryData, Day } from '@ks/lib/domain/boundaries/types.ts';
 
+import {
+  BLOEMFONTEIN,
+  JOHANNESBURG,
+  MASERU,
+} from '@ks/lib/domain/boundaries/__tests__/points';
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
   lookupFor,
@@ -28,9 +33,6 @@ vi.mock('@turf/boolean-point-in-polygon', async importOriginal => {
 
 const DATA = loadAppData();
 
-const JOHANNESBURG = { latitude: -26.2041, longitude: 28.0473 };
-const BLOEMFONTEIN = { latitude: -29.0852, longitude: 26.1596 };
-const MASERU = { latitude: -29.3167, longitude: 27.4833 };
 const SEA = { latitude: -34.5, longitude: 17 };
 
 /** A part as the date strings and names of the Spec. */
@@ -50,21 +52,25 @@ describe('politiesAt on the data of main', () => {
   // MAP-07
   it('finds Transvaal for Johannesburg on 1950-01-01', () => {
     expect(politiesAt(JOHANNESBURG, toDay('1950-01-01'), DATA)).toEqual([
-      { name: 'Transvaal', polity: 'transvaal' },
+      { name: 'Transvaal', polity: 'transvaal', type: 'province' },
     ]);
   });
 
   // PIN-05
   it('finds the Orange Free State for Bloemfontein on 1950-01-01', () => {
     expect(politiesAt(BLOEMFONTEIN, toDay('1950-01-01'), DATA)).toEqual([
-      { name: 'Orange Free State', polity: 'orange-free-state' },
+      {
+        name: 'Orange Free State',
+        polity: 'orange-free-state',
+        type: 'province',
+      },
     ]);
   });
 
   // PIN-05
   it('finds Basutoland for Maseru on 1950-01-01', () => {
     expect(politiesAt(MASERU, toDay('1950-01-01'), DATA)).toEqual([
-      { name: 'Basutoland', polity: 'lesotho' },
+      { name: 'Basutoland', polity: 'lesotho', type: 'colony' },
     ]);
   });
 
@@ -128,20 +134,25 @@ describe('politiesOver on the data of main', () => {
 
   // MAP-07
   it.each([
-    [JOHANNESBURG, '1950-01-01'],
-    [BLOEMFONTEIN, '1990-06-01'],
-    [MASERU, '1950-01-01'],
-    [JOHANNESBURG, '1850-01-01'],
-    [SEA, '1950-01-01'],
+    [JOHANNESBURG, '1950-01-01', ['Union of South Africa']],
+    [BLOEMFONTEIN, '1990-06-01', ['Republic of South Africa']],
+    [MASERU, '1950-01-01', []],
+    [JOHANNESBURG, '1850-01-01', []],
+    [SEA, '1950-01-01', []],
   ])(
     'gives one part with the rows of the day for a range of one day',
-    (point, date) => {
+    (point, date, parents) => {
       const day = toDay(date);
 
       expect(
         politiesOver(point, { validFrom: day, validTo: asDay(day + 1) }, DATA)
       ).toEqual([
         {
+          parents: parents.map(name => ({
+            name,
+            polity: 'south-africa',
+            type: 'country',
+          })),
           rows: politiesAt(point, day, DATA),
           validFrom: day,
           validTo: asDay(day + 1),
@@ -230,6 +241,8 @@ const THREE_SHAPES: PolityLookup = {
     { name: 'Same', polity: 'a', validFrom: day(0), validTo: null },
     { name: 'Another', polity: 'c', validFrom: day(0), validTo: null },
   ],
+  parents: [],
+  types: [],
 };
 
 describe('politiesAt and politiesOver on fixtures', () => {
@@ -302,6 +315,8 @@ describe('politiesAt and politiesOver on fixtures', () => {
     const lookup: PolityLookup = {
       boundaries: [A_FOREVER],
       names: [{ name: 'A', polity: 'a', validFrom: day(10), validTo: null }],
+      parents: [],
+      types: [],
     };
 
     expect(politiesAt(POINT, day(5), lookup)).toEqual([]);
@@ -326,6 +341,8 @@ describe('politiesAt and politiesOver on fixtures', () => {
         ...A_RENAMED_AT_10,
         { name: 'B', polity: 'b', validFrom: day(15), validTo: day(18) },
       ],
+      parents: [],
+      types: [],
     };
 
     expect(
@@ -362,6 +379,8 @@ describe('politiesAt and politiesOver on fixtures', () => {
           validTo: validTo === null ? null : day(validTo),
         },
       ],
+      parents: [],
+      types: [],
     });
 
     // MAP-07
@@ -407,12 +426,15 @@ describe('politiesAt and politiesOver on fixtures', () => {
         { name: 'Same', polity: 'old', validFrom: day(0), validTo: day(10) },
         { name: 'Same', polity: 'new', validFrom: day(10), validTo: null },
       ],
+      parents: [],
+      types: [],
     };
 
     expect(
       politiesOver(POINT, { validFrom: day(0), validTo: day(30) }, lookup)
     ).toEqual([
       {
+        parents: [],
         rows: [{ name: 'Same', polity: 'old' }],
         validFrom: day(0),
         validTo: day(30),
@@ -435,6 +457,8 @@ describe('politiesAt and politiesOver on fixtures', () => {
         validFrom: day(0),
         validTo: null,
       })),
+      parents: [],
+      types: [],
     };
 
     expect(
@@ -458,6 +482,8 @@ describe('politiesAt and politiesOver on the edges of a shape', () => {
   ) => ({
     boundaries: [{ geometry, polity: 'a', validFrom: day(0), validTo: null }],
     names: [{ name: 'A', polity: 'a', validFrom: day(0), validTo: null }],
+    parents: [],
+    types: [],
   });
 
   // MAP-07
@@ -500,12 +526,104 @@ describe('politiesAt and politiesOver on the edges of a shape', () => {
   });
 });
 
+/** Polity `a` has a type that changes on day 10, and the parent `p`, which is renamed on day 20. */
+const A_AND_PARENT: PolityLookup = {
+  boundaries: [A_FOREVER],
+  names: [
+    { name: 'A', polity: 'a', validFrom: day(0), validTo: null },
+    { name: 'P', polity: 'p', validFrom: day(0), validTo: day(20) },
+    { name: 'P2', polity: 'p', validFrom: day(20), validTo: null },
+  ],
+  parents: [{ child: 'a', parent: 'p', validFrom: day(0), validTo: null }],
+  types: [
+    { polity: 'a', type: 'province', validFrom: day(0), validTo: day(10) },
+    { polity: 'a', type: 'colony', validFrom: day(10), validTo: null },
+    { polity: 'p', type: 'country', validFrom: day(0), validTo: null },
+  ],
+};
+
+describe('politiesOver on types and parents', () => {
+  // BND-03
+  it('gives each row its type and each part its parents', () => {
+    expect(
+      politiesOver(POINT, { validFrom: day(0), validTo: day(5) }, A_AND_PARENT)
+    ).toEqual([
+      {
+        parents: [{ name: 'P', polity: 'p', type: 'country' }],
+        rows: [{ name: 'A', polity: 'a', type: 'province' }],
+        validFrom: day(0),
+        validTo: day(5),
+      },
+    ]);
+  });
+
+  // PIN-05
+  it('splits where a type changes and where the name of a parent changes', () => {
+    expect(
+      politiesOver(
+        POINT,
+        { validFrom: day(0), validTo: day(30) },
+        A_AND_PARENT
+      ).map(({ parents, rows, validFrom }) => [
+        rows[0].type,
+        parents[0].name,
+        validFrom,
+      ])
+    ).toEqual([
+      ['province', 'P', 0],
+      ['colony', 'P', 10],
+      ['colony', 'P2', 20],
+    ]);
+  });
+
+  // PIN-05
+  it('gives no parent for a Polity with no parent row, or with a parent that has no name', () => {
+    const lookup: PolityLookup = {
+      ...A_AND_PARENT,
+      names: [A_AND_PARENT.names[0]],
+    };
+
+    expect(
+      politiesOver(POINT, { validFrom: day(0), validTo: day(5) }, lookup)[0]
+        .parents
+    ).toEqual([]);
+  });
+
+  // PIN-05
+  it('shows a parent once if its shape also holds the point', () => {
+    const lookup: PolityLookup = {
+      ...A_AND_PARENT,
+      boundaries: [A_FOREVER, { ...A_FOREVER, polity: 'p' }],
+    };
+    const [part] = politiesOver(
+      POINT,
+      { validFrom: day(0), validTo: day(5) },
+      lookup
+    );
+
+    expect(part.rows.map(({ name }) => name)).toEqual(['A', 'P']);
+    expect(part.parents).toEqual([]);
+  });
+
+  // PIN-05
+  it('gives a row with no type if the Polity has none on the day', () => {
+    const lookup: PolityLookup = { ...A_AND_PARENT, types: [] };
+
+    expect(
+      politiesOver(POINT, { validFrom: day(0), validTo: day(5) }, lookup)[0]
+        .rows
+    ).toEqual([{ name: 'A', polity: 'a' }]);
+  });
+});
+
 describe('politiesOver on ranges with no end and on parts that look alike', () => {
   // MAP-07
   it('splits a range with no end where a name changes', () => {
     const lookup: PolityLookup = {
       boundaries: [A_FOREVER],
       names: [...A_RENAMED_AT_10],
+      parents: [],
+      types: [],
     };
 
     expect(parts(lookup, 2, null)).toEqual([
@@ -528,6 +646,8 @@ describe('politiesOver on ranges with no end and on parts that look alike', () =
         { name: 'B', polity: 'b', validFrom: day(0), validTo: day(10) },
         { name: 'C', polity: 'b', validFrom: day(10), validTo: null },
       ],
+      parents: [],
+      types: [],
     };
 
     expect(parts(lookup, 0, 20)).toEqual([
@@ -554,12 +674,30 @@ describe('lookupFor', () => {
         { name: 'A', polity: 'a', validFrom: day(0), validTo: null },
         { name: 'B', polity: 'b', validFrom: day(0), validTo: null },
       ],
+      parents: [],
+      types: [],
     };
 
     expect(lookupFor(POINT, lookup)).toEqual({
       boundaries: [lookup.boundaries[0]],
       names: [lookup.names[0]],
+      parents: [],
+      types: [],
     });
+  });
+
+  // PIN-05
+  it('keeps the parent rows of the held Polities, and the names and types of their parents', () => {
+    const other = { validFrom: day(0), validTo: null };
+    const lookup: PolityLookup = {
+      ...A_AND_PARENT,
+      names: [...A_AND_PARENT.names, { ...other, name: 'Q', polity: 'q' }],
+      parents: [...A_AND_PARENT.parents, { ...other, child: 'q', parent: 'p' }],
+      types: [...A_AND_PARENT.types, { ...other, polity: 'q', type: 'colony' }],
+    };
+    const narrow = lookupFor(POINT, lookup);
+
+    expect(narrow).toEqual(A_AND_PARENT);
   });
 
   // PIN-05

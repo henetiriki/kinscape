@@ -286,5 +286,7 @@ describe('lookupOf', () => {
       { name: 'Old', polity: 'a', validFrom: 0, validTo: 10 },
       { name: 'New', polity: 'a', validFrom: 10, validTo: null },
     ]);
+    expect(lookup.parents).toEqual([]);
+    expect(lookup.types).toEqual([]);
   });
 });

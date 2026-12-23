@@ -8,12 +8,16 @@ export type PolityLookup = {
     'geometry' | 'polity' | 'validFrom' | 'validTo'
   >[];
   names: Pick<Name, 'name' | 'polity' | 'validFrom' | 'validTo'>[];
+  parents: BoundaryData['parents'];
+  types: BoundaryData['types'];
 };
 
-/** The days that a list of rows holds. A joined part holds the rows of its first day. */
-export type PolityPart = { rows: PolityRow[] } & Validity;
+/** The days that a list of rows holds. A joined part holds the rows of its first day. `parents` are the parents of its rows on its first day. */
+export type PolityPart = { parents: PolityRow[]; rows: PolityRow[] } & Validity;
 
-/** A Polity that holds a point, and its name on the day. */
-export type PolityRow = Pick<Name, 'name' | 'polity'>;
+/** A Polity that holds a point, its name on the day and its data type on the day, such as `province`. */
+export type PolityRow = { type?: Type } & Pick<Name, 'name' | 'polity'>;
 
 type Name = BoundaryData['names'][number];
+
+type Type = BoundaryData['types'][number]['type'];

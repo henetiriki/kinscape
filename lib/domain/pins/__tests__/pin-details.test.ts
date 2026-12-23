@@ -39,7 +39,12 @@ const NAMES = {
   version: 4,
 };
 
-const EMPTY: PolityLookup = { boundaries: [], names: [] };
+const EMPTY: PolityLookup = {
+  boundaries: [],
+  names: [],
+  parents: [],
+  types: [],
+};
 
 // A square that holds `place`, valid from 1840.
 const HOLDING: PolityLookup = {
@@ -59,6 +64,8 @@ const HOLDING: PolityLookup = {
       validTo: null,
     },
   ],
+  parents: [],
+  types: [],
 };
 
 describe('pinDetails', () => {

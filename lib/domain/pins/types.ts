@@ -16,8 +16,8 @@ import type { Validity } from '@ks/lib/domain/validity/types.ts';
 /** The direction of the Branch filter. */
 export type Branch = (typeof BRANCHES)[number];
 
-/** A row of `ChainRows`. `days` is there only if the chain has more than one part. */
-export type ChainRow = { days?: string; name: string };
+/** A row of `ChainRows`. `days` is there only if the chain changes. `type` is the data type with a capital first letter, such as "Province". */
+export type ChainRow = { days?: string; name: string; type?: string };
 
 /**
  * What `checkPin` returns: the Pin, its new Place for a new point, and the `name` that the form

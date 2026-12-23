@@ -388,14 +388,20 @@ type SearchInput = Omit<ComponentProps<'input'>, 'aria-label' | 'className' | 'f
 export type PolityLookup = {
     boundaries: Pick<BoundaryData['boundaries'][number], 'geometry' | 'polity' | 'validFrom' | 'validTo'>[];
     names: Pick<Name, 'name' | 'polity' | 'validFrom' | 'validTo'>[];
+    parents: BoundaryData['parents'];
+    types: BoundaryData['types'];
 };
-/** The days that a list of rows holds. A joined part holds the rows of its first day. */
+/** The days that a list of rows holds. A joined part holds the rows of its first day. `parents` are the parents of its rows on its first day. */
 export type PolityPart = {
+    parents: PolityRow[];
     rows: PolityRow[];
 } & Validity;
-/** A Polity that holds a point, and its name on the day. */
-export type PolityRow = Pick<Name, 'name' | 'polity'>;
+/** A Polity that holds a point, its name on the day and its data type on the day, such as `province`. */
+export type PolityRow = {
+    type?: Type;
+} & Pick<Name, 'name' | 'polity'>;
 type Name = BoundaryData['names'][number];
+type Type = BoundaryData['types'][number]['type'];
 
 declare const boundaryFeature: z.ZodObject<{
     geometry: z.ZodObject<{
@@ -823,10 +829,11 @@ declare const pinUpdateSchema: z.ZodObject<{
 
 /** The direction of the Branch filter. */
 export type Branch = (typeof BRANCHES)[number];
-/** A row of `ChainRows`. `days` is there only if the chain has more than one part. */
+/** A row of `ChainRows`. `days` is there only if the chain changes. `type` is the data type with a capital first letter, such as "Province". */
 export type ChainRow = {
     days?: string;
     name: string;
+    type?: string;
 };
 /**
  * What `checkPin` returns: the Pin, its new Place for a new point, and the `name` that the form

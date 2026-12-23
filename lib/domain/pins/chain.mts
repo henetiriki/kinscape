@@ -1,6 +1,7 @@
 import type {
   PolityLookup,
   PolityPart,
+  PolityRow,
 } from '#ks/lib/domain/boundaries/lookup/types.ts';
 import type { Day } from '#ks/lib/domain/boundaries/types.ts';
 import type { ChainRow, Pin } from '#ks/lib/domain/pins/types.ts';
@@ -21,7 +22,7 @@ const dayText = (day: Day): string => {
 };
 
 /** The first day, and the day before the part ends. */
-const daysOf = ({ validFrom, validTo }: PolityPart): string =>
+const daysOf = ({ validFrom, validTo }: Validity): string =>
   validTo === null
     ? `From ${dayText(validFrom)}`
     : `${dayText(validFrom)} – ${dayText((validTo - 1) as Day)}`;
@@ -44,9 +45,72 @@ export const chainOf = (
     lookup
   );
 
+/** The data type with a capital first letter, such as "Province". A row with no type gives none. */
+const typeText = ({ type }: PolityRow): { type?: string } =>
+  type ? { type: type.charAt(0).toUpperCase() + type.slice(1) } : {};
+
+/** A row and the parts that it spans. */
+type Run = { first: number; last: number; row: PolityRow };
+
+/** One run for each row. A row joins the run of the part before it if both have the same name and type. */
+const runsOf = (
+  parts: readonly PolityPart[],
+  pick: (part: PolityPart) => PolityRow[]
+): Run[] => {
+  const runs: Run[] = [];
+
+  parts.forEach((part, index) => {
+    for (const row of pick(part)) {
+      const run = runs.find(
+        ({ last, row: other }) =>
+          last === index - 1 &&
+          other.name === row.name &&
+          other.type === row.type
+      );
+
+      if (run) {
+        run.last = index;
+      } else {
+        runs.push({ first: index, last: index, row });
+      }
+    }
+  });
+
+  return runs;
+};
+
+/** The rows of the parts, in date order. A part with no row gives "No boundary known" if `none` is true. */
+const rowsOfParts = (
+  parts: readonly PolityPart[],
+  pick: (part: PolityPart) => PolityRow[],
+  none: boolean
+): ChainRow[] => {
+  const runs = runsOf(parts, pick);
+  const empty = none
+    ? parts.flatMap((part, index) =>
+        part.rows.length === 0
+          ? [{ first: index, last: index, row: { name: NONE } as PolityRow }]
+          : []
+      )
+    : [];
+
+  return [...runs, ...empty]
+    .sort((a, b) => a.first - b.first)
+    .map(({ first, last, row }) => ({
+      days: daysOf({
+        validFrom: parts[first].validFrom,
+        validTo: parts[last].validTo,
+      }),
+      name: row.name,
+      ...typeText(row),
+    }));
+};
+
 /**
- * The rows of `ChainRows`. One part gives names. More parts give each Polity a row with its name and the
- * days of its part, and a part with no row reads "No boundary known". If no part has a row, the list is empty.
+ * The rows of `ChainRows`. One part gives its rows, then its parents, with no days. More parts give the
+ * rows of each part in date order, then the parents of each part. A row joins the row of the part before
+ * it if both have the same name and type, and takes the days of both. A part with no row reads "No
+ * boundary known". If no part has a row, the list is empty.
  */
 export const chainRowsOf = (parts: readonly PolityPart[]): ChainRow[] => {
   if (parts.every(({ rows }) => rows.length === 0)) {
@@ -54,20 +118,29 @@ export const chainRowsOf = (parts: readonly PolityPart[]): ChainRow[] => {
   }
 
   if (parts.length === 1) {
-    return parts[0].rows.map(({ name }) => ({ name }));
+    return [...parts[0].rows, ...parts[0].parents].map(row => ({
+      name: row.name,
+      ...typeText(row),
+    }));
   }
 
-  return parts.flatMap(part => {
-    const days = daysOf(part);
-
-    return part.rows.length === 0
-      ? [{ days, name: NONE }]
-      : part.rows.map(({ name }) => ({ days, name }));
-  });
+  return [
+    ...rowsOfParts(parts, ({ rows }) => rows, true),
+    ...rowsOfParts(parts, ({ parents }) => parents, false),
+  ];
 };
 
-/** The toast after a save. It counts the different names over all parts. */
+/**
+ * The toast after a save. One part with one row names that row and its parents. Each other chain counts
+ * the different names of the rows over all parts.
+ */
 export const savedText = (parts: readonly PolityPart[]): string => {
+  if (parts.length === 1 && parts[0].rows.length === 1) {
+    return `Pin saved. ${[...parts[0].rows, ...parts[0].parents]
+      .map(({ name }) => name)
+      .join(', ')}`;
+  }
+
   const names = [
     ...new Set(parts.flatMap(({ rows }) => rows.map(r => r.name))),
   ];

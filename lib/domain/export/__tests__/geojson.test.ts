@@ -5,6 +5,10 @@ import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
 import type { ExportReads } from '@ks/lib/domain/export/types.ts';
 
+import {
+  BLOEMFONTEIN,
+  JOHANNESBURG,
+} from '@ks/lib/domain/boundaries/__tests__/points';
 import { lookupFor } from '@ks/lib/domain/boundaries/polities-at.mts';
 import { EMPTY_READS } from '@ks/lib/domain/export/__tests__/empty-reads';
 import {
@@ -36,8 +40,6 @@ const EMPTY: PolityLookup = {
   types: [],
 };
 const DATA = loadAppData();
-const JOHANNESBURG = { latitude: -26.2041, longitude: 28.0473 };
-const BLOEMFONTEIN = { latitude: -29.0852, longitude: 26.1596 };
 
 /** The members that RFC 7946 sets for a FeatureCollection of Points and null geometries. */
 const featureCollection = z.strictObject({

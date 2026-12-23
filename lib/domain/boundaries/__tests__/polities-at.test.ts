@@ -134,21 +134,25 @@ describe('politiesOver on the data of main', () => {
 
   // MAP-07
   it.each([
-    [JOHANNESBURG, '1950-01-01'],
-    [BLOEMFONTEIN, '1990-06-01'],
-    [MASERU, '1950-01-01'],
-    [JOHANNESBURG, '1850-01-01'],
-    [SEA, '1950-01-01'],
+    [JOHANNESBURG, '1950-01-01', ['Union of South Africa']],
+    [BLOEMFONTEIN, '1990-06-01', ['Republic of South Africa']],
+    [MASERU, '1950-01-01', []],
+    [JOHANNESBURG, '1850-01-01', []],
+    [SEA, '1950-01-01', []],
   ])(
     'gives one part with the rows of the day for a range of one day',
-    (point, date) => {
+    (point, date, parents) => {
       const day = toDay(date);
 
       expect(
         politiesOver(point, { validFrom: day, validTo: asDay(day + 1) }, DATA)
       ).toEqual([
         {
-          parents: expect.any(Array),
+          parents: parents.map(name => ({
+            name,
+            polity: 'south-africa',
+            type: 'country',
+          })),
           rows: politiesAt(point, day, DATA),
           validFrom: day,
           validTo: asDay(day + 1),

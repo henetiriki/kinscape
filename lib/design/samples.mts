@@ -16,6 +16,7 @@ import type { ContestedYears, Epoch } from '#ks/lib/ui/types.ts';
 import { toDay } from '#ks/lib/domain/boundaries/model.mts';
 import { findPeople } from '#ks/lib/domain/persons/list.mts';
 import { EVENT_TYPES } from '#ks/lib/domain/pins/schemas.mts';
+import { capitalised } from '#ks/lib/domain/text/capitalised.mts';
 
 export const CHAIN = [
   { level: 'District', name: 'Kimberley' },
@@ -658,7 +659,7 @@ export const FILTER_BRANCH_PEOPLE = [
 ];
 export const FILTER_EVENT_TYPES = EVENT_TYPES.map(value => ({
   glyph: value,
-  label: `${value[0].toUpperCase()}${value.slice(1)}`,
+  label: capitalised(value),
   value,
 }));
 export const FILTER_PEOPLE = [{ label: 'Anyone', value: '' }];

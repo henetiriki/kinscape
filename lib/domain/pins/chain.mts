@@ -11,6 +11,7 @@ import type { Validity } from '#ks/lib/domain/validity/types.ts';
 import { fromDay } from '#ks/lib/domain/boundaries/model.mts';
 import { politiesOver } from '#ks/lib/domain/boundaries/polities-at.mts';
 import { MONTH_NAMES } from '#ks/lib/domain/dates/months.mts';
+import { capitalised } from '#ks/lib/domain/text/capitalised.mts';
 
 const NONE = 'No boundary known';
 
@@ -47,7 +48,7 @@ export const chainOf = (
 
 /** The data type with a capital first letter, such as "Province". A row with no type gives none. */
 const typeText = ({ type }: PolityRow): { type?: string } =>
-  type ? { type: type.charAt(0).toUpperCase() + type.slice(1) } : {};
+  type ? { type: capitalised(type) } : {};
 
 /** A row and the parts that it spans. */
 type Run = { first: number; last: number; row: PolityRow };

@@ -26,11 +26,12 @@ import {
   stepDay,
   yearOf,
 } from '@ks/lib/domain/map/map-date.mts';
+import { capitalised } from '@ks/lib/domain/text/capitalised.mts';
 
 import styles from '@ks/features/map/components/DateDock.module.css';
 
 const OPTIONS = PRECISIONS.map(precision => ({
-  label: precision[0].toUpperCase() + precision.slice(1),
+  label: capitalised(precision),
   value: precision,
 }));
 

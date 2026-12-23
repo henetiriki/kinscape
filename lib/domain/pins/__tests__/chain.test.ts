@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
-import { CHAIN_DAYS } from '@ks/lib/design/samples.mts';
+import { CHAIN_DAYS, polityPart } from '@ks/lib/design/samples.mts';
 import {
   BLOEMFONTEIN,
   JOHANNESBURG,
@@ -27,19 +27,6 @@ const row = (name: string) => ({ name, polity: name });
 const part = (from: string, to: null | string, ...names: string[]) => ({
   parents: [],
   rows: names.map(row),
-  validFrom: toDay(from),
-  validTo: to === null ? null : toDay(to),
-});
-
-/** A part with one typed row and one typed parent. */
-const typed = (
-  from: string,
-  to: null | string,
-  [name, type]: [string, 'country' | 'province'],
-  [parent, parentType]: [string, 'country' | 'province']
-) => ({
-  parents: [{ name: parent, polity: parent, type: parentType }],
-  rows: [{ name, polity: name, type }],
   validFrom: toDay(from),
   validTo: to === null ? null : toDay(to),
 });
@@ -75,11 +62,12 @@ describe('chainRowsOf', () => {
   it('gives the rows of one part, then its parents, with their types and no days', () => {
     expect(
       chainRowsOf([
-        typed(
+        polityPart(
           '1950-01-01',
           '1951-01-01',
-          ['Orange Free State', 'province'],
-          ['Union of South Africa', 'country']
+          'Orange Free State',
+          'province',
+          { name: 'Union of South Africa', type: 'country' }
         ),
       ])
     ).toEqual([
@@ -105,17 +93,19 @@ describe('chainRowsOf', () => {
   it('joins a row and a parent that keep their name and type over neighbouring parts', () => {
     expect(
       chainRowsOf([
-        typed(
+        polityPart(
           '1955-01-01',
           '1961-05-31',
-          ['Orange Free State', 'province'],
-          ['Union of South Africa', 'country']
+          'Orange Free State',
+          'province',
+          { name: 'Union of South Africa', type: 'country' }
         ),
-        typed(
+        polityPart(
           '1961-05-31',
           '1966-01-01',
-          ['Orange Free State', 'province'],
-          ['Republic of South Africa', 'country']
+          'Orange Free State',
+          'province',
+          { name: 'Republic of South Africa', type: 'country' }
         ),
       ])
     ).toEqual(FREE_STATE_1955_TO_1965);
@@ -125,18 +115,14 @@ describe('chainRowsOf', () => {
   it('keeps two rows of one name apart if their types differ', () => {
     expect(
       chainRowsOf([
-        typed(
-          '1960-01-01',
-          '1968-09-06',
-          ['Swaziland', 'province'],
-          ['X', 'country']
-        ),
-        typed(
-          '1968-09-06',
-          '1971-01-01',
-          ['Swaziland', 'country'],
-          ['X', 'country']
-        ),
+        polityPart('1960-01-01', '1968-09-06', 'Swaziland', 'province', {
+          name: 'X',
+          type: 'country',
+        }),
+        polityPart('1968-09-06', '1971-01-01', 'Swaziland', 'country', {
+          name: 'X',
+          type: 'country',
+        }),
       ]).map(({ name, type }) => [name, type])
     ).toEqual([
       ['Swaziland', 'Province'],
@@ -203,11 +189,12 @@ describe('savedText', () => {
   it('names the row and its parents for one part with one row', () => {
     expect(
       savedText([
-        typed(
+        polityPart(
           '1950-01-01',
           '1951-01-01',
-          ['Orange Free State', 'province'],
-          ['Union of South Africa', 'country']
+          'Orange Free State',
+          'province',
+          { name: 'Union of South Africa', type: 'country' }
         ),
       ])
     ).toBe('Pin saved. Orange Free State, Union of South Africa');

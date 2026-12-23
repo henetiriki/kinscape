@@ -178,9 +178,9 @@ const narrow = (
 };
 
 /**
- * The lookup that holds only the versions whose shape holds `point`, the names, types and parent rows of
- * their Polities, and the names and types of those parents. `politiesOver` gives the same parts on it as
- * on `lookup`, and scans only those versions. Use it for many ranges at one point.
+ * The lookup that holds only the versions whose shape holds `point`. It also holds the names, types and
+ * parent rows of their Polities, and the names and types of those parents. `politiesOver` gives the same
+ * parts on it as on `lookup`, and scans only those versions. Use it for many ranges at one point.
  */
 export const lookupFor = (point: Point, lookup: PolityLookup): PolityLookup =>
   narrow(holders(point, lookup.boundaries), lookup);

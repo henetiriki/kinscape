@@ -30,6 +30,7 @@ import {
 import { spanOf } from '#ks/lib/domain/pins/span.mts';
 import { endsOf } from '#ks/lib/domain/relationships/rules.mts';
 import { err, ok } from '#ks/lib/domain/result/result.mts';
+import { capitalised } from '#ks/lib/domain/text/capitalised.mts';
 import {
   MAX_LISTED,
   MAX_PINS,
@@ -55,10 +56,7 @@ const dateColumns = <Prefix extends string>(
       qualifier: date?.qualifier ?? null,
       validFrom: date?.validFrom ?? null,
       validTo: date?.validTo ?? null,
-    }).map(([key, value]) => [
-      `${prefix}${key[0].toUpperCase()}${key.slice(1)}`,
-      value,
-    ])
+    }).map(([key, value]) => [`${prefix}${capitalised(key)}`, value])
   ) as FuzzyDateColumnsOf<Prefix>;
 
 /** The FuzzyDate from stored parts, or undefined for no date. */

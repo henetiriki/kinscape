@@ -3,6 +3,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { Validity } from '@ks/lib/domain/validity/types.ts';
+
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 import { appCoast, appData, loadAppData } from '@ks/server/boundaries/app-data';
 
 const LICENSED = [
@@ -35,10 +39,57 @@ describe('loadAppData', () => {
   it("loads the repo's data without errors", () => {
     const data = loadAppData();
 
-    expect(data.polities).toHaveLength(15);
+    expect(data.polities).toHaveLength(16);
     expect(data.boundaries).toHaveLength(38);
-    expect(data.names).toHaveLength(24);
+    expect(data.names).toHaveLength(26);
+    expect(data.types).toHaveLength(18);
+    expect(data.parents).toHaveLength(13);
     expect(data.sources.length).toBeGreaterThan(0);
+  });
+
+  describe('types, parents and names on a day', () => {
+    const { names, parents, types } = loadAppData();
+    const on = <T extends Validity>(rows: T[], isoDate: string) =>
+      rows.filter(row => isCurrentOn(row, toDay(isoDate)));
+
+    // BND-03
+    it('gives the Orange Free State South Africa as its parent in 1950', () => {
+      const [row, ...rest] = on(
+        parents.filter(({ child }) => child === 'orange-free-state'),
+        '1950-01-01'
+      );
+      const [name] = on(
+        names.filter(({ polity }) => polity === row.parent),
+        '1950-01-01'
+      );
+
+      expect(rest).toEqual([]);
+      expect(row.parent).toBe('south-africa');
+      expect(name.name).toBe('Union of South Africa');
+    });
+
+    // BND-02
+    it('renames South Africa on 31 May 1961', () => {
+      const nameOn = (isoDate: string) =>
+        on(
+          names.filter(({ polity }) => polity === 'south-africa'),
+          isoDate
+        ).map(({ name }) => name);
+
+      expect(nameOn('1961-05-30')).toEqual(['Union of South Africa']);
+      expect(nameOn('1961-05-31')).toEqual(['Republic of South Africa']);
+    });
+
+    it('makes Swaziland a country on 6 September 1968', () => {
+      const typeOn = (isoDate: string) =>
+        on(
+          types.filter(({ polity }) => polity === 'eswatini'),
+          isoDate
+        ).map(({ type }) => type);
+
+      expect(typeOn('1968-09-05')).toEqual(['protectorate']);
+      expect(typeOn('1968-09-06')).toEqual(['country']);
+    });
   });
 
   // NFR-08, BND-06

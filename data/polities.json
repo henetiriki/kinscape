@@ -1,7 +1,7 @@
 {
   "names": [
     {
-      "name": "Cape of Good Hope",
+      "name": "Cape of Good Hope/Cape Province",
       "polity": "cape-of-good-hope",
       "validFrom": 94382,
       "validTo": 125029
@@ -133,6 +133,18 @@
       "validTo": 125029
     },
     {
+      "name": "Union of South Africa",
+      "polity": "south-africa",
+      "validFrom": 94382,
+      "validTo": 113010
+    },
+    {
+      "name": "Republic of South Africa",
+      "polity": "south-africa",
+      "validFrom": 113010,
+      "validTo": null
+    },
+    {
       "name": "Transvaal",
       "polity": "transvaal",
       "validFrom": 94382,
@@ -141,6 +153,86 @@
     {
       "name": "Western Cape",
       "polity": "western-cape",
+      "validFrom": 125029,
+      "validTo": null
+    }
+  ],
+  "parents": [
+    {
+      "child": "cape-of-good-hope",
+      "parent": "south-africa",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "eastern-cape",
+      "parent": "south-africa",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "child": "free-state",
+      "parent": "south-africa",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "child": "gauteng",
+      "parent": "south-africa",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "child": "kwazulu-natal",
+      "parent": "south-africa",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "child": "limpopo",
+      "parent": "south-africa",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "child": "mpumalanga",
+      "parent": "south-africa",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "child": "natal",
+      "parent": "south-africa",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "north-west",
+      "parent": "south-africa",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "child": "northern-cape",
+      "parent": "south-africa",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "child": "orange-free-state",
+      "parent": "south-africa",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "transvaal",
+      "parent": "south-africa",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "child": "western-cape",
+      "parent": "south-africa",
       "validFrom": 125029,
       "validTo": null
     }
@@ -159,7 +251,118 @@
     { "id": "north-west" },
     { "id": "northern-cape" },
     { "id": "orange-free-state" },
+    { "id": "south-africa" },
     { "id": "transvaal" },
     { "id": "western-cape" }
+  ],
+  "types": [
+    {
+      "polity": "cape-of-good-hope",
+      "type": "province",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "polity": "eastern-cape",
+      "type": "province",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "polity": "eswatini",
+      "type": "protectorate",
+      "validFrom": 94382,
+      "validTo": 115665
+    },
+    {
+      "polity": "eswatini",
+      "type": "country",
+      "validFrom": 115665,
+      "validTo": null
+    },
+    {
+      "polity": "free-state",
+      "type": "province",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "polity": "gauteng",
+      "type": "province",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "polity": "kwazulu-natal",
+      "type": "province",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "polity": "lesotho",
+      "type": "colony",
+      "validFrom": 94382,
+      "validTo": 114962
+    },
+    {
+      "polity": "lesotho",
+      "type": "country",
+      "validFrom": 114962,
+      "validTo": null
+    },
+    {
+      "polity": "limpopo",
+      "type": "province",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "polity": "mpumalanga",
+      "type": "province",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "polity": "natal",
+      "type": "province",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "polity": "north-west",
+      "type": "province",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "polity": "northern-cape",
+      "type": "province",
+      "validFrom": 125029,
+      "validTo": null
+    },
+    {
+      "polity": "orange-free-state",
+      "type": "province",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "polity": "south-africa",
+      "type": "country",
+      "validFrom": 94382,
+      "validTo": null
+    },
+    {
+      "polity": "transvaal",
+      "type": "province",
+      "validFrom": 94382,
+      "validTo": 125029
+    },
+    {
+      "polity": "western-cape",
+      "type": "province",
+      "validFrom": 125029,
+      "validTo": null
+    }
   ]
 }

@@ -34,6 +34,15 @@ const props = {
   validTo: null,
 };
 
+const EMPTY = {
+  boundaries: [],
+  names: [],
+  parents: [],
+  polities: [],
+  sources: [],
+  types: [],
+};
+
 const feature = { geometry: square, properties: props, type: 'Feature' };
 
 const source = {
@@ -68,7 +77,7 @@ describe('loadBoundaryData', () => {
 
   it('returns empty data when no files exist', () => {
     expect(loadBoundaryData(join(root, 'missing'))).toEqual({
-      data: { boundaries: [], names: [], polities: [], sources: [] },
+      data: EMPTY,
       errors: [],
     });
   });
@@ -76,7 +85,9 @@ describe('loadBoundaryData', () => {
   it('loads rows and nested boundary files, ignoring other files', () => {
     write('polities.json', {
       names: [{ name: 'N', polity: 'p1', validFrom: 0, validTo: 5 }],
+      parents: [],
       polities: [{ id: 'p1' }],
+      types: [],
     });
     write('sources.json', { sources: [source] });
     write('boundaries/a/b.geojson', collection([feature]));
@@ -106,7 +117,13 @@ describe('loadBoundaryData', () => {
   it('drops unknown fields from each row type', () => {
     write('polities.json', {
       names: [{ extra: 1, name: 'N', polity: 'p1', validFrom: 0, validTo: 5 }],
+      parents: [
+        { child: 'p1', extra: 1, parent: 'p2', validFrom: 0, validTo: null },
+      ],
       polities: [{ extra: 1, id: 'p1' }],
+      types: [
+        { extra: 1, polity: 'p1', type: 'colony', validFrom: 0, validTo: null },
+      ],
     });
     write('sources.json', { sources: [{ ...source, extra: 1 }] });
 
@@ -114,6 +131,18 @@ describe('loadBoundaryData', () => {
 
     expect(errors).toEqual([]);
     expect(Object.keys(data.polities[0])).toEqual(['id']);
+    expect(Object.keys(data.parents[0]).toSorted()).toEqual([
+      'child',
+      'parent',
+      'validFrom',
+      'validTo',
+    ]);
+    expect(Object.keys(data.types[0]).toSorted()).toEqual([
+      'polity',
+      'type',
+      'validFrom',
+      'validTo',
+    ]);
     expect(Object.keys(data.names[0]).toSorted()).toEqual([
       'name',
       'polity',
@@ -167,6 +196,8 @@ describe('loadBoundaryData', () => {
     expect(loadBoundaryData(root).errors).toEqual([
       `${polities}: "polities" must be an array`,
       `${polities}: "names" must be an array`,
+      `${polities}: "types" must be an array`,
+      `${polities}: "parents" must be an array`,
       `${sources}: "sources" must be an array`,
     ]);
   });
@@ -175,12 +206,7 @@ describe('loadBoundaryData', () => {
     write('polities.json', { names: {} });
     write('sources.json', 'null');
 
-    expect(loadBoundaryData(root).data).toEqual({
-      boundaries: [],
-      names: [],
-      polities: [],
-      sources: [],
-    });
+    expect(loadBoundaryData(root).data).toEqual(EMPTY);
   });
 
   it('keeps no version from a boundary file that has a shape error', () => {
@@ -196,16 +222,18 @@ describe('loadBoundaryData', () => {
     write('stray.geojson', collection([feature]));
     write('other/stray.geojson', collection([feature]));
 
-    expect(loadBoundaryData(root)).toEqual({
-      data: { boundaries: [], names: [], polities: [], sources: [] },
-      errors: [],
-    });
+    expect(loadBoundaryData(root)).toEqual({ data: EMPTY, errors: [] });
   });
 
   it('reports invalid rows', () => {
     const polities = write('polities.json', {
       names: [{ name: 'N' }, null],
+      parents: [{ child: 'p1', parent: 'p2', validFrom: 0 }],
       polities: [{ id: '' }],
+      types: [
+        { polity: 'p1', type: 'provnce', validFrom: 0, validTo: null },
+        { polity: 'p1', type: 'country', validFrom: 0, validTo: null },
+      ],
     });
     const sources = write('sources.json', { sources: [{ id: 's1' }] });
 
@@ -213,8 +241,32 @@ describe('loadBoundaryData', () => {
       `${polities}: polities[0] is not a valid row`,
       `${polities}: names[0] is not a valid row`,
       `${polities}: names[1] is not a valid row`,
+      `${polities}: types[0] is not a valid row`,
+      `${polities}: parents[0] is not a valid row`,
       `${sources}: sources[0] is not a valid row`,
     ]);
+  });
+
+  it.each([
+    'colony',
+    'republic',
+    'province',
+    'protectorate',
+    'homeland',
+    'district',
+    'country',
+  ])('accepts the type %s', type => {
+    write('polities.json', {
+      names: [],
+      parents: [],
+      polities: [],
+      types: [{ polity: 'p1', type, validFrom: 0, validTo: null }],
+    });
+
+    const { data, errors } = loadBoundaryData(root);
+
+    expect(errors).toEqual([]);
+    expect(data.types[0].type).toBe(type);
   });
 
   it('reports boundary file shape errors', () => {

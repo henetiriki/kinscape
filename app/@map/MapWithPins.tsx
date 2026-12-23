@@ -317,13 +317,20 @@ const pinProp = (
   } & Pick<ComponentProps<typeof OpenPinPopup>, 'onNames' | 'onPerson'>
 ): NonNullable<ComponentProps<typeof MapShell>['pin']> => ({
   open: { id: open.id, position: [open.longitude, open.latitude] },
-  popup: (form, day, place) => (
+  popup: (form, day, place, fold) => (
     <OpenPinPopup
       day={day}
       giver={giverOf(open, pins)}
       key={open.id}
       onAddHere={addHere}
-      onClose={close}
+      onClose={
+        fold
+          ? () => {
+              close();
+              fold();
+            }
+          : close
+      }
       onEdit={edit}
       onNames={form === 'floating' ? onNames : undefined}
       onPerson={onPerson}

@@ -58,8 +58,10 @@ const give = vi.fn();
 const onPerson = vi.fn();
 const openPin = vi.fn();
 
-const Harness = (over: { form?: 'floating' | 'inline' } & Partial<Args>) => {
-  const { form = 'floating', ...rest } = over;
+const Harness = (
+  over: { fold?: () => void; form?: 'floating' | 'inline' } & Partial<Args>
+) => {
+  const { fold, form = 'floating', ...rest } = over;
   const ocean = useOceanList({
     close,
     formOpen: false,
@@ -86,7 +88,7 @@ const Harness = (over: { form?: 'floating' | 'inline' } & Partial<Args>) => {
       <p data-testid='pin'>
         {ocean.pin ? `${ocean.pin.open.id} ${ocean.pin.ownEscape}` : 'no list'}
       </p>
-      {ocean.pin?.popup(form, DAY, { x: 10, y: 20 })}
+      {ocean.pin?.popup(form, DAY, { x: 10, y: 20 }, fold)}
     </>
   );
 };
@@ -112,6 +114,18 @@ beforeEach(() => {
 });
 
 describe('the list', () => {
+  // NFR-05
+  it('calls `fold` after `close` when the inline X closes the list', () => {
+    const calls: string[] = [];
+    const fold = vi.fn(() => calls.push('fold'));
+
+    close.mockImplementation(() => calls.push('close'));
+
+    render(<Harness fold={fold} form='inline' phone />);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(calls).toEqual(['close', 'fold']);
+  });
+
   it('is the open Pin "ocean" that closes itself on Esc, and is none while closed', () => {
     const { rerender } = render(<Harness />);
 

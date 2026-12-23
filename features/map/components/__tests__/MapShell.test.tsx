@@ -1471,8 +1471,13 @@ describe('the Pin popup', () => {
   const today = dayOf(new Date());
   const open = { id: 'p1', position: [18.4, -33.9] as [number, number] };
   const popup = vi.fn(
-    (form: string, _day: number, place?: { x: number; y: number }) => (
-      <div data-testid={`popup-${form}`}>
+    (
+      form: string,
+      _day: number,
+      place?: { x: number; y: number },
+      fold?: () => void
+    ) => (
+      <div data-fold={fold ? 'yes' : 'no'} data-testid={`popup-${form}`}>
         {place ? `${place.x},${place.y}` : 'no place'}
       </div>
     )
@@ -1834,7 +1839,30 @@ describe('the Pin popup', () => {
       ).toBe('no place');
       act(() => lastProps().onOpenPoint({ x: 400, y: 300 }));
       expect(screen.queryByTestId('popup-floating')).toBeNull();
-      expect(popup).toHaveBeenCalledWith('inline', today);
+      expect(popup).toHaveBeenCalledWith(
+        'inline',
+        today,
+        undefined,
+        expect.any(Function)
+      );
+    });
+
+    // NFR-05
+    it('folds the sheet when the inline popup calls `fold`, and not when the Pin closes', () => {
+      const onClosePin = vi.fn();
+      const grabber = () =>
+        screen.getByRole('button', { name: 'Expand the sheet' });
+
+      renderPin({ onClosePin });
+      act(() => lastProps().onOpenPin('p1'));
+      expect(grabber().getAttribute('aria-expanded')).toBe('true');
+      act(() =>
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+      );
+      expect(onClosePin).toHaveBeenCalled();
+      expect(grabber().getAttribute('aria-expanded')).toBe('true');
+      act(() => popup.mock.lastCall![3]!());
+      expect(grabber().getAttribute('aria-expanded')).toBe('false');
     });
 
     it('gives the popup the new Map date when the date moves', () => {
@@ -1903,9 +1931,15 @@ describe('the Pin popup', () => {
         expect(within(sheet()).queryByText('Alpha')).toBeNull();
       });
 
-      it('clears the point from Close, and shows the next tap', () => {
+      // NFR-05
+      it('clears the point from Close, folds the sheet, and shows the next tap', () => {
         tap();
         fireEvent.click(within(sheet()).getByRole('button', { name: 'Close' }));
+        expect(
+          screen
+            .getByRole('button', { name: 'Expand the sheet' })
+            .getAttribute('aria-expanded')
+        ).toBe('false');
         expect(within(sheet()).queryByText('Point on the map')).toBeNull();
         expect(within(sheet()).queryByRole('separator')).toBeNull();
 

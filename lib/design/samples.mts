@@ -4,7 +4,10 @@ import type {
   ResultGroup,
   ResultRow,
 } from '#ks/app/components/overlays/types.ts';
-import type { PolityPart } from '#ks/lib/domain/boundaries/lookup/types.ts';
+import type {
+  PolityPart,
+  PolityRow,
+} from '#ks/lib/domain/boundaries/lookup/types.ts';
 import type { PersonId, PinId, PlaceId } from '#ks/lib/domain/ids/types.ts';
 import type { PersonSummary } from '#ks/lib/domain/persons/types.ts';
 import type { ListedPin, UnmappedPin } from '#ks/lib/domain/pins/types.ts';
@@ -264,13 +267,16 @@ export const FAN_PINS = [
   { event: 'birth' as const, id: 'birth', reading: 'In 1901' },
 ];
 
-/** One synthetic part of a Pin's chain: one polity from `from` to `to`. */
+/** One synthetic part of a Pin's chain: one polity from `from` to `to`, with an optional data type and parent. */
 export const polityPart = (
   from: string,
   to: null | string,
-  name: string
+  name: string,
+  type?: PolityRow['type'],
+  parent?: { name: string; type: PolityRow['type'] }
 ): PolityPart => ({
-  rows: [{ name, polity: name }],
+  parents: parent ? [{ ...parent, polity: parent.name }] : [],
+  rows: [{ name, polity: name, ...(type && { type }) }],
   validFrom: toDay(from),
   validTo: to === null ? null : toDay(to),
 });
@@ -302,7 +308,7 @@ const listedPin = (
 export const LISTED_PINS: ListedPin[] = [
   listedPin(
     {
-      chain: [polityPart('1652-04-06', null, 'Cape Colony')],
+      chain: [polityPart('1652-04-06', null, 'Cape Colony', 'colony')],
       date1: '1850',
       eventType: 'birth',
       placeName: 'Wynberg',
@@ -313,8 +319,8 @@ export const LISTED_PINS: ListedPin[] = [
   listedPin(
     {
       chain: [
-        polityPart('1870-01-01', '1880-10-18', 'Griqualand West'),
-        polityPart('1880-10-18', '1886-01-01', 'Cape Colony'),
+        polityPart('1870-01-01', '1880-10-18', 'Griqualand West', 'colony'),
+        polityPart('1880-10-18', '1886-01-01', 'Cape Colony', 'colony'),
       ],
       date1: '1870',
       date2: '1885',
@@ -347,7 +353,15 @@ export const LISTED_PINS: ListedPin[] = [
   ),
   listedPin(
     {
-      chain: [polityPart('1910-05-31', null, 'Cape of Good Hope')],
+      chain: [
+        polityPart(
+          '1910-05-31',
+          null,
+          'Cape of Good Hope/Cape Province',
+          'province',
+          { name: 'Union of South Africa', type: 'country' }
+        ),
+      ],
       date1: '1930',
       eventType: 'residence',
       placeName: 'Cape Town',

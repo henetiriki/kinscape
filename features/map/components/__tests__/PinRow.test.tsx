@@ -15,8 +15,20 @@ describe('PinRow', () => {
     render(<PinRow pin={PIN} />);
 
     expect(screen.getByRole('button').textContent).toBe(
-      'BirthAbout 1850ABT 1850WynbergCape Colony'
+      'BirthAbout 1850ABT 1850WynbergCape ColonyColony'
     );
+  });
+
+  // EXP-05
+  it('shows a row with its type, then its parent with its type', () => {
+    render(<PinRow pin={LISTED_PINS[4]} />);
+
+    expect(
+      screen.getAllByRole('listitem').map(({ textContent }) => textContent)
+    ).toEqual([
+      'Cape of Good Hope/Cape ProvinceProvince',
+      'Union of South AfricaCountry',
+    ]);
   });
 
   // PIN-05

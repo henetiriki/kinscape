@@ -3,8 +3,13 @@ import { describe, expect, it } from 'vitest';
 
 import { squareLookup } from '@ks/features/map/__tests__/square-lookup';
 import { useChain } from '@ks/features/map/components/useChain';
-import { asDay } from '@ks/lib/domain/boundaries/model.mts';
-import { polityCollection } from '@ks/lib/domain/map/features.mts';
+import {
+  BLOEMFONTEIN,
+  MASERU,
+} from '@ks/lib/domain/boundaries/__tests__/points';
+import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { boundaryFile } from '@ks/lib/domain/map/features.mts';
+import { loadAppData } from '@ks/server/boundaries/app-data';
 
 const INSIDE = { latitude: -26, longitude: 28 };
 const OUTSIDE = { latitude: -33, longitude: 18 };
@@ -21,7 +26,22 @@ const loadedChain = (day: number) => {
   });
 
   act(() =>
-    chain.result.current.lookupSource.onData(polityCollection(DATA) as never)
+    chain.result.current.lookupSource.onData(boundaryFile(DATA, []) as never)
+  );
+
+  return chain;
+};
+
+const APP = loadAppData();
+
+// A chain on the file of the app data, on the given ISO date.
+const appChain = (isoDate: string) => {
+  const chain = renderHook(({ day }) => useChain(day), {
+    initialProps: { day: toDay(isoDate) },
+  });
+
+  act(() =>
+    chain.result.current.lookupSource.onData(boundaryFile(APP, []) as never)
   );
 
   return chain;
@@ -36,10 +56,57 @@ describe('useChain', () => {
     screen.getByTestId('loading-bar');
 
     act(() =>
-      result.current.lookupSource.onData(polityCollection(DATA) as never)
+      result.current.lookupSource.onData(boundaryFile(DATA, []) as never)
     );
 
     expect(shown(result.current.chainAt(INSIDE))).toBe('Alpha');
+  });
+
+  // MAP-07, BND-03
+  it('shows the province and the country of Bloemfontein in 1950', () => {
+    const { result } = appChain('1950-06-01');
+
+    expect(shown(result.current.chainAt(BLOEMFONTEIN))).toBe(
+      'Orange Free StateProvinceUnion of South AfricaCountry'
+    );
+  });
+
+  // BND-03
+  it('shows Basutoland as a Colony and no other row at Maseru in 1950', () => {
+    const { result } = appChain('1950-06-01');
+
+    expect(shown(result.current.chainAt(MASERU))).toBe('BasutolandColony');
+  });
+
+  // MAP-07
+  it('changes the last row when the Map date moves to 31 May 1961', () => {
+    const { rerender, result } = appChain('1961-05-30');
+
+    expect(shown(result.current.chainAt(BLOEMFONTEIN))).toContain(
+      'Union of South Africa'
+    );
+
+    rerender({ day: toDay('1961-05-31') });
+
+    expect(shown(result.current.chainAt(BLOEMFONTEIN))).toContain(
+      'Republic of South Africa'
+    );
+  });
+
+  // MAP-07
+  it('says that no boundary is known at sea', () => {
+    const { result } = appChain('1950-06-01');
+
+    expect(
+      shown(result.current.chainAt({ latitude: -40, longitude: 10 }))
+    ).toBe('No boundary known on this date');
+  });
+
+  // EXP-04
+  it('names only the held Polity for a Farm in the Orange Free State', () => {
+    const { result } = appChain('1950-06-01');
+
+    expect(result.current.polityAt(BLOEMFONTEIN)).toBe('Orange Free State');
   });
 
   it('says that no boundary is known at a point that no shape holds, and on a day with none', () => {
@@ -114,7 +181,7 @@ describe('useChain', () => {
     screen.getByTestId('loading-bar');
     expect(result.current.polityAt(INSIDE)).toBeUndefined();
     act(() =>
-      result.current.lookupSource.onData(polityCollection(DATA) as never)
+      result.current.lookupSource.onData(boundaryFile(DATA, []) as never)
     );
     expect(result.current.polityAt(INSIDE)).toBe('Alpha');
   });

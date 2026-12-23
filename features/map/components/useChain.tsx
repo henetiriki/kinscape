@@ -6,12 +6,12 @@ import { useCallback, useMemo, useState } from 'react';
 
 import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
-import type { PolityCollection } from '@ks/lib/domain/map/types.ts';
 
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { POLITIES_SOURCE } from '@ks/features/map/layers/polities';
 import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
 import { lookupOf } from '@ks/lib/domain/map/features.mts';
+import { chainOn } from '@ks/lib/domain/pins/chain.mts';
 
 type Point = { latitude: number; longitude: number };
 
@@ -28,8 +28,9 @@ export const useChain = (mapDay: Day) => {
   const [state, setState] = useState<State>('loading');
   const [attempt, setAttempt] = useState(0);
   const onData = useCallback(
-    // The `polities` source holds what `boundaryFile` built: `polityCollection` and `sources`. `lookupOf` reads only the features.
-    (data: GeoJSON.GeoJSON) => setState(lookupOf(data as PolityCollection)),
+    // The `polities` source holds what `boundaryFile` built. `lookupOf` reads its features, `names`, `parents` and `types`.
+    (data: GeoJSON.GeoJSON) =>
+      setState(lookupOf(data as Parameters<typeof lookupOf>[0])),
     []
   );
   const onError = useCallback(() => setState('failed'), []);
@@ -48,9 +49,7 @@ export const useChain = (mapDay: Day) => {
 
     return (
       <ChainRows
-        rows={
-          state === 'loading' ? 'loading' : politiesAt(point, mapDay, state)
-        }
+        rows={state === 'loading' ? 'loading' : chainOn(point, mapDay, state)}
       />
     );
   };

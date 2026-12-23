@@ -34,7 +34,7 @@ import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 import { stubPhone } from '@ks/__tests__/dom-stand-ins';
 import { personResult } from '@ks/lib/design/samples.mts';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { polityCollection } from '@ks/lib/domain/map/features.mts';
+import { boundaryFile } from '@ks/lib/domain/map/features.mts';
 import { dayOf, yearOf } from '@ks/lib/domain/map/map-date.mts';
 import { ALL_EVENTS, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
@@ -1762,7 +1762,7 @@ describe('the Pin popup', () => {
         position: [28, -26] as [number, number],
       };
       const load = () =>
-        act(() => lastProps().lookupSource.onData(polityCollection(LOOKUP)));
+        act(() => lastProps().lookupSource.onData(boundaryFile(LOOKUP, [])));
       const open = () => {
         renderPin({ click: here, pin: undefined });
         act(() => lastProps().onOpenPoint({ x: 50, y: 60 }));
@@ -1899,7 +1899,7 @@ describe('the Pin popup', () => {
       const here = { latitude: -26, longitude: 28 };
       const tap = () => {
         renderPin({ pin: undefined });
-        act(() => lastProps().lookupSource.onData(polityCollection(LOOKUP)));
+        act(() => lastProps().lookupSource.onData(boundaryFile(LOOKUP, [])));
         act(() => lastProps().onEmptyClick(here));
       };
       const sheet = () => screen.getByRole('region', { name: 'Map date' });

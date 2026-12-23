@@ -60,7 +60,12 @@ const OLD_THEN_NEW_NAME = [
   { from: fuzzyDateOf('EXACT', '1860'), name: 'New name', to: undefined },
 ] as unknown as PlaceName[];
 
-const EMPTY: PolityLookup = { boundaries: [], names: [] };
+const EMPTY: PolityLookup = {
+  boundaries: [],
+  names: [],
+  parents: [],
+  types: [],
+};
 
 // One square that changes polity on 1860-01-01.
 const BORDER: PolityLookup = {
@@ -77,6 +82,8 @@ const BORDER: PolityLookup = {
     validFrom,
     validTo,
   })),
+  parents: [],
+  types: [],
 };
 
 const rowNames = (chain: { rows: { name: string }[] }[]) =>

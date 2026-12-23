@@ -382,6 +382,7 @@ describe('MapWithPins', () => {
   });
 
   const part = (name?: string) => ({
+    parents: [],
     rows: name ? [{ name, polity: name }] : [],
     validFrom: toDay('1950-01-01'),
     validTo: toDay('1951-01-01'),
@@ -626,6 +627,7 @@ describe('the person search', () => {
     act(() =>
       onSaved([
         {
+          parents: [],
           rows: [{ name: 'Transvaal', polity: 'Transvaal' }],
           validFrom: toDay('1950-01-01'),
           validTo: toDay('1951-01-01'),
@@ -687,6 +689,7 @@ describe('the Pin popup', () => {
     address: 'Farm Example, district Example',
     chain: [
       {
+        parents: [],
         rows: [{ name: 'Orange Free State', polity: 'ofs' }],
         validFrom: 1,
         validTo: 2,

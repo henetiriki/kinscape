@@ -10,7 +10,7 @@ import { parsePinId, uuidV7 } from '@ks/lib/domain/ids/ids.mts';
 import { PAGE_SIZE } from '@ks/lib/domain/trees/page.mts';
 
 const DAY = toDay('2026-12-20');
-const LOOKUP = { boundaries: [], names: [] };
+const LOOKUP = { boundaries: [], names: [], parents: [], types: [] };
 
 /** The files of the zip that `exportZip` streams. */
 const open = async (reads: ExportReads) =>

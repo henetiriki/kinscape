@@ -5,6 +5,7 @@ import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Qualifier } from '@ks/lib/domain/dates/types.ts';
 import type { ExportReads } from '@ks/lib/domain/export/types.ts';
 
+import { lookupFor } from '@ks/lib/domain/boundaries/polities-at.mts';
 import { EMPTY_READS } from '@ks/lib/domain/export/__tests__/empty-reads';
 import {
   ANA,
@@ -28,9 +29,15 @@ import {
 import { PAGE_SIZE } from '@ks/lib/domain/trees/page.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
 
-const EMPTY: PolityLookup = { boundaries: [], names: [] };
+const EMPTY: PolityLookup = {
+  boundaries: [],
+  names: [],
+  parents: [],
+  types: [],
+};
 const DATA = loadAppData();
 const JOHANNESBURG = { latitude: -26.2041, longitude: 28.0473 };
+const BLOEMFONTEIN = { latitude: -29.0852, longitude: 26.1596 };
 
 /** The members that RFC 7946 sets for a FeatureCollection of Points and null geometries. */
 const featureCollection = z.strictObject({
@@ -100,10 +107,28 @@ describe('pinFeature', () => {
         person: 'Ana Smit',
         personId: ANA,
         pinId: PLACED_PIN,
-        polity: 'Transvaal',
+        polity: 'Transvaal; Union of South Africa',
       },
       type: 'Feature',
     });
+  });
+
+  // PIN-05, EXP-05
+  it('names the Orange Free State and the Union for a Pin at Bloemfontein dated 1950', () => {
+    expect(
+      pinFeature(residenceOf('EXACT', '1950'), 'Ana Smit', BLOEMFONTEIN, DATA)
+        .properties.polity
+    ).toBe('Orange Free State; Union of South Africa');
+  });
+
+  // PIN-05, EXP-05
+  it('keeps the parents on a lookup that lookupFor narrowed', () => {
+    const narrow = lookupFor(BLOEMFONTEIN, DATA);
+
+    expect(
+      pinFeature(residenceOf('EXACT', '1950'), 'Ana Smit', BLOEMFONTEIN, narrow)
+        .properties.polity
+    ).toBe('Orange Free State; Union of South Africa');
   });
 
   // PIN-10
@@ -127,7 +152,7 @@ describe('pinFeature', () => {
     );
 
     expect(feature.properties.polity).toBe(
-      'Transvaal (1 January 1990 – 26 April 1994); Pretoria-Witwatersrand-Vereeniging (27 April 1994 – 2 July 1995); Gauteng (3 July 1995 – 31 December 2000)'
+      'Transvaal (1 January 1990 – 26 April 1994); Pretoria-Witwatersrand-Vereeniging (27 April 1994 – 2 July 1995); Gauteng (3 July 1995 – 31 December 2000); Republic of South Africa (1 January 1990 – 31 December 2000)'
     );
   });
 });

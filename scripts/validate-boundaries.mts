@@ -94,8 +94,23 @@ const firstGap = (
   return day < to ? asDay(day) : undefined;
 };
 
+/** The message for the first gap in `[from, to)`, or no message. */
+const gapAt = (
+  spans: Validity[],
+  from: Day,
+  to: number,
+  message: (day: Day) => string
+): string[] => {
+  const day = firstGap(spans, from, to);
+
+  return day === undefined ? [] : [message(day)];
+};
+
+const knownIds = (data: BoundaryData): Set<string> =>
+  new Set(data.polities.map(row => row.id));
+
 const knownVersions = (data: BoundaryData): BoundaryVersion[] => {
-  const known = new Set(data.polities.map(row => row.id));
+  const known = knownIds(data);
 
   return data.boundaries.filter(version => known.has(version.polity));
 };
@@ -108,39 +123,32 @@ const checkCovered = (
 ): string[] => {
   const spans = spansOf(rows, row => row.polity);
 
-  return versions.flatMap(version => {
-    const day = firstGap(
+  return versions.flatMap(version =>
+    gapAt(
       spans.get(version.polity) ?? [],
       version.validFrom,
-      endOf(version)
-    );
-
-    return day === undefined
-      ? []
-      : [`${describe(version)}: no ${label} on ${fromDay(day)}`];
-  });
+      endOf(version),
+      day => `${describe(version)}: no ${label} on ${fromDay(day)}`
+    )
+  );
 };
 
 /** Each parent must have a name on each day of its parent row. */
 const checkParentNames = (data: BoundaryData): string[] => {
-  const known = new Set(data.polities.map(row => row.id));
+  const known = knownIds(data);
   const spans = spansOf(data.names, row => row.polity);
 
   return data.parents
     .filter(row => known.has(row.parent))
-    .flatMap(row => {
-      const day = firstGap(
+    .flatMap(row =>
+      gapAt(
         spans.get(row.parent) ?? [],
         row.validFrom,
-        endOf(row)
-      );
-
-      return day === undefined
-        ? []
-        : [
-            `Parent of ${row.child} from ${fromDay(row.validFrom)}: ${row.parent} has no name on ${fromDay(day)}`,
-          ];
-    });
+        endOf(row),
+        day =>
+          `Parent of ${row.child} from ${fromDay(row.validFrom)}: ${row.parent} has no name on ${fromDay(day)}`
+      )
+    );
 };
 
 /** A Boundary version of a province needs a parent on each day on which the Polity is a province. */
@@ -152,17 +160,15 @@ const checkProvinceParents = (data: BoundaryData): string[] => {
   const spans = spansOf(data.parents, row => row.child);
 
   return knownVersions(data).flatMap(version =>
-    (provinces.get(version.polity) ?? []).flatMap(province => {
-      const day = firstGap(
+    (provinces.get(version.polity) ?? []).flatMap(province =>
+      gapAt(
         spans.get(version.polity) ?? [],
         asDay(Math.max(version.validFrom, province.validFrom)),
-        Math.min(endOf(version), endOf(province))
-      );
-
-      return day === undefined
-        ? []
-        : [`${describe(version)}: province with no parent on ${fromDay(day)}`];
-    })
+        Math.min(endOf(version), endOf(province)),
+        day =>
+          `${describe(version)}: province with no parent on ${fromDay(day)}`
+      )
+    )
   );
 };
 
@@ -281,7 +287,7 @@ const checkOverlaps = (versions: BoundaryVersion[]): string[] => {
 };
 
 const checkReferences = (data: BoundaryData): string[] => {
-  const polities = new Set(data.polities.map(row => row.id));
+  const polities = knownIds(data);
   const sources = new Set(data.sources.map(row => row.id));
 
   return [

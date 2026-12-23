@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { Day } from '@ks/lib/domain/boundaries/types.ts';
+import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
@@ -49,10 +49,8 @@ describe('loadAppData', () => {
 
   describe('types, parents and names on a day', () => {
     const { names, parents, types } = loadAppData();
-    const on = <T extends { validFrom: Day; validTo: Day | null }>(
-      rows: T[],
-      isoDate: string
-    ) => rows.filter(row => isCurrentOn(row, toDay(isoDate)));
+    const on = <T extends Validity>(rows: T[], isoDate: string) =>
+      rows.filter(row => isCurrentOn(row, toDay(isoDate)));
 
     // BND-03
     it('gives the Orange Free State South Africa as its parent in 1950', () => {

@@ -25,7 +25,7 @@ type Feature = {
   } & Validity;
 };
 
-const UNION_ONLY = [
+const NOT_DRAWN_IN_2020 = [
   'south-africa',
   'cape-of-good-hope',
   'natal',
@@ -251,7 +251,7 @@ it('lists the five cited sources, each equal to its row in data/sources.json', a
 it('serves the 11 Polities and their names, and no other country', async () => {
   const ids = loadAppData()
     .polities.map(row => row.id)
-    .filter(id => !UNION_ONLY.includes(id));
+    .filter(id => !NOT_DRAWN_IN_2020.includes(id));
 
   expect(
     (await featuresOn('boundary', '2020-01-01'))

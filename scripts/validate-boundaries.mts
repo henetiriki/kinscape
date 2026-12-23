@@ -68,7 +68,7 @@ const checkNoOverlap = (rows: Ranged[], kind: string): string[] => {
   });
 };
 
-/** The rows of each key, merged where they meet. A row that ends before it starts is left out. */
+/** The rows of each key, merged where they meet. The helper drops a row that ends before it starts. */
 const spansOf = <T extends Validity>(
   rows: T[],
   keyOf: (row: T) => string
@@ -166,6 +166,22 @@ const checkProvinceParents = (data: BoundaryData): string[] => {
   );
 };
 
+/** The sorted Polities of the loop that the parents of `start` reach, or `undefined`. */
+const loopFrom = (
+  parentOf: Map<string, string>,
+  start: string
+): string[] | undefined => {
+  const path: string[] = [];
+  let at: string | undefined = start;
+
+  while (at !== undefined && !path.includes(at)) {
+    path.push(at);
+    at = parentOf.get(at);
+  }
+
+  return at === undefined ? undefined : path.slice(path.indexOf(at)).toSorted();
+};
+
 /** Follows the parents on each day on which a parent row starts. It reports each loop once. */
 const checkLoops = (parents: BoundaryData['parents']): string[] => {
   const found = new Set<string>();
@@ -181,19 +197,12 @@ const checkLoops = (parents: BoundaryData['parents']): string[] => {
     );
 
     return [...parentOf.keys()].flatMap(start => {
-      const path: string[] = [];
-      let at: string | undefined = start;
+      const loop = loopFrom(parentOf, start);
 
-      while (at !== undefined && !path.includes(at)) {
-        path.push(at);
-        at = parentOf.get(at);
-      }
-
-      if (at === undefined) {
+      if (!loop) {
         return [];
       }
 
-      const loop = path.slice(path.indexOf(at)).toSorted();
       const key = loop.join(' ');
 
       if (found.has(key)) {

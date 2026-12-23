@@ -61,6 +61,29 @@ it('holds the features of boundaryFile', async () => {
   );
 });
 
+// MAP-07, BND-03
+it('holds the names, parents and types of the data, and no label of the country', async () => {
+  const body = (await GET().json()) as {
+    features: Feature[];
+    names: unknown;
+    parents: unknown;
+    types: unknown;
+  };
+  const data = JSON.parse(JSON.stringify(appData())) as ReturnType<
+    typeof appData
+  >;
+
+  expect(body.names).toEqual(data.names);
+  expect(body.parents).toEqual(data.parents);
+  expect(body.types).toEqual(data.types);
+  expect(data.names.some(({ polity }) => polity === 'south-africa')).toBe(true);
+  expect(
+    body.features.filter(
+      ({ properties }) => properties.polity === 'south-africa'
+    )
+  ).toEqual([]);
+});
+
 type Line = {
   geometry: { coordinates: number[][] };
   properties: { confidence: string } & Validity;

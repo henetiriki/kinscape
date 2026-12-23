@@ -130,4 +130,6 @@ export const lookupOf = ({ features }: PolityCollection): PolityLookup => ({
       validFrom: properties.validFrom as Day,
       validTo: properties.validTo as Day | null,
     })),
+  parents: [],
+  types: [],
 });

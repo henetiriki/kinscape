@@ -200,6 +200,9 @@ export type TextureFilter = {
 };
 
 export type Transcript = {
+  // Each Bash call in order. `durationMs` is the time to its result, and is missing for a call with
+  // no timed result (the call that ran at a stop).
+  commands: { command: string; durationMs?: number }[];
   costUsd: number | undefined;
   denials: Denial[];
   durationMs: number | undefined;

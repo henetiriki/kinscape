@@ -360,7 +360,7 @@ Prove the live slider with a few easy epochs first. Then add people. Then spend 
 
 - [ ] How deep below districts: drostdy and magisterial districts only, or also field cornetcies (veldkornetskappe), which many early tax and census rolls are organised by?
 
-- [ ] How to show African kingdoms and chiefdoms, whose borders were fluid and poorly recorded? As approximate areas in M4 ([BND-10](#bnd-10), #1597).
+- [x] How to show African kingdoms and chiefdoms, whose borders were fluid and poorly recorded? As approximate areas in M4 ([BND-10](#bnd-10), #1597).
 
 - [ ] Homelands at full detail with all exclaves, or simplified shapes?
 

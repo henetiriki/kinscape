@@ -1,37 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import type {
-  BoundaryData,
-  BoundaryVersion,
-} from '@ks/lib/domain/boundaries/types.ts';
-
+import { dataOf, version } from '@ks/__tests__/boundary-data';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
   borderDates,
   boundaryCoverage,
   nearestBorders,
 } from '@ks/lib/domain/map/coverage.mts';
-
-const version = (from: string, to: null | string): BoundaryVersion => ({
-  confidence: 'high',
-  contested: false,
-  file: 'f',
-  geometry: { coordinates: [], type: 'MultiPolygon' },
-  level: 'polity',
-  polity: 'p',
-  source: 's',
-  validFrom: toDay(from),
-  validTo: to === null ? null : toDay(to),
-});
-
-const dataOf = (...boundaries: BoundaryVersion[]): BoundaryData => ({
-  boundaries,
-  names: [],
-  parents: [],
-  polities: [],
-  sources: [],
-  types: [],
-});
 
 describe('boundaryCoverage', () => {
   it('is empty without Boundary versions', () => {
@@ -78,6 +53,7 @@ describe('boundaryCoverage', () => {
   });
 });
 
+// BND-01
 describe('boundaryCoverage levels', () => {
   it('ignores a Boundary version of the level district', () => {
     expect(
@@ -139,6 +115,7 @@ describe('nearestBorders', () => {
   });
 });
 
+// MAP-03
 describe('borderDates', () => {
   it('gives the years for two years', () => {
     expect(borderDates(toDay('1850-01-01'), toDay('1847-12-16'))).toEqual({

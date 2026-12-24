@@ -28,14 +28,11 @@ import type {
   SearchMap,
   SearchMove,
 } from '@ks/features/map/types';
-import type {
-  BoundaryVersion,
-  Day,
-  Source,
-} from '@ks/lib/domain/boundaries/types.ts';
+import type { Day, Source } from '@ks/lib/domain/boundaries/types.ts';
 import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
+import { dataOf, version } from '@ks/__tests__/boundary-data';
 import { stubPhone } from '@ks/__tests__/dom-stand-ins';
 import { personResult } from '@ks/lib/design/samples.mts';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -1359,23 +1356,6 @@ describe('the pre-boundary notice', () => {
   const title = (year: string) =>
     screen.queryByText(`No borders are mapped for ${year} yet`);
 
-  const polityVersion: BoundaryVersion = {
-    confidence: 'high',
-    contested: false,
-    file: 'f',
-    geometry: { coordinates: [], type: 'MultiPolygon' },
-    level: 'polity',
-    polity: 'p',
-    source: 's',
-    validFrom: toDay('1910-05-31'),
-    validTo: null,
-  };
-  const districtVersion: BoundaryVersion = {
-    ...polityVersion,
-    level: 'district',
-    validTo: toDay('1900-01-01'),
-  };
-
   const renderOn = (spans: Validity[] = first) => {
     render(
       <MapShell
@@ -1469,17 +1449,12 @@ describe('the pre-boundary notice', () => {
     render(
       <MapShell
         {...account}
-        coverage={boundaryCoverage({
-          boundaries: [
-            { ...districtVersion, validFrom: toDay('1800-01-01') },
-            { ...polityVersion, validFrom: toDay('1910-05-31') },
-          ],
-          names: [],
-          parents: [],
-          polities: [],
-          sources: [],
-          types: [],
-        })}
+        coverage={boundaryCoverage(
+          dataOf(
+            { ...version('1800-01-01', '1900-01-01'), level: 'district' },
+            version('1910-05-31', null)
+          )
+        )}
         layers={layers}
         sources={sources}
       />

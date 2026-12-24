@@ -494,6 +494,7 @@ describe('the no-borders warning', () => {
     );
   });
 
+  // MAP-03
   it('keeps the year with no borders at all', () => {
     render(<Bordered coverage={[]} />);
     typeDate('1750');

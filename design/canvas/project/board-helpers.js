@@ -197,10 +197,10 @@
     return window.React.createElement(window.KinScape.PersonPanel, { onClose: noop, onEdit: noop, onSelect: noop, view: VIEWS[look], years: 5 });
   };
 
-  // The African areas at 1820 (BND-10), for the three `areas` boards. The shapes and the Cape border are drawn by hand, and are not data.
+  // The African areas at 1820 (BND-10), for the three `areas` boards. The session drew the shapes and the Cape border by hand. They are not data.
   // The words for each area are in plans/M4.2.1-african-area-sources-part-2.md. The points are in the units of the Map.dc.html drawing:
   // x = 52.5 × longitude − 630, y = 805 − (33.92 − degrees south) × 58.
-  // `fill` closes on the coast. `line` leaves the coast out. `desktop` and `phone` are the label points, and an area out of a view has none.
+  // `fill` closes on the coast. `line` omits the coast. `desktop` and `phone` are the label points. An area out of a view has none.
   const AREAS = [
     { name: 'Great Namaqua', fill: 'M163 348 L165 369 L173 408 L194 444 L220 474 L234 488 L283 495 L325 504 L355 470 L356 420 L320 370 L235 340 Z', line: 'M234 488 L283 495 L325 504 L355 470 L356 420 L320 370 L235 340 L163 348', desktop: [[262, 420]] },
     { name: 'Little Namaqua', fill: 'M234 488 L256 525 L268 564 L278 594 L338 598 L362 548 L350 500 L325 504 L283 495 Z', line: 'M234 488 L283 495 L325 504 L350 500 L362 548 L338 598 L278 594', desktop: [[305, 548]] },
@@ -244,7 +244,7 @@
     const u = view.box[2] / view.width;
     const text = (label, x, y, size, attributes) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size * u}" data-own="drawing" ${attributes}>${label}</text>`;
     const halo = `paint-order="stroke" stroke-linejoin="round" stroke-width="${3 * u}"`;
-    const landHalo = `${halo} style="stroke: var(--map-land)`;
+    const landHalo = `${halo} style="stroke: var(--map-label-halo-colour)`;
     const areaName = area => area[form].map(([x, y]) => text(area.name.toUpperCase(), x, y, 11, `font-style="italic" ${landHalo}; fill: var(--map-area-label); letter-spacing: ${1.32 * u}px"`)).join('');
     const drawnAreas = AREAS.filter(area => area[form]);
     const dot = 'fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 5" vector-effect="non-scaling-stroke" style="stroke: var(--map-area-colour)"';
@@ -280,8 +280,8 @@
     </svg>`;
   };
 
-  // The whole legend, drawn by hand (D14): `KinScape.Legend` takes only its `rows`, so it cannot hold "Approximate area" between two of
-  // them. The rows are those of the live map (`DRAWN_LEGEND_ROWS`), and the new row. #1663 puts `KinScape.Legend` back.
+  // `KinScape.Legend` takes only its `rows`, so it cannot hold "Approximate area" between two of them. This draws the whole legend by
+  // hand (D14). The rows are those of the live map (`DRAWN_LEGEND_ROWS`), and the new row. #1663 mounts `KinScape.Legend` again.
   const areaLegend = () => {
     const h = window.React.createElement;
     const row = (swatch, label) => h('span', { style: { display: 'flex', alignItems: 'center', gap: 'var(--space-gap-s)' } }, swatch, label);

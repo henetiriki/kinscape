@@ -34,6 +34,7 @@ import type {
   Source,
 } from '@ks/lib/domain/boundaries/types.ts';
 import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
+import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { stubPhone } from '@ks/__tests__/dom-stand-ins';
 import { personResult } from '@ks/lib/design/samples.mts';
@@ -1375,7 +1376,7 @@ describe('the pre-boundary notice', () => {
     validTo: toDay('1900-01-01'),
   };
 
-  const renderOn = (spans = first) => {
+  const renderOn = (spans: Validity[] = first) => {
     render(
       <MapShell
         {...account}
@@ -1485,7 +1486,7 @@ describe('the pre-boundary notice', () => {
     );
     fireEvent.click(screen.getByRole('radio', { name: 'Day' }));
     typeDate('1850-01-01');
-    screen.getByRole('button', { name: 'Jump to 1910' });
+    expect(screen.getByRole('button', { name: 'Jump to 1910' })).toBeVisible();
   });
 
   // MAP-03

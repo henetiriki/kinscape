@@ -2,13 +2,16 @@ import { execFileSync } from 'node:child_process';
 
 import type { Gh } from '#ks/scripts/types.ts';
 
+import { isHandBack, tablePaths } from '#ks/scripts/hand-back.mts';
+
 // Runs after `Run Claude Code` in claude-run.yml, with `if: always()`. A build that stopped before
 // its last push (a timeout, a cancel or an error) keeps its row commits: this pushes them to the PR
 // branch and comments on the PR. The next approval then builds only the rows with no commit.
 // It does nothing for a run that is not a build, for a step that succeeded, and for a stop with no
 // commit past the remote head (the safety net of claude-run.yml comments then).
 // It never forces the push, and it sends only commits: work that the agent did not commit stays on
-// the runner. It comments a failed push and exits 1.
+// the runner. It comments a failed push and exits 1. When a `build(` commit subject lists each path
+// of the plan table that CI builds, the comment says to finish the PR in a local session.
 // Usage: node scripts/agent-stop.mts <PR number>, with GH_REPO, KIND (the run kind), OUTCOME (the
 // outcome of the Claude step), REF (the PR branch) and CLAUDE_STARTED (epoch seconds) set. RUN_URL,
 // if set to an https URL, ends the comment.
@@ -54,18 +57,56 @@ const unpushed = (
   };
 };
 
+const PLAN = /^plans\/.+\.md$/;
+
+const APPROVE = 'Approve the plan again to build the remaining rows.';
+const FINISH = 'Each row is built. Finish the PR in a local session.';
+
+// Whether a `build(` subject lists each path of the plan table that CI builds. A read that fails
+// gives false, so the comment asks for an approval, as it did before.
+const eachRowBuilt = (
+  gh: Gh,
+  git: Git,
+  pr: string,
+  pushed: string
+): boolean => {
+  try {
+    const view: {
+      commits: { messageHeadline: string }[];
+      files: { path: string }[];
+    } = JSON.parse(gh(['pr', 'view', pr, '--json', 'files,commits']));
+    const plan = view.files.find(({ path }) => PLAN.test(path));
+
+    if (!plan) {
+      return false;
+    }
+
+    const subjects = [
+      ...view.commits.map(({ messageHeadline }) => messageHeadline),
+      ...pushed.split('\n'),
+    ].filter(subject => subject.startsWith('build('));
+
+    return tablePaths(git(['show', `HEAD:${plan.path}`]))
+      .filter(path => !isHandBack(path))
+      .every(path => subjects.some(subject => subject.includes(path)));
+  } catch {
+    return false;
+  }
+};
+
 const stopLines = (
   outcome: string,
   count: number,
   subjects: string,
-  limit: boolean
+  limit: boolean,
+  built: boolean
 ): string[] => [
   `The build stopped (step outcome: \`${outcome}\`). The run pushed ${plural(count)}:`,
   '',
   ...subjects.split('\n').map(subject => `- ${subject}`),
   '',
   ...(limit ? ['The run reached the 45-minute limit.'] : []),
-  'Approve the plan again to build the remaining rows.',
+  built ? FINISH : APPROVE,
 ];
 
 const usageOk = (
@@ -126,7 +167,8 @@ export const run = (
         outcome,
         count,
         subjects,
-        started > 0 && now() - started >= LIMIT_SECONDS
+        started > 0 && now() - started >= LIMIT_SECONDS,
+        eachRowBuilt(gh, git, pr as string, subjects)
       ),
       runUrl
     );

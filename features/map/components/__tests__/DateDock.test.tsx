@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
+import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { DateDock } from '@ks/features/map/components/DateDock';
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { nearestBorders } from '@ks/lib/domain/map/coverage.mts';
 
 const today = toDay('2026-10-21');
 
@@ -447,9 +449,10 @@ describe('the precision note', () => {
   });
 });
 
-const hasBorders = (day: number) => day >= toDay('1910-05-31');
+const from1910 = [{ validFrom: toDay('1910-05-31'), validTo: null }];
+const from1652 = [{ validFrom: toDay('1652-04-06'), validTo: null }];
 
-const Bordered = () => {
+const Bordered = ({ coverage = from1910 }: { coverage?: Validity[] }) => {
   const [day, setDay] = useState(today);
 
   return (
@@ -457,8 +460,8 @@ const Bordered = () => {
       <p data-testid='day'>{fromDay(day)}</p>
       <DateDock
         day={day}
-        hasBorders={hasBorders}
         lastDay={today}
+        nearestBorders={to => nearestBorders(coverage, to, today)}
         onChange={setDay}
       />
     </>
@@ -480,6 +483,21 @@ describe('the no-borders warning', () => {
     expect(field().getAttribute('aria-invalid')).not.toBe('true');
     act(() => vi.advanceTimersByTime(4000));
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  // MAP-03
+  it('has the full date if the nearest borders are in the same year', () => {
+    render(<Bordered coverage={from1652} />);
+    typeDate('1652');
+    expect(screen.getByRole('status').textContent).toBe(
+      'No borders are mapped for 1 January 1652 yet.'
+    );
+  });
+
+  it('keeps the year with no borders at all', () => {
+    render(<Bordered coverage={[]} />);
+    typeDate('1750');
+    expect(screen.getByRole('status').textContent).toBe(text);
   });
 
   it('replaces the precision note and shows nothing for a date with borders', () => {

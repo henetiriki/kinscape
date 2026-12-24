@@ -564,6 +564,13 @@ export const map = {
     "transvaal": "#d9cfba",
     "western-cape": "#d3dcc4"
   },
+  "area": {
+    "fill": "#e5dad9",
+    "colour": "#806377",
+    "width": 2,
+    "dot-gap": 2.5,
+    "label": "#62445a"
+  },
   "polity-label": {
     "colour": "#2e2c22",
     "size": 12,

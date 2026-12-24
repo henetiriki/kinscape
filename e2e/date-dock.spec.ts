@@ -202,7 +202,7 @@ test('typing 1750 warns, shows the card and Jump to the first year draws Politie
   ).toBeVisible();
   await expect(noBorders(page, '1750')).toBeVisible();
 
-  await page.getByRole('button', { name: /^Jump to \d{4}$/ }).click();
+  await page.getByRole('button', { exact: true, name: 'Jump to 1910' }).click();
   await expect(noBorders(page, '1750')).toBeHidden();
   await expect(
     page.getByText('No borders are mapped for 1750 yet.')

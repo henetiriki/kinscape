@@ -1,12 +1,35 @@
 import type { BoundaryData, Day } from '#ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
-import { current, merge } from '#ks/lib/domain/validity/validity.mts';
+import { dayText } from '#ks/lib/domain/dates/day-text.mts';
+import { yearOf } from '#ks/lib/domain/map/map-date.mts';
+import { nearestShownDay } from '#ks/lib/domain/pins/shown.mts';
+import { merge } from '#ks/lib/domain/validity/validity.mts';
 
-/** The days that have a Boundary version, as sorted spans that touch or overlap merged. */
+/** The days that have a Boundary version of the level `polity`, as sorted spans that touch or overlap merged. */
 export const boundaryCoverage = (data: BoundaryData): Validity[] =>
-  merge(data.boundaries);
+  merge(data.boundaries.filter(({ level }) => level === 'polity'));
 
-/** Whether a Boundary version is valid on `day`. */
-export const hasBorders = (coverage: Validity[], day: Day): boolean =>
-  current(coverage, day).length > 0;
+/**
+ * `day` if the coverage holds it. Otherwise the nearest day, before or after, that it holds. A tie
+ * goes to the earlier day. `undefined` if it holds no day from `MIN_DAY` to `lastDay`.
+ */
+export const nearestBorders = (
+  coverage: Validity[],
+  day: Day,
+  lastDay: Day
+): Day | undefined =>
+  nearestShownDay(
+    coverage.map(shown => ({ shown })),
+    day,
+    lastDay
+  );
+
+/** The two days as text: full dates if they share a year, else the years. */
+export const borderDates = (
+  day: Day,
+  nearest: Day
+): { day: string; nearest: string } =>
+  yearOf(day) === yearOf(nearest)
+    ? { day: dayText(day), nearest: dayText(nearest) }
+    : { day: String(yearOf(day)), nearest: String(yearOf(nearest)) };

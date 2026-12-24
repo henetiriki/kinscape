@@ -28,6 +28,7 @@ const transcript = (
   denials: { detail: string; tool: string }[],
   extra: Partial<Transcript> = {}
 ): Transcript => ({
+  commands: [],
   costUsd: 1,
   denials,
   durationMs: 1000,

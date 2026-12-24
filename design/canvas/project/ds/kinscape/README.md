@@ -244,29 +244,29 @@ On the map these are SDF icons with a 2px white halo.
 
 Every map visual is something MapLibre GL can draw: flat fills, solid or dashed lines, a `fill-pattern` hatch, a `fill-pattern` texture on the land, circles and SDF symbols. map-style.jpg shows the full layer stack. The map colours:
 
-| Use                     | Value                                                                                               |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| Sea (background)        | `map.sea`                                                                                           |
-| Land                    | `map.land`                                                                                          |
-| Coastline               | `map.coastline`                                                                                     |
-| Rivers                  | `map.river`, wider with zoom                                                                        |
-| Polity border           | `map.border`; dashed when confidence is low; no line on the coast                                   |
-| District border         | `map.district`                                                                                      |
-| Changed border (MAP-11) | `map.changed` (`--brand`), fades out                                                                |
-| Polity fills            | `map.polity`, keyed by Polity id; `default` for any other (muted tints of similar lightness)        |
-| Approximate area        | `map.area.fill`, `map.area.colour` dots, `map.area.width`, `map.area.dot-gap`; context label in `map.area.label`                    |
-| Contested hatch         | 45° stripes, 3px in 9px, `map.hatch`                                                                |
-| Land texture            | `map.texture.opacity`; under the borders                                                            |
-| Polity label            | Public Sans SemiBold, uppercase; `map.polity-label`; contested note in italic `map.contested-label` |
-| Place label             | Public Sans Medium; `map.place-label`; dot `map.place-dot`                                          |
-| Water and river labels  | Public Sans Italic; `map.water-label`, `map.river-label`; sizes in tokens                           |
-| Context labels          | Public Sans Italic, uppercase, `map.context-label`                                                  |
-| Quiet labels            | `map.muted-label`                                                                                   |
-| Label halo              | `map.label-halo`                                                                                    |
-| Pins                    | `map.pin`, with its `halo` ring; `map.pin.fuzzy-opacity` when the date is uncertain                 |
-| Uncertainty halo        | `map.pin-halo`; radius grows with date uncertainty                                                  |
-| Selected point          | `map.selected` (`--brand`)                                                                          |
-| Inferred Place          | `map.inferred`: a dashed ring of 14 dashes under the glyph, drawn as an image                       |
+| Use                     | Value                                                                                                            |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Sea (background)        | `map.sea`                                                                                                        |
+| Land                    | `map.land`                                                                                                       |
+| Coastline               | `map.coastline`                                                                                                  |
+| Rivers                  | `map.river`, wider with zoom                                                                                     |
+| Polity border           | `map.border`; dashed when confidence is low; no line on the coast                                                |
+| District border         | `map.district`                                                                                                   |
+| Changed border (MAP-11) | `map.changed` (`--brand`), fades out                                                                             |
+| Polity fills            | `map.polity`, keyed by Polity id; `default` for any other (muted tints of similar lightness)                     |
+| Approximate area        | `map.area.fill`, `map.area.colour` dots, `map.area.width`, `map.area.dot-gap`; context label in `map.area.label` |
+| Contested hatch         | 45° stripes, 3px in 9px, `map.hatch`                                                                             |
+| Land texture            | `map.texture.opacity`; under the borders                                                                         |
+| Polity label            | Public Sans SemiBold, uppercase; `map.polity-label`; contested note in italic `map.contested-label`              |
+| Place label             | Public Sans Medium; `map.place-label`; dot `map.place-dot`                                                       |
+| Water and river labels  | Public Sans Italic; `map.water-label`, `map.river-label`; sizes in tokens                                        |
+| Context labels          | Public Sans Italic, uppercase, `map.context-label`                                                               |
+| Quiet labels            | `map.muted-label`                                                                                                |
+| Label halo              | `map.label-halo`                                                                                                 |
+| Pins                    | `map.pin`, with its `halo` ring; `map.pin.fuzzy-opacity` when the date is uncertain                              |
+| Uncertainty halo        | `map.pin-halo`; radius grows with date uncertainty                                                               |
+| Selected point          | `map.selected` (`--brand`)                                                                                       |
+| Inferred Place          | `map.inferred`: a dashed ring of 14 dashes under the glyph, drawn as an image                                    |
 
 Avoid what MapLibre can't do: shadows, glows or gradients on polygons, dashed circle outlines, and boxes behind labels. Anything you click or type into is HTML over the map.
 

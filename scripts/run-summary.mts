@@ -31,6 +31,24 @@ const fence = (text: string): string =>
     Math.max(3, ...[...text.matchAll(/`+/g)].map(([run]) => run.length + 1))
   );
 
+// A table of each Bash call and its duration. A `|` in a command would end its cell.
+const commandLines = (commands: Transcript['commands']): string[] =>
+  commands.length === 0
+    ? []
+    : [
+        '',
+        `<details><summary>Commands (${commands.length})</summary>`,
+        '',
+        '| # | Command | Duration |',
+        '| ---: | --- | ---: |',
+        ...commands.map(
+          ({ command, durationMs }, at) =>
+            `| ${at + 1} | ${inlineCode(command).replaceAll('|', '\\|')} | ${durationMs === undefined ? 'not finished' : formatDuration(durationMs)} |`
+        ),
+        '',
+        '</details>',
+      ];
+
 export const render = (transcript: Transcript | undefined): string => {
   if (!transcript) {
     return [
@@ -67,6 +85,7 @@ export const render = (transcript: Transcript | undefined): string => {
     ),
     '',
     `**Tools used:** ${tools || 'none'}`,
+    ...commandLines(transcript.commands),
     ...(text
       ? [
           '',

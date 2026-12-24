@@ -67,8 +67,8 @@ import { useFreeArea } from '@ks/features/map/components/useFreeArea';
 import { ZoomControls } from '@ks/features/map/components/ZoomControls';
 import { PINS_LAYER_ID } from '@ks/features/map/layers/pins';
 import { POLITIES_SOURCE, polityLayer } from '@ks/features/map/layers/polities';
-import { hasBorders } from '@ks/lib/domain/map/coverage.mts';
-import { todayDay, yearOf } from '@ks/lib/domain/map/map-date.mts';
+import { borderDates, nearestBorders } from '@ks/lib/domain/map/coverage.mts';
+import { todayDay } from '@ks/lib/domain/map/map-date.mts';
 import { activeFields, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 import { DRAWN_LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
@@ -270,7 +270,7 @@ const useSheetOnNewPin = (
 };
 
 type DockArgs = {
-  borders: (day: Day) => boolean;
+  borders: (day: Day) => Day | undefined;
   credits: ReactNode;
   phone: boolean;
   pin?: PinProp;
@@ -312,8 +312,8 @@ const Dock = ({ borders, credits, phone, pin, state }: DockArgs) =>
       <DateDock
         day={state.mapDay}
         details={detailsOf(pin, state)}
-        hasBorders={borders}
         lastDay={state.lastDay}
+        nearestBorders={borders}
         onChange={state.setMapDay}
         sheet={{
           expanded: state.sheetExpanded,
@@ -324,34 +324,34 @@ const Dock = ({ borders, credits, phone, pin, state }: DockArgs) =>
   ) : (
     <DateDock
       day={state.mapDay}
-      hasBorders={borders}
       lastDay={state.lastDay}
+      nearestBorders={borders}
       onChange={state.setMapDay}
     />
   );
 
 const NoBordersNotice = ({
-  first,
   mapDay,
+  nearest,
   phone,
   setMapDay,
 }: {
-  first: Day;
   mapDay: Day;
+  nearest: Day;
   phone: boolean;
   setMapDay: (day: Day) => void;
 }) => {
-  const firstYear = String(yearOf(first));
+  const text = borderDates(mapDay, nearest);
 
   return (
     <NoticeCard
       actions={[
-        { label: `Jump to ${firstYear}`, onClick: () => setMapDay(first) },
+        { label: `Jump to ${text.nearest}`, onClick: () => setMapDay(nearest) },
       ]}
       icon='layers'
       phone={phone}
-      title={`No borders are mapped for ${yearOf(mapDay)} yet`}>
-      {`The map has borders from ${firstYear}.`}
+      title={`No borders are mapped for ${text.day} yet`}>
+      {`The nearest borders are from ${text.nearest}.`}
     </NoticeCard>
   );
 };
@@ -387,20 +387,22 @@ const noticeOf = (args: NoticeArgs) => {
     props: { coverage },
     state,
   } = args;
-  const first = coverage.at(0)?.validFrom;
-  const { mapDay } = state;
+  const { lastDay, mapDay } = state;
   const { percent } = state.firstLoad;
 
   if (percent !== undefined) {
     return <LoadingNotice percent={percent} phone={phone} />;
   }
 
-  return state.visible[polityLayer.id] !== false &&
-    first !== undefined &&
-    !hasBorders(coverage, mapDay) ? (
+  const nearest =
+    state.visible[polityLayer.id] !== false
+      ? nearestBorders(coverage, mapDay, lastDay)
+      : undefined;
+
+  return nearest !== undefined && nearest !== mapDay ? (
     <NoBordersNotice
-      first={first}
       mapDay={mapDay}
+      nearest={nearest}
       phone={phone}
       setMapDay={state.setMapDay}
     />
@@ -443,7 +445,7 @@ type ShellProps = {
   action?: ReactNode;
   /** The click popup. A Pin popup wins over it. The caller gives none on a phone. */
   click?: ClickProp;
-  /** The days with a Boundary version; the first one is where the notice card jumps to. */
+  /** The days with a Boundary version of the level `polity`; the notice card jumps to the nearest of them. */
   coverage: Validity[];
   /** Shown in the account menu. */
   email: string;
@@ -837,7 +839,7 @@ const ShellLayout = ({
       sources={sources}
     />
   );
-  const borders = (day: Day) => hasBorders(coverage, day);
+  const borders = (day: Day) => nearestBorders(coverage, day, state.lastDay);
   const account = <Account phone={phone} props={props} state={state} />;
 
   return (

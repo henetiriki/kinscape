@@ -8,19 +8,11 @@ import type { ChainRow, Pin } from '#ks/lib/domain/pins/types.ts';
 import type { Place } from '#ks/lib/domain/places/types.ts';
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
-import { fromDay } from '#ks/lib/domain/boundaries/model.mts';
 import { politiesOver } from '#ks/lib/domain/boundaries/polities-at.mts';
-import { MONTH_NAMES } from '#ks/lib/domain/dates/months.mts';
+import { dayText } from '#ks/lib/domain/dates/day-text.mts';
 import { capitalised } from '#ks/lib/domain/text/capitalised.mts';
 
 const NONE = 'No boundary known';
-
-/** "1 January 1990". */
-const dayText = (day: Day): string => {
-  const [year, month, date] = fromDay(day).split('-').map(Number);
-
-  return `${date} ${MONTH_NAMES[month - 1]} ${year}`;
-};
 
 /** The first day, and the day before the part ends. */
 const daysOf = ({ validFrom, validTo }: Validity): string =>

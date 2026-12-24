@@ -1,33 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import type {
-  BoundaryData,
-  BoundaryVersion,
-} from '@ks/lib/domain/boundaries/types.ts';
-
+import { dataOf, version } from '@ks/__tests__/boundary-data';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { boundaryCoverage, hasBorders } from '@ks/lib/domain/map/coverage.mts';
-
-const version = (from: string, to: null | string): BoundaryVersion => ({
-  confidence: 'high',
-  contested: false,
-  file: 'f',
-  geometry: { coordinates: [], type: 'MultiPolygon' },
-  level: 'polity',
-  polity: 'p',
-  source: 's',
-  validFrom: toDay(from),
-  validTo: to === null ? null : toDay(to),
-});
-
-const dataOf = (...boundaries: BoundaryVersion[]): BoundaryData => ({
-  boundaries,
-  names: [],
-  parents: [],
-  polities: [],
-  sources: [],
-  types: [],
-});
+import {
+  borderDates,
+  boundaryCoverage,
+  nearestBorders,
+} from '@ks/lib/domain/map/coverage.mts';
 
 describe('boundaryCoverage', () => {
   it('is empty without Boundary versions', () => {
@@ -74,16 +53,81 @@ describe('boundaryCoverage', () => {
   });
 });
 
-// MAP-03
-describe('hasBorders', () => {
-  const coverage = boundaryCoverage(dataOf(version('1910-05-31', null)));
+// BND-01
+describe('boundaryCoverage levels', () => {
+  it('ignores a Boundary version of the level district', () => {
+    expect(
+      boundaryCoverage(
+        dataOf({ ...version('1910-05-31', null), level: 'district' })
+      )
+    ).toEqual([]);
+  });
+});
 
-  it('is false the day before the first date and true on it', () => {
-    expect(hasBorders(coverage, toDay('1910-05-30'))).toBe(false);
-    expect(hasBorders(coverage, toDay('1910-05-31'))).toBe(true);
+const LAST = toDay('2026-01-01');
+
+// MAP-03
+describe('nearestBorders', () => {
+  const coverage = boundaryCoverage(
+    dataOf(version('1652-04-06', '1847-12-17'), version('1910-05-31', null))
+  );
+
+  it('gives the day itself if a span holds it', () => {
+    expect(nearestBorders(coverage, toDay('1700-01-01'), LAST)).toBe(
+      toDay('1700-01-01')
+    );
   });
 
-  it('is false with no spans', () => {
-    expect(hasBorders([], toDay('2000-01-01'))).toBe(false);
+  it('gives the last day of the span before', () => {
+    expect(nearestBorders(coverage, toDay('1850-01-01'), LAST)).toBe(
+      toDay('1847-12-16')
+    );
+  });
+
+  it('gives the first day of the span after', () => {
+    expect(nearestBorders(coverage, toDay('1900-01-01'), LAST)).toBe(
+      toDay('1910-05-31')
+    );
+  });
+
+  it('gives the earlier day on a tie', () => {
+    const tie = boundaryCoverage(
+      dataOf(version('1700-01-01', '1700-01-11'), version('1700-01-21', null))
+    );
+
+    expect(nearestBorders(tie, toDay('1700-01-15'), LAST)).toBe(
+      toDay('1700-01-10')
+    );
+  });
+
+  it('skips a span that starts after the last day', () => {
+    expect(
+      nearestBorders(
+        boundaryCoverage(dataOf(version('2030-01-01', null))),
+        toDay('2000-01-01'),
+        LAST
+      )
+    ).toBeUndefined();
+  });
+
+  it('gives undefined with no spans', () => {
+    expect(nearestBorders([], toDay('2000-01-01'), LAST)).toBeUndefined();
+  });
+});
+
+// MAP-03
+describe('borderDates', () => {
+  it('gives the years for two years', () => {
+    expect(borderDates(toDay('1850-01-01'), toDay('1847-12-16'))).toEqual({
+      day: '1850',
+      nearest: '1847',
+    });
+  });
+
+  it('gives full dates for one year', () => {
+    expect(borderDates(toDay('1652-01-01'), toDay('1652-04-06'))).toEqual({
+      day: '1 January 1652',
+      nearest: '6 April 1652',
+    });
   });
 });

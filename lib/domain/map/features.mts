@@ -14,6 +14,7 @@ import type {
 
 import { citedSources } from '#ks/lib/domain/boundaries/model.mts';
 import { borderLines } from '#ks/lib/domain/map/borders/borders.mts';
+import { polityVersions } from '#ks/lib/domain/map/coverage.mts';
 import { overlaps } from '#ks/lib/domain/validity/validity.mts';
 
 /** A fraction of a degree, about 1 km. */
@@ -97,13 +98,7 @@ export const boundaryFile = (
   const { features, type } = polityCollection(data);
 
   return {
-    features: [
-      ...features,
-      ...borderLines(
-        data.boundaries.filter(({ level }) => level === 'polity'),
-        coast
-      ),
-    ],
+    features: [...features, ...borderLines(polityVersions(data), coast)],
     names: data.names,
     parents: data.parents,
     sources: citedSources(data),

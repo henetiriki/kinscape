@@ -1,0 +1,28 @@
+import type {
+  BoundaryData,
+  BoundaryVersion,
+} from '@ks/lib/domain/boundaries/types.ts';
+
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+
+/** A synthetic Boundary version of the level `polity` for the days of the test. */
+export const version = (from: string, to: null | string): BoundaryVersion => ({
+  confidence: 'high',
+  contested: false,
+  file: 'f',
+  geometry: { coordinates: [], type: 'MultiPolygon' },
+  level: 'polity',
+  polity: 'p',
+  source: 's',
+  validFrom: toDay(from),
+  validTo: to === null ? null : toDay(to),
+});
+
+export const dataOf = (...boundaries: BoundaryVersion[]): BoundaryData => ({
+  boundaries,
+  names: [],
+  parents: [],
+  polities: [],
+  sources: [],
+  types: [],
+});

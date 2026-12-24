@@ -19,6 +19,7 @@ import { DateSlider } from '@ks/features/map/components/DateSlider';
 import { JumpTo } from '@ks/features/map/components/JumpTo';
 import { PlayButton } from '@ks/features/map/components/PlayButton';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { borderDates } from '@ks/lib/domain/map/coverage.mts';
 import {
   finerPrecision,
   MIN_DAY,
@@ -74,7 +75,7 @@ const useNote = (day: Day) => {
 
 type FieldArgs = Pick<
   DockProps,
-  'day' | 'defaultText' | 'hasBorders' | 'lastDay' | 'onChange' | 'onPlay'
+  'day' | 'defaultText' | 'lastDay' | 'nearestBorders' | 'onChange' | 'onPlay'
 > & {
   notice?: Note;
   precision: Precision;
@@ -88,13 +89,18 @@ const noteFor = (
   to: Day,
   at: Precision,
   precision: Precision,
-  hasBorders: ((day: Day) => boolean) | undefined
+  nearestBorders: ((day: Day) => Day | undefined) | undefined
 ): Note | undefined => {
+  const nearest = nearestBorders?.(to);
+
   // The warning wins when a typed date needs both notes.
-  if (hasBorders && !hasBorders(to)) {
+  if (nearestBorders && nearest !== to) {
+    const when =
+      nearest === undefined ? String(yearOf(to)) : borderDates(to, nearest).day;
+
     return {
       forDay: to,
-      text: `No borders are mapped for ${yearOf(to)} yet.`,
+      text: `No borders are mapped for ${when} yet.`,
       tone: 'warning',
     };
   }
@@ -107,8 +113,8 @@ const noteFor = (
 const DockField = ({
   day,
   defaultText,
-  hasBorders,
   lastDay,
+  nearestBorders,
   notice,
   onChange,
   onPlay,
@@ -150,7 +156,7 @@ const DockField = ({
     min={MIN_DAY}
     notice={notice}
     onChange={(to, at) => {
-      const next = noteFor(to, at, precision, hasBorders);
+      const next = noteFor(to, at, precision, nearestBorders);
 
       if (next) setNote(next);
 
@@ -305,9 +311,9 @@ type DockProps = {
   details?: ReactNode;
   /** Epochs for Jump to; they are also the slider's ticks. */
   epochs?: Epoch[];
-  /** Whether a Boundary version is valid on a day; a typed date without one shows the warning. */
-  hasBorders?: (day: Day) => boolean;
   lastDay: Day;
+  /** The nearest day with a Boundary version, or `undefined` if none. A typed date that it does not return shows the warning. */
+  nearestBorders?: (day: Day) => Day | undefined;
   onChange: (day: Day) => void;
   /** Play pressed, with the speed in years per second. */
   onPlay?: (speed: number) => void;

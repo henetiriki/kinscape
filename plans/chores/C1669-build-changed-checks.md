@@ -1,7 +1,7 @@
 # Plan: C1669: A CI build runs only the changed e2e specs and design screens
 
 - **Spec:** #1669
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -45,7 +45,7 @@ The issue and the `build-local` row say "each changed design screen", but no fil
 - **B.** Each screen, if the diff changes any file under `app/`, `features/` or `lib/ui/`. Otherwise none. Cost: most UI builds run the full design suite again.
 - **Other:** your own.
 
-Recommended: A, because it gives the same meaning as the `build-local` row, and the issue accepts that a break shows only in CI.
+**Answer: A** (@henetiriki)
 
 **D2 · The source of the cost, turns and denials of a stopped run** · Decides: Tech lead
 
@@ -56,7 +56,7 @@ The session log has no result event.
 - **C.** Omit turns, cost and denials. Cost: the weekly denial audit misses each denial of a stopped run.
 - **Other:** your own.
 
-Recommended: A, because the denials feed the audit, and this run proved the `reject` shape on the runner.
+**Answer: A** (@henetiriki)
 
 **D3 · Which calls the commands list holds** · Decides: Tech lead
 
@@ -64,7 +64,7 @@ Recommended: A, because the denials feed the audit, and this run proved the `rej
 - **B.** Each tool call. Cost: a build lists about two times as many lines.
 - **Other:** your own.
 
-Recommended: A, because the issue names commands, and the e2e and design runs are Bash calls.
+**Answer: A** (@henetiriki)
 
 **D4 · How the stop script knows that each row is built** · Decides: Tech lead
 
@@ -72,7 +72,7 @@ Recommended: A, because the issue names commands, and the e2e and design runs ar
 - **B.** One fixed line: "If a row has no `build` commit, approve the plan again. Otherwise, finish the PR in a local session." Cost: the tech lead checks the commits. The comment still names an approval.
 - **Other:** your own.
 
-Recommended: A, because B fails the done check "the stop comment does not ask for a new approval".
+**Answer: A** (@henetiriki)
 
 **D5 · The size** · Decides: Tech lead
 
@@ -82,7 +82,7 @@ The diff will be about 800 changed lines with tests, over the cap of 660 in `scr
 - **B.** Split the Spec: checks and stop comment, then the run summary.
 - **Other:** your own.
 
-Recommended: A, because each part is small, and the checks change needs the summary to prove its time saving.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

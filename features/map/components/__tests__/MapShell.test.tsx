@@ -28,12 +28,17 @@ import type {
   SearchMap,
   SearchMove,
 } from '@ks/features/map/types';
-import type { Day, Source } from '@ks/lib/domain/boundaries/types.ts';
+import type {
+  BoundaryVersion,
+  Day,
+  Source,
+} from '@ks/lib/domain/boundaries/types.ts';
 import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 
 import { stubPhone } from '@ks/__tests__/dom-stand-ins';
 import { personResult } from '@ks/lib/design/samples.mts';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { boundaryCoverage } from '@ks/lib/domain/map/coverage.mts';
 import { boundaryFile } from '@ks/lib/domain/map/features.mts';
 import { dayOf, yearOf } from '@ks/lib/domain/map/map-date.mts';
 import { ALL_EVENTS, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
@@ -716,7 +721,9 @@ describe('the Filters tab', () => {
       render(
         <MapShell
           {...account}
-          coverage={[{ validFrom: asDay(today + 10), validTo: null }]}
+          coverage={[
+            { validFrom: asDay(today - 900), validTo: asDay(today - 800) },
+          ]}
           filters={{
             nearest: () => asDay(today - 800),
             onChange: vi.fn(),
@@ -1351,6 +1358,23 @@ describe('the pre-boundary notice', () => {
   const title = (year: string) =>
     screen.queryByText(`No borders are mapped for ${year} yet`);
 
+  const polityVersion: BoundaryVersion = {
+    confidence: 'high',
+    contested: false,
+    file: 'f',
+    geometry: { coordinates: [], type: 'MultiPolygon' },
+    level: 'polity',
+    polity: 'p',
+    source: 's',
+    validFrom: toDay('1910-05-31'),
+    validTo: null,
+  };
+  const districtVersion: BoundaryVersion = {
+    ...polityVersion,
+    level: 'district',
+    validTo: toDay('1900-01-01'),
+  };
+
   const renderOn = (spans = first) => {
     render(
       <MapShell
@@ -1364,21 +1388,46 @@ describe('the pre-boundary notice', () => {
   };
 
   // MAP-03
-  it('shows the card with the first year before the first date', () => {
+  it('shows the card with the nearest year before the first date', () => {
     renderOn();
     typeDate('1900-06-01');
     expect(title('1900')).toBeTruthy();
-    screen.getByText('The map has borders from 1910.');
+    screen.getByText('The nearest borders are from 1910.');
     screen.getByRole('button', { name: 'Jump to 1910' });
   });
 
   // MAP-03
-  it('shows on 1910-05-30 and not on 1910-05-31', () => {
+  it('shows on 1910-05-30 with full dates and not on 1910-05-31', () => {
     renderOn();
     typeDate('1910-05-30');
-    expect(title('1910')).toBeTruthy();
+    expect(title('30 May 1910')).toBeTruthy();
+    screen.getByRole('button', { name: 'Jump to 31 May 1910' });
     typeDate('1910-05-31');
-    expect(title('1910')).toBeNull();
+    expect(title('30 May 1910')).toBeNull();
+    expect(screen.queryByText(/^No borders are mapped for/)).toBeNull();
+  });
+
+  // MAP-03
+  it('points back to the end of an earlier span', () => {
+    renderOn([
+      { validFrom: toDay('1652-04-06'), validTo: toDay('1847-12-17') },
+      { validFrom: toDay('1910-05-31'), validTo: null },
+    ]);
+    typeDate('1850-01-01');
+    screen.getByText('The nearest borders are from 1847.');
+    fireEvent.click(screen.getByRole('button', { name: 'Jump to 1847' }));
+    expect(lastProps().mapDay).toBe(toDay('1847-12-16'));
+    expect(title('1850')).toBeNull();
+  });
+
+  // MAP-03
+  it('shows full dates on 1 January 1652, in the card and the warning', () => {
+    renderOn([{ validFrom: toDay('1652-04-06'), validTo: null }]);
+    typeDate('1652-01-01');
+    expect(title('1 January 1652')).toBeTruthy();
+    screen.getByText('The nearest borders are from 6 April 1652.');
+    screen.getByRole('button', { name: 'Jump to 6 April 1652' });
+    screen.getByText('No borders are mapped for 1 January 1652 yet.');
   });
 
   // MAP-03
@@ -1412,6 +1461,31 @@ describe('the pre-boundary notice', () => {
     renderOn([]);
     typeDate('1900-06-01');
     expect(title('1900')).toBeNull();
+  });
+
+  // BND-01
+  it('shows the card when only a district version exists', () => {
+    render(
+      <MapShell
+        {...account}
+        coverage={boundaryCoverage({
+          boundaries: [
+            { ...districtVersion, validFrom: toDay('1800-01-01') },
+            { ...polityVersion, validFrom: toDay('1910-05-31') },
+          ],
+          names: [],
+          parents: [],
+          polities: [],
+          sources: [],
+          types: [],
+        })}
+        layers={layers}
+        sources={sources}
+      />
+    );
+    fireEvent.click(screen.getByRole('radio', { name: 'Day' }));
+    typeDate('1850-01-01');
+    screen.getByRole('button', { name: 'Jump to 1910' });
   });
 
   // MAP-03

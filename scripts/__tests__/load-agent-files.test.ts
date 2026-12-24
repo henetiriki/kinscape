@@ -23,6 +23,7 @@ import {
   stepIndex,
   stepNamed,
 } from '@ks/scripts/__tests__/review-workflow';
+import { runJob } from '@ks/scripts/__tests__/run-job';
 import { runScript } from '@ks/scripts/__tests__/run-script';
 import { importsOf, missingImports } from '@ks/scripts/rule-imports.mts';
 
@@ -1984,8 +1985,12 @@ describe('the respond run of claude-run.yml', () => {
         'If you cannot run a failed e2e test, you can still change a named test.'
       );
       expect(text).toMatch(
-        /^\| CI build +\|.*`npm run e2e:seeded`.*`npm run design:check`/m
+        /^\| CI build +\|.*`npm run e2e:seeded -- <file>`.*`npm run design:check -- -g "design: <screen>"`/m
       );
+      expect(text).toMatch(
+        /^\| CI build +\|.*Name each spec file and screen in the final comment\. CI runs the full e2e and design suites on the ready PR\./m
+      );
+      expect(text).not.toMatch(/^\| CI build +\|.*Then the full `npm run e2e/m);
       expect(text).toMatch(
         /^\| Fix review, `fix-review-local` +\|.*`npm run e2e:seeded`.*before and after the fix/m
       );
@@ -2116,7 +2121,7 @@ describe('the keep-claude-output action', () => {
       ref: 'main',
     });
     expect(summarise.run).toBe(
-      'node .claude-summary-script/scripts/agent-transcript.mts "$RUNNER_TEMP/claude-execution-output.json" "$RUNNER_TEMP/claude-summary/claude-execution-output.json"'
+      'node .claude-summary-script/scripts/agent-transcript.mts "$RUNNER_TEMP/claude-execution-output.json" "$RUNNER_TEMP/claude-summary/claude-execution-output.json" "$HOME/.claude/projects"'
     );
   });
 
@@ -2172,10 +2177,20 @@ describe('the callers of the keep-claude-output action', () => {
   // the action does. The refresh job runs once per freed Spec, so its upload name ends with the Spec's
   // number and the scan comments on that Spec. A re-run replaces the upload (overwrite), so no attempt.
   // The review lets a failed upload pass (plan C1406): `Run Claude` fails only when Claude or a post fails.
+  // The run job calls it right after `Run Claude Code`, outside the step that has the time limit.
+  const runSteps = () => runJob().steps;
+
+  it('calls it in claude-run.yml right after Claude, with no copy in run-claude', () => {
+    const at = runSteps().findIndex(step => step.name === 'Run Claude Code');
+
+    expect(keepCall(runSteps)[0]).toBe(runSteps()[at + 1]);
+    expect(keepCall(runClaudeSteps)).toEqual([]);
+  });
+
   describe.each([
     [
-      'run-claude',
-      runClaudeSteps,
+      'claude-run.yml',
+      runSteps,
       { setup_node: 'false', thread: THREAD },
       undefined,
     ],
@@ -2219,9 +2234,9 @@ describe('the callers of the keep-claude-output action', () => {
   it('pins it to the same commit in all three', () => {
     const pin = (steps: () => Step[]) => keepCall(steps)[0].uses?.split('@')[1];
 
-    expect(pin(runClaudeSteps) ?? '').toMatch(/^[0-9a-f]{40}$/);
-    expect(pin(reviewSteps)).toBe(pin(runClaudeSteps));
-    expect(pin(refreshSteps)).toBe(pin(runClaudeSteps));
+    expect(pin(runSteps) ?? '').toMatch(/^[0-9a-f]{40}$/);
+    expect(pin(reviewSteps)).toBe(pin(runSteps));
+    expect(pin(refreshSteps)).toBe(pin(runSteps));
   });
 
   // Without pipefail, a failed comment lookup would read as "no comment yet" and post a second one.

@@ -236,6 +236,31 @@ test.describe('phone, 392 × 844', () => {
   });
 
   // MAP-03
+  test('at 360 px the card has full dates, its button fits and it is clear of the sheet', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 844, width: 360 });
+    await typeDate(page, '1910-01-01');
+
+    const card = page
+      .getByRole('status')
+      .filter({ hasText: 'No borders are mapped for 1 January 1910 yet' });
+    const jump = card.getByRole('button', { name: 'Jump to 31 May 1910' });
+
+    await expect(jump).toBeVisible();
+
+    const cardBox = await box(card);
+    const jumpBox = await box(jump);
+    const sheetBox = await box(sheet(page));
+
+    expect(jumpBox.x).toBeGreaterThanOrEqual(cardBox.x);
+    expect(jumpBox.x + jumpBox.width).toBeLessThanOrEqual(
+      cardBox.x + cardBox.width
+    );
+    expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(sheetBox.y);
+  });
+
+  // MAP-03
   test('an impossible date shows its message above the sheet, with the fix', async ({
     page,
   }) => {

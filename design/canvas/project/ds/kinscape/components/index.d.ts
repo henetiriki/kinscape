@@ -1717,9 +1717,9 @@ type DockProps = {
     details?: ReactNode;
     /** Epochs for Jump to; they are also the slider's ticks. */
     epochs?: Epoch[];
-    /** Whether a Boundary version is valid on a day; a typed date without one shows the warning. */
-    hasBorders?: (day: Day) => boolean;
     lastDay: Day;
+    /** The nearest day with a Boundary version, or `undefined` if none. A typed date that it does not return shows the warning. */
+    nearestBorders?: (day: Day) => Day | undefined;
     onChange: (day: Day) => void;
     /** Play pressed, with the speed in years per second. */
     onPlay?: (speed: number) => void;

@@ -254,6 +254,7 @@ Every map visual is something MapLibre GL can draw: flat fills, solid or dashed 
 | District border         | `map.district`                                                                                      |
 | Changed border (MAP-11) | `map.changed` (`--brand`), fades out                                                                |
 | Polity fills            | `map.polity`, keyed by Polity id; `default` for any other (muted tints of similar lightness)        |
+| Approximate area        | `map.area.fill`, `map.area.colour` dots, `map.area.width`, `map.area.dot-gap`; context label in `map.area.label`                    |
 | Contested hatch         | 45° stripes, 3px in 9px, `map.hatch`                                                                |
 | Land texture            | `map.texture.opacity`; under the borders                                                            |
 | Polity label            | Public Sans SemiBold, uppercase; `map.polity-label`; contested note in italic `map.contested-label` |
@@ -261,9 +262,9 @@ Every map visual is something MapLibre GL can draw: flat fills, solid or dashed 
 | Water and river labels  | Public Sans Italic; `map.water-label`, `map.river-label`; sizes in tokens                           |
 | Context labels          | Public Sans Italic, uppercase, `map.context-label`                                                  |
 | Quiet labels            | `map.muted-label`                                                                                   |
-| Label halo              | `map.label-halo`, the land colour                                                                   |
+| Label halo              | `map.label-halo`                                                                                    |
 | Pins                    | `map.pin`, with its `halo` ring; `map.pin.fuzzy-opacity` when the date is uncertain                 |
-| Uncertainty halo        | `map.pin-halo`; radius steps 16, 22, 30 and 40 as the date grows less sure                          |
+| Uncertainty halo        | `map.pin-halo`; radius grows with date uncertainty                                                  |
 | Selected point          | `map.selected` (`--brand`)                                                                          |
 | Inferred Place          | `map.inferred`: a dashed ring of 14 dashes under the glyph, drawn as an image                       |
 

@@ -3224,6 +3224,43 @@
         "$description": "Fill for the Western Cape Polity."
       }
     },
+    "area": {
+      "fill": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.898, 0.8549, 0.851],
+          "hex": "#e5dad9"
+        },
+        "$description": "Tint of each approximate area; opaque, so an overlap keeps the tint."
+      },
+      "colour": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.502, 0.3882, 0.4667],
+          "hex": "#806377"
+        },
+        "$description": "Dotted line round an approximate area."
+      },
+      "width": {
+        "$type": "number",
+        "$value": 2
+      },
+      "dot-gap": {
+        "$type": "number",
+        "$value": 2.5
+      },
+      "label": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3843, 0.2667, 0.3529],
+          "hex": "#62445a"
+        },
+        "$description": "Name of an approximate area."
+      }
+    },
     "polity-label": {
       "colour": {
         "$type": "color",

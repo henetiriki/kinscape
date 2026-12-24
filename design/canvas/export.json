@@ -818,6 +818,24 @@
       "name": "map-legend-no-place",
       "props": { "variant": "legend-no-place" },
       "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map.dc.html",
+      "name": "map-areas",
+      "props": { "variant": "areas" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map-pin-fan-phone.dc.html",
+      "name": "map-areas-phone",
+      "props": { "variant": "areas" },
+      "viewport": { "height": 844, "width": 392 }
+    },
+    {
+      "file": "Map-phone-states.dc.html",
+      "name": "map-areas-layers-phone",
+      "props": { "variant": "areas" },
+      "viewport": { "height": 844, "width": 392 }
     }
   ]
 }

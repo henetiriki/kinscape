@@ -67,6 +67,9 @@
   --map-polity-orange-free-state: #e3d2b2;
   --map-polity-transvaal: #d9cfba;
   --map-polity-western-cape: #d3dcc4;
+  --map-area-fill: #e5dad9;
+  --map-area-colour: #806377;
+  --map-area-label: #62445a;
   --map-polity-label-colour: #2e2c22;
   --map-contested-label-colour: #6b3412;
   --map-place-label-colour: var(--ink);

@@ -59,7 +59,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:var(--focu
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["layers","filters","loading","empty-tree","empty-date","districts","account","account-proposed","sources","date-invalid","search","search-place-no-pins","person"],"default":"layers"},"$preview":{"width":392,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["layers","filters","loading","empty-tree","empty-date","districts","account","account-proposed","sources","date-invalid","search","search-place-no-pins","person","areas"],"default":"layers"},"$preview":{"width":392,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     const variant = this.props.variant ?? 'layers';
@@ -72,7 +72,9 @@ class Component extends DCLogic {
     const vals = {
       accountMenu: { groups: [[{ icon: 'people', id: 'people', label: 'People', detail: 'Look up the people in your Tree' }], [{ icon: 'document', id: 'sources', label: 'Sources and attributions' }], [{ icon: 'signOut', id: 'sign-out', label: 'Sign out' }]] },
       v: {
-        panel: is('layers') || is('filters'), person: is('person'), scrim: is('layers') || is('filters') || is('person') || is('sources'),
+        // `areas` is the Layers sheet over the African areas at 1820 (BND-10).
+        panel: is('layers') || is('filters') || is('areas'), person: is('person'), scrim: is('layers') || is('filters') || is('person') || is('sources') || is('areas'),
+        areas: is('areas'),
         loading: loading, emptyTree: is('empty-tree'), emptyDate: is('empty-date'),
         account: is('account'), accountProposed: is('account-proposed'), sources: is('sources'), dateError: dateError
       },
@@ -86,7 +88,7 @@ class Component extends DCLogic {
 
     const h = React.createElement;
     const noop = () => {};
-    const { drawn } = window.KinScapeBoard;
+    const { areas: africa, drawn } = window.KinScapeBoard;
     const v = vals.v;
     // The account menu covers the Layers button and the sheet, so that variant draws neither.
     const chrome = !v.account;
@@ -172,22 +174,23 @@ class Component extends DCLogic {
       h(K.Toast, { action: 'Jump to 1898', tone: 'info' }, 'No pins at Rietfontein in 1901.')) : null;
 
     // The key mounts a new sheet for each variant: defaultText sets only the first text of the field.
-    const dock = () => h(K.DateDock, { day: 91109, defaultText: v.dateError ? '1901-02-30' : undefined, key: variant, lastDay: 136894, onChange: noop, onPlay: noop, sheet: { expanded: false, onExpandedChange: noop } });
+    const dock = () => h(K.DateDock, { day: v.areas ? africa.day : 91109, defaultText: v.dateError ? '1901-02-30' : undefined, key: variant, lastDay: 136894, onChange: noop, onPlay: noop, sheet: { expanded: false, onExpandedChange: noop } });
 
     // The sheet of the Layers and Filters variants. The values are the Panel samples of lib/design/samples.mts.
     const filtersOn = is('filters');
     // Boundaries draws its rows 48 tall; Basemap and Pins pass 'm' for 44.
     const layerRows = (items, size) => items.map(([id, label, description, checked]) => ({ checked, description, id, label, onChange: noop, size }));
     const column = (gap, ...children) => h('div', { style: { display: 'flex', flexDirection: 'column', gap, paddingTop: 'var(--space-inset-2xs)' } }, ...children);
+    // The `areas` sheet draws only the rows that the app has after #1663 (#1659, step 9).
     const layersBody = () => column('var(--space-gap-m)',
-      h(K.LayerGroup, { heading: 'Boundaries', rows: layerRows([['polities', 'Polities', 'Colonies, republics, provinces, homelands', true], ['districts', 'Districts', 'Drostdy and magisterial districts', false]]) }),
-      h(K.LayerGroup, { heading: 'Basemap', rows: layerRows([['names', 'Place names', 'As they were on the map date', true], ['rivers', 'Rivers', 'Many early borders follow them', true]], 'm') }),
+      h(K.LayerGroup, { heading: 'Boundaries', rows: layerRows(v.areas ? africa.rows.map(row => [...row, true]) : [['polities', 'Polities', 'Colonies, republics, provinces, homelands', true], ['districts', 'Districts', 'Drostdy and magisterial districts', false]]) }),
+      v.areas ? null : h(K.LayerGroup, { heading: 'Basemap', rows: layerRows([['names', 'Place names', 'As they were on the map date', true], ['rivers', 'Rivers', 'Many early borders follow them', true]], 'm') }),
       h(K.LayerGroup, {
         end: h(K.EventWindowField, { onChange: noop, value: 5 }),
         heading: 'Pins',
-        rows: layerRows([['pins', 'Pins', '8 of 214 shown on this date', true], ['halos', 'Uncertainty halos', 'Larger when a date is less sure', true]], 'm')
+        rows: layerRows([['pins', 'Pins', v.areas ? '3 of 214 shown on this date' : '8 of 214 shown on this date', true], ['halos', 'Uncertainty halos', 'Larger when a date is less sure', true]], 'm')
       }),
-      h(K.Legend));
+      v.areas ? africa.legend() : h(K.Legend));
     const eventTypes = ['birth', 'baptism', 'residence', 'marriage', 'divorce', 'death', 'burial', 'land', 'occupation', 'other'].map(value => ({ glyph: value, label: value[0].toUpperCase() + value.slice(1), value }));
     const filtersBody = () => column('var(--space-gap-l)',
       window.KinScapeBoard.keepSelected(h(K.FilterFields, {
@@ -231,7 +234,7 @@ class Component extends DCLogic {
       personSheet,
       sheet,
       layers: chrome ? h(K.LayersButton) : undefined,
-      map: h(React.Fragment, null, map, results, message),
+      map: v.areas ? drawn(africa.svg('phone')) : h(React.Fragment, null, map, results, message),
       overlay: notice,
       overlayAt: notice ? 'top' : undefined,
       search: h(K.SearchBar, { account: h(K.Avatar, { expanded: v.account ? true : undefined, initial: 'R' }), defaultValue: find ? find.text : undefined, form: 'pill', key: variant })

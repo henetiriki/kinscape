@@ -1062,6 +1062,31 @@
       "h": 900,
       "title": "Person panel — Unmapped pins",
       "page": "map"
+    },
+    "Map-areas.dc.html": {
+      "x": 0,
+      "y": 9180,
+      "w": 1440,
+      "h": 900,
+      "title": "State — African areas",
+      "is_interactive": true,
+      "page": "states"
+    },
+    "Map-phone-areas.dc.html": {
+      "x": 1520,
+      "y": 9180,
+      "w": 392,
+      "h": 844,
+      "title": "State — African areas, phone",
+      "page": "states"
+    },
+    "Map-phone-areas-layers.dc.html": {
+      "x": 1992,
+      "y": 9180,
+      "w": 392,
+      "h": 844,
+      "title": "State — African areas, phone Layers",
+      "page": "states"
     }
   },
   "order": [
@@ -1176,7 +1201,10 @@
     "Map-legend-no-place.dc.html",
     "Pin-popup-inferred-phone.dc.html",
     "Ocean-list-phone.dc.html",
-    "Person-panel-unmapped.dc.html"
+    "Person-panel-unmapped.dc.html",
+    "Map-areas.dc.html",
+    "Map-phone-areas.dc.html",
+    "Map-phone-areas-layers.dc.html"
   ],
   "notes": {
     "people-list-title": {
@@ -1233,8 +1261,8 @@
       "title": "KinScape design system",
       "namespace": "kinscape",
       "artifact": "https://claude.ai/artifact/3beQGzd1oHSga2LhPanAVi",
-      "version": "1798040698-ddf9",
-      "copiedAt": "2026-12-23T15:45:04Z"
+      "version": "1798090841-afe6",
+      "copiedAt": "2026-12-24T05:40:47Z"
     }
   ]
 }

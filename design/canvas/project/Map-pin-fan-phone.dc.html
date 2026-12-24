@@ -23,7 +23,7 @@ input[aria-label="Search people and places"]::placeholder{color:#4A544C}
   <x-import component-from-global-scope="KinScape.MapLayout" children="{{map}}" search="{{search}}" layers="{{layers}}" dock="{{dock}}"></x-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["fan","popup-chain","click-chain","popup-place","popup-inferred","ocean-list"],"default":"fan"},"$preview":{"width":392,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["fan","popup-chain","click-chain","popup-place","popup-inferred","ocean-list","areas"],"default":"fan"},"$preview":{"width":392,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     const React = window.React;
@@ -32,7 +32,7 @@ class Component extends DCLogic {
     if (!React || !K) return { dock: null, layers: null, map: null, search: null };
 
     const h = React.createElement;
-    const { drawn, mount, personLink, phoneTap } = window.KinScapeBoard;
+    const { areas: africa, drawn, mount, personLink, phoneTap } = window.KinScapeBoard;
     const noop = () => {};
     const variant = this.props.variant ?? 'fan';
     // The chain looks show the map on 1 January 1950 (day 108842). The other looks keep 14 June 1901.
@@ -142,7 +142,9 @@ class Component extends DCLogic {
   </svg>`;
 
     // A Day counts days since 1652-01-01: 91109 is 1901-06-14 and 136894 is 2026-10-21.
-    const dock = details => h(K.DateDock, { day: chained ? 108842 : 91109, lastDay: 136894, onChange: noop, onPlay: noop, sheet: { expanded: details !== undefined, onExpandedChange: noop }, details });
+    // The `areas` look is a tap on the African areas at 1820 (BND-10). Its map comes from board-helpers.js.
+    const areas = variant === 'areas';
+    const dock = details => h(K.DateDock, { day: areas ? africa.day : chained ? 108842 : 91109, lastDay: 136894, onChange: noop, onPlay: noop, sheet: { expanded: details !== undefined, onExpandedChange: noop }, details });
     // The Pin popup sits in the Map date sheet, under the slider. It has no "Add a pin here" and no "Edit" (NFR-05).
     // The Place line board (EXP-04) draws the sample of Example Farm at Port Elizabeth. The phone line is plain text: it has no action.
     const placed = variant === 'popup-place';
@@ -151,10 +153,12 @@ class Component extends DCLogic {
     // No component draws the sheet of a tap on empty map (D13), so the helper draws it from Text.
     const tap = mount(phoneTap('-26.204100, 28.047300', [{ name: 'Transvaal', type: 'Province' }, { name: 'Union of South Africa', type: 'Country' }]));
 
+    const areaTap = areas ? mount(phoneTap(`${africa.point.latitude.toFixed(6)}, ${africa.point.longitude.toFixed(6)}`, africa.chain)) : undefined;
+
     return {
-      dock: dock(variant === 'popup-chain' || placed ? popup : variant === 'click-chain' ? tap : added),
+      dock: dock(variant === 'popup-chain' || placed ? popup : variant === 'click-chain' ? tap : areas ? areaTap : added),
       layers: h(K.LayersButton),
-      map: h(React.Fragment, null,
+      map: areas ? drawn(africa.svg('phone')) : h(React.Fragment, null,
         drawn(view(svg)),
         h('div', { 'data-own': 'frame', style: { position: 'absolute', left: 0, top: 0, width: 392, height: 844 } }, mount(above), variant === 'fan' ? fan : ocean ? atGroup : null)
       ),

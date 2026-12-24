@@ -20,12 +20,12 @@ const grounds = [
 describe('the look of an approximate area', () => {
   // NFR-06 BND-10
   it.each(grounds)('shows the line and the label on %s', ground => {
-    expect(
-      ratioOf(raw, 'map.area.colour', ground)
-    ).toBeGreaterThanOrEqual(MINIMUM.border!);
-    expect(
-      ratioOf(raw, 'map.area.label', ground)
-    ).toBeGreaterThanOrEqual(MINIMUM.text!);
+    expect(ratioOf(raw, 'map.area.colour', ground)).toBeGreaterThanOrEqual(
+      MINIMUM.border!
+    );
+    expect(ratioOf(raw, 'map.area.label', ground)).toBeGreaterThanOrEqual(
+      MINIMUM.text!
+    );
   });
 
   it('keeps the gap between two dots wider than a dot', () => {

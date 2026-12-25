@@ -1,16 +1,26 @@
-import { createHash } from 'node:crypto';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PrepareMapDataDeps } from '@ks/scripts/types.ts';
 
+import sources from '@ks/data/sources.json' with { type: 'json' };
 import {
   AFRITH_1994_IDS,
+  BOUNDARY_SOURCE_HDX,
   boundaryVersions,
   buildCommands,
   CHANGES,
+  MERAFONG_OUTLINE,
   POLITY_IDS,
   prepare,
   UNION_IDS,
@@ -60,7 +70,7 @@ describe('buildCommands', () => {
     const commands = buildCommands();
 
     expect(commands).toContain(
-      '-i ne_10m_land.shp ne_10m_coastline.shp ne_10m_rivers_lake_centerlines.shp ne_10m_admin_1_states_provinces.shp ne_10m_admin_1_v4_1_0.shp provinces_1910.geojson provinces_1994.geojson zaf_admin_boundaries.shp.zip combine-files -drop target=zaf_admin0,zaf_admin1,zaf_admin2,zaf_admin4,zaf_adminlines,zaf_adminpoints'
+      '-i ne_10m_land.shp ne_10m_coastline.shp ne_10m_rivers_lake_centerlines.shp ne_10m_admin_1_states_provinces.shp ne_10m_admin_1_v4_1_0.shp provinces_1910.geojson provinces_1994.geojson merafong.geojson combine-files -filter'
     );
     expect(commands).toContain(
       '-erase lesotho_eswatini target=free_state_1910'
@@ -79,9 +89,6 @@ describe('buildCommands', () => {
 
     expect(commands).toContain(
       '-clip south_africa_outline target=provinces_1994'
-    );
-    expect(commands).toContain(
-      `-filter 'adm3_name == "Merafong City"' target=zaf_admin3 -rename-layers merafong target=zaf_admin3`
     );
     expect(commands).toContain(
       `-erase merafong target=gauteng_2006 -explode target=gauteng_2006 -filter 'this.area >= 300000000' target=gauteng_2006`
@@ -113,7 +120,7 @@ describe('buildCommands', () => {
     expect(commands.match(/-simplify interval=500 keep-shapes/g)).toHaveLength(
       1
     );
-    expect(commands.match(/precision=0\.0001/g)).toHaveLength(8);
+    expect(commands.match(/precision=0\.0001/g)).toHaveLength(7);
   });
 });
 
@@ -299,7 +306,6 @@ describe('prepare', () => {
 
   const outputs = (): Record<string, string | Uint8Array> => ({
     'changed.json': JSON.stringify({ features: changedShapes() }),
-    'merafong.json': JSON.stringify({ features: [province('Merafong City')] }),
     'ne_10m_admin_1_states_provinces.json': JSON.stringify({
       features: allProvinces(),
     }),
@@ -309,11 +315,6 @@ describe('prepare', () => {
     'provinces_1910.json': JSON.stringify({ features: unionProvinces() }),
     'provinces_1994.json': JSON.stringify({ features: afrithProvinces() }),
   });
-
-  // The fake download returns the URL's text, so the fake HDX file hashes to this.
-  const HDX_URL =
-    'https://data.humdata.org/dataset/061d4492-56e8-458c-a3fb-e7950991adf0/resource/019208d9-75e0-4aa9-9cc8-ef45f6b8dd54/download/zaf_admin_boundaries.shp.zip';
-  const hdxSha256 = createHash('sha256').update(HDX_URL).digest('hex');
 
   const deps = (output = outputs()): PrepareMapDataDeps => ({
     applyCommands: vi.fn(async () => output),
@@ -325,6 +326,8 @@ describe('prepare', () => {
 
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), 'prepare-'));
+    mkdirSync(join(root, 'data/outlines'), { recursive: true });
+    copyFileSync(MERAFONG_OUTLINE, join(root, MERAFONG_OUTLINE));
   });
 
   afterEach(() => {
@@ -334,11 +337,14 @@ describe('prepare', () => {
   it('downloads the pinned data and writes every committed file', async () => {
     const fake = deps();
 
-    await prepare(root, fake, hdxSha256);
+    await prepare(root, fake);
 
     const urls = vi.mocked(fake.download).mock.calls.map(([url]) => url);
 
-    expect(urls).toHaveLength(20);
+    expect(urls).toHaveLength(19);
+    expect(new Set(urls.map(url => new URL(url).host))).toEqual(
+      new Set(['raw.githubusercontent.com'])
+    );
     expect(urls[0]).toBe(
       'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/10m_physical/ne_10m_land.shp'
     );
@@ -354,7 +360,6 @@ describe('prepare', () => {
     expect(urls).toContain(
       'https://raw.githubusercontent.com/afrith/historical-boundary-data/fbdf94d8a561814510f5d62ec552d6d67f3488e6/provinces-1994.geojson'
     );
-    expect(urls).toContain(HDX_URL);
     expect(urls).toContain(
       'https://raw.githubusercontent.com/uswds/public-sans/v2.001/fonts/ttf/PublicSans-SemiBold.ttf'
     );
@@ -365,7 +370,11 @@ describe('prepare', () => {
     expect(Object.keys(input)).toHaveLength(18);
     expect(typeof input['provinces_1910.geojson']).toBe('string');
     expect(typeof input['provinces_1994.geojson']).toBe('string');
-    expect(Buffer.isBuffer(input['zaf_admin_boundaries.shp.zip'])).toBe(true);
+    expect(
+      JSON.parse(String(input['merafong.geojson'])).features.map(
+        (f: { properties: { adm3_name: string } }) => f.properties.adm3_name
+      )
+    ).toEqual(['Merafong City']);
     expect(typeof input['ne_10m_admin_1_v4_1_0.dbf']).toBe('object');
     expect(typeof input['ne_10m_land.prj']).toBe('string');
     expect(typeof input['ne_10m_land.shp']).toBe('object');
@@ -399,29 +408,66 @@ describe('prepare', () => {
 
     delete output['ne_10m_land.json'];
 
-    await expect(prepare(root, deps(output), hdxSha256)).rejects.toThrow(
+    await expect(prepare(root, deps(output))).rejects.toThrow(
       'mapshaper wrote no ne_10m_land.json'
     );
   });
 
-  it('stops when the HDX file is not the pinned upload', async () => {
+  const expectStop = async (text: string, message: string) => {
+    const path = join(root, 'outline.geojson');
     const fake = deps();
 
-    await expect(prepare(root, fake, 'a'.repeat(64))).rejects.toThrow(
-      `zaf_admin_boundaries.shp.zip: SHA-256 ${hdxSha256}, not the pinned ${'a'.repeat(64)}`
-    );
-    expect(fake.applyCommands).not.toHaveBeenCalled();
-  });
+    writeFileSync(path, text);
 
-  it('stops when HDX admin 3 holds no single Merafong City', async () => {
-    const output = {
-      ...outputs(),
-      'merafong.json': JSON.stringify({ features: [] }),
-    };
-
-    await expect(prepare(root, deps(output), hdxSha256)).rejects.toThrow(
-      'HDX admin 3 gave 0 "Merafong City" shapes, not 1'
+    await expect(prepare(root, fake, 'outline.geojson')).rejects.toThrow(
+      `${path}: ${message}`
     );
-    expect(readdirSync(root)).toEqual([]);
+    expect(fake.download).not.toHaveBeenCalled();
+  };
+
+  // BND-06
+  it.each([
+    [0, []],
+    [2, ['Merafong City', 'Merafong City']],
+    [1, ['Rand West City']],
+  ])(
+    'stops on an outline of %i shapes %j, before a download',
+    async (count, names) => {
+      await expectStop(
+        JSON.stringify({
+          features: names.map(name => ({ properties: { adm3_name: name } })),
+        }),
+        `${count} shapes [${names}], not 1 "Merafong City"`
+      );
+    }
+  );
+
+  // BND-06
+  it.each(['not JSON', '{ "type": "Feature" }'])(
+    'stops on an outline file that holds %s, before a download',
+    async text => {
+      await expectStop(text, 'not a GeoJSON FeatureCollection');
+    }
+  );
+});
+
+describe('the HDX source row', () => {
+  // NFR-08
+  it('names the upload of 2026-12-18 and the outline, with the same credit', () => {
+    const row = sources.sources.find(({ id }) => id === BOUNDARY_SOURCE_HDX);
+
+    expect(row).toMatchObject({
+      attribution: 'OCHA ROSEA, MDB 2016 (CC BY-IGO)',
+      licence: 'CC BY-IGO',
+      licenceLink: 'https://creativecommons.org/licenses/by/3.0/igo/',
+    });
+    for (const text of [
+      '88ac22a2-113f-4e34-9859-bef1a9d068d9',
+      'updated 2026-12-18',
+      MERAFONG_OUTLINE,
+      'downloads nothing from HDX',
+    ]) {
+      expect(row?.processing).toContain(text);
+    }
   });
 });

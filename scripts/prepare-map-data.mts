@@ -1,5 +1,4 @@
-import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import type { PrepareMapDataDeps } from '#ks/scripts/types.ts';
@@ -22,7 +21,6 @@ const PROVINCES = 'ne_10m_admin_1_states_provinces';
 const PROVINCES_1994 = 'ne_10m_admin_1_v4_1_0';
 const PROVINCES_1910 = 'provinces_1910';
 const AFRITH_1994 = 'provinces_1994';
-const MUNICIPALITIES = 'zaf_admin3';
 const OUTLINE = 'south_africa_outline';
 const NEIGHBOURS = 'lesotho_eswatini';
 const FREE_STATE_1910 = 'free_state_1910';
@@ -43,24 +41,15 @@ const WALVIS_BAY_TEST =
 export const AFRITH_COMMIT = 'fbdf94d8a561814510f5d62ec552d6d67f3488e6';
 const AFRITH_REPO = `https://raw.githubusercontent.com/afrith/historical-boundary-data/${AFRITH_COMMIT}`;
 
-/** HDX COD-AB South Africa, the shapefile resource. A new upload keeps the resource id. */
-const HDX_URL =
-  'https://data.humdata.org/dataset/061d4492-56e8-458c-a3fb-e7950991adf0/resource/019208d9-75e0-4aa9-9cc8-ef45f6b8dd54/download/zaf_admin_boundaries.shp.zip';
-const HDX_FILE = 'zaf_admin_boundaries.shp.zip';
-
-/** HDX gives no commit or tag, so this hash pins the upload of 2026-01-26. */
-const HDX_SHA256 =
-  '0ca19787d735a0bcd6fabc9bf3314702d8e14f621ea3385cccd7ee899c2a20c4';
-
-/** The other layers of the HDX file. */
-const HDX_UNUSED = [
-  'zaf_admin0',
-  'zaf_admin1',
-  'zaf_admin2',
-  'zaf_admin4',
-  'zaf_adminlines',
-  'zaf_adminpoints',
-];
+/**
+ * The Merafong City outline of HDX COD-AB South Africa, admin level 3, at full
+ * detail. The repo holds it, so the run needs no HDX. It comes from the upload of
+ * 2026-12-18 (shapefile resource 88ac22a2-113f-4e34-9859-bef1a9d068d9). After a
+ * new outline, extract it again by hand:
+ *
+ * npx mapshaper -i zaf_admin_boundaries.shp.zip combine-files -target zaf_admin3 -filter 'adm3_name == "Merafong City"' -filter-fields adm3_name,adm3_pcode -o data/outlines/merafong-city.geojson format=geojson
+ */
+export const MERAFONG_OUTLINE = 'data/outlines/merafong-city.geojson';
 
 /** Parts under this are slivers where two sources draw the same line a little apart: afrith's 1994 and 1910 lines, or HDX's and Natural Earth's. */
 const SLIVER_M2 = 300e6;
@@ -229,7 +218,6 @@ const OUTPUTS = [
   PROVINCES_1910,
   AFRITH_1994,
   CHANGED,
-  MERAFONG,
 ];
 
 const keyIs = (key: string) => `key == "${key}"`;
@@ -330,16 +318,12 @@ const INPUTS = [
   ...LAYERS.map(({ layer }) => `${layer}.shp`),
   `${PROVINCES_1910}.geojson`,
   `${AFRITH_1994}.geojson`,
-  HDX_FILE,
+  `${MERAFONG}.geojson`,
 ];
 
 export const buildCommands = (): string =>
   [
     `-i ${INPUTS.join(' ')} combine-files`,
-    `-drop target=${HDX_UNUSED.join(',')}`,
-    // Each line of a layer cuts the arcs that it crosses, so only Merafong stays.
-    `-filter 'adm3_name == "Merafong City"' target=${MUNICIPALITIES}`,
-    `-rename-layers ${MERAFONG} target=${MUNICIPALITIES}`,
     ...naturalEarthCommands(),
     ...rawAfrithCommands(),
     ...afrithCommands(PROVINCES_1910, EDGE),
@@ -599,35 +583,46 @@ export const boundaryVersions = (
   };
 };
 
-/** Stops the run if the downloaded HDX file is not the pinned upload. */
-const checkHdx = (bytes: Uint8Array, sha256: string): Uint8Array => {
-  const found = createHash('sha256').update(bytes).digest('hex');
+/** The features of a GeoJSON FeatureCollection, or `undefined` for other text. */
+const featuresOf = (text: string): Feature[] | undefined => {
+  try {
+    const features: unknown = JSON.parse(text)?.features;
 
-  if (found !== sha256) {
-    throw new Error(
-      `${HDX_FILE}: SHA-256 ${found}, not the pinned ${sha256}. Check the new upload, then update HDX_SHA256.`
-    );
-  }
-
-  return bytes;
-};
-
-/** Stops the run unless the HDX filter kept exactly one Merafong City shape. */
-const checkMerafong = (merafong: Feature[]): void => {
-  if (merafong.length !== 1) {
-    throw new Error(
-      `HDX admin 3 gave ${merafong.length} "Merafong City" shapes, not 1`
-    );
+    return Array.isArray(features) ? features : undefined;
+  } catch {
+    return undefined;
   }
 };
 
-/** Downloads Natural Earth, afrith's 1910 and 1994 provinces, HDX's municipalities and Public Sans, then writes the committed map data under `root`. */
+/** Returns `text`. Stops the run unless it holds one shape, Merafong City. */
+const checkOutline = (path: string, text: string): string => {
+  const shapes = featuresOf(text);
+
+  if (shapes === undefined) {
+    throw new Error(`${path}: not a GeoJSON FeatureCollection`);
+  }
+
+  const names = shapes.map(({ properties }) => properties.adm3_name);
+
+  if (names.length !== 1 || names[0] !== 'Merafong City') {
+    throw new Error(
+      `${path}: ${names.length} shapes [${names}], not 1 "Merafong City"`
+    );
+  }
+
+  return text;
+};
+
+/** Downloads Natural Earth, afrith's 1910 and 1994 provinces and Public Sans, then writes the committed map data under `root`. */
 export const prepare = async (
   root: string,
   deps: PrepareMapDataDeps,
-  hdxSha256 = HDX_SHA256
+  outline = MERAFONG_OUTLINE
 ): Promise<void> => {
-  const input: Record<string, string | Uint8Array> = {};
+  const path = join(root, outline);
+  const input: Record<string, string | Uint8Array> = {
+    [`${MERAFONG}.geojson`]: checkOutline(path, readFileSync(path, 'utf8')),
+  };
 
   for (const layer of LAYERS) {
     const tag = 'tag' in layer ? layer.tag : NATURAL_EARTH_TAG;
@@ -649,16 +644,9 @@ export const prepare = async (
     );
   }
 
-  // Mapshaper unzips the archive with adm-zip, which reads a Buffer but no other Uint8Array.
-  input[HDX_FILE] = Buffer.from(
-    checkHdx(await deps.download(HDX_URL), hdxSha256)
-  );
-
   const output = await deps.applyCommands(buildCommands(), input);
   const features = (name: string): Feature[] =>
     JSON.parse(readOutput(output, name)).features;
-
-  checkMerafong(features(MERAFONG));
 
   const versions = boundaryVersions(
     features(PROVINCES),

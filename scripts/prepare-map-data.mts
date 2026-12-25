@@ -365,7 +365,7 @@ const readOutput = (
   return asText(content);
 };
 
-const asMultiPolygon = (geometry: Feature['geometry']) => ({
+export const asMultiPolygon = (geometry: Feature['geometry']) => ({
   coordinates:
     geometry.type === 'Polygon'
       ? [geometry.coordinates]
@@ -417,7 +417,7 @@ const version = (geometry: Feature['geometry'], key: string, range: Range) => ({
   type: 'Feature',
 });
 
-const collection = (features: ReturnType<typeof version>[]) => ({
+export const collection = (features: ReturnType<typeof version>[]) => ({
   features: features.toSorted(
     (a, b) =>
       a.properties.polity.localeCompare(b.properties.polity) ||

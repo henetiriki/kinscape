@@ -23,6 +23,7 @@
     "lint:fix": "eslint . --max-warnings 0 --fix",
     "lint:knip": "knip && knip --production",
     "map:prepare": "node scripts/prepare-map-data.mts",
+    "map:shapes": "node scripts/map-shapes.mts",
     "map:texture": "node scripts/map-texture.mts",
     "mutate": "stryker run",
     "plan:approve": "node scripts/approve-plan.mts",

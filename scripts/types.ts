@@ -110,6 +110,35 @@ export type HeaderRule = {
   source: string;
 };
 
+export type MapShapesConfig = {
+  endDay: string;
+  polity: string;
+  shapes: MapShapesShape[];
+  source: string;
+};
+
+/** The mapshaper call of `map-shapes.mts`; a test passes a fake. */
+export type MapShapesDeps = {
+  applyCommands: (
+    commands: string,
+    input: Record<string, string | Uint8Array>
+  ) => Promise<Record<string, string | Uint8Array>>;
+};
+
+/** A hand-drawn line by `id`, or the stretch of a river by OHM id between the vertices nearest to `from` and `to`. */
+export type MapShapesPart =
+  | { from: MapShapesPoint; river: string; to: MapShapesPoint }
+  | { line: string };
+
+export type MapShapesPoint = [number, number];
+
+export type MapShapesShape = {
+  confidence: 'high' | 'low';
+  from: string;
+  id: string;
+  parts: MapShapesPart[];
+};
+
 /** A rule file of `docs/patterns/` and the globs of its `paths:` frontmatter. */
 export type PatternFile = { globs: string[]; path: string };
 

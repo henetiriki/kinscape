@@ -1,7 +1,8 @@
 name: Keep Claude's output
 description: >-
-  Summarise Claude's transcript, scan the summary for secrets and upload it. The steps the review and
-  run-claude share; call it after Claude runs, with `if: always()`.
+  Summarise Claude's transcript, scan the summary for secrets and upload it. The steps that the review,
+  the refresh and claude-run.yml share. Call it after Claude runs, with `if: always()`, outside a step
+  that has a time limit.
 
 inputs:
   thread:
@@ -47,7 +48,8 @@ runs:
       if: always()
       continue-on-error: true
       shell: bash
-      run: node .claude-summary-script/scripts/agent-transcript.mts "$RUNNER_TEMP/claude-execution-output.json" "$RUNNER_TEMP/claude-summary/claude-execution-output.json"
+      # The last argument holds the session log: the source of a run that stopped with no output.
+      run: node .claude-summary-script/scripts/agent-transcript.mts "$RUNNER_TEMP/claude-execution-output.json" "$RUNNER_TEMP/claude-summary/claude-execution-output.json" "$HOME/.claude/projects"
 
     # Claude's final message or a denied command can still hold a secret. Only a clean scan uploads
     # the copy it scanned; a hit or a failed scan comments on the thread instead (scan-summary.sh).

@@ -31,6 +31,7 @@ const NOT_DRAWN_IN_2020 = [
   'cape-of-good-hope',
   'natal',
   'orange-free-state',
+  'queen-adelaide-province',
   'transvaal',
 ];
 
@@ -266,6 +267,24 @@ it('draws the land border of the Cape dashed, and no line on its coast, on 1750-
   );
 });
 
+// BND-05
+it.each([
+  ['1797-01-01', 'low'],
+  ['1800-01-01', 'high'],
+  ['1810-01-01', 'high'],
+  ['1830-01-01', 'low'],
+])(
+  'draws the land border of the Cape on %s with %s confidence',
+  async (date, confidence) => {
+    const lines = await linesOn(date);
+
+    expect(lines.length).toBeGreaterThan(0);
+    expect(new Set(lines.map(line => line.confidence))).toEqual(
+      new Set([confidence])
+    );
+  }
+);
+
 it('draws each border solid on 2010-01-01', async () => {
   const lines = await linesOn('2010-01-01');
 
@@ -276,7 +295,7 @@ it('draws each border solid on 2010-01-01', async () => {
 });
 
 // NFR-08
-it('lists the six cited sources, each equal to its row in data/sources.json', async () => {
+it('lists the seven cited sources, each equal to its row in data/sources.json', async () => {
   const { sources } = (await GET().json()) as { sources: { id: string }[] };
   const raw = (
     JSON.parse(readFileSync('data/sources.json', 'utf8')) as {
@@ -291,6 +310,7 @@ it('lists the six cited sources, each equal to its row in data/sources.json', as
     'natural-earth-admin-1',
     'natural-earth-admin-1-v4',
     'theal-history',
+    'theal-history-1795',
   ]);
   for (const row of sources) {
     expect(row).toEqual(raw.find(({ id }) => id === row.id));
@@ -354,7 +374,19 @@ it('draws no Polity before 1652-04-06, and the VOC Cape from that day', async ()
   expect(await featuresOn('boundary', '1652-04-06')).toHaveLength(1);
   expect(await namesOn('1652-04-06')).toEqual(['VOC Cape']);
   expect(await namesOn('1795-09-15')).toEqual(['VOC Cape']);
-  expect(await featuresOn('boundary', '1795-09-16')).toHaveLength(0);
+  expect(await namesOn('1795-09-16')).toEqual(['British-occupied Cape']);
+});
+
+// BND-01, BND-02
+it('draws the Cape until 1847-12-17, and Queen Adelaide Province with it in 1836', async () => {
+  expect(await namesOn('1836-01-01')).toEqual([
+    'Cape Colony (British)',
+    'Queen Adelaide Province',
+  ]);
+  expect(await featuresOn('boundary', '1836-01-01')).toHaveLength(2);
+  expect(await namesOn('1847-12-16')).toEqual(['Cape Colony (British)']);
+  expect(await featuresOn('boundary', '1847-12-17')).toHaveLength(0);
+  expect(await featuresOn('border', '1847-12-17')).toHaveLength(0);
 });
 
 // MAP-06, BND-02

@@ -31,8 +31,12 @@ const fence = (text: string): string =>
     Math.max(3, ...[...text.matchAll(/`+/g)].map(([run]) => run.length + 1))
   );
 
-// A table of each Bash call and its duration. A `|` in a command would end its cell.
-const commandLines = (commands: Transcript['commands']): string[] =>
+// A table of each Bash call and its duration. A `|` in a command ends its cell. Only in a stopped
+// run is a call with no duration one that did not finish.
+const commandLines = (
+  commands: Transcript['commands'],
+  stopped: boolean
+): string[] =>
   commands.length === 0
     ? []
     : [
@@ -43,7 +47,7 @@ const commandLines = (commands: Transcript['commands']): string[] =>
         '| ---: | --- | ---: |',
         ...commands.map(
           ({ command, durationMs }, at) =>
-            `| ${at + 1} | ${inlineCode(command).replaceAll('|', '\\|')} | ${durationMs === undefined ? 'not finished' : formatDuration(durationMs)} |`
+            `| ${at + 1} | ${inlineCode(command).replaceAll('|', '\\|')} | ${durationMs === undefined && stopped ? 'not finished' : formatDuration(durationMs)} |`
         ),
         '',
         '</details>',
@@ -85,7 +89,7 @@ export const render = (transcript: Transcript | undefined): string => {
     ),
     '',
     `**Tools used:** ${tools || 'none'}`,
-    ...commandLines(transcript.commands),
+    ...commandLines(transcript.commands, transcript.outcome === 'no result'),
     ...(text
       ? [
           '',

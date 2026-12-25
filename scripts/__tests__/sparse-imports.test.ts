@@ -111,8 +111,8 @@ const visit = (file: string, by: string, group: Group, read: Reader): Visit => {
     specifier => !specifier.startsWith('node:')
   );
 
-  // Node resolves `#ks/` through the nearest package.json. A copy without one falls back to the
-  // workspace's, and then runs the files of the pull request.
+  // Node resolves `#ks/` through the nearest package.json. A copy without one resolves it through
+  // the workspace's, and then runs the files of the pull request.
   const needsPackage =
     specifiers.some(specifier => specifier.startsWith('#ks/')) &&
     !held('package.json', group);

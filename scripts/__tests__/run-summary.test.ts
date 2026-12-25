@@ -74,20 +74,24 @@ describe('render', () => {
     expect(render(transcript())).not.toContain('Commands');
   });
 
-  it('lists each command with its duration, and "not finished" for a call with none', () => {
-    const markdown = render(
-      transcript({
-        commands: [
-          { command: 'npm test', durationMs: 281_759 },
-          { command: 'echo a | cat' },
-        ],
-      })
-    );
+  const commands = [
+    { command: 'npm test', durationMs: 281_759 },
+    { command: 'echo a | cat' },
+  ];
+
+  it('lists each command with its duration, and "not finished" in a stopped run', () => {
+    const markdown = render(transcript({ commands, outcome: 'no result' }));
 
     expect(markdown).toContain('<details><summary>Commands (2)</summary>');
     expect(markdown).toContain('| # | Command | Duration |');
     expect(markdown).toContain('| 1 | `npm test` | 4m 42s |');
     expect(markdown).toContain('| 2 | `echo a \\| cat` | not finished |');
+  });
+
+  it('shows n/a for a call of a finished run with no duration', () => {
+    expect(render(transcript({ commands }))).toContain(
+      '| 2 | `echo a \\| cat` | n/a |'
+    );
   });
 
   it('says none when nothing was denied', () => {

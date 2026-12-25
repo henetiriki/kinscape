@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 import type { Gh } from '#ks/scripts/types.ts';
 
-import { isHandBack, tablePaths } from '#ks/scripts/hand-back.mts';
+import { isHandBack, PLAN, tablePaths } from '#ks/scripts/hand-back.mts';
 
 // Runs after `Run Claude Code` in claude-run.yml, with `if: always()`. A build that stopped before
 // its last push (a timeout, a cancel or an error) keeps its row commits: this pushes them to the PR
@@ -10,8 +10,9 @@ import { isHandBack, tablePaths } from '#ks/scripts/hand-back.mts';
 // It does nothing for a run that is not a build, for a step that succeeded, and for a stop with no
 // commit past the remote head (the safety net of claude-run.yml comments then).
 // It never forces the push, and it sends only commits: work that the agent did not commit stays on
-// the runner. It comments a failed push and exits 1. When a `build(` commit subject lists each path
-// of the plan table that CI builds, the comment says to finish the PR in a local session.
+// the runner. It comments a failed push and exits 1.
+// The `build(` commit subjects can list each path of the plan table that CI builds. The comment then
+// says to finish the PR in a local session.
 // Usage: node scripts/agent-stop.mts <PR number>, with GH_REPO, KIND (the run kind), OUTCOME (the
 // outcome of the Claude step), REF (the PR branch) and CLAUDE_STARTED (epoch seconds) set. RUN_URL,
 // if set to an https URL, ends the comment.
@@ -57,38 +58,60 @@ const unpushed = (
   };
 };
 
-const PLAN = /^plans\/.+\.md$/;
-
 const APPROVE = 'Approve the plan again to build the remaining rows.';
 const FINISH = 'Each row is built. Finish the PR in a local session.';
 
-// Whether a `build(` subject lists each path of the plan table that CI builds. A read that fails
-// gives false, so the comment asks for an approval, as it did before.
+type Commit = { messageBody?: string; messageHeadline: string };
+
+// `gh` cuts a long subject: the headline ends with `…`, and the body starts with `…` and the rest.
+const subjectOf = ({ messageBody = '', messageHeadline }: Commit): string =>
+  messageHeadline.endsWith('…') && messageBody.startsWith('…')
+    ? `${messageHeadline.slice(0, -1)}${messageBody.slice(1).split('\n')[0]}`
+    : messageHeadline;
+
+// Whether the `build(` subjects list each path of the plan table that CI builds. A row can give the
+// end of a path, so a listed path counts if it ends with the row's path. A table with no path gives
+// false.
+const listsEachRow = (plan: string, subjects: string[]): boolean => {
+  const listed = subjects
+    .filter(subject => subject.startsWith('build('))
+    .flatMap(subject => subject.slice(subject.indexOf(': ') + 2).split(', '));
+  const rows = tablePaths(plan).filter(path => !isHandBack(path));
+
+  return (
+    rows.length > 0 &&
+    rows.every(row =>
+      listed.some(path => path === row || path.endsWith(`/${row}`))
+    )
+  );
+};
+
+// Reads the plan that has the name of the branch, as the PR can change other plans too. A read that
+// fails gives false, so the comment asks for an approval.
 const eachRowBuilt = (
   gh: Gh,
   git: Git,
   pr: string,
+  ref: string,
   pushed: string
 ): boolean => {
   try {
-    const view: {
-      commits: { messageHeadline: string }[];
-      files: { path: string }[];
-    } = JSON.parse(gh(['pr', 'view', pr, '--json', 'files,commits']));
-    const plan = view.files.find(({ path }) => PLAN.test(path));
+    const view: { commits: Commit[]; files: { path: string }[] } = JSON.parse(
+      gh(['pr', 'view', pr, '--json', 'files,commits'])
+    );
+    const name = `/${ref.split('/').at(-1)}.md`;
+    const plan = view.files.find(
+      ({ path }) => PLAN.test(path) && path.endsWith(name)
+    );
 
     if (!plan) {
       return false;
     }
 
-    const subjects = [
-      ...view.commits.map(({ messageHeadline }) => messageHeadline),
+    return listsEachRow(git(['show', `HEAD:${plan.path}`]), [
+      ...view.commits.map(subjectOf),
       ...pushed.split('\n'),
-    ].filter(subject => subject.startsWith('build('));
-
-    return tablePaths(git(['show', `HEAD:${plan.path}`]))
-      .filter(path => !isHandBack(path))
-      .every(path => subjects.some(subject => subject.includes(path)));
+    ]);
   } catch {
     return false;
   }
@@ -168,7 +191,7 @@ export const run = (
         count,
         subjects,
         started > 0 && now() - started >= LIMIT_SECONDS,
-        eachRowBuilt(gh, git, pr as string, subjects)
+        eachRowBuilt(gh, git, pr as string, ref, subjects)
       ),
       runUrl
     );

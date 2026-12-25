@@ -33,12 +33,17 @@ const PLAN = [
   '## Order of work',
 ].join('\n');
 
+// A commit as `gh` gives it: a long subject is cut, and the body holds the rest of it.
+type Commit = { messageBody: string; messageHeadline: string } | string;
+
 const view = (
-  commits: string[] = [],
+  commits: Commit[] = [],
   files: string[] = ['plans/chores/C1-x.md', 'one.ts']
 ) =>
   JSON.stringify({
-    commits: commits.map(messageHeadline => ({ messageHeadline })),
+    commits: commits.map(commit =>
+      typeof commit === 'string' ? { messageHeadline: commit } : commit
+    ),
     files: files.map(path => ({ path })),
   });
 
@@ -156,12 +161,12 @@ describe('run', () => {
       const FINISH = 'Each row is built. Finish the PR in a local session.';
       const APPROVE = 'Approve the plan again to build the remaining rows.';
       // A git that pushes one commit with this subject.
-      const pushing = (subject: string) => {
+      const pushing = (subject: string, plan = PLAN) => {
         const answers: Record<string, string> = {
           log: subject,
           'ls-remote': `${REMOTE}\trefs/heads/chore/C1-x`,
           'rev-list': '1',
-          show: PLAN,
+          show: plan,
         };
 
         git.mockImplementation(args => answers[args[0]] ?? '');
@@ -209,8 +214,64 @@ describe('run', () => {
         expect(body()).toContain(FINISH);
       });
 
+      // `gh` cuts a long subject and starts the body with the rest of it.
+      it('counts a subject that the headline of an earlier commit cuts', () => {
+        pushing('fix(C1): a finding');
+        prView(
+          view([
+            {
+              messageBody: '…o.ts\n\nCo-Authored-By: a bot',
+              messageHeadline: 'build(C1): one.ts, tw…',
+            },
+          ])
+        );
+        result();
+
+        expect(body()).toContain(FINISH);
+      });
+
+      // The PR can change another plan, and `gh` can list it first.
+      it('reads the plan that has the name of the branch', () => {
+        prView(
+          view(
+            [],
+            ['plans/TEMPLATE.md', 'plans/bugs/B2-y.md', 'plans/chores/C1-x.md']
+          )
+        );
+        result();
+
+        expect(git).toHaveBeenCalledWith(['show', 'HEAD:plans/chores/C1-x.md']);
+        expect(body()).toContain(FINISH);
+      });
+
+      it('asks for an approval when the plan table names no path', () => {
+        pushing('build(C1): one.ts', '# Plan with no table');
+        prView(view());
+        result();
+
+        expect(body()).toContain(APPROVE);
+      });
+
+      it('does not count a path that only ends or starts like a row', () => {
+        pushing('build(C1): anone.ts, two.tsx');
+        prView(view());
+        result();
+
+        expect(body()).toContain(APPROVE);
+      });
+
+      // A plan row can give the end of a path, such as `__tests__/a.test.ts`.
+      it('counts a row that names the end of a path', () => {
+        pushing('build(C1): lib/one.ts, lib/two.ts');
+        prView(view());
+        result();
+
+        expect(body()).toContain(FINISH);
+      });
+
       it.each([
         ['the plan is not in the PR', view([], ['one.ts'])],
+        ['the PR holds another plan only', view([], ['plans/TEMPLATE.md'])],
         ['the view is not JSON', 'nope'],
       ])('asks for an approval when %s', (_name, json) => {
         prView(json);

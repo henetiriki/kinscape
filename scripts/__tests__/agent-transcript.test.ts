@@ -576,6 +576,42 @@ describe('parseSessionLog', () => {
     ).toBeUndefined();
   });
 
+  it('reads a log with a message whose content is a string', () => {
+    const prompt = {
+      message: { content: 'Build PR 1.', role: 'user' },
+      timestamp: at(0),
+      type: 'user',
+    };
+
+    expect(
+      log(prompt, turnLine('m1', 1, bashUse('t1', 'ls')), resultLine('t1', 2))
+        ?.commands
+    ).toEqual([{ command: 'ls', durationMs: 1000 }]);
+  });
+
+  // A permission line comes before the tool runs, so it is not the end of the call.
+  it('ends a call at its result, not at its permission line', () => {
+    const allow = (id: string, second: number) => ({
+      permissionDecision: { decision: 'allow' },
+      timestamp: at(second),
+      tool_use_id: id,
+      type: 'user',
+    });
+
+    expect(
+      log(
+        turnLine('m1', 0, bashUse('t1', 'npm test')),
+        allow('t1', 1),
+        resultLine('t1', 50),
+        turnLine('m2', 51, bashUse('t2', 'npm run e2e')),
+        allow('t2', 52)
+      )?.commands
+    ).toEqual([
+      { command: 'npm test', durationMs: 50_000 },
+      { command: 'npm run e2e' },
+    ]);
+  });
+
   it('reads a tool result by its top-level id, and counts a stripped cd', () => {
     const transcript = log(
       turnLine('m1', 0, bashUse('t1', 'cd /work/kin && ls')),
@@ -811,6 +847,36 @@ describe('run', () => {
       run([input(), output(), join(dir, 'projects')]);
 
       expect(written().finalText).toBe('Done.');
+    });
+
+    // The events of a finished run have no time, and its session log has.
+    it('takes the durations of a finished run from the log, by call id', () => {
+      session(
+        'a.jsonl',
+        [turnLine('m1', 0, bashUse('t1', 'npm test')), resultLine('t1', 3)]
+          .map(logLine)
+          .join('\n'),
+        100
+      );
+      writeFileSync(
+        input(),
+        JSON.stringify([
+          init,
+          assistant(
+            bashUse('t1', 'npm test'),
+            bashUse('t9', 'a call that the log lacks')
+          ),
+          result(),
+        ])
+      );
+
+      run([input(), output(), join(dir, 'projects')]);
+
+      expect(written().finalText).toBe('Done.');
+      expect(written().commands).toEqual([
+        { command: 'npm test', durationMs: 3000 },
+        { command: 'a call that the log lacks' },
+      ]);
     });
 
     it('keeps an output with no result when the log does not parse', () => {

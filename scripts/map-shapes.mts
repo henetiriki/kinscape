@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import type {
@@ -14,26 +14,102 @@ import {
   version,
 } from '#ks/scripts/prepare-map-data.mts';
 
-// Makes the shapes of the VOC Cape from hand-drawn lines, clips them to the land and writes
-// data/boundaries/1652.geojson. It needs no network. Run it again after a change of
-// public/map/land.geojson or of mapshaper. Usage: npm run map:shapes
+// Makes the shapes of data/shapes/*.json from the lines of data/shapes/lines.geojson, clips them to the
+// land and writes data/boundaries/1652.geojson. It needs no network. Run it again after a change of
+// public/map/land.geojson, of public/map/rivers.geojson or of mapshaper. Usage: npm run map:shapes
 
 type LineFeature = {
   geometry: { coordinates: Point[]; type: 'LineString' };
-  properties: { id: string };
+  /** A line with a `river` holds only the two ends of its stretch of that basemap river. */
+  properties: { id: string; river?: string };
 };
 
 type Lines = Map<string, Point[]>;
 
+type RiverFeature = {
+  geometry:
+    | { coordinates: Point[]; type: 'LineString' }
+    | { coordinates: Point[][]; type: 'MultiLineString' };
+  properties: { name?: null | string };
+};
+
 export const SHAPES_DIR = 'data/shapes';
 export const OUTPUT = 'data/boundaries/1652.geojson';
 
-const linesOf = (text: string): Lines =>
-  new Map(
+const nearest = (points: Point[], [x, y]: Point): Point =>
+  points.reduce((best, point) =>
+    Math.hypot(point[0] - x, point[1] - y) <
+    Math.hypot(best[0] - x, best[1] - y)
+      ? point
+      : best
+  );
+
+/** The vertices next to each vertex, over all parts: two parts join where they share a vertex. */
+const neighbours = (parts: Point[][]): Map<string, Point[]> => {
+  const next = new Map<string, Point[]>();
+  const link = (from: Point, to: Point) =>
+    next.set(String(from), [...(next.get(String(from)) ?? []), to]);
+
+  for (const part of parts) {
+    part.slice(1).forEach((point, index) => {
+      link(part[index], point);
+      link(point, part[index]);
+    });
+  }
+
+  return next;
+};
+
+/** The vertices of a river from the one nearest `from` to the one nearest `to`. */
+export const stretchOf = (parts: Point[][], [from, to]: Point[]): Point[] => {
+  const next = neighbours(parts);
+  const start = nearest(parts.flat(), from);
+  const end = nearest(parts.flat(), to);
+  const seen = new Set([String(start)]);
+  const paths = [[start]];
+
+  // The loop also walks the paths that it adds.
+  for (const path of paths) {
+    const at = String(path.at(-1));
+
+    if (at === String(end)) {
+      return path;
+    }
+
+    for (const point of next.get(at)!) {
+      if (!seen.has(String(point))) {
+        seen.add(String(point));
+        paths.push([...path, point]);
+      }
+    }
+  }
+
+  throw new Error(`The river has a gap between ${start} and ${end}`);
+};
+
+const partsOf = (rivers: RiverFeature[], name: string): Point[][] =>
+  rivers
+    .filter(({ properties }) => properties.name === name)
+    .flatMap(({ geometry }) =>
+      geometry.type === 'LineString'
+        ? [geometry.coordinates]
+        : geometry.coordinates
+    );
+
+const linesOf = (text: string, riversText: string): Lines => {
+  const rivers: RiverFeature[] = JSON.parse(riversText).features;
+
+  return new Map(
     (JSON.parse(text).features as LineFeature[]).map(
-      ({ geometry, properties }) => [properties.id, geometry.coordinates]
+      ({ geometry: { coordinates }, properties: { id, river } }) => [
+        id,
+        river === undefined
+          ? coordinates
+          : stretchOf(partsOf(rivers, river), coordinates),
+      ]
     )
   );
+};
 
 const lookup = (lines: Lines, id: string): Point[] => {
   const line = lines.get(id);
@@ -52,16 +128,21 @@ export const ringOf = (ids: string[], lines: Lines): Point[] => {
   return [...points, points[0]];
 };
 
-const inputOf = (config: Config, lines: Lines): string =>
+/** Two Polities can have a shape that starts on one day. */
+const ringId = (polity: string, from: string): string => `${polity}/${from}`;
+
+const inputOf = (configs: Config[], lines: Lines): string =>
   JSON.stringify({
-    features: config.shapes.map(({ from, lines: ids }) => ({
-      geometry: {
-        coordinates: [ringOf(ids, lines)],
-        type: 'Polygon',
-      },
-      properties: { id: from },
-      type: 'Feature',
-    })),
+    features: configs.flatMap(({ polity, shapes }) =>
+      shapes.map(({ from, lines: ids }) => ({
+        geometry: {
+          coordinates: [ringOf(ids, lines)],
+          type: 'Polygon',
+        },
+        properties: { id: ringId(polity, from) },
+        type: 'Feature',
+      }))
+    ),
     type: 'FeatureCollection',
   });
 
@@ -76,13 +157,13 @@ type Clipped = {
 
 /** The boundary file of the shapes, from the inputs as text. */
 export const makeShapes = async (
-  config: Config,
-  texts: { land: string; lines: string },
+  configs: Config[],
+  texts: { land: string; lines: string; rivers: string },
   deps: MapShapesDeps
 ) => {
   const output = await deps.applyCommands(buildCommands(), {
     'land.geojson': texts.land,
-    'rings.geojson': inputOf(config, linesOf(texts.lines)),
+    'rings.geojson': inputOf(configs, linesOf(texts.lines, texts.rivers)),
   });
   const clipped = new Map(
     (JSON.parse(readOutput(output, 'clipped')).features as Clipped).map(
@@ -90,35 +171,46 @@ export const makeShapes = async (
     )
   );
 
-  // Each shape ends on the first day of the next one.
+  // Each shape ends on the first day of the next one of its Polity.
   return collection(
-    config.shapes.map(({ confidence, from }, index) => {
-      const geometry = clipped.get(from);
+    configs.flatMap(({ endDay, polity, shapes }) =>
+      shapes.map(({ confidence, from, source }, index) => {
+        const id = ringId(polity, from);
+        const geometry = clipped.get(id);
 
-      if (!geometry) {
-        throw new Error(`The shape ${from} has no land`);
-      }
+        if (!geometry) {
+          throw new Error(`The shape ${id} has no land`);
+        }
 
-      return version(geometry, from, {
-        confidence,
-        polity: config.polity,
-        source: config.source,
-        validFrom: from,
-        validTo: config.shapes[index + 1]?.from ?? config.endDay,
-      });
-    })
+        return version(geometry, id, {
+          confidence,
+          polity,
+          source,
+          validFrom: from,
+          validTo: shapes[index + 1]?.from ?? endDay,
+        });
+      })
+    )
   );
 };
+
+/** The config of each Polity: every JSON file of `SHAPES_DIR` under `root`. */
+export const readConfigs = (root: string): Config[] =>
+  readdirSync(join(root, SHAPES_DIR))
+    .filter(name => name.endsWith('.json'))
+    .map(name =>
+      JSON.parse(readFileSync(join(root, SHAPES_DIR, name), 'utf8'))
+    );
 
 /** Reads the inputs under `root` and writes `OUTPUT`, and no other file. */
 export const run = async (root: string, deps: MapShapesDeps): Promise<void> => {
   const read = (path: string): string => readFileSync(join(root, path), 'utf8');
-  const config: Config = JSON.parse(read(`${SHAPES_DIR}/cape-colony.json`));
   const shapes = await makeShapes(
-    config,
+    readConfigs(root),
     {
       land: read('public/map/land.geojson'),
-      lines: read(`${SHAPES_DIR}/cape-colony.geojson`),
+      lines: read(`${SHAPES_DIR}/lines.geojson`),
+      rivers: read('public/map/rivers.geojson'),
     },
     deps
   );

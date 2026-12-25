@@ -16,8 +16,10 @@ import {
   buildCommands,
   makeShapes,
   OUTPUT,
+  readConfigs,
   ringOf,
   run,
+  stretchOf,
 } from '@ks/scripts/map-shapes.mts';
 
 // BND-06
@@ -50,11 +52,35 @@ const CONFIG: Config = {
   endDay: '1795-09-16',
   polity: 'cape-colony',
   shapes: [
-    { confidence: 'low', from: '1652-04-06', lines: ['edge', 'sea'] },
-    { confidence: 'low', from: '1660-01-01', lines: ['edge', 'river', 'sea'] },
+    {
+      confidence: 'low',
+      from: '1652-04-06',
+      lines: ['edge', 'sea'],
+      source: 'theal-history',
+    },
+    {
+      confidence: 'high',
+      from: '1660-01-01',
+      lines: ['edge', 'river', 'sea'],
+      source: 'theal-history-1795',
+    },
   ],
-  source: 'theal-history',
 };
+
+/** A second Polity that starts on the same day as a shape of the first. */
+const PROVINCE: Config = {
+  endDay: '1661-01-01',
+  polity: 'queen-adelaide-province',
+  shapes: [
+    {
+      confidence: 'low',
+      from: '1660-01-01',
+      lines: ['river', 'sea'],
+      source: 'theal-history-1795',
+    },
+  ],
+};
+const PROVINCE_RING = 'queen-adelaide-province/1660-01-01';
 
 const lines = new Map([
   ['edge', EDGE],
@@ -92,10 +118,12 @@ const echo = (drop?: string) => ({
   },
 });
 
-const texts = { land: '{}', lines: LINES };
+const NO_RIVERS = JSON.stringify({ features: [], type: 'FeatureCollection' });
+
+const texts = { land: '{}', lines: LINES, rivers: NO_RIVERS };
 
 it('ends each shape on the first day of the next one', async () => {
-  const { features } = await makeShapes(CONFIG, texts, echo());
+  const { features } = await makeShapes([CONFIG], texts, echo());
 
   expect(
     features.map(({ properties: { validFrom, validTo } }) => ({
@@ -109,7 +137,7 @@ it('ends each shape on the first day of the next one', async () => {
 });
 
 it('makes one version per shape from the clipped rings', async () => {
-  const { features } = await makeShapes(CONFIG, texts, echo());
+  const { features } = await makeShapes([CONFIG], texts, echo());
 
   expect(features.map(({ properties }) => properties)).toStrictEqual([
     {
@@ -122,11 +150,11 @@ it('makes one version per shape from the clipped rings', async () => {
       validTo: toDay('1660-01-01'),
     },
     {
-      confidence: 'low',
+      confidence: 'high',
       contested: false,
       level: 'polity',
       polity: 'cape-colony',
-      source: 'theal-history',
+      source: 'theal-history-1795',
       validFrom: toDay('1660-01-01'),
       validTo: toDay('1795-09-16'),
     },
@@ -146,37 +174,175 @@ it('reads a clipped file that mapshaper gives as bytes', async () => {
     },
   };
 
-  expect((await makeShapes(CONFIG, texts, bytes)).features).toHaveLength(2);
+  expect((await makeShapes([CONFIG], texts, bytes)).features).toHaveLength(2);
 });
 
 it('stops when mapshaper writes no file', async () => {
   await expect(
-    makeShapes(CONFIG, texts, { applyCommands: () => Promise.resolve({}) })
+    makeShapes([CONFIG], texts, { applyCommands: () => Promise.resolve({}) })
   ).rejects.toThrow('mapshaper wrote no clipped.json');
 });
 
 it('stops on a shape that has no land', async () => {
-  await expect(makeShapes(CONFIG, texts, echo('1660-01-01'))).rejects.toThrow(
-    'The shape 1660-01-01 has no land'
-  );
+  await expect(
+    makeShapes([CONFIG], texts, echo('cape-colony/1660-01-01'))
+  ).rejects.toThrow('The shape cape-colony/1660-01-01 has no land');
 });
 
 it('stops on a shape that mapshaper keeps with no geometry', async () => {
   const clipped = {
     features: CONFIG.shapes.map(({ from }) => ({
       geometry: null,
-      properties: { id: from },
+      properties: { id: `cape-colony/${from}` },
       type: 'Feature',
     })),
     type: 'FeatureCollection',
   };
 
   await expect(
-    makeShapes(CONFIG, texts, {
+    makeShapes([CONFIG], texts, {
       applyCommands: () =>
         Promise.resolve({ 'clipped.json': JSON.stringify(clipped) }),
     })
-  ).rejects.toThrow('The shape 1652-04-06 has no land');
+  ).rejects.toThrow('The shape cape-colony/1652-04-06 has no land');
+});
+
+// BND-01
+it('keeps the shapes of two Polities apart, also on one first day', async () => {
+  const { features } = await makeShapes([CONFIG, PROVINCE], texts, echo());
+
+  expect(
+    features.map(({ geometry, properties: { polity, validTo } }) => ({
+      points: (geometry.coordinates as number[][][][])[0][0].length,
+      polity,
+      validTo,
+    }))
+  ).toStrictEqual([
+    { points: 5, polity: 'cape-colony', validTo: toDay('1660-01-01') },
+    { points: 8, polity: 'cape-colony', validTo: toDay('1795-09-16') },
+    {
+      points: 6,
+      polity: 'queen-adelaide-province',
+      validTo: toDay('1661-01-01'),
+    },
+  ]);
+  await expect(
+    makeShapes([CONFIG, PROVINCE], texts, echo(PROVINCE_RING))
+  ).rejects.toThrow(`The shape ${PROVINCE_RING} has no land`);
+});
+
+const UPPER = [
+  [0, 0],
+  [1, 0],
+  [2, 0],
+];
+/** Runs against the flow of `UPPER`, as a feature of Natural Earth can. */
+const LOWER = [
+  [5, 1],
+  [4, 0],
+  [3, 0],
+  [2, 0],
+];
+const PARTS = [UPPER, LOWER] as never;
+
+it('cuts the stretch of a river between the vertices nearest its two ends', () => {
+  const stretch = [
+    [1, 0],
+    [2, 0],
+    [3, 0],
+    [4, 0],
+  ];
+
+  expect(
+    stretchOf(PARTS, [
+      [1.1, 0.2],
+      [4.1, -0.1],
+    ])
+  ).toStrictEqual(stretch);
+  expect(
+    stretchOf(PARTS, [
+      [4.1, -0.1],
+      [1.1, 0.2],
+    ])
+  ).toStrictEqual(stretch.toReversed());
+});
+
+it('stops if the parts of the river do not join', () => {
+  const apart = [
+    UPPER,
+    [
+      [8, 0],
+      [9, 0],
+    ],
+  ] as never;
+
+  expect(() =>
+    stretchOf(apart, [
+      [0, 0],
+      [9, 0],
+    ])
+  ).toThrow('The river has a gap between 0,0 and 9,0');
+});
+
+it('takes a river line from the basemap', async () => {
+  const river = JSON.stringify({
+    features: [
+      ...(
+        JSON.parse(LINES) as { features: { properties: { id: string } }[] }
+      ).features.filter(({ properties }) => properties.id !== 'river'),
+      {
+        geometry: {
+          coordinates: [
+            [1, 0],
+            [5, 1],
+          ],
+          type: 'LineString',
+        },
+        properties: {
+          id: 'river',
+          river: 'Orange',
+          source: 'natural-earth-rivers',
+        },
+        type: 'Feature',
+      },
+    ],
+    type: 'FeatureCollection',
+  });
+  const rivers = JSON.stringify({
+    features: [
+      {
+        geometry: { coordinates: UPPER, type: 'LineString' },
+        properties: { name: 'Orange' },
+        type: 'Feature',
+      },
+      {
+        geometry: { coordinates: [LOWER], type: 'MultiLineString' },
+        properties: { name: 'Orange' },
+        type: 'Feature',
+      },
+      {
+        geometry: {
+          coordinates: [
+            [1, 0],
+            [5, 1],
+          ],
+          type: 'LineString',
+        },
+        properties: { name: 'Vaal' },
+        type: 'Feature',
+      },
+    ],
+    type: 'FeatureCollection',
+  });
+  const { features } = await makeShapes(
+    [CONFIG],
+    { ...texts, lines: river, rivers },
+    echo()
+  );
+
+  expect(features[1].geometry.coordinates).toStrictEqual([
+    [[...EDGE, [1, 0], [2, 0], [3, 0], [4, 0], [5, 1], ...SEA, EDGE[0]]],
+  ]);
 });
 
 let root: string | undefined;
@@ -191,8 +357,14 @@ afterEach(() => {
 it('writes only the boundary file', async () => {
   root = makeRoot('map-shapes-');
   writeUnder(root, 'data/shapes/cape-colony.json', JSON.stringify(CONFIG));
-  writeUnder(root, 'data/shapes/cape-colony.geojson', LINES);
+  writeUnder(root, 'data/shapes/lines.geojson', LINES);
+  writeUnder(
+    root,
+    'data/shapes/queen-adelaide-province.json',
+    JSON.stringify(PROVINCE)
+  );
   writeUnder(root, 'public/map/land.geojson', '{}');
+  writeUnder(root, 'public/map/rivers.geojson', NO_RIVERS);
 
   const files = (dir: string) =>
     readdirSync(dir, { encoding: 'utf8', recursive: true });
@@ -207,17 +379,18 @@ it('writes only the boundary file', async () => {
   expect(OUTPUT).toBe('data/boundaries/1652.geojson');
   expect(
     JSON.parse(readFileSync(join(root, OUTPUT), 'utf8')).features
-  ).toHaveLength(2);
+  ).toHaveLength(3);
 });
 
 // BND-06
 it('makes the committed shapes from the committed lines and land', async () => {
   const read = (path: string) => readFileSync(path, 'utf8');
   const made = await makeShapes(
-    JSON.parse(read('data/shapes/cape-colony.json')) as Config,
+    readConfigs('.'),
     {
       land: read('public/map/land.geojson'),
-      lines: read('data/shapes/cape-colony.geojson'),
+      lines: read('data/shapes/lines.geojson'),
+      rivers: read('public/map/rivers.geojson'),
     },
     { applyCommands: mapshaper.applyCommands }
   );
@@ -230,7 +403,7 @@ it('makes the committed shapes from the committed lines and land', async () => {
 // NFR-08
 it('names a source row for each line, except the lines at sea', () => {
   const { features } = JSON.parse(
-    readFileSync('data/shapes/cape-colony.geojson', 'utf8')
+    readFileSync('data/shapes/lines.geojson', 'utf8')
   ) as { features: { properties: { id: string; source?: string } }[] };
   const rows = new Set(sources.sources.map(({ id }) => id));
 

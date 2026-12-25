@@ -1,0 +1,99 @@
+{
+  "endDay": "1795-09-16",
+  "polity": "cape-colony",
+  "shapes": [
+    { "confidence": "low", "from": "1652-04-06", "lines": ["table-valley"] },
+    {
+      "confidence": "low",
+      "from": "1660-01-01",
+      "lines": ["hedge", "sea-atlantic"]
+    },
+    {
+      "confidence": "low",
+      "from": "1679-12-01",
+      "lines": ["area-1679", "sea-false-bay"]
+    },
+    {
+      "confidence": "low",
+      "from": "1687-10-16",
+      "lines": ["area-north-1687", "drakenstein-mountains", "sea-false-bay"]
+    },
+    {
+      "confidence": "low",
+      "from": "1700-07-31",
+      "lines": ["area-north-1700", "drakenstein-mountains", "sea-false-bay"]
+    },
+    {
+      "confidence": "low",
+      "from": "1745-08-31",
+      "lines": ["north-1745", "great-brak", "sea-great-brak"]
+    },
+    {
+      "confidence": "low",
+      "from": "1770-02-13",
+      "lines": [
+        "north-1795",
+        "sneeuwberg",
+        "bruintjes-hoogte",
+        "gamtoos",
+        "sea-south"
+      ]
+    },
+    {
+      "confidence": "low",
+      "from": "1775-07-11",
+      "lines": [
+        "north-1795",
+        "sneeuwberg",
+        "fish-source",
+        "fish-upper",
+        "fish-middle",
+        "bushmans",
+        "sea-south"
+      ]
+    },
+    {
+      "confidence": "low",
+      "from": "1778-10-04",
+      "lines": [
+        "north-1795",
+        "plettenberg-west",
+        "plettenberg-east",
+        "fish-brak",
+        "fish-upper",
+        "fish-middle",
+        "bushmans",
+        "sea-south"
+      ]
+    },
+    {
+      "confidence": "low",
+      "from": "1780-11-14",
+      "lines": [
+        "north-1795",
+        "plettenberg-west",
+        "plettenberg-east",
+        "fish-brak",
+        "fish-upper",
+        "fish-middle",
+        "fish-lower",
+        "sea-south"
+      ]
+    },
+    {
+      "confidence": "low",
+      "from": "1786-07-19",
+      "lines": [
+        "north-1795",
+        "plettenberg-west",
+        "stormberg",
+        "tarka",
+        "baviaans",
+        "fish-middle",
+        "fish-lower",
+        "sea-south"
+      ]
+    }
+  ],
+  "source": "theal-history"
+}

@@ -291,7 +291,7 @@ describe('loadBoundaryData', () => {
   // BND-06
   it('loads each shipped feature as its properties, file and geometry', () => {
     const { data, errors } = loadBoundaryData(join(process.cwd(), 'data'));
-    const expected = ['1910', '1994', 'today'].flatMap(name => {
+    const expected = ['1652', '1910', '1994', 'today'].flatMap(name => {
       const file = join(process.cwd(), 'data', 'boundaries', `${name}.geojson`);
       const json = JSON.parse(readFileSync(file, 'utf8')) as {
         features: {

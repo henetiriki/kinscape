@@ -132,6 +132,7 @@ test('the boundary file needs no session, is cached by the build and lists its s
     'hdx-cod-ab-zaf',
     'natural-earth-admin-1',
     'natural-earth-admin-1-v4',
+    'theal-history',
   ]);
 });
 

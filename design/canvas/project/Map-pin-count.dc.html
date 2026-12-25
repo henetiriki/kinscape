@@ -103,7 +103,7 @@ class Component extends DCLogic {
       : { address: 'Farm Example, district Example', event: 'residence', reading: 'From 1890 to 1905', recorded: 'FROM 1890 TO 1905' };
     // The chain rows are sample rows for Port Elizabeth on the Map date: the Polity, then its country. There is no boundary there before 1820.
     const CAPE = [{ name: 'Cape of Good Hope/Cape Province', type: 'Province' }, { name: 'Union of South Africa', type: 'Country' }];
-    const PLACE_CHAIN = { 'popup-place-1790': [], 'popup-place-2022': [{ name: 'Eastern Cape', type: 'Province' }, { name: 'Republic of South Africa', type: 'Country' }] };
+    const PLACE_CHAIN = { 'popup-place-1790': [{ name: 'VOC Cape', type: 'Colony' }], 'popup-place-2022': [{ name: 'Eastern Cape', type: 'Province' }, { name: 'Republic of South Africa', type: 'Country' }] };
     const FREE_STATE = [{ name: 'Orange Free State', type: 'Province' }, { name: 'Union of South Africa', type: 'Country' }];
     const chain = hasPlace || dialog ? h(K.ChainRows, { rows: PLACE_CHAIN[variant] ?? CAPE })
       : !chained ? undefined

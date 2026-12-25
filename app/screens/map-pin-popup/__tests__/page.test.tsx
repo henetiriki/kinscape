@@ -147,7 +147,11 @@ it('shows the name as a link on a desktop, with the span when no name is valid',
 
   expect(within(popup).getByText('Port Elizabeth').tagName).toBe('BUTTON');
   expect(within(popup).getByText('1820–2021').className).toBe('small');
-  within(popup).getByText('No boundary known on this date');
+  within(popup).getByText('VOC Cape');
+  within(popup).getByText('Colony');
+  expect(
+    within(popup).queryByText('No boundary known on this date')
+  ).toBeNull();
   expect(dateShown()).toBe('1790');
 });
 

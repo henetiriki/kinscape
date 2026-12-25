@@ -24,6 +24,9 @@ design/tokens.generated.ts
 # Extracted once from HDX; prettier puts each number on its own line
 data/outlines
 
+# Hand-drawn lines, one per row; prettier puts each number on its own line
+data/shapes/cape-colony.geojson
+
 # Written by npm run map:prepare
 data/boundaries
 public/glyphs

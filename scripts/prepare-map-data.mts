@@ -82,7 +82,7 @@ const TOLERANCE = 500;
 const GAP_FILL_AREA = '300km2';
 
 /** Four decimals is about 11 m. */
-const PRECISION = 0.0001;
+export const PRECISION = 0.0001;
 
 const GLYPH_FONT = 'Public Sans SemiBold';
 const GLYPH_RANGES = [
@@ -352,7 +352,7 @@ const writeFile = (
 const writeJson = (root: string, path: string, content: unknown): void =>
   writeFile(root, path, `${JSON.stringify(content)}\n`);
 
-const readOutput = (
+export const readOutput = (
   output: Record<string, string | Uint8Array>,
   name: string
 ): string => {
@@ -403,7 +403,11 @@ type Range = {
   validTo: null | string;
 };
 
-const version = (geometry: Feature['geometry'], key: string, range: Range) => ({
+export const version = (
+  geometry: Feature['geometry'],
+  key: string,
+  range: Range
+) => ({
   geometry: asMultiPolygon(geometry),
   properties: {
     confidence: range.confidence,
@@ -417,7 +421,7 @@ const version = (geometry: Feature['geometry'], key: string, range: Range) => ({
   type: 'Feature',
 });
 
-const collection = (features: ReturnType<typeof version>[]) => ({
+export const collection = (features: ReturnType<typeof version>[]) => ({
   features: features.toSorted(
     (a, b) =>
       a.properties.polity.localeCompare(b.properties.polity) ||

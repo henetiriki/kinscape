@@ -18,7 +18,7 @@ Built: Next.js App Router, React, TypeScript, MapLibre.
 | Tree data                       | `server/trees/`, behind `openTree`: its `TreeStore` methods, group and mapper                                  |
 | Design checks and token tooling | `lib/design/` (dev-only), with the Style Dictionary hooks                                                      |
 | A colour, size or font value    | `design/kinscape.tokens.json` + `$description`, then `npm run tokens` ([path](../design/topics/tokens.md))     |
-| Boundary and name data          | `data/`; basemap files in `public/map/` (`npm run map:prepare`, `map:texture`)                                 |
+| Boundary and name data          | `data/` (`npm run map:shapes`); basemap files in `public/map/` (`npm run map:prepare`, `map:texture`)          |
 | A tool, check or CI helper      | `scripts/`, tests in `__tests__/`                                                                              |
 | A browser test                  | `e2e/`                                                                                                         |
 | A type shared by two modules    | `types.ts` beside them (`import type`, also in `.mts`)                                                         |

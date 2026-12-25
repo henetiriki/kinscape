@@ -69,6 +69,8 @@ exports[`buildStyle > builds the same style as before the Layer contract 1`] = `
             "get",
             "polity",
           ],
+          "cape-colony",
+          "#d3dcc4",
           "cape-of-good-hope",
           "#d3dcc4",
           "eastern-cape",

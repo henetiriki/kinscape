@@ -548,6 +548,7 @@ export const map = {
   },
   "polity": {
     "default": "#dcd3bd",
+    "cape-colony": "#d3dcc4",
     "cape-of-good-hope": "#d3dcc4",
     "eastern-cape": "#d9d3bc",
     "eswatini": "#cbd6da",

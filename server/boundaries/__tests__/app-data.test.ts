@@ -14,12 +14,14 @@ const LICENSED = [
   'afrith-provinces-1910',
   'afrith-provinces-1994',
   'hdx-cod-ab-zaf',
+  'theal-history',
+  'vmap0-rivers',
 ];
 
 describe('appData', () => {
   it('loads once and keeps the result', () => {
     expect(appData()).toBe(appData());
-    expect(appData().boundaries).toHaveLength(38);
+    expect(appData().boundaries).toHaveLength(49);
   });
 });
 
@@ -39,10 +41,10 @@ describe('loadAppData', () => {
   it("loads the repo's data without errors", () => {
     const data = loadAppData();
 
-    expect(data.polities).toHaveLength(16);
-    expect(data.boundaries).toHaveLength(38);
-    expect(data.names).toHaveLength(26);
-    expect(data.types).toHaveLength(18);
+    expect(data.polities).toHaveLength(17);
+    expect(data.boundaries).toHaveLength(49);
+    expect(data.names).toHaveLength(27);
+    expect(data.types).toHaveLength(19);
     expect(data.parents).toHaveLength(13);
     expect(data.sources.length).toBeGreaterThan(0);
   });

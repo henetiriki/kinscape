@@ -186,7 +186,7 @@ const noBorders = (page: Page, year: string) =>
   page.getByText(`No borders are mapped for ${year} yet`, { exact: true });
 
 // MAP-03 (M1.7): a typed date with no borders warns in the field and shows the card; Jump clears both.
-test('typing 1750 warns, shows the card and Jump to the first year draws Polities', async ({
+test('typing 1880 warns, shows the card and Jump to the first year draws Polities', async ({
   page,
 }) => {
   await page.goto('/');
@@ -194,18 +194,18 @@ test('typing 1750 warns, shows the card and Jump to the first year draws Politie
 
   const field = dateField(page);
 
-  await typeDate(page, '1750');
-  await expect(slider(page)).toHaveValue('98');
+  await typeDate(page, '1880');
+  await expect(slider(page)).toHaveValue('228');
   await expect(field).not.toHaveAttribute('aria-invalid', 'true');
   await expect(
-    page.getByRole('status').filter({ hasText: /1750 yet\.$/ })
+    page.getByRole('status').filter({ hasText: /1880 yet\.$/ })
   ).toBeVisible();
-  await expect(noBorders(page, '1750')).toBeVisible();
+  await expect(noBorders(page, '1880')).toBeVisible();
 
   await page.getByRole('button', { exact: true, name: 'Jump to 1910' }).click();
-  await expect(noBorders(page, '1750')).toBeHidden();
+  await expect(noBorders(page, '1880')).toBeHidden();
   await expect(
-    page.getByText('No borders are mapped for 1750 yet.')
+    page.getByText('No borders are mapped for 1880 yet.')
   ).toBeHidden();
   await expect.poll(() => drawnPolities(page)).toBeGreaterThan(0);
 });

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { typeRow } from '@ks/lib/domain/boundaries/schemas.mts';
 import { writeFixture } from '@ks/server/boundaries/__tests__/write-fixture.ts';
 import {
   loadBoundaryData,
@@ -247,15 +248,7 @@ describe('loadBoundaryData', () => {
     ]);
   });
 
-  it.each([
-    'colony',
-    'republic',
-    'province',
-    'protectorate',
-    'homeland',
-    'district',
-    'country',
-  ])('accepts the type %s', type => {
+  it.each(typeRow.shape.type.options)('accepts the type %s', type => {
     write('polities.json', {
       names: [],
       parents: [],
@@ -326,6 +319,19 @@ describe('loadBoundaryData', () => {
     expect(
       data.boundaries.toSorted((a, b) => a.file.localeCompare(b.file))
     ).toEqual(expected);
+  });
+
+  // BND-07
+  it('loads a version of the level area', () => {
+    write(
+      'boundaries/a.geojson',
+      collection([{ ...feature, properties: { ...props, level: 'area' } }])
+    );
+
+    const { data, errors } = loadBoundaryData(root);
+
+    expect(errors).toEqual([]);
+    expect(data.boundaries.map(({ level }) => level)).toEqual(['area']);
   });
 
   it('reports each bad feature', () => {

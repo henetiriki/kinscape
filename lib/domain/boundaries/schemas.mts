@@ -22,7 +22,7 @@ const isoDate = text.refine(isIsoDate);
 const boundaryProperties = z.object({
   confidence: z.enum(['high', 'low']),
   contested: z.boolean(),
-  level: z.enum(['district', 'polity']),
+  level: z.enum(['area', 'district', 'polity']),
   polity: text,
   source: text,
   validFrom: day,
@@ -60,6 +60,7 @@ export const typeRow = z.object({
     'homeland',
     'district',
     'country',
+    'area',
   ]),
   validFrom: day,
   validTo: day.nullable(),

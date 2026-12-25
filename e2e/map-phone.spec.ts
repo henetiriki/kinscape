@@ -212,11 +212,11 @@ test.describe('phone, 392 × 844', () => {
   test('the no-borders card sits below the pill and Layers button, clear of the sheet', async ({
     page,
   }) => {
-    await typeDate(page, '1750');
+    await typeDate(page, '1880');
 
     const card = page
       .getByRole('status')
-      .filter({ hasText: 'No borders are mapped for 1750 yet' })
+      .filter({ hasText: 'No borders are mapped for 1880 yet' })
       .filter({ has: page.getByRole('button', { name: /^Jump to/ }) });
 
     await expect(card).toBeVisible();

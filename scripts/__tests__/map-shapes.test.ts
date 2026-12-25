@@ -14,7 +14,6 @@ import {
 } from '@ks/scripts/__tests__/temp-root.ts';
 import {
   buildCommands,
-  days,
   makeShapes,
   OUTPUT,
   ringOf,
@@ -74,13 +73,6 @@ it('stops on a line that the file lacks', () => {
   expect(() => ringOf(['gone'], lines)).toThrow('No line with the id gone');
 });
 
-it('ends each shape on the first day of the next one', () => {
-  expect(days(CONFIG.shapes, CONFIG.endDay)).toStrictEqual([
-    { validFrom: toDay('1652-04-06'), validTo: toDay('1660-01-01') },
-    { validFrom: toDay('1660-01-01'), validTo: toDay('1795-09-16') },
-  ]);
-});
-
 it('clips the rings to the land', () => {
   expect(buildCommands()).toContain('-clip land target=rings');
 });
@@ -101,6 +93,20 @@ const echo = (drop?: string) => ({
 });
 
 const texts = { land: '{}', lines: LINES };
+
+it('ends each shape on the first day of the next one', async () => {
+  const { features } = await makeShapes(CONFIG, texts, echo());
+
+  expect(
+    features.map(({ properties: { validFrom, validTo } }) => ({
+      validFrom,
+      validTo,
+    }))
+  ).toStrictEqual([
+    { validFrom: toDay('1652-04-06'), validTo: toDay('1660-01-01') },
+    { validFrom: toDay('1660-01-01'), validTo: toDay('1795-09-16') },
+  ]);
+});
 
 it('makes one version per shape from the clipped rings', async () => {
   const { features } = await makeShapes(CONFIG, texts, echo());
@@ -153,6 +159,24 @@ it('stops on a shape that has no land', async () => {
   await expect(makeShapes(CONFIG, texts, echo('1660-01-01'))).rejects.toThrow(
     'The shape 1660-01-01 has no land'
   );
+});
+
+it('stops on a shape that mapshaper keeps with no geometry', async () => {
+  const clipped = {
+    features: CONFIG.shapes.map(({ from }) => ({
+      geometry: null,
+      properties: { id: from },
+      type: 'Feature',
+    })),
+    type: 'FeatureCollection',
+  };
+
+  await expect(
+    makeShapes(CONFIG, texts, {
+      applyCommands: () =>
+        Promise.resolve({ 'clipped.json': JSON.stringify(clipped) }),
+    })
+  ).rejects.toThrow('The shape 1652-04-06 has no land');
 });
 
 let root: string | undefined;

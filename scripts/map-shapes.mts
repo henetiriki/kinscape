@@ -5,11 +5,14 @@ import type {
   MapShapesConfig as Config,
   MapShapesDeps,
   MapShapesPoint as Point,
-  MapShapesShape as ShapeConfig,
 } from '#ks/scripts/types.ts';
 
-import { toDay } from '#ks/lib/domain/boundaries/model.mts';
-import { asMultiPolygon, collection } from '#ks/scripts/prepare-map-data.mts';
+import {
+  collection,
+  PRECISION,
+  readOutput,
+  version,
+} from '#ks/scripts/prepare-map-data.mts';
 
 // Makes the shapes of the VOC Cape from hand-drawn lines, clips them to the land and writes
 // data/boundaries/1652.geojson. It needs no network. Run it again after a change of
@@ -24,9 +27,6 @@ type Lines = Map<string, Point[]>;
 
 export const SHAPES_DIR = 'data/shapes';
 export const OUTPUT = 'data/boundaries/1652.geojson';
-
-/** Four decimals is about 11 m, as in `map:prepare`. */
-const PRECISION = 0.0001;
 
 const linesOf = (text: string): Lines =>
   new Map(
@@ -52,16 +52,6 @@ export const ringOf = (ids: string[], lines: Lines): Point[] => {
   return [...points, points[0]];
 };
 
-/** The start and end day of each shape: it ends on the first day of the next one. */
-export const days = (
-  shapes: ShapeConfig[],
-  endDay: string
-): { validFrom: number; validTo: number }[] =>
-  shapes.map(({ from }, index) => ({
-    validFrom: toDay(from),
-    validTo: toDay(shapes[index + 1]?.from ?? endDay),
-  }));
-
 const inputOf = (config: Config, lines: Lines): string =>
   JSON.stringify({
     features: config.shapes.map(({ from, lines: ids }) => ({
@@ -79,7 +69,8 @@ export const buildCommands = (): string =>
   `-i rings.geojson land.geojson combine-files -clip land target=rings -o clipped.json format=geojson precision=${PRECISION} target=rings`;
 
 type Clipped = {
-  geometry: { coordinates: unknown; type: string };
+  /** `null` for a shape wholly at sea, if mapshaper keeps it. */
+  geometry: null | Parameters<typeof version>[0];
   properties: { id: string };
 }[];
 
@@ -93,42 +84,28 @@ export const makeShapes = async (
     'land.geojson': texts.land,
     'rings.geojson': inputOf(config, linesOf(texts.lines)),
   });
-  const content = output['clipped.json'];
-
-  if (content === undefined) {
-    throw new Error('mapshaper wrote no clipped.json');
-  }
-
   const clipped = new Map(
-    (
-      JSON.parse(
-        typeof content === 'string' ? content : Buffer.from(content).toString()
-      ).features as Clipped
-    ).map(({ geometry, properties }) => [properties.id, geometry])
+    (JSON.parse(readOutput(output, 'clipped')).features as Clipped).map(
+      ({ geometry, properties }) => [properties.id, geometry]
+    )
   );
-  const range = days(config.shapes, config.endDay);
 
+  // Each shape ends on the first day of the next one.
   return collection(
     config.shapes.map(({ confidence, from }, index) => {
       const geometry = clipped.get(from);
 
-      if (geometry === undefined) {
+      if (!geometry) {
         throw new Error(`The shape ${from} has no land`);
       }
 
-      return {
-        geometry: asMultiPolygon(geometry),
-        properties: {
-          confidence,
-          contested: false,
-          level: 'polity',
-          polity: config.polity,
-          source: config.source,
-          validFrom: range[index].validFrom,
-          validTo: range[index].validTo,
-        },
-        type: 'Feature',
-      } as never;
+      return version(geometry, from, {
+        confidence,
+        polity: config.polity,
+        source: config.source,
+        validFrom: from,
+        validTo: config.shapes[index + 1]?.from ?? config.endDay,
+      });
     })
   );
 };

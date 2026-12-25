@@ -179,31 +179,38 @@ it('ends two lines at one point only where three border edges meet', async () =>
   }
 });
 
+/** The keys of the coast edges and of the land edges of `versions`. */
+const coastAndLand = (versions: Parameters<typeof edgesOn>[0]) => {
+  const index = coastIndex(appCoast());
+  const { coast = [], land = [] } = Object.groupBy(
+    edgesOn(versions).entries(),
+    ([, { a, b }]) => (isCoast(index, a, b, 1) ? 'coast' : 'land')
+  );
+
+  return { coast: coast.map(([key]) => key), land: land.map(([key]) => key) };
+};
+
 // BND-05
 it('draws no line on the coast of Walvis Bay on 1910-07-01, and one on its land border', async () => {
   const day = toDay('1910-07-01');
-  const index = coastIndex(appCoast());
   const enclave = versionsOn(day)
     .flatMap(version => version.geometry.coordinates)
     .filter(([ring]) =>
       ring.every(([x, y]) => x > 14 && x < 15.2 && y > -24 && y < -22)
     );
-  const edges = [
-    ...edgesOn([
-      {
-        ...versionsOn(day)[0],
-        geometry: { coordinates: enclave, type: 'MultiPolygon' },
-      },
-    ]).entries(),
-  ];
+
+  const { coast, land } = coastAndLand([
+    {
+      ...versionsOn(day)[0],
+      geometry: { coordinates: enclave, type: 'MultiPolygon' },
+    },
+  ]);
   const drawn = new Set(edgesOfLines(await linesOn('1910-07-01')));
-  const coast = edges.filter(([, { a, b }]) => isCoast(index, a, b, 1));
-  const land = edges.filter(([, { a, b }]) => !isCoast(index, a, b, 1));
 
   expect(coast.length).toBeGreaterThan(0);
   expect(land.length).toBeGreaterThan(0);
-  expect(coast.filter(([key]) => drawn.has(key))).toEqual([]);
-  expect(land.every(([key]) => drawn.has(key))).toBe(true);
+  expect(coast.filter(key => drawn.has(key))).toEqual([]);
+  expect(land.every(key => drawn.has(key))).toBe(true);
 });
 
 const confidenceBetween = async (
@@ -246,19 +253,17 @@ it('draws the border of the Free State and Lesotho solid, and that of the Free S
 
 // BND-05
 it('draws the land border of the Cape dashed, and no line on its coast, on 1750-01-01', async () => {
-  const day = toDay('1750-01-01');
-  const index = coastIndex(appCoast());
   const lines = await linesOn('1750-01-01');
   const drawn = new Set(edgesOfLines(lines));
-  const coast = [...edgesOn(versionsOn(day)).entries()].filter(([, { a, b }]) =>
-    isCoast(index, a, b, 1)
-  );
+  const { coast, land } = coastAndLand(versionsOn(toDay('1750-01-01')));
 
+  expect(land.length).toBeGreaterThan(0);
+  expect(land.filter(key => !drawn.has(key))).toEqual([]);
+  expect(coast.length).toBeGreaterThan(0);
+  expect(coast.filter(key => drawn.has(key))).toEqual([]);
   expect(new Set(lines.map(({ confidence }) => confidence))).toEqual(
     new Set(['low'])
   );
-  expect(coast.length).toBeGreaterThan(0);
-  expect(coast.filter(([key]) => drawn.has(key))).toEqual([]);
 });
 
 it('draws each border solid on 2010-01-01', async () => {

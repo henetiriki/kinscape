@@ -1,4 +1,5 @@
 import type { BoardStyle } from '@ks/lib/design/types.ts';
+import type { BoundaryVersion } from '@ks/lib/domain/boundaries/types.ts';
 
 /** A route file under `app/` and the URL path it serves. */
 export type AppRoute = { file: string; path: string };
@@ -118,17 +119,12 @@ export type MapShapesConfig = {
 };
 
 /** The mapshaper call of `map-shapes.mts`; a test passes a fake. */
-export type MapShapesDeps = {
-  applyCommands: (
-    commands: string,
-    input: Record<string, string | Uint8Array>
-  ) => Promise<Record<string, string | Uint8Array>>;
-};
+export type MapShapesDeps = Pick<PrepareMapDataDeps, 'applyCommands'>;
 
 export type MapShapesPoint = [number, number];
 
 export type MapShapesShape = {
-  confidence: 'high' | 'low';
+  confidence: BoundaryVersion['confidence'];
   from: string;
   /** The ids of the lines of the ring, in order. */
   lines: string[];

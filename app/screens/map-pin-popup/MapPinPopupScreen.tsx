@@ -68,12 +68,12 @@ const LOOKS = {
     rows: CAPE_ROWS,
     state: 'loaded',
   },
-  // No name is valid in 1790, so the line shows the nearest name with its span.
+  // No Place name is valid in 1790, so the line shows the nearest name with its span. The VOC Cape holds the place.
   'place-1790': {
     day: toDay('1790-01-01'),
     pin: { ...PIN_PORT_ELIZABETH, reading: 'In 1790', recorded: '1790' },
     place: { name: 'Port Elizabeth', span: '1820–2021' },
-    rows: [],
+    rows: [{ name: 'VOC Cape', type: 'Colony' }],
     state: 'loaded',
   },
   'place-2022': {

@@ -48,7 +48,8 @@ runs:
       if: always()
       continue-on-error: true
       shell: bash
-      # The last argument holds the session log: the source of a run that stopped with no output.
+      # The last argument is the folder of the session logs. They give the durations, and the whole
+      # summary of a run that stopped with no output.
       run: node .claude-summary-script/scripts/agent-transcript.mts "$RUNNER_TEMP/claude-execution-output.json" "$RUNNER_TEMP/claude-summary/claude-execution-output.json" "$HOME/.claude/projects"
 
     # Claude's final message or a denied command can still hold a secret. Only a clean scan uploads

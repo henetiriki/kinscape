@@ -8,14 +8,23 @@ import { lookupFor } from '#ks/lib/domain/boundaries/polities-at.mts';
 import { formatFuzzyDate } from '#ks/lib/domain/dates/fuzzy-date.mts';
 import { eachPage } from '#ks/lib/domain/export/pages.mts';
 import { nameOf } from '#ks/lib/domain/persons/name.mts';
-import { chainOf, chainRowsOf } from '#ks/lib/domain/pins/chain.mts';
+import {
+  AREA_TYPE_TEXT,
+  areaName,
+  chainOf,
+  chainRowsOf,
+} from '#ks/lib/domain/pins/chain.mts';
 
 type Point = Pick<Place, 'latitude' | 'longitude'>;
 
-/** The text of the chain rows (D5): `name`, or `name (days)`, with "; " between rows. */
+/** The text of the chain rows (D5): `name`, or `name (days)`, with "; " between rows. An area reads "<name>, approximate area". */
 export const polityText = (rows: ChainRow[]): string =>
   rows
-    .map(({ days, name }) => (days === undefined ? name : `${name} (${days})`))
+    .map(({ days, name, type }) => {
+      const text = type === AREA_TYPE_TEXT ? areaName(name) : name;
+
+      return days === undefined ? text : `${text} (${days})`;
+    })
     .join('; ');
 
 /**

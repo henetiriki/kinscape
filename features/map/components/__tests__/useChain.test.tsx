@@ -165,6 +165,30 @@ describe('useChain', () => {
     expect(result.current.polityAt(INSIDE)).toBeUndefined();
   });
 
+  // BND-10 (#1662 plan D6)
+  it('marks the area if the first Polity at the point is an area', () => {
+    const base = squareLookup(asDay(10), asDay(100));
+    const area = {
+      ...base,
+      boundaries: [{ ...base.boundaries[0], level: 'area' as const }],
+      types: [
+        {
+          polity: 'a',
+          type: 'area' as const,
+          validFrom: asDay(10),
+          validTo: asDay(100),
+        },
+      ],
+    };
+    const { result } = renderHook(() => useChain(asDay(50)));
+
+    act(() =>
+      result.current.lookupSource.onData(boundaryFile(area, []) as never)
+    );
+
+    expect(result.current.polityAt(INSIDE)).toBe('Alpha, approximate area');
+  });
+
   // MAP-07
   it('reads the new data after a retry', () => {
     const { result } = renderHook(() => useChain(asDay(50)));

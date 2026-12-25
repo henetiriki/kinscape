@@ -242,6 +242,31 @@ describe('boundaryFile', () => {
     expect(boundaryFile(input, coast).features).toHaveLength(1);
   });
 
+  // BND-10 (#1662 plan D7)
+  it('gives an area the kind area, with no label and no border', () => {
+    const area = { ...version('g', 0, null), level: 'area' as const };
+    const input = data({
+      boundaries: [area],
+      names: [named('Gcaleka', 'g', 0, null)],
+    });
+    const { features } = boundaryFile(input, []);
+
+    expect(features).toEqual([
+      {
+        geometry: expect.objectContaining({ type: 'MultiPolygon' }),
+        properties: {
+          confidence: 'high',
+          contested: false,
+          kind: 'area',
+          polity: 'g',
+          validFrom: 0,
+          validTo: null,
+        },
+        type: 'Feature',
+      },
+    ]);
+  });
+
   // BND-05
   it('draws the border lines of Polity versions only, not of a district', () => {
     const district = {
@@ -297,6 +322,24 @@ describe('lookupOf', () => {
     ]);
     expect(lookup.parents).toEqual([]);
     expect(lookup.types).toEqual([]);
+  });
+
+  // BND-10 (#1662 plan D7)
+  it('keeps an area, so a click and a Pin still find it', () => {
+    const area = { ...version('g', 0, null), level: 'area' as const };
+    const lookup = lookupFrom(
+      data({
+        boundaries: [area],
+        names: [named('Gcaleka', 'g', 0, null)],
+        types: [
+          { polity: 'g', type: 'area', validFrom: asDay(0), validTo: null },
+        ],
+      })
+    );
+
+    expect(chainOn(here, asDay(5), lookup)).toEqual([
+      { name: 'Gcaleka', type: 'Approximate area' },
+    ]);
   });
 
   // MAP-07, BND-03

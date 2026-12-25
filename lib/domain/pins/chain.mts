@@ -54,12 +54,15 @@ export const chainOn = (
 /** The name of an area with its mark, such as "Gcaleka, approximate area". One home for each text that names an area. */
 export const areaName = (name: string): string => `${name}, approximate area`;
 
+/** The type text of an area row. */
+export const AREA_TYPE_TEXT = 'Approximate area';
+
 const isArea = ({ type }: PolityRow): boolean => type === 'area';
 
 /** The data type with a capital first letter, such as "Province". An area reads "Approximate area". A row with no type gives none. */
 const typeText = ({ type }: PolityRow): { type?: string } => {
   if (type === 'area') {
-    return { type: 'Approximate area' };
+    return { type: AREA_TYPE_TEXT };
   }
 
   return type ? { type: capitalised(type) } : {};

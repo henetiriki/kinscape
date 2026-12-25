@@ -142,3 +142,4 @@ The diff will be about 800 changed lines with tests, over the cap of 660 in `scr
 ## Deviations
 
 - The CI build cell says "As `build-local`" and adds only what differs, and `tests.md` drops "CI does the full runs.": the Approach text passes the 660-word budget of the file.
+- The `build-local` row words D1 as "each design screen whose page or rendered component changed", so that a rule file defines a changed screen. The checks of that run do not change.

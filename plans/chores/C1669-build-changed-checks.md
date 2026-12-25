@@ -140,3 +140,5 @@ The diff will be about 800 changed lines with tests, over the cap of 660 in `scr
 | Checks                                      | Pasted output                                                                                                      |
 
 ## Deviations
+
+- The CI build cell says "As `build-local`" and adds only what differs, and `tests.md` drops "CI does the full runs.": the Approach text passes the 660-word budget of the file.

@@ -84,6 +84,8 @@ The diff will be about 800 changed lines with tests, over the cap of 660 in `scr
 
 **Answer: A** (@henetiriki)
 
+**Reverses a C1402 choice.** [C1402](C1402-seeded-agent-e2e.md) has a CI build run the full seeded e2e and design suites once. This Chore runs only what the build changes. The stop comment of [C1452](C1452-build-row-commits.md) asked for an approval in each case.
+
 ## Alternatives considered
 
 - A shorter Claude step limit, with the keep step inside it: the Constraints keep 45 minutes.
@@ -91,29 +93,30 @@ The diff will be about 800 changed lines with tests, over the cap of 660 in `scr
 
 ## Files that change
 
-| File                                            | Origin  | New / changed | What                                                                     |
-| ----------------------------------------------- | ------- | ------------- | ------------------------------------------------------------------------ |
-| `.claude/rules/topics/tests.md`                 | planned | changed       | CI build cell                                                            |
-| `.github/actions/run-claude/action.yml`         | planned | changed       | Drop the keep step                                                       |
-| `.github/workflows/claude-run.yml`              | planned | changed       | Keep step after Claude; stop copy adds `lib/design package.json`; pins   |
-| `.github/actions/keep-claude-output/action.yml` | planned | changed       | Summarise step passes `"$HOME/.claude/projects"`                         |
-| `.github/workflows/claude-code-review.yml`      | planned | changed       | Keep pin                                                                 |
-| `.github/workflows/claude-unblock.yml`          | planned | changed       | Keep pin                                                                 |
-| `.github/workflows/claude-build.yml`            | planned | changed       | `claude-run.yml` pin                                                     |
-| `.github/workflows/claude-fix-review.yml`       | planned | changed       | `claude-run.yml` pin                                                     |
-| `.github/workflows/claude-plan.yml`             | planned | changed       | `claude-run.yml` pin                                                     |
-| `.github/workflows/claude-resolve-conflict.yml` | planned | changed       | `claude-run.yml` pin                                                     |
-| `.github/workflows/claude-respond.yml`          | planned | changed       | `claude-run.yml` pin                                                     |
-| `scripts/types.ts`                              | planned | changed       | `Transcript.commands`                                                    |
-| `scripts/agent-transcript.mts`                  | planned | changed       | Session log, `commands`, third argument                                  |
-| `scripts/run-summary.mts`                       | planned | changed       | Commands table                                                           |
-| `scripts/agent-stop.mts`                        | planned | changed       | Each-row-built line                                                      |
-| `scripts/__tests__/agent-transcript.test.ts`    | planned | changed       | Log-only run, `commands`, part line, old summary                         |
-| `scripts/__tests__/run-summary.test.ts`         | planned | changed       | Fixture `commands`; table; escaped `\|`                                  |
-| `scripts/__tests__/denial-audit.test.ts`        | planned | changed       | Fixture `commands`                                                       |
-| `scripts/__tests__/agent-stop.test.ts`          | planned | changed       | Both last lines; failed read; copy line                                  |
-| `scripts/__tests__/sparse-imports.test.ts`      | planned | changed       | An archive holds only its paths; `#ks/` needs `package.json`             |
-| `scripts/__tests__/load-agent-files.test.ts`    | planned | changed       | CI build row; keep call in `claude-run.yml`; summarise command; same pin |
+| File                                            | Origin     | New / changed | What                                                                     |
+| ----------------------------------------------- | ---------- | ------------- | ------------------------------------------------------------------------ |
+| `.claude/rules/topics/tests.md`                 | planned    | changed       | CI build cell                                                            |
+| `.github/actions/run-claude/action.yml`         | planned    | changed       | Drop the keep step                                                       |
+| `.github/workflows/claude-run.yml`              | planned    | changed       | Keep step after Claude; stop copy adds `lib/design package.json`; pins   |
+| `.github/actions/keep-claude-output/action.yml` | planned    | changed       | Summarise step passes `"$HOME/.claude/projects"`                         |
+| `.github/workflows/claude-code-review.yml`      | planned    | changed       | Keep pin                                                                 |
+| `.github/workflows/claude-unblock.yml`          | planned    | changed       | Keep pin                                                                 |
+| `.github/workflows/claude-build.yml`            | planned    | changed       | `claude-run.yml` pin                                                     |
+| `.github/workflows/claude-fix-review.yml`       | planned    | changed       | `claude-run.yml` pin                                                     |
+| `.github/workflows/claude-plan.yml`             | planned    | changed       | `claude-run.yml` pin                                                     |
+| `.github/workflows/claude-resolve-conflict.yml` | planned    | changed       | `claude-run.yml` pin                                                     |
+| `.github/workflows/claude-respond.yml`          | planned    | changed       | `claude-run.yml` pin                                                     |
+| `scripts/types.ts`                              | planned    | changed       | `Transcript.commands`                                                    |
+| `scripts/agent-transcript.mts`                  | planned    | changed       | Session log, `commands`, third argument                                  |
+| `scripts/run-summary.mts`                       | planned    | changed       | Commands table                                                           |
+| `scripts/agent-stop.mts`                        | planned    | changed       | Each-row-built line                                                      |
+| `scripts/__tests__/agent-transcript.test.ts`    | planned    | changed       | Log-only run, `commands`, part line, old summary                         |
+| `scripts/__tests__/run-summary.test.ts`         | planned    | changed       | Fixture `commands`; table; escaped `\|`                                  |
+| `scripts/__tests__/denial-audit.test.ts`        | planned    | changed       | Fixture `commands`                                                       |
+| `scripts/__tests__/agent-stop.test.ts`          | planned    | changed       | Both last lines; failed read; copy line                                  |
+| `scripts/__tests__/sparse-imports.test.ts`      | planned    | changed       | An archive holds only its paths; `#ks/` needs `package.json`             |
+| `scripts/__tests__/load-agent-files.test.ts`    | planned    | changed       | CI build row; keep call in `claude-run.yml`; summarise command; same pin |
+| `scripts/hand-back.mts`                         | additional | changed       | Export `PLAN` for the stop script                                        |
 
 ## Order of work
 
@@ -125,7 +128,7 @@ The diff will be about 800 changed lines with tests, over the cap of 660 in `scr
 
 - The session log is no public format. A Claude Code update can change it. The `claude-code-action` pin fixes the version. The parser skips each unknown line, and the result event stays the source of a finished run.
 - An older `keep-claude-output` pin passes two arguments, so its summary has no commands until the pin update.
-- A plan row that names no full path never matches a `build(` subject, so the stop comment asks for an approval, as now.
+- A row whose path ends no path of a `build(` subject gives the approval line.
 - Unlikely case: two session logs under the folder. Failure: the summary reads the wrong run. Likelihood: low, because each job has a fresh runner. Fix cost: a match on the run's start time.
 
 ## Proof
@@ -141,5 +144,12 @@ The diff will be about 800 changed lines with tests, over the cap of 660 in `scr
 
 ## Deviations
 
-- The CI build cell says "As `build-local`" and adds only what differs, and `tests.md` drops "CI does the full runs.": the Approach text passes the 660-word budget of the file.
+- The CI build cell says "As `build-local`" and adds only what differs. The Approach text passes the 660-word budget of `tests.md`.
+- The CI build cell leaves the gallery and design specs to CI, because the seeded run has no test for them.
+- "Targeted runs" drops "CI does the full runs." and has shorter sentences, to stay in the budget.
+- A finished run takes the duration of each call from the session log, by call id. Its events have no time.
+- A call ends at its `tool_result` block, not at a permission line. A string content in the log is not a block.
+- The stop script reads the plan with the name of the branch. It joins a cut headline to its body.
+- It compares whole path segments, and a table with no path gives the approval line.
+- The keep step has a limit of 2 minutes, so that the job can push a stopped build.
 - The `build-local` row words D1 as "each design screen whose page or rendered component changed", so that a rule file defines a changed screen. The checks of that run do not change.

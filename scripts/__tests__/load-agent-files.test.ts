@@ -1990,7 +1990,14 @@ describe('the respond run of claude-run.yml', () => {
       expect(text).toMatch(
         /^\| CI build +\|.*Name each spec file and screen in the final comment\. CI runs the full e2e and design suites on the ready PR\./m
       );
-      expect(text).not.toMatch(/^\| CI build +\|.*Then the full `npm run e2e/m);
+      expect(text).not.toMatch(
+        /^\| CI build +\|.*`npm run (e2e:seeded|design:check)` once/m
+      );
+      expect(text).toMatch(/^\| CI build +\| As `build-local`\./m);
+      // The seeded run has no gallery spec and no design spec.
+      expect(text).toMatch(
+        /^\| CI build +\|.*\(not a gallery or design spec\)/m
+      );
       expect(text).toMatch(
         /^\| Fix review, `fix-review-local` +\|.*`npm run e2e:seeded`.*before and after the fix/m
       );
@@ -2185,6 +2192,8 @@ describe('the callers of the keep-claude-output action', () => {
     const at = steps.findIndex(step => step.name === 'Run Claude Code');
 
     expect(keepCall(() => steps)[0]).toBe(steps[at + 1]);
+    // A stalled summary step must leave the job time to push a stopped build.
+    expect(steps[at + 1]['timeout-minutes']).toBe(2);
     expect(keepCall(runClaudeSteps)).toEqual([]);
   });
 

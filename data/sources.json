@@ -80,12 +80,12 @@
     {
       "attribution": "OCHA ROSEA, MDB 2016 (CC BY-IGO)",
       "author": "OCHA Regional Office for Southern and Eastern Africa (ROSEA)",
-      "dateChecked": "2026-12-05",
+      "dateChecked": "2026-12-25",
       "id": "hdx-cod-ab-zaf",
       "layer": "Polities",
       "licence": "CC BY-IGO",
       "licenceLink": "https://creativecommons.org/licenses/by/3.0/igo/",
-      "processing": "HDX COD-AB South Africa, admin level 3, from the shapefile resource 019208d9-75e0-4aa9-9cc8-ef45f6b8dd54 (updated 2026-01-26, pinned by its SHA-256). Full credit: OCHA ROSEA, from the South African Municipal Demarcation Board (MDB), 2016 shapefiles. The Merafong City outline only. Gauteng from 2006-03-01 to 2009-04-03 is Natural Earth v5.1.2's Gauteng without Merafong. North West for those dates is Natural Earth's North West plus the rest of Natural Earth's Gauteng. The parts of Gauteng under 300 km² go to North West: they are slivers where the two sources draw the border apart. Simplified to 500 m together with the basemap, coordinates rounded to 4 decimals. Low confidence: the 2016 outline of Merafong is taken to equal its 2006 outline.",
+      "processing": "HDX COD-AB South Africa, admin level 3, from the shapefile resource 88ac22a2-113f-4e34-9859-bef1a9d068d9 (updated 2026-12-18). The repo holds the outline in data/outlines/merafong-city.geojson, so the command downloads nothing from HDX. Full credit: OCHA ROSEA, from the South African Municipal Demarcation Board (MDB), 2016 shapefiles. The Merafong City outline only. Gauteng from 2006-03-01 to 2009-04-03 is Natural Earth v5.1.2's Gauteng without Merafong. North West for those dates is Natural Earth's North West plus the rest of Natural Earth's Gauteng. The parts of Gauteng under 300 km² go to North West: they are slivers where the two sources draw the border apart. Simplified to 500 m together with the basemap, coordinates rounded to 4 decimals. Low confidence: the 2016 outline of Merafong is taken to equal its 2006 outline.",
       "title": "South Africa - Subnational Administrative Boundaries"
     },
     {

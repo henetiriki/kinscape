@@ -179,8 +179,8 @@ jobs:
     if: ${{ !cancelled() && (inputs.kind == 'respond' || needs.gate.result == 'success' && needs.gate.outputs.go == 'true') }}
     # One run per thread at a time, so a reply, a revision and a build never overlap.
     concurrency: thread-${{ inputs.thread }}
-    # A stuck agent stops here. `Run Claude Code` stops at 45 minutes; the five minutes left let the
-    # steps with `if: always()` push a stopped build and comment.
+    # A stuck agent stops here. `Run Claude Code` stops at 45 minutes. The setup steps use a part of
+    # the five minutes left, and the steps with `if: always()` use the rest.
     timeout-minutes: 50
     runs-on: ubuntu-latest
     env:
@@ -350,10 +350,12 @@ jobs:
           restrict_untrusted_prs: ${{ needs.own.outputs.own == 'true' && 'false' || 'true' }}
 
       # The summary, secret scan and upload of Claude's transcript, from a pinned main commit. A step
-      # of this job, not of `Run Claude Code`: the time limit of that step would stop it too.
+      # of this job, not of `Run Claude Code`: the time limit of that step stops it too. Its own limit
+      # leaves the job time to push a stopped build.
       - name: Keep Claude's output
         if: always()
-        uses: henetiriki/kinscape/.github/actions/keep-claude-output@3f02e1e8c39e4ca39af91dc6168c9192e0751f4b
+        timeout-minutes: 2
+        uses: henetiriki/kinscape/.github/actions/keep-claude-output@9982b476fb4d6180ee681c8da40f44db5855d690
         with:
           thread: ${{ github.event.issue.number || github.event.pull_request.number }}
           # setup-workspace installs Node; keep that one.

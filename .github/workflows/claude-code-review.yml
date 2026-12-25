@@ -240,7 +240,7 @@ jobs:
       - name: Keep Claude's output
         if: always()
         continue-on-error: true
-        uses: henetiriki/kinscape/.github/actions/keep-claude-output@3f02e1e8c39e4ca39af91dc6168c9192e0751f4b
+        uses: henetiriki/kinscape/.github/actions/keep-claude-output@9982b476fb4d6180ee681c8da40f44db5855d690
         with:
           thread: ${{ github.event.issue.number || github.event.pull_request.number }}
 

@@ -73,11 +73,11 @@ test.describe('phone, 392 × 844', () => {
   }) => {
     await expect(page.getByRole('slider')).toHaveCount(0);
     await page.getByRole('button', { name: 'Expand the sheet' }).click();
-    await page.getByRole('slider', { name: 'Map date' }).fill('148');
-    await expect(dateField(page)).toHaveValue('1800');
+    await page.getByRole('slider', { name: 'Map date' }).fill('228');
+    await expect(dateField(page)).toHaveValue('1880');
     await expect.poll(() => drawnPolities(page)).toBe(0);
     await page.getByRole('button', { name: 'Forward' }).click();
-    await expect(dateField(page)).toHaveValue('1801');
+    await expect(dateField(page)).toHaveValue('1881');
   });
 
   // NFR-05

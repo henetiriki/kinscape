@@ -25,7 +25,7 @@ test('loads on today with the eleven Polities', async ({ page }) => {
 });
 
 // MAP-04
-test('dragging to 1800 and back loads no more boundary data', async ({
+test('dragging to 1880 and back loads no more boundary data', async ({
   page,
 }) => {
   const polityRequests = trackPolityRequests(page);
@@ -36,8 +36,8 @@ test('dragging to 1800 and back loads no more boundary data', async ({
   const input = slider(page);
   const max = Number(await input.getAttribute('max'));
 
-  await input.fill('148');
-  await expect(dateField(page)).toHaveValue('1800');
+  await input.fill('228');
+  await expect(dateField(page)).toHaveValue('1880');
   await expect.poll(() => drawnPolities(page)).toBe(0);
   await input.fill(String(max));
   await expect.poll(() => drawnPolities(page)).toBe(11);
@@ -133,13 +133,13 @@ test('the step buttons stop at today', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Forward' })).toBeEnabled();
 });
 
-// MAP-03: typing 1800 moves the slider there and no Polities are drawn.
-test('typing 1800 moves the slider and draws no Polities', async ({ page }) => {
+// MAP-03: typing 1880 moves the slider there and no Polities are drawn.
+test('typing 1880 moves the slider and draws no Polities', async ({ page }) => {
   await page.goto('/');
   await expect.poll(() => drawnPolities(page)).toBe(11);
 
-  await typeDate(page, '1800');
-  await expect(slider(page)).toHaveValue('148');
+  await typeDate(page, '1880');
+  await expect(slider(page)).toHaveValue('228');
   await expect.poll(() => drawnPolities(page)).toBe(0);
 });
 

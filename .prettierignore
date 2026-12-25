@@ -25,7 +25,7 @@ design/tokens.generated.ts
 data/outlines
 
 # Hand-drawn lines, one per row; prettier puts each number on its own line
-data/shapes/cape-colony.geojson
+data/shapes/lines.geojson
 
 # Written by npm run map:prepare
 data/boundaries

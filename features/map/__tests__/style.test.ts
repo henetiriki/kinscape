@@ -227,6 +227,7 @@ describe('buildStyle', () => {
     ['cape-of-good-hope', '#d3dcc4'],
     ['natal', '#dcd3bd'],
     ['orange-free-state', '#e3d2b2'],
+    ['queen-adelaide-province', '#dcd3bd'],
     ['transvaal', '#d9cfba'],
   ])('tints %s %s, as the Map board does', (polity, tint) => {
     const match = polityFillColour();

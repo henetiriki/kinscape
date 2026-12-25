@@ -3214,6 +3214,15 @@
         },
         "$description": "Fill for the Orange Free State Polity."
       },
+      "queen-adelaide-province": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8627, 0.8275, 0.7412],
+          "hex": "#dcd3bd"
+        },
+        "$description": "Fill for the Queen Adelaide Province Polity. It stands out from the Cape Colony."
+      },
       "transvaal": {
         "$type": "color",
         "$value": {

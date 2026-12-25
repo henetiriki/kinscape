@@ -562,6 +562,7 @@ export const map = {
     "north-west": "#d9cfba",
     "northern-cape": "#ddd6be",
     "orange-free-state": "#e3d2b2",
+    "queen-adelaide-province": "#dcd3bd",
     "transvaal": "#d9cfba",
     "western-cape": "#d3dcc4"
   },

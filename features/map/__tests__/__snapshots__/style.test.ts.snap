@@ -97,6 +97,8 @@ exports[`buildStyle > builds the same style as before the Layer contract 1`] = `
           "#ddd6be",
           "orange-free-state",
           "#e3d2b2",
+          "queen-adelaide-province",
+          "#dcd3bd",
           "transvaal",
           "#d9cfba",
           "western-cape",

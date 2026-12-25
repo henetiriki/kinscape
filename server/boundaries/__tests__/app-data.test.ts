@@ -39,10 +39,10 @@ describe('loadAppData', () => {
   it("loads the repo's data without errors", () => {
     const data = loadAppData();
 
-    expect(data.polities).toHaveLength(16);
+    expect(data.polities).toHaveLength(17);
     expect(data.boundaries).toHaveLength(38);
-    expect(data.names).toHaveLength(26);
-    expect(data.types).toHaveLength(18);
+    expect(data.names).toHaveLength(27);
+    expect(data.types).toHaveLength(19);
     expect(data.parents).toHaveLength(13);
     expect(data.sources.length).toBeGreaterThan(0);
   });

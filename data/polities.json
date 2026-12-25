@@ -1,6 +1,12 @@
 {
   "names": [
     {
+      "name": "VOC Cape",
+      "polity": "cape-colony",
+      "validFrom": 96,
+      "validTo": 52488
+    },
+    {
       "name": "Cape of Good Hope/Cape Province",
       "polity": "cape-of-good-hope",
       "validFrom": 94382,
@@ -238,6 +244,7 @@
     }
   ],
   "polities": [
+    { "id": "cape-colony" },
     { "id": "cape-of-good-hope" },
     { "id": "eastern-cape" },
     { "id": "eswatini" },
@@ -256,6 +263,12 @@
     { "id": "western-cape" }
   ],
   "types": [
+    {
+      "polity": "cape-colony",
+      "type": "colony",
+      "validFrom": 96,
+      "validTo": 94382
+    },
     {
       "polity": "cape-of-good-hope",
       "type": "province",

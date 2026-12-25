@@ -27,6 +27,7 @@ type Feature = {
 
 const NOT_DRAWN_IN_2020 = [
   'south-africa',
+  'cape-colony',
   'cape-of-good-hope',
   'natal',
   'orange-free-state',

@@ -133,6 +133,7 @@ test('the boundary file needs no session, is cached by the build and lists its s
     'natural-earth-admin-1',
     'natural-earth-admin-1-v4',
     'theal-history',
+    'theal-history-1795',
   ]);
 });
 

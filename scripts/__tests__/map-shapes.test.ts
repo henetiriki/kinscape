@@ -345,6 +345,14 @@ it('takes a river line from the basemap', async () => {
   ]);
 });
 
+it('names a river that the basemap lacks', async () => {
+  const lines = LINES.replace('"id":"river"', '"id":"river","river":"Ornage"');
+
+  await expect(
+    makeShapes([CONFIG], { ...texts, lines }, echo())
+  ).rejects.toThrow('The basemap has no river Ornage');
+});
+
 let root: string | undefined;
 
 afterEach(() => {

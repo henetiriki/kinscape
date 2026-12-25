@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+
 import {
   at,
   CAPE_SHAPES,
@@ -9,9 +11,6 @@ import {
   PEDDIE,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
-
-/** [lat, lon] */
-type Position = Parameters<typeof at>[0];
 
 const SHAPES = CAPE_SHAPES.filter(
   ({ validFrom }) => validFrom < toDay('1795-09-16')

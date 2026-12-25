@@ -87,14 +87,21 @@ export const stretchOf = (parts: Point[][], [from, to]: Point[]): Point[] => {
   throw new Error(`The river has a gap between ${start} and ${end}`);
 };
 
-const partsOf = (rivers: RiverFeature[], name: string): Point[][] =>
-  rivers
+const partsOf = (rivers: RiverFeature[], name: string): Point[][] => {
+  const parts = rivers
     .filter(({ properties }) => properties.name === name)
     .flatMap(({ geometry }) =>
       geometry.type === 'LineString'
         ? [geometry.coordinates]
         : geometry.coordinates
     );
+
+  if (parts.length === 0) {
+    throw new Error(`The basemap has no river ${name}`);
+  }
+
+  return parts;
+};
 
 const linesOf = (text: string, riversText: string): Lines => {
   const rivers: RiverFeature[] = JSON.parse(riversText).features;

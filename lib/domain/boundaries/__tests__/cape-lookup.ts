@@ -1,3 +1,5 @@
+import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
 import {
@@ -6,9 +8,6 @@ import {
   nearestBorders,
 } from '@ks/lib/domain/map/coverage.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
-
-/** [lat, lon] */
-type Position = [number, number];
 
 export const DATA = loadAppData();
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+
 import {
   at,
   CAPE_SHAPES,
@@ -11,9 +13,6 @@ import {
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { politiesOver } from '@ks/lib/domain/boundaries/polities-at.mts';
-
-/** [lat, lon] */
-type Position = Parameters<typeof at>[0];
 
 const BEDFORD: Position = [-32.6819, 26.0897];
 const COLESBERG: Position = [-30.7197, 25.0972];

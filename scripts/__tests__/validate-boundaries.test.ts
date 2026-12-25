@@ -33,6 +33,7 @@ const source = {
 };
 
 type Version = {
+  confidence?: string;
   contested?: boolean;
   coordinates?: unknown;
   level?: string;
@@ -48,7 +49,7 @@ const version = (v: Version) => ({
     type: 'MultiPolygon',
   },
   properties: {
-    confidence: 'high',
+    confidence: v.confidence ?? 'high',
     contested: v.contested ?? false,
     level: v.level ?? 'polity',
     polity: v.polity ?? 'p1',
@@ -204,6 +205,89 @@ describe('validateBoundaries', () => {
     ]);
 
     expect(validateBoundaries(root)).toEqual([]);
+  });
+
+  describe('areas', () => {
+    const typed = (type: string, from = 0, to: null | number = null) => [
+      { polity: 'p1', type, validFrom: from, validTo: to },
+    ];
+    const area = { confidence: 'low', level: 'area' };
+
+    // BND-07 (#1657 plan D5)
+    it('fails an area version of high confidence, naming the version', () => {
+      const path = setup([{ ...area, confidence: 'high' }], undefined, ['p1'], {
+        types: typed('area'),
+      });
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: p1 from 1652-01-01: an area has low confidence`,
+      ]);
+    });
+
+    // BND-07 (#1662 plan D3)
+    it('fails an area version of medium confidence at load, naming the file', () => {
+      const path = setup(
+        [{ ...area, confidence: 'medium' }],
+        undefined,
+        ['p1'],
+        {
+          types: typed('area'),
+        }
+      );
+
+      expect(validateBoundaries(root)).toEqual([expect.stringContaining(path)]);
+    });
+
+    // BND-07
+    it('fails an area version of a Polity of the type colony', () => {
+      const path = setup([area], undefined, ['p1'], {
+        types: typed('colony'),
+      });
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: p1 from 1652-01-01: level area needs the type area on 1652-01-01`,
+      ]);
+    });
+
+    // BND-07
+    it('fails a polity version of a Polity of the type area', () => {
+      const path = setup([{}], undefined, ['p1'], { types: typed('area') });
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: p1 from 1652-01-01: level polity needs a type other than area on 1652-01-01`,
+      ]);
+    });
+
+    // BND-07
+    it('names the first day on which the types differ', () => {
+      const path = setup([area], undefined, ['p1'], {
+        types: [...typed('area', 0, 12), ...typed('colony', 12)],
+      });
+
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: p1 from 1652-01-01: level area needs the type area on 1652-01-13`,
+      ]);
+    });
+
+    // BND-10
+    it('passes two areas that overlap on one date', () => {
+      setup(
+        [
+          { ...area, polity: 'p1' },
+          { ...area, coordinates: box(0.5, 0, 1.5, 1), polity: 'p2' },
+        ],
+        undefined,
+        ['p1', 'p2'],
+        {
+          types: [
+            ...typed('area'),
+            { polity: 'p2', type: 'area', validFrom: 0, validTo: null },
+          ],
+        }
+      );
+
+      expect(validateBoundaries(root)).toEqual([]);
+    });
   });
 
   it('fails when only one of the overlapping features is contested', () => {

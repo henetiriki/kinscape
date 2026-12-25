@@ -251,7 +251,29 @@ const overlapArea = (a: BoundaryVersion, b: BoundaryVersion): number => {
   return shared ? area(shared) : 0;
 };
 
-/** Two Polities at the same level may only overlap where both are contested. */
+/** An area is a guess, so its confidence is `low` (#1657 plan D5). */
+const checkAreaConfidence = (versions: BoundaryVersion[]): string[] =>
+  versions
+    .filter(({ confidence, level }) => level === 'area' && confidence !== 'low')
+    .map(version => `${describe(version)}: an area has low confidence`);
+
+/** The level `area` goes with the Polity type "area", and each other level with another type. */
+const checkAreaTypes = (data: BoundaryData): string[] =>
+  knownVersions(data).flatMap(version =>
+    data.types
+      .filter(
+        row =>
+          row.polity === version.polity &&
+          overlaps(version, row) &&
+          (row.type === 'area') !== (version.level === 'area')
+      )
+      .map(
+        row =>
+          `${describe(version)}: level ${version.level} needs ${version.level === 'area' ? 'the type area' : 'a type other than area'} on ${fromDay(asDay(Math.max(version.validFrom, row.validFrom)))}`
+      )
+  );
+
+/** Two Polities at the same level may only overlap where both are contested. Areas may overlap (D1). */
 const checkOverlaps = (versions: BoundaryVersion[]): string[] => {
   const found = new Map<string, { area: number; day: Day }>();
 
@@ -261,6 +283,7 @@ const checkOverlaps = (versions: BoundaryVersion[]): string[] => {
 
       if (
         a.level !== b.level ||
+        a.level === 'area' ||
         a.polity === b.polity ||
         (a.contested && b.contested) ||
         !overlaps(a, b)
@@ -354,6 +377,8 @@ export const validateBoundaries = (root: string): string[] => {
     ...checkParentNames(data),
     ...checkProvinceParents(data),
     ...checkLoops(data.parents),
+    ...checkAreaConfidence(data.boundaries),
+    ...checkAreaTypes(data),
     ...checkOverlaps(data.boundaries.filter(v => !kinked.includes(v))),
   ];
 };

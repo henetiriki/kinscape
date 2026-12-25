@@ -96,30 +96,19 @@
       "layer": "Polities",
       "licence": "Public domain",
       "licenceLink": "https://archive.org/details/historyethnograp03thea_0",
-      "processing": "The borders of the VOC Cape, hand-drawn after volumes 2 (1907) and 3 of the first edition and their maps VII, VIII, IX and X. The author died in 1919. Each shape has low confidence. The build clips each shape to the land of the basemap, so the coast is the same. Rivers from other maps: see arrowsmith-1836 and lichtenstein-1811. 6 April 1652 (vol. 2, p. 14): Table Valley, to the ridge from the Devil's Peak to the Lion's Rump. No border was recorded. 1 January 1660 (vol. 2, p. 97): the fence of the watch-houses along the Liesbeek, and the hedge that took its place. Theal gives only the year 1659 for the decision, so the shape starts on 1 January 1660. The Liesbeek follows map IX. The line from Kirstenbosch over the mountain to the sea is an estimate. 1 December 1679 (vol. 2, p. 251, map VII): the settled area with Stellenbosch. Theal gives only the month. No border was recorded. 16 October 1687 (vol. 2, p. 326): the settled area with Drakenstein, from map VII, which shows 1700. No border was recorded. 31 July 1700 (vol. 2, p. 387, map VII): the settled area with the Land of Waveren. One line joins the patches of map VII. No border was recorded. 31 August 1745 (vol. 3, pp. 6 and 18, map VIII): the settled area to the Great Brak, with the district of Swellendam. No border was recorded in the north. 13 February 1770 (vol. 3, p. 57): the resolution that names Bruintjes Hoogte and the Gamtoos. The line between the two is an estimate. 11 July 1775 (vol. 3, p. 97): the resolution that names the Fish and the Bushman's. 4 October 1778 (vol. 3, p. 107): the same, and the beacon of Van Plettenberg. 14 November 1780 (vol. 3, p. 112): the resolution that names the Fish along its whole course. 19 July 1786 (vol. 3, p. 174): the placaat that names the Tarka, the Baviaans and the Fish. From 1770 the north had no fixed limit. Its line follows map X, which shows 1795.",
+      "processing": "The borders of the VOC Cape, hand-drawn after volumes 2 (1907) and 3 of the first edition and their maps VII, VIII, IX and X. The author died in 1919. Each shape has low confidence. The build clips each shape to the land of the basemap, so the coast is the same. The other rivers: see vmap0-rivers. 6 April 1652 (vol. 2, p. 14): Table Valley, to the ridge from the Devil's Peak to the Lion's Rump. No border was recorded. 1 January 1660 (vol. 2, p. 97): the fence of the watch-houses along the Liesbeek, and the hedge that took its place. Theal gives only the year 1659 for the decision, so the shape starts on 1 January 1660. The Liesbeek follows map IX. The line from Kirstenbosch over the mountain to the sea is an estimate. 1 December 1679 (vol. 2, p. 251, map VII): the settled area with Stellenbosch. Theal gives only the month. No border was recorded. 16 October 1687 (vol. 2, p. 326): the settled area with Drakenstein, from map VII, which shows 1700. No border was recorded. 31 July 1700 (vol. 2, p. 387, map VII): the settled area with the Land of Waveren. One line joins the patches of map VII. No border was recorded. 31 August 1745 (vol. 3, pp. 6 and 18, map VIII): the settled area to the Great Brak, with the district of Swellendam. No border was recorded in the north. 13 February 1770 (vol. 3, p. 57): the resolution that names Bruintjes Hoogte and the Gamtoos. The line between the two is an estimate. 11 July 1775 (vol. 3, p. 97): the resolution that names the Fish and the Bushman's. The line follows the Fish from its source east of the Sneeuwberg. 4 October 1778 (vol. 3, p. 107): the same, and the beacon of Van Plettenberg. 14 November 1780 (vol. 3, p. 112): the resolution that names the Fish along its whole course. 19 July 1786 (vol. 3, p. 174): the placaat that names the Tarka, the Baviaans and the Fish. From 1770 the north had no fixed limit. Its line follows map X, which shows 1795.",
       "title": "History and Ethnography of Africa South of the Zambesi"
     },
     {
-      "attribution": "Arrowsmith, 1836 (Public domain)",
-      "author": "John Arrowsmith",
+      "attribution": "NIMA VMAP0 (Public domain)",
+      "author": "National Imagery and Mapping Agency (NIMA), United States",
       "dateChecked": "2026-12-25",
-      "id": "arrowsmith-1836",
+      "id": "vmap0-rivers",
       "layer": "Polities",
       "licence": "Public domain",
-      "licenceLink": "https://commons.wikimedia.org/wiki/File:Cape_Colony_1836.jpg",
-      "processing": "River lines of the VOC Cape, traced by hand from the scan and fitted to 16 known places. A line can be some kilometres off. It gives the Fish with its Great Brak branch, the Bushman's, the Gamtoos, the Tarka and the Baviaans. The map does not name the Baviaans: the build takes the branch that joins the Fish north-east of Somerset. The build moves the source of the Fish up to 10 km south, so that the river passes south of Middelburg.",
-      "title": "Colony of the Cape of Good Hope"
-    },
-    {
-      "attribution": "Lichtenstein, 1811 (CC0-1.0)",
-      "author": "Hinrich Lichtenstein",
-      "dateChecked": "2026-12-25",
-      "id": "lichtenstein-1811",
-      "layer": "Polities",
-      "licence": "CC0-1.0",
-      "licenceLink": "https://commons.wikimedia.org/wiki/File:Karte_des_europaeischen_Gebiets_am_Vorgebirge_Der_Guten_Hoffnung.jpg",
-      "processing": "The Great Brak River, drawn by hand from the scan of the Leibniz-Institut für Länderkunde and fitted to 4 known places. The line can be some kilometres off. It is the east border of the VOC Cape of 31 August 1745.",
-      "title": "Karte des europaeischen Gebiets am Vorgebirge der Guten Hoffnung"
+      "licenceLink": "https://www.mapability.com/info/vmap0_copy.php",
+      "processing": "River lines of the VOC Cape, from the water courses of VMAP0 (about 1:1,000,000), zone South America and Africa. Copy: https://gis-lab.info/data/vmap0/soa.7z, sha256 17b8c37e732b08b9b467c4ea9bf3ce6d64affc2366283cb04cc55491cc5d7afe. The build joins the segments of each river, simplifies them to 250 m and rounds coordinates to 4 decimals. It gives the Great Brak at Mossel Bay, the Gamtoos with the Groot, the Fish with its Great Brak branch, the Bushman's, the Tarka and the Baviaans. Most segments have no name, so the build picks each river by its position. A straight line of 8 km crosses the reservoir on the Great Brak branch. NIMA asks for this text: this product was developed using materials from the United States National Imagery and Mapping Agency and are reproduced with permission. This product has neither been endorsed nor authorized by the United States National Imagery and Mapping Agency or the United States Department of Defense.",
+      "title": "Vector Map Level 0 (VMAP0)"
     },
     {
       "attribution": "Public Sans © The Public Sans Project Authors",

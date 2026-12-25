@@ -15,8 +15,7 @@ const LICENSED = [
   'afrith-provinces-1994',
   'hdx-cod-ab-zaf',
   'theal-history',
-  'arrowsmith-1836',
-  'lichtenstein-1811',
+  'vmap0-rivers',
 ];
 
 describe('appData', () => {

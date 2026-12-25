@@ -113,7 +113,7 @@ test('the credits line opens the sources and attributions dialog', async ({
   const dialog = page.getByRole('dialog', { name: 'Sources and attributions' });
 
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('row')).toHaveCount(15);
+  await expect(dialog.getByRole('row')).toHaveCount(14);
   await expect(dialog).toContainText('Public domain');
   await expect(dialog).toContainText('SIL Open Font Licence 1.1');
   await page.keyboard.press('Escape');

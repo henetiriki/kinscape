@@ -46,7 +46,8 @@ export const HAND_BACK = [
 export const LABEL = 'hand-back';
 const NUMBER = /^[1-9]\d*$/;
 const REPO = /^[\w.-]+\/[\w.-]+$/;
-const PLAN = /^plans\/.+\.md$/;
+
+export const PLAN = /^plans\/.+\.md$/;
 const SECTION = /^#{1,6}\s+Files that change\s*$/i;
 const HEADING = /^#{1,6}\s/;
 

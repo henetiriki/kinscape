@@ -19,6 +19,34 @@ const ENV = {
   RUN_URL: 'https://github.com/owner/repo/actions/runs/1',
 };
 
+// A plan with two rows that CI builds, a hand-back row and a row that the build left unchanged.
+const PLAN = [
+  '## Files that change',
+  '',
+  '| File | Origin | New / changed | What |',
+  '| --- | --- | --- | --- |',
+  '| `one.ts` | planned | new | a |',
+  '| `two.ts` | planned | new | b |',
+  '| `.github/workflows/x.yml` | planned | changed | c |',
+  '| ~~`three.ts`~~ | planned | changed | d |',
+  '',
+  '## Order of work',
+].join('\n');
+
+// A commit as `gh` gives it: a long subject is cut, and the body holds the rest of it.
+type Commit = { messageBody: string; messageHeadline: string } | string;
+
+const view = (
+  commits: Commit[] = [],
+  files: string[] = ['plans/chores/C1-x.md', 'one.ts']
+) =>
+  JSON.stringify({
+    commits: commits.map(commit =>
+      typeof commit === 'string' ? { messageHeadline: commit } : commit
+    ),
+    files: files.map(path => ({ path })),
+  });
+
 describe('run', () => {
   let gh: ReturnType<typeof vi.fn<Gh>>;
   let git: ReturnType<typeof vi.fn<(args: string[]) => string>>;
@@ -42,6 +70,10 @@ describe('run', () => {
         return 'build(C1): one.ts\nbuild(C1): two.ts\n';
       }
 
+      if (args[0] === 'show') {
+        return PLAN;
+      }
+
       pushed.push(args);
       push();
 
@@ -52,7 +84,9 @@ describe('run', () => {
     env: Record<string, string | undefined> = ENV,
     now = STARTED + 60
   ) => run(['7'], env, gh, git, () => now);
-  const body = () => gh.mock.calls[0][1] ?? '';
+  const comments = () =>
+    gh.mock.calls.filter(([args]) => args[1] === 'comment');
+  const body = () => comments()[0]?.[1] ?? '';
 
   beforeEach(() => {
     gh = vi.fn<Gh>(() => '');
@@ -92,8 +126,8 @@ describe('run', () => {
       expect(pushed).toEqual([
         ['push', 'origin', 'HEAD:refs/heads/chore/C1-x'],
       ]);
-      expect(gh).toHaveBeenCalledTimes(1);
-      expect(gh.mock.calls[0][0]).toEqual([
+      expect(comments()).toHaveLength(1);
+      expect(comments()[0][0]).toEqual([
         'pr',
         'comment',
         '7',
@@ -121,6 +155,146 @@ describe('run', () => {
       expect(body()).toContain('build(C1): two.ts');
       expect(body()).toContain('Approve the plan again');
       expect(body()).toContain(`[Run](${ENV.RUN_URL})`);
+    });
+
+    describe('the last line', () => {
+      const FINISH = 'Each row is built. Finish the PR in a local session.';
+      const APPROVE = 'Approve the plan again to build the remaining rows.';
+      // A git that pushes one commit with this subject.
+      const pushing = (subject: string, plan = PLAN) => {
+        const answers: Record<string, string> = {
+          log: subject,
+          'ls-remote': `${REMOTE}\trefs/heads/chore/C1-x`,
+          'rev-list': '1',
+          show: plan,
+        };
+
+        git.mockImplementation(args => answers[args[0]] ?? '');
+      };
+      const prView = (json: string) =>
+        gh.mockImplementation(args => (args[1] === 'view' ? json : ''));
+
+      it('asks for an approval when a row has no build commit', () => {
+        pushing('build(C1): one.ts');
+        prView(view(['build(C1): one.ts']));
+        result();
+
+        expect(body()).toContain(APPROVE);
+        expect(body()).not.toContain(FINISH);
+      });
+
+      it('reads the PR and the plan from the head commit', () => {
+        prView(view());
+        result();
+
+        expect(gh.mock.calls[0][0]).toEqual([
+          'pr',
+          'view',
+          '7',
+          '--json',
+          'files,commits',
+        ]);
+        expect(git).toHaveBeenCalledWith(['show', 'HEAD:plans/chores/C1-x.md']);
+      });
+
+      it('says to finish in a local session when the subjects list each built row', () => {
+        // The pushed subjects hold one.ts and two.ts: the hand-back and the unchanged rows need none.
+        prView(view());
+        result();
+
+        expect(body()).toContain(FINISH);
+        expect(body()).not.toContain(APPROVE);
+      });
+
+      it('counts a subject of an earlier build run', () => {
+        pushing('build(C1): two.ts');
+        prView(view(['build(C1): one.ts']));
+        result();
+
+        expect(body()).toContain(FINISH);
+      });
+
+      // `gh` cuts a long subject and starts the body with the rest of it.
+      it('counts a subject that the headline of an earlier commit cuts', () => {
+        pushing('fix(C1): a finding');
+        prView(
+          view([
+            {
+              messageBody: '…o.ts\n\nCo-Authored-By: a bot',
+              messageHeadline: 'build(C1): one.ts, tw…',
+            },
+          ])
+        );
+        result();
+
+        expect(body()).toContain(FINISH);
+      });
+
+      // The PR can change another plan, and `gh` can list it first.
+      it('reads the plan that has the name of the branch', () => {
+        prView(
+          view(
+            [],
+            ['plans/TEMPLATE.md', 'plans/bugs/B2-y.md', 'plans/chores/C1-x.md']
+          )
+        );
+        result();
+
+        expect(git).toHaveBeenCalledWith(['show', 'HEAD:plans/chores/C1-x.md']);
+        expect(body()).toContain(FINISH);
+      });
+
+      it('asks for an approval when the plan table names no path', () => {
+        pushing('build(C1): one.ts', '# Plan with no table');
+        prView(view());
+        result();
+
+        expect(body()).toContain(APPROVE);
+      });
+
+      it('does not count a path that only ends or starts like a row', () => {
+        pushing('build(C1): anone.ts, two.tsx');
+        prView(view());
+        result();
+
+        expect(body()).toContain(APPROVE);
+      });
+
+      // A plan row can give the end of a path, such as `__tests__/a.test.ts`.
+      it('counts a row that names the end of a path', () => {
+        pushing('build(C1): lib/one.ts, lib/two.ts');
+        prView(view());
+        result();
+
+        expect(body()).toContain(FINISH);
+      });
+
+      it.each([
+        ['the plan is not in the PR', view([], ['one.ts'])],
+        ['the PR holds another plan only', view([], ['plans/TEMPLATE.md'])],
+        ['the view is not JSON', 'nope'],
+      ])('asks for an approval when %s', (_name, json) => {
+        prView(json);
+        result();
+
+        expect(body()).toContain(APPROVE);
+      });
+
+      it('asks for an approval when the plan read fails', () => {
+        prView(view());
+        git.mockImplementation(args => {
+          if (args[0] === 'show') {
+            throw new Error('no plan');
+          }
+
+          return args[0] === 'ls-remote'
+            ? `${REMOTE}\trefs/heads/chore/C1-x`
+            : '2';
+        });
+        result();
+
+        expect(body()).toContain(APPROVE);
+      });
     });
 
     it('says "1 commit" for one commit', () => {
@@ -265,7 +439,7 @@ describe('claude-run.yml, job run', () => {
     });
     expect(fetch.run).toContain('git fetch --depth=1 origin main');
     expect(fetch.run).toContain(
-      'git archive FETCH_HEAD scripts | tar -x -C .agent-main'
+      'git archive FETCH_HEAD scripts lib/design package.json | tar -x -C .agent-main'
     );
     expect(index('Run Claude Code')).toBeLessThan(
       index('Fetch the stop script')

@@ -179,8 +179,8 @@ jobs:
     if: ${{ !cancelled() && (inputs.kind == 'respond' || needs.gate.result == 'success' && needs.gate.outputs.go == 'true') }}
     # One run per thread at a time, so a reply, a revision and a build never overlap.
     concurrency: thread-${{ inputs.thread }}
-    # A stuck agent stops here. `Run Claude Code` stops at 45 minutes; the five minutes left let the
-    # steps with `if: always()` push a stopped build and comment.
+    # A stuck agent stops here. `Run Claude Code` stops at 45 minutes. The setup steps use a part of
+    # the five minutes left, and the steps with `if: always()` use the rest.
     timeout-minutes: 50
     runs-on: ubuntu-latest
     env:
@@ -327,13 +327,13 @@ jobs:
       - name: Note the Claude start time
         run: echo "CLAUDE_STARTED=$(date +%s)" >> "$GITHUB_ENV"
 
-      # Loads the agent files, runs Claude Code and uploads its output: see
-      # .github/actions/run-claude/action.yml. It runs from main, so the checked-out branch can't
-      # change it. The caller's prompt and model flags say what to do.
+      # Loads the agent files and runs Claude Code: see .github/actions/run-claude/action.yml. It
+      # runs from main, so the checked-out branch can't change it. The caller's prompt and model
+      # flags say what to do.
       - name: Run Claude Code
         id: claude
         timeout-minutes: 45
-        uses: henetiriki/kinscape/.github/actions/run-claude@5ae264c696066f006d81ed1744b3ac3177be542e
+        uses: henetiriki/kinscape/.github/actions/run-claude@c2b5fab215f28cacb236edf90557128eca4a9abf
         with:
           files: ${{ inputs.agent_files }}
           prompt: ${{ inputs.prompt }}${{ steps.setup.outputs.sentence }}
@@ -349,11 +349,25 @@ jobs:
           # 'false' only if the `own` job found the bot's own PR; a skipped or failed `own` gives 'true'.
           restrict_untrusted_prs: ${{ needs.own.outputs.own == 'true' && 'false' || 'true' }}
 
+      # The summary, secret scan and upload of Claude's transcript, from a pinned main commit. A step
+      # of this job, not of `Run Claude Code`: the time limit of that step stops it too. Its own limit
+      # leaves the job time to push a stopped build.
+      - name: Keep Claude's output
+        if: always()
+        timeout-minutes: 2
+        uses: henetiriki/kinscape/.github/actions/keep-claude-output@9982b476fb4d6180ee681c8da40f44db5855d690
+        with:
+          thread: ${{ github.event.issue.number || github.event.pull_request.number }}
+          # setup-workspace installs Node; keep that one.
+          setup_node: 'false'
+
       # A build commits each row and pushes once, at its end. A build that stopped before that push
       # (a timeout, a cancel or an error) keeps its row commits: scripts/agent-stop.mts pushes them
       # and comments. The script comes from main, like the gate's, so the PR branch can't change it.
       # Git copies it, not `actions/checkout`: the `Prepare the workspace` action owns the
-      # checkout of this job. The script has no import but a type, which Node erases.
+      # checkout of this job. The script imports `#ks/scripts/hand-back.mts`, which imports lib/design.
+      # Without package.json in the copy, Node resolves `#ks/` through the workspace and runs the PR
+      # branch's files with the bot's token.
       # These two steps come before the safety net, which counts the bot's comments, so it stays
       # quiet after the stop comment. A run that is not a build, or whose Claude step did not run
       # or succeeded, skips both.
@@ -365,7 +379,7 @@ jobs:
           gh auth setup-git
           git fetch --depth=1 origin main
           mkdir .agent-main
-          git archive FETCH_HEAD scripts | tar -x -C .agent-main
+          git archive FETCH_HEAD scripts lib/design package.json | tar -x -C .agent-main
       - name: Push a stopped build
         if: always() && inputs.kind == '' && !inputs.plan && steps.claude.outcome != 'skipped' && steps.claude.outcome != 'success'
         env:

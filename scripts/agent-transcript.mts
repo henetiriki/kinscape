@@ -1,14 +1,18 @@
-// Reads the transcript claude-code-action leaves in claude-execution-output.json: a JSON array of
-// events. Its summary is what a run uploads, and what the run summary and weekly denial audit read.
+// Summarises a Claude run from two sources. claude-code-action leaves the events of a finished run in
+// claude-execution-output.json. Claude Code writes a session log under ~/.claude/projects/, with a
+// time on each line. The log gives the durations, and the whole summary of a run that stopped.
+// A run uploads the summary. The run summary and the weekly denial audit read it.
 
 import {
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import type { Transcript } from '#ks/scripts/types.ts';
 
@@ -16,6 +20,8 @@ type Block = {
   id?: string;
   input?: Record<string, unknown>;
   name?: string;
+  text?: string;
+  tool_use_id?: string;
   type?: string;
 };
 
@@ -31,8 +37,11 @@ type Event = {
     tool_name?: string;
     tool_use_id?: string;
   }[];
+  permissionDecision?: { decision?: string };
   result?: string;
   subtype?: string;
+  timestamp?: string;
+  tool_use_id?: string;
   total_cost_usd?: number;
   type?: string;
   usage?: Usage;
@@ -68,6 +77,16 @@ const weightOf = (usage: Usage, outputScale: number): number => {
     (usage.output_tokens ?? 0) * outputScale * 5
   );
 };
+
+// A message's blocks. The content of a user message in a session log can be a string.
+const contentOf = ({ message }: Event): Block[] =>
+  Array.isArray(message?.content) ? message.content : [];
+
+const assistantBlocks = (events: Event[]): Block[] =>
+  events.filter(({ type }) => type === 'assistant').flatMap(contentOf);
+
+const toolBlocks = (events: Event[]): Block[] =>
+  assistantBlocks(events).filter(({ type }) => type === 'tool_use');
 
 // The turns of a run: the assistant events sharing one message id count once, as each repeats the
 // turn's usage.
@@ -168,23 +187,111 @@ const countStripped = (
 
   const start = leadingCd(dir);
 
-  return events
-    .filter(({ type }) => type === 'assistant')
-    .flatMap(({ message }) => message?.content ?? [])
-    .filter(
-      ({ id, input, name, type }) =>
-        type === 'tool_use' &&
-        name === 'Bash' &&
-        !denied.has(id) &&
-        start.test(String(input?.command ?? ''))
-    ).length;
+  return toolBlocks(events).filter(
+    ({ id, input, name }) =>
+      name === 'Bash' &&
+      !denied.has(id) &&
+      start.test(String(input?.command ?? ''))
+  ).length;
 };
 
 // Text as inline code in Markdown; a backtick inside it would end the span, so it becomes a quote.
 export const inlineCode = (text: string): string =>
   `\`${text.replaceAll('`', "'")}\``;
 
-export const parseTranscript = (text: string): Transcript | undefined => {
+const toolCounts = (events: Event[]): Record<string, number> => {
+  const tools: Record<string, number> = {};
+
+  for (const block of toolBlocks(events)) {
+    if (block.name) {
+      const first = detailOf(block.input).split(' ')[0];
+      const key = block.name === 'Bash' && first ? `Bash:${first}` : block.name;
+
+      tools[key] = (tools[key] ?? 0) + 1;
+    }
+  }
+
+  return tools;
+};
+
+const timeOf = ({ timestamp }: Event): number | undefined => {
+  const time = Date.parse(timestamp ?? '');
+
+  return Number.isNaN(time) ? undefined : time;
+};
+
+const setFirst = (
+  times: Map<string, number>,
+  id: string | undefined,
+  time: number
+): void => {
+  if (id !== undefined && !times.has(id)) {
+    times.set(id, time);
+  }
+};
+
+// When each tool call ended: the time of its `tool_result` block. A line with a top-level id counts
+// for a call with no block, unless it is the permission line that allows the call.
+const resultTimes = (events: Event[]): Map<string, number> => {
+  const blocks = new Map<string, number>();
+  const lines = new Map<string, number>();
+
+  for (const event of events) {
+    const time = timeOf(event);
+
+    if (time === undefined) {
+      continue;
+    }
+
+    for (const { tool_use_id } of contentOf(event)) {
+      setFirst(blocks, tool_use_id, time);
+    }
+
+    if (event.permissionDecision?.decision !== 'allow') {
+      setFirst(lines, event.tool_use_id, time);
+    }
+  }
+
+  return new Map([...lines, ...blocks]);
+};
+
+// The time from each call's line to its end, for each call that has both.
+const durationsOf = (events: Event[]): Map<string, number> => {
+  const ended = resultTimes(events);
+  const durations = new Map<string, number>();
+
+  for (const event of events.filter(({ type }) => type === 'assistant')) {
+    const start = timeOf(event);
+
+    for (const { id } of contentOf(event)) {
+      const end = ended.get(id ?? '');
+
+      if (id && start !== undefined && end !== undefined) {
+        durations.set(id, end - start);
+      }
+    }
+  }
+
+  return durations;
+};
+
+// Each Bash call in order, with the duration that `durations` has for it.
+const commandsOf = (
+  events: Event[],
+  durations: Map<string, number>
+): Transcript['commands'] =>
+  toolBlocks(events)
+    .filter(({ name }) => name === 'Bash')
+    .map(({ id, input }) => {
+      const durationMs = durations.get(id ?? '');
+
+      return {
+        command: detailOf(input),
+        ...(durationMs === undefined ? {} : { durationMs }),
+      };
+    });
+
+const parseEvents = (text: string): Event[] | undefined => {
   let events: unknown;
 
   try {
@@ -193,32 +300,30 @@ export const parseTranscript = (text: string): Transcript | undefined => {
     return undefined;
   }
 
-  if (!Array.isArray(events)) {
+  return Array.isArray(events) ? (events as Event[]) : undefined;
+};
+
+/** `logged` has the duration of each call by its id, for events with no time. */
+export const parseTranscript = (
+  text: string,
+  logged = new Map<string, number>()
+): Transcript | undefined => {
+  const list = parseEvents(text);
+
+  if (!list) {
     return undefined;
   }
 
-  const list = events as Event[];
   const init = list.find(
     ({ subtype, type }) => type === 'system' && subtype === 'init'
   );
   const result = list.findLast(({ type }) => type === 'result');
-  const tools: Record<string, number> = {};
-
-  for (const block of list
-    .filter(({ type }) => type === 'assistant')
-    .flatMap(({ message }) => message?.content ?? [])) {
-    if (block.type === 'tool_use' && block.name) {
-      const first = detailOf(block.input).split(' ')[0];
-      const key = block.name === 'Bash' && first ? `Bash:${first}` : block.name;
-
-      tools[key] = (tools[key] ?? 0) + 1;
-    }
-  }
-
+  const tools = toolCounts(list);
   const denied = result?.permission_denials ?? [];
   const costs = costDenials(denied, list, result);
 
   return {
+    commands: commandsOf(list, new Map([...logged, ...durationsOf(list)])),
     costUsd: result?.total_cost_usd,
     denials: denied.map((denial, at) => ({
       costUsd: costs[at],
@@ -241,6 +346,80 @@ export const parseTranscript = (text: string): Transcript | undefined => {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+
+// The events of a session log (one JSON object per line). The function skips a line that does not
+// parse: a stopped run can end on a part line.
+const sessionEvents = (text: string): Event[] =>
+  text.split('\n').flatMap(line => {
+    try {
+      const value: unknown = JSON.parse(line);
+
+      return isRecord(value) ? [value as Event] : [];
+    } catch {
+      return [];
+    }
+  });
+
+const rejects = (list: Event[]): Event[] =>
+  list.filter(
+    ({ permissionDecision }) => permissionDecision?.decision === 'reject'
+  );
+
+// The denials of a session log: each call that a `reject` line names, with no cost.
+const logDenials = (list: Event[]): Transcript['denials'] => {
+  const blocks = new Map(
+    toolBlocks(list).map(block => [block.id ?? '', block] as const)
+  );
+
+  return rejects(list).map(({ tool_use_id }) => {
+    const block = blocks.get(tool_use_id ?? '');
+
+    return {
+      costUsd: undefined,
+      detail: detailOf(block?.input),
+      tool: block?.name ?? 'unknown',
+    };
+  });
+};
+
+const lastText = (list: Event[]): string =>
+  assistantBlocks(list).findLast(({ text, type }) => type === 'text' && text)
+    ?.text ?? '';
+
+// A run that stopped has no result event, so its session log gives these values:
+// - the model;
+// - the turns (different assistant message ids);
+// - the denials and the final text;
+// - the time from the first line to the last.
+// The cost is unknown.
+export const parseSessionLog = (text: string): Transcript | undefined => {
+  const list = sessionEvents(text);
+
+  if (list.length === 0) {
+    return undefined;
+  }
+
+  const assistants = list.filter(({ type }) => type === 'assistant');
+  const times = list.flatMap(event => timeOf(event) ?? []);
+  const rejected = new Set(rejects(list).map(({ tool_use_id }) => tool_use_id));
+
+  return {
+    commands: commandsOf(list, durationsOf(list)),
+    costUsd: undefined,
+    denials: logDenials(list),
+    durationMs:
+      times.length === 0
+        ? undefined
+        : times.reduce((a, b) => Math.max(a, b)) -
+          times.reduce((a, b) => Math.min(a, b)),
+    finalText: lastText(list),
+    model: assistants.find(({ message }) => message?.model)?.message?.model,
+    outcome: 'no result',
+    stripped: countStripped(list, list.find(({ cwd }) => cwd)?.cwd, rejected),
+    tools: toolCounts(list),
+    turns: new Set(assistants.flatMap(({ message }) => message?.id ?? [])).size,
+  };
+};
 
 const numberOrUndefined = (value: unknown): number | undefined =>
   typeof value === 'number' ? value : undefined;
@@ -268,6 +447,14 @@ export const readSummary = (text: string): Transcript | undefined => {
   }
 
   return {
+    // Summaries uploaded before the commands list have none.
+    commands: (Array.isArray(value.commands) ? value.commands : [])
+      .filter(isRecord)
+      .filter(({ command }) => typeof command === 'string')
+      .map(({ command, durationMs }) => ({
+        command: String(command),
+        ...(typeof durationMs === 'number' ? { durationMs } : {}),
+      })),
     costUsd: numberOrUndefined(value.costUsd),
     denials: value.denials.map(({ costUsd, detail, tool }) => ({
       costUsd: numberOrUndefined(costUsd),
@@ -289,17 +476,38 @@ export const readSummary = (text: string): Transcript | undefined => {
   };
 };
 
+// The text of the newest `*.jsonl` file one level under the projects folder, or none.
+const readNewestLog = (projects: string): string => {
+  if (!existsSync(projects)) {
+    return '';
+  }
+
+  const newest = readdirSync(projects, { withFileTypes: true })
+    .filter(entry => entry.isDirectory())
+    .flatMap(({ name }) =>
+      readdirSync(join(projects, name))
+        .filter(file => file.endsWith('.jsonl'))
+        .map(file => join(projects, name, file))
+    )
+    .map(path => ({ path, time: statSync(path).mtimeMs }))
+    .sort((a, b) => b.time - a.time)[0];
+
+  return newest ? readFileSync(newest.path, 'utf8') : '';
+};
+
 // Writes the transcript's summary, the only part of a run that is uploaded: the transcript holds
 // every tool result, so any token a command printed. A file already there is removed first, and
 // no transcript writes nothing. The summary is scanned before upload, so it has one field per line, and no
 // `gitleaks:allow`, which makes gitleaks skip its line.
-// Usage: node scripts/agent-transcript.mts <claude-execution-output.json> <summary.json>
+// The projects folder is optional, because a caller on an older pin passes two arguments. The script
+// reads the newest session log one level under it.
+// Usage: node scripts/agent-transcript.mts <claude-execution-output.json> <summary.json> [<projects folder>]
 export const run = (args: string[]): number => {
-  const [input, output] = args;
+  const [input, output, projects] = args;
 
   if (!input || !output) {
     console.error(
-      'Usage: agent-transcript <claude-execution-output.json> <summary.json>'
+      'Usage: agent-transcript <claude-execution-output.json> <summary.json> [<projects folder>]'
     );
 
     return 1;
@@ -307,9 +515,15 @@ export const run = (args: string[]): number => {
 
   rmSync(output, { force: true });
 
-  const transcript = existsSync(input)
-    ? parseTranscript(readFileSync(input, 'utf8'))
+  const log = projects ? readNewestLog(projects) : '';
+  const finished = existsSync(input)
+    ? parseTranscript(
+        readFileSync(input, 'utf8'),
+        durationsOf(sessionEvents(log))
+      )
     : undefined;
+  const stopped = !finished || finished.outcome === 'no result';
+  const transcript = (stopped ? parseSessionLog(log) : undefined) ?? finished;
 
   if (transcript) {
     mkdirSync(dirname(output), { recursive: true });

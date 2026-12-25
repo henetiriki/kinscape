@@ -12,6 +12,7 @@ const NO_SUMMARY =
   'No summary was uploaded: Claude may not have started, the secret scan may have held it back (see the thread), or the run used a run-claude from before summaries.';
 
 const transcript = (extra: Partial<Transcript> = {}): Transcript => ({
+  commands: [],
   costUsd: 2.0762,
   denials: [],
   durationMs: 281759,
@@ -67,6 +68,30 @@ describe('render', () => {
       '**Tools used:** Read 32, Bash:git 5, Write 1'
     );
     expect(render(transcript({ tools: {} }))).toContain('**Tools used:** none');
+  });
+
+  it('leaves the commands table out when there are none', () => {
+    expect(render(transcript())).not.toContain('Commands');
+  });
+
+  const commands = [
+    { command: 'npm test', durationMs: 281_759 },
+    { command: 'echo a | cat' },
+  ];
+
+  it('lists each command with its duration, and "not finished" in a stopped run', () => {
+    const markdown = render(transcript({ commands, outcome: 'no result' }));
+
+    expect(markdown).toContain('<details><summary>Commands (2)</summary>');
+    expect(markdown).toContain('| # | Command | Duration |');
+    expect(markdown).toContain('| 1 | `npm test` | 4m 42s |');
+    expect(markdown).toContain('| 2 | `echo a \\| cat` | not finished |');
+  });
+
+  it('shows n/a for a call of a finished run with no duration', () => {
+    expect(render(transcript({ commands }))).toContain(
+      '| 2 | `echo a \\| cat` | n/a |'
+    );
   });
 
   it('says none when nothing was denied', () => {

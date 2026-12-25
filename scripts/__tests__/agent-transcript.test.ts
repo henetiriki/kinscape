@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   inlineCode,
+  parseSessionLog,
   parseTranscript,
   readSummary,
   run,
@@ -60,6 +62,7 @@ describe('parseTranscript', () => {
 
   it('reads the run figures from the init and result events', () => {
     expect(parse([init, result()])).toEqual({
+      commands: [],
       costUsd: 2.07,
       denials: [],
       durationMs: 281759,
@@ -406,8 +409,23 @@ describe('parseTranscript', () => {
     });
   });
 
+  it('lists each Bash call in order, cut to 200 characters, with no duration', () => {
+    expect(
+      parse([
+        init,
+        assistant(
+          toolUse('Read', { file_path: 'a.ts' }),
+          toolUse('Bash', { command: 'git  status' }),
+          toolUse('Bash', { command: 'x'.repeat(300) })
+        ),
+        result(),
+      ])?.commands
+    ).toEqual([{ command: 'git status' }, { command: 'x'.repeat(200) }]);
+  });
+
   it('describes a run that stopped before a result', () => {
     expect(parse([assistant(toolUse('Read'))])).toEqual({
+      commands: [],
       costUsd: undefined,
       denials: [],
       durationMs: undefined,
@@ -427,8 +445,189 @@ describe('parseTranscript', () => {
   });
 });
 
+const at = (second: number) =>
+  new Date(Date.UTC(2026, 11, 24, 10, 0, second)).toISOString();
+
+const logLine = (value: unknown) => JSON.stringify(value);
+
+const turnLine = (
+  id: string,
+  second: number,
+  ...content: unknown[]
+): Record<string, unknown> => ({
+  cwd: '/work/kin',
+  message: { content, id, model: 'claude-opus-5-5' },
+  timestamp: at(second),
+  type: 'assistant',
+});
+
+const bashUse = (id: string, command: string) => ({
+  id,
+  input: { command },
+  name: 'Bash',
+  type: 'tool_use',
+});
+
+const resultLine = (id: string, second: number) => ({
+  message: { content: [{ tool_use_id: id, type: 'tool_result' }] },
+  timestamp: at(second),
+  type: 'user',
+});
+
+describe('parseSessionLog', () => {
+  const log = (...lines: unknown[]) =>
+    parseSessionLog(lines.map(logLine).join('\n'));
+
+  it('gives nothing when no line parses', () => {
+    expect(parseSessionLog('')).toBeUndefined();
+    expect(parseSessionLog('half a li\n[1]\nnull')).toBeUndefined();
+  });
+
+  it('describes a stopped run from its lines', () => {
+    expect(
+      log(
+        turnLine('m1', 0, bashUse('t1', 'git status')),
+        resultLine('t1', 2),
+        turnLine('m1', 3, { text: 'first', type: 'text' }),
+        turnLine(
+          'm2',
+          5,
+          { text: 'last', type: 'text' },
+          bashUse('t2', 'npm test')
+        )
+      )
+    ).toEqual({
+      commands: [
+        { command: 'git status', durationMs: 2000 },
+        { command: 'npm test' },
+      ],
+      costUsd: undefined,
+      denials: [],
+      durationMs: 5000,
+      finalText: 'last',
+      model: 'claude-opus-5-5',
+      outcome: 'no result',
+      stripped: 0,
+      tools: { 'Bash:git': 1, 'Bash:npm': 1 },
+      turns: 2,
+    });
+  });
+
+  it('skips a line that does not parse, such as a part line at the stop', () => {
+    const text = [
+      logLine(turnLine('m1', 0, { text: 'ok', type: 'text' })),
+      '{"type":"assis',
+    ].join('\n');
+
+    expect(parseSessionLog(text)?.turns).toBe(1);
+  });
+
+  it('lists each rejected call as a denial with no cost, and counts a hook denial', () => {
+    const transcript = log(
+      turnLine('m1', 0, bashUse('t1', 'curl x'), bashUse('t2', 'ls')),
+      {
+        permissionDecision: { decision: 'reject', source: 'hook' },
+        timestamp: at(1),
+        tool_use_id: 't1',
+        type: 'user',
+      },
+      {
+        permissionDecision: { decision: 'allow' },
+        timestamp: at(1),
+        tool_use_id: 't2',
+        type: 'user',
+      },
+      {
+        permissionDecision: { decision: 'reject' },
+        timestamp: at(2),
+        tool_use_id: 'unknown',
+        type: 'user',
+      }
+    );
+
+    expect(transcript?.denials).toEqual([
+      { costUsd: undefined, detail: 'curl x', tool: 'Bash' },
+      { costUsd: undefined, detail: '', tool: 'unknown' },
+    ]);
+  });
+
+  it('copes with a reject line with no call id, a turn with no id and a log with no text', () => {
+    const transcript = log(
+      {
+        message: { content: [{ type: 'text' }, { type: 'tool_use' }] },
+        type: 'assistant',
+      },
+      { type: 'assistant' },
+      { permissionDecision: { decision: 'reject' }, type: 'user' },
+      { permissionDecision: {}, type: 'user' }
+    );
+
+    expect(transcript?.denials).toEqual([
+      { costUsd: undefined, detail: '', tool: 'unknown' },
+    ]);
+    expect(transcript?.turns).toBe(0);
+    expect(transcript?.finalText).toBe('');
+  });
+
+  it('has no duration for one line, or for lines with no time', () => {
+    expect(log(turnLine('m1', 0))?.durationMs).toBe(0);
+    expect(
+      log({ message: { content: [], id: 'm1' }, type: 'assistant' })?.durationMs
+    ).toBeUndefined();
+  });
+
+  it('reads a log with a message whose content is a string', () => {
+    const prompt = {
+      message: { content: 'Build PR 1.', role: 'user' },
+      timestamp: at(0),
+      type: 'user',
+    };
+
+    expect(
+      log(prompt, turnLine('m1', 1, bashUse('t1', 'ls')), resultLine('t1', 2))
+        ?.commands
+    ).toEqual([{ command: 'ls', durationMs: 1000 }]);
+  });
+
+  // A permission line comes before the tool runs, so it is not the end of the call.
+  it('ends a call at its result, not at its permission line', () => {
+    const allow = (id: string, second: number) => ({
+      permissionDecision: { decision: 'allow' },
+      timestamp: at(second),
+      tool_use_id: id,
+      type: 'user',
+    });
+
+    expect(
+      log(
+        turnLine('m1', 0, bashUse('t1', 'npm test')),
+        allow('t1', 1),
+        resultLine('t1', 50),
+        turnLine('m2', 51, bashUse('t2', 'npm run e2e')),
+        allow('t2', 52)
+      )?.commands
+    ).toEqual([
+      { command: 'npm test', durationMs: 50_000 },
+      { command: 'npm run e2e' },
+    ]);
+  });
+
+  it('reads a tool result by its top-level id, and counts a stripped cd', () => {
+    const transcript = log(
+      turnLine('m1', 0, bashUse('t1', 'cd /work/kin && ls')),
+      { timestamp: at(4), tool_use_id: 't1', type: 'user' }
+    );
+
+    expect(transcript?.commands).toEqual([
+      { command: 'cd /work/kin && ls', durationMs: 4000 },
+    ]);
+    expect(transcript?.stripped).toBe(1);
+  });
+});
+
 // The summary the artifact holds, as `run` writes it and `readSummary` reads it back.
 const SUMMARY_KEYS = [
+  'commands',
   'costUsd',
   'denials',
   'durationMs',
@@ -452,6 +651,7 @@ describe('readSummary', () => {
         })
       )
     ).toEqual({
+      commands: [],
       costUsd: undefined,
       denials: [
         { costUsd: undefined, detail: 'ls', tool: 'Bash' },
@@ -483,6 +683,41 @@ describe('readSummary', () => {
     expect(summary(4)).toBe(4);
     expect(summary()).toBe(0);
     expect(summary('4')).toBe(0);
+  });
+
+  it('reads the commands, and drops an entry with no command or a bad duration', () => {
+    expect(
+      readSummary(
+        JSON.stringify({
+          commands: [
+            { command: 'ls', durationMs: 1500 },
+            { command: 'pwd', durationMs: '3' },
+            { durationMs: 4 },
+            null,
+          ],
+          denials: [],
+          finalText: '',
+          outcome: 'success',
+          tools: {},
+        })
+      )?.commands
+    ).toEqual([{ command: 'ls', durationMs: 1500 }, { command: 'pwd' }]);
+  });
+
+  it('gives no commands for a summary that has none or a non-list', () => {
+    const commands = (value?: unknown) =>
+      readSummary(
+        JSON.stringify({
+          commands: value,
+          denials: [],
+          finalText: '',
+          outcome: 'success',
+          tools: {},
+        })
+      )?.commands;
+
+    expect(commands()).toEqual([]);
+    expect(commands({})).toEqual([]);
   });
 
   it('drops tool counts that are not numbers', () => {
@@ -568,6 +803,102 @@ describe('run', () => {
     expect(text).not.toContain('c2VjcmV0');
     expect(readSummary(text)).toEqual(
       parseTranscript(readFileSync(input, 'utf8'))
+    );
+  });
+
+  describe('with a projects folder', () => {
+    const input = () => join(dir, 'claude-execution-output.json');
+    const output = () => join(dir, 'summary', 'claude-execution-output.json');
+    const session = (name: string, text: string, second: number) => {
+      const folder = join(dir, 'projects', 'p1');
+      const file = join(folder, name);
+
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(file, text);
+      utimesSync(file, second, second);
+    };
+    const written = () => JSON.parse(readFileSync(output(), 'utf8'));
+    const line = (text: string) =>
+      logLine(turnLine('m1', 0, { text, type: 'text' }));
+
+    it('reads the newest session log when the run has no result event', () => {
+      session('old.jsonl', line('old'), 100);
+      session('new.jsonl', line('new'), 200);
+      session('notes.txt', line('text file'), 300);
+
+      expect(run([input(), output(), join(dir, 'projects')])).toBe(0);
+      expect(written().finalText).toBe('new');
+      expect(written().outcome).toBe('no result');
+    });
+
+    it('reads the log when the output file holds no result event', () => {
+      session('a.jsonl', line('from log'), 100);
+      writeFileSync(input(), JSON.stringify([init]));
+
+      run([input(), output(), join(dir, 'projects')]);
+
+      expect(written().finalText).toBe('from log');
+    });
+
+    it('keeps the result event when the run has one', () => {
+      session('a.jsonl', line('from log'), 100);
+      writeFileSync(input(), JSON.stringify([init, result()]));
+
+      run([input(), output(), join(dir, 'projects')]);
+
+      expect(written().finalText).toBe('Done.');
+    });
+
+    // The events of a finished run have no time, and its session log has.
+    it('takes the durations of a finished run from the log, by call id', () => {
+      session(
+        'a.jsonl',
+        [turnLine('m1', 0, bashUse('t1', 'npm test')), resultLine('t1', 3)]
+          .map(logLine)
+          .join('\n'),
+        100
+      );
+      writeFileSync(
+        input(),
+        JSON.stringify([
+          init,
+          assistant(
+            bashUse('t1', 'npm test'),
+            bashUse('t9', 'a call that the log lacks')
+          ),
+          result(),
+        ])
+      );
+
+      run([input(), output(), join(dir, 'projects')]);
+
+      expect(written().finalText).toBe('Done.');
+      expect(written().commands).toEqual([
+        { command: 'npm test', durationMs: 3000 },
+        { command: 'a call that the log lacks' },
+      ]);
+    });
+
+    it('keeps an output with no result when the log does not parse', () => {
+      session('a.jsonl', 'not json', 100);
+      writeFileSync(input(), JSON.stringify([init]));
+
+      run([input(), output(), join(dir, 'projects')]);
+
+      expect(written().outcome).toBe('no result');
+      expect(written().model).toBe('claude-opus-5-5');
+    });
+
+    it.each([['no folder'], ['an empty folder']])(
+      'writes nothing for %s and no output file',
+      name => {
+        if (name === 'an empty folder') {
+          mkdirSync(join(dir, 'projects'));
+        }
+
+        expect(run([input(), output(), join(dir, 'projects')])).toBe(0);
+        expect(existsSync(output())).toBe(false);
+      }
     );
   });
 

@@ -9,7 +9,9 @@ import type { Step } from '@ks/scripts/__tests__/types';
 // `git archive`, holds only the paths it lists, and it installs no packages. So each script it
 // runs may import only files under those paths and Node's own modules.
 
-type Group = { scripts: string[]; sparse: string[] };
+// A `git archive` copy (`archive`) holds only its paths, a root file too. A sparse checkout holds
+// each root file.
+type Group = { archive: boolean; scripts: string[]; sparse: string[] };
 type Reader = (file: string) => string | undefined;
 type Visit = { found: string[]; next: { by: string; file: string }[] };
 
@@ -53,6 +55,7 @@ const groupsOf = (steps: Step[]): Group[] => {
 
       return [
         {
+          archive: false,
           scripts: scriptsUnder(commands, folder),
           sparse: list
             .split('\n')
@@ -63,6 +66,7 @@ const groupsOf = (steps: Step[]): Group[] => {
     });
   const archives = steps.flatMap(step =>
     [...(step.run ?? '').matchAll(ARCHIVE)].map(match => ({
+      archive: true,
       scripts: scriptsUnder(commands, `${match[2]}/`),
       sparse: match[1].trim().split(' '),
     }))
@@ -74,9 +78,8 @@ const groupsOf = (steps: Step[]): Group[] => {
 const specifiersOf = (text: string): string[] =>
   [...text.matchAll(IMPORT)].map(match => match[1] ?? match[2]);
 
-// A root file is in each checkout.
-const held = (file: string, sparse: string[]): boolean =>
-  !file.includes('/') ||
+const held = (file: string, { archive, sparse }: Group): boolean =>
+  (!archive && !file.includes('/')) ||
   sparse.some(path => file === path || file.startsWith(`${path}/`));
 
 const targetOf = (from: string, specifier: string): string | undefined => {
@@ -90,13 +93,8 @@ const targetOf = (from: string, specifier: string): string | undefined => {
 };
 
 /** What one file shows: its own problem, or the files that it imports. */
-const visit = (
-  file: string,
-  by: string,
-  sparse: string[],
-  read: Reader
-): Visit => {
-  if (!held(file, sparse)) {
+const visit = (file: string, by: string, group: Group, read: Reader): Visit => {
+  if (!held(file, group)) {
     return {
       found: [`${file} is outside the sparse checkout (${by})`],
       next: [],
@@ -113,10 +111,21 @@ const visit = (
     specifier => !specifier.startsWith('node:')
   );
 
+  // Node resolves `#ks/` through the nearest package.json. A copy without one resolves it through
+  // the workspace's, and then runs the files of the pull request.
+  const needsPackage =
+    specifiers.some(specifier => specifier.startsWith('#ks/')) &&
+    !held('package.json', group);
+
   return {
-    found: specifiers
-      .filter(specifier => targetOf(file, specifier) === undefined)
-      .map(specifier => `${file} imports the package ${specifier} (${by})`),
+    found: [
+      ...(needsPackage
+        ? [`${file} imports #ks/ and the copy has no package.json (${by})`]
+        : []),
+      ...specifiers
+        .filter(specifier => targetOf(file, specifier) === undefined)
+        .map(specifier => `${file} imports the package ${specifier} (${by})`),
+    ],
     next: specifiers.flatMap(specifier => {
       const target = targetOf(file, specifier);
 
@@ -137,7 +146,7 @@ const problems = (group: Group, read: Reader): string[] => {
     if (!seen.has(next.file)) {
       seen.add(next.file);
 
-      const visited = visit(next.file, next.by, group.sparse, read);
+      const visited = visit(next.file, next.by, group, read);
 
       found.push(...visited.found);
       queue.push(...visited.next);
@@ -230,7 +239,13 @@ describe('groupsOf', () => {
         { run: 'node scripts/a.mts "$NUMBER" && node scripts/a.mts' },
         { run: 'node other/b.mts' },
       ])
-    ).toEqual([{ scripts: ['scripts/a.mts'], sparse: ['scripts', '.nvmrc'] }]);
+    ).toEqual([
+      {
+        archive: false,
+        scripts: ['scripts/a.mts'],
+        sparse: ['scripts', '.nvmrc'],
+      },
+    ]);
   });
 
   it('reads a script under the `path` of the checkout from that folder', () => {
@@ -243,7 +258,9 @@ describe('groupsOf', () => {
         { run: 'node .copy/scripts/a.mts out.json' },
         { run: 'node scripts/b.mts' },
       ])
-    ).toEqual([{ scripts: ['scripts/a.mts'], sparse: ['scripts'] }]);
+    ).toEqual([
+      { archive: false, scripts: ['scripts/a.mts'], sparse: ['scripts'] },
+    ]);
   });
 
   it('reads a script that runs with flags', () => {
@@ -255,7 +272,9 @@ describe('groupsOf', () => {
         },
         { run: 'node --no-warnings --env-file=.env scripts/a.mts' },
       ])
-    ).toEqual([{ scripts: ['scripts/a.mts'], sparse: ['scripts'] }]);
+    ).toEqual([
+      { archive: false, scripts: ['scripts/a.mts'], sparse: ['scripts'] },
+    ]);
   });
 
   it('reads a `git archive` copy as a group with its paths and folder', () => {
@@ -271,7 +290,13 @@ describe('groupsOf', () => {
         { run: 'node .copy/scripts/a.mts "$NUMBER"' },
         { run: 'node scripts/b.mts' },
       ])
-    ).toEqual([{ scripts: ['scripts/a.mts'], sparse: ['scripts', '.nvmrc'] }]);
+    ).toEqual([
+      {
+        archive: true,
+        scripts: ['scripts/a.mts'],
+        sparse: ['scripts', '.nvmrc'],
+      },
+    ]);
   });
 
   it('skips a step with no sparse checkout and no `git archive` copy', () => {
@@ -294,7 +319,55 @@ describe('groupsOf', () => {
 });
 
 describe('problems', () => {
-  const group = { scripts: ['scripts/a.mts'], sparse: ['scripts', '.nvmrc'] };
+  const group = {
+    archive: false,
+    scripts: ['scripts/a.mts'],
+    sparse: ['scripts', '.nvmrc'],
+  };
+  const copy = { ...group, archive: true };
+
+  it('holds a root file in a sparse checkout, and only a listed one in an archive copy', () => {
+    const files = {
+      'package.json': '{}',
+      'scripts/a.mts': "import '#ks/package.json';",
+    };
+
+    expect(problems(group, tree(files))).toEqual([]);
+    expect(problems(copy, tree(files))).toEqual([
+      'scripts/a.mts imports #ks/ and the copy has no package.json (run by the job)',
+      'package.json is outside the sparse checkout (imported by scripts/a.mts)',
+    ]);
+  });
+
+  it('needs package.json in an archive copy that resolves a #ks/ import', () => {
+    const files = {
+      'package.json': '{}',
+      'scripts/a.mts': "import { b } from '#ks/scripts/b.mts';",
+      'scripts/b.mts': 'export const b = 1;',
+    };
+
+    expect(problems(copy, tree(files))).toEqual([
+      'scripts/a.mts imports #ks/ and the copy has no package.json (run by the job)',
+    ]);
+    expect(
+      problems(
+        { ...copy, sparse: [...copy.sparse, 'package.json'] },
+        tree(files)
+      )
+    ).toEqual([]);
+  });
+
+  it('needs no package.json in an archive copy that imports with a relative path', () => {
+    expect(
+      problems(
+        copy,
+        tree({
+          'scripts/a.mts': "import { b } from './b.mts';",
+          'scripts/b.mts': 'export const b = 1;',
+        })
+      )
+    ).toEqual([]);
+  });
 
   it('finds none when each import is under a sparse path', () => {
     expect(

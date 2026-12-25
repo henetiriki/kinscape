@@ -28,6 +28,7 @@ const BUSHBUCKRIDGE: Position = [-24.84, 31.07];
 const CARLETONVILLE: Position = [-26.36, 27.4];
 const KOKSTAD: Position = [-30.55, 29.42];
 const MATATIELE: Position = [-30.34, 28.81];
+const MERAFONG: Position = [-26.3197, 27.4009];
 const WALVIS_BAY: Position = [-22.96, 14.51];
 
 describe('province areas (B1344)', () => {
@@ -40,6 +41,12 @@ describe('province areas (B1344)', () => {
   it('puts Carletonville in North West on 2007-01-01 and in Gauteng on 2010-01-01', () => {
     expect(idsAt(CARLETONVILLE, '2007-01-01')).toEqual(['north-west']);
     expect(idsAt(CARLETONVILLE, '2010-01-01')).toEqual(['gauteng']);
+  });
+
+  // BND-01
+  it('puts Merafong in North West on 2006-03-02 and in Gauteng on 2009-04-03', () => {
+    expect(idsAt(MERAFONG, '2006-03-02')).toEqual(['north-west']);
+    expect(idsAt(MERAFONG, '2009-04-03')).toEqual(['gauteng']);
   });
 
   // BND-01
@@ -58,7 +65,7 @@ describe('province areas (B1344)', () => {
 
   // BND-01: each point lies in the area's HDX admin 3 outline and in its afrith 1994 province.
   it.each([
-    ['Merafong', 'gauteng', 'north-west', [-26.3197, 27.4009]],
+    ['Merafong', 'gauteng', 'north-west', MERAFONG],
     ['Bushbuckridge', 'limpopo', 'mpumalanga', [-24.7092, 31.1803]],
     ['Matatiele', 'kwazulu-natal', 'eastern-cape', [-30.3834, 29.0329]],
     ['Umzimkhulu', 'eastern-cape', 'kwazulu-natal', [-30.2917, 29.7377]],

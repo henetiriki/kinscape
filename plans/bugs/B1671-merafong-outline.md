@@ -2,7 +2,7 @@
 
 - **Spec:** #1671
 - **Requirement IDs:** [BND-01](../../docs/requirements.md#bnd-01), [BND-05](../../docs/requirements.md#bnd-05), [BND-06](../../docs/requirements.md#bnd-06), [BND-07](../../docs/requirements.md#bnd-07), [MAP-02](../../docs/requirements.md#map-02), [NFR-03](../../docs/requirements.md#nfr-03), [NFR-08](../../docs/requirements.md#nfr-08)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -37,7 +37,7 @@ The Bug says that the repo holds the outline and that the script downloads nothi
 - **C.** Cut the outline from the committed `gauteng-2006` and `north-west-2006` shapes. Cost: the shape is already simplified, and the row cannot name the new upload.
 - **Other:** your own.
 
-Recommended: A, because the outline changes only when the MDB redraws Merafong, and each run of `map:prepare` then needs no HDX.
+**Answer: A** (@henetiriki)
 
 **D2 · The `dateChecked` of the HDX row** · Decides: Tech lead
 
@@ -47,7 +47,7 @@ The Bug keeps the attribution and the licence of `hdx-cod-ab-zaf`, but does not 
 - **B.** Keep 2026-12-05. Cost: the row names an upload that is newer than its check.
 - **Other:** your own.
 
-Recommended: A, because the data rules record a licence check for each committed boundary file.
+**Answer: A** (@henetiriki)
 
 **D3 · Who builds the Bug** · Decides: Tech lead
 
@@ -57,7 +57,7 @@ The outline needs the HDX download, `map:prepare` needs the network, and the boa
 - **B.** The CI build changes the script and its tests with a fake outline, then adds `hand-back`. A local session adds the outline, its test, the output, the row and the boards. Cost: two runs, and the test of the real outline comes in the second.
 - **Other:** your own.
 
-Recommended: A, because each acceptance check except the unit tests needs the network or the canvas.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

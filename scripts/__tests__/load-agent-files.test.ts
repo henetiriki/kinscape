@@ -2181,9 +2181,10 @@ describe('the callers of the keep-claude-output action', () => {
   const runSteps = () => runJob().steps;
 
   it('calls it in claude-run.yml right after Claude, with no copy in run-claude', () => {
-    const at = runSteps().findIndex(step => step.name === 'Run Claude Code');
+    const steps = runSteps();
+    const at = steps.findIndex(step => step.name === 'Run Claude Code');
 
-    expect(keepCall(runSteps)[0]).toBe(runSteps()[at + 1]);
+    expect(keepCall(() => steps)[0]).toBe(steps[at + 1]);
     expect(keepCall(runClaudeSteps)).toEqual([]);
   });
 

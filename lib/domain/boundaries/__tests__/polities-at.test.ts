@@ -293,6 +293,20 @@ describe('politiesAt and politiesOver on fixtures', () => {
     ]);
   });
 
+  // BND-10
+  it('sorts the rows of the type area last, each group by name (#1662 plan D4)', () => {
+    const lookup: PolityLookup = {
+      ...THREE_SHAPES,
+      types: [{ polity: 'c', type: 'area', validFrom: day(0), validTo: null }],
+    };
+
+    expect(politiesAt(POINT, day(5), lookup)).toEqual([
+      { name: 'Same', polity: 'a' },
+      { name: 'Same', polity: 'b' },
+      { name: 'Another', polity: 'c', type: 'area' },
+    ]);
+  });
+
   // BND-04
   it('sorts the rows in the en locale, whatever the locale of the browser', () => {
     const compare = vi.spyOn(String.prototype, 'localeCompare');

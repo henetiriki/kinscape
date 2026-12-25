@@ -62,9 +62,14 @@ const holders = <T extends Pick<Version, 'geometry'>>(
     );
   });
 
-/** The `en` locale, so the browser and the server sort the rows alike, whatever the locale of the browser. */
+/**
+ * The rows that are not areas first, then the areas (#1662 plan D4). Each group sorts by name, then by
+ * Polity id. The `en` locale makes the browser and the server sort alike, whatever the locale of the browser.
+ */
 const byName = (a: PolityRow, b: PolityRow): number =>
-  a.name.localeCompare(b.name, 'en') || a.polity.localeCompare(b.polity, 'en');
+  Number(a.type === 'area') - Number(b.type === 'area') ||
+  a.name.localeCompare(b.name, 'en') ||
+  a.polity.localeCompare(b.polity, 'en');
 
 type Held = readonly Pick<Version, 'polity' | 'validFrom' | 'validTo'>[];
 

@@ -51,9 +51,19 @@ export const chainOn = (
     politiesOver(point, { validFrom: day, validTo: (day + 1) as Day }, lookup)
   );
 
-/** The data type with a capital first letter, such as "Province". A row with no type gives none. */
-const typeText = ({ type }: PolityRow): { type?: string } =>
-  type ? { type: capitalised(type) } : {};
+/** The name of an area with its mark, such as "Gcaleka, approximate area". One home for each text that names an area. */
+export const areaName = (name: string): string => `${name}, approximate area`;
+
+const isArea = ({ type }: PolityRow): boolean => type === 'area';
+
+/** The data type with a capital first letter, such as "Province". An area reads "Approximate area". A row with no type gives none. */
+const typeText = ({ type }: PolityRow): { type?: string } => {
+  if (type === 'area') {
+    return { type: 'Approximate area' };
+  }
+
+  return type ? { type: capitalised(type) } : {};
+};
 
 /** A row and the parts that it spans. */
 type Run = { first: number; last: number; row: PolityRow };
@@ -113,10 +123,11 @@ const rowsOfParts = (
 };
 
 /**
- * The rows of `ChainRows`. One part gives its rows, then its parents, with no days. More parts give the
- * rows of each part in date order, then the parents of each part. A row joins the row of the part before
- * it if both have the same name and type, and takes the days of both. A part with no row reads "No
- * boundary known". If no part has a row, the list is empty.
+ * The rows of `ChainRows`. One part gives its rows, then its parents, then its areas, with no days. More
+ * parts give the rows of each part in date order, then the parents of each part, then the areas of each
+ * part (#1662 plan D4). A row joins the row of the part before it if both have the same name and type,
+ * and takes the days of both. A part with no row reads "No boundary known". If no part has a row, the
+ * list is empty.
  */
 export const chainRowsOf = (parts: readonly PolityPart[]): ChainRow[] => {
   if (parts.every(({ rows }) => rows.length === 0)) {
@@ -124,17 +135,25 @@ export const chainRowsOf = (parts: readonly PolityPart[]): ChainRow[] => {
   }
 
   if (parts.length === 1) {
-    return [...parts[0].rows, ...parts[0].parents].map(row => ({
-      name: row.name,
-      ...typeText(row),
-    }));
+    const { parents, rows } = parts[0];
+
+    return [
+      ...rows.filter(row => !isArea(row)),
+      ...parents,
+      ...rows.filter(isArea),
+    ].map(row => ({ name: row.name, ...typeText(row) }));
   }
 
   return [
-    ...rowsOfParts(parts, ({ rows }) => rows, true),
+    ...rowsOfParts(parts, ({ rows }) => rows.filter(row => !isArea(row)), true),
     ...rowsOfParts(parts, ({ parents }) => parents, false),
+    ...rowsOfParts(parts, ({ rows }) => rows.filter(isArea), false),
   ];
 };
+
+/** The name of a row, with the mark of an area. */
+const nameText = (row: PolityRow): string =>
+  isArea(row) ? areaName(row.name) : row.name;
 
 /**
  * The toast after a save. One part with one row names that row and its parents. Each other chain counts
@@ -143,13 +162,11 @@ export const chainRowsOf = (parts: readonly PolityPart[]): ChainRow[] => {
 export const savedText = (parts: readonly PolityPart[]): string => {
   if (parts.length === 1 && parts[0].rows.length === 1) {
     return `Pin saved. ${[...parts[0].rows, ...parts[0].parents]
-      .map(({ name }) => name)
+      .map(nameText)
       .join(', ')}`;
   }
 
-  const names = [
-    ...new Set(parts.flatMap(({ rows }) => rows.map(r => r.name))),
-  ];
+  const names = [...new Set(parts.flatMap(({ rows }) => rows.map(nameText)))];
 
   if (names.length === 0) {
     return 'Pin saved. No boundary known on its date';

@@ -21,6 +21,9 @@ design/tokens.generated.ts
 # Written by npm run workflows:diagram
 .github/workflows/README.md
 
+# Extracted once from HDX; prettier puts each number on its own line
+data/outlines
+
 # Written by npm run map:prepare
 data/boundaries
 public/glyphs

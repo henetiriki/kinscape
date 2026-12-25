@@ -124,3 +124,5 @@ A local session that the tech lead starts runs each step (D3).
 ## Deviations
 
 <!-- Add these during the build. One line each: what changed, why, the commit. -->
+
+- `readOutline(path)` reads and checks the outline, in place of `checkOutline(path, text)`, so `prepare` calls one helper (a3e223d1).

@@ -1,32 +1,42 @@
 {
-  "endDay": "1795-09-16",
+  "endDay": "1847-12-17",
   "polity": "cape-colony",
   "shapes": [
-    { "confidence": "low", "from": "1652-04-06", "lines": ["table-valley"] },
+    {
+      "confidence": "low",
+      "from": "1652-04-06",
+      "lines": ["table-valley"],
+      "source": "theal-history"
+    },
     {
       "confidence": "low",
       "from": "1660-01-01",
-      "lines": ["hedge", "sea-atlantic"]
+      "lines": ["hedge", "sea-atlantic"],
+      "source": "theal-history"
     },
     {
       "confidence": "low",
       "from": "1679-12-01",
-      "lines": ["area-1679", "sea-false-bay"]
+      "lines": ["area-1679", "sea-false-bay"],
+      "source": "theal-history"
     },
     {
       "confidence": "low",
       "from": "1687-10-16",
-      "lines": ["area-north-1687", "drakenstein-mountains", "sea-false-bay"]
+      "lines": ["area-north-1687", "drakenstein-mountains", "sea-false-bay"],
+      "source": "theal-history"
     },
     {
       "confidence": "low",
       "from": "1700-07-31",
-      "lines": ["area-north-1700", "drakenstein-mountains", "sea-false-bay"]
+      "lines": ["area-north-1700", "drakenstein-mountains", "sea-false-bay"],
+      "source": "theal-history"
     },
     {
       "confidence": "low",
       "from": "1745-08-31",
-      "lines": ["north-1745", "great-brak", "sea-great-brak"]
+      "lines": ["north-1745", "great-brak", "sea-great-brak"],
+      "source": "theal-history"
     },
     {
       "confidence": "low",
@@ -37,7 +47,8 @@
         "bruintjes-hoogte",
         "gamtoos",
         "sea-south"
-      ]
+      ],
+      "source": "theal-history"
     },
     {
       "confidence": "low",
@@ -50,7 +61,8 @@
         "fish-middle",
         "bushmans",
         "sea-south"
-      ]
+      ],
+      "source": "theal-history"
     },
     {
       "confidence": "low",
@@ -64,7 +76,8 @@
         "fish-middle",
         "bushmans",
         "sea-south"
-      ]
+      ],
+      "source": "theal-history"
     },
     {
       "confidence": "low",
@@ -76,9 +89,12 @@
         "fish-brak",
         "fish-upper",
         "fish-middle",
+        "fish-above-koonap",
+        "fish-above-kat",
         "fish-lower",
         "sea-south"
-      ]
+      ],
+      "source": "theal-history"
     },
     {
       "confidence": "low",
@@ -90,10 +106,172 @@
         "tarka",
         "baviaans",
         "fish-middle",
+        "fish-above-koonap",
+        "fish-above-kat",
         "fish-lower",
         "sea-south"
-      ]
+      ],
+      "source": "theal-history"
+    },
+    {
+      "confidence": "high",
+      "from": "1798-07-14",
+      "lines": [
+        "buffels-kamiesberg",
+        "kamiesberg",
+        "riet-fish",
+        "nieuwveld-west",
+        "plettenberg-west",
+        "stormberg",
+        "tarka-mountains",
+        "kagaberg",
+        "fish-middle",
+        "fish-above-koonap",
+        "fish-above-kat",
+        "fish-lower",
+        "sea-south"
+      ],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "high",
+      "from": "1805-02-20",
+      "lines": [
+        "buffels-koperberg",
+        "zak",
+        "nieuwveld-east",
+        "plettenberg-west",
+        "stormberg",
+        "tarka-mountains",
+        "kagaberg",
+        "fish-middle",
+        "fish-above-koonap",
+        "fish-above-kat",
+        "fish-lower",
+        "sea-south"
+      ],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1824-09-09",
+      "lines": [
+        "buffels-koperberg",
+        "zak-mouth",
+        "pramberg",
+        "orange-stormberg",
+        "stormberg-spruit",
+        "stormberg-west",
+        "klaas-smits",
+        "zwart-kei",
+        "kagaberg",
+        "fish-middle",
+        "fish-above-koonap",
+        "fish-above-kat",
+        "fish-lower",
+        "sea-south"
+      ],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1825-03-11",
+      "lines": [
+        "buffels-koperberg",
+        "zak-mouth",
+        "pramberg",
+        "orange-stormberg",
+        "stormberg-spruit",
+        "stormberg-west",
+        "klaas-smits",
+        "zwart-kei",
+        "koonap",
+        "fish-above-kat",
+        "fish-lower",
+        "sea-south"
+      ],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1829-04-17",
+      "lines": [
+        "buffels-koperberg",
+        "zak-mouth",
+        "pramberg",
+        "orange-stormberg",
+        "stormberg-spruit",
+        "stormberg-west",
+        "klaas-smits",
+        "zwart-kei",
+        "katberg",
+        "gaga",
+        "fort-beaufort",
+        "kat",
+        "fish-lower",
+        "sea-south"
+      ],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1835-05-10",
+      "lines": [
+        "buffels-koperberg",
+        "zak-mouth",
+        "pramberg",
+        "orange-stormberg",
+        "stormberg-spruit",
+        "stormberg-west",
+        "klaas-smits",
+        "zwart-kei",
+        "katberg",
+        "gaga",
+        "tyumie",
+        "keiskamma",
+        "sea-south"
+      ],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1835-10-14",
+      "lines": [
+        "buffels-koperberg",
+        "zak-mouth",
+        "pramberg",
+        "orange-kraai",
+        "kraai-orange",
+        "stormberg-east",
+        "klaas-smits",
+        "zwart-kei",
+        "katberg",
+        "gaga",
+        "tyumie",
+        "keiskamma",
+        "sea-south"
+      ],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1836-12-05",
+      "lines": [
+        "buffels-koperberg",
+        "zak-mouth",
+        "pramberg",
+        "orange-stormberg",
+        "stormberg-spruit",
+        "stormberg-west",
+        "klaas-smits",
+        "zwart-kei",
+        "katberg",
+        "gaga",
+        "tyumie",
+        "keiskamma",
+        "sea-south"
+      ],
+      "source": "theal-history-1795"
     }
-  ],
-  "source": "theal-history"
+  ]
 }

@@ -7,6 +7,24 @@
       "validTo": 52488
     },
     {
+      "name": "British-occupied Cape",
+      "polity": "cape-colony",
+      "validFrom": 52488,
+      "validTo": 55202
+    },
+    {
+      "name": "Batavian Cape",
+      "polity": "cape-colony",
+      "validFrom": 55202,
+      "validTo": 56264
+    },
+    {
+      "name": "Cape Colony (British)",
+      "polity": "cape-colony",
+      "validFrom": 56264,
+      "validTo": 94382
+    },
+    {
       "name": "Cape of Good Hope/Cape Province",
       "polity": "cape-of-good-hope",
       "validFrom": 94382,
@@ -139,6 +157,12 @@
       "validTo": 125029
     },
     {
+      "name": "Queen Adelaide Province",
+      "polity": "queen-adelaide-province",
+      "validFrom": 66968,
+      "validTo": 67543
+    },
+    {
       "name": "Union of South Africa",
       "polity": "south-africa",
       "validFrom": 94382,
@@ -231,6 +255,12 @@
       "validTo": 125029
     },
     {
+      "child": "queen-adelaide-province",
+      "parent": "cape-colony",
+      "validFrom": 66968,
+      "validTo": 67543
+    },
+    {
       "child": "transvaal",
       "parent": "south-africa",
       "validFrom": 94382,
@@ -258,6 +288,7 @@
     { "id": "north-west" },
     { "id": "northern-cape" },
     { "id": "orange-free-state" },
+    { "id": "queen-adelaide-province" },
     { "id": "south-africa" },
     { "id": "transvaal" },
     { "id": "western-cape" }
@@ -358,6 +389,12 @@
       "type": "province",
       "validFrom": 94382,
       "validTo": 125029
+    },
+    {
+      "polity": "queen-adelaide-province",
+      "type": "province",
+      "validFrom": 66968,
+      "validTo": 67543
     },
     {
       "polity": "south-africa",

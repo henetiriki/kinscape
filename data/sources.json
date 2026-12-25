@@ -30,7 +30,7 @@
       "layer": "Rivers",
       "licence": "Public domain",
       "licenceLink": "https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md",
-      "processing": "Natural Earth 10m v5.1.2, scalerank 7 and lower. Clipped to southern Africa, simplified to 500 m, coordinates rounded to 4 decimals.",
+      "processing": "Natural Earth 10m v5.1.2, scalerank 7 and lower. Clipped to southern Africa, simplified to 500 m, coordinates rounded to 4 decimals. From 9 September 1824 the border of the Cape follows the Orange of this file.",
       "title": "Natural Earth 10m rivers and lake centerlines"
     },
     {
@@ -100,6 +100,17 @@
       "title": "History and Ethnography of Africa South of the Zambesi"
     },
     {
+      "attribution": "Theal (Public domain)",
+      "author": "George McCall Theal",
+      "dateChecked": "2026-12-25",
+      "id": "theal-history-1795",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/historyofsouthaf01thea_0",
+      "processing": "The borders of the Cape from 14 July 1798 to 17 December 1847, and of Queen Adelaide Province, hand-drawn after volumes 1 to 3 of the 1908 edition and their maps of 1805, 1819, 1826, 1834 to 1835, 1838 and 1848. The author died in 1919. The build clips each shape to the land of the basemap, so the coast is the same. The rivers: see vmap0-rivers and, for the Orange, natural-earth-rivers. 14 July 1798 (vol. 1, p. 35): the proclamation of Lord Macartney, which describes the whole land border. High confidence. 20 February 1805 (vol. 1, p. 127): the resolution of the council, which describes the whole land border. High confidence. From the Koperberg to the Zak it is only \"as nearly as possible a straight line\". Each later shape has low confidence. 9 September 1824 (vol. 1, pp. 333 and 334): a letter approved the border, and nobody proclaimed it. The line from the Zak to the Pramberg and the Orange is an estimate. 11 March 1825 (vol. 1, pp. 334 and 335): the new district of Somerset reaches the Koonap. The land from there to the Keiskamma was neutral from 15 October 1819 (vol. 1, p. 283). A proclamation of 13 October 1820 put it in Albany, and Cory calls that a mistake. 17 April 1829 (vol. 2, p. 9): the ridge between the Kat and the Tyumie, a line to the Kat below Fort Beaufort, and the Kat. Nobody proclaimed this border, and Theal gives only the month. The day comes from Walker, who cites proclamation 617. 10 May 1835 (vol. 2, p. 114): the proclamation that makes the land from the border of 1819 to the Kei the Province of Queen Adelaide. The Cape then reaches the Tyumie and the Keiskamma. 14 October 1835 (vol. 2, p. 133): the proclamation that names the source of the Kei, the Kraai and the Orange. The source of the Kraai is taken as that of the Holle Spruit in the Stormberg, which the map of 1848 shows. 5 December 1836 (vol. 2, p. 150): the treaties that give up the province and name the Keiskamma, the Tyumie and the Katberg. The north-east goes back to the Stormberg Spruit. Walker calls this border nominal. It ends on 17 December 1847 (vol. 3, p. 52), when Sir Harry Smith proclaims a new border.",
+      "title": "History of South Africa since September 1795"
+    },
+    {
       "attribution": "NIMA VMAP0 (Public domain)",
       "author": "National Imagery and Mapping Agency (NIMA), United States",
       "dateChecked": "2026-12-25",
@@ -107,7 +118,7 @@
       "layer": "Polities",
       "licence": "Public domain",
       "licenceLink": "https://www.mapability.com/info/vmap0_copy.php",
-      "processing": "River lines of the VOC Cape, from the water courses of VMAP0 (about 1:1,000,000), zone South America and Africa. Copy: the file soa.7z of GIS-Lab. The build joins the segments of each river, simplifies them to 250 m and rounds coordinates to 4 decimals. It gives the Great Brak at Mossel Bay, the Gamtoos with the Groot, the Fish with its Great Brak branch, the Bushman's, the Tarka and the Baviaans. Most segments have no name, so the build picks each river by its position. A straight line of 8 km crosses the reservoir on the Great Brak branch. NIMA asks for this text: this product was developed using materials from the United States National Imagery and Mapping Agency and are reproduced with permission. This product has neither been endorsed nor authorized by the United States National Imagery and Mapping Agency or the United States Department of Defense.",
+      "processing": "River lines of the borders of the Cape to 17 December 1847 and of Queen Adelaide Province, from the water courses of VMAP0 (about 1:1,000,000), zone South America and Africa. Copy: the file soa.7z of GIS-Lab. The build joins the segments of each river, simplifies them to 250 m and rounds coordinates to 4 decimals. It gives the Great Brak at Mossel Bay, the Gamtoos with the Groot, the Fish with its Great Brak branch, the Bushman's, the Tarka and the Baviaans. From 1798 it also gives the Buffels, the Riet with the Fish of the Roggeveld, the Zak, the Stormberg Spruit, the Klaas Smits, the Zwart Kei, the Koonap, the Kat, the Gaga, the Tyumie, the Keiskamma, the Kei with the White Kei, and the Kraai with the Holle Spruit. Most segments have no name, so the build picks each river by its position. A straight line of 8 km crosses the reservoir on the Great Brak branch, and one of 8 km crosses a gap in the White Kei. Shorter lines cross gaps in the Zak and the Holle Spruit. NIMA asks for this text: this product was developed using materials from the United States National Imagery and Mapping Agency and are reproduced with permission. This product has neither been endorsed nor authorized by the United States National Imagery and Mapping Agency or the United States Department of Defense.",
       "title": "Vector Map Level 0 (VMAP0)"
     },
     {

@@ -1,0 +1,21 @@
+{
+  "endDay": "1836-12-05",
+  "polity": "queen-adelaide-province",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1835-05-10",
+      "lines": [
+        "klaas-smits",
+        "zwart-kei",
+        "katberg",
+        "gaga",
+        "tyumie",
+        "keiskamma",
+        "kei",
+        "stormberg-east"
+      ],
+      "source": "theal-history-1795"
+    }
+  ]
+}

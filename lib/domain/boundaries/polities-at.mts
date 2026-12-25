@@ -191,8 +191,8 @@ export const lookupFor = (point: Point, lookup: PolityLookup): PolityLookup =>
   narrow(holders(point, lookup.boundaries), lookup);
 
 /**
- * The Polities whose shape holds `point` on `day`, each with its name on that day. They sort by name,
- * then by Polity id. The list is empty if no shape holds the point.
+ * The Polities whose shape holds `point` on `day`, each with its name on that day. The areas come last
+ * (#1662 plan D4). Each group sorts by name, then by Polity id. The list is empty if no shape holds the point.
  */
 export const politiesAt = (
   point: Point,

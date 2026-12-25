@@ -42,8 +42,9 @@ const labelPoint = (version: BoundaryVersion): number[] => {
 
 /**
  * Every Boundary version as one feature, and one label point per name row of a version that is not an
- * area, each with `validFrom` and `validTo` so the Map date filter applies. An area has `kind: 'area'`
- * and no label, so the colony layer draws none of it, while a click and a Pin still find it (#1662 plan D7).
+ * area. Each feature has `validFrom` and `validTo`, so the Map date filter applies. An area has
+ * `kind: 'area'` and no label. The colony layer draws none of it, but a click and a Pin still find it
+ * (#1662 plan D7).
  */
 export const polityCollection = (data: BoundaryData): PolityCollection => ({
   features: [

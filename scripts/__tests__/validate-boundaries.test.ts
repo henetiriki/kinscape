@@ -225,7 +225,7 @@ describe('validateBoundaries', () => {
     });
 
     // BND-07 (#1662 plan D3)
-    it('fails an area version of medium confidence at load, naming the file', () => {
+    it('fails an area version of medium confidence at load, naming the file and the feature', () => {
       const path = setup(
         [{ ...area, confidence: 'medium' }],
         undefined,
@@ -235,7 +235,9 @@ describe('validateBoundaries', () => {
         }
       );
 
-      expect(validateBoundaries(root)).toEqual([expect.stringContaining(path)]);
+      expect(validateBoundaries(root)).toEqual([
+        `${path}: features[0] has invalid properties`,
+      ]);
     });
 
     // BND-07

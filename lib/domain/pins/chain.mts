@@ -39,8 +39,8 @@ export const chainOf = (
   );
 
 /**
- * The rows of a Click popup: the Polities that hold `point` on `day`, then their parents, each with its
- * type and with no days. The list is empty if no shape holds the point.
+ * The rows of a Click popup: the Polities that hold `point` on `day`, then their parents, then the areas
+ * (#1662 plan D4). Each row has its type and no days. The list is empty if no shape holds the point.
  */
 export const chainOn = (
   point: Pick<Place, 'latitude' | 'longitude'>,
@@ -155,7 +155,7 @@ export const chainRowsOf = (parts: readonly PolityPart[]): ChainRow[] => {
 };
 
 /** The name of a row, with the mark of an area. */
-const nameText = (row: PolityRow): string =>
+export const nameText = (row: PolityRow): string =>
   isArea(row) ? areaName(row.name) : row.name;
 
 /**

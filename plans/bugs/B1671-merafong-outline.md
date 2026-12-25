@@ -125,4 +125,5 @@ A local session that the tech lead starts runs each step (D3).
 
 <!-- Add these during the build. One line each: what changed, why, the commit. -->
 
-- `readOutline(path)` reads and checks the outline, in place of `checkOutline(path, text)`, so `prepare` calls one helper (a3e223d1).
+- `prepare` reads `outline` under `root`, as it writes each file there.
+- The outline error lists the names in the file, and a file that is no FeatureCollection also stops the run with its path.

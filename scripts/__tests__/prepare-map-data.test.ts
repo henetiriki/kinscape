@@ -1,4 +1,6 @@
 import {
+  copyFileSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -324,6 +326,8 @@ describe('prepare', () => {
 
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), 'prepare-'));
+    mkdirSync(join(root, 'data/outlines'), { recursive: true });
+    copyFileSync(MERAFONG_OUTLINE, join(root, MERAFONG_OUTLINE));
   });
 
   afterEach(() => {
@@ -338,7 +342,9 @@ describe('prepare', () => {
     const urls = vi.mocked(fake.download).mock.calls.map(([url]) => url);
 
     expect(urls).toHaveLength(19);
-    expect(urls.filter(url => url.includes('data.humdata.org'))).toEqual([]);
+    expect(new Set(urls.map(url => new URL(url).host))).toEqual(
+      new Set(['raw.githubusercontent.com'])
+    );
     expect(urls[0]).toBe(
       'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/10m_physical/ne_10m_land.shp'
     );
@@ -407,6 +413,19 @@ describe('prepare', () => {
     );
   });
 
+  const expectStop = async (text: string, message: string) => {
+    const path = join(root, 'outline.geojson');
+    const fake = deps();
+
+    writeFileSync(path, text);
+
+    await expect(prepare(root, fake, 'outline.geojson')).rejects.toThrow(
+      `${path}: ${message}`
+    );
+    expect(fake.download).not.toHaveBeenCalled();
+  };
+
+  // BND-06
   it.each([
     [0, []],
     [2, ['Merafong City', 'Merafong City']],
@@ -414,20 +433,20 @@ describe('prepare', () => {
   ])(
     'stops on an outline of %i shapes %j, before a download',
     async (count, names) => {
-      const outline = join(root, 'outline.geojson');
-
-      writeFileSync(
-        outline,
+      await expectStop(
         JSON.stringify({
           features: names.map(name => ({ properties: { adm3_name: name } })),
-        })
+        }),
+        `${count} shapes [${names}], not 1 "Merafong City"`
       );
-      const fake = deps();
+    }
+  );
 
-      await expect(prepare(root, fake, outline)).rejects.toThrow(
-        `${outline}: ${count} shapes, not 1 "Merafong City"`
-      );
-      expect(fake.download).not.toHaveBeenCalled();
+  // BND-06
+  it.each(['not JSON', '{ "type": "Feature" }'])(
+    'stops on an outline file that holds %s, before a download',
+    async text => {
+      await expectStop(text, 'not a GeoJSON FeatureCollection');
     }
   );
 });

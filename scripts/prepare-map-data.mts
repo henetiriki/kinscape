@@ -583,16 +583,31 @@ export const boundaryVersions = (
   };
 };
 
-/** The text of the outline file, or a stop unless it holds one shape, Merafong City. */
-const readOutline = (path: string): string => {
-  const text = readFileSync(path, 'utf8');
-  const shapes: Feature[] = JSON.parse(text).features;
+/** The features of a GeoJSON FeatureCollection, or `undefined` for other text. */
+const featuresOf = (text: string): Feature[] | undefined => {
+  try {
+    const features: unknown = JSON.parse(text)?.features;
 
-  if (
-    shapes.length !== 1 ||
-    shapes[0].properties.adm3_name !== 'Merafong City'
-  ) {
-    throw new Error(`${path}: ${shapes.length} shapes, not 1 "Merafong City"`);
+    return Array.isArray(features) ? features : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/** Returns `text`. Stops the run unless it holds one shape, Merafong City. */
+const checkOutline = (path: string, text: string): string => {
+  const shapes = featuresOf(text);
+
+  if (shapes === undefined) {
+    throw new Error(`${path}: not a GeoJSON FeatureCollection`);
+  }
+
+  const names = shapes.map(({ properties }) => properties.adm3_name);
+
+  if (names.length !== 1 || names[0] !== 'Merafong City') {
+    throw new Error(
+      `${path}: ${names.length} shapes [${names}], not 1 "Merafong City"`
+    );
   }
 
   return text;
@@ -604,8 +619,9 @@ export const prepare = async (
   deps: PrepareMapDataDeps,
   outline = MERAFONG_OUTLINE
 ): Promise<void> => {
+  const path = join(root, outline);
   const input: Record<string, string | Uint8Array> = {
-    [`${MERAFONG}.geojson`]: readOutline(outline),
+    [`${MERAFONG}.geojson`]: checkOutline(path, readFileSync(path, 'utf8')),
   };
 
   for (const layer of LAYERS) {

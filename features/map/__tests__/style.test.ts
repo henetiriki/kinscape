@@ -223,6 +223,7 @@ describe('buildStyle', () => {
 
   // BND-01
   it.each([
+    ['cape-colony', '#d3dcc4'],
     ['cape-of-good-hope', '#d3dcc4'],
     ['natal', '#dcd3bd'],
     ['orange-free-state', '#e3d2b2'],

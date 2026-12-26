@@ -160,3 +160,9 @@ This Chore changes no design system input.
 - The arm64 platform for `design:gallery`, `design:shots` and `design:check`.
 
 ## Deviations
+
+- `scripts/__tests__/canvas-trees.ts` is a new helper for the two copy tests. `lint:copies` found the same setup in both.
+- `canvas-copy-check.mts` also exports `BUILD` and `COPY`. `canvas-copy.mts` imports them.
+- `design/CANVAS.md` has four steps, not seven. The board work is step 4. Its sync steps are `S.1` to `S.7`. The link `design-system rule` is plain text, because a link made a link cycle.
+- The sync section of `CANVAS.md` replaces the headings "Updating the install" and "Refreshing the canvas copy". The skills `publish-design-system` and `refine/chore.md` still link to them. `doc-links.test.ts` fails until the local session edits those two rows.
+- Big: the full `npm test` fails on that one test until step 4 of the order of work.

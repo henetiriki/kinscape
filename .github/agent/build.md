@@ -6,7 +6,7 @@ Your first command is `gh pr view <n> --json title,body,comments,reviews,headRef
 
 Then run `git fetch origin main`. The checkout holds only the PR branch.
 
-The plan is approved and its decisions are recorded: `scripts/agent-approve.mts` committed that before you started.
+The plan is approved and its decisions are recorded: `scripts/agent-approve.mts` committed that.
 
 ## Steps
 
@@ -24,8 +24,8 @@ The plan is approved and its decisions are recorded: `scripts/agent-approve.mts`
    - Commit each built row as `build(<id>): <row path>`. A component and its test share one commit ([missing-components rule](../../.claude/rules/topics/scope.md#missing-components)). List both paths in its subject: `build(<id>): <component path>, <test path>`. A row commit does not mark the plan table.
    - Run the checks that the [checks-per-run table](../../.claude/rules/topics/tests.md#checks-per-run) gives a CI build, in its order.
    - Compare `git diff --name-status origin/main...HEAD` with the plan table ([files-table rule](../../.claude/rules/topics/plans.md#files-table)).
+   - If every check passes, run the [ready check](../../.claude/rules/topics/pull-requests.md#ready-check). Add `ready-after-render` as step 5 says.
    - Push once, after the last checks, whether they pass or fail. Do not push between rows.
-4. If every check passes, run the [ready check](../../.claude/rules/topics/pull-requests.md#ready-check).
-5. Set the PR title and body as the [title-and-body rule](../../.claude/rules/topics/pull-requests.md#title-and-body) says. Keep the reword line.
-6. Set the `hand-back` label and the draft state as the CI build row of the [draft-state table](../../.claude/rules/topics/pull-requests.md#draft-state) says.
-7. Post the [final comment](../../.claude/rules/topics/pull-requests.md#final-comment) last.
+4. Set the PR title and body as the [title-and-body rule](../../.claude/rules/topics/pull-requests.md#title-and-body) says. Keep the reword line.
+5. Set the `hand-back` label and the draft state as the CI build row of the [draft-state table](../../.claude/rules/topics/pull-requests.md#draft-state) says.
+6. Post the [final comment](../../.claude/rules/topics/pull-requests.md#final-comment) last.

@@ -1627,7 +1627,7 @@ describe('the big-departure rules of build.md', () => {
       'Set the `hand-back` label and the draft state as the CI build row of the [draft-state table](../../.claude/rules/topics/pull-requests.md#draft-state) says.'
     );
     expect(pullRequests()).toMatch(
-      /^\| CI build +\| Runs `gh pr ready <n>`, unless a CI build condition below holds +\|/m
+      /^\| CI build +\| Runs `gh pr ready <n>`, unless a CI build condition below holds[^|]*\|/m
     );
     expect(pullRequests()).toContain('**CI build conditions.**');
     expect(pullRequests()).toMatch(/^- The run wrote a "Big:" line\.$/m);
@@ -1665,7 +1665,7 @@ describe('the safety net of claude-run.yml', () => {
   // Pass and fail share one final instruction.
   it('tells the build agent to comment whether its checks pass or fail', () => {
     expect(agent('build.md')).toMatch(
-      /^7\. Post the \[final comment\]\(\.\.\/\.\.\/\.claude\/rules\/topics\/pull-requests\.md#final-comment\) last\.$/m
+      /^6\. Post the \[final comment\]\(\.\.\/\.\.\/\.claude\/rules\/topics\/pull-requests\.md#final-comment\) last\.$/m
     );
     expect(
       readFileSync(join(root, '.claude/rules/topics/pull-requests.md'), 'utf8')

@@ -8,9 +8,11 @@ import {
   at,
   CAPE_TOWN,
   DATA,
+  PEDDIE,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { chainOn } from '@ks/lib/domain/pins/chain.mts';
+import { current } from '@ks/lib/domain/validity/validity.mts';
 
 const APPROXIMATE = 'Approximate area';
 
@@ -31,7 +33,7 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['attaqua', 'Attaqua', '1668-01-01', [-34.0, 22.3]],
   ['outeniqua', 'Outeniqua', '1668-01-01', [-33.95, 22.9]],
   ['inqua', 'Inqua', '1689-01-01', [-33.2, 22.9]],
-  ['gonaqua', 'Gonaqua', '1736-01-01', [-33.195, 27.12]],
+  ['gonaqua', 'Gonaqua', '1736-01-01', PEDDIE],
   ['great-namaqua', 'Great Namaqua', '1741-01-01', [-27, 17]],
   ['koranna', 'Koranna', '1775-01-01', GRIQUATOWN],
   ['griqua', 'Griqua', '1803-01-01', GRIQUATOWN],
@@ -44,10 +46,7 @@ const NEW_AREAS = AREAS.filter(({ polity }) => NEW_POLITIES.has(polity));
 
 /** The new areas that the map draws on a day. */
 const drawn = (date: string) =>
-  NEW_AREAS.filter(
-    ({ validFrom, validTo }) =>
-      validFrom <= toDay(date) && toDay(date) < validTo!
-  )
+  current(NEW_AREAS, toDay(date))
     .map(({ polity }) => polity)
     .toSorted((a, b) => a.localeCompare(b));
 

@@ -831,7 +831,7 @@ const ShellLayout = ({
   overlayRef: RefObject<HTMLDivElement | null>;
 } & PartArgs) => {
   const { action, coverage, panel, pin, sources } = props;
-  // The areas draw from the Polities source, so a row of either layer keeps its credit (#1663 plan D3).
+  // The areas draw from the Polities source, so a row of either layer keeps its credit (M4.2.8 plan D3).
   // `visible` has a key only for a layer the page passes.
   const showPolities =
     state.visible[polityLayer.id] !== false ||

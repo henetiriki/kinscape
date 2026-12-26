@@ -267,8 +267,10 @@ describe('areaLayer', () => {
       id: 'area-fills',
       label: 'African polities',
     });
-    expect(areaLayer.layers.every(({ source }) => source === 'polities')).toBe(
-      true
+    expect(areaLayer.layers).toEqual(
+      areaLayer.layers.map(layer =>
+        expect.objectContaining({ source: 'polities' })
+      )
     );
     expect(areaLayer.sources).toEqual({});
   });

@@ -1048,7 +1048,7 @@ describe('the main_files input of the run-claude action', () => {
     });
   });
 
-  // These callers check out a PR branch. All but the build skip a hand-back PR. A plan run checks out main.
+  // These callers check out a PR branch. Only the resolve-conflict caller skips a hand-back PR. A plan run checks out main.
   // A respond run sets no files, because tag mode fetches the PR branch after the copy: the SessionStart
   // hook above restores main's imports instead.
   describe('the callers', () => {
@@ -2598,7 +2598,7 @@ describe('the fix-review workflow', () => {
     expect(workflow().on).toEqual({ pull_request: { types: ['labeled'] } });
   });
 
-  it('runs only for the owner’s label on an open, ready PR from a branch in this repo, not a hand-back', () => {
+  it('runs only for the owner’s label on an open, ready PR from a branch in this repo, also a hand-back', () => {
     const text = flat(jobs().fix.if);
 
     expect(text).toContain("github.event.label.name == 'fix-review'");
@@ -2607,10 +2607,8 @@ describe('the fix-review workflow', () => {
     expect(text).toContain(
       'github.event.pull_request.head.repo.full_name == github.repository'
     );
-    // The tech lead builds a `hand-back` PR (.claude/rules/topics/scope.md#hand-back), so no agent fixes it.
-    expect(text).toContain(
-      "!contains(github.event.pull_request.labels.*.name, 'hand-back')"
-    );
+    // A `hand-back` PR gets a run. fix-review.md keeps the run off the hand-back paths.
+    expect(text).not.toContain('hand-back');
     // Only the tech lead starts a write-enabled run, as claude-plan.yml has it.
     expect(text).toContain('github.actor == github.repository_owner');
   });
@@ -2685,6 +2683,28 @@ describe('the fix-review workflow', () => {
 
   it('removes the label after the run, passed or failed, but not after a skip', () => {
     expect(unlabelScript(jobs().unlabel, 'fix')).toContain('labels/fix-review');
+  });
+
+  // A hand-back PR gets a fix review (plans/chores/C1685-fix-review-hand-back.md). The run leaves a
+  // finding on a hand-back path, and names the steps of a design system fix, for a local session.
+  it('keeps the run off hand-back paths and names what it leaves, in fix-review.md and the skill', () => {
+    const text = flat(agent('fix-review.md'));
+    const skill = readFileSync(
+      join(root, '.claude/skills/fix-review-local/SKILL.md'),
+      'utf8'
+    );
+
+    expect(text).toContain('Never edit a hand-back path');
+    expect(text).toContain('scope.md#hand-back');
+    expect(text).toContain('HAND_BACK');
+    expect(text).toContain('local session');
+    expect(text).toContain('design/CANVAS.md#changing-the-design-system');
+    expect(text).toContain('steps 2 to 5');
+    expect(text).toContain('step 7');
+    expect(skill).toContain(
+      '1. If the PR is ready and has the `fix-review` label, stop.'
+    );
+    expect(skill).not.toContain('has no `hand-back` label');
   });
 
   it('tells Claude to leave test changes and comment text alone, in fix-review.md', () => {

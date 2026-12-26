@@ -169,4 +169,5 @@ This Chore changes no design system input.
 - `scope.md` and `build.md` hold less text than the first draft, to stay inside their word budgets. `scope.md` no longer links the plan C689, because the sync replaces it. The sentence on a partial build stays in `pull-requests.md` only.
 - The arm64 result: `design:export` on arm64 (Apple Silicon, same image) changed no committed snapshot, so its bytes equal the amd64 output of CI. `ci-container.sh` runs `design:export` on the host platform.
 - `build.md` has no link to the design-system rule: its word budget has no room, and each run loads the rule.
+- The merge of `main` kept the `hand-back:check` step in `fix-review.md`. Its design system paragraph now points at the design-system rule, because "steps 2 to 5" and "step 7" use the old `CANVAS.md` order. The test of that paragraph in `load-agent-files.test.ts` pins `scope.md#design-system` in place of the two step numbers.
 - `load-agent-files.test.ts` pinned the old step number of the final comment and the old text of the CI build row. Big: its two regexes changed. It needs the label `tests: accepted`.

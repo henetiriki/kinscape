@@ -2686,7 +2686,8 @@ describe('the fix-review workflow', () => {
   });
 
   // A hand-back PR gets a fix review (plans/chores/C1685-fix-review-hand-back.md). The run leaves a
-  // finding on a hand-back path, and names the steps of a design system fix, for a local session.
+  // finding on a hand-back path, and names the steps of a design system fix that the design-system
+  // rule leaves, for a local session.
   it('tells the run to edit no hand-back path and to name what it leaves, in fix-review.md and the skill', () => {
     const text = flat(agent('fix-review.md'));
     const skill = readFileSync(
@@ -2699,8 +2700,7 @@ describe('the fix-review workflow', () => {
     expect(text).toContain('HAND_BACK');
     expect(text).toContain('local session');
     expect(text).toContain('design/CANVAS.md#changing-the-design-system');
-    expect(text).toContain('steps 2 to 5');
-    expect(text).toContain('step 7');
+    expect(text).toContain('scope.md#design-system');
     // The run checks its own diff before the push; a local session skips that step.
     expect(text).toContain('npm run hand-back:check -- origin/<headRefName>');
     expect(skill).toContain(

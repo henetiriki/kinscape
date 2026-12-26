@@ -1,6 +1,6 @@
 ---
 name: fix-review-local
-description: Fix the reviewer's findings on a KinScape PR in this checkout, as the tech lead. Use `/fix-review-local <PR number>` for a PR that CI cannot fix, such as a hand-back PR.
+description: Fix the reviewer's findings on a KinScape PR in this checkout, as the tech lead. Use `/fix-review-local <PR number>` for a draft PR. Use it also for a finding that a CI fix review left for a local session.
 disable-model-invocation: true
 argument-hint: <PR number>
 ---
@@ -13,11 +13,13 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
 
 ## Stop checks
 
-1. If the PR is ready, has the `fix-review` label and has no `hand-back` label, stop. Change nothing. CI fixes that review.
+1. If the PR is ready and has the `fix-review` label, stop. Change nothing. CI fixes that review.
 
 ## Overrides
 
-- Edit the file that a finding names. The plan can be that file.
+- Edit the file that a finding names. A hand-back path and the plan can be that file.
+- Skip the `hand-back:check` step of `fix-review.md`.
+- Run each design system step that `fix-review.md` leaves for a local session.
 - Run `npm run review:threads:local` in place of `npm run review:threads` for `list`, `reply` and `resolve`. It needs `GH_TOKEN`.
 - Reply on a thread in one line. For a fixed thread, say what changed.
 - List the findings before you change a file.

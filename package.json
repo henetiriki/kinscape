@@ -19,6 +19,7 @@
     "e2e:seeded": "KINSCAPE_MEMORY_SIGN_IN=1 playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "hand-back:check": "node scripts/hand-back-check.mts",
     "lint": "eslint . --max-warnings 0",
     "lint:copies": "jscpd",
     "lint:fix": "eslint . --max-warnings 0 --fix",

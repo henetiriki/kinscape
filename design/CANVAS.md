@@ -5,7 +5,7 @@ How the canvas, the snapshots and the JPGs stay in step. The path for a new or u
 A design follows this path:
 
 1. For a user-visible Intent, `/refine intent <n>` slices a design Spec first.
-2. The tech lead starts a local Claude Code session. The session builds the design Spec with [Drawing a board](#drawing-a-board), then step 7 of [Changing the design system](#changing-the-design-system).
+2. The tech lead starts a local Claude Code session. The session builds the design Spec with [Drawing a board](#drawing-a-board), then step 4 of [Changing the design system](#changing-the-design-system).
 3. Only a local Claude Code session edits the canvas.
 
 ## Making the snapshots and JPGs
@@ -43,31 +43,28 @@ The tech lead, or a local session that the tech lead starts, deletes these gener
   - `lib/design/states.mts`
   - a component in `CONTROLS`
   - a change that the compare step of the `gallery` job flags. For example, `data/sources.json` gives its rows to the Credits and SourcesList previews through `lib/design/states.mts`.
-- **Where.** Run the steps on the branch of the Spec or Chore that makes the change, before its pull request merges. Never run them from `main`. The refresh in step 5, the session in step 7 and the workflow each commit. If the branch merges a `main` that holds another design system change, run steps 3 to 5 again.
+- **Where.** Run the steps on the branch of the Spec or Chore that makes the change, before its pull request merges. Never run them from `main`. Step 2 and the render workflow each commit. If the branch merges a `main` that holds another design system change, run step 2 again.
 - **Order.**
   1. Change the code.
-  2. Run `npm run design-system`.
-  3. Run `/publish-design-system` (steps 3.1 to 3.11 of the skill).
-  4. Run "Updating the install" (4.1 to 4.6).
-  5. Run "Refreshing the canvas copy" (5.1 to 5.5).
-  6. If no board shows the change, push the branch. If the `design` or `gallery` job then fails on a snapshot or a card image, run the workflow Design: Render snapshots on it.
-  7. If a board shows the change, step 6 does not run. A local session does these steps in order:
-     1. Edit each board that the plan lists in the repo copy, `design/canvas/project/` ([board swap prompt](COMPONENTS.md#board-swap-prompt)).
-     2. Run `npm run design:export`. If it fails, stop. Publish nothing.
-     3. Publish each edited board to the canvas.
-     4. `list` the canvas. Read back only the boards that the session published. Compare each sha256 with the repo copy. Set line 2 of `canvas/VERSION`.
-     5. Discard the exported `source/` changes. Commit `design/canvas/` alone. Push the branch.
+  2. Run `npm run design-system`, then `npm run design-system:copy`. The second command writes `design/canvas/project/ds/kinscape/` from the build output ([the copy](#the-canvas-copy)). Commit the copy.
+  3. If no board shows the change, push the branch. A push by the bot starts the workflow Design: Render snapshots. After a push by a person, run the workflow on the branch. If the `design` or `gallery` job fails on a snapshot or a card image, run the workflow again.
+  4. If a board shows the change, step 3 does not run. A local session does these steps in order:
+     1. Run [Syncing the canvas](#syncing-the-canvas).
+     2. Edit each board that the plan lists in the repo copy, `design/canvas/project/` ([board swap prompt](COMPONENTS.md#board-swap-prompt)).
+     3. Run `npm run design:export -- --board <file>` for each board that the plan lists. If it fails, stop. Publish nothing.
+     4. Publish each edited board to the canvas.
+     5. `list` the canvas. Read back only the boards that the session published. Compare each sha256 with the repo copy. Set line 2 of `canvas/VERSION`.
+     6. Discard the exported `source/` changes. Commit `design/canvas/` alone. Push the branch.
 
-     The session then runs the workflow Design: Render snapshots once. That run renders the card images and the boards.
+     The session then runs the workflow Design: Render snapshots once. That run renders the card images and the boards. The workflow keeps the full export.
 
      A local `npm run design:export` proves only that the export does not fail: another machine can write different values. To run a design command in the pinned Playwright image on your machine, use `scripts/ci-container.sh <npm script>`. The workflow still runs in the same image. It is the proof of the snapshots, the JPGs and the card images.
 
-- **Issue text.** A Spec or Chore that changes these inputs has two done checks. The first lists steps 2 to 6, or 2 to 7 if a board shows the change. The second says: every file under `canvas/project/ds/kinscape/` has the same sha256 as `.design-system/project/`. The Constraints say: "Edit no board in `design/canvas/` except those the plan lists. The design system steps may also edit `design/canvas/project/ds/`, `design/canvas/project/canvas.json` and `design/canvas/VERSION`."
-- **Who.** A local Claude Code session that the tech lead starts runs these steps, including the workflow. It needs a signed-in account. The tech lead authorizes each `Artifact` write of these steps. The session does not ask before one:
+- **Issue text.** A Spec or Chore that changes these inputs has two done checks. The first lists steps 2 and 3, or steps 2 to 4 if a board shows the change. The second says: after the steps, every file under `design/canvas/project/ds/kinscape/` has the same sha256 as `.design-system/project/`, except `assets/`, `design-system.json` and `checksums.json`. The Constraints say: "Edit no board in `design/canvas/` except those the plan lists. The design system steps may also edit `design/canvas/project/ds/`, `design/canvas/project/canvas.json` and `design/canvas/VERSION`."
+- **Who.** A CI build, fix review, respond run or resolve-conflict run does steps 1 to 3 ([design-system rule](../.claude/rules/topics/scope.md#design-system)). In step 3, a build adds `ready-after-render` as [`build.md`](../.github/agent/build.md) says. A local Claude Code session that the tech lead starts does step 4. It needs a signed-in account. The tech lead authorizes each `Artifact` write of step 4. The session does not ask before one:
 
-  - `/publish-design-system` steps 3.3, 3.7 and 3.10;
-  - "Updating the install" steps 4.4 and 4.5, with a `null` for a deleted file;
-  - step 7.3.
+  - [Syncing the canvas](#syncing-the-canvas) steps S.4 and S.5, with a `null` for a deleted file;
+  - step 4.4.
 
   This authorization does not cover these actions:
 
@@ -75,41 +72,29 @@ The tech lead, or a local session that the tech lead starts, deletes these gener
   - change the canvas in a way that these steps do not list;
   - run the workflow Design: Render snapshots.
 
-## Updating the install
+### The canvas copy
 
-After a `/publish-design-system` run that sends files, the canvas still holds the old copy. The design system address is in the `designSystems` entry of `canvas/project/canvas.json`.
+`design/canvas/project/ds/kinscape/` is a build output. `npm run design-system:copy` copies each file that `.design-system/project/` has and the copy lacks or holds differently. It deletes each file that the build output lacks. It keeps `assets/`, `design-system.json` and `checksums.json`: the sync writes them. A second run changes no file. The `gallery` job of CI compares the copy with the build output and names each stale file.
 
-- **4.1** List the files of the design system and the canvas files under `project/ds/kinscape/` with `list` and `scope: "files"`. List no board.
-- **4.2** Read both sides with `read` and `paths`. The result gives a sha256 for each saved file. Compare each pair.
-- **4.3** Show the person each changed, new or deleted file. Then do step 4.4.
-- **4.4** `read` the canvas in full. Send the changed and new files with one `publish` to the canvas `url` ([publish rules](../.claude/skills/publish-design-system/tools.md#rules-for-publish-with-the-artifact-tool)). Map each `project/ds/kinscape/<path>` to its source file in `files`. Set a deleted file to `null`.
-- **4.5** Read `project/canvas.json` right before the edit. Set the `version` and `copiedAt` of the `designSystems` entry, and change nothing else. Send it last.
-- **4.6** Read the canvas folder again. Report each file whose sha256 differs from the design system.
+## Syncing the canvas
+
+A local session runs the sync only before it publishes a board, so the canvas can differ from `main` between board edits. The sync sets the design system artifact, `project/ds/kinscape/` on the canvas and the records of the canvas in the repo. It compares and publishes no board. The design system address is in the `designSystems` entry of `canvas/project/canvas.json`. Keep the canvas private: a write from outside the organization blocks Claude Code's read access.
+
+- **S.1** Run `/publish-design-system` (its steps send the changed files to the artifact and write `design-system.json` and `checksums.json`).
+- **S.2** List the files of the design system and the canvas files under `project/ds/kinscape/` with `list` and `scope: "files"` (the canvas link is line 1 of `canvas/VERSION`). List no board.
+- **S.3** Read both sides with `read` and `paths`. Compare each pair by sha256. Show the person each changed, new or deleted file.
+- **S.4** `read` the canvas in full. Send the changed and new files with one `publish` to the canvas `url` ([publish rules](../.claude/skills/publish-design-system/tools.md#rules-for-publish-with-the-artifact-tool)). Map each `project/ds/kinscape/<path>` to its source file in `files`. Set a deleted file to `null`.
+- **S.5** Read `project/canvas.json` right before the edit. Set the `version` and `copiedAt` of the `designSystems` entry, and change nothing else. Send it last.
+- **S.6** Read the canvas folder again. Report each file whose sha256 differs from the repo copy. Set line 2 of `canvas/VERSION` to the version that `list` reports.
+- **S.7** Commit `design/canvas/` alone, on the branch of the change.
 
 To run the steps, paste this prompt into Claude Code:
 
 ```text
-Use the Artifact tool to update project/ds/kinscape/ and the designSystems entry on the canvas.
-Follow "Updating the install" in design/CANVAS.md, steps 4.1 to 4.6.
+Use the Artifact tool to sync the canvas with the repo.
+Follow "Syncing the canvas" in design/CANVAS.md, steps S.1 to S.7.
 If nothing differs, say so and stop.
-Change nothing else on the canvas. Touch no board. Leave the repo alone.
-```
-
-## Refreshing the canvas copy
-
-Refresh `canvas/` after an install update. Step 7 of "Changing the design system" does not run it. Keep the canvas private: a write from outside the organization blocks Claude Code's read access.
-
-- **5.1** `list` the canvas with `scope: "files"` (its link is line 1 of `canvas/VERSION`).
-- **5.2** `read` each file with `paths` into `canvas/project/` (long files in parts). Compare its `sha256` from `read` with `shasum -a 256` of the repo copy. Files under `project/ds/kinscape/` come from `.design-system/project/`.
-- **5.3** Set line 2 of `canvas/VERSION` to the version that `list` reports.
-- **5.4** Run `npm run design:export`. It prints "No snapshot changed" unless a board changed. With no Chromium, skip it.
-- **5.5** Commit `canvas/` alone, on the branch of the change. If a board changed, discard the exported `source/` changes: the workflow renders the snapshots.
-
-To run the steps, paste this prompt into Claude Code:
-
-```text
-Use the Artifact tool to refresh design/canvas/.
-Follow "Refreshing the canvas copy" in design/CANVAS.md, steps 5.1 to 5.5.
+Change nothing else on the canvas. Touch no board.
 ```
 
 ## Reading a board
@@ -118,7 +103,7 @@ A Spec names the board's file (for example `Map.dc.html`). Read `project/<board>
 
 ## Drawing a board
 
-A local session, or a subagent it starts, follows this brief for each board that a Spec lists. The session draws each board in the repo copy, `design/canvas/project/`, and publishes it as step 7 of [Changing the design system](#changing-the-design-system) says. It edits no board that the Spec does not list.
+A local session, or a subagent it starts, follows this brief for each board that a Spec lists. The session draws each board in the repo copy, `design/canvas/project/`, and publishes it as step 4 of [Changing the design system](#changing-the-design-system) says. It edits no board that the Spec does not list.
 
 ### Rules for the drawing
 
@@ -156,4 +141,4 @@ Each new board needs these:
 - If the board designs a screen under "Not designed yet" in `design/DESIGN.md`, a change to that line.
 - A name in `NO_ENTRY` in `lib/design/__tests__/screens.test.ts`, unless `design/screens.json` has an entry.
 - The two snapshot counts, in `lib/design/__tests__/design.test.ts` and `scripts/__tests__/design-export.test.ts`.
-- The README check: run `npm run design-system`. Compare the sha256 of `.design-system/project/README.md` and `design/canvas/project/ds/kinscape/README.md`. If they differ, stop: steps 3 to 5 of Changing the design system apply.
+- The README check: run `npm run design-system`. Compare the sha256 of `.design-system/project/README.md` and `design/canvas/project/ds/kinscape/README.md`. If they differ, stop: step 2 of Changing the design system applies.

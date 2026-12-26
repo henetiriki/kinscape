@@ -84,7 +84,8 @@ const GAP_FILL_AREA = '300km2';
 /** Four decimals is about 11 m. */
 export const PRECISION = 0.0001;
 
-const GLYPH_FONT = 'Public Sans SemiBold';
+/** The weights of Public Sans that the map labels use. The area labels are italic. */
+const GLYPH_WEIGHTS = ['SemiBold', 'Italic'] as const;
 const GLYPH_RANGES = [
   [0, 255],
   [256, 511],
@@ -673,16 +674,18 @@ export const prepare = async (
     writeFile(root, `public/map/${file}.geojson`, readOutput(output, name));
   }
 
-  const font = await deps.download(
-    `${PUBLIC_SANS_URL}/fonts/ttf/PublicSans-SemiBold.ttf`
-  );
-
-  for (const [start, end] of GLYPH_RANGES) {
-    writeFile(
-      root,
-      `public/glyphs/${GLYPH_FONT}/${start}-${end}.pbf`,
-      await deps.glyphRange(font, start, end)
+  for (const weight of GLYPH_WEIGHTS) {
+    const font = await deps.download(
+      `${PUBLIC_SANS_URL}/fonts/ttf/PublicSans-${weight}.ttf`
     );
+
+    for (const [start, end] of GLYPH_RANGES) {
+      writeFile(
+        root,
+        `public/glyphs/Public Sans ${weight}/${start}-${end}.pbf`,
+        await deps.glyphRange(font, start, end)
+      );
+    }
   }
 
   writeFile(

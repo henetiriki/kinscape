@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { report, run, staleFiles } from '@ks/scripts/canvas-copy-check.mts';
 
 const STEPS =
-  'Run steps 3 to 5 of Changing the design system (`design/CANVAS.md`) in a local session.';
+  'Run `npm run design-system` and `npm run design-system:copy`, then commit the copy.';
 
 let root: string;
 

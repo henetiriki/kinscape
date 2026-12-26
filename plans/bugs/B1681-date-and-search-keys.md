@@ -135,3 +135,5 @@ The row says that Close on a notice card gives the slider the focus. `main` has 
 ## Deviations
 
 - The e2e test focuses the map canvas with `focus()`, not a click: a Pin marker covers the canvas centre.
+- The workflow changed 86 snapshots, not 80. The 6 phone snapshots show only the new `aria-keyshortcuts` of the slider, not the hint.
+- The copy step changed `ds/kinscape/components/bundle.js`. The CI build did not commit it.

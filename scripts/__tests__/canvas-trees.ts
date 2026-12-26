@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach } from 'vitest';
 
 /** A temp folder for each test, and a `write` that puts a file under one of its trees. */
-export const useTrees = (prefix: string) => {
+export const treesFor = (prefix: string) => {
   let root = '';
 
   beforeEach(() => {

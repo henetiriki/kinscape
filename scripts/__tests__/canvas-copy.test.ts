@@ -2,10 +2,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { useTrees } from '@ks/scripts/__tests__/canvas-trees';
+import { treesFor } from '@ks/scripts/__tests__/canvas-trees';
 import { writeCopy } from '@ks/scripts/canvas-copy.mts';
 
-const { dir, write } = useTrees('canvas-write-');
+const { dir, write } = treesFor('canvas-write-');
 
 describe('writeCopy', () => {
   it('copies a new file and a changed file, and deletes an extra file', () => {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { useTrees } from '@ks/scripts/__tests__/canvas-trees';
+import { treesFor } from '@ks/scripts/__tests__/canvas-trees';
 import { report, run, staleFiles } from '@ks/scripts/canvas-copy-check.mts';
 
 const STEPS =
   'Run `npm run design-system` and `npm run design-system:copy`, then commit the copy.';
 
-const { dir, write } = useTrees('canvas-copy-');
+const { dir, write } = treesFor('canvas-copy-');
 
 describe('staleFiles', () => {
   it('gives no stale file for the same trees', () => {

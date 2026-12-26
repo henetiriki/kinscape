@@ -1613,8 +1613,23 @@ test.describe('at 1440px', () => {
 
     // The uncertain row draws the halo and the pin, and the inferred row the ring and the pin: four circles.
     await expect(legend.locator('circle')).toHaveCount(4);
-    // The one decorated span is the pill of "No known place": no hatch.
-    await expect(legend.locator('span[aria-hidden="true"]')).toHaveCount(1);
+    // The two decorated spans are the swatch of "Approximate area" and the pill of "No known place": no hatch.
+    await expect(legend.locator('span[aria-hidden="true"]')).toHaveCount(2);
+
+    // BND-10: the swatch has the tint and the dotted line of an area on the map.
+    const area = legend
+      .getByText('Approximate area')
+      .locator('span[aria-hidden="true"]');
+
+    for (const [property, value] of [
+      ['background-color', map.area.fill],
+      ['border-top-color', map.area.colour],
+    ]) {
+      expect(await style(area, property), property).toBe(
+        await computed(page, 'div', property, value)
+      );
+    }
+    expect(await style(area, 'border-top-style')).toBe('dotted');
     await expect(
       legend.getByText('No known place').locator('span[aria-hidden="true"]')
     ).toHaveCount(1);

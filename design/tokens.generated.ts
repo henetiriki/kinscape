@@ -584,7 +584,7 @@ export const map = {
     "width": 2,
     "dot-gap": 2.5,
     "label": "#62445a",
-    "label-offset": 1.2,
+    "label-offset": 1.7,
     "max-width": 6
   },
   "polity-label": {

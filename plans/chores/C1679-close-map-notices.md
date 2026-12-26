@@ -2,7 +2,7 @@
 
 - **Spec:** #1679
 - **Requirement IDs:** [MAP-03](../../docs/requirements.md#map-03), [EXP-03](../../docs/requirements.md#exp-03), [NFR-05](../../docs/requirements.md#nfr-05), [NFR-06](../../docs/requirements.md#nfr-06)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -39,7 +39,7 @@ The desktop dock `section` and the phone `BottomSheet` both carry the name "Map 
 - **B.** Set `handlers: ['onClose']` on the `NoticeCard` card. Each of the seven samples draws Close, the loading sample too. Each case in `react-18-cases.tsx` gets `onClose`. Cost: no tooling change. The card image then shows a Close that the People pages never draw.
 - **Other:** your own.
 
-Recommended: A, because only the sample that the Chore asks for shows Close. B is cheaper, but the card then shows six samples that no page draws.
+**Answer: A** (@henetiriki)
 
 **D2 · The "Notice card" bullet** · Decides: Tech lead
 
@@ -49,7 +49,7 @@ The `NoticeCard` card names `design: ['Notice card']`, so its README holds that 
 - **B.** Leave the bullet as it is. Cost: none. The README of the card does not name Close.
 - **Other:** your own.
 
-Recommended: A, because a board author reads the README of a component before using it ([Drawing a board](../../design/CANVAS.md#rules-for-the-drawing)).
+**Answer: A** (@henetiriki)
 
 **D3 · Size** · Decides: Tech lead
 
@@ -59,7 +59,7 @@ The diff is about 650 counted lines, close to the 660 cap of `scripts/pr-checks.
 - **B.** Split the Spec: the `NoticeCard` Close and its sample in one Chore, the map state and the focus in another. Cost: a second plan, and a second design system run for `feedback.md` and the boards.
 - **Other:** your own.
 
-Recommended: A, because the parts ship one behaviour and share one design system run.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

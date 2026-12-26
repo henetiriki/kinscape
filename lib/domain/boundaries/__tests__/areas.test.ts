@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
 import { at, DATA } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -142,13 +143,14 @@ describe('the African areas to 1847', () => {
   // PIN-05: the popup of a Pin and the Person panel read these rows.
   it('shows the area of a residence Pin with "Approximate area"', () => {
     const [latitude, longitude] = KENTANI;
-    const date = {
+    const span = {
       validFrom: toDay('1800-01-01'),
       validTo: toDay('1801-01-01'),
     };
+    const date = span as unknown as Pin['date'];
 
     expect(
-      chainRowsOf(chainOf({ date }, date, { latitude, longitude }, DATA))
+      chainRowsOf(chainOf({ date }, span, { latitude, longitude }, DATA))
     ).toEqual([{ name: 'Gcaleka', type: 'Approximate area' }]);
   });
 });

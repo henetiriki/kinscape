@@ -58,11 +58,13 @@ export const AtPoint = ({
 );
 
 const Dock = ({
+  contestedCount,
   credits,
   day,
   details,
   phone,
 }: {
+  contestedCount: number;
   credits?: ReactNode;
   day: Day;
   details?: ReactNode;
@@ -71,7 +73,7 @@ const Dock = ({
   <>
     {credits !== undefined && <PhoneCredits>{credits}</PhoneCredits>}
     <DateDock
-      contestedCount={phone ? undefined : CONTESTED_COUNT}
+      contestedCount={phone ? undefined : contestedCount}
       contestedYears={phone ? undefined : CONTESTED_YEARS}
       day={day}
       details={phone ? details : undefined}
@@ -110,7 +112,7 @@ export const BoardGroups = ({
   groups.map(group => (
     <LayerGroup
       end={
-        group === PINS_GROUP ? (
+        group.heading === PINS_GROUP.heading ? (
           <EventWindowField onChange={noop} value={5} />
         ) : undefined
       }
@@ -155,12 +157,14 @@ const BoardMenu = ({
  * `children` sits on the map; on a phone, `details` fills the expanded Map date sheet. On a desktop,
  * `action` fills the action slot and `panel` takes the place of the tabbed panel. `credits` sits where
  * `MapShell` puts the credits line: above the sheet on a phone, in the `credits` slot on a desktop.
- * `day` is the Map date; the default is the `MAP_DATE` of the Map boards. `toast` sits where the
- * `toast` slot of `MapShell` puts it; a phone passes `placed` to the `Toast`. Synthetic data throughout.
+ * `day` is the Map date; the default is the `MAP_DATE` of the Map boards. `contestedCount` is the
+ * count that a desktop dock names. `toast` sits where the `toast` slot of `MapShell` puts it; a phone
+ * passes `placed` to the `Toast`. Synthetic data throughout.
  */
 export const MapFrame = ({
   action,
   children,
+  contestedCount = CONTESTED_COUNT,
   credits,
   day = MAP_DATE,
   details,
@@ -170,6 +174,7 @@ export const MapFrame = ({
 }: {
   action?: ReactNode;
   children?: (phone: boolean) => ReactNode;
+  contestedCount?: number;
   credits?: (phone: boolean) => ReactNode;
   day?: Day;
   details?: ReactNode;
@@ -182,6 +187,7 @@ export const MapFrame = ({
   const menu = <BoardMenu phone={phone} search={search} />;
   const dock = (
     <Dock
+      contestedCount={contestedCount}
       credits={phone ? credits?.(true) : undefined}
       day={day}
       details={details}

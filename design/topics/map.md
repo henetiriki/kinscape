@@ -42,6 +42,7 @@ Every map visual is something MapLibre GL can draw: flat fills, solid or dashed 
 | Changed border (MAP-11) | `map.changed` (`--brand`), fades out                                                                             |
 | Polity fills            | `map.polity`, keyed by Polity id; `default` for any other (muted tints of similar lightness)                     |
 | Approximate area        | `map.area.fill`, `map.area.colour` dots, `map.area.width`, `map.area.dot-gap`; context label in `map.area.label` |
+| Approximate area label  | Wraps at `map.area.max-width`, the width of a Polity label                                                       |
 | Contested hatch         | 45° stripes, 3px in 9px, `map.hatch`                                                                             |
 | Land texture            | `map.texture.opacity`; under the borders                                                                         |
 | Polity label            | Public Sans SemiBold, uppercase; `map.polity-label`; contested note in italic `map.contested-label`              |

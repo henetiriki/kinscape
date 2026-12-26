@@ -130,5 +130,7 @@ The tech lead, or a local session that the tech lead starts, runs steps 3 to 5 a
 
 ## Deviations
 
-- `NoticeCard` card `height` is 820, a guess. The gallery check confirms it.
+- Big: #1679 and step 5.4 allow only three snapshots to change, but `design:export` rewrites 48. The new bundle moves CSS declarations and renames the `NoticeCard` classes, with no visual value changed.
+- The local export did not run on the edited boards (step 7.2). The tech lead left the snapshots to CI.
+- `NoticeCard` card `height` is 820.
 - `NoPinsNotice.test.tsx` lists action buttons with a helper that skips Close.

@@ -91,7 +91,7 @@
       "validTo": null
     },
     {
-      "name": "Gcaleka",
+      "name": "Galeka (Gcaleka)",
       "polity": "gcaleka",
       "validFrom": 35794,
       "validTo": 71572
@@ -127,7 +127,7 @@
       "validTo": 22280
     },
     {
-      "name": "Gqunukhwebe",
+      "name": "Gunukwebe (Gqunukhwebe)",
       "polity": "gqunukhwebe",
       "validFrom": 44925,
       "validTo": 71572
@@ -217,7 +217,7 @@
       "validTo": 71572
     },
     {
-      "name": "Mpondo",
+      "name": "Pondo (Mpondo)",
       "polity": "mpondo",
       "validFrom": 36524,
       "validTo": 71572
@@ -241,7 +241,7 @@
       "validTo": 71572
     },
     {
-      "name": "Ngqika",
+      "name": "Gaika (Ngqika)",
       "polity": "ngqika",
       "validFrom": 44925,
       "validTo": 71572
@@ -301,7 +301,7 @@
       "validTo": null
     },
     {
-      "name": "Thembu",
+      "name": "Tembu (Thembu)",
       "polity": "thembu",
       "validFrom": 36524,
       "validTo": 71572
@@ -410,6 +410,9 @@
       "id": "attaqua"
     },
     {
+      "id": "british-kaffraria"
+    },
+    {
       "id": "cape-colony"
     },
     {
@@ -420,6 +423,9 @@
     },
     {
       "id": "cochoqua"
+    },
+    {
+      "id": "colony-of-natal"
     },
     {
       "id": "eastern-cape"
@@ -485,6 +491,9 @@
       "id": "little-namaqua"
     },
     {
+      "id": "lydenburg"
+    },
+    {
       "id": "mpondo"
     },
     {
@@ -492,6 +501,9 @@
     },
     {
       "id": "natal"
+    },
+    {
+      "id": "natalia"
     },
     {
       "id": "ndlambe"
@@ -509,7 +521,16 @@
       "id": "orange-free-state"
     },
     {
+      "id": "orange-free-state-republic"
+    },
+    {
+      "id": "orange-river-sovereignty"
+    },
+    {
       "id": "outeniqua"
+    },
+    {
+      "id": "potchefstroom"
     },
     {
       "id": "queen-adelaide-province"
@@ -518,13 +539,28 @@
       "id": "south-africa"
     },
     {
+      "id": "south-african-republic"
+    },
+    {
       "id": "thembu"
     },
     {
       "id": "transvaal"
     },
     {
+      "id": "utrecht"
+    },
+    {
       "id": "western-cape"
+    },
+    {
+      "id": "winburg"
+    },
+    {
+      "id": "winburg-potchefstroom"
+    },
+    {
+      "id": "zoutpansberg"
     }
   ],
   "types": [

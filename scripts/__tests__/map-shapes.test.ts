@@ -8,6 +8,7 @@ import type { MapShapesConfig as Config } from '@ks/scripts/types.ts';
 import polities from '@ks/data/polities.json' with { type: 'json' };
 import sources from '@ks/data/sources.json' with { type: 'json' };
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { PRECISIONS } from '@ks/lib/domain/map/map-date.mts';
 import {
   makeRoot,
   removeRoot,
@@ -516,7 +517,7 @@ it('gives each committed shape a note with a page, and a precision', () => {
   ).toEqual([]);
   expect(
     committed
-      .filter(({ precision }) => !['day', 'month', 'year'].includes(precision))
+      .filter(({ precision }) => !PRECISIONS.includes(precision))
       .map(({ label }) => label)
   ).toEqual([]);
 });

@@ -13,6 +13,7 @@ import {
   redrawTimes,
 } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
+import { escapeRegExp } from '@ks/lib/design/cards.mts';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 // BND-10, MAP-05: the areas of African polities have a panel row of their own.
@@ -72,9 +73,6 @@ const openAt1800 = async (
 const row = (page: Page, name: string) =>
   page.getByRole('checkbox', { exact: true, name });
 
-/** A pattern for `text`, with each bracket as itself. */
-const literal = (text: string) => text.replaceAll(/[()]/g, String.raw`\$&`);
-
 // BND-10, MAP-07
 for (const area of AREAS) {
   test(`a click inside the area of the ${area.polity} names it "${area.name}", with "Approximate area"`, async ({
@@ -85,7 +83,7 @@ for (const area of AREAS) {
 
     await page.mouse.click(at.x, at.y);
     await expect(clickPopup(page)).toContainText(
-      new RegExp(`${literal(area.name)}\\s*Approximate area`)
+      new RegExp(`${escapeRegExp(area.name)}\\s*Approximate area`)
     );
   });
 }

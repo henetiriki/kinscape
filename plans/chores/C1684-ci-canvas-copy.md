@@ -2,7 +2,7 @@
 
 - **Spec:** #1684
 - **Requirement IDs:** None: a process Chore.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -39,7 +39,7 @@ Drift from the refresh:
 - **B.** Each snapshot, JPG or card image in the table adds the label. About 5 lines. A plan that only names a file that the workflow renders again then gets `hand-back` with no reason.
 - **Other:** your own.
 
-Recommended: A, because it matches the done check and gives no label to a plan that CI can build.
+**Answer: A** (@henetiriki)
 
 **D2 · Which builds add `ready-after-render`** · Decides: Tech lead
 
@@ -49,7 +49,7 @@ The Chore says that a build that changes `design/canvas/` and passes the ready c
 - **B.** The build adds it after each passed ready check. The render then marks a `hand-back` PR ready before the local session builds its rows.
 - **Other:** your own.
 
-Recommended: A, because a PR with work for a local session must stay a draft.
+**Answer: A** (@henetiriki)
 
 Plan decisions:
 
@@ -61,7 +61,7 @@ Plan decisions:
 - **B.** `CANVAS.md` tells the session to copy the names from `export.json`. No code. A session can miss a name.
 - **Other:** your own.
 
-Recommended: A, because the script reads the list and no name goes missing.
+**Answer: A** (@henetiriki)
 
 **D4 · Size** · Decides: Tech lead
 
@@ -71,7 +71,7 @@ The counted diff will pass the cap of 660 lines in `scripts/pr-checks.mts`. The 
 - **B.** Split: one Chore for the copy, the label and the render, and one for the local container.
 - **Other:** your own.
 
-Recommended: A, because the parts change the same sections of `CANVAS.md` and `scope.md`.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

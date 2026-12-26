@@ -2,11 +2,11 @@ import type { CanvasStale as Stale } from '#ks/scripts/types.ts';
 
 import { checksums } from '#ks/scripts/design-system-publish.mts';
 
-const BUILD = '.design-system/project';
-const COPY = 'design/canvas/project/ds/kinscape';
+export const BUILD = '.design-system/project';
+export const COPY = 'design/canvas/project/ds/kinscape';
 const ASSETS = 'project/assets/';
 const STEPS =
-  'Run steps 3 to 5 of Changing the design system (`design/CANVAS.md`) in a local session.';
+  'Run `npm run design-system` and `npm run design-system:copy`, then commit the copy.';
 
 /** Each file that the build and the canvas copy hold differently, by path. The publish writes `assets/`, so it never counts. */
 export const staleFiles = (

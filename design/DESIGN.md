@@ -162,7 +162,7 @@ People, pins and boundary shapes in the JPGs are illustrative, not data.
 
 `npm run design:check` renders each screen in `screens.json` beside its HTML snapshot and ignores the map. It writes the differences to `test-results/design/`. Every screen is `blocking`: CI fails above the threshold. It also opens each screen at 200% root text size, and CI fails on each failure: see [Units](topics/tokens.md#units).
 
-[CANVAS.md](CANVAS.md) gives the path for a design. It also says how to refresh the canvas copy and make the snapshots and JPGs.
+[CANVAS.md](CANVAS.md) gives the path for a design. It also says how [the canvas copy](CANVAS.md#the-canvas-copy) is written, how a local session runs [Syncing the canvas](CANVAS.md#syncing-the-canvas), and how to make the snapshots and JPGs.
 
 ### Proposed screens
 

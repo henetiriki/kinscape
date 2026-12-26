@@ -2,16 +2,25 @@ name: 'Design: Render snapshots'
 
 # Exports the HTML snapshots (design/source/*.html) from design/canvas/, renders every JPG
 # (design/*.jpg) and every card image (design/cards/*.png) in the Playwright image that the design
-# check runs in, and commits the files that changed to the branch that the run uses. Run it by
-# hand from the Actions tab (or `gh workflow run design-agent-shots.yml --ref <branch>`) after a
-# change to a canvas board or a component, or when the design check fails on text edges.
+# check runs in, and commits the files that changed to the branch that the run uses. A push by the
+# bot that changes design/canvas/ starts it. A person starts it by hand from the Actions tab (or
+# `gh workflow run design-agent-shots.yml --ref <branch>`) after a change to a canvas board or a
+# component, or when the design check fails on text edges.
 # `scripts/ci-container.sh <npm script>` runs a design command in the same image on your machine.
 # This workflow is still the proof of the snapshots, the JPGs and the card images.
 #
-# The commit is pushed with the bot's token, so CI runs on it. A push never starts this workflow,
-# so it cannot loop. A run on a branch that has moved since is rejected, never forced.
+# The commit is pushed with the bot's token, so CI runs on it. The commit changes no path under
+# design/canvas/, so it starts no second run. A run on a branch that has moved since is rejected,
+# never forced.
+#
+# The `finish` job runs scripts/render-ready.mts from main. After a good run it marks the PR of the
+# branch ready if the PR has the label `ready-after-render`. After a failed run it comments the run
+# link.
 
 on:
+  push:
+    branches-ignore: [main]
+    paths: ['design/canvas/**']
   workflow_dispatch:
 
 permissions:
@@ -27,8 +36,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Refuses main and non-branches, then reads the Playwright image (see ci.yml).
+  # Refuses main and non-branches, then reads the Playwright image (see ci.yml). A push starts the
+  # run only if the bot made it: a person pushes a board and then runs the workflow by hand.
   setup:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.actor == vars.KINSCAPE_BOT_LOGIN }}
     runs-on: ubuntu-latest
     outputs:
       image: ${{ steps.pin.outputs.image }}
@@ -131,3 +142,42 @@ jobs:
           BOT_ID: ${{ vars.KINSCAPE_BOT_ID }}
           BOT_LOGIN: ${{ vars.KINSCAPE_BOT_LOGIN }}
           REF: ${{ github.ref }}
+
+  # Marks the PR of the branch ready after a good run, or comments the run link after a failed one.
+  # It runs main's script, never the branch's. Its token can write pull requests and nothing else.
+  # A cancelled run, and a run that setup refused, leave the PR as it is.
+  finish:
+    needs: [setup, render, commit]
+    if: ${{ !cancelled() && needs.setup.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the script from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts
+            package.json
+            .nvmrc
+          persist-credentials: false
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Create the bot's token
+        id: bot
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.KINSCAPE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.KINSCAPE_APP_PRIVATE_KEY }}
+          permission-pull-requests: write
+      # A skipped `commit` job means no snapshot changed: the render still passed.
+      - name: Mark the PR ready, or comment
+        run: node scripts/render-ready.mts "$BRANCH" "$RESULT" "$RUN_URL"
+        env:
+          BRANCH: ${{ github.ref_name }}
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          RESULT: ${{ needs.render.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.commit.result) && 'success' || 'failure' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

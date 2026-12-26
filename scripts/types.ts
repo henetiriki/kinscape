@@ -172,6 +172,9 @@ export type PrepareMapDataDeps = {
   ) => Promise<Uint8Array>;
 };
 
+/** The `gh` call of `render-ready.mts`; a test passes a fake. */
+export type RenderReadyDeps = { gh: Gh };
+
 /** A check run or a commit status in `statusCheckRollup` of `gh pr list`. */
 export type RollupItem =
   | {

@@ -29,7 +29,7 @@ Omit any section that would only say "none".
 
 ## Files that change
 
-<!-- List each test that the failing-tests rule (.claude/rules/topics/tests.md) names. Origin: `planned` or `additional` (.claude/rules/topics/plans.md#files-table). -->
+<!-- List each test that the failing-tests rule (.claude/rules/topics/tests.md) names. Origin: `planned` or `additional` (.claude/rules/topics/plans.md#files-table). Write `deleted` in the third cell of a row that deletes a snapshot, a JPG or a card image: that row adds `hand-back`. -->
 
 | File | Origin  | New / changed | What |
 | ---- | ------- | ------------- | ---- |
@@ -37,7 +37,7 @@ Omit any section that would only say "none".
 
 ## Order of work
 
-<!-- A change to a design system input: list the steps that the _Issue text_ of [Changing the design system](../design/CANVAS.md#changing-the-design-system) gives. Say who runs steps 3 to 5, as the design-system rule (.claude/rules/topics/scope.md) says. -->
+<!-- A change to a design system input: list the steps that the _Issue text_ of [Changing the design system](../design/CANVAS.md#changing-the-design-system) gives. Say who runs each step: a CI run does steps 1 to 3 and a local session does step 4, as the design-system rule (.claude/rules/topics/scope.md) says. -->
 
 1.
 

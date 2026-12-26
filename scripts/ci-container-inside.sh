@@ -2,7 +2,7 @@
 # The steps that scripts/ci-container.sh runs in the CI Playwright image.
 #
 # Usage: scripts/ci-container-inside.sh <npm script> [args]
-#   Installs the Node of .nvmrc, runs `npm ci`, then runs the npm script with the arguments after `--`.
+#   Installs the Node of .nvmrc, runs `npm ci` unless the stamp in node_modules matches, then runs the npm script with the arguments after `--`.
 #   e2e also migrates and seeds the database first.
 set -euo pipefail
 
@@ -57,7 +57,17 @@ install_node
 export PATH="$NODE_DIR/current/bin:$PATH"
 mkdir -p "$HOME"
 
-npm ci
+# The stamp of the last good `npm ci`: the hash of the lock file and the Node version. Delete it
+# first, so an `npm ci` that stops before its end leaves no stamp.
+stamp=node_modules/.ks-lock
+want="$(sha256sum package-lock.json | cut -d' ' -f1) $(node --version)"
+
+if [ "$(cat "$stamp" 2>/dev/null || true)" != "$want" ]; then
+  rm -f "$stamp"
+  npm ci
+  mkdir -p node_modules
+  echo "$want" >"$stamp"
+fi
 
 if [ "$1" = e2e ]; then
   npm run db:migrate

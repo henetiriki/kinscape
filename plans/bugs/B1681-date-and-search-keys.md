@@ -136,4 +136,5 @@ The row says that Close on a notice card gives the slider the focus. `main` has 
 - The e2e test focuses the map canvas with `focus()`, not a click: a Pin marker covers the canvas centre.
 - The workflow changed 86 snapshots, not 80. The 6 phone snapshots show only the new `aria-keyshortcuts` of the slider, not the hint.
 - The copy step changed `ds/kinscape/components/bundle.js`. The CI build did not commit it.
+- The `/` check after a direct load of People presses until the field has the focus, and the test is `test.slow()`. CI failed twice: `settled` returns before the 2000-row list hydrates, and the key listener starts with the hydration.
 - The modal and menu guard reads the document, not `event.target`. A review found that a key with the focus on `body` passed the target check.

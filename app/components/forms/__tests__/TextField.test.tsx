@@ -209,6 +209,41 @@ it('focuses the field on its shortcut unless a text input has focus', () => {
   expect(search).not.toHaveFocus();
 });
 
+// EXP-04
+it('takes its shortcut from a slider, a radio button and a checkbox', () => {
+  render(
+    <>
+      <input aria-label='Slider' type='range' />
+      <input aria-label='Option' type='radio' />
+      <input aria-label='Layer' type='checkbox' />
+      <TextField hideLabel label='Search' shortcut='/' type='search' />
+    </>
+  );
+
+  const search = screen.getByRole('searchbox');
+
+  ['Slider', 'Option', 'Layer'].forEach(name => {
+    search.blur();
+    fireEvent.keyDown(screen.getByLabelText(name), { key: '/' });
+    expect(search).toHaveFocus();
+  });
+});
+
+// PPL-01
+it('leaves the key uncancelled for a second field when its own is inert', () => {
+  render(
+    <>
+      <div inert>
+        <TextField hideLabel label='Hidden' shortcut='/' type='search' />
+      </div>
+      <TextField hideLabel label='Shown' shortcut='/' type='search' />
+    </>
+  );
+
+  expect(fireEvent.keyDown(document.body, { key: '/' })).toBe(false);
+  expect(screen.getByRole('searchbox', { name: 'Shown' })).toHaveFocus();
+});
+
 // NFR-06
 it('wraps the input in a label box that adds no text to its name', () => {
   render(<TextField label='Place' />);

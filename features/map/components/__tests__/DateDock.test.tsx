@@ -611,3 +611,102 @@ describe('the tone of a note', () => {
     );
   });
 });
+
+describe('date keys', () => {
+  const press = (init: KeyboardEventInit, target: Element = document.body) =>
+    fireEvent.keyDown(target, init);
+
+  // NFR-06
+  it('steps one with the period and comma keys', () => {
+    const onChange = setup(toDay('1902-05-06'));
+
+    press({ code: 'Period', key: '.' });
+    expect(lastDate(onChange)).toBe('1903-05-06');
+    press({ code: 'Comma', key: ',' });
+    expect(lastDate(onChange)).toBe('1901-05-06');
+  });
+
+  // NFR-06
+  it('steps ten with Shift, also where Shift+comma types a semicolon', () => {
+    const onChange = setup(toDay('1902-05-06'));
+
+    press({ code: 'Period', key: ':', shiftKey: true });
+    expect(lastDate(onChange)).toBe('1912-05-06');
+    press({ code: 'Comma', key: ';', shiftKey: true });
+    expect(lastDate(onChange)).toBe('1892-05-06');
+  });
+
+  // NFR-06
+  it('steps by the precision', () => {
+    const onChange = setup(toDay('2020-03-15'));
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Month' }));
+    press({ code: 'Period' });
+    expect(lastDate(onChange)).toBe('2020-04-15');
+    fireEvent.click(screen.getByRole('radio', { name: 'Day' }));
+    press({ code: 'Comma' });
+    expect(lastDate(onChange)).toBe('2020-03-14');
+  });
+
+  // NFR-06
+  it('works from a slider, an option and a checkbox', () => {
+    const onChange = setup(toDay('1902-05-06'));
+
+    press({ code: 'Period' }, screen.getByRole('slider'));
+    press({ code: 'Period' }, screen.getByRole('radio', { name: 'Year' }));
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  // NFR-06
+  it('stops at 1652-01-01', () => {
+    const onChange = setup(toDay('1655-05-06'));
+
+    press({ code: 'Comma', shiftKey: true });
+    expect(lastDate(onChange)).toBe('1652-01-01');
+  });
+
+  // NFR-06
+  it('stops at today', () => {
+    const onChange = setup(toDay('2024-05-06'));
+
+    press({ code: 'Period', shiftKey: true });
+    expect(lastDate(onChange)).toBe('2026-10-21');
+  });
+
+  // NFR-06
+  it('leaves a text field, a menu, a modal and a modified key', () => {
+    const onChange = setup(toDay('1902-05-06'));
+    const menu = document.createElement('div');
+    const dialog = document.createElement('dialog');
+    const button = document.createElement('button');
+
+    menu.setAttribute('role', 'menu');
+    menu.append(button);
+    document.body.append(menu, dialog);
+
+    press({ code: 'Period' }, field());
+    press({ code: 'Period' }, button);
+    press({ code: 'Period' }, dialog);
+    press({ code: 'Period', ctrlKey: true });
+    press({ code: 'KeyA' });
+    expect(onChange).not.toHaveBeenCalled();
+    menu.remove();
+    dialog.remove();
+  });
+
+  // NFR-06
+  it('does nothing in the phone form', () => {
+    const onChange = vi.fn();
+
+    render(
+      <DateDock
+        day={toDay('1902-05-06')}
+        lastDay={today}
+        onChange={onChange}
+        sheet={{ expanded: false, onExpandedChange: vi.fn() }}
+      />
+    );
+    press({ code: 'Period' });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});

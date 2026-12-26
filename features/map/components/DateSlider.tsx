@@ -8,6 +8,7 @@ import type { ContestedYears } from '@ks/lib/ui/types';
 
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
+  BIG_STEP,
   dayFromSlider,
   sliderMax,
   sliderValue,
@@ -21,7 +22,6 @@ const FIRST_YEAR = 1652;
 const LABEL_EVERY = 50;
 /** A year label closer than this to the end gives way to "Today". */
 const LABEL_GAP = 0.05;
-const SHIFT_STEPS = 10;
 
 /** Where a mark sits along the slider, 0 to 1, as the thumb would. */
 const at = (year: number, precision: Precision, lastDay: Day): number => {
@@ -147,7 +147,7 @@ export const DateSlider = ({
         <Years labels={labels} lastDay={lastDay} precision={precision} />
       </div>
       <input
-        aria-keyshortcuts='Shift+ArrowLeft Shift+ArrowRight'
+        aria-keyshortcuts=', . Shift+, Shift+. Shift+ArrowLeft Shift+ArrowRight'
         aria-label='Map date'
         max={max}
         min={0}
@@ -158,7 +158,7 @@ export const DateSlider = ({
           if (!event.shiftKey || !sign) return;
 
           event.preventDefault();
-          move(Math.min(Math.max(value + sign * SHIFT_STEPS, 0), max));
+          move(Math.min(Math.max(value + sign * BIG_STEP, 0), max));
         }}
         step={1}
         type='range'

@@ -16,6 +16,9 @@ export const coarserPrecision = (a: Precision, b: Precision): Precision =>
 /** The first Map date: 1652-01-01. */
 export const MIN_DAY: Day = asDay(0);
 
+/** The steps that Shift adds to a date key or a slider arrow. */
+export const BIG_STEP = 10;
+
 const FIRST_YEAR = 1652;
 
 /** Days since 1652-01-01 for the calendar day of `date`, in UTC. */

@@ -260,6 +260,45 @@ test('keyboard: Space on the checkbox, Tab order, arrows in Precision', async ({
   await expect(page.getByRole('slider', { name: 'Map date' })).toBeFocused();
 });
 
+// NFR-06, EXP-04: the page keys work from the map, the slider and the option groups.
+test('date keys and "/" work from the map, the slider and Month', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await settled(page);
+  await typeDate(page, '1902');
+  await expect(dateField(page)).toHaveValue('1902');
+
+  await page.locator('canvas.maplibregl-canvas').focus();
+  await page.keyboard.press('.');
+  await expect(dateField(page)).toHaveValue('1903');
+  await page.keyboard.press('Shift+Comma');
+  await expect(dateField(page)).toHaveValue('1893');
+  // The arrow keys stay with the map.
+  await page.keyboard.press('ArrowLeft');
+  await expect(dateField(page)).toHaveValue('1893');
+
+  const search = page.getByRole('combobox', {
+    name: 'Search people and places',
+  });
+
+  await slider(page).focus();
+  await page.keyboard.press('Comma');
+  await expect(dateField(page)).toHaveValue('1892');
+  await page.keyboard.press('/');
+  await expect(search).toBeFocused();
+
+  await page.getByRole('radio', { name: 'Month' }).click();
+  await page.keyboard.press('Period');
+  await expect(dateField(page)).toHaveValue('1892-02');
+  await page.keyboard.press('/');
+  await expect(search).toBeFocused();
+
+  await page.getByRole('checkbox', { exact: true, name: 'Polities' }).focus();
+  await page.keyboard.press('/');
+  await expect(search).toBeFocused();
+});
+
 // NFR-05, NFR-06: the thumb grows with the text, and the input grows with the thumb.
 test.describe('at 200% text', () => {
   test.use({ viewport: { height: 900, width: 1440 } });

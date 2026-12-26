@@ -1,6 +1,7 @@
 import type { BoundaryVersion, Day } from '#ks/lib/domain/boundaries/types.ts';
 import type {
   BorderFeature,
+  BorderKind,
   Coast,
   CoastIndex,
   Point,
@@ -169,7 +170,8 @@ const chainKey = ({ low, points }: Chain): string =>
 
 /** Extends the line of an equal chain of the period before, else starts a new line (one line over a change in part). */
 const mergeAcross = (
-  periods: { chains: Chain[]; period: Period }[]
+  periods: { chains: Chain[]; period: Period }[],
+  kind: BorderKind
 ): BorderFeature[] => {
   const features: BorderFeature[] = [];
   let open = new Map<string, BorderFeature>();
@@ -189,7 +191,7 @@ const mergeAcross = (
           geometry: { coordinates: chain.points, type: 'LineString' },
           properties: {
             confidence: chain.low ? 'low' : 'high',
-            kind: 'border',
+            kind,
             validFrom: period.from,
             validTo: period.to,
           },
@@ -209,11 +211,13 @@ const mergeAcross = (
 
 /**
  * One line for each border and none on the coast. Each period of the Boundary versions gives
- * chains of the edges that are not coast; an equal chain over two periods is one line.
+ * chains of the edges that are not coast; an equal chain over two periods is one line. `kind` is
+ * `area-border` for the versions of areas, so the colony lines and the area lines stay apart.
  */
 export const borderLines = (
   boundaries: BoundaryVersion[],
-  coast: Coast
+  coast: Coast,
+  kind: BorderKind = 'border'
 ): BorderFeature[] => {
   const index = coastIndex(coast);
 
@@ -228,6 +232,7 @@ export const borderLines = (
         ],
         period,
       };
-    })
+    }),
+    kind
   );
 };

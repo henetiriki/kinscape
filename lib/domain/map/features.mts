@@ -14,7 +14,7 @@ import type {
 
 import { citedSources } from '#ks/lib/domain/boundaries/model.mts';
 import { borderLines } from '#ks/lib/domain/map/borders/borders.mts';
-import { polityVersions } from '#ks/lib/domain/map/coverage.mts';
+import { areaVersions, polityVersions } from '#ks/lib/domain/map/coverage.mts';
 import { overlaps } from '#ks/lib/domain/validity/validity.mts';
 
 /** A fraction of a degree, about 1 km. */
@@ -41,10 +41,10 @@ const labelPoint = (version: BoundaryVersion): number[] => {
 };
 
 /**
- * Every Boundary version as one feature, and one label point per name row of a version that is not an
- * area. Each feature has `validFrom` and `validTo`, so the Map date filter applies. An area has
- * `kind: 'area'` and no label. The colony layer draws none of it, but a click and a Pin still find it
- * (#1662 plan D7).
+ * Every Boundary version as one feature, and one label point per name row of a version. Each feature
+ * has `validFrom` and `validTo`, so the Map date filter applies. An area has `kind: 'area'` and its
+ * label has `kind: 'area-label'`, so the colony layer draws neither, and a click and a Pin still find
+ * it (#1662 plan D7).
  */
 export const polityCollection = (data: BoundaryData): PolityCollection => ({
   features: [
@@ -63,15 +63,12 @@ export const polityCollection = (data: BoundaryData): PolityCollection => ({
     ...data.names.flatMap((row): PolityFeature[] =>
       data.boundaries
         .filter(
-          version =>
-            version.level !== 'area' &&
-            version.polity === row.polity &&
-            overlaps(version, row)
+          version => version.polity === row.polity && overlaps(version, row)
         )
         .map((version): PolityFeature => ({
           geometry: { coordinates: labelPoint(version), type: 'Point' },
           properties: {
-            kind: 'label',
+            kind: version.level === 'area' ? 'area-label' : 'label',
             name: row.name,
             polity: row.polity,
             validFrom: Math.max(row.validFrom, version.validFrom),
@@ -103,7 +100,11 @@ export const boundaryFile = (
   const { features, type } = polityCollection(data);
 
   return {
-    features: [...features, ...borderLines(polityVersions(data), coast)],
+    features: [
+      ...features,
+      ...borderLines(polityVersions(data), coast),
+      ...borderLines(areaVersions(data), coast, 'area-border'),
+    ],
     names: data.names,
     parents: data.parents,
     sources: citedSources(data),

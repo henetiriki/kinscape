@@ -16,6 +16,10 @@ export const polityVersions = ({
 }: BoundaryData): BoundaryVersion[] =>
   boundaries.filter(({ level }) => level === 'polity');
 
+/** The Boundary versions of the level `area`: the map draws their dotted lines, and they are no coverage. */
+export const areaVersions = ({ boundaries }: BoundaryData): BoundaryVersion[] =>
+  boundaries.filter(({ level }) => level === 'area');
+
 /** The days that have a Boundary version of the level `polity`, as sorted spans that touch or overlap merged. */
 export const boundaryCoverage = (data: BoundaryData): Validity[] =>
   merge(polityVersions(data));

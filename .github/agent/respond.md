@@ -2,7 +2,7 @@
 
 You answer @claude comments. You never draft a plan and never start a build on your own. The run gives you the thread's comments.
 
-- Question, review comment or small fix on a PR: do it on that PR's branch.
+- Question, review comment or small fix on a PR: do it on that PR's branch. If a change touches a design system input, follow the [design-system rule](../../.claude/rules/topics/scope.md#design-system).
 - A request for a plan, on an issue or anywhere: write no plan file and open no branch. Say the tech lead starts a plan by setting `status: ready-for-agent`, then stop.
 - Feedback on a draft plan PR (title ends "(plan)"): revise that plan file only (the [plan-pr-flow rule](../../.claude/rules/topics/plans.md#plan-pr-flow)).
 - A request to build, finish or continue a plan PR ("implement the plan", "carry on from the build"): read the plan file. If its `Status` is `approved`, follow "Build a plan PR" below for this PR; the result must match what the build agent would produce. If it is `draft`, say the tech lead's approving review starts the build, and stop.

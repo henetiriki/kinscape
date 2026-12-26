@@ -1,27 +1,12 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
+import { useTrees } from '@ks/scripts/__tests__/canvas-trees';
 import { report, run, staleFiles } from '@ks/scripts/canvas-copy-check.mts';
 
 const STEPS =
   'Run `npm run design-system` and `npm run design-system:copy`, then commit the copy.';
 
-let root: string;
-
-const write = (dir: string, path: string, content: string): void => {
-  mkdirSync(dirname(join(root, dir, path)), { recursive: true });
-  writeFileSync(join(root, dir, path), content);
-};
-
-beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'canvas-copy-'));
-});
-
-afterEach(() => {
-  rmSync(root, { force: true, recursive: true });
-});
+const { dir, write } = useTrees('canvas-copy-');
 
 describe('staleFiles', () => {
   it('gives no stale file for the same trees', () => {
@@ -74,9 +59,7 @@ describe('run', () => {
 
     const lines: string[] = [];
 
-    expect(
-      run(join(root, 'build'), join(root, 'copy'), l => lines.push(l))
-    ).toBe(0);
+    expect(run(dir('build'), dir('copy'), l => lines.push(l))).toBe(0);
     expect(lines).toEqual([]);
   });
 
@@ -88,9 +71,7 @@ describe('run', () => {
 
     const lines: string[] = [];
 
-    expect(
-      run(join(root, 'build'), join(root, 'copy'), l => lines.push(l))
-    ).toBe(1);
+    expect(run(dir('build'), dir('copy'), l => lines.push(l))).toBe(1);
     expect(lines).toEqual([
       '::error file=design/canvas/project/ds/kinscape/a.html::a.html differs',
       '::error file=design/canvas/project/ds/kinscape/b.html::b.html missing',

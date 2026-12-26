@@ -1,9 +1,8 @@
 import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { BUILD, COPY, staleFiles } from '#ks/scripts/canvas-copy-check.mts';
 import { checksums } from '#ks/scripts/design-system-publish.mts';
-
-import { BUILD, COPY, staleFiles } from './canvas-copy-check.mts';
 
 // Writes the canvas copy of the design system from the build output (`npm run design-system`). It
 // uses the stale list of canvas-copy-check.mts, so both scripts share one skip list: `assets/` and

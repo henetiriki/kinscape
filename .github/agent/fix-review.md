@@ -18,12 +18,14 @@ Then run `gh pr checks <n>`. Each failed check on the PR head is a finding. Read
 
 ## The fix
 
-If a finding needs no code or plan change, leave its thread for a person.
+Never edit a hand-back path ([`HAND_BACK`](../../.claude/rules/topics/scope.md#hand-back)). If a finding needs no code or plan change, or a hand-back path, leave its thread for a person. Name each hand-back finding for a local session in the final comment.
+
+If a fix changes a [design system input](../../design/CANVAS.md#changing-the-design-system), make it. Name steps 2 to 5 for a local session. If a board shows the change, name step 7.
 
 Do these steps in order. The push starts the next review, so it comes last:
 
 1. Fix the findings. Run the checks that the [checks-per-run table](../../.claude/rules/topics/tests.md#checks-per-run) gives a fix review.
-2. Commit the fixes.
+2. Stage the fixes (`git add -A`). Run `npm run hand-back:check -- origin/<headRefName>`. Undo each change that it lists. Commit.
 3. Reply on each thread. Write "Fixed in <sha>." for a fix. Give the reason for a thread that you judged wrong or left for a person. Run `npm run review:threads -- reply <n> <thread id> <<'EOF'` with the text below.
 4. Resolve each thread that you fixed or judged wrong (`npm run review:threads -- resolve <n> <thread id>`). Leave a thread for a person open.
 5. If the work changed, update the PR title and body ([title-and-body rule](../../.claude/rules/topics/pull-requests.md#title-and-body)).
@@ -40,4 +42,4 @@ If the push fails, do these steps:
 - If the merge fails, run `git merge --abort`. Push nothing. Post the failure comment.
 - If the second push fails, post the failure comment.
 
-The failure comment is one PR comment that says the fixes are not on the branch, and why.
+The failure comment says that the fixes are not on the branch, and why.

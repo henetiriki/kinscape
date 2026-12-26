@@ -16,9 +16,27 @@ A Bug or Chore takes the same path; below, "Spec" means all three. Branch names,
 
    A draft runs only the words check.
 
-4. Claude reviews each ready pull request. It skips Dependabot's PRs, the bot's action-pin PR (a person's push gets a review) and `plans/`-only PRs. A change to `claude-code-review.yml` gets a comment. `Review` is a required check: it fails while a finding is open or `Run Claude` has failed, and a skipped PR gets a green one. To clear a wrong finding, reply with the reason, resolve the thread and comment `/recheck`. Only `Review` runs again. The tech lead adds the `fix-review` label to have Claude fix the findings and push. The run removes the label, and the push starts a new review. A fork or `hand-back` PR never runs. A draft, or anyone else's label, does nothing and the label stays. When the PR is ready, remove the label and add it again.
+4. Claude reviews each ready pull request. It skips these PRs:
+   - Dependabot's PRs.
+   - The bot's action-pin PR. A person's push to it gets a review.
+   - `plans/`-only PRs.
+
+   A change to `claude-code-review.yml` gets a comment. `Review` is a required check. It fails while a finding is open or `Run Claude` has failed. A skipped PR gets a green one.
+
+   To clear a wrong finding, do these steps:
+   1. Reply with the reason.
+   2. Resolve the thread.
+   3. Comment `/recheck`. Only `Review` runs again.
+
+   The tech lead adds the `fix-review` label to have Claude fix the findings and push. The run removes the label, and the push starts a new review.
+   - A fork PR never runs.
+   - A `hand-back` PR runs. The run never edits a hand-back path ([hand-back rule](../.claude/rules/topics/scope.md#hand-back)).
+   - A draft, or anyone else's label, does nothing. The label stays.
+
+   When the PR is ready, remove the label and add it again.
+
 5. The tech lead adds `resolve-conflict` to have Claude merge `main` into the PR and push, or comment why not. As `fix-review`, but a draft runs too.
-6. For a `hand-back` PR, CI builds the rows that are not hand-back paths ([hand-back rule](../.claude/rules/topics/scope.md#hand-back)). Then the tech lead runs [`/build-local <n>`](../.claude/skills/build-local/SKILL.md) or [`/fix-review-local <n>`](../.claude/skills/fix-review-local/SKILL.md) in a local session.
+6. For a `hand-back` PR, CI builds the rows that are not hand-back paths ([hand-back rule](../.claude/rules/topics/scope.md#hand-back)). Then the tech lead runs [`/build-local <n>`](../.claude/skills/build-local/SKILL.md) in a local session. A finding on a hand-back path goes to [`/fix-review-local <n>`](../.claude/skills/fix-review-local/SKILL.md).
 
 ### If a run stalls
 

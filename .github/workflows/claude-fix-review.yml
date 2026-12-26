@@ -2,10 +2,9 @@ name: 'Claude: Fix review'
 
 # The title shown for each run in the Actions tab:
 #   "Fix review: <title>"         - the repo owner (the tech lead) added the label `fix-review` to an open, ready
-#                                   PR from a branch in this repo that is not a `hand-back`, so Claude fixes
-#                                   the review's findings
-#   "Skipped Fix review: <title>" - anything else (another label, another person's, a draft, a fork, a
-#                                   hand-back), so nothing runs
+#                                   PR from a branch in this repo, so Claude fixes the review's findings
+#   "Skipped Fix review: <title>" - anything else (another label, another person's, a draft, a fork), so
+#                                   nothing runs
 # This repeats the `if:` of the `fix` job (run-name cannot see job results): change them together.
 run-name: >-
   ${{
@@ -13,7 +12,6 @@ run-name: >-
     github.event.pull_request.state == 'open' &&
     !github.event.pull_request.draft &&
     github.event.pull_request.head.repo.full_name == github.repository &&
-    !contains(github.event.pull_request.labels.*.name, 'hand-back') &&
     github.actor == github.repository_owner &&
     format('Fix review: {0}', github.event.pull_request.title) ||
     format('Skipped Fix review: {0}', github.event.pull_request.title)
@@ -36,9 +34,10 @@ jobs:
   # Claude reads the review's findings on the PR, fixes them on its branch and comments with the
   # result (.github/agent/fix-review.md). Runs when the repo owner adds the label to an open PR that
   # is not a draft and whose branch is in this repo: a fork's code and secrets stay apart. Only the
-  # tech lead starts a run that pushes (as claude-plan.yml has it), and a `hand-back` PR is theirs
-  # to build (.claude/rules/topics/scope.md#hand-back). The shared runner is the pinned commit below, and queues
-  # behind any other run on the PR (concurrency group `thread-<n>`).
+  # tech lead starts a run that pushes (as claude-plan.yml has it). A `hand-back` PR runs too: the
+  # prompt tells the run to edit no hand-back path (.claude/rules/topics/scope.md#hand-back), and
+  # `npm run hand-back:check` finds a path that it edited. The shared runner is the pinned commit
+  # below, and queues behind any other run on the PR (concurrency group `thread-<n>`).
   fix:
     # The Actions graph shows the runner's jobs under this name: "Fix review / Gate", "Fix review / Run Claude", "Fix review / Result".
     name: Fix review
@@ -47,7 +46,6 @@ jobs:
       github.event.pull_request.state == 'open' &&
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      !contains(github.event.pull_request.labels.*.name, 'hand-back') &&
       github.actor == github.repository_owner
     uses: henetiriki/kinscape/.github/workflows/claude-run.yml@72693c12607021a3e1572a826386bc0166e79597
     with:

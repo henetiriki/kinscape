@@ -11,6 +11,9 @@ const [researcher] = FIXTURES;
 
 const group = (page: Page) =>
   page.getByRole('button', { name: /^No known place · \d+ Pins?$/ });
+// The borders card at 1850 has a Close too, so the lookup stays in the list dialog.
+const close = (page: Page) =>
+  page.getByRole('dialog').getByRole('button', { name: 'Close' });
 const give = (page: Page) =>
   page.getByRole('button', { name: /^Give a place/ });
 
@@ -34,12 +37,12 @@ test.describe('the ocean list on the researcher Tree', () => {
   }) => {
     await startOcean(page, [RESIDENCE, BIRTH]);
     await group(page).click();
-    await page.getByRole('button', { name: 'Close' }).click();
+    await close(page).click();
     await expect(give(page)).toHaveCount(0);
     await expect(group(page)).toBeFocused();
     await group(page).click();
     // Esc acts in the list, so the list must have the focus first.
-    await expect(page.getByRole('button', { name: 'Close' })).toBeFocused();
+    await expect(close(page)).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(give(page)).toHaveCount(0);
     await expect(group(page)).toBeFocused();

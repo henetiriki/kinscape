@@ -81,7 +81,7 @@ The tech lead, or a local session that the tech lead starts, deletes these gener
 A local session runs the sync only before it publishes a board, so the canvas can differ from `main` between board edits. The sync sets the design system artifact, `project/ds/kinscape/` on the canvas and the records of the canvas in the repo. It compares and publishes no board. The design system address is in the `designSystems` entry of `canvas/project/canvas.json`. Keep the canvas private: a write from outside the organization blocks Claude Code's read access.
 
 - **S.1** Run `/publish-design-system` (its steps send the changed files to the artifact and write `design-system.json` and `checksums.json`).
-- **S.2** List the files of the design system and the canvas files under `project/ds/kinscape/` with `list` and `scope: "files"` (the canvas link is line 1 of `canvas/VERSION`). List no board.
+- **S.2** `list` the files of the design system with `scope: "files"`. `list` the canvas files under `project/ds/kinscape/` the same way. List no board. The canvas link is line 1 of `canvas/VERSION`.
 - **S.3** Read both sides with `read` and `paths`. Compare each pair by sha256. Show the person each changed, new or deleted file.
 - **S.4** `read` the canvas in full. Send the changed and new files with one `publish` to the canvas `url` ([publish rules](../.claude/skills/publish-design-system/tools.md#rules-for-publish-with-the-artifact-tool)). Map each `project/ds/kinscape/<path>` to its source file in `files`. Set a deleted file to `null`.
 - **S.5** Read `project/canvas.json` right before the edit. Set the `version` and `copiedAt` of the `designSystems` entry, and change nothing else. Send it last.

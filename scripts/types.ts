@@ -172,10 +172,10 @@ export type PrepareMapDataDeps = {
   ) => Promise<Uint8Array>;
 };
 
-/** A check run or a commit status in `statusCheckRollup` of `gh pr list`. */
 /** The `gh` call of `render-ready.mts`; a test passes a fake. */
 export type RenderReadyDeps = { gh: Gh };
 
+/** A check run or a commit status in `statusCheckRollup` of `gh pr list`. */
 export type RollupItem =
   | {
       __typename: 'CheckRun';

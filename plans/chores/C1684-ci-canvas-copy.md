@@ -29,6 +29,8 @@
 
 ## Decisions
 
+This Chore reverses [C1303](C1303-plan-heading-hand-back.md) (its Approach and D1): a design system input no longer adds `hand-back`, so `isDesignInput` and the font read go. Issue #1684 asks for this.
+
 Drift from the refresh:
 
 **D1 · How a plan marks a deleted generated file** · Decides: Tech lead
@@ -138,23 +140,23 @@ This Chore changes no design system input.
 
 ## Proof
 
-| Acceptance check                                        | Proven by                                           |
-| ------------------------------------------------------- | --------------------------------------------------- |
-| A CI run's push holds the copy; the compare step passes | `canvas-copy.test.ts`; the `gallery` job on this PR |
-| A second run changes no file                            | `canvas-copy.test.ts`                               |
-| An extra file goes; assets and records stay             | `canvas-copy.test.ts`                               |
-| A conflict in `bundle.js` takes the written copy        | `resolve-conflict.md` review                        |
-| The sync runs before a board publish                    | `CANVAS.md` review                                  |
-| The sync leaves equal sha256 values                     | The sync's own read-back step                       |
-| The three `hand-back` cases                             | `hand-back.test.ts`                                 |
-| A bot push starts the render; its commit starts none    | `design-agent-shots.test.ts`                        |
-| Ready, no snapshot, failure, next good run              | `render-ready.test.ts`                              |
-| A failed check or "Big:" line gives no label            | `build.md` review (D2)                              |
-| A build with no canvas change marks the PR ready        | `build.md` review                                   |
-| The two `npm ci` cases                                  | `ci-container-inside.test.ts`                       |
-| Two boards export only their snapshots                  | `design-export.test.ts`                             |
-| The arm64 result                                        | Deviations                                          |
-| The three texts name one `design:check` command         | Review                                              |
+| Acceptance check                                        | Proven by                                |
+| ------------------------------------------------------- | ---------------------------------------- |
+| A CI run's push holds the copy; the compare step passes | `canvas-copy.test.ts`; `scope.md` review |
+| A second run changes no file                            | `canvas-copy.test.ts`                    |
+| An extra file goes; assets and records stay             | `canvas-copy.test.ts`                    |
+| A conflict in `bundle.js` takes the written copy        | `resolve-conflict.md` review             |
+| The sync runs before a board publish                    | `CANVAS.md` review                       |
+| The sync leaves equal sha256 values                     | The sync's own read-back step            |
+| The three `hand-back` cases                             | `hand-back.test.ts`                      |
+| A bot push starts the render; its commit starts none    | `design-agent-shots.test.ts`             |
+| Ready, no snapshot, failure, next good run              | `render-ready.test.ts`                   |
+| A failed check or "Big:" line gives no label            | `build.md` review (D2)                   |
+| A build with no canvas change marks the PR ready        | `build.md` review                        |
+| The two `npm ci` cases                                  | `ci-container-inside.test.ts`            |
+| Two boards export only their snapshots                  | `design-export.test.ts`                  |
+| The arm64 result                                        | Deviations                               |
+| The three texts name one `design:check` command         | Review                                   |
 
 ## Out of scope
 

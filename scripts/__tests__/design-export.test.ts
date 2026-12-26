@@ -185,6 +185,12 @@ describe('pickNames', () => {
     ]);
   });
 
+  it('throws for a --board with no file, not a full export', () => {
+    expect(() => pickNames(canvas, ['b', '--board'])).toThrow(
+      '--board needs a board file'
+    );
+  });
+
   it('throws for a board with no snapshot', () => {
     expect(() => pickNames(canvas, ['--board', 'Z.dc.html'])).toThrow(
       'No snapshot of board: Z.dc.html'

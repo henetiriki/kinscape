@@ -41,7 +41,7 @@ If a check fails, do these steps:
 
 A design system input adds none ([design-system rule](#design-system)).
 
-In CI, if the plan's table names a hand-back path, build the other rows and push them. If each row is a hand-back path, no build runs. The tech lead builds hand-back rows in a local session.
+In CI, if the plan's table names a hand-back path, build the other rows. Push them. If each row is a hand-back path, no build runs. The tech lead builds hand-back rows in a local session.
 
 If a build needs a hand-back path that the table does not name, write a "Big:" line. In CI, also add its row to the table. In a local session, build it.
 

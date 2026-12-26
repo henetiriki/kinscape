@@ -184,9 +184,14 @@ export const readCanvasExport = (root: string): CanvasExport =>
 /**
  * The snapshot names that the arguments pick: each plain argument is a name, and `--board <file>`
  * adds each snapshot of that board. No argument gives no name, which exports every snapshot.
+ * A `--board` with no file after it throws: it must not fall back to the full export.
  */
 export const pickNames = (canvas: CanvasExport, args: string[]): string[] =>
   args.flatMap((arg, index) => {
+    if (arg === '--board' && index === args.length - 1) {
+      throw new Error('--board needs a board file');
+    }
+
     if (args[index - 1] === '--board') {
       const names = canvas.snapshots
         .filter(({ file }) => file === arg)

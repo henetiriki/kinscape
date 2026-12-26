@@ -161,27 +161,24 @@ const skipReason = (view: View): string | undefined => {
     : undefined;
 };
 
-// The backticked paths in the first column of a plan's Files that change table. A build marks a
-// row whose file it did not change with `~~`, and that row names no path.
-export const tablePaths = (plan: string): string[] =>
+// Each backticked path in the first column of a plan's Files that change table, with its row. A
+// build marks a row whose file it did not change with `~~`, and that row names no path.
+const tableEntries = (plan: string): { path: string; row: string[] }[] =>
   tableRows(plan)
     .filter(([first]) => !first.trim().startsWith('~~'))
-    .flatMap(([first]) =>
-      Array.from(first.matchAll(/`([^`]+)`/g), ([, path]) => path)
+    .flatMap(row =>
+      Array.from(row[0].matchAll(/`([^`]+)`/g), ([, path]) => ({ path, row }))
     );
+
+export const tablePaths = (plan: string): string[] =>
+  tableEntries(plan).map(({ path }) => path);
 
 // The first path in the plan's table that needs a local session. A row whose third cell says
 // `deleted` deletes its files.
 const handBackPath = (plan: string): string | undefined =>
-  tableRows(plan)
-    .filter(([first]) => !first.trim().startsWith('~~'))
-    .flatMap(([first, , third = '']) =>
-      Array.from(first.matchAll(/`([^`]+)`/g), ([, path]) => ({
-        deleted: third.trim().toLowerCase() === 'deleted',
-        path,
-      }))
-    )
-    .find(({ deleted, path }) => needsLocal(path, deleted))?.path;
+  tableEntries(plan).find(({ path, row: [, , third = ''] }) =>
+    needsLocal(path, third.trim().toLowerCase() === 'deleted')
+  )?.path;
 
 // Where the first changed plan names a path that needs a local session. `read` gives the plan text.
 const namedInPlans = (

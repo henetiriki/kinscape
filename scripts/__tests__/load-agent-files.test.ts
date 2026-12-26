@@ -2765,7 +2765,9 @@ describe('the fix-review workflow', () => {
     const text = agent('fix-review.md');
     const at = indexIn(text, 'fix-review.md');
     const steps = [
-      'Commit the fixes',
+      'Stage the fixes (`git add -A`)',
+      'npm run hand-back:check',
+      'Undo each change that it lists. Commit.',
       '-- reply <n>',
       '-- resolve <n>',
       'update the PR title and body',

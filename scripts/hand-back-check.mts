@@ -4,8 +4,9 @@ import { isHandBack } from '#ks/scripts/hand-back.mts';
 
 // A fix review run never edits a hand-back path (.github/agent/fix-review.md). Its app token has no
 // `workflows` permission, so a push that changes `.github/workflows/**` fails and the run loses every
-// fix. The run calls this script before the push: it prints each hand-back path that the commits
-// since <ref> changed, and exits 1 if there is one.
+// fix. The run calls this script after it stages its fixes and before it commits them: it prints each
+// hand-back path that the index changes against <ref>, and exits 1 if there is one. The run undoes
+// each path, so no pushed commit holds a hand-back change.
 // Usage: node scripts/hand-back-check.mts <ref>, with <ref> as origin/<branch>.
 
 type Git = (args: string[]) => string;
@@ -28,21 +29,21 @@ export const run = (args: string[], git: Git): number => {
     '--name-only',
     '--no-renames',
     '-z',
+    '--cached',
     ref,
-    'HEAD',
     '--',
   ])
     .split('\0')
     .filter(isHandBack);
 
   if (found.length === 0) {
-    console.log(`Hand back: no hand-back path changed since ${ref}.`);
+    console.log(`Hand back: no staged hand-back path differs from ${ref}.`);
 
     return 0;
   }
 
   console.log(
-    `Hand back: these hand-back paths changed since ${ref}:\n${found.join('\n')}`
+    `Hand back: these staged hand-back paths differ from ${ref}:\n${found.join('\n')}`
   );
 
   return 1;

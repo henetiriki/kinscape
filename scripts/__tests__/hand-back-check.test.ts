@@ -10,7 +10,7 @@ const errors: string[] = [];
 muteConsole(errors);
 
 describe('hand-back-check', () => {
-  it('asks git for the paths that the commits since the ref changed', () => {
+  it('asks git for the paths that the index changes against the ref', () => {
     const git = vi.fn(() => '');
 
     run([REF], git);
@@ -20,8 +20,8 @@ describe('hand-back-check', () => {
       '--name-only',
       '--no-renames',
       '-z',
+      '--cached',
       REF,
-      'HEAD',
       '--',
     ]);
   });
@@ -32,7 +32,7 @@ describe('hand-back-check', () => {
   ])('passes for %s', (_name, diff) => {
     expect(run([REF], () => diff)).toBe(0);
     expect(console.log).toHaveBeenCalledExactlyOnceWith(
-      `Hand back: no hand-back path changed since ${REF}.`
+      `Hand back: no staged hand-back path differs from ${REF}.`
     );
   });
 
@@ -43,7 +43,7 @@ describe('hand-back-check', () => {
 
     expect(run([REF], () => diff)).toBe(1);
     expect(console.log).toHaveBeenCalledExactlyOnceWith(
-      `Hand back: these hand-back paths changed since ${REF}:\n.github/workflows/a.yml\n.github/agent/old.md\n.github/agent/new.md`
+      `Hand back: these staged hand-back paths differ from ${REF}:\n.github/workflows/a.yml\n.github/agent/old.md\n.github/agent/new.md`
     );
   });
 

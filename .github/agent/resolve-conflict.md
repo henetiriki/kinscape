@@ -12,6 +12,7 @@ Your first command is `gh pr view <n> --json title,body,headRefName`. The plan t
 - Run `git merge --no-commit --no-ff origin/main`.
 - If git says "Already up to date", push nothing. Say so in your comment.
 - Resolve each conflict so that both sides keep what they meant: the PR's change, and what `main` changed since. To learn what each side meant, run `git log HEAD..origin/main` and read the PR's plan.
+- Never merge a file under `design/canvas/project/ds/kinscape/` by hand. After you resolve the other conflicts, run `npm run design-system`, then `npm run design-system:copy`, then `git add -- design/canvas/project/ds/kinscape` ([design-system rule](../../.claude/rules/topics/scope.md#design-system)).
 - If you can't tell which side is right for a hunk, run `git merge --abort`. Push nothing. In your comment, name each file and hunk, and say why.
 
 ## The checks

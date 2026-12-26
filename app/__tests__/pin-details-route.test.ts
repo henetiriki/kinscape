@@ -157,7 +157,9 @@ describe('GET /data/pins/{id}', () => {
 
     const pending = ask(PIN);
 
-    await vi.waitFor(() => expect(started).toEqual(['person', 'place']));
+    await vi.waitFor(() =>
+      expect([...started].sort()).toEqual(['person', 'place'])
+    );
     release();
 
     expect((await pending).status).toBe(200);

@@ -24,7 +24,7 @@ A Pin with its own Place costs 13 sequential reads:
 That is 1.2–1.4 s before a cold connection adds its TLS handshake.
 
 1. **Put the functions next to the database.** Add `"regions": ["dub1"]` to `vercel.json`. Dublin is the Vercel region in AWS `eu-west-1`, so each read takes a few ms. The Pro plan allows more regions, but each request reads the database, so one region next to it is fastest. The key is code, so a PR shows a change of it.
-2. **Read the session once on a found Pin.** The route runs `readDetails` first. Only when the result is `not-found` does it call `currentSession()`, to choose 401 or 404. The answers stay the same. A found Pin saves 2 reads. A 404 pays 2 more reads.
+2. **Dropped (D2).** The build does not read the session once on a found Pin. The gate rule blocks it.
 3. **Run the independent reads in parallel.** After `findPin`, `persons.get` and the Place chain run in `Promise.all`. In the Place chain, `places.get` and `places.getNames` run in `Promise.all` after `placeIdOf`. The sequence then has 7 steps, not 13.
 
 `reaches` and the second session check in `openTree` stay. They are the access check of NFR-10 and the Tree-data pattern.
@@ -42,6 +42,19 @@ The region fix alone takes the 13 reads from about 1.2 s to about 30 ms.
 Recommended: B, because it halves the round trips, which also shortens each cold start and each slow pooler connection. A is cheaper and loses about 15 ms per open on a warm function.
 
 **Answer: B** (tech lead)
+
+**D2 · Read the session once** · Decides: Tech lead
+
+Approach step 2 clashes with the gate rule. `SESSION_CHECK` in `scripts/safety.mts` needs a `currentSession()` call in the route file, and `answerOf` gives 401 for each failed read. A late call would change no answer.
+
+- **A.** Drop step 2. Keep `currentSession()` first. Cost: 2 extra reads on a found Pin, about 4 ms in `dub1`.
+- ~~**B.** Call `currentSession()` on the failed path only. Cost: a call that exists only for the gate rule.~~
+- ~~**C.** Run `currentSession()` and the read in parallel. Cost: no latency gain, and two session renewals at once.~~
+- ~~**D.** Add `treeAction` to `SESSION_CHECK`. Cost: a change to the security gate and its test, which is a big departure.~~
+
+Recommended: A, because it keeps the gate rule and adds no call that has no effect.
+
+**Answer: A** (tech lead)
 
 ## Alternatives considered
 
@@ -63,7 +76,7 @@ Recommended: B, because it halves the round trips, which also shortens each cold
 
 1. Commit this plan as `plan(B1704): approved by @<tech-lead>`.
 2. Add `regions` to `vercel.json` and the row to `docs/infrastructure.md`. Commit.
-3. Add the two route tests. Run them and see them fail on the behaviour: `find` is called 2 times, and the Place read waits for the Person read.
+3. Add the route test. Run it and see it fail on the behaviour: the Place read waits for the Person read.
 4. Change the route. Run `pin-details-route.test.ts` until it passes. Commit.
 5. Run the checks of `build-local`. Push. Open the PR as `B.1704: Pin details take seconds to load`.
 6. On the preview, time `/data/pins/<id>` in the DevTools Network tab. Compare it with production.
@@ -72,7 +85,7 @@ Recommended: B, because it halves the round trips, which also shortens each cold
 
 - **Every function moves to `dub1`.** This includes the Photon lookup and Supabase Auth. Photon is in Germany and Auth is in `eu-west-1`, so both get closer. A browser in South Africa reaches Dublin faster than US East.
 - **Parallel reads open more pool connections on a cold start.** The transaction pooler allows many clients. The pool has the `pg` default cap of 10.
-- **Fluid compute off.** Each cold start then opens a new TLS connection. The preview time shows it. If it is off, file a Chore to turn it on.
+- **Fluid compute off.** Each cold start then opens a new TLS connection. The preview time shows it. If it is off, file a Chore to enable it.
 
 ## Proof
 
@@ -90,5 +103,5 @@ Recommended: B, because it halves the round trips, which also shortens each cold
 
 ## Deviations
 
-- `docs/infrastructure.md` has no "Function region" row. The region sits in the "Project" row, and two other lines are shorter, to stay inside the word budget.
-- Approach step 2 is dropped, and so is its test. The gate rule (`SESSION_CHECK` in `scripts/safety.mts`) needs a `currentSession()` call in the route file, and `answerOf` gives 401 for a failed read. A late call would change no answer. The tech lead chose to keep `currentSession()` first. A found Pin reads the session twice.
+- `docs/infrastructure.md` has no "Function region" row. The region sits in the "Project" row, and other lines are shorter, to stay inside the word budget.
+- The build drops Approach step 2 and its test (D2). A found Pin reads the session twice.

@@ -30,7 +30,7 @@ export const POLITIES_SOURCE = 'polities';
 
 /** The "Polities" row: the fills, borders and labels the Map date filters. */
 export const polityLayer: Layer = {
-  description: 'Fills, borders and names of the Polities on the Map date.',
+  description: 'Colonies, republics, provinces, homelands',
   filters: day => ({
     'polity-borders': dateFilter(day, 'border', ['!', LOW_CONFIDENCE]),
     'polity-borders-low': dateFilter(day, 'border', LOW_CONFIDENCE),

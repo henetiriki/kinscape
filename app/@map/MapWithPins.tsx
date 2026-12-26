@@ -32,6 +32,7 @@ import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
 import { PinPopup, PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
 import {
+  areaLayer,
   halosLayer,
   MapShell,
   OCEAN_ID,
@@ -509,7 +510,7 @@ const useFilteredPins = (
       : counted;
 
     // The halos draw before the selection ring of the Pins layer, so the Pins layer comes first.
-    return [polityLayer, pins, halosLayer(pins.single)];
+    return [polityLayer, areaLayer, pins, halosLayer(pins.single)];
   }, [data, keeps, pinsLoading, unmapped, years]);
   const nearest = useNearest(data, unmapped, keeps, years);
   const choices = useMemo(() => peopleChoices(people.people), [people.people]);

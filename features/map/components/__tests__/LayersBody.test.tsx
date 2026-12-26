@@ -98,7 +98,7 @@ it('describes the row with the text of its layer', () => {
 
   expect(
     screen.getByRole('checkbox', {
-      description: 'Fills, borders and names of the Polities on the Map date.',
+      description: 'Colonies, republics, provinces, homelands',
       name: 'Polities',
     })
   ).toBeVisible();

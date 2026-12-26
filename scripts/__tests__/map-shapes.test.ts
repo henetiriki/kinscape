@@ -95,6 +95,38 @@ it('joins the lines in order and closes the ring', () => {
   ]);
 });
 
+// BND-10: two areas can use one river line from opposite sides.
+it('takes a line with a leading "-" from its last point to its first', () => {
+  expect(ringOf(['edge', '-river'], lines)).toStrictEqual([
+    ...EDGE,
+    ...RIVER.toReversed(),
+    EDGE[0],
+  ]);
+  expect(RIVER[0]).toStrictEqual([0, 4]);
+});
+
+// BND-10: an area can hold two parts that do not touch.
+it('gives a shape with parts one ring for each part', async () => {
+  const two: Config = {
+    ...CONFIG,
+    shapes: [{ ...CONFIG.shapes[0], parts: [['river', 'sea']] }],
+  };
+  let input = '';
+
+  await makeShapes([two], texts, {
+    applyCommands: (commands, files) => {
+      input = String(files['rings.geojson']);
+
+      return echo().applyCommands(commands, files);
+    },
+  });
+
+  expect(JSON.parse(input).features[0].geometry).toStrictEqual({
+    coordinates: [[[...EDGE, ...SEA, EDGE[0]]], [[...RIVER, ...SEA, RIVER[0]]]],
+    type: 'MultiPolygon',
+  });
+});
+
 it('stops on a line that the file lacks', () => {
   expect(() => ringOf(['gone'], lines)).toThrow('No line with the id gone');
 });

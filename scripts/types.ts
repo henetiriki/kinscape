@@ -127,8 +127,10 @@ export type MapShapesPoint = [number, number];
 export type MapShapesShape = {
   confidence: BoundaryVersion['confidence'];
   from: string;
-  /** The ids of the lines of the ring, in order. */
+  /** The ids of the lines of the ring, in order. A leading "-" reverses a line. */
   lines: string[];
+  /** The lines of each further ring, for a shape with parts that do not touch. */
+  parts?: string[][];
   source: string;
   /** The day the shape ends, when a gap lies before the next shape; else the next shape's first day. */
   to?: string;

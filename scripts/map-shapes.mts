@@ -5,6 +5,7 @@ import type {
   MapShapesConfig as Config,
   MapShapesDeps,
   MapShapesPoint as Point,
+  MapShapesShape as Shape,
 } from '#ks/scripts/types.ts';
 
 import {
@@ -118,14 +119,16 @@ const linesOf = (text: string, riversText: string): Lines => {
   );
 };
 
+/** The points of a line. A leading "-" gives them from the last to the first. */
 const lookup = (lines: Lines, id: string): Point[] => {
-  const line = lines.get(id);
+  const reversed = id.startsWith('-');
+  const line = lines.get(reversed ? id.slice(1) : id);
 
   if (line === undefined) {
     throw new Error(`No line with the id ${id}`);
   }
 
-  return line;
+  return reversed ? line.toReversed() : line;
 };
 
 /** The ring of a shape: its lines in order, closed by its first point. */
@@ -138,15 +141,21 @@ export const ringOf = (ids: string[], lines: Lines): Point[] => {
 /** Two Polities can have a shape that starts on one day. */
 const ringId = (polity: string, from: string): string => `${polity}/${from}`;
 
+/** A Polygon, or a MultiPolygon for a shape with `parts`. */
+const geometryOf = ({ lines: ids, parts }: Shape, lines: Lines) =>
+  parts === undefined
+    ? { coordinates: [ringOf(ids, lines)], type: 'Polygon' }
+    : {
+        coordinates: [ids, ...parts].map(part => [ringOf(part, lines)]),
+        type: 'MultiPolygon',
+      };
+
 const inputOf = (configs: Config[], lines: Lines): string =>
   JSON.stringify({
     features: configs.flatMap(({ polity, shapes }) =>
-      shapes.map(({ from, lines: ids }) => ({
-        geometry: {
-          coordinates: [ringOf(ids, lines)],
-          type: 'Polygon',
-        },
-        properties: { id: ringId(polity, from) },
+      shapes.map(shape => ({
+        geometry: geometryOf(shape, lines),
+        properties: { id: ringId(polity, shape.from) },
         type: 'Feature',
       }))
     ),

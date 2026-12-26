@@ -142,7 +142,7 @@ Under `prefers-reduced-motion`, drop every transition except a colour change. Ma
 - **Phone tap:** A tap on empty map shows the point, its coordinates and the chain rows in the Map date sheet. It ends with the note of the phone Pin popup. The head has a Close icon button. `PointDetails` draws it.
 - **Pin popup, loading and failed:** The event type and both date lines show. While loading, a 180px bar replaces the name and a 216px bar replaces the address, each 20px high in `--line`. If the details fail, an error Alert replaces the address. A secondary "Try again" replaces the other buttons. `PinPopup.tsx` holds the copy of the failed state.
 - **Click popup:** It has the frame of the Pin popup and sits `popup-gap` left of the point. An overline and the coordinates in `type.mono-caption` sit over the point. A Close icon button sits 8px up and right. A `small` line and a primary button end it. `ClickPopup.tsx` holds the copy. The popup is at least 124px high, so the pointer clears the bottom corner. The point shows as a 12px dot in `--brand` with a 2px `--surface` edge. The chain rows sit under the coordinates.
-- **Notice card:** white card with the panel shadow, an icon, a `type.title` title and one line of help, plus up to two buttons.
+- **Notice card:** white card with the panel shadow, an icon, a `type.title` title and one line of help, plus up to two buttons. An optional Close icon button sits 8px up and right, as in the Pin popup.
 - **Banner:** `--ink` background, white text, the `floating` shadow, top centre of the map, with one action. For problems that don't block the map.
 - **Menu:** white card, popup shadow, 44px rows with an icon.
 - **Dialog:** centred over a `--scrim`, `radius.panel`, close button top right.
@@ -169,14 +169,15 @@ Hover darkens or tints. Pressed goes a step darker (`--brand-pressed`, or `--bra
 
 ## States
 
-| State                | Design                                                                                                                                                                             |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First load (NFR-02)  | Panel and date dock render at once from the URL. The map area shows a "Loading the map" card with a progress bar. For a date change, see Motion.          |
-| No pins in the tree  | A notice card in the middle of the map. The map still works as an atlas. No add button until data entry is designed.                                                               |
-| No pins on this date | A notice card at the top reads "No pins in {year}" and "Jump to {nearest year}". When filters are on, it also has "Clear filters". The Pins row reads "0 of N shown on this date". |
-| Districts on         | Thin district lines under polity borders. Where coverage is partial, the Districts row says where (e.g. "On this date: Cape Colony only").                                         |
-| Account menu         | Signed-in email, People, Export all data (desktop only; JSON and GeoJSON, NFR-04), Sources and attributions, Sign out, and the last backup time (Export: M3, backup time: M6).     |
-| Phone, collapsed     | Date stepper and Play only.                                                                                                                                                        |
+| State                   | Design                                                                                                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| First load (NFR-02)     | Panel and date dock render at once from the URL. The map area shows a "Loading the map" card with a progress bar. For a date change, see Motion.                        |
+| No pins in the tree     | A notice card in the middle of the map. The map still works as an atlas. No add button until data entry is designed.                                                                             |
+| No pins on this date    | A notice card at the top reads "No pins in {year}" and "Jump to {nearest year}". When filters are on, it also has "Clear filters". It has Close. The Pins row reads "0 of N shown on this date". |
+| No borders on this date | A notice card at the top reads "No borders are mapped for {year} yet" and "The nearest borders are from {nearest year}." It has "Jump to {nearest year}" and Close.                              |
+| Districts on            | Thin district lines under polity borders. Where coverage is partial, the Districts row says where (e.g. "On this date: Cape Colony only").                                                       |
+| Account menu            | Signed-in email, People, Export all data (desktop only; JSON and GeoJSON, NFR-04), Sources and attributions, Sign out, and the last backup time (Export: M3, backup time: M6).                   |
+| Phone, collapsed        | Date stepper and Play only.                                                                                                                                                                      |
 
 ## Feedback and validation
 

@@ -2094,12 +2094,14 @@ type Action = {
  * Says what is going on in one line and offers at most two ways out. It never takes focus.
  * With `progress` (0 to 100) it is the loading form and announces politely.
  */
-export declare const NoticeCard: ({ actions, children, icon, phone, progress, size, title, }: {
+export declare const NoticeCard: ({ actions, children, icon, onClose, phone, progress, size, title, }: {
     /** Up to two buttons; the first is primary. */
     actions?: [Action, Action] | [Action];
     /** The one line. */
     children: ReactNode;
     icon?: IconName;
+    /** With it, a Close icon button ends the head row. It takes no focus until pressed. */
+    onClose?: () => void;
     /** The phone sample of its component card: 360 wide with 44 buttons. */
     phone?: boolean;
     progress?: number;

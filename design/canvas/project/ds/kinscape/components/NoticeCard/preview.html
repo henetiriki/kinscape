@@ -1,4 +1,4 @@
-<!-- @dsCard group="Feedback" height=680 -->
+<!-- @dsCard group="Feedback" height=820 -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -20,7 +20,7 @@ body { margin: 0; padding: 16px; font-family: var(--font-body); }
   var noop = function () {};
   var Control = window.KinScape["NoticeCard"];
   var handlers = [];
-  var states = [{"children":"The 1910 provinces are off.","label":"NoticeCard · one action","props":{"actions":[{"label":"Undo"}],"icon":"info","title":"Layer hidden"}},{"children":"Check your connection.","label":"NoticeCard · two actions","props":{"actions":[{"label":"Retry"},{"label":"Dismiss"}],"icon":"warning","title":"Map not loaded"}},{"children":"Nobody has this name.","label":"NoticeCard · link action","props":{"actions":[{"href":"/people","label":"See all people"}],"icon":"info","title":"No match"}},{"children":"1910 of 1994.","label":"NoticeCard · loading","props":{"progress":40,"title":"Loading boundaries"}},{"children":"Add a Person to see them on the map.","label":"NoticeCard · large","props":{"icon":"info","size":"large","title":"No ancestors yet"}},{"children":"The 1910 provinces are off.","label":"NoticeCard · phone","props":{"actions":[{"label":"Undo"}],"icon":"info","phone":true,"title":"Layer hidden"}}];
+  var states = [{"children":"The 1910 provinces are off.","label":"NoticeCard · one action","props":{"actions":[{"label":"Undo"}],"icon":"info","title":"Layer hidden"}},{"children":"Check your connection.","label":"NoticeCard · two actions","props":{"actions":[{"label":"Retry"},{"label":"Dismiss"}],"icon":"warning","title":"Map not loaded"}},{"children":"Nobody has this name.","label":"NoticeCard · link action","props":{"actions":[{"href":"/people","label":"See all people"}],"icon":"info","title":"No match"}},{"children":"Nobody in your tree is pinned to this date.","label":"NoticeCard · close","props":{"actions":[{"label":"Jump to 1898"}],"icon":"place","title":"No pins in 1901"},"handlers":["onClose"]},{"children":"1910 of 1994.","label":"NoticeCard · loading","props":{"progress":40,"title":"Loading boundaries"}},{"children":"Add a Person to see them on the map.","label":"NoticeCard · large","props":{"icon":"info","size":"large","title":"No ancestors yet"}},{"children":"The 1910 provinces are off.","label":"NoticeCard · phone","props":{"actions":[{"label":"Undo"}],"icon":"info","phone":true,"title":"Layer hidden"}}];
   var give = function (props, names) {
     names.forEach(function (name) {
       var at = name.indexOf('.');
@@ -44,7 +44,7 @@ body { margin: 0; padding: 16px; font-family: var(--font-body); }
   };
   var items = states.map(function (state, index) {
     var props = Object.assign({ key: index }, state.props);
-    give(props, handlers);
+    give(props, handlers.concat(state.handlers || []));
     Object.keys(state.slots || {}).forEach(function (name) { props[name] = make(state.slots[name], name); });
     var children = Array.isArray(state.children) ? state.children.map(make) : state.children;
     var control = children === undefined ? h(Control, props) : h(Control, props, children);

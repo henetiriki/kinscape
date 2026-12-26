@@ -2,7 +2,7 @@
 
 - **Spec:** #1688
 - **Requirement IDs:** [NFR-01](../../docs/requirements.md#nfr-01)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -26,7 +26,7 @@ Acceptance check 2 says "the other 6 perf tests". `main` has 6 tests tagged `@pe
 - **B.** Keep the words. Cost: none. The check then names a count that `main` does not have.
 - **Other:** your own.
 
-Recommended: A, because the check then names the tests that the job runs.
+**Answer: A** (@henetiriki)
 
 **D2 · The cause and the fix** · Decides: Tech lead
 
@@ -43,7 +43,7 @@ No related issue holds a value for this.
 - **C.** Find and undo a slowdown in the app code of #1680. Cost: profiling runs on the seeded Postgres, which only CI has. The sums above show no clear slowdown, and the test stays at the edge of its limit.
 - **Other:** your own.
 
-Recommended: A, because the limit then fits 60 redraws, and one page load proves one Polity request across all three dates. B also works. It loses that single request check across the three dates.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

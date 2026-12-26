@@ -18,7 +18,9 @@ Then run `gh pr checks <n>`. Each failed check on the PR head is a finding. Read
 
 ## The fix
 
-If a finding needs no code or plan change, leave its thread for a person.
+Never edit a hand-back path ([`HAND_BACK`](../../.claude/rules/topics/scope.md#hand-back)). If a finding needs no code or plan change, or needs a hand-back path, leave its thread for a person. Name each hand-back finding for a local session in the final comment.
+
+If a fix changes a [design system input](../../design/CANVAS.md#changing-the-design-system), make it. Name steps 2 to 5 for a local session, and step 7 if a board changed.
 
 Do these steps in order. The push starts the next review, so it comes last:
 

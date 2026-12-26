@@ -5,8 +5,10 @@ import { afterEach, expect, it } from 'vitest';
 
 import type { MapShapesConfig as Config } from '@ks/scripts/types.ts';
 
+import polities from '@ks/data/polities.json' with { type: 'json' };
 import sources from '@ks/data/sources.json' with { type: 'json' };
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { PRECISIONS } from '@ks/lib/domain/map/map-date.mts';
 import {
   makeRoot,
   removeRoot,
@@ -56,12 +58,16 @@ const CONFIG: Config = {
       confidence: 'low',
       from: '1652-04-06',
       lines: ['edge', 'sea'],
+      note: 'Vol. 2, p. 14.',
+      precision: 'day',
       source: 'theal-history',
     },
     {
       confidence: 'high',
       from: '1660-01-01',
       lines: ['edge', 'river', 'sea'],
+      note: 'Vol. 1, p. 35.',
+      precision: 'day',
       source: 'theal-history-1795',
     },
   ],
@@ -76,6 +82,8 @@ const PROVINCE: Config = {
       confidence: 'low',
       from: '1660-01-01',
       lines: ['river', 'sea'],
+      note: 'Vol. 2, p. 114.',
+      precision: 'day',
       source: 'theal-history-1795',
     },
   ],
@@ -479,4 +487,65 @@ it('names a source row for each line, except the lines at sea', () => {
       .map(({ properties: { id } }) => id)
       .filter(id => !id.startsWith('sea-'))
   ).toEqual([]);
+});
+
+/** The six rows of step 3 of #1692: the short texts of the sources of the shapes and the lines. */
+const SHAPE_ROWS = [
+  'cory-rise',
+  'natural-earth-rivers',
+  'stow-native-races',
+  'theal-history',
+  'theal-history-1795',
+  'vmap0-rivers',
+];
+
+/** A day, a month and a year: "6 April 1652". */
+const FULL_DATE = /\d{1,2} [A-Z][a-z]{2,8} \d{4}/;
+const ISO_DATE = /\d{4}-\d{2}-\d{2}/;
+
+const committed = readConfigs('.').flatMap(({ polity, shapes }) =>
+  shapes.map(shape => ({ ...shape, label: `${polity}/${shape.from}` }))
+);
+
+// BND-01
+it('gives each committed shape a note with a page, and a precision', () => {
+  expect(committed).toHaveLength(66);
+  expect(
+    committed
+      .filter(({ note }) => !/\bpp?\. \d/.test(note ?? ''))
+      .map(({ label }) => label)
+  ).toEqual([]);
+  expect(
+    committed
+      .filter(({ precision }) => !PRECISIONS.includes(precision))
+      .map(({ label }) => label)
+  ).toEqual([]);
+});
+
+// BND-01
+it('gives a committed shape with the precision month or year low confidence, a first day, and its words', () => {
+  const rough = committed.filter(({ precision }) => precision !== 'day');
+
+  expect(rough.length).toBeGreaterThan(0);
+  for (const { confidence, from, label, note, precision } of rough) {
+    expect(confidence, label).toBe('low');
+    expect(from, label).toMatch(precision === 'year' ? /-01-01$/ : /-01$/);
+    expect(note, label).toContain(`only the ${precision}`);
+  }
+});
+
+// NFR-08
+it('holds no Polity name and no full date in the six short texts', () => {
+  const names = polities.names.map(({ name }) => name);
+  const rows = sources.sources.filter(({ id }) => SHAPE_ROWS.includes(id));
+
+  expect(rows.map(({ id }) => id).toSorted()).toEqual(SHAPE_ROWS);
+  for (const { id, processing = '' } of rows) {
+    expect(
+      names.filter(name => processing.includes(name)),
+      id
+    ).toEqual([]);
+    expect(processing, id).not.toMatch(FULL_DATE);
+    expect(processing, id).not.toMatch(ISO_DATE);
+  }
 });

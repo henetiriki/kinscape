@@ -55,6 +55,19 @@ const NOT_DRAWN_IN_2020 = [
   'ngqika',
   'outeniqua',
   'thembu',
+  // Ids for the Polities of M4.3.4 to M4.3.10, with no shape yet.
+  'british-kaffraria',
+  'colony-of-natal',
+  'lydenburg',
+  'natalia',
+  'orange-free-state-republic',
+  'orange-river-sovereignty',
+  'potchefstroom',
+  'south-african-republic',
+  'utrecht',
+  'winburg',
+  'winburg-potchefstroom',
+  'zoutpansberg',
 ];
 
 /** One parse for all tests: the body is large, and some tests read it for each first day. */

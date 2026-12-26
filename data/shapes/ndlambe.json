@@ -12,24 +12,32 @@
         "fish-lower",
         "-sundays-lower"
       ],
+      "note": "Theal, vol. 1, pp. 49 and 193. Theal places the Ndlambe here from February 1799. The date is only the month.",
+      "precision": "month",
       "source": "theal-history-1795"
     },
     {
       "confidence": "low",
       "from": "1812-01-01",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "note": "Cory, vol. 1, p. 319. Cory places the Ndlambe on the coast between the Fish and the Keiskamma from January 1812, as he places them in 1818. The date is only the month.",
+      "precision": "month",
       "source": "cory-rise"
     },
     {
       "confidence": "low",
       "from": "1819-01-01",
       "lines": ["buffalo-lower", "buffalo-east-inland"],
+      "note": "Theal, vol. 2, p. 6. Theal places the Ndlambe here from 1819. The date is only the year.",
+      "precision": "year",
       "source": "theal-history-1795"
     },
     {
       "confidence": "low",
       "from": "1822-01-01",
       "lines": ["buffalo-lower", "-keiskamma-gwanga", "mount-coke-inland"],
+      "note": "Theal, vol. 2, p. 6. Theal places the Ndlambe here from 1822. The date is only the year.",
+      "precision": "year",
       "source": "theal-history-1795"
     },
     {
@@ -42,8 +50,10 @@
         "-mount-coke-inland",
         "-keiskamma-top"
       ],
-      "source": "theal-history-1795",
-      "parts": [["nahoon-lower", "kei-lower", "kei-road"]]
+      "note": "Theal, vol. 2, pp. 125, 126 and 130. Theal places the Ndlambe here from 17 September 1835, the agreement of D'Urban.",
+      "parts": [["nahoon-lower", "kei-lower", "kei-road"]],
+      "precision": "day",
+      "source": "theal-history-1795"
     }
   ]
 }

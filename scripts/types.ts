@@ -1,5 +1,6 @@
 import type { BoardStyle } from '@ks/lib/design/types.ts';
 import type { BoundaryVersion } from '@ks/lib/domain/boundaries/types.ts';
+import type { Precision } from '@ks/lib/domain/map/types.ts';
 
 /** A route file under `app/` and the URL path it serves. */
 export type AppRoute = { file: string; path: string };
@@ -132,8 +133,12 @@ export type MapShapesShape = {
   from: string;
   /** The ids of the lines of the ring, in order. A leading "-" reverses a line. */
   lines: string[];
+  /** The volume and page, who placed the line, and what the source leaves open. `map-shapes.mts` does not read it. */
+  note: string;
   /** The lines of each further ring, for a shape with parts that do not touch. */
   parts?: string[][];
+  /** How exact the source is about `from`. */
+  precision: Precision;
   source: string;
   /** The day the shape ends, when a gap lies before the next shape; else the next shape's first day. */
   to?: string;

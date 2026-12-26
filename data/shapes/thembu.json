@@ -7,25 +7,33 @@
       "confidence": "low",
       "from": "1752-01-01",
       "lines": ["mthatha-lower", "kei-lower", "thembu-inland"],
+      "note": "Theal, vol. 3, p. 87. Theal places the Thembu here from 1752. Beutler names no eastern limit. The date is only the year.",
+      "precision": "year",
       "source": "theal-history"
     },
     {
       "confidence": "low",
       "from": "1790-01-01",
       "lines": ["mthatha-lower", "-mbashe-lower"],
+      "note": "Theal, vol. 1, p. 173. Theal places the Thembu here from 1790. The shapes leave out a clan near the Tsomo, which has no limit. The date is only the year.",
+      "precision": "year",
       "source": "theal-history-1795"
     },
     {
       "confidence": "low",
       "from": "1827-08-01",
       "lines": ["mthatha-lower", "-mbashe-lower"],
-      "source": "theal-history-1795",
-      "parts": [["zwart-kei-clan"]]
+      "note": "Theal, vol. 1, p. 392; vol. 2, p. 105. Theal places the Thembu here from August 1827. The date is only the month. The shapes leave out a clan near the Tsomo, which has no limit.",
+      "parts": [["zwart-kei-clan"]],
+      "precision": "month",
+      "source": "theal-history-1795"
     },
     {
       "confidence": "low",
       "from": "1838-01-01",
       "lines": ["zwart-kei", "thembu-upper-kei"],
+      "note": "Theal, vol. 2, p. 355. Theal places the Thembu here from 1838. The date is only the year.",
+      "precision": "year",
       "source": "theal-history-1795"
     }
   ]

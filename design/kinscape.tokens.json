@@ -3088,6 +3088,15 @@
         },
         "$description": "Fill for a Polity with no tint of its own."
       },
+      "british-kaffraria": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8627, 0.8275, 0.7412],
+          "hex": "#dcd3bd"
+        },
+        "$description": "Fill for the British Kaffraria Polity."
+      },
       "cape-colony": {
         "$type": "color",
         "$value": {
@@ -3105,6 +3114,15 @@
           "hex": "#d3dcc4"
         },
         "$description": "Fill for the Cape of Good Hope Polity."
+      },
+      "colony-of-natal": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8314, 0.851, 0.7529],
+          "hex": "#d4d9c0"
+        },
+        "$description": "Fill for the Colony of Natal Polity."
       },
       "eastern-cape": {
         "$type": "color",
@@ -3169,6 +3187,15 @@
         },
         "$description": "Fill for the Limpopo Polity."
       },
+      "lydenburg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7961, 0.8392, 0.8549],
+          "hex": "#cbd6da"
+        },
+        "$description": "Fill for the Lydenburg Polity."
+      },
       "mpumalanga": {
         "$type": "color",
         "$value": {
@@ -3186,6 +3213,15 @@
           "hex": "#dcd3bd"
         },
         "$description": "Fill for the Natal Polity."
+      },
+      "natalia": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8314, 0.851, 0.7529],
+          "hex": "#d4d9c0"
+        },
+        "$description": "Fill for the Natalia Polity."
       },
       "north-west": {
         "$type": "color",
@@ -3214,6 +3250,33 @@
         },
         "$description": "Fill for the Orange Free State Polity."
       },
+      "orange-free-state-republic": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8902, 0.8235, 0.698],
+          "hex": "#e3d2b2"
+        },
+        "$description": "Fill for the Orange Free State Republic Polity."
+      },
+      "orange-river-sovereignty": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8902, 0.8235, 0.698],
+          "hex": "#e3d2b2"
+        },
+        "$description": "Fill for the Orange River Sovereignty Polity."
+      },
+      "potchefstroom": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.8118, 0.7294],
+          "hex": "#d9cfba"
+        },
+        "$description": "Fill for the Potchefstroom Polity."
+      },
       "queen-adelaide-province": {
         "$type": "color",
         "$value": {
@@ -3222,6 +3285,15 @@
           "hex": "#dcd3bd"
         },
         "$description": "Fill for the Queen Adelaide Province Polity. It stands out from the Cape Colony."
+      },
+      "south-african-republic": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.8118, 0.7294],
+          "hex": "#d9cfba"
+        },
+        "$description": "Fill for the South African Republic Polity."
       },
       "transvaal": {
         "$type": "color",
@@ -3232,6 +3304,15 @@
         },
         "$description": "Fill for the Transvaal Polity."
       },
+      "utrecht": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.8118, 0.851],
+          "hex": "#d9cfd9"
+        },
+        "$description": "Fill for the Utrecht Polity."
+      },
       "western-cape": {
         "$type": "color",
         "$value": {
@@ -3240,6 +3321,33 @@
           "hex": "#d3dcc4"
         },
         "$description": "Fill for the Western Cape Polity."
+      },
+      "winburg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8902, 0.8235, 0.698],
+          "hex": "#e3d2b2"
+        },
+        "$description": "Fill for the Winburg Polity."
+      },
+      "winburg-potchefstroom": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.8118, 0.7294],
+          "hex": "#d9cfba"
+        },
+        "$description": "Fill for the Winburg-Potchefstroom Polity."
+      },
+      "zoutpansberg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8314, 0.851, 0.7529],
+          "hex": "#d4d9c0"
+        },
+        "$description": "Fill for the Zoutpansberg Polity."
       }
     },
     "area": {
@@ -3280,7 +3388,11 @@
       },
       "label-offset": {
         "$type": "number",
-        "$value": 1.2
+        "$value": 1.7
+      },
+      "max-width": {
+        "$type": "number",
+        "$value": "{map.polity-label.max-width}"
       }
     },
     "polity-label": {

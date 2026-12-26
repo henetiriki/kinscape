@@ -143,7 +143,7 @@ describe('the African areas to 1847', () => {
     const [latitude, longitude] = KENTANI;
 
     expect(chainOn({ latitude, longitude }, toDay('1800-01-01'), DATA)).toEqual(
-      [{ name: 'Gcaleka', type: 'Approximate area' }]
+      [{ name: 'Galeka (Gcaleka)', type: 'Approximate area' }]
     );
   });
 
@@ -158,6 +158,6 @@ describe('the African areas to 1847', () => {
 
     expect(
       chainRowsOf(chainOf({ date }, span, { latitude, longitude }, DATA))
-    ).toEqual([{ name: 'Gcaleka', type: 'Approximate area' }]);
+    ).toEqual([{ name: 'Galeka (Gcaleka)', type: 'Approximate area' }]);
   });
 });

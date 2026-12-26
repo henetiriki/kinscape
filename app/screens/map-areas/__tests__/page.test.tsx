@@ -24,7 +24,7 @@ it('shows the colony and the area of the point in the click popup, on 1820-06-01
   expect(popup.parentElement?.style.getPropertyValue('--x')).toBe('1157px');
   expect(rows(popup)).toEqual([
     'Cape Colony (British)Colony',
-    'NgqikaApproximate area',
+    'Gaika (Ngqika)Approximate area',
   ]);
   expect(
     (screen.getByRole('textbox', { name: 'Date shown' }) as HTMLInputElement)
@@ -50,7 +50,7 @@ it('puts the point and its rows in the date sheet on a phone, with no popup', as
 
   const details = dateSheetDetails();
 
-  within(details).getByText('Ngqika');
+  within(details).getByText('Gaika (Ngqika)');
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 

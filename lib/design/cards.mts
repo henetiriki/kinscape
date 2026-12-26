@@ -29,7 +29,8 @@ export const firstSentence = (text: string): string => {
   return /^.+?[.!?](?= |$)/.exec(line)?.[0] ?? line;
 };
 
-const escapeRegExp = (text: string): string =>
+/** `text` as a pattern that matches only itself. */
+export const escapeRegExp = (text: string): string =>
   text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
 /** The attribute that a state's form sets on its `figure`. `DialogPanel` sets the same name. */

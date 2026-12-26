@@ -22,7 +22,7 @@ import {
 type LineFeature = {
   geometry: { coordinates: Point[]; type: 'LineString' };
   /** A line with a `river` holds only the two ends of its stretch of that basemap river. */
-  properties: { id: string; river?: string };
+  properties: { id: string; note?: string; river?: string };
 };
 
 type Lines = Map<string, Point[]>;

@@ -7,12 +7,16 @@
       "confidence": "low",
       "from": "1750-01-01",
       "lines": ["buffalo-lower", "kei-lower", "gcaleka-inland"],
+      "note": "Theal, vol. 3, pp. 82, 87 and 92. Theal places the Gcaleka here from 1750. The date is only the year.",
+      "precision": "year",
       "source": "theal-history"
     },
     {
       "confidence": "low",
       "from": "1790-01-01",
       "lines": ["mbashe-lower", "kei-lower", "gcaleka-east-inland"],
+      "note": "Theal, vol. 1, p. 173; vol. 2, p. 112. Theal and Collins place the Gcaleka here from 1790. The date is only the year.",
+      "precision": "year",
       "source": "theal-history-1795"
     }
   ]

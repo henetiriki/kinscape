@@ -548,8 +548,10 @@ export const map = {
   },
   "polity": {
     "default": "#dcd3bd",
+    "british-kaffraria": "#dcd3bd",
     "cape-colony": "#d3dcc4",
     "cape-of-good-hope": "#d3dcc4",
+    "colony-of-natal": "#d4d9c0",
     "eastern-cape": "#d9d3bc",
     "eswatini": "#cbd6da",
     "free-state": "#e3d2b2",
@@ -557,14 +559,24 @@ export const map = {
     "kwazulu-natal": "#dcd3bd",
     "lesotho": "#d9cfd9",
     "limpopo": "#d4d9c0",
+    "lydenburg": "#cbd6da",
     "mpumalanga": "#dad0b6",
     "natal": "#dcd3bd",
+    "natalia": "#d4d9c0",
     "north-west": "#d9cfba",
     "northern-cape": "#ddd6be",
     "orange-free-state": "#e3d2b2",
+    "orange-free-state-republic": "#e3d2b2",
+    "orange-river-sovereignty": "#e3d2b2",
+    "potchefstroom": "#d9cfba",
     "queen-adelaide-province": "#dcd3bd",
+    "south-african-republic": "#d9cfba",
     "transvaal": "#d9cfba",
-    "western-cape": "#d3dcc4"
+    "utrecht": "#d9cfd9",
+    "western-cape": "#d3dcc4",
+    "winburg": "#e3d2b2",
+    "winburg-potchefstroom": "#d9cfba",
+    "zoutpansberg": "#d4d9c0"
   },
   "area": {
     "fill": "#e5dad9",
@@ -572,7 +584,8 @@ export const map = {
     "width": 2,
     "dot-gap": 2.5,
     "label": "#62445a",
-    "label-offset": 1.2
+    "label-offset": 1.7,
+    "max-width": 6
   },
   "polity-label": {
     "colour": "#2e2c22",

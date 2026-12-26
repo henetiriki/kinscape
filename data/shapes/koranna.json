@@ -1,0 +1,13 @@
+{
+  "endDay": "1847-12-17",
+  "level": "area",
+  "polity": "koranna",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1775-01-01",
+      "lines": ["koranna"],
+      "source": "stow-native-races"
+    }
+  ]
+}

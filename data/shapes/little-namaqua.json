@@ -1,0 +1,13 @@
+{
+  "endDay": "1847-12-17",
+  "level": "area",
+  "polity": "little-namaqua",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1652-04-06",
+      "lines": ["-orange-namaqua", "little-namaqua-south"],
+      "source": "stow-native-races"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "endDay": "1713-01-01",
+  "level": "area",
+  "polity": "inqua",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1689-01-01",
+      "lines": ["inqua"],
+      "source": "theal-history"
+    }
+  ]
+}

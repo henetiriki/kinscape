@@ -1,0 +1,13 @@
+{
+  "endDay": "1713-01-01",
+  "level": "area",
+  "polity": "gouriqua",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1667-01-01",
+      "lines": ["gouriqua"],
+      "source": "theal-history"
+    }
+  ]
+}

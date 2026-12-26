@@ -1,6 +1,6 @@
 ---
 name: fix-review-local
-description: Fix the reviewer's findings on a KinScape PR in this checkout, as the tech lead. Use `/fix-review-local <PR number>` for a PR that CI cannot fix, such as a hand-back PR.
+description: Fix the reviewer's findings on a KinScape PR in this checkout, as the tech lead. Use `/fix-review-local <PR number>` for a draft PR, or for the findings that a CI fix review left for a local session, such as a finding on a hand-back path.
 disable-model-invocation: true
 argument-hint: <PR number>
 ---
@@ -13,7 +13,7 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
 
 ## Stop checks
 
-1. If the PR is ready, has the `fix-review` label and has no `hand-back` label, stop. Change nothing. CI fixes that review.
+1. If the PR is ready and has the `fix-review` label, stop. Change nothing. CI fixes that review.
 
 ## Overrides
 

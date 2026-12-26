@@ -73,6 +73,18 @@
       "validTo": null
     },
     {
+      "name": "Gcaleka",
+      "polity": "gcaleka",
+      "validFrom": 35794,
+      "validTo": 71572
+    },
+    {
+      "name": "Gqunukhwebe",
+      "polity": "gqunukhwebe",
+      "validFrom": 44925,
+      "validTo": 71572
+    },
+    {
       "name": "KwaZulu/Natal",
       "polity": "kwazulu-natal",
       "validFrom": 125029,
@@ -115,6 +127,12 @@
       "validTo": null
     },
     {
+      "name": "Mpondo",
+      "polity": "mpondo",
+      "validFrom": 36524,
+      "validTo": 71572
+    },
+    {
       "name": "Eastern Transvaal",
       "polity": "mpumalanga",
       "validFrom": 125029,
@@ -125,6 +143,18 @@
       "polity": "mpumalanga",
       "validFrom": 125540,
       "validTo": null
+    },
+    {
+      "name": "Ndlambe",
+      "polity": "ndlambe",
+      "validFrom": 53722,
+      "validTo": 71572
+    },
+    {
+      "name": "Ngqika",
+      "polity": "ngqika",
+      "validFrom": 44925,
+      "validTo": 71572
     },
     {
       "name": "North-West",
@@ -173,6 +203,12 @@
       "polity": "south-africa",
       "validFrom": 113010,
       "validTo": null
+    },
+    {
+      "name": "Thembu",
+      "polity": "thembu",
+      "validFrom": 36524,
+      "validTo": 71572
     },
     {
       "name": "Transvaal",
@@ -280,16 +316,22 @@
     { "id": "eswatini" },
     { "id": "free-state" },
     { "id": "gauteng" },
+    { "id": "gcaleka" },
+    { "id": "gqunukhwebe" },
     { "id": "kwazulu-natal" },
     { "id": "lesotho" },
     { "id": "limpopo" },
+    { "id": "mpondo" },
     { "id": "mpumalanga" },
     { "id": "natal" },
+    { "id": "ndlambe" },
+    { "id": "ngqika" },
     { "id": "north-west" },
     { "id": "northern-cape" },
     { "id": "orange-free-state" },
     { "id": "queen-adelaide-province" },
     { "id": "south-africa" },
+    { "id": "thembu" },
     { "id": "transvaal" },
     { "id": "western-cape" }
   ],
@@ -337,6 +379,18 @@
       "validTo": null
     },
     {
+      "polity": "gcaleka",
+      "type": "area",
+      "validFrom": 35794,
+      "validTo": 71572
+    },
+    {
+      "polity": "gqunukhwebe",
+      "type": "area",
+      "validFrom": 44925,
+      "validTo": 71572
+    },
+    {
       "polity": "kwazulu-natal",
       "type": "province",
       "validFrom": 125029,
@@ -361,6 +415,12 @@
       "validTo": null
     },
     {
+      "polity": "mpondo",
+      "type": "area",
+      "validFrom": 36524,
+      "validTo": 71572
+    },
+    {
       "polity": "mpumalanga",
       "type": "province",
       "validFrom": 125029,
@@ -371,6 +431,18 @@
       "type": "province",
       "validFrom": 94382,
       "validTo": 125029
+    },
+    {
+      "polity": "ndlambe",
+      "type": "area",
+      "validFrom": 53722,
+      "validTo": 71572
+    },
+    {
+      "polity": "ngqika",
+      "type": "area",
+      "validFrom": 44925,
+      "validTo": 71572
     },
     {
       "polity": "north-west",
@@ -401,6 +473,12 @@
       "type": "country",
       "validFrom": 94382,
       "validTo": null
+    },
+    {
+      "polity": "thembu",
+      "type": "area",
+      "validFrom": 36524,
+      "validTo": 71572
     },
     {
       "polity": "transvaal",

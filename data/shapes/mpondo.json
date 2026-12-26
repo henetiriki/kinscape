@@ -1,0 +1,19 @@
+{
+  "endDay": "1847-12-17",
+  "level": "area",
+  "polity": "mpondo",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1752-01-01",
+      "lines": ["mzimvubu-lower", "-mthatha-lower"],
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1838-03-10",
+      "lines": ["mtentu", "-mthatha-lower", "mpondo-inland"],
+      "source": "theal-history-1795"
+    }
+  ]
+}

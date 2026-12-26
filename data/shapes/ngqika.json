@@ -1,0 +1,45 @@
+{
+  "endDay": "1847-12-17",
+  "level": "area",
+  "polity": "ngqika",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1775-01-01",
+      "lines": [
+        "amathole-north",
+        "kat-west",
+        "keiskamma",
+        "-buffalo-lower",
+        "-buffalo-upper"
+      ],
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1819-10-15",
+      "lines": ["amathole-north", "kat-west", "debe", "debe-pirie"],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1829-05-01",
+      "lines": ["amathole-north", "west-banks"],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1835-09-17",
+      "lines": [
+        "tyhume-upper",
+        "tyumie",
+        "debe",
+        "debe-isidenge",
+        "kabusi",
+        "kei-middle",
+        "amathole-east"
+      ],
+      "source": "theal-history-1795"
+    }
+  ]
+}

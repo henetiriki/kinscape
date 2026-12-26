@@ -1,0 +1,49 @@
+{
+  "endDay": "1847-12-17",
+  "level": "area",
+  "polity": "ndlambe",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1799-02-01",
+      "lines": [
+        "zuurberg-west",
+        "zuurberg-east",
+        "fish-lower",
+        "-sundays-lower"
+      ],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1812-01-01",
+      "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "source": "cory-rise"
+    },
+    {
+      "confidence": "low",
+      "from": "1819-01-01",
+      "lines": ["buffalo-lower", "buffalo-east-inland"],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1822-01-01",
+      "lines": ["buffalo-lower", "-keiskamma-gwanga", "mount-coke-inland"],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1835-09-17",
+      "lines": [
+        "debe",
+        "debe-pirie",
+        "buffalo-upper",
+        "-mount-coke-inland",
+        "-keiskamma-top"
+      ],
+      "source": "theal-history-1795",
+      "parts": [["nahoon-lower", "kei-lower", "kei-road"]]
+    }
+  ]
+}

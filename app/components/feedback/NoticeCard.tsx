@@ -56,7 +56,7 @@ export const NoticeCard = ({
   /** The one line. */
   children: ReactNode;
   icon?: IconName;
-  /** With it, a Close icon button ends the head row. It takes no focus until pressed. */
+  /** With it, a Close icon button ends the head row. It takes no focus until the user presses it. */
   onClose?: () => void;
   /** The phone sample of its component card: 360 wide with 44 buttons. */
   phone?: boolean;

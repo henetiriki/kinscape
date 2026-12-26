@@ -27,7 +27,7 @@ The desktop dock `section` and the phone `BottomSheet` both carry the name "Map 
 
 **The design system.** The `NoticeCard` card gets a sample `NoticeCard · close`: the "No pins in 1901" card with one "Jump to 1898" action and Close. A card's `handlers` reach each of its states, so the sample names `onClose` in its own `handlers` (D1). `react-18-cases.tsx` gets the matching case. The two boards pass `onClose: () => {}` to `K.NoticeCard` on the "No pins in 1901" card. `design/topics/feedback.md` names Close in the "No pins on this date" row. It gets a "No borders on this date" row with the title, the line, "Jump to {year}" and Close. The "Notice card" bullet of `design/topics/components.md` names Close (D2).
 
-**The tests that look up "Close" on the whole page.** At 1850 the borders card shows in `fixture-ocean-list.spec.ts`. Lines 37 and 42 look in `page.getByRole('dialog')`. Line 211 of `fixture-search.spec.ts` looks in the `Maria Rossouw` dialog.
+**The tests that find "Close" on the whole page.** At 1850 the borders card shows in `fixture-ocean-list.spec.ts`. Lines 37 and 42 search in `page.getByRole('dialog')`. Line 211 of `fixture-search.spec.ts` searches in the `Maria Rossouw` dialog.
 
 ## Decisions
 
@@ -100,7 +100,7 @@ The tech lead, or a local session that the tech lead starts, runs steps 3 to 5 a
 
 ## Risks
 
-- Some unit tests look up "Close" on the whole screen: `MapShell.test.tsx` lines 920, 1207, 1269, 1283 and 1525, `MapWithPins.test.tsx` lines 917 and 1588, `useOceanList.test.tsx` and `useAddPin.test.tsx`. A test whose date shows a notice card then finds two buttons. The build limits each lookup that fails to its own panel, with an `additional` row.
+- Some unit tests search for "Close" on the whole screen: `MapShell.test.tsx` lines 920, 1207, 1269, 1283 and 1525, `MapWithPins.test.tsx` lines 917 and 1588, `useOceanList.test.tsx` and `useAddPin.test.tsx`. A test whose date shows a notice card then finds two buttons. The build limits each lookup that fails to its own panel, with an `additional` row.
 - `map-phone.spec.ts:47` measures the first "Close". A 40px Close still passes the 40px check.
 - A board that draws `onClose` before step 4 installs the new bundle shows no Close. Step 7 runs after step 5.
 

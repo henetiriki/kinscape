@@ -720,19 +720,24 @@ describe('the Filters tab', () => {
     });
 
     // MAP-03
-    it('closes the card, keeps it away on a filter change and a jump, and focuses the slider', () => {
+    it('closes the card, keeps it away on a filter change and a new Map date, and focuses the slider', () => {
       render(
         <Filtered
           nearest={() => asDay(today - 800)}
           start={ALL_EVENTS.filter(event => event !== 'birth')}
         />
       );
+      screen.getByText('0 of 0 shown on this date');
       fireEvent.click(screen.getByRole('button', { name: 'Close' }));
       expect(notice()).toBeNull();
       expect(screen.getByRole('slider', { name: 'Map date' })).toHaveFocus();
-      fireEvent.click(screen.getByRole('checkbox', { name: 'Pins' }));
-      fireEvent.click(screen.getByRole('checkbox', { name: 'Pins' }));
+      screen.getByText('0 of 0 shown on this date');
+      openFilters();
+      fireEvent.click(chip('Birth'));
       expect(notice()).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+      expect(notice()).toBeNull();
+      expect(screen.queryByText(`No pins in ${year - 1}`)).toBeNull();
     });
 
     // D9
@@ -1481,6 +1486,45 @@ describe('the pre-boundary notice', () => {
     expect(screen.getByRole('slider', { name: 'Map date' })).toHaveFocus();
     typeDate('1900-06-01');
     expect(title('1900')).toBeNull();
+  });
+
+  const renderWithPins = () => {
+    render(
+      <MapShell
+        {...account}
+        coverage={first}
+        filters={{
+          nearest: () => toDay('1960-01-01'),
+          onChange: vi.fn(),
+          value: NO_FILTERS,
+        }}
+        layers={layers}
+        sources={sources}
+      />
+    );
+    fireEvent.click(screen.getByRole('radio', { name: 'Day' }));
+  };
+  const pinsTitle = (year: string) => screen.queryByText(`No pins in ${year}`);
+
+  // MAP-03
+  it('shows the Pins card on a date with borders after the user closes the borders card', () => {
+    renderWithPins();
+    typeDate('1750-01-01');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(title('1750')).toBeNull();
+    expect(pinsTitle('1750')).toBeNull();
+    typeDate('1950-01-01');
+    expect(pinsTitle('1950')).toBeTruthy();
+  });
+
+  // MAP-03
+  it('shows the borders card on a date with no borders after the user closes the Pins card', () => {
+    renderWithPins();
+    typeDate('1950-01-01');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(pinsTitle('1950')).toBeNull();
+    typeDate('1750-01-01');
+    expect(title('1750')).toBeTruthy();
   });
 
   it('shows no card when there are no Boundary versions', () => {

@@ -151,6 +151,10 @@ const useShellState = (layers: Layer[]) => {
   const [closed, setClosed] = useState({ borders: false, pins: false });
   // Counts each close of a notice card; each count moves the focus to the Map date.
   const [dateFocus, setDateFocus] = useState(0);
+  const closeNotice = (key: keyof typeof closed) => {
+    setClosed(current => ({ ...current, [key]: true }));
+    setDateFocus(count => count + 1);
+  };
   const map = useRef<MapHandle>(null);
   const [limits, setLimits] = useState<ZoomLimits>({
     atMax: false,
@@ -168,6 +172,7 @@ const useShellState = (layers: Layer[]) => {
   return {
     chain,
     closed,
+    closeNotice,
     closes,
     dateFocus,
     firstLoad,
@@ -177,9 +182,7 @@ const useShellState = (layers: Layer[]) => {
     mapDay,
     moveTo,
     point,
-    setClosed,
     setCloses,
-    setDateFocus,
     setLimits,
     setMapDay,
     setPoint,
@@ -201,20 +204,21 @@ const useShellState = (layers: Layer[]) => {
 type ShellState = ReturnType<typeof useShellState>;
 
 /**
- * After a panel closes through `afterClose`, the focus goes to the selected tab of the panel that
- * comes back (M3.4.6 D7). The effect runs after the commit, so the tab exists.
+ * Calls `focus` after each increase of `count` from zero. The effect runs after the commit, so the
+ * target exists.
  */
-const useFocusTab = (closes: number) => {
+const useFocusOnCount = (count: number, focus: () => void) => {
   useEffect(() => {
-    if (closes === 0) return;
+    if (count === 0) return;
 
-    focusPanel();
-  }, [closes]);
+    focus();
+  }, [count, focus]);
 };
 
 /**
- * Focuses the Map date slider; if none shows (a phone with the sheet collapsed), the enabled Back
- * button of the date stepper; on 1 January 1652 Back is disabled, so Forward.
+ * Focuses the Map date slider. If no slider shows (a phone with the sheet collapsed), it focuses
+ * the enabled Back button of the Map date box. On 1 January 1652 Back is disabled, so it focuses
+ * Forward.
  */
 export const focusDate = () => {
   const box = '[aria-label="Map date"]';
@@ -228,15 +232,6 @@ export const focusDate = () => {
     document.querySelector<HTMLElement>(`${box} button[aria-label="Forward"]`);
 
   target?.focus();
-};
-
-/** After a notice card closes, the focus goes to the Map date. The effect runs after the commit. */
-const useFocusDate = (dateFocus: number) => {
-  useEffect(() => {
-    if (dateFocus === 0) return;
-
-    focusDate();
-  }, [dateFocus]);
 };
 
 /**
@@ -401,15 +396,7 @@ type NoticeArgs = Pick<PartArgs, 'phone' | 'props' | 'state'>;
 const pinsNoticeOf = ({
   phone,
   props: { filters },
-  state: {
-    closed,
-    lastDay,
-    mapDay,
-    setClosed,
-    setDateFocus,
-    setMapDay,
-    visible,
-  },
+  state: { closed, closeNotice, lastDay, mapDay, setMapDay, visible },
 }: NoticeArgs) => {
   if (!filters?.nearest || visible[PINS_LAYER_ID] === false || closed.pins) {
     return undefined;
@@ -423,10 +410,7 @@ const pinsNoticeOf = ({
       mapDay={mapDay}
       nearest={nearest}
       onClear={() => filters.onChange(NO_FILTERS)}
-      onClose={() => {
-        setClosed(current => ({ ...current, pins: true }));
-        setDateFocus(count => count + 1);
-      }}
+      onClose={() => closeNotice('pins')}
       onJump={setMapDay}
       phone={phone}
     />
@@ -457,10 +441,7 @@ const noticeOf = (args: NoticeArgs) => {
       <NoBordersNotice
         mapDay={mapDay}
         nearest={nearest}
-        onClose={() => {
-          state.setClosed(current => ({ ...current, borders: true }));
-          state.setDateFocus(count => count + 1);
-        }}
+        onClose={() => state.closeNotice('borders')}
         phone={phone}
         setMapDay={state.setMapDay}
       />
@@ -991,8 +972,10 @@ export const MapShell = (shellProps: ShellProps) => {
   };
 
   useClosePin(pin, state, onClosePin);
-  useFocusTab(state.closes);
-  useFocusDate(state.dateFocus);
+  // After a panel closes through `afterClose`, the focus goes to the selected tab of the panel that
+  // comes back (M3.4.6 D7). After a notice card closes, it goes to the Map date.
+  useFocusOnCount(state.closes, focusPanel);
+  useFocusOnCount(state.dateFocus, focusDate);
   useSheetOnNewPin(pin?.open.id, phone, state.setSheetExpanded);
 
   return (

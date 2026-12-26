@@ -7,6 +7,8 @@
       "confidence": "low",
       "from": "1775-01-01",
       "lines": ["koranna"],
+      "note": "Stow, p. 307; Theal, vol. 3, pp. 339 and 355. Stow places the Koranna on both banks of the Orange from the great falls past the Vaal, the lower Vaal and the Harts. The shape starts in 1775, the date of Theal. Stow says 1785 to 1790. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "precision": "year",
       "source": "stow-native-races"
     }
   ]

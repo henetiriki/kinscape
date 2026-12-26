@@ -7,30 +7,40 @@
       "confidence": "low",
       "from": "1775-01-01",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "note": "Theal, vol. 3, p. 92. Theal places the Gqunukhwebe here from 1775. The date is only the year.",
+      "precision": "year",
       "source": "theal-history"
     },
     {
       "confidence": "low",
       "from": "1779-01-01",
       "lines": ["zuurberg-west", "bushmans", "-sundays-lower"],
+      "note": "Theal, vol. 3, p. 128. Theal places the Gqunukhwebe here from 1779. The date is only the year.",
+      "precision": "year",
       "source": "theal-history"
     },
     {
       "confidence": "low",
       "from": "1781-07-19",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "note": "Theal, vol. 3, p. 131. Theal places the Gqunukhwebe here from 19 July 1781. He names no other limit than the Fish, so the area is small.",
+      "precision": "day",
       "source": "theal-history"
     },
     {
       "confidence": "low",
       "from": "1789-03-01",
       "lines": ["zuurberg-east", "fish-lower", "-bushmans"],
+      "note": "Theal, vol. 3, p. 178. Theal places the Gqunukhwebe here from March 1789. The date is only the month.",
+      "precision": "month",
       "source": "theal-history"
     },
     {
       "confidence": "low",
       "from": "1789-06-01",
       "lines": ["fish-lower", "-keiskamma-peddie", "amathole-thickets"],
+      "note": "Cory, vol. 1, p. 42. Cory places the Gqunukhwebe east of the Fish from June 1789, with many in the thickets of the Amathole. The date is only the month.",
+      "precision": "month",
       "source": "cory-rise"
     },
     {
@@ -42,24 +52,32 @@
         "fish-lower",
         "-sundays-lower"
       ],
+      "note": "Theal, vol. 3, pp. 181 and 224. Theal places the Gqunukhwebe here from 18 July 1789.",
+      "precision": "day",
       "source": "theal-history"
     },
     {
       "confidence": "low",
       "from": "1808-01-01",
       "lines": ["longkloof"],
+      "note": "Theal, vol. 1, pp. 190 and 191. Theal places the Gqunukhwebe here from 1808. The date is only the year.",
+      "precision": "year",
       "source": "theal-history-1795"
     },
     {
       "confidence": "low",
       "from": "1809-10-01",
       "lines": ["suurberg"],
+      "note": "Theal, vol. 1, pp. 190 and 191. Theal places the Gqunukhwebe here from October 1809. The date is only the month.",
+      "precision": "month",
       "source": "theal-history-1795"
     },
     {
       "confidence": "low",
       "from": "1812-01-01",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "note": "Theal, vol. 2, p. 6. Theal places the Gqunukhwebe here from January 1812. The date is only the month. The shape ends on 1 January 1819, and the end is only the year. No source places them from 1819 to July 1823.",
+      "precision": "month",
       "source": "theal-history-1795",
       "to": "1819-01-01"
     },
@@ -67,6 +85,8 @@
       "confidence": "low",
       "from": "1823-07-01",
       "lines": ["keiskamma-coast", "-buffalo-coast", "coast-strip"],
+      "note": "Theal, vol. 1, p. 349. Theal places the Gqunukhwebe here from July 1823, as Shaw places them. The date is only the month.",
+      "precision": "month",
       "source": "theal-history-1795"
     },
     {
@@ -78,12 +98,16 @@
         "-coast-strip",
         "buffalo-coast"
       ],
+      "note": "Theal, vol. 2, pp. 5 and 130. Theal places the Gqunukhwebe here from August 1826. The date is only the month. The stream with its mouth near 27.31 degrees east stands for the Beka of Theal, and a straight line stands for the Gwanga.",
+      "precision": "month",
       "source": "theal-history-1795"
     },
     {
       "confidence": "low",
       "from": "1835-09-01",
       "lines": ["fish-kaffir", "-buffalo-lower", "kaffir-ford"],
+      "note": "Theal, vol. 2, p. 126. Theal places the Gqunukhwebe here from September 1835. The date is only the month.",
+      "precision": "month",
       "source": "theal-history-1795"
     }
   ]

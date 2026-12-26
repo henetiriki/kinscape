@@ -7,6 +7,8 @@
       "confidence": "low",
       "from": "1668-01-01",
       "lines": ["outeniqua"],
+      "note": "Theal, vol. 2, pp. 174, 305 and 433. Theal places the Outeniqua in the district east of George, from 1668. The date is only the year. No source draws a limit, so the shape is a rough polygon of the words. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The shape ends on 1 January 1713 (Theal, vol. 2, p. 433). The end is only the year.",
+      "precision": "year",
       "source": "theal-history"
     }
   ]

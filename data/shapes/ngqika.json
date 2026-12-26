@@ -13,18 +13,24 @@
         "-buffalo-lower",
         "-buffalo-upper"
       ],
+      "note": "Theal, vol. 3, pp. 91 and 92. Theal places the Ngqika here from 1775. Cory puts them east of the Kei in 1770 to 1775. The date is only the year.",
+      "precision": "year",
       "source": "theal-history"
     },
     {
       "confidence": "low",
       "from": "1819-10-15",
       "lines": ["amathole-north", "kat-west", "debe", "debe-pirie"],
+      "note": "Theal, vol. 2, p. 5. Theal places the Ngqika here from 15 October 1819.",
+      "precision": "day",
       "source": "theal-history-1795"
     },
     {
       "confidence": "low",
       "from": "1829-05-01",
       "lines": ["amathole-north", "west-banks"],
+      "note": "Theal, vol. 2, p. 50. Theal places the Ngqika here from May 1829. The date is only the month.",
+      "precision": "month",
       "source": "theal-history-1795"
     },
     {
@@ -39,6 +45,8 @@
         "kei-middle",
         "amathole-east"
       ],
+      "note": "Theal, vol. 2, p. 125. Theal places the Ngqika here from 17 September 1835, the agreement of D'Urban.",
+      "precision": "day",
       "source": "theal-history-1795"
     }
   ]

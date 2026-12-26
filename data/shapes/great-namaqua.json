@@ -7,6 +7,8 @@
       "confidence": "low",
       "from": "1741-01-01",
       "lines": ["orange-namaqua", "great-namaqua-north"],
+      "note": "Stow, pp. 253 and 254; Theal, vol. 3, pp. 40 and 48, \"about twenty years\" before 1761. Stow places the Great Namaqua north of the Orange along the coast, towards the Damara country, from 1741. The date is only the year. The north is open. Theal (vol. 3) says that the smallpox of 1755 reached Great Namaqualand at least to the twenty-sixth parallel, so the shape ends at 26° S. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
+      "precision": "year",
       "source": "stow-native-races"
     }
   ]

@@ -37,6 +37,7 @@ import {
   measureTranslates,
   mountImports,
   pageHtml,
+  pickNames,
   prepare,
   readCanvasExport,
   recordBoardStyles,
@@ -152,6 +153,42 @@ describe('linkMap', () => {
         ],
       })
     ).toEqual({ 'A.dc.html': 'a.html', 'M.dc.html': 'menu.html' });
+  });
+});
+
+describe('pickNames', () => {
+  const canvas = {
+    icon: '',
+    links: {},
+    snapshots: [
+      { file: 'A.dc.html', name: 'a', viewport: DESKTOP },
+      { file: 'A.dc.html', name: 'a-again', viewport: DESKTOP },
+      { file: 'B.dc.html', name: 'b', viewport: DESKTOP },
+      { file: 'C.dc.html', name: 'c', viewport: DESKTOP },
+    ],
+  };
+
+  it('gives no name for no argument, so the export is whole', () => {
+    expect(pickNames(canvas, [])).toEqual([]);
+  });
+
+  it('gives each snapshot of two boards, and only those', () => {
+    expect(
+      pickNames(canvas, ['--board', 'A.dc.html', '--board', 'C.dc.html'])
+    ).toEqual(['a', 'a-again', 'c']);
+  });
+
+  it('keeps a plain name beside a board', () => {
+    expect(pickNames(canvas, ['b', '--board', 'C.dc.html'])).toEqual([
+      'b',
+      'c',
+    ]);
+  });
+
+  it('throws for a board with no snapshot', () => {
+    expect(() => pickNames(canvas, ['--board', 'Z.dc.html'])).toThrow(
+      'No snapshot of board: Z.dc.html'
+    );
   });
 });
 

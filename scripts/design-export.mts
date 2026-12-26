@@ -181,6 +181,27 @@ const RGB_COLOUR = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[^\d)][^)]*)?\)/gi;
 export const readCanvasExport = (root: string): CanvasExport =>
   JSON.parse(readFileSync(join(root, EXPORT_FILE), 'utf8')) as CanvasExport;
 
+/**
+ * The snapshot names that the arguments pick: each plain argument is a name, and `--board <file>`
+ * adds each snapshot of that board. No argument gives no name, which exports every snapshot.
+ */
+export const pickNames = (canvas: CanvasExport, args: string[]): string[] =>
+  args.flatMap((arg, index) => {
+    if (args[index - 1] === '--board') {
+      const names = canvas.snapshots
+        .filter(({ file }) => file === arg)
+        .map(({ name }) => name);
+
+      if (names.length === 0) {
+        throw new Error(`No snapshot of board: ${arg}`);
+      }
+
+      return names;
+    }
+
+    return arg === '--board' ? [] : [arg];
+  });
+
 /** Where each board link in a snapshot goes: the board's first snapshot without props or state. */
 export const linkMap = (canvas: CanvasExport): Record<string, string> => {
   const links: Record<string, string> = {};
@@ -1548,60 +1569,64 @@ if (import.meta.main) {
   const dir = mkdtempSync(join(tmpdir(), 'design-export-'));
 
   try {
-    const changed = await exportSnapshots('.', process.argv.slice(2), {
-      render: async (
-        html,
-        { clip, name, props = {}, state = {}, viewport },
-        tokens
-      ) => {
-        const file = join(dir, `${name}.html`);
-        const page = await browser.newPage({ viewport });
-        const errors: string[] = [];
+    const changed = await exportSnapshots(
+      '.',
+      pickNames(readCanvasExport('.'), process.argv.slice(2)),
+      {
+        render: async (
+          html,
+          { clip, name, props = {}, state = {}, viewport },
+          tokens
+        ) => {
+          const file = join(dir, `${name}.html`);
+          const page = await browser.newPage({ viewport });
+          const errors: string[] = [];
 
-        writeFileSync(file, html);
-        page.on('pageerror', error => errors.push(error.message));
-        await page.route(
-          target => target.protocol !== 'file:',
-          route => {
-            errors.push(`requested ${route.request().url()}`);
+          writeFileSync(file, html);
+          page.on('pageerror', error => errors.push(error.message));
+          await page.route(
+            target => target.protocol !== 'file:',
+            route => {
+              errors.push(`requested ${route.request().url()}`);
 
-            return route.abort();
+              return route.abort();
+            }
+          );
+          await page.goto(pathToFileURL(file).href);
+
+          let snapshot = '';
+          let styles: BoardStyle[] = [];
+
+          try {
+            styles = await collectStyles(page, { props, state });
+            await page.evaluate(defineStyleHelpers);
+            await page.evaluate(defineRootHelpers);
+            await page.evaluate(inlinePseudoStyles, tokens);
+            await page.evaluate(inlineStyles, tokens);
+            await page.evaluate(measureTranslates);
+            await page.evaluate(defineValueHelpers);
+
+            if (clip) {
+              await page.evaluate(clipPage, { clip, viewport });
+            }
+
+            await page.evaluate(() => document.fonts.ready);
+            snapshot = await page.evaluate(pageHtml);
+          } catch (error) {
+            // A script error reaches `pageerror`, not `evaluate`; report both, with the name.
+            errors.push(String((error as Error).message));
+          } finally {
+            await page.close();
           }
-        );
-        await page.goto(pathToFileURL(file).href);
 
-        let snapshot = '';
-        let styles: BoardStyle[] = [];
-
-        try {
-          styles = await collectStyles(page, { props, state });
-          await page.evaluate(defineStyleHelpers);
-          await page.evaluate(defineRootHelpers);
-          await page.evaluate(inlinePseudoStyles, tokens);
-          await page.evaluate(inlineStyles, tokens);
-          await page.evaluate(measureTranslates);
-          await page.evaluate(defineValueHelpers);
-
-          if (clip) {
-            await page.evaluate(clipPage, { clip, viewport });
+          if (errors.length > 0) {
+            throw new Error(`${name}: ${errors.join('; ')}`);
           }
 
-          await page.evaluate(() => document.fonts.ready);
-          snapshot = await page.evaluate(pageHtml);
-        } catch (error) {
-          // A script error reaches `pageerror`, not `evaluate`; report both, with the name.
-          errors.push(String((error as Error).message));
-        } finally {
-          await page.close();
-        }
-
-        if (errors.length > 0) {
-          throw new Error(`${name}: ${errors.join('; ')}`);
-        }
-
-        return { html: snapshot, styles };
-      },
-    });
+          return { html: snapshot, styles };
+        },
+      }
+    );
 
     console.log(
       changed.length > 0

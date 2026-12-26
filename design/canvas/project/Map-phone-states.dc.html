@@ -157,7 +157,7 @@ class Component extends DCLogic {
   </svg>`);
 
     const notice = v.emptyDate
-      ? h(K.NoticeCard, { actions: [{ label: 'Jump to 1898' }, { label: 'Clear filters' }], icon: 'place', title: 'No pins in 1901' }, 'Nobody in your filters is pinned to this date.')
+      ? h(K.NoticeCard, { actions: [{ label: 'Jump to 1898' }, { label: 'Clear filters' }], icon: 'place', onClose: () => {}, title: 'No pins in 1901' }, 'Nobody in your filters is pinned to this date.')
       : v.emptyTree
         ? h(K.NoticeCard, { icon: 'place', size: 'large', title: 'No pins yet' }, 'Pins show up here on the dates they were true. Until then the map works as an atlas: move the date and watch the borders change.')
         : v.loading

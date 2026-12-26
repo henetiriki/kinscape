@@ -90,6 +90,17 @@ test('"Polities" off keeps the areas', async ({ page }) => {
     .toContain('gcaleka');
 });
 
+// The Ndlambe and the Gqunukhwebe hold one shape in 1800, so both labels want one point.
+test('two areas that overlap show both labels', async ({ page }) => {
+  await page.goto('/');
+  await goTo(page, '1800');
+  await centreOn(page, [26.3, -33.4], 7);
+  await settled(page);
+  await expect
+    .poll(() => politiesDrawnIn(page, 'area-labels'))
+    .toEqual(expect.arrayContaining(['gqunukhwebe', 'ndlambe']));
+});
+
 // NFR-01: 20 steps across 1819-10-15, the first day of an area of the Ngqika.
 test(
   'each redraw across the start of an area stays under 2500 ms',

@@ -300,8 +300,11 @@ describe('areaLayer', () => {
       layout: {
         'text-font': ['Public Sans Italic'],
         'text-letter-spacing': map['context-label'].tracking,
+        // Two areas of one shape want one point, so a label can move above or below it.
+        'text-radial-offset': map.area['label-offset'],
         'text-size': map['context-label'].size,
         'text-transform': 'uppercase',
+        'text-variable-anchor': ['center', 'top', 'bottom'],
       },
       paint: { 'text-color': map.area.label },
     });

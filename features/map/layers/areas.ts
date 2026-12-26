@@ -49,9 +49,12 @@ export const areaLayer: Layer = {
       layout: {
         'text-field': ['get', 'name'],
         'text-font': ['Public Sans Italic'],
+        // Two areas of one shape want one point. The second name then moves above or below it.
         'text-letter-spacing': map['context-label'].tracking,
+        'text-radial-offset': map.area['label-offset'],
         'text-size': map['context-label'].size,
         'text-transform': 'uppercase',
+        'text-variable-anchor': ['center', 'top', 'bottom'],
       },
       paint: {
         'text-color': map.area.label,

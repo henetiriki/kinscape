@@ -75,7 +75,11 @@ vi.mock('@ks/features/map/components/MapView', async () => {
 import { squareLookup } from '@ks/features/map/__tests__/square-lookup';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
 import { expectTabsShareBody } from '@ks/features/map/components/__tests__/tab-links';
-import { focusPanel, MapShell } from '@ks/features/map/components/MapShell';
+import {
+  focusDate,
+  focusPanel,
+  MapShell,
+} from '@ks/features/map/components/MapShell';
 import { areaLayer } from '@ks/features/map/layers/areas';
 import { halosLayer } from '@ks/features/map/layers/halos';
 import { PINS_LAYER_ID, pinsLayer } from '@ks/features/map/layers/pins';
@@ -1531,6 +1535,44 @@ describe('the pre-boundary notice', () => {
         .getByText('No borders are mapped for 1750 yet.')
         .getAttribute('role')
     ).toBe('status');
+  });
+});
+
+// MAP-03
+describe('focusDate', () => {
+  const stepper = (back: boolean) =>
+    render(
+      <section aria-label='Map date'>
+        <button aria-label='Back' disabled={back} type='button' />
+        <button aria-label='Forward' type='button' />
+      </section>
+    );
+
+  it('focuses the slider first', () => {
+    render(
+      <section aria-label='Map date'>
+        <button aria-label='Back' type='button' />
+        <input aria-label='Map date' type='range' />
+      </section>
+    );
+    focusDate();
+    expect(screen.getByRole('slider', { name: 'Map date' })).toHaveFocus();
+  });
+
+  it('focuses Back when no slider shows', () => {
+    stepper(false);
+    focusDate();
+    expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus();
+  });
+
+  it('focuses Forward when Back is disabled', () => {
+    stepper(true);
+    focusDate();
+    expect(screen.getByRole('button', { name: 'Forward' })).toHaveFocus();
+  });
+
+  it('does nothing when no control shows', () => {
+    expect(() => focusDate()).not.toThrow();
   });
 });
 

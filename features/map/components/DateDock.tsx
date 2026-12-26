@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from 'react';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Precision } from '@ks/lib/domain/map/types';
@@ -18,6 +18,7 @@ import { DateKeyHints } from '@ks/features/map/components/DateKeyHints';
 import { DateSlider } from '@ks/features/map/components/DateSlider';
 import { JumpTo } from '@ks/features/map/components/JumpTo';
 import { PlayButton } from '@ks/features/map/components/PlayButton';
+import { useDateKeys } from '@ks/features/map/components/useDateKeys';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { borderDates } from '@ks/lib/domain/map/coverage.mts';
 import {
@@ -269,35 +270,43 @@ const DesktopDock = ({
   field: ReactNode;
   slider: ReactNode;
 } & Pick<DockState, 'precision' | 'setPrecision' | 'setSpeed' | 'speed'> &
-  Pick<FieldArgs, 'day' | 'lastDay' | 'onChange' | 'onPlay'>) => (
-  <section aria-label='Map date' className={styles.dock}>
-    <div className={styles.row}>
-      {field}
-      <Segmented
-        label='Precision'
-        name='precision'
-        // Filtering narrows the string to a Precision without a cast.
-        onChange={value =>
-          PRECISIONS.filter(option => option === value).forEach(setPrecision)
-        }
-        options={OPTIONS}
-        value={precision}
+  Pick<FieldArgs, 'day' | 'lastDay' | 'onChange' | 'onPlay'>) => {
+  const dock = useRef<HTMLElement>(null);
+
+  useDateKeys(dock, day, precision, lastDay, onChange);
+
+  return (
+    <section aria-label='Map date' className={styles.dock} ref={dock}>
+      <div className={styles.row}>
+        {field}
+        <Segmented
+          label='Precision'
+          name='precision'
+          // Filtering narrows the string to a Precision without a cast.
+          onChange={value =>
+            PRECISIONS.filter(option => option === value).forEach(setPrecision)
+          }
+          options={OPTIONS}
+          value={precision}
+        />
+        {contestedCount !== undefined && (
+          <ContestedNote count={contestedCount} />
+        )}
+        {onPlay && (
+          <PlaySpeed onPlay={onPlay} setSpeed={setSpeed} speed={speed} />
+        )}
+      </div>
+      {slider}
+      <Footer
+        day={day}
+        epochs={epochs}
+        lastDay={lastDay}
+        onChange={onChange}
+        precision={precision}
       />
-      {contestedCount !== undefined && <ContestedNote count={contestedCount} />}
-      {onPlay && (
-        <PlaySpeed onPlay={onPlay} setSpeed={setSpeed} speed={speed} />
-      )}
-    </div>
-    {slider}
-    <Footer
-      day={day}
-      epochs={epochs}
-      lastDay={lastDay}
-      onChange={onChange}
-      precision={precision}
-    />
-  </section>
-);
+    </section>
+  );
+};
 
 type DockProps = {
   /** Contested claims on the Map date. */

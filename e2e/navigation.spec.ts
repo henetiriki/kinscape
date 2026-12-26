@@ -221,6 +221,39 @@ test.describe('desktop, 1280 × 800', () => {
     }
   });
 
+  // EXP-04, PPL-01
+  test('"/" focuses "Find a person" after a move from the map and after a direct load, and a date key leaves the Map date', async ({
+    page,
+  }) => {
+    // The direct load below can take 12 s to hydrate on a slow runner, against a 30 s limit.
+    test.slow();
+
+    await page.goto('/');
+    await settled(page);
+    await openPeople(page);
+
+    const find = page.getByRole('searchbox', { name: 'Find a person' });
+
+    await expect(find).toBeVisible();
+    await page.keyboard.press('/');
+    await expect(find).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await page.keyboard.press(',');
+    await page.getByRole('link', { name: 'Map' }).click();
+    await expect(field(page)).toHaveValue(String(new Date().getFullYear()));
+
+    await page.goto('/people');
+    await settled(page);
+    await expect(find).toBeVisible();
+    // `settled` returns before the list hydrates, and the key listener starts with the hydration.
+    // A key pressed before then is lost, so press until the field has the focus.
+    await expect(async () => {
+      await page.keyboard.press('/');
+      await expect(find).toBeFocused({ timeout: 1000 });
+    }).toPass({ timeout: 20_000 });
+  });
+
   // NFR-01
   test('a direct load of People requests no basemap or boundary file', async ({
     page,

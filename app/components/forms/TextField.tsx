@@ -9,12 +9,10 @@ import type { ControlState } from '@ks/app/components/foundation/types';
 import { KeyHint } from '@ks/app/components/actions/KeyHint';
 import { useFieldMessage } from '@ks/app/components/forms/useFieldMessage';
 import { Icon } from '@ks/app/components/foundation/Icon';
+import { takesShortcut } from '@ks/app/components/foundation/shortcut';
 import { Text } from '@ks/app/components/foundation/Text';
 
 import styles from '@ks/app/components/forms/TextField.module.css';
-
-// A key typed in these is text, not a shortcut.
-const TYPES_TEXT = 'input, select, textarea, [contenteditable]';
 
 const useShortcutFocus = (
   shortcut: string | undefined,
@@ -24,15 +22,7 @@ const useShortcutFocus = (
     if (!shortcut) return;
 
     const onKey = (event: KeyboardEvent) => {
-      if (
-        event.key !== shortcut ||
-        // Another field already took the key.
-        event.defaultPrevented ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        (event.target instanceof Element && event.target.closest(TYPES_TEXT))
-      )
+      if (event.key !== shortcut || !takesShortcut(event, input.current))
         return;
       event.preventDefault();
       input.current?.focus();

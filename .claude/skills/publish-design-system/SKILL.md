@@ -42,7 +42,7 @@ A change to one of these:
 
   Send at most 255 paths a call. Skip a call with no paths left. Last, in one call, send `project/checksums.json` (when listed) and `project/design-system.json`.
 
-- **3.11 Report.** List the files you sent, count the icons you uploaded, and give the artifact's link. If you are not the owner, say who can see it. Otherwise say it is private until the owner shares it. If you sent files, link [Updating the install](../../../design/CANVAS.md#updating-the-install) for the old copy on the canvas, and [Changing the design system](../../../design/CANVAS.md#changing-the-design-system) for the next steps.
+- **3.11 Report.** List the files you sent, count the icons you uploaded, and give the artifact's link. If you are not the owner, say who can see it. Otherwise say it is private until the owner shares it. If you sent files, link [Syncing the canvas](../../../design/CANVAS.md#syncing-the-canvas) for steps S.2 to S.7, which set the copy on the canvas, and [Changing the design system](../../../design/CANVAS.md#changing-the-design-system) for the next steps.
 
 ## Rules
 

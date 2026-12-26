@@ -136,6 +136,32 @@ it('ends each shape on the first day of the next one', async () => {
   ]);
 });
 
+// BND-10 (#1663 plan step 4)
+it('gives a version the level of its config, and the level polity with none', async () => {
+  const area = { ...CONFIG, level: 'area' } as Config;
+  const made = (config: Config) =>
+    makeShapes([config], texts, echo()).then(({ features }) =>
+      features.map(({ properties }) => properties.level)
+    );
+
+  expect(await made(area)).toStrictEqual(['area', 'area']);
+  expect(await made(CONFIG)).toStrictEqual(['polity', 'polity']);
+});
+
+// BND-10 (#1663 plan step 4)
+it('ends a shape on its own `to` day, so a gap can lie before the next shape', async () => {
+  const gap: Config = {
+    ...CONFIG,
+    shapes: [{ ...CONFIG.shapes[0], to: '1655-01-01' }, CONFIG.shapes[1]],
+  };
+  const { features } = await makeShapes([gap], texts, echo());
+
+  expect(features.map(({ properties }) => properties.validTo)).toStrictEqual([
+    toDay('1655-01-01'),
+    toDay('1795-09-16'),
+  ]);
+});
+
 it('makes one version per shape from the clipped rings', async () => {
   const { features } = await makeShapes([CONFIG], texts, echo());
 

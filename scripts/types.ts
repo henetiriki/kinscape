@@ -113,6 +113,8 @@ export type HeaderRule = {
 
 export type MapShapesConfig = {
   endDay: string;
+  /** `area` for an approximate area of an African polity; none for a Polity of the colonies. */
+  level?: 'area';
   polity: string;
   shapes: MapShapesShape[];
 };
@@ -128,6 +130,8 @@ export type MapShapesShape = {
   /** The ids of the lines of the ring, in order. */
   lines: string[];
   source: string;
+  /** The day the shape ends, when a gap lies before the next shape; else the next shape's first day. */
+  to?: string;
 };
 
 /** A rule file of `docs/patterns/` and the globs of its `paths:` frontmatter. */

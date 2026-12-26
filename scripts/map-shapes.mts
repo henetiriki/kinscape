@@ -178,10 +178,10 @@ export const makeShapes = async (
     )
   );
 
-  // Each shape ends on the first day of the next one of its Polity.
+  // Each shape ends on its `to` day, else on the first day of the next one of its Polity.
   return collection(
-    configs.flatMap(({ endDay, polity, shapes }) =>
-      shapes.map(({ confidence, from, source }, index) => {
+    configs.flatMap(({ endDay, level, polity, shapes }) =>
+      shapes.map(({ confidence, from, source, to }, index) => {
         const id = ringId(polity, from);
         const geometry = clipped.get(id);
 
@@ -191,10 +191,11 @@ export const makeShapes = async (
 
         return version(geometry, id, {
           confidence,
+          level,
           polity,
           source,
           validFrom: from,
-          validTo: shapes[index + 1]?.from ?? endDay,
+          validTo: to ?? shapes[index + 1]?.from ?? endDay,
         });
       })
     )

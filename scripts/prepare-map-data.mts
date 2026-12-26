@@ -396,6 +396,8 @@ const geometries = (
 
 type Range = {
   confidence: 'high' | 'low';
+  /** The level of the version; `polity` when none. */
+  level?: 'area';
   /** The Polity id, when the key is not a name of `POLITY_IDS` or `UNION_IDS`. */
   polity?: string;
   source: string;
@@ -412,7 +414,7 @@ export const version = (
   properties: {
     confidence: range.confidence,
     contested: false,
-    level: 'polity',
+    level: range.level ?? 'polity',
     polity: range.polity ?? POLITY_IDS[key] ?? UNION_IDS[key],
     source: range.source,
     validFrom: toDay(range.validFrom),

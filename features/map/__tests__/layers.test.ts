@@ -268,7 +268,7 @@ describe('areaLayer', () => {
       label: 'African polities',
     });
     expect(areaLayer.layers).toEqual(
-      areaLayer.layers.map(layer =>
+      areaLayer.layers.map(() =>
         expect.objectContaining({ source: 'polities' })
       )
     );

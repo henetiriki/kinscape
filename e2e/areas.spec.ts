@@ -10,6 +10,7 @@ import {
   goTo,
   hideSeededPins,
   politiesDrawnIn,
+  redrawTimes,
 } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 
@@ -98,26 +99,13 @@ test(
     await settled(page);
     await page.getByRole('radio', { name: 'Day' }).click();
 
-    const input = page.getByRole('slider', { name: 'Map date' });
     const start =
       (Date.parse('1819-10-05') - Date.UTC(1652, 0, 1)) / 86_400_000;
-    const times: number[] = [];
+    const times = await redrawTimes(
+      page,
+      Array.from({ length: 20 }, (_, step) => start + step)
+    );
 
-    for (let step = 0; step < 20; step++) {
-      await input.fill(String(start + step));
-      await page.waitForFunction(
-        count =>
-          performance.getEntriesByName('map-date-redraw').length >= count,
-        step + 1
-      );
-      times.push(
-        await page.evaluate(
-          () => performance.getEntriesByName('map-date-redraw').at(-1)!.duration
-        )
-      );
-    }
-
-    console.log('redraw ms', times.map(t => Math.round(t)).join(' '));
     expect(Math.max(...times)).toBeLessThan(2500);
   }
 );

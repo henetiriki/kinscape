@@ -418,3 +418,30 @@ export const trackPolityRequests = (page: Page) => {
 
   return urls;
 };
+
+/** Sets the Map date slider to each of `values` in turn, and gives the time of each redraw in ms. */
+export const redrawTimes = async (page: Page, values: number[]) => {
+  const input = page.getByRole('slider', { name: 'Map date' });
+  // The load of the page can already have made redraw entries. Count only these steps.
+  const base = await page.evaluate(
+    () => performance.getEntriesByName('map-date-redraw').length
+  );
+  const times: number[] = [];
+
+  for (const value of values) {
+    await input.fill(String(value));
+    await page.waitForFunction(
+      count => performance.getEntriesByName('map-date-redraw').length >= count,
+      base + times.length + 1
+    );
+    times.push(
+      await page.evaluate(
+        () => performance.getEntriesByName('map-date-redraw').at(-1)!.duration
+      )
+    );
+  }
+
+  console.log('redraw ms', times.map(t => Math.round(t)).join(' '));
+
+  return times;
+};

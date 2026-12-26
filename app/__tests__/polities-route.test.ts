@@ -119,6 +119,17 @@ const versionsOn = (day: Day, level = 'polity') =>
     version => version.level === level && isCurrentOn(version, day)
   );
 
+/** The keys of the edges of the versions of one level on `day` that are not coast, in order. */
+const landKeysOn = (
+  index: ReturnType<typeof coastIndex>,
+  day: Day,
+  level?: string
+) =>
+  [...edgesOn(versionsOn(day, level)).entries()]
+    .filter(([, { a, b, owners }]) => !isCoast(index, a, b, owners.size))
+    .map(([key]) => key)
+    .sort();
+
 const FIRST_DAYS = [
   ...new Set(appData().boundaries.map(({ validFrom }) => validFrom)),
 ].sort((p, q) => p - q);
@@ -137,12 +148,10 @@ it('draws no coast and each other edge once, on each first day of a version', as
 
   for (const day of FIRST_DAYS) {
     const lines = await linesOn(fromDay(day));
-    const wanted = [...edgesOn(versionsOn(day)).entries()]
-      .filter(([, { a, b, owners }]) => !isCoast(index, a, b, owners.size))
-      .map(([key]) => key)
-      .sort();
 
-    expect(edgesOfLines(lines).sort(), fromDay(day)).toEqual(wanted);
+    expect(edgesOfLines(lines).sort(), fromDay(day)).toEqual(
+      landKeysOn(index, day)
+    );
     expect(
       lines.flatMap(({ points }) =>
         points
@@ -165,10 +174,7 @@ it('draws each area edge once, and none on the coast, on each first day of a ver
 
   for (const day of FIRST_DAYS) {
     const lines = await linesOn(fromDay(day), 'area-border');
-    const wanted = [...edgesOn(versionsOn(day, 'area')).entries()]
-      .filter(([, { a, b, owners }]) => !isCoast(index, a, b, owners.size))
-      .map(([key]) => key)
-      .sort();
+    const wanted = landKeysOn(index, day, 'area');
 
     drawn += wanted.length;
     expect(edgesOfLines(lines).sort(), fromDay(day)).toEqual(wanted);

@@ -1,7 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
-import { phoneScreen } from '@ks/app/screens/__tests__/dev-screen';
+import {
+  dateSheetDetails,
+  phoneScreen,
+} from '@ks/app/screens/__tests__/dev-screen';
 import LayersPage, {
   metadata as layers,
 } from '@ks/app/screens/map-areas/layers/page';
@@ -45,9 +48,7 @@ it('puts the point and its rows in the date sheet on a phone, with no popup', as
   phoneScreen();
   render(await Page());
 
-  const details = within(
-    screen.getByRole('region', { name: 'Map date' })
-  ).getByRole('group', { name: 'Point details' });
+  const details = dateSheetDetails();
 
   within(details).getByText('Ngqika');
   expect(screen.queryByRole('dialog')).toBeNull();

@@ -11,7 +11,7 @@ Show the built screen next to its design and close the gap. Take values from the
 ## Run it
 
 1. **Pick the screen.** The argument must be a `name` in `design/screens.json`. With no argument, list the names and ask. If a snapshot in `design/source/` has no `screens.json` entry, the check does not cover it yet: say so and stop. Its entry belongs to the Spec for that screen.
-2. **Run** `scripts/ci-container.sh design:check -g "design: <screen>"`. It builds the app first, so the first run is slow.
+2. **Run** `scripts/ci-container.sh design:check -g "design: <screen>"`. Run one screen only: on Apple Silicon, CI runs the other screens and the large-text tests. It builds the app first, so the first run is slow.
 3. **Look** at `test-results/design/<screen>/side-by-side.png` with Read. It shows the built screen on the left, the design in the middle and the differences on the right. The check masks the map, so differences inside it don't count. `built.png`, `design.png` and `diff.png` sit beside it for a closer look.
 4. **Read the result** in the terminal table: the share of unmasked pixels that differ, and the threshold.
 

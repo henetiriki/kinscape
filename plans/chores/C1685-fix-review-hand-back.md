@@ -81,3 +81,5 @@ The `fix-review.md` text must not hold the word "claude" outside a link target: 
 - A CI run that writes the canvas copy: #1684.
 
 ## Deviations
+
+- The new test pins these `fix-review.md` strings: "Never edit a hand-back path", `scope.md#hand-back`, `HAND_BACK`, "local session", `design/CANVAS.md#changing-the-design-system`, "steps 2 to 5" and "step 7". It pins this skill line: "1. If the PR is ready and has the `fix-review` label, stop."

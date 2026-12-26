@@ -96,7 +96,7 @@
   },
   "blobs": {},
   "createdOnFiles": {
-    "at": "2026-12-26T20:03:16.000Z",
+    "at": "2026-12-26T20:43:21.000Z",
     "v": 1
   },
   "docs": {
@@ -109,10 +109,10 @@
     "Icons"
   ],
   "lastChange": {
-    "at": "2026-12-26T20:03:16.000Z",
+    "at": "2026-12-26T20:43:21.000Z",
     "by": "louw swart",
-    "note": "npm run design-system at 67f3180",
-    "via": "code · henetiriki/kinscape@67f3180"
+    "note": "npm run design-system at eef73b6",
+    "via": "code · henetiriki/kinscape@eef73b6"
   },
   "layout": "files",
   "libraries": [

@@ -80,6 +80,7 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
 
 - **MapLibre paint and the drawings that copy the map.** MapLibre takes values, not `var()`.
   - `features/map/style.ts`
+  - `features/map/layers/areas.ts`
   - `features/map/layers/halos.ts`
   - `features/map/layers/pins.ts`
   - `features/map/layers/polities.ts`

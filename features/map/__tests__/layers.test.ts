@@ -290,7 +290,7 @@ describe('areaLayer', () => {
       layout: { 'line-cap': 'round' },
       paint: {
         'line-color': map.area.colour,
-        'line-dasharray': [0, map.area['dot-gap']],
+        'line-dasharray': [Number.EPSILON, map.area['dot-gap']],
         'line-width': map.area.width,
       },
     });

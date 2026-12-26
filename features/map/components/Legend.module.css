@@ -52,6 +52,13 @@
   border: var(--border-hairline) solid var(--legend-border);
 }
 
+/* A rounded box in the tint of an area, with the dotted line of its edge. */
+.area {
+  composes: swatchBox from '@ks/features/map/components/legend-parts.module.css';
+  background: var(--legend-area);
+  border: var(--legend-area-width) dotted var(--legend-area-line);
+}
+
 .halo {
   fill: var(--legend-halo);
   opacity: var(--legend-halo-opacity);

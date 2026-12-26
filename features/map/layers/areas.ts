@@ -36,7 +36,8 @@ export const areaLayer: Layer = {
       layout: { 'line-cap': 'round' },
       paint: {
         'line-color': map.area.colour,
-        'line-dasharray': [0, map.area['dot-gap']],
+        // A dash of no length with a round cap is a dot. `map.area` holds no dash length, and a literal is no map token.
+        'line-dasharray': [Number.EPSILON, map.area['dot-gap']],
         'line-width': map.area.width,
       },
       source: POLITIES_SOURCE,

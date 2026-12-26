@@ -114,6 +114,31 @@ it('dashes the line of the approximate border and no other', () => {
   ]);
 });
 
+// BND-10, MAP-05
+describe('the row "Approximate area"', () => {
+  it('is not in the default rows, so a board with a bare Legend keeps its look', () => {
+    render(<Legend />);
+
+    expect(screen.queryByText('Approximate area')).toBeNull();
+  });
+
+  it('follows "Approximate border" in the full list, and is in the live list', () => {
+    expect(LEGEND_ROWS.indexOf('area')).toBe(
+      LEGEND_ROWS.indexOf('approximate') + 1
+    );
+    expect(DRAWN_LEGEND_ROWS).toContain('area');
+  });
+
+  it('draws a tinted box with a dotted line, before the text', () => {
+    render(<Legend rows={['area']} />);
+
+    const row = screen.getByText('Approximate area');
+
+    expect(row.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
+    expect(row.firstElementChild?.classList.contains('area')).toBe(true);
+  });
+});
+
 // PIN-10
 describe('the row "Inferred place"', () => {
   it('is not in the default rows, so a board that mounts a Legend with no rows keeps its look', () => {
@@ -127,7 +152,9 @@ describe('the row "Inferred place"', () => {
       LEGEND_ROWS.indexOf('uncertain') + 1
     );
     expect(BASE_LEGEND_ROWS).toEqual(
-      LEGEND_ROWS.filter(row => row !== 'inferred' && row !== 'noPlace')
+      LEGEND_ROWS.filter(
+        row => row !== 'area' && row !== 'inferred' && row !== 'noPlace'
+      )
     );
     expect(DRAWN_LEGEND_ROWS).toEqual(
       LEGEND_ROWS.filter(row => row !== 'contested')

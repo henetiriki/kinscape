@@ -129,3 +129,6 @@ The tech lead, or a local session that the tech lead starts, runs steps 3 to 5 a
 - Esc closes no card, and Close changes no other `NoticeCard` page.
 
 ## Deviations
+
+- `NoticeCard` card `height` is 820, a guess. The gallery check confirms it.
+- `NoPinsNotice.test.tsx` lists action buttons with a helper that skips Close.

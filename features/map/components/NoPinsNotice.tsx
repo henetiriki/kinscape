@@ -15,6 +15,7 @@ export const NoPinsNotice = ({
   mapDay,
   nearest,
   onClear,
+  onClose,
   onJump,
   phone,
 }: {
@@ -24,6 +25,7 @@ export const NoPinsNotice = ({
   /** The nearest day on which a kept Pin shows. */
   nearest: Day | undefined;
   onClear: () => void;
+  onClose: () => void;
   onJump: (day: Day) => void;
   phone: boolean;
 }) => {
@@ -43,6 +45,7 @@ export const NoPinsNotice = ({
     <NoticeCard
       actions={actions.length === 0 ? undefined : (actions as [Action])}
       icon='place'
+      onClose={onClose}
       phone={phone}
       title={`No pins in ${yearOf(mapDay)}`}>
       {`Nobody in your ${filtered ? 'filters' : 'tree'} is pinned to this date.`}

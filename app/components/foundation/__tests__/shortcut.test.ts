@@ -16,11 +16,7 @@ const press = (
     cancelable: true,
     ...init,
   });
-  const seen: KeyboardEvent[] = [];
 
-  target.addEventListener('keydown', e => seen.push(e as KeyboardEvent), {
-    once: true,
-  });
   target.dispatchEvent(event);
 
   return event;
@@ -32,12 +28,14 @@ const make = (html: string) => {
   return document.body.firstElementChild as Element;
 };
 
+// EXP-04, NFR-06, PPL-01
 test('takes the key from a button', () => {
   const button = make('<button>x</button>');
 
   expect(takesShortcut(press(button), button)).toBe(true);
 });
 
+// EXP-04, NFR-06, PPL-01
 test.each(['range', 'radio', 'checkbox', 'button', 'submit'])(
   'takes the key from an input of type %s',
   type => {
@@ -47,6 +45,7 @@ test.each(['range', 'radio', 'checkbox', 'button', 'submit'])(
   }
 );
 
+// EXP-04, NFR-06, PPL-01
 test.each(['text', 'search', 'email', 'password'])(
   'leaves the key in an input of type %s',
   type => {
@@ -56,6 +55,7 @@ test.each(['text', 'search', 'email', 'password'])(
   }
 );
 
+// EXP-04, NFR-06, PPL-01
 test.each([
   '<select></select>',
   '<textarea></textarea>',
@@ -66,6 +66,7 @@ test.each([
   expect(takesShortcut(press(field), field)).toBe(false);
 });
 
+// EXP-04, NFR-06, PPL-01
 test.each([{ altKey: true }, { ctrlKey: true }, { metaKey: true }])(
   'leaves a modified key %j',
   init => {
@@ -75,6 +76,7 @@ test.each([{ altKey: true }, { ctrlKey: true }, { metaKey: true }])(
   }
 );
 
+// EXP-04, NFR-06, PPL-01
 test('leaves a key that another handler cancelled', () => {
   const button = make('<button>x</button>');
 
@@ -83,6 +85,7 @@ test('leaves a key that another handler cancelled', () => {
   expect(takesShortcut(press(button), button)).toBe(false);
 });
 
+// EXP-04, NFR-06, PPL-01
 test('leaves the key when the owner is inert', () => {
   const host = make('<div inert><input type="search"></div>');
   const owner = host.querySelector('input') as Element;

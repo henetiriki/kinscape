@@ -236,7 +236,7 @@ test.describe('desktop, 1280 × 800', () => {
     await expect(find).toBeFocused();
 
     await page.keyboard.press('Escape');
-    await page.keyboard.press('.');
+    await page.keyboard.press(',');
     await page.getByRole('link', { name: 'Map' }).click();
     await expect(field(page)).toHaveValue(String(new Date().getFullYear()));
 

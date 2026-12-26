@@ -20,7 +20,7 @@ One guard decides if a page shortcut may take a key. Both the `/` key and the da
 - **Date keys.** A new hook `features/map/components/useDateKeys.ts` adds one `keydown` listener on `document`. `DesktopDock` calls it with a ref on its `section` and a step function. `SheetDock` does not call it, so the phone form has no date keys. The listener does these steps:
   1. It takes `event.code` `Comma` as −1 and `Period` as +1 (D2). Each other key ends the step.
   2. It ends the step if `takesShortcut(event, dock)` is false. On People the dock is inside the `inert` host, so the Map date stays.
-  3. It ends the step if the target is inside `dialog` or `[role=menu]`. An open modal and an open Account menu hold the focus, so a key there does nothing.
+  3. It ends the step if the page holds `dialog[open]` or `[role=menu]`. An open modal or Account menu owns the keys, also when the focus fell to `body`.
   4. It cancels the key and calls `onChange(stepDay(day, precision, sign × steps, lastDay))`. `steps` is 10 with Shift, else 1.
 
   `stepDay` clamps to 1652-01-01 and to today (D1), as the Back and Forward buttons do. The listener calls the same `onChange` as the slider, so a held key only sets filters (NFR-01).
@@ -65,7 +65,7 @@ The row says that Close on a notice card gives the slider the focus. `main` has 
 
 ## Alternatives considered
 
-- Detect an open modal with `dialog:modal`. The focus is always inside the modal, and `closest` needs no `:modal` support in jsdom.
+- Detect an open modal with `dialog:modal`. `dialog[open]` needs no `:modal` support in jsdom, and `Modal` is the only `<dialog>` user.
 
 ## Files that change
 
@@ -100,7 +100,6 @@ The row says that Close on a notice card gives the slider the focus. `main` has 
 ## Risks
 
 - A listener on `document` also fires on a board that renders `DateDock`. A board has no key input, so no Map date changes.
-- If a click on empty menu space puts the focus on `body`, a date key moves the Map date. The Account menu focuses its first item on open, so this is unlikely.
 
 ## Proof
 
@@ -137,3 +136,4 @@ The row says that Close on a notice card gives the slider the focus. `main` has 
 - The e2e test focuses the map canvas with `focus()`, not a click: a Pin marker covers the canvas centre.
 - The workflow changed 86 snapshots, not 80. The 6 phone snapshots show only the new `aria-keyshortcuts` of the slider, not the hint.
 - The copy step changed `ds/kinscape/components/bundle.js`. The CI build did not commit it.
+- The modal and menu guard reads the document, not `event.target`. A review found that a key with the focus on `body` passed the target check.

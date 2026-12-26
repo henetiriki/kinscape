@@ -53,6 +53,7 @@ it('counts the contested claims, and shows nothing at none', () => {
   expect(container.textContent).toBe('');
 });
 
+// NFR-06
 it('says what the date keys do at the precision', () => {
   render(<DateKeyHints precision='month' />);
   expect(screen.getByText(',')).toBeVisible();

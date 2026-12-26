@@ -104,6 +104,7 @@ it('moves ten steps with Shift and an arrow', () => {
   expect(onChange).toHaveBeenLastCalledWith(toDay('1892-05-06'));
 });
 
+// NFR-06
 it('names the date keys in aria-keyshortcuts', () => {
   setup();
   expect(screen.getByRole('slider').getAttribute('aria-keyshortcuts')).toBe(

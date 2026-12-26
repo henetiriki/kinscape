@@ -26,9 +26,8 @@ export const useDateKeys = (
       if (
         sign === undefined ||
         !takesShortcut(event, dock.current) ||
-        // An open modal or menu holds the focus.
-        (event.target instanceof Element &&
-          event.target.closest('dialog, [role=menu]'))
+        // An open modal or menu owns the keys, also when the focus fell to `body`.
+        document.querySelector('dialog[open], [role=menu]')
       )
         return;
 

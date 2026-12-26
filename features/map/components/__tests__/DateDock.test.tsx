@@ -682,15 +682,28 @@ describe('date keys', () => {
 
     menu.setAttribute('role', 'menu');
     menu.append(button);
-    document.body.append(menu, dialog);
-
     press({ code: 'Period' }, field());
-    press({ code: 'Period' }, button);
-    press({ code: 'Period' }, dialog);
     press({ code: 'Period', ctrlKey: true });
     press({ code: 'KeyA' });
-    expect(onChange).not.toHaveBeenCalled();
+    document.body.append(menu);
+    press({ code: 'Period' }, button);
+    press({ code: 'Period' });
     menu.remove();
+    dialog.setAttribute('open', '');
+    document.body.append(dialog);
+    press({ code: 'Period' });
+    expect(onChange).not.toHaveBeenCalled();
+    dialog.remove();
+  });
+
+  // NFR-06
+  it('steps with a closed dialog on the page', () => {
+    const onChange = setup(toDay('1902-05-06'));
+    const dialog = document.createElement('dialog');
+
+    document.body.append(dialog);
+    press({ code: 'Period' });
+    expect(onChange).toHaveBeenCalledTimes(1);
     dialog.remove();
   });
 

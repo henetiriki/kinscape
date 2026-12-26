@@ -22,7 +22,11 @@ const sums = (version: string) =>
     .concat(`def456  node-${version}-darwin-arm64.tar.gz`)
     .join('\n');
 
-// The fake tar writes a Node that logs its calls, so a run can use the Node that it installed.
+// The fake Node answers `--version` and logs each other call.
+const NODE = `[ "$1" != --version ] || { echo "\${NODE_V:-v24.1.0}"; exit 0; }
+echo "node $*" >> "$LOG"`;
+
+// The fake tar writes that Node, so a run can use the Node that it installed.
 const FAKES = {
   curl: `echo "curl $*" >> "$LOG"
 [ -z "\${CURL_FAIL:-}" ] || exit 22
@@ -30,15 +34,20 @@ case "$*" in
   *SHASUMS256.txt*) printf '%s\\n' "$SUMS" ;;
   *) while [ $# -gt 0 ]; do [ "$1" = -o ] && : > "$2"; shift; done ;;
 esac`,
-  node: 'echo "node $*" >> "$LOG"',
-  npm: 'echo "npm $*" >> "$LOG"',
-  sha256sum: `echo "sha256sum $*" >> "$LOG"
-cat > /dev/null
-exit "\${SHA_STATUS:-0}"`,
+  node: NODE,
+  npm: `echo "npm $*" >> "$LOG"
+[ -z "\${NPM_FAIL:-}" ] || exit 1`,
+  sha256sum: `case "$*" in
+  *--check*) echo "sha256sum $*" >> "$LOG"; cat > /dev/null; exit "\${SHA_STATUS:-0}" ;;
+  *) echo "\${LOCK_SUM:-lock-a}  $1" ;;
+esac`,
   tar: `echo "tar $*" >> "$LOG"
 while [ $# -gt 0 ]; do [ "$1" = -C ] && dir="$2"; shift; done
 mkdir -p "$dir/bin"
-printf '#!/bin/sh\\necho "node $*" >> "$LOG"\\n' > "$dir/bin/node"
+cat > "$dir/bin/node" <<'EOF'
+#!/bin/sh
+${NODE}
+EOF
 chmod +x "$dir/bin/node"`,
   uname: 'echo "$ARCH"',
 };
@@ -66,11 +75,13 @@ const treeWith = ({
     mkdirSync(join(nodeDir, installed, 'bin'), { recursive: true });
     writeFileSync(
       join(nodeDir, installed, 'bin/node'),
-      '#!/bin/sh\necho "node $*" >> "$LOG"\n',
+      `#!/bin/sh\n${NODE}\n`,
       { mode: 0o755 }
     );
     symlinkSync(installed, join(nodeDir, 'current'));
   }
+
+  writeFileSync(join(tree, 'package-lock.json'), '{}');
 
   return { nodeDir, tree };
 };
@@ -133,6 +144,56 @@ describe('scripts/ci-container-inside.sh', () => {
     ]);
     expect(design.log).not.toContain('db:migrate');
     expect(design.log).not.toContain('seed-ci');
+  });
+
+  describe('npm ci stamp', () => {
+    const installs = (log: string) =>
+      lines(log).filter(line => line === 'npm ci');
+
+    it('runs npm ci once for one lock file and one Node', () => {
+      const dirs = treeWith({ installed: 'v24.1.0' });
+
+      expect(installs(run('design:check', dirs).log)).toHaveLength(1);
+      expect(installs(run('design:check', dirs).log)).toHaveLength(0);
+    });
+
+    it('runs npm ci again when the lock file changes', () => {
+      const dirs = treeWith({ installed: 'v24.1.0' });
+
+      run('design:check', dirs);
+
+      const { log } = run('design:check', dirs, {
+        env: { LOCK_SUM: 'lock-b' },
+      });
+
+      expect(installs(log)).toHaveLength(1);
+    });
+
+    it('runs npm ci again when the Node version changes', () => {
+      const dirs = treeWith({ installed: 'v24.1.0' });
+
+      run('design:check', dirs);
+
+      const { log } = run('design:check', dirs, { env: { NODE_V: 'v24.2.0' } });
+
+      expect(installs(log)).toHaveLength(1);
+    });
+
+    it('runs npm ci again after an npm ci that stopped', () => {
+      const dirs = treeWith({ installed: 'v24.1.0' });
+
+      run('design:check', dirs);
+
+      const stopped = run('design:check', dirs, {
+        env: { LOCK_SUM: 'lock-b', NPM_FAIL: '1' },
+      });
+
+      expect(stopped.status).not.toBe(0);
+      expect(existsSync(join(dirs.tree, 'node_modules/.ks-lock'))).toBe(false);
+      expect(
+        installs(run('design:check', dirs, { env: { LOCK_SUM: 'lock-b' } }).log)
+      ).toHaveLength(1);
+    });
   });
 
   describe('Node', () => {

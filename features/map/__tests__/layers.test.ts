@@ -300,14 +300,26 @@ describe('areaLayer', () => {
       layout: {
         'text-font': ['Public Sans Italic'],
         'text-letter-spacing': map['context-label'].tracking,
-        // Two areas of one shape want one point, so a label can move above or below it.
-        'text-radial-offset': map.area['label-offset'],
         'text-size': map['context-label'].size,
         'text-transform': 'uppercase',
-        'text-variable-anchor': ['center', 'top', 'bottom'],
       },
       paint: { 'text-color': map.area.label },
     });
+  });
+
+  // Two areas of one shape want one point, so a label can move above or below it.
+  it('lets an area label move off its point by the offset token', () => {
+    const label = areaLayer.layers[2];
+
+    expect(label.layout).toHaveProperty('text-variable-anchor', [
+      'center',
+      'top',
+      'bottom',
+    ]);
+    expect(label.layout).toHaveProperty(
+      'text-radial-offset',
+      map.area['label-offset']
+    );
   });
 
   it('puts the tint under the colony fills, and the line and label under the colony borders', () => {

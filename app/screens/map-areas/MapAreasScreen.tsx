@@ -27,7 +27,7 @@ const DAY = toDay('1820-06-01');
 const POINT = { latitude: -32.66, longitude: 26.63 };
 const CHAIN = [
   { name: 'Cape Colony (British)', type: 'Colony' },
-  { name: 'Ngqika', type: AREA_TYPE_TEXT },
+  { name: 'Gaika (Ngqika)', type: AREA_TYPE_TEXT },
 ];
 
 /** The click point of the desktop board, in px. */

@@ -19,6 +19,7 @@ import {
   uppercaseRoles,
 } from '@ks/lib/design/step-rules.mts';
 import { sumProblems } from '@ks/lib/design/sums.mts';
+import { tintProblems } from '@ks/lib/design/tints.mts';
 import { typedTokenProblems } from '@ks/lib/design/typed.mts';
 import { generate, OUTPUTS } from '@ks/scripts/tokens.mts';
 
@@ -860,20 +861,32 @@ describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
     }
   });
 
-  it('keys the map polity tints by the Polities of data/boundaries, plus default', () => {
-    const ids = globSync('data/boundaries/**/*.geojson', { cwd: root })
-      .flatMap(
-        path =>
+  // BND-01
+  it('tints each drawn Polity, and each tint has an id in data/polities.json', () => {
+    // Each area has the one tint `map.area.fill`.
+    const drawn = [
+      ...globSync('data/boundaries/**/*.geojson', { cwd: root }).flatMap(path =>
+        (
           JSON.parse(read(path)).features as {
             properties: { level: string; polity: string };
           }[]
-      )
-      // Each area has the one tint `map.area.fill`.
-      .filter(feature => feature.properties.level !== 'area')
-      .map(feature => feature.properties.polity);
+        )
+          .filter(feature => feature.properties.level !== 'area')
+          .map(feature => feature.properties.polity)
+      ),
+      ...globSync('data/shapes/*.json', { cwd: root })
+        .map(
+          path => JSON.parse(read(path)) as { level?: string; polity: string }
+        )
+        .filter(file => file.level !== 'area')
+        .map(file => file.polity),
+    ];
+    const ids = (
+      JSON.parse(read('data/polities.json')) as { polities: { id: string }[] }
+    ).polities.map(row => row.id);
 
-    expect(Object.keys(generatedTokens.map.polity).toSorted()).toEqual(
-      [...new Set<string>(ids), 'default'].toSorted()
-    );
+    expect(
+      tintProblems(Object.keys(generatedTokens.map.polity), drawn, ids)
+    ).toEqual([]);
   });
 });

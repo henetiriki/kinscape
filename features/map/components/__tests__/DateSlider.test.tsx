@@ -104,6 +104,13 @@ it('moves ten steps with Shift and an arrow', () => {
   expect(onChange).toHaveBeenLastCalledWith(toDay('1892-05-06'));
 });
 
+it('names the date keys in aria-keyshortcuts', () => {
+  setup();
+  expect(screen.getByRole('slider').getAttribute('aria-keyshortcuts')).toBe(
+    ', . Shift+, Shift+. Shift+ArrowLeft Shift+ArrowRight'
+  );
+});
+
 it('stops Shift and an arrow at both ends', () => {
   const first = setup({}, asDay(0));
 

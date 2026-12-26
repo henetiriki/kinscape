@@ -1,0 +1,13 @@
+{
+  "endDay": "1713-01-01",
+  "level": "area",
+  "polity": "chainouqua",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1662-01-01",
+      "lines": ["chainouqua"],
+      "source": "theal-history"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "endDay": "1713-01-01",
+  "level": "area",
+  "polity": "outeniqua",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1668-01-01",
+      "lines": ["outeniqua"],
+      "source": "theal-history"
+    }
+  ]
+}

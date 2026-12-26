@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
-  at,
   CAPE_SHAPES,
   CAPE_TOWN,
   capeAt,
@@ -53,9 +52,9 @@ describe('the VOC Cape', () => {
     (date, inside, outside) => {
       expect(SHAPES.map(({ validFrom }) => fromDay(validFrom))).toContain(date);
       for (const place of inside) {
-        expect(at(place, date)).toEqual(VOC_CAPE);
+        expect(capeAt(place, date)).toEqual(VOC_CAPE);
       }
-      expect(at(outside, date)).toEqual([]);
+      expect(capeAt(outside, date)).toEqual([]);
     }
   );
 
@@ -70,15 +69,15 @@ describe('the VOC Cape', () => {
 
   // MAP-06
   it('gives Stellenbosch and Graaff-Reinet the chain of a click', () => {
-    expect(at(STELLENBOSCH, '1700-01-01')).toEqual(VOC_CAPE);
-    expect(at(GRAAFF_REINET, '1700-01-01')).toEqual([]);
-    expect(at(GRAAFF_REINET, '1790-01-01')).toEqual(VOC_CAPE);
+    expect(capeAt(STELLENBOSCH, '1700-01-01')).toEqual(VOC_CAPE);
+    expect(capeAt(GRAAFF_REINET, '1700-01-01')).toEqual([]);
+    expect(capeAt(GRAAFF_REINET, '1790-01-01')).toEqual(VOC_CAPE);
   });
 
   // BND-01
   it('takes Bathurst on 1780-11-14', () => {
     expect(capeAt(BATHURST, '1780-11-13')).toEqual([]);
-    expect(at(BATHURST, '1780-11-14')).toEqual(VOC_CAPE);
+    expect(capeAt(BATHURST, '1780-11-14')).toEqual(VOC_CAPE);
   });
 
   // MAP-06

@@ -23,6 +23,15 @@ export const PEDDIE: Position = [-33.195, 27.12];
 export const at = ([latitude, longitude]: Position, date: string) =>
   politiesAt({ latitude, longitude }, toDay(date), DATA);
 
+export const AREAS = DATA.boundaries.filter(({ level }) => level === 'area');
+
+/** The areas that hold a place on a date, by Polity id in order. */
+export const areasAt = (place: Position, date: string) =>
+  at(place, date)
+    .filter(({ type }) => type === 'area')
+    .map(({ polity }) => polity)
+    .toSorted((a, b) => a.localeCompare(b));
+
 /** The data with no African area, for a check of the colonies at a place that an area can hold. */
 export const CAPE_DATA = {
   ...DATA,

@@ -1,0 +1,13 @@
+{
+  "endDay": "1713-01-01",
+  "level": "area",
+  "polity": "goringhaikona",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1652-04-06",
+      "lines": ["goringhaikona"],
+      "source": "theal-history"
+    }
+  ]
+}

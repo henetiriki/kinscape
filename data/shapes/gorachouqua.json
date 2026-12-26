@@ -1,0 +1,14 @@
+{
+  "endDay": "1713-01-01",
+  "level": "area",
+  "polity": "gorachouqua",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1652-04-06",
+      "lines": ["gorachouqua-north"],
+      "source": "theal-history",
+      "parts": [["gorachouqua-mountain"]]
+    }
+  ]
+}

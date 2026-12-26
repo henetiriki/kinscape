@@ -1,0 +1,20 @@
+{
+  "endDay": "1847-12-17",
+  "level": "area",
+  "polity": "griqua",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1803-01-01",
+      "lines": ["griqua-1803"],
+      "source": "stow-native-races"
+    },
+    {
+      "confidence": "low",
+      "from": "1826-01-01",
+      "lines": ["griquatown"],
+      "source": "theal-history-1795",
+      "parts": [["orange-philippolis", "philippolis-north"]]
+    }
+  ]
+}

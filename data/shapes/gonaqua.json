@@ -1,0 +1,13 @@
+{
+  "endDay": "1752-01-01",
+  "level": "area",
+  "polity": "gonaqua",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1736-01-01",
+      "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "source": "theal-history"
+    }
+  ]
+}

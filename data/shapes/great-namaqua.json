@@ -1,0 +1,13 @@
+{
+  "endDay": "1847-12-17",
+  "level": "area",
+  "polity": "great-namaqua",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1741-01-01",
+      "lines": ["orange-namaqua", "great-namaqua-north"],
+      "source": "stow-native-races"
+    }
+  ]
+}

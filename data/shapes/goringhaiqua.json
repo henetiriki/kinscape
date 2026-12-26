@@ -1,0 +1,13 @@
+{
+  "endDay": "1713-01-01",
+  "level": "area",
+  "polity": "goringhaiqua",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1652-04-06",
+      "lines": ["goringhaiqua"],
+      "source": "theal-history"
+    }
+  ]
+}

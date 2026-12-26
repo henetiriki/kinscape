@@ -105,6 +105,26 @@ test('two areas that overlap show both labels', async ({ page }) => {
     .toEqual(expect.arrayContaining(['gqunukhwebe', 'ndlambe']));
 });
 
+// MAP-07: four groups hold Table Bay from 1652 to 1713. In the first view some names stay hidden (#1664 D5).
+test('the four Table Bay groups show their names at zoom 9', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await goTo(page, '1652-04-06');
+  await centreOn(page, [18.7, -33.65], 9);
+  await settled(page);
+  await expect
+    .poll(() => politiesDrawnIn(page, 'area-labels'))
+    .toEqual(
+      expect.arrayContaining([
+        'cochoqua',
+        'gorachouqua',
+        'goringhaikona',
+        'goringhaiqua',
+      ])
+    );
+});
+
 // NFR-01: 20 steps across 1819-10-15, the first day of an area of the Ngqika.
 test(
   'each redraw across the start of an area stays under 2500 ms',

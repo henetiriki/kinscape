@@ -1539,7 +1539,7 @@ export const CARDS: Card[] = [
     design: ['Notice card'],
     group: 'Feedback',
     handlers: [],
-    height: 680,
+    height: 820,
     name: 'NoticeCard',
     pad: 0,
     states: [
@@ -1570,6 +1570,18 @@ export const CARDS: Card[] = [
         },
         'Nobody has this name.'
       ),
+      {
+        ...one(
+          'NoticeCard · close',
+          {
+            actions: [{ label: 'Jump to 1898' }],
+            icon: 'place',
+            title: 'No pins in 1901',
+          },
+          'Nobody in your tree is pinned to this date.'
+        ),
+        handlers: ['onClose'],
+      },
       one(
         'NoticeCard · loading',
         { progress: 40, title: 'Loading boundaries' },

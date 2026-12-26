@@ -1522,6 +1522,17 @@ export const CASES: [string, ReactElement][] = [
     </NoticeCard>,
   ],
   [
+    'NoticeCard · close',
+    <NoticeCard
+      actions={[{ label: 'Jump to 1898' }]}
+      icon='place'
+      key='close'
+      onClose={() => {}}
+      title='No pins in 1901'>
+      Nobody in your tree is pinned to this date.
+    </NoticeCard>,
+  ],
+  [
     'NoticeCard · loading',
     <NoticeCard key='loading' progress={40} title='Loading boundaries'>
       1910 of 1994.

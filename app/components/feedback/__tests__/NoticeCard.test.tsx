@@ -133,6 +133,23 @@ it('marks the phone and loading forms by data attributes and leaves the plain fo
   expect(screen.getByRole('status').hasAttribute('data-progress')).toBe(false);
 });
 
+// MAP-03
+it('draws Close only with onClose, calls it on a press and takes no focus', () => {
+  const calls: string[] = [];
+  const { rerender } = render(
+    <NoticeCard onClose={() => calls.push('close')} title='Title'>
+      Line
+    </NoticeCard>
+  );
+
+  expect(document.body).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(calls).toEqual(['close']);
+
+  rerender(<NoticeCard title='Title'>Line</NoticeCard>);
+  expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+});
+
 it('draws a medium icon unless the card is large', () => {
   render(
     <NoticeCard icon='place' title='Title'>

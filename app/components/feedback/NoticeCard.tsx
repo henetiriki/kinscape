@@ -5,6 +5,7 @@ import { useId } from 'react';
 import type { IconName } from '@ks/app/components/foundation/types';
 
 import { Button } from '@ks/app/components/actions/Button';
+import { IconButton } from '@ks/app/components/actions/IconButton';
 import { ProgressBar } from '@ks/app/components/feedback/ProgressBar';
 import { Icon } from '@ks/app/components/foundation/Icon';
 
@@ -44,6 +45,7 @@ export const NoticeCard = ({
   actions,
   children,
   icon,
+  onClose,
   phone,
   progress,
   size,
@@ -54,6 +56,8 @@ export const NoticeCard = ({
   /** The one line. */
   children: ReactNode;
   icon?: IconName;
+  /** With it, a Close icon button ends the head row. It takes no focus until the user presses it. */
+  onClose?: () => void;
   /** The phone sample of its component card: 360 wide with 44 buttons. */
   phone?: boolean;
   progress?: number;
@@ -86,6 +90,13 @@ export const NoticeCard = ({
           {loading && <ProgressBar labelledBy={titleId} value={progress} />}
           <span className={styles.line}>{children}</span>
         </div>
+        {onClose && (
+          <span className={styles.close}>
+            <IconButton label='Close' onClick={onClose}>
+              <Icon name='close' size='m' />
+            </IconButton>
+          </span>
+        )}
       </div>
       {actions && <Actions actions={actions} />}
     </div>

@@ -80,7 +80,7 @@ The design system also holds components from `features/map/components/`, `featur
 - **Phone tap:** A tap on empty map shows the point, its coordinates and the chain rows in the Map date sheet. It ends with the note of the phone Pin popup. The head has a Close icon button. `PointDetails` draws it.
 - **Pin popup, loading and failed:** The event type and both date lines show. While loading, a 180px bar replaces the name and a 216px bar replaces the address, each 20px high in `--line`. If the details fail, an error Alert replaces the address. A secondary "Try again" replaces the other buttons. `PinPopup.tsx` holds the copy of the failed state.
 - **Click popup:** It has the frame of the Pin popup and sits `popup-gap` left of the point. An overline and the coordinates in `type.mono-caption` sit over the point. A Close icon button sits 8px up and right. A `small` line and a primary button end it. `ClickPopup.tsx` holds the copy. The popup is at least 124px high, so the pointer clears the bottom corner. The point shows as a 12px dot in `--brand` with a 2px `--surface` edge. The chain rows sit under the coordinates.
-- **Notice card:** white card with the panel shadow, an icon, a `type.title` title and one line of help, plus up to two buttons.
+- **Notice card:** white card with the panel shadow, an icon, a `type.title` title and one line of help, plus up to two buttons. An optional Close icon button sits 8px up and right, as in the Pin popup.
 - **Banner:** `--ink` background, white text, the `floating` shadow, top centre of the map, with one action. For problems that don't block the map.
 - **Menu:** white card, popup shadow, 44px rows with an icon.
 - **Dialog:** centred over a `--scrim`, `radius.panel`, close button top right.

@@ -52,6 +52,10 @@
   gap: var(--space-gap-2xs);
 }
 
+.close {
+  composes: close from '@ks/app/components/overlays/PinPopup.module.css';
+}
+
 .card[data-size='large'] .text {
   gap: var(--space-gap-xs);
 }

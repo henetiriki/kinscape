@@ -75,7 +75,11 @@ vi.mock('@ks/features/map/components/MapView', async () => {
 import { squareLookup } from '@ks/features/map/__tests__/square-lookup';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
 import { expectTabsShareBody } from '@ks/features/map/components/__tests__/tab-links';
-import { focusPanel, MapShell } from '@ks/features/map/components/MapShell';
+import {
+  focusDate,
+  focusPanel,
+  MapShell,
+} from '@ks/features/map/components/MapShell';
 import { areaLayer } from '@ks/features/map/layers/areas';
 import { halosLayer } from '@ks/features/map/layers/halos';
 import { PINS_LAYER_ID, pinsLayer } from '@ks/features/map/layers/pins';
@@ -713,6 +717,27 @@ describe('the Filters tab', () => {
       expect(notice()).not.toBeNull();
       fireEvent.click(screen.getByRole('checkbox', { name: 'Pins' }));
       expect(notice()).toBeNull();
+    });
+
+    // MAP-03
+    it('closes the card, keeps it away on a filter change and a new Map date, and focuses the slider', () => {
+      render(
+        <Filtered
+          nearest={() => asDay(today - 800)}
+          start={ALL_EVENTS.filter(event => event !== 'birth')}
+        />
+      );
+      screen.getByText('0 of 0 shown on this date');
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+      expect(notice()).toBeNull();
+      expect(screen.getByRole('slider', { name: 'Map date' })).toHaveFocus();
+      screen.getByText('0 of 0 shown on this date');
+      openFilters();
+      fireEvent.click(chip('Birth'));
+      expect(notice()).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+      expect(notice()).toBeNull();
+      expect(screen.queryByText(`No pins in ${year - 1}`)).toBeNull();
     });
 
     // D9
@@ -1452,6 +1477,56 @@ describe('the pre-boundary notice', () => {
     expect(title('1900')).toBeNull();
   });
 
+  // MAP-03
+  it('closes the borders card on its own and keeps it away on another date', () => {
+    renderOn();
+    typeDate('1750-01-01');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(title('1750')).toBeNull();
+    expect(screen.getByRole('slider', { name: 'Map date' })).toHaveFocus();
+    typeDate('1900-06-01');
+    expect(title('1900')).toBeNull();
+  });
+
+  const renderWithPins = () => {
+    render(
+      <MapShell
+        {...account}
+        coverage={first}
+        filters={{
+          nearest: () => toDay('1960-01-01'),
+          onChange: vi.fn(),
+          value: NO_FILTERS,
+        }}
+        layers={layers}
+        sources={sources}
+      />
+    );
+    fireEvent.click(screen.getByRole('radio', { name: 'Day' }));
+  };
+  const pinsTitle = (year: string) => screen.queryByText(`No pins in ${year}`);
+
+  // MAP-03
+  it('shows the Pins card on a date with borders after the user closes the borders card', () => {
+    renderWithPins();
+    typeDate('1750-01-01');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(title('1750')).toBeNull();
+    expect(pinsTitle('1750')).toBeNull();
+    typeDate('1950-01-01');
+    expect(pinsTitle('1950')).toBeTruthy();
+  });
+
+  // MAP-03
+  it('shows the borders card on a date with no borders after the user closes the Pins card', () => {
+    renderWithPins();
+    typeDate('1950-01-01');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(pinsTitle('1950')).toBeNull();
+    typeDate('1750-01-01');
+    expect(title('1750')).toBeTruthy();
+  });
+
   it('shows no card when there are no Boundary versions', () => {
     renderOn([]);
     typeDate('1900-06-01');
@@ -1504,6 +1579,44 @@ describe('the pre-boundary notice', () => {
         .getByText('No borders are mapped for 1750 yet.')
         .getAttribute('role')
     ).toBe('status');
+  });
+});
+
+// MAP-03
+describe('focusDate', () => {
+  const stepper = (back: boolean) =>
+    render(
+      <section aria-label='Map date'>
+        <button aria-label='Back' disabled={back} type='button' />
+        <button aria-label='Forward' type='button' />
+      </section>
+    );
+
+  it('focuses the slider first', () => {
+    render(
+      <section aria-label='Map date'>
+        <button aria-label='Back' type='button' />
+        <input aria-label='Map date' type='range' />
+      </section>
+    );
+    focusDate();
+    expect(screen.getByRole('slider', { name: 'Map date' })).toHaveFocus();
+  });
+
+  it('focuses Back when no slider shows', () => {
+    stepper(false);
+    focusDate();
+    expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus();
+  });
+
+  it('focuses Forward when Back is disabled', () => {
+    stepper(true);
+    focusDate();
+    expect(screen.getByRole('button', { name: 'Forward' })).toHaveFocus();
+  });
+
+  it('does nothing when no control shows', () => {
+    expect(() => focusDate()).not.toThrow();
   });
 });
 
@@ -2510,6 +2623,8 @@ describe('the first load', () => {
     advance(500);
     screen.getByText('Loading the map');
     expect(screen.queryByText(/No borders are mapped for/)).toBeNull();
+    // MAP-03
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   });
 
   it('shows the card with the phone form on a phone', () => {

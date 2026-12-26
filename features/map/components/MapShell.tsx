@@ -147,6 +147,10 @@ const useShellState = (layers: Layer[]) => {
     useState<ReturnType<typeof panelTab>>('layers');
   // Counts each close of a panel that has `afterClose`; each count moves the focus to the tab.
   const [closes, setCloses] = useState(0);
+  // Which notice cards the user closed. React state only: a reload or a new shell shows them again.
+  const [closed, setClosed] = useState({ borders: false, pins: false });
+  // Counts each close of a notice card; each count moves the focus to the Map date.
+  const [dateFocus, setDateFocus] = useState(0);
   const map = useRef<MapHandle>(null);
   const [limits, setLimits] = useState<ZoomLimits>({
     atMax: false,
@@ -163,7 +167,9 @@ const useShellState = (layers: Layer[]) => {
 
   return {
     chain,
+    closed,
     closes,
+    dateFocus,
     firstLoad,
     lastDay,
     limits,
@@ -171,7 +177,9 @@ const useShellState = (layers: Layer[]) => {
     mapDay,
     moveTo,
     point,
+    setClosed,
     setCloses,
+    setDateFocus,
     setLimits,
     setMapDay,
     setPoint,
@@ -202,6 +210,33 @@ const useFocusTab = (closes: number) => {
 
     focusPanel();
   }, [closes]);
+};
+
+/**
+ * Focuses the Map date slider; if none shows (a phone with the sheet collapsed), the enabled Back
+ * button of the date stepper; on 1 January 1652 Back is disabled, so Forward.
+ */
+export const focusDate = () => {
+  const box = '[aria-label="Map date"]';
+  const target =
+    document.querySelector<HTMLElement>(
+      'input[type="range"][aria-label="Map date"]'
+    ) ??
+    document.querySelector<HTMLElement>(
+      `${box} button[aria-label="Back"]:not(:disabled)`
+    ) ??
+    document.querySelector<HTMLElement>(`${box} button[aria-label="Forward"]`);
+
+  target?.focus();
+};
+
+/** After a notice card closes, the focus goes to the Map date. The effect runs after the commit. */
+const useFocusDate = (dateFocus: number) => {
+  useEffect(() => {
+    if (dateFocus === 0) return;
+
+    focusDate();
+  }, [dateFocus]);
 };
 
 /**
@@ -334,11 +369,13 @@ const Dock = ({ borders, credits, phone, pin, state }: DockArgs) =>
 const NoBordersNotice = ({
   mapDay,
   nearest,
+  onClose,
   phone,
   setMapDay,
 }: {
   mapDay: Day;
   nearest: Day;
+  onClose: () => void;
   phone: boolean;
   setMapDay: (day: Day) => void;
 }) => {
@@ -350,6 +387,7 @@ const NoBordersNotice = ({
         { label: `Jump to ${text.nearest}`, onClick: () => setMapDay(nearest) },
       ]}
       icon='layers'
+      onClose={onClose}
       phone={phone}
       title={`No borders are mapped for ${text.day} yet`}>
       {`The nearest borders are from ${text.nearest}.`}
@@ -363,9 +401,19 @@ type NoticeArgs = Pick<PartArgs, 'phone' | 'props' | 'state'>;
 const pinsNoticeOf = ({
   phone,
   props: { filters },
-  state: { lastDay, mapDay, setMapDay, visible },
+  state: {
+    closed,
+    lastDay,
+    mapDay,
+    setClosed,
+    setDateFocus,
+    setMapDay,
+    visible,
+  },
 }: NoticeArgs) => {
-  if (!filters?.nearest || visible[PINS_LAYER_ID] === false) return undefined;
+  if (!filters?.nearest || visible[PINS_LAYER_ID] === false || closed.pins) {
+    return undefined;
+  }
 
   const nearest = filters.nearest(mapDay, lastDay);
 
@@ -375,6 +423,10 @@ const pinsNoticeOf = ({
       mapDay={mapDay}
       nearest={nearest}
       onClear={() => filters.onChange(NO_FILTERS)}
+      onClose={() => {
+        setClosed(current => ({ ...current, pins: true }));
+        setDateFocus(count => count + 1);
+      }}
       onJump={setMapDay}
       phone={phone}
     />
@@ -400,16 +452,22 @@ const noticeOf = (args: NoticeArgs) => {
       ? nearestBorders(coverage, mapDay, lastDay)
       : undefined;
 
-  return nearest !== undefined && nearest !== mapDay ? (
-    <NoBordersNotice
-      mapDay={mapDay}
-      nearest={nearest}
-      phone={phone}
-      setMapDay={state.setMapDay}
-    />
-  ) : (
-    pinsNoticeOf(args)
-  );
+  if (nearest !== undefined && nearest !== mapDay) {
+    return state.closed.borders ? undefined : (
+      <NoBordersNotice
+        mapDay={mapDay}
+        nearest={nearest}
+        onClose={() => {
+          state.setClosed(current => ({ ...current, borders: true }));
+          state.setDateFocus(count => count + 1);
+        }}
+        phone={phone}
+        setMapDay={state.setMapDay}
+      />
+    );
+  }
+
+  return pinsNoticeOf(args);
 };
 
 const Zoom = ({
@@ -934,6 +992,7 @@ export const MapShell = (shellProps: ShellProps) => {
 
   useClosePin(pin, state, onClosePin);
   useFocusTab(state.closes);
+  useFocusDate(state.dateFocus);
   useSheetOnNewPin(pin?.open.id, phone, state.setSheetExpanded);
 
   return (

@@ -715,6 +715,22 @@ describe('the Filters tab', () => {
       expect(notice()).toBeNull();
     });
 
+    // MAP-03
+    it('closes the card, keeps it away on a filter change and a jump, and focuses the slider', () => {
+      render(
+        <Filtered
+          nearest={() => asDay(today - 800)}
+          start={ALL_EVENTS.filter(event => event !== 'birth')}
+        />
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+      expect(notice()).toBeNull();
+      expect(screen.getByRole('slider', { name: 'Map date' })).toHaveFocus();
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Pins' }));
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Pins' }));
+      expect(notice()).toBeNull();
+    });
+
     // D9
     it('shows the borders notice only when no border covers the Map date', () => {
       render(
@@ -1449,6 +1465,17 @@ describe('the pre-boundary notice', () => {
     renderOn();
     typeDate('1900-06-01');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Polities' }));
+    expect(title('1900')).toBeNull();
+  });
+
+  // MAP-03
+  it('closes the borders card on its own and keeps it away on another date', () => {
+    renderOn();
+    typeDate('1750-01-01');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(title('1750')).toBeNull();
+    expect(screen.getByRole('slider', { name: 'Map date' })).toHaveFocus();
+    typeDate('1900-06-01');
     expect(title('1900')).toBeNull();
   });
 
@@ -2510,6 +2537,8 @@ describe('the first load', () => {
     advance(500);
     screen.getByText('Loading the map');
     expect(screen.queryByText(/No borders are mapped for/)).toBeNull();
+    // MAP-03
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   });
 
   it('shows the card with the phone form on a phone', () => {

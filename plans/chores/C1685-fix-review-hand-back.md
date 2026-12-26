@@ -2,7 +2,7 @@
 
 - **Spec:** #1685
 - **Requirement IDs:** None: a process Chore.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -29,7 +29,7 @@ The `fix-review.md` text must not hold the word "claude" outside a link target: 
 - **B.** Leave them. The doc then contradicts the workflow.
 - **Other:** your own.
 
-Recommended: A, because the doc is the page that tells the tech lead when to add `fix-review`.
+**Answer: A** (@henetiriki)
 
 **D2 · A fix that changes a design system input** · Decides: Tech lead
 
@@ -39,7 +39,7 @@ Recommended: A, because the doc is the page that tells the tech lead when to add
 - **B.** The run leaves the whole finding for a local session, as for a hand-back path. Only the `fix-review.md` text of this plan changes.
 - **Other:** your own.
 
-Recommended: A, because most findings on a hand-back PR are in components, and B leaves them all to the tech lead. B is simpler. It loses most of the gain of this Chore until #1684 merges.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

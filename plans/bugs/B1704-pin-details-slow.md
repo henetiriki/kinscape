@@ -88,3 +88,7 @@ Recommended: B, because it halves the round trips, which also shortens each cold
 
 - The other `/data/*` routes. They have the same duplicate session check. Change them in a Chore, after this one shows the gain.
 - A single-query session check (`find` and `renew` in one `update … returning`).
+
+## Deviations
+
+- `docs/infrastructure.md` has no "Function region" row. The region sits in the "Project" row, and two other lines are shorter, to stay inside the word budget.

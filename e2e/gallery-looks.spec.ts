@@ -1205,6 +1205,28 @@ test.describe('at 1440px', () => {
     ).toBe(360);
   });
 
+  // MAP-03
+  test('the Close of a notice card has a 44 x 44 hit area and covers no text', async ({
+    page,
+  }) => {
+    await open(page, 'NoticeCard');
+
+    const card = notice(page, 'NoticeCard · close');
+    const close = card.getByRole('button', { name: 'Close' });
+
+    expect(await hitsControl(close, 21, 0)).toBe(true);
+    expect(await hitsControl(close, 0, 21)).toBe(true);
+    expect(await hitsControl(close, -21, 0)).toBe(true);
+    expect(await hitsControl(close, 0, -21)).toBe(true);
+
+    const closeBox = (await close.boundingBox())!;
+    const lineBox = (await card
+      .getByText('Nobody in your tree')
+      .boundingBox())!;
+
+    expect(lineBox.x + lineBox.width).toBeLessThanOrEqual(closeBox.x);
+  });
+
   // NFR-05: the field compensations are calc() values of tokens. At the default text size they keep their px values.
   test('a field keeps its px compensations, and the TextAreaField gutter is 39px', async ({
     page,

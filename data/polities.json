@@ -1,6 +1,12 @@
 {
   "names": [
     {
+      "name": "Attaqua",
+      "polity": "attaqua",
+      "validFrom": 5844,
+      "validTo": 22280
+    },
+    {
       "name": "VOC Cape",
       "polity": "cape-colony",
       "validFrom": 96,
@@ -29,6 +35,18 @@
       "polity": "cape-of-good-hope",
       "validFrom": 94382,
       "validTo": 125029
+    },
+    {
+      "name": "Chainouqua",
+      "polity": "chainouqua",
+      "validFrom": 3653,
+      "validTo": 22280
+    },
+    {
+      "name": "Cochoqua",
+      "polity": "cochoqua",
+      "validFrom": 96,
+      "validTo": 22280
     },
     {
       "name": "Eastern Cape",
@@ -79,8 +97,74 @@
       "validTo": 71572
     },
     {
+      "name": "Gonaqua",
+      "polity": "gonaqua",
+      "validFrom": 30680,
+      "validTo": 36524
+    },
+    {
+      "name": "Gorachouqua",
+      "polity": "gorachouqua",
+      "validFrom": 96,
+      "validTo": 22280
+    },
+    {
+      "name": "Goringhaikona",
+      "polity": "goringhaikona",
+      "validFrom": 96,
+      "validTo": 22280
+    },
+    {
+      "name": "Goringhaiqua",
+      "polity": "goringhaiqua",
+      "validFrom": 96,
+      "validTo": 22280
+    },
+    {
+      "name": "Gouriqua",
+      "polity": "gouriqua",
+      "validFrom": 5479,
+      "validTo": 22280
+    },
+    {
       "name": "Gqunukhwebe",
       "polity": "gqunukhwebe",
+      "validFrom": 44925,
+      "validTo": 71572
+    },
+    {
+      "name": "Great Namaqua",
+      "polity": "great-namaqua",
+      "validFrom": 32507,
+      "validTo": 71572
+    },
+    {
+      "name": "Grigriqua",
+      "polity": "grigriqua",
+      "validFrom": 96,
+      "validTo": 22280
+    },
+    {
+      "name": "Griqua",
+      "polity": "griqua",
+      "validFrom": 55151,
+      "validTo": 71572
+    },
+    {
+      "name": "Hessequa",
+      "polity": "hessequa",
+      "validFrom": 3653,
+      "validTo": 22280
+    },
+    {
+      "name": "Inqua",
+      "polity": "inqua",
+      "validFrom": 13515,
+      "validTo": 22280
+    },
+    {
+      "name": "Koranna",
+      "polity": "koranna",
       "validFrom": 44925,
       "validTo": 71572
     },
@@ -125,6 +209,12 @@
       "polity": "limpopo",
       "validFrom": 128391,
       "validTo": null
+    },
+    {
+      "name": "Little Namaqua",
+      "polity": "little-namaqua",
+      "validFrom": 96,
+      "validTo": 71572
     },
     {
       "name": "Mpondo",
@@ -185,6 +275,12 @@
       "polity": "orange-free-state",
       "validFrom": 94382,
       "validTo": 125029
+    },
+    {
+      "name": "Outeniqua",
+      "polity": "outeniqua",
+      "validFrom": 5844,
+      "validTo": 22280
     },
     {
       "name": "Queen Adelaide Province",
@@ -310,32 +406,134 @@
     }
   ],
   "polities": [
-    { "id": "cape-colony" },
-    { "id": "cape-of-good-hope" },
-    { "id": "eastern-cape" },
-    { "id": "eswatini" },
-    { "id": "free-state" },
-    { "id": "gauteng" },
-    { "id": "gcaleka" },
-    { "id": "gqunukhwebe" },
-    { "id": "kwazulu-natal" },
-    { "id": "lesotho" },
-    { "id": "limpopo" },
-    { "id": "mpondo" },
-    { "id": "mpumalanga" },
-    { "id": "natal" },
-    { "id": "ndlambe" },
-    { "id": "ngqika" },
-    { "id": "north-west" },
-    { "id": "northern-cape" },
-    { "id": "orange-free-state" },
-    { "id": "queen-adelaide-province" },
-    { "id": "south-africa" },
-    { "id": "thembu" },
-    { "id": "transvaal" },
-    { "id": "western-cape" }
+    {
+      "id": "attaqua"
+    },
+    {
+      "id": "cape-colony"
+    },
+    {
+      "id": "cape-of-good-hope"
+    },
+    {
+      "id": "chainouqua"
+    },
+    {
+      "id": "cochoqua"
+    },
+    {
+      "id": "eastern-cape"
+    },
+    {
+      "id": "eswatini"
+    },
+    {
+      "id": "free-state"
+    },
+    {
+      "id": "gauteng"
+    },
+    {
+      "id": "gcaleka"
+    },
+    {
+      "id": "gonaqua"
+    },
+    {
+      "id": "gorachouqua"
+    },
+    {
+      "id": "goringhaikona"
+    },
+    {
+      "id": "goringhaiqua"
+    },
+    {
+      "id": "gouriqua"
+    },
+    {
+      "id": "gqunukhwebe"
+    },
+    {
+      "id": "great-namaqua"
+    },
+    {
+      "id": "grigriqua"
+    },
+    {
+      "id": "griqua"
+    },
+    {
+      "id": "hessequa"
+    },
+    {
+      "id": "inqua"
+    },
+    {
+      "id": "koranna"
+    },
+    {
+      "id": "kwazulu-natal"
+    },
+    {
+      "id": "lesotho"
+    },
+    {
+      "id": "limpopo"
+    },
+    {
+      "id": "little-namaqua"
+    },
+    {
+      "id": "mpondo"
+    },
+    {
+      "id": "mpumalanga"
+    },
+    {
+      "id": "natal"
+    },
+    {
+      "id": "ndlambe"
+    },
+    {
+      "id": "ngqika"
+    },
+    {
+      "id": "north-west"
+    },
+    {
+      "id": "northern-cape"
+    },
+    {
+      "id": "orange-free-state"
+    },
+    {
+      "id": "outeniqua"
+    },
+    {
+      "id": "queen-adelaide-province"
+    },
+    {
+      "id": "south-africa"
+    },
+    {
+      "id": "thembu"
+    },
+    {
+      "id": "transvaal"
+    },
+    {
+      "id": "western-cape"
+    }
   ],
   "types": [
+    {
+      "polity": "attaqua",
+      "type": "area",
+      "validFrom": 5844,
+      "validTo": 22280
+    },
     {
       "polity": "cape-colony",
       "type": "colony",
@@ -347,6 +545,18 @@
       "type": "province",
       "validFrom": 94382,
       "validTo": 125029
+    },
+    {
+      "polity": "chainouqua",
+      "type": "area",
+      "validFrom": 3653,
+      "validTo": 22280
+    },
+    {
+      "polity": "cochoqua",
+      "type": "area",
+      "validFrom": 96,
+      "validTo": 22280
     },
     {
       "polity": "eastern-cape",
@@ -385,7 +595,73 @@
       "validTo": 71572
     },
     {
+      "polity": "gonaqua",
+      "type": "area",
+      "validFrom": 30680,
+      "validTo": 36524
+    },
+    {
+      "polity": "gorachouqua",
+      "type": "area",
+      "validFrom": 96,
+      "validTo": 22280
+    },
+    {
+      "polity": "goringhaikona",
+      "type": "area",
+      "validFrom": 96,
+      "validTo": 22280
+    },
+    {
+      "polity": "goringhaiqua",
+      "type": "area",
+      "validFrom": 96,
+      "validTo": 22280
+    },
+    {
+      "polity": "gouriqua",
+      "type": "area",
+      "validFrom": 5479,
+      "validTo": 22280
+    },
+    {
       "polity": "gqunukhwebe",
+      "type": "area",
+      "validFrom": 44925,
+      "validTo": 71572
+    },
+    {
+      "polity": "great-namaqua",
+      "type": "area",
+      "validFrom": 32507,
+      "validTo": 71572
+    },
+    {
+      "polity": "grigriqua",
+      "type": "area",
+      "validFrom": 96,
+      "validTo": 22280
+    },
+    {
+      "polity": "griqua",
+      "type": "area",
+      "validFrom": 55151,
+      "validTo": 71572
+    },
+    {
+      "polity": "hessequa",
+      "type": "area",
+      "validFrom": 3653,
+      "validTo": 22280
+    },
+    {
+      "polity": "inqua",
+      "type": "area",
+      "validFrom": 13515,
+      "validTo": 22280
+    },
+    {
+      "polity": "koranna",
       "type": "area",
       "validFrom": 44925,
       "validTo": 71572
@@ -413,6 +689,12 @@
       "type": "province",
       "validFrom": 125029,
       "validTo": null
+    },
+    {
+      "polity": "little-namaqua",
+      "type": "area",
+      "validFrom": 96,
+      "validTo": 71572
     },
     {
       "polity": "mpondo",
@@ -461,6 +743,12 @@
       "type": "province",
       "validFrom": 94382,
       "validTo": 125029
+    },
+    {
+      "polity": "outeniqua",
+      "type": "area",
+      "validFrom": 5844,
+      "validTo": 22280
     },
     {
       "polity": "queen-adelaide-province",

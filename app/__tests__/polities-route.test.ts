@@ -6,7 +6,7 @@ import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { dynamic, GET } from '@ks/app/map/polities.geojson/route';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { edgesOn } from '@ks/lib/domain/map/borders/borders.mts';
+import { coastOwners, edgesOn } from '@ks/lib/domain/map/borders/borders.mts';
 import {
   coastIndex,
   edgeKey,
@@ -119,20 +119,18 @@ const versionsOn = (day: Day, level = 'polity') =>
     version => version.level === level && isCurrentOn(version, day)
   );
 
-/**
- * The keys of the edges of the versions of one level on `day` that are not coast, in order. The coast
- * rule takes each area edge as the edge of one owner, because two areas can share one coast.
- */
+/** The keys of the edges of the versions of one level on `day` that are not coast, in order. */
 const landKeysOn = (
   index: ReturnType<typeof coastIndex>,
   day: Day,
-  level?: string
+  level: 'area' | 'polity' = 'polity'
 ) =>
   [...edgesOn(versionsOn(day, level)).entries()]
-    .filter(
-      ([, { a, b, owners }]) =>
-        !isCoast(index, a, b, level === 'area' ? 1 : owners.size)
-    )
+    .filter(([, { a, b, owners }]) => {
+      const kind = level === 'area' ? 'area-border' : 'border';
+
+      return !isCoast(index, a, b, coastOwners(kind, owners.size));
+    })
     .map(([key]) => key)
     .sort();
 

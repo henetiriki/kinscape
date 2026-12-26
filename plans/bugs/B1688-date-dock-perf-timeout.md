@@ -6,7 +6,7 @@
 
 ## Approach
 
-**The cause.** The test passes its 30 s Playwright limit. No redraw entry is missing. The limit is the default test `timeout`: `ciLimits` in `scripts/playwright-failures.mts` sets only the 10 s `expect` limit and `workers`. The `e2e-perf` job logs show this:
+**The cause.** The test exceeds its 30 s Playwright limit. No redraw entry is missing. The limit is the default test `timeout`: `ciLimits` in `scripts/playwright-failures.mts` sets only the 10 s `expect` limit and `workers`. The `e2e-perf` job logs show this:
 
 - Run 51924410627 (last good): the test took 27.5 s.
 - Runs 51946091932 and 51949562929 (`main`, `f1ebf06`): the `1910-05-21` and `1994-04-17` batches print their `redraw ms` lines. The `2006-02-19` batch starts at about 21 s, and the test stops at 30.1 s.
@@ -30,7 +30,7 @@ Acceptance check 2 says "the other 6 perf tests". `main` has 6 tests tagged `@pe
 
 **D2 · The cause and the fix** · Decides: Tech lead
 
-"What happened" says that the entry never arrives, and that the failure is a missing entry. The job logs show that the whole test passes its 30 s limit in the third batch (_Approach_). The logs do not confirm #1680 as the cause. The `redraw ms` sums are:
+"What happened" says that the entry never arrives, and that the failure is a missing entry. The job logs show that the whole test exceeds its 30 s limit in the third batch (_Approach_). The logs do not confirm #1680 as the cause. The `redraw ms` sums are:
 
 - the 1910 batch: 6.2 s good, 6.0 s failing;
 - the 1994 batch: 6.4 s good, 8.2 s failing;
@@ -63,7 +63,7 @@ No related issue holds a value for this.
 
 ## Risks
 
-- 60 redraws at the 2500 ms cap take 150 s, which passes 90 s. The test then fails on its limit, not on the cap. Likelihood: low, because the slowest step on record is 900 ms. Fix cost: a `test.setTimeout` from the cap, about three lines.
+- 60 redraws at the 2500 ms cap take 150 s, which is more than 90 s. The test then fails on its limit, not on the cap. Likelihood: low, because the slowest step on record is 900 ms. Fix cost: a `test.setTimeout` from the cap, about three lines.
 - The memory adapters hold no Pins, so a local run proves little. The `e2e-perf` job on the ready PR is the proof.
 - The extra time of the 1994 batch since #1680 stays unexplained (D2 C).
 

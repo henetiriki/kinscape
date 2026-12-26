@@ -41,8 +41,10 @@ const labelPoint = (version: BoundaryVersion): number[] => {
 };
 
 /**
- * Every Boundary version as one feature, and one label point per name row,
- * each with `validFrom` and `validTo` so the Map date filter applies.
+ * Every Boundary version as one feature, and one label point per name row of a version that is not an
+ * area. Each feature has `validFrom` and `validTo`, so the Map date filter applies. An area has
+ * `kind: 'area'` and no label. The colony layer draws none of it, but a click and a Pin still find it
+ * (#1662 plan D7).
  */
 export const polityCollection = (data: BoundaryData): PolityCollection => ({
   features: [
@@ -51,7 +53,7 @@ export const polityCollection = (data: BoundaryData): PolityCollection => ({
       properties: {
         confidence: version.confidence,
         contested: version.contested,
-        kind: 'boundary',
+        kind: version.level === 'area' ? 'area' : 'boundary',
         polity: version.polity,
         validFrom: version.validFrom,
         validTo: version.validTo,
@@ -61,7 +63,10 @@ export const polityCollection = (data: BoundaryData): PolityCollection => ({
     ...data.names.flatMap((row): PolityFeature[] =>
       data.boundaries
         .filter(
-          version => version.polity === row.polity && overlaps(version, row)
+          version =>
+            version.level !== 'area' &&
+            version.polity === row.polity &&
+            overlaps(version, row)
         )
         .map((version): PolityFeature => ({
           geometry: { coordinates: labelPoint(version), type: 'Point' },
@@ -119,7 +124,9 @@ export const lookupOf = ({
 }: Pick<BoundaryData, 'names' | 'parents' | 'types'> &
   PolityCollection): PolityLookup => ({
   boundaries: features
-    .filter(({ properties }) => properties.kind === 'boundary')
+    .filter(({ properties }) =>
+      ['area', 'boundary'].includes(String(properties.kind))
+    )
     .map(({ geometry, properties }) => ({
       geometry: geometry as BoundaryVersion['geometry'],
       polity: String(properties.polity),

@@ -415,6 +415,7 @@ declare const boundaryFeature: z.ZodObject<{
         }>;
         contested: z.ZodBoolean;
         level: z.ZodEnum<{
+            area: "area";
             district: "district";
             polity: "polity";
         }>;
@@ -437,6 +438,7 @@ declare const nameRow: z.ZodObject<{
 declare const typeRow: z.ZodObject<{
     polity: z.ZodString;
     type: z.ZodEnum<{
+        area: "area";
         district: "district";
         province: "province";
         country: "country";

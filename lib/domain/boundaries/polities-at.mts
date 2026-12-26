@@ -62,9 +62,14 @@ const holders = <T extends Pick<Version, 'geometry'>>(
     );
   });
 
-/** The `en` locale, so the browser and the server sort the rows alike, whatever the locale of the browser. */
+/**
+ * The rows that are not areas first, then the areas (#1662 plan D4). Each group sorts by name, then by
+ * Polity id. The `en` locale makes the browser and the server sort alike, whatever the locale of the browser.
+ */
 const byName = (a: PolityRow, b: PolityRow): number =>
-  a.name.localeCompare(b.name, 'en') || a.polity.localeCompare(b.polity, 'en');
+  Number(a.type === 'area') - Number(b.type === 'area') ||
+  a.name.localeCompare(b.name, 'en') ||
+  a.polity.localeCompare(b.polity, 'en');
 
 type Held = readonly Pick<Version, 'polity' | 'validFrom' | 'validTo'>[];
 
@@ -186,8 +191,8 @@ export const lookupFor = (point: Point, lookup: PolityLookup): PolityLookup =>
   narrow(holders(point, lookup.boundaries), lookup);
 
 /**
- * The Polities whose shape holds `point` on `day`, each with its name on that day. They sort by name,
- * then by Polity id. The list is empty if no shape holds the point.
+ * The Polities whose shape holds `point` on `day`, each with its name on that day. The areas come last
+ * (#1662 plan D4). Each group sorts by name, then by Polity id. The list is empty if no shape holds the point.
  */
 export const politiesAt = (
   point: Point,

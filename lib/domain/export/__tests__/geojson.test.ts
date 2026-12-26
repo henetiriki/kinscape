@@ -95,6 +95,25 @@ describe('polityText', () => {
     expect(polityText([{ name: 'Transvaal' }])).toBe('Transvaal');
     expect(polityText([])).toBe('');
   });
+
+  // BND-10 (#1662 plan D4)
+  it('marks an area, with and without days', () => {
+    expect(
+      polityText([
+        { name: 'Cape Colony', type: 'Colony' },
+        { name: 'Gcaleka', type: 'Approximate area' },
+      ])
+    ).toBe('Cape Colony; Gcaleka, approximate area');
+    expect(
+      polityText([
+        {
+          days: 'From 1 January 1836',
+          name: 'Gcaleka',
+          type: 'Approximate area',
+        },
+      ])
+    ).toBe('Gcaleka, approximate area (From 1 January 1836)');
+  });
 });
 
 describe('pinFeature', () => {

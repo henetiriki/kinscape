@@ -179,6 +179,85 @@ describe('chainRowsOf', () => {
   });
 });
 
+const AREA = { name: 'Gcaleka', polity: 'gcaleka', type: 'area' } as const;
+const COLONY = { name: 'Cape Colony', polity: 'cape', type: 'colony' } as const;
+const PROVINCE = {
+  name: 'Queen Adelaide Province',
+  polity: 'qa',
+  type: 'province',
+} as const;
+
+describe('chainRowsOf and areas', () => {
+  // BND-10 (#1662 plan D4)
+  it('gives the rows that are not areas, then the parents, then the areas, for one part', () => {
+    expect(
+      chainRowsOf([
+        {
+          parents: [PROVINCE],
+          rows: [COLONY, AREA],
+          validFrom: toDay('1836-01-01'),
+          validTo: toDay('1837-01-01'),
+        },
+      ])
+    ).toEqual([
+      { name: 'Cape Colony', type: 'Colony' },
+      { name: 'Queen Adelaide Province', type: 'Province' },
+      { name: 'Gcaleka', type: 'Approximate area' },
+    ]);
+  });
+
+  // BND-10 (#1662 plan D4)
+  it('gives the areas after the parents for more parts', () => {
+    expect(
+      chainRowsOf([
+        {
+          parents: [PROVINCE],
+          rows: [AREA, COLONY],
+          validFrom: toDay('1836-01-01'),
+          validTo: toDay('1837-01-01'),
+        },
+        part('1837-01-01', '1838-01-01'),
+      ]).map(({ name }) => name)
+    ).toEqual([
+      'Cape Colony',
+      'No boundary known',
+      'Queen Adelaide Province',
+      'Gcaleka',
+    ]);
+  });
+});
+
+describe('savedText and areas', () => {
+  // BND-10 (#1662 plan D4)
+  it('marks the area of one part with one row', () => {
+    expect(
+      savedText([
+        {
+          parents: [],
+          rows: [AREA],
+          validFrom: toDay('1836-01-01'),
+          validTo: toDay('1837-01-01'),
+        },
+      ])
+    ).toBe('Pin saved. Gcaleka, approximate area');
+  });
+
+  // BND-10 (#1662 plan D5)
+  it('marks the area of a Pin with more parts', () => {
+    expect(
+      savedText([
+        part('1835-01-01', '1836-01-01'),
+        {
+          parents: [],
+          rows: [AREA],
+          validFrom: toDay('1836-01-01'),
+          validTo: toDay('1837-01-01'),
+        },
+      ])
+    ).toBe('Pin saved. Gcaleka, approximate area');
+  });
+});
+
 describe('savedText', () => {
   // PIN-05
   it('names one polity', () => {
@@ -464,5 +543,47 @@ describe('chainOn', () => {
   // MAP-07
   it('gives no row at sea', () => {
     expect(chainOn(SEA, toDay('1950-06-01'), DATA)).toEqual([]);
+  });
+
+  // BND-10
+  it('gives the colony first, and "Approximate area" for the area, at a point that both hold', () => {
+    const shape = {
+      coordinates: [
+        [
+          [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1],
+            [0, 0],
+          ],
+        ],
+      ],
+      type: 'MultiPolygon' as const,
+    };
+    const forever = { validFrom: toDay('1800-01-01'), validTo: null };
+    const lookup: PolityLookup = {
+      boundaries: ['area', 'cape'].map(polity => ({
+        geometry: shape,
+        polity,
+        ...forever,
+      })),
+      names: [
+        { name: 'Gcaleka', polity: 'area', ...forever },
+        { name: 'Cape Colony', polity: 'cape', ...forever },
+      ],
+      parents: [],
+      types: [
+        { polity: 'area', type: 'area', ...forever },
+        { polity: 'cape', type: 'colony', ...forever },
+      ],
+    };
+
+    expect(
+      chainOn({ latitude: 0.5, longitude: 0.5 }, toDay('1836-01-01'), lookup)
+    ).toEqual([
+      { name: 'Cape Colony', type: 'Colony' },
+      { name: 'Gcaleka', type: 'Approximate area' },
+    ]);
   });
 });

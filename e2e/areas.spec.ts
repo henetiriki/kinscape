@@ -13,6 +13,7 @@ import {
   redrawTimes,
 } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 // BND-10, MAP-05: the areas of African polities have a panel row of their own.
 
@@ -73,8 +74,11 @@ test('"African polities" off hides each area and its label, and the Cape stays',
   await row(page, 'African polities').click();
   await settled(page);
 
+  // The map takes the labels away after its next placement, later than the fills.
   for (const layer of AREA_LAYERS) {
-    expect(await politiesDrawnIn(page, layer), layer).toEqual([]);
+    await expect
+      .poll(() => politiesDrawnIn(page, layer), { message: layer })
+      .toEqual([]);
   }
   await expect
     .poll(() => politiesDrawnIn(page, 'polity-fills'))
@@ -110,8 +114,7 @@ test(
     await settled(page);
     await page.getByRole('radio', { name: 'Day' }).click();
 
-    const start =
-      (Date.parse('1819-10-05') - Date.UTC(1652, 0, 1)) / 86_400_000;
+    const start = toDay('1819-10-05');
     const times = await redrawTimes(
       page,
       Array.from({ length: 20 }, (_, step) => start + step)

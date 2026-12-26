@@ -318,6 +318,35 @@ describe('boundaryFile', () => {
     expect(kinds(polygon(0, 0, 2))).toHaveLength(1);
   });
 
+  // BND-10: two areas can share one coast, so a shared edge is not a land border.
+  it('draws no line on the coast that two areas share', () => {
+    const area = (polity: string) => ({
+      ...version(polity, 0, null),
+      level: 'area' as const,
+    });
+    // About 0.5 km below the south edge of both areas, with no point of theirs.
+    const coast = [
+      [
+        [-1, -0.005],
+        [3, -0.005],
+      ],
+    ];
+    const lines = boundaryFile(
+      data({ boundaries: [area('g'), area('n')] }),
+      coast
+    ).features.filter(
+      ({ properties }) => properties.kind === 'area-border'
+    ) as unknown as { geometry: { coordinates: number[][] } }[];
+    const onSouthEdge = lines.flatMap(({ geometry: { coordinates } }) =>
+      coordinates
+        .slice(1)
+        .filter((point, at) => point[1] === 0 && coordinates[at][1] === 0)
+    );
+
+    expect(lines).not.toHaveLength(0);
+    expect(onSouthEdge).toEqual([]);
+  });
+
   // BND-05
   it('draws the border lines of Polity versions only, not of a district', () => {
     const district = {

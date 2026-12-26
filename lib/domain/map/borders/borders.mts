@@ -66,10 +66,21 @@ export const edgesOn = (
   return edges;
 };
 
-/** The edges that are not coast. An edge is `low` if each owner has low confidence. */
-const borderEdges = (versions: BoundaryVersion[], index: CoastIndex): Edge[] =>
+/**
+ * The edges that are not coast. An edge is `low` if each owner has low confidence. Two colonies share
+ * an edge only on land. Two areas can overlap on one coast, so the coast rule takes each area edge as
+ * the edge of one owner.
+ */
+const borderEdges = (
+  versions: BoundaryVersion[],
+  index: CoastIndex,
+  kind: BorderKind
+): Edge[] =>
   [...edgesOn(versions).entries()]
-    .filter(([, { a, b, owners }]) => !isCoast(index, a, b, owners.size))
+    .filter(
+      ([, { a, b, owners }]) =>
+        !isCoast(index, a, b, kind === 'area-border' ? 1 : owners.size)
+    )
     .map(([key, { a, b, owners }]) => ({
       a,
       b,
@@ -223,7 +234,7 @@ export const borderLines = (
 
   return mergeAcross(
     periodsOf(boundaries).map(period => {
-      const edges = borderEdges(current(boundaries, period.from), index);
+      const edges = borderEdges(current(boundaries, period.from), index, kind);
 
       return {
         chains: [

@@ -14,7 +14,6 @@ import styles from '@ks/features/map/components/Legend.module.css';
 /** The swatch values, as the map draws them; the Legend follows `map.*` in `tokens.generated.ts`. */
 const LEGEND_VARS = {
   '--legend-area': map.area.fill,
-  '--legend-area-gap': `${map.area['dot-gap']}px`,
   '--legend-area-line': map.area.colour,
   '--legend-area-width': `${map.area.width}px`,
   '--legend-border': map.border.colour,

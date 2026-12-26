@@ -113,20 +113,26 @@ const edgesOfLines = (lines: { points: number[][] }[]) =>
     points.slice(1).map((point, at) => edgeKey(points[at], point))
   );
 
-/** The versions of one level on `day`: the colony borders and the area lines are drawn apart. */
+/** The versions of one level on `day`: the map draws the colony borders and the area lines apart. */
 const versionsOn = (day: Day, level = 'polity') =>
   appData().boundaries.filter(
     version => version.level === level && isCurrentOn(version, day)
   );
 
-/** The keys of the edges of the versions of one level on `day` that are not coast, in order. */
+/**
+ * The keys of the edges of the versions of one level on `day` that are not coast, in order. The coast
+ * rule takes each area edge as the edge of one owner, because two areas can share one coast.
+ */
 const landKeysOn = (
   index: ReturnType<typeof coastIndex>,
   day: Day,
   level?: string
 ) =>
   [...edgesOn(versionsOn(day, level)).entries()]
-    .filter(([, { a, b, owners }]) => !isCoast(index, a, b, owners.size))
+    .filter(
+      ([, { a, b, owners }]) =>
+        !isCoast(index, a, b, level === 'area' ? 1 : owners.size)
+    )
     .map(([key]) => key)
     .sort();
 

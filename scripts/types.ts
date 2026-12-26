@@ -114,13 +114,16 @@ export type HeaderRule = {
 export type MapShapesConfig = {
   endDay: string;
   /** `area` for an approximate area of an African polity; none for a Polity of the colonies. */
-  level?: 'area';
+  level?: MapShapesLevel;
   polity: string;
   shapes: MapShapesShape[];
 };
 
 /** The mapshaper call of `map-shapes.mts`; a test passes a fake. */
 export type MapShapesDeps = Pick<PrepareMapDataDeps, 'applyCommands'>;
+
+/** The one level that a config names; a Polity of the colonies has none. */
+export type MapShapesLevel = Extract<BoundaryVersion['level'], 'area'>;
 
 export type MapShapesPoint = [number, number];
 

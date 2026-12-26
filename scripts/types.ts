@@ -173,6 +173,9 @@ export type PrepareMapDataDeps = {
 };
 
 /** A check run or a commit status in `statusCheckRollup` of `gh pr list`. */
+/** The `gh` call of `render-ready.mts`; a test passes a fake. */
+export type RenderReadyDeps = { gh: Gh };
+
 export type RollupItem =
   | {
       __typename: 'CheckRun';

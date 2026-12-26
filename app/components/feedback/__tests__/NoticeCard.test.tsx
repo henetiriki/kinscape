@@ -142,7 +142,7 @@ it('draws Close only with onClose, calls it on a press and takes no focus', () =
     </NoticeCard>
   );
 
-  expect(document.activeElement).toBe(document.body);
+  expect(document.body).toHaveFocus();
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   expect(calls).toEqual(['close']);
 

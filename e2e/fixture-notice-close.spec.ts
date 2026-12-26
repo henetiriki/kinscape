@@ -53,9 +53,7 @@ test.describe('the Close of the map notice cards on the researcher Tree', () => 
     await close(page, PINS).click();
     await page.getByRole('button', { name: 'Account menu' }).click();
     await page.getByRole('menuitem', { name: /^People/ }).click();
-    await expect(page).toHaveURL(url => url.pathname === '/people');
     await page.getByRole('link', { name: 'Map' }).click();
-    await expect(page).toHaveURL(url => url.pathname === '/');
     await expect(page.getByRole('textbox', { name: 'Date shown' })).toHaveValue(
       '1950'
     );

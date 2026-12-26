@@ -206,12 +206,12 @@
     { name: 'Little Namaqua', fill: 'M234 488 L256 525 L268 564 L278 594 L338 598 L362 548 L350 500 L325 504 L283 495 Z', line: 'M234 488 L283 495 L325 504 L350 500 L362 548 L338 598 L278 594', desktop: [[305, 548]] },
     { name: 'Koranna', fill: 'M432 462 L486 453 L528 480 L564 524 L595 510 L620 492 L645 470 L678 432 L698 428 L706 448 L672 492 L640 530 L604 556 L562 576 L515 528 L482 502 L440 510 Z', line: 'M432 462 L486 453 L528 480 L564 524 L595 510 L620 492 L645 470 L678 432 L698 428 L706 448 L672 492 L640 530 L604 556 L562 576 L515 528 L482 502 L440 510 Z', desktop: [[508, 492]], phone: [[648, 510]] },
     { name: 'Griqua', fill: 'M548 488 L575 466 L622 462 L646 490 L630 522 L595 530 L556 516 Z', line: 'M548 488 L575 466 L622 462 L646 490 L630 522 L595 530 L556 516 Z', desktop: [[596, 486]], phone: [[592, 486]] },
-    { name: 'Thembu', fill: 'M808 668 L836 656 L850 676 L834 696 L810 688 Z', line: 'M808 668 L836 656 L850 676 L834 696 L810 688 Z', desktop: [[828, 678]], phone: [[812, 668]] },
-    { name: 'Thembu', fill: 'M892 699 L900 692 L870 656 L854 670 L878 686 Z', line: 'M900 692 L870 656 L854 670 L878 686 L892 699', desktop: [[868, 672]], phone: [[872, 674]] },
-    { name: 'Mpondo', fill: 'M900 692 L921 668 L902 632 L872 636 L870 656 Z', line: 'M921 668 L902 632 L872 636 L870 656 L900 692', desktop: [[895, 654]], phone: [[896, 650]] },
-    { name: 'Gcaleka', fill: 'M866 726 L892 699 L878 686 L856 690 L844 706 Z', line: 'M866 726 L844 706 L856 690 L878 686 L892 699', desktop: [[866, 710]], phone: [[866, 712]] },
+    { name: 'Tembu (Thembu)', fill: 'M808 668 L836 656 L850 676 L834 696 L810 688 Z', line: 'M808 668 L836 656 L850 676 L834 696 L810 688 Z', desktop: [[828, 678]], phone: [[812, 668]] },
+    { name: 'Tembu (Thembu)', fill: 'M892 699 L900 692 L870 656 L854 670 L878 686 Z', line: 'M900 692 L870 656 L854 670 L878 686 L892 699', desktop: [[868, 672]], phone: [[872, 674]] },
+    { name: 'Pondo (Mpondo)', fill: 'M900 692 L921 668 L902 632 L872 636 L870 656 Z', line: 'M921 668 L902 632 L872 636 L870 656 L900 692', desktop: [[895, 654]], phone: [[896, 650]] },
+    { name: 'Galeka (Gcaleka)', fill: 'M866 726 L892 699 L878 686 L856 690 L844 706 Z', line: 'M866 726 L844 706 L856 690 L878 686 L892 699', desktop: [[866, 710]], phone: [[866, 712]] },
     { name: 'Ndlambe', fill: 'M835 751 L866 726 L844 706 L824 718 L820 738 Z', line: 'M835 751 L820 738 L824 718 L844 706 L866 726', desktop: [[843, 731]], phone: [[843, 733]] },
-    { name: 'Ngqika', fill: 'M757 718 L775 704 L800 705 L822 718 L826 742 L810 754 L790 759 L770 749 L757 735 Z', line: 'M757 718 L775 704 L800 705 L822 718 L826 742 L810 754 L790 759 L770 749 L757 735 Z', desktop: [[799, 741]], phone: [[788, 740]] }
+    { name: 'Gaika (Ngqika)', fill: 'M757 718 L775 704 L800 705 L822 718 L826 742 L810 754 L790 759 L770 749 L757 735 Z', line: 'M757 718 L775 704 L800 705 L822 718 L826 742 L810 754 L790 759 L770 749 L757 735 Z', desktop: [[799, 741]], phone: [[788, 740]] }
   ];
 
   const LAND = 'M63 0 L89 60 L126 114 L131 147 L136 210 L150 270 L163 348 L165 369 L173 408 L194 444 L220 474 L234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0';
@@ -245,7 +245,9 @@
     const text = (label, x, y, size, attributes) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size * u}" data-own="drawing" ${attributes}>${label}</text>`;
     const halo = `paint-order="stroke" stroke-linejoin="round" stroke-width="${3 * u}"`;
     const landHalo = `${halo} style="stroke: var(--map-label-halo-colour)`;
-    const areaName = area => area[form].map(([x, y]) => text(area.name.toUpperCase(), x, y, 11, `font-style="italic" ${landHalo}; fill: var(--map-area-label); letter-spacing: ${1.32 * u}px"`)).join('');
+    // The map wraps a name at the width of a polity label (`map.area.max-width`), at its space. A name of more than 10 letters has two lines, centred on the label point.
+    const nameLines = name => (name.length > 10 ? name.split(' ') : [name]);
+    const areaName = area => area[form].map(([x, y]) => nameLines(area.name).map((line, index, lines) => text(line.toUpperCase(), x, y + (index - (lines.length - 1) / 2) * 13 * u, 11, `font-style="italic" ${landHalo}; fill: var(--map-area-label); letter-spacing: ${1.32 * u}px"`)).join('')).join('');
     const drawnAreas = AREAS.filter(area => area[form]);
     const dot = 'fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 5" vector-effect="non-scaling-stroke" style="stroke: var(--map-area-colour)"';
     const place = ([name, x, y, anchor]) => `<circle cx="${x}" cy="${y}" r="${3.4 * u}" fill="#18211B" stroke="#ffffff" stroke-width="${1.6 * u}"></circle><text x="${x + (anchor === 'end' ? -8 : 8) * u}" y="${y + (anchor === 'end' ? -6 : 14) * u}" text-anchor="${anchor}" font-size="${12 * u}" font-weight="500" fill="#18211B" ${landHalo}">${name}</text>`;
@@ -285,7 +287,7 @@
 
   // A click or tap in the Tyhume valley, where the colony and the Ngqika area both hold the point (MAP-07).
   const areas = {
-    chain: [{ name: 'Cape Colony (British)', type: 'Colony' }, { name: 'Ngqika', type: 'Approximate area' }],
+    chain: [{ name: 'Cape Colony (British)', type: 'Colony' }, { name: 'Gaika (Ngqika)', type: 'Approximate area' }],
     day: toDay('1820-06-01'),
     legend: areaLegend,
     point: { latitude: -32.66, longitude: 26.63 },

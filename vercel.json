@@ -1,3 +1,4 @@
 {
-  "ignoreCommand": "node scripts/vercel-ignore.mts"
+  "ignoreCommand": "node scripts/vercel-ignore.mts",
+  "regions": ["dub1"]
 }

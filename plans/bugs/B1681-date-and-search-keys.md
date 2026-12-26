@@ -2,7 +2,7 @@
 
 - **Spec:** #1681
 - **Requirement IDs:** [NFR-06](../../docs/requirements.md#nfr-06), [EXP-04](../../docs/requirements.md#exp-04), [NFR-01](../../docs/requirements.md#nfr-01), [PPL-01](../../docs/requirements.md#ppl-01)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -41,7 +41,7 @@ The Bug says that the key "stops at the first date of the slider". It does not s
 - **B.** Use the slider step. The same key gives 1652-05-06. The hook moves the slider value and calls `dayFromSlider`, as the slider does.
 - **Other:** your own.
 
-Recommended: A, because the date keys then act as the Back and Forward buttons do, and the Map date reaches the first Map date.
+**Answer: A** (@henetiriki)
 
 **D2 · Which key presses count as the comma and full stop keys** · Decides: Tech lead
 
@@ -51,7 +51,7 @@ With Shift, the comma key types `<` on a US keyboard and `;` on a German keyboar
 - **B.** Match `event.key` `,` or `.` without Shift, and `event.code` with Shift. On AZERTY the labelled keys then work without Shift, and Shift works on other keys.
 - **Other:** your own.
 
-Recommended: A, because one rule covers each press, and the hint keys sit at the same place with and without Shift.
+**Answer: A** (@henetiriki)
 
 **D3 · The #1679 row of _Must not break_** · Decides: Tech lead
 
@@ -61,7 +61,7 @@ The row says that Close on a notice card gives the slider the focus. `main` has 
 - **B.** Add #1679 as a blocker of #1681. The build waits for #1679.
 - **Other:** your own.
 
-Recommended: A, because the slider keeps its own arrow-key code, and `DateSlider.test.tsx` proves one step on `→`.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

@@ -2607,7 +2607,7 @@ describe('the fix-review workflow', () => {
     expect(text).toContain(
       'github.event.pull_request.head.repo.full_name == github.repository'
     );
-    // A `hand-back` PR gets a run. fix-review.md keeps the run off the hand-back paths.
+    // A `hand-back` PR gets a run. fix-review.md tells the run to edit no hand-back path.
     expect(text).not.toContain('hand-back');
     // Only the tech lead starts a write-enabled run, as claude-plan.yml has it.
     expect(text).toContain('github.actor == github.repository_owner');
@@ -2687,7 +2687,7 @@ describe('the fix-review workflow', () => {
 
   // A hand-back PR gets a fix review (plans/chores/C1685-fix-review-hand-back.md). The run leaves a
   // finding on a hand-back path, and names the steps of a design system fix, for a local session.
-  it('keeps the run off hand-back paths and names what it leaves, in fix-review.md and the skill', () => {
+  it('tells the run to edit no hand-back path and to name what it leaves, in fix-review.md and the skill', () => {
     const text = flat(agent('fix-review.md'));
     const skill = readFileSync(
       join(root, '.claude/skills/fix-review-local/SKILL.md'),
@@ -2701,8 +2701,13 @@ describe('the fix-review workflow', () => {
     expect(text).toContain('design/CANVAS.md#changing-the-design-system');
     expect(text).toContain('steps 2 to 5');
     expect(text).toContain('step 7');
+    // The run checks its own diff before the push; a local session skips that step.
+    expect(text).toContain('npm run hand-back:check -- origin/<headRefName>');
     expect(skill).toContain(
       '1. If the PR is ready and has the `fix-review` label, stop.'
+    );
+    expect(skill).toContain(
+      'Skip the `hand-back:check` step of `fix-review.md`.'
     );
     expect(skill).not.toContain('has no `hand-back` label');
   });

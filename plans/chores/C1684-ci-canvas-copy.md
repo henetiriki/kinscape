@@ -77,46 +77,47 @@ The counted diff will pass the cap of 660 lines in `scripts/pr-checks.mts`. The 
 
 The CI build builds the rows under `scripts/`, `design/`, `plans/`, `docs/` and `package.json`. A local session builds the rest. It also builds `agent-settings.test.ts`, `app-token.test.ts` and `design-agent-shots.test.ts`, because each reads a hand-back file.
 
-| File                                            | Origin  | New / changed | What                                                  |
-| ----------------------------------------------- | ------- | ------------- | ----------------------------------------------------- |
-| `scripts/canvas-copy.mts`                       | planned | New           | Writes the copy                                       |
-| `scripts/__tests__/canvas-copy.test.ts`         | planned | New           | Copy, delete, skip list, second run changes nothing   |
-| `package.json`                                  | planned | Changed       | `design-system:copy`                                  |
-| `scripts/canvas-copy-check.mts`                 | planned | Changed       | Exports the two paths; the message names the commands |
-| `scripts/__tests__/canvas-copy-check.test.ts`   | planned | Changed       | The new message                                       |
-| `scripts/hand-back.mts`                         | planned | Changed       | The new row rules                                     |
-| `scripts/__tests__/hand-back.test.ts`           | planned | Changed       | Drops `isDesignInput` and the fonts; the new cases    |
-| `scripts/render-ready.mts`                      | planned | New           | Marks the PR ready, or comments                       |
-| `scripts/__tests__/render-ready.test.ts`        | planned | New           | Each label and result case                            |
-| `scripts/types.ts`                              | planned | Changed       | The deps type of `render-ready.mts`                   |
-| `scripts/ci-container-inside.sh`                | planned | Changed       | The `npm ci` stamp                                    |
-| `scripts/__tests__/ci-container-inside.test.ts` | planned | Changed       | Skip, stopped `npm ci`, changed lock                  |
-| `scripts/design-export.mts`                     | planned | Changed       | `--board` (D3)                                        |
-| `scripts/__tests__/design-export.test.ts`       | planned | Changed       | Two boards                                            |
-| `scripts/ci-container.sh`                       | planned | Changed       | Host platform for `design:export`, if the bytes match |
-| `scripts/__tests__/ci-container.test.ts`        | planned | Changed       | The same, if the bytes match                          |
-| `scripts/github/labels.sh`                      | planned | Changed       | `ready-after-render`                                  |
-| `design/CANVAS.md`                              | planned | Changed       | The order, the sync, the local export, the Issue text |
-| `design/COMPONENTS.md`                          | planned | Changed       | The new steps                                         |
-| `plans/TEMPLATE.md`                             | planned | Changed       | The order comment; `deleted` (D1)                     |
-| `docs/infrastructure.md`                        | planned | Changed       | `design:check` for one screen on Apple Silicon        |
-| `.claude/rules/topics/scope.md`                 | planned | Changed       | Design system and hand-back rules                     |
-| `.claude/rules/topics/pull-requests.md`         | planned | Changed       | Draft-state row and CI build conditions               |
-| `.claude/rules/topics/tests.md`                 | planned | Changed       | Targeted runs agree with `infrastructure.md`          |
-| `.github/agent/build.md`                        | planned | Changed       | Ready check before the push; the label                |
-| `.github/agent/fix-review.md`                   | planned | Changed       | Link to the rule                                      |
-| `.github/agent/respond.md`                      | planned | Changed       | Link to the rule                                      |
-| `.github/agent/resolve-conflict.md`             | planned | Changed       | Write the copy after the merge                        |
-| `.github/agent/settings.json`                   | planned | Changed       | The deny message names the commands                   |
-| `scripts/__tests__/agent-settings.test.ts`      | planned | Changed       | The new deny message                                  |
-| `.claude/skills/publish-design-system/SKILL.md` | planned | Changed       | Link to the sync                                      |
-| `.claude/skills/refine/chore.md`                | planned | Changed       | The new done check                                    |
-| `.claude/skills/match-design/SKILL.md`          | planned | Changed       | Agrees with `infrastructure.md`                       |
-| `.github/workflows/design-agent-shots.yml`      | planned | Changed       | Push trigger, `finish` job, comments                  |
-| `scripts/__tests__/design-agent-shots.test.ts`  | planned | New           | Trigger, actor gate, no loop, token permissions       |
-| `scripts/__tests__/app-token.test.ts`           | planned | Changed       | `design-agent-shots.yml:finish`                       |
-| `.github/workflows/claude-hand-back.yml`        | planned | Changed       | The comment                                           |
-| `.github/workflows/README.md`                   | planned | Changed       | The trigger and the job                               |
+| File                                            | Origin     | New / changed | What                                                                           |
+| ----------------------------------------------- | ---------- | ------------- | ------------------------------------------------------------------------------ |
+| `scripts/canvas-copy.mts`                       | planned    | New           | Writes the copy                                                                |
+| `scripts/__tests__/canvas-copy.test.ts`         | planned    | New           | Copy, delete, skip list, second run changes nothing                            |
+| `package.json`                                  | planned    | Changed       | `design-system:copy`                                                           |
+| `scripts/canvas-copy-check.mts`                 | planned    | Changed       | Exports the two paths; the message names the commands                          |
+| `scripts/__tests__/canvas-copy-check.test.ts`   | planned    | Changed       | The new message                                                                |
+| `scripts/hand-back.mts`                         | planned    | Changed       | The new row rules                                                              |
+| `scripts/__tests__/hand-back.test.ts`           | planned    | Changed       | Drops `isDesignInput` and the fonts; the new cases                             |
+| `scripts/render-ready.mts`                      | planned    | New           | Marks the PR ready, or comments                                                |
+| `scripts/__tests__/render-ready.test.ts`        | planned    | New           | Each label and result case                                                     |
+| `scripts/types.ts`                              | planned    | Changed       | The deps type of `render-ready.mts`                                            |
+| `scripts/ci-container-inside.sh`                | planned    | Changed       | The `npm ci` stamp                                                             |
+| `scripts/__tests__/ci-container-inside.test.ts` | planned    | Changed       | Skip, stopped `npm ci`, changed lock                                           |
+| `scripts/design-export.mts`                     | planned    | Changed       | `--board` (D3)                                                                 |
+| `scripts/__tests__/design-export.test.ts`       | planned    | Changed       | Two boards                                                                     |
+| `scripts/ci-container.sh`                       | planned    | Changed       | Host platform for `design:export`, if the bytes match                          |
+| `scripts/__tests__/ci-container.test.ts`        | planned    | Changed       | The same, if the bytes match                                                   |
+| `scripts/github/labels.sh`                      | planned    | Changed       | `ready-after-render`                                                           |
+| `design/CANVAS.md`                              | planned    | Changed       | The order, the sync, the local export, the Issue text                          |
+| `design/COMPONENTS.md`                          | planned    | Changed       | The new steps                                                                  |
+| `plans/TEMPLATE.md`                             | planned    | Changed       | The order comment; `deleted` (D1)                                              |
+| `docs/infrastructure.md`                        | planned    | Changed       | `design:check` for one screen on Apple Silicon                                 |
+| `.claude/rules/topics/scope.md`                 | planned    | Changed       | Design system and hand-back rules                                              |
+| `.claude/rules/topics/pull-requests.md`         | planned    | Changed       | Draft-state row and CI build conditions                                        |
+| `.claude/rules/topics/tests.md`                 | planned    | Changed       | Targeted runs agree with `infrastructure.md`                                   |
+| `.github/agent/build.md`                        | planned    | Changed       | Ready check before the push; the label                                         |
+| `.github/agent/fix-review.md`                   | planned    | Changed       | Link to the rule                                                               |
+| `.github/agent/respond.md`                      | planned    | Changed       | Link to the rule                                                               |
+| `.github/agent/resolve-conflict.md`             | planned    | Changed       | Write the copy after the merge                                                 |
+| `.github/agent/settings.json`                   | planned    | Changed       | The deny message names the commands                                            |
+| `scripts/__tests__/agent-settings.test.ts`      | planned    | Changed       | The new deny message                                                           |
+| `scripts/__tests__/load-agent-files.test.ts`    | additional | Changed       | The CI build row regex, and the step number of the final comment in `build.md` |
+| `.claude/skills/publish-design-system/SKILL.md` | planned    | Changed       | Link to the sync                                                               |
+| `.claude/skills/refine/chore.md`                | planned    | Changed       | The new done check                                                             |
+| `.claude/skills/match-design/SKILL.md`          | planned    | Changed       | Agrees with `infrastructure.md`                                                |
+| `.github/workflows/design-agent-shots.yml`      | planned    | Changed       | Push trigger, `finish` job, comments                                           |
+| `scripts/__tests__/design-agent-shots.test.ts`  | planned    | New           | Trigger, actor gate, no loop, token permissions                                |
+| `scripts/__tests__/app-token.test.ts`           | planned    | Changed       | `design-agent-shots.yml:finish`                                                |
+| `.github/workflows/claude-hand-back.yml`        | planned    | Changed       | The comment                                                                    |
+| `.github/workflows/README.md`                   | planned    | Changed       | The trigger and the job                                                        |
 
 ## Order of work
 
@@ -164,5 +165,8 @@ This Chore changes no design system input.
 - `scripts/__tests__/canvas-trees.ts` is a new helper for the two copy tests. `lint:copies` found the same setup in both.
 - `canvas-copy-check.mts` also exports `BUILD` and `COPY`. `canvas-copy.mts` imports them.
 - `design/CANVAS.md` has four steps, not seven. The board work is step 4. Its sync steps are `S.1` to `S.7`. The link `design-system rule` is plain text, because a link made a link cycle.
-- The sync section of `CANVAS.md` replaces the headings "Updating the install" and "Refreshing the canvas copy". The skills `publish-design-system` and `refine/chore.md` still link to them. `doc-links.test.ts` fails until the local session edits those two rows.
-- Big: the full `npm test` fails on that one test until step 4 of the order of work.
+- `build.md` has six steps. The ready check moved into step 3, so the label `ready-after-render` goes on before the one push.
+- `scope.md` and `build.md` hold less text than the first draft, to stay inside their word budgets. `scope.md` no longer links the plan C689, because the sync replaces it. The sentence on a partial build stays in `pull-requests.md` only.
+- The arm64 result: `design:export` on arm64 (Apple Silicon, same image) changed no committed snapshot, so its bytes equal the amd64 output of CI. `ci-container.sh` runs `design:export` on the host platform.
+- `build.md` has no link to the design-system rule: its word budget has no room, and each run loads the rule.
+- `load-agent-files.test.ts` pinned the old step number of the final comment and the old text of the CI build row. Big: its two regexes changed. It needs the label `tests: accepted`.

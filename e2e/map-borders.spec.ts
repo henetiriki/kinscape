@@ -105,7 +105,7 @@ test('draws no border line with "Polities" off', async ({ page }) => {
 
   const panel = page.getByRole('complementary', { name: 'Layers and filters' });
 
-  await panel.getByRole('checkbox', { name: 'Polities' }).click();
+  await panel.getByRole('checkbox', { exact: true, name: 'Polities' }).click();
   await settled(page);
   expect(await drawn(page)).toEqual([]);
 });

@@ -248,7 +248,10 @@ test('keyboard: Space on the checkbox, Tab order, arrows in Precision', async ({
   await page.goto('/');
   await settled(page);
 
-  const polities = page.getByRole('checkbox', { name: 'Polities' });
+  const polities = page.getByRole('checkbox', {
+    exact: true,
+    name: 'Polities',
+  });
 
   await polities.focus();
   await page.keyboard.press('Space');

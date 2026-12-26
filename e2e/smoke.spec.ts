@@ -82,17 +82,19 @@ const creditsText = async (page: Page) => {
   return card;
 };
 
-// MAP-02
-test('the Polities row toggles and drops its credits', async ({ page }) => {
+// MAP-02. The sources of the layer "Polities" stay credited while either row is on (#1663 plan D3).
+test('the Polities rows toggle and drop their credits', async ({ page }) => {
   await page.goto('/');
   await settled(page);
 
-  const row = page.getByRole('checkbox', { name: 'Polities' });
+  const row = page.getByRole('checkbox', { exact: true, name: 'Polities' });
 
   await expect(row).toBeChecked();
   await expect(await creditsText(page)).toContainText('Public Sans');
   await row.click();
   await expect(row).not.toBeChecked();
+  await expect(await creditsText(page)).toContainText('Public Sans');
+  await page.getByRole('checkbox', { name: 'African polities' }).click();
   await expect(await creditsText(page)).not.toContainText('Public Sans');
   await row.click();
   await expect(row).toBeChecked();
@@ -113,7 +115,7 @@ test('the credits line opens the sources and attributions dialog', async ({
   const dialog = page.getByRole('dialog', { name: 'Sources and attributions' });
 
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('row')).toHaveCount(15);
+  await expect(dialog.getByRole('row')).toHaveCount(16);
   await expect(dialog).toContainText('Public domain');
   await expect(dialog).toContainText('SIL Open Font Licence 1.1');
   await page.keyboard.press('Escape');

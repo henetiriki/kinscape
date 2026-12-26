@@ -375,20 +375,26 @@ export const emptyPoint = async (
   );
 };
 
-/** The count of Polities that the map fills now. A fill, not a label: label collision can hide a Polity's name at small viewports. */
-export const drawnPolities = async (page: Page) => {
+/** The Polities of the features that the map draws now in `layer`, each once. */
+export const politiesDrawnIn = async (page: Page, layer: string) => {
   await page.waitForFunction(() => 'kinscapeMap' in window);
 
-  return page.evaluate(() => {
+  return page.evaluate(id => {
     const { kinscapeMap } = window as unknown as TestWindow;
 
-    return new Set(
-      kinscapeMap
-        .queryRenderedFeatures(undefined, { layers: ['polity-fills'] })
-        .map(feature => feature.properties.polity)
-    ).size;
-  });
+    return [
+      ...new Set(
+        kinscapeMap
+          .queryRenderedFeatures(undefined, { layers: [id] })
+          .map(feature => String(feature.properties.polity))
+      ),
+    ];
+  }, layer);
 };
+
+/** The count of Polities that the map fills now. A fill, not a label: label collision can hide a Polity's name at small viewports. */
+export const drawnPolities = async (page: Page) =>
+  (await politiesDrawnIn(page, 'polity-fills')).length;
 
 /** The Map date field of the date dock. */
 export const dateField = (page: Page) =>

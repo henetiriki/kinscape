@@ -105,7 +105,7 @@ test.describe('phone, 392 × 844', () => {
     await expect(
       dialog
         .getByRole('group', { name: 'Boundaries' })
-        .getByRole('checkbox', { name: 'Polities' })
+        .getByRole('checkbox', { exact: true, name: 'Polities' })
     ).toBeVisible();
     await expect(
       dialog
@@ -192,7 +192,9 @@ test.describe('phone, 392 × 844', () => {
     const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
 
     await expect(dialog).toBeVisible();
-    await dialog.getByRole('checkbox', { name: 'Polities' }).click();
+    await dialog
+      .getByRole('checkbox', { exact: true, name: 'Polities' })
+      .click();
     await expect.poll(() => drawnPolities(page)).toBe(0);
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();

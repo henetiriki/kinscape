@@ -33,11 +33,27 @@ const NOT_DRAWN_IN_2020 = [
   'orange-free-state',
   'queen-adelaide-province',
   'transvaal',
+  'attaqua',
+  'chainouqua',
+  'cochoqua',
   'gcaleka',
+  'gonaqua',
+  'gorachouqua',
+  'goringhaikona',
+  'goringhaiqua',
+  'gouriqua',
+  'great-namaqua',
   'gqunukhwebe',
+  'grigriqua',
+  'griqua',
+  'hessequa',
+  'inqua',
+  'koranna',
+  'little-namaqua',
   'mpondo',
   'ndlambe',
   'ngqika',
+  'outeniqua',
   'thembu',
 ];
 
@@ -333,7 +349,7 @@ it('draws each border solid on 2010-01-01', async () => {
 });
 
 // NFR-08
-it('lists the eight cited sources, each equal to its row in data/sources.json', async () => {
+it('lists the nine cited sources, each equal to its row in data/sources.json', async () => {
   const { sources } = (await GET().json()) as { sources: { id: string }[] };
   const raw = (
     JSON.parse(readFileSync('data/sources.json', 'utf8')) as {
@@ -348,6 +364,7 @@ it('lists the eight cited sources, each equal to its row in data/sources.json', 
     'hdx-cod-ab-zaf',
     'natural-earth-admin-1',
     'natural-earth-admin-1-v4',
+    'stow-native-races',
     'theal-history',
     'theal-history-1795',
   ]);

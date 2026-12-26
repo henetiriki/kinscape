@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
-import { at, DATA } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import {
+  AREAS,
+  areasAt,
+  DATA,
+} from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { chainOf, chainOn, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
@@ -29,14 +33,17 @@ const ZWART_KEI: Position = [-32.15, 26.8];
 /** West of the Bushmans, and east of the Sundays. */
 const ZUURVELD_WEST: Position = [-33.55, 25.95];
 
-const AREAS = DATA.boundaries.filter(({ level }) => level === 'area');
+/** The six eastern groups. The Khoekhoe and northern areas have their own test. */
+const EASTERN = new Set([
+  'gcaleka',
+  'gqunukhwebe',
+  'mpondo',
+  'ndlambe',
+  'ngqika',
+  'thembu',
+]);
 
-/** The areas that hold a place on a date. */
-const areasAt = (place: Position, date: string) =>
-  at(place, date)
-    .filter(({ type }) => type === 'area')
-    .map(({ polity }) => polity)
-    .toSorted((a, b) => a.localeCompare(b));
+const EASTERN_AREAS = AREAS.filter(({ polity }) => EASTERN.has(polity));
 
 describe('the African areas to 1847', () => {
   // BND-10
@@ -81,14 +88,14 @@ describe('the African areas to 1847', () => {
 
   // BND-01, BND-10
   it('has 29 shapes of low confidence, from 1750 to 1847-12-17', () => {
-    expect(AREAS).toHaveLength(29);
-    expect(new Set(AREAS.map(({ confidence }) => confidence))).toEqual(
+    expect(EASTERN_AREAS).toHaveLength(29);
+    expect(new Set(EASTERN_AREAS.map(({ confidence }) => confidence))).toEqual(
       new Set(['low'])
     );
-    expect(Math.min(...AREAS.map(({ validFrom }) => validFrom))).toBe(
+    expect(Math.min(...EASTERN_AREAS.map(({ validFrom }) => validFrom))).toBe(
       toDay('1750-01-01')
     );
-    expect(Math.max(...AREAS.map(({ validTo }) => validTo!))).toBe(
+    expect(Math.max(...EASTERN_AREAS.map(({ validTo }) => validTo!))).toBe(
       toDay('1847-12-17')
     );
   });
@@ -125,7 +132,7 @@ describe('the African areas to 1847', () => {
   // NFR-08
   it('cites a history for each shape', () => {
     expect(
-      [...new Set(AREAS.map(({ source }) => source))].toSorted((a, b) =>
+      [...new Set(EASTERN_AREAS.map(({ source }) => source))].toSorted((a, b) =>
         a.localeCompare(b)
       )
     ).toEqual(['cory-rise', 'theal-history', 'theal-history-1795']);

@@ -59,6 +59,12 @@
   border: var(--legend-area-width) dotted var(--legend-area-line);
 }
 
+/* At 200% text the panel is narrow. The swatch shrinks as a line swatch does, so the row fits.
+   The two classes win over the `flex` of `swatchBox` in each order of the files. */
+.row > .area {
+  flex-shrink: 1;
+}
+
 .halo {
   fill: var(--legend-halo);
   opacity: var(--legend-halo-opacity);

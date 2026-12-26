@@ -26,21 +26,46 @@ const placeIdOf = async (
   )?.placeId;
 
 /**
+ * The Place of a Pin with its names, or none. The names and the `version` come from one read, so the
+ * dialog saves with the `version` of the names it shows. The two reads need only the id, so they run
+ * together: each read is a round trip to the database.
+ */
+const placeWithNames = async (tree: TreeRepository, pin: Pin) => {
+  const placeId = await placeIdOf(tree, pin);
+
+  if (placeId === undefined) {
+    return undefined;
+  }
+
+  const [place, names] = await Promise.all([
+    tree.places.get(placeId),
+    tree.places.getNames(placeId),
+  ]);
+
+  return place && names ? { names, place } : undefined;
+};
+
+/**
  * The details of a Pin in the Viewer's Tree (PIN-02). An id that is no UUID, a missing Pin, a missing
- * Person, a missing Place, an Unmapped pin and a Pin of another Tree all read as none.
+ * Person, a missing Place, an Unmapped pin and a Pin of another Tree all read as none. The Person and
+ * the Place do not depend on each other, so they load together.
  */
 const readDetails = treeAction(z.string(), async (tree, text) => {
   const id = parsePinId(text);
   const pin = id && (await tree.pins.get(id));
-  const person = pin && (await tree.persons.get(pin.personId));
-  const placeId = pin && (await placeIdOf(tree, pin));
-  const place = placeId && (await tree.places.get(placeId));
-  // The names and the `version` of one read, so the dialog saves with the `version` of the names it shows.
-  const names = placeId && (await tree.places.getNames(placeId));
+
+  if (!pin) {
+    return ok(undefined);
+  }
+
+  const [person, placed] = await Promise.all([
+    tree.persons.get(pin.personId),
+    placeWithNames(tree, pin),
+  ]);
 
   return ok(
-    pin && person && place && names
-      ? pinDetails(pin, person, place, names, appData())
+    person && placed
+      ? pinDetails(pin, person, placed.place, placed.names, appData())
       : undefined
   );
 });

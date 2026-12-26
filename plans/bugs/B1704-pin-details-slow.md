@@ -56,8 +56,8 @@ Recommended: B, because it halves the round trips, which also shortens each cold
 | ----------------------------------------- | ------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `vercel.json`                             | planned | changed       | Add `"regions": ["dub1"]`                                                                                                                    |
 | `docs/infrastructure.md`                  | planned | changed       | Add a "Function region" row to the Vercel table: `dub1`, from `vercel.json`, and why. Change "Hobby plan" to "Pro plan" in the "Project" row |
-| `app/data/pins/[id]/route.ts`             | planned | changed       | Session read only on `not-found`; `Promise.all` for the independent reads                                                                    |
-| `app/__tests__/pin-details-route.test.ts` | planned | changed       | A found Pin calls `sessions.find` once; the Person and Place reads start together                                                            |
+| `app/data/pins/[id]/route.ts`             | planned | changed       | `Promise.all` for the independent reads                                                                                                      |
+| `app/__tests__/pin-details-route.test.ts` | planned | changed       | The Place read starts while the Person read is open                                                                                          |
 
 ## Order of work
 
@@ -80,7 +80,6 @@ Recommended: B, because it halves the round trips, which also shortens each cold
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | The Pin details load in under one second after the popup opens | Preview check: the `/data/pins/<id>` time in the Network tab, on a warm and a cold function |
 | The functions run in `dub1`                                    | Preview check: the region of the function in the Vercel deployment logs                     |
-| A found Pin reads the session once                             | New test in `pin-details-route.test.ts`                                                     |
 | The Person and Place reads run together                        | New test in `pin-details-route.test.ts`                                                     |
 | No session still gets 401; another Tree's Pin still gets 404   | `noSessionCase`, `sameNotFoundCase`, `noTreeCase` in `pin-details-route.test.ts`            |
 
@@ -92,3 +91,4 @@ Recommended: B, because it halves the round trips, which also shortens each cold
 ## Deviations
 
 - `docs/infrastructure.md` has no "Function region" row. The region sits in the "Project" row, and two other lines are shorter, to stay inside the word budget.
+- Approach step 2 is dropped, and so is its test. The gate rule (`SESSION_CHECK` in `scripts/safety.mts`) needs a `currentSession()` call in the route file, and `answerOf` gives 401 for a failed read. A late call would change no answer. The tech lead chose to keep `currentSession()` first. A found Pin reads the session twice.

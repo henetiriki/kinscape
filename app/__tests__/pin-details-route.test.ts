@@ -131,6 +131,38 @@ describe('GET /data/pins/{id}', () => {
     expect(all).not.toHaveBeenCalled();
   });
 
+  // PIN-02, B1704: the Person and the Place do not depend on each other, and each read is a round trip.
+  it('starts the read of the Place while the read of the Person is open', async () => {
+    const { signInAs, store } = await setupRoute();
+    const started: string[] = [];
+    let release = () => {};
+    const gate = new Promise<void>(resolve => {
+      release = resolve;
+    });
+
+    signInAs('a');
+    overrideStore(store, {
+      findPerson: async (input: never) => {
+        started.push('person');
+        await gate;
+
+        return store.findPerson(input);
+      },
+      findPlace: async (input: never) => {
+        started.push('place');
+
+        return store.findPlace(input);
+      },
+    });
+
+    const pending = ask(PIN);
+
+    await vi.waitFor(() => expect(started).toEqual(['person', 'place']));
+    release();
+
+    expect((await pending).status).toBe(200);
+  });
+
   // PIN-10
   it('answers 404 with no body for an Unmapped pin', async () => {
     const made = await setupRoute();

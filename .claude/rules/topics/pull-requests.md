@@ -43,17 +43,17 @@ Do not list an edit that a step of [Changing the design system](../../../design/
 
 <a id="draft-state"></a>**Draft state, labels and reviewers.** A role in this table changes a PR's draft state, labels and reviewers only as its row says.
 
-| Role                           | Draft state                                                                                                                                               | Labels and reviewers                                                                               |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| CI build                       | Runs `gh pr ready <n>`, unless a CI build condition below holds                                                                                           | Adds `hand-back` if a row or step stays for a local session ([hand-back rule](scope.md#hand-back)) |
-| `build-local`                  | Runs `gh pr ready <n>` after the ready check, unless the session wrote a "Big:" line or the [design-system rule](scope.md#design-system) keeps it a draft | Changes none                                                                                       |
-| Fix review, `fix-review-local` | Never changes it. The tech lead decides it                                                                                                                | Never changes them                                                                                 |
-| Resolve conflict               | Never changes it                                                                                                                                          | Never changes them                                                                                 |
+| Role                           | Draft state                                                                                                                                               | Labels and reviewers                                                                                                                           |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI build                       | Runs `gh pr ready <n>`, unless a CI build condition below holds. If none holds and its push changes `design/canvas/`, it runs none: the render does it    | Adds `hand-back` if a row or step stays for a local session ([hand-back rule](scope.md#hand-back)). Adds `ready-after-render` before that push |
+| `build-local`                  | Runs `gh pr ready <n>` after the ready check, unless the session wrote a "Big:" line or the [design-system rule](scope.md#design-system) keeps it a draft | Changes none                                                                                                                                   |
+| Fix review, `fix-review-local` | Never changes it. The tech lead decides it                                                                                                                | Never changes them                                                                                                                             |
+| Resolve conflict               | Never changes it                                                                                                                                          | Never changes them                                                                                                                             |
 
 **CI build conditions.**
 
 - A check or the ready check failed.
-- The [design-system rule](scope.md#design-system) applies.
+- A board shows a design system change ([design-system rule](scope.md#design-system)).
 - The PR has `hand-back`.
 - The run wrote a "Big:" line.
 

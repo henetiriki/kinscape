@@ -143,22 +143,30 @@ describe('scripts/ci-container.sh', () => {
     }
   );
 
-  it.each([
-    'design:export',
-    'design:shots',
-    'design:gallery',
-    'design:check',
-    'map:texture',
-  ])('runs %s on linux/amd64 with the image of the FROM line', script => {
-    const { log, status } = launch(script, { arch: 'arm64' });
-    const run = mainRun(log);
+  it.each(['design:shots', 'design:gallery', 'design:check', 'map:texture'])(
+    'runs %s on linux/amd64 with the image of the FROM line',
+    script => {
+      const { log, status } = launch(script, { arch: 'arm64' });
+      const run = mainRun(log);
 
-    expect(status).toBe(0);
-    expect(run).toContain('--platform linux/amd64');
-    expect(run).toContain(IMAGE);
-    expect(run).toContain('--user 1001');
-    expect(run).toContain('--rm');
-    expect(log).not.toContain('ci-postgres');
+      expect(status).toBe(0);
+      expect(run).toContain('--platform linux/amd64');
+      expect(run).toContain(IMAGE);
+      expect(run).toContain('--user 1001');
+      expect(run).toContain('--rm');
+      expect(log).not.toContain('ci-postgres');
+    }
+  );
+
+  // C1684: an arm64 export writes the same bytes as the amd64 export of CI.
+  it.each([
+    ['x86_64', 'amd64'],
+    ['arm64', 'arm64'],
+  ])('runs design:export on the platform of a %s host', (arch, platform) => {
+    const run = mainRun(launch('design:export', { arch }).log);
+
+    expect(run).toContain(`--platform linux/${platform}`);
+    expect(run).toContain(`ks-ci-node-modules-${platform}:`);
   });
 
   it('runs the inside script with the npm script and its arguments', () => {

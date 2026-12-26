@@ -4,7 +4,7 @@
 # Usage: scripts/ci-container.sh [--wait] design:export|design:shots|design:gallery|design:check|map:texture|e2e [args]
 #   Each extra argument goes to the npm script after `--`: design:gallery --update-snapshots.
 #   One run at a time: a second run stops with a message. With --wait it waits for the first to end.
-#   A design command and map:texture run on linux/amd64, as the CI runner does. e2e runs on the platform of the host.
+#   design:shots, design:gallery, design:check and map:texture run on linux/amd64, as the CI runner does. e2e and design:export run on the platform of the host.
 #   e2e starts the Postgres of scripts/ci-postgres.sh and removes it when the launcher ends.
 #
 # CI is still the proof: the workflows decide what passes. If Docker does not answer, see docs/infrastructure.md#local-container.
@@ -127,8 +127,9 @@ case "$(uname -m)" in
   *) host=amd64 ;;
 esac
 
-# Only e2e compares no pixels, so only e2e leaves the amd64 platform of the design commands.
-if [[ "$script" == e2e ]]; then
+# e2e compares no pixels. design:export writes the same bytes on arm64 and amd64
+# (plans/chores/C1684-ci-canvas-copy.md). So only these two leave the amd64 platform.
+if [[ "$script" == e2e || "$script" == design:export ]]; then
   arch="$host"
 else
   arch=amd64

@@ -44,7 +44,9 @@ A Claude Code session reaches Docker only if you exclude the launcher from its s
 { "sandbox": { "excludedCommands": ["scripts/ci-container.sh *"] } }
 ```
 
-On an Apple Silicon Mac, `e2e`, `design:export` and `design:gallery` give the result of CI. `design:shots` rewrites JPGs that CI keeps, and `design:check` fails `large-text` tests that CI passes. Leave those two to CI.
+The launcher skips `npm ci` while `node_modules/.ks-lock` matches the lock file and Node.
+
+On an Apple Silicon Mac, `e2e`, `design:export` and `design:gallery` give the result of CI. Leave `design:shots` to CI: it rewrites JPGs that CI keeps. Run `design:check` for one screen only, with `-g "design: <screen>"`. CI runs the rest.
 
 ## Photon
 

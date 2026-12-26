@@ -41,6 +41,7 @@ describe('the App token', () => {
       'claude-run.yml:run',
       'claude-run.yml:return',
       'design-agent-shots.yml:commit',
+      'design-agent-shots.yml:finish',
     ]);
   });
 

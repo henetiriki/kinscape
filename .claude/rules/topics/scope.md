@@ -33,28 +33,24 @@ If a check fails, do these steps:
 - If the PR has a "Building…" comment, wait. The workflow deletes it when the run ends.
 - If it has none, continue from the last pushed commit.
 
-<a id="hand-back"></a>**Hand-back.** The CI build agent never edits a hand-back path: a path that matches `HAND_BACK` in [`scripts/hand-back.mts`](../../../scripts/hand-back.mts). If a plan edits one of these paths, [`claude-hand-back.yml`](../../../.github/workflows/claude-hand-back.yml) labels its PR `hand-back`:
+<a id="hand-back"></a>**Hand-back.** The CI build agent never edits a hand-back path: a path that matches `HAND_BACK` in [`scripts/hand-back.mts`](../../../scripts/hand-back.mts). [`claude-hand-back.yml`](../../../.github/workflows/claude-hand-back.yml) labels a PR `hand-back` if its diff has one, or if a row of the plan's table has one of these:
 
 - a hand-back path;
-- the tokens file;
-- a `DESIGN_FILES` file;
-- a font file;
-- a `kse-*.svg` icon.
+- a path under `design/canvas/project/` outside `ds/`, or a bare `*.dc.html` name;
+- a snapshot, JPG or card image, with `deleted` in the third cell.
 
-A build that leaves work for a local session adds the label for each other [design system input](../../../design/CANVAS.md#changing-the-design-system).
+A design system input adds none ([design-system rule](#design-system)).
 
-In CI, if the plan's _Files that change_ table names a hand-back path, build the other rows. Push them. If each row is a hand-back path, no build runs. The tech lead builds hand-back rows in a local session.
+In CI, if the plan's table names a hand-back path, build the other rows and push them. If each row is a hand-back path, no build runs. The tech lead builds hand-back rows in a local session.
 
 If a build needs a hand-back path that the table does not name, write a "Big:" line. In CI, also add its row to the table. In a local session, build it.
 
 A Chore gets no plan PR if it needs a secret. Comment the reason on the issue. The tech lead plans that Chore.
 
-<a id="design-system"></a>**Design system.** If a plan changes a [design system input](../../../design/CANVAS.md#changing-the-design-system), only the tech lead or a local session that the tech lead starts runs steps 3 to 5, and step 7 if a board changed.
+<a id="design-system"></a>**Design system.** A CI run that changes a [design system input](../../../design/CANVAS.md#changing-the-design-system) does steps 1 to 3 of that section: it commits the copy that `npm run design-system:copy` writes. Only a local session that the tech lead starts does step 4. If a board shows the change:
 
-- In a CI build, ask in the PR. Leave the PR a draft.
-- In a local session, run those steps. If a step needs a claude.ai sign-in that the session lacks, ask the tech lead. Then leave the PR a draft.
-
-A canvas-only follow-up has its own plan: [`C689-canvas-refresh.md`](../../../plans/chores/C689-canvas-refresh.md).
+- In a CI run, ask in the PR. Leave the PR a draft.
+- In a local session, run step 4. If a step needs a claude.ai sign-in that the session lacks, ask the tech lead. Then leave the PR a draft.
 
 ## While you build
 
@@ -69,7 +65,7 @@ If not, do these steps:
 
 Build no stand-in. A style that you copy from another component is a stand-in.
 
-If a Spec builds a shared component, add it to `CONTROLS`. Run steps 2 to 7 of [Changing the design system](../../../design/CANVAS.md#changing-the-design-system) on the same branch ([`COMPONENTS.md`](../../../design/COMPONENTS.md)).
+If a Spec builds a shared component, add it to `CONTROLS`. Run steps 2 to 4 of [Changing the design system](../../../design/CANVAS.md#changing-the-design-system) on the same branch ([`COMPONENTS.md`](../../../design/COMPONENTS.md)).
 
 <a id="too-big"></a>**Too big.** A plan that passes its word budget is too big. Do these steps:
 

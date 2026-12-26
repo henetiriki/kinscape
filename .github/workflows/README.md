@@ -45,7 +45,8 @@ What starts each GitHub Actions workflow, its jobs, and the reusable workflows i
 | | pull_request_review | `submitted` | |
 | Claude: Run (shared)<br>`claude-run.yml` | workflow_call | | gate · own · run · return · summary |
 | Claude: Unblock<br>`claude-unblock.yml` | issues | `closed` | unblock · refresh |
-| Design: Render snapshots<br>`design-agent-shots.yml` | workflow_dispatch | | setup · render · commit |
+| Design: Render snapshots<br>`design-agent-shots.yml` | push | `branches-ignore: main · paths: design/canvas/**` | setup · render · commit · finish |
+| | workflow_dispatch | | |
 | CI: Run mutation tests<br>`mutation.yml` | schedule | `17 23 * * 0` | mutate |
 | | workflow_dispatch | | |
 
@@ -165,6 +166,7 @@ flowchart TB
   on_push --> ci_playwright_cache
   on_push --> ci_update_branch
   on_push --> ci
+  on_push --> design_agent_shots
   on_schedule --> backlog_interaction_limit
   on_schedule --> ci_playwright_cache
   on_schedule --> claude_denial_audit

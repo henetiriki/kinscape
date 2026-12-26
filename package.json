@@ -12,6 +12,7 @@
     "design:gallery": "node scripts/design-system.mts && playwright test --config=e2e/gallery.config.ts",
     "design:shots": "node scripts/design-shots.mts",
     "design-system": "node scripts/design-system.mts",
+    "design-system:copy": "node scripts/canvas-copy.mts",
     "dev": "next dev",
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium",

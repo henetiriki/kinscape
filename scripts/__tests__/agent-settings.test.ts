@@ -1019,7 +1019,7 @@ describe('the Edit|Write hook', () => {
   const writes = (path: string) =>
     `The workflow Design: Render snapshots writes \`${path}\``;
   const canvasReason =
-    'Only the tech lead, or a local session that the tech lead starts, edits `design/canvas/`. Ask in the PR.';
+    'Only the tech lead, or a local session that the tech lead starts, edits `design/canvas/`. To change a file under `design/canvas/project/ds/kinscape/`, run `npm run design-system`, then `npm run design-system:copy`. For each other path, ask in the PR.';
 
   const localReason = (path: string) =>
     path.startsWith('design/cards/')

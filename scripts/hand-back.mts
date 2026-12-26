@@ -1,17 +1,14 @@
-import { readFileSync } from 'node:fs';
-import { posix } from 'node:path';
-
 import type { Changed, Gh } from '#ks/scripts/types.ts';
 
-import { DESIGN_FILES, fontFiles } from '#ks/lib/design/system.mts';
 import { attempter } from '#ks/scripts/attempter.mts';
 import { ghCli } from '#ks/scripts/gh-cli.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
 
 // This script runs on a pull request (claude-hand-back.yml): the marker of .claude/rules/topics/scope.md#hand-back.
 // It adds the label `hand-back` when a path in the diff matches a pattern of HAND_BACK. It also adds
-// the label when a path in the Files that change table of a changed plan matches HAND_BACK or is a
-// design system input. The script reads the plan from the head commit as data. It does nothing for a
+// the label when a path in the Files that change table of a changed plan matches HAND_BACK, is a
+// canvas path outside ds/, or is a generated file in a row that says `deleted`. A design system
+// input adds none: CI writes the canvas copy. The script reads the plan from the head commit as data. It does nothing for a
 // fork or a PR that has the label. The workflow runs this file from the base commit, so a PR cannot
 // change the list that judges it.
 // A failed `gh` call is logged and the exit code is 1; a failed plan fetch skips that plan only.
@@ -75,18 +72,19 @@ const patterns = HAND_BACK.map(toRegExp);
 export const isHandBack = (path: string): boolean =>
   patterns.some(re => re.test(path));
 
-// The token file and a kse icon. A pattern, not a string: the token page names each module that reads the file.
-const DESIGN_PATH =
-  /^design\/(?:kinscape\.tokens\.json|source\/kse-[^/]+\.svg)$/;
+// A path of the canvas that only a local session writes: a board, a helper or a record. The copy
+// under ds/ is a build output that CI writes. A bare `*.dc.html` name is a board with no folder.
+const CANVAS_LOCAL = /^(?:design\/canvas\/project\/(?!ds\/)|[^/]+\.dc\.html$)/;
 
-// The repo-root path of each font file that app/layout.tsx loads. Its `path` literals start at app/.
-export const fontPaths = (layout: string): string[] =>
-  fontFiles(layout).map(({ path }) => posix.join('app', path));
+// A generated design file: a snapshot, a JPG or a card image. Only a workflow writes it.
+const GENERATED = /^design\/(?:source\/[^/]+\.html|[^/]+\.jpg|cards\/.+)$/;
 
-// A design system input that the script can find: the tokens, a design file that lib/design/system.mts
-// lists, a kse icon or a font file. CI edits the file, but the design system steps need a local session.
-export const isDesignInput = (path: string, fonts: string[]): boolean =>
-  DESIGN_PATH.test(path) || DESIGN_FILES.includes(path) || fonts.includes(path);
+// Whether a plan row needs a local session: a hand-back path, a canvas path outside ds/, or a
+// generated file that the row deletes.
+const needsLocal = (path: string, deleted: boolean): boolean =>
+  isHandBack(path) ||
+  CANVAS_LOCAL.test(path) ||
+  (deleted && GENERATED.test(path));
 
 // The cells of each row of a plan's Files that change table.
 export const tableRows = (plan: string): string[][] => {
@@ -172,31 +170,26 @@ export const tablePaths = (plan: string): string[] =>
       Array.from(first.matchAll(/`([^`]+)`/g), ([, path]) => path)
     );
 
-// The first path in the plan's table that needs a local session.
-const handBackPath = (plan: string, fonts: string[]): string | undefined =>
-  tablePaths(plan).find(path => isHandBack(path) || isDesignInput(path, fonts));
-
-type Attempt = <T>(what: string, action: () => T) => T | undefined;
-
-// The font files that a plan can name. A PR that changes no plan needs none, so a missing
-// app/layout.tsx does not fail it.
-const fontsFor = (
-  plans: string[],
-  readLayout: () => string,
-  attempt: Attempt
-): string[] =>
-  plans.length === 0
-    ? []
-    : (attempt('reading app/layout.tsx', () => fontPaths(readLayout())) ?? []);
+// The first path in the plan's table that needs a local session. A row whose third cell says
+// `deleted` deletes its files.
+const handBackPath = (plan: string): string | undefined =>
+  tableRows(plan)
+    .filter(([first]) => !first.trim().startsWith('~~'))
+    .flatMap(([first, , third = '']) =>
+      Array.from(first.matchAll(/`([^`]+)`/g), ([, path]) => ({
+        deleted: third.trim().toLowerCase() === 'deleted',
+        path,
+      }))
+    )
+    .find(({ deleted, path }) => needsLocal(path, deleted))?.path;
 
 // Where the first changed plan names a path that needs a local session. `read` gives the plan text.
 const namedInPlans = (
   plans: string[],
-  fonts: string[],
   read: (filename: string) => string | undefined
 ): string | undefined => {
   for (const filename of plans) {
-    const named = handBackPath(read(filename) ?? '', fonts);
+    const named = handBackPath(read(filename) ?? '');
 
     if (named !== undefined) {
       return `${named} is in the Files that change of ${filename}`;
@@ -222,8 +215,7 @@ const usageOk = (pr: string | undefined, repo: string): boolean => {
 export const run = (
   args: string[],
   env: Record<string, string | undefined>,
-  gh: Gh,
-  readLayout: () => string
+  gh: Gh
 ): number => {
   const [pr] = args;
   const repo = env.GH_REPO ?? '';
@@ -270,13 +262,10 @@ export const run = (
   }
 
   const plans = livePlans(files);
-  const found = namedInPlans(
-    plans,
-    fontsFor(plans, readLayout, attempt),
-    filename =>
-      attempt(`fetching ${filename}`, () =>
-        fetchPlan(gh, repo, filename, view.headRefOid)
-      )
+  const found = namedInPlans(plans, filename =>
+    attempt(`fetching ${filename}`, () =>
+      fetchPlan(gh, repo, filename, view.headRefOid)
+    )
   );
 
   if (found !== undefined) {
@@ -288,9 +277,7 @@ export const run = (
   return hasFailed() ? 1 : 0;
 };
 
-/* v8 ignore next 5 -- only true when run directly with node, not when imported */
+/* v8 ignore next 3 -- only true when run directly with node, not when imported */
 if (import.meta.main) {
-  process.exitCode = run(process.argv.slice(2), process.env, ghCli, () =>
-    readFileSync('app/layout.tsx', 'utf8')
-  );
+  process.exitCode = run(process.argv.slice(2), process.env, ghCli);
 }

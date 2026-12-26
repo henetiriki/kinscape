@@ -1,0 +1,32 @@
+{
+  "endDay": "1847-12-17",
+  "level": "area",
+  "polity": "thembu",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1752-01-01",
+      "lines": ["mthatha-lower", "kei-lower", "thembu-inland"],
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1790-01-01",
+      "lines": ["mthatha-lower", "-mbashe-lower"],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1827-08-01",
+      "lines": ["mthatha-lower", "-mbashe-lower"],
+      "source": "theal-history-1795",
+      "parts": [["zwart-kei-clan"]]
+    },
+    {
+      "confidence": "low",
+      "from": "1838-01-01",
+      "lines": ["zwart-kei", "thembu-upper-kei"],
+      "source": "theal-history-1795"
+    }
+  ]
+}

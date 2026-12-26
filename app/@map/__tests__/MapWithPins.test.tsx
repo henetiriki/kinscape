@@ -46,6 +46,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('@ks/features/map', async () => ({
+  areaLayer: (await import('@ks/features/map/layers/areas')).areaLayer,
   CLOSE_SELECTOR: (await import('@ks/features/map/components/OceanList'))
     .CLOSE_SELECTOR,
   focusPanel: vi.fn(),
@@ -303,7 +304,7 @@ describe('MapWithPins', () => {
     expect(shell.mock.calls[0][0]).toMatchObject(props);
     expect(
       shell.mock.calls[0][0].layers.map((layer: Layer) => layer.id)
-    ).toEqual(['polity-borders', 'pins', 'halos']);
+    ).toEqual(['polity-borders', 'area-fills', 'pins', 'halos']);
     expect(
       screen
         .getAllByTestId('layer-row')

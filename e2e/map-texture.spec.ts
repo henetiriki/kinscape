@@ -93,9 +93,9 @@ test('keeps the texture with "Polities" off and gives it no panel row', async ({
 
   const panel = page.getByRole('complementary', { name: 'Layers and filters' });
 
-  await panel.getByRole('checkbox', { name: 'Polities' }).click();
+  await panel.getByRole('checkbox', { exact: true, name: 'Polities' }).click();
   await expect(
-    panel.getByRole('checkbox', { name: 'Polities' })
+    panel.getByRole('checkbox', { exact: true, name: 'Polities' })
   ).not.toBeChecked();
   await expect.poll(() => imageLoaded(page)).toBe(true);
   expect(

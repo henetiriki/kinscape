@@ -8,10 +8,12 @@ import {
   dateField,
   drawnPolities,
   nearJohannesburg,
+  redrawTimes,
   trackPolityRequests,
   typeDate,
 } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 const slider = (page: Page) => page.getByRole('slider', { name: 'Map date' });
 
@@ -54,14 +56,12 @@ test('draws none before 1910-05-31, six to 1994-04-26 and eleven from then', asy
   await page.getByRole('radio', { name: 'Day' }).click();
 
   const input = slider(page);
-  const epoch = Date.UTC(1652, 0, 1);
-  const dayOf = (iso: string) => (Date.parse(iso) - epoch) / 86_400_000;
 
-  await input.fill(String(dayOf('1910-05-30')));
+  await input.fill(String(toDay('1910-05-30')));
   await expect.poll(() => drawnPolities(page)).toBe(0);
 
   for (const date of ['1910-05-31', '1950-01-01', '1994-04-26']) {
-    await input.fill(String(dayOf(date)));
+    await input.fill(String(toDay(date)));
     await expect.poll(() => drawnPolities(page)).toBe(6);
   }
 
@@ -72,7 +72,7 @@ test('draws none before 1910-05-31, six to 1994-04-26 and eleven from then', asy
     '2006-03-01',
     '2010-06-01',
   ]) {
-    await input.fill(String(dayOf(date)));
+    await input.fill(String(toDay(date)));
     await expect.poll(() => drawnPolities(page)).toBe(11);
   }
 });
@@ -95,30 +95,19 @@ test(
     await page.mouse.click(city.x, city.y);
     await expect(clickPopup(page)).toContainText('Gauteng');
 
-    const input = slider(page);
-    const epoch = Date.UTC(1652, 0, 1);
     const times: number[] = [];
 
     for (const from of ['1910-05-21', '1994-04-17', '2006-02-19']) {
-      const start = (Date.parse(from) - epoch) / 86_400_000;
+      const start = toDay(from);
 
-      for (let step = 0; step < 20; step++) {
-        await input.fill(String(start + step));
-        await page.waitForFunction(
-          count =>
-            performance.getEntriesByName('map-date-redraw').length >= count,
-          times.length + 1
-        );
-        times.push(
-          await page.evaluate(
-            () =>
-              performance.getEntriesByName('map-date-redraw').at(-1)!.duration
-          )
-        );
-      }
+      times.push(
+        ...(await redrawTimes(
+          page,
+          Array.from({ length: 20 }, (_, step) => start + step)
+        ))
+      );
     }
 
-    console.log('redraw ms', times.map(t => Math.round(t)).join(' '));
     expect(Math.max(...times)).toBeLessThan(2500);
     expect(polityRequests).toHaveLength(1);
   }
@@ -248,7 +237,10 @@ test('keyboard: Space on the checkbox, Tab order, arrows in Precision', async ({
   await page.goto('/');
   await settled(page);
 
-  const polities = page.getByRole('checkbox', { name: 'Polities' });
+  const polities = page.getByRole('checkbox', {
+    exact: true,
+    name: 'Polities',
+  });
 
   await polities.focus();
   await page.keyboard.press('Space');

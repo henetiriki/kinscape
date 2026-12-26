@@ -23,6 +23,15 @@ export const PEDDIE: Position = [-33.195, 27.12];
 export const at = ([latitude, longitude]: Position, date: string) =>
   politiesAt({ latitude, longitude }, toDay(date), DATA);
 
+/** The data with no African area, for a check of the colonies at a place that an area can hold. */
+export const CAPE_DATA = {
+  ...DATA,
+  boundaries: DATA.boundaries.filter(({ level }) => level !== 'area'),
+};
+
+export const capeAt = ([latitude, longitude]: Position, date: string) =>
+  politiesAt({ latitude, longitude }, toDay(date), CAPE_DATA);
+
 /** The year or the day that the notice of `date` names. */
 export const noticeOf = (date: string): string | undefined => {
   const day = toDay(date);

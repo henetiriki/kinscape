@@ -243,7 +243,7 @@ describe('boundaryFile', () => {
   });
 
   // BND-10 (#1662 plan D7)
-  it('gives an area the kind area, with no label and no border', () => {
+  it('gives an area the kind area, and no colony label and no colony border', () => {
     const area = { ...version('g', 0, null), level: 'area' as const };
     const input = data({
       boundaries: [area],
@@ -251,7 +251,12 @@ describe('boundaryFile', () => {
     });
     const { features } = boundaryFile(input, []);
 
-    expect(features).toEqual([
+    expect(
+      features.filter(({ properties }) =>
+        ['border', 'label'].includes(String(properties.kind))
+      )
+    ).toEqual([]);
+    expect(features.slice(0, 1)).toEqual([
       {
         geometry: expect.objectContaining({ type: 'MultiPolygon' }),
         properties: {
@@ -265,6 +270,81 @@ describe('boundaryFile', () => {
         type: 'Feature',
       },
     ]);
+  });
+
+  // BND-10, MAP-05
+  it('gives an area a label point and a dotted line of its own kind', () => {
+    const area = { ...version('g', 0, null), level: 'area' as const };
+    const { features } = boundaryFile(
+      data({
+        boundaries: [area],
+        names: [named('Gcaleka', 'g', 0, null)],
+      }),
+      []
+    );
+
+    expect(features.map(({ properties }) => properties.kind)).toEqual([
+      'area',
+      'area-label',
+      'area-border',
+    ]);
+    expect(features[1]).toEqual({
+      geometry: { coordinates: [1, 1], type: 'Point' },
+      properties: {
+        kind: 'area-label',
+        name: 'Gcaleka',
+        polity: 'g',
+        validFrom: 0,
+        validTo: null,
+      },
+      type: 'Feature',
+    });
+  });
+
+  // BND-10
+  it('draws the lines of two overlapping areas, and draws none on the coast', () => {
+    const first = { ...version('g', 0, null), level: 'area' as const };
+    const second = {
+      ...version('n', 0, null, [polygon(1, 1, 2)]),
+      level: 'area' as const,
+    };
+    const input = data({ boundaries: [first, second] });
+    const kinds = (coast: number[][][]) =>
+      boundaryFile(input, coast).features.filter(
+        ({ properties }) => properties.kind === 'area-border'
+      );
+
+    expect(kinds([])).toHaveLength(2);
+    expect(kinds(polygon(0, 0, 2))).toHaveLength(1);
+  });
+
+  // BND-10: two areas can share one coast, so a shared edge is not a land border.
+  it('draws no line on the coast that two areas share', () => {
+    const area = (polity: string) => ({
+      ...version(polity, 0, null),
+      level: 'area' as const,
+    });
+    // About 0.5 km below the south edge of both areas, with no point of theirs.
+    const coast = [
+      [
+        [-1, -0.005],
+        [3, -0.005],
+      ],
+    ];
+    const lines = boundaryFile(
+      data({ boundaries: [area('g'), area('n')] }),
+      coast
+    ).features.filter(
+      ({ properties }) => properties.kind === 'area-border'
+    ) as unknown as { geometry: { coordinates: number[][] } }[];
+    const onSouthEdge = lines.flatMap(({ geometry: { coordinates } }) =>
+      coordinates
+        .slice(1)
+        .filter((point, at) => point[1] === 0 && coordinates[at][1] === 0)
+    );
+
+    expect(lines).not.toHaveLength(0);
+    expect(onSouthEdge).toEqual([]);
   });
 
   // BND-05

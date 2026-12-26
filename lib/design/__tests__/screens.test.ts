@@ -11,6 +11,11 @@ import { jpegSize, sweepProblems } from '@ks/lib/design/sweep.mts';
 const SCREEN_ONLY: { blocker: string; folder: string }[] = [
   {
     blocker:
+      'The boards draw the map on 1820-06-01 with the search bar, the tabbed panel and a Click popup, which `/` does not.',
+    folder: 'map-areas',
+  },
+  {
+    blocker:
       'The boards draw the map at 1901 with its search bar and contested claims, which `/` does not.',
     folder: 'pin-form',
   },
@@ -96,9 +101,6 @@ const NO_ENTRY = [
   'fuzzy-date-readings',
   'map-account-menu-phone-proposed',
   'map-account-menu-proposed',
-  'map-areas',
-  'map-areas-layers-phone',
-  'map-areas-phone',
   'map-credits-narrow',
   'map-credits-narrow-open',
   'map-date-invalid',

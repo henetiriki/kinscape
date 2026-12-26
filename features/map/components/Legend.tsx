@@ -13,6 +13,9 @@ import styles from '@ks/features/map/components/Legend.module.css';
 
 /** The swatch values, as the map draws them; the Legend follows `map.*` in `tokens.generated.ts`. */
 const LEGEND_VARS = {
+  '--legend-area': map.area.fill,
+  '--legend-area-line': map.area.colour,
+  '--legend-area-width': `${map.area.width}px`,
   '--legend-border': map.border.colour,
   '--legend-border-width': `${map.border.width}px`,
   '--legend-dash': `${map.border['dash-on']} ${map.border['dash-off']}`,
@@ -113,6 +116,12 @@ export const Legend = ({
             />
           </svg>
           Approximate border
+        </span>
+      )}
+      {has('area') && (
+        <span className={styles.row}>
+          <span aria-hidden='true' className={styles.area} />
+          Approximate area
         </span>
       )}
       {has('contested') && (

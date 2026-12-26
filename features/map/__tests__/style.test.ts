@@ -1,8 +1,10 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import type { Layer } from '@ks/features/map/types';
 
 import { colour, map } from '@ks/design/tokens.generated.ts';
+import { areaLayer } from '@ks/features/map/layers/areas';
 import { halosLayer } from '@ks/features/map/layers/halos';
 import { pinsLayer } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
@@ -18,6 +20,13 @@ const POLITY_IDS = [
   'polity-borders',
   'polity-borders-low',
   'polity-fills',
+  'polity-labels',
+];
+
+const POLITY_ORDER = [
+  'polity-fills',
+  'polity-borders',
+  'polity-borders-low',
   'polity-labels',
 ];
 
@@ -147,6 +156,55 @@ describe('buildStyle', () => {
       pins: 'none',
       'pins-uncertainty': 'none',
     });
+  });
+
+  // BND-10: the tint under the colony fills, the line and label under the colony borders.
+  it('draws the areas among the colony layers, and hides each without the other', () => {
+    const at = (visible: Record<string, boolean>) =>
+      buildStyle(asDay(0), [polityLayer, areaLayer], visible).layers;
+    const shown = (visible: Record<string, boolean>) =>
+      at(visible)
+        .filter(layer => layer.layout?.visibility === 'visible')
+        .map(layer => layer.id)
+        .filter(id => id.startsWith('area-') || id.startsWith('polity-'));
+
+    expect(
+      at({})
+        .map(layer => layer.id)
+        .filter(id => id.startsWith('area-') || id.startsWith('polity-'))
+    ).toEqual([
+      'area-fills',
+      'polity-fills',
+      'area-lines',
+      'area-labels',
+      'polity-borders',
+      'polity-borders-low',
+      'polity-labels',
+    ]);
+    expect(shown({ [areaLayer.id]: false })).toEqual(POLITY_ORDER);
+    expect(shown({ [polityLayer.id]: false })).toEqual([
+      'area-fills',
+      'area-lines',
+      'area-labels',
+    ]);
+  });
+
+  // NFR-02: the map loads each label font from a local file.
+  it('holds the glyph files of each label font', () => {
+    const fonts = [polityLayer, areaLayer]
+      .flatMap(layer => layer.layers)
+      .flatMap(layer =>
+        layer.type === 'symbol' ? (layer.layout?.['text-font'] as string[]) : []
+      );
+
+    expect(fonts).toContain('Public Sans Italic');
+    for (const font of fonts) {
+      for (const range of ['0-255', '256-511']) {
+        expect(existsSync(`public/glyphs/${font}/${range}.pbf`), font).toBe(
+          true
+        );
+      }
+    }
   });
 
   // MAP-02

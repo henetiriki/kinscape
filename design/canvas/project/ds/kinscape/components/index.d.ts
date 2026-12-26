@@ -1218,11 +1218,11 @@ export type Validity = {
 };
 
 /** The rows of the Legend, in the order it draws them. */
-declare const LEGEND_ROWS: readonly ["border", "approximate", "contested", "uncertain", "inferred", "noPlace", "events"];
-/** The rows that `Legend` draws with no `rows` prop: each row but `inferred` and `noPlace`, so a board that mounts it with no rows keeps its look. */
+declare const LEGEND_ROWS: readonly ["border", "approximate", "area", "contested", "uncertain", "inferred", "noPlace", "events"];
+/** The rows that `Legend` draws with no `rows` prop: each row but `area`, `inferred` and `noPlace`, so a board that mounts it with no rows keeps its look. */
 declare const BASE_LEGEND_ROWS: ("border" | "approximate" | "contested" | "uncertain" | "events")[];
 /** The rows for the marks the live map draws. BND-04 adds `contested`. */
-declare const DRAWN_LEGEND_ROWS: ("border" | "approximate" | "uncertain" | "inferred" | "noPlace" | "events")[];
+declare const DRAWN_LEGEND_ROWS: ("area" | "border" | "approximate" | "uncertain" | "inferred" | "noPlace" | "events")[];
 
 export type ContestedYears = {
     from: number;

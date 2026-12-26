@@ -9,10 +9,13 @@ export type BorderFeature = {
   geometry: { coordinates: Point[]; type: 'LineString' };
   properties: {
     confidence: BoundaryVersion['confidence'];
-    kind: 'border';
+    kind: BorderKind;
   } & Validity;
   type: 'Feature';
 };
+
+/** The `kind` of a line: `border` of a colony, `area-border` of an area. */
+export type BorderKind = 'area-border' | 'border';
 
 /** The coordinate list of each line of the coastline. */
 export type Coast = z.output<typeof coast>;

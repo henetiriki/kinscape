@@ -113,6 +113,8 @@ export type HeaderRule = {
 
 export type MapShapesConfig = {
   endDay: string;
+  /** `area` for an approximate area of an African polity; none for a Polity of the colonies. */
+  level?: MapShapesLevel;
   polity: string;
   shapes: MapShapesShape[];
 };
@@ -120,14 +122,21 @@ export type MapShapesConfig = {
 /** The mapshaper call of `map-shapes.mts`; a test passes a fake. */
 export type MapShapesDeps = Pick<PrepareMapDataDeps, 'applyCommands'>;
 
+/** The one level that a config names; a Polity of the colonies has none. */
+export type MapShapesLevel = Extract<BoundaryVersion['level'], 'area'>;
+
 export type MapShapesPoint = [number, number];
 
 export type MapShapesShape = {
   confidence: BoundaryVersion['confidence'];
   from: string;
-  /** The ids of the lines of the ring, in order. */
+  /** The ids of the lines of the ring, in order. A leading "-" reverses a line. */
   lines: string[];
+  /** The lines of each further ring, for a shape with parts that do not touch. */
+  parts?: string[][];
   source: string;
+  /** The day the shape ends, when a gap lies before the next shape; else the next shape's first day. */
+  to?: string;
 };
 
 /** A rule file of `docs/patterns/` and the globs of its `paths:` frontmatter. */

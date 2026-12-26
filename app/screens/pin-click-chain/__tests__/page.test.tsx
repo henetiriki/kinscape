@@ -1,7 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
-import { phoneScreen } from '@ks/app/screens/__tests__/dev-screen';
+import {
+  dateSheetDetails,
+  phoneScreen,
+} from '@ks/app/screens/__tests__/dev-screen';
 import NoBoundary, {
   metadata as noBoundary,
 } from '@ks/app/screens/pin-click-chain/no-boundary/page';
@@ -71,9 +74,7 @@ it('puts the point, the rows and the note in the date sheet on a phone, with no 
   phoneScreen();
   render(await Page());
 
-  const details = within(
-    screen.getByRole('region', { name: 'Map date' })
-  ).getByRole('group', { name: 'Point details' });
+  const details = dateSheetDetails();
 
   within(details).getByText('Point on the map');
   within(details).getByText('-26.204100, 28.047300');

@@ -48,6 +48,8 @@ it('shows the legend with "Inferred place" and each row, and no Boundaries group
 
   panel.getByText('Inferred place');
   panel.getByText('Contested claim');
+  // The board has no "Approximate area" row.
+  expect(panel.queryByText('Approximate area')).toBeNull();
   panel.getByRole('group', { name: 'Pins' });
   expect(panel.queryByRole('group', { name: 'Boundaries' })).toBeNull();
 });

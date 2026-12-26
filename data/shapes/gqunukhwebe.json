@@ -1,0 +1,90 @@
+{
+  "endDay": "1847-12-17",
+  "level": "area",
+  "polity": "gqunukhwebe",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1775-01-01",
+      "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1779-01-01",
+      "lines": ["zuurberg-west", "bushmans", "-sundays-lower"],
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1781-07-19",
+      "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1789-03-01",
+      "lines": ["zuurberg-east", "fish-lower", "-bushmans"],
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1789-06-01",
+      "lines": ["fish-lower", "-keiskamma-peddie", "amathole-thickets"],
+      "source": "cory-rise"
+    },
+    {
+      "confidence": "low",
+      "from": "1789-07-18",
+      "lines": [
+        "zuurberg-west",
+        "zuurberg-east",
+        "fish-lower",
+        "-sundays-lower"
+      ],
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1808-01-01",
+      "lines": ["longkloof"],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1809-10-01",
+      "lines": ["suurberg"],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1812-01-01",
+      "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "source": "theal-history-1795",
+      "to": "1819-01-01"
+    },
+    {
+      "confidence": "low",
+      "from": "1823-07-01",
+      "lines": ["keiskamma-coast", "-buffalo-coast", "coast-strip"],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1826-08-01",
+      "lines": [
+        "beka-gwanga",
+        "keiskamma-gwanga-coast",
+        "-coast-strip",
+        "buffalo-coast"
+      ],
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1835-09-01",
+      "lines": ["fish-kaffir", "-buffalo-lower", "kaffir-ford"],
+      "source": "theal-history-1795"
+    }
+  ]
+}

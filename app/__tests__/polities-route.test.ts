@@ -6,7 +6,7 @@ import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { dynamic, GET } from '@ks/app/map/polities.geojson/route';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { edgesOn } from '@ks/lib/domain/map/borders/borders.mts';
+import { coastOwners, edgesOn } from '@ks/lib/domain/map/borders/borders.mts';
 import {
   coastIndex,
   edgeKey,
@@ -33,6 +33,12 @@ const NOT_DRAWN_IN_2020 = [
   'orange-free-state',
   'queen-adelaide-province',
   'transvaal',
+  'gcaleka',
+  'gqunukhwebe',
+  'mpondo',
+  'ndlambe',
+  'ngqika',
+  'thembu',
 ];
 
 /** One parse for all tests: the body is large, and some tests read it for each first day. */
@@ -94,8 +100,8 @@ type Line = {
   properties: { confidence: string } & Validity;
 };
 
-const linesOn = async (isoDate: string) =>
-  ((await featuresOn('border', isoDate)) as unknown as Line[]).map(
+const linesOn = async (isoDate: string, kind = 'border') =>
+  ((await featuresOn(kind, isoDate)) as unknown as Line[]).map(
     ({ geometry, properties }) => ({
       confidence: properties.confidence,
       points: geometry.coordinates,
@@ -107,8 +113,26 @@ const edgesOfLines = (lines: { points: number[][] }[]) =>
     points.slice(1).map((point, at) => edgeKey(points[at], point))
   );
 
-const versionsOn = (day: Day) =>
-  appData().boundaries.filter(version => isCurrentOn(version, day));
+/** The versions of one level on `day`: the map draws the colony borders and the area lines apart. */
+const versionsOn = (day: Day, level = 'polity') =>
+  appData().boundaries.filter(
+    version => version.level === level && isCurrentOn(version, day)
+  );
+
+/** The keys of the edges of the versions of one level on `day` that are not coast, in order. */
+const landKeysOn = (
+  index: ReturnType<typeof coastIndex>,
+  day: Day,
+  level: 'area' | 'polity' = 'polity'
+) =>
+  [...edgesOn(versionsOn(day, level)).entries()]
+    .filter(([, { a, b, owners }]) => {
+      const kind = level === 'area' ? 'area-border' : 'border';
+
+      return !isCoast(index, a, b, coastOwners(kind, owners.size));
+    })
+    .map(([key]) => key)
+    .sort();
 
 const FIRST_DAYS = [
   ...new Set(appData().boundaries.map(({ validFrom }) => validFrom)),
@@ -128,12 +152,10 @@ it('draws no coast and each other edge once, on each first day of a version', as
 
   for (const day of FIRST_DAYS) {
     const lines = await linesOn(fromDay(day));
-    const wanted = [...edgesOn(versionsOn(day)).entries()]
-      .filter(([, { a, b, owners }]) => !isCoast(index, a, b, owners.size))
-      .map(([key]) => key)
-      .sort();
 
-    expect(edgesOfLines(lines).sort(), fromDay(day)).toEqual(wanted);
+    expect(edgesOfLines(lines).sort(), fromDay(day)).toEqual(
+      landKeysOn(index, day)
+    );
     expect(
       lines.flatMap(({ points }) =>
         points
@@ -147,6 +169,22 @@ it('draws no coast and each other edge once, on each first day of a version', as
       fromDay(day)
     ).toEqual([]);
   }
+});
+
+// BND-10
+it('draws each area edge once, and none on the coast, on each first day of a version', async () => {
+  const index = coastIndex(appCoast());
+  let drawn = 0;
+
+  for (const day of FIRST_DAYS) {
+    const lines = await linesOn(fromDay(day), 'area-border');
+    const wanted = landKeysOn(index, day, 'area');
+
+    drawn += wanted.length;
+    expect(edgesOfLines(lines).sort(), fromDay(day)).toEqual(wanted);
+  }
+
+  expect(drawn).toBeGreaterThan(0);
 });
 
 // BND-05
@@ -295,7 +333,7 @@ it('draws each border solid on 2010-01-01', async () => {
 });
 
 // NFR-08
-it('lists the seven cited sources, each equal to its row in data/sources.json', async () => {
+it('lists the eight cited sources, each equal to its row in data/sources.json', async () => {
   const { sources } = (await GET().json()) as { sources: { id: string }[] };
   const raw = (
     JSON.parse(readFileSync('data/sources.json', 'utf8')) as {
@@ -306,6 +344,7 @@ it('lists the seven cited sources, each equal to its row in data/sources.json', 
   expect(sources.map(row => row.id).toSorted()).toEqual([
     'afrith-provinces-1910',
     'afrith-provinces-1994',
+    'cory-rise',
     'hdx-cod-ab-zaf',
     'natural-earth-admin-1',
     'natural-earth-admin-1-v4',

@@ -20,6 +20,7 @@ import type {
 import { map } from '@ks/design/tokens.generated.ts';
 import { asEvaluated } from '@ks/features/map/__tests__/as-evaluated';
 import { dateFilter } from '@ks/features/map/filter';
+import { areaLayer } from '@ks/features/map/layers/areas';
 import { halosLayer } from '@ks/features/map/layers/halos';
 import {
   OCEAN_ID,
@@ -232,10 +233,11 @@ describe('polityLayer', () => {
     );
   });
 
+  // #1666 plan D11
   it('names and describes its panel row, and keeps its layer id', () => {
     expect(polityLayer.label).toBe('Polities');
     expect(polityLayer.description).toBe(
-      'Fills, borders and names of the Polities on the Map date.'
+      'Colonies, republics, provinces, homelands'
     );
     expect(polityLayer.id).toBe('polity-borders');
   });
@@ -249,6 +251,83 @@ describe('polityLayer', () => {
 
     expect(JSON.stringify(filters['polity-borders'])).toContain('"!"');
     expect(JSON.stringify(filters['polity-borders-low'])).not.toContain('"!"');
+  });
+});
+
+// BND-10, MAP-05
+describe('areaLayer', () => {
+  const day = asDay(42);
+  const ids = (layer: { layers: { id: string }[] }) =>
+    layer.layers.map(({ id }) => id);
+
+  it('is the row "African polities" after "Polities", in the group Boundaries, on the polities source', () => {
+    expect(areaLayer).toMatchObject({
+      description: 'Approximate areas on the Map date.',
+      group: 'boundaries',
+      id: 'area-fills',
+      label: 'African polities',
+    });
+    expect(areaLayer.layers).toEqual(
+      areaLayer.layers.map(() =>
+        expect.objectContaining({ source: 'polities' })
+      )
+    );
+    expect(areaLayer.sources).toEqual({});
+  });
+
+  it('applies the Map date to each drawing layer, by kind', () => {
+    const filters = areaLayer.filters(day);
+
+    expect(Object.keys(filters).toSorted()).toEqual(ids(areaLayer).toSorted());
+    expect(filters['area-fills']).toEqual(dateFilter(day, 'area'));
+    expect(filters['area-lines']).toEqual(dateFilter(day, 'area-border'));
+    expect(filters['area-labels']).toEqual(dateFilter(day, 'area-label'));
+  });
+
+  it('draws a tint, a round dotted line and an italic label from the area tokens', () => {
+    const [fill, line, label] = areaLayer.layers;
+
+    expect(fill.paint).toEqual({ 'fill-color': map.area.fill });
+    expect(line).toMatchObject({
+      layout: { 'line-cap': 'round' },
+      paint: {
+        'line-color': map.area.colour,
+        'line-dasharray': [Number.EPSILON, map.area['dot-gap']],
+        'line-width': map.area.width,
+      },
+    });
+    expect(label).toMatchObject({
+      layout: {
+        'text-font': ['Public Sans Italic'],
+        'text-letter-spacing': map['context-label'].tracking,
+        'text-size': map['context-label'].size,
+        'text-transform': 'uppercase',
+      },
+      paint: { 'text-color': map.area.label },
+    });
+  });
+
+  // Two areas of one shape want one point, so a label can move above or below it.
+  it('lets an area label move off its point by the offset token', () => {
+    const label = areaLayer.layers[2];
+
+    expect(label.layout).toHaveProperty('text-variable-anchor', [
+      'center',
+      'top',
+      'bottom',
+    ]);
+    expect(label.layout).toHaveProperty(
+      'text-radial-offset',
+      map.area['label-offset']
+    );
+  });
+
+  it('puts the tint under the colony fills, and the line and label under the colony borders', () => {
+    expect(areaLayer.layers.map(({ before }) => before)).toEqual([
+      'polity-fills',
+      'polity-borders',
+      'polity-borders',
+    ]);
   });
 });
 

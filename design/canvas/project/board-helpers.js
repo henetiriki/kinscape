@@ -280,29 +280,8 @@
     </svg>`;
   };
 
-  // `KinScape.Legend` takes only its `rows`, so it cannot hold "Approximate area" between two of them. This draws the whole legend by
-  // hand (D14). The rows are those of the live map (`DRAWN_LEGEND_ROWS`), and the new row. #1663 mounts `KinScape.Legend` again.
-  const areaLegend = () => {
-    const h = window.React.createElement;
-    const row = (swatch, label) => h('span', { style: { display: 'flex', alignItems: 'center', gap: 'var(--space-gap-s)' } }, swatch, label);
-    const svg = (height, shapes) => drawn(`<svg aria-hidden="true" style="width: var(--size-swatch-wide); height: var(${height})">${shapes}</svg>`);
-    const stroke = dash => svg('--size-swatch-stroke', `<line x1="3%" x2="97%" y1="50%" y2="50%" stroke-width="1"${dash} style="stroke: var(--map-border-colour)"></line>`);
-    const disc = '<circle cx="50%" cy="50%" r="5" fill-opacity="0.6" stroke-width="2" style="fill: var(--map-pin-colour); stroke: var(--map-pin-halo)"></circle>';
-    const area = svg('--size-swatch', '<rect x="1" y="1" width="96%" height="90%" rx="4" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 5" style="fill: var(--map-area-fill); stroke: var(--map-area-colour)"></rect>');
-    const pill = h('span', { 'aria-hidden': true, style: { background: 'var(--map-pin-colour)', border: 'var(--border-emphasis) solid var(--white)', borderRadius: 'var(--radius-full)', boxSizing: 'border-box', flex: 'none', height: 'var(--size-swatch)', width: 'var(--size-swatch-wide)' } });
-    const glyphs = [['birth', 'Birth'], ['residence', 'Residence'], ['marriage', 'Marriage'], ['death', 'Death']];
-
-    return h('div', { style: { background: 'var(--surface-2)', borderRadius: 'var(--radius-panel)', boxSizing: 'border-box', color: 'var(--ink-2)', display: 'flex', flexDirection: 'column', fontSize: 'var(--type-small-size)', gap: 'var(--space-gap-xs)', lineHeight: 'var(--type-small-line)', padding: 'var(--space-inset-s) var(--space-inset-m)' } },
-      h('div', { style: { color: 'var(--ink-3)' } }, mount(TEXT('overline', 'h3', 'Reading the map'))),
-      row(stroke(''), 'Border as recorded'),
-      row(stroke(' stroke-dasharray="4 2.6"'), 'Approximate border'),
-      row(area, 'Approximate area'),
-      row(svg('--size-swatch-pin', `<circle cx="50%" cy="50%" r="11" opacity="0.24" style="fill: var(--map-pin-halo-colour)"></circle>${disc}`), 'Uncertain date (ABT, BEF, AFT…)'),
-      row(svg('--size-swatch-pin', `<circle cx="50%" cy="50%" r="10.5" fill="none" stroke-width="1.6" stroke-dasharray="2.8 1.9" style="stroke: var(--map-pin-colour)"></circle>${disc}`), 'Inferred place'),
-      row(pill, 'No known place'),
-      h('span', { style: { borderTop: 'var(--border-hairline) solid var(--line)', display: 'flex', flexWrap: 'wrap', gap: 'var(--space-gap-2xs) var(--space-gap-m)', paddingTop: 'var(--space-inset-2xs)' } },
-        ...glyphs.map(([event, name]) => h('span', { key: event }, h(window.KinScape.EventGlyph, { event }), ` ${name}`))));
-  };
+  // "Reading the map" on the `areas` boards, with the rows of the live map (`DRAWN_LEGEND_ROWS`).
+  const areaLegend = () => window.React.createElement(window.KinScape.Legend, { rows: ['border', 'approximate', 'area', 'uncertain', 'inferred', 'noPlace', 'events'] });
 
   // A click or tap in the Tyhume valley, where the colony and the Ngqika area both hold the point (MAP-07).
   const areas = {

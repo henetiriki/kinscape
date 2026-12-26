@@ -1,0 +1,19 @@
+{
+  "endDay": "1847-12-17",
+  "level": "area",
+  "polity": "gcaleka",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1750-01-01",
+      "lines": ["buffalo-lower", "kei-lower", "gcaleka-inland"],
+      "source": "theal-history"
+    },
+    {
+      "confidence": "low",
+      "from": "1790-01-01",
+      "lines": ["mbashe-lower", "kei-lower", "gcaleka-east-inland"],
+      "source": "theal-history-1795"
+    }
+  ]
+}

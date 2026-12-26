@@ -134,7 +134,7 @@ test.describe('the Layers panel on /', () => {
     await expect(
       panel
         .getByRole('group', { name: 'Boundaries' })
-        .getByRole('checkbox', { name: 'Polities' })
+        .getByRole('checkbox', { exact: true, name: 'Polities' })
     ).toBeChecked();
     await expect(
       panel
@@ -185,7 +185,10 @@ test.describe('hashed class names on /', () => {
       [page.getByRole('button', { name: 'Zoom in' }), 'iconBtn'],
       // The Sources dialog is closed, so its links are in the DOM but hidden.
       [page.locator('table a'), 'textLink'],
-      [page.getByRole('checkbox', { name: 'Polities' }), 'checkbox'],
+      [
+        page.getByRole('checkbox', { exact: true, name: 'Polities' }),
+        'checkbox',
+      ],
       [page.locator('label', { hasText: 'Month' }), 'segItem'],
     ] as const) {
       const tokens = await control

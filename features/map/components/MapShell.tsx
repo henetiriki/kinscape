@@ -65,6 +65,7 @@ import { useErrorToast } from '@ks/features/map/components/useErrorToast';
 import { useFirstLoad } from '@ks/features/map/components/useFirstLoad';
 import { useFreeArea } from '@ks/features/map/components/useFreeArea';
 import { ZoomControls } from '@ks/features/map/components/ZoomControls';
+import { areaLayer } from '@ks/features/map/layers/areas';
 import { PINS_LAYER_ID } from '@ks/features/map/layers/pins';
 import { POLITIES_SOURCE, polityLayer } from '@ks/features/map/layers/polities';
 import { borderDates, nearestBorders } from '@ks/lib/domain/map/coverage.mts';
@@ -830,7 +831,11 @@ const ShellLayout = ({
   overlayRef: RefObject<HTMLDivElement | null>;
 } & PartArgs) => {
   const { action, coverage, panel, pin, sources } = props;
-  const showPolities = state.visible[polityLayer.id] !== false;
+  // The areas draw from the Polities source, so a row of either layer keeps its credit (M4.2.8 plan D3).
+  // `visible` has a key only for a layer the page passes.
+  const showPolities =
+    state.visible[polityLayer.id] !== false ||
+    state.visible[areaLayer.id] === true;
   const credits = (
     <Credits
       collapsible={!phone}

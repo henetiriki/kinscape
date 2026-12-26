@@ -3277,6 +3277,10 @@
           "hex": "#62445a"
         },
         "$description": "Name of an approximate area."
+      },
+      "label-offset": {
+        "$type": "number",
+        "$value": 1.2
       }
     },
     "polity-label": {

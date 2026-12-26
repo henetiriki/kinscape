@@ -542,6 +542,27 @@
       "mode": "blocking"
     },
     {
+      "name": "map-areas",
+      "route": "/screens/map-areas",
+      "width": 1440,
+      "height": 900,
+      "mode": "blocking"
+    },
+    {
+      "name": "map-areas-phone",
+      "route": "/screens/map-areas",
+      "width": 392,
+      "height": 844,
+      "mode": "blocking"
+    },
+    {
+      "name": "map-areas-layers-phone",
+      "route": "/screens/map-areas/layers",
+      "width": 392,
+      "height": 844,
+      "mode": "blocking"
+    },
+    {
       "name": "people-list",
       "account": "r.family@example.com",
       "route": "/people",

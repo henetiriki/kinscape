@@ -95,6 +95,38 @@ it('joins the lines in order and closes the ring', () => {
   ]);
 });
 
+// BND-10: two areas can use one river line from opposite sides.
+it('takes a line with a leading "-" from its last point to its first', () => {
+  expect(ringOf(['edge', '-river'], lines)).toStrictEqual([
+    ...EDGE,
+    ...RIVER.toReversed(),
+    EDGE[0],
+  ]);
+  expect(RIVER[0]).toStrictEqual([0, 4]);
+});
+
+// BND-10: an area can hold two parts that do not touch.
+it('gives a shape with parts one ring for each part', async () => {
+  const two: Config = {
+    ...CONFIG,
+    shapes: [{ ...CONFIG.shapes[0], parts: [['river', 'sea']] }],
+  };
+  let input = '';
+
+  await makeShapes([two], texts, {
+    applyCommands: (commands, files) => {
+      input = String(files['rings.geojson']);
+
+      return echo().applyCommands(commands, files);
+    },
+  });
+
+  expect(JSON.parse(input).features[0].geometry).toStrictEqual({
+    coordinates: [[[...EDGE, ...SEA, EDGE[0]]], [[...RIVER, ...SEA, RIVER[0]]]],
+    type: 'MultiPolygon',
+  });
+});
+
 it('stops on a line that the file lacks', () => {
   expect(() => ringOf(['gone'], lines)).toThrow('No line with the id gone');
 });
@@ -133,6 +165,32 @@ it('ends each shape on the first day of the next one', async () => {
   ).toStrictEqual([
     { validFrom: toDay('1652-04-06'), validTo: toDay('1660-01-01') },
     { validFrom: toDay('1660-01-01'), validTo: toDay('1795-09-16') },
+  ]);
+});
+
+// BND-10 (#1663 plan step 4)
+it('gives a version the level of its config, and the level polity with none', async () => {
+  const area = { ...CONFIG, level: 'area' } as Config;
+  const made = (config: Config) =>
+    makeShapes([config], texts, echo()).then(({ features }) =>
+      features.map(({ properties }) => properties.level)
+    );
+
+  expect(await made(area)).toStrictEqual(['area', 'area']);
+  expect(await made(CONFIG)).toStrictEqual(['polity', 'polity']);
+});
+
+// BND-10 (#1663 plan step 4)
+it('ends a shape on its own `to` day, so a gap can lie before the next shape', async () => {
+  const gap: Config = {
+    ...CONFIG,
+    shapes: [{ ...CONFIG.shapes[0], to: '1655-01-01' }, CONFIG.shapes[1]],
+  };
+  const { features } = await makeShapes([gap], texts, echo());
+
+  expect(features.map(({ properties }) => properties.validTo)).toStrictEqual([
+    toDay('1655-01-01'),
+    toDay('1795-09-16'),
   ]);
 });
 

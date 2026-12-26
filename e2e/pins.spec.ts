@@ -18,6 +18,7 @@ import {
   pickPin,
   pinPoint,
   PLACES_ZOOM,
+  redrawTimes,
   shownHalos,
   shownTypes,
   slot,
@@ -711,27 +712,11 @@ test(
 
     const input = page.getByRole('slider', { name: 'Map date' });
     const start = Number(await input.inputValue());
-    // The map load, the Pins load and `goTo` already made redraw entries. Count only the steps.
-    const base = await page.evaluate(
-      () => performance.getEntriesByName('map-date-redraw').length
+    const times = await redrawTimes(
+      page,
+      Array.from({ length: 20 }, (_, step) => start + step + 1)
     );
-    const times: number[] = [];
 
-    for (let step = 1; step <= 20; step++) {
-      await input.fill(String(start + step));
-      await page.waitForFunction(
-        count =>
-          performance.getEntriesByName('map-date-redraw').length >= count,
-        base + step
-      );
-      times.push(
-        await page.evaluate(
-          () => performance.getEntriesByName('map-date-redraw').at(-1)!.duration
-        )
-      );
-    }
-
-    console.log('redraw ms', times.map(t => Math.round(t)).join(' '));
     expect(Math.max(...times)).toBeLessThan(2500);
     expect(pinRequests).toHaveLength(1);
   }

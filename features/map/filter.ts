@@ -23,7 +23,7 @@ export const spanFilter = (day: Day): ExpressionSpecification => [
  */
 export const dateFilter = (
   day: Day,
-  kind: 'border' | 'boundary' | 'label',
+  kind: 'area-border' | 'area-label' | 'area' | 'border' | 'boundary' | 'label',
   ...extra: ExpressionSpecification[]
 ): ExpressionSpecification => [
   'all',

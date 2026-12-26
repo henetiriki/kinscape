@@ -52,6 +52,19 @@
   border: var(--border-hairline) solid var(--legend-border);
 }
 
+/* A rounded box in the tint of an area, with the dotted line of its edge. */
+.area {
+  composes: swatchBox from '@ks/features/map/components/legend-parts.module.css';
+  background: var(--legend-area);
+  border: var(--legend-area-width) dotted var(--legend-area-line);
+}
+
+/* At 200% text the panel is narrow. The swatch shrinks as a line swatch does, so the row fits.
+   The two classes win over the `flex` of `swatchBox` in each order of the files. */
+.row > .area {
+  flex-shrink: 1;
+}
+
 .halo {
   fill: var(--legend-halo);
   opacity: var(--legend-halo-opacity);

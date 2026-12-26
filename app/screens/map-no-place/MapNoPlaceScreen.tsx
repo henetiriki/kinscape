@@ -30,11 +30,14 @@ import {
 import { EVENT_WINDOW_YEARS } from '@ks/lib/domain/pins/shown.mts';
 import { LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
 
-/** The panel of `map-legend-no-place`: the Pins group and the Legend with each row, and no Boundaries group. */
+/** The rows of the board `map-legend-no-place`: each row but "Approximate area". */
+const ROWS = LEGEND_ROWS.filter(row => row !== 'area');
+
+/** The panel of `map-legend-no-place`: the Pins group and the Legend, and no Boundaries group. */
 const LegendPanel = () => (
   <Panel
     bodyId='map-panel-body'
-    end={<Legend rows={LEGEND_ROWS} />}
+    end={<Legend rows={ROWS} />}
     gap='m'
     label='Layers and filters'
     onSelect={noop}

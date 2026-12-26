@@ -865,9 +865,11 @@ describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
       .flatMap(
         path =>
           JSON.parse(read(path)).features as {
-            properties: { polity: string };
+            properties: { level: string; polity: string };
           }[]
       )
+      // Each area has the one tint `map.area.fill`.
+      .filter(feature => feature.properties.level !== 'area')
       .map(feature => feature.properties.polity);
 
     expect(Object.keys(generatedTokens.map.polity).toSorted()).toEqual(

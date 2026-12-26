@@ -1,3 +1,4 @@
+import { screen, within } from '@testing-library/react';
 import { onTestFinished, vi } from 'vitest';
 
 import { stubPhone } from '@ks/__tests__/dom-stand-ins';
@@ -12,3 +13,9 @@ vi.mock('next/navigation', () => ({
 export const phoneScreen = () => {
   onTestFinished(stubPhone());
 };
+
+/** The point details that a phone shows in the Map date sheet. */
+export const dateSheetDetails = () =>
+  within(screen.getByRole('region', { name: 'Map date' })).getByRole('group', {
+    name: 'Point details',
+  });

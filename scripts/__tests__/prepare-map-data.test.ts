@@ -341,7 +341,7 @@ describe('prepare', () => {
 
     const urls = vi.mocked(fake.download).mock.calls.map(([url]) => url);
 
-    expect(urls).toHaveLength(19);
+    expect(urls).toHaveLength(20);
     expect(new Set(urls.map(url => new URL(url).host))).toEqual(
       new Set(['raw.githubusercontent.com'])
     );
@@ -362,6 +362,9 @@ describe('prepare', () => {
     );
     expect(urls).toContain(
       'https://raw.githubusercontent.com/uswds/public-sans/v2.001/fonts/ttf/PublicSans-SemiBold.ttf'
+    );
+    expect(urls).toContain(
+      'https://raw.githubusercontent.com/uswds/public-sans/v2.001/fonts/ttf/PublicSans-Italic.ttf'
     );
 
     const [commands, input] = vi.mocked(fake.applyCommands).mock.calls[0];
@@ -391,6 +394,11 @@ describe('prepare', () => {
     expect(read('public/glyphs/Public Sans SemiBold/256-511.pbf')).toBe(
       '256-511'
     );
+    // The area labels are italic (BND-10).
+    expect(read('public/glyphs/Public Sans Italic/0-255.pbf')).toBe('0-255');
+    expect(read('public/glyphs/Public Sans Italic/256-511.pbf')).toBe(
+      '256-511'
+    );
     expect(
       JSON.parse(read('data/boundaries/today.geojson')).features
     ).toHaveLength(22);
@@ -400,7 +408,7 @@ describe('prepare', () => {
     expect(
       JSON.parse(read('data/boundaries/1994.geojson')).features
     ).toHaveLength(9);
-    expect(readdirSync(join(root, 'public/glyphs'))).toHaveLength(2);
+    expect(readdirSync(join(root, 'public/glyphs'))).toHaveLength(3);
   });
 
   it('fails clearly when mapshaper writes no output for a layer', async () => {

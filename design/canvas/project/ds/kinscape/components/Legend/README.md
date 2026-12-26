@@ -4,4 +4,4 @@
 
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
-| `rows` | `readonly ("border" \| "approximate" \| "contested" \| "uncertain" \| "inferred" \| "noPlace" \| "events")[]` | no |  |
+| `rows` | `readonly ("area" \| "border" \| "approximate" \| "contested" \| "uncertain" \| "inferred" \| "noPlace" \| "events")[]` | no |  |

@@ -76,6 +76,7 @@ import { squareLookup } from '@ks/features/map/__tests__/square-lookup';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
 import { expectTabsShareBody } from '@ks/features/map/components/__tests__/tab-links';
 import { focusPanel, MapShell } from '@ks/features/map/components/MapShell';
+import { areaLayer } from '@ks/features/map/layers/areas';
 import { halosLayer } from '@ks/features/map/layers/halos';
 import { PINS_LAYER_ID, pinsLayer } from '@ks/features/map/layers/pins';
 import { polityLayer } from '@ks/features/map/layers/polities';
@@ -867,6 +868,19 @@ it('credits the source of the Polities only while the Polities row is on', () =>
   fireEvent.click(screen.getByRole('button', { name: 'Credits' }));
   screen.getByText('Made with Natural Earth');
   fireEvent.click(screen.getByRole('checkbox', { name: 'Polities' }));
+  expect(screen.queryByText('Made with Natural Earth')).toBeNull();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Polities' }));
+  screen.getByText('Made with Natural Earth');
+});
+
+// NFR-08, BND-10 (#1663 plan D3)
+it('credits the source of the Polities while either "Polities" or "African polities" is on', () => {
+  renderMapShell({ layers: [polityLayer, areaLayer] });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Credits' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Polities' }));
+  screen.getByText('Made with Natural Earth');
+  fireEvent.click(screen.getByRole('checkbox', { name: 'African polities' }));
   expect(screen.queryByText('Made with Natural Earth')).toBeNull();
   fireEvent.click(screen.getByRole('checkbox', { name: 'Polities' }));
   screen.getByText('Made with Natural Earth');

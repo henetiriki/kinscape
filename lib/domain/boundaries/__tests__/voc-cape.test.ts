@@ -6,6 +6,7 @@ import {
   at,
   CAPE_SHAPES,
   CAPE_TOWN,
+  capeAt,
   FORT_BEAUFORT,
   noticeOf,
   PEDDIE,
@@ -76,7 +77,7 @@ describe('the VOC Cape', () => {
 
   // BND-01
   it('takes Bathurst on 1780-11-14', () => {
-    expect(at(BATHURST, '1780-11-13')).toEqual([]);
+    expect(capeAt(BATHURST, '1780-11-13')).toEqual([]);
     expect(at(BATHURST, '1780-11-14')).toEqual(VOC_CAPE);
   });
 

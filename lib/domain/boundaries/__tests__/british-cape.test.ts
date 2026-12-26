@@ -4,8 +4,10 @@ import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
   at,
+  CAPE_DATA,
   CAPE_SHAPES,
   CAPE_TOWN,
+  capeAt,
   DATA,
   FORT_BEAUFORT,
   noticeOf,
@@ -23,11 +25,16 @@ const LADY_GREY: Position = [-30.7131, 27.2139];
 const TARKASTAD: Position = [-32.0083, 26.2625];
 const VICTORIA_WEST: Position = [-31.4044, 23.1156];
 
-const over = ([latitude, longitude]: Position, from: string, to: string) =>
+const over = (
+  [latitude, longitude]: Position,
+  from: string,
+  to: string,
+  data = DATA
+) =>
   politiesOver(
     { latitude, longitude },
     { validFrom: toDay(from), validTo: toDay(to) },
-    DATA
+    data
   ).map(({ parents, rows, validFrom, validTo }) => ({
     from: fromDay(validFrom),
     parents: parents.map(({ name, type }) => [name, type]),
@@ -112,7 +119,7 @@ describe('the Cape from 1795 to 1847', () => {
   // BND-01
   it('leaves Peddie on neutral land until 1835-05-10', () => {
     for (const date of ['1820-01-01', '1830-01-01', '1835-05-09']) {
-      expect(at(PEDDIE, date), date).toEqual([]);
+      expect(capeAt(PEDDIE, date), date).toEqual([]);
     }
     expect(at(PEDDIE, '1835-05-10').map(({ name }) => name)).toEqual([
       'Cape Colony (British)',
@@ -121,7 +128,9 @@ describe('the Cape from 1795 to 1847', () => {
 
   // BND-03
   it("puts King William's Town in the province under the Cape, to 1836-12-05", () => {
-    expect(over(KING_WILLIAMS_TOWN, '1835-01-01', '1837-01-01')).toEqual([
+    expect(
+      over(KING_WILLIAMS_TOWN, '1835-01-01', '1837-01-01', CAPE_DATA)
+    ).toEqual([
       { from: '1835-01-01', parents: [], rows: [], to: '1835-05-10' },
       {
         from: '1835-05-10',

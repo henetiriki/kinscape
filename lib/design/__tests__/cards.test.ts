@@ -535,6 +535,22 @@ describe('CARDS', () => {
     });
   });
 
+  // MAP-03
+  it('gives a state handler to its own state only', () => {
+    const notice = CARDS.find(card => card.name === 'NoticeCard')!;
+    const html = previewHtml(notice);
+    const close = notice.states.find(
+      ({ label }) => label === 'NoticeCard · close'
+    )!;
+
+    expect(close.handlers).toEqual(['onClose']);
+    expect(notice.handlers).toEqual([]);
+    expect(
+      notice.states.filter(({ handlers }) => handlers !== undefined)
+    ).toEqual([close]);
+    expect(html).toContain('handlers.concat(state.handlers || [])');
+  });
+
   it.each(CARDS.map(card => [card.name, card] as const))(
     '%s passes its own preview check',
     (_name, each) => {

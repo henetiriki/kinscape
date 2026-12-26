@@ -203,7 +203,7 @@ ${GIVE}
   };
   var items = states.map(function (state, index) {
     var props = Object.assign({ key: index }, state.props);
-    give(props, handlers);
+    give(props, handlers.concat(state.handlers || []));
     Object.keys(state.slots || {}).forEach(function (name) { props[name] = make(state.slots[name], name); });
     var children = Array.isArray(state.children) ? state.children.map(make) : state.children;
     var control = children === undefined ? h(Control, props) : h(Control, props, children);

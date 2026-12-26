@@ -82,6 +82,9 @@ test(
   'each redraw across 1910-05-31, 1994-04-27 and 2006-03-01 stays under 2500 ms',
   { tag: '@perf' },
   async ({ page }) => {
+    // 60 redraws take up to 31 s on a CI runner, against a 30 s limit.
+    test.slow();
+
     const polityRequests = trackPolityRequests(page);
 
     await page.goto('/');

@@ -133,3 +133,5 @@ The row says that Close on a notice card gives the slider the focus. `main` has 
 - `/` while a modal is open. The Bug asks only for the date keys there.
 
 ## Deviations
+
+- The e2e test focuses the map canvas with `focus()`, not a click: a Pin marker covers the canvas centre.

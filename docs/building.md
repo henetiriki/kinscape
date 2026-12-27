@@ -36,7 +36,7 @@ A Bug or Chore takes the same path; below, "Spec" means all three. Branch names,
    When the PR is ready, remove the label and add it again.
 
 5. The tech lead adds `resolve-conflict` to have Claude merge `main` into the PR and push, or comment why not. As `fix-review`, but a draft runs too.
-6. For a `hand-back` PR, CI builds the rows that are not hand-back paths ([hand-back rule](../.claude/rules/topics/scope.md#hand-back)). Then the tech lead runs [`/build-local <n>`](../.claude/skills/build-local/SKILL.md) in a local session. A finding on a hand-back path goes to [`/fix-review-local <n>`](../.claude/skills/fix-review-local/SKILL.md).
+6. For a `hand-back` PR, CI builds the rows that are not hand-back paths ([hand-back rule](../.claude/rules/topics/scope.md#hand-back)). Then the tech lead runs [`/build-local <n>`](../.claude/skills/build-local/SKILL.md) in a local session. A finding on a hand-back path goes to [`/fix-review-local <n>`](../.claude/skills/fix-review-local/SKILL.md). A conflict in a hand-back path goes to [`/resolve-conflict-local <n>`](../.claude/skills/resolve-conflict-local/SKILL.md).
 
 ### If a run stalls
 

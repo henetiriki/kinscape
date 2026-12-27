@@ -1055,7 +1055,7 @@ describe('the main_files input of the run-claude action', () => {
     });
   });
 
-  // These callers check out a PR branch. Only the resolve-conflict caller skips a hand-back PR. A plan run checks out main.
+  // These callers check out a PR branch. A plan run checks out main.
   // A respond run sets no files, because tag mode fetches the PR branch after the copy: the SessionStart
   // hook above restores main's imports instead.
   describe('the callers', () => {
@@ -2899,7 +2899,7 @@ describe('the resolve-conflict workflow', () => {
     });
   });
 
-  it('runs only for the owner’s label on an open PR, a draft too, from a branch in this repo, not a hand-back', () => {
+  it('runs only for the owner’s label on an open PR, a draft too, from a branch in this repo, a hand-back too', () => {
     const text = flat(jobs().resolve.if);
 
     expect(text).toContain("github.event.label.name == 'resolve-conflict'");
@@ -2909,9 +2909,9 @@ describe('the resolve-conflict workflow', () => {
     expect(text).toContain(
       'github.event.pull_request.head.repo.full_name == github.repository'
     );
-    expect(text).toContain(
-      "!contains(github.event.pull_request.labels.*.name, 'hand-back')"
-    );
+    // A `hand-back` PR gets a run. resolve-conflict.md tells the run to edit no hand-back path.
+    expect(text).not.toContain('hand-back');
+    expect(flat(workflow()['run-name'])).not.toContain('hand-back');
     expect(text).toContain('github.actor == github.repository_owner');
   });
 
@@ -2974,6 +2974,34 @@ describe('the resolve-conflict workflow', () => {
     expect(rules('data.md')).toMatch(
       /^\| Resolve conflict \| Each conflict +\|$/m
     );
+  });
+
+  // A hand-back PR gets a resolve run (plans/chores/C1711-resolve-conflict-hand-back.md). The run
+  // aborts the merge on a conflict in a hand-back path, and the skill stops while the label is on.
+  it('tells the run to edit no hand-back path, to check the merge twice and to abort, in resolve-conflict.md and the skill', () => {
+    const text = flat(agent('resolve-conflict.md'));
+    const at = indexIn(text, 'resolve-conflict.md');
+    const skill = readFileSync(
+      join(root, '.claude/skills/resolve-conflict-local/SKILL.md'),
+      'utf8'
+    );
+    const check = 'npm run hand-back:check -- --merge origin/main';
+
+    expect(text).toContain('Never edit a hand-back path');
+    expect(text).toContain('scope.md#hand-back');
+    expect(text).toContain('local session');
+    expect(at('git merge --no-commit --no-ff origin/main')).toBeLessThan(
+      at(check)
+    );
+    expect(at(check)).toBeLessThan(at('git commit --no-edit'));
+    expect(text.split(check)).toHaveLength(3);
+    expect(skill).toContain(
+      '1. If the PR has the `resolve-conflict` label, stop.'
+    );
+    expect(skill).toContain(
+      'Skip the `hand-back:check` steps of `resolve-conflict.md`.'
+    );
+    expect(skill).toContain('Resolve a conflict in a hand-back path.');
   });
 
   // C1701: two PRs that each add a shape always conflict on the one-line output file.

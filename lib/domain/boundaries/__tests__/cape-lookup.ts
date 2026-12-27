@@ -62,6 +62,22 @@ export const expectShapeStart = (
   expect(holds(polity, outside, date)).toBe(false);
 };
 
+/** Check that each shape of `shapes` has low confidence, and that the Polity and days of each are `spans`, in order. */
+export const expectDashedSpans = (
+  shapes: ReturnType<typeof shapesOfAny>,
+  spans: string[]
+) => {
+  expect(shapes.map(({ confidence }) => confidence)).toEqual(
+    shapes.map(() => 'low')
+  );
+  expect(
+    shapes.map(
+      ({ polity, validFrom, validTo }) =>
+        `${polity} ${fromDay(validFrom)} to ${validTo === null ? 'the end' : fromDay(validTo)}`
+    )
+  ).toEqual(spans);
+};
+
 export const CAPE_SHAPES = shapesOf('cape-colony');
 
 export const CAPE_TOWN: Position = [-33.9249, 18.4241];

@@ -6,6 +6,7 @@ import type { Pin } from '@ks/lib/domain/pins/types.ts';
 import {
   configShapesOf,
   DATA,
+  expectDashedSpans,
   expectShapeStart,
   holds,
   PHILIPPOLIS as PHILIPPOLIS_POSITION,
@@ -29,7 +30,7 @@ import {
   WEPENER,
   ZASTRON,
 } from '@ks/lib/domain/boundaries/__tests__/points';
-import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { chainOf, chainOn, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
@@ -183,15 +184,8 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
 
   // BND-05, MAP-01
   it('draws each shape dashed, with the days of the Spec', () => {
-    expect(SHAPES.map(({ confidence }) => confidence)).toEqual(
-      Array<string>(15).fill('low')
-    );
-    expect(
-      SHAPES.map(
-        ({ polity, validFrom, validTo }) =>
-          `${polity} ${fromDay(validFrom)} to ${validTo === null ? 'the end' : fromDay(validTo)}`
-      )
-    ).toEqual([
+    expect(SHAPES).toHaveLength(15);
+    expectDashedSpans(SHAPES, [
       `${SOVEREIGNTY} 1848-02-03 to 1854-02-23`,
       `${REPUBLIC} 1854-02-23 to 1855-10-01`,
       `${REPUBLIC} 1855-10-01 to 1858-09-29`,

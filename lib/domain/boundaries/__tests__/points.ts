@@ -1,4 +1,4 @@
-/** Points of the tests that read the data of `main`, and the ids of the Natal, Trek and Orange–Vaal Polities that some of them read. */
+/** Points of the tests that read the data of `main`, and the ids of the Natal, Trek, Orange–Vaal and North-of-the-Vaal Polities that some of them read. */
 export { JOHANNESBURG } from '@ks/lib/design/samples.mts';
 export const BARBERTON = { latitude: -25.7886, longitude: 31.0517 };
 export const BEERSHEBA = { latitude: -30.06, longitude: 26.74 };
@@ -9,23 +9,34 @@ export const DOUGLAS = { latitude: -29.05, longitude: 23.77 };
 export const ESHOWE = { latitude: -28.8946, longitude: 31.4619 };
 export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
 export const HARDING = { latitude: -30.5833, longitude: 29.8833 };
+export const HOEDSPRUIT = { latitude: -24.35, longitude: 30.95 };
 export const IXOPO = { latitude: -30.15, longitude: 30.0667 };
 export const KIMBERLEY = { latitude: -28.7283, longitude: 24.7499 };
 export const KOKSTAD = { latitude: -30.55, longitude: 29.42 };
 export const LADYSMITH = { latitude: -28.5586, longitude: 29.779 };
+export const LEPHALALE = { latitude: -23.6667, longitude: 27.75 };
 export const LERIBE = { latitude: -28.8667, longitude: 28.05 };
+export const LYDENBURG = { latitude: -25.0961, longitude: 30.4528 };
 export const MAFETENG = { latitude: -29.8167, longitude: 27.25 };
+export const MANZINI = { latitude: -26.4833, longitude: 31.3667 };
 export const MASERU = { latitude: -29.3167, longitude: 27.4833 };
 export const MEMEL = { latitude: -27.6667, longitude: 29.5667 };
+export const MUSINA = { latitude: -22.3394, longitude: 30.0417 };
 export const NEWCASTLE = { latitude: -27.7577, longitude: 29.9318 };
+export const NONGOMA = { latitude: -27.8964, longitude: 31.6469 };
 export const OHRIGSTAD = { latitude: -24.6866, longitude: 30.5732 };
+export const PHALABORWA = { latitude: -23.943, longitude: 31.141 };
 export const PIETERMARITZBURG = { latitude: -29.6006, longitude: 30.3794 };
+export const POLOKWANE = { latitude: -23.9045, longitude: 29.4689 };
 export const POTCHEFSTROOM = { latitude: -26.7167, longitude: 27.1 };
 export const PRETORIA = { latitude: -25.7479, longitude: 28.2293 };
 export const QUTHING = { latitude: -30.4, longitude: 27.7 };
+export const RUSTENBURG = { latitude: -25.6672, longitude: 27.2424 };
 export const TAUNG = { latitude: -27.5667, longitude: 24.7667 };
 export const THABA_NCHU = { latitude: -29.2, longitude: 26.8333 };
+export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
 export const VOLKSRUST = { latitude: -27.3667, longitude: 29.8833 };
+export const VRYHEID = { latitude: -27.7692, longitude: 30.7917 };
 export const WEPENER = { latitude: -29.7333, longitude: 27.0333 };
 export const WINBURG = { latitude: -28.5, longitude: 27.0 };
 export const ZASTRON = { latitude: -30.2967, longitude: 27.0833 };
@@ -36,4 +47,10 @@ export const ORANGE_VAAL = [
   'lesotho',
   'orange-free-state-republic',
   'orange-river-sovereignty',
+];
+export const NORTH_VAAL = [
+  'lydenburg',
+  'south-african-republic',
+  'utrecht',
+  'zoutpansberg',
 ];

@@ -1,23 +1,26 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 
 import {
   AREAS,
   areasAt,
   DATA,
   drawnOf,
+  GRIQUATOWN,
+  PHILIPPOLIS,
   rowsAt,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
-import { JOHANNESBURG } from '@ks/lib/domain/boundaries/__tests__/points.ts';
+import {
+  JOHANNESBURG,
+  KOKSTAD,
+} from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { AREA_TYPE_TEXT } from '@ks/lib/domain/pins/chain.mts';
 import { readConfigs } from '@ks/scripts/map-shapes.mts';
 
-const APPROXIMATE = 'Approximate area';
-
-const PHILIPPOLIS: Position = [-30.2, 25.27];
 const CAMPBELL: Position = [-28.8, 23.7];
-const GRIQUATOWN: Position = [-28.85, 23.25];
 const THABA_NCHU: Position = [-29.2, 26.83];
 const TAUNG: Position = [-27.56, 24.75];
 const KANYE: Position = [-24.98, 25.35];
@@ -31,7 +34,7 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['griqua', 'Griqua', '1847-12-17', PHILIPPOLIS],
   ['griqua', 'Griqua', '1861-12-26', CAMPBELL],
   ['griqua', 'Griqua', '1862-01-01', GRIQUATOWN],
-  ['griqua', 'Griqua', '1863-01-01', [-30.55, 29.42]],
+  ['griqua', 'Griqua', '1863-01-01', [KOKSTAD.latitude, KOKSTAD.longitude]],
   ['koranna', 'Koranna', '1847-12-17', [-29.6, 25.96]],
   ['koranna', 'Koranna', '1849-01-01', [-28.6, 24.5]],
   ['koranna', 'Koranna', '1862-01-01', [-29.35, 21.15]],
@@ -73,7 +76,7 @@ const NEW_AREAS = AREAS.filter(({ polity }) => GROUPS.has(polity));
 const dayBefore = (date: string) => fromDay(asDay(toDay(date) - 1));
 
 /** The shapes of the table of step 2: each has a first day in `FIRST_DAYS`. */
-const isNewShape = (polity: string, day: number) =>
+const isNewShape = (polity: string, day: Day) =>
   FIRST_DAYS.some(([id, , date]) => id === polity && toDay(date) === day);
 
 /** The areas of the 15 groups that the map draws on a day, by Polity id. */
@@ -89,7 +92,7 @@ describe('the northern and western African areas to 1871', () => {
   )('names %s on %s, then "Approximate area"', (name, date, place) => {
     expect(rowsAt(place as Position, date)).toContainEqual({
       name,
-      type: APPROXIMATE,
+      type: AREA_TYPE_TEXT,
     });
   });
 
@@ -138,7 +141,7 @@ describe('the northern and western African areas to 1871', () => {
   it('shows the Matabele at Mosega on 1837-10-31, and the Bahurutsi on 1837-11-01', () => {
     expect(rowsAt(MOSEGA, '1837-10-31')).toContainEqual({
       name: 'Matabele (Ndebele)',
-      type: APPROXIMATE,
+      type: AREA_TYPE_TEXT,
     });
     expect(areasAt(MOSEGA, '1837-11-01')).toContain('hurutshe');
     expect(areasAt(MOSEGA, '1837-11-01')).not.toContain('ndebele');
@@ -147,7 +150,7 @@ describe('the northern and western African areas to 1871', () => {
   it('shows no area at Johannesburg on 1850-01-01', () => {
     expect(
       rowsAt([JOHANNESBURG.latitude, JOHANNESBURG.longitude], '1850-01-01')
-    ).not.toContainEqual(expect.objectContaining({ type: APPROXIMATE }));
+    ).not.toContainEqual(expect.objectContaining({ type: AREA_TYPE_TEXT }));
   });
 
   // BND-10

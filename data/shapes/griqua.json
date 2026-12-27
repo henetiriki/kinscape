@@ -49,7 +49,7 @@
       "confidence": "low",
       "from": "1863-01-01",
       "lines": ["griquatown-town"],
-      "note": "Theal, vol. 4, p. 95; vol. 5, p. 67; the date is in vol. 4, p. 94. Theal places the Griqua at Griquatown, and in the districts of Kokstad and Umzimkulu, east of the Umzimvubu, where Wodehouse located them. The Kokstad part is a rough polygon. It can overlap the Mpondo area of #1698 and the Colony of Natal. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal, vol. 4, p. 95; vol. 5, p. 67; the date is in vol. 4, p. 94. Theal places the Griqua at Griquatown, and in the districts of Kokstad and Umzimkulu, east of the Umzimvubu, where Wodehouse located them. The Kokstad part is a rough polygon. It can overlap the Mpondo area and the Colony of Natal. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["kokstad-umzimkulu"]],
       "precision": "month",
       "source": "theal-history-1795"

@@ -23,7 +23,7 @@
       "confidence": "low",
       "from": "1849-01-01",
       "lines": ["koranna-vaal-reserves"],
-      "note": "Theal, vol. 3, pp. 297 and 301; vol. 4, pp. 15, 65 and 119. Theal places Warden's reserves on the left bank of the lower Vaal, from Platberg to the Hart bend, and Taaibosch's reserve north of the Warden line. The Free State took the reserves in 1859 (vol. 4, p. 81). The Taaibosch part is near Merumetsu. No source places the Koranna from 1859 to 1862. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal, vol. 3, pp. 297 and 301; vol. 4, pp. 15, 65 and 119. Theal places Warden's reserves on the left bank of the lower Vaal, from Platberg to the Hart bend. He also places Taaibosch's reserve north of the Warden line. The Free State took the reserves in 1859 (vol. 4, p. 81). The Taaibosch part is near Merumetsu. No source places the Koranna from 1859 to 1862. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["koranna-merumetsu"]],
       "precision": "year",
       "source": "theal-history-1795",
@@ -33,7 +33,7 @@
       "confidence": "low",
       "from": "1862-01-01",
       "lines": ["koranna-1862-orange", "koranna-1862-south"],
-      "note": "Theal, vol. 5, pp. 30, 96, 97, 98 and 99. Theal places the clans of Pofadder, Piet Rooy, Ruyters and Kivido south of the Orange, along its banks, and from 1868 about Kenhart and the river islands. The north edge follows the Orange. The south edge is a straight line. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal, vol. 5, pp. 30, 96, 97, 98 and 99. Theal places the clans of Pofadder, Piet Rooy, Ruyters and Kivido south of the Orange, along its banks. From 1868 he places them about Kenhart and the river islands. The north edge follows the Orange. The south edge is a straight line. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
       "source": "theal-history-1795"
     },
@@ -41,7 +41,7 @@
       "confidence": "low",
       "from": "1869-02-01",
       "lines": ["koranna-1862-orange", "koranna-1862-south"],
-      "note": "Theal, vol. 4, pp. 352, 357, 370, 372 and 416. Theal places the Taaibosch clan under Massou on the north bank of the Vaal, above and below the Hart, from Likatlong to Hebron, with Pniel on the south bank. The first part is the area of 1862. It can overlap the Tlhaping area. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal, vol. 4, pp. 352, 357, 370, 372 and 416. Theal places the Taaibosch clan under Massou on the north bank of the Vaal, above and below the Hart, from Likatlong to Hebron. Pniel is on the south bank. The first part is the area of 1862. It can overlap the Tlhaping area. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["koranna-1869-vaal"]],
       "precision": "month",
       "source": "theal-history-1795"

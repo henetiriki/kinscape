@@ -28,6 +28,8 @@ export const CAPE_TOWN: Position = [-33.9249, 18.4241];
 export const FORT_BEAUFORT: Position = [-32.7833, 26.6333];
 export const PEDDIE: Position = [-33.195, 27.12];
 export const KING_WILLIAMS_TOWN: Position = [-32.8833, 27.4];
+export const GRIQUATOWN: Position = [-28.85, 23.25];
+export const PHILIPPOLIS: Position = [-30.2, 25.27];
 
 export const at = ([latitude, longitude]: Position, date: string) =>
   politiesAt({ latitude, longitude }, toDay(date), DATA);

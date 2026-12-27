@@ -9,15 +9,14 @@ import {
   CAPE_TOWN,
   DATA,
   drawnOf,
+  GRIQUATOWN,
   PEDDIE,
+  PHILIPPOLIS,
   rowsAt,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import { fromDay } from '@ks/lib/domain/boundaries/model.mts';
 
 const APPROXIMATE = 'Approximate area';
-
-const GRIQUATOWN: Position = [-28.85, 23.25];
-const PHILIPPOLIS: Position = [-30.2, 25.27];
 
 /** The first day of each shape, and a place inside it. */
 const FIRST_DAYS: [string, string, string, Position][] = [

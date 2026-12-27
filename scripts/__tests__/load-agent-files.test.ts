@@ -25,6 +25,7 @@ import {
 } from '@ks/scripts/__tests__/review-workflow';
 import { runJob } from '@ks/scripts/__tests__/run-job';
 import { runScript } from '@ks/scripts/__tests__/run-script';
+import { OUTPUT, SHAPES_DIR } from '@ks/scripts/map-shapes.mts';
 import { importsOf, missingImports } from '@ks/scripts/rule-imports.mts';
 
 const root = process.cwd();
@@ -2971,6 +2972,28 @@ describe('the resolve-conflict workflow', () => {
     expect(rules('data.md')).toMatch(
       /^\| Resolve conflict \| Each conflict +\|$/m
     );
+  });
+
+  // C1701: two PRs that each add a shape always conflict on the one-line output file.
+  it('regenerates the boundary file with map:shapes and never merges it by hand', () => {
+    const text = agent('resolve-conflict.md');
+    const at = indexIn(text, 'resolve-conflict.md');
+    const scripts = (
+      JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+        scripts: Record<string, string>;
+      }
+    ).scripts;
+
+    expect(text).toContain(`Never merge \`${OUTPUT}\` by hand`);
+    expect(text).toContain(`\`${SHAPES_DIR}/\``);
+    expect(at('npm run map:shapes')).toBeLessThan(
+      at('npm run validate:boundaries')
+    );
+    expect(at('npm run validate:boundaries')).toBeLessThan(
+      at(`git add -- ${OUTPUT}`)
+    );
+    expect(scripts).toHaveProperty('map:shapes');
+    expect(scripts).toHaveProperty('validate:boundaries');
   });
 });
 

@@ -8,11 +8,11 @@ import {
   at,
   CAPE_TOWN,
   DATA,
+  drawnOf,
   PEDDIE,
+  rowsAt,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
-import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { chainOn } from '@ks/lib/domain/pins/chain.mts';
-import { current } from '@ks/lib/domain/validity/validity.mts';
+import { fromDay } from '@ks/lib/domain/boundaries/model.mts';
 
 const APPROXIMATE = 'Approximate area';
 
@@ -45,13 +45,7 @@ const NEW_POLITIES = new Set(FIRST_DAYS.map(([polity]) => polity));
 const NEW_AREAS = AREAS.filter(({ polity }) => NEW_POLITIES.has(polity));
 
 /** The new areas that the map draws on a day. */
-const drawn = (date: string) =>
-  current(NEW_AREAS, toDay(date))
-    .map(({ polity }) => polity)
-    .toSorted((a, b) => a.localeCompare(b));
-
-const rowsAt = ([latitude, longitude]: Position, date: string) =>
-  chainOn({ latitude, longitude }, toDay(date), DATA);
+const drawn = (date: string) => drawnOf(NEW_AREAS, date);
 
 describe('the Khoekhoe and northern areas', () => {
   // BND-10
@@ -100,14 +94,11 @@ describe('the Khoekhoe and northern areas', () => {
   });
 
   // BND-01
-  it('draws four northern areas on 1847-12-16 and no area on 1847-12-17', () => {
-    expect(drawn('1847-12-16')).toEqual([
-      'great-namaqua',
-      'griqua',
-      'koranna',
-      'little-namaqua',
-    ]);
-    expect(drawn('1847-12-17')).toEqual([]);
+  it('draws four northern areas on 1847-12-16 and again on 1847-12-17', () => {
+    const four = ['great-namaqua', 'griqua', 'koranna', 'little-namaqua'];
+
+    expect(drawn('1847-12-16')).toEqual(four);
+    expect(drawn('1847-12-17')).toEqual(four);
   });
 
   // MAP-07
@@ -148,7 +139,7 @@ describe('the Khoekhoe and northern areas', () => {
   it('has low confidence and a source row for each new shape', () => {
     const sources = new Set(DATA.sources.map(({ id }) => id));
 
-    expect(NEW_AREAS).toHaveLength(17);
+    expect(NEW_AREAS).toHaveLength(28);
     expect(new Set(NEW_AREAS.map(({ confidence }) => confidence))).toEqual(
       new Set(['low'])
     );

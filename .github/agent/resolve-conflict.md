@@ -16,6 +16,10 @@ Your first command is `gh pr view <n> --json title,body,headRefName`. The plan t
   1. Run `npm run design-system`.
   2. Run `npm run design-system:copy`.
   3. Run `git add -- design/canvas/project/ds/kinscape`.
+- Never merge `data/boundaries/1652.geojson` by hand: `npm run map:shapes` writes it from `data/shapes/` and the basemap. If it has a conflict, or `data/shapes/` changed on both sides, do these steps after you resolve the other conflicts:
+  1. Run `npm run map:shapes`.
+  2. Run `npm run validate:boundaries`.
+  3. Run `git add -- data/boundaries/1652.geojson`.
 - If you can't tell which side is right for a hunk, run `git merge --abort`. Push nothing. In your comment, name each file and hunk, and say why.
 
 ## The checks

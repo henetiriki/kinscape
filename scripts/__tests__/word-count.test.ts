@@ -87,6 +87,7 @@ describe('budgetFor', () => {
     ['.github/agent/build.md', 390],
     ['.github/agent/fix-review.md', 450],
     ['.github/agent/refresh.md', 616],
+    ['.github/agent/resolve-conflict.md', 450],
     ['.github/agent/review.md', 630],
     ['.github/agent/review-code.md', 430],
     ['.claude/skills/refine/SKILL.md', 1160],

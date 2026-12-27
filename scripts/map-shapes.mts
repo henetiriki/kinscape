@@ -168,11 +168,31 @@ const inputOf = (configs: Config[], lines: Lines): string =>
 export const buildCommands = (): string =>
   `-i rings.geojson land.geojson combine-files -clip land target=rings -o clipped.json format=geojson precision=${PRECISION} target=rings`;
 
+export type Span = {
+  from: string;
+  /** The ids of the lines of the shape, with no leading "-" and none at sea. */
+  lines: string[];
+  polity: string;
+  /** The last day: the `to` of the shape, else the `from` of the next one, else the `endDay`. */
+  to: string;
+};
+
 type Clipped = {
   /** `null` for a shape wholly at sea, if mapshaper keeps it. */
   geometry: null | Parameters<typeof version>[0];
   properties: { id: string };
 }[];
+
+/** The Polity, the days and the line ids of each shape of a config. Its one home is the rule for the last day. */
+export const spansOf = ({ endDay, polity, shapes }: Config): Span[] =>
+  shapes.map(({ from, holes = [], lines, parts = [], to }, index) => ({
+    from,
+    lines: [...lines, ...parts.flat(), ...holes.flat()]
+      .map(id => id.replace(/^-/, ''))
+      .filter(id => !id.startsWith('sea-')),
+    polity,
+    to: to ?? shapes[index + 1]?.from ?? endDay,
+  }));
 
 /** The boundary file of the shapes, from the inputs as text. */
 export const makeShapes = async (
@@ -190,10 +210,12 @@ export const makeShapes = async (
     )
   );
 
-  // Each shape ends on its `to` day, else on the first day of the next one of its Polity.
   return collection(
-    configs.flatMap(({ endDay, level, polity, shapes }) =>
-      shapes.map(({ confidence, from, source, to }, index) => {
+    configs.flatMap(config => {
+      const { level, polity, shapes } = config;
+      const spans = spansOf(config);
+
+      return shapes.map(({ confidence, from, source }, index) => {
         const id = ringId(polity, from);
         const geometry = clipped.get(id);
 
@@ -207,10 +229,10 @@ export const makeShapes = async (
           polity,
           source,
           validFrom: from,
-          validTo: to ?? shapes[index + 1]?.from ?? endDay,
+          validTo: spans[index].to,
         });
-      })
-    )
+      });
+    })
   );
 };
 

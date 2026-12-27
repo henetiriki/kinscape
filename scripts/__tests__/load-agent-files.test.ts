@@ -36,6 +36,12 @@ const agent = (file: string) =>
 // A topic file of .claude/rules/topics/, which Claude Code loads whole in every session.
 const rules = (file: string) =>
   readFileSync(join(root, '.claude/rules/topics', file), 'utf8');
+const packageScripts = () =>
+  (
+    JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+      scripts: Record<string, string>;
+    }
+  ).scripts;
 // Where each needle starts in a text, so a test checks the order of instructions. A missing needle
 // fails with its own name.
 const indexIn = (text: string, label: string) => (needle: string) => {
@@ -1943,11 +1949,7 @@ describe('the respond run of claude-run.yml', () => {
     });
 
     it('has the e2e:seeded script, and no workflow writes the flag to GITHUB_ENV', () => {
-      const scripts = (
-        JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
-          scripts: Record<string, string>;
-        }
-      ).scripts;
+      const scripts = packageScripts();
       const files = ['.github/workflows', '.github/actions'].flatMap(folder =>
         readdirSync(join(root, folder), {
           recursive: true,
@@ -2978,15 +2980,11 @@ describe('the resolve-conflict workflow', () => {
   it('regenerates the boundary file with map:shapes and never merges it by hand', () => {
     const text = agent('resolve-conflict.md');
     const at = indexIn(text, 'resolve-conflict.md');
-    const scripts = (
-      JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
-        scripts: Record<string, string>;
-      }
-    ).scripts;
+    const scripts = packageScripts();
 
     expect(text).toContain(`Never merge \`${OUTPUT}\` by hand`);
     expect(text).toContain(`\`${SHAPES_DIR}/\``);
-    expect(at('npm run map:shapes')).toBeLessThan(
+    expect(at('1. Run `npm run map:shapes`.')).toBeLessThan(
       at('npm run validate:boundaries')
     );
     expect(at('npm run validate:boundaries')).toBeLessThan(

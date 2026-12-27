@@ -281,24 +281,27 @@ it('draws no line on the coast of Walvis Bay on 1910-07-01, and one on its land 
   expect(land.every(key => drawn.has(key))).toBe(true);
 });
 
-const confidenceBetween = async (
-  isoDate: string,
-  first: string,
-  second: string
-) => {
+const confidenceBetween = async (isoDate: string, ...owned: string[]) => {
   const lines = await linesOn(isoDate);
   const shared = [...edgesOn(versionsOn(toDay(isoDate))).entries()].filter(
     ([, { owners }]) =>
       [...owners]
         .map(({ polity }) => polity)
         .sort()
-        .join() === [first, second].sort().join()
+        .join() === owned.toSorted().join()
   );
 
   return shared.map(
     ([key]) =>
       lines.find(line => edgesOfLines([line]).includes(key))?.confidence
   );
+};
+
+/** The confidence of each border found. Some borders must exist. */
+const distinct = (found: (string | undefined)[]) => {
+  expect(found.length).toBeGreaterThan(0);
+
+  return new Set(found);
 };
 
 it('draws the border of the Free State and Lesotho solid, and that of the Free State and the Northern Cape dashed, on 2007-01-01', async () => {
@@ -313,10 +316,8 @@ it('draws the border of the Free State and Lesotho solid, and that of the Free S
     'northern-cape'
   );
 
-  expect(lesotho.length).toBeGreaterThan(0);
-  expect(new Set(lesotho)).toEqual(new Set(['high']));
-  expect(cape.length).toBeGreaterThan(0);
-  expect(new Set(cape)).toEqual(new Set(['low']));
+  expect(distinct(lesotho)).toEqual(new Set(['high']));
+  expect(distinct(cape)).toEqual(new Set(['low']));
 });
 
 // BND-05
@@ -340,6 +341,8 @@ it.each([
   ['1800-01-01', 'high'],
   ['1810-01-01', 'high'],
   ['1830-01-01', 'low'],
+  ['1848-01-01', 'high'],
+  ['1850-01-01', 'low'],
 ])(
   'draws the land border of the Cape on %s with %s confidence',
   async (date, confidence) => {
@@ -351,6 +354,19 @@ it.each([
     );
   }
 );
+
+// BND-05
+it('draws the border of British Kaffraria solid, and each other land border of the Cape dashed, on 1861-01-01', async () => {
+  const landOf = async (...owned: string[]) =>
+    (await confidenceBetween('1861-01-01', ...owned)).filter(Boolean);
+  const shared = await landOf('british-kaffraria', 'cape-colony');
+  const kaffraria = await landOf('british-kaffraria');
+  const cape = await landOf('cape-colony');
+
+  expect(distinct(shared)).toEqual(new Set(['high']));
+  expect(distinct(kaffraria)).toEqual(new Set(['high']));
+  expect(distinct(cape)).toEqual(new Set(['low']));
+});
 
 it('draws each border solid on 2010-01-01', async () => {
   const lines = await linesOn('2010-01-01');
@@ -447,15 +463,22 @@ it('draws no Polity before 1652-04-06, and the VOC Cape from that day', async ()
 });
 
 // BND-01, BND-02
-it('draws the Cape until 1847-12-17, and Queen Adelaide Province with it in 1836', async () => {
+it('draws the Cape until 1871-10-27, with Queen Adelaide Province in 1836 and British Kaffraria in 1850', async () => {
   expect(await namesOn('1836-01-01')).toEqual([
     'Cape Colony (British)',
     'Queen Adelaide Province',
   ]);
   expect(await featuresOn('boundary', '1836-01-01')).toHaveLength(2);
   expect(await namesOn('1847-12-16')).toEqual(['Cape Colony (British)']);
-  expect(await featuresOn('boundary', '1847-12-17')).toHaveLength(0);
-  expect(await featuresOn('border', '1847-12-17')).toHaveLength(0);
+  expect(await namesOn('1847-12-17')).toEqual(['Cape Colony (British)']);
+  expect(await namesOn('1850-01-01')).toEqual([
+    'British Kaffraria',
+    'Cape Colony (British)',
+  ]);
+  expect(await namesOn('1866-04-17')).toEqual(['Cape Colony (British)']);
+  expect(await namesOn('1871-10-26')).toEqual(['Cape Colony (British)']);
+  expect(await featuresOn('boundary', '1871-10-27')).toHaveLength(0);
+  expect(await featuresOn('border', '1871-10-27')).toHaveLength(0);
 });
 
 // MAP-06, BND-02

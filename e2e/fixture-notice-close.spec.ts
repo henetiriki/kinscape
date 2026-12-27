@@ -7,13 +7,26 @@ import { goTo } from '@ks/e2e/map-points';
 import { BIRTH, RESIDENCE } from '@ks/e2e/ocean-pins';
 import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
 
 const [researcher] = FIXTURES;
 
+// Synthetic: a birth in 1880 with no Place, so the Pins card of 1880 stays away.
+const LATE_BIRTH = {
+  date1: '1880',
+  eventType: 'birth',
+  id: '01900000-0000-7000-b000-0000000000c3',
+  personId: '01900000-0000-7000-9000-0000000000c3',
+  qualifier: 'EXACT',
+  span: { validFrom: toDay('1880-01-01'), validTo: toDay('1881-01-01') },
+};
+
 const start = async (page: Page, date: string) => {
   await page.route('**/data/pins', route =>
-    route.fulfill({ json: { pins: [], unmapped: [RESIDENCE, BIRTH] } })
+    route.fulfill({
+      json: { pins: [], unmapped: [RESIDENCE, BIRTH, LATE_BIRTH] },
+    })
   );
   await page.goto('/');
   await goTo(page, date);
@@ -26,7 +39,7 @@ const close = (page: Page, title: RegExp) =>
   card(page, title).getByRole('button', { name: 'Close' });
 
 const PINS = /^No pins in 1950/;
-const BORDERS = /^No borders are mapped for 1850/;
+const BORDERS = /^No borders are mapped for 1880/;
 
 test.describe('the Close of the map notice cards on the researcher Tree', () => {
   test.use({ storageState: fixtureStateFor(researcher.email) });
@@ -65,8 +78,8 @@ test.describe('the Close of the map notice cards on the researcher Tree', () => 
   });
 
   // MAP-03
-  test('a closed borders card at 1850 leaves no card', async ({ page }) => {
-    await start(page, '1850');
+  test('a closed borders card at 1880 leaves no card', async ({ page }) => {
+    await start(page, '1880');
     await close(page, BORDERS).click();
     await expect(card(page, BORDERS)).toHaveCount(0);
     await expect(

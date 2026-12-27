@@ -158,8 +158,10 @@ describe('the Cape from 1795 to 1847', () => {
   });
 
   // MAP-03
-  it('names 1847 as the nearest borders of 1850', () => {
-    expect(noticeOf('1850-01-01')).toBe('1847');
+  it('gives 1850 no notice, because Natal has borders, and names 1871 as the nearest borders of 1880', () => {
+    // A covered day is its own nearest day, so the map shows no notice.
+    expect(noticeOf('1850-01-01')).toBe('1 January 1850');
+    expect(noticeOf('1880-01-01')).toBe('1871');
     expect(at(CAPE_TOWN, '1850-01-01')).toEqual([]);
   });
 });

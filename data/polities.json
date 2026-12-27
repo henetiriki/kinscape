@@ -7,6 +7,24 @@
       "validTo": 22280
     },
     {
+      "name": "Basuto (Basotho)",
+      "polity": "basotho",
+      "validFrom": 67204,
+      "validTo": 78963
+    },
+    {
+      "name": "Baca (Bhaca)",
+      "polity": "bhaca",
+      "validFrom": 68665,
+      "validTo": 80287
+    },
+    {
+      "name": "Bomvana",
+      "polity": "bomvana",
+      "validFrom": 74875,
+      "validTo": 80287
+    },
+    {
       "name": "British Kaffraria",
       "polity": "british-kaffraria",
       "validFrom": 71578,
@@ -112,7 +130,7 @@
       "name": "Galeka (Gcaleka)",
       "polity": "gcaleka",
       "validFrom": 35794,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "name": "Gonaqua",
@@ -148,7 +166,7 @@
       "name": "Gunukwebe (Gqunukhwebe)",
       "polity": "gqunukhwebe",
       "validFrom": 44925,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "name": "Great Namaqua",
@@ -173,6 +191,12 @@
       "polity": "hessequa",
       "validFrom": 3653,
       "validTo": 22280
+    },
+    {
+      "name": "Hlubi",
+      "polity": "hlubi",
+      "validFrom": 72287,
+      "validTo": 80287
     },
     {
       "name": "Inqua",
@@ -235,10 +259,22 @@
       "validTo": 71572
     },
     {
+      "name": "Fingo (Mfengu)",
+      "polity": "mfengu",
+      "validFrom": 66972,
+      "validTo": 80287
+    },
+    {
       "name": "Pondo (Mpondo)",
       "polity": "mpondo",
       "validFrom": 36524,
-      "validTo": 71572
+      "validTo": 80287
+    },
+    {
+      "name": "Pondomsi (Mpondomise)",
+      "polity": "mpondomise",
+      "validFrom": 70126,
+      "validTo": 80287
     },
     {
       "name": "Eastern Transvaal",
@@ -262,13 +298,13 @@
       "name": "Ndlambe",
       "polity": "ndlambe",
       "validFrom": 53722,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "name": "Gaika (Ngqika)",
       "polity": "ngqika",
       "validFrom": 44925,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "name": "North-West",
@@ -325,10 +361,28 @@
       "validTo": null
     },
     {
+      "name": "Swazi",
+      "polity": "swazi",
+      "validFrom": 68665,
+      "validTo": 80287
+    },
+    {
+      "name": "Bataung (Taung)",
+      "polity": "taung",
+      "validFrom": 67570,
+      "validTo": 80287
+    },
+    {
       "name": "Tembu (Thembu)",
       "polity": "thembu",
       "validFrom": 36524,
-      "validTo": 71572
+      "validTo": 80287
+    },
+    {
+      "name": "Batlokua (Tlokwa)",
+      "polity": "tlokwa",
+      "validFrom": 67204,
+      "validTo": 80287
     },
     {
       "name": "Transvaal",
@@ -341,6 +395,18 @@
       "polity": "western-cape",
       "validFrom": 125029,
       "validTo": null
+    },
+    {
+      "name": "Xesibe",
+      "polity": "xesibe",
+      "validFrom": 70126,
+      "validTo": 80287
+    },
+    {
+      "name": "Zulu",
+      "polity": "zulu",
+      "validFrom": 67204,
+      "validTo": 80287
     }
   ],
   "parents": [
@@ -440,6 +506,15 @@
       "id": "attaqua"
     },
     {
+      "id": "basotho"
+    },
+    {
+      "id": "bhaca"
+    },
+    {
+      "id": "bomvana"
+    },
+    {
       "id": "british-kaffraria"
     },
     {
@@ -503,6 +578,9 @@
       "id": "hessequa"
     },
     {
+      "id": "hlubi"
+    },
+    {
       "id": "inqua"
     },
     {
@@ -524,7 +602,13 @@
       "id": "lydenburg"
     },
     {
+      "id": "mfengu"
+    },
+    {
       "id": "mpondo"
+    },
+    {
+      "id": "mpondomise"
     },
     {
       "id": "mpumalanga"
@@ -572,7 +656,16 @@
       "id": "south-african-republic"
     },
     {
+      "id": "swazi"
+    },
+    {
+      "id": "taung"
+    },
+    {
       "id": "thembu"
+    },
+    {
+      "id": "tlokwa"
     },
     {
       "id": "transvaal"
@@ -590,7 +683,13 @@
       "id": "winburg-potchefstroom"
     },
     {
+      "id": "xesibe"
+    },
+    {
       "id": "zoutpansberg"
+    },
+    {
+      "id": "zulu"
     }
   ],
   "types": [
@@ -599,6 +698,24 @@
       "type": "area",
       "validFrom": 5844,
       "validTo": 22280
+    },
+    {
+      "polity": "basotho",
+      "type": "area",
+      "validFrom": 67204,
+      "validTo": 78963
+    },
+    {
+      "polity": "bhaca",
+      "type": "area",
+      "validFrom": 68665,
+      "validTo": 80287
+    },
+    {
+      "polity": "bomvana",
+      "type": "area",
+      "validFrom": 74875,
+      "validTo": 80287
     },
     {
       "polity": "british-kaffraria",
@@ -670,7 +787,7 @@
       "polity": "gcaleka",
       "type": "area",
       "validFrom": 35794,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "polity": "gonaqua",
@@ -706,7 +823,7 @@
       "polity": "gqunukhwebe",
       "type": "area",
       "validFrom": 44925,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "polity": "great-namaqua",
@@ -731,6 +848,12 @@
       "type": "area",
       "validFrom": 3653,
       "validTo": 22280
+    },
+    {
+      "polity": "hlubi",
+      "type": "area",
+      "validFrom": 72287,
+      "validTo": 80287
     },
     {
       "polity": "inqua",
@@ -775,10 +898,22 @@
       "validTo": 71572
     },
     {
+      "polity": "mfengu",
+      "type": "area",
+      "validFrom": 66972,
+      "validTo": 80287
+    },
+    {
       "polity": "mpondo",
       "type": "area",
       "validFrom": 36524,
-      "validTo": 71572
+      "validTo": 80287
+    },
+    {
+      "polity": "mpondomise",
+      "type": "area",
+      "validFrom": 70126,
+      "validTo": 80287
     },
     {
       "polity": "mpumalanga",
@@ -802,13 +937,13 @@
       "polity": "ndlambe",
       "type": "area",
       "validFrom": 53722,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "polity": "ngqika",
       "type": "area",
       "validFrom": 44925,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "polity": "north-west",
@@ -847,10 +982,28 @@
       "validTo": null
     },
     {
+      "polity": "swazi",
+      "type": "area",
+      "validFrom": 68665,
+      "validTo": 80287
+    },
+    {
+      "polity": "taung",
+      "type": "area",
+      "validFrom": 67570,
+      "validTo": 80287
+    },
+    {
       "polity": "thembu",
       "type": "area",
       "validFrom": 36524,
-      "validTo": 71572
+      "validTo": 80287
+    },
+    {
+      "polity": "tlokwa",
+      "type": "area",
+      "validFrom": 67204,
+      "validTo": 80287
     },
     {
       "polity": "transvaal",
@@ -863,6 +1016,18 @@
       "type": "province",
       "validFrom": 125029,
       "validTo": null
+    },
+    {
+      "polity": "xesibe",
+      "type": "area",
+      "validFrom": 70126,
+      "validTo": 80287
+    },
+    {
+      "polity": "zulu",
+      "type": "area",
+      "validFrom": 67204,
+      "validTo": 80287
     }
   ]
 }

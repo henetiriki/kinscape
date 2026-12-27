@@ -1,0 +1,15 @@
+{
+  "level": "area",
+  "polity": "bomvana",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1857-01-01",
+      "lines": ["bomvana-mbashe", "bomvana-sea", "bomvana-mthatha"],
+      "note": "Theal, vol. 5, pp. 174 and 49. Theal places the Bomvana here from 1857. Moni sheltered Kreli in 1858 (vol. 3, p. 201). The source gives no eastern limit, so the shape ends at the Umtata. The inland edge is a straight line. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    }
+  ],
+  "endDay": "1871-10-27"
+}

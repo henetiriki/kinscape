@@ -33,7 +33,7 @@ const ZWART_KEI: Position = [-32.15, 26.8];
 /** West of the Bushmans, and east of the Sundays. */
 const ZUURVELD_WEST: Position = [-33.55, 25.95];
 
-/** The six eastern groups. The Khoekhoe and northern areas have their own test. */
+/** The six eastern groups. The Khoekhoe and northern areas, and the shapes from 1847-12-17, have their own tests. */
 const EASTERN = new Set([
   'gcaleka',
   'gqunukhwebe',
@@ -43,7 +43,11 @@ const EASTERN = new Set([
   'thembu',
 ]);
 
-const EASTERN_AREAS = AREAS.filter(({ polity }) => EASTERN.has(polity));
+/** The shapes before 1847-12-17. The shapes after it have their own test. */
+const EASTERN_AREAS = AREAS.filter(
+  ({ polity, validFrom }) =>
+    EASTERN.has(polity) && validFrom < toDay('1847-12-17')
+);
 
 describe('the African areas to 1847', () => {
   // BND-10
@@ -108,7 +112,6 @@ describe('the African areas to 1847', () => {
     [LONGKLOOF, '1807-12-31'],
     [MTENTU, '1838-03-09'],
     [ZWART_KEI, '1827-07-31'],
-    [KENTANI, '1847-12-17'],
   ])('draws no area at %s on %s', (place, date) => {
     expect(areasAt(place, date)).toEqual([]);
   });

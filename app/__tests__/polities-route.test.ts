@@ -5,7 +5,7 @@ import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { dynamic, GET } from '@ks/app/map/polities.geojson/route';
-import { NATAL } from '@ks/lib/domain/boundaries/__tests__/points';
+import { NATAL, TREK } from '@ks/lib/domain/boundaries/__tests__/points';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { coastOwners, edgesOn } from '@ks/lib/domain/map/borders/borders.mts';
 import {
@@ -59,6 +59,7 @@ const NOT_DRAWN_IN_2020 = [
   'basotho',
   'bhaca',
   'bomvana',
+  'british-kaffraria',
   'hlubi',
   'mfengu',
   'mpondo',
@@ -70,6 +71,7 @@ const NOT_DRAWN_IN_2020 = [
   'ngwaketse',
   'outeniqua',
   'pedi',
+  'potchefstroom',
   'rolong',
   'swazi',
   'taung',
@@ -78,18 +80,16 @@ const NOT_DRAWN_IN_2020 = [
   'tlokwa',
   'tsonga',
   'venda',
+  'winburg',
+  'winburg-potchefstroom',
   'xesibe',
   'zulu',
-  // Ids for the Polities of M4.3.4 and M4.3.6 to M4.3.10, with no shape yet.
-  'british-kaffraria',
+  // Ids for the Polities of M4.3.7 and M4.3.8, with no shape yet.
   'lydenburg',
   'orange-free-state-republic',
   'orange-river-sovereignty',
-  'potchefstroom',
   'south-african-republic',
   'utrecht',
-  'winburg',
-  'winburg-potchefstroom',
   'zoutpansberg',
 ];
 
@@ -570,6 +570,41 @@ it.each([
     ).toEqual(new Set([confidence]));
   }
 );
+
+/** The confidence of each land edge that a Trek republic owns on a day. */
+const trekBorders = async (isoDate: string) => {
+  const lines = await linesOn(isoDate);
+  const versions = versionsOn(toDay(isoDate));
+  const land = new Set(coastAndLand(versions).land);
+
+  return [...edgesOn(versions).entries()]
+    .filter(
+      ([key, { owners }]) =>
+        land.has(key) && [...owners].some(({ polity }) => TREK.includes(polity))
+    )
+    .map(
+      ([key]) =>
+        lines.find(line => edgesOfLines([line]).includes(key))?.confidence
+    );
+};
+
+// BND-05
+it('draws each land border of Winburg and Potchefstroom dashed on 1840-01-01', async () => {
+  expect(distinct(await trekBorders('1840-01-01'))).toEqual(new Set(['low']));
+});
+
+// BND-05
+it('draws the border that Winburg-Potchefstroom shares with Natal solid on 1847-01-01, and each other land border dashed', async () => {
+  const shared = await confidenceBetween(
+    '1847-01-01',
+    'colony-of-natal',
+    'winburg-potchefstroom'
+  );
+  const own = await confidenceBetween('1847-01-01', 'winburg-potchefstroom');
+
+  expect(distinct(shared)).toEqual(new Set(['high']));
+  expect(distinct(own)).toEqual(new Set(['low']));
+});
 
 // BND-01, BND-02
 it('draws Natalia from 1839-03-01, and Natal until 1871-10-26', async () => {

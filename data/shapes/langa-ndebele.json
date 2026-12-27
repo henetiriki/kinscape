@@ -1,0 +1,15 @@
+{
+  "endDay": "1871-10-27",
+  "level": "area",
+  "polity": "langa-ndebele",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1854-01-01",
+      "lines": ["langa-ndebele-mapela"],
+      "note": "Theal, vol. 4, pp. 126, 222, 226 and 228. Theal places the Bamapela at Mapela's mountain near Makapan's Poort, on the south border of the Zoutpansberg district. Theal calls them \"refugees from the eastern coast\" and names no tribe. The name Langa Ndebele is from a later study. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    }
+  ]
+}

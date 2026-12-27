@@ -1,0 +1,42 @@
+{
+  "endDay": "1871-10-27",
+  "level": "area",
+  "polity": "rolong",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1836-01-01",
+      "lines": ["rolong-thaba-nchu"],
+      "note": "Theal, vol. 2, pp. 283 and 404; vol. 4, p. 379. Theal places the Barolong at Thaba Nchu, under Moroko, with the clans of Gontse, Tawane and Matlabe. Theal dates the stay at Thaba Nchu to 1833 (vol. 4, p. 379), but the row starts in 1836. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1841-01-01",
+      "lines": ["rolong-thaba-nchu"],
+      "note": "Theal, vol. 2, pp. 404 and 405; vol. 4, p. 379. Theal places the Barolong at Thaba Nchu under Moroko, and in the Mooi River and Potchefstroom district for Gontse, Tawane and Matlabe. The date of the move is within 1841. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["rolong-mooi"]],
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1848-01-01",
+      "lines": ["rolong-thaba-nchu"],
+      "note": "Theal, vol. 3, pp. 370 and 371; vol. 2, p. 405. Theal places the Barolong at Thaba Nchu; at Lotlakana (Rietfontein) on the Molopo for Tawane, then Montsiwa, and at Setlagoli; and at Taung on the Hart. Theal says that Tawane moved \"towards the close of the year 1848\" (vol. 3, p. 370) and gives no month, so the shape starts on 1 January. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["rolong-lotlakana"], ["rolong-taung"]],
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1854-01-01",
+      "lines": ["rolong-molopo", "rolong-molopo-north"],
+      "note": "Theal, vol. 4, pp. 374, 376, 377 and 379; vol. 2, p. 405. Theal places the Barolong at Thaba Nchu under Moroko; with Montsiwa and the Bangwaketse north of the Molopo; at Molema on the Molopo; at Taung; and on the Mooi River. Montsiwa's own letter is in vol. 4, p. 376. The south edge of the first part is the Molopo, from VMAP0. It overlaps the Ngwaketse area. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["rolong-thaba-nchu"], ["rolong-taung"], ["rolong-mooi"]],
+      "precision": "year",
+      "source": "theal-history-1795"
+    }
+  ]
+}

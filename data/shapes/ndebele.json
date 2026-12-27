@@ -1,0 +1,23 @@
+{
+  "endDay": "1871-10-27",
+  "level": "area",
+  "polity": "ndebele",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1835-01-01",
+      "lines": ["ndebele-marikwa"],
+      "note": "Theal, vol. 2, pp. 283 and 287; Stow, p. 527, from Harris. Theal places the Matabele in the valley of Mosega and the Marikwa, with a camp at Kapayin 50 miles north. The land south to the Vaal is empty and is not drawn. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1837-11-01",
+      "lines": ["ndebele-matopo"],
+      "note": "Theal, vol. 4, pp. 243, 246 and 247; vol. 3, p. 393. Theal places the Matabele at the Matopo hills and Bulawayo, north of the Limpopo, and says that they raided Mashonaland. Theal gives no year for the settling at the Matopos (vol. 4, p. 242), so the shape starts in the month that they left Mosega. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    }
+  ]
+}

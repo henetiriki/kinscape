@@ -1,0 +1,24 @@
+{
+  "endDay": "1871-10-27",
+  "level": "area",
+  "polity": "tlhaping",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1836-01-01",
+      "lines": ["tlhaping-bethulie"],
+      "note": "Theal, vol. 2, pp. 283 and 284; vol. 4, pp. 67 and 81. Theal places the Batlapin at Bethulie on the Orange under Lepui, at Mothibi's kraal below the Hart, and at Mahura's kraal at Taung. The shape has three parts. Lepui gave Bethulie to the Free State. The date is only the year. The Hart in VMAP0 has gaps of about 3 km, so the edges are straight lines between the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["tlhaping-vaal"], ["tlhaping-taung"]],
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1859-10-08",
+      "lines": ["tlhaping-hart"],
+      "note": "Theal, vol. 4, pp. 67, 82, 371 and 374. Theal places the Batlapin on the lower Hart, at Taung and Likatlong, and west of the Hart to Griquatown, with Koro's section at Korokoro. The east edge is a straight line, as the Hart in VMAP0 has gaps. A claim of the captains in 1870 (vol. 4, p. 374). Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    }
+  ]
+}

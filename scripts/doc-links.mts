@@ -20,9 +20,11 @@ export const ALLOWLIST: string[][] = [
   [
     '.claude/skills/build-local/SKILL.md',
     '.claude/skills/fix-review-local/SKILL.md',
+    '.claude/skills/resolve-conflict-local/SKILL.md',
     '.github/agent/build.md',
     '.github/agent/fix-review.md',
     '.github/agent/refresh.md',
+    '.github/agent/resolve-conflict.md',
     '.github/agent/review.md',
     '.github/agent/shared-ci.md',
     '.github/agent/shared-spec-checks.md',

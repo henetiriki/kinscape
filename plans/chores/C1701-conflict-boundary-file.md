@@ -2,7 +2,7 @@
 
 - **Spec:** #1701
 - **Requirement IDs:** [BND-06](../../docs/requirements.md#bnd-06)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -31,7 +31,7 @@ A resolve run already has the packages: `setup-workspace` runs `npm ci`, and `ma
 - **B.** Run the steps only in the two cases of the Chore. The agent stops on the basemap case, or merges the one-line file by hand. The bullet is about 52 words.
 - **Other:** your own.
 
-Recommended: A, because each conflict in the file then has the same safe steps.
+**Answer: A** (@henetiriki)
 
 **D2 · How to prove the two-branch check** · Decides: Tech lead
 
@@ -41,7 +41,7 @@ Recommended: A, because each conflict in the file then has the same safe steps.
 - **B.** Add a Vitest test that makes the two branches in a temp repo and runs `run()` of `scripts/map-shapes.mts` with `mapshaper`. It tests git and `map:shapes`, not the agent. It adds about 80 lines and a slow test.
 - **Other:** your own.
 
-Recommended: A, because the check proves a run of the steps once, and the text test of check 2 keeps the rule.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

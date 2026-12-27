@@ -26,7 +26,7 @@ const close = (page: Page, title: RegExp) =>
   card(page, title).getByRole('button', { name: 'Close' });
 
 const PINS = /^No pins in 1950/;
-const BORDERS = /^No borders are mapped for 1850/;
+const BORDERS = /^No borders are mapped for 1880/;
 
 test.describe('the Close of the map notice cards on the researcher Tree', () => {
   test.use({ storageState: fixtureStateFor(researcher.email) });
@@ -65,8 +65,8 @@ test.describe('the Close of the map notice cards on the researcher Tree', () => 
   });
 
   // MAP-03
-  test('a closed borders card at 1850 leaves no card', async ({ page }) => {
-    await start(page, '1850');
+  test('a closed borders card at 1880 leaves no card', async ({ page }) => {
+    await start(page, '1880');
     await close(page, BORDERS).click();
     await expect(card(page, BORDERS)).toHaveCount(0);
     await expect(

@@ -1,5 +1,5 @@
 {
-  "endDay": "1847-12-17",
+  "endDay": "1871-10-27",
   "level": "area",
   "polity": "mpondo",
   "shapes": [
@@ -16,6 +16,28 @@
       "from": "1838-03-10",
       "lines": ["mtentu", "-mthatha-lower", "mpondo-inland"],
       "note": "Theal, vol. 2, pp. 356 and 395. Theal places the Mpondo here from 10 March 1838.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1847-12-17",
+      "lines": ["mtentu", "-mthatha-lower", "mpondo-inland"],
+      "note": "Theal, vol. 5, p. 62; vol. 2, p. 357; vol. 5, p. 218. Theal places the Mpondo here from 17 December 1847. The Umtata limit rests on an 1884 page. The inland edge is 60 to 70 km from the sea.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1866-01-01",
+      "lines": [
+        "mthatha-lower",
+        "sea-mpondo-1866",
+        "mtamvuna-lower",
+        "mtamvuna-link",
+        "-mpondo-inland"
+      ],
+      "note": "Theal, vol. 3, pp. 224 and 231; vol. 5, p. 212. Theal places the Mpondo here from 1 January 1866. Last page places Faku's heirs in 1867. The inland edge is 60 to 70 km from the sea.",
       "precision": "day",
       "source": "theal-history-1795"
     }

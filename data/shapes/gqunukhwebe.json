@@ -1,5 +1,5 @@
 {
-  "endDay": "1847-12-17",
+  "endDay": "1871-10-27",
   "level": "area",
   "polity": "gqunukhwebe",
   "shapes": [
@@ -108,6 +108,32 @@
       "lines": ["fish-kaffir", "-buffalo-lower", "kaffir-ford"],
       "note": "Theal, vol. 2, p. 126. Theal places the Gqunukhwebe here from September 1835. The date is only the month.",
       "precision": "month",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1847-12-17",
+      "lines": ["pato-wesleyville"],
+      "note": "Theal, vol. 3, pp. 55 and 58. Theal places the Gqunukhwebe here from 17 December 1847. Kamastone from Jan 1848. No source draws the limits, so the shape is a rough polygon about the named places.",
+      "parts": [["kamastone"]],
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1853-01-01",
+      "lines": ["kama-keiskamma"],
+      "note": "Theal, vol. 3, pp. 109, 207 and 208. Theal places the Gqunukhwebe here from 1853, from Cathcart's grants. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "parts": [["pato-albany"]],
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1858-01-01",
+      "lines": ["kama-keiskamma"],
+      "note": "Theal, vol. 3, pp. 206 and 109. Theal places the Gqunukhwebe here from 1858. Pato's people joined Kama. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "precision": "year",
       "source": "theal-history-1795"
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "endDay": "1847-12-17",
+  "endDay": "1871-10-27",
   "level": "area",
   "polity": "gcaleka",
   "shapes": [
@@ -17,6 +17,30 @@
       "lines": ["mbashe-lower", "kei-lower", "gcaleka-east-inland"],
       "note": "Theal, vol. 1, p. 173; vol. 2, p. 112. Theal and Collins place the Gcaleka here from 1790. The date is only the year.",
       "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1847-12-17",
+      "lines": ["mbashe-lower", "kei-lower", "gcaleka-east-inland"],
+      "note": "Theal, vol. 3, pp. 201 and 58; vol. 5, p. 44. Theal places the Gcaleka here from 17 December 1847. The terms of Jan 1848 name the Kei. The inland limit is the line of the old shape.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1858-02-25",
+      "lines": ["gcaleka-tract"],
+      "note": "Theal, vol. 3, p. 201; vol. 5, pp. 47 and 49. Theal places the Gcaleka here from 25 February 1858. No source draws the limits, so the shape is a rough polygon about the named places.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1864-09-01",
+      "lines": ["mbashe-lower", "kei-lower", "galekaland-inland"],
+      "note": "Theal, vol. 5, p. 49. Theal places the Gcaleka here from September 1864. Vol. 3, p. 201 says 1865. The inland edge is a line through Butterworth. The date is only the month.",
+      "precision": "month",
       "source": "theal-history-1795"
     }
   ]

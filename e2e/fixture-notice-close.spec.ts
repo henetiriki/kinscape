@@ -4,23 +4,12 @@ import { expect, test } from '@playwright/test';
 
 import { hitsControl } from '@ks/e2e/hits';
 import { goTo } from '@ks/e2e/map-points';
-import { BIRTH, RESIDENCE } from '@ks/e2e/ocean-pins';
+import { BIRTH, LATE_BIRTH, RESIDENCE } from '@ks/e2e/ocean-pins';
 import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
 
 const [researcher] = FIXTURES;
-
-// Synthetic: a birth in 1880 with no Place, so the map shows no Pins card in 1880.
-const LATE_BIRTH = {
-  date1: '1880',
-  eventType: 'birth',
-  id: '01900000-0000-7000-b000-0000000000c3',
-  personId: '01900000-0000-7000-9000-0000000000c3',
-  qualifier: 'EXACT',
-  span: { validFrom: toDay('1880-01-01'), validTo: toDay('1881-01-01') },
-};
 
 const start = async (page: Page, date: string) => {
   await page.route('**/data/pins', route =>

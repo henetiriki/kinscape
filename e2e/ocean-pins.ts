@@ -7,7 +7,7 @@ import { settled } from '@ks/e2e/settled';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { OCEAN_POINT } from '@ks/lib/domain/map/view.mts';
 
-// Synthetic: a residence from 1840 to 1855 with no Place, and a birth in 1850 with no Place.
+// Synthetic: a residence from 1840 to 1855 with no Place, and a birth in 1850 and one in 1880, each with no Place.
 export const RESIDENCE = {
   date1: '1840',
   date2: '1855',
@@ -24,6 +24,14 @@ export const BIRTH = {
   personId: '01900000-0000-7000-9000-0000000000c2',
   qualifier: 'EXACT',
   span: { validFrom: toDay('1850-01-01'), validTo: toDay('1851-01-01') },
+};
+export const LATE_BIRTH = {
+  date1: '1880',
+  eventType: 'birth',
+  id: '01900000-0000-7000-b000-0000000000c3',
+  personId: '01900000-0000-7000-9000-0000000000c3',
+  qualifier: 'EXACT',
+  span: { validFrom: toDay('1880-01-01'), validTo: toDay('1881-01-01') },
 };
 
 /**

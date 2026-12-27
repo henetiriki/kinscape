@@ -249,7 +249,7 @@
     {
       "name": "Basutoland",
       "polity": "lesotho",
-      "validFrom": 94382,
+      "validFrom": 78963,
       "validTo": 114962
     },
     {
@@ -491,6 +491,18 @@
       "polity": "zulu",
       "validFrom": 67204,
       "validTo": 80287
+    },
+    {
+      "name": "Orange River Sovereignty",
+      "polity": "orange-river-sovereignty",
+      "validFrom": 71620,
+      "validTo": 73832
+    },
+    {
+      "name": "Orange Free State",
+      "polity": "orange-free-state-republic",
+      "validFrom": 73832,
+      "validTo": 91460
     }
   ],
   "parents": [
@@ -1017,7 +1029,7 @@
     {
       "polity": "lesotho",
       "type": "colony",
-      "validFrom": 94382,
+      "validFrom": 78963,
       "validTo": 114962
     },
     {
@@ -1229,6 +1241,18 @@
       "type": "area",
       "validFrom": 67204,
       "validTo": 80287
+    },
+    {
+      "polity": "orange-river-sovereignty",
+      "type": "colony",
+      "validFrom": 71620,
+      "validTo": 73832
+    },
+    {
+      "polity": "orange-free-state-republic",
+      "type": "republic",
+      "validFrom": 73832,
+      "validTo": 91460
     }
   ]
 }

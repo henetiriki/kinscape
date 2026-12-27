@@ -5,7 +5,7 @@ import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { dynamic, GET } from '@ks/app/map/polities.geojson/route';
-import { NATAL } from '@ks/lib/domain/boundaries/__tests__/points';
+import { NATAL, TREK } from '@ks/lib/domain/boundaries/__tests__/points';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { coastOwners, edgesOn } from '@ks/lib/domain/map/borders/borders.mts';
 import {
@@ -59,6 +59,7 @@ const NOT_DRAWN_IN_2020 = [
   'basotho',
   'bhaca',
   'bomvana',
+  'british-kaffraria',
   'hlubi',
   'mfengu',
   'mpondo',
@@ -70,6 +71,7 @@ const NOT_DRAWN_IN_2020 = [
   'ngwaketse',
   'outeniqua',
   'pedi',
+  'potchefstroom',
   'rolong',
   'swazi',
   'taung',
@@ -78,18 +80,16 @@ const NOT_DRAWN_IN_2020 = [
   'tlokwa',
   'tsonga',
   'venda',
+  'winburg',
+  'winburg-potchefstroom',
   'xesibe',
   'zulu',
-  // Ids for the Polities of M4.3.4 and M4.3.6 to M4.3.10, with no shape yet.
-  'british-kaffraria',
+  // Ids for the Polities of M4.3.7 and M4.3.8, with no shape yet.
   'lydenburg',
   'orange-free-state-republic',
   'orange-river-sovereignty',
-  'potchefstroom',
   'south-african-republic',
   'utrecht',
-  'winburg',
-  'winburg-potchefstroom',
   'zoutpansberg',
 ];
 
@@ -314,25 +314,32 @@ it('draws no line on the coast of Walvis Bay on 1910-07-01, and one on its land 
   expect(land.every(key => drawn.has(key))).toBe(true);
 });
 
-/** The confidence of the line on each land edge that exactly `owned` own. A land edge with no line gives `undefined`. */
-const confidenceBetween = async (isoDate: string, ...owned: string[]) => {
+/** The confidence of the line on each land edge of `versions` whose owner ids `keep` accepts. A land edge with no line gives `undefined`. */
+const landConfidence = async (
+  isoDate: string,
+  keep: (owners: string[]) => boolean,
+  versions = versionsOn(toDay(isoDate))
+) => {
   const lines = await linesOn(isoDate);
-  const versions = versionsOn(toDay(isoDate));
   const land = new Set(coastAndLand(versions).land);
-  const shared = [...edgesOn(versions).entries()].filter(
-    ([key, { owners }]) =>
-      land.has(key) &&
-      [...owners]
-        .map(({ polity }) => polity)
-        .sort()
-        .join() === owned.toSorted().join()
-  );
 
-  return shared.map(
-    ([key]) =>
-      lines.find(line => edgesOfLines([line]).includes(key))?.confidence
-  );
+  return [...edgesOn(versions).entries()]
+    .filter(
+      ([key, { owners }]) =>
+        land.has(key) && keep([...owners].map(({ polity }) => polity))
+    )
+    .map(
+      ([key]) =>
+        lines.find(line => edgesOfLines([line]).includes(key))?.confidence
+    );
 };
+
+/** The confidence of the line on each land edge that exactly `owned` own. */
+const confidenceBetween = (isoDate: string, ...owned: string[]) =>
+  landConfidence(
+    isoDate,
+    owners => owners.toSorted().join() === owned.toSorted().join()
+  );
 
 /** The confidence of each border found. Some borders must exist, and each has a line. */
 const distinct = (found: (string | undefined)[]) => {
@@ -554,22 +561,37 @@ it.each([
 ])(
   'draws the land border of Natal on %s with %s confidence',
   async (date, confidence) => {
-    const lines = await linesOn(date);
-    const { land } = coastAndLand(
+    const natal = await landConfidence(
+      date,
+      () => true,
       versionsOn(toDay(date)).filter(({ polity }) => NATAL.includes(polity))
     );
 
-    expect(land.length).toBeGreaterThan(0);
-    expect(
-      new Set(
-        land.map(
-          key =>
-            lines.find(line => edgesOfLines([line]).includes(key))?.confidence
-        )
-      )
-    ).toEqual(new Set([confidence]));
+    expect(distinct(natal)).toEqual(new Set([confidence]));
   }
 );
+
+// BND-05
+it('draws each land border of Winburg and Potchefstroom dashed on 1840-01-01', async () => {
+  const trek = await landConfidence('1840-01-01', owners =>
+    owners.some(id => TREK.includes(id))
+  );
+
+  expect(distinct(trek)).toEqual(new Set(['low']));
+});
+
+// BND-05
+it('draws the border that Winburg-Potchefstroom shares with Natal solid on 1847-01-01, and each other land border dashed', async () => {
+  const shared = await confidenceBetween(
+    '1847-01-01',
+    'colony-of-natal',
+    'winburg-potchefstroom'
+  );
+  const own = await confidenceBetween('1847-01-01', 'winburg-potchefstroom');
+
+  expect(distinct(shared)).toEqual(new Set(['high']));
+  expect(distinct(own)).toEqual(new Set(['low']));
+});
 
 // BND-01, BND-02
 it('draws Natalia from 1839-03-01, and Natal until 1871-10-26', async () => {

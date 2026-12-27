@@ -1,0 +1,23 @@
+{
+  "endDay": "1844-04-10",
+  "polity": "winburg",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1837-06-06",
+      "lines": [
+        "vaal-source",
+        "vaal-upper",
+        "vaal-middle",
+        "vaal-lower",
+        "vet",
+        "vaal-caledon-watershed",
+        "-drakensberg-north",
+        "buffalo-vaal"
+      ],
+      "note": "Theal, vol. 2, pp. 290 and 349. The republic of Winburg: the land south of the Vaal, from the Vet to the Drakensberg. A mass meeting at Winburg chose a volksraad. The words of the border date from September 1840, and the land counts from the first day. The emigrants and their volksraad placed the border. The African groups who lived on this land did not. Theal gives no south-east line, so the watershed between the rivers of the Vaal and the Caledon is an estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    }
+  ]
+}

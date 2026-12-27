@@ -32,7 +32,12 @@
     {
       "confidence": "low",
       "from": "1854-01-01",
-      "lines": ["rolong-molopo", "rolong-molopo-north"],
+      "lines": [
+        "molopo-east",
+        "molopo-middle",
+        "molopo-west",
+        "rolong-molopo-north"
+      ],
       "note": "Theal, vol. 4, pp. 374, 376, 377 and 379; vol. 2, p. 405. Theal places the Barolong at Thaba Nchu under Moroko, and with Montsiwa and the Bangwaketse north of the Molopo. He also places them at Molema on the Molopo, at Taung and on the Mooi River. Montsiwa's own letter is in vol. 4, p. 376. The south edge of the first part is the Molopo, from VMAP0. It overlaps the Ngwaketse area. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["rolong-thaba-nchu"], ["rolong-taung"], ["rolong-mooi"]],
       "precision": "year",

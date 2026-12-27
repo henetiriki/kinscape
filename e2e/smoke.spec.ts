@@ -123,7 +123,7 @@ test('the credits line opens the sources and attributions dialog', async ({
 });
 
 // BND-01
-test('the Polities route serves the 20 Polities and no other country', async ({
+test('the Polities route serves the 23 Polities and no other country', async ({
   page,
 }) => {
   await page.goto('/');
@@ -141,8 +141,8 @@ test('the Polities route serves the 20 Polities and no other country', async ({
   const names = of('label', 'name');
 
   expect(response.ok()).toBe(true);
-  expect(of('boundary', 'polity').size).toBe(20);
-  expect(of('label', 'polity').size).toBe(20);
+  expect(of('boundary', 'polity').size).toBe(23);
+  expect(of('label', 'polity').size).toBe(23);
   expect(names).toContain('Basutoland');
   expect(names).toContain('Lesotho');
   expect(names).toContain('eSwatini');

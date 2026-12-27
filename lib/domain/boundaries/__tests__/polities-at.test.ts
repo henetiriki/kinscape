@@ -75,8 +75,8 @@ describe('politiesAt on the data of main', () => {
   });
 
   // MAP-07
-  it('finds no Polity for Johannesburg in 1850 or for a sea point in 1950', () => {
-    expect(politiesAt(JOHANNESBURG, toDay('1850-01-01'), DATA)).toEqual([]);
+  it('finds no Polity for Johannesburg in 1820 or for a sea point in 1950', () => {
+    expect(politiesAt(JOHANNESBURG, toDay('1820-01-01'), DATA)).toEqual([]);
     expect(politiesAt(SEA, toDay('1950-01-01'), DATA)).toEqual([]);
   });
 });
@@ -137,7 +137,7 @@ describe('politiesOver on the data of main', () => {
     [JOHANNESBURG, '1950-01-01', ['Union of South Africa']],
     [BLOEMFONTEIN, '1990-06-01', ['Republic of South Africa']],
     [MASERU, '1950-01-01', []],
-    [JOHANNESBURG, '1850-01-01', []],
+    [JOHANNESBURG, '1820-01-01', []],
     [SEA, '1950-01-01', []],
   ])(
     'gives one part with the rows of the day for a range of one day',

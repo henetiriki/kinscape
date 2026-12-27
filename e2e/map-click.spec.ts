@@ -215,10 +215,10 @@ test('a click at Johannesburg on 1950-01-01 shows the province and the country, 
   );
 });
 
-test('a click at Johannesburg on 1850-01-01 says that no boundary is known and still offers "Add a pin here"', async ({
+test('a click at Johannesburg on 1820-01-01 says that no boundary is known and still offers "Add a pin here"', async ({
   page,
 }) => {
-  const city = await atJohannesburg(page, '1850');
+  const city = await atJohannesburg(page, '1820');
 
   await page.mouse.click(city.x, city.y);
   await expect(clickPopup(page)).toContainText(

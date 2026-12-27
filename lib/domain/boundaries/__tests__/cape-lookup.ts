@@ -1,7 +1,10 @@
 import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
+import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import {
+  politiesAt,
+  politiesOver,
+} from '@ks/lib/domain/boundaries/polities-at.mts';
 import {
   borderDates,
   boundaryCoverage,
@@ -19,6 +22,7 @@ export const CAPE_SHAPES = DATA.boundaries
 export const CAPE_TOWN: Position = [-33.9249, 18.4241];
 export const FORT_BEAUFORT: Position = [-32.7833, 26.6333];
 export const PEDDIE: Position = [-33.195, 27.12];
+export const KING_WILLIAMS_TOWN: Position = [-32.8833, 27.4];
 
 export const at = ([latitude, longitude]: Position, date: string) =>
   politiesAt({ latitude, longitude }, toDay(date), DATA);
@@ -40,6 +44,24 @@ export const CAPE_DATA = {
 
 export const capeAt = ([latitude, longitude]: Position, date: string) =>
   politiesAt({ latitude, longitude }, toDay(date), CAPE_DATA);
+
+/** The Polities that hold a place from `from` to `to`, with their parents and the days of each span. */
+export const over = (
+  [latitude, longitude]: Position,
+  from: string,
+  to: string,
+  data = DATA
+) =>
+  politiesOver(
+    { latitude, longitude },
+    { validFrom: toDay(from), validTo: toDay(to) },
+    data
+  ).map(({ parents, rows, validFrom, validTo }) => ({
+    from: fromDay(validFrom),
+    parents: parents.map(({ name, type }) => [name, type]),
+    rows: rows.map(({ name, type }) => [name, type]),
+    to: validTo === null ? null : fromDay(validTo),
+  }));
 
 /** The year or the day that the notice of `date` names. */
 export const noticeOf = (date: string): string | undefined => {

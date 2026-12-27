@@ -11,6 +11,7 @@
         "tugela-upper",
         "tugela-lower",
         "-zulu-sea",
+        "-pongolo-east",
         "-pongolo"
       ],
       "note": "Theal, vol. 2, pp. 312 and 344; vol. 2, p. 346. Theal places the Zulu here from 1836. Dingane ruled the Zulu to 1840, then Panda ruled them. The north edge is the Pongolo, the Swazi border. The east edge is open: it runs to the coast. The date is only the year.",
@@ -20,7 +21,15 @@
     {
       "confidence": "low",
       "from": "1843-10-05",
-      "lines": ["buffalo-natal", "tugela-lower", "-zulu-sea", "-pongolo"],
+      "lines": [
+        "buffalo-natal",
+        "buffalo-blood",
+        "buffalo-drift",
+        "tugela-lower",
+        "-zulu-sea",
+        "-pongolo-east",
+        "-pongolo"
+      ],
       "note": "Theal, vol. 2, pp. 392 and 393; vol. 4, p. 149. Theal places the Zulu here from 5 October 1843, from Cloete's agreement with Panda. The east edge is open: it runs to the coast.",
       "precision": "day",
       "source": "theal-history-1795"
@@ -30,9 +39,11 @@
       "from": "1854-09-08",
       "lines": [
         "pongolo",
+        "pongolo-east",
         "zulu-sea",
         "-tugela-lower",
-        "buffalo-zulu",
+        "-buffalo-drift",
+        "-buffalo-blood",
         "blood-river",
         "hunting-path"
       ],

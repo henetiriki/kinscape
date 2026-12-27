@@ -5,7 +5,7 @@
     {
       "confidence": "low",
       "from": "1840-01-01",
-      "lines": ["pongolo", "swazi-east", "swazi-north"],
+      "lines": ["pongolo", "pongolo-east", "swazi-east", "swazi-north"],
       "note": "Theal, vol. 4, pp. 149, 231 and 148. Theal places the Swazi here from 1840. Theal gives no limit on the east, so the shape runs to the Lebombo. No source gives a north limit or the republic's border, so the shape ends about 50 km from the Pongolo. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795"

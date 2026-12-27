@@ -1,25 +1,25 @@
 name: 'Claude: Resolve conflict'
 
 # The title shown for each run in the Actions tab:
-#   "Resolve conflict: <title>"         - the repo owner (the tech lead) added the label `resolve-conflict`
-#                                         to an open PR, a draft too, from a branch in this repo that is not
-#                                         a `hand-back`, so Claude merges main into its branch
-#   "Skipped Resolve conflict: <title>" - anything else (another label, another person's, a fork, a
-#                                         hand-back), so nothing runs
+#   "Resolve conflict: <title>"         - the repo owner added the label `resolve-conflict` to an open PR
+#                                         from a branch in this repo (a draft or a `hand-back` too).
+#                                         Claude merges main into its branch.
+#   "Skipped Resolve conflict: <title>" - anything else (another label, another person's, a fork), so
+#                                         nothing runs
 # This repeats the `if:` of the `resolve` job (run-name cannot see job results): change them together.
 run-name: >-
   ${{
     github.event.label.name == 'resolve-conflict' &&
     github.event.pull_request.state == 'open' &&
     github.event.pull_request.head.repo.full_name == github.repository &&
-    !contains(github.event.pull_request.labels.*.name, 'hand-back') &&
     github.actor == github.repository_owner &&
     format('Resolve conflict: {0}', github.event.pull_request.title) ||
     format('Skipped Resolve conflict: {0}', github.event.pull_request.title)
   }}
 
 # The label is one click and needs no wording. As claude-fix-review.yml, but a draft runs too: a
-# draft plan PR falls behind main as well.
+# draft plan PR is behind main as well. A `hand-back` PR runs too: the run edits no hand-back path
+# and stops on a conflict in one (.github/agent/resolve-conflict.md).
 #
 # The one exception to "Never `pull_request_target`": GitHub runs no `pull_request` workflow on a
 # PR with a merge conflict, the case this exists for. It is safe here because this file runs from
@@ -39,9 +39,10 @@ permissions:
 jobs:
   # Claude merges main into the PR's branch, resolves the conflicts, checks and pushes, or stops and
   # says why (.github/agent/resolve-conflict.md). Runs when the repo owner adds the label to an open PR
-  # whose branch is in this repo: a fork's code and secrets stay apart. A `hand-back` PR is the tech
-  # lead's to build (.claude/rules/topics/scope.md#hand-back). The shared runner is the pinned commit below, and
-  # queues behind any other run on the PR (concurrency group `thread-<n>`).
+  # whose branch is in this repo: a fork's code and secrets stay apart. A conflict in a hand-back path
+  # (.claude/rules/topics/scope.md#hand-back) is the tech lead's: the run aborts and names the files.
+  # The shared runner is the pinned commit below, and queues behind any other run on the PR
+  # (concurrency group `thread-<n>`).
   resolve:
     # The Actions graph shows the runner's jobs under this name: "Resolve conflict / Gate", "Resolve conflict / Run Claude", "Resolve conflict / Result".
     name: Resolve conflict
@@ -49,7 +50,6 @@ jobs:
       github.event.label.name == 'resolve-conflict' &&
       github.event.pull_request.state == 'open' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      !contains(github.event.pull_request.labels.*.name, 'hand-back') &&
       github.actor == github.repository_owner
     uses: henetiriki/kinscape/.github/workflows/claude-run.yml@72693c12607021a3e1572a826386bc0166e79597
     with:

@@ -1,12 +1,22 @@
-/** Points of the tests that read the data of `main`, and the ids of the Natal Polities that some of them read. */
+/** Points of the tests that read the data of `main`, and the ids of the Natal and Trek Polities that some of them read. */
 export { JOHANNESBURG } from '@ks/lib/design/samples.mts';
+export const BARBERTON = { latitude: -25.7886, longitude: 31.0517 };
+export const BETHLEHEM = { latitude: -28.2308, longitude: 28.3072 };
 export const BLOEMFONTEIN = { latitude: -29.0852, longitude: 26.1596 };
 export const ESHOWE = { latitude: -28.8946, longitude: 31.4619 };
+export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
 export const HARDING = { latitude: -30.5833, longitude: 29.8833 };
 export const IXOPO = { latitude: -30.15, longitude: 30.0667 };
 export const KOKSTAD = { latitude: -30.55, longitude: 29.42 };
 export const LADYSMITH = { latitude: -28.5586, longitude: 29.779 };
 export const MASERU = { latitude: -29.3167, longitude: 27.4833 };
 export const NEWCASTLE = { latitude: -27.7577, longitude: 29.9318 };
+export const OHRIGSTAD = { latitude: -24.6866, longitude: 30.5732 };
 export const PIETERMARITZBURG = { latitude: -29.6006, longitude: 30.3794 };
+export const POTCHEFSTROOM = { latitude: -26.7167, longitude: 27.1 };
+export const PRETORIA = { latitude: -25.7479, longitude: 28.2293 };
+export const TAUNG = { latitude: -27.5667, longitude: 24.7667 };
+export const WINBURG = { latitude: -28.5, longitude: 27.0 };
+export const ZEERUST = { latitude: -25.5424, longitude: 26.0827 };
 export const NATAL = ['colony-of-natal', 'natalia'];
+export const TREK = ['potchefstroom', 'winburg', 'winburg-potchefstroom'];

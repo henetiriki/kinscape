@@ -12,7 +12,7 @@ import { FIXTURES } from '@ks/server/auth/fixtures.mts';
 
 const [researcher] = FIXTURES;
 
-// Synthetic: a birth in 1880 with no Place, so the Pins card of 1880 stays away.
+// Synthetic: a birth in 1880 with no Place, so the map shows no Pins card in 1880.
 const LATE_BIRTH = {
   date1: '1880',
   eventType: 'birth',

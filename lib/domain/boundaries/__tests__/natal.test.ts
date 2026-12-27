@@ -9,6 +9,7 @@ import {
   IXOPO,
   KOKSTAD,
   LADYSMITH,
+  NATAL,
   NEWCASTLE,
   PIETERMARITZBURG,
 } from '@ks/lib/domain/boundaries/__tests__/points';
@@ -21,8 +22,6 @@ import { chainOn } from '@ks/lib/domain/pins/chain.mts';
 import { readConfigs } from '@ks/scripts/map-shapes.mts';
 
 type Point = Pick<Place, 'latitude' | 'longitude'>;
-
-const NATAL = ['natalia', 'colony-of-natal'];
 
 /** The names of Natalia and Natal at a place on a day. The Cape and the areas are not in it. */
 const natalAt = (point: Point, date: string): string[] =>

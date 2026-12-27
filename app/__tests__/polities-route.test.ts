@@ -5,6 +5,7 @@ import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { dynamic, GET } from '@ks/app/map/polities.geojson/route';
+import { NATAL } from '@ks/lib/domain/boundaries/__tests__/points';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { coastOwners, edgesOn } from '@ks/lib/domain/map/borders/borders.mts';
 import {
@@ -470,8 +471,6 @@ it('draws the Cape until 1847-12-17, and Queen Adelaide Province with it in 1836
     )
   ).toHaveLength(0);
 });
-
-const NATAL = ['colony-of-natal', 'natalia'];
 
 // BND-05
 it.each([

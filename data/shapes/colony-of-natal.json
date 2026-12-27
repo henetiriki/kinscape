@@ -1,0 +1,95 @@
+{
+  "endDay": "1871-10-27",
+  "polity": "colony-of-natal",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1843-05-12",
+      "lines": [
+        "drakensberg-south",
+        "drakensberg-lesotho",
+        "mzimvubu-upper",
+        "mzimvubu-lower",
+        "sea-mzimvubu",
+        "sea-umtamvuna",
+        "sea-mzimkulu",
+        "-tugela-lower",
+        "-tugela-upper"
+      ],
+      "note": "Theal, vol. 2, p. 382. The proclamation sets no limit. It says that \"convenient limits\" will follow. The shape keeps the land of the republic until 5 October 1843. Napier placed it.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1843-10-05",
+      "lines": [
+        "drakensberg-north",
+        "drakensberg-south",
+        "drakensberg-lesotho",
+        "mzimvubu-upper",
+        "mzimvubu-lower",
+        "sea-mzimvubu",
+        "sea-umtamvuna",
+        "sea-mzimkulu",
+        "-tugela-lower",
+        "-buffalo-natal"
+      ],
+      "note": "Theal, vol. 2, pp. 392 and 393. The north-east border is the Buffalo from its source to the Tugela, then the Tugela to the sea. The west border is the Drakensberg, by an order of the secretary of state that Theal does not date. Theal gives no south-west border, so the shape keeps the Umzimvubu until the treaty of 23 November 1844. Panda signed the line. Cloete proposed it.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1844-11-23",
+      "lines": [
+        "drakensberg-north",
+        "drakensberg-south",
+        "mzimkulu-west",
+        "mzimkulu-middle",
+        "mzimkulu-lower",
+        "sea-mzimkulu",
+        "-tugela-lower",
+        "-buffalo-natal"
+      ],
+      "note": "Theal, vol. 2, pp. 395 and 396. A treaty that Faku signed on 23 November 1844 makes him the chief of the land up to the Umzimkulu. The south-west border is the principal western branch of the Umzimkulu, then the Umzimkulu to the sea. Britain and Faku placed it by treaty. No proclamation describes the whole border yet.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "high",
+      "from": "1845-08-21",
+      "lines": [
+        "drakensberg-north",
+        "drakensberg-south",
+        "mzimkulu-west",
+        "mzimkulu-middle",
+        "mzimkulu-lower",
+        "sea-mzimkulu",
+        "-tugela-lower",
+        "-buffalo-natal"
+      ],
+      "note": "Theal, vol. 2, p. 398. Maitland proclaimed the whole border: the right banks of the Tugela and the Buffalo, the south-eastern foot of the Drakensberg, the principal western branch of the Umzimkulu to its junction with the main stream, then that stream to the sea. No land moves from 23 November 1844.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "high",
+      "from": "1865-09-13",
+      "lines": [
+        "drakensberg-north",
+        "drakensberg-south",
+        "mzimkulu-west",
+        "mzimkulu-middle",
+        "alfred-county",
+        "sea-umtamvuna",
+        "sea-mzimkulu",
+        "-tugela-lower",
+        "-buffalo-natal"
+      ],
+      "note": "Theal, vol. 5, p. 360, and vol. 3, p. 231. Alfred County, the land of Faku between the Umzimkulu and the Umtamvuna, joins Natal. The line runs from the Ibisi–Umzimkulu junction to the ridge between the Ibisi and the Umzimkulwana, along that ridge to the Ingele range, then to a beacon and straight to the nearest source of the Umtamvuna. The surveyor-general of Natal and Currie of the Cape fixed the line. The proclamation of 7 September 1865 gave it. Two proclamations describe the whole border. The annexation was complete on 13 September 1865.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    }
+  ]
+}

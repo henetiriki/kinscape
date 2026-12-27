@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import { hitsControl } from '@ks/e2e/hits';
 import { goTo } from '@ks/e2e/map-points';
-import { BIRTH, RESIDENCE } from '@ks/e2e/ocean-pins';
+import { BIRTH, LATE_BIRTH, RESIDENCE } from '@ks/e2e/ocean-pins';
 import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
@@ -13,7 +13,9 @@ const [researcher] = FIXTURES;
 
 const start = async (page: Page, date: string) => {
   await page.route('**/data/pins', route =>
-    route.fulfill({ json: { pins: [], unmapped: [RESIDENCE, BIRTH] } })
+    route.fulfill({
+      json: { pins: [], unmapped: [RESIDENCE, BIRTH, LATE_BIRTH] },
+    })
   );
   await page.goto('/');
   await goTo(page, date);

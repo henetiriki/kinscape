@@ -55,6 +55,18 @@
       "validTo": 22280
     },
     {
+      "name": "Natal",
+      "polity": "colony-of-natal",
+      "validFrom": 69892,
+      "validTo": 74705
+    },
+    {
+      "name": "Colony of Natal",
+      "polity": "colony-of-natal",
+      "validFrom": 74705,
+      "validTo": 94382
+    },
+    {
       "name": "Eastern Cape",
       "polity": "eastern-cape",
       "validFrom": 125029,
@@ -241,6 +253,12 @@
       "validTo": null
     },
     {
+      "name": "Republic of Natalia",
+      "polity": "natalia",
+      "validFrom": 68359,
+      "validTo": 69892
+    },
+    {
       "name": "Ndlambe",
       "polity": "ndlambe",
       "validFrom": 53722,
@@ -331,6 +349,12 @@
       "parent": "south-africa",
       "validFrom": 94382,
       "validTo": 125029
+    },
+    {
+      "child": "colony-of-natal",
+      "parent": "cape-colony",
+      "validFrom": 70277,
+      "validTo": 74705
     },
     {
       "child": "eastern-cape",
@@ -607,6 +631,12 @@
       "validTo": 22280
     },
     {
+      "polity": "colony-of-natal",
+      "type": "colony",
+      "validFrom": 69892,
+      "validTo": 94382
+    },
+    {
       "polity": "eastern-cape",
       "type": "province",
       "validFrom": 125029,
@@ -761,6 +791,12 @@
       "type": "province",
       "validFrom": 94382,
       "validTo": 125029
+    },
+    {
+      "polity": "natalia",
+      "type": "republic",
+      "validFrom": 68359,
+      "validTo": 69892
     },
     {
       "polity": "ndlambe",

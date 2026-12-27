@@ -5,6 +5,7 @@ import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { dynamic, GET } from '@ks/app/map/polities.geojson/route';
+import { NATAL } from '@ks/lib/domain/boundaries/__tests__/points';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { coastOwners, edgesOn } from '@ks/lib/domain/map/borders/borders.mts';
 import {
@@ -36,6 +37,7 @@ const NOT_DRAWN_IN_2020 = [
   'attaqua',
   'chainouqua',
   'cochoqua',
+  'colony-of-natal',
   'gcaleka',
   'gonaqua',
   'gorachouqua',
@@ -51,15 +53,14 @@ const NOT_DRAWN_IN_2020 = [
   'koranna',
   'little-namaqua',
   'mpondo',
+  'natalia',
   'ndlambe',
   'ngqika',
   'outeniqua',
   'thembu',
-  // Ids for the Polities of M4.3.4 to M4.3.10, with no shape yet.
+  // Ids for the Polities of M4.3.4 and M4.3.6 to M4.3.10, with no shape yet.
   'british-kaffraria',
-  'colony-of-natal',
   'lydenburg',
-  'natalia',
   'orange-free-state-republic',
   'orange-river-sovereignty',
   'potchefstroom',
@@ -84,6 +85,16 @@ const featuresOn = async (kind: string, isoDate: string) => {
 
 const namesOn = async (isoDate: string) =>
   (await featuresOn('label', isoDate)).map(f => f.properties.name).toSorted();
+
+/** The names of the labels of some Polities on a day. */
+const namesOf = async (isoDate: string, polities: string[]) =>
+  (await featuresOn('label', isoDate))
+    .filter(({ properties }) => polities.includes(properties.polity))
+    .map(({ properties }) => properties.name)
+    .toSorted();
+
+/** The Polities that the Cape and British Kaffraria give. */
+const CAPE = ['british-kaffraria', 'cape-colony'];
 
 // NFR-03
 it('is built once, with no session', () => {
@@ -497,16 +508,55 @@ it('draws the Cape until 1871-10-27, with Queen Adelaide Province in 1836 and Br
     'Queen Adelaide Province',
   ]);
   expect(await featuresOn('boundary', '1836-01-01')).toHaveLength(2);
-  expect(await namesOn('1847-12-16')).toEqual(['Cape Colony (British)']);
-  expect(await namesOn('1847-12-17')).toEqual(['Cape Colony (British)']);
-  expect(await namesOn('1850-01-01')).toEqual([
+  expect(await namesOf('1847-12-16', CAPE)).toEqual(['Cape Colony (British)']);
+  expect(await namesOf('1847-12-17', CAPE)).toEqual(['Cape Colony (British)']);
+  expect(await namesOf('1850-01-01', CAPE)).toEqual([
     'British Kaffraria',
     'Cape Colony (British)',
   ]);
-  expect(await namesOn('1866-04-17')).toEqual(['Cape Colony (British)']);
-  expect(await namesOn('1871-10-26')).toEqual(['Cape Colony (British)']);
-  expect(await featuresOn('boundary', '1871-10-27')).toHaveLength(0);
+  expect(await namesOf('1866-04-17', CAPE)).toEqual(['Cape Colony (British)']);
+  expect(await namesOf('1871-10-26', CAPE)).toEqual(['Cape Colony (British)']);
+  expect(await namesOf('1871-10-27', CAPE)).toEqual([]);
+  expect(
+    (await featuresOn('boundary', '1871-10-27')).filter(({ properties }) =>
+      CAPE.includes(properties.polity)
+    )
+  ).toHaveLength(0);
   expect(await featuresOn('border', '1871-10-27')).toHaveLength(0);
+});
+
+// BND-05
+it.each([
+  ['1843-06-01', 'low'],
+  ['1845-01-01', 'low'],
+  ['1846-01-01', 'high'],
+  ['1866-01-01', 'high'],
+])(
+  'draws the land border of Natal on %s with %s confidence',
+  async (date, confidence) => {
+    const lines = await linesOn(date);
+    const { land } = coastAndLand(
+      versionsOn(toDay(date)).filter(({ polity }) => NATAL.includes(polity))
+    );
+
+    expect(land.length).toBeGreaterThan(0);
+    expect(
+      new Set(
+        land.map(
+          key =>
+            lines.find(line => edgesOfLines([line]).includes(key))?.confidence
+        )
+      )
+    ).toEqual(new Set([confidence]));
+  }
+);
+
+// BND-01, BND-02
+it('draws Natalia from 1839-03-01, and Natal until 1871-10-26', async () => {
+  expect(await namesOf('1839-02-28', NATAL)).toEqual([]);
+  expect(await namesOf('1841-01-01', NATAL)).toEqual(['Republic of Natalia']);
+  expect(await namesOf('1871-10-26', NATAL)).toEqual(['Colony of Natal']);
+  expect(await namesOf('1871-10-27', NATAL)).toEqual([]);
 });
 
 // MAP-06, BND-02

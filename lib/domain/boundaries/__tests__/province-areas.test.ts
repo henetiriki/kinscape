@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { KOKSTAD } from '@ks/lib/domain/boundaries/__tests__/points';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
@@ -26,7 +27,6 @@ const versionsOf = (polity: string, from: string) =>
 /** [lat, lon] */
 const BUSHBUCKRIDGE: Position = [-24.84, 31.07];
 const CARLETONVILLE: Position = [-26.36, 27.4];
-const KOKSTAD: Position = [-30.55, 29.42];
 const MATATIELE: Position = [-30.34, 28.81];
 const MERAFONG: Position = [-26.3197, 27.4009];
 const WALVIS_BAY: Position = [-22.96, 14.51];
@@ -53,7 +53,9 @@ describe('province areas (B1344)', () => {
   it.each(['1985-01-01', '1994-03-15'])(
     'puts Kokstad in Natal and Matatiele in the Cape on %s',
     date => {
-      expect(idsAt(KOKSTAD, date)).toEqual(['natal']);
+      expect(idsAt([KOKSTAD.latitude, KOKSTAD.longitude], date)).toEqual([
+        'natal',
+      ]);
       expect(idsAt(MATATIELE, date)).toEqual(['cape-of-good-hope']);
     }
   );

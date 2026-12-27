@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
@@ -6,15 +5,15 @@ import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 import {
   at,
   CAPE_DATA,
-  CAPE_SHAPES,
   CAPE_TOWN,
   capeAt,
-  DATA,
   KING_WILLIAMS_TOWN,
   noticeOf,
   over,
+  shapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import { fromDay } from '@ks/lib/domain/boundaries/model.mts';
+import { readConfigs } from '@ks/scripts/map-shapes.mts';
 
 const COFIMVABA: Position = [-32.0, 27.58];
 const EAST_LONDON: Position = [-33.0153, 27.9116];
@@ -25,6 +24,7 @@ const PRIESKA: Position = [-29.6641, 22.7479];
 const QUEENSTOWN: Position = [-31.8976, 26.8753];
 const STUTTERHEIM: Position = [-32.5667, 27.4167];
 
+const CAPE = 'cape-colony';
 const KAFFRARIA = 'british-kaffraria';
 const KAFFRARIA_ROW = {
   name: 'British Kaffraria',
@@ -33,41 +33,32 @@ const KAFFRARIA_ROW = {
 };
 const CAPE_ROW = {
   name: 'Cape Colony (British)',
-  polity: 'cape-colony',
+  polity: CAPE,
   type: 'colony',
 };
-
-const KAFFRARIA_SHAPES = DATA.boundaries
-  .filter(({ polity }) => polity === KAFFRARIA)
-  .toSorted((a, b) => a.validFrom - b.validFrom);
 
 const holds = (polity: string, place: Position, date: string) =>
   at(place, date).some(row => row.polity === polity);
 
-/** [from, confidence, a place inside, a place outside] */
-type Case = [string, string, Position, Position];
+/** [Polity, from, confidence, a place inside, a place outside] */
+type Case = [string, string, string, Position, Position];
 
-const CAPE_CASES: Case[] = [
-  ['1847-12-17', 'high', PRIESKA, QUEENSTOWN],
-  ['1848-01-14', 'low', EAST_LONDON, GONUBIE],
-  ['1853-01-01', 'low', QUEENSTOWN, COFIMVABA],
-  ['1854-03-07', 'low', FLATS, STUTTERHEIM],
-  ['1859-07-09', 'low', QUEENSTOWN, EAST_LONDON],
-  ['1866-04-17', 'low', KING_WILLIAMS_TOWN, KENTANI],
-];
-
-const KAFFRARIA_CASES: Case[] = [
-  ['1847-12-23', 'high', KING_WILLIAMS_TOWN, QUEENSTOWN],
-  ['1848-01-14', 'low', KING_WILLIAMS_TOWN, EAST_LONDON],
-  ['1854-03-07', 'low', STUTTERHEIM, FLATS],
-  ['1859-07-09', 'low', EAST_LONDON, FLATS],
-  ['1860-10-26', 'high', EAST_LONDON, FLATS],
+const CASES: Case[] = [
+  [CAPE, '1847-12-17', 'high', PRIESKA, QUEENSTOWN],
+  [CAPE, '1848-01-14', 'low', EAST_LONDON, GONUBIE],
+  [CAPE, '1853-01-01', 'low', QUEENSTOWN, COFIMVABA],
+  [CAPE, '1854-03-07', 'low', FLATS, STUTTERHEIM],
+  [CAPE, '1859-07-09', 'low', QUEENSTOWN, EAST_LONDON],
+  [CAPE, '1866-04-17', 'low', KING_WILLIAMS_TOWN, KENTANI],
+  [KAFFRARIA, '1847-12-23', 'high', KING_WILLIAMS_TOWN, QUEENSTOWN],
+  [KAFFRARIA, '1848-01-14', 'low', KING_WILLIAMS_TOWN, EAST_LONDON],
+  [KAFFRARIA, '1854-03-07', 'low', STUTTERHEIM, FLATS],
+  [KAFFRARIA, '1859-07-09', 'low', EAST_LONDON, FLATS],
+  [KAFFRARIA, '1860-10-26', 'high', EAST_LONDON, FLATS],
 ];
 
 const config = (name: string) =>
-  JSON.parse(readFileSync(`data/shapes/${name}.json`, 'utf8')) as {
-    shapes: { from: string; note: string; precision: string; source: string }[];
-  };
+  readConfigs('.').find(({ polity }) => polity === name)!;
 
 describe('the Cape and British Kaffraria from 1847 to 1871', () => {
   // MAP-06
@@ -91,30 +82,16 @@ describe('the Cape and British Kaffraria from 1847 to 1871', () => {
   });
 
   // BND-01
-  it.each(CAPE_CASES)(
-    'starts a Cape shape on %s with its place inside and its place outside',
-    (date, confidence, inside, outside) => {
-      const shape = CAPE_SHAPES.find(
+  it.each(CASES)(
+    'starts a shape of %s on %s with its place inside and its place outside',
+    (polity, date, confidence, inside, outside) => {
+      const shape = shapesOf(polity).find(
         ({ validFrom }) => fromDay(validFrom) === date
       );
 
       expect(shape?.confidence).toBe(confidence);
-      expect(holds('cape-colony', inside, date)).toBe(true);
-      expect(holds('cape-colony', outside, date)).toBe(false);
-    }
-  );
-
-  // BND-01
-  it.each(KAFFRARIA_CASES)(
-    'starts a shape of British Kaffraria on %s with its place inside and its place outside',
-    (date, confidence, inside, outside) => {
-      const shape = KAFFRARIA_SHAPES.find(
-        ({ validFrom }) => fromDay(validFrom) === date
-      );
-
-      expect(shape?.confidence).toBe(confidence);
-      expect(holds(KAFFRARIA, inside, date)).toBe(true);
-      expect(holds(KAFFRARIA, outside, date)).toBe(false);
+      expect(holds(polity, inside, date)).toBe(true);
+      expect(holds(polity, outside, date)).toBe(false);
     }
   );
 
@@ -162,9 +139,7 @@ describe('the Cape and British Kaffraria from 1847 to 1871', () => {
   // BND-01
   it('gives each new shape a note with a volume and a page, a precision, and the source of Theal', () => {
     const shapes = [
-      ...config('cape-colony').shapes.filter(
-        ({ from }) => from >= '1847-12-17'
-      ),
+      ...config(CAPE).shapes.filter(({ from }) => from >= '1847-12-17'),
       ...config(KAFFRARIA).shapes,
     ];
 
@@ -178,9 +153,7 @@ describe('the Cape and British Kaffraria from 1847 to 1871', () => {
 
   // BND-01
   it('says that the shape of 1853-01-01 gives only the year', () => {
-    const shape = config('cape-colony').shapes.find(
-      ({ from }) => from === '1853-01-01'
-    );
+    const shape = config(CAPE).shapes.find(({ from }) => from === '1853-01-01');
 
     expect(shape?.precision).toBe('year');
     expect(shape?.note).toContain('only the year');

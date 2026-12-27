@@ -11,7 +11,6 @@ const [researcher] = FIXTURES;
 
 const group = (page: Page) =>
   page.getByRole('button', { name: /^No known place · \d+ Pins?$/ });
-// The borders card at 1850 has a Close too, so the lookup stays in the list dialog.
 const close = (page: Page) =>
   page.getByRole('dialog').getByRole('button', { name: 'Close' });
 const give = (page: Page) =>

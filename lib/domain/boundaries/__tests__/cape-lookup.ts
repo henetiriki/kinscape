@@ -14,10 +14,13 @@ import { loadAppData } from '@ks/server/boundaries/app-data';
 
 export const DATA = loadAppData();
 
-/** The shapes of the Cape, in date order. */
-export const CAPE_SHAPES = DATA.boundaries
-  .filter(({ polity }) => polity === 'cape-colony')
-  .toSorted((a, b) => a.validFrom - b.validFrom);
+/** The shapes of a Polity, in date order. */
+export const shapesOf = (polity: string) =>
+  DATA.boundaries
+    .filter(row => row.polity === polity)
+    .toSorted((a, b) => a.validFrom - b.validFrom);
+
+export const CAPE_SHAPES = shapesOf('cape-colony');
 
 export const CAPE_TOWN: Position = [-33.9249, 18.4241];
 export const FORT_BEAUFORT: Position = [-32.7833, 26.6333];

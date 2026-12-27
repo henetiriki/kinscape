@@ -281,10 +281,14 @@ it('draws no line on the coast of Walvis Bay on 1910-07-01, and one on its land 
   expect(land.every(key => drawn.has(key))).toBe(true);
 });
 
+/** The confidence of the line on each land edge that exactly `owned` own. A land edge with no line gives `undefined`. */
 const confidenceBetween = async (isoDate: string, ...owned: string[]) => {
   const lines = await linesOn(isoDate);
-  const shared = [...edgesOn(versionsOn(toDay(isoDate))).entries()].filter(
-    ([, { owners }]) =>
+  const versions = versionsOn(toDay(isoDate));
+  const land = new Set(coastAndLand(versions).land);
+  const shared = [...edgesOn(versions).entries()].filter(
+    ([key, { owners }]) =>
+      land.has(key) &&
       [...owners]
         .map(({ polity }) => polity)
         .sort()
@@ -297,9 +301,10 @@ const confidenceBetween = async (isoDate: string, ...owned: string[]) => {
   );
 };
 
-/** The confidence of each border found. Some borders must exist. */
+/** The confidence of each border found. Some borders must exist, and each has a line. */
 const distinct = (found: (string | undefined)[]) => {
   expect(found.length).toBeGreaterThan(0);
+  expect(found).not.toContain(undefined);
 
   return new Set(found);
 };
@@ -357,11 +362,13 @@ it.each([
 
 // BND-05
 it('draws the border of British Kaffraria solid, and each other land border of the Cape dashed, on 1861-01-01', async () => {
-  const landOf = async (...owned: string[]) =>
-    (await confidenceBetween('1861-01-01', ...owned)).filter(Boolean);
-  const shared = await landOf('british-kaffraria', 'cape-colony');
-  const kaffraria = await landOf('british-kaffraria');
-  const cape = await landOf('cape-colony');
+  const shared = await confidenceBetween(
+    '1861-01-01',
+    'british-kaffraria',
+    'cape-colony'
+  );
+  const kaffraria = await confidenceBetween('1861-01-01', 'british-kaffraria');
+  const cape = await confidenceBetween('1861-01-01', 'cape-colony');
 
   expect(distinct(shared)).toEqual(new Set(['high']));
   expect(distinct(kaffraria)).toEqual(new Set(['high']));

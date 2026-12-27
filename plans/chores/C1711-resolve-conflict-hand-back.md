@@ -2,7 +2,7 @@
 
 - **Spec:** #1711
 - **Requirement IDs:** None: a process Chore.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -38,7 +38,7 @@ D1 to D4 are open drift items from the refresh.
 - **C.** Keep the `<ref>` mode, and accept a staged hand-back path that equals the copy of `main`. A clean merge of two hunks in one rule file equals neither side, so the run aborts it with no reason.
 - **Other:** your own.
 
-Recommended: A, because a tested script makes the Constraint "The run never edits a hand-back path by hand" hold for a check fix too. B costs less, but it loses that guard.
+**Answer: A** (@henetiriki)
 
 **D2 · The stop check of `resolve-conflict-local`** · Decides: Tech lead
 
@@ -48,7 +48,7 @@ Recommended: A, because a tested script makes the Constraint "The run never edit
 - **B.** Stop only on a ready PR. On a draft with the label, CI and the local session merge at the same time.
 - **Other:** your own.
 
-Recommended: A, because the stop check then matches the condition of the CI run.
+**Answer: A** (@henetiriki)
 
 **D3 · Update `docs/building.md`** · Decides: Tech lead
 
@@ -58,7 +58,7 @@ Step 6 names `/build-local` and `/fix-review-local` for a `hand-back` PR. "What 
 - **B.** Leave the file. No doc names the skill.
 - **Other:** your own.
 
-Recommended: A, because step 6 lists each local skill for a `hand-back` PR.
+**Answer: A** (@henetiriki)
 
 **D4 · Word budgets** · Decides: Tech lead
 
@@ -68,7 +68,7 @@ Recommended: A, because step 6 lists each local skill for a `hand-back` PR.
 - **B.** Keep the budgets. Shorten the existing text.
 - **Other:** your own.
 
-Recommended: A, because the merge steps are already short.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

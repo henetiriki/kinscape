@@ -1,0 +1,24 @@
+{
+  "level": "area",
+  "polity": "hlubi",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1849-12-01",
+      "lines": ["hlubi-bushmans"],
+      "note": "Theal, vol. 3, pp. 228 and 227. Theal places the Hlubi here from 1 December 1849. Howell pointed out the location bounds. No source draws the limits, so the shape is a rough polygon about the named places.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1869-03-01",
+      "lines": ["hlubi-bushmans"],
+      "note": "Theal, vol. 5, p. 68; vol. 4, pp. 308 and 329. Theal places the Hlubi here from March 1869. Wodehouse gave Zibi land. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
+      "parts": [["hlubi-nomansland"]],
+      "precision": "month",
+      "source": "theal-history-1795"
+    }
+  ],
+  "endDay": "1871-10-27"
+}

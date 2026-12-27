@@ -1,0 +1,44 @@
+{
+  "level": "area",
+  "polity": "zulu",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1836-01-01",
+      "lines": [
+        "drakensberg-north",
+        "tugela-upper",
+        "tugela-lower",
+        "-zulu-sea",
+        "-pongolo"
+      ],
+      "note": "Theal, vol. 2, pp. 312 and 344; vol. 2, p. 346. Theal places the Zulu here from 1836. Dingane to 1840, then Panda. The north edge is the Pongolo, the Swazi border. The east edge is open: it runs to the coast. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1843-10-05",
+      "lines": ["buffalo-natal", "tugela-lower", "-zulu-sea", "-pongolo"],
+      "note": "Theal, vol. 2, pp. 392 and 393; vol. 4, p. 149. Theal places the Zulu here from 5 October 1843, from Cloete's agreement with Panda. The east edge is open: it runs to the coast.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1854-09-08",
+      "lines": [
+        "pongolo",
+        "zulu-sea",
+        "-tugela-lower",
+        "buffalo-zulu",
+        "blood-river",
+        "hunting-path"
+      ],
+      "note": "Theal, vol. 4, pp. 150, 231 and 232. Theal places the Zulu here from 8 September 1854. Zulus did not keep the 1861 line (vol. 4, p. 232). The hunting path is a straight line between the Blood river and the Pongolo.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    }
+  ],
+  "endDay": "1871-10-27"
+}

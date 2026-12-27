@@ -1,0 +1,41 @@
+{
+  "level": "area",
+  "polity": "basotho",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1836-01-01",
+      "lines": ["basotho-1836"],
+      "note": "Theal, vol. 2, pp. 401, 402 and 403. Theal places the Basotho here from 1836. The west edge is open: it runs to about Mekuatling. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1845-01-01",
+      "lines": ["basotho-1845"],
+      "note": "Theal, vol. 2, pp. 436 and 437; vol. 3, p. 296. Theal places the Basotho here from 1845. A hundred kraals lay west of the Warden line. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1858-09-29",
+      "lines": ["basotho-1858"],
+      "note": "Theal, vol. 4, pp. 74, 78, 79, 90 and 95. Theal places the Basotho here from 29 September 1858. Basuto also held Winburg farms beyond the line (vol. 4, p. 90). No line limits the area: Theal says that the Basuto lived beyond the line of 1858. No source draws the limits, so the shape is a rough polygon about the named places.",
+      "parts": [["nehemiah"]],
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1866-04-03",
+      "lines": ["basotho-1866"],
+      "note": "Theal, vol. 4, pp. 209, 270 and 271; vol. 5, p. 68. Theal places the Basotho here from 3 April 1866. Squatters held land beyond the line until Mar 1867. No line limits the area: Theal says that the Basuto lived beyond the line of 1866. No source draws the limits, so the shape is a rough polygon about the named places.",
+      "parts": [["makwai"]],
+      "precision": "day",
+      "source": "theal-history-1795"
+    }
+  ],
+  "endDay": "1868-03-12"
+}

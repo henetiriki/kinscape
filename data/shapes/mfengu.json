@@ -1,0 +1,51 @@
+{
+  "level": "area",
+  "polity": "mfengu",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1835-05-14",
+      "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "note": "Theal, vol. 2, pp. 113, 151 and 152. Theal places the Mfengu here from 14 May 1835, from D'Urban's plan. The inland edge is the line of the Peddie block of 1812.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1847-12-01",
+      "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "note": "Theal, vol. 3, pp. 63 and 188. Theal places the Mfengu here from December 1847. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
+      "parts": [["victoria-east"]],
+      "precision": "month",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1853-01-01",
+      "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "note": "Theal, vol. 3, pp. 109, 110 and 188. Theal places the Mfengu here from 1853. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "parts": [["fingo-tyumie"], ["fingo-queenstown"]],
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1858-01-01",
+      "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "note": "Theal, vol. 3, p. 205; vol. 5, pp. 44, 45 and 53. Theal places the Mfengu here from 1858. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "parts": [["fingo-tyumie"], ["fingo-queenstown"], ["fingo-butterworth"]],
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1865-01-01",
+      "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "note": "Theal, vol. 5, p. 53. Theal places the Mfengu here from 1865, from Wodehouse. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "parts": [["fingo-tyumie"], ["fingo-queenstown"], ["fingo-transkei"]],
+      "precision": "year",
+      "source": "theal-history-1795"
+    }
+  ],
+  "endDay": "1871-10-27"
+}

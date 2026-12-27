@@ -503,6 +503,30 @@
       "polity": "orange-free-state-republic",
       "validFrom": 73832,
       "validTo": 91460
+    },
+    {
+      "name": "South African Republic",
+      "polity": "south-african-republic",
+      "validFrom": 73064,
+      "validTo": 82281
+    },
+    {
+      "name": "Utrecht Republic",
+      "polity": "utrecht",
+      "validFrom": 74029,
+      "validTo": 75367
+    },
+    {
+      "name": "Lydenburg Republic",
+      "polity": "lydenburg",
+      "validFrom": 74860,
+      "validTo": 76064
+    },
+    {
+      "name": "Zoutpansberg",
+      "polity": "zoutpansberg",
+      "validFrom": 74903,
+      "validTo": 75254
     }
   ],
   "parents": [
@@ -1253,6 +1277,30 @@
       "type": "republic",
       "validFrom": 73832,
       "validTo": 91460
+    },
+    {
+      "polity": "south-african-republic",
+      "type": "republic",
+      "validFrom": 73064,
+      "validTo": 82281
+    },
+    {
+      "polity": "utrecht",
+      "type": "republic",
+      "validFrom": 74029,
+      "validTo": 75367
+    },
+    {
+      "polity": "lydenburg",
+      "type": "republic",
+      "validFrom": 74860,
+      "validTo": 76064
+    },
+    {
+      "polity": "zoutpansberg",
+      "type": "republic",
+      "validFrom": 74903,
+      "validTo": 75254
     }
   ]
 }

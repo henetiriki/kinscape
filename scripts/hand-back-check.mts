@@ -7,9 +7,9 @@ import { isHandBack } from '#ks/scripts/hand-back.mts';
 // fix. The run calls this script after it stages its fixes and before it commits them: it prints each
 // hand-back path that the index changes against <ref>, and exits 1 if there is one. The run undoes
 // each path, so no pushed commit holds a hand-back change.
-// A resolve conflict run calls it with `--merge <ref>` (.github/agent/resolve-conflict.md). A hand-back
-// path that `main` changed comes in with the merge, so the mode compares the index with the merge
-// that git makes (`git merge-tree`), and lists a path that is unmerged or that the run edited.
+// A resolve conflict run calls it with `--merge <ref>` (.github/agent/resolve-conflict.md). The merge
+// brings each hand-back path that `main` changed. So the mode compares the index with the merge that
+// git makes (`git merge-tree`). It lists a path that is unmerged and a path that the run edited.
 // Usage: node scripts/hand-back-check.mts [--merge] <ref>, with <ref> as origin/<branch>.
 
 type Git = (args: string[]) => string;
@@ -59,6 +59,21 @@ const againstMerge = (git: Git, ref: string): string[] => {
   return [...new Set([...staged, ...unmerged])].filter(isHandBack);
 };
 
+// Prints the verdict and returns the exit code: 1 if a hand-back path differs from `from`.
+const report = (found: string[], from: string): number => {
+  if (found.length === 0) {
+    console.log(`Hand back: no staged hand-back path differs from ${from}.`);
+
+    return 0;
+  }
+
+  console.log(
+    `Hand back: these staged hand-back paths differ from ${from}:\n${found.join('\n')}`
+  );
+
+  return 1;
+};
+
 export const run = (args: string[], git: Git): number => {
   const merge = args[0] === '--merge';
   const [ref] = merge ? args.slice(1) : args;
@@ -73,29 +88,7 @@ export const run = (args: string[], git: Git): number => {
     ? againstMerge(git, ref)
     : stagedAgainst(git, ref).filter(isHandBack);
 
-  if (merge) {
-    const from = `the merge of HEAD and ${ref}`;
-
-    console.log(
-      found.length === 0
-        ? `Hand back: no staged hand-back path differs from ${from}.`
-        : `Hand back: these hand-back paths differ from ${from}:\n${found.join('\n')}`
-    );
-
-    return found.length === 0 ? 0 : 1;
-  }
-
-  if (found.length === 0) {
-    console.log(`Hand back: no staged hand-back path differs from ${ref}.`);
-
-    return 0;
-  }
-
-  console.log(
-    `Hand back: these staged hand-back paths differ from ${ref}:\n${found.join('\n')}`
-  );
-
-  return 1;
+  return report(found, merge ? `the merge of HEAD and ${ref}` : ref);
 };
 
 /* v8 ignore next 9 -- only true when run directly with node, not when imported */

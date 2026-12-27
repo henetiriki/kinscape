@@ -2995,6 +2995,12 @@ describe('the resolve-conflict workflow', () => {
     );
     expect(at(check)).toBeLessThan(at('git commit --no-edit'));
     expect(text.split(check)).toHaveLength(3);
+    // A rule file that the PR changed stays marked: its checkout would load the PR's copy.
+    expect(at('git diff --name-only origin/main...HEAD')).toBeLessThan(
+      at('git update-index --no-skip-worktree')
+    );
+    expect(text).toContain('git diff --name-only HEAD...origin/main');
+    expect(text).toContain('If both lists hold an `S` file, push nothing.');
     expect(skill).toContain(
       '1. If the PR has the `resolve-conflict` label, stop.'
     );

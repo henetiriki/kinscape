@@ -96,9 +96,12 @@ describe('hand-back-check', () => {
     });
 
     it('reads the tree from a merge that exits 1 on a conflict', () => {
-      const git = fake(new Map([[DIFF.join(' '), 'app/page.tsx\0']]), true);
+      const git = vi.fn(
+        fake(new Map([[DIFF.join(' '), '.github/agent/a.md\0']]), true)
+      );
 
-      expect(run(['--merge', 'origin/main'], git)).toBe(0);
+      expect(run(['--merge', 'origin/main'], git)).toBe(1);
+      expect(git).toHaveBeenNthCalledWith(2, DIFF);
     });
 
     it('fails for an unmerged hand-back path and for an edited one, each once', () => {
@@ -114,7 +117,7 @@ describe('hand-back-check', () => {
 
       expect(run(['--merge', 'origin/main'], git)).toBe(1);
       expect(console.log).toHaveBeenCalledExactlyOnceWith(
-        'Hand back: these hand-back paths differ from the merge of HEAD and origin/main:\n.github/agent/a.md\n.claude/rules/topics/b.md'
+        'Hand back: these staged hand-back paths differ from the merge of HEAD and origin/main:\n.github/agent/a.md\n.claude/rules/topics/b.md'
       );
     });
 

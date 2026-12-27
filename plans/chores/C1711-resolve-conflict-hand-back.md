@@ -31,7 +31,7 @@ D1 to D4 are open drift items from the refresh.
 
 **D1 · How the run tells a hand-back path that `main` changed from one that it edited** · Decides: Tech lead
 
-"What to change" asks for this choice. `hand-back:check -- origin/<branch>` also lists each hand-back path that `main` brings in.
+"What to change" asks for this choice. `hand-back:check -- origin/<branch>` also lists each hand-back path that `main` changes.
 
 - **A.** A `--merge <ref>` mode of `hand-back:check` compares the index with git's own merge (`git merge-tree --write-tree`). The run calls it after the merge and before the commit. It lists a conflict in a hand-back path and a later edit of one. Cost: about 40 lines of script and tests, which CI builds.
 - **B.** `resolve-conflict.md` tells the run to match each path of `git diff --name-only --diff-filter=U` against `HAND_BACK` itself. No script. Only the prompt rule guards a check fix.
@@ -109,3 +109,7 @@ Step 6 names `/build-local` and `/fix-review-local` for a `hand-back` PR. "What 
 | Constraints: owner and fork conditions stay; fix-review workflow stays | `load-agent-files.test.ts`: the `if:` assertions; review of the diff                      |
 
 ## Deviations
+
+- The skill says to ask the tech lead about a hunk, in place of the abort step of `resolve-conflict.md`: a local session can ask.
+- The skill says to tell the tech lead in the session if the merge or the push fails, as `fix-review-local` does.
+- `resolve-conflict.md` stops, before the merge, if the PR and `main` both changed an `S` file. The `S` checkout would load the PR's copy of a rule file into a live CI run ([security.md](../../.claude/rules/topics/security.md#workflows)). It clears the mark only for an `S` file that only `main` changed.

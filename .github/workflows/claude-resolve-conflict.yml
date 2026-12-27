@@ -1,9 +1,9 @@
 name: 'Claude: Resolve conflict'
 
 # The title shown for each run in the Actions tab:
-#   "Resolve conflict: <title>"         - the repo owner (the tech lead) added the label `resolve-conflict`
-#                                         to an open PR, a draft or a `hand-back` too, from a branch in this
-#                                         repo, so Claude merges main into its branch
+#   "Resolve conflict: <title>"         - the repo owner added the label `resolve-conflict` to an open PR
+#                                         from a branch in this repo (a draft or a `hand-back` too).
+#                                         Claude merges main into its branch.
 #   "Skipped Resolve conflict: <title>" - anything else (another label, another person's, a fork), so
 #                                         nothing runs
 # This repeats the `if:` of the `resolve` job (run-name cannot see job results): change them together.
@@ -18,7 +18,7 @@ run-name: >-
   }}
 
 # The label is one click and needs no wording. As claude-fix-review.yml, but a draft runs too: a
-# draft plan PR falls behind main as well. A `hand-back` PR runs too: the run edits no hand-back path
+# draft plan PR is behind main as well. A `hand-back` PR runs too: the run edits no hand-back path
 # and stops on a conflict in one (.github/agent/resolve-conflict.md).
 #
 # The one exception to "Never `pull_request_target`": GitHub runs no `pull_request` workflow on a

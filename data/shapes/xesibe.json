@@ -1,0 +1,15 @@
+{
+  "level": "area",
+  "polity": "xesibe",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1844-01-01",
+      "lines": ["xesibe-area"],
+      "note": "Theal, vol. 5, pp. 63 and 202; vol. 3, p. 223. Theal places the Xesibe here from 1844. Jojo asked for protection in 1847. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    }
+  ],
+  "endDay": "1871-10-27"
+}

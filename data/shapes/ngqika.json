@@ -1,5 +1,5 @@
 {
-  "endDay": "1847-12-17",
+  "endDay": "1871-10-27",
   "level": "area",
   "polity": "ngqika",
   "shapes": [
@@ -47,6 +47,30 @@
       ],
       "note": "Theal, vol. 2, p. 125. Theal places the Ngqika here from 17 September 1835, the agreement of D'Urban.",
       "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1847-12-17",
+      "lines": ["amathole-north", "kat-west", "debe", "debe-pirie"],
+      "note": "Theal, vol. 3, pp. 55, 57 and 94. Theal places the Ngqika here from 17 December 1847. Theal gives no limits between the clans, so the shape is the Amatola of the shape of 1819.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1853-03-09",
+      "lines": ["kei-middle", "ngqika-open-land"],
+      "note": "Theal, vol. 3, pp. 108 and 109. Theal places the Ngqika here from 9 March 1853, from Cathcart's terms. Theal names no limit towards the sea, so the west edge is a rough line.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1858-01-01",
+      "lines": ["cathcart-district"],
+      "note": "Theal, vol. 3, pp. 201 and 203; vol. 5, p. 52. Theal places the Ngqika here from 1858. Theal cites the Cape governor of 1865 for the district. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "precision": "year",
       "source": "theal-history-1795"
     }
   ]

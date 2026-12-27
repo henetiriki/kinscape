@@ -1,0 +1,23 @@
+{
+  "level": "area",
+  "polity": "swazi",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1840-01-01",
+      "lines": ["pongolo", "swazi-east", "swazi-north"],
+      "note": "Theal, vol. 4, pp. 149, 231 and 148. Theal places the Swazi here from 1840. Theal gives no limit on the east, so the shape runs to the Lebombo. No source gives a north limit or the republic's border, so the shape ends about 50 km from the Pongolo. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1855-01-01",
+      "lines": ["pongolo-north", "swazi-east-2", "swazi-north-2"],
+      "note": "Theal, vol. 4, pp. 231, 149 and 162. Theal places the Swazi here from 1855. Theal places the Swazi here in 1869 (vol. 4, p. 228). No source gives a north limit or the republic's border, so the shape ends about 50 km from the Pongolo. The strip on the north bank is a belt of 0.12 degrees. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    }
+  ],
+  "endDay": "1871-10-27"
+}

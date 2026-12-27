@@ -1,0 +1,32 @@
+{
+  "level": "area",
+  "polity": "tlokwa",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1836-01-01",
+      "lines": ["tlokwa-imparani"],
+      "note": "Theal, vol. 2, pp. 283 and 436; vol. 3, p. 297. Theal places the Tlokwa here from 1836. Warden gave Sikonyela a reserve in 1849. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1853-01-01",
+      "lines": ["tlokwa-herschel"],
+      "note": "Theal, vol. 3, p. 344; vol. 4, pp. 78 and 94. Theal places the Tlokwa here from 1853. Theal's accounts of the move of Lehana disagree (vol. 4, p. 94; vol. 5, p. 68). No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "parts": [["tlokwa-nomansland-west"]],
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1869-03-01",
+      "lines": ["tlokwa-nomansland-east"],
+      "note": "Theal, vol. 5, p. 68; vol. 4, p. 308. Theal places the Tlokwa here from March 1869, from Wodehouse's grant. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    }
+  ],
+  "endDay": "1871-10-27"
+}

@@ -1,0 +1,40 @@
+{
+  "level": "area",
+  "polity": "taung",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1837-01-01",
+      "lines": ["taung-mekuatling"],
+      "note": "Theal, vol. 2, pp. 402 and 434. Theal places the Taung here from 1837. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1845-01-01",
+      "lines": ["taung-mekuatling"],
+      "note": "Theal, vol. 3, p. 338. Theal places the reserve of Tulu at the head of the Coal Spruit from the visit of Joubert in 1845. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "parts": [["taung-coal-spruit"]],
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1853-04-01",
+      "lines": ["taung-mekuatling"],
+      "note": "Theal, vol. 3, p. 338; vol. 4, pp. 266 and 311. Theal places the Taung here from April 1853. Molitsane held Mekuatling from 1837. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1869-01-01",
+      "lines": ["taung-koranaberg"],
+      "note": "Theal, vol. 4, pp. 310, 311, 313 and 317. Theal places the Taung here from 1869, from Bowker's order. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    }
+  ],
+  "endDay": "1871-10-27"
+}

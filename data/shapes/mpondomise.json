@@ -1,0 +1,15 @@
+{
+  "level": "area",
+  "polity": "mpondomise",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1844-01-01",
+      "lines": ["mpondomise-area"],
+      "note": "Theal, vol. 5, pp. 62, 63, 184, 188 and 190. Theal places the Mpondomise here from 1844. District names are from the 1870s. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    }
+  ],
+  "endDay": "1871-10-27"
+}

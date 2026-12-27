@@ -1,0 +1,15 @@
+{
+  "level": "area",
+  "polity": "bhaca",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1840-01-01",
+      "lines": ["bhaca-area"],
+      "note": "Theal, vol. 2, p. 358; vol. 5, pp. 188 and 63. Theal places the Bhaca here from 1840. The Mount Frere limits are from 1876. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    }
+  ],
+  "endDay": "1871-10-27"
+}

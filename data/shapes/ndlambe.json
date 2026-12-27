@@ -1,5 +1,5 @@
 {
-  "endDay": "1847-12-17",
+  "endDay": "1871-10-27",
   "level": "area",
   "polity": "ndlambe",
   "shapes": [
@@ -53,6 +53,23 @@
       "note": "Theal, vol. 2, pp. 125, 126 and 130. Theal places the Ndlambe here from 17 September 1835, the agreement of D'Urban.",
       "parts": [["nahoon-lower", "kei-lower", "kei-road"]],
       "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1847-12-17",
+      "lines": ["ndlambe-gonubie"],
+      "note": "Theal, vol. 3, pp. 31, 47, 55 and 56. Theal places the Ndlambe here from 17 December 1847. The forts of 1848 name the places. The inland edge is a line between the forts.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1858-08-01",
+      "lines": ["umkayi-locations"],
+      "note": "Theal, vol. 3, pp. 204 and 205; vol. 5, p. 45. Theal places the Ndlambe here from August 1858. The source gives no limit of the locations in British Kaffraria. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
+      "parts": [["idutywa"]],
+      "precision": "month",
       "source": "theal-history-1795"
     }
   ]

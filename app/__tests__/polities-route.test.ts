@@ -617,6 +617,40 @@ it.each([
   }
 );
 
+/** The keys of the edges that exactly `owned` own, on `isoDate`. */
+const sharedEdges = (isoDate: string, ...owned: string[]) =>
+  [...edgesOn(versionsOn(toDay(isoDate))).entries()]
+    .filter(
+      ([, { owners }]) =>
+        [...owners]
+          .map(({ polity }) => polity)
+          .toSorted()
+          .join() === owned.toSorted().join()
+    )
+    .map(([key]) => key);
+
+// BND-05
+it('moves the border that Natal shares with the Free State on drakensberg-north to the South African Republic on 1870-02-19, and draws it solid', async () => {
+  const before = sharedEdges(
+    '1870-02-18',
+    'colony-of-natal',
+    'orange-free-state-republic'
+  );
+  const after = new Set(
+    sharedEdges('1870-03-01', 'colony-of-natal', 'south-african-republic')
+  );
+  const moved = before.filter(key => after.has(key));
+
+  expect(moved.length).toBeGreaterThan(0);
+
+  const lines = await linesOn('1870-03-01');
+  const confidence = moved.map(
+    key => lines.find(line => edgesOfLines([line]).includes(key))?.confidence
+  );
+
+  expect(new Set(confidence)).toEqual(new Set(['high']));
+});
+
 // BND-01, BND-02
 it('draws Natalia from 1839-03-01, and Natal until 1871-10-26', async () => {
   expect(await namesOf('1839-02-28', NATAL)).toEqual([]);

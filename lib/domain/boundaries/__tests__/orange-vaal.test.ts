@@ -9,8 +9,9 @@ import {
   expectDashedSpans,
   expectShapeStart,
   holds,
+  noticeNames,
   PHILIPPOLIS as PHILIPPOLIS_POSITION,
-  shapesOfAny,
+  sortedShapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   BEERSHEBA,
@@ -32,7 +33,7 @@ import {
 } from '@ks/lib/domain/boundaries/__tests__/points';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
-import { chainOf, chainOn, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
+import { chainOf, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
 const [latitude, longitude] = PHILIPPOLIS_POSITION;
 const PHILIPPOLIS = { latitude, longitude };
@@ -42,16 +43,11 @@ const REPUBLIC = 'orange-free-state-republic';
 const BASUTOLAND = 'lesotho';
 
 /** The shapes of the three Polities before the Cape takes Basutoland. Basutoland has later shapes from 1910. */
-const SHAPES = shapesOfAny(ORANGE_VAAL)
-  .filter(({ validFrom }) => validFrom < toDay('1900-01-01'))
-  .toSorted(
-    (a, b) => a.validFrom - b.validFrom || a.polity.localeCompare(b.polity)
-  );
+const SHAPES = sortedShapesOf(ORANGE_VAAL).filter(
+  ({ validFrom }) => validFrom < toDay('1900-01-01')
+);
 
 const CONFIGS = configShapesOf(ORANGE_VAAL);
-
-const noticeNames = (point: Point, date: string) =>
-  chainOn(point, toDay(date), DATA).map(({ name, type }) => [name, type]);
 
 /** The names of all Polities in the popup, with no area. */
 const orangeVaalAt = (point: Point, date: string): (string | undefined)[] =>

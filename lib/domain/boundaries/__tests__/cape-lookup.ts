@@ -28,6 +28,16 @@ export const shapesOfAny = (ids: readonly string[]) =>
     .filter(({ polity }) => ids.includes(polity))
     .toSorted((a, b) => a.validFrom - b.validFrom);
 
+/** The shapes of the Polities in `ids`, in date order, and in name order on one day. */
+export const sortedShapesOf = (ids: readonly string[]) =>
+  shapesOfAny(ids).toSorted(
+    (a, b) => a.validFrom - b.validFrom || a.polity.localeCompare(b.polity)
+  );
+
+/** The name and type of each row of the popup at a place on a date, areas too. */
+export const noticeNames = (point: Point, date: string) =>
+  chainOn(point, toDay(date), DATA).map(({ name, type }) => [name, type]);
+
 /** The shapes of a Polity, in date order. */
 export const shapesOf = (polity: string) => shapesOfAny([polity]);
 

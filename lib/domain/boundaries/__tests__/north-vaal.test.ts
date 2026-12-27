@@ -8,7 +8,8 @@ import {
   DATA,
   expectDashedSpans,
   expectShapeStart,
-  shapesOfAny,
+  noticeNames,
+  sortedShapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   HOEDSPRUIT,
@@ -28,23 +29,17 @@ import {
   VOLKSRUST,
   VRYHEID,
 } from '@ks/lib/domain/boundaries/__tests__/points';
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
-import { chainOf, chainOn, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
+import { chainOf, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
 const REPUBLIC = 'south-african-republic';
 const UTRECHT_REPUBLIC = 'utrecht';
 const LYDENBURG_REPUBLIC = 'lydenburg';
 const ZOUTPANSBERG = 'zoutpansberg';
 
-const SHAPES = shapesOfAny(NORTH_VAAL).toSorted(
-  (a, b) => a.validFrom - b.validFrom || a.polity.localeCompare(b.polity)
-);
+const SHAPES = sortedShapesOf(NORTH_VAAL);
 
 const CONFIGS = configShapesOf(NORTH_VAAL);
-
-const noticeNames = (point: Point, date: string) =>
-  chainOn(point, toDay(date), DATA).map(({ name, type }) => [name, type]);
 
 /** The names of the four Polities and the Zulu area in the popup. */
 const namesAt = (point: Point, date: string): (string | undefined)[] =>
@@ -79,9 +74,7 @@ describe('the South African Republic, Utrecht, Lydenburg and Zoutpansberg, 1852 
     [PRETORIA, '1871-10-26', ['South African Republic']],
     [PRETORIA, '1871-10-27', []],
   ])('names %j on %s: %j', (point, date, names) => {
-    expect(
-      namesAt(point, date).filter(name => name !== 'Approximate area')
-    ).toEqual(names);
+    expect(namesAt(point, date)).toEqual(names);
   });
 
   // BND-02
@@ -182,6 +175,7 @@ describe('the South African Republic, Utrecht, Lydenburg and Zoutpansberg, 1852 
     expect(noteOf('1858-01-15', REPUBLIC)).toContain('last talks');
     expect(noteOf('1858-01-15', REPUBLIC)).toContain('no day of union');
     expect(noteOf('1860-04-04', REPUBLIC)).toContain('Wakkerstroom');
+    expect(noteOf('1861-08-05', REPUBLIC)).toContain('Wakkerstroom');
     expect(noteOf('1861-08-05', REPUBLIC)).toContain('Ketshwayo');
     expect(noteOf('1861-08-05', REPUBLIC)).toContain('February 1865');
     expect(noteOf('1869-07-29', REPUBLIC)).toContain('independent');

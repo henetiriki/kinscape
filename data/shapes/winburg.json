@@ -12,6 +12,7 @@
         "vaal-lower",
         "vet",
         "vaal-caledon-watershed",
+        "-drakensberg-central",
         "-drakensberg-north",
         "buffalo-vaal"
       ],

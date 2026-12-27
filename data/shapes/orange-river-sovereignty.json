@@ -1,0 +1,36 @@
+{
+  "endDay": "1854-02-23",
+  "polity": "orange-river-sovereignty",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1848-02-03",
+      "lines": [
+        "vaal-source",
+        "vaal-upper",
+        "vaal-middle",
+        "vaal-lower",
+        "vaal-below-vet",
+        "vaal-douglas",
+        "vaal-orange",
+        "orange-douglas",
+        "orange-griqua",
+        "orange-bethulie",
+        "orange-kraai",
+        "orange-zastron",
+        "orange-herschel",
+        "orange-upper",
+        "orange-source",
+        "orange-drakensberg",
+        "-drakensberg-caledon",
+        "-drakensberg-south",
+        "-drakensberg-central",
+        "-drakensberg-north",
+        "buffalo-vaal"
+      ],
+      "note": "Theal, vol. 3, pp. 267 and 302. Smith proclaimed the Sovereignty over the whole country between the Orange and the Vaal, east to the Drakensberg. The proclamation covers the reserves, so the shape holds them. The African areas draw on top. The Warden line of 18 December 1849 moves no border of the Sovereignty (vol. 3, pp. 296 and 297). Theal gives no points of the border. The line follows the rivers and the range that he names. Theal wrote as a colonial historian.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    }
+  ]
+}

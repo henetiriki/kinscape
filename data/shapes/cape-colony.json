@@ -274,6 +274,8 @@
         "buffels-koperberg",
         "zak-mouth",
         "pramberg",
+        "orange-griqua",
+        "orange-bethulie",
         "orange-kraai",
         "kraai-orange",
         "stormberg-east",
@@ -316,6 +318,9 @@
       "from": "1847-12-17",
       "lines": [
         "orange-atlantic",
+        "orange-douglas",
+        "orange-griqua",
+        "orange-bethulie",
         "orange-kraai",
         "kraai-orange",
         "stormberg-east",
@@ -337,6 +342,9 @@
       "from": "1848-01-14",
       "lines": [
         "orange-atlantic",
+        "orange-douglas",
+        "orange-griqua",
+        "orange-bethulie",
         "orange-kraai",
         "kraai-orange",
         "stormberg-east",
@@ -359,6 +367,9 @@
       "from": "1853-01-01",
       "lines": [
         "orange-atlantic",
+        "orange-douglas",
+        "orange-griqua",
+        "orange-bethulie",
         "orange-kraai",
         "kraai-orange",
         "stormberg-indwe",
@@ -375,7 +386,7 @@
         "sea-south"
       ],
       "parts": [["east-london-circle"]],
-      "note": "Theal, vol. 3, pp. 107 and 110. The forfeited Tembu land becomes the division of Queenstown. Theal gives only the year, and no proclamation and no line, so the shape starts on 1 January 1853. The date is only the year. The east border follows the Indwe and the White Kei. VMAP0 draws the Indwe only from 27.44\u00b0 E, 31.80\u00b0 S. The line above that, and the line along the Stormberg, are estimates.",
+      "note": "Theal, vol. 3, pp. 107 and 110. The forfeited Tembu land becomes the division of Queenstown. Theal gives only the year, and no proclamation and no line, so the shape starts on 1 January 1853. The date is only the year. The east border follows the Indwe and the White Kei. VMAP0 draws the Indwe only from 27.44° E, 31.80° S. The line above that, and the line along the Stormberg, are estimates.",
       "precision": "year",
       "source": "theal-history-1795"
     },
@@ -384,6 +395,9 @@
       "from": "1854-03-07",
       "lines": [
         "orange-atlantic",
+        "orange-douglas",
+        "orange-griqua",
+        "orange-bethulie",
         "orange-kraai",
         "kraai-orange",
         "stormberg-indwe",
@@ -406,6 +420,9 @@
       "from": "1859-07-09",
       "lines": [
         "orange-atlantic",
+        "orange-douglas",
+        "orange-griqua",
+        "orange-bethulie",
         "orange-kraai",
         "kraai-orange",
         "stormberg-indwe",
@@ -427,6 +444,9 @@
       "from": "1866-04-17",
       "lines": [
         "orange-atlantic",
+        "orange-douglas",
+        "orange-griqua",
+        "orange-bethulie",
         "orange-kraai",
         "kraai-orange",
         "stormberg-indwe",

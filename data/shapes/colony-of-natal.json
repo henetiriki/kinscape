@@ -7,6 +7,8 @@
       "from": "1843-05-12",
       "lines": [
         "drakensberg-south",
+        "drakensberg-caledon",
+        "drakensberg-orange",
         "drakensberg-lesotho",
         "mzimvubu-upper",
         "mzimvubu-lower",
@@ -25,7 +27,10 @@
       "from": "1843-10-05",
       "lines": [
         "drakensberg-north",
+        "drakensberg-central",
         "drakensberg-south",
+        "drakensberg-caledon",
+        "drakensberg-orange",
         "drakensberg-lesotho",
         "mzimvubu-upper",
         "mzimvubu-lower",
@@ -44,7 +49,10 @@
       "from": "1844-11-23",
       "lines": [
         "drakensberg-north",
+        "drakensberg-central",
         "drakensberg-south",
+        "drakensberg-caledon",
+        "drakensberg-orange",
         "mzimkulu-west",
         "mzimkulu-middle",
         "mzimkulu-lower",
@@ -61,7 +69,10 @@
       "from": "1845-08-21",
       "lines": [
         "drakensberg-north",
+        "drakensberg-central",
         "drakensberg-south",
+        "drakensberg-caledon",
+        "drakensberg-orange",
         "mzimkulu-west",
         "mzimkulu-middle",
         "mzimkulu-lower",
@@ -78,7 +89,10 @@
       "from": "1865-09-13",
       "lines": [
         "drakensberg-north",
+        "drakensberg-central",
         "drakensberg-south",
+        "drakensberg-caledon",
+        "drakensberg-orange",
         "mzimkulu-west",
         "mzimkulu-middle",
         "alfred-county",

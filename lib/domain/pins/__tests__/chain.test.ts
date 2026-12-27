@@ -473,8 +473,8 @@ describe('the chain on the data of main', () => {
   });
 
   // PIN-05
-  it('says that no boundary is known for a Pin at Johannesburg dated 1850', () => {
-    const parts = over(JOHANNESBURG, '1850-01-01', '1851-01-01');
+  it('says that no boundary is known for a Pin at Johannesburg dated 1820', () => {
+    const parts = over(JOHANNESBURG, '1820-01-01', '1821-01-01');
 
     expect(chainRowsOf(parts)).toEqual([]);
     expect(savedText(parts)).toBe('Pin saved. No boundary known on its date');

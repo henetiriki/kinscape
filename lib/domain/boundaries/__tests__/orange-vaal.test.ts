@@ -8,7 +8,7 @@ import {
   DATA,
   expectShapeStart,
   holds,
-  namesAt,
+  PHILIPPOLIS as PHILIPPOLIS_POSITION,
   shapesOfAny,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
@@ -33,14 +33,12 @@ import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { chainOf, chainOn, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
-const PHILIPPOLIS = { latitude: -30.2, longitude: 25.27 };
+const [latitude, longitude] = PHILIPPOLIS_POSITION;
+const PHILIPPOLIS = { latitude, longitude };
 
 const SOVEREIGNTY = 'orange-river-sovereignty';
 const REPUBLIC = 'orange-free-state-republic';
 const BASUTOLAND = 'lesotho';
-
-const orangeVaalAt = (point: Point, date: string): string[] =>
-  namesAt(ORANGE_VAAL, point, date);
 
 /** The shapes of the three Polities before the Cape takes Basutoland. Basutoland has later shapes from 1910. */
 const SHAPES = shapesOfAny(ORANGE_VAAL)
@@ -53,6 +51,12 @@ const CONFIGS = configShapesOf(ORANGE_VAAL);
 
 const noticeNames = (point: Point, date: string) =>
   chainOn(point, toDay(date), DATA).map(({ name, type }) => [name, type]);
+
+/** The names of all Polities in the popup, with no area. */
+const orangeVaalAt = (point: Point, date: string): (string | undefined)[] =>
+  noticeNames(point, date)
+    .filter(([, type]) => type !== 'Approximate area')
+    .map(([name]) => name);
 
 describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 1848 to 1871', () => {
   // MAP-06
@@ -104,14 +108,10 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
 
   // BND-01
   it('gives a Pin at Bloemfontein dated 1870 the Free State', () => {
-    const span = {
-      validFrom: toDay('1870-01-01'),
-      validTo: toDay('1870-01-02'),
-    };
-    const date = span as unknown as Pin['date'];
+    const date = fuzzyDateOf('EXACT', '1870') as unknown as Pin['date'];
 
     expect(
-      chainRowsOf(chainOf({ date }, span, BLOEMFONTEIN, DATA)).map(
+      chainRowsOf(chainOf({ date }, date, BLOEMFONTEIN, DATA)).map(
         ({ name }) => name
       )
     ).toEqual(['Orange Free State']);

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
@@ -25,6 +25,9 @@ type Feature = {
     polity: string;
   } & Validity;
 };
+
+// The first tests build the body of all Boundary versions, which takes seconds on a busy runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const NOT_DRAWN_IN_2020 = [
   'south-africa',

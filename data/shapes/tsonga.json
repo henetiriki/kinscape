@@ -1,0 +1,23 @@
+{
+  "endDay": "1871-10-27",
+  "level": "area",
+  "polity": "tsonga",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1836-01-01",
+      "lines": ["tsonga-1836"],
+      "note": "Theal, vol. 2, pp. 272 and 277. Theal places the Magwamba south-east of the Zoutpansberg, seven days' travel from Triechard's camp towards Delagoa Bay, from Potgieter's party of 1836. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1864-01-01",
+      "lines": ["tsonga-goedewensch"],
+      "note": "Theal, vol. 4, pp. 214, 215 and 217. Theal places the Magwamba east of Schoemansdal in the Zoutpansberg, at Goedewensch under Albasini. The shape overlaps the Venda area. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    }
+  ]
+}

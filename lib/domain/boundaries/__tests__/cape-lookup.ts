@@ -10,6 +10,8 @@ import {
   boundaryCoverage,
   nearestBorders,
 } from '@ks/lib/domain/map/coverage.mts';
+import { chainOn } from '@ks/lib/domain/pins/chain.mts';
+import { current } from '@ks/lib/domain/validity/validity.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
 
 export const DATA = loadAppData();
@@ -26,6 +28,8 @@ export const CAPE_TOWN: Position = [-33.9249, 18.4241];
 export const FORT_BEAUFORT: Position = [-32.7833, 26.6333];
 export const PEDDIE: Position = [-33.195, 27.12];
 export const KING_WILLIAMS_TOWN: Position = [-32.8833, 27.4];
+export const GRIQUATOWN: Position = [-28.85, 23.25];
+export const PHILIPPOLIS: Position = [-30.2, 25.27];
 
 export const at = ([latitude, longitude]: Position, date: string) =>
   politiesAt({ latitude, longitude }, toDay(date), DATA);
@@ -36,6 +40,16 @@ export const AREAS = DATA.boundaries.filter(({ level }) => level === 'area');
 export const areasAt = (place: Position, date: string) =>
   at(place, date)
     .filter(({ type }) => type === 'area')
+    .map(({ polity }) => polity)
+    .toSorted((a, b) => a.localeCompare(b));
+
+/** The popup rows at a place on a date. */
+export const rowsAt = ([latitude, longitude]: Position, date: string) =>
+  chainOn({ latitude, longitude }, toDay(date), DATA);
+
+/** The Polity ids of the `areas` that the map draws on a date, in order. */
+export const drawnOf = (areas: typeof AREAS, date: string) =>
+  current(areas, toDay(date))
     .map(({ polity }) => polity)
     .toSorted((a, b) => a.localeCompare(b));
 

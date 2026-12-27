@@ -1,0 +1,15 @@
+{
+  "endDay": "1871-10-27",
+  "level": "area",
+  "polity": "pedi",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1846-01-01",
+      "lines": ["pedi-lulu"],
+      "note": "Theal, vol. 2, p. 443; vol. 3, p. 374; vol. 4, p. 41. Theal places the Bapedi in the Lulu mountains, east of the Olifants river. Theal gives no year for the return of Sekwati. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    }
+  ]
+}

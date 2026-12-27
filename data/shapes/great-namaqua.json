@@ -1,5 +1,5 @@
 {
-  "endDay": "1847-12-17",
+  "endDay": "1871-10-27",
   "level": "area",
   "polity": "great-namaqua",
   "shapes": [
@@ -10,6 +10,22 @@
       "note": "Stow, pp. 253 and 254; Theal, vol. 3, pp. 40 and 48, \"about twenty years\" before 1761. Stow places the Great Namaqua north of the Orange along the coast, towards the Damara country, from 1741. The date is only the year. The north is open. Theal (vol. 3) says that the smallpox of 1755 reached Great Namaqualand at least to the twenty-sixth parallel, so the shape ends at 26° S. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places.",
       "precision": "year",
       "source": "stow-native-races"
+    },
+    {
+      "confidence": "low",
+      "from": "1847-12-17",
+      "lines": ["orange-namaqua", "great-namaqua-1847-north"],
+      "note": "Theal, vol. 5, pp. 316, 317 and 318. Theal places the Nama clans at Bethany, Gibeon and Hoachanas, and Jonker Afrikaner at Okahandja with the conquered Herero, north of the Orange. The shape uses one Polity for all of them. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1863-01-01",
+      "lines": ["orange-namaqua", "great-namaqua-1863-north"],
+      "note": "Theal, vol. 5, pp. 319, 321 and 334. Theal places the Nama at Bethany, Beersheba, Gibeon, Windhoek and the Bondelzwarts, and at Gobabis and the Bokberg in the north-east. The war to 1870 freed the Herero (vol. 5, p. 345), so the shape ends south of Okahandja. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795"
     }
   ]
 }

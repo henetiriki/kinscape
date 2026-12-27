@@ -1,5 +1,5 @@
 {
-  "endDay": "1847-12-17",
+  "endDay": "1871-10-27",
   "level": "area",
   "polity": "griqua",
   "shapes": [
@@ -18,6 +18,40 @@
       "note": "Theal, vol. 2, pp. 58 and 415; pp. 412 and 413, from treaties. Theal places the Griqua here from 1 January 1826, at Griquatown and Campbell, from the Orange to Platberg on the Vaal, and at Philippolis, between the Riet and the Orange. The shape has two parts, each a rough polygon. The north edge of the Philippolis part is a straight line.",
       "parts": [["orange-philippolis", "philippolis-north"]],
       "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1847-12-17",
+      "lines": ["griquatown"],
+      "note": "Theal, vol. 2, pp. 431 and 432; vol. 3, pp. 263 and 339; vol. 4, p. 93. Theal places the Griqua about Philippolis, between the Orange and the Riet, east to the Kromme-Elleboog and Bethulie. The treaty of 1845 names the reserve. Theal also places them at Campbell and Griquatown. The shape has two parts, as in 1826. The north edge of the Philippolis part is a straight line.",
+      "parts": [["orange-philippolis", "philippolis-north"]],
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1861-12-26",
+      "lines": ["griquatown"],
+      "note": "Theal, vol. 3, p. 301; vol. 4, pp. 111 and 345; the day of the sale of Philippolis is in vol. 4, p. 95. Theal places the Griqua at Campbell and Griquatown, north of the Orange and west of the Vaal, under Cornelis Kok and then Adam Kok. The Philippolis part ends on the day of the sale.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1862-01-01",
+      "lines": ["griquatown-town"],
+      "note": "Theal, vol. 4, pp. 343, 345 and 348. Theal places the Griqua at Griquatown, north of the Orange and west of the Vaal, under Waterboer: 500 to 600 people in 1870. The Campbell people left with Adam Kok in 1862 (vol. 4, p. 111). The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1863-01-01",
+      "lines": ["griquatown-town"],
+      "note": "Theal, vol. 4, p. 95; vol. 5, p. 67; the date is in vol. 4, p. 94. Theal places the Griqua at Griquatown, and in the districts of Kokstad and Umzimkulu, east of the Umzimvubu, where Wodehouse located them. The Kokstad part is a rough polygon. It can overlap the Mpondo area and the Colony of Natal. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["kokstad-umzimkulu"]],
+      "precision": "month",
       "source": "theal-history-1795"
     }
   ]

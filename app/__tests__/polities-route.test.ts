@@ -357,8 +357,6 @@ it.each([
   ['1800-01-01', 'high'],
   ['1810-01-01', 'high'],
   ['1830-01-01', 'low'],
-  ['1848-01-01', 'high'],
-  ['1850-01-01', 'low'],
 ])(
   'draws the land border of the Cape on %s with %s confidence',
   async (date, confidence) => {

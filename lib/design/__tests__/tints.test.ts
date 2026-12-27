@@ -44,7 +44,9 @@ describe('neighbourProblems', () => {
         tints,
         BEFORE
       )
-    ).toHaveLength(1);
+    ).toEqual([
+      'cape-colony and colony-of-natal share a border from 1879-10-01, with a colour distance of 1.8',
+    ]);
   });
 
   it('gives no message for two tints that are 6 or more apart', () => {

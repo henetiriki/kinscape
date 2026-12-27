@@ -63,8 +63,8 @@ const borderStarts = (
 
 /**
  * One message per pair of Polities that share a border before `before` and have tints under 6.0 apart.
- * Two spans of two Polities share a border if they name one line on one day. The spans are indexed by
- * line, so there is no loop over all pairs of shapes.
+ * Two spans of two Polities share a border if they name one line on one day. The check indexes the spans
+ * by line, so it makes no loop over all pairs of shapes.
  */
 export const neighbourProblems = (
   spans: TintSpan[],

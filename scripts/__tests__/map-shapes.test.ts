@@ -509,7 +509,7 @@ const committed = readConfigs('.').flatMap(({ polity, shapes }) =>
 
 // BND-01
 it('gives each committed shape a note with a page, and a precision', () => {
-  expect(committed).toHaveLength(125);
+  expect(committed).toHaveLength(127);
   expect(
     committed
       .filter(({ note }) => !/\bpp?\. \d/.test(note ?? ''))

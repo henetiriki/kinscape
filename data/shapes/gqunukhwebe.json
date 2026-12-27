@@ -114,9 +114,17 @@
       "confidence": "low",
       "from": "1847-12-17",
       "lines": ["pato-wesleyville"],
-      "note": "Theal, vol. 3, pp. 55 and 58. Theal places the Gqunukhwebe here from 17 December 1847. Kamastone from Jan 1848. No source draws the limits, so the shape is a rough polygon about the named places.",
-      "parts": [["kamastone"]],
+      "note": "Theal, vol. 3, p. 55. Theal places the Gqunukhwebe here from 17 December 1847. No source draws the limits, so the shape is a rough polygon about the named places.",
       "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1848-01-01",
+      "lines": ["pato-wesleyville"],
+      "note": "Theal, vol. 3, p. 58. Theal places the Gqunukhwebe at Kamastone from January 1848. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
+      "parts": [["kamastone"]],
+      "precision": "month",
       "source": "theal-history-1795"
     },
     {

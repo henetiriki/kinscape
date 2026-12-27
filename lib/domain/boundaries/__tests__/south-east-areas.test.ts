@@ -78,7 +78,7 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['ndlambe', 'Ndlambe', '1847-12-17', [-32.9, 27.75]],
   ['ndlambe', 'Ndlambe', '1858-08-01', [-32.15, 28.3]],
   ['ndlambe', 'Ndlambe', '1858-08-01', [-32.8, 27.35]],
-  ['gqunukhwebe', 'Gunukwebe (Gqunukhwebe)', '1847-12-17', [-32.05, 26.6]],
+  ['gqunukhwebe', 'Gunukwebe (Gqunukhwebe)', '1848-01-01', [-32.05, 26.6]],
   ['gqunukhwebe', 'Gunukwebe (Gqunukhwebe)', '1847-12-17', [-33.05, 27.65]],
   ['gqunukhwebe', 'Gunukwebe (Gqunukhwebe)', '1853-01-01', [-32.85, 27.0]],
   ['gqunukhwebe', 'Gunukwebe (Gqunukhwebe)', '1853-01-01', [-33.17, 26.95]],
@@ -117,7 +117,7 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['tlokwa', 'Batlokua (Tlokwa)', '1853-01-01', [-30.45, 28.75]],
   ['tlokwa', 'Batlokua (Tlokwa)', '1869-03-01', [-30.5, 29.15]],
   ['taung', 'Bataung (Taung)', '1837-01-01', [-29.05, 27.3]],
-  ['taung', 'Bataung (Taung)', '1837-01-01', [-28.05, 28.3]],
+  ['taung', 'Bataung (Taung)', '1845-01-01', [-28.05, 28.3]],
   ['taung', 'Bataung (Taung)', '1853-04-01', [-29.05, 27.3]],
   ['taung', 'Bataung (Taung)', '1869-01-01', [-29.7, 27.45]],
 ];
@@ -152,9 +152,9 @@ describe('the southern and eastern African areas to 1871', () => {
     }
   );
 
-  // BND-10: the Spec draws 42 shapes.
-  it('draws 42 shapes of 17 groups', () => {
-    expect(SE_AREAS).toHaveLength(42);
+  // BND-10: the Spec draws 44 shapes.
+  it('draws 44 shapes of 17 groups', () => {
+    expect(SE_AREAS).toHaveLength(44);
     expect(new Set(SE_AREAS.map(({ polity }) => polity)).size).toBe(17);
   });
 
@@ -181,6 +181,16 @@ describe('the southern and eastern African areas to 1871', () => {
     expect(drawn('1871-10-27')).toEqual([]);
     expect(drawn('1868-03-11')).toContain('basotho');
     expect(drawn('1868-03-12')).not.toContain('basotho');
+  });
+
+  // BND-01: Theal gives Kamastone to Kama in January 1848, and Tulu his reserve in 1845.
+  it('starts the Kamastone part of the Gqunukhwebe on 1848-01-01 and the Coal Spruit part of the Taung on 1845-01-01', () => {
+    expect(areasAt([-32.05, 26.6], '1847-12-31')).not.toContain('gqunukhwebe');
+    expect(areasAt([-32.05, 26.6], '1848-01-01')).toContain('gqunukhwebe');
+    expect(areasAt([-33.05, 27.65], '1847-12-17')).toContain('gqunukhwebe');
+    expect(areasAt([-28.05, 28.3], '1844-12-31')).not.toContain('taung');
+    expect(areasAt([-28.05, 28.3], '1845-01-01')).toContain('taung');
+    expect(areasAt([-29.05, 27.3], '1844-12-31')).toContain('taung');
   });
 
   // BND-10: the Swazi gave up the north bank of the Pongolo in 1855.

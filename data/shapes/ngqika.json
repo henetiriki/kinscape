@@ -53,7 +53,7 @@
       "confidence": "low",
       "from": "1847-12-17",
       "lines": ["amathole-north", "kat-west", "debe", "debe-pirie"],
-      "note": "Theal, vol. 3, pp. 55, 57 and 94. Theal places the Ngqika here from 17 December 1847. No limits between the clans. No limits between the clans, so the shape is the Amatola of the shape of 1819.",
+      "note": "Theal, vol. 3, pp. 55, 57 and 94. Theal places the Ngqika here from 17 December 1847. Theal gives no limits between the clans, so the shape is the Amatola of the shape of 1819.",
       "precision": "day",
       "source": "theal-history-1795"
     },
@@ -69,7 +69,7 @@
       "confidence": "low",
       "from": "1858-01-01",
       "lines": ["cathcart-district"],
-      "note": "Theal, vol. 3, pp. 201 and 203; vol. 5, p. 52. Theal places the Ngqika here from 1858. Cape governor in 1865. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "note": "Theal, vol. 3, pp. 201 and 203; vol. 5, p. 52. Theal places the Ngqika here from 1858. Theal cites the Cape governor of 1865 for the district. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795"
     }

@@ -9,7 +9,9 @@ Your first command is `gh pr view <n> --json title,body,headRefName`. The plan t
 - Run `git fetch --unshallow origin main`. The checkout has one commit, so git can't find where the branch left `main`.
 - Run `git ls-files -v`. A file with `S` in front is a copy of `main`'s rule file, and it stops the merge.
 - For each such file, run `git update-index --no-skip-worktree -- <file>`. Then run `git checkout -- <file>`.
+- Never edit a hand-back path ([hand-back rule](../../.claude/rules/topics/scope.md#hand-back)). A change of `main` to one comes in with the merge.
 - Run `git merge --no-commit --no-ff origin/main`.
+- Run `npm run hand-back:check -- --merge origin/main`. If it lists a path, run `git merge --abort`. Push nothing. In your comment, name each listed file for a local session.
 - If git says "Already up to date", push nothing. Say so in your comment.
 - Resolve each conflict so that both sides keep what they meant: the PR's change, and what `main` changed since. To learn what each side meant, run `git log HEAD..origin/main` and read the PR's plan.
 - Never merge a file under `design/canvas/project/ds/kinscape/` by hand. After you resolve the other conflicts, do these steps ([design-system rule](../../.claude/rules/topics/scope.md#design-system)):
@@ -29,6 +31,6 @@ Your first command is `gh pr view <n> --json title,body,headRefName`. The plan t
 
 ## The push
 
-Run `git commit --no-edit`. Then run `git push`. The push starts the PR's checks.
+Run `git add -u`. Then run `npm run hand-back:check -- --merge origin/main` again. If it lists a path, a fix edited it: abort as above. If it lists none, run `git commit --no-edit`. Then run `git push`. The push starts the PR's checks.
 
 End with the [final comment](../../.claude/rules/topics/pull-requests.md#final-comment).

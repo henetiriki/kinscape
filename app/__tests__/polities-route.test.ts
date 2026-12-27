@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
@@ -25,6 +25,9 @@ type Feature = {
     polity: string;
   } & Validity;
 };
+
+// The first tests build the body of all Boundary versions, which takes seconds on a busy runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const NOT_DRAWN_IN_2020 = [
   'south-africa',
@@ -69,6 +72,8 @@ const NOT_DRAWN_IN_2020 = [
   'ndlambe',
   'ngqika',
   'ngwaketse',
+  'orange-free-state-republic',
+  'orange-river-sovereignty',
   'outeniqua',
   'pedi',
   'potchefstroom',
@@ -84,10 +89,8 @@ const NOT_DRAWN_IN_2020 = [
   'winburg-potchefstroom',
   'xesibe',
   'zulu',
-  // Ids for the Polities of M4.3.7 and M4.3.8, with no shape yet.
+  // Ids for the Polities of M4.3.8, with no shape yet.
   'lydenburg',
-  'orange-free-state-republic',
-  'orange-river-sovereignty',
   'south-african-republic',
   'utrecht',
   'zoutpansberg',
@@ -592,6 +595,24 @@ it('draws the border that Winburg-Potchefstroom shares with Natal solid on 1847-
   expect(distinct(shared)).toEqual(new Set(['high']));
   expect(distinct(own)).toEqual(new Set(['low']));
 });
+
+// BND-05, MAP-01
+it.each([
+  ['orange-free-state-republic', '1862-01-01'],
+  ['lesotho', '1870-07-01'],
+])(
+  'draws the border that Natal shares with the Polity %s solid on %s, and each other land border dashed',
+  async (polity, date) => {
+    const shared = await confidenceBetween(date, 'colony-of-natal', polity);
+    const own = await landConfidence(
+      date,
+      owners => owners.includes(polity) && !owners.includes('colony-of-natal')
+    );
+
+    expect(distinct(shared)).toEqual(new Set(['high']));
+    expect(distinct(own)).toEqual(new Set(['low']));
+  }
+);
 
 // BND-01, BND-02
 it('draws Natalia from 1839-03-01, and Natal until 1871-10-26', async () => {

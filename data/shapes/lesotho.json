@@ -1,0 +1,71 @@
+{
+  "endDay": "1871-10-27",
+  "polity": "lesotho",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1868-03-12",
+      "lines": [
+        "thaba-bosigo",
+        "caledon-maseru",
+        "putiatsana",
+        "basutoland-1868",
+        "-orange-upper"
+      ],
+      "note": "Theal, vol. 4, pp. 288 and 290. Wodehouse proclaimed the Basuto as British subjects. The proclamation laid down no limits. The shape uses the line of Thaba Bosigo on the Free State side: the treaty says \"due north — by compass\", and chart XIV shows the line. The other sides follow chart XIII: north, the Putiatsana, then the line of the chart from its source to the Orange; south-east, the Orange.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1869-02-12",
+      "lines": [
+        "aliwal-north",
+        "caledon-wepener",
+        "caledon-maseru",
+        "putiatsana",
+        "basutoland-1868",
+        "-orange-upper"
+      ],
+      "note": "Theal, vol. 4, p. 305. The Free State side is the line of Aliwal North, which Wodehouse placed. The Free State ratified the line on 3 May 1870. The other sides follow chart XIII, as on 12 March 1868.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1870-04-11",
+      "lines": [
+        "aliwal-north",
+        "caledon-wepener",
+        "caledon-maseru",
+        "caledon-molapo",
+        "caledon-source",
+        "drakensberg-caledon",
+        "-orange-drakensberg",
+        "-orange-source",
+        "-orange-upper"
+      ],
+      "note": "Theal, vol. 4, pp. 320 and 336. Bowker received Molapo as a British subject. The queen in council ratified the Cape act on 3 November 1871. The north side is now the Caledon, up to its source. The east side is the Drakensberg at the source of the Orange, where Basutoland touches Natal (chart XIII).",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1870-06-01",
+      "lines": [
+        "lesotho-south",
+        "-drakensberg-lesotho",
+        "-drakensberg-orange",
+        "-drakensberg-caledon",
+        "-caledon-source",
+        "-caledon-molapo",
+        "-caledon-maseru",
+        "-caledon-wepener",
+        "-aliwal-north"
+      ],
+      "note": "Theal, vol. 4, pp. 321 and 322. Theal gives only the month. Morosi and his land south of the Orange joined Basutoland in June 1870. The south-east side is the Drakensberg, then today's border of Lesotho south of the Orange.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    }
+  ]
+}

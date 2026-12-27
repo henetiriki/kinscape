@@ -580,7 +580,13 @@ describe('updatePinAction', () => {
         chain: [
           {
             parents: [],
-            rows: [],
+            rows: [
+              {
+                name: 'Cape Colony (British)',
+                polity: 'cape-colony',
+                type: 'colony',
+              },
+            ],
             validFrom: toDay('1848-01-01'),
             validTo: toDay('1853-01-01'),
           },

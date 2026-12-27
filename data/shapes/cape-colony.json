@@ -1,5 +1,5 @@
 {
-  "endDay": "1847-12-17",
+  "endDay": "1871-10-27",
   "polity": "cape-colony",
   "shapes": [
     {
@@ -308,6 +308,134 @@
         "sea-south"
       ],
       "note": "Theal, vol. 2, p. 150. The treaties that give up the province and name the Keiskamma, the Tyumie and the Katberg. The north-east goes back to the Stormberg Spruit. Walker calls this border nominal. The shape ends on 17 December 1847 (vol. 3, p. 52), when Sir Harry Smith proclaims a new border.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "high",
+      "from": "1847-12-17",
+      "lines": [
+        "orange-atlantic",
+        "orange-kraai",
+        "kraai-orange",
+        "stormberg-east",
+        "klaas-smits",
+        "zwart-kei-klipplaats",
+        "klipplaats",
+        "katberg-kop",
+        "gaga",
+        "tyumie",
+        "keiskamma",
+        "sea-south"
+      ],
+      "note": "Theal, vol. 3, pp. 52 and 53. The proclamation of Sir Harry Smith, which describes the whole land border. The Orange follows the basemap, as in the shapes of 1795 to 1847. The Klipplaats, the Zwart Kei and the Klaas Smits follow VMAP0. Gaika's Kop is the vertex of the Katberg crest that is nearest the source of the Klipplaats. The line from the Klaas Smits over the Stormberg to the source of the Kraai is an estimate.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1848-01-14",
+      "lines": [
+        "orange-atlantic",
+        "orange-kraai",
+        "kraai-orange",
+        "stormberg-east",
+        "klaas-smits",
+        "zwart-kei-klipplaats",
+        "klipplaats",
+        "katberg-kop",
+        "gaga",
+        "tyumie",
+        "keiskamma",
+        "sea-south"
+      ],
+      "parts": [["east-london-circle"]],
+      "note": "Theal, vol. 3, pp. 62 and 215. A proclamation of Sir Harry Smith annexes East London, with the ground in a radius of two miles. Theal names no centre. The circle has its centre at the mouth of the Buffalo and a radius of 3.2 km.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1853-01-01",
+      "lines": [
+        "orange-atlantic",
+        "orange-kraai",
+        "kraai-orange",
+        "stormberg-indwe",
+        "indwe",
+        "white-kei",
+        "-zwart-kei-below-east",
+        "-zwart-kei-below-west",
+        "zwart-kei-klipplaats",
+        "klipplaats",
+        "katberg-kop",
+        "gaga",
+        "tyumie",
+        "keiskamma",
+        "sea-south"
+      ],
+      "parts": [["east-london-circle"]],
+      "note": "Theal, vol. 3, pp. 107 and 110. The forfeited Tembu land becomes the division of Queenstown. Theal gives only the year, and no proclamation and no line, so the shape starts on 1 January 1853. The date is only the year. The east border follows the Indwe and the White Kei. VMAP0 draws the Indwe only from 27.44\u00b0 E, 31.80\u00b0 S. The line above that, and the line along the Stormberg, are estimates.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1854-03-07",
+      "lines": [
+        "orange-atlantic",
+        "orange-kraai",
+        "kraai-orange",
+        "stormberg-indwe",
+        "indwe",
+        "white-kei",
+        "-zwart-kei-below-east",
+        "map-xi",
+        "gaga",
+        "tyumie",
+        "keiskamma",
+        "sea-south"
+      ],
+      "parts": [["east-london-circle"]],
+      "note": "Theal, vol. 3, p. 180, map XI. Letters patent annex the Bontebok flats, the land north of the Amatola range. The new border follows map XI, as an estimate: from the source of the Tyumie along the range to the great road, then north to the Zwart Kei.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1859-07-09",
+      "lines": [
+        "orange-atlantic",
+        "orange-kraai",
+        "kraai-orange",
+        "stormberg-indwe",
+        "indwe",
+        "white-kei",
+        "-zwart-kei-below-east",
+        "map-xi",
+        "gaga",
+        "tyumie",
+        "keiskamma",
+        "sea-south"
+      ],
+      "note": "Theal, vol. 3, p. 215. A proclamation of 9 July 1859 gives East London back to British Kaffraria. The circle goes, and the border of 1854 stays.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1866-04-17",
+      "lines": [
+        "orange-atlantic",
+        "orange-kraai",
+        "kraai-orange",
+        "stormberg-indwe",
+        "indwe",
+        "white-kei",
+        "kei-below-zwart-kei",
+        "sea-south"
+      ],
+      "note": "Theal, vol. 5, p. 75. A proclamation of the governor incorporates British Kaffraria. Theal gives no line. The east border follows the Indwe, the White Kei and the Kei to its mouth, as the borders of 1853 and 1847 did.",
       "precision": "day",
       "source": "theal-history-1795"
     }

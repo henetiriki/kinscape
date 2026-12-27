@@ -59,6 +59,7 @@ const NOT_DRAWN_IN_2020 = [
   'kwena',
   'langa-ndebele',
   'little-namaqua',
+  'lydenburg',
   'basotho',
   'bhaca',
   'bomvana',
@@ -78,22 +79,20 @@ const NOT_DRAWN_IN_2020 = [
   'pedi',
   'potchefstroom',
   'rolong',
+  'south-african-republic',
   'swazi',
   'taung',
   'thembu',
   'tlhaping',
   'tlokwa',
   'tsonga',
+  'utrecht',
   'venda',
   'winburg',
   'winburg-potchefstroom',
   'xesibe',
-  'zulu',
-  // Ids for the Polities of M4.3.8, with no shape yet.
-  'lydenburg',
-  'south-african-republic',
-  'utrecht',
   'zoutpansberg',
+  'zulu',
 ];
 
 /** One parse for all tests: the body is large, and some tests read it for each first day. */
@@ -600,6 +599,10 @@ it('draws the border that Winburg-Potchefstroom shares with Natal solid on 1847-
 it.each([
   ['orange-free-state-republic', '1862-01-01'],
   ['lesotho', '1870-07-01'],
+  ['utrecht', '1855-01-01'],
+  ['lydenburg', '1859-01-01'],
+  ['south-african-republic', '1865-01-01'],
+  ['south-african-republic', '1870-03-01'],
 ])(
   'draws the border that Natal shares with the Polity %s solid on %s, and each other land border dashed',
   async (polity, date) => {
@@ -613,6 +616,40 @@ it.each([
     expect(distinct(own)).toEqual(new Set(['low']));
   }
 );
+
+/** The keys of the edges that exactly `owned` own, on `isoDate`. */
+const sharedEdges = (isoDate: string, ...owned: string[]) =>
+  [...edgesOn(versionsOn(toDay(isoDate))).entries()]
+    .filter(
+      ([, { owners }]) =>
+        [...owners]
+          .map(({ polity }) => polity)
+          .toSorted()
+          .join() === owned.toSorted().join()
+    )
+    .map(([key]) => key);
+
+// BND-05
+it('moves the border that Natal shares with the Free State on drakensberg-north to the South African Republic on 1870-02-19, and draws it solid', async () => {
+  const before = sharedEdges(
+    '1870-02-18',
+    'colony-of-natal',
+    'orange-free-state-republic'
+  );
+  const after = new Set(
+    sharedEdges('1870-03-01', 'colony-of-natal', 'south-african-republic')
+  );
+  const moved = before.filter(key => after.has(key));
+
+  expect(moved.length).toBeGreaterThan(0);
+
+  const lines = await linesOn('1870-03-01');
+  const confidence = moved.map(
+    key => lines.find(line => edgesOfLines([line]).includes(key))?.confidence
+  );
+
+  expect(new Set(confidence)).toEqual(new Set(['high']));
+});
 
 // BND-01, BND-02
 it('draws Natalia from 1839-03-01, and Natal until 1871-10-26', async () => {

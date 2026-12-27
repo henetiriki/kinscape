@@ -1,0 +1,21 @@
+{
+  "endDay": "1858-05-08",
+  "polity": "utrecht",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1854-09-08",
+      "lines": [
+        "buffalo-source",
+        "buffalo-natal",
+        "blood-river",
+        "hunting-path",
+        "pongolo-upper",
+        "pongolo-buffalo"
+      ],
+      "note": "Theal, vol. 4, pp. 150 and 41. Panda ceded the land on this day. The drafters drew the deed not very clearly, so the line of the hunting path is an estimate. The farmers there had claimed to be independent. The farmers and Panda placed the border. The African groups who lived on this land did not.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    }
+  ]
+}

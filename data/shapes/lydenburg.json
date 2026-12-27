@@ -1,0 +1,62 @@
+{
+  "endDay": "1860-04-04",
+  "polity": "lydenburg",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1856-12-17",
+      "lines": [
+        "waterberg-olifants",
+        "olifants-bend",
+        "olifants-pokioenskop",
+        "olifants-lebombo",
+        "portuguese-1856",
+        "swazi-xiv",
+        "pongolo-north",
+        "lebombo-pongolo",
+        "-pongolo-east",
+        "-pongolo",
+        "pongolo-upper",
+        "pongolo-buffalo",
+        "buffalo-vaal",
+        "vaal-source",
+        "-olifants-vaal",
+        "-elands-olifants",
+        "-elands",
+        "-waterberg-elands"
+      ],
+      "note": "Theal, vol. 4, pp. 40 and 231. The volksraad of Lydenburg set no east border but the two Swazi purchases. The line between them, along the Swazi border of chart XIV, is an estimate. The volksraad placed the border. The Swazi and the other African groups who lived on this land did not.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1858-05-08",
+      "lines": [
+        "waterberg-olifants",
+        "olifants-bend",
+        "olifants-pokioenskop",
+        "olifants-lebombo",
+        "portuguese-1856",
+        "swazi-xiv",
+        "pongolo-north",
+        "lebombo-pongolo",
+        "-pongolo-east",
+        "-pongolo",
+        "-hunting-path",
+        "-blood-river",
+        "-buffalo-natal",
+        "-buffalo-source",
+        "buffalo-vaal",
+        "vaal-source",
+        "-olifants-vaal",
+        "-elands-olifants",
+        "-elands",
+        "-waterberg-elands"
+      ],
+      "note": "Theal, vol. 4, p. 41. The two states became one. The land is that of 1856 with the land of Utrecht. The volksraad placed the border. The African groups who lived on this land did not.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import { colour } from '@ks/lib/design/__tests__/dtcg-fixtures.ts';
 import {
   contrastRatio,
   formatRatio,
+  labDistance,
   parseColour,
   ratioOf,
   valueAt,
@@ -34,6 +35,24 @@ describe('contrastRatio', () => {
 
   it('matches a known pair', () => {
     expect(contrastRatio('#264f29', '#ffffff')).toBeCloseTo(9.4, 1);
+  });
+});
+
+// MAP-01
+describe('labDistance', () => {
+  it('is 1.8 for the tints of the Cape and Natal before D2', () => {
+    expect(labDistance('#d3dcc4', '#d4d9c0')).toBeCloseTo(1.8, 1);
+  });
+
+  it('is 0 for equal colours and the same in either order', () => {
+    expect(labDistance('#264f29', '#264f29')).toBe(0);
+    expect(labDistance('#d3dcc4', '#e4cbc2')).toBe(
+      labDistance('#e4cbc2', '#d3dcc4')
+    );
+  });
+
+  it('is 100 for black and white', () => {
+    expect(labDistance('#000000', '#ffffff')).toBeCloseTo(100, 0);
   });
 });
 

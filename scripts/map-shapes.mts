@@ -1,6 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import type { TintSpan } from '#ks/lib/design/types.ts';
 import type {
   MapShapesConfig as Config,
   MapShapesDeps,
@@ -168,23 +169,17 @@ const inputOf = (configs: Config[], lines: Lines): string =>
 export const buildCommands = (): string =>
   `-i rings.geojson land.geojson combine-files -clip land target=rings -o clipped.json format=geojson precision=${PRECISION} target=rings`;
 
-export type Span = {
-  from: string;
-  /** The ids of the lines of the shape, with no leading "-" and none at sea. */
-  lines: string[];
-  polity: string;
-  /** The last day: the `to` of the shape, else the `from` of the next one, else the `endDay`. */
-  to: string;
-};
-
 type Clipped = {
   /** `null` for a shape wholly at sea, if mapshaper keeps it. */
   geometry: null | Parameters<typeof version>[0];
   properties: { id: string };
 }[];
 
-/** The Polity, the days and the line ids of each shape of a config. Its one home is the rule for the last day. */
-export const spansOf = ({ endDay, polity, shapes }: Config): Span[] =>
+/**
+ * The Polity, the days and the line ids of each shape of a config, with no line at sea.
+ * The last day is the `to` of the shape, else the `from` of the next one, else the `endDay`: this is its one home.
+ */
+export const spansOf = ({ endDay, polity, shapes }: Config): TintSpan[] =>
   shapes.map(({ from, holes = [], lines, parts = [], to }, index) => ({
     from,
     lines: [...lines, ...parts.flat(), ...holes.flat()]

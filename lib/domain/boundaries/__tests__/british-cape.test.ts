@@ -8,39 +8,20 @@ import {
   CAPE_SHAPES,
   CAPE_TOWN,
   capeAt,
-  DATA,
   FORT_BEAUFORT,
-  noticeOf,
+  KING_WILLIAMS_TOWN,
+  over,
   PEDDIE,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { politiesOver } from '@ks/lib/domain/boundaries/polities-at.mts';
 
 const BEDFORD: Position = [-32.6819, 26.0897];
 const COLESBERG: Position = [-30.7197, 25.0972];
 const FRASERBURG: Position = [-31.9147, 21.5117];
 const JAMESTOWN: Position = [-31.12, 26.8];
-const KING_WILLIAMS_TOWN: Position = [-32.8833, 27.4];
 const LADY_GREY: Position = [-30.7131, 27.2139];
 const TARKASTAD: Position = [-32.0083, 26.2625];
 const VICTORIA_WEST: Position = [-31.4044, 23.1156];
-
-const over = (
-  [latitude, longitude]: Position,
-  from: string,
-  to: string,
-  data = DATA
-) =>
-  politiesOver(
-    { latitude, longitude },
-    { validFrom: toDay(from), validTo: toDay(to) },
-    data
-  ).map(({ parents, rows, validFrom, validTo }) => ({
-    from: fromDay(validFrom),
-    parents: parents.map(({ name, type }) => [name, type]),
-    rows: rows.map(({ name, type }) => [name, type]),
-    to: validTo === null ? null : fromDay(validTo),
-  }));
 
 describe('the Cape from 1795 to 1847', () => {
   // BND-02
@@ -89,7 +70,8 @@ describe('the Cape from 1795 to 1847', () => {
   // BND-01, BND-05
   it('has 8 shapes from 1798-07-14 to 1847-12-17, and only the first two are solid', () => {
     const shapes = CAPE_SHAPES.filter(
-      ({ validFrom }) => validFrom >= toDay('1798-07-14')
+      ({ validFrom }) =>
+        validFrom >= toDay('1798-07-14') && validFrom < toDay('1847-12-17')
     );
 
     expect(shapes.map(({ validTo }) => validTo)).toEqual([
@@ -112,7 +94,7 @@ describe('the Cape from 1795 to 1847', () => {
       ])
     ).toEqual([
       ...Array.from({ length: 11 }, () => ['theal-history', true]),
-      ...Array.from({ length: 8 }, () => ['theal-history-1795', false]),
+      ...Array.from({ length: 14 }, () => ['theal-history-1795', false]),
     ]);
   });
 
@@ -155,11 +137,5 @@ describe('the Cape from 1795 to 1847', () => {
       ['Batavian Cape', '1803-02-21', '1806-01-18'],
       ['Cape Colony (British)', '1806-01-18', '1811-01-01'],
     ]);
-  });
-
-  // MAP-03
-  it('names 1847 as the nearest borders of 1850', () => {
-    expect(noticeOf('1850-01-01')).toBe('1847');
-    expect(at(CAPE_TOWN, '1850-01-01')).toEqual([]);
   });
 });

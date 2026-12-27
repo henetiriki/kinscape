@@ -154,7 +154,7 @@
       "name": "Great Namaqua",
       "polity": "great-namaqua",
       "validFrom": 32507,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "name": "Grigriqua",
@@ -166,7 +166,7 @@
       "name": "Griqua",
       "polity": "griqua",
       "validFrom": 55151,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "name": "Hessequa",
@@ -175,16 +175,28 @@
       "validTo": 22280
     },
     {
+      "name": "Bahurutsi (Hurutshe)",
+      "polity": "hurutshe",
+      "validFrom": 67204,
+      "validTo": 80287
+    },
+    {
       "name": "Inqua",
       "polity": "inqua",
       "validFrom": 13515,
       "validTo": 22280
     },
     {
+      "name": "Batlou (Kekana Ndebele)",
+      "polity": "kekana-ndebele",
+      "validFrom": 73779,
+      "validTo": 80287
+    },
+    {
       "name": "Koranna",
       "polity": "koranna",
       "validFrom": 44925,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "name": "KwaZulu/Natal",
@@ -197,6 +209,18 @@
       "polity": "kwazulu-natal",
       "validFrom": 126043,
       "validTo": null
+    },
+    {
+      "name": "Bakwena (Kwena)",
+      "polity": "kwena",
+      "validFrom": 67874,
+      "validTo": 80287
+    },
+    {
+      "name": "Bamapela (Langa Ndebele)",
+      "polity": "langa-ndebele",
+      "validFrom": 73779,
+      "validTo": 80287
     },
     {
       "name": "Basutoland",
@@ -232,7 +256,7 @@
       "name": "Little Namaqua",
       "polity": "little-namaqua",
       "validFrom": 96,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "name": "Pondo (Mpondo)",
@@ -259,6 +283,12 @@
       "validTo": 69892
     },
     {
+      "name": "Matabele (Ndebele)",
+      "polity": "ndebele",
+      "validFrom": 66839,
+      "validTo": 80287
+    },
+    {
       "name": "Ndlambe",
       "polity": "ndlambe",
       "validFrom": 53722,
@@ -269,6 +299,12 @@
       "polity": "ngqika",
       "validFrom": 44925,
       "validTo": 71572
+    },
+    {
+      "name": "Bangwaketse (Ngwaketse)",
+      "polity": "ngwaketse",
+      "validFrom": 67874,
+      "validTo": 80287
     },
     {
       "name": "North-West",
@@ -307,10 +343,22 @@
       "validTo": 22280
     },
     {
+      "name": "Bapedi (Pedi)",
+      "polity": "pedi",
+      "validFrom": 70857,
+      "validTo": 80287
+    },
+    {
       "name": "Queen Adelaide Province",
       "polity": "queen-adelaide-province",
       "validFrom": 66968,
       "validTo": 67543
+    },
+    {
+      "name": "Barolong (Rolong)",
+      "polity": "rolong",
+      "validFrom": 67204,
+      "validTo": 80287
     },
     {
       "name": "Union of South Africa",
@@ -331,10 +379,28 @@
       "validTo": 71572
     },
     {
+      "name": "Batlapin (Tlhaping)",
+      "polity": "tlhaping",
+      "validFrom": 67204,
+      "validTo": 80287
+    },
+    {
       "name": "Transvaal",
       "polity": "transvaal",
       "validFrom": 94382,
       "validTo": 125029
+    },
+    {
+      "name": "Magwamba (Tsonga)",
+      "polity": "tsonga",
+      "validFrom": 67204,
+      "validTo": 80287
+    },
+    {
+      "name": "Bavenda (Venda)",
+      "polity": "venda",
+      "validFrom": 70492,
+      "validTo": 80287
     },
     {
       "name": "Western Cape",
@@ -503,13 +569,25 @@
       "id": "hessequa"
     },
     {
+      "id": "hurutshe"
+    },
+    {
       "id": "inqua"
+    },
+    {
+      "id": "kekana-ndebele"
     },
     {
       "id": "koranna"
     },
     {
       "id": "kwazulu-natal"
+    },
+    {
+      "id": "kwena"
+    },
+    {
+      "id": "langa-ndebele"
     },
     {
       "id": "lesotho"
@@ -536,10 +614,16 @@
       "id": "natalia"
     },
     {
+      "id": "ndebele"
+    },
+    {
       "id": "ndlambe"
     },
     {
       "id": "ngqika"
+    },
+    {
+      "id": "ngwaketse"
     },
     {
       "id": "north-west"
@@ -560,10 +644,16 @@
       "id": "outeniqua"
     },
     {
+      "id": "pedi"
+    },
+    {
       "id": "potchefstroom"
     },
     {
       "id": "queen-adelaide-province"
+    },
+    {
+      "id": "rolong"
     },
     {
       "id": "south-africa"
@@ -575,10 +665,19 @@
       "id": "thembu"
     },
     {
+      "id": "tlhaping"
+    },
+    {
       "id": "transvaal"
     },
     {
+      "id": "tsonga"
+    },
+    {
       "id": "utrecht"
+    },
+    {
+      "id": "venda"
     },
     {
       "id": "western-cape"
@@ -712,7 +811,7 @@
       "polity": "great-namaqua",
       "type": "area",
       "validFrom": 32507,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "polity": "grigriqua",
@@ -724,7 +823,7 @@
       "polity": "griqua",
       "type": "area",
       "validFrom": 55151,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "polity": "hessequa",
@@ -733,22 +832,46 @@
       "validTo": 22280
     },
     {
+      "polity": "hurutshe",
+      "type": "area",
+      "validFrom": 67204,
+      "validTo": 80287
+    },
+    {
       "polity": "inqua",
       "type": "area",
       "validFrom": 13515,
       "validTo": 22280
     },
     {
+      "polity": "kekana-ndebele",
+      "type": "area",
+      "validFrom": 73779,
+      "validTo": 80287
+    },
+    {
       "polity": "koranna",
       "type": "area",
       "validFrom": 44925,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "polity": "kwazulu-natal",
       "type": "province",
       "validFrom": 125029,
       "validTo": null
+    },
+    {
+      "polity": "kwena",
+      "type": "area",
+      "validFrom": 67874,
+      "validTo": 80287
+    },
+    {
+      "polity": "langa-ndebele",
+      "type": "area",
+      "validFrom": 73779,
+      "validTo": 80287
     },
     {
       "polity": "lesotho",
@@ -772,7 +895,7 @@
       "polity": "little-namaqua",
       "type": "area",
       "validFrom": 96,
-      "validTo": 71572
+      "validTo": 80287
     },
     {
       "polity": "mpondo",
@@ -799,6 +922,12 @@
       "validTo": 69892
     },
     {
+      "polity": "ndebele",
+      "type": "area",
+      "validFrom": 66839,
+      "validTo": 80287
+    },
+    {
       "polity": "ndlambe",
       "type": "area",
       "validFrom": 53722,
@@ -809,6 +938,12 @@
       "type": "area",
       "validFrom": 44925,
       "validTo": 71572
+    },
+    {
+      "polity": "ngwaketse",
+      "type": "area",
+      "validFrom": 67874,
+      "validTo": 80287
     },
     {
       "polity": "north-west",
@@ -835,10 +970,22 @@
       "validTo": 22280
     },
     {
+      "polity": "pedi",
+      "type": "area",
+      "validFrom": 70857,
+      "validTo": 80287
+    },
+    {
       "polity": "queen-adelaide-province",
       "type": "province",
       "validFrom": 66968,
       "validTo": 67543
+    },
+    {
+      "polity": "rolong",
+      "type": "area",
+      "validFrom": 67204,
+      "validTo": 80287
     },
     {
       "polity": "south-africa",
@@ -853,10 +1000,28 @@
       "validTo": 71572
     },
     {
+      "polity": "tlhaping",
+      "type": "area",
+      "validFrom": 67204,
+      "validTo": 80287
+    },
+    {
       "polity": "transvaal",
       "type": "province",
       "validFrom": 94382,
       "validTo": 125029
+    },
+    {
+      "polity": "tsonga",
+      "type": "area",
+      "validFrom": 67204,
+      "validTo": 80287
+    },
+    {
+      "polity": "venda",
+      "type": "area",
+      "validFrom": 70492,
+      "validTo": 80287
     },
     {
       "polity": "western-cape",

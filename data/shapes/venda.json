@@ -1,0 +1,15 @@
+{
+  "endDay": "1871-10-27",
+  "level": "area",
+  "polity": "venda",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1845-01-01",
+      "lines": ["venda-zoutpansberg"],
+      "note": "Theal, vol. 4, pp. 213, 214 and 216. Theal places the Bavenda in the Zoutpansberg range and its valleys, about Schoemansdal. Theal does not date the return of the Venda. The shape starts when Potgieter settled at the Zoutpansberg (vol. 2, pp. 442 and 443). It overlaps the Tsonga area from 1864. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    }
+  ]
+}

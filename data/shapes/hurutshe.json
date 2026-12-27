@@ -1,0 +1,23 @@
+{
+  "endDay": "1871-10-27",
+  "level": "area",
+  "polity": "hurutshe",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1836-01-01",
+      "lines": ["hurutshe-beersheba"],
+      "note": "Theal, vol. 2, pp. 283 and 284. Theal places a refugee clan of the Bahurutsi, with the missionary Rolland, at Zevenfontein (Beersheba) on the Caledon. No source says that this clan left. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1837-11-01",
+      "lines": ["hurutshe-marikwa"],
+      "note": "Stow, p. 528; Theal, vol. 3, pp. 379 and 387; vol. 4, p. 378. Stow places the Bahurutsi in the Marikwa valley about Mosega, with the Bakatla branch at Mabotsa. Theal agrees. The Matabele left in the month that the Bahurutsi returned. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "month",
+      "source": "stow-native-races"
+    }
+  ]
+}

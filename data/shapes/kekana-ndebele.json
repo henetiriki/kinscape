@@ -1,0 +1,23 @@
+{
+  "endDay": "1871-10-27",
+  "level": "area",
+  "polity": "kekana-ndebele",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1854-01-01",
+      "lines": ["kekana-ndebele-nyl"],
+      "note": "Theal, vol. 4, pp. 27 and 30. Theal places the Batlou in the Nyl valley at the east end of the Waterberg, about Makapan's Poort. Theal and Stow call them an offshoot of the Barolong. The name Kekana Ndebele is from a later study. The edges are straight lines between the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1867-10-01",
+      "lines": ["kekana-ndebele-mapela"],
+      "note": "Theal, vol. 4, pp. 224 and 229. Theal places the Batlou at Mapela's mountain near Makapan's Poort, and in kraals close to Potgieter's Rust. From October 1867 Makapan lives under Mapela. The shape overlaps the Langa Ndebele area. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    }
+  ]
+}

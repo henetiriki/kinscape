@@ -3001,6 +3001,24 @@ describe('the resolve-conflict workflow', () => {
     );
     expect(text).toContain('git diff --name-only HEAD...origin/main');
     expect(text).toContain('If both lists hold an `S` file, push nothing.');
+    // `flat()` joins lines, so a lost line break hides there: each rule starts its own bullet.
+    const bullets = (raw: string) =>
+      raw.split('\n').filter(line => line.startsWith('- '));
+
+    expect(
+      bullets(agent('resolve-conflict.md')).filter(
+        line =>
+          line.startsWith('- Never edit a hand-back path') ||
+          line.startsWith('- Run `git merge --no-commit --no-ff origin/main`')
+      )
+    ).toHaveLength(2);
+    expect(
+      bullets(skill).filter(
+        line =>
+          line.startsWith('- If a board shows the design system change') ||
+          line.startsWith('- If the merge or the push fails')
+      )
+    ).toHaveLength(2);
     expect(skill).toContain(
       '1. If the PR has the `resolve-conflict` label, stop.'
     );

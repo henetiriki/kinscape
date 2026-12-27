@@ -21,4 +21,5 @@ Run the steps and rules of [`shared-local-pr.md`](../../../.github/agent/shared-
 - Skip the `hand-back:check` steps of `resolve-conflict.md`.
 - Skip `git fetch --unshallow` and each step about an `S` file, the two `git diff` steps included. Git refuses the flag on a complete clone, and a local checkout has no copy of `main` over a rule file.
 - If you can't tell which side is right for a hunk, ask the tech lead. Do not abort the merge.
-- If a board shows the design system change, run step 4 of [Changing the design system](../../../design/CANVAS.md#changing-the-design-system).- If the merge or the push fails, also tell the tech lead in the session.
+- If a board shows the design system change, run step 4 of [Changing the design system](../../../design/CANVAS.md#changing-the-design-system).
+- If the merge or the push fails, also tell the tech lead in the session.

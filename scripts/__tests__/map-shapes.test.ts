@@ -113,25 +113,44 @@ it('takes a line with a leading "-" from its last point to its first', () => {
   expect(RIVER[0]).toStrictEqual([0, 4]);
 });
 
-// BND-10: an area can hold two parts that do not touch.
-it('gives a shape with parts one ring for each part', async () => {
-  const two: Config = {
-    ...CONFIG,
-    shapes: [{ ...CONFIG.shapes[0], parts: [['river', 'sea']] }],
-  };
+/** The geometry that `makeShapes` gives mapshaper for the first shape of `CONFIG`, with `more` set on it. */
+const geometryWith = async (more: Partial<Config['shapes'][number]>) => {
   let input = '';
 
-  await makeShapes([two], texts, {
-    applyCommands: (commands, files) => {
-      input = String(files['rings.geojson']);
+  await makeShapes(
+    [{ ...CONFIG, shapes: [{ ...CONFIG.shapes[0], ...more }] }],
+    texts,
+    {
+      applyCommands: (commands, files) => {
+        input = String(files['rings.geojson']);
 
-      return echo().applyCommands(commands, files);
-    },
-  });
+        return echo().applyCommands(commands, files);
+      },
+    }
+  );
 
-  expect(JSON.parse(input).features[0].geometry).toStrictEqual({
+  return JSON.parse(input).features[0].geometry;
+};
+
+// BND-10: an area can hold two parts that do not touch.
+it('gives a shape with parts one ring for each part', async () => {
+  expect(await geometryWith({ parts: [['river', 'sea']] })).toStrictEqual({
     coordinates: [[[...EDGE, ...SEA, EDGE[0]]], [[...RIVER, ...SEA, RIVER[0]]]],
     type: 'MultiPolygon',
+  });
+});
+
+// BND-06: a reserve that the Polity surrounds is an inner ring.
+it('gives a shape with holes one inner ring for each hole', async () => {
+  expect(
+    await geometryWith({ holes: [['river', 'sea'], ['river']] })
+  ).toStrictEqual({
+    coordinates: [
+      [...EDGE, ...SEA, EDGE[0]],
+      [...RIVER, ...SEA, RIVER[0]],
+      [...RIVER, RIVER[0]],
+    ],
+    type: 'Polygon',
   });
 });
 
@@ -509,7 +528,7 @@ const committed = readConfigs('.').flatMap(({ polity, shapes }) =>
 
 // BND-01
 it('gives each committed shape a note with a page, and a precision', () => {
-  expect(committed).toHaveLength(164);
+  expect(committed).toHaveLength(179);
   expect(
     committed
       .filter(({ note }) => !/\bpp?\. \d/.test(note ?? ''))

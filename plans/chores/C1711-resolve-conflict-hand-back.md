@@ -93,7 +93,7 @@ Step 6 names `/build-local` and `/fix-review-local` for a `hand-back` PR. "What 
 ## Risks
 
 - `git merge-tree --write-tree` exits 1 on a conflict, and `execFileSync` throws on that code. The mode reads the tree id from a status-1 run. The test covers both codes.
-- Not checked: needs a dry run. `git diff --cached <tree>` lists an unmerged path. If it does not, the mode adds `git diff --name-only --diff-filter=U`.
+- Checked in a scratch repo: after a conflicted merge, the mode lists the unmerged hand-back path and not a hand-back path that merged clean. The mode also adds `git diff --name-only --diff-filter=U`.
 - On a `hand-back` PR, a conflict in a hand-back path is common. The run then aborts and names the files, as the Chore asks.
 - Unlikely case: a CI run and a local session merge one branch at the same time. Likelihood: low, because the skill stops while the label is on (D2 A), and CI removes the label at its end. Cost of a fix: a gate check on a "Resolving…" comment.
 

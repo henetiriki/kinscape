@@ -7,6 +7,12 @@
       "validTo": 22280
     },
     {
+      "name": "British Kaffraria",
+      "polity": "british-kaffraria",
+      "validFrom": 71578,
+      "validTo": 78268
+    },
+    {
       "name": "VOC Cape",
       "polity": "cape-colony",
       "validFrom": 96,
@@ -569,6 +575,12 @@
       "type": "area",
       "validFrom": 5844,
       "validTo": 22280
+    },
+    {
+      "polity": "british-kaffraria",
+      "type": "colony",
+      "validFrom": 71578,
+      "validTo": 78268
     },
     {
       "polity": "cape-colony",

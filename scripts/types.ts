@@ -131,6 +131,8 @@ export type MapShapesPoint = [number, number];
 export type MapShapesShape = {
   confidence: BoundaryVersion['confidence'];
   from: string;
+  /** The lines of each inner ring, for land that the shape surrounds and does not hold. A shape with `parts` has no holes. */
+  holes?: string[][];
   /** The ids of the lines of the ring, in order. A leading "-" reverses a line. */
   lines: string[];
   /** The volume and page, who placed the line, and what the source leaves open. `map-shapes.mts` does not read it. */

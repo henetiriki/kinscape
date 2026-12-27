@@ -52,7 +52,7 @@ A resolve run already has the packages: `setup-workspace` runs `npm ci`, and `ma
 
 ## Order of work
 
-The tech lead builds both rows in a local session (hand-back rule).
+The CI build builds the test row. The tech lead builds the `.github/agent/resolve-conflict.md` row in a local session (hand-back rule).
 
 1. Add the test. Run it, and see it fail on the missing "Never merge" text. Paste that line under Evidence.
 2. Add the bullet. Run the test again.

@@ -385,6 +385,12 @@
       "validTo": 80287
     },
     {
+      "name": "Potchefstroom",
+      "polity": "potchefstroom",
+      "validFrom": 68239,
+      "validTo": 70226
+    },
+    {
       "name": "Queen Adelaide Province",
       "polity": "queen-adelaide-province",
       "validFrom": 66968,
@@ -461,6 +467,18 @@
       "polity": "western-cape",
       "validFrom": 125029,
       "validTo": null
+    },
+    {
+      "name": "Winburg",
+      "polity": "winburg",
+      "validFrom": 67726,
+      "validTo": 70226
+    },
+    {
+      "name": "Winburg-Potchefstroom",
+      "polity": "winburg-potchefstroom",
+      "validFrom": 70226,
+      "validTo": 73064
     },
     {
       "name": "Xesibe",
@@ -1111,6 +1129,12 @@
       "validTo": 80287
     },
     {
+      "polity": "potchefstroom",
+      "type": "republic",
+      "validFrom": 68239,
+      "validTo": 70226
+    },
+    {
       "polity": "queen-adelaide-province",
       "type": "province",
       "validFrom": 66968,
@@ -1181,6 +1205,18 @@
       "type": "province",
       "validFrom": 125029,
       "validTo": null
+    },
+    {
+      "polity": "winburg",
+      "type": "republic",
+      "validFrom": 67726,
+      "validTo": 70226
+    },
+    {
+      "polity": "winburg-potchefstroom",
+      "type": "republic",
+      "validFrom": 70226,
+      "validTo": 73064
     },
     {
       "polity": "xesibe",

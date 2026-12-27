@@ -41,7 +41,7 @@ class Component extends DCLogic {
     return {
       dock: h(React.Fragment, null,
         h('div', { style: { padding: '0 var(--size-gutter-phone) var(--space-inset-2xs)', textAlign: 'right' } },
-          h(K.Credits, { onOpenAttributions: noop, showPolities: true, sources: SOURCES })),
+          h(K.Credits, { collapsible: true, onOpenAttributions: noop, showPolities: true, sources: SOURCES })),
         h(K.DateDock, { day: 91109, lastDay: 136894, onChange: noop, onPlay: noop, sheet: { expanded: false, onExpandedChange: noop } })),
       layers: h(K.LayersButton),
       search: h(K.SearchBar, { account: h(K.Avatar, { initial: 'R' }), form: 'pill' })

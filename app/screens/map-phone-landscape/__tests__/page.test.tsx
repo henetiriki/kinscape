@@ -5,19 +5,20 @@ import { phoneScreen } from '@ks/app/screens/__tests__/dev-screen';
 import Page, { metadata } from '@ks/app/screens/map-phone-landscape/page';
 
 // NFR-05, NFR-08
-it('shows the credits text above the collapsed sheet in the dock on a phone', async () => {
+it('shows the collapsed credits line above the collapsed sheet in the dock on a phone', async () => {
   phoneScreen();
   render(await Page());
 
   const dock = screen.getByTestId('dock-slot');
-  const credits = screen.getByText(/Made with Natural Earth/);
+  const credits = screen.getByRole('button', { name: 'Credits' });
   const sheet = screen.getByRole('button', { name: 'Expand the sheet' });
 
   expect(dock.contains(credits)).toBe(true);
   expect(
     credits.compareDocumentPosition(sheet) & Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Credits' })).toBeNull();
+  expect(credits.getAttribute('aria-expanded')).toBe('false');
+  expect(screen.queryByText(/Made with Natural Earth/)).toBeNull();
 });
 
 // The board has no Attributions dialog, so the button opens nothing.

@@ -64,7 +64,7 @@ Each paint and layout size in `features/map/` reads a `map` token. `lib/design/m
 The design fixes the format of each credit (NFR-08). The licence checks (NFR-08, BND-06) supply the text.
 
 - One sources file in the repo lists each source: layer, title, author, licence, licence link, attribution text and the date of the check. After you check its licence, add a source to the map.
-- **Credits line** under the date dock is one line at every desktop width: a "Credits" button with the `info` icon, " · " and an "Attributions" link. `type.credits`, `--credits`.
+- **Credits line** under the date dock is one line at every width: a "Credits" button with the `info` icon, " · " and an "Attributions" link. `type.credits`, `--credits`.
 - **Credits card:** The "Credits" button sets `aria-expanded`. It opens a card above the line with the attribution text of the sources on screen, joined with " · ". The card covers the dock's corner and moves nothing. A second press, a press outside it or Esc closes it. A dialog on top keeps the card open.
 - The scale bar sits under the Layers panel: left at the gutter, bottom at `credits-bottom`. It uses `type.credits` in `--credits` on `--white-60`, with a 1px `--credits` rule on the left, bottom and right. MapLibre sets the distance and the width. A phone hides it.
 - **Sources and attributions dialog** opens from the "Attributions" link or the account menu. It lists every source as layer, source (with its detail line), licence and date checked.

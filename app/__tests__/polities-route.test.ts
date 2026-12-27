@@ -361,6 +361,27 @@ it.each([
 );
 
 // BND-05
+it.each([
+  ['1848-01-01', 'high'],
+  ['1850-01-01', 'low'],
+])(
+  'draws each land border of the Cape and British Kaffraria on %s with %s confidence, and each has a line',
+  async (date, confidence) => {
+    const shared = await confidenceBetween(
+      date,
+      'british-kaffraria',
+      'cape-colony'
+    );
+    const kaffraria = await confidenceBetween(date, 'british-kaffraria');
+    const cape = await confidenceBetween(date, 'cape-colony');
+
+    expect(distinct(shared)).toEqual(new Set([confidence]));
+    expect(distinct(kaffraria)).toEqual(new Set([confidence]));
+    expect(distinct(cape)).toEqual(new Set([confidence]));
+  }
+);
+
+// BND-05
 it('draws the border of British Kaffraria solid, and each other land border of the Cape dashed, on 1861-01-01', async () => {
   const shared = await confidenceBetween(
     '1861-01-01',

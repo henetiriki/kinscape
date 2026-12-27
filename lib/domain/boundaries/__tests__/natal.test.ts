@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Place } from '@ks/lib/domain/places/types.ts';
+import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
-import { DATA } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import {
+  configShapesOf,
+  DATA,
+  expectShapeStart,
+  namesAt,
+  shapesOfAny,
+} from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   ESHOWE,
   HARDING,
@@ -14,27 +20,16 @@ import {
   PIETERMARITZBURG,
 } from '@ks/lib/domain/boundaries/__tests__/points';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
-import {
-  politiesAt,
-  politiesOver,
-} from '@ks/lib/domain/boundaries/polities-at.mts';
+import { politiesOver } from '@ks/lib/domain/boundaries/polities-at.mts';
 import { chainOn } from '@ks/lib/domain/pins/chain.mts';
-import { readConfigs } from '@ks/scripts/map-shapes.mts';
 
-type Point = Pick<Place, 'latitude' | 'longitude'>;
-
-/** The names of Natalia and Natal at a place on a day. The Cape and the areas are not in it. */
 const natalAt = (point: Point, date: string): string[] =>
-  politiesAt(point, toDay(date), DATA)
-    .filter(({ polity }) => NATAL.includes(polity))
-    .map(({ name }) => name);
+  namesAt(NATAL, point, date);
 
 const chain = (point: Point, date: string) =>
   chainOn(point, toDay(date), DATA).map(({ name, type }) => [name, type]);
 
-const SHAPES = DATA.boundaries
-  .filter(({ polity }) => NATAL.includes(polity))
-  .toSorted((a, b) => a.validFrom - b.validFrom);
+const SHAPES = shapesOfAny(NATAL);
 
 describe('Natalia and Natal from 1839 to 1871', () => {
   // BND-01
@@ -113,13 +108,8 @@ describe('Natalia and Natal from 1839 to 1871', () => {
     ['1865-09-13', 'colony-of-natal', HARDING, KOKSTAD],
   ])(
     'starts the shape of %s (%s) with a place inside and one outside',
-    (date, polity, inside, outside) => {
-      const holds = (point: Point) =>
-        politiesAt(point, toDay(date), DATA).some(row => row.polity === polity);
-
-      expect(SHAPES.map(({ validFrom }) => fromDay(validFrom))).toContain(date);
-      expect(holds(inside)).toBe(true);
-      expect(holds(outside)).toBe(false);
+    (...start) => {
+      expectShapeStart(SHAPES, start);
     }
   );
 
@@ -164,10 +154,7 @@ describe('Natalia and Natal from 1839 to 1871', () => {
 
   // BND-01, NFR-08
   it('cites Theal for each shape, and says "only the month" for 1839', () => {
-    const shapes = readConfigs('.')
-      .filter(({ polity }) => NATAL.includes(polity))
-      .flatMap(({ shapes: rows }) => rows)
-      .toSorted((a, b) => a.from.localeCompare(b.from));
+    const shapes = configShapesOf(NATAL);
 
     expect(shapes.map(({ precision }) => precision)).toEqual([
       'month',

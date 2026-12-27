@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Place } from '@ks/lib/domain/places/types.ts';
+import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
-import { DATA } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import {
+  configShapesOf,
+  DATA,
+  expectShapeStart,
+  namesAt,
+  shapesOfAny,
+} from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   BARBERTON,
   BETHLEHEM,
@@ -16,32 +22,15 @@ import {
   ZEERUST,
 } from '@ks/lib/domain/boundaries/__tests__/points';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
-import {
-  politiesAt,
-  politiesOver,
-} from '@ks/lib/domain/boundaries/polities-at.mts';
+import { politiesOver } from '@ks/lib/domain/boundaries/polities-at.mts';
 import { AREA_TYPE_TEXT, chainOn } from '@ks/lib/domain/pins/chain.mts';
-import { readConfigs } from '@ks/scripts/map-shapes.mts';
-
-type Point = Pick<Place, 'latitude' | 'longitude'>;
-
-/** The rows of the Trek republics at a place on a day. The other Polities and the areas are not in it. */
-const trekRowsAt = (point: Point, date: string) =>
-  politiesAt(point, toDay(date), DATA).filter(({ polity }) =>
-    TREK.includes(polity)
-  );
 
 const trekAt = (point: Point, date: string): string[] =>
-  trekRowsAt(point, date).map(({ name }) => name);
+  namesAt(TREK, point, date);
 
-const SHAPES = DATA.boundaries
-  .filter(({ polity }) => TREK.includes(polity))
-  .toSorted((a, b) => a.validFrom - b.validFrom);
+const SHAPES = shapesOfAny(TREK);
 
-const CONFIGS = readConfigs('.')
-  .filter(({ polity }) => TREK.includes(polity))
-  .flatMap(({ shapes }) => shapes)
-  .toSorted((a, b) => a.from.localeCompare(b.from));
+const CONFIGS = configShapesOf(TREK);
 
 describe('the first Trek republics from 1837 to 1852', () => {
   // MAP-06
@@ -88,13 +77,8 @@ describe('the first Trek republics from 1837 to 1852', () => {
     ['1848-02-03', 'winburg-potchefstroom', OHRIGSTAD, BETHLEHEM],
   ])(
     'starts the shape of %s (%s) with a place inside and one outside',
-    (date, polity, inside, outside) => {
-      const idsAt = (point: Point) =>
-        trekRowsAt(point, date).map(row => row.polity);
-
-      expect(SHAPES.map(({ validFrom }) => fromDay(validFrom))).toContain(date);
-      expect(idsAt(inside)).toContain(polity);
-      expect(idsAt(outside)).not.toContain(polity);
+    (...start) => {
+      expectShapeStart(SHAPES, start);
     }
   );
 

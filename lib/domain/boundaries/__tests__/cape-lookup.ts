@@ -1,4 +1,9 @@
-import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import { expect } from 'vitest';
+
+import type {
+  Point,
+  Position,
+} from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
@@ -12,15 +17,50 @@ import {
 } from '@ks/lib/domain/map/coverage.mts';
 import { chainOn } from '@ks/lib/domain/pins/chain.mts';
 import { current } from '@ks/lib/domain/validity/validity.mts';
+import { readConfigs } from '@ks/scripts/map-shapes.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
 
 export const DATA = loadAppData();
 
-/** The shapes of a Polity, in date order. */
-export const shapesOf = (polity: string) =>
+/** The shapes of the Polities in `ids`, in date order. */
+export const shapesOfAny = (ids: readonly string[]) =>
   DATA.boundaries
-    .filter(row => row.polity === polity)
+    .filter(({ polity }) => ids.includes(polity))
     .toSorted((a, b) => a.validFrom - b.validFrom);
+
+/** The shapes of a Polity, in date order. */
+export const shapesOf = (polity: string) => shapesOfAny([polity]);
+
+/** The shapes in the configs of the Polities in `ids`, in date order. */
+export const configShapesOf = (ids: readonly string[]) =>
+  readConfigs('.')
+    .filter(({ polity }) => ids.includes(polity))
+    .flatMap(({ shapes }) => shapes)
+    .toSorted((a, b) => a.from.localeCompare(b.from));
+
+/** The rows of the Polities in `ids` at a place on a date. The other Polities and the areas are not in it. */
+export const rowsOfAt = (ids: readonly string[], point: Point, date: string) =>
+  politiesAt(point, toDay(date), DATA).filter(({ polity }) =>
+    ids.includes(polity)
+  );
+
+/** The names of the Polities in `ids` at a place on a date. */
+export const namesAt = (ids: readonly string[], point: Point, date: string) =>
+  rowsOfAt(ids, point, date).map(({ name }) => name);
+
+/** Whether a Polity holds a place on a date. */
+export const holds = (polity: string, point: Point, date: string) =>
+  rowsOfAt([polity], point, date).length > 0;
+
+/** Check that a shape of `shapes` starts on `date`, and that `polity` holds `inside` and not `outside` on that day. */
+export const expectShapeStart = (
+  shapes: ReturnType<typeof shapesOfAny>,
+  [date, polity, inside, outside]: [string, string, Point, Point]
+) => {
+  expect(shapes.map(({ validFrom }) => fromDay(validFrom))).toContain(date);
+  expect(holds(polity, inside, date)).toBe(true);
+  expect(holds(polity, outside, date)).toBe(false);
+};
 
 export const CAPE_SHAPES = shapesOf('cape-colony');
 

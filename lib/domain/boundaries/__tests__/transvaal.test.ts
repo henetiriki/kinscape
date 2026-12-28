@@ -8,6 +8,7 @@ import {
   expectDashedSpans,
   expectShapeStart,
   holds,
+  noteOf,
   pinDateOf,
   popupNamesAt,
   popupRowsAt,
@@ -41,7 +42,7 @@ const BRITISH = 'british-transvaal';
 const NIEUWE = 'nieuwe-republiek';
 const SWAZILAND = 'eswatini';
 
-/** The shapes of the Spec. The republic has 12 older shapes, which start before 1877-04-12, and Swaziland has the shapes of `today.geojson` from 1910. */
+/** The shapes of the Spec. The republic has 8 older shapes, which start before 1877-04-12, and Swaziland has the shapes of `today.geojson` from 1910. */
 const SHAPES = sortedShapesOf(TRANSVAAL).filter(
   ({ validFrom }) =>
     validFrom >= toDay('1877-04-12') && validFrom < toDay('1900-01-01')
@@ -51,10 +52,6 @@ const SHAPES = sortedShapesOf(TRANSVAAL).filter(
 const CONFIGS = TRANSVAAL.flatMap(polity => configShapesOf([polity])).filter(
   ({ from }) => from >= '1877-04-12'
 );
-
-/** The note of the shape of a Polity that starts on `from`. */
-const noteOf = (polity: string, from: string) =>
-  configShapesOf([polity]).find(shape => shape.from === from)!.note;
 
 describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () => {
   // BND-02, MAP-06
@@ -240,12 +237,14 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
     expect(noteOf(REPUBLIC, '1881-08-08')).toContain('Little Free State');
     expect(noteOf(REPUBLIC, '1881-08-08')).toContain('(p. 243)');
     expect(noteOf(REPUBLIC, '1881-08-08')).toContain('an estimate');
+    expect(noteOf(REPUBLIC, '1881-08-08')).toContain('Bartholomew (1885)');
     expect(noteOf(REPUBLIC, '1884-08-08')).toContain('pp. 231–232');
     expect(noteOf(REPUBLIC, '1884-08-08')).toContain('27 February');
     expect(noteOf(REPUBLIC, '1884-08-08')).toContain('8 August 1884');
     expect(noteOf(REPUBLIC, '1884-08-08')).toContain('vol. 2, p. 156');
     expect(noteOf(REPUBLIC, '1884-08-08')).toContain('5 August 1885');
     expect(noteOf(REPUBLIC, '1884-08-08')).toContain('pp. 236–237');
+    expect(noteOf(REPUBLIC, '1884-08-08')).toContain('Bartholomew (1885)');
     expect(noteOf(NIEUWE, '1884-08-16')).toContain('pp. 237–241');
     expect(noteOf(NIEUWE, '1884-08-16')).toContain('16 August 1884');
     expect(noteOf(NIEUWE, '1884-08-16')).toContain('22 October 1886');
@@ -254,6 +253,7 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
     expect(noteOf(REPUBLIC, '1888-07-02')).toContain('pp. 239–240');
     expect(noteOf(REPUBLIC, '1888-07-02')).toContain('11 September 1887');
     expect(noteOf(REPUBLIC, '1888-07-02')).toContain('vol. 2, p. 27');
+    expect(noteOf(REPUBLIC, '1888-07-02')).toContain('Bartholomew (1885)');
     expect(noteOf(SWAZILAND, '1895-02-13')).toContain(
       'pp. 224–225, 254–256 and 260'
     );

@@ -125,4 +125,4 @@ The three workflow rows are hand-back paths. A CI build does steps 1 and 4 for t
 
 ## Deviations
 
-- Big: an assertion in `load-agent-files.test.ts` changes, and the approved plan said that no existing test fails. It expected `Prepare the workspace` right after the token step. It now expects `Show that the respond run started`, then `Prepare the workspace`.
+- Big: an assertion in `load-agent-files.test.ts` changes, and the approved plan said that no existing test fails. It expected `Prepare the workspace` right after the token step. It now expects `Show that the respond run started`, then `Prepare the workspace`. The tech lead accepted this.

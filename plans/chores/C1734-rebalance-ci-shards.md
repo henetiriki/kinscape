@@ -1,7 +1,7 @@
 # Plan: C1734: Run 5 e2e shards, 3 unit-test shards and 2 shuffle shards in CI
 
 - **Spec:** #1734
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 

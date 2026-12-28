@@ -36,7 +36,7 @@ body{margin:0}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["count","fan","failed","popup-chain","popup-chain-range","popup-chain-loading","popup-place","popup-place-2022","popup-place-1790","popup-place-unnamed","names","names-empty","names-errors","names-save-failed","names-leave","names-conflict","inferred","popup-inferred","ocean","ocean-list","ocean-list-long"],"default":"count"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["count","fan","failed","popup-chain","popup-chain-range","popup-chain-loading","popup-place","popup-place-2022","popup-place-1790","popup-place-unnamed","names","names-empty","names-errors","names-save-failed","names-leave","names-conflict","inferred","popup-inferred","ocean","ocean-list","ocean-list-long","popup-contested"],"default":"count"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     const React = window.React;
@@ -45,7 +45,7 @@ class Component extends DCLogic {
     if (!React || !K) return {};
 
     const h = React.createElement;
-    const { drawn, mount, personLink, placeNamesBody } = window.KinScapeBoard;
+    const { contested: claims, drawn, mount, personLink, placeNamesBody } = window.KinScapeBoard;
     const noop = () => {};
     const variant = this.props.variant ?? 'count';
     // The chain boards show the Pin popup with its rows, on the D10 dates: 1 January 1950 and 1 January 1995.
@@ -57,7 +57,9 @@ class Component extends DCLogic {
     const day = variant === 'popup-chain-range' ? 125278 : PLACE_DAYS[variant] ?? (chained || hasPlace || dialog ? 108842 : 91109);
     const year = variant === 'popup-place-1790' ? '1790' : variant === 'popup-place-2022' ? '2022' : '1950';
     // Example Farm, in board pixels. The board places the marker, the fan and the popup from this point.
-    const P = { x: 940, y: 400 };
+    // The popup-contested board draws the 1901 map of board-helpers.js, with the Pin of a residence at Bloemfontein (PIN-05).
+    const contest = variant === 'popup-contested';
+    const P = contest ? claims.pinAt : { x: 940, y: 400 };
     const TEXT = (variant, text, as) => `<x-import component-from-global-scope="KinScape.Text" variant="${variant}" as="${as || 'span'}">${text}</x-import>`;
 
     // The count marker, drawn by KinScape.CountMarker on its 44px target. A look of the card is its `state`: pressed is "active".
@@ -94,7 +96,9 @@ class Component extends DCLogic {
       { days: '3 July 1995 – 31 December 2000', name: 'Gauteng', type: 'Province' },
       { days: '1 January 1990 – 31 December 2000', name: 'Republic of South Africa', type: 'Country' }
     ];
-    const SAMPLE = hasPlace || dialog
+    const SAMPLE = contest
+      ? { address: 'Example Street, Bloemfontein', event: 'residence', reading: 'From 1899 to 1905', recorded: 'FROM 1899 TO 1905' }
+      : hasPlace || dialog
       ? { address: 'Example Street, Port Elizabeth', event: 'birth', reading: `In ${year}`, recorded: year }
       : chained
       ? variant === 'popup-chain-range'
@@ -105,7 +109,8 @@ class Component extends DCLogic {
     const CAPE = [{ name: 'Cape of Good Hope/Cape Province', type: 'Province' }, { name: 'Union of South Africa', type: 'Country' }];
     const PLACE_CHAIN = { 'popup-place-1790': [{ name: 'VOC Cape', type: 'Colony' }], 'popup-place-2022': [{ name: 'Eastern Cape', type: 'Province' }, { name: 'Republic of South Africa', type: 'Country' }] };
     const FREE_STATE = [{ name: 'Orange Free State', type: 'Province' }, { name: 'Union of South Africa', type: 'Country' }];
-    const chain = hasPlace || dialog ? h(K.ChainRows, { rows: PLACE_CHAIN[variant] ?? CAPE })
+    const chain = contest ? h(K.ChainRows, { rows: claims.pinChain })
+      : hasPlace || dialog ? h(K.ChainRows, { rows: PLACE_CHAIN[variant] ?? CAPE })
       : !chained ? undefined
       : h(K.ChainRows, { rows: variant === 'popup-chain-loading' ? 'loading' : variant === 'popup-chain-range' ? RANGE : FREE_STATE });
     // The Place line: the name on the Map date, with its span when only another name is nearest. A Place with no name reads "Name this place".
@@ -221,7 +226,7 @@ class Component extends DCLogic {
       popup = h(React.Fragment, null, atPoint(O.x, O.y, '-50% -50%', h(K.OceanGroup, { count: shown.length, onClick: noop, selected: listed })), listed ? placedList(shown) : null);
     } else {
       below += pin(P.x, P.y) + selected;
-      popup = pinPopup(hasPlace || dialog || variant === 'popup-chain' || variant === 'popup-chain-range' ? 'loaded' : variant === 'popup-chain-loading' ? 'loading' : variant);
+      popup = pinPopup(contest || hasPlace || dialog || variant === 'popup-chain' || variant === 'popup-chain-range' ? 'loaded' : variant === 'popup-chain-loading' ? 'loading' : variant);
     }
 
     // The "Place names" dialog: two names, one empty row, the two errors, the save failure, the leave question or the conflict. It opens over the popup that opened it.
@@ -300,21 +305,21 @@ class Component extends DCLogic {
         onPlay: noop
       }),
       map: h(React.Fragment, null,
-        drawn(view(svg)),
+        drawn(contest ? claims.svg('pin') : view(svg)),
         h('div', { 'data-own': 'frame', style: { position: 'absolute', left: 0, top: 0, width: 1440, height: 900 } }, mount(above), variant === 'count' ? placed : null, popup, variant === 'fan' ? fan : null)
       ),
       panel: h(K.Panel, {
         bodyId: 'map-panel-body',
-        end: h(K.Legend),
+        end: contest ? claims.legend() : h(K.Legend),
         gap: 'm',
         label: 'Layers and filters',
         onSelect: noop,
         selected: 'layers',
         tabs: [{ controls: 'map-panel-body', label: 'Layers', value: 'layers' }, { controls: 'map-panel-body', count: 1, label: 'Filters', value: 'filters' }]
       },
-        h(K.LayerGroup, { heading: 'Boundaries', rows: rows([['polities', 'Polities', 'Colonies, republics, provinces, homelands', true], ['districts', 'Districts', 'Drostdy and magisterial districts', false]]) }),
-        h(K.LayerGroup, { heading: 'Basemap', rows: rows([['names', 'Place names', 'As they were on the map date', true], ['rivers', 'Rivers', 'Many early borders follow them', true]], 'm') }),
-        h(K.LayerGroup, { end: h(K.EventWindowField, { onChange: noop, value: 5 }), heading: 'Pins', rows: rows([['pins', 'Pins', '8 of 214 shown on this date', true], ['halos', 'Uncertainty halos', 'Larger when a date is less sure', true]], 'm') })
+        h(K.LayerGroup, { heading: 'Boundaries', rows: contest ? rows(claims.rows.map(row => [...row, true])) : rows([['polities', 'Polities', 'Colonies, republics, provinces, homelands', true], ['districts', 'Districts', 'Drostdy and magisterial districts', false]]) }),
+        contest ? null : h(K.LayerGroup, { heading: 'Basemap', rows: rows([['names', 'Place names', 'As they were on the map date', true], ['rivers', 'Rivers', 'Many early borders follow them', true]], 'm') }),
+        h(K.LayerGroup, { end: h(K.EventWindowField, { onChange: noop, value: 5 }), heading: 'Pins', rows: rows([['pins', 'Pins', contest ? '3 of 214 shown on this date' : '8 of 214 shown on this date', true], ['halos', 'Uncertainty halos', 'Larger when a date is less sure', true]], 'm') })
       ),
       search: h(K.SearchBar, { form: 'bar' }),
       showDialog: dialog,

@@ -1,5 +1,5 @@
 {
-  "endDay": "1871-10-27",
+  "endDay": "1885-12-02",
   "level": "area",
   "polity": "koranna",
   "shapes": [
@@ -45,6 +45,23 @@
       "parts": [["koranna-1869-vaal"]],
       "precision": "month",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1871-10-27",
+      "lines": ["koranna-1871-orange"],
+      "note": "Theal 1919, vol. 2, pp. 31 and 145; Theal, vol. 5, p. 279; Stow, p. 301. Theal places the Koranna on the north bank of the Orange, from the great falls east to the Griqualand West border (Pofadder, Klaas Lukas). He also places them on the Vaal and Hart lands of the division of Barkly. Theal and Stow place them at Mamusa on the upper Hart (Massou Taaibosch). Theal gives no date for the Orange strip. The Barkly part overlaps the Tlhaping area. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["koranna-1871-barkly"], ["koranna-mamusa"]],
+      "precision": "day",
+      "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1879-07-01",
+      "lines": ["koranna-mamusa"],
+      "note": "Theal 1919, vol. 2, pp. 145, 146 and 175; Stow, p. 301. Theal places the Koranna at Mamusa on the upper Hart, above Taung, under David Massou. The Orange strip ended when Maclean took the whole gang of Pofadder (vol. 2, p. 36). Joubert took the hill on 2 December 1885, and the area ends on that day. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "month",
+      "source": "theal-history-1873"
     }
   ]
 }

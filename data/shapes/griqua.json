@@ -1,5 +1,5 @@
 {
-  "endDay": "1871-10-27",
+  "endDay": "1899-10-11",
   "level": "area",
   "polity": "griqua",
   "shapes": [
@@ -52,6 +52,15 @@
       "note": "Theal, vol. 4, p. 95; vol. 5, p. 67; the date is in vol. 4, p. 94. Theal places the Griqua at Griquatown, and in the districts of Kokstad and Umzimkulu, east of the Umzimvubu, where Wodehouse located them. The Kokstad part is a rough polygon. It can overlap the Mpondo area and the Colony of Natal. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["kokstad-umzimkulu"]],
       "precision": "month",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1871-10-27",
+      "lines": ["griquatown-town"],
+      "note": "Theal, vol. 5, p. 279; Theal 1919, vol. 1, pp. 34, 35 and 161. Theal places the Griqua at Griquatown and in the division of Hay under Waterboer, and at Kokstad, Umzimkulu and Matatiele in Griqualand East under Adam Kok. Neither Griqualand pauses the area. No source dates a move or an end. Kok died on 30 December 1875 (vol. 1, p. 35). The Matatiele part is a rough polygon. It can overlap the areas of the Hlubi, the Basotho and the Bhaca. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["kokstad-matatiele"]],
+      "precision": "day",
       "source": "theal-history-1795"
     }
   ]

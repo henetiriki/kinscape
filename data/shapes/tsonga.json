@@ -1,5 +1,5 @@
 {
-  "endDay": "1871-10-27",
+  "endDay": "1899-10-11",
   "level": "area",
   "polity": "tsonga",
   "shapes": [
@@ -18,6 +18,42 @@
       "note": "Theal, vol. 4, pp. 214, 215 and 217. Theal places the Magwamba east of Schoemansdal in the Zoutpansberg, at Goedewensch under Albasini. The shape overlaps the Venda area. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1868-01-01",
+      "lines": ["tsonga-pisang-kop"],
+      "note": "War Office 1905, pp. 51, 64 and 66. The War Office places the Magwamba near Pisang Kop by Louis Trichardt, under Albasini, and in Mojaji's country, where the Nkuna of Silubana took refuge after the attack of 1868. This corrects the one place of 1864. The Baloyi stay in Mojaji's country on a day that no source gives (p. 66). The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["tsonga-mojaji"]],
+      "precision": "year",
+      "source": "war-office-native-tribes"
+    },
+    {
+      "confidence": "low",
+      "from": "1873-01-01",
+      "lines": ["tsonga-pisang-kop"],
+      "note": "War Office 1905, pp. 48, 64 and 66. The War Office places the Magwamba near Pisang Kop, and on the east bank of the Thabina near its source, in Maale's country. Silubana's people stayed in Mojaji's country to 1873 (p. 66). The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["tsonga-thabina"]],
+      "precision": "year",
+      "source": "war-office-native-tribes"
+    },
+    {
+      "confidence": "low",
+      "from": "1876-01-01",
+      "lines": ["tsonga-spelonken"],
+      "note": "War Office 1905, pp. 65 and 66. The War Office places the Magwamba in the Spelonken and Shivasa districts under indunas, and on the left bank of the Letsitele. The year 1876 is inferred from \"three years\" (p. 66). The Nkuna join again in 1886 under Mohlaba (p. 66). The shape overlaps the Venda area. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["tsonga-letsitele"]],
+      "precision": "year",
+      "source": "war-office-native-tribes"
+    },
+    {
+      "confidence": "low",
+      "from": "1896-01-01",
+      "lines": ["tsonga-spelonken"],
+      "note": "War Office 1905, pp. 65 and 88. The War Office places the Magwamba in the same districts and in the Sabi district, where the Shangaans fled. Page 66 gives 1897 for the same defeat of Gungunyana. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["tsonga-letsitele"], ["tsonga-sabi"]],
+      "precision": "year",
+      "source": "war-office-native-tribes"
     }
   ]
 }

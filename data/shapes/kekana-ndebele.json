@@ -1,5 +1,5 @@
 {
-  "endDay": "1871-10-27",
+  "endDay": "1899-10-11",
   "level": "area",
   "polity": "kekana-ndebele",
   "shapes": [
@@ -18,6 +18,14 @@
       "note": "Theal, vol. 4, pp. 224 and 229. Theal places the Batlou at Mapela's mountain near Makapan's Poort, and in kraals close to Potgieter's Rust. From October 1867 Makapan lives under Mapela. The shape overlaps the Langa Ndebele area. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "month",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1871-10-27",
+      "lines": ["kekana-ndebele-valtyn"],
+      "note": "War Office 1905, pp. 39 and 40. The War Office places the Batlou at Valtyn Makapan's, north-west of the town, at Zebediela's location 30 miles south-east, and at Makapan's Gat 20 miles east. The build infers the places of 1905, because no source dates a move. The shape overlaps the Langa area. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "day",
+      "source": "war-office-native-tribes"
     }
   ]
 }

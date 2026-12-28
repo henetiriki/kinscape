@@ -1828,7 +1828,10 @@ describe('the respond run of claude-run.yml', () => {
         "${{ inputs.kind == 'respond' && 'true' || 'false' }}",
       token: '${{ steps.bot.outputs.token }}',
     });
-    expect(steps[1].name).toBe('Prepare the workspace');
+    expect(steps.slice(1, 3).map(({ name }) => name)).toEqual([
+      'Show that the respond run started',
+      'Prepare the workspace',
+    ]);
   });
 
   it('leaves the start comment and the browser install to Claude', () => {

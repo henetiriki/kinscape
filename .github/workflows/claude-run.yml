@@ -7,8 +7,8 @@ name: 'Claude: Run (shared)'
 # claude-respond.yml call this workflow; each decides when to run and what to ask. It never runs on its own.
 #
 # A respond run (`kind: respond`) answers an @claude comment in tag mode, where the comment is the
-# prompt. It has no gate (it has nothing to check), keeps the App token in git, and leaves the start
-# comment and the browser install to Claude.
+# prompt. It has no gate (it has nothing to check), keeps the App token in git, adds :eyes: to the
+# text that tags Claude, and leaves the start comment and the browser install to Claude.
 #
 # The `github` context here is the caller's, so `github.event`, `github.run_id` and the rest are
 # those of the plan or build run.
@@ -204,6 +204,31 @@ jobs:
           # this. Only a resolve run gets it; an empty value asks for nothing.
           permission-workflows: ${{ inputs.kind == 'resolve' && 'write' || '' }}
 
+      # Tag mode posts a comment but adds no reaction, so this step adds :eyes: to the text that tags
+      # Claude: a comment, an inline review comment, a new issue or a review. REST has no reaction
+      # endpoint for a review, so that one uses GraphQL. A failed reaction is not worth failing the run for.
+      - name: Show that the respond run started
+        if: inputs.kind == 'respond'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          REVIEW_ID: ${{ github.event.review.node_id }}
+        run: |
+          case "$EVENT" in
+            issue_comment)
+              gh api "repos/$GH_REPO/issues/comments/$COMMENT_ID/reactions" -f content=eyes --silent ;;
+            pull_request_review_comment)
+              gh api "repos/$GH_REPO/pulls/comments/$COMMENT_ID/reactions" -f content=eyes --silent ;;
+            issues)
+              gh api "repos/$GH_REPO/issues/$THREAD/reactions" -f content=eyes --silent ;;
+            pull_request_review)
+              gh api graphql -f id="$REVIEW_ID" --silent \
+                -f query='mutation($id: ID!) { addReaction(input: {subjectId: $id, content: EYES}) { clientMutationId } }' ;;
+          esac
+
       # Checkout, Node, `npm ci` and, when the caller says Claude will run e2e or design:check (a
       # build, a fix review, or a plan for a UI Spec), the Playwright and Next.js caches: see
       # .github/actions/setup-workspace/action.yml. It runs from main, like run-claude.
@@ -303,9 +328,9 @@ jobs:
             echo "sentence= These setup steps failed: ${failed#, }." >> "$GITHUB_OUTPUT"
           fi
 
-      # Agent mode posts nothing until Claude does, so mark the thread as picked up: :eyes: stays, the
-      # "Planning"/"Building"/"Fixing"/"Resolving" comment is deleted when the run ends. Neither is worth failing the run for.
-      # Tag mode, which a respond run uses, posts its own comment and :eyes:.
+      # Agent mode posts nothing until Claude does, so a "Planning"/"Building"/"Fixing"/"Resolving"
+      # comment marks the thread as picked up. It is deleted when the run ends, and is not worth
+      # failing the run for. Tag mode, which a respond run uses, posts its own comment.
       - name: Show that the run started
         if: inputs.kind != 'respond'
         continue-on-error: true
@@ -317,7 +342,6 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           SPINNER_URL: ${{ github.server_url }}/${{ github.repository }}/raw/main/.github/clauding.gif
         run: |
-          gh api "repos/$GH_REPO/issues/$THREAD/reactions" -f content=eyes --silent
           id=$(gh api "repos/$GH_REPO/issues/$THREAD/comments" -f body="$VERB… <img src='$SPINNER_URL' width='14' height='14' alt=''>
 
           [View run]($RUN_URL)" --jq .id)

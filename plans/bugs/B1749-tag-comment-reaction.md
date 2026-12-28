@@ -73,7 +73,7 @@ Which job adds the 👀 to the comment that tags Claude?
 
 ## Files that change
 
-No existing test fails from this change. The test `in claude-run.yml is not shown on a respond run` keeps its assertion.
+One existing test fails from this change: `mints the bot’s token first…` in `load-agent-files.test.ts`. The test `in claude-run.yml is not shown on a respond run` keeps its assertion.
 
 | File                                         | Origin  | New / changed | What                                                                                                                                                               |
 | -------------------------------------------- | ------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -81,7 +81,7 @@ No existing test fails from this change. The test `in claude-run.yml is not show
 | `.github/workflows/claude-code-review.yml`   | planned | changed       | Delete the `reactions` call from `Show that the review started`. Fix the comment of lines 135–136. Hand-back path                                                  |
 | `.github/workflows/claude-respond.yml`       | planned | changed       | Fix the comment of lines 53–54: the runner adds 👀 to the text that tags Claude, and tag mode posts the comment. Hand-back path                                    |
 | `scripts/__tests__/working-signal.test.ts`   | planned | changed       | Fix the comments of lines 9 and 33. Add the tests of _Proof_. Run the step with `runScript` (`scripts/__tests__/run-script.ts`) and a `gh` that logs its arguments |
-| `scripts/__tests__/load-agent-files.test.ts` | planned | changed       | Fix the comment of lines 1776–1778: tag mode posts its own comment, and the runner adds 👀                                                                         |
+| `scripts/__tests__/load-agent-files.test.ts` | planned | changed       | Fix the comment of lines 1776–1778: tag mode posts its own comment, and the runner adds 👀. Name the new step between the token step and the checkout              |
 | `plans/bugs/B1749-tag-comment-reaction.md`   | planned | new           | This plan                                                                                                                                                          |
 
 ## Order of work
@@ -124,3 +124,5 @@ The three workflow rows are hand-back paths. A CI build does steps 1 and 4 for t
 - A reaction on the `/recheck` comment: it stays as it is.
 
 ## Deviations
+
+- Big: an assertion in `load-agent-files.test.ts` changes, and the approved plan said that no existing test fails. It expected `Prepare the workspace` right after the token step. It now expects `Show that the respond run started`, then `Prepare the workspace`.

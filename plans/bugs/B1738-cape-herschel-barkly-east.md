@@ -148,6 +148,12 @@ The board rows add `hand-back` (D4).
 - Part 4 of M4.3.1 needs no change: each range that names C2 to C5 already holds C2b.
 - Part 2 of M4.3.1 passes its word budget with row C2b. The build dropped three lines that part 1 repeats: the list of polities, the check date and "Each row names who placed the border".
 - The 1851 dashed check passes before the data change, because the shape of 1848 is dashed too. It guards the new shape.
-- The new note of 1850-07-31 and the notes of 1853, 1854 and 1859 are as step 2 and 3 say. The build wrote them from the Bug text. A later full-text search of the Records found snippets that agree: the proclamation of 31 July 1850 (vol. 1, leaf 345), "subject to Her Majesty's confirmation", and the Tees border (vol. 2, leaf 727). The printed pages 313 and 609 come from a page index. The day 6 December 1861 is on leaf 720, not on the leaf of the border. The build read no full page.
+- The new note of 1850-07-31 and the notes of 1853, 1854 and 1859 are as step 2 and 3 say. The build wrote them from the Bug text. A later full-text search of the Records found snippets that agree:
+  - the proclamation of 31 July 1850 (vol. 1, leaf 345);
+  - "subject to Her Majesty's confirmation";
+  - the Tees border (vol. 2, leaf 727).
+
+  The printed pages 313 and 609 come from a page index. The day 6 December 1861 is on leaf 720, not on the leaf of the border. The build read no full page.
+
 - Big: `features.test.ts` gets a 20 s timeout on one test. The review of #1741 found a 5.6 s run in CI against the 5 s limit. The tech lead chose this fix.
 - The note of 1853 and row C3 no longer name the Stormberg line. CP1 of M4.4.1 no longer adds the land (review of #1741).

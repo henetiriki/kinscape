@@ -29,6 +29,7 @@ import {
   VOLKSRUST,
   VRYHEID,
 } from '@ks/lib/domain/boundaries/__tests__/points';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { chainOf, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
 const REPUBLIC = 'south-african-republic';
@@ -36,9 +37,14 @@ const UTRECHT_REPUBLIC = 'utrecht';
 const LYDENBURG_REPUBLIC = 'lydenburg';
 const ZOUTPANSBERG = 'zoutpansberg';
 
-const SHAPES = sortedShapesOf(NORTH_VAAL);
+/** The shapes that start before 1871-10-27. The republic has three more from 1881. */
+const SHAPES = sortedShapesOf(NORTH_VAAL).filter(
+  ({ validFrom }) => validFrom < toDay('1871-10-27')
+);
 
-const CONFIGS = configShapesOf(NORTH_VAAL);
+const CONFIGS = configShapesOf(NORTH_VAAL).filter(
+  ({ from }) => from < '1871-10-27'
+);
 
 /** The names of the four Polities and the Zulu area in the popup. */
 const namesAt = (point: Point, date: string): (string | undefined)[] =>
@@ -71,7 +77,7 @@ describe('the South African Republic, Utrecht, Lydenburg and Zoutpansberg, 1852 
     [POLOKWANE, '1858-01-14', ['Zoutpansberg']],
     [POLOKWANE, '1858-01-15', ['South African Republic']],
     [PRETORIA, '1871-10-26', ['South African Republic']],
-    [PRETORIA, '1871-10-27', []],
+    [PRETORIA, '1871-10-27', ['South African Republic']],
   ])('names %j on %s: %j', (point, date, names) => {
     expect(namesAt(point, date)).toEqual(names);
   });
@@ -140,7 +146,7 @@ describe('the South African Republic, Utrecht, Lydenburg and Zoutpansberg, 1852 
       `${REPUBLIC} 1860-04-04 to 1861-08-05`,
       `${REPUBLIC} 1861-08-05 to 1869-07-29`,
       `${REPUBLIC} 1869-07-29 to 1870-02-19`,
-      `${REPUBLIC} 1870-02-19 to 1871-10-27`,
+      `${REPUBLIC} 1870-02-19 to 1877-04-12`,
     ]);
   });
 

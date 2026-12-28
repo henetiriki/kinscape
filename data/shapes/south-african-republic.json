@@ -1,5 +1,5 @@
 {
-  "endDay": "1871-10-27",
+  "endDay": "1899-10-11",
   "polity": "south-african-republic",
   "shapes": [
     {
@@ -137,6 +137,7 @@
         "-pongolo-east",
         "-pongolo",
         "-hunting-path",
+        "-blood-river-north",
         "-blood-river",
         "-buffalo-natal",
         "-buffalo-source",
@@ -244,9 +245,93 @@
         "drakensberg-north",
         "klip"
       ],
-      "note": "Theal, vol. 4, p. 237. The Klip and the Gans Vlei replace the upper Vaal, as in the shape of the Free State. The republic claimed the land to the Hart from 12 November 1869. It rejected the Keate award of 17 October 1871. The republic placed the border. The African groups who lived on this land did not.",
+      "note": "Theal, vol. 4, p. 237. The Klip and the Gans Vlei replace the upper Vaal, as in the shape of the Free State. The republic claimed the land to the Hart from 12 November 1869. It rejected the Keate award of 17 October 1871. The republic placed the border. The African groups who lived on this land did not. The line runs on to 12 April 1877.",
       "precision": "day",
-      "source": "theal-history-1795"
+      "source": "theal-history-1795",
+      "to": "1877-04-12"
+    },
+    {
+      "confidence": "low",
+      "from": "1881-08-08",
+      "lines": [
+        "vaal-middle",
+        "vaal-lower",
+        "vaal-below-vet",
+        "vaal-douglas",
+        "griqualand-west-north",
+        "-harts-koppie-enkel",
+        "transvaal-1882-stellaland",
+        "transvaal-1882-goshen",
+        "transvaal-1910-north",
+        "transvaal-1910-swaziland",
+        "swaziland-libombo-corner",
+        "transvaal-1910-libombo",
+        "transvaal-1881-pongolo",
+        "transvaal-1881-bivana",
+        "-blood-river",
+        "-buffalo-natal",
+        "drakensberg-north",
+        "klip"
+      ],
+      "note": "Hertslet, vol. 1, pp. 224–227. The convention of 8 August 1881 uses the name \"Transvaal State\" (p. 224). It gives the border in words. The east, north and north-west sides copy the border of 1910. The south side is the Vaal and the lines on the map with the Free State and Natal. The line from the Blood to the Pongolo comes from the map of Stieler (1891) and is an estimate. The line beside Stellaland and Goshen, and the line from point D to the Vaal, come from the sketch map of Bartholomew (1885). Before 8 August 1884 the west side runs from Stellaland to the border of Griqualand West by two straight lines, an estimate, because no text or map at hand places Koppie Enkel. The convention of 1890 consents to the union with the Little Free State, and gives no day and no line (p. 243). The land of the Little Free State lies in the republic from this day. Theal wrote as a colonial historian. Zulu, Swazi, Tlhaping and Rolong people lived on this land.",
+      "precision": "day",
+      "source": "hertslet-africa"
+    },
+    {
+      "confidence": "low",
+      "from": "1884-08-08",
+      "lines": [
+        "vaal-middle",
+        "vaal-lower",
+        "vaal-below-vet",
+        "vaal-douglas",
+        "griqualand-west-north",
+        "london-south",
+        "london-stellaland",
+        "london-goshen",
+        "transvaal-1910-north",
+        "transvaal-1910-swaziland",
+        "swaziland-libombo-corner",
+        "transvaal-1910-libombo",
+        "transvaal-1881-pongolo",
+        "transvaal-1881-bivana",
+        "-blood-river",
+        "-buffalo-natal",
+        "drakensberg-north",
+        "klip"
+      ],
+      "note": "Hertslet, vol. 1, pp. 231–232. The convention was signed on 27 February and ratified on 8 August 1884 (Theal 1919, vol. 2, p. 156). The south-west side is the line of the London Convention, copied from the border of 1910. The award of 5 August 1885 is in the line (pp. 236–237). The line from the border of Griqualand West to the Vaal comes from the sketch map of Bartholomew (1885). The other sides are as on 8 August 1881, with the same estimates. Theal wrote as a colonial historian. Zulu, Swazi, Tlhaping and Rolong people lived on this land.",
+      "precision": "day",
+      "source": "hertslet-africa"
+    },
+    {
+      "confidence": "low",
+      "from": "1888-07-02",
+      "lines": [
+        "vaal-middle",
+        "vaal-lower",
+        "vaal-below-vet",
+        "vaal-douglas",
+        "griqualand-west-north",
+        "london-south",
+        "london-stellaland",
+        "london-goshen",
+        "transvaal-1910-north",
+        "transvaal-1910-swaziland",
+        "swaziland-libombo-corner",
+        "transvaal-1910-libombo",
+        "-nieuwe-republiek-libombo",
+        "-nieuwe-republiek-east",
+        "-nieuwe-republiek-south",
+        "-nieuwe-republiek-west",
+        "-blood-river",
+        "-buffalo-natal",
+        "drakensberg-north",
+        "klip"
+      ],
+      "note": "Hertslet, vol. 1, pp. 239–240. Theal gives the union with the Nieuwe Republiek as 11 September 1887 (1919, vol. 2, p. 27). The land is that of 8 August 1884 with the land of the Nieuwe Republiek. The border of the Nieuwe Republiek is as in its note. The line from the border of Griqualand West to the Vaal comes from the sketch map of Bartholomew (1885). Theal wrote as a colonial historian. Zulu, Swazi, Tlhaping and Rolong people lived on this land.",
+      "precision": "day",
+      "source": "hertslet-africa"
     }
   ]
 }

@@ -8,6 +8,7 @@ import { dynamic, GET } from '@ks/app/map/polities.geojson/route';
 import {
   BECHUANALAND,
   NATAL,
+  TRANSVAAL,
   TREK,
 } from '@ks/lib/domain/boundaries/__tests__/points';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -472,6 +473,25 @@ it.each(['1884-01-01', '1884-09-01', '1886-01-01', '1892-01-01'])(
   async date => {
     const land = await landConfidence(date, owners =>
       owners.some(polity => BECHUANALAND.includes(polity))
+    );
+
+    expect(distinct(land)).toEqual(new Set(['low']));
+  }
+);
+
+// BND-05
+it.each([
+  '1872-01-01',
+  '1879-01-01',
+  '1882-01-01',
+  '1886-01-01',
+  '1889-01-01',
+  '1896-01-01',
+])(
+  'draws each land border of the Transvaal, the Nieuwe Republiek and Swaziland dashed on %s',
+  async date => {
+    const land = await landConfidence(date, owners =>
+      owners.some(polity => TRANSVAAL.includes(polity))
     );
 
     expect(distinct(land)).toEqual(new Set(['low']));

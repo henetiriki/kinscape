@@ -1,0 +1,38 @@
+{
+  "endDay": "1881-08-08",
+  "polity": "british-transvaal",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1877-04-12",
+      "lines": [
+        "vaal-middle",
+        "vaal-lower",
+        "vaal-below-vet",
+        "lithako",
+        "-molopo-middle",
+        "molopo-source",
+        "zeerust-west",
+        "marico",
+        "marico-limpopo",
+        "limpopo-trek",
+        "limpopo-pafuri",
+        "-treaty-1869",
+        "olifants-lebombo",
+        "portuguese-1856",
+        "swazi-xiv",
+        "pongolo-north",
+        "lebombo-pongolo",
+        "-pongolo-east",
+        "-strip-1861",
+        "-buffalo-blood",
+        "-buffalo-natal",
+        "drakensberg-north",
+        "klip"
+      ],
+      "note": "Hertslet, vol. 1, pp. 222–223. Britain annexed the land on 12 April 1877. The proclamation of 1877 gives no line. The border is that of the republic of 1870. It keeps the claimed west lines of 1852. The Keate award of 17 October 1871 cut that land off, and the republic rejected it. The African groups who lived on this land did not place the border.",
+      "precision": "day",
+      "source": "hertslet-africa"
+    }
+  ]
+}

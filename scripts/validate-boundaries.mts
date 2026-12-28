@@ -6,10 +6,13 @@ import { kinks } from '@turf/kinks';
 import type {
   BoundaryData,
   BoundaryVersion,
+  Box,
+  Coordinates,
   Day,
 } from '#ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
+import { boxOf } from '#ks/lib/domain/boundaries/box.mts';
 import {
   asDay,
   citedSources,
@@ -34,30 +37,12 @@ const describe = (version: BoundaryVersion): string =>
 
 const endOf = (range: Validity): number => range.validTo ?? Infinity;
 
-type Box = [west: number, south: number, east: number, north: number];
-
-type Coordinates = BoundaryVersion['geometry']['coordinates'];
-
 const hasKinks = (coordinates: Coordinates): boolean => {
   try {
     return kinks(multiPolygon(coordinates)).features.length > 0;
   } catch {
     return true;
   }
-};
-
-/** A loop, not `Math.min(...points)`: a spread of a big polygon can overflow the stack. */
-const boxOf = (coordinates: Coordinates): Box => {
-  const box: Box = [Infinity, Infinity, -Infinity, -Infinity];
-
-  for (const [x, y] of coordinates.flat(2)) {
-    box[0] = Math.min(box[0], x);
-    box[1] = Math.min(box[1], y);
-    box[2] = Math.max(box[2], x);
-    box[3] = Math.max(box[3], y);
-  }
-
-  return box;
 };
 
 type Geometries = {
@@ -347,8 +332,8 @@ const checkAreaTypes = (data: BoundaryData): string[] =>
       )
   );
 
-/** `first` is the file position of the first pair: its lower index times the count, plus its higher index. */
-type Found = { area: number; day: Day; first: number };
+/** `areas` holds the area of each pair of a Polity pair, with the file position of the pair: its lower index times the count, plus its higher index. */
+type Found = { areas: [at: number, area: number][]; day: Day };
 
 type Indexed = { index: number; version: BoundaryVersion };
 
@@ -407,20 +392,33 @@ const checkOverlaps = (
     const day = asDay(Math.max(a.version.validFrom, b.version.validFrom));
     const key = [a.version.polity, b.version.polity].toSorted().join(' and ');
     const at = a.index * versions.length + b.index;
-    const entry = found.get(key) ?? { area: 0, day, first: at };
+    const entry = found.get(key) ?? { areas: [], day };
 
+    entry.areas.push([
+      at,
+      overlapArea(a.version, b.version, geometries, cache),
+    ]);
     found.set(key, {
-      area: entry.area + overlapArea(a.version, b.version, geometries, cache),
+      areas: entry.areas,
       day: asDay(Math.min(entry.day, day)),
-      first: Math.min(at, entry.first),
     });
   }
 
   return [...found]
-    .filter(([, { area: total }]) => total > OVERLAP_TOLERANCE_M2)
-    .toSorted(([, a], [, b]) => a.first - b.first)
+    .map(([key, { areas, day }]) => {
+      const inFileOrder = areas.toSorted(([x], [y]) => x - y);
+
+      return {
+        day,
+        first: inFileOrder[0][0],
+        key,
+        total: inFileOrder.reduce((sum, [, shared]) => sum + shared, 0),
+      };
+    })
+    .filter(({ total }) => total > OVERLAP_TOLERANCE_M2)
+    .toSorted((a, b) => a.first - b.first)
     .map(
-      ([key, { day }]) =>
+      ({ day, key }) =>
         `${key} overlap on ${fromDay(day)} and are not both contested`
     );
 };

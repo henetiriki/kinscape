@@ -1,16 +1,23 @@
 import type { BoundaryData } from '#ks/lib/domain/boundaries/types.ts';
 
+import { boxOf } from '#ks/lib/domain/boundaries/box.mts';
 import { validateData } from '#ks/scripts/validate-boundaries.mts';
 import { loadBoundaryData } from '#ks/server/boundaries/load.mts';
 
 const DATA_DIR = 'data';
 
-/** A copy moves by more than the width of South Africa, so no two copies meet. */
-const STEP_DEGREES = 40;
+/** The degrees of longitude that one copy moves: more than the width of the data, so no two copies meet. */
+export const stepOf = (data: BoundaryData): number => {
+  const [west, , east] = boxOf(
+    data.boundaries.flatMap(row => row.geometry.coordinates)
+  );
 
-/** Copy 1 moves east, copy 2 west, copy 3 further east, and so on. */
-export const offsetOf = (copy: number): number =>
-  Math.ceil(copy / 2) * STEP_DEGREES * (copy % 2 === 1 ? 1 : -1);
+  return Math.ceil(east - west) + 1;
+};
+
+/** Copy 1 moves `step` east, copy 2 `step` west, copy 3 twice `step` east, and so on. */
+export const offsetOf = (copy: number, step: number): number =>
+  Math.ceil(copy / 2) * step * (copy % 2 === 1 ? 1 : -1);
 
 /** Moves each position `[x, y]` of nested coordinates `degrees` east. */
 const shiftEast = <T extends unknown[]>(value: T, degrees: number): T =>
@@ -21,6 +28,7 @@ const shiftEast = <T extends unknown[]>(value: T, degrees: number): T =>
 /** `data` with copies of its Boundary versions, until it holds exactly `count` versions. */
 export const scaleData = (data: BoundaryData, count: number): BoundaryData => {
   const base = data.boundaries;
+  const step = stepOf(data);
   const suffix = (id: string, copy: number): string =>
     copy === 0 ? id : `${id}~${copy}`;
   const copies = Math.ceil(count / base.length);
@@ -35,7 +43,7 @@ export const scaleData = (data: BoundaryData, count: number): BoundaryData => {
       ...row,
       geometry: {
         ...row.geometry,
-        coordinates: shiftEast(row.geometry.coordinates, offsetOf(copy)),
+        coordinates: shiftEast(row.geometry.coordinates, offsetOf(copy, step)),
       },
       polity: suffix(row.polity, copy),
     })).slice(0, count),
@@ -59,7 +67,7 @@ export const scaleData = (data: BoundaryData, count: number): BoundaryData => {
   };
 };
 
-/** Prints the time of each check at `count` versions. */
+/** Returns the lines that give the time of each check at `count` versions, the total and the error count. */
 export const measure = (count: number, root = DATA_DIR): string[] => {
   const { data, errors } = loadBoundaryData(root);
   const scaled = scaleData(data, count);

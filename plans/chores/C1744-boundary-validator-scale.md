@@ -10,11 +10,11 @@
 
 1. **Named checks.** Split `validateBoundaries(root)` into two phases: the load, and `validateData(data, loadErrors)`. `validateData` runs an ordered list of named checks. The list keeps today's order, so the errors keep their order. An optional callback gets the time of each check. The scale script (D2) uses the callback as its profile, so a CI run needs no profile file.
 2. **One geometry id.** Give each distinct geometry an integer id, from the JSON text of its coordinates. Compute each of these once per id:
-   - the bounding box, with a loop and not with `Math.min(...points)`;
+   - the bounding box, with the shared `boxOf` of `lib/domain/boundaries/box.mts`;
    - `hasKinks`.
-3. **Time index.** Sort the versions by `validFrom`. Sweep them in that order with one active list for each level, and skip the level `area`. Drop each active version whose end is not after the start of the next version. Pair the next version only with the versions that stay active. This gives the same pairs as `overlaps(a, b)`, because a version that ends before it starts is never active.
+3. **Time index.** Sort the versions by `validFrom`. Sweep them in that order. Keep one active list for each level, and skip the level `area`. Drop each active version whose end is not after the start of the next version. Pair the next version only with the versions that stay active. This gives the same pairs as `overlaps(a, b)`, because a version that ends before it starts is never active.
 4. **One intersection per geometry pair.** Cache the area of each geometry-id pair. A second pair of versions with the same two geometries reads the cache. It still adds its area to its Polity pair, so each total stays the same.
-5. **Message order.** Today the map of Polity pairs keeps the order of the first pair `(i, j)` in file order. The sweep visits pairs in another order. Record the lowest `(i, j)` of each Polity pair, and sort the messages by it.
+5. **Message order.** Today the map of Polity pairs keeps the order of the first pair `(i, j)` in file order. The sweep visits pairs in another order. Record the area of each pair with its `(i, j)`. Sort the areas of each Polity pair by `(i, j)` before the sum, so each total keeps its float value. Sort the messages by the lowest `(i, j)` of each Polity pair.
 6. **Cost test.** Spy on `@turf/intersect` with `vi.mock` and `importOriginal`. On a fixed fixture, pin the number of calls. Use three Polities: two that meet, with date slices that share one geometry, and one far away. Today's code makes more calls on the same fixture. The production code gets no counter, so `knip --production` sees no test-only export.
 7. **Measure.** If D2 is the recommended option, add `scripts/validate-boundaries-scale.mts`. It loads `data/` and adds copies of the data until the count reaches its argument. Each copy moves east or west by more than the width of the data, so no two copies meet. Each copy adds a suffix to each Polity id in each row. The script prints the time of each check, the total time and the number of errors. The build runs it at 277, 600 and 1,640 versions, and pastes the output in the PR Evidence.
 
@@ -59,13 +59,17 @@ The done check does not give a number. Today the load, `hasKinks` and the date c
 
 ## Files that change
 
-| File                                                  | Origin  | New / changed | What                                                                                       |
-| ----------------------------------------------------- | ------- | ------------- | ------------------------------------------------------------------------------------------ |
-| `scripts/validate-boundaries.mts`                     | planned | changed       | Named checks, geometry ids, time index, area cache, message order                          |
-| `scripts/__tests__/validate-boundaries.test.ts`       | planned | changed       | Cost test with the `intersect` spy; order test with two Polity pairs; time callback test   |
-| `scripts/validate-boundaries-scale.mts`               | planned | new           | If D2 is the recommended option: copies of `data/`, times of each check                    |
-| `scripts/__tests__/validate-boundaries-scale.test.ts` | planned | new           | If D2 is the recommended option: the copies move, the ids get a suffix, the count is exact |
-| `package.json`                                        | planned | changed       | If D2 is the recommended option: the script `validate:boundaries:scale`                    |
+| File                                                  | Origin     | New / changed | What                                                                                       |
+| ----------------------------------------------------- | ---------- | ------------- | ------------------------------------------------------------------------------------------ |
+| `scripts/validate-boundaries.mts`                     | planned    | changed       | Named checks, geometry ids, time index, area cache, message order                          |
+| `scripts/__tests__/validate-boundaries.test.ts`       | planned    | changed       | Cost test with the `intersect` spy; order test with two Polity pairs; time callback test   |
+| `lib/domain/boundaries/box.mts`                       | additional | new           | The shared `boxOf` and `Box`                                                               |
+| `lib/domain/boundaries/polities-at.mts`               | additional | changed       | Import `boxOf`                                                                             |
+| `lib/domain/boundaries/__tests__/box.test.ts`         | additional | new           | `boxOf` test                                                                               |
+| `scripts/__tests__/boundary-fixture.ts`               | additional | new           | The `box`, `source` and `version` helpers of both test files                               |
+| `scripts/validate-boundaries-scale.mts`               | planned    | new           | If D2 is the recommended option: copies of `data/`, times of each check                    |
+| `scripts/__tests__/validate-boundaries-scale.test.ts` | planned    | new           | If D2 is the recommended option: the copies move, the ids get a suffix, the count is exact |
+| `package.json`                                        | planned    | changed       | If D2 is the recommended option: the script `validate:boundaries:scale`                    |
 
 ## Order of work
 
@@ -80,14 +84,13 @@ The done check does not give a number. Today the load, `hasKinks` and the date c
 ## Risks
 
 - **A new error order.** The sweep visits pairs in a new order. Approach step 5 and the order test keep the order.
-- **Unlikely case: a cached area in the other order.** The cache can give the area of `(b, a)` for the pair `(a, b)`. The two areas can differ in the last digits. A total that sits on the tolerance to that digit can then flip. Likelihood: no shipped total is near 1 km² to that digit. Fix cost: one sort of the two ids before the call.
 - **Copies past 180° longitude.** A copy that moves too far east can wrap. The scale script moves copies to both sides of the data.
 
 ## Proof
 
 | Acceptance check                                     | Proven by                                                                                                                      |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Under 10 s on a CI runner with 277 versions          | The step "Validate the boundaries" of the CI job `boundaries` on the PR. It took 9 s on `41104eb` (run 52330242933).           |
+| Under 10 s on a CI runner with 277 versions          | The step "Validate the boundaries" of the CI job `boundaries` on the PR.                                                       |
 | Grows less than linearly per added version           | The scale script output at 277, 600 and 1,640 versions in the PR Evidence, against the bar of D3                               |
 | A test pins the cost                                 | `validate-boundaries.test.ts` › the cost test with the `intersect` spy // BND-07                                               |
 | The errors do not change; each validator test passes | Each existing test of `validate-boundaries.test.ts` with no edit; the order test; `npm run validate:boundaries` gives no error |
@@ -97,7 +100,8 @@ The done check does not give a number. Today the load, `hasKinks` and the date c
 ## Deviations
 
 - `measure` takes a second argument, the data folder, so its test runs on a small fixture. A full-data test takes over 5 s.
-- The area cache and the geometry ids cut few calls on the shipped data: 652 pairs of geometries for 213 Polity pairs. The cost stays in `@turf/intersect`. At 277 versions the overlap check took 8.5 s on this runner (per version: 34.5 ms at 277, 32.1 at 600, 35.6 at 1,640; ratio 1.03, under the 1.5 of D3).
+- The area cache and the geometry ids cut few calls on the shipped data. The cost stays in `@turf/intersect`.
+- Review: `boxOf` and the test fixture each have one home: `lib/domain/boundaries/box.mts` and `scripts/__tests__/boundary-fixture.ts`. The scale script derives its step from the data.
 - Big: the total at 277 versions is 9.5 s on this runner, so "under 10 s" holds by a small margin. The tech lead decides whether to cut the intersection cost, for example with a Polity pair that stops after its total passes the tolerance (listed as an alternative above).
 
 ## Out of scope

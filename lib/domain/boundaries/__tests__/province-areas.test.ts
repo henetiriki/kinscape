@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { KOKSTAD } from '@ks/lib/domain/boundaries/__tests__/points';
+import {
+  KOKSTAD,
+  WALVIS_BAY,
+} from '@ks/lib/domain/boundaries/__tests__/points';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { politiesAt } from '@ks/lib/domain/boundaries/polities-at.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
@@ -29,7 +32,6 @@ const BUSHBUCKRIDGE: Position = [-24.84, 31.07];
 const CARLETONVILLE: Position = [-26.36, 27.4];
 const MATATIELE: Position = [-30.34, 28.81];
 const MERAFONG: Position = [-26.3197, 27.4009];
-const WALVIS_BAY: Position = [-22.96, 14.51];
 
 describe('province areas (B1344)', () => {
   // BND-01
@@ -62,7 +64,9 @@ describe('province areas (B1344)', () => {
 
   // BND-01
   it('puts Walvis Bay in no Polity on 1994-03-15', () => {
-    expect(idsAt(WALVIS_BAY, '1994-03-15')).toEqual([]);
+    expect(
+      idsAt([WALVIS_BAY.latitude, WALVIS_BAY.longitude], '1994-03-15')
+    ).toEqual([]);
   });
 
   // BND-01: each point lies in the area's HDX admin 3 outline and in its afrith 1994 province.

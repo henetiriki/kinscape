@@ -55,7 +55,7 @@ describe('Stellaland, Goshen and British Bechuanaland, 1882 to 1895', () => {
     [VRYBURG, '1885-09-29', ['Stellaland']],
     [VRYBURG, '1890-01-01', ['British Bechuanaland']],
     [VRYBURG, '1895-11-15', ['British Bechuanaland']],
-    [VRYBURG, '1895-11-16', []],
+    [VRYBURG, '1895-11-16', ['Cape Colony (British)']],
     [GOSHEN_WEST, '1885-03-09', ['Goshen']],
     [GOSHEN_WEST, '1885-03-10', []],
     [GOSHEN_WEST, '1885-09-30', ['British Bechuanaland']],

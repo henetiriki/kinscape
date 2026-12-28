@@ -20,6 +20,7 @@ import {
 } from '@ks/lib/domain/map/borders/coast.mts';
 import { boundaryFile } from '@ks/lib/domain/map/features.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
+import { readConfigs } from '@ks/scripts/map-shapes.mts';
 import { appCoast, appData, loadAppData } from '@ks/server/boundaries/app-data';
 
 type Feature = {
@@ -341,11 +342,46 @@ it('draws no line on the coast of Walvis Bay on 1910-07-01, and one on its land 
   expect(land.every(key => drawn.has(key))).toBe(true);
 });
 
-/** The confidence of the line on each land edge of `versions` whose owner ids `keep` accepts. A land edge with no line gives `undefined`. */
+/** The keys of the edges on the lines of the shapes of Natal. M4.4.8 (#1723) sets how the border of the Cape with Natal looks. */
+const natalEdges = (): Set<string> => {
+  const natal = new Set(
+    readConfigs('.')
+      .filter(({ polity }) => polity === 'colony-of-natal')
+      .flatMap(({ shapes }) =>
+        shapes.flatMap(({ holes = [], lines, parts = [] }) => [
+          ...lines,
+          ...holes.flat(),
+          ...parts.flat(),
+        ])
+      )
+      .map(id => id.replace(/^-/, ''))
+  );
+  const { features } = JSON.parse(
+    readFileSync('data/shapes/lines.geojson', 'utf8')
+  ) as {
+    features: {
+      geometry: { coordinates: number[][] };
+      properties: { id: string };
+    }[];
+  };
+
+  return new Set(
+    features
+      .filter(({ properties }) => natal.has(properties.id))
+      .flatMap(({ geometry }) =>
+        geometry.coordinates
+          .slice(1)
+          .map((point, at) => edgeKey(geometry.coordinates[at], point))
+      )
+  );
+};
+
+/** The confidence of the line on each land edge of `versions` whose owner ids `keep` accepts, with no edge of `except`. A land edge with no line gives `undefined`. */
 const landConfidence = async (
   isoDate: string,
   keep: (owners: string[]) => boolean,
-  versions = versionsOn(toDay(isoDate))
+  versions = versionsOn(toDay(isoDate)),
+  except = new Set<string>()
 ) => {
   const lines = await linesOn(isoDate);
   const land = new Set(coastAndLand(versions).land);
@@ -353,7 +389,9 @@ const landConfidence = async (
   return [...edgesOn(versions).entries()]
     .filter(
       ([key, { owners }]) =>
-        land.has(key) && keep([...owners].map(({ polity }) => polity))
+        land.has(key) &&
+        !except.has(key) &&
+        keep([...owners].map(({ polity }) => polity))
     )
     .map(
       ([key]) =>
@@ -445,6 +483,41 @@ it.each(['1884-01-01', '1884-09-01', '1886-01-01', '1892-01-01'])(
     expect(distinct(land)).toEqual(new Set(['low']));
   }
 );
+
+// BND-05
+it.each(['1872-01-01', '1880-01-01', '1886-01-01', '1890-01-01', '1896-01-01'])(
+  'draws the border that the Cape shares with Basutoland solid, and each other land border of the Cape but the one with Natal dashed, on %s',
+  async date => {
+    const shared = await confidenceBetween(date, 'cape-colony', 'lesotho');
+    const own = await landConfidence(
+      date,
+      owners => owners.includes('cape-colony') && !owners.includes('lesotho'),
+      undefined,
+      natalEdges()
+    );
+
+    expect(distinct(shared)).toEqual(new Set(['high']));
+    expect(distinct(own)).toEqual(new Set(['low']));
+  }
+);
+
+// BND-05
+it('draws the land border of Walvis Bay solid, and no line on its coast, on 1880-01-01', async () => {
+  const day = toDay('1880-01-01');
+  const { coast, land } = coastAndLand(
+    versionsOn(day).filter(({ polity }) => polity === 'walvis-bay')
+  );
+  const drawn = new Set(edgesOfLines(await linesOn('1880-01-01')));
+  const walvis = await landConfidence('1880-01-01', owners =>
+    owners.includes('walvis-bay')
+  );
+
+  expect(coast.length).toBeGreaterThan(0);
+  expect(coast.filter(key => drawn.has(key))).toEqual([]);
+  expect(land.length).toBeGreaterThan(0);
+  expect(land.every(key => drawn.has(key))).toBe(true);
+  expect(distinct(walvis)).toEqual(new Set(['high']));
+});
 
 // BND-05
 // The Natal borders are not drawn until M4.4.8 (#1723) draws Natal.
@@ -641,7 +714,7 @@ it('draws no Polity before 1652-04-06, and the VOC Cape from that day', async ()
 });
 
 // BND-01, BND-02
-it('draws the Cape until 1871-10-27, with Queen Adelaide Province in 1836 and British Kaffraria in 1850', async () => {
+it('draws the Cape until 1899-10-11, with Queen Adelaide Province in 1836 and British Kaffraria in 1850', async () => {
   expect(await namesOn('1836-01-01')).toEqual([
     'Cape Colony (British)',
     'Queen Adelaide Province',
@@ -655,13 +728,14 @@ it('draws the Cape until 1871-10-27, with Queen Adelaide Province in 1836 and Br
   ]);
   expect(await namesOf('1866-04-17', CAPE)).toEqual(['Cape Colony (British)']);
   expect(await namesOf('1871-10-26', CAPE)).toEqual(['Cape Colony (British)']);
-  expect(await namesOf('1871-10-27', CAPE)).toEqual([]);
+  expect(await namesOf('1871-10-27', CAPE)).toEqual(['Cape Colony (British)']);
+  expect(await namesOf('1899-10-10', CAPE)).toEqual(['Cape Colony (British)']);
+  expect(await namesOf('1899-10-11', CAPE)).toEqual([]);
   expect(
-    (await featuresOn('boundary', '1871-10-27')).filter(({ properties }) =>
+    (await featuresOn('boundary', '1899-10-11')).filter(({ properties }) =>
       CAPE.includes(properties.polity)
     )
   ).toHaveLength(0);
-  expect((await featuresOn('border', '1871-10-27')).length).toBeGreaterThan(0);
 });
 
 // BND-05

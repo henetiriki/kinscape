@@ -673,7 +673,7 @@ it('draws each border solid on 2010-01-01', async () => {
 });
 
 // NFR-08
-it('lists the 12 cited sources, each equal to its row in data/sources.json', async () => {
+it('lists the 13 cited sources, each equal to its row in data/sources.json', async () => {
   const { sources } = (await GET().json()) as { sources: { id: string }[] };
   const raw = (
     JSON.parse(readFileSync('data/sources.json', 'utf8')) as {
@@ -694,6 +694,7 @@ it('lists the 12 cited sources, each equal to its row in data/sources.json', asy
     'theal-history',
     'theal-history-1795',
     'theal-history-1873',
+    'war-office-native-tribes',
   ]);
   for (const row of sources) {
     expect(row).toEqual(raw.find(({ id }) => id === row.id));

@@ -172,7 +172,7 @@
       "name": "Great Namaqua",
       "polity": "great-namaqua",
       "validFrom": 32507,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "name": "Grigriqua",
@@ -184,7 +184,13 @@
       "name": "Griqua",
       "polity": "griqua",
       "validFrom": 55151,
-      "validTo": 80287
+      "validTo": 90498
+    },
+    {
+      "name": "Bakhananwa (Hananwa)",
+      "polity": "hananwa",
+      "validFrom": 66474,
+      "validTo": 90498
     },
     {
       "name": "Hessequa",
@@ -202,7 +208,7 @@
       "name": "Bahurutsi (Hurutshe)",
       "polity": "hurutshe",
       "validFrom": 67204,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "name": "Inqua",
@@ -214,13 +220,19 @@
       "name": "Batlou (Kekana Ndebele)",
       "polity": "kekana-ndebele",
       "validFrom": 73779,
-      "validTo": 80287
+      "validTo": 90498
+    },
+    {
+      "name": "Bakhatla (Kgatla)",
+      "polity": "kgatla",
+      "validFrom": 79623,
+      "validTo": 90498
     },
     {
       "name": "Koranna",
       "polity": "koranna",
       "validFrom": 44925,
-      "validTo": 80287
+      "validTo": 85437
     },
     {
       "name": "KwaZulu/Natal",
@@ -238,13 +250,13 @@
       "name": "Bakwena (Kwena)",
       "polity": "kwena",
       "validFrom": 67874,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "name": "Bamapela (Langa Ndebele)",
       "polity": "langa-ndebele",
       "validFrom": 73779,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "name": "Basutoland",
@@ -280,7 +292,13 @@
       "name": "Little Namaqua",
       "polity": "little-namaqua",
       "validFrom": 96,
-      "validTo": 80287
+      "validTo": 90498
+    },
+    {
+      "name": "Bakwebo (Lobedu)",
+      "polity": "lobedu",
+      "validFrom": 80287,
+      "validTo": 90498
     },
     {
       "name": "Fingo (Mfengu)",
@@ -322,13 +340,19 @@
       "name": "Matabele (Ndebele)",
       "polity": "ndebele",
       "validFrom": 66839,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "name": "Ndlambe",
       "polity": "ndlambe",
       "validFrom": 53722,
       "validTo": 80287
+    },
+    {
+      "name": "Mapoch (Ndzundza Ndebele)",
+      "polity": "ndzundza-ndebele",
+      "validFrom": 77066,
+      "validTo": 84561
     },
     {
       "name": "Gaika (Ngqika)",
@@ -340,7 +364,13 @@
       "name": "Bangwaketse (Ngwaketse)",
       "polity": "ngwaketse",
       "validFrom": 67874,
-      "validTo": 80287
+      "validTo": 90498
+    },
+    {
+      "name": "Bamangwato (Ngwato)",
+      "polity": "ngwato",
+      "validFrom": 80287,
+      "validTo": 90498
     },
     {
       "name": "North-West",
@@ -382,7 +412,7 @@
       "name": "Bapedi (Pedi)",
       "polity": "pedi",
       "validFrom": 70857,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "name": "Potchefstroom",
@@ -400,7 +430,7 @@
       "name": "Barolong (Rolong)",
       "polity": "rolong",
       "validFrom": 67204,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "name": "Union of South Africa",
@@ -436,7 +466,13 @@
       "name": "Batlapin (Tlhaping)",
       "polity": "tlhaping",
       "validFrom": 67204,
-      "validTo": 80287
+      "validTo": 90498
+    },
+    {
+      "name": "Batlaro (Tlharo)",
+      "polity": "tlharo",
+      "validFrom": 82545,
+      "validTo": 90498
     },
     {
       "name": "Batlokua (Tlokwa)",
@@ -454,13 +490,13 @@
       "name": "Magwamba (Tsonga)",
       "polity": "tsonga",
       "validFrom": 67204,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "name": "Bavenda (Venda)",
       "polity": "venda",
       "validFrom": 70492,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "name": "Western Cape",
@@ -1135,7 +1171,7 @@
       "polity": "great-namaqua",
       "type": "area",
       "validFrom": 32507,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "polity": "grigriqua",
@@ -1147,7 +1183,13 @@
       "polity": "griqua",
       "type": "area",
       "validFrom": 55151,
-      "validTo": 80287
+      "validTo": 90498
+    },
+    {
+      "polity": "hananwa",
+      "type": "area",
+      "validFrom": 66474,
+      "validTo": 90498
     },
     {
       "polity": "hessequa",
@@ -1165,7 +1207,7 @@
       "polity": "hurutshe",
       "type": "area",
       "validFrom": 67204,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "polity": "inqua",
@@ -1177,13 +1219,19 @@
       "polity": "kekana-ndebele",
       "type": "area",
       "validFrom": 73779,
-      "validTo": 80287
+      "validTo": 90498
+    },
+    {
+      "polity": "kgatla",
+      "type": "area",
+      "validFrom": 79623,
+      "validTo": 90498
     },
     {
       "polity": "koranna",
       "type": "area",
       "validFrom": 44925,
-      "validTo": 80287
+      "validTo": 85437
     },
     {
       "polity": "kwazulu-natal",
@@ -1195,13 +1243,13 @@
       "polity": "kwena",
       "type": "area",
       "validFrom": 67874,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "polity": "langa-ndebele",
       "type": "area",
       "validFrom": 73779,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "polity": "lesotho",
@@ -1225,7 +1273,13 @@
       "polity": "little-namaqua",
       "type": "area",
       "validFrom": 96,
-      "validTo": 80287
+      "validTo": 90498
+    },
+    {
+      "polity": "lobedu",
+      "type": "area",
+      "validFrom": 80287,
+      "validTo": 90498
     },
     {
       "polity": "mfengu",
@@ -1267,13 +1321,19 @@
       "polity": "ndebele",
       "type": "area",
       "validFrom": 66839,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "polity": "ndlambe",
       "type": "area",
       "validFrom": 53722,
       "validTo": 80287
+    },
+    {
+      "polity": "ndzundza-ndebele",
+      "type": "area",
+      "validFrom": 77066,
+      "validTo": 84561
     },
     {
       "polity": "ngqika",
@@ -1285,7 +1345,13 @@
       "polity": "ngwaketse",
       "type": "area",
       "validFrom": 67874,
-      "validTo": 80287
+      "validTo": 90498
+    },
+    {
+      "polity": "ngwato",
+      "type": "area",
+      "validFrom": 80287,
+      "validTo": 90498
     },
     {
       "polity": "north-west",
@@ -1315,7 +1381,7 @@
       "polity": "pedi",
       "type": "area",
       "validFrom": 70857,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "polity": "potchefstroom",
@@ -1333,7 +1399,7 @@
       "polity": "rolong",
       "type": "area",
       "validFrom": 67204,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "polity": "south-africa",
@@ -1363,7 +1429,13 @@
       "polity": "tlhaping",
       "type": "area",
       "validFrom": 67204,
-      "validTo": 80287
+      "validTo": 90498
+    },
+    {
+      "polity": "tlharo",
+      "type": "area",
+      "validFrom": 82545,
+      "validTo": 90498
     },
     {
       "polity": "tlokwa",
@@ -1381,13 +1453,13 @@
       "polity": "tsonga",
       "type": "area",
       "validFrom": 67204,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "polity": "venda",
       "type": "area",
       "validFrom": 70492,
-      "validTo": 80287
+      "validTo": 90498
     },
     {
       "polity": "western-cape",

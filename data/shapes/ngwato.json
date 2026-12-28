@@ -1,0 +1,15 @@
+{
+  "endDay": "1899-10-11",
+  "level": "area",
+  "polity": "ngwato",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1871-10-27",
+      "lines": ["ngwato-shoshong"],
+      "note": "Theal, vol. 5, p. 307; Theal 1919, vol. 2, pp. 179, 181 and 184; Stow, p. 560; Hertslet, vol. 1, p. 192. Theal places the Bamangwato at Shoshong and the other kraals of Khama's country. Page 307 of vol. 5 gives no date for Shoshong. Khama is there in 1878 (vol. 2, p. 179). Hertslet names a court at Palapye in 1891, but no source dates a move from Shoshong. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    }
+  ]
+}

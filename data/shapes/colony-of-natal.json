@@ -1,5 +1,5 @@
 {
-  "endDay": "1871-10-27",
+  "endDay": "1899-10-11",
   "polity": "colony-of-natal",
   "shapes": [
     {
@@ -111,9 +111,41 @@
         "-buffalo-blood",
         "-buffalo-natal"
       ],
-      "note": "Theal, vol. 5, p. 360, and vol. 3, p. 231. Alfred County, the land of Faku between the Umzimkulu and the Umtamvuna, joins Natal. The line runs from the Ibisi–Umzimkulu junction to the ridge between the Ibisi and the Umzimkulwana, along that ridge to the Ingele range, then to a beacon and straight to the nearest source of the Umtamvuna. The surveyor-general of Natal and Currie of the Cape fixed the line. The proclamation of 7 September 1865 gave it. Two proclamations describe the whole border. The annexation was complete on 13 September 1865.",
+      "note": "Theal, vol. 5, p. 360, and vol. 3, p. 231. Alfred County, the land of Faku between the Umzimkulu and the Umtamvuna, joins Natal. The line runs from the Ibisi–Umzimkulu junction to the ridge between the Ibisi and the Umzimkulwana, along that ridge to the Ingele range, then to a beacon and straight to the nearest source of the Umtamvuna. The surveyor-general of Natal and Currie of the Cape fixed the line. The proclamation of 7 September 1865 gave it. Two proclamations describe the whole border. The annexation was complete on 13 September 1865. The border does not move until 30 December 1897.",
       "precision": "day",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1897-12-30",
+      "lines": [
+        "drakensberg-north",
+        "drakensberg-central",
+        "drakensberg-south",
+        "drakensberg-caledon",
+        "drakensberg-orange",
+        "mzimkulu-west",
+        "mzimkulu-middle",
+        "alfred-county",
+        "alfred-ayliff",
+        "alfred-pondo",
+        "sea-umtamvuna",
+        "sea-mzimkulu",
+        "sea-natal-1897",
+        "-natal-1910-parallel",
+        "-natal-1910-usutu",
+        "-swaziland-libombo",
+        "transvaal-1910-libombo",
+        "-nieuwe-republiek-libombo",
+        "-nieuwe-republiek-east",
+        "-nieuwe-republiek-south",
+        "-nieuwe-republiek-west",
+        "-blood-river",
+        "-buffalo-natal"
+      ],
+      "note": "Theal, vol. 2, p. 28. Zululand and Tongaland join Natal on 30 December 1897. Hertslet gives letters patent of 30 November and 1 December 1897, and a notice of 31 December (p. 205). The outer border is that of the last shapes of Zululand and Tongaland. Britain placed it.",
+      "precision": "day",
+      "source": "theal-history-1873"
     }
   ]
 }

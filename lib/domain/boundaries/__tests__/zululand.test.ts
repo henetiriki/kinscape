@@ -6,6 +6,7 @@ import {
   configShapesOf,
   DATA,
   expectDashedSpans,
+  expectNoShapeOn,
   expectShapeStart,
   holds,
   noteOf,
@@ -163,14 +164,12 @@ describe('Natal, Zululand and Tongaland, 1871 to 1899', () => {
 
   // BND-01
   it('draws no shape of the Spec on 1899-10-11', () => {
-    for (const polity of ZULULAND) {
-      for (const point of [ESHOWE, NDUMO, KWANGWANASE, UBOMBO]) {
-        expect(holds(polity, point, '1899-10-11'), polity).toBe(false);
-      }
-    }
-
-    expect(SHAPES.every(({ validTo }) => validTo! <= toDay('1899-10-11'))).toBe(
-      true
+    expect(SHAPES).toHaveLength(5);
+    expectNoShapeOn(
+      ZULULAND,
+      [ESHOWE, NDUMO, KWANGWANASE, UBOMBO],
+      SHAPES,
+      '1899-10-11'
     );
   });
 

@@ -370,6 +370,19 @@ const confidenceBetween = (isoDate: string, ...owned: string[]) =>
     owners => owners.toSorted().join() === owned.toSorted().join()
   );
 
+/** Check that the border of `pair` on `isoDate` is solid, and that each land border whose owners `keep` accepts is dashed. */
+const expectSolidAndDashed = async (
+  isoDate: string,
+  pair: [string, string],
+  keep: (owners: string[]) => boolean
+) => {
+  const shared = await confidenceBetween(isoDate, ...pair);
+  const own = await landConfidence(isoDate, keep);
+
+  expect(distinct(shared)).toEqual(new Set(['high']));
+  expect(distinct(own)).toEqual(new Set(['low']));
+};
+
 /** The confidence of each border found. Some borders must exist, and each has a line. */
 const distinct = (found: (string | undefined)[]) => {
   expect(found.length).toBeGreaterThan(0);
@@ -489,17 +502,14 @@ it.each([
 it.each(['1872-01-01', '1880-01-01', '1886-01-01', '1890-01-01', '1896-01-01'])(
   'draws the border that the Cape shares with Basutoland solid, and each other land border of the Cape but the one with Natal dashed, on %s',
   async date => {
-    const shared = await confidenceBetween(date, 'cape-colony', 'lesotho');
-    const own = await landConfidence(
+    await expectSolidAndDashed(
       date,
+      ['cape-colony', 'lesotho'],
       owners =>
         owners.includes('cape-colony') &&
         !owners.includes('lesotho') &&
         !owners.includes('colony-of-natal')
     );
-
-    expect(distinct(shared)).toEqual(new Set(['high']));
-    expect(distinct(own)).toEqual(new Set(['low']));
   }
 );
 
@@ -820,14 +830,11 @@ it.each([
 ])(
   'draws the border that Natal shares with the Polity %s solid on %s, and each other land border dashed',
   async (polity, date) => {
-    const shared = await confidenceBetween(date, 'colony-of-natal', polity);
-    const own = await landConfidence(
+    await expectSolidAndDashed(
       date,
+      ['colony-of-natal', polity],
       owners => owners.includes(polity) && !owners.includes('colony-of-natal')
     );
-
-    expect(distinct(shared)).toEqual(new Set(['high']));
-    expect(distinct(own)).toEqual(new Set(['low']));
   }
 );
 

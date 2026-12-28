@@ -2,7 +2,7 @@
 
 - **Spec:** #1768
 - **Requirement IDs:** None: lint tooling
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -47,7 +47,7 @@ What to change 5 says to merge each copy. With `ignoreIdentifiers`, each type ro
 - **C.** `Text.tsx` sets the role values in a `style` prop from the role name. Cost: an inline style beats the class of a caller, so a screen can change its look (done check 7).
 - **Other:** your own.
 
-Recommended: A, because each role then has one home, the token source (code rule _Derive from the source_). B is cheaper, but a new role then needs one more hand-typed rule. A and C change a design system input. No option touches a Constraint.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

@@ -39,7 +39,7 @@ The test does the work of the deleted test and `lookupOf`, so it takes more than
 
 | File                                                  | Origin  | New / changed | What                                                                                                       |
 | ----------------------------------------------------- | ------- | ------------- | ---------------------------------------------------------------------------------------------------------- |
-| `lib/domain/map/__tests__/features.test.ts`           | planned | changed       | Failing-tests rule: delete "keeps a country name out of the label features". Keep `20_000` (D1 A)          |
+| `lib/domain/map/__tests__/features.test.ts`           | planned | changed       | The Chore asks for it: delete "keeps a country name out of the label features". Keep `20_000` (D1 A)       |
 | `features/map/components/__tests__/useChain.test.tsx` | planned | changed       | Failing-tests rule: one module-level `APP_FILE`, which `appChain` passes to `onData`. No assertion changes |
 | `app/__tests__/polities-route.test.ts`                | planned | changed       | The tag of "holds the names, parents and types of the data, and no label of the country" adds `MAP-06`     |
 

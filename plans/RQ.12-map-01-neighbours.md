@@ -23,6 +23,8 @@ The Spec gives eSwatini from 13 February 1895. On `main`, the first name, type a
 - **C.** Build now with 31 May 1910. The build of #1722 then changes MAP-01. This changes Spec step 1, and #1722 changes no row of `docs/requirements.md` now.
 - **Other:** your own.
 
+Recommended: A, because MAP-01 then states the target, as the polity table does.
+
 **Answer: A** (@henetiriki)
 
 ## Files that change

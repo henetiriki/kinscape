@@ -10,7 +10,7 @@ export const BOSHOF = { latitude: -28.55, longitude: 25.2333 };
 export const DOUGLAS = { latitude: -29.05, longitude: 23.77 };
 export const ESHOWE = { latitude: -28.8946, longitude: 31.4619 };
 export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
-/** A place that Goshen holds from 1882-10-24 to 1885-03-10, and that Stellaland shares west of the London line. */
+/** A place that Goshen holds from 1882-10-24 to 1885-03-10. It is west of the London line, so it stays in Goshen after 1884-08-08. */
 export const GOSHEN_WEST = { latitude: -26.1, longitude: 25.3 };
 /** A place that Goshen holds in 1882 only: the London line of 1884-08-08 gives it to the Transvaal. */
 export const GOSHEN_EAST = { latitude: -26.4, longitude: 25.4 };

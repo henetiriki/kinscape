@@ -5,7 +5,11 @@ import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { dynamic, GET } from '@ks/app/map/polities.geojson/route';
-import { NATAL, TREK } from '@ks/lib/domain/boundaries/__tests__/points';
+import {
+  BECHUANALAND,
+  NATAL,
+  TREK,
+} from '@ks/lib/domain/boundaries/__tests__/points';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { coastOwners, edgesOn } from '@ks/lib/domain/map/borders/borders.mts';
 import {
@@ -435,9 +439,7 @@ it.each(['1884-01-01', '1884-09-01', '1886-01-01', '1892-01-01'])(
   'draws each land border of Stellaland, Goshen and British Bechuanaland dashed on %s',
   async date => {
     const land = await landConfidence(date, owners =>
-      owners.some(polity =>
-        ['british-bechuanaland', 'goshen', 'stellaland'].includes(polity)
-      )
+      owners.some(polity => BECHUANALAND.includes(polity))
     );
 
     expect(distinct(land)).toEqual(new Set(['low']));

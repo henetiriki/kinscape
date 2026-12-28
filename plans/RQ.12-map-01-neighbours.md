@@ -2,7 +2,7 @@
 
 - **Spec:** #1739
 - **Requirement IDs:** [MAP-01](../docs/requirements.md#map-01)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -23,7 +23,7 @@ The Spec gives eSwatini from 13 February 1895. On `main`, the first name, type a
 - **C.** Build now with 31 May 1910. The build of #1722 then changes MAP-01. This changes Spec step 1, and #1722 changes no row of `docs/requirements.md` now.
 - **Other:** your own.
 
-Recommended: A, because a requirement can lead the data, and the polity table already gives 13 February 1895.
+**Answer: A** (@henetiriki)
 
 ## Files that change
 

@@ -479,6 +479,9 @@ export type BoundaryData = {
 export type BoundaryVersion = {
     file: string;
 } & Pick<z.output<typeof boundaryFeature>, 'geometry'> & z.output<typeof boundaryFeature>['properties'];
+/** West, south, east and north of a shape. */
+export type Box = [west: number, south: number, east: number, north: number];
+export type Coordinates = BoundaryVersion['geometry']['coordinates'];
 /** UTC days since 1652-01-01, made only by `toDay`, `asDay` and `dayOf`. */
 export type Day = {
     brand: 'Day';

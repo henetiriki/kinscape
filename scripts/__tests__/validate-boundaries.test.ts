@@ -1,3 +1,6 @@
+import type * as Turf from '@turf/intersect';
+
+import { intersect } from '@turf/intersect';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -6,6 +9,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { run, validateBoundaries } from '@ks/scripts/validate-boundaries.mts';
 import { writeFixture } from '@ks/server/boundaries/__tests__/write-fixture.ts';
+
+vi.mock('@turf/intersect', async importOriginal => {
+  const original = await importOriginal<typeof Turf>();
+
+  return { ...original, intersect: vi.fn(original.intersect) };
+});
 
 const D1950 = toDay('1950-01-01');
 
@@ -736,6 +745,68 @@ describe('validateBoundaries', () => {
 
       expect(validateBoundaries(root)).toEqual([]);
     });
+  });
+
+  // BND-07
+  it('lists Polity pairs that overlap in the order of their first versions in the file', () => {
+    setup(
+      [
+        { coordinates: box(10, 10, 11, 11), polity: 'p3', validFrom: 200 },
+        {
+          coordinates: box(10.5, 10, 11.5, 11),
+          polity: 'p4',
+          validFrom: 200,
+        },
+        { polity: 'p1', validFrom: 100 },
+        { coordinates: box(0.5, 0, 1.5, 1), polity: 'p2', validFrom: 100 },
+      ],
+      undefined,
+      ['p1', 'p2', 'p3', 'p4']
+    );
+
+    expect(validateBoundaries(root)).toEqual([
+      'p3 and p4 overlap on 1652-07-19 and are not both contested',
+      'p1 and p2 overlap on 1652-04-10 and are not both contested',
+    ]);
+  });
+
+  // BND-07
+  it('intersects each pair of geometries once', () => {
+    const near = box(0.5, 0, 1.5, 1);
+
+    setup(
+      [
+        { polity: 'p1', validFrom: 0, validTo: 10 },
+        { polity: 'p1', validFrom: 10 },
+        { coordinates: near, polity: 'p2', validFrom: 0, validTo: 10 },
+        { coordinates: near, polity: 'p2', validFrom: 10 },
+        { coordinates: box(50, 50, 51, 51), polity: 'p3' },
+      ],
+      undefined,
+      ['p1', 'p2', 'p3']
+    );
+    vi.mocked(intersect).mockClear();
+
+    expect(validateBoundaries(root)).toEqual([
+      'p1 and p2 overlap on 1652-01-01 and are not both contested',
+    ]);
+    expect(intersect).toHaveBeenCalledTimes(1);
+  });
+
+  // BND-07
+  it('gives the time of each check to a callback, in order', () => {
+    setup([{}]);
+
+    const seen: string[] = [];
+
+    validateBoundaries(root, (name, ms) => {
+      expect(ms).toBeGreaterThanOrEqual(0);
+      seen.push(name);
+    });
+
+    expect(seen[0]).toBe('geometry');
+    expect(seen.at(-1)).toBe('overlaps');
+    expect(new Set(seen).size).toBe(seen.length);
   });
 
   it('reports loader errors', () => {

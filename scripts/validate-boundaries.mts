@@ -34,14 +34,85 @@ const describe = (version: BoundaryVersion): string =>
 
 const endOf = (range: Validity): number => range.validTo ?? Infinity;
 
-const hasKinks = (version: BoundaryVersion): boolean => {
+type Box = [west: number, south: number, east: number, north: number];
+
+type Coordinates = BoundaryVersion['geometry']['coordinates'];
+
+const hasKinks = (coordinates: Coordinates): boolean => {
   try {
-    return (
-      kinks(multiPolygon(version.geometry.coordinates)).features.length > 0
-    );
+    return kinks(multiPolygon(coordinates)).features.length > 0;
   } catch {
     return true;
   }
+};
+
+/** A loop, not `Math.min(...points)`: a spread of a big polygon can overflow the stack. */
+const boxOf = (coordinates: Coordinates): Box => {
+  const box: Box = [Infinity, Infinity, -Infinity, -Infinity];
+
+  for (const [x, y] of coordinates.flat(2)) {
+    box[0] = Math.min(box[0], x);
+    box[1] = Math.min(box[1], y);
+    box[2] = Math.max(box[2], x);
+    box[3] = Math.max(box[3], y);
+  }
+
+  return box;
+};
+
+type Geometries = {
+  box: (version: BoundaryVersion) => Box;
+  id: (version: BoundaryVersion) => number;
+  kinked: (version: BoundaryVersion) => boolean;
+};
+
+/** Gives each distinct geometry one id, so each box and each kink check runs once per geometry. */
+const geometryIndex = (): Geometries => {
+  const ids = new Map<string, number>();
+  const idByVersion = new Map<BoundaryVersion, number>();
+  const boxes = new Map<number, Box>();
+  const kinked = new Map<number, boolean>();
+
+  const id = (version: BoundaryVersion): number => {
+    const known = idByVersion.get(version);
+
+    if (known !== undefined) {
+      return known;
+    }
+
+    const key = JSON.stringify(version.geometry.coordinates);
+    const made = ids.get(key) ?? ids.size;
+
+    ids.set(key, made);
+    idByVersion.set(version, made);
+
+    return made;
+  };
+
+  const memo = <T,>(
+    cache: Map<number, T>,
+    version: BoundaryVersion,
+    make: (coordinates: Coordinates) => T
+  ): T => {
+    const key = id(version);
+    const cached = cache.get(key);
+
+    if (cached !== undefined) {
+      return cached;
+    }
+
+    const made = make(version.geometry.coordinates);
+
+    cache.set(key, made);
+
+    return made;
+  };
+
+  return {
+    box: version => memo(boxes, version, boxOf),
+    id,
+    kinked: version => memo(kinked, version, hasKinks),
+  };
 };
 
 const checkDateOrder = (rows: Ranged[], kind: string): string[] =>
@@ -222,33 +293,36 @@ const checkLoops = (parents: BoundaryData['parents']): string[] => {
   });
 };
 
-const bbox = (version: BoundaryVersion): number[] => {
-  const points = version.geometry.coordinates.flat(2);
+/** The area that two geometries share. The cache holds one result for each ordered pair of geometry ids. */
+const overlapArea = (
+  a: BoundaryVersion,
+  b: BoundaryVersion,
+  geometries: Geometries,
+  cache: Map<string, number>
+): number => {
+  const key = `${geometries.id(a)}:${geometries.id(b)}`;
+  const cached = cache.get(key);
 
-  return [
-    Math.min(...points.map(p => p[0])),
-    Math.min(...points.map(p => p[1])),
-    Math.max(...points.map(p => p[0])),
-    Math.max(...points.map(p => p[1])),
-  ];
-};
-
-const overlapArea = (a: BoundaryVersion, b: BoundaryVersion): number => {
-  const [aw, as, ae, an] = bbox(a);
-  const [bw, bs, be, bn] = bbox(b);
-
-  if (aw > be || bw > ae || as > bn || bs > an) {
-    return 0;
+  if (cached !== undefined) {
+    return cached;
   }
 
-  const shared = intersect(
-    featureCollection([
-      multiPolygon(a.geometry.coordinates),
-      multiPolygon(b.geometry.coordinates),
-    ])
-  );
+  const [aw, as, ae, an] = geometries.box(a);
+  const [bw, bs, be, bn] = geometries.box(b);
+  const meet = !(aw > be || bw > ae || as > bn || bs > an);
+  const shared = meet
+    ? intersect(
+        featureCollection([
+          multiPolygon(a.geometry.coordinates),
+          multiPolygon(b.geometry.coordinates),
+        ])
+      )
+    : null;
+  const result = shared ? area(shared) : 0;
 
-  return shared ? area(shared) : 0;
+  cache.set(key, result);
+
+  return result;
 };
 
 /** An area is a guess, so its confidence is `low` (#1657 plan D5). */
@@ -273,36 +347,80 @@ const checkAreaTypes = (data: BoundaryData): string[] =>
       )
   );
 
-/** Two Polities at the same level may only overlap where both are contested. Areas may overlap (D1). */
-const checkOverlaps = (versions: BoundaryVersion[]): string[] => {
-  const found = new Map<string, { area: number; day: Day }>();
+type Found = { area: number; day: Day; first: [number, number] };
 
-  versions.forEach((a, index) => {
-    for (const b of versions.slice(index + 1)) {
-      const day = asDay(Math.max(a.validFrom, b.validFrom));
+type Indexed = { index: number; version: BoundaryVersion };
 
-      if (
-        a.level !== b.level ||
-        a.level === 'area' ||
-        a.polity === b.polity ||
-        (a.contested && b.contested) ||
-        !overlaps(a, b)
-      ) {
-        continue;
-      }
+/**
+ * The pairs of versions that share a day, at one level other than `area`, in time order.
+ * A pair holds the version with the lower file index first.
+ * The sweep keeps one active list for each level and drops each version that ends before the next starts.
+ */
+const concurrentPairs = (versions: BoundaryVersion[]): [Indexed, Indexed][] => {
+  const pairs: [Indexed, Indexed][] = [];
+  const sorted = versions
+    .map((version, index) => ({ index, version }))
+    .filter(({ version }) => version.validFrom < endOf(version))
+    .toSorted((a, b) => a.version.validFrom - b.version.validFrom);
+  const active = new Map<string, Indexed[]>();
 
-      const key = [a.polity, b.polity].toSorted().join(' and ');
-      const entry = found.get(key) ?? { area: 0, day };
+  for (const next of sorted) {
+    const { level, validFrom } = next.version;
 
-      found.set(key, {
-        area: entry.area + overlapArea(a, b),
-        day: asDay(Math.min(entry.day, day)),
-      });
+    if (level === 'area') {
+      continue;
     }
-  });
+
+    const stay = (active.get(level) ?? []).filter(
+      ({ version }) => endOf(version) > validFrom
+    );
+
+    for (const earlier of stay) {
+      pairs.push(
+        earlier.index < next.index ? [earlier, next] : [next, earlier]
+      );
+    }
+
+    active.set(level, [...stay, next]);
+  }
+
+  return pairs;
+};
+
+const isBefore = (a: [number, number], b: [number, number]): boolean =>
+  a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+
+/** Two Polities at the same level may only overlap where both are contested. Areas may overlap (D1). */
+const checkOverlaps = (
+  versions: BoundaryVersion[],
+  geometries: Geometries
+): string[] => {
+  const found = new Map<string, Found>();
+  const cache = new Map<string, number>();
+
+  for (const [a, b] of concurrentPairs(versions)) {
+    if (
+      a.version.polity === b.version.polity ||
+      (a.version.contested && b.version.contested)
+    ) {
+      continue;
+    }
+
+    const day = asDay(Math.max(a.version.validFrom, b.version.validFrom));
+    const key = [a.version.polity, b.version.polity].toSorted().join(' and ');
+    const at: [number, number] = [a.index, b.index];
+    const entry = found.get(key) ?? { area: 0, day, first: at };
+
+    found.set(key, {
+      area: entry.area + overlapArea(a.version, b.version, geometries, cache),
+      day: asDay(Math.min(entry.day, day)),
+      first: isBefore(at, entry.first) ? at : entry.first,
+    });
+  }
 
   return [...found]
     .filter(([, { area: total }]) => total > OVERLAP_TOLERANCE_M2)
+    .toSorted(([, a], [, b]) => (isBefore(a.first, b.first) ? -1 : 1))
     .map(
       ([key, { day }]) =>
         `${key} overlap on ${fromDay(day)} and are not both contested`
@@ -353,34 +471,92 @@ const checkLicences = (data: BoundaryData): string[] =>
         `Source "${row.id}": licence "${row.licence}" is not on the list in scripts/validate-boundaries.mts`
     );
 
-export const validateBoundaries = (root: string): string[] => {
-  const { data, errors } = loadBoundaryData(root);
-  const kinked = data.boundaries.filter(hasKinks);
+type Check = [name: string, run: () => string[]];
+
+/** Receives the name and the run time in ms of each check. */
+type CheckTimer = (name: string, ms: number) => void;
+
+/** The checks in the order of their errors. */
+const checksOf = (data: BoundaryData): Check[] => {
+  const geometries = geometryIndex();
   const parents = data.parents.map(row => ({ ...row, polity: row.child }));
   const versions = knownVersions(data);
 
   return [
-    ...errors,
-    ...kinked.map(version => `${describe(version)}: invalid geometry`),
-    ...checkReferences(data),
-    ...checkLicences(data),
-    ...checkDateOrder(data.boundaries, 'Boundary version'),
-    ...checkDateOrder(data.names, 'Name'),
-    ...checkDateOrder(data.types, 'Type'),
-    ...checkDateOrder(parents, 'Parent'),
-    ...checkNoOverlap(data.boundaries, 'Boundary versions'),
-    ...checkNoOverlap(data.names, 'Names'),
-    ...checkNoOverlap(data.types, 'Types'),
-    ...checkNoOverlap(parents, 'Parents'),
-    ...checkCovered(versions, data.names, 'name'),
-    ...checkCovered(versions, data.types, 'type'),
-    ...checkParentNames(data),
-    ...checkProvinceParents(data),
-    ...checkLoops(data.parents),
-    ...checkAreaConfidence(data.boundaries),
-    ...checkAreaTypes(data),
-    ...checkOverlaps(data.boundaries.filter(v => !kinked.includes(v))),
+    [
+      'geometry',
+      () =>
+        data.boundaries
+          .filter(geometries.kinked)
+          .map(version => `${describe(version)}: invalid geometry`),
+    ],
+    ['references', () => checkReferences(data)],
+    ['licences', () => checkLicences(data)],
+    [
+      'dates',
+      () => [
+        ...checkDateOrder(data.boundaries, 'Boundary version'),
+        ...checkDateOrder(data.names, 'Name'),
+        ...checkDateOrder(data.types, 'Type'),
+        ...checkDateOrder(parents, 'Parent'),
+      ],
+    ],
+    [
+      'no-overlap',
+      () => [
+        ...checkNoOverlap(data.boundaries, 'Boundary versions'),
+        ...checkNoOverlap(data.names, 'Names'),
+        ...checkNoOverlap(data.types, 'Types'),
+        ...checkNoOverlap(parents, 'Parents'),
+      ],
+    ],
+    [
+      'covered',
+      () => [
+        ...checkCovered(versions, data.names, 'name'),
+        ...checkCovered(versions, data.types, 'type'),
+      ],
+    ],
+    ['parent-names', () => checkParentNames(data)],
+    ['province-parents', () => checkProvinceParents(data)],
+    ['loops', () => checkLoops(data.parents)],
+    ['area-confidence', () => checkAreaConfidence(data.boundaries)],
+    ['area-types', () => checkAreaTypes(data)],
+    [
+      'overlaps',
+      () =>
+        checkOverlaps(
+          data.boundaries.filter(version => !geometries.kinked(version)),
+          geometries
+        ),
+    ],
   ];
+};
+
+/** Runs each check of `data` after the loader errors, and gives its time to `onCheck`. */
+export const validateData = (
+  data: BoundaryData,
+  loadErrors: string[],
+  onCheck?: CheckTimer
+): string[] => [
+  ...loadErrors,
+  ...checksOf(data).flatMap(([name, check]) => {
+    const start = performance.now();
+    const errors = check();
+
+    onCheck?.(name, performance.now() - start);
+
+    return errors;
+  }),
+];
+
+export const validateBoundaries = (
+  root: string,
+  onCheck?: CheckTimer
+): string[] => {
+  const { data, errors } = loadBoundaryData(root);
+
+  return validateData(data, errors, onCheck);
 };
 
 export const run = (root: string): number => {

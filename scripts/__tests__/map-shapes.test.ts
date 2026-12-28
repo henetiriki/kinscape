@@ -566,12 +566,16 @@ it('names a source row for each line, except the lines at sea', () => {
   ).toEqual([]);
 });
 
-/** The twelve rows of the short texts of the sources of the shapes and the lines. */
+/** The sixteen rows of the short texts of the sources of the shapes and the lines. */
 const SHAPE_ROWS = [
   'bartholomew-1885',
   'basutoland-records',
+  'britannica-1911',
   'cory-rise',
+  'creswicke-transvaal-war',
+  'eybers-select-documents',
   'hertslet-africa',
+  'natal-handbook-1911',
   'natural-earth-rivers',
   'stieler-1891',
   'stow-native-races',
@@ -618,7 +622,7 @@ it('gives a committed shape with the precision month or year low confidence, a f
 });
 
 // NFR-08
-it('holds no Polity name and no full date in the twelve short texts', () => {
+it('holds no Polity name and no full date in the sixteen short texts', () => {
   const names = polities.names.map(({ name }) => name);
   const rows = sources.sources.filter(({ id }) => SHAPE_ROWS.includes(id));
 

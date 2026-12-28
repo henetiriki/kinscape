@@ -8,7 +8,11 @@ export type Job = {
 };
 
 // The `run` job of claude-run.yml, as the tests read it from the YAML.
-export type RunJob = { steps: Step[]; 'timeout-minutes'?: number };
+export type RunJob = {
+  concurrency?: { group?: string; queue?: string };
+  steps: Step[];
+  'timeout-minutes'?: number;
+};
 
 // A step of a workflow job, as the tests read it from the YAML.
 export type Step = {

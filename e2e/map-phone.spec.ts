@@ -406,7 +406,7 @@ test.describe('phone, 392 × 844', () => {
 test.describe('narrow phone, 320 × 844', () => {
   test.use({ viewport: { height: 844, width: 320 } });
 
-  // NFR-05: the credits line is one line at the left, so the Attributions button ends before the centre of the grabber, and the grabber takes the tap at 320px.
+  // NFR-05: the credits line is one line at the left. The Attributions button ends before the grabber centre, so the grabber takes the tap at 320px.
   test('the grabber keeps its tap, and Attributions is clear of it', async ({
     page,
   }) => {

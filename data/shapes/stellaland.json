@@ -1,0 +1,28 @@
+{
+  "endDay": "1885-09-30",
+  "polity": "stellaland",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1882-07-26",
+      "lines": [
+        "stellaland-west",
+        "stellaland-south-east",
+        "transvaal-1882-stellaland",
+        "-goshen-stellaland-east",
+        "-goshen-stellaland"
+      ],
+      "note": "Theal, vol. 2, p. 147. The land of the 416 farms. Stellaland proclaimed itself a republic on 7 August 1883 (p. 148). On 11 October 1883 it agreed to unite with Goshen, and nothing followed (p. 153). No text gives the border. The build traced the north, west and south sides from the map of Bartholomew (1885) and fitted them to Vryburg, Mamusa and Taung. The east side is the Transvaal side of that map. The land is about 11,000 km². Theal wrote as a colonial historian. Tlhaping, Rolong and Koranna people lived on this land.",
+      "precision": "day",
+      "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1884-08-08",
+      "lines": ["stellaland-west", "london-stellaland", "-goshen-stellaland"],
+      "note": "Hertslet, vol. 1, pp. 231–232. The London Convention gave the land east of the London line to the Transvaal. About a hundred farms went to the Transvaal (Theal 1919, vol. 2, pp. 158 and 163). On 8 September 1884 Stellaland recognised the British protectorate and kept its own government (p. 163). The east side is the London line, copied from the border of 1910. The west and south sides and the line with Goshen are as in 1882, from the map of Bartholomew (1885). They are estimates.",
+      "precision": "day",
+      "source": "hertslet-africa"
+    }
+  ]
+}

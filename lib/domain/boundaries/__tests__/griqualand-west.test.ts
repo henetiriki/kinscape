@@ -10,6 +10,8 @@ import {
   holds,
   noticeNames,
   pinDateOf,
+  popupNamesAt,
+  popupRowsAt,
   sortedShapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
@@ -48,14 +50,6 @@ const CONFIGS = configShapesOf(GRIQUALAND_WEST).filter(
   ({ from }) => from >= '1871-10-27'
 );
 
-/** The name and type of each row of the popup, with no area. */
-const rowsAt = (point: Point, date: string) =>
-  noticeNames(point, date).filter(([, type]) => type !== 'Approximate area');
-
-/** The names of the popup rows, with no area. */
-const namesAt = (point: Point, date: string) =>
-  rowsAt(point, date).map(([name]) => name);
-
 describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', () => {
   // BND-01
   it.each<[Point, string, string[]]>([
@@ -72,12 +66,12 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
     [MASERU, '1899-10-10', ['Basutoland']],
     [MASERU, '1899-10-11', []],
   ])('names %j on %s: %j', (point, date, names) => {
-    expect(namesAt(point, date)).toEqual(names);
+    expect(popupNamesAt(point, date)).toEqual(names);
   });
 
   // MAP-06
   it('gives the popup of Kimberley in 1875 as a Colony with no parent', () => {
-    expect(rowsAt(KIMBERLEY, '1875-01-01')).toEqual([
+    expect(popupRowsAt(KIMBERLEY, '1875-01-01')).toEqual([
       ['Griqualand West', 'Colony'],
     ]);
   });
@@ -97,7 +91,7 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
     ['1884-03-17', ['Basutoland', 'Cape Colony (British)']],
     ['1884-03-18', ['Basutoland']],
   ])('gives the popup of Maseru on %s the rows %j', (date, names) => {
-    expect(namesAt(MASERU, date)).toEqual(names);
+    expect(popupNamesAt(MASERU, date)).toEqual(names);
   });
 
   // BND-02

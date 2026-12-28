@@ -45,6 +45,14 @@ export const sortedShapesOf = (ids: readonly string[]) =>
 export const noticeNames = (point: Point, date: string) =>
   chainOn(point, toDay(date), DATA).map(({ name, type }) => [name, type]);
 
+/** The name and type of each popup row at a place on a date, with no area. */
+export const popupRowsAt = (point: Point, date: string) =>
+  noticeNames(point, date).filter(([, type]) => type !== 'Approximate area');
+
+/** The names of the popup rows at a place on a date, with no area. */
+export const popupNamesAt = (point: Point, date: string) =>
+  popupRowsAt(point, date).map(([name]) => name);
+
 /** The shapes of a Polity, in date order. */
 export const shapesOf = (polity: string) => shapesOfAny([polity]);
 

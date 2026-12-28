@@ -535,6 +535,24 @@
       "validTo": 83563
     },
     {
+      "name": "Stellaland",
+      "polity": "stellaland",
+      "validFrom": 84212,
+      "validTo": 85374
+    },
+    {
+      "name": "Goshen",
+      "polity": "goshen",
+      "validFrom": 84302,
+      "validTo": 85170
+    },
+    {
+      "name": "British Bechuanaland",
+      "polity": "british-bechuanaland",
+      "validFrom": 85374,
+      "validTo": 89073
+    },
+    {
       "name": "Griqualand East",
       "polity": "griqualand-east",
       "validFrom": 81013,
@@ -1400,6 +1418,24 @@
       "type": "colony",
       "validFrom": 80287,
       "validTo": 83563
+    },
+    {
+      "polity": "stellaland",
+      "type": "republic",
+      "validFrom": 84212,
+      "validTo": 85374
+    },
+    {
+      "polity": "goshen",
+      "type": "republic",
+      "validFrom": 84302,
+      "validTo": 85170
+    },
+    {
+      "polity": "british-bechuanaland",
+      "type": "colony",
+      "validFrom": 85374,
+      "validTo": 89073
     },
     {
       "polity": "griqualand-east",

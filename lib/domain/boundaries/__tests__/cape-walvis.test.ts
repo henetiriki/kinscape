@@ -4,6 +4,7 @@ import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
   CAPE_TOWN,
+  configOf,
   configShapesOf,
   DATA,
   expectShapeStart,
@@ -94,8 +95,7 @@ const capeShape = (from: string) =>
   shapesOfAny([CAPE]).find(({ validFrom }) => validFrom === toDay(from))!;
 
 /** The note of the shape of a Polity that starts on `from`. */
-const noteOf = (polity: string, from: string) =>
-  configShapesOf([polity]).find(shape => shape.from === from)!.note;
+const noteOf = (polity: string, from: string) => configOf(polity, from).note;
 
 describe('the Cape and Walvis Bay, 1871 to 1899', () => {
   // BND-01, MAP-06

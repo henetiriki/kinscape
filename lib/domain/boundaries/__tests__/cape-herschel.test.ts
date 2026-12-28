@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
-  configShapesOf,
+  configOf,
   DATA,
   expectShapeStart,
   pinDateOf,
@@ -45,9 +45,6 @@ const ORANGE = [
   'orange-bethulie',
   'orange-kraai',
 ];
-
-const configOf = (from: string) =>
-  configShapesOf([CAPE]).find(shape => shape.from === from)!;
 
 describe('the Cape with Herschel and Barkly East, 1850 to 1866', () => {
   // BND-01
@@ -118,8 +115,10 @@ describe('the Cape with Herschel and Barkly East, 1850 to 1866', () => {
 
   // BND-01, NFR-08
   it('gives the shape of 1850-07-31 low confidence, the precision day and the source basutoland-records', () => {
-    const { confidence, from, parts, precision, source } =
-      configOf('1850-07-31');
+    const { confidence, from, parts, precision, source } = configOf(
+      CAPE,
+      '1850-07-31'
+    );
 
     expect({ confidence, from, parts, precision, source }).toEqual({
       confidence: 'low',
@@ -151,7 +150,7 @@ describe('the Cape with Herschel and Barkly East, 1850 to 1866', () => {
 
   // BND-01, NFR-08
   it('says in the note of 1850-07-31 who placed the border, and what no text gives', () => {
-    const { note } = configOf('1850-07-31');
+    const { note } = configOf(CAPE, '1850-07-31');
 
     expect(note.startsWith('Basutoland Records, vol. 1, p. 313.')).toBe(true);
     for (const text of [
@@ -177,7 +176,7 @@ describe('the Cape with Herschel and Barkly East, 1850 to 1866', () => {
   ])(
     'gives the shape of %s the land, and keeps its days, confidence, precision and source',
     (from, precision) => {
-      const shape = configOf(from);
+      const shape = configOf(CAPE, from);
 
       expect(shape.note).toContain(
         'The shape also holds the land of Herschel and Barkly East (Basutoland Records, vol. 1, p. 313; vol. 2, p. 609).'
@@ -190,7 +189,7 @@ describe('the Cape with Herschel and Barkly East, 1850 to 1866', () => {
 
   // BND-05
   it('draws the north-east border of the four shapes from lines that are on main', () => {
-    expect(configOf('1850-07-31').lines).toEqual([
+    expect(configOf(CAPE, '1850-07-31').lines).toEqual([
       ...ORANGE,
       ...NORTH_EAST,
       '-stormberg-indwe',
@@ -205,7 +204,7 @@ describe('the Cape with Herschel and Barkly East, 1850 to 1866', () => {
       'sea-south',
     ]);
     for (const from of ['1853-01-01', '1854-03-07', '1859-07-09']) {
-      const { lines } = configOf(from);
+      const { lines } = configOf(CAPE, from);
 
       expect(lines.slice(0, ORANGE.length + NORTH_EAST.length), from).toEqual([
         ...ORANGE,

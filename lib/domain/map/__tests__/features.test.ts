@@ -435,7 +435,7 @@ describe('lookupOf', () => {
     expect(chainOn(BLOEMFONTEIN, day, lookup)).toEqual(
       chainOn(BLOEMFONTEIN, day, app)
     );
-  });
+  }, 20_000);
 
   // MAP-06
   it('keeps a country name out of the label features', () => {

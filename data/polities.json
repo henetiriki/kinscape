@@ -593,6 +593,12 @@
       "polity": "eswatini",
       "validFrom": 88797,
       "validTo": 90498
+    },
+    {
+      "name": "Walvis Bay",
+      "polity": "walvis-bay",
+      "validFrom": 82615,
+      "validTo": 84955
     }
   ],
   "parents": [
@@ -1502,6 +1508,12 @@
       "polity": "eswatini",
       "validFrom": 88797,
       "validTo": 90498
+    },
+    {
+      "polity": "walvis-bay",
+      "type": "colony",
+      "validFrom": 82615,
+      "validTo": 84955
     }
   ]
 }

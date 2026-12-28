@@ -1,0 +1,14 @@
+{
+  "endDay": "1884-08-07",
+  "polity": "walvis-bay",
+  "shapes": [
+    {
+      "confidence": "high",
+      "from": "1878-03-12",
+      "lines": ["walvis-bay-1910", "sea-walvis-bay"],
+      "note": "Hertslet, vol. 1, pp. 175–176. Commander Dyer proclaimed the border. Letters patent of 14 December 1878 confirmed it. Wrey surveyed it in 1885. Germany disputed the south border, and the award of 23 May 1911 upheld the survey. The land border copies the border of 1910.",
+      "precision": "day",
+      "source": "hertslet-africa"
+    }
+  ]
+}

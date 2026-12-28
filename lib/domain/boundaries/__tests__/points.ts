@@ -1,6 +1,8 @@
 /** Points of the tests that read the data of `main`, and the ids of the Natal, Trek, Orange–Vaal and North-of-the-Vaal Polities that some of them read. */
 export { JOHANNESBURG } from '@ks/lib/design/samples.mts';
 export const BARBERTON = { latitude: -25.7886, longitude: 31.0517 };
+/** A place in the north-east land that the Cape gets with the shape of 1866-04-17. */
+export const BARKLY_EAST = { latitude: -30.9667, longitude: 27.55 };
 export const BEERSHEBA = { latitude: -30.06, longitude: 26.74 };
 export const BETHLEHEM = { latitude: -28.2308, longitude: 28.3072 };
 export const BETHULIE = { latitude: -30.4967, longitude: 25.9731 };
@@ -20,6 +22,8 @@ export const GOSHEN_WEST = { latitude: -26.1, longitude: 25.3 };
 /** A place that Goshen holds in 1882 only: the London line of 1884-08-08 gives it to the Transvaal. */
 export const GOSHEN_EAST = { latitude: -26.4, longitude: 25.4 };
 export const HARDING = { latitude: -30.5833, longitude: 29.8833 };
+/** A place in the north-east land that the Cape gets with the shape of 1866-04-17: the reserve of Wittebergen. */
+export const HERSCHEL = { latitude: -30.6167, longitude: 27.1833 };
 export const HOEDSPRUIT = { latitude: -24.35, longitude: 30.95 };
 export const IDUTYWA = { latitude: -32.1, longitude: 28.3 };
 export const IXOPO = { latitude: -30.15, longitude: 30.0667 };
@@ -69,11 +73,15 @@ export const QUTHING = { latitude: -30.4, longitude: 27.7 };
 export const RIVER_MOUTH = { latitude: -31.62, longitude: 29.556 };
 /** A place in the Rode Valley, north and west of the road from the Umnceba to Venus Drift. */
 export const RODE_VALLEY = { latitude: -30.93, longitude: 29.2 };
+/** A place on the Kuiseb, inside the land border of Walvis Bay. */
+export const ROOIBANK = { latitude: -22.9833, longitude: 14.6333 };
 export const RUSTENBURG = { latitude: -25.6672, longitude: 27.2424 };
 /** A place that Stellaland holds until 1884-08-08, and the London line then gives to the Transvaal. */
 export const STELLALAND_EAST = { latitude: -27.25, longitude: 25.04 };
 /** A place in the strip that Griqualand West gives back to the Free State on 1876-12-11. */
 export const STRIP = { latitude: -28.55, longitude: 24.87 };
+/** A place north of the Swakop: Walvis Bay never holds it. */
+export const SWAKOPMUND = { latitude: -22.6784, longitude: 14.5266 };
 export const TAUNG = { latitude: -27.5667, longitude: 24.7667 };
 export const THABA_NCHU = { latitude: -29.2, longitude: 26.8333 };
 export const TSOLO = { latitude: -31.3, longitude: 28.7667 };
@@ -82,6 +90,7 @@ export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
 export const VOLKSRUST = { latitude: -27.3667, longitude: 29.8833 };
 export const VRYBURG = { latitude: -26.95, longitude: 24.73 };
 export const VRYHEID = { latitude: -27.7692, longitude: 30.7917 };
+export const WALVIS_BAY = { latitude: -22.96, longitude: 14.51 };
 export const WEPENER = { latitude: -29.7333, longitude: 27.0333 };
 /** A place on the lower Molopo side: British Bechuanaland holds it from 1891-05-08, and not before. */
 export const WEST_OF_MOLOPO = { latitude: -26.7, longitude: 20.3 };
@@ -113,6 +122,8 @@ export const TRANSVAAL = [
 ];
 /** The Polities that the Spec of Stellaland, Goshen and British Bechuanaland draws. */
 export const BECHUANALAND = ['british-bechuanaland', 'goshen', 'stellaland'];
+/** The Polities that the Spec of the Cape and Walvis Bay draws. */
+export const CAPE_WALVIS = ['cape-colony', 'walvis-bay'];
 /** The Polities that the Spec of the Kei to Natal draws. */
 export const KEI_NATAL = [
   'griqualand-east',

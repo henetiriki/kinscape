@@ -1087,6 +1087,38 @@
       "h": 844,
       "title": "State — African areas, phone Layers",
       "page": "states"
+    },
+    "Map-contested.dc.html": {
+      "x": 0,
+      "y": 10200,
+      "w": 1440,
+      "h": 900,
+      "title": "State — contested claims, click",
+      "page": "states"
+    },
+    "Map-phone-contested.dc.html": {
+      "x": 1520,
+      "y": 10200,
+      "w": 392,
+      "h": 844,
+      "title": "State — contested claims, phone",
+      "page": "states"
+    },
+    "Map-pin-contested.dc.html": {
+      "x": 0,
+      "y": 11220,
+      "w": 1440,
+      "h": 900,
+      "title": "State — contested claims, Pin popup",
+      "page": "states"
+    },
+    "Map-search-contested.dc.html": {
+      "x": 1520,
+      "y": 11220,
+      "w": 1440,
+      "h": 900,
+      "title": "State — contested claims, search",
+      "page": "states"
     }
   },
   "order": [
@@ -1204,7 +1236,11 @@
     "Person-panel-unmapped.dc.html",
     "Map-areas.dc.html",
     "Map-phone-areas.dc.html",
-    "Map-phone-areas-layers.dc.html"
+    "Map-phone-areas-layers.dc.html",
+    "Map-contested.dc.html",
+    "Map-phone-contested.dc.html",
+    "Map-pin-contested.dc.html",
+    "Map-search-contested.dc.html"
   ],
   "notes": {
     "people-list-title": {

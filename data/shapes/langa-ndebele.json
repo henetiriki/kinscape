@@ -1,5 +1,5 @@
 {
-  "endDay": "1871-10-27",
+  "endDay": "1899-10-11",
   "level": "area",
   "polity": "langa-ndebele",
   "shapes": [
@@ -10,6 +10,14 @@
       "note": "Theal, vol. 4, pp. 126, 222, 226 and 228. Theal places the Bamapela at Mapela's mountain near Makapan's Poort, on the south border of the Zoutpansberg district. Theal calls them \"refugees from the eastern coast\" and names no tribe. The name Langa Ndebele is from a later study. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1869-02-01",
+      "lines": ["langa-ndebele-plain"],
+      "note": "War Office 1905, pp. 40, 41 and 106. The War Office places the Bamapela on the plain near Makapan's Poort, immediately north-west of Valtyn Makapan's. Mapela agreed in February 1869 to leave his mountain and settle in the plain (p. 106). No page says that the move took place. The tribe splits in 1890 (p. 41). The shape overlaps the Kekana area. The edges are straight lines around the named places. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "month",
+      "source": "war-office-native-tribes"
     }
   ]
 }

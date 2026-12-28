@@ -139,6 +139,7 @@ test('the boundary file needs no session, is cached by the build and lists its s
     'theal-history',
     'theal-history-1795',
     'theal-history-1873',
+    'war-office-native-tribes',
   ]);
 });
 

@@ -1,5 +1,5 @@
 {
-  "endDay": "1871-10-27",
+  "endDay": "1899-10-11",
   "level": "area",
   "polity": "hurutshe",
   "shapes": [
@@ -18,6 +18,14 @@
       "note": "Stow, p. 528; Theal, vol. 3, pp. 379 and 387; vol. 4, p. 378. Stow places the Bahurutsi in the Marikwa valley about Mosega, with the Bakatla branch at Mabotsa. Theal agrees. The Matabele left in the month that the Bahurutsi returned. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "month",
       "source": "stow-native-races"
+    },
+    {
+      "confidence": "low",
+      "from": "1871-10-27",
+      "lines": ["hurutshe-moilo"],
+      "note": "War Office 1905, pp. 19 and 31. The War Office places the Bahurutsi at Moilo's location in the Marico district, about Linokana and Gopane. The Boers granted the land after 1837, and the section of Khopane received part of it in 1877 (p. 19). The War Office names the two stads in 1905. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "day",
+      "source": "war-office-native-tribes"
     }
   ]
 }

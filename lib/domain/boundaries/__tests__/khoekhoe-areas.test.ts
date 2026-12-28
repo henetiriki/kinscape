@@ -138,7 +138,7 @@ describe('the Khoekhoe and northern areas', () => {
   it('has low confidence and a source row for each new shape', () => {
     const sources = new Set(DATA.sources.map(({ id }) => id));
 
-    expect(NEW_AREAS).toHaveLength(28);
+    expect(NEW_AREAS).toHaveLength(32);
     expect(new Set(NEW_AREAS.map(({ confidence }) => confidence))).toEqual(
       new Set(['low'])
     );
@@ -146,7 +146,12 @@ describe('the Khoekhoe and northern areas', () => {
       [...new Set(NEW_AREAS.map(({ source }) => source))].toSorted((a, b) =>
         a.localeCompare(b)
       )
-    ).toEqual(['stow-native-races', 'theal-history', 'theal-history-1795']);
+    ).toEqual([
+      'stow-native-races',
+      'theal-history',
+      'theal-history-1795',
+      'theal-history-1873',
+    ]);
     for (const { source } of NEW_AREAS) {
       expect(sources.has(source)).toBe(true);
     }

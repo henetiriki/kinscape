@@ -599,6 +599,18 @@
       "polity": "walvis-bay",
       "validFrom": 82615,
       "validTo": 84955
+    },
+    {
+      "name": "Zululand",
+      "polity": "zululand",
+      "validFrom": 85970,
+      "validTo": 89848
+    },
+    {
+      "name": "Tongaland",
+      "polity": "tongaland",
+      "validFrom": 88903,
+      "validTo": 89848
     }
   ],
   "parents": [
@@ -1514,6 +1526,18 @@
       "type": "colony",
       "validFrom": 82615,
       "validTo": 84955
+    },
+    {
+      "polity": "zululand",
+      "type": "colony",
+      "validFrom": 85970,
+      "validTo": 89848
+    },
+    {
+      "polity": "tongaland",
+      "type": "protectorate",
+      "validFrom": 88903,
+      "validTo": 89848
     }
   ]
 }

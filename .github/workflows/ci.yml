@@ -58,7 +58,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run format:check
 
-  # Runs one half of the automated tests and keeps its report for the test job (even if a test failed).
+  # Runs one shard of the automated tests and keeps its report for the test job (even if a test failed).
   # `matrix.shard` only sets the number of shards: the shell takes the number of each from the job index.
   test-shard:
     if: ${{ !github.event.pull_request.draft }}
@@ -66,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     steps:
       - name: Fetch the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -143,15 +143,20 @@ jobs:
         env:
           SHARDS: ${{ needs.test-shard.result }}
 
-  # Runs the whole suite once in a shuffled order, so a test that depends on the order of the others
-  # fails here. The seed is the run id, so a rerun keeps the order. Vitest prints the seed in its banner:
-  # `Running tests with seed "<seed>"`. To repeat a failure, run
-  # `npm test -- --coverage.enabled=false --sequence.shuffle.files --sequence.shuffle.tests --sequence.seed=<seed>`.
-  # It is a required check (`scripts/github/ruleset-main.json`). Fix the test it names: a rerun keeps the order.
+  # Runs the suite once in a shuffled order, in 2 shards, so a test that depends on the order of the others
+  # fails here. Each shard runs its part of the suite. The seed is the run id, so a rerun keeps the order.
+  # Both shards get the same seed. Vitest prints the seed in its banner: `Running tests with seed "<seed>"`.
+  # To repeat a failure, run
+  # `npm test -- --coverage.enabled=false --sequence.shuffle.files --sequence.shuffle.tests --sequence.seed=<seed> --shard=<n>/2`,
+  # where `<n>` is the number of the failed shard. Fix the test it names: a rerun keeps the order.
   # It runs without Postgres, so a local run gives the same order.
-  test-shuffle:
+  test-shuffle-shard:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - name: Fetch the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -163,10 +168,26 @@ jobs:
       - name: Install the dependencies
         run: npm ci
       - name: Run the tests in a shuffled order
-        run: npm test -- --coverage.enabled=false --sequence.shuffle.files --sequence.shuffle.tests --sequence.seed=$SEED
+        run: npm test -- --coverage.enabled=false --sequence.shuffle.files --sequence.shuffle.tests --sequence.seed=$SEED --shard=$((JOB_INDEX + 1))/$JOB_TOTAL
         env:
+          JOB_INDEX: ${{ strategy.job-index }}
+          JOB_TOTAL: ${{ strategy.job-total }}
           NO_COLOR: '1'
           SEED: ${{ github.run_id }}
+
+  # The required check `test-shuffle` (`scripts/github/ruleset-main.json`). It passes only if every shuffle
+  # shard passed. It also runs when a shard failed, so the check reports and does not stay pending. It
+  # runs no project code, so it has no checkout and no permissions.
+  test-shuffle:
+    needs: test-shuffle-shard
+    if: ${{ !cancelled() && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Fail unless every shard passed
+        run: test "$SHARDS" = success
+        env:
+          SHARDS: ${{ needs.test-shuffle-shard.result }}
 
   # Sends the test job's coverage report to Codecov, which trusts the job's own OIDC token: no
   # stored secret. Its own job, so the permission to mint that token is held where no project
@@ -236,7 +257,7 @@ jobs:
         id: pin
         run: echo "image=$(sed -n 's/^FROM //p' docker/playwright/Dockerfile)" >> "$GITHUB_OUTPUT"
 
-  # Opens the app in a real browser and uses each screen, like a person. One of four shards runs
+  # Opens the app in a real browser and uses each screen, like a person. One of 5 shards runs
   # each chromium and fixture test. Playwright runs the setup projects in full on each shard. It runs
   # on the runner, not in the Playwright image: the Postgres script needs Docker, which the image
   # lacks. It signs in with the memory sign-in and reads and writes the Postgres of
@@ -248,7 +269,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - name: Fetch the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -288,9 +309,10 @@ jobs:
       # The design-shard jobs run the design check, so this run drops that project (playwright.config.ts).
       # PWTEST_SHARD_WEIGHTS balances the test time of the shards. Each weight is the number of tests of
       # one shard, without the setup projects. To calculate the weights, do these steps:
-      # 1. Read the time of each test from the logs of the 4 shards.
+      # 1. Read the time of each test from the logs of the 5 shards of the 3 newest green `main` runs.
+      #    Take the mean time of each test.
       # 2. List the tests in the order of Playwright: fixture first, then chromium, each in file order.
-      # 3. Cut the list into 4 blocks with about the same test time.
+      # 3. Cut the list into 5 blocks with about the same test time.
       # 4. Count the tests of each block.
       - name: Run the end-to-end tests
         run: npm run e2e -- --project=chromium --project=fixture --shard=$((JOB_INDEX + 1))/$JOB_TOTAL
@@ -299,7 +321,7 @@ jobs:
           JOB_INDEX: ${{ strategy.job-index }}
           JOB_TOTAL: ${{ strategy.job-total }}
           KINSCAPE_MEMORY_SIGN_IN: '1'
-          PWTEST_SHARD_WEIGHTS: '65:153:97:82'
+          PWTEST_SHARD_WEIGHTS: '67:73:168:56:88'
       # In CI a failed test leaves its trace and screenshot in test-results/ (scripts/playwright-failures.mts).
       # The artifact does not hold a saved session of the setup project.
       - name: Upload the failure traces and screenshots

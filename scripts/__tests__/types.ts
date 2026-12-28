@@ -23,3 +23,15 @@ export type Step = {
   uses?: string;
   with?: Record<string, unknown>;
 };
+
+// A Boundary version of a test fixture. A missing field gets a valid value.
+export type Version = {
+  confidence?: string;
+  contested?: boolean;
+  coordinates?: unknown;
+  level?: string;
+  polity?: string;
+  source?: string;
+  validFrom?: number;
+  validTo?: null | number;
+};

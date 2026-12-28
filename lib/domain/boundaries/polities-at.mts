@@ -5,18 +5,16 @@ import type {
   PolityPart,
   PolityRow,
 } from '#ks/lib/domain/boundaries/lookup/types.ts';
-import type { Day } from '#ks/lib/domain/boundaries/types.ts';
+import type { Box, Day } from '#ks/lib/domain/boundaries/types.ts';
 import type { Place } from '#ks/lib/domain/places/types.ts';
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
+import { boxOf } from '#ks/lib/domain/boundaries/box.mts';
 import {
   current,
   isCurrentOn,
   overlaps,
 } from '#ks/lib/domain/validity/validity.mts';
-
-/** West, south, east and north of a shape. */
-type Box = [number, number, number, number];
 
 type Point = Pick<Place, 'latitude' | 'longitude'>;
 
@@ -25,21 +23,15 @@ type Version = PolityLookup['boundaries'][number];
 /** One lookup then walks the coordinates of a shape once in the life of its data, not once per call. */
 const BOXES = new WeakMap<Version['geometry'], Box>();
 
-const boxOf = (geometry: Version['geometry']): Box => {
+const boxOfGeometry = (geometry: Version['geometry']): Box => {
   const known = BOXES.get(geometry);
 
   if (known) {
     return known;
   }
 
-  const box: Box = [Infinity, Infinity, -Infinity, -Infinity];
+  const box = boxOf(geometry.coordinates);
 
-  for (const [longitude, latitude] of geometry.coordinates.flat(2)) {
-    box[0] = Math.min(box[0], longitude);
-    box[1] = Math.min(box[1], latitude);
-    box[2] = Math.max(box[2], longitude);
-    box[3] = Math.max(box[3], latitude);
-  }
   BOXES.set(geometry, box);
 
   return box;
@@ -51,7 +43,7 @@ const holders = <T extends Pick<Version, 'geometry'>>(
   versions: readonly T[]
 ): T[] =>
   versions.filter(({ geometry }) => {
-    const [west, south, east, north] = boxOf(geometry);
+    const [west, south, east, north] = boxOfGeometry(geometry);
 
     return (
       west <= longitude &&

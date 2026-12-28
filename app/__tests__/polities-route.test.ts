@@ -163,7 +163,7 @@ it('holds the features of boundaryFile', async () => {
   );
 });
 
-// MAP-07, BND-03
+// MAP-06, MAP-07, BND-03
 it('holds the names, parents and types of the data, and no label of the country', async () => {
   const body = (await GET().json()) as {
     features: Feature[];

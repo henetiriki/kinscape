@@ -436,16 +436,4 @@ describe('lookupOf', () => {
       chainOn(BLOEMFONTEIN, day, app)
     );
   }, 20_000);
-
-  // MAP-06
-  it('keeps a country name out of the label features', () => {
-    const { features } = boundaryFile(loadAppData(), []);
-
-    expect(
-      features.filter(
-        ({ properties }) =>
-          'polity' in properties && properties.polity === 'south-africa'
-      )
-    ).toEqual([]);
-  });
 });

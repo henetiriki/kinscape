@@ -33,6 +33,7 @@ const loadedChain = (day: number) => {
 };
 
 const APP = loadAppData();
+const APP_FILE = boundaryFile(APP, []);
 
 // A chain on the file of the app data, on the given ISO date.
 const appChain = (isoDate: string) => {
@@ -40,9 +41,7 @@ const appChain = (isoDate: string) => {
     initialProps: { day: toDay(isoDate) },
   });
 
-  act(() =>
-    chain.result.current.lookupSource.onData(boundaryFile(APP, []) as never)
-  );
+  act(() => chain.result.current.lookupSource.onData(APP_FILE as never));
 
   return chain;
 };

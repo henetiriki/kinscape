@@ -64,8 +64,11 @@ jobs:
       github.event.pull_request.user.login == vars.KINSCAPE_BOT_LOGIN &&
       endsWith(github.event.pull_request.title, '(plan)')
     # One run per thread at a time, shared with claude-respond.yml and the build's `run`, so an
-    # approval never overlaps a revision of the plan.
-    concurrency: thread-${{ github.event.pull_request.number }}
+    # approval never overlaps a revision of the plan. `queue: max` keeps each waiting job: with no
+    # queue, a newer job cancels the one that waits.
+    concurrency:
+      group: thread-${{ github.event.pull_request.number }}
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # Only to fetch main; the bot's App token comments and commits (as claude-run.yml does).

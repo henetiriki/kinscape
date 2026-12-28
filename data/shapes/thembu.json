@@ -6,7 +6,7 @@
     {
       "confidence": "low",
       "from": "1752-01-01",
-      "lines": ["mthatha-lower", "kei-lower", "thembu-inland"],
+      "lines": ["mthatha-lower", "mthatha-sea", "kei-lower", "thembu-inland"],
       "note": "Theal, vol. 3, p. 87. Theal places the Thembu here from 1752. Beutler names no eastern limit. The date is only the year.",
       "precision": "year",
       "source": "theal-history"
@@ -14,7 +14,7 @@
     {
       "confidence": "low",
       "from": "1790-01-01",
-      "lines": ["mthatha-lower", "-mbashe-lower"],
+      "lines": ["mthatha-lower", "mthatha-sea", "-mbashe-lower"],
       "note": "Theal, vol. 1, p. 173. Theal places the Thembu here from 1790. The shapes leave out a clan near the Tsomo, which has no limit. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795"
@@ -22,7 +22,7 @@
     {
       "confidence": "low",
       "from": "1827-08-01",
-      "lines": ["mthatha-lower", "-mbashe-lower"],
+      "lines": ["mthatha-lower", "mthatha-sea", "-mbashe-lower"],
       "note": "Theal, vol. 1, p. 392; vol. 2, p. 105. Theal places the Thembu here from August 1827. The date is only the month. The shapes leave out a clan near the Tsomo, which has no limit.",
       "parts": [["zwart-kei-clan"]],
       "precision": "month",
@@ -39,7 +39,7 @@
     {
       "confidence": "low",
       "from": "1847-12-17",
-      "lines": ["mthatha-lower", "-mbashe-lower"],
+      "lines": ["mthatha-lower", "mthatha-sea", "-mbashe-lower"],
       "note": "Theal, vol. 3, pp. 53 and 59. Theal places the Thembu here from 17 December 1847. Theal gives no limits, so the shapes are those of 1790 and 1838.",
       "parts": [["zwart-kei", "thembu-upper-kei"]],
       "precision": "day",
@@ -48,7 +48,7 @@
     {
       "confidence": "low",
       "from": "1853-01-01",
-      "lines": ["mthatha-lower", "-mbashe-lower"],
+      "lines": ["mthatha-lower", "mthatha-sea", "-mbashe-lower"],
       "note": "Theal, vol. 3, p. 107; vol. 5, pp. 45 and 55. Theal places the Thembu here from 1853. The west edge of the Glen Grey part is a rough line. The date is only the year.",
       "parts": [["indwe", "glen-grey-west"]],
       "precision": "year",
@@ -57,7 +57,7 @@
     {
       "confidence": "low",
       "from": "1865-01-01",
-      "lines": ["mthatha-lower", "-mbashe-lower"],
+      "lines": ["mthatha-lower", "mthatha-sea", "-mbashe-lower"],
       "note": "Theal, vol. 5, pp. 51, 54 and 55. Theal places the Thembu here from 1865. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "parts": [["thembu-1865-north"]],
       "precision": "year",

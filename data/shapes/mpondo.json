@@ -6,7 +6,7 @@
     {
       "confidence": "low",
       "from": "1752-01-01",
-      "lines": ["mzimvubu-lower", "-mthatha-lower"],
+      "lines": ["mzimvubu-lower", "-mthatha-sea", "-mthatha-lower"],
       "note": "Theal, vol. 3, p. 87. Theal places the Mpondo here from 1752. No source gives the Mthatha limit. The date is only the year.",
       "precision": "year",
       "source": "theal-history"
@@ -14,7 +14,7 @@
     {
       "confidence": "low",
       "from": "1838-03-10",
-      "lines": ["mtentu", "-mthatha-lower", "mpondo-inland"],
+      "lines": ["mtentu", "-mthatha-sea", "-mthatha-lower", "mpondo-inland"],
       "note": "Theal, vol. 2, pp. 356 and 395. Theal places the Mpondo here from 10 March 1838.",
       "precision": "day",
       "source": "theal-history-1795"
@@ -22,7 +22,7 @@
     {
       "confidence": "low",
       "from": "1847-12-17",
-      "lines": ["mtentu", "-mthatha-lower", "mpondo-inland"],
+      "lines": ["mtentu", "-mthatha-sea", "-mthatha-lower", "mpondo-inland"],
       "note": "Theal, vol. 5, p. 62; vol. 2, p. 357; vol. 5, p. 218. Theal places the Mpondo here from 17 December 1847. The Umtata limit rests on an 1884 page. The inland edge is 60 to 70 km from the sea.",
       "precision": "day",
       "source": "theal-history-1795"
@@ -32,6 +32,7 @@
       "from": "1866-01-01",
       "lines": [
         "mthatha-lower",
+        "mthatha-sea",
         "sea-mpondo-1866",
         "mtamvuna-lower",
         "mtamvuna-link",

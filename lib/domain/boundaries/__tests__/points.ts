@@ -7,23 +7,36 @@ export const BETHULIE = { latitude: -30.4967, longitude: 25.9731 };
 export const BLOEMFONTEIN = { latitude: -29.0852, longitude: 26.1596 };
 export const BOETSAP = { latitude: -27.971, longitude: 24.45 };
 export const BOSHOF = { latitude: -28.55, longitude: 25.2333 };
+export const BUTTERWORTH = { latitude: -32.3333, longitude: 28.1333 };
+export const COFIMVABA = { latitude: -32.0167, longitude: 27.5833 };
 export const DOUGLAS = { latitude: -29.05, longitude: 23.77 };
+export const ELLIOTDALE = { latitude: -31.9833, longitude: 28.6833 };
 export const ESHOWE = { latitude: -28.8946, longitude: 31.4619 };
 export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
 export const HARDING = { latitude: -30.5833, longitude: 29.8833 };
 export const HOEDSPRUIT = { latitude: -24.35, longitude: 30.95 };
+export const IDUTYWA = { latitude: -32.1, longitude: 28.3 };
 export const IXOPO = { latitude: -30.15, longitude: 30.0667 };
+export const KENTANI = { latitude: -32.5, longitude: 28.3167 };
 export const KIMBERLEY = { latitude: -28.7283, longitude: 24.7499 };
 export const KOKSTAD = { latitude: -30.55, longitude: 29.42 };
 export const KURUMAN = { latitude: -27.45, longitude: 23.4333 };
 export const LADYSMITH = { latitude: -28.5586, longitude: 29.779 };
 export const LEPHALALE = { latitude: -23.6667, longitude: 27.75 };
 export const LERIBE = { latitude: -28.8667, longitude: 28.05 };
+export const LIBODE = { latitude: -31.55, longitude: 29.0333 };
+export const LUSIKISIKI = { latitude: -31.3667, longitude: 29.5833 };
 export const LYDENBURG = { latitude: -25.0961, longitude: 30.4528 };
+export const MACLEAR = { latitude: -31.0667, longitude: 28.3333 };
 export const MAFETENG = { latitude: -29.8167, longitude: 27.25 };
 export const MANZINI = { latitude: -26.4833, longitude: 31.3667 };
 export const MASERU = { latitude: -29.3167, longitude: 27.4833 };
+export const MATATIELE = { latitude: -30.3333, longitude: 28.8167 };
 export const MEMEL = { latitude: -27.6667, longitude: 29.5667 };
+export const MOUNT_AYLIFF = { latitude: -30.8, longitude: 29.3667 };
+export const MOUNT_FLETCHER = { latitude: -30.6833, longitude: 28.5167 };
+export const MOUNT_FRERE = { latitude: -30.9, longitude: 28.9833 };
+export const MTHATHA = { latitude: -31.588, longitude: 28.784 };
 export const MUSINA = { latitude: -22.3394, longitude: 30.0417 };
 export const NEWCASTLE = { latitude: -27.7577, longitude: 29.9318 };
 export const NONGOMA = { latitude: -27.8964, longitude: 31.6469 };
@@ -31,18 +44,26 @@ export const OHRIGSTAD = { latitude: -24.6866, longitude: 30.5732 };
 export const PHALABORWA = { latitude: -23.943, longitude: 31.141 };
 export const PIETERMARITZBURG = { latitude: -29.6006, longitude: 30.3794 };
 export const POLOKWANE = { latitude: -23.9045, longitude: 29.4689 };
+export const PORT_ST_JOHNS = { latitude: -31.6228, longitude: 29.5419 };
 export const POTCHEFSTROOM = { latitude: -26.7167, longitude: 27.1 };
 export const PRETORIA = { latitude: -25.7479, longitude: 28.2293 };
+export const QUMBU = { latitude: -31.1667, longitude: 28.8667 };
 export const QUTHING = { latitude: -30.4, longitude: 27.7 };
+/** The mouth of the Umzimvubu, where the band of Port St John's lies on the east bank. */
+export const RIVER_MOUTH = { latitude: -31.62, longitude: 29.556 };
+/** A place in the Rode Valley, north and west of the road from the Umnceba to Venus Drift. */
+export const RODE_VALLEY = { latitude: -30.93, longitude: 29.2 };
 export const RUSTENBURG = { latitude: -25.6672, longitude: 27.2424 };
 /** A place in the strip that Griqualand West gives back to the Free State on 1876-12-11. */
 export const STRIP = { latitude: -28.55, longitude: 24.87 };
 export const TAUNG = { latitude: -27.5667, longitude: 24.7667 };
 export const THABA_NCHU = { latitude: -29.2, longitude: 26.8333 };
+export const TSOLO = { latitude: -31.3, longitude: 28.7667 };
 export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
 export const VOLKSRUST = { latitude: -27.3667, longitude: 29.8833 };
 export const VRYHEID = { latitude: -27.7692, longitude: 30.7917 };
 export const WEPENER = { latitude: -29.7333, longitude: 27.0333 };
+export const WILLOWVALE = { latitude: -32.2833, longitude: 28.5167 };
 export const WINBURG = { latitude: -28.5, longitude: 27.0 };
 export const ZASTRON = { latitude: -30.2967, longitude: 27.0833 };
 export const ZEERUST = { latitude: -25.5424, longitude: 26.0827 };
@@ -60,4 +81,10 @@ export const NORTH_VAAL = [
   'south-african-republic',
   'utrecht',
   'zoutpansberg',
+];
+/** The Polities that the Spec of the Kei to Natal draws. */
+export const KEI_NATAL = [
+  'griqualand-east',
+  'pondoland',
+  'transkeian-territories',
 ];

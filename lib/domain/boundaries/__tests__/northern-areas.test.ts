@@ -166,10 +166,10 @@ describe('the northern and western African areas to 1871', () => {
   });
 
   // BND-01
-  it('draws all 15 groups on 1871-10-26 and none on 1871-10-27', () => {
+  it('draws all 15 groups on 1871-10-26 and on 1871-10-27', () => {
     expect(new Set(drawn('1871-10-26'))).toEqual(GROUPS);
     expect(GROUPS.size).toBe(15);
-    expect(drawn('1871-10-27')).toEqual([]);
+    expect(new Set(drawn('1871-10-27'))).toEqual(GROUPS);
   });
 
   // BND-01

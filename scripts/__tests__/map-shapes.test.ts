@@ -226,17 +226,37 @@ it('ends a shape on its own `to` day, so a gap can lie before the next shape', a
 it('gives the span of each shape: its Polity, days and line ids', () => {
   expect(spansOf(CONFIG)).toStrictEqual([
     {
+      contested: false,
       from: '1652-04-06',
       lines: ['edge', 'sea'],
       polity: 'cape-colony',
       to: '1660-01-01',
     },
     {
+      contested: false,
       from: '1660-01-01',
       lines: ['edge', 'river', 'sea'],
       polity: 'cape-colony',
       to: '1795-09-16',
     },
+  ]);
+});
+
+// BND-04
+it('gives `contested: true` to a contested shape and `false` to a shape with no field', async () => {
+  const config: Config = {
+    ...CONFIG,
+    shapes: [{ ...CONFIG.shapes[0], contested: true }, CONFIG.shapes[1]],
+  };
+  const { features } = await makeShapes([config], texts, echo());
+
+  expect(features.map(({ properties }) => properties.contested)).toStrictEqual([
+    true,
+    false,
+  ]);
+  expect(spansOf(config).map(({ contested }) => contested)).toStrictEqual([
+    true,
+    false,
   ]);
 });
 

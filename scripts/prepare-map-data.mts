@@ -397,6 +397,8 @@ const geometries = (
 
 type Range = {
   confidence: 'high' | 'low';
+  /** `false` when none. */
+  contested?: boolean;
   /** The level of the version; `polity` when none. */
   level?: MapShapesLevel;
   /** The Polity id, when the key is not a name of `POLITY_IDS` or `UNION_IDS`. */
@@ -414,7 +416,7 @@ export const version = (
   geometry: asMultiPolygon(geometry),
   properties: {
     confidence: range.confidence,
-    contested: false,
+    contested: range.contested ?? false,
     level: range.level ?? 'polity',
     polity: range.polity ?? POLITY_IDS[key] ?? UNION_IDS[key],
     source: range.source,

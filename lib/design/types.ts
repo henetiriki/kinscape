@@ -299,6 +299,8 @@ export type SystemTokens = {
  * `spansOf` in `scripts/map-shapes.mts` makes it.
  */
 export type TintSpan = {
+  /** Two contested shapes with the same days and lines are two claims on one land. */
+  contested: boolean;
   from: string;
   lines: string[];
   polity: string;

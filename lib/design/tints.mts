@@ -23,6 +23,21 @@ const byLine = (spans: TintSpan[]): Map<string, TintSpan[]> => {
   return index;
 };
 
+/** Two contested spans with the same days and the same lines: two claims on one land. */
+const sameClaim = (a: TintSpan, b: TintSpan): boolean => {
+  const lines = new Set(a.lines);
+  const other = new Set(b.lines);
+
+  return (
+    a.contested &&
+    b.contested &&
+    a.from === b.from &&
+    a.to === b.to &&
+    lines.size === other.size &&
+    [...lines].every(line => other.has(line))
+  );
+};
+
 /** The first day that two spans of two Polities both hold, if it is before `before`. */
 const borderStart = (
   a: TintSpan,
@@ -32,7 +47,10 @@ const borderStart = (
   const start = a.from > b.from ? a.from : b.from;
   const end = a.to < b.to ? a.to : b.to;
 
-  return a.polity !== b.polity && start < end && start < before
+  return a.polity !== b.polity &&
+    !sameClaim(a, b) &&
+    start < end &&
+    start < before
     ? start
     : undefined;
 };

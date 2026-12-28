@@ -32,6 +32,12 @@ describe('marked', () => {
     expect(marked({ 'a.ts': `// ${MARKER}-end` })).toEqual(['a.ts:1']);
   });
 
+  it('flags a start marker in a board sample', () => {
+    expect(marked({ 'a.dc.html': `<!-- ${MARKER}-start -->` })).toEqual([
+      'a.dc.html:1',
+    ]);
+  });
+
   it('accepts text with no marker', () => {
     expect(marked({ 'a.ts': 'const copy = 1;' })).toEqual([]);
   });
@@ -42,12 +48,17 @@ describe('the tracked source', () => {
     const files = readAll(
       trackedFiles().filter(
         path =>
-          /\.(?:[cm]?[jt]sx?|css)$/.test(path) &&
-          !path.startsWith('design/canvas/')
+          /\.(?:[cm]?[jt]sx?|css|html)$/.test(path) &&
+          !path.startsWith('design/canvas/project/ds/') &&
+          !path.startsWith('design/source/')
       )
     );
 
     expect(Object.keys(files)).toContain('app/@map/actions.ts');
+    expect(Object.keys(files)).toContain(
+      'design/canvas/project/board-helpers.js'
+    );
+    expect(Object.keys(files)).toContain('design/canvas/project/Map.dc.html');
     expect(marked(files)).toEqual([]);
   });
 });

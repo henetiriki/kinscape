@@ -2,7 +2,7 @@
 
 - **Spec:** #1744
 - **Requirement IDs:** [BND-07](../../docs/requirements.md#bnd-07)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -28,7 +28,7 @@
 - **B.** Also load 10,000 synthetic Pins in the measure. No check reads them, so the times do not change.
 - **Other:** your own.
 
-Recommended: A, because a Pin does not change the cost of any check.
+**Answer: A** (@henetiriki)
 
 **D2 · How to make 600 and 1,640 versions** · Decides: Tech lead
 
@@ -39,7 +39,7 @@ Recommended: A, because a Pin does not change the cost of any check.
 - **C.** Split each shipped version into date slices with the same geometry. Cost: as A. The geometry cache hides the cost of new shapes, so the times are too low.
 - **Other:** your own.
 
-Recommended: A, because it measures the real polygons that the CI job checks. B is cheaper, but its times do not tell the run time of the CI job.
+**Answer: A** (@henetiriki)
 
 **D3 · The bar for "grows less than linearly per added version"** · Decides: Tech lead
 
@@ -50,7 +50,7 @@ The done check does not give a number. Today the load, `hasKinks` and the date c
 - **C.** The total time at 1,640 versions is less than 5.9 times the time at 277 (less than linear). The fixed start-up time can make this pass or fail by chance.
 - **Other:** your own.
 
-Recommended: A, because it is the bar that a pair loop fails and a linear run passes.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

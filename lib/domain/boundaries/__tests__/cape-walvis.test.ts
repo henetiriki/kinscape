@@ -152,12 +152,17 @@ describe('the Cape and Walvis Bay, 1871 to 1899', () => {
 
   // BND-01
   it.each<[Point]>([[BARKLY_EAST], [HERSCHEL]])(
-    'puts %j in the Cape on 1866-04-17, 1871-10-27 and 1899-10-10',
+    'puts %j in the Cape on 1866-04-16, 1866-04-17, 1871-10-27 and 1899-10-10, and in no Polity on 1850-07-30',
     point => {
-      for (const date of ['1866-04-17', '1871-10-27', '1899-10-10']) {
+      for (const date of [
+        '1866-04-16',
+        '1866-04-17',
+        '1871-10-27',
+        '1899-10-10',
+      ]) {
         expect(popupNamesAt(point, date), date).toEqual([CAPE_NAME]);
       }
-      expect(popupNamesAt(point, '1866-04-16')).toEqual([]);
+      expect(popupNamesAt(point, '1850-07-30')).toEqual([]);
     }
   );
 

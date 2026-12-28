@@ -39,7 +39,7 @@ import {
   VRYBURG,
   WALVIS_BAY,
 } from '@ks/lib/domain/boundaries/__tests__/points';
-import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { chainOf, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
 const CAPE = 'cape-colony';
@@ -67,7 +67,7 @@ const STARTS: Start[] = [
   ['1895-11-16', CAPE, [VRYBURG, MAHIKENG, NORTH_CORNER], [BOSHOF]],
 ];
 
-const dayBefore = (date: string) => fromDay(toDay(date) - 1);
+const dayBefore = (date: string) => fromDay(asDay(toDay(date) - 1));
 
 /** The shapes of the Spec: the new shape of 1866 and the ten new ones. */
 const SHAPES = sortedShapesOf(CAPE_WALVIS).filter(

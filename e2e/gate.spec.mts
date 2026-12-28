@@ -129,6 +129,7 @@ test('the boundary file needs no session, is cached by the build and lists its s
   expect(body.sources.map(row => row.id).toSorted()).toEqual([
     'afrith-provinces-1910',
     'afrith-provinces-1994',
+    'basutoland-records',
     'cory-rise',
     'hdx-cod-ab-zaf',
     'hertslet-africa',

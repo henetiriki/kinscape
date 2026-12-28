@@ -1,7 +1,7 @@
 /** Points of the tests that read the data of `main`, and the ids of the Natal, Trek, Orange–Vaal and North-of-the-Vaal Polities that some of them read. */
 export { JOHANNESBURG } from '@ks/lib/design/samples.mts';
 export const BARBERTON = { latitude: -25.7886, longitude: 31.0517 };
-/** A place in the north-east land that the Cape gets with the shape of 1866-04-17. */
+/** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
 export const BARKLY_EAST = { latitude: -30.9667, longitude: 27.55 };
 export const BEERSHEBA = { latitude: -30.06, longitude: 26.74 };
 export const BETHLEHEM = { latitude: -28.2308, longitude: 28.3072 };
@@ -13,7 +13,11 @@ export const BUTTERWORTH = { latitude: -32.3333, longitude: 28.1333 };
 /** A place that the republic holds from 1881-08-08. The claimed lines of 1852 left it outside from 1871-10-27 to then. */
 export const CHRISTIANA = { latitude: -27.92, longitude: 25.17 };
 export const COFIMVABA = { latitude: -32.0167, longitude: 27.5833 };
+/** A place that the Cape holds from 1853-01-01, with the division of Queenstown, and not before. */
+export const DORDRECHT = { latitude: -31.37, longitude: 27.05 };
 export const DOUGLAS = { latitude: -29.05, longitude: 23.77 };
+/** A place that the Cape does not hold before 1866-04-17. */
+export const ELLIOT = { latitude: -31.33, longitude: 27.85 };
 export const ELLIOTDALE = { latitude: -31.9833, longitude: 28.6833 };
 export const ESHOWE = { latitude: -28.8946, longitude: 31.4619 };
 export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
@@ -22,7 +26,7 @@ export const GOSHEN_WEST = { latitude: -26.1, longitude: 25.3 };
 /** A place that Goshen holds in 1882 only: the London line of 1884-08-08 gives it to the Transvaal. */
 export const GOSHEN_EAST = { latitude: -26.4, longitude: 25.4 };
 export const HARDING = { latitude: -30.5833, longitude: 29.8833 };
-/** A place in the north-east land that the Cape gets with the shape of 1866-04-17: the reserve of Wittebergen. */
+/** A place in the north-east land that the Cape gets with the shape of 1850-07-31: the reserve of Wittebergen. */
 export const HERSCHEL = { latitude: -30.6167, longitude: 27.1833 };
 export const HLUHLUWE = { latitude: -28.0167, longitude: 32.2833 };
 export const HOEDSPRUIT = { latitude: -24.35, longitude: 30.95 };
@@ -32,6 +36,8 @@ export const KENTANI = { latitude: -32.5, longitude: 28.3167 };
 export const KIMBERLEY = { latitude: -28.7283, longitude: 24.7499 };
 export const KOKSTAD = { latitude: -30.55, longitude: 29.42 };
 export const KURUMAN = { latitude: -27.45, longitude: 23.4333 };
+/** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
+export const LADY_GREY = { latitude: -30.71, longitude: 27.21 };
 /** A town of Tongaland: the mouth of Kosi Bay lies in the sea of the basemap, so the test uses this town. */
 export const KWANGWANASE = { latitude: -26.98, longitude: 32.75 };
 export const LADYSMITH = { latitude: -28.5586, longitude: 29.779 };

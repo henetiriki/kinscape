@@ -86,7 +86,7 @@ describe('the Cape from 1795 to 1847', () => {
   });
 
   // NFR-08
-  it('cites the book of Theal that covers each shape', () => {
+  it('cites the book of Theal that covers each shape, and the Records for the shape of 1850-07-31', () => {
     expect(
       CAPE_SHAPES.filter(
         ({ validFrom }) => validFrom < toDay('1871-10-27')
@@ -96,7 +96,9 @@ describe('the Cape from 1795 to 1847', () => {
       ])
     ).toEqual([
       ...Array.from({ length: 11 }, () => ['theal-history', true]),
-      ...Array.from({ length: 14 }, () => ['theal-history-1795', false]),
+      ...Array.from({ length: 10 }, () => ['theal-history-1795', false]),
+      ['basutoland-records', false],
+      ...Array.from({ length: 4 }, () => ['theal-history-1795', false]),
     ]);
   });
 

@@ -1774,8 +1774,8 @@ esac`,
 });
 
 // A reply to an @claude comment runs through the shared runner as `kind: respond`
-// (plans/chores/C657-shared-run-respond.md). Tag mode posts its own comment and :eyes:, and there is
-// nothing for the gate to check.
+// (plans/chores/C657-shared-run-respond.md). Tag mode posts its own comment, and a step of the
+// runner adds :eyes: to the text that tags Claude. There is nothing for the gate to check.
 describe('the respond run of claude-run.yml', () => {
   type RunnerJob = {
     if?: string;
@@ -1828,7 +1828,10 @@ describe('the respond run of claude-run.yml', () => {
         "${{ inputs.kind == 'respond' && 'true' || 'false' }}",
       token: '${{ steps.bot.outputs.token }}',
     });
-    expect(steps[1].name).toBe('Prepare the workspace');
+    expect(steps.slice(1, 3).map(({ name }) => name)).toEqual([
+      'Show that the respond run started',
+      'Prepare the workspace',
+    ]);
   });
 
   it('leaves the start comment and the browser install to Claude', () => {

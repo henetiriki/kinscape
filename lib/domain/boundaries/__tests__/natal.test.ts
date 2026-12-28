@@ -29,7 +29,10 @@ const natalAt = (point: Point, date: string): string[] =>
 const chain = (point: Point, date: string) =>
   chainOn(point, toDay(date), DATA).map(({ name, type }) => [name, type]);
 
-const SHAPES = shapesOfAny(NATAL);
+/** The shapes that start before 1871-10-27. M4.4.8 (#1723) adds the shape of 1897-12-30 to Natal. */
+const SHAPES = shapesOfAny(NATAL).filter(
+  ({ validFrom }) => validFrom < toDay('1871-10-27')
+);
 
 describe('Natalia and Natal from 1839 to 1871', () => {
   // BND-01
@@ -41,7 +44,7 @@ describe('Natalia and Natal from 1839 to 1871', () => {
     ['1856-07-14', ['Natal']],
     ['1856-07-15', ['Colony of Natal']],
     ['1871-10-26', ['Colony of Natal']],
-    ['1871-10-27', []],
+    ['1871-10-27', ['Colony of Natal']],
   ])('names Pietermaritzburg on %s: %j', (date, names) => {
     expect(natalAt(PIETERMARITZBURG, date)).toEqual(names);
   });
@@ -148,13 +151,15 @@ describe('Natalia and Natal from 1839 to 1871', () => {
       ['colony-of-natal', '1843-10-05', '1844-11-23', 'low'],
       ['colony-of-natal', '1844-11-23', '1845-08-21', 'low'],
       ['colony-of-natal', '1845-08-21', '1865-09-13', 'high'],
-      ['colony-of-natal', '1865-09-13', '1871-10-27', 'high'],
+      ['colony-of-natal', '1865-09-13', '1897-12-30', 'high'],
     ]);
   });
 
   // BND-01, NFR-08
   it('cites Theal for each shape, and says "only the month" for 1839', () => {
-    const shapes = configShapesOf(NATAL);
+    const shapes = configShapesOf(NATAL).filter(
+      ({ from }) => from < '1871-10-27'
+    );
 
     expect(shapes.map(({ precision }) => precision)).toEqual([
       'month',

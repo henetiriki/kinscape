@@ -95,6 +95,22 @@ export const expectShapeStart = (
   expect(holds(polity, outside, date)).toBe(false);
 };
 
+/** Check that no Polity of `ids` holds a place of `points` on `date`, and that no shape of `shapes` lasts past it. */
+export const expectNoShapeOn = (
+  ids: readonly string[],
+  points: Point[],
+  shapes: ReturnType<typeof shapesOfAny>,
+  date: string
+) => {
+  for (const polity of ids) {
+    for (const point of points) {
+      expect(holds(polity, point, date), polity).toBe(false);
+    }
+  }
+
+  expect(shapes.every(({ validTo }) => validTo! <= toDay(date))).toBe(true);
+};
+
 /** Check that each shape of `shapes` has low confidence, and that the Polity and days of each are `spans`, in order. */
 export const expectDashedSpans = (
   shapes: ReturnType<typeof shapesOfAny>,

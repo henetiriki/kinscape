@@ -46,6 +46,7 @@ export const HARDING = { latitude: -30.5833, longitude: 29.8833 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31: the reserve of Wittebergen. */
 export const HERSCHEL = { latitude: -30.6167, longitude: 27.1833 };
 export const HEUNINGVLEI = { latitude: -26.291, longitude: 23.182 };
+export const HLUHLUWE = { latitude: -28.0167, longitude: 32.2833 };
 export const HOEDSPRUIT = { latitude: -24.35, longitude: 30.95 };
 export const IDUTYWA = { latitude: -32.1, longitude: 28.3 };
 export const IXOPO = { latitude: -30.15, longitude: 30.0667 };
@@ -59,6 +60,8 @@ export const KUNANA = { latitude: -26.05, longitude: 25.35 };
 export const KURUMAN = { latitude: -27.45, longitude: 23.4333 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
 export const LADY_GREY = { latitude: -30.71, longitude: 27.21 };
+/** A town of Tongaland: the mouth of Kosi Bay lies in the sea of the basemap, so the test uses this town. */
+export const KWANGWANASE = { latitude: -26.98, longitude: 32.75 };
 export const LADYSMITH = { latitude: -28.5586, longitude: 29.779 };
 export const LEPHALALE = { latitude: -23.6667, longitude: 27.75 };
 export const LERIBE = { latitude: -28.8667, longitude: 28.05 };
@@ -92,6 +95,8 @@ export const MOUNT_FLETCHER = { latitude: -30.6833, longitude: 28.5167 };
 export const MOUNT_FRERE = { latitude: -30.9, longitude: 28.9833 };
 export const MTHATHA = { latitude: -31.588, longitude: 28.784 };
 export const MUSINA = { latitude: -22.3394, longitude: 30.0417 };
+/** A place north of the Pongolo, beside the Usutu: Zululand holds it from 1895-04-23. */
+export const NDUMO = { latitude: -26.93, longitude: 32.25 };
 export const NEWCASTLE = { latitude: -27.7577, longitude: 29.9318 };
 export const NONGOMA = { latitude: -27.8964, longitude: 31.6469 };
 export const NQUTU = { latitude: -28.2167, longitude: 30.6833 };
@@ -124,6 +129,8 @@ export const SCHWEIZER_RENEKE = { latitude: -27.183, longitude: 25.333 };
 export const SHOSHONG = { latitude: -23.036, longitude: 26.502 };
 /** Sintimulla's place. Unchecked. */
 export const SINTHUMULE = { latitude: -22.85, longitude: 30.05 };
+/** A place on the coast, north of the Mkuze: Zululand holds it from 1888-12-09. */
+export const SODWANA_BAY = { latitude: -27.54, longitude: 32.67 };
 /** A place that Stellaland holds until 1884-08-08, and the London line then gives to the Transvaal. */
 export const STELLALAND_EAST = { latitude: -27.25, longitude: 25.04 };
 /** A place in the strip that Griqualand West gives back to the Free State on 1876-12-11. */
@@ -136,6 +143,8 @@ export const THABA_NCHU = { latitude: -29.2, longitude: 26.8333 };
 export const THABINA = { latitude: -23.78, longitude: 29.88 };
 export const THOHOYANDOU = { latitude: -22.95, longitude: 30.483 };
 export const TSOLO = { latitude: -31.3, longitude: 28.7667 };
+/** A town on the Libombo, north of the Mkuze: Zululand holds it from 1888-12-09. */
+export const UBOMBO = { latitude: -27.5667, longitude: 32.0833 };
 export const ULUNDI = { latitude: -28.3333, longitude: 31.4167 };
 export const UPINGTON = { latitude: -28.45, longitude: 21.25 };
 export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
@@ -186,3 +195,5 @@ export const KEI_NATAL = [
   'pondoland',
   'transkeian-territories',
 ];
+/** The Polities that the Spec of Natal, Zululand and Tongaland draws. */
+export const ZULULAND = ['colony-of-natal', 'tongaland', 'zululand'];

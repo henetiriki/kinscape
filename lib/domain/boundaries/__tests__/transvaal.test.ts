@@ -6,6 +6,7 @@ import {
   configShapesOf,
   DATA,
   expectDashedSpans,
+  expectNoShapeOn,
   expectShapeStart,
   holds,
   noteOf,
@@ -185,14 +186,12 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
 
   // BND-01
   it('draws no shape of the Spec on 1899-10-11', () => {
-    for (const polity of TRANSVAAL) {
-      for (const point of [PRETORIA, VRYHEID, MANZINI, PONGOLO_STRIP]) {
-        expect(holds(polity, point, '1899-10-11')).toBe(false);
-      }
-    }
-
-    expect(SHAPES.every(({ validTo }) => validTo! <= toDay('1899-10-11'))).toBe(
-      true
+    expect(SHAPES).toHaveLength(6);
+    expectNoShapeOn(
+      TRANSVAAL,
+      [PRETORIA, VRYHEID, MANZINI, PONGOLO_STRIP],
+      SHAPES,
+      '1899-10-11'
     );
   });
 

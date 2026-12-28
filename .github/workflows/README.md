@@ -26,7 +26,7 @@ What starts each GitHub Actions workflow, its jobs, and the reusable workflows i
 | | workflow_run | `workflows: CI, Claude: Code review · completed` | |
 | | pull_request_target | `auto_merge_enabled · main` | |
 | | workflow_dispatch | | |
-| CI<br>`ci.yml` | pull_request | `opened, synchronize, reopened, ready_for_review` | quality · test-shard · test · test-shuffle · coverage · boundaries · words · image · e2e-shard · e2e-perf · e2e · design-shard · design · gallery |
+| CI<br>`ci.yml` | pull_request | `opened, synchronize, reopened, ready_for_review` | quality · test-shard · test · test-shuffle-shard · test-shuffle · coverage · boundaries · words · image · e2e-shard · e2e-perf · e2e · design-shard · design · gallery |
 | | push | `main` | |
 | Claude: Build<br>`claude-build.yml` · calls Claude: Run (shared) | pull_request_review | `submitted` | approve · build |
 | Claude: Code review<br>`claude-code-review.yml` | pull_request | `opened, synchronize, ready_for_review, reopened` | claude-review · count · summary |

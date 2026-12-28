@@ -351,7 +351,7 @@ describe('the African areas of the north and west, 1871 to 1899', () => {
       noticeNames(place, '1875-01-01').map(([name]) => name);
 
     expect(names(GRIQUATOWN)).toEqual(['Griqualand West', 'Griqua']);
-    expect(names(KOKSTAD)).toEqual(['Griqualand East', 'Griqua']);
+    expect(names(KOKSTAD)).toEqual(['Griqualand East', 'Griqua', 'Hlubi']);
   });
 
   // BND-01

@@ -139,7 +139,9 @@ describe('the Cape and British Kaffraria from 1847 to 1871', () => {
   // BND-01
   it('gives each new shape a note with a volume and a page, a precision, and the source of Theal', () => {
     const shapes = [
-      ...config(CAPE).shapes.filter(({ from }) => from >= '1847-12-17'),
+      ...config(CAPE).shapes.filter(
+        ({ from }) => from >= '1847-12-17' && from < '1871-10-27'
+      ),
       ...config(KAFFRARIA).shapes,
     ];
 

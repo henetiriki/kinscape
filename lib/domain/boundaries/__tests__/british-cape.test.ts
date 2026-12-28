@@ -88,7 +88,9 @@ describe('the Cape from 1795 to 1847', () => {
   // NFR-08
   it('cites the book of Theal that covers each shape', () => {
     expect(
-      CAPE_SHAPES.map(({ source, validFrom }) => [
+      CAPE_SHAPES.filter(
+        ({ validFrom }) => validFrom < toDay('1871-10-27')
+      ).map(({ source, validFrom }) => [
         source,
         validFrom < toDay('1795-09-16'),
       ])

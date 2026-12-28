@@ -13,7 +13,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
-import type { Job, Step } from '@ks/scripts/__tests__/types';
+import type { Job, RunJob, Step } from '@ks/scripts/__tests__/types';
 
 import { evaluate } from '@ks/scripts/__tests__/expression';
 import { ruleLines, section } from '@ks/scripts/__tests__/markdown';
@@ -1200,7 +1200,7 @@ describe('the refresh job of claude-unblock.yml', () => {
     const { refresh, unblock } = jobs();
 
     expect(refresh.needs).toBe('unblock');
-    // Not `thread-<n>`: it would queue with, and replace, the @claude runs on the Spec.
+    // Not `thread-<n>`: a refresh waits behind a plan run or a reply on the Spec there.
     expect(refresh.concurrency).toBe('refresh-${{ matrix.spec.number }}');
     expect(refresh.if).toContain('!cancelled()');
     expect(refresh.if).toContain("needs.unblock.outputs.unblocked != '[]'");
@@ -1236,6 +1236,21 @@ describe('the refresh job of claude-unblock.yml', () => {
 
     expect(at('"No drift from the blockers."')).toBeLessThan(closing);
     expect(section.slice(closing)).toContain('after the Spec-check lines');
+  });
+});
+
+// A newer job in a group cancels the one that waits, unless the group has `queue: max`.
+describe('the thread group', () => {
+  it.each([
+    ['claude-run.yml', 'run', '${{ inputs.thread }}'],
+    ['claude-build.yml', 'approve', '${{ github.event.pull_request.number }}'],
+  ])('keeps each waiting job of %s %s in a queue', (file, job, number) => {
+    const { jobs } = parse(read(file)) as { jobs: Record<string, RunJob> };
+
+    expect(jobs[job].concurrency).toEqual({
+      group: `thread-${number}`,
+      queue: 'max',
+    });
   });
 });
 

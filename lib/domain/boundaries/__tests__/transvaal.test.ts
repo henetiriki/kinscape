@@ -129,7 +129,6 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
         name: 'British Transvaal',
         type: 'Colony',
       },
-      { days: '8 August 1881 – 15 August 1884', name: 'No boundary known' },
       {
         days: '16 August 1884 – 1 July 1888',
         name: 'Nieuwe Republiek',
@@ -139,6 +138,11 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
         days: '2 July 1888 – 31 December 1890',
         name: 'South African Republic',
         type: 'Republic',
+      },
+      {
+        days: '1 January 1880 – 31 December 1890',
+        name: 'Zulu',
+        type: 'Approximate area',
       },
     ]);
   });

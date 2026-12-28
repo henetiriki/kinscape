@@ -1,5 +1,5 @@
 {
-  "endDay": "1871-10-27",
+  "endDay": "1899-10-11",
   "level": "area",
   "polity": "ndlambe",
   "shapes": [
@@ -71,6 +71,32 @@
       "parts": [["idutywa"]],
       "precision": "month",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1864-09-01",
+      "lines": ["umkayi-locations"],
+      "note": "Theal 1919, vol. 1, pp. 74 and 75. Theal places the Ndlambe in the locations of Umkayi's sons, at Idutywa, and with Mackinnon's families in Galekaland near Mapasa. Mackinnon went to live there \"when land was given to Kreli\", and 50 or 60 Ndlambe families were with him in 1877. The shape corrects the shape of 1858, which lacks the families. The start is inferred from the Gcaleka land of September 1864. No source gives limits. The edges are straight lines around the named places. The date is only the month.",
+      "parts": [["idutywa"], ["ndlambe-mapasa"]],
+      "precision": "month",
+      "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1877-11-19",
+      "lines": ["umkayi-locations"],
+      "note": "Theal 1919, vol. 1, pp. 74, 75 and 132. Theal places Mackinnon's families near Mapasa until 19 November 1877. From that day the shape holds the locations of Umkayi's sons and Idutywa. No source gives limits. The edges are straight lines around the named places.",
+      "parts": [["idutywa"]],
+      "precision": "day",
+      "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1878-01-01",
+      "lines": ["idutywa"],
+      "note": "Theal 1919, vol. 1, pp. 74, 138 and 139. Theal places the Ndlambe at Idutywa, between the Kei and the Bashee. No source places them elsewhere. The last page that places them at Idutywa is of November 1877, so the move to Idutywa only is inferred. Ndimba surrendered on 11 June 1878 (p. 138). The edges are straight lines around the named places. The date is only the year.",
+      "precision": "year",
+      "source": "theal-history-1873"
     }
   ]
 }

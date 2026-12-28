@@ -1,0 +1,34 @@
+{
+  "endDay": "1899-10-11",
+  "level": "area",
+  "polity": "tonga",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1871-10-27",
+      "lines": [
+        "pongolo-tongaland",
+        "natal-1910-parallel",
+        "sea-tongaland",
+        "-zululand-1888-north"
+      ],
+      "note": "Hertslet, vol. 1, pp. 204 and 207; Theal 1919, vol. 2, p. 28. Hertslet places the Amatonga in Tongaland: from the Pongolo east to the Indian Ocean, and north to the parallel where the Pongolo meets the Maputa. No source is older than 1887, so the start is inferred. The area stops from 30 May 1895 to 30 December 1897, because the whole area is Tongaland, the Polity of the Amatonga. The shape follows the border lines of Tongaland.",
+      "precision": "day",
+      "source": "hertslet-africa",
+      "to": "1895-05-30"
+    },
+    {
+      "confidence": "low",
+      "from": "1897-12-30",
+      "lines": [
+        "pongolo-tongaland",
+        "natal-1910-parallel",
+        "sea-tongaland",
+        "-zululand-1888-north"
+      ],
+      "note": "Theal 1919, vol. 2, p. 28; Hertslet, vol. 1, p. 205. Theal places the Amatonga in Tongaland again on 30 December 1897. Hertslet dates the notice 31 December 1897. The shape follows the border lines of Tongaland, as in the first shape.",
+      "precision": "day",
+      "source": "theal-history-1873"
+    }
+  ]
+}

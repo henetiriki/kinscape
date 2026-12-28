@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import type {
+  Point,
+  Position,
+} from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
   AREAS,
@@ -8,19 +11,28 @@ import {
   capeAt,
   DATA,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import {
+  BUSHMANS_SOURCES as BUSHMANS_POINT,
+  ZIBI as ZIBI_POINT,
+} from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { chainOn } from '@ks/lib/domain/pins/chain.mts';
 import { current } from '@ks/lib/domain/validity/validity.mts';
 
 const APPROXIMATE = 'Approximate area';
 
+const tuple = ({ latitude, longitude }: Point): Position => [
+  latitude,
+  longitude,
+];
+
 const AMATHOLE: Position = [-32.67, 27.0];
-const BUSHMANS_SOURCES: Position = [-29.15, 29.7];
+const BUSHMANS_SOURCES = tuple(BUSHMANS_POINT);
 const CALEDON: Position = [-29.45, 27.7];
 const KEI: Position = [-32.5, 28.3];
-const NOMANSLAND: Position = [-30.35, 28.75];
 const PEDDIE: Position = [-33.195, 27.12];
 const UMZIMVUBU: Position = [-31.25, 29.8];
+const ZIBI = tuple(ZIBI_POINT);
 const ZULULAND: Position = [-28.3, 31.3];
 
 /** The 11 groups that no earlier plan drew, with the day each first appears. */
@@ -52,11 +64,27 @@ const SOUTH_EAST = new Set([
   ...CONTINUING,
 ]);
 
-/** The shapes of this Spec: every shape of a new group, and each shape of a continuing group from 1847-12-17. */
-const SE_AREAS = AREAS.filter(
+const END = toDay('1871-10-27');
+
+/** The shapes that M4.4.10 adds before 1871-10-27, as the Polity and the first day. */
+const LATER_SHAPES = new Set([
+  'basotho/1868-03-12',
+  'ndlambe/1864-09-01',
+  'swazi/1865-01-01',
+]);
+
+/** Every shape of a group of this Spec that starts before 1871-10-27. */
+const ALL_AREAS = AREAS.filter(
   ({ polity, validFrom }) =>
     SOUTH_EAST.has(polity) &&
-    (!CONTINUING.includes(polity) || validFrom >= toDay('1847-12-17'))
+    (!CONTINUING.includes(polity) || validFrom >= toDay('1847-12-17')) &&
+    validFrom < END
+);
+
+/** The shapes of this Spec: every shape of a new group, and each shape of a continuing group from 1847-12-17. */
+const SE_AREAS = ALL_AREAS.filter(
+  ({ polity, validFrom }) =>
+    !LATER_SHAPES.has(`${polity}/${fromDay(validFrom)}`)
 );
 
 const dayBefore = (date: string) => fromDay(asDay(toDay(date) - 1));
@@ -64,7 +92,7 @@ const dayBefore = (date: string) => fromDay(asDay(toDay(date) - 1));
 /** The areas of this Spec that the map draws on a day, by Polity id. */
 const drawn = (date: string) =>
   [
-    ...new Set(current(SE_AREAS, toDay(date)).map(({ polity }) => polity)),
+    ...new Set(current(ALL_AREAS, toDay(date)).map(({ polity }) => polity)),
   ].toSorted((a, b) => a.localeCompare(b));
 
 /** One row of the plan for each shape: the Polity, its name, its first day and a place inside each part. */
@@ -105,7 +133,7 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['xesibe', 'Xesibe', '1844-01-01', [-30.8, 29.4]],
   ['hlubi', 'Hlubi', '1849-12-01', BUSHMANS_SOURCES],
   ['hlubi', 'Hlubi', '1869-03-01', BUSHMANS_SOURCES],
-  ['hlubi', 'Hlubi', '1869-03-01', NOMANSLAND],
+  ['hlubi', 'Hlubi', '1869-03-01', ZIBI],
   ['basotho', 'Basuto (Basotho)', '1836-01-01', CALEDON],
   ['basotho', 'Basuto (Basotho)', '1845-01-01', [-29.95, 27.3]],
   ['basotho', 'Basuto (Basotho)', '1858-09-29', CALEDON],
@@ -115,7 +143,7 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['tlokwa', 'Batlokua (Tlokwa)', '1836-01-01', [-28.7, 28.1]],
   ['tlokwa', 'Batlokua (Tlokwa)', '1853-01-01', [-30.8, 27.25]],
   ['tlokwa', 'Batlokua (Tlokwa)', '1853-01-01', [-30.45, 28.75]],
-  ['tlokwa', 'Batlokua (Tlokwa)', '1869-03-01', [-30.5, 29.15]],
+  ['tlokwa', 'Batlokua (Tlokwa)', '1869-03-01', [-30.9, 28.55]],
   ['taung', 'Bataung (Taung)', '1837-01-01', [-29.05, 27.3]],
   ['taung', 'Bataung (Taung)', '1845-01-01', [-28.05, 28.3]],
   ['taung', 'Bataung (Taung)', '1853-04-01', [-29.05, 27.3]],
@@ -174,13 +202,11 @@ describe('the southern and eastern African areas to 1871', () => {
     }
   });
 
-  // BND-01: the Basotho area ends with the Basuto of #1691 D4; the rest end on 1871-10-27.
-  it('draws 16 groups on 1871-10-26 and none on 1871-10-27', () => {
-    expect(drawn('1871-10-26')).toHaveLength(16);
-    expect(drawn('1871-10-26')).not.toContain('basotho');
-    expect(drawn('1871-10-27')).toEqual([]);
+  // BND-01: the Basotho area of Nomansland starts on 1868-03-12, when the Basuto Polity ends (M4.4.10).
+  it('draws 17 groups on 1871-10-26', () => {
+    expect(drawn('1871-10-26')).toHaveLength(17);
     expect(drawn('1868-03-11')).toContain('basotho');
-    expect(drawn('1868-03-12')).not.toContain('basotho');
+    expect(drawn('1868-03-12')).toContain('basotho');
   });
 
   // BND-01: Theal gives Kamastone to Kama in January 1848, and Tulu his reserve in 1845.

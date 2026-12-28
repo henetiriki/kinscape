@@ -1,12 +1,13 @@
 import { expect } from 'vitest';
 
 import type {
+  AreaRow,
   Point,
   Position,
 } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
-import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
   politiesAt,
   politiesOver,
@@ -195,4 +196,77 @@ export const noticeOf = (date: string): string | undefined => {
   );
 
   return nearest === undefined ? undefined : borderDates(day, nearest).nearest;
+};
+
+/** Check that `polity` holds each `inside` place and no `outside` place on `from`. */
+export const expectRowHolds = ([
+  polity,
+  from,
+  ,
+  ,
+  inside,
+  outside,
+]: AreaRow) => {
+  for (const place of inside) {
+    expect(holds(polity, place, from), `${place.latitude}`).toBe(true);
+  }
+  for (const place of outside) {
+    expect(holds(polity, place, from), `${place.latitude}`).toBe(false);
+  }
+};
+
+/** Check that `polity` holds `place` on `on` and not on `off`. */
+export const expectHoldsOnNotOff = (
+  polity: string,
+  place: Point,
+  on: string,
+  off: string
+) => {
+  expect(holds(polity, place, on)).toBe(true);
+  expect(holds(polity, place, off)).toBe(false);
+};
+
+/** The day before the first day of a new group, and its first day. */
+export const daysOf = (rows: AreaRow[], polity: string) => {
+  const first = rows
+    .filter(([id]) => id === polity)
+    .map(([, from]) => from)
+    .toSorted()[0];
+
+  return [fromDay(asDay(toDay(first) - 1)), first];
+};
+
+/** Check that the map draws `polity` on its first day and not on the day before. */
+export const expectDrawnFromFirstDay = (
+  polity: string,
+  [before, first]: string[],
+  drawn: (date: string) => string[]
+) => {
+  expect([before, first].map(day => drawn(day).includes(polity))).toEqual([
+    false,
+    true,
+  ]);
+};
+
+/** Check that the config shape of each row has low confidence, its source and precision, and a note with a page. */
+export const expectRowsDocumented = (rows: AreaRow[]) => {
+  const configs = readConfigs('.').flatMap(({ polity, shapes }) =>
+    shapes.map(shape => ({ ...shape, polity }))
+  );
+
+  for (const [polity, from, precision, source] of rows) {
+    const shape = configs.find(
+      config => config.polity === polity && config.from === from
+    )!;
+
+    expect(shape.confidence, `${polity} ${from}`).toBe('low');
+    expect(shape.precision, `${polity} ${from}`).toBe(precision);
+    expect(shape.source, `${polity} ${from}`).toBe(source);
+    expect(shape.note, `${polity} ${from}`).toMatch(
+      /\b(vol\. \d, pp?\.|pp?\.) \d/
+    );
+    if (precision !== 'day') {
+      expect(shape.note).toContain(`only the ${precision}`);
+    }
+  }
 };

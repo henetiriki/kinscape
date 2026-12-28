@@ -17,7 +17,44 @@
       "note": "Theal, vol. 4, pp. 231, 149 and 162. Theal places the Swazi here from 1855. Theal places the Swazi here in 1869 (vol. 4, p. 228). No source gives a north limit or the republic's border, so the shape ends about 50 km from the Pongolo. The strip on the north bank is a belt of 0.12 degrees. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1865-01-01",
+      "lines": [
+        "pongolo-north",
+        "swazi-east-2",
+        "swazi-1865-east",
+        "swazi-1865-north",
+        "swazi-1865-west"
+      ],
+      "note": "War Office, pp. 85, 86 and 92. The War Office says that most Swazi of the Barberton district \"settled about the year 1865\", after they fled from Swaziland. It lists their places: near Nelspruit on the Msoli river, Steynsdorp, Crocodile Poort and Kaapmuiden. The shape runs from the Pongolo to the Barberton district, with the later Swaziland. The land between the two places is inferred. No source gives a north limit. The War Office says that the Swazi ceded Piet Retief in 1868 (p. 92), so the shape leaves it out. The British army wrote the book. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "year",
+      "source": "war-office-native-tribes"
+    },
+    {
+      "confidence": "low",
+      "from": "1895-02-13",
+      "lines": [
+        "pongolo-north",
+        "swazi-east-2",
+        "swazi-1865-east",
+        "swazi-1865-north",
+        "swazi-1865-west"
+      ],
+      "note": "War Office, pp. 85 and 86; Hertslet, vol. 1, pp. 255 and 260. The Volksraad ratified the Convention of 10 December 1894 on 13 February 1895. From that day the area stops on the land of Swaziland, and it does not return. This shape is the shape of 1865 without Swaziland. Swaziland is a hole, with the border lines of Swaziland on main. The edges are straight lines around the named places.",
+      "precision": "day",
+      "source": "war-office-native-tribes",
+      "holes": [
+        [
+          "transvaal-1910-swaziland",
+          "swaziland-libombo-corner",
+          "swaziland-libombo",
+          "swaziland-libombo-north"
+        ],
+        ["swazi-1895-slivers"]
+      ]
     }
   ],
-  "endDay": "1871-10-27"
+  "endDay": "1899-10-11"
 }

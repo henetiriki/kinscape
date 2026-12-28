@@ -6,10 +6,23 @@
       "confidence": "low",
       "from": "1844-01-01",
       "lines": ["xesibe-area"],
-      "note": "Theal, vol. 5, pp. 63 and 202; vol. 3, p. 223. Theal places the Xesibe here from 1844. Jojo asked for protection in 1847. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "note": "Theal, vol. 5, pp. 63 and 202; vol. 3, p. 223. Theal places the Xesibe here from 1844. Jojo asked for protection in 1847. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year. The area runs on to 25 October 1886 (Theal, vol. 5, p. 69; Theal 1919, vol. 1, p. 166; Hertslet, vol. 1, p. 171). The south limit is where Xesibe kraals ended and Pondo kraals began.",
       "precision": "year",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1886-10-25",
+      "lines": [
+        "-mount-currie-south",
+        "alfred-ayliff",
+        "mount-ayliff-1886",
+        "mount-ayliff-rode"
+      ],
+      "note": "Hertslet, vol. 1, pp. 170, 171 and 172. Hertslet gives the proclamation of 25 October 1886 for the Xesibe Country, the district of Mount Ayliff: the Ingeli, the Umtamvuna, the Goxe, the Insizwa and the south line of Mount Currie. The shape is the district as the border lines of Griqualand East give it. The beacons have no coordinates, so the points are estimates. Theal says that both sides respect the fence of 1893 on the Pondo border (Theal 1919, vol. 1, p. 220).",
+      "precision": "day",
+      "source": "hertslet-africa"
     }
   ],
-  "endDay": "1871-10-27"
+  "endDay": "1899-10-11"
 }

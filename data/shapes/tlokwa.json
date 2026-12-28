@@ -22,11 +22,20 @@
     {
       "confidence": "low",
       "from": "1869-03-01",
-      "lines": ["tlokwa-nomansland-east"],
-      "note": "Theal, vol. 5, p. 68; vol. 4, p. 308. Theal places the Tlokwa here from March 1869, from Wodehouse's grant. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
+      "lines": ["tlokwa-1869-nomansland"],
+      "note": "Theal, vol. 5, p. 68; vol. 4, p. 308. Theal places the Tlokwa here from March 1869, from Wodehouse's grant. Theal puts Lehana's Batlokua between the Tina and Eland's river. VMAP0 does not name the upper Tina, and no source says where Eland's river is, so both edges are estimates. The edges are straight lines around the named places. The date is only the month.",
+      "precision": "month",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1879-09-01",
+      "lines": ["tlokwa-lehana"],
+      "note": "Theal, vol. 5, p. 201; Theal 1919, vol. 1, pp. 347, 351 and 352; vol. 2, p. 6. Theal places Lehana's location at Mount Fletcher. He gives the old district of Sirayo in Zululand to Hlubi, chief of the Batlokua. The Zululand place is inferred, and Theal puts it in the Zulu Reserve (vol. 2, p. 6). The edges are straight lines around the named places. The date is only the month.",
+      "parts": [["tlokwa-sirayo"]],
       "precision": "month",
       "source": "theal-history-1795"
     }
   ],
-  "endDay": "1871-10-27"
+  "endDay": "1899-10-11"
 }

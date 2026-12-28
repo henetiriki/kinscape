@@ -1,5 +1,5 @@
 {
-  "endDay": "1871-10-27",
+  "endDay": "1899-10-11",
   "level": "area",
   "polity": "gcaleka",
   "shapes": [
@@ -39,9 +39,31 @@
       "confidence": "low",
       "from": "1864-09-01",
       "lines": ["mbashe-lower", "kei-lower", "galekaland-inland"],
-      "note": "Theal, vol. 5, p. 49. Theal places the Gcaleka here from September 1864. Theal says 1865 in vol. 3, p. 201. The inland edge is a line through Butterworth. The date is only the month.",
+      "note": "Theal, vol. 5, p. 49. Theal places the Gcaleka here from September 1864. Theal says 1865 in vol. 3, p. 201. The inland edge is a line through Butterworth. The date is only the month. The area runs on to 7 February 1878 (Theal 1919, vol. 1, pp. 52 and 92). Galekaland is the coast between the Kei and the Bashee. The proclamation of 5 October 1877 took the country from Kreli (p. 63), but his people stayed to the battle of Kentani.",
       "precision": "month",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1878-02-07",
+      "lines": [
+        "gcaleka-1878-west",
+        "tembuland-bomvana",
+        "mthatha-sea",
+        "sea-gcaleka-1878"
+      ],
+      "note": "Theal 1919, vol. 1, pp. 95, 96, 137, 138 and 139. Theal places Kreli and his followers at Willowvale and in Bomvanaland, east of the Bashee. The proclamation of 5 October 1877 took the country from Kreli (p. 63), but his people stayed to the battle of Kentani. No source gives limits. The start is inferred from \"after the battle of Kentani\" (p. 96). The north edge is the line between Tembuland and Bomvanaland, and the other edges are straight lines. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "precision": "day",
+      "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1881-06-28",
+      "lines": ["gcaleka-1881-willowvale"],
+      "note": "Theal 1919, vol. 1, pp. 96, 138 and 193. Theal places the Gcaleka at Willowvale and on Kreli's tract in Elliotdale, which Kreli bought from the Bomvana chief Langa. Kreli gave himself to Captain Blyth on 28 June 1881 (p. 95). No source gives limits. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [["gcaleka-1881-elliotdale"]],
+      "precision": "day",
+      "source": "theal-history-1873"
     }
   ]
 }

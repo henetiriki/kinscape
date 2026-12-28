@@ -42,7 +42,7 @@ const SHAPES = sortedShapesOf(ZULULAND).filter(
 );
 
 /** The shapes of the Spec, from the configs. */
-const CONFIGS = ZULULAND.flatMap(polity => configShapesOf([polity])).filter(
+const CONFIGS = configShapesOf(ZULULAND).filter(
   ({ from }) => from >= '1887-05-19'
 );
 
@@ -87,13 +87,7 @@ describe('Natal, Zululand and Tongaland, 1871 to 1899', () => {
 
     expect(
       chainRowsOf(chainOf({ date }, date, PIETERMARITZBURG, DATA))
-    ).toEqual([
-      {
-        days: '1 January 1870 – 31 December 1890',
-        name: 'Colony of Natal',
-        type: 'Colony',
-      },
-    ]);
+    ).toEqual([{ name: 'Colony of Natal', type: 'Colony' }]);
   });
 
   // BND-02
@@ -118,8 +112,8 @@ describe('Natal, Zululand and Tongaland, 1871 to 1899', () => {
         ({ from, rows, to }) => [from, to, rows]
       )
     ).toEqual([
-      ['1897-12-29', '1897-12-30', [['Zululand', 'Colony']]],
-      ['1897-12-30', '1897-12-31', [['Colony of Natal', 'Colony']]],
+      ['1897-12-29', '1897-12-30', [['Zululand', 'colony']]],
+      ['1897-12-30', '1897-12-31', [['Colony of Natal', 'colony']]],
     ]);
   });
 
@@ -203,8 +197,11 @@ describe('Natal, Zululand and Tongaland, 1871 to 1899', () => {
     const [last] = configShapesOf([NATAL]).filter(
       ({ from }) => from === '1865-09-13'
     );
+    const [span] = sortedShapesOf([NATAL]).filter(
+      ({ validFrom }) => validFrom === toDay('1865-09-13')
+    );
 
-    expect(last.to).toBe('1897-12-30');
+    expect(span.validTo).toBe(toDay('1897-12-30'));
     expect(last.source).toBe('theal-history-1795');
     expect(last.note).toContain(
       'The border does not move until 30 December 1897.'

@@ -504,6 +504,20 @@ it.each(['1872-01-01', '1880-01-01', '1886-01-01', '1890-01-01', '1896-01-01'])(
 );
 
 // BND-05
+it.each(['1880-01-01', '1886-01-01', '1890-01-01', '1896-01-01'])(
+  'draws the border that the Cape shares with Natal solid on %s',
+  async date => {
+    const natal = await confidenceBetween(
+      date,
+      'cape-colony',
+      'colony-of-natal'
+    );
+
+    expect(distinct(natal)).toEqual(new Set(['high']));
+  }
+);
+
+// BND-05
 it('draws the land border of Walvis Bay solid, and no line on its coast, on 1880-01-01', async () => {
   const day = toDay('1880-01-01');
   const { coast, land } = coastAndLand(

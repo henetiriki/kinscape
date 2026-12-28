@@ -836,6 +836,30 @@
       "name": "map-areas-layers-phone",
       "props": { "variant": "areas" },
       "viewport": { "height": 844, "width": 392 }
+    },
+    {
+      "file": "Map.dc.html",
+      "name": "map-contested",
+      "props": { "variant": "contested" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map-pin-fan-phone.dc.html",
+      "name": "map-contested-phone",
+      "props": { "variant": "contested" },
+      "viewport": { "height": 844, "width": 392 }
+    },
+    {
+      "file": "Map-pin-count.dc.html",
+      "name": "pin-popup-contested",
+      "props": { "variant": "popup-contested" },
+      "viewport": { "height": 900, "width": 1440 }
+    },
+    {
+      "file": "Map.dc.html",
+      "name": "map-search-contested",
+      "props": { "variant": "search-contested" },
+      "viewport": { "height": 900, "width": 1440 }
     }
   ]
 }

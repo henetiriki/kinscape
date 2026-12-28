@@ -20,7 +20,7 @@ import {
 } from '@ks/lib/domain/map/borders/coast.mts';
 import { boundaryFile } from '@ks/lib/domain/map/features.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
-import { readConfigs } from '@ks/scripts/map-shapes.mts';
+import { readConfigs, spansOf } from '@ks/scripts/map-shapes.mts';
 import { appCoast, appData, loadAppData } from '@ks/server/boundaries/app-data';
 
 type Feature = {
@@ -347,14 +347,8 @@ const natalEdges = (): Set<string> => {
   const natal = new Set(
     readConfigs('.')
       .filter(({ polity }) => polity === 'colony-of-natal')
-      .flatMap(({ shapes }) =>
-        shapes.flatMap(({ holes = [], lines, parts = [] }) => [
-          ...lines,
-          ...holes.flat(),
-          ...parts.flat(),
-        ])
-      )
-      .map(id => id.replace(/^-/, ''))
+      .flatMap(spansOf)
+      .flatMap(({ lines }) => lines)
   );
   const { features } = JSON.parse(
     readFileSync('data/shapes/lines.geojson', 'utf8')

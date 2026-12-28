@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
+  CAPE_TOWN,
   configShapesOf,
   DATA,
+  expectShapeStart,
   holds,
   noticeNames,
   pinDateOf,
@@ -66,6 +68,18 @@ const STARTS: Start[] = [
   ['1894-09-25', CAPE, [LUSIKISIKI, LIBODE], [HARDING, VRYBURG]],
   ['1895-11-16', CAPE, [VRYBURG, MAHIKENG, NORTH_CORNER], [BOSHOF]],
 ];
+
+/** Each place inside with each place outside, as the arguments of `expectShapeStart`. */
+const PAIRS = STARTS.flatMap(([date, polity, inside, outside]) =>
+  inside.flatMap(place =>
+    outside.map((other): [string, string, Point, Point] => [
+      date,
+      polity,
+      place,
+      other,
+    ])
+  )
+);
 
 const dayBefore = (date: string) => fromDay(asDay(toDay(date) - 1));
 
@@ -148,19 +162,10 @@ describe('the Cape and Walvis Bay, 1871 to 1899', () => {
   );
 
   // BND-01, BND-02
-  it.each(STARTS)(
-    'starts the shape of %s (%s) with each place inside and none outside',
-    (date, polity, inside, outside) => {
-      expect(
-        SHAPES.map(shape => fromDay(shape.validFrom)),
-        date
-      ).toContain(date);
-      for (const place of inside) {
-        expect(holds(polity, place, date), `${date} in ${polity}`).toBe(true);
-      }
-      for (const place of outside) {
-        expect(holds(polity, place, date), `${date} out ${polity}`).toBe(false);
-      }
+  it.each(PAIRS)(
+    'starts the shape of %s (%s) with %j inside and %j outside',
+    (...start) => {
+      expectShapeStart(SHAPES, start);
     }
   );
 
@@ -176,10 +181,12 @@ describe('the Cape and Walvis Bay, 1871 to 1899', () => {
   // BND-02
   it('gives a residence at Cape Town from 1870 to 1890 one row, the Cape', () => {
     const date = pinDateOf('BET', '1870', '1890');
-    const cape = { latitude: -33.9249, longitude: 18.4241 };
+    const [latitude, longitude] = CAPE_TOWN;
 
     expect(
-      chainRowsOf(chainOf({ date }, date, cape, DATA)).map(({ name }) => name)
+      chainRowsOf(chainOf({ date }, date, { latitude, longitude }, DATA)).map(
+        ({ name }) => name
+      )
     ).toEqual([CAPE_NAME]);
   });
 

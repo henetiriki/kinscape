@@ -1,0 +1,21 @@
+{
+  "endDay": "1888-07-02",
+  "polity": "nieuwe-republiek",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1884-08-16",
+      "lines": [
+        "nieuwe-republiek-west",
+        "nieuwe-republiek-south",
+        "nieuwe-republiek-east",
+        "nieuwe-republiek-libombo",
+        "transvaal-1881-pongolo",
+        "transvaal-1881-bivana"
+      ],
+      "note": "Hertslet, vol. 1, pp. 237–241. The Zulu ceded the land on 16 August 1884. The line is that of the agreement of 22 October 1886. The republic claimed more land before it (Theal 1919, vol. 2, pp. 22 and 26). The west and north sides are the line of the republic from the Blood to the Libombo. The south and east sides come from the map of Stieler (1891), fitted to Nqutu and Ulundi, and are estimates. Theal wrote as a colonial historian. Zulu people lived on this land.",
+      "precision": "day",
+      "source": "hertslet-africa"
+    }
+  ]
+}

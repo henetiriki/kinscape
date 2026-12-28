@@ -571,6 +571,30 @@
       "validTo": 88656
     },
     {
+      "name": "British Transvaal",
+      "polity": "british-transvaal",
+      "validFrom": 82281,
+      "validTo": 83860
+    },
+    {
+      "name": "South African Republic",
+      "polity": "south-african-republic",
+      "validFrom": 83860,
+      "validTo": 90498
+    },
+    {
+      "name": "Nieuwe Republiek",
+      "polity": "nieuwe-republiek",
+      "validFrom": 84964,
+      "validTo": 86380
+    },
+    {
+      "name": "Swaziland",
+      "polity": "eswatini",
+      "validFrom": 88797,
+      "validTo": 90498
+    },
+    {
       "name": "Walvis Bay",
       "polity": "walvis-bay",
       "validFrom": 82615,
@@ -1460,6 +1484,30 @@
       "type": "colony",
       "validFrom": 88467,
       "validTo": 88656
+    },
+    {
+      "polity": "british-transvaal",
+      "validFrom": 82281,
+      "validTo": 83860,
+      "type": "colony"
+    },
+    {
+      "type": "republic",
+      "polity": "south-african-republic",
+      "validFrom": 83860,
+      "validTo": 90498
+    },
+    {
+      "type": "republic",
+      "polity": "nieuwe-republiek",
+      "validFrom": 84964,
+      "validTo": 86380
+    },
+    {
+      "type": "protectorate",
+      "polity": "eswatini",
+      "validFrom": 88797,
+      "validTo": 90498
     },
     {
       "polity": "walvis-bay",

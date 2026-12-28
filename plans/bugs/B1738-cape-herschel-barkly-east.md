@@ -2,7 +2,7 @@
 
 - **Spec:** #1738
 - **Requirement IDs:** [BND-01](../../docs/requirements.md#bnd-01), [BND-05](../../docs/requirements.md#bnd-05), [BND-06](../../docs/requirements.md#bnd-06), [BND-10](../../docs/requirements.md#bnd-10), [MAP-06](../../docs/requirements.md#map-06), [NFR-08](../../docs/requirements.md#nfr-08)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -44,7 +44,7 @@ The Bug gives the title, the author, the licence and the link. It does not give 
 - **B.** The attribution "Basutoland Records (Public domain)", with the same processing text. Cost: the Credits card gets one more credit on the Cape.
 - **Other:** your own.
 
-Recommended: A, because Theal compiled the Records, and each other row of Theal has this attribution.
+**Answer: A** (@henetiriki)
 
 **D2 · The short-text check of the new row** · Decides: Tech lead
 
@@ -54,7 +54,7 @@ _Must not break_ says that `scripts/__tests__/map-shapes.test.ts` gets only one 
 - **B.** Leave `SHAPE_ROWS`. Cost: no test checks the processing text of the new row.
 - **Other:** your own.
 
-Recommended: A, because the check then covers the row of each source of a shape.
+**Answer: A** (@henetiriki)
 
 **D3 · The note of 1866 and row C6** · Decides: Tech lead
 
@@ -64,7 +64,7 @@ On `main` the note of the shape of 1866 says "It also gets the land between the 
 - **B.** Leave both. Cost: both texts say that the land joins in 1866.
 - **Other:** your own.
 
-Recommended: A, because the land joins on 31 July 1850.
+**Answer: A** (@henetiriki)
 
 **D4 · Who builds the Bug** · Decides: Tech lead
 
@@ -74,7 +74,7 @@ Recommended: A, because the land joins on 31 July 1850.
 - **B.** A CI build does the data, the tests, the plans and the `ds/` copy. A local session does the boards, step 4 and the comparison. Cost: two runs, and `sources-boards.test.ts` fails on the branch until the second run.
 - **Other:** your own.
 
-Recommended: A, because three steps need a local session.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

@@ -294,6 +294,17 @@ export type SystemTokens = {
   z: { tokens: SystemToken[] };
 };
 
+/**
+ * A shape of a Polity: the days are `YYYY-MM-DD`, `to` is the first day after it, `lines` are its line ids with no leading "-".
+ * `spansOf` in `scripts/map-shapes.mts` makes it.
+ */
+export type TintSpan = {
+  from: string;
+  lines: string[];
+  polity: string;
+  to: string;
+};
+
 /** A tree of strings, numbers and groups. */
 export type Tree = { [key: string]: number | string | Tree };
 

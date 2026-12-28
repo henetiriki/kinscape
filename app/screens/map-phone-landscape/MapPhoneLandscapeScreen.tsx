@@ -9,14 +9,14 @@ const noop = () => {};
 
 /**
  * The board `map-phone-landscape` shows the map on a phone on its side. The Layers button sits beside
- * the search pill, and the credits line sits above the collapsed Map date sheet. On a desktop, the
- * credits line is collapsible in its slot.
+ * the search pill, and the credits line sits above the collapsed Map date sheet. The credits line is
+ * collapsible in both forms.
  */
 export const MapPhoneLandscapeScreen = ({ sources }: { sources: Source[] }) => (
   <MapFrame
-    credits={phone => (
+    credits={() => (
       <Credits
-        collapsible={!phone}
+        collapsible
         onOpenAttributions={noop}
         showPolities
         sources={sources}

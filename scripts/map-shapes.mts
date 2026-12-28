@@ -1,6 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import type { TintSpan } from '#ks/lib/design/types.ts';
 import type {
   MapShapesConfig as Config,
   MapShapesDeps,
@@ -174,6 +175,20 @@ type Clipped = {
   properties: { id: string };
 }[];
 
+/**
+ * The Polity, the days and the line ids of each shape of a config, with no line at sea.
+ * The last day is the `to` of the shape, else the `from` of the next one, else the `endDay`: this is its one home.
+ */
+export const spansOf = ({ endDay, polity, shapes }: Config): TintSpan[] =>
+  shapes.map(({ from, holes = [], lines, parts = [], to }, index) => ({
+    from,
+    lines: [...lines, ...parts.flat(), ...holes.flat()]
+      .map(id => id.replace(/^-/, ''))
+      .filter(id => !id.startsWith('sea-')),
+    polity,
+    to: to ?? shapes[index + 1]?.from ?? endDay,
+  }));
+
 /** The boundary file of the shapes, from the inputs as text. */
 export const makeShapes = async (
   configs: Config[],
@@ -190,10 +205,12 @@ export const makeShapes = async (
     )
   );
 
-  // Each shape ends on its `to` day, else on the first day of the next one of its Polity.
   return collection(
-    configs.flatMap(({ endDay, level, polity, shapes }) =>
-      shapes.map(({ confidence, from, source, to }, index) => {
+    configs.flatMap(config => {
+      const { level, polity, shapes } = config;
+      const spans = spansOf(config);
+
+      return shapes.map(({ confidence, from, source }, index) => {
         const id = ringId(polity, from);
         const geometry = clipped.get(id);
 
@@ -207,10 +224,10 @@ export const makeShapes = async (
           polity,
           source,
           validFrom: from,
-          validTo: to ?? shapes[index + 1]?.from ?? endDay,
+          validTo: spans[index].to,
         });
-      })
-    )
+      });
+    })
   );
 };
 

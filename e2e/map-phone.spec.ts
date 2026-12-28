@@ -25,14 +25,18 @@ test.describe('phone, 392 × 844', () => {
   }) => {
     const sheetBox = await box(sheet(page));
     const credits = await box(
-      page
-        .getByRole('paragraph')
-        .filter({ has: page.getByRole('button', { name: 'Attributions' }) })
+      page.getByRole('button', { exact: true, name: 'Credits' })
+    );
+    const attributions = await box(
+      page.getByRole('button', { name: 'Attributions' })
     );
 
     expect(sheetBox.height).toBe(128);
     expect(sheetBox.y + sheetBox.height).toBe(844);
     expect(credits.y + credits.height).toBeLessThanOrEqual(sheetBox.y);
+    expect(attributions.y + attributions.height).toBeLessThanOrEqual(
+      sheetBox.y
+    );
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth
@@ -402,8 +406,8 @@ test.describe('phone, 392 × 844', () => {
 test.describe('narrow phone, 320 × 844', () => {
   test.use({ viewport: { height: 844, width: 320 } });
 
-  // NFR-05: the credits text wraps over the grabber's hit area at 320px, so the grabber takes the tap there. The Attributions button, which is right-aligned, is clear of the grabber.
-  test('the credits text leaves the grabber its tap, and Attributions is clear of it', async ({
+  // NFR-05: the credits line is one line at the left. The Attributions button ends before the grabber centre, so the grabber takes the tap at 320px.
+  test('the grabber keeps its tap, and Attributions is clear of it', async ({
     page,
   }) => {
     await page.goto('/');
@@ -415,12 +419,10 @@ test.describe('narrow phone, 320 × 844', () => {
     const attributionsBox = await box(
       page.getByRole('button', { name: 'Attributions' })
     );
+    const tapX = grabberBox.x + grabberBox.width / 2;
 
-    expect(attributionsBox.x).toBeGreaterThan(grabberBox.x + grabberBox.width);
-    await page.mouse.click(
-      grabberBox.x + grabberBox.width / 2,
-      sheetBox.y - 21
-    );
+    expect(attributionsBox.x + attributionsBox.width).toBeLessThan(tapX);
+    await page.mouse.click(tapX, sheetBox.y - 21);
     await expect(grabber).toHaveAttribute('aria-expanded', 'true');
   });
 });

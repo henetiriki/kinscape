@@ -3088,6 +3088,15 @@
         },
         "$description": "Fill for a Polity with no tint of its own."
       },
+      "british-bechuanaland": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7961, 0.8392, 0.8549],
+          "hex": "#cbd6da"
+        },
+        "$description": "Fill for the British Bechuanaland Polity."
+      },
       "british-kaffraria": {
         "$type": "color",
         "$value": {
@@ -3096,6 +3105,15 @@
           "hex": "#dcd3bd"
         },
         "$description": "Fill for the British Kaffraria Polity."
+      },
+      "british-transvaal": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.8118, 0.7294],
+          "hex": "#d9cfba"
+        },
+        "$description": "Fill for the British Transvaal Polity."
       },
       "cape-colony": {
         "$type": "color",
@@ -3119,10 +3137,10 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.8314, 0.851, 0.7529],
-          "hex": "#d4d9c0"
+          "components": [0.8941, 0.7961, 0.7608],
+          "hex": "#e4cbc2"
         },
-        "$description": "Fill for the Colony of Natal Polity."
+        "$description": "Fill for the Colony of Natal Polity. It stands out from the Cape Colony."
       },
       "eastern-cape": {
         "$type": "color",
@@ -3159,6 +3177,33 @@
           "hex": "#d6ccba"
         },
         "$description": "Fill for the Gauteng Polity."
+      },
+      "goshen": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.8118, 0.851],
+          "hex": "#d9cfd9"
+        },
+        "$description": "Fill for the Goshen Polity."
+      },
+      "griqualand-east": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7961, 0.8392, 0.8549],
+          "hex": "#cbd6da"
+        },
+        "$description": "Fill for the Griqualand East Polity."
+      },
+      "griqualand-west": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7961, 0.8392, 0.8549],
+          "hex": "#cbd6da"
+        },
+        "$description": "Fill for the Griqualand West Polity."
       },
       "kwazulu-natal": {
         "$type": "color",
@@ -3223,6 +3268,15 @@
         },
         "$description": "Fill for the Natalia Polity."
       },
+      "nieuwe-republiek": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7961, 0.8392, 0.8549],
+          "hex": "#cbd6da"
+        },
+        "$description": "Fill for the Nieuwe Republiek Polity."
+      },
       "north-west": {
         "$type": "color",
         "$value": {
@@ -3268,6 +3322,15 @@
         },
         "$description": "Fill for the Orange River Sovereignty Polity."
       },
+      "pondoland": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.8118, 0.851],
+          "hex": "#d9cfd9"
+        },
+        "$description": "Fill for the Pondoland Polity."
+      },
       "potchefstroom": {
         "$type": "color",
         "$value": {
@@ -3295,6 +3358,33 @@
         },
         "$description": "Fill for the South African Republic Polity."
       },
+      "stellaland": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7961, 0.8392, 0.8549],
+          "hex": "#cbd6da"
+        },
+        "$description": "Fill for the Stellaland Polity."
+      },
+      "tongaland": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8627, 0.8275, 0.7412],
+          "hex": "#dcd3bd"
+        },
+        "$description": "Fill for the Tongaland Polity."
+      },
+      "transkeian-territories": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8627, 0.8275, 0.7412],
+          "hex": "#dcd3bd"
+        },
+        "$description": "Fill for the Transkeian Territories Polity."
+      },
       "transvaal": {
         "$type": "color",
         "$value": {
@@ -3312,6 +3402,15 @@
           "hex": "#d9cfd9"
         },
         "$description": "Fill for the Utrecht Polity."
+      },
+      "walvis-bay": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8627, 0.8275, 0.7412],
+          "hex": "#dcd3bd"
+        },
+        "$description": "Fill for the Walvis Bay Polity."
       },
       "western-cape": {
         "$type": "color",
@@ -3348,6 +3447,15 @@
           "hex": "#d4d9c0"
         },
         "$description": "Fill for the Zoutpansberg Polity."
+      },
+      "zululand": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.8118, 0.851],
+          "hex": "#d9cfd9"
+        },
+        "$description": "Fill for the Zululand Polity."
       }
     },
     "area": {

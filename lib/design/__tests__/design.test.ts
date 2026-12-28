@@ -19,8 +19,9 @@ import {
   uppercaseRoles,
 } from '@ks/lib/design/step-rules.mts';
 import { sumProblems } from '@ks/lib/design/sums.mts';
-import { tintProblems } from '@ks/lib/design/tints.mts';
+import { neighbourProblems, tintProblems } from '@ks/lib/design/tints.mts';
 import { typedTokenProblems } from '@ks/lib/design/typed.mts';
+import { readConfigs, spansOf } from '@ks/scripts/map-shapes.mts';
 import { generate, OUTPUTS } from '@ks/scripts/tokens.mts';
 
 const root = join(import.meta.dirname, '../../..');
@@ -887,6 +888,18 @@ describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
 
     expect(
       tintProblems(Object.keys(generatedTokens.map.polity), drawn, ids)
+    ).toEqual([]);
+  });
+
+  // MAP-01
+  it('keeps two neighbours before 31 May 1910 at a colour distance of 6 or more', () => {
+    const spans = readConfigs(root)
+      .filter(config => config.level !== 'area')
+      .flatMap(spansOf);
+
+    expect(spans.length).toBeGreaterThan(0);
+    expect(
+      neighbourProblems(spans, generatedTokens.map.polity, '1910-05-31')
     ).toEqual([]);
   });
 });

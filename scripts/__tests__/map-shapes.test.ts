@@ -21,6 +21,7 @@ import {
   readConfigs,
   ringOf,
   run,
+  spansOf,
   stretchOf,
 } from '@ks/scripts/map-shapes.mts';
 
@@ -219,6 +220,43 @@ it('ends a shape on its own `to` day, so a gap can lie before the next shape', a
     toDay('1655-01-01'),
     toDay('1795-09-16'),
   ]);
+});
+
+// MAP-01
+it('gives the span of each shape: its Polity, days and line ids', () => {
+  expect(spansOf(CONFIG)).toStrictEqual([
+    {
+      from: '1652-04-06',
+      lines: ['edge', 'sea'],
+      polity: 'cape-colony',
+      to: '1660-01-01',
+    },
+    {
+      from: '1660-01-01',
+      lines: ['edge', 'river', 'sea'],
+      polity: 'cape-colony',
+      to: '1795-09-16',
+    },
+  ]);
+});
+
+// MAP-01
+it('ends a span on its `to` day, drops a leading "-", and counts the parts and holes but no sea line', () => {
+  const [span] = spansOf({
+    ...CONFIG,
+    shapes: [
+      {
+        ...CONFIG.shapes[0],
+        holes: [['-hole']],
+        lines: ['-edge', 'sea-gap', 'river'],
+        parts: [['-part', 'sea-bay']],
+        to: '1655-01-01',
+      },
+    ],
+  });
+
+  expect(span.to).toBe('1655-01-01');
+  expect(span.lines).toStrictEqual(['edge', 'river', 'part', 'hole']);
 });
 
 it('makes one version per shape from the clipped rings', async () => {
@@ -508,14 +546,19 @@ it('names a source row for each line, except the lines at sea', () => {
   ).toEqual([]);
 });
 
-/** The six rows of step 3 of #1692: the short texts of the sources of the shapes and the lines. */
+/** The eleven rows of the short texts of the sources of the shapes and the lines. */
 const SHAPE_ROWS = [
+  'bartholomew-1885',
   'cory-rise',
+  'hertslet-africa',
   'natural-earth-rivers',
+  'stieler-1891',
   'stow-native-races',
   'theal-history',
   'theal-history-1795',
+  'theal-history-1873',
   'vmap0-rivers',
+  'war-office-native-tribes',
 ];
 
 /** A day, a month and a year: "6 April 1652". */
@@ -554,7 +597,7 @@ it('gives a committed shape with the precision month or year low confidence, a f
 });
 
 // NFR-08
-it('holds no Polity name and no full date in the six short texts', () => {
+it('holds no Polity name and no full date in the eleven short texts', () => {
   const names = polities.names.map(({ name }) => name);
   const rows = sources.sources.filter(({ id }) => SHAPE_ROWS.includes(id));
 

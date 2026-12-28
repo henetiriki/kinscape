@@ -16,14 +16,15 @@
       [data-pseudo="1"]::-webkit-search-cancel-button{appearance: none; display: none;}
       [data-pseudo="1"]::-webkit-search-decoration{appearance: none; display: none;}
       [data-pseudo="2"]::before{content: ""; height: 44px; position: absolute; top: 24px; left: 24px; translate: -50% -50%; width: 44px;}
-      [data-pseudo="3"]::before{content: ""; height: 44px; position: absolute; top: 6px; left: 29.5px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; width: 59px; padding-inline-start: 0px; padding-inline-end: 0px;}
-      [data-pseudo="4"]::before{content: ""; height: 44px; position: absolute; top: 19px; left: 19px; translate: -50% -50%; width: 44px;}
-      [data-pseudo="5"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 337px; translate: -50% -50%; width: 674px;}
-      [data-pseudo="6"]::-webkit-search-cancel-button{appearance: none; display: none;}
-      [data-pseudo="6"]::-webkit-search-decoration{appearance: none; display: none;}
-      [data-pseudo="6"]::placeholder{color: rgb(24, 33, 27);}
-      [data-pseudo="7"]::before{content: ""; height: 44px; position: absolute; top: 19px; left: 19px; translate: -50% -50%; width: 44px;}
-      [data-pseudo="8"]::before{content: ""; height: 44px; position: absolute; top: 20px; left: 20px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; padding-inline-start: 0px; padding-inline-end: 0px; width: 44px;}
+      [data-pseudo="3"]::before{content: ""; height: 44px; position: absolute; top: 8px; left: 29px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; width: 58px; padding-inline-start: 0px; padding-inline-end: 0px;}
+      [data-pseudo="4"]::before{content: ""; height: 44px; position: absolute; top: 8px; left: 29.5px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; width: 59px; padding-inline-start: 0px; padding-inline-end: 0px;}
+      [data-pseudo="5"]::before{content: ""; height: 44px; position: absolute; top: 19px; left: 19px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="6"]::before{z-index: -1; content: ""; height: 44px; position: absolute; top: 19px; left: 337px; translate: -50% -50%; width: 674px;}
+      [data-pseudo="7"]::-webkit-search-cancel-button{appearance: none; display: none;}
+      [data-pseudo="7"]::-webkit-search-decoration{appearance: none; display: none;}
+      [data-pseudo="7"]::placeholder{color: rgb(24, 33, 27);}
+      [data-pseudo="8"]::before{content: ""; height: 44px; position: absolute; top: 19px; left: 19px; translate: -50% -50%; width: 44px;}
+      [data-pseudo="9"]::before{content: ""; height: 44px; position: absolute; top: 20px; left: 20px; translate: -50% -50%; box-sizing: border-box; min-width: 44px; padding-inline-start: 0px; padding-inline-end: 0px; width: 44px;}
     </style>
   </head>
   <body>
@@ -106,22 +107,43 @@
           data-testid="dock-slot"
           style="z-index: 1; position: absolute; bottom: 0px; left: 0px; right: 0px; flex-direction: column; display: flex;">
           <div style="padding: 0 1rem 0.25rem; text-align: right;">
-            <p
-              class="_credits_198wz_1"
-              style="color: rgb(36, 48, 43); font-size: 11px; align-self: flow-end; margin: 0px;">
-              Made with Natural Earth · afrith/historical-boundary-data
-              (CC0-1.0) · OCHA ROSEA, MDB 2016 (CC BY-IGO) · Theal (Public
-              domain) · Cory (Public domain) · Stow (Public domain) · NIMA VMAP0
-              (Public domain) · Public Sans © The Public Sans Project Authors ·
-              MapLibre ·
+            <div
+              class="_line_198wz_9"
+              style="color: rgb(36, 48, 43); font-size: 11px; align-self: flow-end; align-items: center; gap: 8px; line-height: 16px; white-space: nowrap; display: flex; position: relative;">
               <button
+                aria-controls=":r1:"
+                aria-expanded="false"
                 class="_button_198wz_21 _hitAreaFill_jlw0r_11"
                 type="button"
                 data-pseudo="3"
-                style='color: rgb(36, 48, 43); cursor: pointer; font: 400 11px "Public Sans", system-ui, sans-serif; background: 0px 0px; border: 0px rgb(36, 48, 43); padding: 0px; text-decoration: underline rgb(36, 48, 43); position: relative;'>
+                style='color: rgb(36, 48, 43); cursor: pointer; font: 400 11px / 16px "Public Sans", system-ui, sans-serif; background: 0px 0px; border: 0px rgb(36, 48, 43); padding: 0px; text-decoration: underline rgb(36, 48, 43); position: relative; z-index: 1; align-items: center; gap: 4px; display: flex;'>
+                <svg
+                  aria-hidden="true"
+                  class="_icon_1fabt_2"
+                  data-icon="info"
+                  data-size="s"
+                  fill="none"
+                  role="img"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  style="height: 16px; width: 16px; flex: 0 0 auto;">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 11v5.5M12 7.5v.01"></path>
+                </svg>
+                Credits
+              </button>
+              <span aria-hidden="true">·</span>
+              <button
+                class="_button_198wz_21 _hitAreaFill_jlw0r_11"
+                type="button"
+                data-pseudo="4"
+                style='color: rgb(36, 48, 43); cursor: pointer; font: 400 11px / 16px "Public Sans", system-ui, sans-serif; background: 0px 0px; border: 0px rgb(36, 48, 43); padding: 0px; text-decoration: underline rgb(36, 48, 43); position: relative; z-index: 1;'>
                 Attributions
               </button>
-            </p>
+            </div>
           </div>
           <section
             aria-label="Map date"
@@ -148,7 +170,7 @@
                     aria-label="Back"
                     class="_iconBtn_qncxk_1 _ring_17j5c_3 _hitArea_jlw0r_9"
                     type="button"
-                    data-pseudo="4"
+                    data-pseudo="5"
                     style="background: rgb(255, 255, 255); border: 1px solid rgb(226, 229, 221); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; height: 40px; width: 40px; justify-content: center; align-items: center; padding: 0px; display: flex; position: relative;">
                     <svg
                       aria-hidden="true"
@@ -176,7 +198,7 @@
                         class="_box_1f8i6_8 _hitAreaBox_jlw0r_12 _date_1f8i6_128"
                         data-fill="true"
                         data-testid="field-box"
-                        data-pseudo="5"
+                        data-pseudo="6"
                         style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate; width: 676px;">
                         <input
                           aria-label="Date shown"
@@ -184,7 +206,7 @@
                           id=":r3:"
                           type="text"
                           value="1901"
-                          data-pseudo="6"
+                          data-pseudo="7"
                           style='color: rgb(24, 33, 27); margin-block: -1px; align-self: stretch; padding: 0px; font-family: "JetBrains Mono", monospace; font-size: 20px; font-variant-ligatures: none; font-weight: 500; line-height: 32px; text-align: center; background: 0px 0px; border: 0px rgb(24, 33, 27); outline: 0px none rgb(24, 33, 27); flex: 1 1 0%; min-width: 0px;' />
                       </label>
                     </div>
@@ -193,7 +215,7 @@
                     aria-label="Forward"
                     class="_iconBtn_qncxk_1 _ring_17j5c_3 _hitArea_jlw0r_9"
                     type="button"
-                    data-pseudo="7"
+                    data-pseudo="8"
                     style="background: rgb(255, 255, 255); border: 1px solid rgb(226, 229, 221); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; height: 40px; width: 40px; justify-content: center; align-items: center; padding: 0px; display: flex; position: relative;">
                     <svg
                       aria-hidden="true"
@@ -218,7 +240,7 @@
                       data-icon-only="true"
                       data-round="true"
                       type="button"
-                      data-pseudo="8"
+                      data-pseudo="9"
                       style='border-radius: 999px; box-sizing: border-box; cursor: pointer; align-items: center; gap: 8px; height: 40px; padding: 0px; white-space: nowrap; justify-content: center; text-decoration: rgb(255, 255, 255); display: flex; position: relative; aspect-ratio: 1 / 1; background: rgb(38, 79, 41); color: rgb(255, 255, 255); border: 0px rgb(255, 255, 255); font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px;'>
                       <svg
                         aria-hidden="true"

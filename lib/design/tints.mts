@@ -1,7 +1,89 @@
 /** The tint check: each drawn Polity has a `map.polity` tint, and each tint has an id in `data/polities.json`. */
 
+import type { TintSpan } from '#ks/lib/design/types.ts';
+
+import { labDistance } from '#ks/lib/design/contrast.mts';
+
 /** The tint of a Polity with no tint of its own: it has no id. */
 const FALLBACK = 'default';
+
+/** The least colour distance (CIE76) of two neighbours: #1692 D4. */
+const MIN_DISTANCE = 6;
+
+/** The spans that name each line. */
+const byLine = (spans: TintSpan[]): Map<string, TintSpan[]> => {
+  const index = new Map<string, TintSpan[]>();
+
+  for (const span of spans) {
+    for (const line of new Set(span.lines)) {
+      index.set(line, [...(index.get(line) ?? []), span]);
+    }
+  }
+
+  return index;
+};
+
+/** The first day that two spans of two Polities both hold, if it is before `before`. */
+const borderStart = (
+  a: TintSpan,
+  b: TintSpan,
+  before: string
+): string | undefined => {
+  const start = a.from > b.from ? a.from : b.from;
+  const end = a.to < b.to ? a.to : b.to;
+
+  return a.polity !== b.polity && start < end && start < before
+    ? start
+    : undefined;
+};
+
+/** The first day of the border of each pair of Polities, keyed by their two ids in order. */
+const borderStarts = (
+  spans: TintSpan[],
+  before: string
+): Map<string, string> => {
+  const starts = new Map<string, string>();
+
+  for (const group of byLine(spans).values()) {
+    for (const [index, a] of group.entries()) {
+      for (const b of group.slice(index + 1)) {
+        const start = borderStart(a, b, before);
+        const key = [a.polity, b.polity].toSorted().join(' ');
+        const first = starts.get(key);
+
+        if (start !== undefined && (first === undefined || start < first)) {
+          starts.set(key, start);
+        }
+      }
+    }
+  }
+
+  return starts;
+};
+
+/**
+ * One message per pair of Polities that share a border before `before` and have tints under 6.0 apart.
+ * Two spans of two Polities share a border if they name one line on one day. The check indexes the spans
+ * by line, so it makes no loop over all pairs of shapes.
+ */
+export const neighbourProblems = (
+  spans: TintSpan[],
+  tints: Record<string, string>,
+  before: string
+): string[] =>
+  [...borderStarts(spans, before)].flatMap(([key, start]) => {
+    const [a, b] = key.split(' ');
+    const distance = labDistance(
+      tints[a] ?? tints[FALLBACK],
+      tints[b] ?? tints[FALLBACK]
+    );
+
+    return distance < MIN_DISTANCE
+      ? [
+          `${a} and ${b} share a border from ${start}, with a colour distance of ${distance.toFixed(1)}`,
+        ]
+      : [];
+  });
 
 /**
  * One message per drawn Polity with no tint, then one per tint but `default` with no id.

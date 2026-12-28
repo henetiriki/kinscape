@@ -1189,7 +1189,12 @@ describe('on a phone', () => {
     screen.getByRole('region', { name: 'Map date' });
     screen.getByRole('button', { name: 'Layers and filters' });
     screen.getByRole('button', { name: 'Attributions' });
-    expect(screen.queryByRole('button', { name: 'Credits' })).toBeNull();
+    expect(
+      screen
+        .getByRole('button', { name: 'Credits' })
+        .getAttribute('aria-expanded')
+    ).toBe('false');
+    expect(screen.queryByText(/Made with Natural Earth/)).toBeNull();
     expect(
       screen.queryByRole('complementary', { name: 'Layers and filters' })
     ).toBeNull();

@@ -635,7 +635,13 @@
       "id": "bomvana"
     },
     {
+      "id": "british-bechuanaland"
+    },
+    {
       "id": "british-kaffraria"
+    },
+    {
+      "id": "british-transvaal"
     },
     {
       "id": "cape-colony"
@@ -680,6 +686,9 @@
       "id": "goringhaiqua"
     },
     {
+      "id": "goshen"
+    },
+    {
       "id": "gouriqua"
     },
     {
@@ -695,7 +704,19 @@
       "id": "griqua"
     },
     {
+      "id": "griqualand-east"
+    },
+    {
+      "id": "griqualand-west"
+    },
+    {
+      "id": "hananwa"
+    },
+    {
       "id": "hessequa"
+    },
+    {
+      "id": "hlangweni"
     },
     {
       "id": "hlubi"
@@ -708,6 +729,9 @@
     },
     {
       "id": "kekana-ndebele"
+    },
+    {
+      "id": "kgatla"
     },
     {
       "id": "koranna"
@@ -729,6 +753,9 @@
     },
     {
       "id": "little-namaqua"
+    },
+    {
+      "id": "lobedu"
     },
     {
       "id": "lydenburg"
@@ -758,10 +785,19 @@
       "id": "ndlambe"
     },
     {
+      "id": "ndzundza-ndebele"
+    },
+    {
       "id": "ngqika"
     },
     {
       "id": "ngwaketse"
+    },
+    {
+      "id": "ngwato"
+    },
+    {
+      "id": "nieuwe-republiek"
     },
     {
       "id": "north-west"
@@ -785,6 +821,12 @@
       "id": "pedi"
     },
     {
+      "id": "phuthi"
+    },
+    {
+      "id": "pondoland"
+    },
+    {
       "id": "potchefstroom"
     },
     {
@@ -800,6 +842,9 @@
       "id": "south-african-republic"
     },
     {
+      "id": "stellaland"
+    },
+    {
       "id": "swazi"
     },
     {
@@ -812,7 +857,19 @@
       "id": "tlhaping"
     },
     {
+      "id": "tlharo"
+    },
+    {
       "id": "tlokwa"
+    },
+    {
+      "id": "tonga"
+    },
+    {
+      "id": "tongaland"
+    },
+    {
+      "id": "transkeian-territories"
     },
     {
       "id": "transvaal"
@@ -825,6 +882,9 @@
     },
     {
       "id": "venda"
+    },
+    {
+      "id": "walvis-bay"
     },
     {
       "id": "western-cape"
@@ -843,6 +903,9 @@
     },
     {
       "id": "zulu"
+    },
+    {
+      "id": "zululand"
     }
   ],
   "types": [

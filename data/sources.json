@@ -111,6 +111,61 @@
       "title": "History of South Africa since September 1795"
     },
     {
+      "attribution": "Theal (Public domain)",
+      "author": "George McCall Theal",
+      "dateChecked": "2026-12-27",
+      "id": "theal-history-1873",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/historyofsouthaf02theauoft",
+      "processing": "Borders of colonies and republics, and approximate areas of African polities, hand-drawn after volumes 1 and 2 of the edition of 1919 and their maps. The author died in 1919. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its volume and page, is in data/shapes/ of the project's repository.",
+      "title": "History of South Africa from 1873 to 1884"
+    },
+    {
+      "attribution": "Hertslet (Public domain)",
+      "author": "Edward Hertslet",
+      "dateChecked": "2026-12-27",
+      "id": "hertslet-africa",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/mapofafricabytr01hert",
+      "processing": "Borders of colonies, republics and protectorates, and limits of approximate areas, hand-drawn from the treaties and proclamations in volume 1 of the third edition (1909). The author died in 1902, and the editors in 1934 and 1946. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The Map of Africa by Treaty"
+    },
+    {
+      "attribution": "War Office (Public domain)",
+      "author": "War Office, General Staff, Great Britain",
+      "dateChecked": "2026-12-27",
+      "id": "war-office-native-tribes",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/nativetribesoftr00grea",
+      "processing": "Approximate areas of African polities, hand-drawn from the words of the edition of 1905. The copyright of this work of the Crown ended 50 years after its publication. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The Native Tribes of the Transvaal"
+    },
+    {
+      "attribution": "Bartholomew (Public domain)",
+      "author": "John George Bartholomew",
+      "dateChecked": "2026-12-27",
+      "id": "bartholomew-1885",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://commons.wikimedia.org/wiki/File:SouthAfrica1885.jpg",
+      "processing": "Border lines that no text gives, traced by hand from the map of July 1885 in volume 1 of The Scottish Geographical Magazine. The author died in 1920. Each line is approximate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape names the lines from this map and is in data/shapes/ of the project's repository.",
+      "title": "Sketch Map of South Africa showing British Possessions"
+    },
+    {
+      "attribution": "Stieler (Public domain)",
+      "author": "R. Lüddecke",
+      "dateChecked": "2026-12-27",
+      "id": "stieler-1891",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://commons.wikimedia.org/wiki/File:Stielers_Handatlas_1891_70.jpg",
+      "processing": "Border lines that no text gives, traced by hand from sheet 70 of the atlas of 1891, the fifth of six sheets of Africa. The author died in 1898. Each line is approximate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape names the lines from this map and is in data/shapes/ of the project's repository.",
+      "title": "Stielers Hand-Atlas, sheet 70"
+    },
+    {
       "attribution": "Cory (Public domain)",
       "author": "George Edward Cory",
       "dateChecked": "2026-12-26",

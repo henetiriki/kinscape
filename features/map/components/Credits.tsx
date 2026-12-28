@@ -27,9 +27,9 @@ export const sourcesOnScreen = (
   );
 
 /**
- * The credits line. `collapsible` (desktop) keeps it to one line: a "Credits" button opens the
+ * The credits line. `collapsible` keeps it to one line: a "Credits" button opens the
  * attribution text in a card above the line. A second press, a press outside or Esc closes it.
- * Without it (the phone) the text shows in full. `defaultOpen` opens the card at the first render:
+ * Without it the text shows in full: the `Credits · full text` state of the design system. `defaultOpen` opens the card at the first render:
  * a design board shows the open state with it, and the app does not set it.
  */
 export const Credits = ({

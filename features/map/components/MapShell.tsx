@@ -877,7 +877,7 @@ const ShellLayout = ({
     state.visible[areaLayer.id] === true;
   const credits = (
     <Credits
-      collapsible={!phone}
+      collapsible
       onOpenAttributions={() => state.setShowSources(true)}
       showPolities={showPolities}
       sources={sources}

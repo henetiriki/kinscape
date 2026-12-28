@@ -2,7 +2,7 @@
 
 - **Spec:** #1749
 - **Requirement IDs:** None (CI tooling)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -43,7 +43,7 @@ Then fix the comments in the four files that the Bug names, so each one says wha
 - **B.** No reaction. Only the comment of tag mode shows that the run started. The step skips the `issues` event.
 - **Other:** your own.
 
-Recommended: A, because the body is the text that tags Claude, so 👀 on it answers that tag. B costs one `case` line less and loses the signal on a new issue.
+**Answer: A** (@henetiriki)
 
 **D2 · What a PR review that tags Claude gets** · Decides: Tech lead
 
@@ -54,7 +54,7 @@ Recommended: A, because the body is the text that tags Claude, so 👀 on it ans
 - **C.** 👀 on the PR body. This is the body reaction that the Bug removes, and it stays after the run.
 - **Other:** your own.
 
-Recommended: A, because the review is the text that tags Claude. B costs one `case` line less and loses the signal on a review.
+**Answer: A** (@henetiriki)
 
 **D3 · Where the respond reaction comes from** · Decides: Tech lead
 
@@ -64,7 +64,7 @@ Which job adds the 👀 to the comment that tags Claude?
 - **B.** A new job in `claude-respond.yml`, with the workflow token (`github-actions[bot]`). The 👀 shows at once, also while the run waits. The job needs its own copy of the long `if:` of `respond`, a third copy after `run-name`.
 - **Other:** your own.
 
-Recommended: A, because it keeps each start signal in one workflow and one condition. B shows the 👀 sooner while another run holds the thread, at the cost of a third copy of the condition.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

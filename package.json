@@ -41,6 +41,7 @@
     "tokens": "node scripts/tokens.mts",
     "typecheck": "next typegen && tsc --noEmit",
     "validate:boundaries": "node scripts/validate-boundaries.mts",
+    "validate:boundaries:scale": "node scripts/validate-boundaries-scale.mts",
     "words": "node scripts/word-count.mts",
     "workflows:diagram": "node scripts/workflows-diagram.mts"
   },

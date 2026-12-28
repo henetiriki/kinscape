@@ -447,5 +447,5 @@ describe('lookupOf', () => {
           'polity' in properties && properties.polity === 'south-africa'
       )
     ).toEqual([]);
-  }, 20_000);
+  });
 });

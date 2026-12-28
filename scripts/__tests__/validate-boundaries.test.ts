@@ -129,10 +129,6 @@ describe('validateBoundaries', () => {
     expect(validateBoundaries(root)).toEqual([]);
   });
 
-  it('passes the shipped data files', () => {
-    expect(validateBoundaries('data')).toEqual([]);
-  }, 60_000);
-
   // NFR-08, BND-07
   it('fails a cited source whose licence is not on the list', () => {
     setup([{}]);

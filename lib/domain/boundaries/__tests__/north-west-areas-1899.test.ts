@@ -7,6 +7,7 @@ import type {
 
 import {
   AREAS,
+  daysOf,
   drawnOf,
   expectDrawnFromFirstDay,
   expectHoldsOnNotOff,
@@ -68,7 +69,6 @@ import {
   WINDHOEK,
   ZEBEDIELA,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
-import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { AREA_TYPE_TEXT } from '@ks/lib/domain/pins/chain.mts';
 import { readConfigs } from '@ks/scripts/map-shapes.mts';
 
@@ -301,13 +301,6 @@ const GROUPS = new Set([
 
 const GROUP_AREAS = AREAS.filter(({ polity }) => GROUPS.has(polity));
 
-/** The day before the first day of a new group, and its first day. */
-const daysOf = (polity: string) => {
-  const first = ROWS.find(([id]) => id === polity)![1];
-
-  return [fromDay(asDay(toDay(first) - 1)), first];
-};
-
 const drawn = (date: string) => drawnOf(GROUP_AREAS, date);
 
 describe('the African areas of the north and west, 1871 to 1899', () => {
@@ -368,7 +361,7 @@ describe('the African areas of the north and west, 1871 to 1899', () => {
 
   // BND-01
   it.each(NEW_GROUPS)('draws %s from its first day and not before', polity => {
-    expectDrawnFromFirstDay(polity, daysOf(polity), drawn);
+    expectDrawnFromFirstDay(polity, daysOf(ROWS, polity), drawn);
   });
 
   // BND-01

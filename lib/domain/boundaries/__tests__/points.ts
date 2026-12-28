@@ -16,6 +16,8 @@ export const BLOUBERG_EAST = { latitude: -23.03, longitude: 29.17 };
 export const BLOUBERG_WEST = { latitude: -23.12, longitude: 28.88 };
 export const BOETSAP = { latitude: -27.971, longitude: 24.45 };
 export const BOSHOF = { latitude: -28.55, longitude: 25.2333 };
+/** The sources of the Bushman's river in Natal. Unchecked. */
+export const BUSHMANS_SOURCES = { latitude: -29.15, longitude: 29.7 };
 export const BUSHBUCKRIDGE = { latitude: -24.82, longitude: 31.26 };
 export const BUTTERWORTH = { latitude: -32.3333, longitude: 28.1333 };
 /** Cala. Wikipedia gives 31°31′23″S 27°41′53″E. */
@@ -82,6 +84,8 @@ export const MACLEAR = { latitude: -31.0667, longitude: 28.3333 };
 export const MAFETENG = { latitude: -29.8167, longitude: 27.25 };
 /** The town, as in `data/`: the Bartholomew map of 1885 prints no Mafeking. */
 export const MAHIKENG = { latitude: -25.8652, longitude: 25.6443 };
+/** A place west of the Tina, where Lehana lived. Unchecked. */
+export const LEHANA = { latitude: -30.9, longitude: 28.55 };
 export const MAKAPANS_GAT = { latitude: -24.15, longitude: 29.18 };
 export const MANZINI = { latitude: -26.4833, longitude: 31.3667 };
 /** Mapela's mountain. Unchecked. */
@@ -177,6 +181,8 @@ export const WILLOWVALE = { latitude: -32.2833, longitude: 28.5167 };
 export const WINBURG = { latitude: -28.5, longitude: 27.0 };
 export const WINDHOEK = { latitude: -22.57, longitude: 17.084 };
 export const ZASTRON = { latitude: -30.2967, longitude: 27.0833 };
+/** A place in Nomansland between the Kenigha and the Tina, where Zibi lived. Unchecked. */
+export const ZIBI = { latitude: -30.65, longitude: 28.72 };
 export const ZEBEDIELA = { latitude: -24.31, longitude: 29.27 };
 export const ZEERUST = { latitude: -25.5424, longitude: 26.0827 };
 export const NATAL = ['colony-of-natal', 'natalia'];

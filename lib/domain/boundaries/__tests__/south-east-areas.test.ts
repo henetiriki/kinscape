@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Position } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import type {
+  Point,
+  Position,
+} from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
   AREAS,
@@ -8,19 +11,28 @@ import {
   capeAt,
   DATA,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
+import {
+  BUSHMANS_SOURCES as BUSHMANS_POINT,
+  ZIBI as ZIBI_POINT,
+} from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { chainOn } from '@ks/lib/domain/pins/chain.mts';
 import { current } from '@ks/lib/domain/validity/validity.mts';
 
 const APPROXIMATE = 'Approximate area';
 
+const tuple = ({ latitude, longitude }: Point): Position => [
+  latitude,
+  longitude,
+];
+
 const AMATHOLE: Position = [-32.67, 27.0];
-const BUSHMANS_SOURCES: Position = [-29.15, 29.7];
+const BUSHMANS_SOURCES = tuple(BUSHMANS_POINT);
 const CALEDON: Position = [-29.45, 27.7];
 const KEI: Position = [-32.5, 28.3];
 const PEDDIE: Position = [-33.195, 27.12];
 const UMZIMVUBU: Position = [-31.25, 29.8];
-const ZIBI: Position = [-30.65, 28.72];
+const ZIBI = tuple(ZIBI_POINT);
 const ZULULAND: Position = [-28.3, 31.3];
 
 /** The 11 groups that no earlier plan drew, with the day each first appears. */

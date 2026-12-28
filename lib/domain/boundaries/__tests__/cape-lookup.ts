@@ -7,7 +7,7 @@ import type {
 } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
-import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
   politiesAt,
   politiesOver,
@@ -224,6 +224,16 @@ export const expectHoldsOnNotOff = (
 ) => {
   expect(holds(polity, place, on)).toBe(true);
   expect(holds(polity, place, off)).toBe(false);
+};
+
+/** The day before the first day of a new group, and its first day. */
+export const daysOf = (rows: AreaRow[], polity: string) => {
+  const first = rows
+    .filter(([id]) => id === polity)
+    .map(([, from]) => from)
+    .toSorted()[0];
+
+  return [fromDay(asDay(toDay(first) - 1)), first];
 };
 
 /** Check that the map draws `polity` on its first day and not on the day before. */

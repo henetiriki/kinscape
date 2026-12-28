@@ -55,25 +55,30 @@ const FIVE = [
   ['1897-12-30', NATAL],
 ];
 
+/** The cases where the popup and the notice give the same rows. */
+const SAME_ROWS: [Point, string, string[][]][] = [
+  [ESHOWE, '1897-12-29', [['Zululand', 'Colony']]],
+  [NDUMO, '1895-04-22', []],
+  [NDUMO, '1895-04-23', [['Zululand', 'Colony']]],
+  [NDUMO, '1897-12-30', [['Colony of Natal', 'Colony']]],
+  [KWANGWANASE, '1896-01-01', [['Tongaland', 'Protectorate']]],
+  [PIETERMARITZBURG, '1871-10-27', [['Colony of Natal', 'Colony']]],
+  [PIETERMARITZBURG, '1899-10-10', [['Colony of Natal', 'Colony']]],
+];
+
 describe('Natal, Zululand and Tongaland, 1871 to 1899', () => {
   // BND-01, BND-02, MAP-06
   it.each<[Point, string, string[][]]>([
     [ESHOWE, '1887-05-18', []],
     [ESHOWE, '1887-05-19', [['Zululand', 'Colony']]],
-    [ESHOWE, '1897-12-29', [['Zululand', 'Colony']]],
     [ESHOWE, '1897-12-30', [['Colony of Natal', 'Colony']]],
     [SODWANA_BAY, '1888-12-08', []],
     [SODWANA_BAY, '1888-12-09', [['Zululand', 'Colony']]],
-    [NDUMO, '1895-04-22', []],
-    [NDUMO, '1895-04-23', [['Zululand', 'Colony']]],
-    [NDUMO, '1897-12-30', [['Colony of Natal', 'Colony']]],
     [KWANGWANASE, '1895-05-29', []],
     [KWANGWANASE, '1895-05-30', [['Tongaland', 'Protectorate']]],
-    [KWANGWANASE, '1896-01-01', [['Tongaland', 'Protectorate']]],
     [KWANGWANASE, '1898-01-01', [['Colony of Natal', 'Colony']]],
-    [PIETERMARITZBURG, '1871-10-27', [['Colony of Natal', 'Colony']]],
     [PIETERMARITZBURG, '1880-01-01', [['Colony of Natal', 'Colony']]],
-    [PIETERMARITZBURG, '1899-10-10', [['Colony of Natal', 'Colony']]],
+    ...SAME_ROWS,
   ])(
     'shows the popup of %j on %s with the rows %j and no parent',
     (point, date, rows) => {
@@ -106,6 +111,7 @@ describe('Natal, Zululand and Tongaland, 1871 to 1899', () => {
       ],
     ],
     [PIETERMARITZBURG, '1880-01-01', [['Colony of Natal', 'Colony']]],
+    ...SAME_ROWS,
   ])('names %j on %s with the rows %j', (point, date, rows) => {
     expect(noticeNames(point, date)).toEqual(rows);
   });

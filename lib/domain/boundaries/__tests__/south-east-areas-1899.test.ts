@@ -7,17 +7,18 @@ import type {
 
 import {
   AREAS,
+  daysOf,
   drawnOf,
   expectDrawnFromFirstDay,
   expectHoldsOnNotOff,
   expectRowHolds,
   expectRowsDocumented,
-  holds,
   noticeNames,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   ALICE,
   BARBERTON,
+  BUSHMANS_SOURCES,
   BUTTERWORTH,
   CALA,
   CATHCART,
@@ -31,6 +32,7 @@ import {
   KENTANI,
   KOKSTAD,
   KWANGWANASE,
+  LEHANA,
   LIBODE,
   LOUWSBURG,
   LUSIKISIKI,
@@ -61,8 +63,8 @@ import {
   UMZIMKULU,
   VRYHEID,
   WILLOWVALE,
+  ZIBI,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
-import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { AREA_TYPE_TEXT } from '@ks/lib/domain/pins/chain.mts';
 import { readConfigs } from '@ks/scripts/map-shapes.mts';
 
@@ -75,14 +77,8 @@ const at = (latitude: number, longitude: number): Point => ({
 const MAPASA = at(-32.5, 28.15);
 /** The Ndlambe place at the west end of Idutywa. */
 const NDLAMBE_WEST = at(-32.8, 27.35);
-/** A place in Nomansland between the Kenigha and the Tina, where Zibi lived. */
-const ZIBI = at(-30.65, 28.72);
-/** A place west of the Tina, where Lehana lived. */
-const LEHANA = at(-30.9, 28.55);
 /** A place in the old land of the Pondo, east of Qumbu, outside Pondoland. */
 const PONDO_EAST_OF_QUMBU = at(-31.2, 29.05);
-/** The sources of the Bushman's river in Natal. */
-const BUSHMANS_SOURCES = at(-29.15, 29.7);
 
 const THEAL_1795 = 'theal-history-1795';
 const THEAL_1873 = 'theal-history-1873';
@@ -340,15 +336,6 @@ const GROUPS = new Set([
 
 const GROUP_AREAS = AREAS.filter(({ polity }) => GROUPS.has(polity));
 
-/** The day before the first day of a new group, and its first day. */
-const daysOf = (polity: string) => {
-  const first = ROWS.filter(([id]) => id === polity)
-    .map(([, from]) => from)
-    .toSorted()[0];
-
-  return [fromDay(asDay(toDay(first) - 1)), first];
-};
-
 const drawn = (date: string) => drawnOf(GROUP_AREAS, date);
 
 const namesAt = (place: Point, date: string) =>
@@ -431,14 +418,13 @@ describe('the African areas of the south and east, 1871 to 1899', () => {
   ])(
     'does not hold the place of %s on %s and holds it on %s',
     (polity, place, off, on) => {
-      expect(holds(polity, place, off)).toBe(false);
-      expect(holds(polity, place, on)).toBe(true);
+      expectHoldsOnNotOff(polity, place, on, off);
     }
   );
 
   // BND-01
   it.each(NEW_GROUPS)('draws %s from its first day and not before', polity => {
-    expectDrawnFromFirstDay(polity, daysOf(polity), drawn);
+    expectDrawnFromFirstDay(polity, daysOf(ROWS, polity), drawn);
   });
 
   // BND-01

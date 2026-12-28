@@ -94,6 +94,12 @@ The done check does not give a number. Today the load, `hasKinks` and the date c
 | Do not weaken a check                                | Review: each check of `validateData` keeps its filter and message                                                              |
 | `npm test` stays at 100% coverage                    | `npm test`                                                                                                                     |
 
+## Deviations
+
+- `measure` takes a second argument, the data folder, so its test runs on a small fixture. A full-data test takes over 5 s.
+- The area cache and the geometry ids cut few calls on the shipped data: 652 pairs of geometries for 213 Polity pairs. The cost stays in `@turf/intersect`. At 277 versions the overlap check took 8.5 s on this runner (per version: 34.5 ms at 277, 32.1 at 600, 35.6 at 1,640; ratio 1.03, under the 1.5 of D3).
+- Big: the total at 277 versions is 9.5 s on this runner, so "under 10 s" holds by a small margin. The tech lead decides whether to cut the intersection cost, for example with a Polity pair that stops after its total passes the tolerance (listed as an alternative above).
+
 ## Out of scope
 
 - A time limit in the CI job `boundaries`.

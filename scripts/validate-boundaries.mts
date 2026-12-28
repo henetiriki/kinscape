@@ -347,7 +347,8 @@ const checkAreaTypes = (data: BoundaryData): string[] =>
       )
   );
 
-type Found = { area: number; day: Day; first: [number, number] };
+/** `first` is the file position of the first pair: its lower index times the count, plus its higher index. */
+type Found = { area: number; day: Day; first: number };
 
 type Indexed = { index: number; version: BoundaryVersion };
 
@@ -387,9 +388,6 @@ const concurrentPairs = (versions: BoundaryVersion[]): [Indexed, Indexed][] => {
   return pairs;
 };
 
-const isBefore = (a: [number, number], b: [number, number]): boolean =>
-  a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
-
 /** Two Polities at the same level may only overlap where both are contested. Areas may overlap (D1). */
 const checkOverlaps = (
   versions: BoundaryVersion[],
@@ -408,19 +406,19 @@ const checkOverlaps = (
 
     const day = asDay(Math.max(a.version.validFrom, b.version.validFrom));
     const key = [a.version.polity, b.version.polity].toSorted().join(' and ');
-    const at: [number, number] = [a.index, b.index];
+    const at = a.index * versions.length + b.index;
     const entry = found.get(key) ?? { area: 0, day, first: at };
 
     found.set(key, {
       area: entry.area + overlapArea(a.version, b.version, geometries, cache),
       day: asDay(Math.min(entry.day, day)),
-      first: isBefore(at, entry.first) ? at : entry.first,
+      first: Math.min(at, entry.first),
     });
   }
 
   return [...found]
     .filter(([, { area: total }]) => total > OVERLAP_TOLERANCE_M2)
-    .toSorted(([, a], [, b]) => (isBefore(a.first, b.first) ? -1 : 1))
+    .toSorted(([, a], [, b]) => a.first - b.first)
     .map(
       ([key, { day }]) =>
         `${key} overlap on ${fromDay(day)} and are not both contested`

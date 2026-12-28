@@ -119,7 +119,7 @@ class Component extends DCLogic {
     // Boundaries draws its rows 48 tall; Basemap and Pins pass 'm' for 44.
     const layerRows = (items, size) => items.map(item => ({ checked: item.on, description: item.sub, id: item.id, label: item.label, onChange: item.toggle, size }));
     const h = React.createElement;
-    const { areas: africa, contested: claims, drawn, keepSelected, personPanel, searchEmpty, searchResults, toastBox } = window.KinScapeBoard;
+    const { areas: africa, clickPopup, contested: claims, drawn, keepSelected, personPanel, searchEmpty, searchResults, toastBox } = window.KinScapeBoard;
     if (vals.v.areas) groups.boundaries = africa.rows.map(([id, label, sub]) => row(id, label, sub));
     if (contest) groups.boundaries = claims.rows.map(([id, label, sub]) => row(id, label, sub));
     // The Person panel forms (EXP-05). The panel takes the left slot in place of the Layers and Filters tabs: a Person and a state.
@@ -138,30 +138,11 @@ class Component extends DCLogic {
           ? h(K.NoticeCard, { progress: 45, title: 'Loading the map' }, 'Every border loads once, up front, so the slider never has to wait.')
           : undefined;
     // The Click popup at Kimberley, drawn by KinScape.ClickPopup, with one chain row on 14 June 1901 (D7, D9).
-    const popup = !v.popup ? null : h('div', { style: { position: 'absolute', inset: 0 } }, h(K.ClickPopup, {
-      chain: h(K.ChainRows, { rows: [{ name: 'Cape Colony', type: 'Colony' }] }),
-      onAdd: () => {},
-      onClose: () => {},
-      point: { latitude: -28.738, longitude: 24.764 },
-      x: 863,
-      y: 364
-    }));
-    const areaPopup = !v.areas ? null : h('div', { style: { position: 'absolute', inset: 0 } }, h(K.ClickPopup, {
-      chain: h(K.ChainRows, { rows: africa.chain }),
-      onAdd: () => {},
-      onClose: () => {},
-      point: africa.point,
-      ...africa.pointAt
-    }));
+    const popup = !v.popup ? null : clickPopup({ chain: [{ name: 'Cape Colony', type: 'Colony' }], point: { latitude: -28.738, longitude: 24.764 }, pointAt: { x: 863, y: 364 } });
+    const areaPopup = !v.areas ? null : clickPopup(africa);
 
     // The click popup at Pretoria: the Republic and the Colony both hold the point (BND-04). The row of each claim has its mark in its small line.
-    const claimPopup = !v.contested ? null : h('div', { style: { position: 'absolute', inset: 0 } }, h(K.ClickPopup, {
-      chain: h(K.ChainRows, { rows: claims.chain }),
-      onAdd: () => {},
-      onClose: () => {},
-      point: claims.point,
-      ...claims.pointAt
-    }));
+    const claimPopup = !v.contested ? null : clickPopup(claims);
 
     // The search forms (D13). The field holds the text, then the list hangs under the bar. After a pick the list is closed, the field
     // keeps the picked name (D11) and an info toast says what the map shows. A Person's name reads "Given names Surname" (D15).

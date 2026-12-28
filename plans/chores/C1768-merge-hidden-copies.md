@@ -109,3 +109,5 @@ The CI build does steps 1 to 5. It adds `hand-back` and leaves the PR a draft. T
 - Formats other than the six in `.jscpd.json`.
 
 ## Deviations
+
+- Big: the CI run built only `copy-markers.test.ts`. The dry run with the new values finds hundreds of copies, and the run did not merge them. `.jscpd.json` keeps its old values, because the new values fail `npm run lint:copies`. The CSS, tests, rest and D1 commits and the board steps stay open.

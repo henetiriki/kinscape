@@ -160,9 +160,9 @@ describe('the Cape and British Kaffraria from 1847 to 1871', () => {
   });
 
   // MAP-03
-  it('names 1871 as the nearest borders of 1880, and gives 1850 its own day', () => {
-    expect(noticeOf('1880-01-01')).toBe('1871');
+  it('gives 1850 and 1880 their own day', () => {
     // A day with borders is its own nearest day, so the map shows no notice.
     expect(noticeOf('1850-01-01')).toBe('1 January 1850');
+    expect(noticeOf('1880-01-01')).toBe('1 January 1880');
   });
 });

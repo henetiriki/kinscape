@@ -1,5 +1,5 @@
 {
-  "endDay": "1871-10-27",
+  "endDay": "1899-10-11",
   "polity": "lesotho",
   "shapes": [
     {
@@ -66,6 +66,24 @@
       "note": "Theal, vol. 4, pp. 321 and 322. Theal gives only the month. Morosi and his land south of the Orange joined Basutoland in June 1870. The south-east side is the Drakensberg, then today's border of Lesotho south of the Orange.",
       "precision": "month",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "high",
+      "from": "1871-11-03",
+      "lines": [
+        "lesotho-south",
+        "-drakensberg-lesotho",
+        "-drakensberg-orange",
+        "-drakensberg-caledon",
+        "-caledon-source",
+        "-caledon-molapo",
+        "-caledon-maseru",
+        "-caledon-wepener",
+        "-aliwal-north"
+      ],
+      "note": "Hertslet, vol. 1, p. 185. Cape act 12 of 11 August 1871 set the border. It starts at the Cornet Spruit on the Orange. It runs to Olifants Been, the Langeberg and the Jammerberg. Then it runs to the Caledon. It follows the Caledon and the Klein Caledon to Mont aux Sources. It follows the Drakensberg to the source of the Tees. It follows the Tees to the Orange, and the Orange to the Cornet Spruit. An order in council of 3 November 1871 confirmed the act. The shape uses the lines of 1 June 1870. On 18 March 1884 Basutoland left the Cape with no new border (p. 186). The proclamation of 19 October 1891 defined the border with the Free State more particularly (p. 186).",
+      "precision": "day",
+      "source": "hertslet-africa"
     }
   ]
 }

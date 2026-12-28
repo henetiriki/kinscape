@@ -527,6 +527,12 @@
       "polity": "zoutpansberg",
       "validFrom": 74903,
       "validTo": 75254
+    },
+    {
+      "name": "Griqualand West",
+      "polity": "griqualand-west",
+      "validFrom": 80287,
+      "validTo": 83563
     }
   ],
   "parents": [
@@ -565,6 +571,12 @@
       "parent": "south-africa",
       "validFrom": 125029,
       "validTo": null
+    },
+    {
+      "child": "lesotho",
+      "parent": "cape-colony",
+      "validFrom": 80294,
+      "validTo": 84813
     },
     {
       "child": "limpopo",
@@ -1364,6 +1376,12 @@
       "type": "republic",
       "validFrom": 74903,
       "validTo": 75254
+    },
+    {
+      "polity": "griqualand-west",
+      "type": "colony",
+      "validFrom": 80287,
+      "validTo": 83563
     }
   ]
 }

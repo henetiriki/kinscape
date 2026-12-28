@@ -1,0 +1,32 @@
+{
+  "endDay": "1880-10-15",
+  "polity": "griqualand-west",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1871-10-27",
+      "lines": [
+        "orange-kheis",
+        "orange-douglas",
+        "griqualand-west-east",
+        "griqualand-west-west"
+      ],
+      "note": "Theal, vol. 4, p. 415. On 27 October 1871 Barkly proclaimed the land of Nicholas Waterboer British. The south side is the Orange from Kheis to Ramah. The east side runs from Ramah by David's Graf to the summit of Platberg. The north-east side runs from Platberg to a point north of Boetsap. Points in the desert join that point to Kheis. The east line follows the survey of Ford, which moved David's Graf nearly to Jacobsdal (vol. 5, p. 290). An early survey put the diamond fields outside the line (vol. 5, p. 269). The South African Republic rejected the Keate award, which gave the north-east line. Letters patent of 17 July 1873 made the land a crown colony (vol. 5, p. 279). The build traced the north and west sides from the map of Bartholomew (1885). They are estimates. Theal wrote as a colonial historian. Tlhaping, Griqua, Koranna and Rolong people lived on this land.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1876-12-11",
+      "lines": [
+        "orange-kheis",
+        "orange-douglas",
+        "griqualand-west-1876",
+        "griqualand-west-west"
+      ],
+      "note": "Hertslet, vol. 1, p. 215. Britain and the Free State signed an agreement on 13 July 1876. The volksraad ratified it on 11 December 1876 (Theal 1908, vol. 5, p. 291). Carnarvon and Brand placed the east line. It gives the Free State the strip that the survey of Ford took. The line follows the border of 1910 from Ramah to point G on the Vaal. The north and west sides are as in 1871. The build traced them from the map of Bartholomew (1885).",
+      "precision": "day",
+      "source": "hertslet-africa"
+    }
+  ]
+}

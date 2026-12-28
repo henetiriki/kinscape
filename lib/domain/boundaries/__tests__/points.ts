@@ -5,6 +5,8 @@ export const BEERSHEBA = { latitude: -30.06, longitude: 26.74 };
 export const BETHLEHEM = { latitude: -28.2308, longitude: 28.3072 };
 export const BETHULIE = { latitude: -30.4967, longitude: 25.9731 };
 export const BLOEMFONTEIN = { latitude: -29.0852, longitude: 26.1596 };
+export const BOETSAP = { latitude: -27.971, longitude: 24.45 };
+export const BOSHOF = { latitude: -28.55, longitude: 25.2333 };
 export const DOUGLAS = { latitude: -29.05, longitude: 23.77 };
 export const ESHOWE = { latitude: -28.8946, longitude: 31.4619 };
 export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
@@ -13,6 +15,7 @@ export const HOEDSPRUIT = { latitude: -24.35, longitude: 30.95 };
 export const IXOPO = { latitude: -30.15, longitude: 30.0667 };
 export const KIMBERLEY = { latitude: -28.7283, longitude: 24.7499 };
 export const KOKSTAD = { latitude: -30.55, longitude: 29.42 };
+export const KURUMAN = { latitude: -27.45, longitude: 23.4333 };
 export const LADYSMITH = { latitude: -28.5586, longitude: 29.779 };
 export const LEPHALALE = { latitude: -23.6667, longitude: 27.75 };
 export const LERIBE = { latitude: -28.8667, longitude: 28.05 };
@@ -32,6 +35,8 @@ export const POTCHEFSTROOM = { latitude: -26.7167, longitude: 27.1 };
 export const PRETORIA = { latitude: -25.7479, longitude: 28.2293 };
 export const QUTHING = { latitude: -30.4, longitude: 27.7 };
 export const RUSTENBURG = { latitude: -25.6672, longitude: 27.2424 };
+/** A place in the strip that Griqualand West gives back to the Free State on 1876-12-11. */
+export const STRIP = { latitude: -28.55, longitude: 24.87 };
 export const TAUNG = { latitude: -27.5667, longitude: 24.7667 };
 export const THABA_NCHU = { latitude: -29.2, longitude: 26.8333 };
 export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
@@ -48,6 +53,8 @@ export const ORANGE_VAAL = [
   'orange-free-state-republic',
   'orange-river-sovereignty',
 ];
+/** The Polities that the Spec of Griqualand West draws, with Basutoland and the Free State. */
+export const GRIQUALAND_WEST = ['griqualand-west', ...ORANGE_VAAL];
 export const NORTH_VAAL = [
   'lydenburg',
   'south-african-republic',

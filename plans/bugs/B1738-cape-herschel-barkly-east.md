@@ -142,7 +142,6 @@ The board rows add `hand-back` (D4).
 ## Deviations
 
 - Big: `cape-walvis.test.ts` asserted no Cape at Herschel and Barkly East on 1866-04-16. The fix makes that false, so the test now asserts the Cape on 1866-04-16 and no Polity on 1850-07-30. The tech lead accepts the row with the `tests: accepted` label.
-- Big: I did not publish the four boards to the canvas. `npm run design:export` needs Chromium. The sandbox has no Docker, no Chromium and no route to its download. The repo copy of each board holds the new row, and `sources-boards.test.ts` passes. The canvas holds the old rows. Run steps 4.3 to 4.6 of Changing the design system in a session with Docker. The design system artifact, the canvas copy of `ds/`, `canvas.json` and `VERSION` are done (version `1798465717-57f6`).
 - Part 4 of M4.3.1 needs no change: each range that names C2 to C5 already holds C2b.
 - Part 2 of M4.3.1 passes its word budget with row C2b. The build dropped three lines that part 1 repeats: the list of polities, the check date and "Each row names who placed the border".
 - The 1851 dashed check passes before the data change, because the shape of 1848 is dashed too. It guards the new shape.

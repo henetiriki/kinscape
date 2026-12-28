@@ -74,6 +74,8 @@ const at = (latitude: number, longitude: number): Point => ({
 });
 
 /** The Ndlambe place that Mackinnon's families held near Mapasa. */
+const SWAZI_LIBOMBO = at(-26.4, 32.1);
+const SWAZI_WEST = at(-26.95, 30.9);
 const MAPASA = at(-32.5, 28.15);
 /** The Ndlambe place at the west end of Idutywa. */
 const NDLAMBE_WEST = at(-32.8, 27.35);
@@ -227,8 +229,8 @@ const ROWS: AreaRow[] = [
     '1895-02-13',
     'day',
     WAR_OFFICE,
-    [BARBERTON, NELSPRUIT, KAAPMUIDEN, STEYNSDORP],
-    [MBABANE, MANZINI],
+    [BARBERTON, NELSPRUIT, KAAPMUIDEN, STEYNSDORP, SWAZI_WEST, SWAZI_LIBOMBO],
+    [MBABANE, MANZINI, PIET_RETIEF],
   ],
   [
     'hlubi',

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
-import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
 import {
   configShapesOf,
@@ -11,6 +10,7 @@ import {
   holds,
   noticeNames,
   PHILIPPOLIS as PHILIPPOLIS_POSITION,
+  pinDateOf,
   sortedShapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
@@ -32,7 +32,6 @@ import {
   ZASTRON,
 } from '@ks/lib/domain/boundaries/__tests__/points';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { chainOf, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
 const [latitude, longitude] = PHILIPPOLIS_POSITION;
@@ -42,7 +41,7 @@ const SOVEREIGNTY = 'orange-river-sovereignty';
 const REPUBLIC = 'orange-free-state-republic';
 const BASUTOLAND = 'lesotho';
 
-/** The shapes of the three Polities that end before Griqualand West starts on 1871-10-27. */
+/** The shapes of the three Polities that start before Griqualand West starts on 1871-10-27. */
 const SHAPES = sortedShapesOf(ORANGE_VAAL).filter(
   ({ validFrom }) => validFrom < toDay('1871-10-27')
 );
@@ -107,7 +106,7 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
 
   // BND-01
   it('gives a Pin at Bloemfontein dated 1870 the Free State', () => {
-    const date = fuzzyDateOf('EXACT', '1870') as unknown as Pin['date'];
+    const date = pinDateOf('EXACT', '1870');
 
     expect(
       chainRowsOf(chainOf({ date }, date, BLOEMFONTEIN, DATA)).map(
@@ -118,7 +117,7 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
 
   // BND-02
   it('gives a Pin at Bloemfontein dated ABT 1854 the Sovereignty and the Free State, each with its days', () => {
-    const date = fuzzyDateOf('ABT', '1854') as unknown as Pin['date'];
+    const date = pinDateOf('ABT', '1854');
 
     expect(chainRowsOf(chainOf({ date }, date, BLOEMFONTEIN, DATA))).toEqual([
       {

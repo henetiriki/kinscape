@@ -4,12 +4,14 @@ import type {
   Point,
   Position,
 } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
   politiesAt,
   politiesOver,
 } from '@ks/lib/domain/boundaries/polities-at.mts';
+import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import {
   borderDates,
   boundaryCoverage,
@@ -21,6 +23,11 @@ import { readConfigs } from '@ks/scripts/map-shapes.mts';
 import { loadAppData } from '@ks/server/boundaries/app-data';
 
 export const DATA = loadAppData();
+
+/** The date of a Pin for `chainOf`, from the arguments of `fuzzyDateOf`. */
+export const pinDateOf = (
+  ...args: Parameters<typeof fuzzyDateOf>
+): Pin['date'] => fuzzyDateOf(...args) as unknown as Pin['date'];
 
 /** The shapes of the Polities in `ids`, in date order. */
 export const shapesOfAny = (ids: readonly string[]) =>

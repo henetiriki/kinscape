@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
-import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
 import {
   configShapesOf,
@@ -10,6 +9,7 @@ import {
   GRIQUATOWN as GRIQUATOWN_POSITION,
   holds,
   noticeNames,
+  pinDateOf,
   sortedShapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
@@ -25,11 +25,14 @@ import {
   THABA_NCHU,
 } from '@ks/lib/domain/boundaries/__tests__/points';
 import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { chainOf, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
 const [latitude, longitude] = GRIQUATOWN_POSITION;
 const GRIQUATOWN = { latitude, longitude };
+
+/** Two places that the east line of 1871 and the border of 1876 keep in Griqualand West on both days. */
+const NORTH_OF_KIMBERLEY = { latitude: -28.64, longitude: 24.868 };
+const NEAR_POINT_G = { latitude: -28.1, longitude: 25.009 };
 
 const WEST = 'griqualand-west';
 const REPUBLIC = 'orange-free-state-republic';
@@ -99,7 +102,7 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
 
   // BND-02
   it('gives a Pin at Bloemfontein from 1870 to 1890 one part, with no gap on 1871-10-27', () => {
-    const date = fuzzyDateOf('BET', '1870', '1890') as unknown as Pin['date'];
+    const date = pinDateOf('BET', '1870', '1890');
     const rows = chainRowsOf(chainOf({ date }, date, BLOEMFONTEIN, DATA));
 
     expect(rows.map(({ name }) => name)).toEqual(['Orange Free State']);
@@ -109,11 +112,7 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
 
   // BND-02
   it('gives a Pin at Kimberley from 1870 to 1880-10-14 the Free State, then Griqualand West', () => {
-    const date = fuzzyDateOf(
-      'BET',
-      '1870',
-      '1880-10-14'
-    ) as unknown as Pin['date'];
+    const date = pinDateOf('BET', '1870', '1880-10-14');
 
     expect(chainRowsOf(chainOf({ date }, date, KIMBERLEY, DATA))).toEqual([
       {
@@ -142,6 +141,17 @@ describe('Griqualand West, the Orange Free State and Basutoland, 1871 to 1899', 
     'starts the shape of %s (%s) with a place inside and one outside',
     (...start) => {
       expectShapeStart(SHAPES, start);
+    }
+  );
+
+  // BND-01
+  it.each([NORTH_OF_KIMBERLEY, NEAR_POINT_G])(
+    'keeps %j in Griqualand West from 1871-10-27 to 1880-10-14, so the strip of 1876 only moves to the Free State',
+    point => {
+      expect(holds(WEST, point, '1871-10-27')).toBe(true);
+      expect(holds(WEST, point, '1876-12-10')).toBe(true);
+      expect(holds(WEST, point, '1876-12-11')).toBe(true);
+      expect(holds(WEST, point, '1880-10-14')).toBe(true);
     }
   );
 

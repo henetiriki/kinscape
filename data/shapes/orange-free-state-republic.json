@@ -352,7 +352,7 @@
         "-drakensberg-central",
         "klip"
       ],
-      "note": "Theal, vol. 4, p. 415. Barkly proclaimed Griqualand West British on 27 October 1871. The Free State loses the land between the Vaal, the Orange and the line from Ramah by David's Graf to point G on the Vaal, which follows the survey of Ford. The Free State protested on 19 December 1871 (vol. 5, p. 257). The Free State claimed the land up to the Vetberg line. The rest of the border is as in 1870. Thaba Nchu, the land of Moroka, stays outside. Theal wrote as a colonial historian.",
+      "note": "Theal, vol. 4, p. 415. On 27 October 1871 Barkly proclaimed Griqualand West British. The Free State loses the land between the Vaal, the Orange and the line from Ramah by David's Graf to point G on the Vaal. That line follows the survey of Ford. The Free State protested on 19 December 1871 (vol. 5, p. 257). The Free State claimed the land up to the Vetberg line. The rest of the border is as in 1870. Thaba Nchu, the land of Moroka, stays outside. Theal wrote as a colonial historian.",
       "precision": "day",
       "source": "theal-history-1795",
       "holes": [["thaba-nchu"]]
@@ -380,7 +380,7 @@
         "-drakensberg-central",
         "klip"
       ],
-      "note": "Hertslet, vol. 1, p. 215. Britain and the Free State signed on 13 July 1876. The volksraad ratified it on 11 December 1876 (Theal 1908, vol. 5, p. 291). The line from Ramah to point G on the Vaal moves west to the border of 1910, and a strip goes back to the Free State. It leaves the farm of Gideon Joubert and the four farms of Commandant Dolf Erasmus in the Free State. Britain paid £90,000.",
+      "note": "Hertslet, vol. 1, p. 215. Britain and the Free State signed an agreement on 13 July 1876. The volksraad ratified it on 11 December 1876 (Theal 1908, vol. 5, p. 291). The line from Ramah to point G on the Vaal moves west to the border of 1910. A strip goes back to the Free State. The line leaves the farm of Gideon Joubert and the four farms of Commandant Dolf Erasmus in the Free State. Britain paid £90,000.",
       "precision": "day",
       "source": "hertslet-africa",
       "holes": [["thaba-nchu"]]
@@ -408,7 +408,7 @@
         "-drakensberg-central",
         "klip"
       ],
-      "note": "Theal 1919, vol. 2, p. 226. President Brand proclaimed Thaba Nchu, the district of Moroka, part of the Free State on 12 July 1884. No text gives the line of Thaba Nchu, so it is an estimate. The proclamation of 19 October 1891 defined the border with Basutoland more particularly. It is on p. 216 of Hertslet, vol. 1, which prints no text.",
+      "note": "Theal 1919, vol. 2, p. 226. On 12 July 1884 President Brand proclaimed Thaba Nchu, the district of Moroka, part of the Free State. No text gives the line of Thaba Nchu, so it is an estimate. The proclamation of 19 October 1891 defined the border with Basutoland more particularly. Hertslet prints no text of it (vol. 1, p. 216).",
       "precision": "day",
       "source": "theal-history-1873"
     }

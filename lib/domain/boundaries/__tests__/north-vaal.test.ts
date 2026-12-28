@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
-import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
 import {
   configShapesOf,
@@ -9,6 +8,7 @@ import {
   expectDashedSpans,
   expectShapeStart,
   noticeNames,
+  pinDateOf,
   sortedShapesOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
@@ -29,7 +29,6 @@ import {
   VOLKSRUST,
   VRYHEID,
 } from '@ks/lib/domain/boundaries/__tests__/points';
-import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { chainOf, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
 const REPUBLIC = 'south-african-republic';
@@ -79,7 +78,7 @@ describe('the South African Republic, Utrecht, Lydenburg and Zoutpansberg, 1852 
 
   // BND-02
   it('gives a Pin at Utrecht from 1850 to 1861 no republic first, then the three republics in order', () => {
-    const date = fuzzyDateOf('BET', '1850', '1861') as unknown as Pin['date'];
+    const date = pinDateOf('BET', '1850', '1861');
 
     expect(chainRowsOf(chainOf({ date }, date, UTRECHT, DATA))).toEqual([
       {

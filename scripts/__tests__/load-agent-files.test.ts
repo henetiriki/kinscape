@@ -13,7 +13,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
-import type { Job, RunJob, Step } from '@ks/scripts/__tests__/types';
+import type { Job, Step } from '@ks/scripts/__tests__/types';
 
 import { evaluate } from '@ks/scripts/__tests__/expression';
 import { ruleLines, section } from '@ks/scripts/__tests__/markdown';
@@ -1245,7 +1245,7 @@ describe('the thread group', () => {
     ['claude-run.yml', 'run', '${{ inputs.thread }}'],
     ['claude-build.yml', 'approve', '${{ github.event.pull_request.number }}'],
   ])('keeps each waiting job of %s %s in a queue', (file, job, number) => {
-    const { jobs } = parse(read(file)) as { jobs: Record<string, RunJob> };
+    const { jobs } = parse(read(file)) as { jobs: Record<string, Job> };
 
     expect(jobs[job].concurrency).toEqual({
       group: `thread-${number}`,

@@ -489,8 +489,8 @@ jobs:
   # Hands the issue back to the tech lead when a plan or build run ends on Claude's turn
   # (scripts/agent-return.mts): a plan with no PR, or a build whose PR is still a draft plan. It
   # follows the gate too, so a stop before `run` is covered. A build's `run` has the PR branch
-  # fetched, so this is its own job, with the script from main like the gate. A `run` that a
-  # person cancels hands nothing back: that person decides what comes next.
+  # fetched, so this is its own job, with the script from main like the gate. A cancelled `run`
+  # hands nothing back. A person cancels it, or GitHub cancels it past the 100-job queue limit.
   return:
     # The Actions graph shows this as "<caller job> / Return".
     name: Return

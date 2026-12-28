@@ -24,6 +24,8 @@ The callers pin `claude-run.yml` to a commit. The change to `run` goes live when
 
 The Bug says that the GitHub docs do not say how `queue: max` works in a reusable workflow. The plan run could not read the docs: the run denied `curl`. No test in the repo can run GitHub's queue, so only a live run proves it.
 
+The queue also changes a reason of [C501](../chores/C501-return-to-tech-lead.md). `return` skips a cancelled `run`, and C501 gave this reason: a newer run follows. That reason no longer holds. The skip stays, because a cancelled `run` has two causes: a person, or GitHub past the queue limit (see Risks). The `return` comment gives both.
+
 - **A.** Add `queue: max` to the two jobs that the Bug names: `run` of `claude-run.yml` and `approve` of `claude-build.yml`. After the pin PR merges, the tech lead runs the live check of _Order of work_ step 5. If GitHub rejects the key, revert the pin PR. Cost: two workflow edits and one live check.
 - **B.** Move the group from `run` to each of the five caller jobs that call `claude-run.yml`, with `queue: max`. Keep it on `approve`. A top-level workflow then holds the group, and the gate, own-PR and return jobs wait in it too. Cost: five more workflow edits, their comments, and the same live check.
 - **Other:** your own.
@@ -32,7 +34,7 @@ The Bug says that the GitHub docs do not say how `queue: max` works in a reusabl
 
 **D2 · The refresh group of `claude-unblock.yml`** · Decides: Tech lead
 
-The `refresh` job uses the group `refresh-<n>`, not `thread-<n>`. Its comment and the comment at `scripts/__tests__/load-agent-files.test.ts:1203` give a reason that this fix removes: a newer job replaces the waiting one.
+The `refresh` job uses the group `refresh-<n>`, not `thread-<n>`. Its comment and the comment at `scripts/__tests__/load-agent-files.test.ts:1203` give a reason that this fix removes: a newer job replaces the waiting one. [C457](../chores/C457-spec-refresh.md) recorded that reason.
 
 - **A.** Keep `refresh-<n>`. Reword the two comments with the reason that stays true: in `thread-<n>`, a refresh waits behind a plan run or a reply on the Spec. Cost: two comment edits.
 - **B.** Move `refresh` into `thread-<n>` with `queue: max`, so that a refresh never overlaps a reply on the Spec. The assertion at line 1204 changes. Cost: one more workflow edit and one test edit. A refresh then posts later.
@@ -53,7 +55,7 @@ The `refresh` job uses the group `refresh-<n>`, not `thread-<n>`. Its comment an
 | `.github/workflows/claude-run.yml`           | planned | changed       | `run`: the `concurrency` mapping with `group: thread-${{ inputs.thread }}` and `queue: max`. Reword the `return` comment: a newer run no longer cancels a waiting one |
 | `.github/workflows/claude-build.yml`         | planned | changed       | `approve`: the same mapping with `group: thread-${{ github.event.pull_request.number }}`. The comment says why the queue is there                                     |
 | `.github/workflows/claude-unblock.yml`       | planned | changed       | D2 A: reword the reason of the `refresh-<n>` group                                                                                                                    |
-| `scripts/__tests__/types.ts`                 | planned | changed       | `RunJob` gets the `concurrency` mapping                                                                                                                               |
+| `scripts/__tests__/types.ts`                 | planned | changed       | `Job` gets the `concurrency` mapping                                                                                                                                  |
 | `scripts/__tests__/load-agent-files.test.ts` | planned | changed       | A new `describe('the thread group')`: both jobs have the group `thread-<n>` and `queue: max`. D2 A: reword the comment at line 1203                                   |
 
 The three workflow rows are hand-back paths. The tech lead builds them in a local session.
@@ -88,3 +90,7 @@ The three workflow rows are hand-back paths. The tech lead builds them in a loca
 
 - The workflow-level groups of `claude-plan.yml` and `claude-build.yml`. A newer duplicate event there still replaces a waiting one, as their comments say.
 - A comment on the thread when GitHub cancels a run.
+
+## Deviations
+
+- `scripts/__tests__/types.ts`: the shared `Job` gets `concurrency`, not `RunJob`. The new test reads both jobs as `Job`.

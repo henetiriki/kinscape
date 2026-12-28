@@ -569,6 +569,12 @@
       "polity": "pondoland",
       "validFrom": 88467,
       "validTo": 88656
+    },
+    {
+      "name": "Walvis Bay",
+      "polity": "walvis-bay",
+      "validFrom": 82615,
+      "validTo": 84955
     }
   ],
   "parents": [
@@ -1454,6 +1460,12 @@
       "type": "colony",
       "validFrom": 88467,
       "validTo": 88656
+    },
+    {
+      "polity": "walvis-bay",
+      "type": "colony",
+      "validFrom": 82615,
+      "validTo": 84955
     }
   ]
 }

@@ -240,8 +240,10 @@
       pins: [[590, 722]]
     }
   };
-  const areaSvg = form => {
-    const view = VIEWS[form];
+  // The parts that the `areas` boards (1820) and the `contested` boards (1901) draw alike: the labels, the dotted line, the
+  // place and the Pin. `project` turns a point of a view into units of the drawing. The 1820 views hold those units, and
+  // the 1901 views hold [longitude, latitude]. `filters` is the land texture and the Pin halo, under the ids of one board.
+  const mapParts = (form, view, project = (x, y) => [x, y]) => {
     // One px of the board in units of the drawing.
     const u = view.box[2] / view.width;
     const text = (label, x, y, size, attributes) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size * u}" data-own="drawing" ${attributes}>${label}</text>`;
@@ -249,19 +251,31 @@
     const landHalo = `${halo} style="stroke: var(--map-label-halo-colour)`;
     // The map wraps a name at the width of a polity label (`map.area.max-width`), at its space. A name of more than 10 letters has two lines, centred on the label point.
     const nameLines = name => (name.length > 10 ? name.split(' ') : [name]);
-    const areaName = area => area[form].map(([x, y]) => nameLines(area.name).map((line, index, lines) => text(line.toUpperCase(), x, y + (index - (lines.length - 1) / 2) * 13 * u, 11, `font-style="italic" ${landHalo}; fill: var(--map-area-label); letter-spacing: ${1.32 * u}px"`)).join('')).join('');
-    const drawnAreas = AREAS.filter(area => area[form]);
+    const areaName = area => (area[form] ?? []).map(([x, y]) => nameLines(area.name).map((line, index, lines) => text(line.toUpperCase(), x, y + (index - (lines.length - 1) / 2) * 13 * u, 11, `font-style="italic" ${landHalo}; fill: var(--map-area-label); letter-spacing: ${1.32 * u}px"`)).join('')).join('');
     const dot = 'fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 5" vector-effect="non-scaling-stroke" style="stroke: var(--map-area-colour)"';
-    const place = ([name, x, y, anchor]) => `<circle cx="${x}" cy="${y}" r="${3.4 * u}" fill="#18211B" stroke="#ffffff" stroke-width="${1.6 * u}"></circle><text x="${x + (anchor === 'end' ? -8 : 8) * u}" y="${y + (anchor === 'end' ? -6 : 14) * u}" text-anchor="${anchor}" font-size="${12 * u}" font-weight="500" fill="#18211B" ${landHalo}">${name}</text>`;
+    const place = ([name, a, b, anchor]) => {
+      const [x, y] = project(a, b);
+      return `<circle cx="${x}" cy="${y}" r="${3.4 * u}" fill="#18211B" stroke="#ffffff" stroke-width="${1.6 * u}"></circle><text x="${x + (anchor === 'end' ? -8 : 8) * u}" y="${y + (anchor === 'end' ? -6 : 14) * u}" text-anchor="${anchor}" font-size="${12 * u}" font-weight="500" fill="#18211B" ${landHalo}">${name}</text>`;
+    };
     const k = 0.9167 * u;
-    const pin = ([x, y]) => `<path transform="translate(${x - 12 * k} ${y - 12 * k}) scale(${k})" d="M6 18V6H18V18Z" fill="#9A3B12" stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>`;
+    const pin = ([a, b]) => {
+      const [x, y] = project(a, b);
+      return `<path transform="translate(${x - 12 * k} ${y - 12 * k}) scale(${k})" d="M6 18V6H18V18Z" fill="#9A3B12" stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>`;
+    };
+    const filters = id => `<filter id="${id}Texture" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="5" seed="11"></feTurbulence><feDiffuseLighting surfaceScale="4" lighting-color="#ffffff" diffuseConstant="1.1"><feDistantLight azimuth="315" elevation="38"></feDistantLight></feDiffuseLighting></filter>
+        <filter id="${id}PinHalo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${6 * u}"></feGaussianBlur></filter>`;
+    return { areaName, dot, filters, landHalo, pin, place, project, text, u };
+  };
+  const areaSvg = form => {
+    const view = VIEWS[form];
+    const { areaName, dot, filters, landHalo, pin, place, text, u } = mapParts(form, view);
+    const drawnAreas = AREAS.filter(area => area[form]);
     const [haloX, haloY] = view.pins[view.pins.length - 1];
 
     return `<svg viewBox="${view.box.join(' ')}" width="${view.width}" height="${view.height}" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="Map of South Africa on 1820: the Cape Colony and the approximate areas of African polities">
       <defs>
         <clipPath id="areaLandClip"><path d="${LAND} L1202 -90 L63 -90 Z"></path></clipPath>
-        <filter id="areaTexture" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="5" seed="11"></feTurbulence><feDiffuseLighting surfaceScale="4" lighting-color="#ffffff" diffuseConstant="1.1"><feDistantLight azimuth="315" elevation="38"></feDistantLight></feDiffuseLighting></filter>
-        <filter id="areaPinHalo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${6 * u}"></feGaussianBlur></filter>
+        ${filters('area')}
       </defs>
       <rect x="-400" y="-100" width="2000" height="1300" fill="#C9D5D2"></rect>
       <path d="${LAND} L1202 -90 L63 -90 Z" fill="#E9EBE2"></path>
@@ -287,6 +301,9 @@
   // "Reading the map" on the `areas` boards, with the rows of the live map (`DRAWN_LEGEND_ROWS`).
   const areaLegend = () => window.React.createElement(window.KinScape.Legend, { rows: ['border', 'approximate', 'area', 'uncertain', 'inferred', 'noPlace', 'events'] });
 
+  // The two Boundaries rows of the `areas` and `contested` boards: [id, label, description].
+  const AFRICAN_ROWS = [['polities', 'Polities', 'Colonies, republics, provinces, homelands'], ['areas', 'African polities', 'Approximate areas on the Map date.']];
+
   // A click or tap in the Tyhume valley, where the colony and the Ngqika area both hold the point (MAP-07).
   const areas = {
     chain: [{ name: 'Cape Colony (British)', type: 'Colony' }, { name: 'Gaika (Ngqika)', type: 'Approximate area' }],
@@ -295,8 +312,7 @@
     point: { latitude: -32.66, longitude: 26.63 },
     // The click point of the desktop view, in px of the board.
     pointAt: { x: 1157, y: 512 },
-    // The two Boundaries rows: [id, label, description].
-    rows: [['polities', 'Polities', 'Colonies, republics, provinces, homelands'], ['areas', 'African polities', 'Approximate areas on the Map date.']],
+    rows: AFRICAN_ROWS,
     svg: areaSvg
   };
 
@@ -330,24 +346,18 @@
       pins: [[29.2, -27.0]]
     }
   };
+  // A point of a contested view, in px of its board.
+  const toBoard = (form, lon, lat) => {
+    const { box, height, width } = CONTESTED_VIEWS[form];
+    const [x, y] = lonLat(lon, lat);
+    return { x: Math.round((x - box[0]) / box[2] * width), y: Math.round((y - box[1]) / box[3] * height) };
+  };
   const contestedSvg = form => {
     const view = CONTESTED_VIEWS[form];
     const { areas, pols } = CONTESTED_SHAPES;
-    // One px of the board in units of the drawing.
-    const u = view.box[2] / view.width;
-    const text = (label, x, y, size, attributes) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size * u}" data-own="drawing" ${attributes}>${label}</text>`;
-    const landHalo = `paint-order="stroke" stroke-linejoin="round" stroke-width="${3 * u}" style="stroke: var(--map-label-halo-colour)`;
-    const nameLines = name => (name.length > 10 ? name.split(' ') : [name]);
-    const areaName = area => (area[form] ?? []).map(([x, y]) => nameLines(area.name).map((line, index, lines) => text(line.toUpperCase(), x, y + (index - (lines.length - 1) / 2) * 13 * u, 11, `font-style="italic" ${landHalo}; fill: var(--map-area-label); letter-spacing: ${1.32 * u}px"`)).join('')).join('');
+    const { areaName, dot, filters, landHalo, pin, place, text, u } = mapParts(form, view, lonLat);
     const drawnAreas = areas.filter(area => area[form]);
-    const dot = 'fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 5" vector-effect="non-scaling-stroke" style="stroke: var(--map-area-colour)"';
     const polity = (id, token) => `<path d="${pols[id].fill}" style="fill: var(--map-polity-${token})"></path>`;
-    const place = ([name, lon, lat, anchor]) => {
-      const [x, y] = lonLat(lon, lat);
-      return `<circle cx="${x}" cy="${y}" r="${3.4 * u}" fill="#18211B" stroke="#ffffff" stroke-width="${1.6 * u}"></circle><text x="${x + (anchor === 'end' ? -8 : 8) * u}" y="${y + (anchor === 'end' ? -6 : 14) * u}" text-anchor="${anchor}" font-size="${12 * u}" font-weight="500" fill="#18211B" ${landHalo}">${name}</text>`;
-    };
-    const k = 0.9167 * u;
-    const pin = ([lon, lat]) => { const [x, y] = lonLat(lon, lat); return `<path transform="translate(${x - 12 * k} ${y - 12 * k}) scale(${k})" d="M6 18V6H18V18Z" fill="#9A3B12" stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>`; };
     const ring = ([lon, lat]) => { const [x, y] = lonLat(lon, lat); return `<circle cx="${x}" cy="${y}" r="${16 * u}" fill="none" stroke="#264F29" stroke-width="2.5" vector-effect="non-scaling-stroke"></circle><circle cx="${x}" cy="${y}" r="${20.5 * u}" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2" vector-effect="non-scaling-stroke"></circle>`; };
     // A polity label: its lines, centred on the label point. `second` is the contested note under the name.
     const polityName = (id, lines, second) => {
@@ -366,8 +376,7 @@
     return `<svg viewBox="${view.box.join(' ')}" width="${view.width}" height="${view.height}" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="Map of South Africa on 14 June 1901: the Cape Colony, Natal, Basutoland and Swaziland, the Orange Free State and the South African Republic as contested claims, and the approximate areas of African polities">
       <defs>
         <clipPath id="contestedLandClip"><path d="${landPath}"></path></clipPath>
-        <filter id="contestedTexture" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="5" seed="11"></feTurbulence><feDiffuseLighting surfaceScale="4" lighting-color="#ffffff" diffuseConstant="1.1"><feDistantLight azimuth="315" elevation="38"></feDistantLight></feDiffuseLighting></filter>
-        <filter id="contestedPinHalo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${6 * u}"></feGaussianBlur></filter>
+        ${filters('contested')}
         <pattern id="contestedHatch" patternUnits="userSpaceOnUse" width="${9 * u}" height="${9 * u}" patternTransform="rotate(45)"><rect width="${3 * u}" height="${9 * u}" fill-opacity="0.34" style="fill: var(--map-hatch-colour)"></rect></pattern>
       </defs>
       <rect x="-400" y="-100" width="2000" height="1300" fill="#C9D5D2"></rect>
@@ -407,16 +416,18 @@
     legend: contestedLegend,
     point: { latitude: -25.7459, longitude: 28.1878 },
     // The click point of the desktop view, in px of the board.
-    pointAt: (([x, y]) => ({ x: Math.round((x - 330) / 900 * 1440), y: Math.round((y - 110) / 562.5 * 900) }))(lonLat(28.1878, -25.7459)),
+    pointAt: toBoard('desktop', 28.1878, -25.7459),
     // The Pin of the popup board, in px of the `pin` view, and the rows of its popup (step 8).
-    pinAt: (([x, y]) => ({ x: Math.round((x - 292.7) / 654.5 * 1440), y: Math.round((y - 405) / 409.1 * 900) }))(lonLat(26.2, -29.12)),
+    pinAt: toBoard('pin', 26.2, -29.12),
     pinChain: [
       { days: '1 January 1899 – 23 May 1900', name: 'Orange Free State', type: 'Republic' },
       { days: '24 May 1900 – 30 May 1902', name: 'Orange Free State', type: 'Republic · contested claim' },
       { days: '24 May 1900 – 30 May 1902', name: 'Orange River Colony', type: 'Colony · contested claim' },
       { days: '31 May 1902 – 31 December 1905', name: 'Orange River Colony', type: 'Colony' }
     ],
-    rows: [['polities', 'Polities', 'Colonies, republics, provinces, homelands'], ['areas', 'African polities', 'Approximate areas on the Map date.']],
+    rows: AFRICAN_ROWS,
+    // The span of the slider (plan D8): from the claims of 1900 to the end of 1901.
+    years: [{ from: 1900, to: 1901 }],
     svg: contestedSvg
   };
 

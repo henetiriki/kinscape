@@ -297,7 +297,7 @@ class Component extends DCLogic {
       dialogBody: dialog ? placeNamesBody(DIALOG_ROWS[variant], DIALOG_ALERT[variant]) : null,
       dock: h(K.DateDock, {
         contestedCount: 2,
-        contestedYears: [{ from: 1900, to: 1901 }],
+        contestedYears: claims.years,
         day,
         epochs: [1652, 1806, 1854, 1880, 1902, 1910, 1976, 1994].map(year => ({ year })).concat([{ label: 'Today', year: 2026 }]),
         lastDay: 136894,

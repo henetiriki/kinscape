@@ -146,7 +146,7 @@ class Component extends DCLogic {
     const areas = variant === 'areas';
     // A tap in Pretoria on 14 June 1901, where two claims hold the point (BND-04). The dock has only the hatched span (#1757 D3).
     const contest = variant === 'contested';
-    const dock = details => h(K.DateDock, { contestedYears: contest ? [{ from: 1900, to: 1901 }] : undefined, day: areas ? africa.day : chained ? 108842 : 91109, lastDay: 136894, onChange: noop, onPlay: noop, sheet: { expanded: details !== undefined, onExpandedChange: noop }, details });
+    const dock = details => h(K.DateDock, { contestedYears: contest ? claims.years : undefined, day: areas ? africa.day : chained ? 108842 : 91109, lastDay: 136894, onChange: noop, onPlay: noop, sheet: { expanded: details !== undefined, onExpandedChange: noop }, details });
     // The Pin popup sits in the Map date sheet, under the slider. It has no "Add a pin here" and no "Edit" (NFR-05).
     // The Place line board (EXP-04) draws the sample of Example Farm at Port Elizabeth. The phone line is plain text: it has no action.
     const placed = variant === 'popup-place';

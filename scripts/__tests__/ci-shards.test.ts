@@ -30,9 +30,9 @@ const shards = (job: string) =>
   Object.values(jobs[job]?.strategy?.matrix ?? {})[0]?.length;
 
 describe('the e2e jobs of ci.yml', () => {
-  it('runs 4 shards of chromium and fixture, and keeps the others running when one fails', () => {
+  it('runs 5 shards of chromium and fixture, and keeps the others running when one fails', () => {
     expect(jobs['e2e-shard']?.strategy?.['fail-fast']).toBe(false);
-    expect(shards('e2e-shard')).toBe(4);
+    expect(shards('e2e-shard')).toBe(5);
 
     const step = run('e2e-shard', 'npm run e2e');
 
@@ -127,9 +127,9 @@ describe('the design jobs of ci.yml', () => {
 });
 
 describe('the test jobs of ci.yml', () => {
-  it('runs 2 shards with no threshold, and keeps the blob report', () => {
+  it('runs 3 shards with no threshold, and keeps the blob report', () => {
     expect(jobs['test-shard']?.strategy?.['fail-fast']).toBe(false);
-    expect(shards('test-shard')).toBe(2);
+    expect(shards('test-shard')).toBe(3);
 
     const step = run('test-shard', 'npm test');
 
@@ -151,22 +151,39 @@ describe('the test jobs of ci.yml', () => {
     expect(upload?.with?.overwrite).toBe(true);
   });
 
-  it('runs the whole suite once in a shuffled order, with the run id as the seed', () => {
-    const job = jobs['test-shuffle'];
-    const step = run('test-shuffle', 'npm test');
+  it('runs the suite in 2 shuffled shards, with the run id as the seed', () => {
+    const job = jobs['test-shuffle-shard'];
+    const step = run('test-shuffle-shard', 'npm test');
 
     expect(step?.run).toBe(
-      'npm test -- --coverage.enabled=false --sequence.shuffle.files --sequence.shuffle.tests --sequence.seed=$SEED'
+      `npm test -- --coverage.enabled=false --sequence.shuffle.files --sequence.shuffle.tests --sequence.seed=$SEED ${SHARD}`
     );
     expect(step?.env).toEqual({
+      JOB_INDEX: '${{ strategy.job-index }}',
+      JOB_TOTAL: '${{ strategy.job-total }}',
       NO_COLOR: '1',
       SEED: '${{ github.run_id }}',
     });
     expect(job?.if).toBe(jobs.image?.if);
-    expect(job).not.toHaveProperty('strategy');
+    expect(job?.strategy?.['fail-fast']).toBe(false);
+    expect(shards('test-shuffle-shard')).toBe(2);
     expect(job).not.toHaveProperty('needs');
     expect(job).not.toHaveProperty('permissions');
     expect(JSON.stringify(job?.steps)).not.toContain('ci-postgres');
+  });
+
+  it('keeps the check test-shuffle as a gate that fails unless every shard succeeds', () => {
+    const gate = jobs['test-shuffle'];
+
+    expect(gate?.needs).toBe('test-shuffle-shard');
+    expect(gate?.permissions).toEqual({});
+    expect(gate?.if).toBe(jobs.coverage?.if);
+    expect(JSON.stringify(gate?.steps)).toContain(
+      'needs.test-shuffle-shard.result'
+    );
+    expect(
+      gate?.steps?.some(step => step.uses?.startsWith('actions/checkout'))
+    ).toBe(false);
   });
 
   it('merges the reports, so the 100% thresholds of vitest.config.mts apply to the whole', () => {

@@ -1,5 +1,7 @@
 /** Points of the tests that read the data of `main`, and the ids of the Natal, Trek, Orange–Vaal and North-of-the-Vaal Polities that some of them read. */
 export { JOHANNESBURG } from '@ks/lib/design/samples.mts';
+/** Alice, in the district of Victoria East. */
+export const ALICE = { latitude: -32.79, longitude: 26.83 };
 export const BARBERTON = { latitude: -25.7886, longitude: 31.0517 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
 export const BARKLY_EAST = { latitude: -30.9667, longitude: 27.55 };
@@ -16,7 +18,10 @@ export const BOETSAP = { latitude: -27.971, longitude: 24.45 };
 export const BOSHOF = { latitude: -28.55, longitude: 25.2333 };
 export const BUSHBUCKRIDGE = { latitude: -24.82, longitude: 31.26 };
 export const BUTTERWORTH = { latitude: -32.3333, longitude: 28.1333 };
+/** Cala. Wikipedia gives 31°31′23″S 27°41′53″E. */
+export const CALA = { latitude: -31.523, longitude: 27.698 };
 export const CAMPBELL = { latitude: -28.8, longitude: 23.7 };
+export const CATHCART = { latitude: -32.29, longitude: 27.14 };
 /** A place that the republic holds from 1881-08-08. The claimed lines of 1852 left it outside from 1871-10-27 to then. */
 export const CHRISTIANA = { latitude: -27.92, longitude: 25.17 };
 export const COFIMVABA = { latitude: -32.0167, longitude: 27.5833 };
@@ -50,6 +55,8 @@ export const HLUHLUWE = { latitude: -28.0167, longitude: 32.2833 };
 export const HOEDSPRUIT = { latitude: -24.35, longitude: 30.95 };
 export const IDUTYWA = { latitude: -32.1, longitude: 28.3 };
 export const IXOPO = { latitude: -30.15, longitude: 30.0667 };
+/** Kaapmuiden. Wikipedia gives 25°31′55″S 31°19′59″E. */
+export const KAAPMUIDEN = { latitude: -25.532, longitude: 31.333 };
 export const KANYE = { latitude: -24.98, longitude: 25.35 };
 export const KENHARDT = { latitude: -29.35, longitude: 21.15 };
 export const KENTANI = { latitude: -32.5, longitude: 28.3167 };
@@ -86,17 +93,22 @@ export const MASERU = { latitude: -29.3167, longitude: 27.4833 };
 export const MATATIELE = { latitude: -30.3333, longitude: 28.8167 };
 export const MEMEL = { latitude: -27.6667, longitude: 29.5667 };
 export const MIDDELBURG = { latitude: -25.768, longitude: 29.455 };
+export const MIDDLEDRIFT = { latitude: -32.8, longitude: 26.98 };
 export const MOCHUDI = { latitude: -24.417, longitude: 26.15 };
 /** Mojaji's place. Unchecked. */
 export const MODJADJI = { latitude: -23.66, longitude: 30.16 };
 export const MOLEPOLOLE = { latitude: -24.403, longitude: 25.514 };
 export const MOUNT_AYLIFF = { latitude: -30.8, longitude: 29.3667 };
+/** Mount Coke. Wikipedia gives 32°58′44″S 27°25′52″E. */
+export const MOUNT_COKE = { latitude: -32.979, longitude: 27.431 };
 export const MOUNT_FLETCHER = { latitude: -30.6833, longitude: 28.5167 };
 export const MOUNT_FRERE = { latitude: -30.9, longitude: 28.9833 };
 export const MTHATHA = { latitude: -31.588, longitude: 28.784 };
 export const MUSINA = { latitude: -22.3394, longitude: 30.0417 };
 /** A place north of the Pongolo, beside the Usutu: Zululand holds it from 1895-04-23. */
 export const NDUMO = { latitude: -26.93, longitude: 32.25 };
+/** Nelspruit. */
+export const NELSPRUIT = { latitude: -25.4745, longitude: 30.9703 };
 export const NEWCASTLE = { latitude: -27.7577, longitude: 29.9318 };
 export const NONGOMA = { latitude: -27.8964, longitude: 31.6469 };
 export const NQUTU = { latitude: -28.2167, longitude: 30.6833 };
@@ -133,6 +145,8 @@ export const SINTHUMULE = { latitude: -22.85, longitude: 30.05 };
 export const SODWANA_BAY = { latitude: -27.54, longitude: 32.67 };
 /** A place that Stellaland holds until 1884-08-08, and the London line then gives to the Transvaal. */
 export const STELLALAND_EAST = { latitude: -27.25, longitude: 25.04 };
+/** Steynsdorp. Wikipedia gives 26°07′59″S 30°58′59″E. It lies outside Swaziland, west of its border. */
+export const STEYNSDORP = { latitude: -26.133, longitude: 30.983 };
 /** A place in the strip that Griqualand West gives back to the Free State on 1876-12-11. */
 export const STRIP = { latitude: -28.55, longitude: 24.87 };
 /** A place north of the Swakop: Walvis Bay never holds it. */
@@ -146,6 +160,8 @@ export const TSOLO = { latitude: -31.3, longitude: 28.7667 };
 /** A town on the Libombo, north of the Mkuze: Zululand holds it from 1888-12-09. */
 export const UBOMBO = { latitude: -27.5667, longitude: 32.0833 };
 export const ULUNDI = { latitude: -28.3333, longitude: 31.4167 };
+/** Umzimkulu. Wikipedia gives 30°15′47″S 29°56′24″E. */
+export const UMZIMKULU = { latitude: -30.263, longitude: 29.94 };
 export const UPINGTON = { latitude: -28.45, longitude: 21.25 };
 export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
 /** Valtyn Makapan's place. Unchecked. */

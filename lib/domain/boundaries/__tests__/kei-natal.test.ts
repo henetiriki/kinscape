@@ -4,7 +4,8 @@ import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
   configShapesOf,
-  holds,
+  expectDashedSpans,
+  expectShapeStart,
   namesAt,
   noticeNames,
   rowsOfAt,
@@ -34,7 +35,7 @@ import {
   TSOLO,
   WILLOWVALE,
 } from '@ks/lib/domain/boundaries/__tests__/points';
-import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 const EAST = 'griqualand-east';
 const TRANSKEI = 'transkeian-territories';
@@ -111,28 +112,22 @@ describe('Griqualand East, the Transkeian Territories and Pondoland, 1873 to 189
   it.each(STARTS)(
     'starts the shape of %s (%s) with the places inside and outside',
     (date, polity, inside, outside) => {
-      expect(
-        SHAPES.filter(shape => shape.polity === polity).map(({ validFrom }) =>
-          fromDay(validFrom)
-        )
-      ).toContain(date);
       for (const place of inside) {
-        expect(holds(polity, place, date)).toBe(true);
-      }
-      for (const place of outside) {
-        expect(holds(polity, place, date)).toBe(false);
+        for (const other of outside) {
+          expectShapeStart(SHAPES, [date, polity, place, other]);
+        }
       }
     }
   );
 
   // BND-01
   it.each([
-    '1873-10-22',
-    '1878-10-28',
-    '1886-10-24',
-    '1875-12-24',
-    '1884-09-14',
-    '1894-06-01',
+    ...new Set([
+      ...STARTS.map(([date]) => date),
+      '1884-09-14',
+      '1886-10-24',
+      '1894-06-01',
+    ]),
   ])('holds no part of the Rode Valley on %s', date => {
     expect(rowsOfAt(KEI_NATAL, RODE_VALLEY, date)).toEqual([]);
   });
@@ -140,26 +135,21 @@ describe('Griqualand East, the Transkeian Territories and Pondoland, 1873 to 189
   // BND-05, MAP-01
   it('draws each shape dashed, with the days of the Spec', () => {
     expect(SHAPES).toHaveLength(14);
-    expect(
-      SHAPES.map(
-        ({ confidence, polity, validFrom, validTo }) =>
-          `${polity} ${fromDay(validFrom)} to ${fromDay(validTo!)} ${confidence}`
-      )
-    ).toEqual([
-      `${EAST} 1873-10-22 to 1874-10-16 low`,
-      `${EAST} 1874-10-16 to 1875-11-01 low`,
-      `${EAST} 1875-11-01 to 1876-03-01 low`,
-      `${TRANSKEI} 1875-12-24 to 1878-02-28 low`,
-      `${EAST} 1876-03-01 to 1878-10-28 low`,
-      `${TRANSKEI} 1878-02-28 to 1878-09-01 low`,
-      `${TRANSKEI} 1878-09-01 to 1878-09-04 low`,
-      `${TRANSKEI} 1878-09-04 to 1878-09-30 low`,
-      `${TRANSKEI} 1878-09-30 to 1879-10-01 low`,
-      `${EAST} 1878-10-28 to 1879-10-01 low`,
-      `${EAST} 1879-10-01 to 1886-10-25 low`,
-      `${TRANSKEI} 1879-10-01 to 1884-09-15 low`,
-      `${TRANSKEI} 1884-09-15 to 1885-08-26 low`,
-      `${PONDOLAND} 1894-03-20 to 1894-09-25 low`,
+    expectDashedSpans(SHAPES, [
+      `${EAST} 1873-10-22 to 1874-10-16`,
+      `${EAST} 1874-10-16 to 1875-11-01`,
+      `${EAST} 1875-11-01 to 1876-03-01`,
+      `${TRANSKEI} 1875-12-24 to 1878-02-28`,
+      `${EAST} 1876-03-01 to 1878-10-28`,
+      `${TRANSKEI} 1878-02-28 to 1878-09-01`,
+      `${TRANSKEI} 1878-09-01 to 1878-09-04`,
+      `${TRANSKEI} 1878-09-04 to 1878-09-30`,
+      `${TRANSKEI} 1878-09-30 to 1879-10-01`,
+      `${EAST} 1878-10-28 to 1879-10-01`,
+      `${EAST} 1879-10-01 to 1886-10-25`,
+      `${TRANSKEI} 1879-10-01 to 1884-09-15`,
+      `${TRANSKEI} 1884-09-15 to 1885-08-26`,
+      `${PONDOLAND} 1894-03-20 to 1894-09-25`,
     ]);
   });
 
@@ -173,13 +163,16 @@ describe('Griqualand East, the Transkeian Territories and Pondoland, 1873 to 189
 
   // BND-05
   it('gives Griqualand East and Basutoland one line for their border', () => {
-    const uses = (polity: string, from: string) =>
-      configShapesOf([polity])
-        .find(shape => shape.from === from)!
-        .lines.includes('-drakensberg-lesotho') ||
-      configShapesOf([polity])
-        .find(shape => shape.from === from)!
-        .lines.includes('drakensberg-lesotho');
+    const uses = (polity: string, from: string) => {
+      const { lines } = configShapesOf([polity]).find(
+        shape => shape.from === from
+      )!;
+
+      return (
+        lines.includes('-drakensberg-lesotho') ||
+        lines.includes('drakensberg-lesotho')
+      );
+    };
 
     expect(uses(EAST, '1876-03-01')).toBe(true);
     expect(uses('lesotho', '1871-11-03')).toBe(true);
@@ -246,6 +239,11 @@ describe('Griqualand East, the Transkeian Territories and Pondoland, 1873 to 189
     expect(noteOf(TRANSKEI, '1878-09-04')).toContain('31 August 1878');
     expect(noteOf(TRANSKEI, '1878-09-30')).toContain('30 September 1878');
     expect(noteOf(TRANSKEI, '1879-10-01')).toContain('1 October 1879');
+    for (const from of ['1878-09-30', '1879-10-01', '1884-09-15']) {
+      expect(noteOf(TRANSKEI, from)).toContain(
+        'paid for the west strip on 30 September 1878 (p. 180)'
+      );
+    }
     expect(noteOf(PONDOLAND, '1894-03-20')).toContain('17 and 19 March 1894');
   });
 });

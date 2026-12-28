@@ -447,6 +447,35 @@ it.each(['1884-01-01', '1884-09-01', '1886-01-01', '1892-01-01'])(
 );
 
 // BND-05
+// The Natal borders are not drawn until M4.4.8 (#1723) draws Natal.
+it('draws the border that Griqualand East shares with Basutoland solid on 1877-01-01, and each other land border of Griqualand East and the Transkeian Territories dashed', async () => {
+  const shared = await confidenceBetween(
+    '1877-01-01',
+    'griqualand-east',
+    'lesotho'
+  );
+  const own = await landConfidence(
+    '1877-01-01',
+    owners =>
+      (owners.includes('griqualand-east') ||
+        owners.includes('transkeian-territories')) &&
+      !owners.includes('lesotho')
+  );
+
+  expect(distinct(shared)).toEqual(new Set(['high']));
+  expect(distinct(own)).toEqual(new Set(['low']));
+});
+
+// BND-05
+it('draws each land border of Pondoland dashed on 1894-06-01', async () => {
+  const pondoland = await landConfidence('1894-06-01', owners =>
+    owners.includes('pondoland')
+  );
+
+  expect(distinct(pondoland)).toEqual(new Set(['low']));
+});
+
+// BND-05
 it('draws the land border of the Cape dashed, and no line on its coast, on 1750-01-01', async () => {
   const lines = await linesOn('1750-01-01');
   const drawn = new Set(edgesOfLines(lines));

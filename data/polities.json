@@ -551,6 +551,24 @@
       "polity": "british-bechuanaland",
       "validFrom": 85374,
       "validTo": 89073
+    },
+    {
+      "name": "Griqualand East",
+      "polity": "griqualand-east",
+      "validFrom": 81013,
+      "validTo": 85764
+    },
+    {
+      "name": "Transkeian Territories",
+      "polity": "transkeian-territories",
+      "validFrom": 81806,
+      "validTo": 85339
+    },
+    {
+      "name": "Pondoland",
+      "polity": "pondoland",
+      "validFrom": 88467,
+      "validTo": 88656
     }
   ],
   "parents": [
@@ -1418,6 +1436,24 @@
       "type": "colony",
       "validFrom": 85374,
       "validTo": 89073
+    },
+    {
+      "polity": "griqualand-east",
+      "type": "colony",
+      "validFrom": 81013,
+      "validTo": 85764
+    },
+    {
+      "polity": "transkeian-territories",
+      "type": "colony",
+      "validFrom": 81806,
+      "validTo": 85339
+    },
+    {
+      "polity": "pondoland",
+      "type": "colony",
+      "validFrom": 88467,
+      "validTo": 88656
     }
   ]
 }

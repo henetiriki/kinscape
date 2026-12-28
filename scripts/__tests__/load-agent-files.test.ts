@@ -1200,7 +1200,7 @@ describe('the refresh job of claude-unblock.yml', () => {
     const { refresh, unblock } = jobs();
 
     expect(refresh.needs).toBe('unblock');
-    // Not `thread-<n>`: it would queue with, and replace, the @claude runs on the Spec.
+    // Not `thread-<n>`: a refresh waits behind a plan run or a reply on the Spec there.
     expect(refresh.concurrency).toBe('refresh-${{ matrix.spec.number }}');
     expect(refresh.if).toContain('!cancelled()');
     expect(refresh.if).toContain("needs.unblock.outputs.unblocked != '[]'");
@@ -1236,6 +1236,21 @@ describe('the refresh job of claude-unblock.yml', () => {
 
     expect(at('"No drift from the blockers."')).toBeLessThan(closing);
     expect(section.slice(closing)).toContain('after the Spec-check lines');
+  });
+});
+
+// A newer job in a group cancels the one that waits, unless the group has `queue: max`.
+describe('the thread group', () => {
+  it.each([
+    ['claude-run.yml', 'run', '${{ inputs.thread }}'],
+    ['claude-build.yml', 'approve', '${{ github.event.pull_request.number }}'],
+  ])('keeps each waiting job of %s %s in a queue', (file, job, number) => {
+    const { jobs } = parse(read(file)) as { jobs: Record<string, Job> };
+
+    expect(jobs[job].concurrency).toEqual({
+      group: `thread-${number}`,
+      queue: 'max',
+    });
   });
 });
 

@@ -177,8 +177,11 @@ jobs:
     needs: [gate, own]
     # A skipped gate skips its dependants unless the condition names a status function.
     if: ${{ !cancelled() && (inputs.kind == 'respond' || needs.gate.result == 'success' && needs.gate.outputs.go == 'true') }}
-    # One run per thread at a time, so a reply, a revision and a build never overlap.
-    concurrency: thread-${{ inputs.thread }}
+    # One run per thread at a time, so a reply, a revision and a build never overlap. `queue: max`
+    # keeps each waiting run: with no queue, a newer run cancels the one that waits.
+    concurrency:
+      group: thread-${{ inputs.thread }}
+      queue: max
     # A stuck agent stops here. `Run Claude Code` stops at 45 minutes. The setup steps use a part of
     # the five minutes left, and the steps with `if: always()` use the rest.
     timeout-minutes: 50
@@ -486,8 +489,8 @@ jobs:
   # Hands the issue back to the tech lead when a plan or build run ends on Claude's turn
   # (scripts/agent-return.mts): a plan with no PR, or a build whose PR is still a draft plan. It
   # follows the gate too, so a stop before `run` is covered. A build's `run` has the PR branch
-  # fetched, so this is its own job, with the script from main like the gate. A `run` cancelled
-  # by a newer queued one hands nothing back: the newer run is still to come.
+  # fetched, so this is its own job, with the script from main like the gate. A cancelled `run`
+  # hands nothing back. A person cancels it, or GitHub cancels it past the 100-job queue limit.
   return:
     # The Actions graph shows this as "<caller job> / Return".
     name: Return

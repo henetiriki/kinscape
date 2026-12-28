@@ -1,5 +1,6 @@
 // A job of a workflow, as the tests read it from the YAML.
 export type Job = {
+  concurrency?: { group: string; queue?: string } | string;
   if?: string;
   needs?: string | string[];
   outputs?: Record<string, string>;

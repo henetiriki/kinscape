@@ -10,6 +10,10 @@ export const BOSHOF = { latitude: -28.55, longitude: 25.2333 };
 export const DOUGLAS = { latitude: -29.05, longitude: 23.77 };
 export const ESHOWE = { latitude: -28.8946, longitude: 31.4619 };
 export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
+/** A place that Goshen holds from 1882-10-24 to 1885-03-10, and that Stellaland shares west of the London line. */
+export const GOSHEN_WEST = { latitude: -26.1, longitude: 25.3 };
+/** A place that Goshen holds in 1882 only: the London line of 1884-08-08 gives it to the Transvaal. */
+export const GOSHEN_EAST = { latitude: -26.4, longitude: 25.4 };
 export const HARDING = { latitude: -30.5833, longitude: 29.8833 };
 export const HOEDSPRUIT = { latitude: -24.35, longitude: 30.95 };
 export const IXOPO = { latitude: -30.15, longitude: 30.0667 };
@@ -20,6 +24,8 @@ export const LADYSMITH = { latitude: -28.5586, longitude: 29.779 };
 export const LEPHALALE = { latitude: -23.6667, longitude: 27.75 };
 export const LERIBE = { latitude: -28.8667, longitude: 28.05 };
 export const LYDENBURG = { latitude: -25.0961, longitude: 30.4528 };
+/** The town, as in `data/`: the Bartholomew map of 1885 prints no Mafeking. */
+export const MAHIKENG = { latitude: -25.8652, longitude: 25.6443 };
 export const MAFETENG = { latitude: -29.8167, longitude: 27.25 };
 export const MANZINI = { latitude: -26.4833, longitude: 31.3667 };
 export const MASERU = { latitude: -29.3167, longitude: 27.4833 };
@@ -27,6 +33,8 @@ export const MEMEL = { latitude: -27.6667, longitude: 29.5667 };
 export const MUSINA = { latitude: -22.3394, longitude: 30.0417 };
 export const NEWCASTLE = { latitude: -27.7577, longitude: 29.9318 };
 export const NONGOMA = { latitude: -27.8964, longitude: 31.6469 };
+/** A place north of the 25th parallel that British Bechuanaland does not hold from 1891-05-08 to 1895-11-15. */
+export const NORTH_CORNER = { latitude: -24.95, longitude: 20.05 };
 export const OHRIGSTAD = { latitude: -24.6866, longitude: 30.5732 };
 export const PHALABORWA = { latitude: -23.943, longitude: 31.141 };
 export const PIETERMARITZBURG = { latitude: -29.6006, longitude: 30.3794 };
@@ -35,14 +43,19 @@ export const POTCHEFSTROOM = { latitude: -26.7167, longitude: 27.1 };
 export const PRETORIA = { latitude: -25.7479, longitude: 28.2293 };
 export const QUTHING = { latitude: -30.4, longitude: 27.7 };
 export const RUSTENBURG = { latitude: -25.6672, longitude: 27.2424 };
+/** A place that Stellaland holds until 1884-08-08, and the London line then gives to the Transvaal. */
+export const STELLALAND_EAST = { latitude: -27.25, longitude: 25.04 };
 /** A place in the strip that Griqualand West gives back to the Free State on 1876-12-11. */
 export const STRIP = { latitude: -28.55, longitude: 24.87 };
 export const TAUNG = { latitude: -27.5667, longitude: 24.7667 };
 export const THABA_NCHU = { latitude: -29.2, longitude: 26.8333 };
 export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
 export const VOLKSRUST = { latitude: -27.3667, longitude: 29.8833 };
+export const VRYBURG = { latitude: -26.95, longitude: 24.73 };
 export const VRYHEID = { latitude: -27.7692, longitude: 30.7917 };
 export const WEPENER = { latitude: -29.7333, longitude: 27.0333 };
+/** A place on the lower Molopo side: British Bechuanaland holds it from 1891-05-08, and not before. */
+export const WEST_OF_MOLOPO = { latitude: -26.7, longitude: 20.3 };
 export const WINBURG = { latitude: -28.5, longitude: 27.0 };
 export const ZASTRON = { latitude: -30.2967, longitude: 27.0833 };
 export const ZEERUST = { latitude: -25.5424, longitude: 26.0827 };
@@ -61,3 +74,5 @@ export const NORTH_VAAL = [
   'utrecht',
   'zoutpansberg',
 ];
+/** The Polities that the Spec of Stellaland, Goshen and British Bechuanaland draws. */
+export const BECHUANALAND = ['british-bechuanaland', 'goshen', 'stellaland'];

@@ -64,9 +64,11 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
     [VRYHEID, '1886-01-01', [['Nieuwe Republiek', 'Republic']]],
     [MANZINI, '1896-01-01', [['Swaziland', 'Protectorate']]],
   ])(
-    'gives the popup of %j on %s the rows %j, with no parent',
+    'shows the popup of %j on %s with the rows %j and no parent',
     (point, date, rows) => {
-      expect(popupRowsAt(point, date)).toEqual(rows);
+      const shown = popupRowsAt(point, date);
+
+      expect(shown).toEqual(rows);
     }
   );
 
@@ -199,16 +201,19 @@ describe('the Transvaal, the Nieuwe Republiek and Swaziland, 1871 to 1899', () =
 
   // BND-01, NFR-08
   it('cites a source and a page for each shape, and the precision day', () => {
-    expect(CONFIGS).toHaveLength(6);
-    expect(CONFIGS.map(({ precision }) => precision)).toEqual(
-      Array<string>(6).fill('day')
+    const cited = CONFIGS.map(({ note, precision, source }) => ({
+      page: /\bHertslet, vol\. 1, pp?\. \d/.test(note),
+      precision,
+      source,
+    }));
+
+    expect(cited).toEqual(
+      Array.from({ length: 6 }, () => ({
+        page: true,
+        precision: 'day',
+        source: 'hertslet-africa',
+      }))
     );
-    expect(CONFIGS.map(({ source }) => source)).toEqual(
-      Array<string>(6).fill('hertslet-africa')
-    );
-    expect(
-      CONFIGS.map(({ note }) => /\bHertslet, vol\. 1, pp?\. \d/.test(note))
-    ).toEqual(Array<boolean>(6).fill(true));
   });
 
   // BND-01

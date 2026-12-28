@@ -43,10 +43,10 @@ describe('loadAppData', () => {
   it("loads the repo's data without errors", () => {
     const data = loadAppData();
 
-    expect(data.polities).toHaveLength(95);
+    expect(data.polities).toHaveLength(97);
     expect(data.boundaries).toHaveLength(339);
-    expect(data.names).toHaveLength(111);
-    expect(data.types).toHaveLength(99);
+    expect(data.names).toHaveLength(113);
+    expect(data.types).toHaveLength(101);
     expect(data.parents).toHaveLength(16);
     expect(data.sources.length).toBeGreaterThan(0);
   });
@@ -55,6 +55,32 @@ describe('loadAppData', () => {
     const { names, parents, types } = loadAppData();
     const on = <T extends Validity>(rows: T[], isoDate: string) =>
       rows.filter(row => isCurrentOn(row, toDay(isoDate)));
+
+    // BND-01
+    it('names the two colonies of 1900 as colonies with no parent', () => {
+      const rows = [
+        ['orange-river-colony', 'Orange River Colony', '1900-05-24'],
+        ['transvaal-colony', 'Transvaal Colony', '1900-09-01'],
+      ];
+
+      for (const [id, name, from] of rows) {
+        expect(
+          names.filter(({ polity }) => polity === id).map(row => row.name)
+        ).toEqual([name]);
+        expect(names.find(({ polity }) => polity === id)?.validFrom).toBe(
+          toDay(from)
+        );
+        expect(names.find(({ polity }) => polity === id)?.validTo).toBe(
+          toDay('1910-05-31')
+        );
+        expect(
+          types
+            .filter(({ polity }) => polity === id)
+            .map(({ type, validFrom, validTo }) => [type, validFrom, validTo])
+        ).toEqual([['colony', toDay(from), toDay('1910-05-31')]]);
+        expect(parents.filter(({ child }) => child === id)).toEqual([]);
+      }
+    });
 
     // BND-03
     it('gives the Orange Free State South Africa as its parent in 1950', () => {

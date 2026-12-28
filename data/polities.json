@@ -505,6 +505,18 @@
       "validTo": 125029
     },
     {
+      "name": "Orange River Colony",
+      "polity": "orange-river-colony",
+      "validFrom": 90723,
+      "validTo": 94382
+    },
+    {
+      "name": "Transvaal Colony",
+      "polity": "transvaal-colony",
+      "validFrom": 90823,
+      "validTo": 94382
+    },
+    {
       "name": "Magwamba (Tsonga)",
       "polity": "tsonga",
       "validFrom": 67204,
@@ -956,6 +968,9 @@
       "id": "orange-free-state-republic"
     },
     {
+      "id": "orange-river-colony"
+    },
+    {
       "id": "orange-river-sovereignty"
     },
     {
@@ -1017,6 +1032,9 @@
     },
     {
       "id": "transvaal"
+    },
+    {
+      "id": "transvaal-colony"
     },
     {
       "id": "tsonga"
@@ -1484,6 +1502,18 @@
       "type": "province",
       "validFrom": 94382,
       "validTo": 125029
+    },
+    {
+      "polity": "orange-river-colony",
+      "type": "colony",
+      "validFrom": 90723,
+      "validTo": 94382
+    },
+    {
+      "polity": "transvaal-colony",
+      "type": "colony",
+      "validFrom": 90823,
+      "validTo": 94382
     },
     {
       "polity": "tsonga",

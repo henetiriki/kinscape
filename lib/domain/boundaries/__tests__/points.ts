@@ -3,16 +3,26 @@ export { JOHANNESBURG } from '@ks/lib/design/samples.mts';
 export const BARBERTON = { latitude: -25.7886, longitude: 31.0517 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
 export const BARKLY_EAST = { latitude: -30.9667, longitude: 27.55 };
+export const BARKLY_WEST = { latitude: -28.538, longitude: 24.519 };
 export const BEERSHEBA = { latitude: -30.06, longitude: 26.74 };
 export const BETHLEHEM = { latitude: -28.2308, longitude: 28.3072 };
 export const BETHULIE = { latitude: -30.4967, longitude: 25.9731 };
 export const BLOEMFONTEIN = { latitude: -29.0852, longitude: 26.1596 };
+/** A place in the east end of the Blouberg. Unchecked. */
+export const BLOUBERG_EAST = { latitude: -23.03, longitude: 29.17 };
+/** A place in the west of the Blouberg. Unchecked. */
+export const BLOUBERG_WEST = { latitude: -23.12, longitude: 28.88 };
 export const BOETSAP = { latitude: -27.971, longitude: 24.45 };
 export const BOSHOF = { latitude: -28.55, longitude: 25.2333 };
+export const BUSHBUCKRIDGE = { latitude: -24.82, longitude: 31.26 };
 export const BUTTERWORTH = { latitude: -32.3333, longitude: 28.1333 };
+export const CAMPBELL = { latitude: -28.8, longitude: 23.7 };
 /** A place that the republic holds from 1881-08-08. The claimed lines of 1852 left it outside from 1871-10-27 to then. */
 export const CHRISTIANA = { latitude: -27.92, longitude: 25.17 };
 export const COFIMVABA = { latitude: -32.0167, longitude: 27.5833 };
+export const DELPORTSHOOP = { latitude: -28.417, longitude: 24.3 };
+export const DINOKANA = { latitude: -25.447, longitude: 25.863 };
+export const DITHAKONG = { latitude: -27.083, longitude: 23.85 };
 /** A place that the Cape holds from 1853-01-01, with the division of Queenstown, and not before. */
 export const DORDRECHT = { latitude: -31.37, longitude: 27.05 };
 export const DOUGLAS = { latitude: -29.05, longitude: 23.77 };
@@ -21,26 +31,39 @@ export const ELLIOT = { latitude: -31.33, longitude: 27.85 };
 export const ELLIOTDALE = { latitude: -31.9833, longitude: 28.6833 };
 export const ESHOWE = { latitude: -28.8946, longitude: 31.4619 };
 export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
+export const GIBEON = { latitude: -25.124, longitude: 17.766 };
+export const GOBABIS = { latitude: -22.433, longitude: 18.967 };
+/** Albasini's place east of Schoemansdal. Unchecked. */
+export const GOEDEWENSCH = { latitude: -23, longitude: 30.2 };
 /** A place that Goshen holds from 1882-10-24 to 1885-03-10. It is west of the London line, so it stays in Goshen after 1884-08-08. */
 export const GOSHEN_WEST = { latitude: -26.1, longitude: 25.3 };
 /** A place that Goshen holds in 1882 only: the London line of 1884-08-08 gives it to the Transvaal. */
 export const GOSHEN_EAST = { latitude: -26.4, longitude: 25.4 };
+export const GROOT_MARICO = { latitude: -25.588, longitude: 26.401 };
+export const HANGLIP = { latitude: -22.996, longitude: 29.883 };
 export const HARDING = { latitude: -30.5833, longitude: 29.8833 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31: the reserve of Wittebergen. */
 export const HERSCHEL = { latitude: -30.6167, longitude: 27.1833 };
+export const HEUNINGVLEI = { latitude: -26.291, longitude: 23.182 };
 export const HOEDSPRUIT = { latitude: -24.35, longitude: 30.95 };
 export const IDUTYWA = { latitude: -32.1, longitude: 28.3 };
 export const IXOPO = { latitude: -30.15, longitude: 30.0667 };
+export const KANYE = { latitude: -24.98, longitude: 25.35 };
+export const KENHARDT = { latitude: -29.35, longitude: 21.15 };
 export const KENTANI = { latitude: -32.5, longitude: 28.3167 };
 export const KIMBERLEY = { latitude: -28.7283, longitude: 24.7499 };
 export const KOKSTAD = { latitude: -30.55, longitude: 29.42 };
+/** Moshete's place south of the Molopo. Unchecked. */
+export const KUNANA = { latitude: -26.05, longitude: 25.35 };
 export const KURUMAN = { latitude: -27.45, longitude: 23.4333 };
 /** A place in the north-east land that the Cape gets with the shape of 1850-07-31. */
 export const LADY_GREY = { latitude: -30.71, longitude: 27.21 };
 export const LADYSMITH = { latitude: -28.5586, longitude: 29.779 };
 export const LEPHALALE = { latitude: -23.6667, longitude: 27.75 };
 export const LERIBE = { latitude: -28.8667, longitude: 28.05 };
+export const LETSITELE = { latitude: -23.883, longitude: 30.4 };
 export const LIBODE = { latitude: -31.55, longitude: 29.0333 };
+export const LOUIS_TRICHARDT = { latitude: -23.05, longitude: 29.9 };
 export const LOUWSBURG = { latitude: -27.5833, longitude: 31.35 };
 export const LUSIKISIKI = { latitude: -31.3667, longitude: 29.5833 };
 export const LYDENBURG = { latitude: -25.0961, longitude: 30.4528 };
@@ -48,11 +71,21 @@ export const MACLEAR = { latitude: -31.0667, longitude: 28.3333 };
 export const MAFETENG = { latitude: -29.8167, longitude: 27.25 };
 /** The town, as in `data/`: the Bartholomew map of 1885 prints no Mafeking. */
 export const MAHIKENG = { latitude: -25.8652, longitude: 25.6443 };
+export const MAKAPANS_GAT = { latitude: -24.15, longitude: 29.18 };
 export const MANZINI = { latitude: -26.4833, longitude: 31.3667 };
+/** Mapela's mountain. Unchecked. */
+export const MAPELA_MOUNTAIN = { latitude: -23.95, longitude: 29.05 };
+/** Mapela's place on the plain. Unchecked. */
+export const MAPELA_VILLAGE = { latitude: -23.95, longitude: 28.85 };
 export const MBABANE = { latitude: -26.3167, longitude: 31.1333 };
 export const MASERU = { latitude: -29.3167, longitude: 27.4833 };
 export const MATATIELE = { latitude: -30.3333, longitude: 28.8167 };
 export const MEMEL = { latitude: -27.6667, longitude: 29.5667 };
+export const MIDDELBURG = { latitude: -25.768, longitude: 29.455 };
+export const MOCHUDI = { latitude: -24.417, longitude: 26.15 };
+/** Mojaji's place. Unchecked. */
+export const MODJADJI = { latitude: -23.66, longitude: 30.16 };
+export const MOLEPOLOLE = { latitude: -24.403, longitude: 25.514 };
 export const MOUNT_AYLIFF = { latitude: -30.8, longitude: 29.3667 };
 export const MOUNT_FLETCHER = { latitude: -30.6833, longitude: 28.5167 };
 export const MOUNT_FRERE = { latitude: -30.9, longitude: 28.9833 };
@@ -67,6 +100,9 @@ export const OHRIGSTAD = { latitude: -24.6866, longitude: 30.5732 };
 export const PHALABORWA = { latitude: -23.943, longitude: 31.141 };
 export const PIETERMARITZBURG = { latitude: -29.6006, longitude: 30.3794 };
 export const PIET_RETIEF = { latitude: -27.0, longitude: 30.8167 };
+export const PILANESBERG = { latitude: -25.24, longitude: 27.076 };
+/** Matlabe's place in the Lichtenburg district. Unchecked. */
+export const POLFONTEIN = { latitude: -26.12, longitude: 26.05 };
 /** A place in the strip between Swaziland and the Pongolo: the republic holds it, and Swaziland does not. */
 export const PONGOLO_STRIP = { latitude: -27.35, longitude: 31.6 };
 export const POLOKWANE = { latitude: -23.9045, longitude: 29.4689 };
@@ -81,7 +117,12 @@ export const RIVER_MOUTH = { latitude: -31.62, longitude: 29.556 };
 export const RODE_VALLEY = { latitude: -30.93, longitude: 29.2 };
 /** A place on the Kuiseb, inside the land border of Walvis Bay. */
 export const ROOIBANK = { latitude: -22.9833, longitude: 14.6333 };
+export const ROOSSENEKAL = { latitude: -25.195, longitude: 29.925 };
 export const RUSTENBURG = { latitude: -25.6672, longitude: 27.2424 };
+export const SCHWEIZER_RENEKE = { latitude: -27.183, longitude: 25.333 };
+export const SHOSHONG = { latitude: -23.036, longitude: 26.502 };
+/** Sintimulla's place. Unchecked. */
+export const SINTHUMULE = { latitude: -22.85, longitude: 30.05 };
 /** A place that Stellaland holds until 1884-08-08, and the London line then gives to the Transvaal. */
 export const STELLALAND_EAST = { latitude: -27.25, longitude: 25.04 };
 /** A place in the strip that Griqualand West gives back to the Free State on 1876-12-11. */
@@ -90,9 +131,15 @@ export const STRIP = { latitude: -28.55, longitude: 24.87 };
 export const SWAKOPMUND = { latitude: -22.6784, longitude: 14.5266 };
 export const TAUNG = { latitude: -27.5667, longitude: 24.7667 };
 export const THABA_NCHU = { latitude: -29.2, longitude: 26.8333 };
+/** A place near the source of the Thabina. Unchecked. */
+export const THABINA = { latitude: -23.78, longitude: 29.88 };
+export const THOHOYANDOU = { latitude: -22.95, longitude: 30.483 };
 export const TSOLO = { latitude: -31.3, longitude: 28.7667 };
 export const ULUNDI = { latitude: -28.3333, longitude: 31.4167 };
+export const UPINGTON = { latitude: -28.45, longitude: 21.25 };
 export const UTRECHT = { latitude: -27.65, longitude: 30.3167 };
+/** Valtyn Makapan's place. Unchecked. */
+export const VALTYN = { latitude: -24.12, longitude: 28.95 };
 export const VOLKSRUST = { latitude: -27.3667, longitude: 29.8833 };
 export const VRYBURG = { latitude: -26.95, longitude: 24.73 };
 export const VRYHEID = { latitude: -27.7692, longitude: 30.7917 };
@@ -102,7 +149,9 @@ export const WEPENER = { latitude: -29.7333, longitude: 27.0333 };
 export const WEST_OF_MOLOPO = { latitude: -26.7, longitude: 20.3 };
 export const WILLOWVALE = { latitude: -32.2833, longitude: 28.5167 };
 export const WINBURG = { latitude: -28.5, longitude: 27.0 };
+export const WINDHOEK = { latitude: -22.57, longitude: 17.084 };
 export const ZASTRON = { latitude: -30.2967, longitude: 27.0833 };
+export const ZEBEDIELA = { latitude: -24.31, longitude: 29.27 };
 export const ZEERUST = { latitude: -25.5424, longitude: 26.0827 };
 export const NATAL = ['colony-of-natal', 'natalia'];
 export const TREK = ['potchefstroom', 'winburg', 'winburg-potchefstroom'];

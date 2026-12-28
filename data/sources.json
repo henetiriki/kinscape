@@ -122,6 +122,17 @@
       "title": "History of South Africa from 1873 to 1884"
     },
     {
+      "attribution": "Theal (Public domain)",
+      "author": "George McCall Theal",
+      "dateChecked": "2026-12-28",
+      "id": "basutoland-records",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/basutolandrecord01basu",
+      "processing": "Borders of the Cape, hand-drawn from the proclamations and letters in volumes 1 and 2. The author died in 1919. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its volume and page, is in data/shapes/ of the project's repository.",
+      "title": "Basutoland Records"
+    },
+    {
       "attribution": "Hertslet (Public domain)",
       "author": "Edward Hertslet",
       "dateChecked": "2026-12-27",

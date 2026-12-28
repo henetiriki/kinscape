@@ -14,11 +14,28 @@
       "confidence": "low",
       "from": "1869-03-01",
       "lines": ["hlubi-bushmans"],
-      "note": "Theal, vol. 5, p. 68; vol. 4, pp. 308 and 329. Theal places the Hlubi here from March 1869. Wodehouse gave Zibi land. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the month.",
-      "parts": [["hlubi-nomansland"]],
+      "note": "Theal, vol. 5, p. 68; vol. 4, pp. 308 and 329. Theal places the Hlubi here from March 1869. Wodehouse gave Zibi land. Theal puts Zibi's Hlubi between the Kenigha and the Tina, so the Nomansland part is a polygon there. No source draws the limits. The edges are straight lines around the named places. The date is only the month.",
+      "parts": [["nomansland-kenigha-tina"]],
       "precision": "month",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1873-11-04",
+      "lines": ["hlubi-ludidi-1873"],
+      "note": "Theal, vol. 5, pp. 182, 187 and 201; Theal 1919, vol. 1, p. 234. Theal places Zibi's old location in Nomansland, and Ludidi in the Griqua districts of Umzimkulu, Kokstad and Matatiele. The Natal clan fled on 4 November 1873 and was broken up (vol. 5, p. 183). Ludidi's clan moved to Qumbu in 1883 (p. 200). The shape is one rough polygon of the four places. The edges are straight lines around the named places.",
+      "precision": "day",
+      "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1883-01-01",
+      "lines": ["nomansland-kenigha-tina"],
+      "note": "Theal, vol. 5, pp. 199, 200 and 201. Theal places Zibi at Mount Fletcher, and Ludidi's clan at Qumbu, moved from Matatiele. Theal calls this clan of Ludidi Fingo, so the match with the Hlubi is inferred. The year is inferred from the commission of June 1883. The edges are straight lines around the named places. The date is only the year.",
+      "parts": [["qumbu-location"]],
+      "precision": "year",
       "source": "theal-history-1795"
     }
   ],
-  "endDay": "1871-10-27"
+  "endDay": "1899-10-11"
 }

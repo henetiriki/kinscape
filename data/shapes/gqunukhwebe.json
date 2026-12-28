@@ -1,5 +1,5 @@
 {
-  "endDay": "1871-10-27",
+  "endDay": "1899-10-11",
   "level": "area",
   "polity": "gqunukhwebe",
   "shapes": [
@@ -143,6 +143,15 @@
       "note": "Theal, vol. 3, pp. 206 and 109. Theal places the Gqunukhwebe here from 1858. Pato's people joined Kama. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
       "precision": "year",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1871-10-27",
+      "lines": ["kama-keiskamma"],
+      "note": "Theal 1919, vol. 1, pp. 86, 125 and 127. Theal places Kama's location on the east bank of the Keiskamma, and Delima's location near Mount Coke, in the Tshalumna district east of the lower Keiskamma. Theal places Delima's location in January 1878 only, so the other years are inferred. No page dates an earlier arrival. No source gives limits. The edges are straight lines around the named places.",
+      "parts": [["gqunukhwebe-mount-coke"]],
+      "precision": "day",
+      "source": "theal-history-1873"
     }
   ]
 }

@@ -48,10 +48,65 @@
         "blood-river-north",
         "hunting-path"
       ],
-      "note": "Theal, vol. 4, pp. 150, 231 and 232. Theal places the Zulu here from 8 September 1854. Zulus did not keep the 1861 line (vol. 4, p. 232). The hunting path is a straight line between the Blood river and the Pongolo.",
+      "note": "Theal, vol. 4, pp. 150, 231 and 232. Theal places the Zulu here from 8 September 1854. Zulus did not keep the 1861 line (vol. 4, p. 232). The hunting path is a straight line between the Blood river and the Pongolo. The area runs on to 19 May 1887 (Theal 1919, vol. 1, pp. 292 and 347; vol. 2, pp. 6, 22 and 27; Hertslet, vol. 1, p. 203). The Nieuwe Republiek takes the north-west land on 16 August 1884, and the area keeps it.",
       "precision": "day",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1887-05-19",
+      "lines": [
+        "blood-river-north",
+        "hunting-path",
+        "pongolo",
+        "pongolo-east",
+        "sea-zulu-1887",
+        "-zululand-1887-north",
+        "-nieuwe-republiek-east",
+        "-nieuwe-republiek-south",
+        "-nieuwe-republiek-west"
+      ],
+      "note": "Theal 1919, vol. 2, pp. 22 and 27; Hertslet, vol. 1, p. 203. The Zulu area stops on the land of Zululand from 19 May 1887 to 30 December 1897. This shape holds only the land outside Zululand: the land ceded to the Nieuwe Republiek, with Vryheid, and the land north of Zululand. The republic joins the South African Republic in 1887, and the area stays. Theal puts the union on 11 September 1887 (p. 27) and Hertslet on 14 September 1887. The edges are the border lines of Zululand and the old edges of the Zulu area.",
+      "precision": "day",
+      "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1888-12-09",
+      "lines": [
+        "blood-river-north",
+        "hunting-path",
+        "pongolo",
+        "pongolo-east",
+        "zulu-1888-link",
+        "-pongolo-gorge",
+        "-nieuwe-republiek-libombo",
+        "-nieuwe-republiek-east",
+        "-nieuwe-republiek-south",
+        "-nieuwe-republiek-west"
+      ],
+      "note": "Theal 1919, vol. 2, pp. 22 and 27; Hertslet, vol. 1, pp. 203 and 205. Zululand grows to the north on 9 December 1888, so the area stops on that land too. This shape holds only the land outside Zululand: the land of the Nieuwe Republiek, and the strip north of the Mkuze that stays outside. The border move of 23 April 1895 lies outside the Zulu area and starts no shape. The edges are the border lines of Zululand and the old edges of the Zulu area.",
+      "precision": "day",
+      "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1897-12-30",
+      "lines": [
+        "pongolo",
+        "pongolo-east",
+        "zulu-sea",
+        "-tugela-lower",
+        "-buffalo-drift",
+        "-buffalo-blood",
+        "blood-river",
+        "blood-river-north",
+        "hunting-path"
+      ],
+      "note": "Theal 1919, vol. 2, p. 28; Hertslet, vol. 1, p. 205. Theal places the Zulu again in all Zululand on 30 December 1897. Hertslet gives Letters Patent of 1 December 1897 and a notice of 31 December 1897. Theal counts. The shape has the limits of 1871, to the Pongolo, because no source says that the Zulu moved north.",
+      "precision": "day",
+      "source": "theal-history-1873"
     }
   ],
-  "endDay": "1871-10-27"
+  "endDay": "1899-10-11"
 }

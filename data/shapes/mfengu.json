@@ -41,11 +41,42 @@
       "confidence": "low",
       "from": "1865-01-01",
       "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
-      "note": "Theal, vol. 5, p. 53. Theal places the Mfengu here from 1865, from Wodehouse. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year.",
+      "note": "Theal, vol. 5, p. 53. Theal places the Mfengu here from 1865, from Wodehouse. No source draws the limits, so the shape is a rough polygon about the named places. The date is only the year. The area runs on to 1 January 1872 (Theal 1919, vol. 1, pp. 43, 156 and 157). It holds the colonial locations, and Nqamakwe, Tsomo and Butterworth between the Kei and the Bashee.",
       "parts": [["fingo-tyumie"], ["fingo-queenstown"], ["fingo-transkei"]],
       "precision": "year",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1872-01-01",
+      "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "note": "Theal 1919, vol. 1, pp. 156 and 157. Theal places Fingos with colonial blacks at Maclear, at the Gatberg, in addition to the places of 1865. He says that they were located \"in 1872\". No source draws limits. The edges are straight lines around the named places. The date is only the year.",
+      "parts": [
+        ["fingo-tyumie"],
+        ["fingo-queenstown"],
+        ["fingo-transkei"],
+        ["mfengu-maclear"]
+      ],
+      "precision": "year",
+      "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1883-01-01",
+      "lines": ["fish-peddie", "-keiskamma-peddie", "peddie-inland"],
+      "note": "Theal 1919, vol. 1, pp. 163, 164 and 165. Theal places Mfengu locations in Qumbu, Tsolo, Maclear and Matatiele, and says that the Fingos of Mount Frere moved out. The year is inferred from the commission of June 1883. No page gives the days of the moves. The edges are straight lines around the named places. The date is only the year.",
+      "parts": [
+        ["fingo-tyumie"],
+        ["fingo-queenstown"],
+        ["fingo-transkei"],
+        ["mfengu-maclear"],
+        ["qumbu-location"],
+        ["tsolo-location"],
+        ["matatiele-location"]
+      ],
+      "precision": "year",
+      "source": "theal-history-1873"
     }
   ],
-  "endDay": "1871-10-27"
+  "endDay": "1899-10-11"
 }

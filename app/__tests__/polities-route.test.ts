@@ -431,6 +431,20 @@ it.each(['1872-01-01', '1877-01-01', '1880-01-01'])(
 );
 
 // BND-05
+it.each(['1884-01-01', '1884-09-01', '1886-01-01', '1892-01-01'])(
+  'draws each land border of Stellaland, Goshen and British Bechuanaland dashed on %s',
+  async date => {
+    const land = await landConfidence(date, owners =>
+      owners.some(polity =>
+        ['british-bechuanaland', 'goshen', 'stellaland'].includes(polity)
+      )
+    );
+
+    expect(distinct(land)).toEqual(new Set(['low']));
+  }
+);
+
+// BND-05
 it('draws the land border of the Cape dashed, and no line on its coast, on 1750-01-01', async () => {
   const lines = await linesOn('1750-01-01');
   const drawn = new Set(edgesOfLines(lines));

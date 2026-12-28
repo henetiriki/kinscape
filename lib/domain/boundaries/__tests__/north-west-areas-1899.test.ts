@@ -10,6 +10,7 @@ import {
   noticeNames,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
+  BARBERTON,
   BARKLY_WEST,
   BLOUBERG_EAST,
   BLOUBERG_WEST,
@@ -19,6 +20,7 @@ import {
   DINOKANA,
   DITHAKONG,
   GIBEON,
+  GIYANI,
   GOBABIS,
   GOEDEWENSCH,
   GROOT_MARICO,
@@ -56,6 +58,7 @@ import {
   UPINGTON,
   VALTYN,
   VRYBURG,
+  WALVIS_BAY,
   WINDHOEK,
   ZEBEDIELA,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
@@ -101,7 +104,7 @@ const ROWS: [string, string, string, string, Point[], Point[]][] = [
     '1880-01-01',
     'year',
     THEAL_1795,
-    [GIBEON, GOBABIS, { latitude: -22.96, longitude: 14.51 }],
+    [GIBEON, GOBABIS, WALVIS_BAY],
     [WINDHOEK],
   ],
   [
@@ -170,14 +173,7 @@ const ROWS: [string, string, string, string, Point[], Point[]][] = [
     [KURUMAN, DITHAKONG, HEUNINGVLEI],
     [TAUNG, VRYBURG],
   ],
-  [
-    'venda',
-    '1871-10-27',
-    'day',
-    WAR_OFFICE,
-    [HANGLIP, THOHOYANDOU],
-    [{ latitude: -23.31, longitude: 30.706 }],
-  ],
+  ['venda', '1871-10-27', 'day', WAR_OFFICE, [HANGLIP, THOHOYANDOU], [GIYANI]],
   [
     'venda',
     '1898-01-01',
@@ -216,7 +212,7 @@ const ROWS: [string, string, string, string, Point[], Point[]][] = [
     'year',
     WAR_OFFICE,
     [THOHOYANDOU, LETSITELE, BUSHBUCKRIDGE],
-    [{ latitude: -25.7886, longitude: 31.0517 }],
+    [BARBERTON],
   ],
   [
     'langa-ndebele',

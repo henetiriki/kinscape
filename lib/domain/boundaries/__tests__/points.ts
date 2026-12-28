@@ -32,6 +32,7 @@ export const ELLIOTDALE = { latitude: -31.9833, longitude: 28.6833 };
 export const ESHOWE = { latitude: -28.8946, longitude: 31.4619 };
 export const FICKSBURG = { latitude: -28.8667, longitude: 27.8833 };
 export const GIBEON = { latitude: -25.124, longitude: 17.766 };
+export const GIYANI = { latitude: -23.31, longitude: 30.706 };
 export const GOBABIS = { latitude: -22.433, longitude: 18.967 };
 /** Albasini's place east of Schoemansdal. Unchecked. */
 export const GOEDEWENSCH = { latitude: -23, longitude: 30.2 };

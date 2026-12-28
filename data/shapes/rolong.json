@@ -47,7 +47,7 @@
       "confidence": "low",
       "from": "1871-10-27",
       "lines": ["rolong-thaba-nchu"],
-      "note": "Theal 1919, vol. 1, p. 252; vol. 2, pp. 145 and 225; War Office 1905, pp. 17 and 18. Theal places the Barolong at Thaba Nchu under Moroko, on the land south of the Molopo for Montsiwa and Moshete, and at Matlabe near Potchefstroom. Matlabe lived there from 1853. The north edge of the Molopo part is the Molopo, from VMAP0. Its south edge is a straight line. The Matlabe part is the Mooi River part of the older shapes. In 1874 the Koranna and the Batlapin share the land south of the Molopo (vol. 1, p. 252). Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal 1919, vol. 1, p. 252; vol. 2, pp. 145 and 225; War Office 1905, pp. 17 and 18. Theal places the Barolong at Thaba Nchu under Moroko, on the land south of the Molopo for Montsiwa and Moshete, and at Matlabe near Potchefstroom. Matlabe lived there from 1853. The north edge of the Molopo part is the Molopo, from VMAP0. Its south edge is a straight line. The other edges are straight lines. The Matlabe part is the Mooi River part of the older shapes. In 1874 the Koranna and the Batlapin share the land south of the Molopo (vol. 1, p. 252). Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [
         ["rolong-mooi"],
         ["molopo-east", "molopo-middle", "molopo-west", "rolong-1871-south"]
@@ -59,7 +59,7 @@
       "confidence": "low",
       "from": "1875-01-01",
       "lines": ["rolong-thaba-nchu"],
-      "note": "Theal 1919, vol. 2, pp. 145 and 225; War Office 1905, pp. 17 and 18. Theal and the War Office place the Barolong at Thaba Nchu, at Sehuba under Montsiwa, Kunana under Moshete, Morokwane under Bonakwane and Pitsani under Makobi, and Matlabe at Polfontein in the Lichtenburg district. Harrel counted the clans in April 1880 (vol. 2, p. 150). The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal 1919, vol. 2, pp. 145 and 225; War Office 1905, pp. 17 and 18. Theal and the War Office place the Barolong at Thaba Nchu. They also place them at Sehuba under Montsiwa, Kunana under Moshete, Morokwane under Bonakwane and Pitsani under Makobi. Matlabe is at Polfontein in the Lichtenburg district. Harrel counted the clans in April 1880 (vol. 2, p. 150). The north edge of the Molopo part is the Molopo, from VMAP0. The other edges are straight lines. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [
         ["molopo-east", "molopo-middle", "molopo-west", "rolong-1871-south"],
         ["rolong-polfontein"]
@@ -71,7 +71,7 @@
       "confidence": "low",
       "from": "1881-01-01",
       "lines": ["rolong-thaba-nchu"],
-      "note": "Theal 1919, vol. 2, pp. 145, 150 and 226; War Office 1905, p. 18. Theal places Montsiwa at Mafeking, on the north bank of the Molopo. The treaty of 24 October 1882 cut his land (vol. 2, p. 151), but no page gives his limits. The Free State took Thaba Nchu on 12 July 1884 (vol. 2, p. 226). The area does not pause. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal 1919, vol. 2, pp. 145, 150 and 226; War Office 1905, p. 18. Theal places Montsiwa at Mafeking, on the north bank of the Molopo. The treaty of 24 October 1882 cut his land (vol. 2, p. 151), but no page gives his limits. The Free State took Thaba Nchu on 12 July 1884 (vol. 2, p. 226). The area does not pause. The north edge of the Molopo part is the Molopo, from VMAP0. The other edges are straight lines. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [
         ["molopo-east", "molopo-middle", "molopo-west", "rolong-1881-south"],
         ["rolong-polfontein"]

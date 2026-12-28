@@ -15,7 +15,7 @@
       "confidence": "low",
       "from": "1871-10-27",
       "lines": ["venda-makhato"],
-      "note": "War Office 1905, pp. 61 and 63. The War Office places the Bavenda at Makhato's mountain near Louis Trichardt in the Spelonken, and in the Shivasa district, about 25 miles beyond the place of Mpefu in 1905. The build infers the places of 1905 for the years before 1898. The Shivasa district is read as the land of Sibasa, next to Thohoyandou. The shape overlaps the Tsonga area. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "War Office 1905, pp. 61 and 63. The War Office places the Bavenda at Makhato's mountain near Louis Trichardt in the Spelonken, and in the Shivasa district, about 25 miles beyond the place of Mpefu in 1905. The build infers the places of 1905 for the years before 1898. The build reads the Shivasa district as the land of Sibasa, next to Thohoyandou. The shape overlaps the Tsonga area. The edges are straight lines around the named places. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["venda-shivasa"]],
       "precision": "day",
       "source": "war-office-native-tribes"
@@ -24,7 +24,7 @@
       "confidence": "low",
       "from": "1898-01-01",
       "lines": ["venda-shivasa"],
-      "note": "War Office 1905, pp. 61, 62, 63 and 115. The War Office places the Bavenda in the Shivasa district, and Sintimulla's people in the Spelonken. The land of Mpefu near Makhato's mountain ends. Mpefu fled to Mashonaland and came back in 1904, after the last day (p. 115). The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "War Office 1905, pp. 61, 62, 63 and 115. The War Office places the Bavenda in the Shivasa district, and Sintimulla's people in the Spelonken. The land of Mpefu near Makhato's mountain ends. Mpefu fled to Mashonaland and came back in 1904, after the last day (p. 115). The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "parts": [["venda-sinthumule"]],
       "precision": "year",
       "source": "war-office-native-tribes"

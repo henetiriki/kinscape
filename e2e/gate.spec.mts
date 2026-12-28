@@ -131,11 +131,13 @@ test('the boundary file needs no session, is cached by the build and lists its s
     'afrith-provinces-1994',
     'cory-rise',
     'hdx-cod-ab-zaf',
+    'hertslet-africa',
     'natural-earth-admin-1',
     'natural-earth-admin-1-v4',
     'stow-native-races',
     'theal-history',
     'theal-history-1795',
+    'theal-history-1873',
   ]);
 });
 

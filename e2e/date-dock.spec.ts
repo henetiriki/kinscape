@@ -27,7 +27,7 @@ test('loads on today with the eleven Polities', async ({ page }) => {
 });
 
 // MAP-04
-test('dragging to 1880 and back loads no more boundary data', async ({
+test('dragging to 1900 and back loads no more boundary data', async ({
   page,
 }) => {
   const polityRequests = trackPolityRequests(page);
@@ -38,8 +38,8 @@ test('dragging to 1880 and back loads no more boundary data', async ({
   const input = slider(page);
   const max = Number(await input.getAttribute('max'));
 
-  await input.fill('228');
-  await expect(dateField(page)).toHaveValue('1880');
+  await input.fill('248');
+  await expect(dateField(page)).toHaveValue('1900');
   await expect.poll(() => drawnPolities(page)).toBe(0);
   await input.fill(String(max));
   await expect.poll(() => drawnPolities(page)).toBe(11);
@@ -125,13 +125,13 @@ test('the step buttons stop at today', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Forward' })).toBeEnabled();
 });
 
-// MAP-03: typing 1880 moves the slider there and no Polities are drawn.
-test('typing 1880 moves the slider and draws no Polities', async ({ page }) => {
+// MAP-03: typing 1900 moves the slider there and no Polities are drawn.
+test('typing 1900 moves the slider and draws no Polities', async ({ page }) => {
   await page.goto('/');
   await expect.poll(() => drawnPolities(page)).toBe(11);
 
-  await typeDate(page, '1880');
-  await expect(slider(page)).toHaveValue('228');
+  await typeDate(page, '1900');
+  await expect(slider(page)).toHaveValue('248');
   await expect.poll(() => drawnPolities(page)).toBe(0);
 });
 
@@ -178,7 +178,7 @@ const noBorders = (page: Page, year: string) =>
   page.getByText(`No borders are mapped for ${year} yet`, { exact: true });
 
 // MAP-03 (M1.7): a typed date with no borders warns in the field and shows the card; Jump clears both.
-test('typing 1880 warns, shows the card and Jump to 1871 draws Polities', async ({
+test('typing 1900 warns, shows the card and Jump to 1899 draws Polities', async ({
   page,
 }) => {
   await page.goto('/');
@@ -186,18 +186,18 @@ test('typing 1880 warns, shows the card and Jump to 1871 draws Polities', async 
 
   const field = dateField(page);
 
-  await typeDate(page, '1880');
-  await expect(slider(page)).toHaveValue('228');
+  await typeDate(page, '1900');
+  await expect(slider(page)).toHaveValue('248');
   await expect(field).not.toHaveAttribute('aria-invalid', 'true');
   await expect(
-    page.getByRole('status').filter({ hasText: /1880 yet\.$/ })
+    page.getByRole('status').filter({ hasText: /1900 yet\.$/ })
   ).toBeVisible();
-  await expect(noBorders(page, '1880')).toBeVisible();
+  await expect(noBorders(page, '1900')).toBeVisible();
 
-  await page.getByRole('button', { exact: true, name: 'Jump to 1871' }).click();
-  await expect(noBorders(page, '1880')).toBeHidden();
+  await page.getByRole('button', { exact: true, name: 'Jump to 1899' }).click();
+  await expect(noBorders(page, '1900')).toBeHidden();
   await expect(
-    page.getByText('No borders are mapped for 1880 yet.')
+    page.getByText('No borders are mapped for 1900 yet.')
   ).toBeHidden();
   await expect.poll(() => drawnPolities(page)).toBeGreaterThan(0);
 });

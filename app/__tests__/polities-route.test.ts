@@ -389,6 +389,48 @@ it('draws the border of the Free State and Lesotho solid, and that of the Free S
 });
 
 // BND-05
+it.each([
+  ['1871-11-02', 'low'],
+  ['1871-11-03', 'high'],
+  ['1890-01-01', 'high'],
+])(
+  'draws the border that Basutoland shares with the Free State on %s with %s confidence',
+  async (date, confidence) => {
+    const shared = await confidenceBetween(
+      date,
+      'lesotho',
+      'orange-free-state-republic'
+    );
+
+    expect(distinct(shared)).toEqual(new Set([confidence]));
+  }
+);
+
+// BND-05
+it.each(['1871-11-03', '1884-03-18', '1890-01-01'])(
+  'draws each land border of Basutoland solid on %s',
+  async date => {
+    const lesotho = await landConfidence(date, owners =>
+      owners.includes('lesotho')
+    );
+
+    expect(distinct(lesotho)).toEqual(new Set(['high']));
+  }
+);
+
+// BND-05
+it.each(['1872-01-01', '1877-01-01', '1880-01-01'])(
+  'draws each land border of Griqualand West dashed on %s',
+  async date => {
+    const west = await landConfidence(date, owners =>
+      owners.includes('griqualand-west')
+    );
+
+    expect(distinct(west)).toEqual(new Set(['low']));
+  }
+);
+
+// BND-05
 it('draws the land border of the Cape dashed, and no line on its coast, on 1750-01-01', async () => {
   const lines = await linesOn('1750-01-01');
   const drawn = new Set(edgesOfLines(lines));
@@ -467,7 +509,7 @@ it('draws each border solid on 2010-01-01', async () => {
 });
 
 // NFR-08
-it('lists the nine cited sources, each equal to its row in data/sources.json', async () => {
+it('lists the 11 cited sources, each equal to its row in data/sources.json', async () => {
   const { sources } = (await GET().json()) as { sources: { id: string }[] };
   const raw = (
     JSON.parse(readFileSync('data/sources.json', 'utf8')) as {
@@ -480,11 +522,13 @@ it('lists the nine cited sources, each equal to its row in data/sources.json', a
     'afrith-provinces-1994',
     'cory-rise',
     'hdx-cod-ab-zaf',
+    'hertslet-africa',
     'natural-earth-admin-1',
     'natural-earth-admin-1-v4',
     'stow-native-races',
     'theal-history',
     'theal-history-1795',
+    'theal-history-1873',
   ]);
   for (const row of sources) {
     expect(row).toEqual(raw.find(({ id }) => id === row.id));
@@ -572,7 +616,7 @@ it('draws the Cape until 1871-10-27, with Queen Adelaide Province in 1836 and Br
       CAPE.includes(properties.polity)
     )
   ).toHaveLength(0);
-  expect(await featuresOn('border', '1871-10-27')).toHaveLength(0);
+  expect((await featuresOn('border', '1871-10-27')).length).toBeGreaterThan(0);
 });
 
 // BND-05

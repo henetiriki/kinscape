@@ -77,11 +77,11 @@ test.describe('phone, 392 × 844', () => {
   }) => {
     await expect(page.getByRole('slider')).toHaveCount(0);
     await page.getByRole('button', { name: 'Expand the sheet' }).click();
-    await page.getByRole('slider', { name: 'Map date' }).fill('228');
-    await expect(dateField(page)).toHaveValue('1880');
+    await page.getByRole('slider', { name: 'Map date' }).fill('248');
+    await expect(dateField(page)).toHaveValue('1900');
     await expect.poll(() => drawnPolities(page)).toBe(0);
     await page.getByRole('button', { name: 'Forward' }).click();
-    await expect(dateField(page)).toHaveValue('1881');
+    await expect(dateField(page)).toHaveValue('1901');
   });
 
   // NFR-05
@@ -218,11 +218,11 @@ test.describe('phone, 392 × 844', () => {
   test('the no-borders card sits below the pill and Layers button, clear of the sheet', async ({
     page,
   }) => {
-    await typeDate(page, '1880');
+    await typeDate(page, '1900');
 
     const card = page
       .getByRole('status')
-      .filter({ hasText: 'No borders are mapped for 1880 yet' })
+      .filter({ hasText: 'No borders are mapped for 1900 yet' })
       .filter({ has: page.getByRole('button', { name: /^Jump to/ }) });
 
     await expect(card).toBeVisible();

@@ -42,12 +42,14 @@ const SOVEREIGNTY = 'orange-river-sovereignty';
 const REPUBLIC = 'orange-free-state-republic';
 const BASUTOLAND = 'lesotho';
 
-/** The shapes of the three Polities before the Cape takes Basutoland. Basutoland has later shapes from 1910. */
+/** The shapes of the three Polities that end before Griqualand West starts on 1871-10-27. */
 const SHAPES = sortedShapesOf(ORANGE_VAAL).filter(
-  ({ validFrom }) => validFrom < toDay('1900-01-01')
+  ({ validFrom }) => validFrom < toDay('1871-10-27')
 );
 
-const CONFIGS = configShapesOf(ORANGE_VAAL);
+const CONFIGS = configShapesOf(ORANGE_VAAL).filter(
+  ({ from }) => from < '1871-10-27'
+);
 
 /** The names of all Polities in the popup, with no area. */
 const orangeVaalAt = (point: Point, date: string): (string | undefined)[] =>
@@ -81,8 +83,8 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
     [MASERU, '1868-03-12', ['Basutoland']],
     [BLOEMFONTEIN, '1871-10-26', ['Orange Free State']],
     [MASERU, '1871-10-26', ['Basutoland']],
-    [BLOEMFONTEIN, '1871-10-27', []],
-    [MASERU, '1871-10-27', []],
+    [BLOEMFONTEIN, '1871-10-27', ['Orange Free State']],
+    [MASERU, '1871-10-27', ['Basutoland']],
   ])('names %j on %s: %j', (point, date, names) => {
     expect(orangeVaalAt(point, date)).toEqual(names);
   });
@@ -196,7 +198,7 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
       `${REPUBLIC} 1870-02-19 to 1870-04-11`,
       `${BASUTOLAND} 1870-04-11 to 1870-06-01`,
       `${REPUBLIC} 1870-04-11 to 1871-10-27`,
-      `${BASUTOLAND} 1870-06-01 to 1871-10-27`,
+      `${BASUTOLAND} 1870-06-01 to 1871-11-03`,
     ]);
   });
 

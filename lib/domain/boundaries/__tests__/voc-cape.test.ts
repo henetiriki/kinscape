@@ -81,7 +81,7 @@ describe('the VOC Cape', () => {
   });
 
   // MAP-06
-  it('names 1910 as the nearest borders of 1900', () => {
-    expect(noticeOf('1900-01-01')).toBe('1910');
+  it('names 1899 as the nearest borders of 1900', () => {
+    expect(noticeOf('1900-01-01')).toBe('1899');
   });
 });

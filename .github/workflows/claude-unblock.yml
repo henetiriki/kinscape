@@ -73,8 +73,8 @@ jobs:
       fail-fast: false
       matrix:
         spec: ${{ fromJSON(needs.unblock.outputs.unblocked) }}
-    # Its own group, not claude-respond.yml's `thread-<n>`: a group keeps one pending job and a newer one
-    # replaces it, so a refresh would drop an @claude reply queued on the Spec, or be dropped by one.
+    # Its own group, not claude-respond.yml's `thread-<n>`: in that group, a refresh waits behind a
+    # plan run or a reply on the Spec.
     concurrency: refresh-${{ matrix.spec.number }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

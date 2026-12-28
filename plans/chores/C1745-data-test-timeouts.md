@@ -2,7 +2,7 @@
 
 - **Spec:** #1745
 - **Requirement IDs:** [MAP-06](../../docs/requirements.md#map-06), [MAP-07](../../docs/requirements.md#map-07), [BND-03](../../docs/requirements.md#bnd-03)
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -28,7 +28,7 @@ The test does the work of the deleted test and `lookupOf`, so it takes more than
 - **B.** Move `loadAppData()` and the lookup to module level in `features.test.ts`, and remove `20_000`. Each run of the file pays the cost when Vitest collects the file, also when no test reads the data.
 - **Other:** your own.
 
-Recommended: A, because the limit names the real cost of the test, and a module-level build in this file only moves that cost out of the limit. No other test of the file shares the data.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

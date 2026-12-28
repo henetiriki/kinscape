@@ -241,5 +241,9 @@ describe('Natal, Zululand and Tongaland, 1871 to 1899', () => {
     expect(noteOf(NATAL, '1897-12-30')).toContain('1 December 1897');
     expect(noteOf(NATAL, '1897-12-30')).toContain('31 December');
     expect(noteOf(NATAL, '1897-12-30')).toContain('(p. 205)');
+    expect(noteOf(NATAL, '1897-12-30')).toContain('is an estimate');
+    expect(noteOf(NATAL, '1897-12-30')).toContain('9 December 1888');
+    expect(noteOf(NATAL, '1897-12-30')).toContain('Stieler (1891)');
+    expect(noteOf(NATAL, '1897-12-30')).toContain('border of 1910');
   });
 });

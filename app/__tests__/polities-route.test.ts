@@ -489,8 +489,12 @@ it.each([
   ['1879-01-01', 'british-transvaal'],
   ['1882-01-01', 'south-african-republic'],
   ['1896-01-01', 'south-african-republic'],
+  ['1880-01-01', 'cape-colony'],
+  ['1886-01-01', 'cape-colony'],
+  ['1890-01-01', 'cape-colony'],
+  ['1896-01-01', 'cape-colony'],
 ])(
-  'draws the border that Natal shares with the Polity on %s solid',
+  'draws the border that Natal shares with the Polity on %s solid (%s)',
   async (date, polity) => {
     const shared = await confidenceBetween(date, 'colony-of-natal', polity);
 
@@ -499,31 +503,24 @@ it.each([
 );
 
 // BND-05
-it.each(['1872-01-01', '1880-01-01', '1886-01-01', '1890-01-01', '1896-01-01'])(
-  'draws the border that the Cape shares with Basutoland solid, and each other land border of the Cape but the one with Natal dashed, on %s',
-  async date => {
+it.each([
+  ['1872-01-01', 'cape-colony', 'colony-of-natal'],
+  ['1880-01-01', 'cape-colony', 'colony-of-natal'],
+  ['1886-01-01', 'cape-colony', 'colony-of-natal'],
+  ['1890-01-01', 'cape-colony', 'colony-of-natal'],
+  ['1896-01-01', 'cape-colony', 'colony-of-natal'],
+  ['1898-01-01', 'colony-of-natal', ''],
+])(
+  'draws the border of Basutoland solid on %s, and each other land border of %s dashed but the one with %s',
+  async (date, polity, except) => {
     await expectSolidAndDashed(
       date,
-      ['cape-colony', 'lesotho'],
+      [polity, 'lesotho'],
       owners =>
-        owners.includes('cape-colony') &&
+        owners.includes(polity) &&
         !owners.includes('lesotho') &&
-        !owners.includes('colony-of-natal')
+        !owners.includes(except)
     );
-  }
-);
-
-// BND-05
-it.each(['1880-01-01', '1886-01-01', '1890-01-01', '1896-01-01'])(
-  'draws the border that the Cape shares with Natal solid on %s',
-  async date => {
-    const natal = await confidenceBetween(
-      date,
-      'cape-colony',
-      'colony-of-natal'
-    );
-
-    expect(distinct(natal)).toEqual(new Set(['high']));
   }
 );
 
@@ -918,22 +915,6 @@ it.each(['1888-01-01', '1896-01-01'])(
     expect(distinct(land)).toEqual(new Set(['low']));
   }
 );
-
-// BND-05
-it('draws each land border of Natal dashed on 1898-01-01, but the one with Basutoland', async () => {
-  const shared = await confidenceBetween(
-    '1898-01-01',
-    'colony-of-natal',
-    'lesotho'
-  );
-  const own = await landConfidence(
-    '1898-01-01',
-    owners => owners.includes('colony-of-natal') && !owners.includes('lesotho')
-  );
-
-  expect(distinct(shared)).toEqual(new Set(['high']));
-  expect(distinct(own)).toEqual(new Set(['low']));
-});
 
 // MAP-06, BND-02
 it('draws no Polity on the day before 1910-05-31', async () => {

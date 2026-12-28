@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
+import type {
+  AreaRow,
+  Point,
+} from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
   AREAS,
   drawnOf,
+  expectDrawnFromFirstDay,
+  expectHoldsOnNotOff,
+  expectRowHolds,
+  expectRowsDocumented,
   GRIQUATOWN as GRIQUATOWN_POSITION,
-  holds,
   noticeNames,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
@@ -74,7 +80,7 @@ const THEAL_1873 = 'theal-history-1873';
 const WAR_OFFICE = 'war-office-native-tribes';
 
 /** The new shapes of the Spec, step 3: the Polity, the first day, the precision, the source, a place inside and the places outside. */
-const ROWS: [string, string, string, string, Point[], Point[]][] = [
+const ROWS: AreaRow[] = [
   [
     'griqua',
     '1871-10-27',
@@ -308,13 +314,8 @@ describe('the African areas of the north and west, 1871 to 1899', () => {
   // BND-10
   it.each(ROWS)(
     'holds the places inside and not the places outside for %s on %s',
-    (polity, from, _precision, _source, inside, outside) => {
-      for (const place of inside) {
-        expect(holds(polity, place, from), `${place.latitude}`).toBe(true);
-      }
-      for (const place of outside) {
-        expect(holds(polity, place, from), `${place.latitude}`).toBe(false);
-      }
+    (...row) => {
+      expectRowHolds(row);
     }
   );
 
@@ -362,18 +363,12 @@ describe('the African areas of the north and west, 1871 to 1899', () => {
     ['great-namaqua', WINDHOEK, '1879-12-31', '1880-01-01'],
     ['venda', HANGLIP, '1897-12-31', '1898-01-01'],
   ])('holds the place of %s on %s and not on %s', (polity, place, on, off) => {
-    expect(holds(polity, place, on)).toBe(true);
-    expect(holds(polity, place, off)).toBe(false);
+    expectHoldsOnNotOff(polity, place, on, off);
   });
 
   // BND-01
   it.each(NEW_GROUPS)('draws %s from its first day and not before', polity => {
-    const [before, first] = daysOf(polity);
-
-    expect([before, first].map(day => drawn(day).includes(polity))).toEqual([
-      false,
-      true,
-    ]);
+    expectDrawnFromFirstDay(polity, daysOf(polity), drawn);
   });
 
   // BND-01
@@ -389,26 +384,8 @@ describe('the African areas of the north and west, 1871 to 1899', () => {
 
   // BND-01, NFR-08
   it('gives each new shape low confidence, the source and the precision of the Spec, and a note with a page', () => {
-    const configs = readConfigs('.').flatMap(({ polity, shapes }) =>
-      shapes.map(shape => ({ ...shape, polity }))
-    );
-
     expect(ROWS).toHaveLength(26);
-    for (const [polity, from, precision, source] of ROWS) {
-      const shape = configs.find(
-        config => config.polity === polity && config.from === from
-      )!;
-
-      expect(shape.confidence, `${polity} ${from}`).toBe('low');
-      expect(shape.precision, `${polity} ${from}`).toBe(precision);
-      expect(shape.source, `${polity} ${from}`).toBe(source);
-      expect(shape.note, `${polity} ${from}`).toMatch(
-        /\b(vol\. \d, pp?\.|pp?\.) \d/
-      );
-      if (precision !== 'day') {
-        expect(shape.note).toContain(`only the ${precision}`);
-      }
-    }
+    expectRowsDocumented(ROWS);
   });
 
   // BND-01

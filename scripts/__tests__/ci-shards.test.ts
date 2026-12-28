@@ -29,6 +29,30 @@ const run = (job: string, command: string): Step | undefined =>
 const shards = (job: string) =>
   Object.values(jobs[job]?.strategy?.matrix ?? {})[0]?.length;
 
+// A gate reports one required check from the result of its jobs, and runs no project code.
+// `gate` reads what a job does. `gateOf` gives what every gate must do.
+const gate = (job: Sharded | undefined) => ({
+  checksOut: job?.steps?.some(step =>
+    step.uses?.startsWith('actions/checkout')
+  ),
+  if: job?.if,
+  needs: job?.needs,
+  permissions: job?.permissions,
+  readResults: [job?.needs ?? []]
+    .flat()
+    .filter(name =>
+      JSON.stringify(job?.steps).includes(`needs.${name}.result`)
+    ),
+});
+
+const gateOf = (needs: string | string[]) => ({
+  checksOut: false,
+  if: jobs.coverage?.if,
+  needs,
+  permissions: {},
+  readResults: [needs].flat(),
+});
+
 describe('the e2e jobs of ci.yml', () => {
   it('runs 5 shards of chromium and fixture, and keeps the others running when one fails', () => {
     expect(jobs['e2e-shard']?.strategy?.['fail-fast']).toBe(false);
@@ -62,16 +86,7 @@ describe('the e2e jobs of ci.yml', () => {
   });
 
   it('keeps the check e2e as a gate that fails unless both jobs succeed', () => {
-    const gate = jobs.e2e;
-
-    expect(gate?.needs).toEqual(['e2e-shard', 'e2e-perf']);
-    expect(gate?.permissions).toEqual({});
-    expect(gate?.if).toBe(jobs.coverage?.if);
-    expect(JSON.stringify(gate?.steps)).toContain('needs.e2e-shard.result');
-    expect(JSON.stringify(gate?.steps)).toContain('needs.e2e-perf.result');
-    expect(
-      gate?.steps?.some(step => step.uses?.startsWith('actions/checkout'))
-    ).toBe(false);
+    expect(gate(jobs.e2e)).toEqual(gateOf(['e2e-shard', 'e2e-perf']));
   });
 });
 
@@ -110,19 +125,13 @@ describe('the design jobs of ci.yml', () => {
   });
 
   it('merges the shards in a gate that fails unless every shard succeeds', () => {
-    const gate = jobs.design;
-    const download = gate?.steps?.find(({ with: input }) =>
+    const download = jobs.design?.steps?.find(({ with: input }) =>
       String(input?.pattern).startsWith('design-part-')
     );
 
-    expect(gate?.needs).toBe('design-shard');
-    expect(gate?.permissions).toEqual({});
+    expect(gate(jobs.design)).toEqual(gateOf('design-shard'));
     expect(download?.with?.['merge-multiple']).toBe(true);
     expect(download?.with?.path).toBe('test-results/design');
-    expect(JSON.stringify(gate?.steps)).toContain('needs.design-shard.result');
-    expect(
-      gate?.steps?.some(step => step.uses?.startsWith('actions/checkout'))
-    ).toBe(false);
   });
 });
 
@@ -173,17 +182,7 @@ describe('the test jobs of ci.yml', () => {
   });
 
   it('keeps the check test-shuffle as a gate that fails unless every shard succeeds', () => {
-    const gate = jobs['test-shuffle'];
-
-    expect(gate?.needs).toBe('test-shuffle-shard');
-    expect(gate?.permissions).toEqual({});
-    expect(gate?.if).toBe(jobs.coverage?.if);
-    expect(JSON.stringify(gate?.steps)).toContain(
-      'needs.test-shuffle-shard.result'
-    );
-    expect(
-      gate?.steps?.some(step => step.uses?.startsWith('actions/checkout'))
-    ).toBe(false);
+    expect(gate(jobs['test-shuffle'])).toEqual(gateOf('test-shuffle-shard'));
   });
 
   it('merges the reports, so the 100% thresholds of vitest.config.mts apply to the whole', () => {

@@ -55,13 +55,13 @@ The `design-shard` comment "One of four shards" stays: the Chore does not change
 - Job time: `gh run view <id> --attempt <n> --json jobs`, for each `e2e-shard`, `test-shard` and `test-shuffle-shard` job.
 - Test time of an e2e shard: the sum of the times that the `list` reporter prints for each `chromium` and `fixture` test of that shard log. The `setup` and `fixture-setup` tests do not count.
 
-If one e2e shard has a mean test time more than 15% over the mean of the 5, the build does the 3 steps of the Chore.
+An e2e shard can have a mean test time more than 15% over the mean of the 5. Then the build does the 3 steps of the Chore.
 
 ## Alternatives considered
 
 - A custom Vitest sequencer that splits by test time: the Chore forbids it.
 - Keep 4 e2e shards and only change the weights: shard 2 alone holds 685 s of test time in the cited runs, and 4 shards give each about 600 s.
-- Put the gate check in the draft-gate lists of `ci-postgres.test.ts`: the Chore names `ci-shards.test.ts`, and it already checks the `if:` of the `e2e` and `test` gates.
+- Put the gate check in the draft-gate lists of `ci-postgres.test.ts`. The Chore names `ci-shards.test.ts`. That file already checks the `if:` of the `e2e` and `test` gates.
 
 ## Files that change
 
@@ -73,7 +73,7 @@ If one e2e shard has a mean test time more than 15% over the mean of the 5, the 
 
 ## Order of work
 
-1. The tech lead builds all rows in one local session (`build-local`). A CI build of the test rows alone pushes tests that fail until `ci.yml` changes.
+1. CI builds the test row. The tech lead builds the hand-back rows in a local session (`build-local`). The tests fail until `ci.yml` changes.
 2. Run the `--list` count. If it is not 452, calculate new weights from the 3 newest green `main` runs.
 3. Change `ci-shards.test.ts`. Run it, and see it fail on the shard counts and the missing gate. Paste the failing lines in the PR Evidence.
 4. Change `ci.yml`. Run `npm run workflows:diagram`.

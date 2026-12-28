@@ -137,7 +137,7 @@ describe('the Cape and British Kaffraria from 1847 to 1871', () => {
   });
 
   // BND-01
-  it('gives each new shape a note with a volume and a page, a precision, and the source of Theal', () => {
+  it('gives each new shape a note with a volume and a page, a precision, and the source of Theal, except the shape of the Records', () => {
     const shapes = [
       ...config(CAPE).shapes.filter(
         ({ from }) => from >= '1847-12-17' && from < '1871-10-27'
@@ -145,8 +145,11 @@ describe('the Cape and British Kaffraria from 1847 to 1871', () => {
       ...config(KAFFRARIA).shapes,
     ];
 
-    expect(shapes).toHaveLength(11);
-    for (const { note, precision, source } of shapes) {
+    expect(shapes).toHaveLength(12);
+    // The shape of 1850-07-31 cites the Records, in `cape-herschel.test.ts`.
+    for (const { note, precision, source } of shapes.filter(
+      ({ source }) => source !== 'basutoland-records'
+    )) {
       expect(note).toMatch(/^Theal, vol\. \d, pp?\. \d+/);
       expect(precision).toBe(note.includes('only the year') ? 'year' : 'day');
       expect(source).toBe('theal-history-1795');

@@ -67,6 +67,10 @@ export const configShapesOf = (ids: readonly string[]) =>
 export const noteOf = (polity: string, from: string) =>
   configShapesOf([polity]).find(shape => shape.from === from)!.note;
 
+/** The config shape of a Polity that starts on `from`. */
+export const configOf = (polity: string, from: string) =>
+  configShapesOf([polity]).find(shape => shape.from === from)!;
+
 /** The rows of the Polities in `ids` at a place on a date. The other Polities and the areas are not in it. */
 export const rowsOfAt = (ids: readonly string[], point: Point, date: string) =>
   politiesAt(point, toDay(date), DATA).filter(({ polity }) =>

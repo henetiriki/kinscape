@@ -546,9 +546,10 @@ it('names a source row for each line, except the lines at sea', () => {
   ).toEqual([]);
 });
 
-/** The eleven rows of the short texts of the sources of the shapes and the lines. */
+/** The twelve rows of the short texts of the sources of the shapes and the lines. */
 const SHAPE_ROWS = [
   'bartholomew-1885',
+  'basutoland-records',
   'cory-rise',
   'hertslet-africa',
   'natural-earth-rivers',
@@ -571,7 +572,7 @@ const committed = readConfigs('.').flatMap(({ polity, shapes }) =>
 
 // BND-01
 it('gives each committed shape a note with a page, and a precision', () => {
-  expect(committed).toHaveLength(233);
+  expect(committed).toHaveLength(234);
   expect(
     committed
       .filter(({ note }) => !/\bpp?\. \d/.test(note ?? ''))
@@ -597,7 +598,7 @@ it('gives a committed shape with the precision month or year low confidence, a f
 });
 
 // NFR-08
-it('holds no Polity name and no full date in the eleven short texts', () => {
+it('holds no Polity name and no full date in the twelve short texts', () => {
   const names = polities.names.map(({ name }) => name);
   const rows = sources.sources.filter(({ id }) => SHAPE_ROWS.includes(id));
 

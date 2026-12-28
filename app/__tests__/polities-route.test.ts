@@ -631,6 +631,15 @@ it('draws the border of British Kaffraria solid, and each other land border of t
   expect(distinct(cape)).toEqual(new Set(['low']));
 });
 
+// BND-05
+it('draws each land border of the Cape dashed on 1851-01-01', async () => {
+  const cape = await landConfidence('1851-01-01', owners =>
+    owners.includes('cape-colony')
+  );
+
+  expect(distinct(cape)).toEqual(new Set(['low']));
+});
+
 it('draws each border solid on 2010-01-01', async () => {
   const lines = await linesOn('2010-01-01');
 
@@ -641,7 +650,7 @@ it('draws each border solid on 2010-01-01', async () => {
 });
 
 // NFR-08
-it('lists the 11 cited sources, each equal to its row in data/sources.json', async () => {
+it('lists the 12 cited sources, each equal to its row in data/sources.json', async () => {
   const { sources } = (await GET().json()) as { sources: { id: string }[] };
   const raw = (
     JSON.parse(readFileSync('data/sources.json', 'utf8')) as {
@@ -652,6 +661,7 @@ it('lists the 11 cited sources, each equal to its row in data/sources.json', asy
   expect(sources.map(row => row.id).toSorted()).toEqual([
     'afrith-provinces-1910',
     'afrith-provinces-1994',
+    'basutoland-records',
     'cory-rise',
     'hdx-cod-ab-zaf',
     'hertslet-africa',

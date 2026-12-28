@@ -2,7 +2,7 @@
 
 - **Spec:** #1753
 - **Requirement IDs:** none: a CI workflow fix.
-- **Status:** draft
+- **Status:** approved
 
 ## Approach
 
@@ -28,7 +28,7 @@ The Bug says that the GitHub docs do not say how `queue: max` works in a reusabl
 - **B.** Move the group from `run` to each of the five caller jobs that call `claude-run.yml`, with `queue: max`. Keep it on `approve`. A top-level workflow then holds the group, and the gate, own-PR and return jobs wait in it too. Cost: five more workflow edits, their comments, and the same live check.
 - **Other:** your own.
 
-Recommended: A, because it changes only the jobs that the Bug names, and a job in a called workflow takes the same `concurrency` keys as any job. If A fails the live check, B is the next try.
+**Answer: A** (@henetiriki)
 
 **D2 · The refresh group of `claude-unblock.yml`** · Decides: Tech lead
 
@@ -38,7 +38,7 @@ The `refresh` job uses the group `refresh-<n>`, not `thread-<n>`. Its comment an
 - **B.** Move `refresh` into `thread-<n>` with `queue: max`, so that a refresh never overlaps a reply on the Spec. The assertion at line 1204 changes. Cost: one more workflow edit and one test edit. A refresh then posts later.
 - **Other:** your own.
 
-Recommended: A, because the Bug names only the two jobs, and B changes when an unblock refresh posts.
+**Answer: A** (@henetiriki)
 
 ## Alternatives considered
 

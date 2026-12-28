@@ -1,0 +1,167 @@
+{
+  "endDay": "1885-08-26",
+  "polity": "transkeian-territories",
+  "shapes": [
+    {
+      "confidence": "low",
+      "from": "1875-12-24",
+      "lines": [
+        "griqualand-east-tembuland",
+        "transkei-griqualand-east",
+        "mthatha-lower",
+        "-tembuland-bomvana",
+        "-galekaland-fingoland",
+        "-kei-below-zwart-kei",
+        "-fingoland-emigrant",
+        "-tembuland-emigrant"
+      ],
+      "note": "Theal, vol. 1, pp. 43–47 and 146–147. The land is Tembuland Proper, Fingoland and the Idutywa Reserve. Theal gives 24 December for the ratification. His page prints no year, and the page before gives 1875. Hertslet says that Tembuland came under Britain on 28 October. Theal gives no day for Fingoland and Idutywa. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The Tina and the Kinira are from VMAP0. The other points are estimates. Thembu and Mfengu people lived on this land. Theal wrote as a colonial historian.",
+      "precision": "day",
+      "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1878-02-28",
+      "lines": [
+        "griqualand-east-tembuland",
+        "transkei-griqualand-east",
+        "mthatha-lower",
+        "mthatha-sea",
+        "-bomvana-sea",
+        "-mbashe-lower",
+        "-galekaland-fingoland",
+        "-kei-below-zwart-kei",
+        "-fingoland-emigrant",
+        "-tembuland-emigrant"
+      ],
+      "note": "Theal, vol. 1, pp. 146 and 147. Bomvanaland joins. Colonel Eustace accepted it on 28 February 1878. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The Tina and the Kinira are from VMAP0. The other points are estimates. Bomvana people lived on this land. Theal wrote as a colonial historian.",
+      "precision": "day",
+      "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1878-09-01",
+      "lines": [
+        "transkei-cape",
+        "griqualand-east-tembuland",
+        "transkei-griqualand-east",
+        "mthatha-lower",
+        "mthatha-sea",
+        "sea-transkei",
+        "kei-lower",
+        "-kei-below-zwart-kei",
+        "-white-kei",
+        "-indwe"
+      ],
+      "note": "Theal, vol. 1, pp. 140 and 143. Galekaland (Kentani and Willowvale) and Emigrant Tembuland (Southeyville and Xalanga) join. Captain Blyth was chief magistrate of the Transkei in September 1878. A magistrate began in Emigrant Tembuland in July 1878. The chiefs met a minister on 16 September 1878. Theal gives only the month. The date is only the month. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The Tina and the Kinira are from VMAP0. The other points are estimates. Gcaleka and Thembu people lived on this land. Theal wrote as a colonial historian.",
+      "precision": "month",
+      "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1878-09-04",
+      "lines": [
+        "transkei-cape",
+        "griqualand-east-tembuland",
+        "transkei-griqualand-east",
+        "mthatha-lower",
+        "mthatha-sea",
+        "sea-transkei",
+        "kei-lower",
+        "-kei-below-zwart-kei",
+        "-white-kei",
+        "-indwe"
+      ],
+      "note": "Hertslet, vol. 1, p. 167. The High Commissioner proclaimed the port and the tidal estuary of the St John's River on 4 September 1878. General Thesiger proclaimed the east bank on 31 August 1878 (Theal 1919, vol. 1, p. 179). The shape adds the river from the lower ford to the sea, with a band of about 500 m on the east bank. The width and the ford are estimates. Theal wrote as a colonial historian. Mpondo people lived on this land.",
+      "parts": [
+        [
+          "umzimvubu-ford",
+          "port-st-johns-east",
+          "-sea-port-st-johns-east",
+          "-umzimvubu-river"
+        ]
+      ],
+      "precision": "day",
+      "source": "hertslet-africa"
+    },
+    {
+      "confidence": "low",
+      "from": "1878-09-30",
+      "lines": [
+        "transkei-cape",
+        "griqualand-east-tembuland",
+        "transkei-griqualand-east",
+        "mthatha-lower",
+        "mthatha-sea",
+        "sea-transkei",
+        "kei-lower",
+        "-kei-below-zwart-kei",
+        "-white-kei",
+        "-indwe"
+      ],
+      "note": "Theal, vol. 1, pp. 178–181. A strip of about 10,000 acres on the west bank joins, about 14.5 km up from the sea. Nquiliso agreed to sell it on 17 July 1878. The government paid for it on 30 September 1878 (p. 180). Theal does not name the strip in a proclamation. The width and the ford are estimates. Theal wrote as a colonial historian. Mpondo people lived on this land.",
+      "parts": [
+        [
+          "umzimvubu-ford-west",
+          "umzimvubu-ford",
+          "port-st-johns-east",
+          "sea-port-st-johns",
+          "-port-st-johns-west"
+        ]
+      ],
+      "precision": "day",
+      "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1879-10-01",
+      "lines": [
+        "transkei-cape",
+        "griqualand-east-tembuland",
+        "transkei-griqualand-east",
+        "mthatha-lower",
+        "mthatha-sea",
+        "sea-transkei",
+        "kei-lower",
+        "galekaland-fingoland",
+        "-fingoland-tembuland",
+        "fingoland-emigrant",
+        "-white-kei",
+        "-indwe"
+      ],
+      "note": "Theal, vol. 1, pp. 42 and 178–181. Fingoland and the Idutywa Reserve leave: they join the Cape on 1 October 1879 (Hertslet, vol. 1, p. 164). The Port St John's land stays. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The Tina and the Kinira are from VMAP0. The other points are estimates. Theal wrote as a colonial historian.",
+      "parts": [
+        [
+          "umzimvubu-ford-west",
+          "umzimvubu-ford",
+          "port-st-johns-east",
+          "sea-port-st-johns",
+          "-port-st-johns-west"
+        ]
+      ],
+      "precision": "day",
+      "source": "theal-history-1873"
+    },
+    {
+      "confidence": "low",
+      "from": "1884-09-15",
+      "lines": [
+        "transkei-cape",
+        "griqualand-east-tembuland",
+        "transkei-griqualand-east",
+        "mthatha-lower",
+        "mthatha-sea",
+        "sea-transkei",
+        "kei-lower",
+        "galekaland-fingoland",
+        "-fingoland-tembuland",
+        "fingoland-emigrant",
+        "-white-kei",
+        "-indwe"
+      ],
+      "note": "Theal, vol. 1, pp. 42, 178 and 181. A proclamation of 15 September 1884 completed the annexation of the port. The Port St John's land leaves this shape and joins the Cape. The build traced the lines from chart XV of Theal (1908, vol. 5, facing p. 255). The chart shows the land as annexed, up to 1894, so the lines of this date come from a later map. The Tina and the Kinira are from VMAP0. The other points are estimates. Theal wrote as a colonial historian.",
+      "precision": "day",
+      "source": "theal-history-1873"
+    }
+  ]
+}

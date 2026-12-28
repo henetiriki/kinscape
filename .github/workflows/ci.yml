@@ -321,7 +321,7 @@ jobs:
           JOB_INDEX: ${{ strategy.job-index }}
           JOB_TOTAL: ${{ strategy.job-total }}
           KINSCAPE_MEMORY_SIGN_IN: '1'
-          PWTEST_SHARD_WEIGHTS: '67:73:168:56:88'
+          PWTEST_SHARD_WEIGHTS: '76:83:175:49:69'
       # In CI a failed test leaves its trace and screenshot in test-results/ (scripts/playwright-failures.mts).
       # The artifact does not hold a saved session of the setup project.
       - name: Upload the failure traces and screenshots

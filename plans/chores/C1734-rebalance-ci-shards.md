@@ -105,3 +105,7 @@ An e2e shard can have a mean test time more than 15% over the mean of the 5. The
 - `e2e-perf`, the `design-shard` jobs, the Playwright projects and the tests in `e2e/`.
 - `scripts/github/ruleset-main.json`: the gate keeps the name `test-shuffle`.
 - A custom Vitest sequencer and a time target for a job.
+
+## Deviations
+
+- In the first 3 timed runs, shard 5 had a mean test time 24.8% over the mean of the 5. As step 1 of the Chore says, the weights are now `76:83:175:49:69`, from the logs of those 3 runs. The 3 more timed runs follow.

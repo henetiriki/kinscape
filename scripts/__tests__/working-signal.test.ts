@@ -3,11 +3,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
+import { runScript } from '@ks/scripts/__tests__/run-script';
+
 const read = (file: string) =>
   readFileSync(join(process.cwd(), '.github/workflows', file), 'utf8');
 
-// Agent mode posts nothing until Claude does, so each run puts :eyes: and a "Working" comment on
-// its thread, and removes the comment when it ends. The comment must go before any step that counts
+// Agent mode posts nothing until Claude does, so each run puts a "Working" comment on its thread,
+// and removes the comment when it ends. The comment must go before any step that counts
 // or edits the bot's comments, or that step would take it for Claude's.
 describe('the working signal', () => {
   it.each([
@@ -30,7 +32,7 @@ describe('the working signal', () => {
     expect(at('Remove the working comment')).toBeLessThan(at(after));
   });
 
-  // Tag mode, which a respond run uses, posts its own :eyes: and comment; a second one would double them.
+  // Tag mode, which a respond run uses, posts its own comment; a second one would double it.
   it('in claude-run.yml is not shown on a respond run', () => {
     const { jobs } = parse(read('claude-run.yml')) as {
       jobs: Record<string, { steps: { if?: string; name?: string }[] }>;
@@ -40,6 +42,88 @@ describe('the working signal', () => {
     );
 
     expect(start?.if).toBe("inputs.kind != 'respond'");
+  });
+
+  it.each([
+    ['Show that the run started', 'claude-run.yml'],
+    ['Show that the review started', 'claude-code-review.yml'],
+  ])('%s adds no reaction to a body', (name, file) => {
+    const workflow = read(file);
+    const from = workflow.indexOf(`- name: ${name}`);
+    const step = workflow.slice(from, workflow.indexOf('- name:', from + 1));
+
+    expect(from).toBeGreaterThan(-1);
+    expect(step).not.toContain('reactions');
+  });
+
+  describe('the respond step of claude-run.yml', () => {
+    type Step = {
+      'continue-on-error'?: boolean;
+      if?: string;
+      name?: string;
+      run?: string;
+    };
+    const { jobs } = parse(read('claude-run.yml')) as {
+      jobs: Record<string, { steps: Step[] }>;
+    };
+    const steps = jobs.run.steps;
+    const index = (name: string) => steps.findIndex(s => s.name === name);
+    const respond = steps[index('Show that the respond run started')];
+    const fake = 'echo "$@" >> "$LOG"';
+    const react = (env: Record<string, string>) =>
+      runScript(
+        respond?.run,
+        { gh: fake },
+        { GH_REPO: 'owner/repo', THREAD: '42', ...env },
+        ['-e', '-o', 'pipefail']
+      );
+
+    it('runs only on a respond run, and a failure does not fail the run', () => {
+      expect(respond?.if).toBe("inputs.kind == 'respond'");
+      expect(respond?.['continue-on-error']).toBe(true);
+    });
+
+    it('comes after the bot token and before the workspace', () => {
+      expect(index('Show that the respond run started')).toBeGreaterThan(
+        index("Create the bot's token")
+      );
+      expect(index('Show that the respond run started')).toBeLessThan(
+        index('Prepare the workspace')
+      );
+    });
+
+    it.each([
+      ['issue_comment', 'repos/owner/repo/issues/comments/7/reactions'],
+      [
+        'pull_request_review_comment',
+        'repos/owner/repo/pulls/comments/7/reactions',
+      ],
+      ['issues', 'repos/owner/repo/issues/42/reactions'],
+    ])('on %s reacts with eyes on its own endpoint', (event, endpoint) => {
+      const { log, status } = react({ COMMENT_ID: '7', EVENT: event });
+
+      expect(status).toBe(0);
+      expect(log).toContain(endpoint);
+      expect(log).toContain('content=eyes');
+    });
+
+    it('on pull_request_review reacts on the review node id', () => {
+      const { log, status } = react({
+        EVENT: 'pull_request_review',
+        REVIEW_ID: 'PRR_node',
+      });
+
+      expect(status).toBe(0);
+      expect(log).toContain('graphql');
+      expect(log).toContain('PRR_node');
+    });
+
+    it('on another event calls nothing', () => {
+      const { log, status } = react({ COMMENT_ID: '7', EVENT: 'push' });
+
+      expect(status).toBe(0);
+      expect(log).toBe('');
+    });
   });
 
   it.each(['claude-run.yml', 'claude-code-review.yml'])(

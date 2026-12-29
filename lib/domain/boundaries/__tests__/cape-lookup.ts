@@ -46,6 +46,10 @@ export const sortedShapesOf = (ids: readonly string[]) =>
 export const noticeNames = (point: Point, date: string) =>
   chainOn(point, toDay(date), DATA).map(({ name, type }) => [name, type]);
 
+/** The name of each row of the popup at a place on a date, areas too. */
+export const noticeNamesOnly = (point: Point, date: string) =>
+  noticeNames(point, date).map(([name]) => name);
+
 /** The name and type of each popup row at a place on a date, with no area. */
 export const popupRowsAt = (point: Point, date: string) =>
   noticeNames(point, date).filter(([, type]) => type !== 'Approximate area');

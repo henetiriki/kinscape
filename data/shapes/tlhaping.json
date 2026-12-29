@@ -1,5 +1,5 @@
 {
-  "endDay": "1899-10-11",
+  "endDay": "1910-05-31",
   "level": "area",
   "polity": "tlhaping",
   "shapes": [
@@ -32,7 +32,7 @@
       "confidence": "low",
       "from": "1878-01-01",
       "lines": ["tlhaping-1878-taung"],
-      "note": "Theal 1919, vol. 2, pp. 145, 172 and 183; Theal, vol. 5, p. 295. Theal places the Batlapin at Taung under Mankoroane, at Monte and Pokwane under Mairi and Matlabane, and at Manyiding near the Kuruman mission, where Jantje settled. Jantje left the province in 1878. British Bechuanaland held Taung from 30 September 1885, and Kuruman later. The area does not pause. The Manyiding part overlaps the Tlharo area. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal 1919, vol. 2, pp. 145, 172 and 183; Theal, vol. 5, p. 295. Theal places the Batlapin at Taung under Mankoroane, at Monte and Pokwane under Mairi and Matlabane, and at Manyiding near the Kuruman mission, where Jantje settled. Jantje left the province in 1878. British Bechuanaland held Taung from 30 September 1885, and Kuruman later. The area does not pause. The Manyiding part overlaps the Tlharo area. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaf 72; Dower 1902, pp. 100 and 124). The limits are those of the M4.4 sources.",
       "parts": [["tlhaping-manyiding"]],
       "precision": "year",
       "source": "theal-history-1873"

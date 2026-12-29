@@ -57,11 +57,11 @@
       "confidence": "low",
       "from": "1883-01-01",
       "lines": ["nomansland-kenigha-tina"],
-      "note": "Theal, vol. 5, pp. 199, 200 and 201. Outside Basutoland, in Griqualand East: Lebenya's old location at Mount Fletcher; Matatiele locations under George Moshesh, Tsita Moshesh and three headmen; a Qumbu location under Sofonia Moshesh. The commission of June 1883 gives the year. The edges are straight lines around the named places. The date is only the year.",
+      "note": "Theal, vol. 5, pp. 199, 200 and 201. Outside Basutoland, in Griqualand East: Lebenya's old location at Mount Fletcher; Matatiele locations under George Moshesh, Tsita Moshesh and three headmen; a Qumbu location under Sofonia Moshesh. The commission of June 1883 gives the year. The edges are straight lines around the named places. The date is only the year. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, pp. 7, 8, 11 and 25; Henkel 1903, leaves 14, 15, 19 and 29; Dower 1902, pp. 13, 22 and 29). The Commission says on pp. 8 and 25 that tribal tenure holds Basutoland land. The shape stays outside Basutoland. The limits are those of the M4.4 sources.",
       "parts": [["matatiele-location"], ["qumbu-location"]],
       "precision": "year",
       "source": "theal-history-1795"
     }
   ],
-  "endDay": "1899-10-11"
+  "endDay": "1910-05-31"
 }

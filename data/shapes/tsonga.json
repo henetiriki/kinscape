@@ -1,5 +1,5 @@
 {
-  "endDay": "1899-10-11",
+  "endDay": "1910-05-31",
   "level": "area",
   "polity": "tsonga",
   "shapes": [
@@ -50,7 +50,7 @@
       "confidence": "low",
       "from": "1896-01-01",
       "lines": ["tsonga-spelonken"],
-      "note": "War Office 1905, pp. 65 and 88. The War Office places the Magwamba in the same districts and in the Sabi district, where the Shangaans fled. Page 66 gives 1897 for the same defeat of Gungunyana. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "War Office 1905, pp. 65 and 88. The War Office places the Magwamba in the same districts and in the Sabi district, where the Shangaans fled. Page 66 gives 1897 for the same defeat of Gungunyana. The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (War Office 1905, pp. 64 to 66). Mohlaba and Maake drove off Sekororo in 1901. The limits are those of the M4.4 sources.",
       "parts": [["tsonga-letsitele"], ["tsonga-sabi"]],
       "precision": "year",
       "source": "war-office-native-tribes"

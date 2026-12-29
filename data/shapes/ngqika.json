@@ -1,5 +1,5 @@
 {
-  "endDay": "1899-10-11",
+  "endDay": "1910-05-31",
   "level": "area",
   "polity": "ngqika",
   "shapes": [
@@ -77,7 +77,7 @@
       "confidence": "low",
       "from": "1878-01-01",
       "lines": ["ngqika-1878-kentani"],
-      "note": "Theal 1919, vol. 1, pp. 137, 138 and 139. Theal places the Ngqika in the district of Kentani, east of the Kei, in four blocks of 20,000 acres. He also places Oba's clan on the farm Aberdeen in Victoria East. The loyal Gaikas left the Gaika location in 1878. No source gives the day of the move. Shaw began duty at Kentani on 1 October 1878 (p. 139). The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal 1919, vol. 1, pp. 137, 138 and 139. Theal places the Ngqika in the district of Kentani, east of the Kei, in four blocks of 20,000 acres. He also places Oba's clan on the farm Aberdeen in Victoria East. The loyal Gaikas left the Gaika location in 1878. No source gives the day of the move. Shaw began duty at Kentani on 1 October 1878 (p. 139). The edges are straight lines around the named places. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaves 14, 23 and 28; the Native Affairs Commission 1905 and Dower 1902 name no Gaika). The limits are those of the M4.4 sources.",
       "parts": [["ngqika-1878-aberdeen"]],
       "precision": "year",
       "source": "theal-history-1873"

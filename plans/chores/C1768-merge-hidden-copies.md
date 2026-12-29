@@ -65,7 +65,9 @@ What to change 5 says to merge each copy. With `ignoreIdentifiers`, each type ro
 | `app/@map/MapWithPins.tsx`, `app/components/**/*.tsx`, `features/*/components/*.tsx`, `app/screens/place-names/PlaceNamesScreen.tsx`                    | planned    | changed       | Merges of the rest                                                              |
 | `design/canvas/project/*.dc.html` (the 28 boards of Approach), `design/canvas/project/board-helpers.js`                                                 | planned    | changed       | Board merges, in a local session                                                |
 | `design/canvas/export.json` and the 14 wrapper boards of Deviations                                                                                     | additional | changed       | The base boards of four sign-in snapshots, and the helper script                |
-| `lib/domain/map/index-by.mts`                                                                                                                           | additional | new           | The helper that groups map rows by a key                                        |
+| `scripts/*.mts`, `scripts/types.ts`, `server/env.mts`, `lib/design/*.mts`, `lib/domain/**`, `features/people/**`, `app/data/pins/pin-by-text.ts`        | additional | changed       | Merges of the rest. The dry run found copies here too                           |
+| `scripts/{direct-db,snapshot-names}.mts`, `lib/design/ts-source.mts`, `lib/domain/map/index-by.mts`                                                     | additional | new           | The shared helpers of those merges                                              |
+| `.prettierignore`                                                                                                                                       | additional | changed       | Skips the generated `type-face.module.css`                                      |
 | `design/canvas/project/ds/kinscape/**`                                                                                                                  | planned    | changed       | Step 2 copy                                                                     |
 | `design/canvas/project/canvas.json`, `design/canvas/VERSION`                                                                                            | planned    | changed       | Step 4, in a local session                                                      |
 
@@ -120,3 +122,4 @@ The CI build does steps 1 to 5. It adds `hand-back` and leaves the PR a draft. T
 - Four sign-in boards are now wrappers with a `variant`. `design/canvas/export.json` points their snapshots at the base boards.
 - The tests that read a board text (`sources-boards`, `LoadingNotice`, `type-roles`) read it from `board-helpers.js`.
 - A pressed Menu item keeps its pressed look while the pointer is on it. The hover rule won before.
+- Two Vitest cases have a new name, because D1 and a CSS merge change what they check: `Alert` (the colours of a tone) and `tokens` (the third file).

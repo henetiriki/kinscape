@@ -16,6 +16,8 @@ interface MapLayoutSlots {
   credits?: ReactNode;
   /** The date dock. */
   dock?: ReactNode;
+  /** Gets the dock box, so a caller can measure its height. It is not a slot. */
+  dockRef?: Ref<HTMLDivElement>;
   /** The Layers button, on a phone. */
   layers?: ReactNode;
   /** The popup area over the map. The box always renders, also with no content. */
@@ -32,14 +34,24 @@ interface MapLayoutSlots {
   zoom?: ReactNode;
 }
 
+/** The ref of each slot box that a caller can measure. The other slots have none. */
+const refs = (
+  dock: Ref<HTMLDivElement> | undefined,
+  overlay: Ref<HTMLDivElement> | undefined
+): Partial<Record<string, Ref<HTMLDivElement>>> => ({
+  dock,
+  overlay,
+});
+
 /**
  * The map screen's frame: the map is `children`, and each slot is a placed box over it.
  * Desktop and phone forms switch at `breakpoint`; every edge is a `layout` token.
  * The `overlay` content centres unless `overlayAt` is `top`, which puts it at the slot's top edge.
- * The overlay box always renders, and `overlayRef` gets it.
+ * The overlay box always renders, and `overlayRef` gets it. `dockRef` gets the dock box.
  */
 export const MapLayout = ({
   children,
+  dockRef,
   overlayAt,
   overlayRef,
   ...slots
@@ -55,7 +67,7 @@ export const MapLayout = ({
             data-slot={slot}
             data-testid={`${slot}-slot`}
             key={slot}
-            ref={slot === 'overlay' ? overlayRef : undefined}>
+            ref={refs(dockRef, overlayRef)[slot]}>
             {slots[slot]}
           </div>
         )

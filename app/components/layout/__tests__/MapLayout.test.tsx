@@ -63,6 +63,28 @@ it('gives the overlay box to overlayRef, with or without content', () => {
 });
 
 // NFR-05
+it('gives the dock box to dockRef, and no other box', () => {
+  const ref = vi.fn();
+
+  render(<MapLayout dock='d' dockRef={ref} search='s' />);
+
+  const boxes = ref.mock.calls.map(([box]) => box).filter(Boolean);
+
+  expect(boxes).toEqual([screen.getByTestId('dock-slot')]);
+});
+
+// NFR-05
+it('sets the room under the overlay to the taller of the token and the dock', () => {
+  expect(desktop).toMatch(
+    /--dock-space: max\(\s*var\(--layout-dock-height\),\s*var\(--dock-height, var\(--layout-dock-height\)\)\s*\);/
+  );
+  expect(media).toContain('--dock-space: var(--layout-dock-height);');
+  expect(desktop).toMatch(
+    /\.overlay \{[^}]*bottom: calc\(var\(--layout-furniture-bottom\) \+ var\(--dock-space\)\)/
+  );
+});
+
+// NFR-05
 it('marks only the overlay with the alignment it is given', () => {
   render(<MapLayout overlayAt='top' search='s' />);
 

@@ -1,7 +1,7 @@
 import { globSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { OTHERS } from '@ks/app/components/foundation/Text';
+import { OTHERS } from '@ks/app/components/foundation/roles.mts';
 import { read, root } from '@ks/lib/design/__tests__/repo-files.ts';
 
 const source = JSON.parse(read('design/kinscape.tokens.json'));

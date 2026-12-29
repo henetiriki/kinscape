@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, ComponentType } from 'react';
 
 import type { MARKS, PATHS } from '@ks/app/components/foundation/Icon';
-import type { OTHERS } from '@ks/app/components/foundation/Text';
+import type { OTHERS } from '@ks/app/components/foundation/roles.mts';
 
 /** A state that a component card shows without the pointer or keyboard; the real states come from the browser. */
 export type ControlState = 'active' | 'focus' | 'hover';

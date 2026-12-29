@@ -28,6 +28,8 @@ export const run = async (
         ? 'No pending migrations.'
         : `Applied: ${applied.join(', ')}`
     );
+
+    return 0;
   });
 
 /* v8 ignore next 3 -- only true when run directly with node, not when imported */

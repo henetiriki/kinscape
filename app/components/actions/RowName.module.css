@@ -1,5 +1,4 @@
 .name {
-  display: flex;
-  flex-direction: column;
+  composes: stack from '@ks/app/components/foundation/flex.module.css';
   min-width: 0;
 }

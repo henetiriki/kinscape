@@ -3,11 +3,11 @@ import type { createPgDb } from '#ks/server/db/database.mts';
 
 import { parseDirectUrl } from '#ks/server/env.mts';
 
-/** Runs `work` over the direct connection (not the pooler), then closes it. Returns the exit code. */
+/** Runs `work` over the direct connection (not the pooler), then closes it. Returns the exit code of `work`. */
 export const withDirectDb = async (
   env: Env,
   open: typeof createPgDb,
-  work: (db: ReturnType<typeof createPgDb>) => Promise<void>
+  work: (db: ReturnType<typeof createPgDb>) => Promise<number>
 ): Promise<number> => {
   const url = parseDirectUrl(env);
 
@@ -20,9 +20,7 @@ export const withDirectDb = async (
   const db = open(url);
 
   try {
-    await work(db);
-
-    return 0;
+    return await work(db);
   } finally {
     await db.destroy();
   }

@@ -149,6 +149,8 @@ export const run = async (
     console.log(
       `Seeded Account ${SYNTHETIC.accountId}, Tree ${SYNTHETIC.treeId}`
     );
+
+    return 0;
   });
 
 /* v8 ignore next 3 -- only true when run directly with node, not when imported */

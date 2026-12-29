@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { Pointer } from '@ks/app/components/foundation/Pointer';
+
 import styles from '@ks/app/components/feedback/Callout.module.css';
 
 /** The error box of one control; the control points at it with `aria-describedby={id}`. */
@@ -20,11 +22,7 @@ export const Callout = ({
   </div>
 );
 
-/** Decoration, never read: a square turned 45°. The caller sets `bottom` and `left` on `className`. */
+/** The caller sets `bottom` and `left` on `className`. */
 export const CalloutPointer = ({ className }: { className?: string }) => (
-  <span
-    aria-hidden
-    className={className ? `${styles.pointer} ${className}` : styles.pointer}
-    data-testid='pointer'
-  />
+  <Pointer base={styles.pointer} className={className} />
 );

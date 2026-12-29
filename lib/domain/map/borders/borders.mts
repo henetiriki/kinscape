@@ -7,6 +7,7 @@ import type {
   Point,
 } from '#ks/lib/domain/map/borders/types.ts';
 
+import { indexBy } from '#ks/lib/domain/collections/index-by.mts';
 import {
   coastIndex,
   edgeKey,
@@ -96,17 +97,8 @@ const otherEnd = (edge: Edge, node: string): Point =>
   pointKey(edge.a) === node ? edge.b : edge.a;
 
 /** The edges that touch each node. */
-const touching = (edges: Edge[]): Map<string, Edge[]> => {
-  const around = new Map<string, Edge[]>();
-
-  for (const edge of edges) {
-    for (const node of [pointKey(edge.a), pointKey(edge.b)]) {
-      around.set(node, [...(around.get(node) ?? []), edge]);
-    }
-  }
-
-  return around;
-};
+const touching = (edges: Edge[]): Map<string, Edge[]> =>
+  indexBy(edges, ({ a, b }) => [pointKey(a), pointKey(b)]);
 
 /** Walks from `start` along `first` until a node that stops the chain, or an edge that the chain has. */
 const walk = (

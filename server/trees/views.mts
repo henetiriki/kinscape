@@ -3,7 +3,7 @@ import type { Person, PersonView } from '#ks/lib/domain/persons/types.ts';
 import type { Pin } from '#ks/lib/domain/pins/types.ts';
 import type { Place, PlaceNames } from '#ks/lib/domain/places/types.ts';
 import type { Relationship } from '#ks/lib/domain/relationships/types.ts';
-import type { Tree } from '#ks/lib/domain/trees/types.ts';
+import type { Tree, Viewer } from '#ks/lib/domain/trees/types.ts';
 import type { ToView } from '#ks/server/trees/types.ts';
 
 import { isLiving } from '#ks/lib/domain/persons/living.mts';
@@ -19,24 +19,19 @@ export const personView =
     living: isLiving(row, today),
   });
 
-/** The Place as its Viewer sees it. In v1 the view hides nothing from an Account. */
-export const placeView: ToView<Place, Place> = (viewer, row) => row;
+type Whole<Row> = ToView<Row, Row>;
 
-/** The names of a Place as its Viewer sees them. In v1 the view hides nothing from an Account. */
-export const placeNamesView: ToView<PlaceNames, PlaceNames> = (viewer, row) =>
-  row;
+/** In v1 the views of these rows hide nothing from an Account. */
+const whole = <Row,>(viewer: Viewer, row: Row): Row => row;
 
-/**
- * The Pin as its Viewer sees it. In v1 the view hides nothing from an Account. The address is the
- * field to hide here for a living Person (POPIA).
- */
-export const pinView: ToView<Pin, Pin> = (viewer, row) => row;
+export const placeView: Whole<Place> = whole;
 
-/** The Relationship as its Viewer sees it. In v1 the view hides nothing from an Account. */
-export const relationshipView: ToView<Relationship, Relationship> = (
-  viewer,
-  row
-) => row;
+export const placeNamesView: Whole<PlaceNames> = whole;
+
+/** The address is the field to hide here for a living Person (POPIA). */
+export const pinView: Whole<Pin> = whole;
+
+export const relationshipView: Whole<Relationship> = whole;
 
 /** The Tree as its Viewer sees it. In v1 the view hides nothing from an Account. */
 export const treeView: ToView<Tree, Tree> = (viewer, row) => ({

@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react';
+
 import type { ChipOption } from '@ks/app/components/actions/types';
 
 import { Button } from '@ks/app/components/actions/Button';
@@ -53,6 +55,30 @@ type SurnameProps = {
   surnamesDisabled?: boolean;
 };
 
+/** A list of choices that gives the picked value. */
+const PickField = ({
+  onPick,
+  ...rest
+}: { onPick: (value: string) => void } & Omit<
+  ComponentProps<typeof SelectField>,
+  'onChange'
+>) => <SelectField {...rest} onChange={event => onPick(event.target.value)} />;
+
+const PersonPick = ({
+  onPersonChange,
+  people,
+  person,
+  personDisabled,
+}: PersonProps) => (
+  <PickField
+    disabled={personDisabled}
+    label='Person'
+    onPick={onPersonChange}
+    options={people}
+    value={person}
+  />
+);
+
 /**
  * The Filters tab, in order: Person, Surname, Event type, Branch and the second Person field of
  * Branch. The caller holds every value. A field shows only when the caller gives its props (M3.3.4
@@ -66,15 +92,7 @@ export const FilterFields = (
     Optional<SurnameProps>
 ) => (
   <div className={styles.fields}>
-    {props.people && (
-      <SelectField
-        disabled={props.personDisabled}
-        label='Person'
-        onChange={event => props.onPersonChange(event.target.value)}
-        options={props.people}
-        value={props.person}
-      />
-    )}
+    {props.people && <PersonPick {...props} />}
     {props.surnames && (
       <TokenField
         disabled={props.surnamesDisabled}
@@ -94,19 +112,19 @@ export const FilterFields = (
       />
     )}
     {props.branches && (
-      <SelectField
+      <PickField
         disabled={props.branchDisabled}
         label='Branch'
-        onChange={event => props.onBranchChange(event.target.value)}
+        onPick={props.onBranchChange}
         options={props.branches}
         value={props.branch}
       />
     )}
     {props.branchPeople && (
-      <SelectField
+      <PickField
         disabled={props.branchDisabled}
         label={props.branchPersonLabel}
-        onChange={event => props.onBranchPersonChange(event.target.value)}
+        onPick={props.onBranchPersonChange}
         options={props.branchPeople}
         value={props.branchPerson}
       />

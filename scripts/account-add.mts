@@ -1,3 +1,5 @@
+import type { Env } from '#ks/scripts/types.ts';
+
 import { ISSUER } from '#ks/server/auth/supabase-sign-in.mts';
 import { createPgDb } from '#ks/server/db/database.mts';
 import { parseDirectUrl } from '#ks/server/env.mts';
@@ -8,7 +10,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Adds an Account and its Tree over the direct connection; returns the exit code. */
 export const run = async (
   argv: string[],
-  env: Record<string, string | undefined>,
+  env: Env,
   open: typeof createPgDb = createPgDb
 ): Promise<number> => {
   const [subject, ...rest] = argv;

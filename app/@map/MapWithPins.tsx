@@ -665,13 +665,14 @@ const useMapState = () => {
   const { onSaved, saved } = useSaveToast(phone, messages.close);
   const { add, saves } = useAddWithSaves(onSaved);
   const [years, setYears] = useState<EventWindow>(EVENT_WINDOW_YEARS);
-  const { close, open, openId, openPin } = useOpenPin(data, add.closeClick);
+  const opened = useOpenPin(data, add.closeClick);
+  const { close, open, openPin } = opened;
   const names = usePlaceNames(openPin);
   const filtered = useFilteredPins(data, years, open, close, {
     ...loads,
     pinsLoading: data === undefined && !pins.isError,
   });
-  const { forms, person } = usePersonForms(add, {
+  const personForms = usePersonForms(add, {
     close,
     keeps: filtered.keeps,
     messages,
@@ -681,18 +682,14 @@ const useMapState = () => {
   });
 
   return {
+    ...opened,
+    ...personForms,
     add,
-    close,
     data,
     filtered,
-    forms,
     loads,
     messages,
     names,
-    open,
-    openId,
-    openPin,
-    person,
     phone,
     saved,
     saves,

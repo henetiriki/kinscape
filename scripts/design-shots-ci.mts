@@ -1,9 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 
-import type { DesignShotsCiDeps } from '#ks/scripts/types.ts';
-
-type Env = Record<string, string | undefined>;
+import type { DesignShotsCiDeps, Env } from '#ks/scripts/types.ts';
 
 const PROTECTED = 'refs/heads/main';
 
@@ -36,11 +34,13 @@ export const parseStatus = (porcelain: string) => {
     .map(entry => entry.slice(3));
 
   const known = [SNAPSHOT, HTML_SNAPSHOT, CARD_IMAGE];
+  const matching = (pattern: RegExp) =>
+    paths.filter(path => pattern.test(path)).toSorted();
 
   return {
-    cards: paths.filter(path => CARD_IMAGE.test(path)).toSorted(),
-    html: paths.filter(path => HTML_SNAPSHOT.test(path)).toSorted(),
-    jpgs: paths.filter(path => SNAPSHOT.test(path)).toSorted(),
+    cards: matching(CARD_IMAGE),
+    html: matching(HTML_SNAPSHOT),
+    jpgs: matching(SNAPSHOT),
     other: paths
       .filter(path => !known.some(pattern => pattern.test(path)))
       .toSorted(),

@@ -1,10 +1,11 @@
-import type { Gh } from '#ks/scripts/types.ts';
+import type { Env, Gh } from '#ks/scripts/types.ts';
 
 import { approve } from '#ks/scripts/approve-plan.mts';
 import { ghCli } from '#ks/scripts/gh-cli.mts';
 import { outputLine } from '#ks/scripts/github-output.mts';
 import { isHandBack, LABEL, tablePaths } from '#ks/scripts/hand-back.mts';
 import { PLAN } from '#ks/scripts/plan-path.mts';
+import { isTarget } from '#ks/scripts/review-args.mts';
 
 // Records a plan's approval before any model runs (see claude-build.yml). An approver (the owner, or a
 // login in `KINSCAPE_APPROVERS`) approved a draft plan PR; this reads the answers to its `## Decisions`
@@ -76,8 +77,6 @@ type Pr = {
   reviews: ({ submittedAt: string } & Item)[];
 };
 
-const NUMBER = /^[1-9]\d*$/;
-const REPO = /^[\w.-]+\/[\w.-]+$/;
 const LOGIN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 const SHA = /^[0-9a-f]{40}$/;
 const RUN_URL = /^https:\/\/\S+$/;
@@ -444,21 +443,18 @@ const decide = (context: Context, approver: string, commit: string): number => {
 
 export const run = (
   args: string[],
-  env: Record<string, string | undefined>,
+  env: Env,
   gh: Gh,
   write: (line: string) => void
 ): number => {
   const [raw] = args;
-  const repo = env.GH_REPO ?? '';
-  const approver = env.APPROVER ?? '';
-  const commit = env.COMMIT ?? '';
+  const {
+    APPROVER: approver = '',
+    COMMIT: commit = '',
+    GH_REPO: repo = '',
+  } = env;
 
-  if (
-    !NUMBER.test(raw ?? '') ||
-    !REPO.test(repo) ||
-    !LOGIN.test(approver) ||
-    !SHA.test(commit)
-  ) {
+  if (!isTarget(raw, repo) || !LOGIN.test(approver) || !SHA.test(commit)) {
     console.error(
       'Usage: agent-approve <PR number>, with GH_REPO=<owner>/<repo>, APPROVER=<login> and COMMIT=<sha> set'
     );

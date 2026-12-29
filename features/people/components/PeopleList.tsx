@@ -16,6 +16,7 @@ import { usePhone } from '@ks/app/components/foundation/usePhone';
 import { ColumnLayout } from '@ks/app/components/layout/ColumnLayout';
 import { AccountMenu } from '@ks/features/people/components/AccountMenu';
 import { datesOf } from '@ks/features/people/components/dates';
+import { NoMatch } from '@ks/features/people/components/NoMatch';
 import { findPeople } from '@ks/lib/domain/persons/list.mts';
 
 import styles from '@ks/features/people/components/PeopleList.module.css';
@@ -122,23 +123,6 @@ const Empty = ({ phone }: { phone: boolean }) => (
   </div>
 );
 
-const NoMatch = ({
-  phone,
-  query,
-  setQuery,
-}: { phone: boolean } & Pick<Search, 'query' | 'setQuery'>) => (
-  <div className={styles.noMatch}>
-    <NoticeCard
-      actions={[{ label: 'Clear the filter', onClick: () => setQuery('') }]}
-      icon='search'
-      title={`No one matches “${query.trim()}”`}>
-      {phone
-        ? 'Check the spelling.'
-        : 'Check the spelling, or add them with Add a person.'}
-    </NoticeCard>
-  </div>
-);
-
 const PhoneRows = ({ shown }: Pick<Search, 'shown'>) => (
   <ul aria-label='People, by surname' className={styles.phoneRows}>
     {shown.map(({ match, person }) => (
@@ -233,7 +217,11 @@ export const PeopleList = ({
       {failed && <Failed />}
       {empty && <Empty phone={phone} />}
       {!failed && !empty && filtering && shown.length === 0 && (
-        <NoMatch phone={phone} query={query} setQuery={setQuery} />
+        <NoMatch className={styles.noMatch} query={query} setQuery={setQuery}>
+          {phone
+            ? 'Check the spelling.'
+            : 'Check the spelling, or add them with Add a person.'}
+        </NoMatch>
       )}
       {shown.length > 0 && phone && <PhoneRows shown={shown} />}
       {shown.length > 0 && !phone && <DesktopRows shown={shown} />}

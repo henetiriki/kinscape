@@ -3,8 +3,8 @@ import { z } from 'zod';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 import type { TreeRepository } from '@ks/server/trees/types.ts';
 
+import { pinByText } from '@ks/app/data/pins/pin-by-text';
 import { answerOf, guarded } from '@ks/app/data/tree-route';
-import { parsePinId } from '@ks/lib/domain/ids/ids.mts';
 import { inferPlaces } from '@ks/lib/domain/pins/infer.mts';
 import { pinDetails } from '@ks/lib/domain/pins/pin-details.mts';
 import { ok } from '@ks/lib/domain/result/result.mts';
@@ -51,8 +51,7 @@ const placeWithNames = async (tree: TreeRepository, pin: Pin) => {
  * the Place do not depend on each other, so they load together.
  */
 const readDetails = treeAction(z.string(), async (tree, text) => {
-  const id = parsePinId(text);
-  const pin = id && (await tree.pins.get(id));
+  const pin = await pinByText(tree, text);
 
   if (!pin) {
     return ok(undefined);

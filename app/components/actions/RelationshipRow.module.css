@@ -6,12 +6,6 @@
     );
 }
 
-.name {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .dates {
   display: flex;
   flex-direction: column;

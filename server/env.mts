@@ -38,6 +38,10 @@ const fail = (issues: readonly { path: PropertyKey[] }[]): never => {
   );
 };
 
+/** The parsed variables. A failure names each variable at fault. */
+const dataOf = <Data,>(parsed: z.ZodSafeParseResult<Data>): Data =>
+  parsed.success ? parsed.data : fail(parsed.error.issues);
+
 const isOnVercel = (source: Record<string, string | undefined>) =>
   source.VERCEL !== undefined || source.VERCEL_ENV !== undefined;
 
@@ -110,24 +114,31 @@ const memoryEnv = () => ({
   supabaseUrl: undefined,
 });
 
-const signInEnv = (source: Record<string, string | undefined>) => {
-  const database = serverEnv
-    .pick({
-      KINSCAPE_DATABASE_DIRECT_URL: true,
-      KINSCAPE_DATABASE_URL: true,
-    })
-    .safeParse({
-      KINSCAPE_DATABASE_DIRECT_URL: source.KINSCAPE_DATABASE_DIRECT_URL,
-      KINSCAPE_DATABASE_URL: source.KINSCAPE_DATABASE_URL,
-    });
+const databaseUrls = (
+  data: Pick<
+    z.output<typeof serverEnv>,
+    'KINSCAPE_DATABASE_DIRECT_URL' | 'KINSCAPE_DATABASE_URL'
+  >
+) => ({
+  databaseDirectUrl: data.KINSCAPE_DATABASE_DIRECT_URL,
+  databaseUrl: data.KINSCAPE_DATABASE_URL,
+});
 
-  if (!database.success) {
-    return fail(database.error.issues);
-  }
+const signInEnv = (source: Record<string, string | undefined>) => {
+  const data = dataOf(
+    serverEnv
+      .pick({
+        KINSCAPE_DATABASE_DIRECT_URL: true,
+        KINSCAPE_DATABASE_URL: true,
+      })
+      .safeParse({
+        KINSCAPE_DATABASE_DIRECT_URL: source.KINSCAPE_DATABASE_DIRECT_URL,
+        KINSCAPE_DATABASE_URL: source.KINSCAPE_DATABASE_URL,
+      })
+  );
 
   return {
-    databaseDirectUrl: database.data.KINSCAPE_DATABASE_DIRECT_URL,
-    databaseUrl: database.data.KINSCAPE_DATABASE_URL,
+    ...databaseUrls(data),
     memoryAdapters: false as const,
     memorySignIn: true as const,
     supabasePublishableKey: undefined,
@@ -136,38 +147,32 @@ const signInEnv = (source: Record<string, string | undefined>) => {
 };
 
 const fullEnv = (source: Record<string, string | undefined>) => {
-  const parsed = serverEnv.safeParse({
-    KINSCAPE_DATABASE_DIRECT_URL: source.KINSCAPE_DATABASE_DIRECT_URL,
-    KINSCAPE_DATABASE_URL: source.KINSCAPE_DATABASE_URL,
-    KINSCAPE_SUPABASE_PUBLISHABLE_KEY: source.KINSCAPE_SUPABASE_PUBLISHABLE_KEY,
-    KINSCAPE_SUPABASE_URL: source.KINSCAPE_SUPABASE_URL,
-  });
-
-  if (!parsed.success) {
-    return fail(parsed.error.issues);
-  }
+  const data = dataOf(
+    serverEnv.safeParse({
+      KINSCAPE_DATABASE_DIRECT_URL: source.KINSCAPE_DATABASE_DIRECT_URL,
+      KINSCAPE_DATABASE_URL: source.KINSCAPE_DATABASE_URL,
+      KINSCAPE_SUPABASE_PUBLISHABLE_KEY:
+        source.KINSCAPE_SUPABASE_PUBLISHABLE_KEY,
+      KINSCAPE_SUPABASE_URL: source.KINSCAPE_SUPABASE_URL,
+    })
+  );
 
   return {
-    databaseDirectUrl: parsed.data.KINSCAPE_DATABASE_DIRECT_URL,
-    databaseUrl: parsed.data.KINSCAPE_DATABASE_URL,
+    ...databaseUrls(data),
     memoryAdapters: false as const,
     memorySignIn: false as const,
-    supabasePublishableKey: parsed.data.KINSCAPE_SUPABASE_PUBLISHABLE_KEY,
-    supabaseUrl: parsed.data.KINSCAPE_SUPABASE_URL,
+    supabasePublishableKey: data.KINSCAPE_SUPABASE_PUBLISHABLE_KEY,
+    supabaseUrl: data.KINSCAPE_SUPABASE_URL,
   };
 };
 
 /** Parses only the direct URL, for `db:migrate`, which never needs the app's URL. */
 export const parseDirectUrl = (source: Record<string, string | undefined>) => {
-  const parsed = serverEnv
-    .pick({ KINSCAPE_DATABASE_DIRECT_URL: true })
-    .safeParse({
+  const data = dataOf(
+    serverEnv.pick({ KINSCAPE_DATABASE_DIRECT_URL: true }).safeParse({
       KINSCAPE_DATABASE_DIRECT_URL: source.KINSCAPE_DATABASE_DIRECT_URL,
-    });
+    })
+  );
 
-  if (!parsed.success) {
-    return fail(parsed.error.issues);
-  }
-
-  return parsed.data.KINSCAPE_DATABASE_DIRECT_URL;
+  return data.KINSCAPE_DATABASE_DIRECT_URL;
 };

@@ -1,3 +1,5 @@
+import type { Env } from '#ks/scripts/types.ts';
+
 /**
  * Vercel's Ignored Build Step (`vercel.json`): exit 0 skips the deployment, 1 builds it.
  * Skips only when every changed file is on the invisible list; anything unclear deploys.
@@ -60,10 +62,7 @@ const deploy = (reason: string): number => {
   return 1;
 };
 
-export const run = async (
-  env: Record<string, string | undefined>,
-  get: Get
-): Promise<number> => {
+export const run = async (env: Env, get: Get): Promise<number> => {
   const ref = env.VERCEL_GIT_COMMIT_REF;
   const sha = env.VERCEL_GIT_COMMIT_SHA;
   const token = env.KINSCAPE_GIT_READ_TOKEN;

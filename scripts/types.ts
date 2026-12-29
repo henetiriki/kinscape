@@ -95,6 +95,9 @@ export type DesignShotsCiDeps = {
   git: (args: string[]) => string;
 };
 
+/** The environment variables that a script reads. */
+export type Env = Record<string, string | undefined>;
+
 export type Gh = (args: string[], input?: string) => string;
 
 /** What `gh-fetch.mts` needs to call the GitHub API: `fetch`, the token and `<owner>/<repo>`. */

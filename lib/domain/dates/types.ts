@@ -23,3 +23,6 @@ export type FuzzyDateError = 'no-such-day' | 'reversed' | 'syntax' | 'year';
 
 export type Qualifier =
   'ABT' | 'AFT' | 'BEF' | 'BET' | 'CAL' | 'EST' | 'EXACT' | 'FROM';
+
+/** The parts of a Fuzzy date that its text shows. */
+export type WrittenDate = Pick<FuzzyDate, 'date1' | 'date2' | 'qualifier'>;

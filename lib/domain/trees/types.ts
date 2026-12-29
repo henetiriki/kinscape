@@ -45,9 +45,7 @@ export type TreeStore = {
    * Saves a new Person at version 1 and returns it. A second call with the same id changes
    * nothing and returns the Person already saved. Undefined if the Account may not access the Tree.
    */
-  addPerson: (
-    input: { person: PersonInput } & TreeScope
-  ) => Promise<Person | undefined>;
+  addPerson: Find<{ person: PersonInput }, Person>;
   /**
    * Saves a new Pin at version 1 and returns it. A second call with the same id changes nothing and
    * returns the Pin already saved. `not-found` if the Person or the Place is not in the Tree, or the
@@ -91,27 +89,19 @@ export type TreeStore = {
     subject: string
   ) => Promise<Account | undefined>;
   /** The Person, or undefined if missing, in another Tree or in a Tree the Account may not access. */
-  findPerson: (
-    input: { personId: PersonId } & TreeScope
-  ) => Promise<Person | undefined>;
+  findPerson: Find<{ personId: PersonId }, Person>;
   /** The Pin, or undefined if missing, in another Tree or in a Tree the Account may not access. */
-  findPin: (input: { pinId: PinId } & TreeScope) => Promise<Pin | undefined>;
+  findPin: Find<{ pinId: PinId }, Pin>;
   /** The Place, or undefined if missing, in another Tree or in a Tree the Account may not access. */
-  findPlace: (
-    input: { placeId: PlaceId } & TreeScope
-  ) => Promise<Place | undefined>;
+  findPlace: Find<{ placeId: PlaceId }, Place>;
   /**
    * The names of one Place, in the order of `listPlaceNames`, with the Place `version` that one read
    * gave with them. A Place with no name has no names. Undefined if the Place is missing, in another
    * Tree or in a Tree the Account may not access.
    */
-  findPlaceNames: (
-    input: { placeId: PlaceId } & TreeScope
-  ) => Promise<PlaceNames | undefined>;
+  findPlaceNames: Find<{ placeId: PlaceId }, PlaceNames>;
   /** The Relationship, or undefined if missing, in another Tree or in a Tree the Account may not access. */
-  findRelationship: (
-    input: { relationshipId: RelationshipId } & TreeScope
-  ) => Promise<Relationship | undefined>;
+  findRelationship: Find<{ relationshipId: RelationshipId }, Relationship>;
   /** The Tree only if the Account may access it; otherwise undefined, as for a missing Tree or an id that isn't a UUID. */
   findTree: (ids: {
     accountId: AccountId;
@@ -156,22 +146,18 @@ export type TreeStore = {
    * none). The read has no total cap: a caller reads until a page is empty. Empty if the Account
    * may not access the Tree, or an id is not a UUID.
    */
-  pagePersons: (input: { after?: PersonId } & TreeScope) => Promise<Person[]>;
+  pagePersons: Page<PersonId, Person>;
   /** As `pagePersons`, for Pins. Each Pin has its span, as `listPins` gives it. */
-  pagePins: (input: { after?: PinId } & TreeScope) => Promise<SpannedPin[]>;
+  pagePins: Page<PinId, SpannedPin>;
   /**
    * As `pagePersons`, for Places. A page gives one row for each Place that has a name, ordered by Place
    * id, with the names in the order of `listPlaceNames`. A Place with no name is no row.
    */
-  pagePlaceNames: (
-    input: { after?: PlaceId } & TreeScope
-  ) => Promise<PlaceNames[]>;
+  pagePlaceNames: Page<PlaceId, PlaceNames>;
   /** As `pagePersons`, for Places. */
-  pagePlaces: (input: { after?: PlaceId } & TreeScope) => Promise<Place[]>;
+  pagePlaces: Page<PlaceId, Place>;
   /** As `pagePersons`, for Relationships. */
-  pageRelationships: (
-    input: { after?: RelationshipId } & TreeScope
-  ) => Promise<Relationship[]>;
+  pageRelationships: Page<RelationshipId, Relationship>;
   /**
    * Replaces the names of the Place and raises its `version` by 1, if `version` is the one saved.
    * No names leaves the Place with none. `conflict` for a stale version and nothing changes;
@@ -184,9 +170,7 @@ export type TreeStore = {
    * Replaces the Person if `version` is the one saved. `conflict` for a stale version; `not-found`
    * for a missing Person, another Account's Tree or an id that isn't a UUID.
    */
-  updatePerson: (
-    input: { person: PersonInput; version: number } & TreeScope
-  ) => Promise<Result<Person, 'conflict' | 'not-found'>>;
+  updatePerson: Update<{ person: PersonInput }, Person>;
   /**
    * Replaces every field of the Pin, including its Person and Place, if `version` is the one saved.
    * A `pin` with no `placeId` removes the Place of the Pin, and the Place stays in the Tree.
@@ -216,17 +200,13 @@ export type TreeStore = {
    * Replaces the latitude, longitude and precision if `version` is the one saved. `conflict` for a
    * stale version; `not-found` for a missing Place, another Account's Tree or an id that isn't a UUID.
    */
-  updatePlace: (
-    input: { place: PlaceInput; version: number } & TreeScope
-  ) => Promise<Result<Place, 'conflict' | 'not-found'>>;
+  updatePlace: Update<{ place: PlaceInput }, Place>;
   /**
    * Replaces the subtype or the dates if `version` is the one saved. The saved row must have the
    * same type and Persons as the input. `conflict` for a stale version; `not-found` for a missing
    * Relationship, one with other Persons or another type, another Account's Tree or an id that isn't a UUID.
    */
-  updateRelationship: (
-    input: { relationship: RelationshipInput; version: number } & TreeScope
-  ) => Promise<Result<Relationship, 'conflict' | 'not-found'>>;
+  updateRelationship: Update<{ relationship: RelationshipInput }, Relationship>;
 };
 
 /** Whoever reads a Tree: an Account now; publishing adds anyone (NFR-10). Only `openTree` makes one. */
@@ -234,14 +214,25 @@ export type Viewer = { accountId: AccountId };
 
 type Account = { id: AccountId };
 
+/** Reads one row by its id. */
+type Find<Key, Row> = (input: Key & TreeScope) => Promise<Row | undefined>;
+
 type NewAccount = {
   issuer: string;
   subject: string;
   treeName: string;
 };
 
+/** Reads one page of rows, after the id `after`. */
+type Page<Id, Row> = (input: { after?: Id } & TreeScope) => Promise<Row[]>;
+
 /** A Tree with preset rows, saved at version 1. A Relationship's Persons must be in `persons`. */
 type SeedTree = {
   persons?: PersonInput[];
   relationships?: RelationshipInput[];
 } & Tree;
+
+/** Replaces one row if `version` is the one saved. */
+type Update<Change, Row> = (
+  input: { version: number } & Change & TreeScope
+) => Promise<Result<Row, 'conflict' | 'not-found'>>;

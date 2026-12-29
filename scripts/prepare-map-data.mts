@@ -495,39 +495,42 @@ const oldCollection = (old: Geometries) =>
     )
   );
 
+type Start = Pick<Feature, 'geometry'> & Pick<Range, 'validFrom'>;
+
+/** Two versions of today's shapes: low confidence from `low`, then high confidence from `high` to today. */
+const lowThenHigh = (key: string, low: Start, high: Start) => [
+  version(low.geometry, key, {
+    confidence: 'low',
+    source: BOUNDARY_SOURCE,
+    validFrom: low.validFrom,
+    validTo: high.validFrom,
+  }),
+  version(high.geometry, key, {
+    confidence: 'high',
+    source: BOUNDARY_SOURCE,
+    validFrom: high.validFrom,
+    validTo: null,
+  }),
+];
+
 // The Union shapes of Lesotho and eSwatini until the Interim Constitution, then today's provinces.
 const todayCollection = (today: Geometries, joined: Geometries) =>
   collection(
     [...today].flatMap(([key, geometry]) =>
       FOREIGN.includes(key)
-        ? [
-            version(joined.get(key) as Feature['geometry'], key, {
-              confidence: 'low',
-              source: BOUNDARY_SOURCE,
+        ? lowThenHigh(
+            key,
+            {
+              geometry: joined.get(key) as Feature['geometry'],
               validFrom: UNION_DATE,
-              validTo: FIRST_DATE,
-            }),
-            version(geometry, key, {
-              confidence: 'high',
-              source: BOUNDARY_SOURCE,
-              validFrom: FIRST_DATE,
-              validTo: null,
-            }),
-          ]
-        : [
-            version(geometry, key, {
-              confidence: 'low',
-              source: BOUNDARY_SOURCE,
-              validFrom: TWELFTH_DATE,
-              validTo: SIXTEENTH_DATE,
-            }),
-            version(geometry, key, {
-              confidence: 'high',
-              source: BOUNDARY_SOURCE,
-              validFrom: SIXTEENTH_DATE,
-              validTo: null,
-            }),
-          ]
+            },
+            { geometry, validFrom: FIRST_DATE }
+          )
+        : lowThenHigh(
+            key,
+            { geometry, validFrom: TWELFTH_DATE },
+            { geometry, validFrom: SIXTEENTH_DATE }
+          )
     )
   );
 

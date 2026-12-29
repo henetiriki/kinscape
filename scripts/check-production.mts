@@ -1,3 +1,5 @@
+import type { Env } from '#ks/scripts/types.ts';
+
 // Checks a deployment from outside, by hand after a production deploy:
 // `npm run check:production -- https://<production host>`.
 // While Vercel Authentication covers production, set VERCEL_AUTOMATION_BYPASS_SECRET in your shell
@@ -30,7 +32,7 @@ const CHECKS: {
 /** Runs every check against `base`; prints one line each and returns the exit code. */
 export const run = async (
   args: readonly string[],
-  env: Record<string, string | undefined>,
+  env: Env,
   fetch: Fetch
 ): Promise<number> => {
   const [base] = args;

@@ -11,6 +11,7 @@ import { NoticeCard } from '@ks/app/components/feedback/NoticeCard';
 import { TextField } from '@ks/app/components/forms/TextField';
 import { Dialog } from '@ks/app/components/overlays/Dialog';
 import { datesOf } from '@ks/features/people/components/dates';
+import { NoMatch } from '@ks/features/people/components/NoMatch';
 import { findPeople } from '@ks/lib/domain/persons/list.mts';
 
 import styles from '@ks/features/people/components/RelationshipPicker.module.css';
@@ -60,20 +61,6 @@ const Rows = ({
   </ul>
 );
 
-const NoMatch = ({
-  query,
-  setQuery,
-}: Pick<ReturnType<typeof useSearch>, 'query' | 'setQuery'>) => (
-  <div className={styles.notice}>
-    <NoticeCard
-      actions={[{ label: 'Clear the filter', onClick: () => setQuery('') }]}
-      icon='search'
-      title={`No one matches “${query.trim()}”`}>
-      Check the spelling, or add them first with Add a person.
-    </NoticeCard>
-  </div>
-);
-
 const NoOthers = () => (
   <div className={styles.notice}>
     <NoticeCard
@@ -114,7 +101,9 @@ export const RelationshipPicker = ({
       />
       {shown.length > 0 && <Rows onPick={onPick} shown={shown} />}
       {shown.length === 0 && people.length > 0 && (
-        <NoMatch query={query} setQuery={setQuery} />
+        <NoMatch className={styles.notice} query={query} setQuery={setQuery}>
+          Check the spelling, or add them first with Add a person.
+        </NoMatch>
       )}
       {people.length === 0 && <NoOthers />}
       <div className={styles.actions}>

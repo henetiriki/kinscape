@@ -3,12 +3,14 @@ import type {
   PlaywrightWorkerOptions,
 } from '@playwright/test';
 
+import type { Env } from '#ks/scripts/types.ts';
+
 /**
  * What a Playwright project keeps of a failed test: in CI a trace and a screenshot, which the job
  * uploads (.github/workflows/ci.yml). Elsewhere nothing: the terminal shows the failure.
  */
 export const failureArtifacts = (
-  env: Record<string, string | undefined>
+  env: Env
 ): Partial<Pick<PlaywrightWorkerOptions, 'screenshot' | 'trace'>> =>
   env.CI ? { screenshot: 'only-on-failure', trace: 'retain-on-failure' } : {};
 
@@ -18,6 +20,6 @@ export const failureArtifacts = (
  * a result late, so an assertion gets 10 s. Elsewhere Playwright picks both.
  */
 export const ciLimits = (
-  env: Record<string, string | undefined>
+  env: Env
 ): Pick<PlaywrightTestConfig, 'expect' | 'workers'> =>
   env.CI ? { expect: { timeout: 10_000 }, workers: 3 } : {};

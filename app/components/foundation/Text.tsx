@@ -8,24 +8,24 @@ import roles from '@ks/app/components/foundation/type-face.module.css';
 type Tag =
   'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'label' | 'p' | 'span';
 
-// Body text is a paragraph; every other style that isn't a heading is inline.
-export const DEFAULT_TAG: Record<Other, Tag> = {
-  body: 'p',
-  chip: 'span',
-  chipOff: 'span',
-  control: 'span',
-  controlSmall: 'span',
-  credits: 'span',
-  label: 'span',
-  link: 'span',
-  linkSmall: 'span',
-  mono: 'span',
-  monoCaption: 'span',
-  monoTitle: 'span',
-  overline: 'span',
-  small: 'span',
-  title: 'span',
-};
+/** The styles that are no heading. */
+export const OTHERS = [
+  'body',
+  'chip',
+  'chipOff',
+  'control',
+  'controlSmall',
+  'credits',
+  'label',
+  'link',
+  'linkSmall',
+  'mono',
+  'monoCaption',
+  'monoTitle',
+  'overline',
+  'small',
+  'title',
+] as const;
 
 type Props = {
   /** For `as='label'`. */
@@ -37,7 +37,8 @@ type Props = {
 
 /** Text in one style of the type scale. A heading needs `as`; `tone` colours a message. */
 export const Text = ({ as, tone, variant, ...rest }: Props) => {
-  const Element = as ?? DEFAULT_TAG[variant as Other];
+  // Body text is a paragraph; every other style that isn't a heading is inline.
+  const Element = as ?? (variant === 'body' ? 'p' : 'span');
 
   return (
     <Element

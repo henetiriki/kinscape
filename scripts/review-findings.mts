@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import type { Gh } from '#ks/scripts/types.ts';
+import type { Env, Gh } from '#ks/scripts/types.ts';
 
 import { ghCli } from '#ks/scripts/gh-cli.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
@@ -74,7 +74,7 @@ const post = (
 
 export const run = (
   args: string[],
-  env: Record<string, string | undefined>,
+  env: Env,
   gh: Gh,
   out: (text: string) => void,
   readFile: (path: string) => string

@@ -9,6 +9,7 @@ import type {
 } from '@ks/lib/domain/persons/types.ts';
 import type {
   Relationship,
+  RelationshipInput,
   RelationshipSaveError,
 } from '@ks/lib/domain/relationships/types.ts';
 import type { Result } from '@ks/lib/domain/result/types.ts';
@@ -34,19 +35,20 @@ const revalidated = <T extends { ok: boolean }>(saved: T): T => {
   return saved;
 };
 
+/** Runs `save` on input that passed its check. */
+const checkedSave = async <Input, Invalid, Saved extends { ok: boolean }>(
+  checked: Result<Input, Invalid>,
+  save: (input: Input) => Promise<Saved>
+) => (checked.ok ? revalidated(await save(checked.value)) : checked);
+
 /**
  * Saves a new Person from the form (PPL-01). The raw input reaches `checkPerson`, which gives an
  * error for each bad field. A repeat of the same id returns the Person saved first.
  */
 export const createPersonAction = treeAction(
   z.unknown(),
-  async (tree, raw): Promise<Saved<never>> => {
-    const checked = checkPerson(raw);
-
-    return checked.ok
-      ? revalidated(await tree.persons.create(checked.value))
-      : checked;
-  }
+  (tree, raw): Promise<Saved<never>> =>
+    checkedSave(checkPerson(raw), tree.persons.create)
 );
 
 /**
@@ -55,30 +57,27 @@ export const createPersonAction = treeAction(
  */
 export const updatePersonAction = treeAction(
   z.object({ person: z.unknown(), version: z.number().int().positive() }),
-  async (tree, { person, version }): Promise<Saved<'conflict'>> => {
-    const checked = checkPerson(person);
-
-    return checked.ok
-      ? revalidated(await tree.persons.update(checked.value, version))
-      : checked;
-  }
+  (tree, { person, version }): Promise<Saved<'conflict'>> =>
+    checkedSave(checkPerson(person), input =>
+      tree.persons.update(input, version)
+    )
 );
 
-type RelationshipSaved = Result<Relationship, RelationshipSaveError>;
+/** Runs `save` on a Relationship that passed its check. */
+const savedRelationship = (
+  raw: unknown,
+  save: (
+    input: RelationshipInput
+  ) => Promise<Result<Relationship, RelationshipSaveError>>
+): Promise<Result<Relationship, RelationshipSaveError>> =>
+  checkedSave(checkRelationshipInput(raw), save);
 
 /**
  * Saves a new Relationship (PPL-02). A rule refusal, a full Tree or a bad input gives its code and
  * saves nothing. A repeat of the same id returns the Relationship saved first.
  */
-export const createRelationshipAction = treeAction(
-  z.unknown(),
-  async (tree, raw): Promise<RelationshipSaved> => {
-    const checked = checkRelationshipInput(raw);
-
-    return checked.ok
-      ? revalidated(await tree.relationships.create(checked.value))
-      : checked;
-  }
+export const createRelationshipAction = treeAction(z.unknown(), (tree, raw) =>
+  savedRelationship(raw, tree.relationships.create)
 );
 
 /**
@@ -91,11 +90,8 @@ export const updateRelationshipAction = treeAction(
     relationship: z.unknown(),
     version: z.number().int().positive(),
   }),
-  async (tree, { relationship, version }): Promise<RelationshipSaved> => {
-    const checked = checkRelationshipInput(relationship);
-
-    return checked.ok
-      ? revalidated(await tree.relationships.update(checked.value, version))
-      : checked;
-  }
+  (tree, { relationship, version }) =>
+    savedRelationship(relationship, input =>
+      tree.relationships.update(input, version)
+    )
 );

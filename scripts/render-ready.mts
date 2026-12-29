@@ -1,4 +1,4 @@
-import type { RenderReadyDeps } from '#ks/scripts/types.ts';
+import type { Env, RenderReadyDeps } from '#ks/scripts/types.ts';
 
 import { attempter } from '#ks/scripts/attempter.mts';
 import { ghCli } from '#ks/scripts/gh-cli.mts';
@@ -59,7 +59,7 @@ const comment = (
 
 export const run = (
   args: string[],
-  env: Record<string, string | undefined>,
+  env: Env,
   { gh }: RenderReadyDeps
 ): number => {
   const [branch, result, url] = args;

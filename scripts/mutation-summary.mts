@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { z } from 'zod';
 
+import type { Env } from '#ks/scripts/types.ts';
+
 import { writeSummary } from '#ks/scripts/step-summary.mts';
 
 // Writes the summary page of one mutation.yml job from the JSON report of Stryker. The table has the
@@ -69,10 +71,7 @@ export const render = (
   ].join('\n');
 };
 
-export const run = (
-  args: string[],
-  env: Record<string, string | undefined>
-): number => {
+export const run = (args: string[], env: Env): number => {
   const [path] = args;
 
   if (!path || !env.MUTATION_SCOPE) {

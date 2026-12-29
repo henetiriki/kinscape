@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import type { Gh } from '#ks/scripts/types.ts';
+import type { Env, Gh } from '#ks/scripts/types.ts';
 
 import { ghCli } from '#ks/scripts/gh-cli.mts';
 import { guarded, isTarget, repoOf } from '#ks/scripts/review-args.mts';
@@ -178,7 +178,7 @@ const resolveOn = (gh: Gh, id: string, raw: string): string => {
 // valid, and a failed read is logged like a failed `gh` call.
 export const run = (
   args: string[],
-  env: Record<string, string | undefined>,
+  env: Env,
   gh: Gh,
   out: (text: string) => void,
   readBody: () => string = () => ''

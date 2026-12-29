@@ -36,6 +36,15 @@ export const scaleData = (data: BoundaryData, count: number): BoundaryData => {
     Array.from({ length: copies }, (_, copy) =>
       rows.map(row => make(row, copy))
     ).flat();
+  /** Copies of `rows`, with the suffix of the copy on the Polity ids that `keys` hold. */
+  const renamed = <Key extends string, T extends Record<Key, string>>(
+    rows: T[],
+    keys: Key[]
+  ): T[] =>
+    each(rows, (row, copy) => ({
+      ...row,
+      ...Object.fromEntries(keys.map(key => [key, suffix(row[key], copy)])),
+    }));
 
   return {
     ...data,
@@ -47,23 +56,10 @@ export const scaleData = (data: BoundaryData, count: number): BoundaryData => {
       },
       polity: suffix(row.polity, copy),
     })).slice(0, count),
-    names: each(data.names, (row, copy) => ({
-      ...row,
-      polity: suffix(row.polity, copy),
-    })),
-    parents: each(data.parents, (row, copy) => ({
-      ...row,
-      child: suffix(row.child, copy),
-      parent: suffix(row.parent, copy),
-    })),
-    polities: each(data.polities, (row, copy) => ({
-      ...row,
-      id: suffix(row.id, copy),
-    })),
-    types: each(data.types, (row, copy) => ({
-      ...row,
-      polity: suffix(row.polity, copy),
-    })),
+    names: renamed(data.names, ['polity']),
+    parents: renamed(data.parents, ['child', 'parent']),
+    polities: renamed(data.polities, ['id']),
+    types: renamed(data.types, ['polity']),
   };
 };
 

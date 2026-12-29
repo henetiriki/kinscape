@@ -53,20 +53,22 @@ export const fetchPlaces = async (): Promise<NamedPlace[]> =>
 /** Marks the named Places as stale after a Pin save, which can name a Place (EXP-04). */
 export const useReloadPlaces = () => useReload(PLACES_KEY);
 
-/** The named Places of the Tree, for the map search (EXP-04). */
-export const usePlaces = () =>
-  useQuery({ ...HELD, queryFn: fetchPlaces, queryKey: PLACES_KEY });
-
 /** Marks the parent links as stale after a Relationship save (EXP-03). */
 export const useReloadParentLinks = () => useReload(PARENT_LINKS_KEY);
-
-/** The parent links of the Tree, for the Branch filter. */
-export const useParentLinks = () =>
-  useQuery({ ...HELD, queryFn: fetchParentLinks, queryKey: PARENT_LINKS_KEY });
 
 /** Marks the Persons as stale after a Person save. */
 export const useReloadPeople = () => useReload(PEOPLE_KEY);
 
+const useHeld = <Data>(
+  queryKey: readonly string[],
+  queryFn: () => Promise<Data>
+) => useQuery({ ...HELD, queryFn, queryKey });
+
+/** The named Places of the Tree, for the map search (EXP-04). */
+export const usePlaces = () => useHeld(PLACES_KEY, fetchPlaces);
+
+/** The parent links of the Tree, for the Branch filter. */
+export const useParentLinks = () => useHeld(PARENT_LINKS_KEY, fetchParentLinks);
+
 /** The Persons of the Tree, for the map and the forms. */
-export const usePeople = () =>
-  useQuery({ ...HELD, queryFn: fetchPeople, queryKey: PEOPLE_KEY });
+export const usePeople = () => useHeld(PEOPLE_KEY, fetchPeople);

@@ -131,13 +131,8 @@ const useSearchMove = ({
   };
 };
 
-const useShellState = (layers: Layer[]) => {
-  // The Map date starts on today, which is also the last date.
-  const [lastDay] = useState(todayDay);
-  const [mapDay, setMapDay] = useState(lastDay);
-  const [visible, setVisible] = useState<Partial<Record<LayerId, boolean>>>(
-    () => Object.fromEntries(layers.map(layer => [layer.id, true]))
-  );
+/** The panels and the sheet of the shell: what is open, and the selected tab. */
+const usePanels = () => {
   const [showSources, setShowSources] = useState(false);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [showLayers, setShowLayers] = useState(false);
@@ -147,6 +142,22 @@ const useShellState = (layers: Layer[]) => {
     useState<ReturnType<typeof panelTab>>('layers');
   // Counts each close of a panel that has `afterClose`; each count moves the focus to the tab.
   const [closes, setCloses] = useState(0);
+
+  return {
+    closes,
+    setCloses,
+    setSheetExpanded,
+    setSheetTab,
+    setShowLayers,
+    setShowSources,
+    sheetExpanded,
+    sheetTab,
+    showLayers,
+    showSources,
+  };
+};
+
+const useNotices = () => {
   // Which notice cards the user closed. React state only: a reload or a new shell shows them again.
   const [closed, setClosed] = useState({ borders: false, pins: false });
   // Counts each close of a notice card; each count moves the focus to the Map date.
@@ -155,6 +166,17 @@ const useShellState = (layers: Layer[]) => {
     setClosed(current => ({ ...current, [key]: true }));
     setDateFocus(count => count + 1);
   };
+
+  return { closed, closeNotice, dateFocus };
+};
+
+const useShellState = (layers: Layer[]) => {
+  // The Map date starts on today, which is also the last date.
+  const [lastDay] = useState(todayDay);
+  const [mapDay, setMapDay] = useState(lastDay);
+  const [visible, setVisible] = useState<Partial<Record<LayerId, boolean>>>(
+    () => Object.fromEntries(layers.map(layer => [layer.id, true]))
+  );
   const map = useRef<MapHandle>(null);
   const [limits, setLimits] = useState<ZoomLimits>({
     atMax: false,
@@ -170,11 +192,9 @@ const useShellState = (layers: Layer[]) => {
   const moveTo = useSearchMove({ map, setMapDay, setVisible });
 
   return {
+    ...useNotices(),
+    ...usePanels(),
     chain,
-    closed,
-    closeNotice,
-    closes,
-    dateFocus,
     firstLoad,
     lastDay,
     limits,
@@ -182,20 +202,11 @@ const useShellState = (layers: Layer[]) => {
     mapDay,
     moveTo,
     point,
-    setCloses,
     setLimits,
     setMapDay,
     setPoint,
-    setSheetExpanded,
-    setSheetTab,
-    setShowLayers,
-    setShowSources,
     setTapped,
     setVisible,
-    sheetExpanded,
-    sheetTab,
-    showLayers,
-    showSources,
     tapped,
     visible,
   };

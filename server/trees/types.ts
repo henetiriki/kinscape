@@ -24,19 +24,8 @@ import type { Result } from '@ks/lib/domain/result/types.ts';
 import type { Tree, TreeStore, Viewer } from '@ks/lib/domain/trees/types.ts';
 
 /** The Persons of the opened Tree. Each read passes `personView(today)`. */
-export type PersonGroup = {
-  /** Saves a new Person; a repeat of an id returns the Person saved first. */
-  create: (person: PersonInput) => Promise<Result<PersonView, 'not-found'>>;
-  get: (id: PersonId) => Promise<PersonView | undefined>;
-  list: () => Promise<PersonView[]>;
-  /** One page of at most `PAGE_SIZE` rows, after the id `after`. The read has no total cap. */
-  page: (after?: PersonId) => Promise<PersonView[]>;
-  /** `version` is the one the client read; a stale one gives `conflict`. */
-  update: (
-    person: PersonInput,
-    version: number
-  ) => Promise<Result<PersonView, 'conflict' | 'not-found'>>;
-};
+export type PersonGroup = Reads<PersonId, PersonView> &
+  Writes<PersonInput, PersonView>;
 
 /** The Pins of the opened Tree. Each read passes `pinView`. */
 export type PinGroup = {
@@ -89,16 +78,10 @@ export type PinGroup = {
 
 /** The Places of the opened Tree. Each read passes `placeView`. */
 export type PlaceGroup = {
-  /** Saves a new Place; a repeat of an id returns the Place saved first. */
-  create: (place: PlaceInput) => Promise<Result<Place, 'not-found'>>;
-  get: (id: PlaceId) => Promise<Place | undefined>;
   /** The names of one Place with the `version` that one read gave with them; undefined for a missing Place. */
   getNames: (id: PlaceId) => Promise<PlaceNames | undefined>;
-  list: () => Promise<Place[]>;
   /** The names of each Place that has one, in the order of `listPlaceNames`. */
   listNames: () => Promise<PlaceNames[]>;
-  /** One page of at most `PAGE_SIZE` Places, after the id `after`. The read has no total cap. */
-  page: (after?: PlaceId) => Promise<Place[]>;
   /** One page of at most `PAGE_SIZE` rows of `PlaceNames`, after the Place id `after`. A Place with no name is no row. */
   pageNames: (after?: PlaceId) => Promise<PlaceNames[]>;
   /**
@@ -109,12 +92,8 @@ export type PlaceGroup = {
     input: PlaceNamesInput,
     version: number
   ) => Promise<Result<NamedPlace, 'conflict' | 'not-found'>>;
-  /** `version` is the one the client read; a stale one gives `conflict`. */
-  update: (
-    place: PlaceInput,
-    version: number
-  ) => Promise<Result<Place, 'conflict' | 'not-found'>>;
-};
+} & Reads<PlaceId, Place> &
+  Writes<PlaceInput, Place>;
 
 /** The Relationships of the opened Tree. Each write runs `checkRelationship` first (PPL-02). */
 export type RelationshipGroup = {
@@ -122,10 +101,6 @@ export type RelationshipGroup = {
   create: (
     relationship: RelationshipInput
   ) => Promise<Result<Relationship, 'not-found' | 'tree-full' | Refusal>>;
-  get: (id: RelationshipId) => Promise<Relationship | undefined>;
-  list: () => Promise<Relationship[]>;
-  /** One page of at most `PAGE_SIZE` rows, after the id `after`. The read has no total cap. */
-  page: (after?: RelationshipId) => Promise<Relationship[]>;
   /**
    * `version` is the one the client read. A rule refusal shows before `conflict` or `not-found`.
    * `tree-full`: the Tree holds `MAX_RELATIONSHIPS`, so the rules cannot see every row.
@@ -136,7 +111,7 @@ export type RelationshipGroup = {
   ) => Promise<
     Result<Relationship, 'conflict' | 'not-found' | 'tree-full' | Refusal>
   >;
-};
+} & Reads<RelationshipId, Relationship>;
 
 /** Maps a row to what the Viewer may see: the one place NFR-10 acts. Each group's reads pass through one. */
 export type ToView<Row, View> = (viewer: Viewer, row: Row) => View;
@@ -159,4 +134,23 @@ export type TreeRepository = {
   relationships: RelationshipGroup;
   tree: Tree;
   viewer: Viewer;
+};
+
+/** The reads that each group has. */
+type Reads<Id, View> = {
+  get: (id: Id) => Promise<undefined | View>;
+  list: () => Promise<View[]>;
+  /** One page of at most `PAGE_SIZE` rows, after the id `after`. The read has no total cap. */
+  page: (after?: Id) => Promise<View[]>;
+};
+
+/** The writes of a group with no rule of its own. */
+type Writes<Input, View> = {
+  /** Saves a new row; a repeat of an id returns the row saved first. */
+  create: (input: Input) => Promise<Result<View, 'not-found'>>;
+  /** `version` is the one the client read; a stale one gives `conflict`. */
+  update: (
+    input: Input,
+    version: number
+  ) => Promise<Result<View, 'conflict' | 'not-found'>>;
 };

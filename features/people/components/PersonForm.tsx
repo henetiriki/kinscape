@@ -26,6 +26,7 @@ import { AccountMenu } from '@ks/features/people/components/AccountMenu';
 import { FuzzyDateField } from '@ks/features/people/components/FuzzyDateField';
 import { RetryToast } from '@ks/features/people/components/RetryToast';
 import { useSavedToast } from '@ks/features/people/components/SavedToast';
+import { useSaveState } from '@ks/features/people/components/useSaveState';
 import { useReloadPeople } from '@ks/features/people/query';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { uuidV7 } from '@ks/lib/domain/ids/ids.mts';
@@ -179,9 +180,8 @@ const useSave = (props: PersonFormProps, fields: Fields) => {
   const showSaved = useSavedToast();
   const reloadPeople = useReloadPeople();
   const [newId] = useState(() => uuidV7());
-  const [conflict, setConflict] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const { conflict, failed, saving, setConflict, setFailed, setSaving, start } =
+    useSaveState();
 
   const submit = async () => {
     const input = {
@@ -203,9 +203,7 @@ const useSave = (props: PersonFormProps, fields: Fields) => {
     }
 
     setErrors({});
-    setConflict(false);
-    setFailed(false);
-    setSaving(true);
+    start();
 
     const result = await send(props, input);
 

@@ -9,7 +9,13 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { Denial, Gh, Settings, Transcript } from '#ks/scripts/types.ts';
+import type {
+  Denial,
+  Env,
+  Gh,
+  Settings,
+  Transcript,
+} from '#ks/scripts/types.ts';
 
 import {
   inlineCode,
@@ -444,6 +450,12 @@ const reported = (
     });
 };
 
+/** The sum of one number of each item. An unknown number counts as 0. */
+const sumOf = <Item,>(
+  items: Item[],
+  numberOf: (item: Item) => number | undefined
+): number => items.reduce((sum, item) => sum + (numberOf(item) ?? 0), 0);
+
 export const summarise = (
   transcripts: Transcripts,
   settings: (file: string) => Settings
@@ -458,41 +470,22 @@ export const summarise = (
     return read;
   };
   const collected = collect(transcripts, settingsOf);
+  const runs = transcripts.map(({ transcript }) => transcript);
+  const denials = runs.flatMap(run => run.denials);
 
   return {
-    costUsd: transcripts.reduce(
-      (sum, { transcript }) => sum + (transcript.costUsd ?? 0),
-      0
+    costUsd: sumOf(runs, ({ costUsd }) => costUsd),
+    denials: denials.length,
+    deniedCostUsd: sumOf(denials, ({ costUsd }) => costUsd),
+    deniedRunsCostUsd: sumOf(
+      runs.filter(run => run.denials.length > 0),
+      ({ costUsd }) => costUsd
     ),
-    denials: transcripts.reduce(
-      (sum, { transcript }) => sum + transcript.denials.length,
-      0
-    ),
-    deniedCostUsd: transcripts.reduce(
-      (sum, { transcript }) =>
-        transcript.denials.reduce(
-          (all, { costUsd }) => all + (costUsd ?? 0),
-          sum
-        ),
-      0
-    ),
-    deniedRunsCostUsd: transcripts
-      .filter(({ transcript }) => transcript.denials.length > 0)
-      .reduce((sum, { transcript }) => sum + (transcript.costUsd ?? 0), 0),
     groups: reported(collected, settingsOf),
-    runs: transcripts.length,
+    runs: runs.length,
     stripped: collected.stripped,
-    turns: transcripts.reduce(
-      (sum, { transcript }) => sum + (transcript.turns ?? 0),
-      0
-    ),
-    unlinked: transcripts.reduce(
-      (sum, { transcript }) =>
-        sum +
-        transcript.denials.filter(({ costUsd }) => costUsd === undefined)
-          .length,
-      0
-    ),
+    turns: sumOf(runs, ({ turns }) => turns),
+    unlinked: denials.filter(({ costUsd }) => costUsd === undefined).length,
   };
 };
 
@@ -673,7 +666,7 @@ const fileIssue = (gh: Gh, body: string): string => {
 
 export const run = (
   { gh, now, readArtifact, settings, summary }: Deps,
-  env: Record<string, string | undefined>
+  env: Env
 ): number => {
   const repo = env.GH_REPO ?? '';
 

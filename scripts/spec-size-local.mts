@@ -1,13 +1,9 @@
-import type { Changed, Gh } from '#ks/scripts/types.ts';
+import type { Changed, Env, Gh } from '#ks/scripts/types.ts';
 
 import { execText, localGh } from '#ks/scripts/gh-fetch.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
-import {
-  closedNumbers,
-  counts,
-  NUMBER,
-  readIssue,
-} from '#ks/scripts/pr-checks.mts';
+import { closedNumbers, counts, readIssue } from '#ks/scripts/pr-checks.mts';
+import { NUMBER } from '#ks/scripts/review-args.mts';
 
 // Prints these values of a PR, for a Spec Estimate (plans/chores/C1293, plans/chores/C1447):
 // - the lines, as the Size check counts them;
@@ -55,11 +51,7 @@ const closedSpec = (gh: Gh, pr: string): string | undefined => {
   return issue.issueType?.name === 'Spec' ? issue.body : undefined;
 };
 
-export const run = (
-  args: string[],
-  env: Record<string, string | undefined>,
-  deps: Deps
-): number => {
+export const run = (args: string[], env: Env, deps: Deps): number => {
   const [pr] = args;
 
   if (!NUMBER.test(pr ?? '')) {

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 
-import type { Gh, GhFetchDeps } from '#ks/scripts/types.ts';
+import type { Env, Gh, GhFetchDeps } from '#ks/scripts/types.ts';
 
 // This file serves the three `gh` call shapes of review-threads.mts and plan-new.mts.
 // It uses `fetch` and GH_TOKEN, for a sandboxed local session where `gh` cannot read its config
@@ -201,7 +201,7 @@ export const execText = (
   command: string,
   args: string[],
   input?: string,
-  env?: Record<string, string | undefined>,
+  env?: Env,
   pipeStderr = false
 ): string =>
   execFileSync(command, args, {
@@ -218,13 +218,13 @@ export const execText = (
  * when `GH_TOKEN` is empty or `origin` is not on GitHub.
  */
 export const localGh = (
-  env: Record<string, string | undefined>,
+  env: Env,
   git: (args: string[]) => string,
   exec: (
     command: string,
     args: string[],
     input: string | undefined,
-    env: Record<string, string | undefined>
+    env: Env
   ) => string
 ): { gh: Gh; repo: string } | string => {
   if (!env.GH_TOKEN) {
@@ -254,6 +254,20 @@ export const localGh = (
       }),
     repo,
   };
+};
+
+/** The exit code of `run` with the local `Gh`, or 1 with the message of `localGh` printed. */
+export const localExit = (
+  local: ReturnType<typeof localGh>,
+  run: (local: { gh: Gh; repo: string }) => number
+): number => {
+  if (typeof local === 'string') {
+    console.error(local);
+
+    return 1;
+  }
+
+  return run(local);
 };
 
 /* v8 ignore next 12 -- only true when run directly with node, not when imported */

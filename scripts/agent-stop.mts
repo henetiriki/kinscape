@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 
-import type { Gh } from '#ks/scripts/types.ts';
+import type { Env, Gh } from '#ks/scripts/types.ts';
 
 import { isHandBack, PLAN, tablePaths } from '#ks/scripts/hand-back.mts';
 
@@ -150,7 +150,7 @@ const usageOk = (
 
 export const run = (
   args: string[],
-  env: Record<string, string | undefined>,
+  env: Env,
   gh: Gh,
   git: Git,
   now: () => number

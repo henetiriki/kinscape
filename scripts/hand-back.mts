@@ -1,8 +1,9 @@
-import type { Changed, Gh } from '#ks/scripts/types.ts';
+import type { Changed, Env, Gh } from '#ks/scripts/types.ts';
 
 import { attempter } from '#ks/scripts/attempter.mts';
 import { ghCli } from '#ks/scripts/gh-cli.mts';
 import { ghList } from '#ks/scripts/gh-list.mts';
+import { withTarget } from '#ks/scripts/review-args.mts';
 
 // This script runs on a pull request (claude-hand-back.yml): the marker of .claude/rules/topics/scope.md#hand-back.
 // It adds the label `hand-back` when a path in the diff matches a pattern of HAND_BACK. It also adds
@@ -41,8 +42,6 @@ export const HAND_BACK = [
 ];
 
 export const LABEL = 'hand-back';
-const NUMBER = /^[1-9]\d*$/;
-const REPO = /^[\w.-]+\/[\w.-]+$/;
 
 export const PLAN = /^plans\/.+\.md$/;
 const SECTION = /^#{1,6}\s+Files that change\s*$/i;
@@ -196,83 +195,65 @@ const namedInPlans = (
   return undefined;
 };
 
-// Whether the PR number and the repository are valid. It logs the usage when they are not.
-const usageOk = (pr: string | undefined, repo: string): boolean => {
-  if (NUMBER.test(pr ?? '') && REPO.test(repo)) {
-    return true;
-  }
+export const run = (args: string[], env: Env, gh: Gh): number =>
+  withTarget(
+    args,
+    env,
+    'Usage: hand-back <PR number>, with GH_REPO=<owner>/<repo> set',
+    (pr, repo) => {
+      const { attempt, hasFailed } = attempter(
+        (what: string, message) => `Hand back: ${what} failed: ${message}`
+      );
+      const label = (found: string): number => {
+        console.log(`Hand back: ${found}.`);
+        attempt('adding the label', () => addLabel(gh, repo, pr));
 
-  console.error(
-    'Usage: hand-back <PR number>, with GH_REPO=<owner>/<repo> set'
+        return hasFailed() ? 1 : 0;
+      };
+      const view = attempt('reading the PR', () => readView(gh, pr));
+
+      if (view === undefined) {
+        return 1;
+      }
+
+      const skip = skipReason(view);
+
+      if (skip !== undefined) {
+        console.log(`Hand back: ${skip}.`);
+
+        return 0;
+      }
+
+      const files = attempt('listing the changed files', () =>
+        ghList<PrFile>(gh, `repos/${repo}/pulls/${pr}/files`)
+      );
+
+      if (files === undefined) {
+        return 1;
+      }
+
+      const inDiff = inDiffPath(files);
+
+      if (inDiff !== undefined) {
+        return label(`${inDiff} is in the diff`);
+      }
+
+      const plans = livePlans(files);
+      const found = namedInPlans(plans, filename =>
+        attempt(`fetching ${filename}`, () =>
+          fetchPlan(gh, repo, filename, view.headRefOid)
+        )
+      );
+
+      if (found !== undefined) {
+        return label(found);
+      }
+
+      console.log('Hand back: no hand-back path.');
+
+      return hasFailed() ? 1 : 0;
+    }
   );
-
-  return false;
-};
-
-export const run = (
-  args: string[],
-  env: Record<string, string | undefined>,
-  gh: Gh
-): number => {
-  const [pr] = args;
-  const repo = env.GH_REPO ?? '';
-
-  if (!usageOk(pr, repo)) {
-    return 1;
-  }
-
-  const { attempt, hasFailed } = attempter(
-    (what: string, message) => `Hand back: ${what} failed: ${message}`
-  );
-  const label = (found: string): number => {
-    console.log(`Hand back: ${found}.`);
-    attempt('adding the label', () => addLabel(gh, repo, pr));
-
-    return hasFailed() ? 1 : 0;
-  };
-  const view = attempt('reading the PR', () => readView(gh, pr));
-
-  if (view === undefined) {
-    return 1;
-  }
-
-  const skip = skipReason(view);
-
-  if (skip !== undefined) {
-    console.log(`Hand back: ${skip}.`);
-
-    return 0;
-  }
-
-  const files = attempt('listing the changed files', () =>
-    ghList<PrFile>(gh, `repos/${repo}/pulls/${pr}/files`)
-  );
-
-  if (files === undefined) {
-    return 1;
-  }
-
-  const inDiff = inDiffPath(files);
-
-  if (inDiff !== undefined) {
-    return label(`${inDiff} is in the diff`);
-  }
-
-  const plans = livePlans(files);
-  const found = namedInPlans(plans, filename =>
-    attempt(`fetching ${filename}`, () =>
-      fetchPlan(gh, repo, filename, view.headRefOid)
-    )
-  );
-
-  if (found !== undefined) {
-    return label(found);
-  }
-
-  console.log('Hand back: no hand-back path.');
-
-  return hasFailed() ? 1 : 0;
-};
 
 /* v8 ignore next 3 -- only true when run directly with node, not when imported */
 if (import.meta.main) {

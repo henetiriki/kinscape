@@ -15,9 +15,10 @@ import { Alert } from '@ks/app/components/feedback/Alert';
 import { LoadingBar } from '@ks/app/components/feedback/LoadingBar';
 import { Icon } from '@ks/app/components/foundation/Icon';
 import { Text } from '@ks/app/components/foundation/Text';
+import { EventOverline } from '@ks/app/components/overlays/EventOverline';
 import { PlacedAt } from '@ks/app/components/overlays/PlacedAt';
 import { PopupPointer } from '@ks/app/components/overlays/Popup';
-import { EventGlyph, eventLabel, fanPinName } from '@ks/lib/ui/EventGlyph';
+import { fanPinName } from '@ks/lib/ui/EventGlyph';
 
 import styles from '@ks/app/components/overlays/PinPopup.module.css';
 
@@ -85,10 +86,7 @@ const Top = ({
   loading: boolean;
 } & Pick<PinPopupArgs, 'event' | 'name' | 'onClose' | 'onName'>) => (
   <PopupTop onClose={onClose}>
-    <span className={styles.event}>
-      <EventGlyph event={event} />
-      <Text variant='overline'>{eventLabel(event)}</Text>
-    </span>
+    <EventOverline className={styles.event} event={event} />
     {loaded && (
       <Text as='h3' variant='h3'>
         {onName ? <TextLink onClick={onName}>{name}</TextLink> : name}

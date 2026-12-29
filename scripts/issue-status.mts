@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import type { Changed, Gh } from '#ks/scripts/types.ts';
+import type { Changed, Env, Gh } from '#ks/scripts/types.ts';
 
 import { attempter } from '#ks/scripts/attempter.mts';
 import { ghCli } from '#ks/scripts/gh-cli.mts';
@@ -219,11 +219,7 @@ const relabel = (
   }
 };
 
-export const run = (
-  env: Record<string, string | undefined>,
-  event: Event,
-  gh: Gh
-): number => {
+export const run = (env: Env, event: Event, gh: Gh): number => {
   const repo = String(env.GH_REPO);
   const pull = event.pull_request;
 

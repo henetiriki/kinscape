@@ -9,6 +9,7 @@ import type { ChainLevel, PopupPin } from '@ks/app/components/overlays/types';
 import { Button } from '@ks/app/components/actions/Button';
 import { TextLink } from '@ks/app/components/actions/TextLink';
 import { Icon } from '@ks/app/components/foundation/Icon';
+import { Pointer } from '@ks/app/components/foundation/Pointer';
 import { Text } from '@ks/app/components/foundation/Text';
 import { PlacedAt } from '@ks/app/components/overlays/PlacedAt';
 import { EventGlyph } from '@ks/lib/ui/EventGlyph';
@@ -210,11 +211,7 @@ export const PlacedPopup = ({
   </PlacedAt>
 );
 
-/** Decoration, never read: a square turned 45°. The caller sets `bottom` and `left` on `className`. */
+/** The caller sets `bottom` and `left` on `className`. */
 export const PopupPointer = ({ className }: { className?: string }) => (
-  <span
-    aria-hidden
-    className={className ? `${styles.pointer} ${className}` : styles.pointer}
-    data-testid='pointer'
-  />
+  <Pointer base={styles.pointer} className={className} />
 );

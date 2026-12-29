@@ -1,4 +1,4 @@
-import type { Gh } from '#ks/scripts/types.ts';
+import type { Env, Gh } from '#ks/scripts/types.ts';
 
 import { ghCli } from '#ks/scripts/gh-cli.mts';
 import { guarded, isTarget, repoOf } from '#ks/scripts/review-args.mts';
@@ -67,7 +67,7 @@ const countOpen = (
 
 export const run = (
   args: string[],
-  env: Record<string, string | undefined>,
+  env: Env,
   gh: Gh,
   out: (text: string) => void
 ): number => {

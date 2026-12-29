@@ -257,15 +257,17 @@ export const systemCss = (
       ...declarations(system.shadow.tokens),
     ]),
     block(':root', [
-      ...declarations(system.spacing.tokens),
-      ...declarations(system.radius.tokens),
-      ...declarations(system.size.tokens),
-      ...declarations(system.border.tokens),
-      ...declarations(system.focus.tokens),
-      ...declarations(system.motion.tokens),
-      ...declarations(system.layout.tokens),
-      ...declarations(system.breakpoint.tokens),
-      ...declarations(system.z.tokens),
+      ...[
+        system.spacing,
+        system.radius,
+        system.size,
+        system.border,
+        system.focus,
+        system.motion,
+        system.layout,
+        system.breakpoint,
+        system.z,
+      ].flatMap(({ tokens }) => declarations(tokens)),
       ...Object.entries(system.type.families).map(
         ([key, stack]) => `  --font-${key}: ${stack};`
       ),

@@ -1,9 +1,10 @@
 import { appendFileSync } from 'node:fs';
 
-import type { Gh } from '#ks/scripts/types.ts';
+import type { Env, Gh } from '#ks/scripts/types.ts';
 
 import { ghCli } from '#ks/scripts/gh-cli.mts';
 import { TYPES } from '#ks/scripts/issue-status.mts';
+import { isTarget } from '#ks/scripts/review-args.mts';
 
 // Runs when an issue closes (claude-unblock.yml). For each issue it was blocking (GitHub's "blocked
 // by" links) that has no other open blocker left:
@@ -34,8 +35,6 @@ type Linked = {
   user?: { login?: string };
 };
 
-const NUMBER = /^[1-9]\d*$/;
-const REPO = /^[\w.-]+\/[\w.-]+$/;
 const LOGIN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 const BOT = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}(?:\[bot\])?$/i;
 const RUN_URL = /^https:\/\/\S+$/;
@@ -242,7 +241,7 @@ const commenter =
 
 const writeOutput = (
   append: (file: string, text: string) => void,
-  env: Record<string, string | undefined>,
+  env: Env,
   unblocked: Work['unblocked']
 ): void => {
   if (env.GITHUB_OUTPUT) {
@@ -252,7 +251,7 @@ const writeOutput = (
 
 export const run = (
   args: string[],
-  env: Record<string, string | undefined>,
+  env: Env,
   gh: Gh,
   append: (file: string, text: string) => void
 ): number => {
@@ -262,8 +261,7 @@ export const run = (
   const bot = env.KINSCAPE_BOT_LOGIN ?? '';
 
   if (
-    !NUMBER.test(raw ?? '') ||
-    !REPO.test(repo) ||
+    !isTarget(raw, repo) ||
     !LOGIN.test(owner) ||
     (bot !== '' && !BOT.test(bot))
   ) {

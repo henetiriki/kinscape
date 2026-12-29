@@ -211,7 +211,7 @@ describe('the colonies and the republics, 1899 to 1910', () => {
     [
       'lesotho',
       '1871-11-03',
-      ['No change of the border was found', 'December 1908'],
+      ['The sources give no change of the border', 'December 1908'],
     ],
     [
       'eswatini',

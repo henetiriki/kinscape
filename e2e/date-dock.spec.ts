@@ -56,7 +56,7 @@ test('dragging to 1652-01-01 and back loads no more boundary data', async ({
 test('draws none before 1652-04-06, six from 1910-05-30 to 1994-04-26 and eleven from then', async ({
   page,
 }) => {
-  // The helper waits for the Polities. Without that wait the 0 below passes before they have loaded.
+  // The helper waits for the Polities. Without that wait the 0 below passes before they load.
   const input = await openOnDay(page);
 
   await input.fill(String(toDay('1652-04-05')));

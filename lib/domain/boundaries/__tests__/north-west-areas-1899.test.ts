@@ -7,6 +7,7 @@ import type {
 
 import {
   AREAS,
+  configOf,
   drawnOf,
   expectDrawnFromFirstDay,
   expectHoldsOnNotOff,
@@ -364,14 +365,15 @@ describe('the African areas of the north and west, 1871 to 1899', () => {
   });
 
   // BND-01
-  it('draws the 21 groups, but not the Koranna and Mapoch, on 1899-10-10, and none on 1899-10-11', () => {
+  it('draws the 21 groups, but not the Koranna and Mapoch, on 1899-10-10 and 1899-10-11, and none on 1910-05-31', () => {
     expect(GROUPS.size).toBe(21);
     expect(new Set(drawn('1899-10-10'))).toEqual(
       new Set(
         [...GROUPS].filter(id => !['koranna', 'ndzundza-ndebele'].includes(id))
       )
     );
-    expect(drawn('1899-10-11')).toEqual([]);
+    expect(drawn('1899-10-11')).toEqual(drawn('1899-10-10'));
+    expect(drawn('1910-05-31')).toEqual([]);
   });
 
   // BND-01, NFR-08
@@ -381,7 +383,7 @@ describe('the African areas of the north and west, 1871 to 1899', () => {
   });
 
   // BND-01
-  it('gives the Koranna and Mapoch an end before 1899 and the other groups 1899-10-11', () => {
+  it('gives the Koranna an end before 1899 and the other groups 1910-05-31', () => {
     const ends = new Map(
       readConfigs('.')
         .filter(({ polity }) => GROUPS.has(polity))
@@ -389,9 +391,13 @@ describe('the African areas of the north and west, 1871 to 1899', () => {
     );
 
     expect(ends.get('koranna')).toBe('1885-12-02');
-    expect(ends.get('ndzundza-ndebele')).toBe('1883-07-10');
-    expect([...ends].filter(([, day]) => day === '1899-10-11')).toHaveLength(
-      19
+    expect([...ends].filter(([, day]) => day === '1910-05-31')).toHaveLength(
+      20
     );
+  });
+
+  // BND-01: the first shape of Mapoch ends on 1883-07-10, and the shape of 1905 brings the area back.
+  it('ends the first shape of Mapoch on 1883-07-10', () => {
+    expect(configOf('ndzundza-ndebele', '1863-01-01').to).toBe('1883-07-10');
   });
 });

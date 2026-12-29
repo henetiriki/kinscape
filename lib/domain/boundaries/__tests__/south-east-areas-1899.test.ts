@@ -437,9 +437,10 @@ describe('the African areas of the south and east, 1871 to 1899', () => {
   });
 
   // BND-01
-  it('draws the 20 groups on 1899-10-10, and none on 1899-10-11', () => {
+  it('draws the 20 groups on 1899-10-10 and 1899-10-11, and none on 1910-05-31', () => {
     expect(new Set(drawn('1899-10-10'))).toEqual(GROUPS);
-    expect(drawn('1899-10-11')).toEqual([]);
+    expect(new Set(drawn('1899-10-11'))).toEqual(GROUPS);
+    expect(drawn('1910-05-31')).toEqual([]);
   });
 
   // BND-01, NFR-08
@@ -449,12 +450,12 @@ describe('the African areas of the south and east, 1871 to 1899', () => {
   });
 
   // BND-01
-  it('gives the 20 groups the end day 1899-10-11', () => {
+  it('gives the 20 groups the end day 1910-05-31', () => {
     const ends = readConfigs('.')
       .filter(({ polity }) => GROUPS.has(polity))
       .map(({ endDay }) => endDay);
 
     expect(ends).toHaveLength(20);
-    expect(new Set(ends)).toEqual(new Set(['1899-10-11']));
+    expect(new Set(ends)).toEqual(new Set(['1910-05-31']));
   });
 });

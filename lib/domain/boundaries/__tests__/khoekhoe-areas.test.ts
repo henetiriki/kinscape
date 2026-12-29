@@ -132,8 +132,10 @@ describe('the Khoekhoe and northern areas', () => {
 
   // NFR-08
   it('has low confidence and a source row for each new shape', () => {
-    expect(NEW_AREAS).toHaveLength(32);
+    expect(NEW_AREAS).toHaveLength(34);
     expectLowAndSourced(NEW_AREAS, [
+      'leutwein-elf-jahre',
+      'south-west-africa-natives-1918',
       'stow-native-races',
       'theal-history',
       'theal-history-1795',

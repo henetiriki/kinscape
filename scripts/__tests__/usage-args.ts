@@ -1,4 +1,6 @@
-import { vi } from 'vitest';
+import type { Mock } from 'vitest';
+
+import { expect, vi } from 'vitest';
 
 import type { UsageRow } from '@ks/scripts/__tests__/types';
 import type { Gh } from '@ks/scripts/types.ts';
@@ -19,4 +21,11 @@ export const runRows = (
   const codes = rows.map(([args, env]) => run(args, env, () => '', vi.fn()));
 
   return { codes, errors: error.mock.calls.length };
+};
+
+// Expects a rejected run to exit 1, print a usage message and not call `gh`.
+export const expectUsage = (code: number, errors: string[], gh: Mock<Gh>) => {
+  expect(code).toBe(1);
+  expect(errors[0]).toMatch(/^Usage/);
+  expect(gh).not.toHaveBeenCalled();
 };

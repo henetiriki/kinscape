@@ -61,6 +61,7 @@ import { PointDetails } from '@ks/features/map/components/PointDetails';
 import { SearchBar } from '@ks/features/map/components/SearchBar';
 import { SourcesDialog } from '@ks/features/map/components/SourcesDialog';
 import { useChain } from '@ks/features/map/components/useChain';
+import { useDockHeight } from '@ks/features/map/components/useDockHeight';
 import { useErrorToast } from '@ks/features/map/components/useErrorToast';
 import { useFirstLoad } from '@ks/features/map/components/useFirstLoad';
 import { useFreeArea } from '@ks/features/map/components/useFreeArea';
@@ -68,10 +69,11 @@ import { ZoomControls } from '@ks/features/map/components/ZoomControls';
 import { areaLayer } from '@ks/features/map/layers/areas';
 import { PINS_LAYER_ID } from '@ks/features/map/layers/pins';
 import { POLITIES_SOURCE, polityLayer } from '@ks/features/map/layers/polities';
+import { contestedCount } from '@ks/lib/domain/map/contested.mts';
 import { borderDates, nearestBorders } from '@ks/lib/domain/map/coverage.mts';
 import { todayDay } from '@ks/lib/domain/map/map-date.mts';
 import { activeFields, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
-import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
+import { isCurrentOn, merge } from '@ks/lib/domain/validity/validity.mts';
 import { DRAWN_LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
 
 import styles from '@ks/features/map/components/MapShell.module.css';
@@ -313,6 +315,8 @@ const useSheetOnNewPin = (
 
 type DockArgs = {
   borders: (day: Day) => Day | undefined;
+  /** The days of the contested areas; with none, the dock shows no note, no kept line and no span. */
+  contested?: Validity[];
   credits: ReactNode;
   phone: boolean;
   pin?: PinProp;
@@ -347,11 +351,31 @@ const detailsOf = (pin: PinProp | undefined, state: ShellState) => {
   );
 };
 
-const Dock = ({ borders, credits, phone, pin, state }: DockArgs) =>
+/**
+ * The contested props of the dock. The slider spans join the areas that touch. A desktop also gets
+ * the count on the Map date, which the client takes from the areas, so a new date sends no request.
+ * A phone gets the spans only (the sheet shows no note).
+ */
+const contestedProps = (
+  areas: undefined | Validity[],
+  day: Day,
+  phone: boolean
+) => {
+  if (!areas?.length) return {};
+
+  const contestedDays = merge(areas);
+
+  return phone
+    ? { contestedDays }
+    : { contestedCount: contestedCount(areas, day), contestedDays };
+};
+
+const Dock = ({ borders, contested, credits, phone, pin, state }: DockArgs) =>
   phone ? (
     <>
       <PhoneCredits>{credits}</PhoneCredits>
       <DateDock
+        {...contestedProps(contested, state.mapDay, true)}
         day={state.mapDay}
         details={detailsOf(pin, state)}
         lastDay={state.lastDay}
@@ -365,6 +389,7 @@ const Dock = ({ borders, credits, phone, pin, state }: DockArgs) =>
     </>
   ) : (
     <DateDock
+      {...contestedProps(contested, state.mapDay, false)}
       day={state.mapDay}
       lastDay={state.lastDay}
       nearestBorders={borders}
@@ -496,6 +521,8 @@ type ShellProps = {
   action?: ReactNode;
   /** The click popup. A Pin popup wins over it. The caller gives none on a phone. */
   click?: ClickProp;
+  /** The days of each contested area (`contestedAreas`). The dock counts them on the Map date and draws their span. */
+  contested?: Validity[];
   /** The days with a Boundary version of the level `polity`; the notice card jumps to the nearest of them. */
   coverage: Validity[];
   /** Shown in the account menu. */
@@ -870,6 +897,7 @@ const shellMapOf = (state: ShellState): ShellMap => ({
 });
 
 const ShellLayout = ({
+  dockRef,
   layerProps,
   overlayRef,
   padding,
@@ -877,10 +905,11 @@ const ShellLayout = ({
   props,
   state,
 }: {
+  dockRef: RefObject<HTMLDivElement | null>;
   layerProps: LayerProps;
   overlayRef: RefObject<HTMLDivElement | null>;
 } & PartArgs) => {
-  const { action, coverage, panel, pin, sources } = props;
+  const { action, contested, coverage, panel, pin, sources } = props;
   // The areas draw from the Polities source, so a row of either layer keeps its credit (M4.2.8 plan D3).
   // `visible` has a key only for a layer the page passes.
   const showPolities =
@@ -906,12 +935,14 @@ const ShellLayout = ({
       dock={
         <Dock
           borders={borders}
+          contested={contested}
           credits={credits}
           phone={phone}
           pin={pin}
           state={state}
         />
       }
+      dockRef={dockRef}
       layers={
         phone ? (
           <LayersButton onClick={() => state.setShowLayers(true)} />
@@ -972,6 +1003,11 @@ export const MapShell = (shellProps: ShellProps) => {
   const phone = usePhone();
   const state = useShellState(layers);
   const overlay = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
+
+  // The dock height goes first, so the first padding already has it.
+  useDockHeight(dock);
+
   const padding = useFreeArea(overlay);
   const layerProps: LayerProps = {
     day: state.mapDay,
@@ -992,6 +1028,7 @@ export const MapShell = (shellProps: ShellProps) => {
   return (
     <>
       <ShellLayout
+        dockRef={dock}
         layerProps={layerProps}
         overlayRef={overlay}
         padding={padding}

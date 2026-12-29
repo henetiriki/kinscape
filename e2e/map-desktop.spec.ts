@@ -147,7 +147,7 @@ test.describe('the Layers panel on /', () => {
       await expect(panel.getByText(row, { exact: true })).toBeVisible();
     }
 
-    await expect(panel.getByText('Contested claim')).toHaveCount(0);
+    await expect(panel.getByText('Contested claim')).toBeVisible();
     await expect(panel.getByText(/Uncertain date/)).toBeVisible();
   });
 

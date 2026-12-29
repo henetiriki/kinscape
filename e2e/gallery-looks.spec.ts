@@ -1627,7 +1627,7 @@ test.describe('at 1440px', () => {
   });
 
   // MAP-05
-  test('the drawn marks state draws no hatch and one halo', async ({
+  test('the drawn marks state draws one hatch and one halo', async ({
     page,
   }) => {
     await open(page, 'Legend');
@@ -1636,8 +1636,8 @@ test.describe('at 1440px', () => {
 
     // The uncertain row draws the halo and the pin, and the inferred row the ring and the pin: four circles.
     await expect(legend.locator('circle')).toHaveCount(4);
-    // The two decorated spans are the swatch of "Approximate area" and the pill of "No known place": no hatch.
-    await expect(legend.locator('span[aria-hidden="true"]')).toHaveCount(2);
+    // The three decorated spans are the swatches of "Approximate area" and "Contested claim" and the pill of "No known place".
+    await expect(legend.locator('span[aria-hidden="true"]')).toHaveCount(3);
 
     // BND-10: the swatch has the tint and the dotted line of an area on the map.
     const area = legend
@@ -1669,7 +1669,7 @@ test.describe('at 1440px', () => {
         )
       )
       .toBe(2);
-    await expect(legend.getByText('Contested claim')).toHaveCount(0);
+    await expect(legend.getByText('Contested claim')).toHaveCount(1);
   });
 
   // PIN-10

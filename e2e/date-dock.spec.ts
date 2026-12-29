@@ -403,6 +403,35 @@ test.describe('at 1440px', () => {
       ).toBeLessThanOrEqual(1);
     });
   }
+
+  // MAP-03: the 8px floor keeps the span inside the track, at the first day and at today. The data has no span there, so the test moves the real one.
+  for (const [end, middle] of [
+    ['start', 0],
+    ['end', 1],
+  ] as const) {
+    test(`a span at the ${end} of the track stays inside it`, async ({
+      page,
+    }) => {
+      await page.goto('/');
+      await settled(page);
+
+      const track = await trackOf(page);
+      const mark = page.getByTestId('contested-span');
+
+      await mark.evaluate((element, f) => {
+        element.style.setProperty('--f', String(f));
+        element.style.setProperty('--w', '0');
+      }, middle);
+
+      const span = await box(mark);
+
+      expect(span.width).toBeCloseTo(8, 0);
+      expect(span.x).toBeGreaterThanOrEqual(track.left - 0.5);
+      expect(span.x + span.width).toBeLessThanOrEqual(
+        track.left + track.width + 0.5
+      );
+    });
+  }
 });
 
 // NFR-05 (M4.5.7 D7 A): the row wraps, so each part stays in the dock and none covers another.

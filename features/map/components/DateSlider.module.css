@@ -41,18 +41,33 @@
 }
 
 .contested {
+  --span-width: max(
+    2 * var(--size-hatch-period-s),
+    (100% - var(--layout-slider-thumb)) * var(--w)
+  );
+
   background: repeating-linear-gradient(
     45deg,
     var(--hatch-line) 0 var(--size-hatch-stripe-s),
     transparent var(--size-hatch-stripe-s) var(--size-hatch-period-s)
   );
   border-radius: var(--radius-small);
-  /* `--f` is the middle of the span, so a span under 8px (two hatch periods) stays centred on its days. */
-  translate: -50% 0;
-  width: max(
-    2 * var(--size-hatch-period-s),
-    (100% - var(--layout-slider-thumb)) * var(--w)
+  /*
+   * `--f` is the middle of the span, so a span under 8px (two hatch periods) stays centred on its days.
+   * Half the width from each end of the track keeps that 8px inside it, at the first day and at today.
+   */
+  left: min(
+    max(
+      calc(
+        var(--layout-slider-thumb) / 2 + (100% - var(--layout-slider-thumb)) *
+          var(--f)
+      ),
+      calc(var(--layout-slider-thumb) / 2 + var(--span-width) / 2)
+    ),
+    calc(100% - var(--layout-slider-thumb) / 2 - var(--span-width) / 2)
   );
+  translate: -50% 0;
+  width: var(--span-width);
 }
 
 .tick {

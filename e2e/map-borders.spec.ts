@@ -90,14 +90,60 @@ test('changes the lines with the Map date and sends no request', async ({
   expect(requests).toHaveLength(count);
 });
 
+const turnPolitiesOff = async (page: Page) => {
+  const panel = page.getByRole('complementary', { name: 'Layers and filters' });
+
+  await panel.getByRole('checkbox', { exact: true, name: 'Polities' }).click();
+  await settled(page);
+};
+
+/** The polities of the hatch features and the labels with a second line that the map draws now. */
+const contestedDrawn = (page: Page) =>
+  page.evaluate(() => {
+    const { kinscapeMap } = window as unknown as TestWindow;
+    const names = (layer: string) =>
+      [
+        ...new Set(
+          kinscapeMap
+            .queryRenderedFeatures(undefined, { layers: [layer] })
+            .map(feature => String(feature.properties.polity))
+        ),
+      ].sort();
+
+    return { hatch: names('polity-hatch'), labels: names('polity-labels') };
+  });
+
+// BND-04, MAP-04, NFR-01
+test('hatches the two contested areas on 1901-06-01, hides them with "Polities" off and sends no request', async ({
+  page,
+}) => {
+  const requests = trackPolityRequests(page);
+
+  await openMapAt(page, '1901-06-01');
+  await jumpTo(page, [27, -27.5], 5);
+  await expect
+    .poll(async () => (await contestedDrawn(page)).hatch)
+    .toEqual(['orange-free-state-republic', 'south-african-republic']);
+
+  const count = requests.length;
+
+  await goTo(page, '1902-06-01');
+  await settled(page);
+  expect((await contestedDrawn(page)).hatch).toEqual([]);
+  await goTo(page, '1901-06-01');
+  await settled(page);
+  expect((await contestedDrawn(page)).hatch).toHaveLength(2);
+
+  await turnPolitiesOff(page);
+  expect(await contestedDrawn(page)).toEqual({ hatch: [], labels: [] });
+  expect(requests).toHaveLength(count);
+});
+
 test('draws no border line with "Polities" off', async ({ page }) => {
   await openMapAt(page, '1910-07-01');
   await jumpTo(page, [28, -28.5], 5);
   await expect.poll(() => drawn(page)).not.toHaveLength(0);
 
-  const panel = page.getByRole('complementary', { name: 'Layers and filters' });
-
-  await panel.getByRole('checkbox', { exact: true, name: 'Polities' }).click();
-  await settled(page);
+  await turnPolitiesOff(page);
   expect(await drawn(page)).toEqual([]);
 });

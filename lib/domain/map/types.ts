@@ -1,4 +1,5 @@
 import type { BoundaryVersion, Day } from '@ks/lib/domain/boundaries/types';
+import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 /** Places that overlap: the keys of the Places, the Pins they hold, and the mean of the Pin points. */
 export type CloseGroup = {
@@ -14,6 +15,15 @@ export type ClosePoint = {
   position: [number, number];
 };
 
+/**
+ * One land that two or more Polities claim: the shared geometry, the days that all claims hold,
+ * and the claims. `versions` starts with the claim that started first.
+ */
+export type ContestedArea = {
+  geometry: BoundaryVersion['geometry'];
+  versions: BoundaryVersion[];
+} & Validity;
+
 /** A ring of a fan of Pins: its radius in px and the number of Pins on it. */
 export type FanRing = { count: number; radius: number };
 
@@ -22,6 +32,21 @@ export type FanSpot = { ring: number; x: number; y: number };
 
 /** A one-click way out of a problem: the day to go to, shown at `precision`. */
 export type Fix = { day: Day; label: string; precision: Precision };
+
+/** The stripes of the hatch of a contested area, in CSS px: `stripe` wide, `period` apart across the stripes. */
+export type Hatch = {
+  colour: string;
+  opacity: number;
+  period: number;
+  stripe: number;
+};
+
+/** The RGBA pixels of a square tile, as `addImage` takes them. */
+export type HatchTile = {
+  data: Uint8ClampedArray;
+  height: number;
+  width: number;
+};
 
 export type PolityCollection = {
   features: PolityFeature[];

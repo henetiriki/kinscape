@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
 import {
+  common,
   current,
   isCurrentOn,
   merge,
@@ -79,5 +80,18 @@ describe('overlaps', () => {
     expect(overlaps(span(0, 10), span(10, 20))).toBe(false);
     expect(overlaps(span(10, 20), span(0, 10))).toBe(false);
     expect(overlaps(span(5, 5), span(0, null))).toBe(false);
+  });
+});
+
+describe('common', () => {
+  it('gives the days that two spans share', () => {
+    expect(common(span(0, 10), span(4, 20))).toEqual(span(4, 10));
+    expect(common(span(4, 20), span(0, 10))).toEqual(span(4, 10));
+  });
+
+  it('keeps the end of the span that ends, and null for no end', () => {
+    expect(common(span(1, null), span(4, 8))).toEqual(span(4, 8));
+    expect(common(span(4, 8), span(1, null))).toEqual(span(4, 8));
+    expect(common(span(1, null), span(4, null))).toEqual(span(4, null));
   });
 });

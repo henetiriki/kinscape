@@ -90,14 +90,105 @@ test('changes the lines with the Map date and sends no request', async ({
   expect(requests).toHaveLength(count);
 });
 
+const turnPolitiesOff = async (page: Page) => {
+  const panel = page.getByRole('complementary', { name: 'Layers and filters' });
+
+  await panel.getByRole('checkbox', { exact: true, name: 'Polities' }).click();
+  await settled(page);
+};
+
+/**
+ * What the map draws now of the contested areas: the polities of the hatch, the two names of each
+ * label with a second line, and the count of tints.
+ */
+const contestedDrawn = (page: Page) =>
+  page.evaluate(() => {
+    const { kinscapeMap } = window as unknown as TestWindow;
+    const drawnIn = (layer: string) =>
+      kinscapeMap
+        .queryRenderedFeatures(undefined, { layers: [layer] })
+        .map(feature => feature.properties);
+    const sorted = (values: string[]) => [...new Set(values)].sort();
+
+    return {
+      hatch: sorted(drawnIn('polity-hatch').map(row => String(row.polity))),
+      labels: sorted(
+        drawnIn('polity-labels').flatMap(row =>
+          row.other ? [`${row.name} / ${row.other}`] : []
+        )
+      ),
+      tints: drawnIn('polity-fills').length,
+    };
+  });
+
+// BND-04, MAP-04, NFR-01
+test('hatches the two contested areas on 1901-06-01, hides them with "Polities" off and sends no request', async ({
+  page,
+}) => {
+  const requests = trackPolityRequests(page);
+
+  await openMapAt(page, '1901-06-01');
+  await jumpTo(page, [27, -27.5], 5);
+  await expect
+    .poll(async () => (await contestedDrawn(page)).hatch)
+    .toEqual(['orange-free-state-republic', 'south-african-republic']);
+  await expect
+    .poll(async () => (await contestedDrawn(page)).labels)
+    .toEqual([
+      'Orange Free State / Orange River Colony',
+      'South African Republic / Transvaal Colony',
+    ]);
+
+  const count = requests.length;
+  const before = await contestedDrawn(page);
+
+  expect(before.tints).toBeGreaterThan(0);
+
+  await goTo(page, '1902-06-01');
+  await settled(page);
+
+  // MapLibre drops a hidden label from its placement index on the next frame.
+  await expect
+    .poll(() => contestedDrawn(page))
+    .toEqual({ hatch: [], labels: [], tints: expect.any(Number) });
+
+  await goTo(page, '1901-06-01');
+  await settled(page);
+  expect((await contestedDrawn(page)).hatch).toHaveLength(2);
+
+  await turnPolitiesOff(page);
+  await expect
+    .poll(() => contestedDrawn(page))
+    .toEqual({ hatch: [], labels: [], tints: 0 });
+  expect(requests).toHaveLength(count);
+});
+
+// MAP-05: the data has no African area on 1901-06-01 (M4.5.9), so a date with areas proves it.
+test('keeps the African areas with "Polities" off', async ({ page }) => {
+  const areasDrawn = () =>
+    page.evaluate(
+      () =>
+        (window as unknown as TestWindow).kinscapeMap.queryRenderedFeatures(
+          undefined,
+          { layers: ['area-fills'] }
+        ).length
+    );
+
+  await openMapAt(page, '1820-06-01');
+  await jumpTo(page, [28, -28.5], 5);
+  await expect.poll(areasDrawn).toBeGreaterThan(0);
+
+  const before = await areasDrawn();
+
+  await turnPolitiesOff(page);
+  expect(await areasDrawn()).toBe(before);
+});
+
 test('draws no border line with "Polities" off', async ({ page }) => {
   await openMapAt(page, '1910-07-01');
   await jumpTo(page, [28, -28.5], 5);
   await expect.poll(() => drawn(page)).not.toHaveLength(0);
 
-  const panel = page.getByRole('complementary', { name: 'Layers and filters' });
-
-  await panel.getByRole('checkbox', { exact: true, name: 'Polities' }).click();
-  await settled(page);
+  await turnPolitiesOff(page);
   expect(await drawn(page)).toEqual([]);
 });

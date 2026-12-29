@@ -197,6 +197,85 @@ describe('polityCollection', () => {
       ['Open', 30, null, { coordinates: [71, 71], type: 'Point' }],
     ]);
   });
+
+  describe('a contested area', () => {
+    const claim = (polity: string, validFrom: number, validTo: number) => ({
+      ...version(polity, validFrom, validTo),
+      contested: true,
+    });
+    const contested = polityCollection(
+      data({
+        boundaries: [claim('colony', 40, 80), claim('republic', 30, 90)],
+        names: [
+          named('Republic', 'republic', 30, null),
+          named('Colony', 'colony', 40, 70),
+          named('Province', 'colony', 70, null),
+        ],
+      })
+    );
+    const of = (kind: string) =>
+      contested.features.filter(f => f.properties.kind === kind);
+
+    // BND-04
+    it('has one hatch feature for the two claims, dated to their overlap', () => {
+      expect(of('hatch')).toEqual([
+        {
+          geometry: expect.objectContaining({ type: 'MultiPolygon' }),
+          properties: {
+            kind: 'hatch',
+            polity: 'republic',
+            validFrom: 40,
+            validTo: 80,
+          },
+          type: 'Feature',
+        },
+      ]);
+    });
+
+    // MAP-04
+    it('has one label for each name row of the second claim, with the first name and the other', () => {
+      expect(of('label').map(({ properties }) => properties)).toEqual([
+        {
+          kind: 'label',
+          name: 'Republic',
+          other: 'Colony',
+          polity: 'republic',
+          validFrom: 40,
+          validTo: 70,
+        },
+        {
+          kind: 'label',
+          name: 'Republic',
+          other: 'Province',
+          polity: 'republic',
+          validFrom: 70,
+          validTo: 80,
+        },
+      ]);
+    });
+
+    // MAP-04
+    it('has no plain label for a claim, and still a boundary feature for each', () => {
+      expect(of('boundary')).toHaveLength(2);
+      expect(
+        of('label').filter(({ properties }) => !('other' in properties))
+      ).toEqual([]);
+    });
+
+    it('has no label for name rows that share no day with the area', () => {
+      const { features } = polityCollection(
+        data({
+          boundaries: [claim('a', 10, 20), claim('b', 10, 20)],
+          names: [named('A', 'a', 10, 15), named('B', 'b', 15, null)],
+        })
+      );
+
+      expect(features.filter(f => f.properties.kind === 'label')).toEqual([]);
+      expect(features.filter(f => f.properties.kind === 'hatch')).toHaveLength(
+        1
+      );
+    });
+  });
 });
 
 // NFR-08, BND-06

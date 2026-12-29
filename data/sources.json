@@ -144,6 +144,50 @@
       "title": "The Map of Africa by Treaty"
     },
     {
+      "attribution": "Eybers (Public domain)",
+      "author": "G. W. Eybers",
+      "dateChecked": "2026-12-28",
+      "id": "eybers-select-documents",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/selectconstituti00eybeiala",
+      "processing": "Dates of the annexations, the peace and the letters patent, read from the texts of the edition of 1918. The editor died in 1976, and the term of life and 50 years ended with 2026. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Select Constitutional Documents Illustrating South African History, 1795–1910"
+    },
+    {
+      "attribution": "Natal handbook (Public domain)",
+      "author": "Not named",
+      "dateChecked": "2026-12-28",
+      "id": "natal-handbook-1911",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://brema.suub.uni-bremen.de/dsdk/content/pagetext/1821276",
+      "processing": "The day on which three districts moved in 1903, read from page 316 of the edition of 1911. The page names no author. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "The Natal handbook"
+    },
+    {
+      "attribution": "Creswicke (Public domain)",
+      "author": "Louis Creswicke",
+      "dateChecked": "2026-12-28",
+      "id": "creswicke-transvaal-war",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/southafricatrans02cres",
+      "processing": "Notes on the annexation ceremonies and the proclamations of the war, read from volumes 2, 5 and 6 (1900–1901). No line comes from this work. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "South Africa and the Transvaal War"
+    },
+    {
+      "attribution": "Encyclopaedia Britannica (Public domain)",
+      "author": "Various",
+      "dateChecked": "2026-12-28",
+      "id": "britannica-1911",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica",
+      "processing": "A note on the districts that London did not move in 1902, read from volume 19 on Wikisource. No line comes from this work. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Encyclopaedia Britannica, 11th edition"
+    },
+    {
       "attribution": "War Office (Public domain)",
       "author": "War Office, General Staff, Great Britain",
       "dateChecked": "2026-12-27",

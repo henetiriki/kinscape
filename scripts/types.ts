@@ -133,6 +133,8 @@ export type MapShapesPoint = [number, number];
 
 export type MapShapesShape = {
   confidence: BoundaryVersion['confidence'];
+  /** True if another Polity claims the same land on the same days. The tint check then skips the pair. */
+  contested?: boolean;
   from: string;
   /** The lines of each inner ring, for land that the shape surrounds and does not hold. A shape with `parts` has no holes. */
   holes?: string[][];

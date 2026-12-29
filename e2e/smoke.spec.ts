@@ -114,7 +114,15 @@ test('the credits line opens the sources and attributions dialog', async ({
 
   const dialog = await openSources(page);
 
-  await expect(dialog.getByRole('row')).toHaveCount(23);
+  await expect(dialog.getByRole('row')).toHaveCount(27);
+  for (const title of [
+    'Select Constitutional Documents Illustrating South African History, 1795–1910',
+    'The Natal handbook',
+    'South Africa and the Transvaal War',
+    'Encyclopaedia Britannica, 11th edition',
+  ]) {
+    await expect(dialog).toContainText(title);
+  }
   await expect(dialog).toContainText('Public domain');
   await expect(dialog).toContainText('SIL Open Font Licence 1.1');
   await page.keyboard.press('Escape');

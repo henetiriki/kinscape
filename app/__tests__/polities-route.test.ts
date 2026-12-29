@@ -44,6 +44,8 @@ const NOT_DRAWN_IN_2020 = [
   'orange-free-state',
   'queen-adelaide-province',
   'transvaal',
+  'orange-river-colony',
+  'transvaal-colony',
   'attaqua',
   'chainouqua',
   'cochoqua',

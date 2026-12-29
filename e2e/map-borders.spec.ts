@@ -147,17 +147,16 @@ test('hatches the two contested areas on 1901-06-01, hides them with "Polities" 
   await goTo(page, '1902-06-01');
   await settled(page);
 
-  const later = await contestedDrawn(page);
-
-  expect(later.hatch).toEqual([]);
-  expect(later.labels).toEqual([]);
+  // MapLibre drops a hidden label from its placement index on the next frame.
+  await expect
+    .poll(() => contestedDrawn(page))
+    .toEqual({ hatch: [], labels: [], tints: expect.any(Number) });
 
   await goTo(page, '1901-06-01');
   await settled(page);
   expect((await contestedDrawn(page)).hatch).toHaveLength(2);
 
   await turnPolitiesOff(page);
-  // MapLibre drops a hidden label from its placement index on the next frame.
   await expect
     .poll(() => contestedDrawn(page))
     .toEqual({ hatch: [], labels: [], tints: 0 });

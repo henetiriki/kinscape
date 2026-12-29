@@ -87,6 +87,43 @@ describe('contestedAreas', () => {
     );
   });
 
+  // BND-04
+  it('holds the versions of one Polity as one claim', () => {
+    const [area] = contestedAreas([
+      version('republic', 1, 5),
+      version('republic', 5, 9),
+      version('colony', 3, 8),
+    ]);
+
+    expect(area).toMatchObject({ validFrom: 3, validTo: 8 });
+    expect(area.versions.map(({ polity }) => polity)).toEqual([
+      'republic',
+      'colony',
+    ]);
+  });
+
+  it('gives one area for each run of days that every claim holds, with the version of that run', () => {
+    const areas = contestedAreas([
+      version('republic', 1, 4),
+      version('republic', 6, 9),
+      version('colony', 3, 8),
+    ]);
+
+    expect(areas.map(({ validFrom, validTo }) => [validFrom, validTo])).toEqual(
+      [
+        [3, 4],
+        [6, 8],
+      ]
+    );
+    expect(areas.map(({ versions }) => versions[0].validFrom)).toEqual([1, 6]);
+  });
+
+  it('makes no area of two versions of one Polity', () => {
+    expect(contestedAreas([version('a', 1, 5), version('a', 3, 9)])).toEqual(
+      []
+    );
+  });
+
   it('ends an area never when each claim is current', () => {
     const [area] = contestedAreas([
       version('a', 1, null),

@@ -54,6 +54,28 @@ it('counts the contested claims, and shows nothing at none', () => {
   expect(container.textContent).toBe('');
 });
 
+// BND-04, NFR-05
+it('keeps its box at none, one and two claims with keep, and the same width text', () => {
+  const sizer = '2 contested claims on this date';
+  const { rerender } = render(<ContestedNote count={0} keep />);
+
+  expect(screen.getByTestId('contested-note').textContent).toBe('');
+  expect(screen.getByTestId('contested-note').dataset.widest).toBe(sizer);
+  rerender(<ContestedNote count={1} keep />);
+  expect(screen.getByTestId('contested-note').textContent).toBe(
+    '1 contested claim on this date'
+  );
+  expect(screen.getByTestId('contested-note').dataset.widest).toBe(sizer);
+  rerender(<ContestedNote count={2} keep />);
+  expect(screen.getByTestId('contested-note').textContent).toBe(sizer);
+});
+
+// BND-04
+it('draws no box at none without keep', () => {
+  render(<ContestedNote count={0} />);
+  expect(screen.queryByTestId('contested-note')).toBeNull();
+});
+
 // NFR-06
 it('says what the date keys do at the precision', () => {
   render(<DateKeyHints precision='month' />);

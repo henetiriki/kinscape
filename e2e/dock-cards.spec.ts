@@ -28,8 +28,8 @@ const lengthOf = (page: Page, css: string) =>
     return height;
   }, css);
 
-/** The room that `main` keeps under the free map area: the furniture gap and the 180px of the dock token. */
-const MAIN_ROOM =
+/** The least room under the free map area: the furniture gap and the 180px of the dock token. */
+const TOKEN_ROOM =
   'calc(var(--layout-furniture-bottom) + var(--layout-dock-height))';
 
 const NO_BORDERS = 'No borders are mapped for 1 January 1652 yet';
@@ -45,7 +45,7 @@ for (const width of [800, 1024, 1440]) {
   test.describe(`at ${width}px`, () => {
     test.use({ viewport: { height: 900, width } });
 
-    // NFR-05 (M4.5.7 D8 B): the free area stops above the real dock, and at 1440px as on `main` while the dock fits 180px.
+    // NFR-05 (M4.5.7 D8 B): the free area stops above the real dock, and at 1440px at the least room while the dock fits 180px.
     // The slider sets the date, so the field shows no note that makes the dock taller.
     test('the free area, the notice card and the popup stay above the dock', async ({
       page,
@@ -66,7 +66,7 @@ for (const width of [800, 1024, 1440]) {
 
       if (width === 1440) {
         expect(await bottomOf(area)).toBeCloseTo(
-          900 - (await lengthOf(page, MAIN_ROOM)),
+          900 - (await lengthOf(page, TOKEN_ROOM)),
           0
         );
       }

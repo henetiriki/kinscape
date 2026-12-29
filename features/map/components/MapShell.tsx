@@ -896,6 +896,24 @@ const shellMapOf = (state: ShellState): ShellMap => ({
   showPoint: position => state.map.current?.centreOn(position),
 });
 
+/** The credits line of the map. */
+const creditsOf = (sources: Source[], state: ShellState) => {
+  // The areas draw from the Polities source, so a row of either layer keeps its credit (M4.2.8 plan D3).
+  // `visible` has a key only for a layer the page passes.
+  const showPolities =
+    state.visible[polityLayer.id] !== false ||
+    state.visible[areaLayer.id] === true;
+
+  return (
+    <Credits
+      collapsible
+      onOpenAttributions={() => state.setShowSources(true)}
+      showPolities={showPolities}
+      sources={sources}
+    />
+  );
+};
+
 const ShellLayout = ({
   dockRef,
   layerProps,
@@ -909,20 +927,8 @@ const ShellLayout = ({
   layerProps: LayerProps;
   overlayRef: RefObject<HTMLDivElement | null>;
 } & PartArgs) => {
-  const { action, contested, coverage, panel, pin, sources } = props;
-  // The areas draw from the Polities source, so a row of either layer keeps its credit (M4.2.8 plan D3).
-  // `visible` has a key only for a layer the page passes.
-  const showPolities =
-    state.visible[polityLayer.id] !== false ||
-    state.visible[areaLayer.id] === true;
-  const credits = (
-    <Credits
-      collapsible
-      onOpenAttributions={() => state.setShowSources(true)}
-      showPolities={showPolities}
-      sources={sources}
-    />
-  );
+  const { action, contested, coverage, panel, pin } = props;
+  const credits = creditsOf(props.sources, state);
   const borders = (day: Day) => nearestBorders(coverage, day, state.lastDay);
   const account = <Account phone={phone} props={props} state={state} />;
 
@@ -997,18 +1003,23 @@ const withFilterMark = (props: ShellProps): ShellProps => {
     : props;
 };
 
-export const MapShell = (shellProps: ShellProps) => {
-  const props = withFilterMark(shellProps);
-  const { eventWindow, layers, onClosePin, pin, sources } = props;
-  const phone = usePhone();
-  const state = useShellState(layers);
+/** The boxes of the layout that the shell measures: the dock, and the free area over the map. */
+const useMeasuredBoxes = () => {
   const overlay = useRef<HTMLDivElement>(null);
   const dock = useRef<HTMLDivElement>(null);
 
   // The dock height goes first, so the first padding already has it.
   useDockHeight(dock);
 
-  const padding = useFreeArea(overlay);
+  return { dock, overlay, padding: useFreeArea(overlay) };
+};
+
+export const MapShell = (shellProps: ShellProps) => {
+  const props = withFilterMark(shellProps);
+  const { eventWindow, layers, onClosePin, pin, sources } = props;
+  const phone = usePhone();
+  const state = useShellState(layers);
+  const { dock, overlay, padding } = useMeasuredBoxes();
   const layerProps: LayerProps = {
     day: state.mapDay,
     ends: endsOf(eventWindow),

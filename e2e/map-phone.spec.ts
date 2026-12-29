@@ -6,12 +6,32 @@ import type { TestWindow } from '@ks/e2e/types';
 
 import { box } from '@ks/e2e/box';
 import { settled } from '@ks/e2e/design-states';
+import { legendTitle, pinsRow, politiesRow } from '@ks/e2e/layers-panel';
 import { dateField, drawnPolities, typeDate } from '@ks/e2e/map-points';
+import { PHONE_VIEW } from '@ks/e2e/phone';
 
 const sheet = (page: Page) => page.getByRole('region', { name: 'Map date' });
 
+/** Opens the sheet "Layers and filters" and gives it. */
+const openLayers = async (page: Page) => {
+  await page.getByRole('button', { name: 'Layers and filters' }).click();
+
+  return page.getByRole('dialog', { name: 'Layers and filters' });
+};
+
+/** Types a date that does not exist, and gives the message that shows. */
+const typeImpossibleDate = async (page: Page) => {
+  await typeDate(page, '1901-02-30');
+
+  const callout = page.getByRole('alert').filter({ hasText: 'has 28 days' });
+
+  await expect(callout).toBeVisible();
+
+  return callout;
+};
+
 test.describe('phone, 392 × 844', () => {
-  test.use({ viewport: { height: 844, width: 392 } });
+  test.use(PHONE_VIEW);
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -102,23 +122,12 @@ test.describe('phone, 392 × 844', () => {
   test('the sheet "Layers and filters" opens on Layers with the two groups, the legend and a tab list', async ({
     page,
   }) => {
-    await page.getByRole('button', { name: 'Layers and filters' }).click();
+    const dialog = await openLayers(page);
 
-    const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
+    for (const part of [politiesRow, pinsRow, legendTitle]) {
+      await expect(part(dialog)).toBeVisible();
+    }
 
-    await expect(
-      dialog
-        .getByRole('group', { name: 'Boundaries' })
-        .getByRole('checkbox', { exact: true, name: 'Polities' })
-    ).toBeVisible();
-    await expect(
-      dialog
-        .getByRole('group', { name: 'Pins' })
-        .getByRole('checkbox', { name: 'Pins' })
-    ).toBeVisible();
-    await expect(
-      dialog.getByRole('heading', { name: 'Reading the map' })
-    ).toBeVisible();
     await expect(dialog.getByText('Border as recorded')).toBeVisible();
     await expect(dialog.getByText('Contested claim')).toHaveCount(0);
     await expect(dialog.getByRole('tab')).toHaveText(['Layers', 'Filters']);
@@ -132,9 +141,7 @@ test.describe('phone, 392 × 844', () => {
   test('the sheet reaches the screen bottom, and takes the height of the tab up to the top of the phone sheet', async ({
     page,
   }) => {
-    await page.getByRole('button', { name: 'Layers and filters' }).click();
-
-    const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
+    const dialog = await openLayers(page);
     const top = await page.evaluate(() => {
       const probe = document.createElement('div');
 
@@ -167,9 +174,7 @@ test.describe('phone, 392 × 844', () => {
   // NFR-05
   test('a scrolled tab keeps the tabs and Close in view', async ({ page }) => {
     await page.setViewportSize({ height: 500, width: 392 });
-    await page.getByRole('button', { name: 'Layers and filters' }).click();
-
-    const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
+    const dialog = await openLayers(page);
     const body = dialog.getByRole('tabpanel');
     const tabs = dialog.getByRole('tablist');
 
@@ -191,9 +196,7 @@ test.describe('phone, 392 × 844', () => {
   test('Layers opens a sheet, turns the Polities off and closes', async ({
     page,
   }) => {
-    await page.getByRole('button', { name: 'Layers and filters' }).click();
-
-    const dialog = page.getByRole('dialog', { name: 'Layers and filters' });
+    const dialog = await openLayers(page);
 
     await expect(dialog).toBeVisible();
     await dialog
@@ -276,11 +279,7 @@ test.describe('phone, 392 × 844', () => {
   test('an impossible date shows its message above the sheet, with the fix', async ({
     page,
   }) => {
-    await typeDate(page, '1901-02-30');
-
-    const callout = page.getByRole('alert').filter({ hasText: 'has 28 days' });
-
-    await expect(callout).toBeVisible();
+    const callout = await typeImpossibleDate(page);
 
     const calloutBox = await box(callout);
     const sheetBox = await box(sheet(page));
@@ -297,11 +296,8 @@ test.describe('phone, 392 × 844', () => {
   test('the date message, not the Attributions button, takes a tap at its lower right', async ({
     page,
   }) => {
-    await typeDate(page, '1901-02-30');
+    const callout = await typeImpossibleDate(page);
 
-    const callout = page.getByRole('alert').filter({ hasText: 'has 28 days' });
-
-    await expect(callout).toBeVisible();
     expect(
       await callout.evaluate(node => {
         const { bottom, right } = node.getBoundingClientRect();

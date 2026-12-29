@@ -171,6 +171,13 @@ describe('run', () => {
   const byId = () => about('node(id:');
   const mutations = () => about('resolveReviewThread');
   const replies = () => about('addPullRequestReviewThreadReply');
+  // The run told that the PR has no such thread of the reviewer, and printed nothing.
+  const expectNoSuchThread = (id: string) => {
+    expect(errors).toEqual([
+      `#5 has no review thread ${id} that the reviewer started.`,
+    ]);
+    expect(out).not.toHaveBeenCalled();
+  };
   // The flag before a variable: `-f` sends it as a string, `-F` as a typed value.
   const flagOf = (args: string[], variable: string) =>
     args[args.indexOf(variable) - 1];
@@ -341,10 +348,7 @@ describe('run', () => {
 
         expect(run(['resolve', '5', id], ENV, gh, out)).toBe(1);
         expect(mutations()).toEqual([]);
-        expect(errors).toEqual([
-          `#5 has no review thread ${id} that the reviewer started.`,
-        ]);
-        expect(out).not.toHaveBeenCalled();
+        expectNoSuchThread(id);
       }
     );
   });
@@ -412,10 +416,7 @@ describe('run', () => {
 
         expect(run(['reply', '5', id], ENV, gh, out, () => 'Fixed.')).toBe(1);
         expect(replies()).toEqual([]);
-        expect(errors).toEqual([
-          `#5 has no review thread ${id} that the reviewer started.`,
-        ]);
-        expect(out).not.toHaveBeenCalled();
+        expectNoSuchThread(id);
       }
     );
 

@@ -43,6 +43,16 @@ const pin = (personId: string, eventType: 'birth' | 'death' = 'death') => ({
   personId: idOf(personId),
 });
 
+/** The Persons whose Pins stay when the filter keeps the `branch` of `of`. */
+const keptInBranch = (branch: PinFilters['branch'], of: string) => {
+  const keeps = pinKeeper(
+    { ...NO_FILTERS, branch, branchPerson: idOf(of) },
+    context
+  );
+
+  return ['p1', 'p2', 'p3', 'p4'].filter(id => keeps(pin(id)));
+};
+
 describe('ALL_EVENTS', () => {
   // EXP-03
   it('holds each Event type', () => {
@@ -202,32 +212,12 @@ describe('pinKeeper', () => {
 
   // EXP-03
   it('keeps the Pins of X and of each descendant', () => {
-    const keeps = pinKeeper(
-      { ...NO_FILTERS, branch: 'descendants', branchPerson: idOf('p1') },
-      context
-    );
-
-    expect(['p1', 'p2', 'p4'].map(id => keeps(pin(id)))).toEqual([
-      true,
-      true,
-      true,
-    ]);
-    expect(keeps(pin('p3'))).toBe(false);
+    expect(keptInBranch('descendants', 'p1')).toEqual(['p1', 'p2', 'p4']);
   });
 
   // EXP-03
   it('keeps the Pins of X and of each ancestor', () => {
-    const keeps = pinKeeper(
-      { ...NO_FILTERS, branch: 'ancestors', branchPerson: idOf('p4') },
-      context
-    );
-
-    expect(['p4', 'p2', 'p1'].map(id => keeps(pin(id)))).toEqual([
-      true,
-      true,
-      true,
-    ]);
-    expect(keeps(pin('p3'))).toBe(false);
+    expect(keptInBranch('ancestors', 'p4')).toEqual(['p1', 'p2', 'p4']);
   });
 
   // EXP-03

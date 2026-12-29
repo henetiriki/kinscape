@@ -53,24 +53,24 @@ const PEOPLE = [
   person({ givenNames: 'Piet', id: personIdOf('d2'), surname: 'Du Toit' }),
 ];
 
-const close = vi.fn();
-const give = vi.fn();
-const onPerson = vi.fn();
-const openPin = vi.fn();
+const spies = {
+  close: vi.fn(),
+  give: vi.fn(),
+  onPerson: vi.fn(),
+  openPin: vi.fn(),
+};
+const { close, give, onPerson, openPin } = spies;
 
 const Harness = (
   over: { fold?: () => void; form?: 'floating' | 'inline' } & Partial<Args>
 ) => {
   const { fold, form = 'floating', ...rest } = over;
   const ocean = useOceanList({
-    close,
+    ...spies,
     formOpen: false,
-    give,
     keeps: () => true,
     loading: false,
-    onPerson,
     open: true,
-    openPin,
     people: PEOPLE,
     phone: false,
     saves: 0,
@@ -107,6 +107,11 @@ const openFormFrom = (id: string) => {
 
   return rerender;
 };
+/** Ends the open form with a Save, after which only these rows stay. */
+const saveLeaving = (
+  rerender: ReturnType<typeof render>['rerender'],
+  rows: UnmappedPin[]
+) => rerender(<Harness saves={1} unmapped={rows} />);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -276,7 +281,7 @@ describe('the focus', () => {
     const rerender = openFormFrom('a1');
 
     // a1 left with the save, and a2 left when the Pins loaded again.
-    rerender(<Harness saves={1} unmapped={[PINS[2]]} />);
+    saveLeaving(rerender, [PINS[2]]);
     expect(document.activeElement).toBe(give1('a3'));
   });
 
@@ -284,7 +289,7 @@ describe('the focus', () => {
   it('goes to Close after Save when no later row stays', () => {
     const rerender = openFormFrom('a3');
 
-    rerender(<Harness saves={1} unmapped={[PINS[0]]} />);
+    saveLeaving(rerender, [PINS[0]]);
     expect(document.activeElement).toBe(
       screen.getByRole('button', { name: 'Close' })
     );
@@ -294,7 +299,7 @@ describe('the focus', () => {
   it('goes to the left panel after a Save that leaves no row', () => {
     const rerender = openFormFrom('a3');
 
-    rerender(<Harness saves={1} unmapped={[]} />);
+    saveLeaving(rerender, []);
     expect(focusPanel).toHaveBeenCalledOnce();
   });
 
@@ -303,10 +308,10 @@ describe('the focus', () => {
     const rerender = openFormFrom('a3');
 
     fetching.value = true;
-    rerender(<Harness saves={1} unmapped={[]} />);
+    saveLeaving(rerender, []);
     expect(close).not.toHaveBeenCalled();
     fetching.value = false;
-    rerender(<Harness saves={1} unmapped={[]} />);
+    saveLeaving(rerender, []);
     expect(focusPanel).toHaveBeenCalledOnce();
     expect(close).toHaveBeenCalled();
   });
@@ -318,7 +323,7 @@ describe('the focus', () => {
     fireEvent.click(give1('a3'));
     rerender(<Harness formOpen unmapped={[]} />);
     expect(close).not.toHaveBeenCalled();
-    rerender(<Harness saves={1} unmapped={[]} />);
+    saveLeaving(rerender, []);
     expect(focusPanel).toHaveBeenCalledOnce();
     expect(close).toHaveBeenCalled();
   });
@@ -332,7 +337,7 @@ describe('the focus', () => {
     // Another row leaves first: the focus stays.
     rerender(<Harness unmapped={[PINS[1], PINS[2]]} />);
     expect(document.activeElement).toBe(give1('a2'));
-    rerender(<Harness saves={1} unmapped={[PINS[2]]} />);
+    saveLeaving(rerender, [PINS[2]]);
     expect(document.activeElement).toBe(give1('a3'));
   });
 
@@ -344,7 +349,7 @@ describe('the focus', () => {
     rerender(<Harness formOpen />);
     rerender(<Harness />);
     group.focus();
-    rerender(<Harness saves={1} unmapped={[PINS[0], PINS[2]]} />);
+    saveLeaving(rerender, [PINS[0], PINS[2]]);
     expect(document.activeElement).toBe(group);
   });
 });

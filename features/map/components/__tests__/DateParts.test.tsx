@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
+import { clickButton } from '@ks/features/map/components/__tests__/button-steps';
 import { ContestedNote } from '@ks/features/map/components/ContestedNote';
 import { DateKeyHints } from '@ks/features/map/components/DateKeyHints';
 import { JumpTo } from '@ks/features/map/components/JumpTo';
@@ -11,7 +12,7 @@ it('names the pill and the round Play the same', () => {
   const onClick = vi.fn();
   const { unmount } = render(<PlayButton onClick={onClick} />);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Play through time' }));
+  clickButton('Play through time');
   screen.getByText('Play');
   expect(onClick).toHaveBeenCalled();
   unmount();

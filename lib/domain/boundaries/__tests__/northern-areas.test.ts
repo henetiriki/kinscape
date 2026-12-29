@@ -11,6 +11,7 @@ import {
   GRIQUATOWN,
   PHILIPPOLIS,
   rowsAt,
+  startsOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   JOHANNESBURG,
@@ -100,11 +101,7 @@ describe('the northern and western African areas to 1871', () => {
   it.each(FIRST_DAYS.map(([polity, , date]) => [polity, date]))(
     'starts a shape of %s on %s',
     (polity, date) => {
-      expect(
-        NEW_AREAS.filter(area => area.polity === polity).map(({ validFrom }) =>
-          fromDay(validFrom)
-        )
-      ).toContain(date);
+      expect(startsOf(NEW_AREAS, polity)).toContain(date);
     }
   );
 

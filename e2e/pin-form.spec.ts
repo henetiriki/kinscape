@@ -34,6 +34,27 @@ const fillFarmPin = async (page: Page, family: string, year: string) => {
   return form;
 };
 
+/** Saves a new Person and opens the map. Gives the surname. */
+const openMapWithPerson = async (page: Page) => {
+  const family = surname();
+
+  await createPerson(page, family);
+  await page.goto('/');
+  await page.waitForFunction(() => 'kinscapeMap' in window);
+
+  return family;
+};
+
+/**
+ * The Pins of the Tree, from the server. It can close a connection while it is idle, and a call can
+ * come after a reload. `maxRetries` makes Playwright retry a reset connection (`ECONNRESET`).
+ */
+const listedPins = async <Pin>(page: Page) => {
+  const response = await page.request.get('/data/pins', { maxRetries: 3 });
+
+  return ((await response.json()) as { pins: Pin[] }).pins;
+};
+
 /** The two numbers of "N of M shown on this date": the Pins that the map shows on the Map date, and all Pins. */
 const counts = async (page: Page) => {
   const text = await page
@@ -57,10 +78,7 @@ const savedPins = async (
   known: Set<string>,
   dates: { from: number; to: number }
 ) => {
-  // The server can close a connection while it is idle, and the last call comes after a reload.
-  // `maxRetries` makes Playwright retry a reset connection (`ECONNRESET`).
-  const response = await page.request.get('/data/pins', { maxRetries: 3 });
-  const { pins } = (await response.json()) as { pins: ListedPin[] };
+  const pins = await listedPins<ListedPin>(page);
 
   return pins.filter(
     pin =>
@@ -167,8 +185,7 @@ type PointPin = {
 
 /** The Pins at the point of the fake suggestion "Example Farm". */
 const pinsAtFarm = async (page: Page) => {
-  const response = await page.request.get('/data/pins', { maxRetries: 3 });
-  const { pins } = (await response.json()) as { pins: PointPin[] };
+  const pins = await listedPins<PointPin>(page);
 
   return pins.filter(
     ({ latitude, longitude }) =>
@@ -182,11 +199,7 @@ test('saves a Pin at the point of a Look up pick with one new Place', async ({
   page,
 }) => {
   const year = String(1890 - slot());
-  const family = surname();
-
-  await createPerson(page, family);
-  await page.goto('/');
-  await page.waitForFunction(() => 'kinscapeMap' in window);
+  const family = await openMapWithPerson(page);
 
   const known = new Set((await pinsAtFarm(page)).map(({ placeId }) => placeId));
 
@@ -219,11 +232,7 @@ test('saves the new Place with the name that "Use this name" fills', async ({
 }) => {
   // A year of its own: the test above counts the Pins that it saves at the same point.
   const year = String(1880 - slot());
-  const family = surname();
-
-  await createPerson(page, family);
-  await page.goto('/');
-  await page.waitForFunction(() => 'kinscapeMap' in window);
+  const family = await openMapWithPerson(page);
 
   const named = async () => {
     const response = await page.request.get('/data/places', { maxRetries: 3 });
@@ -264,19 +273,10 @@ test('saves a Pin with no Place that shows at the Place of the earlier Pin', asy
 }) => {
   const first = String(1795 - slot());
   const second = String(1805 - slot());
-  const family = surname();
-
-  await createPerson(page, family);
-  await page.goto('/');
-  await page.waitForFunction(() => 'kinscapeMap' in window);
+  const family = await openMapWithPerson(page);
 
   // The Pins of earlier runs and of other tests that use the same years.
-  const before = await page.request.get('/data/pins', { maxRetries: 3 });
-  const known = new Set(
-    ((await before.json()) as { pins: ({ id: string } & TreePin)[] }).pins.map(
-      ({ id }) => id
-    )
-  );
+  const known = new Set((await listedPins<TreePin>(page)).map(({ id }) => id));
   const form = page.getByRole('form', { name: 'Add a pin' });
   const open = async (year: string) => {
     await page.getByRole('button', { name: 'Add a pin' }).click();
@@ -303,16 +303,13 @@ test('saves a Pin with no Place that shows at the Place of the earlier Pin', asy
   await form.getByRole('button', { name: 'Save' }).click();
   await expect(form).toHaveCount(0);
 
-  const pinsOf = async () => {
-    const response = await page.request.get('/data/pins', { maxRetries: 3 });
-
-    return ((await response.json()) as { pins: TreePin[] }).pins.filter(
+  const pinsOf = async () =>
+    (await listedPins<TreePin>(page)).filter(
       pin =>
         !known.has(pin.id) &&
         pin.qualifier === 'EXACT' &&
         [first, second].includes(pin.date1)
     );
-  };
 
   await expect.poll(async () => (await pinsOf()).length).toBe(2);
 

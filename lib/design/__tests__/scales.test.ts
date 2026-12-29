@@ -412,6 +412,15 @@ describe('scaleProblems', () => {
   const built = (settings: Record<string, unknown>) =>
     withSteps(treeOf(settings)) as { scale: { space: Record<string, Tree> } };
 
+  /** The problems of a grid with one step of 4px, after `change` sets fields of that step. */
+  const problemsOfStep = (change: Tree) => {
+    const tree = built({ grid: 4, mode: 'grid', steps: 1, unit: 'px' });
+
+    tree.scale.space['100'] = { ...tree.scale.space['100'], ...change };
+
+    return scaleProblems(tree);
+  };
+
   it('is empty for steps that match their settings', () => {
     expect(
       scaleProblems(built({ grid: 4, mode: 'grid', steps: 3, unit: 'px' }))
@@ -450,14 +459,7 @@ describe('scaleProblems', () => {
   });
 
   it('writes a value that is not a dimension as JSON', () => {
-    const tree = built({ grid: 4, mode: 'grid', steps: 1, unit: 'px' });
-
-    tree.scale.space['100'] = {
-      ...tree.scale.space['100'],
-      $value: '{scale.space.200}',
-    };
-
-    expect(scaleProblems(tree)).toEqual([
+    expect(problemsOfStep({ $value: '{scale.space.200}' })).toEqual([
       'scale.space.100: is "{scale.space.200}", the settings give 4px',
     ]);
   });
@@ -483,11 +485,7 @@ describe('scaleProblems', () => {
   });
 
   it('names a step with a changed note or type', () => {
-    const tree = built({ grid: 4, mode: 'grid', steps: 1, unit: 'px' });
-
-    tree.scale.space['100'] = { ...tree.scale.space['100'], $description: 'x' };
-
-    expect(scaleProblems(tree)).toEqual([
+    expect(problemsOfStep({ $description: 'x' })).toEqual([
       'scale.space.100: differs from what its settings write',
     ]);
   });

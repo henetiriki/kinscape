@@ -173,6 +173,12 @@ export const goTo = async (page: Page, date: string) => {
   await field.press('Enter');
 };
 
+/** Opens the map and sets the Map date to `date`. */
+export const openMapAt = async (page: Page, date: string) => {
+  await page.goto('/');
+  await goTo(page, date);
+};
+
 /** Answers the Tree reads with synthetic data, opens the map and sets the Map date to `date`. */
 export const stubTree = async (
   page: Page,
@@ -188,8 +194,7 @@ export const stubTree = async (
   await page.route('**/data/parent-links', route =>
     route.fulfill({ json: tree.links ?? [] })
   );
-  await page.goto('/');
-  await goTo(page, date);
+  await openMapAt(page, date);
 };
 
 /** The free Pin that `pickPin` wants in the view of the map now, if the view has it. */
@@ -284,27 +289,41 @@ export const pinPoint = async (page: Page, id: string) => {
 };
 
 /**
- * Centres the map on Johannesburg and gives the page point of the city. The jump is synchronous, so
- * the point holds when the call returns. A seeded Pin can lie under it, so a test that needs empty
- * map takes `emptyPoint` with `within`.
+ * Centres the map on `centre` at `zoom` and gives its page point. The jump is synchronous, so the
+ * point holds when the call returns.
+ */
+export const centreOn = (page: Page, centre: [number, number], zoom: number) =>
+  page.evaluate(
+    ([at, level]) => {
+      const { kinscapeMap: map } = window as unknown as TestWindow;
+
+      map.jumpTo({ center: at, zoom: level });
+
+      const { left, top } = map.getContainer().getBoundingClientRect();
+      const { x, y } = map.project(at);
+
+      return { x: left + x, y: top + y };
+    },
+    [centre, zoom] as const
+  );
+
+/**
+ * Centres the map on Johannesburg and gives the page point of the city. A seeded Pin can lie under
+ * it, so a test that needs empty map takes `emptyPoint` with `within`.
  */
 export const johannesburg = (page: Page) =>
-  // The callback runs in the browser, so the point goes in as its argument.
-  page.evaluate(({ latitude, longitude }) => {
-    const { kinscapeMap: map } = window as unknown as TestWindow;
-    const city: [number, number] = [longitude, latitude];
-
-    map.jumpTo({ center: city, zoom: 10 });
-
-    const { left, top } = map.getContainer().getBoundingClientRect();
-    const { x, y } = map.project(city);
-
-    return { x: left + x, y: top + y };
-  }, JOHANNESBURG);
+  centreOn(page, [JOHANNESBURG.longitude, JOHANNESBURG.latitude], 10);
 
 /** The empty map point nearest the Johannesburg city point, out to 60 px. At zoom 10 that is about 4 km, so the rows still match the city's Polity. */
 export const nearJohannesburg = async (page: Page) =>
   emptyPoint(page, await johannesburg(page), 0, 60);
+
+/** Clicks the empty map point that `nearJohannesburg` gives. */
+export const clickNearJohannesburg = async (page: Page) => {
+  const city = await nearJohannesburg(page);
+
+  await page.mouse.click(city.x, city.y);
+};
 
 /**
  * A point on the empty map, at least `away` px from `from`. The map canvas is the top element there,
@@ -373,6 +392,29 @@ export const emptyPoint = async (
     },
     { away, from, within }
   );
+};
+
+/** Clicks the map at `at` and waits for the popup that the click opens. */
+export const clickToOpen = async (
+  page: Page,
+  at: { x: number; y: number },
+  popup: Locator
+) => {
+  await page.mouse.click(at.x, at.y);
+  await expect(popup).toBeVisible();
+};
+
+/** Clicks the empty map at a point at least `away` px from `from`, and gives the point. */
+export const clickEmpty = async (
+  page: Page,
+  from: { x: number; y: number },
+  away?: number
+) => {
+  const point = await emptyPoint(page, from, away);
+
+  await page.mouse.click(point.x, point.y);
+
+  return point;
 };
 
 /** The Polities of the features that the map draws now in `layer`, each once. */

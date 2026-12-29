@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Gh } from '@ks/scripts/types.ts';
 
 import { countJob, reviewJob } from '@ks/scripts/__tests__/review-workflow';
+import { runRows } from '@ks/scripts/__tests__/usage-args';
 import { run } from '@ks/scripts/review-rerun.mts';
 
 const ENV = { GH_REPO: 'owner/repo', GH_TOKEN: 'token' };
@@ -146,13 +147,13 @@ describe('review-rerun run', () => {
   });
 
   it('prints the usage for a bad PR number or repo', () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const gh: Gh = () => '';
-
-    expect(run(['0'], ENV, gh, vi.fn())).toBe(1);
-    expect(run([], ENV, gh, vi.fn())).toBe(1);
-    expect(run(['7'], { GH_TOKEN: 'token' }, gh, vi.fn())).toBe(1);
-    expect(error).toHaveBeenCalledTimes(3);
+    expect(
+      runRows(run, [
+        [['0'], ENV],
+        [[], ENV],
+        [['7'], { GH_TOKEN: 'token' }],
+      ])
+    ).toEqual({ codes: [1, 1, 1], errors: 3 });
   });
 
   // The script reads the jobs by name, so the names must be the ones that the workflow has (plan C1406).

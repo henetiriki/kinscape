@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Mock } from 'vitest';
 
 import {
   act,
@@ -217,12 +218,39 @@ const captions = () =>
 const EMPTY = '0 of 0 shown on this date | 0 of 0 shown on this date';
 const LOADED = '1 of 3 shown on this date | 0 of 3 shown on this date';
 
-const renderMap = () =>
+/** The map in a new element: React skips the render of the same element. `beside` shares its queries. */
+const mapWith = (beside?: ReactNode) => (
+  <QueryProvider>
+    {beside}
+    <MapWithPins {...props} />
+  </QueryProvider>
+);
+const renderMap = (beside?: ReactNode) => render(mapWith(beside));
+/** The props of the last render of the shell. */
+const lastShell = () => shell.mock.calls.at(-1)![0];
+const pinsLoaded = () =>
+  waitFor(() => {
+    expect(captions()).toBe(LOADED);
+  });
+/** Gives each request of the stub a new response with this body. */
+const answerWith = (stub: Mock, body: unknown) =>
+  stub.mockImplementation(() => Promise.resolve(Response.json(body)));
+const answer401 = () => Promise.resolve(new Response(null, { status: 401 }));
+const expectAlert = async (text: string) => {
+  expect((await screen.findByRole('alert')).textContent).toContain(text);
+};
+/** Draws the popup of the open Pin in its inline form, as the date sheet does. */
+const drawInline = (day = TODAY, fold?: () => void) => {
+  const { popup } = lastShell().pin;
+
   render(
-    <QueryProvider>
-      <MapWithPins {...props} />
-    </QueryProvider>
+    <div data-testid='inline'>{popup('inline', day, undefined, fold)}</div>,
+    { wrapper: QueryProvider }
   );
+};
+const inlineForm = () => within(screen.getByTestId('inline'));
+const tryAgain = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
 // Makes each media query match, as on a phone. The test puts the desktop back when it ends.
 const phoneOn = () => {
@@ -230,16 +258,11 @@ const phoneOn = () => {
 };
 // Holds the answer of `/data/places`. The returned call gives the answer.
 const holdPlaces = () => {
-  let release: (response: Response) => void = () => {};
+  const answer = Promise.withResolvers<Response>();
 
-  placesStub.mockImplementation(
-    () =>
-      new Promise<Response>(resolve => {
-        release = resolve;
-      })
-  );
+  placesStub.mockReturnValue(answer.promise);
 
-  return (response: Response) => release(response);
+  return answer.resolve;
 };
 // A Pin that Person 1 holds, with the details of a residence.
 const stubPinDetails = () => {
@@ -272,12 +295,9 @@ const expectMovedToFirstPin = () => {
 
 beforeEach(() => {
   fetchStub.mockReset();
-  peopleStub.mockReset();
-  peopleStub.mockImplementation(() => Promise.resolve(Response.json(PEOPLE)));
-  linksStub.mockReset();
-  linksStub.mockImplementation(() => Promise.resolve(Response.json(LINKS)));
-  placesStub.mockReset();
-  placesStub.mockImplementation(() => Promise.resolve(Response.json([])));
+  answerWith(peopleStub.mockReset(), PEOPLE);
+  answerWith(linksStub.mockReset(), LINKS);
+  answerWith(placesStub.mockReset(), []);
   shell.mockClear();
   popupForm.value = 'floating';
   shellMap.foldSheet.mockReset();
@@ -510,7 +530,6 @@ describe('MapWithPins', () => {
 
 // EXP-04. Data is synthetic.
 describe('the person search', () => {
-  const lastShell = () => shell.mock.calls.at(-1)![0];
   // Only Person 1 has a Pin.
   const ONE_PIN = [PINS[0]];
   const ready = async () => {
@@ -724,12 +743,24 @@ describe('the Pin popup', () => {
           })
     );
   };
-  const lastShell = () => shell.mock.calls.at(-1)![0];
   const click = async (id: string) => {
-    await waitFor(() => {
-      expect(captions()).toBe(LOADED);
-    });
+    await pinsLoaded();
     act(() => lastShell().onOpenPin(id));
+  };
+  /** Renders the map and clicks the first Pin. Its details can still load. */
+  const openFirst = async () => {
+    fetchStub.mockImplementation(answer);
+    renderMap();
+    await click(FIRST.id);
+  };
+  /** Opens the popup of the first Pin, with its details. */
+  const openFirstLoaded = async () => {
+    await openFirst();
+    await screen.findByRole('heading', { name: 'Example Person' });
+  };
+  const pressInFirst = async (name: string) => {
+    await openFirstLoaded();
+    fireEvent.click(screen.getByRole('button', { name }));
   };
   // A birth Pin with the details of a residence.
   const stubBirth = () => {
@@ -824,11 +855,7 @@ describe('the Pin popup', () => {
   });
 
   it('shows the Person, event type, both dates and the address', async () => {
-    fetchStub.mockImplementation(answer);
-    renderMap();
-    await click(FIRST.id);
-
-    await screen.findByRole('heading', { name: 'Example Person' });
+    await openFirstLoaded();
     expectDateLines();
     screen.getByText('Farm Example, district Example');
     // PIN-05
@@ -883,10 +910,7 @@ describe('the Pin popup', () => {
   });
 
   it('replaces the popup when another Pin is clicked', async () => {
-    fetchStub.mockImplementation(answer);
-    renderMap();
-    await click(FIRST.id);
-    await screen.findByRole('heading', { name: 'Example Person' });
+    await openFirstLoaded();
 
     act(() => lastShell().onOpenPin(SECOND.id));
     await screen.findByRole('heading', { name: 'Other Person' });
@@ -897,10 +921,7 @@ describe('the Pin popup', () => {
   });
 
   it('closes the popup, and ignores a click on a Pin the Tree does not hold', async () => {
-    fetchStub.mockImplementation(answer);
-    renderMap();
-    await click(FIRST.id);
-    await screen.findByRole('heading', { name: 'Example Person' });
+    await openFirstLoaded();
 
     act(() => lastShell().onClosePin());
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -911,9 +932,7 @@ describe('the Pin popup', () => {
   });
 
   it('closes from the Close button of the popup', async () => {
-    fetchStub.mockImplementation(answer);
-    renderMap();
-    await click(FIRST.id);
+    await openFirst();
     fireEvent.click(await screen.findByRole('button', { name: 'Close' }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -925,9 +944,7 @@ describe('the Pin popup', () => {
     const onEmptyClick = vi.fn();
 
     addPin.mockReturnValue({ click: clicked, onEmptyClick });
-    fetchStub.mockImplementation(answer);
-    renderMap();
-    await click(FIRST.id);
+    await openFirst();
 
     expect(lastShell().click).toBe(clicked);
     expect(lastShell().onEmptyClick).toBe(onEmptyClick);
@@ -938,9 +955,7 @@ describe('the Pin popup', () => {
     const closeClick = vi.fn();
 
     addPin.mockReturnValue({ closeClick });
-    fetchStub.mockImplementation(answer);
-    renderMap();
-    await click(FIRST.id);
+    await openFirst();
     expect(closeClick).toHaveBeenCalledOnce();
 
     addPin.mockReturnValue({});
@@ -952,11 +967,7 @@ describe('the Pin popup', () => {
     const addHere = vi.fn();
 
     addPin.mockReturnValue({ addHere });
-    fetchStub.mockImplementation(answer);
-    renderMap();
-    await click(FIRST.id);
-    await screen.findByRole('heading', { name: 'Example Person' });
-    fireEvent.click(screen.getByRole('button', { name: 'Add a pin here' }));
+    await pressInFirst('Add a pin here');
 
     expect(addHere).toHaveBeenCalledExactlyOnceWith({
       id: FIRST.placeId,
@@ -972,11 +983,7 @@ describe('the Pin popup', () => {
     const edit = vi.fn();
 
     addPin.mockReturnValue({ edit });
-    fetchStub.mockImplementation(answer);
-    renderMap();
-    await click(FIRST.id);
-    await screen.findByRole('heading', { name: 'Example Person' });
-    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await pressInFirst('Edit');
 
     expect(edit).toHaveBeenCalledExactlyOnceWith(
       FIRST.id,
@@ -1010,11 +1017,13 @@ describe('the Pin popup', () => {
           ? treeOf([GIVER, INFERRED])
           : Response.json({ ...DETAILS, chain: [], placeNames: [] })
       );
-    const openInferred = async () => {
-      fetchStub.mockImplementation(answerInferred);
+    const openInferred = async (
+      reply: (url: string) => Promise<unknown> = answerInferred
+    ) => {
+      fetchStub.mockImplementation(reply);
       renderMap();
       await waitFor(() => {
-        expect(shell.mock.calls.at(-1)![0].layers).toBeDefined();
+        expect(lastShell().layers).toBeDefined();
       });
       await waitFor(() => {
         expect(captions()).not.toBe(EMPTY);
@@ -1054,17 +1063,12 @@ describe('the Pin popup', () => {
 
     // PIN-05
     it('shows no chain, no add and no edit, when the Pins do not hold the Pin that gave the Place', async () => {
-      fetchStub.mockImplementation(url =>
+      addPin.mockReturnValue({ addHere: vi.fn(), edit: vi.fn() });
+      await openInferred(url =>
         url === '/data/pins'
           ? Promise.resolve(treeOf([INFERRED]))
           : answerInferred(url)
       );
-      addPin.mockReturnValue({ addHere: vi.fn(), edit: vi.fn() });
-      renderMap();
-      await waitFor(() => {
-        expect(captions()).not.toBe(EMPTY);
-      });
-      act(() => lastShell().onOpenPin(INFERRED.id));
 
       await screen.findByRole('button', {
         name: 'Give a place, Residence, from 1900 to 1909',
@@ -1078,32 +1082,20 @@ describe('the Pin popup', () => {
     it('draws the line with no link in the inline form', async () => {
       addPin.mockReturnValue({ edit: vi.fn() });
       await openInferred();
-
-      const { popup } = lastShell().pin;
-
-      render(<div data-testid='inline'>{popup('inline', TODAY)}</div>, {
-        wrapper: QueryProvider,
-      });
-
-      const inline = within(screen.getByTestId('inline'));
+      drawInline();
 
       expect(
-        await inline.findByText('Place inferred from Birth, about 1850')
+        await inlineForm().findByText('Place inferred from Birth, about 1850')
       ).toBeVisible();
-      expect(inline.queryByRole('button', { name: /Give a place/ })).toBeNull();
+      expect(
+        inlineForm().queryByRole('button', { name: /Give a place/ })
+      ).toBeNull();
     });
 
     it('draws no line while the details load', async () => {
-      fetchStub.mockImplementation(url =>
-        url === '/data/pins'
-          ? Promise.resolve(treeOf([GIVER, INFERRED]))
-          : new Promise(() => undefined)
+      await openInferred(url =>
+        url === '/data/pins' ? answerInferred(url) : new Promise(() => {})
       );
-      renderMap();
-      await waitFor(() => {
-        expect(captions()).not.toBe(EMPTY);
-      });
-      act(() => lastShell().onOpenPin(INFERRED.id));
 
       expect(await screen.findByRole('dialog')).toBeVisible();
       expect(screen.queryByText(/Place inferred from/)).toBeNull();
@@ -1123,23 +1115,17 @@ describe('the Pin popup', () => {
         </button>
       );
     };
-    const renderWithWriter = () =>
-      render(
-        <QueryProvider>
-          <Writer />
-          <MapWithPins {...props} />
-        </QueryProvider>
-      );
+    /** Loads the Pins and writes one more. `reload` answers the request that the write starts. */
+    const writeThen = async (reload: () => Promise<Response>) => {
+      fetchStub.mockResolvedValueOnce(treeOf(PINS));
+      renderMap(<Writer />);
+      await pinsLoaded();
+      fetchStub.mockImplementation(reload);
+      fireEvent.click(screen.getByText('write'));
+    };
 
     it('counts the written Pin while the reload of /data/pins has not answered', async () => {
-      fetchStub.mockResolvedValueOnce(treeOf(PINS));
-      renderWithWriter();
-      await waitFor(() => {
-        expect(captions()).toBe(LOADED);
-      });
-      fetchStub.mockImplementation(() => new Promise(() => {}));
-
-      fireEvent.click(screen.getByText('write'));
+      await writeThen(() => new Promise(() => {}));
 
       await waitFor(() => {
         expect(captions()).toBe(
@@ -1149,18 +1135,9 @@ describe('the Pin popup', () => {
     });
 
     it('shows the toast of a failed reload and keeps the written Pin', async () => {
-      fetchStub.mockResolvedValueOnce(treeOf(PINS));
-      renderWithWriter();
-      await waitFor(() => {
-        expect(captions()).toBe(LOADED);
-      });
-      fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
+      await writeThen(answer401);
 
-      fireEvent.click(screen.getByText('write'));
-
-      expect((await screen.findByRole('alert')).textContent).toContain(
-        'Your pins did not load.'
-      );
+      await expectAlert('Your pins did not load.');
       expect(captions()).toBe(
         '2 of 4 shown on this date | 0 of 4 shown on this date'
       );
@@ -1187,16 +1164,19 @@ describe('the Pin popup', () => {
         version: 1,
       },
     ];
-    const withPlaces = (places: unknown) =>
-      placesStub.mockImplementation(() =>
-        Promise.resolve(Response.json(places))
-      );
+    const withPlaces = (places: unknown) => answerWith(placesStub, places);
     const openOn = async (year: string) => {
       fetchStub.mockImplementation(answer);
       mapDay.value = toDay(`${year}-01-01`);
       renderMap();
       await click(FIRST.id);
       await screen.findByText('Farm Example, district Example');
+    };
+    /** Opens the first Pin on a year in which its Place shows the name Port Elizabeth. */
+    const openNamedOn = async (year: string) => {
+      withPlaces(ELIZABETH);
+      await openOn(year);
+      await screen.findByText('Port Elizabeth');
     };
 
     it('reads the name on the Map date, with no span, as a link that opens the dialog', async () => {
@@ -1265,9 +1245,7 @@ describe('the Pin popup', () => {
     });
 
     it('shows no line after a failed load', async () => {
-      placesStub.mockImplementation(() =>
-        Promise.resolve(new Response(null, { status: 401 }))
-      );
+      placesStub.mockImplementation(answer401);
       await openOn('1950');
       await screen.findByText('Your places did not load.');
       expect(screen.queryByText('Port Elizabeth')).toBeNull();
@@ -1277,40 +1255,23 @@ describe('the Pin popup', () => {
       withPlaces(ELIZABETH);
       fetchStub.mockImplementation(answer);
       mapDay.value = toDay('1950-01-01');
-      render(
-        <QueryProvider>
-          <MapWithPins {...props} />
-          <ReloadPlacesButton />
-        </QueryProvider>
-      );
+      renderMap(<ReloadPlacesButton />);
       await click(FIRST.id);
       await screen.findByText('Port Elizabeth');
-      placesStub.mockImplementation(() =>
-        Promise.resolve(new Response(null, { status: 401 }))
-      );
+      placesStub.mockImplementation(answer401);
       fireEvent.click(screen.getByRole('button', { name: 'Reload places' }));
       await screen.findByText('Your places did not load.');
       expect(screen.queryByText('Port Elizabeth')).toBeNull();
     });
 
     it('shows the same line in the inline form', async () => {
-      withPlaces(ELIZABETH);
-      await openOn('1790');
-      await screen.findByText('Port Elizabeth');
+      await openNamedOn('1790');
+      drawInline(toDay('1790-01-01'));
 
-      const { popup } = lastShell().pin;
-
-      render(
-        <div data-testid='inline'>{popup('inline', toDay('1790-01-01'))}</div>,
-        { wrapper: QueryProvider }
-      );
-
-      const inline = within(screen.getByTestId('inline'));
-
-      expect((await inline.findByText('Port Elizabeth')).textContent).toBe(
-        'Port Elizabeth'
-      );
-      expect(inline.getByText('1820–2021')).toHaveClass('smallText');
+      expect(
+        (await inlineForm().findByText('Port Elizabeth')).textContent
+      ).toBe('Port Elizabeth');
+      expect(inlineForm().getByText('1820–2021')).toHaveClass('smallText');
     });
 
     it('shows no line in the inline form for a Place with no name', async () => {
@@ -1320,18 +1281,11 @@ describe('the Pin popup', () => {
         expect(placesStub).toHaveBeenCalled();
       });
 
-      const { popup } = lastShell().pin;
+      drawInline(toDay('1950-01-01'));
 
-      render(
-        <div data-testid='inline'>{popup('inline', toDay('1950-01-01'))}</div>,
-        { wrapper: QueryProvider }
-      );
-
-      const inline = within(screen.getByTestId('inline'));
-
-      await inline.findByText('Farm Example, district Example');
-      expect(inline.queryByText('Port Elizabeth')).toBeNull();
-      expect(inline.queryByText('Gqeberha')).toBeNull();
+      await inlineForm().findByText('Farm Example, district Example');
+      expect(inlineForm().queryByText('Port Elizabeth')).toBeNull();
+      expect(inlineForm().queryByText('Gqeberha')).toBeNull();
     });
 
     describe('the Place names dialog', () => {
@@ -1550,91 +1504,85 @@ describe('the Pin popup', () => {
       });
 
       it('gives the inline form no link', async () => {
-        withPlaces(ELIZABETH);
-        await openOn('1790');
-        await screen.findByText('Port Elizabeth');
+        await openNamedOn('1790');
+        drawInline(toDay('1790-01-01'));
 
-        const { popup } = lastShell().pin;
-
-        render(
-          <div data-testid='inline'>
-            {popup('inline', toDay('1790-01-01'))}
-          </div>,
-          { wrapper: QueryProvider }
+        expect((await inlineForm().findByText('Port Elizabeth')).tagName).toBe(
+          'P'
         );
-
-        const inline = within(screen.getByTestId('inline'));
-
-        expect((await inline.findByText('Port Elizabeth')).tagName).toBe('P');
       });
     });
   });
 
   // NFR-05
   it('closes the Pin and then folds the sheet from the inline Close', async () => {
-    fetchStub.mockImplementation(answer);
-    renderMap();
-    await click(FIRST.id);
+    await openFirst();
 
     const fold = vi.fn();
-    const { popup } = lastShell().pin;
 
-    render(
-      <div data-testid='inline'>{popup('inline', TODAY, undefined, fold)}</div>,
-      { wrapper: QueryProvider }
-    );
-    fireEvent.click(
-      await within(screen.getByTestId('inline')).findByRole('button', {
-        name: 'Close',
-      })
-    );
+    drawInline(TODAY, fold);
+    fireEvent.click(await inlineForm().findByRole('button', { name: 'Close' }));
     expect(fold).toHaveBeenCalledOnce();
     expect(lastShell().pin).toBeUndefined();
   });
 
   // NFR-05
   it('draws the inline form when the shell gives no place', async () => {
-    fetchStub.mockImplementation(answer);
-    renderMap();
-    await click(FIRST.id);
+    await openFirst();
+    drawInline();
 
-    const { popup } = lastShell().pin;
-
-    render(<div data-testid='inline'>{popup('inline', TODAY)}</div>, {
-      wrapper: QueryProvider,
-    });
     expect(
-      await within(screen.getByTestId('inline')).findByRole('group', {
-        name: 'Pin details',
-      })
+      await inlineForm().findByRole('group', { name: 'Pin details' })
     ).toBeVisible();
   });
 });
 
 // EXP-03
 describe('the filters', () => {
-  const lastShell = () => shell.mock.calls.at(-1)![0];
   const withoutResidence = {
     ...NO_FILTERS,
     events: ALL_EVENTS.filter(event => event !== 'residence'),
   };
-  const loaded = async () => {
-    await waitFor(() => {
-      expect(captions()).toBe(LOADED);
+  const only = (extra: Partial<typeof NO_FILTERS>) =>
+    act(() => lastShell().filters.onChange({ ...NO_FILTERS, ...extra }));
+
+  // `disabled` is the state of Person and Surname, `branchDisabled` that of Branch.
+  type Flag = 'branchDisabled' | 'disabled';
+  const enabled = (flag: Flag) =>
+    waitFor(() => {
+      expect(lastShell().filters.people[flag]).toBe(false);
     });
+  /** Opens the first Pin once `ready` ends, with its details. */
+  const openHeld = async (ready: () => Promise<void> = pinsLoaded) => {
+    stubPinDetails();
+    renderMap();
+    await ready();
+    act(() => lastShell().onOpenPin(PINS[0].id));
+  };
+  /** Fails the first load of the stub: the toast shows and the fields are off until "Try again" loads. */
+  const failThenRetry = async (stub: Mock, message: string, flag: Flag) => {
+    fetchStub.mockResolvedValue(treeOf(PINS));
+    stub.mockImplementationOnce(answer401);
+    renderMap();
+
+    await expectAlert(message);
+    expect(lastShell().filters.people[flag]).toBe(true);
+    tryAgain();
+    await enabled(flag);
+    expect(screen.queryByRole('alert')).toBeNull();
   };
 
   it('starts with each chip on', async () => {
     fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
-    await loaded();
+    await pinsLoaded();
     expect(lastShell().filters.value).toEqual(NO_FILTERS);
   });
 
   it('gives the layer the kept Pins only, and sends no request', async () => {
     fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
-    await loaded();
+    await pinsLoaded();
     act(() => lastShell().filters.onChange(withoutResidence));
     expect(captions()).toBe(
       '0 of 3 shown on this date | 0 of 3 shown on this date'
@@ -1646,25 +1594,15 @@ describe('the filters', () => {
   });
 
   it('closes the popup of a Pin that the filters hide, and keeps one that they keep', async () => {
-    stubPinDetails();
-    renderMap();
-    await loaded();
-    act(() => lastShell().onOpenPin(PINS[0].id));
+    await openHeld();
     expect(lastShell().pin).toMatchObject({ open: { id: PINS[0].id } });
-    act(() =>
-      lastShell().filters.onChange({ ...NO_FILTERS, events: ['birth'] })
-    );
+    only({ events: ['birth'] });
     expect(lastShell().pin).toBeUndefined();
   });
 
   it('keeps the popup of a Pin that the filters keep', async () => {
-    stubPinDetails();
-    renderMap();
-    await loaded();
-    act(() => lastShell().onOpenPin(PINS[0].id));
-    act(() =>
-      lastShell().filters.onChange({ ...NO_FILTERS, events: ['residence'] })
-    );
+    await openHeld();
+    only({ events: ['residence'] });
     expect(lastShell().pin).toMatchObject({ open: { id: PINS[0].id } });
   });
 
@@ -1681,7 +1619,7 @@ describe('the filters', () => {
   it('gives `nearest` the nearest day of a kept Pin', async () => {
     fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
-    await loaded();
+    await pinsLoaded();
     // Pin 1 shows from 1840-01-01 to 1855-01-01 (a Range event).
     expect(lastShell().filters.nearest(toDay('1860-01-01'), TODAY)).toBe(
       toDay('1854-12-31')
@@ -1715,25 +1653,22 @@ describe('the filters', () => {
         </button>
       );
     };
-    const renderWithReloader = () =>
-      render(
-        <QueryProvider>
-          <Reloader />
-          <MapWithPins {...props} />
-        </QueryProvider>
-      );
     const groupsOn = (day: string) =>
       lastShell()
         .layers.find((layer: Layer) => layer.id === 'pins')
         .markers(toDay(day), undefined, () => {}, 5, vi.fn())
         .filter(({ key }: { key: string }) => key === 'ocean');
+    const groupShown = () =>
+      waitFor(() => {
+        expect(groupsOn('1850-06-01')).toHaveLength(1);
+      });
     const countOn = (day: string) => groupsOn(day)[0]?.node.props.count;
     // Opens the ocean group of the Unmapped pin on 1850, with the add-pin hook that the test gives.
     const openOcean = async (hook: object) => {
       addPin.mockReturnValue(hook);
       fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
       renderMap();
-      await waitFor(() => expect(groupsOn('1850-06-01')).toHaveLength(1));
+      await groupShown();
       act(() => lastShell().onOpenPin('ocean'));
     };
 
@@ -1755,12 +1690,8 @@ describe('the filters', () => {
     it('counts the kept Unmapped pins only', async () => {
       fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
       renderMap();
-      await waitFor(() => {
-        expect(groupsOn('1850-06-01')).toHaveLength(1);
-      });
-      act(() =>
-        lastShell().filters.onChange({ ...NO_FILTERS, events: ['birth'] })
-      );
+      await groupShown();
+      only({ events: ['birth'] });
       expect(groupsOn('1850-06-01')).toHaveLength(0);
     });
 
@@ -1778,9 +1709,7 @@ describe('the filters', () => {
         expect(lastShell().filters.people.disabled).toBe(false);
         expect(countOn('1850-06-01')).toBe(2);
       });
-      act(() =>
-        lastShell().filters.onChange({ ...NO_FILTERS, surnames: ['Botha'] })
-      );
+      only({ surnames: ['Botha'] });
       expect(countOn('1850-06-01')).toBe(1);
     });
 
@@ -1789,7 +1718,7 @@ describe('the filters', () => {
       mapDay.value = toDay('1850-06-01');
       fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
       renderMap();
-      await waitFor(() => expect(groupsOn('1850-06-01')).toHaveLength(1));
+      await groupShown();
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(lastShell().pin).toBeUndefined();
       act(() => lastShell().onOpenPin('ocean'));
@@ -1843,10 +1772,8 @@ describe('the filters', () => {
     // PIN-10
     it('counts a saved Pin with no Place after the reload', async () => {
       fetchStub.mockResolvedValueOnce(tree(PINS, []));
-      renderWithReloader();
-      await waitFor(() => {
-        expect(captions()).toBe(LOADED);
-      });
+      renderMap(<Reloader />);
+      await pinsLoaded();
       fetchStub.mockResolvedValue(tree(PINS, [UNMAPPED]));
       fireEvent.click(screen.getByText('reload'));
       await waitFor(() => {
@@ -1857,10 +1784,8 @@ describe('the filters', () => {
     // PIN-10
     it('keeps the group after a failed reload (D9)', async () => {
       fetchStub.mockResolvedValueOnce(tree(PINS, [UNMAPPED]));
-      renderWithReloader();
-      await waitFor(() => {
-        expect(groupsOn('1850-06-01')).toHaveLength(1);
-      });
+      renderMap(<Reloader />);
+      await groupShown();
       fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
       fireEvent.click(screen.getByText('reload'));
       await screen.findByText('Your pins did not load.');
@@ -1879,13 +1804,9 @@ describe('the filters', () => {
   describe('Person and Surname', () => {
     const ANYONE_ONLY = [{ label: 'Anyone', value: '' }];
     const peopleLoaded = async () => {
-      await loaded();
-      await waitFor(() => {
-        expect(lastShell().filters.people.disabled).toBe(false);
-      });
+      await pinsLoaded();
+      await enabled('disabled');
     };
-    const only = (extra: Partial<typeof NO_FILTERS>) =>
-      act(() => lastShell().filters.onChange({ ...NO_FILTERS, ...extra }));
     const NONE = '0 of 3 shown on this date | 0 of 3 shown on this date';
 
     it('lists Anyone, then each Person in the order of the names, with the labels', async () => {
@@ -1909,7 +1830,7 @@ describe('the filters', () => {
       fetchStub.mockResolvedValue(treeOf(PINS));
       peopleStub.mockImplementation(() => new Promise(() => {}));
       renderMap();
-      await loaded();
+      await pinsLoaded();
 
       expect(lastShell().filters.people.disabled).toBe(true);
       expect(lastShell().filters.people.choices).toEqual(ANYONE_ONLY);
@@ -1957,10 +1878,7 @@ describe('the filters', () => {
     });
 
     it('closes the popup of a Pin that a token hides', async () => {
-      stubPinDetails();
-      renderMap();
-      await peopleLoaded();
-      act(() => lastShell().onOpenPin(PINS[0].id));
+      await openHeld(peopleLoaded);
       only({ surnames: ['Rossouw'] });
       expect(lastShell().pin).toMatchObject({ open: { id: PINS[0].id } });
       only({ surnames: ['Botha'] });
@@ -1979,61 +1897,30 @@ describe('the filters', () => {
 
     // D3
     it('disables both fields after a failed load, and "Try again" asks again', async () => {
-      fetchStub.mockResolvedValue(treeOf(PINS));
-      peopleStub
-        .mockImplementationOnce(() =>
-          Promise.resolve(new Response(null, { status: 401 }))
-        )
-        .mockImplementation(() => Promise.resolve(Response.json(PEOPLE)));
-      renderMap();
-
-      const alert = await screen.findByRole('alert');
-
-      expect(alert.textContent).toContain('Your people did not load.');
-      expect(lastShell().filters.people.disabled).toBe(true);
-      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-      await waitFor(() => {
-        expect(lastShell().filters.people.disabled).toBe(false);
-      });
-      expect(screen.queryByRole('alert')).toBeNull();
+      await failThenRetry(peopleStub, 'Your people did not load.', 'disabled');
       expect(peopleStub).toHaveBeenCalledTimes(2);
     });
 
     // D3: TanStack Query keeps the old Persons after a reload that fails.
     it('disables both fields after a reload that fails', async () => {
       fetchStub.mockResolvedValue(treeOf(PINS));
-      render(
-        <QueryProvider>
-          <MapWithPins {...props} />
-          <ReloadButton />
-        </QueryProvider>
-      );
+      renderMap(<ReloadButton />);
       await peopleLoaded();
-      peopleStub.mockImplementation(() =>
-        Promise.resolve(new Response(null, { status: 401 }))
-      );
+      peopleStub.mockImplementation(answer401);
       fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
 
-      expect((await screen.findByRole('alert')).textContent).toContain(
-        'Your people did not load.'
-      );
+      await expectAlert('Your people did not load.');
       expect(lastShell().filters.people.disabled).toBe(true);
     });
 
     it('hides the People toast on Esc, and shows the Pins toast first', async () => {
       fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
-      peopleStub.mockImplementation(() =>
-        Promise.resolve(new Response(null, { status: 401 }))
-      );
+      peopleStub.mockImplementation(answer401);
       renderMap();
 
-      expect((await screen.findByRole('alert')).textContent).toContain(
-        'Your pins did not load.'
-      );
+      await expectAlert('Your pins did not load.');
       fireEvent.keyDown(screen.getByRole('alert'), { key: 'Escape' });
-      expect((await screen.findByRole('alert')).textContent).toContain(
-        'Your people did not load.'
-      );
+      await expectAlert('Your people did not load.');
       fireEvent.keyDown(screen.getByRole('alert'), { key: 'Escape' });
       expect(screen.queryByRole('alert')).toBeNull();
     });
@@ -2042,23 +1929,19 @@ describe('the filters', () => {
   // EXP-03, PPL-02
   describe('Branch', () => {
     const branchReady = async () => {
-      await loaded();
-      await waitFor(() => {
-        expect(lastShell().filters.people.branchDisabled).toBe(false);
-      });
+      await pinsLoaded();
+      await enabled('branchDisabled');
     };
-    const branch = (extra: Partial<typeof NO_FILTERS>) =>
-      act(() => lastShell().filters.onChange({ ...NO_FILTERS, ...extra }));
 
     it('keeps the Pins of X and of each descendant, and of X and each ancestor, with no other request', async () => {
       fetchStub.mockResolvedValue(treeOf(PINS));
       renderMap();
       await branchReady();
-      branch({ branch: 'descendants', branchPerson: idOf(PEOPLE[1]) });
+      only({ branch: 'descendants', branchPerson: idOf(PEOPLE[1]) });
       expect(captions()).toBe(
         '0 of 3 shown on this date | 0 of 3 shown on this date'
       );
-      branch({ branch: 'ancestors', branchPerson: idOf(PEOPLE[0]) });
+      only({ branch: 'ancestors', branchPerson: idOf(PEOPLE[0]) });
       expect(captions()).toBe(LOADED);
       expect(fetchStub).toHaveBeenCalledExactlyOnceWith('/data/pins');
       expect(linksStub).toHaveBeenCalledExactlyOnceWith('/data/parent-links');
@@ -2080,10 +1963,8 @@ describe('the filters', () => {
       fetchStub.mockResolvedValue(treeOf(PINS));
       linksStub.mockImplementation(() => new Promise(() => {}));
       renderMap();
-      await loaded();
-      await waitFor(() => {
-        expect(lastShell().filters.people.disabled).toBe(false);
-      });
+      await pinsLoaded();
+      await enabled('disabled');
 
       expect(lastShell().filters.people.branchDisabled).toBe(true);
       expect(screen.queryByRole('alert')).toBeNull();
@@ -2092,44 +1973,26 @@ describe('the filters', () => {
     // D4
     it('disables Branch while the Persons fail, and leaves Person and Surname to the Persons', async () => {
       fetchStub.mockResolvedValue(treeOf(PINS));
-      peopleStub.mockImplementation(() =>
-        Promise.resolve(new Response(null, { status: 401 }))
-      );
+      peopleStub.mockImplementation(answer401);
       renderMap();
 
-      expect((await screen.findByRole('alert')).textContent).toContain(
-        'Your people did not load.'
-      );
+      await expectAlert('Your people did not load.');
       expect(lastShell().filters.people.branchDisabled).toBe(true);
     });
 
     // D4
     it('shows the links toast after a failed load, and "Try again" enables Branch', async () => {
-      fetchStub.mockResolvedValue(treeOf(PINS));
-      linksStub
-        .mockImplementationOnce(() =>
-          Promise.resolve(new Response(null, { status: 401 }))
-        )
-        .mockImplementation(() => Promise.resolve(Response.json(LINKS)));
-      renderMap();
-
-      expect((await screen.findByRole('alert')).textContent).toContain(
-        'Your family links did not load.'
+      await failThenRetry(
+        linksStub,
+        'Your family links did not load.',
+        'branchDisabled'
       );
-      expect(lastShell().filters.people.branchDisabled).toBe(true);
-      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-      await waitFor(() => {
-        expect(lastShell().filters.people.branchDisabled).toBe(false);
-      });
-      expect(screen.queryByRole('alert')).toBeNull();
       expect(linksStub).toHaveBeenCalledTimes(2);
     });
 
     it('shows the links toast after the Pins and the Persons toasts', async () => {
       for (const stub of [fetchStub, peopleStub, linksStub]) {
-        stub.mockImplementation(() =>
-          Promise.resolve(new Response(null, { status: 401 }))
-        );
+        stub.mockImplementation(answer401);
       }
       renderMap();
 
@@ -2138,7 +2001,7 @@ describe('the filters', () => {
         'Your people did not load.',
         'Your family links did not load.',
       ]) {
-        expect((await screen.findByRole('alert')).textContent).toContain(text);
+        await expectAlert(text);
         fireEvent.keyDown(screen.getByRole('alert'), { key: 'Escape' });
       }
       expect(screen.queryByRole('alert')).toBeNull();
@@ -2147,16 +2010,11 @@ describe('the filters', () => {
     // D5
     it('asks again for the links that a saved link marks as stale', async () => {
       fetchStub.mockResolvedValue(treeOf(PINS));
-      render(
-        <QueryProvider>
-          <MapWithPins {...props} />
-          <ReloadLinksButton />
-        </QueryProvider>
-      );
+      renderMap(<ReloadLinksButton />);
       await branchReady();
-      branch({ branch: 'ancestors', branchPerson: idOf(PEOPLE[2]) });
+      only({ branch: 'ancestors', branchPerson: idOf(PEOPLE[2]) });
       expect(captions()).toBe(LOADED);
-      linksStub.mockImplementation(() => Promise.resolve(Response.json([])));
+      answerWith(linksStub, []);
       fireEvent.click(screen.getByRole('button', { name: 'Reload links' }));
       await waitFor(() => {
         expect(captions()).toBe(
@@ -2167,11 +2025,8 @@ describe('the filters', () => {
     });
 
     it('closes the popup of a Pin that the branch hides', async () => {
-      stubPinDetails();
-      renderMap();
-      await branchReady();
-      act(() => lastShell().onOpenPin(PINS[0].id));
-      branch({ branch: 'descendants', branchPerson: idOf(PEOPLE[1]) });
+      await openHeld(branchReady);
+      only({ branch: 'descendants', branchPerson: idOf(PEOPLE[1]) });
       expect(lastShell().pin).toBeUndefined();
     });
   });
@@ -2179,7 +2034,7 @@ describe('the filters', () => {
   it('gives `nearest` no day after the last day', async () => {
     fetchStub.mockResolvedValue(treeOf(PINS));
     renderMap();
-    await loaded();
+    await pinsLoaded();
     // Each Pin starts in 1840 or later.
     expect(lastShell().filters.nearest(toDay('1700-01-01'), TODAY)).toBe(
       toDay('1840-01-01')
@@ -2208,7 +2063,6 @@ describe('the Person panel', () => {
     surname: 'Rossouw',
   };
   const personRoute = vi.fn();
-  const lastShell = () => shell.mock.calls.at(-1)![0];
   const panel = () =>
     screen.queryByRole('complementary', { name: 'Person panel' });
   const setUrl = (id: string) =>
@@ -2222,21 +2076,61 @@ describe('the Person panel', () => {
   // The filters hide the Pins of Person 2, so a pick of Person 1 gives the filters message.
   const renderHidden = async () => {
     renderMap();
-    await waitFor(() => {
-      expect(captions()).toBe(LOADED);
-    });
+    await pinsLoaded();
     act(() =>
       lastShell().filters.onChange({ ...NO_FILTERS, person: idOf(PEOPLE[1]) })
     );
   };
+  const listPins = (pins: unknown[]) =>
+    answerWith(personRoute, { person: OWNER, pins, unmapped: [] });
+
+  /** The panel on a desktop, or the sheet on a phone. */
+  type View = () => HTMLElement | null;
+  const listed = (view: View) => within(view()!).findByText('Example Place');
+  /** Opens the view of the Person from the URL and waits for the Pins of the Person. */
+  const openListed = async (view: View) => {
+    setUrl(OWNER.id);
+    renderMap();
+    await listed(view);
+  };
+  /** As `openListed`, but the filters hide the Pins of the Person. */
+  const openListedHidden = async (view: View) => {
+    setUrl(OWNER.id);
+    await renderHidden();
+    await listed(view);
+  };
+  // The first button of the panel is Close.
+  const pressFirstRow = () =>
+    fireEvent.click(within(panel()!).getAllByRole('button')[1]);
+  const expectHiddenToast = async () => {
+    expect((await screen.findByRole('status')).textContent).toContain(
+      'Your filters hide the pins of Jan Rossouw.'
+    );
+    screen.getByRole('button', { name: 'Clear filters' });
+  };
+  /** Fails the first load of the Person: "Try again" in the view then lists the Pins. */
+  const failThenRetryIn = async (view: View) => {
+    setUrl(OWNER.id);
+    personRoute.mockImplementationOnce(answer401);
+    renderMap();
+    fireEvent.click(
+      await within(view()!).findByRole('button', { name: 'Try again' })
+    );
+    expect(await listed(view)).toBeVisible();
+  };
+  /** Opens the view on a phone, where the add-pin hook gives no `edit`, and finds an "Edit" of a row. */
+  const phoneRowEdit = async (view: View) => {
+    addPin.mockReturnValue({});
+    await openListed(view);
+
+    return within(view()!).queryByRole('button', { name: /^Edit/ });
+  };
+  const expectAskedForPinsOf = (id: string) =>
+    expect(personRoute).toHaveBeenCalledWith(`/data/people/${id}/pins`);
 
   beforeEach(() => {
     personRoute.mockReset();
-    personRoute.mockImplementation(() =>
-      Promise.resolve(
-        Response.json({ person: OWNER, pins: LISTED, unmapped: [] })
-      )
-    );
+    listPins(LISTED);
     fetchStub.mockImplementation((url: string) => {
       if (url === '/data/pins') return Promise.resolve(treeOf(PINS));
 
@@ -2248,16 +2142,17 @@ describe('the Person panel', () => {
 
   const openPopup = async (pin: (typeof PINS)[number]) => {
     renderMap();
-    await waitFor(() => {
-      expect(captions()).toBe(LOADED);
-    });
+    await pinsLoaded();
     act(() => lastShell().onOpenPin(pin.id));
+  };
+  const pressPopupName = async (pin: (typeof PINS)[number]) => {
+    await openPopup(pin);
+    fireEvent.click(await screen.findByRole('button', { name: 'Jan Rossouw' }));
   };
 
   it('opens from the name of a popup, with the id in the URL, the name in the header and the popup open', async () => {
     personRoute.mockImplementation(() => new Promise(() => {}));
-    await openPopup(PINS[0]);
-    fireEvent.click(await screen.findByRole('button', { name: 'Jan Rossouw' }));
+    await pressPopupName(PINS[0]);
 
     expect(window.location.search).toBe(`?person=${OWNER.id}`);
     expect(
@@ -2275,9 +2170,7 @@ describe('the Person panel', () => {
   });
 
   it('lists the Pins of the Person once they load', async () => {
-    setUrl(OWNER.id);
-    renderMap();
-    await within(panel()!).findByText('Example Place');
+    await openListed(panel);
     within(panel()!).getByText('Other Place');
     expect(personRoute).toHaveBeenCalledExactlyOnceWith(
       `/data/people/${OWNER.id}/pins`
@@ -2303,22 +2196,12 @@ describe('the Person panel', () => {
   });
 
   it('shows the failed view, and asks again on "Try again"', async () => {
-    setUrl(OWNER.id);
-    personRoute.mockImplementationOnce(() =>
-      Promise.resolve(new Response(null, { status: 401 }))
-    );
-    renderMap();
-    fireEvent.click(
-      await within(panel()!).findByRole('button', { name: 'Try again' })
-    );
-    await within(panel()!).findByText('Example Place');
+    await failThenRetryIn(panel);
     expect(personRoute).toHaveBeenCalledTimes(2);
   });
 
   it('removes the param on Close', async () => {
-    setUrl(OWNER.id);
-    renderMap();
-    await within(panel()!).findByText('Example Place');
+    await openListed(panel);
     fireEvent.click(within(panel()!).getByRole('button', { name: 'Close' }));
     expect(panel()).toBeNull();
     expect(window.location.search).toBe('');
@@ -2326,12 +2209,9 @@ describe('the Person panel', () => {
 
   it('swaps to another Person when a name of a popup is pressed', async () => {
     setUrl(OWNER.id);
-    await openPopup(PINS[1]);
-    fireEvent.click(await screen.findByRole('button', { name: 'Jan Rossouw' }));
+    await pressPopupName(PINS[1]);
     expect(window.location.search).toBe(`?person=${PINS[1].personId}`);
-    expect(personRoute).toHaveBeenCalledWith(
-      `/data/people/${PINS[1].personId}/pins`
-    );
+    expectAskedForPinsOf(PINS[1].personId);
   });
 
   // The "person search" describe above holds the phone tests; here the viewport is a desktop.
@@ -2355,9 +2235,7 @@ describe('the Person panel', () => {
     await renderReady();
     pickOf(PEOPLE[1]);
     expect(window.location.search).toBe(`?person=${PEOPLE[1].id}`);
-    expect(personRoute).toHaveBeenCalledWith(
-      `/data/people/${PEOPLE[1].id}/pins`
-    );
+    expectAskedForPinsOf(PEOPLE[1].id);
   });
 
   it('keeps the Person for a Place pick', async () => {
@@ -2440,11 +2318,7 @@ describe('the Person panel', () => {
     screen.getByText('The form');
     expect(window.location.search).toBe(`?person=${OWNER.id}`);
     addPin.mockReturnValue({});
-    rerender(
-      <QueryProvider>
-        <MapWithPins {...props} />
-      </QueryProvider>
-    );
+    rerender(mapWith());
     expect(panel()).not.toBeNull();
   });
 
@@ -2457,23 +2331,15 @@ describe('the Person panel', () => {
     expect(panel()).toBeNull();
     screen.getByText('The form');
     addPin.mockReturnValue({});
-    rerender(
-      <QueryProvider>
-        <MapWithPins {...props} />
-      </QueryProvider>
-    );
+    rerender(mapWith());
     expect(panel()).not.toBeNull();
     expect(window.location.search).toBe(`?person=${OWNER.id}`);
   });
 
   it('moves the map, and opens the popup when the move ends, on a click of a Pin row', async () => {
-    setUrl(OWNER.id);
-    renderMap();
-    await waitFor(() => {
-      expect(captions()).toBe(LOADED);
-    });
-    await within(panel()!).findByText('Example Place');
-    fireEvent.click(within(panel()!).getAllByRole('button')[1]);
+    await openListed(panel);
+    await pinsLoaded();
+    pressFirstRow();
 
     const move = expectMovedToFirstPin();
 
@@ -2483,37 +2349,22 @@ describe('the Person panel', () => {
   });
 
   it('moves the map and says that the filters hide the Pins, when they hide the Pin of the row', async () => {
-    setUrl(OWNER.id);
-    await renderHidden();
-    await within(panel()!).findByText('Example Place');
-    fireEvent.click(within(panel()!).getAllByRole('button')[1]);
+    await openListedHidden(panel);
+    pressFirstRow();
     expect(shellMap.moveTo).toHaveBeenCalledOnce();
-    expect((await screen.findByRole('status')).textContent).toContain(
-      'Your filters hide the pins of Jan Rossouw.'
-    );
-    screen.getByRole('button', { name: 'Clear filters' });
+    await expectHiddenToast();
   });
 
   it('moves nothing, and shows no message, for a Pin that starts after the last day', async () => {
-    setUrl(OWNER.id);
-    personRoute.mockImplementation(() =>
-      Promise.resolve(
-        Response.json({
-          person: OWNER,
-          pins: [
-            {
-              ...LISTED[0],
-              date1: '2035',
-              span: { validFrom: toDay('2035-01-01'), validTo: null },
-            },
-          ],
-          unmapped: [],
-        })
-      )
-    );
-    renderMap();
-    await within(panel()!).findByText('Example Place');
-    fireEvent.click(within(panel()!).getAllByRole('button')[1]);
+    listPins([
+      {
+        ...LISTED[0],
+        date1: '2035',
+        span: { validFrom: toDay('2035-01-01'), validTo: null },
+      },
+    ]);
+    await openListed(panel);
+    pressFirstRow();
     expect(shellMap.moveTo).not.toHaveBeenCalled();
     expect(screen.queryByRole('status')).toBeNull();
   });
@@ -2522,6 +2373,10 @@ describe('the Person panel', () => {
   describe('the sheet on a phone', () => {
     const sheet = () => screen.queryByRole('dialog', { name: /./ });
     const heading = () => within(sheet()!).getByRole('heading');
+    const tapFirstPin = () =>
+      fireEvent.click(
+        within(sheet()!).getByRole('button', { name: /from 1840/ })
+      );
 
     beforeEach(() => {
       phoneOn();
@@ -2550,7 +2405,7 @@ describe('the Person panel', () => {
       );
       renderMap();
       expect(heading()).toHaveTextContent('Person');
-      await within(sheet()!).findByText('Example Place');
+      await listed(sheet);
       expect(heading()).toHaveTextContent('Jan Rossouw');
       within(sheet()!).getByText('1850 – 1910');
     });
@@ -2563,35 +2418,18 @@ describe('the Person panel', () => {
     });
 
     it('shows the error and "Try again" on a failed load', async () => {
-      setUrl(OWNER.id);
-      personRoute.mockImplementationOnce(() =>
-        Promise.resolve(new Response(null, { status: 401 }))
-      );
-      renderMap();
-      fireEvent.click(
-        await within(sheet()!).findByRole('button', { name: 'Try again' })
-      );
-      expect(await within(sheet()!).findByText('Example Place')).toBeVisible();
+      await failThenRetryIn(sheet);
       expect(personRoute).toHaveBeenCalledTimes(2);
     });
 
     it('gives each row no "Edit"', async () => {
-      setUrl(OWNER.id);
-      addPin.mockReturnValue({});
-      renderMap();
-      await within(sheet()!).findByText('Example Place');
-      expect(
-        within(sheet()!).queryByRole('button', { name: /^Edit/ })
-      ).toBeNull();
+      expect(await phoneRowEdit(sheet)).toBeNull();
     });
 
     it('opens from the name of the popup, and the popup stays open after Close', async () => {
-      await openPopup(PINS[0]);
-      fireEvent.click(
-        await screen.findByRole('button', { name: 'Jan Rossouw' })
-      );
+      await pressPopupName(PINS[0]);
       expect(window.location.search).toBe(`?person=${OWNER.id}`);
-      await within(sheet()!).findByText('Example Place');
+      await listed(sheet);
       fireEvent.click(within(sheet()!).getByRole('button', { name: 'Close' }));
       expect(window.location.search).toBe('');
       expect(sheet()).toBeNull();
@@ -2599,15 +2437,9 @@ describe('the Person panel', () => {
     });
 
     it('closes the sheet and moves the map on a row tap', async () => {
-      setUrl(OWNER.id);
-      renderMap();
-      await waitFor(() => {
-        expect(captions()).toBe(LOADED);
-      });
-      await within(sheet()!).findByText('Example Place');
-      fireEvent.click(
-        within(sheet()!).getByRole('button', { name: /from 1840/ })
-      );
+      await openListed(sheet);
+      await pinsLoaded();
+      tapFirstPin();
 
       expectMovedToFirstPin();
       expect(window.location.search).toBe('');
@@ -2616,16 +2448,9 @@ describe('the Person panel', () => {
     });
 
     it('gives the filters toast and folds the date sheet for a row of a hidden Pin', async () => {
-      setUrl(OWNER.id);
-      await renderHidden();
-      await within(sheet()!).findByText('Example Place');
-      fireEvent.click(
-        within(sheet()!).getByRole('button', { name: /from 1840/ })
-      );
-      expect((await screen.findByRole('status')).textContent).toContain(
-        'Your filters hide the pins of Jan Rossouw.'
-      );
-      screen.getByRole('button', { name: 'Clear filters' });
+      await openListedHidden(sheet);
+      tapFirstPin();
+      await expectHiddenToast();
       expect(shellMap.foldSheet).toHaveBeenCalledOnce();
     });
 
@@ -2640,17 +2465,13 @@ describe('the Person panel', () => {
 
     // The browser closes the dialog on Esc and fires `close`.
     it('removes the param on Esc', async () => {
-      setUrl(OWNER.id);
-      renderMap();
-      await within(sheet()!).findByText('Example Place');
+      await openListed(sheet);
       fireEvent(sheet()!, new Event('close'));
       expect(window.location.search).toBe('');
     });
 
     it('removes the param on a tap on the scrim', async () => {
-      setUrl(OWNER.id);
-      renderMap();
-      await within(sheet()!).findByText('Example Place');
+      await openListed(sheet);
       fireEvent.click(sheet()!);
       expect(window.location.search).toBe('');
     });
@@ -2673,32 +2494,24 @@ describe('the Person panel', () => {
         </button>
       );
     };
-    // A new element each time: React skips the render of the same element.
-    const mapWithWriter = () => (
-      <QueryProvider>
-        <Writer />
-        <MapWithPins {...props} />
-      </QueryProvider>
-    );
     const rerenderMap = (result: ReturnType<typeof renderMap>) =>
-      result.rerender(mapWithWriter());
-    const openForm = () =>
-      // Like the real hook, "Edit" opens the form in the same update.
-      edit.mockImplementation(() =>
-        addPin.mockReturnValue({ edit, panel: () => <p>The form</p> })
-      );
-    const renderRows = async () => {
+      result.rerender(mapWith(<Writer />));
+    /** Renders the panel of the Person. As in the real hook, "Edit" opens the form in the same update. */
+    const renderWithForm = () => {
       setUrl(OWNER.id);
       addPin.mockReturnValue({ edit });
       edit.mockReset();
-      openForm();
+      edit.mockImplementation(() =>
+        addPin.mockReturnValue({ edit, panel: () => <p>The form</p> })
+      );
 
-      const utils = render(mapWithWriter());
+      return renderMap(<Writer />);
+    };
+    const renderRows = async () => {
+      const utils = renderWithForm();
 
-      await waitFor(() => {
-        expect(captions()).toBe(LOADED);
-      });
-      await within(panel()!).findByText('Example Place');
+      await pinsLoaded();
+      await listed(panel);
 
       return utils;
     };
@@ -2734,30 +2547,20 @@ describe('the Person panel', () => {
     });
 
     it('opens the form and moves nothing for a Pin dated 1640', async () => {
-      setUrl(OWNER.id);
       addPin.mockReturnValue({ edit });
       edit.mockReset();
-      personRoute.mockImplementation(() =>
-        Promise.resolve(
-          Response.json({
-            person: OWNER,
-            pins: [
-              {
-                ...LISTED[0],
-                date1: '1640',
-                date2: undefined,
-                // A Point event before 1652 shows on no day.
-                eventType: 'birth',
-                qualifier: 'EXACT',
-                span: { validFrom: toDay('1640-01-01'), validTo: null },
-              },
-            ],
-            unmapped: [],
-          })
-        )
-      );
-      renderMap();
-      await within(panel()!).findByText('Example Place');
+      listPins([
+        {
+          ...LISTED[0],
+          date1: '1640',
+          date2: undefined,
+          // A Point event before 1652 shows on no day.
+          eventType: 'birth',
+          qualifier: 'EXACT',
+          span: { validFrom: toDay('1640-01-01'), validTo: null },
+        },
+      ]);
+      await openListed(panel);
       fireEvent.click(rowEdits()[0]);
 
       expect(edit).toHaveBeenCalledOnce();
@@ -2780,17 +2583,11 @@ describe('the Person panel', () => {
       const baptism = unmappedOf(1, 'baptism', 1850);
       const death = unmappedOf(2, 'death', 1900);
       const answer = (rows: { pins: unknown[]; unmapped: unknown[] }) =>
-        personRoute.mockImplementation(() =>
-          Promise.resolve(Response.json({ person: OWNER, ...rows }))
-        );
+        answerWith(personRoute, { person: OWNER, ...rows });
 
       answer({ pins: [], unmapped: [baptism, death] });
-      setUrl(OWNER.id);
-      addPin.mockReturnValue({ edit });
-      edit.mockReset();
-      openForm();
 
-      const view = render(mapWithWriter());
+      const view = renderWithForm();
 
       await waitFor(() => {
         expect(
@@ -2828,13 +2625,7 @@ describe('the Person panel', () => {
     });
 
     it('gives a phone no "Edit"', async () => {
-      setUrl(OWNER.id);
-      addPin.mockReturnValue({});
-      renderMap();
-      await within(panel()!).findByText('Example Place');
-      expect(
-        within(panel()!).queryByRole('button', { name: /^Edit, / })
-      ).toBeNull();
+      expect(await phoneRowEdit(panel)).toBeNull();
     });
 
     it('puts the focus on "Edit" of the same row after the form closes', async () => {
@@ -2856,7 +2647,7 @@ describe('the Person panel', () => {
       pickOf(PEOPLE[1]);
       addPin.mockReturnValue({ edit });
       rerenderMap(result);
-      await within(panel()!).findByText('Example Place');
+      await listed(panel);
       await waitFor(() => {
         expect(
           within(panel()!).getByRole('button', { name: 'Close' })
@@ -2876,7 +2667,7 @@ describe('the Person panel', () => {
       );
       addPin.mockReturnValue({ edit });
       rerenderMap(result);
-      await within(panel()!).findByText('Example Place');
+      await listed(panel);
       expect(document.body).toHaveFocus();
     });
 
@@ -2926,7 +2717,7 @@ describe('the Person panel', () => {
       rerenderMap(result);
       setUrl(OWNER.id);
       rerenderMap(result);
-      await within(panel()!).findByText('Example Place');
+      await listed(panel);
       expect(document.body).toHaveFocus();
     });
 
@@ -2934,15 +2725,13 @@ describe('the Person panel', () => {
       const result = await renderRows();
 
       fireEvent.click(rowEdits()[0]);
-      personRoute.mockImplementationOnce(() =>
-        Promise.resolve(new Response(null, { status: 401 }))
-      );
+      personRoute.mockImplementationOnce(answer401);
       pickOf(PEOPLE[1]);
       addPin.mockReturnValue({ edit });
       rerenderMap(result);
       await within(panel()!).findByRole('button', { name: 'Try again' });
       pickOf(OWNER);
-      await within(panel()!).findByText('Example Place');
+      await listed(panel);
       expect(document.body).toHaveFocus();
     });
 
@@ -2960,18 +2749,14 @@ describe('the Person panel', () => {
           ? personRoute(url)
           : Promise.resolve(Response.json(DETAILS));
       });
-      setUrl(OWNER.id);
-      addPin.mockReturnValue({ edit });
-      edit.mockReset();
-      openForm();
 
-      const utils = render(mapWithWriter());
+      const utils = renderWithForm();
 
-      await within(panel()!).findByText('Example Place');
+      await listed(panel);
       fireEvent.click(rowEdits()[0]);
       addPin.mockReturnValue({ edit });
       rerenderMap(utils);
-      await within(panel()!).findByText('Example Place');
+      await listed(panel);
       expect(document.body).toHaveFocus();
       act(() => release());
       await waitFor(() => {
@@ -2981,18 +2766,8 @@ describe('the Person panel', () => {
   });
 
   it('shows no button for a Pin that the map cannot show', async () => {
-    setUrl(OWNER.id);
-    personRoute.mockImplementation(() =>
-      Promise.resolve(
-        Response.json({
-          person: OWNER,
-          pins: [{ ...LISTED[0], latitude: 10, longitude: 10 }],
-          unmapped: [],
-        })
-      )
-    );
-    renderMap();
-    await within(panel()!).findByText('Example Place');
+    listPins([{ ...LISTED[0], latitude: 10, longitude: 10 }]);
+    await openListed(panel);
     // The row has a reason, so it has no button: only "Close" is left.
     expect(within(panel()!).getAllByRole('button')).toHaveLength(1);
     expect(shellMap.moveTo).not.toHaveBeenCalled();

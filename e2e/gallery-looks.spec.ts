@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { layoutPx, map, size } from '@ks/design/tokens.generated.ts';
-import { hitsControl } from '@ks/e2e/hits';
+import { hitsControl, hitsEachSide } from '@ks/e2e/hits';
 import { GALLERY, OUTPUT, PREVIEW_PAD } from '@ks/lib/design/cards.mts';
 import { REM_PX } from '@ks/lib/design/groups.mts';
 import { PLACED_X, PLACED_Y } from '@ks/lib/design/samples.mts';
@@ -343,9 +343,12 @@ test.describe('on a phone', () => {
       ].map(async control => (await control.boundingBox())!)
     );
 
-    expect(date.x - (back.x + back.width)).toBeCloseTo(4, 1);
-    expect(forward.x - (date.x + date.width)).toBeCloseTo(4, 1);
-    expect(play.x - (forward.x + forward.width)).toBeCloseTo(8, 1);
+    const gap = (left: typeof back, right: typeof back) =>
+      right.x - (left.x + left.width);
+
+    expect(gap(back, date)).toBeCloseTo(4, 1);
+    expect(gap(date, forward)).toBeCloseTo(4, 1);
+    expect(gap(forward, play)).toBeCloseTo(8, 1);
   });
 
   test('a checkbox, chip, segment, tab and icon button each have a 44 x 44px hit area', async ({
@@ -1214,10 +1217,7 @@ test.describe('at 1440px', () => {
     const card = notice(page, 'NoticeCard · close');
     const close = card.getByRole('button', { name: 'Close' });
 
-    expect(await hitsControl(close, 21, 0)).toBe(true);
-    expect(await hitsControl(close, 0, 21)).toBe(true);
-    expect(await hitsControl(close, -21, 0)).toBe(true);
-    expect(await hitsControl(close, 0, -21)).toBe(true);
+    expect(await hitsEachSide(close)).toEqual([true, true, true, true]);
 
     const closeBox = (await close.boundingBox())!;
     const lineBox = (await card
@@ -1585,13 +1585,19 @@ test.describe('at 1440px', () => {
     const paint = (property: string, value: string) =>
       computed(page, 'path', property, value);
 
+    const expectStroke = async (
+      mark: Locator,
+      colour: string,
+      width: number | string
+    ) => {
+      expect(await style(mark, 'stroke')).toBe(await paint('stroke', colour));
+      expect(await style(mark, 'stroke-width')).toBe(
+        await paint('stroke-width', `${width}px`)
+      );
+    };
+
     for (const line of [solid, dashed]) {
-      expect(await style(line, 'stroke')).toBe(
-        await paint('stroke', map.border.colour)
-      );
-      expect(await style(line, 'stroke-width')).toBe(
-        await paint('stroke-width', `${map.border.width}px`)
-      );
+      await expectStroke(line, map.border.colour, map.border.width);
     }
 
     expect(await style(solid, 'stroke-dasharray')).toBe('none');
@@ -1609,12 +1615,7 @@ test.describe('at 1440px', () => {
     expect(await style(pin, 'fill-opacity')).toBe(
       String(map.pin['fuzzy-opacity'])
     );
-    expect(await style(pin, 'stroke')).toBe(
-      await paint('stroke', map.pin.halo)
-    );
-    expect(await style(pin, 'stroke-width')).toBe(
-      await paint('stroke-width', `${map.pin['halo-width']}px`)
-    );
+    await expectStroke(pin, map.pin.halo, map.pin['halo-width']);
     expect(await style(hatch, 'background-image')).toBe(
       await computed(
         page,

@@ -4,6 +4,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { PersonSummary } from '@ks/lib/domain/persons/types';
 
 import {
+  pressKeys,
+  rows,
+  type,
+} from '@ks/features/people/components/__tests__/combobox-steps';
+import {
   PersonField,
   PersonFieldList,
 } from '@ks/features/people/components/PersonField';
@@ -46,16 +51,10 @@ const setup = (props: Partial<Parameters<typeof PersonField>[0]> = {}) => {
   };
 };
 
-const type = (field: HTMLElement, text: string) =>
-  fireEvent.change(field, { target: { value: text } });
-
-const rows = () => screen.queryAllByRole('option');
-
 /** Types "Exa", then picks the first row with Down and Enter. */
 const pickFirst = (field: HTMLElement) => {
   type(field, 'Exa');
-  fireEvent.keyDown(field, { key: 'ArrowDown' });
-  fireEvent.keyDown(field, { key: 'Enter' });
+  pressKeys(field, 'ArrowDown', 'Enter');
 };
 
 /** Dispatches a cancelable keydown and gives the event, so a test can read `defaultPrevented`. */
@@ -164,8 +163,7 @@ it('picks the active row on Enter, fills the field and prevents the default', ()
   const { field, onChange } = setup();
 
   type(field, 'Exa');
-  fireEvent.keyDown(field, { key: 'ArrowDown' });
-  fireEvent.keyDown(field, { key: 'ArrowDown' });
+  pressKeys(field, 'ArrowDown', 'ArrowDown');
 
   const keyDown = dispatchKey(field, 'Enter');
 
@@ -518,9 +516,7 @@ it('closes the list after a click on a row', () => {
 it('clears the pick once: a second key after the pick does not call onChange again', () => {
   const { field, onChange } = setup();
 
-  type(field, 'Exa');
-  fireEvent.keyDown(field, { key: 'ArrowDown' });
-  fireEvent.keyDown(field, { key: 'Enter' });
+  pickFirst(field);
   onChange.mockClear();
   type(field, 'Anna Exampl');
   type(field, 'Anna Examp');

@@ -1,6 +1,7 @@
 import { fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
+import { escapeCalls } from '@ks/__tests__/escape-calls';
 import { useDismiss } from '@ks/app/components/overlays/useDismiss';
 
 const added: Element[] = [];
@@ -26,10 +27,7 @@ it('dismisses on Esc while active, and on no other key', () => {
   const onDismiss = vi.fn();
 
   renderHook(() => useDismiss(true, onDismiss, { escape: true }));
-  fireEvent.keyDown(document, { key: 'a' });
-  expect(onDismiss).not.toHaveBeenCalled();
-  fireEvent.keyDown(document, { key: 'Escape' });
-  expect(onDismiss).toHaveBeenCalledOnce();
+  expect(escapeCalls(onDismiss)).toEqual([0, 1]);
 });
 
 it('listens for Esc only when asked, and only while active', () => {

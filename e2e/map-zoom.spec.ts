@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
@@ -50,6 +50,15 @@ const atZoomLimit = async (page: Page, limit: 'max' | 'min') => {
         wanted === 'min' ? kinscapeMap.getMinZoom() : kinscapeMap.getMaxZoom(),
     });
   }, limit);
+};
+
+/** Clicks a zoom button at its limit: the zoom stays. */
+const expectNoZoom = async (page: Page, button: Locator) => {
+  const before = await zoomOf(page);
+
+  // Playwright skips a click on an aria-disabled button, so force it.
+  await button.click({ force: true });
+  expect(await zoomOf(page)).toBeCloseTo(before, 3);
 };
 
 test.describe('on a desktop, 1440 × 900', () => {
@@ -157,12 +166,7 @@ test.describe('on a desktop, 1440 × 900', () => {
   }) => {
     await atZoomLimit(page, 'min');
     await expect(zoomOut(page)).toHaveAttribute('aria-disabled', 'true');
-
-    const before = await zoomOf(page);
-
-    // Playwright skips a click on an aria-disabled button, so force it.
-    await zoomOut(page).click({ force: true });
-    expect(await zoomOf(page)).toBeCloseTo(before, 3);
+    await expectNoZoom(page, zoomOut(page));
     await zoomIn(page).focus();
     await page.keyboard.press('Tab');
     await expect(zoomOut(page)).toBeFocused();
@@ -173,11 +177,7 @@ test.describe('on a desktop, 1440 × 900', () => {
   }) => {
     await atZoomLimit(page, 'max');
     await expect(zoomIn(page)).toHaveAttribute('aria-disabled', 'true');
-
-    const before = await zoomOf(page);
-
-    await zoomIn(page).click({ force: true });
-    expect(await zoomOf(page)).toBeCloseTo(before, 3);
+    await expectNoZoom(page, zoomIn(page));
   });
 
   test('Fit South Africa returns to the first view', async ({ page }) => {

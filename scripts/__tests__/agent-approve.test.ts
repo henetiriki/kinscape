@@ -1,10 +1,19 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
 
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import type { ClosedIssue, UsageRow } from '@ks/scripts/__tests__/types';
 import type { Gh } from '@ks/scripts/types.ts';
 
+import { closingReferences } from '@ks/scripts/__tests__/closing-issues';
 import { muteConsole } from '@ks/scripts/__tests__/console';
 import { failWhen } from '@ks/scripts/__tests__/fail-when';
-import { labelsJson } from '@ks/scripts/__tests__/issue-labels';
+import {
+  editArgs,
+  ghWithIssues,
+  labelSwap,
+} from '@ks/scripts/__tests__/issue-labels';
+import { badNumbers } from '@ks/scripts/__tests__/usage-args';
 import { run } from '@ks/scripts/agent-approve.mts';
 
 // The PR head when the script runs, which the review approved; the commit the script makes.
@@ -16,6 +25,10 @@ const ENV = {
   GH_REPO: 'owner/repo',
   RUN_URL: 'https://github.com/owner/repo/actions/runs/1',
 };
+// What the script prints: the build goes from the commit it made, or from the PR head, or stops.
+const GO = ['go=true', `head=${MADE}`];
+const GO_FROM_HEAD = ['go=true', `head=${HEAD}`];
+const STOP = ['go=false'];
 const PATH = 'plans/chores/C500-approval-script.md';
 const AGENT = 'status: ready-for-agent';
 const DEV = 'status: ready-for-dev';
@@ -57,7 +70,7 @@ type Item = {
 };
 
 type World = {
-  closes?: { number: number; repo?: string }[];
+  closes?: ClosedIssue[];
   comments?: Item[];
   // How the PR head compares with the review's commit, and the messages of the commits since it,
   // read for an approved plan whose head is not it.
@@ -81,7 +94,7 @@ const owner = (body: string, at: string): Item => ({
 });
 
 describe('run', () => {
-  let gh: ReturnType<typeof vi.fn<Gh>>;
+  let gh: Mock<Gh>;
   let written: string[];
   const errors: string[] = [];
 
@@ -101,22 +114,10 @@ describe('run', () => {
     since = [],
     text = plan(),
   }: World = {}) => {
-    gh = vi.fn<Gh>(args => {
-      if (args[0] === 'issue' && args[1] === 'view') {
-        return labelsJson(issues[Number(args[2])] ?? []);
-      }
-
+    gh = ghWithIssues(issues, [], args => {
       if (args[0] === 'pr' && args[1] === 'view') {
         return JSON.stringify({
-          closingIssuesReferences: closes.map(
-            ({ number, repo = ENV.GH_REPO }) => ({
-              number,
-              repository: {
-                name: repo.split('/')[1],
-                owner: { login: repo.split('/')[0] },
-              },
-            })
-          ),
+          closingIssuesReferences: closingReferences(closes, ENV.GH_REPO),
           comments: comments.map(({ at, login = 'someone', ...rest }) => ({
             ...rest,
             author: { login },
@@ -174,27 +175,38 @@ describe('run', () => {
   const compares = () =>
     gh.mock.calls.filter(([args]) => args[1]?.includes('/compare/'));
 
+  // A run that exits 0 and prints these lines.
+  const expectPrinted = (
+    lines: string[],
+    env: Record<string, string | undefined> = ENV
+  ) => {
+    expect(run(['504'], env, gh, write)).toBe(0);
+    expect(written).toEqual(lines);
+  };
+
   // A run that stops with no comment and no label change.
   const stopsQuietly = (env: Record<string, string | undefined> = ENV) => {
-    expect(run(['504'], env, gh, write)).toBe(0);
-    expect(written).toEqual(['go=false']);
+    expectPrinted(STOP, env);
     expect(comments()).toEqual([]);
     expect(edits()).toEqual([]);
   };
 
-  // A run that goes with no commit and no comment.
+  // A run that goes with no commit.
   const goesAsIs = () => {
-    expect(run(['504'], ENV, gh, write)).toBe(0);
+    expectPrinted(GO_FROM_HEAD);
     expect(put()).toEqual([]);
-    expect(comments()).toEqual([]);
   };
 
   // A run that stops with one comment and no commit.
   const stopsWithOneComment = () => {
-    expect(run(['504'], ENV, gh, write)).toBe(0);
-    expect(put()).toEqual([]);
+    stops();
     expect(comments()).toHaveLength(1);
-    expect(written).toEqual(['go=false']);
+  };
+
+  // The run made one comment, and it is on the PR.
+  const commentedOnThePr = () => {
+    expect(comments()).toHaveLength(1);
+    expect(comments()[0][0].slice(0, 3)).toEqual(['pr', 'comment', '504']);
   };
 
   // A run that exits 0 and logs that the label move of #8 failed.
@@ -205,39 +217,25 @@ describe('run', () => {
 
   // A run that stops and comments. Returns its comment.
   const stopsAtCommit = (env: Record<string, string | undefined>) => {
-    expect(run(['504'], env, gh, write)).toBe(0);
-    expect(written).toEqual(['go=false']);
+    expectPrinted(STOP, env);
 
     return reply();
   };
 
   // A run that does not approve: it exits 0, commits nothing and sets go=false.
   const stops = (env: Record<string, string | undefined> = ENV) => {
-    expect(run(['504'], env, gh, write)).toBe(0);
+    expectPrinted(STOP, env);
     expect(put()).toEqual([]);
-    expect(written).toEqual(['go=false']);
   };
-  const edits = () =>
-    gh.mock.calls.filter(([args]) => args[1] === 'edit').map(([args]) => args);
-  const moved = (issue: string, from: string, to: string) => [
-    'issue',
-    'edit',
-    issue,
-    '--remove-label',
-    from,
-    '--add-label',
-    to,
-  ];
+  const edits = () => editArgs(gh);
 
   beforeEach(() => {
     written = [];
   });
 
   describe('usage', () => {
-    it.each([
-      [[], ENV],
-      [['0'], ENV],
-      [['5x'], ENV],
+    it.each<UsageRow>([
+      ...badNumbers(ENV),
       [['5'], { ...ENV, APPROVER: undefined }],
       [['5'], { ...ENV, APPROVER: '-bad' }],
       [['5'], { ...ENV, COMMIT: undefined }],
@@ -280,7 +278,7 @@ describe('run', () => {
       );
       expect(put()[0][0]).toContain(`repos/owner/repo/contents/${PATH}`);
       expect(comments()).toEqual([]);
-      expect(written).toEqual(['go=true', `head=${MADE}`]);
+      expect(written).toEqual(GO);
     });
 
     it('commits the recommended option of a decision that the review leaves open', () => {
@@ -295,7 +293,7 @@ describe('run', () => {
         '**Answer: A** (@tech-lead, recommended)'
       );
       expect(committed().text).toContain('Status:** approved');
-      expect(written).toEqual(['go=true', `head=${MADE}`]);
+      expect(written).toEqual(GO);
     });
 
     it('reads the plan at the PR head, not the branch name', () => {
@@ -388,12 +386,8 @@ describe('run', () => {
     it('comments which ones, commits nothing and stops', () => {
       fakeGh({ reviews: [owner('D1: B', '2026-11-02T10:00:00Z')] });
 
-      expect(run(['504'], ENV, gh, write)).toBe(0);
-
-      expect(put()).toEqual([]);
-      expect(written).toEqual(['go=false']);
-      expect(comments()).toHaveLength(1);
-      expect(comments()[0][0].slice(0, 3)).toEqual(['pr', 'comment', '504']);
+      stops();
+      commentedOnThePr();
       expect(reply()).toContain('D2');
       expect(reply()).not.toContain('D1,');
       expect(reply()).toContain('D1: B');
@@ -424,7 +418,7 @@ describe('run', () => {
 
       expect(run(['504'], ENV, gh, write)).toBe(0);
       expect(committed().text).toContain('Status:** approved');
-      expect(written).toEqual(['go=true', `head=${MADE}`]);
+      expect(written).toEqual(GO);
     });
 
     it('stops for a Blocking decision, although it has a recommended option', () => {
@@ -438,8 +432,7 @@ describe('run', () => {
         ),
       });
 
-      expect(run(['504'], ENV, gh, write)).toBe(0);
-      expect(put()).toEqual([]);
+      stops();
       expect(reply()).toContain('No answer yet for D2');
     });
 
@@ -494,18 +487,16 @@ describe('run', () => {
         login,
       });
 
-      it('counts a listed login with the association COLLABORATOR', () => {
-        fakeGh({ reviews: [answer('approver-bot')] });
+      it.each<[string, World]>([
+        ['COLLABORATOR', { reviews: [answer('approver-bot')] }],
+        [
+          'MEMBER in any case',
+          { comments: [answer('Approver-Bot', 'MEMBER')] },
+        ],
+      ])('counts a listed login with the association %s', (_what, world) => {
+        fakeGh(world);
 
-        expect(run(['504'], env, gh, write)).toBe(0);
-        expect(written).toEqual(['go=true', `head=${MADE}`]);
-      });
-
-      it('counts a listed login with the association MEMBER in any case', () => {
-        fakeGh({ comments: [answer('Approver-Bot', 'MEMBER')] });
-
-        expect(run(['504'], env, gh, write)).toBe(0);
-        expect(written).toEqual(['go=true', `head=${MADE}`]);
+        expectPrinted(GO, env);
       });
 
       it.each([
@@ -519,8 +510,7 @@ describe('run', () => {
       ])('ignores %s', (_what, login, association) => {
         fakeGh({ reviews: [answer(login, association)] });
 
-        expect(run(['504'], env, gh, write)).toBe(0);
-        expect(put()).toEqual([]);
+        stops(env);
         expect(reply()).toContain('D1, D2');
       });
 
@@ -529,10 +519,7 @@ describe('run', () => {
         approvers => {
           fakeGh({ reviews: [answer('approver-bot')] });
 
-          expect(
-            run(['504'], { ...ENV, APPROVERS: approvers }, gh, write)
-          ).toBe(0);
-          expect(put()).toEqual([]);
+          stops({ ...ENV, APPROVERS: approvers });
           expect(reply()).toContain('D1, D2');
         }
       );
@@ -557,7 +544,7 @@ describe('run', () => {
       expect(run(['504'], ENV, gh, write)).toBe(0);
       expect(comments()).toEqual([]);
       expect(committed().text).not.toContain('D3');
-      expect(written).toEqual(['go=true', `head=${MADE}`]);
+      expect(written).toEqual(GO);
     });
   });
 
@@ -569,7 +556,7 @@ describe('run', () => {
       });
 
       goesAsIs();
-      expect(written).toEqual(['go=true', `head=${HEAD}`]);
+      expect(comments()).toEqual([]);
     });
   });
 
@@ -669,16 +656,14 @@ describe('run', () => {
     it('records the approval, comments that the tech lead builds it, and does not go', () => {
       fakeGh({ prLabels: ['hand-back'], reviews: answered });
 
-      expect(run(['504'], ENV, gh, write)).toBe(0);
+      expectPrinted(STOP);
       expect(put()).toHaveLength(1);
-      expect(comments()).toHaveLength(1);
-      expect(comments()[0][0].slice(0, 3)).toEqual(['pr', 'comment', '504']);
+      commentedOnThePr();
       expect(reply()).toContain('hand-back');
       expect(reply()).toContain('tech lead builds it');
       expect(reply()).toContain('hand-back rule');
       expect(reply()).toContain(`[Run](${ENV.RUN_URL})`);
       expect(reply()).not.toContain('Not approved yet');
-      expect(written).toEqual(['go=false']);
     });
 
     describe('with a row that is not a hand-back path', () => {
@@ -699,8 +684,8 @@ describe('run', () => {
         expect(run(['504'], ENV, gh, write)).toBe(0);
         expect(put()).toHaveLength(1);
         expect(comments()).toEqual([]);
-        expect(written).toEqual(['go=true', `head=${MADE}`]);
-        expect(edits()).toEqual([moved('8', DEV, AGENT)]);
+        expect(written).toEqual(GO);
+        expect(edits()).toEqual([labelSwap('8', DEV, AGENT)]);
       });
 
       it('goes to the build for a plan already approved, with the head as it is', () => {
@@ -710,15 +695,14 @@ describe('run', () => {
         });
 
         goesAsIs();
-        expect(written).toEqual(['go=true', `head=${HEAD}`]);
-        expect(edits()).toEqual([moved('8', DEV, AGENT)]);
+        expect(comments()).toEqual([]);
+        expect(edits()).toEqual([labelSwap('8', DEV, AGENT)]);
       });
 
       it('still stops on an open decision, and leaves the issue alone', () => {
         fakeGh({ prLabels: ['hand-back'], text: rows('draft', ...MIXED) });
 
-        expect(run(['504'], ENV, gh, write)).toBe(0);
-        expect(written).toEqual(['go=false']);
+        expectPrinted(STOP);
         expect(reply()).toContain('Not approved yet');
         expect(edits()).toEqual([]);
       });
@@ -736,7 +720,7 @@ describe('run', () => {
 
       expect(run(['504'], ENV, gh, write)).toBe(0);
       expect(reply()).toContain('tech lead builds it');
-      expect(written).toEqual(['go=false']);
+      expect(written).toEqual(STOP);
       expect(edits()).toEqual([]);
     });
 
@@ -768,7 +752,7 @@ describe('run', () => {
       failWhen(gh, args => args[1] === 'comment', 'HTTP 403');
 
       expect(run(['504'], ENV, gh, write)).toBe(1);
-      expect(written).toEqual(['go=false']);
+      expect(written).toEqual(STOP);
       expect(errors).toEqual(['#504: HTTP 403']);
       // The approval is committed, so there is no "Approve the plan again" comment.
       expect(put()).toHaveLength(1);
@@ -778,9 +762,8 @@ describe('run', () => {
     it('goes on to the build when the PR has other labels but not hand-back', () => {
       fakeGh({ prLabels: ['chore', 'wip'], reviews: answered });
 
-      expect(run(['504'], ENV, gh, write)).toBe(0);
+      expectPrinted(GO);
       expect(comments()).toEqual([]);
-      expect(written).toEqual(['go=true', `head=${MADE}`]);
     });
   });
 
@@ -815,7 +798,7 @@ describe('run', () => {
       failWhen(gh, args => args.includes('PUT'), '409 sha does not match');
 
       expect(run(['504'], ENV, gh, write)).toBe(1);
-      expect(written).toEqual(['go=false']);
+      expect(written).toEqual(STOP);
       expect(errors).toEqual(['#504: 409 sha does not match']);
       expect(reply()).toContain('Approve the plan again');
       expect(reply()).not.toContain('409');
@@ -828,7 +811,7 @@ describe('run', () => {
       });
 
       expect(run(['504'], ENV, gh, write)).toBe(1);
-      expect(written).toEqual(['go=false']);
+      expect(written).toEqual(STOP);
       expect(errors).toEqual([
         '#504: HTTP 502',
         '#504: moving the label failed: HTTP 502',
@@ -845,35 +828,37 @@ describe('run', () => {
       failWhen(gh, args => args.includes('PUT'), '409 sha does not match');
 
       expect(run(['504'], ENV, gh, write)).toBe(1);
-      expect(edits()).toEqual([moved('8', AGENT, DEV)]);
+      expect(edits()).toEqual([labelSwap('8', AGENT, DEV)]);
     });
   });
 
   describe('the issue label', () => {
     const answered = [owner('D1: A\nD2: A', '2026-11-02T10:00:00Z')];
 
-    it('goes to ready-for-agent when the build goes', () => {
-      fakeGh({ reviews: answered });
+    it.each<[string, World, string[], string[]]>([
+      [
+        'ready-for-agent when the build goes',
+        { reviews: answered },
+        GO,
+        labelSwap('8', DEV, AGENT),
+      ],
+      [
+        'ready-for-agent for a plan already approved, with the head as it is',
+        { text: plan('approved') },
+        GO_FROM_HEAD,
+        labelSwap('8', DEV, AGENT),
+      ],
+      [
+        'ready-for-dev when a decision is open, even if it is on ready-for-agent',
+        { issues: { 8: [AGENT] } },
+        STOP,
+        labelSwap('8', AGENT, DEV),
+      ],
+    ])('goes to %s', (_what, world, lines, edit) => {
+      fakeGh(world);
 
-      expect(run(['504'], ENV, gh, write)).toBe(0);
-      expect(written).toEqual(['go=true', `head=${MADE}`]);
-      expect(edits()).toEqual([moved('8', DEV, AGENT)]);
-    });
-
-    it('goes to ready-for-agent for a plan already approved, with the head as it is', () => {
-      fakeGh({ text: plan('approved') });
-
-      expect(run(['504'], ENV, gh, write)).toBe(0);
-      expect(written).toEqual(['go=true', `head=${HEAD}`]);
-      expect(edits()).toEqual([moved('8', DEV, AGENT)]);
-    });
-
-    it('goes to ready-for-dev when a decision is open, even if it is on ready-for-agent', () => {
-      fakeGh({ issues: { 8: [AGENT] } });
-
-      expect(run(['504'], ENV, gh, write)).toBe(0);
-      expect(written).toEqual(['go=false']);
-      expect(edits()).toEqual([moved('8', AGENT, DEV)]);
+      expectPrinted(lines);
+      expect(edits()).toEqual([edit]);
     });
 
     it('stays on ready-for-dev when a decision is open', () => {
@@ -891,7 +876,10 @@ describe('run', () => {
       });
 
       expect(run(['504'], ENV, gh, write)).toBe(0);
-      expect(edits()).toEqual([moved('8', DEV, AGENT), moved('9', DEV, AGENT)]);
+      expect(edits()).toEqual([
+        labelSwap('8', DEV, AGENT),
+        labelSwap('9', DEV, AGENT),
+      ]);
     });
 
     it.each([
@@ -909,15 +897,11 @@ describe('run', () => {
       ).toEqual([]);
     });
 
-    it('is not moved for a blocked issue', () => {
-      fakeGh({ issues: { 8: [BLOCKED] }, reviews: answered });
-
-      expect(run(['504'], ENV, gh, write)).toBe(0);
-      expect(edits()).toEqual([]);
-    });
-
-    it('is not moved for an issue already on its target', () => {
-      fakeGh({ issues: { 8: [AGENT] }, reviews: answered });
+    it.each([
+      ['a blocked issue', BLOCKED],
+      ['an issue already on its target', AGENT],
+    ])('is not moved for %s', (_what, label) => {
+      fakeGh({ issues: { 8: [label] }, reviews: answered });
 
       expect(run(['504'], ENV, gh, write)).toBe(0);
       expect(edits()).toEqual([]);
@@ -951,7 +935,7 @@ describe('run', () => {
       failWhen(gh, args => args[1] === 'edit', 'HTTP 403');
 
       goesWithFailedMove();
-      expect(written).toEqual(['go=true', `head=${MADE}`]);
+      expect(written).toEqual(GO);
     });
 
     it('goes on to the next issue when one move fails', () => {
@@ -964,8 +948,11 @@ describe('run', () => {
       failWhen(gh, args => args[1] === 'edit' && args[2] === '8', 'HTTP 403');
 
       goesWithFailedMove();
-      expect(written).toEqual(['go=true', `head=${MADE}`]);
-      expect(edits()).toEqual([moved('8', DEV, AGENT), moved('9', DEV, AGENT)]);
+      expect(written).toEqual(GO);
+      expect(edits()).toEqual([
+        labelSwap('8', DEV, AGENT),
+        labelSwap('9', DEV, AGENT),
+      ]);
     });
   });
 });

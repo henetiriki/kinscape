@@ -1,7 +1,10 @@
+import type { Page } from '@playwright/test';
+
 import { expect, test } from '@playwright/test';
 
 import screens from '@ks/design/screens.json';
 import { states } from '@ks/e2e/design-states';
+import { PHONE } from '@ks/e2e/phone';
 import { settled } from '@ks/e2e/settled';
 import { DESKTOP_SIZES, wideAt, wideNow } from '@ks/e2e/sideways';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
@@ -9,11 +12,21 @@ import { FIXTURES, MARIA } from '@ks/server/auth/fixtures.mts';
 
 const [researcher, family] = FIXTURES;
 
+/** Opens the People page and chooses "Pins" in the row of Maria with a click or a tap. */
+const choosePinsOfMaria = async (page: Page, press: 'click' | 'tap') => {
+  await page.goto('/people');
+  await page
+    .getByRole('link', {
+      name: new RegExp(`^Pins\\s*, ${MARIA.surname}, ${MARIA.givenNames}$`),
+    })
+    [press]();
+};
+
 test.describe('the family Tree', () => {
   test.use({ storageState: fixtureStateFor(family.email) });
 
   test.describe('phone, 392 × 844', () => {
-    test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
+    test.use(PHONE);
 
     // NFR-05
     test('the People page is a look-up, with the note and no add or edit control', async ({
@@ -35,12 +48,7 @@ test.describe('the family Tree', () => {
 
     // EXP-05
     test('a tap on Pins gives the map URL of the Person', async ({ page }) => {
-      await page.goto('/people');
-      await page
-        .getByRole('link', {
-          name: new RegExp(`^Pins\\s*, ${MARIA.surname}, ${MARIA.givenNames}$`),
-        })
-        .tap();
+      await choosePinsOfMaria(page, 'tap');
       await expect(page).toHaveURL(new RegExp(`/\\?person=${MARIA.id}$`));
     });
 
@@ -98,12 +106,7 @@ test.describe('the family Tree', () => {
 
   // EXP-05
   test('Pins opens the map with the panel of the Person', async ({ page }) => {
-    await page.goto('/people');
-    await page
-      .getByRole('link', {
-        name: new RegExp(`^Pins\\s*, ${MARIA.surname}, ${MARIA.givenNames}$`),
-      })
-      .click();
+    await choosePinsOfMaria(page, 'click');
     await expect(page).toHaveURL(new RegExp(`/\\?person=${MARIA.id}$`));
     await expect(
       page.getByRole('complementary', { name: 'Person panel' })

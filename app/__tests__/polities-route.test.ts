@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
+import { CITED_SOURCES } from '@ks/__tests__/cited-sources.mts';
 import { dynamic, GET } from '@ks/app/map/polities.geojson/route';
 import {
   BECHUANALAND,
@@ -391,20 +392,39 @@ const distinct = (found: (string | undefined)[]) => {
   return new Set(found);
 };
 
-it('draws the border of the Free State and Lesotho solid, and that of the Free State and the Northern Cape dashed, on 2007-01-01', async () => {
-  const lesotho = await confidenceBetween(
-    '2007-01-01',
-    'free-state',
-    'lesotho'
-  );
-  const cape = await confidenceBetween(
-    '2007-01-01',
-    'free-state',
-    'northern-cape'
+/** The confidences on `isoDate` of the border of each of `groups`, which are the ids of its owners. */
+const confidencesOf = (isoDate: string, ...groups: string[][]) =>
+  Promise.all(
+    groups.map(async owned => [
+      ...distinct(await confidenceBetween(isoDate, ...owned)),
+    ])
   );
 
-  expect(distinct(lesotho)).toEqual(new Set(['high']));
-  expect(distinct(cape)).toEqual(new Set(['low']));
+/** Check the confidence of each land border that one of `polities` owns, but the ones that `except` owns too. */
+const expectLandBorders = async (
+  isoDate: string,
+  confidence: string,
+  polities: readonly string[],
+  except?: string
+) => {
+  const land = await landConfidence(
+    isoDate,
+    owners =>
+      owners.some(polity => polities.includes(polity)) &&
+      !owners.some(polity => polity === except)
+  );
+
+  expect(distinct(land)).toEqual(new Set([confidence]));
+};
+
+it('draws the border of the Free State and Lesotho solid, and that of the Free State and the Northern Cape dashed, on 2007-01-01', async () => {
+  expect(
+    await confidencesOf(
+      '2007-01-01',
+      ['free-state', 'lesotho'],
+      ['free-state', 'northern-cape']
+    )
+  ).toEqual([['high'], ['low']]);
 });
 
 // BND-05
@@ -429,11 +449,7 @@ it.each([
 it.each(['1871-11-03', '1884-03-18', '1890-01-01'])(
   'draws each land border of Basutoland solid on %s',
   async date => {
-    const lesotho = await landConfidence(date, owners =>
-      owners.includes('lesotho')
-    );
-
-    expect(distinct(lesotho)).toEqual(new Set(['high']));
+    await expectLandBorders(date, 'high', ['lesotho']);
   }
 );
 
@@ -441,11 +457,7 @@ it.each(['1871-11-03', '1884-03-18', '1890-01-01'])(
 it.each(['1872-01-01', '1877-01-01', '1880-01-01'])(
   'draws each land border of Griqualand West dashed on %s',
   async date => {
-    const west = await landConfidence(date, owners =>
-      owners.includes('griqualand-west')
-    );
-
-    expect(distinct(west)).toEqual(new Set(['low']));
+    await expectLandBorders(date, 'low', ['griqualand-west']);
   }
 );
 
@@ -453,11 +465,7 @@ it.each(['1872-01-01', '1877-01-01', '1880-01-01'])(
 it.each(['1884-01-01', '1884-09-01', '1886-01-01', '1892-01-01'])(
   'draws each land border of Stellaland, Goshen and British Bechuanaland dashed on %s',
   async date => {
-    const land = await landConfidence(date, owners =>
-      owners.some(polity => BECHUANALAND.includes(polity))
-    );
-
-    expect(distinct(land)).toEqual(new Set(['low']));
+    await expectLandBorders(date, 'low', BECHUANALAND);
   }
 );
 
@@ -472,14 +480,7 @@ it.each([
 ])(
   'draws each land border of the Transvaal, the Nieuwe Republiek and Swaziland dashed, but the one with Natal, on %s',
   async date => {
-    const land = await landConfidence(
-      date,
-      owners =>
-        owners.some(polity => TRANSVAAL.includes(polity)) &&
-        !owners.includes('colony-of-natal')
-    );
-
-    expect(distinct(land)).toEqual(new Set(['low']));
+    await expectLandBorders(date, 'low', TRANSVAAL, 'colony-of-natal');
   }
 );
 
@@ -618,6 +619,13 @@ it.each([
   }
 );
 
+// The border that the two share, then the other land borders of each.
+const KAFFRARIA_AND_CAPE = [
+  ['british-kaffraria', 'cape-colony'],
+  ['british-kaffraria'],
+  ['cape-colony'],
+];
+
 // BND-05
 it.each([
   ['1848-01-01', 'high'],
@@ -625,33 +633,21 @@ it.each([
 ])(
   'draws each land border of the Cape and British Kaffraria on %s with %s confidence, and each has a line',
   async (date, confidence) => {
-    const shared = await confidenceBetween(
-      date,
-      'british-kaffraria',
-      'cape-colony'
-    );
-    const kaffraria = await confidenceBetween(date, 'british-kaffraria');
-    const cape = await confidenceBetween(date, 'cape-colony');
-
-    expect(distinct(shared)).toEqual(new Set([confidence]));
-    expect(distinct(kaffraria)).toEqual(new Set([confidence]));
-    expect(distinct(cape)).toEqual(new Set([confidence]));
+    expect(await confidencesOf(date, ...KAFFRARIA_AND_CAPE)).toEqual([
+      [confidence],
+      [confidence],
+      [confidence],
+    ]);
   }
 );
 
 // BND-05
 it('draws the border of British Kaffraria solid, and each other land border of the Cape dashed, on 1861-01-01', async () => {
-  const shared = await confidenceBetween(
-    '1861-01-01',
-    'british-kaffraria',
-    'cape-colony'
-  );
-  const kaffraria = await confidenceBetween('1861-01-01', 'british-kaffraria');
-  const cape = await confidenceBetween('1861-01-01', 'cape-colony');
-
-  expect(distinct(shared)).toEqual(new Set(['high']));
-  expect(distinct(kaffraria)).toEqual(new Set(['high']));
-  expect(distinct(cape)).toEqual(new Set(['low']));
+  expect(await confidencesOf('1861-01-01', ...KAFFRARIA_AND_CAPE)).toEqual([
+    ['high'],
+    ['high'],
+    ['low'],
+  ]);
 });
 
 // BND-05
@@ -681,21 +677,7 @@ it('lists the 13 cited sources, each equal to its row in data/sources.json', asy
     }
   ).sources;
 
-  expect(sources.map(row => row.id).toSorted()).toEqual([
-    'afrith-provinces-1910',
-    'afrith-provinces-1994',
-    'basutoland-records',
-    'cory-rise',
-    'hdx-cod-ab-zaf',
-    'hertslet-africa',
-    'natural-earth-admin-1',
-    'natural-earth-admin-1-v4',
-    'stow-native-races',
-    'theal-history',
-    'theal-history-1795',
-    'theal-history-1873',
-    'war-office-native-tribes',
-  ]);
+  expect(sources.map(row => row.id).toSorted()).toEqual(CITED_SOURCES);
   for (const row of sources) {
     expect(row).toEqual(raw.find(({ id }) => id === row.id));
   }
@@ -816,15 +798,13 @@ it('draws each land border of Winburg and Potchefstroom dashed on 1840-01-01', a
 
 // BND-05
 it('draws the border that Winburg-Potchefstroom shares with Natal solid on 1847-01-01, and each other land border dashed', async () => {
-  const shared = await confidenceBetween(
-    '1847-01-01',
-    'colony-of-natal',
-    'winburg-potchefstroom'
-  );
-  const own = await confidenceBetween('1847-01-01', 'winburg-potchefstroom');
-
-  expect(distinct(shared)).toEqual(new Set(['high']));
-  expect(distinct(own)).toEqual(new Set(['low']));
+  expect(
+    await confidencesOf(
+      '1847-01-01',
+      ['colony-of-natal', 'winburg-potchefstroom'],
+      ['winburg-potchefstroom']
+    )
+  ).toEqual([['high'], ['low']]);
 });
 
 // BND-05, MAP-01
@@ -894,11 +874,7 @@ it('draws Natalia from 1839-03-01, and Natal until 1899-10-10', async () => {
 it.each(['1872-01-01', '1888-01-01', '1896-01-01'])(
   'draws each land border of Natal solid on %s',
   async date => {
-    const natal = await landConfidence(date, owners =>
-      owners.includes('colony-of-natal')
-    );
-
-    expect(distinct(natal)).toEqual(new Set(['high']));
+    await expectLandBorders(date, 'high', ['colony-of-natal']);
   }
 );
 
@@ -906,14 +882,7 @@ it.each(['1872-01-01', '1888-01-01', '1896-01-01'])(
 it.each(['1888-01-01', '1896-01-01'])(
   'draws each land border of Zululand and Tongaland dashed, but the one with Natal, on %s',
   async date => {
-    const land = await landConfidence(
-      date,
-      owners =>
-        owners.some(polity => ZULULAND.includes(polity)) &&
-        !owners.includes('colony-of-natal')
-    );
-
-    expect(distinct(land)).toEqual(new Set(['low']));
+    await expectLandBorders(date, 'low', ZULULAND, 'colony-of-natal');
   }
 );
 

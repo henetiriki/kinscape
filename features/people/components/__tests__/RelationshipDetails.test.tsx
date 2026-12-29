@@ -1,25 +1,17 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { RelationshipSaveResult } from '@ks/features/people/components/types';
 import type { RelationshipGroup } from '@ks/lib/domain/relationships/types';
 
 import { ALERT_CODES } from '@ks/features/people/components/__tests__/alert-codes';
+import { router } from '@ks/features/people/components/__tests__/router-mock';
+import { expectSaving } from '@ks/features/people/components/__tests__/saving-state';
 import { messageOf } from '@ks/features/people/components/relationship-messages';
 import { RelationshipDetails } from '@ks/features/people/components/RelationshipDetails';
 import { fuzzyDateOf } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { parsePersonId, parseRelationshipId } from '@ks/lib/domain/ids/ids.mts';
-
-const refresh = vi.hoisted(() => vi.fn());
-
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 
 const SELF = '01900000-0000-7000-8000-000000000001';
 const OTHER = '01900000-0000-7000-8000-000000000002';
@@ -106,6 +98,12 @@ const open = (
 const save = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
+/** Saves, then waits until the dialog closes. */
+const saveAndClose = async (onClose: () => void) => {
+  save();
+  await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+};
+
 /** Saves, then waits for the toast of a failed save. */
 const saveToToast = async () => {
   save();
@@ -136,10 +134,7 @@ describe('the add dialog', () => {
       screen.getByRole('heading', { name: title });
       screen.getByText('Step 2 of 2. Say how they are linked.');
       screen.getByRole('radiogroup', { name: label });
-      expect(screen.getByRole('radio', { name: 'Biological' })).toHaveProperty(
-        'checked',
-        true
-      );
+      expect(screen.getByRole('radio', { name: 'Biological' })).toBeChecked();
     }
   );
 
@@ -178,9 +173,7 @@ describe('the add dialog', () => {
     const { create, onClose } = open();
 
     fireEvent.click(screen.getByRole('radio', { name: 'Adoptive' }));
-    save();
-
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    await saveAndClose(onClose);
     expect(create).toHaveBeenCalledWith({
       childId: SELF,
       id: expect.stringMatching(/^[0-9a-f-]{36}$/),
@@ -196,9 +189,7 @@ describe('the add dialog', () => {
   it('marks the parent links as stale after a save that succeeds', async () => {
     const { onClose } = open();
 
-    save();
-
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    await saveAndClose(onClose);
     expect(invalidate).toHaveBeenCalledTimes(1);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['parent-links'] });
   });
@@ -219,9 +210,7 @@ describe('the add dialog', () => {
   it('saves a child: the other Person is the child', async () => {
     const { create, onClose } = open({}, 'children');
 
-    save();
-
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    await saveAndClose(onClose);
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({ childId: OTHER, parentId: SELF })
     );
@@ -236,9 +225,7 @@ describe('the add dialog', () => {
     fireEvent.input(screen.getByLabelText('Divorce'), {
       target: { value: '1890' },
     });
-    save();
-
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    await saveAndClose(onClose);
     expect(create).toHaveBeenCalledWith({
       divorce: '1890',
       id: expect.any(String),
@@ -259,23 +246,13 @@ describe('the add dialog', () => {
   });
 
   it('shows "Saving…" and disables "Save" while the action runs', async () => {
-    let finish: (result: RelationshipSaveResult) => void = () => {};
+    const answer = Promise.withResolvers<RelationshipSaveResult>();
 
-    open({
-      create: () =>
-        new Promise<RelationshipSaveResult>(resolve => {
-          finish = resolve;
-        }),
-    });
+    open({ create: () => answer.promise });
     save();
 
-    const busy = await screen.findByRole('button', { name: 'Saving…' });
-
-    expect(busy).toHaveProperty('disabled', true);
-    expect(
-      within(busy).getByRole('img', { hidden: true }).getAttribute('data-icon')
-    ).toBe('spinner');
-    finish(saved());
+    await expectSaving();
+    answer.resolve(saved());
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty(
         'disabled',
@@ -295,16 +272,11 @@ describe('an edit', () => {
 
     screen.getByRole('heading', { name: 'Edit parent' });
     screen.getByText('Change the type.');
-    expect(screen.getByRole('radio', { name: 'Step' })).toHaveProperty(
-      'checked',
-      true
-    );
+    expect(screen.getByRole('radio', { name: 'Step' })).toBeChecked();
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
 
     fireEvent.click(screen.getByRole('radio', { name: 'Adoptive' }));
-    save();
-
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    await saveAndClose(onClose);
     expect(update).toHaveBeenCalledWith({
       relationship: {
         childId: SELF,
@@ -344,9 +316,7 @@ describe('an edit', () => {
     fireEvent.input(screen.getByLabelText('Divorce'), {
       target: { value: '' },
     });
-    save();
-
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    await saveAndClose(onClose);
     expect(update).toHaveBeenCalledWith({
       relationship: {
         divorce: '',
@@ -439,7 +409,7 @@ describe('a refusal or an error', () => {
     await screen.findByText('This link changed while you were editing');
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
 
-    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(router.refresh).toHaveBeenCalledTimes(1);
   });
 
   it('shows "Go to People" for a link that is gone', async () => {
@@ -479,9 +449,7 @@ describe('a refusal or an error', () => {
 
     save();
     await screen.findByText('These people are already linked');
-    save();
-
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    await saveAndClose(onClose);
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });
@@ -584,9 +552,7 @@ describe('the details of the alert and the dialog', () => {
     const { onClose } = open({ create });
 
     await saveToToast();
-    save();
-
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    await saveAndClose(onClose);
     expect(screen.queryByText(/Couldn't save the link/)).toBeNull();
   });
 

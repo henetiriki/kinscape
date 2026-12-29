@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { iconNames } from '@ks/__tests__/icon-names';
 import { ArrowLink } from '@ks/app/components/actions/ArrowLink';
 
 const css = readFileSync(
@@ -19,11 +20,7 @@ describe('with an href', () => {
 
     expect(link.getAttribute('href')).toBe('/people/1');
     expect(link.textContent).toBe('Edit');
-    expect(
-      within(link)
-        .getAllByRole('img', { hidden: true })
-        .map(icon => icon.dataset.icon)
-    ).toContain('forward');
+    expect(iconNames(link)).toContain('forward');
   });
 
   it('takes a state and the attributes of a link', () => {
@@ -76,11 +73,7 @@ describe('without an href', () => {
     const label = screen.getByText('Edit');
 
     expect(label).toBeInstanceOf(HTMLSpanElement);
-    expect(
-      within(label)
-        .getAllByRole('img', { hidden: true })
-        .map(icon => icon.dataset.icon)
-    ).toContain('forward');
+    expect(iconNames(label)).toContain('forward');
   });
 
   it('takes no attribute and no state, so none is dropped without a warning', () => {

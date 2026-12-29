@@ -194,9 +194,9 @@ describe('halosLayer', () => {
   it('shows the halo of a birth ABT 1850 through the Event window of 5 years', () => {
     const pin = dated('ABT', '1850', 'birth');
 
-    expect(haloShows(pin, '1843-01-01')).toBe(true);
-    expect(haloShows(pin, '1857-12-31')).toBe(true);
-    expect(haloShows(pin, '1858-01-01')).toBe(false);
+    expect(
+      ['1843-01-01', '1857-12-31', '1858-01-01'].map(day => haloShows(pin, day))
+    ).toEqual([true, true, false]);
   });
 
   it('draws a count marker and no halo on a Place with two Pins', () => {
@@ -1176,14 +1176,16 @@ describe('pinsLayer', () => {
       }
     });
 
+    // A birth in 1850 with no known place.
+    const birth: UnmappedPin = {
+      ...unmappedOn(3, '1850-01-01', null, 'birth'),
+      date1: '1850',
+      qualifier: 'EXACT',
+      span: spanOf(fuzzyDateOf('EXACT', '1850'), {}),
+    };
+
     // EXP-01
     it('shows a birth on the four edge days of a window of 5 years', () => {
-      const birth: UnmappedPin = {
-        ...unmappedOn(3, '1850-01-01', null, 'birth'),
-        date1: '1850',
-        qualifier: 'EXACT',
-        span: spanOf(fuzzyDateOf('EXACT', '1850'), {}),
-      };
       const layer = pinsLayer([], 5, () => true, [birth]);
 
       expect(groupOn(layer, '1845-01-01')).toHaveLength(1);
@@ -1194,13 +1196,6 @@ describe('pinsLayer', () => {
 
     // EXP-01
     it('goes at a window of 0 years on 1853-01-01', () => {
-      const birth: UnmappedPin = {
-        ...unmappedOn(3, '1850-01-01', null, 'birth'),
-        date1: '1850',
-        qualifier: 'EXACT',
-        span: spanOf(fuzzyDateOf('EXACT', '1850'), {}),
-      };
-
       expect(
         groupOn(
           pinsLayer([], 5, () => true, [birth]),

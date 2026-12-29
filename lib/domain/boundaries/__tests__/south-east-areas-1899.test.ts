@@ -7,7 +7,6 @@ import type {
 
 import {
   AREAS,
-  daysOf,
   drawnOf,
   expectDrawnFromFirstDay,
   expectHoldsOnNotOff,
@@ -426,7 +425,7 @@ describe('the African areas of the south and east, 1871 to 1899', () => {
 
   // BND-01
   it.each(NEW_GROUPS)('draws %s from its first day and not before', polity => {
-    expectDrawnFromFirstDay(polity, daysOf(ROWS, polity), drawn);
+    expectDrawnFromFirstDay(polity, ROWS, drawn);
   });
 
   // BND-01

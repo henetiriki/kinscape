@@ -1,10 +1,11 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { Transcript } from '@ks/scripts/types.ts';
 
+import { muteConsole } from '@ks/scripts/__tests__/console';
+import { makeRoot, removeRoot } from '@ks/scripts/__tests__/temp-root';
 import { formatDuration, render, run } from '@ks/scripts/run-summary.mts';
 
 // What the page says with no summary: a scan that held it back is as likely as a run that never started.
@@ -146,17 +147,16 @@ describe('run', () => {
   let input: string;
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'run-summary-'));
+    dir = makeRoot('run-summary-');
     summary = join(dir, 'summary.md');
     input = join(dir, 'claude-execution-output.json');
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
-    rmSync(dir, { force: true, recursive: true });
-    vi.restoreAllMocks();
+    removeRoot(dir);
   });
+
+  muteConsole();
 
   it('needs a file argument', () => {
     expect(run([], {})).toBe(1);

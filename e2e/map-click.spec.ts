@@ -5,17 +5,21 @@ import { expect, test } from '@playwright/test';
 import type { TestWindow } from '@ks/e2e/types';
 
 import {
+  clickEmpty,
+  clickNearJohannesburg,
   clickPopup,
+  clickToOpen,
   coordinates,
   emptyPoint,
-  goTo,
   hideSeededPins,
   johannesburg,
   nearJohannesburg,
+  openMapAt,
   panMap,
   zoomMapIn,
 } from '@ks/e2e/map-points';
 import { createPerson, surname } from '@ks/e2e/person-steps';
+import { PHONE } from '@ks/e2e/phone';
 import {
   addHere,
   fillPin,
@@ -60,26 +64,31 @@ const dotOffset = (page: Page, at: { x: number; y: number }) =>
 
 const start = async (page: Page) => {
   await hideSeededPins(page);
-  await page.goto('/');
-  await goTo(page, '1950');
+  await openMapAt(page, '1950');
   await page.waitForFunction(() => 'kinscapeMap' in window);
 
   // The popup sits left of its point, so a point near the left edge puts it off the page.
   return emptyPoint(page, { x: 0, y: 0 }, 800);
 };
 
+/** Opens the map, clicks an empty point and waits for the click popup. Gives the point. */
+const startWithPopup = async (page: Page) => {
+  const first = await start(page);
+
+  await clickToOpen(page, first, clickPopup(page));
+
+  return first;
+};
+
 test('a click on empty map opens the popup with the point, and a second click moves it', async ({
   page,
 }) => {
-  const first = await start(page);
+  const first = await startWithPopup(page);
 
-  await page.mouse.click(first.x, first.y);
-  await expect(clickPopup(page)).toBeVisible();
   await expect(clickPopup(page)).toContainText(await textAt(page, first));
 
-  const second = await emptyPoint(page, first, 120);
+  const second = await clickEmpty(page, first, 120);
 
-  await page.mouse.click(second.x, second.y);
   await expect(clickPopup(page)).toHaveCount(1);
   await expect(clickPopup(page)).toContainText(await textAt(page, second));
 });
@@ -87,10 +96,7 @@ test('a click on empty map opens the popup with the point, and a second click mo
 test('the popup stays at its point after a pan and after a zoom', async ({
   page,
 }) => {
-  const first = await start(page);
-
-  await page.mouse.click(first.x, first.y);
-  await expect(clickPopup(page)).toBeVisible();
+  const first = await startWithPopup(page);
 
   const before = await dotOffset(page, first);
 
@@ -110,8 +116,7 @@ test('Close and Esc close the popup', async ({ page }) => {
   await page.mouse.click(first.x, first.y);
   await clickPopup(page).getByRole('button', { name: 'Close' }).click();
   await expect(clickPopup(page)).toBeHidden();
-  await page.mouse.click(first.x, first.y);
-  await expect(clickPopup(page)).toBeVisible();
+  await clickToOpen(page, first, clickPopup(page));
   await page.keyboard.press('Escape');
   await expect(clickPopup(page)).toBeHidden();
 });
@@ -125,9 +130,8 @@ test('"Add a pin here" opens the panel with the point, and a click with the pane
   await expect(clickPopup(page)).toHaveCount(0);
   await expect(coordinates(page)).toHaveValue(await textAt(page, first));
 
-  const second = await emptyPoint(page, first, 120);
+  const second = await clickEmpty(page, first, 120);
 
-  await page.mouse.click(second.x, second.y);
   await expect(coordinates(page)).toHaveValue(await textAt(page, second));
   await expect(clickPopup(page)).toHaveCount(0);
 });
@@ -135,10 +139,7 @@ test('"Add a pin here" opens the panel with the point, and a click with the pane
 test('"Add a pin" with the popup open closes it and opens the panel empty', async ({
   page,
 }) => {
-  const first = await start(page);
-
-  await page.mouse.click(first.x, first.y);
-  await expect(clickPopup(page)).toBeVisible();
+  await startWithPopup(page);
   await addButton(page).click();
   await expect(clickPopup(page)).toHaveCount(0);
   await expect(coordinates(page)).toHaveValue('');
@@ -183,21 +184,17 @@ test('a saved Pin sits on the clicked point', async ({ page }) => {
 
 const loadingBar = (page: Page) => clickPopup(page).getByTestId('loading-bar');
 
-/** Opens the map on `date`, centres it on Johannesburg and gives the empty point nearest the city. */
-const atJohannesburg = async (page: Page, date: string) => {
-  await page.goto('/');
-  await goTo(page, date);
-
-  return nearJohannesburg(page);
+/** Opens the map on `date`, centres it on Johannesburg and clicks the empty point nearest the city. */
+const clickJohannesburg = async (page: Page, date: string) => {
+  await openMapAt(page, date);
+  await clickNearJohannesburg(page);
 };
 
 // MAP-07
 test('a click at Johannesburg on 1950-01-01 shows Transvaal before the line about the panel', async ({
   page,
 }) => {
-  const city = await atJohannesburg(page, '1950');
-
-  await page.mouse.click(city.x, city.y);
+  await clickJohannesburg(page, '1950');
   await expect(clickPopup(page)).toContainText(
     /Transvaal[\s\S]*The panel opens with this point filled in\./
   );
@@ -207,9 +204,7 @@ test('a click at Johannesburg on 1950-01-01 shows Transvaal before the line abou
 test('a click at Johannesburg on 1950-01-01 shows the province and the country, each with its type', async ({
   page,
 }) => {
-  const city = await atJohannesburg(page, '1950');
-
-  await page.mouse.click(city.x, city.y);
+  await clickJohannesburg(page, '1950');
   await expect(clickPopup(page)).toContainText(
     /Transvaal\s*Province\s*Union of South Africa\s*Country/
   );
@@ -218,9 +213,7 @@ test('a click at Johannesburg on 1950-01-01 shows the province and the country, 
 test('a click at Johannesburg on 1820-01-01 says that no boundary is known and still offers "Add a pin here"', async ({
   page,
 }) => {
-  const city = await atJohannesburg(page, '1820');
-
-  await page.mouse.click(city.x, city.y);
+  await clickJohannesburg(page, '1820');
   await expect(clickPopup(page)).toContainText(
     'No boundary known on this date'
   );
@@ -242,10 +235,7 @@ test('the rows follow the Map date while the popup is open', async ({
 
   await slider.fill(String(dayOf('1994-04-26')));
   await page.waitForFunction(() => 'kinscapeMap' in window);
-
-  const city = await nearJohannesburg(page);
-
-  await page.mouse.click(city.x, city.y);
+  await clickNearJohannesburg(page);
   await expect(clickPopup(page)).toContainText('Transvaal');
   await slider.fill(String(dayOf('1994-04-27')));
   await expect(clickPopup(page)).toContainText(
@@ -269,8 +259,7 @@ test('the rows show the loading bar until the Polities load', async ({
   });
 
   // `emptyPoint` waits for `settled`, which the held load never allows.
-  await page.goto('/');
-  await goTo(page, '1950');
+  await openMapAt(page, '1950');
 
   const city = await johannesburg(page);
 
@@ -286,9 +275,7 @@ test('a failed load of the Polities leaves the popup with no rows and no bar', a
 }) => {
   await page.route('**/map/polities.geojson*', route => route.abort());
 
-  const city = await atJohannesburg(page, '1950');
-
-  await page.mouse.click(city.x, city.y);
+  await clickJohannesburg(page, '1950');
   await expect(clickPopup(page)).toBeVisible();
   await expect(loadingBar(page)).toHaveCount(0);
   await expect(clickPopup(page)).not.toContainText(
@@ -299,12 +286,14 @@ test('a failed load of the Polities leaves the popup with no rows and no bar', a
 
 // NFR-05, MAP-07
 test.describe('on a phone', () => {
-  test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
+  test.use(PHONE);
 
   test('a tap on empty map shows the point in the Map date sheet, Close clears it and a new tap shows the new point', async ({
     page,
   }) => {
-    const city = await atJohannesburg(page, '1950');
+    await openMapAt(page, '1950');
+
+    const city = await nearJohannesburg(page);
     const sheet = page.getByRole('region', { name: 'Map date' });
     const details = sheet.getByRole('group', { name: 'Point details' });
 

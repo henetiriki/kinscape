@@ -1,9 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { repoProblems } from '@ks/lib/design/__tests__/repo-files.ts';
 import { isMapFile, mapSizeProblems } from '@ks/lib/design/map-sizes.mts';
-import { trackedFiles } from '@ks/scripts/tracked-files.mts';
 
 const problems = (text: string) => mapSizeProblems('features/map/a.ts', text);
 
@@ -59,12 +57,6 @@ describe('isMapFile', () => {
 // NFR-05
 describe('features/map', () => {
   it('reads a map token for each size value', () => {
-    const found = trackedFiles()
-      .filter(isMapFile)
-      .flatMap(file =>
-        mapSizeProblems(file, readFileSync(join(process.cwd(), file), 'utf8'))
-      );
-
-    expect(found).toEqual([]);
+    expect(repoProblems(isMapFile, mapSizeProblems)).toEqual([]);
   });
 });

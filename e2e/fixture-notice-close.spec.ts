@@ -2,8 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import { hitsControl } from '@ks/e2e/hits';
-import { goTo } from '@ks/e2e/map-points';
+import { hitsEachSide } from '@ks/e2e/hits';
+import { goTo, openMapAt } from '@ks/e2e/map-points';
 import { BIRTH, LATE_BIRTH, RESIDENCE } from '@ks/e2e/ocean-pins';
 import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
@@ -17,8 +17,7 @@ const start = async (page: Page, date: string) => {
       json: { pins: [], unmapped: [RESIDENCE, BIRTH, LATE_BIRTH] },
     })
   );
-  await page.goto('/');
-  await goTo(page, date);
+  await openMapAt(page, date);
   await settled(page);
 };
 
@@ -87,10 +86,7 @@ test.describe('the Close of the map notice cards on the researcher Tree', () => 
     const box = (await button.boundingBox())!;
 
     expect(box.width).toBeGreaterThanOrEqual(40);
-    expect(await hitsControl(button, 21, 0)).toBe(true);
-    expect(await hitsControl(button, 0, 21)).toBe(true);
-    expect(await hitsControl(button, -21, 0)).toBe(true);
-    expect(await hitsControl(button, 0, -21)).toBe(true);
+    expect(await hitsEachSide(button)).toEqual([true, true, true, true]);
 
     const line = (await card(page, PINS)
       .getByText('Nobody in your')

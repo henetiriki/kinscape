@@ -8,19 +8,21 @@ export const BAPTISM_ID_ORDERS = [
   ['a2', 'a1'],
 ];
 
-/**
- * Two Baptisms of a Person born in 1850, in 1848 and in 1849. `make` builds a Pin from an id, a date and
- * the life of the Person.
- */
+/** Two Baptisms of a Person born in 1850, in 1848 and in 1849. `pinOf` is the builder of the test file. */
 export const baptismsBeforeBirth = <Pin>(
-  make: (id: string, date: string, life: Parameters<typeof spanOf>[1]) => Pin,
+  pinOf: (
+    eventType: 'baptism',
+    qualifier: 'EXACT',
+    date: string,
+    options: { id: string; life: Parameters<typeof spanOf>[1] }
+  ) => Pin,
   idOf1848: string,
   idOf1849: string
 ) => {
   const life = { birth: fuzzyDateOf('EXACT', '1850-01-01') };
 
   return {
-    early: make(idOf1848, '1848-03-01', life),
-    late: make(idOf1849, '1849-03-01', life),
+    early: pinOf('baptism', 'EXACT', '1848-03-01', { id: idOf1848, life }),
+    late: pinOf('baptism', 'EXACT', '1849-03-01', { id: idOf1849, life }),
   };
 };

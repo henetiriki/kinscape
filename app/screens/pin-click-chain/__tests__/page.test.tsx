@@ -3,7 +3,9 @@ import { expect, it } from 'vitest';
 
 import {
   dateSheetDetails,
+  dateShown,
   phoneScreen,
+  popupPoint,
 } from '@ks/app/screens/__tests__/dev-screen';
 import NoBoundary, {
   metadata as noBoundary,
@@ -19,8 +21,7 @@ it('shows the chain rows in the click popup, on 1950-01-01', async () => {
 
   const popup = screen.getByRole('dialog', { name: 'Add a pin here' });
 
-  expect(popup.parentElement?.style.getPropertyValue('--x')).toBe('760px');
-  expect(popup.parentElement?.style.getPropertyValue('--y')).toBe('330px');
+  expect(popupPoint(popup)).toEqual({ x: '760px', y: '330px' });
   within(popup).getByText('-26.204100, 28.047300');
   expect(
     within(popup)
@@ -28,10 +29,7 @@ it('shows the chain rows in the click popup, on 1950-01-01', async () => {
       .map(row => row.textContent)
   ).toEqual(['TransvaalProvince', 'Union of South AfricaCountry']);
   within(popup).getByRole('button', { name: 'Add a pin here' });
-  expect(
-    (screen.getByRole('textbox', { name: 'Date shown' }) as HTMLInputElement)
-      .value
-  ).toBe('1950');
+  expect(dateShown()).toBe('1950');
 });
 
 it('says that no boundary is known at the point in the sea', async () => {
@@ -55,10 +53,7 @@ it('shows the save toast over the map on 1950-01-01, with no popup', async () =>
   ).toBe('Pin saved. Transvaal, Union of South Africa');
   screen.getByRole('button', { name: 'Add a pin' });
   expect(screen.queryByRole('dialog')).toBeNull();
-  expect(
-    (screen.getByRole('textbox', { name: 'Date shown' }) as HTMLInputElement)
-      .value
-  ).toBe('1950');
+  expect(dateShown()).toBe('1950');
 });
 
 // NFR-05

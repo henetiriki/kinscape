@@ -1,8 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { FanPin } from '@ks/features/map/types';
 
+import { clickButton } from '@ks/features/map/components/__tests__/button-steps';
+import { eventGlyphs } from '@ks/features/map/components/__tests__/event-glyphs';
 import { PinFan } from '@ks/features/map/components/PinFan';
 import { fanRings } from '@ks/lib/domain/map/fan.mts';
 
@@ -31,11 +33,8 @@ describe('PinFan', () => {
       'Birth, about 1850',
       'Marriage, in 1899',
     ]);
-    const glyphs = screen
-      .getAllByRole('img', { hidden: true })
-      .filter(glyph => glyph.dataset.event);
 
-    expect(glyphs.map(glyph => glyph.dataset.event)).toEqual([
+    expect(eventGlyphs().map(glyph => glyph.dataset.event)).toEqual([
       'residence',
       'birth',
       'marriage',
@@ -100,7 +99,7 @@ describe('PinFan', () => {
     const onOpen = vi.fn();
 
     render(<PinFan onOpen={onOpen} pins={PINS} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Birth, about 1850' }));
+    clickButton('Birth, about 1850');
 
     expect(onOpen).toHaveBeenCalledWith('p2');
   });
@@ -129,8 +128,6 @@ describe('PinFan', () => {
   it('does nothing on a click with no handler', () => {
     render(<PinFan pins={PINS} />);
 
-    expect(() =>
-      fireEvent.click(screen.getByRole('button', { name: 'Birth, about 1850' }))
-    ).not.toThrow();
+    expect(() => clickButton('Birth, about 1850')).not.toThrow();
   });
 });

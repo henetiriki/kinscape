@@ -38,6 +38,8 @@ const filesOf = async (response: Response): Promise<Files> => {
   };
 };
 
+const idsOf = (rows: Files['tree'][string]) => rows.map(({ id }) => id);
+
 describe('GET /data/export', () => {
   // NFR-03
   noSessionCase(GET);
@@ -59,9 +61,9 @@ describe('GET /data/export', () => {
     expect(response.headers.get('Content-Disposition')).toMatch(
       /^attachment; filename="kinscape-\d{4}-\d{2}-\d{2}\.zip"$/
     );
-    expect(tree.persons.map(row => row.id)).toEqual([PERSON]);
-    expect(tree.places.map(row => row.id)).toEqual([PLACE]);
-    expect(tree.pins.map(row => row.id)).toEqual([PIN]);
+    expect(idsOf(tree.persons)).toEqual([PERSON]);
+    expect(idsOf(tree.places)).toEqual([PLACE]);
+    expect(idsOf(tree.pins)).toEqual([PIN]);
     expect(geojson.features.map(f => f.properties.pinId)).toEqual([PIN]);
   });
 
@@ -83,7 +85,7 @@ describe('GET /data/export', () => {
 
     const { geojson, tree } = await filesOf(await GET());
 
-    expect(tree.relationships.map(row => row.id)).toEqual([link]);
+    expect(idsOf(tree.relationships)).toEqual([link]);
     expect(JSON.stringify(tree.placeNames)).toContain('Example Farm');
     expect(
       geojson.features.find(f => f.properties.pinId === NO_PLACE_PIN)!.geometry
@@ -113,7 +115,7 @@ describe('GET /data/export', () => {
 
     const { tree } = await filesOf(await GET());
 
-    expect(tree.persons.map(row => row.id)).toEqual([PERSON]);
+    expect(idsOf(tree.persons)).toEqual([PERSON]);
     expect(JSON.stringify(tree)).not.toContain('Smit a');
     expect(JSON.stringify(tree)).toContain('Smit b');
   });

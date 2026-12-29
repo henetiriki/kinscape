@@ -12,14 +12,12 @@ import type { PersonView } from '@ks/lib/domain/persons/types.ts';
 
 import { QueryProvider } from '@ks/app/QueryProvider';
 import { PeopleReader } from '@ks/features/people/__tests__/readers';
+import { router as nav } from '@ks/features/people/components/__tests__/router-mock';
+import { expectSaving } from '@ks/features/people/components/__tests__/saving-state';
 import { PersonForm } from '@ks/features/people/components/PersonForm';
 import { SavedToast } from '@ks/features/people/components/SavedToast';
 import { parseFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { parsePersonId } from '@ks/lib/domain/ids/ids.mts';
-
-const nav = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
-
-vi.mock('next/navigation', () => ({ useRouter: () => nav }));
 
 const ID = '01900000-0000-7000-8000-0000000000a1';
 
@@ -76,6 +74,15 @@ const open = (
 
   return { create, update };
 };
+
+/** Opens a saved Person with one spelling too many: `v0` to `v20`. */
+const openWith21Variants = () =>
+  open({
+    person: {
+      ...saved,
+      variants: Array.from({ length: 21 }, (_, i) => `v${i}`),
+    },
+  });
 
 const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -136,25 +143,14 @@ afterEach(() => {
 
 // PPL-01
 it('shows "Saving…" with a spinner while the save runs', async () => {
-  let finish: (result: SaveResult) => void = () => {};
+  const answer = Promise.withResolvers<SaveResult>();
 
-  open({
-    create: () =>
-      new Promise<SaveResult>(resolve => {
-        finish = resolve;
-      }),
-  });
+  open({ create: () => answer.promise });
   fill();
   save();
 
-  const busy = await screen.findByRole('button', { name: 'Saving…' });
-
-  expect(busy).toHaveProperty('disabled', true);
-  expect(busy.getAttribute('aria-busy')).toBe('true');
-  expect(
-    within(busy).getByRole('img', { hidden: true }).getAttribute('data-icon')
-  ).toBe('spinner');
-  finish(ok());
+  await expectSaving();
+  answer.resolve(ok());
   await waitFor(() => expect(nav.push).toHaveBeenCalled());
 });
 
@@ -356,12 +352,7 @@ describe('validation', () => {
   );
 
   it('shows 21 spelling variants as an error with aria-invalid', async () => {
-    const { update } = open({
-      person: {
-        ...saved,
-        variants: Array.from({ length: 21 }, (_, i) => `v${i}`),
-      },
-    });
+    const { update } = openWith21Variants();
 
     save();
     await screen.findByText('1 field needs fixing');
@@ -701,12 +692,7 @@ describe('the errors of a form', () => {
   });
 
   it('clears the spelling error when the user removes a spelling', async () => {
-    open({
-      person: {
-        ...saved,
-        variants: Array.from({ length: 21 }, (_, i) => `v${i}`),
-      },
-    });
+    openWith21Variants();
     save();
     await screen.findByText('Use at most 20 spellings.');
 

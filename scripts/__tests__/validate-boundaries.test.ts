@@ -3,8 +3,7 @@ import type * as Turf from '@turf/intersect';
 
 import { area } from '@turf/area';
 import { intersect } from '@turf/intersect';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -16,6 +15,7 @@ import {
   source,
   version,
 } from '@ks/scripts/__tests__/boundary-fixture.ts';
+import { makeRoot, removeRoot } from '@ks/scripts/__tests__/temp-root';
 import { run, validateBoundaries } from '@ks/scripts/validate-boundaries.mts';
 import { writeFixture } from '@ks/server/boundaries/__tests__/write-fixture.ts';
 
@@ -33,9 +33,17 @@ vi.mock('@turf/intersect', async importOriginal => {
 
 const D1950 = toDay('1950-01-01');
 
-describe('validateBoundaries', () => {
-  let root: string;
+let root: string;
 
+beforeEach(() => {
+  root = makeRoot('validate-');
+});
+
+afterEach(() => {
+  removeRoot(root);
+});
+
+describe('validateBoundaries', () => {
   const write = (name: string, content: unknown) =>
     writeFixture(root, name, content);
 
@@ -88,14 +96,6 @@ describe('validateBoundaries', () => {
       type: 'FeatureCollection',
     });
   };
-
-  beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'validate-'));
-  });
-
-  afterEach(() => {
-    rmSync(root, { force: true, recursive: true });
-  });
 
   it('passes when the data folder does not exist or has no boundary files', () => {
     expect(validateBoundaries(join(root, 'missing'))).toEqual([]);
@@ -827,14 +827,7 @@ describe('validateBoundaries', () => {
 });
 
 describe('run', () => {
-  let root: string;
-
-  beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'validate-'));
-  });
-
   afterEach(() => {
-    rmSync(root, { force: true, recursive: true });
     vi.restoreAllMocks();
   });
 

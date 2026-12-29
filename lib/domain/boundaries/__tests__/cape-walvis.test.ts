@@ -7,6 +7,7 @@ import {
   configOf,
   configShapesOf,
   DATA,
+  expectNoShapeOn,
   expectShapeStart,
   holds,
   noticeNames,
@@ -244,17 +245,12 @@ describe('the Cape and Walvis Bay, 1871 to 1899', () => {
 
   // BND-01
   it('draws no shape of the Spec on 1899-10-11', () => {
-    for (const polity of CAPE_WALVIS) {
-      for (const point of [VRYBURG, WALVIS_BAY, KIMBERLEY, NORTH_CORNER]) {
-        expect(holds(polity, point, '1899-10-11')).toBe(false);
-      }
-    }
-    for (const point of [VRYBURG, WALVIS_BAY, KIMBERLEY, NORTH_CORNER]) {
+    const points = [VRYBURG, WALVIS_BAY, KIMBERLEY, NORTH_CORNER];
+
+    expectNoShapeOn(CAPE_WALVIS, points, SHAPES, '1899-10-11');
+    for (const point of points) {
       expect(holds(CAPE, point, '1899-10-10')).toBe(true);
     }
-    expect(SHAPES.every(({ validTo }) => validTo! <= toDay('1899-10-11'))).toBe(
-      true
-    );
   });
 
   // BND-01, NFR-08

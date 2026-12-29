@@ -4,17 +4,16 @@ import { expect, test } from '@playwright/test';
 
 import { layoutPx } from '@ks/design/tokens.generated.ts';
 import { settled } from '@ks/e2e/settled';
+import { openSources } from '@ks/e2e/sources-dialog';
 
 // NFR-05, NFR-06, NFR-08: the Sources dialog on board 07's Dialog.
 
 const open = async (page: Page) => {
   await page.goto('/');
   await settled(page);
-  await page.getByRole('button', { name: 'Attributions' }).click();
 
-  const dialog = page.getByRole('dialog', { name: 'Sources and attributions' });
+  const dialog = await openSources(page);
 
-  await expect(dialog).toBeVisible();
   // The sheet form has slid in once its animation is done.
   await dialog.evaluate(node =>
     Promise.all(node.getAnimations().map(animation => animation.finished))

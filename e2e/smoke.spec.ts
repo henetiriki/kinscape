@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { settled } from '@ks/e2e/settled';
+import { openSources } from '@ks/e2e/sources-dialog';
 
 // NFR-03: the map renders under the Content-Security-Policy (next.config.ts), with no violation.
 test('the page loads and the map canvas renders', async ({ page }) => {
@@ -110,11 +111,9 @@ test('the credits line opens the sources and attributions dialog', async ({
   await expect(await creditsText(page)).toContainText(
     'Made with Natural Earth'
   );
-  await page.getByRole('button', { name: 'Attributions' }).click();
 
-  const dialog = page.getByRole('dialog', { name: 'Sources and attributions' });
+  const dialog = await openSources(page);
 
-  await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('row')).toHaveCount(23);
   await expect(dialog).toContainText('Public domain');
   await expect(dialog).toContainText('SIL Open Font Licence 1.1');

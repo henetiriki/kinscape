@@ -1,11 +1,9 @@
-import { globSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { globSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_TAG } from '@ks/app/components/foundation/Text';
+import { OTHERS } from '@ks/app/components/foundation/Text';
+import { read, root } from '@ks/lib/design/__tests__/repo-files.ts';
 
-const root = join(import.meta.dirname, '../../..');
-const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const source = JSON.parse(read('design/kinscape.tokens.json'));
 
 /** The 19 type roles (SC.12, SC.15.2, NFR-06). To add or rename a role, start here. */
@@ -88,7 +86,7 @@ describe('the type roles', () => {
     const css = read('app/components/foundation/type-face.module.css');
     const classes = namesIn(css, /^\.(\w+)Text \{/gm);
 
-    expect(Object.keys(DEFAULT_TAG).toSorted()).toEqual(
+    expect(OTHERS.toSorted()).toEqual(
       VARIANTS.filter(
         name => !['display', 'h1', 'h2', 'h3'].includes(name)
       ).toSorted()

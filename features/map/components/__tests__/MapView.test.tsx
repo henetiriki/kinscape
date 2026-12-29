@@ -1,3 +1,5 @@
+import type { ReactElement } from 'react';
+
 import { act, fireEvent, render, within } from '@testing-library/react';
 import { createRef, useLayoutEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,31 +17,38 @@ const maplibre = vi.hoisted(() => {
     serialize: vi.fn(() => ({ data: '/map/polities.geojson' })),
     setData: vi.fn(),
   };
+  const NAMES = [
+    'addControl',
+    'addImage',
+    'easeTo',
+    'fitBounds',
+    'loadImage',
+    'off',
+    'on',
+    'once',
+    'remove',
+    'setFilter',
+    'setLayoutProperty',
+    'setMinZoom',
+    'setMissingStyleImageResolver',
+    'setPadding',
+    'zoomIn',
+    'zoomOut',
+  ] as const;
   const map = {
-    addControl: vi.fn(),
-    addImage: vi.fn(),
-    easeTo: vi.fn(),
-    fitBounds: vi.fn(),
+    // The methods that give the view nothing.
+    ...(Object.fromEntries(NAMES.map(name => [name, vi.fn()])) as Record<
+      (typeof NAMES)[number],
+      ReturnType<typeof vi.fn>
+    >),
     getCanvas: vi.fn(() => ({ focus: canvasFocus })),
     getMinZoom: vi.fn(() => 3),
     getSource: vi.fn(() => source),
     getZoom: vi.fn(() => 5),
     hasImage: vi.fn(() => false),
     isStyleLoaded: vi.fn(() => true),
-    loadImage: vi.fn(),
-    off: vi.fn(),
-    on: vi.fn(),
-    once: vi.fn(),
     project: vi.fn(() => ({ x: 0, y: 0 })),
     queryRenderedFeatures: vi.fn(() => [] as unknown[]),
-    remove: vi.fn(),
-    setFilter: vi.fn(),
-    setLayoutProperty: vi.fn(),
-    setMinZoom: vi.fn(),
-    setMissingStyleImageResolver: vi.fn(),
-    setPadding: vi.fn(),
-    zoomIn: vi.fn(),
-    zoomOut: vi.fn(),
   };
 
   const markers: {
@@ -52,30 +61,9 @@ const maplibre = vi.hoisted(() => {
     canvasFocus,
     Map: vi.fn(
       class {
-        addControl = map.addControl;
-        addImage = map.addImage;
-        easeTo = map.easeTo;
-        fitBounds = map.fitBounds;
-        getCanvas = map.getCanvas;
-        getMinZoom = map.getMinZoom;
-        getSource = map.getSource;
-        getZoom = map.getZoom;
-        hasImage = map.hasImage;
-        isStyleLoaded = map.isStyleLoaded;
-        loadImage = map.loadImage;
-        off = map.off;
-        on = map.on;
-        once = map.once;
-        project = map.project;
-        queryRenderedFeatures = map.queryRenderedFeatures;
-        remove = map.remove;
-        setFilter = map.setFilter;
-        setLayoutProperty = map.setLayoutProperty;
-        setMinZoom = map.setMinZoom;
-        setMissingStyleImageResolver = map.setMissingStyleImageResolver;
-        setPadding = map.setPadding;
-        zoomIn = map.zoomIn;
-        zoomOut = map.zoomOut;
+        static {
+          Object.assign(this.prototype, map);
+        }
       }
     ),
     map,
@@ -143,32 +131,29 @@ const TEST_IDS = testLayer.layers.map(layer => layer.id);
 // Recorded at import time, before any test can clear the mock.
 const [workerUrl] = maplibre.setWorkerUrl.mock.calls[0];
 
+// A MapView in the default state. `props` changes any prop.
+const mapView = (props: Partial<Parameters<typeof MapView>[0]> = {}) => (
+  <MapView
+    layers={layers}
+    mapDay={FIVE}
+    padding={padding}
+    visible={on}
+    {...props}
+  />
+);
+
 // A MapView in the default state, and the handle that it fills.
 const mountedHandle = () => {
   const handle = createRef<MapHandle>();
 
-  render(
-    <MapView
-      handle={handle}
-      layers={layers}
-      mapDay={FIVE}
-      padding={padding}
-      visible={on}
-    />
-  );
+  render(mapView({ handle }));
 
   return handle;
 };
 
 // A MapView of the default layers and padding.
-const viewAt = (mapDay = FIVE, visible: Record<string, boolean> = on) => (
-  <MapView
-    layers={layers}
-    mapDay={mapDay}
-    padding={padding}
-    visible={visible}
-  />
-);
+const viewAt = (mapDay = FIVE, visible: Record<string, boolean> = on) =>
+  mapView({ mapDay, visible });
 
 // Renders the map, then runs the first handler that it registers with `on`: the zoom report.
 const reportAfterRender = () => {
@@ -179,11 +164,28 @@ const reportAfterRender = () => {
   report();
 };
 
-const visibilityCalls = (visibility: 'none' | 'visible') =>
-  POLITY_IDS.map(id => [id, 'visibility', visibility]);
+const visibilityCalls = (
+  visibility: 'none' | 'visible',
+  ids: string[] = POLITY_IDS
+) => ids.map(id => [id, 'visibility', visibility]);
+
+// The map fires `load` once, when its style and its first tiles are there.
+const fireLoad = () => {
+  for (const [event, onLoad] of maplibre.map.once.mock.calls) {
+    if (event === 'load') onLoad();
+  }
+};
 
 const filterCallsOnNine = () =>
   POLITY_IDS.map(id => [id, polityLayer.filters(NINE)[id]]);
+
+// Moves the Map date to day 9, and gives the filters that the map then gets.
+const callsAfterMoveToNine = (rerender: (ui: ReactElement) => void) => {
+  maplibre.map.setFilter.mockClear();
+  rerender(viewAt(NINE));
+
+  return maplibre.map.setFilter.mock.calls;
+};
 
 describe('MapView', () => {
   beforeEach(() => {
@@ -244,14 +246,7 @@ describe('MapView', () => {
     );
 
     maplibre.Map.mockClear();
-    render(
-      <MapView
-        layers={layers}
-        mapDay={FIVE}
-        padding={phonePadding}
-        visible={on}
-      />
-    );
+    render(mapView({ padding: phonePadding }));
 
     expect(maplibre.Map).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -264,14 +259,7 @@ describe('MapView', () => {
     const { rerender } = render(viewAt());
 
     expect(maplibre.map.setPadding).toHaveBeenLastCalledWith(padding);
-    rerender(
-      <MapView
-        layers={layers}
-        mapDay={FIVE}
-        padding={phonePadding}
-        visible={on}
-      />
-    );
+    rerender(mapView({ padding: phonePadding }));
     expect(maplibre.map.setPadding).toHaveBeenLastCalledWith(phonePadding);
   });
 
@@ -416,36 +404,21 @@ describe('MapView', () => {
 
     render(
       <>
-        <MapView
-          handle={handle}
-          layers={layers}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
+        {mapView({ handle })}
         <Early />
       </>
     );
 
-    expect(maplibre.map.zoomIn).not.toHaveBeenCalled();
-    expect(maplibre.map.zoomOut).not.toHaveBeenCalled();
-    expect(maplibre.map.fitBounds).not.toHaveBeenCalled();
-    expect(maplibre.map.easeTo).not.toHaveBeenCalled();
+    for (const move of ['zoomIn', 'zoomOut', 'fitBounds', 'easeTo'] as const) {
+      expect(maplibre.map[move]).not.toHaveBeenCalled();
+    }
   });
 
   // MAP-01
   it('counts a zoom within the tolerance of a limit as at the limit', () => {
     const onZoomLimits = vi.fn();
 
-    render(
-      <MapView
-        layers={layers}
-        mapDay={FIVE}
-        onZoomLimits={onZoomLimits}
-        padding={padding}
-        visible={on}
-      />
-    );
+    render(mapView({ onZoomLimits }));
 
     const [, report] = maplibre.map.on.mock.calls[0];
 
@@ -467,21 +440,11 @@ describe('MapView', () => {
   it('reports the zoom limits once the map has loaded', () => {
     const onZoomLimits = vi.fn();
 
-    render(
-      <MapView
-        layers={layers}
-        mapDay={FIVE}
-        onZoomLimits={onZoomLimits}
-        padding={padding}
-        visible={on}
-      />
-    );
+    render(mapView({ onZoomLimits }));
 
     expect(onZoomLimits).not.toHaveBeenCalled();
 
-    for (const [event, onLoad] of maplibre.map.once.mock.calls) {
-      if (event === 'load') onLoad();
-    }
+    fireLoad();
 
     expect(onZoomLimits).toHaveBeenCalledExactlyOnceWith({
       atMax: false,
@@ -493,15 +456,7 @@ describe('MapView', () => {
   it('reports whether the zoom is at a limit after each zoom and resize', () => {
     const onZoomLimits = vi.fn();
 
-    render(
-      <MapView
-        layers={layers}
-        mapDay={FIVE}
-        onZoomLimits={onZoomLimits}
-        padding={padding}
-        visible={on}
-      />
-    );
+    render(mapView({ onZoomLimits }));
 
     const events = maplibre.map.on.mock.calls.map(([event]) => event);
 
@@ -579,10 +534,7 @@ describe('MapView', () => {
   it('refilters every polity layer when the Map date changes', () => {
     const { rerender } = render(viewAt());
 
-    maplibre.map.setFilter.mockClear();
-    rerender(viewAt(NINE));
-
-    expect(maplibre.map.setFilter.mock.calls).toEqual(filterCallsOnNine());
+    expect(callsAfterMoveToNine(rerender)).toEqual(filterCallsOnNine());
   });
 
   // AR.12: a layer's filters apply without MapView naming it.
@@ -597,14 +549,10 @@ describe('MapView', () => {
       layers: [{ id: 'test-fills', source: 'test', type: 'fill' }],
       sources: { test: { data: '/test.geojson', type: 'geojson' } },
     };
-    const { rerender } = render(
-      <MapView layers={[test]} mapDay={FIVE} padding={padding} visible={on} />
-    );
+    const { rerender } = render(mapView({ layers: [test] }));
 
     maplibre.map.setFilter.mockClear();
-    rerender(
-      <MapView layers={[test]} mapDay={NINE} padding={padding} visible={on} />
-    );
+    rerender(mapView({ layers: [test], mapDay: NINE }));
 
     expect(maplibre.map.setFilter.mock.calls).toEqual([
       ['test-fills', filter(9)],
@@ -622,14 +570,7 @@ describe('MapView', () => {
       sources: { bare: { data: '/bare.geojson', type: 'geojson' } },
     };
 
-    render(
-      <MapView
-        layers={[bare]}
-        mapDay={FIVE}
-        padding={padding}
-        visible={{ bare: false }}
-      />
-    );
+    render(mapView({ layers: [bare], visible: { bare: false } }));
 
     expect(maplibre.map.setFilter.mock.calls).toEqual([['bare-fills', null]]);
     expect(maplibre.map.setLayoutProperty).toHaveBeenCalledWith(
@@ -657,16 +598,15 @@ describe('MapView', () => {
     };
     const handler = (event: string) =>
       maplibre.map.on.mock.calls.find(([name]) => name === event)![1];
+    const CAPE_TOWN = { lngLat: { lat: -33.9, lng: 18.4 } };
+    const clickMap = (at: Partial<typeof CAPE_TOWN> = {}) =>
+      handler('click')({
+        originalEvent: { target: document.body },
+        point: { x: 3, y: 4 },
+        ...at,
+      });
     const view = (props: Partial<Parameters<typeof MapView>[0]> = {}) =>
-      render(
-        <MapView
-          layers={[picking]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-          {...props}
-        />
-      );
+      render(mapView({ layers: [picking], ...props }));
 
     describe('markers', () => {
       // A marker for each day up to 9, at a point that moves with the day; day 9 has none.
@@ -694,12 +634,7 @@ describe('MapView', () => {
       });
 
       // The map fires `load` and the zoom is then known (EXP-08): markers wait for it.
-      const load = () =>
-        act(() => {
-          for (const [event, onLoad] of maplibre.map.once.mock.calls) {
-            if (event === 'load') onLoad();
-          }
-        });
+      const load = () => act(fireLoad);
       const shown = (props: Partial<Parameters<typeof MapView>[0]> = {}) => {
         const utils = view(props);
 
@@ -721,14 +656,8 @@ describe('MapView', () => {
 
       it('keeps a marker from day to day, and removes it when the day has none', () => {
         const { rerender } = shown({ layers: [marking] });
-        const at = (mapDay: typeof FIVE) => (
-          <MapView
-            layers={[marking]}
-            mapDay={mapDay}
-            padding={padding}
-            visible={on}
-          />
-        );
+        const at = (mapDay: typeof FIVE) =>
+          mapView({ layers: [marking], mapDay });
 
         expect(maplibre.Marker).toHaveBeenCalledOnce();
         rerender(at(asDay(6)));
@@ -745,22 +674,8 @@ describe('MapView', () => {
       it('makes a new marker when a key comes back after its marker was removed', () => {
         const { rerender } = shown({ layers: [marking] });
 
-        rerender(
-          <MapView
-            layers={[marking]}
-            mapDay={NINE}
-            padding={padding}
-            visible={on}
-          />
-        );
-        rerender(
-          <MapView
-            layers={[marking]}
-            mapDay={FIVE}
-            padding={padding}
-            visible={on}
-          />
-        );
+        rerender(mapView({ layers: [marking], mapDay: NINE }));
+        rerender(mapView({ layers: [marking] }));
 
         expect(maplibre.Marker).toHaveBeenCalledTimes(2);
         expect(maplibre.markers).toHaveLength(2);
@@ -810,6 +725,13 @@ describe('MapView', () => {
           })) as unknown as typeof window.matchMedia;
         };
 
+        /** Loads the map, then a marker asks for the zoom of its group. */
+        const askForZoom = (still: boolean, byKeyboard: boolean) => {
+          reduced(still);
+          shown({ layers: [watching] });
+          zoomTo([18.4, -33.9], 8, byKeyboard);
+        };
+
         beforeEach(() => {
           zoomed = [];
         });
@@ -848,9 +770,7 @@ describe('MapView', () => {
         });
 
         it('eases to the group at its zoom when a marker asks', () => {
-          reduced(false);
-          shown({ layers: [watching] });
-          zoomTo([18.4, -33.9], 8, false);
+          askForZoom(false, false);
 
           expect(maplibre.map.easeTo).toHaveBeenCalledWith({
             center: [18.4, -33.9],
@@ -860,9 +780,7 @@ describe('MapView', () => {
         });
 
         it('moves with no animation under reduced motion', () => {
-          reduced(true);
-          shown({ layers: [watching] });
-          zoomTo([18.4, -33.9], 8, false);
+          askForZoom(true, false);
 
           expect(maplibre.map.easeTo).toHaveBeenCalledWith({
             center: [18.4, -33.9],
@@ -872,9 +790,7 @@ describe('MapView', () => {
         });
 
         it('puts the focus on the map after a press by keyboard', () => {
-          reduced(false);
-          shown({ layers: [watching] });
-          zoomTo([18.4, -33.9], 8, true);
+          askForZoom(false, true);
 
           expect(maplibre.canvasFocus).toHaveBeenCalledOnce();
           expect(maplibre.map.easeTo).toHaveBeenCalledOnce();
@@ -893,14 +809,7 @@ describe('MapView', () => {
           };
           const { rerender } = shown({ layers: [moving] });
 
-          rerender(
-            <MapView
-              layers={[moving]}
-              mapDay={asDay(6)}
-              padding={padding}
-              visible={on}
-            />
-          );
+          rerender(mapView({ layers: [moving], mapDay: asDay(6) }));
 
           expect(maplibre.Marker).toHaveBeenCalledOnce();
           expect(maplibre.markers[0].lngLat).toEqual([32, -29.1]);
@@ -965,10 +874,7 @@ describe('MapView', () => {
       maplibre.map.queryRenderedFeatures.mockReturnValueOnce([
         { properties: { id: 'p1' } },
       ]);
-      handler('click')({
-        originalEvent: { target: document.body },
-        point: { x: 3, y: 4 },
-      });
+      clickMap();
 
       expect(maplibre.map.queryRenderedFeatures).toHaveBeenCalledWith(
         { x: 3, y: 4 },
@@ -982,12 +888,7 @@ describe('MapView', () => {
       const stale = () => {
         throw new Error('feature index out of bounds');
       };
-      const click = () =>
-        handler('click')({
-          lngLat: { lat: -33.9, lng: 18.4 },
-          originalEvent: { target: document.body },
-          point: { x: 3, y: 4 },
-        });
+      const click = () => clickMap(CAPE_TOWN);
 
       beforeEach(() => {
         vi.useFakeTimers({ toFake: ['requestAnimationFrame'] });
@@ -1085,11 +986,7 @@ describe('MapView', () => {
       const onEmptyClick = vi.fn();
       const { rerender } = view({ onEmptyClick });
 
-      handler('click')({
-        lngLat: { lat: -33.9, lng: 18.4 },
-        originalEvent: { target: document.body },
-        point: { x: 1, y: 1 },
-      });
+      clickMap(CAPE_TOWN);
       // PIN-01: the point of the click, latitude and longitude
       expect(onEmptyClick).toHaveBeenCalledExactlyOnceWith({
         latitude: -33.9,
@@ -1099,34 +996,14 @@ describe('MapView', () => {
       maplibre.map.queryRenderedFeatures.mockReturnValueOnce([
         { properties: { id: 'p1' } },
       ]);
-      expect(() =>
-        handler('click')({
-          originalEvent: { target: document.body },
-          point: { x: 1, y: 1 },
-        })
-      ).not.toThrow();
-      rerender(
-        <MapView
-          layers={[picking]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
-      expect(() =>
-        handler('click')({
-          originalEvent: { target: document.body },
-          point: { x: 1, y: 1 },
-        })
-      ).not.toThrow();
+      expect(clickMap).not.toThrow();
+      rerender(mapView({ layers: [picking] }));
+      expect(clickMap).not.toThrow();
     });
 
     it('asks no layer when no layer can be picked', () => {
       view({ layers });
-      handler('click')({
-        originalEvent: { target: document.body },
-        point: { x: 1, y: 1 },
-      });
+      clickMap();
 
       expect(maplibre.map.queryRenderedFeatures).not.toHaveBeenCalled();
     });
@@ -1147,15 +1024,7 @@ describe('MapView', () => {
       handler('move')();
       expect(onOpenPoint).toHaveBeenLastCalledWith({ x: 30, y: 40 });
 
-      rerender(
-        <MapView
-          layers={[picking]}
-          mapDay={FIVE}
-          onOpenPoint={onOpenPoint}
-          padding={padding}
-          visible={on}
-        />
-      );
+      rerender(mapView({ layers: [picking], onOpenPoint }));
       expect(maplibre.map.off).toHaveBeenCalledWith(
         'move',
         expect.any(Function)
@@ -1182,27 +1051,16 @@ describe('MapView', () => {
       // An open Pin wins over a clicked position.
       maplibre.map.project.mockClear();
       rerender(
-        <MapView
-          clicked={[18.4, -33.9]}
-          layers={[picking]}
-          mapDay={FIVE}
-          onOpenPoint={onOpenPoint}
-          open={{ id: 'p1', position: [1, 2] }}
-          padding={padding}
-          visible={on}
-        />
+        mapView({
+          clicked: [18.4, -33.9],
+          layers: [picking],
+          onOpenPoint,
+          open: { id: 'p1', position: [1, 2] },
+        })
       );
       expect(maplibre.map.project).toHaveBeenCalledWith([1, 2]);
 
-      rerender(
-        <MapView
-          layers={[picking]}
-          mapDay={FIVE}
-          onOpenPoint={onOpenPoint}
-          padding={padding}
-          visible={on}
-        />
-      );
+      rerender(mapView({ layers: [picking], onOpenPoint }));
       expect(onOpenPoint).toHaveBeenLastCalledWith(null);
       maplibre.map.project.mockReturnValue({ x: 0, y: 0 });
     });
@@ -1220,14 +1078,7 @@ describe('MapView', () => {
       ]);
 
       maplibre.map.setFilter.mockClear();
-      rerender(
-        <MapView
-          layers={[picking]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
+      rerender(mapView({ layers: [picking] }));
       expect(maplibre.map.setFilter).toHaveBeenCalledWith('pick-ring', [
         '==',
         ['literal', `${FIVE}:undefined`],
@@ -1236,69 +1087,38 @@ describe('MapView', () => {
     });
   });
 
-  // MAP-05
-  it('hides only the layer that is switched off', () => {
-    const both = [polityLayer, testLayer];
+  it.each([
+    // MAP-05
+    [
+      'hides only the layer that is switched off',
+      { ids: POLITY_IDS, layer: polityLayer },
+      testLayer,
+      'visible',
+    ],
+    // EXP-02
+    [
+      'hides a child layer with its parent, and a parent with no child stays',
+      { ids: TEST_IDS, layer: testLayer },
+      { ...testLayer, id: 'child', parent: testLayer.id },
+      'none',
+    ],
+  ] as const)('%s', (_name, first, second, secondWhenFirstIsOff) => {
+    const both = [first.layer, second];
     const { rerender } = render(
-      <MapView
-        layers={both}
-        mapDay={FIVE}
-        padding={padding}
-        visible={{ [polityLayer.id]: false }}
-      />
+      mapView({ layers: both, visible: { [first.layer.id]: false } })
     );
 
     expect(maplibre.map.setLayoutProperty.mock.calls).toEqual([
-      ...POLITY_IDS.map(id => [id, 'visibility', 'none']),
-      ...TEST_IDS.map(id => [id, 'visibility', 'visible']),
+      ...visibilityCalls('none', first.ids),
+      ...visibilityCalls(secondWhenFirstIsOff, TEST_IDS),
     ]);
 
     maplibre.map.setLayoutProperty.mockClear();
-    rerender(
-      <MapView
-        layers={both}
-        mapDay={FIVE}
-        padding={padding}
-        visible={{ [testLayer.id]: false }}
-      />
-    );
+    rerender(mapView({ layers: both, visible: { [second.id]: false } }));
 
     expect(maplibre.map.setLayoutProperty.mock.calls).toEqual([
-      ...POLITY_IDS.map(id => [id, 'visibility', 'visible']),
-      ...TEST_IDS.map(id => [id, 'visibility', 'none']),
-    ]);
-  });
-
-  // EXP-02
-  it('hides a child layer with its parent, and a parent with no child stays', () => {
-    const child = { ...testLayer, id: 'child', parent: testLayer.id };
-    const { rerender } = render(
-      <MapView
-        layers={[testLayer, child]}
-        mapDay={FIVE}
-        padding={padding}
-        visible={{ [testLayer.id]: false }}
-      />
-    );
-
-    expect(maplibre.map.setLayoutProperty.mock.calls).toEqual([
-      ...TEST_IDS.map(id => [id, 'visibility', 'none']),
-      ...TEST_IDS.map(id => [id, 'visibility', 'none']),
-    ]);
-
-    maplibre.map.setLayoutProperty.mockClear();
-    rerender(
-      <MapView
-        layers={[testLayer, child]}
-        mapDay={FIVE}
-        padding={padding}
-        visible={{ child: false }}
-      />
-    );
-
-    expect(maplibre.map.setLayoutProperty.mock.calls).toEqual([
-      ...TEST_IDS.map(id => [id, 'visibility', 'visible']),
-      ...TEST_IDS.map(id => [id, 'visibility', 'none']),
+      ...visibilityCalls('visible', first.ids),
+      ...visibilityCalls('none', TEST_IDS),
     ]);
   });
 
@@ -1331,14 +1151,9 @@ describe('MapView', () => {
 
     const { rerender } = render(viewAt());
 
-    for (const [event, onLoad] of maplibre.map.once.mock.calls) {
-      if (event === 'load') onLoad();
-    }
+    fireLoad();
 
-    maplibre.map.setFilter.mockClear();
-    rerender(viewAt(NINE));
-
-    expect(maplibre.map.setFilter.mock.calls).toEqual(filterCallsOnNine());
+    expect(callsAfterMoveToNine(rerender)).toEqual(filterCallsOnNine());
   });
 
   // NFR-01
@@ -1363,78 +1178,46 @@ describe('MapView', () => {
   });
 
   // NFR-01
-  it('times a change of the Event window until idle, and not the first value', () => {
-    const measure = vi.spyOn(performance, 'measure');
-    const idles = () =>
-      maplibre.map.once.mock.calls.filter(([event]) => event === 'idle');
-    const view = (years: number) => (
-      <MapView
-        eventWindow={years}
-        layers={layers}
-        mapDay={FIVE}
-        padding={padding}
-        visible={on}
-      />
-    );
-    const { rerender } = render(view(5));
-    const first = idles().length;
+  it.each([
+    [
+      'Event window',
+      { eventWindow: 5 },
+      { eventWindow: 10 },
+      ['event-window-redraw', 'event-window-change'],
+    ],
+    [
+      'filters',
+      { filterValue: { branch: '' } },
+      { filterValue: { branch: 'ancestors' } },
+      ['filter-redraw', 'filter-change'],
+    ],
+  ])(
+    'times a change of the %s until idle, and not the first value',
+    (_prop, first, next, [redraw, change]) => {
+      const measure = vi.spyOn(performance, 'measure');
+      const idles = () =>
+        maplibre.map.once.mock.calls.filter(([event]) => event === 'idle');
+      const { rerender } = render(mapView(first));
+      const before = idles().length;
 
-    rerender(view(5));
-    expect(idles()).toHaveLength(first);
-    // `MapShell` sets the mark at the pick.
-    performance.mark('event-window-change');
-    rerender(view(10));
-    expect(idles()).toHaveLength(first + 1);
-    idles().at(-1)![1]();
-    expect(measure).toHaveBeenCalledWith(
-      'event-window-redraw',
-      'event-window-change'
-    );
-    measure.mockRestore();
-  });
-
-  // NFR-01
-  it('times a change of the filters until idle, and not the first value', () => {
-    const measure = vi.spyOn(performance, 'measure');
-    const idles = () =>
-      maplibre.map.once.mock.calls.filter(([event]) => event === 'idle');
-    const first = { branch: '' };
-    const view = (filterValue: object) => (
-      <MapView
-        filterValue={filterValue}
-        layers={layers}
-        mapDay={FIVE}
-        padding={padding}
-        visible={on}
-      />
-    );
-    const { rerender } = render(view(first));
-    const before = idles().length;
-
-    rerender(view(first));
-    expect(idles()).toHaveLength(before);
-    // `MapShell` sets the mark at the change.
-    performance.mark('filter-change');
-    rerender(view({ branch: 'ancestors' }));
-    expect(idles()).toHaveLength(before + 1);
-    idles().at(-1)![1]();
-    expect(measure).toHaveBeenCalledWith('filter-redraw', 'filter-change');
-    measure.mockRestore();
-  });
+      rerender(mapView(first));
+      expect(idles()).toHaveLength(before);
+      // `MapShell` sets the mark at the change.
+      performance.mark(change);
+      rerender(mapView(next));
+      expect(idles()).toHaveLength(before + 1);
+      idles().at(-1)![1]();
+      expect(measure).toHaveBeenCalledWith(redraw, change);
+      measure.mockRestore();
+    }
+  );
 
   // NFR-01, PIN-02
   it('marks a Map date change, and not an open Pin or a layer toggle', () => {
     const mark = vi.spyOn(performance, 'mark');
     const open = { id: 'p1', position: [18.4, -33.9] as [number, number] };
-    const view = (day: number, extra = {}, visible = on) => (
-      <MapView
-        layers={layers}
-        mapDay={day as typeof FIVE}
-        padding={padding}
-        visible={visible}
-        {...extra}
-      />
-    );
+    const view = (day: number, extra = {}, visible = on) =>
+      mapView({ mapDay: day as typeof FIVE, visible, ...extra });
     const { rerender } = render(view(FIVE));
     const first = mark.mock.calls.length;
 
@@ -1460,14 +1243,7 @@ describe('MapView', () => {
       )![0] as (id: string) => Promise<void>;
 
     it('draws a missing image of a layer as an SDF image at the device pixel ratio', async () => {
-      render(
-        <MapView
-          layers={[iconLayer]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
+      render(mapView({ layers: [iconLayer] }));
       await missing()('pin-birth');
 
       expect(iconImage).toHaveBeenCalledWith(
@@ -1482,37 +1258,16 @@ describe('MapView', () => {
     });
 
     it('ignores an image that no layer names', async () => {
-      render(
-        <MapView
-          layers={[iconLayer, polityLayer]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
+      render(mapView({ layers: [iconLayer, polityLayer] }));
       await missing()('basemap-sprite');
 
       expect(maplibre.map.addImage).not.toHaveBeenCalled();
     });
 
     it('resolves the images of the layers of the latest render', async () => {
-      const { rerender } = render(
-        <MapView
-          layers={[testLayer]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
+      const { rerender } = render(mapView({ layers: [testLayer] }));
 
-      rerender(
-        <MapView
-          layers={[iconLayer]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
+      rerender(mapView({ layers: [iconLayer] }));
       await missing()('pin-birth');
 
       expect(maplibre.map.addImage).toHaveBeenCalledOnce();
@@ -1521,15 +1276,7 @@ describe('MapView', () => {
     // MAP-02
     describe('the basemap image', () => {
       const picture = { height: 512, width: 512 };
-      const view = () =>
-        render(
-          <MapView
-            layers={[testLayer]}
-            mapDay={FIVE}
-            padding={padding}
-            visible={on}
-          />
-        );
+      const view = () => render(mapView({ layers: [testLayer] }));
 
       it('loads the tile once and adds it at one pixel per CSS pixel', async () => {
         maplibre.map.loadImage.mockResolvedValue({ data: picture });
@@ -1560,14 +1307,7 @@ describe('MapView', () => {
         const { rerender } = view();
 
         await missing()('land-texture');
-        rerender(
-          <MapView
-            layers={[polityLayer]}
-            mapDay={NINE}
-            padding={padding}
-            visible={on}
-          />
-        );
+        rerender(mapView({ layers: [polityLayer], mapDay: NINE }));
         await missing()('land-texture');
 
         expect(maplibre.map.loadImage).toHaveBeenCalledOnce();
@@ -1592,14 +1332,7 @@ describe('MapView', () => {
     });
 
     it('stops resolving images on unmount', () => {
-      const { unmount } = render(
-        <MapView
-          layers={[iconLayer]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
+      const { unmount } = render(mapView({ layers: [iconLayer] }));
 
       unmount();
       expect(
@@ -1616,69 +1349,38 @@ describe('MapView', () => {
     });
     const FIRST = { features: [], type: 'FeatureCollection' };
     const SECOND = { features: [], type: 'FeatureCollection' };
+    /** Draws a layer with the first data, then with the second. */
+    const replaceData = (layerOf: (data: object) => Layer) => {
+      const view = render(mapView({ layers: [layerOf(FIRST)] }));
+
+      view.rerender(mapView({ layers: [layerOf(SECOND)] }));
+
+      return view;
+    };
 
     it('does not send the data the style was built with', () => {
-      render(
-        <MapView
-          layers={[dataLayer(FIRST)]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
+      render(mapView({ layers: [dataLayer(FIRST)] }));
 
       expect(maplibre.source.setData).not.toHaveBeenCalled();
     });
 
     it('sends new data once, and not again for a Map date change', () => {
-      const { rerender } = render(
-        <MapView
-          layers={[dataLayer(FIRST)]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
+      const { rerender } = render(mapView({ layers: [dataLayer(FIRST)] }));
       const next = [dataLayer(SECOND)];
 
-      rerender(
-        <MapView layers={next} mapDay={FIVE} padding={padding} visible={on} />
-      );
+      rerender(mapView({ layers: next }));
       expect(maplibre.map.getSource).toHaveBeenCalledWith('test-layer');
       expect(maplibre.source.setData).toHaveBeenCalledExactlyOnceWith(SECOND);
 
-      rerender(
-        <MapView layers={next} mapDay={NINE} padding={padding} visible={on} />
-      );
-      rerender(
-        <MapView
-          layers={[dataLayer(SECOND)]}
-          mapDay={NINE}
-          padding={padding}
-          visible={on}
-        />
-      );
+      rerender(mapView({ layers: next, mapDay: NINE }));
+      rerender(mapView({ layers: [dataLayer(SECOND)], mapDay: NINE }));
       expect(maplibre.source.setData).toHaveBeenCalledOnce();
     });
 
     it('leaves a source that has a URL alone', () => {
-      const { rerender } = render(
-        <MapView
-          layers={[polityLayer]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
+      const { rerender } = render(mapView({ layers: [polityLayer] }));
 
-      rerender(
-        <MapView
-          layers={[{ ...polityLayer }]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
+      rerender(mapView({ layers: [{ ...polityLayer }] }));
       expect(maplibre.source.setData).not.toHaveBeenCalled();
     });
 
@@ -1687,23 +1389,8 @@ describe('MapView', () => {
         ...testLayer,
         sources: { 'test-layer': { data, type: 'raster' } as never },
       });
-      const { rerender } = render(
-        <MapView
-          layers={[raster(FIRST)]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
 
-      rerender(
-        <MapView
-          layers={[raster(SECOND)]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
+      replaceData(raster);
 
       expect(maplibre.source.setData).not.toHaveBeenCalled();
     });
@@ -1711,28 +1398,11 @@ describe('MapView', () => {
     it('waits for the style to load before it sends data', () => {
       maplibre.map.isStyleLoaded.mockReturnValue(false);
 
-      const { rerender, unmount } = render(
-        <MapView
-          layers={[dataLayer(FIRST)]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
+      const { unmount } = replaceData(dataLayer);
 
-      rerender(
-        <MapView
-          layers={[dataLayer(SECOND)]}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
-      );
       expect(maplibre.source.setData).not.toHaveBeenCalled();
 
-      for (const [event, onLoad] of maplibre.map.once.mock.calls) {
-        if (event === 'load') onLoad();
-      }
+      fireLoad();
 
       expect(maplibre.source.setData).toHaveBeenCalledExactlyOnceWith(SECOND);
       unmount();
@@ -1745,13 +1415,9 @@ describe('MapView', () => {
       onData,
       onError,
       ...render(
-        <MapView
-          layers={layers}
-          lookupSource={{ attempt: 0, id: 'polities', onData, onError }}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
+        mapView({
+          lookupSource: { attempt: 0, id: 'polities', onData, onError },
+        })
       ),
     });
     const fireError = (sourceId: string) => {
@@ -1783,9 +1449,7 @@ describe('MapView', () => {
 
       expect(maplibre.source.getData).not.toHaveBeenCalled();
 
-      for (const [event, onLoad] of maplibre.map.once.mock.calls) {
-        if (event === 'load') onLoad();
-      }
+      fireLoad();
 
       await vi.waitFor(() => expect(onData).toHaveBeenCalledWith(DATA));
     });
@@ -1852,18 +1516,14 @@ describe('MapView', () => {
 
       await vi.waitFor(() => expect(onData).toHaveBeenCalledOnce());
       rerender(
-        <MapView
-          layers={layers}
-          lookupSource={{
+        mapView({
+          lookupSource: {
             attempt: 0,
             id: 'other',
             onData,
             onError: vi.fn(),
-          }}
-          mapDay={FIVE}
-          padding={padding}
-          visible={on}
-        />
+          },
+        })
       );
 
       await vi.waitFor(() => expect(onData).toHaveBeenCalledTimes(2));
@@ -1877,15 +1537,10 @@ describe('MapView', () => {
 
         const onData = vi.fn();
         const onError = vi.fn();
-        const view = (attempt: number) => (
-          <MapView
-            layers={layers}
-            lookupSource={{ attempt, id: 'polities', onData, onError }}
-            mapDay={FIVE}
-            padding={padding}
-            visible={on}
-          />
-        );
+        const view = (attempt: number) =>
+          mapView({
+            lookupSource: { attempt, id: 'polities', onData, onError },
+          });
         const { rerender, unmount } = render(view(0));
 
         return { onData, onError, rerender: () => rerender(view(1)), unmount };
@@ -1974,16 +1629,7 @@ describe('MapView', () => {
     const loaded = (sourceId: string, isSourceLoaded = true) =>
       act(() => handlers('sourcedata')[0]({ isSourceLoaded, sourceId }));
     const idle = () => act(() => handlers('idle')[0]());
-    const show = () =>
-      render(
-        <MapView
-          layers={layers}
-          mapDay={FIVE}
-          onLoad={onLoad}
-          padding={padding}
-          visible={on}
-        />
-      );
+    const show = () => render(mapView({ onLoad }));
 
     beforeEach(() => onLoad.mockClear());
 

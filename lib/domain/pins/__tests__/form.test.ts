@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { itGivesInvalid } from '@ks/lib/domain/forms/__tests__/invalid.ts';
 import { checkPin, checkPinUpdate } from '@ks/lib/domain/pins/form.mts';
 
 const PIN = '00000000-0000-4000-8000-0000000000a1';
@@ -32,10 +33,15 @@ const placeChangeOf = (result: ReturnType<typeof checkPinUpdate>) =>
   };
 const NO_NEW_PLACE = { newPlace: undefined, placeIdOnPin: false, version: 3 };
 
+type Check = typeof checkPin | typeof checkPinUpdate;
+
 // The name is trimmed and sits on neither the Pin nor the new Place.
-const expectNameTrimmed = (
-  result: ReturnType<typeof checkPin> | ReturnType<typeof checkPinUpdate>
-) => {
+const expectNameTrimmed = (check: Check, input: { place: object }) => {
+  const result = check({
+    ...input,
+    place: { ...input.place, name: ' Rietfontein ' },
+  });
+
   expect(result.ok && result.value.name).toBe('Rietfontein');
   expect(result.ok && 'name' in result.value.pin).toBe(false);
   expect(
@@ -188,12 +194,7 @@ describe('checkPin', () => {
     ['a new point', point],
     ['an existing Place', { id: PLACE, kind: 'existing' }],
   ])('returns the trimmed name of %s', (_what, place) => {
-    const result = checkPin({
-      ...valid,
-      place: { ...place, name: ' Rietfontein ' },
-    });
-
-    expectNameTrimmed(result);
+    expectNameTrimmed(checkPin, { ...valid, place });
   });
 
   it('returns no name when the client sends none', () => {
@@ -209,12 +210,10 @@ describe('checkPin', () => {
     expect(checkPin(withPlace({ name: 'x'.repeat(200) })).ok).toBe(true);
   });
 
-  it.each([
+  itGivesInvalid(checkPin, [
     ['an empty name', withPlace({ name: '' })],
     ['a NUL in the name', withPlace({ name: 'a\0b' })],
-  ])('gives invalid for %s', (_what, input) => {
-    expect(checkPin(input)).toEqual({ error: 'invalid', ok: false });
-  });
+  ]);
 
   it('gives every field error at once', () => {
     expect(
@@ -240,7 +239,7 @@ describe('checkPin', () => {
   });
 
   // Plan D2: an input that the form already stops gives invalid for the whole input.
-  it.each([
+  itGivesInvalid(checkPin, [
     ['a bad Pin id', { ...valid, id: 'nope' }],
     ['a bad Person id', { ...valid, personId: 'nope' }],
     ['a bad Place id', withPlace({ id: 'nope' })],
@@ -259,9 +258,7 @@ describe('checkPin', () => {
     ['a NUL in the address', { ...valid, address: 'a\0b' }],
     ['no object', 'Ana'],
     ['a bad id with a field error', { ...valid, date: 'SOMETIME', id: 'nope' }],
-  ])('gives invalid for %s', (_what, input) => {
-    expect(checkPin(input)).toEqual({ error: 'invalid', ok: false });
-  });
+  ]);
 });
 
 // PIN-01, PIN-04
@@ -275,12 +272,10 @@ describe('checkPin on input of the wrong type', () => {
     );
   });
 
-  it.each([
+  itGivesInvalid(checkPin, [
     ['a date that is not text', { ...valid, date: 5 }],
     ['an address that is not text', { ...valid, address: 5 }],
-  ])('gives invalid for %s', (_what, input) => {
-    expect(checkPin(input)).toEqual({ error: 'invalid', ok: false });
-  });
+  ]);
 });
 
 const update = {
@@ -351,12 +346,7 @@ describe('checkPinUpdate', () => {
     ],
     ['"stays"', stays],
   ])('returns the trimmed name of %s', (_what, input) => {
-    const result = checkPinUpdate({
-      ...input,
-      place: { ...input.place, name: ' Rietfontein ' },
-    });
-
-    expectNameTrimmed(result);
+    expectNameTrimmed(checkPinUpdate, input);
   });
 
   it('returns no name when the client sends none', () => {

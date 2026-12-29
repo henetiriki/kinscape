@@ -19,6 +19,12 @@ const ALL = () => true;
 const first = (pins: MapPin[], keeps: (pin: MapPin) => boolean = ALL) =>
   firstPinOf(pins, keeps, EVENT_WINDOW_YEARS, LAST);
 
+/** The first of two Pins, for each order of the list. */
+const firstInBothOrders = (a: MapPin, b: MapPin) => [
+  first([a, b]),
+  first([b, a]),
+];
+
 describe('firstPinOf', () => {
   it('gives none for a Person with no Pin', () => {
     expect(first([])).toEqual({ kind: 'none' });
@@ -59,8 +65,10 @@ describe('firstPinOf', () => {
       id: 'a2',
     });
 
-    expect(first([open, closed])).toMatchObject({ pin: closed });
-    expect(first([closed, open])).toMatchObject({ pin: closed });
+    expect(firstInBothOrders(open, closed)).toMatchObject([
+      { pin: closed },
+      { pin: closed },
+    ]);
   });
 
   it('puts the lower id first when the span is the same', () => {
@@ -74,14 +82,12 @@ describe('firstPinOf', () => {
   it.each(BAPTISM_ID_ORDERS)(
     'puts the earlier of two Baptisms before the birth first, for ids %s and %s',
     (idOf1848, idOf1849) => {
-      const { early, late } = baptismsBeforeBirth(
-        (id, date, life) => pinOf('baptism', 'EXACT', date, { id, life }),
-        idOf1848,
-        idOf1849
-      );
+      const { early, late } = baptismsBeforeBirth(pinOf, idOf1848, idOf1849);
 
-      expect(first([late, early])).toMatchObject({ pin: early });
-      expect(first([early, late])).toMatchObject({ pin: early });
+      expect(firstInBothOrders(late, early)).toMatchObject([
+        { pin: early },
+        { pin: early },
+      ]);
     }
   );
 

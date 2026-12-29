@@ -64,6 +64,25 @@ export const configShapesOf = (ids: readonly string[]) =>
     .flatMap(({ shapes }) => shapes)
     .toSorted((a, b) => a.from.localeCompare(b.from));
 
+/** The shapes of the Polities in `ids` that start before a day, in the order of `sortedShapesOf`. */
+export const shapesBefore = (ids: readonly string[], date: string) =>
+  sortedShapesOf(ids).filter(({ validFrom }) => validFrom < toDay(date));
+
+/** The config shapes of the Polities in `ids` that start before a day, in date order. */
+export const configShapesBefore = (ids: readonly string[], date: string) =>
+  configShapesOf(ids).filter(({ from }) => from < date);
+
+/** The source and the precision of each config shape, and whether its note names a page as `page` matches it. */
+export const citationsOf = (
+  configs: ReturnType<typeof configShapesOf>,
+  page: RegExp
+) =>
+  configs.map(({ note, precision, source }) => ({
+    page: page.test(note),
+    precision,
+    source,
+  }));
+
 /** The note of the shape of a Polity that starts on `from`. */
 export const noteOf = (polity: string, from: string) =>
   configShapesOf([polity]).find(shape => shape.from === from)!.note;
@@ -149,6 +168,23 @@ export const areasAt = (place: Position, date: string) =>
     .map(({ polity }) => polity)
     .toSorted((a, b) => a.localeCompare(b));
 
+/** The first day of each area of a Polity in `areas`. */
+export const startsOf = (areas: typeof AREAS, polity: string) =>
+  areas
+    .filter(area => area.polity === polity)
+    .map(({ validFrom }) => fromDay(validFrom));
+
+/** Check that each area has low confidence, and that `sources` are the sources of the areas, each with a row. */
+export const expectLowAndSourced = (areas: typeof AREAS, sources: string[]) => {
+  expect(new Set(areas.map(({ confidence }) => confidence))).toEqual(
+    new Set(['low'])
+  );
+  expect(new Set(areas.map(({ source }) => source))).toEqual(new Set(sources));
+  expect(DATA.sources.map(({ id }) => id)).toEqual(
+    expect.arrayContaining(sources)
+  );
+};
+
 /** The popup rows at a place on a date. */
 export const rowsAt = ([latitude, longitude]: Position, date: string) =>
   chainOn({ latitude, longitude }, toDay(date), DATA);
@@ -226,22 +262,18 @@ export const expectHoldsOnNotOff = (
   expect(holds(polity, place, off)).toBe(false);
 };
 
-/** The day before the first day of a new group, and its first day. */
-export const daysOf = (rows: AreaRow[], polity: string) => {
+/** Check that the map draws `polity` on the first day that `rows` gives it, and not on the day before. */
+export const expectDrawnFromFirstDay = (
+  polity: string,
+  rows: AreaRow[],
+  drawn: (date: string) => string[]
+) => {
   const first = rows
     .filter(([id]) => id === polity)
     .map(([, from]) => from)
     .toSorted()[0];
+  const before = fromDay(asDay(toDay(first) - 1));
 
-  return [fromDay(asDay(toDay(first) - 1)), first];
-};
-
-/** Check that the map draws `polity` on its first day and not on the day before. */
-export const expectDrawnFromFirstDay = (
-  polity: string,
-  [before, first]: string[],
-  drawn: (date: string) => string[]
-) => {
   expect([before, first].map(day => drawn(day).includes(polity))).toEqual([
     false,
     true,

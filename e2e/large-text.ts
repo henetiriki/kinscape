@@ -49,28 +49,34 @@ export const cutOffNow = (page: Page) =>
 
         return range.getBoundingClientRect();
       });
-      const text = {
-        bottom: Math.max(...rects.map(rect => rect.bottom)),
-        left: Math.min(...rects.map(rect => rect.left)),
-        right: Math.max(...rects.map(rect => rect.right)),
-        top: Math.min(...rects.map(rect => rect.top)),
-      };
+      const edges = (side: 'bottom' | 'left' | 'right' | 'top') =>
+        rects.map(rect => rect[side]);
+      // How far the text goes past the padding box on one axis, at the end where it goes furthest.
+      const past = (
+        start: number,
+        size: number,
+        [from, to]: ['left', 'right'] | ['top', 'bottom']
+      ) =>
+        Math.max(
+          start - Math.min(...edges(from)),
+          Math.max(...edges(to)) - (start + size)
+        );
       const name = `${node.tagName.toLowerCase()}.${String(node.getAttribute('class')).split(' ')[0]}`;
       const axes = [
         {
           axis: 'x',
-          by: Math.max(
-            box.left + node.clientLeft - text.left,
-            text.right - (box.left + node.clientLeft + node.clientWidth)
-          ),
+          by: past(box.left + node.clientLeft, node.clientWidth, [
+            'left',
+            'right',
+          ]),
           cuts: CUTS.includes(style.overflowX),
         },
         {
           axis: 'y',
-          by: Math.max(
-            box.top + node.clientTop - text.top,
-            text.bottom - (box.top + node.clientTop + node.clientHeight)
-          ),
+          by: past(box.top + node.clientTop, node.clientHeight, [
+            'top',
+            'bottom',
+          ]),
           cuts: CUTS.includes(style.overflowY),
         },
       ];

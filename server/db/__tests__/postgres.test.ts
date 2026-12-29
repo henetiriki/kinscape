@@ -12,6 +12,12 @@ const version = async (db: ReturnType<typeof contractDb>['fresh']) => {
   return { handle, version: rows[0]?.version };
 };
 
+const expectNoTrees = async (
+  db: Awaited<ReturnType<ReturnType<typeof contractDb>['fresh']>>
+) => {
+  expect(await db.selectFrom('tree').selectAll().execute()).toEqual([]);
+};
+
 // NFR-09
 describe('contractDb', () => {
   if (inject('backend') === 'pglite') {
@@ -20,7 +26,7 @@ describe('contractDb', () => {
       const { handle, version: found } = await version(shared.fresh);
 
       expect(found).toMatch(/PGlite/);
-      expect(await handle.selectFrom('tree').selectAll().execute()).toEqual([]);
+      await expectNoTrees(handle);
 
       await handle.destroy();
       await shared.close();
@@ -79,7 +85,7 @@ describe('contractDb', () => {
           /^The database closed an idle connection \(\w+\)$/
         )
       );
-      expect(await db.selectFrom('tree').selectAll().execute()).toEqual([]);
+      await expectNoTrees(db);
 
       await db.destroy();
       await admin.destroy();
@@ -101,16 +107,14 @@ describe('contractDb', () => {
       expect(await db.selectFrom('tree').select('name').execute()).toHaveLength(
         1
       );
-      expect(await elsewhere.selectFrom('tree').selectAll().execute()).toEqual(
-        []
-      );
+      await expectNoTrees(elsewhere);
 
       // A new handle on the same database starts empty again, with the tables migrated.
       await db.destroy();
 
       const again = await first.fresh();
 
-      expect(await again.selectFrom('tree').selectAll().execute()).toEqual([]);
+      await expectNoTrees(again);
 
       await again.destroy();
       await elsewhere.destroy();

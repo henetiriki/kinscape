@@ -37,20 +37,24 @@ const fonts = systemFonts(files, raw);
 const system = systemTokens(raw, fonts);
 const ranges = Object.fromEntries(fonts.map(({ file }) => [file, 'U+0000']));
 
+const GROUPS = [
+  'border',
+  'breakpoint',
+  'color',
+  'focus',
+  'layout',
+  'motion',
+  'radius',
+  'shadow',
+  'size',
+  'spacing',
+  'z',
+] as const;
+
 const all = (tokens: SystemTokens) =>
-  [
-    ...tokens.color.tokens,
-    ...tokens.spacing.tokens,
-    ...tokens.radius.tokens,
-    ...tokens.shadow.tokens,
-    ...tokens.size.tokens,
-    ...tokens.border.tokens,
-    ...tokens.focus.tokens,
-    ...tokens.motion.tokens,
-    ...tokens.layout.tokens,
-    ...tokens.breakpoint.tokens,
-    ...tokens.z.tokens,
-  ].toSorted((a, b) => a.name.localeCompare(b.name));
+  GROUPS.flatMap(group => tokens[group].tokens).toSorted((a, b) =>
+    a.name.localeCompare(b.name)
+  );
 
 describe('systemTokens', () => {
   it('carries every token that has a note, resolved to its value, with its note', () => {
@@ -611,6 +615,12 @@ describe('designSections', () => {
 
 describe('systemIndex', () => {
   const index = systemIndex('abc1234', '2026-10-31T10:00:00.000Z');
+  const emptyGroup = (name: string, tile: string) => ({
+    files: {},
+    name,
+    order: [],
+    tile,
+  });
 
   it('is synced from code, with the two asset groups', () => {
     expect(index).toMatchObject({
@@ -626,8 +636,8 @@ describe('systemIndex', () => {
       v: 3,
     });
     expect(index.assetGroups).toEqual({
-      Icons: { files: {}, name: 'Icons', order: [], tile: 'xs' },
-      Logos: { files: {}, name: 'Logos', order: [], tile: 'l' },
+      Icons: emptyGroup('Icons', 'xs'),
+      Logos: emptyGroup('Logos', 'l'),
     });
   });
 

@@ -4,7 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { Database } from '@ks/server/db/types.ts';
 
-import { scriptDb } from '@ks/scripts/__tests__/script-db';
+import {
+  expectOpensDirectUrl,
+  scriptDb,
+} from '@ks/scripts/__tests__/script-db';
 import { run } from '@ks/scripts/account-add.mts';
 
 const env = { KINSCAPE_DATABASE_DIRECT_URL: 'postgres://direct@localhost/db' };
@@ -19,15 +22,22 @@ const snapshot = async (db: Kysely<Database>) => ({
   trees: await db.selectFrom('tree').selectAll().orderBy('id').execute(),
 });
 
+// A database with the first Account and its Tree, and what it holds.
+const withFirstAccount = async () => {
+  const db = await migrated();
+
+  await run([SUBJECT_A, 'Tree A'], env, () => db);
+
+  return { before: await snapshot(db), db };
+};
+
 // NFR-09
 describe('account-add run', () => {
   it('creates an Account and Tree, prints the ids and opens the direct URL', async () => {
     const db = await migrated();
-    const open = vi.fn(() => db);
 
-    expect(await run([SUBJECT_A, 'Tree A'], env, open)).toBe(0);
-    expect(open).toHaveBeenCalledExactlyOnceWith(
-      'postgres://direct@localhost/db'
+    await expectOpensDirectUrl(db, open =>
+      run([SUBJECT_A, 'Tree A'], env, open)
     );
     expect(console.log).toHaveBeenCalledWith(
       expect.stringMatching(/^Account [0-9a-f-]{36}, Tree [0-9a-f-]{36}$/)
@@ -39,28 +49,23 @@ describe('account-add run', () => {
   });
 
   it('leaves the first Tree unchanged when a second Account is added', async () => {
-    const db = await migrated();
-
-    await run([SUBJECT_A, 'Tree A'], env, () => db);
-
-    const before = await snapshot(db);
+    const { before, db } = await withFirstAccount();
 
     expect(await run([SUBJECT_B, 'Tree B'], env, () => db)).toBe(0);
 
     const after = await snapshot(db);
 
-    expect(after.accounts).toEqual(expect.arrayContaining(before.accounts));
-    expect(after.trees).toEqual(expect.arrayContaining(before.trees));
-    expect(after.links).toEqual(expect.arrayContaining(before.links));
+    for (const table of ['accounts', 'trees', 'links'] as const) {
+      expect<unknown[]>(after[table], table).toEqual(
+        expect.arrayContaining<unknown>(before[table])
+      );
+    }
+
     expect(after.accounts).toHaveLength(2);
   });
 
   it('exits 1, naming the clash, when the Account exists', async () => {
-    const db = await migrated();
-
-    await run([SUBJECT_A, 'Tree A'], env, () => db);
-
-    const before = await snapshot(db);
+    const { before, db } = await withFirstAccount();
 
     expect(await run([SUBJECT_A, 'Other'], env, () => db)).toBe(1);
     expect(console.error).toHaveBeenCalledWith(

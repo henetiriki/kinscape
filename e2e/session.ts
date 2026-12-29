@@ -19,16 +19,24 @@ export const OWN_SESSION = {
   viewport: { height: 800, width: 1280 },
 };
 
-// Signs in through the form and waits for the map route.
-export const submitSignIn = async (
+/** Fills the sign-in form that the page shows, and sends it. */
+export const sendSignIn = async (
   page: Page,
   { email, password }: { email: string; password: string }
 ) => {
-  await page.goto('/sign-in');
-  await settled(page);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
+};
+
+// Signs in through the form and waits for the map route.
+export const submitSignIn = async (
+  page: Page,
+  credentials: { email: string; password: string }
+) => {
+  await page.goto('/sign-in');
+  await settled(page);
+  await sendSignIn(page, credentials);
   await page.waitForURL(url => url.pathname === '/');
 };
 

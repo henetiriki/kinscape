@@ -12,6 +12,7 @@ import {
   routeMaria,
   zoomOf,
 } from '@ks/e2e/maria-pin';
+import { PHONE_VIEW } from '@ks/e2e/phone';
 import { settled } from '@ks/e2e/settled';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
@@ -174,7 +175,7 @@ test.describe('the person search on the researcher Tree', () => {
   });
 
   test.describe('on a phone', () => {
-    test.use({ viewport: { height: 844, width: 392 } });
+    test.use(PHONE_VIEW);
 
     const pill = (page: Page) =>
       page.getByRole('combobox', { name: 'Search people and places' });

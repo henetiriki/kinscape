@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { TestWindow } from '@ks/e2e/types';
 
 import { drawnPins, goTo } from '@ks/e2e/map-points';
+import { PHONE } from '@ks/e2e/phone';
 import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
@@ -67,7 +68,7 @@ test.describe('the researcher Tree with a Pin of each Event type', () => {
 
   // EXP-01: a phone uses the same filters. Its Pins row sits in the Layers sheet.
   test.describe('on a phone', () => {
-    test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
+    test.use(PHONE);
 
     // EXP-01: the Layers sheet ends its Pins group with the field.
     test('sits in the Layers sheet with 5 selected', async ({ page }) => {

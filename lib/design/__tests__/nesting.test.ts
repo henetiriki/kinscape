@@ -1,10 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { trackedFiles } from '@ks/scripts/tracked-files.mts';
-
-const root = join(import.meta.dirname, '../../..');
+import { cssModuleProblems } from '@ks/lib/design/__tests__/repo-files.ts';
 
 type Rule = { body: string; selector: string };
 
@@ -147,14 +143,6 @@ describe('nestingProblems', () => {
 
 describe('the repo', () => {
   it('has no nested part with a wrong rounding', () => {
-    const problems = trackedFiles()
-      .filter(file => file.endsWith('.module.css'))
-      .flatMap(file =>
-        nestingProblems(readFileSync(join(root, file), 'utf8')).map(
-          problem => `${file}: ${problem}`
-        )
-      );
-
-    expect(problems).toEqual([]);
+    expect(cssModuleProblems(nestingProblems)).toEqual([]);
   });
 });

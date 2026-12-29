@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { onlyButton } from '@ks/__tests__/row-button';
+import { HENDRIK } from '@ks/app/components/actions/__tests__/row-person';
 import { expectRowStates } from '@ks/app/components/actions/__tests__/rowStates';
 import { PickerRow } from '@ks/app/components/actions/PickerRow';
 
@@ -16,17 +17,7 @@ const css = read('pickRow.module.css');
 const frameCss = read('row.module.css');
 
 const row = (props: Partial<Parameters<typeof PickerRow>[0]> = {}) =>
-  render(
-    <PickerRow
-      born='1832'
-      bornReading='In 1832'
-      died='1899'
-      diedReading='In 1899'
-      givenNames='Hendrik Willem'
-      surname='Botha'
-      {...props}
-    />
-  );
+  render(<PickerRow {...HENDRIK} {...props} />);
 
 // PPL-02
 describe('a picker row', () => {

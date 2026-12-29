@@ -1,3 +1,6 @@
+// An issue that a PR closes. `repo` is `owner/repo` of the issue, for one in another repository.
+export type ClosedIssue = { number: number; repo?: string };
+
 // A job of a workflow, as the tests read it from the YAML.
 export type Job = {
   concurrency?: { group: string; queue?: string } | string;
@@ -24,6 +27,9 @@ export type Step = {
   uses?: string;
   with?: Record<string, unknown>;
 };
+
+// The arguments and the environment of one run of a script.
+export type UsageRow = [string[], Record<string, string | undefined>];
 
 // A Boundary version of a test fixture. A missing field gets a valid value.
 export type Version = {

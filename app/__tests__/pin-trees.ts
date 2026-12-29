@@ -19,6 +19,19 @@ export const addPerson = (
   surname = 'Smit a'
 ) => tree.persons.create({ givenNames, id, surname } as never);
 
+/** The input of the baptism Pin that each seeded Tree holds, with this id and Place. */
+export const baptismPin = (id: string, placeId: string) =>
+  pinInputSchema.parse({
+    address: '1 Church Street',
+    date: '1850',
+    eventType: 'baptism',
+    id,
+    notes: 'A private note',
+    personId: PERSON,
+    placeId,
+    sources: 'A parish register',
+  });
+
 /**
  * Two Accounts, `a` and `b`, each with a Tree that holds one Person, one Place and one Pin. The Place
  * of `a` is at `latitudeA` and the Place of `b` at `latitudeB`. All data is synthetic.
@@ -39,18 +52,7 @@ const seedTrees = async (latitudeA = -33.9, latitudeB = -26.2) => {
       longitude: 18.4,
       precision: 'town',
     } as never);
-    await tree.pins.create(
-      pinInputSchema.parse({
-        address: '1 Church Street',
-        date: '1850',
-        eventType: 'baptism',
-        id: pin,
-        notes: 'A private note',
-        personId: PERSON,
-        placeId: PLACE,
-        sources: 'A parish register',
-      })
-    );
+    await tree.pins.create(baptismPin(pin, PLACE));
   }
 
   return accounts;

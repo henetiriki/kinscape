@@ -6,12 +6,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PersonSummary } from '@ks/lib/domain/persons/types';
 
 import { phoneViewport } from '@ks/__tests__/phone-viewport';
+import { router } from '@ks/features/people/components/__tests__/router-mock';
 import { PeopleList } from '@ks/features/people/components/PeopleList';
 import { person as summary } from '@ks/lib/domain/persons/__tests__/person';
-
-const refresh = vi.hoisted(() => vi.fn());
-
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 
 // The names of a Person that a test leaves out.
 const person = (fields: Partial<PersonSummary>) =>
@@ -250,7 +247,7 @@ describe('PeopleList', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(refresh).toHaveBeenCalledOnce();
+    expect(router.refresh).toHaveBeenCalledOnce();
   });
 
   describe('on a phone', () => {

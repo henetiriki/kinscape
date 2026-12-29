@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
-import { phoneScreen } from '@ks/app/screens/__tests__/dev-screen';
+import { phoneScreen, titlesOf } from '@ks/app/screens/__tests__/dev-screen';
 import ConflictPage, {
   metadata as conflict,
 } from '@ks/app/screens/place-names/conflict/page';
@@ -134,14 +134,9 @@ it('closes the dialog of an unchanged form on Cancel with no question', async ()
 });
 
 it('titles each page', () => {
-  expect([
-    metadata.title,
-    empty.title,
-    errors.title,
-    saveFailed.title,
-    leave.title,
-    conflict.title,
-  ]).toEqual([
+  expect(
+    titlesOf(metadata, empty, errors, saveFailed, leave, conflict)
+  ).toEqual([
     'Place names',
     'Place names, no name yet',
     'Place names, errors',

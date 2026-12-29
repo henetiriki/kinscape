@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import type { ClosedIssue } from '@ks/scripts/__tests__/types';
 import type { Gh } from '@ks/scripts/types.ts';
 
+import { closingReferences } from '@ks/scripts/__tests__/closing-issues';
 import { muteConsole } from '@ks/scripts/__tests__/console';
+import { editArgs, labelSwap } from '@ks/scripts/__tests__/issue-labels';
 import { run } from '@ks/scripts/issue-status.mts';
 
 const REPO = 'owner/repo';
@@ -11,19 +14,12 @@ const DEV = 'status: ready-for-dev';
 const AGENT = 'status: ready-for-agent';
 const TRY = '## For the PO\n\nOpen the map and drag the slider.';
 
-type Pr = {
-  body: null | string;
-  draft: boolean;
-  head: { repo: { full_name: string } | null };
-  labels: { name: string }[];
-  number: number;
-  title: string;
-};
-
-type Review = { author_association: string; state: string };
+type Event = Parameters<typeof run>[1];
+type Pr = NonNullable<Event['pull_request']>;
+type Review = NonNullable<Event['review']>;
 
 type World = {
-  closing?: { number: number; repo?: string }[];
+  closing?: ClosedIssue[];
   // Throws when the callback returns true for a gh call's arguments.
   fail?: (args: string[]) => boolean;
   files?: { filename: string; previous_filename?: string }[];
@@ -76,13 +72,7 @@ describe('run', () => {
 
       if (args[0] === 'pr') {
         return JSON.stringify({
-          closingIssuesReferences: closing.map(({ number, repo = REPO }) => ({
-            number,
-            repository: {
-              name: repo.split('/')[1],
-              owner: { login: repo.split('/')[0] },
-            },
-          })),
+          closingIssuesReferences: closingReferences(closing, REPO),
         });
       }
 
@@ -114,9 +104,11 @@ describe('run', () => {
     return run({ GH_REPO: REPO, GITHUB_EVENT_NAME: name }, payload, gh);
   };
 
-  const edits = () => gh.mock.calls.filter(([args]) => args[1] === 'edit');
+  const edited = () => editArgs(gh);
 
-  const edited = () => edits().map(([args]) => args);
+  // Runs for a plan PR that opens and closes #8, which has this Type and these labels.
+  const openPlanPr = (names: string[]) =>
+    exec('pull_request', event('opened', planPr()), { issues: { 8: names } });
 
   describe('usage', () => {
     it.each(['', 'no-slash', 'a/b/c'])('rejects GH_REPO %j', repo => {
@@ -147,14 +139,8 @@ describe('run', () => {
 
   describe('the table', () => {
     it('row 1: a plan PR opening moves its issue to ready-for-dev', () => {
-      expect(
-        exec('pull_request', event('opened', planPr()), {
-          issues: { 8: ['Spec', AGENT] },
-        })
-      ).toBe(0);
-      expect(edited()).toEqual([
-        ['issue', 'edit', '8', '--remove-label', AGENT, '--add-label', DEV],
-      ]);
+      expect(openPlanPr(['Spec', AGENT])).toBe(0);
+      expect(edited()).toEqual([labelSwap('8', AGENT, DEV)]);
     });
 
     it('row 1: a hand-back plan PR opening does the same', () => {
@@ -164,9 +150,7 @@ describe('run', () => {
         { issues: { 8: ['Chore', AGENT] } }
       );
 
-      expect(edited()).toEqual([
-        ['issue', 'edit', '8', '--remove-label', AGENT, '--add-label', DEV],
-      ]);
+      expect(edited()).toEqual([labelSwap('8', AGENT, DEV)]);
     });
 
     it.each(['OWNER', 'MEMBER', 'COLLABORATOR', 'CONTRIBUTOR', 'NONE'])(
@@ -189,9 +173,7 @@ describe('run', () => {
       'row 2: a user-visible Spec PR (%s %s) moves to ready-for-po',
       (name, action) => {
         expect(exec(name, event(action, pr()))).toBe(0);
-        expect(edited()).toEqual([
-          ['issue', 'edit', '8', '--remove-label', DEV, '--add-label', PO],
-        ]);
+        expect(edited()).toEqual([labelSwap('8', DEV, PO)]);
       }
     );
 
@@ -208,9 +190,7 @@ describe('run', () => {
         issues: { 8: ['Chore', AGENT] },
       });
 
-      expect(edited()).toEqual([
-        ['issue', 'edit', '8', '--remove-label', AGENT, '--add-label', DEV],
-      ]);
+      expect(edited()).toEqual([labelSwap('8', AGENT, DEV)]);
       expect(gh.mock.calls.filter(([args]) => args[0] === 'api')).toHaveLength(
         0
       );
@@ -252,9 +232,7 @@ describe('run', () => {
           { issues: { 8: ['Spec', PO] } }
         );
 
-        expect(edited()).toEqual([
-          ['issue', 'edit', '8', '--remove-label', PO, '--add-label', DEV],
-        ]);
+        expect(edited()).toEqual([labelSwap('8', PO, DEV)]);
       }
     );
 
@@ -330,7 +308,7 @@ describe('run', () => {
       expect(
         exec('pull_request', event('opened', planPr()), { closing: [] })
       ).toBe(0);
-      expect(edits()).toHaveLength(0);
+      expect(edited()).toHaveLength(0);
     });
 
     it('ignores an issue in another repository', () => {
@@ -341,7 +319,7 @@ describe('run', () => {
         ],
       });
 
-      expect(edits()).toHaveLength(0);
+      expect(edited()).toHaveLength(0);
       expect(gh.mock.calls.filter(([args]) => args[1] === 'view')).toHaveLength(
         1
       );
@@ -350,37 +328,27 @@ describe('run', () => {
 
   describe('which issues', () => {
     it('leaves a blocked issue alone', () => {
-      exec('pull_request', event('opened', planPr()), {
-        issues: { 8: ['Spec', 'status: blocked'] },
-      });
+      openPlanPr(['Spec', 'status: blocked']);
 
-      expect(edits()).toHaveLength(0);
+      expect(edited()).toHaveLength(0);
     });
 
     it('changes nothing when the issue is on its target', () => {
-      expect(
-        exec('pull_request', event('opened', planPr()), {
-          issues: { 8: ['Spec', DEV] },
-        })
-      ).toBe(0);
-      expect(edits()).toHaveLength(0);
+      expect(openPlanPr(['Spec', DEV])).toBe(0);
+      expect(edited()).toHaveLength(0);
     });
 
     it.each([[['Intent']], [['bug']], [[]]])(
       'ignores an issue labelled %j',
       labels => {
-        exec('pull_request', event('opened', planPr()), {
-          issues: { 8: [...labels, AGENT] },
-        });
+        openPlanPr([...labels, AGENT]);
 
-        expect(edits()).toHaveLength(0);
+        expect(edited()).toHaveLength(0);
       }
     );
 
     it('removes every other status label, and adds the target', () => {
-      exec('pull_request', event('opened', planPr()), {
-        issues: { 8: ['Spec', 'status: draft', AGENT] },
-      });
+      openPlanPr(['Spec', 'status: draft', AGENT]);
 
       expect(edited()).toEqual([
         [
@@ -398,9 +366,7 @@ describe('run', () => {
     });
 
     it('only adds the target when there is no status label', () => {
-      exec('pull_request', event('opened', planPr()), {
-        issues: { 8: ['Spec'] },
-      });
+      openPlanPr(['Spec']);
 
       expect(edited()).toEqual([['issue', 'edit', '8', '--add-label', DEV]]);
     });
@@ -525,7 +491,7 @@ describe('run', () => {
       expect(console.error).toHaveBeenCalledWith(
         expect.stringContaining('boom')
       );
-      expect(edits()).toHaveLength(0);
+      expect(edited()).toHaveLength(0);
     });
 
     it('goes on to the next issue when reading one fails, and exits 1', () => {

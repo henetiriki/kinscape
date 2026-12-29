@@ -28,10 +28,11 @@ export const inProvider = (children: ReactNode) => (
 export const renderInProvider = (children: ReactNode) =>
   render(inProvider(children));
 
+/** A component that shows its name with the row count, or the error, of one query. */
+type Reader = (props: { name: string }) => ReactNode;
+
 /** Mounts two readers of one query side by side. */
-export const renderTwoReaders = (
-  Reader: (props: { name: string }) => ReactNode
-) =>
+export const renderTwoReaders = (Reader: Reader) =>
   renderInProvider(
     <>
       <Reader name='one' />
@@ -52,7 +53,34 @@ export const waitForText = (
     expect(document.body.textContent).toContain(text);
   }, options);
 
-export const expectNoStoredData = () => {
-  expect(localStorage).toHaveLength(0);
-  expect(sessionStorage).toHaveLength(0);
+/** Mounts one reader and waits until it holds its one row. */
+export const mountOneReader = async (Reader: Reader) => {
+  const view = renderInProvider(<Reader name='one' />);
+
+  await waitForText('one: 1');
+
+  return view;
+};
+
+/** Mounts one reader, then a late one beside it. */
+export const mountLateReader = async (Reader: Reader) => {
+  const { rerender } = await mountOneReader(Reader);
+
+  rerender(
+    inProvider(
+      <>
+        <Reader name='one' />
+        <Reader name='late' />
+      </>
+    )
+  );
+};
+
+/** Refuses each request with `status`, mounts one reader and waits for its error state. */
+export const mountRefusedReader = async (Reader: Reader, status: number) => {
+  fetchStub.mockResolvedValue(new Response(null, { status }));
+
+  renderInProvider(<Reader name='one' />);
+
+  await waitForText('one: error');
 };

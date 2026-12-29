@@ -103,6 +103,19 @@ const PIN = {
   span: { validFrom: toDay('1850-01-01'), validTo: null },
 } as unknown as ListedPin;
 const base = { lastDay: toDay('2026-10-21'), pin: PIN, years: 5 };
+/** What the map gives `rowActionsOf` on a desktop where the filters keep each Pin, with spies. */
+const actionArgs = (over: Partial<Parameters<typeof rowActionsOf>[1]>) => ({
+  close: vi.fn(),
+  keeps: () => true,
+  leave: vi.fn(),
+  messages: { close: vi.fn(), show: vi.fn() } as unknown as Messages,
+  name: () => 'Jan Botha',
+  openPin: vi.fn(),
+  phone: false,
+  remember: vi.fn(),
+  years: 5,
+  ...over,
+});
 
 describe('pinMoveOf', () => {
   const rowClick = { ...base, name: 'Jan Botha', onOpen: vi.fn() };
@@ -174,17 +187,7 @@ describe('rowActionsOf', () => {
       lastDay: toDay('2026-10-21'),
       moveTo: vi.fn(),
     } as unknown as ShellMap;
-    const args = {
-      close: vi.fn(),
-      keeps,
-      leave: vi.fn(),
-      messages: { close: vi.fn(), show: vi.fn() } as unknown as Messages,
-      name: () => 'Jan Botha',
-      openPin: vi.fn(),
-      phone,
-      remember: vi.fn(),
-      years: 5,
-    };
+    const args = actionArgs({ keeps, phone });
 
     return { args, map, ...rowActionsOf(map, args) };
   };
@@ -303,18 +306,7 @@ describe('an Unmapped pin', () => {
     const edit = vi.fn();
     const moveTo = vi.fn();
     const map = { lastDay: base.lastDay, moveTo } as unknown as ShellMap;
-    const { onEdit } = rowActionsOf(map, {
-      close: vi.fn(),
-      edit,
-      keeps: () => true,
-      leave: vi.fn(),
-      messages: { close: vi.fn(), show: vi.fn() } as unknown as Messages,
-      name: () => 'Jan Botha',
-      openPin: vi.fn(),
-      phone: false,
-      remember: vi.fn(),
-      years: 5,
-    });
+    const { onEdit } = rowActionsOf(map, actionArgs({ edit }));
 
     onEdit!(UNMAPPED);
 

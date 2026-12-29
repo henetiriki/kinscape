@@ -66,6 +66,18 @@ const form = (fields: Record<string, string>) => {
   return data;
 };
 
+/** Makes this call of the session store throw, for a browser that has a session cookie. */
+const sessionsDown = (call: 'find' | 'remove') => {
+  adapters.current = {
+    sessions: {
+      [call]: async () => {
+        throw new Error('down');
+      },
+    },
+  };
+  jar.get.mockReturnValue({ value: 'x'.repeat(43) });
+};
+
 const RIGHT = { email: SYNTHETIC.email, password: SYNTHETIC.password };
 
 beforeEach(() => {
@@ -125,14 +137,7 @@ describe('the sign-in page', () => {
   });
 
   it('shows the form when the session store is down', async () => {
-    adapters.current = {
-      sessions: {
-        find: async () => {
-          throw new Error('down');
-        },
-      },
-    };
-    jar.get.mockReturnValue({ value: 'x'.repeat(43) });
+    sessionsDown('find');
 
     render(await SignIn({ searchParams: Promise.resolve({}) }));
 
@@ -207,20 +212,21 @@ describe('signOutAction', () => {
       accountId: SYNTHETIC.accountId,
       email,
     });
-  const ended = () => {
+  /** Signs out a browser with this cookie, and checks the ended cookie and the redirect. */
+  const expectSignedOut = async (cookie?: { value: string }) => {
     const { name, options, value } = endedSessionCookie();
 
-    return [name, value, options];
+    jar.get.mockReturnValue(cookie);
+
+    await expect(signOutAction()).rejects.toThrow('redirect:/sign-in');
+    expect(jar.set).toHaveBeenCalledWith(name, value, options);
   };
 
   it('removes the session, clears the cookie and goes to /sign-in', async () => {
     const token = await start(SYNTHETIC.email);
 
-    jar.get.mockReturnValue({ value: token });
-
-    await expect(signOutAction()).rejects.toThrow('redirect:/sign-in');
+    await expectSignedOut({ value: token });
     expect(jar.get).toHaveBeenCalledWith(SESSION_COOKIE);
-    expect(jar.set).toHaveBeenCalledWith(...ended());
     expect(
       await sessionOf(sessions(), () => new Date(), token)
     ).toBeUndefined();
@@ -235,10 +241,7 @@ describe('signOutAction', () => {
     async (_what, cookie) => {
       const other = await start('other@example.test');
 
-      jar.get.mockReturnValue(cookie);
-
-      await expect(signOutAction()).rejects.toThrow('redirect:/sign-in');
-      expect(jar.set).toHaveBeenCalledWith(...ended());
+      await expectSignedOut(cookie);
       expect(
         await sessionOf(sessions(), () => new Date(), other)
       ).toBeDefined();
@@ -246,14 +249,7 @@ describe('signOutAction', () => {
   );
 
   it('throws and keeps the cookie when the session store is down', async () => {
-    adapters.current = {
-      sessions: {
-        remove: async () => {
-          throw new Error('down');
-        },
-      },
-    };
-    jar.get.mockReturnValue({ value: 'x'.repeat(43) });
+    sessionsDown('remove');
 
     await expect(signOutAction()).rejects.toThrow('down');
     expect(jar.set).not.toHaveBeenCalled();

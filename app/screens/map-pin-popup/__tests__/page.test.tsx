@@ -1,7 +1,12 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
-import { phoneScreen } from '@ks/app/screens/__tests__/dev-screen';
+import {
+  dateShown,
+  phoneScreen,
+  popupPoint,
+  titlesOf,
+} from '@ks/app/screens/__tests__/dev-screen';
 import FailedPage, {
   metadata as failed,
 } from '@ks/app/screens/map-pin-popup/failed/page';
@@ -35,18 +40,13 @@ const sheetGroup = () =>
     name: 'Pin details',
   });
 
-const dateShown = () =>
-  (screen.getByRole('textbox', { name: 'Date shown' }) as HTMLInputElement)
-    .value;
-
 // PIN-02, PIN-05. Data is synthetic.
 it('shows the loaded popup with its row at Example Farm, on 1950-01-01, with the panel of the boards, on a desktop', async () => {
   await show(Page);
 
   const popup = screen.getByRole('dialog', { name: 'Pin details' });
 
-  expect(popup.parentElement?.style.getPropertyValue('--x')).toBe('940px');
-  expect(popup.parentElement?.style.getPropertyValue('--y')).toBe('400px');
+  expect(popupPoint(popup)).toEqual({ x: '940px', y: '400px' });
   within(popup).getByRole('heading', { name: 'Example Person' });
   expect(
     within(popup).getByText('Example Street, Bloemfontein').textContent
@@ -236,17 +236,19 @@ it('shows the inferred line as plain text in the date sheet on a phone, with no 
 });
 
 it('titles each page', () => {
-  expect([
-    inferred.title,
-    metadata.title,
-    range.title,
-    loading.title,
-    failed.title,
-    place.title,
-    place1790.title,
-    place2022.title,
-    placeUnnamed.title,
-  ]).toEqual([
+  expect(
+    titlesOf(
+      inferred,
+      metadata,
+      range,
+      loading,
+      failed,
+      place,
+      place1790,
+      place2022,
+      placeUnnamed
+    )
+  ).toEqual([
     'Pin popup, inferred Place',
     'Pin popup',
     'Pin popup, range',

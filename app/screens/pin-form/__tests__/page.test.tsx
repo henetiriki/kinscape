@@ -1,11 +1,11 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 const addPin = vi.hoisted(() => vi.fn());
 
 vi.mock('@ks/app/@map/useAddPin', () => ({ useAddPin: addPin }));
 
-import '@ks/app/screens/__tests__/dev-screen';
+import { eventWindowRadio } from '@ks/app/screens/__tests__/dev-screen';
 import EditPage, {
   metadata as editMetadata,
 } from '@ks/app/screens/pin-form/edit/page';
@@ -24,13 +24,7 @@ it('puts the button of the add-pin hook in the action slot of the map frame', as
   screen.getByRole('complementary', { name: 'Layers and filters' });
   expect(addPin).toHaveBeenCalledWith(expect.any(Function));
   screen.getByText('8 of 214 shown on this date');
-  expect(
-    (
-      within(
-        screen.getByRole('radiogroup', { name: 'Event window' })
-      ).getByRole('radio', { name: '5' }) as HTMLInputElement
-    ).checked
-  ).toBe(true);
+  expect(eventWindowRadio('5').checked).toBe(true);
 });
 
 it('puts the panel of the hook in the place of the tabbed panel', async () => {

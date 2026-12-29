@@ -12,14 +12,20 @@ const LINE = /^[ \t]*const SOURCES_DIALOG = (\{.*\});$/m;
 // The narrow credits board and the landscape board need only the rows: their Credits reads the attribution of each source.
 const ROWS = /^[ \t]*const SOURCES = (\[.*\]);$/m;
 
+// The JSON of the line that `line` matches in a board, or `undefined` when the board has no such line.
+const jsonOf = (name: string, line: RegExp) => {
+  const board = readFileSync(
+    join(process.cwd(), BOARD_DIR, `${name}.dc.html`),
+    'utf8'
+  );
+
+  return line.exec(board)?.[1];
+};
+
 it.each(['Map-credits-narrow', 'Map-phone-landscape'])(
   'the %s board holds the rows of the Sources dialog',
   name => {
-    const board = readFileSync(
-      join(process.cwd(), BOARD_DIR, `${name}.dc.html`),
-      'utf8'
-    );
-    const [, json] = ROWS.exec(board) ?? [];
+    const json = jsonOf(name, ROWS);
 
     expect(json, `${name}.dc.html has no SOURCES line`).toBeDefined();
     expect(JSON.parse(json!), `${name}.dc.html`).toEqual(sources.sources);
@@ -29,11 +35,7 @@ it.each(['Map-credits-narrow', 'Map-phone-landscape'])(
 it.each(['Map', 'Map-phone-states'])(
   'the %s board holds the words and the rows of the Sources dialog',
   name => {
-    const board = readFileSync(
-      join(process.cwd(), BOARD_DIR, `${name}.dc.html`),
-      'utf8'
-    );
-    const [, json] = LINE.exec(board) ?? [];
+    const json = jsonOf(name, LINE);
 
     expect(json, `${name}.dc.html has no SOURCES_DIALOG line`).toBeDefined();
     expect(JSON.parse(json!), `${name}.dc.html`).toEqual({

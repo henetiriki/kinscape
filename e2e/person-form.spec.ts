@@ -5,6 +5,17 @@ import { expect, test } from '@playwright/test';
 import { createPerson, surname } from '@ks/e2e/person-steps';
 import { settled } from '@ks/e2e/settled';
 
+/** Saves a new Person and opens the edit page of that Person. Gives the surname. */
+const editNewPerson = async (page: Page) => {
+  const family = surname();
+
+  await createPerson(page, family);
+  await page.getByText(`${family}, Ana`, { exact: true }).click();
+  await page.waitForURL(/\/people\/[0-9a-f-]{36}$/);
+
+  return family;
+};
+
 // PPL-01
 test('creating a Person shows the toast and lists them', async ({ page }) => {
   const family = surname();
@@ -19,12 +30,7 @@ test('creating a Person shows the toast and lists them', async ({ page }) => {
 
 // PPL-01
 test('an edit stays after a reload', async ({ page }) => {
-  const family = surname();
-
-  await createPerson(page, family);
-  await page.getByText(`${family}, Ana`, { exact: true }).click();
-  await page.waitForURL(/\/people\/[0-9a-f-]{36}$/);
-
+  const family = await editNewPerson(page);
   const edit = page.url();
 
   await page.getByLabel('Maiden name').fill('Botha');
@@ -44,11 +50,7 @@ test('an edit stays after a reload', async ({ page }) => {
 test('Back to an edit page after a save shows the saved values and saves again', async ({
   page,
 }) => {
-  const family = surname();
-
-  await createPerson(page, family);
-  await page.getByText(`${family}, Ana`, { exact: true }).click();
-  await page.waitForURL(/\/people\/[0-9a-f-]{36}$/);
+  await editNewPerson(page);
   await page.getByLabel('Maiden name').fill('Botha');
   await page.getByRole('button', { name: 'Save' }).click();
   await page.waitForURL(url => url.pathname === '/people');

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { map } from '@ks/design/tokens.generated.ts';
+import { eventGlyphs } from '@ks/features/map/components/__tests__/event-glyphs';
 import { Legend } from '@ks/features/map/components/Legend';
 import { HATCH_LINE } from '@ks/lib/ui/hatch';
 import {
@@ -21,11 +22,8 @@ it('names its heading and the four meanings, then the four Event glyphs', () => 
       .map(row => row.textContent?.trim())
   ).toEqual(['Border as recorded', 'Approximate border', 'Contested claim']);
   screen.getByText('Uncertain date (ABT, BEF, AFT…)');
-  const glyphs = screen
-    .getAllByRole('img', { hidden: true })
-    .filter(glyph => glyph.dataset.event);
 
-  expect(glyphs.map(glyph => glyph.dataset.event)).toEqual([
+  expect(eventGlyphs().map(glyph => glyph.dataset.event)).toEqual([
     'birth',
     'residence',
     'marriage',
@@ -36,11 +34,8 @@ it('names its heading and the four meanings, then the four Event glyphs', () => 
 // NFR-06
 it('draws each Event glyph before its name, with no glyph character', () => {
   const { container } = render(<Legend />);
-  const glyphs = screen
-    .getAllByRole('img', { hidden: true })
-    .filter(glyph => glyph.dataset.event);
   // eslint-disable-next-line testing-library/no-node-access -- the test checks that each glyph's row starts with the glyph
-  const rows = glyphs.map(glyph => glyph.parentElement!);
+  const rows = eventGlyphs().map(glyph => glyph.parentElement!);
 
   expect(rows.map(row => row.textContent?.trim())).toEqual([
     'Birth',

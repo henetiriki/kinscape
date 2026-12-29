@@ -7,56 +7,56 @@ import {
   useReloadPlaces,
 } from '@ks/features/people/query';
 
+/** Makes a reader of a list query. It shows its name with the row count or the error. */
+export const countReader = (
+  useRows: () => { data?: readonly unknown[]; isError: boolean }
+) => {
+  const CountReader = ({ name }: { name: string }) => {
+    const { data, isError } = useRows();
+
+    return (
+      <p>{`${name}: ${isError ? 'error' : (data?.length ?? 'loading')}`}</p>
+    );
+  };
+
+  return CountReader;
+};
+
+/** Makes a button that marks a query as stale, as a save does. */
+export const reloadButton = (useReload: () => () => void, label: string) => {
+  const Reload = () => {
+    const reload = useReload();
+
+    return (
+      <button onClick={() => reload()} type='button'>
+        {label}
+      </button>
+    );
+  };
+
+  return Reload;
+};
+
 /** A reader of the parent links, as the map is. */
-export const LinksReader = ({ name }: { name: string }) => {
-  const { data, isError } = useParentLinks();
-
-  return <p>{`${name}: ${isError ? 'error' : (data?.length ?? 'loading')}`}</p>;
-};
-
-/** A button that marks the parent links as stale, as a Relationship save does. */
-export const ReloadLinksButton = () => {
-  const reload = useReloadParentLinks();
-
-  return (
-    <button onClick={reload} type='button'>
-      Reload links
-    </button>
-  );
-};
+export const LinksReader = countReader(useParentLinks);
 
 /** A reader of the Persons, as the map is: it holds the query while it is mounted. */
-export const PeopleReader = ({ name }: { name: string }) => {
-  const { data, isError } = usePeople();
-
-  return <p>{`${name}: ${isError ? 'error' : (data?.length ?? 'loading')}`}</p>;
-};
+export const PeopleReader = countReader(usePeople);
 
 /** A reader of the named Places, as the map is. */
-export const PlacesReader = ({ name }: { name: string }) => {
-  const { data, isError } = usePlaces();
+export const PlacesReader = countReader(usePlaces);
 
-  return <p>{`${name}: ${isError ? 'error' : (data?.length ?? 'loading')}`}</p>;
-};
+/** A button that marks the parent links as stale, as a Relationship save does. */
+export const ReloadLinksButton = reloadButton(
+  useReloadParentLinks,
+  'Reload links'
+);
 
 /** A button that marks the named Places as stale, as a Pin save does. */
-export const ReloadPlacesButton = () => {
-  const reload = useReloadPlaces();
-
-  return (
-    <button onClick={reload} type='button'>
-      Reload places
-    </button>
-  );
-};
+export const ReloadPlacesButton = reloadButton(
+  useReloadPlaces,
+  'Reload places'
+);
 
 /** A button that marks the Persons as stale, as a Person save does. */
-export const ReloadButton = () => {
-  const reload = useReloadPeople();
-
-  return (
-    <button onClick={reload} type='button'>
-      Reload
-    </button>
-  );
-};
+export const ReloadButton = reloadButton(useReloadPeople, 'Reload');

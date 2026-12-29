@@ -1,5 +1,6 @@
 import type { ExportReads } from '@ks/lib/domain/export/types.ts';
 
+import { addTreeAccounts } from '@ks/__tests__/tree-accounts';
 import { exportReads } from '@ks/lib/domain/export/reads.mts';
 import { parseRelationshipId } from '@ks/lib/domain/ids/ids.mts';
 import { personInputSchema } from '@ks/lib/domain/persons/schemas.mts';
@@ -14,10 +15,6 @@ import {
   placeNamesInputSchema,
 } from '@ks/lib/domain/places/schemas.mts';
 import { relationshipInputSchema } from '@ks/lib/domain/relationships/schemas.mts';
-import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
-import { startSession } from '@ks/server/auth/sessions.mts';
-import { memoryStore } from '@ks/server/trees/memory-store.mts';
-import { openTree } from '@ks/server/trees/repository.mts';
 
 export const ANA = personIdOf('a1');
 export const BEN = personIdOf('a2');
@@ -33,29 +30,8 @@ export const SPOUSES = parseRelationshipId(
  * no Place. The reads are the page reads of the opened Tree.
  */
 export const seedExport = async (): Promise<ExportReads> => {
-  const store = memoryStore();
-  const sessions = memorySessions();
-  const added = await store.addAccount({
-    issuer: 'test',
-    subject: 'a',
-    treeName: 'Tree a',
-  });
-
-  if (!added.ok) {
-    throw new Error('setup failed');
-  }
-
-  const token = await startSession(sessions, () => new Date(), {
-    accountId: added.value.accountId,
-    email: 'a@example.test',
-  });
-  const opened = await openTree({ sessions, store }, token);
-
-  if (!opened.ok) {
-    throw new Error('open failed');
-  }
-
-  const tree = opened.value;
+  const { open } = await addTreeAccounts(['a']);
+  const tree = await open('a');
 
   await tree.persons.create(
     personInputSchema.parse({

@@ -1,16 +1,15 @@
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
-  rmSync,
   utimesSync,
   writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { muteConsole } from '@ks/scripts/__tests__/console';
+import { makeRoot, removeRoot } from '@ks/scripts/__tests__/temp-root';
 import {
   inlineCode,
   parseSessionLog,
@@ -754,14 +753,14 @@ describe('run', () => {
   let dir: string;
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'agent-transcript-'));
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    dir = makeRoot('agent-transcript-');
   });
 
   afterEach(() => {
-    rmSync(dir, { force: true, recursive: true });
-    vi.restoreAllMocks();
+    removeRoot(dir);
   });
+
+  muteConsole();
 
   it('needs the transcript and summary paths', () => {
     expect(run([join(dir, 'in.json')])).toBe(1);
@@ -820,6 +819,12 @@ describe('run', () => {
     const written = () => JSON.parse(readFileSync(output(), 'utf8'));
     const line = (text: string) =>
       logLine(turnLine('m1', 0, { text, type: 'text' }));
+    // Runs with one session log and an output file that holds these events.
+    const runWithLog = (log: string, events: object[]) => {
+      session('a.jsonl', log, 100);
+      writeFileSync(input(), JSON.stringify(events));
+      run([input(), output(), join(dir, 'projects')]);
+    };
 
     it('reads the newest session log when the run has no result event', () => {
       session('old.jsonl', line('old'), 100);
@@ -832,45 +837,32 @@ describe('run', () => {
     });
 
     it('reads the log when the output file holds no result event', () => {
-      session('a.jsonl', line('from log'), 100);
-      writeFileSync(input(), JSON.stringify([init]));
-
-      run([input(), output(), join(dir, 'projects')]);
+      runWithLog(line('from log'), [init]);
 
       expect(written().finalText).toBe('from log');
     });
 
     it('keeps the result event when the run has one', () => {
-      session('a.jsonl', line('from log'), 100);
-      writeFileSync(input(), JSON.stringify([init, result()]));
-
-      run([input(), output(), join(dir, 'projects')]);
+      runWithLog(line('from log'), [init, result()]);
 
       expect(written().finalText).toBe('Done.');
     });
 
     // The events of a finished run have no time, and its session log has.
     it('takes the durations of a finished run from the log, by call id', () => {
-      session(
-        'a.jsonl',
+      runWithLog(
         [turnLine('m1', 0, bashUse('t1', 'npm test')), resultLine('t1', 3)]
           .map(logLine)
           .join('\n'),
-        100
-      );
-      writeFileSync(
-        input(),
-        JSON.stringify([
+        [
           init,
           assistant(
             bashUse('t1', 'npm test'),
             bashUse('t9', 'a call that the log lacks')
           ),
           result(),
-        ])
+        ]
       );
-
-      run([input(), output(), join(dir, 'projects')]);
 
       expect(written().finalText).toBe('Done.');
       expect(written().commands).toEqual([
@@ -880,10 +872,7 @@ describe('run', () => {
     });
 
     it('keeps an output with no result when the log does not parse', () => {
-      session('a.jsonl', 'not json', 100);
-      writeFileSync(input(), JSON.stringify([init]));
-
-      run([input(), output(), join(dir, 'projects')]);
+      runWithLog('not json', [init]);
 
       expect(written().outcome).toBe('no result');
       expect(written().model).toBe('claude-opus-5-5');

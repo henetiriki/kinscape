@@ -16,6 +16,13 @@ const memoryFixtures = async () => {
   return { adapters: appAdapters(), FIXTURES, MARIA, signIn };
 };
 
+/** The environment of a deployment: a database and Supabase, and no memory flag. */
+const stubProviders = () => {
+  vi.stubEnv('KINSCAPE_DATABASE_URL', 'postgres://app@localhost:1/db');
+  vi.stubEnv('KINSCAPE_SUPABASE_URL', 'https://example.supabase.co');
+  vi.stubEnv('KINSCAPE_SUPABASE_PUBLISHABLE_KEY', 'publishable-key');
+};
+
 const expectPersonWritesRefused = async (
   store: TreeStore,
   scope: TreeScope,
@@ -311,9 +318,7 @@ describe('appAdapters', () => {
   });
 
   it('sends a fixture email to Supabase under neither flag', async () => {
-    vi.stubEnv('KINSCAPE_DATABASE_URL', 'postgres://app@localhost:1/db');
-    vi.stubEnv('KINSCAPE_SUPABASE_URL', 'https://example.supabase.co');
-    vi.stubEnv('KINSCAPE_SUPABASE_PUBLISHABLE_KEY', 'publishable-key');
+    stubProviders();
 
     const { appAdapters } = await import('@ks/server/adapters.mts');
     const { FIXTURES } = await import('@ks/server/auth/fixtures.mts');
@@ -383,9 +388,7 @@ describe('appAdapters', () => {
   });
 
   it('uses Supabase and the database otherwise', async () => {
-    vi.stubEnv('KINSCAPE_DATABASE_URL', 'postgres://app@localhost:1/db');
-    vi.stubEnv('KINSCAPE_SUPABASE_URL', 'https://example.supabase.co');
-    vi.stubEnv('KINSCAPE_SUPABASE_PUBLISHABLE_KEY', 'publishable-key');
+    stubProviders();
 
     const { appAdapters } = await import('@ks/server/adapters.mts');
     const fetch = vi

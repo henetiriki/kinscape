@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { box } from '@ks/e2e/box';
 import { LARGE_TEXT } from '@ks/e2e/large-text';
 import {
   clickPopup,
@@ -14,6 +15,11 @@ import {
 } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
+import {
+  sliderMax,
+  sliderPlace,
+  todayDay,
+} from '@ks/lib/domain/map/map-date.mts';
 
 const slider = (page: Page) => page.getByRole('slider', { name: 'Map date' });
 
@@ -307,6 +313,161 @@ test('date keys and "/" work from the map, the slider and Month', async ({
   await page.getByRole('checkbox', { exact: true, name: 'Polities' }).focus();
   await page.keyboard.press('/');
   await expect(search).toBeFocused();
+});
+
+const NOTES: [string, string][] = [
+  ['1900-05-23', ''],
+  ['1900-05-24', '1 contested claim on this date'],
+  ['1900-09-01', '2 contested claims on this date'],
+  ['1902-05-30', '2 contested claims on this date'],
+  ['1902-05-31', ''],
+];
+
+// BND-04: the note counts the contested areas of the data on each date of the Spec.
+test('the note shows the count of contested areas on each map date', async ({
+  page,
+}) => {
+  const input = await openOnDay(page);
+
+  for (const [date, text] of NOTES) {
+    await input.fill(String(toDay(date)));
+    await expect(page.getByTestId('contested-note')).toHaveText(text);
+  }
+});
+
+// MAP-04, BND-04: the count comes from the page data, so a new date sends no request.
+test('moving the map date sends no fetch for the count', async ({ page }) => {
+  const input = await openOnDay(page);
+  const requests: string[] = [];
+
+  page.on('request', request => {
+    if (['fetch', 'xhr'].includes(request.resourceType()))
+      requests.push(request.url());
+  });
+  for (const [date] of NOTES) await input.fill(String(toDay(date)));
+
+  await expect(page.getByTestId('contested-note')).toHaveText('');
+  expect(requests).toEqual([]);
+});
+
+/** The left edge and the width of the track between the centres of the thumb at each end. */
+const trackOf = async (page: Page) => {
+  const input = await box(slider(page));
+  const thumb = await slider(page).evaluate(() => {
+    const probe = document.createElement('div');
+
+    probe.style.width = 'var(--layout-slider-thumb)';
+    document.body.append(probe);
+
+    const { width } = probe.getBoundingClientRect();
+
+    probe.remove();
+
+    return width;
+  });
+
+  return { left: input.x + thumb / 2, width: input.width - thumb };
+};
+
+const FROM = toDay('1900-05-24');
+const TO = toDay('1902-05-31');
+
+test.describe('at 1440px', () => {
+  test.use({ viewport: { height: 900, width: 1440 } });
+
+  // MAP-03 (M4.5.7 D1 A, D5 A): the span is 8px wide and centred on the middle of its days, at each precision.
+  for (const precision of ['year', 'month', 'day'] as const) {
+    test(`the span is 8px wide and centred on its days at ${precision} precision`, async ({
+      page,
+    }) => {
+      await page.goto('/');
+      await settled(page);
+      await page
+        .getByRole('radio', { name: new RegExp(`^${precision}$`, 'i') })
+        .click();
+
+      const track = await trackOf(page);
+      const span = await box(page.getByTestId('contested-span'));
+      const max = sliderMax(precision, todayDay());
+      const middle =
+        (sliderPlace(FROM, precision) + sliderPlace(TO, precision)) / 2 / max;
+
+      expect(span.width).toBeCloseTo(8, 0);
+      expect(
+        Math.abs(span.x + span.width / 2 - (track.left + track.width * middle))
+      ).toBeLessThanOrEqual(1);
+    });
+  }
+});
+
+/** Whether two boxes share an area. */
+const overlap = (
+  a: { height: number; width: number; x: number; y: number },
+  b: { height: number; width: number; x: number; y: number }
+) =>
+  a.x < b.x + b.width &&
+  b.x < a.x + a.width &&
+  a.y < b.y + b.height &&
+  b.y < a.y + a.height;
+
+// NFR-05 (M4.5.7 D7 A): the row wraps, so each part stays in the dock and none covers another.
+for (const width of [768, 800, 1024, 1279, 1440]) {
+  test(`at ${width}px the date, the precision and the note are in the dock and apart`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 900, width });
+    await page.goto('/');
+    await settled(page);
+    await typeDate(page, '1901-06-01');
+    await expect(page.getByTestId('contested-note')).toHaveText(
+      '2 contested claims on this date'
+    );
+
+    const dock = await box(page.getByRole('region', { name: 'Map date' }));
+    const parts = [
+      await box(page.getByRole('button', { name: 'Back' })),
+      await box(page.getByTestId('date-anchor')),
+      await box(page.getByRole('button', { name: 'Forward' })),
+      await box(page.getByRole('radiogroup', { name: 'Precision' })),
+      await box(page.getByTestId('contested-note')),
+    ];
+
+    for (const part of parts) {
+      expect(part.x).toBeGreaterThanOrEqual(dock.x - 1);
+      expect(part.x + part.width).toBeLessThanOrEqual(dock.x + dock.width + 1);
+      expect(part.y).toBeGreaterThanOrEqual(dock.y - 1);
+      expect(part.y + part.height).toBeLessThanOrEqual(
+        dock.y + dock.height + 1
+      );
+    }
+
+    parts.forEach((part, index) =>
+      parts
+        .slice(index + 1)
+        .forEach(other => expect(overlap(part, other)).toBe(false))
+    );
+  });
+}
+
+// NFR-05 (M4.5.7 D9 A): the dock keeps the line of the note, so a claim that starts moves nothing.
+test('at 1024px the dock and the free map area do not move when a claim starts', async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 900, width: 1024 });
+  await page.goto('/');
+  await settled(page);
+  await typeDate(page, '1899-06-01');
+
+  const dock = page.getByRole('region', { name: 'Map date' });
+  const area = page.getByTestId('overlay-slot');
+  const before = { area: await box(area), dock: await box(dock) };
+
+  await typeDate(page, '1901-06-01');
+  await expect(page.getByTestId('contested-note')).toHaveText(
+    '2 contested claims on this date'
+  );
+  expect(await box(dock)).toEqual(before.dock);
+  expect(await box(area)).toEqual(before.area);
 });
 
 // NFR-05, NFR-06: the thumb grows with the text, and the input grows with the thumb.

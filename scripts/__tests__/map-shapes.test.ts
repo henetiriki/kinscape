@@ -208,13 +208,20 @@ it('gives a version the level of its config, and the level polity with none', as
   expect(await made(CONFIG)).toStrictEqual(['polity', 'polity']);
 });
 
+/** The config with `change` on its first shape. */
+const firstShape = (change: Partial<Config['shapes'][number]>): Config => {
+  const [first, ...others] = CONFIG.shapes;
+
+  return { ...CONFIG, shapes: [{ ...first, ...change }, ...others] };
+};
+
 // BND-10 (#1663 plan step 4)
 it('ends a shape on its own `to` day, so a gap can lie before the next shape', async () => {
-  const gap: Config = {
-    ...CONFIG,
-    shapes: [{ ...CONFIG.shapes[0], to: '1655-01-01' }, CONFIG.shapes[1]],
-  };
-  const { features } = await makeShapes([gap], texts, echo());
+  const { features } = await makeShapes(
+    [firstShape({ to: '1655-01-01' })],
+    texts,
+    echo()
+  );
 
   expect(features.map(({ properties }) => properties.validTo)).toStrictEqual([
     toDay('1655-01-01'),
@@ -244,10 +251,7 @@ it('gives the span of each shape: its Polity, days and line ids', () => {
 
 // BND-04
 it('gives `contested: true` to a contested shape and `false` to a shape with no field', async () => {
-  const config: Config = {
-    ...CONFIG,
-    shapes: [{ ...CONFIG.shapes[0], contested: true }, CONFIG.shapes[1]],
-  };
+  const config = firstShape({ contested: true });
   const { features } = await makeShapes([config], texts, echo());
 
   expect(features.map(({ properties }) => properties.contested)).toStrictEqual([

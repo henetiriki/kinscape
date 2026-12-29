@@ -3,7 +3,7 @@
 import type { TintSpan } from '#ks/lib/design/types.ts';
 
 import { labDistance } from '#ks/lib/design/contrast.mts';
-import { indexBy } from '#ks/lib/domain/collections/index-by.mts';
+import { indexBy } from '#ks/lib/domain/map/index-by.mts';
 
 /** The tint of a Polity with no tint of its own: it has no id. */
 const FALLBACK = 'default';

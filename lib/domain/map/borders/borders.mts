@@ -7,13 +7,13 @@ import type {
   Point,
 } from '#ks/lib/domain/map/borders/types.ts';
 
-import { indexBy } from '#ks/lib/domain/collections/index-by.mts';
 import {
   coastIndex,
   edgeKey,
   isCoast,
   pointKey,
 } from '#ks/lib/domain/map/borders/coast.mts';
+import { indexBy } from '#ks/lib/domain/map/index-by.mts';
 import { current } from '#ks/lib/domain/validity/validity.mts';
 
 type Chain = { low: boolean; points: Point[] };

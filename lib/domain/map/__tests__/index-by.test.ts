@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { indexBy } from '@ks/lib/domain/collections/index-by.mts';
+import { indexBy } from '@ks/lib/domain/map/index-by.mts';
 
 it('lists each item under each of its keys, in the order of the items', () => {
   const index = indexBy(['ab', 'b', ''], text => text);

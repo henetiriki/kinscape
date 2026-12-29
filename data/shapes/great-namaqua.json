@@ -1,5 +1,5 @@
 {
-  "endDay": "1899-10-11",
+  "endDay": "1910-05-31",
   "level": "area",
   "polity": "great-namaqua",
   "shapes": [
@@ -31,9 +31,33 @@
       "confidence": "low",
       "from": "1880-01-01",
       "lines": ["orange-namaqua", "great-namaqua-1880-north"],
-      "note": "Theal, vol. 5, pp. 324, 325, 343 and 347; Theal 1919, vol. 2, p. 35. Theal places the Nama at Bethany, Beersheba and Gibeon, at the Bokberg, at Gobabis and with the Bondelzwarts, but not at Windhoek. Jonker Afrikaner fled a Herero army from Windhoek in 1880 (vol. 5, p. 344). The German claim of 7 August 1884 and British Walvis Bay do not stop the area. No source after 1884 dates a move. The south edge follows the Orange. The other edges are straight lines. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "note": "Theal, vol. 5, pp. 324, 325, 343 and 347; Theal 1919, vol. 2, p. 35. Theal places the Nama at Bethany, Beersheba and Gibeon, at the Bokberg, at Gobabis and with the Bondelzwarts, but not at Windhoek. Jonker Afrikaner fled a Herero army from Windhoek in 1880 (vol. 5, p. 344). The German claim of 7 August 1884 and British Walvis Bay do not stop the area. Leutwein 1908, pp. 449 and 450, and the Blue Book of 1918, p. 97, end the area at the start of 1906. The peace of Kalkfontein (1904) moved no one, because the rising made the move too dangerous. The south edge follows the Orange. The other edges are straight lines. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
       "precision": "year",
       "source": "theal-history-1795"
+    },
+    {
+      "confidence": "low",
+      "from": "1906-01-01",
+      "lines": ["great-namaqua-1906-berseba"],
+      "note": "Blue Book of 1918, pp. 96 and 97. The Witbooi and the Bethany people surrendered \"in the beginning of 1906\", and the Germans held them as labour. The Berseba people did not rise. The Bondelzwarts fought to the end of 1906. No source ends the Bokberg or Gobabis, and no source gives a place for the Bokberg, so one box represents Gobabis and the Bokberg. The report of 1918 states the British case against German rule. The edges are straight lines around the named places, and the Bondelzwarts land follows the Orange. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [
+        ["great-namaqua-1906-gobabis"],
+        ["orange-namaqua", "great-namaqua-1906-bondelzwarts"]
+      ],
+      "precision": "year",
+      "source": "south-west-africa-natives-1918"
+    },
+    {
+      "confidence": "low",
+      "from": "1907-01-01",
+      "lines": ["great-namaqua-1906-berseba"],
+      "note": "Leutwein 1908, p. 449; Blue Book of 1918, pp. 96 and 97. The peace of Ukamas, at the end of 1906, has the terms of Kalkfontein, which confine the Bondelzwarts to the \"narrower Warmbad district\". The Blue Book writes \"end of 1905\" once (p. 97); p. 96 and the rest of p. 97 give 1906. No source ends the places of Berseba, Gobabis and the Bokberg. The edges are straight lines around the named places, and the Bondelzwarts land follows the Orange. The date is only the year. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open.",
+      "parts": [
+        ["great-namaqua-1906-gobabis"],
+        ["great-namaqua-1907-orange", "great-namaqua-1907-warmbad"]
+      ],
+      "precision": "year",
+      "source": "leutwein-elf-jahre"
     }
   ]
 }

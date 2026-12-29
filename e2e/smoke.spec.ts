@@ -114,12 +114,14 @@ test('the credits line opens the sources and attributions dialog', async ({
 
   const dialog = await openSources(page);
 
-  await expect(dialog.getByRole('row')).toHaveCount(27);
+  await expect(dialog.getByRole('row')).toHaveCount(29);
   for (const title of [
     'Select Constitutional Documents Illustrating South African History, 1795–1910',
     'The Natal handbook',
     'South Africa and the Transvaal War',
     'Encyclopaedia Britannica, 11th edition',
+    'Elf Jahre Gouverneur in Deutsch-Südwestafrika',
+    'Report on the Natives of South-West Africa and Their Treatment by Germany',
   ]) {
     await expect(dialog).toContainText(title);
   }

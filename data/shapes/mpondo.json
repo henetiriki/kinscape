@@ -1,5 +1,5 @@
 {
-  "endDay": "1899-10-11",
+  "endDay": "1910-05-31",
   "level": "area",
   "polity": "mpondo",
   "shapes": [
@@ -143,7 +143,7 @@
         "-mthatha-sea",
         "-mthatha-lower"
       ],
-      "note": "Hertslet, vol. 1, pp. 172 and 175; Theal 1919, vol. 1, pp. 221 and 222. The area of 9 December 1886 returns on 25 September 1894, when the Cape annexes Pondoland. The shape is the area without the Rode valley, the Xesibe Country and the mouth of the Umzimvubu. The edges are straight lines around the named places.",
+      "note": "Hertslet, vol. 1, pp. 172 and 175; Theal 1919, vol. 1, pp. 221 and 222. The area of 9 December 1886 returns on 25 September 1894, when the Cape annexes Pondoland. The shape is the area without the Rode valley, the Xesibe Country and the mouth of the Umzimvubu. The edges are straight lines around the named places. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, leaf 10, where Pondoland joined the Cape in 1894, the pause of the shape; Henkel 1903, leaves 14 to 18 and 23; Dower 1902, pp. 22, 43, 60, 100 and 102). The shape stays outside Pondoland. The limits are those of the M4.4 sources.",
       "precision": "day",
       "source": "hertslet-africa"
     }

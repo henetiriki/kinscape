@@ -42,7 +42,7 @@
         "swazi-1865-north",
         "swazi-1865-west"
       ],
-      "note": "War Office, pp. 85 and 86; Hertslet, vol. 1, pp. 255 and 260. The Volksraad ratified the Convention of 10 December 1894 on 13 February 1895. From that day the area stops on the land of Swaziland, and it does not return. This shape is the shape of 1865 without Swaziland. Swaziland is a hole, with the border lines of Swaziland on main. The edges are straight lines around the named places.",
+      "note": "War Office, pp. 85 and 86; Hertslet, vol. 1, pp. 255 and 260. The Volksraad ratified the Convention of 10 December 1894 on 13 February 1895. From that day the area stops on the land of Swaziland, and it does not return. This shape is the shape of 1865 without Swaziland. Swaziland is a hole, with the border lines of Swaziland on main. The edges are straight lines around the named places. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, pp. 4, 7, 39 and 90; War Office 1905, pp. 85 and 86). The War Office puts the Barberton Swazi, about 20,000 in 1905, at the places of the shape. The shape stays outside Swaziland. The limits are those of the M4.4 sources.",
       "precision": "day",
       "source": "war-office-native-tribes",
       "holes": [
@@ -56,5 +56,5 @@
       ]
     }
   ],
-  "endDay": "1899-10-11"
+  "endDay": "1910-05-31"
 }

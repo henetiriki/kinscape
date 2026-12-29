@@ -1,5 +1,5 @@
 {
-  "endDay": "1899-10-11",
+  "endDay": "1910-05-31",
   "level": "area",
   "polity": "tonga",
   "shapes": [
@@ -26,7 +26,7 @@
         "sea-tongaland",
         "-zululand-1888-north"
       ],
-      "note": "Theal 1919, vol. 2, p. 28; Hertslet, vol. 1, p. 205. Theal places the Amatonga in Tongaland again on 30 December 1897. Hertslet dates the notice 31 December 1897. The shape follows the border lines of Tongaland, as in the first shape.",
+      "note": "Theal 1919, vol. 2, p. 28; Hertslet, vol. 1, p. 205. Theal places the Amatonga in Tongaland again on 30 December 1897. Hertslet dates the notice 31 December 1897. The shape follows the border lines of Tongaland, as in the first shape. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, leaf 11). The limits are those of the M4.4 sources.",
       "precision": "day",
       "source": "theal-history-1873"
     }

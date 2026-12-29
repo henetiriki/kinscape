@@ -199,6 +199,28 @@
       "title": "The Native Tribes of the Transvaal"
     },
     {
+      "attribution": "Leutwein (Public domain)",
+      "author": "Theodor Leutwein",
+      "dateChecked": "2026-12-29",
+      "id": "leutwein-elf-jahre",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/elf-jahre-gouverneur-in-deutsch-suedwestafrika",
+      "processing": "Approximate areas of African polities, hand-drawn from the words of the third edition of 1908. The author died in 1921. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Elf Jahre Gouverneur in Deutsch-Südwestafrika"
+    },
+    {
+      "attribution": "Union of South Africa (Public domain)",
+      "author": "Administrator's Office, Union of South Africa",
+      "dateChecked": "2026-12-29",
+      "id": "south-west-africa-natives-1918",
+      "layer": "Polities",
+      "licence": "Public domain",
+      "licenceLink": "https://archive.org/details/b32172266",
+      "processing": "Approximate areas of African polities and the years of their changes, hand-drawn from the words of the report of 1918 (Cd. 9146). The copyright of this work of the Crown ended 50 years after its publication. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.",
+      "title": "Report on the Natives of South-West Africa and Their Treatment by Germany"
+    },
+    {
       "attribution": "Bartholomew (Public domain)",
       "author": "John George Bartholomew",
       "dateChecked": "2026-12-27",

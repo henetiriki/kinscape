@@ -1,5 +1,5 @@
 {
-  "endDay": "1899-10-11",
+  "endDay": "1910-05-31",
   "level": "area",
   "polity": "gqunukhwebe",
   "shapes": [
@@ -148,7 +148,7 @@
       "confidence": "low",
       "from": "1871-10-27",
       "lines": ["kama-keiskamma"],
-      "note": "Theal 1919, vol. 1, pp. 86, 125 and 127. Theal places Kama's location on the east bank of the Keiskamma, and Delima's location near Mount Coke, in the Tshalumna district east of the lower Keiskamma. Theal places Delima's location in January 1878 only, so the other years are inferred. No page dates an earlier arrival. No source gives limits. The edges are straight lines around the named places.",
+      "note": "Theal 1919, vol. 1, pp. 86, 125 and 127. Theal places Kama's location on the east bank of the Keiskamma, and Delima's location near Mount Coke, in the Tshalumna district east of the lower Keiskamma. Theal places Delima's location in January 1878 only, so the other years are inferred. No page dates an earlier arrival. No source gives limits. The edges are straight lines around the named places. From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, Henkel 1903 and Dower 1902 name no Gunukwebe). The limits are those of the M4.4 sources.",
       "parts": [["gqunukhwebe-mount-coke"]],
       "precision": "day",
       "source": "theal-history-1873"

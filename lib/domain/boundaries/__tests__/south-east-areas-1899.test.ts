@@ -13,6 +13,7 @@ import {
   expectRowHolds,
   expectRowsDocumented,
   noticeNames,
+  noticeNamesOnly,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   ALICE,
@@ -339,9 +340,6 @@ const GROUP_AREAS = AREAS.filter(({ polity }) => GROUPS.has(polity));
 
 const drawn = (date: string) => drawnOf(GROUP_AREAS, date);
 
-const namesAt = (place: Point, date: string) =>
-  noticeNames(place, date).map(([name]) => name);
-
 describe('the African areas of the south and east, 1871 to 1899', () => {
   // BND-10
   it.each(ROWS)(
@@ -361,36 +359,38 @@ describe('the African areas of the south and east, 1871 to 1899', () => {
 
   // BND-10, MAP-06
   it('names Zululand and not the Zulu at Eshowe on 1890-01-01, and the republic and the Zulu at Vryheid', () => {
-    expect(namesAt(ESHOWE, '1890-01-01')).toContain('Zululand');
-    expect(namesAt(ESHOWE, '1890-01-01')).not.toContain('Zulu');
-    expect(namesAt(VRYHEID, '1890-01-01')).toEqual(
+    expect(noticeNamesOnly(ESHOWE, '1890-01-01')).toContain('Zululand');
+    expect(noticeNamesOnly(ESHOWE, '1890-01-01')).not.toContain('Zulu');
+    expect(noticeNamesOnly(VRYHEID, '1890-01-01')).toEqual(
       expect.arrayContaining(['South African Republic', 'Zulu'])
     );
   });
 
   // MAP-06
   it('names Natal and the Zulu at Eshowe on 1898-01-01', () => {
-    expect(namesAt(ESHOWE, '1898-01-01')).toEqual(
+    expect(noticeNamesOnly(ESHOWE, '1898-01-01')).toEqual(
       expect.arrayContaining(['Colony of Natal', 'Zulu'])
     );
   });
 
   // BND-10, MAP-06
   it('names Pondoland and not the Pondo at Lusikisiki on 1894-06-01, and the Cape and the Pondo on 1895-01-01', () => {
-    expect(namesAt(LUSIKISIKI, '1894-06-01')).toContain('Pondoland');
-    expect(namesAt(LUSIKISIKI, '1894-06-01')).not.toContain('Pondo (Mpondo)');
-    expect(namesAt(LUSIKISIKI, '1895-01-01')).toEqual(
+    expect(noticeNamesOnly(LUSIKISIKI, '1894-06-01')).toContain('Pondoland');
+    expect(noticeNamesOnly(LUSIKISIKI, '1894-06-01')).not.toContain(
+      'Pondo (Mpondo)'
+    );
+    expect(noticeNamesOnly(LUSIKISIKI, '1895-01-01')).toEqual(
       expect.arrayContaining(['Cape Colony (British)', 'Pondo (Mpondo)'])
     );
   });
 
   // BND-10, MAP-06
   it('names the republic and the Swazi at Barberton on 1896-01-01, and Swaziland and not the Swazi at Mbabane', () => {
-    expect(namesAt(BARBERTON, '1896-01-01')).toEqual(
+    expect(noticeNamesOnly(BARBERTON, '1896-01-01')).toEqual(
       expect.arrayContaining(['South African Republic', 'Swazi'])
     );
-    expect(namesAt(MBABANE, '1896-01-01')).toContain('Swaziland');
-    expect(namesAt(MBABANE, '1896-01-01')).not.toContain('Swazi');
+    expect(noticeNamesOnly(MBABANE, '1896-01-01')).toContain('Swaziland');
+    expect(noticeNamesOnly(MBABANE, '1896-01-01')).not.toContain('Swazi');
   });
 
   // BND-01
@@ -437,9 +437,10 @@ describe('the African areas of the south and east, 1871 to 1899', () => {
   });
 
   // BND-01
-  it('draws the 20 groups on 1899-10-10, and none on 1899-10-11', () => {
+  it('draws the 20 groups on 1899-10-10 and 1899-10-11, and none on 1910-05-31', () => {
     expect(new Set(drawn('1899-10-10'))).toEqual(GROUPS);
-    expect(drawn('1899-10-11')).toEqual([]);
+    expect(new Set(drawn('1899-10-11'))).toEqual(GROUPS);
+    expect(drawn('1910-05-31')).toEqual([]);
   });
 
   // BND-01, NFR-08
@@ -449,12 +450,12 @@ describe('the African areas of the south and east, 1871 to 1899', () => {
   });
 
   // BND-01
-  it('gives the 20 groups the end day 1899-10-11', () => {
+  it('gives the 20 groups the end day 1910-05-31', () => {
     const ends = readConfigs('.')
       .filter(({ polity }) => GROUPS.has(polity))
       .map(({ endDay }) => endDay);
 
     expect(ends).toHaveLength(20);
-    expect(new Set(ends)).toEqual(new Set(['1899-10-11']));
+    expect(new Set(ends)).toEqual(new Set(['1910-05-31']));
   });
 });

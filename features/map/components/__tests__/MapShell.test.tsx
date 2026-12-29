@@ -297,7 +297,7 @@ it('mounts the Panel "Layers" with one tab, the two groups and the legend', () =
     { name: 'Pins' }
   );
   within(panel).getByRole('heading', { name: 'Reading the map' });
-  expect(within(panel).queryByText('Contested claim')).toBeNull();
+  within(panel).getByText('Contested claim');
   // PIN-10: the live legend names the ring of an inferred Place, then the ocean group
   within(panel).getByText('Inferred place');
   within(panel).getByText('No known place');
@@ -1213,7 +1213,7 @@ describe('on a phone', () => {
     within(sheet).getByRole('group', { name: 'Pins' });
     within(sheet).getByRole('heading', { name: 'Reading the map' });
     expect(within(sheet).queryByRole('tablist')).toBeNull();
-    expect(within(sheet).queryByText('Contested claim')).toBeNull();
+    within(sheet).getByText('Contested claim');
   });
 
   // MAP-02

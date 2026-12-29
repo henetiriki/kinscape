@@ -41,6 +41,13 @@ export type Hatch = {
   stripe: number;
 };
 
+/** The RGBA pixels of a square tile, as `addImage` takes them. */
+export type HatchTile = {
+  data: Uint8ClampedArray;
+  height: number;
+  width: number;
+};
+
 export type PolityCollection = {
   features: PolityFeature[];
   type: 'FeatureCollection';

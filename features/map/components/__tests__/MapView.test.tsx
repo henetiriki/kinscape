@@ -121,6 +121,7 @@ const phonePadding = { bottom: 152, left: 16, right: 16, top: 144 };
 const layers = [polityLayer];
 const POLITY_IDS = [
   'polity-fills',
+  'polity-hatch',
   'polity-borders',
   'polity-borders-low',
   'polity-labels',

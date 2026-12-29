@@ -1,11 +1,4 @@
-import type { Hatch } from '#ks/lib/domain/map/types.ts';
-
-/** The RGBA pixels of a square tile, as `addImage` takes them. */
-export type HatchTile = {
-  data: Uint8ClampedArray;
-  height: number;
-  width: number;
-};
+import type { Hatch, HatchTile } from '#ks/lib/domain/map/types.ts';
 
 /**
  * The tile of the hatch of a contested area (#1771 plan D4): stripes at 45°, running from the top

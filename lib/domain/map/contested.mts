@@ -60,7 +60,7 @@ export const contestedAreas = (
         validFrom: span.validFrom,
         validTo: span.validTo,
         versions: group.toSorted(
-          (a, b) => (first.get(a.polity) ?? 0) - (first.get(b.polity) ?? 0)
+          (a, b) => first.get(a.polity)! - first.get(b.polity)!
         ),
       },
     ];

@@ -98,7 +98,7 @@ describe('run', () => {
     }
 
     expect(readFileSync(join(first, 'project/tokens.css'), 'utf8')).toContain(
-      'unicode-range: U+0100-02BA'
+      'unicode-range: U+20, U+A0, U+100-107'
     );
   });
 

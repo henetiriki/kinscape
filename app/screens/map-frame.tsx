@@ -20,7 +20,7 @@ import { SearchBar } from '@ks/features/map/components/SearchBar';
 import { ZoomControls } from '@ks/features/map/components/ZoomControls';
 import {
   CONTESTED_COUNT,
-  CONTESTED_YEARS,
+  CONTESTED_DAYS,
   EPOCHS,
   LAYER_GROUPS,
   MAP_DATE,
@@ -74,7 +74,7 @@ const Dock = ({
     {credits !== undefined && <PhoneCredits>{credits}</PhoneCredits>}
     <DateDock
       contestedCount={phone ? undefined : contestedCount}
-      contestedYears={phone ? undefined : CONTESTED_YEARS}
+      contestedDays={CONTESTED_DAYS}
       day={day}
       details={phone ? details : undefined}
       epochs={phone ? undefined : EPOCHS}

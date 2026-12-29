@@ -73,6 +73,10 @@ Each file in `design/topics/` has `paths:` frontmatter. `npm run plan:new` lists
 | Pin popup with the nearest Place name, 1790       | [pin-popup-place-1790.jpg](pin-popup-place-1790.jpg)                         |
 | Pin popup, Place with no name                     | [pin-popup-place-unnamed.jpg](pin-popup-place-unnamed.jpg)                   |
 | Pin popup with the Place name, phone sheet        | [pin-popup-place-phone.jpg](pin-popup-place-phone.jpg)                       |
+| Map, click inside a contested area                | [map-contested.jpg](map-contested.jpg)                                       |
+| Map, phone, tap inside a contested area           | [map-contested-phone.jpg](map-contested-phone.jpg)                           |
+| Pin popup, contested claim                        | [pin-popup-contested.jpg](pin-popup-contested.jpg)                           |
+| Search, a place in a contested area               | [map-search-contested.jpg](map-search-contested.jpg)                         |
 | Add a pin, toast after a save                     | [pin-saved-toast.jpg](pin-saved-toast.jpg)                                   |
 | Add a pin, empty panel                            | [pin-form-empty.jpg](pin-form-empty.jpg)                                     |
 | Add a pin, panel filled after a click             | [pin-form.jpg](pin-form.jpg)                                                 |
@@ -188,7 +192,6 @@ Not built. The sign-in rows show Google sign-in: see [Components](topics/compone
 These have no design: see `AGENTS.md`.
 
 - The screens that add or edit sources.
-- The popup for a click inside a contested area: how it shows both claims (BND-04, MAP-07).
 - Life trail and migration view (EXP-06, EXP-07).
 - The changed-border flash (MAP-11).
 - The view that compares two dates (MAP-12).

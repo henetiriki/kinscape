@@ -123,7 +123,7 @@ jobs:
     name: Build
     needs: approve
     if: needs.approve.outputs.go == 'true'
-    uses: henetiriki/kinscape/.github/workflows/claude-run.yml@72693c12607021a3e1572a826386bc0166e79597
+    uses: henetiriki/kinscape/.github/workflows/claude-run.yml@e14105f24ff8de1d16dab6387525bd918f5c6848
     with:
       thread: ${{ github.event.pull_request.number }}
       # Fetch the plan PR's branch, at the commit the approval recorded.

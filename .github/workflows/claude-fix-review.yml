@@ -47,7 +47,7 @@ jobs:
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.actor == github.repository_owner
-    uses: henetiriki/kinscape/.github/workflows/claude-run.yml@72693c12607021a3e1572a826386bc0166e79597
+    uses: henetiriki/kinscape/.github/workflows/claude-run.yml@e14105f24ff8de1d16dab6387525bd918f5c6848
     with:
       thread: ${{ github.event.pull_request.number }}
       # The runner's gate checks a ready PR with the label, not a draft plan PR.

@@ -1256,10 +1256,6 @@ declare const LEGEND_ROWS: readonly ["border", "approximate", "area", "contested
 /** The rows that `Legend` draws with no `rows` prop: each row but `area`, `inferred` and `noPlace`, so a board that mounts it with no rows keeps its look. */
 declare const BASE_LEGEND_ROWS: ("border" | "approximate" | "contested" | "uncertain" | "events")[];
 
-export type ContestedYears = {
-    from: number;
-    to: number;
-};
 export type Epoch = {
     label?: string;
     year: number;
@@ -1740,10 +1736,10 @@ export declare const AddPinButton: ({ state, ...rest }: {
 export type AddPinButtonProps = Parameters<typeof AddPinButton>[0];
 
 type DockProps = {
-    /** Contested claims on the Map date. */
+    /** Contested claims on the Map date. A desktop dock keeps the line of the note at none, so it does not move when a claim starts or ends. */
     contestedCount?: number;
-    /** Year spans drawn hatched on the slider. */
-    contestedYears?: ContestedYears[];
+    /** The days of the contested areas, drawn as hatched spans on the slider. */
+    contestedDays?: Validity[];
     day: Day;
     /** Text the date field starts with instead of the date, checked on the first render. A design board sets it; the app does not. */
     defaultText?: string;
@@ -2637,6 +2633,8 @@ interface MapLayoutSlots {
     credits?: ReactNode;
     /** The date dock. */
     dock?: ReactNode;
+    /** Gets the dock box, so a caller can measure its height. It is not a slot. */
+    dockRef?: Ref<HTMLDivElement>;
     /** The Layers button, on a phone. */
     layers?: ReactNode;
     /** The popup area over the map. The box always renders, also with no content. */
@@ -2656,9 +2654,9 @@ interface MapLayoutSlots {
  * The map screen's frame: the map is `children`, and each slot is a placed box over it.
  * Desktop and phone forms switch at `breakpoint`; every edge is a `layout` token.
  * The `overlay` content centres unless `overlayAt` is `top`, which puts it at the slot's top edge.
- * The overlay box always renders, and `overlayRef` gets it.
+ * The overlay box always renders, and `overlayRef` gets it. `dockRef` gets the dock box.
  */
-export declare const MapLayout: ({ children, overlayAt, overlayRef, ...slots }: MapLayoutSlots) => import("react").JSX.Element;
+export declare const MapLayout: ({ children, dockRef, overlayAt, overlayRef, ...slots }: MapLayoutSlots) => import("react").JSX.Element;
 export type MapLayoutProps = Parameters<typeof MapLayout>[0];
 
 export {};

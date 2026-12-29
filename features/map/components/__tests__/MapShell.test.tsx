@@ -834,6 +834,43 @@ it('moves the Map date from the date dock', () => {
   expect(lastProps().mapDay).toBeLessThan(dayOf(new Date()));
 });
 
+const AREA = { validFrom: toDay('2000-01-01'), validTo: null };
+
+// BND-04
+it('draws the note and the span of the contested areas in the dock, and counts again on each date', () => {
+  renderMapShell({ contested: [AREA] });
+  screen.getByText('1 contested claim on this date');
+  expect(screen.getAllByTestId('contested-span')).toHaveLength(1);
+  fireEvent.click(screen.getByRole('radio', { name: 'Day' }));
+  fireEvent.change(screen.getByRole('slider', { name: 'Map date' }), {
+    target: { value: String(toDay('1999-06-01')) },
+  });
+  expect(screen.queryByText(/contested claim/)).toBeNull();
+  expect(screen.getByTestId('contested-note').textContent).toBe('');
+});
+
+// BND-04
+it('draws no note, no kept box and no span with no contested area', () => {
+  const { unmount } = renderMapShell();
+
+  expect(screen.queryByTestId('contested-note')).toBeNull();
+  expect(screen.queryByTestId('contested-span')).toBeNull();
+  unmount();
+  renderMapShell({ contested: [] });
+  expect(screen.queryByTestId('contested-note')).toBeNull();
+  expect(screen.queryByTestId('contested-span')).toBeNull();
+});
+
+// NFR-05
+it('sets --dock-height on the layout box before the first padding', () => {
+  renderMapShell();
+  expect(
+    screen
+      .getByTestId('dock-slot')
+      .parentElement?.style.getPropertyValue('--dock-height')
+  ).toBe(`${LAYOUT_BOX.bottom - LAYOUT_BOX.top}px`);
+});
+
 // PIN-03
 it('gives a layer the Map date for its row text, and again when the date moves', () => {
   const dated: Layer = {
@@ -1200,6 +1237,16 @@ describe('on a phone', () => {
 
     fireEvent.keyDown(slider, { key: 'ArrowLeft', shiftKey: true });
     expect(lastProps().mapDay).toBeLessThan(dayOf(new Date()));
+  });
+
+  // BND-04, D2
+  it('draws the span on the open sheet slider, and no note', () => {
+    renderMapShell({ contested: [AREA] });
+    expect(screen.queryByTestId('contested-span')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Expand the sheet' }));
+    expect(screen.getAllByTestId('contested-span')).toHaveLength(1);
+    expect(screen.queryByTestId('contested-note')).toBeNull();
+    expect(screen.queryByText(/contested claim/)).toBeNull();
   });
 
   // MAP-05

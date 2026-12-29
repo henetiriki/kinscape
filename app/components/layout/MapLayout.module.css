@@ -5,6 +5,11 @@
   --above-credits: calc(
     var(--above-sheet) - var(--layout-furniture-bottom) - var(--size-field-l)
   );
+  /* The room under the free map area: the real height of the dock (`useDockHeight` sets `--dock-height`), and never less than the token. */
+  --dock-space: max(
+    var(--layout-dock-height),
+    var(--dock-height, var(--layout-dock-height))
+  );
   height: 100%;
   overflow: hidden;
   position: relative;
@@ -81,7 +86,7 @@
 /* The free map area: right of the panel, between the top furniture and the dock. Its content centres. */
 .overlay {
   align-items: center;
-  bottom: calc(var(--layout-furniture-bottom) + var(--layout-dock-height));
+  bottom: calc(var(--layout-furniture-bottom) + var(--dock-space));
   display: flex;
   justify-content: center;
   left: var(--layout-dock-left);
@@ -99,6 +104,11 @@
 }
 
 @media (max-width: 639.98px), (max-height: 499.98px) /* breakpoint: phone */ {
+  /* On a phone the sheet is the dock, and nothing reads its height. */
+  .layout {
+    --dock-space: var(--layout-dock-height);
+  }
+
   .search {
     left: var(--size-gutter-phone);
     right: var(--size-gutter-phone);

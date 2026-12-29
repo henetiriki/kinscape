@@ -36,7 +36,7 @@ import {
 
 const root = process.cwd();
 // The Playwright config loads the samples' imports as CommonJS, so an `import` of the samples here fails.
-const { CONTESTED_COUNT, CONTESTED_YEARS, EPOCHS, MAP_DATE, TODAY } =
+const { CONTESTED_COUNT, CONTESTED_DAYS, EPOCHS, MAP_DATE, TODAY } =
   createRequire(import.meta.url)(
     '#ks/lib/design/samples.mts'
   ) as typeof samples;
@@ -163,10 +163,10 @@ test('exports a board that mounts the DateDock with contested claims and epochs'
   const snapshot = await exportBoard(
     page,
     board(
-      '<x-import component-from-global-scope="KinScape.DateDock" day="{{ day }}" last-day="{{ lastDay }}" epochs="{{ epochs }}" contested-count="{{ contestedCount }}" contested-years="{{ contestedYears }}"></x-import>',
+      '<x-import component-from-global-scope="KinScape.DateDock" day="{{ day }}" last-day="{{ lastDay }}" epochs="{{ epochs }}" contested-count="{{ contestedCount }}" contested-days="{{ contestedDays }}"></x-import>',
       JSON.stringify({
         contestedCount: CONTESTED_COUNT,
-        contestedYears: CONTESTED_YEARS,
+        contestedDays: CONTESTED_DAYS,
         day: MAP_DATE,
         epochs: EPOCHS,
         lastDay: TODAY,

@@ -9,6 +9,7 @@ import {
   MIN_DAY,
   shownDate,
   sliderMax,
+  sliderPlace,
   sliderValue,
   stepDay,
   todayDay,
@@ -102,6 +103,37 @@ describe('slider', () => {
   it('never passes the ends', () => {
     expect(dayFromSlider(374, today, 'year', today)).toBe(today);
     expect(dayFromSlider(-3, today, 'day', today)).toBe(MIN_DAY);
+  });
+});
+
+describe('sliderPlace', () => {
+  // MAP-03
+  it('is the slider value at the start of a step', () => {
+    const day = toDay('1800-05-01');
+
+    expect(sliderPlace(toDay('1800-01-01'), 'year')).toBe(148);
+    expect(sliderPlace(day, 'month')).toBe(148 * 12 + 4);
+    expect(sliderPlace(day, 'day')).toBe(day);
+  });
+
+  // MAP-03
+  it('adds the share of the year or the month that has passed', () => {
+    // 1900 has 365 days; 1 July is day 181 (0-based) of the year.
+    expect(sliderPlace(toDay('1900-07-01'), 'year')).toBeCloseTo(
+      248 + 181 / 365,
+      10
+    );
+    // February 1904 has 29 days; the 16th is 15 days in.
+    expect(sliderPlace(toDay('1904-02-16'), 'month')).toBeCloseTo(
+      (1904 - 1652) * 12 + 1 + 15 / 29,
+      10
+    );
+  });
+
+  // MAP-03
+  it('puts the first day of the next year on the next step', () => {
+    expect(sliderPlace(toDay('1901-01-01'), 'year')).toBe(249);
+    expect(sliderPlace(toDay('1900-12-31'), 'year')).toBeLessThan(249);
   });
 });
 

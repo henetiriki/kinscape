@@ -15,6 +15,7 @@ import {
   johannesburg,
   nearJohannesburg,
   openMapAt,
+  openOnDaySlider,
   panMap,
   zoomMapIn,
 } from '@ks/e2e/map-points';
@@ -28,7 +29,6 @@ import {
   saveNewPin,
   textAt,
 } from '@ks/e2e/pin-steps';
-import { settled } from '@ks/e2e/settled';
 
 // PIN-01, NFR-05: a click on empty map opens the click popup; "Add a pin here" opens the panel with
 // the point. The tests use 1950, as `pins.spec.ts` does. MAP-07: the popup and the phone sheet show
@@ -227,11 +227,7 @@ test('the rows follow the Map date while the popup is open', async ({
   const epoch = Date.UTC(1652, 0, 1);
   const dayOf = (iso: string) => (Date.parse(iso) - epoch) / 86_400_000;
 
-  await page.goto('/');
-  await settled(page);
-  await page.getByRole('radio', { name: 'Day' }).click();
-
-  const slider = page.getByRole('slider', { name: 'Map date' });
+  const slider = await openOnDaySlider(page);
 
   await slider.fill(String(dayOf('1994-04-26')));
   await page.waitForFunction(() => 'kinscapeMap' in window);

@@ -40,15 +40,42 @@ it('draws a tick at each epoch, as the thumb would sit', () => {
   expect(f(ticks[1])).toBeCloseTo((1902 - 1652) / (2026 - 1652));
 });
 
-it('draws a hatched span over the contested years', () => {
-  setup({ contested: [{ from: 1900, to: 1902 }] });
+const w = (element: Element) =>
+  Number((element as HTMLElement).style.getPropertyValue('--w'));
+
+const CLAIM = { validFrom: toDay('1900-07-01'), validTo: toDay('1902-07-01') };
+
+// MAP-03
+it('draws a hatched span at its middle and its share of the track, in days', () => {
+  setup({ contested: [CLAIM] });
+  const span = screen.getByTestId('contested-span');
+  // The last value at year precision is 374 steps.
+  const max = 2026 - 1652;
+  const from = 248 + 181 / 365;
+  const to = 250 + 181 / 365;
+
+  expect(f(span)).toBeCloseTo((from + to) / 2 / max, 4);
+  expect(w(span)).toBeCloseTo((to - from) / max, 4);
+});
+
+// MAP-03
+it('puts the span between its days at day precision', () => {
+  setup({ contested: [CLAIM], precision: 'day' });
   const span = screen.getByTestId('contested-span');
 
-  expect(span.getAttribute('data-to')).toBe('1902');
-  expect(f(span)).toBeCloseTo((1900 - 1652) / (2026 - 1652));
-  expect(Number(span.style.getPropertyValue('--g'))).toBeCloseTo(
-    (1903 - 1652) / (2026 - 1652)
-  );
+  expect(f(span)).toBeCloseTo((CLAIM.validFrom + CLAIM.validTo) / 2 / today, 8);
+  expect(w(span)).toBeCloseTo((CLAIM.validTo - CLAIM.validFrom) / today, 8);
+});
+
+// MAP-03
+it('ends a span with no end at the last day', () => {
+  setup({
+    contested: [{ validFrom: toDay('2000-01-01'), validTo: null }],
+    precision: 'day',
+  });
+  const span = screen.getByTestId('contested-span');
+
+  expect(f(span) + w(span) / 2).toBeCloseTo(1, 8);
 });
 
 it('labels 1652, every 50th year and Today, but not a year at the end', () => {
@@ -177,13 +204,20 @@ it('keeps the hatched span of the same years when another span goes', () => {
     <DateSlider
       {...props}
       contested={[
-        { from: 1700, to: 1710 },
-        { from: 1800, to: 1810 },
+        { validFrom: toDay('1700-01-01'), validTo: toDay('1710-01-01') },
+        { validFrom: toDay('1800-01-01'), validTo: toDay('1810-01-01') },
       ]}
     />
   );
   const [, second] = screen.getAllByTestId('contested-span');
 
-  rerender(<DateSlider {...props} contested={[{ from: 1800, to: 1810 }]} />);
+  rerender(
+    <DateSlider
+      {...props}
+      contested={[
+        { validFrom: toDay('1800-01-01'), validTo: toDay('1810-01-01') },
+      ]}
+    />
+  );
   expect(screen.getByTestId('contested-span')).toBe(second);
 });

@@ -63,6 +63,17 @@ it('gives the overlay box to overlayRef, with or without content', () => {
 });
 
 // NFR-05
+it('sets the room under the overlay to the taller of the token and the dock', () => {
+  expect(desktop).toMatch(
+    /--dock-space: max\(\s*var\(--layout-dock-height\),\s*var\(--dock-height, var\(--layout-dock-height\)\)\s*\);/
+  );
+  expect(media).toContain('--dock-space: var(--layout-dock-height);');
+  expect(desktop).toMatch(
+    /\.overlay \{[^}]*bottom: calc\(var\(--layout-furniture-bottom\) \+ var\(--dock-space\)\)/
+  );
+});
+
+// NFR-05
 it('marks only the overlay with the alignment it is given', () => {
   render(<MapLayout overlayAt='top' search='s' />);
 
@@ -71,15 +82,18 @@ it('marks only the overlay with the alignment it is given', () => {
 });
 
 // NFR-05
-it('hands only the overlay box to a callback overlayRef', () => {
-  const ref = vi.fn();
+it.each(['dock', 'overlay'] as const)(
+  'hands only the %s box to a callback ref',
+  slot => {
+    const ref = vi.fn();
 
-  render(<MapLayout overlayRef={ref} search='s' />);
+    render(<MapLayout dock='d' search='s' {...{ [`${slot}Ref`]: ref }} />);
 
-  const boxes = ref.mock.calls.map(([box]) => box).filter(Boolean);
+    const boxes = ref.mock.calls.map(([box]) => box).filter(Boolean);
 
-  expect(boxes).toEqual([screen.getByTestId('overlay-slot')]);
-});
+    expect(boxes).toEqual([screen.getByTestId(`${slot}-slot`)]);
+  }
+);
 
 // jsdom computes no CSS, so these read the stylesheet.
 it('writes no pixel value outside the phone media block', () => {

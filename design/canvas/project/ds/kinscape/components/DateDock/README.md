@@ -8,8 +8,8 @@ The Map date control.
 
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
-| `contestedCount` | `number` | no | Contested claims on the Map date. |
-| `contestedYears` | `ContestedYears[]` | no | Year spans drawn hatched on the slider. |
+| `contestedCount` | `number` | no | Contested claims on the Map date. A desktop dock keeps the line of the note at none, so it does not move when a claim starts or ends. |
+| `contestedDays` | `Validity[]` | no | The days of the contested areas, drawn as hatched spans on the slider. |
 | `day` | `Day` | yes |  |
 | `defaultText` | `string` | no | Text the date field starts with instead of the date, checked on the first render. A design board sets it; the app does not. |
 | `details` | `ReactNode` | no | The phone sheet only: content under the slider, such as the Pin popup. The sheet shows it when expanded. |

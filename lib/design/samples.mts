@@ -12,7 +12,8 @@ import type { PersonId, PinId, PlaceId } from '#ks/lib/domain/ids/types.ts';
 import type { PersonSummary } from '#ks/lib/domain/persons/types.ts';
 import type { ListedPin, UnmappedPin } from '#ks/lib/domain/pins/types.ts';
 import type { NameRow } from '#ks/lib/domain/places/types.ts';
-import type { ContestedYears, Epoch } from '#ks/lib/ui/types.ts';
+import type { Validity } from '#ks/lib/domain/validity/types.ts';
+import type { Epoch } from '#ks/lib/ui/types.ts';
 
 import { toDay } from '#ks/lib/domain/boundaries/model.mts';
 import { findPeople } from '#ks/lib/domain/persons/list.mts';
@@ -252,7 +253,9 @@ export const EPOCHS: Epoch[] = [
 
 /** The `DateDock` samples: the contested note and the hatch of the `Map` board slider. */
 export const CONTESTED_COUNT = 2;
-export const CONTESTED_YEARS: ContestedYears[] = [{ from: 1900, to: 1901 }];
+export const CONTESTED_DAYS: Validity[] = [
+  { validFrom: toDay('1900-05-24'), validTo: toDay('1902-05-31') },
+];
 
 /** The Pin of the `PinPopup` cards and the Pin popup boards: a residence at Example Farm. */
 export const PIN_POPUP = {

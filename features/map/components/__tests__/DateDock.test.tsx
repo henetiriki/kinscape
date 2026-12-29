@@ -121,11 +121,37 @@ it('has no Play, Jump to or contested note unless they are passed', () => {
   expect(screen.queryByText(/contested/)).toBeNull();
 });
 
+// BND-04, NFR-05
+it('keeps the box of the note at no claim, and draws the span from the days', () => {
+  render(
+    <DateDock
+      contestedCount={0}
+      contestedDays={[
+        { validFrom: toDay('1900-05-24'), validTo: toDay('1902-05-31') },
+      ]}
+      day={toDay('1899-01-01')}
+      lastDay={today}
+      onChange={vi.fn()}
+    />
+  );
+  expect(screen.getByTestId('contested-note').textContent).toBe('');
+  expect(screen.getAllByTestId('contested-span')).toHaveLength(1);
+});
+
+// BND-04
+it('draws no note and no span when none is passed', () => {
+  setup(today);
+  expect(screen.queryByTestId('contested-note')).toBeNull();
+  expect(screen.queryByTestId('contested-span')).toBeNull();
+});
+
 const full = (onPlay = vi.fn(), onChange = vi.fn()) => {
   render(
     <DateDock
       contestedCount={2}
-      contestedYears={[{ from: 1900, to: 1902 }]}
+      contestedDays={[
+        { validFrom: toDay('1900-05-24'), validTo: toDay('1902-05-31') },
+      ]}
       day={toDay('1902-03-04')}
       epochs={[{ year: 1652 }, { year: 1902 }]}
       lastDay={today}

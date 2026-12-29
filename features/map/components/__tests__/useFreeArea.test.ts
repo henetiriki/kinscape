@@ -3,19 +3,13 @@ import type { RefObject } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import {
+  notify,
+  observer,
+} from '@ks/features/map/components/__tests__/resize-observer';
 import { useFreeArea } from '@ks/features/map/components/useFreeArea';
 
 type Box = { bottom: number; left: number; right: number; top: number };
-
-// jsdom has no `ResizeObserver`; this one records what it watches. A test sends an event with `notify`.
-const observer = vi.fn(
-  class {
-    disconnect = vi.fn();
-    observe = vi.fn();
-  }
-);
-const notify = () =>
-  (observer.mock.calls as unknown as [() => void][])[0]![0]();
 
 const boxOf = ({ bottom, left, right, top }: Box) =>
   ({

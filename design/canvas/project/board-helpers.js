@@ -438,8 +438,8 @@
       { days: '31 May 1902 – 31 December 1905', name: 'Orange River Colony', type: 'Colony' }
     ],
     rows: AFRICAN_ROWS,
-    // The span of the slider (plan D8): from the claims of 1900 to the end of 1901.
-    years: [{ from: 1900, to: 1901 }],
+    // The span of the slider: the days of the claims, 24 May 1900 to 30 May 1902, as CONTESTED_DAYS (lib/design/samples.mts). `validTo` is exclusive.
+    days: [{ validFrom: 90723, validTo: 91460 }],
     svg: contestedSvg
   };
 
@@ -818,7 +818,7 @@ const pinsOn = ['all',
   const mapDock = more => window.React.createElement(window.KinScape.DateDock, {
     ...DATE,
     contestedCount: 2,
-    contestedYears: contested.years,
+    contestedDays: contested.days,
     epochs: [1652, 1806, 1854, 1880, 1902, 1910, 1976, 1994].map(year => ({ year })).concat([{ label: 'Today', year: 2026 }]),
     ...more
   });

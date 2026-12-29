@@ -16,7 +16,7 @@ import {
   CHAIN_NAMES,
   CLICK_POINT,
   CONTESTED_COUNT,
-  CONTESTED_YEARS,
+  CONTESTED_DAYS,
   EPOCHS,
   FAN_PINS,
   FILTER_BRANCH_PEOPLE,
@@ -1050,7 +1050,7 @@ export const CARDS: Card[] = [
       }),
       one('DateDock · with contested claims', {
         contestedCount: CONTESTED_COUNT,
-        contestedYears: CONTESTED_YEARS,
+        contestedDays: CONTESTED_DAYS,
         day: MAP_DATE,
         lastDay: TODAY,
       }),

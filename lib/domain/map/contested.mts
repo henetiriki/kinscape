@@ -1,7 +1,13 @@
-import type { BoundaryVersion } from '#ks/lib/domain/boundaries/types.ts';
+import type { BoundaryVersion, Day } from '#ks/lib/domain/boundaries/types.ts';
 import type { ContestedArea } from '#ks/lib/domain/map/types.ts';
+import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
-import { common, merge, overlaps } from '#ks/lib/domain/validity/validity.mts';
+import {
+  common,
+  isCurrentOn,
+  merge,
+  overlaps,
+} from '#ks/lib/domain/validity/validity.mts';
 
 /** The first day of each Polity: the earliest `validFrom` of all its versions. */
 const firstDays = (boundaries: readonly BoundaryVersion[]) => {
@@ -66,3 +72,26 @@ export const contestedAreas = (
     }));
   });
 };
+
+/** The days of each list of versions: the page asks on each request, and the list does not change. */
+const kept = new WeakMap<readonly BoundaryVersion[], Validity[]>();
+
+/** The days of each contested area, with no geometry: what the date dock needs on the client. */
+export const contestedDays = (
+  boundaries: readonly BoundaryVersion[]
+): Validity[] => {
+  const days =
+    kept.get(boundaries) ??
+    contestedAreas(boundaries).map(({ validFrom, validTo }) => ({
+      validFrom,
+      validTo,
+    }));
+
+  kept.set(boundaries, days);
+
+  return days;
+};
+
+/** How many of `areas` hold `day`. */
+export const contestedCount = (areas: readonly Validity[], day: Day): number =>
+  areas.filter(area => isCurrentOn(area, day)).length;

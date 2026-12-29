@@ -73,9 +73,9 @@ class Component extends DCLogic {
 
     // The `areas` look is a tap on the African areas at 1820 (BND-10). Its map comes from board-helpers.js.
     const areas = variant === 'areas';
-    // A tap in Pretoria on 14 June 1901, where two claims hold the point (BND-04). The dock has only the hatched span (#1757 D3).
+    // A tap in Pretoria on 14 June 1901, where two claims hold the point (BND-04). Each look with an open sheet shows the hatched span, and none shows the note (#1761 D2, D4).
     const contest = variant === 'contested';
-    const dock = details => board.phoneDock({ contestedYears: contest ? claims.years : undefined, day: areas ? africa.day : chained ? 108842 : 91109, details, sheet: { expanded: details !== undefined, onExpandedChange: noop } });
+    const dock = details => board.phoneDock({ contestedDays: claims.days, day: areas ? africa.day : chained ? 108842 : 91109, details, sheet: { expanded: details !== undefined, onExpandedChange: noop } });
     // The Pin popup sits in the Map date sheet, under the slider. It has no "Add a pin here" and no "Edit" (NFR-05).
     // The Place line board (EXP-04) draws the sample of Example Farm at Port Elizabeth. The phone line is plain text: it has no action.
     const placed = variant === 'popup-place';

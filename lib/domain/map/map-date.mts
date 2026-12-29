@@ -85,6 +85,19 @@ export const sliderValue = (day: Day, precision: Precision): number => {
     : (year - FIRST_YEAR) * 12 + month - 1;
 };
 
+/** The place of `day` on the slider: its value plus its share of the year or the month. */
+export const sliderPlace = (day: Day, precision: Precision): number => {
+  if (precision === 'day') return day;
+
+  const [year, month] = parts(day);
+  const [from, to] =
+    precision === 'year'
+      ? [build(year, 1, 1), build(year + 1, 1, 1)]
+      : [build(year, month, 1), build(year, month + 1, 1)];
+
+  return sliderValue(day, precision) + (day - from) / (to - from);
+};
+
 /** The slider's last value: the steps from 1652-01-01 to `max`. */
 export const sliderMax = (precision: Precision, max: Day): number =>
   sliderValue(max, precision);

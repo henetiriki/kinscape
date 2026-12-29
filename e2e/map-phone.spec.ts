@@ -64,6 +64,23 @@ test.describe('phone, 392 × 844', () => {
     ).toBe(true);
   });
 
+  // BND-04, MAP-03 (M4.5.7 D2 A, D5 A): the open sheet draws the span, 8px wide at 1950, and no note.
+  test('the open sheet shows an 8px span at 1950 and no contested note', async ({
+    page,
+  }) => {
+    await typeDate(page, '1950-01-01');
+    await page.getByRole('button', { name: 'Expand the sheet' }).click();
+
+    const span = page.getByTestId('contested-span');
+
+    await expect(span).toHaveCount(1);
+    expect((await box(span)).width).toBeCloseTo(8, 0);
+    await expect(page.getByTestId('contested-note')).toHaveCount(0);
+    await expect(page.getByText(/contested claims? on this date/)).toHaveCount(
+      0
+    );
+  });
+
   // NFR-06
   test('controls are at least 40 and the Layers button 48, with no precision', async ({
     page,
@@ -422,6 +439,22 @@ test.describe('narrow phone, 320 × 844', () => {
     expect(attributionsBox.x + attributionsBox.width).toBeLessThan(tapX);
     await page.mouse.click(tapX, sheetBox.y - 21);
     await expect(grabber).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  // NFR-05, MAP-03: the open sheet with the span has no sideways scroll at 320px.
+  test('the open sheet with the span has no horizontal scroll', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(sheet(page)).toBeVisible();
+    await typeDate(page, '1901-06-01');
+    await page.getByRole('button', { name: 'Expand the sheet' }).click();
+    await expect(page.getByTestId('contested-span')).toHaveCount(1);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth
+      )
+    ).toBe(true);
   });
 });
 

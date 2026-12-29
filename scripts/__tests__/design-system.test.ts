@@ -5,6 +5,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -35,9 +36,8 @@ let second: string;
 let written: string[];
 
 const filesIn = (dir: string): string[] =>
-  readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile())
-    .map(entry => join(entry.parentPath, entry.name).slice(dir.length + 1))
+  readdirSync(dir, { encoding: 'utf8', recursive: true })
+    .filter(name => statSync(join(dir, name)).isFile())
     .toSorted();
 
 beforeAll(async () => {

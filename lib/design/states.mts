@@ -3,6 +3,7 @@
 import type { Column } from '#ks/app/components/layout/types.ts';
 import type { Card, Slot, State } from '#ks/lib/design/types.ts';
 
+import { OTHERS } from '#ks/app/components/foundation/roles.mts';
 import { COLUMNS } from '#ks/app/components/layout/columns.mts';
 import { SLOTS } from '#ks/app/components/layout/slots.mts';
 import { ACCOUNT } from '#ks/app/components/overlays/account-sample.mts';
@@ -105,23 +106,6 @@ const ICONS = [
   'warning',
   'zoomIn',
   'zoomOut',
-];
-const OTHERS = [
-  'body',
-  'chip',
-  'chipOff',
-  'control',
-  'controlSmall',
-  'credits',
-  'label',
-  'link',
-  'linkSmall',
-  'mono',
-  'monoCaption',
-  'monoTitle',
-  'overline',
-  'small',
-  'title',
 ];
 const PANEL = {
   footnote: 'Footnote',

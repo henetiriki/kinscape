@@ -103,6 +103,14 @@ describe('run', () => {
     expect(edited()).toHaveLength(0);
   };
 
+  // The run of this kind for PR #50 exits 0 and goes.
+  const expectGo = (kind: string) => {
+    expect(run([kind, '50'], ENV, gh, write, summary)).toBe(0);
+    expect(write).toHaveBeenCalledWith('go=true');
+  };
+
+  const logged = () =>
+    vi.mocked(console.log).mock.calls.map(([line]) => String(line));
   const posted = () => gh.mock.calls.filter(([args]) => args[1] === 'comment');
   const edited = () =>
     gh.mock.calls.filter(([args]) => args[0] === 'issue' && args[1] === 'edit');
@@ -135,9 +143,6 @@ describe('run', () => {
   });
 
   describe('what it reports', () => {
-    const logged = () =>
-      vi.mocked(console.log).mock.calls.map(([line]) => String(line));
-
     it('lists what a plan gate checked, in the log and on the run page', () => {
       fakeGh({});
       run(['plan', '5'], ENV, gh, write, summary);
@@ -196,8 +201,7 @@ describe('run', () => {
     it('says plainly when a PR closes nothing, so nothing could be checked', () => {
       fakeGh({ closes: { 50: [] } });
 
-      expect(run(['build', '50'], ENV, gh, write, summary)).toBe(0);
-      expect(write).toHaveBeenCalledWith('go=true');
+      expectGo('build');
       expect(logged()).toContain(
         'PR #50 closes no issue, so there is no Spec to check for blockers (a plan PR needs "Closes #<issue>" in its body).'
       );
@@ -512,9 +516,8 @@ describe('run', () => {
     it('goes ahead for an open, ready PR with the label, and says so', () => {
       fakeGh({});
 
-      expect(run(['fix', '50'], ENV, gh, write, summary)).toBe(0);
-      expect(write).toHaveBeenCalledWith('go=true');
-      expect(vi.mocked(console.log).mock.calls.map(([line]) => line)).toEqual([
+      expectGo('fix');
+      expect(logged()).toEqual([
         'PR #50 is open, is not a draft and has the `fix-review` label.',
         'Go.',
       ]);
@@ -538,9 +541,8 @@ describe('run', () => {
     it('goes ahead for an open PR with the label, a draft too, and says so', () => {
       fakeGh({ pr: { isDraft: true, labels: ['resolve-conflict'] } });
 
-      expect(run(['resolve', '50'], ENV, gh, write, summary)).toBe(0);
-      expect(write).toHaveBeenCalledWith('go=true');
-      expect(vi.mocked(console.log).mock.calls.map(([line]) => line)).toEqual([
+      expectGo('resolve');
+      expect(logged()).toEqual([
         'PR #50 is open and has the `resolve-conflict` label.',
         'Go.',
       ]);
@@ -570,8 +572,7 @@ describe('run', () => {
         closes: { 50: [7] },
       });
 
-      expect(run(['build', '50'], ENV, gh, write, summary)).toBe(0);
-      expect(write).toHaveBeenCalledWith('go=true');
+      expectGo('build');
       expect(posted()).toHaveLength(0);
     });
 

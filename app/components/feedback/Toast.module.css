@@ -1,13 +1,9 @@
 /* The shape a Toast and a Banner share: one large control high, so the text sits on the 4px baseline. */
 .shape {
-  align-items: center;
-  box-sizing: border-box;
-  display: flex;
-  font-family: var(--font-body);
-  font-size: var(--type-body-size);
+  composes: body from '@ks/app/components/foundation/type-face.module.css';
+  composes: bar from '@ks/app/components/foundation/flex.module.css';
   gap: var(--space-gap-s);
   height: var(--size-control-l);
-  line-height: var(--type-body-line);
   padding: 0 var(--space-inset-xs) 0 var(--space-inset-m);
 }
 
@@ -22,17 +18,14 @@
 .action {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
   composes: hitArea from '@ks/app/components/foundation/hit-area.module.css';
+  composes: controlSmall from '@ks/app/components/foundation/type-face.module.css';
+  composes: outline from '@ks/app/components/foundation/outline.module.css';
   background: var(--surface);
-  border: var(--border-hairline) solid var(--line-strong);
+  border-color: var(--line-strong);
   border-radius: var(--radius-control);
-  box-sizing: border-box;
   color: var(--ink);
   cursor: pointer;
-  font-family: var(--font-body);
-  font-size: var(--type-control-small-size);
-  font-weight: var(--type-control-small-weight);
   height: var(--size-control-xs);
-  line-height: var(--type-control-small-line);
   padding: 0 var(--space-inset-s);
   position: relative;
 }
@@ -115,7 +108,8 @@
       var(--space-inset-m);
   }
 
-  .action {
+  /* The two classes win over the type role that `.action` composes. */
+  .shape .action {
     font-size: var(--type-body-size);
     height: var(--size-touch);
     line-height: var(--type-body-line);

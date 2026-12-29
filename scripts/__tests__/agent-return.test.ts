@@ -1,10 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
 
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import type { ClosedIssue } from '@ks/scripts/__tests__/types';
 import type { Gh } from '@ks/scripts/types.ts';
 
+import { closingReferences } from '@ks/scripts/__tests__/closing-issues';
 import { muteConsole } from '@ks/scripts/__tests__/console';
 import { failWhen } from '@ks/scripts/__tests__/fail-when';
-import { labelsJson } from '@ks/scripts/__tests__/issue-labels';
+import {
+  editArgs,
+  ghWithIssues,
+  labelSwap,
+} from '@ks/scripts/__tests__/issue-labels';
 import { run } from '@ks/scripts/agent-return.mts';
 
 const ENV = { GH_REPO: 'owner/repo' };
@@ -19,7 +27,7 @@ type World = {
   openPrs?: { closes: number[]; number: number }[];
   // The build run's PR; an open draft plan PR that closes #8 by default.
   pr?: {
-    closes?: { number: number; repo?: string }[];
+    closes?: ClosedIssue[];
     isDraft?: boolean;
     state?: string;
     title?: string;
@@ -27,17 +35,13 @@ type World = {
 };
 
 describe('run', () => {
-  let gh: ReturnType<typeof vi.fn<Gh>>;
+  let gh: Mock<Gh>;
   const errors: string[] = [];
 
   muteConsole(errors);
 
   const fakeGh = ({ issues = {}, openPrs = [], pr = {} }: World = {}) => {
-    gh = vi.fn<Gh>(args => {
-      if (args[0] === 'issue' && args[1] === 'view') {
-        return labelsJson(issues[Number(args[2])] ?? [AGENT]);
-      }
-
+    gh = ghWithIssues(issues, [AGENT], args => {
       if (args[0] === 'pr' && args[1] === 'list') {
         return JSON.stringify(
           openPrs.map(({ closes, number }) => ({
@@ -49,14 +53,9 @@ describe('run', () => {
 
       if (args[0] === 'pr' && args[1] === 'view') {
         return JSON.stringify({
-          closingIssuesReferences: (pr.closes ?? [{ number: 8 }]).map(
-            ({ number, repo = 'owner/repo' }) => ({
-              number,
-              repository: {
-                name: repo.split('/')[1],
-                owner: { login: repo.split('/')[0] },
-              },
-            })
+          closingIssuesReferences: closingReferences(
+            pr.closes ?? [{ number: 8 }],
+            ENV.GH_REPO
           ),
           isDraft: pr.isDraft ?? true,
           state: pr.state ?? 'OPEN',
@@ -68,17 +67,8 @@ describe('run', () => {
     });
   };
 
-  const edits = () =>
-    gh.mock.calls.filter(([args]) => args[1] === 'edit').map(([args]) => args);
-  const handedBack = (issue: string) => [
-    'issue',
-    'edit',
-    issue,
-    '--remove-label',
-    AGENT,
-    '--add-label',
-    DEV,
-  ];
+  const edits = () => editArgs(gh);
+  const handedBack = (issue: string) => labelSwap(issue, AGENT, DEV);
 
   beforeEach(() => {});
 

@@ -5,6 +5,7 @@ import ts from 'typescript';
 import type { DtcgTree } from '#ks/lib/design/types.ts';
 
 import { isTree, resolvedText } from '#ks/lib/design/dtcg.mts';
+import { sourceOf } from '#ks/lib/design/ts-source.mts';
 
 /** A condition, its marker and the `{` after it. */
 const MEDIA = /@media([^{]*?)\/\* breakpoint: ([^*]*?) \*\/(\s*)\{/g;
@@ -31,13 +32,7 @@ const TYPED_FEATURES = [
 
 /** One message for each string or template literal in `text` with a hand-typed width or height in a media feature. */
 export const queryStringProblems = (file: string, text: string): string[] => {
-  const source = ts.createSourceFile(
-    file,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-  );
+  const source = sourceOf(file, text);
   const problems: string[] = [];
   const check = (node: ts.Node, value: string) => {
     if (TYPED_FEATURES.some(feature => feature.test(value))) {

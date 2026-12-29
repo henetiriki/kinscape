@@ -91,6 +91,16 @@ const start = async (page: Page, pins: unknown[], date = '1800') => {
   await stubTree(page, { links: LINKS, people: [ROSSOUW, BOTHA], pins }, date);
 };
 
+/** Opens the Filters tab of the map with a Pin of each Event type, each drawn. */
+const startWithAllDrawn = async (page: Page) => {
+  await start(page, EACH_TYPE);
+  await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
+  await openFilters(page);
+};
+
+const tabWithNoBadge = (page: Page) =>
+  page.getByRole('tab', { exact: true, name: 'Filters' });
+
 test.describe('the Filters tab', () => {
   test.use({ storageState: fixtureStateFor(researcher.email) });
 
@@ -100,9 +110,7 @@ test.describe('the Filters tab', () => {
   }) => {
     await start(page, EACH_TYPE);
     await openFilters(page);
-    await expect(
-      page.getByRole('tab', { exact: true, name: 'Filters' })
-    ).toBeVisible();
+    await expect(tabWithNoBadge(page)).toBeVisible();
 
     for (const type of EVENT_TYPES) {
       await expect(
@@ -125,15 +133,11 @@ test.describe('the Filters tab', () => {
   test('shows only the Pins of the descendants or the ancestors of the picked Person', async ({
     page,
   }) => {
-    await start(page, EACH_TYPE);
-    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
-    await openFilters(page);
+    await startWithAllDrawn(page);
     await page.getByLabel('Branch').selectOption({ label: 'Descendants of…' });
     // No Person is chosen: every Pin shows, and the badge does not count Branch.
     await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
-    await expect(
-      page.getByRole('tab', { exact: true, name: 'Filters' })
-    ).toBeVisible();
+    await expect(tabWithNoBadge(page)).toBeVisible();
     await branchPerson(page, 'Descendants of').selectOption({
       label: 'Botha, Anna (1850–1910)',
     });
@@ -173,9 +177,7 @@ test.describe('the Filters tab', () => {
 
   // EXP-03
   test('shows only the Pins of the picked Person', async ({ page }) => {
-    await start(page, EACH_TYPE);
-    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
-    await openFilters(page);
+    await startWithAllDrawn(page);
     await expect(
       page.getByLabel('Person').getByRole('option', {
         name: 'Rossouw, Jan (1850–1910)',
@@ -213,9 +215,7 @@ test.describe('the Filters tab', () => {
   test('hides the Pins of an Event type that its chip turns off', async ({
     page,
   }) => {
-    await start(page, EACH_TYPE);
-    await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
-    await openFilters(page);
+    await startWithAllDrawn(page);
     await chip(page, 'Birth').click();
     await expect(
       page.getByRole('tab', { name: 'Filters, 1 active' })
@@ -223,9 +223,7 @@ test.describe('the Filters tab', () => {
     await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length - 1);
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await expect.poll(() => drawnPins(page)).toBe(EVENT_TYPES.length);
-    await expect(
-      page.getByRole('tab', { exact: true, name: 'Filters' })
-    ).toBeVisible();
+    await expect(tabWithNoBadge(page)).toBeVisible();
   });
 
   // EXP-03

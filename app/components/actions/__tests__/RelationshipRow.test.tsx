@@ -1,8 +1,13 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { iconNames } from '@ks/__tests__/icon-names';
+import {
+  expectDatesRead,
+  HENDRIK,
+} from '@ks/app/components/actions/__tests__/row-person';
 import { RelationshipRow } from '@ks/app/components/actions/RelationshipRow';
 
 const css = readFileSync(
@@ -12,16 +17,7 @@ const css = readFileSync(
 
 const row = (props: Partial<Parameters<typeof RelationshipRow>[0]> = {}) =>
   render(
-    <RelationshipRow
-      born='1832'
-      bornReading='In 1832'
-      died='1899'
-      diedReading='In 1899'
-      givenNames='Hendrik Willem'
-      href='/people/1/relationships/2'
-      surname='Botha'
-      {...props}
-    />
+    <RelationshipRow {...HENDRIK} href='/people/1/relationships/2' {...props} />
   );
 
 // PPL-02
@@ -37,12 +33,7 @@ describe('a relationship row', () => {
     expect(screen.getByText('Botha, Hendrik Willem')).toBeInstanceOf(
       HTMLSpanElement
     );
-    expect(screen.getByText('1832 – 1899').getAttribute('aria-hidden')).toBe(
-      'true'
-    );
-    expect(screen.getByText('Born in 1832, died in 1899').className).toMatch(
-      /hidden/
-    );
+    expectDatesRead();
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByText(/remove/i)).toBeNull();
   });
@@ -55,11 +46,7 @@ describe('a relationship row', () => {
     expect(link.className).toMatch(/link/);
     // eslint-disable-next-line testing-library/no-node-access -- the test checks that the link is the last child of the row
     expect(link.parentElement?.lastElementChild).toBe(link);
-    expect(
-      within(link)
-        .getAllByRole('img', { hidden: true })
-        .map(icon => icon.dataset.icon)
-    ).toContain('forward');
+    expect(iconNames(link)).toContain('forward');
     expect(css).not.toContain('.edit');
   });
 

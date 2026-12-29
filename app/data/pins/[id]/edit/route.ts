@@ -3,8 +3,8 @@ import { z } from 'zod';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 import type { TreeRepository } from '@ks/server/trees/types.ts';
 
+import { pinByText } from '@ks/app/data/pins/pin-by-text';
 import { answerOf, guarded } from '@ks/app/data/tree-route';
-import { parsePinId } from '@ks/lib/domain/ids/ids.mts';
 import { inferredOf, pinEditFields } from '@ks/lib/domain/pins/pin-edit.mts';
 import { nameOn } from '@ks/lib/domain/places/name-on.mts';
 import { ok } from '@ks/lib/domain/result/result.mts';
@@ -42,8 +42,7 @@ const giverOf = async (tree: TreeRepository, pin: Pin) => {
  * point.
  */
 const readFields = treeAction(z.string(), async (tree, text) => {
-  const id = parsePinId(text);
-  const pin = id && (await tree.pins.get(id));
+  const pin = await pinByText(tree, text);
   const placeId = pin ? pin.placeId : undefined;
   const place = placeId ? await tree.places.get(placeId) : undefined;
   const inferred =

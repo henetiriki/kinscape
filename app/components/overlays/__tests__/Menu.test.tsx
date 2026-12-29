@@ -253,14 +253,19 @@ const follows = (first: HTMLElement, second: HTMLElement) =>
     first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
   );
 
-// NFR-05
-it('sets aria-disabled and tabindex -1 on an item, aria-disabled only when disabled', () => {
+/** Renders items with no menu around them. */
+const renderItems = (...entries: (typeof GROUPS)[number]) =>
   render(
     <>
-      <MenuItem entry={GROUPS[0][1]} />
-      <MenuItem entry={GROUPS[1][0]} />
+      {entries.map(entry => (
+        <MenuItem entry={entry} key={entry.id} />
+      ))}
     </>
   );
+
+// NFR-05
+it('sets aria-disabled and tabindex -1 on an item, aria-disabled only when disabled', () => {
+  renderItems(GROUPS[0][1], GROUPS[1][0]);
 
   const [enabled, disabled] = screen.getAllByRole('menuitem');
 
@@ -272,12 +277,7 @@ it('sets aria-disabled and tabindex -1 on an item, aria-disabled only when disab
 
 // NFR-03
 it('sets an empty data-detail only on an item with a detail', () => {
-  render(
-    <>
-      <MenuItem entry={GROUPS[0][0]} />
-      <MenuItem entry={GROUPS[0][1]} />
-    </>
-  );
+  renderItems(GROUPS[0][0], GROUPS[0][1]);
 
   const [withDetail, without] = screen.getAllByRole('menuitem');
 
@@ -287,12 +287,7 @@ it('sets an empty data-detail only on an item with a detail', () => {
 
 // NFR-03
 it('draws the detail as its own line, and no detail line without one', () => {
-  render(
-    <>
-      <MenuItem entry={GROUPS[0][0]} />
-      <MenuItem entry={GROUPS[0][1]} />
-    </>
-  );
+  renderItems(GROUPS[0][0], GROUPS[0][1]);
 
   const lines = (label: string) =>
     screen.getByText(label).parentElement?.children.length;

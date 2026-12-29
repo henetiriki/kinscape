@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/kinscape/components/bundle.css">
 <script src="ds/kinscape/components/bundle.js"></script>
+<script src="./board-helpers.js"></script>
 <link rel="stylesheet" href="ds/kinscape/tokens.css">
 </head>
 <body>
@@ -24,7 +25,7 @@
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":392,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
-    return { actions: [{ label: 'See all people', href: 'People-list-phone.dc.html' }], header: (window.React && window.KinScape) ? window.React.createElement(window.KinScape.PageHeader, { backHref: 'People-list-phone.dc.html', backLabel: 'People', avatar: window.React.createElement(window.KinScape.Avatar, { initial: 'R' }) }) : null };
+    return { actions: [{ label: 'See all people', href: 'People-list-phone.dc.html' }], header: window.KinScapeBoard.pageHeader('People-list-phone.dc.html', 'People') };
   }
 }
 </script>

@@ -6,6 +6,7 @@ import type { TestWindow } from '@ks/e2e/types';
 
 import { goTo } from '@ks/e2e/map-points';
 import { BIRTH, RESIDENCE, startOcean } from '@ks/e2e/ocean-pins';
+import { PHONE } from '@ks/e2e/phone';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { OCEAN_POINT } from '@ks/lib/domain/map/view.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
@@ -106,7 +107,7 @@ test.describe('the ocean group on the researcher Tree', () => {
 
   // NFR-05
   test.describe('on a phone', () => {
-    test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
+    test.use(PHONE);
 
     test('shows the group with its count after a pan to its point', async ({
       page,

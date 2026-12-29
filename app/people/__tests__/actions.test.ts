@@ -14,6 +14,11 @@ import {
 } from '@ks/app/people/actions';
 import { checkRelationshipInput } from '@ks/lib/domain/relationships/form.mts';
 import { MAX_RELATIONSHIPS } from '@ks/lib/domain/relationships/schemas.mts';
+import {
+  CONFLICT,
+  INVALID,
+  NOT_FOUND,
+} from '@ks/server/trees/__tests__/refusals';
 
 const ID = '01900000-0000-7000-8000-0000000000a1';
 const person = { givenNames: 'Ana', id: ID, surname: 'Smit' };
@@ -76,10 +81,7 @@ describe('createPersonAction', () => {
   it('gives invalid for input the form stops, and saves nothing', async () => {
     const { listFor } = await setup();
 
-    expect(await createPersonAction({ ...person, sex: 'Q' })).toEqual({
-      error: 'invalid',
-      ok: false,
-    });
+    expect(await createPersonAction({ ...person, sex: 'Q' })).toEqual(INVALID);
     expect(await listFor('a')).toEqual([]);
   });
 
@@ -137,10 +139,7 @@ describe('createPersonAction', () => {
     await setup();
     jar.get.mockReturnValue(undefined);
 
-    expect(await createPersonAction(person)).toEqual({
-      error: 'not-found',
-      ok: false,
-    });
+    expect(await createPersonAction(person)).toEqual(NOT_FOUND);
   });
 });
 
@@ -191,10 +190,7 @@ describe('updatePersonAction', () => {
     await createPersonAction(person);
     await updatePersonAction({ person, version: 1 });
 
-    expect(await updatePersonAction({ person, version: 1 })).toEqual({
-      error: 'conflict',
-      ok: false,
-    });
+    expect(await updatePersonAction({ person, version: 1 })).toEqual(CONFLICT);
   });
 
   it('gives a field error and changes nothing', async () => {
@@ -223,10 +219,7 @@ describe('updatePersonAction', () => {
   ])('gives invalid for %s', async (_what, input) => {
     await setup();
 
-    expect(await updatePersonAction(input)).toEqual({
-      error: 'invalid',
-      ok: false,
-    });
+    expect(await updatePersonAction(input)).toEqual(INVALID);
   });
 
   it('gives Account B the result of a Person that does not exist', async () => {
@@ -236,7 +229,7 @@ describe('updatePersonAction', () => {
     await createPersonAction(person);
     signInAs('b');
 
-    expect(missing).toEqual({ error: 'not-found', ok: false });
+    expect(missing).toEqual(NOT_FOUND);
     expect(await updatePersonAction({ person, version: 1 })).toEqual(missing);
     expect(await listFor('a')).toHaveLength(1);
   });
@@ -399,10 +392,7 @@ describe('createRelationshipAction', () => {
   ])('gives invalid for %s', async (_what, input) => {
     const { relationshipsFor } = await setupWithPersons();
 
-    expect(await createRelationshipAction(input)).toEqual({
-      error: 'invalid',
-      ok: false,
-    });
+    expect(await createRelationshipAction(input)).toEqual(INVALID);
     expect(await relationshipsFor('a')).toEqual([]);
   });
 
@@ -412,13 +402,12 @@ describe('createRelationshipAction', () => {
 
     signInAs('b');
 
-    expect(await createRelationshipAction(parent(R1, P1, P2))).toEqual({
-      error: 'not-found',
-      ok: false,
-    });
+    expect(await createRelationshipAction(parent(R1, P1, P2))).toEqual(
+      NOT_FOUND
+    );
     expect(
       await createRelationshipAction(parent(R1, P1, missingPerson))
-    ).toEqual({ error: 'not-found', ok: false });
+    ).toEqual(NOT_FOUND);
     expect(await relationshipsFor('a')).toEqual([]);
     expect(await relationshipsFor('b')).toEqual([]);
   });
@@ -491,7 +480,7 @@ describe('updateRelationshipAction', () => {
         relationship: parent(R1, P1, P2),
         version: 1,
       })
-    ).toEqual({ error: 'conflict', ok: false });
+    ).toEqual(CONFLICT);
   });
 
   it.each([
@@ -503,7 +492,7 @@ describe('updateRelationshipAction', () => {
 
     expect(
       await updateRelationshipAction({ relationship, version: 1 })
-    ).toEqual({ error: 'not-found', ok: false });
+    ).toEqual(NOT_FOUND);
   });
 
   it('gives a refusal and changes nothing', async () => {
@@ -563,10 +552,7 @@ describe('updateRelationshipAction', () => {
   ])('gives invalid for %s', async (_what, input) => {
     await setupWithPersons();
 
-    expect(await updateRelationshipAction(input)).toEqual({
-      error: 'invalid',
-      ok: false,
-    });
+    expect(await updateRelationshipAction(input)).toEqual(INVALID);
   });
 
   it('gives Account B the result of a Relationship that does not exist', async () => {
@@ -577,7 +563,7 @@ describe('updateRelationshipAction', () => {
     await createRelationshipAction(parent(R1, P1, P2));
     signInAs('b');
 
-    expect(missing).toEqual({ error: 'not-found', ok: false });
+    expect(missing).toEqual(NOT_FOUND);
     expect(await updateRelationshipAction(input)).toEqual(missing);
     expect(await relationshipsFor('a')).toHaveLength(1);
   });

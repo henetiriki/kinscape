@@ -5,6 +5,7 @@ import { buildTokens } from '@ks/lib/design/style-dictionary.mts';
 const OUT = {
   css: 'out/tokens.css',
   ts: 'out/tokens.generated.ts',
+  typeFace: 'out/type-face.module.css',
 };
 const px = (value: number) => ({ unit: 'px', value });
 const colour = (hex: string, alpha?: number) => ({
@@ -237,6 +238,71 @@ describe('buildTokens', () => {
       await expect(buildTokens(bad, OUT)).rejects.toThrow(
         'type.h1: unknown breakpoint "tablet"'
       );
+    });
+  });
+
+  // NFR-06
+  describe('the type classes', () => {
+    const role = (font: string) => ({
+      $description: 'A role.',
+      font: { $type: 'fontFamily', $value: `{font.${font}}` },
+    });
+    const build = async (type: Record<string, unknown>) =>
+      (
+        await buildTokens(
+          {
+            font: {
+              body: { $type: 'fontFamily', $value: ['Public Sans'] },
+              mono: { $type: 'fontFamily', $value: ['JetBrains Mono'] },
+            },
+            type,
+          } as never,
+          OUT
+        )
+      )[OUT.typeFace];
+
+    it('writes a face and a whole style for each role', async () => {
+      expect(await build({ label: role('body') })).toBe(
+        [
+          '/* Generated from design/kinscape.tokens.json by `npm run tokens`. Do not edit. */',
+          '',
+          '.label {',
+          '  font-family: var(--type-label-font);',
+          '  font-size: var(--type-label-size);',
+          '  font-weight: var(--type-label-weight);',
+          '  line-height: var(--type-label-line);',
+          '}',
+          '',
+          '.labelText {',
+          '  font-family: var(--type-label-font);',
+          '  font-size: var(--type-label-size);',
+          '  font-weight: var(--type-label-weight);',
+          '  letter-spacing: var(--type-label-tracking);',
+          '  line-height: var(--type-label-line);',
+          '  margin: 0;',
+          '}',
+          '',
+        ].join('\n')
+      );
+    });
+
+    it('turns the ligatures of a mono role off, and gives its caption face no weight', async () => {
+      expect(await build({ 'mono-caption': role('mono') })).toContain(
+        [
+          '.monoCaption {',
+          '  font-family: var(--type-mono-caption-font);',
+          '  font-size: var(--type-mono-caption-size);',
+          '  font-variant-ligatures: none;',
+          '  line-height: var(--type-mono-caption-line);',
+          '}',
+        ].join('\n')
+      );
+    });
+
+    it('writes only the header when the file has no role', async () => {
+      const text = (await buildTokens({ z: tokens.z }, OUT))[OUT.typeFace];
+
+      expect(text.split('\n')).toHaveLength(2);
     });
   });
 

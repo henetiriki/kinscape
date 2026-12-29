@@ -8,8 +8,8 @@ describe('PeopleLoading', () => {
   it('shows the page title and the loading notice', () => {
     render(<PeopleLoading />);
 
-    expect(screen.getByRole('heading', { name: 'People' }).className).toBe(
-      'h1'
+    expect(screen.getByRole('heading', { name: 'People' })).toHaveClass(
+      'h1Text'
     );
     expect(screen.getByRole('status').textContent).toContain('Loading people');
   });

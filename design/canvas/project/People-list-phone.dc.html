@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/kinscape/components/bundle.css">
 <script src="ds/kinscape/components/bundle.js"></script>
+<script src="./board-helpers.js"></script>
 <link rel="stylesheet" href="ds/kinscape/tokens.css">
 </head>
 <body>
@@ -17,10 +18,7 @@
 <div data-own="frame" style="width: 392px; height: 844px; position: relative; overflow: hidden; background: var(--surface); font-family: var(--font-body); color: var(--ink)">
 
   <x-import component-from-global-scope="KinScape.ColumnLayout" column="list" header="{{header}}">
-    <div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">
-      <x-import component-from-global-scope="KinScape.Text" variant="h1" as="h1">People</x-import>
-      <x-import component-from-global-scope="KinScape.Text" variant="small" as="p" role="status">{{countText}}</x-import>
-    </div>
+    <x-import component-from-global-scope="KinScapeBoard.Slot" children="{{heading}}"></x-import>
 
     <x-import component-from-global-scope="KinScape.TextField" type="search" label="Find a person" helper="Matches names, maiden names and spelling variants." value="{{query}}" on-change="{{onQuery}}"></x-import>
 
@@ -29,7 +27,7 @@
     <ul aria-label="People, by surname" style="list-style: none; margin: 0; padding: 0; border-bottom: var(--border-hairline) solid var(--line)">
       <sc-for list="{{rows}}" as="p" hint-placeholder-count="8">
         <li>
-          <x-import component-from-global-scope="KinScape.PersonRow" form="phone" href="/" pins-href="/" surname="{{p.surname}}" given-names="{{p.given}}" born="{{p.born}}" born-reading="{{p.bornReading}}" died="{{p.died}}" died-reading="{{p.diedReading}}" deceased="{{p.deceased}}" maiden-name="{{p.maiden}}" matched-variant="{{p.variant}}"></x-import>
+          <x-import component-from-global-scope="KinScape.PersonRow" form="phone" href="/" pins-href="/" surname="{{p.surname}}" given-names="{{p.givenNames}}" born="{{p.born}}" born-reading="{{p.bornReading}}" died="{{p.died}}" died-reading="{{p.diedReading}}" deceased="{{p.deceased}}" maiden-name="{{p.maidenName}}" matched-variant="{{p.matchedVariant}}"></x-import>
         </li>
       </sc-for>
     </ul>
@@ -47,56 +45,16 @@ class Component extends DCLogic {
     this.state = { query: '' };
   }
   renderVals() {
-    const PEOPLE = [
-      { g: 'Hendrik Willem', s: 'Botha', m: '', v: ['Bota'], b: '1832', d: '1899' },
-      { g: 'Susanna', s: 'Botha', m: 'Fourie', v: [], b: 'c. 1835', d: '1901' },
-      { g: 'Hendrik Willem', s: 'du Toit', m: '', v: [], b: '1878', d: '1951' },
-      { g: 'Maria Magdalena', s: 'du Toit', m: 'Rossouw', v: ['Du Toit', 'Dutoit', 'Du Tois'], b: 'c. 1856', d: '1930' },
-      { g: 'Susanna', s: 'du Toit', m: '', v: [], b: '1881', d: '1948' },
-      { g: 'Pieter', s: 'Fourie', m: '', v: ['Fouri'], b: 'bef. 1840', d: 'Deceased' },
-      { g: 'Maria Elizabeth', s: 'Foury', m: '', v: ['Fourie'], b: '1858', d: '1933' },
-      { g: 'Anna Catharina', s: 'le Roux', m: '', v: ['Leroux', 'Le Rous'], b: '1871', d: '1948' },
-      { g: 'Cornelis Johannes', s: 'Nel', m: '', v: ['Nell'], b: '1868', d: 'aft. 1920' },
-      { g: 'Johanna Petronella', s: 'Nel', m: '', v: [], b: 'c. 1828', d: '1901' },
-      { g: 'Jacobus', s: 'Rossouw', m: '', v: [], b: '1822', d: '1889' },
-      { g: 'Gerrit', s: 'van Wyk', m: '', v: ['Van Wijk', 'Vanwyk'], b: '1845', d: '1910' },
-      { g: 'Cornelis', s: 'Visser', m: '', v: [], b: '1819', d: '1890' }
-    ];
-    const reading = (short) => {
-      const parts = short.split('–');
-      if (parts[1]) return 'Between ' + parts[0] + ' and ' + parts[1];
-      if (short.indexOf('c. ') === 0) return 'About ' + short.slice(3);
-      if (short.indexOf('bef. ') === 0) return 'Before ' + short.slice(5);
-      if (short.indexOf('aft. ') === 0) return 'After ' + short.slice(5);
-      return short && 'In ' + short;
-    };
-    const cmp = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
-    const all = PEOPLE.slice().sort((a, b) => cmp(a.s, b.s) || cmp(a.g, b.g));
-    const q = this.state.query.trim().toLowerCase();
-    const has = (t) => !!t && t.toLowerCase().indexOf(q) >= 0;
-    const rows = [];
-    all.forEach((p) => {
-      let matched = '';
-      if (q) {
-        const byName = has(p.g) || has(p.s) || has(p.g + ' ' + p.s) || has(p.s + ', ' + p.g);
-        const byMaiden = has(p.m);
-        const variant = p.v.filter((x) => has(x))[0];
-        if (!byName && !byMaiden && !variant) return;
-        if (!byName && !byMaiden) matched = variant;
-      }
-      const deceased = p.d === 'Deceased';
-      const died = deceased || p.d === '—' ? '' : p.d;
-      rows.push({ surname: p.s, given: p.g, born: p.b, bornReading: reading(p.b), died: died, diedReading: reading(died), deceased: deceased, maiden: p.m, variant: matched });
-    });
+    const { pageHeader, pageHeading, peopleCount, personFilter, personRows } = window.KinScapeBoard;
+    const { query } = this.state;
+    const rows = personRows(query);
+
     return {
-      header: (window.React && window.KinScape) ? window.React.createElement(window.KinScape.PageHeader, { backHref: 'Map-phone.dc.html', backLabel: 'Map', avatar: window.React.createElement(window.KinScape.Avatar, { initial: 'R' }) }) : null,
-      query: this.state.query,
-      onQuery: (e) => this.setState({ query: e.target.value }),
+      ...personFilter(this),
+      header: pageHeader('Map-phone.dc.html', 'Map'),
       rows: rows,
-      countText: q ? rows.length + ' of ' + all.length + ' people match' : all.length + ' people in this Tree, by surname',
-      noMatch: rows.length === 0,
-      noMatchTitle: 'No one matches “' + this.state.query.trim() + '”',
-      noMatchActions: [{ label: 'Clear the filter', onClick: () => this.setState({ query: '' }) }]
+      heading: pageHeading('People', peopleCount(query, rows.length), 'status'),
+      noMatch: rows.length === 0
     };
   }
 }

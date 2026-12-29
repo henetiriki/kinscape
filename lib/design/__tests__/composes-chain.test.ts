@@ -1,10 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { trackedFiles } from '@ks/scripts/tracked-files.mts';
-
-const root = join(import.meta.dirname, '../../..');
+import { cssModuleProblems } from '@ks/lib/design/__tests__/repo-files.ts';
 
 type Held = { cross: boolean; local: string[] };
 
@@ -134,14 +130,6 @@ describe('chainProblems', () => {
 
 describe('the repo', () => {
   it('has no class that relies on a local composed class for a `from` composes', () => {
-    const problems = trackedFiles()
-      .filter(file => file.endsWith('.module.css'))
-      .flatMap(file =>
-        chainProblems(readFileSync(join(root, file), 'utf8')).map(
-          problem => `${file}: ${problem}`
-        )
-      );
-
-    expect(problems).toEqual([]);
+    expect(cssModuleProblems(chainProblems)).toEqual([]);
   });
 });

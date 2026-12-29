@@ -10,7 +10,7 @@ it('shows the icon as decoration beside the name', () => {
 
   expect(icon.getAttribute('alt')).toBe('');
   expect(screen.queryByRole('img')).toBeNull();
-  expect(screen.getByText('KinScape').className).toBe('h2');
+  expect(screen.getByText('KinScape')).toHaveClass('h2Text');
   // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the test checks that no <a> exists, with or without an href
   expect(container.querySelector('a')).toBeNull();
 });
@@ -25,7 +25,7 @@ it('names the icon "KinScape" when it stands alone', () => {
 it('sets the name in H3 below the large step', () => {
   render(<Wordmark size='m' />);
 
-  expect(screen.getByText('KinScape').className).toBe('h3');
+  expect(screen.getByText('KinScape')).toHaveClass('h3Text');
 });
 
 // NFR-05

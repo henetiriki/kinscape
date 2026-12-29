@@ -1,9 +1,11 @@
+import type { Env } from '#ks/scripts/types.ts';
+
 import { personInputSchema } from '#ks/lib/domain/persons/schemas.mts';
 import { EVENT_TYPES, pinInputSchema } from '#ks/lib/domain/pins/schemas.mts';
 import { placeInputSchema } from '#ks/lib/domain/places/schemas.mts';
+import { withDirectDb } from '#ks/scripts/direct-db.mts';
 import { SYNTHETIC } from '#ks/server/auth/synthetic.mts';
 import { createPgDb } from '#ks/server/db/database.mts';
-import { parseDirectUrl } from '#ks/server/env.mts';
 import { databaseStore } from '#ks/server/trees/database-store.mts';
 
 /**
@@ -97,21 +99,11 @@ const saveAll = async (
  * nothing. Returns the exit code.
  */
 export const run = async (
-  env: Record<string, string | undefined>,
+  env: Env,
   open: typeof createPgDb = createPgDb,
   size: Size = SEED
-): Promise<number> => {
-  const databaseDirectUrl = parseDirectUrl(env);
-
-  if (databaseDirectUrl === undefined) {
-    console.error('Missing environment variable: KINSCAPE_DATABASE_DIRECT_URL');
-
-    return 1;
-  }
-
-  const db = open(databaseDirectUrl);
-
-  try {
+): Promise<number> =>
+  withDirectDb(env, open, async db => {
     await db.transaction().execute(async trx => {
       await trx
         .insertInto('account')
@@ -159,10 +151,7 @@ export const run = async (
     );
 
     return 0;
-  } finally {
-    await db.destroy();
-  }
-};
+  });
 
 /* v8 ignore next 3 -- only true when run directly with node, not when imported */
 if (import.meta.main) {

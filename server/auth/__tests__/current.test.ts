@@ -44,6 +44,17 @@ const RIGHT = { email: SYNTHETIC.email, password: SYNTHETIC.password };
 
 const sessions = () => (adapters.current as { sessions: never }).sessions;
 
+/** Puts the token of a new session for `SESSION` in the cookie. Returns the token. */
+const signedInCookie = async () => {
+  const token = await startSession(sessions(), () => new Date(), SESSION);
+
+  jar.get.mockReturnValue({ value: token });
+
+  return token;
+};
+
+const forgedCookie = () => jar.get.mockReturnValue({ value: 'x'.repeat(43) });
+
 beforeEach(() => {
   vi.clearAllMocks();
   adapters.current = {
@@ -65,16 +76,14 @@ beforeEach(() => {
 // NFR-03, NFR-10
 describe('requireSession', () => {
   it('gives the session of the cookie’s token', async () => {
-    const token = await startSession(sessions(), () => new Date(), SESSION);
-
-    jar.get.mockReturnValue({ value: token });
+    await signedInCookie();
 
     expect(await requireSession()).toEqual(SESSION);
     expect(redirect).not.toHaveBeenCalled();
   });
 
   it('sends a forged token to the sign-in page', async () => {
-    jar.get.mockReturnValue({ value: 'x'.repeat(43) });
+    forgedCookie();
 
     await expect(requireSession()).rejects.toThrow('redirect:/sign-in');
   });
@@ -95,16 +104,14 @@ describe('requireDevPage', () => {
   });
 
   it('gives the session where the pages show', async () => {
-    const token = await startSession(sessions(), () => new Date(), SESSION);
-
-    jar.get.mockReturnValue({ value: token });
+    await signedInCookie();
 
     expect(await requireDevPage()).toEqual(SESSION);
     expect(notFound).not.toHaveBeenCalled();
   });
 
   it('sends a forged token to the sign-in page where the pages show', async () => {
-    jar.get.mockReturnValue({ value: 'x'.repeat(43) });
+    forgedCookie();
 
     await expect(requireDevPage()).rejects.toThrow('redirect:/sign-in');
   });
@@ -141,9 +148,8 @@ describe('signIn', () => {
 // NFR-03
 describe('signOut', () => {
   it('ends the session behind the cookie and clears the cookie', async () => {
-    const token = await startSession(sessions(), () => new Date(), SESSION);
+    const token = await signedInCookie();
 
-    jar.get.mockReturnValue({ value: token });
     await signOut();
 
     expect(
@@ -166,13 +172,7 @@ describe('signOut', () => {
 // NFR-03
 describe('currentSession', () => {
   it('gives the session of the cookie’s token', async () => {
-    const token = await startSession(
-      (adapters.current as { sessions: never }).sessions,
-      () => new Date(),
-      SESSION
-    );
-
-    jar.get.mockReturnValue({ value: token });
+    await signedInCookie();
 
     expect(await currentSession()).toEqual(SESSION);
     expect(jar.get).toHaveBeenCalledWith(SESSION_COOKIE);
@@ -183,7 +183,7 @@ describe('currentSession', () => {
   });
 
   it('gives undefined for a forged token', async () => {
-    jar.get.mockReturnValue({ value: 'x'.repeat(43) });
+    forgedCookie();
 
     expect(await currentSession()).toBeUndefined();
   });

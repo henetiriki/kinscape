@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
+import type { PlaceId, TreeId } from '@ks/lib/domain/ids/types.ts';
 import type { Database } from '@ks/server/db/types.ts';
 
 import { sharedTestDb } from '@ks/server/db/__tests__/pglite.ts';
@@ -48,6 +48,35 @@ const tables = async () => {
     where table_schema = 'public' order by table_name`.execute(db);
 
   return rows.map(row => row.name);
+};
+
+/** Saves a Tree. Returns its id. */
+const addTree = async (name: string) => {
+  const tree = await db
+    .insertInto('tree')
+    .values({ name })
+    .returning('id')
+    .executeTakeFirstOrThrow();
+
+  return tree.id;
+};
+
+/** Saves a Place in the Tree. Returns its id. */
+const addPlace = async (treeId: TreeId) => {
+  const id = '01900000-0000-7000-a000-0000000000c1' as PlaceId;
+
+  await db
+    .insertInto('place')
+    .values({
+      id,
+      latitude: -33.9,
+      longitude: 18.4,
+      precision: 'town',
+      treeId,
+    })
+    .execute();
+
+  return id;
 };
 
 const write = (name: string, body: string) =>
@@ -127,34 +156,26 @@ describe('migrate', () => {
   it('deletes tree_account rows with their Tree or Account', async () => {
     await migrate(db, MIGRATIONS);
 
-    const tree = await db
-      .insertInto('tree')
-      .values({ name: 'T' })
-      .returning('id')
-      .executeTakeFirstOrThrow();
+    const treeId = await addTree('T');
     const account = await db
       .insertInto('account')
       .values({ issuer: 'i', subject: 's' })
       .returning('id')
       .executeTakeFirstOrThrow();
-    const link = { accountId: account.id, treeId: tree.id };
+    const link = { accountId: account.id, treeId };
 
     await db.insertInto('treeAccount').values(link).execute();
-    await db.deleteFrom('tree').where('id', '=', tree.id).execute();
+    await db.deleteFrom('tree').where('id', '=', treeId).execute();
 
     expect(await db.selectFrom('treeAccount').selectAll().execute()).toEqual(
       []
     );
 
-    const other = await db
-      .insertInto('tree')
-      .values({ name: 'U' })
-      .returning('id')
-      .executeTakeFirstOrThrow();
+    const otherId = await addTree('U');
 
     await db
       .insertInto('treeAccount')
-      .values({ accountId: account.id, treeId: other.id })
+      .values({ accountId: account.id, treeId: otherId })
       .execute();
     await db.deleteFrom('account').where('id', '=', account.id).execute();
 
@@ -167,28 +188,14 @@ describe('migrate', () => {
   it('deletes the names of a Place with the Place', async () => {
     await migrate(db, MIGRATIONS);
 
-    const tree = await db
-      .insertInto('tree')
-      .values({ name: 'T' })
-      .returning('id')
-      .executeTakeFirstOrThrow();
-    const place = await db
-      .insertInto('place')
-      .values({
-        id: '01900000-0000-7000-a000-0000000000c1' as PlaceId,
-        latitude: -33.9,
-        longitude: 18.4,
-        precision: 'town',
-        treeId: tree.id,
-      })
-      .returning('id')
-      .executeTakeFirstOrThrow();
+    const treeId = await addTree('T');
+    const placeId = await addPlace(treeId);
 
     await db
       .insertInto('placeName')
-      .values({ name: 'Gqeberha', placeId: place.id, treeId: tree.id })
+      .values({ name: 'Gqeberha', placeId, treeId })
       .execute();
-    await db.deleteFrom('place').where('id', '=', place.id).execute();
+    await db.deleteFrom('place').where('id', '=', placeId).execute();
 
     expect(await db.selectFrom('placeName').selectAll().execute()).toEqual([]);
   });
@@ -202,33 +209,19 @@ describe('migrate', () => {
     }
     await migrate(db, dir);
 
-    const tree = await db
-      .insertInto('tree')
-      .values({ name: 'T' })
-      .returning('id')
-      .executeTakeFirstOrThrow();
-    const place = await db
-      .insertInto('place')
-      .values({
-        id: '01900000-0000-7000-a000-0000000000c2' as PlaceId,
-        latitude: -33.9,
-        longitude: 18.4,
-        precision: 'town',
-        treeId: tree.id,
-      })
-      .returning('id')
-      .executeTakeFirstOrThrow();
+    const treeId = await addTree('T');
+    const placeId = await addPlace(treeId);
 
-    await sql`insert into person (tree_id, id) values (${tree.id}, '01900000-0000-7000-a000-0000000000d1')`.execute(
+    await sql`insert into person (tree_id, id) values (${treeId}, '01900000-0000-7000-a000-0000000000d1')`.execute(
       db
     );
     const pin = (id: string, placeId: null | string) => sql`
       insert into pin (tree_id, id, person_id, place_id, event_type,
         date_qualifier, date_date1, date_precision, date_valid_from, date_valid_to)
-      values (${tree.id}, ${id}, '01900000-0000-7000-a000-0000000000d1', ${placeId},
+      values (${treeId}, ${id}, '01900000-0000-7000-a000-0000000000d1', ${placeId},
         'birth', 'EXACT', '1850', 'year', 1850, 1851)`;
 
-    await pin('01900000-0000-7000-a000-0000000000e1', place.id).execute(db);
+    await pin('01900000-0000-7000-a000-0000000000e1', placeId).execute(db);
     await expect(
       pin('01900000-0000-7000-a000-0000000000e2', null).execute(db)
     ).rejects.toThrow();
@@ -243,7 +236,7 @@ describe('migrate', () => {
       (await db.selectFrom('pin').select('placeId').execute()).map(
         row => row.placeId
       )
-    ).toEqual([place.id]);
+    ).toEqual([placeId]);
 
     await pin('01900000-0000-7000-a000-0000000000e2', null).execute(db);
 

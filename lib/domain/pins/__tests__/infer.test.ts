@@ -38,19 +38,21 @@ const placeOf = (last: string, latitude: number, longitude: number): Place => ({
 const GRAAFF_REINET = placeOf('c1', -32.25, 24.53);
 const CRADOCK = placeOf('c2', -32.16, 25.62);
 
+/** A residence of 1840 with a Place, and one of 1850 with none, which takes that Place. */
+const GIVER = pinOf('a1', 'EXACT', '1840', { place: 'c1' });
+const TAKER = pinOf('a2', 'EXACT', '1850');
+
 const read = (pins: SpannedPin[]) => treePins(pins, [GRAAFF_REINET, CRADOCK]);
 
 describe('inferPlaces', () => {
   // PIN-10
   it('gives a Pin with no Place the Place of the previous Pin, and names that Pin', () => {
-    const born = pinOf('a1', 'EXACT', '1840', { place: 'c1' });
-    const later = pinOf('a2', 'EXACT', '1850');
-    const { placed, unmapped } = inferPlaces([later, born]);
+    const { placed, unmapped } = inferPlaces([TAKER, GIVER]);
 
     expect(unmapped).toEqual([]);
     expect(placed).toEqual([
-      { ...later, inferredFrom: born.id, placeId: born.placeId },
-      born,
+      { ...TAKER, inferredFrom: GIVER.id, placeId: GIVER.placeId },
+      GIVER,
     ]);
   });
 
@@ -68,24 +70,21 @@ describe('inferPlaces', () => {
 
   // PIN-10
   it('prefers the previous Pin to the next Pin', () => {
-    const previous = pinOf('a1', 'EXACT', '1840', { place: 'c1' });
-    const middle = pinOf('a2', 'EXACT', '1850');
     const next = pinOf('a3', 'EXACT', '1860', { place: 'c2' });
 
-    expect(inferPlaces([previous, middle, next]).placed[1]).toMatchObject({
-      inferredFrom: previous.id,
-      placeId: previous.placeId,
+    expect(inferPlaces([GIVER, TAKER, next]).placed[1]).toMatchObject({
+      inferredFrom: GIVER.id,
+      placeId: GIVER.placeId,
     });
   });
 
   // D1
   it('puts a Pin with a Place before a Pin with no Place on the same days', () => {
-    const earlier = pinOf('a1', 'EXACT', '1840', { place: 'c1' });
     // The id of the Pin with no Place is lower, so only the Place rule can put it second.
     const none = pinOf('a2', 'EXACT', '1850');
     const same = pinOf('a3', 'EXACT', '1850', { place: 'c2' });
 
-    expect(inferPlaces([earlier, none, same]).placed[1]).toMatchObject({
+    expect(inferPlaces([GIVER, none, same]).placed[1]).toMatchObject({
       inferredFrom: same.id,
       placeId: same.placeId,
     });
@@ -93,15 +92,13 @@ describe('inferPlaces', () => {
 
   // PIN-10
   it('gives two Pins with no Place the Place of the one Pin before both', () => {
-    const giver = pinOf('a1', 'EXACT', '1840', { place: 'c1' });
-    const second = pinOf('a2', 'EXACT', '1850');
     const third = pinOf('a3', 'EXACT', '1860');
-    const { placed } = inferPlaces([giver, second, third]);
+    const { placed } = inferPlaces([GIVER, TAKER, third]);
 
     expect(placed.map(({ inferredFrom }) => inferredFrom)).toEqual([
       undefined,
-      giver.id,
-      giver.id,
+      GIVER.id,
+      GIVER.id,
     ]);
   });
 
@@ -114,37 +111,35 @@ describe('inferPlaces', () => {
 
   // PIN-10
   it('infers for each Person on its own', () => {
-    const ana = pinOf('a1', 'EXACT', '1840', { place: 'c1' });
     const jan = pinOf('a2', 'EXACT', '1850', { person: 'd2' });
 
-    expect(inferPlaces([ana, jan])).toEqual({ placed: [ana], unmapped: [jan] });
+    expect(inferPlaces([GIVER, jan])).toEqual({
+      placed: [GIVER],
+      unmapped: [jan],
+    });
   });
 
   // PIN-10
   it('keeps the order of the list it reads', () => {
-    const second = pinOf('a2', 'EXACT', '1850');
-    const first = pinOf('a1', 'EXACT', '1840', { place: 'c1' });
-    const { placed } = inferPlaces([second, first]);
+    const { placed } = inferPlaces([TAKER, GIVER]);
 
-    expect(placed.map(({ id }) => id)).toEqual([second.id, first.id]);
+    expect(placed.map(({ id }) => id)).toEqual([TAKER.id, GIVER.id]);
   });
 });
 
 describe('treePins', () => {
   // PIN-10
   it('gives the MapPin of an inferred Place the Place id, the point and the Pin that gave it', () => {
-    const born = pinOf('a1', 'EXACT', '1840', { place: 'c1' });
-    const moved = pinOf('a2', 'EXACT', '1850');
-    const { pins, unmapped } = read([born, moved]);
+    const { pins, unmapped } = read([GIVER, TAKER]);
 
     expect(unmapped).toEqual([]);
-    expect(pins.find(({ id }) => id === moved.id)).toMatchObject({
-      inferredFrom: born.id,
+    expect(pins.find(({ id }) => id === TAKER.id)).toMatchObject({
+      inferredFrom: GIVER.id,
       latitude: GRAAFF_REINET.latitude,
       longitude: GRAAFF_REINET.longitude,
       placeId: GRAAFF_REINET.id,
     });
-    expect(pins.find(({ id }) => id === born.id)).not.toHaveProperty(
+    expect(pins.find(({ id }) => id === GIVER.id)).not.toHaveProperty(
       'inferredFrom'
     );
   });
@@ -152,9 +147,8 @@ describe('treePins', () => {
   // PIN-10
   it('moves the inferred Place with the Pin that gives it', () => {
     const moved = pinOf('a1', 'EXACT', '1840', { place: 'c2' });
-    const later = pinOf('a2', 'EXACT', '1850');
 
-    expect(read([moved, later]).pins[1]).toMatchObject({
+    expect(read([moved, TAKER]).pins[1]).toMatchObject({
       placeId: CRADOCK.id,
     });
   });

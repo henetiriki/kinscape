@@ -83,7 +83,7 @@
       data-own="frame"
       style="width: 392px; height: 844px; position: relative; overflow: hidden; background: #C9D5D2; font-family: 'Public Sans', system-ui, sans-serif; color: #18211B">
       <div
-        class="_layout_1khv4_2"
+        class="_layout_r0718_2"
         style="width: 392px; height: 844px; position: relative; overflow: hidden;">
         <div style="display: contents;">
           <svg
@@ -94,7 +94,7 @@
             role="img"
             aria-label="Map around Kimberley in 1901">
             <defs>
-              <filter id="hsS" x="0" y="0" width="100%" height="100%">
+              <filter id="hsP" x="0" y="0" width="100%" height="100%">
                 <feTurbulence
                   type="fractalNoise"
                   baseFrequency="0.02"
@@ -107,11 +107,11 @@
                   <feDistantLight azimuth="315" elevation="38"></feDistantLight>
                 </feDiffuseLighting>
               </filter>
-              <filter id="haloS" x="-60%" y="-60%" width="220%" height="220%">
+              <filter id="haloP" x="-60%" y="-60%" width="220%" height="220%">
                 <feGaussianBlur stdDeviation="6"></feGaussianBlur>
               </filter>
               <pattern
-                id="hatchS"
+                id="hatchP"
                 patternUnits="userSpaceOnUse"
                 width="6.5"
                 height="6.5"
@@ -123,9 +123,12 @@
                   fill-opacity="0.34"></rect>
               </pattern>
               <path
-                id="rvs-vaal"
+                id="rvp-vaal"
                 d="M691 445 L714 429 L770 389 L808 381"></path>
-              <clipPath id="landClipS">
+              <path
+                id="rvp-orange"
+                d="M665 575 L706 608 L733 600 L772 611"></path>
+              <clipPath id="landClipP">
                 <path
                   d="M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 L63 0 L234 488 Z"></path>
               </clipPath>
@@ -136,160 +139,148 @@
               width="360"
               height="660"
               fill="#C9D5D2"></rect>
-            <g style="display: inline">
+            <path
+              d="M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 L63 0 L234 488 Z"
+              fill="#E9EBE2"></path>
+            <path
+              d="M234 488 L283 495 L325 504 L368 507 L399 486 L420 474 L420 256 L441 306 L456 383 L515 372 L567 330 L620 306 L672 318 L714 312 L703 366 L690 414 L691 445 L694 472 L684 500 L634 547 L665 575 L706 608 L733 600 L772 611 L798 603 L808 600 L840 611 L877 594 L903 567 L924 594 L955 635 L945 645 L921 668 L892 699 L866 726 L835 751 L814 765 L782 786 L761 795 L722 798 L714 808 L682 809 L674 822 L640 817 L598 813 L580 815 L557 812 L532 821 L504 833 L478 834 L446 837 L420 860 Z"
+              fill="#D3DCC4"></path>
+            <path
+              d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"
+              fill="#E3D2B2"></path>
+            <path
+              d="M691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L935 438 L1005 402 L1048 327 L1047 240 L1013 115 L756 255 L714 312 L703 366 L690 414 Z"
+              fill="#D9CFBA"></path>
+            <path
+              d="M790 552 L811 531 L840 501 L872 484 L898 504 L916 534 L903 567 L877 594 L840 611 L808 600 L788 582 Z"
+              fill="#D9CFD9"></path>
+            <g fill="url(#hatchP)">
               <path
-                d="M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 L63 0 L234 488 Z"
-                fill="#E9EBE2"></path>
+                d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"></path>
               <path
-                d="M234 488 L283 495 L325 504 L368 507 L399 486 L420 474 L420 256 L441 306 L456 383 L515 372 L567 330 L620 306 L672 318 L714 312 L703 366 L690 414 L691 445 L694 472 L684 500 L634 547 L665 575 L706 608 L733 600 L772 611 L798 603 L808 600 L840 611 L877 594 L903 567 L924 594 L955 635 L945 645 L921 668 L892 699 L866 726 L835 751 L814 765 L782 786 L761 795 L722 798 L714 808 L682 809 L674 822 L640 817 L598 813 L580 815 L557 812 L532 821 L504 833 L478 834 L446 837 L420 860 Z"
-                fill="#D3DCC4"></path>
-              <path
-                d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"
-                fill="#E3D2B2"></path>
-              <path
-                d="M691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L935 438 L1005 402 L1048 327 L1047 240 L1013 115 L756 255 L714 312 L703 366 L690 414 Z"
-                fill="#D9CFBA"></path>
-              <path
-                d="M790 552 L811 531 L840 501 L872 484 L898 504 L916 534 L903 567 L877 594 L840 611 L808 600 L788 582 Z"
-                fill="#D9CFD9"></path>
-              <g fill="url(#hatchS)">
-                <path
-                  d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"></path>
-                <path
-                  d="M691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L935 438 L1005 402 L1048 327 L1047 240 L1013 115 L756 255 L714 312 L703 366 L690 414 Z"></path>
-              </g>
-              <g clip-path="url(#landClipS)" style="display: inline">
-                <rect
-                  x="500"
-                  y="300"
-                  width="360"
-                  height="660"
-                  filter="url(#hsS)"
-                  style="mix-blend-mode: multiply"
-                  opacity="0.28"></rect>
-              </g>
-              <path
-                d="M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699"
-                fill="none"
-                stroke="#7E9A98"
-                stroke-width="1"
-                vector-effect="non-scaling-stroke"></path>
-              <g
-                fill="none"
-                stroke="#6E99A3"
-                stroke-width="2"
-                vector-effect="non-scaling-stroke"
-                stroke-linejoin="round"
-                stroke-linecap="round">
-                <path
-                  d="M887 516 L877 546 L861 576 L835 600 L798 603 L772 611 L733 600 L706 608 L665 575 L634 547 L625 514 L598 534 L564 550 L525 504"></path>
-                <path
-                  d="M950 369 L929 381 L905 387 L872 378 L836 370 L808 381 L770 389 L714 429 L691 445 L662 483 L625 514"></path>
-              </g>
-              <g
-                fill="none"
-                stroke-width="0.8"
-                vector-effect="non-scaling-stroke"
-                style="display: none; stroke: #8a8575">
-                <path d="M470 760 L560 730 L640 760 L682 809"></path>
-                <path d="M560 730 L600 640 L700 620 L760 700 L761 795"></path>
-                <path d="M600 640 L540 560 L470 600 L420 700"></path>
-                <path d="M760 700 L840 650 L866 726"></path>
-                <path d="M540 560 L560 440 L640 420 L662 483"></path>
-              </g>
-              <g
-                fill="none"
-                stroke-width="1"
-                vector-effect="non-scaling-stroke"
-                stroke-linejoin="round"
-                style="stroke: #6f7263">
-                <path
-                  d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"></path>
-                <path d="M690 414 L703 366 L714 312"></path>
-                <path
-                  d="M790 552 L811 531 L840 501 L872 484 L898 504 L916 534"></path>
-              </g>
-              <g
-                font-family="Public Sans, sans-serif"
-                stroke="#E9EBE2"
-                stroke-width="3.5"
-                stroke-linejoin="round"
-                paint-order="stroke">
-                <g font-size="8" font-style="italic" fill="#3F646C">
-                  <text dy="-3">
-                    <textPath
-                      href="#rvs-vaal"
-                      startOffset="55%"
-                      text-anchor="middle">
-                      Vaal
-                    </textPath>
-                  </text>
-                </g>
-                <g
-                  fill="#2E2C22"
-                  font-weight="600"
-                  font-size="8.6"
-                  data-own="drawing"
-                  style="letter-spacing: 1.2px">
-                  <text x="742" y="452" text-anchor="middle">
-                    ORANGE FREE STATE
-                  </text>
-                  <text x="585" y="600" text-anchor="middle">CAPE COLONY</text>
-                </g>
-                <text
-                  x="742"
-                  y="463"
-                  text-anchor="middle"
-                  fill="#6B3412"
-                  font-style="italic"
-                  font-size="7.9">
-                  contested · Orange River Colony
-                </text>
-                <g fill="#18211B" font-size="9.3" font-weight="500">
-                  <text x="680" y="511">Kimberley</text>
-                  <text x="738" y="534" text-anchor="end">Bloemfontein</text>
-                </g>
-                <circle
-                  cx="746"
-                  cy="517"
-                  r="2.4"
-                  fill="#18211B"
-                  stroke="#ffffff"
-                  stroke-width="1.2"></circle>
-              </g>
+                d="M691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L935 438 L1005 402 L1048 327 L1047 240 L1013 115 L756 255 L714 312 L703 366 L690 414 Z"></path>
             </g>
-            <g style="display: inline">
+            <g clip-path="url(#landClipP)">
+              <rect
+                x="500"
+                y="300"
+                width="360"
+                height="660"
+                filter="url(#hsP)"
+                style="mix-blend-mode: multiply"
+                opacity="0.28"></rect>
+            </g>
+            <path
+              d="M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699"
+              fill="none"
+              stroke="#7E9A98"
+              stroke-width="1"
+              vector-effect="non-scaling-stroke"></path>
+            <g
+              fill="none"
+              stroke="#6E99A3"
+              stroke-width="2"
+              vector-effect="non-scaling-stroke"
+              stroke-linejoin="round"
+              stroke-linecap="round">
+              <path
+                d="M887 516 L877 546 L861 576 L835 600 L798 603 L772 611 L733 600 L706 608 L665 575 L634 547 L625 514 L598 534 L564 550 L525 504"></path>
+              <path
+                d="M950 369 L929 381 L905 387 L872 378 L836 370 L808 381 L770 389 L714 429 L691 445 L662 483 L625 514"></path>
+            </g>
+
+            <g
+              fill="none"
+              stroke-width="1"
+              vector-effect="non-scaling-stroke"
+              stroke-linejoin="round"
+              style="stroke: #6f7263">
+              <path
+                d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"></path>
+              <path d="M690 414 L703 366 L714 312"></path>
+              <path
+                d="M790 552 L811 531 L840 501 L872 484 L898 504 L916 534"></path>
+            </g>
+            <g
+              font-family="Public Sans, sans-serif"
+              stroke="#E9EBE2"
+              stroke-width="3.5"
+              stroke-linejoin="round"
+              paint-order="stroke">
+              <g font-size="8" font-style="italic" fill="#3F646C">
+                <text dy="-3">
+                  <textPath
+                    href="#rvp-vaal"
+                    startOffset="55%"
+                    text-anchor="middle">
+                    Vaal
+                  </textPath>
+                </text>
+              </g>
+              <g
+                fill="#2E2C22"
+                font-weight="600"
+                font-size="8.6"
+                data-own="drawing"
+                style="letter-spacing: 1.2px">
+                <text x="742" y="452" text-anchor="middle">
+                  ORANGE FREE STATE
+                </text>
+                <text x="585" y="600" text-anchor="middle">CAPE COLONY</text>
+              </g>
+              <text
+                x="742"
+                y="463"
+                text-anchor="middle"
+                fill="#6B3412"
+                font-style="italic"
+                font-size="7.9">
+                contested · Orange River Colony
+              </text>
+              <g fill="#18211B" font-size="9.3" font-weight="500">
+                <text x="680" y="511">Kimberley</text>
+                <text x="738" y="534" text-anchor="end">Bloemfontein</text>
+              </g>
               <circle
                 cx="746"
                 cy="517"
-                r="30"
-                fill="#9A3B12"
-                opacity="0.24"
-                filter="url(#haloS)"></circle>
-              <path
-                transform="translate(738 509) scale(0.6667)"
-                d="M17.38 21.8 13.66 16.61Q13.37 16.2 13.08 15.75Q12.8 15.3 12.51 14.77Q12.23 14.24 11.96 13.68L13.03 12.95Q13.48 13.36 13.89 13.78Q14.3 14.2 14.66 14.62Q15.02 15.04 15.3 15.45L19.02 20.63ZM6.66 21.8 5.01 20.63 8.73 15.45Q9.02 15.04 9.38 14.61Q9.73 14.19 10.14 13.77Q10.56 13.36 11 12.95L12.08 13.68Q11.8 14.24 11.52 14.77Q11.24 15.3 10.95 15.75Q10.67 16.2 10.38 16.61ZM11.26 13.1Q10.65 12.99 10.07 12.88Q9.48 12.77 8.95 12.62Q8.42 12.46 7.97 12.3L2 10.13L2.69 8.23L8.66 10.4Q9.14 10.56 9.63 10.79Q10.12 11.01 10.65 11.29Q11.18 11.57 11.69 11.9ZM12 13.8Q11.55 13.8 11.24 13.49Q10.92 13.17 10.92 12.73Q10.92 12.24 11.24 11.95Q11.55 11.65 12 11.65Q12.48 11.65 12.78 11.95Q13.08 12.24 13.08 12.73Q13.08 13.17 12.78 13.49Q12.48 13.8 12 13.8ZM11.36 11.92Q11.18 10.99 11.09 10.18Q11 9.36 11 8.6V2.2H13V8.6Q13 9.33 12.92 10.16Q12.85 10.99 12.64 11.92ZM12.74 13.1 12.31 11.9Q12.83 11.57 13.35 11.29Q13.88 11.01 14.38 10.79Q14.89 10.56 15.34 10.4L21.31 8.23L22 10.13L16.03 12.3Q15.58 12.46 15.05 12.62Q14.52 12.77 13.95 12.88Q13.38 12.99 12.74 13.1Z"
-                fill="#9A3B12"
-                opacity="0.6"
+                r="2.4"
+                fill="#18211B"
                 stroke="#ffffff"
-                stroke-width="4"
-                vector-effect="non-scaling-stroke"
-                stroke-linejoin="round"
-                paint-order="stroke"></path>
-              <path
-                transform="translate(662 486) scale(0.6667)"
-                d="M6.84 18.64Q4.63 18.64 3.31 17.24Q2 15.84 2 13.44V10.56Q2 8.16 3.38 6.76Q4.76 5.36 7.07 5.36Q9.03 5.36 10.27 6.44Q11.5 7.53 12.16 9.38H12.27Q12.51 8.49 13.12 7.57Q13.73 6.65 14.75 6Q15.77 5.36 17.16 5.36Q19.37 5.36 20.69 6.76Q22 8.16 22 10.56V13.44Q22 15.84 20.63 17.24Q19.26 18.64 16.93 18.64Q14.97 18.64 13.78 17.56Q12.6 16.47 11.95 14.62H11.83Q11.59 15.47 10.94 16.41Q10.29 17.35 9.28 18Q8.26 18.64 6.84 18.64ZM7.19 16.75Q8.12 16.75 8.82 16.37Q9.52 15.99 10.01 15.37Q10.5 14.76 10.81 14.06Q11.13 13.36 11.25 12.7L10.08 9.67Q9.07 7.25 7.19 7.25Q5.85 7.25 5.01 8.15Q4.18 9.06 4.18 10.56V13.44Q4.18 14.94 5.01 15.85Q5.85 16.75 7.19 16.75ZM16.81 16.75Q18.17 16.75 19 15.85Q19.82 14.94 19.82 13.44V10.56Q19.82 9.06 19 8.15Q18.17 7.25 16.81 7.25Q15.9 7.25 15.19 7.63Q14.48 8.01 13.99 8.63Q13.5 9.24 13.19 9.94Q12.87 10.64 12.75 11.3L13.92 14.33Q14.41 15.52 15.14 16.13Q15.88 16.75 16.81 16.75Z"
-                fill="#9A3B12"
-                stroke="#ffffff"
-                stroke-width="4"
-                vector-effect="non-scaling-stroke"
-                stroke-linejoin="round"
-                paint-order="stroke"></path>
+                stroke-width="1.2"></circle>
             </g>
+            <circle
+              cx="746"
+              cy="517"
+              r="30"
+              fill="#9A3B12"
+              opacity="0.24"
+              filter="url(#haloP)"></circle>
+            <path
+              transform="translate(738 509) scale(0.6667)"
+              d="M17.38 21.8 13.66 16.61Q13.37 16.2 13.08 15.75Q12.8 15.3 12.51 14.77Q12.23 14.24 11.96 13.68L13.03 12.95Q13.48 13.36 13.89 13.78Q14.3 14.2 14.66 14.62Q15.02 15.04 15.3 15.45L19.02 20.63ZM6.66 21.8 5.01 20.63 8.73 15.45Q9.02 15.04 9.38 14.61Q9.73 14.19 10.14 13.77Q10.56 13.36 11 12.95L12.08 13.68Q11.8 14.24 11.52 14.77Q11.24 15.3 10.95 15.75Q10.67 16.2 10.38 16.61ZM11.26 13.1Q10.65 12.99 10.07 12.88Q9.48 12.77 8.95 12.62Q8.42 12.46 7.97 12.3L2 10.13L2.69 8.23L8.66 10.4Q9.14 10.56 9.63 10.79Q10.12 11.01 10.65 11.29Q11.18 11.57 11.69 11.9ZM12 13.8Q11.55 13.8 11.24 13.49Q10.92 13.17 10.92 12.73Q10.92 12.24 11.24 11.95Q11.55 11.65 12 11.65Q12.48 11.65 12.78 11.95Q13.08 12.24 13.08 12.73Q13.08 13.17 12.78 13.49Q12.48 13.8 12 13.8ZM11.36 11.92Q11.18 10.99 11.09 10.18Q11 9.36 11 8.6V2.2H13V8.6Q13 9.33 12.92 10.16Q12.85 10.99 12.64 11.92ZM12.74 13.1 12.31 11.9Q12.83 11.57 13.35 11.29Q13.88 11.01 14.38 10.79Q14.89 10.56 15.34 10.4L21.31 8.23L22 10.13L16.03 12.3Q15.58 12.46 15.05 12.62Q14.52 12.77 13.95 12.88Q13.38 12.99 12.74 13.1Z"
+              fill="#9A3B12"
+              opacity="0.6"
+              stroke="#ffffff"
+              stroke-width="4"
+              vector-effect="non-scaling-stroke"
+              stroke-linejoin="round"
+              paint-order="stroke"></path>
+            <path
+              transform="translate(662 486) scale(0.6667)"
+              d="M6.84 18.64Q4.63 18.64 3.31 17.24Q2 15.84 2 13.44V10.56Q2 8.16 3.38 6.76Q4.76 5.36 7.07 5.36Q9.03 5.36 10.27 6.44Q11.5 7.53 12.16 9.38H12.27Q12.51 8.49 13.12 7.57Q13.73 6.65 14.75 6Q15.77 5.36 17.16 5.36Q19.37 5.36 20.69 6.76Q22 8.16 22 10.56V13.44Q22 15.84 20.63 17.24Q19.26 18.64 16.93 18.64Q14.97 18.64 13.78 17.56Q12.6 16.47 11.95 14.62H11.83Q11.59 15.47 10.94 16.41Q10.29 17.35 9.28 18Q8.26 18.64 6.84 18.64ZM7.19 16.75Q8.12 16.75 8.82 16.37Q9.52 15.99 10.01 15.37Q10.5 14.76 10.81 14.06Q11.13 13.36 11.25 12.7L10.08 9.67Q9.07 7.25 7.19 7.25Q5.85 7.25 5.01 8.15Q4.18 9.06 4.18 10.56V13.44Q4.18 14.94 5.01 15.85Q5.85 16.75 7.19 16.75ZM16.81 16.75Q18.17 16.75 19 15.85Q19.82 14.94 19.82 13.44V10.56Q19.82 9.06 19 8.15Q18.17 7.25 16.81 7.25Q15.9 7.25 15.19 7.63Q14.48 8.01 13.99 8.63Q13.5 9.24 13.19 9.94Q12.87 10.64 12.75 11.3L13.92 14.33Q14.41 15.52 15.14 16.13Q15.88 16.75 16.81 16.75Z"
+              fill="#9A3B12"
+              stroke="#ffffff"
+              stroke-width="4"
+              vector-effect="non-scaling-stroke"
+              stroke-linejoin="round"
+              paint-order="stroke"></path>
+            <g
+              transform="translate(531 323) scale(0.7117346938775511 0.7144549763033176)"></g>
           </svg>
         </div>
         <div
-          class="_search_1khv4_9"
+          class="_search_r0718_14"
           data-slot="search"
           data-testid="search-slot"
           style="z-index: 30; position: absolute; left: 16px; top: 16px; right: 16px;">
@@ -319,7 +310,7 @@
               aria-expanded="false"
               aria-haspopup="menu"
               aria-label="Account menu"
-              class="_avatar_jgca4_2 _ring_17j5c_3 _control_ot6rl_7"
+              class="_avatar_zjodl_2 _ring_19x9x_3 _control_mdhsb_163"
               type="button"
               style='background: rgb(38, 79, 41); border-radius: 999px; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 4px 0px, rgba(24, 33, 27, 0.12) 0px 6px 16px 0px; box-sizing: border-box; color: rgb(255, 255, 255); cursor: pointer; height: 44px; width: 44px; border: 0px rgb(255, 255, 255); justify-content: center; align-items: center; padding: 0px; display: flex; font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 24px;'>
               R
@@ -327,17 +318,17 @@
           </form>
         </div>
         <div
-          class="_layers_1khv4_13"
+          class="_layers_r0718_18"
           data-slot="layers"
           data-testid="layers-slot"
           style="z-index: 1; position: absolute; display: block; right: 16px; top: 80px;">
           <button
             aria-label="Layers and filters"
-            class="_iconBtn_qncxk_1 _ring_17j5c_3 _hitArea_jlw0r_9"
+            class="_iconBtn_1bnnc_1 _ring_19x9x_3 _hitArea_jlw0r_9 _controlBox_m61ya_9 _outline_m61ya_2"
             data-variant="raised"
             type="button"
             data-pseudo="2"
-            style="background: rgb(255, 255, 255); border: 0px rgb(24, 33, 27); border-radius: 12px; box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; height: 48px; width: 48px; justify-content: center; align-items: center; padding: 0px; display: inline-flex; position: relative; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 4px 0px, rgba(24, 33, 27, 0.12) 0px 6px 16px 0px;">
+            style="border: 0px rgb(24, 33, 27); color: rgb(24, 33, 27); cursor: pointer; height: 48px; width: 48px; justify-content: center; align-items: center; padding: 0px; display: inline-flex; position: relative; border-radius: 12px; box-shadow: rgba(24, 33, 27, 0.08) 0px 1px 4px 0px, rgba(24, 33, 27, 0.12) 0px 6px 16px 0px; box-sizing: border-box; background: rgb(255, 255, 255);">
             <svg
               aria-hidden="true"
               class="_icon_1fabt_2"
@@ -357,13 +348,13 @@
           </button>
         </div>
         <div
-          class="_dock_1khv4_15"
+          class="_dock_r0718_20"
           data-slot="dock"
           data-testid="dock-slot"
           style="z-index: 1; position: absolute; bottom: 0px; left: 0px; right: 0px; flex-direction: column; display: flex;">
           <section
             aria-label="Map date"
-            class="_sheet_1shyo_1 _sheet_1w41m_23 _base_1w41m_2"
+            class="_sheet_1shyo_1 _sheet_1a99s_5"
             style="gap: 12px; height: 128px; isolation: isolate; padding: 8px 16px 24px; flex-direction: column; width: 392px; display: flex; position: relative; background: rgb(255, 255, 255); border-radius: 16px 16px 0px 0px; box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.16) 0px -8px 23px 0px;">
             <span
               aria-hidden="true"
@@ -375,7 +366,7 @@
               class="_grabber_1shyo_19"
               type="button"
               style="cursor: pointer; height: 44px; left: 174px; top: -22px; width: 44px; z-index: 1; background: 0px 0px; border-width: 0px; border-style: none; border-image: none; padding: 0px; position: absolute;"></button>
-            <div class="_sheetField_1ygyl_47" style="display: contents;">
+            <div class="_sheetField_1wmsj_45" style="display: contents;">
               <div
                 class="_wrap_1f4lk_1"
                 style="gap: 12px; flex-direction: column; display: flex;">
@@ -384,13 +375,13 @@
                   style="align-items: center; gap: 4px; display: flex; position: relative;">
                   <button
                     aria-label="Back"
-                    class="_iconBtn_qncxk_1 _ring_17j5c_3 _hitArea_jlw0r_9"
+                    class="_iconBtn_1bnnc_1 _ring_19x9x_3 _hitArea_jlw0r_9 _controlBox_m61ya_9 _outline_m61ya_2"
                     type="button"
                     data-pseudo="3"
-                    style="background: rgb(255, 255, 255); border: 1px solid rgb(226, 229, 221); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; height: 40px; width: 40px; justify-content: center; align-items: center; padding: 0px; display: flex; position: relative;">
+                    style="border-color: rgb(226, 229, 221); color: rgb(24, 33, 27); cursor: pointer; height: 40px; width: 40px; justify-content: center; align-items: center; padding: 0px; display: flex; position: relative; border-style: solid; border-width: 1px; box-sizing: border-box; background: rgb(255, 255, 255); border-radius: 8px;">
                     <svg
                       aria-hidden="true"
-                      class="_chevron_1ygyl_86"
+                      class="_chevron_1wmsj_84"
                       fill="none"
                       role="img"
                       stroke="currentColor"
@@ -408,17 +399,17 @@
                     data-testid="date-anchor"
                     style="position: relative; flex: 1 1 0%; min-width: 0px;">
                     <div
-                      class="_field_1f8i6_1"
+                      class="_field_1ywql_1"
                       style="gap: 8px; flex-direction: column; display: flex;">
                       <label
-                        class="_box_1f8i6_8 _hitAreaBox_jlw0r_12 _date_1f8i6_128"
+                        class="_box_1ywql_8 _hitAreaBox_jlw0r_12 _controlBox_m61ya_9 _outline_m61ya_2 _date_1ywql_126"
                         data-fill="true"
                         data-testid="field-box"
                         data-pseudo="4"
-                        style="background: rgb(255, 255, 255); border: 1px solid rgb(142, 151, 140); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate; width: 224px;">
+                        style="border-color: rgb(142, 151, 140); color: rgb(24, 33, 27); height: 40px; padding: 0px 12px; align-items: center; display: flex; position: relative; isolation: isolate; width: 224px; border-style: solid; border-width: 1px; box-sizing: border-box; background: rgb(255, 255, 255); border-radius: 8px;">
                         <input
                           aria-label="Date shown"
-                          class="_input_1f8i6_96 _bare_k5g6v_2"
+                          class="_input_1ywql_94 _bare_k5g6v_2"
                           id=":r2:"
                           type="text"
                           value="1901"
@@ -429,13 +420,13 @@
                   </span>
                   <button
                     aria-label="Forward"
-                    class="_iconBtn_qncxk_1 _ring_17j5c_3 _hitArea_jlw0r_9"
+                    class="_iconBtn_1bnnc_1 _ring_19x9x_3 _hitArea_jlw0r_9 _controlBox_m61ya_9 _outline_m61ya_2"
                     type="button"
                     data-pseudo="6"
-                    style="background: rgb(255, 255, 255); border: 1px solid rgb(226, 229, 221); border-radius: 8px; box-sizing: border-box; color: rgb(24, 33, 27); cursor: pointer; height: 40px; width: 40px; justify-content: center; align-items: center; padding: 0px; display: flex; position: relative;">
+                    style="border-color: rgb(226, 229, 221); color: rgb(24, 33, 27); cursor: pointer; height: 40px; width: 40px; justify-content: center; align-items: center; padding: 0px; display: flex; position: relative; border-style: solid; border-width: 1px; box-sizing: border-box; background: rgb(255, 255, 255); border-radius: 8px;">
                     <svg
                       aria-hidden="true"
-                      class="_chevron_1ygyl_86"
+                      class="_chevron_1wmsj_84"
                       fill="none"
                       role="img"
                       stroke="currentColor"
@@ -448,11 +439,11 @@
                     </svg>
                   </button>
                   <span
-                    class="_sheetPlay_1ygyl_81"
+                    class="_sheetPlay_1wmsj_79"
                     style="margin-left: 4px; display: flex;">
                     <button
                       aria-label="Play through time"
-                      class="_btn_vlyk2_1 _ring_17j5c_3 _hitAreaBordered_jlw0r_10 _control_ot6rl_7 _btnPrimary_vlyk2_75 _hitAreaFill_jlw0r_11"
+                      class="_btn_vlyk2_1 _ring_19x9x_3 _hitAreaBordered_jlw0r_10 _control_mdhsb_163 _btnPrimary_vlyk2_75 _hitAreaFill_jlw0r_11"
                       data-icon-only="true"
                       data-round="true"
                       type="button"
@@ -484,7 +475,7 @@
           </section>
         </div>
         <div
-          class="_overlay_1khv4_17"
+          class="_overlay_r0718_22"
           data-slot="overlay"
           data-testid="overlay-slot"
           style="z-index: 1; position: absolute; inset: 144px 16px 128px; pointer-events: none; justify-content: center; align-items: center; display: flex;"></div>
@@ -494,38 +485,38 @@
         style="z-index: 40; position: absolute; inset: 0; background: rgba(24,33,27,0.45)"></div>
 
       <div
-        style="z-index: 40; will-change: transform; position: absolute; left: 0; right: 0; top: 4rem; bottom: 0; display: grid; grid-template-rows: minmax(0, 1fr)">
+        style="z-index: 40; will-change: transform; position: absolute; display: grid; grid-template-rows: minmax(0px, 1fr); left: 0px; right: 0px; top: 4rem; bottom: 0px;">
         <div
-          class="_panel_bzpet_24 _modal_1w41m_18 _base_1w41m_2"
+          class="_panel_13vv1_24 _modal_1a99s_4 _stack_x9ryi_2"
           data-form="sheet"
           data-testid="dialog-panel"
-          style="gap: 12px; padding: 8px 16px 24px; width: 392px; flex-direction: column; display: flex; border-radius: 16px 16px 0px 0px; background: rgb(255, 255, 255); box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.3) 0px 16px 45px 0px;">
+          style="padding: 8px 16px 24px; gap: 12px; width: 392px; border-radius: 16px 16px 0px 0px; background: rgb(255, 255, 255); box-sizing: border-box; box-shadow: rgba(24, 33, 27, 0.3) 0px 16px 45px 0px; flex-direction: column; display: flex;">
           <span
             aria-hidden="true"
-            class="_handle_bzpet_49 _handle_ts503_16"
+            class="_handle_13vv1_48 _handle_zyntp_16"
             style="flex: 0 0 auto; display: block; background: rgb(201, 207, 197); border-radius: 999px; height: 4px; width: 44px; align-self: center;"></span>
           <div
-            class="_head_bzpet_59"
+            class="_head_13vv1_58"
             style="align-items: flow-start; gap: 12px; flex: 0 0 auto; justify-content: space-between; display: flex;">
             <div
-              class="_titles_bzpet_80"
-              style="gap: 4px; flex-direction: column; display: flex;">
+              class="_titles_13vv1_79 _titles_zyntp_32 _titles_x9ryi_8 _stack_x9ryi_2"
+              style="flex-direction: column; display: flex; gap: 4px;">
               <h2
-                class="_h2_gqowz_21"
+                class="_h2Text_mdhsb_42"
                 id="sources-dialog-title"
                 style='font-family: "Bricolage Grotesque", sans-serif; font-size: 25px; font-weight: 700; letter-spacing: normal; line-height: 32px; margin: 0px;'>
                 Sources and attributions
               </h2>
               <p
-                class="_body_gqowz_48"
-                style='font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px; color: rgb(46, 58, 51);'>
+                class="_bodyText_mdhsb_90"
+                style='color: rgb(46, 58, 51); font-family: "Public Sans", system-ui, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: normal; line-height: 24px; margin: 0px;'>
                 Where every layer on the map comes from, and the licence it's
                 used under.
               </p>
             </div>
             <button
               aria-label="Close"
-              class="_close_zxbhk_3 _roundClose_6gor3_2 _ring_17j5c_3"
+              class="_close_zxbhk_3 _roundClose_6gor3_2 _ring_19x9x_3"
               type="button"
               style="border-radius: 999px; box-sizing: border-box; color: rgb(74, 84, 76); cursor: pointer; background: 0px 0px; border: 0px rgb(74, 84, 76); flex: 0 0 auto; justify-content: center; align-items: center; padding: 0px; display: flex; height: 44px; width: 44px; margin: -4px -8px 0px 0px;">
               <svg
@@ -546,7 +537,7 @@
             </button>
           </div>
           <div
-            class="_body_bzpet_91"
+            class="_body_13vv1_84"
             style="border-top: 1px solid rgb(201, 207, 197); gap: 12px; min-height: 0px; padding-top: 12px; scrollbar-width: thin; flex-direction: column; display: flex; overflow: auto;">
             <table
               class="_table_1m59r_3"
@@ -563,8 +554,8 @@
                     scope="col"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 12px 12px 12px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76); padding-block: 12px;">
                     <span
-                      class="_overline_gqowz_73"
-                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                      class="_overlineText_mdhsb_154 _overline_b3rej_7"
+                      style='text-transform: uppercase; font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; margin: 0px;'>
                       Layer
                     </span>
                   </th>
@@ -572,8 +563,8 @@
                     scope="col"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 12px 12px 12px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76); padding-block: 12px;">
                     <span
-                      class="_overline_gqowz_73"
-                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                      class="_overlineText_mdhsb_154 _overline_b3rej_7"
+                      style='text-transform: uppercase; font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; margin: 0px;'>
                       Source
                     </span>
                   </th>
@@ -581,8 +572,8 @@
                     scope="col"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 12px 12px 12px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76); padding-block: 12px;">
                     <span
-                      class="_overline_gqowz_73"
-                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                      class="_overlineText_mdhsb_154 _overline_b3rej_7"
+                      style='text-transform: uppercase; font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; margin: 0px;'>
                       Licence
                     </span>
                   </th>
@@ -590,8 +581,8 @@
                     scope="col"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 12px 12px 12px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76); padding-block: 12px;">
                     <span
-                      class="_overline_gqowz_73"
-                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; text-transform: uppercase; margin: 0px;'>
+                      class="_overlineText_mdhsb_154 _overline_b3rej_7"
+                      style='text-transform: uppercase; font-family: "Public Sans", system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.1px; line-height: 16px; margin: 0px;'>
                       Checked
                     </span>
                   </th>
@@ -603,8 +594,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Land
                     </span>
                   </th>
@@ -622,13 +613,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="8"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -636,7 +627,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-10-19
                     </span>
@@ -647,8 +638,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Coastline
                     </span>
                   </th>
@@ -666,13 +657,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="9"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -680,7 +671,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-10-19
                     </span>
@@ -691,8 +682,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Rivers
                     </span>
                   </th>
@@ -712,13 +703,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="10"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -726,7 +717,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-10-19
                     </span>
@@ -737,8 +728,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -766,13 +757,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="11"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -780,7 +771,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-10-19
                     </span>
@@ -791,8 +782,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -818,13 +809,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="12"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -832,7 +823,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-10-25
                     </span>
@@ -843,8 +834,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -884,13 +875,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="13"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">CC0-1.0</span>
                     </a>
                   </td>
@@ -898,7 +889,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-10-25
                     </span>
@@ -909,8 +900,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -940,13 +931,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="14"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">CC0-1.0</span>
                     </a>
                   </td>
@@ -954,7 +945,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-05
                     </span>
@@ -965,8 +956,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -998,13 +989,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="15"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">CC BY-IGO</span>
                     </a>
                   </td>
@@ -1012,7 +1003,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-25
                     </span>
@@ -1023,8 +1014,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1047,13 +1038,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="16"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1061,7 +1052,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-26
                     </span>
@@ -1072,8 +1063,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1096,13 +1087,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="17"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1110,7 +1101,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-26
                     </span>
@@ -1121,8 +1112,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1145,13 +1136,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="18"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1159,7 +1150,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-27
                     </span>
@@ -1170,8 +1161,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1193,13 +1184,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="19"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1207,7 +1198,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-28
                     </span>
@@ -1218,8 +1209,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1243,13 +1234,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="20"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1257,7 +1248,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-27
                     </span>
@@ -1268,8 +1259,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1290,13 +1281,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="21"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1304,7 +1295,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-28
                     </span>
@@ -1315,8 +1306,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1335,13 +1326,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="22"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1349,7 +1340,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-28
                     </span>
@@ -1360,8 +1351,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1381,13 +1372,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="23"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1395,7 +1386,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-28
                     </span>
@@ -1406,8 +1397,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1426,13 +1417,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="24"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1440,7 +1431,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-28
                     </span>
@@ -1451,8 +1442,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1475,13 +1466,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="25"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1489,7 +1480,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-27
                     </span>
@@ -1500,8 +1491,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1523,13 +1514,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="26"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1537,7 +1528,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-27
                     </span>
@@ -1548,8 +1539,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1571,13 +1562,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="27"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1585,7 +1576,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-27
                     </span>
@@ -1596,8 +1587,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1619,13 +1610,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="28"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1633,7 +1624,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-26
                     </span>
@@ -1644,8 +1635,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1667,13 +1658,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="29"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1681,7 +1672,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-26
                     </span>
@@ -1692,8 +1683,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1724,13 +1715,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="30"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">Public domain</span>
                     </a>
                   </td>
@@ -1738,7 +1729,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-26
                     </span>
@@ -1749,8 +1740,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Polities
                     </span>
                   </th>
@@ -1768,13 +1759,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="31"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">
                         SIL Open Font Licence 1.1
                       </span>
@@ -1784,7 +1775,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-26
                     </span>
@@ -1795,8 +1786,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Map renderer
                     </span>
                   </th>
@@ -1812,13 +1803,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="32"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">BSD-3-Clause</span>
                     </a>
                   </td>
@@ -1826,7 +1817,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-10-19
                     </span>
@@ -1837,8 +1828,8 @@
                     scope="row"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; font-weight: 400;">
                     <span
-                      class="_label_gqowz_57 _label_ot6rl_14"
-                      style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                      class="_labelText_mdhsb_106"
+                      style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Address lookup
                     </span>
                   </th>
@@ -1854,13 +1845,13 @@
                   <td
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle;">
                     <a
-                      class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                      class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                       data-size="small"
                       href="#"
                       rel="noreferrer"
                       target="_blank"
                       data-pseudo="33"
-                      style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                      style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                       <span style="border-radius: 4px;">ODbL 1.0</span>
                     </a>
                   </td>
@@ -1868,7 +1859,7 @@
                     class="_date_1m59r_36"
                     style="border-bottom: 1px solid rgb(226, 229, 221); padding: 4px 12px 4px 0px; text-align: left; vertical-align: middle; color: rgb(74, 84, 76);">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       2026-12-18
                     </span>
@@ -1882,8 +1873,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Land
                 </span>
                 <span
@@ -1891,20 +1882,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>Natural Earth 10m land</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="34"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-10-19
                     </span>
@@ -1921,8 +1912,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Coastline
                 </span>
                 <span
@@ -1930,20 +1921,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>Natural Earth 10m coastline</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="35"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-10-19
                     </span>
@@ -1960,8 +1951,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Rivers
                 </span>
                 <span
@@ -1969,20 +1960,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>Natural Earth 10m rivers and lake centerlines</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="36"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-10-19
                     </span>
@@ -2000,8 +1991,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2009,20 +2000,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>Natural Earth 10m admin-1 states and provinces</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="37"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-10-19
                     </span>
@@ -2047,8 +2038,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2058,20 +2049,20 @@
                     Natural Earth 10m admin-1 states and provinces, v4.1.0
                   </span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="38"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-10-25
                     </span>
@@ -2095,8 +2086,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2104,20 +2095,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>Historical provinces of South Africa, 1910</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="39"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">CC0-1.0</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-10-25
                     </span>
@@ -2154,8 +2145,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2163,20 +2154,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>Historical provinces of South Africa, 1994</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="40"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">CC0-1.0</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-05
                     </span>
@@ -2204,8 +2195,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2215,20 +2206,20 @@
                     South Africa - Subnational Administrative Boundaries
                   </span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="41"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">CC BY-IGO</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-25
                     </span>
@@ -2258,8 +2249,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2269,20 +2260,20 @@
                     History and Ethnography of Africa South of the Zambesi
                   </span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="42"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-26
                     </span>
@@ -2303,8 +2294,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2312,20 +2303,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>History of South Africa since September 1795</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="43"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-26
                     </span>
@@ -2347,8 +2338,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2356,20 +2347,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>History of South Africa from 1873 to 1884</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="44"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-27
                     </span>
@@ -2391,8 +2382,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2400,20 +2391,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>Basutoland Records</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="45"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-28
                     </span>
@@ -2434,8 +2425,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2443,20 +2434,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>The Map of Africa by Treaty</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="46"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-27
                     </span>
@@ -2478,8 +2469,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2490,20 +2481,20 @@
                     History, 1795–1910
                   </span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="47"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-28
                     </span>
@@ -2522,8 +2513,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2531,20 +2522,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>The Natal handbook</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="48"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-28
                     </span>
@@ -2562,8 +2553,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2571,20 +2562,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>South Africa and the Transvaal War</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="49"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-28
                     </span>
@@ -2603,8 +2594,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2612,20 +2603,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>Encyclopaedia Britannica, 11th edition</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="50"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-28
                     </span>
@@ -2643,8 +2634,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2652,20 +2643,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>The Native Tribes of the Transvaal</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="51"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-27
                     </span>
@@ -2686,8 +2677,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2697,20 +2688,20 @@
                     Sketch Map of South Africa showing British Possessions
                   </span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="52"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-27
                     </span>
@@ -2731,8 +2722,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2740,20 +2731,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>Stielers Hand-Atlas, sheet 70</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="53"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-27
                     </span>
@@ -2773,8 +2764,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2782,20 +2773,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>The Rise of South Africa</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="54"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-26
                     </span>
@@ -2815,8 +2806,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2824,20 +2815,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>The Native Races of South Africa</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="55"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-26
                     </span>
@@ -2857,8 +2848,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2866,20 +2857,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>Vector Map Level 0 (VMAP0)</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="56"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">Public domain</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-26
                     </span>
@@ -2907,8 +2898,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Polities
                 </span>
                 <span
@@ -2916,13 +2907,13 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>Public Sans</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="57"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">
                       SIL Open Font Licence 1.1
                     </span>
@@ -2931,7 +2922,7 @@
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-26
                     </span>
@@ -2948,8 +2939,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Map renderer
                 </span>
                 <span
@@ -2957,20 +2948,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>MapLibre GL JS</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="58"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">BSD-3-Clause</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-10-19
                     </span>
@@ -2985,8 +2976,8 @@
               <li
                 style="border-bottom: 1px solid rgb(226, 229, 221); gap: 4px; padding: 12px 0px; flex-direction: column; display: flex;">
                 <span
-                  class="_label_gqowz_57 _label_ot6rl_14"
-                  style='letter-spacing: normal; margin: 0px; font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 20px;'>
+                  class="_labelText_mdhsb_106"
+                  style='font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                   Address lookup
                 </span>
                 <span
@@ -2994,20 +2985,20 @@
                   style="font-size: 13px; gap: 4px 12px; line-height: 20px; flex-wrap: wrap; display: flex;">
                   <span>Photon geocoder</span>
                   <a
-                    class="_textLink_1jr17_1 _hitAreaBox_jlw0r_12 _link_ot6rl_35 _anchor_1jr17_22 _ringInner_17j5c_9"
+                    class="_textLink_8vw9r_1 _hitAreaBox_jlw0r_12 _link_mdhsb_225 _linkLook_b3rej_16 _anchor_8vw9r_19 _ringInner_19x9x_4"
                     data-size="small"
                     href="#"
                     rel="noreferrer"
                     target="_blank"
                     data-pseudo="59"
-                    style='border-radius: 4px; color: rgb(38, 79, 41); cursor: pointer; text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
+                    style='border-radius: 4px; cursor: pointer; position: relative; margin-block: -16px; padding-block: 16px; font-size: 13px; line-height: 20px; color: rgb(38, 79, 41); text-decoration: underline 1px rgb(38, 79, 41); text-underline-offset: 4px; font-family: "Public Sans", system-ui, sans-serif; font-weight: 500;'>
                     <span style="border-radius: 4px;">ODbL 1.0</span>
                   </a>
                   <span
                     class="_date_1m59r_36"
                     style="color: rgb(74, 84, 76); line-height: 20px;">
                     <span
-                      class="_monoCaption_gqowz_101"
+                      class="_monoCaptionText_mdhsb_300"
                       style='font-family: "JetBrains Mono", monospace; font-size: 13px; font-variant-ligatures: none; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
                       Checked 2026-12-18
                     </span>
@@ -3021,7 +3012,7 @@
               </li>
             </ul>
             <span
-              class="_small_gqowz_63"
+              class="_smallText_mdhsb_122 _small_b3rej_3"
               style='color: rgb(74, 84, 76); font-family: "Public Sans", system-ui, sans-serif; font-size: 13px; font-weight: 400; letter-spacing: normal; line-height: 20px; margin: 0px;'>
               The line under the date control is built from this list. A source
               isn't used until its licence has been checked.

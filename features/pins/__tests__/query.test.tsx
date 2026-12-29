@@ -7,15 +7,21 @@ import type { PersonId } from '@ks/lib/domain/ids/types.ts';
 import type { MapPin } from '@ks/lib/domain/pins/types.ts';
 
 import {
-  expectNoStoredData,
   expectOneRequestTo,
   fetchStub,
   inProvider,
+  mountLateReader,
+  mountOneReader,
+  mountRefusedReader,
   renderInProvider,
   renderTwoReaders,
   stubFetch,
   waitForText,
 } from '@ks/features/people/__tests__/query-helpers';
+import {
+  countReader,
+  reloadButton,
+} from '@ks/features/people/__tests__/readers';
 import {
   usePersonPins,
   usePinDetails,
@@ -62,21 +68,9 @@ const DetailsProbe = ({ name }: { name: string }) => {
   );
 };
 
-const Reloader = () => {
-  const reload = useReloadPinDetails();
+const Reloader = reloadButton(useReloadPinDetails, 'reload');
 
-  return (
-    <button onClick={() => reload()} type='button'>
-      reload
-    </button>
-  );
-};
-
-const Probe = ({ name }: { name: string }) => {
-  const { data, isError } = usePins();
-
-  return <p>{`${name}: ${isError ? 'error' : (data?.length ?? 'loading')}`}</p>;
-};
+const Probe = countReader(usePins);
 
 stubFetch();
 
@@ -123,18 +117,7 @@ it('gives the Unmapped pins from the cache of the Pins, with no second request',
 it('loads the Pins once for the life of the page', async () => {
   fetchStub.mockResolvedValue(treeOf(PIN));
 
-  const { rerender } = renderInProvider(<Probe name='one' />);
-
-  await waitForText('one: 1');
-
-  rerender(
-    inProvider(
-      <>
-        <Probe name='one' />
-        <Probe name='late' />
-      </>
-    )
-  );
+  await mountLateReader(Probe);
 
   expect(document.body.textContent).toContain('late: 1');
   expect(fetchStub).toHaveBeenCalledTimes(1);
@@ -143,12 +126,10 @@ it('loads the Pins once for the life of the page', async () => {
 it('leaves no Pin in local storage or session storage', async () => {
   fetchStub.mockResolvedValue(treeOf(PIN));
 
-  renderInProvider(<Probe name='one' />);
+  await mountOneReader(Probe);
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('one: 1');
-  });
-  expectNoStoredData();
+  expect(localStorage).toHaveLength(0);
+  expect(sessionStorage).toHaveLength(0);
 });
 
 it('retries a 503 and shows the Pins when the next response is OK', async () => {
@@ -163,11 +144,8 @@ it('retries a 503 and shows the Pins when the next response is OK', async () => 
 });
 
 it('shows the error state after one request when the response is 401', async () => {
-  fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
+  await mountRefusedReader(Probe, 401);
 
-  renderInProvider(<Probe name='one' />);
-
-  await waitForText('one: error');
   expect(fetchStub).toHaveBeenCalledTimes(1);
 });
 
@@ -218,11 +196,8 @@ it('sends one request for the details when two parts ask, and none for a late th
 });
 
 it('shows the error state of the details after one request when the response is 404', async () => {
-  fetchStub.mockResolvedValue(new Response(null, { status: 404 }));
+  await mountRefusedReader(DetailsProbe, 404);
 
-  renderInProvider(<DetailsProbe name='one' />);
-
-  await waitForText('one: error');
   expect(fetchStub).toHaveBeenCalledTimes(1);
 });
 
@@ -350,6 +325,15 @@ const writeWhileReloadHangs = async (pin: object, ...cached: unknown[]) => {
   write();
 };
 
+/** Mounts the writer of `SECOND` after a first load that fails. The next load gives `PIN`. */
+const mountWriterAfterFailedLoad = async () => {
+  fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
+
+  renderWriter(SECOND);
+  await waitForText('listed: none error');
+  fetchStub.mockResolvedValue(treeOf(PIN));
+};
+
 it('puts a new Pin at the end of the cached Pins and loads the Pins again', async () => {
   await writeWhileReloadHangs(SECOND, PIN);
 
@@ -451,11 +435,7 @@ it('replaces the Pin with the same id and keeps one', async () => {
 });
 
 it('writes no partial list when the Pins have not loaded, and loads them once', async () => {
-  fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
-
-  renderWriter(SECOND);
-  await waitForText('listed: none error');
-  fetchStub.mockResolvedValue(treeOf(PIN));
+  await mountWriterAfterFailedLoad();
   write();
 
   await waitForText('listed: baptism@d1');
@@ -464,20 +444,15 @@ it('writes no partial list when the Pins have not loaded, and loads them once', 
 });
 
 it('shows a Pin that is saved while the first load is in flight, after the load ends', async () => {
-  let release: (response: Response) => void = () => {};
+  const answer = Promise.withResolvers<Response>();
 
-  fetchStub.mockImplementationOnce(
-    () =>
-      new Promise<Response>(resolve => {
-        release = resolve;
-      })
-  );
+  fetchStub.mockReturnValueOnce(answer.promise);
 
   renderWriter(SECOND);
   write();
   // The second load starts after the save, so the server answer holds the new Pin.
   fetchStub.mockResolvedValue(treeOf(PIN, SECOND));
-  release(treeOf(PIN));
+  answer.resolve(treeOf(PIN));
 
   await waitForText('listed: baptism@d1,baptism@d2');
   expect(callsTo('/data/pins')).toBe(2);
@@ -595,11 +570,7 @@ it('cancels only the query of the Pins when a save comes during the first load',
 });
 
 it('cancels no load when the first load failed and a save comes', async () => {
-  fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
-
-  renderWriter(SECOND);
-  await waitForText('listed: none error');
-  fetchStub.mockResolvedValue(treeOf(PIN));
+  await mountWriterAfterFailedLoad();
   fireEvent.click(screen.getByText('spy'));
   write();
 
@@ -648,17 +619,12 @@ it('marks no query outside the Pins as stale when the details load again', async
 
     return <p>{`other: ${data ? 'loaded' : 'loading'}`}</p>;
   };
-  const ReloadDetails = () => (
-    <button onClick={useReloadPinDetails()} type='button'>
-      reload
-    </button>
-  );
 
   renderInProvider(
     <>
       <DetailsProbe name='details' />
       <OtherProbe />
-      <ReloadDetails />
+      <Reloader />
     </>
   );
   await waitForText('details: Smit');

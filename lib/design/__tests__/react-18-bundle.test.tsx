@@ -114,19 +114,11 @@ describe('bundle', () => {
   );
 
   describe('previews', () => {
-    const noFunctions = (props: object) =>
-      Object.fromEntries(
-        Object.entries(props)
-          .filter(([, value]) => typeof value !== 'function')
-          .map(([key, value]) => [key, slotted(value)])
-      );
-
     it.each(CARDS.map(card => [card.name, card] as const))(
       '%s lists the cases of this file, with the same props',
       (name, card) => {
         const cases = CASES.filter(
-          ([, element]) =>
-            element.type === COMPONENTS[name as keyof typeof COMPONENTS]
+          ([, element]) => element.type === COMPONENTS[name]
         );
 
         expect(card.states.map(({ label }) => label)).toEqual(
@@ -138,9 +130,7 @@ describe('bundle', () => {
             ...slots,
             children,
           }))
-        ).toEqual(
-          cases.map(([, element]) => noFunctions(element.props as object))
-        );
+        ).toEqual(cases.map(([, element]) => slotted(element.props)));
       }
     );
 

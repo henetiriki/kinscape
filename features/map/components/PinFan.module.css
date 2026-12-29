@@ -29,27 +29,27 @@
   top: calc(var(--reach) - var(--size-touch) / 2);
 }
 
-.line {
+.line,
+.ring {
   stroke: var(--pin);
+}
+
+.line {
   stroke-linecap: round;
   stroke-opacity: var(--map-fan-line-opacity);
   stroke-width: calc(var(--map-fan-line-width) * 1px);
 }
 
 .ring {
-  fill: none;
-  stroke: var(--pin);
-  stroke-opacity: var(--map-fan-ring-opacity);
   stroke-width: calc(var(--map-fan-ring-width) * 1px);
+  stroke-opacity: var(--map-fan-ring-opacity);
+  fill: none;
 }
 
 /* A fan Pin: a 44px target. The margin puts its centre on the Place, and `left` and `top` move it to its spot. */
 .pin {
-  --disc: 36px; /* local: shape */
-  --disc-hover: calc(var(--disc) + var(--space-inset-2xs));
-  --disc-pressed: calc(var(--disc) - var(--space-inset-2xs));
+  composes: target halo focusRings fanSize from '@ks/features/map/components/pin-disc.module.css';
   --glyph: calc(var(--map-pin-size) * 1px);
-  --halo-pressed: var(--size-touch);
   align-items: center;
   background: transparent;
   border: 0;
@@ -66,69 +66,18 @@
 }
 
 .disc {
+  composes: disc from '@ks/features/map/components/pin-disc.module.css';
   align-items: center;
   background: var(--surface);
   border: var(--border-hairline) solid var(--line-strong);
-  border-radius: 50%;
   box-shadow: var(--shadow-raised);
   box-sizing: border-box;
   color: var(--pin);
   display: flex;
   font-size: var(--glyph);
-  height: var(--disc);
-  justify-content: center;
   position: relative;
-  width: var(--disc);
-}
-
-/* The halo of hover and pressed: the halo of a Pin on the map. */
-.pin::before {
-  background: var(--map-pin-halo-colour);
-  border-radius: 50%;
-  content: '';
-  display: none;
-  opacity: var(--map-pin-halo-opacity);
-  position: absolute;
-}
-
-@media (hover: hover) {
-  .pin:hover .disc {
-    height: var(--disc-hover);
-    width: var(--disc-hover);
-  }
-
-  .pin:hover::before {
-    display: block;
-    height: var(--size-halo-hover);
-    width: var(--size-halo-hover);
-  }
-}
-
-.pin[data-state='hover'] .disc {
-  height: var(--disc-hover);
-  width: var(--disc-hover);
-}
-
-.pin[data-state='hover']::before {
-  display: block;
-  height: var(--size-halo-hover);
-  width: var(--size-halo-hover);
-}
-
-.pin:is(:active, [data-state='active']) .disc {
-  height: var(--disc-pressed);
-  width: var(--disc-pressed);
-}
-
-.pin:is(:active, [data-state='active'])::before {
-  display: block;
-  height: var(--halo-pressed);
-  width: var(--halo-pressed);
 }
 
 .pin:is(:focus-visible, [data-state='focus']) .disc {
-  box-shadow:
-    0 0 0 var(--focus-offset) var(--white),
-    0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus-ring),
-    var(--shadow-raised);
+  box-shadow: var(--focus-rings), var(--shadow-raised);
 }

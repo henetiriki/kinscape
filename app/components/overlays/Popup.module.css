@@ -95,9 +95,7 @@
 }
 
 .value {
-  font-size: var(--type-title-size);
-  font-weight: var(--type-title-weight);
-  line-height: var(--type-title-line);
+  composes: title from '@ks/app/components/foundation/type-face.module.css';
 }
 
 .name > :last-child:not(.value) {
@@ -129,9 +127,7 @@
 }
 
 .pinTitle {
-  font-size: var(--type-label-size);
-  font-weight: var(--type-label-weight);
-  line-height: var(--type-label-line);
+  composes: label from '@ks/app/components/foundation/type-face.module.css';
 }
 
 .pin > :last-child {

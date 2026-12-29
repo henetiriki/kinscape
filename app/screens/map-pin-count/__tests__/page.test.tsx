@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
-import '@ks/app/screens/__tests__/dev-screen';
+import { eventWindowRadio } from '@ks/app/screens/__tests__/dev-screen';
 import Page, { metadata } from '@ks/app/screens/map-pin-count/page';
 
 // PIN-06. Data is synthetic.
@@ -23,13 +23,7 @@ it('shows the count marker at Example Farm, and a card of its five looks', async
   screen.getByRole('complementary', { name: 'Layers and filters' });
   screen.getByText('8 of 214 shown on this date');
   screen.getByText('Larger when a date is less sure');
-  expect(
-    (
-      within(
-        screen.getByRole('radiogroup', { name: 'Event window' })
-      ).getByRole('radio', { name: '5' }) as HTMLInputElement
-    ).checked
-  ).toBe(true);
+  expect(eventWindowRadio('5').checked).toBe(true);
 });
 
 it('titles the page', () => {

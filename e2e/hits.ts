@@ -27,3 +27,11 @@ export const hitsControl = async (control: Locator, dx: number, dy: number) => {
     { x: box.x + box.width / 2 + dx, y: box.y + box.height / 2 + dy }
   );
 };
+
+/** What `hitsControl` gives 21px right of, below, left of and above the centre of a control. */
+export const hitsEachSide = async (control: Locator) => [
+  await hitsControl(control, 21, 0),
+  await hitsControl(control, 0, 21),
+  await hitsControl(control, -21, 0),
+  await hitsControl(control, 0, -21),
+];

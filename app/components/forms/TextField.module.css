@@ -7,11 +7,9 @@
 /* The box draws the border, so the icon can sit inside it; focus is a 2px brand border instead of the ring. */
 .box {
   composes: hitAreaBox from '@ks/app/components/foundation/hit-area.module.css';
+  composes: controlBox from '@ks/app/components/foundation/outline.module.css';
   align-items: center;
-  background: var(--surface);
-  border: var(--border-hairline) solid var(--field-border);
-  border-radius: var(--radius-control);
-  box-sizing: border-box;
+  border-color: var(--field-border);
   color: var(--ink);
   display: flex;
   height: var(--size-field);
@@ -249,9 +247,8 @@ label.box::before {
 
 /* A token field sits in the panel: its helper is `small` text. */
 .panelHelper {
+  composes: small from '@ks/app/components/foundation/type-face.module.css';
   color: var(--ink-3);
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line);
 }
 
 /* A 44px input in the 40px box, reaching over the border like any field's input. */

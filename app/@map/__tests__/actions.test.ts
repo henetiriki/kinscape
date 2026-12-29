@@ -18,6 +18,11 @@ import { mapPins } from '@ks/lib/domain/pins/map-pins.mts';
 import { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
 import { checkRows } from '@ks/lib/domain/places/name-rows.mts';
 import { placeInputSchema } from '@ks/lib/domain/places/schemas.mts';
+import {
+  CONFLICT,
+  INVALID,
+  NOT_FOUND,
+} from '@ks/server/trees/__tests__/refusals';
 
 const PIN = '01900000-0000-7000-b000-0000000000d1';
 const PIN_2 = '01900000-0000-7000-b000-0000000000d2';
@@ -41,12 +46,32 @@ const valid = {
   place: point,
 };
 
-// Rows of the tables that name each text field that is too long.
-const LONG_TEXT_ROWS: [
-  string,
-  Record<string, string>,
-  Record<string, string>,
-][] = [
+type FieldErrorRow = [string, Record<string, unknown>, Record<string, string>];
+
+// The inputs that give a field error for a new Pin and for a change of one, and that error.
+const FIELD_ERROR_ROWS: FieldErrorRow[] = [
+  [
+    'a latitude of 91',
+    { place: { ...point, latitude: 91 } },
+    { latitude: 'out-of-range' },
+  ],
+  [
+    'a longitude of 181',
+    { place: { ...point, longitude: 181 } },
+    { longitude: 'out-of-range' },
+  ],
+  [
+    'a longitude that is not a number',
+    { place: { ...point, longitude: 'east' } },
+    { longitude: 'not-a-number' },
+  ],
+  [
+    'an unknown precision',
+    { place: { ...point, precision: 'planet' } },
+    { precision: 'unknown' },
+  ],
+  ['a date that does not read', { date: 'SOMETIME' }, { date: 'syntax' }],
+  ['an unknown event type', { eventType: 'wedding' }, { eventType: 'unknown' }],
   ['an address of 501', { address: 'x'.repeat(501) }, { address: 'too-long' }],
   [
     'sources of 10,001',
@@ -55,6 +80,31 @@ const LONG_TEXT_ROWS: [
   ],
   ['notes of 10,001', { notes: 'x'.repeat(10_001) }, { notes: 'too-long' }],
 ];
+
+/** The cases in which an action answers with field errors. `missing` is the row of the inputs that it needs. */
+const fieldErrorCases = ({
+  expectUnsaved,
+  missing,
+  prepare,
+  send,
+}: {
+  expectUnsaved: (a: TreeRepository) => Promise<void>;
+  missing: FieldErrorRow;
+  prepare: () => Promise<{ a: TreeRepository }>;
+  send: (over: Record<string, unknown>) => Promise<unknown>;
+}) =>
+  it.each([...FIELD_ERROR_ROWS, missing])(
+    'gives the field error for %s and saves nothing',
+    async (_what, over, errors) => {
+      const { a } = await prepare();
+
+      expect(await send(over)).toEqual({
+        error: { fields: errors },
+        ok: false,
+      });
+      await expectUnsaved(a);
+    }
+  );
 
 const TRANSVAAL_CHAIN = [
   {
@@ -82,6 +132,52 @@ const createIn1950 = () =>
 const expectPlaceless = async (a: TreeRepository, saved: unknown) => {
   expect(saved).toEqual({ ok: true, value: { chain: [] } });
   expect(await a.pins.get(PIN as PinId)).not.toHaveProperty('placeId');
+};
+
+/** A refused save of `valid` leaves no Pin and no new Place. */
+const expectNothingSaved = async (a: TreeRepository) => {
+  expect(await a.pins.list()).toEqual([]);
+  expect(await a.places.get(NEW_PLACE as PlaceId)).toBeUndefined();
+};
+
+/** The answer names the Place, and the Place is at the new point. */
+const expectAtNewPoint = async (
+  a: TreeRepository,
+  saved: Awaited<ReturnType<typeof updatePinAction>>,
+  placeId: string
+) => {
+  expect(saved.ok && saved.value.pin!.placeId).toBe(placeId);
+  expect(await a.places.get(placeId as PlaceId)).toMatchObject({
+    latitude: -33.93,
+  });
+};
+
+/** Gives the Person the dates of a life. */
+const setLife = async (
+  a: TreeRepository,
+  life: { birth: string; death?: string }
+) => {
+  const person = await a.persons.get(PERSON as PersonId);
+
+  await a.persons.update(
+    personInputSchema.parse({
+      ...life,
+      givenNames: 'Ana',
+      id: PERSON,
+      surname: 'Smit',
+    }),
+    person!.version
+  );
+};
+
+/** Makes one read of the store answer nothing, as after a delete in another tab. */
+const loseFromStore = (find: 'findPerson' | 'findPlace') => {
+  const held = adapters.current as { store: object };
+
+  adapters.current = {
+    ...held,
+    store: { ...held.store, [find]: async () => undefined },
+  };
 };
 
 const setup = async () => {
@@ -194,49 +290,12 @@ describe('createPinAction', () => {
     expect(await a.places.list()).toHaveLength(1);
   });
 
-  it.each([
-    [
-      'a latitude of 91',
-      { ...point, latitude: 91 },
-      { latitude: 'out-of-range' },
-    ],
-    [
-      'a longitude of 181',
-      { ...point, longitude: 181 },
-      { longitude: 'out-of-range' },
-    ],
-    [
-      'a longitude that is not a number',
-      { ...point, longitude: 'east' },
-      { longitude: 'not-a-number' },
-    ],
-    [
-      'an unknown precision',
-      { ...point, precision: 'planet' },
-      { precision: 'unknown' },
-    ],
-  ])(
-    'gives the field error for %s and saves nothing',
-    async (_what, place, fields) => {
-      const { a } = await setup();
-
-      expect(await createPinAction({ ...valid, place })).toEqual({
-        error: { fields },
-        ok: false,
-      });
-      expect(await a.pins.list()).toEqual([]);
+  fieldErrorCases({
+    expectUnsaved: async a => {
+      await expectNothingSaved(a);
       expect(await a.places.list()).toHaveLength(1);
-    }
-  );
-
-  it.each([
-    ['a date that does not read', { date: 'SOMETIME' }, { date: 'syntax' }],
-    [
-      'an unknown event type',
-      { eventType: 'wedding' },
-      { eventType: 'unknown' },
-    ],
-    [
+    },
+    missing: [
       'no Person, event type, date or Place',
       {
         date: '',
@@ -251,32 +310,15 @@ describe('createPinAction', () => {
         place: 'required',
       },
     ],
-    ...LONG_TEXT_ROWS,
-  ])(
-    'gives the field error for %s and saves nothing',
-    async (_what, over, fields) => {
-      const { a } = await setup();
-
-      expect(await createPinAction({ ...valid, ...over })).toEqual({
-        error: { fields },
-        ok: false,
-      });
-      expect(await a.pins.list()).toEqual([]);
-      expect(await a.places.get(NEW_PLACE as PlaceId)).toBeUndefined();
-    }
-  );
+    prepare: setup,
+    send: over => createPinAction({ ...valid, ...over }),
+  });
 
   it('gives invalid for input the form stops, and saves nothing', async () => {
     const { a } = await setup();
 
-    expect(await createPinAction({ ...valid, id: 'nope' })).toEqual({
-      error: 'invalid',
-      ok: false,
-    });
-    expect(await createPinAction({ ...valid, treeId: PIN })).toEqual({
-      error: 'invalid',
-      ok: false,
-    });
+    expect(await createPinAction({ ...valid, id: 'nope' })).toEqual(INVALID);
+    expect(await createPinAction({ ...valid, treeId: PIN })).toEqual(INVALID);
     expect(await a.pins.list()).toEqual([]);
   });
 
@@ -289,13 +331,9 @@ describe('createPinAction', () => {
     async (_what, over) => {
       const { a, b } = await setup();
 
-      expect(await createPinAction({ ...valid, ...over })).toEqual({
-        error: 'not-found',
-        ok: false,
-      });
-      expect(await a.pins.list()).toEqual([]);
+      expect(await createPinAction({ ...valid, ...over })).toEqual(NOT_FOUND);
+      await expectNothingSaved(a);
       expect(await b.pins.list()).toEqual([]);
-      expect(await a.places.get(NEW_PLACE as PlaceId)).toBeUndefined();
     }
   );
 
@@ -325,10 +363,7 @@ describe('createPinAction', () => {
 
     signedOut();
 
-    expect(await createPinAction(valid)).toEqual({
-      error: 'not-found',
-      ok: false,
-    });
+    expect(await createPinAction(valid)).toEqual(NOT_FOUND);
     expect(await a.pins.list()).toEqual([]);
   });
 
@@ -361,17 +396,8 @@ describe('createPinAction', () => {
   // PIN-05: the date of the Pin is before the birth, so the span is empty and the chain uses the date.
   it('answers the chain over the date of a Pin that its Person was not born for', async () => {
     const { a } = await setup();
-    const person = await a.persons.get(PERSON as PersonId);
 
-    await a.persons.update(
-      personInputSchema.parse({
-        birth: '1960',
-        givenNames: 'Ana',
-        id: PERSON,
-        surname: 'Smit',
-      }),
-      person!.version
-    );
+    await setLife(a, { birth: '1960' });
 
     const saved = await createIn1950();
 
@@ -380,18 +406,8 @@ describe('createPinAction', () => {
 
   it('clips the span by the birth and the death of the Person', async () => {
     const { a } = await setup();
-    const person = await a.persons.get(PERSON as PersonId);
 
-    await a.persons.update(
-      personInputSchema.parse({
-        birth: '1845',
-        death: '1848',
-        givenNames: 'Ana',
-        id: PERSON,
-        surname: 'Smit',
-      }),
-      person!.version
-    );
+    await setLife(a, { birth: '1845', death: '1848' });
 
     const saved = await createPinAction({
       ...valid,
@@ -406,18 +422,9 @@ describe('createPinAction', () => {
 
   it('gives not-found when the store answers no Place', async () => {
     await setup();
+    loseFromStore('findPlace');
 
-    const held = adapters.current as { store: object };
-
-    adapters.current = {
-      ...held,
-      store: { ...held.store, findPlace: async () => undefined },
-    };
-
-    expect(await createPinAction(valid)).toEqual({
-      error: 'not-found',
-      ok: false,
-    });
+    expect(await createPinAction(valid)).toEqual(NOT_FOUND);
   });
 
   it.each([
@@ -427,18 +434,9 @@ describe('createPinAction', () => {
     'gives not-found when the store answers no Person for %s',
     async (_w, input) => {
       await setup();
+      loseFromStore('findPerson');
 
-      const held = adapters.current as { store: object };
-
-      adapters.current = {
-        ...held,
-        store: { ...held.store, findPerson: async () => undefined },
-      };
-
-      expect(await createPinAction(input)).toEqual({
-        error: 'not-found',
-        ok: false,
-      });
+      expect(await createPinAction(input)).toEqual(NOT_FOUND);
     }
   );
 
@@ -509,13 +507,29 @@ const savePin = async (
     }),
   });
 };
+/** Sets up the Accounts, with one Pin that is saved at version 1. */
+const setupWithPin = async () => {
+  const context = await setup();
+
+  await savePin(context.a);
+
+  return context;
+};
+/** As `setupWithPin`, but the Pin has lost its Place, so it is at version 2. */
+const setupWithPlaceless = async () => {
+  const context = await setupWithPin();
+
+  await updatePinAction({ ...stays, place: { kind: 'none' } });
+
+  return context;
+};
 
 // PIN-02, PIN-04, NFR-10
 describe('updatePinAction', () => {
   it('reads a changed date back: in at 1842, out at 1850', async () => {
-    const { a } = await setup();
-
-    await savePin(a);
+    const { a } = await setupWithPin();
+    const countOn = async (day: string) =>
+      (await a.pins.listOn(toDay(day))).length;
 
     const saved = await updatePinAction({
       ...stays,
@@ -524,8 +538,8 @@ describe('updatePinAction', () => {
 
     expect(saved.ok).toBe(true);
     expect((await a.pins.get(PIN as PinId))?.version).toBe(2);
-    expect(await a.pins.listOn(toDay('1842-06-01'))).toHaveLength(1);
-    expect(await a.pins.listOn(toDay('1850-06-01'))).toHaveLength(0);
+    expect(await countOn('1842-06-01')).toBe(1);
+    expect(await countOn('1850-06-01')).toBe(0);
   });
 
   it('holds a new Person of the Tree', async () => {
@@ -567,10 +581,7 @@ describe('updatePinAction', () => {
   });
 
   it('gives a Place to a Pin with none for a new point', async () => {
-    const { a } = await setup();
-
-    await savePin(a);
-    await updatePinAction({ ...stays, place: { kind: 'none' } });
+    const { a } = await setupWithPlaceless();
 
     const saved = await updatePinAction({ ...moves, version: 2 });
 
@@ -598,10 +609,7 @@ describe('updatePinAction', () => {
   });
 
   it('keeps no Place for "stays" on a Pin with none', async () => {
-    const { a } = await setup();
-
-    await savePin(a);
-    await updatePinAction({ ...stays, place: { kind: 'none' } });
+    const { a } = await setupWithPlaceless();
 
     const saved = await updatePinAction({ ...stays, version: 2 });
 
@@ -610,10 +618,7 @@ describe('updatePinAction', () => {
   });
 
   it('gives invalid for "stays" with a name on a Pin with none, and saves nothing', async () => {
-    const { a } = await setup();
-
-    await savePin(a);
-    await updatePinAction({ ...stays, place: { kind: 'none' } });
+    const { a } = await setupWithPlaceless();
 
     expect(
       await updatePinAction({
@@ -621,21 +626,19 @@ describe('updatePinAction', () => {
         place: { kind: 'stays', name: 'Rietfontein' },
         version: 2,
       })
-    ).toEqual({ error: 'invalid', ok: false });
+    ).toEqual(INVALID);
     expect((await a.pins.get(PIN as PinId))?.version).toBe(2);
   });
 
   it('gives invalid for "none" with a name', async () => {
-    const { a } = await setup();
-
-    await savePin(a);
+    const { a } = await setupWithPin();
 
     expect(
       await updatePinAction({
         ...stays,
         place: { kind: 'none', name: 'Rietfontein' },
       })
-    ).toEqual({ error: 'invalid', ok: false });
+    ).toEqual(INVALID);
     expect((await a.pins.get(PIN as PinId))?.placeId).toBe(PLACE);
   });
 
@@ -653,10 +656,7 @@ describe('updatePinAction', () => {
     jar.get.mockReturnValue({ value: tokens.b });
 
     for (const place of [{ kind: 'none' }, { kind: 'stays' }]) {
-      expect(await updatePinAction({ ...stays, place })).toEqual({
-        error: 'not-found',
-        ok: false,
-      });
+      expect(await updatePinAction({ ...stays, place })).toEqual(NOT_FOUND);
     }
 
     expect((await a.pins.get(PIN as PinId))?.version).toBe(1);
@@ -669,12 +669,7 @@ describe('updatePinAction', () => {
     await savePin(a, PIN_2, OTHER_PERSON);
     await savePin(a, PIN_3);
 
-    const saved = await updatePinAction(moves);
-
-    expect(saved.ok && saved.value.pin!.placeId).toBe(NEW_PLACE);
-    expect(await a.places.get(NEW_PLACE as PlaceId)).toMatchObject({
-      latitude: -33.93,
-    });
+    await expectAtNewPoint(a, await updatePinAction(moves), NEW_PLACE);
     expect((await a.pins.list()).map(pin => pin.placeId).sort()).toEqual(
       [PLACE, PLACE, NEW_PLACE].sort()
     );
@@ -701,9 +696,7 @@ describe('updatePinAction', () => {
   });
 
   it('gives not-found for an existing Place of another Tree', async () => {
-    const { a } = await setup();
-
-    await savePin(a);
+    const { a } = await setupWithPin();
 
     expect(
       await updatePinAction({
@@ -711,106 +704,54 @@ describe('updatePinAction', () => {
         place: { id: PLACE_B, kind: 'existing' },
         version: 1,
       })
-    ).toEqual({ error: 'not-found', ok: false });
+    ).toEqual(NOT_FOUND);
     expect((await a.pins.get(PIN as PinId))?.placeId).toBe(PLACE);
   });
 
   it('saves no Place when a new-point update fails', async () => {
-    const { a } = await setup();
-
-    await savePin(a);
+    const { a } = await setupWithPin();
 
     expect(
       await updatePinAction({ ...moves, personId: FOREIGN_PERSON })
-    ).toEqual({ error: 'not-found', ok: false });
+    ).toEqual(NOT_FOUND);
     expect(await a.places.get(NEW_PLACE as PlaceId)).toBeUndefined();
   });
 
   it('gives conflict for a stale version and saves no Place', async () => {
-    const { a } = await setup();
+    const { a } = await setupWithPin();
 
-    await savePin(a);
-
-    expect(await updatePinAction({ ...moves, version: 2 })).toEqual({
-      error: 'conflict',
-      ok: false,
-    });
-    expect(await updatePinAction({ ...stays, version: 2 })).toEqual({
-      error: 'conflict',
-      ok: false,
-    });
+    expect(await updatePinAction({ ...moves, version: 2 })).toEqual(CONFLICT);
+    expect(await updatePinAction({ ...stays, version: 2 })).toEqual(CONFLICT);
     expect(await a.places.get(NEW_PLACE as PlaceId)).toBeUndefined();
   });
 
   it('gives conflict for a repeat of a saved update and saves no second Place', async () => {
-    const { a } = await setup();
-
-    await savePin(a);
+    const { a } = await setupWithPin();
 
     expect((await updatePinAction(moves)).ok).toBe(true);
-    expect(await updatePinAction(moves)).toEqual({
-      error: 'conflict',
-      ok: false,
-    });
+    expect(await updatePinAction(moves)).toEqual(CONFLICT);
     expect(await a.places.list()).toHaveLength(2);
   });
 
-  it.each([
-    [
-      'a latitude of 91',
-      { place: { ...point, latitude: 91 } },
-      { latitude: 'out-of-range' },
-    ],
-    [
-      'a longitude of 181',
-      { place: { ...point, longitude: 181 } },
-      { longitude: 'out-of-range' },
-    ],
-    [
-      'a longitude that is not a number',
-      { place: { ...point, longitude: 'east' } },
-      { longitude: 'not-a-number' },
-    ],
-    [
-      'an unknown precision',
-      { place: { ...point, precision: 'planet' } },
-      { precision: 'unknown' },
-    ],
-    ['a date that does not read', { date: 'SOMETIME' }, { date: 'syntax' }],
-    [
-      'an unknown event type',
-      { eventType: 'wedding' },
-      { eventType: 'unknown' },
-    ],
-    [
+  fieldErrorCases({
+    expectUnsaved: async a => {
+      expect((await a.pins.get(PIN as PinId))?.version).toBe(1);
+      expect(await a.places.get(NEW_PLACE as PlaceId)).toBeUndefined();
+    },
+    missing: [
       'no Person, event type or date',
       { date: '', eventType: undefined, personId: undefined },
       { date: 'required', eventType: 'required', personId: 'required' },
     ],
-    ...LONG_TEXT_ROWS,
-  ])('gives the field error for %s and saves nothing', async (_w, over, f) => {
-    const { a } = await setup();
-
-    await savePin(a);
-
-    expect(await updatePinAction({ ...moves, ...over })).toEqual({
-      error: { fields: f },
-      ok: false,
-    });
-    expect((await a.pins.get(PIN as PinId))?.version).toBe(1);
-    expect(await a.places.get(NEW_PLACE as PlaceId)).toBeUndefined();
+    prepare: setupWithPin,
+    send: over => updatePinAction({ ...moves, ...over }),
   });
 
   it('gives invalid for a bad version and an unknown key', async () => {
-    const { a } = await setup();
-
-    await savePin(a);
+    const { a } = await setupWithPin();
 
     for (const over of [{ version: 0 }, { treeId: PIN }]) {
-      expect(await updatePinAction({ ...stays, ...over })).toEqual({
-        error: 'invalid',
-        ok: false,
-      });
+      expect(await updatePinAction({ ...stays, ...over })).toEqual(INVALID);
     }
 
     expect((await a.pins.get(PIN as PinId))?.version).toBe(1);
@@ -818,17 +759,12 @@ describe('updatePinAction', () => {
 
   // NFR-10
   it('gives not-found for a Person of another Tree or a missing Pin', async () => {
-    const { a } = await setup();
-
-    await savePin(a);
+    const { a } = await setupWithPin();
 
     expect(
       await updatePinAction({ ...stays, personId: FOREIGN_PERSON })
-    ).toEqual({ error: 'not-found', ok: false });
-    expect(await updatePinAction({ ...stays, id: PIN_2 })).toEqual({
-      error: 'not-found',
-      ok: false,
-    });
+    ).toEqual(NOT_FOUND);
+    expect(await updatePinAction({ ...stays, id: PIN_2 })).toEqual(NOT_FOUND);
     expect((await a.pins.get(PIN as PinId))?.version).toBe(1);
   });
 
@@ -838,14 +774,8 @@ describe('updatePinAction', () => {
     await savePin(a);
     jar.get.mockReturnValue({ value: tokens.b });
 
-    expect(await updatePinAction(stays)).toEqual({
-      error: 'not-found',
-      ok: false,
-    });
-    expect(await updatePinAction(moves)).toEqual({
-      error: 'not-found',
-      ok: false,
-    });
+    expect(await updatePinAction(stays)).toEqual(NOT_FOUND);
+    expect(await updatePinAction(moves)).toEqual(NOT_FOUND);
     expect((await a.pins.get(PIN as PinId))?.version).toBe(1);
     expect(await b.places.get(NEW_PLACE as PlaceId)).toBeUndefined();
   });
@@ -861,10 +791,7 @@ describe('updatePinAction', () => {
       place: { ...point, id: PLACE_B },
     });
 
-    expect(saved.ok && saved.value.pin!.placeId).toBe(PLACE_B);
-    expect(await a.places.get(PLACE_B as PlaceId)).toMatchObject({
-      latitude: -33.93,
-    });
+    await expectAtNewPoint(a, saved, PLACE_B);
     expect(await b.places.get(PLACE_B as PlaceId)).toEqual(before);
   });
 
@@ -874,10 +801,7 @@ describe('updatePinAction', () => {
     await savePin(a);
     signedOut();
 
-    expect(await updatePinAction(moves)).toEqual({
-      error: 'not-found',
-      ok: false,
-    });
+    expect(await updatePinAction(moves)).toEqual(NOT_FOUND);
     expect((await a.pins.get(PIN as PinId))?.version).toBe(1);
   });
 });
@@ -949,10 +873,9 @@ describe('savePlaceNamesAction', () => {
 
     await savePlaceNamesAction(input([{ name: 'A' }]));
 
-    expect(await savePlaceNamesAction(input([{ name: 'B' }]))).toEqual({
-      error: 'conflict',
-      ok: false,
-    });
+    expect(await savePlaceNamesAction(input([{ name: 'B' }]))).toEqual(
+      CONFLICT
+    );
     expect((await a.places.listNames())[0].names).toEqual([{ name: 'A' }]);
   });
 
@@ -960,7 +883,7 @@ describe('savePlaceNamesAction', () => {
     const { b } = await setup();
 
     expect(await savePlaceNamesAction(input([{ name: 'A' }], PLACE_B))).toEqual(
-      { error: 'not-found', ok: false }
+      NOT_FOUND
     );
     expect(await b.places.listNames()).toEqual([]);
   });
@@ -973,10 +896,7 @@ describe('savePlaceNamesAction', () => {
   ])('gives invalid for %s', async (_what, raw) => {
     const { a } = await setup();
 
-    expect(await savePlaceNamesAction(raw)).toEqual({
-      error: 'invalid',
-      ok: false,
-    });
+    expect(await savePlaceNamesAction(raw)).toEqual(INVALID);
     expect(await a.places.listNames()).toEqual([]);
   });
 
@@ -985,10 +905,9 @@ describe('savePlaceNamesAction', () => {
 
     signedOut();
 
-    expect(await savePlaceNamesAction(input([{ name: 'A' }]))).toEqual({
-      error: 'not-found',
-      ok: false,
-    });
+    expect(await savePlaceNamesAction(input([{ name: 'A' }]))).toEqual(
+      NOT_FOUND
+    );
   });
 });
 
@@ -1035,10 +954,7 @@ describe('lookUpAddressAction', () => {
 
     signedOut();
 
-    expect(await lookUpAddressAction({ address: 'x' })).toEqual({
-      error: 'not-found',
-      ok: false,
-    });
+    expect(await lookUpAddressAction({ address: 'x' })).toEqual(NOT_FOUND);
     expect(find).not.toHaveBeenCalled();
   });
 
@@ -1054,10 +970,7 @@ describe('lookUpAddressAction', () => {
 
     await withLookup(find);
 
-    expect(await lookUpAddressAction(raw)).toEqual({
-      error: 'invalid',
-      ok: false,
-    });
+    expect(await lookUpAddressAction(raw)).toEqual(INVALID);
     expect(find).not.toHaveBeenCalled();
   });
 
@@ -1131,7 +1044,7 @@ describe('the name of a Place', () => {
         id: PIN_2,
         place: { ...existing, name: 'Other' },
       })
-    ).toEqual({ error: 'conflict', ok: false });
+    ).toEqual(CONFLICT);
     expect(await a.pins.get(PIN_2 as PinId)).toBeUndefined();
   });
 
@@ -1144,14 +1057,11 @@ describe('the name of a Place', () => {
         place: { ...point, name: 'x'.repeat(201) },
       })
     ).toEqual({ error: { fields: { name: 'too-long' } }, ok: false });
-    expect(await a.pins.list()).toEqual([]);
-    expect(await a.places.get(NEW_PLACE as PlaceId)).toBeUndefined();
+    await expectNothingSaved(a);
   });
 
   it('names the Place that the stored Pin holds when the point stays', async () => {
-    const { a } = await setup();
-
-    await savePin(a);
+    const { a } = await setupWithPin();
 
     const saved = await updatePinAction({
       ...fields,
@@ -1205,7 +1115,7 @@ describe('the name of a Place', () => {
         place: { kind: 'stays', name: 'Other' },
         version: 2,
       })
-    ).toEqual({ error: 'conflict', ok: false });
+    ).toEqual(CONFLICT);
     expect((await a.pins.get(PIN as PinId))?.version).toBe(2);
   });
 
@@ -1218,7 +1128,7 @@ describe('the name of a Place', () => {
         place: { kind: 'stays', name: 'Rietfontein' },
         version: 1,
       })
-    ).toEqual({ error: 'not-found', ok: false });
+    ).toEqual(NOT_FOUND);
     expect(await a.places.listNames()).toEqual([]);
   });
 });

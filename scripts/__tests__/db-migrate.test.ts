@@ -3,7 +3,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { scriptDb } from '@ks/scripts/__tests__/script-db';
+import {
+  expectOpensDirectUrl,
+  scriptDb,
+} from '@ks/scripts/__tests__/script-db';
 import { run } from '@ks/scripts/db-migrate.mts';
 
 const { shared } = scriptDb();
@@ -28,12 +31,8 @@ afterEach(() => {
 describe('db-migrate run', () => {
   it('opens the direct URL, applies pending files and closes', async () => {
     const db = await shared.empty();
-    const open = vi.fn(() => db);
 
-    expect(await run(env, open, dir)).toBe(0);
-    expect(open).toHaveBeenCalledExactlyOnceWith(
-      'postgres://direct@localhost/db'
-    );
+    await expectOpensDirectUrl(db, open => run(env, open, dir));
     expect(console.log).toHaveBeenCalledWith('Applied: 0001_a.sql');
   });
 

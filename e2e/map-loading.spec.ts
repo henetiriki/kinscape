@@ -3,13 +3,14 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import {
+  clickNearJohannesburg,
   clickPopup,
   dateField,
   drawnPolities,
   goTo,
-  nearJohannesburg,
   typeDate,
 } from '@ks/e2e/map-points';
+import { PHONE } from '@ks/e2e/phone';
 import { settled } from '@ks/e2e/settled';
 
 // NFR-02, NFR-01, NFR-05: the "Loading the map" card shows while the first load holds the boundary
@@ -142,16 +143,13 @@ test('a failed boundary file shows no card and a toast; "Try again" loads the bo
 
   // The popup reads the reloaded file too (MAP-07).
   await goTo(page, '1950');
-
-  const city = await nearJohannesburg(page);
-
-  await page.mouse.click(city.x, city.y);
+  await clickNearJohannesburg(page);
   await expect(clickPopup(page)).toContainText('Transvaal');
 });
 
 // NFR-05
 test.describe('on a phone', () => {
-  test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
+  test.use(PHONE);
 
   test('the card shows below the layers button', async ({ page }) => {
     const release = await holdPolities(page);

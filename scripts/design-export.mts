@@ -24,6 +24,8 @@ import type {
   ValueHelpers,
 } from '#ks/scripts/types.ts';
 
+import { checkNames } from '#ks/scripts/snapshot-names.mts';
+
 export const BOARD_DIR = 'design/canvas/project';
 const EXPORT_FILE = 'design/canvas/export.json';
 const SOURCE_DIR = 'design/source';
@@ -1482,13 +1484,11 @@ export const exportSnapshots = async (
   deps: DesignExportDeps
 ): Promise<string[]> => {
   const canvas = readCanvasExport(root);
-  const unknown = names.filter(
-    name => !canvas.snapshots.some(snapshot => snapshot.name === name)
-  );
 
-  if (unknown.length > 0) {
-    throw new Error(`No snapshot named: ${unknown.join(', ')}`);
-  }
+  checkNames(
+    names,
+    canvas.snapshots.map(({ name }) => name)
+  );
 
   const links = linkMap(canvas);
   const tokens = tokenColours(

@@ -1,8 +1,14 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { iconNames } from '@ks/__tests__/icon-names';
+import {
+  expectDatesRead,
+  HENDRIK,
+} from '@ks/app/components/actions/__tests__/row-person';
+import { expectRowStates } from '@ks/app/components/actions/__tests__/rowStates';
 import { PersonRow } from '@ks/app/components/actions/PersonRow';
 
 const css = readFileSync(
@@ -18,18 +24,7 @@ const ROW_COMPOSES =
   "composes: cells from '@ks/app/components/actions/row.module.css'";
 
 const row = (props: Partial<Parameters<typeof PersonRow>[0]> = {}) =>
-  render(
-    <PersonRow
-      born='1832'
-      bornReading='In 1832'
-      died='1899'
-      diedReading='In 1899'
-      givenNames='Hendrik Willem'
-      href='/people/1'
-      surname='Botha'
-      {...props}
-    />
-  );
+  render(<PersonRow {...HENDRIK} href='/people/1' {...props} />);
 
 // PPL-01
 it('is one link to edit, named by the name, the words for the dates and Edit', () => {
@@ -47,12 +42,7 @@ it('is one link to edit, named by the name, the words for the dates and Edit', (
 // PPL-01
 it('hides the line from a screen reader and reads the words', () => {
   row();
-  expect(screen.getByText('1832 – 1899').getAttribute('aria-hidden')).toBe(
-    'true'
-  );
-  expect(screen.getByText('Born in 1832, died in 1899').className).toMatch(
-    /hidden/
-  );
+  expectDatesRead();
   expect(screen.queryByText(/née|Matches/)).toBeNull();
 });
 
@@ -243,11 +233,7 @@ it('shows Edit as an ArrowLink label, with no rule of its own', () => {
   const edit = screen.getByText('Edit');
 
   expect(edit).toBeInstanceOf(HTMLSpanElement);
-  expect(
-    within(edit)
-      .getAllByRole('img', { hidden: true })
-      .map(icon => icon.dataset.icon)
-  ).toContain('forward');
+  expect(iconNames(edit)).toContain('forward');
   // eslint-disable-next-line testing-library/no-node-access -- the test checks that the link is the direct parent of the label
   expect(edit.parentElement).toBe(screen.getByRole('link'));
   expect(css).not.toContain('.edit');
@@ -260,9 +246,5 @@ it('is at least 52px tall on the People-list grid, and tints hover and pressed',
   expect(css.replaceAll(/\s+/g, ' ')).toContain(
     'grid-template-columns: minmax(0, 1fr) var(--size-people-dates) var(--size-people-edit);'
   );
-  expect(css).toMatch(/hover[\s\S]*?background: var\(--surface-2\)/);
-  expect(css).toMatch(/active[\s\S]*?background: var\(--segment\)/);
-  expect(css).toContain(
-    "composes: ring from '@ks/app/components/foundation/focus.module.css'"
-  );
+  expectRowStates(css);
 });

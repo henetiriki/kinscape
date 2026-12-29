@@ -1,8 +1,10 @@
-const NUMBER = /^[1-9]\d*$/;
+import type { Env } from '#ks/scripts/types.ts';
+
+export const NUMBER = /^[1-9]\d*$/;
 const REPO = /^[\w.-]+\/[\w.-]+$/;
 
 /** The repo that the script works on: GH_REPO, or the GITHUB_REPOSITORY that Actions sets. */
-export const repoOf = (env: Record<string, string | undefined>): string =>
+export const repoOf = (env: Env): string =>
   env.GH_REPO || env.GITHUB_REPOSITORY || '';
 
 /** Whether `raw` is a PR number and `repo` is `<owner>/<repo>`. */
@@ -21,4 +23,23 @@ export const guarded = (
 
     return 1;
   }
+};
+
+/** The exit code of `action` on the PR number in `args` and GH_REPO, or 1 with `usage` logged if one is not valid. */
+export const withTarget = (
+  args: string[],
+  env: Env,
+  usage: string,
+  action: (raw: string, repo: string) => number
+): number => {
+  const [raw] = args;
+  const repo = env.GH_REPO ?? '';
+
+  if (!isTarget(raw, repo)) {
+    console.error(usage);
+
+    return 1;
+  }
+
+  return action(raw, repo);
 };

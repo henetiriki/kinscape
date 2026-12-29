@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@ks/app/people/__tests__/people-page-mocks';
 import { phoneViewport } from '@ks/__tests__/phone-viewport';
+import { notFoundCases } from '@ks/app/people/__tests__/not-found-cases';
 import {
   addPerson,
-  jar,
   seedAccounts,
   session,
   signInFirst,
@@ -75,24 +75,12 @@ describe('/people/{id}', () => {
     );
   });
 
-  it.each([
-    ['no Person', '01900000-0000-7000-8000-0000000000c1'],
-    ["a Person in another Account's Tree", OTHERS],
-    ['an id that is no UUID', 'nope'],
-  ])('shows the not-found state for %s', async (_what, id) => {
-    await setup();
-    await edit(id);
-
-    screen.getByText('Person not found');
-    expect(screen.queryByText(/Stranger|Nel/)).toBeNull();
-  });
-
-  it('shows the not-found state when the cookie opens no Tree', async () => {
-    await setup();
-    jar.get.mockReturnValue({ value: 'x'.repeat(43) });
-    await edit(MINE);
-
-    expect(screen.getByText('Person not found')).toBeVisible();
+  notFoundCases({
+    leak: /Stranger|Nel/,
+    mine: MINE,
+    open: edit,
+    others: OTHERS,
+    setup,
   });
 
   it('covers the whole screen, for the safe area', () => {

@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import type { Shot } from '#ks/lib/design/types.ts';
 
 import { LAUNCH_ARGS, settleSnapshot, shotFor } from '#ks/lib/design/shots.mts';
+import { checkNames } from '#ks/scripts/snapshot-names.mts';
 
 type Deps = {
   /** Renders the page at `url` to JPG bytes; rejects on any non-`file:` request. */
@@ -109,11 +110,8 @@ export const render = async (
   deps: Deps
 ): Promise<string[]> => {
   const all = snapshotNames(root);
-  const unknown = names.filter(name => !all.includes(name));
 
-  if (unknown.length > 0) {
-    throw new Error(`No snapshot named: ${unknown.join(', ')}`);
-  }
+  checkNames(names, all);
 
   const changed: string[] = [];
 

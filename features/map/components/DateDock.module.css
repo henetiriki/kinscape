@@ -1,7 +1,6 @@
 .dock {
   composes: raised from '@ks/app/components/foundation/Surface.module.css';
-  display: flex;
-  flex-direction: column;
+  composes: stack from '@ks/app/components/foundation/flex.module.css';
   gap: var(--space-gap-xs);
   padding: var(--space-inset-m) var(--space-inset-l);
 
@@ -28,9 +27,8 @@
 }
 
 .caption {
+  composes: small from '@ks/app/components/foundation/type-face.module.css';
   color: var(--ink-3);
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line);
 }
 
 .footer {

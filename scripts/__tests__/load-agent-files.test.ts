@@ -25,6 +25,7 @@ import {
 } from '@ks/scripts/__tests__/review-workflow';
 import { runJob } from '@ks/scripts/__tests__/run-job';
 import { runScript } from '@ks/scripts/__tests__/run-script';
+import { writeUnder } from '@ks/scripts/__tests__/temp-root';
 import { OUTPUT, SHAPES_DIR } from '@ks/scripts/map-shapes.mts';
 import { importsOf, missingImports } from '@ks/scripts/rule-imports.mts';
 
@@ -629,25 +630,21 @@ describe('the main_files input of the run-claude action', () => {
     const checkout = () => {
       const dir = mkdtempSync(join(tmpdir(), 'main-files-'));
       const repo = join(dir, 'repo');
-      const put = (base: string, file: string, text: string) => {
-        mkdirSync(join(base, file, '..'), { recursive: true });
-        writeFileSync(join(base, file), text);
-      };
 
       mkdirSync(repo);
       git(repo, 'init', '-q', '-b', 'main');
       for (const file of [...otherImports(), ...PATTERN_FILES]) {
-        put(repo, file, 'rules\n');
-        put(join(dir, 'agent/main'), file, 'rules\n');
+        writeUnder(repo, file, 'rules\n');
+        writeUnder(join(dir, 'agent/main'), file, 'rules\n');
       }
-      put(repo, 'docs/writing.md', 'old\n');
+      writeUnder(repo, 'docs/writing.md', 'old\n');
       git(repo, 'add', '-A');
       git(repo, 'commit', '-q', '-m', 'cut');
       git(repo, 'branch', 'pr');
-      put(repo, 'docs/writing.md', 'new\n');
+      writeUnder(repo, 'docs/writing.md', 'new\n');
       git(repo, 'commit', '-q', '-am', 'main changes a rule');
       git(repo, 'checkout', '-q', 'pr');
-      put(join(dir, 'agent/main'), 'docs/writing.md', 'new\n');
+      writeUnder(join(dir, 'agent/main'), 'docs/writing.md', 'new\n');
 
       return { dir, repo };
     };
@@ -685,8 +682,7 @@ describe('the main_files input of the run-claude action', () => {
     it('deletes a file that main does not have, and git add stages no deletion', () => {
       const { dir, repo } = checkout();
 
-      mkdirSync(join(repo, 'docs/patterns'), { recursive: true });
-      writeFileSync(join(repo, 'docs/patterns/x.md'), 'pr only\n');
+      writeUnder(repo, 'docs/patterns/x.md', 'pr only\n');
       git(repo, 'add', '-A');
       git(repo, 'commit', '-q', '-m', 'the pr adds a rule file');
 
@@ -707,13 +703,11 @@ describe('the main_files input of the run-claude action', () => {
       const { dir, repo } = checkout();
 
       git(repo, 'checkout', '-q', 'main');
-      mkdirSync(join(repo, 'docs/patterns'), { recursive: true });
-      writeFileSync(join(repo, 'docs/patterns/y.md'), 'main\n');
+      writeUnder(repo, 'docs/patterns/y.md', 'main\n');
       git(repo, 'add', '-A');
       git(repo, 'commit', '-q', '-m', 'main adds a rule file');
       git(repo, 'checkout', '-q', 'pr');
-      mkdirSync(join(dir, 'agent/main/docs/patterns'), { recursive: true });
-      writeFileSync(join(dir, 'agent/main/docs/patterns/y.md'), 'main\n');
+      writeUnder(dir, 'agent/main/docs/patterns/y.md', 'main\n');
 
       expect(runStep(repo, dir, 'docs/patterns/y.md').status).toBe(0);
       git(repo, 'add', '-A');
@@ -727,8 +721,7 @@ describe('the main_files input of the run-claude action', () => {
     it('makes the folder of a file that main has and the branch lacks', () => {
       const { dir, repo } = checkout();
 
-      mkdirSync(join(dir, 'agent/main/docs/patterns'), { recursive: true });
-      writeFileSync(join(dir, 'agent/main/docs/patterns/y.md'), 'main\n');
+      writeUnder(dir, 'agent/main/docs/patterns/y.md', 'main\n');
 
       expect(runStep(repo, dir, 'docs/patterns/y.md').status).toBe(0);
       expect(readFileSync(join(repo, 'docs/patterns/y.md'), 'utf8')).toBe(
@@ -790,10 +783,6 @@ describe('the main_files input of the run-claude action', () => {
         ).hooks.SessionStart ?? [];
       const mainText = (file: string) => `main ${file}\n`;
       const branchText = (file: string) => `branch ${file}\n`;
-      const put = (repo: string, file: string, text: string) => {
-        mkdirSync(join(repo, file, '..'), { recursive: true });
-        writeFileSync(join(repo, file), text);
-      };
       const textOf = (repo: string, file: string) =>
         readFileSync(join(repo, file), 'utf8');
       // Each import has the branch's copy in the index and holds main's text, and the hook marks it.
@@ -828,7 +817,7 @@ describe('the main_files input of the run-claude action', () => {
 
         git(repo, 'init', '-q', '-b', 'main');
         for (const file of RESTORED) {
-          put(repo, file, mainText(file));
+          writeUnder(repo, file, mainText(file));
         }
         writeFileSync(join(repo, 'other.md'), 'one\n');
         git(repo, 'add', '-A');
@@ -836,7 +825,7 @@ describe('the main_files input of the run-claude action', () => {
         git(repo, 'update-ref', 'refs/remotes/origin/main', 'main');
         git(repo, 'checkout', '-q', '-b', 'pr');
         for (const file of RESTORED) {
-          put(repo, file, branchText(file));
+          writeUnder(repo, file, branchText(file));
         }
         git(repo, 'commit', '-q', '-am', 'the branch edits the imports');
 
@@ -955,14 +944,14 @@ describe('the main_files input of the run-claude action', () => {
 
         git(repo, 'init', '-q', '-b', 'main');
         for (const file of old) {
-          put(repo, file, branchText(file));
+          writeUnder(repo, file, branchText(file));
         }
         git(repo, 'add', '-A');
         git(repo, 'commit', '-q', '-m', 'old cut');
         git(repo, 'checkout', '-q', '-b', 'pr');
         git(repo, 'checkout', '-q', 'main');
         for (const file of RESTORED) {
-          put(repo, file, mainText(file));
+          writeUnder(repo, file, mainText(file));
         }
         git(repo, 'add', '-A');
         git(repo, 'commit', '-q', '-m', 'main adds the topic files');
@@ -995,16 +984,16 @@ describe('the main_files input of the run-claude action', () => {
 
         git(repo, 'init', '-q', '-b', 'main');
         for (const file of RESTORED) {
-          put(repo, file, mainText(file));
+          writeUnder(repo, file, mainText(file));
         }
-        put(repo, 'CLAUDE.md', 'old\n');
-        put(repo, '.claude/rules/topics/tests.md', 'old\n');
+        writeUnder(repo, 'CLAUDE.md', 'old\n');
+        writeUnder(repo, '.claude/rules/topics/tests.md', 'old\n');
         git(repo, 'add', '-A');
         git(repo, 'commit', '-q', '-m', 'cut');
         git(repo, 'branch', 'pr');
-        put(repo, 'CLAUDE.md', 'new\n');
-        put(repo, '.claude/rules/topics/tests.md', 'new\n');
-        put(repo, '.claude/rules/topics/scope.md', 'new\n');
+        writeUnder(repo, 'CLAUDE.md', 'new\n');
+        writeUnder(repo, '.claude/rules/topics/tests.md', 'new\n');
+        writeUnder(repo, '.claude/rules/topics/scope.md', 'new\n');
         git(repo, 'add', '-A');
         git(repo, 'commit', '-q', '-m', 'main changes the rules');
         git(repo, 'update-ref', 'refs/remotes/origin/main', 'main');
@@ -2610,6 +2599,30 @@ describe('the item lines of shared-spec-checks.md', () => {
   });
 });
 
+// What each run that a PR label starts has in common. `job` is the job that calls the shared runner.
+describe.each([
+  { file: 'claude-fix-review.yml', job: 'fix', label: 'fix-review' },
+  {
+    file: 'claude-resolve-conflict.yml',
+    job: 'resolve',
+    label: 'resolve-conflict',
+  },
+])('the $label workflow', ({ file, job, label }) => {
+  const { jobs } = labelRun(file);
+
+  // The title and body are text from outside the team.
+  it('gives the prompt the PR number alone', () => {
+    const prompt = String(jobs()[job].with?.prompt);
+
+    expect(prompt).toContain('${{ github.event.pull_request.number }}');
+    expect(prompt).not.toMatch(UNTRUSTED_EVENT_TEXT);
+  });
+
+  it('removes the label after the run, passed or failed, but not after a skip', () => {
+    expect(unlabelScript(jobs().unlabel, job)).toContain(`labels/${label}`);
+  });
+});
+
 // Adding the label `fix-review` to a PR has Claude fix the review's findings
 // (plans/chores/C467-fix-review-label.md). The run-name repeats the job's `if:`.
 describe('the fix-review workflow', () => {
@@ -2692,18 +2705,6 @@ describe('the fix-review workflow', () => {
   it('has the shared runner gate the run as a fix', () => {
     expect(jobs().fix.with).toMatchObject({ kind: 'fix' });
     expectFixRunner(read('claude-run.yml'));
-  });
-
-  // The title and body are text from outside the team.
-  it('gives the prompt the PR number alone', () => {
-    const prompt = String(jobs().fix.with?.prompt);
-
-    expect(prompt).toContain('${{ github.event.pull_request.number }}');
-    expect(prompt).not.toMatch(UNTRUSTED_EVENT_TEXT);
-  });
-
-  it('removes the label after the run, passed or failed, but not after a skip', () => {
-    expect(unlabelScript(jobs().unlabel, 'fix')).toContain('labels/fix-review');
   });
 
   // A hand-back PR gets a fix review (plans/chores/C1685-fix-review-hand-back.md). The run leaves a
@@ -2956,19 +2957,6 @@ describe('the resolve-conflict workflow', () => {
     });
     expect(inputs).not.toHaveProperty('plan');
     expect(inputs).not.toHaveProperty('playwright');
-  });
-
-  it('gives the prompt the PR number alone', () => {
-    const prompt = String(jobs().resolve.with?.prompt);
-
-    expect(prompt).toContain('${{ github.event.pull_request.number }}');
-    expect(prompt).not.toMatch(UNTRUSTED_EVENT_TEXT);
-  });
-
-  it('removes the label after the run, passed or failed, but not after a skip', () => {
-    expect(unlabelScript(jobs().unlabel, 'resolve')).toContain(
-      'labels/resolve-conflict'
-    );
   });
 
   it('tells Claude to merge, never rebase or force-push, and to abort when unsure, in resolve-conflict.md', () => {

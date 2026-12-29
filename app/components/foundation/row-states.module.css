@@ -1,0 +1,14 @@
+/* The looks of a row or a link that fills on hover and, with `pressFill`, darkens when pressed. `:where` keeps the pressed rule, which follows, the stronger one. */
+.hoverFill[data-state='hover'] {
+  background: var(--surface-2);
+}
+
+@media (hover: hover) {
+  .hoverFill:hover:where(:not([aria-disabled='true'])) {
+    background: var(--surface-2);
+  }
+}
+
+.pressFill:is(:active, [data-state='active']) {
+  background: var(--segment);
+}

@@ -25,14 +25,19 @@ const type = (field: HTMLInputElement, text: string) =>
 
 const slot = () => screen.getByTestId('message-slot');
 
+/** Checks that the field shows this text under it and no error. */
+const expectReading = (field: HTMLInputElement, text: string) => {
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(field.getAttribute('aria-invalid')).toBeNull();
+  expect(slot().textContent).toBe(text);
+};
+
 it('shows the helper when empty, and an empty check is no error', () => {
   const field = setup();
 
   expect(slot().textContent).toBe(HELPER);
   fireEvent.blur(field);
-  expect(screen.queryByRole('alert')).toBeNull();
-  expect(slot().textContent).toBe(HELPER);
-  expect(field.getAttribute('aria-invalid')).toBeNull();
+  expectReading(field, HELPER);
 });
 
 it('keeps the helper and shows no error while the date is not readable yet', () => {
@@ -134,9 +139,7 @@ it('keeps the error while typing, and the next check replaces it', () => {
     'February 1850 has 28 days.'
   );
   fireEvent.blur(field);
-  expect(screen.queryByRole('alert')).toBeNull();
-  expect(field.getAttribute('aria-invalid')).toBeNull();
-  expect(slot().textContent).toBe('Reads as On 28 February 1850');
+  expectReading(field, 'Reads as On 28 February 1850');
 });
 
 it('reads leap years', () => {
@@ -189,9 +192,7 @@ it('drops the error of the caller after a check that reads the date, and shows i
 
   type(field, 'ABT 1850');
   fireEvent.blur(field);
-  expect(screen.queryByRole('alert')).toBeNull();
-  expect(field.getAttribute('aria-invalid')).toBeNull();
-  expect(slot().textContent).toBe('Reads as About 1850');
+  expectReading(field, 'Reads as About 1850');
   type(field, '');
   fireEvent.blur(field);
   expect(screen.getByRole('alert').textContent).toBe('Enter a date.');

@@ -9,14 +9,15 @@ import {
   AREAS,
   areasAt,
   capeAt,
-  DATA,
+  expectLowAndSourced,
+  rowsAt,
+  startsOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   BUSHMANS_SOURCES as BUSHMANS_POINT,
   ZIBI as ZIBI_POINT,
 } from '@ks/lib/domain/boundaries/__tests__/points.ts';
 import { asDay, fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
-import { chainOn } from '@ks/lib/domain/pins/chain.mts';
 import { current } from '@ks/lib/domain/validity/validity.mts';
 
 const APPROXIMATE = 'Approximate area';
@@ -150,9 +151,6 @@ const FIRST_DAYS: [string, string, string, Position][] = [
   ['taung', 'Bataung (Taung)', '1869-01-01', [-29.7, 27.45]],
 ];
 
-const rowsAt = ([latitude, longitude]: Position, date: string) =>
-  chainOn({ latitude, longitude }, toDay(date), DATA);
-
 describe('the southern and eastern African areas to 1871', () => {
   // BND-10
   it.each(FIRST_DAYS)(
@@ -164,11 +162,7 @@ describe('the southern and eastern African areas to 1871', () => {
 
   // BND-10: each shape of the plan starts on its day.
   it.each(FIRST_DAYS)('starts a shape of %s on %s', (polity, _name, date) => {
-    expect(
-      SE_AREAS.filter(area => area.polity === polity).map(({ validFrom }) =>
-        fromDay(validFrom)
-      )
-    ).toContain(date);
+    expect(startsOf(SE_AREAS, polity)).toContain(date);
   });
 
   // BND-01
@@ -233,16 +227,7 @@ describe('the southern and eastern African areas to 1871', () => {
 
   // NFR-08
   it('has low confidence and a source row for each shape', () => {
-    const sources = new Set(DATA.sources.map(({ id }) => id));
-
-    expect(new Set(SE_AREAS.map(({ confidence }) => confidence))).toEqual(
-      new Set(['low'])
-    );
-    expect([...new Set(SE_AREAS.map(({ source }) => source))]).toEqual([
-      'theal-history-1795',
-    ]);
-    for (const { source } of SE_AREAS) {
-      expect(sources.has(source)).toBe(true);
-    }
+    expect(SE_AREAS).toHaveLength(44);
+    expectLowAndSourced(SE_AREAS, ['theal-history-1795']);
   });
 });

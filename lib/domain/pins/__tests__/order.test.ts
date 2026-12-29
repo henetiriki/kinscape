@@ -23,6 +23,12 @@ const pinOf = (
 
 const sorted = (pins: MapPin[]) => pins.toSorted(byPinOrder);
 
+/** Two Pins sorted, for each order of the list. */
+const sortedInBothOrders = (a: MapPin, b: MapPin) => [
+  sorted([a, b]),
+  sorted([b, a]),
+];
+
 describe('orderDaysOf', () => {
   // EXP-05
   it('gives the span of a Pin', () => {
@@ -109,8 +115,10 @@ describe('byPinOrder', () => {
     };
     const closed = pinOf('FROM', '1850', { date2: '1860', id: 'a2' });
 
-    expect(sorted([open, closed])).toEqual([closed, open]);
-    expect(sorted([closed, open])).toEqual([closed, open]);
+    expect(sortedInBothOrders(open, closed)).toEqual([
+      [closed, open],
+      [closed, open],
+    ]);
   });
 
   // EXP-05
@@ -127,7 +135,9 @@ describe('byPinOrder', () => {
     const early = pinOf('EXACT', '1848-03-01', { id: 'a2', life });
     const late = pinOf('EXACT', '1849-03-01', { id: 'a1', life });
 
-    expect(sorted([late, early])).toEqual([early, late]);
-    expect(sorted([early, late])).toEqual([early, late]);
+    expect(sortedInBothOrders(late, early)).toEqual([
+      [early, late],
+      [early, late],
+    ]);
   });
 });

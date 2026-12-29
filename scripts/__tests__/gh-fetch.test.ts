@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { execText, ghFetch, localGh, repoOf } from '@ks/scripts/gh-fetch.mts';
+import {
+  execText,
+  ghFetch,
+  localExit,
+  localGh,
+  repoOf,
+} from '@ks/scripts/gh-fetch.mts';
 
 type Call = { init: RequestInit | undefined; url: string };
 
@@ -253,6 +259,23 @@ describe('repoOf', () => {
 
   it('returns undefined for another host', () => {
     expect(repoOf('https://example.com/o/r')).toBeUndefined();
+  });
+});
+
+describe('localExit', () => {
+  it('prints the message of a failed setup, runs nothing and exits 1', () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const run = vi.fn();
+
+    expect(localExit('Set GH_TOKEN.', run)).toBe(1);
+    expect(log).toHaveBeenCalledWith('Set GH_TOKEN.');
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('gives the exit code of the run with the local gh', () => {
+    const gh = () => '';
+
+    expect(localExit({ gh, repo: 'o/r' }, local => local.repo.length)).toBe(3);
   });
 });
 

@@ -1,14 +1,12 @@
 /* The swatch values are CSS variables set from the map tokens by Legend.tsx. */
 .legend {
+  composes: small from '@ks/app/components/foundation/type-face.module.css';
+  composes: stack from '@ks/app/components/foundation/flex.module.css';
   background: var(--surface-2);
   border-radius: var(--radius-panel);
   box-sizing: border-box;
   color: var(--ink-2);
-  display: flex;
-  flex-direction: column;
-  font-size: var(--type-small-size);
   gap: var(--space-gap-xs);
-  line-height: var(--type-small-line);
   padding: var(--space-inset-s) var(--space-inset-m);
 }
 
@@ -42,13 +40,9 @@
 }
 
 .hatch {
-  composes: swatchBox from '@ks/features/map/components/legend-parts.module.css';
-  background: repeating-linear-gradient(
-    45deg,
-    var(--legend-hatch) 0 calc(var(--map-hatch-stripe) * 1px),
-    var(--legend-fill) calc(var(--map-hatch-stripe) * 1px)
-      calc(var(--map-hatch-period) * 1px)
-  );
+  composes: hatchBox from '@ks/features/map/components/legend-parts.module.css';
+  --hatch-fill: var(--legend-fill);
+  --hatch-line: var(--legend-hatch);
   border: var(--border-hairline) solid var(--legend-border);
 }
 
@@ -83,13 +77,10 @@
 }
 
 .pill {
+  composes: swatchSize from '@ks/features/map/components/legend-parts.module.css';
   background: var(--legend-pin);
   border: var(--border-emphasis) solid var(--white);
   border-radius: var(--radius-full);
-  box-sizing: border-box;
-  flex: none;
-  height: var(--size-swatch);
-  width: var(--size-swatch-wide);
 }
 
 .glyphs {

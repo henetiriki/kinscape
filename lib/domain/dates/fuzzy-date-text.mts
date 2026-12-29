@@ -2,9 +2,11 @@ import type {
   FuzzyDate,
   FuzzyDateError,
   Qualifier,
+  WrittenDate,
 } from '#ks/lib/domain/dates/types.ts';
 
 import {
+  datePhrase,
   daysIn,
   formatFuzzyDate,
   fuzzyDateOf,
@@ -26,22 +28,10 @@ const BEFORE: Record<Exclude<Qualifier, 'BET' | 'EXACT' | 'FROM'>, string> = {
 };
 
 /** `1850-03-14` as `14 March 1850`. */
-const spoken = (date: string): string => {
-  const [year, month, day] = date.split('-');
-
-  return [
-    day === undefined ? undefined : String(Number(day)),
-    month === undefined ? undefined : MONTH_NAMES[Number(month) - 1],
-    year,
-  ]
-    .filter(part => part !== undefined)
-    .join(' ');
-};
+const spoken = (date: string): string => datePhrase(date, MONTH_NAMES);
 
 /** A plain reading of a parsed date, such as `Between 1850 and 1855`. */
-export const readFuzzyDate = (
-  date: Pick<FuzzyDate, 'date1' | 'date2' | 'qualifier'>
-): string => {
+export const readFuzzyDate = (date: WrittenDate): string => {
   const first = spoken(date.date1);
 
   if (date.qualifier === 'BET')

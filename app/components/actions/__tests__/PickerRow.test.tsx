@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { onlyButton } from '@ks/__tests__/row-button';
+import { HENDRIK } from '@ks/app/components/actions/__tests__/row-person';
+import { expectRowStates } from '@ks/app/components/actions/__tests__/rowStates';
 import { PickerRow } from '@ks/app/components/actions/PickerRow';
 
 const read = (file: string) =>
@@ -15,17 +17,7 @@ const css = read('pickRow.module.css');
 const frameCss = read('row.module.css');
 
 const row = (props: Partial<Parameters<typeof PickerRow>[0]> = {}) =>
-  render(
-    <PickerRow
-      born='1832'
-      bornReading='In 1832'
-      died='1899'
-      diedReading='In 1899'
-      givenNames='Hendrik Willem'
-      surname='Botha'
-      {...props}
-    />
-  );
+  render(<PickerRow {...HENDRIK} {...props} />);
 
 // PPL-02
 describe('a picker row', () => {
@@ -92,11 +84,7 @@ describe('a picker row', () => {
       "composes: frame from '@ks/app/components/actions/row.module.css'"
     );
     expect(frameCss).toContain('min-height: var(--size-row-l)');
-    expect(css).toMatch(/hover[\s\S]*?background: var\(--surface-2\)/);
-    expect(css).toMatch(/active[\s\S]*?background: var\(--segment\)/);
-    expect(css).toContain(
-      "composes: ring from '@ks/app/components/foundation/focus.module.css'"
-    );
+    expectRowStates(css);
     expect(/\.frame \{[^}]*\}/.exec(frameCss)![0]).toContain(
       'position: relative'
     );

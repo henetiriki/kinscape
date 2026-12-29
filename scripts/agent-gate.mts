@@ -1,8 +1,9 @@
 import { appendFileSync } from 'node:fs';
 
-import type { Gh } from '#ks/scripts/types.ts';
+import type { Env, Gh } from '#ks/scripts/types.ts';
 
 import { ghCli } from '#ks/scripts/gh-cli.mts';
+import { openPrsClosing } from '#ks/scripts/gh-list.mts';
 import { outputLine } from '#ks/scripts/github-output.mts';
 import { TYPES } from '#ks/scripts/issue-status.mts';
 
@@ -132,20 +133,7 @@ const planReasons = (
   issue: number,
   notes: string[]
 ): Stop => {
-  const prs = json<({ number: number } & Closing)[]>(gh, [
-    'pr',
-    'list',
-    '--state',
-    'open',
-    '--limit',
-    '200',
-    '--json',
-    'number,closingIssuesReferences',
-  ])
-    .filter(({ closingIssuesReferences }) =>
-      closingIssuesReferences.some(({ number }) => number === issue)
-    )
-    .map(({ number }) => number);
+  const prs = openPrsClosing(gh, issue);
   const blockers = openBlockers(gh, repo, issue);
 
   notes.push(
@@ -305,7 +293,7 @@ const reasonsFor = (
 
 export const run = (
   args: string[],
-  env: Record<string, string | undefined>,
+  env: Env,
   gh: Gh,
   write: (line: string) => void,
   summary: (markdown: string) => void

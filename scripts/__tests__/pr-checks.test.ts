@@ -330,9 +330,12 @@ describe('Edited tests', () => {
     }
   });
 
-  it('fails a test that only the head table lists, not the approved plan', () => {
+  it.each([
+    ['that only the head table lists, not the approved plan', plan('')],
+    ['when the only plan is missing at the approval commit', null],
+  ])('fails a test %s', (_what, approved) => {
     const { code, lines } = check({
-      approvedPlans: { [PLAN_PATH]: plan('') },
+      approvedPlans: { [PLAN_PATH]: approved },
       files: files(edited('modified')),
       plans: listing('lib/__tests__/a.test.ts'),
     });
@@ -467,17 +470,6 @@ describe('Edited tests', () => {
     // A 404 that threw would fail the check with "reading the plans failed", and so would the code.
     expect(lines).not.toContain('failed');
     expect(code).toBe(0);
-  });
-
-  it('fails a test when the only plan is missing at the approval commit', () => {
-    const { code, lines } = check({
-      approvedPlans: { [PLAN_PATH]: null },
-      files: files(edited('modified')),
-      plans: listing('lib/__tests__/a.test.ts'),
-    });
-
-    expect(code).toBe(1);
-    expect(lines).toContain('`lib/__tests__/a.test.ts` is edited');
   });
 
   it('fails with the reason when the commits cannot be read', () => {

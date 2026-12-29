@@ -1,7 +1,8 @@
-import type { Gh } from '#ks/scripts/types.ts';
+import type { Env, Gh } from '#ks/scripts/types.ts';
 
 import { attempter } from '#ks/scripts/attempter.mts';
 import { ghCli } from '#ks/scripts/gh-cli.mts';
+import { openPrsClosing } from '#ks/scripts/gh-list.mts';
 
 // Hands an issue back to the tech lead when a plan or build run ends on Claude's turn (see
 // claude-run.yml, whose `return` job calls this once the run, or the gate that stops it, has ended).
@@ -54,18 +55,7 @@ const handBack = (gh: Gh, issue: number, may: () => boolean): void => {
 
 // Whether an open PR closes the issue.
 const closedByOpenPr = (gh: Gh, issue: number): boolean =>
-  json<({ number: number } & Closing)[]>(gh, [
-    'pr',
-    'list',
-    '--state',
-    'open',
-    '--limit',
-    '200',
-    '--json',
-    'number,closingIssuesReferences',
-  ]).some(({ closingIssuesReferences }) =>
-    closingIssuesReferences.some(({ number }) => number === issue)
-  );
+  openPrsClosing(gh, issue).length > 0;
 
 // The issues of this repository that a PR closes, if it is still an open plan draft.
 const planIssues = (gh: Gh, thread: number, repo: string): number[] => {
@@ -90,11 +80,7 @@ const planIssues = (gh: Gh, thread: number, repo: string): number[] => {
     : [];
 };
 
-export const run = (
-  args: string[],
-  env: Record<string, string | undefined>,
-  gh: Gh
-): number => {
+export const run = (args: string[], env: Env, gh: Gh): number => {
   const [kind, raw] = args;
   const repo = env.GH_REPO ?? '';
 

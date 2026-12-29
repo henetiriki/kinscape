@@ -17,12 +17,14 @@ A value can refer to another with `{group.name}`.
 
 ## The CSS
 
-`npm run tokens` runs Style Dictionary (`lib/design/style-dictionary.mts`). It writes `app/tokens.css` and `design/tokens.generated.ts`. `design.test.ts` fails if one is stale or the source breaks DTCG.
+`npm run tokens` runs Style Dictionary (`lib/design/style-dictionary.mts`). It writes `app/tokens.css`, `design/tokens.generated.ts` and `type-face.module.css`. `design.test.ts` fails if one is stale or the source breaks DTCG.
+
+A control composes the `<role>` class. `Text.tsx` uses `<role>Text`, the whole style.
 
 ## Scales
 
 The `scale` group holds the step groups `text`, `line`, `line-heading`, `space`, `radius`, `duration`, `length`, `shadow` and `weight`. `tracking` has no settings.
-The settings of a group are in `$extensions.kinscape`: `mode`, `unit` and these inputs:
+`$extensions.kinscape` of a group holds `mode`, `unit` and these inputs:
 
 - **grid:** `grid`, `steps`. `weight` takes no `unit`.
 - **ratio:** `base`, `ratio`, `below`, `above`, `round`, optional `min` and `blur`.
@@ -63,7 +65,7 @@ Text, line heights and spacing use rem. So does a `size` token that refers to a 
 
 `e2e/large-text.spec.ts` opens each screen at 200% text. Each failure fails. A `DESKTOP_ONLY` state opens at desktop size only.
 
-An e2e spec reads a px value from `*Px` exports of `design/tokens.generated.ts`, for example `breakpointPx['phone-width']`. A rem token gets no `*Px` number. A spec rounds a viewport width up.
+An e2e spec reads a px value from `*Px` exports of `design/tokens.generated.ts`. A rem token gets no `*Px` number. A spec rounds a viewport width up.
 
 ## Breakpoints
 
@@ -97,7 +99,7 @@ Each module outside tests that imports `design/tokens.generated.ts` or reads `de
   - `features/map/components/DateDock.tsx`
   - `features/map/components/useFirstLoad.ts`
 - **Scripts that build files.**
-  - `scripts/tokens.mts` writes the file ([The CSS](#the-css)).
+  - `scripts/tokens.mts`
   - `scripts/design-export.mts`
   - `scripts/design-system.mts`
   - `lib/design/states.mts`
@@ -159,4 +161,4 @@ A reason passes its own properties and form. A reader outside them fails, also t
 2. Run `npm run tokens`.
 3. Run the tests.
 
-Then follow [Changing the design system](../CANVAS.md#changing-the-design-system) for the rest.
+Then follow [Changing the design system](../CANVAS.md#changing-the-design-system).

@@ -7,7 +7,7 @@ import type { ControlState } from '@ks/app/components/foundation/types';
 import { ArrowLink } from '@ks/app/components/actions/ArrowLink';
 import { spouseLine } from '@ks/app/components/actions/dates';
 import { DateText } from '@ks/app/components/actions/DateText';
-import { Text } from '@ks/app/components/foundation/Text';
+import { RowName } from '@ks/app/components/actions/RowName';
 
 import styles from '@ks/app/components/actions/RelationshipRow.module.css';
 
@@ -52,12 +52,11 @@ export const RelationshipRow = ({
 
   return (
     <div className={styles.row}>
-      <span className={styles.name}>
-        <Text as='span' variant='title'>
-          {surname}, {givenNames}
-        </Text>
-        {subtype && <Text variant='small'>{SUBTYPES[subtype]}</Text>}
-      </span>
+      <RowName
+        givenNames={givenNames}
+        note={subtype && SUBTYPES[subtype]}
+        surname={surname}
+      />
       <span className={styles.dates}>
         <DateText dates={{ born, bornReading, deceased, died, diedReading }} />
         {marriage && <DateText spouse={spouse} />}

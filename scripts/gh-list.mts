@@ -7,3 +7,28 @@ export const ghList = <T,>(gh: Gh, path: string): T[] =>
     .split('\n')
     .filter(line => line !== '')
     .map(line => JSON.parse(line) as T);
+
+/** The numbers of the open PRs that close the issue. */
+export const openPrsClosing = (gh: Gh, issue: number): number[] => {
+  const prs: {
+    closingIssuesReferences: { number: number }[];
+    number: number;
+  }[] = JSON.parse(
+    gh([
+      'pr',
+      'list',
+      '--state',
+      'open',
+      '--limit',
+      '200',
+      '--json',
+      'number,closingIssuesReferences',
+    ])
+  );
+
+  return prs
+    .filter(({ closingIssuesReferences }) =>
+      closingIssuesReferences.some(({ number }) => number === issue)
+    )
+    .map(({ number }) => number);
+};

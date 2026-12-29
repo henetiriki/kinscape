@@ -7,13 +7,12 @@
 
 /* One line that never wraps, so the slot never grows into the dock. */
 .line {
+  composes: credits from '@ks/app/components/foundation/type-face.module.css';
   align-items: center;
   align-self: flex-end;
   color: var(--credits);
   display: flex;
-  font-size: var(--type-credits-size);
   gap: var(--space-gap-xs);
-  line-height: var(--type-credits-line);
   position: relative;
   white-space: nowrap;
 }

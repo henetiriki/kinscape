@@ -25,20 +25,19 @@
   width: min(var(--layout-content-width), 100%);
 }
 
-.page[data-column='detail'] .content {
+.page:is([data-column='detail'], [data-column='form']) .content {
   display: flex;
   flex-direction: column;
   gap: var(--space-gap-m);
-  padding: var(--space-inset-l) 0 var(--space-inset-2xl);
   width: min(var(--layout-content-width), 100%);
 }
 
 .page[data-column='form'] .content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap-m);
   padding: var(--space-inset-l) 0 var(--space-inset-l);
-  width: min(var(--layout-content-width), 100%);
+}
+
+.page[data-column='detail'] .content {
+  padding: var(--space-inset-l) 0 var(--space-inset-2xl);
 }
 
 /* A notice is centred and has no side padding. */

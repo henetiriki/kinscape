@@ -29,7 +29,12 @@ it.each([
 it('draws the Checkbox border at the hairline width', () => {
   expect(
     rule('app/components/forms/Checkbox.module.css', '.checkbox')
-  ).toContain('border: var(--border-hairline) solid');
+  ).toContain(
+    "composes: outline from '@ks/app/components/foundation/outline.module.css'"
+  );
+  expect(
+    rule('app/components/foundation/outline.module.css', '.outline')
+  ).toContain('border-width: var(--border-hairline)');
 });
 
 it('keeps the shared Toast shape free of its own radius', () => {

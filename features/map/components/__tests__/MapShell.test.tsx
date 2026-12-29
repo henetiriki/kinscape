@@ -34,6 +34,7 @@ import type { Validity } from '@ks/lib/domain/validity/types.ts';
 
 import { dataOf, version } from '@ks/__tests__/boundary-data';
 import { stubPhone } from '@ks/__tests__/dom-stand-ins';
+import { escapeCalls } from '@ks/__tests__/escape-calls';
 import { personResult } from '@ks/lib/design/samples.mts';
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { boundaryCoverage } from '@ks/lib/domain/map/coverage.mts';
@@ -74,6 +75,7 @@ vi.mock('@ks/features/map/components/MapView', async () => {
 
 import { squareLookup } from '@ks/features/map/__tests__/square-lookup';
 import { testLayer } from '@ks/features/map/__tests__/test-layer';
+import { clearFilters } from '@ks/features/map/components/__tests__/button-steps';
 import { expectTabsShareBody } from '@ks/features/map/components/__tests__/tab-links';
 import {
   focusDate,
@@ -104,16 +106,18 @@ const layers: Layer[] = [polityLayer];
 const onSignOut = vi.fn(() => Promise.resolve());
 const account = { email: 'a@example.test', initial: 'A', onSignOut };
 
+const mapShell = (props: Partial<ComponentProps<typeof MapShell>> = {}) => (
+  <MapShell
+    {...account}
+    coverage={coverage}
+    layers={layers}
+    sources={sources}
+    {...props}
+  />
+);
+
 const renderMapShell = (props: Partial<ComponentProps<typeof MapShell>> = {}) =>
-  render(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-      {...props}
-    />
-  );
+  render(mapShell(props));
 
 const lastProps = () => mapView.mock.calls.at(-1)?.[0];
 
@@ -404,9 +408,10 @@ describe('the Filters tab', () => {
     expect(
       chips.every(each => each.getAttribute('aria-pressed') === 'true')
     ).toBe(true);
-    expect(screen.queryByLabelText('Person')).toBeNull();
-    expect(screen.queryByLabelText('Surname')).toBeNull();
-    expect(screen.queryByLabelText('Branch')).toBeNull();
+    for (const label of ['Person', 'Surname', 'Branch']) {
+      expect(screen.queryByLabelText(label)).toBeNull();
+    }
+
     expect(screen.queryByRole('group', { name: 'Boundaries' })).toBeNull();
     screen.getByRole('button', { name: 'Clear filters' });
   });
@@ -424,11 +429,8 @@ describe('the Filters tab', () => {
     fireEvent.click(chip('Birth'));
     expect(chip('Birth').getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(chip('Birth'));
-    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(clearFilters()).toBe('Filters');
     expect(chip('Birth').getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('tab', { name: 'Filters' }).textContent).toBe(
-      'Filters'
-    );
   });
 
   // EXP-03
@@ -855,15 +857,7 @@ it('shows what the page puts in the toast slot', () => {
   const { rerender } = renderMapShell();
 
   expect(screen.queryByText('Your pins did not load.')).toBeNull();
-  rerender(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-      toast={<p>Your pins did not load.</p>}
-    />
-  );
+  rerender(mapShell({ toast: <p>Your pins did not load.</p> }));
   expect(screen.getByText('Your pins did not load.').tagName).toBe('P');
 });
 
@@ -873,18 +867,17 @@ it('draws no toast box when the page gives no toast', () => {
 
   // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the box has no role
   expect(container.querySelector('.toast')).toBeNull();
-  rerender(
-    <MapShell
-      {...account}
-      coverage={coverage}
-      layers={layers}
-      sources={sources}
-      toast={<p>Your pins did not load.</p>}
-    />
-  );
+  rerender(mapShell({ toast: <p>Your pins did not load.</p> }));
   // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access -- the box has no role
   expect(container.querySelector('.toast')).not.toBeNull();
 });
+
+/** Switches the row of a layer, and tells if the credits name the source of the Polities. */
+const creditedAfterSwitch = (row: string) => {
+  fireEvent.click(screen.getByRole('checkbox', { name: row }));
+
+  return screen.queryByText('Made with Natural Earth') !== null;
+};
 
 // NFR-08, MAP-02
 it('credits the source of the Polities only while the Polities row is on', () => {
@@ -892,10 +885,8 @@ it('credits the source of the Polities only while the Polities row is on', () =>
 
   fireEvent.click(screen.getByRole('button', { name: 'Credits' }));
   screen.getByText('Made with Natural Earth');
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Polities' }));
-  expect(screen.queryByText('Made with Natural Earth')).toBeNull();
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Polities' }));
-  screen.getByText('Made with Natural Earth');
+  expect(creditedAfterSwitch('Polities')).toBe(false);
+  expect(creditedAfterSwitch('Polities')).toBe(true);
 });
 
 // NFR-08, BND-10 (#1663 plan D3)
@@ -903,12 +894,9 @@ it('credits the source of the Polities while either "Polities" or "African polit
   renderMapShell({ layers: [polityLayer, areaLayer] });
 
   fireEvent.click(screen.getByRole('button', { name: 'Credits' }));
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Polities' }));
-  screen.getByText('Made with Natural Earth');
-  fireEvent.click(screen.getByRole('checkbox', { name: 'African polities' }));
-  expect(screen.queryByText('Made with Natural Earth')).toBeNull();
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Polities' }));
-  screen.getByText('Made with Natural Earth');
+  expect(creditedAfterSwitch('Polities')).toBe(true);
+  expect(creditedAfterSwitch('African polities')).toBe(false);
+  expect(creditedAfterSwitch('Polities')).toBe(true);
 });
 
 // MAP-05
@@ -1345,19 +1333,18 @@ describe('on a phone', () => {
     );
     openSheet();
     fireEvent.click(screen.getByRole('tab', { name: 'Filters' }));
-    expect(screen.getByLabelText('Person')).toBeDisabled();
-    expect(screen.getByLabelText('Surname')).toBeDisabled();
-    expect(screen.getByLabelText('Branch')).toBeDisabled();
+
+    for (const label of ['Person', 'Surname', 'Branch']) {
+      expect(screen.getByLabelText(label)).toBeDisabled();
+    }
+
     expect(screen.getByRole('button', { name: 'Birth' })).toBeEnabled();
   });
 
   // EXP-03
   it('resets every filter from "Clear filters"', () => {
     pickBirthOnFilters();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
-    expect(screen.getByRole('tab', { name: 'Filters' }).textContent).toBe(
-      'Filters'
-    );
+    expect(clearFilters()).toBe('Filters');
   });
 });
 
@@ -1410,6 +1397,12 @@ describe('the pre-boundary notice', () => {
       />
     );
     fireEvent.click(screen.getByRole('radio', { name: 'Day' }));
+  };
+
+  /** Types a Map date that shows a card, and closes the card. */
+  const closeCardOn = (date: string) => {
+    typeDate(date);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
   };
 
   // MAP-03
@@ -1485,8 +1478,7 @@ describe('the pre-boundary notice', () => {
   // MAP-03
   it('closes the borders card on its own and keeps it away on another date', () => {
     renderOn();
-    typeDate('1750-01-01');
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    closeCardOn('1750-01-01');
     expect(title('1750')).toBeNull();
     expect(screen.getByRole('slider', { name: 'Map date' })).toHaveFocus();
     typeDate('1900-06-01');
@@ -1514,8 +1506,7 @@ describe('the pre-boundary notice', () => {
   // MAP-03
   it('shows the Pins card on a date with borders after the user closes the borders card', () => {
     renderWithPins();
-    typeDate('1750-01-01');
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    closeCardOn('1750-01-01');
     expect(title('1750')).toBeNull();
     expect(pinsTitle('1750')).toBeNull();
     typeDate('1950-01-01');
@@ -1525,8 +1516,7 @@ describe('the pre-boundary notice', () => {
   // MAP-03
   it('shows the borders card on a date with no borders after the user closes the Pins card', () => {
     renderWithPins();
-    typeDate('1950-01-01');
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    closeCardOn('1950-01-01');
     expect(pinsTitle('1950')).toBeNull();
     typeDate('1750-01-01');
     expect(title('1750')).toBeTruthy();
@@ -1744,10 +1734,7 @@ describe('the Pin popup', () => {
     const onClosePin = vi.fn();
 
     renderPin({ onClosePin });
-    fireEvent.keyDown(document, { key: 'a' });
-    expect(onClosePin).not.toHaveBeenCalled();
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(onClosePin).toHaveBeenCalledOnce();
+    expect(escapeCalls(onClosePin)).toEqual([0, 1]);
   });
 
   // PIN-10

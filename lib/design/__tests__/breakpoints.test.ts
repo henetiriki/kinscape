@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { read, repoProblems } from '@ks/lib/design/__tests__/repo-files.ts';
 import {
   isQueryFile,
   isStyleFile,
@@ -11,7 +10,6 @@ import {
   withQueries,
 } from '@ks/lib/design/breakpoints.mts';
 import { withSteps } from '@ks/lib/design/scales.mts';
-import { trackedFiles } from '@ks/scripts/tracked-files.mts';
 
 const px = (value: number) => ({ unit: 'px', value });
 
@@ -198,36 +196,19 @@ describe('queryStringProblems', () => {
 // NFR-05
 describe('the tracked TS', () => {
   it('has no hand-typed width or height in a media query string', () => {
-    const found = trackedFiles()
-      .filter(isQueryFile)
-      .flatMap(file =>
-        queryStringProblems(
-          file,
-          readFileSync(join(process.cwd(), file), 'utf8')
-        )
-      );
-
-    expect(found).toEqual([]);
+    expect(repoProblems(isQueryFile, queryStringProblems)).toEqual([]);
   });
 });
 
 // NFR-05
 describe('the tracked CSS', () => {
   it('marks each width or height @media with the list condition', () => {
-    const root = process.cwd();
     const list = queriesOf(
-      withSteps(
-        JSON.parse(
-          readFileSync(join(root, 'design/kinscape.tokens.json'), 'utf8')
-        )
-      )
+      withSteps(JSON.parse(read('design/kinscape.tokens.json')))
     );
-    const found = trackedFiles()
-      .filter(isStyleFile)
-      .flatMap(file =>
-        mediaProblems(file, readFileSync(join(root, file), 'utf8'), list)
-      );
 
-    expect(found).toEqual([]);
+    expect(
+      repoProblems(isStyleFile, (file, text) => mediaProblems(file, text, list))
+    ).toEqual([]);
   });
 });

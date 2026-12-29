@@ -3,7 +3,9 @@ import { expect, it } from 'vitest';
 
 import {
   dateSheetDetails,
+  dateShown,
   phoneScreen,
+  popupPoint,
 } from '@ks/app/screens/__tests__/dev-screen';
 import LayersPage, {
   metadata as layers,
@@ -21,15 +23,12 @@ it('shows the colony and the area of the point in the click popup, on 1820-06-01
 
   const popup = screen.getByRole('dialog', { name: 'Add a pin here' });
 
-  expect(popup.parentElement?.style.getPropertyValue('--x')).toBe('1157px');
+  expect(popupPoint(popup).x).toBe('1157px');
   expect(rows(popup)).toEqual([
     'Cape Colony (British)Colony',
     'Gaika (Ngqika)Approximate area',
   ]);
-  expect(
-    (screen.getByRole('textbox', { name: 'Date shown' }) as HTMLInputElement)
-      .value
-  ).toBe('1820');
+  expect(dateShown()).toBe('1820');
 });
 
 // MAP-05, BND-10

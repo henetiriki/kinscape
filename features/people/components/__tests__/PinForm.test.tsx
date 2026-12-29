@@ -12,6 +12,11 @@ import type { FixedPlace } from '@ks/features/people/components/types.ts';
 
 import { QueryProvider } from '@ks/app/QueryProvider';
 import {
+  type as edit,
+  pressKeys,
+} from '@ks/features/people/components/__tests__/combobox-steps';
+import { expectSaving } from '@ks/features/people/components/__tests__/saving-state';
+import {
   EVENT_OPTIONS,
   PRECISION_OPTIONS,
 } from '@ks/features/people/components/pin-messages.ts';
@@ -96,13 +101,12 @@ const coordinatesField = () =>
 
 const ready = () => screen.findByRole('combobox', { name: 'Person' });
 
-/** Types "Maria" in the Person field and picks the first row. */
-const pickPerson = async () => {
+/** Types a name in the Person field and picks the first row. */
+const pickPerson = async (name = 'Maria') => {
   const person = await ready();
 
-  edit(person, 'Maria');
-  fireEvent.keyDown(person, { key: 'ArrowDown' });
-  fireEvent.keyDown(person, { key: 'Enter' });
+  edit(person, name);
+  pressKeys(person, 'ArrowDown', 'Enter');
 };
 
 const fill = async (over: Record<string, string> = {}) => {
@@ -115,9 +119,6 @@ const fill = async (over: Record<string, string> = {}) => {
     over.address ?? 'Farm Example, district Example'
   );
 };
-
-const edit = (field: HTMLElement, value: string) =>
-  fireEvent.change(field, { target: { value } });
 
 const setField = (label: string, value: string) =>
   edit(screen.getByLabelText(label), value);
@@ -149,6 +150,14 @@ const okSave = () =>
   vi.fn<(input: unknown) => Promise<{ ok: boolean }>>(async () => ({
     ok: true,
   }));
+
+/** Saves, waits for the one call of `onSave` and gives its input. */
+const savedInput = async (onSave: (input: never) => unknown) => {
+  save();
+  await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+
+  return vi.mocked(onSave).mock.calls[0]![0] as unknown;
+};
 
 /** Saves and waits until the form tells the page that the save is done. */
 const saveAndWait = async (onSaved: unknown) => {
@@ -329,10 +338,7 @@ it('saves the precision, the sources and the notes', async () => {
   setField('Precision', 'farm');
   setField('Sources', 'Deeds office, 1890');
   setField('Notes', 'Moved here after the war.');
-  save();
-
-  await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-  expect(vi.mocked(onSave).mock.calls[0][0]).toMatchObject({
+  expect(await savedInput(onSave)).toMatchObject({
     notes: 'Moved here after the war.',
     place: { kind: 'new', precision: 'farm' },
     sources: 'Deeds office, 1890',
@@ -343,10 +349,7 @@ it('saves "approximate" when the precision is left alone', async () => {
   const { onSave } = setup();
 
   await fill();
-  save();
-
-  await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-  expect(vi.mocked(onSave).mock.calls[0][0]).toMatchObject({
+  expect(await savedInput(onSave)).toMatchObject({
     notes: '',
     place: { precision: 'approximate' },
     sources: '',
@@ -565,29 +568,16 @@ it('sends the checked input to onSave, then calls onSaved', async () => {
 });
 
 it('turns Save off while the save runs', async () => {
-  let finish: (value: { ok: boolean }) => void = () => {};
-  const { onSave } = setup({
-    onSave: vi.fn(
-      () =>
-        new Promise<{ ok: boolean }>(resolve => {
-          finish = resolve;
-        })
-    ),
-  });
+  const answer = Promise.withResolvers<{ ok: boolean }>();
+  const { onSave } = setup({ onSave: vi.fn(() => answer.promise) });
 
   await fill();
   save();
 
-  const busy = await screen.findByRole('button', { name: 'Saving…' });
-
-  expect((busy as HTMLButtonElement).disabled).toBe(true);
-  expect(busy.getAttribute('aria-busy')).toBe('true');
-  expect(
-    within(busy).getByRole('img', { hidden: true }).getAttribute('data-icon')
-  ).toBe('spinner');
+  await expectSaving();
   fireEvent.submit(screen.getByRole('form', { name: 'Add a pin' }));
   expect(onSave).toHaveBeenCalledTimes(1);
-  finish({ ok: true });
+  answer.resolve({ ok: true });
 });
 
 it('shows an alert and keeps the values when the save fails, and a retry sends the same ids', async () => {
@@ -957,13 +947,8 @@ it('keeps a point with more than six decimals at its Place until the text change
   expect(
     (screen.getByLabelText('Precision') as HTMLSelectElement).disabled
   ).toBe(true);
-  save();
-
-  await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-  expect(
-    (vi.mocked(onSave).mock.calls[0] as unknown as [{ place: unknown }])[0]
-      .place
-  ).toEqual({ kind: 'stays' });
+  await savedInput(onSave);
+  expect(placeSaved(onSave)).toEqual({ kind: 'stays' });
 });
 
 it('saves the Person that the user picks', async () => {
@@ -974,18 +959,9 @@ it('saves the Person that the user picks', async () => {
     surname: 'Example',
   };
   const { onSave } = setupEdit({}, [PERSON, other]);
-  const person = await ready();
 
-  edit(person, 'Anna');
-  fireEvent.keyDown(person, { key: 'ArrowDown' });
-  fireEvent.keyDown(person, { key: 'Enter' });
-  save();
-
-  await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-  expect(
-    (vi.mocked(onSave).mock.calls[0] as unknown as [{ personId: string }])[0]
-      .personId
-  ).toBe(other.id);
+  await pickPerson('Anna');
+  expect(await savedInput(onSave)).toHaveProperty('personId', other.id);
 });
 
 it('shows the error of an invalid date and saves nothing', async () => {
@@ -1067,11 +1043,44 @@ const pickRow = (name: string) =>
       'button'
     )
   );
-/** Waits for the name of the edited Pin's Place, then types another name over it. */
-const typeOverEditedName = async () => {
-  await ready();
+const pickRietfontein = () => {
+  edit(placeField(), 'Riet');
+  pickRow('Rietfontein');
+};
+/** Types a Place name with one character too many, saves and waits for the error. */
+const saveLongName = async () => {
+  edit(placeField(), 'x'.repeat(201));
+  save();
+  await screen.findByText('Use 200 characters or fewer.');
+};
+/** Opens the edit form in a Tree with these Places, and waits for the loads. */
+const openEdit = async (...places: unknown[]) => {
+  const handlers = setupEdit({}, [PERSON], places);
+
+  await readyWithPlaces();
+
+  return handlers;
+};
+/** Opens the edit form of a Pin at Example Farm, and waits for the name of the Place. */
+const openNamedEdit = async () => {
+  const handlers = await openEdit(EXAMPLE_FARM);
+
   await waitFor(() => expect(placeField().value).toBe('Example Farm'));
-  edit(placeField(), 'Other');
+
+  return handlers;
+};
+const noAnswer = () => new Promise<never>(() => {});
+const refusal = async () => new Response(null, { status: 401 });
+/** Opens the form with this answer of `/data/places`, and waits for the Persons. */
+const openWithPlaces = async (
+  placesAnswer: () => Promise<Response>,
+  props: Partial<Parameters<typeof PinForm>[0]> = {}
+) => {
+  fetchStub.mockImplementation(async (url: string) =>
+    url === '/data/places' ? placesAnswer() : Response.json([PERSON])
+  );
+  render(inForm(props));
+  await ready();
 };
 const placeSaved = (onSave: (input: unknown) => Promise<{ ok: boolean }>) =>
   (
@@ -1119,8 +1128,8 @@ it('says "No places match" for a Tree with no named Places', async () => {
 
 it('pick: shows the helper and fixes Coordinates and Precision to the Place', async () => {
   setup({}, [PERSON], [RIETFONTEIN]);
-  await typePlace('Riet');
-  pickRow('Rietfontein');
+  await readyWithPlaces();
+  pickRietfontein();
 
   expect(placeField().value).toBe('Rietfontein');
   screen.getByText('Farm · Cape Colony');
@@ -1136,16 +1145,15 @@ it('pick and Save: saves the existing Place and no new point', async () => {
 
   await fill();
   await placeReady();
-  edit(placeField(), 'Riet');
-  pickRow('Rietfontein');
+  pickRietfontein();
   await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ id: RIET_ID, kind: 'existing' });
 });
 
 it('an edit of the text drops the pick and restores Coordinates and Precision (D2)', async () => {
   setup({ point: POINT }, [PERSON], [RIETFONTEIN]);
-  await typePlace('Riet');
-  pickRow('Rietfontein');
+  await readyWithPlaces();
+  pickRietfontein();
   edit(placeField(), 'Rietfontei');
 
   expect(coordinatesField().value).toBe('-28.740000, 25.310000');
@@ -1158,8 +1166,8 @@ it('an edit of the text drops the pick and restores Coordinates and Precision (D
 it('a map click during a pick drops the pick, so Coordinates shows the clicked point (D2)', async () => {
   const change = renderWithPoint(POINT, [RIETFONTEIN]);
 
-  await typePlace('Riet');
-  pickRow('Rietfontein');
+  await readyWithPlaces();
+  pickRietfontein();
   expect(coordinatesField().value).toBe('-30.550000, 24.350000');
 
   change(NEXT_POINT);
@@ -1215,10 +1223,7 @@ it('shows the error and saves nothing for a name of 201 characters, and saves 20
 
   await fill();
   await placeReady();
-  edit(placeField(), 'x'.repeat(201));
-  save();
-
-  await screen.findByText('Use 200 characters or fewer.');
+  await saveLongName();
   expect(onSave).not.toHaveBeenCalled();
 
   edit(placeField(), 'x'.repeat(200));
@@ -1287,32 +1292,19 @@ it('Fixed Place with no name: shows the error and saves nothing for 201 characte
 
   await fillFixed();
   await placeReady();
-  edit(placeField(), 'x'.repeat(201));
-  save();
-
-  await screen.findByText('Use 200 characters or fewer.');
+  await saveLongName();
   expect(onSave).not.toHaveBeenCalled();
 });
 
 it('Fixed Place with a name: a disabled empty field while the Places load (D6)', async () => {
-  fetchStub.mockImplementation(async (url: string) =>
-    url === '/data/places' ? new Promise(() => {}) : Response.json([PERSON])
-  );
-  render(inForm({ place: FIXED }));
-  await ready();
+  await openWithPlaces(noAnswer, { place: FIXED });
 
   expect(placeField().disabled).toBe(true);
   expect(placeField().value).toBe('');
 });
 
 it('Fixed Place with a name: a disabled field after a failed load of the Places (D6)', async () => {
-  fetchStub.mockImplementation(async (url: string) =>
-    url === '/data/places'
-      ? new Response(null, { status: 401 })
-      : Response.json([PERSON])
-  );
-  render(inForm({ place: FIXED }));
-  await ready();
+  await openWithPlaces(refusal, { place: FIXED });
 
   await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
   expect(placeField().disabled).toBe(true);
@@ -1336,24 +1328,14 @@ it('Fixed Place renamed: shows the name on the Map date (D4)', async () => {
 });
 
 it('disables the field while the Places load, and keeps Coordinates enabled (D6)', async () => {
-  fetchStub.mockImplementation(async (url: string) =>
-    url === '/data/places' ? new Promise(() => {}) : Response.json([PERSON])
-  );
-  render(inForm());
-  await ready();
+  await openWithPlaces(noAnswer);
 
   expect(placeField().disabled).toBe(true);
   expect(coordinatesField().disabled).toBe(false);
 });
 
 it('disables the field after a failed load of the Places (D6)', async () => {
-  fetchStub.mockImplementation(async (url: string) =>
-    url === '/data/places'
-      ? new Response(null, { status: 401 })
-      : Response.json([PERSON])
-  );
-  render(inForm());
-  await ready();
+  await openWithPlaces(refusal);
 
   await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
   expect(placeField().disabled).toBe(true);
@@ -1361,17 +1343,16 @@ it('disables the field after a failed load of the Places (D6)', async () => {
 });
 
 it('Edit: shows the name and the helper of the Place of the Pin', async () => {
-  setupEdit({}, [PERSON], [EXAMPLE_FARM]);
-  await ready();
+  await openNamedEdit();
 
-  await waitFor(() => expect(placeField().value).toBe('Example Farm'));
-  screen.getByText('Town or city · Orange Free State');
+  expect(screen.getByText('Town or city · Orange Free State')).toBeInstanceOf(
+    HTMLElement
+  );
 });
 
 // EXP-04, M3.3.13 (D1 A, D7 A)
 it('Edit: a Pin at a Place with no name shows an empty field and the helper "Name this place"', async () => {
-  setupEdit({}, [PERSON], [RIETFONTEIN]);
-  await readyWithPlaces();
+  await openEdit(RIETFONTEIN);
 
   expect(placeField().value).toBe('');
   screen.getByText('Name this place');
@@ -1379,9 +1360,8 @@ it('Edit: a Pin at a Place with no name shows an empty field and the helper "Nam
 
 // EXP-04, M3.3.13 (D1 A)
 it('Edit: the text names the Place with no name, and the helper stays', async () => {
-  const { onSave, onSaved } = setupEdit({}, [PERSON], [RIETFONTEIN]);
+  const { onSave, onSaved } = await openEdit(RIETFONTEIN);
 
-  await readyWithPlaces();
   edit(placeField(), 'Rietfontein');
   screen.getByText('Name this place');
   await saveAndWait(onSaved);
@@ -1390,9 +1370,8 @@ it('Edit: the text names the Place with no name, and the helper stays', async ()
 
 // EXP-04, M3.3.13 (D1 A)
 it('Edit: a moved point with a text saves a new Place with that name', async () => {
-  const { onSave, onSaved } = setupEdit({}, [PERSON], [RIETFONTEIN]);
+  const { onSave, onSaved } = await openEdit(RIETFONTEIN);
 
-  await readyWithPlaces();
   edit(coordinatesField(), '-30, 20');
   edit(placeField(), 'Rietfontein');
   screen.getByText('A new Place named Rietfontein');
@@ -1407,29 +1386,24 @@ it('Edit: a moved point with a text saves a new Place with that name', async () 
 
 // EXP-04, M3.3.13 (D1 A)
 it('Edit: the text of a Pin at a named Place sends no name', async () => {
-  const { onSave, onSaved } = setupEdit({}, [PERSON], [EXAMPLE_FARM]);
+  const { onSave, onSaved } = await openNamedEdit();
 
-  await typeOverEditedName();
+  edit(placeField(), 'Other');
   await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ kind: 'stays' });
 });
 
 // EXP-04, M3.3.13
 it('Edit: shows the error and saves nothing for a name of 201 characters', async () => {
-  const { onSave } = setupEdit({}, [PERSON], [RIETFONTEIN]);
+  const { onSave } = await openEdit(RIETFONTEIN);
 
-  await readyWithPlaces();
-  edit(placeField(), 'x'.repeat(201));
-  save();
-
-  await screen.findByText('Use 200 characters or fewer.');
+  await saveLongName();
   expect(onSave).not.toHaveBeenCalled();
 });
 
 it('Edit: a pick of another Place moves the Pin to it', async () => {
-  const { onSave, onSaved } = setupEdit({}, [PERSON], [EXAMPLE_FARM, RIETKUIL]);
+  const { onSave, onSaved } = await openEdit(EXAMPLE_FARM, RIETKUIL);
 
-  await readyWithPlaces();
   edit(placeField(), 'Rietk');
   pickRow('Rietkuil');
   expect(coordinatesField().value).toBe('-29.500000, 26.100000');
@@ -1438,9 +1412,8 @@ it('Edit: a pick of another Place moves the Pin to it', async () => {
 });
 
 it('Edit: a pick of the own Place of the Pin sends "stays", also after the point moved', async () => {
-  const { onSave, onSaved } = setupEdit({}, [PERSON], [EXAMPLE_FARM]);
+  const { onSave, onSaved } = await openEdit(EXAMPLE_FARM);
 
-  await readyWithPlaces();
   edit(coordinatesField(), '-30, 20');
   edit(placeField(), 'Example');
   pickRow('Example Farm');
@@ -1464,25 +1437,22 @@ it('Edit: a Place id that does not match the point of the fields shows no name, 
 
   await readyWithPlaces();
   expect(placeField().value).toBe('');
-  edit(placeField(), 'Riet');
-  pickRow('Rietfontein');
+  pickRietfontein();
   await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ id: RIET_ID, kind: 'existing' });
 });
 
 it('Edit: text with no pick changes nothing', async () => {
-  const { onSave, onSaved } = setupEdit({}, [PERSON], [EXAMPLE_FARM]);
+  const { onSave, onSaved } = await openNamedEdit();
 
-  await typeOverEditedName();
+  edit(placeField(), 'Other');
   screen.getByText('Pick a place from the list');
   await saveAndWait(onSaved);
   expect(placeSaved(onSave)).toEqual({ kind: 'stays' });
 });
 
 it('Edit: a move of Coordinates empties the field, and the Place point brings the name back (D5)', async () => {
-  setupEdit({}, [PERSON], [EXAMPLE_FARM]);
-  await ready();
-  await waitFor(() => expect(placeField().value).toBe('Example Farm'));
+  await openNamedEdit();
 
   edit(coordinatesField(), '-30, 20');
   expect(placeField().value).toBe('');
@@ -1634,9 +1604,8 @@ it('hides the failed alert when a retry saves', async () => {
 it('Edit: a pick of another Place at the same point moves the Pin to it', async () => {
   const annexId = '01900000-0000-7000-a000-0000000000c4';
   const annex = named(annexId, 'Example Annex', [-29.12, 26.21]);
-  const { onSave, onSaved } = setupEdit({}, [PERSON], [EXAMPLE_FARM, annex]);
+  const { onSave, onSaved } = await openEdit(EXAMPLE_FARM, annex);
 
-  await readyWithPlaces();
   edit(placeField(), 'Example An');
   pickRow('Example Annex');
   await saveAndWait(onSaved);
@@ -1651,9 +1620,7 @@ it('asks for no pick when the text is only spaces', async () => {
 });
 
 it('Edit: shows no helper after the user empties the field of a named Place', async () => {
-  setupEdit({}, [PERSON], [EXAMPLE_FARM]);
-  await ready();
-  await waitFor(() => expect(placeField().value).toBe('Example Farm'));
+  await openNamedEdit();
 
   edit(placeField(), '');
 
@@ -1664,8 +1631,8 @@ it('Edit: shows no helper after the user empties the field of a named Place', as
 it('keeps a pick when the point of the map click goes away', async () => {
   const change = renderWithPoint(POINT, [RIETFONTEIN]);
 
-  await typePlace('Riet');
-  pickRow('Rietfontein');
+  await readyWithPlaces();
+  pickRietfontein();
   change();
 
   expect(coordinatesField().value).toBe('-30.550000, 24.350000');
@@ -1733,8 +1700,8 @@ it('lets the user edit Coordinates and Precision after a pick', async () => {
 
 it('empties the Place name field on a Look up pick, and a Place name pick then wins', async () => {
   lookUpSetup({}, [RIETFONTEIN]);
-  await typePlace('Riet');
-  pickRow('Rietfontein');
+  await readyWithPlaces();
+  pickRietfontein();
   expect(coordinatesField().disabled).toBe(true);
 
   await lookUpPick();
@@ -1742,8 +1709,8 @@ it('empties the Place name field on a Look up pick, and a Place name pick then w
   expect(coordinatesField().value).toBe('-32.250000, 24.540000');
   expect(coordinatesField().disabled).toBe(false);
 
-  await typePlace('Riet');
-  pickRow('Rietfontein');
+  await readyWithPlaces();
+  pickRietfontein();
   expect(coordinatesField().value).toBe('-30.550000, 24.350000');
   expect(coordinatesField().disabled).toBe(true);
   expect(precisionField().value).toBe('farm');
@@ -1855,8 +1822,8 @@ it('hides "Use this name" when the point is no longer the pick point, and when a
 
   await lookUpPick();
   expect(useThisName()).not.toBeNull();
-  await typePlace('Riet');
-  pickRow('Rietfontein');
+  await readyWithPlaces();
+  pickRietfontein();
   expect(useThisName()).toBeNull();
 });
 

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   addResidence,
   addUnmappedPerson,
+  baptismPin,
   NO_PLACE_PIN,
   OTHER_PIN,
   overrideStore,
@@ -21,7 +22,6 @@ import {
   readThrowsNonErrorCase,
 } from '@ks/app/__tests__/route-cases';
 import { GET } from '@ks/app/data/pins/route';
-import { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
 
 // PIN-02, NFR-01, NFR-03, NFR-10. Data is synthetic.
 
@@ -141,19 +141,7 @@ describe('GET /data/pins', () => {
 
     const before = (await (await GET()).json()) as TreeBody;
 
-    await tree.pins.update(
-      pinInputSchema.parse({
-        address: '1 Church Street',
-        date: '1850',
-        eventType: 'baptism',
-        id: PIN,
-        notes: 'A private note',
-        personId: PERSON,
-        placeId: OTHER_PLACE,
-        sources: 'A parish register',
-      }),
-      1
-    );
+    await tree.pins.update(baptismPin(PIN, OTHER_PLACE), 1);
 
     const after = (await (await GET()).json()) as TreeBody;
     const placeOf = (body: TreeBody) =>

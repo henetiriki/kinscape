@@ -1,4 +1,4 @@
-/** Style Dictionary for KinScape: the DTCG token file in, `app/tokens.css` and `design/tokens.generated.ts` out. */
+/** Style Dictionary for KinScape: the DTCG token file in, `app/tokens.css`, `design/tokens.generated.ts` and `type-face.module.css` out. */
 
 import type {
   DesignTokens,
@@ -119,6 +119,52 @@ const css =
       '',
     ].join('\n');
 
+/** A chip is regular off and bold on, and a mono caption takes the weight of its place, so these faces set no weight. */
+const NO_WEIGHT = ['chip', 'chip-off', 'mono-caption'];
+
+const camel = (name: string): string =>
+  name.replaceAll(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
+
+const rule = (name: string, lines: string[]): string =>
+  [`.${name} {`, ...lines.map(line => `  ${line};`), '}'].join('\n');
+
+/** The two classes of a type role: `<role>`, a face with no tracking and no margin, and `<role>Text`, the whole style. */
+const roleRules = (role: string, group: DtcgTree): string[] => {
+  const value = (part: string) => `var(${cssName(['type', role, part])})`;
+  const weight = `font-weight: ${value('weight')}`;
+  const isMono =
+    referenceIn((group.font as DtcgTree | undefined)?.$value) === 'font.mono';
+  const face = (weights: string[]) => [
+    `font-family: ${value('font')}`,
+    `font-size: ${value('size')}`,
+    ...(isMono ? ['font-variant-ligatures: none'] : []),
+    ...weights,
+  ];
+  const line = `line-height: ${value('line')}`;
+
+  return [
+    rule(camel(role), [
+      ...face(NO_WEIGHT.includes(role) ? [] : [weight]),
+      line,
+    ]),
+    rule(`${camel(role)}Text`, [
+      ...face([weight]),
+      `letter-spacing: ${value('tracking')}`,
+      line,
+      'margin: 0',
+    ]),
+  ];
+};
+
+/** `type-face.module.css`: the classes of each `type` role, in file order. */
+const typeFace = (tokens: DtcgTree) => (): string =>
+  `${[
+    HEADER,
+    ...Object.entries((tokens.type ?? {}) as Record<string, DtcgTree>)
+      .filter(([role]) => !role.startsWith('$'))
+      .flatMap(([role, group]) => roleRules(role, group)),
+  ].join('\n\n')}\n`;
+
 /** The child tree of `at` under `key`, made empty if it is missing. */
 const child = (at: Tree, key: string): Tree => {
   at[key] ??= {};
@@ -222,16 +268,17 @@ const typescript =
     return `${[TS_HEADER, ...exports, ...hatchLine(resolved), ...queryExport].join('\n\n')}\n`;
   };
 
-/** `app/tokens.css` and `design/tokens.generated.ts` from the DTCG `tokens`, keyed by the destinations in `out`. */
+/** `app/tokens.css`, `design/tokens.generated.ts` and `type-face.module.css` from the DTCG `tokens`, keyed by the destinations in `out`. */
 export const buildTokens = async (
   tokens: DesignTokens,
-  out: { css: string; ts: string }
+  out: { css: string; ts: string; typeFace: string }
 ): Promise<Record<string, string>> => {
   const queries = queriesOf(tokens as DtcgTree);
   const dictionary = new StyleDictionary({
     hooks: {
       formats: {
         'kinscape/css': css(tokens as DtcgTree, queries),
+        'kinscape/type-face': typeFace(tokens as DtcgTree),
         'kinscape/typescript': typescript(queries),
       },
       transforms: {
@@ -256,6 +303,7 @@ export const buildTokens = async (
         files: [
           { destination: out.css, format: 'kinscape/css' },
           { destination: out.ts, format: 'kinscape/typescript' },
+          { destination: out.typeFace, format: 'kinscape/type-face' },
         ],
         transforms: ['kinscape/name', 'kinscape/css-text'],
       },

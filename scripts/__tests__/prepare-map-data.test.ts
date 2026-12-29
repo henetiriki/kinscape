@@ -42,15 +42,16 @@ const province = (key: string, type = 'Polygon') => ({
   type: 'Feature' as const,
 });
 
-const allProvinces = () =>
-  Object.keys(POLITY_IDS).map((key, index) =>
+// One province for each key. Every second one is a MultiPolygon.
+const bothTypes = (keys: string[]) =>
+  keys.map((key, index) =>
     province(key, index % 2 === 0 ? 'Polygon' : 'MultiPolygon')
   );
 
+const allProvinces = () => bothTypes(Object.keys(POLITY_IDS));
+
 const unionProvinces = () =>
-  [...Object.keys(UNION_IDS), 'LSO', 'SWZ'].map((key, index) =>
-    province(key, index % 2 === 0 ? 'Polygon' : 'MultiPolygon')
-  );
+  bothTypes([...Object.keys(UNION_IDS), 'LSO', 'SWZ']);
 
 const afrithProvinces = () =>
   [...Object.keys(AFRITH_1994_IDS), 'LSO', 'SWZ'].map(key => province(key));

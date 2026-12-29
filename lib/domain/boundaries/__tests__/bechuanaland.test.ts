@@ -5,6 +5,7 @@ import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 import {
   configShapesOf,
   expectDashedSpans,
+  expectNoShapeOn,
   expectShapeStart,
   holds,
   popupNamesAt,
@@ -127,13 +128,10 @@ describe('Stellaland, Goshen and British Bechuanaland, 1882 to 1895', () => {
 
   // BND-01
   it('draws no shape of the Spec on 1899-10-11', () => {
-    for (const polity of BECHUANALAND) {
-      for (const point of [VRYBURG, MAHIKENG, GOSHEN_WEST, WEST_OF_MOLOPO]) {
-        expect(holds(polity, point, '1899-10-10')).toBe(false);
-        expect(holds(polity, point, '1899-10-11')).toBe(false);
-      }
-    }
+    const points = [VRYBURG, MAHIKENG, GOSHEN_WEST, WEST_OF_MOLOPO];
 
+    expectNoShapeOn(BECHUANALAND, points, SHAPES, '1899-10-10');
+    expectNoShapeOn(BECHUANALAND, points, SHAPES, '1899-10-11');
     expect(SHAPES.every(({ validTo }) => validTo! <= toDay('1895-11-16'))).toBe(
       true
     );

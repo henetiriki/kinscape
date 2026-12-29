@@ -1,8 +1,9 @@
-import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import * as generatedTokens from '@ks/design/tokens.generated.ts';
+import { read, root } from '@ks/lib/design/__tests__/repo-files.ts';
 import { strayColours } from '@ks/lib/design/css.mts';
 import {
   dtcgProblems,
@@ -24,12 +25,15 @@ import { typedTokenProblems } from '@ks/lib/design/typed.mts';
 import { readConfigs, spansOf } from '@ks/scripts/map-shapes.mts';
 import { generate, OUTPUTS } from '@ks/scripts/tokens.mts';
 
-const root = join(import.meta.dirname, '../../..');
-const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const source = JSON.parse(read('design/kinscape.tokens.json'));
+const roles = Object.entries<{
+  font: { $value: string };
+  line: { $value: string };
+  size: { $value: string };
+}>(source.type);
 
 // Fails locally and in CI's test job when an output lags design/kinscape.tokens.json.
-it.each([OUTPUTS.css, OUTPUTS.ts])(
+it.each(Object.values(OUTPUTS))(
   'has %s up to date with design/kinscape.tokens.json',
   async path => {
     expect(read(path), `${path} is out of date: run \`npm run tokens\``).toBe(
@@ -530,7 +534,7 @@ describe('colour literals', () => {
   ).toSorted();
 
   it('finds the components and the CSS modules', () => {
-    expect(components).toHaveLength(110);
+    expect(components).toHaveLength(115);
     expect(modules.length).toBeGreaterThanOrEqual(9);
   });
 
@@ -798,11 +802,7 @@ describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
       Number.parseFloat(resolvedText(source, path)) * 16;
     const roundTo4 = (value: number) => Math.floor(value / 4 + 0.5) * 4;
 
-    for (const [name, role] of Object.entries<{
-      font: { $value: string };
-      line: { $value: string };
-      size: { $value: string };
-    }>(source.type)) {
+    for (const [name, role] of roles) {
       const heading = role.font.$value === '{font.display}';
       const ratio = heading ? 1.25 : 1.5;
       const text = px(`type.${name}.size`);
@@ -813,11 +813,7 @@ describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
 
   // NFR-06
   it('gives each line of a role the step of its size, in the group of its font', () => {
-    for (const [name, role] of Object.entries<{
-      font: { $value: string };
-      line: { $value: string };
-      size: { $value: string };
-    }>(source.type)) {
+    for (const [name, role] of roles) {
       const step = role.size.$value.slice(0, -1).split('.').at(-1);
       const group =
         role.font.$value === '{font.display}' ? 'line-heading' : 'line';

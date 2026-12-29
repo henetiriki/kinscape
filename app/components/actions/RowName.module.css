@@ -1,0 +1,4 @@
+.name {
+  composes: stack from '@ks/app/components/foundation/flex.module.css';
+  min-width: 0;
+}

@@ -40,6 +40,16 @@ const pin = (last: string, placeLast: string): SpannedPin => ({
   version: 2,
 });
 
+// What the browser gets of the Pin a1, apart from its Place: no address, notes or sources.
+const SENT = {
+  date1: '1850-03-04',
+  eventType: 'baptism',
+  id: id('a1'),
+  personId: id('f1'),
+  qualifier: 'EXACT',
+  span: { validFrom: toDay('1850-03-04'), validTo: toDay('1850-03-05') },
+};
+
 // A Pin dated between 1890 and 1905.
 const betweenPin = (): SpannedPin => ({
   ...pin('a1', 'b1'),
@@ -62,15 +72,10 @@ describe('mapPins', () => {
       'span',
     ]);
     expect(mapped).toEqual({
-      date1: '1850-03-04',
-      eventType: 'baptism',
-      id: id('a1'),
+      ...SENT,
       latitude: -33.9,
       longitude: 18.4,
-      personId: id('f1'),
       placeId: id('b1'),
-      qualifier: 'EXACT',
-      span: { validFrom: toDay('1850-03-04'), validTo: toDay('1850-03-05') },
     });
   });
 
@@ -168,14 +173,7 @@ describe('mapPins', () => {
 describe('unmappedPin', () => {
   // PIN-10
   it('holds the id, the span, the event type, the Person id and the date, and no Place', () => {
-    expect(unmappedPin(pin('a1', 'b1'))).toEqual({
-      date1: '1850-03-04',
-      eventType: 'baptism',
-      id: id('a1'),
-      personId: id('f1'),
-      qualifier: 'EXACT',
-      span: { validFrom: toDay('1850-03-04'), validTo: toDay('1850-03-05') },
-    });
+    expect(unmappedPin(pin('a1', 'b1'))).toEqual(SENT);
   });
 
   // PIN-10

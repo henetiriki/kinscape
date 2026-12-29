@@ -5,8 +5,8 @@ import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
 import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { namesOf } from '@ks/lib/domain/places/__tests__/names.ts';
 import { matchPlaces, rowsOn } from '@ks/lib/domain/places/find.mts';
-import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 
 // EXP-04. Data is synthetic.
 
@@ -18,7 +18,7 @@ const placeOf = (
   id: id(n),
   latitude: -33,
   longitude: 18,
-  names: placeNamesInputSchema.parse({ names, placeId: id(n) }).names,
+  names: namesOf(...names),
   precision: 'town',
   version: 1,
 });

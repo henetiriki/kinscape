@@ -7,8 +7,9 @@ import {
   AREAS,
   areasAt,
   DATA,
+  startsOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
-import { fromDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { chainOf, chainOn, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
 const ALICE: Position = [-32.79, 26.83];
@@ -82,11 +83,7 @@ describe('the African areas to 1847', () => {
     ['mpondo', '1752-01-01', MZIMVUBU_WEST],
     ['mpondo', '1838-03-10', MTENTU],
   ])('starts a shape of %s on %s', (polity, date, place) => {
-    expect(
-      AREAS.filter(area => area.polity === polity).map(({ validFrom }) =>
-        fromDay(validFrom)
-      )
-    ).toContain(date);
+    expect(startsOf(AREAS, polity)).toContain(date);
     expect(areasAt(place, date)).toContain(polity);
   });
 

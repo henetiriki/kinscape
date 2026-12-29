@@ -17,14 +17,19 @@ const add = (page: Page, title: 'Children' | 'Parents' | 'Spouses') =>
 const pick = (page: Page, name: RegExp) =>
   page.getByRole('button', { name }).click();
 
-/** Chooses "Add a pin" and waits until the panel has its Persons. */
-const openPinForm = async (page: Page) => {
-  await page.getByRole('button', { name: 'Add a pin' }).click();
+/** Waits until the add or the edit panel has its Persons and its fields. */
+const panelReady = async (page: Page) => {
   await page.getByRole('combobox', { name: 'Person' }).waitFor();
   await page
     .getByRole('button', { name: 'Save' })
     .and(page.locator(':enabled'))
     .waitFor();
+};
+
+/** Chooses "Add a pin" and waits until the panel has its Persons. */
+const openPinForm = async (page: Page) => {
+  await page.getByRole('button', { name: 'Add a pin' }).click();
+  await panelReady(page);
 };
 
 /** A field of the add panel. The map has its own "Precision" and "Sources" controls. */
@@ -215,15 +220,6 @@ const RIET_PLACES = [
   ),
 ];
 
-/** Waits until the edit panel has its Persons and its fields. */
-const editReady = async (page: Page) => {
-  await page.getByRole('combobox', { name: 'Person' }).waitFor();
-  await page
-    .getByRole('button', { name: 'Save' })
-    .and(page.locator(':enabled'))
-    .waitFor();
-};
-
 /** The states that need desktop UI. A phone page has no "Add a pin" button and no edit panel, and the People pages say "use a computer". The 200% check runs these at 1440px only. */
 export const DESKTOP_ONLY = new Set([
   'person-errors',
@@ -277,7 +273,7 @@ const editAtNamedPlace = async (page: Page) => {
   await placesRoute(page, [EXAMPLE_FARM], false);
   await editPanel(page, 'ok');
   await page.getByLabel('Place name').and(page.locator(':enabled')).waitFor();
-  await editReady(page);
+  await panelReady(page);
 };
 
 /** Opens the add panel with these Places in the Tree, and gives the Place name field once it is on. */
@@ -359,7 +355,7 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   // The board shows the form of a Pin at its own point: the precision is fixed.
   'pin-edit': async page => {
     await editPanel(page, 'ok');
-    await editReady(page);
+    await panelReady(page);
   },
   // The route answers 404, so the panel shows its alert.
   'pin-edit-load-failed': async page => {
@@ -377,7 +373,7 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   // The board shows a typed point: the precision is free.
   'pin-edit-moved': async page => {
     await editPanel(page, 'ok');
-    await editReady(page);
+    await panelReady(page);
     await page.getByLabel('Coordinates').fill('-28.742600, 25.311800');
     await page
       .getByRole('form', { name: 'Edit a pin' })
@@ -388,7 +384,7 @@ export const states: Record<string, (page: Page) => Promise<void>> = {
   // The board shows a Pin with no Place of its own: the control is on, with the hint of its inferred Place.
   'pin-edit-no-place': async page => {
     await editPanel(page, 'ok', NO_PLACE_FIELDS);
-    await editReady(page);
+    await panelReady(page);
     await page.getByLabel('Address as recorded').blur();
   },
   // The board shows the form of `pin-edit-place` with the control off.

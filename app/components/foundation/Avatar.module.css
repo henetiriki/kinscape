@@ -17,14 +17,14 @@
   width: var(--size-touch);
 }
 
+.avatar[data-state='hover'] {
+  background: var(--brand-hover);
+}
+
 @media (hover: hover) {
   .avatar:hover {
     background: var(--brand-hover);
   }
-}
-
-.avatar[data-state='hover'] {
-  background: var(--brand-hover);
 }
 
 .avatar:is(:active, [data-state='active'], [aria-expanded='true']) {

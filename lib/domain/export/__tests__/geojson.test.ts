@@ -19,6 +19,7 @@ import {
   seedExport,
   UNPLACED_PIN,
 } from '@ks/lib/domain/export/__tests__/seed';
+import { written } from '@ks/lib/domain/export/__tests__/written';
 import {
   pinFeature,
   pinsGeojson,
@@ -70,13 +71,8 @@ const residenceOf = (qualifier: Qualifier, date1: string, date2?: string) =>
     person: 'a1',
   });
 
-const run = async (reads: ExportReads, lookup = EMPTY) => {
-  const chunks: string[] = [];
-
-  await pinsGeojson(reads, lookup, chunk => chunks.push(chunk));
-
-  return { chunks, file: JSON.parse(chunks.join('')) };
-};
+const run = (reads: ExportReads, lookup = EMPTY) =>
+  written(write => pinsGeojson(reads, lookup, write));
 
 // PIN-05
 describe('polityText', () => {

@@ -11,6 +11,7 @@ import type {
 import type { PersonId, PinId, PlaceId } from '#ks/lib/domain/ids/types.ts';
 import type { PersonSummary } from '#ks/lib/domain/persons/types.ts';
 import type { ListedPin, UnmappedPin } from '#ks/lib/domain/pins/types.ts';
+import type { NameRow } from '#ks/lib/domain/places/types.ts';
 import type { ContestedYears, Epoch } from '#ks/lib/ui/types.ts';
 
 import { toDay } from '#ks/lib/domain/boundaries/model.mts';
@@ -228,6 +229,12 @@ export const OTHER_NAME_RESULTS: ResultGroup[] = [
       },
     ],
   },
+];
+
+/** The two names of Port Elizabeth, as the boards draw them. Synthetic. */
+export const PORT_ELIZABETH_NAMES: NameRow[] = [
+  { from: '1820', name: 'Port Elizabeth', to: '2021' },
+  { from: '2021', name: 'Gqeberha', to: '' },
 ];
 
 /** The line of a list with no row. */

@@ -1,7 +1,8 @@
-import type { Gh } from '#ks/scripts/types.ts';
+import type { Env, Gh } from '#ks/scripts/types.ts';
 
 import { ghCli } from '#ks/scripts/gh-cli.mts';
 import { outputLine } from '#ks/scripts/github-output.mts';
+import { isTarget } from '#ks/scripts/review-args.mts';
 
 // Tells claude-run.yml whether the thread is the bot's own PR: opened by $BOT_LOGIN from a branch in
 // $GH_REPO. Only then does the `run` job turn off the untrusted-PR deny list of claude-code-action.
@@ -17,15 +18,12 @@ import { outputLine } from '#ks/scripts/github-output.mts';
 //   - a failed read
 // A failed read logs the exit status, not the error text.
 
-const NUMBER = /^[1-9]\d*$/;
-const REPO = /^[\w.-]+\/[\w.-]+$/;
-
 // The REST login keeps the `[bot]` suffix that $BOT_LOGIN has. A deleted head repo is `null`.
 const FILTER = '{author: .user.login, head: (.head.repo.full_name // "")}';
 
 export const run = (
   args: string[],
-  env: Record<string, string | undefined>,
+  env: Env,
   gh: Gh,
   out: (line: string) => void
 ): number => {
@@ -33,7 +31,7 @@ export const run = (
   const repo = env.GH_REPO ?? '';
   const bot = env.BOT_LOGIN ?? '';
 
-  if (!NUMBER.test(raw ?? '') || !REPO.test(repo) || bot === '') {
+  if (!isTarget(raw, repo) || bot === '') {
     console.error(
       'Usage: agent-own-pr <issue or PR number>, with GH_REPO=<owner>/<repo> and BOT_LOGIN set'
     );

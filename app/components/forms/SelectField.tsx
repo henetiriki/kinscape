@@ -2,9 +2,9 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import type { ControlState } from '@ks/app/components/foundation/types';
 
+import { FieldLabel } from '@ks/app/components/forms/FieldLabel';
 import { useFieldMessage } from '@ks/app/components/forms/useFieldMessage';
 import { Icon } from '@ks/app/components/foundation/Icon';
-import { Text } from '@ks/app/components/foundation/Text';
 
 import styles from '@ks/app/components/forms/TextField.module.css';
 
@@ -32,11 +32,7 @@ export const SelectField = ({
 
   return (
     <div className={styles.field}>
-      {!hideLabel && (
-        <Text as='label' htmlFor={field.id} variant='label'>
-          {label}
-        </Text>
-      )}
+      <FieldLabel hidden={hideLabel} id={field.id} label={label} />
       <label
         className={styles.box}
         data-mark={error ? 'error' : undefined}

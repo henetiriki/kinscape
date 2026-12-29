@@ -114,16 +114,9 @@ describe('pinDetails', () => {
   it('holds only the names, the event type, the address, the precision and the names of the Place with their version', () => {
     const details = pinDetails(pin, person, place, NAMES, EMPTY);
 
-    expect(Object.keys(details).sort()).toEqual([
-      'address',
-      'chain',
-      'eventType',
-      'givenNames',
-      'placeNames',
-      'placeVersion',
-      'precision',
-      'surname',
-    ]);
+    expect(Object.keys(details).sort().join(' ')).toBe(
+      'address chain eventType givenNames placeNames placeVersion precision surname'
+    );
     expect(details).toEqual({
       address: '1 Church Street',
       chain: details.chain,

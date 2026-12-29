@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import { goTo } from '@ks/e2e/map-points';
 import { BIRTH, RESIDENCE, startOcean } from '@ks/e2e/ocean-pins';
+import { PHONE } from '@ks/e2e/phone';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { FIXTURES } from '@ks/server/auth/fixtures.mts';
 
@@ -15,6 +16,12 @@ const close = (page: Page) =>
   page.getByRole('dialog').getByRole('button', { name: 'Close' });
 const give = (page: Page) =>
   page.getByRole('button', { name: /^Give a place/ });
+
+/** The list is gone and the group has the focus. */
+const expectClosed = async (page: Page) => {
+  await expect(give(page)).toHaveCount(0);
+  await expect(group(page)).toBeFocused();
+};
 
 test.describe('the ocean list on the researcher Tree', () => {
   test.use({ storageState: fixtureStateFor(researcher.email) });
@@ -37,14 +44,12 @@ test.describe('the ocean list on the researcher Tree', () => {
     await startOcean(page, [RESIDENCE, BIRTH]);
     await group(page).click();
     await close(page).click();
-    await expect(give(page)).toHaveCount(0);
-    await expect(group(page)).toBeFocused();
+    await expectClosed(page);
     await group(page).click();
     // Esc acts in the list, so the list must have the focus first.
     await expect(close(page)).toBeFocused();
     await page.keyboard.press('Escape');
-    await expect(give(page)).toHaveCount(0);
-    await expect(group(page)).toBeFocused();
+    await expectClosed(page);
   });
 
   // PIN-10
@@ -108,7 +113,7 @@ test.describe('the ocean list on the researcher Tree', () => {
 
   // NFR-05
   test.describe('on a phone', () => {
-    test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
+    test.use(PHONE);
 
     test('a tap on the group shows the list in a sheet', async ({ page }) => {
       await startOcean(page, [RESIDENCE, BIRTH]);

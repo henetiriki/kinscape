@@ -2,6 +2,7 @@ import type {
   FuzzyDate,
   FuzzyDateError,
   Qualifier,
+  WrittenDate,
 } from '#ks/lib/domain/dates/types.ts';
 import type { Precision } from '#ks/lib/domain/map/types.ts';
 import type { Result } from '#ks/lib/domain/result/types.ts';
@@ -167,25 +168,27 @@ export const parseFuzzyDate = (
   return ok(fuzzyDateOf(qualifier, date.value));
 };
 
-const formatDate = (date: string): string => {
+/** The parts of `date` in the order of speech, with the name of its month from `months`: the GEDCOM names by default. */
+export const datePhrase = (
+  date: string,
+  months: readonly string[] = MONTHS
+): string => {
   const [year, month, day] = date.split('-');
 
   return [
     day === undefined ? undefined : String(Number(day)),
-    month === undefined ? undefined : MONTHS[Number(month) - 1],
+    month === undefined ? undefined : months[Number(month) - 1],
     year,
   ]
     .filter(part => part !== undefined)
     .join(' ');
 };
 
-export const formatFuzzyDate = (
-  date: Pick<FuzzyDate, 'date1' | 'date2' | 'qualifier'>
-): string => {
-  const first = formatDate(date.date1);
+export const formatFuzzyDate = (date: WrittenDate): string => {
+  const first = datePhrase(date.date1);
 
   if (date.date2 !== undefined) {
-    const second = formatDate(date.date2);
+    const second = datePhrase(date.date2);
 
     return date.qualifier === 'BET'
       ? `BET ${first} AND ${second}`

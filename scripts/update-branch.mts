@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 
-import type { Gh, RollupItem, UpdateBranchPr } from '#ks/scripts/types.ts';
+import type { Env, Gh, RollupItem, UpdateBranchPr } from '#ks/scripts/types.ts';
 
 import ruleset from '#ks/scripts/github/ruleset-main.json' with { type: 'json' };
 
@@ -131,7 +131,7 @@ const updateFirst = (bot: Gh, behind: UpdateBranchPr[], log: Log): void => {
 };
 
 export const run = (
-  env: Record<string, string | undefined>,
+  env: Env,
   gh: Gh,
   bot: Gh,
   log: (line: string) => void

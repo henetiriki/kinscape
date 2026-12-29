@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { itGivesInvalid } from '@ks/lib/domain/forms/__tests__/invalid.ts';
 import {
   checkPerson,
   personFieldMessages,
@@ -78,7 +79,7 @@ describe('checkPerson', () => {
   });
 
   // D1: an input that the form already stops gives invalid for the whole input.
-  it.each([
+  itGivesInvalid(checkPerson, [
     ['a bad id', { ...valid, id: 'nope' }],
     ['an unknown sex', { ...valid, sex: 'Q' }],
     ['a long name', { ...valid, surname: 'x'.repeat(201) }],
@@ -87,20 +88,16 @@ describe('checkPerson', () => {
     ['a NUL in a name', { ...valid, surname: 'a\0b' }],
     ['no object', 'Ana'],
     ['a bad id with a field error', { ...valid, givenNames: '', id: 'nope' }],
-  ])('gives invalid for %s', (_what, input) => {
-    expect(checkPerson(input)).toEqual({ error: 'invalid', ok: false });
-  });
+  ]);
 });
 
 // PPL-01
 describe('checkPerson on input of the wrong type', () => {
-  it.each([
+  itGivesInvalid(checkPerson, [
     ['variants that are not a list', { ...valid, variants: 'x' }],
     ['a birth that is not text', { ...valid, birth: 5 }],
     ['a death that is not text', { ...valid, death: 5 }],
-  ])('gives invalid for %s', (_what, input) => {
-    expect(checkPerson(input)).toEqual({ error: 'invalid', ok: false });
-  });
+  ]);
 });
 
 // PPL-01

@@ -13,7 +13,7 @@ import {
 } from '@ks/lib/domain/places/schemas.mts';
 import { relationshipInputSchema } from '@ks/lib/domain/relationships/schemas.mts';
 import {
-  NOT_FOUND,
+  expectNotFound,
   runTreeStoreContract,
 } from '@ks/server/trees/__tests__/contract.ts';
 import { memoryStore } from '@ks/server/trees/memory-store.mts';
@@ -21,6 +21,14 @@ import { memoryStore } from '@ks/server/trees/memory-store.mts';
 const ACCOUNT = parseAccountId('00000000-0000-4000-8000-0000000000a1')!;
 const TREE_A = parseTreeId('00000000-0000-4000-8000-0000000000b1')!;
 const TREE_B = parseTreeId('00000000-0000-4000-8000-0000000000b2')!;
+const OTHER = parseAccountId('00000000-0000-4000-8000-0000000000a2')!;
+const scope = { accountId: ACCOUNT, treeId: TREE_A };
+/** The Tree of the other Account. */
+const own = { accountId: OTHER, treeId: TREE_B };
+const PERSON = personInputSchema.parse({
+  id: '01900000-0000-7000-8000-0000000000a1',
+  surname: 'Seed',
+});
 
 const personIds = async (store: TreeStore, scope: TreeScope) =>
   (await store.listPersons(scope)).map(person => person.id);
@@ -56,11 +64,6 @@ describe('memoryStore seed', () => {
 
   // NFR-09
   describe('a read-only Tree', () => {
-    const OTHER = parseAccountId('00000000-0000-4000-8000-0000000000a2')!;
-    const PERSON = personInputSchema.parse({
-      id: '01900000-0000-7000-8000-0000000000a1',
-      surname: 'Seed',
-    });
     const NEW_PERSON = personInputSchema.parse({
       id: '01900000-0000-7000-8000-0000000000a2',
     });
@@ -90,7 +93,6 @@ describe('memoryStore seed', () => {
       personId: PERSON.id,
       placeId: PLACE.id,
     });
-    const scope = { accountId: ACCOUNT, treeId: TREE_A };
     const build = (readOnly: TreeId[] = [TREE_A]) =>
       memoryStore(
         [
@@ -139,59 +141,48 @@ describe('memoryStore seed', () => {
       expect(
         await store.addPerson({ ...scope, person: NEW_PERSON })
       ).toBeUndefined();
-      expect(
-        await store.updatePerson({
-          ...scope,
-          person: { ...PERSON, surname: 'Changed' },
-          version: 1,
-        })
-      ).toEqual({ error: 'not-found', ok: false });
-      expect(
-        await store.addRelationship({ ...scope, relationship: NEW_REL })
-      ).toEqual({ error: 'not-found', ok: false });
-      expect(
-        await store.updateRelationship({
-          ...scope,
-          relationship: REL,
-          version: 1,
-        })
-      ).toEqual({ error: 'not-found', ok: false });
-      expect(await store.addPlace({ ...scope, place: PLACE })).toEqual({
-        error: 'not-found',
-        ok: false,
-      });
-      expect(
-        await store.updatePlace({ ...scope, place: PLACE, version: 1 })
-      ).toEqual({ error: 'not-found', ok: false });
-      expect(
-        await store.replacePlaceNames({
-          ...scope,
-          ...placeNamesInputSchema.parse({
-            names: [{ name: 'Gqeberha' }],
-            placeId: PLACE.id,
+
+      for (const write of [
+        () =>
+          store.updatePerson({
+            ...scope,
+            person: { ...PERSON, surname: 'Changed' },
+            version: 1,
           }),
-          version: 1,
-        })
-      ).toEqual(NOT_FOUND);
+        () => store.addRelationship({ ...scope, relationship: NEW_REL }),
+        () =>
+          store.updateRelationship({
+            ...scope,
+            relationship: REL,
+            version: 1,
+          }),
+        () => store.addPlace({ ...scope, place: PLACE }),
+        () => store.updatePlace({ ...scope, place: PLACE, version: 1 }),
+        () =>
+          store.replacePlaceNames({
+            ...scope,
+            ...placeNamesInputSchema.parse({
+              names: [{ name: 'Gqeberha' }],
+              placeId: PLACE.id,
+            }),
+            version: 1,
+          }),
+        () => store.addPin({ ...scope, pin: PIN }),
+        () => store.addPin({ ...scope, name: 'Gqeberha', pin: PIN }),
+        () => store.updatePin({ ...scope, pin: PIN, version: 1 }),
+        () => store.addPinAt({ ...scope, pin: PIN, place: PLACE }),
+        () =>
+          store.updatePinAt({
+            ...scope,
+            pin: PIN,
+            place: PLACE,
+            version: 1,
+          }),
+      ]) {
+        await expectNotFound(write());
+      }
+
       expect(await store.listPlaceNames(scope)).toEqual([]);
-      expect(await store.addPin({ ...scope, pin: PIN })).toEqual(NOT_FOUND);
-      expect(
-        await store.addPin({ ...scope, name: 'Gqeberha', pin: PIN })
-      ).toEqual(NOT_FOUND);
-      expect(await store.updatePin({ ...scope, pin: PIN, version: 1 })).toEqual(
-        NOT_FOUND
-      );
-      expect(
-        await store.addPinAt({ ...scope, pin: PIN, place: PLACE })
-      ).toEqual(NOT_FOUND);
-      expect(
-        await store.updatePinAt({
-          ...scope,
-          pin: PIN,
-          place: PLACE,
-          version: 1,
-        })
-      ).toEqual(NOT_FOUND);
       expect(await store.findPin({ ...scope, pinId: PIN.id })).toEqual({
         ...PIN,
         version: 1,
@@ -203,7 +194,6 @@ describe('memoryStore seed', () => {
 
     it('still writes to a Tree not on the list', async () => {
       const store = build();
-      const own = { accountId: OTHER, treeId: TREE_B };
 
       const added = await store.addPerson({
         ...own,
@@ -217,7 +207,6 @@ describe('memoryStore seed', () => {
 
     it('shows neither Account a row of the other', async () => {
       const store = build();
-      const own = { accountId: OTHER, treeId: TREE_B };
 
       expect(await personIds(store, own)).toEqual([NEW_PERSON.id]);
       expect(await personIds(store, scope)).toEqual([SECOND.id, PERSON.id]);
@@ -232,12 +221,6 @@ describe('memoryStore seed', () => {
 
   // PPL-01, PPL-02
   describe('a failing Tree', () => {
-    const OTHER = parseAccountId('00000000-0000-4000-8000-0000000000a2')!;
-    const PERSON = personInputSchema.parse({
-      id: '01900000-0000-7000-8000-0000000000a1',
-      surname: 'Seed',
-    });
-    const scope = { accountId: ACCOUNT, treeId: TREE_A };
     const build = () =>
       memoryStore(
         [
@@ -261,36 +244,23 @@ describe('memoryStore seed', () => {
     it('throws a fixed message on both lists', async () => {
       const store = build();
 
-      await expect(store.listPersons(scope)).rejects.toThrow(
-        'The fixture Tree failed to load.'
-      );
-      await expect(store.listRelationships(scope)).rejects.toThrow(
-        'The fixture Tree failed to load.'
-      );
-      await expect(store.pagePersons(scope)).rejects.toThrow(
-        'The fixture Tree failed to load.'
-      );
-      await expect(store.pageRelationships(scope)).rejects.toThrow(
-        'The fixture Tree failed to load.'
-      );
-      await expect(store.pagePlaces(scope)).rejects.toThrow(
-        'The fixture Tree failed to load.'
-      );
-      await expect(store.pagePlaceNames(scope)).rejects.toThrow(
-        'The fixture Tree failed to load.'
-      );
-      await expect(store.pagePins(scope)).rejects.toThrow(
-        'The fixture Tree failed to load.'
-      );
-      await expect(store.listPlaces(scope)).rejects.toThrow(
-        'The fixture Tree failed to load.'
-      );
-      await expect(store.listPlaceNames(scope)).rejects.toThrow(
-        'The fixture Tree failed to load.'
-      );
-      await expect(store.listPins(scope)).rejects.toThrow(
-        'The fixture Tree failed to load.'
-      );
+      for (const read of [
+        'listPersons',
+        'listRelationships',
+        'pagePersons',
+        'pageRelationships',
+        'pagePlaces',
+        'pagePlaceNames',
+        'pagePins',
+        'listPlaces',
+        'listPlaceNames',
+        'listPins',
+      ] as const) {
+        await expect(store[read](scope), read).rejects.toThrow(
+          'The fixture Tree failed to load.'
+        );
+      }
+
       await expect(
         store.listPinsOn({ ...scope, day: asDay(0) })
       ).rejects.toThrow('The fixture Tree failed to load.');
@@ -309,14 +279,17 @@ describe('memoryStore seed', () => {
       const store = build();
       const other = { accountId: OTHER, treeId: TREE_A };
 
-      expect(await store.listPersons(other)).toEqual([]);
-      expect(await store.listRelationships(other)).toEqual([]);
-      expect(await store.listPlaces(other)).toEqual([]);
+      for (const read of [
+        'listPersons',
+        'listRelationships',
+        'listPlaces',
+      ] as const) {
+        expect(await store[read](other), read).toEqual([]);
+      }
     });
 
     it('lists another Tree as before', async () => {
       const store = build();
-      const own = { accountId: OTHER, treeId: TREE_B };
 
       expect(await personIds(store, own)).toEqual([PERSON.id]);
       expect(await store.listRelationships(own)).toEqual([]);

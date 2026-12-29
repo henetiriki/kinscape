@@ -28,10 +28,17 @@
   justify-content: space-between;
 }
 
+/* The title and subtitle of a Dialog or a Sheet. */
+.titles {
+  composes: titles from '@ks/app/components/foundation/flex.module.css';
+}
+
+.titles p {
+  color: var(--ink-2);
+}
+
 .header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap-2xs);
+  composes: titles from '@ks/app/components/foundation/flex.module.css';
   min-width: 0;
 }
 

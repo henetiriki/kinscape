@@ -2,6 +2,8 @@
 
 import ts from 'typescript';
 
+import { sourceOf } from '#ks/lib/design/ts-source.mts';
+
 const MIN_WORDS = 3;
 const QUOTE = /["“”]/;
 
@@ -17,13 +19,7 @@ const nameOf = (bullet: string): string =>
 
 /** Each string literal, template literal without a substitution and JSX text of `text` with enough words, as the string and its `file:line`. A comment never counts. */
 const literalsOf = (file: string, text: string): [string, string][] => {
-  const source = ts.createSourceFile(
-    file,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-  );
+  const source = sourceOf(file, text);
   const found: [string, string][] = [];
   const visit = (node: ts.Node) => {
     if (

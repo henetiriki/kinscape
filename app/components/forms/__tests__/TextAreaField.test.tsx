@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 
+import { expectErrorForHelper } from '@ks/app/components/forms/__tests__/field-error';
 import { TextAreaField } from '@ks/app/components/forms/TextAreaField';
 
 const css = readFileSync(
@@ -86,21 +87,13 @@ it('puts the padding on the textarea, so the resize handle sits at the padded co
 
 // PIN-02
 it('shows an error in place of the helper, with the error box, icon and aria links', () => {
-  render(
-    <TextAreaField
-      error='Add a note.'
-      helper='Add what the sources say.'
-      label='Notes'
-    />
-  );
+  const texts = { error: 'Add a note.', helper: 'Add what the sources say.' };
+
+  render(<TextAreaField {...texts} label='Notes' />);
 
   const area = screen.getByRole('textbox', { name: 'Notes' });
-  const alert = screen.getByRole('alert');
 
-  expect(alert.textContent).toBe('Add a note.');
-  expect(screen.queryByText('Add what the sources say.')).toBeNull();
-  expect(area.getAttribute('aria-invalid')).toBe('true');
-  expect(area.getAttribute('aria-describedby')).toBe(alert.id);
+  expectErrorForHelper(area, texts);
   expect(screen.getByTestId('field-box').dataset.mark).toBe('error');
   screen.getByRole('img', { hidden: true });
   expect((area as HTMLTextAreaElement).rows).toBe(4);

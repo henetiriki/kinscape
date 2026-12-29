@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import type { EventType, LegendRow } from '@ks/lib/ui/types';
 
@@ -36,14 +36,27 @@ const GLYPHS: [EventType, string][] = [
   ['death', 'Death'],
 ];
 
-const UncertainRow = () => (
+/** A row with the disc of a Pin, inside the ring that `children` draws. */
+const DiscRow = ({
+  children,
+  label,
+}: {
+  children: ReactNode;
+  label: string;
+}) => (
   <span className={styles.row}>
     <svg aria-hidden='true' className={styles.pinBox} role='img'>
-      <circle className={styles.halo} cx='50%' cy='50%' r='11' />
+      {children}
       <circle className={styles.pin} cx='50%' cy='50%' r='5' />
     </svg>
-    Uncertain date (ABT, BEF, AFT…)
+    {label}
   </span>
+);
+
+const UncertainRow = () => (
+  <DiscRow label='Uncertain date (ABT, BEF, AFT…)'>
+    <circle className={styles.halo} cx='50%' cy='50%' r='11' />
+  </DiscRow>
 );
 
 /** The radius of the ring on the swatch, smaller than the ring of the map. */
@@ -51,23 +64,19 @@ const SWATCH_RADIUS = 10.5;
 
 /** The row "Inferred place": the disc of "Uncertain date" inside the dashed ring of the map (PIN-10). */
 const InferredRow = () => (
-  <span className={styles.row}>
-    <svg aria-hidden='true' className={styles.pinBox} role='img'>
-      <circle
-        className={styles.ring}
-        cx='50%'
-        cy='50%'
-        r={SWATCH_RADIUS}
-        strokeDasharray={dashArray({
-          dashes: map.inferred.dashes,
-          radius: SWATCH_RADIUS,
-        })}
-        strokeWidth='1.6'
-      />
-      <circle className={styles.pin} cx='50%' cy='50%' r='5' />
-    </svg>
-    Inferred place
-  </span>
+  <DiscRow label='Inferred place'>
+    <circle
+      className={styles.ring}
+      cx='50%'
+      cy='50%'
+      r={SWATCH_RADIUS}
+      strokeDasharray={dashArray({
+        dashes: map.inferred.dashes,
+        radius: SWATCH_RADIUS,
+      })}
+      strokeWidth='1.6'
+    />
+  </DiscRow>
 );
 
 /** The row "No known place": the pill of the ocean group, a `--pin` pill with a white edge (PIN-10). */

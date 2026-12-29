@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { itGivesInvalid } from '@ks/lib/domain/forms/__tests__/invalid.ts';
 import { checkRelationshipInput } from '@ks/lib/domain/relationships/form.mts';
 
 const spouse = {
@@ -38,7 +39,7 @@ describe('checkRelationshipInput', () => {
     ).toEqual({ error: 'invalid', ok: false });
   });
 
-  it.each([
+  itGivesInvalid(checkRelationshipInput, [
     ['a bad id', { ...spouse, id: 'nope' }],
     ['an unknown type', { ...spouse, type: 'sibling' }],
     ['no object', 'spouse'],
@@ -48,10 +49,5 @@ describe('checkRelationshipInput', () => {
       'a bad date with a divorce before the marriage',
       { ...spouse, divorce: '1890', marriage: 'SOMETIME' },
     ],
-  ])('gives invalid for %s', (_what, input) => {
-    expect(checkRelationshipInput(input)).toEqual({
-      error: 'invalid',
-      ok: false,
-    });
-  });
+  ]);
 });

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gh } from '@ks/scripts/types.ts';
 
+import { runRows } from '@ks/scripts/__tests__/usage-args';
 import { run } from '@ks/scripts/review-count.mts';
 
 const ENV = { GH_REPO: 'owner/repo' };
@@ -124,13 +125,13 @@ describe('review-count run', () => {
   });
 
   it('prints the usage for a bad PR number or repo', () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const gh: Gh = () => '';
-
-    expect(run(['x'], ENV, gh, vi.fn())).toBe(1);
-    expect(run([], ENV, gh, vi.fn())).toBe(1);
-    expect(run(['7'], {}, gh, vi.fn())).toBe(1);
-    expect(error).toHaveBeenCalledTimes(3);
+    expect(
+      runRows(run, [
+        [['x'], ENV],
+        [[], ENV],
+        [['7'], {}],
+      ])
+    ).toEqual({ codes: [1, 1, 1], errors: 3 });
   });
 
   it('takes the repo from GITHUB_REPOSITORY', () => {

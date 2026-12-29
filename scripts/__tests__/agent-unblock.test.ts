@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { UsageRow } from '@ks/scripts/__tests__/types';
 import type { Gh } from '@ks/scripts/types.ts';
 
 import { muteConsole } from '@ks/scripts/__tests__/console';
 import { failWhen } from '@ks/scripts/__tests__/fail-when';
+import { labelSwap } from '@ks/scripts/__tests__/issue-labels';
+import { badNumbers } from '@ks/scripts/__tests__/usage-args';
 import { run } from '@ks/scripts/agent-unblock.mts';
 
 const ENV = { GH_OWNER: 'tech-lead', GH_REPO: 'owner/repo' };
@@ -91,24 +94,22 @@ describe('run', () => {
 
   const comments = () =>
     gh.mock.calls.filter(([args]) => args[1] === 'comment');
+  // Runs for #5, the issue that closed.
+  const close5 = (world: World, env: Record<string, string> = ENV) => {
+    fakeGh(world);
+    run(['5'], env, gh, append);
+  };
   // Runs for #5, which blocks the blocked issue #8 of this Type.
   const freeBlocked8 = (type: string | undefined, world: World = {}) => {
-    fakeGh({
+    close5({
       ...world,
       blocking: [{ labels: ['status: blocked'], number: 8, type }],
     });
-    run(['5'], ENV, gh, append);
   };
   const expectDraftEdit = () => {
-    expect(edits()[0][0]).toEqual([
-      'issue',
-      'edit',
-      '8',
-      '--remove-label',
-      'status: blocked',
-      '--add-label',
-      'status: draft',
-    ]);
+    expect(edits()[0][0]).toEqual(
+      labelSwap('8', 'status: blocked', 'status: draft')
+    );
   };
   // Runs for #5 and checks that its one comment goes to #8 and sends the issue to draft.
   // Returns the comment body.
@@ -141,10 +142,8 @@ describe('run', () => {
   });
 
   describe('usage', () => {
-    it.each([
-      [[], ENV],
-      [['0'], ENV],
-      [['5x'], ENV],
+    it.each<UsageRow>([
+      ...badNumbers(ENV),
       [['5'], { GH_OWNER: 'tech-lead' }],
       [['5'], { GH_OWNER: 'tech-lead', GH_REPO: 'no-slash' }],
       [['5'], { GH_REPO: 'owner/repo' }],
@@ -164,8 +163,7 @@ describe('run', () => {
   });
 
   it('asks what the closed issue was blocking', () => {
-    fakeGh({});
-    run(['5'], ENV, gh, append);
+    close5({});
 
     expect(gh).toHaveBeenCalledWith([
       'api',
@@ -201,7 +199,7 @@ describe('run', () => {
   });
 
   it('leaves an issue alone while another blocker is open', () => {
-    fakeGh({
+    close5({
       blockedBy: {
         8: [
           { number: 5, state: 'closed' },
@@ -211,7 +209,6 @@ describe('run', () => {
       blocking: [{ labels: ['status: blocked'], number: 8 }],
       openPrs: [{ closingIssuesReferences: [{ number: 8 }], number: 40 }],
     });
-    run(['5'], ENV, gh, append);
 
     expect(console.log).toHaveBeenCalledWith('#8 is still blocked by #6.');
     expect(comments()).toHaveLength(0);
@@ -219,35 +216,32 @@ describe('run', () => {
   });
 
   it('treats closed blockers as gone', () => {
-    fakeGh({
+    close5({
       blockedBy: { 8: [{ number: 5, state: 'closed' }] },
       blocking: [{ labels: ['status: blocked'], number: 8 }],
     });
-    run(['5'], ENV, gh, append);
 
     expect(comments()).toHaveLength(1);
   });
 
   it('does nothing to an issue that is not blocked and has no open PR', () => {
-    fakeGh({
+    close5({
       blocking: [{ labels: ['status: ready-for-agent'], number: 8 }],
       openPrs: [{ closingIssuesReferences: [{ number: 9 }], number: 40 }],
     });
-    run(['5'], ENV, gh, append);
 
     expect(comments()).toHaveLength(0);
     expect(edits()).toHaveLength(0);
   });
 
   it('tells an open plan PR that closes the issue, and only that one', () => {
-    fakeGh({
+    close5({
       blocking: [{ labels: ['status: ready-for-agent'], number: 8 }],
       openPrs: [
         { closingIssuesReferences: [{ number: 8 }], number: 41 },
         { closingIssuesReferences: [{ number: 9 }], number: 42 },
       ],
     });
-    run(['5'], ENV, gh, append);
 
     expect(comments()).toHaveLength(1);
 
@@ -260,14 +254,13 @@ describe('run', () => {
   });
 
   it('handles a blocked issue that also has a PR, and several issues', () => {
-    fakeGh({
+    close5({
       blocking: [
         { labels: ['status: blocked'], number: 8 },
         { labels: [], number: 9 },
       ],
       openPrs: [{ closingIssuesReferences: [{ number: 8 }], number: 41 }],
     });
-    run(['5'], ENV, gh, append);
 
     expect(comments().map(([args]) => args[2])).toEqual(['8', '41']);
     expect(edits()).toHaveLength(1);
@@ -287,8 +280,10 @@ describe('run', () => {
   it('links the run at the end of each comment when RUN_URL is an https URL', () => {
     const runUrl = 'https://github.com/owner/repo/actions/runs/7';
 
-    fakeGh({ blocking: [{ labels: ['status: blocked'], number: 8 }] });
-    run(['5'], { ...ENV, RUN_URL: runUrl }, gh, append);
+    close5(
+      { blocking: [{ labels: ['status: blocked'], number: 8 }] },
+      { ...ENV, RUN_URL: runUrl }
+    );
 
     expect((comments()[0][1] as string).endsWith(`\n\n[Run](${runUrl})`)).toBe(
       true
@@ -298,8 +293,10 @@ describe('run', () => {
   it.each(['', 'http://example.com', 'not a url'])(
     'leaves the link out for RUN_URL %j',
     runUrl => {
-      fakeGh({ blocking: [{ labels: ['status: blocked'], number: 8 }] });
-      run(['5'], { ...ENV, RUN_URL: runUrl }, gh, append);
+      close5(
+        { blocking: [{ labels: ['status: blocked'], number: 8 }] },
+        { ...ENV, RUN_URL: runUrl }
+      );
 
       expect(comments()[0][1]).not.toContain('[Run]');
     }
@@ -330,12 +327,14 @@ describe('run', () => {
     });
 
     it('names the closed issue even when the API leaves it out of the blockers', () => {
-      fakeGh({
-        blocking: [
-          { author_association: 'MEMBER', labels: BLOCKED, number: 8 },
-        ],
-      });
-      run(['5'], WITH_OUTPUT, gh, append);
+      close5(
+        {
+          blocking: [
+            { author_association: 'MEMBER', labels: BLOCKED, number: 8 },
+          ],
+        },
+        WITH_OUTPUT
+      );
 
       expect(unblocked()).toEqual([{ blockers: [5], number: 8 }]);
     });
@@ -343,10 +342,12 @@ describe('run', () => {
     it.each(['OWNER', 'MEMBER', 'COLLABORATOR'])(
       'includes an issue by a %s',
       author_association => {
-        fakeGh({
-          blocking: [{ author_association, labels: BLOCKED, number: 8 }],
-        });
-        run(['5'], WITH_OUTPUT, gh, append);
+        close5(
+          {
+            blocking: [{ author_association, labels: BLOCKED, number: 8 }],
+          },
+          WITH_OUTPUT
+        );
 
         expect(unblocked()).toHaveLength(1);
       }
@@ -356,10 +357,12 @@ describe('run', () => {
     it.each(['CONTRIBUTOR', 'FIRST_TIME_CONTRIBUTOR', 'NONE', undefined])(
       'swaps the label of an issue by %s but leaves it out',
       author_association => {
-        fakeGh({
-          blocking: [{ author_association, labels: BLOCKED, number: 8 }],
-        });
-        run(['5'], WITH_OUTPUT, gh, append);
+        close5(
+          {
+            blocking: [{ author_association, labels: BLOCKED, number: 8 }],
+          },
+          WITH_OUTPUT
+        );
 
         expect(edits()).toHaveLength(1);
         expect(unblocked()).toEqual([]);
@@ -385,23 +388,25 @@ describe('run', () => {
       );
 
       it('leaves out an issue by another CONTRIBUTOR, and by a login that only starts like the bot', () => {
-        fakeGh({
-          blocking: [
-            {
-              author_association: 'CONTRIBUTOR',
-              labels: BLOCKED,
-              login: 'someone',
-              number: 8,
-            },
-            {
-              author_association: 'CONTRIBUTOR',
-              labels: BLOCKED,
-              login: `${BOT}-2`,
-              number: 9,
-            },
-          ],
-        });
-        run(['5'], WITH_BOT, gh, append);
+        close5(
+          {
+            blocking: [
+              {
+                author_association: 'CONTRIBUTOR',
+                labels: BLOCKED,
+                login: 'someone',
+                number: 8,
+              },
+              {
+                author_association: 'CONTRIBUTOR',
+                labels: BLOCKED,
+                login: `${BOT}-2`,
+                number: 9,
+              },
+            ],
+          },
+          WITH_BOT
+        );
 
         expect(edits()).toHaveLength(2);
         expect(unblocked()).toEqual([]);
@@ -432,34 +437,34 @@ describe('run', () => {
     });
 
     it('leaves out an issue that is still blocked, or not labelled blocked', () => {
-      fakeGh({
-        blockedBy: { 8: [{ number: 6, state: 'open' }] },
-        blocking: [
-          { author_association: 'OWNER', labels: BLOCKED, number: 8 },
-          {
-            author_association: 'OWNER',
-            labels: ['status: ready-for-agent'],
-            number: 9,
-          },
-        ],
-      });
-      run(['5'], WITH_OUTPUT, gh, append);
+      close5(
+        {
+          blockedBy: { 8: [{ number: 6, state: 'open' }] },
+          blocking: [
+            { author_association: 'OWNER', labels: BLOCKED, number: 8 },
+            {
+              author_association: 'OWNER',
+              labels: ['status: ready-for-agent'],
+              number: 9,
+            },
+          ],
+        },
+        WITH_OUTPUT
+      );
 
       expect(unblocked()).toEqual([]);
     });
 
     it('writes an empty list when the closed issue was blocking nothing open', () => {
-      fakeGh({});
-      run(['5'], WITH_OUTPUT, gh, append);
+      close5({}, WITH_OUTPUT);
 
       expect(append).toHaveBeenCalledWith(OUTPUT, 'unblocked=[]\n');
     });
 
     it('writes nothing without GITHUB_OUTPUT, and nothing for a bad usage', () => {
-      fakeGh({
+      close5({
         blocking: [{ author_association: 'OWNER', labels: BLOCKED, number: 8 }],
       });
-      run(['5'], ENV, gh, append);
       run(['x'], WITH_OUTPUT, gh, append);
 
       expect(append).not.toHaveBeenCalled();
@@ -492,6 +497,12 @@ describe('run', () => {
       prFiles: { 60: ['app/page.tsx', 'design/canvas/project/board.jsx'] },
     };
 
+    // PR #60 closes #5, and PR #61 closes #6.
+    const PRS_OF_5_AND_6 = [
+      { closingIssuesReferences: [{ number: 5 }], number: 60 },
+      { closingIssuesReferences: [{ number: 6 }], number: 61 },
+    ];
+
     it('swaps the label for draft, names the blocker and gives the refine command', () => {
       fakeGh({
         ...DESIGN,
@@ -517,14 +528,13 @@ describe('run', () => {
     });
 
     it('reads the merged PRs once and each PR file list with --paginate', () => {
-      fakeGh({
+      close5({
         ...DESIGN,
         blocking: [
           { ...SPEC, number: 8 },
           { ...SPEC, number: 9 },
         ],
       });
-      run(['5'], ENV, gh, append);
 
       expect(prReads().map(([args]) => args)).toEqual([
         [
@@ -585,10 +595,7 @@ describe('run', () => {
           ],
         },
         blocking: [{ ...SPEC, number: 8 }],
-        mergedPrs: [
-          { closingIssuesReferences: [{ number: 5 }], number: 60 },
-          { closingIssuesReferences: [{ number: 6 }], number: 61 },
-        ],
+        mergedPrs: PRS_OF_5_AND_6,
         prFiles: { 60: ['design/canvas/a'], 61: ['design/canvas/b'] },
       });
       run(['6'], ENV, gh, append);
@@ -597,7 +604,7 @@ describe('run', () => {
     });
 
     it('checks every merged PR that closes a blocker', () => {
-      fakeGh({
+      close5({
         blocking: [{ ...SPEC, number: 8 }],
         mergedPrs: [
           { closingIssuesReferences: [{ number: 5 }], number: 60 },
@@ -605,17 +612,15 @@ describe('run', () => {
         ],
         prFiles: { 60: ['app/page.tsx'], 61: ['design/canvas/a'] },
       });
-      run(['5'], ENV, gh, append);
 
       expect(edits()[0][0].at(-1)).toBe('status: draft');
     });
 
     it("names the Spec's own number, not the number in its Intent box", () => {
-      fakeGh({
+      close5({
         ...DESIGN,
         blocking: [{ body: intent('#12'), ...SPEC, number: 8 }],
       });
-      run(['5'], ENV, gh, append);
 
       expect(comments()[0][1]).toContain('run `/refine spec 8` to check');
       expect(comments()[0][1]).not.toContain('12');
@@ -643,8 +648,7 @@ describe('run', () => {
         },
       ],
     ])('goes to draft with no design line for %s', (_, world) => {
-      fakeGh({ ...world, blocking: [{ ...SPEC, number: 8 }] });
-      run(['5'], ENV, gh, append);
+      close5({ ...world, blocking: [{ ...SPEC, number: 8 }] });
 
       expect(comments()[0][1]).toContain('`status: draft`');
       expect(comments()[0][1]).not.toContain('ready-for-dev');
@@ -677,11 +681,10 @@ describe('run', () => {
     );
 
     it('reads no PR for an issue that is not blocked', () => {
-      fakeGh({
+      close5({
         ...DESIGN,
         blocking: [{ labels: ['status: draft'], number: 8, type: 'Spec' }],
       });
-      run(['5'], ENV, gh, append);
 
       expect(prReads()).toHaveLength(0);
       expect(edits()).toHaveLength(0);
@@ -719,10 +722,7 @@ describe('run', () => {
           { author_association: 'OWNER', ...SPEC, number: 8 },
           { author_association: 'OWNER', ...SPEC, number: 9 },
         ],
-        mergedPrs: [
-          { closingIssuesReferences: [{ number: 5 }], number: 60 },
-          { closingIssuesReferences: [{ number: 6 }], number: 61 },
-        ],
+        mergedPrs: PRS_OF_5_AND_6,
         prFiles: { 60: ['design/canvas/a'] },
       });
 
@@ -768,21 +768,18 @@ describe('run', () => {
     ])(
       'puts them before the check line of a comment with no Type (%s, %s)',
       (association, login) => {
-        fakeGh({
-          blocking: [
-            {
-              author_association: association,
-              labels: BLOCKED,
-              login,
-              number: 8,
-            },
-          ],
-        });
-        run(
-          ['5'],
-          { ...WITH_OUTPUT, KINSCAPE_BOT_LOGIN: 'kinscape-agent[bot]' },
-          gh,
-          append
+        close5(
+          {
+            blocking: [
+              {
+                author_association: association,
+                labels: BLOCKED,
+                login,
+                number: 8,
+              },
+            ],
+          },
+          { ...WITH_OUTPUT, KINSCAPE_BOT_LOGIN: 'kinscape-agent[bot]' }
         );
 
         expect(comments()[0][1]).toBe(
@@ -798,18 +795,20 @@ describe('run', () => {
     );
 
     it('puts them before the refine line of a draft comment', () => {
-      fakeGh({
-        ...DESIGN,
-        blocking: [
-          {
-            author_association: 'OWNER',
-            labels: BLOCKED,
-            number: 8,
-            type: 'Spec',
-          },
-        ],
-      });
-      run(['5'], WITH_OUTPUT, gh, append);
+      close5(
+        {
+          ...DESIGN,
+          blocking: [
+            {
+              author_association: 'OWNER',
+              labels: BLOCKED,
+              number: 8,
+              type: 'Spec',
+            },
+          ],
+        },
+        WITH_OUTPUT
+      );
 
       expect(comments()[0][1]).toBe(
         [
@@ -824,19 +823,21 @@ describe('run', () => {
     });
 
     it('leaves the comments of another author as they were', () => {
-      fakeGh({
-        ...DESIGN,
-        blocking: [
-          {
-            author_association: 'CONTRIBUTOR',
-            labels: BLOCKED,
-            number: 8,
-            type: 'Spec',
-          },
-          { author_association: 'CONTRIBUTOR', labels: BLOCKED, number: 9 },
-        ],
-      });
-      run(['5'], WITH_OUTPUT, gh, append);
+      close5(
+        {
+          ...DESIGN,
+          blocking: [
+            {
+              author_association: 'CONTRIBUTOR',
+              labels: BLOCKED,
+              number: 8,
+              type: 'Spec',
+            },
+            { author_association: 'CONTRIBUTOR', labels: BLOCKED, number: 9 },
+          ],
+        },
+        WITH_OUTPUT
+      );
 
       expect(comments().map(([, body]) => body)).toEqual([
         DRAFT_PLAIN,
@@ -845,13 +846,15 @@ describe('run', () => {
     });
 
     it('follows each issue when a trusted and another author are freed together', () => {
-      fakeGh({
-        blocking: [
-          { author_association: 'OWNER', labels: BLOCKED, number: 8 },
-          { author_association: 'CONTRIBUTOR', labels: BLOCKED, number: 9 },
-        ],
-      });
-      run(['5'], WITH_OUTPUT, gh, append);
+      close5(
+        {
+          blocking: [
+            { author_association: 'OWNER', labels: BLOCKED, number: 8 },
+            { author_association: 'CONTRIBUTOR', labels: BLOCKED, number: 9 },
+          ],
+        },
+        WITH_OUTPUT
+      );
 
       const [first, second] = comments().map(([, body]) => body as string);
 

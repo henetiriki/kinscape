@@ -1,8 +1,15 @@
-/* The parts that the Person form and the place names dialog share. */
+/* The parts that the Person pages and the place names dialog share. */
 
 /* An alert, with the Reload button of the conflict beside it. */
 .alert {
   align-items: flex-start;
   display: flex;
   gap: var(--space-gap-s);
+}
+
+/* The white panel of a list, a group or a form. */
+.card {
+  background: var(--surface);
+  border: var(--border-hairline) solid var(--line);
+  border-radius: var(--radius-panel);
 }

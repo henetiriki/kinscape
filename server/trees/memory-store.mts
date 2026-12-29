@@ -65,9 +65,26 @@ type Memory = {
   trees: Map<TreeId, Tree>;
 };
 
+type Saved<Input> = { version: number } & Input;
+
+/** A write to one row: its table, its id if the ids are valid, and the new values. */
+type Write<Id, Input> = {
+  id: Id | undefined;
+  input: Input;
+  rows: Map<Id, Saved<Input>> | undefined;
+};
+
 /** Code-point order: the byte order of UTF-8, as `collate "C"` gives in Postgres. */
 const compare = (x: string, y: string): number =>
   Buffer.compare(Buffer.from(x), Buffer.from(y));
+
+/** Each row of `inputs` at version 1, by id. */
+const firstVersions = <Id, Input extends { id: Id }>(
+  inputs: Input[] = []
+): Map<Id, Saved<Input>> =>
+  new Map(
+    inputs.map(input => [input.id, { ...structuredClone(input), version: 1 }])
+  );
 
 const identityOf = (issuer: string, subject: string) =>
   JSON.stringify([issuer, subject]);
@@ -97,38 +114,18 @@ const seeded = (
 
     for (const tree of owned) {
       memory.trees.set(tree.id, { id: tree.id, name: tree.name });
-      memory.persons.set(
-        tree.id,
-        new Map(
-          (tree.persons ?? []).map(person => [
-            person.id,
-            { ...structuredClone(person), version: 1 },
-          ])
-        )
-      );
-      memory.relationships.set(
-        tree.id,
-        new Map(
-          (tree.relationships ?? []).map(relationship => [
-            relationship.id,
-            { ...structuredClone(relationship), version: 1 },
-          ])
-        )
-      );
+      memory.persons.set(tree.id, firstVersions(tree.persons));
+      memory.relationships.set(tree.id, firstVersions(tree.relationships));
     }
   }
 
   return memory;
 };
 
-/** The Persons of a Tree the Account may access; undefined otherwise. */
-const personsOf = (
-  { links, persons, trees }: Memory,
+const reaches = (
+  { links, trees }: Memory,
   { accountId, treeId }: TreeScope
-) =>
-  links.get(accountId)?.has(treeId) && trees.has(treeId)
-    ? (persons.get(treeId) ?? persons.set(treeId, new Map()).get(treeId)!)
-    : undefined;
+): boolean => links.get(accountId)?.has(treeId) === true && trees.has(treeId);
 
 const frozen = ({ readOnly }: Memory, { treeId }: TreeScope) =>
   readOnly.includes(treeId);
@@ -142,38 +139,29 @@ const failIfListed = <Row,>(
   scope: TreeScope,
   rows: Row[]
 ): Row[] => {
-  if (
-    memory.failing.includes(scope.treeId) &&
-    personsOf(memory, scope) !== undefined
-  ) {
+  if (memory.failing.includes(scope.treeId) && reaches(memory, scope)) {
     throw new Error('The fixture Tree failed to load.');
   }
 
   return rows;
 };
 
-/** The rows of a Tree in `table` if the Account may access the Tree; undefined otherwise. */
-const rowsOf = <Id, Row>(
-  memory: Memory,
-  table: Map<TreeId, Map<Id, Row>>,
-  scope: TreeScope
-) =>
-  personsOf(memory, scope) === undefined
-    ? undefined
-    : (table.get(scope.treeId) ??
-      table.set(scope.treeId, new Map()).get(scope.treeId)!);
+/** Reads the rows of a Tree in one table if the Account may access the Tree; undefined otherwise. */
+const tableOf =
+  <Id, Row>(pick: (memory: Memory) => Map<TreeId, Map<Id, Row>>) =>
+  (memory: Memory, scope: TreeScope): Map<Id, Row> | undefined => {
+    const table = pick(memory);
 
-const relationshipsOf = (memory: Memory, scope: TreeScope) =>
-  rowsOf(memory, memory.relationships, scope);
+    return reaches(memory, scope)
+      ? (table.get(scope.treeId) ??
+          table.set(scope.treeId, new Map()).get(scope.treeId)!)
+      : undefined;
+  };
 
-const placesOf = (memory: Memory, scope: TreeScope) =>
-  rowsOf(memory, memory.places, scope);
-
-const pinsOf = (memory: Memory, scope: TreeScope) =>
-  rowsOf(memory, memory.pins, scope);
-
-const placeNamesOf = (memory: Memory, scope: TreeScope) =>
-  rowsOf(memory, memory.placeNames, scope);
+const personsOf = tableOf(tables => tables.persons);
+const placesOf = tableOf(tables => tables.places);
+const pinsOf = tableOf(tables => tables.pins);
+const placeNamesOf = tableOf(tables => tables.placeNames);
 
 /** -1, 0 or 1. Two infinities of one sign are equal, which a subtraction would make NaN. */
 const order = (x: number, y: number): number => {
@@ -301,9 +289,7 @@ const pinnable = (
 const added = <Id, Input extends { id: Id }>(
   memory: Memory,
   scope: TreeScope,
-  rows: Map<Id, { version: number } & Input> | undefined,
-  id: Id | undefined,
-  input: Input
+  { id, input, rows }: Write<Id, Input>
 ) => {
   if (frozen(memory, scope) || rows === undefined || id === undefined) {
     return undefined;
@@ -323,9 +309,7 @@ const added = <Id, Input extends { id: Id }>(
 const updated = <Id, Input extends { id: Id }>(
   memory: Memory,
   scope: TreeScope,
-  rows: Map<Id, { version: number } & Input> | undefined,
-  id: Id | undefined,
-  input: Input,
+  { id, input, rows }: Write<Id, Input>,
   version: number,
   matches: (saved: Input) => boolean = () => true
 ) => {
@@ -351,6 +335,52 @@ const updated = <Id, Input extends { id: Id }>(
 
   return ok(structuredClone(next));
 };
+
+type Ordered = { id: string };
+
+const byId = (x: Ordered, y: Ordered): number => compare(x.id, y.id);
+
+/** The methods that each kind shares, on copies of its rows. */
+const kindOf = <Id extends string, Input extends { id: Id }>(
+  memory: Memory,
+  rowsIn: (
+    memory: Memory,
+    scope: TreeScope
+  ) => Map<Id, Saved<Input>> | undefined,
+  parse: (id: string) => Id | undefined
+) => ({
+  /** `id` is undefined for an input that the Tree refuses. */
+  add: (scope: TreeScope, id: Id | undefined, input: Input) =>
+    added(memory, scope, { id, input, rows: rowsIn(memory, scope) }),
+  find: async (scope: TreeScope, id: string) =>
+    structuredClone(rowsIn(memory, scope)?.get(parse(id) as Id)),
+  /** At most `cap` rows. A Tree in `failing` throws. */
+  list:
+    (cap: number, order: (x: Saved<Input>, y: Saved<Input>) => number = byId) =>
+    async (scope: TreeScope) =>
+      structuredClone(
+        failIfListed(memory, scope, [
+          ...(rowsIn(memory, scope)?.values() ?? []),
+        ])
+      )
+        .sort(order)
+        .slice(0, cap),
+  page: async ({ after, ...scope }: { after?: Id } & TreeScope) =>
+    pageOf(memory, scope, rowsIn(memory, scope), after, parse),
+  update: async (
+    scope: TreeScope,
+    id: Id | undefined,
+    { input, version }: { input: Input; version: number },
+    matches?: (saved: Input) => boolean
+  ) =>
+    updated(
+      memory,
+      scope,
+      { id, input, rows: rowsIn(memory, scope) },
+      version,
+      matches
+    ),
+});
 
 const accountMethods = (
   memory: Memory
@@ -395,145 +425,121 @@ const accountMethods = (
     }),
 });
 
-const personMethods = (
+/** The kinds of a store, each over its own table. */
+const kindsOf = (memory: Memory) => ({
+  persons: kindOf(memory, personsOf, parsePersonId),
+  pins: kindOf(memory, pinsOf, parsePinId),
+  places: kindOf(memory, placesOf, parsePlaceId),
+  relationships: kindOf<RelationshipId, RelationshipInput>(
+    memory,
+    tableOf(tables => tables.relationships),
+    parseRelationshipId
+  ),
+});
+
+/** The reads of the kinds. The Pins have more of them, in `pinMethods`. */
+const readMethods = (
   memory: Memory
 ): Pick<
   TreeStore,
-  'addPerson' | 'findPerson' | 'listPersons' | 'pagePersons' | 'updatePerson'
-> => ({
-  // `findPerson` and `updatePerson` look up the id as sent, so a Person keeps that id.
-  addPerson: async ({ person, ...scope }) =>
-    added(
-      memory,
-      scope,
-      personsOf(memory, scope),
-      parsePersonId(person.id) === undefined ? undefined : person.id,
-      person
+  | 'findPerson'
+  | 'findPin'
+  | 'findPlace'
+  | 'findRelationship'
+  | 'listPersons'
+  | 'listPlaces'
+  | 'listRelationships'
+  | 'pagePersons'
+  | 'pagePins'
+  | 'pagePlaces'
+  | 'pageRelationships'
+> => {
+  const { persons, pins, places, relationships } = kindsOf(memory);
+
+  return {
+    // A Person keeps the id as sent, so this looks it up as sent.
+    findPerson: async ({ personId, ...scope }) =>
+      structuredClone(personsOf(memory, scope)?.get(personId)),
+    findPin: ({ pinId, ...scope }) => pins.find(scope, pinId),
+    findPlace: ({ placeId, ...scope }) => places.find(scope, placeId),
+    findRelationship: ({ relationshipId, ...scope }) =>
+      relationships.find(scope, relationshipId),
+    listPersons: persons.list(
+      MAX_LISTED,
+      (x, y) =>
+        compare(x.surname, y.surname) ||
+        compare(x.givenNames, y.givenNames) ||
+        byId(x, y)
     ),
-  findPerson: async ({ personId, ...scope }) =>
-    structuredClone(personsOf(memory, scope)?.get(personId)),
-  listPersons: async scope =>
-    structuredClone(
-      failIfListed(memory, scope, [
-        ...(personsOf(memory, scope)?.values() ?? []),
-      ])
-    )
-      .sort(
-        (x, y) =>
-          compare(x.surname, y.surname) ||
-          compare(x.givenNames, y.givenNames) ||
-          compare(x.id, y.id)
-      )
-      .slice(0, MAX_LISTED),
-  pagePersons: async ({ after, ...scope }) =>
-    pageOf(memory, scope, personsOf(memory, scope), after, parsePersonId),
-  updatePerson: async ({ person, version, ...scope }) =>
-    updated(
-      memory,
-      scope,
-      personsOf(memory, scope),
-      person.id,
-      person,
-      version
-    ),
-});
+    listPlaces: places.list(MAX_PLACES),
+    listRelationships: relationships.list(MAX_RELATIONSHIPS),
+    pagePersons: persons.page,
+    pagePins: async ({ after, ...scope }) =>
+      (await pins.page({ ...scope, after })).map(pin => ({
+        ...pin,
+        span: withSpan(memory, scope, pin).span,
+      })),
+    pagePlaces: places.page,
+    pageRelationships: relationships.page,
+  };
+};
+
+const personMethods = (
+  memory: Memory
+): Pick<TreeStore, 'addPerson' | 'updatePerson'> => {
+  const { persons } = kindsOf(memory);
+
+  return {
+    // `findPerson` and `updatePerson` look up the id as sent, so a Person keeps that id.
+    addPerson: async ({ person, ...scope }) =>
+      persons.add(
+        scope,
+        parsePersonId(person.id) === undefined ? undefined : person.id,
+        person
+      ),
+    updatePerson: ({ person, version, ...scope }) =>
+      persons.update(scope, person.id, { input: person, version }),
+  };
+};
 
 const relationshipMethods = (
   memory: Memory
-): Pick<
-  TreeStore,
-  | 'addRelationship'
-  | 'findRelationship'
-  | 'listRelationships'
-  | 'pageRelationships'
-  | 'updateRelationship'
-> => ({
-  addRelationship: async ({ relationship, ...scope }) =>
-    savedOrNotFound(
-      added(
-        memory,
+): Pick<TreeStore, 'addRelationship' | 'updateRelationship'> => {
+  const { relationships } = kindsOf(memory);
+
+  return {
+    addRelationship: async ({ relationship, ...scope }) =>
+      savedOrNotFound(
+        relationships.add(
+          scope,
+          joinable(memory, scope, relationship),
+          relationship
+        )
+      ),
+    updateRelationship: ({ relationship, version, ...scope }) =>
+      relationships.update(
         scope,
-        relationshipsOf(memory, scope),
         joinable(memory, scope, relationship),
-        relationship
-      )
-    ),
-  findRelationship: async ({ relationshipId, ...scope }) =>
-    structuredClone(
-      relationshipsOf(memory, scope)?.get(
-        parseRelationshipId(relationshipId) as RelationshipId
-      )
-    ),
-  listRelationships: async scope =>
-    structuredClone(
-      failIfListed(memory, scope, [
-        ...(relationshipsOf(memory, scope)?.values() ?? []),
-      ])
-    )
-      .sort((x, y) => compare(x.id, y.id))
-      .slice(0, MAX_RELATIONSHIPS),
-  pageRelationships: async ({ after, ...scope }) =>
-    pageOf(
-      memory,
-      scope,
-      relationshipsOf(memory, scope),
-      after,
-      parseRelationshipId
-    ),
-  updateRelationship: async ({ relationship, version, ...scope }) =>
-    updated(
-      memory,
-      scope,
-      relationshipsOf(memory, scope),
-      joinable(memory, scope, relationship),
-      relationship,
-      version,
-      saved =>
-        saved.type === relationship.type &&
-        endsOf(saved).join() === endsOf(relationship).join()
-    ),
-});
+        { input: relationship, version },
+        saved =>
+          saved.type === relationship.type &&
+          endsOf(saved).join() === endsOf(relationship).join()
+      ),
+  };
+};
 
 const placeMethods = (
   memory: Memory
-): Pick<
-  TreeStore,
-  'addPlace' | 'findPlace' | 'listPlaces' | 'pagePlaces' | 'updatePlace'
-> => ({
-  addPlace: async ({ place, ...scope }) =>
-    savedOrNotFound(
-      added(
-        memory,
-        scope,
-        placesOf(memory, scope),
-        parsePlaceId(place.id),
-        place
-      )
-    ),
-  findPlace: async ({ placeId, ...scope }) =>
-    structuredClone(
-      placesOf(memory, scope)?.get(parsePlaceId(placeId) as PlaceId)
-    ),
-  listPlaces: async scope =>
-    structuredClone(
-      failIfListed(memory, scope, [
-        ...(placesOf(memory, scope)?.values() ?? []),
-      ])
-    )
-      .sort((x, y) => compare(x.id, y.id))
-      .slice(0, MAX_PLACES),
-  pagePlaces: async ({ after, ...scope }) =>
-    pageOf(memory, scope, placesOf(memory, scope), after, parsePlaceId),
-  updatePlace: async ({ place, version, ...scope }) =>
-    updated(
-      memory,
-      scope,
-      placesOf(memory, scope),
-      parsePlaceId(place.id),
-      place,
-      version
-    ),
-});
+): Pick<TreeStore, 'addPlace' | 'updatePlace'> => {
+  const { places } = kindsOf(memory);
+
+  return {
+    addPlace: async ({ place, ...scope }) =>
+      savedOrNotFound(places.add(scope, parsePlaceId(place.id), place)),
+    updatePlace: ({ place, version, ...scope }) =>
+      places.update(scope, parsePlaceId(place.id), { input: place, version }),
+  };
+};
 
 /** The names of one Place with its `version`, or undefined for a Place that the scope does not hold. */
 const namesOfPlace = (
@@ -618,9 +624,7 @@ const placeNameMethods = (
     const raised = updated(
       memory,
       scope,
-      places,
-      id,
-      current as Place,
+      { id, input: current as Place, rows: places },
       version
     );
 
@@ -707,65 +711,49 @@ const placedPin = async <Refusal extends 'conflict' | 'not-found'>(
   return saved;
 };
 
-const savePinIn = async (
-  memory: Memory,
-  { pin, ...scope }: { pin: PinInput } & TreeScope
-): Promise<Result<Pin, 'not-found'>> => {
-  const pinned = pinnable(memory, scope, pin);
-
-  return savedOrNotFound(
-    added(memory, scope, pinsOf(memory, scope), pinned?.id, pinned ?? pin)
-  );
-};
-
-const replacePinIn = async (
-  memory: Memory,
-  { pin, version, ...scope }: { pin: PinInput; version: number } & TreeScope
-): Promise<Result<Pin, 'conflict' | 'not-found'>> => {
-  const pinned = pinnable(memory, scope, pin);
-
-  return updated(
-    memory,
-    scope,
-    pinsOf(memory, scope),
-    pinned?.id,
-    pinned ?? pin,
-    version
-  );
-};
-
 const pinMethods = (
   memory: Memory
 ): Pick<
   TreeStore,
   | 'addPin'
   | 'addPinAt'
-  | 'findPin'
   | 'listPersonPins'
   | 'listPins'
   | 'listPinsOn'
-  | 'pagePins'
   | 'updatePin'
   | 'updatePinAt'
 > => {
-  const savePin = (input: { pin: PinInput } & TreeScope) =>
-    savePinIn(memory, input);
-  const replacePin = (input: { pin: PinInput; version: number } & TreeScope) =>
-    replacePinIn(memory, input);
+  const { pins } = kindsOf(memory);
+
+  const savePin = async (scope: TreeScope, pin: PinInput) => {
+    const pinned = pinnable(memory, scope, pin);
+
+    return savedOrNotFound(pins.add(scope, pinned?.id, pinned ?? pin));
+  };
+
+  const replacePin = (scope: TreeScope, pin: PinInput, version: number) => {
+    const pinned = pinnable(memory, scope, pin);
+
+    return pins.update(scope, pinned?.id, { input: pinned ?? pin, version });
+  };
+
+  /** Runs `write` for a Pin that may name its saved Place. */
+  const atSaved = <Refusal extends 'conflict' | 'not-found'>(
+    scope: TreeScope,
+    { name, placeId }: { name?: string; placeId?: PlaceId },
+    write: () => Promise<Result<Pin, Refusal>>
+  ): Promise<Result<Pin, 'conflict' | Refusal>> =>
+    name === undefined || placeId === undefined
+      ? write()
+      : namedPin(memory, scope, { name, placeId }, write);
 
   return {
-    addPin: async ({ name, pin, ...scope }) =>
-      name === undefined || pin.placeId === undefined
-        ? savePin({ ...scope, pin })
-        : namedPin(memory, scope, { name, placeId: pin.placeId }, () =>
-            savePin({ ...scope, pin })
-          ),
-    addPinAt: async ({ name, pin, place, ...scope }) =>
+    addPin: ({ name, pin, ...scope }) =>
+      atSaved(scope, { name, placeId: pin.placeId }, () => savePin(scope, pin)),
+    addPinAt: ({ name, pin, place, ...scope }) =>
       placedPin(memory, scope, { name, place }, () =>
-        savePin({ ...scope, pin: { ...pin, placeId: place.id } })
+        savePin(scope, { ...pin, placeId: place.id })
       ),
-    findPin: async ({ pinId, ...scope }) =>
-      structuredClone(pinsOf(memory, scope)?.get(parsePinId(pinId) as PinId)),
     listPersonPins: async ({ personId, ...scope }) =>
       spanned(memory, scope, { personId }).map(({ pin, span }) => ({
         ...pin,
@@ -775,23 +763,13 @@ const pinMethods = (
       spanned(memory, scope).map(({ pin, span }) => ({ ...pin, span })),
     listPinsOn: async ({ day, ...scope }) =>
       spanned(memory, scope, { day }).map(({ pin }) => pin),
-    pagePins: async ({ after, ...scope }) =>
-      pageOf(memory, scope, pinsOf(memory, scope), after, parsePinId).map(
-        pin => ({ ...pin, span: withSpan(memory, scope, pin).span })
+    updatePin: ({ name, pin, version, ...scope }) =>
+      atSaved(scope, { name, placeId: pin.placeId }, () =>
+        replacePin(scope, pin, version)
       ),
-    updatePin: async ({ name, pin, version, ...scope }) =>
-      name === undefined || pin.placeId === undefined
-        ? replacePin({ ...scope, pin, version })
-        : namedPin(memory, scope, { name, placeId: pin.placeId }, () =>
-            replacePin({ ...scope, pin, version })
-          ),
-    updatePinAt: async ({ name, pin, place, version, ...scope }) =>
+    updatePinAt: ({ name, pin, place, version, ...scope }) =>
       placedPin(memory, scope, { name, place }, () =>
-        replacePin({
-          ...scope,
-          pin: { ...pin, placeId: place.id },
-          version,
-        })
+        replacePin(scope, { ...pin, placeId: place.id }, version)
       ),
   };
 };
@@ -811,6 +789,7 @@ export const memoryStore = (
 
   return {
     ...accountMethods(memory),
+    ...readMethods(memory),
     ...personMethods(memory),
     ...pinMethods(memory),
     ...placeMethods(memory),

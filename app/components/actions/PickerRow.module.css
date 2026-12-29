@@ -13,9 +13,3 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 }
-
-.name {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}

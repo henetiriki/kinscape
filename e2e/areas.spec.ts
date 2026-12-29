@@ -2,13 +2,12 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import type { TestWindow } from '@ks/e2e/types';
-
 import {
+  centreOn,
   clickPopup,
   emptyPoint,
-  goTo,
   hideSeededPins,
+  openMapAt,
   politiesDrawnIn,
   redrawTimes,
 } from '@ks/e2e/map-points';
@@ -36,29 +35,13 @@ const AREAS: { at: [number, number]; name: string; polity: string }[] = [
 
 const AREA_LAYERS = ['area-fills', 'area-labels', 'area-lines'];
 
-const centreOn = (page: Page, centre: [number, number], zoom: number) =>
-  page.evaluate(
-    ([at, level]) => {
-      const { kinscapeMap: map } = window as unknown as TestWindow;
-
-      map.jumpTo({ center: at, zoom: level });
-
-      const { left, top } = map.getContainer().getBoundingClientRect();
-      const { x, y } = map.project(at);
-
-      return { x: left + x, y: top + y };
-    },
-    [centre, zoom] as const
-  );
-
 /** The map on 1800, over the eastern frontier, centred on `at`. Gives the page point of `at`. */
 const openAt1800 = async (
   page: Page,
   { at, polity }: Pick<(typeof AREAS)[number], 'at' | 'polity'> = AREAS[0]
 ) => {
   await hideSeededPins(page);
-  await page.goto('/');
-  await goTo(page, '1800');
+  await openMapAt(page, '1800');
 
   const point = await centreOn(page, at, 8);
 
@@ -117,8 +100,7 @@ test('"Polities" off keeps the areas', async ({ page }) => {
 
 // MAP-06: the Ndlambe and the Gqunukhwebe hold one shape in 1800, so both labels want one point.
 test('two areas that overlap show both labels', async ({ page }) => {
-  await page.goto('/');
-  await goTo(page, '1800');
+  await openMapAt(page, '1800');
   await centreOn(page, [26.3, -33.4], 7);
   await settled(page);
   await expect
@@ -130,8 +112,7 @@ test('two areas that overlap show both labels', async ({ page }) => {
 test('the four Table Bay groups show their names at zoom 9', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1652-04-06');
+  await openMapAt(page, '1652-04-06');
   await centreOn(page, [18.7, -33.65], 9);
   await settled(page);
   await expect

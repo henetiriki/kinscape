@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PersonPanelView } from '@ks/features/map/types';
 import type { PersonSummary } from '@ks/lib/domain/persons/types';
 
+import { clickButton } from '@ks/features/map/components/__tests__/button-steps';
 import {
   PersonPanel,
   PersonSheet,
@@ -85,7 +86,7 @@ describe('PersonPanel states', () => {
     screen.getByText("The pins didn't load.");
     screen.getByRole('heading', { level: 3, name: 'Maria Rossouw' });
     expect(screen.queryByText(/\d{4}/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    clickButton('Try again');
 
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
@@ -140,7 +141,7 @@ describe('PersonPanel states', () => {
     const onClose = vi.fn();
 
     show({ onClose, view });
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    clickButton('Close');
     fireEvent.keyDown(screen.getByRole('complementary'), { key: 'Escape' });
 
     expect(onClose).toHaveBeenCalledTimes(2);
@@ -214,17 +215,6 @@ describe('PersonPanel', () => {
   });
 
   // EXP-05
-  it('runs onSelect with the Pin of the clicked row', () => {
-    const onSelect = vi.fn();
-
-    show({ onSelect });
-    fireEvent.click(screen.getByRole('button', { name: 'Birth, about 1850' }));
-
-    expect(onSelect).toHaveBeenCalledTimes(1);
-    expect(onSelect).toHaveBeenCalledWith(MARIA_PINS[0]);
-  });
-
-  // EXP-05
   it('gives each row "Edit" with onEdit, and none without it', () => {
     const onEdit = vi.fn();
     const { unmount } = show({ onEdit });
@@ -238,16 +228,6 @@ describe('PersonPanel', () => {
 
     show();
     expect(screen.queryByRole('button', { name: /^Edit/ })).toBeNull();
-  });
-
-  // EXP-05
-  it('runs onClose on Close', () => {
-    const onClose = vi.fn();
-
-    show({ onClose });
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-
-    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   // EXP-05
@@ -291,6 +271,32 @@ const sheet = (
     />
   );
 
+describe.each([
+  ['PersonPanel', show],
+  ['PersonSheet', sheet],
+])('%s', (_name, draw) => {
+  // EXP-05
+  it('runs onSelect with the Pin of the clicked row', () => {
+    const onSelect = vi.fn();
+
+    draw({ onSelect });
+    clickButton('Birth, about 1850');
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith(MARIA_PINS[0]);
+  });
+
+  // EXP-05
+  it('runs onClose on Close', () => {
+    const onClose = vi.fn();
+
+    draw({ onClose });
+    clickButton('Close');
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('PersonSheet', () => {
   // EXP-05, NFR-05
   it('shows the name, the life dates and the rows, with no "Edit"', () => {
@@ -300,16 +306,6 @@ describe('PersonSheet', () => {
     screen.getByText('1850 – 1921');
     screen.getByRole('button', { name: 'Birth, about 1850' });
     expect(screen.queryByRole('button', { name: /^Edit/ })).toBeNull();
-  });
-
-  // EXP-05
-  it('runs onSelect with the Pin of the clicked row', () => {
-    const onSelect = vi.fn();
-
-    sheet({ onSelect });
-    fireEvent.click(screen.getByRole('button', { name: 'Birth, about 1850' }));
-
-    expect(onSelect).toHaveBeenCalledWith(MARIA_PINS[0]);
   });
 
   // EXP-05
@@ -343,7 +339,7 @@ describe('PersonSheet', () => {
 
     sheet({}, { onRetry, state: 'failed' });
     screen.getByText("Couldn't load the pins");
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    clickButton('Try again');
 
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
@@ -357,16 +353,6 @@ describe('PersonSheet', () => {
 
     expect(screen.getByText('Maria Rossouw has no pins yet.')).toBeVisible();
     expect(screen.getByText('1850 – 1921')).toBeVisible();
-  });
-
-  // EXP-05
-  it('runs onClose on Close', () => {
-    const onClose = vi.fn();
-
-    sheet({ onClose });
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-
-    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   // EXP-05

@@ -12,9 +12,9 @@
 }
 
 /*
- * The count marker and the ocean group share the look of the drawn shape (`.shape`), the halo of
- * hover and pressed (`.haloed`), the focus ring (`.focusable`) and the ring of the open Pin
- * (`.openRing`). Each places and sizes them.
+ * The count marker and the ocean group share the look of the drawn shape (`.shape`), the focus
+ * ring (`.focusable`) and the ring of the open Pin (`.openRing`). Each places and sizes them. The
+ * halo of hover and pressed comes from `pin-disc.module.css`, as in the fan.
  */
 .shape {
   align-items: center;
@@ -26,28 +26,13 @@
   position: relative;
 }
 
-/* The halo of a Pin on the map. It is hidden until a state shows it. */
-.haloed::before {
-  background: var(--map-pin-halo-colour);
-  border-radius: var(--radius-full);
-  content: '';
-  display: none;
-  opacity: var(--map-pin-halo-opacity);
-  position: absolute;
-}
-
 .focusable:is(:focus-visible, [data-state='focus']) .shape {
-  box-shadow:
-    0 0 0 var(--focus-offset) var(--white),
-    0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--focus-ring);
+  box-shadow: var(--focus-rings);
 }
 
 .marker {
-  composes: target haloed focusable;
-  --disc: 32px; /* local: shape */
-  --disc-hover: calc(var(--disc) + var(--space-inset-2xs));
-  --disc-pressed: calc(var(--disc) - var(--space-inset-2xs));
-  --halo-pressed: calc(var(--disc) + 2 * var(--space-inset-2xs));
+  composes: target focusable;
+  composes: target halo focusRings markerSize from '@ks/features/map/components/pin-disc.module.css';
   cursor: pointer;
   width: var(--size-touch);
 }
@@ -56,45 +41,7 @@
 .disc {
   composes: shape;
   composes: label from '@ks/app/components/foundation/type-face.module.css';
-  border-radius: 50%;
-  height: var(--disc);
-  justify-content: center;
-  width: var(--disc);
-}
-
-@media (hover: hover) {
-  .marker:hover .disc {
-    height: var(--disc-hover);
-    width: var(--disc-hover);
-  }
-
-  .marker:hover::before {
-    display: block;
-    height: var(--size-halo-hover);
-    width: var(--size-halo-hover);
-  }
-}
-
-.marker[data-state='hover'] .disc {
-  height: var(--disc-hover);
-  width: var(--disc-hover);
-}
-
-.marker[data-state='hover']::before {
-  display: block;
-  height: var(--size-halo-hover);
-  width: var(--size-halo-hover);
-}
-
-.marker:is(:active, [data-state='active']) .disc {
-  height: var(--disc-pressed);
-  width: var(--disc-pressed);
-}
-
-.marker:is(:active, [data-state='active'])::before {
-  display: block;
-  height: var(--halo-pressed);
-  width: var(--halo-pressed);
+  composes: disc from '@ks/features/map/components/pin-disc.module.css';
 }
 
 /* The ring of the open Pin and its halo, drawn with the `map.selected` tokens of a single Pin. */
@@ -118,8 +65,7 @@
 /* The 32px disc is wider than the 22px Pin, so `--gap` puts the ring and its halo further out. */
 .ring {
   composes: openRing;
-  --gap: calc((var(--disc) - var(--map-pin-size) * 1px) / 2);
-
+  composes: gap from '@ks/features/map/components/pin-disc.module.css';
   height: calc(
     2 * var(--map-selected-radius) * 1px + var(--gap) * 2 +
       var(--map-selected-width) * 1px
@@ -142,16 +88,18 @@
   --pill-pressed: calc(var(--pill-base) - var(--space-inset-2xs));
   --pill: var(--pill-base);
   --pad: var(--space-inset-s);
+  --pad-hover: calc(var(--space-inset-s) + var(--space-inset-2xs) / 2);
   min-width: var(--size-touch);
 }
 
 .press {
   composes: focusable;
+  composes: focusRings from '@ks/features/map/components/pin-disc.module.css';
   cursor: pointer;
 }
 
 .frame {
-  composes: haloed;
+  composes: halo from '@ks/features/map/components/pin-disc.module.css';
   display: flex;
   position: relative;
 }
@@ -171,7 +119,7 @@
 
 @media (hover: hover) {
   .press:hover {
-    --pad: calc(var(--space-inset-s) + var(--space-inset-2xs) / 2);
+    --pad: var(--pad-hover);
     --pill: var(--pill-hover);
   }
 
@@ -181,7 +129,7 @@
 }
 
 .press[data-state='hover'] {
-  --pad: calc(var(--space-inset-s) + var(--space-inset-2xs) / 2);
+  --pad: var(--pad-hover);
   --pill: var(--pill-hover);
 }
 

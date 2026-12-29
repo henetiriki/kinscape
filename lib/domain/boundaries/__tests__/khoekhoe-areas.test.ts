@@ -7,14 +7,14 @@ import {
   areasAt,
   at,
   CAPE_TOWN,
-  DATA,
   drawnOf,
+  expectLowAndSourced,
   GRIQUATOWN,
   PEDDIE,
   PHILIPPOLIS,
   rowsAt,
+  startsOf,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
-import { fromDay } from '@ks/lib/domain/boundaries/model.mts';
 
 const APPROXIMATE = 'Approximate area';
 
@@ -60,11 +60,7 @@ describe('the Khoekhoe and northern areas', () => {
 
   // BND-10: a shape that starts on a day is one of the Polity.
   it.each(FIRST_DAYS)('starts a shape of %s on %s', (polity, _name, date) => {
-    expect(
-      NEW_AREAS.filter(area => area.polity === polity).map(({ validFrom }) =>
-        fromDay(validFrom)
-      )
-    ).toContain(date);
+    expect(startsOf(NEW_AREAS, polity)).toContain(date);
   });
 
   // BND-01
@@ -136,24 +132,12 @@ describe('the Khoekhoe and northern areas', () => {
 
   // NFR-08
   it('has low confidence and a source row for each new shape', () => {
-    const sources = new Set(DATA.sources.map(({ id }) => id));
-
     expect(NEW_AREAS).toHaveLength(32);
-    expect(new Set(NEW_AREAS.map(({ confidence }) => confidence))).toEqual(
-      new Set(['low'])
-    );
-    expect(
-      [...new Set(NEW_AREAS.map(({ source }) => source))].toSorted((a, b) =>
-        a.localeCompare(b)
-      )
-    ).toEqual([
+    expectLowAndSourced(NEW_AREAS, [
       'stow-native-races',
       'theal-history',
       'theal-history-1795',
       'theal-history-1873',
     ]);
-    for (const { source } of NEW_AREAS) {
-      expect(sources.has(source)).toBe(true);
-    }
   });
 });

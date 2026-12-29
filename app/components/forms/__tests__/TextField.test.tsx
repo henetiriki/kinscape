@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 
+import { expectErrorForHelper } from '@ks/app/components/forms/__tests__/field-error';
 import { TextField } from '@ks/app/components/forms/TextField';
 import { motion } from '@ks/design/tokens.generated.ts';
 
@@ -57,21 +58,10 @@ it('names a field whose label is hidden', () => {
 });
 
 it('shows an error in place of the helper text, with an icon and aria-invalid', () => {
-  render(
-    <TextField
-      error='Add the rest of the address.'
-      helper='Helper'
-      label='Email'
-    />
-  );
+  const texts = { error: 'Add the rest of the address.', helper: 'Helper' };
 
-  const input = screen.getByRole('textbox', { name: 'Email' });
-  const alert = screen.getByRole('alert');
-
-  expect(alert.textContent).toBe('Add the rest of the address.');
-  expect(screen.queryByText('Helper')).toBeNull();
-  expect(input.getAttribute('aria-invalid')).toBe('true');
-  expect(input.getAttribute('aria-describedby')).toBe(alert.id);
+  render(<TextField {...texts} label='Email' />);
+  expectErrorForHelper(screen.getByRole('textbox', { name: 'Email' }), texts);
   expect(
     screen.getAllByRole('img', { hidden: true }).map(icon => icon.dataset.icon)
   ).toContain('error');

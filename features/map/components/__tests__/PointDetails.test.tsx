@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
+import { clickButton } from '@ks/features/map/components/__tests__/button-steps';
 import { PointDetails } from '@ks/features/map/components/PointDetails';
 
 const POINT = { latitude: -26.2, longitude: 28.04 };
@@ -24,7 +25,7 @@ it('calls onClose from Close', () => {
   const onClose = vi.fn();
 
   render(<PointDetails onClose={onClose} point={POINT} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  clickButton('Close');
 
   expect(onClose).toHaveBeenCalledOnce();
 });

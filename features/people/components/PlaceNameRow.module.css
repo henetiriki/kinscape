@@ -7,9 +7,7 @@
   align-items: start;
   display: grid;
   gap: var(--space-gap-s);
-  grid-template-columns:
-    minmax(0, 1fr) var(--size-date-field) var(--size-date-field)
-    auto;
+  grid-template-columns: minmax(0, 1fr) repeat(2, var(--size-date-field)) auto;
   padding-inline-end: calc((var(--size-touch) - var(--size-control)) / 2);
 }
 

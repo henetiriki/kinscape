@@ -23,7 +23,7 @@ const writeSource = (tokens: unknown) =>
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'tokens-'));
   mkdirSync(join(root, 'design'));
-  mkdirSync(join(root, 'app'));
+  mkdirSync(join(root, 'app/components/foundation'), { recursive: true });
   writeSource({
     colour: {
       brand: {
@@ -43,17 +43,17 @@ it('generates the CSS and the TypeScript module from design/kinscape.tokens.json
   expect(outputs[OUTPUTS.ts]).toContain('"brand": "#264f29"');
 });
 
-it('writes app/tokens.css and design/tokens.generated.ts, and no other token file', async () => {
-  expect(Object.keys(OUTPUTS)).toEqual(['css', 'ts']);
+it('writes app/tokens.css, design/tokens.generated.ts and type-face.module.css, and no other token file', async () => {
+  expect(Object.keys(OUTPUTS)).toEqual(['css', 'ts', 'typeFace']);
   expect(await run(root)).toBe(0);
 
   const outputs = await generate(root);
 
   expect(Object.keys(outputs).toSorted()).toEqual(
-    [OUTPUTS.css, OUTPUTS.ts].toSorted()
+    Object.values(OUTPUTS).toSorted()
   );
 
-  for (const path of [OUTPUTS.css, OUTPUTS.ts]) {
+  for (const path of Object.values(OUTPUTS)) {
     expect(readFileSync(join(root, path), 'utf8')).toBe(outputs[path]);
   }
 });

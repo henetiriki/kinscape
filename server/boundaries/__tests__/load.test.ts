@@ -3,27 +3,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { UNIT_SQUARE } from '@ks/__tests__/boundary-data.ts';
 import { typeRow } from '@ks/lib/domain/boundaries/schemas.mts';
 import { writeFixture } from '@ks/server/boundaries/__tests__/write-fixture.ts';
 import {
   loadBoundaryData,
   loadCoastline,
 } from '@ks/server/boundaries/load.mts';
-
-const square = {
-  coordinates: [
-    [
-      [
-        [0, 0],
-        [1, 0],
-        [1, 1],
-        [0, 1],
-        [0, 0],
-      ],
-    ],
-  ],
-  type: 'MultiPolygon',
-};
 
 const props = {
   confidence: 'high',
@@ -44,7 +30,7 @@ const EMPTY = {
   types: [],
 };
 
-const feature = { geometry: square, properties: props, type: 'Feature' };
+const feature = { geometry: UNIT_SQUARE, properties: props, type: 'Feature' };
 
 const source = {
   attribution: 'a',
@@ -341,14 +327,14 @@ describe('loadBoundaryData', () => {
         feature,
         null,
         { type: 'Point' },
-        { geometry: square, type: 'Feature' },
+        { geometry: UNIT_SQUARE, type: 'Feature' },
         {
-          geometry: square,
+          geometry: UNIT_SQUARE,
           properties: { ...props, level: 'x' },
           type: 'Feature',
         },
         {
-          geometry: square,
+          geometry: UNIT_SQUARE,
           properties: { ...props, confidence: 'x' },
           type: 'Feature',
         },

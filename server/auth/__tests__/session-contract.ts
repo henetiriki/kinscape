@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { SessionStore } from '@ks/lib/domain/auth/types.ts';
+import type { MakeStore } from '@ks/server/auth/__tests__/types.ts';
 
 import { parseAccountId } from '@ks/lib/domain/ids/ids.mts';
+import { openWithClock, START } from '@ks/server/auth/__tests__/store-clock.ts';
 import {
   endSession,
   resumeSession,
@@ -14,7 +16,6 @@ export const ACCOUNT = parseAccountId('00000000-0000-4000-8000-0000000000a1')!;
 export const OTHER = parseAccountId('00000000-0000-4000-8000-0000000000a2')!;
 
 const DAY = 86_400_000;
-const START = new Date('2030-01-01T00:00:00Z');
 
 const hashOf = (token: string) =>
   createHash('sha256').update(token).digest('hex');
@@ -41,41 +42,23 @@ const startOtherThenAccount = async (
 
 /** Runs `step` on days 20, 40, 60 and 80. */
 const atEachStep = async (
-  day: (n: number) => void,
+  at: (n: number) => void,
   step: () => Promise<unknown>
 ) => {
   for (const n of [20, 40, 60, 80]) {
-    day(n);
+    at(n);
     await step();
   }
 };
 
-type Made = { close: () => Promise<void>; store: SessionStore };
-
 /** The session rules over any store; the factory seeds Accounts `ACCOUNT` and `OTHER`. */
-export const runSessionContract = (name: string, make: () => Promise<Made>) => {
+export const runSessionContract = (
+  name: string,
+  make: MakeStore<SessionStore>
+) => {
   // NFR-03
   describe(`sessions on ${name}`, () => {
-    let made: Made | undefined;
-    let time = START.getTime();
-
-    const setup = async () => {
-      made = await make();
-      time = START.getTime();
-
-      return {
-        day: (n: number) => {
-          time = START.getTime() + n * DAY;
-        },
-        now: () => new Date(time),
-        store: made.store,
-      };
-    };
-
-    afterEach(async () => {
-      await made?.close();
-      made = undefined;
-    });
+    const setup = openWithClock(make, DAY);
 
     it('stores the token’s SHA-256, not the token', async () => {
       const { now, store } = await setup();
@@ -102,42 +85,42 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
     });
 
     it('accepts a session used within 30 days, and renews it', async () => {
-      const { day, now, store } = await setup();
+      const { at, now, store } = await setup();
       const token = await startAccount(store, now);
 
-      day(29);
+      at(29);
       expect(await resumeSession(store, now, token)).toBeDefined();
-      day(58);
+      at(58);
       expect(await resumeSession(store, now, token)).toBeDefined();
     });
 
     it('refuses a session last used 31 days ago and deletes its row', async () => {
-      const { day, now, store } = await setup();
+      const { at, now, store } = await setup();
       const token = await startAccount(store, now);
 
-      day(31);
+      at(31);
       expect(await resumeSession(store, now, token)).toBeUndefined();
-      day(0);
+      at(0);
       expect(await resumeSession(store, now, token)).toBeUndefined();
     });
 
     it('refuses a session created 91 days ago, however often used', async () => {
-      const { day, now, store } = await setup();
+      const { at, now, store } = await setup();
       const token = await startAccount(store, now);
 
-      await atEachStep(day, async () => {
+      await atEachStep(at, async () => {
         expect(await resumeSession(store, now, token)).toBeDefined();
       });
 
-      day(91);
+      at(91);
       expect(await resumeSession(store, now, token)).toBeUndefined();
     });
 
     it('does not let renewal pass the 90-day cap', async () => {
-      const { day, now, store } = await setup();
+      const { at, now, store } = await setup();
       const token = await startAccount(store, now);
 
-      await atEachStep(day, () => resumeSession(store, now, token));
+      await atEachStep(at, () => resumeSession(store, now, token));
 
       const hash = hashOf(token);
 
@@ -180,8 +163,8 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
     });
 
     it('deletes a row whose expiry is exactly the time a session starts', async () => {
-      const { day, now, store } = await setup();
-      const oldHash = await startOtherThenAccount(store, now, () => day(30));
+      const { at, now, store } = await setup();
+      const oldHash = await startOtherThenAccount(store, now, () => at(30));
 
       expect(await store.find(oldHash)).toBeUndefined();
     });
@@ -204,15 +187,15 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
     });
 
     it('refuses a session at the moment it expires', async () => {
-      const { day, now, store } = await setup();
+      const { at, now, store } = await setup();
       const token = await startAccount(store, now);
 
-      day(30);
+      at(30);
       expect(await resumeSession(store, now, token)).toBeUndefined();
     });
 
     it('refuses a session at the moment it is 90 days old, whatever its expiry', async () => {
-      const { day, now, store } = await setup();
+      const { at, now, store } = await setup();
       const token = 'a'.repeat(43);
       const tokenHash = hashOf(token);
 
@@ -225,14 +208,14 @@ export const runSessionContract = (name: string, make: () => Promise<Made>) => {
       });
 
       // No resume before day 90: a resume renews the expiry, and the 90-day cap then ends the session.
-      day(90);
+      at(90);
       expect(await resumeSession(store, now, token)).toBeUndefined();
       expect(await store.find(tokenHash)).toBeUndefined();
     });
 
     it('deletes every expired row when a session starts', async () => {
-      const { day, now, store } = await setup();
-      const oldHash = await startOtherThenAccount(store, now, () => day(40));
+      const { at, now, store } = await setup();
+      const oldHash = await startOtherThenAccount(store, now, () => at(40));
 
       expect(await store.find(oldHash)).toBeUndefined();
     });

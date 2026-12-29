@@ -10,11 +10,11 @@
 .checkbox {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
   composes: hitArea from '@ks/app/components/foundation/hit-area.module.css';
+  composes: outline from '@ks/app/components/foundation/outline.module.css';
   appearance: none;
   background: var(--surface);
-  border: var(--border-hairline) solid var(--field-border);
+  border-color: var(--field-border);
   border-radius: var(--radius-small);
-  box-sizing: border-box;
   cursor: pointer;
   grid-area: 1 / 1;
   height: var(--size-checkbox);
@@ -44,14 +44,14 @@
 }
 
 @media (hover: hover) {
-  .checkbox:hover:not(:disabled) {
-    background: var(--surface-2);
-    border-color: var(--brand);
-  }
-
   .checkbox:checked:hover:not(:disabled) {
     background: var(--brand-hover);
     border-color: var(--brand-hover);
+  }
+
+  .checkbox:hover:not(:checked, :disabled) {
+    background: var(--surface-2);
+    border-color: var(--brand);
   }
 }
 
@@ -65,7 +65,7 @@
   border-color: var(--brand-hover);
 }
 
-.checkbox:is(:active:not(:disabled), [data-state='active']) {
+.checkbox:is([data-state='active'], :active:not(:disabled)) {
   background: var(--brand-tint);
   border-color: var(--brand);
 }

@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { EVENT_TYPES, MAX_PINS } from '@ks/lib/domain/pins/schemas.mts';
-import { scriptDb } from '@ks/scripts/__tests__/script-db';
+import {
+  expectOpensDirectUrl,
+  scriptDb,
+} from '@ks/scripts/__tests__/script-db';
 import { idOf, run, SEED } from '@ks/scripts/seed-ci.mts';
 import { SYNTHETIC } from '@ks/server/auth/synthetic.mts';
 import { databaseStore } from '@ks/server/trees/database-store.mts';
@@ -17,12 +20,8 @@ const NONE = { persons: 0, pinOwners: 0, pins: 0, places: 0 };
 describe('seed-ci run', () => {
   it('inserts the SYNTHETIC Account and Tree with their fixed ids over the direct URL', async () => {
     const db = await migrated();
-    const open = vi.fn(() => db);
 
-    expect(await run(env, open, NONE)).toBe(0);
-    expect(open).toHaveBeenCalledExactlyOnceWith(
-      'postgres://direct@localhost/db'
-    );
+    await expectOpensDirectUrl(db, open => run(env, open, NONE));
 
     const store = databaseStore(db);
 

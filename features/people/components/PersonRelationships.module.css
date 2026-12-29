@@ -5,22 +5,16 @@
 }
 
 .heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap-2xs);
+  composes: titles from '@ks/app/components/foundation/flex.module.css';
 }
 
 .group {
-  background: var(--surface);
-  border: var(--border-hairline) solid var(--line);
-  border-radius: var(--radius-panel);
+  composes: card from '@ks/features/people/components/people-parts.module.css';
   overflow: hidden;
 }
 
 .head {
-  align-items: center;
-  box-sizing: border-box;
-  display: flex;
+  composes: bar from '@ks/app/components/foundation/flex.module.css';
   gap: var(--space-gap-m);
   height: var(--size-row-xl);
   justify-content: space-between;

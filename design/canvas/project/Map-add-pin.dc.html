@@ -32,7 +32,7 @@ class Component extends DCLogic {
     if (!React || !K) return {};
 
     const h = React.createElement;
-    const { drawn, mount, toastBox } = window.KinScapeBoard;
+    const board = window.KinScapeBoard;
     const noop = () => {};
     const variant = this.props.variant ?? 'add-button';
     // The click popup, and the looks that start from it or from the default board: no panel form.
@@ -116,7 +116,7 @@ class Component extends DCLogic {
     const field = (Part, props) => h(Part, Object.assign({ autoComplete: 'off', spellCheck: false }, props));
     const person = variant === 'form-no-people'
       ? h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } },
-        mount(TEXT('label', 'Person')),
+        board.mount(TEXT('label', 'Person')),
         h(K.NoticeCard, { actions: [{ href: 'Person-new.dc.html', label: 'Add a person' }], icon: 'people', title: 'No people yet' }, 'Add a person before you add a pin.'))
       : h(K.PersonField, { defaultPerson: values.person ? PEOPLE[0] : undefined, error: errors ? 'Choose a person.' : undefined, onChange: noop, people: PEOPLE });
     const event = h(K.SelectField, { 'aria-required': 'true', defaultValue: values.event, error: errors ? 'Choose an event type.' : undefined, label: 'Event type', options: eventOptions });
@@ -133,7 +133,7 @@ class Component extends DCLogic {
     const address = field(K.TextField, { defaultValue: addressText, error: errors ? 'Use 500 characters or fewer.' : undefined, label: 'Address as recorded' });
     const precision = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } },
       h(K.SelectField, { defaultValue: values.precision, disabled: fixedPlace, label: 'Precision', options: precisionOptions }),
-      fixedPlace ? mount(TEXT('small', 'This is the precision of the Place.', 'p')) : null);
+      fixedPlace ? board.mount(TEXT('small', 'This is the precision of the Place.', 'p')) : null);
     const sources = h(K.TextAreaField, { defaultValue: errors ? LONG : values.sources, error: errors ? 'Use 10,000 characters or fewer.' : undefined, label: 'Sources', rows: 2 });
     const notes = h(K.TextAreaField, { defaultValue: errors ? LONG : values.notes, error: errors ? 'Use 10,000 characters or fewer.' : undefined, label: 'Notes', rows: 2 });
 
@@ -152,7 +152,7 @@ class Component extends DCLogic {
 
     if (variant === 'place-fixed') {
       // After "Add a pin here" on a named Place, the name is text that the user cannot edit.
-      placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } }, mount(TEXT('label', 'Place name') + TEXT('body', 'Example Farm', 'p')));
+      placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } }, board.mount(TEXT('label', 'Place name') + TEXT('body', 'Example Farm', 'p')));
     } else if (isForm) {
       // Every other form has the field. Only the place-* variants and `edit-place` fill it (D8).
       placeName = h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-gap-xs)' } },
@@ -203,13 +203,13 @@ class Component extends DCLogic {
 
     if (loading) {
       body = [['Person', 'm'], ['Event type', 's'], ['Date', 's'], ['Place name', 'm'], ['Coordinates', 'm'], ['Address as recorded', 'l'], ['Precision', 'xs']].map(([name, width]) => loadingField(name, width, false)).concat([loadingField('Sources', 'l', true), loadingField('Notes', 'l', true)]).join('');
-      body = mount(body);
+      body = board.mount(body);
     } else if (loadFailed) {
       body = h(React.Fragment, null,
-        mount(`<x-import component-from-global-scope="KinScape.Alert" tone="error" title="Couldn't load this Pin">The details didn't load.</x-import><div style="display: flex">${BUTTON('Try again', 'secondary')}</div>`));
+        board.mount(`<x-import component-from-global-scope="KinScape.Alert" tone="error" title="Couldn't load this Pin">The details didn't load.</x-import><div style="display: flex">${BUTTON('Try again', 'secondary')}</div>`));
     } else {
       body = h(React.Fragment, null,
-        variant === 'form-save-failed' ? mount(`<x-import component-from-global-scope="KinScape.Alert" tone="error" title="Couldn't save the pin">Your values are still here. Try again.</x-import>`) : null,
+        variant === 'form-save-failed' ? board.mount(`<x-import component-from-global-scope="KinScape.Alert" tone="error" title="Couldn't save the pin">Your values are still here. Try again.</x-import>`) : null,
         person, event, date, placeName, noPlaceBox, noPlaceOn ? null : coordinates, hasLookup ? addressWithLookup : address, noPlaceOn ? null : precision, sources, notes);
     }
 
@@ -221,9 +221,9 @@ class Component extends DCLogic {
     // The Results form shows the body scrolled to its end: a snapshot keeps no scroll offset, so the column keeps its end in view instead.
     const formPanel = h(K.Surface, { className: 'pin-panel', level: 'raised' },
       h('aside', { 'aria-busy': busy ? 'true' : undefined, 'aria-labelledby': 'pin-panel-title', style: { display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' } },
-        mount(`<div style="padding: var(--space-inset-l) var(--space-inset-l) var(--space-inset-xs)">${TEXT('h2', editing ? 'Edit a pin' : 'Add a pin', 'h2', ' id="pin-panel-title"')}</div>`),
+        board.mount(`<div style="padding: var(--space-inset-l) var(--space-inset-l) var(--space-inset-xs)">${TEXT('h2', editing ? 'Edit a pin' : 'Add a pin', 'h2', ' id="pin-panel-title"')}</div>`),
         h('div', { style: { display: 'flex', flexDirection: 'column', flex: 1, gap: 'var(--space-gap-s)', justifyContent: variant === 'lookup-results' ? 'flex-end' : undefined, minHeight: 0, overflowY: 'auto', padding: '0 var(--space-inset-l) var(--space-inset-m)' } }, body),
-        mount(`<div style="display: flex; gap: var(--space-gap-xs); padding: var(--space-inset-m) var(--space-inset-l) var(--space-inset-l); border-top: var(--border-hairline) solid var(--line)">${footer}</div>`)));
+        board.mount(`<div style="display: flex; gap: var(--space-gap-xs); padding: var(--space-inset-m) var(--space-inset-l) var(--space-inset-l); border-top: var(--border-hairline) solid var(--line)">${footer}</div>`)));
 
     // The Add a pin button sits in the `action` slot of MapLayout, 12px left of the account control. The panel has replaced it on the form variants.
     const action = variant === 'add-button' || variant === 'saved-toast' || clickLook ? h(K.AddPinButton) : undefined;
@@ -234,12 +234,9 @@ class Component extends DCLogic {
     const clickPopup = h(K.ClickPopup, { chain, onAdd: noop, onClose: noop, point: POINTS[variant] ?? { latitude: -28.74, longitude: 25.31 }, x: E.x, y: E.y });
 
     // The toast after a Pin save, where the `toast` slot of MapShell puts it: bottom centre of the free map area, above the dock. It names the Polity of each chain row.
-    const toast = toastBox(h(K.Toast, { tone: 'success' }, 'Pin saved. Transvaal, Union of South Africa'));
+    const toast = board.toastBox(h(K.Toast, { tone: 'success' }, 'Pin saved. Transvaal, Union of South Africa'));
 
-    // A single Pin on the map, as the layer draws it: the glyph in --pin with a white halo.
-    const pin = (x, y) => `<path transform="translate(${x - 11} ${y - 11}) scale(0.9167)" d="M6 18V6H18V18Z" fill="#9A3B12" stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>`;
-    const selected = at => `<circle cx="${at.x}" cy="${at.y}" r="16" fill="none" stroke="#264F29" stroke-width="2.5"></circle><circle cx="${at.x}" cy="${at.y}" r="20.5" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"></circle>`;
-    const others = [pin(1150, 318), pin(1262, 566), pin(560, 250)].join('');
+    const others = [board.pinAt(1150, 318), board.pinAt(1262, 566), board.pinAt(560, 250)].join('');
 
     let below = others;
     let above = null;
@@ -251,89 +248,17 @@ class Component extends DCLogic {
     } else if (variant === 'saved-toast') {
       above = toast;
     } else if (newPoint) {
-      below += pin(E.x, E.y) + selected(E);
+      below += board.pinAt(E.x, E.y) + board.selectedRing(E);
     } else if (onPin) {
-      below += pin(P.x, P.y) + selected(P);
+      below += board.pinAt(P.x, P.y) + board.selectedRing(P);
     }
-
-    const label = 'Map of South Africa on 1901 around Example Farm in the Orange Free State';
-    const svg = `<svg viewBox="292.7 363.2 654.5 409.1" width="1440" height="900" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="${label}">
-    <defs>
-      <filter id="hsP" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="5" seed="11"></feTurbulence>
-        <feDiffuseLighting surfaceScale="3" lighting-color="#ffffff" diffuseConstant="1.1"><feDistantLight azimuth="315" elevation="38"></feDistantLight></feDiffuseLighting>
-      </filter>
-      <pattern id="hatchP" patternUnits="userSpaceOnUse" width="4.1" height="4.1" patternTransform="rotate(45)"><rect width="1.4" height="4.1" fill="#8B4A1C" fill-opacity="0.34"></rect></pattern>
-      <path id="rvp-vaal" d="M691 445 L714 429 L770 389 L808 381"></path>
-      <path id="rvp-orange" d="M665 575 L706 608 L733 600 L772 611"></path>
-    </defs>
-    <rect x="200" y="300" width="800" height="560" fill="#C9D5D2"></rect>
-    <path id="landP" d="M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 L63 0 L234 488 Z" fill="#E9EBE2"></path>
-    <clipPath id="landClipP"><path d="M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 L63 0 L234 488 Z"></path></clipPath>
-    <path d="M234 488 L283 495 L325 504 L368 507 L399 486 L420 474 L420 256 L441 306 L456 383 L515 372 L567 330 L620 306 L672 318 L714 312 L703 366 L690 414 L691 445 L694 472 L684 500 L634 547 L665 575 L706 608 L733 600 L772 611 L798 603 L808 600 L840 611 L877 594 L903 567 L924 594 L955 635 L945 645 L921 668 L892 699 L866 726 L835 751 L814 765 L782 786 L761 795 L722 798 L714 808 L682 809 L674 822 L640 817 L598 813 L580 815 L557 812 L532 821 L504 833 L478 834 L446 837 L420 860 Z" fill="#D3DCC4"></path>
-    <path d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z" fill="#E3D2B2"></path>
-    <path d="M691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L935 438 L1005 402 L1048 327 L1047 240 L1013 115 L756 255 L714 312 L703 366 L690 414 Z" fill="#D9CFBA"></path>
-    <path d="M790 552 L811 531 L840 501 L872 484 L898 504 L916 534 L903 567 L877 594 L840 611 L808 600 L788 582 Z" fill="#D9CFD9"></path>
-    <g fill="url(#hatchP)">
-      <path d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"></path>
-      <path d="M691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L935 438 L1005 402 L1048 327 L1047 240 L1013 115 L756 255 L714 312 L703 366 L690 414 Z"></path>
-    </g>
-    <g clip-path="url(#landClipP)"><rect x="200" y="300" width="800" height="560" filter="url(#hsP)" style="mix-blend-mode: multiply" opacity="0.28"></rect></g>
-    <path d="M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699" fill="none" stroke="#7E9A98" stroke-width="1" vector-effect="non-scaling-stroke"></path>
-    <g fill="none" stroke="#6E99A3" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M887 516 L877 546 L861 576 L835 600 L798 603 L772 611 L733 600 L706 608 L665 575 L634 547 L625 514 L598 534 L564 550 L525 504"></path>
-      <path d="M950 369 L929 381 L905 387 L872 378 L836 370 L808 381 L770 389 L714 429 L691 445 L662 483 L625 514"></path>
-    </g>
-    <g fill="none" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="stroke: var(--map-border-colour)">
-      <path d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"></path>
-      <path d="M690 414 L703 366 L714 312"></path>
-      <path d="M790 552 L811 531 L840 501 L872 484 L898 504 L916 534"></path>
-    </g>
-    <g font-family="Public Sans, sans-serif" stroke="#E9EBE2" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke">
-      <g font-size="5" font-style="italic" fill="#3F646C">
-        <text dy="-2"><textPath href="#rvp-vaal" startOffset="50%" text-anchor="middle">Vaal</textPath></text>
-        <text dy="-2"><textPath href="#rvp-orange" startOffset="50%" text-anchor="middle">Orange</textPath></text>
-      </g>
-      <g fill="#2E2C22" font-weight="600" font-size="5.9" data-own="drawing" style="letter-spacing: 0.9px">
-        <text x="800" y="452" text-anchor="middle">ORANGE FREE STATE</text>
-        <text x="520" y="650" text-anchor="middle">CAPE COLONY</text>
-      </g>
-      <text x="852" y="576" text-anchor="middle" fill="#2E2C22" font-weight="600" font-size="5.2" data-own="drawing" style="letter-spacing: 0.7px">BASUTOLAND</text>
-    </g>
-    <g transform="translate(292.7 363.2) scale(${654.5 / 1440} ${409.1 / 900})">${below}</g>
-  </svg>`;
-
-    const rows = (items, size) => items.map(([id, name, description, checked]) => ({ checked, description, id, label: name, onChange: noop, size }));
 
     return {
       account: h(K.Avatar, { initial: 'R' }),
       action,
-      dock: h(K.DateDock, {
-        contestedCount: 2,
-        contestedYears: [{ from: 1900, to: 1901 }],
-        day,
-        epochs: [1652, 1806, 1854, 1880, 1902, 1910, 1976, 1994].map(year => ({ year })).concat([{ label: 'Today', year: 2026 }]),
-        lastDay: 136894,
-        onChange: noop,
-        onPlay: noop
-      }),
-      map: h(React.Fragment, null,
-        drawn(svg),
-        h('div', { 'data-own': 'frame', style: { position: 'absolute', left: 0, top: 0, width: 1440, height: 900 } }, above)
-      ),
-      panel: isForm ? formPanel : h(K.Panel, {
-        bodyId: 'map-panel-body',
-        end: h(K.Legend),
-        gap: 'm',
-        label: 'Layers and filters',
-        onSelect: noop,
-        selected: 'layers',
-        tabs: [{ controls: 'map-panel-body', label: 'Layers', value: 'layers' }, { controls: 'map-panel-body', count: 1, label: 'Filters', value: 'filters' }]
-      },
-        h(K.LayerGroup, { heading: 'Boundaries', rows: rows([['polities', 'Polities', 'Colonies, republics, provinces, homelands', true], ['districts', 'Districts', 'Drostdy and magisterial districts', false]]) }),
-        h(K.LayerGroup, { heading: 'Basemap', rows: rows([['names', 'Place names', 'As they were on the map date', true], ['rivers', 'Rivers', 'Many early borders follow them', true]], 'm') }),
-        h(K.LayerGroup, { end: h(K.EventWindowField, { onChange: noop, value: 5 }), heading: 'Pins', rows: rows([['pins', 'Pins', '8 of 214 shown on this date', true], ['halos', 'Uncertainty halos', 'Larger when a date is less sure', true]], 'm') })
-      ),
+      dock: board.mapDock({ day }),
+      map: board.overMap('desktop', board.closeupSvg('desktop', { label: 'Map of South Africa on 1901 around Example Farm in the Orange Free State', marks: below }), above),
+      panel: isForm ? formPanel : board.mapPanel(board.layerGroups()),
       search: h(K.SearchBar, { form: 'bar' }),
       zoom: h(K.ZoomControls)
     };

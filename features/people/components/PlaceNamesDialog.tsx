@@ -18,6 +18,7 @@ import { Alert } from '@ks/app/components/feedback/Alert';
 import { Text } from '@ks/app/components/foundation/Text';
 import { Dialog } from '@ks/app/components/overlays/Dialog';
 import { PlaceNameRow } from '@ks/features/people/components/PlaceNameRow';
+import { useSaveState } from '@ks/features/people/components/useSaveState';
 import {
   checkRows,
   EMPTY_ROW,
@@ -111,9 +112,8 @@ const useSave = (
   rows: ReturnType<typeof useRows>
 ) => {
   const { onClose, placeId, reload, save } = props;
-  const [conflict, setConflict] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const { conflict, failed, saving, setConflict, setFailed, setSaving, start } =
+    useSaveState();
 
   const submit = async () => {
     const checked = checkRows(
@@ -129,9 +129,7 @@ const useSave = (
     }
 
     rows.setErrors([]);
-    setConflict(false);
-    setFailed(false);
-    setSaving(true);
+    start();
 
     const result = await save({
       input: checked.value,

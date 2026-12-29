@@ -22,6 +22,19 @@ const submit = () =>
 const field = (label: string) =>
   screen.getByLabelText(label) as HTMLInputElement;
 
+/** Whether the form has the desktop or the phone look. */
+const formLook = () =>
+  screen.getByRole('form', { name: 'Sign in' }).getAttribute('data-form');
+
+/** Renders the form with an action that accepts each sign-in, and gives the action. */
+const renderWithAction = (returnTo?: string) => {
+  const action = vi.fn(async (): Promise<SignInState> => undefined);
+
+  render(<SignInForm action={action} returnTo={returnTo} />);
+
+  return action;
+};
+
 // NFR-03
 describe('SignInForm', () => {
   it('shows the title, the lede, both fields and no-sign-up', () => {
@@ -38,9 +51,8 @@ describe('SignInForm', () => {
   });
 
   it('sends the typed details and the return-to address to the action', async () => {
-    const action = vi.fn(async (): Promise<SignInState> => undefined);
+    const action = renderWithAction('/screens/add-pin');
 
-    render(<SignInForm action={action} returnTo='/screens/add-pin' />);
     type('Email', 'researcher@example.com');
     type('Password', 'example-password');
     submit();
@@ -56,9 +68,8 @@ describe('SignInForm', () => {
   });
 
   it('sends no return-to address when it has none', async () => {
-    const action = vi.fn(async (): Promise<SignInState> => undefined);
+    const action = renderWithAction();
 
-    render(<SignInForm action={action} />);
     type('Email', 'a@example.com');
     type('Password', 'x');
     submit();
@@ -89,9 +100,7 @@ describe('SignInForm', () => {
   });
 
   it('marks empty fields instead of using browser validation, and does not call the action', async () => {
-    const action = vi.fn(async (): Promise<SignInState> => undefined);
-
-    render(<SignInForm action={action} />);
+    const action = renderWithAction();
 
     expect(
       screen.getByRole<HTMLFormElement>('form', { name: 'Sign in' }).noValidate
@@ -119,39 +128,43 @@ describe('SignInForm', () => {
   it('is the desktop form when the viewport is not a phone', () => {
     render(<SignInForm action={async () => undefined} />);
 
-    expect(
-      screen.getByRole('form', { name: 'Sign in' }).getAttribute('data-form')
-    ).toBe('desktop');
+    expect(formLook()).toBe('desktop');
   });
 
-  it('marks only the email when the password is filled, and does not call the action', async () => {
-    const action = vi.fn(async (): Promise<SignInState> => undefined);
+  it.each([
+    {
+      empty: 'email',
+      filled: 'password',
+      label: 'Password',
+      shown: 'Enter your email.',
+      unshown: 'Enter your password.',
+      value: 'x',
+    },
+    {
+      empty: 'password',
+      filled: 'email',
+      label: 'Email',
+      shown: 'Enter your password.',
+      unshown: 'Enter your email.',
+      value: 'a@example.com',
+    },
+  ])(
+    'marks only the $empty when the $filled is filled, and does not call the action',
+    async ({ label, shown, unshown, value }) => {
+      const action = renderWithAction();
 
-    render(<SignInForm action={action} />);
-    type('Password', 'x');
-    submit();
-    await screen.findByText('Enter your email.');
+      type(label, value);
+      submit();
+      await screen.findByText(shown);
 
-    expect(action).not.toHaveBeenCalled();
-    expect(screen.queryByText('Enter your password.')).toBeNull();
-  });
-
-  it('marks only the password when the email is filled, and does not call the action', async () => {
-    const action = vi.fn(async (): Promise<SignInState> => undefined);
-
-    render(<SignInForm action={action} />);
-    type('Email', 'a@example.com');
-    submit();
-    await screen.findByText('Enter your password.');
-
-    expect(action).not.toHaveBeenCalled();
-    expect(screen.queryByText('Enter your email.')).toBeNull();
-  });
+      expect(action).not.toHaveBeenCalled();
+      expect(screen.queryByText(unshown)).toBeNull();
+    }
+  );
 
   it('treats an email of only spaces as empty', async () => {
-    const action = vi.fn(async (): Promise<SignInState> => undefined);
+    const action = renderWithAction();
 
-    render(<SignInForm action={action} />);
     type('Email', '   ');
     type('Password', 'x');
     submit();
@@ -218,9 +231,7 @@ describe('on a phone', () => {
   it('is the phone form with the phone title', () => {
     render(<SignInForm action={async () => undefined} />);
 
-    expect(
-      screen.getByRole('form', { name: 'Sign in' }).getAttribute('data-form')
-    ).toBe('phone');
+    expect(formLook()).toBe('phone');
     screen.getByRole('heading', { name: 'Sign in' });
   });
 });

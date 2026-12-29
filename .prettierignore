@@ -16,6 +16,7 @@ design/canvas/project
 
 # Written by npm run tokens
 app/tokens.css
+app/components/foundation/type-face.module.css
 design/tokens.generated.ts
 
 # Written by npm run workflows:diagram

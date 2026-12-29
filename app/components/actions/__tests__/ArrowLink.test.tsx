@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { iconNames } from '@ks/__tests__/icon-names';
 import { ArrowLink } from '@ks/app/components/actions/ArrowLink';
 
 const css = readFileSync(
@@ -19,11 +20,7 @@ describe('with an href', () => {
 
     expect(link.getAttribute('href')).toBe('/people/1');
     expect(link.textContent).toBe('Edit');
-    expect(
-      within(link)
-        .getAllByRole('img', { hidden: true })
-        .map(icon => icon.dataset.icon)
-    ).toContain('forward');
+    expect(iconNames(link)).toContain('forward');
   });
 
   it('takes a state and the attributes of a link', () => {
@@ -76,11 +73,7 @@ describe('without an href', () => {
     const label = screen.getByText('Edit');
 
     expect(label).toBeInstanceOf(HTMLSpanElement);
-    expect(
-      within(label)
-        .getAllByRole('img', { hidden: true })
-        .map(icon => icon.dataset.icon)
-    ).toContain('forward');
+    expect(iconNames(label)).toContain('forward');
   });
 
   it('takes no attribute and no state, so none is dropped without a warning', () => {
@@ -110,12 +103,11 @@ describe('without an href', () => {
 it('sets the text in the link font with no underline', () => {
   const base = /\.arrowLink \{[^}]*\}/.exec(css)![0];
 
-  expect(base).toContain('font-family: var(--type-link-font)');
-  expect(base).toContain('font-size: var(--type-link-size)');
-  expect(base).toContain('font-weight: var(--type-link-weight)');
-  expect(base).toContain('line-height: var(--type-link-line)');
+  expect(base).toContain(
+    "composes: link from '@ks/app/components/foundation/type-face.module.css'"
+  );
   expect(base).toContain('letter-spacing: var(--type-link-tracking)');
   expect(base).toContain('color: var(--brand)');
   expect(base).toContain('gap: var(--space-gap-2xs)');
-  expect(base).not.toMatch(/underline|composes/);
+  expect(base).not.toMatch(/underline/);
 });

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
+  configShapesBefore,
   configShapesOf,
   DATA,
   expectDashedSpans,
@@ -11,7 +12,8 @@ import {
   noticeNames,
   PHILIPPOLIS as PHILIPPOLIS_POSITION,
   pinDateOf,
-  sortedShapesOf,
+  popupNamesAt,
+  shapesBefore,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   BEERSHEBA,
@@ -31,7 +33,6 @@ import {
   WEPENER,
   ZASTRON,
 } from '@ks/lib/domain/boundaries/__tests__/points';
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { chainOf, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
 const [latitude, longitude] = PHILIPPOLIS_POSITION;
@@ -42,19 +43,9 @@ const REPUBLIC = 'orange-free-state-republic';
 const BASUTOLAND = 'lesotho';
 
 /** The shapes of the three Polities that start before Griqualand West starts on 1871-10-27. */
-const SHAPES = sortedShapesOf(ORANGE_VAAL).filter(
-  ({ validFrom }) => validFrom < toDay('1871-10-27')
-);
+const SHAPES = shapesBefore(ORANGE_VAAL, '1871-10-27');
 
-const CONFIGS = configShapesOf(ORANGE_VAAL).filter(
-  ({ from }) => from < '1871-10-27'
-);
-
-/** The names of all Polities in the popup, with no area. */
-const orangeVaalAt = (point: Point, date: string): (string | undefined)[] =>
-  noticeNames(point, date)
-    .filter(([, type]) => type !== 'Approximate area')
-    .map(([name]) => name);
+const CONFIGS = configShapesBefore(ORANGE_VAAL, '1871-10-27');
 
 describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 1848 to 1871', () => {
   // MAP-06
@@ -85,7 +76,7 @@ describe('the Orange River Sovereignty, the Orange Free State and Basutoland, 18
     [BLOEMFONTEIN, '1871-10-27', ['Orange Free State']],
     [MASERU, '1871-10-27', ['Basutoland']],
   ])('names %j on %s: %j', (point, date, names) => {
-    expect(orangeVaalAt(point, date)).toEqual(names);
+    expect(popupNamesAt(point, date)).toEqual(names);
   });
 
   // MAP-01

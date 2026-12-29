@@ -1,6 +1,8 @@
+import type { Env } from '#ks/scripts/types.ts';
+
+import { withDirectDb } from '#ks/scripts/direct-db.mts';
 import { ISSUER } from '#ks/server/auth/supabase-sign-in.mts';
 import { createPgDb } from '#ks/server/db/database.mts';
-import { parseDirectUrl } from '#ks/server/env.mts';
 import { databaseStore } from '#ks/server/trees/database-store.mts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -8,7 +10,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Adds an Account and its Tree over the direct connection; returns the exit code. */
 export const run = async (
   argv: string[],
-  env: Record<string, string | undefined>,
+  env: Env,
   open: typeof createPgDb = createPgDb
 ): Promise<number> => {
   const [subject, ...rest] = argv;
@@ -22,17 +24,7 @@ export const run = async (
     return 1;
   }
 
-  const databaseDirectUrl = parseDirectUrl(env);
-
-  if (databaseDirectUrl === undefined) {
-    console.error('Missing environment variable: KINSCAPE_DATABASE_DIRECT_URL');
-
-    return 1;
-  }
-
-  const db = open(databaseDirectUrl);
-
-  try {
+  return withDirectDb(env, open, async db => {
     const added = await databaseStore(db).addAccount({
       issuer: ISSUER,
       subject,
@@ -48,9 +40,7 @@ export const run = async (
     console.log(`Account ${added.value.accountId}, Tree ${added.value.treeId}`);
 
     return 0;
-  } finally {
-    await db.destroy();
-  }
+  });
 };
 
 /* v8 ignore next 3 -- only true when run directly with node, not when imported */

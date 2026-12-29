@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { PHONE } from '@ks/e2e/phone';
 import { OWN_SESSION, signOut, submitSignIn, SYNTHETIC } from '@ks/e2e/session';
 import { settled } from '@ks/e2e/settled';
 
@@ -14,6 +15,12 @@ const openMenu = async (page: Page) => {
   await settled(page);
   await avatar(page).click();
   await expect(page.getByRole('menu', { name: 'Account' })).toBeVisible();
+};
+
+/** Opens the menu and chooses "People" with a click or a tap. */
+const choosePeople = async (page: Page, press: 'click' | 'tap') => {
+  await openMenu(page);
+  await items(page).first()[press]();
 };
 
 test.describe('desktop, 1280 × 800', () => {
@@ -78,8 +85,7 @@ test.describe('desktop, 1280 × 800', () => {
 
   // PPL-01
   test('People leads to the People page', async ({ page }) => {
-    await openMenu(page);
-    await items(page).first().click();
+    await choosePeople(page, 'click');
     await expect(page).toHaveURL(url => url.pathname === '/people');
   });
 });
@@ -101,7 +107,7 @@ test.describe('own session', () => {
 });
 
 test.describe('phone, 392 × 844', () => {
-  test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
+  test.use(PHONE);
 
   // NFR-05
   test('tapping the Avatar in the search pill opens the menu', async ({
@@ -123,8 +129,7 @@ test.describe('phone, 392 × 844', () => {
 
   // PPL-01, NFR-05
   test('People leads to the People page', async ({ page }) => {
-    await openMenu(page);
-    await items(page).first().tap();
+    await choosePeople(page, 'tap');
     await expect(page).toHaveURL(url => url.pathname === '/people');
   });
 

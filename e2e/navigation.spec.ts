@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
+import { PHONE_VIEW } from '@ks/e2e/phone';
 import { OWN_SESSION, signOut, submitSignIn, SYNTHETIC } from '@ks/e2e/session';
 import { settled } from '@ks/e2e/settled';
 
@@ -57,10 +58,21 @@ const prefetched = (page: Page, path: string) => {
   return () => done;
 };
 
-const openPeople = async (page: Page) => {
+/** Chooses "People" in the Account menu and waits for its URL. */
+const choosePeople = async (page: Page) => {
   await page.getByRole('button', { name: 'Account menu' }).click();
   await page.getByRole('menuitem', { name: /^People/ }).click();
   await expect(page).toHaveURL(url => url.pathname === '/people');
+};
+
+/** Follows the link "Map" and waits for its URL. */
+const backToMap = async (page: Page) => {
+  await page.getByRole('link', { name: 'Map' }).click();
+  await expect(page).toHaveURL(url => url.pathname === '/');
+};
+
+const openPeople = async (page: Page) => {
+  await choosePeople(page);
   await expect(page.getByRole('heading', { name: 'People' })).toBeVisible();
 };
 
@@ -85,8 +97,7 @@ test.describe('desktop, 1280 × 800', () => {
     await expect(page).toHaveURL(url => url.pathname === '/people');
     expect(await same(page)).toBe(true);
 
-    await page.getByRole('link', { name: 'Map' }).click();
-    await expect(page).toHaveURL(url => url.pathname === '/');
+    await backToMap(page);
     await expect(field(page)).toBeVisible();
     expect(await same(page)).toBe(true);
   });
@@ -187,8 +198,7 @@ test.describe('desktop, 1280 × 800', () => {
 
     await first.uncheck();
     await openPeople(page);
-    await page.getByRole('link', { name: 'Map' }).click();
-    await expect(page).toHaveURL(url => url.pathname === '/');
+    await backToMap(page);
 
     await expect(field(page)).toHaveValue('1900');
     await expect(first).not.toBeChecked();
@@ -277,7 +287,7 @@ test.describe('desktop, 1280 × 800', () => {
 });
 
 test.describe('phone, 392 × 844', () => {
-  test.use({ viewport: { height: 844, width: 392 } });
+  test.use(PHONE_VIEW);
 
   // NFR-05
   test('the map fills the window on return, with the date sheet kept', async ({
@@ -285,11 +295,8 @@ test.describe('phone, 392 × 844', () => {
   }) => {
     await page.goto('/');
     await mark(page);
-    await page.getByRole('button', { name: 'Account menu' }).click();
-    await page.getByRole('menuitem', { name: /^People/ }).click();
-    await expect(page).toHaveURL(url => url.pathname === '/people');
-    await page.getByRole('link', { name: 'Map' }).click();
-    await expect(page).toHaveURL(url => url.pathname === '/');
+    await choosePeople(page);
+    await backToMap(page);
     await expect(page.getByRole('region', { name: 'Map date' })).toBeVisible();
 
     const canvas = await page.locator('canvas.maplibregl-canvas').boundingBox();

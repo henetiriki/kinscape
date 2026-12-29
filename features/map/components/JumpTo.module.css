@@ -7,27 +7,21 @@
 }
 
 .caption {
+  composes: small from '@ks/app/components/foundation/type-face.module.css';
   color: var(--ink-3);
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line);
 }
 
 .epoch {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
   composes: hitAreaBox from '@ks/app/components/foundation/hit-area.module.css';
+  composes: monoCaption from '@ks/app/components/foundation/type-face.module.css';
+  composes: controlBox from '@ks/app/components/foundation/outline.module.css';
   align-items: center;
-  background: var(--surface);
-  border: var(--border-hairline) solid var(--track);
-  border-radius: var(--radius-control);
-  box-sizing: border-box;
+  border-color: var(--track);
   color: var(--ink-2);
   cursor: pointer;
   display: inline-flex;
-  font-family: var(--type-mono-caption-font);
-  font-size: var(--type-mono-caption-size);
-  font-variant-ligatures: none;
   height: var(--size-control-xs);
-  line-height: var(--type-mono-caption-line);
   padding: 0 var(--space-inset-s);
   position: relative;
 }

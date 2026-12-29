@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { breakpointPx } from '@ks/design/tokens.generated.ts';
 import { box } from '@ks/e2e/box';
 import { hitsControl } from '@ks/e2e/hits';
+import { legendTitle, pinsRow, politiesRow } from '@ks/e2e/layers-panel';
 
 // A viewport width is a whole pixel, so the first desktop width rounds the phone width up.
 const WIDTHS = [
@@ -131,19 +132,9 @@ test.describe('the Layers panel on /', () => {
 
     await expect(panel.getByRole('tab')).toHaveText(['Layers', 'Filters']);
     await expect(panel.getByRole('group')).toHaveCount(2);
-    await expect(
-      panel
-        .getByRole('group', { name: 'Boundaries' })
-        .getByRole('checkbox', { exact: true, name: 'Polities' })
-    ).toBeChecked();
-    await expect(
-      panel
-        .getByRole('group', { name: 'Pins' })
-        .getByRole('checkbox', { name: 'Pins' })
-    ).toBeChecked();
-    await expect(
-      panel.getByRole('heading', { name: 'Reading the map' })
-    ).toBeVisible();
+    await expect(politiesRow(panel)).toBeChecked();
+    await expect(pinsRow(panel)).toBeChecked();
+    await expect(legendTitle(panel)).toBeVisible();
 
     for (const row of [
       'Border as recorded',

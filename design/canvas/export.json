@@ -15,8 +15,9 @@
       "viewport": { "height": 844, "width": 392 }
     },
     {
-      "file": "Sign-in-phone-default.dc.html",
+      "file": "Sign-in-phone.dc.html",
       "name": "sign-in-phone",
+      "props": { "variant": "default" },
       "viewport": { "height": 844, "width": 392 }
     },
     {
@@ -25,8 +26,9 @@
       "viewport": { "height": 900, "width": 1440 }
     },
     {
-      "file": "Sign-in-phone-default-proposed.dc.html",
+      "file": "Sign-in-phone-proposed.dc.html",
       "name": "sign-in-phone-proposed",
+      "props": { "variant": "default" },
       "viewport": { "height": 844, "width": 392 }
     },
     {
@@ -35,13 +37,15 @@
       "viewport": { "height": 844, "width": 392 }
     },
     {
-      "file": "Sign-in-unavailable.dc.html",
+      "file": "Sign-in.dc.html",
       "name": "sign-in-unavailable",
+      "props": { "variant": "unavailable" },
       "viewport": { "height": 900, "width": 1440 }
     },
     {
-      "file": "Sign-in-phone-unavailable.dc.html",
+      "file": "Sign-in-phone.dc.html",
       "name": "sign-in-phone-unavailable",
+      "props": { "variant": "unavailable" },
       "viewport": { "height": 844, "width": 392 }
     },
     {

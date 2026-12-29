@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
+  citationsOf,
   configShapesOf,
   DATA,
   expectDashedSpans,
@@ -225,13 +226,9 @@ describe('Natal, Zululand and Tongaland, 1871 to 1899', () => {
 
   // BND-01, NFR-08
   it('cites a source and a page for each shape, and the precision day', () => {
-    const cited = CONFIGS.map(({ note, precision, source }) => ({
-      page: /\b(Hertslet, vol\. 1|Theal, vol\. 2), pp?\. \d/.test(note),
-      precision,
-      source,
-    }));
-
-    expect(cited).toEqual([
+    expect(
+      citationsOf(CONFIGS, /\b(Hertslet, vol\. 1|Theal, vol\. 2), pp?\. \d/)
+    ).toEqual([
       ...Array.from({ length: 4 }, () => ({
         page: true,
         precision: 'day',

@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest';
 import type { Point } from '@ks/lib/domain/boundaries/__tests__/types.ts';
 
 import {
+  configShapesBefore,
   configShapesOf,
   DATA,
   expectDashedSpans,
   expectShapeStart,
   noticeNames,
   pinDateOf,
-  sortedShapesOf,
+  shapesBefore,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   HOEDSPRUIT,
@@ -29,7 +30,6 @@ import {
   VOLKSRUST,
   VRYHEID,
 } from '@ks/lib/domain/boundaries/__tests__/points';
-import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 import { chainOf, chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 
 const REPUBLIC = 'south-african-republic';
@@ -38,13 +38,9 @@ const LYDENBURG_REPUBLIC = 'lydenburg';
 const ZOUTPANSBERG = 'zoutpansberg';
 
 /** The shapes that start before 1871-10-27. The republic has three more from 1881. */
-const SHAPES = sortedShapesOf(NORTH_VAAL).filter(
-  ({ validFrom }) => validFrom < toDay('1871-10-27')
-);
+const SHAPES = shapesBefore(NORTH_VAAL, '1871-10-27');
 
-const CONFIGS = configShapesOf(NORTH_VAAL).filter(
-  ({ from }) => from < '1871-10-27'
-);
+const CONFIGS = configShapesBefore(NORTH_VAAL, '1871-10-27');
 
 /** The names of the four Polities and the Zulu area in the popup. */
 const namesAt = (point: Point, date: string): (string | undefined)[] =>

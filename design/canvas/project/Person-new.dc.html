@@ -96,8 +96,8 @@ class Component extends DCLogic {
     const blank = { given: '', surname: '', maiden: '', variants: [], sex: 'unknown', birth: '', death: '', deceased: false, notes: '' };
     const b = (v === 'edit' || v === 'save-failed' || v === 'conflict' || v === 'leave') ? filled : blank;
     const st = {
-      given: b.given, surname: b.surname, maiden: b.maiden, variants: b.variants, sex: b.sex, deceased: b.deceased, notes: b.notes,
-      birth: b.birth, death: b.death, birthErr: false, deathErr: false,
+      ...b,
+      birthErr: false, deathErr: false,
       givenErr: '', surnameErr: '', givenDirty: false, surnameDirty: false, summary: false,
       toast: v === 'save-failed' ? 'failed' : '',
       conflict: v === 'conflict',
@@ -175,6 +175,8 @@ class Component extends DCLogic {
       failed: { tone: 'error', text: "Couldn't save. Your changes are still here.", action: 'Try again', onAction: () => this.setState({ toast: 'saved' }), onDismiss: () => this.setState({ toast: '' }) },
       saved: { tone: 'success', text: 'Saved ' + (fullName || 'the person') + '.', action: undefined, onAction: undefined, onDismiss: () => this.setState({ toast: '' }) }
     };
+    // The handler of a field: it keeps the text in the state.
+    const keep = (name, more) => (e) => this.setState({ [name]: e.target.value, ...more });
     const vals = {
       header: (window.React && window.KinScape) ? window.React.createElement(window.KinScape.PageHeader, { backHref: 'People-list.dc.html', backLabel: 'People', avatar: window.React.createElement(window.KinScape.Avatar, { initial: 'R' }) }) : null,
       actions: (window.React && window.KinScape) ? window.React.createElement(window.React.Fragment, null, window.React.createElement(window.KinScape.Button, { variant: 'primary', onClick: () => vals.save() }, 'Save'), window.React.createElement(window.KinScape.Button, { variant: 'secondary', href: 'People-list.dc.html' }, 'Cancel')) : null,
@@ -195,18 +197,18 @@ class Component extends DCLogic {
       given: s.given, surname: s.surname, maiden: s.maiden, notes: s.notes, sex: s.sex, variants: s.variants,
       givenErr: s.givenErr || undefined,
       surnameErr: s.surnameErr || undefined,
-      onGiven: (e) => this.setState({ given: e.target.value, givenDirty: true }),
-      onSurname: (e) => this.setState({ surname: e.target.value, surnameDirty: true }),
+      onGiven: keep('given', { givenDirty: true }),
+      onSurname: keep('surname', { surnameDirty: true }),
       blurGiven: () => this.setState((x) => ({ givenErr: x.given.trim() ? '' : (x.givenDirty || x.givenErr ? 'Enter the given names.' : '') })),
       blurSurname: () => this.setState((x) => ({ surnameErr: x.surname.trim() ? '' : (x.surnameDirty || x.surnameErr ? 'Enter the surname.' : '') })),
-      onMaiden: (e) => this.setState({ maiden: e.target.value }),
-      onNotes: (e) => this.setState({ notes: e.target.value }),
-      onSex: (e) => this.setState({ sex: e.target.value }),
+      onMaiden: keep('maiden'),
+      onNotes: keep('notes'),
+      onSex: keep('sex'),
       sexOptions: [{ label: 'Male', value: 'male' }, { label: 'Female', value: 'female' }, { label: 'Intersex', value: 'intersex' }, { label: 'Unknown', value: 'unknown' }],
       birthStart: this.start.birth,
       deathStart: this.start.death,
-      onBirth: (e) => this.setState({ birth: e.target.value }),
-      onDeath: (e) => this.setState({ death: e.target.value }),
+      onBirth: keep('birth'),
+      onDeath: keep('death'),
       deceased: s.deceased || deathTyped,
       deceasedLocked: deathTyped,
       deceasedFree: !deathTyped,

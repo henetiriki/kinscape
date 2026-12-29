@@ -1,16 +1,23 @@
 import type { Day } from '#ks/lib/domain/boundaries/types.ts';
-import type { TreeId } from '#ks/lib/domain/ids/types.ts';
+import type { SpannedPin } from '#ks/lib/domain/pins/types.ts';
+import type { NamedPlace } from '#ks/lib/domain/places/types.ts';
 import type {
   Refusal,
+  Relationship,
   RelationshipInput,
 } from '#ks/lib/domain/relationships/types.ts';
 import type { Result } from '#ks/lib/domain/result/types.ts';
-import type { TreeStore, Viewer } from '#ks/lib/domain/trees/types.ts';
+import type {
+  TreeScope,
+  TreeStore,
+  Viewer,
+} from '#ks/lib/domain/trees/types.ts';
 import type {
   PersonGroup,
   PinGroup,
   PlaceGroup,
   RelationshipGroup,
+  ToView,
   TreeDeps,
   TreeRepository,
 } from '#ks/server/trees/types.ts';
@@ -21,6 +28,7 @@ import { checkRelationship } from '#ks/lib/domain/relationships/rules.mts';
 import { MAX_RELATIONSHIPS } from '#ks/lib/domain/relationships/schemas.mts';
 import { err, ok } from '#ks/lib/domain/result/result.mts';
 import { sessionOf } from '#ks/server/auth/sessions.mts';
+import { savedOrNotFound } from '#ks/server/trees/saved.mts';
 import {
   personView,
   pinView,
@@ -30,160 +38,103 @@ import {
   treeView,
 } from '#ks/server/trees/views.mts';
 
-/** The Persons of one Tree, for one Viewer. The Tree id comes from the opened Tree, never from the client. */
-const personGroup = (
-  store: TreeStore,
-  viewer: Viewer,
-  treeId: TreeId,
-  today: Day
-): PersonGroup => {
-  const scope = { accountId: viewer.accountId, treeId };
-  const view = personView(today);
+/** One Tree, opened for one Viewer. The Tree id comes from the opened Tree, never from the client. */
+type Opened = { scope: TreeScope; store: TreeStore; viewer: Viewer };
 
-  return {
-    create: async person => {
-      const saved = await store.addPerson({ ...scope, person });
+/** Runs the reads and writes of one kind, and gives each row as `view` shows it to the Viewer. */
+const seenAs = <Row, View>(
+  { scope, viewer }: Opened,
+  view: ToView<Row, View>
+) => ({
+  all: async (read: Promise<Row[]>) =>
+    (await read).map(row => view(viewer, row)),
+  one: async (read: Promise<Row | undefined>) => {
+    const row = await read;
 
-      return saved === undefined ? err('not-found') : ok(view(viewer, saved));
-    },
-    get: async personId => {
-      const row = await store.findPerson({ ...scope, personId });
-
-      return row === undefined ? undefined : view(viewer, row);
-    },
-    list: async () =>
-      (await store.listPersons(scope)).map(row => view(viewer, row)),
-    page: async after =>
-      (await store.pagePersons({ ...scope, after })).map(row =>
-        view(viewer, row)
-      ),
-    update: async (person, version) => {
-      const saved = await store.updatePerson({ ...scope, person, version });
-
-      return saved.ok ? ok(view(viewer, saved.value)) : saved;
-    },
-  };
-};
-
-/** The Places of one Tree, for one Viewer. */
-const placeGroup = (
-  store: TreeStore,
-  viewer: Viewer,
-  treeId: TreeId
-): PlaceGroup => {
-  const scope = { accountId: viewer.accountId, treeId };
-
-  return {
-    create: async place => {
-      const saved = await store.addPlace({ ...scope, place });
-
-      return saved.ok ? ok(placeView(viewer, saved.value)) : saved;
-    },
-    get: async placeId => {
-      const row = await store.findPlace({ ...scope, placeId });
-
-      return row === undefined ? undefined : placeView(viewer, row);
-    },
-    getNames: async placeId => {
-      const row = await store.findPlaceNames({ ...scope, placeId });
-
-      return row === undefined ? undefined : placeNamesView(viewer, row);
-    },
-    list: async () =>
-      (await store.listPlaces(scope)).map(row => placeView(viewer, row)),
-    listNames: async () =>
-      (await store.listPlaceNames(scope)).map(row =>
-        placeNamesView(viewer, row)
-      ),
-    page: async after =>
-      (await store.pagePlaces({ ...scope, after })).map(row =>
-        placeView(viewer, row)
-      ),
-    pageNames: async after =>
-      (await store.pagePlaceNames({ ...scope, after })).map(row =>
-        placeNamesView(viewer, row)
-      ),
-    saveNames: async (input, version) => {
-      const saved = await store.replacePlaceNames({
-        ...scope,
-        ...input,
-        version,
-      });
-
-      return saved.ok
-        ? ok({
-            ...placeView(viewer, saved.value),
-            names: placeNamesView(viewer, {
-              names: saved.value.names,
-              placeId: saved.value.id,
-              version: saved.value.version,
-            }).names,
-          })
-        : saved;
-    },
-    update: async (place, version) => {
-      const saved = await store.updatePlace({ ...scope, place, version });
-
-      return saved.ok ? ok(placeView(viewer, saved.value)) : saved;
-    },
-  };
-};
-
-/** The Pins of one Tree, for one Viewer. */
-const pinGroup = (
-  store: TreeStore,
-  viewer: Viewer,
-  treeId: TreeId
-): PinGroup => {
-  const scope = { accountId: viewer.accountId, treeId };
-  const spannedView = (
-    row: Awaited<ReturnType<TreeStore['listPins']>>[number]
+    return row === undefined ? undefined : view(viewer, row);
+  },
+  /** The list and the pages of the kind. */
+  reads: <Id,>(
+    list: (scope: TreeScope) => Promise<Row[]>,
+    page: (input: { after?: Id } & TreeScope) => Promise<Row[]>
   ) => ({
+    list: async () => (await list(scope)).map(row => view(viewer, row)),
+    page: async (after?: Id) =>
+      (await page({ ...scope, after })).map(row => view(viewer, row)),
+  }),
+  /** The view of the saved row, or the error of the write. */
+  saved: async <Refused,>(
+    write: Promise<Result<Row, Refused>>
+  ): Promise<Result<View, Refused>> => {
+    const saved = await write;
+
+    return saved.ok ? ok(view(viewer, saved.value)) : saved;
+  },
+});
+
+const placeGroup = (opened: Opened): PlaceGroup => {
+  const { scope, store } = opened;
+  const rows = seenAs(opened, placeView);
+  const names = seenAs(opened, placeNamesView);
+  const nameReads = names.reads(store.listPlaceNames, store.pagePlaceNames);
+  const named = seenAs(opened, (viewer, row: NamedPlace) => ({
+    ...placeView(viewer, row),
+    names: placeNamesView(viewer, {
+      names: row.names,
+      placeId: row.id,
+      version: row.version,
+    }).names,
+  }));
+
+  return {
+    ...rows.reads(store.listPlaces, store.pagePlaces),
+    create: place => rows.saved(store.addPlace({ ...scope, place })),
+    get: placeId => rows.one(store.findPlace({ ...scope, placeId })),
+    getNames: placeId => names.one(store.findPlaceNames({ ...scope, placeId })),
+    listNames: nameReads.list,
+    pageNames: nameReads.page,
+    saveNames: (input, version) =>
+      named.saved(store.replacePlaceNames({ ...scope, ...input, version })),
+    update: (place, version) =>
+      rows.saved(store.updatePlace({ ...scope, place, version })),
+  };
+};
+
+const pinGroup = (opened: Opened): PinGroup => {
+  const { scope, store } = opened;
+  const rows = seenAs(opened, pinView);
+  const spanned = seenAs(opened, (viewer, row: SpannedPin) => ({
     ...pinView(viewer, row),
     span: row.span,
-  });
+  }));
 
   return {
-    create: async (pin, name) => {
-      const saved = await store.addPin({ ...scope, name, pin });
+    ...spanned.reads(store.listPins, store.pagePins),
+    create: (pin, name) => rows.saved(store.addPin({ ...scope, name, pin })),
+    createAt: (pin, place, name) =>
+      rows.saved(store.addPinAt({ ...scope, name, pin, place })),
+    get: pinId => rows.one(store.findPin({ ...scope, pinId })),
+    listOf: personId =>
+      spanned.all(store.listPersonPins({ ...scope, personId })),
+    listOn: day => rows.all(store.listPinsOn({ ...scope, day })),
+    update: (pin, version, name) =>
+      rows.saved(store.updatePin({ ...scope, name, pin, version })),
+    updateAt: (pin, place, version, name) =>
+      rows.saved(store.updatePinAt({ ...scope, name, pin, place, version })),
+  };
+};
 
-      return saved.ok ? ok(pinView(viewer, saved.value)) : saved;
-    },
-    createAt: async (pin, place, name) => {
-      const saved = await store.addPinAt({ ...scope, name, pin, place });
+const personGroup = (opened: Opened, today: Day): PersonGroup => {
+  const { scope, store } = opened;
+  const rows = seenAs(opened, personView(today));
 
-      return saved.ok ? ok(pinView(viewer, saved.value)) : saved;
-    },
-    get: async pinId => {
-      const row = await store.findPin({ ...scope, pinId });
-
-      return row === undefined ? undefined : pinView(viewer, row);
-    },
-    list: async () => (await store.listPins(scope)).map(spannedView),
-    listOf: async personId =>
-      (await store.listPersonPins({ ...scope, personId })).map(spannedView),
-    listOn: async day =>
-      (await store.listPinsOn({ ...scope, day })).map(row =>
-        pinView(viewer, row)
-      ),
-    page: async after =>
-      (await store.pagePins({ ...scope, after })).map(spannedView),
-    update: async (pin, version, name) => {
-      const saved = await store.updatePin({ ...scope, name, pin, version });
-
-      return saved.ok ? ok(pinView(viewer, saved.value)) : saved;
-    },
-    updateAt: async (pin, place, version, name) => {
-      const saved = await store.updatePinAt({
-        ...scope,
-        name,
-        pin,
-        place,
-        version,
-      });
-
-      return saved.ok ? ok(pinView(viewer, saved.value)) : saved;
-    },
+  return {
+    ...rows.reads(store.listPersons, store.pagePersons),
+    create: person =>
+      rows.saved(store.addPerson({ ...scope, person }).then(savedOrNotFound)),
+    get: personId => rows.one(store.findPerson({ ...scope, personId })),
+    update: (person, version) =>
+      rows.saved(store.updatePerson({ ...scope, person, version })),
   };
 };
 
@@ -193,7 +144,7 @@ const pinGroup = (
  */
 const checkAgainstTree = async (
   store: TreeStore,
-  scope: { accountId: Viewer['accountId']; treeId: TreeId },
+  scope: TreeScope,
   relationship: RelationshipInput
 ): Promise<Result<RelationshipInput, 'tree-full' | Refusal>> => {
   const others = await store.listRelationships(scope);
@@ -203,54 +154,31 @@ const checkAgainstTree = async (
     : checkRelationship(relationship, others);
 };
 
-/** The Relationships of one Tree, for one Viewer. */
-const relationshipGroup = (
-  store: TreeStore,
-  viewer: Viewer,
-  treeId: TreeId
-): RelationshipGroup => {
-  const scope = { accountId: viewer.accountId, treeId };
+const relationshipGroup = (opened: Opened): RelationshipGroup => {
+  const { scope, store } = opened;
+  const rows = seenAs(opened, relationshipView);
+  /** Runs `write` if the rules pass. */
+  const checkedWrite = async <Refused,>(
+    relationship: RelationshipInput,
+    write: () => Promise<Result<Relationship, Refused>>
+  ) => {
+    const checked = await checkAgainstTree(store, scope, relationship);
+
+    return checked.ok ? rows.saved(write()) : checked;
+  };
 
   return {
-    create: async relationship => {
-      const checked = await checkAgainstTree(store, scope, relationship);
-
-      if (!checked.ok) {
-        return checked;
-      }
-
-      const saved = await store.addRelationship({ ...scope, relationship });
-
-      return saved.ok ? ok(relationshipView(viewer, saved.value)) : saved;
-    },
-    get: async relationshipId => {
-      const row = await store.findRelationship({ ...scope, relationshipId });
-
-      return row === undefined ? undefined : relationshipView(viewer, row);
-    },
-    list: async () =>
-      (await store.listRelationships(scope)).map(row =>
-        relationshipView(viewer, row)
+    ...rows.reads(store.listRelationships, store.pageRelationships),
+    create: relationship =>
+      checkedWrite(relationship, () =>
+        store.addRelationship({ ...scope, relationship })
       ),
-    page: async after =>
-      (await store.pageRelationships({ ...scope, after })).map(row =>
-        relationshipView(viewer, row)
+    get: relationshipId =>
+      rows.one(store.findRelationship({ ...scope, relationshipId })),
+    update: (relationship, version) =>
+      checkedWrite(relationship, () =>
+        store.updateRelationship({ ...scope, relationship, version })
       ),
-    update: async (relationship, version) => {
-      const checked = await checkAgainstTree(store, scope, relationship);
-
-      if (!checked.ok) {
-        return checked;
-      }
-
-      const saved = await store.updateRelationship({
-        ...scope,
-        relationship,
-        version,
-      });
-
-      return saved.ok ? ok(relationshipView(viewer, saved.value)) : saved;
-    },
   };
 };
 
@@ -289,14 +217,22 @@ export const openTree = async (
   const viewer: Viewer = { accountId: session.accountId };
   const row = await treeRowOf(store, viewer, treeId);
 
-  return row === undefined
-    ? err('not-found')
-    : ok({
-        persons: personGroup(store, viewer, row.id, dayOf(now())),
-        pins: pinGroup(store, viewer, row.id),
-        places: placeGroup(store, viewer, row.id),
-        relationships: relationshipGroup(store, viewer, row.id),
-        tree: treeView(viewer, row),
-        viewer,
-      });
+  if (row === undefined) {
+    return err('not-found');
+  }
+
+  const opened: Opened = {
+    scope: { accountId: viewer.accountId, treeId: row.id },
+    store,
+    viewer,
+  };
+
+  return ok({
+    persons: personGroup(opened, dayOf(now())),
+    pins: pinGroup(opened),
+    places: placeGroup(opened),
+    relationships: relationshipGroup(opened),
+    tree: treeView(viewer, row),
+    viewer,
+  });
 };

@@ -1,9 +1,11 @@
+import { area } from '@turf/area';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 type Feature = {
   geometry: Geometry;
   properties: Record<string, unknown>;
+  type: 'Feature';
 };
 type Geometry = { coordinates: unknown; type: string };
 type Position = number[];
@@ -84,25 +86,6 @@ const shared = (a: Feature, b: Feature): Position[] => {
 
 const share = (positions: Position[], line: Position[][]): number =>
   positions.filter(position => near(position, line)).length / positions.length;
-
-const area = (feature: Feature): number =>
-  polygons(feature.geometry).reduce(
-    (sum, [outer, ...holes]) =>
-      sum +
-      [outer, ...holes].reduce((total, ring, index) => {
-        const flat = ring.map(position => toKm(position, -29));
-        const twice = flat.reduce(
-          (acc, [x, y], i) =>
-            acc +
-            x * flat[(i + 1) % flat.length][1] -
-            flat[(i + 1) % flat.length][0] * y,
-          0
-        );
-
-        return total + (index === 0 ? 1 : -1) * Math.abs(twice / 2);
-      }, 0),
-    0
-  );
 
 describe('1910 river borders (B289)', () => {
   const union = provinces('1910');

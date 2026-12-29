@@ -35,6 +35,12 @@ const pinOf = (
 ): SpannedPin =>
   spannedPinOf(eventType, qualifier, date1, { ...rest, placeId });
 
+/** A Baptism with no Place. */
+const unplacedOf = (id: string, date1: string): SpannedPin => ({
+  ...pinOf('baptism', 'EXACT', date1, { id }),
+  placeId: undefined,
+});
+
 const placeOf = (names: PlaceName[] = []): NamedPlace => ({
   id: PLACE_ID,
   latitude: -29.5,
@@ -66,6 +72,12 @@ const EMPTY: PolityLookup = {
   parents: [],
   types: [],
 };
+
+/** The Place name that each listed Pin of a Place with two names has. */
+const placeNamesOf = (pins: SpannedPin[]) =>
+  listedPins(pins, [placeOf(OLD_THEN_NEW_NAME)], EMPTY).pins.map(
+    ({ placeName }) => placeName
+  );
 
 // One square that changes polity on 1860-01-01.
 const BORDER: PolityLookup = {
@@ -152,11 +164,7 @@ describe('listedPins', () => {
   it.each(BAPTISM_ID_ORDERS)(
     'lists the Baptism of 1848 first for a Person born in 1850, ids %s and %s',
     (idOf1848, idOf1849) => {
-      const { early, late } = baptismsBeforeBirth(
-        (id, date, life) => pinOf('baptism', 'EXACT', date, { id, life }),
-        idOf1848,
-        idOf1849
-      );
+      const { early, late } = baptismsBeforeBirth(pinOf, idOf1848, idOf1849);
 
       expect(
         listedPins([late, early], [placeOf()], EMPTY).pins.map(({ id }) => id)
@@ -165,29 +173,18 @@ describe('listedPins', () => {
   );
 
   it('gives the Place name valid on the first day of the span', () => {
-    const names: PlaceName[] = [
-      { from: undefined, name: 'Old name', to: fuzzyDateOf('EXACT', '1859') },
-      { from: fuzzyDateOf('EXACT', '1860'), name: 'New name', to: undefined },
-    ] as unknown as PlaceName[];
     const early = pinOf('residence', 'FROM', '1850', { date2: '1870' });
     const late = pinOf('baptism', 'EXACT', '1865-01-01', { id: 'a2' });
 
-    expect(
-      listedPins([early, late], [placeOf(names)], EMPTY).pins.map(
-        ({ placeName }) => placeName
-      )
-    ).toEqual(['Old name', 'New name']);
+    expect(placeNamesOf([early, late])).toEqual(['Old name', 'New name']);
   });
 
   it('gives the name valid on the date of a Pin with an empty span', () => {
-    const names = OLD_THEN_NEW_NAME;
     const pin = pinOf('residence', 'EXACT', '1865-01-01', {
       life: { death: fuzzyDateOf('EXACT', '1855-01-01') },
     });
 
-    expect(listedPins([pin], [placeOf(names)], EMPTY).pins[0].placeName).toBe(
-      'New name'
-    );
+    expect(placeNamesOf([pin])).toEqual(['New name']);
   });
 
   it('gives no placeName for a Place with no name', () => {
@@ -215,10 +212,7 @@ describe('listedPins', () => {
   // PIN-05, PIN-10
   it('gives a Pin with an inferred Place an empty chain, and the Pin that gave the Place', () => {
     const giver = pinOf('residence', 'EXACT', '1840-01-01', { id: 'a1' });
-    const taker = {
-      ...pinOf('baptism', 'EXACT', '1850-01-01', { id: 'a2' }),
-      placeId: undefined,
-    };
+    const taker = unplacedOf('a2', '1850-01-01');
     const { pins, unmapped } = listedPins([giver, taker], [placeOf()], BORDER);
 
     expect(unmapped).toEqual([]);
@@ -233,30 +227,16 @@ describe('listedPins', () => {
 
   // D9
   it('gives a Pin with an inferred Place the name of that Place on its own first day', () => {
-    const names = OLD_THEN_NEW_NAME;
     const giver = pinOf('residence', 'EXACT', '1850-01-01', { id: 'a1' });
-    const taker = {
-      ...pinOf('baptism', 'EXACT', '1865-01-01', { id: 'a2' }),
-      placeId: undefined,
-    };
+    const taker = unplacedOf('a2', '1865-01-01');
 
-    expect(
-      listedPins([giver, taker], [placeOf(names)], EMPTY).pins.map(
-        ({ placeName }) => placeName
-      )
-    ).toEqual(['Old name', 'New name']);
+    expect(placeNamesOf([giver, taker])).toEqual(['Old name', 'New name']);
   });
 
   // PIN-10
   it('gives the Pins of a Person with no Place as unmapped, in order, with no chain', () => {
-    const late = {
-      ...pinOf('baptism', 'EXACT', '1860-01-01', { id: 'a1' }),
-      placeId: undefined,
-    };
-    const early = {
-      ...pinOf('baptism', 'EXACT', '1850-01-01', { id: 'a2' }),
-      placeId: undefined,
-    };
+    const late = unplacedOf('a1', '1860-01-01');
+    const early = unplacedOf('a2', '1850-01-01');
     const { pins, unmapped } = listedPins([late, early], [placeOf()], EMPTY);
 
     expect(pins).toEqual([]);

@@ -32,6 +32,15 @@ const loadedChain = (day: number) => {
   return chain;
 };
 
+// A chain whose polities source failed to load.
+const failedChain = () => {
+  const { result } = renderHook(() => useChain(asDay(50)));
+
+  act(() => result.current.lookupSource.onError());
+
+  return result;
+};
+
 const APP = loadAppData();
 const APP_FILE = boundaryFile(APP, []);
 
@@ -134,9 +143,7 @@ describe('useChain', () => {
   });
 
   it('draws no node after a failed load', () => {
-    const { result } = renderHook(() => useChain(asDay(50)));
-
-    act(() => result.current.lookupSource.onError());
+    const result = failedChain();
 
     expect(result.current.chainAt(INSIDE)).toBeUndefined();
   });
@@ -190,9 +197,8 @@ describe('useChain', () => {
 
   // MAP-07
   it('reads the new data after a retry', () => {
-    const { result } = renderHook(() => useChain(asDay(50)));
+    const result = failedChain();
 
-    act(() => result.current.lookupSource.onError());
     expect(result.current.failed).toBe(true);
     expect(result.current.attempt).toBe(0);
 

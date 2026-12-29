@@ -3,31 +3,22 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { box } from '@ks/e2e/box';
+import { sendSignIn, SIGNED_OUT, SYNTHETIC } from '@ks/e2e/session';
 import { settled } from '@ks/e2e/settled';
 
 const SESSION_COOKIE = '__Host-kinscape-session';
-// The synthetic Account behind the test-only memory sign-in (server/auth/synthetic.mts).
-const SYNTHETIC = {
-  email: 'synthetic@example.test',
-  password: 'synthetic-password',
-};
+// The password is not the fixture password of researcher@example.com, so a sign-in with it fails.
+const WRONG = { email: 'researcher@example.com', password: 'not-the-password' };
 
 // These start signed out: a signed-in visitor never sees the form.
-test.use({ storageState: { cookies: [], origins: [] } });
-
-const signIn = async (page: Page, email: string, password: string) => {
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-};
+test.use({ storageState: SIGNED_OUT });
 
 // NFR-03
 test('wrong details show the error, keep the email and empty the password', async ({
   page,
 }) => {
   await page.goto('/sign-in');
-  // The password is not the fixture password of researcher@example.com, so this sign-in fails.
-  await signIn(page, 'researcher@example.com', 'not-the-password');
+  await sendSignIn(page, WRONG);
 
   await expect(
     page.getByRole('alert').filter({ hasText: "don't match" })
@@ -79,7 +70,7 @@ test('after a wrong password the hero shrinks to 310px and the button stays', as
 
   const before = await box(page.locator(BUTTON));
 
-  await signIn(page, 'researcher@example.com', 'not-the-password');
+  await sendSignIn(page, WRONG);
   await expect(
     page.getByRole('alert').filter({ hasText: "don't match" })
   ).toBeVisible();
@@ -127,7 +118,7 @@ test('the right details open the map and set the session cookie', async ({
   page,
 }) => {
   await page.goto('/sign-in');
-  await signIn(page, SYNTHETIC.email, SYNTHETIC.password);
+  await sendSignIn(page, SYNTHETIC);
   await page.waitForURL(url => url.pathname === '/');
 
   const cookie = (await context.cookies()).find(
@@ -142,7 +133,7 @@ test('a signed-in visitor to the sign-in page gets the map', async ({
   page,
 }) => {
   await page.goto('/sign-in');
-  await signIn(page, SYNTHETIC.email, SYNTHETIC.password);
+  await sendSignIn(page, SYNTHETIC);
   await page.waitForURL(url => url.pathname === '/');
   await page.goto('/sign-in');
 
@@ -154,7 +145,7 @@ test('a return-to address on another site opens the map instead', async ({
   page,
 }) => {
   await page.goto('/sign-in?returnTo=https://example.test/');
-  await signIn(page, SYNTHETIC.email, SYNTHETIC.password);
+  await sendSignIn(page, SYNTHETIC);
 
   await page.waitForURL(url => url.pathname === '/');
 

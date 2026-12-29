@@ -1,17 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PlaceName } from '@ks/lib/domain/places/types.ts';
-
 import { asDay, toDay } from '@ks/lib/domain/boundaries/model.mts';
+import { namesOf } from '@ks/lib/domain/places/__tests__/names.ts';
 import { nameOn } from '@ks/lib/domain/places/name-on.mts';
-import { placeNamesInputSchema } from '@ks/lib/domain/places/schemas.mts';
 
 // EXP-04. Data is synthetic.
 
-const PLACE = '01900000-0000-7000-a000-0000000000c1';
-const namesOf = (
-  ...names: { from?: string; name: string; to?: string }[]
-): PlaceName[] => placeNamesInputSchema.parse({ names, placeId: PLACE }).names;
 const on = (year: string) => asDay(toDay(`${year}-01-01`));
 
 describe('nameOn', () => {

@@ -5,6 +5,11 @@ import { expect, it, vi } from 'vitest';
 import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
 import type { NamedPlace } from '@ks/lib/domain/places/types.ts';
 
+import {
+  pressKeys,
+  rows,
+  type,
+} from '@ks/features/people/components/__tests__/combobox-steps';
 import { PlaceField } from '@ks/features/people/components/PlaceField';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
@@ -65,11 +70,6 @@ const setup = (
     onPick,
   };
 };
-
-const type = (field: HTMLElement, text: string) =>
-  fireEvent.change(field, { target: { value: text } });
-
-const rows = () => screen.queryAllByRole('option');
 
 // EXP-04, PIN-01
 it('lists a matching Place with its precision and Polity', () => {
@@ -133,9 +133,7 @@ it('moves the active row with Down and Up, and Enter picks it', () => {
   type(field, 'Riet');
   fireEvent.keyDown(field, { key: 'ArrowDown' });
   expect(field.getAttribute('aria-activedescendant')).toBe(rows()[0]!.id);
-  fireEvent.keyDown(field, { key: 'ArrowDown' });
-  fireEvent.keyDown(field, { key: 'ArrowUp' });
-  fireEvent.keyDown(field, { key: 'ArrowDown' });
+  pressKeys(field, 'ArrowDown', 'ArrowUp', 'ArrowDown');
   expect(rows()[1]!.getAttribute('aria-selected')).toBe('true');
   fireEvent.keyDown(field, { key: 'Enter' });
   expect(onPick).toHaveBeenCalledWith('place-2', 'Rietkuil');

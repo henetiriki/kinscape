@@ -43,15 +43,12 @@
 }
 
 .caption {
+  composes: small from '@ks/app/components/foundation/type-face.module.css';
   color: var(--ink-3);
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line);
 }
 
 .label {
-  font-size: var(--type-label-size);
-  font-weight: var(--type-label-weight);
-  line-height: var(--type-label-line);
+  composes: label from '@ks/app/components/foundation/type-face.module.css';
 }
 
 .divider {
@@ -68,6 +65,8 @@
 
 .item {
   composes: ring from '@ks/app/components/foundation/focus.module.css';
+  composes: hoverFill from '@ks/app/components/foundation/row-states.module.css';
+  composes: pressFill from '@ks/app/components/foundation/row-states.module.css';
   align-items: center;
   background: transparent;
   border: 0;
@@ -86,20 +85,6 @@
 
 .item[data-detail] {
   min-height: var(--size-row-l);
-}
-
-@media (hover: hover) {
-  .item:hover:not([aria-disabled='true']) {
-    background: var(--surface-2);
-  }
-}
-
-.item[data-state='hover'] {
-  background: var(--surface-2);
-}
-
-.item:is(:active, [data-state='active']) {
-  background: var(--segment);
 }
 
 .item[aria-disabled='true'] {
@@ -121,10 +106,8 @@
 }
 
 .detail {
+  composes: small from '@ks/app/components/foundation/type-face.module.css';
   color: var(--ink-3);
-  font-size: var(--type-small-size);
-  font-weight: var(--type-small-weight);
-  line-height: var(--type-small-line);
 }
 
 .item[aria-disabled='true'] .detail {

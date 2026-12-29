@@ -6,6 +6,7 @@ import type { panelTab } from '@ks/features/map/components/MapPanel';
 import type { FilterPeople } from '@ks/features/map/types';
 import type { PinFilters } from '@ks/lib/domain/pins/types.ts';
 
+import { clearFilters } from '@ks/features/map/components/__tests__/button-steps';
 import { expectTabsShareBody } from '@ks/features/map/components/__tests__/tab-links';
 import { MapSheet } from '@ks/features/map/components/MapSheet';
 import { NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
@@ -76,10 +77,7 @@ it('shows the fields and "Clear filters" on Filters, and the badge on both tabs'
   fireEvent.click(screen.getByRole('tab', { name: /^Layers/ }));
   screen.getByRole('tab', { name: 'Filters, 1 active' });
   fireEvent.click(screen.getByRole('tab', { name: /^Filters/ }));
-  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
-  expect(screen.getByRole('tab', { name: 'Filters' }).textContent).toBe(
-    'Filters'
-  );
+  expect(clearFilters()).toBe('Filters');
 });
 
 // EXP-03

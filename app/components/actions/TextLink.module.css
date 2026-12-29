@@ -1,13 +1,10 @@
 .textLink {
   composes: hitAreaBox from '@ks/app/components/foundation/hit-area.module.css';
   composes: link from '@ks/app/components/foundation/type-face.module.css';
+  composes: linkLook from '@ks/app/components/foundation/Text.module.css';
   border-radius: var(--radius-link);
-  color: var(--brand);
   cursor: pointer;
   position: relative;
-  text-decoration: underline;
-  text-decoration-thickness: var(--border-hairline);
-  text-underline-offset: var(--space-gap-2xs);
 }
 
 /* The button keeps the ring on itself. */

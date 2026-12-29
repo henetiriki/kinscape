@@ -20,10 +20,17 @@ const Probe = ({ open }: { open: boolean }) => {
   );
 };
 
-const placeBox = (top: number) =>
-  vi
-    .spyOn(screen.getByTestId('box'), 'getBoundingClientRect')
-    .mockReturnValue({ top } as DOMRect);
+/** Opens the list with the top of the box at `top`. */
+const openAt = (top: number) => {
+  const { rerender } = render(<Probe open={false} />);
+
+  vi.spyOn(screen.getByTestId('box'), 'getBoundingClientRect').mockReturnValue({
+    top,
+  } as DOMRect);
+  rerender(<Probe open />);
+};
+
+const space = () => screen.getByTestId('box').textContent;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -36,11 +43,8 @@ it('gives the space from the top of the box to the bottom of the visual viewport
 
   vi.stubGlobal('visualViewport', viewport);
 
-  const { rerender } = render(<Probe open={false} />);
-
-  placeBox(120);
-  rerender(<Probe open />);
-  expect(screen.getByTestId('box').textContent).toBe('400');
+  openAt(120);
+  expect(space()).toBe('400');
 });
 
 // EXP-04
@@ -49,23 +53,20 @@ it('follows a resize and a scroll of the visual viewport', () => {
 
   vi.stubGlobal('visualViewport', viewport);
 
-  const { rerender } = render(<Probe open={false} />);
-
-  placeBox(100);
-  rerender(<Probe open />);
-  expect(screen.getByTestId('box').textContent).toBe('400');
+  openAt(100);
+  expect(space()).toBe('400');
 
   viewport.height = 300;
   act(() => {
     viewport.dispatchEvent(new Event('resize'));
   });
-  expect(screen.getByTestId('box').textContent).toBe('200');
+  expect(space()).toBe('200');
 
   viewport.offsetTop = 50;
   act(() => {
     viewport.dispatchEvent(new Event('scroll'));
   });
-  expect(screen.getByTestId('box').textContent).toBe('250');
+  expect(space()).toBe('250');
 });
 
 // EXP-04
@@ -87,9 +88,6 @@ it('reads the window height when there is no visual viewport', () => {
   vi.stubGlobal('visualViewport', null);
   vi.stubGlobal('innerHeight', 700);
 
-  const { rerender } = render(<Probe open={false} />);
-
-  placeBox(100);
-  rerender(<Probe open />);
-  expect(screen.getByTestId('box').textContent).toBe('600');
+  openAt(100);
+  expect(space()).toBe('600');
 });

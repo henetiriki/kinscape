@@ -13,18 +13,14 @@ import {
   SPOUSES,
   UNPLACED_PIN,
 } from '@ks/lib/domain/export/__tests__/seed';
+import { written } from '@ks/lib/domain/export/__tests__/written';
 import { treeJson } from '@ks/lib/domain/export/tree-json.mts';
 
 const DAY = toDay('2026-12-20');
 
 /** The text of `treeJson`, and the chunks that made it. */
-const run = async (reads: Parameters<typeof treeJson>[0]) => {
-  const chunks: string[] = [];
-
-  await treeJson(reads, DAY, chunk => chunks.push(chunk));
-
-  return { chunks, file: JSON.parse(chunks.join('')) };
-};
+const run = (reads: Parameters<typeof treeJson>[0]) =>
+  written(write => treeJson(reads, DAY, write));
 
 // NFR-04
 describe('treeJson', () => {

@@ -39,15 +39,16 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["count","fan","failed","popup-chain","popup-chain-range","popup-chain-loading","popup-place","popup-place-2022","popup-place-1790","popup-place-unnamed","names","names-empty","names-errors","names-save-failed","names-leave","names-conflict","inferred","popup-inferred","ocean","ocean-list","ocean-list-long","popup-contested"],"default":"count"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
+    const variant = this.props.variant ?? 'count';
     const React = window.React;
     const K = window.KinScape;
 
     if (!React || !K) return {};
 
     const h = React.createElement;
-    const { contested: claims, drawn, mount, personLink, placeNamesBody } = window.KinScapeBoard;
+    const { contested: claims } = window.KinScapeBoard;
+    const { atPoint, closeupSvg, inferredPin, inferredPopup, layerGroups, mapDock, mapPanel, mount, oceanNames, oceanRows, overMap, personLink, pinAt, pinFan, placeNamesBody, selectedRing } = window.KinScapeBoard;
     const noop = () => {};
-    const variant = this.props.variant ?? 'count';
     // The chain boards show the Pin popup with its rows, on the D10 dates: 1 January 1950 and 1 January 1995.
     const chained = variant.startsWith('popup-chain');
     // The Place line boards (EXP-04) draw the popup of Example Farm at Port Elizabeth. The dialog boards put "Place names" over the 1950 popup.
@@ -68,25 +69,13 @@ class Component extends DCLogic {
       return `<x-import component-from-global-scope="KinScape.CountMarker" count="3"${props}></x-import>`;
     };
     // The marker on the Place: its 44px box centres on the point.
-    const placed = h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: '-50% -50%', '--point-x': `${P.x}px`, '--point-y': `${P.y}px` } }, mount(marker('default')));
+    const placed = atPoint(P, mount(marker('default')));
 
-    // A single Pin on the map, as the layer draws it: the glyph in --pin with a white halo.
-    const pin = (x, y) => `<path transform="translate(${x - 11} ${y - 11}) scale(0.9167)" d="M6 18V6H18V18Z" fill="#9A3B12" stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>`;
-    const others = [pin(1150, 318), pin(1262, 566), pin(560, 250)].join('');
-    const selected = `<circle cx="${P.x}" cy="${P.y}" r="16" fill="none" stroke="#264F29" stroke-width="2.5"></circle><circle cx="${P.x}" cy="${P.y}" r="20.5" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"></circle>`;
+    const others = [pinAt(1150, 318), pinAt(1262, 566), pinAt(560, 250)].join('');
+    const selected = selectedRing(P);
 
-    // The fan, drawn by KinScape.PinFan around the marker: its rings, its lines and the Pins, the first below the Place. The pointer is on Birth.
-    // The fan box centres on the Place.
-    const fan = h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: '-50% -50%', '--point-x': `${P.x}px`, '--point-y': `${P.y}px` } },
-      h(K.PinFan, {
-        looks: { birth: 'hover' },
-        onOpen: noop,
-        pins: [
-          { event: 'marriage', id: 'marriage', reading: 'In 1899' },
-          { event: 'residence', id: 'residence', reading: 'From 1890 to 1905' },
-          { event: 'birth', id: 'birth', reading: 'In 1901' }
-        ]
-      }, h(K.CountMarker, { count: 3 })));
+    // The pointer is on Birth.
+    const fan = pinFan(P, { birth: 'hover' });
 
     // The Pin popup, drawn by KinScape.PlacedPinPopup at the Pin. Loading and failed show the event type and both date lines only.
     // The chain looks change the sample text of D10 and add the rows. The loading look puts a bar in their place.
@@ -143,41 +132,6 @@ class Component extends DCLogic {
     // No component draws the dashed ring on a board yet.
     const inferred = variant === 'inferred' || variant === 'popup-inferred';
     const ocean = variant.startsWith('ocean');
-    // A box at a board point.
-    const atPoint = (x, y, offset, ...parts) => h('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: offset, zIndex: 'var(--z-popup)', '--point-x': `${x}px`, '--point-y': `${y}px` } }, ...parts);
-    // The popup of a Pin with an inferred Place (PIN-10): the line names the Pin that gave the Place, with "Give a place" under it.
-    const inferredPopup = () => h(K.PlacedPinPopup, {
-      address: 'Farm Example, district Example',
-      event: 'residence',
-      inferred: { from: 'Birth, about 1850', onGive: noop },
-      name: personLink('Maria Rossouw'),
-      onClose: noop,
-      onRetry: noop,
-      reading: 'In 1901',
-      recorded: '1901',
-      state: 'loaded',
-      x: P.x,
-      y: P.y
-    });
-
-    // The Pin glyph with a dashed ring (D3 A). MapLibre draws no dashed circle, so the ring is a second image under the glyph: r 13, a 2px dash of 14 in --pin, a white 4.5px halo.
-    const inferredPin = (x, y) => `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#ffffff" stroke-width="4.5"></circle><circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#9A3B12" stroke-width="2" stroke-dasharray="3.5 2.33"></circle>${pin(x, y)}`;
-
-    // The Pins with no known place on the Map date, as the list sorts them: by date, then by surname (D6 A).
-    const NO_PLACE = [
-      ['baptism', 'Hester Botha', 1896],
-      ['marriage', 'Johannes du Toit', 1897],
-      ['death', 'Maria Joubert', 1897],
-      ['residence', 'Pieter Rossouw', 1898],
-      ['birth', 'Anna Rossouw', 1899],
-      ['burial', 'Jan Botha', 1900],
-      ['baptism', 'Sara du Toit', 1901],
-      ['marriage', 'Willem Joubert', 1902],
-      ['death', 'Elsie Botha', 1903],
-      ['land', 'Hendrik Rossouw', 1904],
-      ['occupation', 'Susanna du Toit', 1905],
-      ['other', 'Gert Joubert', 1906]
-    ].map(([event, name, year], index) => ({ event, id: `ocean-${index}`, name, onGive: noop, onName: noop, reading: `In ${year}`, recorded: String(year) }));
     // The group sits at 16.5° east, 34.5° south (GEO.10 D1 A). The ocean boards pan the map there: the point is 720px across and 240px down the board, 236.6 across and 839.6 down in the map drawing.
     const O = { x: 720, y: 240 };
     // KinScape.OceanList on the right of the group, in the column that the app places it in. It starts popup-gap past the edge of the group. The spacer holds it popup-point-y above the group and shrinks first, so a long list moves up, then its rows scroll.
@@ -189,13 +143,8 @@ class Component extends DCLogic {
       h('div', { style: { flex: '0 1 calc(var(--point-y) - var(--layout-popup-point-y) - var(--layout-furniture-top))', minHeight: 0 } }),
       h('div', { style: { display: 'grid', flex: '0 0 auto', gridTemplateRows: 'minmax(0, 1fr)', maxHeight: '100%', minHeight: 0, pointerEvents: 'auto' } }, h(K.OceanList, { onClose: noop, rows })),
       h('span', { 'aria-hidden': true, style: { background: 'var(--surface)', height: 'var(--size-pointer)', left: 0, position: 'absolute', rotate: '45deg', top: 'calc(var(--point-y) - var(--layout-furniture-top))', translate: '-50% -50%', width: 'var(--size-pointer)' } }));
-    const OCEAN_VIEW = { x: -90.6, y: 730.5 };
-    const OCEAN_PINS = [pin(941, 162), pin(1060, 126), pin(1369, 197)].join('') + `<g data-own="drawing" font-family="Public Sans, sans-serif" font-style="italic" font-size="13" fill="#56615A" stroke="#C9D5D2" stroke-width="3" stroke-linejoin="round" paint-order="stroke" style="letter-spacing: 2px"><text x="500" y="600" text-anchor="middle">ATLANTIC OCEAN</text><text x="1250" y="580" text-anchor="middle">INDIAN OCEAN</text></g>`;
-    const view = text => ocean ? text
-      .replace('viewBox="292.7 363.2 ', `viewBox="${OCEAN_VIEW.x} ${OCEAN_VIEW.y} `)
-      .replaceAll('x="200" y="300" width="800" height="560"', `x="${OCEAN_VIEW.x - 20}" y="${OCEAN_VIEW.y - 20}" width="700" height="450"`)
-      .replace('translate(292.7 363.2)', `translate(${OCEAN_VIEW.x} ${OCEAN_VIEW.y})`)
-      .replace('around Example Farm in the Orange Free State', 'with the group of Pins with no known place off the south-west coast') : text;
+    const OCEAN_VIEW = { corner: [-90.6, 730.5], ground: [-110.6, 710.5, 700, 450], label: 'Map of South Africa on 1901 with the group of Pins with no known place off the south-west coast' };
+    const OCEAN_PINS = [pinAt(941, 162), pinAt(1060, 126), pinAt(1369, 197)].join('') + oceanNames(13, 2, [['ATLANTIC OCEAN', 500, 600], ['INDIAN OCEAN', 1250, 580]]);
 
     let below = others;
     let above = '';
@@ -217,15 +166,16 @@ class Component extends DCLogic {
     } else if (inferred) {
       // The Pin of an inferred Place sits alone at its Place, so the map date shows no Pin that gave the Place.
       below += inferredPin(P.x, P.y) + (variant === 'popup-inferred' ? selected : '');
-      popup = variant === 'popup-inferred' ? inferredPopup() : null;
+      // Its popup has "Give a place" under the line that names the other Pin.
+      popup = variant === 'popup-inferred' ? h(K.PlacedPinPopup, { ...inferredPopup(), inferred: { from: 'Birth, about 1850', onGive: noop }, x: P.x, y: P.y }) : null;
     } else if (ocean) {
-      const shown = NO_PLACE.slice(0, variant === 'ocean-list-long' ? 12 : 3);
+      const shown = oceanRows(variant === 'ocean-list-long' ? 12 : 3, { onGive: noop });
       const listed = variant !== 'ocean';
       below = OCEAN_PINS;
       // The group is KinScape.OceanGroup with a press handler, so it is the button that opens the list.
-      popup = h(React.Fragment, null, atPoint(O.x, O.y, '-50% -50%', h(K.OceanGroup, { count: shown.length, onClick: noop, selected: listed })), listed ? placedList(shown) : null);
+      popup = h(React.Fragment, null, atPoint(O, h(K.OceanGroup, { count: shown.length, onClick: noop, selected: listed }), { zIndex: 'var(--z-popup)' }), listed ? placedList(shown) : null);
     } else {
-      below += pin(P.x, P.y) + selected;
+      below += pinAt(P.x, P.y) + selected;
       popup = pinPopup(contest || hasPlace || dialog || variant === 'popup-chain' || variant === 'popup-chain-range' ? 'loaded' : variant === 'popup-chain-loading' ? 'loading' : variant);
     }
 
@@ -243,84 +193,12 @@ class Component extends DCLogic {
     };
     const DIALOG_ALERT = { 'names-conflict': 'conflict', 'names-save-failed': 'failed' };
 
-    const label = 'Map of South Africa on 1901 around Example Farm in the Orange Free State';
-    const svg = `<svg viewBox="292.7 363.2 654.5 409.1" width="1440" height="900" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="${label}">
-    <defs>
-      <filter id="hsP" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="5" seed="11"></feTurbulence>
-        <feDiffuseLighting surfaceScale="3" lighting-color="#ffffff" diffuseConstant="1.1"><feDistantLight azimuth="315" elevation="38"></feDistantLight></feDiffuseLighting>
-      </filter>
-      <pattern id="hatchP" patternUnits="userSpaceOnUse" width="4.1" height="4.1" patternTransform="rotate(45)"><rect width="1.4" height="4.1" fill="#8B4A1C" fill-opacity="0.34"></rect></pattern>
-      <path id="rvp-vaal" d="M691 445 L714 429 L770 389 L808 381"></path>
-      <path id="rvp-orange" d="M665 575 L706 608 L733 600 L772 611"></path>
-    </defs>
-    <rect x="200" y="300" width="800" height="560" fill="#C9D5D2"></rect>
-    <path id="landP" d="M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 L63 0 L234 488 Z" fill="#E9EBE2"></path>
-    <clipPath id="landClipP"><path d="M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 L63 0 L234 488 Z"></path></clipPath>
-    <path d="M234 488 L283 495 L325 504 L368 507 L399 486 L420 474 L420 256 L441 306 L456 383 L515 372 L567 330 L620 306 L672 318 L714 312 L703 366 L690 414 L691 445 L694 472 L684 500 L634 547 L665 575 L706 608 L733 600 L772 611 L798 603 L808 600 L840 611 L877 594 L903 567 L924 594 L955 635 L945 645 L921 668 L892 699 L866 726 L835 751 L814 765 L782 786 L761 795 L722 798 L714 808 L682 809 L674 822 L640 817 L598 813 L580 815 L557 812 L532 821 L504 833 L478 834 L446 837 L420 860 Z" fill="#D3DCC4"></path>
-    <path d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z" fill="#E3D2B2"></path>
-    <path d="M691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L935 438 L1005 402 L1048 327 L1047 240 L1013 115 L756 255 L714 312 L703 366 L690 414 Z" fill="#D9CFBA"></path>
-    <path d="M790 552 L811 531 L840 501 L872 484 L898 504 L916 534 L903 567 L877 594 L840 611 L808 600 L788 582 Z" fill="#D9CFD9"></path>
-    <g fill="url(#hatchP)">
-      <path d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"></path>
-      <path d="M691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L935 438 L1005 402 L1048 327 L1047 240 L1013 115 L756 255 L714 312 L703 366 L690 414 Z"></path>
-    </g>
-    <g clip-path="url(#landClipP)"><rect x="200" y="300" width="800" height="560" filter="url(#hsP)" style="mix-blend-mode: multiply" opacity="0.28"></rect></g>
-    <path d="M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699" fill="none" stroke="#7E9A98" stroke-width="1" vector-effect="non-scaling-stroke"></path>
-    <g fill="none" stroke="#6E99A3" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M887 516 L877 546 L861 576 L835 600 L798 603 L772 611 L733 600 L706 608 L665 575 L634 547 L625 514 L598 534 L564 550 L525 504"></path>
-      <path d="M950 369 L929 381 L905 387 L872 378 L836 370 L808 381 L770 389 L714 429 L691 445 L662 483 L625 514"></path>
-    </g>
-    <g fill="none" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="stroke: var(--map-border-colour)">
-      <path d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"></path>
-      <path d="M690 414 L703 366 L714 312"></path>
-      <path d="M790 552 L811 531 L840 501 L872 484 L898 504 L916 534"></path>
-    </g>
-    <g font-family="Public Sans, sans-serif" stroke="#E9EBE2" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke">
-      <g font-size="5" font-style="italic" fill="#3F646C">
-        <text dy="-2"><textPath href="#rvp-vaal" startOffset="50%" text-anchor="middle">Vaal</textPath></text>
-        <text dy="-2"><textPath href="#rvp-orange" startOffset="50%" text-anchor="middle">Orange</textPath></text>
-      </g>
-      <g fill="#2E2C22" font-weight="600" font-size="5.9" data-own="drawing" style="letter-spacing: 0.9px">
-        <text x="800" y="452" text-anchor="middle">ORANGE FREE STATE</text>
-        <text x="520" y="650" text-anchor="middle">CAPE COLONY</text>
-      </g>
-      <text x="852" y="576" text-anchor="middle" fill="#2E2C22" font-weight="600" font-size="5.2" data-own="drawing" style="letter-spacing: 0.7px">BASUTOLAND</text>
-    </g>
-    <g transform="translate(292.7 363.2) scale(${654.5 / 1440} ${409.1 / 900})">${below}</g>
-  </svg>`;
-
-    const rows = (items, size) => items.map(([id, name, description, checked]) => ({ checked, description, id, label: name, onChange: noop, size }));
-
     return {
       account: h(K.Avatar, { initial: 'R' }),
       dialogBody: dialog ? placeNamesBody(DIALOG_ROWS[variant], DIALOG_ALERT[variant]) : null,
-      dock: h(K.DateDock, {
-        contestedCount: 2,
-        contestedYears: claims.years,
-        day,
-        epochs: [1652, 1806, 1854, 1880, 1902, 1910, 1976, 1994].map(year => ({ year })).concat([{ label: 'Today', year: 2026 }]),
-        lastDay: 136894,
-        onChange: noop,
-        onPlay: noop
-      }),
-      map: h(React.Fragment, null,
-        drawn(contest ? claims.svg('pin') : view(svg)),
-        h('div', { 'data-own': 'frame', style: { position: 'absolute', left: 0, top: 0, width: 1440, height: 900 } }, mount(above), variant === 'count' ? placed : null, popup, variant === 'fan' ? fan : null)
-      ),
-      panel: h(K.Panel, {
-        bodyId: 'map-panel-body',
-        end: contest ? claims.legend() : h(K.Legend),
-        gap: 'm',
-        label: 'Layers and filters',
-        onSelect: noop,
-        selected: 'layers',
-        tabs: [{ controls: 'map-panel-body', label: 'Layers', value: 'layers' }, { controls: 'map-panel-body', count: 1, label: 'Filters', value: 'filters' }]
-      },
-        h(K.LayerGroup, { heading: 'Boundaries', rows: contest ? rows(claims.rows.map(row => [...row, true])) : rows([['polities', 'Polities', 'Colonies, republics, provinces, homelands', true], ['districts', 'Districts', 'Drostdy and magisterial districts', false]]) }),
-        contest ? null : h(K.LayerGroup, { heading: 'Basemap', rows: rows([['names', 'Place names', 'As they were on the map date', true], ['rivers', 'Rivers', 'Many early borders follow them', true]], 'm') }),
-        h(K.LayerGroup, { end: h(K.EventWindowField, { onChange: noop, value: 5 }), heading: 'Pins', rows: rows([['pins', 'Pins', contest ? '3 of 214 shown on this date' : '8 of 214 shown on this date', true], ['halos', 'Uncertainty halos', 'Larger when a date is less sure', true]], 'm') })
-      ),
+      dock: mapDock({ day }),
+      map: overMap('desktop', contest ? claims.svg('pin') : closeupSvg('desktop', { label: 'Map of South Africa on 1901 around Example Farm in the Orange Free State', marks: below, ...(ocean ? OCEAN_VIEW : {}) }), mount(above), variant === 'count' ? placed : null, popup, variant === 'fan' ? fan : null),
+      panel: contest ? mapPanel(layerGroups({ basemap: false, boundaries: claims.rows, shown: '3 of 214 shown on this date' }), { end: claims.legend() }) : mapPanel(layerGroups()),
       search: h(K.SearchBar, { form: 'bar' }),
       showDialog: dialog,
       showLeave: variant === 'names-leave',

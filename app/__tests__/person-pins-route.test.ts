@@ -42,6 +42,15 @@ type Body = {
 };
 type Setup = Awaited<ReturnType<typeof setupRoute>>;
 
+/** Checks that the route answers 200 for the Person, and gives the body. */
+const bodyFor = async (id: string) => {
+  const response = await ask(id);
+
+  expect(response.status).toBe(200);
+
+  return (await response.json()) as Body;
+};
+
 /** A Person of `a` with three Pins, saved in an order that is not the date order. */
 const withThree = async ({ open }: Setup) => {
   const tree = await open('a');
@@ -69,10 +78,8 @@ describe('GET /data/people/{id}/pins', () => {
     await withThree(made);
     made.signInAs('a');
 
-    const response = await ask(THREE);
-    const body = (await response.json()) as Body;
+    const body = await bodyFor(THREE);
 
-    expect(response.status).toBe(200);
     expect(body.person).toMatchObject({
       givenNames: 'Berta',
       id: THREE,
@@ -115,7 +122,7 @@ describe('GET /data/people/{id}/pins', () => {
     await nameThePlace(await made.open('a'), 'Kaapstad');
     made.signInAs('a');
 
-    const body = (await (await ask(PERSON)).json()) as Body;
+    const body = await bodyFor(PERSON);
 
     expect(body.pins.map(({ placeName }) => placeName)).toEqual(['Kaapstad']);
   });
@@ -127,10 +134,8 @@ describe('GET /data/people/{id}/pins', () => {
     await addPerson(await made.open('a'), NO_PINS, 'Carl');
     made.signInAs('a');
 
-    const response = await ask(NO_PINS);
-    const body = (await response.json()) as Body;
+    const body = await bodyFor(NO_PINS);
 
-    expect(response.status).toBe(200);
     expect(body.person).toMatchObject({ givenNames: 'Carl', id: NO_PINS });
     expect(body.pins).toEqual([]);
     expect(body.unmapped).toEqual([]);
@@ -184,7 +189,7 @@ describe('GET /data/people/{id}/pins', () => {
     const made = await setupPlacelessPin('1851');
 
     const get = vi.spyOn(made.store, 'findPlace');
-    const body = (await (await ask(PERSON)).json()) as Body;
+    const body = await bodyFor(PERSON);
 
     expect(body.pins.map(({ id }) => id)).toEqual([
       '01900000-0000-7000-b000-0000000000d1',
@@ -209,10 +214,12 @@ describe('GET /data/people/{id}/pins', () => {
     made.signInAs('a');
 
     const get = vi.spyOn(made.store, 'findPlace');
-    const body = (await (await ask(NO_PLACES)).json()) as Body;
+    const body = await bodyFor(NO_PLACES);
 
-    expect(body.pins).toEqual([]);
-    expect(body.unmapped.map(({ date1 }) => date1)).toEqual(['1850', '1860']);
+    expect(body).toMatchObject({
+      pins: [],
+      unmapped: [{ date1: '1850' }, { date1: '1860' }],
+    });
     expect(JSON.stringify(body.unmapped)).not.toMatch(/placeId|latitude|chain/);
     expect(get).not.toHaveBeenCalled();
   });
@@ -225,12 +232,10 @@ describe('GET /data/people/{id}/pins', () => {
     await removePinPlace(tree);
     made.signInAs('a');
 
-    const body = (await (await ask(PERSON)).json()) as Body;
-
-    expect(body.pins).toEqual([]);
-    expect(body.unmapped.map(({ id }) => id)).toEqual([
-      '01900000-0000-7000-b000-0000000000d1',
-    ]);
+    expect(await bodyFor(PERSON)).toMatchObject({
+      pins: [],
+      unmapped: [{ id: '01900000-0000-7000-b000-0000000000d1' }],
+    });
   });
 
   // Risks
@@ -240,7 +245,7 @@ describe('GET /data/people/{id}/pins', () => {
     signInAs('a');
     overrideStore(store, { findPlace: async () => undefined });
 
-    const body = (await (await ask(PERSON)).json()) as Body;
+    const body = await bodyFor(PERSON);
 
     expect(body.pins).toEqual([]);
   });

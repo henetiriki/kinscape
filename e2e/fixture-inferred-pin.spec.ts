@@ -4,7 +4,8 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
-import { goTo, pickPin, pinPoint } from '@ks/e2e/map-points';
+import { goTo, openMapAt, pickPin, pinPoint } from '@ks/e2e/map-points';
+import { PHONE } from '@ks/e2e/phone';
 import { settled } from '@ks/e2e/settled';
 import { fixtureStateFor } from '@ks/lib/design/check.mts';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
@@ -61,8 +62,7 @@ const start = async (page: Page) => {
   await page.route(`**/data/pins/${INFERRED.id}`, route =>
     route.fulfill({ json: DETAILS })
   );
-  await page.goto('/');
-  await goTo(page, '1901');
+  await openMapAt(page, '1901');
   await settled(page);
 };
 
@@ -128,7 +128,7 @@ test.describe('a Pin with an inferred Place on the researcher Tree', () => {
 
   // NFR-05
   test.describe('on a phone', () => {
-    test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
+    test.use(PHONE);
 
     test('shows the line as plain text, with no "Give a place"', async ({
       page,

@@ -3,6 +3,7 @@
 import type { TintSpan } from '#ks/lib/design/types.ts';
 
 import { labDistance } from '#ks/lib/design/contrast.mts';
+import { indexBy } from '#ks/lib/domain/map/index-by.mts';
 
 /** The tint of a Polity with no tint of its own: it has no id. */
 const FALLBACK = 'default';
@@ -11,17 +12,8 @@ const FALLBACK = 'default';
 const MIN_DISTANCE = 6;
 
 /** The spans that name each line. */
-const byLine = (spans: TintSpan[]): Map<string, TintSpan[]> => {
-  const index = new Map<string, TintSpan[]>();
-
-  for (const span of spans) {
-    for (const line of new Set(span.lines)) {
-      index.set(line, [...(index.get(line) ?? []), span]);
-    }
-  }
-
-  return index;
-};
+const byLine = (spans: TintSpan[]): Map<string, TintSpan[]> =>
+  indexBy(spans, ({ lines }) => new Set(lines));
 
 /** Two contested spans with the same days and the same lines: two claims on one land. */
 const sameClaim = (a: TintSpan, b: TintSpan): boolean => {

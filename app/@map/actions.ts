@@ -60,28 +60,33 @@ const mapPinOf = async (
   return ok({ chain: chainOf(pin, span, place, appData()), pin: mapped });
 };
 
+/** Runs `save` on input that passed its check, and gives the saved Pin as the map holds it. */
+const savedPin = async <Checked>(
+  tree: TreeRepository,
+  checked: Result<Checked, SaveError>,
+  save: (input: Checked) => Promise<Result<Pin, SaveError>>
+): Promise<Result<SavedPin, SaveError>> => {
+  if (!checked.ok) {
+    return checked;
+  }
+
+  const saved = await save(checked.value);
+
+  return saved.ok ? mapPinOf(tree, saved.value) : saved;
+};
+
 /**
  * Saves a new Pin from the form (PIN-01, PIN-02). The raw input reaches `checkPin`, which gives an
  * error for each bad field. A new point saves its Place and the Pin together, or neither. A Person
  * or a Place in another Account's Tree gives `not-found`, as a missing one does. A repeat of the
  * same ids returns the Pin saved first. The answer is the `MapPin` of the saved Pin and its chain.
  */
-export const createPinAction = treeAction(
-  z.unknown(),
-  async (tree, raw): Promise<Result<SavedPin, SaveError>> => {
-    const checked = checkPin(raw);
-
-    if (!checked.ok) {
-      return checked;
-    }
-
-    const { name, pin, place } = checked.value;
-    const saved = await (place === undefined
+export const createPinAction = treeAction(z.unknown(), (tree, raw) =>
+  savedPin(tree, checkPin(raw), ({ name, pin, place }) =>
+    place === undefined
       ? tree.pins.create(pin, name)
-      : tree.pins.createAt(pin, place, name));
-
-    return saved.ok ? mapPinOf(tree, saved.value) : saved;
-  }
+      : tree.pins.createAt(pin, place, name)
+  )
 );
 
 /**
@@ -116,51 +121,48 @@ export const savePlaceNamesAction = treeAction(
  * A Person, Place or Pin in another Account's Tree gives `not-found`, as a missing one does. A stale `version` gives `conflict`, so a repeat of a saved update saves no second Place.
  * The answer is the `MapPin` of the saved Pin and its chain.
  */
-export const updatePinAction = treeAction(
-  z.unknown(),
-  async (tree, raw): Promise<Result<SavedPin, SaveError>> => {
-    const checked = checkPinUpdate(raw);
+export const updatePinAction = treeAction(z.unknown(), (tree, raw) =>
+  savedPin(
+    tree,
+    checkPinUpdate(raw),
+    async ({ name, none, pin, place, placeId, version }) => {
+      if (none) {
+        // The Place stays in the Tree; only the Pin drops it (PIN-10).
+        return tree.pins.update(pin, version);
+      }
 
-    if (!checked.ok) {
-      return checked;
-    }
-
-    const { name, none, pin, place, placeId, version } = checked.value;
-    let saved: Result<Pin, SaveError>;
-
-    if (none) {
-      // The Place stays in the Tree; only the Pin drops it (PIN-10).
-      saved = await tree.pins.update(pin, version);
-    } else if (place !== undefined) {
-      saved = await tree.pins.updateAt(
-        { ...pin, placeId: place.id },
-        place,
-        version,
-        name
-      );
-    } else if (placeId !== undefined) {
-      saved = await tree.pins.update({ ...pin, placeId }, version, name);
-    } else {
-      // "Stays" names the Place that the stored Pin holds.
-      const current = await tree.pins.get(pin.id);
-
-      if (current === undefined) {
-        saved = err('not-found');
-      } else if (current.placeId === undefined) {
-        // A Place name needs a Place, and the stored Pin has none.
-        saved =
-          name === undefined
-            ? await tree.pins.update(pin, version)
-            : err('invalid');
-      } else {
-        saved = await tree.pins.update(
-          { ...pin, placeId: current.placeId },
+      if (place !== undefined) {
+        return tree.pins.updateAt(
+          { ...pin, placeId: place.id },
+          place,
           version,
           name
         );
       }
-    }
 
-    return saved.ok ? mapPinOf(tree, saved.value) : saved;
-  }
+      if (placeId !== undefined) {
+        return tree.pins.update({ ...pin, placeId }, version, name);
+      }
+
+      // "Stays" names the Place that the stored Pin holds.
+      const current = await tree.pins.get(pin.id);
+
+      if (current === undefined) {
+        return err('not-found');
+      }
+
+      if (current.placeId === undefined) {
+        // A Place name needs a Place, and the stored Pin has none.
+        return name === undefined
+          ? tree.pins.update(pin, version)
+          : err('invalid');
+      }
+
+      return tree.pins.update(
+        { ...pin, placeId: current.placeId },
+        version,
+        name
+      );
+    }
+  )
 );

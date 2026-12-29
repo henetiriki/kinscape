@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
+import { expectErrorForHelper } from '@ks/app/components/forms/__tests__/field-error';
 import { TokenField } from '@ks/app/components/forms/TokenField';
 
 const chips = () =>
@@ -89,21 +90,10 @@ it('shows the values it is given and only reports changes', () => {
 
 // PPL-01
 it('shows an error in place of the helper, with the error look and aria-invalid', () => {
-  render(
-    <TokenField
-      error='Use at most 20 spellings.'
-      helper='Up to 20.'
-      label='Spelling variants'
-    />
-  );
+  const texts = { error: 'Use at most 20 spellings.', helper: 'Up to 20.' };
 
-  const input = screen.getByLabelText('Spelling variants');
-  const message = screen.getByRole('alert');
-
-  expect(message.textContent).toBe('Use at most 20 spellings.');
-  expect(screen.queryByText('Up to 20.')).toBeNull();
-  expect(input.getAttribute('aria-invalid')).toBe('true');
-  expect(input.getAttribute('aria-describedby')).toBe(message.id);
+  render(<TokenField {...texts} label='Spelling variants' />);
+  expectErrorForHelper(screen.getByLabelText('Spelling variants'), texts);
   expect(screen.getByRole('group').dataset.mark).toBe('error');
 });
 

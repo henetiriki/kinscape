@@ -75,29 +75,6 @@ describe('peopleGroup', () => {
     });
   });
 
-  it('shows 5 rows and a "more" line for 8 matches', () => {
-    const people = Array.from({ length: 8 }, (_, index) =>
-      person(`p${index}`, { givenNames: `Maria ${index}` })
-    );
-    const group = peopleGroup(people, 'maria');
-
-    expect(group.rows).toHaveLength(5);
-    expect(group.rows.map(({ id }) => id)).toEqual([
-      'p0',
-      'p1',
-      'p2',
-      'p3',
-      'p4',
-    ]);
-    expect(group.more).toBe('3 more: type more letters');
-  });
-
-  it('gives no "more" line for exactly 5 matches', () => {
-    const people = Array.from({ length: 5 }, (_, index) => person(`p${index}`));
-
-    expect(peopleGroup(people, 'maria').more).toBeUndefined();
-  });
-
   it('gives no rows for no match', () => {
     expect(peopleGroup([person('p1')], 'zzz').rows).toEqual([]);
   });
@@ -170,20 +147,6 @@ describe('placesGroup', () => {
     expect(points).toMatchObject([{ latitude: -33, longitude: 18 }]);
   });
 
-  it('shows 5 rows and a "more" line for 8 matches', () => {
-    const places = Array.from({ length: 8 }, (_, index) => found(index));
-    const group = placesGroup(places, () => undefined);
-
-    expect(group.rows).toHaveLength(5);
-    expect(group.more).toBe('3 more: type more letters');
-  });
-
-  it('gives no "more" line for exactly 5 matches', () => {
-    const places = Array.from({ length: 5 }, (_, index) => found(index));
-
-    expect(placesGroup(places, () => undefined).more).toBeUndefined();
-  });
-
   it('asks for no Polity of a row that does not show', () => {
     let calls = 0;
 
@@ -197,5 +160,40 @@ describe('placesGroup', () => {
     );
 
     expect(calls).toBe(5);
+  });
+});
+
+/** Each group over `count` rows that all match. */
+const GROUPS = {
+  peopleGroup: (count: number) =>
+    peopleGroup(
+      Array.from({ length: count }, (_, index) =>
+        person(`p${index}`, { givenNames: `Maria ${index}` })
+      ),
+      'maria'
+    ),
+  placesGroup: (count: number) =>
+    placesGroup(
+      Array.from({ length: count }, (_, index) => found(index)),
+      () => undefined
+    ),
+};
+
+// EXP-04
+describe.each([
+  ['peopleGroup', ['p0', 'p1', 'p2', 'p3', 'p4']],
+  ['placesGroup', ['place-0', 'place-1', 'place-2', 'place-3', 'place-4']],
+] as const)('%s', (name, shown) => {
+  const groupOf = GROUPS[name];
+
+  it('shows 5 rows and a "more" line for 8 matches', () => {
+    const group = groupOf(8);
+
+    expect(group.rows.map(({ id }) => id)).toEqual(shown);
+    expect(group.more).toBe('3 more: type more letters');
+  });
+
+  it('gives no "more" line for exactly 5 matches', () => {
+    expect(groupOf(5).more).toBeUndefined();
   });
 });

@@ -5,9 +5,9 @@ import '@ks/app/people/__tests__/people-page-mocks';
 import type { memoryStore } from '@ks/server/trees/memory-store.mts';
 
 import { phoneViewport } from '@ks/__tests__/phone-viewport';
+import { notFoundCases } from '@ks/app/people/__tests__/not-found-cases';
 import {
   addPerson,
-  jar,
   overrideStore,
   seedAccounts,
   session,
@@ -23,7 +23,6 @@ const uuid = (kind: number, n: number) =>
   `01900000-0000-7000-${kind}000-${String(n).padStart(12, '0')}`;
 
 const ME = uuid(8, 1);
-const MISSING = uuid(8, 99);
 const OTHERS = uuid(8, 50);
 
 const PEOPLE: [number, string, string, object?][] = [
@@ -267,24 +266,12 @@ describe('/people/{id}/relationships', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it.each([
-    ['no Person', MISSING],
-    ["a Person in another Account's Tree", OTHERS],
-    ['an id that is no UUID', 'nope'],
-  ])('shows the not-found state for %s', async (_what, id) => {
-    await setup();
-    await open(id);
-
-    screen.getByText('Person not found');
-    expect(screen.queryByText(/Stranger|Pretorius/)).toBeNull();
-  });
-
-  it('shows the not-found state when the cookie opens no Tree', async () => {
-    await setup();
-    jar.get.mockReturnValue({ value: 'x'.repeat(43) });
-    await open();
-
-    expect(screen.getByText('Person not found')).toBeVisible();
+  notFoundCases({
+    leak: /Stranger|Pretorius/,
+    mine: ME,
+    open,
+    others: OTHERS,
+    setup,
   });
 });
 

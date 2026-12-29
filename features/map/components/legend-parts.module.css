@@ -2,18 +2,33 @@
 
 /* A line of small text with its swatch; the line sets its colour. */
 .noteLine {
+  composes: small from '@ks/app/components/foundation/type-face.module.css';
   align-items: center;
   display: inline-flex;
-  font-size: var(--type-small-size);
   gap: var(--space-gap-xs);
-  line-height: var(--type-small-line);
 }
 
-/* The box of a hatched swatch; the swatch sets its fill and border. */
-.swatchBox {
-  border-radius: var(--radius-small);
+/* The size of a swatch that is a box. */
+.swatchSize {
   box-sizing: border-box;
   flex: none;
   height: var(--size-swatch);
   width: var(--size-swatch-wide);
+}
+
+/* A box with small corners; the swatch sets its fill and border. */
+.swatchBox {
+  composes: swatchSize;
+  border-radius: var(--radius-small);
+}
+
+/* A box with the contested-claim stripe, in the `--hatch-line` and `--hatch-fill` of the swatch. */
+.hatchBox {
+  composes: swatchBox;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--hatch-line) 0 calc(var(--map-hatch-stripe) * 1px),
+    var(--hatch-fill) calc(var(--map-hatch-stripe) * 1px)
+      calc(var(--map-hatch-period) * 1px)
+  );
 }

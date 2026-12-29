@@ -2,12 +2,13 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { z } from 'zod';
 
-import type { Changed, Gh, PrChecksDeps } from '#ks/scripts/types.ts';
+import type { Changed, Env, Gh, PrChecksDeps } from '#ks/scripts/types.ts';
 
 import { ghList } from '#ks/scripts/gh-list.mts';
 import { notFound } from '#ks/scripts/gh-not-found.mts';
 import { tablePaths, tableRows } from '#ks/scripts/hand-back.mts';
 import { TYPES, withoutComments } from '#ks/scripts/issue-status.mts';
+import { withTarget } from '#ks/scripts/review-args.mts';
 
 // Runs on a pull request (ci-pr-checks.yml): five rules that the PR template and .claude/rules/topics/pull-requests.md
 // state in prose. Each problem is one line in the job summary and in the log; the exit code is 1
@@ -38,8 +39,6 @@ type View = {
   labels: { name: string }[];
 };
 
-export const NUMBER = /^[1-9]\d*$/;
-const REPO = /^[\w.-]+\/[\w.-]+$/;
 const PLAN = /^plans\/.+\.md$/;
 const SKIPPED_BRANCHES = [
   /^bot\/update-action-pins$/,
@@ -531,33 +530,24 @@ const report = (pr: string, repo: string, gh: Gh): string[] => {
   });
 };
 
-export const run = (
-  args: string[],
-  env: Record<string, string | undefined>,
-  deps: PrChecksDeps
-): number => {
-  const [pr] = args;
-  const repo = env.GH_REPO ?? '';
+export const run = (args: string[], env: Env, deps: PrChecksDeps): number =>
+  withTarget(
+    args,
+    env,
+    'Usage: pr-checks <PR number>, with GH_REPO=<owner>/<repo> set',
+    (pr, repo) => {
+      const lines = report(pr, repo, deps.gh);
+      const text = lines.join('\n');
 
-  if (!NUMBER.test(pr ?? '') || !REPO.test(repo)) {
-    console.error(
-      'Usage: pr-checks <PR number>, with GH_REPO=<owner>/<repo> set'
-    );
+      console.log(text);
 
-    return 1;
-  }
+      if (env.GITHUB_STEP_SUMMARY) {
+        deps.append(env.GITHUB_STEP_SUMMARY, `${text}\n`);
+      }
 
-  const lines = report(pr, repo, deps.gh);
-  const text = lines.join('\n');
-
-  console.log(text);
-
-  if (env.GITHUB_STEP_SUMMARY) {
-    deps.append(env.GITHUB_STEP_SUMMARY, `${text}\n`);
-  }
-
-  return lines.some(line => line.startsWith('- ')) ? 1 : 0;
-};
+      return lines.some(line => line.startsWith('- ')) ? 1 : 0;
+    }
+  );
 
 /* v8 ignore next 14 -- only true when run directly with node, not when imported */
 if (import.meta.main) {

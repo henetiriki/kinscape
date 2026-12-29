@@ -120,9 +120,25 @@ const EXCLUDED: { path: string; reason: string }[] = [
     reason: 'An inner part of PersonRow, RelationshipRow and PickerRow.',
   },
   {
+    path: 'app/components/actions/RowName.tsx',
+    reason: 'The name that RelationshipRow and PickerRow share.',
+  },
+  {
+    path: 'app/components/forms/FieldLabel.tsx',
+    reason: 'The label that TextField and SelectField share.',
+  },
+  {
     path: 'app/components/forms/useFieldMessage.tsx',
     reason:
       'The message and the ids that TextField, SelectField and TextAreaField share.',
+  },
+  {
+    path: 'app/components/foundation/Pointer.tsx',
+    reason: 'The pointer that Popup and Callout share.',
+  },
+  {
+    path: 'app/components/overlays/EventOverline.tsx',
+    reason: 'The Event type line that PinPopup and PinRow share.',
   },
   {
     path: 'app/components/overlays/PlacedAt.tsx',

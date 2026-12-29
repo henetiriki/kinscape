@@ -47,9 +47,12 @@ const usePlaceList = (
 ) => {
   const listId = useId();
   const matched = useMemo(() => matchPlaces(places, text), [places, text]);
-  const found = useMemo(() => rowsOn(matched, day), [matched, day]);
   // The group cuts the rows, so the keys count the rows that the list draws.
-  const group = useMemo(() => placesGroup(found, polity), [found, polity]);
+  const { found, group } = useMemo(() => {
+    const rows = rowsOn(matched, day);
+
+    return { found: rows, group: placesGroup(rows, polity) };
+  }, [matched, day, polity]);
   const choose = (id: string) => {
     const row = found.find(({ place }) => place.id === id)!;
 

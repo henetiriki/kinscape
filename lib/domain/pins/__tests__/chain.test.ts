@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PolityLookup } from '@ks/lib/domain/boundaries/lookup/types.ts';
 import type { Pin } from '@ks/lib/domain/pins/types.ts';
 
+import { UNIT_SQUARE } from '@ks/__tests__/boundary-data.ts';
 import { CHAIN_DAYS, polityPart } from '@ks/lib/design/samples.mts';
 import {
   BLOEMFONTEIN,
@@ -547,24 +548,10 @@ describe('chainOn', () => {
 
   // BND-10
   it('gives the colony first, and "Approximate area" for the area, at a point that both hold', () => {
-    const shape = {
-      coordinates: [
-        [
-          [
-            [0, 0],
-            [1, 0],
-            [1, 1],
-            [0, 1],
-            [0, 0],
-          ],
-        ],
-      ],
-      type: 'MultiPolygon' as const,
-    };
     const forever = { validFrom: toDay('1800-01-01'), validTo: null };
     const lookup: PolityLookup = {
       boundaries: ['area', 'cape'].map(polity => ({
-        geometry: shape,
+        geometry: UNIT_SQUARE,
         polity,
         ...forever,
       })),

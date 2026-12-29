@@ -14,23 +14,16 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const parseAccountId = (text: string): AccountId | undefined =>
   UUID.test(text) ? (text as AccountId) : undefined;
 
-/** The Person id for `text` in lower case, as Postgres returns it, or undefined if it isn't a UUID. */
-export const parsePersonId = (text: string): PersonId | undefined =>
-  UUID.test(text) ? (text.toLowerCase() as PersonId) : undefined;
+/** A parser of the ids of one kind: `text` in lower case, as Postgres returns it, or undefined if it isn't a UUID. */
+const idParser =
+  <Id extends string>() =>
+  (text: string): Id | undefined =>
+    UUID.test(text) ? (text.toLowerCase() as Id) : undefined;
 
-/** The Pin id for `text` in lower case, as Postgres returns it, or undefined if it isn't a UUID. */
-export const parsePinId = (text: string): PinId | undefined =>
-  UUID.test(text) ? (text.toLowerCase() as PinId) : undefined;
-
-/** The Place id for `text` in lower case, as Postgres returns it, or undefined if it isn't a UUID. */
-export const parsePlaceId = (text: string): PlaceId | undefined =>
-  UUID.test(text) ? (text.toLowerCase() as PlaceId) : undefined;
-
-/** The Relationship id for `text` in lower case, as Postgres returns it, or undefined if it isn't a UUID. */
-export const parseRelationshipId = (
-  text: string
-): RelationshipId | undefined =>
-  UUID.test(text) ? (text.toLowerCase() as RelationshipId) : undefined;
+export const parsePersonId = idParser<PersonId>();
+export const parsePinId = idParser<PinId>();
+export const parsePlaceId = idParser<PlaceId>();
+export const parseRelationshipId = idParser<RelationshipId>();
 
 /** A UUIDv7 for `time` (ms since the epoch): the form makes a Person id before it saves. */
 export const uuidV7 = (time: number = Date.now()): string => {

@@ -8,7 +8,7 @@
     return [camel(part.slice(0, at).trim()), part.slice(at + 1).trim()];
   }));
   const BOOLEAN = { checked: 'defaultChecked', disabled: 'disabled', readonly: 'readOnly' };
-  const RENAME = { class: 'className', for: 'htmlFor', tabindex: 'tabIndex' };
+  const RENAME = { class: 'className', colspan: 'colSpan', for: 'htmlFor', tabindex: 'tabIndex' };
   // The exporter reads a named prop only from renderVals, and it throws on an <svg> child. So the drawn
   // parts of a slot are markup strings, and this turns one into React elements: an <x-import> is its component.
   const mount = html => {
@@ -278,13 +278,21 @@
     };
     const filters = id => `<filter id="${id}Texture" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="5" seed="11"></feTurbulence><feDiffuseLighting surfaceScale="4" lighting-color="#ffffff" diffuseConstant="1.1"><feDistantLight azimuth="315" elevation="38"></feDistantLight></feDiffuseLighting></filter>
         <filter id="${id}PinHalo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${6 * u}"></feGaussianBlur></filter>`;
-    return { areaName, dot, filters, landHalo, pin, place, project, text, u };
+    // The ocean names, the places, and the Pins with the halo of one of them.
+    const marks = (id, halo) => {
+      const [haloX, haloY] = project(...halo);
+      return `${view.ocean.map(([label, x, y]) => text(label, x, y, 13, `font-style="italic" fill="#3F646C" style="letter-spacing: ${2.6 * u}px"`)).join('')}
+        ${view.places.map(place).join('')}
+      </g>
+      <circle cx="${haloX}" cy="${haloY}" r="${22 * u}" fill="#9A3B12" opacity="0.24" filter="url(#${id}PinHalo)"></circle>
+      ${view.pins.map(pin).join('')}`;
+    };
+    return { areaName, dot, filters, landHalo, marks, pin, text, u };
   };
   const areaSvg = form => {
     const view = VIEWS[form];
-    const { areaName, dot, filters, landHalo, pin, place, text, u } = mapParts(form, view);
+    const { areaName, dot, filters, landHalo, marks, text, u } = mapParts(form, view);
     const drawnAreas = AREAS.filter(area => area[form]);
-    const [haloX, haloY] = view.pins[view.pins.length - 1];
 
     return `<svg viewBox="${view.box.join(' ')}" width="${view.width}" height="${view.height}" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="Map of South Africa on 1820: the Cape Colony and the approximate areas of African polities">
       <defs>
@@ -304,11 +312,7 @@
       <g font-family="Public Sans, sans-serif" data-own="drawing">
         ${text('CAPE COLONY', view.cape[0], view.cape[1], 12, `font-weight="600" ${landHalo}; fill: var(--map-polity-label-colour); letter-spacing: ${1.8 * u}px"`)}
         ${text('(BRITISH)', view.cape[0], view.cape[1] + 16 * u, 12, `font-weight="600" ${landHalo}; fill: var(--map-polity-label-colour); letter-spacing: ${1.8 * u}px"`)}
-        ${view.ocean.map(([label, x, y]) => text(label, x, y, 13, `font-style="italic" fill="#3F646C" style="letter-spacing: ${2.6 * u}px"`)).join('')}
-        ${view.places.map(place).join('')}
-      </g>
-      <circle cx="${haloX}" cy="${haloY}" r="${22 * u}" fill="#9A3B12" opacity="0.24" filter="url(#areaPinHalo)"></circle>
-      ${view.pins.map(pin).join('')}
+        ${marks('area', view.pins[view.pins.length - 1])}
     </svg>`;
   };
 
@@ -369,7 +373,7 @@
   const contestedSvg = form => {
     const view = CONTESTED_VIEWS[form];
     const { areas, pols } = CONTESTED_SHAPES;
-    const { areaName, dot, filters, landHalo, pin, place, text, u } = mapParts(form, view, lonLat);
+    const { areaName, dot, filters, landHalo, marks, pin, text, u } = mapParts(form, view, lonLat);
     const drawnAreas = areas.filter(area => area[form]);
     const polity = (id, token) => `<path d="${pols[id].fill}" style="fill: var(--map-polity-${token})"></path>`;
     const ring = ([lon, lat]) => { const [x, y] = lonLat(lon, lat); return `<circle cx="${x}" cy="${y}" r="${16 * u}" fill="none" stroke="#264F29" stroke-width="2.5" vector-effect="non-scaling-stroke"></circle><circle cx="${x}" cy="${y}" r="${20.5 * u}" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2" vector-effect="non-scaling-stroke"></circle>`; };
@@ -385,7 +389,6 @@
     const hatched = ['orange-free-state-republic', 'south-african-republic'];
     const landPath = `${LAND} L1202 -90 L63 -90 Z`;
     const selected = view.selected ? `${pin(view.selected)}${ring(view.selected)}` : '';
-    const [haloX, haloY] = lonLat(...(view.selected ?? view.pins[view.pins.length - 1]));
 
     return `<svg viewBox="${view.box.join(' ')}" width="${view.width}" height="${view.height}" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="Map of South Africa on 14 June 1901: the Cape Colony, Natal, Basutoland and Swaziland, the Orange Free State and the South African Republic as contested claims, and the approximate areas of African polities">
       <defs>
@@ -412,11 +415,7 @@
         ${polityName('eswatini', ['SWAZILAND'])}
         ${polityName('orange-free-state-republic', ['ORANGE FREE STATE'], 'contested · Orange River Colony')}
         ${polityName('south-african-republic', ['SOUTH AFRICAN REPUBLIC'], 'contested · Transvaal Colony')}
-        ${view.ocean.map(([label, x, y]) => text(label, x, y, 13, `font-style="italic" fill="#3F646C" style="letter-spacing: ${2.6 * u}px"`)).join('')}
-        ${view.places.map(place).join('')}
-      </g>
-      <circle cx="${haloX}" cy="${haloY}" r="${22 * u}" fill="#9A3B12" opacity="0.24" filter="url(#contestedPinHalo)"></circle>
-      ${view.pins.map(pin).join('')}
+        ${marks('contested', view.selected ?? view.pins[view.pins.length - 1])}
       ${selected}
     </svg>`;
   };
@@ -447,5 +446,452 @@
     svg: contestedSvg
   };
 
-  window.KinScapeBoard = { areas, chainRows, clickPopup, contested, column, drawn, keepSelected, mapTap, mount, people: PERSON_PINS, personLink, personPanel, phoneTap, placeNamesBody, searchEmpty: SEARCH_EMPTY, searchResults, sheetBody, text: TEXT, toastBox };
+  // The header of a People or Person page: the back link, and the account look. A board without the bundle draws none.
+  const pageHeader = (backHref, backLabel, avatar = (h, K) => h(K.Avatar, { initial: 'R' })) => {
+    const { KinScape: K, React } = window;
+
+    return React && K ? React.createElement(K.PageHeader, { avatar: avatar(React.createElement, K), backHref, backLabel }) : null;
+  };
+
+  // The heading of a page with one line under it. A line with the role `status` is read again when it changes.
+  const pageHeading = (title, line, role) => window.React && window.KinScape ? mount(`<div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)">${TEXT('h1', 'h1', title)}<x-import component-from-global-scope="KinScape.Text" variant="small" as="p"${role ? ` role="${role}"` : ''}>${line}</x-import></div>`) : null;
+
+  // The People page while its people load, on a computer or on a `phone`. A computer holds the heading in a row.
+  const peopleLoading = phone => {
+    const { KinScape: K, React } = window;
+    const heading = TEXT('h1', 'h1', 'People');
+
+    return React && K ? React.createElement('div', { 'data-own': 'frame', style: css(`width: ${phone ? 392 : 1440}px; height: ${phone ? 844 : 900}px; position: relative; overflow: hidden; background: var(${phone ? '--surface' : '--surface-2'}); font-family: var(--font-body); color: var(--ink)`) },
+      React.createElement(K.ColumnLayout, { column: 'list', header: pageHeader(phone ? 'Map-phone.dc.html' : 'Map.dc.html', 'Map', () => undefined) }, mount([
+        phone ? heading : `<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-gap-l)">${heading}</div>`,
+        '<div style="display: flex; justify-content: center; padding-top: var(--space-inset-5xl)"><x-import component-from-global-scope="KinScape.NoticeCard" size="large" icon="people" title="Loading people">Your Tree is on its way.</x-import></div>'
+      ].join('')))) : null;
+  };
+
+  // The people of the sample Tree, by surname and then by given names. Each date is a short text: "c. 1856".
+  const TREE = [
+    { born: '1832', died: '1899', givenNames: 'Hendrik Willem', id: 'botha-hendrik', surname: 'Botha', variants: ['Bota'] },
+    { born: 'c. 1835', died: '1901', givenNames: 'Susanna', id: 'botha-susanna', maidenName: 'Fourie', surname: 'Botha' },
+    { born: '1878', died: '1951', givenNames: 'Hendrik Willem', id: 'dutoit-hendrik', surname: 'du Toit' },
+    { born: 'c. 1856', died: '1930', givenNames: 'Maria Magdalena', id: 'dutoit-maria', maidenName: 'Rossouw', surname: 'du Toit', variants: ['Du Toit', 'Dutoit', 'Du Tois'] },
+    { born: '1881', died: '1948', givenNames: 'Susanna', id: 'dutoit-susanna', surname: 'du Toit' },
+    { born: 'bef. 1840', deceased: true, died: '', givenNames: 'Pieter', id: 'fourie-pieter', surname: 'Fourie', variants: ['Fouri'] },
+    { born: '1858', died: '1933', givenNames: 'Maria Elizabeth', id: 'foury-maria', surname: 'Foury', variants: ['Fourie'] },
+    { born: '1871', died: '1948', givenNames: 'Anna Catharina', id: 'leroux-anna', surname: 'le Roux', variants: ['Leroux', 'Le Rous'] },
+    { born: '1868', died: 'aft. 1920', givenNames: 'Cornelis Johannes', id: 'nel-cornelis', surname: 'Nel', variants: ['Nell'] },
+    { born: 'c. 1828', died: '1901', givenNames: 'Johanna Petronella', id: 'nel-johanna', surname: 'Nel' },
+    { born: '1822', died: '1889', givenNames: 'Jacobus', id: 'rossouw-jacobus', surname: 'Rossouw' },
+    { born: '1845', died: '1910', givenNames: 'Gerrit', id: 'vanwyk-gerrit', surname: 'van Wyk', variants: ['Van Wijk', 'Vanwyk'] },
+    { born: '1819', died: '1890', givenNames: 'Cornelis', id: 'visser-cornelis', surname: 'Visser' }
+  ];
+  const LEADS = { 'aft.': 'After', 'bef.': 'Before', 'c.': 'About' };
+  // The words of a short date: "About 1856". An empty date has none.
+  const shortReading = short => {
+    const [lead, year] = short.split(' ');
+
+    return year ? `${LEADS[lead]} ${year}` : short && `In ${short}`;
+  };
+  // A person of the Tree with the props that a row component takes.
+  const personRow = person => ({ ...person, bornReading: shortReading(person.born), deceased: person.deceased === true, diedReading: shortReading(person.died) });
+  // The rows of the people whose names match the query. A person that only a spelling variant finds has it as `matchedVariant`.
+  const personRows = (query, people = TREE) => {
+    const text = query.trim().toLowerCase();
+    const has = name => name.toLowerCase().includes(text);
+
+    return people.flatMap(person => {
+      const { givenNames, maidenName = '', surname, variants = [] } = person;
+
+      if ([`${givenNames} ${surname}`, `${surname}, ${givenNames}`, maidenName].some(has)) return [personRow(person)];
+
+      const matchedVariant = variants.find(has);
+
+      return matchedVariant ? [{ ...personRow(person), matchedVariant }] : [];
+    });
+  };
+  // The bindings of a people filter: a board keeps the text in `state.query`.
+  const personFilter = board => {
+    const { query } = board.state;
+
+    return {
+      noMatchActions: [{ label: 'Clear the filter', onClick: () => board.setState({ query: '' }) }],
+      noMatchTitle: `No one matches “${query.trim()}”`,
+      onQuery: event => board.setState({ query: event.target.value }),
+      query
+    };
+  };
+  // The line under the heading of the People page.
+  const peopleCount = (query, shown) => query.trim() ? `${shown} of ${TREE.length} people match` : `${TREE.length} people in this Tree, by surname`;
+
+  // Puts a node from renderVals between the plain elements of a board: <x-import component-from-global-scope="KinScapeBoard.Slot" children="{{node}}">.
+  const Slot = ({ children }) => children;
+
+  // The hero of the sign-in page. Its pane is `desktop` with the copy and the caption, or `phone` with the map alone.
+  const SIGN_IN_HERO = {
+    desktop: `    <svg viewBox="180 40 1000 880" preserveAspectRatio="xMidYMid meet" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true">
+      <defs>
+        <clipPath id="landClipL"><path d="M63 0 L89 60 L126 114 L131 147 L136 210 L150 270 L163 348 L165 369 L173 408 L194 444 L220 474 L234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 Z"></path></clipPath>
+        <filter id="hsL" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="5" seed="11"></feTurbulence>
+          <feDiffuseLighting surfaceScale="4" diffuseConstant="1.1" style="lighting-color: var(--white)"><feDistantLight azimuth="315" elevation="38"></feDistantLight></feDiffuseLighting>
+        </filter>
+        <filter id="haloL" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"></feGaussianBlur></filter>
+      </defs>
+      <path d="M63 0 L89 60 L126 114 L131 147 L136 210 L150 270 L163 348 L165 369 L173 408 L194 444 L220 474 L234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 Z" style="fill: var(--map-land)"></path>
+      <g clip-path="url(#landClipL)"><rect x="0" y="-100" width="1300" height="1000" filter="url(#hsL)" style="mix-blend-mode: multiply" opacity="0.28"></rect></g>
+      <g fill="none" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" stroke-width="1.4" style="stroke: var(--map-river-colour)">
+        <path d="M887 516 L877 546 L861 576 L835 600 L798 603 L772 611 L733 600 L706 608 L665 575 L634 547 L625 514 L598 534 L564 550 L525 504 L486 477 L438 486 L420 474 L399 486 L368 507 L325 504 L283 495 L234 488"></path>
+        <path d="M950 369 L929 381 L905 387 L872 378 L836 370 L808 381 L770 389 L714 429 L691 445 L662 483 L625 514"></path>
+        <path d="M703 684 L715 701 L735 732 L761 756 L794 779"></path>
+        <path d="M887 495 L913 492 L935 495 L966 501 L992 510 L1020 523"></path>
+        <path d="M756 255 L788 216 L824 174 L856 126 L892 102 L940 99 L1013 115 L1061 150 L1082 198 L1108 240 L1133 282"></path>
+      </g>
+      <g fill="none" stroke-opacity="0.42" stroke-linejoin="round" stroke-width="1" vector-effect="non-scaling-stroke" style="stroke: var(--map-border-colour)">
+        <path d="M790 552 L811 531 L840 501 L872 484 L898 504 L916 534 L903 567 L877 594 L840 611 L808 600 L788 582 Z"></path>
+        <path d="M1048 327 L1018 313 L998 324 L987 354 L990 378 L1005 402 L1024 408 L1050 408 L1057 378 L1050 348 Z"></path>
+        <path d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"></path>
+        <path d="M691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L935 438 L961 456 L987 447 L1005 402 L990 378 L987 354 L998 324 L1018 313 L1048 327 L1049 294 L1047 240 L1026 180 L1013 115 L940 99 L892 102 L856 126 L824 174 L788 216 L756 255 L714 312 L703 366 L690 414 Z"></path>
+        <path d="M911 408 L935 438 L961 456 L987 447 L1005 402 L1024 408 L1050 408 L1057 381 L1097 382 M955 635 L924 594 L903 567"></path>
+        <path d="M420 474 L420 256 L441 306 L456 383 L515 372 L567 330 L620 306 L672 318 L714 312" stroke-dasharray="5 4"></path>
+      </g>
+      <circle cx="640" cy="693" r="30" opacity="0.22" filter="url(#haloL)" style="fill: var(--pin)"></circle>
+      <rect x="633" y="686" width="14" height="14" rx="2" stroke-width="2.5" vector-effect="non-scaling-stroke" style="fill: var(--pin); stroke: var(--white)"></rect>
+      <text x="656" y="690" font-size="14" font-weight="600" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" style="font-family: var(--font-body); fill: var(--ink); stroke: var(--map-land)">Farm Rietfontein</text>
+      <text x="656" y="707" font-size="12" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" style="font-family: var(--font-mono); fill: var(--map-muted-label); stroke: var(--map-land)">FROM 1872 TO 1910</text>
+    </svg>
+
+    <div style="position: relative; padding: var(--space-inset-3xl) var(--space-inset-3xl); display: flex; flex-direction: column; gap: var(--space-gap-m); max-width: var(--layout-sign-in-copy)">
+      <h2 class="display" style="margin: 0; color: var(--ink)">Borders move.<br>Places don't.</h2>
+      <p class="body" style="margin: 0; color: var(--ink-2); max-width: var(--layout-sign-in-tagline)">South Africa as it was on any date from 1652 to today, with your family where they were.</p>
+    </div>
+    <div class="mono-caption" style="position: absolute; left: var(--space-inset-3xl); bottom: var(--space-inset-2xl); display: flex; gap: var(--space-gap-xs); align-items: center; color: var(--ink-2)">
+      <span data-own="drawing" style="display: inline-block; width: 24px; height: 0; border-top: 1px solid var(--map-border-colour)"></span>
+      <span>Map date 1901-01-01 · borders as recorded</span>
+      <span data-own="drawing" style="display: inline-block; width: 24px; height: 0; border-top: 1px dashed var(--map-border-colour); margin-left: var(--space-gap-xs)"></span>
+      <span>approximate</span>
+    </div>`,
+    phone: `    <svg viewBox="126 0 1044 890" preserveAspectRatio="xMidYMin meet" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true">
+      <path d="M63 0 L89 60 L126 114 L131 147 L136 210 L150 270 L163 348 L165 369 L173 408 L194 444 L220 474 L234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 Z" style="fill: var(--map-land)"></path>
+      <g fill="none" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="stroke: var(--map-river-colour)">
+        <path d="M887 516 L877 546 L861 576 L835 600 L798 603 L772 611 L733 600 L706 608 L665 575 L634 547 L625 514 L598 534 L564 550 L525 504 L486 477 L438 486 L420 474 L399 486 L368 507 L325 504 L283 495 L234 488"></path>
+        <path d="M950 369 L929 381 L905 387 L872 378 L836 370 L808 381 L770 389 L714 429 L691 445 L662 483 L625 514"></path>
+        <path d="M756 255 L788 216 L824 174 L856 126 L892 102 L940 99 L1013 115 L1061 150 L1082 198 L1108 240 L1133 282"></path>
+      </g>
+      <g fill="none" stroke-opacity="0.42" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="stroke: var(--map-border-colour)">
+        <path d="M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z"></path>
+        <path d="M691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L935 438 L961 456 L987 447 L1005 402 L990 378 L987 354 L998 324 L1018 313 L1048 327 L1049 294 L1047 240 L1026 180 L1013 115 L940 99 L892 102 L856 126 L824 174 L788 216 L756 255 L714 312 L703 366 L690 414 Z"></path>
+        <path d="M790 552 L811 531 L840 501 L872 484 L898 504 L916 534 L903 567 L877 594 L840 611 L808 600 L788 582 Z"></path>
+        <path d="M911 408 L935 438 L961 456 L987 447 L1005 402 L1024 408 L1050 408 L1057 381 L1097 382 M955 635 L924 594 L903 567"></path>
+      </g>
+      <rect x="624" y="677" width="32" height="32" rx="4.5" stroke-width="2.5" vector-effect="non-scaling-stroke" style="fill: var(--pin); stroke: var(--white)"></rect>
+    </svg>`
+  };
+  // The fields of the sign-in form in each state. `mark` and `helper` are the look of a refused try.
+  const SIGN_IN_FIELDS = {
+    default: { password: 'example-password' },
+    error: { alert: "That email and password don't match. Check them and try again.", email: 'researcher@example.com', helper: 'Password cleared after a failed attempt.', mark: 'error', password: '' },
+    unavailable: { alert: "KinScape can't sign you in right now. Try again in a few minutes.", email: 'researcher@example.com', password: 'example-password' }
+  };
+  const signInHero = pane => window.React.createElement('div', { style: { display: 'contents', fontFamily: 'var(--font-body)' }, dangerouslySetInnerHTML: { __html: SIGN_IN_HERO[pane] } });
+  const signInField = props => window.React.createElement(window.KinScape.TextField, { size: 'l', ...props });
+  // The bindings of a sign-in board.
+  const signIn = (pane, state = 'default') => {
+    const { alert, email, helper, mark, password } = SIGN_IN_FIELDS[state];
+
+    if (!window.React || !window.KinScape) return {};
+
+    const fields = window.React.createElement(
+      window.React.Fragment,
+      null,
+      signInField({ autocomplete: 'username', ...(email && { defaultValue: email }), label: 'Email', mark, placeholder: 'you@example.com', type: 'email' }),
+      signInField({ autocomplete: 'current-password', defaultValue: password, helper, label: 'Password', mark, type: 'password' })
+    );
+    const intro = mount(`<div style="display: flex; flex-direction: column; gap: var(--space-gap-2xs)"><x-import component-from-global-scope="KinScape.Text" variant="h1" as="h1">Sign in</x-import><p class="body" style="margin: 0; color: var(--ink-3)">Your tree is private. Sign in to open the map.</p></div>${alert ? `<x-import component-from-global-scope="KinScape.Alert" tone="error">${alert}</x-import>` : ''}`);
+
+    return {
+      fields,
+      hero: signInHero(pane),
+      intro,
+      // A phone board draws the two in one column.
+      phoneFields: window.React.createElement(window.React.Fragment, null, intro, fields),
+      submit: window.React.createElement(window.KinScape.Button, { full: true, size: 'l', type: 'submit', variant: 'primary' }, 'Sign in'),
+      yes: true
+    };
+  };
+
+  // The parts that the two map style boards share: the colours, the layers and the notes.
+  const PIN_GLYPHS = { birth: 'M17.38 21.8 13.66 16.61Q13.37 16.2 13.08 15.75Q12.8 15.3 12.51 14.77Q12.23 14.24 11.96 13.68L13.03 12.95Q13.48 13.36 13.89 13.78Q14.3 14.2 14.66 14.62Q15.02 15.04 15.3 15.45L19.02 20.63ZM6.66 21.8 5.01 20.63 8.73 15.45Q9.02 15.04 9.38 14.61Q9.73 14.19 10.14 13.77Q10.56 13.36 11 12.95L12.08 13.68Q11.8 14.24 11.52 14.77Q11.24 15.3 10.95 15.75Q10.67 16.2 10.38 16.61ZM11.26 13.1Q10.65 12.99 10.07 12.88Q9.48 12.77 8.95 12.62Q8.42 12.46 7.97 12.3L2 10.13L2.69 8.23L8.66 10.4Q9.14 10.56 9.63 10.79Q10.12 11.01 10.65 11.29Q11.18 11.57 11.69 11.9ZM12 13.8Q11.55 13.8 11.24 13.49Q10.92 13.17 10.92 12.73Q10.92 12.24 11.24 11.95Q11.55 11.65 12 11.65Q12.48 11.65 12.78 11.95Q13.08 12.24 13.08 12.73Q13.08 13.17 12.78 13.49Q12.48 13.8 12 13.8ZM11.36 11.92Q11.18 10.99 11.09 10.18Q11 9.36 11 8.6V2.2H13V8.6Q13 9.33 12.92 10.16Q12.85 10.99 12.64 11.92ZM12.74 13.1 12.31 11.9Q12.83 11.57 13.35 11.29Q13.88 11.01 14.38 10.79Q14.89 10.56 15.34 10.4L21.31 8.23L22 10.13L16.03 12.3Q15.58 12.46 15.05 12.62Q14.52 12.77 13.95 12.88Q13.38 12.99 12.74 13.1Z', residence: 'M6 18V6H18V18Z', marriage: 'M6.84 18.64Q4.63 18.64 3.31 17.24Q2 15.84 2 13.44V10.56Q2 8.16 3.38 6.76Q4.76 5.36 7.07 5.36Q9.03 5.36 10.27 6.44Q11.5 7.53 12.16 9.38H12.27Q12.51 8.49 13.12 7.57Q13.73 6.65 14.75 6Q15.77 5.36 17.16 5.36Q19.37 5.36 20.69 6.76Q22 8.16 22 10.56V13.44Q22 15.84 20.63 17.24Q19.26 18.64 16.93 18.64Q14.97 18.64 13.78 17.56Q12.6 16.47 11.95 14.62H11.83Q11.59 15.47 10.94 16.41Q10.29 17.35 9.28 18Q8.26 18.64 6.84 18.64ZM7.19 16.75Q8.12 16.75 8.82 16.37Q9.52 15.99 10.01 15.37Q10.5 14.76 10.81 14.06Q11.13 13.36 11.25 12.7L10.08 9.67Q9.07 7.25 7.19 7.25Q5.85 7.25 5.01 8.15Q4.18 9.06 4.18 10.56V13.44Q4.18 14.94 5.01 15.85Q5.85 16.75 7.19 16.75ZM16.81 16.75Q18.17 16.75 19 15.85Q19.82 14.94 19.82 13.44V10.56Q19.82 9.06 19 8.15Q18.17 7.25 16.81 7.25Q15.9 7.25 15.19 7.63Q14.48 8.01 13.99 8.63Q13.5 9.24 13.19 9.94Q12.87 10.64 12.75 11.3L13.92 14.33Q14.41 15.52 15.14 16.13Q15.88 16.75 16.81 16.75Z', death: 'M11.01 22V8.64H7.31V6.87H11.01V2H12.99V6.87H16.69V8.64H12.99V22Z' };
+  const pinGlyph = event => `<svg viewBox="0 0 24 24" width="16" height="16" fill="#9A3B12" stroke="#FFFFFF" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke" aria-hidden="true"><path d="${PIN_GLYPHS[event]}"></path></svg>`;
+  const TEXTURE = `<svg width="80" height="36" viewBox="0 0 80 36" aria-hidden="true" style="display: block"><filter id="texture" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="5" seed="11"></feTurbulence><feDiffuseLighting surfaceScale="4" lighting-color="#ffffff" diffuseConstant="1.1"><feDistantLight azimuth="315" elevation="38"></feDistantLight></feDiffuseLighting></filter><rect width="80" height="36" fill="#E9EBE2"></rect><rect width="80" height="36" filter="url(#texture)" style="mix-blend-mode: multiply" opacity="0.3"></rect></svg>`;
+  // The id, type, source, properties, requirements, look and look text of each layer, from bottom to top. The last cell lists its Pin glyphs.
+  const MAP_LAYERS = [
+    ['background', 'background', '—', 'background-color #C9D5D2', 'MAP-02', 'background: #C9D5D2', ''],
+    ['land', 'fill', 'Coastline polygon (land only)', 'fill-color #E9EBE2', 'MAP-01, MAP-02', 'background: #E9EBE2; border: 1px solid #D6DAD2', ''],
+    ['area-fill', 'fill', 'areas.geojson · onDate', 'fill-color #E5DAD9 · opaque · under the Polity fills', 'BND-10, MAP-05', 'background: var(--map-area-fill)', ''],
+    ['polity-fill', 'fill', 'boundaries.geojson · onDate', 'fill-color match polity_id → tint', 'MAP-04, MAP-05, BND-01', 'background: #D3DCC4', ''],
+    ['polity-contested', 'fill', 'same · contested == true', 'fill-pattern "hatch-contested" (9 px tile)', 'BND-04', 'background: repeating-linear-gradient(45deg, rgba(139,74,28,0.34) 0 calc(var(--map-hatch-stripe) * 1px), #E3D2B2 calc(var(--map-hatch-stripe) * 1px) calc(var(--map-hatch-period) * 1px))', ''],
+    ['land-texture', 'fill', 'Coastline polygon (land only)', 'fill-pattern "land-texture" · fill-opacity map.texture.opacity (0.3)', 'MAP-02', 'background: #E9EBE2; overflow: hidden', ''],
+    ['coastline', 'line', 'Coastline line', 'line-color #7E9A98 · line-width 0.9', 'MAP-02', 'background: linear-gradient(to bottom, #E9EBE2 0 50%, #C9D5D2 50%)', ''],
+    ['rivers', 'line', 'rivers.geojson', 'line-color #6E99A3 · line-width interpolate zoom 4→1, 9→3', 'MAP-02', 'background: linear-gradient(to bottom, #E9EBE2 0 44%, #6E99A3 44% 53%, #E9EBE2 53%)', ''],
+    ['district-line', 'line', 'districts.geojson · onDate · off by default', 'line-color #8A8575 · line-width 0.8', 'MAP-05', 'background: linear-gradient(to bottom, #E9EBE2 0 47%, var(--map-district-colour) 47% 50%, #E9EBE2 50%)', ''],
+    ['area-line', 'line', 'Area edges · onDate · none on the coast', 'line-color #806377 · line-width 2 · line-dasharray [0, 2.5] · line-cap round', 'BND-10, NFR-06', 'background: radial-gradient(circle closest-side, var(--map-area-colour) 0 50%, transparent 60%) 0 50% / 6.25% 12% repeat-x, var(--map-area-fill)', ''],
+    ['area-label', 'symbol', 'area-names.geojson · onDate', 'text-font Italic · uppercase · size and spacing of a context label · text-color #62445A · text-halo-width 1.5', 'BND-10, MAP-06', 'background: var(--map-area-fill); font: italic 11px Public Sans, sans-serif; letter-spacing: 1.3px; text-align: center; color: var(--map-area-label)', 'GAIKA (NGQIKA)'],
+    ['polity-line', 'line', 'Border lines · onDate · a Polity on it has high confidence · none on the coast', 'line-color #6F7263 · line-width 1 · line-join round', 'BND-01', 'background: linear-gradient(to bottom, #E9EBE2 0 47%, var(--map-border-colour) 47% 53%, #E9EBE2 53%)', ''],
+    ['polity-line-approx', 'line', 'Border lines · onDate · each Polity on it has low confidence · none on the coast', 'as above · line-dasharray [4, 2.6]', 'BND-05', 'background: repeating-linear-gradient(90deg, var(--map-border-colour) 0 10%, transparent 10% 16%) 0 50% / 100% 6% no-repeat, #E9EBE2', ''],
+    ['boundary-changed', 'line', 'boundaries · id in changedIds', 'line-color #264F29 · line-width 4 · line-opacity faded in JS', 'MAP-11', 'background: linear-gradient(to bottom, #E9EBE2 0 42%, #264F29 42% 56%, #E9EBE2 56%)', ''],
+    ['water-label', 'symbol', 'Ocean label points', 'text-font Italic · text-letter-spacing 0.2 · text-color #3F646C', 'MAP-06', 'background: #C9D5D2; font: italic 11px Public Sans, sans-serif; letter-spacing: 1.5px; color: #3F646C', 'OCEAN'],
+    ['river-label', 'symbol', 'rivers.geojson', 'symbol-placement line · text-font Italic', 'MAP-06', 'background: #E9EBE2; font: italic 12px Public Sans, sans-serif; color: #3F646C', 'Vaal'],
+    ['polity-label', 'symbol', 'polity-names.geojson · onDate', 'text-field format [upcase name, "\\n", note (italic, font-scale 0.85)] · text-letter-spacing 0.15 · text-halo-color #E9EBE2 · text-halo-width 1.5', 'MAP-06, BND-02', 'background: #E3D2B2; font: 600 10px Public Sans, sans-serif; letter-spacing: 1.2px; color: #2E2C22', 'NATAL'],
+    ['place-dot', 'circle', 'place-names.geojson · onDate', 'circle-radius 3.4 · circle-color #18211B · circle-stroke #FFFFFF 1.6', 'BND-08', 'background: radial-gradient(circle, #18211B 0 8%, #FFFFFF 8% 11%, #E9EBE2 11%)', ''],
+    ['place-label', 'symbol', 'place-names.geojson · onDate', 'text-variable-anchor [left, right, top] · text-radial-offset 0.6 · text-halo-width 1.5', 'MAP-06, BND-08', 'background: #E9EBE2; font: 500 12px Public Sans, sans-serif; color: #18211B', 'Kimberley'],
+    ['pin-halo', 'circle', 'pins.geojson · pinsOn · fuzzy only', 'circle-radius from uncertainty_days · circle-color #9A3B12 · circle-opacity 0.24 · circle-blur 0.8', 'EXP-02', 'background: radial-gradient(circle, rgba(154,59,18,0.35) 0, rgba(154,59,18,0) 39%), #E9EBE2', ''],
+    ['pins', 'symbol', 'pins.geojson · pinsOn · filters', 'icon-image match event_type → SDF · icon-color #9A3B12 · icon-halo #FFFFFF 2 · icon-opacity 0.6 when fuzzy', 'EXP-01, EXP-03, PIN-03', 'background: #E9EBE2; gap: var(--space-gap-2xs)', '', Object.keys(PIN_GLYPHS)],
+    ['pin-cluster', 'HTML marker', 'Pins of the Map date closer than 40px · no MapLibre cluster', 'count marker · count of the group', 'EXP-08', 'background: radial-gradient(circle, #9A3B12 0 27%, #FFFFFF 27% 32%, #E9EBE2 32%); font: 600 12px Public Sans, sans-serif; color: #FFFFFF', '3'],
+    ['selection', 'circle', 'One clicked point', 'circle-radius 17 · circle-opacity 0 · circle-stroke-color #264F29 · circle-stroke-width 2.5', 'MAP-07', 'background: radial-gradient(circle, #E9EBE2 0 25%, #264F29 25% 31%, #FFFFFF 31% 34%, #E9EBE2 34%)', '']
+  ];
+  const LAYER_LOOK = 'display: flex; align-items: center; justify-content: center; width: 80px; height: 36px; border-radius: 6px; box-sizing: border-box; ';
+  const MAP_COLOURS = [['Brand #264F29', '#264F29'], ['Pins #9A3B12', '#9A3B12'], ['Borders #6F7263', 'var(--map-border-colour)']];
+  const CODE = "font-family: 'JetBrains Mono', monospace; font-size: var(--type-mono-caption-size)";
+  // `wrap` breaks a long line of code. A phone board scrolls it.
+  const mapStyle = wrap => window.React ? {
+    colours: drawn(MAP_COLOURS.map(([name, colour]) => `<span style="display: inline-flex; align-items: center; gap: var(--space-gap-xs)"><span style="width: var(--size-swatch); height: var(--size-swatch); border-radius: var(--radius-small); background: ${colour}"></span>${name}</span>`).join('')),
+    notes: drawn(`<section style="display: flex; flex-direction: column; gap: var(--space-gap-s)"><h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: var(--type-h3-weight); font-size: var(--type-h3-size); line-height: var(--type-h3-line)">The date moves filters, not data</h2><p style="margin: 0; font-size: var(--type-title-size); line-height: var(--type-title-line); color: #2E3A33">Every dated feature carries <code style="${CODE}">from</code> and <code style="${CODE}">to</code> as day numbers since 1652-01-01 (open = 999999). Moving the slider calls <code style="${CODE}">setFilter</code> on each dated layer, so nothing is fetched while scrubbing (NFR-01).</p><pre style="margin: 0; padding: var(--space-inset-m); border-radius: var(--radius-control); background: #18211B; color: #E9EBE2; font-family: 'JetBrains Mono', monospace; font-size: var(--type-mono-caption-size); line-height: var(--type-mono-caption-line); ${wrap ? 'white-space: pre-wrap' : 'white-space: pre; overflow-x: auto'}; font-variant-ligatures: none">const onDate = ['all',
+  ['&lt;=', ['get', 'from'], d],
+  ['&gt;',  ['get', 'to'],   d]];
+for (const id of DATED_LAYERS) map.setFilter(id, onDate);
+
+// pins: range events by from/to, point events by a window
+const pinsOn = ['all',
+  ['&lt;=', ['get', 'earliest'], d + win],
+  ['&gt;=', ['get', 'latest'],   d - win]];</pre></section><section style="display: flex; flex-direction: column; gap: var(--space-gap-s)"><h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: var(--type-h3-weight); font-size: var(--type-h3-size); line-height: var(--type-h3-line)">Kept to what MapLibre can draw</h2><ul style="margin: 0; padding-left: var(--space-inset-l); display: flex; flex-direction: column; gap: var(--space-gap-xs); font-size: var(--type-title-size); line-height: var(--type-title-line); color: #2E3A33"><li>Flat polygon fills only. No shadows, glows or gradient fills on polygons.</li><li>The contested hatch is a <code style="${CODE}">fill-pattern</code> image added with <code style="${CODE}">map.addImage</code>. Pattern colour is fixed in the image, so each hatch colour needs its own image.</li><li>Halos are blurred circles (<code style="${CODE}">circle-blur</code>), because circle strokes can't be dashed.</li><li>Labels use text halos, not background boxes. Contested names are one <code style="${CODE}">format</code> expression: the name, then a smaller italic line.</li><li>Pin glyphs are SDF icons, so <code style="${CODE}">icon-color</code> and <code style="${CODE}">icon-halo</code> restyle them. The shape shows the event type, so colour is never the only cue (NFR-06).</li><li>Map text needs glyph PBFs: Public Sans Regular, SemiBold and Italic, built once and served from <code style="${CODE}">/fonts/{fontstack}/{range}.pbf</code>.</li><li>Popup: <code style="${CODE}">maplibregl.Popup</code> with <code style="${CODE}">className: 'ks-popup'</code> and its own close button. Zoom and fit are a custom IControl.</li></ul></section>`),
+    rows: MAP_LAYERS.map(([id, type, src, props, req, look, text, events = []], index) => ({
+      id,
+      look: drawn(id === 'land-texture' ? TEXTURE : text + events.map(pinGlyph).join('')),
+      n: String(index + 1).padStart(2, '0'),
+      props,
+      req,
+      src,
+      style: LAYER_LOOK + look,
+      type
+    }))
+  } : {};
+
+  // The Sources dialog. A board cannot import data/sources.json, so this is a copy. design/__tests__/sources-boards.test.ts keeps the two in step.
+  const SOURCES_DIALOG = {"footnote":"The line under the date control is built from this list. A source isn't used until its licence has been checked.","subtitle":"Where every layer on the map comes from, and the licence it's used under.","title":"Sources and attributions","sources":[{"attribution":"Made with Natural Earth","author":"Tom Patterson, Nathaniel Vaughn Kelso and contributors","dateChecked":"2026-10-19","id":"natural-earth-land","layer":"Land","licence":"Public domain","licenceLink":"https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md","processing":"Natural Earth 10m v5.1.2. Clipped to southern Africa, simplified to 500 m, coordinates rounded to 4 decimals.","title":"Natural Earth 10m land"},{"attribution":"Made with Natural Earth","author":"Tom Patterson, Nathaniel Vaughn Kelso and contributors","dateChecked":"2026-10-19","id":"natural-earth-coastline","layer":"Coastline","licence":"Public domain","licenceLink":"https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md","processing":"Natural Earth 10m v5.1.2. Clipped to southern Africa, simplified to 500 m, coordinates rounded to 4 decimals.","title":"Natural Earth 10m coastline"},{"attribution":"Made with Natural Earth","author":"Tom Patterson, Nathaniel Vaughn Kelso and contributors","dateChecked":"2026-10-19","id":"natural-earth-rivers","layer":"Rivers","licence":"Public domain","licenceLink":"https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md","processing":"Natural Earth 10m v5.1.2, scalerank 7 and lower. Clipped to southern Africa, simplified to 500 m, coordinates rounded to 4 decimals. Some borders follow a river of this file.","title":"Natural Earth 10m rivers and lake centerlines"},{"attribution":"Made with Natural Earth","author":"Tom Patterson, Nathaniel Vaughn Kelso and contributors","dateChecked":"2026-10-19","id":"natural-earth-admin-1","layer":"Polities","licence":"Public domain","licenceLink":"https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md","processing":"Natural Earth 10m v5.1.2 admin-1. South Africa's provinces, Lesotho and eSwatini, each dissolved to one shape, clipped, simplified to 500 m together with the basemap, coordinates rounded to 4 decimals. Lesotho and eSwatini from 1910-05-31, low confidence until 1994-04-27 (unverified). Provinces from 2006-03-01 (Twelfth Amendment, Proclamation R. 8 of 2006, Government Gazette 28568), low confidence until 2009-04-03 (Sixteenth Amendment, Proclamation R. 20 of 2009, Government Gazette 32091). Merafong moved to Gauteng on 2009-04-03, so Gauteng and North West before that date are hdx-cod-ab-zaf's.","title":"Natural Earth 10m admin-1 states and provinces"},{"attribution":"Made with Natural Earth","author":"Tom Patterson, Nathaniel Vaughn Kelso and contributors","dateChecked":"2026-10-25","id":"natural-earth-admin-1-v4","layer":"Polities","licence":"Public domain","licenceLink":"https://github.com/nvkelso/natural-earth-vector/blob/v4.1.0/LICENSE.md","processing":"Natural Earth 10m v4.1.0 admin-1 (2018-05-21). The Free State, dissolved to one shape, clipped to the v5.1.2 outline of South Africa, Lesotho and eSwatini erased, simplified to 500 m together with the basemap, coordinates rounded to 4 decimals. Its Vaal and Orange borders follow those rivers (B289). The Orange Free State from 1910-05-31 to 1994-04-27, low confidence. The Free State from 1994-04-27 to 2006-03-01, high confidence. The other provinces are afrith's (see afrith-provinces-1910 and afrith-provinces-1994).","title":"Natural Earth 10m admin-1 states and provinces, v4.1.0"},{"attribution":"afrith/historical-boundary-data (CC0-1.0)","author":"afrith","dateChecked":"2026-10-25","id":"afrith-provinces-1910","layer":"Polities","licence":"CC0-1.0","licenceLink":"https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/LICENSE","processing":"provinces-1910.geojson at commit fbdf94d (2022-04-23). The build dissolves Cape of Good Hope, Natal and Transvaal each to one shape. The Orange Free State is Natural Earth v4.1.0's (see natural-earth-admin-1-v4). The build extends each shape by 5 km at its unshared edges and erases Natural Earth's Free State, Lesotho and eSwatini. It clips them to Natural Earth land and to Natural Earth's v5.1.2 outline of South Africa plus afrith's Walvis Bay part. So the outer edge on the Limpopo, lower Orange and Marico follows Natural Earth's. It fills the gaps up to 300 km² between them and the Free State, Lesotho and eSwatini into the neighbouring shape. So the 1910 Lesotho and eSwatini differ slightly from today's. It simplifies them to 500 m together with the basemap and rounds coordinates to 4 decimals. Low confidence. The Transvaal from 1910-05-31 to 1994-04-27. Natal from 1910-05-31 to 1978-04-01. The Cape from 1910-05-31 to 1978-04-01, then without Mount Currie (see afrith-provinces-1994) to 1994-03-01, then also without Walvis Bay to 1994-04-27. The author doesn't recall the sources: Free State and northern Natal equal current provincial lines, Cape–Natal current municipal ones, Cape–Transvaal probably from Trig Survey maps. Homelands are not drawn. Its own Free State is not used: its Vaal and Orange borders are off the rivers.","title":"Historical provinces of South Africa, 1910"},{"attribution":"afrith/historical-boundary-data (CC0-1.0)","author":"afrith","dateChecked":"2026-12-05","id":"afrith-provinces-1994","layer":"Polities","licence":"CC0-1.0","licenceLink":"https://github.com/afrith/historical-boundary-data/blob/fbdf94d8a561814510f5d62ec552d6d67f3488e6/LICENSE","processing":"provinces-1994.geojson at commit fbdf94d (2022-04-23). The eight provinces other than the Orange Free State, processed as afrith-provinces-1910 says, but clipped to Natural Earth's v5.1.2 outline of South Africa alone. The Free State is Natural Earth v4.1.0's (see natural-earth-admin-1-v4). Valid 1994-04-27 to 2006-03-01, high confidence. Also Natal from 1978-04-01 to 1994-04-27, low confidence: afrith's 1910 Natal plus Mount Currie. Mount Currie is this file's KwaZulu/Natal without afrith's 1910 Natal, cut to Natural Earth's v5.1.2 KwaZulu-Natal, with parts under 300 km² dropped. That line splits it from Matatiele, which stayed in the Cape. Mount Currie moved to Natal on 1978-04-01, when the Alteration of Provincial Boundaries Act 36 of 1978 (Government Gazette 5941) came into operation.","title":"Historical provinces of South Africa, 1994"},{"attribution":"OCHA ROSEA, MDB 2016 (CC BY-IGO)","author":"OCHA Regional Office for Southern and Eastern Africa (ROSEA)","dateChecked":"2026-12-25","id":"hdx-cod-ab-zaf","layer":"Polities","licence":"CC BY-IGO","licenceLink":"https://creativecommons.org/licenses/by/3.0/igo/","processing":"HDX COD-AB South Africa, admin level 3, from the shapefile resource 88ac22a2-113f-4e34-9859-bef1a9d068d9 (updated 2026-12-18). The repo holds the outline in data/outlines/merafong-city.geojson, so the command downloads nothing from HDX. Full credit: OCHA ROSEA, from the South African Municipal Demarcation Board (MDB), 2016 shapefiles. The Merafong City outline only. Gauteng from 2006-03-01 to 2009-04-03 is Natural Earth v5.1.2's Gauteng without Merafong. North West for those dates is Natural Earth's North West plus the rest of Natural Earth's Gauteng. The parts of Gauteng under 300 km² go to North West: they are slivers where the two sources draw the border apart. Simplified to 500 m together with the basemap, coordinates rounded to 4 decimals. Low confidence: the 2016 outline of Merafong is taken to equal its 2006 outline.","title":"South Africa - Subnational Administrative Boundaries"},{"attribution":"Theal (Public domain)","author":"George McCall Theal","dateChecked":"2026-12-26","id":"theal-history","layer":"Polities","licence":"Public domain","licenceLink":"https://archive.org/details/historyethnograp03thea_0","processing":"Borders of the Cape and approximate areas of African polities, hand-drawn after volumes 2 (1907) and 3 of the first edition and their maps. The author died in 1919. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its volume and page, is in data/shapes/ of the project's repository.","title":"History and Ethnography of Africa South of the Zambesi"},{"attribution":"Theal (Public domain)","author":"George McCall Theal","dateChecked":"2026-12-26","id":"theal-history-1795","layer":"Polities","licence":"Public domain","licenceLink":"https://archive.org/details/historyofsouthaf01thea_0","processing":"Borders of colonies and republics, and approximate areas of African polities, hand-drawn after volumes 1 to 5 of the 1908 edition and their maps. The author died in 1919. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its volume and page, is in data/shapes/ of the project's repository.","title":"History of South Africa since September 1795"},{"attribution":"Theal (Public domain)","author":"George McCall Theal","dateChecked":"2026-12-27","id":"theal-history-1873","layer":"Polities","licence":"Public domain","licenceLink":"https://archive.org/details/historyofsouthaf02theauoft","processing":"Borders of colonies and republics, and approximate areas of African polities, hand-drawn after volumes 1 and 2 of the edition of 1919 and their maps. The author died in 1919. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its volume and page, is in data/shapes/ of the project's repository.","title":"History of South Africa from 1873 to 1884"},{"attribution":"Theal (Public domain)","author":"George McCall Theal","dateChecked":"2026-12-28","id":"basutoland-records","layer":"Polities","licence":"Public domain","licenceLink":"https://archive.org/details/basutolandrecord01basu","processing":"Borders of the Cape, hand-drawn from the proclamations and letters in volumes 1 and 2. The author died in 1919. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its volume and page, is in data/shapes/ of the project's repository.","title":"Basutoland Records"},{"attribution":"Hertslet (Public domain)","author":"Edward Hertslet","dateChecked":"2026-12-27","id":"hertslet-africa","layer":"Polities","licence":"Public domain","licenceLink":"https://archive.org/details/mapofafricabytr01hert","processing":"Borders of colonies, republics and protectorates, and limits of approximate areas, hand-drawn from the treaties and proclamations in volume 1 of the third edition (1909). The author died in 1902, and the editors in 1934 and 1946. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.","title":"The Map of Africa by Treaty"},{"attribution":"Eybers (Public domain)","author":"G. W. Eybers","dateChecked":"2026-12-28","id":"eybers-select-documents","layer":"Polities","licence":"Public domain","licenceLink":"https://archive.org/details/selectconstituti00eybeiala","processing":"Dates of the annexations, the peace and the letters patent, read from the texts of the edition of 1918. The editor died in 1976, and the term of life and 50 years ended with 2026. The note of each shape, with its page, is in data/shapes/ of the project's repository.","title":"Select Constitutional Documents Illustrating South African History, 1795–1910"},{"attribution":"Natal handbook (Public domain)","author":"Not named","dateChecked":"2026-12-28","id":"natal-handbook-1911","layer":"Polities","licence":"Public domain","licenceLink":"https://brema.suub.uni-bremen.de/dsdk/content/pagetext/1821276","processing":"The day on which three districts moved in 1903, read from page 316 of the edition of 1911. The page names no author. The note of each shape, with its page, is in data/shapes/ of the project's repository.","title":"The Natal handbook"},{"attribution":"Creswicke (Public domain)","author":"Louis Creswicke","dateChecked":"2026-12-28","id":"creswicke-transvaal-war","layer":"Polities","licence":"Public domain","licenceLink":"https://archive.org/details/southafricatrans02cres","processing":"Notes on the annexation ceremonies and the proclamations of the war, read from volumes 2, 5 and 6 (1900–1901). No line comes from this work. The note of each shape, with its page, is in data/shapes/ of the project's repository.","title":"South Africa and the Transvaal War"},{"attribution":"Encyclopaedia Britannica (Public domain)","author":"Various","dateChecked":"2026-12-28","id":"britannica-1911","layer":"Polities","licence":"Public domain","licenceLink":"https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica","processing":"A note on the districts that London did not move in 1902, read from volume 19 on Wikisource. No line comes from this work. The note of each shape, with its page, is in data/shapes/ of the project's repository.","title":"Encyclopaedia Britannica, 11th edition"},{"attribution":"War Office (Public domain)","author":"War Office, General Staff, Great Britain","dateChecked":"2026-12-27","id":"war-office-native-tribes","layer":"Polities","licence":"Public domain","licenceLink":"https://archive.org/details/nativetribesoftr00grea","processing":"Approximate areas of African polities, hand-drawn from the words of the edition of 1905. The copyright of this work of the Crown ended 50 years after its publication. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.","title":"The Native Tribes of the Transvaal"},{"attribution":"Bartholomew (Public domain)","author":"John George Bartholomew","dateChecked":"2026-12-27","id":"bartholomew-1885","layer":"Polities","licence":"Public domain","licenceLink":"https://commons.wikimedia.org/wiki/File:SouthAfrica1885.jpg","processing":"Border lines that no text gives, traced by hand from the map of July 1885 in volume 1 of The Scottish Geographical Magazine. The author died in 1920. Each line is approximate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape names the lines from this map and is in data/shapes/ of the project's repository.","title":"Sketch Map of South Africa showing British Possessions"},{"attribution":"Stieler (Public domain)","author":"R. Lüddecke","dateChecked":"2026-12-27","id":"stieler-1891","layer":"Polities","licence":"Public domain","licenceLink":"https://commons.wikimedia.org/wiki/File:Stielers_Handatlas_1891_70.jpg","processing":"Border lines that no text gives, traced by hand from sheet 70 of the atlas of 1891, the fifth of six sheets of Africa. The author died in 1898. Each line is approximate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape names the lines from this map and is in data/shapes/ of the project's repository.","title":"Stielers Hand-Atlas, sheet 70"},{"attribution":"Cory (Public domain)","author":"George Edward Cory","dateChecked":"2026-12-26","id":"cory-rise","layer":"Polities","licence":"Public domain","licenceLink":"https://archive.org/details/riseofsouthafric01cory","processing":"Approximate areas of African polities, hand-drawn from the words of volume 1. The author died in 1935. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.","title":"The Rise of South Africa"},{"attribution":"Stow (Public domain)","author":"George William Stow","dateChecked":"2026-12-26","id":"stow-native-races","layer":"Polities","licence":"Public domain","licenceLink":"https://archive.org/details/nativeracesofsou00stow","processing":"Approximate areas of African polities, hand-drawn from the words of the first edition of 1905. The author died in 1882. Where the words give no limit, the line is an estimate. The build clips each shape to the land of the basemap, so the coast is the same. The note of each shape, with its page, is in data/shapes/ of the project's repository.","title":"The Native Races of South Africa"},{"attribution":"NIMA VMAP0 (Public domain)","author":"National Imagery and Mapping Agency (NIMA), United States","dateChecked":"2026-12-26","id":"vmap0-rivers","layer":"Polities","licence":"Public domain","licenceLink":"https://www.mapability.com/info/vmap0_copy.php","processing":"River lines of borders and of approximate areas, from the water courses of VMAP0 (about 1:1,000,000), zone South America and Africa. Copy: the file soa.7z of GIS-Lab. The build joins the segments of each river, simplifies them to 250 m and rounds coordinates to 4 decimals. Most segments have no name, so the build picks each river by its position. A straight line crosses a gap, such as a dam. The note of a line, in data/shapes/ of the project's repository, names each gap. NIMA asks for this text: this product was developed using materials from the United States National Imagery and Mapping Agency and are reproduced with permission. This product has neither been endorsed nor authorized by the United States National Imagery and Mapping Agency or the United States Department of Defense.","title":"Vector Map Level 0 (VMAP0)"},{"attribution":"Public Sans © The Public Sans Project Authors","author":"The Public Sans Project Authors","dateChecked":"2026-12-26","id":"public-sans","layer":"Polities","licence":"SIL Open Font Licence 1.1","licenceLink":"https://github.com/uswds/public-sans/blob/v2.001/OFL.txt","processing":"Version 2.001, SemiBold and Italic, converted to map glyphs (characters 0 to 511) with fontnik.","title":"Public Sans"},{"attribution":"MapLibre","author":"MapLibre contributors","dateChecked":"2026-10-19","id":"maplibre-gl","layer":"Map renderer","licence":"BSD-3-Clause","licenceLink":"https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt","title":"MapLibre GL JS"},{"attribution":"© OpenStreetMap contributors","author":"Photon (komoot), data © OpenStreetMap contributors","dateChecked":"2026-12-18","id":"photon","layer":"Address lookup","licence":"ODbL 1.0","licenceLink":"https://opendatacommons.org/licenses/odbl/1-0/","title":"Photon geocoder"}]};
+
+  // The marks of a Pin on a drawn map: the glyph in --pin with a white halo, the ring of a selected Pin, and the dashed ring of an inferred Place (D3 A).
+  // MapLibre draws no dashed circle, so that ring is a second image under the glyph: r 13, a 2px dash of 14 in --pin, a white 4.5px halo.
+  const eventPin = (event, x, y, scale = 0.9167, opacity = 1) => `<path transform="translate(${x - Math.round(12 * scale)} ${y - Math.round(12 * scale)}) scale(${scale})" d="${PIN_GLYPHS[event]}" fill="#9A3B12"${opacity < 1 ? ` opacity="${opacity}"` : ''} stroke="#ffffff" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" paint-order="stroke"></path>`;
+  const pinAt = (x, y) => eventPin('residence', x, y);
+  const selectedRing = ({ x, y }) => `<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#264F29" stroke-width="2.5"></circle><circle cx="${x}" cy="${y}" r="20.5" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"></circle>`;
+  const inferredPin = (x, y) => `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#ffffff" stroke-width="4.5"></circle><circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#9A3B12" stroke-width="2" stroke-dasharray="3.5 2.33"></circle>${pinAt(x, y)}`;
+
+  // The map of 1901 between Kimberley and Bloemfontein, in the units of the Map.dc.html drawing.
+  const FREE_STATE = 'M634 547 L684 500 L694 472 L691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L900 450 L890 486 L872 484 L840 501 L811 531 L790 552 L788 582 L798 603 L772 611 L733 600 L706 608 L665 575 Z';
+  const REPUBLIC = 'M691 445 L714 429 L770 389 L808 381 L836 370 L872 378 L905 387 L911 408 L935 438 L1005 402 L1048 327 L1047 240 L1013 115 L756 255 L714 312 L703 366 L690 414 Z';
+  const NEAR_LAND = 'M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699 L921 668 L945 645 L955 635 L969 614 L987 582 L999 562 L1018 534 L1037 507 L1052 498 L1071 473 L1082 426 L1097 382 L1098 348 L1082 328 L1102 294 L1144 270 L1197 246 L1228 210 L1234 150 L1228 96 L1218 54 L1202 0 L1202 -90 L63 -90 L63 0 L234 488 Z';
+  // A form is the corner and the size of its viewBox, its size in px, the box of its ground, its texture and hatch, and its names.
+  const CLOSEUPS = {
+    desktop: {
+      corner: [292.7, 363.2], span: [654.5, 409.1], width: 1440, height: 900, ground: [200, 300, 800, 560], frequency: 0.03, hatch: [1.4, 4.1], halo: 1.6,
+      names: `<g font-size="5" font-style="italic" fill="#3F646C">
+      <text dy="-2"><textPath href="#rvp-vaal" startOffset="50%" text-anchor="middle">Vaal</textPath></text>
+      <text dy="-2"><textPath href="#rvp-orange" startOffset="50%" text-anchor="middle">Orange</textPath></text>
+      </g>
+      <g fill="#2E2C22" font-weight="600" font-size="5.9" data-own="drawing" style="letter-spacing: 0.9px">
+      <text x="800" y="452" text-anchor="middle">ORANGE FREE STATE</text>
+      <text x="520" y="650" text-anchor="middle">CAPE COLONY</text>
+      </g>
+      <text x="852" y="576" text-anchor="middle" fill="#2E2C22" font-weight="600" font-size="5.2" data-own="drawing" style="letter-spacing: 0.7px">BASUTOLAND</text>`
+    },
+    phone: {
+      corner: [531, 323], span: [279, 603], width: 392, height: 844, ground: [500, 300, 360, 660], frequency: 0.02, hatch: [2.2, 6.5], halo: 3.5,
+      names: `<g font-size="8" font-style="italic" fill="#3F646C">
+      <text dy="-3"><textPath href="#rvp-vaal" startOffset="55%" text-anchor="middle">Vaal</textPath></text>
+      </g>
+      <g fill="#2E2C22" font-weight="600" font-size="8.6" data-own="drawing" style="letter-spacing: 1.2px">
+      <text x="742" y="452" text-anchor="middle">ORANGE FREE STATE</text>
+      <text x="585" y="600" text-anchor="middle">CAPE COLONY</text>
+      </g>
+      <text x="742" y="463" text-anchor="middle" fill="#6B3412" font-style="italic" font-size="7.9">contested · Orange River Colony</text>`
+    }
+  };
+  // The towns of the phone form, and its two Pins.
+  const TOWNS = `<g fill="#18211B" font-size="9.3" font-weight="500">
+      <text x="680" y="511">Kimberley</text>
+      <text x="738" y="534" text-anchor="end">Bloemfontein</text>
+      </g>
+      <circle cx="746" cy="517" r="2.4" fill="#18211B" stroke="#ffffff" stroke-width="1.2"></circle>`;
+  const TOWN_PINS = `<circle cx="746" cy="517" r="30" fill="#9A3B12" opacity="0.24" filter="url(#haloP)"></circle>
+    ${eventPin('birth', 746, 517, 0.6667, 0.6)}
+    ${eventPin('marriage', 670, 494, 0.6667)}`;
+  const DISTRICTS = `<g fill="none" stroke-width="0.8" vector-effect="non-scaling-stroke" style="stroke: var(--map-district-colour)">
+      <path d="M470 760 L560 730 L640 760 L682 809"></path>
+      <path d="M560 730 L600 640 L700 620 L760 700 L761 795"></path>
+      <path d="M600 640 L540 560 L470 600 L420 700"></path>
+      <path d="M760 700 L840 650 L866 726"></path>
+      <path d="M540 560 L560 440 L640 420 L662 483"></path>
+    </g>`;
+  // `marks` are Pins in px of the board, and `drawing` is markup in units of the map. `corner` and `ground` move the view. A map that loads has only its ground.
+  const closeupSvg = (form, { corner, districts = false, drawing = '', ground, label, loading = false, marks = '', towns = false }) => {
+    const view = CLOSEUPS[form];
+    const [x, y] = corner ?? view.corner;
+    const [width, height] = view.span;
+    const [dash, pitch] = view.hatch;
+    const [left, top, wide, high] = ground ?? view.ground;
+    const box = `x="${left}" y="${top}" width="${wide}" height="${high}"`;
+
+    return `<svg viewBox="${x} ${y} ${width} ${height}" width="${view.width}" height="${view.height}" style="position: absolute; left: 0; top: 0; display: block" role="img" aria-label="${label}">
+    <defs>
+      <filter id="hsP" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="${view.frequency}" numOctaves="5" seed="11"></feTurbulence>
+        <feDiffuseLighting surfaceScale="3" lighting-color="#ffffff" diffuseConstant="1.1"><feDistantLight azimuth="315" elevation="38"></feDistantLight></feDiffuseLighting>
+      </filter>
+      <filter id="haloP" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"></feGaussianBlur></filter>
+      <pattern id="hatchP" patternUnits="userSpaceOnUse" width="${pitch}" height="${pitch}" patternTransform="rotate(45)"><rect width="${dash}" height="${pitch}" fill="#8B4A1C" fill-opacity="0.34"></rect></pattern>
+      <path id="rvp-vaal" d="M691 445 L714 429 L770 389 L808 381"></path>
+      <path id="rvp-orange" d="M665 575 L706 608 L733 600 L772 611"></path>
+      <clipPath id="landClipP"><path d="${NEAR_LAND}"></path></clipPath>
+    </defs>
+    <rect ${box} fill="#C9D5D2"></rect>
+    ${loading ? '' : `<path d="${NEAR_LAND}" fill="#E9EBE2"></path>
+    <path d="M234 488 L283 495 L325 504 L368 507 L399 486 L420 474 L420 256 L441 306 L456 383 L515 372 L567 330 L620 306 L672 318 L714 312 L703 366 L690 414 L691 445 L694 472 L684 500 L634 547 L665 575 L706 608 L733 600 L772 611 L798 603 L808 600 L840 611 L877 594 L903 567 L924 594 L955 635 L945 645 L921 668 L892 699 L866 726 L835 751 L814 765 L782 786 L761 795 L722 798 L714 808 L682 809 L674 822 L640 817 L598 813 L580 815 L557 812 L532 821 L504 833 L478 834 L446 837 L420 860 Z" fill="#D3DCC4"></path>
+    <path d="${FREE_STATE}" fill="#E3D2B2"></path>
+    <path d="${REPUBLIC}" fill="#D9CFBA"></path>
+    <path d="M790 552 L811 531 L840 501 L872 484 L898 504 L916 534 L903 567 L877 594 L840 611 L808 600 L788 582 Z" fill="#D9CFD9"></path>
+    <g fill="url(#hatchP)"><path d="${FREE_STATE}"></path><path d="${REPUBLIC}"></path></g>
+    <g clip-path="url(#landClipP)"><rect ${box} filter="url(#hsP)" style="mix-blend-mode: multiply" opacity="0.28"></rect></g>
+    <path d="M234 488 L256 525 L268 564 L278 594 L299 630 L318 666 L331 696 L328 726 L312 735 L315 753 L325 774 L339 804 L333 816 L340 831 L347 814 L360 816 L359 833 L381 835 L399 847 L420 860 L446 837 L478 834 L504 833 L532 821 L557 812 L580 815 L598 813 L640 817 L674 822 L682 809 L714 808 L722 798 L761 795 L782 786 L814 765 L835 751 L866 726 L892 699" fill="none" stroke="#7E9A98" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+    <g fill="none" stroke="#6E99A3" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M887 516 L877 546 L861 576 L835 600 L798 603 L772 611 L733 600 L706 608 L665 575 L634 547 L625 514 L598 534 L564 550 L525 504"></path>
+      <path d="M950 369 L929 381 L905 387 L872 378 L836 370 L808 381 L770 389 L714 429 L691 445 L662 483 L625 514"></path>
+    </g>
+    ${districts ? DISTRICTS : ''}
+    <g fill="none" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="stroke: var(--map-border-colour)">
+      <path d="${FREE_STATE}"></path>
+      <path d="M690 414 L703 366 L714 312"></path>
+      <path d="M790 552 L811 531 L840 501 L872 484 L898 504 L916 534"></path>
+    </g>
+    <g font-family="Public Sans, sans-serif" stroke="#E9EBE2" stroke-width="${view.halo}" stroke-linejoin="round" paint-order="stroke">
+      ${view.names}
+      ${towns ? TOWNS : ''}
+    </g>`}
+    ${drawing}
+    <g transform="translate(${x} ${y}) scale(${width / view.width} ${height / view.height})">${marks}</g>
+  </svg>`;
+  };
+
+  // A drawing, and a box of the size of its board that holds the parts over it.
+  const overMap = (form, svg, ...parts) => {
+    const { height, width } = CLOSEUPS[form];
+
+    return window.React.createElement(window.React.Fragment, null, drawn(svg), window.React.createElement('div', { 'data-own': 'frame', style: { position: 'absolute', left: 0, top: 0, width, height } }, ...parts));
+  };
+  // A box that centres its parts on a point of the map, in px of the board.
+  const atPoint = ({ x, y }, parts, style) => window.React.createElement('div', { 'data-own': 'drawing', style: { position: 'absolute', left: 'var(--point-x)', top: 'var(--point-y)', translate: '-50% -50%', '--point-x': `${x}px`, '--point-y': `${y}px`, ...style } }, parts);
+  // The fan of a Place, drawn by KinScape.PinFan around the count marker: its rings, its lines and the Pins, the first below the Place.
+  const pinFan = (at, looks) => atPoint(at, window.React.createElement(window.KinScape.PinFan, {
+    looks,
+    onOpen: noop,
+    pins: [['marriage', 'In 1899'], ['residence', 'From 1890 to 1905'], ['birth', 'In 1901']].map(([event, reading]) => ({ event, id: event, reading }))
+  }, window.React.createElement(window.KinScape.CountMarker, { count: 3 })));
+
+  // The Pins with no known place on the Map date, as the list sorts them: by date, then by surname (GEO.10 D6). `more` is the rest of each row.
+  const oceanRows = (count, more) => [
+    ['baptism', 'Hester Botha', 1896],
+    ['marriage', 'Johannes du Toit', 1897],
+    ['death', 'Maria Joubert', 1897],
+    ['residence', 'Pieter Rossouw', 1898],
+    ['birth', 'Anna Rossouw', 1899],
+    ['burial', 'Jan Botha', 1900],
+    ['baptism', 'Sara du Toit', 1901],
+    ['marriage', 'Willem Joubert', 1902],
+    ['death', 'Elsie Botha', 1903],
+    ['land', 'Hendrik Rossouw', 1904],
+    ['occupation', 'Susanna du Toit', 1905],
+    ['other', 'Gert Joubert', 1906]
+  ].slice(0, count).map(([event, name, year], index) => ({ event, id: `ocean-${index}`, name, onName: noop, reading: `In ${year}`, recorded: String(year), ...more }));
+  // The ocean label of the boards that pan to that group.
+  const oceanNames = (size, spacing, names) => `<g data-own="drawing" font-family="Public Sans, sans-serif" font-style="italic" font-size="${size}" fill="#56615A" stroke="#C9D5D2" stroke-width="3" stroke-linejoin="round" paint-order="stroke" style="letter-spacing: ${spacing}px">${names.map(([name, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle">${name}</text>`).join('')}</g>`;
+
+  // The props of the popup of a Pin with an inferred Place (PIN-10): the line names the Pin that gave the Place.
+  const inferredPopup = () => ({ address: 'Farm Example, district Example', event: 'residence', inferred: { from: 'Birth, about 1850' }, name: personLink('Maria Rossouw'), onClose: noop, onRetry: noop, reading: 'In 1901', recorded: '1901', state: 'loaded' });
+
+  // The parts around the map. The values are the samples of lib/design/samples.mts. A Day counts days since 1652-01-01: 91109 is 1901-06-14 and 136894 is 2026-10-21.
+  const DATE = { day: 91109, lastDay: 136894, onChange: noop, onPlay: noop };
+  const mapDock = more => window.React.createElement(window.KinScape.DateDock, {
+    ...DATE,
+    contestedCount: 2,
+    contestedYears: contested.years,
+    epochs: [1652, 1806, 1854, 1880, 1902, 1910, 1976, 1994].map(year => ({ year })).concat([{ label: 'Today', year: 2026 }]),
+    ...more
+  });
+  const phoneDock = more => window.React.createElement(window.KinScape.DateDock, { ...DATE, sheet: { expanded: false, onExpandedChange: noop }, ...more });
+  const searchPill = ({ expanded, ...more } = {}) => window.React.createElement(window.KinScape.SearchBar, { account: window.React.createElement(window.KinScape.Avatar, { expanded, initial: 'R' }), form: 'pill', ...more });
+  // The whole phone board: the map, the Layers button, the search pill and the date sheet, in a frame of the size of the phone.
+  const phoneLayout = ({ height = 844, map, width = 392, ...more }) => {
+    const { KinScape: K, React } = window;
+
+    return React.createElement('div', { 'data-own': 'frame', style: css(`width: ${width}px; height: ${height}px; position: relative; overflow: hidden; background: var(--map-sea); font-family: var(--font-body); color: var(--ink)`) },
+      React.createElement(K.MapLayout, { layers: React.createElement(K.LayersButton), search: searchPill(), ...more }, map));
+  };
+  const mapCredits = more => window.React.createElement(window.KinScape.Credits, { collapsible: true, onOpenAttributions: noop, showPolities: true, sources: SOURCES_DIALOG.sources, ...more });
+
+  // The three layer groups: [id, label, description, on]. `layers` holds the state of each row, for a board that a click changes.
+  // Boundaries draws its rows 48 tall; Basemap and Pins pass 'm' for 44.
+  const layerGroups = ({ boundaries = [['polities', 'Polities', 'Colonies, republics, provinces, homelands', true], ['districts', 'Districts', 'Drostdy and magisterial districts', false]], basemap = true, eventWindow, layers, onToggle = noop, shown = '8 of 214 shown on this date' } = {}) => {
+    const { KinScape: K, React } = window;
+    const group = (heading, items, size, end) => React.createElement(K.LayerGroup, { end, heading, key: heading, rows: items.map(([id, label, description, on = true]) => ({ checked: layers ? Boolean(layers[id]) : on, description, id, label, onChange: () => onToggle(id), size })) });
+
+    return [
+      boundaries && group('Boundaries', boundaries),
+      basemap && group('Basemap', [['names', 'Place names', 'As they were on the map date'], ['rivers', 'Rivers', 'Many early borders follow them']], 'm'),
+      group('Pins', [['pins', 'Pins', shown], ['halos', 'Uncertainty halos', 'Larger when a date is less sure']], 'm', React.createElement(K.EventWindowField, { onChange: noop, value: 5, ...eventWindow }))
+    ].filter(Boolean);
+  };
+  // The Layers and Filters tabs of the panel and of the phone sheet. `count` is the badge of Filters.
+  const panelTabs = (bodyId, count, more) => ({ bodyId, label: 'Layers and filters', onSelect: noop, selected: 'layers', tabs: [{ controls: bodyId, label: 'Layers', value: 'layers' }, { controls: bodyId, count, label: 'Filters', value: 'filters' }], ...more });
+  const mapPanel = (parts, { count = 1, ...more } = {}) => window.React.createElement(window.KinScape.Panel, { ...panelTabs('map-panel-body', count), end: window.React.createElement(window.KinScape.Legend), gap: 'm', ...more }, ...parts);
+
+  const EVENT_TYPES = ['birth', 'baptism', 'residence', 'marriage', 'divorce', 'death', 'burial', 'land', 'occupation', 'other'].map(value => ({ glyph: value, label: value[0].toUpperCase() + value.slice(1), value }));
+  // The fields of the Filters tab with the Rossouw token and the descendants of a Person.
+  const filterFields = more => keepSelected(window.React.createElement(window.KinScape.FilterFields, {
+    branch: 'descendants',
+    branches: [{ label: 'Everyone', value: '' }, { label: 'Ancestors of…', value: 'ancestors' }, { label: 'Descendants of…', value: 'descendants' }],
+    events: EVENT_TYPES.map(type => type.value),
+    eventTypes: EVENT_TYPES,
+    onBranchChange: noop,
+    onEventToggle: noop,
+    onPersonChange: noop,
+    onSurnamesChange: noop,
+    people: [{ label: 'Anyone', value: '' }],
+    person: '',
+    surnameHelper: 'Matches spelling variants too (Rossouw, Rossau)',
+    surnames: ['Rossouw'],
+    ...more
+  }));
+  const BRANCH_PEOPLE = [{ label: 'Choose a person', value: '' }, { label: 'Rossouw, Pieter (1850–1901)', value: 'pieter' }];
+
+  // The card over the map when it has no Pins to show, or loads.
+  const NOTICES = {
+    'empty-date': [{ actions: [{ label: 'Jump to 1898' }, { label: 'Clear filters' }], icon: 'place', onClose: noop, title: 'No pins in 1901' }, 'Nobody in your filters is pinned to this date.'],
+    'empty-tree': [{ icon: 'place', size: 'large', title: 'No pins yet' }, 'Pins show up here on the dates they were true. Until then the map works as an atlas: move the date and watch the borders change.'],
+    loading: [{ progress: 45, title: 'Loading the map' }, 'Every border loads once, up front, so the slider never has to wait.']
+  };
+  const mapNotice = state => NOTICES[state] && window.React.createElement(window.KinScape.NoticeCard, ...NOTICES[state]);
+
+  const resultsList = name => window.React.createElement(window.KinScape.SearchResults, { activeId: searchResults[name].activeId, empty: SEARCH_EMPTY, groups: searchResults[name].groups, id: 'search-results', label: 'Search results', onPick: noop });
+  // The menu of the account control. `place` is its CSS position, and `proposed` adds the backup line.
+  const accountMenu = (groups, place, proposed) => window.React.createElement('div', { style: { zIndex: 'var(--z-menu)', position: 'absolute', ...place } }, window.React.createElement(window.KinScape.MenuPanel, { email: 'researcher@example.com', footer: proposed ? 'Last backup: today, 02:00' : undefined, groups, hovered: 'people' }));
+  const sourcesDialog = (form, place) => {
+    const { sources, ...words } = SOURCES_DIALOG;
+
+    return window.React.createElement('div', { style: { zIndex: 'var(--z-modal)', willChange: 'transform', position: 'absolute', display: 'grid', gridTemplateRows: 'minmax(0, 1fr)', ...place } },
+      window.React.createElement(window.KinScape.DialogPanel, { form, titleId: 'sources-dialog-title', ...words }, window.React.createElement(window.KinScape.SourcesList, { sources })));
+  };
+
+  const PAGES = { column, drawn, mapStyle, mount, pageHeader, pageHeading, people: PERSON_PINS, peopleCount, peopleLoading, personFilter, personPanel, personRow, personRows, sheetBody, signIn, Slot, text: TEXT, tree: TREE };
+  const MARKS = { areas, atPoint, chainRows, clickPopup, closeupSvg, contested, eventPin, inferredPin, inferredPopup, mapTap, oceanNames, oceanRows, overMap, personLink, phoneTap, pinAt, pinFan, selectedRing, townPins: TOWN_PINS };
+  const FURNITURE = { accountMenu, branchPeople: BRANCH_PEOPLE, eventTypes: EVENT_TYPES, filterFields, keepSelected, layerGroups, mapCredits, mapDock, mapNotice, mapPanel, panelTabs, phoneDock, phoneLayout, placeNamesBody, resultsList, searchPill, searchResults, sourcesDialog, toastBox };
+
+  window.KinScapeBoard = { ...PAGES, ...MARKS, ...FURNITURE };
 })();

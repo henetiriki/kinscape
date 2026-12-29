@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/kinscape/components/bundle.css">
 <script src="ds/kinscape/components/bundle.js"></script>
+<script src="./board-helpers.js"></script>
 <link rel="stylesheet" href="ds/kinscape/tokens.css">
 </head>
 <body>
@@ -25,80 +26,7 @@
   <div style="display: flex; gap: var(--space-gap-5xl); align-items: flex-start">
 
     <div data-own="shape" style="width: 840px; flex: none; display: flex; flex-direction: column; gap: var(--space-gap-s)">
-      <table style="width: 100%; border-collapse: collapse; text-align: left">
-        <caption data-own="nudge" style="position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; margin: -1px; padding: 0; border: 0">What the user types and what shows under the field</caption>
-        <thead>
-          <tr style="border-bottom: var(--border-hairline) solid var(--line-strong); text-transform: uppercase; color: var(--ink-3)">
-            <th scope="col" data-own="shape" style="width: 180px; padding: 0 var(--space-inset-m) var(--space-inset-xs) 0"><x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Case</x-import></th>
-            <th scope="col" data-own="shape" style="width: 220px; padding: 0 var(--space-inset-m) var(--space-inset-xs) 0"><x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">The user types</x-import></th>
-            <th scope="col" style="padding: 0 0 var(--space-inset-xs)"><x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">Under the field</x-import></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><th scope="rowgroup" colspan="3" style="padding: var(--space-inset-l) 0 var(--space-inset-xs)"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Qualifiers: one reading each</x-import></th></tr>
-            <tr style="border-top: var(--border-hairline) solid var(--line)">
-              <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Exact date</x-import></th>
-              <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">14 MAR 1850</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">On 14 March 1850</strong></p></td>
-            </tr>
-            <tr style="border-top: var(--border-hairline) solid var(--line)">
-              <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">About</x-import></th>
-              <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">ABT 1850</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">About 1850</strong></p></td>
-            </tr>
-            <tr style="border-top: var(--border-hairline) solid var(--line)">
-              <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Before</x-import></th>
-              <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">BEF 1850</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">Before 1850</strong></p></td>
-            </tr>
-            <tr style="border-top: var(--border-hairline) solid var(--line)">
-              <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">After</x-import></th>
-              <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">AFT 1850</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">After 1850</strong></p></td>
-            </tr>
-            <tr style="border-top: var(--border-hairline) solid var(--line)">
-              <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Between</x-import></th>
-              <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">BET 1850 AND 1855</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">Between 1850 and 1855</strong></p></td>
-            </tr>
-            <tr style="border-top: var(--border-hairline) solid var(--line)">
-              <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Period</x-import></th>
-              <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">FROM 1850 TO 1855</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">From 1850 to 1855</strong></p></td>
-            </tr>
-            <tr style="border-top: var(--border-hairline) solid var(--line)">
-              <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Estimated</x-import></th>
-              <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">EST 1850</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">Estimated as 1850</strong></p></td>
-            </tr>
-            <tr style="border-top: var(--border-hairline) solid var(--line)">
-              <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Calculated</x-import></th>
-              <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">CAL 1850</td>
-              <td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">Calculated as 1850</strong></p></td>
-            </tr>
-          <tr><th scope="rowgroup" colspan="3" style="padding: var(--space-inset-l) 0 var(--space-inset-xs)"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">Errors: one message each, shown after Enter or leaving the field</x-import></th></tr>
-            <tr style="border-top: var(--border-hairline) solid var(--line)">
-              <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Wrong format</x-import></th>
-              <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">14/03/1850</td>
-              <td style="padding: var(--space-inset-xs) 0"><span style="display: flex; gap: var(--space-gap-xs); align-items: flex-start; color: var(--error-border)"><span aria-hidden="true" data-own="nudge" style="display: flex; padding-top: 1px"><x-import component-from-global-scope="KinScape.Icon" name="alert" size="m"></x-import></span><x-import component-from-global-scope="KinScape.Text" variant="small" as="span" tone="error">Use a date like 1850, 14 MAR 1850, ABT 1850 or BET 1850 AND 1855.</x-import></span></td>
-            </tr>
-            <tr style="border-top: var(--border-hairline) solid var(--line)">
-              <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Year out of range</x-import></th>
-              <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">ABT 850</td>
-              <td style="padding: var(--space-inset-xs) 0"><span style="display: flex; gap: var(--space-gap-xs); align-items: flex-start; color: var(--error-border)"><span aria-hidden="true" data-own="nudge" style="display: flex; padding-top: 1px"><x-import component-from-global-scope="KinScape.Icon" name="alert" size="m"></x-import></span><x-import component-from-global-scope="KinScape.Text" variant="small" as="span" tone="error">Use a year from 1000 to 2999.</x-import></span></td>
-            </tr>
-            <tr style="border-top: var(--border-hairline) solid var(--line)">
-              <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Day doesn't exist</x-import></th>
-              <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">31 FEB 1850</td>
-              <td style="padding: var(--space-inset-xs) 0"><span style="display: flex; gap: var(--space-gap-xs); align-items: flex-start; color: var(--error-border)"><span aria-hidden="true" data-own="nudge" style="display: flex; padding-top: 1px"><x-import component-from-global-scope="KinScape.Icon" name="alert" size="m"></x-import></span><x-import component-from-global-scope="KinScape.Text" variant="small" as="span" tone="error">February 1850 has 28 days.</x-import></span></td>
-            </tr>
-            <tr style="border-top: var(--border-hairline) solid var(--line)">
-              <th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">Range in reverse</x-import></th>
-              <td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">BET 1855 AND 1850</td>
-              <td style="padding: var(--space-inset-xs) 0"><span style="display: flex; gap: var(--space-gap-xs); align-items: flex-start; color: var(--error-border)"><span aria-hidden="true" data-own="nudge" style="display: flex; padding-top: 1px"><x-import component-from-global-scope="KinScape.Icon" name="alert" size="m"></x-import></span><x-import component-from-global-scope="KinScape.Text" variant="small" as="span" tone="error">Put the earlier date first: BET 1850 AND 1855.</x-import></span></td>
-            </tr>
-        </tbody>
-      </table>
+      <x-import component-from-global-scope="KinScapeBoard.Slot" children="{{table}}"></x-import>
       <x-import component-from-global-scope="KinScape.Text" variant="small" as="p">An exact year or month reads "In 1850" or "In March 1850". Lower case works too. Months are JAN to DEC. Years run from 1000 to 2999.</x-import>
     </div>
 
@@ -154,7 +82,41 @@
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
 class Component extends DCLogic {
   renderVals() {
-    return {};
+    const COLUMNS = [
+      ['Case', 'data-own="shape" style="width: 180px; padding: 0 var(--space-inset-m) var(--space-inset-xs) 0"'],
+      ['The user types', 'data-own="shape" style="width: 220px; padding: 0 var(--space-inset-m) var(--space-inset-xs) 0"'],
+      ['Under the field', 'style="padding: 0 0 var(--space-inset-xs)"']
+    ];
+    // A case, the text that the user types, and the reading or the error message under the field.
+    const READINGS = [
+      ['Exact date', '14 MAR 1850', 'On 14 March 1850'],
+      ['About', 'ABT 1850', 'About 1850'],
+      ['Before', 'BEF 1850', 'Before 1850'],
+      ['After', 'AFT 1850', 'After 1850'],
+      ['Between', 'BET 1850 AND 1855', 'Between 1850 and 1855'],
+      ['Period', 'FROM 1850 TO 1855', 'From 1850 to 1855'],
+      ['Estimated', 'EST 1850', 'Estimated as 1850'],
+      ['Calculated', 'CAL 1850', 'Calculated as 1850']
+    ];
+    const ERRORS = [
+      ['Wrong format', '14/03/1850', 'Use a date like 1850, 14 MAR 1850, ABT 1850 or BET 1850 AND 1855.'],
+      ['Year out of range', 'ABT 850', 'Use a year from 1000 to 2999.'],
+      ["Day doesn't exist", '31 FEB 1850', 'February 1850 has 28 days.'],
+      ['Range in reverse', 'BET 1855 AND 1850', 'Put the earlier date first: BET 1850 AND 1855.']
+    ];
+    const reading = text => `<td style="padding: 0"><p class="small" style="margin: 0; color: var(--ink-3)">Reads as <strong style="font-weight: var(--type-label-weight); color: var(--ink)">${text}</strong></p></td>`;
+    const error = text => `<td style="padding: var(--space-inset-xs) 0"><span style="display: flex; gap: var(--space-gap-xs); align-items: flex-start; color: var(--error-border)"><span aria-hidden="true" data-own="nudge" style="display: flex; padding-top: 1px"><x-import component-from-global-scope="KinScape.Icon" name="alert" size="m"></x-import></span><x-import component-from-global-scope="KinScape.Text" variant="small" as="span" tone="error">${text}</x-import></span></td>`;
+    const row = (name, typed, under) => `<tr style="border-top: var(--border-hairline) solid var(--line)"><th scope="row" data-own="shape" style="height: 48px; padding: 0 var(--space-inset-m) 0 0"><x-import component-from-global-scope="KinScape.Text" variant="label" as="span">${name}</x-import></th><td style="padding: 0 var(--space-inset-m) 0 0; font-family: var(--font-mono); font-variant-ligatures: none; font-size: var(--type-mono-size); line-height: var(--type-mono-line)">${typed}</td>${under}</tr>`;
+    const group = (title, cases, cell) => `<tr><th scope="rowgroup" colspan="3" style="padding: var(--space-inset-l) 0 var(--space-inset-xs)"><x-import component-from-global-scope="KinScape.Text" variant="title" as="span">${title}</x-import></th></tr>${cases.map(([name, typed, text]) => row(name, typed, cell(text))).join('')}`;
+    // The HTML parser moves an <sc-for> out of a table, so the script builds the rows.
+    const table = window.React && window.KinScape ? window.KinScapeBoard.mount([
+      `<table style="width: 100%; border-collapse: collapse; text-align: left"><caption data-own="nudge" style="position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; margin: -1px; padding: 0; border: 0">What the user types and what shows under the field</caption><thead><tr style="border-bottom: var(--border-hairline) solid var(--line-strong); text-transform: uppercase; color: var(--ink-3)">${COLUMNS.map(([name, attributes]) => `<th scope="col" ${attributes}><x-import component-from-global-scope="KinScape.Text" variant="overline" as="span">${name}</x-import></th>`).join('')}</tr></thead><tbody>`,
+      group('Qualifiers: one reading each', READINGS, reading),
+      group('Errors: one message each, shown after Enter or leaving the field', ERRORS, error),
+      '</tbody></table>'
+    ].join('')) : null;
+
+    return { table };
   }
 }
 </script>

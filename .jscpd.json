@@ -1,14 +1,29 @@
 {
-  "format": ["typescript", "tsx", "javascript", "jsx", "css"],
+  "format": ["typescript", "tsx", "javascript", "jsx", "css", "markup"],
   "formatsExts": {
     "typescript": ["ts", "mts", "cts"],
-    "javascript": ["js", "mjs", "cjs"]
+    "javascript": ["js", "mjs", "cjs"],
+    "markup": ["html"]
   },
   "threshold": 0,
+  "minLines": 0,
+  "minTokens": 45,
+  "mode": "weak",
+  "ignoreIdentifiers": true,
   "ignore": [
-    "design/canvas/**",
+    "design/canvas/project/ds/**",
+    "design/source/**",
     "design/tokens.generated.ts",
-    "app/tokens.css"
+    "app/tokens.css",
+    "app/components/foundation/type-face.module.css",
+    "**/*.svg"
+  ],
+  "ignorePattern": [
+    "import\\s[^;]*?from\\s+'[^']*';",
+    "if \\(import\\.meta\\.main\\) \\{[\\s\\S]*?\\n\\}",
+    "(?i)<!doctype html>[\\s\\S]*?</helmet>",
+    "<dc-import [^>]*></dc-import>\\s*</x-dc>\\s*<script[^>]*>\\s*class Component extends DCLogic \\{\\s*renderVals\\(\\) \\{\\s*return \\{\\};\\s*\\}\\s*\\}\\s*</script>\\s*</body>\\s*</html>",
+    "<!--[\\s\\S]*?-->"
   ],
   "reporters": ["console"]
 }

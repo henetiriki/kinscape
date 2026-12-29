@@ -1,29 +1,15 @@
-import type { BrowserContext } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 import { readdirSync } from 'node:fs';
 import { sep } from 'node:path';
 
+import { CITED_SOURCES } from '#ks/__tests__/cited-sources.mts';
+import { forgeSession } from '#ks/e2e/forged-session.mts';
 import { appRoutes, PUBLIC_PATHS } from '#ks/scripts/safety.mts';
-
-const SESSION_COOKIE = '__Host-kinscape-session';
 
 // Every test here starts signed out.
 test.use({ storageState: { cookies: [], origins: [] } });
-
-// A well-formed token no session has: it passes the proxy's cookie check and fails the full one.
-const forge = async (context: BrowserContext) =>
-  context.addCookies([
-    {
-      domain: 'localhost',
-      httpOnly: true,
-      name: SESSION_COOKIE,
-      path: '/',
-      sameSite: 'Lax',
-      secure: true,
-      value: 'x'.repeat(43),
-    },
-  ]);
 
 /** Every route the app serves, from the files under app/ (scripts/__tests__/gate.test.ts checks the same list). */
 const ROUTES = appRoutes(
@@ -32,12 +18,16 @@ const ROUTES = appRoutes(
   )
 );
 
+/** Asks for `path`, and the sign-in page comes in its place. */
+const expectSignInAt = async (page: Page, path: string) => {
+  await page.goto(path);
+  await expect(page).toHaveURL(url => url.pathname === '/sign-in');
+};
+
 // NFR-03
 for (const path of ['/', '/screens/people-loading']) {
   test(`signed out, ${path} shows only the sign-in page`, async ({ page }) => {
-    await page.goto(path);
-
-    await expect(page).toHaveURL(url => url.pathname === '/sign-in');
+    await expectSignInAt(page, path);
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
     expect(new URL(page.url()).searchParams.get('returnTo')).toBe(path);
   });
@@ -48,10 +38,8 @@ test('a forged session cookie shows the sign-in page, not the map', async ({
   context,
   page,
 }) => {
-  await forge(context);
-  await page.goto('/');
-
-  await expect(page).toHaveURL(url => url.pathname === '/sign-in');
+  await forgeSession(context);
+  await expectSignInAt(page, '/');
   await expect(page.locator('canvas.maplibregl-canvas')).toHaveCount(0);
 });
 
@@ -80,7 +68,7 @@ for (const { file, path } of ROUTES) {
     };
 
     await check();
-    await forge(context);
+    await forgeSession(context);
     await check();
   });
 }
@@ -126,21 +114,7 @@ test('the boundary file needs no session, is cached by the build and lists its s
     body.features.filter(({ properties }) => properties.kind === 'border')
       .length
   ).toBeGreaterThan(0);
-  expect(body.sources.map(row => row.id).toSorted()).toEqual([
-    'afrith-provinces-1910',
-    'afrith-provinces-1994',
-    'basutoland-records',
-    'cory-rise',
-    'hdx-cod-ab-zaf',
-    'hertslet-africa',
-    'natural-earth-admin-1',
-    'natural-earth-admin-1-v4',
-    'stow-native-races',
-    'theal-history',
-    'theal-history-1795',
-    'theal-history-1873',
-    'war-office-native-tribes',
-  ]);
+  expect(body.sources.map(row => row.id).toSorted()).toEqual(CITED_SOURCES);
 });
 
 // NFR-03

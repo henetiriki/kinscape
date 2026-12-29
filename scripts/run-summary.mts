@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 
-import type { Transcript } from '#ks/scripts/types.ts';
+import type { Env, Transcript } from '#ks/scripts/types.ts';
 
 import { inlineCode, readSummary } from '#ks/scripts/agent-transcript.mts';
 import { writeSummary } from '#ks/scripts/step-summary.mts';
@@ -105,10 +105,7 @@ export const render = (transcript: Transcript | undefined): string => {
   ].join('\n');
 };
 
-export const run = (
-  args: string[],
-  env: Record<string, string | undefined>
-) => {
+export const run = (args: string[], env: Env) => {
   const [path] = args;
 
   if (!path) {

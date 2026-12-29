@@ -6,14 +6,18 @@ import { strFromU8, unzipSync } from 'fflate';
 import type { TestWindow } from '@ks/e2e/types';
 
 import { breakpointPx } from '@ks/design/tokens.generated.ts';
+import { box } from '@ks/e2e/box';
 import {
+  clickEmpty,
   clickPopup,
+  clickToOpen,
   coordinates,
   emptyPoint,
   FIRST_DRAW,
   gapBelowPrecision,
   goTo,
   lngLatAt,
+  openMapAt,
   panMap,
   pickPin,
   pinPoint,
@@ -26,6 +30,7 @@ import {
   zoomMapIn,
   zoomPinsTo,
 } from '@ks/e2e/map-points';
+import { PHONE } from '@ks/e2e/phone';
 import { settled } from '@ks/e2e/settled';
 import { EVENT_TYPES } from '@ks/lib/domain/pins/schemas.mts';
 
@@ -41,8 +46,7 @@ const ALL = `(?:${Array.from({ length: 50 }, (_, n) => SEEDED + n).join('|')})`;
 
 /** Opens the map at `date` and waits for the first draw of the Pins. */
 const openWithPins = async (page: Page, date = '1950') => {
-  await page.goto('/');
-  await goTo(page, date);
+  await openMapAt(page, date);
   await waitForPins(page);
 };
 
@@ -82,8 +86,7 @@ test('draws the Pins of the Map date, each with the glyph of its event type', as
 test('the Pins row counts the Pins that the map shows on the Map date', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1950');
+  await openMapAt(page, '1950');
   await expect(caption(page)).toHaveText(new RegExp(`of ${ALL} shown`));
   await expect(caption(page)).not.toHaveText(
     new RegExp(`^0 of ${ALL} shown on this date$`)
@@ -145,15 +148,22 @@ const popup = (page: Page) =>
     }
   );
 
+/** The title of the popup. It comes with the details of the Pin. */
+const popupTitle = (page: Page) =>
+  popup(page).getByRole('heading', { level: 3 });
+
+/** Opens the map at `date` and gives the Pin that a click picks. */
+const openAtPin = async (page: Page, date = '1950') => {
+  await openMapAt(page, date);
+
+  return pickPin(page);
+};
+
 /** Opens the map at 1950 and gives the Pin that a click picks, with its popup open. */
 const openPinPopup = async (page: Page) => {
-  await page.goto('/');
-  await goTo(page, '1950');
+  const pin = await openAtPin(page);
 
-  const pin = await pickPin(page);
-
-  await page.mouse.click(pin.x, pin.y);
-  await expect(popup(page)).toBeVisible();
+  await clickToOpen(page, pin, popup(page));
 
   return pin;
 };
@@ -176,14 +186,11 @@ test('a click on a Pin opens its popup, and asks for its details once', async ({
       detailRequests.push(request.url());
     }
   });
-  await page.goto('/');
-  await goTo(page, '1950');
-
-  const pin = await pickPin(page);
+  const pin = await openAtPin(page);
 
   expect(detailRequests).toHaveLength(0);
   await page.mouse.click(pin.x, pin.y);
-  await expect(popup(page).getByRole('heading', { level: 3 })).toBeVisible();
+  await expect(popupTitle(page)).toBeVisible();
   await expect(popup(page).getByText('Address as recorded')).toBeVisible();
   // PIN-05: the rows come with the details, so no bar stays where they are.
   await expect(chainRows(page)).toBeVisible();
@@ -254,8 +261,7 @@ const drawnGroups = (page: Page) =>
 test('draws no two markers or Pins closer than 40px, and counts each shown Pin', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1730');
+  await openMapAt(page, '1730');
   await waitForPins(page);
 
   const first = await page.evaluate(() =>
@@ -295,23 +301,19 @@ test('the popup stays at its Pin after a pan and after a zoom', async ({
 
   expect((await gap()).dx).toBeCloseTo(32, 0);
 
-  await panMap(page);
-  await expect.poll(async () => (await gap()).dx).toBeCloseTo(32, 0);
-  await zoomMapIn(page);
-  await expect.poll(async () => (await gap()).dx).toBeCloseTo(32, 0);
+  for (const move of [panMap, zoomMapIn]) {
+    await move(page);
+    await expect.poll(async () => (await gap()).dx).toBeCloseTo(32, 0);
+  }
 });
 
 // PIN-02
 test('Close, Esc and a click on empty map close the popup', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1950');
-
-  const pin = await pickPin(page);
+  const pin = await openAtPin(page);
   const open = async () => {
-    await page.mouse.click(pin.x, pin.y);
-    await expect(popup(page)).toBeVisible();
+    await clickToOpen(page, pin, popup(page));
   };
 
   await open();
@@ -321,9 +323,7 @@ test('Close, Esc and a click on empty map close the popup', async ({
   await page.keyboard.press('Escape');
   await expect(popup(page)).toBeHidden();
   await open();
-  const empty = await emptyPoint(page, pin);
-
-  await page.mouse.click(empty.x, empty.y);
+  await clickEmpty(page, pin);
   await expect(popup(page)).toBeHidden();
 });
 
@@ -333,9 +333,7 @@ test('a click on empty map after a Pin popup closes it and opens the click popup
 }) => {
   const pin = await openPinPopup(page);
 
-  const empty = await emptyPoint(page, pin);
-
-  await page.mouse.click(empty.x, empty.y);
+  await clickEmpty(page, pin);
   await expect(popup(page)).toBeHidden();
   await expect(clickPopup(page)).toBeVisible();
 });
@@ -344,16 +342,11 @@ test('a click on empty map after a Pin popup closes it and opens the click popup
 test('a click on a Pin opens its popup and not the click popup', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1950');
+  const pin = await openAtPin(page);
 
-  const pin = await pickPin(page);
-  const empty = await emptyPoint(page, pin);
-
-  await page.mouse.click(empty.x, empty.y);
+  await clickEmpty(page, pin);
   await expect(clickPopup(page)).toBeVisible();
-  await page.mouse.click(pin.x, pin.y);
-  await expect(popup(page)).toBeVisible();
+  await clickToOpen(page, pin, popup(page));
   // The Pin popup hides the click popup. After Close, a click popup that stayed open would show.
   await popup(page).getByRole('button', { name: 'Close' }).click();
   await expect(popup(page)).toBeHidden();
@@ -364,8 +357,7 @@ test('a click on a Pin opens its popup and not the click popup', async ({
 test('with the panel open, a click on a Pin keeps the coordinates', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1950');
+  await openMapAt(page, '1950');
 
   // The popup sits left of its point, so a point near the left edge puts it off the page.
   const empty = await emptyPoint(page, { x: 0, y: 0 }, 800);
@@ -379,8 +371,7 @@ test('with the panel open, a click on a Pin keeps the coordinates', async ({
   const before = await coordinates(page).inputValue();
   const pin = await pickPin(page);
 
-  await page.mouse.click(pin.x, pin.y);
-  await expect(popup(page)).toBeVisible();
+  await clickToOpen(page, pin, popup(page));
   await expect(coordinates(page)).toHaveValue(before);
 });
 
@@ -392,15 +383,14 @@ test('"Add a pin here" saves a Pin at the Place of the Pin', async ({
   // so the next repeat does not find the Place of that Pin turned into a count marker.
   const year = String(1950 + test.info().repeatEachIndex);
 
-  await page.goto('/');
-  await goTo(page, year);
+  await openMapAt(page, year);
 
   // The slot-th free Pin from the end: the Place of this Pin becomes a count marker, so the other
   // tests and the copies of this test side by side keep their Pins.
   const pin = await pickPin(page, slot());
 
   await page.mouse.click(pin.x, pin.y);
-  await popup(page).getByRole('heading', { level: 3 }).waitFor();
+  await popupTitle(page).waitFor();
   await popup(page).getByRole('button', { name: 'Add a pin here' }).click();
   await expect(popup(page)).toBeHidden();
   await expect(coordinates(page)).toBeDisabled();
@@ -483,40 +473,52 @@ test('a Map date that hides the Pin closes its popup', async ({ page }) => {
   await expect(popup(page)).toBeHidden();
 });
 
-/** The page point and the count of the marker of one Place that is nearest to the map centre. */
-const middleMarker = (page: Page) =>
-  page.evaluate(() => {
-    const { kinscapeMap: map } = window as unknown as TestWindow;
-    const { left, top } = map.getContainer().getBoundingClientRect();
-    const middle = map.project(map.getCenter());
-    const gap = ({ x, y }: { x: number; y: number }) =>
-      Math.hypot(x - left - middle.x, y - top - middle.y);
-    const [nearest] = [...document.querySelectorAll('.maplibregl-marker')]
-      .flatMap(marker => {
-        const name = marker
-          .querySelector('[aria-label$=" Pins"]')
-          ?.getAttribute('aria-label');
-        const count = /^(\d+) Pins$/.exec(name ?? '')?.[1];
-        const box = marker.getBoundingClientRect();
+/** The page point of the map centre. */
+const mapCentre = async (page: Page) => {
+  const { x, y } = await page.evaluate(() => {
+    const { kinscapeMap } = window as unknown as TestWindow;
 
-        return count === undefined
-          ? []
-          : [
-              {
-                count: Number(count),
-                x: box.left + box.width / 2,
-                y: box.top + box.height / 2,
-              },
-            ];
-      })
-      .sort((a, b) => gap(a) - gap(b));
-
-    if (nearest === undefined) {
-      throw new Error('No count marker of one Place is on the map');
-    }
-
-    return nearest;
+    return kinscapeMap.project(kinscapeMap.getCenter());
   });
+  const container = await box(page.locator('.maplibregl-map'));
+
+  return { x: container.x + x, y: container.y + y };
+};
+
+/** The page point and the count of the marker of one Place that is nearest to the map centre. */
+const middleMarker = async (page: Page) =>
+  page.evaluate(
+    middle => {
+      const gap = ({ x, y }: { x: number; y: number }) =>
+        Math.hypot(x - middle.x, y - middle.y);
+      const [nearest] = [...document.querySelectorAll('.maplibregl-marker')]
+        .flatMap(marker => {
+          const name = marker
+            .querySelector('[aria-label$=" Pins"]')
+            ?.getAttribute('aria-label');
+          const count = /^(\d+) Pins$/.exec(name ?? '')?.[1];
+          const box = marker.getBoundingClientRect();
+
+          return count === undefined
+            ? []
+            : [
+                {
+                  count: Number(count),
+                  x: box.left + box.width / 2,
+                  y: box.top + box.height / 2,
+                },
+              ];
+        })
+        .sort((a, b) => gap(a) - gap(b));
+
+      if (nearest === undefined) {
+        throw new Error('No count marker of one Place is on the map');
+      }
+
+      return nearest;
+    },
+    await mapCentre(page)
+  );
 
 /**
  * Zooms in until each Place stands alone, and centres the count marker of one Place, away from the
@@ -541,6 +543,13 @@ const pickMarker = async (page: Page) => {
   return middleMarker(page);
 };
 
+/** Opens the map at 1950 and gives the marker that `pickMarker` picks. */
+const openAtMarker = async (page: Page) => {
+  await openMapAt(page, '1950');
+
+  return pickMarker(page);
+};
+
 /** The Pins of the open fan. */
 const fanPins = (page: Page) =>
   page.locator(
@@ -551,10 +560,7 @@ const fanPins = (page: Page) =>
 test('a count marker fans its Pins out on hover and folds them when the pointer leaves', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1950');
-
-  const marker = await pickMarker(page);
+  const marker = await openAtMarker(page);
 
   expect(marker.count).toBeGreaterThan(1);
   await expect(
@@ -582,10 +588,7 @@ test('a count marker fans its Pins out on hover and folds them when the pointer 
 test('a fan Pin opens its popup, and its marker shows the ring until the popup closes', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1950');
-
-  const marker = await pickMarker(page);
+  const marker = await openAtMarker(page);
 
   await page.mouse.move(marker.x, marker.y);
   await fanPins(page).first().click();
@@ -599,7 +602,7 @@ test('a fan Pin opens its popup, and its marker shows the ring until the popup c
 
 // NFR-05: a tap is a map `click`; the sheet has no "Add a pin here".
 test.describe('on a phone', () => {
-  test.use({ hasTouch: true, viewport: { height: 844, width: 392 } });
+  test.use(PHONE);
 
   test('a tap on a Pin opens the details in the date sheet, with no "Add a pin here"', async ({
     page,
@@ -612,7 +615,7 @@ test.describe('on a phone', () => {
     const pin = await pickPin(page);
 
     await page.touchscreen.tap(pin.x, pin.y);
-    await expect(popup(page).getByRole('heading', { level: 3 })).toBeVisible();
+    await expect(popupTitle(page)).toBeVisible();
     // PIN-05: the rows sit in the Map date sheet.
     await expect(
       page
@@ -629,15 +632,12 @@ test.describe('on a phone', () => {
   test('Close in the sheet closes the popup and folds the sheet to 128px', async ({
     page,
   }) => {
-    await page.goto('/');
-    await goTo(page, '2020');
-
-    const pin = await pickPin(page);
+    const pin = await openAtPin(page, '2020');
     const sheet = page.getByRole('region', { name: 'Map date' });
     const height = async () => (await sheet.boundingBox())!.height;
 
     await page.touchscreen.tap(pin.x, pin.y);
-    await expect(popup(page).getByRole('heading', { level: 3 })).toBeVisible();
+    await expect(popupTitle(page)).toBeVisible();
     await expect.poll(height).toBeGreaterThan(128);
     await sheet.getByRole('button', { name: 'Close' }).tap();
     await expect(sheet.getByRole('group', { name: 'Pin details' })).toHaveCount(
@@ -650,10 +650,7 @@ test.describe('on a phone', () => {
   test('a tap fans a count marker out, a tap elsewhere folds it, and a tap on a Pin opens it', async ({
     page,
   }) => {
-    await page.goto('/');
-    await goTo(page, '1950');
-
-    const marker = await pickMarker(page);
+    const marker = await openAtMarker(page);
 
     await page.touchscreen.tap(marker.x, marker.y);
     await expect(fanPins(page).first()).toBeVisible();
@@ -686,7 +683,7 @@ test.describe('on a phone', () => {
     const pin = (await fanPins(page).first().boundingBox())!;
 
     await page.touchscreen.tap(pin.x + pin.width / 2, pin.y + pin.height / 2);
-    await expect(popup(page).getByRole('heading', { level: 3 })).toBeVisible();
+    await expect(popupTitle(page)).toBeVisible();
     await expect(fanPins(page)).toHaveCount(0);
   });
 });

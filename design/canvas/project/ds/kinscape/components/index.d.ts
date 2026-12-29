@@ -42,6 +42,9 @@ export type Tab = {
     value: string;
 };
 
+/** The type roles that are no heading. */
+declare const OTHERS: readonly ["body", "chip", "chipOff", "control", "controlSmall", "credits", "label", "link", "linkSmall", "mono", "monoCaption", "monoTitle", "overline", "small", "title"];
+
 /** A state that a component card shows without the pointer or keyboard; the real states come from the browser. */
 export type ControlState = 'active' | 'focus' | 'hover';
 export type FilledIconName = keyof typeof MARKS;
@@ -53,7 +56,7 @@ export type IconSize = 'l' | 'm' | 's';
 export type LinkComponent = 'a' | ComponentType<{
     href: string;
 } & ComponentPropsWithoutRef<'a'>>;
-export type Other = 'body' | 'chip' | 'chipOff' | 'control' | 'controlSmall' | 'credits' | 'label' | 'link' | 'linkSmall' | 'mono' | 'monoCaption' | 'monoTitle' | 'overline' | 'small' | 'title';
+export type Other = (typeof OTHERS)[number];
 export type SurfaceLevel = 'floating' | 'modal' | 'raised' | 'sheet';
 export type Tone = 'error' | 'info' | 'warning';
 /** A Wordmark step: `size.wordmark-s`, `-m` and `-l`. */
@@ -511,6 +514,8 @@ export type FuzzyDate = {
 } & Validity;
 export type FuzzyDateError = 'no-such-day' | 'reversed' | 'syntax' | 'year';
 export type Qualifier = 'ABT' | 'AFT' | 'BEF' | 'BET' | 'CAL' | 'EST' | 'EXACT' | 'FROM';
+/** The parts of a Fuzzy date that its text shows. */
+export type WrittenDate = Pick<FuzzyDate, 'date1' | 'date2' | 'qualifier'>;
 
 /** An Account's id: a UUID, made only by `parseAccountId`. */
 export type AccountId = {
@@ -2081,7 +2086,7 @@ export declare const Callout: ({ children, className, id, }: {
     className?: string;
     id: string;
 }) => import("react").JSX.Element;
-/** Decoration, never read: a square turned 45°. The caller sets `bottom` and `left` on `className`. */
+/** The caller sets `bottom` and `left` on `className`. */
 declare const CalloutPointer: ({ className }: {
     className?: string;
 }) => import("react").JSX.Element;
@@ -2213,8 +2218,6 @@ export declare const Surface: ({ children, className, level, }: {
 }) => import("react").JSX.Element;
 export type SurfaceProps = Parameters<typeof Surface>[0];
 
-type Tag = 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'label' | 'p' | 'span';
-declare const DEFAULT_TAG: Record<Other, Tag>;
 type Props = {
     /** For `as='label'`. */
     htmlFor?: string;
@@ -2227,6 +2230,7 @@ type Props = {
     as?: Tag;
     variant: Other;
 }) & Omit<ComponentProps<'span'>, 'className' | 'ref'>;
+type Tag = 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'label' | 'p' | 'span';
 /** Text in one style of the type scale. A heading needs `as`; `tone` colours a message. */
 export declare const Text: ({ as, tone, variant, ...rest }: Props) => import("react").JSX.Element;
 export type TextProps = Parameters<typeof Text>[0];
@@ -2320,7 +2324,7 @@ export declare const PlacedPopup: ({ x, y, ...rest }: {
     x: number;
     y: number;
 } & Omit<Parameters<typeof Popup>[0], "form">) => import("react").JSX.Element;
-/** Decoration, never read: a square turned 45°. The caller sets `bottom` and `left` on `className`. */
+/** The caller sets `bottom` and `left` on `className`. */
 declare const PopupPointer: ({ className }: {
     className?: string;
 }) => import("react").JSX.Element;

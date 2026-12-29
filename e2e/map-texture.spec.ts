@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import type { TestWindow } from '@ks/e2e/types';
 
-import { goTo } from '@ks/e2e/map-points';
+import { goTo, openMapAt } from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 import { JOHANNESBURG } from '@ks/lib/design/samples.mts';
 
@@ -73,16 +73,19 @@ const imageLoaded = async (page: Page) => {
   );
 };
 
+/** Waits for the texture image, and gives the texture features at Johannesburg. */
+const texturesOnLand = async (page: Page) => {
+  await expect.poll(() => imageLoaded(page)).toBe(true);
+
+  return texturesAt(page, [JOHANNESBURG.longitude, JOHANNESBURG.latitude]);
+};
+
 test('draws the texture on the land at 1910-07-01 and not on the sea', async ({
   page,
 }) => {
-  await page.goto('/');
-  await goTo(page, '1910-07-01');
-  await expect.poll(() => imageLoaded(page)).toBe(true);
+  await openMapAt(page, '1910-07-01');
 
-  expect(
-    await texturesAt(page, [JOHANNESBURG.longitude, JOHANNESBURG.latitude])
-  ).toBeGreaterThan(0);
+  expect(await texturesOnLand(page)).toBeGreaterThan(0);
   expect(await texturesAt(page, SEA)).toBe(0);
 });
 
@@ -97,10 +100,7 @@ test('keeps the texture with "Polities" off and gives it no panel row', async ({
   await expect(
     panel.getByRole('checkbox', { exact: true, name: 'Polities' })
   ).not.toBeChecked();
-  await expect.poll(() => imageLoaded(page)).toBe(true);
-  expect(
-    await texturesAt(page, [JOHANNESBURG.longitude, JOHANNESBURG.latitude])
-  ).toBeGreaterThan(0);
+  expect(await texturesOnLand(page)).toBeGreaterThan(0);
   await expect(panel.getByRole('checkbox', { name: /texture/i })).toHaveCount(
     0
   );
@@ -114,8 +114,7 @@ test('shows the map with no message when the image request fails', async ({
   await page.route('**/data/pins', route =>
     route.fulfill({ json: { pins: [PIN], unmapped: [] } })
   );
-  await page.goto('/');
-  await goTo(page, '1910-07-01');
+  await openMapAt(page, '1910-07-01');
   await jumpTo(page, [JOHANNESBURG.longitude, JOHANNESBURG.latitude]);
 
   expect(await imageLoaded(page)).toBe(false);

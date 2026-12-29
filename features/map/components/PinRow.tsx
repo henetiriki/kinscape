@@ -8,11 +8,12 @@ import type { EventType } from '@ks/lib/ui/types';
 import { TextLink } from '@ks/app/components/actions/TextLink';
 import { Text } from '@ks/app/components/foundation/Text';
 import { ChainRows } from '@ks/app/components/overlays/ChainRows';
+import { EventOverline } from '@ks/app/components/overlays/EventOverline';
 import { readFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date-text.mts';
 import { formatFuzzyDate } from '@ks/lib/domain/dates/fuzzy-date.mts';
 import { chainRowsOf } from '@ks/lib/domain/pins/chain.mts';
 import { isMapped } from '@ks/lib/domain/pins/map-pins.mts';
-import { EventGlyph, eventLabel, fanPinName } from '@ks/lib/ui/EventGlyph';
+import { fanPinName } from '@ks/lib/ui/EventGlyph';
 
 import styles from '@ks/features/map/components/PinRow.module.css';
 
@@ -82,10 +83,7 @@ export const PinLines = ({
   recorded: string;
 }) => (
   <>
-    <span className={styles.overline}>
-      <EventGlyph event={event} />
-      <Text variant='overline'>{eventLabel(event)}</Text>
-    </span>
+    <EventOverline className={styles.overline} event={event} />
     <Text variant='title'>{reading}</Text>
     <Text variant='monoCaption'>{recorded}</Text>
   </>

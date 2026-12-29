@@ -2,22 +2,15 @@
 
 import type { SaveNamesResult } from '@ks/features/people';
 import type { PlaceId } from '@ks/lib/domain/ids/types.ts';
-import type { NameRow } from '@ks/lib/domain/places/types.ts';
 
 import { PlacedPinPopup } from '@ks/app/components/overlays/PinPopup';
 import { FARM, MapFrame, noop } from '@ks/app/screens/map-frame';
 import { popupOf } from '@ks/app/screens/map-pin-popup/MapPinPopupScreen';
 import { PlaceNamesDialog } from '@ks/features/people';
-import { CHAIN_DATE } from '@ks/lib/design/samples.mts';
+import { CHAIN_DATE, PORT_ELIZABETH_NAMES } from '@ks/lib/design/samples.mts';
 import { EMPTY_ROW } from '@ks/lib/domain/places/name-rows.mts';
 
 const PLACE = '01900000-0000-7000-a000-0000000000c1' as PlaceId;
-
-/** The two names of Port Elizabeth, as the boards draw them. Synthetic. */
-const NAMED: NameRow[] = [
-  { from: '1820', name: 'Port Elizabeth', to: '2021' },
-  { from: '2021', name: 'Gqeberha', to: '' },
-];
 
 /** The stand-in saves. A screen has no Tree, so each answers as the state of its board needs. */
 const SAVES = {
@@ -34,15 +27,15 @@ const SAVES = {
 
 /** The rows and the save of each look. `empty` is a Place with no name: one empty row. */
 const LOOKS = {
-  conflict: { rows: NAMED, save: SAVES.conflict },
+  conflict: { rows: PORT_ELIZABETH_NAMES, save: SAVES.conflict },
   empty: { rows: [EMPTY_ROW], save: SAVES.held },
   errors: {
     rows: [EMPTY_ROW, { from: '1850', name: 'Gqeberha', to: '1820' }],
     save: SAVES.held,
   },
-  leave: { rows: NAMED, save: SAVES.held },
-  names: { rows: NAMED, save: SAVES.held },
-  'save-failed': { rows: NAMED, save: SAVES.failed },
+  leave: { rows: PORT_ELIZABETH_NAMES, save: SAVES.held },
+  names: { rows: PORT_ELIZABETH_NAMES, save: SAVES.held },
+  'save-failed': { rows: PORT_ELIZABETH_NAMES, save: SAVES.failed },
 };
 
 /**

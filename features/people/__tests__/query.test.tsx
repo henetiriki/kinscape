@@ -2,10 +2,12 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
 import {
-  expectNoStoredData,
   expectOneRequestTo,
   fetchStub,
   inProvider,
+  mountLateReader,
+  mountOneReader,
+  mountRefusedReader,
   renderInProvider,
   renderTwoReaders,
   stubFetch,
@@ -32,47 +34,58 @@ const PERSON = {
   surname: 'Smit',
 };
 
-stubFetch();
-
-it('asks /data/people once when two readers mount together', async () => {
-  fetchStub.mockImplementation(async () => Response.json([PERSON]));
-
-  renderTwoReaders(PeopleReader);
-
-  await waitForText('one: 1');
-  expect(document.body.textContent).toContain('two: 1');
-  expectOneRequestTo('/data/people');
-});
-
-/** Mounts one reader of the Persons and waits until it holds them. */
-const mountOnePersonReader = async () => {
-  fetchStub.mockImplementation(async () => Response.json([PERSON]));
-
-  const mounted = renderInProvider(<PeopleReader name='one' />);
-
-  await waitForText('one: 1');
-
-  return mounted;
+const LINK = {
+  childId: '01900000-0000-7000-8000-0000000000a2',
+  parentId: '01900000-0000-7000-8000-0000000000a1',
 };
 
-it('sends no request for a late reader while a reader stays mounted', async () => {
-  const { rerender } = await mountOnePersonReader();
+const PLACE = {
+  id: '01900000-0000-7000-a000-0000000000c1',
+  latitude: -33,
+  longitude: 18,
+  names: [{ name: 'Rietfontein' }],
+  precision: 'farm',
+  version: 1,
+};
 
-  rerender(
-    inProvider(
-      <>
-        <PeopleReader name='one' />
-        <PeopleReader name='late' />
-      </>
-    )
-  );
+/** Answers each request with these rows. */
+const answerWith = (...rows: unknown[]) =>
+  fetchStub.mockImplementation(async () => Response.json(rows));
+
+stubFetch();
+
+it.each([
+  { path: '/data/people', Reader: PeopleReader, row: PERSON },
+  // EXP-03
+  { path: '/data/parent-links', Reader: LinksReader, row: LINK },
+  // EXP-04
+  { path: '/data/places', Reader: PlacesReader, row: PLACE },
+])(
+  'asks $path once when two readers mount together',
+  async ({ path, Reader, row }) => {
+    answerWith(row);
+
+    renderTwoReaders(Reader);
+
+    await waitForText('one: 1');
+    expect(document.body.textContent).toContain('two: 1');
+    expectOneRequestTo(path);
+  }
+);
+
+it('sends no request for a late reader while a reader stays mounted', async () => {
+  answerWith(PERSON);
+
+  await mountLateReader(PeopleReader);
 
   expect(document.body.textContent).toContain('late: 1');
   expect(fetchStub).toHaveBeenCalledTimes(1);
 });
 
 it('asks again when a new reader mounts after the last one unmounted', async () => {
-  const { rerender } = await mountOnePersonReader();
+  answerWith(PERSON);
+
+  const { rerender } = await mountOneReader(PeopleReader);
 
   rerender(inProvider(null));
   // `gcTime: 0` removes the query on the next timer tick.
@@ -87,161 +100,98 @@ it('asks again when a new reader mounts after the last one unmounted', async () 
   expect(fetchStub.mock.calls[1][0]).toBe('/data/people');
 });
 
-// PIN-01, EXP-03
-it('asks again for the Persons that a mounted reader holds after a reload', async () => {
-  fetchStub.mockImplementation(async () => Response.json([PERSON]));
+it.each([
+  // PIN-01, EXP-03
+  {
+    button: 'Reload',
+    Reader: PeopleReader,
+    Reload: ReloadButton,
+    row: PERSON,
+    rows: 'Persons',
+  },
+  // EXP-03
+  {
+    button: 'Reload links',
+    Reader: LinksReader,
+    Reload: ReloadLinksButton,
+    row: LINK,
+    rows: 'links',
+  },
+  // EXP-04: M3.3.13
+  {
+    button: 'Reload places',
+    Reader: PlacesReader,
+    Reload: ReloadPlacesButton,
+    row: PLACE,
+    rows: 'Places',
+  },
+])(
+  'asks again for the $rows that a mounted reader holds after a reload',
+  async ({ button, Reader, Reload, row }) => {
+    answerWith(row);
 
-  renderInProvider(
-    <>
-      <PeopleReader name='one' />
-      <ReloadButton />
-    </>
-  );
+    renderInProvider(
+      <>
+        <Reader name='one' />
+        <Reload />
+      </>
+    );
 
-  await waitForText('one: 1');
-  fetchStub.mockImplementation(async () => Response.json([PERSON, PERSON]));
-  fireEvent.click(screen.getByText('Reload'));
+    await waitForText('one: 1');
+    answerWith(row, row);
+    fireEvent.click(screen.getByText(button));
 
-  await waitForText('one: 2');
-  expect(fetchStub).toHaveBeenCalledTimes(2);
-});
+    await waitForText('one: 2');
+    expect(fetchStub).toHaveBeenCalledTimes(2);
+  }
+);
 
-const LINK = {
-  childId: '01900000-0000-7000-8000-0000000000a2',
-  parentId: '01900000-0000-7000-8000-0000000000a1',
-};
+it.each([
+  [
+    'shows the error state after one request when the response is 401',
+    PeopleReader,
+  ],
+  // EXP-03
+  [
+    'shows the error state of the links after one request when the response is 401',
+    LinksReader,
+  ],
+  // EXP-04
+  [
+    'shows the error state of the Places when the response is 401',
+    PlacesReader,
+  ],
+] as const)('%s', async (_name, Reader) => {
+  await mountRefusedReader(Reader, 401);
 
-// EXP-03
-it('asks /data/parent-links once when two readers mount together', async () => {
-  fetchStub.mockImplementation(async () => Response.json([LINK]));
-
-  renderTwoReaders(LinksReader);
-
-  await waitForText('two: 1');
   expect(fetchStub).toHaveBeenCalledTimes(1);
-  expect(fetchStub.mock.calls[0][0]).toBe('/data/parent-links');
 });
 
-// EXP-03
-it('asks again for the links that a mounted reader holds after a reload', async () => {
-  fetchStub.mockImplementation(async () => Response.json([LINK]));
+it.each([
+  // EXP-03
+  { fetcher: fetchParentLinks, row: LINK, rows: 'links' },
+  // EXP-04
+  { fetcher: fetchPlaces, row: PLACE, rows: 'Places' },
+])(
+  'rejects $fetcher.name with the status, and gives the $rows of a good response',
+  async ({ fetcher, row }) => {
+    fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
 
-  renderInProvider(
-    <>
-      <LinksReader name='one' />
-      <ReloadLinksButton />
-    </>
-  );
+    await expect(fetcher()).rejects.toMatchObject({ status: 401 });
 
-  await waitForText('one: 1');
-  fetchStub.mockImplementation(async () => Response.json([LINK, LINK]));
-  fireEvent.click(screen.getByText('Reload links'));
+    fetchStub.mockResolvedValueOnce(Response.json([row]));
 
-  await waitForText('one: 2');
-  expect(fetchStub).toHaveBeenCalledTimes(2);
-});
-
-// EXP-03
-it('shows the error state of the links after one request when the response is 401', async () => {
-  fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
-
-  renderInProvider(<LinksReader name='one' />);
-
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('one: error');
-  });
-});
-
-// EXP-03
-it('rejects fetchParentLinks with the status, and gives the links of a good response', async () => {
-  fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
-
-  await expect(fetchParentLinks()).rejects.toMatchObject({ status: 401 });
-
-  fetchStub.mockResolvedValueOnce(Response.json([LINK]));
-
-  await expect(fetchParentLinks()).resolves.toEqual([LINK]);
-});
-
-const PLACE = {
-  id: '01900000-0000-7000-a000-0000000000c1',
-  latitude: -33,
-  longitude: 18,
-  names: [{ name: 'Rietfontein' }],
-  precision: 'farm',
-  version: 1,
-};
-
-// EXP-04
-it('asks /data/places once when two readers mount together', async () => {
-  fetchStub.mockImplementation(async () => Response.json([PLACE]));
-
-  renderTwoReaders(PlacesReader);
-
-  await waitForText('two: 1');
-  expect(fetchStub).toHaveBeenCalledTimes(1);
-  expect(fetchStub.mock.calls[0][0]).toBe('/data/places');
-});
-
-// EXP-04: M3.3.13
-it('asks again for the Places that a mounted reader holds after a reload', async () => {
-  fetchStub.mockImplementation(async () => Response.json([PLACE]));
-
-  renderInProvider(
-    <>
-      <PlacesReader name='one' />
-      <ReloadPlacesButton />
-    </>
-  );
-
-  await waitForText('one: 1');
-  fetchStub.mockImplementation(async () => Response.json([PLACE, PLACE]));
-  fireEvent.click(screen.getByText('Reload places'));
-
-  await waitForText('one: 2');
-  expect(fetchStub).toHaveBeenCalledTimes(2);
-});
-
-// EXP-04
-it('shows the error state of the Places when the response is 401', async () => {
-  fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
-
-  renderInProvider(<PlacesReader name='one' />);
-
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('one: error');
-  });
-});
-
-// EXP-04
-it('rejects fetchPlaces with the status, and gives the Places of a good response', async () => {
-  fetchStub.mockResolvedValueOnce(new Response(null, { status: 401 }));
-
-  await expect(fetchPlaces()).rejects.toMatchObject({ status: 401 });
-
-  fetchStub.mockResolvedValueOnce(Response.json([PLACE]));
-
-  await expect(fetchPlaces()).resolves.toEqual([PLACE]);
-});
+    await expect(fetcher()).resolves.toEqual([row]);
+  }
+);
 
 it('leaves no Person in local storage or session storage', async () => {
-  fetchStub.mockImplementation(async () => Response.json([PERSON]));
+  answerWith(PERSON);
 
-  renderInProvider(<PeopleReader name='one' />);
+  await mountOneReader(PeopleReader);
 
-  await waitFor(() => {
-    expect(document.body.textContent).toContain('one: 1');
-  });
-  expectNoStoredData();
-});
-
-it('shows the error state after one request when the response is 401', async () => {
-  fetchStub.mockResolvedValue(new Response(null, { status: 401 }));
-
-  renderInProvider(<PeopleReader name='one' />);
-
-  await waitForText('one: error');
-  expect(fetchStub).toHaveBeenCalledTimes(1);
+  expect(localStorage).toHaveLength(0);
+  expect(sessionStorage).toHaveLength(0);
 });
 
 it('rejects fetchPeople with the status of a response that is not OK', async () => {

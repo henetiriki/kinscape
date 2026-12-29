@@ -7,10 +7,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { ControlState } from '@ks/app/components/foundation/types';
 
 import { KeyHint } from '@ks/app/components/actions/KeyHint';
+import { FieldLabel } from '@ks/app/components/forms/FieldLabel';
 import { useFieldMessage } from '@ks/app/components/forms/useFieldMessage';
 import { Icon } from '@ks/app/components/foundation/Icon';
 import { takesShortcut } from '@ks/app/components/foundation/shortcut';
-import { Text } from '@ks/app/components/foundation/Text';
 
 import styles from '@ks/app/components/forms/TextField.module.css';
 
@@ -161,11 +161,7 @@ export const TextField = ({
 
   return (
     <div className={styles.field}>
-      {!hideLabel && (
-        <Text as='label' htmlFor={field.id} variant='label'>
-          {label}
-        </Text>
-      )}
+      <FieldLabel hidden={hideLabel} id={field.id} label={label} />
       <FieldBox
         date={date}
         describedBy={field.describedBy}

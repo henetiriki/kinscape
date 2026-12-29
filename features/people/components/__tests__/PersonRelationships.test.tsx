@@ -15,14 +15,10 @@ import type { Relationship } from '@ks/lib/domain/relationships/types';
 
 import { phoneViewport } from '@ks/__tests__/phone-viewport';
 import { QueryProvider } from '@ks/app/QueryProvider';
+import { router } from '@ks/features/people/components/__tests__/router-mock';
 import { PersonRelationships } from '@ks/features/people/components/PersonRelationships';
 
-const refresh = vi.hoisted(() => vi.fn());
-const replace = vi.hoisted(() => vi.fn());
-
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ refresh, replace }),
-}));
+const { refresh, replace } = router;
 
 const MARIA = '01900000-0000-7000-8000-000000000001';
 const PIETER = '01900000-0000-7000-8000-000000000002';
@@ -422,10 +418,7 @@ describe('"Edit"', () => {
     screen.getByRole('heading', { name: 'Edit parent' });
     screen.getByText('Change the type.');
     within(screen.getByRole('dialog')).getByText('Rossouw, Jacobus');
-    expect(screen.getByRole('radio', { name: 'Step' })).toHaveProperty(
-      'checked',
-      true
-    );
+    expect(screen.getByRole('radio', { name: 'Step' })).toBeChecked();
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
   });
 
@@ -564,10 +557,7 @@ describe('the dialogs after a close or a new version', () => {
     };
     const { rerender } = open(props);
 
-    expect(screen.getByRole('radio', { name: 'Step' })).toHaveProperty(
-      'checked',
-      true
-    );
+    expect(screen.getByRole('radio', { name: 'Step' })).toBeChecked();
 
     rerender(
       page({

@@ -68,6 +68,19 @@ const press = async () => {
   await act(async () => {});
 };
 const list = () => screen.queryByRole('listbox', { name: 'Address matches' });
+/** The controls that a test moves the focus between. */
+const STOPS = {
+  field,
+  link: () => screen.getByRole('link', { name: 'OpenStreetMap' }),
+  lookUp,
+  outside: () => screen.getByRole('button', { name: 'Outside' }),
+};
+
+type Stop = keyof typeof STOPS;
+
+const moveFocus = (from: Stop, to: Stop) =>
+  fireEvent.blur(STOPS[from](), { relatedTarget: STOPS[to]() });
+
 /** Sets up a lookup whose answer stays pending until the returned function gives it. */
 const setupPending = () => {
   let finish: (answer: Answer) => void = () => {};
@@ -397,39 +410,36 @@ describe('the credit line', () => {
     expect(onPick).toHaveBeenCalledWith(FARM);
   });
 
-  it('keeps the list open when the focus moves to its link, and closes it when the focus leaves', async () => {
+  it.each<[string, [Stop, Stop][]]>([
+    [
+      'keeps the list open when the focus moves to its link, and closes it when the focus leaves',
+      [
+        ['field', 'link'],
+        ['link', 'field'],
+        ['link', 'outside'],
+      ],
+    ],
+    // The Tab order is the field, Look up, then the link.
+    [
+      'keeps the list open while the focus stays in the field, Look up or the link',
+      [
+        ['field', 'lookUp'],
+        ['lookUp', 'link'],
+        ['lookUp', 'outside'],
+      ],
+    ],
+  ])('%s', async (_name, moves) => {
     setup();
     type('Example Farm');
     await press();
 
-    const link = screen.getByRole('link', { name: 'OpenStreetMap' });
+    const openAfterMoves = moves.map(([from, to]) => {
+      moveFocus(from, to);
 
-    fireEvent.blur(field(), { relatedTarget: link });
-    expect(list()).not.toBeNull();
-    fireEvent.blur(link, { relatedTarget: field() });
-    expect(list()).not.toBeNull();
-    fireEvent.blur(link, {
-      relatedTarget: screen.getByRole('button', { name: 'Outside' }),
+      return list() !== null;
     });
-    expect(list()).toBeNull();
-  });
 
-  // The Tab order is the field, Look up, then the link.
-  it('keeps the list open while the focus stays in the field, Look up or the link', async () => {
-    setup();
-    type('Example Farm');
-    await press();
-
-    const link = screen.getByRole('link', { name: 'OpenStreetMap' });
-
-    fireEvent.blur(field(), { relatedTarget: lookUp() });
-    expect(list()).not.toBeNull();
-    fireEvent.blur(lookUp(), { relatedTarget: link });
-    expect(list()).not.toBeNull();
-    fireEvent.blur(lookUp(), {
-      relatedTarget: screen.getByRole('button', { name: 'Outside' }),
-    });
-    expect(list()).toBeNull();
+    expect(openAfterMoves).toEqual([true, true, false]);
   });
 });
 
@@ -438,9 +448,7 @@ it('closes the "no match" list when the focus moves to another control', async (
   setup(async () => ({ ok: true, value: [] }));
   type('Nowhere Road, Example');
   await press();
-  fireEvent.blur(field(), {
-    relatedTarget: screen.getByRole('button', { name: 'Outside' }),
-  });
+  moveFocus('field', 'outside');
   expect(list()).toBeNull();
 });
 

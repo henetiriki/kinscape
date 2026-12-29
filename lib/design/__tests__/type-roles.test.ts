@@ -1,11 +1,9 @@
-import { globSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { globSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_TAG } from '@ks/app/components/foundation/Text';
+import { OTHERS } from '@ks/app/components/foundation/roles.mts';
+import { read, root } from '@ks/lib/design/__tests__/repo-files.ts';
 
-const root = join(import.meta.dirname, '../../..');
-const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const source = JSON.parse(read('design/kinscape.tokens.json'));
 
 /** The 19 type roles (SC.12, SC.15.2, NFR-06). To add or rename a role, start here. */
@@ -45,13 +43,15 @@ const varNames = (text: string) => [
     .map(([, name]) => name),
 ];
 
-/** The `variant` of each `KinScape.Text` import in `board`. */
-const textVariants = (board: string) =>
-  [...board.matchAll(/<x-import\b[^>]*KinScape\.Text"[^>]*>/g)].flatMap(
+/** The `variant` of each `KinScape.Text` import in `board`, and of each call of a board's `TEXT` helper. */
+const textVariants = (board: string) => [
+  ...[...board.matchAll(/<x-import\b[^>]*KinScape\.Text"[^>]*>/g)].flatMap(
     ([tag]) => [
       ...tag.matchAll(/variant="([A-Za-z0-9]+)"/g).map(([, name]) => name),
     ]
-  );
+  ),
+  ...board.matchAll(/\bTEXT\('([A-Za-z0-9]+)'/g).map(([, name]) => name),
+];
 
 /** The classes of `board` that no `.class` rule defines, in `css` or in the board itself. */
 const undefinedClasses = (board: string, css: string) => {
@@ -85,10 +85,10 @@ describe('the type roles', () => {
   });
 
   it('has a Text style for each role except the headings, and a class for each', () => {
-    const css = read('app/components/foundation/Text.module.css');
-    const classes = namesIn(css, /^\.(\w+) \{/gm);
+    const css = read('app/components/foundation/type-face.module.css');
+    const classes = namesIn(css, /^\.(\w+)Text \{/gm);
 
-    expect(Object.keys(DEFAULT_TAG).toSorted()).toEqual(
+    expect(OTHERS.toSorted()).toEqual(
       VARIANTS.filter(
         name => !['display', 'h1', 'h2', 'h3'].includes(name)
       ).toSorted()
@@ -111,9 +111,12 @@ describe('the type roles', () => {
 
   it('names no other role on a board', () => {
     const css = read('design/canvas/project/ds/kinscape/tokens.css');
-    const boards = globSync('design/canvas/project/*.dc.html', {
-      cwd: root,
-    }).map(file => read(file));
+    const boards = globSync(
+      'design/canvas/project/{*.dc.html,board-helpers.js}',
+      {
+        cwd: root,
+      }
+    ).map(file => read(file));
 
     expect(boards.flatMap(varNames).length).toBeGreaterThan(100);
     expect(boards.flatMap(textVariants).length).toBeGreaterThan(50);
@@ -129,11 +132,15 @@ describe('the type roles', () => {
     const board = [
       '<style>.note { margin: 0 }</style>',
       '<x-import component-from-global-scope="KinScape.Text" variant="button">x</x-import>',
+      "<script>TEXT('caption', 'x')</script>",
       '<p class="note button" style="font-size: var(--type-body-xl-size)"></p>',
     ].join('');
 
     expect(unknown(varNames(board), ROLES)).toEqual(['body-xl']);
-    expect(unknown(textVariants(board), VARIANTS)).toEqual(['button']);
+    expect(unknown(textVariants(board), VARIANTS)).toEqual([
+      'button',
+      'caption',
+    ]);
     expect(undefinedClasses(board, '.body { color: red }')).toEqual(['button']);
   });
 });

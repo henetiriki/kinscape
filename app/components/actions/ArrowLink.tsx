@@ -41,7 +41,11 @@ export const ArrowLink = (props: ArrowLinkForm) => {
   const { children, href, state, ...rest } = props;
 
   return (
-    <KitLink className={styles.link} data-state={state} href={href} {...rest}>
+    <KitLink
+      className={`${styles.arrowLink} ${styles.link}`}
+      data-state={state}
+      href={href}
+      {...rest}>
       {children}
       <Icon name='forward' size='s' />
     </KitLink>

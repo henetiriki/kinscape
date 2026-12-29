@@ -87,6 +87,13 @@ const atZoom = async (page: Page, zoom: number) => {
 const zoomOf = (page: Page) =>
   page.evaluate(() => (window as unknown as TestWindow).kinscapeMap.getZoom());
 
+/** Opens the map with two Pins 30px apart, and gives their one marker. */
+const startWithPair = async (page: Page) => {
+  await start(page, [east(0, 0), east(1, 30)]);
+
+  return page.getByRole('button', { name: '2 Pins, zoom in' });
+};
+
 const markers = (page: Page) => page.getByRole('button', { name: /^\d+ Pins/ });
 
 test.describe('Pins that overlap', () => {
@@ -110,8 +117,9 @@ test.describe('Pins that overlap', () => {
 
   // EXP-08
   test('zoom in on a press until both Pins show', async ({ page }) => {
-    await start(page, [east(0, 0), east(1, 30)]);
-    await page.getByRole('button', { name: '2 Pins, zoom in' }).click();
+    const pair = await startWithPair(page);
+
+    await pair.click();
     await expect.poll(() => drawnPins(page)).toBe(2);
     await expect(markers(page)).toHaveCount(0);
     expect(await zoomOf(page)).toBeGreaterThan(ZOOM);
@@ -122,8 +130,9 @@ test.describe('Pins that overlap', () => {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await start(page, [east(0, 0), east(1, 30)]);
-    await page.getByRole('button', { name: '2 Pins, zoom in' }).click();
+    const pair = await startWithPair(page);
+
+    await pair.click();
     // Two frames after the press, an animated move is half way; a move with no animation is done.
     await page.evaluate(
       () =>
@@ -229,8 +238,9 @@ test.describe('Pins that overlap', () => {
 
   // EXP-08
   test('zoom in on Enter and put the focus on the map', async ({ page }) => {
-    await start(page, [east(0, 0), east(1, 30)]);
-    await page.getByRole('button', { name: '2 Pins, zoom in' }).focus();
+    const pair = await startWithPair(page);
+
+    await pair.focus();
     await page.keyboard.press('Enter');
     await expect.poll(() => zoomOf(page)).toBeGreaterThan(ZOOM);
     await expect(page.locator('canvas.maplibregl-canvas')).toBeFocused();
@@ -276,8 +286,9 @@ test.describe('Pins that overlap on a phone', () => {
 
   // NFR-05
   test('zoom in on a tap', async ({ page }) => {
-    await start(page, [east(0, 0), east(1, 30)]);
-    await page.getByRole('button', { name: '2 Pins, zoom in' }).tap();
+    const pair = await startWithPair(page);
+
+    await pair.tap();
     await expect.poll(() => zoomOf(page)).toBeGreaterThan(ZOOM);
   });
 });

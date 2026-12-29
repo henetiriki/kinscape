@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <link rel="stylesheet" href="ds/kinscape/components/bundle.css">
 <script src="ds/kinscape/components/bundle.js"></script>
+<script src="./board-helpers.js"></script>
 <link rel="stylesheet" href="ds/kinscape/tokens.css">
 </head>
 <body>
@@ -68,13 +69,13 @@
             <ul style="list-style: none; margin: 0; padding: 0; border: var(--border-hairline) solid var(--line); border-radius: var(--radius-control); overflow: hidden">
               <sc-for list="{{dialog.matches}}" as="m" hint-placeholder-count="3">
                 <li style="border-top: {{m.top}}">
-                  <x-import component-from-global-scope="KinScape.PickerRow" surname="{{m.surname}}" given-names="{{m.givenNames}}" maiden-name="{{m.maiden}}" matched-variant="{{m.variant}}" born="{{m.born}}" born-reading="{{m.bornReading}}" died="{{m.died}}" died-reading="{{m.diedReading}}" deceased="{{m.deceased}}" on-click="{{m.onPick}}"></x-import>
+                  <x-import component-from-global-scope="KinScape.PickerRow" surname="{{m.surname}}" given-names="{{m.givenNames}}" maiden-name="{{m.maidenName}}" matched-variant="{{m.matchedVariant}}" born="{{m.born}}" born-reading="{{m.bornReading}}" died="{{m.died}}" died-reading="{{m.diedReading}}" deceased="{{m.deceased}}" on-click="{{m.onPick}}"></x-import>
                 </li>
               </sc-for>
             </ul>
           </sc-if>
           <sc-if value="{{dialog.noMatch}}" hint-placeholder-val="{{ false }}">
-            <div style="display: flex; justify-content: center"><x-import component-from-global-scope="KinScape.NoticeCard" icon="search" title="{{dialog.noMatchTitle}}" actions="{{dialog.noMatchActions}}">Check the spelling, or add them first with Add a person.</x-import></div>
+            <div style="display: flex; justify-content: center"><x-import component-from-global-scope="KinScape.NoticeCard" icon="search" title="{{noMatchTitle}}" actions="{{noMatchActions}}">Check the spelling, or add them first with Add a person.</x-import></div>
           </sc-if>
           <sc-if value="{{dialog.noOthers}}" hint-placeholder-val="{{ false }}">
             <div style="display: flex; justify-content: center"><x-import component-from-global-scope="KinScape.NoticeCard" icon="people" title="No other people in your Tree" actions="{{dialog.noOthersActions}}">Add another person first, then link them here.</x-import></div>
@@ -140,37 +141,18 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
     const empty = s.view === 'empty';
-    const P = (name, born, died, more) => Object.assign({ name: name, born: born, died: died, v: [] }, more);
-    const ALL = {
-      'rossouw-jacobus': P('Rossouw, Jacobus', '1822', '1889'),
-      'nel-johanna': P('Nel, Johanna Petronella', 'c. 1828', '1901'),
-      'visser-cornelis': P('Visser, Cornelis', '1819', '1890'),
-      'dutoit-hendrik': P('du Toit, Hendrik Willem', '1878', '1951'),
-      'dutoit-susanna': P('du Toit, Susanna', '1881', '1948'),
-      'vanwyk-gerrit': P('van Wyk, Gerrit', '1845', '1910', { v: ['Van Wijk', 'Vanwyk'] }),
-      'fourie-pieter': P('Fourie, Pieter', 'bef. 1840', '', { deceased: true, v: ['Fouri'] }),
-      'botha-hendrik': P('Botha, Hendrik Willem', '1832', '1899', { v: ['Bota'] }),
-      'botha-susanna': P('Botha, Susanna', 'c. 1835', '1901', { maiden: 'Fourie' }),
-      'foury-maria': P('Foury, Maria Elizabeth', '1858', '1933', { v: ['Fourie'] }),
-      'leroux-anna': P('le Roux, Anna Catharina', '1871', '1948', { v: ['Leroux', 'Le Rous'] }),
-      'nel-cornelis': P('Nel, Cornelis Johannes', '1868', 'aft. 1920', { v: ['Nell'] })
-    };
-    const reading = (short) => {
-      if (short.indexOf('c. ') === 0) return 'About ' + short.slice(3);
-      if (short.indexOf('bef. ') === 0) return 'Before ' + short.slice(5);
-      if (short.indexOf('aft. ') === 0) return 'After ' + short.slice(5);
-      return short && 'In ' + short;
-    };
+    const { pageHeader, personFilter, personRow, personRows, tree } = window.KinScapeBoard;
+    const personOf = (id) => personRow(tree.find((person) => person.id === id));
+    const SELF = personOf('dutoit-maria');
+    const OTHERS = tree.filter(({ id }) => id !== SELF.id);
     const lineOf = (p) => (p.born || '?') + ' –' + (p.died || p.deceased ? ' ' + (p.died || '?') : '');
-    const fullName = (p) => p.name.split(', ')[1] + ' ' + p.name.split(', ')[0];
+    const fullName = (p) => p.givenNames + ' ' + p.surname;
     const lower = (text) => text.charAt(0).toLowerCase() + text.slice(1);
     const words = (p) => {
-      const born = 'Born ' + (p.born ? lower(reading(p.born)) : 'unknown');
-      if (p.died) return born + ', died ' + lower(reading(p.died));
+      const born = 'Born ' + (p.born ? lower(p.bornReading) : 'unknown');
+      if (p.died) return born + ', died ' + lower(p.diedReading);
       return p.deceased ? born + ', died unknown' : born;
     };
-    const SELF = P('du Toit, Maria Magdalena', 'c. 1856', '1930', { deceased: true });
-    const dated = (p) => ({ born: p.born, bornReading: reading(p.born), died: p.died, diedReading: reading(p.died), deceased: !!p.deceased });
     const GROUPS = [
       { id: 'parents', title: 'Parents', one: 'parent', none: 'No parents yet.', kind: 'parent', rows: [
         { id: 'nel-johanna', subtype: 'adoptive' }, { id: 'rossouw-jacobus', subtype: 'biological' }, { id: 'visser-cornelis', subtype: 'step' }] },
@@ -192,45 +174,20 @@ class Component extends DCLogic {
         emptyLine: g.none,
         onAdd: () => open(g.kind, 'pick', false, null),
         rows: rows.map((r) => {
-          const p = ALL[r.id];
-          const name = p.name.split(', ');
-          return Object.assign({
-            surname: name[0],
-            givenNames: name[1],
-            subtype: r.subtype || '',
-            married: r.married || '',
-            marriedReading: reading(r.married || ''),
-            divorced: r.divorced || '',
-            divorcedReading: reading(r.divorced || '')
-          }, dated(p));
+          const married = r.married || '';
+          const divorced = r.divorced || '';
+          return { ...personOf(r.id), subtype: r.subtype || '', married, marriedReading: married && 'In ' + married, divorced, divorcedReading: divorced && 'In ' + divorced };
         })
       };
     });
     const d = s.dialog;
-    const q = s.query.trim().toLowerCase();
-    const has = (t) => !!t && t.toLowerCase().indexOf(q) >= 0;
-    const others = empty ? [] : Object.keys(ALL);
-    const matches = [];
-    others.forEach((id) => {
-      const p = ALL[id];
-      const name = p.name.split(', ');
-      const row = Object.assign({ surname: name[0], givenNames: name[1], maiden: p.maiden || '', variant: '', onPick: () => this.setState({ dialog: Object.assign({}, d, { step: 'details' }), who: id }) }, dated(p));
-      if (q) {
-        const byName = has(p.name) || has(name[1] + ' ' + name[0]);
-        const byMaiden = has(p.maiden);
-        const variant = p.v.filter((x) => has(x))[0];
-        if (!byName && !byMaiden && !variant) return;
-        if (!byName && !byMaiden) row.variant = variant;
-      }
-      matches.push(row);
-    });
-    const collate = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
-    matches.sort((a, b) => collate(a.surname, b.surname) || collate(a.givenNames, b.givenNames));
-    matches.forEach((m, i) => { m.top = i ? 'var(--border-hairline) solid var(--line)' : '0'; });
+    const others = empty ? [] : OTHERS;
+    const matches = personRows(s.query, others).map((row, i) => ({ ...row, onPick: () => this.setState({ dialog: Object.assign({}, d, { step: 'details' }), who: row.id }), top: i ? 'var(--border-hairline) solid var(--line)' : '0' }));
     const KIND = { parent: ['Add a parent', 'parent', 'Type of parent'], child: ['Add a child', 'child', 'Type of child'], spouse: ['Add a spouse', 'spouse', ''] };
     let dialog = null;
     if (d) {
-      const who = s.who ? Object.assign({ line: lineOf(ALL[s.who]), words: words(ALL[s.who]) }, ALL[s.who]) : null;
+      const picked = s.who && personOf(s.who);
+      const who = picked ? { line: lineOf(picked), name: picked.surname + ', ' + picked.givenNames, words: words(picked) } : null;
       const isPick = d.step === 'pick';
       dialog = {
         title: d.edit ? (d.kind === 'spouse' ? 'Edit marriage' : 'Edit ' + KIND[d.kind][1] + ' link') : KIND[d.kind][0],
@@ -240,8 +197,6 @@ class Component extends DCLogic {
         matches: matches,
         hasMatches: isPick && matches.length > 0,
         noMatch: isPick && others.length > 0 && matches.length === 0,
-        noMatchTitle: 'No one matches “' + s.query.trim() + '”',
-        noMatchActions: [{ label: 'Clear the filter', onClick: () => this.setState({ query: '' }) }],
         noOthers: isPick && others.length === 0,
         noOthersActions: [{ label: 'Add a person', href: 'Person-new.dc.html' }],
         who: who || { name: '', line: '', words: '' },
@@ -252,11 +207,11 @@ class Component extends DCLogic {
         isEdit: !!d.edit,
         showAlert: s.alert === 'cycle',
         alertTitle: "This link isn't possible",
-        alertText: 'This would make ' + (who ? fullName(who) : '') + ' their own ancestor.'
+        alertText: 'This would make ' + (picked ? fullName(picked) : '') + ' their own ancestor.'
       };
     }
     return {
-      header: (window.React && window.KinScape) ? window.React.createElement(window.KinScape.PageHeader, { backHref: 'Person-edit.dc.html', backLabel: 'Edit person', avatar: window.React.createElement(window.KinScape.Avatar, { initial: 'R' }) }) : null,
+      header: pageHeader('Person-edit.dc.html', 'Edit person'),
       subtitle: { name: fullName(SELF), line: lineOf(SELF), words: words(SELF) },
       showFailed: s.view === 'failed',
       retryActions: [{ label: 'Try again', onClick: () => this.setState({ view: 'list' }) }],
@@ -264,8 +219,7 @@ class Component extends DCLogic {
       groups: groups,
       showDialog: !!d,
       dialog: dialog || {},
-      query: s.query,
-      onQuery: (e) => this.setState({ query: e.target.value }),
+      ...personFilter(this),
       subtype: s.subtype,
       subtypeOptions: [{ label: 'Biological', value: 'biological' }, { label: 'Adoptive', value: 'adoptive' }, { label: 'Step', value: 'step' }],
       onSubtype: (value) => this.setState({ subtype: value }),

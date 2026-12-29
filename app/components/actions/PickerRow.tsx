@@ -5,7 +5,7 @@ import type { ControlState } from '@ks/app/components/foundation/types';
 
 import { personNote } from '@ks/app/components/actions/dates';
 import { DateText } from '@ks/app/components/actions/DateText';
-import { Text } from '@ks/app/components/foundation/Text';
+import { RowName } from '@ks/app/components/actions/RowName';
 
 import styles from '@ks/app/components/actions/PickerRow.module.css';
 
@@ -38,12 +38,7 @@ export const PickerRow = ({
 
   return (
     <button className={styles.row} data-state={state} type='button' {...rest}>
-      <span className={styles.name}>
-        <Text as='span' variant='title'>
-          {surname}, {givenNames}
-        </Text>
-        {note && <Text variant='small'>{note}</Text>}
-      </span>
+      <RowName givenNames={givenNames} note={note} surname={surname} />
       <DateText dates={{ born, bornReading, deceased, died, diedReading }} />
     </button>
   );

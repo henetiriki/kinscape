@@ -31,11 +31,16 @@ describe('LoadingNotice', () => {
   });
 
   it.each(BOARDS)('holds the same text as the board %s', name => {
-    const board = readFileSync(`design/canvas/project/${name}.dc.html`, 'utf8');
+    const read = (file: string) =>
+      readFileSync(`design/canvas/project/${file}`, 'utf8');
 
-    // A boolean, so a failure does not print the whole board.
+    // The board draws the notice of `board-helpers.js`, which holds the text.
+    expect(read(`${name}.dc.html`)).toMatch(/\bmapNotice\(/);
+    // A boolean, so a failure does not print the whole file.
     expect(
-      board.includes(`title: '${LOADING_TITLE}' }, '${LOADING_LINE}'`)
+      read('board-helpers.js').includes(
+        `title: '${LOADING_TITLE}' }, '${LOADING_LINE}'`
+      )
     ).toBe(true);
   });
 });

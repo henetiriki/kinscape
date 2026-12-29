@@ -3313,6 +3313,11 @@
         },
         "$description": "Fill for the Orange Free State Republic Polity."
       },
+      "orange-river-colony": {
+        "$type": "color",
+        "$value": "{map.polity.orange-free-state-republic}",
+        "$description": "Fill for the Orange River Colony Polity. It has the tint of the Orange Free State Republic."
+      },
       "orange-river-sovereignty": {
         "$type": "color",
         "$value": {
@@ -3393,6 +3398,11 @@
           "hex": "#d9cfba"
         },
         "$description": "Fill for the Transvaal Polity."
+      },
+      "transvaal-colony": {
+        "$type": "color",
+        "$value": "{map.polity.south-african-republic}",
+        "$description": "Fill for the Transvaal Colony Polity. It has the tint of the South African Republic."
       },
       "utrecht": {
         "$type": "color",

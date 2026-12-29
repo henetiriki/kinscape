@@ -14,8 +14,9 @@ describe('neighbourProblems', () => {
     polity: string,
     from: string,
     to: string,
-    lines = ['border']
-  ) => ({ from, lines, polity, to });
+    lines = ['border'],
+    contested = false
+  ) => ({ contested, from, lines, polity, to });
   const BEFORE = '1910-05-31';
 
   it('names two neighbours, the first day of their border and the distance', () => {
@@ -126,6 +127,76 @@ describe('neighbourProblems', () => {
       )
     ).toEqual([
       'british-kaffraria and queen-adelaide-province share a border from 1800-01-01, with a colour distance of 0.0',
+    ]);
+  });
+
+  // BND-04
+  it('skips two contested shapes with the same days and lines', () => {
+    expect(
+      neighbourProblems(
+        [
+          span(
+            'british-kaffraria',
+            '1800-01-01',
+            '1900-01-01',
+            ['a', 'b'],
+            true
+          ),
+          span(
+            'queen-adelaide-province',
+            '1800-01-01',
+            '1900-01-01',
+            ['b', 'a'],
+            true
+          ),
+        ],
+        tints,
+        BEFORE
+      )
+    ).toEqual([]);
+  });
+
+  // BND-04
+  it('checks two shapes with the same lines if one is not contested', () => {
+    expect(
+      neighbourProblems(
+        [
+          span('british-kaffraria', '1800-01-01', '1900-01-01', ['a'], true),
+          span('queen-adelaide-province', '1800-01-01', '1900-01-01', ['a']),
+        ],
+        tints,
+        BEFORE
+      )
+    ).toEqual([
+      'british-kaffraria and queen-adelaide-province share a border from 1800-01-01, with a colour distance of 0.0',
+    ]);
+  });
+
+  // BND-04
+  it('checks a contested shape against another neighbour', () => {
+    expect(
+      neighbourProblems(
+        [
+          span('british-kaffraria', '1800-01-01', '1900-01-01', ['a'], true),
+          span(
+            'queen-adelaide-province',
+            '1800-01-01',
+            '1900-01-01',
+            ['a'],
+            true
+          ),
+          span('cape-colony', '1800-01-01', '1900-01-01', ['a']),
+        ],
+        {
+          ...tints,
+          'british-kaffraria': '#d3dcc4',
+          'queen-adelaide-province': '#d3dcc4',
+        },
+        BEFORE
+      )
+    ).toEqual([
+      'british-kaffraria and cape-colony share a border from 1800-01-01, with a colour distance of 0.0',
+      'cape-colony and queen-adelaide-province share a border from 1800-01-01, with a colour distance of 0.0',
     ]);
   });
 });

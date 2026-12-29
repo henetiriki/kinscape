@@ -891,6 +891,18 @@ describe('design/kinscape.tokens.json and design/tokens.generated.ts', () => {
     ).toEqual([]);
   });
 
+  // MAP-04
+  it('gives each colony of 1900 the tint of its republic', () => {
+    const { polity } = generatedTokens.map;
+
+    expect(polity['orange-river-colony']).toBe('#e3d2b2');
+    expect(polity['transvaal-colony']).toBe('#d9cfba');
+    expect(polity['orange-river-colony']).toBe(
+      polity['orange-free-state-republic']
+    );
+    expect(polity['transvaal-colony']).toBe(polity['south-african-republic']);
+  });
+
   // MAP-01
   it('keeps two neighbours before 31 May 1910 at a colour distance of 6 or more', () => {
     const spans = readConfigs(root)

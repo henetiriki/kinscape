@@ -226,17 +226,37 @@ it('ends a shape on its own `to` day, so a gap can lie before the next shape', a
 it('gives the span of each shape: its Polity, days and line ids', () => {
   expect(spansOf(CONFIG)).toStrictEqual([
     {
+      contested: false,
       from: '1652-04-06',
       lines: ['edge', 'sea'],
       polity: 'cape-colony',
       to: '1660-01-01',
     },
     {
+      contested: false,
       from: '1660-01-01',
       lines: ['edge', 'river', 'sea'],
       polity: 'cape-colony',
       to: '1795-09-16',
     },
+  ]);
+});
+
+// BND-04
+it('gives `contested: true` to a contested shape and `false` to a shape with no field', async () => {
+  const config: Config = {
+    ...CONFIG,
+    shapes: [{ ...CONFIG.shapes[0], contested: true }, CONFIG.shapes[1]],
+  };
+  const { features } = await makeShapes([config], texts, echo());
+
+  expect(features.map(({ properties }) => properties.contested)).toStrictEqual([
+    true,
+    false,
+  ]);
+  expect(spansOf(config).map(({ contested }) => contested)).toStrictEqual([
+    true,
+    false,
   ]);
 });
 
@@ -546,12 +566,16 @@ it('names a source row for each line, except the lines at sea', () => {
   ).toEqual([]);
 });
 
-/** The twelve rows of the short texts of the sources of the shapes and the lines. */
+/** The sixteen rows of the short texts of the sources of the shapes and the lines. */
 const SHAPE_ROWS = [
   'bartholomew-1885',
   'basutoland-records',
+  'britannica-1911',
   'cory-rise',
+  'creswicke-transvaal-war',
+  'eybers-select-documents',
   'hertslet-africa',
+  'natal-handbook-1911',
   'natural-earth-rivers',
   'stieler-1891',
   'stow-native-races',
@@ -598,7 +622,7 @@ it('gives a committed shape with the precision month or year low confidence, a f
 });
 
 // NFR-08
-it('holds no Polity name and no full date in the twelve short texts', () => {
+it('holds no Polity name and no full date in the sixteen short texts', () => {
   const names = polities.names.map(({ name }) => name);
   const rows = sources.sources.filter(({ id }) => SHAPE_ROWS.includes(id));
 

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Gh } from '@ks/scripts/types.ts';
 
 import { muteConsole } from '@ks/scripts/__tests__/console';
+import { expectUsage } from '@ks/scripts/__tests__/usage-args';
 import { run } from '@ks/scripts/review-threads.mts';
 
 const ENV = { GH_REPO: 'owner/repo' };
@@ -209,9 +210,7 @@ describe('run', () => {
     ])('rejects %j with env %j', (args, env) => {
       fakeGh();
 
-      expect(run(args, env, gh, out)).toBe(1);
-      expect(errors[0]).toMatch(/^Usage/);
-      expect(gh).not.toHaveBeenCalled();
+      expectUsage(run(args, env, gh, out), errors, gh);
       expect(out).not.toHaveBeenCalled();
     });
   });

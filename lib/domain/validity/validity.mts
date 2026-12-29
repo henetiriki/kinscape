@@ -41,3 +41,12 @@ export const merge = (rows: readonly Validity[]): Validity[] => {
 /** Whether two validities share a day. An empty or reversed range shares none. */
 export const overlaps = (a: Validity, b: Validity): boolean =>
   Math.max(a.validFrom, b.validFrom) < Math.min(endOf(a), endOf(b));
+
+/** The days that two spans share. Check `overlaps` first: for spans that share none the result is empty or reversed. */
+export const common = (a: Validity, b: Validity): Validity => ({
+  validFrom: asDay(Math.max(a.validFrom, b.validFrom)),
+  validTo:
+    a.validTo === null || b.validTo === null
+      ? (a.validTo ?? b.validTo)
+      : asDay(Math.min(a.validTo, b.validTo)),
+});

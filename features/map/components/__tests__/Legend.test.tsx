@@ -5,11 +5,7 @@ import { map } from '@ks/design/tokens.generated.ts';
 import { eventGlyphs } from '@ks/features/map/components/__tests__/event-glyphs';
 import { Legend } from '@ks/features/map/components/Legend';
 import { HATCH_LINE } from '@ks/lib/ui/hatch';
-import {
-  BASE_LEGEND_ROWS,
-  DRAWN_LEGEND_ROWS,
-  LEGEND_ROWS,
-} from '@ks/lib/ui/legend.mts';
+import { BASE_LEGEND_ROWS, LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
 
 // MAP-05
 it('names its heading and the four meanings, then the four Event glyphs', () => {
@@ -117,11 +113,17 @@ describe('the row "Approximate area"', () => {
     expect(screen.queryByText('Approximate area')).toBeNull();
   });
 
-  it('follows "Approximate border" in the full list, and is in the live list', () => {
+  it('follows "Approximate border" in the full list, which the live map draws', () => {
     expect(LEGEND_ROWS.indexOf('area')).toBe(
       LEGEND_ROWS.indexOf('approximate') + 1
     );
-    expect(DRAWN_LEGEND_ROWS).toContain('area');
+  });
+
+  // BND-04
+  it('is followed by "Contested claim" in the full list', () => {
+    expect(LEGEND_ROWS.indexOf('contested')).toBe(
+      LEGEND_ROWS.indexOf('area') + 1
+    );
   });
 
   it('draws a tinted box with a dotted line, before the text', () => {
@@ -142,7 +144,7 @@ describe('the row "Inferred place"', () => {
     expect(screen.queryByText('Inferred place')).toBeNull();
   });
 
-  it('follows "Uncertain date" in the full list, and is in the live list with no "Contested claim"', () => {
+  it('follows "Uncertain date" in the full list', () => {
     expect(LEGEND_ROWS.indexOf('inferred')).toBe(
       LEGEND_ROWS.indexOf('uncertain') + 1
     );
@@ -150,9 +152,6 @@ describe('the row "Inferred place"', () => {
       LEGEND_ROWS.filter(
         row => row !== 'area' && row !== 'inferred' && row !== 'noPlace'
       )
-    );
-    expect(DRAWN_LEGEND_ROWS).toEqual(
-      LEGEND_ROWS.filter(row => row !== 'contested')
     );
   });
 
@@ -199,11 +198,10 @@ describe('the row "No known place"', () => {
     expect(screen.queryByText('No known place')).toBeNull();
   });
 
-  it('follows "Inferred place" in the full list and the live list', () => {
+  it('follows "Inferred place" in the full list', () => {
     expect(LEGEND_ROWS.indexOf('noPlace')).toBe(
       LEGEND_ROWS.indexOf('inferred') + 1
     );
-    expect(DRAWN_LEGEND_ROWS).toContain('noPlace');
   });
 
   it('draws a pill swatch that assistive tech skips, before the text', () => {

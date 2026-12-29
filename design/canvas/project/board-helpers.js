@@ -316,8 +316,8 @@
     </svg>`;
   };
 
-  // "Reading the map" on the `areas` boards, with the rows of the live map (`DRAWN_LEGEND_ROWS`).
-  const areaLegend = () => window.React.createElement(window.KinScape.Legend, { rows: ['border', 'approximate', 'area', 'uncertain', 'inferred', 'noPlace', 'events'] });
+  // "Reading the map" on the `areas` and `contested` boards: each row of `LEGEND_ROWS` (lib/ui/legend.mts), so "Contested claim" follows "Approximate area" on each map date (#1766 plan D7, #1771 plan D3).
+  const areaLegend = () => window.React.createElement(window.KinScape.Legend, { rows: ['border', 'approximate', 'area', 'contested', 'uncertain', 'inferred', 'noPlace', 'events'] });
 
   // The two Boundaries rows of the `areas` and `contested` boards: [id, label, description].
   const AFRICAN_ROWS = [['polities', 'Polities', 'Colonies, republics, provinces, homelands'], ['areas', 'African polities', 'Approximate areas on the Map date.']];
@@ -420,15 +420,12 @@
     </svg>`;
   };
 
-  // "Reading the map" on the contested boards: each row of LEGEND_ROWS (lib/ui/legend.mts), so "Contested claim" follows "Approximate area" (#1766 plan D7).
-  const contestedLegend = () => window.React.createElement(window.KinScape.Legend, { rows: ['border', 'approximate', 'area', 'contested', 'uncertain', 'inferred', 'noPlace', 'events'] });
-
   // The click point in Pretoria: [longitude, latitude].
   const CLICK = [28.1878, -25.7459];
   // A click or tap in Pretoria, where the Republic and the Colony both hold the point (MAP-07). The rows follow BND-04 step 7 of the Spec #1757.
   const contested = {
     chain: [{ name: 'South African Republic', type: 'Republic · contested claim' }, { name: 'Transvaal Colony', type: 'Colony · contested claim' }],
-    legend: contestedLegend,
+    legend: areaLegend,
     point: { latitude: CLICK[1], longitude: CLICK[0] },
     // The click point of the desktop view, in px of the board.
     pointAt: toBoard('desktop', ...CLICK),

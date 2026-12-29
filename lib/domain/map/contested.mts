@@ -1,42 +1,86 @@
-import type { BoundaryData, Day } from '#ks/lib/domain/boundaries/types.ts';
+import type { BoundaryVersion, Day } from '#ks/lib/domain/boundaries/types.ts';
+import type { ContestedArea } from '#ks/lib/domain/map/types.ts';
 import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
-import { polityVersions } from '#ks/lib/domain/map/coverage.mts';
-import { isCurrentOn } from '#ks/lib/domain/validity/validity.mts';
+import {
+  common,
+  isCurrentOn,
+  merge,
+  overlaps,
+} from '#ks/lib/domain/validity/validity.mts';
 
-// The areas of one BoundaryData. A request that reuses the data makes no new key, and the geometry text is the costly part.
-const AREAS = new WeakMap<BoundaryData, Validity[]>();
+/** The first day of each Polity: the earliest `validFrom` of all its versions. */
+const firstDays = (boundaries: readonly BoundaryVersion[]) => {
+  const days = new Map<string, number>();
 
-/**
- * The days of each contested area: contested Boundary versions of the level `polity` with the same
- * shape and the same days are one area (two governments that claim one land).
- */
-export const contestedAreas = (data: BoundaryData): Validity[] => {
-  const known = AREAS.get(data);
-
-  if (known) {
-    return known;
+  for (const { polity, validFrom } of boundaries) {
+    days.set(polity, Math.min(days.get(polity) ?? Infinity, validFrom));
   }
 
-  const areas = new Map<string, Validity>();
+  return days;
+};
 
-  for (const { contested, geometry, validFrom, validTo } of polityVersions(
-    data
-  )) {
-    if (contested) {
-      areas.set(`${validFrom}|${validTo}|${JSON.stringify(geometry)}`, {
-        validFrom,
-        validTo,
-      });
+/**
+ * The lands that two or more Polities claim on the same days (BND-04): the contested Polity-level
+ * versions, grouped by their geometry and then by Polity. One pass over the versions, with a `Map`
+ * keyed by the geometry, so no loop compares two versions. A Polity holds the days of all its
+ * versions, so two versions of one Polity are one claim. An area holds the days that all its claims
+ * hold, with one version of each claim, the claim that started first leading. A group with one
+ * Polity, or with no day in common, gives no area.
+ */
+export const contestedAreas = (
+  boundaries: readonly BoundaryVersion[]
+): ContestedArea[] => {
+  const groups = new Map<string, Map<string, BoundaryVersion[]>>();
+
+  for (const version of boundaries) {
+    if (version.contested && version.level === 'polity') {
+      const key = JSON.stringify(version.geometry);
+      const claims = groups.get(key) ?? new Map<string, BoundaryVersion[]>();
+
+      claims.set(version.polity, [
+        ...(claims.get(version.polity) ?? []),
+        version,
+      ]);
+      groups.set(key, claims);
     }
   }
 
-  const result = [...areas.values()];
+  const first = firstDays(boundaries);
 
-  AREAS.set(data, result);
+  return [...groups.values()].flatMap(polities => {
+    const claims = [...polities.values()];
 
-  return result;
+    if (claims.length < 2) return [];
+
+    // A day that every claim holds: each claim narrows the spans that the claims before it share.
+    const spans = claims
+      .map(versions => merge(versions))
+      .reduce((shared, held) =>
+        shared.flatMap(a =>
+          held.filter(b => overlaps(a, b)).map(b => common(a, b))
+        )
+      );
+
+    return spans.map(span => ({
+      geometry: claims[0][0].geometry,
+      validFrom: span.validFrom,
+      validTo: span.validTo,
+      versions: claims
+        .map(versions => versions.find(version => overlaps(version, span))!)
+        .toSorted((a, b) => first.get(a.polity)! - first.get(b.polity)!),
+    }));
+  });
 };
+
+/** The days of each contested area, with no geometry: what the date dock needs on the client. */
+export const contestedDays = (
+  boundaries: readonly BoundaryVersion[]
+): Validity[] =>
+  contestedAreas(boundaries).map(({ validFrom, validTo }) => ({
+    validFrom,
+    validTo,
+  }));
 
 /** How many of `areas` hold `day`. */
 export const contestedCount = (areas: readonly Validity[], day: Day): number =>

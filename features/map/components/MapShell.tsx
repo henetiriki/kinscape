@@ -74,7 +74,7 @@ import { borderDates, nearestBorders } from '@ks/lib/domain/map/coverage.mts';
 import { todayDay } from '@ks/lib/domain/map/map-date.mts';
 import { activeFields, NO_FILTERS } from '@ks/lib/domain/pins/filters.mts';
 import { isCurrentOn, merge } from '@ks/lib/domain/validity/validity.mts';
-import { DRAWN_LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
+import { LEGEND_ROWS } from '@ks/lib/ui/legend.mts';
 
 import styles from '@ks/features/map/components/MapShell.module.css';
 
@@ -521,7 +521,7 @@ type ShellProps = {
   action?: ReactNode;
   /** The click popup. A Pin popup wins over it. The caller gives none on a phone. */
   click?: ClickProp;
-  /** The days of each contested area (`contestedAreas`). The dock counts them on the Map date and draws their span. */
+  /** The days of each contested area (`contestedDays`). The dock counts them on the Map date and draws their span. */
   contested?: Validity[];
   /** The days with a Boundary version of the level `polity`; the notice card jumps to the nearest of them. */
   coverage: Validity[];
@@ -673,7 +673,7 @@ const Account = ({
 );
 
 /** The legend of the marks that the map draws. */
-const DrawnLegend = () => <Legend rows={DRAWN_LEGEND_ROWS} />;
+const DrawnLegend = () => <Legend rows={LEGEND_ROWS} />;
 
 /** The desktop panel: one tab, "Layers", over the groups, and the legend at the end. With `filters` it also has the "Filters" tab. */
 const LayersTab = ({

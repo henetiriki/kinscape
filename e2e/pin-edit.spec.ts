@@ -253,9 +253,7 @@ test('gives a Place to a Pin that shows at an inferred Place', async ({
   await editForm(page)
     .getByRole('checkbox', { name: 'Place not known' })
     .check();
-  await saveEdit(page);
-  await expect.poll(() => pinsAt(page, second)).toBe(0);
-  await expect.poll(() => pinsAt(page, first)).toBeGreaterThan(0);
+  await saveAndExpectMoved(page, second, first);
 
   // Only the later Pin shows at this date, so the popup at the first point is its popup.
   const inferred = await openPopup(page, first);

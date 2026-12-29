@@ -54,7 +54,7 @@ import {
 } from '#ks/lib/design/samples.mts';
 import { EVENT_TYPES } from '#ks/lib/domain/pins/schemas.mts';
 import { EVENT_WINDOW_YEARS } from '#ks/lib/domain/pins/shown.mts';
-import { DRAWN_LEGEND_ROWS } from '#ks/lib/ui/legend.mts';
+import { LEGEND_ROWS } from '#ks/lib/ui/legend.mts';
 
 const FOCUS = ['active', 'focus', 'hover'] as const;
 const TABS = [
@@ -1081,7 +1081,7 @@ export const CARDS: Card[] = [
     pad: 0,
     states: [
       one('Legend · default', {}),
-      one('Legend · drawn marks', { rows: DRAWN_LEGEND_ROWS }),
+      one('Legend · drawn marks', { rows: LEGEND_ROWS }),
     ],
   },
   {

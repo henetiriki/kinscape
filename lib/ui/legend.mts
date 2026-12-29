@@ -14,6 +14,3 @@ export const LEGEND_ROWS = [
 export const BASE_LEGEND_ROWS = LEGEND_ROWS.filter(
   row => row !== 'area' && row !== 'inferred' && row !== 'noPlace'
 );
-
-/** The rows for the marks the live map draws. BND-04 adds `contested`. */
-export const DRAWN_LEGEND_ROWS = LEGEND_ROWS.filter(row => row !== 'contested');

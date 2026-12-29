@@ -991,6 +991,66 @@ it('switches shapes on 2006-03-01 and 2009-04-03 with one label each day', async
   }
 });
 
+const hatchedOn = async (isoDate: string) =>
+  (await featuresOn('hatch', isoDate)).map(f => f.properties.polity).toSorted();
+
+// BND-04
+it('hatches the Transvaal and the Orange Free State once each on 1901-06-01', async () => {
+  expect(await hatchedOn('1901-06-01')).toEqual([
+    'orange-free-state-republic',
+    'south-african-republic',
+  ]);
+});
+
+// BND-04
+it('hatches only the Orange Free State on 1900-06-01', async () => {
+  expect(await hatchedOn('1900-06-01')).toEqual(['orange-free-state-republic']);
+});
+
+// BND-04, MAP-04
+it.each(['1900-05-23', '1902-05-31', '1902-06-01'])(
+  'draws no hatch on %s',
+  async date => {
+    expect(await hatchedOn(date)).toEqual([]);
+  }
+);
+
+// MAP-04
+it('gives each contested area one label with both names on 1901-06-01', async () => {
+  const labels = (await featuresOn('label', '1901-06-01')) as unknown as {
+    properties: { name: string; other?: string; polity: string };
+  }[];
+
+  expect(
+    labels
+      .filter(({ properties }) => properties.other !== undefined)
+      .map(({ properties }) => [properties.name, properties.other])
+      .toSorted()
+  ).toEqual([
+    ['Orange Free State', 'Orange River Colony'],
+    ['South African Republic', 'Transvaal Colony'],
+  ]);
+  expect(
+    labels.filter(({ properties }) =>
+      ['Orange River Colony', 'Transvaal Colony'].includes(properties.name)
+    )
+  ).toEqual([]);
+});
+
+// MAP-04
+it('labels the colonies with no second line on 1902-06-01', async () => {
+  const labels = (await featuresOn('label', '1902-06-01')) as unknown as {
+    properties: { name: string; other?: string };
+  }[];
+
+  expect(labels.map(({ properties }) => properties.name)).toEqual(
+    expect.arrayContaining(['Orange River Colony', 'Transvaal Colony'])
+  );
+  expect(labels.every(({ properties }) => properties.other === undefined)).toBe(
+    true
+  );
+});
+
 // MAP-06
 it('dates every feature inside the data and never past today', async () => {
   const { features } = (await GET().json()) as { features: Feature[] };

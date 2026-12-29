@@ -13,7 +13,7 @@ import {
   ghWithIssues,
   labelSwap,
 } from '@ks/scripts/__tests__/issue-labels';
-import { badNumbers } from '@ks/scripts/__tests__/usage-args';
+import { badNumbers, expectUsage } from '@ks/scripts/__tests__/usage-args';
 import { run } from '@ks/scripts/agent-approve.mts';
 
 // The PR head when the script runs, which the review approved; the commit the script makes.
@@ -245,9 +245,7 @@ describe('run', () => {
     ])('rejects %j with env %j', (args, env) => {
       fakeGh();
 
-      expect(run(args, env, gh, write)).toBe(1);
-      expect(errors[0]).toMatch(/^Usage/);
-      expect(gh).not.toHaveBeenCalled();
+      expectUsage(run(args, env, gh, write), errors, gh);
       expect(written).toEqual([]);
     });
   });

@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+
+import type { BoundaryVersion } from '@ks/lib/domain/boundaries/types.ts';
+
+import { asDay } from '@ks/lib/domain/boundaries/model.mts';
+import { common, contestedAreas } from '@ks/lib/domain/map/contested.mts';
+
+const SHAPE = (x: number): BoundaryVersion['geometry'] => ({
+  coordinates: [
+    [
+      [
+        [x, 0],
+        [x + 1, 0],
+        [x + 1, 1],
+        [x, 0],
+      ],
+    ],
+  ],
+  type: 'MultiPolygon',
+});
+
+const version = (
+  polity: string,
+  validFrom: number,
+  validTo: null | number,
+  options: { contested?: boolean; x?: number } = {}
+): BoundaryVersion => ({
+  confidence: 'high',
+  contested: options.contested ?? true,
+  file: 'f',
+  geometry: SHAPE(options.x ?? 0),
+  level: 'polity',
+  polity,
+  source: 's',
+  validFrom: asDay(validFrom),
+  validTo: validTo === null ? null : asDay(validTo),
+});
+
+describe('contestedAreas', () => {
+  // BND-04
+  it('groups the contested versions of one geometry into one area', () => {
+    const areas = contestedAreas([
+      version('republic', 30, 90),
+      version('colony', 40, 80),
+      version('other', 30, 90, { contested: false }),
+    ]);
+
+    expect(areas).toHaveLength(1);
+    expect(areas[0]).toMatchObject({ validFrom: 40, validTo: 80 });
+    expect(areas[0].versions).toHaveLength(2);
+  });
+
+  // BND-04
+  it('gives one area for each geometry', () => {
+    const areas = contestedAreas([
+      version('a', 1, 9),
+      version('b', 1, 9),
+      version('c', 2, 8, { x: 5 }),
+      version('d', 2, 8, { x: 5 }),
+    ]);
+
+    expect(areas.map(({ validFrom }) => validFrom)).toEqual([1, 2]);
+  });
+
+  // BND-04
+  it('puts first the claim whose Polity has the earliest first day of all its versions', () => {
+    const areas = contestedAreas([
+      version('colony', 40, 80),
+      version('republic', 50, 80),
+      version('republic', 5, 10, { contested: false, x: 9 }),
+    ]);
+
+    expect(areas[0].versions.map(({ polity }) => polity)).toEqual([
+      'republic',
+      'colony',
+    ]);
+  });
+
+  it('keeps the order of the data for two Polities that started on one day', () => {
+    const areas = contestedAreas([version('b', 5, 9), version('a', 5, 9)]);
+
+    expect(areas[0].versions.map(({ polity }) => polity)).toEqual(['b', 'a']);
+  });
+
+  it('makes no area of a lone contested version or of a span that does not overlap', () => {
+    expect(contestedAreas([version('a', 1, 9)])).toEqual([]);
+    expect(contestedAreas([version('a', 1, 5), version('b', 5, 9)])).toEqual(
+      []
+    );
+  });
+
+  it('ends an area never when each claim is current', () => {
+    const [area] = contestedAreas([
+      version('a', 1, null),
+      version('b', 3, null),
+    ]);
+
+    expect(area).toMatchObject({ validFrom: 3, validTo: null });
+  });
+
+  it('ignores a contested area-level version', () => {
+    expect(
+      contestedAreas([
+        { ...version('a', 1, 9), level: 'area' },
+        { ...version('b', 1, 9), level: 'area' },
+      ])
+    ).toEqual([]);
+  });
+});
+
+describe('common', () => {
+  it('gives the days that two spans share, null for no end', () => {
+    expect(
+      common(
+        { validFrom: asDay(1), validTo: null },
+        { validFrom: asDay(4), validTo: asDay(8) }
+      )
+    ).toEqual({ validFrom: 4, validTo: 8 });
+    expect(
+      common(
+        { validFrom: asDay(1), validTo: null },
+        { validFrom: asDay(4), validTo: null }
+      )
+    ).toEqual({ validFrom: 4, validTo: null });
+  });
+});

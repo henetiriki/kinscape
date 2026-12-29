@@ -17,6 +17,15 @@ import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 const slider = (page: Page) => page.getByRole('slider', { name: 'Map date' });
 
+/** Opens the map, waits for the Polities of today and gives the slider on Day. On Year it keeps the month and day of today. */
+const openOnDay = async (page: Page) => {
+  await page.goto('/');
+  await expect.poll(() => drawnPolities(page)).toBe(11);
+  await page.getByRole('radio', { name: 'Day' }).click();
+
+  return slider(page);
+};
+
 // MAP-03: the Map date starts on today and the eleven Polities are drawn.
 test('loads on today with the eleven Polities', async ({ page }) => {
   await page.goto('/');
@@ -27,18 +36,12 @@ test('loads on today with the eleven Polities', async ({ page }) => {
 });
 
 // MAP-04
-// On Year the slider keeps the month and day of today, so these tests drag it on Day.
 test('dragging to 1652-01-01 and back loads no more boundary data', async ({
   page,
 }) => {
   const polityRequests = trackPolityRequests(page);
 
-  await page.goto('/');
-  await expect.poll(() => drawnPolities(page)).toBe(11);
-
-  await page.getByRole('radio', { name: 'Day' }).click();
-
-  const input = slider(page);
+  const input = await openOnDay(page);
   const max = Number(await input.getAttribute('max'));
 
   await input.fill('0');
@@ -53,12 +56,8 @@ test('dragging to 1652-01-01 and back loads no more boundary data', async ({
 test('draws none before 1652-04-06, six from 1910-05-30 to 1994-04-26 and eleven from then', async ({
   page,
 }) => {
-  await page.goto('/');
-  // Without this the 0 below passes before the Polities have loaded.
-  await expect.poll(() => drawnPolities(page)).toBe(11);
-  await page.getByRole('radio', { name: 'Day' }).click();
-
-  const input = slider(page);
+  // The helper waits for the Polities. Without that wait the 0 below passes before they have loaded.
+  const input = await openOnDay(page);
 
   await input.fill(String(toDay('1652-04-05')));
   await expect.poll(() => drawnPolities(page)).toBe(0);
@@ -214,10 +213,9 @@ test('typing 1652 warns, shows the card and Jump to 6 April 1652 draws a Polity'
 test('dragging to 1652-01-01 shows the card and no date-field warning', async ({
   page,
 }) => {
-  await page.goto('/');
-  await expect.poll(() => drawnPolities(page)).toBe(11);
-  await page.getByRole('radio', { name: 'Day' }).click();
-  await slider(page).fill('0');
+  const input = await openOnDay(page);
+
+  await input.fill('0');
   await expect(noBorders(page)).toBeVisible();
   await expect(
     page.getByText('No borders are mapped for 1 January 1652 yet.')

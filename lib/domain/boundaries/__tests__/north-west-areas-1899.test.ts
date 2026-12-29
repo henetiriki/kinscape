@@ -396,7 +396,7 @@ describe('the African areas of the north and west, 1871 to 1899', () => {
     );
   });
 
-  // BND-01: the first shape of Mapoch ends on 1883-07-10, and the shape of 1905 brings the area back.
+  // BND-01: the first shape of Mapoch ends on 1883-07-10, and the shape of 1905 draws the area again.
   it('ends the first shape of Mapoch on 1883-07-10', () => {
     expect(configOf('ndzundza-ndebele', '1863-01-01').to).toBe('1883-07-10');
   });

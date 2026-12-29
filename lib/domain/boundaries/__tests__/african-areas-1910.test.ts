@@ -7,7 +7,6 @@ import type {
 
 import {
   AREAS,
-  configOf,
   configShapesOf,
   DATA,
   drawnOf,
@@ -16,6 +15,7 @@ import {
   expectRowsDocumented,
   holds,
   noticeNames,
+  noticeNamesOnly,
 } from '@ks/lib/domain/boundaries/__tests__/cape-lookup.ts';
 import {
   AFRICAN_AREAS_1910,
@@ -45,7 +45,7 @@ const WAR_OFFICE = 'war-office-native-tribes';
 const BLUE_BOOK = 'south-west-africa-natives-1918';
 const LEUTWEIN = 'leutwein-elf-jahre';
 
-/** The Polity of the area that returns in 1905. It ends before 1899-10-11 on `main`, so it is not in `AFRICAN_AREAS_1910`. */
+/** The Polity of the area that the map draws again from 1905. The map does not draw it on 1899-10-10, so it is not in `AFRICAN_AREAS_1910`. */
 const MAPOCH = 'ndzundza-ndebele';
 
 /** The new shapes of the Spec: the Polity, the first day, the precision, the source, the places inside and the places outside. */
@@ -78,8 +78,11 @@ const ROWS: AreaRow[] = [
   ],
 ];
 
-const namesAt = (place: Point, date: string) =>
-  noticeNames(place, date).map(([name]) => name);
+/** The parts of the config shape of a Polity that is in effect on a day. */
+const partsOn = (polity: string, date: string) =>
+  configShapesOf([polity])
+    .filter(({ from }) => from <= date)
+    .at(-1)!.parts ?? [];
 
 const drawn = (date: string) => drawnOf(AREAS, date);
 
@@ -98,7 +101,7 @@ describe('the African areas, 1899 to 1910', () => {
 
   // BND-10, MAP-07
   it('names the Zulu with "Approximate area" after Natal at Eshowe on 1905-01-01', () => {
-    expect(noticeNames(ESHOWE, '1905-01-01').map(([name]) => name)).toEqual([
+    expect(noticeNamesOnly(ESHOWE, '1905-01-01')).toEqual([
       'Colony of Natal',
       'Zulu',
     ]);
@@ -110,7 +113,7 @@ describe('the African areas, 1899 to 1910', () => {
 
   // BND-10
   it('names the Cape and the Tembu at Mthatha on 1905-01-01', () => {
-    expect(namesAt(MTHATHA, '1905-01-01')).toEqual([
+    expect(noticeNamesOnly(MTHATHA, '1905-01-01')).toEqual([
       'Cape Colony (British)',
       'Tembu (Thembu)',
     ]);
@@ -118,30 +121,28 @@ describe('the African areas, 1899 to 1910', () => {
 
   // BND-10
   it('names the republic, the colony and the Swazi at Barberton on 1901-06-01, and only Swaziland at Mbabane', () => {
-    expect(namesAt(BARBERTON, '1901-06-01')).toEqual([
+    expect(noticeNamesOnly(BARBERTON, '1901-06-01')).toEqual([
       'South African Republic',
       'Transvaal Colony',
       'Swazi',
     ]);
-    expect(namesAt(MBABANE, '1901-06-01')).toEqual(['Swaziland']);
+    expect(noticeNamesOnly(MBABANE, '1901-06-01')).toEqual(['Swaziland']);
   });
 
   // BND-01
   it('names Mapoch at Roossenekal on 1905-01-01 and not on 1904-12-31', () => {
-    expect(namesAt(ROOSSENEKAL, '1904-12-31')).not.toContain(
+    expect(noticeNamesOnly(ROOSSENEKAL, '1904-12-31')).not.toContain(
       'Mapoch (Ndzundza Ndebele)'
     );
-    expect(namesAt(ROOSSENEKAL, '1905-01-01')).toContain(
+    expect(noticeNamesOnly(ROOSSENEKAL, '1905-01-01')).toContain(
       'Mapoch (Ndzundza Ndebele)'
     );
   });
 
   // BND-01 (#1772 plan D3)
-  it("gives the shape of the Bavenda from 1904-01-01 the part of Mpefu's new location, and the shape before none", () => {
-    expect(configOf('venda', '1904-01-01').parts).toContainEqual([
-      'venda-mpefu-1904',
-    ]);
-    expect(configOf('venda', '1898-01-01').parts).not.toContainEqual([
+  it("gives the Bavenda the part of Mpefu's new location on 1904-01-01 and not on 1903-12-31", () => {
+    expect(partsOn('venda', '1904-01-01')).toContainEqual(['venda-mpefu-1904']);
+    expect(partsOn('venda', '1903-12-31')).not.toContainEqual([
       'venda-mpefu-1904',
     ]);
   });
@@ -188,12 +189,12 @@ describe('the African areas, 1899 to 1910', () => {
   });
 
   // NFR-08
-  it('says "no move found" in the last note of each of the 36 groups that run on', () => {
+  it('says "no move found" in the last note of each of the 36 groups that last to 1910-05-31', () => {
     const moved = ['great-namaqua', 'hananwa', 'venda'];
-    const runOn = AFRICAN_AREAS_1910.filter(id => !moved.includes(id));
+    const unmoved = AFRICAN_AREAS_1910.filter(id => !moved.includes(id));
 
-    expect(runOn).toHaveLength(36);
-    for (const polity of runOn) {
+    expect(unmoved).toHaveLength(36);
+    for (const polity of unmoved) {
       const last = configShapesOf([polity]).at(-1)!;
 
       expect(last.note, polity).toContain('no move found');

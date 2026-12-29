@@ -241,7 +241,7 @@ export const WAR_UNION = [
   'south-african-republic',
   'transvaal-colony',
 ];
-/** The 39 African areas that end on 1899-10-11 on `main`, which M4.5.9 runs on or moves to 1910-05-31. */
+/** The 39 African areas that the map draws on 1899-10-10 and that last to 1910-05-31. */
 export const AFRICAN_AREAS_1910 = [
   'basotho',
   'bhaca',

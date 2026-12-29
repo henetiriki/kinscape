@@ -13,7 +13,9 @@
 .row {
   align-items: flex-start;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-gap-m);
+  row-gap: var(--space-gap-xs);
   /* The slider input reaches 8px up into the row. Without this the slider takes the lower hit area of Back, the field and Forward. */
   position: relative;
   z-index: var(--z-furniture);

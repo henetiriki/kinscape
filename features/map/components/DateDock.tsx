@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { Day } from '@ks/lib/domain/boundaries/types.ts';
 import type { Precision } from '@ks/lib/domain/map/types';
-import type { ContestedYears, Epoch } from '@ks/lib/ui/types';
+import type { Validity } from '@ks/lib/domain/validity/types.ts';
+import type { Epoch } from '@ks/lib/ui/types';
 
 import { IconButton } from '@ks/app/components/actions/IconButton';
 import { Segmented } from '@ks/app/components/actions/Segmented';
@@ -290,7 +291,7 @@ const DesktopDock = ({
           value={precision}
         />
         {contestedCount !== undefined && (
-          <ContestedNote count={contestedCount} />
+          <ContestedNote count={contestedCount} keep />
         )}
         {onPlay && (
           <PlaySpeed onPlay={onPlay} setSpeed={setSpeed} speed={speed} />
@@ -309,10 +310,10 @@ const DesktopDock = ({
 };
 
 type DockProps = {
-  /** Contested claims on the Map date. */
+  /** Contested claims on the Map date. A desktop dock keeps the line of the note at none, so it does not move when a claim starts or ends. */
   contestedCount?: number;
-  /** Year spans drawn hatched on the slider. */
-  contestedYears?: ContestedYears[];
+  /** The days of the contested areas, drawn as hatched spans on the slider. */
+  contestedDays?: Validity[];
   day: Day;
   /** Text the date field starts with instead of the date, checked on the first render. A design board sets it; the app does not. */
   defaultText?: string;
@@ -336,13 +337,13 @@ type DockProps = {
  * The Play, Jump to and contested parts show only when their props are passed.
  */
 export const DateDock = (props: DockProps) => {
-  const { contestedYears, day, details, epochs, lastDay, onChange, sheet } =
+  const { contestedDays, day, details, epochs, lastDay, onChange, sheet } =
     props;
   const state = useDockState(day);
   const field = <DockField {...props} {...state} sheet={!!sheet} />;
   const slider = (
     <DateSlider
-      contested={contestedYears}
+      contested={contestedDays}
       day={day}
       labels={sheet ? 'ends' : 'all'}
       lastDay={lastDay}

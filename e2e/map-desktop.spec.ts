@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { breakpointPx } from '@ks/design/tokens.generated.ts';
-import { box } from '@ks/e2e/box';
+import { apart, box } from '@ks/e2e/box';
 import { hitsControl } from '@ks/e2e/hits';
 import { legendTitle, pinsRow, politiesRow } from '@ks/e2e/layers-panel';
 
@@ -14,15 +14,6 @@ const WIDTHS = [
   1440,
   1920,
 ];
-
-const apart = (
-  a: { height: number; width: number; x: number; y: number },
-  b: { height: number; width: number; x: number; y: number }
-) =>
-  a.x + a.width <= b.x ||
-  b.x + b.width <= a.x ||
-  a.y + a.height <= b.y ||
-  b.y + b.height <= a.y;
 
 for (const width of WIDTHS) {
   test.describe(`desktop, ${width} × 800`, () => {

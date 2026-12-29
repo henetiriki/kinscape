@@ -442,6 +442,15 @@ export const drawnPolities = async (page: Page) =>
 export const dateField = (page: Page) =>
   page.getByRole('textbox', { name: 'Date shown' });
 
+/** Opens the map, waits until it settles, sets the precision to Day and gives the Map date slider. */
+export const openOnDaySlider = async (page: Page) => {
+  await page.goto('/');
+  await settled(page);
+  await page.getByRole('radio', { name: 'Day' }).click();
+
+  return page.getByRole('slider', { name: 'Map date' });
+};
+
 /** Types a date in the date field and presses Enter. */
 export const typeDate = async (page: Page, text: string) => {
   await dateField(page).fill(text);

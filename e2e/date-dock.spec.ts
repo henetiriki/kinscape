@@ -2,13 +2,14 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import { box } from '@ks/e2e/box';
+import { apart, box } from '@ks/e2e/box';
 import { LARGE_TEXT } from '@ks/e2e/large-text';
 import {
   clickPopup,
   dateField,
   drawnPolities,
   nearJohannesburg,
+  openOnDaySlider,
   redrawTimes,
   trackPolityRequests,
   typeDate,
@@ -400,16 +401,6 @@ test.describe('at 1440px', () => {
   }
 });
 
-/** Whether two boxes share an area. */
-const overlap = (
-  a: { height: number; width: number; x: number; y: number },
-  b: { height: number; width: number; x: number; y: number }
-) =>
-  a.x < b.x + b.width &&
-  b.x < a.x + a.width &&
-  a.y < b.y + b.height &&
-  b.y < a.y + a.height;
-
 // NFR-05 (M4.5.7 D7 A): the row wraps, so each part stays in the dock and none covers another.
 for (const width of [768, 800, 1024, 1279, 1440]) {
   test(`at ${width}px the date, the precision and the note are in the dock and apart`, async ({
@@ -444,7 +435,7 @@ for (const width of [768, 800, 1024, 1279, 1440]) {
     parts.forEach((part, index) =>
       parts
         .slice(index + 1)
-        .forEach(other => expect(overlap(part, other)).toBe(false))
+        .forEach(other => expect(apart(part, other)).toBe(true))
     );
   });
 }
@@ -454,18 +445,23 @@ test('at 1024px the dock and the free map area do not move when a claim starts',
   page,
 }) => {
   await page.setViewportSize({ height: 900, width: 1024 });
-  await page.goto('/');
+
+  // The slider sets the date, so the field shows no note that changes the dock.
+  const input = await openOnDaySlider(page);
+
+  await input.fill(String(toDay('1899-06-01')));
+  await expect(page.getByTestId('contested-note')).toHaveText('');
   await settled(page);
-  await typeDate(page, '1899-06-01');
 
   const dock = page.getByRole('region', { name: 'Map date' });
   const area = page.getByTestId('overlay-slot');
   const before = { area: await box(area), dock: await box(dock) };
 
-  await typeDate(page, '1901-06-01');
+  await input.fill(String(toDay('1901-06-01')));
   await expect(page.getByTestId('contested-note')).toHaveText(
     '2 contested claims on this date'
   );
+  await settled(page);
   expect(await box(dock)).toEqual(before.dock);
   expect(await box(area)).toEqual(before.area);
 });

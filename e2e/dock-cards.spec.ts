@@ -3,7 +3,11 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { box } from '@ks/e2e/box';
-import { clickNearJohannesburg, clickPopup } from '@ks/e2e/map-points';
+import {
+  clickNearJohannesburg,
+  clickPopup,
+  openOnDaySlider,
+} from '@ks/e2e/map-points';
 import { settled } from '@ks/e2e/settled';
 import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
@@ -46,11 +50,7 @@ for (const width of [800, 1024, 1440]) {
     test('the free area, the notice card and the popup stay above the dock', async ({
       page,
     }) => {
-      await page.goto('/');
-      await settled(page);
-      await page.getByRole('radio', { name: 'Day' }).click();
-
-      const slider = page.getByRole('slider', { name: 'Map date' });
+      const slider = await openOnDaySlider(page);
 
       await slider.fill(String(toDay('1901-06-01')));
       await expect(page.getByTestId('contested-note')).toHaveText(

@@ -15,9 +15,9 @@ import type {
 
 import { citedSources } from '#ks/lib/domain/boundaries/model.mts';
 import { borderLines } from '#ks/lib/domain/map/borders/borders.mts';
-import { common, contestedAreas } from '#ks/lib/domain/map/contested.mts';
+import { contestedAreas } from '#ks/lib/domain/map/contested.mts';
 import { areaVersions, polityVersions } from '#ks/lib/domain/map/coverage.mts';
-import { overlaps } from '#ks/lib/domain/validity/validity.mts';
+import { common, overlaps } from '#ks/lib/domain/validity/validity.mts';
 
 /** A fraction of a degree, about 1 km. */
 const LABEL_PRECISION = 0.01;
@@ -119,11 +119,7 @@ const versionFeatures = (
           kind: version.level === 'area' ? 'area-label' : 'label',
           name: row.name,
           polity: row.polity,
-          validFrom: Math.max(row.validFrom, version.validFrom),
-          validTo:
-            row.validTo === null || version.validTo === null
-              ? (row.validTo ?? version.validTo)
-              : Math.min(row.validTo, version.validTo),
+          ...common(row, version),
         },
         type: 'Feature',
       }))

@@ -39,8 +39,10 @@
   stroke-dasharray: var(--legend-dash);
 }
 
+/* `swatchSize` is composed here too: Turbopack drops it when `hatchBox` holds it through `swatchBox`. */
 .hatch {
   composes: hatchBox from '@ks/features/map/components/legend-parts.module.css';
+  composes: swatchSize from '@ks/features/map/components/legend-parts.module.css';
   --hatch-fill: var(--legend-fill);
   --hatch-line: var(--legend-hatch);
   border: var(--border-hairline) solid var(--legend-border);
@@ -55,7 +57,8 @@
 
 /* At 200% text the panel is narrow. The swatch shrinks as a line swatch does, so the row fits.
    The two classes win over the `flex` of `swatchBox` in each order of the files. */
-.row > .area {
+.row > .area,
+.row > .hatch {
   flex-shrink: 1;
 }
 

@@ -149,6 +149,21 @@ test.describe('the Layers panel on /', () => {
 
     await expect(panel.getByText('Contested claim')).toBeVisible();
     await expect(panel.getByText(/Uncertain date/)).toBeVisible();
+
+    // jsdom has no CSS modules: a dropped `composes` shows only here, as a 2px swatch.
+    const swatchBox = async (row: string) => {
+      const box = await panel
+        .getByText(row, { exact: true })
+        .locator(':scope > span')
+        .first()
+        .boundingBox();
+
+      return { height: box?.height, width: box?.width };
+    };
+
+    expect(await swatchBox('Contested claim')).toEqual(
+      await swatchBox('Approximate area')
+    );
   });
 
   // NFR-05

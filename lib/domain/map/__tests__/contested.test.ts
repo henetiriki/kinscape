@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import type { BoundaryVersion } from '@ks/lib/domain/boundaries/types.ts';
 
+import { version as fake } from '@ks/__tests__/boundary-data.ts';
 import { asDay } from '@ks/lib/domain/boundaries/model.mts';
-import { common, contestedAreas } from '@ks/lib/domain/map/contested.mts';
+import { contestedAreas } from '@ks/lib/domain/map/contested.mts';
 
 const SHAPE = (x: number): BoundaryVersion['geometry'] => ({
   coordinates: [
@@ -25,13 +26,10 @@ const version = (
   validTo: null | number,
   options: { contested?: boolean; x?: number } = {}
 ): BoundaryVersion => ({
-  confidence: 'high',
+  ...fake('1652-01-01', null),
   contested: options.contested ?? true,
-  file: 'f',
   geometry: SHAPE(options.x ?? 0),
-  level: 'polity',
   polity,
-  source: 's',
   validFrom: asDay(validFrom),
   validTo: validTo === null ? null : asDay(validTo),
 });
@@ -105,22 +103,5 @@ describe('contestedAreas', () => {
         { ...version('b', 1, 9), level: 'area' },
       ])
     ).toEqual([]);
-  });
-});
-
-describe('common', () => {
-  it('gives the days that two spans share, null for no end', () => {
-    expect(
-      common(
-        { validFrom: asDay(1), validTo: null },
-        { validFrom: asDay(4), validTo: asDay(8) }
-      )
-    ).toEqual({ validFrom: 4, validTo: 8 });
-    expect(
-      common(
-        { validFrom: asDay(1), validTo: null },
-        { validFrom: asDay(4), validTo: null }
-      )
-    ).toEqual({ validFrom: 4, validTo: null });
   });
 });

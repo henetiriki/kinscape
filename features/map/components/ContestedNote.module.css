@@ -3,7 +3,9 @@
   color: var(--ink-2);
 }
 
+/* `swatchSize` is composed here too: Turbopack drops it when `hatchBox` holds it through `swatchBox`. */
 .swatch {
   composes: hatchBox from '@ks/features/map/components/legend-parts.module.css';
+  composes: swatchSize from '@ks/features/map/components/legend-parts.module.css';
   border: var(--border-hairline) solid var(--ink-2);
 }

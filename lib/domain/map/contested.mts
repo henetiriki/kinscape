@@ -1,18 +1,7 @@
 import type { BoundaryVersion } from '#ks/lib/domain/boundaries/types.ts';
 import type { ContestedArea } from '#ks/lib/domain/map/types.ts';
-import type { Validity } from '#ks/lib/domain/validity/types.ts';
 
-import { asDay } from '#ks/lib/domain/boundaries/model.mts';
-import { overlaps } from '#ks/lib/domain/validity/validity.mts';
-
-/** The days that two spans share. Check `overlaps` first: for spans that share none the result is empty or reversed. */
-export const common = (a: Validity, b: Validity): Validity => ({
-  validFrom: asDay(Math.max(a.validFrom, b.validFrom)),
-  validTo:
-    a.validTo === null || b.validTo === null
-      ? (a.validTo ?? b.validTo)
-      : asDay(Math.min(a.validTo, b.validTo)),
-});
+import { common, overlaps } from '#ks/lib/domain/validity/validity.mts';
 
 /** The first day of each Polity: the earliest `validFrom` of all its versions. */
 const firstDays = (boundaries: readonly BoundaryVersion[]) => {

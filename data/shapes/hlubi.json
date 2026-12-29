@@ -31,11 +31,11 @@
       "confidence": "low",
       "from": "1883-01-01",
       "lines": ["nomansland-kenigha-tina"],
-      "note": "Theal, vol. 5, pp. 199, 200 and 201. Theal places Zibi at Mount Fletcher, and Ludidi's clan at Qumbu, moved from Matatiele. Theal calls this clan of Ludidi Fingo, so the match with the Hlubi is inferred. The year is inferred from the commission of June 1883. The edges are straight lines around the named places. The date is only the year.",
+      "note": "Theal, vol. 5, pp. 199, 200 and 201. Theal places Zibi at Mount Fletcher, and Ludidi's clan at Qumbu, moved from Matatiele. Theal calls this clan of Ludidi Fingo, so the match with the Hlubi is inferred. The year is inferred from the commission of June 1883. The edges are straight lines around the named places. The date is only the year. From 11 October 1899 to 31 May 1910, no move found (Henkel 1903, leaves 19, 114, 123 and 125; Dower 1902, p. 48). The limits are those of the M4.4 sources.",
       "parts": [["qumbu-location"]],
       "precision": "year",
       "source": "theal-history-1795"
     }
   ],
-  "endDay": "1899-10-11"
+  "endDay": "1910-05-31"
 }

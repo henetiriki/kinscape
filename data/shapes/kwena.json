@@ -1,5 +1,5 @@
 {
-  "endDay": "1899-10-11",
+  "endDay": "1910-05-31",
   "level": "area",
   "polity": "kwena",
   "shapes": [
@@ -23,7 +23,7 @@
       "confidence": "low",
       "from": "1852-09-01",
       "lines": ["kwena-kalahari"],
-      "note": "Theal, vol. 3, p. 381; vol. 4, p. 257; Stow, p. 560. Theal places the survivors at the edge of the Kalahari, where they fled. Stow names Molepolole in 1879. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The area runs on to 11 October 1899 (Theal 1919, vol. 2, pp. 176 and 181; Stow, p. 560; Hertslet, vol. 1, p. 192). Sechele died in 1893 (vol. 2, p. 176).",
+      "note": "Theal, vol. 3, p. 381; vol. 4, p. 257; Stow, p. 560. Theal places the survivors at the edge of the Kalahari, where they fled. Stow names Molepolole in 1879. The date is only the month. Where the words give no limit, the shape ends at the nearest named river, range or coast, or about 50 km from the named places. The limit is open. The area runs on to 11 October 1899 (Theal 1919, vol. 2, pp. 176 and 181; Stow, p. 560; Hertslet, vol. 1, p. 192). Sechele died in 1893 (vol. 2, p. 176). From 11 October 1899 to 31 May 1910, no move found (Native Affairs Commission 1905, p. 9). The limits are those of the M4.4 sources.",
       "precision": "month",
       "source": "theal-history-1795"
     }

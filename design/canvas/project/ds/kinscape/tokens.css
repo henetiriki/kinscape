@@ -77,7 +77,7 @@
   --map-polity-northern-cape: #ddd6be;
   --map-polity-orange-free-state: #e3d2b2;
   --map-polity-orange-free-state-republic: #e3d2b2;
-  --map-polity-orange-river-colony: #e3d2b2;
+  --map-polity-orange-river-colony: var(--map-polity-orange-free-state-republic);
   --map-polity-orange-river-sovereignty: #e3d2b2;
   --map-polity-pondoland: #d9cfd9;
   --map-polity-potchefstroom: #d9cfba;
@@ -87,7 +87,7 @@
   --map-polity-tongaland: #dcd3bd;
   --map-polity-transkeian-territories: #dcd3bd;
   --map-polity-transvaal: #d9cfba;
-  --map-polity-transvaal-colony: #d9cfba;
+  --map-polity-transvaal-colony: var(--map-polity-south-african-republic);
   --map-polity-utrecht: #d9cfd9;
   --map-polity-walvis-bay: #dcd3bd;
   --map-polity-western-cape: #d3dcc4;

@@ -7,9 +7,9 @@ export const BARBERTON = { latitude: -25.7886, longitude: 31.0517 };
 export const BARKLY_EAST = { latitude: -30.9667, longitude: 27.55 };
 export const BARKLY_WEST = { latitude: -28.538, longitude: 24.519 };
 export const BEERSHEBA = { latitude: -30.06, longitude: 26.74 };
-/** Berseba, the Nama place south of Gibeon. Wikipedia gives 25°59′S 17°45′E. Unchecked. */
+/** Berseba, the Nama place south of Gibeon. Unchecked: the point is an estimate. */
 export const BERSEBA = { latitude: -25.98, longitude: 17.75 };
-/** Bethanien, the Nama place south of Berseba. Wikipedia gives 26°29′S 17°10′E. Unchecked. */
+/** Bethanien, the Nama place south of Berseba. Unchecked: the point is an estimate. */
 export const BETHANY = { latitude: -26.49, longitude: 17.16 };
 export const BETHLEHEM = { latitude: -28.2308, longitude: 28.3072 };
 export const BETHULIE = { latitude: -30.4967, longitude: 25.9731 };
@@ -183,7 +183,7 @@ export const VRYHEID = { latitude: -27.7692, longitude: 30.7917 };
 /** The town, which stays in the Transvaal when part of its district moves to Natal in 1903. Unchecked. */
 export const WAKKERSTROOM = { latitude: -27.35, longitude: 30.1333 };
 export const WALVIS_BAY = { latitude: -22.96, longitude: 14.51 };
-/** Warmbad, the seat of the Bondelzwarts district. Wikipedia gives 28°27′S 18°44′E. Unchecked. */
+/** Warmbad, the seat of the Bondelzwarts district. Unchecked: the point is an estimate. */
 export const WARMBAD = { latitude: -28.45, longitude: 18.73 };
 export const WEPENER = { latitude: -29.7333, longitude: 27.0333 };
 /** A place on the lower Molopo side: British Bechuanaland holds it from 1891-05-08, and not before. */

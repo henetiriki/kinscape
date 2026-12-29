@@ -39,6 +39,7 @@ import { PAGE_SIZE } from '@ks/lib/domain/trees/page.mts';
 import { isCurrentOn } from '@ks/lib/domain/validity/validity.mts';
 import { memorySessions } from '@ks/server/auth/memory-sessions.mts';
 import { startSession } from '@ks/server/auth/sessions.mts';
+import { CONFLICT, NOT_FOUND } from '@ks/server/trees/__tests__/refusals.ts';
 import { openTree } from '@ks/server/trees/repository.mts';
 
 const MISSING_ACCOUNT = parseAccountId('00000000-0000-4000-8000-000000000000')!;
@@ -122,8 +123,6 @@ const unplacedPinOf = (
     Object.entries(pinOf(id, fields)).filter(([key]) => key !== 'placeId')
   ) as PinInput;
 
-export const NOT_FOUND = { error: 'not-found', ok: false } as const;
-const CONFLICT = { error: 'conflict', ok: false };
 const NO_TREE: SeedAccount = {
   id: parseAccountId('00000000-0000-4000-8000-0000000000a1')!,
   issuer: 'test',

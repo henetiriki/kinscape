@@ -55,8 +55,8 @@
   white-space: nowrap;
 }
 
-/* The two classes win over the hover fill that `.back` composes. */
-.header .back:is(:active, [data-state='active']) {
+/* The doubled class wins over the hover fill that `.back` composes. */
+.back.back:is(:active, [data-state='active']) {
   background: var(--brand-tint);
   color: var(--brand-hover);
 }

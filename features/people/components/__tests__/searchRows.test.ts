@@ -167,7 +167,9 @@ describe('placesGroup', () => {
 const GROUPS = {
   peopleGroup: (count: number) =>
     peopleGroup(
-      Array.from({ length: count }, (_, index) => person(`p${index}`)),
+      Array.from({ length: count }, (_, index) =>
+        person(`p${index}`, { givenNames: `Maria ${index}` })
+      ),
       'maria'
     ),
   placesGroup: (count: number) =>

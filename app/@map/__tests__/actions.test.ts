@@ -6,7 +6,6 @@ import type { TreeRepository } from '@ks/server/trees/types.ts';
 import { consoleSpies } from '@ks/__tests__/console-spies';
 import { adapters, jar } from '@ks/__tests__/cookie-mocks';
 import { addTreeAccounts } from '@ks/__tests__/tree-accounts';
-import { CONFLICT, INVALID, NOT_FOUND } from '@ks/app/__tests__/refusals';
 import {
   createPinAction,
   lookUpAddressAction,
@@ -19,6 +18,11 @@ import { mapPins } from '@ks/lib/domain/pins/map-pins.mts';
 import { pinInputSchema } from '@ks/lib/domain/pins/schemas.mts';
 import { checkRows } from '@ks/lib/domain/places/name-rows.mts';
 import { placeInputSchema } from '@ks/lib/domain/places/schemas.mts';
+import {
+  CONFLICT,
+  INVALID,
+  NOT_FOUND,
+} from '@ks/server/trees/__tests__/refusals';
 
 const PIN = '01900000-0000-7000-b000-0000000000d1';
 const PIN_2 = '01900000-0000-7000-b000-0000000000d2';

@@ -6,7 +6,6 @@ vi.mock('next/cache', () => ({ revalidatePath: revalidate }));
 
 import { adapters, jar } from '@ks/__tests__/cookie-mocks';
 import { addTreeAccounts } from '@ks/__tests__/tree-accounts';
-import { CONFLICT, INVALID, NOT_FOUND } from '@ks/app/__tests__/refusals';
 import {
   createPersonAction,
   createRelationshipAction,
@@ -15,6 +14,11 @@ import {
 } from '@ks/app/people/actions';
 import { checkRelationshipInput } from '@ks/lib/domain/relationships/form.mts';
 import { MAX_RELATIONSHIPS } from '@ks/lib/domain/relationships/schemas.mts';
+import {
+  CONFLICT,
+  INVALID,
+  NOT_FOUND,
+} from '@ks/server/trees/__tests__/refusals';
 
 const ID = '01900000-0000-7000-8000-0000000000a1';
 const person = { givenNames: 'Ana', id: ID, surname: 'Smit' };

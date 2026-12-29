@@ -12,9 +12,7 @@
 }
 
 .name {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+  composes: name from '@ks/app/components/actions/RowName.module.css';
 }
 
 /* The row with a Relationships link, a Pins link, or both: the edit link takes the width, the links sit at its end. */

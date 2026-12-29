@@ -208,20 +208,24 @@ const rowsOf = <T extends Table>(
     Row<T>
   >;
 
-/** The columns that find one row in its Tree: the id, and more for a table with a fixed key. */
-type RowKey = { id: string } & Partial<
-  Pick<Row<'relationship'>, 'personA' | 'personB' | 'type'>
->;
+/** The id type of each table, such as PlaceId for `place`. */
+type Ids = {
+  [T in Table]: Row<T> extends { id: infer Id } ? Id : never;
+};
 
-/** The filter of `key`, typed as in `rowsOf`. */
-const keyOf = (key: RowKey) => key as { id: PersonId };
+/** What finds one row in its Tree: the id, and the columns that no update of the table changes. */
+type RowKey<T extends Table> = { fixed?: Partial<Row<T>>; id: Ids[T] };
+
+/** The filter of a key, typed as in `rowsOf`. */
+const keyOf = <T extends Table>({ fixed, id }: RowKey<T>) =>
+  ({ ...fixed, id }) as unknown as { id: PersonId };
 
 /** Whether the Tree holds a row of `table` with the columns of `key`. */
-const holds = async (
+const holds = async <T extends Table>(
   db: Db,
   { treeId }: TreeScope,
-  table: Table,
-  key: RowKey
+  table: T,
+  key: RowKey<T>
 ): Promise<boolean> =>
   (await db
     .selectFrom(table as 'person')
@@ -429,7 +433,7 @@ const writable = async (
  * The add flow that each kind shares: refuse, insert, then read the row. An insert on a saved id
  * changes nothing, so an add that repeats returns the saved row.
  */
-const added = async <T extends Table, Input extends { id: string }, Entity>(
+const added = async <T extends Table, Input extends { id: Ids[T] }, Entity>(
   db: Db,
   scope: TreeScope,
   { fields, map, table }: Kind<T, Input, Entity>,
@@ -452,7 +456,7 @@ const added = async <T extends Table, Input extends { id: string }, Entity>(
 
   return map(
     await rowsOf(db, scope, table)
-      .where('id', '=', input.id as PersonId)
+      .where(eb => eb.and(keyOf<T>({ id: input.id })))
       .executeTakeFirstOrThrow()
   );
 };
@@ -477,7 +481,7 @@ const raised = async <T extends Table, Entity>(
     version,
     ...checks
   }: {
-    key: RowKey;
+    key: RowKey<T>;
     set: Partial<Insertable<Database[T]>>;
     version: number;
   } & Checks
@@ -506,17 +510,17 @@ const raised = async <T extends Table, Entity>(
   return err((await holds(db, scope, table, key)) ? 'conflict' : 'not-found');
 };
 
-/** Replaces the columns of `input` on its row. `key` holds the columns that an update never changes. */
-const updated = <T extends Table, Input extends { id: string }, Entity>(
+/** Replaces the columns of `input` on its row. `fixed` holds the columns that an update never changes. */
+const updated = <T extends Table, Input extends { id: Ids[T] }, Entity>(
   db: Db,
   scope: TreeScope,
   kind: Kind<T, Input, Entity>,
   { input, version }: { input: Input; version: number },
-  { key, ...checks }: { key?: Omit<RowKey, 'id'> } & Checks = {}
+  { fixed, ...checks }: Checks & Pick<RowKey<T>, 'fixed'> = {}
 ) =>
   raised(db, scope, kind, {
     ...checks,
-    key: { ...key, id: input.id },
+    key: { fixed, id: input.id },
     set: kind.fields(input) as Partial<Insertable<Database[T]>>,
     version,
   });
@@ -526,11 +530,11 @@ const found = async <T extends Table, Entity>(
   db: Db,
   scope: TreeScope,
   { map, table }: Pick<Kind<T, never, Entity>, 'map' | 'table'>,
-  id: string
+  id: Ids[T]
 ): Promise<Entity | undefined> => {
   const row = (await reaches(db, scope, id))
     ? await rowsOf(db, scope, table)
-        .where('id', '=', id as PersonId)
+        .where(eb => eb.and(keyOf<T>({ id })))
         .executeTakeFirst()
     : undefined;
 
@@ -1007,9 +1011,9 @@ const relationshipStore = (
       RELATIONSHIP,
       { input: relationship, version },
       {
-        ids: [personA, personB],
         // The row matches by Tree, id, type and both Persons: an update never changes them.
-        key: { personA, personB, type: relationship.type },
+        fixed: { personA, personB, type: relationship.type },
+        ids: [personA, personB],
       }
     );
   },

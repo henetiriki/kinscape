@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { MapWithPins } from '@ks/app/@map/MapWithPins';
 import { signOutAction } from '@ks/app/sign-in/actions';
 import { accountInitial } from '@ks/lib/domain/auth/initial.mts';
+import { contestedAreas } from '@ks/lib/domain/map/contested.mts';
 import { boundaryCoverage } from '@ks/lib/domain/map/coverage.mts';
 import { currentSession } from '@ks/server/auth/current.mts';
 import { appData } from '@ks/server/boundaries/app-data';
@@ -18,6 +19,7 @@ const Home = async () => {
 
   return (
     <MapWithPins
+      contested={contestedAreas(data)}
       coverage={boundaryCoverage(data)}
       email={session.email}
       initial={accountInitial(session.email)}

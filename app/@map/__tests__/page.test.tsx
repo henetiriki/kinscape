@@ -5,6 +5,7 @@ const shell = vi.hoisted(() => vi.fn());
 
 vi.mock('@ks/app/@map/MapWithPins', () => ({
   MapWithPins: (props: {
+    contested: unknown[];
     coverage: unknown[];
     email: string;
     initial: string;
@@ -20,6 +21,7 @@ vi.mock('@ks/app/@map/MapWithPins', () => ({
 import { session } from '@ks/__tests__/session-page-mocks';
 import MapSlot from '@ks/app/@map/page';
 import { signOutAction } from '@ks/app/sign-in/actions';
+import { toDay } from '@ks/lib/domain/boundaries/model.mts';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -35,6 +37,18 @@ describe('the map slot page', () => {
     screen.getByTestId('map-shell');
     expect(shell.mock.calls[0][0].sources.length).toBeGreaterThan(0);
     expect(shell.mock.calls[0][0].coverage.length).toBeGreaterThan(0);
+  });
+
+  // BND-04
+  it('passes the days of the two contested areas of the data', async () => {
+    session.mockResolvedValue({ accountId: 'a', email: 'a@example.test' });
+
+    render(await MapSlot());
+
+    expect(shell.mock.calls[0][0].contested).toEqual([
+      { validFrom: toDay('1900-05-24'), validTo: toDay('1902-05-31') },
+      { validFrom: toDay('1900-09-01'), validTo: toDay('1902-05-31') },
+    ]);
   });
 
   it("passes the session's email, its upper-case first letter and the sign-out action", async () => {

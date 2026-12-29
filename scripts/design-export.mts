@@ -24,7 +24,7 @@ import type {
   ValueHelpers,
 } from '#ks/scripts/types.ts';
 
-import { checkNames } from '#ks/lib/design/shots.mts';
+import { checkNames } from '#ks/scripts/snapshot-names.mts';
 
 export const BOARD_DIR = 'design/canvas/project';
 const EXPORT_FILE = 'design/canvas/export.json';

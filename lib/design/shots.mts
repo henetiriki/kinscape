@@ -23,15 +23,6 @@ export const settleSnapshot = async (): Promise<void> => {
   }
 };
 
-/** Throws if a name of `names` is no snapshot of `all`. */
-export const checkNames = (names: string[], all: string[]): void => {
-  const unknown = names.filter(name => !all.includes(name));
-
-  if (unknown.length > 0) {
-    throw new Error(`No snapshot named: ${unknown.join(', ')}`);
-  }
-};
-
 /** The map style phone board is a long page; every other phone file is one screen. */
 const PHONE_BOARD = 'map-style-phone';
 

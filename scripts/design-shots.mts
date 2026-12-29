@@ -4,12 +4,8 @@ import { pathToFileURL } from 'node:url';
 
 import type { Shot } from '#ks/lib/design/types.ts';
 
-import {
-  checkNames,
-  LAUNCH_ARGS,
-  settleSnapshot,
-  shotFor,
-} from '#ks/lib/design/shots.mts';
+import { LAUNCH_ARGS, settleSnapshot, shotFor } from '#ks/lib/design/shots.mts';
+import { checkNames } from '#ks/scripts/snapshot-names.mts';
 
 type Deps = {
   /** Renders the page at `url` to JPG bytes; rejects on any non-`file:` request. */

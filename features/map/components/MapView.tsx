@@ -41,6 +41,7 @@ import {
   isDrawn,
   loadParts,
 } from '@ks/features/map/style';
+import { hatchImage } from '@ks/lib/domain/map/hatch.mts';
 import {
   FIRST_VIEW,
   MAX_BOUNDS,
@@ -607,11 +608,19 @@ const useIconResolver = (map: MapRef, layers: Layer[], stepRef: StepRef) => {
         return;
       }
 
+      const ratio = window.devicePixelRatio;
+      const hatch = layers.map(layer => layer.patterns?.[id]).find(Boolean);
+
+      // A fill pattern is a plain image, not an SDF one: the stripes keep their colour.
+      if (hatch) {
+        current.addImage(id, hatchImage(hatch, ratio), { pixelRatio: ratio });
+
+        return;
+      }
+
       const path = layers.map(layer => layer.icons?.[id]).find(Boolean);
 
       if (path === undefined) return;
-
-      const ratio = window.devicePixelRatio;
 
       current.addImage(id, iconImage(path, ratio), {
         pixelRatio: ratio,

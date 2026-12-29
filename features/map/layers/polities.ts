@@ -28,6 +28,35 @@ const fillColour = [
 /** The id of the source that holds every Boundary version and label. The point lookup reads it. */
 export const POLITIES_SOURCE = 'polities';
 
+/** The id of the image of the hatch of a contested area. */
+export const HATCH_IMAGE = 'hatch-contested';
+
+const NAME: ExpressionSpecification = ['upcase', ['get', 'name']];
+const CONTESTED = ['has', 'other'] as ExpressionSpecification;
+
+// The second line is smaller, in italics and in its own colour; the first line keeps the label
+// style. `format` is the only way to style one line of a MapLibre label.
+const SECOND_LINE = {
+  'font-scale': map['contested-label'].size / map['polity-label'].size,
+  'text-color': map['contested-label'].colour,
+  'text-font': ['literal', ['Public Sans Italic']] as ExpressionSpecification,
+};
+
+const LABEL_TEXT: ExpressionSpecification = [
+  'case',
+  CONTESTED,
+  [
+    'format',
+    NAME,
+    {},
+    '\n',
+    {},
+    ['concat', 'contested · ', ['get', 'other']],
+    SECOND_LINE,
+  ],
+  NAME,
+];
+
 /** The "Polities" row: the fills, borders and labels the Map date filters. */
 export const polityLayer: Layer = {
   description: 'Colonies, republics, provinces, homelands',
@@ -35,6 +64,7 @@ export const polityLayer: Layer = {
     'polity-borders': dateFilter(day, 'border', ['!', LOW_CONFIDENCE]),
     'polity-borders-low': dateFilter(day, 'border', LOW_CONFIDENCE),
     'polity-fills': dateFilter(day, 'boundary'),
+    'polity-hatch': dateFilter(day, 'hatch'),
     'polity-labels': dateFilter(day, 'label'),
   }),
   group: 'boundaries',
@@ -45,6 +75,13 @@ export const polityLayer: Layer = {
       before: 'land-texture',
       id: 'polity-fills',
       paint: { 'fill-color': fillColour },
+      source: POLITIES_SOURCE,
+      type: 'fill',
+    },
+    {
+      before: 'land-texture',
+      id: 'polity-hatch',
+      paint: { 'fill-pattern': HATCH_IMAGE },
       source: POLITIES_SOURCE,
       type: 'fill',
     },
@@ -70,12 +107,16 @@ export const polityLayer: Layer = {
     {
       id: 'polity-labels',
       layout: {
-        'text-field': ['get', 'name'],
+        'text-field': LABEL_TEXT,
         'text-font': ['Public Sans SemiBold'],
         'text-letter-spacing': map['polity-label'].tracking,
-        'text-max-width': map['polity-label']['max-width'],
+        'text-max-width': [
+          'case',
+          CONTESTED,
+          map['contested-label']['max-width'],
+          map['polity-label']['max-width'],
+        ],
         'text-size': map['polity-label'].size,
-        'text-transform': 'uppercase',
       },
       paint: {
         'text-color': map['polity-label'].colour,
@@ -86,6 +127,7 @@ export const polityLayer: Layer = {
       type: 'symbol',
     },
   ],
+  patterns: { [HATCH_IMAGE]: map.hatch },
   sources: {
     [POLITIES_SOURCE]: { data: '/map/polities.geojson', type: 'geojson' },
   },
